@@ -429,6 +429,8 @@ export interface Shrine {
   smallWash?: string[];
   /** Story: the bank is a landing's slip, where a boat's lamp is filled (run 9). No brazier, dais or fire is drawn at the centre. */
   landing?: boolean;
+  /** Story: no brazier at all (the crew's camp): no dais, brazier or fire is drawn, and the board's middle is plain ground. */
+  noHearth?: boolean;
   /** Story: the board is a ship's deck in the sky (run 10). No island is drawn under it; the run draws the hull. */
   deck?: boolean;
   /** Story places: named islands of the sky that must be in view from here, in tiles from the centre; `drop` is how far below this one they hang. */
@@ -1424,11 +1426,14 @@ export const STORY_SHRINES: Shrine[] = [
   wreck(),
 ];
 
-/** The crew's camp, warm (Part 2, the camp walk): the same yard, whole, its gate open; drawn by camp-dress.ts. */
+/** The crew's camp, warm (Part 2, the camp walk): its own small walled camp at the north end of the border road, its gate open; drawn by camp-dress.ts. */
 function warmCamp(): Shrine {
-  const def: ShrineDef = { id: CAMP.shrine, name: CAMP.title, blurb: "A walled yard in a pool of lamplight round a cold brazier, its gate standing open.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: CAMP_ROWS };
+  const def: ShrineDef = { id: CAMP.shrine, name: CAMP.title, blurb: "A small walled camp in a pool of lamplight round a cooking fire, its gate standing open onto the road.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows: CAMP_ROWS };
   const sh = finish(def, CAMP_ROWS, 2, null);
-  return { ...sh, coast: campCoast, outline: campOutline, arms: true, lobes: [], core: { x: 0, y: 0, outline: campOutline } };
+  // No brazier here: the board's middle is the rows' own ground again.
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = TILE_OF[CAMP_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  return { ...sh, coast: campCoast, outline: campOutline, arms: true, lobes: [], core: { x: 0, y: 0, outline: campOutline }, noHearth: true };
 }
 
 /** The wreck (Part 2, the wake and run 1): the broken brazier ground, drawn by wreck-dress.ts. */

@@ -24,8 +24,13 @@ export const PART2_SFX = {
   cheer: true,
   /** The fire is full within `full` tiles and gone past `gone` (build). */
   fire: { full: 2, gone: 12 },
-  /** The hush is full within `full` tiles of a nightshade and gone past `gone` (the gameplay thread, 28 Nov: he can't get nearer than 2.8). */
-  hush: { full: 3, gone: 7 },
+  /**
+   * The hush is full within `full` tiles of a nightshade past the gate and gone past `gone`. On the old yard it was
+   * 3 and 7 (the gameplay thread, 28 Nov: he couldn't get nearer than 2.8). In the new camp he stops in the gateway,
+   * 7.6 tiles from the nearest of them, so the build moves both out by 5 to keep the gateway where it is full
+   * (the gameplay thread, 29 Nov: "the gate is where it is loudest"); gone two tiles in from the gate.
+   */
+  hush: { full: 8, gone: 12 },
   /** How fast a loop follows him (s). */
   follow: 0.25,
 };

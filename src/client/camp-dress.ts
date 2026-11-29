@@ -1,13 +1,17 @@
 // The crew's camp, warm (Part 2, the camp walk): the maps thread's walk pieces (CAMP_PIECES, from
-// models/crew-yard.pack.json and models/warm-camp.pack.json, base64 glbs by name), the lamps' lights and
-// the cooking fire's flicker (CAMP_LIGHTS), and the nightshades at the light's edge: the cast thread's
+// models/crew-yard.pack.json and models/warm-camp.pack.json, base64 glbs by name; run 2 still uses the old
+// yard's, WARM_YARD_PIECES), the lamps' lights and the cooking fire's flicker (CAMP_LIGHTS, or run 2's
+// WARM_YARD_LIGHTS), and the nightshades at the light's edge: the cast thread's
 // blurred cut-out (models/nightshade.glb, its `reach` clip), leaning in with their fingers stopped at the
 // light. They hold a pose, and change to another only while the camera is not on them (the brief: they
 // never walk). World units are tiles, the origin at the brazier, x east and z south.
 
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CAMP_LIGHTS, CAMP_PIECES } from "../engine/camp.js";
+
+type Light = (typeof CAMP_LIGHTS)[number];
 import { RUN2, RUN2_PIECES } from "../engine/run2.js";
 import type { StoryView } from "../engine/protocol.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
@@ -103,16 +107,18 @@ export class CampFx {
   private last = 0;
   private disposed = false;
 
-  constructor(glow: (color: string, size: number, opacity?: number) => THREE.Sprite) {
+  constructor(glow: (color: string, size: number, opacity?: number) => THREE.Sprite, lights: readonly Light[] = CAMP_LIGHTS) {
     const L = CAMP_LOOK;
-    for (const l of CAMP_LIGHTS) {
+    for (const l of lights) {
       const fire = !!l.fire;
       const light = new THREE.PointLight(l.c, fire ? L.fire.power : L.lamp.power, fire ? L.fire.reach : L.lamp.reach, 1.6);
       light.position.set(l.at[0], l.h + (fire ? 0.3 : 0.4), l.at[1]);
       this.all.add(light);
-      const halo = glow(l.c, fire ? 1.8 : 0.9, fire ? 0.55 : 0.45);
-      halo.position.copy(light.position);
-      this.all.add(halo);
+      if (!("bare" in l && l.bare)) {
+        const halo = glow(l.c, fire ? 1.8 : 0.9, fire ? 0.55 : 0.45);
+        halo.position.copy(light.position);
+        this.all.add(halo);
+      }
       this.lamps.push({ light, base: light.intensity, fire });
     }
   }
@@ -122,7 +128,7 @@ export class CampFx {
     const S = CAMP_LOOK.shade;
     for (const [i, s] of c.shades.entries()) {
       const at = new THREE.Vector3(s.x + 0.5 - half.w, 0, s.y + 0.5 - half.h);
-      // Facing the light: toward the brazier.
+      // Facing the light: toward the board's middle.
       const face = Math.atan2(-at.x, -at.z);
       // Until the model is in, a soft dark slab stands in.
       const slab = new THREE.Mesh(new THREE.PlaneGeometry(0.9, S.height), new THREE.MeshBasicMaterial({ color: "#05040a", transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
@@ -137,7 +143,8 @@ export class CampFx {
     void loadShade().then((g) => {
       if (!g || this.disposed) return;
       for (const sh of this.shades) {
-        const m = g.scene.clone(true);
+        // A skinned clone: a plain clone(true) keeps the first one's bones, and every copy is drawn where they are (the board's middle).
+        const m = cloneSkinned(g.scene);
         // Normalize to one unit tall, then to a tall adult; black, never lit by the scene.
         const box = new THREE.Box3().setFromObject(m), h = Math.max(0.01, box.max.y - box.min.y);
         m.scale.setScalar(S.height / h);
@@ -180,7 +187,7 @@ export class CampFx {
       if (o.time < sh.next || seen) continue;
       sh.next = o.time + L.shade.every[0] + Math.random() * (L.shade.every[1] - L.shade.every[0]);
       sh.off = (Math.random() * 2 - 1) * L.shade.along;
-      // Along the edge: across the line to the brazier.
+      // Along the edge: across the line to the board's middle.
       const ax = Math.cos(sh.face), az = -Math.sin(sh.face);
       sh.root.position.set(sh.home.x + ax * sh.off, 0, sh.home.z + az * sh.off);
       sh.root.rotation.y = sh.face + (Math.random() * 2 - 1) * L.shade.sway;

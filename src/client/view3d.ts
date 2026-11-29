@@ -26,7 +26,7 @@ import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
 import { RUN2, RUN2_PIECES } from "../engine/run2.js";
 import { RUN1 } from "../engine/run1.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
-import { CAMP } from "../engine/camp.js";
+import { CAMP, WARM_YARD_LIGHTS } from "../engine/camp.js";
 import { OFFSPRING } from "../engine/offspring.js";
 import { VILLAGERS, VILLAGER_BASES, tintVillager, type Villager } from "./villagers.js";
 import { RematchFx } from "./rematch-dress.js";
@@ -2426,7 +2426,8 @@ export class World {
     g.add(pillar);
     this.fireParts = { fire, embers, glow: fireGlow, pillar };
     this.brazierLight.position.set(cx, 4.2, cz);
-    if (shrine.landing) for (const o of [...hearth, this.brazierSlot, fire, embers, fireGlow, pillar]) o.visible = false;
+    // The crew's camp has no brazier at all.
+    if (shrine.landing || shrine.noHearth) for (const o of [...hearth, this.brazierSlot, fire, embers, fireGlow, pillar]) o.visible = false;
 
     // The banking rim: a glowing square of runes 5x5 around the centre.
     const s = 2.5;
@@ -2437,7 +2438,7 @@ export class World {
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.LineBasicMaterial({ color: "#ffcf8a", transparent: true, opacity: 0.8 }),
     );
-    this.rim.visible = !this.isPlace;
+    this.rim.visible = !this.isPlace && !shrine.noHearth;
     g.add(this.rim);
     const rimFill = new THREE.Mesh(
       new THREE.PlaneGeometry(5, 5),
@@ -2445,6 +2446,7 @@ export class World {
     );
     rimFill.rotation.x = -Math.PI / 2;
     rimFill.position.set(cx, 0.025, cz);
+    rimFill.visible = !shrine.noHearth;
     g.add(rimFill);
   }
 
@@ -3332,7 +3334,7 @@ export class World {
       return;
     }
     if (!this.campFx) {
-      this.campFx = new CampFx(glowSprite);
+      this.campFx = new CampFx(glowSprite, r ? WARM_YARD_LIGHTS : undefined);
       this.scene.add(this.campFx.all);
     }
     // The cold brazier: no fire, no light of its own. In run 2 it lights a bank at a time, full on the sixteenth.

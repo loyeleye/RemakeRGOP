@@ -2931,6 +2931,8 @@ function frame(now: number) {
   const shrine = shrineFor(room.shrine, room.teams);
   if (!world) {
     world = new World(canvas, cam);
+    // For looking the scene over in a headless browser.
+    (window as unknown as { lfWorld: World }).lfWorld = world;
     world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
     // For looking things over in a headless browser.
     if (new URLSearchParams(location.search).has("dbg")) (window as unknown as { __world: World }).__world = world;

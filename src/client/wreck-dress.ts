@@ -6,6 +6,7 @@
 
 import * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { StoryView } from "../engine/protocol.js";
 import { RUN1_PIECES } from "../engine/run1.js";
 import { dressed, loadShade } from "./camp-dress.js";
@@ -116,7 +117,7 @@ export class Run1Fx {
     const S = WRECK_LOOK.shade, root = new THREE.Group();
     let slab: THREE.Mesh | null = null, mixer: THREE.AnimationMixer | null = null;
     if (this.model) {
-      const m = this.model.scene.clone(true), box = new THREE.Box3().setFromObject(m), h = Math.max(0.01, box.max.y - box.min.y);
+      const m = cloneSkinned(this.model.scene), box = new THREE.Box3().setFromObject(m), h = Math.max(0.01, box.max.y - box.min.y);
       m.scale.setScalar(S.height / h);
       m.traverse((o) => {
         const mesh = o as THREE.Mesh;

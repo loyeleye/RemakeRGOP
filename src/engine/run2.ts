@@ -8,7 +8,7 @@
 // Board tiles: x east, y south, from the brazier.
 
 import { BOT_CHILD, type BotStyle } from "./bot.js";
-import { CAMP_PIECES, CREW, type CampLine } from "./camp.js";
+import { CREW, WARM_YARD_PIECES, type CampLine } from "./camp.js";
 
 const D = (who: string, text: string): CampLine => ({ who, text });
 
@@ -115,4 +115,4 @@ export const RUN2_ROWS = [
 ];
 
 /** Its pieces: the walk's, with the gate shut and barred instead of standing open (the maps thread's run2 pieces). */
-export const RUN2_PIECES: readonly { m: string; at: [number, number]; yaw?: number }[] = [...CAMP_PIECES.filter((p) => p.m !== "yard-gate-open" && p.m !== "yard-gate-bar"), { m: "yard-gate-shut", at: [0, -11] }];
+export const RUN2_PIECES: readonly { m: string; at: [number, number]; yaw?: number }[] = [...WARM_YARD_PIECES.filter((p) => p.m !== "yard-gate-open" && p.m !== "yard-gate-bar"), { m: "yard-gate-shut", at: [0, -11] }];

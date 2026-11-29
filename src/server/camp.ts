@@ -1,8 +1,10 @@
-// Arc 1 Part 2, piece 1-2b: the camp walk. Rook in the crew's warm yard, wary: the crew round the fire,
-// the boy by the back cart keeping clear of Outrider, the gate standing open onto the nightshades. Things
-// and people answer a tap (Rook's thoughts in bubbles, the crew's lines over them); after two taps, or
-// 25 s, Outrider gets up and waits at the cold brazier, and a tap on him there ends the walk (the ask is
-// the next piece, pictures). Everything is in CAMP (engine/camp.ts); nothing is voiced.
+// Arc 1 Part 2, piece 1-2b: the camp walk. Rook in the crew's camp at the north end of the border road,
+// wary: the crew round the cooking fire, the boy at the firelight's edge keeping clear of Outrider, the gate
+// standing open onto the road and the nightshades where its light ends. Things and people answer a tap
+// (Rook's thoughts in bubbles, the crew's lines over them); after two taps, or 25 s, Outrider gets up and
+// waits just inside the gate looking down the road, and a tap on him there ends the walk (the ask is the
+// next piece, pictures). He can walk into the gateway and no further. Everything is in CAMP
+// (engine/camp.ts); nothing is voiced.
 
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, CREW, type CampLine } from "../engine/camp.js";
@@ -44,7 +46,7 @@ export class CampRoom {
   private shadesWait = false;
   /** The tick of the last tap that doesn't add up (the music's duck). */
   private wrongAt = -1;
-  /** Outrider's way to the rim, by the cart (so the boy backs off in front of the player): the tick he may go on, -1 while on his way. */
+  /** Outrider's way to the gate, by the boy (so the boy backs off in front of the player): the tick he may go on, -1 while on his way. */
   private via: { until: number } | null = null;
   private s = 1;
 
@@ -134,7 +136,7 @@ export class CampRoom {
     return this.s / 2147483647;
   }
 
-  /** The gate one, the lamp hand and the boy stroll near their places; not while Rook is close or walking up to them. */
+  /** The gate one and the boy stroll near their places (CAMP.wander); not while Rook is close or walking up to them. */
   private wander() {
     const g = this.game, rook = this.player(ROOK_ID), W = CAMP.wander;
     for (const [id, w] of this.wanderers) {
@@ -174,8 +176,8 @@ export class CampRoom {
   private showGoal() {
     if (this.goalAt >= 0) return;
     this.goalAt = this.game.tick;
-    // Outrider gets up and goes to wait at the cold brazier's north rim: the player sees where to go because somebody went there.
-    // By way of the cart, a pause there, then the rim (the gameplay thread, 28 Nov).
+    // Outrider gets up and goes to wait at the gate: the player sees where to go because somebody went there.
+    // By way of the open ground by the boy, a pause there, then the gate (the gameplay thread, 28 and 29 Nov).
     this.via = { until: -1 };
     this.walk(ID.outrider!, this.tile(CAMP.outriderVia.at));
   }
@@ -189,7 +191,7 @@ export class CampRoom {
     else if (v.until < 0 && this.player(ID.outrider!).action.kind !== "walk") this.walk(ID.outrider!, this.tile(CAMP.outriderVia.at));
     if (v.until >= 0 && g.tick >= v.until) {
       this.via = null;
-      this.walk(ID.outrider!, this.tile(CAMP.rim));
+      this.walk(ID.outrider!, this.tile(CAMP.post));
     }
   }
 
@@ -224,10 +226,10 @@ export class CampRoom {
     return CAMP.shades.slice(0, CAMP.gateShades).some(([x, y]) => Math.hypot(c.x + x - at.x, c.y + y - at.y) <= CAMP.shadeReach + 1);
   }
 
-  /** In the gateway or out on the apron, the gate's thought plays: on the way in, and again if he keeps on (CAMP.gateway). */
+  /** In the gateway, the gate's thought plays: on the way in, and again if he tries to go on (CAMP.gateway). */
   private atGateway() {
     const g = this.game, rook = this.player(ROOK_ID).pos, c = g.board.center, G = CAMP.gateway;
-    const out = rook.y - c.y <= G.apron || (rook.x - c.x === G.at[0] && rook.y - c.y === G.at[1]);
+    const out = rook.y - c.y >= G.row;
     if (out && !this.wasOut && g.tick - this.gateSaid >= G.again) this.gateway();
     this.wasOut = out;
   }
@@ -250,7 +252,7 @@ export class CampRoom {
     this.going = null;
     const rook = this.player(ROOK_ID);
     if (thing) {
-      if (near(rook.pos, thing.stand(), CAMP.reach) || near(rook.pos, thing.at(), CAMP.reach)) {
+      if (near(rook.pos, thing.stand(), reachOf(thing)) || near(rook.pos, thing.at(), reachOf(thing))) {
         g.command(ROOK_ID, { action: { kind: "idle" } });
         return this.answer(thing);
       }
@@ -258,9 +260,9 @@ export class CampRoom {
       g.command(ROOK_ID, { action: { kind: "walk", to: thing.stand() } });
       return;
     }
-    // Out past the light: he stays put, and the gate's thought plays again.
+    // Out of the gate and down the road: he stays put, and the gate's thought plays again.
     const c = g.board.center;
-    if (to && rook.pos.y - c.y <= CAMP.gateway.apron + 1 && to.y < rook.pos.y && !g.board.passable(to, Mover.Walker) && g.tick - this.gateSaid >= CAMP.gateway.again) {
+    if (to && rook.pos.y - c.y >= CAMP.gateway.row && to.y > rook.pos.y && !g.board.passable(to, Mover.Walker) && g.tick - this.gateSaid >= CAMP.gateway.again) {
       g.command(ROOK_ID, { action: { kind: "idle" } });
       return this.gateway();
     }
@@ -302,7 +304,7 @@ export class CampRoom {
   private arrive() {
     const t = this.going, rook = this.player(ROOK_ID);
     if (!t) return;
-    if (near(rook.pos, t.stand(), 0) || near(rook.pos, t.at(), CAMP.reach)) {
+    if (near(rook.pos, t.stand(), 0) || near(rook.pos, t.at(), reachOf(t))) {
       this.going = null;
       this.game.command(ROOK_ID, { action: { kind: "idle" } });
       this.answer(t);
@@ -313,7 +315,7 @@ export class CampRoom {
   }
 
   private answer(t: Thing) {
-    // The way on: Outrider at the cold brazier, once he is waiting there.
+    // The way on: Outrider at the gate, once he is waiting there.
     if (t.key === "outrider" && this.goalAt >= 0) {
       this.done = true;
       this.going = null;
@@ -455,12 +457,12 @@ export class CampRoom {
     this.stop = null;
   }
 
-  /** Who faces where while they stand: the crew round the fire face it; Outrider at the rim faces the gate's way in, toward Rook's side of the brazier. */
+  /** Who faces where while they stand: the crew round the fire face it; Outrider at the gate looks down the road. */
   private looks() {
-    const c = this.game.board.center, fire = pt(c.x - 7, c.y + 5);
-    const out = [ID.cook!, ID.lantern!].map((id) => ({ id, x: fire.x, y: fire.y }));
+    const fire = this.tile(CAMP.taps.find((t) => t.id === "fire")!.at);
+    const out = [ID.cook!, ID.lantern!, ID.lamp!].map((id) => ({ id, x: fire.x, y: fire.y }));
     if (this.goalAt < 0) out.push({ id: ID.outrider!, x: fire.x, y: fire.y });
-    else out.push({ id: ID.outrider!, x: c.x, y: c.y });
+    else out.push({ id: ID.outrider!, ...this.tile(CAMP.postLooks) });
     return out;
   }
 
@@ -469,9 +471,9 @@ export class CampRoom {
     const taps = CAMP.taps.map((t) => ({ ...this.tile(t.at), h: 0.6 }));
     const shades = CAMP.shades.map(([x, y], i) => ({ x: c.x + x, y: c.y + y, near: i < CAMP.gateShades && this.nearShade(rook) }));
     for (const s of shades) if (s.near) taps.push({ x: Math.round(s.x), y: Math.round(s.y), h: 1.1 });
-    // What he hears from where he stands (tiles): the cook's fire, and the nearest nightshade.
+    // What he hears from where he stands (tiles): the cook's fire, and the nearest nightshade past the gate (only those, so the gate is where the hush is loudest).
     const fire = CAMP.taps.find((t) => t.id === "fire")!.at;
-    const hear = { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: Math.min(...shades.map((s) => Math.hypot(s.x - rook.x, s.y - rook.y))) };
+    const hear = { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: Math.min(...shades.slice(0, CAMP.gateShades).map((s) => Math.hypot(s.x - rook.x, s.y - rook.y))) };
     return {
       run: CAMP.title,
       movement: 0,
@@ -506,5 +508,7 @@ export class CampRoom {
   }
 }
 
+/** How near he must come to a thing for it to answer: the gateway only once he stands in it (there is nowhere past it to stand). */
+const reachOf = (t: Thing) => (t.key === "gateway" ? -1 : CAMP.reach);
 const near = (a: Pt, b: Pt, r: number) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= r;
 const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
