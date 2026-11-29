@@ -73,7 +73,7 @@ export const HELD2: Record<string, Held> = {
     gap: 0.4,
     pictures: [
       { slot: "part2-c1-v1", hold: 3.5 },
-      { slot: "part2-c2-v1", hold: 4 },
+      { slot: "part2-c2-v2", hold: 4 },
       { slot: "part2-c3-v1", hold: 3.5 },
     ],
   },
