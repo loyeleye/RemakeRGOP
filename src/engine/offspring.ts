@@ -86,8 +86,13 @@ export const OFFSPRING = {
   /** Solenne's light: her charge and her stamina, one number. */
   her: {
     full: 8,
-    /** Run 3. She starts at half, a shove costs `shove` and knocks it back `knock` tiles, and her light climbs `regen3` a tick while it leaves her alone. */
-    start3: 4,
+    /**
+     * Run 3. She starts at `start3`, a shove costs `shove` and knocks it back `knock` tiles, and her light climbs `regen3` a tick while it leaves her alone.
+     * 8, full: she has only just arrived (Ladi's pick on the gameplay thread's card, "Full, she has just arrived", 29 Nov 9:22 AM PT).
+     * With the old marked first pull (open3 1) she starts at `start3open`, half, as that opening was tuned (the gameplay thread).
+     */
+    start3: 8,
+    start3open: 4,
     shove: 2,
     knock: 3,
     /** How near its front edge has to come to her or the boy before she shoves (tiles). */

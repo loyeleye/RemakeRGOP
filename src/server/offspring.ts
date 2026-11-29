@@ -283,8 +283,8 @@ export class FightRoom {
       this.fenLight = O.light.fen3;
       this.hood = { off: false, at: -1, up: -1 };
       if (O.hood.at) (place(FEN_ID, O.hood.spot), (this.fenLight = 0));
-      // She has just shoved it off: half her light.
-      this.her = { light: O.her.start3, dipUntil: -1, doing: "rest", left: 0, of: 0, flash: undefined };
+      // Full: she has only just arrived (Ladi, 29 Nov). With the old marked first pull, half: she has just shoved it off.
+      this.her = { light: O.open3 ? O.her.start3open : O.her.start3, dipUntil: -1, doing: "rest", left: 0, of: 0, flash: undefined };
       this.at4 = null;
       // Played again after a run 4 loss: hints only, her teaching lines were said the first time through.
       this.teach.retry = this.replay;

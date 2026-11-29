@@ -75,7 +75,7 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     // It is after the brazier, and turns before it goes (the turn is the tell).
     p.tick();
     expect(p.room.storyView().fight!.it.after).toBe("brazier");
-    expect(p.room.storyView().fight!.her.light).toBeGreaterThanOrEqual(OFFSPRING.her.start3);
+    expect(p.room.storyView().fight!.her.light).toBeGreaterThanOrEqual(OFFSPRING.her.start3open);
   });
 
   it("goes for food, nearest first: an asleep wisp at its front it can't see, but once he has pulled it, it beats the fire", () => {
@@ -1054,16 +1054,25 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
       OFFSPRING.reach = 8;
     }
   });
-  it("run 3 starts in play by default (open3 0): no marked pull, nothing waits on him, and with no help from him it is soon lost (about 9 s)", () => {
+  it("run 3 starts in play by default (open3 0): no marked pull, nothing waits on him, she is at full light, and with no help from him it is soon lost (about 15 s)", () => {
     expect(OFFSPRING.open3).toBe(0);
     const p = play(3);
     expect(p.room.state.part).toBe("play");
+    expect(p.room.storyView().fight!.her.light).toBe(OFFSPRING.her.full);
     expect(p.room.storyView().mark ?? null).toBeNull();
     let t = 0;
     while (p.room.state.phase === "playing" && t < 600) (p.tick(), t++);
     expect(p.room.state.phase).toBe("results");
     expect(t).toBeGreaterThan(5);
-    expect(t).toBeLessThan(40);
+    expect(t).toBeLessThan(60);
+  });
+  it("with the old marked first pull (open3 1) she starts at half, as that opening was tuned", () => {
+    OFFSPRING.open3 = 1;
+    try {
+      expect(play(3).room.storyView().fight!.her.light).toBe(OFFSPRING.her.start3open);
+    } finally {
+      OFFSPRING.open3 = 0;
+    }
   });
   it("the run 3 hood trial (OFFSPRING.hood, off by default): hidden, hood off at the 7th light at the farther hide, covered by reaching him, lost if it reaches him first", () => {
     expect(OFFSPRING.hood.at).toBe(0);
