@@ -184,10 +184,14 @@ export const CAMP_PIECES: readonly { m: string; at: [number, number]; yaw?: numb
   { m: "path-lamp", at: [0, -8] },
   { m: "path-lamp", at: [-11, 1.5] },
   { m: "path-lamp", at: [11, -5.5] },
+  // The road's first two lamps, outside the gate (border-road/build/pieces.json, "L0 camp gate").
+  { m: "path-lamp", at: [-2.2, 5.6] },
+  { m: "path-lamp", at: [2.2, 5.6] },
 ];
 
 /** The camp's lights (the maps thread's): where, how high, what colour; the cooking fire flickers. */
-export const CAMP_LIGHTS: readonly { at: [number, number]; h: number; c: string; fire?: true; bare?: true }[] = [
+/** `reach` (tiles) and `power`, where a lamp is stronger than the camp's own (the maps thread's L0 lights reach the road's end; the build's numbers). */
+export const CAMP_LIGHTS: readonly { at: [number, number]; h: number; c: string; fire?: true; reach?: number; power?: number }[] = [
   { at: [-10.75, -8], h: 1.35, c: "#ffb468" },
   { at: [11.25, -8], h: 1.35, c: "#ffb468" },
   { at: [-10.75, 4], h: 1.35, c: "#ffb468" },
@@ -198,8 +202,9 @@ export const CAMP_LIGHTS: readonly { at: [number, number]; h: number; c: string;
   { at: [-10.75, 1.5], h: 1.35, c: "#ffb468" },
   { at: [11.25, -5.5], h: 1.35, c: "#ffb468" },
   { at: [-4, -2], h: 0.7, c: "#ff8a3c", fire: true },
-  // Build's stand-in, no lamp drawn: the road's first lamps (the maps thread's border-road L0) light the road past the gate to where the nightshades stand.
-  { at: [0.5, 10], h: 1.4, c: "#ffb468", bare: true },
+  // The road's first lamps, just outside the gate (the maps thread's border-road L0 "camp gate"): they light the road to where the nightshades stand.
+  { at: [-1.95, 5.6], h: 1.35, c: "#ffb468", reach: 12, power: 12 },
+  { at: [2.45, 5.6], h: 1.35, c: "#ffb468", reach: 12, power: 12 },
 ];
 
 /** Run 2's yard, warm (the old camp's pieces, the maps thread's warm-camp.json of 28 Nov, without the brazier, which the game draws): board x, board y from the yard's brazier, yaw in degrees. Run 2 is played here until it moves to the brazier yard's own board. */

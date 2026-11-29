@@ -114,11 +114,11 @@ export class CampFx {
       const light = new THREE.PointLight(l.c, fire ? L.fire.power : L.lamp.power, fire ? L.fire.reach : L.lamp.reach, 1.6);
       light.position.set(l.at[0], l.h + (fire ? 0.3 : 0.4), l.at[1]);
       this.all.add(light);
-      if (!("bare" in l && l.bare)) {
-        const halo = glow(l.c, fire ? 1.8 : 0.9, fire ? 0.55 : 0.45);
-        halo.position.copy(light.position);
-        this.all.add(halo);
-      }
+      if ("reach" in l && l.reach) light.distance = l.reach;
+      if ("power" in l && l.power) light.intensity = l.power;
+      const halo = glow(l.c, fire ? 1.8 : 0.9, fire ? 0.55 : 0.45);
+      halo.position.copy(light.position);
+      this.all.add(halo);
       this.lamps.push({ light, base: light.intensity, fire });
     }
   }
