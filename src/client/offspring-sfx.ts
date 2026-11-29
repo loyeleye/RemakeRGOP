@@ -173,6 +173,8 @@ class Sfx {
     if (fl && (fl.kind === "blast" || fl.kind === "flare") && fl.tick !== p.her.flash?.tick) this.play("stun", at);
     // It reaches the boy: his light going, from when it streams out of him, ending in silence at the black.
     if (f.drain && !p.drain) this.fenLight = this.play("fen-light", at, 0.55);
+    // Run 3's hood trial: his hood comes off, his light flares out, and it turns.
+    if (f.hood?.off && !p.hood?.off) (this.play("fen-light", at, 0.4), this.play("alert", at));
     if (!f.drain && p.drain) this.fenLight = this.stop(this.fenLight);
     // The lunge trial: its tell (exactly the ticks before the leap), her hold while it is on her, a chime for each pip of her light that goes, and the break as she goes down.
     if (f.lunge && f.lunge.go !== p.lunge?.go) this.play("lunge-tell", at);

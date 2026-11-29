@@ -189,6 +189,8 @@ export interface StoryView {
     /** Run 4 (the lunge trial): it gathers itself to leap at her; it goes on tick `go`, after `of` ticks of tell. */
     lunge?: { go: number; of: number; to: { x: number; y: number } };
     fen: { x: number; y: number; light: number };
+    /** Run 3's hood trial (OFFSPRING.hood): his hood off now; the tick it came off, and the tick Rook put it back up. */
+    hood?: { off: boolean; at?: number; up?: number };
     shard?: { shown: boolean; glow: number; of: number };
     banked: number;
     wisps: number;

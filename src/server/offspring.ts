@@ -54,6 +54,8 @@ export class FightRoom {
   /** Run 3's stall (hunt.stuck3): the loose light it is walking to, its nearest gap so far, the ticks with no gain; and the lights it no longer sees, until a tick. */
   private stall3 = { key: "", best: Infinity, n: 0 };
   private blind = new Map<string, number>();
+  /** Run 3's hood (OFFSPRING.hood, a trial): off now, and the ticks it came off and was put back up (-1: not yet). */
+  private hood = { off: false, at: -1, up: -1 };
   private herDown = false;
   private lastAct = 0;
   private her = { light: 0, dipUntil: -1, doing: "rest" as "rest" | "windup" | "hold", left: 0, of: 0, flash: undefined as Fight["her"]["flash"] };
@@ -279,6 +281,8 @@ export class FightRoom {
       this.part = O.open3 ? "open" : "play";
       this.cycle = 0;
       this.fenLight = O.light.fen3;
+      this.hood = { off: false, at: -1, up: -1 };
+      if (O.hood.at) (place(FEN_ID, O.hood.spot), (this.fenLight = 0));
       // She has just shoved it off: half her light.
       this.her = { light: O.her.start3, dipUntil: -1, doing: "rest", left: 0, of: 0, flash: undefined };
       this.at4 = null;
@@ -305,6 +309,13 @@ export class FightRoom {
   /** Her flare: run 4's first blast, on the spot. */
   private startRun4() {
     const O = OFFSPRING, g = this.game;
+    // The hood trial: if the boy is still running to her, he is in his place for run 4.
+    if (this.run === 3 && O.hood.at) {
+      const b = this.player(FEN_ID), c = g.board.center;
+      b.pos = b.prev = pt(c.x + O.fen[0], c.y + O.fen[1]);
+      b.run = false;
+      g.command(FEN_ID, { action: { kind: "idle" } });
+    }
     this.run = 4;
     this.part = "play";
     this.cycle = 0;
@@ -785,6 +796,8 @@ export class FightRoom {
   /** Run 3: the tenth wisp eaten, and nothing left but her and the boy. She flares, whatever her light. */
   private ate() {
     if (this.inside.size < OFFSPRING.wisps.length) return;
+    // The hood trial: with his hood off nothing is left to hold it, and it goes for him.
+    if (this.hood.off) return;
     this.part = "flare";
     this.her.flash = { kind: "flare", tick: this.game.tick };
     this.her.left = OFFSPRING.flareTicks;
@@ -833,9 +846,31 @@ export class FightRoom {
   // ---------------------------------------------------------------- run 3: her shove
 
   private stepHer3() {
-    const H = OFFSPRING.her, g = this.game, it = this.it;
+    const H = OFFSPRING.her, g = this.game, it = this.it, HD = OFFSPRING.hood, half = OFFSPRING.it.size / 2;
     const sol = this.spot(SOL_ID), fen = this.spot(FEN_ID);
-    const near = Math.min(Math.hypot(sol.x - it.x, sol.y - it.y), Math.hypot(fen.x - it.x, fen.y - it.y)) - OFFSPRING.it.size / 2;
+    if (HD.at && this.hood.up < 0) {
+      const c = g.board.center, boy = this.player(FEN_ID);
+      if (!this.hood.off && this.inside.size >= HD.at) {
+        // His hood comes off, at whichever hide is farther from it.
+        const far = HD.hides.map(([x, y]) => pt(c.x + x, c.y + y)).sort((a, b) => Math.hypot(b.x - it.x, b.y - it.y) - Math.hypot(a.x - it.x, a.y - it.y))[0]!;
+        boy.pos = boy.prev = far;
+        this.hood = { off: true, at: g.tick, up: -1 };
+        this.fenLight = HD.light;
+      }
+      if (this.hood.off) {
+        const me = this.spot(YOU);
+        if (Math.max(Math.abs(me.x - fen.x), Math.abs(me.y - fen.y)) <= HD.cover) {
+          // Covered: hood up, and he runs to his place beside her.
+          this.hood = { off: false, at: this.hood.at, up: g.tick };
+          this.fenLight = 0;
+          boy.run = true;
+          g.command(FEN_ID, { action: { kind: "walk", to: pt(c.x + OFFSPRING.fen[0], c.y + OFFSPRING.fen[1]) } });
+          this.ate();
+        } else if (Math.hypot(fen.x - it.x, fen.y - it.y) - half <= OFFSPRING.it.reach + 0.05) return this.lose();
+      }
+    }
+    // With the hood trial on, her shove counts from her alone (he is away from her until he is covered).
+    const near = (HD.at ? Math.hypot(sol.x - it.x, sol.y - it.y) : Math.min(Math.hypot(sol.x - it.x, sol.y - it.y), Math.hypot(fen.x - it.x, fen.y - it.y))) - half;
     if (near <= H.shoveAt) {
       if (this.her.light < H.shove) return this.lose();
       this.her.light -= H.shove;
@@ -1452,6 +1487,7 @@ export class FightRoom {
       her: { x: sol.x, y: sol.y, light: this.her.light, full: O.her.full, glow: this.herGlow(), doing: this.part === "flare" ? "hold" : this.her.doing, left: this.her.left, of: this.her.of, ...(this.her.flash ? { flash: this.her.flash } : {}), ...(this.herDown ? { down: true as const } : this.onHer() ? { fed: true as const } : {}) },
       ...(this.lungeAt >= 0 ? { lunge: { go: this.lungeAt, of: O.lunge.tell, to: { x: sol.x, y: sol.y } } } : {}),
       fen: { x: fen.x, y: fen.y, light: this.fenLight },
+      ...(this.run === 3 && O.hood.at ? { hood: { off: this.hood.off, ...(this.hood.at >= 0 ? { at: this.hood.at } : {}), ...(this.hood.up >= 0 ? { up: this.hood.up } : {}) } } : {}),
       ...(this.run === 4 ? { shard: { shown: this.shard.shown, glow: this.shard.glow, of: O.light.shard } } : {}),
       banked: this.banked.size,
       wisps: O.wisps.length,

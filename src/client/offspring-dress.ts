@@ -479,6 +479,9 @@ export class OffspringFx {
     const left = dr ? 1 - Math.max(0, Math.min(1, (ds - DR.stream[0]) / (DR.stream[1] - DR.stream[0]))) : 1;
     this.fenGlow.scale.multiplyScalar(Math.max(0.02, left));
     this.fenGlow.material.opacity = 0.8 * left;
+    // Run 3's hood trial: his hood coming off is a burst of his light, and while it is off his light pulses, seen across the yard.
+    const hd = f.hood, hs = hd?.at !== undefined ? (f.tick - hd.at + t) * 0.6 : 99;
+    if (hd?.off) this.fenGlow.scale.multiplyScalar(1 + 0.15 * Math.sin(o.time * 6) + (hs < 1.2 ? 1.5 * (1 - hs / 1.2) : 0));
     this.stepDrain(f, ds, wx(x), wz(y), up);
     this.stepGuard(f, t, o.time, wx, wz, wx(x), wz(y), up);
     // The shard, in Rook's hand.

@@ -375,6 +375,15 @@ export const OFFSPRING = {
    */
   open3: 0,
   /**
+   * TRIAL, off (the gameplay thread, 29 Nov, gameplay/part2/yard-runs-brief.md; Ladi hasn't seen it): run 3's hood.
+   * `at`: lights eaten when the boy's hood comes off (0 off; 7 the gameplay thread's pick). Until then he hides at
+   * `spot` on the west side, hood up, light 0: it can't see him, and her shove counts from her alone. Off, he is at
+   * whichever of `hides` is farther from it, his light `light` (over hers); nothing else in what it goes for changes.
+   * Rook within `cover` tiles puts it back up and the boy runs to his place beside her. Lost if it reaches him with his
+   * hood off; no blast at the tenth light while it is off (covered after the tenth, the blast comes then).
+   */
+  hood: { at: 0, light: 10, spot: [-11, 4] as readonly [number, number], cover: 1.5, hides: [[-11, -7], [-11, 8]] as readonly (readonly [number, number])[] },
+  /**
    * His pull's reach on loose light, in tiles, the same in runs 3 and 4 (Ladi, 28 Nov 6:04 AM PT: "I'd rather keep runs 3
    * and 4 reach consistent"). 8: Ladi's pick on the gameplay thread's card, "8 tiles in both runs" (28 Nov, 6:25 AM PT);
    * 10 is the engine's usual (?fight=reach:10). The scripted first pull keeps 10, so the opening is unchanged.

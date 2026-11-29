@@ -1065,4 +1065,51 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     expect(t).toBeGreaterThan(5);
     expect(t).toBeLessThan(40);
   });
+  it("the run 3 hood trial (OFFSPRING.hood, off by default): hidden, hood off at the 7th light at the farther hide, covered by reaching him, lost if it reaches him first", () => {
+    expect(OFFSPRING.hood.at).toBe(0);
+    expect(play(3).room.storyView().fight!.hood).toBeUndefined();
+    OFFSPRING.hood.at = 7;
+    try {
+      const boyOf = (p: ReturnType<typeof play>) => p.g.players.find((q) => q.id === 3)!;
+      const eat = (p: ReturnType<typeof play>, n: number) => {
+        for (const w of p.g.wisps.slice(0, n)) (p.x.inside.add(w.id), p.g.away.set(w.id, 1e9));
+      };
+      const p = play(3);
+      expect({ x: boyOf(p).pos.x - p.c.x, y: boyOf(p).pos.y - p.c.y }).toEqual({ x: OFFSPRING.hood.spot[0], y: OFFSPRING.hood.spot[1] });
+      expect(p.room.storyView().fight!.fen.light).toBe(0);
+      expect(p.room.storyView().fight!.hood).toEqual({ off: false });
+      // The 7th eaten: off, at the hide farther from it.
+      p.x.it.x = p.c.x - 9;
+      p.x.it.y = p.c.y - 6;
+      eat(p, 7);
+      p.tick();
+      const f = p.room.storyView().fight!;
+      expect(f.hood?.off).toBe(true);
+      expect(f.fen.light).toBe(OFFSPRING.hood.light);
+      expect({ x: boyOf(p).pos.x - p.c.x, y: boyOf(p).pos.y - p.c.y }).toEqual({ x: -11, y: 8 });
+      // Rook reaches him: hood up, and he runs to her.
+      p.me.pos = p.me.prev = pt(boyOf(p).pos.x + 1, boyOf(p).pos.y);
+      p.tick();
+      expect(p.room.storyView().fight!.hood?.off).toBe(false);
+      expect(p.room.storyView().fight!.hood?.up).toBeDefined();
+      expect(p.room.storyView().fight!.fen.light).toBe(0);
+      const was = { ...boyOf(p).pos };
+      p.tick(3);
+      expect(boyOf(p).pos.x).toBeGreaterThan(was.x);
+
+      // Lost: it reaches him with his hood off; and the tenth eaten while it is off brings no blast.
+      const q = play(3);
+      q.x.it.x = q.c.x - 9;
+      q.x.it.y = q.c.y - 6;
+      eat(q, 10);
+      q.tick();
+      expect(q.room.storyView().fight!.hood?.off).toBe(true);
+      expect(q.room.state.part).not.toBe("flare");
+      for (let i = 0; i < 80 && q.room.state.phase === "playing"; i++) q.tick();
+      expect(q.room.state.phase).toBe("results");
+      expect(q.room.state.end?.summary).toBe(OFFSPRING.card.again3);
+    } finally {
+      OFFSPRING.hood.at = 0;
+    }
+  });
 });
