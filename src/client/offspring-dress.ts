@@ -32,7 +32,8 @@ export const FIGHT_LOOK = {
   body: "#2b2630",
   leg: "#1d1a22",
   eye: "#f4f1e8",
-  iris: "#6b8f3a",
+  /** Yellow-green (Ladi, 29 Nov: "Let's make the monster have a yellow-green eye then"; about RGB 167, 168, 113, from the locked eye picture). */
+  iris: "#a7a871",
   pupil: "#0b0a0c",
   /** The back's thin skin, dark until it has eaten, and the light under it. */
   skin: "#3a3036",
