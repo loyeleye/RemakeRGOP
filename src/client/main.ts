@@ -2364,9 +2364,9 @@ function chainCard(p: Piece) {
 /** Set by the kitchen scene as it hands on, so run 2 does not open on the lantern a second time. */
 let lanternShown = false;
 /** One caption line of a gap scene: who says it (faces and names) and the words, spoken by each. */
-function sceneLine(el: HTMLElement, line: { who: string[]; text: string }, quiet = false) {
+function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?: true }, quiet = false) {
   const faces = line.who.map((w) => faceHtml({ who: w, text: line.text })).join("");
-  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.join(" and "))}</b></span><span>${esc(line.text)}</span>`;
+  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
   el.classList.add("on");
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
 }
@@ -3005,7 +3005,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks, camp: room?.story?.camp, run2: room?.story?.run2, run1: room?.story?.run1, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks, camp: room?.story?.camp, run2: room?.story?.run2, run1: room?.story?.run1, camAt: { x: cam.cx, y: cam.cy } };
   world.render(st);
   drawOverlay(g, cam, st);
   // On touch, ring the wisp the Staff button will work on.

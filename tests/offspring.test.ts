@@ -23,7 +23,9 @@ function play(start: 3 | 4 = 3, seed = 5) {
 }
 
 /** The opening pull, done: the marked wisp pulled from where Rook starts, until it banks. */
+/** Run 3 after the marked first pull (OFFSPRING.open3 1, the old opening, which these tests start from). */
 function opened(start: 3 | 4 = 3) {
+  OFFSPRING.open3 = 1;
   const p = play(start);
   p.send({ t: "act", action: { kind: "staff", wisp: 0 } });
   for (let i = 0; i < 30 && p.room.state.part === "open"; i++) p.tick();
@@ -37,6 +39,7 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     OFFSPRING.dark.on = 0;
   });
   afterEach(() => {
+    OFFSPRING.open3 = 0;
     OFFSPRING.retryFrom = 3;
     OFFSPRING.dark.on = 1;
     OFFSPRING.hunt.on = 1;
@@ -57,7 +60,8 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     expect(g.wisps.map((w) => [w.pos.x - g.board.center.x, w.pos.y - g.board.center.y])).toEqual(OFFSPRING.wisps.map(([x, y]) => [x, y]));
   });
 
-  it("run 3 starts on the marked wisp: nothing moves until it is banked, then the offspring turns from her to the brazier", () => {
+  it("with open3 1 (the old opening), run 3 starts on the marked wisp: nothing moves until it is banked, then the offspring turns from her to the brazier", () => {
+    OFFSPRING.open3 = 1;
     const p = play();
     expect(p.room.storyView().mark?.wisp).toBe(0);
     const it0 = { ...p.room.state.it };
@@ -259,8 +263,29 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     expect(p.room.state.phase).toBe("playing");
     expect(p.x.it).toMatchObject(at);
     p.tick();
+    // Then the scene after the kill (OFFSPRING.after, the yard brief), then the card.
+    expect(p.room.state.phase).toBe("playing");
+    expect(p.room.storyView().fight!.after?.lantern.dark).toBe(true);
+    let far = -1, downAt = -1, t = 0;
+    const me = p.g.players.find((q) => q.id === 1)!;
+    for (; t < 300 && p.room.state.phase === "playing"; t++) {
+      p.tick();
+      const f = p.room.storyView().fight;
+      if (f?.after?.far && far < 0) far = t;
+      if (f?.thrown && downAt < 0) downAt = t;
+      // His taps do nothing in it.
+      p.send({ t: "act", action: { kind: "walk", to: { x: p.c.x + 5, y: p.c.y + 5 } } });
+    }
     expect(p.room.state.phase).toBe("results");
     expect(p.room.state.end?.summary).toBe(OFFSPRING.card.won);
+    const A = OFFSPRING.afterLines, said = p.lines.map((l) => l.text).filter((x) => Object.values(A).includes(x));
+    expect(said).toEqual([A.noGlow, A.who, A.deciding, A.lantern, A.held, A.move]);
+    expect(downAt).toBeGreaterThan(-1);
+    expect(far).toBeGreaterThan(downAt);
+    // It takes about a minute or less.
+    expect(t * 0.6).toBeLessThan(70);
+    // He ends walking after her, toward the gate, not out to the lantern.
+    expect(me.pos.y).toBeLessThan(p.c.y);
   });
 
   it("reaching the boy in run 4: it feeds on him for its ticks, nothing else moves, then the card", () => {
@@ -356,6 +381,7 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     behindIt(p);
     p.send({ t: "fight", hit: true });
     p.tick(OFFSPRING.death.ticks + 1);
+    for (let i = 0; i < 300 && p.room.state.phase === "playing"; i++) p.tick();
     expect(p.room.state.end?.summary).toBe(OFFSPRING.card.won);
   });
 
@@ -999,9 +1025,13 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
   });
   it("the fight's reach on loose light (OFFSPRING.reach, 8 by default, Ladi's pick): the same in runs 3 and 4; the scripted first pull keeps 10", () => {
     expect(OFFSPRING.reach).toBe(8);
+    OFFSPRING.open3 = 1;
     expect(play(3).room.storyView().fight!.reach).toBe(10);
+    OFFSPRING.open3 = 0;
+    expect(play(3).room.storyView().fight!.reach).toBe(8);
     expect(play(4).room.storyView().fight!.reach).toBe(8);
     OFFSPRING.reach = 6;
+    OFFSPRING.open3 = 1;
     try {
       const p = play(3);
       // The opening: his first pull is the usual 10, and the view says so.
@@ -1023,5 +1053,16 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     } finally {
       OFFSPRING.reach = 8;
     }
+  });
+  it("run 3 starts in play by default (open3 0): no marked pull, nothing waits on him, and with no help from him it is soon lost (about 9 s)", () => {
+    expect(OFFSPRING.open3).toBe(0);
+    const p = play(3);
+    expect(p.room.state.part).toBe("play");
+    expect(p.room.storyView().mark ?? null).toBeNull();
+    let t = 0;
+    while (p.room.state.phase === "playing" && t < 600) (p.tick(), t++);
+    expect(p.room.state.phase).toBe("results");
+    expect(t).toBeGreaterThan(5);
+    expect(t).toBeLessThan(40);
   });
 });

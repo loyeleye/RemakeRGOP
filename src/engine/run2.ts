@@ -49,6 +49,13 @@ export const RUN2 = {
   bark: { first: 25, every: [28, 48] as const, quiet: 8 },
   /** How it ends (the brief; the cageLit spots): he walks for the cart at 1.3 times his walk, never running; on his second step the lines run from the brazier's rim to the cart's door over `linesSec`; then the bars light; two of the crew take his arms and the picture holds. */
   end: {
+    /**
+     * 0 (now): no cage. The story thread's yard brief (29 Nov) cut it: the lit brazier is a lure, and what comes next is the
+     * offspring. At full the crew stop where they are, the cheer and the work song's last phrase, and it holds `cheerSec`
+     * (build: most of the 8.5 s phrase). 1: the old cage ending below, kept behind the switch.
+     */
+    cage: 0,
+    cheerSec: 7,
     stride: 1.3,
     linesAfterSteps: 2,
     linesSec: 1.2,

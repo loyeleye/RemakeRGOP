@@ -87,12 +87,12 @@ describe("Part 2, the camp walk", () => {
     expect(least).toBeGreaterThanOrEqual(CAMP.boyKeeps - 1);
   });
 
-  it("the gateway: \"Not without the kid.\" when he stands in it, and the cook comes over at the nightshades", () => {
+  it("the gateway: his thought (the story thread's draft placeholder) when he stands in it, and the cook comes over at the nightshades", () => {
     const w = walk();
     w.tap(0, -14);
     w.tick(80);
     expect(w.at(1)).toEqual({ x: 0, y: -14 });
-    expect(w.lines.filter((x) => x.text === "Not without the kid.").length).toBeGreaterThanOrEqual(1);
+    expect(w.lines.filter((x) => x.text === "Past those lamps I would not last the night.").length).toBeGreaterThanOrEqual(1);
     expect(w.room.storyView().camp?.shades.slice(0, 3).some((s) => s.near)).toBe(true);
     // The cook walks over.
     w.tick(60);

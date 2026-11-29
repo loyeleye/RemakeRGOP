@@ -340,9 +340,40 @@ export const OFFSPRING = {
   /** Text on the short card. Placeholder wording, not story lines. */
   /** The kill (Ladi, 27 Nov 6:27 PM: "a dramatic kill scene where the light dissipates it"): play holds this many ticks while its light tears out of it and it comes apart, then the card. The gameplay thread's pick. */
   death: { ticks: 6 },
+  /**
+   * After the kill, before the card: the story thread's yard brief (29 Nov, steps 12 and 13; the lines FINAL in
+   * story/part2-lines-for-build.md, 29 Nov update), played on the yard until the cutscene thread has pictures. He goes
+   * toward the dark for Lumi's lantern; she takes his collar and puts him on the ground; the collar lines; he pushes
+   * toward the dark again; the last two; two offspring show far off; "Move."; she walks off with the boy; his fist (no
+   * line: a placeholder stage note until the picture exists); he follows. Every number here is the build's pick.
+   * `lantern`: where it lies, out by the broken west wall; `look`: ticks he stands first; `stride`: his walk, spent;
+   * `catch`: she has his collar within this many tiles, or at `catchBy` ticks she is at his back; `down`: ticks on the
+   * ground; `again`: ticks he pushes toward the dark again; a line holds `line.min` ticks or `line.per` a letter;
+   * `far`: where the two show; `exit`: where she walks the boy (the gate); `fist`: ticks the stage note holds;
+   * `follow`: ticks he walks before the card. `on` 0: straight to the card, as before.
+   */
+  after: { on: 1, lantern: [-12, 7] as const, look: 2, stride: 1.5, catch: 1.6, catchBy: 16, down: 4, again: 2, line: { min: 5, per: 0.095 }, far: [[14.6, -6], [15, 2]] as const, exit: [0, -10] as const, fist: 9, follow: 5 },
+  /** The after scene's words: Ladi's order (28 Nov), FINAL; the fist has none. */
+  afterLines: {
+    noGlow: "No glow. So you're either dying, or you're worth something.",
+    who: "Who are you?",
+    deciding: "The one deciding which.",
+    lantern: "I need that lantern... It was my daughter's.",
+    held: "Then you should have held on to it.",
+    move: "Move. I'm not saying it again.",
+    /** A stage note, not a line (Ladi: no line there), until the cutscene thread draws the fist. */
+    fist: "Placeholder: his hand goes to his empty hip and closes into a fist. He looks at the boy. The fist stays shut, and he follows.",
+  },
   card: { won: "It's down.", again3: "Again, from the first pull.", again4: "Again, from her flare." },
   /** Where a loss in run 4 starts again: run 3's first pull (Ladi, 28 Nov 1:29 PM: "Cut #3", the gameplay thread's list item "Losing run 4 restarts run 4 only"), or 4 for her flare as before. A dial for comparing. */
   retryFrom: 3 as 3 | 4,
+  /**
+   * Run 3's opening. 0 (now): it starts in play, her already holding its eye, and nothing waits on him; with no help from him
+   * she shoves, her light drops, and it is lost in about 9 s ("he helps unasked", the story thread's yard brief, 29 Nov; the
+   * gameplay thread's interim, until its new run 3). 1: Ladi's marked first pull (27 Nov: "start the Run with Rook noticing
+   * and pulling the first wisp to the Brazier"), nothing moving until he banks it. A switch to bring it back.
+   */
+  open3: 0,
   /**
    * His pull's reach on loose light, in tiles, the same in runs 3 and 4 (Ladi, 28 Nov 6:04 AM PT: "I'd rather keep runs 3
    * and 4 reach consistent"). 8: Ladi's pick on the gameplay thread's card, "8 tiles in both runs" (28 Nov, 6:25 AM PT);

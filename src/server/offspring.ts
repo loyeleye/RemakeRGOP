@@ -137,7 +137,7 @@ export class FightRoom {
         if (this.phase !== "playing") return;
         // Walking or running: his to switch at any time (it was never passed on, so the button did nothing).
         if (msg.toggleRun) this.game.command(YOU, { toggleRun: true });
-        if (this.down > 0 || this.pulling > 0 || this.part === "flare") return;
+        if (this.down > 0 || this.pulling > 0 || this.part === "flare" || this.after) return;
         const action = cleanAction(msg.action, this.game);
         if (!action) return;
         if (action.kind === "staff" && this.game.away.has(action.wisp)) return;
@@ -258,6 +258,7 @@ export class FightRoom {
     this.saved = null;
     this.draining = null;
     this.dying = null;
+    this.after = null;
     this.pulling = 0;
     this.wound = { open: false, timer: 0 };
     this.eye = 0;
@@ -275,7 +276,7 @@ export class FightRoom {
     this.it.face = Math.atan2(sol.y - this.it.y, sol.x - this.it.x);
     if (run === 3) {
       this.run = 3;
-      this.part = "open";
+      this.part = O.open3 ? "open" : "play";
       this.cycle = 0;
       this.fenLight = O.light.fen3;
       // She has just shoved it off: half her light.
@@ -341,10 +342,12 @@ export class FightRoom {
       this.broadcastTick();
       return;
     }
+    // After the kill: the scene on the yard, then the card.
+    if (this.after) return this.stepAfter();
     // The kill: the clock runs on and nothing else does, until its death has played out.
     if (this.dying) {
       g.tick++;
-      if (g.tick >= this.dying.t0 + this.dying.ticks) return this.win();
+      if (g.tick >= this.dying.t0 + this.dying.ticks) return O.after.on ? this.beginAfter() : this.win();
       this.broadcastTick();
       return;
     }
@@ -1315,6 +1318,101 @@ export class FightRoom {
   /** The kill under way (OFFSPRING.death), or null. */
   private dying: { t0: number; ticks: number } | null = null;
 
+  // ---------------------------------------------------------------- after the kill (OFFSPRING.after)
+
+  /** The scene after the kill: its start, the collar's tick, the two far off, and what is still to come, by tick. */
+  private after: { t0: number; collar: number; far: number; plan: { at: number; go: () => void }[] } | null = null;
+
+  private beginAfter() {
+    const g = this.game;
+    this.after = { t0: g.tick, collar: -1, far: -1, plan: [] };
+    for (const id of [YOU, SOL_ID, FEN_ID]) g.command(id, { action: { kind: "idle" } });
+    // Her hold ends with it: no beam.
+    this.her.doing = "rest";
+    this.her.left = 0;
+    this.it.held = false;
+    this.player(SOL_ID).run = true;
+    this.broadcastTick();
+  }
+
+  private walkTo(id: number, to: { x: number; y: number }) {
+    this.game.command(id, { action: { kind: "walk", to: pt(Math.round(to.x), Math.round(to.y)) } });
+  }
+
+  private afterAt(at: readonly [number, number]) {
+    const c = this.game.board.center;
+    return { x: c.x + at[0], y: c.y + at[1] };
+  }
+
+  /** One of the scene's lines, over the one who says it, held as a caption: text only, no voice yet. Returns its ticks. */
+  private afterSay(who: string, player: number, text: string) {
+    const g = this.game, L = OFFSPRING.after.line, n = Math.max(L.min, Math.ceil(text.length * L.per));
+    this.lines.push({ who, text, player, quiet: true });
+    this.captions.push({ who, text, until: g.tick + n });
+    return n;
+  }
+
+  private stepAfter() {
+    const g = this.game, A = OFFSPRING.after, a = this.after!, me = this.player(YOU), lantern = this.afterAt(A.lantern);
+    g.step();
+    if (a.collar < 0) {
+      const sol = this.spot(SOL_ID), d = Math.hypot(sol.x - me.pos.x, sol.y - me.pos.y);
+      // He stands a moment, then goes for the lantern, slow; she comes after him.
+      if (g.tick === a.t0 + A.look) (g.stride.set(YOU, A.stride), (me.run = false), this.walkTo(YOU, lantern));
+      if (g.tick > a.t0 + A.look) this.walkTo(SOL_ID, me.pos);
+      if (g.tick > a.t0 + A.look && (d <= A.catch || g.tick >= a.t0 + A.catchBy)) this.collar();
+    } else {
+      for (const p of a.plan.filter((q) => q.at <= g.tick)) p.go();
+      a.plan = a.plan.filter((q) => q.at > g.tick);
+    }
+    this.flush();
+    if (this.phase === "playing") this.broadcastTick();
+  }
+
+  /** She has him by the collar and puts him on the ground; then the rest, in order. */
+  private collar() {
+    const g = this.game, A = OFFSPRING.after, T = OFFSPRING.afterLines, a = this.after!, me = this.player(YOU), sol = this.player(SOL_ID);
+    const lantern = this.afterAt(A.lantern), exit = this.afterAt(A.exit);
+    a.collar = g.tick;
+    g.command(YOU, { action: { kind: "idle" } });
+    g.command(SOL_ID, { action: { kind: "idle" } });
+    sol.run = false;
+    // At his back, between him and nothing: she is behind him as he goes for the dark.
+    const ax = lantern.x - me.pos.x, ay = lantern.y - me.pos.y, len = Math.hypot(ax, ay) || 1;
+    const back = pt(Math.round(me.pos.x - ax / len), Math.round(me.pos.y - ay / len));
+    if (Math.hypot(sol.pos.x - me.pos.x, sol.pos.y - me.pos.y) > A.catch + 0.5 && g.board.inside(back) && g.board.tile(back) === Tile.Floor) sol.pos = sol.prev = back;
+    // Down where he stands, falling back toward her.
+    const fall = { x: me.pos.x - (ax / len) * 0.4, y: me.pos.y - (ay / len) * 0.4 };
+    this.thrown = { from: { x: me.pos.x, y: me.pos.y }, to: fall, tick: g.tick, ticks: A.down };
+    let t = g.tick + 1;
+    const at = (n: number, go: () => void) => a.plan.push({ at: n, go });
+    const say = (who: string, id: number, text: string) => {
+      const start = t;
+      at(start, () => this.afterSay(who, id, text));
+      t += Math.max(A.line.min, Math.ceil(text.length * A.line.per));
+    };
+    say(SOLENNE, SOL_ID, T.noGlow);
+    say(ROOK, YOU, T.who);
+    say(SOLENNE, SOL_ID, T.deciding);
+    // He pushes toward the dark again, and she holds him.
+    at(t, () => this.walkTo(YOU, lantern));
+    t += A.again;
+    at(t, () => (g.command(YOU, { action: { kind: "idle" } }), this.walkTo(SOL_ID, me.pos)));
+    say(ROOK, YOU, T.lantern);
+    say(SOLENNE, SOL_ID, T.held);
+    // Two more, far off across the yard.
+    at(t, () => (a.far = g.tick));
+    t += 2;
+    say(SOLENNE, SOL_ID, T.move);
+    // She is already walking, with the boy.
+    at(t - 2, () => (this.walkTo(SOL_ID, exit), this.walkTo(FEN_ID, { x: exit.x + 1, y: exit.y })));
+    at(t, () => this.captions.push({ who: "", text: T.fist, until: g.tick + A.fist }));
+    t += A.fist;
+    at(t, () => this.walkTo(YOU, { x: exit.x - 1, y: exit.y }));
+    t += A.follow;
+    at(t, () => this.finish(OFFSPRING.card.won));
+  }
+
   private finish(summary: string) {
     this.phase = "results";
     this.end = { banked: this.banked.size, kes: 0, summary, lines: [] };
@@ -1344,7 +1442,7 @@ export class FightRoom {
     const B = this.bolted && g.tick <= this.bolted.t0 + this.bolted.ticks + this.bolted.away ? this.bolted : null, fleeing = !!B && g.tick <= B.t0 + B.ticks;
     const dark = this.run === 4 && O.dark.on && O.hunt.on, body = !dark || fleeing || this.dbg.see || this.seen(false);
     const safe = this.run === 4 && O.hunt.on && O.hunt.safe && g.tick < this.awayUntil;
-    const l = it.held || !body ? null : this.lights().find((x) => x.key === it.key);
+    const l = it.held || !body || this.after ? null : this.lights().find((x) => x.key === it.key);
     return {
       run: this.run,
       part: this.part,
@@ -1370,11 +1468,12 @@ export class FightRoom {
       ...(dark ? { dark: this.pools() } : {}),
       ...(B ? { bolt: B } : {}),
       ...(this.dying ? { dying: this.dying } : {}),
+      ...(this.after ? { after: { lantern: { ...this.afterAt(O.after.lantern), dark: true as const }, ...(this.after.far >= 0 ? { far: { tick: this.after.far, at: O.after.far.map((q) => this.afterAt(q)) } } : {}) } } : {}),
       // Away after its jump: untouchable for `left` of `of` ticks, and her charge waits as long.
       ...(safe ? { safe: { left: this.awayUntil - g.tick, of: O.hunt.boltTicks + O.hunt.away, ...(g.tick - this.wardAt <= 1 ? { ward: this.wardAt } : {}) } } : {}),
       ...(this.run === 4 && O.hunt.on && O.hunt.block && this.onFire() ? { shut: true } : {}),
       ...(this.flung.length ? { flung: this.flung.filter((q) => g.tick - q.tick <= 2) } : {}),
-      ...(this.run === 4 ? { teach: { ...(this.teach.hint ? { hint: this.teach.hint } : {}), ...(this.teach.retry ? { retry: true } : {}), ...(this.standAt() ? { stand: this.standAt()! } : {}) } } : {}),
+      ...(this.run === 4 ? { teach: { ...(this.teach.hint && !this.after ? { hint: this.teach.hint } : {}), ...(this.teach.retry ? { retry: true } : {}), ...(this.standAt() ? { stand: this.standAt()! } : {}) } } : {}),
     };
   }
 

@@ -53,7 +53,7 @@ export const CAMP = {
   boyKeeps: 4,
   /** Who wanders, how far from their place (tiles), and ticks between strolls (build). The cook, the lantern man and Outrider stay. */
   wander: { who: ["gate", "lamp", "boy"] as string[], range: 2, every: [10, 24] as const },
-  /** Rook stands in the gateway (or out on the apron) and "Not without the kid." plays; again if he keeps on, this many ticks apart (build). */
+  /** Rook stands in the gateway (or out on the apron) and his gateway thought plays; again if he keeps on, this many ticks apart (build). */
   gateway: { at: [1, -11] as const, apron: -12, again: 6 },
   /** The nightshades at the light's edge: within this many tiles of the ones past the gate (to their figures' edge, a tile in from where they stand) they can be tapped, and the cook comes over. */
   shadeReach: 3,
@@ -70,7 +70,8 @@ export const CAMP = {
     { id: "fire", at: [-7, 5], stand: [-4, 6], first: [F("Rook", "Five of them, and the boy makes six.")] },
     { id: "bar", at: [3.2, -9.4], stand: [3, -8], first: [D("Rook", "They bar this every night, and tonight it stands open for me.")] },
     { id: "gate-inside", at: [1.8, -10.2], stand: [1.5, -9], first: [D("Rook", "Those marks are on the inside.")] },
-    { id: "gateway", at: [1, -11], stand: [1, -12], first: [F("Rook", "Not without the kid.")] },
+    // Ladi's FINAL "Not without the kid." no longer fits the new yard (story/part2-lines-for-build.md, 29 Nov update); the story thread's DRAFT placeholder until Ladi rules.
+    { id: "gateway", at: [1, -11], stand: [1, -12], first: [D("Rook", "Past those lamps I would not last the night.")] },
   ] as { id: string; at: [number, number]; stand: [number, number]; first: CampLine[]; again?: CampLine[] }[],
   /**
    * What the people say when tapped: the first tap, then later taps in turn. Where the story sheet ties one

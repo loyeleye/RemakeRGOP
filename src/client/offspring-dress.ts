@@ -419,6 +419,7 @@ export class OffspringFx {
       y = sv.from.y + (sv.to.y - sv.from.y) * e;
     }
     const wx = (px: number) => px + 0.5 - o.half.w, wz = (py: number) => py + 0.5 - o.half.h;
+    this.stepFar(f, o.time, wx, wz);
     this.it.position.set(wx(x), up, wz(y));
     this.it.rotation.y = -face;
     // The legs and body move; the eye stays level and still.
@@ -452,6 +453,8 @@ export class OffspringFx {
     this.stepPools(f, o, wx, wz);
     this.stepWarp(f, o.t, o.time, wx(x), wz(y), face);
     this.stepDeath(f, o.time, wx(x), wz(y));
+    // After the kill (OFFSPRING.after) it is gone: nothing of it is left on the yard.
+    this.it.visible = !f.after;
     this.stepSave(f, t, wx, wz, wx(x), wz(y), up);
     // Untouchable: the shell breathes while it is away, and a tap on it throws a ring off the shell.
     const SF = L.safe, sm = this.shell.material as THREE.MeshBasicMaterial, rm = this.wardRing.material as THREE.MeshBasicMaterial;
@@ -504,6 +507,7 @@ export class OffspringFx {
     this.glint.material.opacity = ey ? 0.25 + 0.7 * turned * (0.75 + 0.25 * Math.sin(o.time * 20)) : 0;
     this.glint.scale.setScalar(S * (0.5 + 0.9 * turned));
     if (this.model) this.stepModel(f, o, dt, moving, up, turned);
+    if (this.model && f.after) this.model.root.visible = false;
     // Light flung out of the wound: a mote arcing from its back to where the light fell.
     for (const q of f.flung ?? []) {
       if (this.flungMotes.has(q.id) && this.flungMotes.get(q.id)!.to.x === q.to.x && this.flungMotes.get(q.id)!.to.y === q.to.y) continue;
@@ -1222,6 +1226,23 @@ export class OffspringFx {
       D.scale.setScalar(T.dustSize * (0.5 + d));
       D.material.opacity = 0.55 * (1 - d);
     }
+  }
+
+  /** After the kill (OFFSPRING.after): two more far off across the yard, each only its one eye in the dark, coming up over a second and a half. */
+  private far: THREE.Sprite[] = [];
+  private farAt = -1;
+  private stepFar(f: Fight, time: number, wx: (x: number) => number, wz: (y: number) => number) {
+    const F = f.after?.far;
+    if (!F) return void this.far.forEach((s) => (s.visible = false));
+    if (!this.far.length) this.far = F.at.map(() => (s => (this.all.add(s), s))(this.glow(FIGHT_LOOK.eye, 0.7, 0)));
+    if (this.farAt < 0) this.farAt = time;
+    const k = Math.min(1, (time - this.farAt) / 1.5);
+    F.at.forEach((q, i) => {
+      const s = this.far[i]!;
+      s.visible = true;
+      s.position.set(wx(q.x), FIGHT_LOOK.eyeAt + 0.6, wz(q.y));
+      s.material.opacity = 0.9 * k * (0.85 + 0.15 * Math.sin(time * 1.7 + i * 2));
+    });
   }
 
   dispose() {

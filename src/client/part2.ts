@@ -1,7 +1,7 @@
 // Arc 1, Part 2, played through: the wake to the first kill, with no trip back to the menu
 // (Ladi, 27 Nov 10:37 PM: "Let's start building out part 2 up to and including run 4"). The order
-// of pieces is the gameplay thread's assembly brief (gameplay/part2-assembly-brief.md), which came
-// from the story thread's between-runs notes. Like Part 1 (client/part1.ts), a piece is a run or a
+// of pieces is the story thread's yard brief (story/part2-yard-brief.md, 29 Nov; Ladi's go-ahead
+// 8:37 AM), which replaced the den: the cage, the pricing and the burning are cut. Like Part 1 (client/part1.ts), a piece is a run or a
 // card, and a card is either its words (a scene not built yet) or held pictures where the cutscene
 // thread has pictures Ladi locked. Captions carry only the lines the story thread marks FINAL
 // (story/part2-lines-for-build.md); draft lines stay in the cards' words until Ladi picks them.
@@ -24,12 +24,13 @@ export const PART2: Piece[] = [
   // The camp walk (server/camp.ts): the maps thread's warm camp, the gameplay thread's brief, the story thread's lines (drafts marked).
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
   // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
-  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "Outrider at the cold brazier asks for one run. The boy is put to bed in the back cart, the gate is barred. Rook looks from the gate to the cart to the brazier.", ruled: "Part ruled: Rook's thought is Ladi's; the crew's lines are draft and not in yet. Pictures D1 to D4 are locked." } },
+  // Not built yet: the first crew run (pushing the lit border along a road; gameplay and maps to size it) and the second night.
+  { id: "1-2d", name: "The road and the second night", kind: "card", card: { heading: "The road, and the second night", summary: "The crew push their lit border out toward the brazier yard, lamp by lamp, the boy lighting the next one while Rook pulls in what its light uncovers. That night they play their tune and the boy hums along: a tune Lumi hums at home. Then they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's; the road run is a working idea, not built yet. Lines to come." } },
+  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "Outrider at the cold brazier asks for one run. The boy is put to bed in the back cart, the gate is barred. Rook looks from the gate to the cart to the brazier.", ruled: "Part ruled: the crew's lines are draft and not in yet; Rook's thought is a draft placeholder for Ladi's (the old one no longer fits). Pictures D1 to D4 are locked." } },
   // Run 2 (server/run2.ts): the gameplay thread's numbers, the maps thread's board, the crew's barks drafts (marked).
   { id: "2", name: "Run 2, the crew's brazier", kind: "run", run2: true },
-  // Pictures D7 and D8, locked; D6 is not drawn yet.
-  { id: "2e", name: "The cage lights", kind: "card", scene: "held", card: { heading: "The cage lights", summary: "Lines of light run from the brazier over his boots to the cart. He doesn't slow. The cart's bars light: a cage, and he has just powered it.", ruled: "Part ruled: that he doesn't slow is Ladi's. Pictures D7 and D8 are locked." } },
-  { id: "2-3", name: "The den", kind: "card", card: { heading: "The den", summary: "Eleven pictures, about five minutes, ending on Solenne lifting the boy and the eye turning to follow. Straight into run 3.", ruled: "Part ruled: the staging is Ladi's (22 Nov), and the two Solenne and Rook exchanges are final. Outrider's lines are draft. Ten of its pictures are locked (A2, A4, B2, B5, C2, D4, D6, E2, F4, F7) and the rest are still being drawn, so it stays words for now." } },
+  // The brief's steps 7 and 8, in words until the cutscene thread has pictures. (The cage lights and the den are cut.)
+  { id: "2-3", name: "The offspring comes", kind: "card", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard. Then Solenne walks in with it and holds it off, and the crew run and hide and watch.", ruled: "Part ruled: the lure, the lantern ending in the dark, her arriving with it and the crew hiding are Ladi's; the strike on its back is a draft. Pictures to come." } },
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   { id: "end", name: "Part 2 continues", kind: "card", card: { heading: "Part 2 continues", summary: "The yard afterwards is the start of the next stretch.", ruled: DRAFT, end: true } },
@@ -87,18 +88,8 @@ export const HELD2: Record<string, Held> = {
       // D2, the cook shutting the boy in the back cart, and D3, the gate barred: the cart's latch and the gate's bar (the build's timings).
       { slot: "part2-d2-v1", hold: 3, sfx: { name: "cart-latch", at: 1.6 } },
       { slot: "part2-d3-v1", hold: 3, sfx: { name: "gate-bar", at: 1.2 } },
-      { slot: "part2-d4-v1", hold: 1.5, lines: [{ who: ["Rook"], text: "When it lights they will all be looking at the fire, and I go for the cart.", quiet: true }] },
-    ],
-  },
-  "2e": {
-    tag: "Pictures locked by Ladi",
-    fade: 0.7,
-    lead: 0,
-    line: 3,
-    gap: 0.4,
-    pictures: [
-      { slot: "part2-d7-v2", hold: 3.5 },
-      { slot: "part2-d8-v1", hold: 4 },
+      // Ladi's FINAL cart thought no longer fits the new yard; the story thread's DRAFT placeholder until Ladi rules (part2-lines-for-build.md, 29 Nov update).
+      { slot: "part2-d4-v1", hold: 1.5, lines: [{ who: ["Rook"], text: "That is a great deal of fire for six people.", quiet: true, draft: true }] },
     ],
   },
 };

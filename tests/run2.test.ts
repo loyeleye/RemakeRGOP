@@ -56,8 +56,23 @@ describe("Part 2, run 2", () => {
     for (let i = 1; i < barks.length; i++) expect(barks[i]).not.toBe(barks[i - 1]);
   });
 
-  it("how it ends: he walks for the cart, the lines run on his second step, the bars light, two take his arms, done", () => {
+  it("how it ends (the yard brief, no cage): everyone stops, the cheer holds a few seconds, done; no lines, no bars, no hands", () => {
     const { room } = play(4, "hard");
+    const g = room.state.game, at = room.state.end!.at;
+    for (let i = 0; i < 40 && !room.state.end?.done; i++) room.onTick();
+    const e = room.state.end!;
+    expect(e.done).toBe(true);
+    expect(e.lines).toBeUndefined();
+    expect(e.lit).toBeUndefined();
+    expect(e.held).toBeUndefined();
+    expect(g.tick - at).toBeGreaterThan(3);
+    expect(room.storyView().run2?.end?.done).toBe(true);
+  });
+
+  it("with end.cage 1 (the old ending): he walks for the cart, the lines run on his second step, the bars light, two take his arms, done", () => {
+    RUN2.end.cage = 1;
+    try {
+      const { room } = play(4, "hard");
     const g = room.state.game, c = g.board.center;
     // The player's taps do nothing now.
     room.connect(() => {}).message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: c.x + 8, y: c.y - 8 } } }));
@@ -70,5 +85,8 @@ describe("Part 2, run 2", () => {
     const rook = g.players.find((p) => p.id === 1)!.pos;
     expect({ x: rook.x - c.x, y: rook.y - c.y }).toEqual({ x: RUN2.end.held[0], y: RUN2.end.held[1] });
     expect(room.storyView().run2?.end?.done).toBe(true);
+    } finally {
+      RUN2.end.cage = 0;
+    }
   });
 });

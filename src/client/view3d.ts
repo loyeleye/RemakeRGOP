@@ -65,7 +65,8 @@ export interface DrawState {
   /** Story run 1 only: a flight of steps leaving the island at this spot (tile coords), heading north. For looks: nobody walks them. */
   steps?: { x: number; y: number };
   /** The free walk on the pond: Lumi's lantern, left by the water (tile coords). Something to find and tap. */
-  lantern?: { x: number; y: number };
+  /** Lumi's lantern on the ground: by the water on the free walk, glowing a little; `dark` unlit (in the yard after the kill). */
+  lantern?: { x: number; y: number; dark?: boolean };
   /** The walks: time of day on the island (see LIGHTS). */
   light?: string;
   /** Runs 6 and 7, the dying brazier (see StoryView.dying). */
@@ -4507,7 +4508,8 @@ export class World {
       if (st.lantern) {
         this.lantern.position.set(this.worldX(b, st.lantern.x), 0, this.worldZ(b, st.lantern.y));
         const glow = this.lantern.userData.glow as THREE.MeshBasicMaterial;
-        glow.opacity = 0.75 + 0.2 * Math.sin(st.now / 420);
+        glow.opacity = st.lantern.dark ? 0.3 : 0.75 + 0.2 * Math.sin(st.now / 420);
+        for (const o of this.lantern.children) if (o instanceof THREE.PointLight || o instanceof THREE.Sprite) o.visible = !st.lantern.dark;
       }
     }
 

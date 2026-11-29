@@ -205,6 +205,7 @@ export class Run2Room {
     const g = this.game, rook = this.player(ROOK_ID);
     this.end = { at: g.tick, steps: 0, from: rook.pos };
     for (const id of PULLERS) g.command(id, { action: { kind: "idle" } });
+    if (!RUN2.end.cage) return;
     g.stride.set(ROOK_ID, RUN2.end.stride);
     rook.run = false;
     this.walk(ROOK_ID, this.tile(RUN2.end.held));
@@ -213,6 +214,11 @@ export class Run2Room {
   private ending() {
     const g = this.game, e = this.end!, E = RUN2.end, rook = this.player(ROOK_ID);
     rook.run = false;
+    // No cage (the yard brief): the cheer, then on.
+    if (!E.cage) {
+      if ((g.tick - e.at) * this.beatMs >= E.cheerSec * 1000) (e.done = true), this.endClock();
+      return;
+    }
     if (rook.pos.x !== rook.prev.x || rook.pos.y !== rook.prev.y) e.steps++;
     // On his second step the lines run from the rim to the cart's door; when they reach it the bars light.
     if (e.lines === undefined && e.steps >= E.linesAfterSteps) e.lines = g.tick;
