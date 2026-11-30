@@ -28,7 +28,7 @@ import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, run2Music } from "./part2-music.js";
+import { campMusic, run2Music, sceneMusic, sceneRelease, sceneStop } from "./part2-music.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
 import { loadOpt, loadProgress, reach, resetOpts, resetProgress, saveOpt } from "./progress.js";
@@ -755,6 +755,7 @@ function leave(keepUrl = false) {
   stopStorySound();
   renderTrial(undefined);
   if (!keepUrl) {
+    sceneStop(0.6);
     // Back to the menu: Part 1's chain is left (its place is kept).
     chainAt = -1;
     chainBack = null;
@@ -2286,6 +2287,8 @@ function playPiece(i: number) {
   const p = chain[i];
   // A new piece: nothing from the last one is still talking.
   sound.dropVoices();
+  // A scene's tune fades unless this piece takes it over at once.
+  sceneRelease();
   if (!p) return leave();
   if (link) leave(true);
   chainAt = i;
@@ -2655,6 +2658,9 @@ function heldScene(p: Piece) {
     shake(i);
   };
   if (H.bed === "falls") sound.fallsBed();
+  // Part 2's crew tune (H.tune): carried on from the last piece if it was playing there.
+  if (H.tune === "under") sceneMusic("camp");
+  if (H.tune === "out") sceneMusic("camp"), at(H.fade, () => here() && sceneStop(1.5));
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), show(0))));
   let t = H.fade + H.lead;
   H.pictures.forEach((m, i) => {
@@ -2669,6 +2675,8 @@ function heldScene(p: Piece) {
     }
     t += m.hold;
   });
+  // The crew arriving playing their tune (1e): from quiet, up to the camp walk's level as the scene goes.
+  if (H.tune === "rise") sceneMusic("camp", { rise: t });
   at(t, () => el.classList.add("out"));
   at(t + H.fade, () => {
     sound.fallsBedOff(1);
@@ -2741,20 +2749,23 @@ function pastScene(p: Piece) {
   const here = () => chainAt === chainIdx(p.id);
   const caption = el.querySelector<HTMLElement>(".creed")!;
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
+  // The placeholder "past" tune under it (the gameplay thread's, 30 Nov).
+  if (F.tune) sceneMusic("past", { from: F.tune.from });
   let t = F.fade;
   F.pictures.forEach((m, i) => {
     if (i > 0) at(t, () => (pics[i - 1]!.classList.remove("on"), pics[i]!.classList.add("on")));
     if (i > 0) t += F.fade;
     for (const line of m.lines ?? []) {
-      const len = Math.max(F.line, line.text.length * 0.055);
-      at(t + F.gap, () => sceneLine(caption, line, true));
+      // Voiced once its clip is in (gameplay/voice/final/part2/); until then, silent.
+      const len = Math.max(F.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
+      at(t + F.gap, () => sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text))));
       at(t + F.gap + len, () => caption.classList.remove("on"));
       t += F.gap + len;
     }
     t += m.hold;
   });
   // The last picture goes; after the flashback's last one (F10) the black holds two breaths.
-  at(t, () => pics[pics.length - 1]!.classList.remove("on"));
+  at(t, () => (pics[pics.length - 1]!.classList.remove("on"), F.tune?.out && here() && sceneStop(F.fade + (F.black ?? 0))));
   at(t + F.fade + (F.black ?? 0), () => {
     if (!here()) return el.remove();
     chainOn();

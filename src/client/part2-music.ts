@@ -165,3 +165,103 @@ export function run2Music(r: Run2 | undefined) {
     setTimeout(() => run2 === p && (p.next = undefined), (at - c.currentTime) * 1000);
   }
 }
+
+// ------------------------------------------------------------------ under the held pictures
+
+/**
+ * A tune under a scene of pictures (story/part2-music-notes.md, as the gameplay thread set it out on 30 Nov after Ladi's
+ * "Drafts too, as placeholders"): the crew's tune under 1e (rising as they arrive playing it), 1-2a and 1-2e (at the
+ * camp walk's level) and 1-2c (going down over its first picture); the flashback's placeholder "past" tune under f1 and
+ * f1b. A piece that wants the tune already playing takes it over where it is; any piece that doesn't lets it fade.
+ */
+export const SCENE_TUNES = { camp: "p2-camp.mp3", past: "p2-fb-past-tune.mp3" } as const;
+export type SceneTune = keyof typeof SCENE_TUNES;
+/** Levels and fades (the build's picks for Ladi's ear): the past tune is already mixed quiet, about -22 LUFS. */
+export const SCENE_MUSIC = { camp: PART2_MUSIC.camp.tune, past: 0.9, riseFrom: 0.08, release: 0.8 };
+
+const sceneBufs = new Map<string, Promise<AudioBuffer>>();
+function loadTune(c: AudioContext, f: string) {
+  let p = sceneBufs.get(f);
+  if (!p) {
+    p = fetch(`music/${f}`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((a) => c.decodeAudioData(a));
+    p.catch(() => sceneBufs.delete(f));
+    sceneBufs.set(f, p);
+  }
+  return p;
+}
+
+let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c: AudioContext; gen: number } | null = null;
+let sceneGen = 0;
+
+/**
+ * Play `tune` under a scene: at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
+ * same tune is already playing (the last piece's), it carries on and only its level moves.
+ */
+export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number } = {}, tries = 12) {
+  const out = audioOut();
+  // Sound not started yet (a page opened straight onto a scene): try again shortly, unless something else has asked since.
+  if (!out) {
+    const g0 = ++sceneGen;
+    if (tries > 0) setTimeout(() => sceneGen === g0 && sceneMusic(tune, o, tries - 1), 400);
+    return;
+  }
+  const c = out.c, gain = o.gain ?? SCENE_MUSIC[tune], gen = ++sceneGen;
+  if (scene && scene.tune === tune) {
+    scene.gen = gen;
+    scene.g.gain.cancelScheduledValues(c.currentTime);
+    scene.g.gain.setValueAtTime(scene.g.gain.value, c.currentTime);
+    scene.g.gain.linearRampToValueAtTime(gain, c.currentTime + (o.rise ?? 1));
+    return;
+  }
+  sceneStop(0.6);
+  const g = c.createGain();
+  g.gain.value = 0;
+  g.connect(out.o);
+  const s = (scene = { tune, src: null as AudioBufferSourceNode | null, g, c, gen });
+  loadTune(c, SCENE_TUNES[tune])
+    .then((b) => {
+      if (scene !== s || s.gen !== gen) return;
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.loop = tune === "camp";
+      src.connect(g);
+      const t = c.currentTime;
+      g.gain.setValueAtTime(o.rise ? SCENE_MUSIC.riseFrom * gain : 0, t);
+      g.gain.linearRampToValueAtTime(gain, t + (o.rise ?? 0.8));
+      src.start(t, Math.min(o.from ?? 0, Math.max(0, b.duration - 1)));
+      src.onended = () => (src.disconnect(), scene === s && (scene = null));
+      s.src = src;
+    })
+    .catch(() => {
+      /* missing: the scene plays without it */
+    });
+}
+
+/** Fade the scene's tune out over `sec` seconds, now. */
+export function sceneStop(sec = 0.6) {
+  sceneGen++;
+  const s = scene;
+  if (!s) return;
+  scene = null;
+  const t = s.c.currentTime;
+  s.g.gain.cancelScheduledValues(t);
+  s.g.gain.setValueAtTime(s.g.gain.value, t);
+  s.g.gain.linearRampToValueAtTime(0, t + sec);
+  try {
+    s.src?.stop(t + sec + 0.05);
+  } catch {
+    /* already stopped */
+  }
+  setTimeout(() => s.g.disconnect(), sec * 1000 + 300);
+}
+
+/** A new piece opens: the tune fades unless the piece takes it over at once (sceneMusic with the same tune). */
+export function sceneRelease() {
+  sceneGen++;
+  const s = scene;
+  if (!s) return;
+  const gen = s.gen;
+  setTimeout(() => scene === s && s.gen === gen && sceneStop(SCENE_MUSIC.release), 250);
+}

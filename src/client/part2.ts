@@ -31,8 +31,6 @@ export const PART2: Piece[] = [
   { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "A bowl put into his hands before anyone asks anything; five of them talking at once; the lantern man handling Lumi's lantern like a thing found on a road. Rook's eyes stay on it while he eats. He looks up at the black where the sky should be, and asks; Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are locked; the lines are draft and not in yet." } },
   // The camp walk (server/camp.ts): the maps thread's warm camp, the gameplay thread's brief, the story thread's lines (drafts marked).
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
-  // Not built yet: the first crew run (pushing the lit border along a road; gameplay and maps to size it).
-  { id: "1-2d", name: "The road", kind: "card", card: { heading: "The road", summary: "The crew push their lit border out toward the brazier yard, lamp by lamp, the boy lighting the next one while Rook pulls in what its light uncovers.", ruled: "Part ruled: the road run is a working idea, not built yet." } },
   // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
   { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are locked; the lines are draft." } },
   // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
@@ -48,6 +46,10 @@ export const PART2: Piece[] = [
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
   { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are locked." } },
+  // The road (story/part2-yard-brief.md step 14, "They leave", and its 30 Nov note): the yard's last picture and the first of the
+  // walk to the city, moved here from before the second night (the story thread, 30 Nov). A words card until the cutscene
+  // thread's picture is in and Ladi has seen it. No line.
+  { id: "1-2d", name: "The road", kind: "card", card: { heading: "The road", summary: "Three of them in a line on a causeway of wreckage, walking away from the yard: her in front, hood up, not looking back; the boy; Rook last, giving the boy a shoulder, his free hand empty at his hip. Only the shard's covered glow between them. Far behind, the brazier still burning.", ruled: "Part ruled: that they leave and the crew stay hidden is Ladi's. The picture is being drawn." } },
   { id: "end", name: "Part 2 continues", kind: "card", card: { heading: "Part 2 continues", summary: "The yard afterwards is the start of the next stretch.", ruled: DRAFT, end: true } },
 ];
 
@@ -70,7 +72,9 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1e": {
-    tag: "Pictures locked by Ladi; Outrider's draft lines not in yet",
+    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the crew arrive playing their tune, low at first and rising.
+    tune: "rise",
+    tag: "Pictures locked by Ladi; Outrider's lines are draft",
     fade: 0.7,
     lead: 0,
     line: 3,
@@ -78,12 +82,16 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       { slot: "part2-b1-v2", hold: 3.5 },
       // B2 v2 (locked 28 Nov, "not their net"). Ladi asked for a redraw, saw it, and kept this one (the cutscene thread, 28 Nov).
-      { slot: "part2-b2-v2", hold: 3 },
-      { slot: "part2-b3-v1", hold: 3 },
+      // Outrider's two lines (story/part2-lines-for-build.md, DRAFT; that somebody says the rope is new is Ladi's). In on Ladi's
+      // "Drafts too, as placeholders" (30 Nov, the gameplay thread's card).
+      { slot: "part2-b2-v2", hold: 3, lines: [{ who: ["Outrider"], text: "That's new rope. That's not ours.", draft: true }] },
+      { slot: "part2-b3-v1", hold: 3, lines: [{ who: ["Outrider"], text: "You lit that? On your own? Come and eat, friend.", draft: true }] },
     ],
   },
   "1-2a": {
-    tag: "Pictures locked by Ladi",
+    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): their tune under the whole first night, at the camp walk's level.
+    tune: "under",
+    tag: "Pictures locked by Ladi; the lines are draft",
     fade: 0.7,
     lead: 0,
     line: 3,
@@ -93,13 +101,32 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-c2-v3", hold: 4 },
       { slot: "part2-c6-v1", hold: 3 },
       { slot: "part2-yard-04-v1", hold: 3 },
-      { slot: "part2-yard-05-v1", hold: 3.5 },
-      // C3 was drawn as Outrider pricing him; the shot list keeps it for his answer if the story thread does.
-      { slot: "part2-c3-v1", hold: 3.5 },
+      // The way up (story/part2-yard-lines-draft.md section 1, all DRAFT; that the crew tell him, and that the lift is not for
+      // everyday folk and cannot be paid for, is Ladi's). In on Ladi's "Drafts too, as placeholders" (30 Nov).
+      {
+        slot: "part2-yard-05-v1",
+        hold: 1.5,
+        lines: [
+          { who: ["Rook"], text: "How does a man get back up there?", draft: true },
+          { who: ["The lamp hand"], text: "Up? There's the lift. In the big town. I've never seen it, mind, I've seen the smoke off it.", draft: true },
+          { who: ["The cook"], text: "That's the order's, that is. You don't ride it. Nobody rides it, it's for what they send.", draft: true },
+        ],
+      },
+      // C3 was drawn as Outrider pricing him; the shot list keeps it for his answer. Rook's thought after it is unvoiced.
+      {
+        slot: "part2-c3-v1",
+        hold: 2,
+        lines: [
+          { who: ["Outrider"], text: "Can a man buy a place on it, friend? He cannot. I asked what it would cost and they laughed, and I've a good face for asking.", draft: true },
+          { who: ["Rook"], text: "There is a way up, and somebody owns it.", quiet: true, draft: true },
+        ],
+      },
     ],
   },
   "1-2e": {
-    tag: "Pictures locked by Ladi; the draft lines not in yet",
+    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): they play their tune.
+    tune: "under",
+    tag: "Pictures locked by Ladi; the lines are draft",
     fade: 0.7,
     lead: 0,
     line: 3,
@@ -107,9 +134,20 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       { slot: "part2-yard-07-v1", hold: 3.5 },
       { slot: "part2-yard-08-v1", hold: 3.5 },
-      { slot: "part2-yard-09-v1", hold: 2.5 },
+      // His thought, unvoiced (story/part2-yard-lines-draft.md section 2, DRAFT).
+      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "Lumi hums that one.", quiet: true, draft: true }] },
       { slot: "part2-yard-10-v1", hold: 2.5 },
-      { slot: "part2-yard-11-v2", hold: 3.5 },
+      // "She": Ladi's own three lines (28 Nov, draft). The brief says "a crew member"; who says each is the build's pick from
+      // the story thread's offered alternates (the gate one first, the cook last) until the voice list names them.
+      {
+        slot: "part2-yard-11-v2",
+        hold: 2,
+        lines: [
+          { who: ["The gate one"], text: "We need to get a move on before she hunts us down. You remember what she did to the other group that disobeyed her...", draft: true },
+          { who: ["Rook"], text: "Who's she?", draft: true },
+          { who: ["The cook"], text: "Trust me, you don't wanna know", draft: true },
+        ],
+      },
     ],
   },
   "4e": {
@@ -175,17 +213,27 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1-2c": {
+    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the squeezebox goes down over the first picture, then silence and the gate bar.
+    tune: "out",
     tag: "Pictures locked by Ladi; D2 and D3 wait on Ladi now the ask is in the yard",
     fade: 0.7,
     lead: 0,
     line: 3.2,
     gap: 0.5,
     pictures: [
-      { slot: "part2-d1-v1", hold: 3.5 },
+      // Outrider's ask (story/part2-lines-for-build.md, DRAFT; "Then you sleep warm." flagged by the story thread as fitting less now).
+      {
+        slot: "part2-d1-v1",
+        hold: 1.5,
+        lines: [
+          { who: ["Outrider"], text: "A week that's been cold. They come closer every night.", draft: true },
+          { who: ["Outrider"], text: "One run, friend. You've the hands for it. Then you sleep warm.", draft: true },
+        ],
+      },
       // D2, the cook shutting the boy in the back cart, and D3, the gate barred: the cart's latch and the gate's bar (the build's timings).
       // Neither fits the brazier yard (the story thread, 30 Nov: retire D2, keep D3 for the camp at night); in until Ladi rules.
       { slot: "part2-d2-v1", hold: 3, sfx: { name: "cart-latch", at: 1.6 } },
-      { slot: "part2-d3-v1", hold: 3, sfx: { name: "gate-bar", at: 1.2 } },
+      { slot: "part2-d3-v1", hold: 2, sfx: { name: "gate-bar", at: 1.2 }, lines: [{ who: ["The gate one"], text: "Keeps the nightshades out.", draft: true }] },
       // Ladi's FINAL cart thought no longer fits the new yard; the story thread's DRAFT placeholder until Ladi rules (part2-lines-for-build.md, 29 Nov update).
       { slot: "part2-d4-v1", hold: 1.5, lines: [{ who: ["Rook"], text: "That is a great deal of fire for six people.", quiet: true, draft: true }] },
     ],
@@ -206,6 +254,8 @@ export interface Past {
   line: number;
   gap: number;
   pictures: { slot: string; words: string; hold: number; lines?: { who: string[]; text: string; draft?: true }[] }[];
+  /** The placeholder "past" tune under it (client/part2-music.ts), from `from` seconds in; `out`: it fades with the last picture. */
+  tune?: { from: number; out?: true };
 }
 
 /**
@@ -216,6 +266,8 @@ export interface Past {
 export const PASTS: Record<string, Past> = {
   f1: {
     tag: "Words cards until the pictures exist",
+    // The placeholder past tune (gameplay/audio/part2/flashback/, the gameplay thread's draft, 30 Nov; not heard by Ladi).
+    tune: { from: 0 },
     fade: 1.4,
     line: 3,
     gap: 0.6,
@@ -235,6 +287,8 @@ export const PASTS: Record<string, Past> = {
   },
   f1b: {
     tag: "Words cards until the pictures exist",
+    // The placeholder past tune (gameplay/audio/part2/flashback/, the gameplay thread's draft, 30 Nov; not heard by Ladi).
+    tune: { from: 50, out: true },
     fade: 1.4,
     line: 3,
     gap: 0.6,

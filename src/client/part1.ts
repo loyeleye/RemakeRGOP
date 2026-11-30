@@ -89,6 +89,11 @@ export interface Held {
   pictures: { slot: string; hold: number; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
   /** A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it out (the air at once). */
   bed?: "falls" | "air";
+  /**
+   * Part 2's crew tune under the pictures (client/part2-music.ts sceneMusic): "rise", in from quiet to the camp walk's level
+   * over the scene; "under", at that level throughout; "out", going down over the first picture, then silence.
+   */
+  tune?: "rise" | "under" | "out";
   /** A night goes by after it (main.ts nightPass), before the next piece opens. */
   night?: true;
   /** Seconds: the cross-fade, the hold before anyone speaks, each line, the pause before it. */
