@@ -2720,7 +2720,8 @@ function pastScene(p: Piece) {
   el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>${esc(F.tag)}</span></div><p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
   const pics = F.pictures.map((m, i) => {
     const pic = document.createElement("div");
-    pic.className = `pic drift-${i % 4}`;
+    // The cutscene thread's framing (30 Nov): F1a held still, F1b anchored to its top.
+    pic.className = `pic ${m.drift ? `drift-${m.drift}` : `drift-${i % 4}`}`;
     pic.innerHTML = `<div class="art"></div><div class="words"><p>${esc(m.words)}</p></div><div class="paper"></div><div class="keep"></div>`;
     pic.style.setProperty("--drift", `${m.hold + F.fade * 2 + (m.lines?.length ?? 0) * (F.line + F.gap)}s`);
     if (m.slot) {

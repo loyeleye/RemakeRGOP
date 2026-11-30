@@ -527,6 +527,11 @@ body.camp-walk #run, body.camp-walk #run2, body.camp-walk #mode, body.camp-walk 
 #gap-scene.past .pic.drift-1.on > div:not(.paper) { animation-name: past-drift-l; }
 #gap-scene.past .pic.drift-2.on > div:not(.paper) { animation-name: past-drift-out; }
 #gap-scene.past .pic.drift-3.on > div:not(.paper) { animation-name: past-drift-r; }
+/* Framing asks from the cutscene thread (30 Nov): "still", no push-in (F1a reaches the edges); "top", anchored to its top edge (F1b's girl is up there). */
+#gap-scene.past .pic.drift-still.on > div:not(.paper) { animation: none; transform: none; }
+#gap-scene.past .pic.drift-top > div { background-position: top center; mask-position: top center; -webkit-mask-position: top center; transform-origin: 50% 0; }
+#gap-scene.past .pic.drift-top.on > div:not(.paper) { animation-name: past-drift-top; }
+@keyframes past-drift-top { from { transform: scale(1.0); } to { transform: scale(1.05); } }
 @keyframes past-drift { from { transform: scale(1.02); } to { transform: scale(1.1); } }
 @keyframes past-drift-l { from { transform: scale(1.08) translateX(2%); } to { transform: scale(1.08) translateX(-2%); } }
 @keyframes past-drift-out { from { transform: scale(1.1); } to { transform: scale(1.02); } }

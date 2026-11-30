@@ -254,7 +254,8 @@ export interface Past {
   fade: number;
   line: number;
   gap: number;
-  pictures: { slot: string; words: string; hold: number; lines?: { who: string[]; text: string; draft?: true }[] }[];
+  /** `drift`: "still" for no push-in, "top" to anchor the picture to its top edge (else one of four slow drifts in turn). */
+  pictures: { slot: string; words: string; hold: number; lines?: { who: string[]; text: string; draft?: true }[]; drift?: "still" | "top" }[];
   /** The placeholder "past" tune under it (client/part2-music.ts), from `from` seconds in; `out`: it fades with the last picture. */
   tune?: { from: number; out?: true };
 }
@@ -274,8 +275,8 @@ export const PASTS: Record<string, Past> = {
     gap: 0.6,
     pictures: [
       // The match cut (the brief's 12:55 AM note): the girl in Rook's exact pose and place in the frame of his fall.
-      { slot: "fb1-f1a", hold: 4, words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning." },
-      { slot: "fb1-f1b", hold: 3.5, words: "The pool rushing up toward her." },
+      { slot: "fb1-f1a", drift: "still", hold: 4, words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning." },
+      { slot: "fb1-f1b", drift: "top", hold: 3.5, words: "The pool rushing up toward her." },
       { slot: "fb1-f2", hold: 6, words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them." },
       { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, both humming. Only the friend's hands and the back of her head." },
       { slot: "fb1-f5", hold: 6, words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open." },
