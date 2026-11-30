@@ -797,12 +797,13 @@ function makeMirror(x: number, z: number, slash: boolean, colour: string): THREE
 }
 
 /** A vent: a dark cracked ring with an ember core and a plume that rises on eruption. */
-function makeVent(x: number, z: number): { g: THREE.Group; plume: THREE.Mesh; core: THREE.MeshStandardMaterial } {
+function makeVent(x: number, z: number, rimless = false): { g: THREE.Group; plume: THREE.Mesh; core: THREE.MeshStandardMaterial } {
   const g = new THREE.Group();
   g.position.set(x, 0.03, z);
   const rim = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.6, 14), new THREE.MeshStandardMaterial({ color: "#3a2a24", roughness: 0.95 }));
   rim.rotation.x = -Math.PI / 2;
-  g.add(rim);
+  // The trial court's vents have the hall's own collar (trial-dress.ts) instead.
+  if (!rimless) g.add(rim);
   const core = new THREE.MeshStandardMaterial({ color: "#ff7a2a", emissive: "#ff5a10", emissiveIntensity: 0.6 });
   const hole = new THREE.Mesh(new THREE.CircleGeometry(0.3, 14), core);
   hole.rotation.x = -Math.PI / 2;
@@ -2344,6 +2345,8 @@ export class World {
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock && propAt.has(`${x},${y}`)) continue;
+        // The trial court: its boulders and mirrors are the hall's own pieces (trial-dress.ts).
+        else if ((t === Tile.Rock || t === Tile.CrystalA || t === Tile.CrystalB) && shrine.id === TRIAL.shrine) continue;
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
           const court = Math.max(Math.abs(x - b.center.x), Math.abs(y - b.center.y)) <= 4;
@@ -2351,7 +2354,7 @@ export class World {
         } else if (t === Tile.Bloom) this.shrineGroup.add(makePetals(wx, wz, seed));
         else if (t === Tile.CrystalA || t === Tile.CrystalB) this.shrineGroup.add(makeMirror(wx, wz, t === Tile.CrystalA, th.crystal ?? "#e6c8ff"));
         else if (t === Tile.Vent) {
-          const v = makeVent(wx, wz);
+          const v = makeVent(wx, wz, shrine.id === TRIAL.shrine);
           this.shrineGroup.add(v.g);
           this.vents.push(v);
         } else if (t === Tile.Plate) {

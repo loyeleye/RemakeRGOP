@@ -4,7 +4,7 @@
 // bank, x east and z south.
 
 import * as THREE from "three";
-import { TRIAL_PIECES } from "../engine/trial.js";
+import { TRIAL_PIECES, trialTilePieces } from "../engine/trial.js";
 import { dressed } from "./camp-dress.js";
 import { parsePacked } from "./yard-dress.js";
 
@@ -25,7 +25,7 @@ export function dressTrial(group: THREE.Group) {
   loadPieces()
     .then((ms) => {
       if (!group.parent) return;
-      for (const p of TRIAL_PIECES) {
+      for (const p of [...TRIAL_PIECES, ...trialTilePieces()]) {
         const src = ms[p.m];
         if (!src) continue;
         const o = src.clone();
