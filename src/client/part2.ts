@@ -278,7 +278,7 @@ export const PASTS: Record<string, Past> = {
       { slot: "fb1-f1a", drift: "still", hold: 4, words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning." },
       { slot: "fb1-f1b", drift: "top", hold: 3.5, words: "The pool rushing up toward her." },
       { slot: "fb1-f2", hold: 6, words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them." },
-      { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, both humming. Only the friend's hands and the back of her head." },
+      { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, quiet. Only the friend's hands and the back of her head." },
       { slot: "fb1-f5", hold: 6, words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open." },
       // F5 before F4 (the brief's 1:55 AM order fix): the call is heard first, then the collar on the morning of the trial.
       { slot: "fb1-f4", hold: 4, words: "The morning of the trial, at home. Her older sister straightens the collar of her cream trainee kit, fond and brisk. The girl lets her.", lines: [{ who: ["The sister"], text: "Hold still. You've a crowd to face.", draft: true }] },
