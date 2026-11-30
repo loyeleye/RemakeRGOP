@@ -2343,6 +2343,8 @@ function playPiece(i: number) {
   renderPart1();
   $("chain-card").hidden = true;
   if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 && PASTS[p.id] ? pastScene(p) : chainCard(p);
+  // The camp walk: the first night's wary loop carries on under it.
+  if (p.kind === "walk" && p.camp) sceneMusic("wary");
   if (p.kind === "walk") return p.camp ? connectStory(playerName(), "camp") : connectStory(playerName(), "pond", p.walk);
   // Part 2's runs 3 and 4: the fight, from that run.
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
@@ -2734,7 +2736,10 @@ function heldScene(p: Piece) {
     if (i === 0) first = t;
   });
   // The crew's tune heard for the first time (1-2e): from quiet, up to the camp walk's level over the first picture.
-  if (H.tune === "rise") sceneMusic("camp", { rise: first });
+  // The wary loop going out over the same picture.
+  if (H.tune === "rise") sceneMusic("camp", { rise: first, xfade: first });
+  // The first night's wary loop (1e, 1-2a): in from quiet over the first picture, or carried on.
+  if (H.wary) sceneMusic("wary", H.wary === "rise" ? { rise: first } : {});
   at(t, () => el.classList.add("out"));
   at(t + H.fade, () => {
     sound.fallsBedOff(1);

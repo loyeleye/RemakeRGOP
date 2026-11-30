@@ -97,6 +97,8 @@ export interface Held {
    * over the first picture; "under", at that level throughout; "out", going down over the first picture, then silence.
    */
   tune?: "rise" | "under" | "out";
+  /** Part 2's first night's wary loop under the pictures: "rise", in from quiet over the first picture; "under", carried on at its level. */
+  wary?: "rise" | "under";
   /** A night goes by after it (main.ts nightPass), before the next piece opens. */
   night?: true;
   /** Seconds: the cross-fade, the hold before anyone speaks, each line, the pause before it. */

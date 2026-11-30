@@ -190,14 +190,16 @@ export function run2Music(r: Run2 | undefined) {
 // ------------------------------------------------------------------ under the held pictures
 
 /**
- * A tune under a scene of pictures: the crew's tune first heard at 1-2e, rising in over its first picture (the story
+ * A tune under a scene of pictures: the first night's wary loop (no tune in it; the gameplay thread's, Ladi's yes 30 Nov 1:00 PM)
+ * rising in on 1e and carried unbroken through 1-2a and the camp walk, going out over 1-2e's first picture as the crew's tune
+ * comes in; the crew's tune first heard at 1-2e, rising in over its first picture (the story
  * thread's cueing under Ladi's ruling, 30 Nov: nowhere before the second night), and 1-2c (going down over its first picture); the flashback's three passages from Ladi's harp take (the story thread's
  * plan, approved by Ladi 30 Nov): fbA under f1, fbTrial under the trial until the bell, fbB under f1b, cut dead on "Here!". A piece that wants the tune already playing takes it over where it is; any piece that doesn't lets it fade.
  */
-export const SCENE_TUNES = { camp: "p2-camp.mp3", fbA: "p2-fb-a.mp3", fbTrial: "p2-fb-trial.mp3", fbB: "p2-fb-b.mp3" } as const;
+export const SCENE_TUNES = { wary: "p2-night1-wary.mp3", camp: "p2-camp.mp3", fbA: "p2-fb-a.mp3", fbTrial: "p2-fb-trial.mp3", fbB: "p2-fb-b.mp3" } as const;
 export type SceneTune = keyof typeof SCENE_TUNES;
 /** Levels and fades (the build's picks for Ladi's ear): the flashback's passages come already levelled. */
-export const SCENE_MUSIC = { camp: PART2_MUSIC.camp.tune, fbA: 0.9, fbTrial: 0.9, fbB: 0.9, riseFrom: 0.08, release: 0.8 };
+export const SCENE_MUSIC = { wary: 0.4, camp: PART2_MUSIC.camp.tune, fbA: 0.9, fbTrial: 0.9, fbB: 0.9, riseFrom: 0.08, release: 0.8 };
 
 const sceneBufs = new Map<string, Promise<AudioBuffer>>();
 function loadTune(c: AudioContext, f: string) {
@@ -219,7 +221,7 @@ let sceneGen = 0;
  * Play `tune` under a scene (round again at its end with `loop`): at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
  * same tune is already playing (the last piece's), it carries on and only its level moves.
  */
-export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean; sync?: boolean } = {}, tries = 12, askedMs = performance.now()) {
+export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean; sync?: boolean; xfade?: number } = {}, tries = 12, askedMs = performance.now()) {
   const out = audioOut();
   // Sound not started yet (a page opened straight onto a scene): try again shortly, unless something else has asked since.
   if (!out) {
@@ -237,7 +239,8 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
     scene.g.gain.linearRampToValueAtTime(gain, c.currentTime + (o.rise ?? 1));
     return;
   }
-  sceneStop(0.6);
+  // The last tune goes over `xfade` seconds (the wary loop out as the crew's tune comes in, 1-2e).
+  sceneStop(o.xfade ?? 0.6);
   const g = c.createGain();
   g.gain.value = 0;
   g.connect(out.o);
@@ -248,7 +251,9 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
       const src = c.createBufferSource();
       src.buffer = b;
       // The crew's tune and the trial's placeholder loop go round; the flashback's passages play once unless asked to.
-      src.loop = tune === "camp" || tune === "fbTrial" || !!o.loop;
+      src.loop = tune === "camp" || tune === "fbTrial" || tune === "wary" || !!o.loop;
+      // The wary loop's mp3 has a short gap at each edge (its README): loop inside it.
+      if (tune === "wary") (src.loopStart = 0.05), (src.loopEnd = b.duration - 0.05);
       src.connect(g);
       const t = c.currentTime;
       g.gain.setValueAtTime(o.rise ? SCENE_MUSIC.riseFrom * gain : 0, t);

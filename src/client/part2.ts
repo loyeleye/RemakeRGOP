@@ -73,8 +73,9 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1e": {
-    // No music (Ladi, 30 Nov 12:48 PM: "The yard song tune comes in too early... He is still suspicious of them"; the story
-    // thread's cueing): boots and lamp clinks only, from run 1's end.
+    // No tune (Ladi, 30 Nov 12:48 PM: "The yard song tune comes in too early... He is still suspicious of them"; the story
+    // thread's cueing): the wary loop rises in under the lamps coming, and carries on through the first night.
+    wary: "rise",
     tag: "Pictures locked by Ladi; Outrider's lines are draft",
     fade: 0.7,
     lead: 0,
@@ -90,7 +91,9 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1-2a": {
-    // No tune yet (the story thread's cueing after Ladi's note, 30 Nov): the camp fire under the stills, the low note very quiet.
+    // No tune yet (the story thread's cueing after Ladi's note, 30 Nov): the wary loop on, the camp fire under the stills, the
+    // low note very quiet.
+    wary: "under",
     bed: "fire",
     tag: "Pictures locked by Ladi; the lines are draft",
     fade: 0.7,
