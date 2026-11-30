@@ -223,7 +223,7 @@ export const PASTS: Record<string, Past> = {
       // The match cut (the brief's 12:55 AM note): the girl in Rook's exact pose and place in the frame of his fall.
       { slot: "fb1-f1a", hold: 4, words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning." },
       { slot: "fb1-f1b", hold: 3.5, words: "The pool rushing up toward her." },
-      { slot: "fb1-f2", hold: 6, words: "She surfaces. The seven other trainees her age on the bank, cheering." },
+      { slot: "fb1-f2", hold: 6, words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them." },
       { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, both humming. Only the friend's hands and the back of her head." },
       { slot: "fb1-f4", hold: 4, words: "Her older sister straightens her collar before she goes out, fond and brisk. The girl lets her.", lines: [{ who: ["The sister"], text: "Hold still. You've a crowd to face.", draft: true }] },
       { slot: "fb1-f5", hold: 6, words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open." },
