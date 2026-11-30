@@ -196,4 +196,4 @@ run 3 set above.
 
 ## Count
 Spoken lines (counting each alternate bark): flashback 46 (section 0); lamps 2; camp walk 9; night 1 four; night 2 three;
-ask and run 2 eleven; shard 2; run 4 eight; collar 6..
+ask and run 2 eleven; shard 2; run 4 eight; collar 6.
