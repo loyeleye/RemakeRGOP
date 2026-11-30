@@ -1171,7 +1171,8 @@ function storyPhaseSound(was: string | undefined) {
 /** The trial: the bell once, when it rings. */
 let trialBell = -1;
 function trialSound(t: NonNullable<StoryView["trial"]>) {
-  if (t.bell !== undefined && t.bell !== trialBell) (trialBell = t.bell), sound.greatBell(0.55);
+  // The bell over the music, and the music going out under it.
+  if (t.bell !== undefined && t.bell !== trialBell) (trialBell = t.bell), sound.greatBell(0.55), sceneStop(1.2);
 }
 
 /**
@@ -1209,6 +1210,40 @@ function renderTrial(t: StoryView["trial"] | undefined) {
   const at = rows.findIndex((r) => t.filled > r.n);
   rows.splice(at < 0 ? rows.length : at, 0, { n: t.filled, no: t.her, her: true });
   el.querySelector("ol")!.innerHTML = rows.map((r, i) => `<li class="${r.her ? "her" : ""}${i < 3 ? " top" : ""}"><span class="no">Trainee ${r.no}</span><span class="marks">${tallyHtml(r.n)}</span></li>`).join("");
+  if (t.bell !== undefined) chalkHand(el.querySelector("ol")!);
+}
+
+/**
+ * After the bell, an examiner's hand with chalk (the cutscene thread's fb1-hand, a 1024 cut-out, its chalk tip at 372, 363)
+ * draws the three underlines: its tip rides along each line as it is drawn (the CSS chalk-line, 0.5 s each, 0.6 s apart),
+ * then it lifts away. The build's timings.
+ */
+const HAND = { src: "story/fb1-hand.webp", frame: 1024, tip: [372, 363] as const, width: 150, line: 0.5, every: 0.6, lift: 0.5 };
+function chalkHand(board: HTMLElement) {
+  board.querySelector(".chalk-hand")?.remove();
+  const tops = [...board.querySelectorAll<HTMLElement>("li.top")];
+  if (!tops.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const img = new Image();
+  img.className = "chalk-hand";
+  img.alt = "";
+  const k = HAND.width / HAND.frame, tx = HAND.tip[0] * k, ty = HAND.tip[1] * k;
+  img.onload = () => {
+    // Where the tip goes: each row's bottom edge, from its left to its right (board coordinates).
+    const at = (li: HTMLElement, f: number) => ({ x: li.offsetLeft + f * li.offsetWidth - tx, y: li.offsetTop + li.offsetHeight - ty });
+    const end = (tops.length - 1) * HAND.every + HAND.line, total = end + HAND.lift;
+    const frames: Keyframe[] = [];
+    tops.forEach((li, i) => {
+      const a = at(li, 0), b = at(li, 1), t0 = i * HAND.every;
+      frames.push({ offset: t0 / total, transform: `translate(${a.x}px, ${a.y}px)`, opacity: 1 });
+      frames.push({ offset: (t0 + HAND.line) / total, transform: `translate(${b.x}px, ${b.y}px)`, opacity: 1 });
+    });
+    const last = at(tops[tops.length - 1]!, 1);
+    frames.push({ offset: 1, transform: `translate(${last.x + 30}px, ${last.y + 40}px)`, opacity: 0 });
+    img.animate(frames, { duration: total * 1000, fill: "forwards" });
+  };
+  img.onerror = () => img.remove();
+  img.src = HAND.src;
+  board.appendChild(img);
 }
 
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
@@ -1223,7 +1258,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.camp) campSfx(st.camp), campMusic(st.camp);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
-  // The flashback's trial: no music yet; the examiners' bell when the sand runs out and she has her place.
+  // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // Run 1: no music, no bell; only the wreck and what moves on it.
   else if (st.run1) run1Sfx(st.run1);
@@ -2303,7 +2338,8 @@ function playPiece(i: number) {
   // Part 2's runs 3 and 4: the fight, from that run.
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
   if (p.run2) return connectStory(playerName(), "run2c");
-  if (p.trial) return connectStory(playerName(), "trialc");
+  // The flashback's trial has its own music, from the start until the bell (trialSound).
+  if (p.trial) return sceneMusic("fbTrial"), connectStory(playerName(), "trialc");
   if (p.run1) return connectStory(playerName(), "run1c");
   connectStory(playerName(), p.run!);
 }
@@ -2752,7 +2788,7 @@ function pastScene(p: Piece) {
   const caption = el.querySelector<HTMLElement>(".creed")!;
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
   // The placeholder "past" tune under it (the gameplay thread's, 30 Nov).
-  if (F.tune) sceneMusic("past", { from: F.tune.from });
+  if (F.tune) sceneMusic(F.tune.name, { from: F.tune.from });
   let t = F.fade;
   F.pictures.forEach((m, i) => {
     if (i > 0) at(t, () => (pics[i - 1]!.classList.remove("on"), pics[i]!.classList.add("on")));
@@ -2760,7 +2796,7 @@ function pastScene(p: Piece) {
     for (const line of m.lines ?? []) {
       // Voiced once its clip is in (gameplay/voice/final/part2/); until then, silent.
       const len = Math.max(F.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
-      at(t + F.gap, () => sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text))));
+      at(t + F.gap, () => (F.tune?.cut === line.text && here() && sceneStop(0.02), sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text)))));
       at(t + F.gap + len, () => caption.classList.remove("on"));
       t += F.gap + len;
     }

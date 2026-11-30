@@ -171,13 +171,13 @@ export function run2Music(r: Run2 | undefined) {
 /**
  * A tune under a scene of pictures (story/part2-music-notes.md, as the gameplay thread set it out on 30 Nov after Ladi's
  * "Drafts too, as placeholders"): the crew's tune under 1e (rising as they arrive playing it), 1-2a and 1-2e (at the
- * camp walk's level) and 1-2c (going down over its first picture); the flashback's bed under f1 and f1b (Ladi's Mureka "bed 2",
- * the demo's pick while Ladi chooses by ear, 30 Nov). A piece that wants the tune already playing takes it over where it is; any piece that doesn't lets it fade.
+ * camp walk's level) and 1-2c (going down over its first picture); the flashback's three passages from Ladi's harp take (the story thread's
+ * plan, approved by Ladi 30 Nov): fbA under f1, fbTrial under the trial until the bell, fbB under f1b, cut dead on "Here!". A piece that wants the tune already playing takes it over where it is; any piece that doesn't lets it fade.
  */
-export const SCENE_TUNES = { camp: "p2-camp.mp3", past: "p2-fb-bed.mp3" } as const;
+export const SCENE_TUNES = { camp: "p2-camp.mp3", fbA: "p2-fb-a.mp3", fbTrial: "p2-fb-trial.mp3", fbB: "p2-fb-b.mp3" } as const;
 export type SceneTune = keyof typeof SCENE_TUNES;
-/** Levels and fades (the build's picks for Ladi's ear): the flashback bed is already mixed quiet, about -22 LUFS. */
-export const SCENE_MUSIC = { camp: PART2_MUSIC.camp.tune, past: 0.9, riseFrom: 0.08, release: 0.8 };
+/** Levels and fades (the build's picks for Ladi's ear): the flashback's passages come already levelled. */
+export const SCENE_MUSIC = { camp: PART2_MUSIC.camp.tune, fbA: 0.9, fbTrial: 0.9, fbB: 0.9, riseFrom: 0.08, release: 0.8 };
 
 const sceneBufs = new Map<string, Promise<AudioBuffer>>();
 function loadTune(c: AudioContext, f: string) {
@@ -225,7 +225,8 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
       if (scene !== s || s.gen !== gen) return;
       const src = c.createBufferSource();
       src.buffer = b;
-      src.loop = tune === "camp";
+      // The crew's tune and the trial's placeholder loop go round; the flashback's passages play once.
+      src.loop = tune === "camp" || tune === "fbTrial";
       src.connect(g);
       const t = c.currentTime;
       g.gain.setValueAtTime(o.rise ? SCENE_MUSIC.riseFrom * gain : 0, t);

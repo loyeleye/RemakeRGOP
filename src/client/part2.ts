@@ -49,7 +49,7 @@ export const PART2: Piece[] = [
   // The road (story/part2-yard-brief.md step 14, "They leave", and its 30 Nov note): the yard's last picture and the first of the
   // walk to the city, moved here from before the second night (the story thread, 30 Nov). A words card until the cutscene
   // thread's picture is in and Ladi has seen it. No line.
-  { id: "1-2d", name: "The road", kind: "card", card: { heading: "The road", summary: "Three of them in a line on a causeway of wreckage, walking away from the yard: her in front, hood up, not looking back; the boy; Rook last, giving the boy a shoulder, his free hand empty at his hip. Only the shard's covered glow between them. Far behind, the brazier still burning.", ruled: "Part ruled: that they leave and the crew stay hidden is Ladi's. The picture is being drawn." } },
+  { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Three of them in a line on a causeway of wreckage, walking away from the yard: her in front, hood up, not looking back; the boy; Rook last, giving the boy a shoulder, his free hand empty at his hip. Only the shard's covered glow between them. Far behind, the brazier still burning.", ruled: "Part ruled: that they leave and the crew stay hidden is Ladi's. The picture is Ladi's (marked good, 30 Nov)." } },
   { id: "end", name: "Part 2 continues", kind: "card", card: { heading: "Part 2 continues", summary: "The yard afterwards is the start of the next stretch.", ruled: DRAFT, end: true } },
 ];
 
@@ -212,6 +212,16 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-18-v1", hold: 3.5 },
     ],
   },
+  // The road (story/part2-yard-brief.md step 14 and its 30 Nov note): one picture, marked good by Ladi (30 Nov, the cutscene
+  // thread's part2-yard-road-v1). No line, no music.
+  "1-2d": {
+    tag: "Picture marked good by Ladi",
+    fade: 0.9,
+    lead: 0,
+    line: 3,
+    gap: 0.4,
+    pictures: [{ slot: "part2-yard-road-v1", hold: 5 }],
+  },
   "1-2c": {
     // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the squeezebox goes down over the first picture, then silence and the gate bar.
     tune: "out",
@@ -256,8 +266,11 @@ export interface Past {
   gap: number;
   /** `drift`: "still" for no push-in, "top" to anchor the picture to its top edge (else one of four slow drifts in turn). */
   pictures: { slot: string; words: string; hold: number; lines?: { who: string[]; text: string; draft?: true }[]; drift?: "still" | "top" }[];
-  /** The placeholder "past" tune under it (client/part2-music.ts), from `from` seconds in; `out`: it fades with the last picture. */
-  tune?: { from: number; out?: true };
+  /**
+   * Its music (client/part2-music.ts SCENE_TUNES), from `from` seconds in; `out`: it fades with the last picture; `cut`: it
+   * stops dead the moment this line shows.
+   */
+  tune?: { name: "fbA" | "fbB"; from: number; out?: true; cut?: string };
 }
 
 /**
@@ -267,9 +280,9 @@ export interface Past {
  */
 export const PASTS: Record<string, Past> = {
   f1: {
-    tag: "Words cards until the pictures exist",
-    // The flashback bed (gameplay/audio/part2/flashback/p2-fb-bed.mp3, Ladi's Mureka "bed 2", 30 Nov; Ladi still choosing by ear).
-    tune: { from: 0 },
+    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place (30 Nov)",
+    // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, fading as the trial opens.
+    tune: { name: "fbA", from: 0 },
     fade: 1.4,
     line: 3,
     gap: 0.6,
@@ -288,9 +301,10 @@ export const PASTS: Record<string, Past> = {
     ],
   },
   f1b: {
-    tag: "Words cards until the pictures exist",
-    // The flashback bed (gameplay/audio/part2/flashback/p2-fb-bed.mp3, Ladi's Mureka "bed 2", 30 Nov; Ladi still choosing by ear).
-    tune: { from: 50, out: true },
+    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place (30 Nov)",
+    // p2-fb-b from the first picture: the moodier passage under the warning (F7), the build under the muster, cut dead on
+    // "Here!", nothing under the black (the story thread's plan, approved by Ladi 30 Nov).
+    tune: { name: "fbB", from: 0, cut: "Here!" },
     fade: 1.4,
     line: 3,
     gap: 0.6,

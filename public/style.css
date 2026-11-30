@@ -561,6 +561,8 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 /* After the bell: the full board in the middle, the top three underlined in chalk. */
 #trial.final { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%) scale(1.35); transition: transform 0.6s; }
 #trial.final .glass { display: none; }
+#trial .board { position: relative; }
+#trial .chalk-hand { position: absolute; left: 0; top: 0; width: 150px; pointer-events: none; z-index: 2; opacity: 0; filter: drop-shadow(0 3px 4px #0008); }
 #trial .board li.top::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 2px; width: 0; background: #f4efe2; border-radius: 2px; transform: rotate(-0.6deg); }
 #trial.final .board li.top::after { animation: chalk-line 0.5s ease-out forwards; }
 #trial.final .board li.top:nth-child(2)::after { animation-delay: 0.6s; }
