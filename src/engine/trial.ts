@@ -1,7 +1,7 @@
 // Part 2's first flashback, its played run: the trial for a place on the expedition (the gameplay thread's
 // brief, gameplay/part2/flashback-trial-brief.md "REVISED 2", Ladi's yes for the demo on 30 Nov; the scenes
 // round it are story/flashback1-brief.md). One player, Rook's controls and nothing new, in the training hall's court on
-// the training island (the maps thread's, Ladi approved 30 Nov 1:10 AM). A sand-glass of 90 s that always runs out; the other
+// the training island (the maps thread's, Ladi approved 30 Nov 1:10 AM). A sand-glass of 100 s that always runs out; the other
 // trainees' tallies chalked on a board by number ("Trainee 1" and on); hers, Trainee 8, the empty one at the
 // bottom, climbing past each as she beats it. Top 3 (more than the third row) and the examiners' bell rings, then the next picture; below it an
 // examiner turns the glass over and the court resets, no words. No lines in play and nobody on the court.
@@ -16,10 +16,12 @@ export const TRIAL = {
   band: [5, 8] as [number, number],
   /** Her power: she holds up to two pulls at once (Ladi, 30 Nov). */
   double: true,
+  /** The ember vents go off every so many ticks, flinging a light resting on one toward the bank. */
+  vents: 5,
   /** How far her staff reaches (tiles). */
   reach: 10,
-  /** The glass, in seconds: the run always lasts all of it. */
-  glassSec: 90,
+  /** The glass, in seconds: the run always lasts all of it (100 with the obstacles in, the gameplay thread, 30 Nov). */
+  glassSec: 100,
   /**
    * The other seven trainees' tallies, by number: trainee 1 is the first entry (Ladi, 30 Nov: eight try out, and the
    * board says "Trainee #"). Which number has which tally is the gameplay thread's guess: reorder freely.
@@ -45,6 +47,9 @@ export const trialNeed = () => [...TRIAL.rows].sort((a, b) => b - a)[TRIAL.place
 /**
  * The trial court (the maps thread's training-island build/board.json, 30 Nov): 27 x 21, origin the bank. Only the
  * court is walkable; the colonnade walks, pillars, walls, door, tally board, examiners' table and elders' bench are solid.
+ * Ladi's ask (30 Nov): "include obstacles for the orbs to bounce off of and interact with". The gameplay thread's layout
+ * "mix" (gameplay/part2/fight-sim/lay-mix.json), using tiles the engine has: two boulders "o" (lights stop on them and
+ * slide round), two crystal mirrors "/" (a flung light turns off one and flies on), two ember vents "^" (TRIAL.vents).
  */
 export const TRIAL_ROWS = [
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!",
@@ -54,13 +59,13 @@ export const TRIAL_ROWS = [
   "!!!!...................!!!!",
   "!!!!...................!!!!",
   "!!!!...................!!!!",
-  "!!!!...................!!!!",
+  "!!!!.....o......./.....!!!!",
   "!!!!...................!!!!",
   "!!!!........BBB........!!!!",
-  "!!!!........BBB........!!!!",
+  "!!!!....^...BBB...^....!!!!",
   "!!!!........BBB........!!!!",
   "!!!!...................!!!!",
-  "!!!!.........1.........!!!!",
+  "!!!!...../...1...o.....!!!!",
   "!!!!...................!!!!",
   "!!!!...................!!!!",
   "!!!!...................!!!!",

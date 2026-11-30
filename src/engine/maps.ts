@@ -1454,7 +1454,7 @@ function crewRun2(): Shrine {
 
 /** The flashback's trial (engine/trial.ts): the training hall's court on the training island, its lights close to the bank. */
 function trialCourt(): Shrine {
-  const def: ShrineDef = { id: TRIAL.shrine, name: TRIAL.title, blurb: "A stone practice court, a sand-glass and a board of chalked tallies.", full: true, scale: 1, rings: [], spawnBand: TRIAL.band, rows: TRIAL_ROWS };
+  const def: ShrineDef = { id: TRIAL.shrine, name: TRIAL.title, blurb: "A stone practice court, a sand-glass and a board of chalked tallies.", full: true, scale: 1, rings: [], spawnBand: TRIAL.band, rows: TRIAL_ROWS, gimmicks: { vents: TRIAL.vents } };
   return finish(def, TRIAL_ROWS, 2, null);
 }
 

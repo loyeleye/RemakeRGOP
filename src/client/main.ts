@@ -1174,7 +1174,7 @@ function trialSound(t: NonNullable<StoryView["trial"]>) {
 
 /**
  * The trial's board and glass, over the court: the trainees' tallies chalked by number, highest first, and hers
- * (Trainee 8) the row that climbs past each as she beats it. The glass drains over the 90 s. After the bell the board
+ * (Trainee 8) the row that climbs past each as she beats it. The glass drains over its 100 s. After the bell the board
  * comes to the middle, full, with the top three underlined in chalk. The court goes to the past's browns and greys.
  */
 const tallyHtml = (n: number) => {
