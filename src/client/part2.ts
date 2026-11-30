@@ -225,8 +225,9 @@ export const PASTS: Record<string, Past> = {
       { slot: "fb1-f1b", hold: 3.5, words: "The pool rushing up toward her." },
       { slot: "fb1-f2", hold: 6, words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them." },
       { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, both humming. Only the friend's hands and the back of her head." },
-      { slot: "fb1-f4", hold: 4, words: "Her older sister straightens her collar before she goes out, fond and brisk. The girl lets her.", lines: [{ who: ["The sister"], text: "Hold still. You've a crowd to face.", draft: true }] },
       { slot: "fb1-f5", hold: 6, words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open." },
+      // F5 before F4 (the brief's 1:55 AM order fix): the call is heard first, then the collar on the morning of the trial.
+      { slot: "fb1-f4", hold: 4, words: "The morning of the trial, at home. Her older sister straightens the collar of her cream trainee kit, fond and brisk. The girl lets her.", lines: [{ who: ["The sister"], text: "Hold still. You've a crowd to face.", draft: true }] },
       // F5b and F5c (the brief's 1:00 AM note): her number called outside, then the room that has been waiting for her.
       { slot: "fb1-f5b", hold: 2.5, words: "Outside the training hall, the trainees in a half ring, the girl at the door on her heels. The examiner in the doorway calls her number.", lines: [{ who: ["An examiner"], text: "Trainee Eight.", draft: true }] },
       { slot: "fb1-f5c", hold: 5, words: "Inside, looking back at the door: elders on a bench, sat forward; her sister beside the examiners in her senior's tunic, arms folded, face still; the girl a bright shape coming through the doorway." },
@@ -241,7 +242,7 @@ export const PASTS: Record<string, Past> = {
     pictures: [
       { slot: "fb1-f6", hold: 5, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up." },
       { slot: "fb1-f7", hold: 4, words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.", lines: [{ who: ["The sister"], text: "Down there nothing gives you a second pull.", draft: true }] },
-      { slot: "fb1-f8", hold: 6.5, words: "Dawn. Novices in rows at the island's edge, seen from behind, the dark below them. An officer calls names." },
+      { slot: "fb1-f8", hold: 6.5, words: "Dawn. A small muster at the island's edge, seen from behind: three accepted trainees in charcoal coats, a row of seniors apart, the dark below. An officer calls three names at most, hers last." },
       { slot: "fb1-f9", hold: 2, words: "Close on her, chin up.", lines: [{ who: ["The officer"], text: "Hesta.", draft: true }, { who: ["The girl"], text: "Here!" }] },
     ],
   },
