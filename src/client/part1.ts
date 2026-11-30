@@ -31,7 +31,7 @@ export interface Piece {
    * picture, then Lumi's unlit lantern, then on. The gameplay thread's call, not Ladi's: the pictures
    * are his, the scene's content is draft, so it carries a DRAFT mark.
    */
-  scene?: "kitchen" | "supper" | "evening" | "glow" | "dream" | "held";
+  scene?: "kitchen" | "supper" | "evening" | "glow" | "dream" | "held" | "past";
   /** A "held" scene: its pictures, captions and tag (HELD below, by piece id). */
 }
 

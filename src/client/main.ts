@@ -47,7 +47,7 @@ import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
-import { HELD2, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { HELD2, PAST1, PAST1_BLACK, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
@@ -2238,7 +2238,7 @@ function playPiece(i: number) {
   chainSave(i);
   renderPart1();
   $("chain-card").hidden = true;
-  if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : chainCard(p);
+  if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 ? pastScene(p) : chainCard(p);
   if (p.kind === "walk") return p.camp ? connectStory(playerName(), "camp") : connectStory(playerName(), "pond", p.walk);
   // Part 2's runs 3 and 4: the fight, from that run.
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
@@ -2630,6 +2630,75 @@ function heldScene(p: Piece) {
     timers.forEach((x) => clearTimeout(x));
     sound.fallsBedOff(0.3);
     if (H.bed === "air") p2Air(false);
+    el.remove();
+    leave();
+  };
+}
+
+/**
+ * A flashback (PAST1 in client/part2.ts): timed pictures that drift slowly, never tapped, then black, then on. Every
+ * flashback shares this look, made here rather than drawn in: the picture drained toward browns and greys under aged
+ * paper with a soft dark edge, and only its glow (the `<slot>-glow` mask, white where colour stays) laid back on top
+ * in full colour. A picture not made yet is its words on the same paper.
+ */
+function pastScene(p: Piece) {
+  const F = PAST1, el = document.createElement("div");
+  el.id = "gap-scene";
+  el.className = "morning past";
+  el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>${esc(F.tag)}</span></div><p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
+  const pics = F.pictures.map((m, i) => {
+    const pic = document.createElement("div");
+    pic.className = `pic drift-${i % 4}`;
+    pic.innerHTML = `<div class="art"></div><div class="words"><p>${esc(m.words)}</p>${m.stands ? `<small>Stands in for the run</small>` : ""}</div><div class="paper"></div><div class="keep"></div>`;
+    pic.style.setProperty("--drift", `${m.hold + F.fade * 2 + (m.lines?.length ?? 0) * (F.line + F.gap)}s`);
+    if (m.slot) {
+      const img = new Image();
+      img.onload = () => {
+        pic.querySelector<HTMLElement>(".art")!.style.backgroundImage = `url(story/${m.slot}.webp)`;
+        pic.classList.add("real");
+        const glow = new Image();
+        glow.onload = () => {
+          const k = pic.querySelector<HTMLElement>(".keep")!;
+          k.style.backgroundImage = `url(story/${m.slot}.webp)`;
+          k.style.setProperty("mask-image", `url(story/${m.slot}-glow.webp)`);
+          k.style.setProperty("-webkit-mask-image", `url(story/${m.slot}-glow.webp)`);
+          pic.classList.add("glows");
+        };
+        glow.src = `story/${m.slot}-glow.webp`;
+      };
+      img.src = `story/${m.slot}.webp`;
+    }
+    for (const x of [pic]) x.style.transitionDuration = `${F.fade}s`;
+    return pic;
+  });
+  el.prepend(...pics);
+  document.body.appendChild(el);
+  const timers: number[] = [];
+  const at = (sec: number, f: () => void) => timers.push(window.setTimeout(f, sec * 1000));
+  const here = () => chainAt === chainIdx(p.id);
+  const caption = el.querySelector<HTMLElement>(".creed")!;
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
+  let t = F.fade;
+  F.pictures.forEach((m, i) => {
+    if (i > 0) at(t, () => (pics[i - 1]!.classList.remove("on"), pics[i]!.classList.add("on")));
+    if (i > 0) t += F.fade;
+    for (const line of m.lines ?? []) {
+      const len = Math.max(F.line, line.text.length * 0.055);
+      at(t + F.gap, () => sceneLine(caption, line, true));
+      at(t + F.gap + len, () => caption.classList.remove("on"));
+      t += F.gap + len;
+    }
+    t += m.hold;
+  });
+  // F10: the last picture goes, and the black holds two breaths.
+  at(t, () => pics[pics.length - 1]!.classList.remove("on"));
+  at(t + F.fade + PAST1_BLACK, () => {
+    if (!here()) return el.remove();
+    chainOn();
+    window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
+  });
+  el.querySelector<HTMLButtonElement>(".out")!.onclick = () => {
+    timers.forEach((x) => clearTimeout(x));
     el.remove();
     leave();
   };

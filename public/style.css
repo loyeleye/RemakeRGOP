@@ -512,3 +512,23 @@ body.camp-walk #run, body.camp-walk #run2, body.camp-walk #mode, body.camp-walk 
 #boy-edge { position: fixed; left: 0; top: 0; z-index: 30; width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 20px solid #ffd27a; filter: drop-shadow(0 0 6px rgba(255, 190, 90, 0.8)); pointer-events: none; animation: boy-edge 1s ease-in-out infinite alternate; }
 #boy-edge[hidden] { display: none; }
 @keyframes boy-edge { from { opacity: 0.55; } to { opacity: 1; } }
+/* A flashback (main.ts pastScene): the one past look. The picture drained toward browns and greys, aged paper over it with a soft dark edge, and its glow laid back on top in colour through its mask. Words on the same paper until a picture exists. Slow drift, none with reduced motion. */
+#gap-scene.past .pic { overflow: hidden; background-color: #1a140e; }
+#gap-scene.past .pic > div { position: absolute; inset: 0; background-size: cover; background-position: center; }
+#gap-scene.past .art { filter: sepia(0.62) saturate(0.42) contrast(0.92) brightness(0.9); }
+#gap-scene.past .paper { pointer-events: none; background: radial-gradient(ellipse at 50% 46%, #00000000 52%, #0000004d 78%, #000000c2 100%), linear-gradient(#cdb48a40, #a8875a52); mix-blend-mode: multiply; }
+#gap-scene.past .keep { display: none; mix-blend-mode: screen; opacity: 0.9; mask-size: cover; -webkit-mask-size: cover; mask-position: center; -webkit-mask-position: center; }
+#gap-scene.past .pic.glows .keep { display: block; }
+#gap-scene.past .words { display: grid; place-content: center; gap: 14px; padding: 14%; text-align: center; background: radial-gradient(ellipse at 50% 45%, #e6d6b4, #cbb488 70%, #9e8459); color: #3a2b1b; }
+#gap-scene.past .words p { margin: 0; font: italic 500 clamp(17px, 2.8vw, 26px)/1.45 Georgia, serif; }
+#gap-scene.past .words small { font: 600 11px/1 system-ui, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; }
+#gap-scene.past .pic.real .words { display: none; }
+#gap-scene.past .pic.on > .art, #gap-scene.past .pic.on > .keep, #gap-scene.past .pic.on > .words { animation: past-drift var(--drift, 10s) linear both; }
+#gap-scene.past .pic.drift-1.on > div:not(.paper) { animation-name: past-drift-l; }
+#gap-scene.past .pic.drift-2.on > div:not(.paper) { animation-name: past-drift-out; }
+#gap-scene.past .pic.drift-3.on > div:not(.paper) { animation-name: past-drift-r; }
+@keyframes past-drift { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+@keyframes past-drift-l { from { transform: scale(1.08) translateX(2%); } to { transform: scale(1.08) translateX(-2%); } }
+@keyframes past-drift-out { from { transform: scale(1.1); } to { transform: scale(1.02); } }
+@keyframes past-drift-r { from { transform: scale(1.08) translateX(-2%); } to { transform: scale(1.08) translateX(2%); } }
+@media (prefers-reduced-motion: reduce) { #gap-scene.past .pic > div { animation: none !important; } }

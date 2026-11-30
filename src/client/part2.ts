@@ -14,6 +14,10 @@ import type { Held, Piece } from "./part1.js";
 const DRAFT = "Draft: not ruled by Ladi yet.";
 
 export const PART2: Piece[] = [
+  // The first flashback (story/flashback1-brief.md, the story thread's plan of 29 Nov, 10:55 PM): between Part 1's drop and
+  // the wake. Timed pictures in the past look (PAST1 below), never tapped; words cards until the pictures exist. Its run
+  // is with the gameplay thread and not built until Ladi says yes, so a words card stands in for it.
+  { id: "f1", name: "The flashback", kind: "card", scene: "past", card: { heading: "Before", summary: "A girl jumps toward a pool, surfaces to cheering, trims lamps with a friend, hears the call for novices to go below, wins her place, is warned, and answers to her name at the muster.", ruled: "Part ruled: the flashback's place, its timed form with a played run that is not the point, and ending on \"Here!\" are Ladi's. Its pictures, run and three of its lines are draft and not made yet." } },
   // Pictures A2 to A5 (locked by Ladi); A1 is the black.
   { id: "0", name: "The wake", kind: "card", scene: "held", card: { heading: "The wake", summary: "Black, the last light of Part 1 going out. Rook on his back in a new net in a rotten wreck, Lumi's dark lantern beside him. \"She sent me the long way.\" He sits up: \"Ground doesn't just go. Not like that.\"", ruled: "Part ruled: the net, the lantern beside him and both thoughts are Ladi's. Pictures A2 to A5 are locked." } },
   // Run 1 (server/run1.ts): the gameplay thread's second design, after Ladi's ruling that light snuffs nightshades; the maps thread's wreck.
@@ -184,6 +188,47 @@ export const HELD2: Record<string, Held> = {
     ],
   },
 };
+
+/**
+ * A flashback (Piece scene "past"): timed pictures that drift slowly, never tapped, in the one past look every flashback
+ * shares (main.ts pastScene: aged paper, a soft dark edge, colours drained, only glow kept in colour from the picture's
+ * `<slot>-glow` mask). Until a picture exists its card shows `words`, the brief's description of it.
+ */
+export interface Past {
+  tag: string;
+  /** Seconds: the cross-fade, each line's least time on screen, the pause before a line. */
+  fade: number;
+  line: number;
+  gap: number;
+  pictures: { slot: string; words: string; hold: number; lines?: { who: string[]; text: string; draft?: true }[]; stands?: true }[];
+}
+
+/**
+ * The first flashback, F1a to F10 (story/flashback1-brief.md). The words are the brief's descriptions and lines: the
+ * sister's two and the officer's wording are its drafts, "Here!" is Ladi's. The holds, fade and the run card's length
+ * are this thread's picks, near the brief's two and a half minutes once the run is a minute long.
+ */
+export const PAST1: Past = {
+  tag: "Words cards until the pictures exist; the run not built",
+  fade: 1.4,
+  line: 3,
+  gap: 0.6,
+  pictures: [
+    { slot: "fb1-f1a", hold: 4, words: "The same framing and the same cloud as his fall: a small figure in mid-air, arms out." },
+    { slot: "fb1-f1b", hold: 4.5, words: "Closer: a girl of sixteen, grinning. She has jumped, on purpose, from a high ledge toward a pool." },
+    { slot: "fb1-f2", hold: 6, words: "She surfaces. Five or six novices her age on the bank, cheering." },
+    { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, both humming. Only the friend's hands and the back of her head." },
+    { slot: "fb1-f4", hold: 4, words: "Her older sister straightens her collar before she goes out, fond and brisk. The girl lets her.", lines: [{ who: ["The sister"], text: "Hold still. You've a crowd to face.", draft: true }] },
+    { slot: "fb1-f5", hold: 6, words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open." },
+    { slot: "", stands: true, hold: 7, words: "The trial: novices pull in turn for a place on the expedition, and the player is her. A short run, not built yet." },
+    { slot: "fb1-f6", hold: 5, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up." },
+    { slot: "fb1-f7", hold: 4, words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.", lines: [{ who: ["The sister"], text: "Down there nothing gives you a second pull.", draft: true }] },
+    { slot: "fb1-f8", hold: 6.5, words: "Dawn. Novices in rows at the island's edge, seen from behind, the dark below them. An officer calls names." },
+    { slot: "fb1-f9", hold: 2, words: "Close on her, chin up.", lines: [{ who: ["The officer"], text: "Hesta.", draft: true }, { who: ["The girl"], text: "Here!" }] },
+  ],
+};
+/** F10: black, two breaths, before the wake (seconds; this thread's pick). */
+export const PAST1_BLACK = 5;
 
 export const piece2Index = (id: string) => PART2.findIndex((p) => p.id === id);
 
