@@ -5,6 +5,7 @@
 // Run 3: feed it the yard's light to keep it off her and the boy. Run 4: take that light back out
 // of it and bank it, until the brazier holds its eye for the kill. Numbers in OFFSPRING.
 
+import { voiced } from "../engine/voiced.js";
 import { Tile, pt, samePt, type Pt } from "../engine/board.js";
 import { Game, PULL_REACH, Rng, TICK_MS, type Guild, type Wisp } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
@@ -1220,7 +1221,8 @@ export class FightRoom {
     this.teach.said.add(key);
     const T = OFFSPRING.teach, hunt = OFFSPRING.hunt.on && this.run === 4 && key in T.huntSay;
     // Over her, as her other lines are; text only, no voice yet.
-    this.lines.push({ who: SOLENNE, text: hunt ? T.huntSay[key as keyof typeof T.huntSay] : T.say[key as keyof typeof T.say], player: SOL_ID, quiet: true });
+    const text = hunt ? T.huntSay[key as keyof typeof T.huntSay] : T.say[key as keyof typeof T.say];
+    this.lines.push({ who: SOLENNE, text, player: SOL_ID, ...(voiced(SOLENNE, text) ? {} : { quiet: true }) });
   }
 
   /** Run 4's teaching: which step's hint is up, and its caption the first time. */
@@ -1401,7 +1403,7 @@ export class FightRoom {
   /** One of the scene's lines, over the one who says it, held as a caption: text only, no voice yet. Returns its ticks. */
   private afterSay(who: string, player: number, text: string) {
     const g = this.game, L = OFFSPRING.after.line, n = Math.max(L.min, Math.ceil(text.length * L.per));
-    this.lines.push({ who, text, player, quiet: true });
+    this.lines.push({ who, text, player, ...(voiced(who, text) ? {} : { quiet: true }) });
     this.captions.push({ who, text, until: g.tick + n });
     return n;
   }

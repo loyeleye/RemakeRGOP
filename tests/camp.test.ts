@@ -63,7 +63,8 @@ describe("Part 2, the camp walk", () => {
     // The cook, beside the fire: her line, then his thought about the bowl.
     w.tap(-5, -2);
     w.tick(30);
-    expect(w.lines.some((x) => x.who === "The cook" && x.draft && x.quiet)).toBe(true);
+    // The cook's draft line is voiced now (Part 2's batch, 30 Nov), so it is not sent quiet.
+    expect(w.lines.some((x) => x.who === "The cook" && x.draft && !x.quiet)).toBe(true);
     expect(w.lines.some((x) => x.text === "I'll eat, and I'll watch their hands while I do.")).toBe(true);
     expect(w.room.storyView().camp?.goal).toBe(CAMP.goal.text);
     w.tick(40);

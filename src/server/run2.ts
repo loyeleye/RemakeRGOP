@@ -5,6 +5,7 @@
 // walks for the cart, the lines of light run under his boots, the cage lights, and two of the crew take
 // his arms. No results screen: the walk's `done` hands on to the next piece.
 
+import { voiced } from "../engine/voiced.js";
 import { pt, type Pt } from "../engine/board.js";
 import { BOT_MEDIUM, botCommand } from "../engine/bot.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
@@ -188,10 +189,12 @@ export class Run2Room {
     const g = this.game, B = RUN2.bark;
     if (g.tick < this.nextBark || g.tick - this.lastLine < B.quiet) return;
     const warm = this.filled >= RUN2.warm;
-    const pool = RUN2.barks.map((_, i) => i).filter((i) => i !== this.lastBark && (warm || i !== 0));
+    // Each bark is its own speaker's (their voices); not the same line, nor the same voice, twice running where it can be helped.
+    const idOf = (i: number) => ID[RUN2.people.find((p) => p.name === RUN2.barkBy[i])!.key]!;
+    const fresh = RUN2.barks.map((_, i) => i).filter((i) => i !== this.lastBark && (warm || i !== 0));
+    const pool = fresh.filter((i) => idOf(i) !== this.lastBarker).length ? fresh.filter((i) => idOf(i) !== this.lastBarker) : fresh;
     const i = pool[Math.floor(this.rand() * pool.length)]!;
-    const by = PULLERS.filter((id) => id !== this.lastBarker);
-    const id = by[Math.floor(this.rand() * by.length)]!;
+    const id = idOf(i);
     this.lastBark = i;
     this.lastBarker = id;
     this.nextBark = g.tick + B.every[0] + Math.floor(this.rand() * (B.every[1] - B.every[0]));
@@ -260,7 +263,8 @@ export class Run2Room {
   private say(l: CampLine) {
     const id = RUN2.people.find((p) => p.name === l.who) ? ID[RUN2.people.find((p) => p.name === l.who)!.key]! : -1;
     // All of run 2's words are the story thread's drafts.
-    this.lines.push({ who: l.who, text: l.text, player: id, quiet: true, ...(l.final ? {} : { draft: true }) });
+    // Voiced where its clip is in (Part 2's batch, 30 Nov); otherwise a silent bubble.
+    this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
     this.lastLine = this.game.tick;
   }
 

@@ -6,6 +6,7 @@
 // next piece, pictures). He can walk into the gateway and no further. Everything is in CAMP
 // (engine/camp.ts); nothing is voiced.
 
+import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, CREW, type CampLine } from "../engine/camp.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
@@ -397,10 +398,12 @@ export class CampRoom {
     let id = CAMP.people.find((p) => p.name === l.who) ? ID[CAMP.people.find((p) => p.name === l.who)!.key]! : -1;
     if (l.who === "crew") {
       const rook = this.player(ROOK_ID).pos;
-      id = ["cook", "lantern", "gate", "lamp"].map((k) => ID[k]!).sort((a, b) => dist(this.player(a).pos, rook) - dist(this.player(b).pos, rook))[0]!;
+      const near = ["cook", "lantern", "gate", "lamp"].map((k) => ID[k]!).sort((a, b) => dist(this.player(a).pos, rook) - dist(this.player(b).pos, rook));
+      // The one whose voice has it, if any does (the gate one, 30 Nov); else the nearest.
+      id = near.find((n) => voiced(this.game.players.find((p) => p.id === n)?.name ?? "", l.text)) ?? near[0]!;
     }
     const who = this.game.players.find((p) => p.id === id)?.name ?? l.who;
-    this.lines.push({ who, text: l.text, player: id, quiet: true, ...draft });
+    this.lines.push({ who, text: l.text, player: id, ...(voiced(who, l.text) ? {} : { quiet: true }), ...draft });
   }
 
   // ------------------------------------------------------------------ board

@@ -46,6 +46,8 @@ export const RUN2 = {
   lampHand: { at: 3, line: D(CREW.lamp, "That's three. Is that three?") },
   /** The crew's barks, any order, never two the same in a row; the first only once they are bringing him lights (past warm). */
   barks: ["Left one's yours, friend!", "I've got it. I haven't got it.", "Mind the pot!", "He doesn't even look at them. Did you see that?", "Slower, friend, you'll show us up."],
+  /** Who says each bark, as voiced (story/part2-demo-voice-list.md and the gameplay thread's batch, 30 Nov: "Slower" is the lantern man's). */
+  barkBy: [CREW.gate, CREW.lantern, CREW.cook, CREW.lamp, CREW.lantern] as string[],
   /** The first bark no sooner than this, then one every so many ticks, none within `quiet` ticks of another line (build). */
   bark: { first: 25, every: [28, 48] as const, quiet: 8 },
   /** How it ends (the brief; the cageLit spots): he walks for the cart at 1.3 times his walk, never running; on his second step the lines run from the brazier's rim to the cart's door over `linesSec`; then the bars light; two of the crew take his arms and the picture holds. */
