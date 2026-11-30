@@ -277,6 +277,8 @@ export interface Past {
     hold: number;
     lead?: number;
     cut?: true;
+    /** Its own cross-fade in (s), in place of the scene's. */
+    fade?: number;
     bed?: FbSound;
     hits?: { name: FbSound; at: number }[];
     lines?: { who: string[]; text: string; draft?: true; len?: number; hit?: FbSound }[];
@@ -319,8 +321,9 @@ export const PASTS: Record<string, Past> = {
         words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning.",
         lines: [d("Trainee N1", "She's not going to.", { len: 1.3 }), d("Trainee N4", "She's going to.", { len: 1.2 }), d("The girl", "Clear the water!", { len: 1.5 })],
       },
-      // The splash on the jump, the bank cheering after it.
-      { slot: "fb1-f1b", drift: "top", hold: 3, hits: [{ name: "splash", at: 0 }, { name: "bank-cheer", at: 1.6 }], words: "The pool rushing up toward her." },
+      // The splash on the jump, the bank cheering after it. A quick cross-fade in, so the jump reads as one move (Ladi, by
+      // the cutscene thread, 30 Nov: natural, not a slow drift).
+      { slot: "fb1-f1b", drift: "top", fade: 0.3, hold: 3, hits: [{ name: "splash", at: 0 }, { name: "bank-cheer", at: 1.6 }], words: "The pool rushing up toward her." },
       {
         slot: "fb1-f2",
         bed: "bank-bed",

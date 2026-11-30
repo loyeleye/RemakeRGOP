@@ -2811,6 +2811,7 @@ function pastScene(p: Piece) {
     // A cut (m.cut): no cross-fade, the last picture gone at once.
     const swap = () => {
       if (m.cut) for (const x of [pics[i - 1]!, pics[i]!]) x.style.transition = "none";
+      else for (const x of [pics[i - 1]!, pics[i]!]) x.style.transitionDuration = `${m.fade ?? F.fade}s`;
       pics[i - 1]!.classList.remove("on");
       pics[i]!.classList.add("on");
     };
@@ -2819,7 +2820,7 @@ function pastScene(p: Piece) {
     // Its bed comes in with it (the last one going), and its one-shots from when it starts to come in (client/fb-sfx.ts).
     if (!(m.cut && !m.bed)) at(from, () => here() && fbBed(m.bed ?? null));
     for (const h of m.hits ?? []) at(from + h.at, () => here() && fbOnce(h.name));
-    if (i > 0 && !m.cut) t += F.fade;
+    if (i > 0 && !m.cut) t += m.fade ?? F.fade;
     t += m.lead ?? 0;
     for (const line of m.lines ?? []) {
       // Voiced once its clip is in; until then, silent. On the tune's cut line the tune and the bed stop dead.
