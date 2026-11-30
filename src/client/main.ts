@@ -3330,6 +3330,8 @@ function castOf(): Map<number, string> | undefined {
     if (who) m.set(p.id, who);
   }
   if (room.story.run === "The Grand Kindling") m.set(me, "rook");
+  // The flashback's trial: Hesta at 16, in her trainee kit (her board name is her number, never her name).
+  if (room.story.trial) m.set(me, "hesta16");
   return m;
 }
 
