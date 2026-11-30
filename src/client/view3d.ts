@@ -27,6 +27,7 @@ import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
+import { dressTrial } from "./trial-dress.js";
 import { CAMP } from "../engine/camp.js";
 import { OFFSPRING } from "../engine/offspring.js";
 import { VILLAGERS, VILLAGER_BASES, tintVillager, type Villager } from "./villagers.js";
@@ -2127,6 +2128,12 @@ export class World {
       g.add(yard);
       dressCamp(yard);
     }
+    // The flashback's trial: the training hall (trial-dress.ts).
+    if (shrine.id === TRIAL.shrine) {
+      const hall = new THREE.Group();
+      g.add(hall);
+      dressTrial(hall);
+    }
     // The wreck (Part 2, run 1): the maps thread's broken brazier ground (wreck-dress.ts).
     if (shrine.id === RUN1.shrine) {
       const wreck = new THREE.Group();
@@ -2134,7 +2141,7 @@ export class World {
       dressWreck(wreck);
     }
     // And for run 2, the brazier yard.
-    if (shrine.id === RUN2.shrine || shrine.id === TRIAL.shrine) {
+    if (shrine.id === RUN2.shrine) {
       const yard = new THREE.Group();
       g.add(yard);
       dressCamp(yard, RUN2_PIECES);
@@ -3327,8 +3334,9 @@ export class World {
     const k = Math.min(t.filled, 30);
     if (!this.trialGlow) (this.trialGlow = new THREE.PointLight("#ffcf7a", 0, 6, 1.6)), this.trialGlow.position.set(0, 1.2, 0);
     if (this.trialGlow.parent !== rig.root) rig.root.add(this.trialGlow);
-    this.trialGlow.intensity = 1.5 + 0.45 * k;
-    this.trialGlow.distance = 4 + 0.25 * k;
+    // A step a bank, kept low: the court is in daylight.
+    this.trialGlow.intensity = 0.4 + 0.1 * k;
+    this.trialGlow.distance = 2.5 + 0.12 * k;
     rig.lantern.visible = true;
     rig.lantern.scale.setScalar(0.9 * (1 + 0.06 * k));
   }

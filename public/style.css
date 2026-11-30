@@ -533,7 +533,7 @@ body.camp-walk #run, body.camp-walk #run2, body.camp-walk #mode, body.camp-walk 
 @keyframes past-drift-r { from { transform: scale(1.08) translateX(-2%); } to { transform: scale(1.08) translateX(2%); } }
 @media (prefers-reduced-motion: reduce) { #gap-scene.past .pic > div { animation: none !important; } }
 /* The flashback's trial (main.ts renderTrial): the court in the past's browns and greys, a sand-glass and a board of chalked tallies, no names. */
-body.past-run #board { filter: sepia(0.55) saturate(0.5) contrast(0.95); }
+body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #trial { position: fixed; right: 12px; top: 64px; z-index: 6; display: flex; gap: 12px; align-items: flex-start; pointer-events: none; }
 #trial .board { margin: 0; padding: 10px 12px; list-style: none; display: grid; gap: 7px; min-width: 150px; background: #24262acc; border: 2px solid #5a4a36; border-radius: 6px; box-shadow: inset 0 0 18px #0008; }
 #trial .board li { min-height: 16px; display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center; padding-bottom: 4px; border-bottom: 1px dashed #e8e2d433; position: relative; }

@@ -179,10 +179,12 @@ export const THEMES: Record<string, Theme> = {
   get "crew-run2"() {
     return { ...THEMES["warm-camp"]!, name: "The crew's brazier" };
   },
-  // The flashback's trial: run 2's yard as a stand-in court until the maps thread redresses it.
+  // The flashback's trial: the training hall's court, a century ago, in daylight above the cloud (the maps thread's floor).
   get "fb-trial"() {
-    return { ...THEMES["warm-camp"]!, name: "The trial" };
+    const base = THEMES["kite-fell"]!;
+    return { ...base, name: "The trial", floor: "trial-court", floorTiles: 4, grass: "#a89a82", exposure: 0.62, hemi: ["#e8e4dc", "#6a5e4c", 0.7] as [string, string, number], sun: ["#fff0d8", 1.6] as [string, number], particles: null, dressed: true, decorate() {} };
   },
+
   // The Sieve (run 8): the palest, quietest place. Bleached chalk under a low, washed-out morning; nothing growing, no colour.
   get sieve() {
     const base = THEMES["tidepool-steps"]!;

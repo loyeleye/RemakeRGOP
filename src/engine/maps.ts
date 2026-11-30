@@ -13,7 +13,7 @@ import { SV_WELLS, sieveRows, svCoast, svOutline } from "./sieve.js";
 import { OFFSPRING, oyCoast, oyOutline, yardRows } from "./offspring.js";
 import { CAMP, CAMP_ROWS, campCoast, campOutline } from "./camp.js";
 import { RUN2, RUN2_ROWS } from "./run2.js";
-import { TRIAL } from "./trial.js";
+import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
 import { LO_FRAME, LO_OVAL, RESCUE, loCoast, loFromSlip, loOutline, lowOneRows } from "./rescue.js";
 import { SHIP, SHIP_DECK, SHIP_FRAME, shipRows } from "./shiphome.js";
@@ -1452,11 +1452,10 @@ function crewRun2(): Shrine {
   return { ...sh, coast: campCoast, outline: campOutline, arms: true, lobes: [], core: { x: 0, y: 0, outline: campOutline } };
 }
 
-/** The flashback's trial (engine/trial.ts): run 2's yard as a stand-in court, its lights appearing close to the bank. */
+/** The flashback's trial (engine/trial.ts): the training hall's court on the training island, its lights close to the bank. */
 function trialCourt(): Shrine {
-  const def: ShrineDef = { id: TRIAL.shrine, name: TRIAL.title, blurb: "A stone practice court, a sand-glass and a board of chalked tallies.", full: true, scale: 1, rings: [], spawnBand: TRIAL.band, rows: RUN2_ROWS };
-  const sh = finish(def, RUN2_ROWS, 2, null);
-  return { ...sh, coast: campCoast, outline: campOutline, arms: true, lobes: [], core: { x: 0, y: 0, outline: campOutline } };
+  const def: ShrineDef = { id: TRIAL.shrine, name: TRIAL.title, blurb: "A stone practice court, a sand-glass and a board of chalked tallies.", full: true, scale: 1, rings: [], spawnBand: TRIAL.band, rows: TRIAL_ROWS };
+  return finish(def, TRIAL_ROWS, 2, null);
 }
 
 /** The crew's yard, breached (Part 2, runs 3 and 4): its walls, carts and cage drawn by yard-dress.ts. */
