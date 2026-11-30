@@ -31,3 +31,10 @@ Read with that brief; where they differ, this wins. **[L]** Ladi's ruling, **[D]
   then." F5c: no aide. F3: locked, left as is; its lines read as quiet off-screen talk.
 - F2: redrawn (Ladi's ask) with her surfacing mouth open, N1 and N4 speaking; the friend among the
   bank, not singled out, no line there.
+
+## Part 2 camp music cue (30 Nov, 12:55 PM)
+**[L]** "The yard song tune comes in too early. It shouldn't be when the crew first arrives. He is still
+suspicious of them." **[D]** Yard tune A first plays on the second night at the fire (lamp hand on the
+squeezebox, the boy hums, Rook surprised). Before it: lamps arrival no music; first night fire and the
+low unresolved note, no melody; border run a work rhythm with no melody. After it, the brazier run's
+work song may be tune A.
