@@ -28,7 +28,7 @@ import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, run2Music, sceneMusic, sceneRelease, sceneStop } from "./part2-music.js";
+import { campMusic, run2Music, sceneDuck, sceneMusic, sceneRelease, sceneStop } from "./part2-music.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
 import { loadOpt, loadProgress, reach, resetOpts, resetProgress, saveOpt } from "./progress.js";
@@ -2471,6 +2471,8 @@ function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?:
   el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
   el.classList.add("on");
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
+  // The scene's music dips under a voiced line.
+  if (!quiet && line.who.some((w) => sound.hasClip(w, line.text))) sceneDuck((VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 1.5) + 0.2);
 }
 
 /**
@@ -2694,6 +2696,8 @@ function heldScene(p: Piece) {
     shake(i);
   };
   if (H.bed === "falls") sound.fallsBed();
+  // Its voiced lines, fetched now so each is ready when it comes.
+  for (const m of H.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
   // Part 2's crew tune (H.tune): carried on from the last piece if it was playing there.
   if (H.tune === "under") sceneMusic("camp");
   if (H.tune === "out") sceneMusic("camp"), at(H.fade, () => here() && sceneStop(1.5));
@@ -2787,8 +2791,9 @@ function pastScene(p: Piece) {
   const here = () => chainAt === chainIdx(p.id);
   const caption = el.querySelector<HTMLElement>(".creed")!;
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
-  // The placeholder "past" tune under it (the gameplay thread's, 30 Nov).
+  // Its music (the gameplay thread's, 30 Nov), and its voiced lines fetched now so each is ready when it comes.
   if (F.tune) sceneMusic(F.tune.name, { from: F.tune.from });
+  for (const m of F.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
   let t = F.fade;
   F.pictures.forEach((m, i) => {
     if (i > 0) at(t, () => (pics[i - 1]!.classList.remove("on"), pics[i]!.classList.add("on")));

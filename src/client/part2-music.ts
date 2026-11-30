@@ -192,7 +192,7 @@ function loadTune(c: AudioContext, f: string) {
   return p;
 }
 
-let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c: AudioContext; gen: number } | null = null;
+let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c: AudioContext; gen: number; gain: number; steadyAt: number } | null = null;
 let sceneGen = 0;
 
 /**
@@ -210,6 +210,8 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
   const c = out.c, gain = o.gain ?? SCENE_MUSIC[tune], gen = ++sceneGen;
   if (scene && scene.tune === tune) {
     scene.gen = gen;
+    scene.gain = gain;
+    scene.steadyAt = c.currentTime + (o.rise ?? 1);
     scene.g.gain.cancelScheduledValues(c.currentTime);
     scene.g.gain.setValueAtTime(scene.g.gain.value, c.currentTime);
     scene.g.gain.linearRampToValueAtTime(gain, c.currentTime + (o.rise ?? 1));
@@ -219,7 +221,7 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
   const g = c.createGain();
   g.gain.value = 0;
   g.connect(out.o);
-  const s = (scene = { tune, src: null as AudioBufferSourceNode | null, g, c, gen });
+  const s = (scene = { tune, src: null as AudioBufferSourceNode | null, g, c, gen, gain, steadyAt: c.currentTime + (o.rise ?? 0.8) });
   loadTune(c, SCENE_TUNES[tune])
     .then((b) => {
       if (scene !== s || s.gen !== gen) return;
@@ -238,6 +240,19 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
     .catch(() => {
       /* missing: the scene plays without it */
     });
+}
+
+/** A voiced line over the scene: the tune dips under it for `sec` seconds, then comes back (not while it is still rising in). */
+export const SCENE_DUCK = { to: 0.4, down: 0.2, up: 0.6 };
+export function sceneDuck(sec: number) {
+  const s = scene;
+  if (!s || s.c.currentTime < s.steadyAt) return;
+  const t = s.c.currentTime, D = SCENE_DUCK;
+  s.g.gain.cancelScheduledValues(t);
+  s.g.gain.setValueAtTime(s.g.gain.value, t);
+  s.g.gain.linearRampToValueAtTime(s.gain * D.to, t + D.down);
+  s.g.gain.setValueAtTime(s.gain * D.to, t + D.down + sec);
+  s.g.gain.linearRampToValueAtTime(s.gain, t + D.down + sec + D.up);
 }
 
 /** Fade the scene's tune out over `sec` seconds, now. */

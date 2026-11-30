@@ -414,6 +414,12 @@ function joined(file: string): Promise<string> {
   }
   return p;
 }
+/** Fetch one line's clip now (a scene's lines as it opens), so it is in the page when its line comes. */
+export function preloadClip(who: string, text: string) {
+  const src = VOICE_LINES[`${who}|${text}`];
+  if (src) void joined(src.replace(/#t=.*$/, "")).catch(() => {});
+}
+
 /** Fetch every joined voice file now, so the first line of a run is not kept waiting. */
 export function preloadVoices() {
   const files = new Set<string>();
@@ -454,7 +460,9 @@ export function speak(who: string, text: string, now = false, together = false, 
     if (!out()) return;
     // A time range of a joined file (voice/<group>.mp3#t=a,b, tools/voice-sprites.py): the page seeks to a itself and stops at b.
     const range = /^(.*)#t=([\d.]+),([\d.]+)$/.exec(src);
-    const a = new Audio(range ? undefined : src);
+    // Never by its own URL: a host that doesn't answer range requests (the preview page) can't be played from by an audio
+    // element on some browsers (Safari), so every clip is fetched whole and played from the page (blob URL), like the joined files.
+    const a = new Audio();
     a.volume = SOUND.volume;
     a.muted = muted;
     voicing = a;
@@ -498,7 +506,11 @@ export function speak(who: string, text: string, now = false, together = false, 
       void joined(range[1]!).then((url) => (voicing === a ? (a.src = url) : undefined), done);
       return;
     }
-    if (cutWho !== who) void a.play().catch(done);
+    void joined(src).then((url) => {
+      if (voicing !== a) return;
+      a.src = url;
+      if (cutWho !== who) void a.play().catch(done);
+    }, done);
     return;
   }
   if (cutWho === who) return;
