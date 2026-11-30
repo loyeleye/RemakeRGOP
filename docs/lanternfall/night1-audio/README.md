@@ -17,3 +17,12 @@ minute puts it near 1,800.
   a short gap at the file edges, so loop it with a short crossfade or trim the encoder padding.
 - Picked by measurement and a machine listening check; Ladi's ear decides. Never use it as a reference on
   another service (ElevenLabs' terms).
+
+## The lamp hand's squeezebox snippet (30 Nov 2026)
+Ladi chose "Yes, about 150 credits" on the card (1:10 PM PT). Story thread's draft: on night one the lamp hand,
+squeezebox on her knee, plays a few aimless bars and stops when she sees him looking; it plays on the second tap
+on her (her FINAL tap line stays on the first). Three 5 s ElevenLabs sound effects (eleven_text_to_sound_v2),
+made 30 Nov 2026 about 21:11 UTC on the paid Starter plan, 150 credits (squeeze-gen.log).
+- `public/music/p2-sfx-lamphand-squeeze.mp3`: take a, about 4.5 s, two wandering chords and one left unresolved,
+  then the bellows stop. No tune. About -20 LUFS.
+- `lamphand-squeeze-alt-b.mp3`: take b, a short rising run that ends on a held note. Take c (a single drone breath) dropped.
