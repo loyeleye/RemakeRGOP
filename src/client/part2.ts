@@ -233,7 +233,8 @@ export const HELD2: Record<string, Held> = {
       // D2, the cook shutting the boy in the back cart, and D3, the gate barred: the cart's latch and the gate's bar (the build's timings).
       // Neither fits the brazier yard (the story thread, 30 Nov: retire D2, keep D3 for the camp at night); in until Ladi rules.
       { slot: "part2-d2-v1", hold: 3, sfx: { name: "cart-latch", at: 1.6 } },
-      { slot: "part2-d3-v1", hold: 2, sfx: { name: "gate-bar", at: 1.2 }, lines: [{ who: ["The gate one"], text: "Keeps the nightshades out.", draft: true }] },
+      // The gate one's "Keeps the nightshades out." is superseded (story/part2-demo-voice-list.md, 30 Nov): no line here.
+      { slot: "part2-d3-v1", hold: 3, sfx: { name: "gate-bar", at: 1.2 } },
       // Ladi's FINAL cart thought no longer fits the new yard; the story thread's DRAFT placeholder until Ladi rules (part2-lines-for-build.md, 29 Nov update).
       { slot: "part2-d4-v1", hold: 1.5, lines: [{ who: ["Rook"], text: "That is a great deal of fire for six people.", quiet: true, draft: true }] },
     ],
