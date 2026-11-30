@@ -986,6 +986,8 @@ interface PlayerRig {
   ring: THREE.Mesh;
   lantern: THREE.Sprite;
   beam: THREE.Mesh;
+  /** A second beam, for the flashback's trial, where she holds two at once. */
+  beam2?: THREE.Mesh;
   facing: number;
   guild: Guild;
   /** The story character this player is, if they have a model of their own. */
@@ -4638,9 +4640,30 @@ export class World {
         }
         u.uDash!.value = p.mode === "push" ? 1 : 0;
       } else beam.visible = false;
+      // Her second hold (the flashback's trial): a second beam from the same staff.
+      const t2 = p.beam2 != null ? wispPos.get(p.beam2) : undefined;
+      if (t2 && !rig.beam2) {
+        rig.beam2 = new THREE.Mesh(beam.geometry, (beam.material as THREE.ShaderMaterial).clone());
+        this.scene.add(rig.beam2);
+      }
+      if (rig.beam2) {
+        rig.beam2.visible = !!t2;
+        if (t2) {
+          const from = rig.root.position.clone().add(side), mid = from.clone().add(t2).multiplyScalar(0.5);
+          rig.beam2.position.copy(mid);
+          rig.beam2.scale.set(from.distanceTo(t2), 1, 1);
+          const dir = t2.clone().sub(from).normalize(), toCam = this.cam.three.position.clone().sub(mid).normalize();
+          const up = new THREE.Vector3().crossVectors(dir, toCam).normalize();
+          rig.beam2.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, up, new THREE.Vector3().crossVectors(dir, up)));
+          const u2 = (rig.beam2.material as THREE.ShaderMaterial).uniforms;
+          u2.uTime!.value = time + 0.37;
+          u2.uColor!.value.set(flame);
+          u2.uDash!.value = 0;
+        }
+      }
     }
     for (const [id, rig] of this.players)
-      if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), this.players.delete(id));
+      if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), this.players.delete(id));
     // The offspring fight: Rook thrown by it (offspring-dress.ts), over where his figure was just put.
     if (st.fight && this.fightFx) {
       const b2 = st.shrine.board;

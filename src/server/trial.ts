@@ -69,6 +69,7 @@ export class TrialRoom {
       case "act": {
         if (this.bell !== null || this.turning !== null) return;
         const action = cleanAction(msg.action, this.game);
+        if (action && this.hold(action)) return;
         this.game.command(ME, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
         return;
       }
@@ -123,7 +124,9 @@ export class TrialRoom {
     }
     if (this.auto) {
       const cmd = botCommand(g, ME, BOT_MEDIUM, () => this.rand());
-      if (cmd) g.command(ME, cmd);
+      // The bot's own re-aim at the light it already holds two of is not a new order.
+      if (cmd && !(cmd.action?.kind === "staff" && g.twin.get(ME) === cmd.action.wisp)) g.command(ME, cmd);
+      this.autoTwin();
     }
     g.step();
     // Every bank is hers: she is alone on the court (and the gameplay thread's timings count them all).
@@ -135,6 +138,37 @@ export class TrialRoom {
       else this.turning = g.tick;
     }
     this.broadcast();
+  }
+
+  /**
+   * Her power (Ladi, 30 Nov: "she can hold up to 2 pulls simultaneously"): a tap on a second light in reach while her
+   * staff holds one, and she holds both; a third tap lets the older go. A light out of reach is a new pull as ever, and
+   * a tap on the ground to walk lets both go (the engine drops the second on any order but the staff's). True when the
+   * tap was taken here.
+   */
+  private hold(a: NonNullable<ReturnType<typeof cleanAction>>): boolean {
+    const g = this.game, me = g.players[0]!;
+    if (!TRIAL.double || a.kind !== "staff" || me.mode !== "pull" || me.action.kind !== "staff") return false;
+    const held = me.action.wisp, twin = g.twin.get(ME);
+    if (a.wisp === held || a.wisp === twin) return true;
+    const w = g.wisps[a.wisp];
+    // Only while the first is in hand, and the new one in reach.
+    if (!w || me.beam !== held || !g.inReach(me, w)) return false;
+    if (twin !== undefined) me.action = { kind: "staff", wisp: twin };
+    g.twin.set(ME, a.wisp);
+    return true;
+  }
+
+  /** For the bot: once it holds one, the nearest other light in reach as well (as a player would). */
+  private autoTwin() {
+    const g = this.game, me = g.players[0]!;
+    if (!TRIAL.double || me.action.kind !== "staff" || me.beam !== me.action.wisp || g.twin.has(ME)) return;
+    const held = me.action.wisp;
+    const c = g.board.center;
+    const near = g.wisps
+      .filter((w) => w.id !== held && !g.board.inBankZone(w.pos) && g.inReach(me, w))
+      .sort((a, b) => Math.hypot(a.pos.x - c.x, a.pos.y - c.y) - Math.hypot(b.pos.x - c.x, b.pos.y - c.y))[0];
+    if (near) g.twin.set(ME, near.id);
   }
 
   private rand() {

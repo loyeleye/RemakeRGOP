@@ -38,4 +38,31 @@ describe("the flashback's trial", () => {
     expect(room.state.filled).toBeLessThan(trialNeed());
     expect(room.storyView().trial?.left).toBeGreaterThan(glass - 10);
   });
+
+  it("holds two at once: a second tap holds both, a third lets the older go, a walk lets both go", () => {
+    const room = new TrialRoom(manual as never, () => 7);
+    const c = room.connect(() => {});
+    c.message(JSON.stringify({ t: "hello" }));
+    const g = room.state.game, me = g.players[0]!;
+    // Hold all four lights still, in reach and in sight of her.
+    g.wisps.forEach((w, i) => (w.pos = w.prev = { x: g.board.center.x - 4 + i * 2 + (i > 1 ? 2 : 0), y: g.board.center.y + 6 }));
+    const act = (a: object) => c.message(JSON.stringify({ t: "act", action: a }));
+    const [a, b, d] = g.wisps.map((w) => w.id);
+    act({ kind: "staff", wisp: a });
+    room.onTick();
+    expect(me.beam).toBe(a);
+    act({ kind: "staff", wisp: b });
+    room.onTick();
+    expect(me.beam).toBe(a);
+    expect(me.beam2).toBe(b);
+    act({ kind: "staff", wisp: d });
+    room.onTick();
+    expect(me.beam).toBe(b);
+    expect(me.beam2).toBe(d);
+    act({ kind: "walk", to: { x: g.board.center.x + 3, y: g.board.center.y + 3 } });
+    room.onTick();
+    expect(me.beam).toBeNull();
+    expect(me.beam2 ?? null).toBeNull();
+    expect(g.twin.has(me.id)).toBe(false);
+  });
 });

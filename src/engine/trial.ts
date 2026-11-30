@@ -10,9 +10,12 @@
 export const TRIAL = {
   shrine: "fb-trial",
   title: "The trial",
-  /** Four lights, each straight back out after a bank, appearing 2 to 4 tiles from the bank. */
+  /** Four lights, each straight back out after a bank. */
   wisps: 4,
-  band: [2, 4] as [number, number],
+  /** Lights appear 5 to 8 tiles from the bank, like Fairy Ring (Ladi, 30 Nov; the gameplay thread's [5, 8]). */
+  band: [5, 8] as [number, number],
+  /** Her power: she holds up to two pulls at once (Ladi, 30 Nov). */
+  double: true,
   /** How far her staff reaches (tiles). */
   reach: 10,
   /** The glass, in seconds: the run always lasts all of it. */

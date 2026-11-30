@@ -149,6 +149,8 @@ export interface Lamplighter {
   slid: boolean;
   /** The wisp this lamplighter is holding with the staff, for drawing the beam. */
   beam: number | null;
+  /** A second wisp held at once (Game.twin, the flashback's trial), for drawing its beam. */
+  beam2?: number | null;
   /** Lost a tie for the current wisp: the staff does nothing until a fresh click. */
   slipped: boolean;
   /** The slip is the water's (laws of water), checked again each tick. */
@@ -179,6 +181,8 @@ export interface GameSnapshot {
     run: boolean;
     mode: StaffMode;
     beam: number | null;
+    /** A second wisp held at once (the flashback's trial). */
+    beam2?: number;
     slipped: boolean;
     /** Sliding on ice this tick. */
     slid: boolean;
@@ -394,6 +398,12 @@ export class Game {
   noShove = false;
   /** How far a pull reaches in this game (tiles), where a run sets its own (run 10). The stand-in bot still plans with the usual reach. */
   pullReach = PULL_REACH;
+  /**
+   * Holding two at once (the flashback's trial, Ladi 30 Nov: "she can hold up to 2 pulls simultaneously"): a player id
+   * to a second wisp, touched on each tick she touches her staff's own, as a normal pull from where she stands. Set by
+   * the room; dropped when it goes out of reach, and moved up to her staff when the first one banks.
+   */
+  twin = new Map<number, number>();
   /** A story run's own rule for what a pull reaches, in place of the square (run 10: from the rail, everything out over it). */
   reachRule: ((p: Lamplighter, w: Wisp) => boolean) | null = null;
   /** Ticks a banked wisp stays gone before it comes back (0: straight back, as in a match). */
@@ -1123,9 +1133,13 @@ export class Game {
   /** Every staff on this wisp lets go. */
   private letGo(w: Wisp) {
     for (const p of this.players) {
+      if (this.twin.get(p.id) === w.id) this.twin.delete(p.id);
       if (p.action.kind === "staff" && p.action.wisp === w.id) {
         p.action = { kind: "idle" };
         p.beam = null;
+        // Holding two: the other one is now the staff's own.
+        const other = this.twin.get(p.id);
+        if (other !== undefined) (this.twin.delete(p.id), (p.action = { kind: "staff", wisp: other }));
       }
     }
   }
@@ -1168,6 +1182,9 @@ export class Game {
       p.slipped = false;
     }
     p.beam = null;
+    p.beam2 = null;
+    // Any order but her staff's own pull lets a second hold go.
+    if (p.action.kind !== "staff") this.twin.delete(p.id);
 
     // Ice: start a tick on it and you slide a tile the way you're going, and that's your tick:
     // you've lost your footing. Like a wisp, you glance off what you hit and slide on until
@@ -1223,6 +1240,7 @@ export class Game {
           p.path = [];
           p.pathGoal = null;
           this.touch(p, w, fresh);
+          this.touchTwin(p, w);
         } else {
           // Out of reach or out of sight: walk toward the wisp, re-aiming as it drifts. The
           // staff can't be used on a tick spent walking, so it takes hold next tick.
@@ -1233,6 +1251,18 @@ export class Game {
         break;
       }
     }
+  }
+
+  /** Her second hold, touched as a normal pull from where she stands; out of reach or gone, it is let go. */
+  private touchTwin(p: Lamplighter, first: Wisp) {
+    const id = this.twin.get(p.id);
+    if (id === undefined) return;
+    const w = this.wisps[id];
+    if (!w || w === first || this.away.has(w.id) || !this.canAffect(p, w) || !this.inReach(p, w)) return void this.twin.delete(p.id);
+    const beam = p.beam;
+    this.touch(p, w, false);
+    p.beam2 = w.id;
+    p.beam = beam;
   }
 
   private walk(p: Lamplighter) {
@@ -1390,6 +1420,7 @@ export class Game {
         run: p.run,
         mode: p.mode,
         beam: p.beam,
+        ...(p.beam2 != null ? { beam2: p.beam2 } : {}),
         slipped: p.slipped,
         slid: p.slid,
         walkTo: p.action.kind === "walk" ? p.action.to : null,
