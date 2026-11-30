@@ -117,8 +117,8 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       { slot: "part2-yard-26-v1", hold: 2.5 },
       { slot: "part2-den-f7-v1", hold: 3 },
-      // 28 (she puts him on the ground) is being redrawn.
-      { slot: "", hold: 1.5 },
+      // 28: she has put him on the ground (locked by Ladi, 29 Nov). The hold is the black frame's, kept.
+      { slot: "part2-yard-28-v1", hold: 1.5 },
       { slot: "part2-yard-29-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.noGlow }] },
       { slot: "part2-yard-30-v1", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
       { slot: "part2-yard-31-v1", hold: 0.5, lines: [{ who: ["Solenne"], text: A.deciding }] },
