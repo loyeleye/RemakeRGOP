@@ -302,9 +302,9 @@ const d = (who: string, text: string, o: { len?: number; hit?: FbSound } = {}) =
 export const PASTS: Record<string, Past> = {
   f1: {
     tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place. Every line a draft (30 Nov)",
-    // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, fading as the trial opens. It
-    // was cut for the scene before its lines; now longer than the passage, so round again until a longer cut comes.
-    tune: { name: "fbA", from: 0, loop: true },
+    // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, once, fading as the trial
+    // opens; recut to 127 s for the voiced scene (the gameplay thread's 0f2dc50).
+    tune: { name: "fbA", from: 0 },
     fade: 1.4,
     line: 1.8,
     gap: 0.35,
@@ -405,9 +405,10 @@ export const PASTS: Record<string, Past> = {
   f1b: {
     tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place. Every line a draft but \"Here!\" (30 Nov)",
     // p2-fb-b: the moodier passage under the warning (F7), the build under the muster, cut dead on "Here!", nothing under
-    // the black (the story thread's plan, approved by Ladi 30 Nov). It was cut with "Here!" 24.7 s in; the scene is longer
-    // now, so it comes in late enough to land there.
-    tune: { name: "fbB", from: 0, cut: "Here!", cutAt: 24.7 },
+    // the black (the story thread's plan, approved by Ladi 30 Nov). Recut for the voiced scene (the gameplay thread's
+    // 0f2dc50): quiet under F6, rising into F7, fullest under F8, with a strong beat at 38.0 s for "Here!"; if the scene's
+    // timing drifts, it comes in late or starts further in to keep that beat on the word.
+    tune: { name: "fbB", from: 0, cut: "Here!", cutAt: 38 },
     fade: 1.4,
     line: 1.8,
     gap: 0.35,

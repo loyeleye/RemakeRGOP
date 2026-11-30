@@ -199,12 +199,12 @@ let sceneGen = 0;
  * Play `tune` under a scene (round again at its end with `loop`): at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
  * same tune is already playing (the last piece's), it carries on and only its level moves.
  */
-export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean } = {}, tries = 12) {
+export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean; sync?: boolean } = {}, tries = 12, askedMs = performance.now()) {
   const out = audioOut();
   // Sound not started yet (a page opened straight onto a scene): try again shortly, unless something else has asked since.
   if (!out) {
     const g0 = ++sceneGen;
-    if (tries > 0) setTimeout(() => sceneGen === g0 && sceneMusic(tune, o, tries - 1), 400);
+    if (tries > 0) setTimeout(() => sceneGen === g0 && sceneMusic(tune, o, tries - 1, askedMs), 400);
     return;
   }
   const c = out.c, gain = o.gain ?? SCENE_MUSIC[tune], gen = ++sceneGen;
@@ -233,13 +233,20 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
       const t = c.currentTime;
       g.gain.setValueAtTime(o.rise ? SCENE_MUSIC.riseFrom * gain : 0, t);
       g.gain.linearRampToValueAtTime(gain, t + (o.rise ?? 0.8));
-      src.start(t, Math.min(o.from ?? 0, Math.max(0, b.duration - 1)));
+      // `sync`: a tune timed to the scene starts as far in as it came late (fetching it), so its beats stay on their lines.
+      src.start(t, Math.min((o.from ?? 0) + (o.sync ? (performance.now() - askedMs) / 1000 : 0), Math.max(0, b.duration - 1)));
       src.onended = () => (src.disconnect(), scene === s && (scene = null));
       s.src = src;
     })
     .catch(() => {
       /* missing: the scene plays without it */
     });
+}
+
+/** Fetch a scene's tune now, so it is ready when its scene asks for it. */
+export function scenePreload(tune: SceneTune) {
+  const out = audioOut();
+  if (out) void loadTune(out.c, SCENE_TUNES[tune]).catch(() => {});
 }
 
 /** A voiced line over the scene: the tune dips under it for `sec` seconds, then comes back (not while it is still rising in). */

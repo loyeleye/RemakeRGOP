@@ -28,7 +28,7 @@ import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, run2Music, sceneDuck, sceneMusic, sceneRelease, sceneStop } from "./part2-music.js";
+import { campMusic, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -2348,7 +2348,7 @@ function playPiece(i: number) {
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
   if (p.run2) return connectStory(playerName(), "run2c");
   // The flashback's trial has its own music, from the start until the bell (trialSound).
-  if (p.trial) return sceneMusic("fbTrial"), connectStory(playerName(), "trialc");
+  if (p.trial) return sceneMusic("fbTrial"), scenePreload("fbB"), connectStory(playerName(), "trialc");
   if (p.run1) return connectStory(playerName(), "run1c");
   connectStory(playerName(), p.run!);
 }
@@ -2840,7 +2840,7 @@ function pastScene(p: Piece) {
   // late enough (or far enough in) to reach that point on the line.
   if (F.tune) {
     const T = F.tune, late = T.cutAt !== undefined && cutAt !== undefined ? cutAt - T.cutAt : 0;
-    at(Math.max(0, late), () => here() && sceneMusic(T.name, { from: T.from + Math.max(0, -late), loop: T.loop }));
+    at(Math.max(0, late), () => here() && sceneMusic(T.name, { from: T.from + Math.max(0, -late), loop: T.loop, sync: true }));
   }
   // The last picture goes, and its bed; after the flashback's last one (F10) the black holds two breaths.
   at(t, () => (pics[pics.length - 1]!.classList.remove("on"), here() && fbBedOff(F.fade), F.tune?.out && here() && sceneStop(F.fade + (F.black ?? 0))));
