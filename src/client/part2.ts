@@ -25,14 +25,14 @@ export const PART2: Piece[] = [
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
   // Not built yet: the first crew run (pushing the lit border along a road; gameplay and maps to size it).
   { id: "1-2d", name: "The road", kind: "card", card: { heading: "The road", summary: "The crew push their lit border out toward the brazier yard, lamp by lamp, the boy lighting the next one while Rook pulls in what its light uncovers.", ruled: "Part ruled: the road run is a working idea, not built yet." } },
-  // The second night (the shot list's 7 to 11): yard 8 to 11, locked by Ladi on 29 Nov. Yard 7 (the squeezebox and the lamp hand singing) is being redrawn, so the piece opens on the boy. Lines are draft.
-  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. Yard 8 to 11 are locked; yard 7 is being redrawn; the lines are draft." } },
+  // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
+  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are locked; the lines are draft." } },
   // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
   { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "Outrider at the cold brazier asks for one run. The boy is put to bed in the back cart, the gate is barred. Rook looks from the gate to the cart to the brazier.", ruled: "Part ruled: the crew's lines are draft and not in yet; Rook's thought is a draft placeholder for Ladi's (the old one no longer fits). Pictures D1 to D4 are locked." } },
   // Run 2 (server/run2.ts): the gameplay thread's numbers, the maps thread's board, the crew's barks drafts (marked).
   { id: "2", name: "Run 2, the crew's brazier", kind: "run", run2: true },
-  // The brief's step 7 (the shot list's 14 to 18): den E2 (the eye) and yard 15 to 18, locked by Ladi. 14 (den E1) was sent back.
-  { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The pictures are locked, all but the crew looking up, which is being redrawn." } },
+  // The brief's step 7 (the shot list's 13 to 18): camp D6, yard 14, den E2 (the eye) and yard 15 to 18, all locked by Ladi.
+  { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The pictures are locked." } },
   // The brief's step 8 (the shot list's 19 to 21), in words until its pictures are locked (20 and 21 are being redrawn).
   { id: "2-3b", name: "Solenne arrives", kind: "card", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. Pictures to come." } },
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
@@ -77,7 +77,7 @@ export const HELD2: Record<string, Held> = {
     gap: 0.4,
     pictures: [
       { slot: "part2-c1-v1", hold: 3.5 },
-      { slot: "part2-c2-v2", hold: 4 },
+      { slot: "part2-c2-v3", hold: 4 },
       { slot: "part2-c6-v1", hold: 3 },
       { slot: "part2-yard-04-v1", hold: 3 },
       { slot: "part2-yard-05-v1", hold: 3.5 },
@@ -92,19 +92,23 @@ export const HELD2: Record<string, Held> = {
     line: 3,
     gap: 0.4,
     pictures: [
+      { slot: "part2-yard-07-v1", hold: 3.5 },
       { slot: "part2-yard-08-v1", hold: 3.5 },
       { slot: "part2-yard-09-v1", hold: 2.5 },
       { slot: "part2-yard-10-v1", hold: 2.5 },
-      { slot: "part2-yard-11-v1", hold: 3.5 },
+      { slot: "part2-yard-11-v2", hold: 3.5 },
     ],
   },
   "2-3": {
-    tag: "Pictures locked by Ladi; the crew looking up not in yet",
+    tag: "Pictures locked by Ladi",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
+      // D6 (v2), the brazier at full and everyone cheering: the end of run 2 (the shot list's 13).
+      { slot: "part2-d6-v2", hold: 3 },
+      { slot: "part2-yard-14-v1", hold: 3 },
       { slot: "part2-den-e2-v1", hold: 3 },
       // Yard 15 (the redraw with the yellow-green eye) follows E2; whether it replaces E2 is Ladi's call, not made yet (the cutscene thread, 29 Nov).
       { slot: "part2-yard-15-v1", hold: 3 },
