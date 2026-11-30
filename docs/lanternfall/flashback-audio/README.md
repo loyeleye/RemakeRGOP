@@ -1,0 +1,30 @@
+# First flashback audio (gameplay thread, 30 Nov 2026)
+
+The shared project folder lost writes on 30 Nov, so this folder is the durable copy.
+
+- Voices: `public/voice/p2/f1/` (bank to "Turn the glass.") and `public/voice/p2/f1b/` (scores to "Here!"),
+  46 clips for story list section 0, keyed in `../part2-flashback-voice-manifest.json`.
+  Sogni copies of Gemini references, 0 Spark, made 30 Nov 2026. All DRAFT wording except "Here!".
+- Sounds: `public/music/p2-fb-sfx.pack.json`, 12 ElevenLabs sound effects, cue sheet in
+  `../part2-flashback-sfx.md`. Prompts and times in `sfx-gen.log` (script `sfx-gen.py`).
+  2,610 credits; Ladi chose "All 12, about 2,400 credits" on the card, 30 Nov 11:29 AM PT.
+- Reels: `p2-fb-voice-reel.mp3` (all 46 lines in story order) and `p2-fb-sfx-reel.mp3` (the 12 picks, beds cut to 6 s).
+
+## Voices (all placeholders, mine, not Ladi's casting)
+| Speaker | Voice |
+|---|---|
+| The girl (Hesta at 16) | Zephyr, an unpicked Nell tryout. Not adult Hesta's Gacrux, so she is not recognised before "Hesta." |
+| The sister | Kore, an unpicked Mabry tryout |
+| The friend | Laomedeia, an unpicked Kes tryout |
+| Trainee N1 (Brin) | Puck, an unpicked Fen tryout |
+| Trainee N4 (Odile) | Leda, an unpicked Lumi tryout |
+| A third friend | Iapetus, an unpicked Rook tryout, raised 2 semitones |
+| A woman in the crowd | Pulcherrima, an unpicked Maudie tryout |
+| An elder of Dawn, First elder | Enceladus, an unpicked ferryman tryout, lowered 1 |
+| Second elder | Erinome, an unpicked grandmother tryout |
+| An examiner | Schedar, an unpicked fixer tryout (kept apart from the officer) |
+| The officer | Orus, an unpicked Garrick tryout, lowered 1 |
+
+All 46 levelled to about -18 dBFS speech RMS. Speech-check near-misses kept: "soaked" heard as "soaped",
+"You'll wave." heard as "your wave", "Dawn" heard as "Don", "Glass is out" heard as "Glasses out".
+Emotional lines (♥ in the story list) can move to Gemini only with Ladi's yes per line.
