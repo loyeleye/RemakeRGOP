@@ -128,10 +128,10 @@
  "The friend|They say that every year.": {
   "file": "f1/friend-every-year.mp3",
   "piece": "f1",
-  "seconds": 1.44,
+  "seconds": 1.3,
   "status": "DRAFT",
   "source": "sogni-copy",
-  "voice": "placeholder: Laomedeia (unpicked Kes tryout)",
+  "voice": "placeholder: Despina (unpicked Tilda tryout, a child's reading), raised 2; recast 30 Nov after Ladi heard Solenne in the first pick",
   "made": "2026-11-30"
  },
  "The girl|My sister says it's true this time.": {
@@ -146,10 +146,10 @@
  "The friend|Then you had better learn to trim a wick. Yours is smoking.": {
   "file": "f1/friend-trim-a-wick.mp3",
   "piece": "f1",
-  "seconds": 3.26,
+  "seconds": 3.43,
   "status": "DRAFT",
   "source": "sogni-copy",
-  "voice": "placeholder: Laomedeia (unpicked Kes tryout)",
+  "voice": "placeholder: Despina (unpicked Tilda tryout, a child's reading), raised 2; recast 30 Nov after Ladi heard Solenne in the first pick",
   "made": "2026-11-30"
  },
  "The girl|It's smoking because you gave me the bad shears.": {
@@ -249,15 +249,6 @@
   "status": "DRAFT",
   "source": "sogni-copy",
   "voice": "placeholder: Puck (unpicked Fen tryout)",
-  "made": "2026-11-30"
- },
- "Trainee N4|Two elders, I counted. Three with the old one with the stick.": {
-  "file": "f1/n4-two-elders.mp3",
-  "piece": "f1",
-  "seconds": 2.86,
-  "status": "DRAFT",
-  "source": "sogni-copy",
-  "voice": "placeholder: Leda (unpicked Lumi tryout)",
   "made": "2026-11-30"
  },
  "The girl|They've come for all of us.": {
@@ -362,10 +353,10 @@
  "The friend|I'll keep your lamps trimmed till you're back.": {
   "file": "f1b/friend-keep-your-lamps.mp3",
   "piece": "f1b",
-  "seconds": 1.73,
+  "seconds": 2.04,
   "status": "DRAFT",
   "source": "sogni-copy",
-  "voice": "placeholder: Laomedeia (unpicked Kes tryout)",
+  "voice": "placeholder: Despina (unpicked Tilda tryout, a child's reading), raised 2; recast 30 Nov after Ladi heard Solenne in the first pick",
   "made": "2026-11-30"
  },
  "The officer|Answer when you're called.": {
@@ -408,6 +399,15 @@
   "file": "f1b/n4-here.mp3",
   "piece": "f1b",
   "seconds": 0.5,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Leda (unpicked Lumi tryout)",
+  "made": "2026-11-30"
+ },
+ "Trainee N4|The whole bench is full. Even the old one with the stick, and he never comes down.": {
+  "file": "f1/n4-whole-bench.mp3",
+  "piece": "f1",
+  "seconds": 4.2,
   "status": "DRAFT",
   "source": "sogni-copy",
   "voice": "placeholder: Leda (unpicked Lumi tryout)",

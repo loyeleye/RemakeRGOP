@@ -389,7 +389,7 @@ export const PASTS: Record<string, Past> = {
         words: "Outside the training hall, the trainees in a half ring, the girl at the door on her heels. The examiner in the doorway calls her number.",
         lines: [
           d("Trainee N1", "Is it true they've all come down for this one?"),
-          d("Trainee N4", "Two elders, I counted. Three with the old one with the stick."),
+          d("Trainee N4", "The whole bench is full. Even the old one with the stick, and he never comes down."),
           d("The girl", "They've come for all of us."),
           d("Trainee N1", "They haven't come for me. I was sick on the court."),
           d("An examiner", "Trainee Eight."),
