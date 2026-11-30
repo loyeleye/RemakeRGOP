@@ -33,6 +33,6 @@ Emotional lines (♥ in the story list) can move to Gemini only with Ladi's yes 
 Both from Ladi's Mureka take Humming (11) (n11.wav, 189.6 s), loudness about -20 LUFS.
 - `p2-fb-a.mp3`, 127.4 s: 0:00 to 1:16.56, then a beat-aligned 1 s crossfade back to 0:27.14 (bars match by
   chroma; a listening check called the splice seamless), on to 1:18, faded out over the last 2 s. Covers f1 to the trial at about 125 s with no loop.
-- `p2-fb-b.mp3`, 44.4 s: from 1:45.6 of the take. Quiet under F6, rises about 6.4 s in (F7 starts 5.9 s),
-  fullest under F8, and its 38.0 s point (a strong beat just before the music falls away) is "Here!", where it cuts dead.
+- `p2-fb-b.mp3`, 46.3 s: from 1:43.67 of the take (recut for the build's corrected times). Quiet under F6, rises about 8.35 s in (F7 fades in 7.7 to 9.1),
+  fullest under F8, and its 39.95 s point (a strong beat just before the music falls away) is "Here!", where it cuts dead.
 - `p2-fb-trial.mp3` is unchanged.
