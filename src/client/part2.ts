@@ -10,6 +10,7 @@
 
 import { OFFSPRING } from "../engine/offspring.js";
 import type { Held, Piece } from "./part1.js";
+import type { FbSound } from "./fb-sfx.js";
 
 const DRAFT = "Draft: not ruled by Ladi yet.";
 
@@ -267,61 +268,183 @@ export interface Past {
   /**
    * `drift`: "still" for no push-in, "top" to anchor the picture to its top edge (else one of four slow drifts in turn);
    * `lead`: seconds it is up before its lines; `cut`: in without a cross-fade; a line's `len`: its seconds on screen.
+   * Sounds (client/fb-sfx.ts): `bed` loops under the picture and goes with it; `hit` plays once `at` seconds after the
+   * picture starts to come in; a line's `hit` plays as it shows.
    */
-  pictures: { slot: string; words: string; hold: number; lead?: number; cut?: true; lines?: { who: string[]; text: string; draft?: true; len?: number }[]; drift?: "still" | "top" }[];
+  pictures: {
+    slot: string;
+    words: string;
+    hold: number;
+    lead?: number;
+    cut?: true;
+    bed?: FbSound;
+    hits?: { name: FbSound; at: number }[];
+    lines?: { who: string[]; text: string; draft?: true; len?: number; hit?: FbSound }[];
+    drift?: "still" | "top";
+  }[];
   /**
-   * Its music (client/part2-music.ts SCENE_TUNES), from `from` seconds in; `out`: it fades with the last picture; `cut`: it
-   * stops dead the moment this line shows.
+   * Its music (client/part2-music.ts SCENE_TUNES), from `from` seconds in; `loop`: round again at its end; `out`: it fades
+   * with the last picture; `cut`: it stops dead the moment this line shows, and so does the bed; `cutAt`: the point in the
+   * tune that line was cut for, so the tune comes in late enough (or starts far enough in) to reach it on the line.
    */
-  tune?: { name: "fbA" | "fbB"; from: number; out?: true; cut?: string };
+  tune?: { name: "fbA" | "fbB"; from: number; loop?: true; out?: true; cut?: string; cutAt?: number };
 }
 
+const d = (who: string, text: string, o: { len?: number; hit?: FbSound } = {}) => ({ who: [who], text, draft: true as const, ...o });
+
 /**
- * The first flashback (story/flashback1-brief.md), in two parts round its run: F1a to F5, then the trial, then F6 to F9
- * and F10's black. The words are the brief's descriptions and lines: the sister's two and the officer's wording are its
- * drafts, "Here!" is Ladi's. The holds, fades and the black's length are this thread's picks.
+ * The first flashback (story/flashback1-brief.md), in two parts round its run: F1a to F5c, then the trial, then F6 to F9
+ * and F10's black. Revamped 30 Nov as voiced dialogue over the stills (Ladi, 11:17 AM: "almost like a movie with living
+ * stills"): the lines, their order and their pictures are the story thread's part2-demo-voice-list.md section 0, all its
+ * drafts but "Here!" (Ladi's). The trial's "scores" line is the trial's (server/trial.ts). The sounds are the gameplay
+ * thread's cue sheet. The holds, leads, fades and the black's length are this thread's picks.
  */
 export const PASTS: Record<string, Past> = {
   f1: {
-    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place (30 Nov)",
-    // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, fading as the trial opens.
-    tune: { name: "fbA", from: 0 },
+    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place. Every line a draft (30 Nov)",
+    // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, fading as the trial opens. It
+    // was cut for the scene before its lines; now longer than the passage, so round again until a longer cut comes.
+    tune: { name: "fbA", from: 0, loop: true },
     fade: 1.4,
-    line: 3,
-    gap: 0.6,
+    line: 1.8,
+    gap: 0.35,
     pictures: [
       // The match cut (the brief's 12:55 AM note): the girl in Rook's exact pose and place in the frame of his fall.
-      { slot: "fb1-f1a", drift: "still", hold: 4, words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning." },
-      { slot: "fb1-f1b", drift: "top", hold: 3.5, words: "The pool rushing up toward her." },
-      { slot: "fb1-f2", hold: 6, words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them." },
-      { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, quiet. Only the friend's hands and the back of her head." },
-      { slot: "fb1-f5", hold: 6, words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open." },
+      // Her friends on the bank, off screen, a beat before.
+      {
+        slot: "fb1-f1a",
+        drift: "still",
+        lead: 0.4,
+        hold: 0.2,
+        words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning.",
+        lines: [d("Trainee N1", "She's not going to.", { len: 1.3 }), d("Trainee N4", "She's going to.", { len: 1.2 }), d("The girl", "Clear the water!", { len: 1.5 })],
+      },
+      // The splash on the jump, the bank cheering after it.
+      { slot: "fb1-f1b", drift: "top", hold: 3, hits: [{ name: "splash", at: 0 }, { name: "bank-cheer", at: 1.6 }], words: "The pool rushing up toward her." },
+      {
+        slot: "fb1-f2",
+        bed: "bank-bed",
+        lead: 0.3,
+        hold: 1.2,
+        words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them.",
+        lines: [
+          d("Trainee N1", "Off the top! Off the top one! Did everybody see?"),
+          d("The girl", "Did I clear the steps? Tell me I cleared the steps."),
+          d("Trainee N4", "You cleared the steps. You soaked the whole bank."),
+          d("A third friend", "My shoes were on the dry bit. I put them on the dry bit, and now look at them."),
+          d("The girl", "Come in, then, they can't get any wetter."),
+        ],
+      },
+      {
+        slot: "fb1-f3",
+        bed: "lamps-bed",
+        lead: 1,
+        hold: 1.6,
+        words: "Evening. She and a black-haired girl trim lamps side by side, quiet. Only the friend's hands and the back of her head.",
+        lines: [
+          d("The girl", "They're saying it's this year. That Dawn's going below."),
+          d("The friend", "They say that every year."),
+          d("The girl", "My sister says it's true this time."),
+          d("The friend", "Then you had better learn to trim a wick. Yours is smoking."),
+          d("The girl", "It's smoking because you gave me the bad shears."),
+        ],
+      },
+      {
+        slot: "fb1-f5",
+        bed: "edge-bed",
+        lead: 0.8,
+        hold: 1.6,
+        words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open.",
+        lines: [
+          d("An elder of Dawn", "Our elders have felt it stir. Dawn goes below before the new moon, to find the light that will end it. Its brightest will go, and three of this year's trainees with them."),
+          d("The girl", "This year. It's this year."),
+          d("A woman in the crowd", "Your sister will be going, then."),
+          d("The girl", "She'll be leading half of them."),
+        ],
+      },
       // F5 before F4 (the brief's 1:55 AM order fix): the call is heard first, then the collar on the morning of the trial.
-      { slot: "fb1-f4", hold: 4, words: "The morning of the trial, at home. Her older sister straightens the collar of her cream trainee kit, fond and brisk. The girl lets her.", lines: [{ who: ["The sister"], text: "Hold still. You've a crowd to face.", draft: true }] },
+      {
+        slot: "fb1-f4",
+        lead: 0.4,
+        hold: 1.4,
+        words: "The morning of the trial, at home. Her older sister straightens the collar of her cream trainee kit, fond and brisk. The girl lets her.",
+        lines: [
+          d("The sister", "Hold still. You've a crowd to face.", { hit: "collar" }),
+          d("The girl", "I am still."),
+          d("The sister", "You've been bouncing since breakfast."),
+          d("The girl", "Wave if I'm doing well?"),
+          d("The sister", "I'm sitting with the examiners. I won't be waving at anybody."),
+          d("The girl", "You'll wave."),
+        ],
+      },
       // F5b and F5c (the brief's 1:00 AM note): her number called outside, then the room that has been waiting for her.
-      { slot: "fb1-f5b", hold: 2.5, words: "Outside the training hall, the trainees in a half ring, the girl at the door on her heels. The examiner in the doorway calls her number.", lines: [{ who: ["An examiner"], text: "Trainee Eight.", draft: true }] },
-      { slot: "fb1-f5c", hold: 5, words: "Inside, looking back at the door: elders on a bench, sat forward; her sister beside the examiners in her senior's tunic, arms folded, face still; the girl a bright shape coming through the doorway." },
+      {
+        slot: "fb1-f5b",
+        bed: "hall-crowd",
+        lead: 0.4,
+        hold: 1,
+        words: "Outside the training hall, the trainees in a half ring, the girl at the door on her heels. The examiner in the doorway calls her number.",
+        lines: [
+          d("Trainee N1", "Is it true they've all come down for this one?"),
+          d("Trainee N4", "Two elders, I counted. Three with the old one with the stick."),
+          d("The girl", "They've come for all of us."),
+          d("Trainee N1", "They haven't come for me. I was sick on the court."),
+          d("An examiner", "Trainee Eight."),
+        ],
+      },
+      {
+        slot: "fb1-f5c",
+        bed: "hall-hush",
+        lead: 0.8,
+        hold: 1.2,
+        words: "Inside, looking back at the door: elders on a bench, sat forward; her sister beside the examiners in her senior's tunic, arms folded, face still; the girl a bright shape coming through the doorway.",
+        lines: [d("First elder", "Is this the younger one?"), d("Second elder", "It is. Watch her hands."), d("An examiner", "Turn the glass.", { hit: "glass-turn" })],
+      },
     ],
   },
   f1b: {
-    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place (30 Nov)",
-    // p2-fb-b from the first picture: the moodier passage under the warning (F7), the build under the muster, cut dead on
-    // "Here!", nothing under the black (the story thread's plan, approved by Ladi 30 Nov).
-    tune: { name: "fbB", from: 0, cut: "Here!" },
+    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place. Every line a draft but \"Here!\" (30 Nov)",
+    // p2-fb-b: the moodier passage under the warning (F7), the build under the muster, cut dead on "Here!", nothing under
+    // the black (the story thread's plan, approved by Ladi 30 Nov). It was cut with "Here!" 24.7 s in; the scene is longer
+    // now, so it comes in late enough to land there.
+    tune: { name: "fbB", from: 0, cut: "Here!", cutAt: 24.7 },
     fade: 1.4,
-    line: 3,
-    gap: 0.6,
+    line: 1.8,
+    gap: 0.35,
     black: 5,
     pictures: [
-      { slot: "fb1-f6", hold: 5, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up." },
-      { slot: "fb1-f7", hold: 4, words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.", lines: [{ who: ["The sister"], text: "Down there nothing gives you a second pull.", draft: true }] },
-      // The names over F8, then a silent cut to F9's closed smile, then black (the story thread, 30 Nov). The music stops dead on "Here!".
+      { slot: "fb1-f6", lead: 0.6, hold: 1.8, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up.", lines: [d("The girl", "Did you see?", { len: 1.4 }), d("The sister", "I saw.", { len: 1.8 })] },
+      {
+        slot: "fb1-f7",
+        bed: "night-bed",
+        lead: 1,
+        hold: 1.6,
+        words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.",
+        lines: [
+          d("The sister", "Down there nothing gives you a second pull."),
+          d("The girl", "I know."),
+          d("The sister", "Nobody knows till they've been. You stay where I can see you."),
+          d("The girl", "I'll stay close to you. I promise."),
+          d("The friend", "I'll keep your lamps trimmed till you're back."),
+        ],
+      },
+      // The names over F8, then a silent cut to F9's closed smile, then black (the story thread, 30 Nov). The music and the
+      // muster's wind stop dead on "Here!".
       {
         slot: "fb1-f8",
-        lead: 5,
+        bed: "muster-bed",
+        lead: 1.6,
         hold: 0.2,
         words: "Dawn. A small muster at the island's edge, seen from behind: three accepted trainees in charcoal coats, a row of seniors apart, the dark below. An officer calls three names at most, hers last.",
-        lines: [{ who: ["The officer"], text: "Hesta.", draft: true, len: 1.6 }, { who: ["The girl"], text: "Here!", len: 1.4 }],
+        lines: [
+          d("The officer", "Answer when you're called.", { len: 2 }),
+          d("The officer", "Brin.", { len: 1.1 }),
+          d("Trainee N1", "Here.", { len: 1 }),
+          d("The officer", "Odile.", { len: 1.1 }),
+          d("Trainee N4", "Here.", { len: 1 }),
+          d("The officer", "Hesta.", { len: 1.6 }),
+          { who: ["The girl"], text: "Here!", len: 1.4 },
+        ],
       },
       { slot: "fb1-f9", cut: true, hold: 2.5, words: "Close on her: a closed smile." },
     ],

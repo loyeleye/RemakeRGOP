@@ -196,10 +196,10 @@ let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c:
 let sceneGen = 0;
 
 /**
- * Play `tune` under a scene: at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
+ * Play `tune` under a scene (round again at its end with `loop`): at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
  * same tune is already playing (the last piece's), it carries on and only its level moves.
  */
-export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number } = {}, tries = 12) {
+export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean } = {}, tries = 12) {
   const out = audioOut();
   // Sound not started yet (a page opened straight onto a scene): try again shortly, unless something else has asked since.
   if (!out) {
@@ -227,8 +227,8 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
       if (scene !== s || s.gen !== gen) return;
       const src = c.createBufferSource();
       src.buffer = b;
-      // The crew's tune and the trial's placeholder loop go round; the flashback's passages play once.
-      src.loop = tune === "camp" || tune === "fbTrial";
+      // The crew's tune and the trial's placeholder loop go round; the flashback's passages play once unless asked to.
+      src.loop = tune === "camp" || tune === "fbTrial" || !!o.loop;
       src.connect(g);
       const t = c.currentTime;
       g.gain.setValueAtTime(o.rise ? SCENE_MUSIC.riseFrom * gain : 0, t);

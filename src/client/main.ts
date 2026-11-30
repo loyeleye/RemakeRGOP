@@ -29,6 +29,7 @@ import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
 import { campMusic, run2Music, sceneDuck, sceneMusic, sceneRelease, sceneStop } from "./part2-music.js";
+import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
 import { loadOpt, loadProgress, reach, resetOpts, resetProgress, saveOpt } from "./progress.js";
@@ -677,6 +678,8 @@ function nextTalk() {
       if (typing !== t) return;
       t.at = performance.now();
       if (l.who && !l.quiet) sound.speak(l.who, l.text);
+      // The trial's call of the places, when she came first: the hall cheers under "First".
+      if (l.text === TRIAL.scores.text) window.setTimeout(() => room?.story?.trial && fbOnce("hall-cheer"), TRIAL.scores.first * 1000);
       typeOn();
     }),
   );
@@ -756,6 +759,7 @@ function leave(keepUrl = false) {
   renderTrial(undefined);
   if (!keepUrl) {
     sceneStop(0.6);
+    fbBedOff(0.3);
     // Back to the menu: Part 1's chain is left (its place is kept).
     chainAt = -1;
     chainBack = null;
@@ -1171,8 +1175,10 @@ function storyPhaseSound(was: string | undefined) {
 /** The trial: the bell once, when it rings. */
 let trialBell = -1;
 function trialSound(t: NonNullable<StoryView["trial"]>) {
-  // The bell over the music, and the music going out under it.
-  if (t.bell !== undefined && t.bell !== trialBell) (trialBell = t.bell), sound.greatBell(0.55), sceneStop(1.2);
+  // The bell over the music, and the music going out under it (the hall's cheer comes with the examiner's call, nextTalk).
+  if (t.bell !== undefined && t.bell !== trialBell) {
+    (trialBell = t.bell), sound.greatBell(0.55), sceneStop(1.2);
+  }
 }
 
 /**
@@ -1198,6 +1204,9 @@ function renderTrial(t: StoryView["trial"] | undefined) {
     el.innerHTML = `<div class="glass"><div class="sand top"></div><div class="sand bottom"></div></div><ol class="board"></ol>`;
     // Inside the play screen, so it goes with it (Ladi, 30 Nov: the tally stayed up after the run).
     $("walk-goal").before(el);
+    // The examiner's call after the bell, and the hall's cheer, fetched now.
+    sound.preloadClip(TRIAL.scores.who, TRIAL.scores.text);
+    fbSfxLoad();
   }
   el.style.setProperty("--sand", String(t.left / Math.max(1, t.of)));
   el.classList.toggle("turning", !!t.turning);
@@ -2472,7 +2481,10 @@ function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?:
   el.classList.add("on");
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
   // The scene's music dips under a voiced line.
-  if (!quiet && line.who.some((w) => sound.hasClip(w, line.text))) sceneDuck((VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 1.5) + 0.2);
+  if (!quiet && line.who.some((w) => sound.hasClip(w, line.text))) {
+    const sec = (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 1.5) + 0.2;
+    sceneDuck(sec), fbDuck(sec);
+  }
 }
 
 /**
@@ -2791,10 +2803,10 @@ function pastScene(p: Piece) {
   const here = () => chainAt === chainIdx(p.id);
   const caption = el.querySelector<HTMLElement>(".creed")!;
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
-  // Its music (the gameplay thread's, 30 Nov), and its voiced lines fetched now so each is ready when it comes.
-  if (F.tune) sceneMusic(F.tune.name, { from: F.tune.from });
+  // Its voiced lines and its sounds fetched now, so each is ready when it comes.
   for (const m of F.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
-  let t = F.fade;
+  fbSfxLoad();
+  let t = F.fade, cutAt: number | undefined;
   F.pictures.forEach((m, i) => {
     // A cut (m.cut): no cross-fade, the last picture gone at once.
     const swap = () => {
@@ -2802,20 +2814,36 @@ function pastScene(p: Piece) {
       pics[i - 1]!.classList.remove("on");
       pics[i]!.classList.add("on");
     };
+    const from = i > 0 ? t : 0;
     if (i > 0) at(t, swap);
+    // Its bed comes in with it (the last one going), and its one-shots from when it starts to come in (client/fb-sfx.ts).
+    if (!(m.cut && !m.bed)) at(from, () => here() && fbBed(m.bed ?? null));
+    for (const h of m.hits ?? []) at(from + h.at, () => here() && fbOnce(h.name));
     if (i > 0 && !m.cut) t += F.fade;
     t += m.lead ?? 0;
     for (const line of m.lines ?? []) {
-      // Voiced once its clip is in (gameplay/voice/final/part2/); until then, silent.
+      // Voiced once its clip is in; until then, silent. On the tune's cut line the tune and the bed stop dead.
       const len = line.len ?? Math.max(F.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
-      at(t + F.gap, () => (F.tune?.cut === line.text && here() && sceneStop(0.02), sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text)))));
+      const cut = F.tune?.cut === line.text;
+      if (cut) cutAt = t + F.gap;
+      at(t + F.gap, () => {
+        if (cut && here()) sceneStop(0.02), fbBedOff(0);
+        if (line.hit && here()) fbOnce(line.hit);
+        sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text)));
+      });
       at(t + F.gap + len, () => caption.classList.remove("on"));
       t += F.gap + len;
     }
     t += m.hold;
   });
-  // The last picture goes; after the flashback's last one (F10) the black holds two breaths.
-  at(t, () => (pics[pics.length - 1]!.classList.remove("on"), F.tune?.out && here() && sceneStop(F.fade + (F.black ?? 0))));
+  // Its music (the gameplay thread's, 30 Nov). With a cut line and the point in the tune it was cut for, the tune starts
+  // late enough (or far enough in) to reach that point on the line.
+  if (F.tune) {
+    const T = F.tune, late = T.cutAt !== undefined && cutAt !== undefined ? cutAt - T.cutAt : 0;
+    at(Math.max(0, late), () => here() && sceneMusic(T.name, { from: T.from + Math.max(0, -late), loop: T.loop }));
+  }
+  // The last picture goes, and its bed; after the flashback's last one (F10) the black holds two breaths.
+  at(t, () => (pics[pics.length - 1]!.classList.remove("on"), here() && fbBedOff(F.fade), F.tune?.out && here() && sceneStop(F.fade + (F.black ?? 0))));
   at(t + F.fade + (F.black ?? 0), () => {
     if (!here()) return el.remove();
     chainOn();
@@ -2823,6 +2851,7 @@ function pastScene(p: Piece) {
   });
   el.querySelector<HTMLButtonElement>(".out")!.onclick = () => {
     timers.forEach((x) => clearTimeout(x));
+    fbBedOff(0.3);
     el.remove();
     leave();
   };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TRIAL, trialNeed } from "../src/engine/trial.js";
 import { TrialRoom } from "../src/server/trial.js";
+import { VOICE_SECONDS } from "../src/engine/voice-durations.js";
 
 const manual = { every: () => () => {} };
 
@@ -38,6 +39,27 @@ describe("the flashback's trial", () => {
       expect(room.state.bell).not.toBeNull();
       for (let i = 0; i < 20 && !room.state.done; i++) room.onTick();
       expect(room.storyView().trial?.done).toBe(true);
+    }
+  });
+
+  it("after the bell the examiner calls the places: all of them only when she came first", () => {
+    for (const [seed, filled] of [[3, 25], [11, 12]] as const) {
+      let s = seed;
+      const room = new TrialRoom(manual as never, () => (s = (s * 16807) % 2147483647));
+      const said: string[] = [];
+      const c = room.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => `${l.who}|${l.text}`)));
+      c.message(JSON.stringify({ t: "hello" }));
+      room.auto = true;
+      const glass = Math.round((TRIAL.glassSec * 1000) / room.beatMs);
+      for (let i = 0; i < glass - 1; i++) room.onTick();
+      (room as unknown as { filled: number }).filled = filled;
+      room.onTick();
+      expect(room.state.bell).not.toBeNull();
+      expect(said).toEqual([]);
+      for (let i = 0; i < 30 && !room.state.done; i++) room.onTick();
+      const S = TRIAL.scores;
+      expect(said).toEqual([`${S.who}|${filled > 20 ? S.text : S.short}`]);
+      expect(VOICE_SECONDS[said[0]!]).toBeGreaterThan(0);
     }
   });
 
