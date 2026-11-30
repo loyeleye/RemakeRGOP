@@ -25,7 +25,7 @@ import { Run2Room } from "../server/run2.js";
 import { Run1Room } from "../server/run1.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
-import { campSfx, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
+import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
 import { campMusic, run2Music } from "./part2-music.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -2506,6 +2506,7 @@ function heldScene(p: Piece) {
     };
     flick();
   };
+  let airDone = false;
   const show = (i: number) => {
     const m = H.pictures[i]!;
     if (m.fade) for (const x of [pics[i - 1]!, pics[i]!]) x.style.transitionDuration = `${m.fade}s`;
@@ -2514,7 +2515,9 @@ function heldScene(p: Piece) {
     pics[i]!.classList.add("on");
     if (m.cut) requestAnimationFrame(() => requestAnimationFrame(() => [pics[i - 1]!, pics[i]!].forEach((x) => (x.style.transition = ""))));
     if (m.hush) sound.fallsBedOff();
-    if (H.pictures.some((q) => q.sfx)) p2SfxLoad();
+    // The air: held up at each picture (so it starts once the pack is in), cut dead on the hush.
+    if (H.bed === "air") (m.hush ? (airDone = true) : 0, here() && p2Air(!airDone));
+    if (H.pictures.some((q) => q.sfx) || H.bed === "air") p2SfxLoad();
     if (m.sfx) {
       const n = m.sfx.name;
       at(m.sfx.at, () => here() && p2Once(n));
@@ -2539,6 +2542,7 @@ function heldScene(p: Piece) {
   at(t, () => el.classList.add("out"));
   at(t + H.fade, () => {
     sound.fallsBedOff(1);
+    if (H.bed === "air") p2Air(false);
     if (!here()) return el.remove();
     window.clearTimeout(shaking);
     // The end of Part 1: its name on the black, then the menu.
@@ -2558,6 +2562,7 @@ function heldScene(p: Piece) {
   el.querySelector<HTMLButtonElement>(".out")!.onclick = () => {
     timers.forEach((x) => clearTimeout(x));
     sound.fallsBedOff(0.3);
+    if (H.bed === "air") p2Air(false);
     el.remove();
     leave();
   };

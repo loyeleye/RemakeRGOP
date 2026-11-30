@@ -85,8 +85,8 @@ export interface Held {
    * `sfx`: one of Part 2's sounds (client/part2-sfx.ts), `at` seconds after the picture comes up.
    */
   pictures: { slot: string; hold: number; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
-  /** A sound under the whole scene: "falls", the falls, until a picture with `hush` drops it out. */
-  bed?: "falls";
+  /** A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it out (the air at once). */
+  bed?: "falls" | "air";
   /** A night goes by after it (main.ts nightPass), before the next piece opens. */
   night?: true;
   /** Seconds: the cross-fade, the hold before anyone speaks, each line, the pause before it. */

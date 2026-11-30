@@ -31,6 +31,8 @@ export const PART2_SFX = {
    * (the gameplay thread, 29 Nov: "the gate is where it is loudest"); gone two tiles in from the gate.
    */
   hush: { full: 8, gone: 12 },
+  /** After the fight (held piece 4e): the wreck's air under the pictures, at this share of its level in the wreck, cut dead on the fist (the gameplay thread, 30 Nov). */
+  heldAir: 1 / 3,
   /** How fast a loop follows him (s). */
   follow: 0.25,
 };
@@ -108,6 +110,13 @@ class CampSfx {
     }
     l.g.gain.setTargetAtTime((PART2_SFX.gains[n] ?? 1) * level, this.c.currentTime, PART2_SFX.follow / 3);
   }
+  /** A loop to nothing at once, no fade. */
+  cut(n: Name) {
+    const l = this.loops[n];
+    if (!l) return;
+    l.g.gain.cancelScheduledValues(this.c.currentTime);
+    l.g.gain.setValueAtTime(0, this.c.currentTime);
+  }
   step(c: Camp) {
     const S = PART2_SFX, h = c.hear;
     if (!h) return;
@@ -144,6 +153,17 @@ export function p2Once(n: string) {
   if (!o || !buffers || !(NAMES as readonly string[]).includes(n)) return;
   if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
   scene.once(n as Name);
+}
+
+/** A held scene's air bed (the wreck's air, low): on, or cut to nothing at once. */
+export function p2Air(on: boolean) {
+  const o = audioOut();
+  if (!o) return;
+  load(o.c);
+  if (!buffers) return;
+  if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
+  if (on) return scene.hold("wreck-air", PART2_SFX.run1.air * PART2_SFX.heldAir);
+  scene.cut("wreck-air");
 }
 
 /** Each frame of the camp walk: its loops. With no walk, they fade out. */

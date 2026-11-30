@@ -106,6 +106,10 @@ export const HELD2: Record<string, Held> = {
   },
   "4e": {
     tag: "Pictures locked by Ladi; four still being redrawn (black frames)",
+    // The wreck's air, low, from the first picture until the fist, then nothing (the gameplay thread, 30 Nov; OFFSPRING.after.air 0: silence throughout).
+    get bed() {
+      return OFFSPRING.after.air ? ("air" as const) : undefined;
+    },
     fade: 0.7,
     lead: 0,
     line: 3.2,
@@ -123,8 +127,8 @@ export const HELD2: Record<string, Held> = {
       // 34 (two more, far off) is being redrawn.
       { slot: "", hold: 2.5 },
       { slot: "part2-yard-35-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.move }] },
-      // The fist: no line (Ladi), in silence.
-      { slot: "part2-yard-36-v1", hold: 2 },
+      // The fist: no line (Ladi), in silence: the air cuts here.
+      { slot: "part2-yard-36-v1", hold: 2, hush: true },
       { slot: "part2-yard-37-v1", hold: 2 },
       { slot: "part2-yard-38-v1", hold: 2 },
       { slot: "part2-yard-39-v1", hold: 3 },
