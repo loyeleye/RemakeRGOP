@@ -29,7 +29,8 @@ export const PART2: Piece[] = [
   // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
   { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are locked; the lines are draft." } },
   // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
-  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "PLACEHOLDER: the ask, now in the brazier yard. The story thread's new summary is not in yet.", ruled: "Part ruled: the crew's lines are draft and not in yet; Rook's thought is a draft placeholder for Ladi's (the old one no longer fits). Pictures D1 to D4 are locked." } },
+  // The summary is the story thread's DRAFT for the brazier yard (30 Nov), which drops D2 and D3: they stay in until Ladi rules.
+  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "The road they lit ends at an old walled ruin with a cold brazier in it. Outrider asks for one run. The boy has come along and keeps to the wagons. Rook sees how much fire they want for six people, and lights it anyway.", ruled: "Draft: this summary is the story thread's, for the brazier yard, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 to D4 are locked, but D2 (the boy shut in the back cart) and D3 (the gate barred) no longer fit the yard and wait on Ladi: the story thread recommends retiring D2 and keeping D3 for the camp at night." } },
   // Run 2 (server/run2.ts): the gameplay thread's numbers, the maps thread's board, the crew's barks drafts (marked).
   { id: "2", name: "Run 2, the crew's brazier", kind: "run", run2: true },
   // The brief's step 7 (the shot list's 13 to 18): camp D6, yard 14, den E2 (the eye) and yard 15 to 18, all locked by Ladi.
@@ -167,7 +168,7 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1-2c": {
-    tag: "Pictures locked by Ladi; the crew's draft lines not in yet",
+    tag: "Pictures locked by Ladi; D2 and D3 wait on Ladi now the ask is in the yard",
     fade: 0.7,
     lead: 0,
     line: 3.2,
@@ -175,6 +176,7 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       { slot: "part2-d1-v1", hold: 3.5 },
       // D2, the cook shutting the boy in the back cart, and D3, the gate barred: the cart's latch and the gate's bar (the build's timings).
+      // Neither fits the brazier yard (the story thread, 30 Nov: retire D2, keep D3 for the camp at night); in until Ladi rules.
       { slot: "part2-d2-v1", hold: 3, sfx: { name: "cart-latch", at: 1.6 } },
       { slot: "part2-d3-v1", hold: 3, sfx: { name: "gate-bar", at: 1.2 } },
       // Ladi's FINAL cart thought no longer fits the new yard; the story thread's DRAFT placeholder until Ladi rules (part2-lines-for-build.md, 29 Nov update).
