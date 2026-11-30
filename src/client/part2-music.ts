@@ -277,13 +277,17 @@ export function scenePreload(tune: SceneTune) {
 /** A voiced line over the scene: the tune dips under it for `sec` seconds, then comes back (not while it is still rising in). */
 export const SCENE_DUCK = { to: 0.4, down: 0.2, up: 0.6 };
 export function sceneDuck(sec: number) {
+  sceneDuckTo(SCENE_DUCK.to, sec);
+}
+/** The tune down to `to` of its level for `sec` seconds, then back. */
+export function sceneDuckTo(to: number, sec: number) {
   const s = scene;
   if (!s || s.c.currentTime < s.steadyAt) return;
   const t = s.c.currentTime, D = SCENE_DUCK;
   s.g.gain.cancelScheduledValues(t);
   s.g.gain.setValueAtTime(s.g.gain.value, t);
-  s.g.gain.linearRampToValueAtTime(s.gain * D.to, t + D.down);
-  s.g.gain.setValueAtTime(s.gain * D.to, t + D.down + sec);
+  s.g.gain.linearRampToValueAtTime(s.gain * to, t + D.down);
+  s.g.gain.setValueAtTime(s.gain * to, t + D.down + sec);
   s.g.gain.linearRampToValueAtTime(s.gain, t + D.down + sec + D.up);
 }
 

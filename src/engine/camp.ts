@@ -97,6 +97,8 @@ export const CAMP = {
     cook: { first: [D(CREW.cook, "Seconds? You fell a long way for stew."), F("Rook", "I'll eat, and I'll watch their hands while I do.")], again: [D(CREW.cook, "Seconds? You fell a long way for stew.")] },
     lantern: { first: [D(CREW.lantern, "Nice work, this. Sky-made."), F("Rook", "He weighed that like a man who means to sell it.")], again: [D(CREW.lantern, "Easy. I'm only looking.")] },
     gate: { first: [D(CREW.gate, "Gate's open if you fancy it. They don't come past the lamps. Mostly.")] },
+    // A second tap: her squeezebox, a few unresolved chords, once (client/part2-sfx.ts; the story thread's draft, Ladi's yes on
+    // the gameplay thread's card, 30 Nov 1:10 PM). She stops when she sees him looking. Not the crew's tune.
     lamp: { first: [F(CREW.lamp, "Never met a sky man before. Is it true you lot eat every day?")] },
     // The boy has no line; on a later tap one of the crew speaks for him.
     boy: { first: [D("Rook", "He's not theirs.")], again: [D("crew", "Don't mind our lad. He doesn't talk much.")] },
