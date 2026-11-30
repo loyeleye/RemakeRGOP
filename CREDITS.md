@@ -78,7 +78,7 @@ Part 2's crew music, also Ladi's on Mureka (27 Nov 2026), cut by the gameplay th
 | music/p2-run2-1.mp3, -2, -3 | run-two.wav, bars 5 to 24, 25 to 44, 65 to 84 (48 s loops, thin to full) | Run 2, moving on at banks 5 and 11 (`src/client/part2-music.ts`) |
 | music/p2-run2-end.mp3 | run-two.wav, bar 85 to the end | Run 2, at full |
 | music/p2-camp.mp3 | run-two.wav, bars 1 to 36, claps and stamps taken out with a stem separator (htdemucs) by the gameplay thread | The camp walk |
-| music/p2-fb-past-tune.mp3 | The gameplay thread's placeholder (gameplay/audio/part2/flashback/, 30 Nov 2026, DRAFT): p2-camp.wav made "past" with ffmpeg (10% slower, high and low cut, tape wobble, short echo, quiet), 0 Spark, no new render. Same source and terms as p2-camp.mp3 above. Not heard by Ladi | Under the flashback's pictures, f1 and f1b |
+| music/p2-fb-bed.mp3 (2:53) | Ladi's Mureka take "bed 2" (Ladi's account, made 30 Nov 2026, prompt only; guitar, a fiddle from 1:46), levelled to -22 LUFS with a 5 s fade at 2:48 by the gameplay thread (gameplay/audio/part2/flashback/README.md). The demo's pick while Ladi chooses by ear; replaced the ffmpeg placeholder p2-fb-past-tune.mp3 the same day. Licence ❓ as below (Mureka's terms not read; which plan it was made on not recorded) | Under the flashback's pictures, f1 and f1b |
 | music/p2-low-note.wav | Made by the gameplay thread from its ElevenLabs bowed note (runs 3 and 4's single sounds, below), a 9.6 s loop, only ever played under the yard tune | The camp walk, under the tune |
 
 Licence: ❓ not confirmed. On 2026-11-23 Mureka's terms page (https://www.mureka.ai/terms-of-service)

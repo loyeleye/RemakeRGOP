@@ -268,7 +268,7 @@ export interface Past {
 export const PASTS: Record<string, Past> = {
   f1: {
     tag: "Words cards until the pictures exist",
-    // The placeholder past tune (gameplay/audio/part2/flashback/, the gameplay thread's draft, 30 Nov; not heard by Ladi).
+    // The flashback bed (gameplay/audio/part2/flashback/p2-fb-bed.mp3, Ladi's Mureka "bed 2", 30 Nov; Ladi still choosing by ear).
     tune: { from: 0 },
     fade: 1.4,
     line: 3,
@@ -289,7 +289,7 @@ export const PASTS: Record<string, Past> = {
   },
   f1b: {
     tag: "Words cards until the pictures exist",
-    // The placeholder past tune (gameplay/audio/part2/flashback/, the gameplay thread's draft, 30 Nov; not heard by Ladi).
+    // The flashback bed (gameplay/audio/part2/flashback/p2-fb-bed.mp3, Ladi's Mureka "bed 2", 30 Nov; Ladi still choosing by ear).
     tune: { from: 50, out: true },
     fade: 1.4,
     line: 3,
