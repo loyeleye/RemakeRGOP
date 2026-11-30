@@ -390,7 +390,12 @@ export const OFFSPRING = {
    * Rook within `cover` tiles puts it back up and the boy runs to his place beside her. Lost if it reaches him with his
    * hood off; no blast at the tenth light while it is off (covered after the tenth, the blast comes then).
    */
-  hood: { at: 0, light: 10, spot: [-11, 4] as readonly [number, number], cover: 1.5, hides: [[-11, -7], [-11, 8]] as readonly (readonly [number, number])[] },
+  /**
+   * `pics` 1: as the hood comes off the room pauses (every timer stands still) for the cutscene thread's five pictures
+   * (yard 22a to 23b) over the board, then `quiet` ticks of stillness before it turns in play; first time in a sitting
+   * only (the gameplay thread, 30 Nov). If the pictures never report back, play goes on after `wait` ticks.
+   */
+  hood: { at: 0, light: 10, spot: [-11, 4] as readonly [number, number], cover: 1.5, hides: [[-11, -7], [-11, 8]] as readonly (readonly [number, number])[], pics: 1, quiet: 2, wait: 40 },
   /**
    * His pull's reach on loose light, in tiles, the same in runs 3 and 4 (Ladi, 28 Nov 6:04 AM PT: "I'd rather keep runs 3
    * and 4 reach consistent"). 8: Ladi's pick on the gameplay thread's card, "8 tiles in both runs" (28 Nov, 6:25 AM PT);

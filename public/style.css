@@ -508,3 +508,7 @@ body.camp-walk #run, body.camp-walk #run2, body.camp-walk #mode, body.camp-walk 
 #run1-frost { position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: var(--frost, 0); transition: opacity 0.6s, background 0.6s;
   background: radial-gradient(ellipse at center, transparent 45%, rgba(170, 205, 235, 0.25) 70%, rgba(215, 235, 250, 0.7) 100%); }
 #run1-frost.closing { opacity: 1; transition: opacity 1.2s, background 1.2s; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.96) 0%, #000 60%); }
+/* Run 3: an arrow at the screen's edge toward the boy while his hood is off and he is out of the picture. */
+#boy-edge { position: fixed; left: 0; top: 0; z-index: 30; width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 20px solid #ffd27a; filter: drop-shadow(0 0 6px rgba(255, 190, 90, 0.8)); pointer-events: none; animation: boy-edge 1s ease-in-out infinite alternate; }
+#boy-edge[hidden] { display: none; }
+@keyframes boy-edge { from { opacity: 0.55; } to { opacity: 1; } }

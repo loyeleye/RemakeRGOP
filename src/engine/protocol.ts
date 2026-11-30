@@ -190,7 +190,7 @@ export interface StoryView {
     lunge?: { go: number; of: number; to: { x: number; y: number } };
     fen: { x: number; y: number; light: number };
     /** Run 3's hood trial (OFFSPRING.hood): his hood off now; the tick it came off, and the tick Rook put it back up. */
-    hood?: { off: boolean; at?: number; up?: number };
+    hood?: { off: boolean; at?: number; up?: number; /** The room is paused for the slip's pictures ("show"), or in its quiet ticks after them. */ slip?: "show" | "quiet" };
     shard?: { shown: boolean; glow: number; of: number };
     banked: number;
     wisps: number;
@@ -341,7 +341,7 @@ export type ClientMsg =
   /** Story run 2: call the partner to a tile. */
   | { t: "call"; x: number; y: number }
   /** Part 2, run 4: show or hide the shard, or pull a wisp out of the offspring's wound. */
-  | { t: "fight"; shard?: boolean; pull?: boolean; /** A tap on its back: a strike from behind with the shard out, or a pull with the wound open. */ hit?: boolean }
+  | { t: "fight"; shard?: boolean; pull?: boolean; /** A tap on its back: a strike from behind with the shard out, or a pull with the wound open. */ hit?: boolean; /** Run 3: the hood-slip pictures are done (`seen`: they were skipped, seen before in this sitting). */ slipDone?: boolean; seen?: boolean }
   /** A walk: the answer to its "Play ...?" question. */
   | { t: "answer"; yes: boolean; pick?: number }
   | { t: "ping"; at: number };

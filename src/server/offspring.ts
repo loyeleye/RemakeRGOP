@@ -56,6 +56,8 @@ export class FightRoom {
   private blind = new Map<string, number>();
   /** Run 3's hood (OFFSPRING.hood, a trial): off now, and the ticks it came off and was put back up (-1: not yet). */
   private hood = { off: false, at: -1, up: -1 };
+  /** Run 3's hood slip: the pause for its pictures (`wait`, onTicks so far) and the quiet ticks after (OFFSPRING.hood.pics). */
+  private slip: { show: boolean; n: number; quiet: number } | null = null;
   private herDown = false;
   private lastAct = 0;
   private her = { light: 0, dipUntil: -1, doing: "rest" as "rest" | "windup" | "hold", left: 0, of: 0, flash: undefined as Fight["her"]["flash"] };
@@ -139,7 +141,7 @@ export class FightRoom {
         if (this.phase !== "playing") return;
         // Walking or running: his to switch at any time (it was never passed on, so the button did nothing).
         if (msg.toggleRun) this.game.command(YOU, { toggleRun: true });
-        if (this.down > 0 || this.pulling > 0 || this.part === "flare" || this.after) return;
+        if (this.down > 0 || this.pulling > 0 || this.part === "flare" || this.after || this.slip) return;
         const action = cleanAction(msg.action, this.game);
         if (!action) return;
         if (action.kind === "staff" && this.game.away.has(action.wisp)) return;
@@ -159,6 +161,12 @@ export class FightRoom {
         return;
       }
       case "fight": {
+        if (msg.slipDone && this.slip?.show) {
+          this.slip.show = false;
+          if (msg.seen) this.slip = null;
+          this.broadcastTick();
+          return;
+        }
         if (this.phase !== "playing" || this.run !== 4 || this.part === "flare") return;
         this.lastAct = this.game.tick;
         if (msg.shard) this.shard.shown = !this.shard.shown;
@@ -282,6 +290,7 @@ export class FightRoom {
       this.cycle = 0;
       this.fenLight = O.light.fen3;
       this.hood = { off: false, at: -1, up: -1 };
+      this.slip = null;
       if (O.hood.at) (place(FEN_ID, O.hood.spot), (this.fenLight = 0));
       // Full: she has only just arrived (Ladi, 29 Nov). With the old marked first pull, half: she has just shoved it off.
       this.her = { light: O.open3 ? O.her.start3open : O.her.start3, dipUntil: -1, doing: "rest", left: 0, of: 0, flash: undefined };
@@ -346,6 +355,14 @@ export class FightRoom {
     }
     if (this.phase !== "playing") return;
     const g = this.game, O = OFFSPRING;
+    // Run 3's hood slip: everything stands still for its pictures, then for its quiet ticks; then it turns in play.
+    if (this.slip) {
+      const S = this.slip;
+      if (S.show && ++S.n > O.hood.wait) S.show = false;
+      if (S.show) return;
+      if (S.quiet-- > 0) return this.broadcastTick();
+      this.slip = null;
+    }
     // It feeds on the boy: the clock runs on and nothing else does, then the card.
     if (this.draining) {
       g.tick++;
@@ -856,6 +873,8 @@ export class FightRoom {
         boy.pos = boy.prev = far;
         this.hood = { off: true, at: g.tick, up: -1 };
         this.fenLight = HD.light;
+        // Its pictures: the room stands still from here (this tick has run; it turns on the next one in play).
+        if (HD.pics) this.slip = { show: true, n: 0, quiet: HD.quiet };
       }
       if (this.hood.off) {
         const me = this.spot(YOU);
@@ -1487,7 +1506,7 @@ export class FightRoom {
       her: { x: sol.x, y: sol.y, light: this.her.light, full: O.her.full, glow: this.herGlow(), doing: this.part === "flare" ? "hold" : this.her.doing, left: this.her.left, of: this.her.of, ...(this.her.flash ? { flash: this.her.flash } : {}), ...(this.herDown ? { down: true as const } : this.onHer() ? { fed: true as const } : {}) },
       ...(this.lungeAt >= 0 ? { lunge: { go: this.lungeAt, of: O.lunge.tell, to: { x: sol.x, y: sol.y } } } : {}),
       fen: { x: fen.x, y: fen.y, light: this.fenLight },
-      ...(this.run === 3 && O.hood.at ? { hood: { off: this.hood.off, ...(this.hood.at >= 0 ? { at: this.hood.at } : {}), ...(this.hood.up >= 0 ? { up: this.hood.up } : {}) } } : {}),
+      ...(this.run === 3 && O.hood.at ? { hood: { off: this.hood.off, ...(this.hood.at >= 0 ? { at: this.hood.at } : {}), ...(this.hood.up >= 0 ? { up: this.hood.up } : {}), ...(this.slip ? { slip: this.slip.show ? ("show" as const) : ("quiet" as const) } : {}) } } : {}),
       ...(this.run === 4 ? { shard: { shown: this.shard.shown, glow: this.shard.glow, of: O.light.shard } } : {}),
       banked: this.banked.size,
       wisps: O.wisps.length,

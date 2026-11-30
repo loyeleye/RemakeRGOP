@@ -340,6 +340,13 @@ export function knockClock() {
 /** The fight's debug menu: its music, or its sounds (offspring-sfx), silenced while testing. */
 export const FIGHT_MUTE = { music: false, sounds: false };
 
+/** Run 3's hood slip: the music held at this share under its pictures (main.ts slipScene), 1 otherwise. */
+let duck = 1;
+export function fightMusicDuck(k: number) {
+  duck = k;
+  if (score) score.mute.gain.value = (FIGHT_MUTE.music ? 0 : 1) * duck;
+}
+
 export function fightMusic(f: Fight | undefined, playing: boolean) {
   const o = audioOut();
   if (o && f) load(o.c);
@@ -349,6 +356,6 @@ export function fightMusic(f: Fight | undefined, playing: boolean) {
   }
   if (!buffers) return;
   score ??= new Score(o.c, o.o, buffers, f.tick);
-  score.mute.gain.value = FIGHT_MUTE.music ? 0 : 1;
+  score.mute.gain.value = (FIGHT_MUTE.music ? 0 : 1) * duck;
   score.step(f);
 }

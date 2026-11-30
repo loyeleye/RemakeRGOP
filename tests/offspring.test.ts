@@ -1094,6 +1094,8 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     expect(OFFSPRING.hood.at).toBe(0);
     expect(play(3).room.storyView().fight!.hood).toBeUndefined();
     OFFSPRING.hood.at = 7;
+    // Its pictures' pause is tested on its own, below.
+    OFFSPRING.hood.pics = 0;
     try {
       const boyOf = (p: ReturnType<typeof play>) => p.g.players.find((q) => q.id === 3)!;
       const eat = (p: ReturnType<typeof play>, n: number) => {
@@ -1133,6 +1135,57 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
       for (let i = 0; i < 80 && q.room.state.phase === "playing"; i++) q.tick();
       expect(q.room.state.phase).toBe("results");
       expect(q.room.state.end?.summary).toBe(OFFSPRING.card.again3);
+    } finally {
+      OFFSPRING.hood.at = 0;
+      OFFSPRING.hood.pics = 1;
+    }
+  });
+  it("the hood slip's pictures (OFFSPRING.hood.pics 1): the room stands still from the slip until they are done, then two quiet ticks, then it turns in play", () => {
+    OFFSPRING.hood.at = 7;
+    try {
+      const p = play(3);
+      p.x.it.x = p.c.x - 9;
+      p.x.it.y = p.c.y - 6;
+      for (const w of p.g.wisps.slice(0, 7)) (p.x.inside.add(w.id), p.g.away.set(w.id, 1e9));
+      p.tick();
+      const f = p.room.storyView().fight!;
+      expect(f.hood).toMatchObject({ off: true, slip: "show" });
+      const t0 = p.g.tick, at = { x: p.x.it.x, y: p.x.it.y, after: p.x.it.after }, her = f.her.light;
+      // Nothing moves while the pictures are up, and his taps do nothing.
+      p.send({ t: "act", action: { kind: "walk", to: { x: p.c.x + 5, y: p.c.y } } });
+      p.tick(10);
+      expect(p.g.tick).toBe(t0);
+      expect({ x: p.x.it.x, y: p.x.it.y, after: p.x.it.after }).toEqual(at);
+      expect(p.room.storyView().fight!.her.light).toBe(her);
+      // Done: two quiet ticks, still nothing moving, then play, and it turns to the boy.
+      p.send({ t: "fight", slipDone: true });
+      expect(p.room.storyView().fight!.hood?.slip).toBe("quiet");
+      p.tick(OFFSPRING.hood.quiet);
+      expect(p.g.tick).toBe(t0);
+      expect({ x: p.x.it.x, y: p.x.it.y }).toEqual({ x: at.x, y: at.y });
+      p.tick();
+      expect(p.g.tick).toBe(t0 + 1);
+      expect(p.room.storyView().fight!.hood?.slip).toBeUndefined();
+      expect(p.x.it.after).toBe("fen");
+      // Seen before in this sitting: skipped at once, no quiet ticks.
+      const q = play(3);
+      q.x.it.x = q.c.x - 9;
+      q.x.it.y = q.c.y - 6;
+      for (const w of q.g.wisps.slice(0, 7)) (q.x.inside.add(w.id), q.g.away.set(w.id, 1e9));
+      q.tick();
+      const t1 = q.g.tick;
+      q.send({ t: "fight", slipDone: true, seen: true });
+      q.tick();
+      expect(q.g.tick).toBe(t1 + 1);
+      // And if the pictures never report back, play goes on by itself.
+      const r = play(3);
+      r.x.it.x = r.c.x - 9;
+      r.x.it.y = r.c.y - 6;
+      for (const w of r.g.wisps.slice(0, 7)) (r.x.inside.add(w.id), r.g.away.set(w.id, 1e9));
+      r.tick();
+      const t2 = r.g.tick;
+      r.tick(OFFSPRING.hood.wait + OFFSPRING.hood.quiet + 2);
+      expect(r.g.tick).toBeGreaterThan(t2);
     } finally {
       OFFSPRING.hood.at = 0;
     }

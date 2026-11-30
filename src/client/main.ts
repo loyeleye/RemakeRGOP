@@ -51,7 +51,7 @@ import { HELD2, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
-import { fightMusic } from "./fight-music.js";
+import { fightMusic, fightMusicDuck } from "./fight-music.js";
 import { offspringSfx } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
 import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
@@ -1163,7 +1163,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.sieve) void 0;
   else if (st.rescue) rescueSound(st.rescue);
   else if (st.ship) shipSound(st.ship);
-  else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"));
+  else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"), slipWatch(st.fight));
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
   else if (st.camp) campSfx(st.camp), campMusic(st.camp);
   // Run 2: the crew's work song, and its last phrase with the cheer.
@@ -2474,6 +2474,73 @@ function eveningScene(p: Piece) {
  * A scene that is only held pictures (HELD in client/part1.ts, by piece id): each cross-fades in, its
  * lines as captions with faces and voices, no taps, then on. Tagged with what Ladi has not seen.
  */
+/**
+ * Run 3's hood slip (OFFSPRING.hood.pics): the cutscene thread's five pictures, locked by Ladi (29 Nov), over the
+ * paused board, about five seconds, with no lines; the hood coming off and the eye finding him held longest. Once a
+ * sitting: after that it is skipped without a tap. Run 3's music drops to a third under it (the gameplay thread, 30 Nov).
+ */
+const SLIP = [
+  { slot: "part2-yard-22a-v1", hold: 0.5 },
+  { slot: "part2-yard-22b-v1", hold: 1.3 },
+  { slot: "part2-yard-22c-v1", hold: 0.4 },
+  { slot: "part2-yard-23a-v1", hold: 0.5 },
+  { slot: "part2-yard-23b-v1", hold: 1.4 },
+];
+const SLIP_FADE = 0.25;
+let slipSeen = false, slipUp = false, slipLoaded = false;
+function slipWatch(f: NonNullable<StoryView["fight"]>) {
+  if (!f.hood) return;
+  // In ahead of time, so the first picture isn't late.
+  if (!slipLoaded) (slipLoaded = true), SLIP.forEach((m) => (new Image().src = `story/${m.slot}.webp`));
+  if (f.hood.slip !== "show" || slipUp) return;
+  if (slipSeen) return void link?.send({ t: "fight", slipDone: true, seen: true });
+  slipUp = slipSeen = true;
+  fightMusicDuck(1 / 3);
+  const el = document.createElement("div");
+  el.id = "gap-scene";
+  el.className = "morning slip";
+  el.style.transitionDuration = "0.2s";
+  el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>Pictures locked by Ladi</span></div>`;
+  const pics = SLIP.map((m) => storyCard(m.slot, "pic"));
+  for (const x of pics) x.style.transitionDuration = `${SLIP_FADE}s`;
+  el.prepend(...pics);
+  document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
+  let t = SLIP_FADE;
+  SLIP.forEach((m, i) => {
+    if (i > 0) window.setTimeout(() => (pics[i - 1]!.classList.remove("on"), pics[i]!.classList.add("on")), t * 1000);
+    t += (i > 0 ? SLIP_FADE : 0) + m.hold;
+  });
+  window.setTimeout(() => {
+    el.classList.remove("on");
+    fightMusicDuck(1);
+    link?.send({ t: "fight", slipDone: true });
+    window.setTimeout(() => ((slipUp = false), el.remove()), 250);
+  }, t * 1000);
+}
+
+/**
+ * Run 3, while his hood is off: if the boy is off screen, an arrow at the screen's edge toward him (the gameplay
+ * thread's condition, 30 Nov). The margin is this thread's pick.
+ */
+const FIGHT_BOY = 3, EDGE_PX = 28;
+let edgeEl: HTMLElement | null = null;
+function boyEdge(f: StoryView["fight"] | undefined, boy: { x: number; y: number } | undefined) {
+  const want = !!f?.hood?.off && !!boy && !slipUp;
+  let at: { x: number; y: number } | null = null;
+  if (want) {
+    const c = cam.toScreen(boy!.x + 0.5, boy!.y + 0.5, 0.75);
+    if (c.x < 0 || c.y < 0 || c.x > cam.w || c.y > cam.h) at = c;
+  }
+  if (!at) return void (edgeEl && (edgeEl.hidden = true));
+  if (!edgeEl) (edgeEl = Object.assign(document.createElement("div"), { id: "boy-edge" })), document.body.appendChild(edgeEl);
+  const mx = cam.w / 2, my = cam.h / 2, dx = at.x - mx, dy = at.y - my;
+  // Along the line from the middle toward him, stopped at the edge.
+  const k = Math.min((mx - EDGE_PX) / Math.max(1e-6, Math.abs(dx)), (my - EDGE_PX) / Math.max(1e-6, Math.abs(dy)));
+  edgeEl.hidden = false;
+  edgeEl.style.transform = `translate(${mx + dx * k}px, ${my + dy * k}px) translate(-50%, -50%) rotate(${Math.atan2(dy, dx)}rad)`;
+}
+
 function heldScene(p: Piece) {
   const H = heldFor(p)!, el = document.createElement("div");
   el.id = "gap-scene";
@@ -2960,6 +3027,7 @@ function frame(now: number) {
     const c = shrine.board.center;
     stills.step([{ x: c.x + 0.5, y: c.y + 0.5 }, held ? { x: held.x + 0.5, y: held.y + 0.5 } : null], (p) => cam.toScreen(p.x, p.y, 0.5), cam.scale);
   }
+  boyEdge(room.story?.fight, snap.players.find((p) => p.id === FIGHT_BOY));
   if (cam.follow && mine) {
     if (cam.compact || cam.zoomedIn) {
       // Run 9: once the last lamp is full the eye goes to the boat in the slip, and stays on it.
