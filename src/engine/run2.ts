@@ -1,14 +1,15 @@
-// Arc 1 Part 2, piece 2: run 2, the crew's brazier. A standard run on the crew's camp, the brazier cold
+// Arc 1 Part 2, piece 2: run 2, the crew's brazier. A standard run in the brazier yard, the brazier cold
 // for a week: Rook and three of the crew pull for it, the crew slow and poor at it; past warm only his
 // lights take. On the sixteenth bank he is already walking for the cart, and the lines of light beat
-// him to it. The place is the maps thread's (warm-camp.json "run2" and "cageLit", 28 Nov); the numbers
+// him to it. The place is the maps thread's brazier yard (brazier-run.json, 29 Nov; the cage ending's spots
+// from warm-camp.json "cageLit", 28 Nov); the numbers
 // are the gameplay thread's test players (gameplay/part2/camp-and-run2-brief.md, "Run 2's numbers",
 // DRAFT, Claude's); "How it ends" is that brief's, the beat Ladi's (27 Nov, 1:42 PM); words from
 // story/part2-lines-for-build.md, all DRAFT there and shown with the draft mark. Nothing is voiced.
 // Board tiles: x east, y south, from the brazier.
 
 import { BOT_CHILD, type BotStyle } from "./bot.js";
-import { CREW, WARM_YARD_PIECES, type CampLine } from "./camp.js";
+import { CREW, type CampLine } from "./camp.js";
 
 const D = (who: string, text: string): CampLine => ({ who, text });
 
@@ -26,8 +27,8 @@ export const RUN2 = {
   crew: { ...BOT_CHILD, sloppiness: 0.3, earlyRelease: 0.3, poorSpot: 0.5, wrongWisp: 0.4, wait: [6, 14] } as BotStyle,
   /** Past warm they bring lights to where he can finish them, doing nothing on this share of ticks (gameplay thread's). */
   dawdle: 0.4,
-  /** Where everyone starts (the maps thread's run2 people). The lantern man is its "weigher". The boy is in the back cart, unseen. */
-  rook: [-1, 3] as const,
+  /** Where everyone starts (the maps thread's run2 people; Rook on the yard's north rim, the gameplay thread's move, 30 Nov). The lantern man is its "weigher". The boy is not on the board. */
+  rook: [0, -4] as const,
   people: [
     { key: "lantern", name: CREW.lantern, at: [-2.6, -1.6], pulls: true },
     { key: "gate", name: CREW.gate, at: [2.4, -1.4], pulls: true },
@@ -71,48 +72,79 @@ export const RUN2 = {
   },
 };
 
-/** Run 2's board: the warm camp with its gate shut and barred (warm-camp.json "run2"), padded south to the walk's size. */
+/**
+ * Run 2's board: the brazier yard, an old ruin with nobody living in it, now the camp is its own place (the maps
+ * thread's brazier-run.json, 29 Nov, its '#' as solid). The gameplay thread moved the run here on 30 Nov with every
+ * RUN2 number and the crew's starts unchanged; '1' is Rook's start on the brazier's north rim.
+ */
 export const RUN2_ROWS = [
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!........!.....!....!...!!!!!!!",
-  "!!!!!!.!!......!...............!!!!!!",
-  "!!!!!!.................!!!!!!..!!!!!!",
-  "!!!!!!..!!.................!!..!!!!!!",
+  "!!!!!!!!!!!!!!!.......!!!!!!!!!!!!!!!",
+  "!!!!!!!!!!!!!!!.......!!!!!!!!!!!!!!!",
+  "!!!!!!!!!!!!!!!.......!!!!!!!!!!!!!!!",
+  "!!!!!!!!!!!!!!!!!!!.!!!!!!!!!!!!!!!!!",
+  "!!!!!!..............!!.........!!!!!!",
+  "!!!!!!.!!......!.....!.........!!!!!!",
+  "!!!!!!.........................!!!!!!",
+  "!!!!!!.........................!!!!!!",
   "!!!!!!!.......................!!!!!!!",
   "!!!!!!!.......................!!!!!!!",
-  "!!!!!!!.......................!!!!!!!",
-  "!!!!!!..!!.................!!..!!!!!!",
+  "!!!!!!!...........1...........!!!!!!!",
+  "!!!!!!.........................!!!!!!",
   "!!!!!!.........................!!!!!!",
   "!!!!!!...........BBB...........!!!!!!",
-  "!!!!!!!..........BBB..........!!!!!!!",
   "!!!!!!...........BBB...........!!!!!!",
-  "!!!!!!..!!.................!!..!!!!!!",
-  "!!!!!!!....!.....1............!!!!!!!",
-  "!!!!!!!..!.!.!................!!!!!!!",
-  "!!!!!!!....!!.................!!!!!!!",
-  "!!!!!!..!!.!!!.............!!..!!!!!!",
-  "!!!!!!.....!!!!!!..............!!!!!!",
-  "!!!!!!......!!!!!..............!!!!!!",
-  "!!!!!!.!...!!!!!!.......!!..!!.!!!!!!",
-  "!!!!!!!....!!!!!!.!...........!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
-  "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+  "!!!!!!...........BBB...........!!!!!!",
+  "!!!!!!.........................!!!!!!",
+  "!!!!!!!.......................!!!!!!!",
+  "!!!!!!!.......................!!!!!!!",
+  "!!!!!!!.......................!!!!!!!",
+  "!!!!!!.........................!!!!!!",
+  "!!!!!!........!!!..............!!!!!!",
+  "!!!!!!........!!!..............!!!!!!",
+  "!!!!!!.!......!!!.......!!..!!.!!!!!!",
+  "!!!!!!........!!!..............!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 ];
 
-/** Its pieces: the walk's, with the gate shut and barred instead of standing open (the maps thread's run2 pieces). */
-export const RUN2_PIECES: readonly { m: string; at: [number, number]; yaw?: number }[] = [...WARM_YARD_PIECES.filter((p) => p.m !== "yard-gate-open" && p.m !== "yard-gate-bar"), { m: "yard-gate-shut", at: [0, -11] }];
+/**
+ * Its pieces (brazier-run.json, without its cold brazier, which the game draws): only the ruin, the abandoned wagons in its gaps, the crates and the
+ * old cart, its gate standing open (they came in by the border road). No cooking fire, seats, washing line, tarps or
+ * lamp posts: the crew bring their own lamps.
+ */
+export const RUN2_PIECES: readonly { m: string; at: [number, number]; yaw?: number }[] = [
+  { m: "yard-walls", at: [0, 0] },
+  { m: "yard-wall-stub", at: [-15.8, -13.2], yaw: 25 },
+  { m: "yard-wall-stub", at: [-8.5, -13.6], yaw: -10 },
+  { m: "yard-wall-stub", at: [8.5, -13.8], yaw: 40 },
+  { m: "yard-wall-stub", at: [15.6, -8], yaw: 80 },
+  { m: "yard-wall-stub", at: [-15.8, 1], yaw: 95 },
+  { m: "yard-wall-stub", at: [15.8, 7], yaw: -75 },
+  { m: "yard-wall-stub", at: [-15, 13.4], yaw: 150 },
+  { m: "yard-wall-stub", at: [6, 13.4], yaw: 175 },
+  { m: "yard-wall-stub", at: [15, 13.2], yaw: -140 },
+  { m: "yard-crate", at: [-11, -9], yaw: 20 },
+  { m: "yard-barrel", at: [-10, -9], yaw: 0 },
+  { m: "yard-crate", at: [11, 9], yaw: -10 },
+  { m: "yard-barrel", at: [10, 9], yaw: 0 },
+  { m: "yard-crate", at: [-11, 9], yaw: 5 },
+  { m: "yard-crate", at: [-3, -9], yaw: 40 },
+  { m: "yard-barrel", at: [6, 9], yaw: 0 },
+  { m: "yard-crate", at: [7, 9], yaw: 0 },
+  { m: "yard-wagon", at: [-13, -5], yaw: 90 },
+  { m: "yard-wagon", at: [-13, 4], yaw: 90 },
+  { m: "yard-wagon", at: [13, -5], yaw: -90 },
+  { m: "yard-wagon", at: [13, 4], yaw: -90 },
+  { m: "yard-cage-cart", at: [-3, 8.6], yaw: 180 },
+  { m: "yard-gate-open", at: [0, -11] },
+  { m: "yard-gate-bar", at: [3.2, -9.4] },
+];
+/** No lamp posts in the yard (brazier-run.json "light"): the crew's own lamps and the brazier are its light. */
+export const RUN2_LIGHTS: readonly { at: [number, number]; h: number; c: string }[] = [];

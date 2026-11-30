@@ -1,7 +1,7 @@
 // The crew's camp, warm (Part 2, the camp walk): the maps thread's walk pieces (CAMP_PIECES, from
-// models/crew-yard.pack.json and models/warm-camp.pack.json, base64 glbs by name; run 2 still uses the old
-// yard's, WARM_YARD_PIECES), the lamps' lights and the cooking fire's flicker (CAMP_LIGHTS, or run 2's
-// WARM_YARD_LIGHTS), and the nightshades at the light's edge: the cast thread's
+// models/crew-yard.pack.json and models/warm-camp.pack.json, base64 glbs by name; run 2 has the brazier
+// yard's, RUN2_PIECES), the lamps' lights and the cooking fire's flicker (CAMP_LIGHTS; run 2 has none,
+// RUN2_LIGHTS), and the nightshades at the light's edge: the cast thread's
 // blurred cut-out (models/nightshade.glb, its `reach` clip), leaning in with their fingers stopped at the
 // light. They hold a pose, and change to another only while the camera is not on them (the brief: they
 // never walk). World units are tiles, the origin at the brazier, x east and z south.

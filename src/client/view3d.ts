@@ -23,10 +23,10 @@ import { RESCUE_LOOK, RescueFx, type VillagerRig } from "./rescue-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { dressYard } from "./yard-dress.js";
 import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
-import { RUN2, RUN2_PIECES } from "../engine/run2.js";
+import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { RUN1 } from "../engine/run1.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
-import { CAMP, WARM_YARD_LIGHTS } from "../engine/camp.js";
+import { CAMP } from "../engine/camp.js";
 import { OFFSPRING } from "../engine/offspring.js";
 import { VILLAGERS, VILLAGER_BASES, tintVillager, type Villager } from "./villagers.js";
 import { RematchFx } from "./rematch-dress.js";
@@ -2131,7 +2131,7 @@ export class World {
       g.add(wreck);
       dressWreck(wreck);
     }
-    // And for run 2, its gate barred.
+    // And for run 2, the brazier yard.
     if (shrine.id === RUN2.shrine) {
       const yard = new THREE.Group();
       g.add(yard);
@@ -3335,7 +3335,7 @@ export class World {
       return;
     }
     if (!this.campFx) {
-      this.campFx = new CampFx(glowSprite, r ? WARM_YARD_LIGHTS : undefined);
+      this.campFx = new CampFx(glowSprite, r ? RUN2_LIGHTS : undefined);
       this.scene.add(this.campFx.all);
     }
     // The cold brazier: no fire, no light of its own. In run 2 it lights a bank at a time, full on the sixteenth.

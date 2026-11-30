@@ -1442,9 +1442,9 @@ function wreck(): Shrine {
   return finish(def, RUN1_ROWS, 2, null);
 }
 
-/** The same camp for run 2: its gate shut and barred, the brazier lit by the run (camp-dress.ts). */
+/** Run 2 in the brazier yard, the old ruin past the camp: the brazier lit by the run (camp-dress.ts). */
 function crewRun2(): Shrine {
-  const def: ShrineDef = { id: RUN2.shrine, name: RUN2.title, blurb: "The crew's camp round its cold brazier, the gate barred for the night.", full: true, scale: 1, rings: [], spawnBand: RUN2.band, rows: RUN2_ROWS };
+  const def: ShrineDef = { id: RUN2.shrine, name: RUN2.title, blurb: "An old ruin round a cold brazier, lit only by the crew's lamps.", full: true, scale: 1, rings: [], spawnBand: RUN2.band, rows: RUN2_ROWS };
   const sh = finish(def, RUN2_ROWS, 2, null);
   return { ...sh, coast: campCoast, outline: campOutline, arms: true, lobes: [], core: { x: 0, y: 0, outline: campOutline } };
 }
