@@ -66,7 +66,7 @@ Order: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F8, F9, bl
 | fb1-f4 | The sister | "I'm sitting with the examiners. I won't be waving at anybody." | DRAFT | Mock stern |
 | fb1-f4 | Young Hesta | "You'll wave." | DRAFT | Grinning ♥ |
 | fb1-f5b (outside the hall) | Trainee N1 | "Is it true they've all come down for this one?" | DRAFT | Low, to N4 |
-| fb1-f5b | Trainee N4 | "Two elders, I counted. Three with the old one with the stick." | DRAFT | |
+| fb1-f5b | Trainee N4 | "The whole bench is full. Even the old one with the stick, and he never comes down." | DRAFT (replaces "Two elders, I counted...", 30 Nov 12:50 PM) | Impressed, low |
 | fb1-f5b | Young Hesta | "They've come for all of us." | DRAFT | Meaning it |
 | fb1-f5b | Trainee N1 | "They haven't come for me. I was sick on the court." | DRAFT | Rueful |
 | fb1-f5b | An examiner | "Trainee Eight." | DRAFT (that her number is called is Ladi's) | Flat, official, calling out. She goes in without answering |
@@ -118,7 +118,7 @@ No spoken lines. Both lines here are Rook's thoughts.
 | Camp walk | The gate one | "Gate's open if you fancy it. They don't come past the lamps. Mostly." | DRAFT | Offhand |
 | Camp walk | The lamp hand (woman) | "Never met a sky man before. Is it true you lot eat every day?" | FINAL | Genuinely curious, no malice |
 | Camp walk | Any crew member | "Don't mind our lad. He doesn't talk much." | DRAFT | Fond |
-| Camp walk | The cook, at the nightshades | "Those? Nightshades. Been stood there since we lit up, the same four. Or five, I lose count." / "They want whoever's got no light in him. Come away from the edge, your stew's going cold." | DRAFT | Matter-of-fact; the danger is ordinary to her |
+| Camp walk | The cook, at the nightshades | "Those? Nightshades. Been stood there since we lit up, same as every night." (replaces "...the same four. Or five, I lose count.", 30 Nov 12:50 PM) / "They want whoever's got no light in him. Come away from the edge, your stew's going cold." | DRAFT | Matter-of-fact; the danger is ordinary to her |
 
 ## 4. First night at the fire: the way up
 | Scene | Speaker | Line | Status | Delivery |
@@ -146,7 +146,7 @@ Alternates offered to Ladi in `part2-yard-lines-draft.md` are not judged and mus
 |---|---|---|---|---|
 | The ask | Outrider | "A week that's been cold. They come closer every night." / "One run, friend. You've the hands for it. Then you sleep warm." | DRAFT ("Then you sleep warm" flagged as fitting less now) | Wheedling, reasonable |
 | Run 2 barks | Crew, any order, never the same twice running | "Left one's yours, friend!" / "I've got it. I haven't got it." / "Mind the pot!" / "He doesn't even look at them. Did you see that?" / "Slower, friend, you'll show us up." | DRAFT | Rowdy, overlapping |
-| Run 2 | The lamp hand | "That's three. Is that three?" | DRAFT | Counting aloud, pleased |
+| Run 2 | The lamp hand | "Is it meant to roar like that? Is that good?" | DRAFT (replaces "That's three. Is that three?", 30 Nov 12:50 PM) | Delighted, a little alarmed |
 | Run 2, first bank | Outrider | "Oh, that's lovely. Do that again." | DRAFT | Delighted |
 | Run 2, about half | Outrider | "A week we couldn't get it past warm." | DRAFT | Marvelling |
 | Run 2, one from full | Outrider | "Go on, friend. Finish it." | DRAFT | Eager |
@@ -197,3 +197,11 @@ run 3 set above.
 ## Count
 Spoken lines (counting each alternate bark): flashback 46 (section 0); lamps 2; camp walk 9; night 1 four; night 2 three;
 ask and run 2 eleven; shard 2; run 4 eight; collar 6.
+
+## 30 Nov, 12:50 PM: counting lines varied (Ladi: "You use the "I counted" line a lot.")
+Three DRAFT lines that counted things were replaced (marked in place): trainee N4 at F5b, the cook at the
+nightshades, and the lamp hand's run 2 bark. Counting is Lumi's habit in Part 1; it now stays hers, plus
+Rook's FINAL unvoiced thought "Five of them, and the boy makes six." (Ladi's, unchanged) and the
+examiner's formal score call. Scene check on the three: no kickers, no sayings; the lamp hand's two
+questions stay unanswered, which keeps them apart from Outrider's habit of answering his own.
+The friend in the flashback has a child's voice of her own, not Solenne's (gameplay thread).
