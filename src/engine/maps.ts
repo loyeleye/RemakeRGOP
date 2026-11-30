@@ -45,7 +45,8 @@ export interface ShrineDef {
   /** The shrine's own trick, if any. */
   gimmicks?: Gimmicks;
   /** A share of wisps (0..1) that appear in a second, farther band instead. */
-  farSpawns?: { band: [number, number]; share: number };
+  /** `from`: the wisps from that id up are always far, and the rest never, in place of the share. */
+  farSpawns?: { band: [number, number]; share: number; from?: number };
   /** A share of wisps appear on pools in this band instead (of those not sent far out). */
   poolSpawns?: { band: [number, number]; share: number };
   /** The rows are the whole island, not half of a point-symmetric one (story islands). */
@@ -397,6 +398,8 @@ export interface Shrine {
   /** A farther-out field that a share of wisps appear in instead (empty for none). */
   farField: Pt[];
   farShare: number;
+  /** If set, the wisps from this id up always spawn far, and the rest never. */
+  farFrom?: number;
   /** Pool tiles that a share of wisps appear on instead (empty for none). */
   poolField: Pt[];
   poolShare: number;
@@ -1016,7 +1019,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   const hx = house.map((p) => p.x), hy = house.map((p) => p.y);
   const houseBox = house.length ? { x: Math.min(...hx), y: Math.min(...hy), w: Math.max(...hx) - Math.min(...hx) + 1, h: Math.max(...hy) - Math.min(...hy) + 1 } : undefined;
-  return { id: def.id, name: def.name, blurb: def.blurb, board, ...(houseBox ? { house: houseBox } : {}), ...(props.length ? { props } : {}), ...(paths.length ? { paths } : {}), ...(ground.length ? { ground } : {}), teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, ...(houseBox ? { house: houseBox } : {}), ...(props.length ? { props } : {}), ...(paths.length ? { paths } : {}), ...(ground.length ? { ground } : {}), teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, ...(def.farSpawns?.from !== undefined ? { farFrom: def.farSpawns.from } : {}), poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0 };
 }
 
 /**
@@ -1454,7 +1457,7 @@ function crewRun2(): Shrine {
 
 /** The flashback's trial (engine/trial.ts): the training hall's court on the training island, its lights close to the bank. */
 function trialCourt(): Shrine {
-  const def: ShrineDef = { id: TRIAL.shrine, name: TRIAL.title, blurb: "A stone practice court, a sand-glass and a board of chalked tallies.", full: true, scale: 1, rings: [], spawnBand: TRIAL.band, rows: TRIAL_ROWS, gimmicks: { vents: TRIAL.vents } };
+  const def: ShrineDef = { id: TRIAL.shrine, name: TRIAL.title, blurb: "A stone practice court, a sand-glass and a board of chalked tallies.", full: true, scale: 1, rings: [], spawnBand: TRIAL.band, farSpawns: { band: TRIAL.far.band, share: 0, from: TRIAL.far.from }, rows: TRIAL_ROWS, gimmicks: { vents: TRIAL.vents } };
   return finish(def, TRIAL_ROWS, 2, null);
 }
 

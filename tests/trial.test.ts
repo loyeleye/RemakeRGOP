@@ -13,6 +13,20 @@ function run(seed: number) {
 }
 
 describe("the flashback's trial", () => {
+  it("lays lights 1 to 3 near and lights 4 and 5 far, each in its own band", () => {
+    for (const seed of [1, 5, 9, 13, 17]) {
+      const g = run(seed).state.game;
+      const c = g.board.center;
+      expect(g.wisps.length).toBe(TRIAL.wisps);
+      for (const w of g.wisps) {
+        const d = Math.hypot(w.pos.x - c.x, w.pos.y - c.y);
+        const [lo, hi] = w.id >= TRIAL.far.from ? TRIAL.far.band : TRIAL.band;
+        expect(d).toBeGreaterThanOrEqual(lo - 0.01);
+        expect(d).toBeLessThanOrEqual(hi + 0.01);
+      }
+    }
+  });
+
   it("lasts the whole glass, then the bell for a place in the top 3", () => {
     for (const seed of [3, 11, 29]) {
       const room = run(seed);
