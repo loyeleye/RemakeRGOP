@@ -28,3 +28,11 @@ The shared project folder lost writes on 30 Nov, so this folder is the durable c
 All 46 levelled to about -18 dBFS speech RMS. Speech-check near-misses kept: "soaked" heard as "soaped",
 "You'll wave." heard as "your wave", "Dawn" heard as "Don", "Glass is out" heard as "Glasses out".
 Emotional lines (♥ in the story list) can move to Gemini only with Ladi's yes per line.
+
+## Music recut for the revamped timing (30 Nov 2026, about 12:20 PM PT)
+Both from Ladi's Mureka take Humming (11) (n11.wav, 189.6 s), loudness about -20 LUFS.
+- `p2-fb-a.mp3`, 127.4 s: 0:00 to 1:16.56, then a beat-aligned 1 s crossfade back to 0:27.14 (bars match by
+  chroma; a listening check called the splice seamless), on to 1:18, faded out over the last 2 s. Covers f1 to the trial at about 125 s with no loop.
+- `p2-fb-b.mp3`, 44.4 s: from 1:45.6 of the take. Quiet under F6, rises about 6.4 s in (F7 starts 5.9 s),
+  fullest under F8, and its 38.0 s point (a strong beat just before the music falls away) is "Here!", where it cuts dead.
+- `p2-fb-trial.mp3` is unchanged.
