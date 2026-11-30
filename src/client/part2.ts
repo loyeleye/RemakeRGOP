@@ -31,8 +31,8 @@ export const PART2: Piece[] = [
   { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "Outrider at the cold brazier asks for one run. The boy is put to bed in the back cart, the gate is barred. Rook looks from the gate to the cart to the brazier.", ruled: "Part ruled: the crew's lines are draft and not in yet; Rook's thought is a draft placeholder for Ladi's (the old one no longer fits). Pictures D1 to D4 are locked." } },
   // Run 2 (server/run2.ts): the gameplay thread's numbers, the maps thread's board, the crew's barks drafts (marked).
   { id: "2", name: "Run 2, the crew's brazier", kind: "run", run2: true },
-  // The brief's step 7 (the shot list's 14 to 18): den E2 (the eye) and yard 17 and 18, locked by Ladi. 14 is a draft, 16 is being redrawn.
-  { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The eye and yard 17 and 18 are locked; the crew looking up and the strike are not drawn yet." } },
+  // The brief's step 7 (the shot list's 14 to 18): den E2 (the eye) and yard 15 to 18, locked by Ladi. 14 (den E1) was sent back.
+  { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The pictures are locked, all but the crew looking up, which is being redrawn." } },
   // The brief's step 8 (the shot list's 19 to 21), in words until its pictures are locked (20 and 21 are being redrawn).
   { id: "2-3b", name: "Solenne arrives", kind: "card", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. Pictures to come." } },
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
@@ -99,13 +99,16 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "2-3": {
-    tag: "Pictures locked by Ladi; two not drawn yet",
+    tag: "Pictures locked by Ladi; the crew looking up not in yet",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
       { slot: "part2-den-e2-v1", hold: 3 },
+      // Yard 15 (the redraw with the yellow-green eye) follows E2; whether it replaces E2 is Ladi's call, not made yet (the cutscene thread, 29 Nov).
+      { slot: "part2-yard-15-v1", hold: 3 },
+      { slot: "part2-yard-16-v1", hold: 3 },
       { slot: "part2-yard-17-v1", hold: 2.5 },
       { slot: "part2-yard-18-v1", hold: 3.5 },
     ],
