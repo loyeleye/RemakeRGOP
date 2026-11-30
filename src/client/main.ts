@@ -22,9 +22,11 @@ import { DYING } from "../engine/dying.js";
 import { PondRoom, answersTap } from "../server/pond.js";
 import { CampRoom } from "../server/camp.js";
 import { Run2Room } from "../server/run2.js";
+import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
+import { TRIAL } from "../engine/trial.js";
 import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
 import { campMusic, run2Music } from "./part2-music.js";
 import { JobRoom } from "../server/job.js";
@@ -47,7 +49,7 @@ import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
-import { HELD2, PAST1, PAST1_BLACK, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
@@ -166,7 +168,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | TrialRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -190,6 +192,14 @@ function run2Room() {
   const r = new Run2Room();
   r.chain = chainAt >= 0 && chainBack === null;
   (window as unknown as { lfRun2Room: Run2Room }).lfRun2Room = r;
+  return r;
+}
+
+/** Part 2's first flashback, its trial: in the chain, the bell goes on to the next picture. */
+function trialRoom() {
+  const r = new TrialRoom();
+  r.chain = chainAt >= 0 && chainBack === null;
+  (window as unknown as { lfTrialRoom: TrialRoom }).lfTrialRoom = r;
   return r;
 }
 
@@ -346,12 +356,12 @@ function noteOpt() {
 }
 
 /** A story run runs in the page too, like Practice: run 1 (the Grand Kindling), run 2 (Lumi's lesson) or run 3 (Granny's game). */
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "trialc" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "run1c" ? run1Room() : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -1156,6 +1166,48 @@ function storyPhaseSound(was: string | undefined) {
   }
 }
 
+/** The trial: the bell once, when it rings. */
+let trialBell = -1;
+function trialSound(t: NonNullable<StoryView["trial"]>) {
+  if (t.bell !== undefined && t.bell !== trialBell) (trialBell = t.bell), sound.greatBell(0.55);
+}
+
+/**
+ * The trial's board and glass, over the court: the trainees' tallies chalked by number, highest first, and hers
+ * (Trainee 8) the row that climbs past each as she beats it. The glass drains over the 90 s. After the bell the board
+ * comes to the middle, full, with the top three underlined in chalk. The court goes to the past's browns and greys.
+ */
+const tallyHtml = (n: number) => {
+  let out = "";
+  for (let i = 0; i < Math.floor(n / 5); i++) out += `<i class="five"><b></b><b></b><b></b><b></b><s></s></i>`;
+  if (n % 5) out += `<i>${"<b></b>".repeat(n % 5)}</i>`;
+  return out;
+};
+let trialKey = "";
+function renderTrial(t: StoryView["trial"] | undefined) {
+  document.body.classList.toggle("past-run", !!t);
+  let el = document.getElementById("trial");
+  if (!t) return void ((trialKey = ""), el?.remove());
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "trial";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<div class="glass"><div class="sand top"></div><div class="sand bottom"></div></div><ol class="board"></ol>`;
+    document.body.appendChild(el);
+  }
+  el.style.setProperty("--sand", String(t.left / Math.max(1, t.of)));
+  el.classList.toggle("turning", !!t.turning);
+  el.classList.toggle("final", t.bell !== undefined);
+  const key = `${t.filled}|${t.turned}|${t.bell !== undefined}`;
+  if (key === trialKey) return;
+  trialKey = key;
+  // Highest first; hers goes above every row she has beaten (a tie stays below).
+  const rows = t.rows.map((n, i) => ({ n, no: i + 1, her: false })).sort((a, b) => b.n - a.n || a.no - b.no);
+  const at = rows.findIndex((r) => t.filled > r.n);
+  rows.splice(at < 0 ? rows.length : at, 0, { n: t.filled, no: t.her, her: true });
+  el.querySelector("ol")!.innerHTML = rows.map((r, i) => `<li class="${r.her ? "her" : ""}${i < 3 ? " top" : ""}"><span class="no">Trainee ${r.no}</span><span class="marks">${tallyHtml(r.n)}</span></li>`).join("");
+}
+
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
@@ -1168,6 +1220,8 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.camp) campSfx(st.camp), campMusic(st.camp);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
+  // The flashback's trial: no music yet; the examiners' bell when the sand runs out and she has her place.
+  else if (st.trial) trialSound(st.trial);
   // Run 1: no music, no bell; only the wreck and what moves on it.
   else if (st.run1) run1Sfx(st.run1);
   else if (room!.phase === "playing" && musicFor !== st.movement) {
@@ -1622,9 +1676,10 @@ function renderHud() {
     const rv = story.rival;
     $("score-1").hidden = !rv;
     renderRun2Pips(story.run2 ?? (story.run1 && { filled: story.run1.banks, of: story.run1.of, warm: -1 }), story.run1);
+    renderTrial(story.trial);
     // The free walk on the pond (and Part 2's camp): no score and no clock, just the place's name.
     // Part 2's run 2 has no clock either: its row of pips counts.
-    if (story.pond || story.camp || story.run2 || story.run1) {
+    if (story.pond || story.camp || story.run2 || story.run1 || story.trial) {
       $("score-0").hidden = true;
       $("ticks").textContent = story.title;
       return renderPad(s);
@@ -2238,11 +2293,12 @@ function playPiece(i: number) {
   chainSave(i);
   renderPart1();
   $("chain-card").hidden = true;
-  if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 ? pastScene(p) : chainCard(p);
+  if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 && PASTS[p.id] ? pastScene(p) : chainCard(p);
   if (p.kind === "walk") return p.camp ? connectStory(playerName(), "camp") : connectStory(playerName(), "pond", p.walk);
   // Part 2's runs 3 and 4: the fight, from that run.
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
   if (p.run2) return connectStory(playerName(), "run2c");
+  if (p.trial) return connectStory(playerName(), "trialc");
   if (p.run1) return connectStory(playerName(), "run1c");
   connectStory(playerName(), p.run!);
 }
@@ -2304,12 +2360,17 @@ function chainWatch() {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
   }
+  // The flashback's trial: no results screen; after the bell, on to the next picture.
+  if (st.trial?.done) {
+    if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
+    return;
+  }
   // Part 2's run 2: no results screen; once two of the crew have him and the picture has held, on to the cage lights.
   if (st.run2?.end?.done) {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
   }
-  const i = st.run ? (chainPart === 2 ? piece2OfRun(st.run, OFFSPRING.run3, OFFSPRING.run4, RUN2.title, RUN1.title) : pieceOfRun(st.run)) : -1;
+  const i = st.run ? (chainPart === 2 ? piece2OfRun(st.run, OFFSPRING.run3, OFFSPRING.run4, RUN2.title, RUN1.title, TRIAL.title) : pieceOfRun(st.run)) : -1;
   if (i >= 0 && i !== chainAt) (chainAt = i), chainSave(i), renderPart1();
 }
 
@@ -2642,14 +2703,14 @@ function heldScene(p: Piece) {
  * in full colour. A picture not made yet is its words on the same paper.
  */
 function pastScene(p: Piece) {
-  const F = PAST1, el = document.createElement("div");
+  const F = PASTS[p.id]!, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = "morning past";
   el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>${esc(F.tag)}</span></div><p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
   const pics = F.pictures.map((m, i) => {
     const pic = document.createElement("div");
     pic.className = `pic drift-${i % 4}`;
-    pic.innerHTML = `<div class="art"></div><div class="words"><p>${esc(m.words)}</p>${m.stands ? `<small>Stands in for the run</small>` : ""}</div><div class="paper"></div><div class="keep"></div>`;
+    pic.innerHTML = `<div class="art"></div><div class="words"><p>${esc(m.words)}</p></div><div class="paper"></div><div class="keep"></div>`;
     pic.style.setProperty("--drift", `${m.hold + F.fade * 2 + (m.lines?.length ?? 0) * (F.line + F.gap)}s`);
     if (m.slot) {
       const img = new Image();
@@ -2690,9 +2751,9 @@ function pastScene(p: Piece) {
     }
     t += m.hold;
   });
-  // F10: the last picture goes, and the black holds two breaths.
+  // The last picture goes; after the flashback's last one (F10) the black holds two breaths.
   at(t, () => pics[pics.length - 1]!.classList.remove("on"));
-  at(t + F.fade + PAST1_BLACK, () => {
+  at(t + F.fade + (F.black ?? 0), () => {
     if (!here()) return el.remove();
     chainOn();
     window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
@@ -3148,7 +3209,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks, camp: room?.story?.camp, run2: room?.story?.run2, run1: room?.story?.run1, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, camAt: { x: cam.cx, y: cam.cy } };
   world.render(st);
   drawOverlay(g, cam, st);
   // On touch, ring the wisp the Staff button will work on.

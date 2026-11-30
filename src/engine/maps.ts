@@ -13,6 +13,7 @@ import { SV_WELLS, sieveRows, svCoast, svOutline } from "./sieve.js";
 import { OFFSPRING, oyCoast, oyOutline, yardRows } from "./offspring.js";
 import { CAMP, CAMP_ROWS, campCoast, campOutline } from "./camp.js";
 import { RUN2, RUN2_ROWS } from "./run2.js";
+import { TRIAL } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
 import { LO_FRAME, LO_OVAL, RESCUE, loCoast, loFromSlip, loOutline, lowOneRows } from "./rescue.js";
 import { SHIP, SHIP_DECK, SHIP_FRAME, shipRows } from "./shiphome.js";
@@ -1423,6 +1424,8 @@ export const STORY_SHRINES: Shrine[] = [
   // Part 2, the camp walk: the same yard before the fight, warm (see camp.ts).
   warmCamp(),
   crewRun2(),
+  // Part 2's first flashback: the trial, on the run 2 yard as a stand-in court.
+  trialCourt(),
   wreck(),
 ];
 
@@ -1445,6 +1448,13 @@ function wreck(): Shrine {
 /** Run 2 in the brazier yard, the old ruin past the camp: the brazier lit by the run (camp-dress.ts). */
 function crewRun2(): Shrine {
   const def: ShrineDef = { id: RUN2.shrine, name: RUN2.title, blurb: "An old ruin round a cold brazier, lit only by the crew's lamps.", full: true, scale: 1, rings: [], spawnBand: RUN2.band, rows: RUN2_ROWS };
+  const sh = finish(def, RUN2_ROWS, 2, null);
+  return { ...sh, coast: campCoast, outline: campOutline, arms: true, lobes: [], core: { x: 0, y: 0, outline: campOutline } };
+}
+
+/** The flashback's trial (engine/trial.ts): run 2's yard as a stand-in court, its lights appearing close to the bank. */
+function trialCourt(): Shrine {
+  const def: ShrineDef = { id: TRIAL.shrine, name: TRIAL.title, blurb: "A stone practice court, a sand-glass and a board of chalked tallies.", full: true, scale: 1, rings: [], spawnBand: TRIAL.band, rows: RUN2_ROWS };
   const sh = finish(def, RUN2_ROWS, 2, null);
   return { ...sh, coast: campCoast, outline: campOutline, arms: true, lobes: [], core: { x: 0, y: 0, outline: campOutline } };
 }

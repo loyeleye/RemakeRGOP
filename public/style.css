@@ -532,3 +532,44 @@ body.camp-walk #run, body.camp-walk #run2, body.camp-walk #mode, body.camp-walk 
 @keyframes past-drift-out { from { transform: scale(1.1); } to { transform: scale(1.02); } }
 @keyframes past-drift-r { from { transform: scale(1.08) translateX(-2%); } to { transform: scale(1.08) translateX(2%); } }
 @media (prefers-reduced-motion: reduce) { #gap-scene.past .pic > div { animation: none !important; } }
+/* The flashback's trial (main.ts renderTrial): the court in the past's browns and greys, a sand-glass and a board of chalked tallies, no names. */
+body.past-run #board { filter: sepia(0.55) saturate(0.5) contrast(0.95); }
+#trial { position: fixed; right: 12px; top: 64px; z-index: 6; display: flex; gap: 12px; align-items: flex-start; pointer-events: none; }
+#trial .board { margin: 0; padding: 10px 12px; list-style: none; display: grid; gap: 7px; min-width: 150px; background: #24262acc; border: 2px solid #5a4a36; border-radius: 6px; box-shadow: inset 0 0 18px #0008; }
+#trial .board li { min-height: 16px; display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center; padding-bottom: 4px; border-bottom: 1px dashed #e8e2d433; position: relative; }
+#trial .board .no { font: 600 11px/1 system-ui, sans-serif; letter-spacing: 0.06em; color: #ece6d6cc; white-space: nowrap; }
+#trial .board .marks { display: flex; flex-wrap: wrap; gap: 6px; max-width: 190px; }
+#trial .board li.her .no { color: #ffe2a6; }
+#trial .board li.her { border-bottom-color: #ffd27a66; background: linear-gradient(90deg, #ffd27a1f, #0000); }
+#trial .board i { position: relative; display: inline-flex; gap: 3px; height: 16px; }
+#trial .board b { display: block; width: 2px; height: 16px; background: #ece6d6; border-radius: 1px; opacity: 0.9; transform: rotate(3deg); }
+#trial .board li.her b, #trial .board li.her s { background: #ffe2a6; }
+#trial .board i.five s { position: absolute; left: -3px; right: -3px; top: 7px; height: 2px; background: #ece6d6; transform: rotate(-24deg); }
+#trial .glass { position: relative; width: 34px; height: 70px; }
+#trial .glass::before { content: ""; position: absolute; inset: 0; border: 2px solid #b89a6a; border-radius: 6px 6px 6px 6px; clip-path: polygon(0 0, 100% 0, 58% 50%, 100% 100%, 0 100%, 42% 50%); background: #ffffff14; }
+#trial .sand { position: absolute; left: 0; right: 0; background: #e2c48a; }
+#trial .sand.top { top: 0; height: 50%; clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%); transform-origin: bottom; transform: scaleY(var(--sand, 1)); }
+#trial .sand.bottom { bottom: 0; height: 50%; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transform-origin: bottom; transform: scaleY(calc(1 - var(--sand, 1))); }
+#trial .glass { transition: transform 1.2s ease-in-out; }
+#trial.turning .glass { transform: rotate(180deg); }
+#trial .board li.her { outline: 1px solid #ffd27a88; outline-offset: 2px; border-radius: 3px; }
+/* After the bell: the full board in the middle, the top three underlined in chalk. */
+#trial.final { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%) scale(1.35); transition: transform 0.6s; }
+#trial.final .glass { display: none; }
+#trial .board li.top::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 2px; width: 0; background: #f4efe2; border-radius: 2px; transform: rotate(-0.6deg); }
+#trial.final .board li.top::after { animation: chalk-line 0.5s ease-out forwards; }
+#trial.final .board li.top:nth-child(2)::after { animation-delay: 0.6s; }
+#trial.final .board li.top:nth-child(3)::after { animation-delay: 1.2s; }
+@keyframes chalk-line { to { width: 100%; } }
+@media (max-width: 600px) {
+  #trial { right: 8px; top: 58px; gap: 6px; }
+  #trial .board { min-width: 0; padding: 6px 8px; gap: 4px; }
+  #trial .board li { grid-template-columns: 58px 1fr; gap: 4px; }
+  #trial .board .no { font-size: 10px; }
+  #trial .board .marks { max-width: 118px; gap: 4px; }
+  #trial .board b { height: 11px; }
+  #trial .board i { height: 11px; }
+  #trial .board i.five s { top: 5px; }
+  #trial .glass { width: 22px; height: 46px; }
+  #trial.final { transform: translate(-50%, -50%) scale(1.1); }
+}

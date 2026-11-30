@@ -24,6 +24,7 @@ import { OffspringFx } from "./offspring-dress.js";
 import { dressYard } from "./yard-dress.js";
 import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
+import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { CAMP } from "../engine/camp.js";
@@ -91,6 +92,7 @@ export interface DrawState {
   run1?: NonNullable<import("../engine/protocol.js").StoryView["run1"]>;
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
+  trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
   camAt?: { x: number; y: number };
 }
 
@@ -2132,7 +2134,7 @@ export class World {
       dressWreck(wreck);
     }
     // And for run 2, the brazier yard.
-    if (shrine.id === RUN2.shrine) {
+    if (shrine.id === RUN2.shrine || shrine.id === TRIAL.shrine) {
       const yard = new THREE.Group();
       g.add(yard);
       dressCamp(yard, RUN2_PIECES);
@@ -3314,6 +3316,23 @@ export class World {
     this.run1Fx.step({ r, time, half: { w: b.width / 2, h: b.height / 2 }, rook: this.players.get(st.me)?.root ?? null });
   }
 
+  /** The flashback's trial: her glow rises a step per bank (her lantern's halo and a light on the stones round her). */
+  private trialGlow: THREE.PointLight | null = null;
+  private stepTrial(st: DrawState) {
+    const t = st.trial, rig = t ? [...this.players.values()][0] : undefined;
+    if (!t || !rig) {
+      if (this.trialGlow) (this.trialGlow.parent?.remove(this.trialGlow), (this.trialGlow = null));
+      return;
+    }
+    const k = Math.min(t.filled, 30);
+    if (!this.trialGlow) (this.trialGlow = new THREE.PointLight("#ffcf7a", 0, 6, 1.6)), this.trialGlow.position.set(0, 1.2, 0);
+    if (this.trialGlow.parent !== rig.root) rig.root.add(this.trialGlow);
+    this.trialGlow.intensity = 1.5 + 0.45 * k;
+    this.trialGlow.distance = 4 + 0.25 * k;
+    rig.lantern.visible = true;
+    rig.lantern.scale.setScalar(0.9 * (1 + 0.06 * k));
+  }
+
   /** Part 2, the camp walk: its lamps, the cooking fire, the nightshades; the brazier is cold. Run 2: the same lamps, the brazier lit bank by bank, and its ending. */
   private campFx: CampFx | null = null;
   private run2Fx: Run2Fx | null = null;
@@ -4451,6 +4470,7 @@ export class World {
     this.stepShip(st, time);
     this.stepFight(st, time);
     this.stepCamp(st, time);
+    this.stepTrial(st);
     this.stepRun1(st, time);
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
 
