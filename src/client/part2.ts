@@ -34,12 +34,12 @@ export const PART2: Piece[] = [
   { id: "2", name: "Run 2, the crew's brazier", kind: "run", run2: true },
   // The brief's step 7 (the shot list's 13 to 18): camp D6, yard 14, den E2 (the eye) and yard 15 to 18, all locked by Ladi.
   { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The pictures are locked." } },
-  // The brief's step 8 (the shot list's 19 to 21), in words until its pictures are locked (20 and 21 are being redrawn).
-  { id: "2-3b", name: "Solenne arrives", kind: "card", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. Pictures to come." } },
+  // The brief's step 8 (the shot list's 19a to 21): yard 19a, 19d and 21 locked by Ladi (29 Nov); 19b, 19c and 20 are being redrawn (black frames).
+  { id: "2-3b", name: "Solenne arrives", kind: "card", scene: "held", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. Three pictures are locked; three are being redrawn (black frames until then)." } },
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
-  { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are locked but for four being redrawn (black frames until then)." } },
+  { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are locked but for three being redrawn (black frames until then)." } },
   { id: "end", name: "Part 2 continues", kind: "card", card: { heading: "Part 2 continues", summary: "The yard afterwards is the start of the next stretch.", ruled: DRAFT, end: true } },
 ];
 
@@ -105,7 +105,7 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "4e": {
-    tag: "Pictures locked by Ladi; four still being redrawn (black frames)",
+    tag: "Pictures locked by Ladi; three still being redrawn (black frames)",
     // The wreck's air, low, from the first picture until the fist, then nothing (the gameplay thread, 30 Nov; OFFSPRING.after.air 0: silence throughout).
     get bed() {
       return OFFSPRING.after.air ? ("air" as const) : undefined;
@@ -117,10 +117,10 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       { slot: "part2-yard-26-v1", hold: 2.5 },
       { slot: "part2-den-f7-v1", hold: 3 },
-      // 28 (she puts him on the ground), 30 and 31 are being redrawn.
+      // 28 (she puts him on the ground) and 31 are being redrawn.
       { slot: "", hold: 1.5 },
       { slot: "part2-yard-29-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.noGlow }] },
-      { slot: "", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
+      { slot: "part2-yard-30-v1", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
       { slot: "", hold: 0.5, lines: [{ who: ["Solenne"], text: A.deciding }] },
       { slot: "part2-yard-32-v1", hold: 1, lines: [{ who: ["Rook"], text: A.lantern }] },
       { slot: "part2-yard-33-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.held }] },
@@ -132,6 +132,23 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-37-v1", hold: 2 },
       { slot: "part2-yard-38-v1", hold: 2 },
       { slot: "part2-yard-39-v1", hold: 3 },
+    ],
+  },
+  "2-3b": {
+    tag: "Pictures locked by Ladi; three still being redrawn (black frames)",
+    fade: 0.7,
+    lead: 0,
+    line: 3,
+    gap: 0.4,
+    pictures: [
+      { slot: "part2-yard-19a-v1", hold: 2.5 },
+      // 19b and 19c are being redrawn.
+      { slot: "", hold: 1.5 },
+      { slot: "", hold: 1.5 },
+      { slot: "part2-yard-19d-v1", hold: 2.5 },
+      // 20 (her light up, its eye on her) is being redrawn.
+      { slot: "", hold: 2 },
+      { slot: "part2-yard-21-v1", hold: 3 },
     ],
   },
   "2-3": {
