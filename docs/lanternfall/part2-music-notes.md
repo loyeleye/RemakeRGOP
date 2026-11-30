@@ -60,3 +60,11 @@ time and stops. Before that, no melody at all:
 - First crew run (border): a work rhythm with no melody.
 After the second night, the brazier run's work song may use tune A. Superseded above: the crew
 whistling their tune at "The lamps find him" and the crew's tune under "The camp walk".
+
+## 30 Nov, 1:00 PM: the first-night bed
+**[Ladi]** asked for a separate suspicious piece on the yard tune's instruments; settled with the story
+thread: one slow, sparse, wary loop on squeezebox and fiddle with no hummable melody, for 1e, the camp
+walk and the first night; the low note under it, rising on wrong taps; a two-bar one-shot on tapping the
+squeezebox player, who stops. Bed drops out on the second night for tune A's first full play. Ladi made
+two renders from the prompt "Sparse folk ambient, accordion drone, slow plucked fiddle, no melody, minor
+and uneasy, campfire at night, 70 bpm, loopable, instrumental." and gave them to the gameplay thread.
