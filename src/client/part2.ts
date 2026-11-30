@@ -39,7 +39,7 @@ export const PART2: Piece[] = [
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
-  { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are locked but for one being redrawn (a black frame until then)." } },
+  { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are locked." } },
   { id: "end", name: "Part 2 continues", kind: "card", card: { heading: "Part 2 continues", summary: "The yard afterwards is the start of the next stretch.", ruled: DRAFT, end: true } },
 ];
 
