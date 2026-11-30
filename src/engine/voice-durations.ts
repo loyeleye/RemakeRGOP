@@ -462,4 +462,13 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Solenne|Then you should have held on to it.": 1.49,
   "Solenne|Move. I'm not saying it again.": 2.33,
   "The lantern man|Slower, friend, you'll show us up.": 1.34,
+  "Outrider|That's new rope. That's not ours.": 2.02,
+  "Outrider|You lit that? On your own? Come and eat, friend.": 3.1,
+  "Outrider|Eat. Nobody down here eats alone twice.": 2.76,
+  "Outrider|Can a man buy a place on it, friend? He cannot. I asked what it would cost and they laughed, and I've a good face for asking.": 7.42,
+  "Outrider|A week that's been cold. They come closer every night.": 3.24,
+  "Outrider|One run, friend. You've the hands for it. Then you sleep warm.": 3.6,
+  "Outrider|Oh, that's lovely. Do that again.": 2.02,
+  "Outrider|A week we couldn't get it past warm.": 1.85,
+  "Outrider|Go on, friend. Finish it.": 1.46,
 };

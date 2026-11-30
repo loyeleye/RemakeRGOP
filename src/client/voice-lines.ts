@@ -443,7 +443,7 @@ export const VOICE_LINES: Record<string, string> = {
   "Sefa|Are you playing? Say yes.": "voice/part1-late-2.mp3#t=57.39,59.50",
   "Nell|Are the lamps going to be all right?": "voice/part1-late-2.mp3#t=60.40,62.19",
   // Part 2 and the first flashback (gameplay/voice/final/part2/manifest.json, 30 Nov: Sogni placeholder voices, DRAFT lines
-  // voiced on Ladi's "Drafts too, as placeholders"; Outrider's wait on Ladi's card, so he has none here).
+  // voiced on Ladi's "Drafts too, as placeholders"; Outrider's are ElevenLabs Bob, Ladi's pick, never a clone reference anywhere).
   "The sister|Hold still. You've a crowd to face.": "voice/p2/f1/sister-hold-still.mp3",
   "An examiner|Trainee Eight.": "voice/p2/f1/examiner-trainee-eight.mp3",
   "The sister|Down there nothing gives you a second pull.": "voice/p2/f1b/sister-second-pull.mp3",
@@ -485,6 +485,15 @@ export const VOICE_LINES: Record<string, string> = {
   "Solenne|Then you should have held on to it.": "voice/p2/4e/solenne-held-on.mp3",
   "Solenne|Move. I'm not saying it again.": "voice/p2/4e/solenne-move.mp3",
   "The lantern man|Slower, friend, you'll show us up.": "voice/p2/2/bark-slower.mp3",
+  "Outrider|That's new rope. That's not ours.": "voice/p2/1e/outrider-new-rope.mp3",
+  "Outrider|You lit that? On your own? Come and eat, friend.": "voice/p2/1e/outrider-you-lit-that.mp3",
+  "Outrider|Eat. Nobody down here eats alone twice.": "voice/p2/1-2b/outrider-eat.mp3",
+  "Outrider|Can a man buy a place on it, friend? He cannot. I asked what it would cost and they laughed, and I've a good face for asking.": "voice/p2/1-2a/outrider-buy-a-place.mp3",
+  "Outrider|A week that's been cold. They come closer every night.": "voice/p2/1-2c/outrider-week-cold.mp3",
+  "Outrider|One run, friend. You've the hands for it. Then you sleep warm.": "voice/p2/1-2c/outrider-one-run.mp3",
+  "Outrider|Oh, that's lovely. Do that again.": "voice/p2/2/outrider-lovely.mp3",
+  "Outrider|A week we couldn't get it past warm.": "voice/p2/2/outrider-past-warm.mp3",
+  "Outrider|Go on, friend. Finish it.": "voice/p2/2/outrider-finish-it.mp3",
 };
 
 /**
