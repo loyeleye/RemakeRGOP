@@ -27,8 +27,8 @@ import { Run1Room } from "../server/run1.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
-import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop } from "./part2-music.js";
+import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
+import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -2700,7 +2700,9 @@ function heldScene(p: Piece) {
     if (m.hush) sound.fallsBedOff();
     // The air: held up at each picture (so it starts once the pack is in), cut dead on the hush.
     if (H.bed === "air") (m.hush ? (airDone = true) : 0, here() && p2Air(!airDone));
-    if (H.pictures.some((q) => q.sfx) || H.bed === "air") p2SfxLoad();
+    if (H.pictures.some((q) => q.sfx) || H.bed === "air" || H.bed === "fire") p2SfxLoad();
+    // The fire: held up at each picture too (so it starts once the pack is in).
+    if (H.bed === "fire" && here()) p2Fire(true);
     if (m.sfx) {
       const n = m.sfx.name;
       at(m.sfx.at, () => here() && p2Once(n));
@@ -2708,13 +2710,15 @@ function heldScene(p: Piece) {
     shake(i);
   };
   if (H.bed === "falls") sound.fallsBed();
+  // The first night, before the tune is ever heard: the low note very quiet under the fire.
+  if (H.bed === "fire" && !H.tune) heldLow(true);
   // Its voiced lines, fetched now so each is ready when it comes.
   for (const m of H.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
   // Part 2's crew tune (H.tune): carried on from the last piece if it was playing there.
   if (H.tune === "under") sceneMusic("camp");
   if (H.tune === "out") sceneMusic("camp"), at(H.fade, () => here() && sceneStop(1.5));
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), show(0))));
-  let t = H.fade + H.lead;
+  let t = H.fade + H.lead, first = 0;
   H.pictures.forEach((m, i) => {
     if (i > 0) at(t, () => show(i));
     t += i > 0 && !m.cut ? m.fade ?? H.fade : 0;
@@ -2727,13 +2731,15 @@ function heldScene(p: Piece) {
       t += H.gap + len;
     }
     t += m.hold;
+    if (i === 0) first = t;
   });
-  // The crew arriving playing their tune (1e): from quiet, up to the camp walk's level as the scene goes.
-  if (H.tune === "rise") sceneMusic("camp", { rise: t });
+  // The crew's tune heard for the first time (1-2e): from quiet, up to the camp walk's level over the first picture.
+  if (H.tune === "rise") sceneMusic("camp", { rise: first });
   at(t, () => el.classList.add("out"));
   at(t + H.fade, () => {
     sound.fallsBedOff(1);
     if (H.bed === "air") p2Air(false);
+    if (H.bed === "fire") p2Fire(false), heldLow(false);
     if (!here()) return el.remove();
     window.clearTimeout(shaking);
     // The end of Part 1: its name on the black, then the menu.
@@ -2754,6 +2760,7 @@ function heldScene(p: Piece) {
     timers.forEach((x) => clearTimeout(x));
     sound.fallsBedOff(0.3);
     if (H.bed === "air") p2Air(false);
+    if (H.bed === "fire") p2Fire(false), heldLow(false);
     el.remove();
     leave();
   };

@@ -33,6 +33,8 @@ export const PART2_SFX = {
   hush: { full: 8, gone: 12 },
   /** After the fight (held piece 4e): the wreck's air under the pictures, at this share of its level in the wreck, cut dead on the fist (the gameplay thread, 30 Nov). */
   heldAir: 1 / 3,
+  /** Under held pictures at the fire (1-2a, 1-2e): the fire at this share of its full level, about its middle in the camp walk. */
+  heldFire: 0.5,
   /** How fast a loop follows him (s). */
   follow: 0.25,
 };
@@ -164,6 +166,16 @@ export function p2Air(on: boolean) {
   if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
   if (on) return scene.hold("wreck-air", PART2_SFX.run1.air * PART2_SFX.heldAir);
   scene.cut("wreck-air");
+}
+
+/** A held scene's fire bed: on, or faded out. */
+export function p2Fire(on: boolean) {
+  const o = audioOut();
+  if (!o) return;
+  load(o.c);
+  if (!buffers) return;
+  if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
+  scene.hold("camp-fire", on ? PART2_SFX.heldFire : 0);
 }
 
 /** Each frame of the camp walk: its loops. With no walk, they fade out. */

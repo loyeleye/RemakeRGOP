@@ -73,8 +73,8 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1e": {
-    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the crew arrive playing their tune, low at first and rising.
-    tune: "rise",
+    // No music (Ladi, 30 Nov 12:48 PM: "The yard song tune comes in too early... He is still suspicious of them"; the story
+    // thread's cueing): boots and lamp clinks only, from run 1's end.
     tag: "Pictures locked by Ladi; Outrider's lines are draft",
     fade: 0.7,
     lead: 0,
@@ -90,8 +90,8 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1-2a": {
-    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): their tune under the whole first night, at the camp walk's level.
-    tune: "under",
+    // No tune yet (the story thread's cueing after Ladi's note, 30 Nov): the camp fire under the stills, the low note very quiet.
+    bed: "fire",
     tag: "Pictures locked by Ladi; the lines are draft",
     fade: 0.7,
     lead: 0,
@@ -125,8 +125,10 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1-2e": {
-    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): they play their tune.
-    tune: "under",
+    // The tune's first sound in Part 2 (the story thread's cueing under Ladi's ruling, 30 Nov): the lamp hand starts it low and
+    // the boy hums along, so it rises in over the first picture, the fire under it.
+    tune: "rise",
+    bed: "fire",
     tag: "Pictures locked by Ladi; the lines are draft",
     fade: 0.7,
     lead: 0,
