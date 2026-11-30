@@ -4650,7 +4650,8 @@ export class World {
     // My reach square and walk marker.
     const me = st.snap.players.find((p) => p.id === st.me);
     if (me) {
-      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? PULL_REACH) : PUSH_REACH;
+      // Run 1 pulls only 4 tiles (RUN1.pullReach), so its square is that size, not the usual 10.
+      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? (st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
       const mx = lerp(me.px, me.x);
       const my = lerp(me.py, me.y);
       let x0 = Math.max(1, mx - r);
