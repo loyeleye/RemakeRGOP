@@ -355,9 +355,11 @@ export const OFFSPRING = {
    * `catch`: she has his collar within this many tiles, or at `catchBy` ticks she is at his back; `down`: ticks on the
    * ground; `again`: ticks he pushes toward the dark again; a line holds `line.min` ticks or `line.per` a letter;
    * `far`: where the two show; `exit`: where she walks the boy (the gate); `fist`: ticks the stage note holds;
-   * `follow`: ticks he walks before the card. `on` 0: straight to the card, as before.
+   * `follow`: ticks he walks before the card. `on` 0: straight to the card, and the held pictures after run 4
+   * (client/part2.ts "4e") carry the scene: the gameplay thread's pick, 30 Nov, as the board can't show her face
+   * or his hand closing. `on` 1 keeps this board scene, for Ladi to compare.
    */
-  after: { on: 1, lantern: [-12, 7] as const, look: 2, stride: 1.5, catch: 1.6, catchBy: 16, down: 4, again: 2, line: { min: 5, per: 0.095 }, far: [[14.6, -6], [15, 2]] as const, exit: [0, -10] as const, fist: 9, follow: 5 },
+  after: { on: 0, lantern: [-12, 7] as const, look: 2, stride: 1.5, catch: 1.6, catchBy: 16, down: 4, again: 2, line: { min: 5, per: 0.095 }, far: [[14.6, -6], [15, 2]] as const, exit: [0, -10] as const, fist: 9, follow: 5 },
   /** The after scene's words: Ladi's order (28 Nov), FINAL; the fist has none. */
   afterLines: {
     noGlow: "No glow. So you're either dying, or you're worth something.",

@@ -40,6 +40,7 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
   });
   afterEach(() => {
     OFFSPRING.open3 = 0;
+    OFFSPRING.after.on = 0;
     OFFSPRING.retryFrom = 3;
     OFFSPRING.dark.on = 1;
     OFFSPRING.hunt.on = 1;
@@ -228,7 +229,22 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     p.me.pos = p.me.prev = pt(Math.round(it.x - Math.cos(it.face) * 3), Math.round(it.y - Math.sin(it.face) * 3));
   };
 
-  it("the kill: all ten in the brazier holds its eye, it drinks at the fire for nothing, and the shard in its back there ends it", () => {
+  it("after the kill (OFFSPRING.after.on 0, the default): the card comes as soon as its light has left it; the held pictures carry the rest", () => {
+    expect(OFFSPRING.after.on).toBe(0);
+    const p = play(4);
+    for (const id of [...p.x.inside]) (p.x.inside.delete(id), p.x.banked.add(id));
+    for (let i = 0; i < 80 && !atFire(p); i++) p.tick();
+    behindIt(p);
+    p.send({ t: "fight", shard: true });
+    p.tick();
+    p.send({ t: "fight", hit: true });
+    p.tick(OFFSPRING.death.ticks + 1);
+    expect(p.room.state.phase).toBe("results");
+    expect(p.room.state.end?.summary).toBe(OFFSPRING.card.won);
+    expect(p.lines.some((l) => Object.values(OFFSPRING.afterLines).includes(l.text))).toBe(false);
+  });
+  it("the kill: all ten in the brazier holds its eye, it drinks at the fire for nothing, and the shard in its back there ends it (with the board scene after it, OFFSPRING.after.on 1)", () => {
+    OFFSPRING.after.on = 1;
     const p = play(4);
     for (const id of [...p.x.inside]) (p.x.inside.delete(id), p.x.banked.add(id));
     p.x.teach.pulled = true;

@@ -8,6 +8,7 @@
 // Runs 3 and 4 are the one fight room (server/offspring.ts), which hands 3 to 4 on her flare: two
 // pieces, so the saved place moves on to run 4 by itself. His place is kept in this browser.
 
+import { OFFSPRING } from "../engine/offspring.js";
 import type { Held, Piece } from "./part1.js";
 
 const DRAFT = "Draft: not ruled by Ladi yet.";
@@ -37,10 +38,14 @@ export const PART2: Piece[] = [
   { id: "2-3b", name: "Solenne arrives", kind: "card", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. Pictures to come." } },
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
+  // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
+  { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are locked but for four being redrawn (black frames until then)." } },
   { id: "end", name: "Part 2 continues", kind: "card", card: { heading: "Part 2 continues", summary: "The yard afterwards is the start of the next stretch.", ruled: DRAFT, end: true } },
 ];
 
 /** The held pictures of Part 2's picture pieces, by piece id (an empty slot is a black frame). */
+const A = OFFSPRING.afterLines;
+
 export const HELD2: Record<string, Held> = {
   "0": {
     tag: "Pictures locked by Ladi",
@@ -97,6 +102,32 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-09-v1", hold: 2.5 },
       { slot: "part2-yard-10-v1", hold: 2.5 },
       { slot: "part2-yard-11-v2", hold: 3.5 },
+    ],
+  },
+  "4e": {
+    tag: "Pictures locked by Ladi; four still being redrawn (black frames)",
+    fade: 0.7,
+    lead: 0,
+    line: 3.2,
+    gap: 0.5,
+    pictures: [
+      { slot: "part2-yard-26-v1", hold: 2.5 },
+      { slot: "part2-den-f7-v1", hold: 3 },
+      // 28 (she puts him on the ground), 30 and 31 are being redrawn.
+      { slot: "", hold: 1.5 },
+      { slot: "part2-yard-29-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.noGlow }] },
+      { slot: "", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
+      { slot: "", hold: 0.5, lines: [{ who: ["Solenne"], text: A.deciding }] },
+      { slot: "part2-yard-32-v1", hold: 1, lines: [{ who: ["Rook"], text: A.lantern }] },
+      { slot: "part2-yard-33-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.held }] },
+      // 34 (two more, far off) is being redrawn.
+      { slot: "", hold: 2.5 },
+      { slot: "part2-yard-35-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.move }] },
+      // The fist: no line (Ladi), in silence.
+      { slot: "part2-yard-36-v1", hold: 2 },
+      { slot: "part2-yard-37-v1", hold: 2 },
+      { slot: "part2-yard-38-v1", hold: 2 },
+      { slot: "part2-yard-39-v1", hold: 3 },
     ],
   },
   "2-3": {
