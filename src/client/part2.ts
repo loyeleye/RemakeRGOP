@@ -264,8 +264,11 @@ export interface Past {
   fade: number;
   line: number;
   gap: number;
-  /** `drift`: "still" for no push-in, "top" to anchor the picture to its top edge (else one of four slow drifts in turn). */
-  pictures: { slot: string; words: string; hold: number; lines?: { who: string[]; text: string; draft?: true }[]; drift?: "still" | "top" }[];
+  /**
+   * `drift`: "still" for no push-in, "top" to anchor the picture to its top edge (else one of four slow drifts in turn);
+   * `lead`: seconds it is up before its lines; `cut`: in without a cross-fade; a line's `len`: its seconds on screen.
+   */
+  pictures: { slot: string; words: string; hold: number; lead?: number; cut?: true; lines?: { who: string[]; text: string; draft?: true; len?: number }[]; drift?: "still" | "top" }[];
   /**
    * Its music (client/part2-music.ts SCENE_TUNES), from `from` seconds in; `out`: it fades with the last picture; `cut`: it
    * stops dead the moment this line shows.
@@ -312,8 +315,15 @@ export const PASTS: Record<string, Past> = {
     pictures: [
       { slot: "fb1-f6", hold: 5, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up." },
       { slot: "fb1-f7", hold: 4, words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.", lines: [{ who: ["The sister"], text: "Down there nothing gives you a second pull.", draft: true }] },
-      { slot: "fb1-f8", hold: 6.5, words: "Dawn. A small muster at the island's edge, seen from behind: three accepted trainees in charcoal coats, a row of seniors apart, the dark below. An officer calls three names at most, hers last." },
-      { slot: "fb1-f9", hold: 2, words: "Close on her, chin up.", lines: [{ who: ["The officer"], text: "Hesta.", draft: true }, { who: ["The girl"], text: "Here!" }] },
+      // The names over F8, then a silent cut to F9's closed smile, then black (the story thread, 30 Nov). The music stops dead on "Here!".
+      {
+        slot: "fb1-f8",
+        lead: 5,
+        hold: 0.2,
+        words: "Dawn. A small muster at the island's edge, seen from behind: three accepted trainees in charcoal coats, a row of seniors apart, the dark below. An officer calls three names at most, hers last.",
+        lines: [{ who: ["The officer"], text: "Hesta.", draft: true, len: 1.6 }, { who: ["The girl"], text: "Here!", len: 1.4 }],
+      },
+      { slot: "fb1-f9", cut: true, hold: 2.5, words: "Close on her: a closed smile." },
     ],
   },
 };

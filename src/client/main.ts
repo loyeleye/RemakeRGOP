@@ -2796,11 +2796,18 @@ function pastScene(p: Piece) {
   for (const m of F.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
   let t = F.fade;
   F.pictures.forEach((m, i) => {
-    if (i > 0) at(t, () => (pics[i - 1]!.classList.remove("on"), pics[i]!.classList.add("on")));
-    if (i > 0) t += F.fade;
+    // A cut (m.cut): no cross-fade, the last picture gone at once.
+    const swap = () => {
+      if (m.cut) for (const x of [pics[i - 1]!, pics[i]!]) x.style.transition = "none";
+      pics[i - 1]!.classList.remove("on");
+      pics[i]!.classList.add("on");
+    };
+    if (i > 0) at(t, swap);
+    if (i > 0 && !m.cut) t += F.fade;
+    t += m.lead ?? 0;
     for (const line of m.lines ?? []) {
       // Voiced once its clip is in (gameplay/voice/final/part2/); until then, silent.
-      const len = Math.max(F.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
+      const len = line.len ?? Math.max(F.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
       at(t + F.gap, () => (F.tune?.cut === line.text && here() && sceneStop(0.02), sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text)))));
       at(t + F.gap + len, () => caption.classList.remove("on"));
       t += F.gap + len;
