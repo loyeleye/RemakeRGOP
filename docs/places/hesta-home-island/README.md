@@ -33,6 +33,11 @@ water to watch from. The model now has all three, the same in every view:
   from the rim (z -18.6) and land on the bank's east end (z -12.6).
 - Stills: still-refs/f1b-pool-ledge-water-bank-from-the-se-rim-2.jpg, still-refs/f2-pool-bank-and-steps-from-the-water-2.jpg,
   still-refs/pool-plan-ledge-bank-steps-2.jpg (top-down, labelled). Specs: build/pool.json, build/poolplan.json.
+- F1b, take 3 (for the cutscene thread): still-refs/f1b-pool-ledge-hesta-midair-bank-from-the-east-rim-3.jpg, spec build/pool-f1b-3.json.
+  From the town's level on the east rim at the north end, head height, looking west. The ledge juts from the tall north wall at the top right,
+  Hesta in mid-air just below and in front of its tip, the water below, and the six friends small on the bank at the foot of the 4.8 m south wall,
+  with the town above it. The steps start right under the camera, so only their top shows (the plan shows the full run). A camera on the north rim
+  itself was tried: from there the ledge is seen from above and reads as a causeway running out to the bank, so it was dropped.
 - Model: models/hesta-home-island-blockout-2.glb (the earlier models/hesta-home-island-blockout.glb is kept). The older f1, f1a and f2 stills
   show the earlier pool; use the -2 stills for the quarry.
 
