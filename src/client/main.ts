@@ -753,6 +753,7 @@ function leave(keepUrl = false) {
   skyBase = null;
   shipCut(false);
   stopStorySound();
+  renderTrial(undefined);
   if (!keepUrl) {
     // Back to the menu: Part 1's chain is left (its place is kept).
     chainAt = -1;
@@ -1193,7 +1194,8 @@ function renderTrial(t: StoryView["trial"] | undefined) {
     el.id = "trial";
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = `<div class="glass"><div class="sand top"></div><div class="sand bottom"></div></div><ol class="board"></ol>`;
-    document.body.appendChild(el);
+    // Inside the play screen, so it goes with it (Ladi, 30 Nov: the tally stayed up after the run).
+    $("walk-goal").before(el);
   }
   el.style.setProperty("--sand", String(t.left / Math.max(1, t.of)));
   el.classList.toggle("turning", !!t.turning);
