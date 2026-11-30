@@ -2920,15 +2920,14 @@ function playFight(start: 3 | 4) {
 {
   // ?part1=<piece>: straight into Part 1 at that piece (its id in client/part1.ts, such as 5-6 or 9-10).
   // ?part2=<piece>: Part 2 played through from that piece (3 and 4 are the fight's runs).
-  // The Part 2 preview (index-p2.html sets lfPart2) holds only Part 2's files: with nothing in the link
-  // it opens straight into the fight, from the page itself, since a sandboxed preview may not let a
-  // script rewrite its address.
+  // The Part 2 preview (index-p2.html sets lfPart2) holds only Part 2's files: with nothing in the link it
+  // opens on the menu, whose Play Part 2 starts at the flashback (Ladi, 30 Nov: it used to open in run 3);
+  // ?fight= still goes straight into the fight.
   const q = new URLSearchParams(location.search), at = q.get("part1"), p2 = q.get("part2");
   const p2only = (window as { lfPart2?: boolean }).lfPart2 === true;
   if (at !== null && pieceIndex(at) >= 0) window.setTimeout(() => startChain(1, pieceIndex(at)), 0);
   // ?part2=<piece>: Part 2 played through from that piece (3 and 4 are the fight's runs).
   else if (p2 !== null && piece2Index(p2) >= 0) window.setTimeout(() => startChain(2, piece2Index(p2)), 0);
-  else if (p2only && !q.has("fight") && !q.has("room")) window.setTimeout(() => playFight(3), 0);
   else if (p2only && q.has("fight")) window.setTimeout(() => playFight(fightStartFromLink()), 0);
 }
 
