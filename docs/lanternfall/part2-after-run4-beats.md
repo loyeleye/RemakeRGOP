@@ -1,0 +1,66 @@
+# Arc 1 Part 2 after run 4: the beats as they stand (story thread, 1 Dec 2026, 3:45 AM PT)
+
+For the gameplay, build, cutscene and maps threads. Working notes and Ladi's exact words:
+`story-notes-after-run4.md`. [L] Ladi's wording or ruling. [A] my draft Ladi approved. [D] my draft, not judged.
+Run numbers follow the spine (runs 5 and 6 are the wayside runs, 7 to 9 in the city); gameplay owns the maps.
+
+## 1. The road, just after the yard [A, "This will work"]
+- Rook: "The lift. Do you know it?"
+- Solenne: "I know where it is. I'm not taking you to it."
+- Rook: "Where are you going?"
+- Solenne: "The boy goes home to the city."
+He follows: for the lift, and [L] because he has no idea where he is, the crew are gone, and the city has people
+and light.
+
+## 2. Camp 1, after run 5 [A, "Your plan works"]
+Over the food Rook says the first three lines of the creed alone and leaves "No light goes out alone." unsaid.
+Solenne turns and looks at the fire for the first time, says nothing. The boy looks from one to the other.
+
+## 3. Camp 2, after run 6 [A, "The draft looks alright"]
+- Fen: "The sun gave light, and the light owes us."
+- Fen: "The bright were born to carry it. The rest carry the bright ones about when they're tired."
+- Fen: "What the dark asks for, we give with our hands open, so it can see we've got nothing."
+He stops where Rook stopped and waits; nobody finishes it.
+- Rook, thought: "Lumi would have corrected every word."
+- Fen: "I'm Fen, by the way, in case you were wondering, which you weren't, I can tell."
+Solenne silent, one step nearer the fire.
+
+## 4. The wreck city: handing Fen over [L on screen; staging D]
+1. First wide picture of the city. The Fixer meets all three: "You got out, then." [L]
+2. He counts coin into Solenne's hand; she weighs it and puts it away without counting. [L that it is seen]
+3. Down the street a door opens; Fen's mother; Fen runs to her and does not look back. [L: "Mister." cut]
+4. Rook looks at Solenne; she meets it; no line.
+5. The Fixer turns to Rook with a small job for tonight (run 7).
+On arrival Rook does not try the gate [L].
+
+## 5. After run 7: the gate [L reason; lines D except the last, L "keep it"]
+Run 7 carries the Fixer's goods to a small gate in the order's wall, under the lift's lit column. Hands inside
+take the crates; it shuts with Rook outside. At the Fixer's door, coin into Rook's palm, his first since the drop.
+- Rook: "Could a man get through that gate, the way your crates did?" [D]
+- Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." [D] (his slip: nobody
+  below has said Rook's name; nobody reacts)
+- Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
+Rook looks past him at the column. No thought.
+
+## 6. After run 8: the shuttered lantern [L "I like this also"]
+The shard's light shows between his fingers; people look at his hand. Zohra looks at his fist, then the empty
+hook on his hip. She lines a plain shuttered lantern with hood cloth and holds it out open in both hands. He
+can't take it for a beat (Hesta at the send-off), then puts the shard in himself; she shuts it; the street goes
+a shade darker; she is filing again; her hooded niece watches him go.
+- Zohra: "You're leaking light all down my street."
+- Zohra: "Take this one, it's a second, the hinge sticks." (it never does; Arc 2: "It never did.")
+- Rook: "What do I owe you?"
+- Zohra: "Keep it shut on my street and we're even."
+Solenne at the Fixer's door looks once at the new lantern and says nothing.
+
+## 7. After run 9: the hook [L]
+No bill on the wall [L: the Fixer relays word of mouth; the order pays for his whereabouts].
+1. Fixer: "They are saying at the wall that the order will pay well to know where a man has got to, one with no
+   glow, who fell out of the sky." [D wording]
+2. The Fixer looks at Rook. Solenne looks at Rook.
+3. The Rook still [L]: apprehension; he is testing "can I really trust you guys". Hand to the lantern on his hip.
+4. Solenne, to the Fixer: "How much?" [Bible] Her answer to his test. End on her mouth. End of Part 2.
+
+## Retired
+"Is there a way back up?" on the road (the crew told him on night 1) [proposed drop, not ruled]; the bill on the
+wall; Fen's "Mister."; Rook's near-laugh and "Is owed."; buying the lantern with run 7's pay.

@@ -141,3 +141,6 @@ much?" of the Fixer, not of the bill, which is her asking what Rook would fetch.
   Fixer's line; the Fixer looks at Rook; Solenne looks at Rook; Rook looks from one to the other, worried (brows
   together, mouth shut, hand going to the shuttered lantern on his hip); Solenne, to the Fixer: "How much?";
   end on her mouth. Alternative offered: end on Rook's face after her line.
+- **[L, 3:40 AM]** "End on her. The Rook still is more apprehension and he's testing "can I really trust you
+  guys" and Solennes response is the answer. End scene." So: Rook's still reads as apprehension, a silent test of
+  whether he can trust them; "How much?" is the answer; end on her mouth. No thought bubble.
