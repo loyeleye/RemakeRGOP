@@ -24,6 +24,8 @@ export const WRECK_LOOK = {
   fire: { power: 26, beyond: 2.5 },
   shade: { height: 2.3 },
   snuff: { color: "#fff1c8", size: 1.1, sec: 0.6 },
+  /** A light pushed home brushing a stone: a faint spark on it and a little light on its face, so he learns it is there. */
+  brush: { color: "#ffd28a", size: 0.55, opacity: 0.55, h: 0.7, power: 1.6, reach: 2.2, sec: 0.7 },
   lamp: { power: 4, reach: 5, color: "#ffb468", h: 1.3 },
   /** When a mark goes, his three diamonds flash over him once (the gameplay thread): this high, this long. */
   marks: { h: 3.5, sec: 1.4, size: 1.5 },
@@ -70,8 +72,12 @@ export class Run1Fx {
   readonly rookLight: THREE.PointLight;
   private figs = new Map<number, ShadeFig>();
   private model: GLTF | null = null;
-  private flicks: { s: THREE.Sprite; at: number }[] = [];
+  private flicks: { s: THREE.Sprite; at: number; sec?: number; size?: number; peak?: number }[] = [];
   private lastSnuff = -1;
+  private lastBrush = -1;
+  /** One light for every brush (one at a time), so the scene's lights never change in number. */
+  private brushLight: THREE.PointLight;
+  private brushAt = -99;
   private lamps: { light: THREE.PointLight; halo: THREE.Sprite }[] = [];
   private last = 0;
   private marks: THREE.Sprite;
@@ -84,6 +90,9 @@ export class Run1Fx {
     const R = WRECK_LOOK.rook;
     this.rookLight = new THREE.PointLight(R.color, R.power, R.reach, 1.4);
     this.all.add(this.rookLight);
+    const B = WRECK_LOOK.brush;
+    this.brushLight = new THREE.PointLight(B.color, 0, B.reach, 1.6);
+    this.all.add(this.brushLight);
     void loadShade().then((g) => (this.model = g));
     const cv = document.createElement("canvas");
     cv.width = 192;
@@ -180,11 +189,24 @@ export class Run1Fx {
       this.all.add(s);
       this.flicks.push({ s, at: time });
     }
+    // A light pushed home brushing past a stone: a faint spark on the stone, and its face lit a moment.
+    const B = WRECK_LOOK.brush;
+    if (r.brushed && r.brushed.tick !== this.lastBrush) {
+      this.lastBrush = r.brushed.tick;
+      const s = this.glow(B.color, B.size, B.opacity);
+      s.position.set(W(r.brushed.x), B.h, Z(r.brushed.y));
+      this.all.add(s);
+      this.flicks.push({ s, at: time, sec: B.sec, size: B.size, peak: B.opacity });
+      this.brushLight.position.set(W(r.brushed.x), B.h + 0.4, Z(r.brushed.y));
+      this.brushAt = time;
+    }
+    const bk = (time - this.brushAt) / B.sec;
+    this.brushLight.intensity = bk >= 0 && bk < 1 ? B.power * (1 - bk) : 0;
     this.flicks = this.flicks.filter((p) => {
-      const k = (time - p.at) / WRECK_LOOK.snuff.sec;
+      const k = (time - p.at) / (p.sec ?? WRECK_LOOK.snuff.sec);
       if (k >= 1) return void this.all.remove(p.s), false;
-      (p.s.material as THREE.SpriteMaterial).opacity = 0.9 * (1 - k) * (1 - k);
-      p.s.scale.setScalar(WRECK_LOOK.snuff.size * (1 - 0.7 * k));
+      (p.s.material as THREE.SpriteMaterial).opacity = (p.peak ?? 0.9) * (1 - k) * (1 - k);
+      p.s.scale.setScalar((p.size ?? WRECK_LOOK.snuff.size) * (1 - 0.7 * k));
       return true;
     });
     // The lamps coming in.

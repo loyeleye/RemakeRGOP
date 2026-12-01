@@ -404,8 +404,12 @@ export class Game {
    * 0 (every other game): a push moves a light only along its line, as ever.
    */
   pushHome = 0;
-  /** The lights a push has sent home (pushHome), on their way to the brazier. */
-  private homing = new Set<number>();
+  /** A light sent home bends from the push's heading onto the brazier over about this many tiles, an arc, not a turn at a wall. */
+  homeBend = 3;
+  /** The lights a push has sent home (pushHome), on their way to the brazier: the push's heading, and tiles gone since. */
+  private homing = new Map<number, { h: Pt; n: number }>();
+  /** This tick's stones a light sent home brushed past on its way (run 1 shows a spark there, so he learns they are there). */
+  brushes: { tick: number; wisp: number; x: number; y: number }[] = [];
   /**
    * Holding two at once (the flashback's trial, Ladi 30 Nov: "she can hold up to 2 pulls simultaneously"): a player id
    * to a second wisp, touched on each tick she touches her staff's own, as a normal pull from where she stands. Set by
@@ -596,6 +600,7 @@ export class Game {
     this.tick++;
     this.banks = [];
     this.bankStops = [];
+    this.brushes = [];
     for (const w of this.wisps) w.pullers = [];
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
@@ -1017,13 +1022,10 @@ export class Game {
       return;
     }
     w.skate = null;
-    const home = this.homing.has(w.id) && samePt(w.target, this.board.center);
-    let mv = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
-    if (!mv && home) {
-      // Sent home and something is in the way: it goes round it.
-      const g = this.glanceHome(w);
-      if (g) mv = { step: g, bounce: null };
-    }
+    // Sent home by a push (run 1): it arcs in to the fire, round anything in its way.
+    const hm = samePt(w.target, this.board.center) ? this.homing.get(w.id) : undefined;
+    const home = hm && this.stepHome(w, hm);
+    const mv = hm ? (home ? { step: home, bounce: null } : null) : wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
     if (!mv) {
       w.target = null;
       return;
@@ -1349,13 +1351,27 @@ export class Game {
     return cos >= Math.cos((deg * Math.PI) / 180) - 1e-9;
   }
 
-  /** A light sent home that meets something in its way: the open step next to it that brings it nearest the brazier, if any is nearer. */
-  private glanceHome(w: Wisp): [number, number] | null {
-    const c = this.board.center, d = (x: number, y: number) => Math.hypot(x - c.x, y - c.y);
-    let best: [number, number] | null = null, bd = d(w.pos.x, w.pos.y);
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-      const n = d(w.pos.x + dx, w.pos.y + dy);
-      if (n < bd - 1e-9 && this.board.canStep(w.pos, dx, dy, Mover.Wisp)) (best = [dx, dy]), (bd = n);
+  /**
+   * A light sent home: its step this tick. Its way bends from the push's heading onto the brazier over homeBend
+   * tiles; it takes the open step nearest that way that still brings it nearer the fire. Where the step it wanted
+   * is shut by a stone, it brushes past it (brushes). Null: nowhere nearer is open.
+   */
+  private stepHome(w: Wisp, hm: { h: Pt; n: number }): [number, number] | null {
+    const c = this.board.center, b = this.board, fx = c.x - w.pos.x, fy = c.y - w.pos.y, fl = Math.hypot(fx, fy);
+    const hl = Math.hypot(hm.h.x, hm.h.y) || 1, a = Math.min(1, (hm.n + 1) / Math.max(1, this.homeBend));
+    const vx = ((1 - a) * hm.h.x) / hl + (a * fx) / fl, vy = ((1 - a) * hm.h.y) / hl + (a * fy) / fl, vl = Math.hypot(vx, vy) || 1;
+    let best: [number, number] | null = null, bc = -2, want: Pt | null = null, wc = -2;
+    for (const d of DIRS) {
+      const cos = (d.x * vx + d.y * vy) / (Math.hypot(d.x, d.y) * vl);
+      if (cos > wc + 1e-9) (wc = cos), (want = d);
+      if (Math.hypot(fx - d.x, fy - d.y) >= fl - 1e-9 || !b.canStep(w.pos, d.x, d.y, Mover.Wisp)) continue;
+      if (cos > bc + 1e-9) (bc = cos), (best = [d.x, d.y]);
+    }
+    if (!best) return null;
+    hm.n++;
+    if (want && (want.x !== best[0] || want.y !== best[1]) && !b.canStep(w.pos, want.x, want.y, Mover.Wisp)) {
+      const stone = [pt(w.pos.x + want.x, w.pos.y + want.y), pt(w.pos.x + want.x, w.pos.y), pt(w.pos.x, w.pos.y + want.y)].find((q) => !b.passable(q, Mover.Wisp));
+      if (stone) this.brushes.push({ tick: this.tick, wisp: w.id, x: stone.x, y: stone.y });
     }
     return best;
   }
@@ -1402,10 +1418,11 @@ export class Game {
     // wisp doesn't move for one staff either; a second puller joining moves it (above).
     w.target = (off.x === 0 && off.y === 0) || (this.heavy.has(w.id) && p.mode === "pull") || this.rooted.has(w.id) || this.away.has(w.id) ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
     // Once it is on its way home, a push that still has it going forward (not back) keeps it so as it goes round things.
-    const was = this.homing.delete(w.id);
+    const was = this.homing.get(w.id);
+    this.homing.delete(w.id);
     if (w.target && p.mode === "push" && this.pushHome > 0 && this.aimedHome(w.pos, off, was ? 90 : this.pushHome)) {
       w.target = { ...this.board.center };
-      this.homing.add(w.id);
+      this.homing.set(w.id, { h: off, n: was?.n ?? 0 });
     }
     w.holder = p.id;
     w.grip = Grip.Held;

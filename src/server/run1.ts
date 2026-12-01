@@ -44,6 +44,8 @@ export class Run1Room {
   private allField: Pt[] = [];
   /** Things that happened, for the view's sounds and looks: the last snuff (tick, where), the last mark lost, the last catch of the fire. */
   private snuffed: { tick: number; x: number; y: number } | null = null;
+  /** The last stone a light pushed home brushed past (Game.brushes): the view sparks it. */
+  private brushed: { tick: number; x: number; y: number } | null = null;
   private marked = -1;
   private lastBanks = 0;
   /** The dark closing over him (the tick), and how many rounds he has lost. */
@@ -115,6 +117,7 @@ export class Run1Room {
     this.game.respawnPause = RUN1.respawnPause;
     this.game.pullReach = RUN1.pullReach;
     this.game.pushHome = RUN1.pushHome;
+    this.game.homeBend = RUN1.homeBend;
     const c = this.game.board.center, rook = this.rook();
     rook.pos = rook.prev = pt(c.x + RUN1.rook[0], c.y + RUN1.rook[1]);
     rook.run = false;
@@ -129,6 +132,7 @@ export class Run1Room {
     this.nextShade = 0;
     for (let i = 0; i < RUN1.shades.start; i++) this.addShade(RUN1.shades.still);
     this.snuffed = null;
+    this.brushed = null;
     this.marked = -1;
     this.lastBanks = 0;
     this.closing = -1;
@@ -153,6 +157,8 @@ export class Run1Room {
       if (cmd) g.command(ROOK_ID, cmd);
     }
     g.step();
+    const br = g.brushes.at(-1);
+    if (br) this.brushed = { tick: br.tick, x: br.x, y: br.y };
     const banks = g.scores[0]!;
     if (banks > this.lastBanks) {
       this.lastBanks = banks;
@@ -358,6 +364,7 @@ export class Run1Room {
       shades: this.up().map((s) => ({ id: s.id, x: s.x, y: s.y, on: s.on })),
       near,
       ...(this.snuffed ? { snuffed: this.snuffed } : {}),
+      ...(this.brushed ? { brushed: this.brushed } : {}),
       ...(this.marked >= 0 ? { marked: this.marked } : {}),
       ...(this.closing >= 0 ? { closing: this.closing } : {}),
       tries: this.tries,
