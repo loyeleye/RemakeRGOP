@@ -51,3 +51,6 @@ vulnerability shown. R32 and R33: the wreck lands, not the city; the fire as a d
 ## Open for the build
 - Whether its turn is slow enough for an open-and-strike from behind (the run 4 numbers).
 - The win changes from "bank 12" to "drive it off"; the bank count before it comes may need a dial for fuel.
+
+## Ladi's call [L, 1 Dec 11:34 AM card: "Yes, build it"]
+Build v5: the win is driving it off, not banking 12. Brief sent to the build the same minute.
