@@ -48,50 +48,65 @@ export const RUN5 = {
   /** The round going: this long black before it starts again; the end: this quiet before the next piece (s, the build's). */
   closeSec: 2.2,
   endSec: 3,
+  /**
+   * Her impatience (v4): the first time he goes the long way round, by the footbridge, on the first round only. She turns to
+   * watch him; `dots` ticks in, one "..." bubble; she watches till he is back over the bridge or `watch` ticks have gone,
+   * then looks back at the dark. At the "...", Fen looks at her for `fen[0]` ticks, then at Rook for `fen[1]`. The build's.
+   */
+  impatience: { dots: 3, watch: 30, fen: [2, 3] as const },
 };
 
-/** The maps thread's rows, translated for the engine: the road and paving as pale flags (":"), the scrub as plain ground ("."), the wall stubs, rubble and milestone solid ("#"), Rook's start ("1"); its wisp spots ("w") are open ground, kept in RUN5_SPOTS. */
+/**
+ * The maps thread's rows (wayside-fire.json, runs v4, 1 Dec: the stream and the footbridge), translated for the engine: the
+ * road and paving as pale flags (":"), the scrub as plain ground ("."), the stream as water ("~", the water law: no light
+ * carries a wisp over it and nobody walks it), the footbridge as flags (":"), the wall stubs, rubble and milestone solid
+ * ("#"), Rook's start ("1"); its wisp spots ("w") are open ground, kept in RUN5_SPOTS. Two columns of scrub added on the
+ * east, so the brazier stays the board's middle.
+ */
 export const RUN5_ROWS = [
-  "............:::::........................",
-  "............:::::.................#......",
-  "............:::::........................",
-  ".............:::::.......................",
-  ".............:::::.......................",
-  ".............:::::.......................",
-  ".............:::::.......................",
-  ".............:::::.........#.........#...",
-  ".............:::::.......................",
-  ".....#......#.:::::......#...#...........",
-  "..............:::::......................",
-  ".#............::::::::##.................",
-  "..............::::::::::##...............",
-  "..............:::::::::::#...............",
-  "..............:::::::::::#...............",
-  "..............:::::BBB::::...............",
-  "..............::::1BBB::::...............",
-  "..............:::::BBB:::#...............",
-  "..............:::::::::::#...............",
-  ".............::::::::::::#...............",
-  ".............:::::::::::#................",
-  "..........#..:::::.:::#..................",
-  ".............:::::.......................",
-  ".............:::::....#..................",
-  ".............:::::.......................",
-  "............:::::........................",
-  "............:::::........................",
-  "....#.......:::::........................",
-  "............:::::........................",
-  "............:::::........................",
-  "...........:::::.........................",
-  "...........:::::.............#...........",
-  "...........:::::.........................",
+  "............:::::...........~~~..........",
+  "............:::::...........~~~...#......",
+  "............:::::...........~~~..........",
+  ".............:::::...........~~~.........",
+  ".............:::::...........~~~.........",
+  ".............:::::...........~~~.........",
+  ".............:::::...........~~~.........",
+  ".............:::::.........#.~~~.....#...",
+  ".............:::::...........~~~.........",
+  ".....#......#.:::::......#...~~~.........",
+  "..............:::::..........~~~.........",
+  ".#.......#....::::::::##.....~~~.........",
+  "..............::::::::::##...~~~.........",
+  "..............:::::::::::#...~~~.........",
+  "..............:::::::::::#...~~~.........",
+  "..............:::::BBB::::...~~~.........",
+  "..............::::1BBB::::...~~~.........",
+  "..............:::::BBB:::#...~~~.........",
+  "..............:::::::::::#..~~~..........",
+  ".............::::::::::::#..~~~..........",
+  ".............:::::::::::#...~~~..........",
+  "..........#..:::::.:::#.....~~~..........",
+  ".............:::::..........~~~..........",
+  ".............:::::....#....~~~...........",
+  ".............:::::.........~~~...........",
+  "............:::::....#.....~~~...........",
+  "............:::::..........~~~...........",
+  "....#.......:::::..........~~~...........",
+  "............:::::..........~~~...........",
+  "............:::::..........:::...........",
+  "...........:::::...........:::...........",
+  "...........:::::...........~~~...........",
+  "...........:::::...........~~~...........",
 ];
 
-/** The maps thread's twenty wisp spots (board tiles from the brazier). */
+/** The maps thread's twenty wisp spots (board tiles from the brazier): ten on the near bank, then ten over the stream. */
 export const RUN5_SPOTS: readonly [number, number][] = [
-  [-10, -12], [-1, 9], [1, -9], [-13, 9], [-9, 3], [-10, -7], [5, -5], [-17, 12], [-15, -9], [6, 3],
-  [8, 6], [-17, -1], [3, 14], [5, 8], [16, -6], [13, 11], [14, 1], [16, -13], [16, 9], [13, 6],
+  [-14, -8], [-10, 9], [-14, 9], [-8, -5], [-14, -3], [-17, 6], [-19, 4], [-14, 2], [-19, -11], [7, -5],
+  [16, -3], [14, -5], [15, -8], [12, -14], [17, 1], [15, 9], [16, -12], [13, 6], [17, 5], [14, 3],
 ];
+
+/** The footbridge (tiles from the brazier): the one way over the stream, a long walk from the fire. */
+export const RUN5_BRIDGE: readonly [number, number][] = [[7, 13], [8, 13], [9, 13], [7, 14], [8, 14], [9, 14]];
 
 /** The half-width of the lit ground after `tick` ticks of the glass. */
 export function duskHalf(tick: number, R = RUN5) {
@@ -139,6 +154,15 @@ export const RUN6 = {
   fen: { near: 4, speed: 0.5 },
   /** Her save: she steps in for the boy, this long, before the fire goes (ticks, the build's). */
   saveTicks: 4,
+  /**
+   * Her one pull over the water (v4, R35): on the first round only, before the offspring is heard. She stands (`standup`
+   * ticks) and takes her glove off (`gloveoff`), pulls the light straight over the stream at `speed` tiles a tick until it
+   * is on the rim (it banks), pulls her glove on (`gloveon`) and sits (`sitdown`): the cast thread's clips, in ticks. It
+   * starts only if the light can be on the rim before the warning. Fen stares at her hand `stare` ticks, holds his own out
+   * over the water `reach` ticks, then goes back to carrying. His steps toward the arch count once he is `toward` tiles
+   * nearer it than where he started. All the build's.
+   */
+  sun: { standup: 2, gloveoff: 2, speed: 2, gloveon: 3, sitdown: 2, stare: 3, reach: 4, toward: 3 },
   rook: [1, -2] as const,
   solenne: [2.4, 2.4] as const,
   fen0: [-2, -1.5] as const,
@@ -215,6 +239,8 @@ export const RUN6_PLACE = {
   /** The dark zones, [x0, y0, x1, y1]: exit A's ledge, exit B's breach, the far bank's south-west corner. */
   zones: [[-16, -11, -10, -7], [3, 19, 7, 21], [-23, 15, -17, 20]] as [number, number, number, number][],
   fenPatch: [-15, -4, -10, 0] as [number, number, number, number],
+  /** The fallen arch: the dry way over, where the stream meets the south channel (the gap in the rows, the build's reading). */
+  arch: [-6, 11] as [number, number],
   fenRoute: [[-12, -2], [-9, -1], [-5, 0], [-2, 0]] as [number, number][],
 };
 

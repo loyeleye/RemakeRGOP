@@ -19,6 +19,10 @@ export const WAYSIDE_LOOK = {
   sky: { start: 0.95, end: 0.22 },
   /** His glow with the shard open: about the pool's reach; covered, none. */
   shard: { power: 3.2, color: "#ffe2b0", h: 1.6, beyond: 1.5 },
+  /** Run 6, her sunlight: the gold of her beam over the water. */
+  sun: { color: "#ffc23a" },
+  /** The low stone they sit on at the fire: thigh height at Rook's scale, and its radius. */
+  seat: { h: 0.5, r: 0.38, color: "#6d6457" },
 };
 
 const MAX_LIGHTS = 8;

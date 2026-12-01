@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
-import { RUN5, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
-import { Run5Room, Run6Room } from "../src/server/wayside.js";
+import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
+import { Run5Room, Run6Room, overWater } from "../src/server/wayside.js";
 
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
@@ -192,5 +192,137 @@ describe("the wayside fires: a pull a stone stops", () => {
     } finally {
       RUN6.offspring.at = 40;
     }
+  });
+});
+
+describe("run 6, v4: her one pull over the water", () => {
+  const room6 = (seed: number) => {
+    const r = new Run6Room({ every: () => () => {} }, () => seed);
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    return r;
+  };
+  // Rook on the near bank, a light over the stream within his reach, the rest far off on the near side.
+  const stage = (r: Run6Room) => {
+    const g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
+    for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
+    me.pos = me.prev = { x: c.x - 14, y: c.y };
+    w.pos = w.prev = { x: c.x - 20, y: c.y };
+    w.target = null;
+    g.command(me.id, { action: { kind: "staff", wisp: w.id } });
+    return { g, w };
+  };
+
+  it("his pull at a far-bank light stops at the bank; she pulls it over the water to the fire, where it banks; Fen stares, then holds his hand out", () => {
+    const r = room6(8);
+    const { g, w } = stage(r);
+    const acts = new Set<string>();
+    for (let i = 0; i < 30 && !g.scores[0]; i++) {
+      r.onTick();
+      for (const a of r.waysideView().acts ?? []) acts.add(`${a.id}:${a.act}`);
+      if (r.state.sun && r.state.sun.banked < 0) expect(r.botView().wisps.find((q) => q.id === w.id)?.flying).toBe(true);
+    }
+    expect(r.state.sun?.wisp).toBe(w.id);
+    expect(g.scores[0]).toBe(1);
+    expect(g.tick).toBeLessThan(RUN6.offspring.at - RUN6.offspring.heard);
+    for (let i = 0; i < 6; i++) {
+      r.onTick();
+      for (const a of r.waysideView().acts ?? []) acts.add(`${a.id}:${a.act}`);
+    }
+    for (const a of ["2:standup", "2:gloveoff", "2:sunpull", "2:gloveon", "2:sitdown", "3:stare", "3:reach"]) expect(acts.has(a), a).toBe(true);
+    expect(r.waysideView().acts?.find((a) => a.id === 2)?.act).toBe("sit");
+  });
+
+  it("or: he goes for a light over the stream and the water law walks him toward the arch; she pulls it before he gets there", () => {
+    const r = room6(12), g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
+    for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
+    w.pos = w.prev = { x: c.x - 16, y: c.y + 9 };
+    g.command(me.id, { action: { kind: "staff", wisp: w.id } });
+    for (let i = 0; i < 20 && !r.state.sun; i++) r.onTick();
+    expect(r.state.sun?.wisp).toBe(w.id);
+  });
+
+  it("once in the run: not again that round, and never on a retry", () => {
+    const r = room6(9);
+    stage(r);
+    for (let i = 0; i < 20; i++) r.onTick();
+    expect(r.state.sunSpent).toBe(true);
+    const first = r.state.sun!.at;
+    stage(r);
+    for (let i = 0; i < 5; i++) r.onTick();
+    expect(r.state.sun!.at).toBe(first);
+    r.debug("restart");
+    stage(r);
+    for (let i = 0; i < 20; i++) r.onTick();
+    expect(r.state.sun).toBeNull();
+  });
+
+  it("too late to land before the offspring is heard: no beat that round", () => {
+    const r = room6(10), g = r.state.game, c = g.board.center;
+    for (const o of g.wisps) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
+    for (let i = 0; i < 28; i++) r.onTick();
+    stage(r);
+    for (let i = 0; i < 10; i++) r.onTick();
+    expect(r.state.sun).toBeNull();
+  });
+});
+
+describe("run 5, v4: the stream, and her impatience", () => {
+  const room5 = (seed: number, said: string[] = []) => {
+    const r = new Run5Room({ every: () => () => {} }, () => seed);
+    r.connect((m) => {
+      if (m.t === "say") for (const l of m.lines) said.push(`${l.who}:${l.text}:${l.thought ? "thought" : ""}`);
+    }).message(JSON.stringify({ t: "hello" }));
+    return r;
+  };
+
+  it("half the spots are over the stream, the footbridge is the one way over, and a pull across the water walks him round (the water law)", () => {
+    const r = room5(1), g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
+    expect(RUN5_SPOTS.filter(([x, y]) => overWater(g.board, { x: c.x + x, y: c.y + y })).length).toBe(10);
+    for (const [x, y] of RUN5_BRIDGE) expect(g.board.passable({ x: c.x + x, y: c.y + y }, Mover.Walker)).toBe(true);
+    expect(g.board.tile({ x: c.x + 10, y: c.y })).toBe(Tile.Water);
+    for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x - 14, y: c.y - 8 };
+    me.pos = me.prev = { x: c.x + 8, y: c.y - 1 };
+    w.pos = w.prev = { x: c.x + 14, y: c.y - 1 };
+    w.target = null;
+    g.command(me.id, { action: { kind: "staff", wisp: w.id } });
+    for (let t = 0; t < 6; t++) r.onTick();
+    // He sets off south for the footbridge, and the light stays over the water.
+    expect(me.pos.y).toBeGreaterThan(c.y + 1);
+    expect(overWater(g.board, w.pos)).toBe(true);
+  });
+
+  it("the first time he goes over the footbridge she watches him, one \"...\", Fen looks from her to him; never on a retry", () => {
+    const said: string[] = [];
+    const r = room5(2, said), g = r.state.game, c = g.board.center, me = g.players[0]!;
+    const [bx, by] = RUN5_BRIDGE[0]!;
+    me.pos = me.prev = { x: c.x + bx, y: c.y + by };
+    r.onTick();
+    expect(r.state.imp?.at).toBe(g.tick);
+    const looks: string[] = [];
+    for (let i = 0; i < RUN5.impatience.dots + 6; i++) {
+      r.onTick();
+      const v = r.waysideView(), sol = v.looks.find((l) => l.id === 2)!, fen = v.looks.find((l) => l.id === 3)!;
+      expect([sol.x, sol.y]).toEqual([me.pos.x, me.pos.y]);
+      const s = g.players.find((p) => p.id === 2)!.pos;
+      looks.push(fen.x === s.x && fen.y === s.y ? "her" : fen.x === me.pos.x && fen.y === me.pos.y ? "him" : "light");
+    }
+    expect(said).toEqual(["Solenne:...:thought"]);
+    expect(looks.indexOf("her")).toBeGreaterThanOrEqual(0);
+    expect(looks.lastIndexOf("him")).toBeGreaterThan(looks.indexOf("her"));
+    // Back over the bridge to the near bank: she looks back at the dark (east), not at him.
+    me.pos = me.prev = { x: c.x + 14, y: c.y + 13 };
+    r.onTick();
+    me.pos = me.prev = { x: c.x + 4, y: c.y + 13 };
+    r.onTick();
+    expect(r.state.imp?.done).toBeGreaterThan(0);
+    const s = g.players.find((p) => p.id === 2)!.pos;
+    expect(r.waysideView().looks.find((l) => l.id === 2)).toEqual({ id: 2, x: s.x + 6, y: s.y });
+    // A retry: over the bridge again, nothing.
+    r.debug("restart");
+    const g2 = r.state.game, me2 = g2.players[0]!;
+    me2.pos = me2.prev = { x: c.x + bx, y: c.y + by };
+    for (let i = 0; i < 6; i++) r.onTick();
+    expect(r.state.imp).toBeNull();
+    expect(said.length).toBe(1);
   });
 });

@@ -17,11 +17,11 @@
 // Either run: the glass running out, his warmth, or (run 6) it reaching him or the boy, costs the fire and
 // starts the round again. Nothing here is ruled.
 
-import { DIRS, Mover, pt, type Board, type Pt } from "../engine/board.js";
+import { DIRS, Mover, Tile, pt, type Board, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, type Command, type GameSnapshot, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
-import { RUN5, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
+import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 
@@ -55,7 +55,8 @@ export interface WaysideBotView {
   half: number;
   rook: Pt;
   fire: Pt;
-  wisps: { id: number; x: number; y: number; asleep: boolean; dim: boolean; held: boolean; carried: boolean }[];
+  /** `flying`: run 6, the light she is pulling over the water (nobody else can touch it). */
+  wisps: { id: number; x: number; y: number; asleep: boolean; dim: boolean; held: boolean; carried: boolean; flying?: true }[];
   shades: { x: number; y: number; on: boolean }[];
   /** Run 6: the offspring once it is in (board tiles, what it is after), and the boy. */
   it?: { x: number; y: number; after: string | null };
@@ -81,8 +82,12 @@ export const standIn: WaysideBot = (v) => {
     }
   }
   if (!v.shard) return { shard: true };
-  const w = v.wisps.filter((q) => !q.asleep && !q.carried).sort((a, b) => Math.hypot(a.x - me.pos.x, a.y - me.pos.y) - Math.hypot(b.x - me.pos.x, b.y - me.pos.y))[0];
+  // Run 5: the near bank first; a light over the stream is the long way round (see ferry).
+  const d = (q: { x: number; y: number }) => Math.hypot(q.x - me.pos.x, q.y - me.pos.y);
+  const open = v.wisps.filter((q) => !q.asleep && !q.carried && !q.flying).sort((a, b) => d(a) - d(b));
+  const w = open.find((q) => !overWater(g.board, q)) ?? open[0];
   if (!w) return { action: { kind: "walk", to: { x: c.x - 2, y: c.y } } };
+  if (overWater(g.board, w)) return ferry(g, me, w);
   // A push home can wedge a light in a corner of the wall stubs: then it goes to the rim and pulls it in.
   const st = stuck.get(g) ?? new Map<number, { x: number; y: number; n: number }>();
   stuck.set(g, st);
@@ -104,6 +109,86 @@ export const standIn: WaysideBot = (v) => {
   return { action: { kind: "walk", to }, toggleRun: !me.run };
 };
 const stuck = new WeakMap<Game, Map<number, { x: number; y: number; n: number }>>();
+
+/** Over the water from the fire: the straight line from the brazier to it crosses water. */
+export function overWater(b: Board, p: { x: number; y: number }) {
+  const c = b.center, n = Math.ceil(Math.hypot(p.x - c.x, p.y - c.y) * 3);
+  for (let i = 1; i < n; i++) if (b.tile(pt(Math.round(c.x + ((p.x - c.x) * i) / n), Math.round(c.y + ((p.y - c.y) * i) / n))) === Tile.Water) return true;
+  return false;
+}
+
+/**
+ * The stand-in's long way round, in legs: stand in line with the light (straight or diagonal), on dry ground nearer home,
+ * with no water between, and pull it beside him; then the next leg from there.
+ */
+function ferry(g: Game, me: Game["players"][number], w: { id: number; x: number; y: number }): Command {
+  const b = g.board, at = pt(w.x, w.y), stopped = g.bankStops.some((q) => q.wisp === w.id);
+  if (me.action.kind === "walk" || (!stopped && me.action.kind === "staff" && me.action.wisp === w.id && g.wisps[w.id]!.target)) return {};
+  const D = homeDist(b), k = (q: Pt) => q.y * b.width + q.x, R = g.pullReach;
+  let best: Pt | null = null, bd = D[k(at)]! - 1;
+  for (let dy = -R; dy <= R; dy++)
+    for (let dx = -R; dx <= R; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 2 || (dx !== 0 && dy !== 0 && Math.abs(dx) !== Math.abs(dy))) continue;
+      const q = pt(at.x + dx, at.y + dy);
+      if (!b.inside(q) || !b.passable(q, Mover.Walker) || D[k(q)]! >= bd || !dryRun(b, at, q)) continue;
+      (best = q), (bd = D[k(q)]!);
+    }
+  if (!best) return { action: { kind: "walk", to: homeWay(b, at)[1] ?? at }, toggleRun: !me.run };
+  if (me.pos.x === best.x && me.pos.y === best.y) return { action: { kind: "staff", wisp: w.id }, toggleMode: me.mode !== "pull" };
+  return { action: { kind: "walk", to: best }, toggleRun: !me.run };
+}
+
+/** Each tile's walk to the brazier's rim (breadth first; unreachable: a large number), by board. */
+function homeDist(b: Board): Int32Array {
+  const had = homeDists.get(b);
+  if (had) return had;
+  const D = new Int32Array(b.width * b.height).fill(1e6), queue: Pt[] = [];
+  for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (b.inBankZone(pt(x, y)) && b.passable(pt(x, y), Mover.Walker)) (D[y * b.width + x] = 0), queue.push(pt(x, y));
+  for (let i = 0; i < queue.length; i++) {
+    const q = queue[i]!;
+    for (const dd of DIRS.slice(0, 4)) {
+      const n = pt(q.x + dd.x, q.y + dd.y);
+      if (!b.inside(n) || !b.passable(n, Mover.Walker) || D[n.y * b.width + n.x]! <= D[q.y * b.width + q.x]! + 1) continue;
+      D[n.y * b.width + n.x] = D[q.y * b.width + q.x]! + 1;
+      queue.push(n);
+    }
+  }
+  homeDists.set(b, D);
+  return D;
+}
+const homeDists = new WeakMap<Board, Int32Array>();
+
+/** A light pulled from a to b steps diagonally, then straight: true if none of those steps is water or blocked. */
+function dryRun(b: Board, a: Pt, to: Pt) {
+  let x = a.x, y = a.y;
+  while (Math.abs(to.x - x) + Math.abs(to.y - y) > 1 && !(Math.abs(to.x - x) === 1 && Math.abs(to.y - y) === 1)) {
+    x += Math.sign(to.x - x);
+    y += Math.sign(to.y - y);
+    const q = pt(x, y);
+    if (b.tile(q) === Tile.Water || !b.passable(q, Mover.Wisp)) return false;
+  }
+  return true;
+}
+
+/** A walker's way from a tile to the brazier's rim (breadth first), the tile itself first. */
+function homeWay(b: Board, from: Pt): Pt[] {
+  const k = (q: Pt) => q.y * b.width + q.x, back = new Map<number, Pt | null>([[k(from), null]]), queue = [from];
+  while (queue.length) {
+    const q = queue.shift()!;
+    if (b.inBankZone(q)) {
+      const out: Pt[] = [];
+      for (let at: Pt | null = q; at; at = back.get(k(at)) ?? null) out.unshift(at);
+      return out;
+    }
+    for (const dd of DIRS.slice(0, 4)) {
+      const n = pt(q.x + dd.x, q.y + dd.y);
+      if (!b.inside(n) || back.has(k(n)) || !b.passable(n, Mover.Walker)) continue;
+      back.set(k(n), q);
+      queue.push(n);
+    }
+  }
+  return [from];
+}
 
 type Dials = typeof RUN5 | typeof RUN6;
 type Why = "glass" | "warmth" | "rook" | "fen";
@@ -145,6 +230,13 @@ export class WaysideRoom {
   private carry: number | null = null;
   private fenNext = 0;
   private saved = -1;
+  /** Run 6, her one pull over the water: when it started, the light, where it is in flight, when it banked; and whether the run has had it. */
+  private sun: { at: number; wisp: number; x: number; y: number; banked: number; far: Pt } | null = null;
+  private sunSpent = false;
+  private archStart = 0;
+  /** Run 5, her impatience: when she turned to watch his long walk, whether he has reached the far bank, and when it ended; and whether the run has had it. */
+  private imp: { at: number; far: boolean; done: number } | null = null;
+  private impSpent = false;
 
   chain = false;
   /** The stand-in bot plays Rook (the screenshot scripts, ?p2=auto:1). */
@@ -226,7 +318,12 @@ export class WaysideRoom {
 
   /** Only with the shard open, and never a sleeping light or the one the boy carries. */
   private canTouch(wisp: number) {
-    return this.shard && !this.asleep.has(wisp) && !this.game.away.has(wisp) && wisp !== this.carry;
+    return this.shard && !this.asleep.has(wisp) && !this.game.away.has(wisp) && wisp !== this.carry && !this.inFlight(wisp);
+  }
+
+  /** The light she is pulling over the water, until it is on the rim. */
+  private inFlight(wisp: number) {
+    return !!this.sun && this.sun.banked < 0 && this.sun.wisp === wisp;
   }
 
   /** A round from the start: the brazier dead, the glass full, his warmth whole, the shard open. */
@@ -251,7 +348,7 @@ export class WaysideRoom {
     g.pullReach = R.shard.reach;
     g.pushHome = R.pushHome;
     g.homeBend = R.homeBend;
-    g.waterLawHere = this.run === 6;
+    g.waterLawHere = true;
     g.blockTell = true;
     g.reachRule = (p, w) => p.id === ROOK_ID && this.canTouch(w.id) && Math.max(Math.abs(p.pos.x - w.pos.x), Math.abs(p.pos.y - w.pos.y)) <= this.R.shard.reach;
     const c = g.board.center;
@@ -263,6 +360,7 @@ export class WaysideRoom {
     put(ROOK_ID, R.rook);
     put(SOLENNE_ID, R.solenne);
     put(FEN_ID, this.run === 6 ? RUN6.fen0 : RUN5.fen);
+    this.archStart = this.archGap(this.rook().pos);
     this.reband();
     const taken = new Set<string>();
     for (const w of g.wisps) {
@@ -288,6 +386,8 @@ export class WaysideRoom {
     this.carry = null;
     this.fenNext = 0;
     this.saved = -1;
+    this.sun = null;
+    this.imp = null;
     this.shades = [];
     for (let i = 0; i < R.shades.count; i++) {
       if (this.run === 5) {
@@ -335,7 +435,8 @@ export class WaysideRoom {
     if (this.carry !== null && g.away.has(this.carry)) this.carry = null;
     this.reband();
     this.sleep();
-    if (this.run === 6) (this.fen(), this.offspring());
+    if (this.run === 5) this.impatience();
+    if (this.run === 6) (this.sunCheck(), this.sunStep(), this.fen(), this.offspring());
     this.hunt();
     const left = R.glass - g.tick;
     if (left === R.warn) this.warned = g.tick;
@@ -370,7 +471,7 @@ export class WaysideRoom {
       half: this.run === 5 ? duskHalf(g.tick) : -1,
       rook: { ...this.rook().pos } as Pt,
       fire: { ...c } as Pt,
-      wisps: this.live().map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, asleep: this.asleep.has(w.id), dim: (this.rest.get(w.id) ?? 0) > 0, held: w.holder !== null, carried: w.id === this.carry })),
+      wisps: this.live().map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, asleep: this.asleep.has(w.id), dim: (this.rest.get(w.id) ?? 0) > 0, held: w.holder !== null, carried: w.id === this.carry, ...(this.inFlight(w.id) ? { flying: true as const } : {}) })),
       shades: this.shades.map((s) => ({ x: s.x, y: s.y, on: s.on })),
       ...(it ? { it: { x: it.x, y: it.y, after: it.after } } : {}),
       fen: { ...this.player(FEN_ID).pos } as Pt,
@@ -508,10 +609,148 @@ export class WaysideRoom {
     return base;
   }
 
+  // ------------------------------------------------------------------ her impatience (run 5, v4)
+
+  /** On the footbridge (run 5). */
+  private onBridge(p: { x: number; y: number }) {
+    const c = this.game.board.center;
+    return RUN5_BRIDGE.some(([x, y]) => p.x === c.x + x && p.y === c.y + y);
+  }
+
+  /**
+   * The first round only: the first time he goes the long way round, by the footbridge, she turns to watch the whole walk,
+   * one "..." a moment in, and looks back at the dark when he is back over the bridge (or it has gone on long enough).
+   */
+  private impatience() {
+    const g = this.game, me = this.rook().pos, I = RUN5.impatience;
+    if (!this.imp) {
+      if (this.impSpent || this.tries > 0 || !this.onBridge(me)) return;
+      this.imp = { at: g.tick, far: false, done: -1 };
+      this.impSpent = true;
+      return;
+    }
+    const m = this.imp;
+    if (m.done >= 0) return;
+    const k = g.tick - m.at;
+    if (k === I.dots) this.lines.push({ who: "Solenne", text: "...", player: SOLENNE_ID, thought: true, quiet: true });
+    if (this.farBank(me) && !this.onBridge(me)) m.far = true;
+    if (k > I.dots && ((m.far && !this.farBank(me) && !this.onBridge(me)) || k >= I.watch)) m.done = g.tick;
+  }
+
+  /** Who looks where while she watches him: her eyes on him; at her "...", the boy's on her, then on him. */
+  private impLooks(): { id: number; x: number; y: number }[] {
+    const m = this.imp, g = this.game, I = RUN5.impatience;
+    if (!m || m.done >= 0) return [];
+    const me = this.rook().pos, sol = this.player(SOLENNE_ID).pos, k = g.tick - m.at - I.dots;
+    const out = [{ id: SOLENNE_ID, x: me.x, y: me.y }];
+    if (k >= 0 && k < I.fen[0]) out.push({ id: FEN_ID, x: sol.x, y: sol.y });
+    else if (k >= I.fen[0] && k < I.fen[0] + I.fen[1]) out.push({ id: FEN_ID, x: me.x, y: me.y });
+    return out;
+  }
+
+  // ------------------------------------------------------------------ her one pull over the water (run 6, v4)
+
+  /** How far a board tile is from the fallen arch. */
+  private archGap(p: { x: number; y: number }) {
+    const c = this.game.board.center, [ax, ay] = RUN6_PLACE.arch;
+    return Math.hypot(p.x - (c.x + ax), p.y - (c.y + ay));
+  }
+
+  /** Over the water from the fire: the straight line from the brazier to it crosses the stream. */
+  private farBank(p: { x: number; y: number }) {
+    return overWater(this.game.board, p);
+  }
+
+  /**
+   * The first round only, before the offspring is heard: his first pull at a far-bank light that stops at the bank, or
+   * his first steps toward the arch with a far-bank light the nearest to him. Then she pulls that light over the water.
+   */
+  private sunCheck() {
+    if (this.run !== 6 || this.sun || this.sunSpent || this.tries > 0 || this.it || this.closing >= 0) return;
+    const g = this.game, me = this.rook();
+    let w = g.bankStops.filter((q) => q.player === ROOK_ID).map((q) => g.wisps[q.wisp]!).find((q) => this.farBank(q.pos));
+    if (!w) {
+      const d = (q: { pos: Pt }) => Math.hypot(q.pos.x - me.pos.x, q.pos.y - me.pos.y);
+      // The light he is going for: the one his staff is on (the water law walks him round to it), else the nearest.
+      const aim = me.action.kind === "staff" ? g.wisps[me.action.wisp] : undefined;
+      const nearest = aim ?? this.live().filter((q) => !this.asleep.has(q.id) && q.id !== this.carry).sort((a, b) => d(a) - d(b))[0];
+      const gap = this.archGap(me.pos);
+      if (nearest && this.farBank(nearest.pos) && gap < this.archGap(me.prev) && gap <= this.archStart - RUN6.sun.toward) w = nearest;
+    }
+    if (w && this.sunFits(w.id)) this.startSun(w.id);
+  }
+
+  /** It can be on the rim before the offspring is heard: it must never be in the air once the offspring is coming. */
+  private sunFits(id: number) {
+    const g = this.game, c = g.board.center, w = g.wisps[id]!, O = RUN6.offspring, S = RUN6.sun;
+    const fly = Math.ceil(Math.max(0, Math.hypot(w.pos.x - c.x, w.pos.y - c.y) - 2) / S.speed);
+    return g.tick + S.standup + S.gloveoff + fly + 2 < O.at - O.heard;
+  }
+
+  private startSun(id: number) {
+    const g = this.game, w = g.wisps[id]!, me = this.rook();
+    if (me.action.kind === "staff" && me.action.wisp === id) me.action = { kind: "idle" };
+    w.holder = null;
+    w.target = null;
+    this.asleep.delete(id);
+    this.rest.delete(id);
+    // Something over the water for the boy to hold his hand out at: another far light, or where hers was.
+    const far = this.live().find((q) => q.id !== id && this.farBank(q.pos))?.pos ?? w.pos;
+    this.sun = { at: g.tick, wisp: id, x: w.pos.x, y: w.pos.y, banked: -1, far: { ...far } as Pt };
+    this.sunSpent = true;
+  }
+
+  /** Her light: it hangs while she stands, then comes straight over the water to the rim, where it banks like any other. */
+  private sunStep() {
+    const s = this.sun, g = this.game;
+    if (!s || s.banked >= 0) return;
+    if (g.banks.some((b) => b.wisp === s.wisp) || g.away.has(s.wisp)) return void (s.banked = g.tick);
+    const w = g.wisps[s.wisp]!, c = g.board.center;
+    w.holder = null;
+    w.target = null;
+    w.prev = w.pos;
+    if (g.board.inBankZone(w.pos) || g.tick - s.at < RUN6.sun.standup + RUN6.sun.gloveoff) return;
+    const dx = c.x - s.x, dy = c.y - s.y, d = Math.hypot(dx, dy) || 1, k = Math.min(RUN6.sun.speed, Math.max(0, d - 2)) / d;
+    s.x += dx * k;
+    s.y += dy * k;
+    let at = pt(Math.round(s.x), Math.round(s.y));
+    if (g.board.tile(at) === Tile.Brazier) at = pt(Math.round(c.x - (dx / d) * 2), Math.round(c.y - (dy / d) * 2));
+    w.pos = at;
+  }
+
+  /** The boy, while she pulls: staring at her hand, then his own held out over the water. */
+  private fenStill() {
+    const s = this.sun, S = RUN6.sun;
+    if (!s) return null;
+    const k = this.game.tick - s.at - S.standup - S.gloveoff;
+    return k < 0 ? null : k < S.stare ? "stare" : k < S.stare + S.reach ? "reach" : null;
+  }
+
+  /** What the two at the fire are doing, for their clips. */
+  private acts(): { id: number; act: string }[] {
+    const g = this.game, s = this.sun, S = RUN6.sun, out: { id: number; act: string }[] = [];
+    if (this.saved < 0) {
+      const k = s ? g.tick - s.at : -1;
+      const b = s && s.banked >= 0 ? g.tick - s.banked : -1;
+      out.push({ id: SOLENNE_ID, act: !s ? "sit" : k < S.standup ? "standup" : k < S.standup + S.gloveoff ? "gloveoff" : b < 0 ? "sunpull" : b < S.gloveon ? "gloveon" : b < S.gloveon + S.sitdown ? "sitdown" : "sit" });
+    }
+    if (this.run === 5) out.push({ id: FEN_ID, act: "sit" });
+    const f = this.fenStill();
+    if (f) out.push({ id: FEN_ID, act: f });
+    return out;
+  }
+
+  /** The debug menu: her pull now, at the nearest far-bank light, whatever the window. */
+  private sunNow() {
+    const me = this.rook().pos, d = (q: { pos: Pt }) => Math.hypot(q.pos.x - me.x, q.pos.y - me.y);
+    const w = this.live().filter((q) => !this.asleep.has(q.id) && q.id !== this.carry && this.farBank(q.pos)).sort((a, b) => d(a) - d(b))[0];
+    if (w && !this.sun) this.startSun(w.id);
+  }
+
   /** Fen, by himself: to his patch in the reeds, the nearest lit loose light within reach of him there, and carry it to the fire's west rim, slowly. */
   private fen() {
     const g = this.game, F = RUN6.fen, P = RUN6_PLACE, c = g.board.center, me = this.player(FEN_ID);
-    if (g.tick < this.fenNext) return;
+    if (g.tick < this.fenNext || this.fenStill()) return;
     this.fenNext = g.tick + Math.max(1, Math.round(1 / F.speed));
     const at = (x: number, y: number) => pt(c.x + x, c.y + y);
     let to: Pt;
@@ -519,7 +758,7 @@ export class WaysideRoom {
       const end = P.fenRoute[P.fenRoute.length - 1]!;
       to = at(end[0], end[1]);
     } else {
-      const free = this.live().filter((w) => !this.asleep.has(w.id) && w.holder === null && w.target === null && !(this.it?.after === String(w.id)) && Math.hypot(w.pos.x - me.pos.x, w.pos.y - me.pos.y) <= F.near);
+      const free = this.live().filter((w) => !this.asleep.has(w.id) && w.holder === null && w.target === null && !(this.it?.after === String(w.id)) && !this.inFlight(w.id) && Math.hypot(w.pos.x - me.pos.x, w.pos.y - me.pos.y) <= F.near);
       const w = free.sort((a, b) => Math.hypot(a.pos.x - me.pos.x, a.pos.y - me.pos.y) - Math.hypot(b.pos.x - me.pos.x, b.pos.y - me.pos.y))[0];
       if (w && Math.max(Math.abs(w.pos.x - me.pos.x), Math.abs(w.pos.y - me.pos.y)) <= 1) {
         this.carry = w.id;
@@ -545,7 +784,7 @@ export class WaysideRoom {
     const g = this.game, it = this.it!, me = this.rook().pos, c = g.board.center, O = RUN6.offspring;
     if (this.shard) return { key: "rook", at: me };
     const food: { key: string; at: { x: number; y: number } }[] = [];
-    for (const w of this.live()) if (!this.asleep.has(w.id)) food.push({ key: w.id === this.carry ? "fen" : String(w.id), at: w.pos });
+    for (const w of this.live()) if (!this.asleep.has(w.id) && !this.inFlight(w.id)) food.push({ key: w.id === this.carry ? "fen" : String(w.id), at: w.pos });
     if (g.scores[0]! > 0 && g.tick - this.fed < O.flare) food.push({ key: "brazier", at: c });
     if (!food.length) return null;
     const gap = (f: (typeof food)[number]) => Math.hypot(f.at.x - it.x, f.at.y - it.y) - (f.key === "brazier" ? O.reachBrazier : 0);
@@ -715,12 +954,14 @@ export class WaysideRoom {
   }
 
   /** The debug menu's actions. "come" (run 6) brings the offspring in now. */
-  debug(cmd: "restart" | "win" | "lose" | "come") {
+  debug(cmd: "restart" | "win" | "lose" | "come" | "sun") {
     if (cmd === "restart") (this.tries++, this.round());
     else if (cmd === "win") {
       this.game.scores[0] = this.R.banks;
       this.full();
     } else if (cmd === "lose" && this.playing()) this.lose("glass");
+    else if (cmd === "sun" && this.run === 6 && this.playing()) this.sunNow();
+    else if (cmd === "sun" && this.run === 5 && this.playing() && !this.imp) (this.imp = { at: this.game.tick, far: false, done: -1 }), (this.impSpent = true);
     else if (cmd === "come" && this.run === 6 && !this.it && this.playing()) {
       const c = this.game.board.center, ex = RUN6_PLACE.exits[this.exit];
       this.it = { x: c.x + ex[0], y: c.y + ex[1], face: 0, after: null, eat: -1, eaten: 0 };
@@ -787,7 +1028,7 @@ export class WaysideRoom {
     const fen = this.player(FEN_ID).pos, sol = this.player(SOLENNE_ID).pos;
     const lit = this.live().filter((w) => !this.asleep.has(w.id) && w.id !== this.carry);
     const nearest = lit.sort((a, b) => Math.hypot(a.pos.x - fen.x, a.pos.y - fen.y) - Math.hypot(b.pos.x - fen.x, b.pos.y - fen.y))[0];
-    const it = this.it, ex = RUN6_PLACE.exits[this.exit];
+    const it = this.it, ex = RUN6_PLACE.exits[this.exit], sun = this.sun, fenAt = this.fenStill();
     return {
       run: this.run,
       left: Math.max(0, R.glass - g.tick),
@@ -803,7 +1044,12 @@ export class WaysideRoom {
       glow: R.glow,
       asleep: [...this.asleep],
       looks: [
+        // Her impatience first: the view takes the first look it finds for each of them.
+        ...this.impLooks(),
         ...(this.run === 5 && nearest ? [{ id: FEN_ID, x: nearest.pos.x, y: nearest.pos.y }] : []),
+        // Her pull: she watches the light, then the fire, never him; the boy stares at her hand, then at a light over the water.
+        ...(fenAt === "stare" ? [{ id: FEN_ID, x: sol.x, y: sol.y }] : fenAt === "reach" && sun ? [{ id: FEN_ID, x: sun.far.x, y: sun.far.y }] : []),
+        sun && sun.banked < 0 ? { id: SOLENNE_ID, x: g.wisps[sun.wisp]!.pos.x, y: g.wisps[sun.wisp]!.pos.y } : sun && g.tick - sun.banked < RUN6.sun.gloveon + RUN6.sun.sitdown ? { id: SOLENNE_ID, x: c.x, y: c.y } :
         this.run === 5 ? { id: SOLENNE_ID, x: sol.x + 6, y: sol.y } : it && this.saved >= 0 ? { id: SOLENNE_ID, x: it.x, y: it.y } : { id: SOLENNE_ID, x: fen.x, y: fen.y },
         ...(this.end ? [{ id: FEN_ID, x: c.x, y: c.y }] : []),
       ],
@@ -816,6 +1062,8 @@ export class WaysideRoom {
       ...(it ? { it: { x: it.x, y: it.y, face: it.face, size: O.size, after: it.after, ...(it.eat >= 0 ? { eating: true as const } : {}) } } : {}),
       ...(this.carry !== null ? { carry: this.carry } : {}),
       ...(this.saved >= 0 ? { saved: this.saved } : {}),
+      acts: this.acts(),
+      ...(sun && sun.banked < 0 && g.tick - sun.at >= RUN6.sun.standup + RUN6.sun.gloveoff ? { sun: { by: SOLENNE_ID, wisp: sun.wisp } } : {}),
     };
   }
 
@@ -845,7 +1093,7 @@ export class WaysideRoom {
 
   /** For tests and bots. */
   get state() {
-    return { game: this.game, warmth: this.warmth, shades: this.shades, tries: this.tries, end: this.end, closing: this.closing, why: this.why, shard: this.shard, asleep: this.asleep, half: this.run === 5 ? duskHalf(this.game.tick) : -1, fire: run5Fire(this.game.scores[0]!, this.R), it: this.it, exit: this.exit, carry: this.carry, saved: this.saved, fen: this.player(FEN_ID).pos };
+    return { game: this.game, warmth: this.warmth, shades: this.shades, tries: this.tries, end: this.end, closing: this.closing, why: this.why, shard: this.shard, asleep: this.asleep, half: this.run === 5 ? duskHalf(this.game.tick) : -1, fire: run5Fire(this.game.scores[0]!, this.R), it: this.it, exit: this.exit, carry: this.carry, saved: this.saved, fen: this.player(FEN_ID).pos, sun: this.sun, sunSpent: this.sunSpent, imp: this.imp, impSpent: this.impSpent };
   }
 }
 

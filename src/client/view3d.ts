@@ -1008,6 +1008,8 @@ interface PlayerRig {
   guild: Guild;
   /** The story character this player is, if they have a model of their own. */
   cast: string | null;
+  /** The stone they sit on at a wayside fire. */
+  seat?: THREE.Mesh;
   /** Hesta's snack bubble: the honey drop, bitten away in time with her snack clip. */
   snack?: THREE.Sprite;
   /** A stone cast in progress: when it began, its glow on her, and its ring running out over the ground. */
@@ -1341,6 +1343,10 @@ function makeSteps(): THREE.Group {
 /** A story character's model, at their height, lit flat-ish: the model's own colours glow a little. */
 /** What a cast member is doing, for their animation. */
 export type CastMove = "idle" | "walk" | "run" | "pull" | "push" | "snack";
+/** The wayside fires' acts (StoryView.wayside.acts), and the clips that stand in for each until the cast's own are in. */
+const WAYSIDE_ACTS: Record<string, string[]> = { sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"] };
+/** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
+const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach"]);
 
 /** One mixer per character: crossfades between its looping clips; push plays once, then back to idle. */
 class CastAnim {
@@ -1352,7 +1358,7 @@ class CastAnim {
     this.mixer = new THREE.AnimationMixer(root);
     for (const c of anims) {
       const a = this.mixer.clipAction(c);
-      if (c.name === "push") {
+      if (c.name === "push" || ONE_SHOTS.has(c.name)) {
         a.setLoop(THREE.LoopOnce, 1);
         a.clampWhenFinished = true;
       }
@@ -3359,6 +3365,18 @@ export class World {
   }
   private waysideFx: WaysideFx | null = null;
 
+  /** A low stone at the fire for whoever sits there (the wayside fires): round, so she can turn her head on it. */
+  private stepSeat(rig: PlayerRig, on: boolean) {
+    if (on && !rig.seat) {
+      const S = WAYSIDE_LOOK.seat, h = S.h * (CAST_SCALE[rig.cast ?? ""] ?? 1);
+      rig.seat = new THREE.Mesh(new THREE.CylinderGeometry(S.r * 0.9, S.r, h, 9), new THREE.MeshStandardMaterial({ color: S.color, roughness: 0.95 }));
+      rig.seat.position.set(0, h / 2, 0);
+      rig.seat.castShadow = rig.seat.receiveShadow = true;
+      rig.root.add(rig.seat);
+    }
+    if (rig.seat) rig.seat.visible = on;
+  }
+
   /** The flashback's trial: her glow rises a step per bank (her lantern's halo and a light on the stones round her). */
   private trialGlow: THREE.PointLight | null = null;
   private stepTrial(st: DrawState) {
@@ -4620,7 +4638,11 @@ export class World {
         const snack = rig.cast === "hesta" && lead >= 2 && !st.dying && anim.has("snack");
         // Waving the people aboard: her staff up toward them, the pull pose with no wisp on it.
         const wave = !!look?.wave && !moving;
-        anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
+        // The wayside fires: sitting at the fire, and her one pull over the water (the cast's clips where it has them).
+        const act = st.wayside?.acts?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
+        if (actClip && !moving && p.beam === null) anim.set(actClip as CastMove);
+        else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
+        this.stepSeat(rig, !!st.wayside && (act === "sit" || !!rig.seat?.visible) && st.wayside.saved === undefined);
         anim.update(time);
         rig.root.position.set(wx, 0, wz);
         this.stepSnack(rig, anim.at("snack"));
@@ -4639,7 +4661,9 @@ export class World {
       rig.lantern.material.opacity = small ? 0.55 : 1;
 
       const beam = rig.beam;
-      let target = p.beam !== null ? wispPos.get(p.beam) : undefined;
+      // Her sunlight: a gold beam from her hand to the light she pulls over the water.
+      const sunOn = st.wayside?.sun?.by === p.id ? st.wayside.sun.wisp : null;
+      let target = p.beam !== null ? wispPos.get(p.beam) : sunOn !== null ? wispPos.get(sunOn) : undefined;
       // Stopped at the bank: the beam breaks at the waterline, grey and flickering, short of the wisp.
       const broke = p.beam !== null ? this.stopFx.get(p.beam) : undefined;
       // Torn off his staff by the pull: the same broken beam, short of the wisp, while everything holds.
@@ -4650,7 +4674,7 @@ export class World {
         target = edge.lerp(target, 0.5);
       } else if (broken && target) target = rig.root.position.clone().add(side).lerp(target, 0.45);
       if (target) {
-        const from = rig.root.position.clone().add(side);
+        const from = sunOn !== null ? rig.root.position.clone().add(new THREE.Vector3(0.28, 1.35, 0.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing)) : rig.root.position.clone().add(side);
         const mid = from.clone().add(target).multiplyScalar(0.5);
         const len = from.distanceTo(target);
         beam.visible = true;
@@ -4664,7 +4688,7 @@ export class World {
         beam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, up, normal));
         const u = (beam.material as THREE.ShaderMaterial).uniforms;
         u.uTime!.value = time;
-        u.uColor!.value.set(p.slipped || broken ? "#777777" : p.mode === "pull" ? flame : "#ff5a5a");
+        u.uColor!.value.set(sunOn !== null ? WAYSIDE_LOOK.sun.color : p.slipped || broken ? "#777777" : p.mode === "pull" ? flame : "#ff5a5a");
         if (broken) beam.visible = Math.sin(time * 47) > -0.2;
         // The tug: his beam on the wisp being dragged away stretches thin and shakes.
         const pl = st.sieve?.pull;
@@ -4672,7 +4696,7 @@ export class World {
           beam.scale.y = 0.45 + 0.12 * Math.sin(time * 31);
           beam.position.addScaledVector(up, Math.sin(time * 53) * 0.07 + Math.sin(time * 23) * 0.04);
         }
-        u.uDash!.value = p.mode === "push" ? 1 : 0;
+        u.uDash!.value = p.mode === "push" && sunOn === null ? 1 : 0;
       } else beam.visible = false;
       // Her second hold (the flashback's trial): a second beam from the same staff.
       const t2 = p.beam2 != null ? wispPos.get(p.beam2) : undefined;
