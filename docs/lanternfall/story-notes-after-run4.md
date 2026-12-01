@@ -108,3 +108,17 @@ Checked: spine beat 7, "A crew member (Zohra [A]) gives him a shuttered lantern 
 story/lantern-giver.md (shutter-maker, about 42, kindness disguised as a fault in the goods). Until now the
 shard is in a hood. Asked Ladi [D, my lean]: he buys it with run 7's pay, his first coin, and she lets it go
 cheap, saying the hinge sticks. AWAITING.
+- 3:32 AM, Ladi: "If she were to give it to him outright, how would you write it?" Base: my 25 Nov scene in
+  story/lantern-giver.md (after run 8). Scene check on its lines: "Not on my street. Here. It's a second. The
+  hinge sticks." is four clipped beats; "A dark street. Keep it shut." is a kicker and a callback; she came out
+  clipped like Solenne. Rewritten [D, sent to Ladi]:
+  Sees: the shard's light shows between his fingers, people look at his hand; Zohra looks at his fist, then the
+  empty hook at his hip; she lines a plain shuttered lantern with hood cloth and holds it out open in both hands;
+  he can't take it for a beat (Hesta's "Let me." at the send-off), then puts the shard in himself; she shuts it;
+  the street goes a shade darker; she is filing again; her hooded niece watches him go.
+  - Zohra: "You're leaking light all down my street." [D]
+  - Zohra: "Take this one, it's a second, the hinge sticks." [D] (it never does; Arc 2 "It never did." payoff)
+  - Rook: "What do I owe you?" [D]
+  - Zohra: "Keep it shut on my street and we're even." [D]
+  Mine: I now prefer the gift to my buying lean, because the same part has Solenne paid for Fen and ends on "How
+  much?"; one person below gives something for nothing and hides that she did. AWAITING.
