@@ -26,6 +26,7 @@ import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
+import { WAYSIDE_LOOK, WaysideFx } from "./wayside-dress.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { dressTrial } from "./trial-dress.js";
 import { CAMP } from "../engine/camp.js";
@@ -91,6 +92,8 @@ export interface DrawState {
   camp?: NonNullable<import("../engine/protocol.js").StoryView["camp"]>;
   /** Part 2's run 1: the dark run (the lit circle, his warmth, the nightshades, the end). */
   run1?: NonNullable<import("../engine/protocol.js").StoryView["run1"]>;
+  /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
+  wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
@@ -3324,10 +3327,11 @@ export class World {
       this.run1Fx = new Run1Fx(glowSprite);
       this.scene.add(this.run1Fx.all);
     }
-    const D = WRECK_LOOK.dark, full = !!r.end;
-    // The dark: the sky's light down to almost nothing; at the end the ground is lit.
-    this.hemi.intensity = this.dayLight.hemi * (full ? 0.6 : D.hemi);
-    this.sun.intensity = this.dayLight.sun * (full ? 0.5 : D.sun);
+    const D = WRECK_LOOK.dark, full = !!r.end, wy = st.wayside;
+    // The dark: the sky's light down to almost nothing; at the end the ground is lit. On the road it is dusk, going as the glass runs.
+    const sky = wy ? WAYSIDE_LOOK.sky.start + (WAYSIDE_LOOK.sky.end - WAYSIDE_LOOK.sky.start) * (1 - wy.left / wy.of) : 0;
+    this.hemi.intensity = this.dayLight.hemi * (wy ? sky : full ? 0.6 : D.hemi);
+    this.sun.intensity = this.dayLight.sun * (wy ? sky : full ? 0.5 : D.sun);
     const k = r.lit / RUN1.lit.full, on = r.banks > 0 && r.closing === undefined;
     this.brazierLight.intensity = on ? WRECK_LOOK.fire.power * (0.35 + 0.65 * k) : 0;
     this.brazierLight.distance = on ? r.lit + WRECK_LOOK.fire.beyond : 0.01;
@@ -3338,8 +3342,22 @@ export class World {
       if (on) p.fire.scale.set(0.35 + 0.65 * k, 0.2 + 0.8 * k, 0.35 + 0.65 * k);
     }
     const b = st.shrine.board;
-    this.run1Fx.step({ r, time, half: { w: b.width / 2, h: b.height / 2 }, rook: this.players.get(st.me)?.root ?? null });
+    const rookRoot = this.players.get(st.me)?.root ?? null;
+    this.run1Fx.step({ r, time, half: { w: b.width / 2, h: b.height / 2 }, rook: rookRoot });
+    // The road at dusk: the dark over the ground, and his glow as wide as the shard's pool while it is open.
+    if (wy && !this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height)), this.scene.add(this.waysideFx.all);
+    if (!wy && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+    if (wy && this.waysideFx) {
+      const c = b.center, S = WAYSIDE_LOOK.shard;
+      const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
+      this.waysideFx.step({ w: wy, half: { w: b.width / 2, h: b.height / 2 }, wisps, rook: rookRoot ? { x: rookRoot.position.x, z: rookRoot.position.z } : null });
+      const L = this.run1Fx.rookLight;
+      L.intensity = wy.shard.shown && !r.end ? S.power : 0;
+      L.distance = wy.pool + S.beyond;
+      L.color.set(S.color);
+    }
   }
+  private waysideFx: WaysideFx | null = null;
 
   /** The flashback's trial: her glow rises a step per bank (her lantern's halo and a light on the stones round her). */
   private trialGlow: THREE.PointLight | null = null;
@@ -4698,7 +4716,7 @@ export class World {
     const me = st.snap.players.find((p) => p.id === st.me);
     if (me) {
       // Run 1 pulls only 4 tiles (RUN1.pullReach), so its square is that size, not the usual 10.
-      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? (st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
+      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? (st.wayside ? st.wayside.reach : st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
       const mx = lerp(me.px, me.x);
       const my = lerp(me.py, me.y);
       let x0 = Math.max(1, mx - r);

@@ -407,7 +407,9 @@ export class Game {
   /** A light sent home bends from the push's heading onto the brazier over about this many tiles, an arc, not a turn at a wall. */
   homeBend = 3;
   /** The lights a push has sent home (pushHome), on their way to the brazier: the push's heading, and tiles gone since. */
-  private homing = new Map<number, { h: Pt; n: number }>();
+  private homing = new Map<number, { h: Pt; n: number; flow?: true }>();
+  /** The board's way to the rim from every tile (Board.bankFlow), worked out the first time a light pushed home needs it. */
+  private flowCache: Int32Array | null = null;
   /** This tick's stones a light sent home brushed past on its way (run 1 shows a spark there, so he learns they are there). */
   brushes: { tick: number; wisp: number; x: number; y: number }[] = [];
   /**
@@ -1356,7 +1358,7 @@ export class Game {
    * tiles; it takes the open step nearest that way that still brings it nearer the fire. Where the step it wanted
    * is shut by a stone, it brushes past it (brushes). Null: nowhere nearer is open.
    */
-  private stepHome(w: Wisp, hm: { h: Pt; n: number }): [number, number] | null {
+  private stepHome(w: Wisp, hm: { h: Pt; n: number; flow?: true }): [number, number] | null {
     const c = this.board.center, b = this.board, fx = c.x - w.pos.x, fy = c.y - w.pos.y, fl = Math.hypot(fx, fy);
     const hl = Math.hypot(hm.h.x, hm.h.y) || 1, a = Math.min(1, (hm.n + 1) / Math.max(1, this.homeBend));
     const vx = ((1 - a) * hm.h.x) / hl + (a * fx) / fl, vy = ((1 - a) * hm.h.y) / hl + (a * fy) / fl, vl = Math.hypot(vx, vy) || 1;
@@ -1367,7 +1369,19 @@ export class Game {
       if (Math.hypot(fx - d.x, fy - d.y) >= fl - 1e-9 || !b.canStep(w.pos, d.x, d.y, Mover.Wisp)) continue;
       if (cos > bc + 1e-9) (bc = cos), (best = [d.x, d.y]);
     }
-    if (!best) return null;
+    // Nothing nearer to be had (a pocket in the stones): from here it follows the ground's own way round to the rim instead.
+    if (!best || hm.flow) {
+      hm.flow = true;
+      best = null;
+      const flow = (this.flowCache ??= b.bankFlow()), at = flow[w.pos.y * b.width + w.pos.x] ?? -1;
+      let low = at;
+      for (const d of DIRS) {
+        if (!b.canStep(w.pos, d.x, d.y, Mover.Wisp)) continue;
+        const f = flow[(w.pos.y + d.y) * b.width + w.pos.x + d.x] ?? -1;
+        if (f >= 0 && (low < 0 || f < low)) (low = f), (best = [d.x, d.y]);
+      }
+      if (!best) return null;
+    }
     hm.n++;
     if (want && (want.x !== best[0] || want.y !== best[1]) && !b.canStep(w.pos, want.x, want.y, Mover.Wisp)) {
       const stone = [pt(w.pos.x + want.x, w.pos.y + want.y), pt(w.pos.x + want.x, w.pos.y), pt(w.pos.x, w.pos.y + want.y)].find((q) => !b.passable(q, Mover.Wisp));
@@ -1422,7 +1436,7 @@ export class Game {
     this.homing.delete(w.id);
     if (w.target && p.mode === "push" && this.pushHome > 0 && this.aimedHome(w.pos, off, was ? 90 : this.pushHome)) {
       w.target = { ...this.board.center };
-      this.homing.set(w.id, { h: off, n: was?.n ?? 0 });
+      this.homing.set(w.id, { h: off, n: was?.n ?? 0, ...(was?.flow ? { flow: true as const } : {}) });
     }
     w.holder = p.id;
     w.grip = Grip.Held;

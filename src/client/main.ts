@@ -24,6 +24,9 @@ import { CampRoom } from "../server/camp.js";
 import { Run2Room } from "../server/run2.js";
 import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
+import { Run5Room } from "../server/wayside.js";
+import { RUN5 } from "../engine/wayside.js";
+import { initWaysideDebug } from "./wayside-debug.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
@@ -169,7 +172,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | TrialRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | Run5Room | TrialRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -185,6 +188,29 @@ function run1Room() {
   const r = new Run1Room();
   r.chain = chainAt >= 0 && chainBack === null;
   (window as unknown as { lfRun1Room: Run1Room }).lfRun1Room = r;
+  return r;
+}
+
+/**
+ * Part 2's run 5, the first wayside fire: in the chain, its end goes on to camp 1. ?p2=key:val overrides RUN5 (dots for
+ * nested keys; run5.key works too), as the gameplay thread's brief asks; ?p2=auto:1 lets the stand-in bot play him.
+ */
+function run5Room() {
+  const r = new Run5Room();
+  r.chain = chainAt >= 0 && chainBack === null;
+  for (const part of (new URLSearchParams(location.search).get("p2") ?? "").split(",").filter(Boolean)) {
+    const [k0, v] = part.split(":"), k = (k0 ?? "").replace(/^run5\./, "");
+    if (k === "auto") {
+      r.auto = v === "1";
+      continue;
+    }
+    if (/^run\d\./.test(k0 ?? "")) continue;
+    const path = k.split("."), last = path.pop()!;
+    let at = RUN5 as unknown as Record<string, unknown>;
+    for (const step of path) at = (at?.[step] ?? {}) as Record<string, unknown>;
+    if (typeof at[last] === "number" && Number.isFinite(Number(v))) at[last] = Number(v);
+  }
+  (window as unknown as { lfRun5Room: Run5Room }).lfRun5Room = r;
   return r;
 }
 
@@ -357,12 +383,12 @@ function noteOpt() {
 }
 
 /** A story run runs in the page too, like Practice: run 1 (the Grand Kindling), run 2 (Lumi's lesson) or run 3 (Granny's game). */
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "trialc" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "trialc" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? run5Room() : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -1255,6 +1281,15 @@ function chalkHand(board: HTMLElement) {
   board.appendChild(img);
 }
 
+/** The wayside fires: one far bell as the warning, and the bell again and again over the glass's last stretch only (the gameplay thread: a repeating sound is the emergency). */
+let waysideWarned = -1;
+function waysideBell(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>, tick: number) {
+  if (w.warned !== undefined && w.warned !== waysideWarned) (waysideWarned = w.warned), sound.greatBell(0.3);
+  if (w.warned === undefined) waysideWarned = -1;
+  if (w.left > 0 && w.left <= w.bell.last && w.left % w.bell.every === 0 && tick !== waysideBellAt) (waysideBellAt = tick), sound.greatBell(0.6);
+}
+let waysideBellAt = -1;
+
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
@@ -1270,7 +1305,7 @@ function storyTickSound(s: GameSnapshot) {
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // Run 1: no music, no bell; only the wreck and what moves on it.
-  else if (st.run1) run1Sfx(st.run1);
+  else if (st.run1) run1Sfx(st.run1), st.wayside && waysideBell(st.wayside, s.tick);
   else if (room!.phase === "playing" && musicFor !== st.movement) {
     musicFor = st.movement;
     sound.playMusic(st.movement); // starts on a tick, so the beat lines up with the 600 ms steps
@@ -1728,7 +1763,9 @@ function renderHud() {
     // Part 2's run 2 has no clock either: its row of pips counts.
     if (story.pond || story.camp || story.run2 || story.run1 || story.trial) {
       $("score-0").hidden = true;
-      $("ticks").textContent = story.title;
+      // The wayside fires have a glass: what is left of it, in seconds.
+      const wy = story.wayside;
+      $("ticks").textContent = wy ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : story.title;
       return renderPad(s);
     }
     // The dying brazier: nothing to count and no clock.
@@ -1819,7 +1856,7 @@ function renderPad(s: GameSnapshot | null) {
   // Part 2's camp walk: nothing to pull, and he does not run (his slower, watchful walk): only the stick.
   document.body.classList.toggle("camp-walk", !!room?.story?.camp);
   // Part 2, run 4: the one show/hide button for the shard.
-  const sh = room?.story?.fight?.shard;
+  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard;
   $("shard").hidden = !sh;
   if (sh) {
     // The key on the button, on a keyboard (Space; H as well).
@@ -2096,7 +2133,7 @@ window.addEventListener("keydown", (e) => {
   if (k === "`") return void (toggleDebug(), e.preventDefault());
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
-  else if ((k === "h" || k === " ") && room.story?.fight?.shard) shardToggle();
+  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside)) shardToggle();
   else if (k === "q") act({ toggleMode: true });
   else if (k === "r") act({ toggleRun: true });
   else if (k === " " || k === "s") act({ action: { kind: "idle" } });
@@ -2116,7 +2153,7 @@ window.addEventListener("keydown", (e) => {
 $("mode").onclick = () => act({ toggleMode: true });
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
-  if (room?.phase !== "playing" || !room.story?.fight?.shard) return;
+  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside)) return;
   link?.send({ t: "fight", shard: true });
 }
 $("shard").onclick = shardToggle;
@@ -2352,6 +2389,7 @@ function playPiece(i: number) {
   // The flashback's trial has its own music, from the start until the bell (trialSound).
   if (p.trial) return sceneMusic("fbTrial"), scenePreload("fbB"), connectStory(playerName(), "trialc");
   if (p.run1) return connectStory(playerName(), "run1c");
+  if (p.wayside === 5) return connectStory(playerName(), "run5c");
   connectStory(playerName(), p.run!);
 }
 
@@ -3079,6 +3117,8 @@ renderPart1();
 buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : startChain(1, pieceIndex(v))));
 // The fight's debug menu (prototype only): its button shows while the Part 2 fight is on.
 initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
+// The wayside fires' debug menu (runs 5 and 6, prototype only), the same way.
+initWaysideDebug(() => (storyRoom instanceof Run5Room && room?.story?.wayside ? storyRoom : null));
 /** ?fight=start:4 in the link: run 4. */
 function fightStartFromLink(): 3 | 4 {
   return /(^|,)start:4(,|$)/.test(new URLSearchParams(location.search).get("fight") ?? "") ? 4 : 3;
@@ -3321,7 +3361,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.wayside?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, wayside: room?.story?.wayside, camAt: { x: cam.cx, y: cam.cy } };
   world.render(st);
   drawOverlay(g, cam, st);
   // On touch, ring the wisp the Staff button will work on.
