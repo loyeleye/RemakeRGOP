@@ -102,3 +102,9 @@ AWAITING.
   They meet again in Arc 2, so no goodbye is needed. AWAITING.
 - **[L, 3:09 AM]** "Yes please cut it". CUT: Fen's look back and "Mister." He runs to his mother and does not
   look back. (Also retire "Mister." in part2-between-runs.md's beat 6 draft.)
+
+## 3:10 AM: next hole, the shuttered lantern (beat 7)
+Checked: spine beat 7, "A crew member (Zohra [A]) gives him a shuttered lantern for the shard"; draft sheet in
+story/lantern-giver.md (shutter-maker, about 42, kindness disguised as a fault in the goods). Until now the
+shard is in a hood. Asked Ladi [D, my lean]: he buys it with run 7's pay, his first coin, and she lets it go
+cheap, saying the hinge sticks. AWAITING.
