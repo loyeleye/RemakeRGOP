@@ -368,7 +368,7 @@ export class WaysideRoom {
     this.sun = null;
     this.imp = null;
     this.field = [];
-    this.reband(shrine.board, 0);
+    this.reband(shrine.board, 0, 0);
     const sh = { ...shrine, spawnField: this.field, farField: [], farShare: 0 };
     this.game = new Game(
       sh,
@@ -403,7 +403,8 @@ export class WaysideRoom {
     const taken = new Set<string>();
     // The first round: one opening light over the water, the nearest to him, so his first job is the long way round and her
     // beat plays. The rest come in as normal once the beat has started, or once it can no longer come (the gameplay thread, 1 Dec).
-    const first = this.farFirst(0) ? this.openingFar() : null, me = this.rook().pos, b = g.board;
+    // Run 5: every light of the first round is over the stream (farOnly, in reband), so there is nothing to hold back.
+    const first = this.run === 6 && this.farFirst(0) ? this.openingFar() : null, me = this.rook().pos, b = g.board;
     const ring = first ? Math.hypot(first.x - me.x, first.y - me.y) : 0;
     const fits = (f: Pt) => !farSide(b, this.run, f) && Math.hypot(f.x - me.x, f.y - me.y) >= ring;
     this.held = [];
@@ -411,9 +412,8 @@ export class WaysideRoom {
       const free = this.field.filter((f) => !taken.has(`${f.x},${f.y}`)), fit = first ? free.filter(fits) : free;
       const q = i === 0 && first ? first : (fit.length ? fit : free)[Math.floor(this.rand() * (fit.length ? fit : free).length)];
       if (q) (w.pos = w.prev = { ...q } as never), taken.add(`${q.x},${q.y}`);
-      // Run 5: every other light waits until he first steps on the footbridge, or tick 20 (Ladi, on the gameplay thread's card,
-      // 1 Dec: "Yes, hold near lights back"). Run 6: one with no spot on his bank as far off as the opening light waits for her beat.
-      if (i > 0 && first && (this.run === 5 || !fit.length)) (g.away.set(w.id, 1e9), this.held.push(w.id));
+      // Run 6: one with no spot on his bank as far off as the opening light waits for her beat.
+      if (i > 0 && first && !fit.length) (g.away.set(w.id, 1e9), this.held.push(w.id));
     });
     this.warmth = R.warmth;
     this.shard = R.shard.open > 0;
@@ -576,12 +576,21 @@ export class WaysideRoom {
    * Where lights appear. Run 5: on lit ground, `margin` tiles in from the dark's edge, at the maps thread's spots while
    * any are far enough in, else on any such ground. Run 6: the maps thread's spots.
    */
-  /** The first round only, while her beat can still come: the opening puts one light over the water and holds others back. Run 5 gives it till tick 20; run 6 till 36, when the offspring is heard. */
+  /** Run 6, the first round only, while her beat can still come: the opening puts one light over the water and holds others back, till 36, when the offspring is heard. */
   private farFirst(tick: number) {
     if (this.tries > 0) return false;
     const O = RUN6.offspring;
-    if (tick >= (this.run === 5 ? RUN5.opening.release : O.at - O.heard)) return false;
-    return this.run === 5 ? !this.imp : !this.sun && !this.sunSpent;
+    if (tick >= O.at - O.heard) return false;
+    return !this.sun && !this.sunSpent;
+  }
+
+  /**
+   * Run 5, the first round, until he has banked a light: every light, the opening's and each one after, comes in over
+   * the stream, so the footbridge is his first job (Ladi, 1 Dec: "Can you make all the first orbs spawn across the
+   * bridge?"). While they are all over there, the first one banked is a far one. A retry is as before.
+   */
+  private farOnly(banks = this.game.scores[0]!) {
+    return this.run === 5 && this.tries === 0 && banks === 0;
   }
 
   /** Where a light may lie now: open ground, not too near the fire, lit (run 5: inside the dusk by its margin; run 6: out of the dark corners). */
@@ -605,7 +614,7 @@ export class WaysideRoom {
     return this.openGround().filter((q) => farSide(b, this.run, q)).sort((a, z) => d(a) - d(z))[0] ?? null;
   }
 
-  private reband(b: Board = this.game.board, tick = this.game.tick) {
+  private reband(b: Board = this.game.board, tick = this.game.tick, banks = this.game.scores[0]!) {
     const c = b.center, R = this.R;
     if (this.run === 6) {
       const f = RUN6_PLACE.spots.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => b.passable(q, Mover.Walker));
@@ -618,12 +627,19 @@ export class WaysideRoom {
       const r = { x: x - c.x, y: y - c.y };
       return b.passable(pt(x, y), Mover.Walker) && Math.hypot(r.x, r.y) >= R.least && duskDist(r.x, r.y) < half - M;
     };
-    let f = RUN5_SPOTS.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => ok(q.x, q.y));
-    if (f.length < R.wisps + 2) {
-      const more: Pt[] = [];
-      for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (ok(x, y)) more.push(pt(x, y));
-      f = f.concat(more);
-    }
+    // Over the stream only while farOnly holds, unless the dusk has taken the whole far bank: then anywhere lit, so the field never empties.
+    const far = this.farOnly(banks);
+    const pick = (only: boolean) => {
+      let f = RUN5_SPOTS.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => ok(q.x, q.y) && (!only || farSide(b, 5, q)));
+      if (f.length < R.wisps + 2) {
+        const more: Pt[] = [];
+        for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (ok(x, y) && (!only || farSide(b, 5, pt(x, y)))) more.push(pt(x, y));
+        f = f.concat(more);
+      }
+      return f;
+    };
+    let f = pick(far);
+    if (!f.length && far) f = pick(false);
     this.field.length = 0;
     this.field.push(...f);
   }

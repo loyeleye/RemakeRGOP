@@ -343,7 +343,30 @@ describe("v4: the first round opens with one light over the water, so the beats 
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
     return r;
   };
-  for (const run of [5, 6] as const)
+  it("run 5: every light of the first round over the stream, and each that comes back too, until he banks one; then as before; a retry as before", () => {
+    const farOnRetry: number[] = [];
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const r = make(5, seed), g = r.state.game;
+      const out = () => g.wisps.filter((w) => !g.away.has(w.id));
+      expect(out().length, `seed ${seed}`).toBe(RUN5.wisps);
+      for (const w of out()) expect(farSide(g.board, 5, w.pos), `seed ${seed}`).toBe(true);
+      // One goes (as if eaten or banked elsewhere) and comes back: over the stream again while nothing is banked.
+      const w0 = g.wisps[0]!;
+      g.away.set(w0.id, g.tick + 1);
+      for (let i = 0; i < 4; i++) r.onTick();
+      expect(g.away.has(w0.id)).toBe(false);
+      expect(farSide(g.board, 5, w0.pos)).toBe(true);
+      // After a bank, they come in anywhere lit.
+      g.scores[0] = 1;
+      r.onTick();
+      expect(r.state.game.wisps.length).toBe(RUN5.wisps);
+      r.debug("restart");
+      farOnRetry.push(r.state.game.wisps.filter((w) => farSide(r.state.game.board, 5, w.pos)).length);
+    }
+    expect(farOnRetry.some((n) => n !== RUN5.wisps)).toBe(true);
+  });
+
+  for (const run of [6] as const)
     it(`run ${run}: one opening light over the water, the nearest to him; the rest on his bank or kept back till her beat; a retry starts as before`, () => {
       const farOnRetry: number[] = [];
       for (const seed of [1, 2, 3, 4, 5, 6]) {

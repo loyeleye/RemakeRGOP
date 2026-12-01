@@ -100,6 +100,8 @@ export interface OptCell {
 export interface StoryView {
   /** The run's name, e.g. "The Grand Kindling". */
   run: string;
+  /** Story panels up (engine/panels.ts): which set, and `n` counting each showing, so the client answers the right one. Play waits. */
+  panels?: { id: import("./panels.js").PanelsId; n: number };
   /** Which movement (0, 1, 2) and its title. */
   movement: number;
   title: string;
@@ -355,6 +357,8 @@ export type ClientMsg =
   | { t: "lobby" }
   /** Story run 9: go on from the full-screen still. */
   | { t: "on" }
+  /** Story panels shown (StoryView.panels.n), or skipped (`seen`: shown before in this sitting). */
+  | { t: "panels"; done: number; seen?: boolean }
   /** Story run 2: call the partner to a tile. */
   | { t: "call"; x: number; y: number }
   /** Part 2, run 4: show or hide the shard, or pull a wisp out of the offspring's wound. */

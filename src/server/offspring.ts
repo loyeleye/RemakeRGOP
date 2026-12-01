@@ -10,6 +10,7 @@ import { Tile, pt, samePt, type Pt } from "../engine/board.js";
 import { Game, PULL_REACH, Rng, TICK_MS, type Guild, type Wisp } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import { OFFSPRING, oyRoom } from "../engine/offspring.js";
+import { panelTicks, type PanelsId } from "../engine/panels.js";
 import type { ClientMsg, Phase, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction, moveWisp } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
@@ -59,6 +60,9 @@ export class FightRoom {
   private hood = { off: false, at: -1, up: -1 };
   /** Run 3's hood slip: the pause for its pictures (`wait`, onTicks so far) and the quiet ticks after (OFFSPRING.hood.pics). */
   private slip: { show: boolean; n: number; quiet: number } | null = null;
+  /** Story panels up (engine/panels.ts): play waits for them. `n` counts each showing; `ticks` waited so far. */
+  private panels: { id: PanelsId; n: number; ticks: number } | null = null;
+  private panelsN = 0;
   private herDown = false;
   private lastAct = 0;
   private her = { light: 0, dipUntil: -1, doing: "rest" as "rest" | "windup" | "hold", left: 0, of: 0, flash: undefined as Fight["her"]["flash"] };
@@ -159,6 +163,10 @@ export class FightRoom {
           this.lastAct = this.game.tick;
         }
         this.game.command(YOU, { action });
+        return;
+      }
+      case "panels": {
+        if (this.panels && msg.done === this.panels.n) (this.panels = null), this.broadcastTick();
         return;
       }
       case "fight": {
@@ -265,6 +273,7 @@ export class FightRoom {
     this.stall3 = { key: "", best: Infinity, n: 0 };
     this.blind = new Map();
     this.herDown = false;
+    this.panels = null;
     this.lastAct = this.game ? this.game.tick : 0;
     this.catches = 0;
     this.down = 0;
@@ -366,6 +375,12 @@ export class FightRoom {
       if (S.show) return;
       if (S.quiet-- > 0) return this.broadcastTick();
       this.slip = null;
+    }
+    // Story panels: everything waits for them (or for panelTicks, if the client never answers).
+    if (this.panels) {
+      if (++this.panels.ticks <= panelTicks(this.panels.id)) return;
+      this.panels = null;
+      this.broadcastRoom();
     }
     // It feeds on the boy: the clock runs on and nothing else does, then the card.
     if (this.draining) {
@@ -919,6 +934,8 @@ export class FightRoom {
     this.her.of = O.hunt.on ? O.hunt.stun : H.hold;
     this.stats.stuns++;
     this.her.flash = { kind: this.cycle === 1 ? "flare" : "blast", tick };
+    // Run 4, round 1's hold: the shard she throws him, in panels, before her first order (the gameplay thread, 1 Dec).
+    if (this.run === 4 && this.cycle === 1) this.panels = { id: "shard-throw", n: ++this.panelsN, ticks: 0 };
     it.held = true;
     it.eat = 0;
     // Where her flare drew it (OFFSPRING.cycles); at the very start of run 4, already there. Not in the kill.
@@ -1613,6 +1630,7 @@ export class FightRoom {
       end: this.end,
       opt: { id: "fight", noPush: true, strip, feet, ...(hit ? { hit } : {}), ...(f.eye ? { cone: { x: f.it.x, y: f.it.y, face: f.it.face, deg: f.eye.cone, near: O.it.size / 2, far: O.it.size / 2 + f.eye.r, k: 1 - f.eye.left / f.eye.of } } : {}), ...(land ? { land } : {}), ...(f.teach?.stand ? { stand: f.teach.stand } : {}), ...(caption.length ? { caption } : {}) },
       fight: f,
+      ...(this.panels ? { panels: { id: this.panels.id, n: this.panels.n } } : {}),
     };
   }
 
