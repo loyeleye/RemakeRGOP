@@ -70,3 +70,11 @@ comes in and turns to the hide. On every retry she stands at the same moment, so
 Correction [S, after Ladi 11:57 AM: "She's always standing. We don't have sitting model sprites."]: in place of
 standing up, she stops and turns to face the exit it will use this round, and holds; then gloves and walks to Fen. At
 the end she ungloves and walks back to her place at the fire. The warning also tells the player which way it comes.
+
+## Consolidated (story thread with Ladi, 11:58 and 11:59 AM) [replaces the v4 early pull and the two notes above]
+Ladi: "It can be a voice line in the middle of the run and maybe she just pulls a bunch of orbs to the fire in a
+multipull right before it." Then: "We could pull that off, it might require some map changes for run 6 as well as
+orbs that always spawn behind water." Sequence: calm board, she faces this round's exit; her multipull of a far-bank
+cluster into the brazier (her one pull over the water, R35) with her voice line (Ladi picking from three drafts); she
+gloves and walks Fen to the hide, he drops his light; two stills (first round only); the tell, the sound, it enters,
+turns to the hide, then the fire; play as v5. Maps: a far-bank cluster spot of about 4 lights in view of the fire.
