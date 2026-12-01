@@ -152,3 +152,4 @@ in run 6 for the boy (matches her FINAL "I keep what's left for the boy"); gate 
 column; trailing offspring in run 5 is new story, to flag.
 Asked Ladi [D, mine]: run 8's errand is a sealed parcel to a door where a hooded child takes it (a house hiding a
 bright one). AWAITING. Next to ask: the offspring trailing them on the road (run 5).
+- **[L, 4:05 AM 1 Dec, via gameplay]** "No, the road is quiet". No offspring trails them in run 5; the road's danger is the dark and the nightshades only. Run 8's errand still open in the gameplay thread (my parcel draft is option 1 of 3).
