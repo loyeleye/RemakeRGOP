@@ -33,7 +33,7 @@ describe("the testing panel's table", () => {
   it("has the Part 2 fight: a Jump to pick for run 3 or 4, and its numbers", () => {
     const { values } = readQuery("?part2=4&fight=it.size:4,knockdown.on:0");
     expect([...values]).toEqual([["part2", "4"], ["fight", "it.size:4,knockdown.on:0"]]);
-    expect(readQuery("?part2=5").values.size).toBe(0);
+    expect(readQuery("?part2=99").values.size).toBe(0);
     const keys = tuneKeys(OFFSPRING).map(([k]) => k);
     expect(keys).toContain("it.size");
     expect(keys).toContain("knockdown.on");
