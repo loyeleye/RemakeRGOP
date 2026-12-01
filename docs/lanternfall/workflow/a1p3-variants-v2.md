@@ -57,7 +57,7 @@ optional run may suggest the right one.
 | 2 The first job | none (teaches the plan) | two ordinary offspring |
 | 3 The canal job | the full one | one ordinary offspring after it |
 | 4 Pinned | none | two ordinary offspring in the room at once |
-| 5 His call | none | one ordinary offspring |
+| 5 His call | the follower [L, 8:16 AM] | one ordinary offspring |
 | 6 Safe-lights | drinker | one drinker and two hunters at once |
 
 ## Safe-lights with several offspring
@@ -84,3 +84,9 @@ optional run may suggest the right one.
   through it is the slow, safe answer. A lore change (nightshades so far hunt only Rook), so the story thread is
   asking Ladi. My read: it gives the cage night's children a danger of their own without a meter, which v1's escort
   lacked.
+
+## RULED [Ladi, 1 Dec 8:16 AM, card in the story thread: "Yes, add the follower"]
+The follower is Part 3's second nightshade variant. Shaped in run 5 (His call): one per hooded child in the
+doorway's dark; a child with one on them for about 6 ticks unhoods, which snuffs it but flares the ward and brings
+the guards to take that child; pulling a lit wisp through it is the safe answer. Details are drafts. The optional
+runs are not picked; nothing is built for them.

@@ -64,3 +64,8 @@ R29. The 16-year-old friend in the flashbacks never shares a voice with grown So
      (Checked 1 Dec: the friend's clips are Despina raised 2; grown Solenne is Achernar.)
 R30. Nothing on screen says that holding sunlight stops ageing: no tutorial text, tooltip, bark or caption.
      Details: docs/lanternfall/flashback1-brief-addenda-30nov.md on the story branch.
+
+## Nightshade variant ruled for Part 3 [L, 1 Dec 8:16 AM, story thread's card: "Yes, add the follower"]
+R31. The follower presses against a hooded bright child the way a rim-crawler rides a light's rim. Unhooding snuffs
+     it but shows the child; a pulled lit wisp through it also snuffs it. (Details are drafts.) Guards: nobody on
+     screen explains how the unit finds hidden children; every hooded scene before the cage night stays lit.

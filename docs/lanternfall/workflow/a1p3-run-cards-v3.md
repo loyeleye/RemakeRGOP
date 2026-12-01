@@ -112,12 +112,13 @@ runs keeping dying safe-light braziers fed (6).
   alone is on the board).
 - Feeling: desperate, and his first time leading her.
 - What's new: the planning of runs 2 and 3 reversed. He picks her spot, now, under pressure; she goes.
-- The clock [D, the critic's, with the story thread's change]: the main unit's guards from the lift's foot, the
-  ones who send children up, search the street. Their hand lamps sweep toward the doorway; they are the order's
-  own lights, so they don't flare the wards. Nightshades stay on Rook only (a hood muffles a child's glow without
-  emptying it: the story thread's lean, not ruled). Each time a sweep reaches
-  the doorway, a child is taken (the lift takes them, Q11). He can turn a sweep by drawing the men off with an
-  open shard, but that is also what the offspring turns for.
+- The clock [D, built on the follower, Ladi ruled the variant 8:16 AM]: followers, a nightshade variant, gather in
+  the doorway's dark and press against the hooded children, one to a child. A child with a follower on them for
+  about 6 ticks pulls back the hood in fear: the glow snuffs the follower, but it shows the child, so the ward
+  above the doorway flares (R25) and the main unit's guards from the lift's foot, searching the street with the
+  order's own hand lamps, come to the flare and take that child (the lift takes them, Q11). The answer is slow and
+  safe: pull a lit wisp through the follower, standing, between calls.
+- Tells: a follower is a dark shape pressed against a child's back; the child's hood starts to lift by stages.
 - Verbs: the call is one tap, made only before a hold. Lure: walk plus show and hide. Strike and pull while she
   holds. One thing at a time (G9).
 - Score: children out of 8. Most get out (Q11 decided): more than 3 taken resets the round. The number taken is
