@@ -88,3 +88,8 @@ their pause.
 "Yes the gap between her talking and the offspring coming is very long". Asked the build for about 15 ticks from her
 line to its arrival (stills aside): faster walks (2, lead 1.5), the tell during the walk, the sound at the hide, in 2
 ticks later.
+Ladi, 12:28 PM [L]: "her multipull should draw lines to every orb if possible" (gold beams, built in 9900b64).
+Ladi, 12:32 PM [L]: "The offspring kill on touch is unexpected because he did the light distortion for all of round
+4. My suggestion is to keep the light distortion but either make it less channel time, bigger radius or make him
+faster or a combination." So run 4's eye replaces the touch loss, harsher [D]: turns in 2 ticks (was 3), catches within
+8 tiles of its front (was 6) in a 45° cone (was 35°); speed as before. Covering before it turns lets him go.
