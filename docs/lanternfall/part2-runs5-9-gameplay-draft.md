@@ -20,16 +20,18 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
   stand at its edge as in run 1. A light dropped in the dark is gone.
 - The shard: he must pull with it open, but open it draws the one offspring that trails them (it arrives at
   about 60 s and circles). Covering it makes it lose him, and he loses his pull. The skill is choosing when.
-- Fen and Solenne sit at the brazier and do nothing to help (Solenne by choice). Fen calls out where lights are.
+- Fen and Solenne sit at the brazier and do nothing to help (Solenne by choice). Fen points at lights but says
+  nothing: he doesn't speak until camp 2 (story thread). Gasps and breaths are fine.
 - Lose: the glass runs out, or the offspring takes his light. The fire stays dead and the round resets.
 
 ## Run 6: the second wayside fire (day 2, ends in camp 2)
 - Same goal, harder ground: a ruined culvert with water (the water rule: only a water light carries over water,
   so he goes round) and two exits the dark creeps in by.
-- New: Fen helps. He is fire-light, and he can carry one light at a time to the brazier on his own, slowly. The
+- New: Fen helps, in silence. He is fire-light, and he can carry one light at a time to the brazier on his own, slowly. The
   offspring wants Fen's light more than Rook's (the run 4 sound already exists, p2-off-fen-light). So the
-  player is protecting the boy while banking, not only himself. If it takes Fen's light, Solenne steps in once
-  and the round resets on the next loss.
+  player is protecting the boy while banking, not only himself. If it takes Fen's light, Solenne steps in once,
+  for the boy and never for Rook (her run 4 line: "Next time it has you, I keep what's left for the boy."), and
+  the round resets on the next loss.
 - This is where the player first does for Fen what Solenne won't, which sets up camp 2 (Fen's creed, "I'm Fen,
   by the way").
 
@@ -43,11 +45,13 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
 - End (on the map, not a still): the cart reaches the gate, it opens a crack, hands take the crates, and it shuts
   with Rook outside. The camera holds on the shut gate and the lit column above it. This is Ladi's reason for him
   to ask about the gate afterwards, so the run must end with him standing there, not cut away.
-- Covered shard: the gate's wards are the order's. With the shard open near the gate, the column's light
-  flickers, a small tell for Part 3. That's a draft idea only, for the story thread to judge.
+- Gate tell (story thread agrees, optional, never explained): with the shard open near the gate, the gate's ward
+  lamps turn toward him; covered, they don't. Not the lift column (that would be a false clue). In Part 3 the
+  wards sense glow, and a glowless man can walk past them.
 
 ## Run 8: the leak (the city, second night: the Fixer's next job, ends at Zohra's)
-- Same city board, a different errand (story to name it). The new pressure is people. With the shard open, his
+- Same city board, a different errand. Story draft, asked of Ladi: he carries a sealed parcel to a door where a hooded
+  child takes it (a house hiding a bright one), so nobody must see where he goes. The new pressure is people. With the shard open, his
   light is a glowless man's light, and city folk turn to look as he passes (a crowd that drifts toward his pool).
   Too many eyes in a row and the order's watch comes down the street, which ends the run.
 - So he works with the shard covered as much as he can, and uncovers it only to pull. That's the run where the
@@ -62,8 +66,11 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
   nightshades) at once. It's the first run where the player is good at this, so it should feel earned, not easy.
 - End: back at the Fixer's door for the hook (no bill; word of mouth) and "How much?".
 
-## Open for Ladi and the story thread
-- Whether Solenne ever helps in runs 5 to 9 (my draft: once in run 6, for the boy, not for Rook).
-- What run 8's errand is.
-- Whether the gate tell in run 7 is wanted.
-- Cast: the Fixer (Rasalgethi), Zohra, her niece, city folk: voices to cast when lines settle.
+## Open for Ladi (the story thread is asking 1 and 2)
+1. Run 8's errand: the sealed parcel to a house hiding a bright child.
+2. The offspring trailing them on the road in run 5 (new story fact).
+3. Everything above: not ruled.
+- Cast: the Fixer (Tobias, unnamed in Part 2; voice Rasalgethi), Zohra, her niece, city folk, when lines settle.
+
+Story thread's read (1 Dec, 3:43 AM PT): fits the beats; ending run 7 on the map is right; Fen silent in runs 5
+and 6; Solenne helps once in run 6 for the boy; the gate tell on the ward lamps.
