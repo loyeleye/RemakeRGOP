@@ -65,3 +65,4 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
     stay on Rook only. Not ruled.
 23. Gameplay put one structural choice to you: three runs on the cage night instead of the bible's five. The story
     works either way as long as the cage run and leading the children out both stay.
+- [L, 6:49 AM via gameplay] Three runs on the cage night: "Pinned" (cage), "His call" (out to the doorway, children home), one "Safe-lights" street run; the unit's house is a walk. Bible rev 488 run list updated (second cage run and second street run dropped). Item 23 closed.
