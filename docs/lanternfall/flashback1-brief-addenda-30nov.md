@@ -45,3 +45,12 @@ staff (pale wood, her height, worn grip, simple brass cap, no shard), the same f
 carried in the trial and F6 only; empty hands at home and at the muster. Offered alternative: bare,
 unmarked hands, a quiet tell against Granny's burnt hands later, at the cost of a new pull animation.
 - **[L, 4:31 PM]** "We can do the practice staff". Settled; sent to cast.
+
+## F5b reworked (30 Nov, 4:50 PM PT)
+**[L brainstorm]** Everyone else has had their turn; "Maybe just Solenne and Hesta sitting waiting plus the
+trainees who are talking in the scene standing up chatting?" **[D]** Bench by the hall wall: the girl with
+the staff across her knees, heels bouncing; the friend beside her in everyday grey, turned three-quarters
+toward the door (shoulder and back of hair), no staff, no line, not touching or looking at her; N1 and N4
+standing nearer the camera, flushed and done, their staffs in a rack by the door with five others; the
+examiner in the doorway calls "Trainee Eight." Lines unchanged. Earlier advice against the friend at the
+exam was about bag-carrying only.
