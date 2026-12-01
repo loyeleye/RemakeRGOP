@@ -38,3 +38,9 @@ suspicious of them." **[D]** Yard tune A first plays on the second night at the 
 squeezebox, the boy hums, Rook surprised). Before it: lamps arrival no music; first night fire and the
 low unresolved note, no melody; border run a work rhythm with no melody. After it, the brazier run's
 work song may be tune A.
+
+## Young Hesta's pulling object (1 Dec, 4:30 PM PT) [D]
+Ladi asked whether she holds a wand or object. Draft sent to cast: a plain issued trainee's practice
+staff (pale wood, her height, worn grip, simple brass cap, no shard), the same for all eight trainees;
+carried in the trial and F6 only; empty hands at home and at the muster. Offered alternative: bare,
+unmarked hands, a quiet tell against Granny's burnt hands later, at the cost of a new pull animation.
