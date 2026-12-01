@@ -153,3 +153,8 @@ column; trailing offspring in run 5 is new story, to flag.
 Asked Ladi [D, mine]: run 8's errand is a sealed parcel to a door where a hooded child takes it (a house hiding a
 bright one). AWAITING. Next to ask: the offspring trailing them on the road (run 5).
 - **[L, 4:05 AM 1 Dec, via gameplay]** "No, the road is quiet". No offspring trails them in run 5; the road's danger is the dark and the nightshades only. Run 8's errand still open in the gameplay thread (my parcel draft is option 1 of 3).
+- **[via gameplay, 4:10 to 4:13 AM]** Run 8 is the lamp line (Ladi: "Option 3 does that clearly"; the sealed
+  parcel didn't use the mechanics). No hooded child (my recommendation). Lamps go dark by oil (run 7) and curfew
+  (run 8), never by nightshades (Ladi's rule). Ladi on run 8's eyes: a bare shard in a fist is a strange, valuable
+  thing, so it draws looks; the risk is the close look, which shows the man has no glow of his own. Ladi: "That
+  does make more sense."
