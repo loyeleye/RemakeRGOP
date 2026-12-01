@@ -526,7 +526,7 @@ function sayLine(l: StoryLine, released = false) {
   // Hesta's "Now" is a cue to act: late is worse than none, so it cuts in over whoever is talking.
   const cue = l.who === "Hesta" && l.wisp != null;
   if (cue && !l.quiet && sound.hasClip(l.who, l.text)) sound.dropVoices();
-  if (!l.quiet && !l.thought) sound.speak(l.who, l.text, cue, !!l.over, cue ? 0 : undefined);
+  if (!l.quiet && (!l.thought || l.aloud)) sound.speak(l.who, l.text, cue, !!l.over, cue ? 0 : undefined);
   if (!anchored) placeBarks(performance.now());
 }
 

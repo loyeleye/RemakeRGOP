@@ -397,7 +397,7 @@ export class CampRoom {
 
   private say(l: CampLine) {
     const draft = l.final ? {} : { draft: true };
-    if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, ...draft });
+    if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, aloud: true, ...draft });
     // "Any of them, about the boy": the nearest of the crew to Rook (not Outrider).
     let id = CAMP.people.find((p) => p.name === l.who) ? ID[CAMP.people.find((p) => p.name === l.who)!.key]! : -1;
     if (l.who === "crew") {

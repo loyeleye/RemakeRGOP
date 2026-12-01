@@ -70,6 +70,8 @@ export interface StoryLine {
   draft?: boolean;
   /** A thought, not said aloud: a thought bubble over its player, never voiced (Rook in run 7, Ladi 25 Nov). */
   thought?: boolean;
+  /** A thought said aloud all the same, in the speaker's voice, where it has a clip (Rook's in Part 2, Ladi 30 Nov). */
+  aloud?: boolean;
   /** Its voice may start while another is still speaking (Nell and Sefa's "Granny!" as Hesta lands). */
   over?: boolean;
 }
