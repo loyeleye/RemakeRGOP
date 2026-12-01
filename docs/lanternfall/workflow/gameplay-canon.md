@@ -1,0 +1,51 @@
+# Lanternfall world and mechanic rules, for the rule checker (gameplay thread, 1 Dec 2026)
+
+A flat list a checker can test a run design against, one rule per line. Marks: [L] Ladi ruled it. [A] Claude's
+draft Ladi agreed to. [E] how the engine already works (src/engine on the build branch). [D] a draft that runs
+use but Ladi hasn't ruled; a design may change it only by saying so.
+
+## Light, dark and the hunters
+R1. Nightshades never snuff light. Light snuffs them, and they hunt Rook in the dark. [L]
+R2. Offspring eat light. What one goes for, first that exists: in a kill, the brazier; then an uncovered shard,
+    from anywhere; then food nearest first (a lit loose wisp, or a brazier for a while after a bank); otherwise the
+    brightest of the people and fires near it. Sleeping wisps are invisible to it. [E, offspring.ts]
+R3. An offspring is 5 tiles across [L, 27 Nov]. It moves faster the more it has eaten [E]. It turns on the spot
+    before it moves, so its turn is the tell for where it goes next [L, 27 Nov].
+R4. Solenne can hold an offspring's eye. It costs her memory; the light eats what she thinks unimportant [L, 28 Nov].
+    While she holds it, Rook strikes its back, and from a wound he pulls the light out [E, run 4].
+R5. Wards sense light in use, not people. Rook (no glow) is invisible to them; Solenne is too until she uses her
+    light; the shard shows only when the lantern is open. When a ward senses light, it flares and offspring come.
+    [D, story beat sheet; Ladi OK'd the bible rewrite that uses it, 1 Dec 4:44 AM]
+R6. The order's gate is a credential lock, not a ward. [D, story]
+
+## Rook and the shard
+R7. Rook has no glow [L]. Without an open light he can't pull [D, Part 2 runs draft and run 4].
+R8. Since Part 2 run 9 the shard sits in his shuttered lantern. Open: light, he can pull (a beam the way he
+    faces). Shut: he is dark, nothing that sees light sees him, and he can't pull. One key. [D, Part 2 runs draft]
+R9. Showing and hiding the shard is never stacked with other duties: a lure is walking plus show and hide. [L]
+R10. The shard is Solenne's light; she always feels where it is ("Run with that and I'll know where you are"). [L]
+R11. An open shard draws thieves in the city; covered, they lose interest. [L, Part 2 run 8]
+
+## Water
+R12. Only a water light can pull or push a wisp over water. [L]
+R13. A pull without a water light can't carry a wisp onto water; it stops at the bank. [L]
+R14. While a water light holds a wisp over water, her partner can pull it too. [L]
+R15. Water with no water light is an obstacle; the player goes round. [L] (Tapping a wisp across water makes Rook
+    walk round to a dry line: a trial, not ruled.)
+R16. Solenne's shard in the shuttered lantern lets him pull over water for a short time, then recharges, and
+    while it recharges water is an obstacle as usual. It has no cost. [L, 23 Nov]
+
+## Runs
+R17. A failed run costs him the fire and resets the round. [L]
+R18. Pulling is central; every run uses the game's own mechanics. [L]
+R19. A fire flares when fed, and a flaring fire is food to an offspring for a short while. [E]
+R20. Rook never blames Solenne for deaths that are Hush's; nothing makes Rook seem like Hesta. [L, story rule 11]
+
+## Part 3 story facts a run must not break [from the story beat sheet, mostly D]
+R21. Rook is sold bound; he ties the knot on his own wrists (card 1). The unit takes his lantern and hangs it, with
+     her shard in it, on the cage in the strong room (card 4).
+R22. The caged children are hidden bright children, hooded. Freed, they go home to the doors that hid them.
+     Most get out; the lift takes the rest. [Q11 decided by Ladi]
+R23. The lift's foot is the main unit's and shut tight; Rook can't take the lift in Part 3. [L, 29 Nov]
+R24. Solenne never uses people unless it is necessary, is never petty or hard on the weak, and shows no
+     vulnerability until Arc 3. [story rule 12]
