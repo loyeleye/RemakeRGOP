@@ -58,3 +58,9 @@ R25. Light in use is a person's light working (Solenne's, an open shard, a child
 R26. Hooded bright children glow faintly; to an offspring they are the brightest of the people (R2's last choice).
 R27. The order's safe-lights don't wake the wards.
 R28. Offspring go round water like everyone without a water light.
+
+## The friend twist (until the Arc 2 Part 2 flashback names the friend as Solenne) [L, 1 Dec 7:57 AM: "Yes add both"]
+R29. The 16-year-old friend in the flashbacks never shares a voice with grown Solenne, placeholders included.
+     (Checked 1 Dec: the friend's clips are Despina raised 2; grown Solenne is Achernar.)
+R30. Nothing on screen says that holding sunlight stops ageing: no tutorial text, tooltip, bark or caption.
+     Details: docs/lanternfall/flashback1-brief-addenda-30nov.md on the story branch.
