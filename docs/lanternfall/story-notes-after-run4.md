@@ -96,3 +96,7 @@ AWAITING.
   she weighs it and puts it away without counting; down the street a door opens, Fen's mother, Fen runs; he
   looks back once: "Mister." Rook lifts a hand, says nothing. Rook looks at Solenne; she meets it, no line; the
   Fixer turns to Rook with the small job (run 7). No Rook thought here (the picture carries it).
+- **[L, 3:08 AM 1 Dec]** "Why is Fen looking back and saying mister?" Honest answer: "Mister." is my 22 Nov draft,
+  kept from before the camps were written; nothing set it up (Fen never calls him Mister in the approved camp
+  lines). [D, mine, asked] Cut it: Fen runs to his mother and does not look back; Rook is the one who watches.
+  They meet again in Arc 2, so no goodbye is needed. AWAITING.
