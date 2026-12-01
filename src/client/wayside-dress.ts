@@ -107,6 +107,8 @@ export class WaysideFx {
   /** Run 6: the offspring (the fight's model from the yard's pack, or a placeholder until it is in), and the clip it plays. */
   private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean } | null = null;
   private last = 0;
+  /** Run 6, v5: a burst of her sunlight where his strike tore its back. */
+  private tear: THREE.Sprite | null = null;
 
   /** `land`: run 5, whose own materials take the dusk (duskify), so the flat plane is not drawn. */
   constructor(w: number, h: number, land = false) {
@@ -151,6 +153,7 @@ export class WaysideFx {
       else z.set(0, 0, -1, -1);
     });
     this.stepIt(o);
+    this.stepTear(o);
     // The board's centre tile sits at world (0.5, 0.5) from its corner; the brazier is the origin of the dusk's own frame.
     let n = 0;
     const put = (x: number, y: number, r: number) => n < MAX_LIGHTS && this.lights[n++]!.set(x, y, r);
@@ -194,6 +197,28 @@ export class WaysideFx {
       }
     }
     it.mixer?.update(dt);
+  }
+
+  /** Run 6, v5: the last tear in its back, a gold burst over a second or so. */
+  private stepTear(o: { w: Wayside; half: { w: number; h: number }; t: number; tick: number }) {
+    const T = o.w.v5?.torn, k = T ? (o.tick - T.tick + o.t) / 2 : 9;
+    if (!T || k > 1) return void (this.tear && (this.tear.visible = false));
+    if (!this.tear) {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 64;
+      const x = cv.getContext("2d")!, gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "#fff6d8");
+      gr.addColorStop(0.35, "#ffc95acc");
+      gr.addColorStop(1, "#ff9a2000");
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 64, 64);
+      this.tear = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      this.all.add(this.tear);
+    }
+    this.tear.visible = true;
+    this.tear.position.set(T.x + 0.5 - o.half.w, 1.3, T.y + 0.5 - o.half.h);
+    this.tear.scale.setScalar(1.2 + 2.4 * k);
+    this.tear.material.opacity = 1 - k;
   }
 
   private makeIt(size: number) {

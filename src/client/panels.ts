@@ -3,7 +3,7 @@
 // as a caption on the band's lower edge with its voice. No taps. Each set shows once a sitting: after that the
 // room is told at once that it was seen. Until a picture is drawn, its card says what it shows.
 
-import { PANELS, type PanelsId } from "../engine/panels.js";
+import { PANELS, type PanelSet, type PanelsId } from "../engine/panels.js";
 
 let shownN = -1;
 const seen = new Set<PanelsId>();
@@ -14,9 +14,10 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
   shownN = p.n;
   if (seen.has(p.id)) return o.done(p.n, true);
   seen.add(p.id);
-  const P = PANELS[p.id];
+  const P: PanelSet = PANELS[p.id];
   const el = document.createElement("div");
   el.id = "panels";
+  if (P.square) el.className = "square";
   el.style.setProperty("--fade", `${P.fade}s`);
   const band = document.createElement("div");
   band.className = "band";

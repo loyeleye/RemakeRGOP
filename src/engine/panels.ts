@@ -16,6 +16,12 @@ export interface Panel {
   /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled. */
   line?: { who: string; text: string };
 }
+export interface PanelSet {
+  fade: number;
+  /** Square pictures: the band is a square in the middle instead of a strip across. */
+  square?: boolean;
+  panels: Panel[];
+}
 
 export const PANELS = {
   /** Run 4, as round 1's hold starts: her throw, the shard in the air, his fist closing on it. Her line ruled by Ladi. */
@@ -28,7 +34,20 @@ export const PANELS = {
       { slot: "p2-panel-throw-3", hold: 2.8, ph: "His fist closes on it.", line: { who: "Solenne", text: "Run with that and I'll know where you are." } },
     ],
   },
-} satisfies Record<string, { fade: number; panels: Panel[] }>;
+  /**
+   * Run 6, the first round only, after she has turned to the exit, gloved and taken Fen: her gloved hand on his
+   * hood in the hide while she looks back up the road, then the yard's glow with the other offspring turning to the
+   * road. No lines. Then the tell on the map.
+   */
+  "run6-tell": {
+    fade: 0.25,
+    square: true,
+    panels: [
+      { slot: "p2-panel-run6-hide", hold: 1.8, ph: "In the hide, her gloved hand pulls Fen's hood down; she looks back up the road." },
+      { slot: "p2-panel-run6-road", hold: 1.8, ph: "The yard's glow; the other offspring turn toward the road." },
+    ],
+  },
+} satisfies Record<string, PanelSet>;
 export type PanelsId = keyof typeof PANELS;
 
 /** How long a set shows, fade to fade (seconds). */

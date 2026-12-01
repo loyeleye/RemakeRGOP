@@ -69,18 +69,35 @@ const CSS = `
 
 /** The common dials, in plain words (run 6's list after run 5's). */
 const DIALS6: { path: string; label: string; ticks?: true }[] = [
-  { path: "banks", label: "Banks to light it" },
-  { path: "glass", label: "The glass", ticks: true },
-  { path: "offspring.at", label: "The offspring comes in at", ticks: true },
-  { path: "offspring.heard", label: "Heard at its exit before that", ticks: true },
+  { path: "v5.turnAt", label: "She turns to its exit at", ticks: true },
+  { path: "v5.face", label: "She faces it before her sweep", ticks: true },
+  { path: "v5.after", label: "After her sweep, the first light back in", ticks: true },
+  { path: "v5.walk", label: "Her walk to Fen (tiles a tick)" },
+  { path: "v5.lead", label: "Walking him to the hide (tiles a tick)" },
+  { path: "v5.gap", label: "The hide (or the stills) to the tell", ticks: true },
+  { path: "v5.tell", label: "The tell to the sound", ticks: true },
+  { path: "offspring.heard", label: "The sound to it coming in", ticks: true },
+  { path: "v5.dim", label: "Lights by its exit that dim at the tell" },
+  { path: "v5.look", label: "It holds facing the hide", ticks: true },
+  { path: "v5.hideNear", label: "Food this near the hide draws it to her (tiles)" },
+  { path: "v5.eye", label: "She holds its eye before the round goes", ticks: true },
+  { path: "offspring.big", label: "The fire is food while it is this big (banks)" },
+  { path: "offspring.draw", label: "The big fire's pull (tiles off its distance)" },
+  { path: "offspring.flare", label: "The fire is food after a bank for", ticks: true },
+  { path: "offspring.eatBanked", label: "It drinks a bank off the fire every", ticks: true },
+  { path: "offspring.turn", label: "It turns (degrees a tick)" },
+  { path: "offspring.moveArc", label: "It moves once its way is this near its face (degrees)" },
   { path: "offspring.slow", label: "Its speed, empty (tiles a tick)" },
   { path: "offspring.speed", label: "Its speed, full (tiles a tick)" },
-  { path: "offspring.flare", label: "The brazier is food after a bank for", ticks: true },
+  { path: "strike.near", label: "Strike: this near its back edge (tiles)" },
+  { path: "strike.behind", label: "Strike: this far round from its face (degrees)" },
+  { path: "strike.tears", label: "Tears to drive it off" },
+  { path: "strike.bolt", label: "Its speed going back out (tiles a tick)" },
   { path: "fen.near", label: "Fen takes a light this near him (tiles)" },
   { path: "fen.speed", label: "Fen's speed carrying (tiles a tick)" },
   { path: "shard.pool", label: "Open shard: pool radius (tiles)" },
   { path: "shard.reach", label: "Open shard: pull reach (tiles)" },
-  { path: "wisps", label: "Lights at a time (takes a restart)" },
+  { path: "wisps", label: "Lights at a time, besides the cluster (takes a restart)" },
   { path: "shades.count", label: "Nightshades (takes a restart)" },
 ];
 const DIALS5: { path: string; label: string; ticks?: true }[] = [
@@ -191,9 +208,9 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
       for (const [k] of own()) all.append(row(k, k));
       refresh();
     });
-    const acts = [act("Restart", go("restart", "The round again, with these numbers.")), act("Win now", go("win", "Twelve banked: the fire is lit.")), act("Lose now", go("lose", "The glass is out: the round again."))];
+    const acts = [act("Restart", go("restart", "The round again, with these numbers.")), act("Win now", go("win", run === 6 ? "It is driven off." : "Twelve banked: the fire is lit.")), act("Lose now", go("lose", "The glass is out: the round again."))];
     if (run === 6) acts.push(act("Bring it in now", go("come", "The offspring comes in at its exit.")));
-    if (run === 6) acts.push(act("Her pull now", go("sun", "She pulls the nearest far-bank light over the water.")));
+    if (run === 6) acts.push(act("Her warning now", go("sun", "She turns to its exit; her sweep and the hide follow.")));
     if (run === 5) acts.push(act("Her \"...\" now", go("sun", "She turns to watch him, and the \"...\" comes.")));
     acts.push(act("Reload with these", () => location.assign(linkNow())));
     box.append(

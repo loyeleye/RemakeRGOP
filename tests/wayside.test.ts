@@ -116,20 +116,27 @@ describe("Part 2, run 6, the second wayside fire", () => {
     const r = room6(1), g = r.state.game, c = g.board.center;
     expect([g.board.width, g.board.height]).toEqual([49, 44]);
     expect(g.board.tile(c)).toBe(Tile.Brazier);
-    for (const [x, y] of [RUN6.rook, RUN6.solenne, RUN6.fen0, ...RUN6_PLACE.spots, RUN6_PLACE.exits.A, RUN6_PLACE.exits.B, ...RUN6_PLACE.fenRoute].map(([x, y]) => [Math.round(x), Math.round(y)])) expect(g.board.passable({ x: c.x + x!, y: c.y + y! }, Mover.Walker), `${x},${y}`).toBe(true);
+    for (const [x, y] of [RUN6.rook, RUN6.solenne, RUN6.fen0, ...RUN6_PLACE.spots, RUN6_PLACE.exits.A, RUN6_PLACE.exits.B, ...RUN6_PLACE.fenRoute, ...RUN6.cluster.tiles, RUN6.v5.hide].map(([x, y]) => [Math.round(x), Math.round(y)])) expect(g.board.passable({ x: c.x + x!, y: c.y + y! }, Mover.Walker), `${x},${y}`).toBe(true);
     expect(g.waterLawHere).toBe(true);
     // The stream is water and nobody walks it.
     expect(g.board.tile({ x: c.x - 18, y: c.y - 8 })).toBe(Tile.Water);
     expect(g.board.passable({ x: c.x - 18, y: c.y - 8 }, Mover.Walker)).toBe(false);
+    // The cluster: over the water, its lights at their spots from the start, besides the usual lights.
+    expect(g.wisps.length).toBe(RUN6.wisps + RUN6.cluster.tiles.length);
+    RUN6.cluster.tiles.forEach(([x, y], k) => {
+      const w = g.wisps[RUN6.wisps + k]!;
+      expect([w.pos.x - c.x, w.pos.y - c.y]).toEqual([x, y]);
+      expect(farSide(g.board, 6, w.pos)).toBe(true);
+    });
   });
 
   it("the boy carries lights from the reeds to the fire by himself, and they count", () => {
     const r = room6(2), g = r.state.game, c = g.board.center;
-    RUN6.offspring.at = 1e9;
+    RUN6.v5.turnAt = 1e9;
     try {
       // A light in his patch, the rest far off.
       g.wisps[0]!.pos = g.wisps[0]!.prev = { x: c.x - 12, y: c.y - 2 };
-      for (const w of g.wisps.slice(1)) w.pos = w.prev = { x: c.x + 6, y: c.y + 18 };
+      for (const w of g.wisps.slice(1, RUN6.wisps)) w.pos = w.prev = { x: c.x + 6, y: c.y + 18 };
       let carried = false;
       for (let i = 0; i < 80 && !g.scores[0]; i++) {
         r.onTick();
@@ -138,36 +145,201 @@ describe("Part 2, run 6, the second wayside fire", () => {
       expect(carried).toBe(true);
       expect(g.scores[0]).toBe(1);
     } finally {
-      RUN6.offspring.at = 40;
+      RUN6.v5.turnAt = 40;
     }
   });
 
-  it("the offspring comes in by an exit at tick 40 and, with the shard open, comes for him: it reaching him costs the fire", () => {
-    const r = room6(3);
-    let came = -1;
-    for (let i = 0; i < 200 && r.state.closing < 0; i++) {
+  it("v5: at tick 40 she faces this round's exit; her sweep banks every lit loose light but the boy's; she walks him to the hide, where he drops it; the stills; the tell; it comes in and faces the hide first", () => {
+    const r = room6(3), g = r.state.game, c = g.board.center;
+    let faced = -1, swept = 0, n = 0, tellSeen = false;
+    for (let i = 0; i < 300 && !r.state.it; i++) {
+      const before = r.state.v5.sweep;
       r.onTick();
-      if (r.state.it && came < 0) came = r.state.game.tick;
+      if (r.state.v5.faced >= 0 && faced < 0) {
+        faced = g.tick;
+        const ex = RUN6_PLACE.exits[r.state.exit], look = r.waysideView().looks.find((q) => q.id === 2)!;
+        expect([look.x - c.x, look.y - c.y]).toEqual(ex);
+        expect(r.waysideView().looks.find((q) => q.id === 1)).toBeDefined();
+        expect(r.waysideView().v5?.nudge).toBeDefined();
+      }
+      if (before < 0 && r.state.v5.sweep >= 0) {
+        swept = r.state.v5.flight.size;
+        // Every lit loose light on the board but the one he carries is hers now.
+        const lit = g.wisps.filter((w) => !g.away.has(w.id) && !r.state.asleep.has(w.id) && w.id !== r.state.carry);
+        expect(lit.every((w) => r.state.v5.flight.has(w.id))).toBe(true);
+        expect(r.botView().wisps.filter((w) => w.flying).length).toBe(swept);
+      }
+      if (r.state.panels) {
+        n++;
+        expect(r.state.panels.id).toBe("run6-tell");
+        // The room waits for the client.
+        const t = g.tick;
+        r.onTick();
+        expect(g.tick).toBe(t);
+        r.connect(() => {}).message(JSON.stringify({ t: "panels", done: r.state.panels!.n }));
+      }
+      if (r.waysideView().v5?.tell !== undefined) tellSeen = true;
     }
-    expect(came).toBe(RUN6.offspring.at);
+    expect(faced).toBe(RUN6.v5.turnAt);
+    expect(swept).toBeGreaterThanOrEqual(RUN6.cluster.tiles.length);
+    expect(r.state.v5.banked).toBeGreaterThan(0);
+    expect(g.scores[0]).toBeGreaterThanOrEqual(swept);
+    expect(r.state.v5.hid).toBeGreaterThan(r.state.v5.took);
+    expect(n).toBe(1);
+    expect(tellSeen).toBe(true);
+    expect(r.state.shades.length).toBe(0);
+    expect(r.state.v5.inAt - r.state.v5.heardAt).toBe(RUN6.offspring.heard);
+    expect(r.state.v5.heardAt - r.state.v5.tellAt).toBe(RUN6.v5.tell);
+    // Her and the boy in the hide.
+    const sol = g.players.find((p) => p.id === 2)!.pos;
+    expect([sol.x - c.x, sol.y - c.y]).toEqual(RUN6.v5.hide);
+    // It turns its whole body to the hide, at most `turn` a tick, without moving, and holds.
+    const it = r.state.it!, at = { x: it.x, y: it.y }, hide = { x: c.x + RUN6.v5.hide[0], y: c.y + RUN6.v5.hide[1] };
+    for (let i = 0; i < 6 && r.state.v5.looked < 0; i++) r.onTick();
+    expect(r.state.v5.looked).toBeGreaterThan(0);
+    expect([it.x, it.y]).toEqual([at.x, at.y]);
+    const off = Math.atan2(hide.y - it.y, hide.x - it.x) - it.face;
+    expect(Math.abs(Math.atan2(Math.sin(off), Math.cos(off)))).toBeLessThan(1e-6);
+    // A retry: she faces the exit at the same tick, and no stills.
+    r.debug("restart");
+    let again = -1;
+    for (let i = 0; i < 200 && !r.state.it; i++) {
+      r.onTick();
+      if (again < 0 && r.state.v5.faced >= 0) again = r.state.game.tick;
+      expect(r.state.panels).toBeNull();
+    }
+    expect(again).toBe(RUN6.v5.turnAt);
+    expect(r.state.it).not.toBeNull();
+  });
+
+  /** Ticks a room to the offspring being in and turned (the stills answered). */
+  const toIt = (r: Run6Room) => {
+    for (let i = 0; i < 400 && (!r.state.it || r.state.v5.looked < 0 || r.state.game.tick - r.state.v5.looked < RUN6.v5.look); i++) {
+      if (r.state.panels) r.connect(() => {}).message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
+      r.onTick();
+    }
+    expect(r.state.it).not.toBeNull();
+  };
+
+  it("v5: with the shard open it comes for him, turning on the spot first: it reaching him costs the fire", () => {
+    const r = room6(4);
+    if (!r.state.shard) r.turnKey();
+    toIt(r);
+    for (let i = 0; i < 200 && r.state.closing < 0; i++) r.onTick();
     expect(r.state.why).toBe("rook");
   });
 
-  it("covered, it goes for the nearest food; if that is the light the boy carries, Solenne steps in for him and the fire goes", () => {
-    const r = room6(4);
-    // A retry, so the first round's opening (one light over the water, the rest kept back) is out of the way.
-    r.debug("restart");
-    const g = r.state.game, c = g.board.center;
-    r.turnKey();
-    // Everything far off but the boy's light; Rook out of the way by the brazier.
-    for (const w of g.wisps) w.pos = w.prev = { x: c.x - 12, y: c.y - 2 };
-    let saw: number | null = null;
-    for (let i = 0; i < 250 && r.state.closing < 0; i++) {
+  it("v5: covered, food by the hide draws it there: it turns to her, she holds its eye, and the round is lost", () => {
+    const r = room6(5);
+    toIt(r);
+    if (r.state.shard) r.turnKey();
+    const g = r.state.game, c = g.board.center, hide = { x: c.x + RUN6.v5.hide[0], y: c.y + RUN6.v5.hide[1] };
+    // Nothing else lit but one light by the hide; the fire out.
+    g.scores[0] = 0;
+    for (const w of g.wisps) g.away.set(w.id, 1e9);
+    const w = g.wisps[0]!;
+    g.away.delete(w.id);
+    w.pos = w.prev = { x: hide.x + RUN6.v5.drop[0], y: hide.y + RUN6.v5.drop[1] };
+    let eye = -1;
+    for (let i = 0; i < 300 && r.state.closing < 0; i++) {
       r.onTick();
-      if (r.state.saved >= 0 && saw === null) saw = r.state.saved;
+      if (r.state.v5.eye >= 0 && eye < 0) eye = g.tick;
     }
-    expect(saw).not.toBeNull();
-    expect(r.state.why).toBe("fen");
+    expect(eye).toBeGreaterThan(0);
+    expect(r.state.why).toBe("hide");
+    expect(r.state.closing - eye).toBe(RUN6.v5.eye);
+  });
+
+  it("v5: covered and nothing to eat, it goes for her in the hide", () => {
+    const r = room6(6);
+    toIt(r);
+    if (r.state.shard) r.turnKey();
+    const g = r.state.game;
+    g.scores[0] = 0;
+    for (const w of g.wisps) g.away.set(w.id, 1e9);
+    r.onTick();
+    expect(r.botView().target).toBe("hide");
+    for (let i = 0; i < 300 && r.state.closing < 0; i++) r.onTick();
+    expect(r.state.why).toBe("hide");
+  });
+
+  it("v5: the big fire draws it after her sweep; it drinks the fire down a bank at a time", () => {
+    const r = room6(7);
+    toIt(r);
+    if (r.state.shard) r.turnKey();
+    const g = r.state.game;
+    for (const w of g.wisps) g.away.set(w.id, 1e9);
+    const before = g.scores[0]!;
+    expect(before).toBeGreaterThanOrEqual(RUN6.offspring.big);
+    r.onTick();
+    expect(r.botView().target).toBe("fire");
+    expect(r.botView().fireLevel).toBe(before);
+    for (let i = 0; i < 200 && g.scores[0]! >= before; i++) r.onTick();
+    expect(g.scores[0]).toBe(before - 1);
+    expect(r.state.why).toBeNull();
+  });
+
+  it("v5: opening the shard behind it while it feeds strikes its back, once each opening; three tears and it bolts back out its exit: the win, with the fire that is left", () => {
+    const r = room6(8);
+    toIt(r);
+    if (r.state.shard) r.turnKey();
+    const g = r.state.game, me = g.players[0]!;
+    for (const w of g.wisps) g.away.set(w.id, 1e9);
+    // It goes to the big fire and feeds.
+    for (let i = 0; i < 200 && r.state.it!.eat < 0; i++) r.onTick();
+    expect(r.state.it!.after).toBe("brazier");
+    const behind = () => {
+      const it = r.state.it!, back = RUN6.offspring.size / 2 + 1;
+      me.pos = me.prev = { x: Math.round(it.x - Math.cos(it.face) * back), y: Math.round(it.y - Math.sin(it.face) * back) };
+    };
+    for (let k = 1; k <= RUN6.strike.tears; k++) {
+      for (let i = 0; i < 60 && r.state.it!.eat < 0; i++) r.onTick();
+      behind();
+      r.turnKey();
+      expect(r.state.v5.tears, `tear ${k}`).toBe(k);
+      // Once each opening.
+      r.connect(() => {}).message(JSON.stringify({ t: "fight", hit: true }));
+      expect(r.state.v5.tears).toBe(k);
+      if (k < RUN6.strike.tears) {
+        // It turns on the spot toward him; he covers before it can come.
+        const at = { x: r.state.it!.x, y: r.state.it!.y };
+        r.onTick();
+        expect([r.state.it!.x, r.state.it!.y]).toEqual([at.x, at.y]);
+        r.turnKey();
+      }
+    }
+    expect(r.state.v5.bolt).toBeGreaterThan(0);
+    const left = g.scores[0]!;
+    for (let i = 0; i < 400 && !r.state.end; i++) r.onTick();
+    expect(r.state.end).not.toBeNull();
+    expect(r.state.why).toBeNull();
+    expect(r.waysideView().fire).toBe(r.state.fire);
+    expect(g.scores[0]).toBe(left);
+    // She comes out, her glove off, and walks back to her place at the fire.
+    const acts: string[] = [];
+    for (let i = 0; i < 120 && !r.state.end!.done; i++) {
+      r.onTick();
+      const a = r.waysideView().acts?.find((q) => q.id === 2)?.act;
+      if (a) acts.push(a);
+    }
+    expect(acts).toContain("gloveoff");
+    const c = g.board.center, sol = g.players.find((p) => p.id === 2)!.pos;
+    expect([sol.x - c.x, sol.y - c.y]).toEqual(RUN6.solenne.map(Math.round));
+    expect(r.state.end!.done).toBe(true);
+  });
+
+  it("v5: banking twelve no longer wins; opening it in front of it is no strike", () => {
+    const r = room6(9);
+    toIt(r);
+    const g = r.state.game;
+    g.scores[0] = RUN6.banks + 2;
+    r.onTick();
+    expect(r.state.end).toBeNull();
+    if (r.state.shard) r.turnKey();
+    const it = r.state.it!, me = g.players[0]!;
+    me.pos = me.prev = { x: Math.round(it.x + Math.cos(it.face) * 3), y: Math.round(it.y + Math.sin(it.face) * 3) };
+    r.turnKey();
+    expect(r.state.v5.tears).toBe(0);
   });
 });
 
@@ -175,7 +347,7 @@ describe("the wayside fires: a pull a stone stops", () => {
   it("run 6: Rook on the rim pulling a light round the parapet's corner slips (the grey beam) instead of holding it still", () => {
     const r = new Run6Room({ every: () => () => {} }, () => 7);
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
-    RUN6.offspring.at = 1e9;
+    RUN6.v5.turnAt = 1e9;
     try {
       const g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
       for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
@@ -193,79 +365,8 @@ describe("the wayside fires: a pull a stone stops", () => {
       expect(me.slipped).toBe(true);
       expect([w.pos.x, w.pos.y]).toEqual([at.x, at.y]);
     } finally {
-      RUN6.offspring.at = 40;
+      RUN6.v5.turnAt = 40;
     }
-  });
-});
-
-describe("run 6, v4: her one pull over the water", () => {
-  const room6 = (seed: number) => {
-    const r = new Run6Room({ every: () => () => {} }, () => seed);
-    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
-    return r;
-  };
-  // Rook on the near bank, a light over the stream within his reach, the rest far off on the near side.
-  const stage = (r: Run6Room) => {
-    const g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
-    for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
-    me.pos = me.prev = { x: c.x - 14, y: c.y };
-    w.pos = w.prev = { x: c.x - 20, y: c.y };
-    w.target = null;
-    g.command(me.id, { action: { kind: "staff", wisp: w.id } });
-    return { g, w };
-  };
-
-  it("his pull at a far-bank light stops at the bank; she pulls it over the water to the fire, where it banks; Fen stares, then holds his hand out", () => {
-    const r = room6(8);
-    const { g, w } = stage(r);
-    const acts = new Set<string>();
-    for (let i = 0; i < 30 && !g.scores[0]; i++) {
-      r.onTick();
-      for (const a of r.waysideView().acts ?? []) acts.add(`${a.id}:${a.act}`);
-      if (r.state.sun && r.state.sun.banked < 0) expect(r.botView().wisps.find((q) => q.id === w.id)?.flying).toBe(true);
-    }
-    expect(r.state.sun?.wisp).toBe(w.id);
-    expect(g.scores[0]).toBe(1);
-    expect(g.tick).toBeLessThan(RUN6.offspring.at - RUN6.offspring.heard);
-    for (let i = 0; i < 6; i++) {
-      r.onTick();
-      for (const a of r.waysideView().acts ?? []) acts.add(`${a.id}:${a.act}`);
-    }
-    for (const a of ["2:standup", "2:gloveoff", "2:sunpull", "2:gloveon", "2:sitdown", "3:stare", "3:reach"]) expect(acts.has(a), a).toBe(true);
-    expect(r.waysideView().acts?.find((a) => a.id === 2)?.act).toBe("sit");
-  });
-
-  it("or: he goes for a light over the stream and the water law walks him toward the arch; she pulls it before he gets there", () => {
-    const r = room6(12), g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
-    for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
-    w.pos = w.prev = { x: c.x - 16, y: c.y + 9 };
-    g.command(me.id, { action: { kind: "staff", wisp: w.id } });
-    for (let i = 0; i < 20 && !r.state.sun; i++) r.onTick();
-    expect(r.state.sun?.wisp).toBe(w.id);
-  });
-
-  it("once in the run: not again that round, and never on a retry", () => {
-    const r = room6(9);
-    stage(r);
-    for (let i = 0; i < 20; i++) r.onTick();
-    expect(r.state.sunSpent).toBe(true);
-    const first = r.state.sun!.at;
-    stage(r);
-    for (let i = 0; i < 5; i++) r.onTick();
-    expect(r.state.sun!.at).toBe(first);
-    r.debug("restart");
-    stage(r);
-    for (let i = 0; i < 20; i++) r.onTick();
-    expect(r.state.sun).toBeNull();
-  });
-
-  it("too late to land before the offspring is heard: no beat that round", () => {
-    const r = room6(10), g = r.state.game, c = g.board.center;
-    for (const o of g.wisps) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
-    for (let i = 0; i < 28; i++) r.onTick();
-    stage(r);
-    for (let i = 0; i < 10; i++) r.onTick();
-    expect(r.state.sun).toBeNull();
   });
 });
 
@@ -337,7 +438,7 @@ describe("run 5, v4: the stream, and her impatience", () => {
   });
 });
 
-describe("v4: the first round opens with one light over the water, so the beats come", () => {
+describe("v4: run 5's first round opens over the water, so the beats come", () => {
   const make = (run: 5 | 6, seed: number) => {
     const r = run === 5 ? new Run5Room({ every: () => () => {} }, () => seed) : new Run6Room({ every: () => () => {} }, () => seed);
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
@@ -366,26 +467,6 @@ describe("v4: the first round opens with one light over the water, so the beats 
     for (const n of farOnRetry) expect(n).toBe(RUN5.wisps);
   });
 
-  for (const run of [6] as const)
-    it(`run ${run}: one opening light over the water, the nearest to him; the rest on his bank or kept back till her beat; a retry starts as before`, () => {
-      const farOnRetry: number[] = [];
-      for (const seed of [1, 2, 3, 4, 5, 6]) {
-        const r = make(run, seed), g = r.state.game, me = g.players[0]!.pos, out = g.wisps.filter((w) => !g.away.has(w.id));
-        const far = out.filter((w) => farSide(g.board, run, w.pos));
-        expect(far.length, `seed ${seed}`).toBe(1);
-        const d = (w: { pos: { x: number; y: number } }) => Math.hypot(w.pos.x - me.x, w.pos.y - me.y);
-        for (const w of out) expect(d(w)).toBeGreaterThanOrEqual(d(far[0]!));
-        // Any kept back come in once her beat starts.
-        r.debug("sun");
-        r.onTick();
-        r.onTick();
-        expect(g.wisps.filter((w) => !g.away.has(w.id)).length).toBe(g.wisps.length);
-        r.debug("restart");
-        farOnRetry.push(r.state.game.wisps.filter((w) => farSide(r.state.game.board, run, w.pos)).length);
-      }
-      expect(farOnRetry.some((n) => n !== 1)).toBe(true);
-    });
-
   it("with the stand-in, both beats play in the first round", () => {
     let dots = 0, pulls = 0;
     for (const seed of [21, 22, 23, 24, 25, 26]) {
@@ -395,8 +476,8 @@ describe("v4: the first round opens with one light over the water, so the beats 
       if (r5.state.imp) dots++;
       const r6 = make(6, seed);
       r6.auto = true;
-      for (let i = 0; i < 40 && !r6.state.sun; i++) r6.onTick();
-      if (r6.state.sun) pulls++;
+      for (let i = 0; i < 60 && r6.state.v5.sweep < 0; i++) r6.onTick();
+      if (r6.state.v5.sweep >= 0) pulls++;
     }
     expect(dots).toBeGreaterThanOrEqual(5);
     expect(pulls).toBeGreaterThanOrEqual(5);

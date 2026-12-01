@@ -908,6 +908,10 @@ function stepWellLook(look: { x: number; y: number } | undefined) {
   cam.scale = L.from.scale * (1 + 1.1 * L.k);
 }
 
+/** Run 6, v5: how far the eye has eased toward her as she faces the exit (0 to 1), and where she stood. */
+let nudgeK = 0;
+let nudgeAt: { x: number; y: number } | null = null;
+
 /** The walking map: a closer camera that follows Rook, and a short fade out when Hesta's game starts. */
 let inPlace = false;
 let placeFade: HTMLElement | null = null;
@@ -1302,7 +1306,16 @@ function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside
   const eating = !!w.it?.eating;
   if (eating && !waysideEating) playFightSound(w.it?.after === "brazier" ? "drink" : "eat");
   waysideEating = eating;
+  // v5: a strike tears its back; at three it bolts; and her holding its eye.
+  const v = w.v5;
+  if (v?.torn && v.torn.tick !== waysideTorn) (waysideTorn = v.torn.tick), playFightSound("tear");
+  if (v?.bolt !== undefined && v.bolt !== waysideBolt) (waysideBolt = v.bolt), playFightSound("bolt");
+  if (v?.eye !== undefined && v.eye !== waysideEye) (waysideEye = v.eye), playFightSound("her-hold");
+  if (!v?.torn) waysideTorn = -1;
+  if (v?.bolt === undefined) waysideBolt = -1;
+  if (v?.eye === undefined) waysideEye = -1;
 }
+let waysideTorn = -1, waysideBolt = -1, waysideEye = -1;
 
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
@@ -1781,7 +1794,8 @@ function renderHud() {
       $("score-0").hidden = true;
       // The wayside fires have a glass: what is left of it, in seconds.
       const wy = story.wayside;
-      $("ticks").textContent = wy ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : story.title;
+      // Run 6 (v5) has none: the title, and the tears in its back once it is in.
+      $("ticks").textContent = wy && wy.run === 5 ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : wy?.it && wy.v5 ? `${story.title} · ${"◆".repeat(wy.v5.tears)}${"◇".repeat(Math.max(0, wy.v5.of - wy.v5.tears))}` : story.title;
       return renderPad(s);
     }
     // The dying brazier: nothing to count and no clock.
@@ -3339,8 +3353,13 @@ function frame(now: number) {
         const bowEye = shrine.board.center.y - SHIP_DECK.hl - 8, half = cam.h / cam.scale / 2;
         ty = ahead + (Math.min(ahead, Math.max(bowEye, ty - (half - 3))) - ahead) * e;
       }
-      cam.cx += (tx - cam.cx) * 0.2;
-      cam.cy += (ty - cam.cy) * 0.2;
+      // Run 6, v5: her warning; the eye nudges a little toward her while she faces the exit.
+      const nudge = room.story?.wayside?.v5?.nudge;
+      nudgeK += ((nudge ? 1 : 0) - nudgeK) * 0.04;
+      if (nudge) nudgeAt = { x: nudge.x + 0.5, y: nudge.y + 0.5 };
+      const nx = nudgeAt ? (nudgeAt.x - tx) * 0.35 * nudgeK : 0, ny = nudgeAt ? (nudgeAt.y - ty) * 0.35 * nudgeK : 0;
+      cam.cx += (tx + nx - cam.cx) * 0.2;
+      cam.cy += (ty + ny - cam.cy) * 0.2;
     } else {
       const fr = shrine.board.frame;
       cam.cx = (fr ? fr.x + fr.w / 2 : shrine.board.width / 2) + stills.shove.x;

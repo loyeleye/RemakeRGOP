@@ -630,12 +630,15 @@ const CLOUD_WALL = { at: 13.6, high: DYING.seven.wallHigh };
 /** The cloud is drawn this far outside where it takes a wisp, since its edge is uneven; and how dull it is while the fire is still up (it is the brightest thing on the board by the end). */
 const CLOUD_DRAW = { out: 1, dull: 0.62 };
 
+/** Run 6, v5's tell: 0 the water as usual, 1 flat and dark, with no reflection (eased in by the view). */
+const WATER_DULL = { value: 0 };
 const WATER_FS = /* glsl */ `
 varying vec2 vUv;
 uniform float uTime;
 uniform sampler2D uMask;
 uniform vec2 uSize;
 uniform float uIce;
+uniform float uDull;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -678,9 +681,11 @@ void main() {
   // Shallower (lighter) near the edge, deeper in the middle.
   float depth = smoothstep(0.5, 0.85, m);
   col = mix(lit, deep, depth);
-  col = mix(col, lit, smoothstep(0.6, 1.9, w) * 0.45);
+  col = mix(col, lit, smoothstep(0.6, 1.9, w) * 0.45 * (1.0 - uDull));
+  // Run 6's tell: the stream stops reflecting, flat and dark.
+  col = mix(col, deep * 0.55, uDull * 0.8);
   // A thin line of foam where the water meets the stone.
-  float foam = body * (1.0 - smoothstep(0.52, 0.58, m));
+  float foam = body * (1.0 - smoothstep(0.52, 0.58, m)) * (1.0 - uDull * 0.85);
   col = mix(col, vec3(0.92, 0.97, 1.0), foam * 0.7);
   // Outside the water: a dark wet band on the stone.
   vec3 wet = vec3(0.10, 0.10, 0.09);
@@ -1347,7 +1352,7 @@ function makeSteps(): THREE.Group {
 /** What a cast member is doing, for their animation. */
 export type CastMove = "idle" | "walk" | "run" | "pull" | "push" | "snack";
 /** The wayside fires' acts (StoryView.wayside.acts), and the clips that stand in for each until the cast's own are in. */
-const WAYSIDE_ACTS: Record<string, string[]> = { sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"] };
+const WAYSIDE_ACTS: Record<string, string[]> = { sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach"]);
 
@@ -2430,7 +2435,7 @@ export class World {
         new THREE.ShaderMaterial({
           vertexShader: UV_VS,
           fragmentShader: WATER_FS,
-          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice && shrine.glass ? 2 : ice } },
+          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice && shrine.glass ? 2 : ice }, uDull: WATER_DULL },
           transparent: true,
           depthWrite: false,
         }),
@@ -3384,6 +3389,8 @@ export class World {
     // The road at dusk: the dark over the ground, and his glow as wide as the shard's pool while it is open.
     if (wy && !this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === RUN5.shrine)), this.scene.add(this.waysideFx.all);
     STREAM_U.uSSky.value = wy ? sky : 1;
+    // Run 6, v5's tell: the stream stops reflecting (eased in over about a second), and comes back after a round.
+    WATER_DULL.value += ((wy?.v5?.tell !== undefined ? 1 : 0) - WATER_DULL.value) * 0.05;
     if (!wy && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
     if (!wy && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
@@ -4696,7 +4703,8 @@ export class World {
         const wave = !!look?.wave && !moving;
         // The wayside fires: sitting at the fire, and her one pull over the water (the cast's clips where it has them).
         const act = st.wayside?.acts?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
-        if (actClip && !moving && p.beam === null) anim.set(actClip as CastMove);
+        // Run 6, v5: her walk with the boy by the shoulder plays while she moves, where the cast has it.
+        if (actClip && (!moving || act === "lead") && p.beam === null) anim.set(actClip as CastMove);
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
         this.stepSeat(rig, !!st.wayside && (act === "sit" || !!rig.seat?.visible) && st.wayside.saved === undefined);
         anim.update(time);

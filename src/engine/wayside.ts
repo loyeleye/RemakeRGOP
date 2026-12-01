@@ -130,7 +130,11 @@ export function run5Fire(banks: number, R: { banks: number; fire: { first: numbe
 export const RUN6 = {
   shrine: "culvert",
   title: "The second wayside fire",
-  /** Bank 12 before the glass runs out (ticks). Fen's banks count. */
+  /**
+   * v5 (Ladi, 1 Dec 11:34 AM: "Yes, build it"): banking 12 no longer wins; the win is driving the offspring off. 12 is the
+   * fire's full size (the pips and the fire's circle). Fen's banks count. No glass: it is not checked in run 6 (the glass
+   * was dropped once it arrives, and its coming is set by her warning, so it never ran out first); kept for the view.
+   */
   banks: 12,
   glass: 250,
   /** Lights at a time, at the spots below (the reeds, the near bank and the far bank over the arch), never nearer the brazier than `least`. 5, was 4: the same light-supply fix. */
@@ -147,24 +151,51 @@ export const RUN6 = {
   /** The nightshades: this many, standing in the maps thread's dark zones (the two exits and the far bank's south-west corner); run 1's hold numbers. */
   shades: { count: 5, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3 },
   /**
-   * The offspring: the Part 2 fight's (OFFSPRING.it's size, speeds, reach and eating times), coming in at tick `at` by one
-   * of the two exits, picked at random each round, heard at that exit `heard` ticks before. Open, it comes for him; covered,
-   * the nearest food: a loose lit light (the one Fen carries too), or the brazier for `flare` ticks after a bank.
+   * The offspring: the Part 2 fight's (OFFSPRING.it's size, speeds, reach and eating times), coming in by one of the two
+   * exits, picked at random each round, `heard` ticks after the sound at that exit (v5: when is set by her warning, below).
+   * Open, it comes for him; covered, the nearest food: a loose lit light, or the fire for `flare` ticks after a bank, or
+   * while the fire is `big` banks or more (her pull makes it so), with `draw` tiles taken off the fire's distance then;
+   * no food, the brightest person, her in the hide. It turns on the spot before it moves: `turn` degrees a tick, moving
+   * only once it is within `moveArc` of its way (run 4's numbers, OFFSPRING.it).
    */
-  offspring: { at: 40, heard: 4, size: 5, slow: 0.6, speed: 1.5, reach: 0.8, reachBrazier: 2.5, eatLoose: 3, eatBanked: 6, flare: 10, full: 10 },
+  offspring: { heard: 4, size: 5, slow: 0.6, speed: 1.5, reach: 0.8, reachBrazier: 2.5, eatLoose: 3, eatBanked: 6, flare: 10, full: 10, big: 4, draw: 6, turn: 45, moveArc: 35 },
+  /**
+   * v5, her warning and the hide (the story thread with Ladi, 1 Dec 11:58 and 11:59 AM; the build's numbers). Every round,
+   * retries too, at tick `turnAt` on the calm board she stops and turns to face the exit it will use, `face` ticks (the
+   * camera nudges to her, Rook turns his head). Then her one pull over the water (R35): her glove off (sun.gloveoff), every
+   * lit loose light on the board but the one Fen carries (Ladi, 12:03 PM: "grab all visible orbs"), the far-bank cluster's too,
+   * comes in at once at sun.speed and banks, the fire big; her line as it starts. They come back from `after` ticks on.
+   * Glove on (sun.gloveon), she walks to Fen at `walk` tiles a tick, takes him by the shoulder, and they walk to the hide in
+   * the tunnel mouth at `lead`; there he drops the light he carries at `drop` (from the hide), still lit. The two stills, the
+   * first round only; `gap` ticks after them (a retry: after the hide) the tell, `tell` ticks long: the nightshades pull back
+   * and go, the `dim` loose lights nearest its exit dim, the stream stops reflecting. Then the sound at the exit, and it is
+   * in `offspring.heard` after. It turns to the hide and holds `look` ticks, then follows R2. Food within `hideNear` of the
+   * hide, or the hide itself, reached: she holds its eye `eye` ticks and the round is lost.
+   */
+  v5: { turnAt: 40, face: 3, after: 6, walk: 1, lead: 0.5, hide: [-16, -8] as [number, number], drop: [2, 3] as [number, number], gap: 5, tell: 6, dim: 2, look: 4, hideNear: 4, eye: 4 },
+  /**
+   * The far-bank cluster (the maps thread's culvert.json `cluster`, 9553f7f): four lights always there, in the pocket by the
+   * drain grate behind the water, each with a clear straight line over the stream to the fire, kept filled until her sweep
+   * (each that goes comes back to its spot). Tiles from the brazier. They are extra to `wisps`.
+   */
+  cluster: { tiles: [[10, 13], [11, 13], [10, 14], [11, 14]] as [number, number][] },
+  /**
+   * Driving it off (run 4's wound and tears): he opens the shard behind it (within `near` tiles of its back edge, at least
+   * `behind` degrees round from its face; run 4's OFFSPRING.wound), and that strikes its back: a tear. One strike each time
+   * he opens. After `tears` (run 4's OFFSPRING.hunt.tears) it bolts back out the exit it came by at `bolt` tiles a tick, and
+   * that is the win. Opening turns it toward him (an open shard outranks food), on the spot, at `offspring.turn`.
+   */
+  strike: { near: 2, behind: 110, tears: 3, bolt: 0.6 },
   /** Fen: by himself, from his patch in the reeds, he takes the nearest lit loose light within `near` tiles and carries it to the brazier's west rim at `speed` tiles a tick. */
   fen: { near: 4, speed: 0.5 },
   /** Her save: she steps in for the boy, this long, before the fire goes (ticks, the build's). */
   saveTicks: 4,
   /**
-   * Her one pull over the water (v4, R35): on the first round only, before the offspring is heard. She stands (`standup`
-   * ticks) and takes her glove off (`gloveoff`), pulls the light straight over the stream at `speed` tiles a tick until it
-   * is on the rim (it banks), pulls her glove on (`gloveon`) and sits (`sitdown`): the cast thread's clips, in ticks. It
-   * starts only if the light can be on the rim before the warning. Fen stares at her hand `stare` ticks, holds his own out
-   * over the water `reach` ticks, then goes back to carrying. His steps toward the arch count once he is `toward` tiles
-   * nearer it than where he started. All the build's.
+   * Her pull over the water (v5: the cluster, every round, after her warning): her glove off (`gloveoff` ticks), the lights
+   * straight over the stream at `speed` tiles a tick until each is on the rim (it banks), her glove on (`gloveon`): the
+   * cast thread's clips, in ticks. Fen stares at her hand `stare` ticks, holds his own out over the water `reach` ticks.
    */
-  sun: { standup: 2, gloveoff: 2, speed: 2, gloveon: 3, sitdown: 2, stare: 3, reach: 4, toward: 3 },
+  sun: { gloveoff: 2, speed: 2, gloveon: 3, stare: 3, reach: 4 },
   rook: [1, -2] as const,
   solenne: [2.4, 2.4] as const,
   fen0: [-2, -1.5] as const,
@@ -216,13 +247,13 @@ export const RUN6_ROWS = [
   "#.............~~.....~~~~~~~~~~~~~~~#            ",
   "#....................~~~~~~~~~~~~~~~#            ",
   "#..#.................~~~~~~~~~~~~~~~#            ",
-  "#...................................#            ",
-  "#...................................#            ",
-  "#...................................#            ",
-  "#...................................#            ",
-  "#...................................#            ",
-  "#...#.............................#.#            ",
-  "#...........#.......................#            ",
+  "#................................~..#            ",
+  "#................................#..#            ",
+  "#................................#..#            ",
+  "#................................#..#            ",
+  "#................................#..#            ",
+  "#...#............................##.#            ",
+  "#...........#....................##.#            ",
   "#...................................#            ",
   "###########################.....#####            ",
 ];
