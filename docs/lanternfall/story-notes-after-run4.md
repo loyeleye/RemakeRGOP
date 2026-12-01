@@ -201,3 +201,11 @@ water, "mostly a story beat", out of impatience, not as a partner. Ladi asked if
 she watches the long walk; run 6 one scripted pull early, no line, glove back on, never draws the offspring; it does
 not hand Rook the trick (no water light until Zohra's lantern, R16); Fen stares at her hand, then tries it himself
 and nothing happens, planting the optional lesson at camp 2.
+
+## 1 Dec, 11:32 AM. Run 6's offspring, restaged for gameplay [D; Ladi's complaint via gameplay]
+Ladi played run 6: the offspring ignoring Solenne and Fen (and they it) is unrealistic and devalues the Sun Eater's
+kind. Sent: the camp fire becomes a small beacon. Tell before it comes (nightshades leave, wisps dim, the stream loses
+its reflections), then it turns its whole body to the brightest light. She gloves, hoods Fen, hides in the tunnel
+mouth, no line; Fen's dropped light by the hide must be pulled away. It turns toward the hide on arrival and whenever
+the fire weakens. Rook strikes its back while it feeds; driven off, not killed; the fire left is camp 2's fire.
+Lose: fire out, it turns to the hide, she holds its eye. End: she comes out wordless.
