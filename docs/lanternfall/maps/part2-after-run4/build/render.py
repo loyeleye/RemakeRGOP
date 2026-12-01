@@ -6,7 +6,7 @@ OUT = '/mnt/project-files/sogni/lanternfall/production/places/part2-after-run4/s
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 14); FS = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 13); FT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
 COL = {'.': (226, 214, 186), ',': (150, 140, 110), '"': (120, 150, 90), '~': (70, 120, 170), 'a': (178, 160, 130), 'B': (230, 140, 50), 'S': (110, 96, 80), 'r': (125, 110, 92), 'm': (90, 90, 100),
        'o': (110, 96, 80), 'E': (95, 85, 72), '#': (60, 52, 46), 'g': (40, 40, 50), 'w': (255, 248, 170), 'H': (88, 80, 92), 'W': (40, 34, 44), 'G': (190, 160, 70), 'P': (255, 200, 90), 'L': (255, 170, 60),
-       ':': (120, 110, 120), 'd': (150, 70, 50), 'n': (110, 150, 180), 'K': (255, 120, 40), '@': (160, 110, 60), 'T': (200, 180, 120)}
+       ':': (120, 110, 120), 'd': (150, 70, 50), 'n': (110, 150, 180), 'K': (255, 120, 40), 'b': (170, 130, 80), '@': (160, 110, 60), 'T': (200, 180, 120)}
 def wrap(d, txt, w):
     words = txt.split(); line = ''; out = []
     for x in words:
@@ -48,11 +48,11 @@ Dk = Wd['dusk']
 for tick, nm in [(0, 'a-start'), (100, 'b-half'), (200, 'c-end')]:
     hw = Dk['startHalfWidth'] - (Dk['startHalfWidth'] - Dk['endHalfWidth']) * tick / Dk['ticks']
     marks = [(Wd['run5']['arrive']['path'], GR, 'they walk in from the yard road (north); his run starts at the rim', 'path'),
-             (Wd['run5']['solenne'], PU, 'Solenne sits facing the road, doesn\'t help', 'pt'), (Wd['run5']['fen'], OR, 'Fen sits by her, points at lights, silent', 'pt'),
-             ([5, 2], GY, 'the waystation\'s broken wall, open to the road', 'pt'), ([round(cl(-7) - 3.5), -7], GY, 'a milestone: the way to the city', 'pt')]
+             (Wd['run5']['solenne'], PU, 'Solenne sits with her back to the fire, watching the dark over the wall; once, she turns to watch his long walk round', 'pt'), (Wd['run5']['fen'], OR, 'Fen sits by her, points at lights, silent', 'pt'),
+             ([5, 2], GY, 'the waystation\'s broken wall, open to the road', 'pt'), ([round(cl(-7) - 3.5), -7], GY, 'a milestone: the way to the city', 'pt'), (Wd['stream']['bridge'][0], GY, 'the footbridge: the one way over the stream, a long walk from the fire', 'pt')]
     if tick == 200: marks += [(Wd['camp1']['seats']['rook'], BL, 'camp 1: Rook sits here to start it; Solenne turns to the fire', 'pt')]
     plan(Wd, 18, 'The wayside fire, run 5: dusk at %d of 200 ticks' % tick, marks,
-         ['Pale tiles: the road and the old paving, which hold the light longest. Dark band: dusk has taken it; wisps there are asleep. Light wisps: the 20 fixed spots, 12 banks needed.',
+         ['Pale tiles: the road and the old paving, which hold the light longest. Dark band: dusk has taken it; wisps there are asleep. Light wisps: the 20 fixed spots, half over the stream, 12 banks needed.',
           'Dusk comes in from both sides toward the road and the brazier (lit %.1f out now).' % hw],
          'wayside-fire-dusk-%s.png' % nm, shade=lambda x, y, hw=hw: dd(x, y) > hw)
 # --- culvert

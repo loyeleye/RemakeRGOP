@@ -37,7 +37,7 @@ def stand_for(get, walkable, dist, target, reach, solid):
 # ---------------- the wayside fire
 W = json.load(open('wayside-fire.json')); rep.append('\n## The wayside fire (run 5, camp 1)')
 gw = rows_get(W['rows'], W['frame']['x0'], W['frame']['y0'])
-walk = lambda c: c in '.,w'; solid = lambda c: c in 'BSrm'
+walk = lambda c: c in '.,wb'; solid = lambda c: c in 'BSrm~'   # a pull doesn't carry over water (R13)
 rim = rt(W['run5']['rook']); D = flood(gw, rim, walk)
 ok(rim in D, 'Rook\'s start at the brazier\'s rim is walkable')
 for p in W['run5']['arrive']['path']: ok(rt(p) in D, 'arrival path point %s reachable' % (p,))
@@ -50,7 +50,14 @@ tight = [g for g in got if g[1] >= g[0]]
 ok(not tight, 'every wisp can be reached before dusk puts it to sleep (walking 1 tile a tick from the rim)')
 late = sorted(got)[:4]
 note('the first four to sleep (sleepsAt tick, ticks to reach from the rim, spot): %s' % late)
-note('%d wisp spots for %d banks; a strong player can reach all, a slow one loses the far east band first (by design: go far while it\'s light)' % (len(W['wisps']), W['banksNeeded']))
+note('%d wisp spots for %d banks; a strong player can reach all, the far bank, over the footbridge, is also where dusk comes first (go the long way early, or take the near ones)' % (len(W['wisps']), W['banksNeeded']))
+nob = flood(gw, rim, lambda c: c in '.,w')
+for w in W['wisps']:
+    t = tuple(w['at']); ok(gw(*t) != '~', 'run 5: wisp %s is dry' % (w['at'],))
+    if w['side'] == 'far': ok(t in D and t not in nob, 'run 5: far-bank wisp %s is reachable only over the footbridge' % (w['at'],))
+    else: ok(t in nob, 'run 5: near-side wisp %s is reachable without the bridge' % (w['at'],))
+ok(min(D[tuple(b)] for b in W['stream']['bridge']) >= 12, 'run 5: the footbridge is a long walk from the rim (%d tiles)' % min(D[tuple(b)] for b in W['stream']['bridge']))
+ok(all(w['duskDist'] <= W['dusk']['startHalfWidth'] - 2 for w in W['wisps']), 'run 5: no wisp starts within 2 of the dark\'s edge')
 for k, p in W['camp1']['seats'].items():
     t = rt(p); ok(t in D or gw(*t) == 'B', 'camp 1 seat %s on walkable ground' % k)
 # ---------------- the culvert

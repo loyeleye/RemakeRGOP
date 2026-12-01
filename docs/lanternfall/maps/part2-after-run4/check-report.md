@@ -1,6 +1,6 @@
 # Path script report (check.py)
 
-215 checks, 0 failed.
+257 checks, 0 failed.
 
 ## The wayside fire (run 5, camp 1)
 - PASS Rook's start at the brazier's rim is walkable
@@ -8,29 +8,71 @@
 - PASS arrival path point [-5, -8] reachable
 - PASS arrival path point [-4, -1] reachable
 - PASS arrival path point [-3, 0] reachable
-- PASS wisp [-10, -12] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [-1, 9] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [1, -9] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [-13, 9] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [-9, 3] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [-10, -7] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [5, -5] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [-17, 12] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [-15, -9] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [6, 3] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [8, 6] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [-17, -1] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [3, 14] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [5, 8] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [16, -6] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [13, 11] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [14, 1] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [16, -13] can be pulled from a reachable tile within 4 with a clear line
-- PASS wisp [16, 9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-14, -8] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-10, 9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-14, 9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-8, -5] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-14, -3] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-17, 6] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-19, 4] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-14, 2] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-19, -11] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [7, -5] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [16, -3] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [14, -5] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [15, -8] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [12, -14] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [17, 1] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [15, 9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [16, -12] can be pulled from a reachable tile within 4 with a clear line
 - PASS wisp [13, 6] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [17, 5] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [14, 3] can be pulled from a reachable tile within 4 with a clear line
 - PASS every wisp can be reached before dusk puts it to sleep (walking 1 tile a tick from the rim)
-- NOTE the first four to sleep (sleepsAt tick, ticks to reach from the rim, spot): [(48, 23, [16, -13]), (69, 19, [16, 9]), (82, 18, [16, -6]), (83, 18, [13, 11])]
-- NOTE 20 wisp spots for 12 banks; a strong player can reach all, a slow one loses the far east band first (by design: go far while it's light)
+- NOTE the first four to sleep (sleepsAt tick, ticks to reach from the rim, spot): [(54, 48, [16, -12]), (69, 50, [12, -14]), (76, 32, [17, 5]), (78, 26, [15, 9])]
+- NOTE 20 wisp spots for 12 banks; a strong player can reach all, the far bank, over the footbridge, is also where dusk comes first (go the long way early, or take the near ones)
+- PASS run 5: wisp [-14, -8] is dry
+- PASS run 5: near-side wisp [-14, -8] is reachable without the bridge
+- PASS run 5: wisp [-10, 9] is dry
+- PASS run 5: near-side wisp [-10, 9] is reachable without the bridge
+- PASS run 5: wisp [-14, 9] is dry
+- PASS run 5: near-side wisp [-14, 9] is reachable without the bridge
+- PASS run 5: wisp [-8, -5] is dry
+- PASS run 5: near-side wisp [-8, -5] is reachable without the bridge
+- PASS run 5: wisp [-14, -3] is dry
+- PASS run 5: near-side wisp [-14, -3] is reachable without the bridge
+- PASS run 5: wisp [-17, 6] is dry
+- PASS run 5: near-side wisp [-17, 6] is reachable without the bridge
+- PASS run 5: wisp [-19, 4] is dry
+- PASS run 5: near-side wisp [-19, 4] is reachable without the bridge
+- PASS run 5: wisp [-14, 2] is dry
+- PASS run 5: near-side wisp [-14, 2] is reachable without the bridge
+- PASS run 5: wisp [-19, -11] is dry
+- PASS run 5: near-side wisp [-19, -11] is reachable without the bridge
+- PASS run 5: wisp [7, -5] is dry
+- PASS run 5: near-side wisp [7, -5] is reachable without the bridge
+- PASS run 5: wisp [16, -3] is dry
+- PASS run 5: far-bank wisp [16, -3] is reachable only over the footbridge
+- PASS run 5: wisp [14, -5] is dry
+- PASS run 5: far-bank wisp [14, -5] is reachable only over the footbridge
+- PASS run 5: wisp [15, -8] is dry
+- PASS run 5: far-bank wisp [15, -8] is reachable only over the footbridge
+- PASS run 5: wisp [12, -14] is dry
+- PASS run 5: far-bank wisp [12, -14] is reachable only over the footbridge
+- PASS run 5: wisp [17, 1] is dry
+- PASS run 5: far-bank wisp [17, 1] is reachable only over the footbridge
+- PASS run 5: wisp [15, 9] is dry
+- PASS run 5: far-bank wisp [15, 9] is reachable only over the footbridge
+- PASS run 5: wisp [16, -12] is dry
+- PASS run 5: far-bank wisp [16, -12] is reachable only over the footbridge
+- PASS run 5: wisp [13, 6] is dry
+- PASS run 5: far-bank wisp [13, 6] is reachable only over the footbridge
+- PASS run 5: wisp [17, 5] is dry
+- PASS run 5: far-bank wisp [17, 5] is reachable only over the footbridge
+- PASS run 5: wisp [14, 3] is dry
+- PASS run 5: far-bank wisp [14, 3] is reachable only over the footbridge
+- PASS run 5: the footbridge is a long walk from the rim (22 tiles)
+- PASS run 5: no wisp starts within 2 of the dark's edge
 - PASS camp 1 seat rook on walkable ground
 - PASS camp 1 seat solenne on walkable ground
 - PASS camp 1 seat fen on walkable ground

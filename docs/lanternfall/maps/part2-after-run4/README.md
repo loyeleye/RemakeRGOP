@@ -23,9 +23,15 @@ The path script (`check.py`, no model) writes `check-report.md`.
   from the brazier less 1.5) is under a half-width that shrinks from 24 to 3.5 over the glass. At the end the road is lit
   3.5 either side and the paving 5 out. A wisp in the dark sleeps (invisible); nightshades stand on the edge and walk in
   with it. The three plans show it at the start, half way and the end.
-- **The choice it makes.** 20 fixed wisp spots for 12 banks, in three bands: near the road, mid, and far east (16 to 23
-  off the road). The far ones sleep first (from tick 48), so a player who wants spare goes out far early, while it's
-  light, and the quiet run still asks for a decision. The path script: every wisp reachable before it sleeps at a walk.
+- **The water (runs v4: Ladi wants run 5 to show you have to walk round water).** A stream runs beside the road past the
+  brazier, east of the waystation, off the board at both ends. The one way over is a footbridge at the south end, 24
+  tiles' walk from the rim. Half the 20 light spots (10) are on the far bank. A pull at one from this side stops at the bank
+  (R13), so he walks round and pulls it home in legs along the far bank's dry ground, over the bridge and back. The far bank
+  is also the ground farthest from the road, so dusk takes it first (its first light sleeps at tick 54 and takes 48 to reach):
+  take the near one, or go the long way for the far one before the dark does. No spot starts within 2 of the dark's edge.
+  The path script checks far-bank lights only over the bridge, near ones without it, and nothing pulled across water.
+- **Solenne's impatience** is staged in the data (`run5.impatience`): the first long walk round, she turns her head to watch
+  it, one "...", then looks back at the dark.
 - **People.** They walk in on the road; Solenne stops at the brazier and sits with her back to it on the waystation side,
   facing east over the broken wall, keeping watch on the dark; Fen sits by her. Rook's run starts when he reaches the rim.
   Camp 1: Rook sits at his place on the road side, apart; on the creed's missing line Solenne, who has had her back to the

@@ -1,7 +1,7 @@
 # python3 wayside.py : the wayside fire (run 5, then camp 1) -> wayside-fire.json. Maps thread, 1 Dec 2026. DRAFT, 0 Spark.
 import json, math, random
 from p2lib import Grid
-X0, X1, Y0, Y1 = -20, 20, -16, 16
+X0, X1, Y0, Y1 = -20, 18, -16, 16
 cl = lambda y: -6 + 1.8 * math.sin((y + 16) / 32 * math.pi * 1.2)      # the road's centre line: a slow bend, north to south
 HALF = 2.5
 G = Grid(X0, X1, Y0, Y1, ',')
@@ -18,13 +18,21 @@ G.rect(-1, 1, -1, 1, 'B')                                                # the d
 # the waystation's ruin behind it (east): a broken L of low wall, open to the road
 for x, y in [(5, -4), (5, -3), (5, -2), (5, 1), (5, 2), (5, 3), (4, -4), (3, -5), (2, -5), (4, 4)]: G.set(x, y, 'S')
 G.set(round(cl(-7) - HALF - 1), -7, 'm')                                 # a milestone on the road's west edge, the way to the city
+SC = lambda y: 9 + 1.2 * math.sin((y + 16) / 32 * math.pi * 1.6)   # the stream's centre line, north to south
+for y in range(Y0, Y1 + 1):
+    for x in range(X0, X1 + 1):
+        if abs(x - SC(y)) <= 1.5: G.set(x, y, '~')
+BRIDGE = []
+for y in (13, 14):
+    for x in range(X0, X1 + 1):
+        if G.get(x, y) == '~': G.set(x, y, 'b'); BRIDGE.append([x, y])
 random.seed(5)
 rubble = []
 for y in range(Y0 + 1, Y1, 2):
     for rep in range(3):
         x = random.randint(X0 + 1, X1 - 1)
         dr = abs(x - cl(y))
-        if G.get(x, y) == ',' and dr > HALF + 2 and math.hypot(x, y) > 5 and random.random() < 0.35:
+        if G.get(x, y) == ',' and dr > HALF + 2 and math.hypot(x, y) > 5 and abs(x - SC(y)) > 3 and random.random() < 0.35:
             G.set(x, y, 'r'); rubble.append([x, y])
 # dusk: the light holds longest on the pale road and the old paving; the dark comes in from the board's sides
 DUSK = {'startHalfWidth': 24, 'endHalfWidth': 3.5, 'ticks': 200, 'from': 'the road\'s centre line and the brazier: duskDist = min(|x - road centre|, distance to the brazier\'s centre - 1.5)',
@@ -47,9 +55,19 @@ def place(band, n, side_east_share):
         if any(abs(x - w['at'][0]) + abs(y - w['at'][1]) < 4 for w in wisps): continue
         if math.hypot(x, y) < 5: continue
         wisps.append({'at': [x, y], 'band': band, 'duskDist': round(duskDist(x, y), 1)}); got += 1
-place((4, 8), 6, 0.6)
-place((9, 15), 8, 0.7)
-place((16, 23), 6, 1.0)
+def put(n, side):
+    tries = 0; got = 0
+    while got < n and tries < 6000:
+        tries += 1; x = random.randint(X0 + 1, X1 - 1); y = random.randint(Y0 + 2, Y1 - 2)
+        far = x > SC(y)
+        if far != (side == 'far') or G.get(x, y) != ',': continue
+        if duskDist(x, y) > DUSK['startHalfWidth'] - 2: continue          # never within 2 of the dark's edge at the start
+        if abs(x - SC(y)) < 2.5 or abs(y - 13.5) < 3: continue             # off the banks and the bridge's foot
+        if any(abs(x - w['at'][0]) + abs(y - w['at'][1]) < 4 for w in wisps): continue
+        if math.hypot(x, y) < 5: continue
+        wisps.append({'at': [x, y], 'side': side, 'duskDist': round(duskDist(x, y), 1)}); got += 1
+put(10, 'near')
+put(10, 'far')
 for w in wisps:
     w['sleepsAt'] = round(max(0, (DUSK['startHalfWidth'] - w['duskDist'])) / (DUSK['startHalfWidth'] - DUSK['endHalfWidth']) * DUSK['ticks'])
     G.set(*w['at'], 'w')
@@ -60,18 +78,20 @@ out = {
  'frame': {'x0': X0, 'x1': X1, 'y0': Y0, 'y1': Y1},
  'legend': {'.': 'the road and the old paving round the brazier: walkable, pale stones that hold the last light', ',': 'scrub off the road: walkable, darker earth and dry grass',
             'B': 'the wayside brazier, solid', 'S': 'a stub of the waystation\'s low wall, solid', 'r': 'a low rubble heap, solid', 'm': 'a milestone, solid',
-            'w': 'a wisp\'s fixed spot (walkable; the wisp lies there)'},
+            'w': 'a wisp\'s fixed spot (walkable; the wisp lies there)', '~': 'the stream beside the road: water (only a water light carries a wisp over it; he goes round)', 'b': 'the footbridge at the south end: the one way over, a long walk from the fire'},
  'rows': rows,
  'pieces': {'brazier': [0, 0], 'wallStubs': [[x, y] for y in range(Y0, Y1 + 1) for x in range(X0, X1 + 1) if G.get(x, y) == 'S'], 'rubble': rubble,
             'milestone': [[x, y] for y in range(Y0, Y1 + 1) for x in range(X0, X1 + 1) if G.get(x, y) == 'm'],
             'models': 'cold-brazier (low-one), yard-wall-stub (crew-yard), wreck-rubble (wreck); the milestone is new, a waist-high stone with the city\'s mark'},
  'dusk': DUSK,
+ 'stream': {'centre': 'x = 9 + 1.2 sin((y + 16) / 32 * 1.6 pi), 3 wide, east of the waystation', 'bridge': BRIDGE, 'note': 'runs v4 (Ladi: show that you have to walk round water). Half the lights are on the far bank. A pull at one from this side stops at the bank with the grey beam (R13); the way is the footbridge at the south end, and the far bank is dry ground to pull from in legs, down to the bridge and back. The far bank is also farthest from the road, so dusk takes it first.'},
  'wisps': wisps,
  'banksNeeded': 12,
  'pullReach': 4,
  'run5': {
    'arrive': {'path': [[round(cl(-16)), -16], [round(cl(-8)), -8], [round(cl(-1)), -1], [-3, 0]], 'note': 'the three walk in from the north on the road; Solenne stops at the brazier and sits; Fen sits by her; Rook\'s run starts when he reaches the rim at (-2, 0)'},
    'rook': [-2, 0], 'solenne': [3.4, 0.4], 'fen': [0.4, -2.4],
+   'impatience': 'the first time he takes a wisp the long way round by the footbridge, she turns her head and watches the whole walk, one "..." bubble, then looks back at the dark (once a run, not on a retry; runs v4)',
    'solenneNote': 'she sits with her back to the brazier on the waystation side, facing east over the broken wall, keeping watch on the dark, and doesn\'t help (by choice)', 'fenNote': 'he sits near her and points at lights, silent',
    'nightshades': 'on the dusk edge, both sides of the road; they walk in with it and never cross lit ground (R1)',
    'lose': 'the glass runs out, or the nightshades reach him in the dark'},
