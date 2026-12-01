@@ -24,12 +24,12 @@ import { canvasTex, earthTex, roadTex, rng, stoneTex } from "./wayside-ground.js
 export const CULVERT_LOOK = {
   /** The land round the basin, the road's embankment, and the basin's walls (its floor is 0). */
   land: 0.9,
-  bank: 2.7,
+  bank: 3.3,
   wall: 1.35,
   /** Inside the basin's walls; the tunnel's slot through the embankment (x); the vault over it (z); the embankment (z). */
   basin: { x0: -23.5, x1: 11.5, z0: -6.5, z1: 20.5 },
   slot: { x0: -19.5, x1: -9.5 },
-  vault: { z0: -16.5, z1: -11.5 },
+  vault: { z0: -16.5, z1: -7.7 },
   emb: { foot: -23, top: -16.5, face: -6.5 },
   road: { z: -14, half: 2.1 },
   /** The gully breach (exit B) and the drain grate (z). */
@@ -316,13 +316,13 @@ export function dressCulvertGround(group: THREE.Group, tweak: (m: THREE.Material
           // colours: earth and grass up top, drier on the embankment, mud down the banks, wet at the water, silt in the basin
           c.setRGB(1, 1, 1);
           if (h > 0.4) c.lerp(GRASSY, 0.25 + 0.25 * Math.sin(x * 0.3 + z * 0.17));
-          if (dS < 3.4) c.lerp(MUD, smooth(3.4, 2.1, dS) * 0.8);
-          if (dS < 2.1) c.lerp(WETMUD, smooth(2.1, 1.7, dS));
+          if (dS < 3.4 && h < L.land + 0.3) c.lerp(MUD, smooth(3.4, 2.1, dS) * 0.8);
+          if (dS < 2.1 && h < L.land + 0.3) c.lerp(WETMUD, smooth(2.1, 1.7, dS));
           if (inBasin(x, z) && dS > 2.2) c.lerp(SILT, 0.15 + 0.15 * Math.sin(x * 0.5 - z * 0.3));
           // damp stains and dry patches, so the floor is not one even tone
           if (inBasin(x, z)) c.multiplyScalar(0.8 + 0.12 * Math.sin(x * 0.83 + z * 0.29) + 0.1 * Math.sin(x * 0.21 - z * 0.67 + 1.1) + 0.06 * Math.sin(x * 2.3 + z * 1.7));
           // the tunnel's mouth and the inlet: damp, dark
-          if (inSlot(x) && z < E.face && z > E.foot - 10) c.multiplyScalar(0.62);
+          if (inSlot(x) && z < E.face && z > E.foot - 10 && h < 1.2) c.multiplyScalar(0.62);
           const far = Math.max(Math.abs(x + 6) - 40, Math.abs(z - 4) - 40);
           if (far > 0) c.lerp(new THREE.Color("#b0a890"), Math.min(1, far / 90));
           col[i * 3] = c.r, col[i * 3 + 1] = c.g, col[i * 3 + 2] = c.b;
@@ -582,7 +582,7 @@ float cFlow(vec2 p) { float t = uSTime * uFlow; return cNoise(vec2(p.x * 3.6, p.
 
   // --- The tunnel: the vault through the embankment over the stream and the ledge, its arch on the headwall, dark inside.
   {
-    const x0 = S.x0 - 1, x1 = S.x1 + 1, spring = 1.25, crown = 2.2, top = L.bank - 0.06;
+    const x0 = S.x0 - 1, x1 = S.x1 + 1, spring = 2.0, crown = 2.75, top = L.bank - 0.06;
     const hx0 = S.x0, hx1 = S.x1, mid = (hx0 + hx1) / 2, half = (hx1 - hx0) / 2;
     // a segmental arch: the radius that rises (crown - spring) over the half-span
     const rise = crown - spring, R = (half * half + rise * rise) / (2 * rise), cy = crown - R, a0 = Math.asin(half / R);
