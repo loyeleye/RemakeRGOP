@@ -324,7 +324,7 @@ export const PASTS: Record<string, Past> = {
         lead: 0.4,
         hold: 0.2,
         words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning.",
-        lines: [d("Trainee N1", "She's not going to.", { len: 1.3 }), d("Trainee N4", "She's going to.", { len: 1.2 }), d("The girl", "Clear the water!", { len: 1.5 })],
+        lines: [d("Trainee", "She's not going to.", { len: 1.3 }), d("Trainee Four", "She's going to.", { len: 1.2 }), d("The girl", "Clear the water!", { len: 1.5 })],
       },
       // The splash on the jump, the bank cheering after it. A quick cross-fade in, so the jump reads as one move (Ladi, by
       // the cutscene thread, 30 Nov: natural, not a slow drift).
@@ -336,9 +336,9 @@ export const PASTS: Record<string, Past> = {
         hold: 1.2,
         words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them.",
         lines: [
-          d("Trainee N1", "Off the top! Off the top one! Did everybody see?"),
+          d("Trainee", "Off the top! Off the top one! Did everybody see?"),
           d("The girl", "Did I clear the steps? Tell me I cleared the steps."),
-          d("Trainee N4", "You cleared the steps. You soaked the whole bank."),
+          d("Trainee Four", "You cleared the steps. You soaked the whole bank."),
           d("A third friend", "My shoes were on the dry bit. I put them on the dry bit, and now look at them."),
           d("The girl", "Come in, then, they can't get any wetter."),
         ],
@@ -394,10 +394,10 @@ export const PASTS: Record<string, Past> = {
         hold: 1,
         words: "Outside the training hall: the girl and her friend on the bench, two trainees chatting by them. The examiner in the doorway calls her number.",
         lines: [
-          d("Trainee N1", "Is it true they've all come down for this one?"),
-          d("Trainee N4", "The whole bench is full. Even the old one with the stick, and he never comes down."),
+          d("Trainee", "Is it true they've all come down for this one?"),
+          d("Trainee Four", "The whole bench is full. Even the old one with the stick, and he never comes down."),
           d("The girl", "They've come for all of us."),
-          d("Trainee N1", "They haven't come for me. I was sick on the court."),
+          d("Trainee", "They haven't come for me. I was sick on the court."),
           d("An examiner", "Trainee Eight."),
         ],
       },
@@ -449,9 +449,9 @@ export const PASTS: Record<string, Past> = {
         lines: [
           d("The officer", "Answer when you're called.", { len: 2 }),
           d("The officer", "Brin.", { len: 1.1 }),
-          d("Trainee N1", "Here.", { len: 1 }),
+          d("Trainee", "Here.", { len: 1 }),
           d("The officer", "Odile.", { len: 1.1 }),
-          d("Trainee N4", "Here.", { len: 1 }),
+          d("Trainee Four", "Here.", { len: 1 }),
           d("The officer", "Hesta.", { len: 1.6 }),
           { who: ["The girl"], text: "Here!", len: 1.4 },
         ],

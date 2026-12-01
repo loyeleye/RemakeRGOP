@@ -16,8 +16,8 @@ The shared project folder lost writes on 30 Nov, so this folder is the durable c
 | The girl (Hesta at 16) | Zephyr, an unpicked Nell tryout. Not adult Hesta's Gacrux, so she is not recognised before "Hesta." |
 | The sister | Kore, an unpicked Mabry tryout |
 | The friend | Laomedeia, an unpicked Kes tryout |
-| Trainee N1 (Brin) | Puck, an unpicked Fen tryout |
-| Trainee N4 (Odile) | Leda, an unpicked Lumi tryout |
+| Trainee (Brin) | Puck, an unpicked Fen tryout |
+| Trainee Four (Odile) | Leda, an unpicked Lumi tryout |
 | A third friend | Iapetus, an unpicked Rook tryout, raised 2 semitones |
 | A woman in the crowd | Pulcherrima, an unpicked Maudie tryout |
 | An elder of Dawn, First elder | Enceladus, an unpicked ferryman tryout, lowered 1 |

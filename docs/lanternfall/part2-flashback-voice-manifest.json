@@ -44,7 +44,7 @@
   "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
   "made": "2026-11-30"
  },
- "Trainee N1|She's not going to.": {
+ "Trainee|She's not going to.": {
   "file": "f1/n1-not-going-to.mp3",
   "piece": "f1",
   "seconds": 1.03,
@@ -53,7 +53,7 @@
   "voice": "placeholder: Puck (unpicked Fen tryout)",
   "made": "2026-11-30"
  },
- "Trainee N4|She's going to.": {
+ "Trainee Four|She's going to.": {
   "file": "f1/n4-going-to.mp3",
   "piece": "f1",
   "seconds": 0.84,
@@ -71,7 +71,7 @@
   "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
   "made": "2026-11-30"
  },
- "Trainee N1|Off the top! Off the top one! Did everybody see?": {
+ "Trainee|Off the top! Off the top one! Did everybody see?": {
   "file": "f1/n1-off-the-top.mp3",
   "piece": "f1",
   "seconds": 3.12,
@@ -89,7 +89,7 @@
   "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
   "made": "2026-11-30"
  },
- "Trainee N4|You cleared the steps. You soaked the whole bank.": {
+ "Trainee Four|You cleared the steps. You soaked the whole bank.": {
   "file": "f1/n4-soaked-the-bank.mp3",
   "piece": "f1",
   "seconds": 2.35,
@@ -242,7 +242,7 @@
   "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
   "made": "2026-11-30"
  },
- "Trainee N1|Is it true they've all come down for this one?": {
+ "Trainee|Is it true they've all come down for this one?": {
   "file": "f1/n1-all-come-down.mp3",
   "piece": "f1",
   "seconds": 1.8,
@@ -260,7 +260,7 @@
   "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
   "made": "2026-11-30"
  },
- "Trainee N1|They haven't come for me. I was sick on the court.": {
+ "Trainee|They haven't come for me. I was sick on the court.": {
   "file": "f1/n1-sick-on-the-court.mp3",
   "piece": "f1",
   "seconds": 2.57,
@@ -377,7 +377,7 @@
   "voice": "placeholder: Orus (unpicked Garrick tryout), lowered 1",
   "made": "2026-11-30"
  },
- "Trainee N1|Here.": {
+ "Trainee|Here.": {
   "file": "f1b/n1-here.mp3",
   "piece": "f1b",
   "seconds": 0.34,
@@ -395,7 +395,7 @@
   "voice": "placeholder: Orus (unpicked Garrick tryout), lowered 1",
   "made": "2026-11-30"
  },
- "Trainee N4|Here.": {
+ "Trainee Four|Here.": {
   "file": "f1b/n4-here.mp3",
   "piece": "f1b",
   "seconds": 0.5,
@@ -404,7 +404,7 @@
   "voice": "placeholder: Leda (unpicked Lumi tryout)",
   "made": "2026-11-30"
  },
- "Trainee N4|The whole bench is full. Even the old one with the stick, and he never comes down.": {
+ "Trainee Four|The whole bench is full. Even the old one with the stick, and he never comes down.": {
   "file": "f1/n4-whole-bench.mp3",
   "piece": "f1",
   "seconds": 4.2,
