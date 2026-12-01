@@ -102,3 +102,6 @@ My draft, on a card to Ladi: when it's heard, she gloves her light, pulls Fen in
 him (he drops the light he carries: food beside them). With nothing nearer to eat it drifts toward their hide (she's
 still the brightest person, R2's last choice). Rook keeps it off them by feeding it or luring it (open, lead, shut,
 R9), then slips back to bank. If it reaches them, she holds its eye (her memory) and the round is lost.
+- Ladi, 11:45 AM [L]: "for run 5 it's still not required that you cross the bridge to get the orb(s). Can you make
+  all the first orbs spawn across the bridge?" So in the first round all six opening lights are on the far bank, and
+  respawns stay there until he has banked one far light; no tick release; the dusk fallback stays.
