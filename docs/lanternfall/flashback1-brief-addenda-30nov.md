@@ -54,3 +54,7 @@ toward the door (shoulder and back of hair), no staff, no line, not touching or 
 standing nearer the camera, flushed and done, their staffs in a rack by the door with five others; the
 examiner in the doorway calls "Trainee Eight." Lines unchanged. Earlier advice against the friend at the
 exam was about bag-carrying only.
+- **[L, 30 Nov ~5:50 PM, cutscene thread]** Ladi asked why the friend's face was hidden: "nobody can tell
+  it's her". F5b v7 shows her face in three-quarter profile, watching the door. This replaces "the friend's
+  face is never shown in this flashback". Still never spotlighted, no line in F5b, black hair. F3 and F7
+  still show her from behind (not yet asked).
