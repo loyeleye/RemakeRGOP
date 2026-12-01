@@ -26,7 +26,8 @@ import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
-import { WAYSIDE_LOOK, WaysideFx } from "./wayside-dress.js";
+import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
+import { STREAM_U, dressWaysideStream } from "./wayside-stream.js";
 import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5 } from "../engine/wayside.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
@@ -2144,12 +2145,23 @@ export class World {
     if (shrine.deck) island.visible = false;
     // Run 5, the wayside fire: open country to the horizon, not a floating island (wayside-ground.ts draws the land, the road and the pieces).
     const wayside5 = shrine.id === RUN5.shrine;
+    // The far floating islands would stand half sunk in that land: none there.
+    this.distant.visible = !wayside5 && !this.shipFx;
     if (wayside5) {
       island.visible = false;
       floor.visible = false;
       const land = new THREE.Group();
       g.add(land);
       dressWaysideGround(land, this.low);
+      // The stream, as scenery, on past both ends of the board (wayside-stream.ts): the board's water plane is not drawn here.
+      dressWaysideStream(land, () => {}, this.low);
+      this.timeUniforms.push(STREAM_U.uSTime);
+      // The land is not flat, so the dusk is laid on its own materials, not as a plane over it.
+      const done = new Set<THREE.Material>();
+      land.traverse((o) => {
+        const m = (o as THREE.Mesh).material;
+        for (const x of m ? (Array.isArray(m) ? m : [m]) : []) if (!done.has(x)) (done.add(x), duskify(x));
+      });
     }
     if (dressed) this.dressSieveIsland(island, this.low ? 128 : 220);
     // The crew's yard (Part 2, runs 3 and 4): the maps thread's ruin, carts and cage (yard-dress.ts).
@@ -2407,6 +2419,8 @@ export class World {
         }
       }
     for (const [kind, ice] of [[Tile.Water, 0], [Tile.Ice, 1]] as const) {
+      // Run 5's stream is wayside-stream.ts's.
+      if (shrine.id === RUN5.shrine) continue;
       const mask = poolMask(b, kind);
       if (!mask) continue;
       const plane = new THREE.PlaneGeometry(W, H);
@@ -2433,6 +2447,7 @@ export class World {
     const cz = this.worldZ(b, c.y);
     // Run 5: the old waystation hearth is the same worn stone as its paving.
     const daisMat = new THREE.MeshStandardMaterial({ map: shrine.id === RUN5.shrine ? waysideStoneMap() : floorTex, color: shrine.id === RUN5.shrine ? "#cfc5b3" : "#9a8f9c", roughness: 0.85 });
+    if (shrine.id === RUN5.shrine) duskify(daisMat);
     // A landing's slip (run 9) has no brazier: none of this is seen there.
     const hearth: THREE.Object3D[] = [];
     for (const [r, h] of [[2.4, 0.18], [1.9, 0.36]] as const) {
@@ -3367,7 +3382,8 @@ export class World {
     const rookRoot = this.players.get(st.me)?.root ?? null;
     this.run1Fx.step({ r, time, half: { w: b.width / 2, h: b.height / 2 }, rook: rookRoot });
     // The road at dusk: the dark over the ground, and his glow as wide as the shard's pool while it is open.
-    if (wy && !this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height)), this.scene.add(this.waysideFx.all);
+    if (wy && !this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === RUN5.shrine)), this.scene.add(this.waysideFx.all);
+    STREAM_U.uSSky.value = wy ? sky : 1;
     if (!wy && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
