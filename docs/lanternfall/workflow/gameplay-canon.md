@@ -84,6 +84,7 @@ R33. "The main safeguard I envisioned was the distraction. Intentional bright li
      down or a brighter light is shown in civilization (like Solenne flare)". Working name: beacons. Curfew, covered
      lights, dim safe-lights and wards work in parallel with the beacons [A, Ladi 8:36 AM: "Your safeguards also
      work in parallel with this though"].
-     Open [story thread's card to Ladi, 1 Dec 8:38 AM]: who keeps the beacons lit (its draft: the order keeps them,
-     crews feed them on contract, which would make Part 3's jobs beacon feeding). A beacon taken down is for later
-     arcs. Draft, not ruled: Part 3's nest sits under the north-east beacon (maps thread's city board).
+R34. The order keeps the beacons, and crews feed them on contract. [L, 1 Dec 8:49 AM, story thread's card: "The
+     order, crews feed them"] Story thread's draft on top: Part 3's jobs are feeding a beacon while offspring gather
+     at it (lamplighter work, the Fixer's plain reason to hire Rook); runs 2 and 3 to be reshaped when Part 3
+     resumes. A beacon taken down is for later arcs. Draft, not ruled: Part 3's nest sits under the north-east beacon (maps thread's city board).
