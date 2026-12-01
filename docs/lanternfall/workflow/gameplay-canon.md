@@ -82,4 +82,5 @@ R32. "I don't want offspring running rampant in safe zones or the city. They sho
 R33. "The main safeguard I envisioned was the distraction. Intentional bright lights kept away from civilization to
      pull the offspring in that direction. For an outbreak to happen, either those would have to go down or be taken
      down or a brighter light is shown in civilization (like Solenne flare)". Working name: beacons. Curfew, covered
-     lights and dim safe-lights are the city's way of staying dimmer than its beacons [D].
+     lights, dim safe-lights and wards work in parallel with the beacons [A, Ladi 8:36 AM: "Your safeguards also
+     work in parallel with this though"].
