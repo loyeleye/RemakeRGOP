@@ -88,8 +88,8 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
 
 ## 7. The name, the courier, the order [Ladi: courier, then order last, 4:33 AM]
 - [Bible] "You left me." "Yes." "You'll do it again." "Yes."
-- [Bible] He tells her how he fell and says Hesta's name for the first time. Solenne: "That bitch- I mean Granny
-  Hesta is still alive?" [L, locked], as banter in the middle (Q12 draft).
+- [Bible] He tells her how he fell and says Hesta's name for the first time. Solenne: "That bitch... I mean Granny
+  Hesta is still alive? Crazy..." [L, locked], as banter in the middle (Q12 draft).
 - The courier [L pick; reasons D]: a main-unit man who watches third parties for Corvin comes openly, under the
   order's mark, because the decree says Rook must come willingly [L] and a third party just botched it. He says
   his daughter is waiting and he should come alone [L, Ladi's words "or something like that"]. He does not name
