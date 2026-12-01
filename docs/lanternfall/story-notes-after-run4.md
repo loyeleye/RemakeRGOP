@@ -217,3 +217,6 @@ Lose: fire out, it turns to the hide, she holds its eye. End: she comes out word
   the two stills; then the tell and the sound. Same moment on every retry, so she is the player's early warning [D].
   Ladi's view (11:53 AM): it makes her seem less powerful, forgivable since she shows up again in Part 3. Mine: it sets
   up Part 3's cost of her light.
+- 11:57 AM [L]: no sitting sprites; she is always standing. So her warning is a turn: she faces the exit the
+  offspring will use this round, then gloves and walks to Fen; at the end she walks back to her place [D]. Note for
+  every staging: characters stand; no "sits" or "stands up" beats.
