@@ -69,3 +69,7 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
 - [L, 7:46 AM] "Crazy line doesn't have to be verbatim. It should capture the slip followed by the cover up though
   and be in her voice as written so far." Bible rev 489 hook note updated. Item 16 superseded. Draft sent:
   "That bitch is still alive? I mean your Granny Hesta, who must be very old by now." AWAITING.
+- [L, 7:49 AM] "No to both. She is revealing that she knows Hesta openly in this scene. But she is not revealing
+  that they are the same age. That was the twist for this arc." WITHDRAWN (mine): "who must be very old by now" and
+  "I'm glad she's well". Item 10 superseded: she answers "You know her?" ("We've met."). New draft sent:
+  "That bitch is still alive? I mean, your Granny Hesta is still alive?" AWAITING.
