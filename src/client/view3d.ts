@@ -1021,6 +1021,8 @@ interface PlayerRig {
   lantern: THREE.Sprite;
   beam: THREE.Mesh;
   /** A second beam, for the flashback's trial, where she holds two at once. */
+  /** Run 6, v5: her sweep's beams, one to each light in flight past the first (the first is `beam`). */
+  sunBeams?: THREE.Mesh[];
   beam2?: THREE.Mesh;
   facing: number;
   guild: Guild;
@@ -4679,7 +4681,7 @@ export class World {
       let rig = this.players.get(p.id);
       const cast = st.cast?.get(p.id) ?? null;
       if (!rig || rig.guild !== p.guild || rig.cast !== cast) {
-        if (rig) (this.scene.remove(rig.root), this.scene.remove(rig.beam));
+        if (rig) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), rig.sunBeams?.forEach((m) => this.scene.remove(m)));
         rig = this.makePlayer(p.guild, flame, cast);
         this.players.set(p.id, rig);
       }
@@ -4773,6 +4775,32 @@ export class World {
         }
         u.uDash!.value = p.mode === "push" && sunOn === null ? 1 : 0;
       } else beam.visible = false;
+      // Run 6, v5, her sweep (Ladi, 1 Dec: "draw lines to every orb"): a gold beam from her raised hand to every light in flight, each out once it banks.
+      const more = sunOn !== null ? (st.wayside?.sun?.all ?? []).filter((id) => id !== sunOn) : [];
+      if (more.length || rig.sunBeams) {
+        rig.sunBeams ??= [];
+        while (rig.sunBeams.length < more.length) {
+          const m = new THREE.Mesh(beam.geometry, (beam.material as THREE.ShaderMaterial).clone());
+          this.scene.add(m);
+          rig.sunBeams.push(m);
+        }
+        const from = rig.root.position.clone().add(new THREE.Vector3(0.28, 1.35, 0.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing));
+        rig.sunBeams.forEach((m, k) => {
+          const to = k < more.length ? wispPos.get(more[k]!) : undefined;
+          m.visible = !!to;
+          if (!to) return;
+          const mid = from.clone().add(to).multiplyScalar(0.5);
+          m.position.copy(mid);
+          m.scale.set(from.distanceTo(to), 1, 1);
+          const dir = to.clone().sub(from).normalize(), toCam = this.cam.three.position.clone().sub(mid).normalize();
+          const up = new THREE.Vector3().crossVectors(dir, toCam).normalize();
+          m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, up, new THREE.Vector3().crossVectors(dir, up)));
+          const u = (m.material as THREE.ShaderMaterial).uniforms;
+          u.uTime!.value = time + k * 0.29;
+          u.uColor!.value.set(WAYSIDE_LOOK.sun.color);
+          u.uDash!.value = 0;
+        });
+      }
       // Her second hold (the flashback's trial): a second beam from the same staff.
       const t2 = p.beam2 != null ? wispPos.get(p.beam2) : undefined;
       if (t2 && !rig.beam2) {
@@ -4804,7 +4832,7 @@ export class World {
       boy.body.rotation.y = sol.facing;
     }
     for (const [id, rig] of this.players)
-      if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), this.players.delete(id));
+      if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), rig.sunBeams?.forEach((m) => this.scene.remove(m)), this.players.delete(id));
     // The offspring fight: Rook thrown by it (offspring-dress.ts), over where his figure was just put.
     if (st.fight && this.fightFx) {
       const b2 = st.shrine.board;

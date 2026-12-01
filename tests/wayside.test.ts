@@ -189,7 +189,8 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(tellSeen).toBe(true);
     expect(r.state.shades.length).toBe(0);
     expect(r.state.v5.inAt - r.state.v5.heardAt).toBe(RUN6.offspring.heard);
-    expect(r.state.v5.heardAt - r.state.v5.tellAt).toBe(RUN6.v5.tell);
+    expect(r.state.v5.tellAt).toBe(r.state.v5.took + RUN6.v5.tellLead);
+    expect(r.state.v5.heardAt).toBeGreaterThanOrEqual(r.state.v5.hid + RUN6.v5.sound);
     // Her and the boy in the hide.
     const sol = g.players.find((p) => p.id === 2)!.pos;
     expect([sol.x - c.x, sol.y - c.y]).toEqual(RUN6.v5.hide);

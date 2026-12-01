@@ -250,7 +250,8 @@ interface V5 {
   flight: Map<number, { x: number; y: number }>;
   swept: number[];
   banked: number;
-  /** She has the boy by the shoulder; they are in the hide; the light he dropped there. */
+  /** Tiles of her walk owed (her pace is fractional); she has the boy by the shoulder; they are in the hide; the light he dropped there. */
+  pace: number;
   took: number;
   hid: number;
   dropped: number | null;
@@ -271,7 +272,7 @@ interface V5 {
   home: number;
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, eye: -1, home: -1 };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, eye: -1, home: -1 };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -899,27 +900,35 @@ export class WaysideRoom {
     v.swept.forEach((id, k) => g.away.has(id) && g.away.set(id, g.tick + RUN6.v5.after + k));
   }
 
-  /** Glove on, to the boy, him by the shoulder, and together to the hide at his pace; there he drops his light, and the stills (the first round). */
+  /**
+   * Glove on, to the boy (`walk` tiles a tick), him by the shoulder, and together to the hide (`lead`); there he drops his
+   * light, and the stills (the first round). The tell starts `tellLead` ticks after she takes him, while they walk.
+   */
   private toHide() {
     const g = this.game, v = this.v5, V = RUN6.v5, sol = this.player(SOLENNE_ID), fen = this.player(FEN_ID);
     if (v.banked < 0 || v.hid >= 0 || g.tick - v.banked < RUN6.sun.gloveon) return;
-    const hide = this.hideAt();
+    const hide = this.hideAt(), near = () => Math.max(Math.abs(sol.pos.x - fen.pos.x), Math.abs(sol.pos.y - fen.pos.y)) <= 1;
+    sol.prev = sol.pos;
     if (v.took < 0) {
-      if (Math.max(Math.abs(sol.pos.x - fen.pos.x), Math.abs(sol.pos.y - fen.pos.y)) <= 1) return void (v.took = g.tick);
-      if ((g.tick - v.banked) % Math.max(1, Math.round(1 / V.walk)) !== 0) return;
-      const next = this.stepOn(sol.pos, fen.pos);
-      if (next) (sol.prev = sol.pos), (sol.pos = next);
+      v.pace += V.walk;
+      for (; v.pace >= 1 && !near(); v.pace--) {
+        const next = this.stepOn(sol.pos, fen.pos);
+        if (!next) break;
+        sol.pos = next;
+      }
+      if (!near()) return;
+      v.took = g.tick;
+      v.pace = 0;
+      v.tellAt = g.tick + V.tellLead;
       return;
     }
-    if ((g.tick - v.took) % Math.max(1, Math.round(1 / V.lead)) === 0) {
+    fen.prev = fen.pos;
+    v.pace += V.lead;
+    for (; v.pace >= 1; v.pace--) {
       const next = this.stepOn(sol.pos, hide);
-      if (next) {
-        const was = sol.pos;
-        sol.prev = sol.pos;
-        sol.pos = next;
-        fen.prev = fen.pos;
-        fen.pos = was;
-      } else (sol.prev = sol.pos), (fen.prev = fen.pos);
+      if (!next) break;
+      fen.pos = sol.pos;
+      sol.pos = next;
     }
     if (this.carry !== null) {
       const w = g.wisps[this.carry]!;
@@ -938,10 +947,12 @@ export class WaysideRoom {
       this.carry = null;
     }
     if (this.tries === 0 && !this.stillsSpent) (this.stillsSpent = true), (this.panels = { id: "run6-tell", n: ++this.panelsN, ticks: 0 });
-    v.tellAt = g.tick + V.gap;
   }
 
-  /** The tell: the nightshades pull back and go, the lights nearest its exit dim, the stream goes dull; then the sound, and it comes in. */
+  /**
+   * The tell, from when she takes him: the nightshades pull back and go, the lights nearest its exit dim, the stream goes
+   * dull. The sound at its exit `sound` ticks after the hide (after the stills, where they show), and it is in `heard` after.
+   */
   private tellStep() {
     const g = this.game, v = this.v5, V = RUN6.v5, c = g.board.center, ex = RUN6_PLACE.exits[this.exit];
     if (v.tellAt < 0 || g.tick < v.tellAt) return;
@@ -956,7 +967,8 @@ export class WaysideRoom {
         sh.y += (dy / d) * 1.5;
         sh.on = false;
       }
-      if (g.tick - v.tellAt >= V.tell) (v.heardAt = g.tick), (this.shades = []);
+      // Not while the stills are up: the room does not tick then, so this is the first tick after them.
+      if (v.hid >= 0 && !this.panels && g.tick >= v.hid + V.sound) (v.heardAt = g.tick), (this.shades = []);
       return;
     }
     if (!this.it && g.tick - v.heardAt >= RUN6.offspring.heard) this.comeIn();

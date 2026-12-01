@@ -158,7 +158,7 @@ export const RUN6 = {
    * no food, the brightest person, her in the hide. It turns on the spot before it moves: `turn` degrees a tick, moving
    * only once it is within `moveArc` of its way (run 4's numbers, OFFSPRING.it).
    */
-  offspring: { heard: 4, size: 5, slow: 0.6, speed: 1.5, reach: 0.8, reachBrazier: 2.5, eatLoose: 3, eatBanked: 6, flare: 10, full: 10, big: 4, draw: 6, turn: 45, moveArc: 35 },
+  offspring: { heard: 2, size: 5, slow: 0.6, speed: 1.5, reach: 0.8, reachBrazier: 2.5, eatLoose: 3, eatBanked: 6, flare: 10, full: 10, big: 4, draw: 6, turn: 45, moveArc: 35 },
   /**
    * v5, her warning and the hide (the story thread with Ladi, 1 Dec 11:58 and 11:59 AM; the build's numbers). Every round,
    * retries too, at tick `turnAt` on the calm board she stops and turns to face the exit it will use, `face` ticks (the
@@ -166,13 +166,15 @@ export const RUN6 = {
    * lit loose light on the board but the one Fen carries (Ladi, 12:03 PM: "grab all visible orbs"), the far-bank cluster's too,
    * comes in at once at sun.speed and banks, the fire big; her line as it starts. They come back from `after` ticks on.
    * Glove on (sun.gloveon), she walks to Fen at `walk` tiles a tick, takes him by the shoulder, and they walk to the hide in
-   * the tunnel mouth at `lead`; there he drops the light he carries at `drop` (from the hide), still lit. The two stills, the
-   * first round only; `gap` ticks after them (a retry: after the hide) the tell, `tell` ticks long: the nightshades pull back
-   * and go, the `dim` loose lights nearest its exit dim, the stream stops reflecting. Then the sound at the exit, and it is
-   * in `offspring.heard` after. It turns to the hide and holds `look` ticks, then follows R2. Food within `hideNear` of the
+   * the tunnel mouth at `lead`; there he drops the light he carries at `drop` (from the hide), still lit. The tell starts
+   * `tellLead` ticks after she takes him, while they walk: the nightshades pull back and go, the `dim` loose lights nearest its
+   * exit dim, the stream stops reflecting. At the hide the two stills, the first round only; the sound at the exit `sound`
+   * ticks after the hide (after the stills), and it is in `offspring.heard` after. Ladi, 1 Dec 12:27 PM: "the gap between
+   * her talking and the offspring coming is very long"; the gameplay thread's overlap (walk 2, lead 1.5, tell from her
+   * taking him, the sound at the hide, in 2 after). It turns to the hide and holds `look` ticks, then follows R2. Food within `hideNear` of the
    * hide, or the hide itself, reached: she holds its eye `eye` ticks and the round is lost.
    */
-  v5: { turnAt: 40, face: 3, after: 6, walk: 1, lead: 0.5, hide: [-16, -8] as [number, number], drop: [2, 3] as [number, number], gap: 5, tell: 6, dim: 2, look: 4, hideNear: 4, eye: 4 },
+  v5: { turnAt: 40, face: 3, after: 6, walk: 2, lead: 1.5, hide: [-16, -8] as [number, number], drop: [2, 3] as [number, number], tellLead: 0, sound: 0, dim: 2, look: 4, hideNear: 4, eye: 4 },
   /**
    * The far-bank cluster (the maps thread's culvert.json `cluster`, 9553f7f): four lights always there, in the pocket by the
    * drain grate behind the water, each with a clear straight line over the stream to the fire, kept filled until her sweep
@@ -193,9 +195,10 @@ export const RUN6 = {
   /**
    * Her pull over the water (v5: the cluster, every round, after her warning): her glove off (`gloveoff` ticks), the lights
    * straight over the stream at `speed` tiles a tick until each is on the rim (it banks), her glove on (`gloveon`): the
-   * cast thread's clips, in ticks. Fen stares at her hand `stare` ticks, holds his own out over the water `reach` ticks.
+   * cast thread's clips, in ticks. Fen stares at her hand `stare` ticks, holds his own out over the water `reach` ticks. Speed 4,
+   * was 2: Ladi found the wait from her line to its coming too long (1 Dec 12:27 PM).
    */
-  sun: { gloveoff: 2, speed: 2, gloveon: 3, stare: 3, reach: 4 },
+  sun: { gloveoff: 2, speed: 4, gloveon: 3, stare: 3, reach: 4 },
   rook: [1, -2] as const,
   solenne: [2.4, 2.4] as const,
   fen0: [-2, -1.5] as const,
