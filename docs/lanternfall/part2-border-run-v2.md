@@ -74,3 +74,7 @@ light, ignores nightshades), throttled to act every k-th tick, 40 seeds (bots/zz
 - Seed 33 at every 4th tick loses at L2 139 times and never finishes: probably the stand-in going back for the same
   light into the same nightshades after each wake. Asked the build to check it isn't a spot the field keeps refilling.
 - Not tuned. It reads as competent work, which is the brief's feeling; Ladi's play decides if it is too safe.
+- Build 0b78e32 (preview v141): seed 33 was a field trap (all four lights 8 to 11 from L2, same places after a loss);
+  now every light regathers elsewhere in the band after a loss. Build's stand-in: 40/40 at every 1st to 4th tick,
+  mean losses 0.17 to 0.57. Lights next to stones stay [D]: stepping round for a clear line is part of the job.
+  Also the walk to the ruin afterwards, ?part2=borderwalk.
