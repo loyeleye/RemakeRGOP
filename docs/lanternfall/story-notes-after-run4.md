@@ -145,3 +145,10 @@ much?" of the Fixer, not of the bill, which is her asking what Rook would fetch.
   guys" and Solennes response is the answer. End scene." So: Rook's still reads as apprehension, a silent test of
   whether he can trust them; "How much?" is the answer; end on her mouth. No thought bubble.
 - 3:42 AM: Ladi reminded me "Is there a way back up?" was already replaced by asking about the lift (30 Nov 11:00 PM). My "still open" was wrong; settled.
+
+## 3:45 AM: gameplay's runs 5 to 9 draft (branch claude/project-thread-ipepw4, part2-runs5-9-gameplay-draft.md)
+My judgement sent to gameplay [mine]: Fen silent in runs 5 and 6 (camp 2 breaks his silence); Solenne helps once
+in run 6 for the boy (matches her FINAL "I keep what's left for the boy"); gate tell on the ward lamps, not the lift
+column; trailing offspring in run 5 is new story, to flag.
+Asked Ladi [D, mine]: run 8's errand is a sealed parcel to a door where a hooded child takes it (a house hiding a
+bright one). AWAITING. Next to ask: the offspring trailing them on the road (run 5).
