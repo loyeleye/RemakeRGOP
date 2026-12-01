@@ -86,7 +86,7 @@ Ash's image is already offspring swallowing the quarter's safe-lights one by one
 flattens over a safe-light like a lid and the flame goes down, and a family's door goes dark. So Safe-lights is Ash
 played, and the braziers he saves are the lit doors in the last image. No line needed (taste 19).
 
-### Second nightshade variant: the follower [D, a lore addition, Ladi's call]
+### Second nightshade variant: the follower [L "Yes, add the follower", 1 Dec 8:16 AM; details D]
 - What it does: it presses against a hooded bright child the way the rim-crawler rides a light's rim: the hood
   keeps the light in, so it can sit there unsnuffed. One per child; it hunts nobody else. Unhooding the child snuffs
   it at once, but unhooded the child shows to the wards and the offspring. A pulled lit wisp through it also works.
