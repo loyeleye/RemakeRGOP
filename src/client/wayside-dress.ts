@@ -57,8 +57,12 @@ const DUSK_GLSL = /* glsl */ `
         vec4 z = uZones[i];
         if (z.z < z.x) continue;
         vec2 c = (z.xy + z.zw) * 0.5, h = (z.zw - z.xy) * 0.5 + 0.5;
-        float sd = length(max(abs(vB - c) - h, 0.0));
-        dark = max(dark, 1.0 - smoothstep(0.0, uSoft * 1.5, sd));
+        // full dark over the zone's own tiles; outside, a long soft falloff with rounded corners and a wavering edge,
+        // so it reads as shadow pooling in the corner, not a black rectangle (the maps thread)
+        float sd = length(max(abs(vB - c) - h + 0.8, 0.0)) - 0.8;
+        sd += 0.35 * sin(vB.x * 1.3 + vB.y * 0.7) + 0.25 * sin(vB.x * 0.5 - vB.y * 1.7 + 1.3);
+        float k = 1.0 - smoothstep(-0.2, uSoft * 3.0, max(sd, 0.0));
+        dark = max(dark, k * k * (2.0 - k));
       }
     } else {
       // Past the board's north and south ends the road runs straight on (run 5's land goes on to the horizon).
@@ -86,14 +90,15 @@ export function duskify(mat: THREE.Material) {
     before.call(mat, sh, r);
     Object.assign(sh.uniforms, DUSK_U);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vDuskW;")
+      .replace("#include <common>", "#include <common>\nvarying vec2 vDuskW; varying float vDuskY;")
       .replace(
         "#include <project_vertex>",
-        "#include <project_vertex>\n{ vec4 dw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ndw = instanceMatrix * dw;\n#endif\nvDuskW = (modelMatrix * dw).xz; }",
+        "#include <project_vertex>\n{ vec4 dw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ndw = instanceMatrix * dw;\n#endif\ndw = modelMatrix * dw; vDuskW = dw.xz; vDuskY = dw.y; }",
       );
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec2 vDuskW;\n${DUSK_GLSL}`)
-      .replace("#include <fog_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, uColor, uAlpha * duskDark(vDuskW));\n#include <fog_fragment>");
+      .replace("#include <common>", `#include <common>\nvarying vec2 vDuskW; varying float vDuskY;\n${DUSK_GLSL}`)
+      // run 6's dark corners lie on the ground: not on the embankment's top or the road over the tunnel
+      .replace("#include <fog_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, uColor, uAlpha * duskDark(vDuskW) * (uZoneMode > 0.5 ? 1.0 - smoothstep(1.6, 2.8, vDuskY) : 1.0));\n#include <fog_fragment>");
   };
   mat.customProgramCacheKey = () => `dusk|${key}`;
   mat.needsUpdate = true;
