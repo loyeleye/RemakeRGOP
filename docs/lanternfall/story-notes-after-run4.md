@@ -59,3 +59,9 @@ Asked Ladi [D, my lean]: from the street he sees the lift's lit column rising in
 wall; the street ends there, shut. He doesn't try the gate (that is Part 3's way in). He takes the Fixer's job
 because he has no coin, no food, no glow, and the Fixer is the first person who seems to know how things work
 here. The alternative: he asks the Fixer about the lift outright. AWAITING.
+- **[L, 11:22 PM]** "He can ask Fixer about the gate after he does his job if there's a reason for him to do
+  that". So: no gate attempt on arrival; he asks the Fixer after run 7.
+  [D, mine, asked] The reason: run 7's job is carrying the Fixer's goods to the order's wall, and Rook watches
+  them go through a gate he cannot. He has seen that the Fixer's things get in, so he asks whether a man can.
+  This also plants Part 3 (a seller walking goods in is the one way past the wards). The Fixer's answer is where
+  he uses Rook's name mid-sentence, so the two after-run-7 beats become one. Lines not written yet.
