@@ -106,3 +106,6 @@ R9), then slips back to bank. If it reaches them, she holds its eye (her memory)
   all the first orbs spawn across the bridge?" So in the first round all six opening lights are on the far bank, and
   respawns stay there until he has banked one far light; no tick release; the dusk fallback stays.
   Ladi, 11:46 AM [L]: "If it's very hard to win, you can extend the time".
+- Sim on 40f1918 (first rounds, stand-in / every 3rd tick / walker): 220: 7/3/0; 250: 14/7/4; 270: 22/13/6;
+  290: 25/23/7; 320: 33/25/19; 350: 27/32/22. Picked glass 320 [D], and the far-first opening on every round so a
+  retry isn't a walkover; her beats still once.
