@@ -28,6 +28,8 @@ export const WAYSIDE_GROUND = {
 const X0 = -20, Y0 = -16;
 const tileAt = (x: number, y: number) => RUN5_ROWS[y - Y0]?.[x - X0];
 const cl = (y: number) => WAYSIDE_GROUND.road.at + WAYSIDE_GROUND.road.amp * Math.sin(((y + 16) / 32) * Math.PI * WAYSIDE_GROUND.road.turns);
+/** The road's centre past the board too: it bends gently away at each end (the land keeps flat along this). */
+const roadX = (z: number): number => cl(Math.max(-16, Math.min(16, z))) + (z < -16 ? (z + 16) * 0.06 : z > 16 ? (z - 16) * -0.04 : 0);
 
 /** A small seeded random, so the dressing is the same on every load. */
 function rng(seed: number) {
@@ -198,7 +200,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       const off = Math.max(0, Math.max(Math.abs(x) - 24, Math.abs(z) - 20));
       const hill = off > 0 ? (Math.sin(x * 0.045) * Math.cos(z * 0.038) * 2.2 + Math.sin(x * 0.11 + z * 0.07) * 0.7) * Math.min(1, off / 18) : 0;
       // the road runs on both ways; keep it flat
-      const onRoad = Math.abs(x - cl(Math.max(-16, Math.min(16, z)))) < 5 && Math.abs(z) > 16 ? 0 : 1;
+      const onRoad = Math.abs(z) > 16 ? Math.max(0, Math.min(1, (Math.abs(x - roadX(z)) - 4) / 6)) : 1;
       // and the stream (wayside-stream.ts) runs on level ground, the land rising from it gently
       const byStream = Math.max(0, Math.min(1, (Math.abs(x - streamCentre(z)) - 6) / 10));
       p.setY(i, hill * onRoad * byStream - 0.04);
@@ -227,8 +229,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
     let n = 0, v = 0;
     let prev: [number, number] | null = null;
     for (let z = -200; z <= 200; z += 0.5) {
-      const zz = Math.max(-16, Math.min(16, z));
-      const x = cl(zz) + (z < -16 ? (z + 16) * 0.06 : z > 16 ? (z - 16) * -0.04 : 0);
+      const x = roadX(z);
       if (prev) v += Math.hypot(x - prev[0], z - prev[1]) / 6;
       prev = [x, z];
       const wob = Math.sin(z * 0.9) * 0.12 + Math.sin(z * 0.37) * 0.2;
@@ -376,10 +377,16 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       add(p);
     }
     // ramps of packed earth up to it at both ends
+    // (a wedge: the deck's height at the bridge end, down to the ground over a tile and a half)
+    const earth = new THREE.MeshStandardMaterial({ color: "#7a6a4c", roughness: 1, side: THREE.DoubleSide });
     for (const [x, dir] of [[x0, -1], [x1, 1]] as const) {
-      const ramp = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, deckY, 12, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: "#7a6a4c", roughness: 1 }));
-      ramp.rotation.y = dir < 0 ? Math.PI / 2 : -Math.PI / 2;
-      ramp.position.set(x, deckY / 2 - 0.02, (z0 + z1) / 2);
+      const len = 1.5, sh = new THREE.Shape();
+      sh.moveTo(0, -0.02), sh.lineTo(len, -0.02), sh.lineTo(0.15, deckY - 0.02), sh.lineTo(0, deckY - 0.02), sh.closePath();
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: z1 - z0 + 0.1, bevelEnabled: false });
+      geo.translate(0, 0, -(z1 - z0 + 0.1) / 2);
+      const ramp = new THREE.Mesh(geo, earth);
+      ramp.scale.x = dir;
+      ramp.position.set(x, 0, (z0 + z1) / 2);
       ramp.receiveShadow = true;
       add(ramp);
     }
@@ -416,7 +423,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       const inBoard = tx >= -20 && tx <= 20 && tz >= -16 && tz <= 16;
       const t = tileAt(tx, tz);
       if (inBoard && t !== ".") continue;
-      if (Math.abs(x - cl(Math.max(-16, Math.min(16, z)))) < L.road.half + 0.6) continue;
+      if (Math.abs(x - roadX(z)) < L.road.half + 0.6) continue;
       if (spot.has(`${tx},${tz}`)) continue;
       if (Math.hypot(x, z) < 6) continue;
       if (nearStream(x, z, 0.3)) continue;
@@ -445,7 +452,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       const tx = Math.round(x), tz = Math.round(z);
       const inBoard = tx >= -21 && tx <= 21 && tz >= -17 && tz <= 17;
       if (inBoard && (tileAt(tx, tz) !== "." || spot.has(`${tx},${tz}`) || r() < 0.6)) continue;
-      if (Math.abs(x - cl(Math.max(-16, Math.min(16, z)))) < 4 || Math.hypot(x, z) < 7) continue;
+      if (Math.abs(x - roadX(z)) < 4 || Math.hypot(x, z) < 7) continue;
       if (nearStream(x, z, 0.8)) continue;
       const s = inBoard ? 0.35 + r() * 0.2 : 0.6 + r() * 0.9;
       const b = new THREE.Mesh(bush, bmat);
