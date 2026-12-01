@@ -118,6 +118,8 @@ export class Run1Room {
     this.game.pullReach = RUN1.pullReach;
     this.game.pushHome = RUN1.pushHome;
     this.game.homeBend = RUN1.homeBend;
+    // A pull a stone's corner stops dead slips (the grey beam) instead of holding a light that never moves (the gameplay thread, 1 Dec).
+    this.game.blockTell = true;
     const c = this.game.board.center, rook = this.rook();
     rook.pos = rook.prev = pt(c.x + RUN1.rook[0], c.y + RUN1.rook[1]);
     rook.run = false;
