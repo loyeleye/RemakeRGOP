@@ -140,3 +140,10 @@ clearly". Then, 4:25 AM: "The run itself works for me" (the lamp line with the t
   No line explains it; at most a shopkeeper's bark, "Fill them all for that? Done.", voice-checked first.
 - Cast: the Fixer (Tobias, unnamed in Part 2; voice Rasalgethi), Zohra, her niece, the porter, the shopkeepers,
   the thieves, Fen's mother, city folk, when lines settle (the cast thread is on it).
+
+## Ladi, 1 Dec 8:58 AM: runs 5 and 6 are about water [L, reopens both]
+"I thought we were going to have it be with the story beat showing you need to walk around water and Solenne looks
+impatiently at you as you do. Then run 6 had her pull over the water."
+So run 5 teaches that water is an obstacle (he walks round, R15) while Solenne watches impatiently, and run 6 brings in
+her pull over water (R16's short window that recharges, ruled 23 Nov). Card out to Ladi on who pulls in run 6
+(recommended: Rook, with her shard). The build holds runs 5 and 6 until the revised brief.
