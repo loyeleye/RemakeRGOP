@@ -100,3 +100,5 @@ AWAITING.
   kept from before the camps were written; nothing set it up (Fen never calls him Mister in the approved camp
   lines). [D, mine, asked] Cut it: Fen runs to his mother and does not look back; Rook is the one who watches.
   They meet again in Arc 2, so no goodbye is needed. AWAITING.
+- **[L, 3:09 AM]** "Yes please cut it". CUT: Fen's look back and "Mister." He runs to his mother and does not
+  look back. (Also retire "Mister." in part2-between-runs.md's beat 6 draft.)
