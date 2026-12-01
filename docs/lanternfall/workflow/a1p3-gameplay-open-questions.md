@@ -1,4 +1,4 @@
-# Arc 1 Part 3 runs: open questions for Ladi (gameplay thread, logged 1 Dec 2026, about 5:40 AM PT)
+# Arc 1 Part 3 runs: open questions for Ladi (gameplay thread, logged 1 Dec 2026, about 5:00 AM PT)
 
 Ladi asked for this to be logged while Ladi sleeps. Nothing below is decided. Files in this folder:
 `a1p3-run-cards-v3.md` (the plan), `gameplay-taste.md`, `gameplay-canon.md`, `gameplay-workflow.md`, and the two
