@@ -67,3 +67,6 @@ think?" Then: "If you can pull it off and communicate all that through gameplay 
 experience: on a calm board she stands with no visible cause (camera nudge, Rook's head turns), gloves, takes Fen's
 wrist (he drops his light); the two stills (first round only); then the tell about 5 ticks later, the sound, and it
 comes in and turns to the hide. On every retry she stands at the same moment, so she is the player's early warning.
+Correction [S, after Ladi 11:57 AM: "She's always standing. We don't have sitting model sprites."]: in place of
+standing up, she stops and turns to face the exit it will use this round, and holds; then gloves and walks to Fen. At
+the end she ungloves and walks back to her place at the fire. The warning also tells the player which way it comes.
