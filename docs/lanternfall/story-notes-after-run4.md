@@ -158,3 +158,10 @@ bright one). AWAITING. Next to ask: the offspring trailing them on the road (run
   (run 8), never by nightshades (Ladi's rule). Ladi on run 8's eyes: a bare shard in a fist is a strange, valuable
   thing, so it draws looks; the risk is the close look, which shows the man has no glow of his own. Ladi: "That
   does make more sense."
+- **[L, 4:14 to 4:25 AM, via gameplay]** Run 8's pressure is thieves after the bare shard, not glow (Rook doesn't
+  know about the bounty yet). Hard lesson: first lamp run, no warning; a thief walks up while he pulls; if the
+  shard isn't put away, the knockdown plays as the thief passes; then a line; round resets. "The run itself works
+  for me". Ladi's line for the fail: "Someone escaped with the shard... I'm worried what will happen if she finds
+  them... And me. Try again." [my view, sent] Keep the idea; as Rook's thought: "That was her light. She'll find
+  whoever has it, and then she'll find me." with "Try again" as the game's prompt, not his words. Reasons: "And
+  me." is the trailing-fragment shape banned on his sheet; he doesn't name feelings; no narrator.
