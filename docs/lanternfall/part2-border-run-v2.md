@@ -1,0 +1,58 @@
+# Arc 1 Part 2, the border run, v2: lighting the road with Fen (gameplay thread, 1 Dec 2026, DRAFT)
+
+Why: Ladi, 1 Dec 3:12 and 3:13 PM (maps thread) [L]: put the lamp-lighting run with Fen back between run 1 and run 2,
+with a walk on either side and a day-to-night passage after the camp walk "because the transition there kind of seems
+abrupt". Built on my 29 Nov design (gameplay/part2/yard-runs-brief.md, "The first crew run" and the two bot passes),
+the maps thread's board (production/places/border-road/build/board.json, draft 2; RemakeRGOP 9np80h docs/places/), and
+the story thread's draft of 1 Dec 3:15 PM [S]. Marks: [L] Ladi, [S] story thread, [D] mine. Numbers are placeholders
+until the bots run on the build. Its number in the run list is the build's and Ladi's call; "the border run" here.
+
+## Where it sits [S, draft]
+Run 1; the camp walk and night 1; the day passing into dusk (a map passage, no stills or one at most: the crew mend
+poles, the cook works, the boy sleeps hooded under a cart, Outrider weighs their goods, shadows lengthen, the lamp hand
+lights the camp's border lamps one by one, the road past the gate stays dark); the ask at the gate; **the border run**;
+night 2 (the tune, the talk of "she", the brazier ask); the border road walk down the posts he lit; run 2.
+
+## What the player should feel
+The lit border is a real thing, safety behind and dark ahead, and a hooded boy quietly makes Rook's job possible. It is
+lamplighter work, the first thing since the fall that Rook is good at, so it should feel competent, not frantic.
+
+## How it plays (run 1's rules on a road) [D, from 29 Nov]
+- Rook has his lantern (Outrider takes it only in run 2's aftermath). Run 1's pull, reach 4, run 1's nightshades and
+  warmth marks (3 marks). Ground inside any light is safe. Nightshades as run 1 is built: they stand at a light's
+  edge, a growing light snuffs the ones it reaches, and they never snuff a light [L].
+- **Fen starts a lamp, Rook grows it.** Fen stands on the road's west edge about 5.5 from the newest post and lights
+  the next post: a small circle of 3. Rook banks lights into the newest lamp: 2 banks take it 3, 5.25, 7.5 (dial
+  `banks`, 2 or 3). At 7.5 it reaches the next post, Fen walks on and lights that one. Fire starts things; it never
+  scores [L].
+- Four posts 7 apart (L1 to L4 on the board), 8 banks plus the one scripted extra below, about 2 minutes quick.
+- Lights lie 5 to 11 from the newest post (the board's band), seen in the dark. Near ones pull from the lit edge;
+  far ones need a step into the dark. A new light comes in the band as one is banked; 4 in the band at a time (dial).
+- The crew follow one lamp back on lit ground (the board's spots) and do not pull [D; the 29 Nov idea of two crew
+  pulling badly is dropped: it would muddy who is good at this]. Outrider watches from the lamp behind.
+- The work song changes at banks 3 and 6 (dial), as run 1's music does.
+- Lose: his warmth runs out in the dark. The newest lamp goes out (back to Fen's small 3, its banks lost) and he
+  wakes at the lit edge of the lamp behind it [D: "it should cost him the fire and reset the round", Ladi's steer,
+  with the lamp as the round; the 29 Nov bots showed "every lamp goes out" makes a slow player replay the road].
+- Win: L4 at full joins the yard's lit apron. Fen looks back up the lit road; cut to night 2.
+
+## The story beats inside it [S, lines draft, not voiced]
+- At the gate, before play, Outrider: "Can you light a post, friend? I'd say you can. The boy sparks them, you feed
+  them, and we've a road to the yard by morning."
+- At L1 as Fen lights it, Fen: "I can light them, I can light all of them, I just can't make them stay lit, that's the
+  bit they want you for."
+- After L1 is full, Rook (his one line; he has seen Outrider weighing things): "Keep it small."
+- Fen lights L2 as a tiny flame that nearly dies: it starts at 1.5, not 3, and needs one extra bank (scripted once,
+  first try only). Fen: "You said keep it small, so I kept it small, that's the smallest one I've ever done."
+  Sincere and wrong. After that, silent work.
+- Outrider's real reason is never said: from one lamp back he prices how bright the boy burns and how much the
+  stranger can pull. Show it only as where he looks (at Fen's hand when a post lights, at Rook when he banks).
+
+## Needs
+- Maps: none [maps thread, 1 Dec 3:15 PM: "The board needs nothing new"].
+- Build: the board; lamps as growing lights (run 1's banked circle on a post), the bank target moving post to post;
+  Fen and the crew as scripted walkers; the L2 small-flame beat; the lose rule; every number on the debug page and in
+  ?p2=; the recorder. The passage before it and the walk after it.
+- Cast: Fen's light-a-post gesture (a spark from his hand to the lamp), Outrider's look.
+- Voice: the four lines above once Ladi has seen them.
+- Me: bots on the build (quick, every 2nd tick, careful), then numbers.
