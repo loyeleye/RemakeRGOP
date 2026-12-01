@@ -19,7 +19,7 @@ export const FB_SFX = {
   edge: 0.04,
 };
 
-export const FB_NAMES = ["splash", "bank-cheer", "bank-bed", "lamps-bed", "edge-bed", "collar", "hall-crowd", "hall-hush", "glass-turn", "hall-cheer", "night-bed", "muster-bed"] as const;
+export const FB_NAMES = ["splash", "bank-cheer", "bank-bed", "lamps-bed", "edge-bed", "collar", "hall-crowd", "hall-crowd-behind", "hall-hush", "glass-turn", "hall-cheer", "night-bed", "muster-bed"] as const;
 export type FbSound = (typeof FB_NAMES)[number];
 
 let bufs: Promise<Partial<Record<FbSound, AudioBuffer>>> | null = null;

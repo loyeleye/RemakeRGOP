@@ -388,7 +388,8 @@ export const PASTS: Record<string, Past> = {
       // F5b and F5c (the brief's 1:00 AM note): her number called outside, then the room that has been waiting for her.
       {
         slot: "fb1-f5b",
-        bed: "hall-crowd",
+        // The crowd inside, heard through the walls behind the five on screen (the gameplay thread's e9fadee).
+        bed: "hall-crowd-behind",
         lead: 0.4,
         hold: 1,
         words: "Outside the training hall: the girl and her friend on the bench, two trainees chatting by them. The examiner in the doorway calls her number.",
