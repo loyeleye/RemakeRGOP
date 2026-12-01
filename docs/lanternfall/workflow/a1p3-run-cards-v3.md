@@ -11,6 +11,13 @@ list from bible rev 485: a nerve run past an offspring nest (beat 1), two lure-a
 (3), two cage runs after he opens the cage (4), one lure-and-strike with Rook calling the play (5), two street
 runs keeping dying safe-light braziers fed (6).
 
+## Ladi's rule on offspring (1 Dec, 8:29 AM) [L]
+"I don't want offspring running rampant in safe zones or the city. They shouldn't be common occurrences in the
+city. They are mini-calamities that people can't really stop so they build safeguards to keep them away. If there
+are offspring in an area, the people will usually either flee or die." So in this plan: the nest and the jobs are
+outside the city, past its safeguards; inside the walls, offspring appear only on the cage night, as the calamity
+the job causes, and the people there flee or die.
+
 ## The rules these runs add [D, all new, each needs a tell]
 - Light in use means a person's light working: Solenne's, an open shard, a bright child's uncovered glow. A loose
   wisp lying lit is not in use. A ward that senses light in use flares and calls offspring to that spot. A flare
@@ -24,14 +31,15 @@ runs keeping dying safe-light braziers fed (6).
 - The order's own safe-lights don't wake the wards. Offspring go round water, like everyone without a water light.
 
 ## Run 1: The nest (beat 1, the price) [S placement, D shape, C fixes]
-- Why he's here [D, story thread 1 Dec]: the Fixer's price for arranging the sale is clearing his streets of
-  what climbs out of the nest at night. The jobs are planned, so first they scout it. Solenne can't go near it
-  with her light, and Rook already knows from Part 2's run 4 that nothing sees him shut, so he crosses to find
-  the steps they climb out by, while she watches from the bank.
-- Why the nest sleeps [D]: by day the gorged ones sleep in the cold of the canal bed, away from the streets; the
-  hungry ones climb out at night, which is what the jobs in beat 2 clear.
+- Why he's here [D, changed for Ladi's 8:29 AM rule]: the nest is out past the city's last safeguards, in a drowned
+  canal in the wreck lands where no one lives. The Fixer's price for arranging the sale is light: a kill releases
+  the light an offspring carried (spine rule 7), and he deals in light. The jobs are planned, so first they scout
+  the nest. Solenne can't go near it with her light, and Rook already knows from Part 2's run 4 that nothing sees
+  him shut, so he crosses to find the ways they go out to forage, while she watches from the bank.
+- Why the nest sleeps [D]: by day the gorged ones sleep in the cold of the canal bed; the hungry ones go out at
+  night to forage the wreck lands, and those are what the jobs in beat 2 hunt, away from the nest.
 - Feeling: nerve, quiet horror (G3).
-- Goal: cross the canal bed past the nest to the far steps they climb out by.
+- Goal: cross the canal bed past the nest to the far side, where they go out.
 - The play, from existing rules: nightshades hold the culverts' dark and hunt him in it (R1). He opens the shard
   far from the nest, pulls a lit wisp to him, shuts, and walks it ahead of him: a loose lit wisp keeps the
   nightshades off without his own light in use. But a lit loose wisp is food (R2), and near the nest it stirs
@@ -46,23 +54,25 @@ runs keeping dying safe-light braziers fed (6).
 - New build work: a sleeping offspring with a wake level.
 
 ## Run 2: The first job (beat 2, partners) [Bible job, D shape]
-- Why the jobs [C, the story thread agrees, not ruled]: the Fixer's price for arranging the sale is clearing his
-  streets of what climbs out of the nest (run 1). It fits his courteous double game (story rule 14). No purse.
+- Why the jobs [D, changed for Ladi's 8:29 AM rule; the story thread to agree]: the Fixer's price is the light
+  their kills release, hunted in the wreck lands beyond the city's safeguards, where the nest's hungry ones forage.
+  It fits his courteous double game (story rule 14). No purse.
 - Feeling: trust, the first time, brisk; the two of them working.
 - What's new: planned, by agreement. Before the job the board shows from above and she asks "Where?". The
-  player taps one spot: where she'll hold its eye. The street's lamps are lights in glass, lit loose wisps to an
-  offspring (food, R2). While his shard is open it comes for him from anywhere; the moment he shuts, it goes for
-  the nearest lamp. So a lure is open to draw it, shut to stop it, and the plan is a real choice: a spot whose
-  route has lamps near the places he must shut means it stops to eat, and gets faster (R3).
+  player taps one spot: where she'll hold its eye. Out in the wreck lands, lights caught in the wreckage glow:
+  lit loose wisps to an offspring (food, R2). While his shard is open it comes for him from anywhere; the moment he shuts, it goes for
+  the nearest caught light. So a lure is open to draw it, shut to stop it, and the plan is a real choice: a spot whose
+  route has caught lights near the places he must shut means it stops to eat, and gets faster (R3).
 - The play: lure it to the spot (walk plus show and hide, R9), she holds it (R4), he strikes its back and pulls
   the wound's light out while standing. Once it is dead he banks the light at the job's fire, kept well away from
-  the street (R2 puts the fire first in a kill). Two offspring, one after the other.
-- Tells: a lamp it feeds on dims and gutters; the chosen spot shows only as Solenne standing on it.
+  the hunting ground (R2 puts the fire first in a kill). Two offspring, one after the other.
+- Tells: a caught light it feeds on dims and goes out; the chosen spot shows only as Solenne standing on it.
 - Lose: it reaches him, or the glass (the night's clock, the same hourglass as Part 2's runs) runs out. The round
   resets, plan included.
 
 ## Run 3: The canal job (beat 2, partners) [Bible job, D shape]
-- What's new: water. A canal splits the street; two bridges, each 6 wide so it fits (R3).
+- What's new: water. A flooded wreck channel out in the wreck lands splits the ground; two crossings, each 6 wide
+  so it fits (R3).
 - The water rules as ruled (R12 to R16): with the lantern open, the shard lets him pull over water for a short
   time, then recharges; while it recharges, water is an obstacle. The offspring goes round by the bridges.
 - Feeling: unease. She watches him use her shard on her water.
@@ -127,8 +137,10 @@ runs keeping dying safe-light braziers fed (6).
 - End: the street clear, the children run for the doors that hid them (R22).
 
 ## Run 6: Safe-lights (beat 6, ash) [Bible street run, D shape, C fixes]
-- Situation: the wards are still flaring, offspring are loose in the ordinary quarter, and they eat its
-  safe-light braziers one by one (card 6, on screen).
+- Situation: the calamity Ladi describes (8:29 AM). Solenne's sunlight broke through the walls' safeguards and
+  offspring are loose in the ordinary quarter, eating its safe-light braziers one by one (card 6, on screen). Its
+  people flee past him toward the walls' edge; the ones who can't (the old, the small) shelter behind their doors.
+  A door whose brazier dies goes dark, and nobody comes out of it.
 - Feeling: grief and stubbornness.
 - Goal: keep braziers alive until the lift rises. The clock is on the board: the lift's lights climb the column
   above the quarter.
@@ -154,6 +166,7 @@ That leaves six runs and two new walks: three runs on the night instead of five.
 In runs, only corner panels (G16). The map carries the rest; I see no new still needed before runs 2, 3, 5 or 6.
 
 ## Map requests (for the maps thread)
-The drained canal with the nest; a crooked lamp street; a canal street with two 6-wide bridges; the bright
+The drowned canal with the nest, out in the wreck lands; a stretch of wreck lands with lights caught in the wreckage;
+a flooded wreck channel with two 6-wide crossings; the bright
 district with ward lamps; the strong room; the unit's house (a walk); a street with a dark doorway; the ordinary
 quarter's streets with five safe-light braziers.

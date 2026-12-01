@@ -19,7 +19,7 @@ stays special.
 - What changes: nothing in how it hunts. It is gorged, slow, and its back glows with everything it has eaten
   (from the nest and the street lamps).
 - Why it plays: a kill releases the light it carried (spine rule 7), and this one carries a lot. The strike bursts
-  its back and scatters 8 to 10 lit loose wisps across both banks of the canal. Lit loose wisps are food (R2), so
+  its back and scatters 8 to 10 lit loose wisps across both banks of the channel. Lit loose wisps are food (R2), so
   the job's second offspring comes for them, and the ones on the far bank can only come back over the water in the
   shard's short water window. The scramble after the kill is the run.
 - Tell: the swollen, glowing back; its slower turn.
@@ -90,3 +90,9 @@ The follower is Part 3's second nightshade variant. Shaped in run 5 (His call): 
 doorway's dark; a child with one on them for about 6 ticks unhoods, which snuffs it but flares the ward and brings
 the guards to take that child; pulling a lit wisp through it is the safe answer. Details are drafts. The optional
 runs are not picked; nothing is built for them.
+
+## Ladi's rule on offspring in the city [L, 1 Dec 8:29 AM]
+Offspring are rare mini-calamities in the city; people build safeguards against them and flee or die where they
+are. The full one and the run 3 job are now out in the wreck lands; the drinker only appears in Safe-lights, the
+cage night's calamity. "Zohra's fire" (the story thread's optional run) has a full one in her workshop in the city,
+which this rules out unless it moves outside; told to the story thread.

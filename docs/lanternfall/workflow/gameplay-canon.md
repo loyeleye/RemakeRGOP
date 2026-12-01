@@ -69,3 +69,9 @@ R30. Nothing on screen says that holding sunlight stops ageing: no tutorial text
 R31. The follower presses against a hooded bright child the way a rim-crawler rides a light's rim. Unhooding snuffs
      it but shows the child; a pulled lit wisp through it also snuffs it. (Details are drafts.) Guards: nobody on
      screen explains how the unit finds hidden children; every hooded scene before the cage night stays lit.
+
+## Offspring and the city [L, 1 Dec 8:29 AM]
+R32. "I don't want offspring running rampant in safe zones or the city. They shouldn't be common occurrences in the
+     city. They are mini-calamities that people can't really stop so they build safeguards to keep them away. If
+     there are offspring in an area, the people will usually either flee or die." A run with offspring in a city or
+     safe zone must be a calamity with a cause, and its people flee or die.
