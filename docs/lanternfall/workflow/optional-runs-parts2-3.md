@@ -35,15 +35,15 @@ Camp 1 has no optional: Fen hasn't spoken yet and the run there is already the w
 - Sees and feels: night in the culvert, the brazier on the apron. Fen holds Lumi's staff wrong. Rook puts the boy's
   hands on the wrap where Lumi's went and holds them there one beat too long. That is the only grief image. In
   Part 1 the player was the child being taught; here the player teaches.
-- Play: Rook marks a sleeping wisp in the dusk dark; Fen pulls it, a beat late. Fen's own idea: he lights reed
-  torches with his fire (small, his choice) so sleeping wisps wake in their light (run 5's dusk rule). He takes
-  Rook's muttered words literally and keeps doing it (taste 15).
+- Play: Rook marks a sleeping wisp in the dusk dark; Fen pulls it with the staff, a beat late. He takes Rook's
+  muttered words literally and keeps doing it (taste 15). No fire: Fen's fire already partners the lamp run on the
+  border road (put back between runs 1 and 2, Ladi 1 Dec 3:13 PM), so this run is only about the staff and the pull.
+  Planted in run 6: he holds his hand out at a light over the stream after Solenne's multipull, and nothing happens.
 - Opens: Fen, after his name, asks to try. Solenne lets it run because the apron's walls hide the light; she keeps
   her back to them and says nothing. Closes: when Rook lies down at the fire, or after the round.
 - Last image: the boy asleep with the staff across his knees; Rook takes it back.
-- Gives: the grief for Lumi, felt not said; Fen using his fire by choice once before he goes home.
-- Holes closed: why Solenne allows light at camp (the apron walls); Fen's fire is never asked for, because the
-  crew no longer burns him [L, 28 Nov].
+- Gives: the grief for Lumi, felt not said; Fen getting the pull he saw Solenne use.
+- Holes closed: why Solenne allows light at camp (the apron walls).
 
 ### O2-2 Fen's door (walk, the wreck city) [D]
 - Sees and feels: Fen ran to his mother without looking back [L]. A player who walks east past her door later finds

@@ -237,3 +237,9 @@ statement then order ("It goes for the brightest thing. Pull the lights away fro
   double pull and completely trounces Rook." Sent to gameplay (board empty afterwards: respawns needed). Twist risk
   noted to Ladi: Solenne matching Hesta's power is a faint same-generation clue; judged too faint.
 - 12:05 PM [L]: "Let's see how it looks. A playtest would probably answer whether people suspect." PLAYTEST QUESTION: after run 6, ask testers who they think Solenne is and how old; any Hesta link = the clue is too strong.
+
+## 1 Dec, 3:15 PM. The lamp run with Fen is back, between runs 1 and 2 [L, maps thread]
+Order sent to maps [D placing]: run 1; camp walk and night 1; day into night (Outrider's first ask: the road posts lit
+by dark); the lamp run with Fen (his fire introduced, [L] 28 Nov), camp gate to the yard's apron; night 2 (tune,
+"she", the second ask: the brazier run); the border road walk down the posts he lit; run 2 and the offspring.
+O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pairs Fen's fire with Rook's pulls).
