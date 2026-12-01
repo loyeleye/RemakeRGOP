@@ -21,7 +21,7 @@ function striker(r: Run6Room, o: { back: number; guard: number; every: number; f
     // A light near the hide: pull it away first (standing, from the fire's side).
     if (st.v5?.hid >= 0 || st.v5?.tellAt >= 0) {
       const bad = v.wisps.filter((w) => !w.asleep && !w.carried && !w.flying && d(w, hide) <= o.guard).sort((a, z) => d(a, hide) - d(z, hide))[0];
-      if (bad && (!it || d(it, me.pos) > 7)) {
+      if (bad && (!it || d(it, me.pos) > (o as any).safe)) {
         if (!v.shard) return { shard: true };
         const held = me.action.kind === "staff" && me.action.wisp === bad.id;
         if (held && g.wisps[bad.id]!.target) return null;
@@ -65,12 +65,11 @@ function play(seed: number, o: Parameters<typeof striker>[1]) {
 }
 
 it("run 6 v5 bots", () => {
-  const sets: [string, Parameters<typeof striker>[1]][] = [
-    ["striker (back 3.5)", { back: 3.5, guard: 6, every: 1, flee: 3 }],
-    ["striker (back 4)", { back: 4, guard: 6, every: 1, flee: 3 }],
-    ["striker, no guard", { back: 3.5, guard: 0, every: 1, flee: 3 }],
-    ["striker, every 2nd tick", { back: 3.5, guard: 6, every: 2, flee: 3 }],
-    ["striker, every 3rd tick", { back: 3.5, guard: 6, every: 3, flee: 3 }],
+  const sets: [string, any][] = [
+    ["clear first, every 2nd tick", { back: 3.5, guard: 6, every: 2, flee: 3, safe: 999 }],
+    ["clear first, every 3rd tick", { back: 3.5, guard: 6, every: 3, flee: 3, safe: 999 }],
+    ["clear first, every 4th tick", { back: 3.5, guard: 6, every: 4, flee: 3, safe: 999 }],
+    ["clear first, guard 4", { back: 3.5, guard: 4, every: 1, flee: 3, safe: 999 }],
   ];
   for (const [name, o] of sets) {
     const res = Array.from({ length: N }, (_, s) => play(s + 1, o));
