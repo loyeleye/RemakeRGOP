@@ -26,7 +26,7 @@ import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
 import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
-import { initWaysideDebug, saveRecording } from "./wayside-debug.js";
+import { applyP2, hasDebugRun, initWaysideDebug, saveRecording, type DebugRoom } from "./wayside-debug.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
@@ -200,33 +200,20 @@ function run1Room() {
 function waysideRoom(run: 5 | 6) {
   const r = run === 6 ? new Run6Room() : new Run5Room();
   r.chain = chainAt >= 0 && chainBack === null;
-  for (const part of (new URLSearchParams(location.search).get("p2") ?? "").split(",").filter(Boolean)) {
-    const [k0 = "", v] = part.split(":");
-    const named = /^run(\d)\./.exec(k0);
-    if (named && Number(named[1]) !== run) continue;
-    const k = named ? k0.slice(named[0].length) : k0;
-    if (k === "auto") {
-      r.auto = v === "1";
-      continue;
-    }
-    const path = k.split("."), last = path.pop()!;
-    let at = (run === 6 ? RUN6 : RUN5) as unknown as Record<string, unknown>;
-    for (const step of path) at = (at?.[step] ?? {}) as Record<string, unknown>;
-    if (typeof at[last] === "number" && Number.isFinite(Number(v))) at[last] = Number(v);
-  }
+  for (const [k, v] of applyP2(String(run), run === 6 ? RUN6 : RUN5)) if (k === "auto") r.auto = v === "1";
   const q = new URLSearchParams(location.search);
   // ?leap=0: run 6's leap off for this session (Ladi, to record the circling juke).
   if (run === 6 && q.get("leap") === "0") RUN6.leap.on = 0;
   // Every wayside run is recorded (seeds, dials, every command, a frame a tick; the debug page's "Save recording");
   // ?rec=1 also puts a "Save recording" button on screen, and saves it once when the run ends.
   r.record();
-  if (q.get("rec") === "1") recButton(r);
+  if (q.get("rec") === "1") recButton(r, () => !!r.state.end?.done);
   (window as unknown as { lfWaysideRoom: WaysideRoom }).lfWaysideRoom = r;
   return r;
 }
 
-/** ?rec=1: a "Save recording" button (top left, under Debug) that downloads the recording as JSON; also offered when the run ends. */
-function recButton(r: WaysideRoom) {
+/** ?rec=1: a "Save recording" button (top left, under Debug) that downloads the recording as JSON; also saved once when the run is `done`. For any run that records (server/recorder.ts). */
+function recButton(r: DebugRoom, done: () => boolean) {
   document.getElementById("rec-save")?.remove();
   const b = document.createElement("button");
   b.id = "rec-save";
@@ -238,7 +225,7 @@ function recButton(r: WaysideRoom) {
   // At the run's end, once: saved for them.
   const wait = setInterval(() => {
     if (!document.body.contains(b)) return clearInterval(wait);
-    if (r.state.end?.done) (clearInterval(wait), save(), (b.textContent = "Saved; save again"));
+    if (done()) (clearInterval(wait), save(), (b.textContent = "Saved; save again"));
   }, 500);
 }
 
@@ -3182,7 +3169,11 @@ buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : star
 // The fight's debug menu (prototype only): its button shows while the Part 2 fight is on.
 initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
 // The wayside fires' debug menu (runs 5 and 6, prototype only), the same way.
-initWaysideDebug(() => (storyRoom instanceof WaysideRoom && room?.story?.wayside ? storyRoom : null));
+// Any run whose room has the debug page's hooks and is registered on it (registerDebugRun): runs 5 and 6, and the later ones.
+initWaysideDebug(() => {
+  const r = storyRoom as unknown as Partial<DebugRoom> | null;
+  return r && r.dbg && r.run !== undefined && hasDebugRun(r.run) && room?.story ? (r as DebugRoom) : null;
+});
 /** ?fight=start:4 in the link: run 4. */
 function fightStartFromLink(): 3 | 4 {
   return /(^|,)start:4(,|$)/.test(new URLSearchParams(location.search).get("fight") ?? "") ? 4 : 3;
@@ -3430,7 +3421,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.wayside?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, wayside: room?.story?.wayside, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.wayside?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, camAt: { x: cam.cx, y: cam.cy } };
   world.render(st);
   drawOverlay(g, cam, st);
   // On touch, ring the wisp the Staff button will work on.

@@ -28,7 +28,7 @@ export const WAYSIDE_LOOK = {
   seat: { h: 0.5, r: 0.38, color: "#6d6457" },
 };
 
-const MAX_LIGHTS = 8;
+const MAX_LIGHTS = 16;
 const MAX_ZONES = 4;
 
 /** The dusk's state, one set for the whole scene: the dark plane reads it, and so does every material duskify() is given. */
@@ -318,6 +318,24 @@ export class WaysideFx {
       it.real = true;
     });
     return it;
+  }
+
+  /**
+   * StoryView.dusk (the border run, the wreck city): dark over everything but these pools (board tiles; the board's
+   * half-size puts them in the world). Nothing else of the wayside fires is drawn.
+   */
+  stepPools(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }) {
+    const u = this.mat.uniforms;
+    u.uHalf!.value = -99;
+    u.uZoneMode!.value = 0;
+    this.lights.forEach((l, i) => {
+      const p = pools[i];
+      if (p) l.set(p.x + 0.5 - half.w, p.y + 0.5 - half.h, p.r);
+      else l.set(0, 0, -1);
+    });
+    if (this.it) this.it.root.visible = false;
+    if (this.cone) this.cone.mesh.visible = this.cone.lens.visible = false;
+    if (this.tear) this.tear.visible = false;
   }
 
   dispose() {

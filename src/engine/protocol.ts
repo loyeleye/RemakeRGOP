@@ -323,6 +323,12 @@ export interface StoryView {
     acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number; all?: number[] };
     /** Run 6, v5: her warning (the camera nudges to her), the tell (tick), the hide, the tears in its back of `of`, the last tear (where), its bolt, and her holding its eye (the round lost). */
     v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number }; /** Its leap (RUN6.leap): gathering, the tick it goes after `of` ticks of tell; and the leap under way. */ gather?: { go: number; of: number }; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } } };
+  /**
+   * The dark with pools of light (Part 2's border run and the wreck city's runs; sent beside `run1`, which carries the
+   * nightshades and his warmth): dark lies over everything but the pools (board tiles, radius in tiles; 16 at most).
+   * `sky`: the scene's light, as a share of the theme's day (0.5 if unset).
+   */
+  dusk?: { pools: { x: number; y: number; r: number }[]; sky?: number };
   run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */

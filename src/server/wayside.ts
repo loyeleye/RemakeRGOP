@@ -28,6 +28,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
+import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1;
@@ -299,32 +300,12 @@ interface It {
 }
 
 /**
- * A recording of a wayside run (?rec=1; the gameplay thread replays it in vitest). Exact with the same code: the seeds the
- * room drew, the dials at the start (and any change, at the step it was seen), and every message and debug command with
- * `at`, the number of room ticks (`onTick` calls past the pause) before it. Replay: `replayWayside`. `frames` is for
- * reading only: per tick, the round, the game's tick, Rook's tile, the shard, and the offspring's place and face.
+ * A recording of a wayside run (server/recorder.ts; ?rec=1, and the debug page's "Save recording"). Its frames: the round,
+ * the game's tick, Rook's tile, the shard, and the offspring's place and face.
  */
-export interface WaysideRecording {
-  v: 1;
+export interface WaysideRecording extends RunRecording {
   run: 5 | 6;
-  /** The room's own seeds, in the order it drew them. */
-  seeds: number[];
-  /** RUN5 or RUN6 as they stood at the start, then each change. */
-  dials: unknown;
-  dialChanges: { at: number; dials: unknown }[];
-  auto: boolean;
-  events: ({ at: number; msg: ClientMsg } | { at: number; debug: "restart" | "win" | "lose" | "come" | "sun" } | { at: number; auto: boolean })[];
   frames: { at: number; round: number; tick: number; rook: [number, number]; shard: boolean; it: [number, number, number] | null }[];
-  /** Room ticks in all. */
-  steps: number;
-}
-
-/** Deep-assign recorded dials onto the live dials object (numbers and arrays only, as the debug page sets them). */
-function setDials(at: Record<string, unknown>, to: Record<string, unknown>) {
-  for (const [k, v] of Object.entries(to)) {
-    if (v && typeof v === "object" && !Array.isArray(v) && at[k] && typeof at[k] === "object") setDials(at[k] as Record<string, unknown>, v as Record<string, unknown>);
-    else at[k] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v;
-  }
 }
 
 /**
@@ -332,29 +313,7 @@ function setDials(at: Record<string, unknown>, to: Record<string, unknown>) {
  * yourself afterwards if other tests share them). `each` is called after every room tick. Returns the room at the end.
  */
 export function replayWayside(rec: WaysideRecording, each?: (r: WaysideRoom, at: number) => void): WaysideRoom {
-  const dials = (rec.run === 6 ? RUN6 : RUN5) as unknown as Record<string, unknown>;
-  setDials(dials, rec.dials as Record<string, unknown>);
-  let i = 0;
-  const r = new WaysideRoom(rec.run, { every: () => () => {} }, () => rec.seeds[i++] ?? 1);
-  r.auto = rec.auto;
-  const link = r.connect(() => {});
-  let e = 0, c = 0;
-  const apply = (at: number) => {
-    for (; c < rec.dialChanges.length && rec.dialChanges[c]!.at <= at; c++) setDials(dials, rec.dialChanges[c]!.dials as Record<string, unknown>);
-    for (; e < rec.events.length && rec.events[e]!.at <= at; e++) {
-      const ev = rec.events[e]!;
-      if ("msg" in ev) link.message(JSON.stringify(ev.msg));
-      else if ("auto" in ev) r.auto = ev.auto;
-      else r.debug(ev.debug);
-    }
-  };
-  for (let at = 0; at < rec.steps; at++) {
-    apply(at);
-    r.onTick();
-    each?.(r, at + 1);
-  }
-  apply(rec.steps);
-  return r;
+  return replay(rec, rec.run === 6 ? RUN6 : RUN5, (seed) => new WaysideRoom(rec.run, { every: () => () => {} }, seed), each);
 }
 
 export class WaysideRoom {
@@ -407,22 +366,20 @@ export class WaysideRoom {
   onRound: ((r: WaysideRoom) => void) | null = null;
   /** The debug menu: stand still, and see sleeping wisps and the nightshades through the dark. */
   dbg = { paused: false, see: false };
-  /** ?rec=1: the recording (WaysideRecording), from the first message on. */
-  rec: WaysideRecording | null = null;
-  private recDials = "";
-  private recAuto = false;
+  /** The recording (server/recorder.ts), from the first message on. */
+  private recorder: Recorder | null = null;
+  get rec(): WaysideRecording | null {
+    return (this.recorder?.rec as WaysideRecording | undefined) ?? null;
+  }
 
   /** Start recording (before the client's hello, so the seeds and every message are in it). */
   record() {
-    this.recDials = JSON.stringify(this.R);
-    this.recAuto = this.auto;
-    this.rec = { v: 1, run: this.run, seeds: [], dials: JSON.parse(this.recDials), dialChanges: [], auto: this.auto, events: [], frames: [], steps: 0 };
+    this.recorder = new Recorder(this.run, this.R, this.auto);
   }
 
   private drawSeed() {
     const n = this.seed();
-    this.rec?.seeds.push(n);
-    return n;
+    return this.recorder ? this.recorder.seed(n) : n;
   }
 
   constructor(
@@ -445,7 +402,7 @@ export class WaysideRoom {
         } catch {
           return;
         }
-        if (this.rec && msg.t !== "ping") this.rec.events.push({ at: this.rec.steps, msg });
+        this.recorder?.msg(msg);
         this.handle(msg, send);
       },
       close: () => {
@@ -594,22 +551,12 @@ export class WaysideRoom {
 
   onTick() {
     if (this.end?.done || this.dbg.paused) return;
-    if (this.rec) this.recTick();
+    this.recorder?.tick(this.R, this.auto);
     this.tick();
-    if (this.rec) this.recFrame();
-  }
-
-  /** ?rec=1: a dial changed since the last tick (the debug page) is noted at this step. */
-  private recTick() {
-    const rec = this.rec!, now = JSON.stringify(this.R);
-    if (now !== this.recDials) (this.recDials = now), rec.dialChanges.push({ at: rec.steps, dials: JSON.parse(now) });
-    if (this.auto !== this.recAuto) (this.recAuto = this.auto), rec.events.push({ at: rec.steps, auto: this.auto });
-  }
-
-  private recFrame() {
-    const rec = this.rec!, g = this.game, me = this.rook().pos, it = this.it;
-    rec.steps++;
-    rec.frames.push({ at: rec.steps, round: this.tries, tick: g.tick, rook: [me.x, me.y], shard: this.shard, it: it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null });
+    if (this.recorder) {
+      const g = this.game, me = this.rook().pos, it = this.it;
+      this.recorder.frame({ round: this.tries, tick: g.tick, rook: [me.x, me.y], shard: this.shard, it: it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null });
+    }
   }
 
   private tick() {
@@ -1555,7 +1502,7 @@ export class WaysideRoom {
 
   /** The debug menu's actions. "come" (run 6) brings the offspring in now; "sun" (run 6) starts her warning now. */
   debug(cmd: "restart" | "win" | "lose" | "come" | "sun") {
-    this.rec?.events.push({ at: this.rec.steps, debug: cmd });
+    this.recorder?.debug(cmd);
     if (cmd === "restart") (this.tries++, this.round());
     else if (cmd === "win") {
       if (this.run === 5) this.game.scores[0] = this.R.banks;

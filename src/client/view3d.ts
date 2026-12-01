@@ -96,6 +96,8 @@ export interface DrawState {
   camp?: NonNullable<import("../engine/protocol.js").StoryView["camp"]>;
   /** Part 2's run 1: the dark run (the lit circle, his warmth, the nightshades, the end). */
   run1?: NonNullable<import("../engine/protocol.js").StoryView["run1"]>;
+  /** The dark with pools of light (the border run, the wreck city), drawn over run 1's nightshades. */
+  dusk?: NonNullable<import("../engine/protocol.js").StoryView["dusk"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
@@ -3393,7 +3395,7 @@ export class World {
       this.run1Fx = new Run1Fx(glowSprite);
       this.scene.add(this.run1Fx.all);
     }
-    const D = WRECK_LOOK.dark, full = !!r.end, wy = st.wayside;
+    const D = WRECK_LOOK.dark, full = !!r.end, wy = st.wayside, dk = st.dusk;
     // The dark: the sky's light down to almost nothing; at the end the ground is lit. On the road it is dusk, going as the glass runs.
     const sky = wy ? WAYSIDE_LOOK.sky.start + (WAYSIDE_LOOK.sky.end - WAYSIDE_LOOK.sky.start) * (1 - wy.left / wy.of) : 0;
     this.hemi.intensity = this.dayLight.hemi * (wy ? sky : full ? 0.6 : D.hemi);
@@ -3415,7 +3417,14 @@ export class World {
     STREAM_U.uSSky.value = wy ? sky : 1;
     // Run 6, v5's tell: the stream stops reflecting (eased in over about a second), and comes back after a round.
     WATER_DULL.value += ((wy?.v5?.tell !== undefined ? 1 : 0) - WATER_DULL.value) * 0.05;
-    if (!wy && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+    // The dark with pools (StoryView.dusk): the same dark plane, lit only where the room says, under a low sky.
+    if (dk && !wy) {
+      if (!this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height)), this.scene.add(this.waysideFx.all);
+      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 });
+      this.hemi.intensity = this.dayLight.hemi * (dk.sky ?? 0.5);
+      this.sun.intensity = this.dayLight.sun * (dk.sky ?? 0.5) * 0.6;
+    }
+    if (!wy && !dk && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
     if (!wy && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
