@@ -52,7 +52,7 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
 
 ## Run 8: the lamp line (the city, second night: ends at Zohra's)
 [Ladi, 1 Dec 4:08 AM PT: option 1, the sealed parcel, doesn't use the game's mechanics; "Option 3 does that
-clearly". Written up as option 3; not yet a final ruling.]
+clearly". Then, 4:25 AM: "The run itself works for me" (the lamp line with the thief lesson).]
 - Goal: the city's curfew douses the street's lamp line at dusk (nightshades never snuff light [L]). The street
   pays him to relight it. Each lamp is a small
   brazier: bank a few lights into it (about 3) and it holds, then on to the next, down the street toward
@@ -83,7 +83,7 @@ clearly". Written up as option 3; not yet a final ruling.]
 - End: back at the Fixer's door for the hook (no bill; word of mouth) and "How much?".
 
 ## Open for Ladi (the story thread is asking 1 and 2)
-1. Run 8: the lamp line (option 3, Ladi's preference). No hooded child (story thread's recommendation to Ladi).
+1. RULED: run 8 is the lamp line with the thief lesson ("The run itself works for me"). No hooded child.
 2. RULED: no offspring on the road in run 5 ("No, the road is quiet").
 3. Everything above: not ruled.
 - Cast: the Fixer (Tobias, unnamed in Part 2; voice Rasalgethi), Zohra, her niece, city folk, when lines settle.
