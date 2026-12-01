@@ -24,8 +24,8 @@ import { CampRoom } from "../server/camp.js";
 import { Run2Room } from "../server/run2.js";
 import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
-import { Run5Room } from "../server/wayside.js";
-import { RUN5 } from "../engine/wayside.js";
+import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
+import { RUN5, RUN6 } from "../engine/wayside.js";
 import { initWaysideDebug } from "./wayside-debug.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
@@ -58,7 +58,7 @@ import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
 import { fightMusic, fightMusicDuck } from "./fight-music.js";
-import { offspringSfx } from "./offspring-sfx.js";
+import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
 import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
 
@@ -172,7 +172,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | Run5Room | TrialRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | WaysideRoom | TrialRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -192,25 +192,28 @@ function run1Room() {
 }
 
 /**
- * Part 2's run 5, the first wayside fire: in the chain, its end goes on to camp 1. ?p2=key:val overrides RUN5 (dots for
- * nested keys; run5.key works too), as the gameplay thread's brief asks; ?p2=auto:1 lets the stand-in bot play him.
+ * Part 2's runs 5 and 6, the wayside fires: in the chain, each end goes on to its camp. ?p2=key:val overrides RUN5 or
+ * RUN6, whichever is starting (dots for nested keys; run5.key and run6.key name one), as the gameplay thread's brief
+ * asks; ?p2=auto:1 lets the stand-in bot play him.
  */
-function run5Room() {
-  const r = new Run5Room();
+function waysideRoom(run: 5 | 6) {
+  const r = run === 6 ? new Run6Room() : new Run5Room();
   r.chain = chainAt >= 0 && chainBack === null;
   for (const part of (new URLSearchParams(location.search).get("p2") ?? "").split(",").filter(Boolean)) {
-    const [k0, v] = part.split(":"), k = (k0 ?? "").replace(/^run5\./, "");
+    const [k0 = "", v] = part.split(":");
+    const named = /^run(\d)\./.exec(k0);
+    if (named && Number(named[1]) !== run) continue;
+    const k = named ? k0.slice(named[0].length) : k0;
     if (k === "auto") {
       r.auto = v === "1";
       continue;
     }
-    if (/^run\d\./.test(k0 ?? "")) continue;
     const path = k.split("."), last = path.pop()!;
-    let at = RUN5 as unknown as Record<string, unknown>;
+    let at = (run === 6 ? RUN6 : RUN5) as unknown as Record<string, unknown>;
     for (const step of path) at = (at?.[step] ?? {}) as Record<string, unknown>;
     if (typeof at[last] === "number" && Number.isFinite(Number(v))) at[last] = Number(v);
   }
-  (window as unknown as { lfRun5Room: Run5Room }).lfRun5Room = r;
+  (window as unknown as { lfWaysideRoom: WaysideRoom }).lfWaysideRoom = r;
   return r;
 }
 
@@ -383,12 +386,12 @@ function noteOpt() {
 }
 
 /** A story run runs in the page too, like Practice: run 1 (the Grand Kindling), run 2 (Lumi's lesson) or run 3 (Granny's game). */
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "trialc" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "trialc" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? run5Room() : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -1289,6 +1292,16 @@ function waysideBell(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>, 
   if (w.left > 0 && w.left <= w.bell.last && w.left % w.bell.every === 0 && tick !== waysideBellAt) (waysideBellAt = tick), sound.greatBell(0.6);
 }
 let waysideBellAt = -1;
+/** Run 6: the offspring heard at its exit (once), and its eating. */
+let waysideHeard = -1;
+let waysideEating = false;
+function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>) {
+  if (w.heard && w.heard.tick !== waysideHeard) (waysideHeard = w.heard.tick), playFightSound("wake");
+  if (!w.heard) waysideHeard = -1;
+  const eating = !!w.it?.eating;
+  if (eating && !waysideEating) playFightSound(w.it?.after === "brazier" ? "drink" : "eat");
+  waysideEating = eating;
+}
 
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
@@ -1305,7 +1318,7 @@ function storyTickSound(s: GameSnapshot) {
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // Run 1: no music, no bell; only the wreck and what moves on it.
-  else if (st.run1) run1Sfx(st.run1), st.wayside && waysideBell(st.wayside, s.tick);
+  else if (st.run1) run1Sfx(st.run1), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
   else if (room!.phase === "playing" && musicFor !== st.movement) {
     musicFor = st.movement;
     sound.playMusic(st.movement); // starts on a tick, so the beat lines up with the 600 ms steps
@@ -2389,7 +2402,7 @@ function playPiece(i: number) {
   // The flashback's trial has its own music, from the start until the bell (trialSound).
   if (p.trial) return sceneMusic("fbTrial"), scenePreload("fbB"), connectStory(playerName(), "trialc");
   if (p.run1) return connectStory(playerName(), "run1c");
-  if (p.wayside === 5) return connectStory(playerName(), "run5c");
+  if (p.wayside) return connectStory(playerName(), p.wayside === 6 ? "run6c" : "run5c");
   connectStory(playerName(), p.run!);
 }
 
@@ -3118,7 +3131,7 @@ buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : star
 // The fight's debug menu (prototype only): its button shows while the Part 2 fight is on.
 initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
 // The wayside fires' debug menu (runs 5 and 6, prototype only), the same way.
-initWaysideDebug(() => (storyRoom instanceof Run5Room && room?.story?.wayside ? storyRoom : null));
+initWaysideDebug(() => (storyRoom instanceof WaysideRoom && room?.story?.wayside ? storyRoom : null));
 /** ?fight=start:4 in the link: run 4. */
 function fightStartFromLink(): 3 | 4 {
   return /(^|,)start:4(,|$)/.test(new URLSearchParams(location.search).get("fight") ?? "") ? 4 : 3;

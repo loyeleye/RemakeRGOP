@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { Mover } from "../src/engine/board.js";
-import { RUN5, RUN5_SPOTS, duskDist, duskHalf } from "../src/engine/wayside.js";
-import { Run5Room } from "../src/server/wayside.js";
+import { Mover, Tile } from "../src/engine/board.js";
+import { RUN5, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
+import { Run5Room, Run6Room } from "../src/server/wayside.js";
 
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
@@ -102,5 +102,68 @@ describe("Part 2, run 5, the first wayside fire", () => {
     }
     expect(banks.reduce((a, b) => a + b, 0) / banks.length).toBeGreaterThan(4);
     expect(ended).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("Part 2, run 6, the second wayside fire", () => {
+  const room6 = (seed: number) => {
+    const r = new Run6Room({ every: () => () => {} }, () => seed);
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    return r;
+  };
+
+  it("the culvert: the brazier in the middle, everyone and every spot on open ground, the exits open, the water law on", () => {
+    const r = room6(1), g = r.state.game, c = g.board.center;
+    expect([g.board.width, g.board.height]).toEqual([49, 44]);
+    expect(g.board.tile(c)).toBe(Tile.Brazier);
+    for (const [x, y] of [RUN6.rook, RUN6.solenne, RUN6.fen0, ...RUN6_PLACE.spots, RUN6_PLACE.exits.A, RUN6_PLACE.exits.B, ...RUN6_PLACE.fenRoute].map(([x, y]) => [Math.round(x), Math.round(y)])) expect(g.board.passable({ x: c.x + x!, y: c.y + y! }, Mover.Walker), `${x},${y}`).toBe(true);
+    expect(g.waterLawHere).toBe(true);
+    // The stream is water and nobody walks it.
+    expect(g.board.tile({ x: c.x - 18, y: c.y - 8 })).toBe(Tile.Water);
+    expect(g.board.passable({ x: c.x - 18, y: c.y - 8 }, Mover.Walker)).toBe(false);
+  });
+
+  it("the boy carries lights from the reeds to the fire by himself, and they count", () => {
+    const r = room6(2), g = r.state.game, c = g.board.center;
+    RUN6.offspring.at = 1e9;
+    try {
+      // A light in his patch, the rest far off.
+      g.wisps[0]!.pos = g.wisps[0]!.prev = { x: c.x - 12, y: c.y - 2 };
+      for (const w of g.wisps.slice(1)) w.pos = w.prev = { x: c.x + 6, y: c.y + 18 };
+      let carried = false;
+      for (let i = 0; i < 80 && !g.scores[0]; i++) {
+        r.onTick();
+        if (r.state.carry === 0) carried = true;
+      }
+      expect(carried).toBe(true);
+      expect(g.scores[0]).toBe(1);
+    } finally {
+      RUN6.offspring.at = 40;
+    }
+  });
+
+  it("the offspring comes in by an exit at tick 40 and, with the shard open, comes for him: it reaching him costs the fire", () => {
+    const r = room6(3);
+    let came = -1;
+    for (let i = 0; i < 200 && r.state.closing < 0; i++) {
+      r.onTick();
+      if (r.state.it && came < 0) came = r.state.game.tick;
+    }
+    expect(came).toBe(RUN6.offspring.at);
+    expect(r.state.why).toBe("rook");
+  });
+
+  it("covered, it goes for the nearest food; if that is the light the boy carries, Solenne steps in for him and the fire goes", () => {
+    const r = room6(4), g = r.state.game, c = g.board.center;
+    r.turnKey();
+    // Everything far off but the boy's light; Rook out of the way by the brazier.
+    for (const w of g.wisps) w.pos = w.prev = { x: c.x - 12, y: c.y - 2 };
+    let saw: number | null = null;
+    for (let i = 0; i < 250 && r.state.closing < 0; i++) {
+      r.onTick();
+      if (r.state.saved >= 0 && saw === null) saw = r.state.saved;
+    }
+    expect(saw).not.toBeNull();
+    expect(r.state.why).toBe("fen");
   });
 });

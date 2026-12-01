@@ -1,34 +1,38 @@
 // The wayside fires' debug menu (Part 2, runs 5 and 6; a prototype tool, never for players: switch it off
 // before any release). The gameplay thread's build brief asks for one per run: restart, win, lose, see
-// through the dark, and the dials. Every number is RUN5's, changed at once (the room reads them each
+// through the dark, and the dials. Every number is RUN5's or RUN6's, changed at once (the room reads them each
 // tick); a few are read only when a round starts and say so. It opens from the Debug button in the top
 // corner, or the \ key, and the run stands still while it is open. ?nodebug hides it.
 
-import { RUN5 } from "../engine/wayside.js";
-import type { Run5Room } from "../server/wayside.js";
+import { RUN5, RUN6 } from "../engine/wayside.js";
+import type { WaysideRoom } from "../server/wayside.js";
 import { tuneKeys } from "./testing.js";
 
 const TICK_S = 0.6;
-const OWN = new Map(tuneKeys(RUN5));
+const OWNS = { 5: new Map(tuneKeys(RUN5)), 6: new Map(tuneKeys(RUN6)) };
+/** The run the menu is on now (its numbers are RUN5's or RUN6's). */
+let run: 5 | 6 = 5;
+const dials = () => (run === 6 ? RUN6 : RUN5);
+const own = () => OWNS[run];
 /** Read when a round starts: they take a restart. */
-const RESTART = new Set(["wisps", "shard.open", "shades.count", "rook", "solenne", "fen"]);
+const RESTART = new Set(["wisps", "shard.open", "shades.count", "rook", "solenne", "fen", "fen0"]);
 
 function getAt(path: string): number {
-  let at: unknown = RUN5;
+  let at: unknown = dials();
   for (const s of path.split(".")) at = (at as Record<string, unknown>)?.[s];
   return at as number;
 }
 function setAt(path: string, v: number) {
   const steps = path.split("."), last = steps.pop()!;
-  let at = RUN5 as unknown as Record<string, unknown>;
+  let at = dials() as unknown as Record<string, unknown>;
   for (const s of steps) at = at[s] as Record<string, unknown>;
   if (typeof at[last] === "number" && Number.isFinite(v)) at[last] = v;
 }
 
 function linkNow() {
   const q = new URLSearchParams(location.search);
-  q.set("part2", "5");
-  const p = [...OWN].filter(([k, v]) => getAt(k) !== v).map(([k]) => `${k}:${+getAt(k).toFixed(4)}`).join(",");
+  q.set("part2", String(run));
+  const p = [...own()].filter(([k, v]) => getAt(k) !== v).map(([k]) => `${k}:${+getAt(k).toFixed(4)}`).join(",");
   if (p) q.set("p2", p);
   else q.delete("p2");
   const s = q.toString().replace(/%2C/gi, ",").replace(/%3A/gi, ":");
@@ -63,8 +67,23 @@ const CSS = `
 #wdbg .wd-status { min-height: 1.2em; font-size: 11px; color: #a9d8a0; margin: 6px 0 0; }
 `;
 
-/** The common dials, in plain words. */
-const DIALS: { path: string; label: string; ticks?: true }[] = [
+/** The common dials, in plain words (run 6's list after run 5's). */
+const DIALS6: { path: string; label: string; ticks?: true }[] = [
+  { path: "banks", label: "Banks to light it" },
+  { path: "glass", label: "The glass", ticks: true },
+  { path: "offspring.at", label: "The offspring comes in at", ticks: true },
+  { path: "offspring.heard", label: "Heard at its exit before that", ticks: true },
+  { path: "offspring.slow", label: "Its speed, empty (tiles a tick)" },
+  { path: "offspring.speed", label: "Its speed, full (tiles a tick)" },
+  { path: "offspring.flare", label: "The brazier is food after a bank for", ticks: true },
+  { path: "fen.near", label: "Fen takes a light this near him (tiles)" },
+  { path: "fen.speed", label: "Fen's speed carrying (tiles a tick)" },
+  { path: "shard.pool", label: "Open shard: pool radius (tiles)" },
+  { path: "shard.reach", label: "Open shard: pull reach (tiles)" },
+  { path: "wisps", label: "Lights at a time (takes a restart)" },
+  { path: "shades.count", label: "Nightshades (takes a restart)" },
+];
+const DIALS5: { path: string; label: string; ticks?: true }[] = [
   { path: "banks", label: "Banks to light it" },
   { path: "glass", label: "The glass", ticks: true },
   { path: "dusk.start", label: "Lit half-width at the start (tiles)" },
@@ -79,7 +98,7 @@ const DIALS: { path: string; label: string; ticks?: true }[] = [
   { path: "bell.last", label: "The bell repeats over the last", ticks: true },
 ];
 
-export function initWaysideDebug(current: () => Run5Room | null) {
+export function initWaysideDebug(current: () => WaysideRoom | null) {
   if (new URLSearchParams(location.search).has("nodebug")) return;
   document.head.append(el("style", { textContent: CSS }));
   const btn = el("button", { id: "wdbg-btn", type: "button", textContent: "Debug" });
@@ -102,10 +121,10 @@ export function initWaysideDebug(current: () => Run5Room | null) {
   const refresh = () => refreshers.forEach((f) => f());
 
   const row = (path: string, label: string, ticks?: boolean) => {
-    const own = OWN.get(path) ?? getAt(path);
+    const mine = own().get(path) ?? getAt(path);
     const id = `wdbg-${path.replace(/\./g, "-")}`;
     const restart = RESTART.has(path) || RESTART.has(path.split(".")[0]!);
-    const sub = [ticks ? `seconds (${own} ticks is its own: ${+(own * TICK_S).toFixed(2)} s)` : `its own: ${own}`, restart ? "takes a restart" : ""].filter(Boolean).join(", ");
+    const sub = [ticks ? `seconds (${mine} ticks is its own: ${+(mine * TICK_S).toFixed(2)} s)` : `its own: ${mine}`, restart ? "takes a restart" : ""].filter(Boolean).join(", ");
     const r = el("div", { class: "wd-row" });
     const input = el("input", { type: "number", id, step: ticks ? "0.6" : "any", inputMode: "decimal" });
     input.onchange = () => {
@@ -117,7 +136,7 @@ export function initWaysideDebug(current: () => Run5Room | null) {
     refreshers.push(() => {
       const v = getAt(path);
       if (document.activeElement !== input) input.value = String(ticks ? +(v * TICK_S).toFixed(2) : v);
-      r.classList.toggle("changed", v !== own);
+      r.classList.toggle("changed", v !== mine);
     });
     r.append(el("label", { htmlFor: id }, label, el("small", {}, `${path}, ${sub}`)), input);
     return r;
@@ -142,7 +161,7 @@ export function initWaysideDebug(current: () => Run5Room | null) {
     b.onclick = f;
     return b;
   };
-  const run = (cmd: "restart" | "win" | "lose", done: string) => () => {
+  const go = (cmd: "restart" | "win" | "lose" | "come", done: string) => () => {
     const r = current();
     if (!r) return say("No wayside run is on.");
     show(false);
@@ -154,32 +173,42 @@ export function initWaysideDebug(current: () => Run5Room | null) {
     navigator.clipboard?.writeText(u).then(() => say("Link copied, with every changed number."), () => window.prompt("Copy this link", u));
     if (!navigator.clipboard) window.prompt("Copy this link", u);
   });
-  const reset = act("Reset numbers", () => {
-    for (const [k, v] of OWN) setAt(k, v);
-    refresh();
-    say("Back to the run's own numbers.");
-  });
-  const all = el("details", {}, el("summary", {}, "All numbers"), el("p", { class: "wd-note" }, "Every number in run 5 (RUN5), in ticks and tiles as the code keeps them."));
-  all.addEventListener("toggle", () => {
-    if (!all.open || all.dataset.built) return;
-    all.dataset.built = "1";
-    for (const [k] of OWN) all.append(row(k, k));
-    refresh();
-  });
   const close = act("Close", () => show(false));
-  box.append(
-    el("div", { class: "wd-head" }, el("b", {}, "Run 5 debug"), close),
-    flags,
-    el("h3", {}, "Actions"),
-    el("div", { class: "wd-btns" }, act("Restart", run("restart", "The round again, with these numbers.")), act("Win now", run("win", "Twelve banked: the fire is lit.")), act("Lose now", run("lose", "The glass is out: the round again.")), act("Reload with these", () => location.assign(linkNow()))),
-    el("h3", {}, "Common dials"),
-    el("p", { class: "wd-note" }, "Changes take effect at once, except those marked \"takes a restart\". Gold means changed. In the link: ?p2=key:value,key:value."),
-    el("div", {}, ...DIALS.map((d) => row(d.path, d.label, d.ticks))),
-    all,
-    el("h3", {}, "Share"),
-    el("div", { class: "wd-btns" }, copy, reset),
-    status,
-  );
+  /** The menu's contents for the run on now (its own dials and numbers); the flags above are kept. */
+  const fixedN = refreshers.length;
+  function build() {
+    refreshers.length = fixedN;
+    box.replaceChildren();
+    const reset = act("Reset numbers", () => {
+      for (const [k, v] of own()) setAt(k, v);
+      refresh();
+      say("Back to the run's own numbers.");
+    });
+    const all = el("details", {}, el("summary", {}, "All numbers"), el("p", { class: "wd-note" }, `Every number in run ${run} (RUN${run}), in ticks and tiles as the code keeps them.`));
+    all.addEventListener("toggle", () => {
+      if (!all.open || all.dataset.built) return;
+      all.dataset.built = "1";
+      for (const [k] of own()) all.append(row(k, k));
+      refresh();
+    });
+    const acts = [act("Restart", go("restart", "The round again, with these numbers.")), act("Win now", go("win", "Twelve banked: the fire is lit.")), act("Lose now", go("lose", "The glass is out: the round again."))];
+    if (run === 6) acts.push(act("Bring it in now", go("come", "The offspring comes in at its exit.")));
+    acts.push(act("Reload with these", () => location.assign(linkNow())));
+    box.append(
+      el("div", { class: "wd-head" }, el("b", {}, `Run ${run} debug`), close),
+      flags,
+      el("h3", {}, "Actions"),
+      el("div", { class: "wd-btns" }, ...acts),
+      el("h3", {}, "Common dials"),
+      el("p", { class: "wd-note" }, "Changes take effect at once, except those marked \"takes a restart\". Gold means changed. In the link: ?p2=key:value,key:value."),
+      el("div", {}, ...(run === 6 ? DIALS6 : DIALS5).map((d) => row(d.path, d.label, d.ticks))),
+      all,
+      el("h3", {}, "Share"),
+      el("div", { class: "wd-btns" }, copy, reset),
+      status,
+    );
+  }
+  build();
 
   function show(on: boolean) {
     box.hidden = !on;
@@ -193,12 +222,13 @@ export function initWaysideDebug(current: () => Run5Room | null) {
     if (e.key === "\\" && current()) (show(box.hidden), e.preventDefault());
     else if (e.key === "Escape" && !box.hidden) show(false);
   });
-  let was: Run5Room | null = null;
+  let was: WaysideRoom | null = null;
   window.setInterval(() => {
     const r = current();
     if (r !== was) {
       if (was) was.dbg.paused = false;
       was = r;
+      if (r && r.run !== run) ((run = r.run), build());
       if (!r) box.hidden = true;
       else if (!box.hidden) r.dbg.paused = pauseOnOpen;
     }

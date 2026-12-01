@@ -3350,7 +3350,7 @@ export class World {
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
       const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
-      this.waysideFx.step({ w: wy, half: { w: b.width / 2, h: b.height / 2 }, wisps, rook: rookRoot ? { x: rookRoot.position.x, z: rookRoot.position.z } : null });
+      this.waysideFx.step({ w: wy, half: { w: b.width / 2, h: b.height / 2 }, wisps, rook: rookRoot ? { x: rookRoot.position.x, z: rookRoot.position.z } : null, t: st.t, time, tick: st.snap.tick });
       const L = this.run1Fx.rookLight;
       L.intensity = wy.shard.shown && !r.end ? S.power : 0;
       L.distance = wy.pool + S.beyond;

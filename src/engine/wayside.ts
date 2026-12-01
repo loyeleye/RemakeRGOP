@@ -106,6 +106,113 @@ export function duskDist(x: number, y: number, R = RUN5) {
 }
 
 /** The fire's own lit circle after `banks` banks (tiles; 0 before the first). */
-export function run5Fire(banks: number, R = RUN5) {
+export function run5Fire(banks: number, R: { banks: number; fire: { first: number; full: number } } = RUN5) {
   return banks <= 0 ? 0 : R.fire.first + ((R.fire.full - R.fire.first) * (Math.min(banks, R.banks) - 1)) / Math.max(1, R.banks - 1);
+}
+
+export const RUN6 = {
+  shrine: "culvert",
+  title: "The second wayside fire",
+  /** Bank 12 before the glass runs out (ticks). Fen's banks count. */
+  banks: 12,
+  glass: 250,
+  /** Lights at a time, at the maps thread's spots (the reeds, the north bank and the far bank over the arch), never nearer the brazier than `least`. */
+  wisps: 4,
+  least: 4,
+  respawnPause: 6,
+  shard: { pool: 4, reach: 6, open: 1 },
+  pushHome: 40,
+  homeBend: 3,
+  glow: 1.5,
+  fire: { first: 1.5, full: 4 },
+  sleep: { dim: 3, flight: 4 },
+  warmth: 3,
+  /** The nightshades: this many, standing in the maps thread's dark zones (the two exits and the far bank's south-west corner); run 1's hold numbers. */
+  shades: { count: 5, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3 },
+  /**
+   * The offspring: the Part 2 fight's (OFFSPRING.it's size, speeds, reach and eating times), coming in at tick `at` by one
+   * of the two exits, picked at random each round, heard at that exit `heard` ticks before. Open, it comes for him; covered,
+   * the nearest food: a loose lit light (the one Fen carries too), or the brazier for `flare` ticks after a bank.
+   */
+  offspring: { at: 40, heard: 4, size: 5, slow: 0.6, speed: 1.5, reach: 0.8, reachBrazier: 2.5, eatLoose: 3, eatBanked: 6, flare: 10, full: 10 },
+  /** Fen: by himself, from his patch in the reeds, he takes the nearest lit loose light within `near` tiles and carries it to the brazier's west rim at `speed` tiles a tick. */
+  fen: { near: 4, speed: 0.5 },
+  /** Her save: she steps in for the boy, this long, before the fire goes (ticks, the build's). */
+  saveTicks: 4,
+  rook: [1, -2] as const,
+  solenne: [2.4, 2.4] as const,
+  fen0: [-2, -1.5] as const,
+  warn: 60,
+  bell: { last: 30, every: 4 },
+  closeSec: 2.2,
+  endSec: 3,
+};
+
+/**
+ * The maps thread's culvert (culvert.json), translated: the basin's flags, the exits' ground, the reeds and the fallen arch
+ * as open ground ("."), the stream as water ("~", the water law: no light carries a wisp over it and nobody walks it), the
+ * apron's parapet, fallen blocks, embankment, wall and grate solid ("#"), Rook's start ("1"). Padded with open sky, 11 rows
+ * north and 12 columns east, so the brazier (the maps thread's (6, -6)) is the board's middle.
+ */
+export const RUN6_ROWS = [
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "                                                 ",
+  "#####~~~.......######################            ",
+  "#####~~~.......######################            ",
+  "#####~~~.......######################            ",
+  "#####~~~.......######################            ",
+  "#####~~~.......######################            ",
+  "#....~~~............................#            ",
+  "#....~~~...........#................#            ",
+  "#....~~~......................#.....#            ",
+  "#....~~~..............###.#.........#            ",
+  "#..#.~~~~................1.#........#            ",
+  "#.....~~~..............BBB.#........#            ",
+  "#.....~~~..............BBB..........#            ",
+  "#.....~~~~.............BBB..........#            ",
+  "#......~~~..........................#            ",
+  "#......~~~~.........................#            ",
+  "#.#.....~~~~........................#            ",
+  "#........~~~~....................#..#            ",
+  "#.........~~~~......................#            ",
+  "#.........~~~~~.....................#            ",
+  "#..........~~~~~....................#            ",
+  "#...........~~~~...................~#            ",
+  "#.............~~.....~~~~~~~~~~~~~~~#            ",
+  "#....................~~~~~~~~~~~~~~~#            ",
+  "#..#.................~~~~~~~~~~~~~~~#            ",
+  "#...................................#            ",
+  "#...................................#            ",
+  "#...................................#            ",
+  "#...................................#            ",
+  "#...................................#            ",
+  "#...#.............................#.#            ",
+  "#...........#.......................#            ",
+  "#...................................#            ",
+  "###########################.....#####            ",
+];
+
+/** The culvert's places, in tiles from the brazier: the maps thread's wisp spots, the two exits, the dark zones, Fen's patch and his way to the fire. */
+export const RUN6_PLACE = {
+  spots: [[-10, -1], [-14, -4], [-13, 0], [6, 1], [8, 7], [-8, 5], [4, 16], [-14, 12], [-5, 20], [-2, 19], [6, 18], [-20, 9], [-16, 9], [-14, 18], [-22, 6], [1, 20], [-9, 12], [-18, 11]] as [number, number][],
+  /** Where it comes in: A, the culvert tunnel (a dry ledge under the road); B, the gully breach in the south wall. */
+  exits: { A: [-13, -11] as [number, number], B: [5, 21] as [number, number] },
+  /** The dark zones, [x0, y0, x1, y1]: exit A's ledge, exit B's breach, the far bank's south-west corner. */
+  zones: [[-16, -11, -10, -7], [3, 19, 7, 21], [-23, 15, -17, 20]] as [number, number, number, number][],
+  fenPatch: [-15, -4, -10, 0] as [number, number, number, number],
+  fenRoute: [[-12, -2], [-9, -1], [-5, 0], [-2, 0]] as [number, number][],
+};
+
+/** In one of the culvert's dark zones (tiles from the brazier). */
+export function inZone(x: number, y: number) {
+  return RUN6_PLACE.zones.some(([x0, y0, x1, y1]) => x >= x0 - 0.5 && x <= x1 + 0.5 && y >= y0 - 0.5 && y <= y1 + 0.5);
 }
