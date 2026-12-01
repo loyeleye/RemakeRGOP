@@ -18,6 +18,14 @@ are offspring in an area, the people will usually either flee or die." So in thi
 outside the city, past its safeguards; inside the walls, offspring appear only on the cage night, as the calamity
 the job causes, and the people there flee or die.
 
+## The safeguard [L, 1 Dec 8:36 AM]
+Ladi: "The main safeguard I envisioned was the distraction. Intentional bright lights kept away from civilization
+to pull the offspring in that direction. For an outbreak to happen, either those would have to go down or be taken
+down or a brighter light is shown in civilization (like Solenne flare)". In this plan [D]: the nest and the jobs are
+at a beacon out in the wreck lands, where the offspring gather; on the cage night, as Solenne flares, the
+offspring at the distant beacon turn toward the walls (the outbreak, seen on the map); curfew, covered lights and
+the dim safe-lights keep the city dimmer than its beacons.
+
 ## The rules these runs add [D, all new, each needs a tell]
 - Light in use means a person's light working: Solenne's, an open shard, a bright child's uncovered glow. A loose
   wisp lying lit is not in use. A ward is one of the district's safeguards: when it senses light in use it flares
@@ -32,8 +40,8 @@ the job causes, and the people there flee or die.
 - The order's own safe-lights don't wake the wards. Offspring go round water, like everyone without a water light.
 
 ## Run 1: The nest (beat 1, the price) [S placement, D shape, C fixes]
-- Why he's here [D, changed for Ladi's 8:29 AM rule]: the nest is out past the city's last safeguards, in a drowned
-  canal in the wreck lands where no one lives. The Fixer's price for arranging the sale is light: a kill releases
+- Why he's here [D, changed for Ladi's 8:29 and 8:36 AM rules]: the nest is out in the wreck lands, in a drowned
+  canal under one of the city's beacons, where the offspring it draws gather and sleep in its glow. The Fixer's price for arranging the sale is light: a kill releases
   the light an offspring carried (spine rule 7), and he deals in light. The jobs are planned, so first they scout
   the nest. Solenne can't go near it with her light, and Rook already knows from Part 2's run 4 that nothing sees
   him shut, so he crosses to find the ways they go out to forage, while she watches from the bank.

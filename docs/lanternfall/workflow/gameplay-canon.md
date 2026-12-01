@@ -77,3 +77,9 @@ R32. "I don't want offspring running rampant in safe zones or the city. They sho
      city. They are mini-calamities that people can't really stop so they build safeguards to keep them away. If
      there are offspring in an area, the people will usually either flee or die." A run with offspring in a city or
      safe zone must be a calamity with a cause, and its people flee or die.
+
+## The safeguard [L, 1 Dec 8:36 AM]
+R33. "The main safeguard I envisioned was the distraction. Intentional bright lights kept away from civilization to
+     pull the offspring in that direction. For an outbreak to happen, either those would have to go down or be taken
+     down or a brighter light is shown in civilization (like Solenne flare)". Working name: beacons. Curfew, covered
+     lights and dim safe-lights are the city's way of staying dimmer than its beacons [D].
