@@ -411,7 +411,7 @@ export class WaysideRoom {
       const free = this.field.filter((f) => !taken.has(`${f.x},${f.y}`)), fit = first ? free.filter(fits) : free;
       const q = i === 0 && first ? first : (fit.length ? fit : free)[Math.floor(this.rand() * (fit.length ? fit : free).length)];
       if (q) (w.pos = w.prev = { ...q } as never), taken.add(`${q.x},${q.y}`);
-      // Run 5: every other light waits until he first steps on the footbridge, or tick 36 (Ladi, on the gameplay thread's card,
+      // Run 5: every other light waits until he first steps on the footbridge, or tick 20 (Ladi, on the gameplay thread's card,
       // 1 Dec: "Yes, hold near lights back"). Run 6: one with no spot on his bank as far off as the opening light waits for her beat.
       if (i > 0 && first && (this.run === 5 || !fit.length)) (g.away.set(w.id, 1e9), this.held.push(w.id));
     });
@@ -576,11 +576,11 @@ export class WaysideRoom {
    * Where lights appear. Run 5: on lit ground, `margin` tiles in from the dark's edge, at the maps thread's spots while
    * any are far enough in, else on any such ground. Run 6: the maps thread's spots.
    */
-  /** The first round only, while her beat can still come: the opening puts one light over the water. Both runs give it till tick 36 (run 6: the offspring is heard then). */
+  /** The first round only, while her beat can still come: the opening puts one light over the water and holds others back. Run 5 gives it till tick 20; run 6 till 36, when the offspring is heard. */
   private farFirst(tick: number) {
     if (this.tries > 0) return false;
     const O = RUN6.offspring;
-    if (tick >= O.at - O.heard) return false;
+    if (tick >= (this.run === 5 ? RUN5.opening.release : O.at - O.heard)) return false;
     return this.run === 5 ? !this.imp : !this.sun && !this.sunSpent;
   }
 
@@ -596,9 +596,12 @@ export class WaysideRoom {
     return out;
   }
 
-  /** The opening's light over the water: the open far-bank tile nearest him (none if the far bank is dark). */
+  /** The opening's light over the water (none if the far bank is dark): run 5, the open far-bank tile nearest the footbridge's far end, so his one walk is short; run 6, the one nearest him. */
   private openingFar(): Pt | null {
-    const b = this.game.board, me = this.rook().pos, d = (q: Pt) => Math.hypot(q.x - me.x, q.y - me.y);
+    const b = this.game.board, c = b.center, run = this.run;
+    const ends = RUN5_BRIDGE.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => DIRS.slice(0, 4).some((dd) => farSide(b, run, pt(q.x + dd.x, q.y + dd.y))));
+    const me = run === 5 && ends.length ? { x: ends.reduce((a, q) => a + q.x, 0) / ends.length, y: ends.reduce((a, q) => a + q.y, 0) / ends.length } : this.rook().pos;
+    const d = (q: Pt) => Math.hypot(q.x - me.x, q.y - me.y);
     return this.openGround().filter((q) => farSide(b, this.run, q)).sort((a, z) => d(a) - d(z))[0] ?? null;
   }
 

@@ -55,6 +55,8 @@ export const RUN5 = {
    * Fen looks at her for `fen[0]` ticks, then at Rook for `fen[1]`. If he never brings one home, there is no "...". The build's.
    */
   impatience: { near: 5, after: 5, fen: [2, 3] as const },
+  /** The first round's opening: one light on the far bank by the footbridge's far end, the rest held back until he first steps on the footbridge or tick `release` (the gameplay thread, 1 Dec). */
+  opening: { release: 20 },
 };
 
 /**
