@@ -8,7 +8,12 @@ Ladi's workflow so far, in Ladi's order:
 1. Create the maps. 2. Draft the cast (diverse, gender and ethnicity balanced) with persona references.
 3. Rig their models. 4. Plan the stills, walks and runs. 5. Create stills from the map and persona references.
 6. Fill the runs (consider elemental or other mechanics to keep each run interesting). 7. Plan the walks and
-flesh out the walkable area.
+flesh out the walkable area. 8. Wire everything into a prototype: a new demo per Part, as Part 2 had its own
+preview (Ladi, 1 Dec 7:40 AM: "One part I didn't mention in the workflow was to wire everything into a
+prototype. The prototype likely has to be a new demo if we are following previous practices").
+
+Order matters: the Part 3 pilot planned runs from the story's beats before any Part 3 map or cast existed,
+which is out of Ladi's order. Runs planned that way should be checked again against the maps once they land.
 
 ## The principle
 Each step has one writer (the thread that owns it) and one or two cheap checkers. Checkers never see the
@@ -31,6 +36,7 @@ step's output. Nothing else.
 | 5. Stills | art and cutscene | **Reference match** (Sonnet with images): each still against the map capture and the persona sheets (catches the Part 1 kindling-ring error, a still drawn from an old draft). | Ladi's eye on finished stills |
 | 6. Fill the runs | gameplay, then build | **Bot sims** (the existing `zz-*.test.ts` bots, many seeds): win rates, time to lose, how often each mechanic actually fires. **Feel critic** (Sonnet): reads the sim numbers against G1, G2 and G9 (too safe, too certain, too many verbs at once). **Readability check** (Haiku): every rule that changes play has a named tell (G7). | Ladi plays; numbers move from Ladi's play |
 | 7. Walks | gameplay, maps | **Walk script**: every tap spot reachable, the goal shows, no dead ends. **Critic** (Sonnet): does the walk tell what a still would otherwise tell (story rule 21)? | Ladi walks it |
+| 8. Prototype | build, from the gameplay thread's assembly brief | **Chain script**: every piece in order, Jump to reaches each, each card says what's ruled. **Bot sims** on each run as it lands. **Screenshot critic** (Sonnet with images): can a first-time player tell what each new mechanic did (G7)? | Ladi plays the demo |
 
 ## The loop for one step
 1. The writer drafts from the inputs (beat sheet, map plans, rulings), marking every line [L], [A] or [D].
