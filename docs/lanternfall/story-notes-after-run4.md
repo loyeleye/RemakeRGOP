@@ -169,3 +169,9 @@ bright one). AWAITING. Next to ask: the offspring trailing them on the road (run
 - **[L, 4:30 AM]** A1P3 taste call A: "Keep it, as fixed". The cage of hooded bright children stays (taken from families who hid them; Rook breaks them out; they go home to those doors).
 - **[L, 4:31 AM]** A1P3 taste call B: "Cold, shown now". Solenne asks something he told her yesterday, he says so, she doesn't apologise.
 - **[L, 4:33 AM]** A1P3 taste call C: "Courier, then order last". Arc 1 ends on the stolen order. All three taste calls answered; the closed holes in the beat sheet are not yet reviewed by Ladi.
+- [via gameplay, 7:52 AM] Runs 5 to 9 v3 (their branch): run 7 gate tell CUT (gate is a credential lock; hands take
+  the crates without looking at him); run 6 Solenne steps in for the boy only as the fail state; run 7 cart pulled by
+  the Fixer's porter (cast: a Scottish father); run 8 shops pay for the lamp line (curfew rations oil); run 9 thieves
+  stop once the shard is in a lantern. Asked why they hire a glowless stranger: [D, mine] below nobody pulls like a
+  sky lamplighter (the crew "couldn't get it past warm"), and he works cheap; the Fixer's own reason is his steering
+  [L, no beats].
