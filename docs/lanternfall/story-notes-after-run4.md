@@ -42,3 +42,9 @@ sun gave light, and the light owes us." Rook nearly laughs. AWAITING.
 - 11:05 PM, Ladi: "Him laughing would play out weird in this game's format... Internal thoughts might play out
   better." WITHDRAWN (mine): the near-laugh. [D] Boy: "The sun gave light, and the light owes us." / Rook,
   thought: "Lumi would have corrected him." / Rook, aloud, quiet: "Is owed." Awaiting Ladi.
+- 11:08 PM, Ladi: "Fen should probably keep going. One wrong line and a correction isn't funny. It's just anal."
+  WITHDRAWN (mine): "Is owed." [D] Fen: "The sun gave light, and the light owes us." / "The bright were born to
+  carry it. The rest carry the bright ones about when they're tired." / "What the dark asks for, we give with our
+  hands open, so it can see we've got nothing." He stops where Rook stopped (never heard the last line), waits,
+  nobody finishes. Rook, thought: "Lumi would have corrected every word." Fen: "I'm Fen, by the way, in case you
+  were wondering, which you weren't, I can tell." Solenne silent, one step nearer the fire. Awaiting Ladi.
