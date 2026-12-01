@@ -191,6 +191,10 @@ export const THEMES: Record<string, Theme> = {
     return { ...THEMES.wayside!, name: "The culvert" };
   },
   // Run 2 on the same camp, gate barred: the same night.
+  // The border road (Part 2, the border run): the camp's night, out on the road; the run lays the dark and lights the lamps (border-dress.ts).
+  get "border-road"() {
+    return { ...THEMES["warm-camp"]!, name: "The border road" };
+  },
   get "crew-run2"() {
     return { ...THEMES["warm-camp"]!, name: "The crew's brazier" };
   },

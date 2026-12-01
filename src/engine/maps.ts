@@ -15,6 +15,7 @@ import { CAMP, CAMP_ROWS, campCoast, campOutline } from "./camp.js";
 import { RUN2, RUN2_ROWS } from "./run2.js";
 import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
+import { BORDER, BORDER_ROWS } from "./border.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { LO_FRAME, LO_OVAL, RESCUE, loCoast, loFromSlip, loOutline, lowOneRows } from "./rescue.js";
 import { SHIP, SHIP_DECK, SHIP_FRAME, shipRows } from "./shiphome.js";
@@ -1431,6 +1432,8 @@ export const STORY_SHRINES: Shrine[] = [
   // Part 2's first flashback: the trial, on the run 2 yard as a stand-in court.
   trialCourt(),
   wreck(),
+  // Part 2, the border run: the road from the camp to the brazier yard, lit post by post (see border.ts).
+  borderRoad(),
   // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
   wayside(),
   // Part 2, run 6: the second wayside fire, in a ruined culvert off the road (see wayside.ts).
@@ -1451,6 +1454,16 @@ function warmCamp(): Shrine {
 function wreck(): Shrine {
   const def: ShrineDef = { id: RUN1.shrine, name: RUN1.title, blurb: "A broken brazier ground on a rotten wreck, its brazier dead, the dark all round.", full: true, scale: 1, rings: [], spawnBand: [4, 9], rows: RUN1_ROWS };
   return finish(def, RUN1_ROWS, 2, null);
+}
+
+/** The border road (Part 2, the border run): the old street from the camp's gate to the brazier yard's, four dead lamp posts down it; drawn by border-dress.ts. */
+function borderRoad(): Shrine {
+  const def: ShrineDef = { id: BORDER.shrine, name: BORDER.title, blurb: "An old street through the dark from the camp's gate to the ruin, four dead lamp posts down it.", full: true, scale: 1, rings: [], spawnBand: [BORDER.band.near, BORDER.band.far], rows: BORDER_ROWS };
+  const sh = finish(def, BORDER_ROWS, 2, null);
+  // No brazier here: the board's middle is the rows' own ground again (the bank is the newest post, moved by the room).
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = TILE_OF[BORDER_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  return { ...sh, noHearth: true };
 }
 
 /** The first wayside fire (Part 2, run 5): a dead brazier at an old waystation by the road, the maps thread's draft. */

@@ -4,6 +4,7 @@
 // tick); a few are read only when a round starts and say so. It opens from the Debug button in the top
 // corner, or the \ key, and the run stands still while it is open. ?nodebug hides it.
 
+import { BORDER } from "../engine/border.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
 import type { RunRecording } from "../server/recorder.js";
 import { tuneKeys } from "./testing.js";
@@ -215,6 +216,41 @@ registerDebugRun({
   flags: [{ label: "Its leap after he circles it (off: ?leap=0)", get: () => !!RUN6.leap.on, set: (v) => (RUN6.leap.on = v ? 1 : 0) }],
   win: "It is driven off.",
   lose: "The glass is out: the round again.",
+});
+
+registerDebugRun({
+  key: "border",
+  part2: "border",
+  title: "The border run",
+  dials: BORDER,
+  common: [
+    { path: "banks", label: "Banks to fill a lamp (a new lamp reads it)" },
+    { path: "lamp.fen", label: "A lamp as Fen lights it (tiles)" },
+    { path: "lamp.full", label: "A lamp full (tiles)" },
+    { path: "small.post", label: "The scripted small flame is post number (0: off)" },
+    { path: "small.lit", label: "The small flame's circle (tiles)" },
+    { path: "wisps", label: "Lights at a time (takes a restart)" },
+    { path: "band.near", label: "Lights lie at least this far from the newest post (tiles)" },
+    { path: "band.far", label: "Lights lie at most this far from it (tiles)" },
+    { path: "respawnPause", label: "A new light after a bank", ticks: true },
+    { path: "pullReach", label: "His pull's reach (tiles; takes a restart)" },
+    { path: "pushHome", label: "A push this near the lamp's line goes in (degrees; takes a restart)" },
+    { path: "glow", label: "Safe this near any light (tiles)" },
+    { path: "warmth", label: "His marks of warmth" },
+    { path: "shades.start", label: "Nightshades at the start" },
+    { path: "shades.per", label: "One more every this many banks" },
+    { path: "shades.most", label: "Nightshades at most" },
+    { path: "shades.again", label: "A nightshade's next mark", ticks: true },
+    { path: "shades.back", label: "A snuffed one is back in", ticks: true },
+    { path: "fen.spark", label: "Fen's spark in the air", ticks: true },
+    { path: "fen.first", label: "Fen waits before the first post", ticks: true },
+    { path: "song.first", label: "The work song changes at banks (first)" },
+    { path: "song.second", label: "The work song changes at banks (second)" },
+  ],
+  restart: ["wisps", "pullReach", "pushHome", "homeBend", "rook", "fen0", "fenFirst", "crew0", "posts", "camp", "apron"],
+  actions: [{ label: "Fill this lamp", cmd: "lamp", done: "The newest lamp is full: Fen goes on to the next post." }],
+  win: "All four lamps are full: the road is lit to the yard.",
+  lose: "His warmth is gone: the newest lamp goes back to Fen's flame.",
 });
 
 /** The run's recording (server/recorder.ts) as a JSON file. */

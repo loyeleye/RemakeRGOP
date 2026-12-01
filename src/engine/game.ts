@@ -410,6 +410,18 @@ export class Game {
   private homing = new Map<number, { h: Pt; n: number; flow?: true }>();
   /** The board's way to the rim from every tile (Board.bankFlow), worked out the first time a light pushed home needs it. */
   private flowCache: Int32Array | null = null;
+  /**
+   * Story (the border run): the bank moves to another tile, the newest lamp's post. Only for a round on its own copy of
+   * the board (the room gives the Game a shrine with a fresh Board). Lights on their way to the old one are let go.
+   */
+  moveBank(to: Pt) {
+    this.board.center = pt(to.x, to.y);
+    this.board.version++;
+    this.flowCache = null;
+    if (this.flow) this.flow = this.board.bankFlow();
+    for (const w of this.wisps) if (this.homing.has(w.id)) w.target = null;
+    this.homing.clear();
+  }
   /** A pull that can't move its light past a stone slips (grey beam) instead of holding it still forever. Off unless a room turns it on. */
   blockTell = false;
   /** This tick's stones a light sent home brushed past on its way (run 1 shows a spark there, so he learns they are there). */

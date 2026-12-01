@@ -25,6 +25,8 @@ export interface Piece {
   run1?: true;
   /** Part 2's wayside fires, runs 5 and 6 (server/wayside.ts). */
   wayside?: 5 | 6;
+  /** Part 2's border run, lighting the road with Fen (server/border.ts). */
+  border?: true;
   /** Part 2's first flashback, its trial (server/trial.ts). */
   trial?: true;
   /** A card: its heading and one line on what it will be, and how much of it is ruled. */

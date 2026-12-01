@@ -72,7 +72,8 @@ export const DIRS: readonly Pt[] = [
 ];
 
 export class Board {
-  readonly center: Pt;
+  /** The board's middle, where the brazier is and the bank zone round it. Fixed, but for a story round on its own copy of the board, whose bank moves (Game.moveBank: the border run's newest lamp post). */
+  center: Pt;
 
   constructor(
     readonly width: number,
