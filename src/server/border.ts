@@ -16,7 +16,9 @@ import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
 
-const ROOK_ID = 1, FEN_ID = 2, OUTRIDER_ID = 3, PACK_ID = 4, TEND_ID = 5;
+const ROOK_ID = 1, FEN_ID = 2, OUTRIDER_ID = 3, PACK_ID = 4, TEND_ID = 5, LANTERN_ID = 6, COOK_ID = 7;
+/** The walk's file behind him, in order: the boy last. */
+const FILE = [PACK_ID, TEND_ID, LANTERN_ID, COOK_ID, FEN_ID];
 const CREW_IDS = { outrider: OUTRIDER_ID, pack: PACK_ID, tend: TEND_ID } as const;
 
 type Run1 = NonNullable<StoryView["run1"]>;
@@ -75,6 +77,11 @@ export class BorderRoom {
   private said = new Set<string>();
   private smallDone = false;
   private end: { at: number; look?: number; done?: true } | null = null;
+
+  /** The walk down the lit road afterwards (BORDER.walk), not the run: set before hello. */
+  walk = false;
+  /** Where he has been (the walk): the file behind him follows it. */
+  private trail: Pt[] = [];
 
   /** Which run this is, for the debug page and the recording. */
   readonly run = "border";
@@ -164,9 +171,11 @@ export class BorderRoom {
       { id: OUTRIDER_ID, guild: 0 as Guild, name: BORDER.crew.outrider },
       { id: PACK_ID, guild: 0 as Guild, name: BORDER.crew.pack },
       { id: TEND_ID, guild: 0 as Guild, name: BORDER.crew.tend },
+      // The walk has all of them.
+      ...(this.walk ? [{ id: LANTERN_ID, guild: 0 as Guild, name: CREW.lantern }, { id: COOK_ID, guild: 0 as Guild, name: CREW.cook }] : []),
     ];
     this.s = this.drawSeed() || 1;
-    this.game = new Game(sh, roster, this.drawSeed() + this.tries, [BORDER.wisps, 0], 1e9);
+    this.game = new Game(sh, roster, this.drawSeed() + this.tries, [this.walk ? 0 : BORDER.wisps, 0], 1e9);
     const g = this.game;
     g.respawnPause = BORDER.respawnPause;
     g.pullReach = BORDER.pullReach;
@@ -190,10 +199,56 @@ export class BorderRoom {
     this.end = null;
     this.said.clear();
     this.smallDone = false;
+    if (this.walk) return this.beginWalk();
     // No lamp to feed yet: the bank waits at the first post, and nothing banks until it is lit.
     this.aim(0);
     this.fenGoes(0, this.tile(BORDER.fenFirst), BORDER.fen.first);
     for (let i = 0; i < BORDER.shades.start; i++) this.addShade(BORDER.shades.still);
+  }
+
+  /** The walk: every lamp full, him at the gate with Outrider at his shoulder and the rest in a file behind, the nightshades standing where the light stops. */
+  private beginWalk() {
+    const W = BORDER.walk;
+    this.lamps.forEach((l) => ((l.lit = true), (l.fed = l.of)));
+    this.at = this.next = this.lamps.length - 1;
+    this.fenTo = null;
+    const start = this.tile(W.rook);
+    this.rook().pos = this.rook().prev = start;
+    // They stand in the gateway behind him, in their order.
+    this.trail = [];
+    for (let k = W.behind + FILE.length + 2; k >= 0; k--) this.trail.push(pt(start.x, start.y - Math.min(k, 2)));
+    const out = this.player(OUTRIDER_ID);
+    out.pos = out.prev = this.free(pt(start.x - 1, start.y), OUTRIDER_ID);
+    FILE.forEach((id, i) => {
+      const p = this.player(id);
+      p.pos = p.prev = this.free(this.tile(W.file[i] ?? W.rook), id);
+    });
+    this.shades = W.shades.map(([x, y], i) => ({ id: i, x: this.o.x + x, y: this.o.y + y, next: 1e9, on: false, grip: 0, gone: -1, where: "edge" as const })).filter((s) => !this.inPool(s, 0.3));
+    this.nextShade = this.shades.length;
+  }
+
+  /** The walk's tick: he walks, they keep with him; the yard's apron ends it. */
+  private walkTick() {
+    const g = this.game, W = BORDER.walk, me = this.rook();
+    if (this.end) {
+      g.step();
+      if ((g.tick - this.end.at) * TICK_MS >= W.endSec * 1000) (this.end.done = true), this.endClock();
+      return this.broadcast();
+    }
+    if (this.auto && me.action.kind !== "walk") g.command(ROOK_ID, { action: { kind: "walk", to: this.free(pt(this.o.x + 1, this.o.y + W.apronRow + 1), ROOK_ID) } });
+    const last = this.trail.at(-1)!;
+    if (last.x !== me.pos.x || last.y !== me.pos.y) this.trail.push(pt(me.pos.x, me.pos.y));
+    if (this.trail.length > 40) this.trail.shift();
+    // Outrider a tile off his west shoulder; the others where he was, three tiles back and on, a tile apart.
+    const go = (id: number, to: Pt) => {
+      const p = this.player(id), t = this.free(to, id);
+      if (p.pos.x !== t.x || p.pos.y !== t.y) g.command(id, { action: { kind: "walk", to: t } });
+    };
+    go(OUTRIDER_ID, pt(me.pos.x - 1, me.pos.y));
+    FILE.forEach((id, i) => go(id, this.trail[Math.max(0, this.trail.length - 1 - W.behind - i)]!));
+    g.step();
+    if (me.pos.y - this.o.y >= W.apronRow) (this.end = { at: g.tick }), (me.action = { kind: "idle" });
+    this.broadcast();
   }
 
   onTick() {
@@ -208,6 +263,7 @@ export class BorderRoom {
 
   private tick() {
     const g = this.game;
+    if (this.walk) return this.walkTick();
     // The dark has closed over him: a moment black, then he wakes on lit ground behind the newest lamp, and it is small again.
     if (this.closing >= 0) {
       if ((g.tick - this.closing) * TICK_MS >= BORDER.closeSec * 1000) this.wake();
@@ -510,6 +566,9 @@ export class BorderRoom {
     this.shades = [];
     for (let k = 0; k < BORDER.shades.start; k++) this.addShade(BORDER.shades.still);
     this.reband();
+    // The lights come back somewhere else in the band, one after another, so a bad lie of them is not met again try after try (the gameplay thread's bots, 1 Dec).
+    let k = 1;
+    for (const w of this.live()) g.away.set(w.id, g.tick + 1 + BORDER.regather * k++);
     g.tick++;
   }
 
@@ -618,6 +677,8 @@ export class BorderRoom {
 
   /** Who faces where: Fen the post he is lighting (at the end, back up the road); Outrider Fen's hand as a post lights, Rook otherwise; the two crew the newest lamp. */
   private looks(): BorderView["looks"] {
+    // On the walk they look where they are going.
+    if (this.walk) return [];
     const out: BorderView["looks"] = [], rook = this.rook().pos, fen = this.player(FEN_ID).pos;
     const newest = this.at >= 0 ? this.post(this.at) : this.post(0);
     const fenAt = this.end?.look !== undefined ? this.at2(BORDER.rook) : this.next >= 0 ? this.post(this.next) : newest;
@@ -630,6 +691,7 @@ export class BorderRoom {
   borderView(): BorderView {
     const g = this.game, banks = g.scores[0]!, e = this.end;
     return {
+      ...(this.walk ? { walk: true as const } : {}),
       lamps: this.lamps.map((l, i) => ({ ...this.post(i), r: this.lit(i), fed: l.fed, of: l.of, ...(l.small ? { small: true as const } : {}) })),
       at: this.at,
       fen: FEN_ID,
@@ -698,6 +760,7 @@ export class BorderRoom {
     if (!this.game) return;
     if (cmd === "restart") return (this.tries = 0), this.begin(), this.broadcast();
     if (this.end || this.closing >= 0) return;
+    if (this.walk) return cmd === "win" ? void ((this.end = { at: this.game.tick }), this.broadcast()) : undefined;
     if (cmd === "lose") this.warmth = 0;
     const l = this.lamps[this.at];
     if (cmd === "lamp" && l?.lit && l.fed < l.of) (l.fed = l.of), this.filled();

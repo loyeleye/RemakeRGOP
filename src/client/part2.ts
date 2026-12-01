@@ -80,6 +80,8 @@ export const PART2: Piece[] = [
   // thread's border road. It belongs between run 1 and run 2 (Ladi, 1 Dec), but the story thread's new order for those pieces is a draft Ladi
   // has not seen, so it is not in the order yet: ?part2=border opens it on its own.
   { id: "border", name: "The border run (draft, not in the order yet)", kind: "run", border: true },
+  // The walk to the ruin down the posts he lit (the maps thread's part2-story-spots, plan 4): the same room with its lamps full. Also past the end.
+  { id: "borderwalk", name: "The border road walk (draft, not in the order yet)", kind: "run", border: "walk" },
 ];
 
 /** The held pictures of Part 2's picture pieces, by piece id (an empty slot is a black frame). */

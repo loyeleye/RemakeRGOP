@@ -28,7 +28,7 @@ export const BORDER = {
   band: { near: 5, far: 11 },
   past: 1,
   respawnPause: 10,
-  /** When Fen lights the next post, the lights left behind the band come back in it, one each this many ticks (the build's). */
+  /** When Fen lights the next post, the lights left behind the band come back in it, one each this many ticks; after a loss every light does, so the same lie of them is not met twice (the build's). */
   regather: 3,
   /** Run 1's pull: reach 4, a push aimed within 40 degrees of the lamp goes on into it, bending over 3 tiles. */
   pullReach: 4,
@@ -74,6 +74,22 @@ export const BORDER = {
     { id: "L3", at: [0.6, 6.8], tile: [1, 7], fen: [-4.5, 9.2], pack: [-0.9, 5.8], tend: [-0.6, 8.0], outrider: [-2.4, 6.8] },
     { id: "L4", at: [1.2, 13.8], tile: [1, 14], fen: [-2.3, 18.2], pack: [-0.3, 12.8], tend: [0.0, 15.0], outrider: [-1.8, 13.8] },
   ] as { id: string; at: [number, number]; tile: [number, number]; fen: [number, number]; pack: [number, number]; tend: [number, number]; outrider: [number, number] }[],
+  /**
+   * The walk to the ruin, afterwards (the maps thread's part2-story-spots, plan 4, approved by Ladi 1 Dec): the four lamps
+   * full, no lights and no warmth rule, the nightshades held at the light's edge. He starts at the camp's gate; Outrider
+   * walks a tile off his west shoulder, the others in a loose file this many tiles behind, a tile apart, the boy last;
+   * stepping onto the yard's apron (this row and south of it) ends it, after `endSec` (the build's).
+   */
+  walk: {
+    rook: [0, -19] as const,
+    /** Where the file stands at the start, in its order (the gate one, the lamp hand, the lantern man, the cook, the boy): in the gateway and just outside it. */
+    file: [[1, -20], [-1, -20], [0, -21], [1, -21], [-1, -21]] as [number, number][],
+    behind: 3,
+    apronRow: 21,
+    endSec: 1.2,
+    /** Where the nightshades stand, a tile or so past the lit edge down both sides (the build's spots; the maps thread has none for the road). */
+    shades: [[-9.5, -10], [12.5, -8.5], [-8.5, -1.5], [10.5, 1], [-10, 6], [9, 8.5], [-9.5, 13], [9, 16.5], [-8, 20.5]] as [number, number][],
+  },
   /** The story thread's draft lines (1 Dec, not voiced): at the gate before play; as Fen lights L1; after L1 is full; as the small flame is lit. */
   lines: {
     gate: D(CREW.outrider, "Can you light a post, friend? I'd say you can. The boy sparks them, you feed them, and we've a road to the yard by morning."),

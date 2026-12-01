@@ -123,6 +123,11 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
       expect(v.lamps[1]!.small).toBeUndefined();
       expect(r.run1View().dark).toBe(false);
       expect(dist(r.state.game.players[0]!.pos, v.lamps[0]!)).toBeLessThan(BORDER.lamp.full);
+      // Every light comes back somewhere else in the band, so the same lie of them is not met twice.
+      const g = r.state.game;
+      expect(g.wisps.every((w) => g.away.has(w.id))).toBe(true);
+      run(r, () => g.away.size === 0, 40);
+      expect(g.away.size).toBe(0);
     } finally {
       BORDER.shades.start = 2;
       BORDER.shades.most = 5;
@@ -149,6 +154,31 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
     const w0 = r.state.warmth;
     for (let i = 0; i < 30; i++) r.onTick();
     expect(r.state.warmth).toBe(w0);
+  });
+
+  it("the walk afterwards: four full lamps, no lights, no warmth rule; Outrider at his shoulder, the rest behind; the yard's apron ends it", () => {
+    const r = new BorderRoom({ every: () => () => {} }, () => 9);
+    r.walk = true;
+    r.auto = true;
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    const g = r.state.game, me = g.players[0]!, out = g.players.find((p) => p.name === BORDER.crew.outrider)!;
+    expect(g.wisps.length).toBe(0);
+    expect(g.players.length).toBe(7);
+    expect(r.borderView().walk).toBe(true);
+    expect(r.borderView().lamps.every((l) => l.r === BORDER.lamp.full)).toBe(true);
+    let far = 0, last = 0;
+    const n = run(r, () => {
+      if (g.tick > 6) far = Math.max(far, dist(me.pos, out.pos));
+      for (const p of g.players) if (p !== me && p !== out) last = Math.max(last, dist(me.pos, p.pos));
+      for (const s of r.run1View().shades) for (const p of r.storyView().dusk!.pools) expect(dist(s, p)).toBeGreaterThan(p.r);
+      return !!r.state.end?.done;
+    }, 200);
+    expect(r.state.end?.done, `after ${n} ticks`).toBe(true);
+    expect(me.pos.y - r.state.origin.y).toBeGreaterThanOrEqual(BORDER.walk.apronRow);
+    // He walked the whole road in lamplight, with company.
+    expect(r.state.warmth).toBe(BORDER.warmth);
+    expect(far).toBeLessThanOrEqual(2.5);
+    expect(last).toBeLessThan(14);
   });
 
   it("a recording plays back tick for tick", () => {
