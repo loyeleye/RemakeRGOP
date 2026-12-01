@@ -56,3 +56,21 @@ lamplighter work, the first thing since the fall that Rook is good at, so it sho
 - Cast: Fen's light-a-post gesture (a spark from his hand to the lamp), Outrider's look.
 - Voice: the four lines above once Ladi has seen them.
 - Me: bots on the build (quick, every 2nd tick, careful), then numbers.
+
+## Built (377f9e2, preview v140, ?part2=border) and bots (1 Dec, 3:50 PM)
+The build's seven readings of this brief all match what I meant. Bots: the build's stand-in (fetches the nearest
+light, ignores nightshades), throttled to act every k-th tick, 40 seeds (bots/zz-border.test.ts).
+
+| Banks a lamp, acts every | Done | No loss | Median (max) | Losses at L1, L2, L3, L4 |
+| --- | --- | --- | --- | --- |
+| 2, 1st tick | 40/40 | 34/40 | 131 s (163) | 1, 3, 3, 0 |
+| 2, 2nd | 40/40 | 34/40 | 138 s (212) | 3, 6, 1, 0 |
+| 2, 3rd | 40/40 | 32/40 | 143 s (227) | 1, 8, 2, 1 |
+| 2, 4th | 39/40 | 23/40 | 160 s (232) | 6, 147, 5, 3 |
+| 3, 1st | 40/40 | 32/40 | 173 s (211) | 1, 3, 1, 3 |
+| 3, 3rd | 40/40 | 32/40 | 196 s (239) | 1, 2, 1, 5 |
+
+- About 2 to 2.5 minutes at 2 banks, as planned; losses are rare and land mostly at L2 (the small flame's extra bank).
+- Seed 33 at every 4th tick loses at L2 139 times and never finishes: probably the stand-in going back for the same
+  light into the same nightshades after each wake. Asked the build to check it isn't a spot the field keeps refilling.
+- Not tuned. It reads as competent work, which is the brief's feeling; Ladi's play decides if it is too safe.
