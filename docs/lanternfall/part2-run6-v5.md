@@ -78,3 +78,8 @@ orbs that always spawn behind water." Sequence: calm board, she faces this round
 cluster into the brazier (her one pull over the water, R35) with her voice line (Ladi picking from three drafts); she
 gloves and walks Fen to the hide, he drops his light; two stills (first round only); the tell, the sound, it enters,
 turns to the hide, then the fire; play as v5. Maps: a far-bank cluster spot of about 4 lights in view of the fire.
+Her line [L, 12:01 PM]: "Dim, watch that shard and keep the fire fed." ("Dim" is one of her names for him in her voice
+sheet.) Her multipull [L, 12:03 PM]: "her multipull should grab all visible orbs and pull them in. So it registers
+stronger than Hestas double pull and completely trounces Rook." So it takes every awake loose light on the board, near
+and far (the maps thread's always-spawn cluster keeps far ones there), not Fen's carried one; respawns then return on
+their pause.
