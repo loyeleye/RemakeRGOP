@@ -194,8 +194,10 @@ export const RUN6 = {
    * light distortion for all of round 4 ... less channel time, bigger radius"): run 4's eye (OFFSPRING.eye, its doc there),
    * harsher. It turns in 2 ticks (was 3), and catches within 8 tiles of its front (range + slack, was 6) in 45 degrees
    * either side (was 35). The rest as run 4's. Caught, she holds its eye (`v5.eye` ticks) and the round is lost.
+   * Ladi, 1 Dec 2:22 PM ("have it flash when you are within 2 to 6 tiles away. It has to walk right up to you which is
+   * easy to lure right now"): it starts turning once he is within `range` 6 of its edge (was 1.5), catch still at 8.
    */
-  eye: { ticks: 2, cone: 45, aim: 15, range: 1.5, slack: 6.5, track: 8, hold: 5, sweep: 15 },
+  eye: { ticks: 2, cone: 45, aim: 15, range: 6, slack: 2, track: 8, hold: 5, sweep: 15 },
   /** Fen: by himself, from his patch in the reeds, he takes the nearest lit loose light within `near` tiles and carries it to the brazier's west rim at `speed` tiles a tick. */
   fen: { near: 4, speed: 0.5 },
   /** Her save: she steps in for the boy, this long, before the fire goes (ticks, the build's). */
