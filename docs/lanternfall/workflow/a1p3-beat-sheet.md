@@ -34,7 +34,7 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
 
 ## 2. Partners (the days while the sale is arranged)
 - [Bible] Planned lure-and-strike jobs, by agreement for the first time (Part 2's were improvised).
-- The top-up [D, TASTE B]: she feeds the shard; later she asks something he told her yesterday; he says so; she
+- The top-up [D; Ladi chose cold, shown now, 4:31 AM]: she feeds the shard; later she asks something he told her yesterday; he says so; she
   doesn't apologise. By Ladi's rule (28 Nov, 5:09 PM) the light eats what she thinks unimportant, so it reads as
   cold, not as losing control.
 - Last image [D]: her hand opening his lantern to feed it, his hand ready to shut it.

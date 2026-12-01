@@ -167,3 +167,4 @@ bright one). AWAITING. Next to ask: the offspring trailing them on the road (run
   me." is the trailing-fragment shape banned on his sheet; he doesn't name feelings; no narrator.
 - **[A, FINAL, 4:27 AM, via gameplay]** "I like the story threads version of the retry. Lock it in." Run 8 fail: Rook, thought: "That was her light. She'll find whoever has it, and then she'll find me." "Try again" is the game's retry prompt.
 - **[L, 4:30 AM]** A1P3 taste call A: "Keep it, as fixed". The cage of hooded bright children stays (taken from families who hid them; Rook breaks them out; they go home to those doors).
+- **[L, 4:31 AM]** A1P3 taste call B: "Cold, shown now". Solenne asks something he told her yesterday, he says so, she doesn't apologise.
