@@ -144,3 +144,4 @@ much?" of the Fixer, not of the bill, which is her asking what Rook would fetch.
 - **[L, 3:40 AM]** "End on her. The Rook still is more apprehension and he's testing "can I really trust you
   guys" and Solennes response is the answer. End scene." So: Rook's still reads as apprehension, a silent test of
   whether he can trust them; "How much?" is the answer; end on her mouth. No thought bubble.
+- 3:42 AM: Ladi reminded me "Is there a way back up?" was already replaced by asking about the lift (30 Nov 11:00 PM). My "still open" was wrong; settled.

@@ -62,5 +62,5 @@ No bill on the wall [L: the Fixer relays word of mouth; the order pays for his w
 4. Solenne, to the Fixer: "How much?" [Bible] Her answer to his test. End on her mouth. End of Part 2.
 
 ## Retired
-"Is there a way back up?" on the road (the crew told him on night 1) [proposed drop, not ruled]; the bill on the
+"Is there a way back up?" on the road, replaced by "The lift. Do you know it?" [L, 30 Nov 11:00 PM]; the bill on the
 wall; Fen's "Mister."; Rook's near-laugh and "Is owed."; buying the lantern with run 7's pay.
