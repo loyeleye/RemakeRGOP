@@ -62,6 +62,16 @@ def side(x, y):  # which side of the stream: north (brazier side) or south (far 
 put(4, lambda x, y: side(x, y) == 'north' and (x, y) in REEDS, 'north: Fen\'s patch, the reeds by the tunnel mouth')
 put(3, lambda x, y: side(x, y) == 'north' and (x, y) not in REEDS, 'north')
 put(12, lambda x, y: side(x, y) == 'south', 'south: the far bank, over the fallen arch')
+# Solenne's sweep (gameplay thread, from Ladi in the story thread, 1 Dec): just before the offspring comes she pulls a cluster
+# of lights from the far bank over the stream into the brazier in one go. The cluster sits in a pocket on the far bank by the
+# drain grate, walled off on the west by the stream's bite at its head and a ruined spur of the culvert's old wing wall (fallen blocks, solid; rock stops a
+# pull), open only at its south-east corner. So Rook can see it from the fire but can't get near it quickly; the straight
+# line from it to the fire runs over the water and nothing else. Placed after the other spots so they stay where they were.
+SPUR = [(15, y) for y in range(8, 14)] + [(16, 13)]
+for t in SPUR: G.set(*t, 'o')
+G.set(15, 7, '~')   # the stream bites into the bank at the spur's head, so the pocket's north-west corner is water, not a way in
+CLUSTER = [(16, 7), (17, 7), (16, 8), (17, 8)]
+for t in CLUSTER: wisps.append({'at': list(t), 'bank': 'south: the far-bank cluster, Solenne\'s sweep (hers, not his)', 'cluster': True})
 for w in wisps: G.set(*w['at'], 'w')
 rows = G.rows()
 out = {
@@ -79,6 +89,8 @@ out = {
            'B': {'name': 'the gully breach', 'tiles': [[x, Y1] for x in range(9, 14)], 'note': 'a gap 5 wide in the south wall; opens onto the far bank'}},
  'arch': {'tiles': [list(t) for t in ARCH], 'note': 'the only dry crossing. Lights from the far bank stop at the bank when pulled (R13), so they come over the arch. The offspring (5 across) fits over it too (R28).'},
  'wisps': wisps,
+ 'cluster': {'tiles': [list(t) for t in CLUSTER], 'spur': [list(t) for t in SPUR], 'lights': 4, 'always': True,
+             'note': 'Solenne\'s sweep: these four always spawn (behind water, every round), and just before the offspring comes she pulls all four over the stream into the brazier in one go, along the straight clear line to the fire. The spur (fallen blocks, solid) walls the pocket off on the west and south; the way in is the gap at its south-east corner, by the grate wall, the long way round over the arch. Rook can see them from the fire, but they are hers to bring'},
  'banksNeeded': 12, 'pullReach': 4,
  'fen': {'patch': [list(t) for t in REEDS], 'route': [[-6, -8], [-3, -7], [1, -6], [4, -6]],
          'note': 'Fen gathers from the reeds by the tunnel mouth and carries one lit light at a time to the brazier\'s west rim, slowly. His patch is the nearest ground to exit A, so the boy works where the dark comes in, and the player feels it'},

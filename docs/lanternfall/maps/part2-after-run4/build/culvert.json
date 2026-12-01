@@ -46,13 +46,13 @@
   "#.............~~aaaaa~~~~~~~~~~~~~~~g",
   "#.....w.........aaaaa~~~~~~~~~~~~~~~g",
   "#..o......w....w..aaa~~~~~~~~~~~~~~~g",
-  "#...................................#",
-  "#...................................#",
-  "#...................................#",
-  "#...........................w.......#",
-  "#...................................#",
-  "#...o.....w...................w...o.#",
-  "#...........o.........w.............#",
+  "#................................~ww#",
+  "#................................oww#",
+  "#................................o..#",
+  "#...........................w....o..#",
+  "#................................o..#",
+  "#...o.....w...................w..oo.#",
+  "#...........o.........w..........oo.#",
   "#..................w.....w..........#",
   "###########################,,,,,#####"
  ],
@@ -362,8 +362,93 @@
     5
    ],
    "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    16,
+    7
+   ],
+   "bank": "south: the far-bank cluster, Solenne's sweep (hers, not his)",
+   "cluster": true
+  },
+  {
+   "at": [
+    17,
+    7
+   ],
+   "bank": "south: the far-bank cluster, Solenne's sweep (hers, not his)",
+   "cluster": true
+  },
+  {
+   "at": [
+    16,
+    8
+   ],
+   "bank": "south: the far-bank cluster, Solenne's sweep (hers, not his)",
+   "cluster": true
+  },
+  {
+   "at": [
+    17,
+    8
+   ],
+   "bank": "south: the far-bank cluster, Solenne's sweep (hers, not his)",
+   "cluster": true
   }
  ],
+ "cluster": {
+  "tiles": [
+   [
+    16,
+    7
+   ],
+   [
+    17,
+    7
+   ],
+   [
+    16,
+    8
+   ],
+   [
+    17,
+    8
+   ]
+  ],
+  "spur": [
+   [
+    15,
+    8
+   ],
+   [
+    15,
+    9
+   ],
+   [
+    15,
+    10
+   ],
+   [
+    15,
+    11
+   ],
+   [
+    15,
+    12
+   ],
+   [
+    15,
+    13
+   ],
+   [
+    16,
+    13
+   ]
+  ],
+  "lights": 4,
+  "always": true,
+  "note": "Solenne's sweep: these four always spawn (behind water, every round), and just before the offspring comes she pulls all four over the stream into the brazier in one go, along the straight clear line to the fire. The spur (fallen blocks, solid) walls the pocket off on the west and south; the way in is the gap at its south-east corner, by the grate wall, the long way round over the arch. Rook can see them from the fire, but they are hers to bring"
+ },
  "banksNeeded": 12,
  "pullReach": 4,
  "fen": {

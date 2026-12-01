@@ -62,10 +62,12 @@ marks = [(Cd['brazier'], OR, 'the brazier on the culvert\'s old apron (north ban
          (Cd['fen']['route'], OR, 'Fen: from the reeds by the tunnel mouth to the brazier, one light at a time', 'path'),
          (Cd['run6']['solenne'], PU, 'Solenne at the rim; steps in for the boy only (that save is the loss)', 'pt'),
          ([18, 4], GY, 'the drain grate: the stream leaves under the wall', 'pt'),
-         (Cd['camp2']['seats']['solenneStep'], PU, 'camp 2: Solenne\'s one step nearer the fire', 'pt')]
+         (Cd['camp2']['seats']['solenneStep'], PU, 'camp 2: Solenne\'s one step nearer the fire', 'pt'),
+         ([[16.5, 7.5], [6, -6]], PU, 'Solenne\'s sweep: the far-bank cluster of 4 lights, pulled over the water into the fire in one go just before the offspring comes', 'path'),
+         ([17, 13], GY, 'the way into the cluster\'s pocket, past a spur of fallen blocks: about 44 tiles from the fire, so they are hers, not his', 'pt')]
 plan(Cd, 20, 'The ruined culvert, run 6 and camp 2', marks,
-     ['6 lights on the near bank (4 in Fen\'s reeds), 12 on the far bank. Far-bank lights pulled toward the water stop at the bank (R13), so they come over the arch.',
-      'Rook\'s far-bank work takes him over the arch and away from the boy, who works by exit A. The offspring fits both exits and the arch.'], 'culvert-plan-1.png')
+     ['6 lights on the near bank (4 in Fen\'s reeds), 12 on the far bank, and the cluster of 4 by the grate that always spawns. Far-bank lights pulled toward the water stop at the bank (R13), so they come over the arch.',
+      'Rook\'s far-bank work takes him over the arch and away from the boy, who works by exit A. The offspring fits both exits and the arch.'], 'culvert-plan-2.png')
 # --- city
 Kd = json.load(open('wreck-city.json'))
 gk = rows_get(Kd['rows'], Kd['frame']['x0'], Kd['frame']['y0'])

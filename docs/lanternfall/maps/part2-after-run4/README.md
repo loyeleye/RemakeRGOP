@@ -124,3 +124,13 @@ The record of the checks is `p2-boards-critic-round-1.md`.
 - On the cage night the offspring at the nest turn away from the beacon toward the walls (Solenne's sunlight in the city
   outshines it). The nest board should read that turn: the beacon behind the nest, the city's glow on the other side.
 - The west beacon stays backdrop. Who tends the beacons is the story thread's; check with it before drawing anything that tends them.
+
+## Update, 1 Dec 2026: Solenne's sweep on the culvert (run 6)
+
+From Ladi's idea in the story thread, via the gameplay thread. Just before the offspring comes, Solenne pulls a cluster of lights over the stream into the brazier in one go.
+
+- **The cluster:** four spots at (16,7), (17,7), (16,8) and (17,8), in a pocket on the far bank beside the drain grate. They always spawn. They're in `culvert.json` under `cluster` and also among the `wisps`, flagged `cluster: true`.
+- **Her line:** every cluster light has a straight clear line to the brazier that crosses the stream and nothing solid, and each one is in view from the fire.
+- **Why they're hers:** a spur of fallen blocks at x 15 (y 8 to 13, plus (16,13)) and a bite of the stream at (15,7) wall the pocket off. The only way in is the gap at (17,13). Rook would have to walk about 44 tiles from the fire to pull them, against 16 to 33 for the other far-bank lights, and his way runs through exit B's dark.
+- **Unchanged:** every other spot, the arch, both exits, the dark zones, Fen's patch and the tunnel-mouth hide.
+- The path script still reports 0 failed, with the new checks. The plan is in `sketches/culvert-plan-2.png`; plan 1 is kept.

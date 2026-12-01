@@ -1,6 +1,6 @@
 # Path script report (check.py)
 
-257 checks, 0 failed.
+280 checks, 0 failed.
 
 ## The wayside fire (run 5, camp 1)
 - PASS Rook's start at the brazier's rim is walkable
@@ -71,7 +71,7 @@
 - PASS run 5: far-bank wisp [17, 5] is reachable only over the footbridge
 - PASS run 5: wisp [14, 3] is dry
 - PASS run 5: far-bank wisp [14, 3] is reachable only over the footbridge
-- PASS run 5: the footbridge is a long walk from the rim (22 tiles)
+- PASS run 5: the footbridge is the long way round from the rim (22 tiles)
 - PASS run 5: no wisp starts within 2 of the dark's edge
 - PASS camp 1 seat rook on walkable ground
 - PASS camp 1 seat solenne on walkable ground
@@ -133,6 +133,18 @@
 - PASS wisp [-12, 5] is not on water
 - PASS wisp [-12, 5] reachable on dry ground (no wading: the water law)
 - PASS far-bank wisp [-12, 5] is reachable only over the fallen arch
+- PASS wisp [16, 7] is not on water
+- PASS wisp [16, 7] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [16, 7] is reachable only over the fallen arch
+- PASS wisp [17, 7] is not on water
+- PASS wisp [17, 7] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [17, 7] is reachable only over the fallen arch
+- PASS wisp [16, 8] is not on water
+- PASS wisp [16, 8] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [16, 8] is reachable only over the fallen arch
+- PASS wisp [17, 8] is not on water
+- PASS wisp [17, 8] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [17, 8] is reachable only over the fallen arch
 - PASS Fen's route point [-6, -8] is dry and on his own bank
 - PASS Fen's route point [-3, -7] is dry and on his own bank
 - PASS Fen's route point [1, -6] is dry and on his own bank
@@ -142,6 +154,17 @@
 - PASS the offspring (5 across) coming by exit A gets out of the tunnel onto Fen's patch and on to the brazier
 - PASS the offspring coming by exit B reaches the brazier (so it can cross the arch)
 - PASS without the arch, exit B's offspring could not reach the brazier (the arch is its only way too)
+- PASS run 6: the far-bank cluster holds 4 lights
+- PASS run 6: the cluster is across the stream (dry, reached only over the arch)
+- PASS run 6: cluster light (16, 7) has a clear straight line over the water to the brazier
+- PASS run 6: cluster light (16, 7) is in view from the fire
+- PASS run 6: cluster light (17, 7) has a clear straight line over the water to the brazier
+- PASS run 6: cluster light (17, 7) is in view from the fire
+- PASS run 6: cluster light (16, 8) has a clear straight line over the water to the brazier
+- PASS run 6: cluster light (16, 8) is in view from the fire
+- PASS run 6: cluster light (17, 8) has a clear straight line over the water to the brazier
+- PASS run 6: cluster light (17, 8) is in view from the fire
+- PASS run 6: Rook can't reach the cluster quickly: 44 tiles to the nearest tile he could pull it from (other far-bank lights: 16 to 33)
 - PASS camp 2 spot rook on walkable ground
 - PASS camp 2 spot fen on walkable ground
 - PASS camp 2 spot solenneAt on walkable ground

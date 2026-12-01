@@ -56,7 +56,7 @@ for w in W['wisps']:
     t = tuple(w['at']); ok(gw(*t) != '~', 'run 5: wisp %s is dry' % (w['at'],))
     if w['side'] == 'far': ok(t in D and t not in nob, 'run 5: far-bank wisp %s is reachable only over the footbridge' % (w['at'],))
     else: ok(t in nob, 'run 5: near-side wisp %s is reachable without the bridge' % (w['at'],))
-ok(min(D[tuple(b)] for b in W['stream']['bridge']) >= 12, 'run 5: the footbridge is a long walk from the rim (%d tiles)' % min(D[tuple(b)] for b in W['stream']['bridge']))
+ok(min(D[tuple(b)] for b in W['stream']['bridge']) >= 12, 'run 5: the footbridge is the long way round from the rim (%d tiles)' % min(D[tuple(b)] for b in W['stream']['bridge']))
 ok(all(w['duskDist'] <= W['dusk']['startHalfWidth'] - 2 for w in W['wisps']), 'run 5: no wisp starts within 2 of the dark\'s edge')
 for k, p in W['camp1']['seats'].items():
     t = rt(p); ok(t in D or gw(*t) == 'B', 'camp 1 seat %s on walkable ground' % k)
@@ -82,6 +82,23 @@ ok(nearF, 'the offspring (5 across) coming by exit A gets out of the tunnel onto
 ok(any(cheb(b, tuple(C['brazier'])) <= 4 for b in bB), 'the offspring coming by exit B reaches the brazier (so it can cross the arch)')
 arch_need = body_flood(gc, lambda c: c in '.,"w', [(11, 12)])
 ok(not any(cheb(b, tuple(C['brazier'])) <= 4 for b in arch_need), 'without the arch, exit B\'s offspring could not reach the brazier (the arch is its only way too)')
+# Solenne's sweep: the far-bank cluster
+CL = [tuple(t) for t in C['cluster']['tiles']]; BCt = tuple(C['brazier'])
+ok(len(CL) >= 4 and all(gc(*t) == 'w' for t in CL), 'run 6: the far-bank cluster holds %d lights' % len(CL))
+ok(all(t not in no_arch and t in D for t in CL), 'run 6: the cluster is across the stream (dry, reached only over the arch)')
+def line_tiles(a, b):
+    n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) * 3)
+    return {(round(a[0] + (b[0] - a[0]) * i / n), round(a[1] + (b[1] - a[1]) * i / n)) for i in range(n + 1)}
+for t in CL:
+    lt = line_tiles(t, BCt) - set(CL)
+    bad = [u for u in lt if gc(*u) not in '.,"w~aB' or gc(*u) in 'o']
+    ok(not bad and any(gc(*u) == '~' for u in lt), 'run 6: cluster light %s has a clear straight line over the water to the brazier%s' % (t, ' (blocked at %s)' % bad[:3] if bad else ''))
+    ok(sees(gc, BCt, t, lambda c: c in 'oE#gS'), 'run 6: cluster light %s is in view from the fire' % (t,))
+wetc = lambda c: solidc(c) or c == '~'   # a pull over water stops at the bank (R13), so he must stand on the far bank
+stC = min((stand_for(gc, dry, D, t, C['pullReach'], wetc) for t in CL), key=lambda u: D[u] if u else 9e9)
+farW = [tuple(w['at']) for w in C['wisps'] if w['bank'].startswith('south') and not w.get('cluster')]
+stF = sorted(D[u] for u in (stand_for(gc, dry, D, t, C['pullReach'], wetc) for t in farW) if u)
+ok(stC is not None and D[stC] >= 28, 'run 6: Rook can\'t reach the cluster quickly: %s tiles to the nearest tile he could pull it from (other far-bank lights: %s to %s)' % (D[stC] if stC else None, stF[0], stF[-1]))
 for k, p in C['camp2']['seats'].items():
     t = rt(p); ok(t in D or gc(*t) == 'B', 'camp 2 spot %s on walkable ground' % k)
 # ---------------- the city
