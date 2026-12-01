@@ -20,6 +20,8 @@ export const RUN1 = {
   respawnPause: 10,
   /** The pull reaches this far in this run (the engine's pullReach), not 10: he has to walk out. */
   pullReach: 4,
+  /** A push aimed within this many degrees of the brazier sends the light on into it, round the rubble and the ring stones (Ladi, 1 Dec: "you should be able to push them to the brazier to score"; the angle is the build's). */
+  pushHome: 40,
   /** In the light: inside the fire's lit circle (and half a tile), or within this many tiles of any light. */
   glow: 1.5,
   /** Warmth: three marks; one back a bank; standing by the fire gives nothing. */

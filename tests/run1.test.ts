@@ -36,6 +36,26 @@ describe("Part 2, run 1, the dark run", () => {
     expect(r.state.game.scores[0]).toBe(0);
   });
 
+  it("a light pushed at the fire from any side goes in, round the rubble and the ring stones; one pushed past it does not", () => {
+    const push = (wx: number, wy: number, px: number, py: number) => {
+      const r = room(5), g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
+      me.pos = me.prev = { x: c.x + px, y: c.y + py };
+      me.mode = "push";
+      w.pos = w.prev = { x: c.x + wx, y: c.y + wy };
+      for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x - 15, y: c.y + 15 };
+      for (let t = 0; t < 25 && !g.scores[0]; t++) {
+        r.state.shades.length = 0;
+        g.command(me.id, { action: { kind: "staff", wisp: w.id } });
+        r.onTick();
+      }
+      return g.scores[0]!;
+    };
+    // Straight at a ring stone, at the rubble beside the east and north lanes, and from a slant.
+    for (const [wx, wy, px, py] of [[4, 4, 5, 5], [-5, -5, -6, -6], [6, 1, 7, 1], [-6, -1, -7, -1], [1, -6, 1, -7], [-1, 6, -1, 7], [5, 2, 7, 3], [-2, -7, -3, -8]] as const) expect(push(wx, wy, px, py), `${wx},${wy}`).toBe(1);
+    // Side on to the fire: it goes along its line as ever, past the fire.
+    expect(push(-4, 5, -6, 5)).toBe(0);
+  });
+
   it("an average player lights it in a few tries; the lamps come and it hands on", () => {
     const wins: number[] = [], tries: number[] = [];
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {

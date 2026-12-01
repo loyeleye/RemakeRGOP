@@ -114,6 +114,7 @@ export class Run1Room {
     this.game = new Game(sh, [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }], this.seed() + this.tries, [RUN1.wisps, 0], 1e9);
     this.game.respawnPause = RUN1.respawnPause;
     this.game.pullReach = RUN1.pullReach;
+    this.game.pushHome = RUN1.pushHome;
     const c = this.game.board.center, rook = this.rook();
     rook.pos = rook.prev = pt(c.x + RUN1.rook[0], c.y + RUN1.rook[1]);
     rook.run = false;

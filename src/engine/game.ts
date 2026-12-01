@@ -399,6 +399,14 @@ export class Game {
   /** How far a pull reaches in this game (tiles), where a run sets its own (run 10). The stand-in bot still plans with the usual reach. */
   pullReach = PULL_REACH;
   /**
+   * Run 1, the dark run (Ladi, 1 Dec: "you should be able to push them to the brazier to score"): a push aimed
+   * within this many degrees of the brazier sends the light on into it, round anything in its way, held or let go.
+   * 0 (every other game): a push moves a light only along its line, as ever.
+   */
+  pushHome = 0;
+  /** The lights a push has sent home (pushHome), on their way to the brazier. */
+  private homing = new Set<number>();
+  /**
    * Holding two at once (the flashback's trial, Ladi 30 Nov: "she can hold up to 2 pulls simultaneously"): a player id
    * to a second wisp, touched on each tick she touches her staff's own, as a normal pull from where she stands. Set by
    * the room; dropped when it goes out of reach, and moved up to her staff when the first one banks.
@@ -821,6 +829,7 @@ export class Game {
     }
     if (this.board.inBankZone(w.pos)) {
       w.target = null;
+      this.homing.delete(w.id);
       if (this.noBank.has(w.id)) {
         w.rimTicks = 0;
         return;
@@ -1008,7 +1017,13 @@ export class Game {
       return;
     }
     w.skate = null;
-    const mv = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
+    const home = this.homing.has(w.id) && samePt(w.target, this.board.center);
+    let mv = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
+    if (!mv && home) {
+      // Sent home and something is in the way: it goes round it.
+      const g = this.glanceHome(w);
+      if (g) mv = { step: g, bounce: null };
+    }
     if (!mv) {
       w.target = null;
       return;
@@ -1326,6 +1341,25 @@ export class Game {
     return p.mode === "push" || w.guild === p.guild;
   }
 
+  /** A push this way from here heads within `deg` degrees of the brazier. */
+  private aimedHome(at: Pt, off: Pt, deg: number) {
+    const c = this.board.center, tx = c.x - at.x, ty = c.y - at.y;
+    if (!tx && !ty) return false;
+    const cos = (off.x * tx + off.y * ty) / (Math.hypot(off.x, off.y) * Math.hypot(tx, ty));
+    return cos >= Math.cos((deg * Math.PI) / 180) - 1e-9;
+  }
+
+  /** A light sent home that meets something in its way: the open step next to it that brings it nearest the brazier, if any is nearer. */
+  private glanceHome(w: Wisp): [number, number] | null {
+    const c = this.board.center, d = (x: number, y: number) => Math.hypot(x - c.x, y - c.y);
+    let best: [number, number] | null = null, bd = d(w.pos.x, w.pos.y);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      const n = d(w.pos.x + dx, w.pos.y + dy);
+      if (n < bd - 1e-9 && this.board.canStep(w.pos, dx, dy, Mover.Wisp)) (best = [dx, dy]), (bd = n);
+    }
+    return best;
+  }
+
   inReach(p: Lamplighter, w: Wisp) {
     if (samePt(p.pos, w.pos)) return false;
     if (p.mode === "pull" && this.reachRule) return this.reachRule(p, w) && this.board.canSee(p.pos, w.pos);
@@ -1367,6 +1401,12 @@ export class Game {
     // Already right in front of the puller: the touch holds it but it doesn't move. A jammed
     // wisp doesn't move for one staff either; a second puller joining moves it (above).
     w.target = (off.x === 0 && off.y === 0) || (this.heavy.has(w.id) && p.mode === "pull") || this.rooted.has(w.id) || this.away.has(w.id) ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
+    // Once it is on its way home, a push that still has it going forward (not back) keeps it so as it goes round things.
+    const was = this.homing.delete(w.id);
+    if (w.target && p.mode === "push" && this.pushHome > 0 && this.aimedHome(w.pos, off, was ? 90 : this.pushHome)) {
+      w.target = { ...this.board.center };
+      this.homing.add(w.id);
+    }
     w.holder = p.id;
     w.grip = Grip.Held;
     w.touched = true;
