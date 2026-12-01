@@ -82,3 +82,7 @@ to the brazier with that wisp so you make sure the player notices it."
 - Her "..." plays when the first far-bank light he brings home comes within about 5 tiles of the brazier's rim; she
   still turns to watch from when he takes the long way. Read as: the far light stays optional; skip it and there is
   no "...".
+- Ladi, 11:02 AM [L]: "Id rather you fix it with more orbs or shorter distance rather than more time". So: glass 200
+  again, banks 10, six lights at a time [D, sim: stand-in 35/40, every 3rd tick 32/40, walker 27/40]. Seven or more
+  lights breaks the slower bot (13/40 or less); near spots scaled closer broke the spot field, so shorter distance
+  would need the maps thread.
