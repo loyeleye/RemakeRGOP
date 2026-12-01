@@ -205,3 +205,5 @@ Rook's FINAL unvoiced thought "Five of them, and the boy makes six." (Ladi's, un
 examiner's formal score call. Scene check on the three: no kickers, no sayings; the lamp hand's two
 questions stay unanswered, which keeps them apart from Outrider's habit of answering his own.
 The friend in the flashback has a child's voice of her own, not Solenne's (gameplay thread).
+
+**Guard [L, 1 Dec]:** the friend (Solenne at 16) must never share a voice with grown Solenne, in placeholders or final casting.
