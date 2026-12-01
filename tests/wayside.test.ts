@@ -343,7 +343,7 @@ describe("v4: the first round opens with one light over the water, so the beats 
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
     return r;
   };
-  it("run 5: every light of the first round over the stream, and each that comes back too, until he banks one; then as before; a retry as before", () => {
+  it("run 5: every light of the first round over the stream, and each that comes back too, until he banks one; then as before; a retry opens the same way", () => {
     const farOnRetry: number[] = [];
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const r = make(5, seed), g = r.state.game;
@@ -363,7 +363,7 @@ describe("v4: the first round opens with one light over the water, so the beats 
       r.debug("restart");
       farOnRetry.push(r.state.game.wisps.filter((w) => farSide(r.state.game.board, 5, w.pos)).length);
     }
-    expect(farOnRetry.some((n) => n !== RUN5.wisps)).toBe(true);
+    for (const n of farOnRetry) expect(n).toBe(RUN5.wisps);
   });
 
   for (const run of [6] as const)

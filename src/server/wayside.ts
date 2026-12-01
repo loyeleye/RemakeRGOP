@@ -585,12 +585,12 @@ export class WaysideRoom {
   }
 
   /**
-   * Run 5, the first round, until he has banked a light: every light, the opening's and each one after, comes in over
+   * Run 5, every round (retries included), until he has banked a light: every light, the opening's and each one after, comes in over
    * the stream, so the footbridge is his first job (Ladi, 1 Dec: "Can you make all the first orbs spawn across the
-   * bridge?"). While they are all over there, the first one banked is a far one. A retry is as before.
+   * bridge?"). While they are all over there, the first one banked is a far one. A retry opens the same way, so it is no walkover at glass 320.
    */
   private farOnly(banks = this.game.scores[0]!) {
-    return this.run === 5 && this.tries === 0 && banks === 0;
+    return this.run === 5 && banks === 0;
   }
 
   /** Where a light may lie now: open ground, not too near the fire, lit (run 5: inside the dusk by its margin; run 6: out of the dark corners). */

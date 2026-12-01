@@ -7,9 +7,9 @@
 export const RUN5 = {
   shrine: "wayside",
   title: "The first wayside fire",
-  /** Bank 8 before the glass runs out (ticks; 0.6 s each). Was 12 in 200: Ladi played it, "Run 5 is too hard" (1 Dec), then "increase the time by 20 ticks and decrease the required orbs to 8". */
+  /** Bank 8 before the glass runs out (ticks; 0.6 s each). Was 12 in 200: Ladi played it, "Run 5 is too hard" (1 Dec), then "increase the time by 20 ticks and decrease the required orbs to 8". Glass 320 with every round opening over the stream (gameplay's bots, 1 Dec). */
   banks: 8,
-  glass: 220,
+  glass: 320,
   /**
    * Dusk (the maps thread's): a tile is lit while its distance from the road's centre line, or from the
    * brazier's rim, is under the half-width, which shrinks evenly from `start` to `end` over the glass. The
