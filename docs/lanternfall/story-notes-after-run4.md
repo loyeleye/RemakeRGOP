@@ -192,3 +192,4 @@ wards flare for guards, her sunlight overwhelms the safeguards; Zohra's fire mov
 Bright lights kept away from civilization draw offspring away; an outbreak means a beacon goes down, is taken down,
 or a brighter light shows in the city (Solenne's flare). Other safeguards work in parallel. Fits beat 5 exactly.
 Open, put to Ladi: who keeps the beacons lit. Later-arc note only, not decided: "a beacon taken down" as an outbreak cause.
+- 8:49 AM [L]: the order keeps the beacons; crews feed them on contract.

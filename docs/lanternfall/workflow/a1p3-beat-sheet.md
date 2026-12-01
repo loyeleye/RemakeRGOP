@@ -29,7 +29,8 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
   would have to go down or be taken down or a brighter light is shown in civilization (like Solenne flare)". Curfew,
   covered lights, safe-lights and wards work in parallel [L]. So beat 5's outbreak is her flare outshining the
   beacon, and on the map the offspring gathered at the distant beacon turn toward the walls [gameplay D]. Open: who
-  keeps the beacons lit (asked of Ladi 1 Dec).
+  keeps the beacons lit: the order keeps them, and crews feed them on contract [L, 1 Dec 8:49 AM]. So the partners'
+  jobs are feeding a beacon while offspring gather at it (lamplighter work, the Fixer's plain reason to hire Rook) [D].
 
 ## 1. The price
 - Rook wants the lift [Bible]; Solenne wants inside the unit's house; her reason is withheld [D].
