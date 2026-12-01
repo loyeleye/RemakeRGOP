@@ -57,15 +57,20 @@ clearly". Written up as option 3; not yet a final ruling.]
   pays him to relight it. Each lamp is a small
   brazier: bank a few lights into it (about 3) and it holds, then on to the next, down the street toward
   Zohra's. Six lamps; the glass is the night.
-- The leak: he must open the shard to pull. A bare shard in a man's fist is a strange, valuable thing on a city
-  street, so folk turn and drift toward his pool to look (the beat after: "people look at his hand"). The risk is
-  the close look: whoever stares long enough sees the man holding it has no glow of his own. Too many close looks
-  in a row bring the order's watch, which ends the run. [Ladi, 4:12 AM, questioned the old "glowless light"
-  wording; on this corrected logic Ladi said "That does make more sense." (4:13 AM PT)] So between
-  pulls he covers it. The skill is pulling in short bursts.
+- The leak: he must open the shard to pull, and a bare shard is worth stealing. People drawn to his light are
+  after what's in his hand, not checking his glow (he doesn't know of the bounty until the hook) [Ladi, 4:14 AM:
+  "he doesn't know about his bounty yet so why would he be concerned about being glowless?"].
+- The hard lesson [L, 1 Dec 4:25 AM PT]: "I think you could just do a hard lesson this time." The first time a
+  lamp run starts there is no warning. As he pulls, a thief walks up, and if he doesn't put the shard away, the
+  game plays the same knockdown animation as the thief passes him, then tells him what happened. Ladi's line,
+  with the story thread for its view: "Someone escaped with the shard... I'm worried what will happen if she finds
+  them... And me. Try again." Then the round resets. From then on the player knows what the people walking up to
+  him want: cover the shard before one reaches him.
+- After the lesson: thieves drift in toward an open shard; covered, they lose interest and walk on. The skill is
+  pulling in short bursts and covering in time. A thief reaching an open shard ends the run, the same as the first time.
 - Pressure: a relit lamp burns down and gutters if he leaves it too long, and the nightshades crowd every dark
   stretch between lamps, so a gap in the line behind him closes his way back.
-- Lose: the watch comes, or the glass runs out with fewer than 4 lamps lit. No pay; the round resets.
+- Lose: a thief takes the shard, or the glass runs out with fewer than 4 lamps lit. No pay; the round resets.
 - End: the last lamp is on Zohra's street, with his fist leaking light ("You're leaking light all down my
   street."). No hooded child here (story thread's recommendation: the niece in the next scene and Part 3 carry it).
 
