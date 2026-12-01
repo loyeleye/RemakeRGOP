@@ -19,3 +19,18 @@ branch at 7:50 AM.
 ## Suggestion for the maps thread
 One walkable wreck-city map with runs 7 to 9 on parts of it would let the map carry the city beats (story rule
 21) and reuse one place across three runs. That is a suggestion, not a ruling.
+
+## Step 4, done for now (8:00 AM)
+The runs plan is v3 (`part2-runs5-9-gameplay-v3.md`) after a rule check and two critic rounds. Closed holes, for
+Ladi to skim and reopen:
+1. His open light keeps nightshades off (light snuffs them), so they reach him only when he's dark. Run 5 is then
+   lost only to dusk.
+2. Run 5's quiet road: the two offspring went back to the burning yard. Run 6's offspring is one of them,
+   following the shard a day behind.
+3. Run 6: Solenne's save is the failure (the boy kept, the fire lost, a reset), not a free life.
+4. Run 7: a porter who walks only in light pulls the cart; the job is all or nothing against the gate's curfew; the
+   gate tell is cut.
+5. Run 8: the shopkeepers pay; thieves have a tell; the gutter has a tell.
+6. Run 9: a lantern hides the shard from thieves; alleys only the beam reaches; a bell is the clock.
+Cast thread's roles from these runs: the porter is a Scottish father, and his son is one of two teen thieves (the other
+a Japanese girl whose mother is one of the Fixer's people). Ladi has a card in the cast thread on the thieves.
