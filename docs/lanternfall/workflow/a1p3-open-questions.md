@@ -11,7 +11,7 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
    that's what brings the offspring and burns the quarter.
 5. The caged children were taken from families who hid them; freed, they go home to those doors.
 6. The stolen order describes him by things only home could know (lamplighter, the missing pane).
-7. The courier doesn't name Hesta, so the order can. Rook doesn't go with him; his reasons are your three from 28 Nov (just caged by the order's people, "alone" means leaving her, the deal) plus the dark quarter. On screen he just doesn't move.
+7. The courier doesn't name Hesta, so the order can. Rook doesn't go with him; his reasons are two of your three from 28 Nov (he was just caged by the order's people, and "alone" means leaving the one person who can tell him who's lying) plus the dark quarter. The third, the deal, only exists from Arc 2 Part 1. On screen he just doesn't move.
 8. Solenne lets the courier go because hurting a main-unit man brings Hush down on the burning quarter.
 
 ## New questions
