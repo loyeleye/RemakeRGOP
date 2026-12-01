@@ -54,3 +54,9 @@ vulnerability shown. R32 and R33: the wreck lands, not the city; the fire as a d
 
 ## Ladi's call [L, 1 Dec 11:34 AM card: "Yes, build it"]
 Build v5: the win is driving it off, not banking 12. Brief sent to the build the same minute.
+
+## Why she doesn't help [L, story thread, 11:35 and 11:37 AM]
+Ladi: "Why isn't Solenne helping this time? The player will naturally ask." Then: "Yes, maybe we show that through
+stills." Two stills at the tell [S draft], then back to the map: (1) her gloved hand pulls Fen's hood down while she
+looks back up the road; (2) the yard's glow on the horizon with the other offspring turning toward the road (if she
+lit up, that one would come). No lines. Sent to the cutscene and build threads.
