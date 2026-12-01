@@ -165,3 +165,4 @@ bright one). AWAITING. Next to ask: the offspring trailing them on the road (run
   them... And me. Try again." [my view, sent] Keep the idea; as Rook's thought: "That was her light. She'll find
   whoever has it, and then she'll find me." with "Try again" as the game's prompt, not his words. Reasons: "And
   me." is the trailing-fragment shape banned on his sheet; he doesn't name feelings; no narrator.
+- **[A, FINAL, 4:27 AM, via gameplay]** "I like the story threads version of the retry. Lock it in." Run 8 fail: Rook, thought: "That was her light. She'll find whoever has it, and then she'll find me." "Try again" is the game's retry prompt.
