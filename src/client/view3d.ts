@@ -212,7 +212,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, fen: 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
+export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, fen: 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -320,12 +320,16 @@ function loadTilda() {
   loadFigure("tilda");
 }
 
-/** Hesta at 16 in her trainee kit (the cast thread's flashback figures, 30 Nov), seen only in the flashback's trial: asked for when the hall is dressed. */
+/**
+ * Hesta at 16 in her trainee kit (the cast thread's flashback figures, 30 Nov), in the flashback's trial with her practice
+ * staff in her right hand (hesta16s, the same figure with the staff on a prop bone; Ladi, 1 Dec: "We can do the practice
+ * staff"): asked for when the hall is dressed. hesta16, empty-handed, is kept for her home island and the muster.
+ */
 let hesta16Asked = false;
 function loadHesta16() {
   if (hesta16Asked) return;
   hesta16Asked = true;
-  loadFigure("hesta16");
+  loadFigure("hesta16s");
 }
 
 /** Run 9's villagers are asked for when that run first opens, not with the page: six models nobody else needs. */
