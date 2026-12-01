@@ -65,9 +65,13 @@ exam was about bag-carrying only.
 - **[L, 6:05 PM]** "Actually you were correct, she is facing away from us in the lamp trimming picture." F3 card unchanged; build told to ignore my correction.
 
 ## 1 Dec 2026, 7:57 AM: two guards for the friend twist [L: "Yes add both"]
-Reason: since the revamp the friend sits beside Hesta, has two lines and shows her face, and in Arc 1 Part 3 Solenne
+Reason: since the revamp the friend sits beside Hesta, has three lines and shows her face, and in Arc 1 Part 3 Solenne
 openly knows Hesta ("That bitch- Granny Hesta is still alive?" / "We've met."). The friend is named Solenne at the
 end of Arc 2 Part 2 (Ladi's brainstorm, 28 Nov). Until then:
 1. The 16-year-old friend has a different voice from grown Solenne (a different placeholder and a different final
    voice). They must never share a voice.
 2. Nothing on screen says that holding sunlight stops ageing (rule 4) before the Arc 2 Part 2 flashback.
+Checked 1 Dec 8:00 AM: cast thread, lf-solenne-16 has no persona voice (guard added to its notes). Build thread:
+the friend's three lines use Despina +2 semitones; grown Solenne uses Achernar take t in the build; nothing on
+screen mentions sunlight stopping ageing. OPEN (casting, for Ladi): the sister's placeholder is Kore, so if grown
+Solenne moves to solenne-gem-kore, one of them needs recasting.

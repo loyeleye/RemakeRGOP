@@ -75,3 +75,4 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
   "That bitch is still alive? I mean, your Granny Hesta is still alive?" AWAITING.
 - [L, 7:50 AM] "Take out the your." Line now: "That bitch is still alive? I mean, Granny Hesta is still alive?" Taken as approved with that change.
 - [L, FINAL, 7:54 AM] "That bitch- Granny Hesta is still alive?" (Ladi's own wording). Delivery note: hard stop on "bitch", cold restart.
+24. Casting clash (from the build thread, 8:00 AM): the sister's placeholder voice is Kore. If grown Solenne moves to solenne-gem-kore, the two would share a voice, so one needs recasting. Your call when Solenne's voice is picked.
