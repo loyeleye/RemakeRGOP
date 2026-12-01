@@ -70,3 +70,17 @@ optional run may suggest the right one.
   fire. Every feed and every strike is a bet on how far the hunters are. Rim-crawlers ride the dying braziers' rims.
 - Score as before: at least 2 of 5 braziers alive when the lift rises, or reset; the ones he keeps stay lit in the
   last image.
+
+## The story thread's answer (1 Dec, 8:13 AM; drafts, one critic round; its file optional-runs-parts2-3.md)
+- Story beat: the drinker carries beat 6, Ash. The drinker lidding a safe-light while a family's door goes dark is
+  Ash's image, so Safe-lights is Ash played, and the braziers he keeps are the lit doors in the last image. No line.
+- Optional run: "Zohra's fire", in the sale's days after run 3. A full one ate Zohra's workshop brazier; she asks
+  Rook to open the lantern on her street while Solenne is away with the Fixer. No partner: open to draw it, shut to
+  vanish, strike its back while it feeds, pull the scattered light into her brazier before a second offspring
+  takes it. Opened by Zohra at her door, closed when the sale is ready. My read: it fits; the solo strike works
+  because a full one stops to eat its own scatter's nearest wisp (3 ticks), which is the strike's window.
+- Second nightshade variant, the story's idea, "the follower": it presses against a hooded bright child the way the
+  rim-crawler rides a light's rim; unhooding snuffs it but shows the child to wards and offspring; a pulled lit wisp
+  through it is the slow, safe answer. A lore change (nightshades so far hunt only Rook), so the story thread is
+  asking Ladi. My read: it gives the cage night's children a danger of their own without a meter, which v1's escort
+  lacked.
