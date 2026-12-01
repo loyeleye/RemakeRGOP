@@ -209,3 +209,6 @@ its reflections), then it turns its whole body to the brightest light. She glove
 mouth, no line; Fen's dropped light by the hide must be pulled away. It turns toward the hide on arrival and whenever
 the fire weakens. Rook strikes its back while it feeds; driven off, not killed; the fire left is camp 2's fire.
 Lose: fire out, it turns to the hide, she holds its eye. End: she comes out wordless.
+- 11:37 AM [L "Yes, maybe we show that through stills."]: why she doesn't help is shown, not said. Two stills [D] when
+  the tell begins: (1) her gloved hand hooding Fen, eyes back up the road; (2) the yard's glow on the horizon with the
+  other offspring small against it, turning toward the road. No lines. Sent to gameplay.
