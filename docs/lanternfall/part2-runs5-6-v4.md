@@ -73,3 +73,12 @@ Two real points, both fixed: her pull over water needed a rule (now R35, from La
 lantern" wasn't canon (now "the shuttered lantern"). One citation fixed ("the road is quiet" is Ladi's 4:05 AM card).
 Flagged, kept: her "..." must not read as petty (staged at the dark, not at him). No critic round yet; the change is
 mostly a story beat Ladi asked for.
+
+## Ladi played run 5 (1 Dec 10:53 AM) [L]
+"Run 5 is too hard. Also the water wisp isn't required for you to pull. And she should do the ... When you are closer
+to the brazier with that wisp so you make sure the player notices it."
+- Easier: glass 280, banks 10, four lights at a time [D, from the sim: stand-in 34/40, every 3rd tick 37/40, walker
+  22/40, where 200/12/3 gave 2, 0 and 0; `workflow/bots/` and the scratch sim].
+- Her "..." plays when the first far-bank light he brings home comes within about 5 tiles of the brazier's rim; she
+  still turns to watch from when he takes the long way. Read as: the far light stays optional; skip it and there is
+  no "...".
