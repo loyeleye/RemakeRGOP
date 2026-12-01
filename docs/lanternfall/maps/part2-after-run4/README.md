@@ -81,6 +81,9 @@ x east, y south, the Fixer's door at (0, -3). Each run closes its part off with 
   gaps (the engine's well tile: nobody walks past, but wisps, sight and reach pass, so the beam needs no new rule). The
   lights lie 6 to 8 behind them: inside the beam, and out of a 4-tile pool from every tile he can walk to. The path script
   checks every leg is straight, within 8 and open, and every light is in the beam from its route tile.
+- **Backdrop: two distraction beacons** far outside the city (about 300 tiles out), steady bright points on the horizon,
+  brighter and whiter than any lamp below: one north-east over the wall, in view up the wall lane and the lamp line, one west
+  over the warehouse roofs, in view from the yard. No play on them; they set up Part 3, where the nest sits under one.
 - **Between runs:** the gate (end of run 7) cuts to the Fixer's door for the coin and the gate talk, and run 9 cuts to it for
   the hook, so there are no long walks back.
 - **Light spots** are where lights appear; a banked light comes back at its spot after a pause, as in the built runs, so the

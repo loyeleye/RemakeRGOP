@@ -94,6 +94,23 @@
   "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"
  ],
  "features": {
+  "beacons": [
+   {
+    "at": [
+     260,
+     -300
+    ],
+    "bearing": "north-east, over the wall to the right of the lift's column"
+   },
+   {
+    "at": [
+     -320,
+     -120
+    ],
+    "bearing": "west, low over the warehouse roofs"
+   }
+  ],
+  "beaconsNote": "distraction beacons (Ladi's rule via the gameplay thread): bright points far outside the city, kept lit to draw offspring away. Backdrop only, no play; about 300 tiles out, drawn as steady bright points on the horizon, brighter and whiter than any lamp below. The north-east one is in view up the wall lane (run 7) and the lamp line (run 8); the west one from the warehouse yard (run 9). Part 3's nest sits under one of them",
   "liftColumn": {
    "at": [
     5,
