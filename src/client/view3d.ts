@@ -27,6 +27,8 @@ import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx } from "./wayside-dress.js";
+import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
+import { RUN5 } from "../engine/wayside.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { dressTrial } from "./trial-dress.js";
 import { CAMP } from "../engine/camp.js";
@@ -1856,7 +1858,8 @@ export class World {
     // The landing's planks are one place: the maps thread's landing, sunk so its deck is a low step.
     const deck = new THREE.Group();
     const decks = (shrine.ground ?? []).filter((q) => q.kind !== "terrace");
-    for (const q of shrine.ground ?? []) {
+    // Run 5's road and paving are wayside-ground.ts's (the maps thread's dressing), not flag tiles.
+    for (const q of shrine.id === RUN5.shrine ? [] : (shrine.ground ?? [])) {
       const tile = new THREE.Mesh(new THREE.BoxGeometry(0.98, q.kind === "terrace" ? 0.12 : 0.08, 0.98), q.kind === "terrace" ? flags : planks);
       tile.position.set(this.worldX(b, q.x), q.kind === "terrace" ? 0.06 : 0.04, this.worldZ(b, q.y));
       tile.receiveShadow = true;
@@ -2139,6 +2142,15 @@ export class World {
     island.position.set(shrine.core?.x ?? 0, -0.03, shrine.core?.y ?? 0);
     g.add(island);
     if (shrine.deck) island.visible = false;
+    // Run 5, the wayside fire: open country to the horizon, not a floating island (wayside-ground.ts draws the land, the road and the pieces).
+    const wayside5 = shrine.id === RUN5.shrine;
+    if (wayside5) {
+      island.visible = false;
+      floor.visible = false;
+      const land = new THREE.Group();
+      g.add(land);
+      dressWaysideGround(land, this.low);
+    }
     if (dressed) this.dressSieveIsland(island, this.low ? 128 : 220);
     // The crew's yard (Part 2, runs 3 and 4): the maps thread's ruin, carts and cage (yard-dress.ts).
     if (shrine.id === OFFSPRING.shrine) {
@@ -2308,7 +2320,9 @@ export class World {
     }
     // A place to walk has no parapet and no monoliths: its paths, fence, wash line and bench instead.
     if (th.place || th.dressed) this.addPlace(shrine, b);
-    else {
+    else if (shrine.id === RUN5.shrine) {
+      // Run 5: no parapet or monoliths; the road runs on past the board's edge.
+    } else {
       // A low rounded parapet runs round the edge of the flagstones: the limit of play.
       const curbPts: THREE.Vector3[] = [];
       const curbMat = new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 });
@@ -2365,6 +2379,7 @@ export class World {
         const hs = shrine.house;
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
+        if (t === Tile.Wall && shrine.id === RUN5.shrine) continue; // the waystation's wall, the rubble and the milestone: wayside-ground.ts
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock && propAt.has(`${x},${y}`)) continue;
         // The trial court: its boulders and mirrors are the hall's own pieces (trial-dress.ts).
@@ -2416,7 +2431,8 @@ export class World {
     const c = b.center;
     const cx = this.worldX(b, c.x);
     const cz = this.worldZ(b, c.y);
-    const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
+    // Run 5: the old waystation hearth is the same worn stone as its paving.
+    const daisMat = new THREE.MeshStandardMaterial({ map: shrine.id === RUN5.shrine ? waysideStoneMap() : floorTex, color: shrine.id === RUN5.shrine ? "#cfc5b3" : "#9a8f9c", roughness: 0.85 });
     // A landing's slip (run 9) has no brazier: none of this is seen there.
     const hearth: THREE.Object3D[] = [];
     for (const [r, h] of [[2.4, 0.18], [1.9, 0.36]] as const) {
