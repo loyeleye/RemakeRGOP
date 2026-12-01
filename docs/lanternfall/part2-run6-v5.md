@@ -83,3 +83,8 @@ sheet.) Her multipull [L, 12:03 PM]: "her multipull should grab all visible orbs
 stronger than Hestas double pull and completely trounces Rook." So it takes every awake loose light on the board, near
 and far (the maps thread's always-spawn cluster keeps far ones there), not Fen's carried one; respawns then return on
 their pause.
+
+## Ladi played it (12:27 PM) [L]
+"Yes the gap between her talking and the offspring coming is very long". Asked the build for about 15 ticks from her
+line to its arrival (stills aside): faster walks (2, lead 1.5), the tell during the walk, the sound at the hide, in 2
+ticks later.
