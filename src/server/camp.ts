@@ -45,6 +45,8 @@ export class CampRoom {
   private cookOut: { to: Pt; back: number } | null = null;
   /** The nightshades tapped before the cook was there: her lines wait until she is within 2 tiles of him. */
   private shadesWait = false;
+  /** The tick the lamp hand played her squeezebox, once a night. */
+  private squeezeAt = -1;
   /** The tick of the last tap that doesn't add up (the music's duck). */
   private wrongAt = -1;
   /** Outrider's way to the gate, by the boy (so the boy backs off in front of the player): the tick he may go on, -1 while on his way. */
@@ -351,6 +353,8 @@ export class CampRoom {
       }
       return this.sayAll(n === 0 || !spot.again ? spot.first : spot.again);
     }
+    // The lamp hand's second tap: her squeezebox, once.
+    if (t.key === "lamp" && n === 1 && this.squeezeAt < 0) return void ((this.squeezeAt = this.game.tick), this.broadcast());
     const says = CAMP.says[t.key];
     if (!says) return;
     this.sayAll(n === 0 || !says.again ? says.first : says.again);
@@ -393,7 +397,7 @@ export class CampRoom {
 
   private say(l: CampLine) {
     const draft = l.final ? {} : { draft: true };
-    if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, ...draft });
+    if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, aloud: true, ...draft });
     // "Any of them, about the boy": the nearest of the crew to Rook (not Outrider).
     let id = CAMP.people.find((p) => p.name === l.who) ? ID[CAMP.people.find((p) => p.name === l.who)!.key]! : -1;
     if (l.who === "crew") {
@@ -486,7 +490,7 @@ export class CampRoom {
       kes: 0,
       rival: null,
       note: "",
-      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.goal.text } : {}), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}) },
+      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.goal.text } : {}), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
     };
   }
 

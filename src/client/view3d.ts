@@ -26,6 +26,9 @@ import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
+import { WAYSIDE_LOOK, WaysideFx } from "./wayside-dress.js";
+import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
+import { RUN5 } from "../engine/wayside.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { dressTrial } from "./trial-dress.js";
 import { CAMP } from "../engine/camp.js";
@@ -91,6 +94,8 @@ export interface DrawState {
   camp?: NonNullable<import("../engine/protocol.js").StoryView["camp"]>;
   /** Part 2's run 1: the dark run (the lit circle, his warmth, the nightshades, the end). */
   run1?: NonNullable<import("../engine/protocol.js").StoryView["run1"]>;
+  /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
+  wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
@@ -212,7 +217,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, fen: 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
+export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, fen: 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -320,12 +325,16 @@ function loadTilda() {
   loadFigure("tilda");
 }
 
-/** Hesta at 16 in her trainee kit (the cast thread's flashback figures, 30 Nov), seen only in the flashback's trial: asked for when the hall is dressed. */
+/**
+ * Hesta at 16 in her trainee kit (the cast thread's flashback figures, 30 Nov), in the flashback's trial with her practice
+ * staff in her right hand (hesta16s, the same figure with the staff on a prop bone; Ladi, 1 Dec: "We can do the practice
+ * staff"): asked for when the hall is dressed. hesta16, empty-handed, is kept for her home island and the muster.
+ */
 let hesta16Asked = false;
 function loadHesta16() {
   if (hesta16Asked) return;
   hesta16Asked = true;
-  loadFigure("hesta16");
+  loadFigure("hesta16s");
 }
 
 /** Run 9's villagers are asked for when that run first opens, not with the page: six models nobody else needs. */
@@ -1001,6 +1010,8 @@ interface PlayerRig {
   guild: Guild;
   /** The story character this player is, if they have a model of their own. */
   cast: string | null;
+  /** The stone they sit on at a wayside fire. */
+  seat?: THREE.Mesh;
   /** Hesta's snack bubble: the honey drop, bitten away in time with her snack clip. */
   snack?: THREE.Sprite;
   /** A stone cast in progress: when it began, its glow on her, and its ring running out over the ground. */
@@ -1334,6 +1345,10 @@ function makeSteps(): THREE.Group {
 /** A story character's model, at their height, lit flat-ish: the model's own colours glow a little. */
 /** What a cast member is doing, for their animation. */
 export type CastMove = "idle" | "walk" | "run" | "pull" | "push" | "snack";
+/** The wayside fires' acts (StoryView.wayside.acts), and the clips that stand in for each until the cast's own are in. */
+const WAYSIDE_ACTS: Record<string, string[]> = { sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"] };
+/** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
+const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach"]);
 
 /** One mixer per character: crossfades between its looping clips; push plays once, then back to idle. */
 class CastAnim {
@@ -1345,7 +1360,7 @@ class CastAnim {
     this.mixer = new THREE.AnimationMixer(root);
     for (const c of anims) {
       const a = this.mixer.clipAction(c);
-      if (c.name === "push") {
+      if (c.name === "push" || ONE_SHOTS.has(c.name)) {
         a.setLoop(THREE.LoopOnce, 1);
         a.clampWhenFinished = true;
       }
@@ -1843,7 +1858,8 @@ export class World {
     // The landing's planks are one place: the maps thread's landing, sunk so its deck is a low step.
     const deck = new THREE.Group();
     const decks = (shrine.ground ?? []).filter((q) => q.kind !== "terrace");
-    for (const q of shrine.ground ?? []) {
+    // Run 5's road and paving are wayside-ground.ts's (the maps thread's dressing), not flag tiles.
+    for (const q of shrine.id === RUN5.shrine ? [] : (shrine.ground ?? [])) {
       const tile = new THREE.Mesh(new THREE.BoxGeometry(0.98, q.kind === "terrace" ? 0.12 : 0.08, 0.98), q.kind === "terrace" ? flags : planks);
       tile.position.set(this.worldX(b, q.x), q.kind === "terrace" ? 0.06 : 0.04, this.worldZ(b, q.y));
       tile.receiveShadow = true;
@@ -2126,6 +2142,15 @@ export class World {
     island.position.set(shrine.core?.x ?? 0, -0.03, shrine.core?.y ?? 0);
     g.add(island);
     if (shrine.deck) island.visible = false;
+    // Run 5, the wayside fire: open country to the horizon, not a floating island (wayside-ground.ts draws the land, the road and the pieces).
+    const wayside5 = shrine.id === RUN5.shrine;
+    if (wayside5) {
+      island.visible = false;
+      floor.visible = false;
+      const land = new THREE.Group();
+      g.add(land);
+      dressWaysideGround(land, this.low);
+    }
     if (dressed) this.dressSieveIsland(island, this.low ? 128 : 220);
     // The crew's yard (Part 2, runs 3 and 4): the maps thread's ruin, carts and cage (yard-dress.ts).
     if (shrine.id === OFFSPRING.shrine) {
@@ -2295,7 +2320,9 @@ export class World {
     }
     // A place to walk has no parapet and no monoliths: its paths, fence, wash line and bench instead.
     if (th.place || th.dressed) this.addPlace(shrine, b);
-    else {
+    else if (shrine.id === RUN5.shrine) {
+      // Run 5: no parapet or monoliths; the road runs on past the board's edge.
+    } else {
       // A low rounded parapet runs round the edge of the flagstones: the limit of play.
       const curbPts: THREE.Vector3[] = [];
       const curbMat = new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 });
@@ -2352,6 +2379,7 @@ export class World {
         const hs = shrine.house;
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
+        if (t === Tile.Wall && shrine.id === RUN5.shrine) continue; // the waystation's wall, the rubble and the milestone: wayside-ground.ts
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock && propAt.has(`${x},${y}`)) continue;
         // The trial court: its boulders and mirrors are the hall's own pieces (trial-dress.ts).
@@ -2403,7 +2431,8 @@ export class World {
     const c = b.center;
     const cx = this.worldX(b, c.x);
     const cz = this.worldZ(b, c.y);
-    const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
+    // Run 5: the old waystation hearth is the same worn stone as its paving.
+    const daisMat = new THREE.MeshStandardMaterial({ map: shrine.id === RUN5.shrine ? waysideStoneMap() : floorTex, color: shrine.id === RUN5.shrine ? "#cfc5b3" : "#9a8f9c", roughness: 0.85 });
     // A landing's slip (run 9) has no brazier: none of this is seen there.
     const hearth: THREE.Object3D[] = [];
     for (const [r, h] of [[2.4, 0.18], [1.9, 0.36]] as const) {
@@ -3320,10 +3349,11 @@ export class World {
       this.run1Fx = new Run1Fx(glowSprite);
       this.scene.add(this.run1Fx.all);
     }
-    const D = WRECK_LOOK.dark, full = !!r.end;
-    // The dark: the sky's light down to almost nothing; at the end the ground is lit.
-    this.hemi.intensity = this.dayLight.hemi * (full ? 0.6 : D.hemi);
-    this.sun.intensity = this.dayLight.sun * (full ? 0.5 : D.sun);
+    const D = WRECK_LOOK.dark, full = !!r.end, wy = st.wayside;
+    // The dark: the sky's light down to almost nothing; at the end the ground is lit. On the road it is dusk, going as the glass runs.
+    const sky = wy ? WAYSIDE_LOOK.sky.start + (WAYSIDE_LOOK.sky.end - WAYSIDE_LOOK.sky.start) * (1 - wy.left / wy.of) : 0;
+    this.hemi.intensity = this.dayLight.hemi * (wy ? sky : full ? 0.6 : D.hemi);
+    this.sun.intensity = this.dayLight.sun * (wy ? sky : full ? 0.5 : D.sun);
     const k = r.lit / RUN1.lit.full, on = r.banks > 0 && r.closing === undefined;
     this.brazierLight.intensity = on ? WRECK_LOOK.fire.power * (0.35 + 0.65 * k) : 0;
     this.brazierLight.distance = on ? r.lit + WRECK_LOOK.fire.beyond : 0.01;
@@ -3334,7 +3364,33 @@ export class World {
       if (on) p.fire.scale.set(0.35 + 0.65 * k, 0.2 + 0.8 * k, 0.35 + 0.65 * k);
     }
     const b = st.shrine.board;
-    this.run1Fx.step({ r, time, half: { w: b.width / 2, h: b.height / 2 }, rook: this.players.get(st.me)?.root ?? null });
+    const rookRoot = this.players.get(st.me)?.root ?? null;
+    this.run1Fx.step({ r, time, half: { w: b.width / 2, h: b.height / 2 }, rook: rookRoot });
+    // The road at dusk: the dark over the ground, and his glow as wide as the shard's pool while it is open.
+    if (wy && !this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height)), this.scene.add(this.waysideFx.all);
+    if (!wy && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+    if (wy && this.waysideFx) {
+      const c = b.center, S = WAYSIDE_LOOK.shard;
+      const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
+      this.waysideFx.step({ w: wy, half: { w: b.width / 2, h: b.height / 2 }, wisps, rook: rookRoot ? { x: rookRoot.position.x, z: rookRoot.position.z } : null, t: st.t, time, tick: st.snap.tick });
+      const L = this.run1Fx.rookLight;
+      L.intensity = wy.shard.shown && !r.end ? S.power : 0;
+      L.distance = wy.pool + S.beyond;
+      L.color.set(S.color);
+    }
+  }
+  private waysideFx: WaysideFx | null = null;
+
+  /** A low stone at the fire for whoever sits there (the wayside fires): round, so she can turn her head on it. */
+  private stepSeat(rig: PlayerRig, on: boolean) {
+    if (on && !rig.seat) {
+      const S = WAYSIDE_LOOK.seat, h = S.h * (CAST_SCALE[rig.cast ?? ""] ?? 1);
+      rig.seat = new THREE.Mesh(new THREE.CylinderGeometry(S.r * 0.9, S.r, h, 9), new THREE.MeshStandardMaterial({ color: S.color, roughness: 0.95 }));
+      rig.seat.position.set(0, h / 2, 0);
+      rig.seat.castShadow = rig.seat.receiveShadow = true;
+      rig.root.add(rig.seat);
+    }
+    if (rig.seat) rig.seat.visible = on;
   }
 
   /** The flashback's trial: her glow rises a step per bank (her lantern's halo and a light on the stones round her). */
@@ -4598,7 +4654,11 @@ export class World {
         const snack = rig.cast === "hesta" && lead >= 2 && !st.dying && anim.has("snack");
         // Waving the people aboard: her staff up toward them, the pull pose with no wisp on it.
         const wave = !!look?.wave && !moving;
-        anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
+        // The wayside fires: sitting at the fire, and her one pull over the water (the cast's clips where it has them).
+        const act = st.wayside?.acts?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
+        if (actClip && !moving && p.beam === null) anim.set(actClip as CastMove);
+        else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
+        this.stepSeat(rig, !!st.wayside && (act === "sit" || !!rig.seat?.visible) && st.wayside.saved === undefined);
         anim.update(time);
         rig.root.position.set(wx, 0, wz);
         this.stepSnack(rig, anim.at("snack"));
@@ -4617,7 +4677,9 @@ export class World {
       rig.lantern.material.opacity = small ? 0.55 : 1;
 
       const beam = rig.beam;
-      let target = p.beam !== null ? wispPos.get(p.beam) : undefined;
+      // Her sunlight: a gold beam from her hand to the light she pulls over the water.
+      const sunOn = st.wayside?.sun?.by === p.id ? st.wayside.sun.wisp : null;
+      let target = p.beam !== null ? wispPos.get(p.beam) : sunOn !== null ? wispPos.get(sunOn) : undefined;
       // Stopped at the bank: the beam breaks at the waterline, grey and flickering, short of the wisp.
       const broke = p.beam !== null ? this.stopFx.get(p.beam) : undefined;
       // Torn off his staff by the pull: the same broken beam, short of the wisp, while everything holds.
@@ -4628,7 +4690,7 @@ export class World {
         target = edge.lerp(target, 0.5);
       } else if (broken && target) target = rig.root.position.clone().add(side).lerp(target, 0.45);
       if (target) {
-        const from = rig.root.position.clone().add(side);
+        const from = sunOn !== null ? rig.root.position.clone().add(new THREE.Vector3(0.28, 1.35, 0.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing)) : rig.root.position.clone().add(side);
         const mid = from.clone().add(target).multiplyScalar(0.5);
         const len = from.distanceTo(target);
         beam.visible = true;
@@ -4642,7 +4704,7 @@ export class World {
         beam.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, up, normal));
         const u = (beam.material as THREE.ShaderMaterial).uniforms;
         u.uTime!.value = time;
-        u.uColor!.value.set(p.slipped || broken ? "#777777" : p.mode === "pull" ? flame : "#ff5a5a");
+        u.uColor!.value.set(sunOn !== null ? WAYSIDE_LOOK.sun.color : p.slipped || broken ? "#777777" : p.mode === "pull" ? flame : "#ff5a5a");
         if (broken) beam.visible = Math.sin(time * 47) > -0.2;
         // The tug: his beam on the wisp being dragged away stretches thin and shakes.
         const pl = st.sieve?.pull;
@@ -4650,7 +4712,7 @@ export class World {
           beam.scale.y = 0.45 + 0.12 * Math.sin(time * 31);
           beam.position.addScaledVector(up, Math.sin(time * 53) * 0.07 + Math.sin(time * 23) * 0.04);
         }
-        u.uDash!.value = p.mode === "push" ? 1 : 0;
+        u.uDash!.value = p.mode === "push" && sunOn === null ? 1 : 0;
       } else beam.visible = false;
       // Her second hold (the flashback's trial): a second beam from the same staff.
       const t2 = p.beam2 != null ? wispPos.get(p.beam2) : undefined;
@@ -4694,7 +4756,7 @@ export class World {
     const me = st.snap.players.find((p) => p.id === st.me);
     if (me) {
       // Run 1 pulls only 4 tiles (RUN1.pullReach), so its square is that size, not the usual 10.
-      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? (st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
+      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? (st.wayside ? st.wayside.reach : st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
       const mx = lerp(me.px, me.x);
       const my = lerp(me.py, me.y);
       let x0 = Math.max(1, mx - r);

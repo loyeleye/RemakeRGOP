@@ -175,6 +175,21 @@ export const THEMES: Record<string, Theme> = {
       particles: null, dressed: true, decorate() {},
     };
   },
+  // The wayside fires (Part 2, runs 5 and 6): the crew yard's packed earth under a late-day sky; the run takes the light down with the glass (wayside-dress.ts).
+  get wayside() {
+    const base = THEMES["solenne-yard"]!;
+    return {
+      ...base, name: "The wayside fire", grass: "#6b6a48",
+      sky: { zenith: "#2a3358", sky: "#6c6488", haze: "#e0a070", below: "#3a3450", stars: 0.1 },
+      fog: "#8a7080", clouds: "#d8a888", hemi: ["#f0d8c0", "#5a4a3a", 0.95] as [string, string, number], sun: ["#ffc890", 1.4] as [string, number], exposure: 0.95,
+      // Low broken walls and rubble, not standing stones (the maps thread's wall stubs, rubble and milestone are not modelled yet).
+      wall: "rampart" as const,
+    };
+  },
+  // The culvert (Part 2, run 6): the same road's earth and the next day's late light; its embankment, wall and blocks as low walls.
+  get culvert() {
+    return { ...THEMES.wayside!, name: "The culvert" };
+  },
   // Run 2 on the same camp, gate barred: the same night.
   get "crew-run2"() {
     return { ...THEMES["warm-camp"]!, name: "The crew's brazier" };

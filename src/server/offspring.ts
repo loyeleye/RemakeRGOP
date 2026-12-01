@@ -229,7 +229,10 @@ export class FightRoom {
   begin(run: 3 | 4 = 3) {
     this.end = undefined;
     this.rng = new Rng(this.seed());
-    const O = OFFSPRING, shrine = shrineById(O.shrine);
+    const O = OFFSPRING, home = shrineById(O.shrine), lc = home.board.center, L = O.after.lantern;
+    // Lumi's lantern lies out in the yard's dark corner through both runs: no light comes up within `lanternDark` tiles of it
+    // (the story and maps threads, 1 Dec, gameplay agreeing; his shard can still light it if he walks there).
+    const shrine = { ...home, spawnField: home.spawnField.filter((p) => Math.hypot(p.x - (lc.x + L[0]), p.y - (lc.y + L[1])) > O.lanternDark) };
     const roster = [
       { id: YOU, guild: 0 as Guild, name: ROOK },
       { id: SOL_ID, guild: 0 as Guild, name: SOLENNE },

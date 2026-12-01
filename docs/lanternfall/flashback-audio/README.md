@@ -15,9 +15,9 @@ The shared project folder lost writes on 30 Nov, so this folder is the durable c
 |---|---|
 | The girl (Hesta at 16) | Zephyr, an unpicked Nell tryout. Not adult Hesta's Gacrux, so she is not recognised before "Hesta." |
 | The sister | Kore, an unpicked Mabry tryout |
-| The friend | Despina, an unpicked Tilda tryout, raised 2 (recast 30 Nov: Ladi wants a different child voice from Solenne; tryouts later) |
-| Trainee N1 (Brin) | Puck, an unpicked Fen tryout |
-| Trainee N4 (Odile) | Leda, an unpicked Lumi tryout |
+| The friend | Despina, an unpicked Tilda tryout (a child's reading), raised 2 semitones; recast 30 Nov after Ladi heard Solenne in the first pick. Never grown Solenne's voice (Ladi's casting guard, 1 Dec) |
+| Trainee (Brin) | Puck, an unpicked Fen tryout |
+| Trainee Four (Odile) | Leda, an unpicked Lumi tryout |
 | A third friend | Iapetus, an unpicked Rook tryout, raised 2 semitones |
 | A woman in the crowd | Pulcherrima, an unpicked Maudie tryout |
 | An elder of Dawn, First elder | Enceladus, an unpicked ferryman tryout, lowered 1 |

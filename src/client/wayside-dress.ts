@@ -1,0 +1,181 @@
+// The wayside fires (Part 2, runs 5 and 6): the dusk over the board. One plane just above the ground and the road's flags,
+// darkened by a shader wherever the day's last light has gone (the maps thread's duskDist against the
+// glass's half-width), with soft edges, and lit again round his open shard, the fire's circle and each
+// loose light that is awake. World units are tiles, the origin at the brazier, x east and z south.
+// The nightshades, his glow and the fire are run 1's (wreck-dress.ts and view3d's stepRun1). In run 6 the dark
+// is only the culvert's corners, and the offspring walks in: the fight's model (offspring-dress.ts), its own clips.
+
+import * as THREE from "three";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import type { StoryView } from "../engine/protocol.js";
+import { offspringModel } from "./offspring-dress.js";
+
+type Wayside = NonNullable<StoryView["wayside"]>;
+
+/** The look's numbers (the build's): how dark the dark is, how soft its edge, and the sky's light from the start of the glass to its end. */
+export const WAYSIDE_LOOK = {
+  dark: { color: "#05060c", alpha: 0.86, soft: 1.2 },
+  /** The scene's light: this share of the theme's at the start of the glass, and at its end. */
+  sky: { start: 0.95, end: 0.22 },
+  /** His glow with the shard open: about the pool's reach; covered, none. */
+  shard: { power: 3.2, color: "#ffe2b0", h: 1.6, beyond: 1.5 },
+  /** Run 6, her sunlight: the gold of her beam over the water. */
+  sun: { color: "#ffc23a" },
+  /** The low stone they sit on at the fire: thigh height at Rook's scale, and its radius. */
+  seat: { h: 0.5, r: 0.38, color: "#6d6457" },
+};
+
+const MAX_LIGHTS = 8;
+const MAX_ZONES = 4;
+
+export class WaysideFx {
+  readonly all = new THREE.Group();
+  private mat: THREE.ShaderMaterial;
+  private lights = Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector3(0, 0, -1));
+  private zones = Array.from({ length: MAX_ZONES }, () => new THREE.Vector4(0, 0, -1, -1));
+  /** Run 6: the offspring (the fight's model from the yard's pack, or a placeholder until it is in), and the clip it plays. */
+  private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean } | null = null;
+  private last = 0;
+
+  constructor(w: number, h: number) {
+    const L = WAYSIDE_LOOK.dark;
+    this.mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uHalf: { value: 24 },
+        uRoad: { value: new THREE.Vector3(-6, 1.8, 1.2) },
+        uRim: { value: 1.5 },
+        uSoft: { value: L.soft },
+        uColor: { value: new THREE.Color(L.color) },
+        uAlpha: { value: L.alpha },
+        uLights: { value: this.lights },
+        uZoneMode: { value: 0 },
+        uZones: { value: this.zones },
+      },
+      vertexShader: `varying vec2 vB; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vB = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `
+        uniform float uHalf; uniform vec3 uRoad; uniform float uRim; uniform float uSoft; uniform vec3 uColor; uniform float uAlpha;
+        uniform vec3 uLights[${MAX_LIGHTS}];
+        uniform float uZoneMode; uniform vec4 uZones[${MAX_ZONES}];
+        varying vec2 vB;
+        void main() {
+          float dark;
+          if (uZoneMode > 0.5) {
+            // Run 6: dark only in the culvert's dark corners, with soft edges.
+            dark = 0.0;
+            for (int i = 0; i < ${MAX_ZONES}; i++) {
+              vec4 z = uZones[i];
+              if (z.z < z.x) continue;
+              vec2 c = (z.xy + z.zw) * 0.5, h = (z.zw - z.xy) * 0.5 + 0.5;
+              float sd = length(max(abs(vB - c) - h, 0.0));
+              dark = max(dark, 1.0 - smoothstep(0.0, uSoft * 1.5, sd));
+            }
+          } else {
+            float cl = uRoad.x + uRoad.y * sin((vB.y + 16.0) / 32.0 * 3.14159265 * uRoad.z);
+            float d = min(abs(vB.x - cl), length(vB) - uRim);
+            dark = smoothstep(uHalf - uSoft * 0.5, uHalf + uSoft, d);
+          }
+          for (int i = 0; i < ${MAX_LIGHTS}; i++) {
+            vec3 L = uLights[i];
+            if (L.z <= 0.0) continue;
+            dark *= smoothstep(L.z - uSoft * 0.6, L.z + uSoft * 0.8, length(vB - L.xy));
+          }
+          gl_FragColor = vec4(uColor, uAlpha * dark);
+        }`,
+    });
+    // Wide enough to cover the board and a margin past it, so the dark has no hard edge at the board's own.
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, h + 30), this.mat);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = 0.14;
+    plane.renderOrder = 2;
+    this.all.add(plane);
+  }
+
+  /** Each frame: the dusk's half-width and the light pools (board tiles, the brazier at the board's centre). */
+  step(o: { w: Wayside; half: { w: number; h: number }; wisps: { x: number; y: number }[]; rook: { x: number; z: number } | null; t: number; time: number; tick: number }) {
+    const { w } = o, u = this.mat.uniforms;
+    u.uHalf!.value = w.see ? 99 : w.half;
+    (u.uRoad!.value as THREE.Vector3).set(w.road.at, w.road.amp, w.road.turns);
+    u.uRim!.value = w.rim;
+    u.uZoneMode!.value = w.zones && !w.see ? 1 : 0;
+    this.zones.forEach((z, i) => {
+      const q = w.zones?.[i];
+      if (q) z.set(q[0], q[1], q[2], q[3]);
+      else z.set(0, 0, -1, -1);
+    });
+    this.stepIt(o);
+    // The board's centre tile sits at world (0.5, 0.5) from its corner; the brazier is the origin of the dusk's own frame.
+    let n = 0;
+    const put = (x: number, y: number, r: number) => n < MAX_LIGHTS && this.lights[n++]!.set(x, y, r);
+    if (o.rook && w.shard.shown) put(o.rook.x, o.rook.z, w.pool);
+    if (w.fire > 0) put(0, 0, w.fire + 0.5);
+    for (const p of o.wisps) put(p.x, p.y, w.glow);
+    for (; n < MAX_LIGHTS; n++) this.lights[n]!.set(0, 0, -1);
+  }
+
+  /** The offspring: from where it was drawn to where it is now over each tick, turned the way it goes; walking, or eating where it stands. */
+  private stepIt(o: { w: Wayside; half: { w: number; h: number }; t: number; time: number; tick: number }) {
+    const f = o.w.it, dt = Math.min(0.1, Math.max(0, o.time - this.last));
+    this.last = o.time;
+    if (!f) {
+      if (this.it) this.it.root.visible = false;
+      return;
+    }
+    if (!this.it) this.it = this.makeIt(f.size);
+    const it = this.it, W = (x: number) => x + 0.5 - o.half.w, Z = (y: number) => y + 0.5 - o.half.h;
+    if (o.tick !== it.seen) {
+      it.from = it.seen < 0 ? { x: f.x, y: f.y, face: f.face } : { ...it.to };
+      it.to = { x: f.x, y: f.y, face: f.face };
+      it.seen = o.tick;
+    }
+    const k = Math.max(0, Math.min(1, o.t));
+    let df = it.to.face - it.from.face;
+    while (df > Math.PI) df -= 2 * Math.PI;
+    while (df < -Math.PI) df += 2 * Math.PI;
+    it.root.visible = true;
+    it.root.position.set(W(it.from.x + (it.to.x - it.from.x) * k), 0, Z(it.from.y + (it.to.y - it.from.y) * k));
+    // The model faces +Z; its heading is atan2(dy, dx) on the board (x east, y south).
+    it.root.rotation.y = Math.PI / 2 - (it.from.face + df * k);
+    const moving = Math.hypot(it.to.x - it.from.x, it.to.y - it.from.y) > 0.05;
+    const want = f.eating ? "feed" : moving ? "walk" : "idle";
+    if (it.mixer && want !== it.now) {
+      const next = it.acts.get(want) ?? it.acts.get("idle");
+      if (next) {
+        it.acts.get(it.now)?.fadeOut(0.2);
+        next.reset().fadeIn(0.2).play();
+        it.now = want;
+      }
+    }
+    it.mixer?.update(dt);
+  }
+
+  private makeIt(size: number) {
+    const root = new THREE.Group();
+    // Until the model is in: a dark, low body with one pale eye on its front edge.
+    const body = new THREE.Mesh(new THREE.BoxGeometry(size * 0.9, 1.1, size * 0.9), new THREE.MeshStandardMaterial({ color: "#14121a", roughness: 0.9 }));
+    body.position.y = 0.9;
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), new THREE.MeshStandardMaterial({ color: "#e8e4d8", emissive: "#a8a490", emissiveIntensity: 0.6 }));
+    eye.position.set(0, 1.4, size * 0.45);
+    root.add(body, eye);
+    this.all.add(root);
+    const it = { root, mixer: null as THREE.AnimationMixer | null, acts: new Map<string, THREE.AnimationAction>(), now: "", from: { x: 0, y: 0, face: 0 }, to: { x: 0, y: 0, face: 0 }, seen: -1, real: false };
+    void offspringModel().then((m) => {
+      if (!m || !root.parent) return;
+      const o = cloneSkinned(m.scene);
+      o.scale.setScalar(size / 3.38);
+      root.remove(body, eye);
+      root.add(o);
+      it.mixer = new THREE.AnimationMixer(o);
+      for (const c of m.clips) it.acts.set(c.name, it.mixer.clipAction(c));
+      it.real = true;
+    });
+    return it;
+  }
+
+  dispose() {
+    this.all.removeFromParent();
+    this.all.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
+    this.mat.dispose();
+  }
+}

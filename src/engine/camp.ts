@@ -97,12 +97,14 @@ export const CAMP = {
     cook: { first: [D(CREW.cook, "Seconds? You fell a long way for stew."), F("Rook", "I'll eat, and I'll watch their hands while I do.")], again: [D(CREW.cook, "Seconds? You fell a long way for stew.")] },
     lantern: { first: [D(CREW.lantern, "Nice work, this. Sky-made."), F("Rook", "He weighed that like a man who means to sell it.")], again: [D(CREW.lantern, "Easy. I'm only looking.")] },
     gate: { first: [D(CREW.gate, "Gate's open if you fancy it. They don't come past the lamps. Mostly.")] },
+    // A second tap: her squeezebox, a few unresolved chords, once (client/part2-sfx.ts; the story thread's draft, Ladi's yes on
+    // the gameplay thread's card, 30 Nov 1:10 PM). She stops when she sees him looking. Not the crew's tune.
     lamp: { first: [F(CREW.lamp, "Never met a sky man before. Is it true you lot eat every day?")] },
     // The boy has no line; on a later tap one of the crew speaks for him.
     boy: { first: [D("Rook", "He's not theirs.")], again: [D("crew", "Don't mind our lad. He doesn't talk much.")] },
   } as Record<string, { first: CampLine[]; again?: CampLine[] }>,
   /** At the nightshades: the cook's two lines once, then Rook's thought on a later tap. */
-  shadesSay: { first: [D(CREW.cook, "Those? Nightshades. Been stood there since we lit up, the same four. Or five, I lose count."), D(CREW.cook, "They want whoever's got no light in him. Come away from the edge, your stew's going cold.")], again: [D("Rook", "They stop where the light stops.")] },
+  shadesSay: { first: [D(CREW.cook, "Those? Nightshades. Been stood there since we lit up, same as every night."), D(CREW.cook, "They want whoever's got no light in him. Come away from the edge, your stew's going cold.")], again: [D("Rook", "They stop where the light stops.")] },
   /** Seven nightshades where the light stops (the maps thread's spots): three down the road past the gate, two past the north wall, one each past the east and west walls. */
   shades: [[-1, 12.7], [2.5, 12.5], [-4.5, 12.2], [-4, -12.6], [4, -12.8], [15.6, -2], [-15.6, 1]] as [number, number][],
   /** The ones past the gate, which can be walked up to (the first three). The hush is heard from these only, so the gate is where it is loudest. */

@@ -70,6 +70,8 @@ export interface StoryLine {
   draft?: boolean;
   /** A thought, not said aloud: a thought bubble over its player, never voiced (Rook in run 7, Ladi 25 Nov). */
   thought?: boolean;
+  /** A thought said aloud all the same, in the speaker's voice, where it has a clip (Rook's in Part 2, Ladi 30 Nov). */
+  aloud?: boolean;
   /** Its voice may start while another is still speaking (Nell and Sefa's "Granny!" as Hesta lands). */
   over?: boolean;
 }
@@ -306,7 +308,18 @@ export interface StoryView {
    * last tap is made (the page goes on).
    */
   /** Part 2's run 1, the dark run: banks of how many, the lit circle (tiles), his warmth of three, whether he stands in the dark, the nightshades (board tiles, and whether each has hold of him), the nearest one (tiles), the last snuff and mark lost (ticks), the dark closing over him (tick), how many rounds lost, where the lantern lies, and the end (the lamps' places as they come; done hands on). */
-  run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
+  /**
+   * Part 2's runs 5 and 6, the wayside fires (server/wayside.ts; drawn with run 1's dark and nightshades): the glass (ticks
+   * left of how many), the dusk's half-width and the road it shrinks to, the shard (open or covered), his pool and pull
+   * reach, the fire's own circle, a loose light's glow, the lights asleep in the dark, who faces where, the one warning
+   * (tick) and the bell over the last stretch, why the round went, the debug menu's see-through, and where he stands.
+   */
+  wayside?: { run: 5 | 6; left: number; of: number; half: number; road: { at: number; amp: number; turns: number }; rim: number; shard: { shown: boolean; glow: number; of: number }; pool: number; reach: number; fire: number; glow: number; asleep: number[]; looks: { id: number; x: number; y: number }[]; warned?: number; bell: { last: number; every: number }; why?: "glass" | "warmth" | "rook" | "fen"; see?: true; me: { x: number; y: number };
+    /** Run 6: the culvert's dark zones (tiles from the brazier; the dusk's half-width is -1 then), where the offspring was heard (tick, board tile), the offspring (board tiles; what it is after: a wisp's id, rook, fen or brazier), the light the boy carries, and her save (tick). */
+    zones?: [number, number, number, number][]; heard?: { tick: number; x: number; y: number }; it?: { x: number; y: number; face: number; size: number; after: string | null; eating?: true }; carry?: number; saved?: number;
+    /** What the two at the fire are doing, for their clips (sit; run 6's stand, sunpull, glove, stare, reach), and her one pull over the water: the light she has, while it flies. */
+    acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number } };
+  run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
   trial?: { filled: number; rows: number[]; her: number; need: number; left: number; of: number; turned: number; bell?: number; turning?: true; done?: true };
@@ -315,7 +328,9 @@ export interface StoryView {
     /** How far Rook stands from the cook's fire and the nearest nightshade (tiles), for the loops. */
     hear?: { fire: number; shade: number };
     /** The tick of the last tap that doesn't add up, for the music. */
-    wrong?: number };
+    wrong?: number;
+    /** The tick the lamp hand played her squeezebox (a second tap on her, once a night). */
+    squeeze?: number };
   pond?: { lantern: { x: number; y: number }; leaving?: boolean; walk?: number; light?: "afternoon" | "morning" | "sunset" | "night" | "dusk"; looks?: { id: number; x: number; y: number }[]; kitchen?: number;
     /** Part 1's chain: the walk's last tap was made, and the page goes on. */
     done?: boolean;

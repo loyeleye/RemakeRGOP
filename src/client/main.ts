@@ -24,11 +24,15 @@ import { CampRoom } from "../server/camp.js";
 import { Run2Room } from "../server/run2.js";
 import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
+import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
+import { RUN5, RUN6 } from "../engine/wayside.js";
+import { initWaysideDebug } from "./wayside-debug.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
-import { campSfx, p2Air, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, run2Music, sceneMusic, sceneRelease, sceneStop } from "./part2-music.js";
+import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
+import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop } from "./part2-music.js";
+import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
 import { loadOpt, loadProgress, reach, resetOpts, resetProgress, saveOpt } from "./progress.js";
@@ -54,7 +58,7 @@ import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
 import { fightMusic, fightMusicDuck } from "./fight-music.js";
-import { offspringSfx } from "./offspring-sfx.js";
+import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
 import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
 
@@ -168,7 +172,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | TrialRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | WaysideRoom | TrialRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -184,6 +188,32 @@ function run1Room() {
   const r = new Run1Room();
   r.chain = chainAt >= 0 && chainBack === null;
   (window as unknown as { lfRun1Room: Run1Room }).lfRun1Room = r;
+  return r;
+}
+
+/**
+ * Part 2's runs 5 and 6, the wayside fires: in the chain, each end goes on to its camp. ?p2=key:val overrides RUN5 or
+ * RUN6, whichever is starting (dots for nested keys; run5.key and run6.key name one), as the gameplay thread's brief
+ * asks; ?p2=auto:1 lets the stand-in bot play him.
+ */
+function waysideRoom(run: 5 | 6) {
+  const r = run === 6 ? new Run6Room() : new Run5Room();
+  r.chain = chainAt >= 0 && chainBack === null;
+  for (const part of (new URLSearchParams(location.search).get("p2") ?? "").split(",").filter(Boolean)) {
+    const [k0 = "", v] = part.split(":");
+    const named = /^run(\d)\./.exec(k0);
+    if (named && Number(named[1]) !== run) continue;
+    const k = named ? k0.slice(named[0].length) : k0;
+    if (k === "auto") {
+      r.auto = v === "1";
+      continue;
+    }
+    const path = k.split("."), last = path.pop()!;
+    let at = (run === 6 ? RUN6 : RUN5) as unknown as Record<string, unknown>;
+    for (const step of path) at = (at?.[step] ?? {}) as Record<string, unknown>;
+    if (typeof at[last] === "number" && Number.isFinite(Number(v))) at[last] = Number(v);
+  }
+  (window as unknown as { lfWaysideRoom: WaysideRoom }).lfWaysideRoom = r;
   return r;
 }
 
@@ -356,12 +386,12 @@ function noteOpt() {
 }
 
 /** A story run runs in the page too, like Practice: run 1 (the Grand Kindling), run 2 (Lumi's lesson) or run 3 (Granny's game). */
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "trialc" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "trialc" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -525,7 +555,7 @@ function sayLine(l: StoryLine, released = false) {
   // Hesta's "Now" is a cue to act: late is worse than none, so it cuts in over whoever is talking.
   const cue = l.who === "Hesta" && l.wisp != null;
   if (cue && !l.quiet && sound.hasClip(l.who, l.text)) sound.dropVoices();
-  if (!l.quiet && !l.thought) sound.speak(l.who, l.text, cue, !!l.over, cue ? 0 : undefined);
+  if (!l.quiet && (!l.thought || l.aloud)) sound.speak(l.who, l.text, cue, !!l.over, cue ? 0 : undefined);
   if (!anchored) placeBarks(performance.now());
 }
 
@@ -677,6 +707,8 @@ function nextTalk() {
       if (typing !== t) return;
       t.at = performance.now();
       if (l.who && !l.quiet) sound.speak(l.who, l.text);
+      // The trial's call of the places, when she came first: the hall cheers under "First".
+      if (l.text === TRIAL.scores.text) window.setTimeout(() => room?.story?.trial && fbOnce("hall-cheer"), TRIAL.scores.first * 1000);
       typeOn();
     }),
   );
@@ -756,6 +788,7 @@ function leave(keepUrl = false) {
   renderTrial(undefined);
   if (!keepUrl) {
     sceneStop(0.6);
+    fbBedOff(0.3);
     // Back to the menu: Part 1's chain is left (its place is kept).
     chainAt = -1;
     chainBack = null;
@@ -1171,8 +1204,10 @@ function storyPhaseSound(was: string | undefined) {
 /** The trial: the bell once, when it rings. */
 let trialBell = -1;
 function trialSound(t: NonNullable<StoryView["trial"]>) {
-  // The bell over the music, and the music going out under it.
-  if (t.bell !== undefined && t.bell !== trialBell) (trialBell = t.bell), sound.greatBell(0.55), sceneStop(1.2);
+  // The bell over the music, and the music going out under it (the hall's cheer comes with the examiner's call, nextTalk).
+  if (t.bell !== undefined && t.bell !== trialBell) {
+    (trialBell = t.bell), sound.greatBell(0.55), sceneStop(1.2);
+  }
 }
 
 /**
@@ -1198,6 +1233,9 @@ function renderTrial(t: StoryView["trial"] | undefined) {
     el.innerHTML = `<div class="glass"><div class="sand top"></div><div class="sand bottom"></div></div><ol class="board"></ol>`;
     // Inside the play screen, so it goes with it (Ladi, 30 Nov: the tally stayed up after the run).
     $("walk-goal").before(el);
+    // The examiner's call after the bell, and the hall's cheer, fetched now.
+    sound.preloadClip(TRIAL.scores.who, TRIAL.scores.text);
+    fbSfxLoad();
   }
   el.style.setProperty("--sand", String(t.left / Math.max(1, t.of)));
   el.classList.toggle("turning", !!t.turning);
@@ -1246,6 +1284,25 @@ function chalkHand(board: HTMLElement) {
   board.appendChild(img);
 }
 
+/** The wayside fires: one far bell as the warning, and the bell again and again over the glass's last stretch only (the gameplay thread: a repeating sound is the emergency). */
+let waysideWarned = -1;
+function waysideBell(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>, tick: number) {
+  if (w.warned !== undefined && w.warned !== waysideWarned) (waysideWarned = w.warned), sound.greatBell(0.3);
+  if (w.warned === undefined) waysideWarned = -1;
+  if (w.left > 0 && w.left <= w.bell.last && w.left % w.bell.every === 0 && tick !== waysideBellAt) (waysideBellAt = tick), sound.greatBell(0.6);
+}
+let waysideBellAt = -1;
+/** Run 6: the offspring heard at its exit (once), and its eating. */
+let waysideHeard = -1;
+let waysideEating = false;
+function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>) {
+  if (w.heard && w.heard.tick !== waysideHeard) (waysideHeard = w.heard.tick), playFightSound("wake");
+  if (!w.heard) waysideHeard = -1;
+  const eating = !!w.it?.eating;
+  if (eating && !waysideEating) playFightSound(w.it?.after === "brazier" ? "drink" : "eat");
+  waysideEating = eating;
+}
+
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
@@ -1261,7 +1318,7 @@ function storyTickSound(s: GameSnapshot) {
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // Run 1: no music, no bell; only the wreck and what moves on it.
-  else if (st.run1) run1Sfx(st.run1);
+  else if (st.run1) run1Sfx(st.run1), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
   else if (room!.phase === "playing" && musicFor !== st.movement) {
     musicFor = st.movement;
     sound.playMusic(st.movement); // starts on a tick, so the beat lines up with the 600 ms steps
@@ -1719,7 +1776,9 @@ function renderHud() {
     // Part 2's run 2 has no clock either: its row of pips counts.
     if (story.pond || story.camp || story.run2 || story.run1 || story.trial) {
       $("score-0").hidden = true;
-      $("ticks").textContent = story.title;
+      // The wayside fires have a glass: what is left of it, in seconds.
+      const wy = story.wayside;
+      $("ticks").textContent = wy ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : story.title;
       return renderPad(s);
     }
     // The dying brazier: nothing to count and no clock.
@@ -1810,7 +1869,7 @@ function renderPad(s: GameSnapshot | null) {
   // Part 2's camp walk: nothing to pull, and he does not run (his slower, watchful walk): only the stick.
   document.body.classList.toggle("camp-walk", !!room?.story?.camp);
   // Part 2, run 4: the one show/hide button for the shard.
-  const sh = room?.story?.fight?.shard;
+  const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard;
   $("shard").hidden = !sh;
   if (sh) {
     // The key on the button, on a keyboard (Space; H as well).
@@ -2087,7 +2146,7 @@ window.addEventListener("keydown", (e) => {
   if (k === "`") return void (toggleDebug(), e.preventDefault());
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
-  else if ((k === "h" || k === " ") && room.story?.fight?.shard) shardToggle();
+  else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside)) shardToggle();
   else if (k === "q") act({ toggleMode: true });
   else if (k === "r") act({ toggleRun: true });
   else if (k === " " || k === "s") act({ action: { kind: "idle" } });
@@ -2107,7 +2166,7 @@ window.addEventListener("keydown", (e) => {
 $("mode").onclick = () => act({ toggleMode: true });
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
-  if (room?.phase !== "playing" || !room.story?.fight?.shard) return;
+  if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside)) return;
   link?.send({ t: "fight", shard: true });
 }
 $("shard").onclick = shardToggle;
@@ -2334,13 +2393,16 @@ function playPiece(i: number) {
   renderPart1();
   $("chain-card").hidden = true;
   if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 && PASTS[p.id] ? pastScene(p) : chainCard(p);
+  // The camp walk: the first night's wary loop carries on under it.
+  if (p.kind === "walk" && p.camp) sceneMusic("wary");
   if (p.kind === "walk") return p.camp ? connectStory(playerName(), "camp") : connectStory(playerName(), "pond", p.walk);
   // Part 2's runs 3 and 4: the fight, from that run.
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
   if (p.run2) return connectStory(playerName(), "run2c");
   // The flashback's trial has its own music, from the start until the bell (trialSound).
-  if (p.trial) return sceneMusic("fbTrial"), connectStory(playerName(), "trialc");
+  if (p.trial) return sceneMusic("fbTrial"), scenePreload("fbB"), connectStory(playerName(), "trialc");
   if (p.run1) return connectStory(playerName(), "run1c");
+  if (p.wayside) return connectStory(playerName(), p.wayside === 6 ? "run6c" : "run5c");
   connectStory(playerName(), p.run!);
 }
 
@@ -2471,6 +2533,11 @@ function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?:
   el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
   el.classList.add("on");
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
+  // The scene's music dips under a voiced line.
+  if (!quiet && line.who.some((w) => sound.hasClip(w, line.text))) {
+    const sec = (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 1.5) + 0.2;
+    sceneDuck(sec), fbDuck(sec);
+  }
 }
 
 /**
@@ -2650,6 +2717,13 @@ function heldScene(p: Piece) {
   el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>${esc(H.tag)}</span></div><p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
   // An empty slot is a black frame (Part 2's wake, until its first pictures are locked).
   const pics = H.pictures.map((m) => (m.slot ? storyCard(m.slot, "pic") : Object.assign(document.createElement("div"), { className: "card pic black" })));
+  // A living still: a light layer over the picture, screen-blended, its opacity pulsing and turning a little about its centre.
+  H.pictures.forEach((m, i) => {
+    if (!m.live) return;
+    const L = m.live, layer = storyCard(L.layer, "glow live");
+    layer.style.cssText += `;transform-origin:${L.at[0] * 100}% ${L.at[1] * 100}%;--live-sec:${L.sec}s;--live-low:${L.low};--live-deg:${L.deg}deg`;
+    pics[i]!.appendChild(layer);
+  });
   el.prepend(...pics);
   document.body.appendChild(el);
   const timers: number[] = [];
@@ -2686,7 +2760,9 @@ function heldScene(p: Piece) {
     if (m.hush) sound.fallsBedOff();
     // The air: held up at each picture (so it starts once the pack is in), cut dead on the hush.
     if (H.bed === "air") (m.hush ? (airDone = true) : 0, here() && p2Air(!airDone));
-    if (H.pictures.some((q) => q.sfx) || H.bed === "air") p2SfxLoad();
+    if (H.pictures.some((q) => q.sfx) || H.bed === "air" || H.bed === "fire") p2SfxLoad();
+    // The fire: held up at each picture too (so it starts once the pack is in).
+    if (H.bed === "fire" && here()) p2Fire(true);
     if (m.sfx) {
       const n = m.sfx.name;
       at(m.sfx.at, () => here() && p2Once(n));
@@ -2694,11 +2770,15 @@ function heldScene(p: Piece) {
     shake(i);
   };
   if (H.bed === "falls") sound.fallsBed();
+  // The first night, before the tune is ever heard: the low note very quiet under the fire.
+  if (H.bed === "fire" && !H.tune) heldLow(true);
+  // Its voiced lines, fetched now so each is ready when it comes.
+  for (const m of H.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
   // Part 2's crew tune (H.tune): carried on from the last piece if it was playing there.
   if (H.tune === "under") sceneMusic("camp");
   if (H.tune === "out") sceneMusic("camp"), at(H.fade, () => here() && sceneStop(1.5));
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), show(0))));
-  let t = H.fade + H.lead;
+  let t = H.fade + H.lead, first = 0;
   H.pictures.forEach((m, i) => {
     if (i > 0) at(t, () => show(i));
     t += i > 0 && !m.cut ? m.fade ?? H.fade : 0;
@@ -2711,13 +2791,18 @@ function heldScene(p: Piece) {
       t += H.gap + len;
     }
     t += m.hold;
+    if (i === 0) first = t;
   });
-  // The crew arriving playing their tune (1e): from quiet, up to the camp walk's level as the scene goes.
-  if (H.tune === "rise") sceneMusic("camp", { rise: t });
+  // The crew's tune heard for the first time (1-2e): from quiet, up to the camp walk's level over the first picture.
+  // The wary loop going out over the same picture.
+  if (H.tune === "rise") sceneMusic("camp", { rise: first, xfade: first });
+  // The first night's wary loop (1e, 1-2a): in from quiet over the first picture, or carried on.
+  if (H.wary) sceneMusic("wary", H.wary === "rise" ? { rise: first } : {});
   at(t, () => el.classList.add("out"));
   at(t + H.fade, () => {
     sound.fallsBedOff(1);
     if (H.bed === "air") p2Air(false);
+    if (H.bed === "fire") p2Fire(false), heldLow(false);
     if (!here()) return el.remove();
     window.clearTimeout(shaking);
     // The end of Part 1: its name on the black, then the menu.
@@ -2738,6 +2823,7 @@ function heldScene(p: Piece) {
     timers.forEach((x) => clearTimeout(x));
     sound.fallsBedOff(0.3);
     if (H.bed === "air") p2Air(false);
+    if (H.bed === "fire") p2Fire(false), heldLow(false);
     el.remove();
     leave();
   };
@@ -2787,23 +2873,48 @@ function pastScene(p: Piece) {
   const here = () => chainAt === chainIdx(p.id);
   const caption = el.querySelector<HTMLElement>(".creed")!;
   requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
-  // The placeholder "past" tune under it (the gameplay thread's, 30 Nov).
-  if (F.tune) sceneMusic(F.tune.name, { from: F.tune.from });
-  let t = F.fade;
+  // Its voiced lines and its sounds fetched now, so each is ready when it comes.
+  for (const m of F.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
+  fbSfxLoad();
+  let t = F.fade, cutAt: number | undefined;
   F.pictures.forEach((m, i) => {
-    if (i > 0) at(t, () => (pics[i - 1]!.classList.remove("on"), pics[i]!.classList.add("on")));
-    if (i > 0) t += F.fade;
+    // A cut (m.cut): no cross-fade, the last picture gone at once.
+    const swap = () => {
+      if (m.cut) for (const x of [pics[i - 1]!, pics[i]!]) x.style.transition = "none";
+      else for (const x of [pics[i - 1]!, pics[i]!]) x.style.transitionDuration = `${m.fade ?? F.fade}s`;
+      pics[i - 1]!.classList.remove("on");
+      pics[i]!.classList.add("on");
+    };
+    const from = i > 0 ? t : 0;
+    if (i > 0) at(t, swap);
+    // Its bed comes in with it (the last one going), and its one-shots from when it starts to come in (client/fb-sfx.ts).
+    if (!(m.cut && !m.bed)) at(from, () => here() && fbBed(m.bed ?? null));
+    for (const h of m.hits ?? []) at(from + h.at, () => here() && fbOnce(h.name));
+    if (i > 0 && !m.cut) t += m.fade ?? F.fade;
+    t += m.lead ?? 0;
     for (const line of m.lines ?? []) {
-      // Voiced once its clip is in (gameplay/voice/final/part2/); until then, silent.
-      const len = Math.max(F.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
-      at(t + F.gap, () => (F.tune?.cut === line.text && here() && sceneStop(0.02), sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text)))));
+      // Voiced once its clip is in; until then, silent. On the tune's cut line the tune and the bed stop dead.
+      const len = line.len ?? Math.max(F.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
+      const cut = F.tune?.cut === line.text;
+      if (cut) cutAt = t + F.gap;
+      at(t + F.gap, () => {
+        if (cut && here()) sceneStop(0.02), fbBedOff(0);
+        if (line.hit && here()) fbOnce(line.hit);
+        sceneLine(caption, line, !line.who.some((w) => sound.hasClip(w, line.text)));
+      });
       at(t + F.gap + len, () => caption.classList.remove("on"));
       t += F.gap + len;
     }
     t += m.hold;
   });
-  // The last picture goes; after the flashback's last one (F10) the black holds two breaths.
-  at(t, () => (pics[pics.length - 1]!.classList.remove("on"), F.tune?.out && here() && sceneStop(F.fade + (F.black ?? 0))));
+  // Its music (the gameplay thread's, 30 Nov). With a cut line and the point in the tune it was cut for, the tune starts
+  // late enough (or far enough in) to reach that point on the line.
+  if (F.tune) {
+    const T = F.tune, late = T.cutAt !== undefined && cutAt !== undefined ? cutAt - T.cutAt : 0;
+    at(Math.max(0, late), () => here() && sceneMusic(T.name, { from: T.from + Math.max(0, -late), loop: T.loop, sync: true }));
+  }
+  // The last picture goes, and its bed; after the flashback's last one (F10) the black holds two breaths.
+  at(t, () => (pics[pics.length - 1]!.classList.remove("on"), here() && fbBedOff(F.fade), F.tune?.out && here() && sceneStop(F.fade + (F.black ?? 0))));
   at(t + F.fade + (F.black ?? 0), () => {
     if (!here()) return el.remove();
     chainOn();
@@ -2811,6 +2922,7 @@ function pastScene(p: Piece) {
   });
   el.querySelector<HTMLButtonElement>(".out")!.onclick = () => {
     timers.forEach((x) => clearTimeout(x));
+    fbBedOff(0.3);
     el.remove();
     leave();
   };
@@ -3018,6 +3130,8 @@ renderPart1();
 buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : startChain(1, pieceIndex(v))));
 // The fight's debug menu (prototype only): its button shows while the Part 2 fight is on.
 initFightDebug(() => (storyRoom instanceof FightRoom && room?.story?.fight ? storyRoom : null));
+// The wayside fires' debug menu (runs 5 and 6, prototype only), the same way.
+initWaysideDebug(() => (storyRoom instanceof WaysideRoom && room?.story?.wayside ? storyRoom : null));
 /** ?fight=start:4 in the link: run 4. */
 function fightStartFromLink(): 3 | 4 {
   return /(^|,)start:4(,|$)/.test(new URLSearchParams(location.search).get("fight") ?? "") ? 4 : 3;
@@ -3260,7 +3374,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.wayside?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, wayside: room?.story?.wayside, camAt: { x: cam.cx, y: cam.cy } };
   world.render(st);
   drawOverlay(g, cam, st);
   // On touch, ring the wisp the Staff button will work on.
@@ -3380,7 +3494,7 @@ function castOf(): Map<number, string> | undefined {
   }
   if (room.story.run === "The Grand Kindling") m.set(me, "rook");
   // The flashback's trial: Hesta at 16, in her trainee kit (her board name is her number, never her name).
-  if (room.story.trial) m.set(me, "hesta16");
+  if (room.story.trial) m.set(me, "hesta16s");
   return m;
 }
 

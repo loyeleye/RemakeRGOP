@@ -43,7 +43,7 @@ export const RUN2 = {
     { at: 15, line: D(CREW.outrider, "Go on, friend. Finish it.") },
   ],
   /** The lamp hand's own, on the third bank. */
-  lampHand: { at: 3, line: D(CREW.lamp, "That's three. Is that three?") },
+  lampHand: { at: 3, line: D(CREW.lamp, "Is it meant to roar like that? Is that good?") },
   /** The crew's barks, any order, never two the same in a row; the first only once they are bringing him lights (past warm). */
   barks: ["Left one's yours, friend!", "I've got it. I haven't got it.", "Mind the pot!", "He doesn't even look at them. Did you see that?", "Slower, friend, you'll show us up."],
   /** Who says each bark, as voiced (story/part2-demo-voice-list.md and the gameplay thread's batch, 30 Nov: "Slower" is the lantern man's). */

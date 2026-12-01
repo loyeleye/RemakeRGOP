@@ -29,9 +29,10 @@ export const TRIAL = {
   glassSec: 90,
   /**
    * The other seven trainees' tallies, by number: trainee 1 is the first entry (Ladi, 30 Nov: eight try out, and the
-   * board says "Trainee #"). Which number has which tally is the gameplay thread's guess: reorder freely.
+   * board says "Trainee #"). The tallies are the gameplay thread's guess; which number has which is set so the examiner's
+   * call can be true (the story thread's scores line, 30 Nov: Trainees 3 and 6, Brin and Odile, place behind her).
    */
-  rows: [20, 12, 8, 6, 5, 4, 3],
+  rows: [8, 6, 20, 5, 4, 12, 3],
   /** Her number: she goes last. The examiner calls it before she goes in; her name is held to the officer's "Hesta.". */
   her: 8,
   /** Top 3: more than the third row. */
@@ -42,9 +43,26 @@ export const TRIAL = {
   start: [0, 4] as const,
   /** Seconds the final board holds after the bell, the top three underlined, before the next picture (build's pick). */
   bellHoldSec: 5,
+  /**
+   * After the bell, the examiner calls the places over the board (the story thread's part2-demo-voice-list.md section 0,
+   * its "scores" step, a draft), `lead` seconds in, with the hall's cheer under "First", `first` seconds into the clip.
+   * Only when she has come first is it all true; placed second or third she hears only `short`. The board holds `hold`
+   * seconds for the whole call. The timings are the build's.
+   */
+  scores: {
+    who: "An examiner",
+    text: "Glass is out. First, Trainee Eight. Second, Trainee Three. Third, Trainee Six.",
+    short: "Glass is out.",
+    lead: 1.2,
+    first: 1.15,
+    hold: 9,
+  },
   /** Seconds the court stands still while the glass is turned over, before it resets (build's pick). */
   turnSec: 2.5,
 };
+
+/** Whether her tally comes first on the board (a tie stays below). */
+export const trialFirst = (filled: number) => filled > Math.max(...TRIAL.rows);
 
 /** Banks needed for her place: one more than the row she has to pass. */
 export const trialNeed = () => [...TRIAL.rows].sort((a, b) => b - a)[TRIAL.place - 1]! + 1;

@@ -7,6 +7,7 @@
 // nightshades' hush when he stands at the light's edge by them.
 
 import type { StoryView } from "../engine/protocol.js";
+import { sceneDuckTo } from "./part2-music.js";
 import { audioOut } from "./sound.js";
 
 type Camp = NonNullable<StoryView["camp"]>;
@@ -19,7 +20,7 @@ export const PART2_SFX = {
   /** Each loop at full (build's guesses, for Ladi's ear). */
   /** Run 1: the wreck's air (the quietest thing in the game), fading as the flame tone comes up; the hush full within `near` tiles of a nightshade and gone past 3 (the README). */
   run1: { air: 0.22, airUnderFlame: 0.4, tone: 0.5, hush: { full: 1, gone: 3 } },
-  gains: { "wreck-air": 1, "flame-tone": 1, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.7, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
+  gains: { "lamphand-squeeze": 0.9, "wreck-air": 1, "flame-tone": 1, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.7, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
   /** Run 2's cheer has voices in it (a small crowd, no words found): Ladi's to allow or drop. Off, the music's last phrase carries the end. */
   cheer: true,
   /** The fire is full within `full` tiles and gone past `gone` (build). */
@@ -33,11 +34,15 @@ export const PART2_SFX = {
   hush: { full: 8, gone: 12 },
   /** After the fight (held piece 4e): the wreck's air under the pictures, at this share of its level in the wreck, cut dead on the fist (the gameplay thread, 30 Nov). */
   heldAir: 1 / 3,
+  /** Under held pictures at the fire (1-2a, 1-2e): the fire at this share of its full level, about its middle in the camp walk. */
+  heldFire: 0.5,
+  /** Under the lamp hand's squeezebox, the wary loop at this share for its length (the story thread's 0.6 for 5 s). */
+  squeezeDuck: { to: 0.6, sec: 5 },
   /** How fast a loop follows him (s). */
   follow: 0.25,
 };
 
-const NAMES = ["wreck-air", "shade-hush", "snuff", "ember-catch", "flame-tone", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
+const NAMES = ["lamphand-squeeze", "wreck-air", "shade-hush", "snuff", "ember-catch", "flame-tone", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
 type Name = (typeof NAMES)[number];
 
 let buffers: Partial<Record<Name, AudioBuffer>> | null = null;
@@ -117,8 +122,15 @@ class CampSfx {
     l.g.gain.cancelScheduledValues(this.c.currentTime);
     l.g.gain.setValueAtTime(0, this.c.currentTime);
   }
+  squeeze = -1;
   step(c: Camp) {
     const S = PART2_SFX, h = c.hear;
+    // The lamp hand's squeezebox (a second tap on her), the wary loop dipping under it.
+    if (c.squeeze !== undefined && c.squeeze !== this.squeeze) {
+      const first = this.squeeze < 0 && c.squeeze >= 0;
+      this.squeeze = c.squeeze;
+      if (first) this.once("lamphand-squeeze"), sceneDuckTo(S.squeezeDuck.to, S.squeezeDuck.sec);
+    }
     if (!h) return;
     this.hold("camp-fire", closeness(h.fire, S.fire));
     this.hold("shade-hush", closeness(h.shade, S.hush));
@@ -164,6 +176,16 @@ export function p2Air(on: boolean) {
   if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
   if (on) return scene.hold("wreck-air", PART2_SFX.run1.air * PART2_SFX.heldAir);
   scene.cut("wreck-air");
+}
+
+/** A held scene's fire bed: on, or faded out. */
+export function p2Fire(on: boolean) {
+  const o = audioOut();
+  if (!o) return;
+  load(o.c);
+  if (!buffers) return;
+  if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
+  scene.hold("camp-fire", on ? PART2_SFX.heldFire : 0);
 }
 
 /** Each frame of the camp walk: its loops. With no walk, they fade out. */

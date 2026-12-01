@@ -10,6 +10,7 @@
 
 import { OFFSPRING } from "../engine/offspring.js";
 import type { Held, Piece } from "./part1.js";
+import type { FbSound } from "./fb-sfx.js";
 
 const DRAFT = "Draft: not ruled by Ladi yet.";
 
@@ -22,35 +23,59 @@ export const PART2: Piece[] = [
   { id: "f1t", name: "The flashback: the trial", kind: "run", trial: true },
   { id: "f1b", name: "The flashback: chosen", kind: "card", scene: "past", card: { heading: "Before, chosen", summary: "Chosen, she finds her sister and her friend in the crowd; her sister warns her; at the muster at dawn an officer calls her name.", ruled: "Part ruled: ending on \"Here!\" is Ladi's. The pictures, the sister's line and the officer's wording are draft." } },
   // Pictures A2 to A5 (locked by Ladi); A1 is the black.
-  { id: "0", name: "The wake", kind: "card", scene: "held", card: { heading: "The wake", summary: "Black, the last light of Part 1 going out. Rook on his back in a new net in a rotten wreck, Lumi's dark lantern beside him. \"She sent me the long way.\" He sits up: \"Ground doesn't just go. Not like that.\"", ruled: "Part ruled: the net, the lantern beside him and both thoughts are Ladi's. Pictures A2 to A5 are locked." } },
+  { id: "0", name: "The wake", kind: "card", scene: "held", card: { heading: "The wake", summary: "Black, the last light of Part 1 going out. Rook on his back in a new net in a rotten wreck, Lumi's dark lantern beside him. \"She sent me the long way.\" He sits up: \"Ground doesn't just go. Not like that.\"", ruled: "Part ruled: the net, the lantern beside him and both thoughts are Ladi's. Pictures A2 to A5 are unlocked for a second review (Ladi, 30 Nov)." } },
   // Run 1 (server/run1.ts): the gameplay thread's second design, after Ladi's ruling that light snuffs nightshades; the maps thread's wreck.
   { id: "1", name: "Run 1, the dark run", kind: "run", run1: true },
   // Pictures B1 (v2), B2 (v2), B3, locked by Ladi. Outrider's two lines are draft, so none is shown.
-  { id: "1e", name: "The lamps find him", kind: "card", scene: "held", card: { heading: "The lamps find him", summary: "Lamps come through the gap toward his light. Outrider looks up at the net, not at him, then comes down with the grin.", ruled: "Part ruled: that somebody says the rope is new is Ladi's. Outrider's lines are draft and not in yet. The three pictures are locked." } },
+  { id: "1e", name: "The lamps find him", kind: "card", scene: "held", card: { heading: "The lamps find him", summary: "Lamps come through the gap toward his light. Outrider looks up at the net, not at him, then comes down with the grin.", ruled: "Part ruled: that somebody says the rope is new is Ladi's. Outrider's lines are draft and not in yet. The three pictures are unlocked for a second review (Ladi, 30 Nov)." } },
   // The first night at the fire (the shot list's 1 to 6, story/part2-yard-shot-list.md): camp C1, C2 (v2), C6, yard 4 and 5, camp C3, all locked by Ladi. The lines are draft, so none is shown.
-  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "A bowl put into his hands before anyone asks anything; five of them talking at once; the lantern man handling Lumi's lantern like a thing found on a road. Rook's eyes stay on it while he eats. He looks up at the black where the sky should be, and asks; Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are locked; the lines are draft and not in yet." } },
+  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "A bowl put into his hands before anyone asks anything; five of them talking at once; the lantern man handling Lumi's lantern like a thing found on a road. Rook's eyes stay on it while he eats. He looks up at the black where the sky should be, and asks; Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
   // The camp walk (server/camp.ts): the maps thread's warm camp, the gameplay thread's brief, the story thread's lines (drafts marked).
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
   // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
-  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are locked; the lines are draft." } },
+  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
   // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
   // The summary is the story thread's DRAFT for the brazier yard (30 Nov), which drops D2 and D3: they stay in until Ladi rules.
-  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "The road they lit ends at an old walled ruin with a cold brazier in it. Outrider asks for one run. The boy has come along and keeps to the wagons. Rook sees how much fire they want for six people, and lights it anyway.", ruled: "Draft: this summary is the story thread's, for the brazier yard, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 to D4 are locked, but D2 (the boy shut in the back cart) and D3 (the gate barred) no longer fit the yard and wait on Ladi: the story thread recommends retiring D2 and keeping D3 for the camp at night." } },
+  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "The road they lit ends at an old walled ruin with a cold brazier in it. Outrider asks for one run. The boy has come along and keeps to the wagons. Rook sees how much fire they want for six people, and lights it anyway.", ruled: "Draft: this summary is the story thread's, for the brazier yard, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 and D4 are unlocked for a second review (Ladi, 30 Nov); D2 (the boy shut in the back cart) and D3 (the gate barred) are retired, as they no longer fit the yard." } },
   // Run 2 (server/run2.ts): the gameplay thread's numbers, the maps thread's board, the crew's barks drafts (marked).
   { id: "2", name: "Run 2, the crew's brazier", kind: "run", run2: true },
   // The brief's step 7 (the shot list's 13 to 18): camp D6, yard 14, den E2 (the eye) and yard 15 to 18, all locked by Ladi.
-  { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The pictures are locked." } },
+  { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
   // The brief's step 8 (the shot list's 19a to 21): yard 19a to 19d, 20 and 21, locked by Ladi (29 Nov).
-  { id: "2-3b", name: "Solenne arrives", kind: "card", scene: "held", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. The pictures are locked." } },
+  { id: "2-3b", name: "Solenne arrives", kind: "card", scene: "held", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
-  { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are locked." } },
+  { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
   // The road (story/part2-yard-brief.md step 14, "They leave", and its 30 Nov note): the yard's last picture and the first of the
   // walk to the city, moved here from before the second night (the story thread, 30 Nov). A words card until the cutscene
   // thread's picture is in and Ladi has seen it. No line.
-  { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Three of them in a line on a causeway of wreckage, walking away from the yard: her in front, hood up, not looking back; the boy; Rook last, giving the boy a shoulder, his free hand empty at his hip. Only the shard's covered glow between them. Far behind, the brazier still burning.", ruled: "Part ruled: that they leave and the crew stay hidden is Ladi's. The picture is Ladi's (marked good, 30 Nov)." } },
-  { id: "end", name: "Part 2 continues", kind: "card", card: { heading: "Part 2 continues", summary: "The yard afterwards is the start of the next stretch.", ruled: DRAFT, end: true } },
+  { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Three of them in a line on a causeway of wreckage, walking away from the yard: her in front, hood up, not looking back; the boy; Rook last, giving the boy a shoulder, his free hand empty at his hip. Only the shard's covered glow between them. Far behind, the brazier still burning.", ruled: "Part ruled: that they leave and the crew stay hidden is Ladi's. The picture is unlocked for a second review (Ladi, 30 Nov)." } },
+  // Section 1 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
+  { id: "1-2f", name: "On the road", kind: "card", card: { heading: "On the road", summary: "Rook: \"The lift. Do you know it?\" Solenne: \"I know where it is. I'm not taking you to it.\" Rook: \"Where are you going?\" Solenne: \"The boy goes home to the city.\" He follows, for the lift, and because he has no idea where he is, the crew are gone, and the city has people and light.", ruled: "Part ruled: why he follows is Ladi's. The lines are a draft Ladi approved (\"This will work\"); not voiced yet." } },
+  // Run 5 (server/wayside.ts): the gameplay thread's part2-runs5-9-build-brief.md (1 Dec) on the maps thread's wayside fire. Every number is a placeholder dial (?p2=, and the debug menu).
+  { id: "5", name: "Run 5, the first wayside fire", kind: "run", wayside: 5 },
+  // Section 2 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
+  { id: "5e", name: "Camp 1", kind: "card", card: { heading: "Camp 1", summary: "Over the food Rook says the first three lines of the creed alone and leaves \"No light goes out alone.\" unsaid. Solenne turns and looks at the fire for the first time, and says nothing. The boy looks from one to the other.", ruled: "A draft Ladi approved (\"Your plan works\"). No pictures yet." } },
+  // Run 6 (server/wayside.ts): the gameplay thread's brief (1 Dec) on the maps thread's culvert, the fight's offspring. Every number is a placeholder dial (?p2=, and the debug menu).
+  { id: "6", name: "Run 6, the second wayside fire", kind: "run", wayside: 6 },
+  // Section 3 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
+  { id: "6e", name: "Camp 2", kind: "card", card: { heading: "Camp 2", summary: "Fen tries the creed: \"The sun gave light, and the light owes us. The bright were born to carry it. The rest carry the bright ones about when they're tired. What the dark asks for, we give with our hands open, so it can see we've got nothing.\" He stops where Rook stopped and waits; nobody finishes it. Rook thinks: \"Lumi would have corrected every word.\" Fen: \"I'm Fen, by the way, in case you were wondering, which you weren't, I can tell.\" Solenne is silent, one step nearer the fire.", ruled: "A draft Ladi approved (\"The draft looks alright\"). No pictures yet; not voiced yet." } },
+  // Section 4 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
+  { id: "c1", name: "The wreck city", kind: "card", card: { heading: "The wreck city", summary: "The first wide sight of the city. The Fixer meets all three: \"You got out, then.\" He counts coin into Solenne's hand; she weighs it and puts it away without counting. Down the street a door opens; Fen's mother; Fen runs to her and does not look back. Rook looks at Solenne; she meets it. The Fixer turns to Rook with a small job for tonight. Rook does not try the gate.", ruled: "Part ruled: what is on screen, the coin being seen, and that he does not try the gate are Ladi's; the staging is a draft. No pictures yet." } },
+  // A run card until the run is built (Ladi, 1 Dec, 7:44 AM: "apply the workflow to the rest of part 2"). Every number is the gameplay thread's placeholder. the gameplay thread's part2-runs5-9-build-brief.md (1 Dec).
+  { id: "7", name: "Run 7, the Fixer's job", kind: "card", card: { heading: "Run 7, the Fixer's job", summary: "A porter pulls the Fixer's cart to the gate, but only on lit ground: Rook pulls lights into the street's dark gaps ahead of it while the gate's lamps dim toward curfew and the bell rings.", ruled: "Not built yet: the gameplay thread's draft, waiting on Ladi's pick of one city map or a board per run." } },
+  // Section 5 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
+  { id: "7e", name: "The gate", kind: "card", card: { heading: "The gate", summary: "Hands inside the order's small gate take the crates, and it shuts with Rook outside. At the Fixer's door, coin into Rook's palm, his first since the drop. Rook: \"Could a man get through that gate, the way your crates did?\" The Fixer: \"The gate opens for what the order has sent for, Rook, and it sent for my crates. If it ever sends for a man, I expect I would hear of it before he did.\" Rook looks past him at the lift's lit column.", ruled: "Part ruled: the reason, and the Fixer's last line (\"keep it\"), are Ladi's; the other lines are drafts. No pictures yet." } },
+  // A run card until the run is built (Ladi, 1 Dec, 7:44 AM: "apply the workflow to the rest of part 2"). Every number is the gameplay thread's placeholder. the gameplay thread's part2-runs5-9-build-brief.md (1 Dec).
+  { id: "8", name: "Run 8, the lamp line", kind: "card", card: { heading: "Run 8, the lamp line", summary: "Six street lamps to keep lit, each holding after 3 banks and guttering as it burns down. Thieves turn toward an open fist; covered, he walks between the lamps in the dark. The first time a thief reaches the open shard, he is knocked down and thinks: \"That was her light. She'll find whoever has it, and then she'll find me.\"", ruled: "Part ruled: the thief lesson is Ladi's (LOCKED). The rest is the gameplay thread's draft." } },
+  // Section 6 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
+  { id: "8e", name: "The shuttered lantern", kind: "card", card: { heading: "The shuttered lantern", summary: "The shard's light shows between his fingers and people look at his hand. Zohra: \"You're leaking light all down my street.\" She lines a plain shuttered lantern with hood cloth and holds it out open: \"Take this one, it's a second, the hinge sticks.\" He can't take it for a beat, then puts the shard in himself; she shuts it, and the street goes a shade darker. Rook: \"What do I owe you?\" Zohra: \"Keep it shut on my street and we're even.\" Solenne, at the Fixer's door, looks once at the new lantern and says nothing.", ruled: "Ruled: Ladi's (\"I like this also\"). No pictures yet; not voiced yet." } },
+  // A run card until the run is built (Ladi, 1 Dec, 7:44 AM: "apply the workflow to the rest of part 2"). Every number is the gameplay thread's placeholder. the gameplay thread's part2-runs5-9-build-brief.md (1 Dec).
+  { id: "9", name: "Run 9, the shuttered lantern", kind: "card", card: { heading: "Run 9, the shuttered lantern", summary: "The lantern opens as a beam the way he faces, and beside and behind it he is dark. Through three turning alleys, he brings about 14 lights to the warehouse brazier before the bell tower's bell.", ruled: "Not built yet: the gameplay thread's draft, waiting on Ladi's pick of one city map or a board per run." } },
+  // Section 7 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec); the end of Part 2.
+  { id: "9e", name: "The hook", kind: "card", card: { heading: "The hook", summary: "The Fixer: \"They are saying at the wall that the order will pay well to know where a man has got to, one with no glow, who fell out of the sky.\" The Fixer looks at Rook. Solenne looks at Rook. Rook is still, testing whether he can trust them, his hand on the lantern at his hip. Solenne, to the Fixer: \"How much?\" It ends on her mouth.", ruled: "Ruled: Ladi's (no bill on the wall; the Rook still; \"How much?\"). The Fixer's wording is a draft." } },
+  { id: "end", name: "End of Part 2", kind: "card", card: { heading: "End of Part 2", summary: "\"How much?\" Part 2 ends on her answer to his test.", ruled: DRAFT, end: true } },
 ];
 
 /** The held pictures of Part 2's picture pieces, by piece id (an empty slot is a black frame). */
@@ -58,7 +83,7 @@ const A = OFFSPRING.afterLines;
 
 export const HELD2: Record<string, Held> = {
   "0": {
-    tag: "Pictures locked by Ladi",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.8,
     lead: 1.2,
     line: 3,
@@ -66,82 +91,83 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       { slot: "", hold: 1.5 },
       { slot: "part2-a2-v2", hold: 3.5 },
-      { slot: "part2-a3-v1", hold: 1.2, lines: [{ who: ["Rook"], text: "She sent me the long way.", quiet: true }] },
-      { slot: "part2-a4-v2", hold: 1.2, lines: [{ who: ["Rook"], text: "Ground doesn't just go. Not like that.", quiet: true }] },
+      { slot: "part2-a3-v1", hold: 1.2, lines: [{ who: ["Rook"], text: "She sent me the long way." }] },
+      { slot: "part2-a4-v2", hold: 1.2, lines: [{ who: ["Rook"], text: "Ground doesn't just go. Not like that." }] },
       { slot: "part2-a5-v2", hold: 3.5 },
     ],
   },
   "1e": {
-    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the crew arrive playing their tune, low at first and rising.
-    tune: "rise",
-    tag: "Pictures locked by Ladi; Outrider's lines are draft",
+    // No tune (Ladi, 30 Nov 12:48 PM: "The yard song tune comes in too early... He is still suspicious of them"; the story
+    // thread's cueing): the wary loop rises in under the lamps coming, and carries on through the first night.
+    wary: "rise",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); Outrider's lines are draft",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
-      { slot: "part2-b1-v2", hold: 3.5 },
-      // B2 v2 (locked 28 Nov, "not their net"). Ladi asked for a redraw, saw it, and kept this one (the cutscene thread, 28 Nov).
-      // Outrider's two lines (story/part2-lines-for-build.md, DRAFT; that somebody says the rope is new is Ladi's). In on Ladi's
-      // "Drafts too, as placeholders" (30 Nov, the gameplay thread's card).
-      { slot: "part2-b2-v2", hold: 3, lines: [{ who: ["Outrider"], text: "That's new rope. That's not ours.", draft: true }] },
-      { slot: "part2-b3-v1", hold: 3, lines: [{ who: ["Outrider"], text: "You lit that? On your own? Come and eat, friend.", draft: true }] },
+      // Only B2 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). B1 (the lamps coming) goes onto run 1's board and B3 is dropped; his two
+      // lines play over B2 until the map stages him walking up. B2 v2 (28 Nov, "not their net"). Outrider's lines are
+      // story/part2-lines-for-build.md, DRAFT (that somebody says the rope is new is Ladi's).
+      {
+        slot: "part2-b2-v2",
+        hold: 2,
+        lines: [
+          { who: ["Outrider"], text: "That's new rope. That's not ours.", draft: true },
+          { who: ["Outrider"], text: "You lit that? On your own? Come and eat, friend.", draft: true },
+        ],
+      },
     ],
   },
   "1-2a": {
-    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): their tune under the whole first night, at the camp walk's level.
-    tune: "under",
-    tag: "Pictures locked by Ladi; the lines are draft",
+    // No tune yet (the story thread's cueing after Ladi's note, 30 Nov): the wary loop on, the camp fire under the stills, the
+    // low note very quiet.
+    wary: "under",
+    bed: "fire",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); the lines are draft",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
-      { slot: "part2-c1-v1", hold: 3.5 },
-      { slot: "part2-c2-v3", hold: 4 },
+      // C6 (the lantern in a stranger's hand) and yard 5 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). C1, C2, yard 4 and C3 go to the
+      // camp map; Outrider's answer and Rook's thought play over yard 5 until then.
       { slot: "part2-c6-v1", hold: 3 },
-      { slot: "part2-yard-04-v1", hold: 3 },
       // The way up (story/part2-yard-lines-draft.md section 1, all DRAFT; that the crew tell him, and that the lift is not for
       // everyday folk and cannot be paid for, is Ladi's). In on Ladi's "Drafts too, as placeholders" (30 Nov).
       {
         slot: "part2-yard-05-v1",
-        hold: 1.5,
+        hold: 2,
         lines: [
           { who: ["Rook"], text: "How does a man get back up there?", draft: true },
           { who: ["The lamp hand"], text: "Up? There's the lift. In the big town. I've never seen it, mind, I've seen the smoke off it.", draft: true },
           { who: ["The cook"], text: "That's the order's, that is. You don't ride it. Nobody rides it, it's for what they send.", draft: true },
-        ],
-      },
-      // C3 was drawn as Outrider pricing him; the shot list keeps it for his answer. Rook's thought after it is unvoiced.
-      {
-        slot: "part2-c3-v1",
-        hold: 2,
-        lines: [
           { who: ["Outrider"], text: "Can a man buy a place on it, friend? He cannot. I asked what it would cost and they laughed, and I've a good face for asking.", draft: true },
-          { who: ["Rook"], text: "There is a way up, and somebody owns it.", quiet: true, draft: true },
+          // His thought, voiced (Ladi, 30 Nov: Part 2's thoughts aloud, in his Part 1 voice).
+          { who: ["Rook"], text: "There is a way up, and somebody owns it.", draft: true },
         ],
       },
     ],
   },
   "1-2e": {
-    // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): they play their tune.
-    tune: "under",
-    tag: "Pictures locked by Ladi; the lines are draft",
+    // The tune's first sound in Part 2 (the story thread's cueing under Ladi's ruling, 30 Nov): the lamp hand starts it low and
+    // the boy hums along, so it rises in over the first picture, the fire under it.
+    tune: "rise",
+    bed: "fire",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); the lines are draft",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
-      { slot: "part2-yard-07-v1", hold: 3.5 },
-      { slot: "part2-yard-08-v1", hold: 3.5 },
-      // His thought, unvoiced (story/part2-yard-lines-draft.md section 2, DRAFT).
-      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "Lumi hums that one.", quiet: true, draft: true }] },
-      { slot: "part2-yard-10-v1", hold: 2.5 },
+      // Yard 9 and 10 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"); yard 7, 8 and 11 go to the camp map (the crew playing, the "she" talk),
+      // and the "she" lines play over yard 10 until then. His thought is voiced (Ladi, 30 Nov).
+      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "Lumi hums that one.", draft: true }] },
       // "She": Ladi's own three lines (28 Nov, draft). The brief says "a crew member"; who says each is the build's pick from
       // the story thread's offered alternates (the gate one first, the cook last) until the voice list names them.
       {
-        slot: "part2-yard-11-v2",
-        hold: 2,
+        slot: "part2-yard-10-v1",
+        hold: 2.5,
         lines: [
           { who: ["The gate one"], text: "We need to get a move on before she hunts us down. You remember what she did to the other group that disobeyed her...", draft: true },
           { who: ["Rook"], text: "Who's she?", draft: true },
@@ -151,7 +177,7 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "4e": {
-    tag: "Pictures locked by Ladi; one still being redrawn (a black frame)",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); one still being redrawn (a black frame)",
     // The wreck's air, low, from the first picture until the fist, then nothing (the gameplay thread, 30 Nov; OFFSPRING.after.air 0: silence throughout).
     get bed() {
       return OFFSPRING.after.air ? ("air" as const) : undefined;
@@ -180,34 +206,28 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "2-3b": {
-    tag: "Pictures locked by Ladi",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
-      { slot: "part2-yard-19a-v1", hold: 2.5 },
-      { slot: "part2-yard-19b-v1", hold: 2 },
-      { slot: "part2-yard-19c-v1", hold: 2 },
-      { slot: "part2-yard-19d-v1", hold: 2.5 },
-      { slot: "part2-yard-20-v1", hold: 3 },
-      { slot: "part2-yard-21-v1", hold: 3 },
+      // Yard 20 only, her light holding its eye (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). Her walk in and the crew hiding go onto the map.
+      // A living still (Ladi, round 2): the cutscene thread's rays layer (yard-20-v6-rays-layer.png, 1 Dec) over yard 20 v5, centred on
+      // her palm at (276, 656) of 1024, pulsing 0.7 to 1 and turning about 2 degrees each way on a 3 s loop, as that thread set out.
+      { slot: "part2-yard-20-v1", hold: 3.5, live: { layer: "part2-yard-20-rays-v6", at: [276 / 1024, 656 / 1024], sec: 3, low: 0.7, deg: 2 } },
     ],
   },
   "2-3": {
-    tag: "Pictures locked by Ladi",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
-      // D6 (v2), the brazier at full and everyone cheering: the end of run 2 (the shot list's 13).
-      { slot: "part2-d6-v2", hold: 3 },
-      { slot: "part2-yard-14-v1", hold: 3 },
-      { slot: "part2-den-e2-v1", hold: 3 },
-      // Yard 15 (the redraw with the yellow-green eye) follows E2; whether it replaces E2 is Ladi's call, not made yet (the cutscene thread, 29 Nov).
+      // Yard 15, 17 and 18 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). D6 (run 2 already ends on the cheer), yard 14 and 16 go to the map;
+      // den E2 is retired.
       { slot: "part2-yard-15-v1", hold: 3 },
-      { slot: "part2-yard-16-v1", hold: 3 },
       { slot: "part2-yard-17-v1", hold: 2.5 },
       { slot: "part2-yard-18-v1", hold: 3.5 },
     ],
@@ -215,7 +235,7 @@ export const HELD2: Record<string, Held> = {
   // The road (story/part2-yard-brief.md step 14 and its 30 Nov note): one picture, marked good by Ladi (30 Nov, the cutscene
   // thread's part2-yard-road-v1). No line, no music.
   "1-2d": {
-    tag: "Picture marked good by Ladi",
+    tag: "Picture unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.9,
     lead: 0,
     line: 3,
@@ -225,28 +245,28 @@ export const HELD2: Record<string, Held> = {
   "1-2c": {
     // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the squeezebox goes down over the first picture, then silence and the gate bar.
     tune: "out",
-    tag: "Pictures locked by Ladi; D2 and D3 wait on Ladi now the ask is in the yard",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); D2, D3 and D4 out; D1 stays until the yard board shows the ask; the lines are draft",
     fade: 0.7,
     lead: 0,
     line: 3.2,
     gap: 0.5,
     pictures: [
-      // Outrider's ask (story/part2-lines-for-build.md, DRAFT; "Then you sleep warm." flagged by the story thread as fitting less now).
+      // D1 kept for now only to carry Outrider's ask: the list (docs/lanternfall/part2-stills-trim.md) moves the ask onto the yard
+      // board, him waiting at the cold brazier, and D1 goes when the board shows it. D4 dropped. The ask is
+      // story/part2-lines-for-build.md, DRAFT ("Then you sleep warm." flagged by the story thread as fitting less now).
       {
         slot: "part2-d1-v1",
         hold: 1.5,
         lines: [
           { who: ["Outrider"], text: "A week that's been cold. They come closer every night.", draft: true },
           { who: ["Outrider"], text: "One run, friend. You've the hands for it. Then you sleep warm.", draft: true },
+          // The story thread's DRAFT thought (part2-lines-for-build.md, 29 Nov update), voiced (Ladi, 30 Nov); it moves to run 2's start once the yard board stages the ask.
+          { who: ["Rook"], text: "That is a great deal of fire for six people.", draft: true },
         ],
       },
-      // D2, the cook shutting the boy in the back cart, and D3, the gate barred: the cart's latch and the gate's bar (the build's timings).
-      // Neither fits the brazier yard (the story thread, 30 Nov: retire D2, keep D3 for the camp at night); in until Ladi rules.
-      { slot: "part2-d2-v1", hold: 3, sfx: { name: "cart-latch", at: 1.6 } },
-      // The gate one's "Keeps the nightshades out." is superseded (story/part2-demo-voice-list.md, 30 Nov): no line here.
-      { slot: "part2-d3-v1", hold: 3, sfx: { name: "gate-bar", at: 1.2 } },
-      // Ladi's FINAL cart thought no longer fits the new yard; the story thread's DRAFT placeholder until Ladi rules (part2-lines-for-build.md, 29 Nov update).
-      { slot: "part2-d4-v1", hold: 1.5, lines: [{ who: ["Rook"], text: "That is a great deal of fire for six people.", quiet: true, draft: true }] },
+      // D2 (the cook shutting the boy in the back cart) and D3 (the gate barred) retired: neither fits the brazier yard, and
+      // Ladi (30 Nov, 10:48 PM): "there were some stills that should be retired still in the demo like them putting the boy
+      // in a cage". The story thread had kept D3 for a camp at night; it is not shown here.
     ],
   },
 };
@@ -264,56 +284,193 @@ export interface Past {
   fade: number;
   line: number;
   gap: number;
-  /** `drift`: "still" for no push-in, "top" to anchor the picture to its top edge (else one of four slow drifts in turn). */
-  pictures: { slot: string; words: string; hold: number; lines?: { who: string[]; text: string; draft?: true }[]; drift?: "still" | "top" }[];
   /**
-   * Its music (client/part2-music.ts SCENE_TUNES), from `from` seconds in; `out`: it fades with the last picture; `cut`: it
-   * stops dead the moment this line shows.
+   * `drift`: "still" for no push-in, "top" to anchor the picture to its top edge (else one of four slow drifts in turn);
+   * `lead`: seconds it is up before its lines; `cut`: in without a cross-fade; a line's `len`: its seconds on screen.
+   * Sounds (client/fb-sfx.ts): `bed` loops under the picture and goes with it; `hit` plays once `at` seconds after the
+   * picture starts to come in; a line's `hit` plays as it shows.
    */
-  tune?: { name: "fbA" | "fbB"; from: number; out?: true; cut?: string };
+  pictures: {
+    slot: string;
+    words: string;
+    hold: number;
+    lead?: number;
+    cut?: true;
+    /** Its own cross-fade in (s), in place of the scene's. */
+    fade?: number;
+    bed?: FbSound;
+    hits?: { name: FbSound; at: number }[];
+    lines?: { who: string[]; text: string; draft?: true; len?: number; hit?: FbSound }[];
+    drift?: "still" | "top";
+  }[];
+  /**
+   * Its music (client/part2-music.ts SCENE_TUNES), from `from` seconds in; `loop`: round again at its end; `out`: it fades
+   * with the last picture; `cut`: it stops dead the moment this line shows, and so does the bed; `cutAt`: the point in the
+   * tune that line was cut for, so the tune comes in late enough (or starts far enough in) to reach it on the line.
+   */
+  tune?: { name: "fbA" | "fbB"; from: number; loop?: true; out?: true; cut?: string; cutAt?: number };
 }
 
+const d = (who: string, text: string, o: { len?: number; hit?: FbSound } = {}) => ({ who: [who], text, draft: true as const, ...o });
+
 /**
- * The first flashback (story/flashback1-brief.md), in two parts round its run: F1a to F5, then the trial, then F6 to F9
- * and F10's black. The words are the brief's descriptions and lines: the sister's two and the officer's wording are its
- * drafts, "Here!" is Ladi's. The holds, fades and the black's length are this thread's picks.
+ * The first flashback (story/flashback1-brief.md), in two parts round its run: F1a to F5c, then the trial, then F6 to F9
+ * and F10's black. Revamped 30 Nov as voiced dialogue over the stills (Ladi, 11:17 AM: "almost like a movie with living
+ * stills"): the lines, their order and their pictures are the story thread's part2-demo-voice-list.md section 0, all its
+ * drafts but "Here!" (Ladi's). The trial's "scores" line is the trial's (server/trial.ts). The sounds are the gameplay
+ * thread's cue sheet. The holds, leads, fades and the black's length are this thread's picks.
  */
 export const PASTS: Record<string, Past> = {
   f1: {
-    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place (30 Nov)",
-    // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, fading as the trial opens.
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); every line a draft",
+    // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, once, fading as the trial
+    // opens; recut to 127 s for the voiced scene (the gameplay thread's 0f2dc50).
     tune: { name: "fbA", from: 0 },
     fade: 1.4,
-    line: 3,
-    gap: 0.6,
+    line: 1.8,
+    gap: 0.35,
     pictures: [
       // The match cut (the brief's 12:55 AM note): the girl in Rook's exact pose and place in the frame of his fall.
-      { slot: "fb1-f1a", drift: "still", hold: 4, words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning." },
-      { slot: "fb1-f1b", drift: "top", hold: 3.5, words: "The pool rushing up toward her." },
-      { slot: "fb1-f2", hold: 6, words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them." },
-      { slot: "fb1-f3", hold: 8, words: "Evening. She and a black-haired girl trim lamps side by side, quiet. Only the friend's hands and the back of her head." },
-      { slot: "fb1-f5", hold: 6, words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open." },
+      // Her friends on the bank, off screen, a beat before.
+      {
+        slot: "fb1-f1a",
+        drift: "still",
+        lead: 0.4,
+        hold: 0.2,
+        words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning.",
+        lines: [d("Trainee", "She's not going to.", { len: 1.3 }), d("Trainee Four", "She's going to.", { len: 1.2 }), d("The girl", "Clear the water!", { len: 1.5 })],
+      },
+      // The splash on the jump, the bank cheering after it. A quick cross-fade in, so the jump reads as one move (Ladi, by
+      // the cutscene thread, 30 Nov: natural, not a slow drift).
+      { slot: "fb1-f1b", drift: "top", fade: 0.3, hold: 3, hits: [{ name: "splash", at: 0 }, { name: "bank-cheer", at: 1.6 }], words: "The pool rushing up toward her." },
+      {
+        slot: "fb1-f2",
+        bed: "bank-bed",
+        lead: 0.3,
+        hold: 1.2,
+        words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them.",
+        lines: [
+          d("Trainee", "Off the top! Off the top one! Did everybody see?"),
+          d("The girl", "Did I clear the steps? Tell me I cleared the steps."),
+          d("Trainee Four", "You cleared the steps. You soaked the whole bank."),
+          d("A third friend", "My shoes were on the dry bit. I put them on the dry bit, and now look at them."),
+          d("The girl", "Come in, then, they can't get any wetter."),
+        ],
+      },
+      {
+        slot: "fb1-f3",
+        bed: "lamps-bed",
+        lead: 1,
+        hold: 1.6,
+        words: "Evening. She and a black-haired girl trim lamps side by side, quiet.",
+        lines: [
+          d("The girl", "They're saying it's this year. That Dawn's going below."),
+          d("The friend", "They say that every year."),
+          d("The girl", "My sister says it's true this time."),
+          d("The friend", "Then you had better learn to trim a wick. Yours is smoking."),
+          d("The girl", "It's smoking because you gave me the bad shears."),
+        ],
+      },
+      {
+        slot: "fb1-f5",
+        bed: "edge-bed",
+        lead: 0.8,
+        hold: 1.6,
+        words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open.",
+        lines: [
+          d("An elder of Dawn", "Our elders have felt it stir. Dawn goes below before the new moon, to find the light that will end it. Its brightest will go, and three of this year's trainees with them."),
+          d("The girl", "This year. It's this year."),
+          d("A woman in the crowd", "Your sister will be going, then."),
+          d("The girl", "She'll be leading half of them."),
+        ],
+      },
       // F5 before F4 (the brief's 1:55 AM order fix): the call is heard first, then the collar on the morning of the trial.
-      { slot: "fb1-f4", hold: 4, words: "The morning of the trial, at home. Her older sister straightens the collar of her cream trainee kit, fond and brisk. The girl lets her.", lines: [{ who: ["The sister"], text: "Hold still. You've a crowd to face.", draft: true }] },
+      {
+        slot: "fb1-f4",
+        lead: 0.4,
+        hold: 1.4,
+        words: "The morning of the trial, at home. Her older sister straightens the collar of her cream trainee kit, fond and brisk. The girl lets her.",
+        lines: [
+          d("The sister", "Hold still. You've a crowd to face.", { hit: "collar" }),
+          d("The girl", "I am still."),
+          d("The sister", "You've been bouncing since breakfast."),
+          d("The girl", "Wave if I'm doing well?"),
+          d("The sister", "I'm sitting with the examiners. I won't be waving at anybody."),
+          d("The girl", "You'll wave."),
+        ],
+      },
       // F5b and F5c (the brief's 1:00 AM note): her number called outside, then the room that has been waiting for her.
-      { slot: "fb1-f5b", hold: 2.5, words: "Outside the training hall, the trainees in a half ring, the girl at the door on her heels. The examiner in the doorway calls her number.", lines: [{ who: ["An examiner"], text: "Trainee Eight.", draft: true }] },
-      { slot: "fb1-f5c", hold: 5, words: "Inside, looking back at the door: elders on a bench, sat forward; her sister beside the examiners in her senior's tunic, arms folded, face still; the girl a bright shape coming through the doorway." },
+      {
+        slot: "fb1-f5b",
+        // The crowd inside, heard through the walls behind the five on screen (the gameplay thread's e9fadee).
+        bed: "hall-crowd-behind",
+        lead: 0.4,
+        hold: 1,
+        words: "Outside the training hall: the girl and her friend on the bench, two trainees chatting by them. The examiner in the doorway calls her number.",
+        lines: [
+          d("Trainee", "Is it true they've all come down for this one?"),
+          d("Trainee Four", "The whole bench is full. Even the old one with the stick, and he never comes down."),
+          d("The girl", "They've come for all of us."),
+          d("Trainee", "They haven't come for me. I was sick on the court."),
+          d("An examiner", "Trainee Eight."),
+        ],
+      },
+      {
+        slot: "fb1-f5c",
+        bed: "hall-hush",
+        lead: 0.8,
+        hold: 1.2,
+        words: "Inside, looking back at the door: elders on a bench, sat forward; her sister beside the examiners in her senior's tunic, arms folded, face still; the girl a bright shape coming through the doorway.",
+        lines: [d("First elder", "Is this the younger one?"), d("Second elder", "It is. Watch her hands."), d("An examiner", "Turn the glass.", { hit: "glass-turn" })],
+      },
     ],
   },
   f1b: {
-    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place (30 Nov)",
-    // p2-fb-b from the first picture: the moodier passage under the warning (F7), the build under the muster, cut dead on
-    // "Here!", nothing under the black (the story thread's plan, approved by Ladi 30 Nov).
-    tune: { name: "fbB", from: 0, cut: "Here!" },
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); every line a draft but \"Here!\"",
+    // p2-fb-b: the moodier passage under the warning (F7), the build under the muster, cut dead on "Here!", nothing under
+    // the black (the story thread's plan, approved by Ladi 30 Nov). Recut for the voiced scene (the gameplay thread's
+    // 0f2dc50, a54d98b): quiet under F6, rising into F7, fullest under F8, with a strong beat at 39.95 s for "Here!"; if the scene's
+    // timing drifts, it comes in late or starts further in to keep that beat on the word.
+    tune: { name: "fbB", from: 0, cut: "Here!", cutAt: 39.95 },
     fade: 1.4,
-    line: 3,
-    gap: 0.6,
+    line: 1.8,
+    gap: 0.35,
     black: 5,
     pictures: [
-      { slot: "fb1-f6", hold: 5, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up." },
-      { slot: "fb1-f7", hold: 4, words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.", lines: [{ who: ["The sister"], text: "Down there nothing gives you a second pull.", draft: true }] },
-      { slot: "fb1-f8", hold: 6.5, words: "Dawn. A small muster at the island's edge, seen from behind: three accepted trainees in charcoal coats, a row of seniors apart, the dark below. An officer calls three names at most, hers last." },
-      { slot: "fb1-f9", hold: 2, words: "Close on her, chin up.", lines: [{ who: ["The officer"], text: "Hesta.", draft: true }, { who: ["The girl"], text: "Here!" }] },
+      { slot: "fb1-f6", lead: 0.6, hold: 1.8, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up.", lines: [d("The girl", "Did you see?", { len: 1.4 }), d("The sister", "I saw.", { len: 1.8 })] },
+      {
+        slot: "fb1-f7",
+        bed: "night-bed",
+        lead: 1,
+        hold: 1.6,
+        words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.",
+        lines: [
+          d("The sister", "Down there nothing gives you a second pull."),
+          d("The girl", "I know."),
+          d("The sister", "Nobody knows till they've been. You stay where I can see you."),
+          d("The girl", "I'll stay close to you. I promise."),
+          d("The friend", "I'll keep your lamps trimmed till you're back."),
+        ],
+      },
+      // The names over F8, then a silent cut to F9's closed smile, then black (the story thread, 30 Nov). The music and the
+      // muster's wind stop dead on "Here!".
+      {
+        slot: "fb1-f8",
+        bed: "muster-bed",
+        lead: 1.6,
+        hold: 0.2,
+        words: "Dawn. A small muster at the island's edge, seen from behind: three accepted trainees in charcoal coats, a row of seniors apart, the dark below. An officer calls three names at most, hers last.",
+        lines: [
+          d("The officer", "Answer when you're called.", { len: 2 }),
+          d("The officer", "Brin.", { len: 1.1 }),
+          d("Trainee", "Here.", { len: 1 }),
+          d("The officer", "Odile.", { len: 1.1 }),
+          d("Trainee Four", "Here.", { len: 1 }),
+          d("The officer", "Hesta.", { len: 1.6 }),
+          { who: ["The girl"], text: "Here!", len: 1.4 },
+        ],
+      },
+      { slot: "fb1-f9", cut: true, hold: 2.5, words: "Close on her: a closed smile." },
     ],
   },
 };

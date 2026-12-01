@@ -23,6 +23,8 @@ export interface Piece {
   run2?: true;
   /** Part 2's run 1, the dark run (server/run1.ts). */
   run1?: true;
+  /** Part 2's wayside fires, runs 5 and 6 (server/wayside.ts). */
+  wayside?: 5 | 6;
   /** Part 2's first flashback, its trial (server/trial.ts). */
   trial?: true;
   /** A card: its heading and one line on what it will be, and how much of it is ruled. */
@@ -86,14 +88,19 @@ export interface Held {
    * offset while the picture is up; `cut`: in without a cross-fade; `fade`: its own cross-fade, in seconds;
    * `sfx`: one of Part 2's sounds (client/part2-sfx.ts), `at` seconds after the picture comes up.
    */
-  pictures: { slot: string; hold: number; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
-  /** A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it out (the air at once). */
-  bed?: "falls" | "air";
+  pictures: { slot: string; hold: number; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number }; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
+  /**
+   * A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it
+   * out (the air at once); "fire", Part 2's camp fire (with the low note very quiet under it where there is no tune).
+   */
+  bed?: "falls" | "air" | "fire";
   /**
    * Part 2's crew tune under the pictures (client/part2-music.ts sceneMusic): "rise", in from quiet to the camp walk's level
-   * over the scene; "under", at that level throughout; "out", going down over the first picture, then silence.
+   * over the first picture; "under", at that level throughout; "out", going down over the first picture, then silence.
    */
   tune?: "rise" | "under" | "out";
+  /** Part 2's first night's wary loop under the pictures: "rise", in from quiet over the first picture; "under", carried on at its level. */
+  wary?: "rise" | "under";
   /** A night goes by after it (main.ts nightPass), before the next piece opens. */
   night?: true;
   /** Seconds: the cross-fade, the hold before anyone speaks, each line, the pause before it. */

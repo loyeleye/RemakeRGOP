@@ -360,6 +360,8 @@ export const OFFSPRING = {
    * or his hand closing. `on` 1 keeps this board scene, for Ladi to compare. `air` 1: the wreck's air, low, under
    * those pictures until the fist (the gameplay thread, 30 Nov); 0: silence throughout.
    */
+  /** No wisp comes up within this many tiles of where Lumi's lantern lies (after.lantern), so its corner stays dark through runs 3 and 4. */
+  lanternDark: 4,
   after: { on: 0, air: 1, lantern: [-12, 7] as const, look: 2, stride: 1.5, catch: 1.6, catchBy: 16, down: 4, again: 2, line: { min: 5, per: 0.095 }, far: [[14.6, -6], [15, 2]] as const, exit: [0, -10] as const, fist: 9, follow: 5 },
   /** The after scene's words: Ladi's order (28 Nov), FINAL; the fist has none. */
   afterLines: {

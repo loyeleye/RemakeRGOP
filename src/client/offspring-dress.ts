@@ -18,7 +18,7 @@ import { parsePacked, yardPackFile } from "./yard-dress.js";
  * stunned, leap, die. Parsed once; each fight gets its own copy. Until it is in, the placeholder shapes.
  */
 let modelP: Promise<{ scene: THREE.Object3D; clips: THREE.AnimationClip[] } | null> | null = null;
-function offspringModel() {
+export function offspringModel() {
   modelP ??= yardPackFile()
     .then((b) => (b.offspring ? parsePacked(b.offspring).then((g) => ({ scene: g.scene, clips: g.animations })) : null))
     .catch(() => null);

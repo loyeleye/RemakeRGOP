@@ -79,6 +79,22 @@ describe("Part 2, the camp walk", () => {
     expect(w.room.storyView().camp?.done).toBe(true);
   });
 
+  it("the lamp hand: her line on the first tap, her squeezebox on the second, once", () => {
+    const w = walk();
+    const l = w.at(w.ids.lamp!);
+    w.tap(l.x, l.y);
+    w.tick(30);
+    expect(w.lines.some((x) => x.who === "The lamp hand" && x.text.startsWith("Never met a sky man"))).toBe(true);
+    expect(w.room.storyView().camp!.squeeze).toBeUndefined();
+    w.tap(l.x, l.y);
+    w.tick(10);
+    const sq = w.room.storyView().camp!.squeeze;
+    expect(sq).toBeGreaterThan(0);
+    w.tap(l.x, l.y);
+    w.tick(10);
+    expect(w.room.storyView().camp!.squeeze).toBe(sq);
+  });
+
   it("the goal shows by itself after 25 s", () => {
     const w = walk();
     w.tick(Math.ceil((CAMP.goal.seconds * 1000) / w.room.beatMs) + 1);
