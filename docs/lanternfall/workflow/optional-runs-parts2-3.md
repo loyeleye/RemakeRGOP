@@ -62,18 +62,20 @@ it. I'd keep the shrine as dressing on the board (a cold bowl, no run) and drop 
 
 ## Part 3
 
-### O3-1 Zohra's fire (run, the days, after run 3) [D; built on the full one]
-- Sees and feels: Zohra's workshop brazier is cold; a full one ate it last night and sleeps gorged at the end of her
-  street. To get her fire back she has to ask Rook to break their deal: open the lantern on her street. She asks.
-- Opens: Zohra, at her door, while Solenne is away with the Fixer arranging the sale (the days have her elsewhere).
-  Closes: when the sale is ready.
-- Play: no Solenne, so no lure. Rook opens the lantern (the shard is the brightest light, so it turns to him), shuts
-  it to vanish, and strikes its back with the open shard. The kill scatters what it ate; he pulls it into her
-  brazier before a second offspring comes for it.
+### O3-1 Zohra's fire (run, the days, after run 3) [D; built on the full one; v3 moved out of the city]
+- v3 [L, 1 Dec 8:29 AM, via gameplay]: offspring are mini-calamities, not common in the city; people build
+  safeguards to keep them away, and where they are, people flee or die. So no offspring on Zohra's street.
+- Sees and feels: Zohra's workshop fire is out and she can't buy light at the order's price. Out in the wreck lands,
+  past the safeguards, a full one sleeps gorged. She asks Rook to bring her fire home from it: open the lantern out
+  there, where she can't see him break their deal.
+- Opens: Zohra, at her door, while Solenne is away with the Fixer arranging the sale. Closes: when the sale is ready.
+- Play: no Solenne, so no lure. Rook opens the lantern to draw it (the shard is the brightest light), shuts it to
+  vanish, strikes its back with the open shard. The kill scatters what it ate; he pulls enough of it into a carrier
+  of Zohra's before a second offspring comes for the rest, then walks it home shut.
 - Last image: Zohra's fire lit; she is filing again; her niece's shutter, and the lamp beside it.
-- Gives: Zohra's trade and family; Rook doing a job for someone, alone, for nothing but being even.
-- Guards: the niece is never caged or hurt in Part 3 (taste 3); nothing goes wrong for Zohra because of the open
-  shard. Solenne never mentions it (she would feel the openings, but saying so would point at beat 4's trick).
+- Gives: Zohra's trade and family; Rook doing a job alone for nothing but being even.
+- Guards: the niece is never caged or hurt in Part 3 (taste 3). Solenne never mentions the openings (it would point
+  at beat 4's trick).
 - Depends on: Zohra and the niece, neither ruled beyond the lantern beat [L "I like this also"].
 
 ### Cut in v2: more jobs

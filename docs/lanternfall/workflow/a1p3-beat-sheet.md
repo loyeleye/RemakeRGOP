@@ -20,6 +20,11 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
 - The children [D; Ladi kept the cage as fixed, 4:30 AM]: the caged ones are hidden bright children the unit took from families who hid them,
   not the ones families give proudly (card 3). Freed, they go home to the doors that hid them.
 
+- Offspring [L, 1 Dec 8:29 AM, via gameplay]: "mini-calamities that people can't really stop so they build
+  safeguards to keep them away. If there are offspring in an area, the people will usually either flee or die."
+  Not common in the city. So the partners' jobs and the nest are out in the wreck lands past the safeguards; inside
+  the walls offspring come only on the cage night, as the calamity the job causes; in Ash the quarter flees or dies.
+
 ## 1. The price
 - Rook wants the lift [Bible]; Solenne wants inside the unit's house; her reason is withheld [D].
 - Rook asks why they want him (she doesn't know and doesn't need to) and what she gets ("paid", not the whole
@@ -66,7 +71,8 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
 
 ## 5. Her light
 - Rook's move [D]: he opens the cage and gets the children moving. That wakes the unit just as Solenne is in the
-  strong room. Cornered and alone against many, she uses her light. The wards flare and offspring come. So the
+  strong room. Cornered and alone against many, she uses her light. The wards flare and call the guards; her
+  sunlight is more than the district's safeguards can hold off, and the offspring come [v3, after Ladi 8:29 AM]. So the
   burn comes from both their moves colliding, not from her carelessness. Closed: round 2 asked why she would use
   light when she could walk in unseen.
 - [Bible] He gets the children out himself. Solenne: "I came back for my light. You were next to it." [Bible]

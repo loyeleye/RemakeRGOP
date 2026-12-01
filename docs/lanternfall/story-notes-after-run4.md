@@ -181,3 +181,9 @@ bright one). AWAITING. Next to ask: the offspring trailing them on the road (run
   wreckage of fallen islands"). In Part 2 nothing may read as sky work (no legible markings, no sky braziers),
   because Rook knowing a brazier's markings is Arc 2's hook. The order's wall and the lift column are dressed stone.
 - Beat 6: stays a cut to the Fixer's door. Solenne walking up the lamp line to meet him would read as care.
+
+## 1 Dec, 8:30 AM. Offspring are mini-calamities [L, via gameplay]
+"I don't want offspring running rampant in safe zones or the city. They shouldn't be common occurrences in the city.
+They are mini-calamities that people can't really stop so they build safeguards to keep them away. If there are
+offspring in an area, the people will usually either flee or die." Applied: Part 3 jobs and nest in the wreck lands;
+wards flare for guards, her sunlight overwhelms the safeguards; Zohra's fire moved out of the city (cards v3).
