@@ -91,3 +91,8 @@ Asked Ladi [D, my lean]: Solenne is paid for the boy at the Fixer's door, in pla
 hold of him down the street. Rook sees a price paid for a child he walked back through the offspring for. It
 gives the player a reason to dislike her that is true and not cruel (it was a job), and it sets up "How much?".
 AWAITING.
+- **[L, 11:48 PM]** "Yes it can happen on screen". Solenne is paid for Fen at the Fixer's door, in plain view.
+  [D, mine, sent to Ladi] Order: "You got out, then." to all three; the Fixer counts coin into Solenne's hand;
+  she weighs it and puts it away without counting; down the street a door opens, Fen's mother, Fen runs; he
+  looks back once: "Mister." Rook lifts a hand, says nothing. Rook looks at Solenne; she meets it, no line; the
+  Fixer turns to Rook with the small job (run 7). No Rook thought here (the picture carries it).
