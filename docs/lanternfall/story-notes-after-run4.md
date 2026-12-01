@@ -9,3 +9,9 @@ Proposed drops, pending Ladi: the boy's dressed burn at camp 1 (burning cut, 28 
 "Is there a way back up?" (the crew told him on night 1).
 Hole asked: what keeps Rook following her on the road. My lean [D]: he asks once where she is going, "The
 city.", the town with the lift; he follows the lift, not her. AWAITING.
+
+## 30 Nov, 11:00 PM: Ladi's answer
+[L] "Rook can instead ask if Solenne knows about the lift". Replaces my "where are you going" lean.
+[D] On the road just after the yard: Rook: "The lift. Do you know it?" / Solenne: "I know where it is. I'm not
+taking you to it." She walks on; he follows without a word. True on its face; leaves out that she is going to
+the city anyway. Asked Ladi whether the lines work or she should give him less.
