@@ -93,3 +93,12 @@ to the brazier with that wisp so you make sure the player notices it."
   or tick 20) cost too much at 200/10 (bots 5 to 18 of 40). Ladi, 11:12 and 11:13 AM [L]: "I guess for this we can
   increase the time by 20 ticks and decrease the required orbs to 8" and "We want the walk to show as expensive". So
   glass 220, banks 8, six lights, the bridge stays far. Sim: stand-in 31/40, every 2nd tick 22/40, walker 22/40.
+
+## Ladi on run 6's offspring (1 Dec 11:29 AM) [L, reopens run 6's hunter]
+"For run 6, the use of the offspring is a bit unrealistic. Also unlike run 4 which just happened, Solenne and Fen
+don't react to it at all. And it doesn't react to them. That is both unrealistic and devalues their threat when they
+are precursors to the final boss of the game."
+My draft, on a card to Ladi: when it's heard, she gloves her light, pulls Fen into the culvert's dark mouth and hoods
+him (he drops the light he carries: food beside them). With nothing nearer to eat it drifts toward their hide (she's
+still the brightest person, R2's last choice). Rook keeps it off them by feeding it or luring it (open, lead, shut,
+R9), then slips back to bank. If it reaches them, she holds its eye (her memory) and the round is lost.
