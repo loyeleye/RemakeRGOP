@@ -29,3 +29,11 @@ The build's new stand-in ferries far lights in legs and is the strongest bot on 
    bank only (the near-bank spots fill once the beat has played, or after it can no longer fire), so his first job is
    the long way: in run 5 she watches the walk; in run 6 she pulls one over before the offspring. Retries open as
    now. Sent to the build as a draft.
+
+## Rerun on 332a2a1 (far-first opening in the first round)
+Her beats now play in 40 of 40 rounds (run 5 at tick 8 to 15, run 6 at tick 3). But every round my harness plays is a
+first round, and the opening now costs a lot: run 5's stand-in falls from 8.2 banks and 4 wins to 5.7 and 0; run 6
+without the offspring falls from 32 wins to 5 (7.6 banks), and with it from 1 win to 0 (3.2 banks). All five or six
+opening lights sit on the far bank, and they stay there after the beat. Retries play as the 64a020c table above.
+Proposal [D]: only ONE opening light on the far bank, the nearest light to his start; the rest spawn as usual. He
+goes for the nearest, so the beat still plays, and the first round costs one long walk, not five.
