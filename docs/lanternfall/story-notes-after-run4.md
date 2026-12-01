@@ -243,3 +243,10 @@ Order sent to maps [D placing]: run 1; camp walk and night 1; day into night (Ou
 by dark); the lamp run with Fen (his fire introduced, [L] 28 Nov), camp gate to the yard's apron; night 2 (tune,
 "she", the second ask: the brazier run); the border road walk down the posts he lit; run 2 and the offspring.
 O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pairs Fen's fire with Rook's pulls).
+- 3:20 PM. The lamp run's story, sent to gameplay [all D, Ladi has not seen]: passage on the map (camp by day, dusk,
+  the lamp hand lights the border lamps); Outrider at the gate: "Can you light a post, friend? I'd say you can. The boy
+  sparks them, you feed them, and we've a road to the yard by morning." Stated reason: the road to the yard is dark;
+  real, unsaid: he prices the boy's brightness and Rook's pull from one lamp back. Fen at post 1: "I can light them, I
+  can light all of them, I just can't make them stay lit, that's the bit they want you for." Rook: "Keep it small."
+  Fen, after a tiny flame that needs an extra bank: "You said keep it small, so I kept it small, that's the smallest
+  one I've ever done." End: Fen looks back up the lit road; cut to night 2.
