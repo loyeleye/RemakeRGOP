@@ -44,7 +44,7 @@ that turn is its tell every time.
 ## Checked against the rules [D, my own read; no subagent yet]
 R1 (nightshades never snuff light; here they flee) fine. R2 kept as built: the fire draws it only after a bank, which
 is what makes feeding the fire the loop. R3 the turn is the tell and the strike window. R4: strikes on its back are
-the Part 2 kill rule; here three tears drive it off instead of a kill [S says ruled; check]. R9: shut to walk, open
+the Part 2 kill rule; here three tears drive it off instead of a kill [E: run 4 already bolts after 3 tears, OFFSPRING.hunt.tears]. R9: shut to walk, open
 standing to strike or pull. R17: a lost round costs the fire and resets. R24: she hides out of sense, not fear; no
 vulnerability shown. R32 and R33: the wreck lands, not the city; the fire as a decoy is R33's idea.
 
