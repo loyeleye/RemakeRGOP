@@ -28,64 +28,110 @@ export const WAYSIDE_LOOK = {
 const MAX_LIGHTS = 8;
 const MAX_ZONES = 4;
 
+/** The dusk's state, one set for the whole scene: the dark plane reads it, and so does every material duskify() is given. */
+const DUSK_LIGHTS = Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector3(0, 0, -1));
+const DUSK_ZONES = Array.from({ length: MAX_ZONES }, () => new THREE.Vector4(0, 0, -1, -1));
+const DUSK_U = {
+  uHalf: { value: 99 },
+  uRoad: { value: new THREE.Vector3(-6, 1.8, 1.2) },
+  uRim: { value: 1.5 },
+  uSoft: { value: WAYSIDE_LOOK.dark.soft },
+  uColor: { value: new THREE.Color(WAYSIDE_LOOK.dark.color) },
+  uAlpha: { value: WAYSIDE_LOOK.dark.alpha },
+  uLights: { value: DUSK_LIGHTS },
+  uZoneMode: { value: 0 },
+  uZones: { value: DUSK_ZONES },
+  uBoard: { value: new THREE.Vector2(20.5, 16.5) },
+};
+/** How dark the dusk is at a point on the ground (world x, z): 0 lit, 1 gone. */
+const DUSK_GLSL = /* glsl */ `
+  uniform float uHalf; uniform vec3 uRoad; uniform float uRim; uniform float uSoft; uniform vec3 uColor; uniform float uAlpha;
+  uniform vec3 uLights[${MAX_LIGHTS}];
+  uniform float uZoneMode; uniform vec4 uZones[${MAX_ZONES}]; uniform vec2 uBoard;
+  float duskDark(vec2 vB) {
+    float dark;
+    if (uZoneMode > 0.5) {
+      // Run 6: dark only in the culvert's dark corners, with soft edges.
+      dark = 0.0;
+      for (int i = 0; i < ${MAX_ZONES}; i++) {
+        vec4 z = uZones[i];
+        if (z.z < z.x) continue;
+        vec2 c = (z.xy + z.zw) * 0.5, h = (z.zw - z.xy) * 0.5 + 0.5;
+        float sd = length(max(abs(vB - c) - h, 0.0));
+        dark = max(dark, 1.0 - smoothstep(0.0, uSoft * 1.5, sd));
+      }
+    } else {
+      // Past the board's north and south ends the road runs straight on (run 5's land goes on to the horizon).
+      float cl = uRoad.x + uRoad.y * sin((clamp(vB.y, -uBoard.y, uBoard.y) + 16.0) / 32.0 * 3.14159265 * uRoad.z);
+      float d = min(abs(vB.x - cl), length(vB) - uRim);
+      dark = smoothstep(uHalf - uSoft * 0.5, uHalf + uSoft, d);
+      // Run 5's land runs on past the board: the dark goes on over it the same way, and fades out only far off, in the haze.
+      dark *= 1.0 - smoothstep(120.0, 190.0, max(abs(vB.x) - uBoard.x, abs(vB.y) - uBoard.y));
+    }
+    for (int i = 0; i < ${MAX_LIGHTS}; i++) {
+      vec3 L = uLights[i];
+      if (L.z <= 0.0) continue;
+      dark *= smoothstep(L.z - uSoft * 0.6, L.z + uSoft * 0.8, length(vB - L.xy));
+    }
+    return dark;
+  }`;
+
+/**
+ * Run 5's land is not flat (it rolls off to the horizon, and has walls, scrub and a footbridge on it), so a flat plane of
+ * dark can't cover it: each of its materials takes the dusk itself, the same dark the plane would lay, before the fog.
+ */
+export function duskify(mat: THREE.Material) {
+  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+  mat.onBeforeCompile = (sh, r) => {
+    before.call(mat, sh, r);
+    Object.assign(sh.uniforms, DUSK_U);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vDuskW;")
+      .replace(
+        "#include <project_vertex>",
+        "#include <project_vertex>\n{ vec4 dw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ndw = instanceMatrix * dw;\n#endif\nvDuskW = (modelMatrix * dw).xz; }",
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec2 vDuskW;\n${DUSK_GLSL}`)
+      .replace("#include <fog_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, uColor, uAlpha * duskDark(vDuskW));\n#include <fog_fragment>");
+  };
+  mat.customProgramCacheKey = () => `dusk|${key}`;
+  mat.needsUpdate = true;
+}
+
 export class WaysideFx {
   readonly all = new THREE.Group();
   private mat: THREE.ShaderMaterial;
-  private lights = Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector3(0, 0, -1));
-  private zones = Array.from({ length: MAX_ZONES }, () => new THREE.Vector4(0, 0, -1, -1));
+  private lights = DUSK_LIGHTS;
+  private zones = DUSK_ZONES;
   /** Run 6: the offspring (the fight's model from the yard's pack, or a placeholder until it is in), and the clip it plays. */
   private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean } | null = null;
   private last = 0;
 
-  constructor(w: number, h: number) {
-    const L = WAYSIDE_LOOK.dark;
+  /** `land`: run 5, whose own materials take the dusk (duskify), so the flat plane is not drawn. */
+  constructor(w: number, h: number, land = false) {
+    DUSK_U.uBoard.value.set(w / 2, h / 2);
     this.mat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: {
-        uHalf: { value: 24 },
-        uRoad: { value: new THREE.Vector3(-6, 1.8, 1.2) },
-        uRim: { value: 1.5 },
-        uSoft: { value: L.soft },
-        uColor: { value: new THREE.Color(L.color) },
-        uAlpha: { value: L.alpha },
-        uLights: { value: this.lights },
-        uZoneMode: { value: 0 },
-        uZones: { value: this.zones },
-      },
-      vertexShader: `varying vec2 vB; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vB = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `
-        uniform float uHalf; uniform vec3 uRoad; uniform float uRim; uniform float uSoft; uniform vec3 uColor; uniform float uAlpha;
-        uniform vec3 uLights[${MAX_LIGHTS}];
-        uniform float uZoneMode; uniform vec4 uZones[${MAX_ZONES}];
+      fog: true,
+      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...DUSK_U },
+      vertexShader: `varying vec2 vB;
+        #include <fog_pars_vertex>
+        void main() { vec4 w = modelMatrix * vec4(position, 1.0); vB = w.xz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+        }`,
+      fragmentShader: `${DUSK_GLSL}
         varying vec2 vB;
+        #include <fog_pars_fragment>
         void main() {
-          float dark;
-          if (uZoneMode > 0.5) {
-            // Run 6: dark only in the culvert's dark corners, with soft edges.
-            dark = 0.0;
-            for (int i = 0; i < ${MAX_ZONES}; i++) {
-              vec4 z = uZones[i];
-              if (z.z < z.x) continue;
-              vec2 c = (z.xy + z.zw) * 0.5, h = (z.zw - z.xy) * 0.5 + 0.5;
-              float sd = length(max(abs(vB - c) - h, 0.0));
-              dark = max(dark, 1.0 - smoothstep(0.0, uSoft * 1.5, sd));
-            }
-          } else {
-            float cl = uRoad.x + uRoad.y * sin((vB.y + 16.0) / 32.0 * 3.14159265 * uRoad.z);
-            float d = min(abs(vB.x - cl), length(vB) - uRim);
-            dark = smoothstep(uHalf - uSoft * 0.5, uHalf + uSoft, d);
-          }
-          for (int i = 0; i < ${MAX_LIGHTS}; i++) {
-            vec3 L = uLights[i];
-            if (L.z <= 0.0) continue;
-            dark *= smoothstep(L.z - uSoft * 0.6, L.z + uSoft * 0.8, length(vB - L.xy));
-          }
-          gl_FragColor = vec4(uColor, uAlpha * dark);
+          gl_FragColor = vec4(uColor, uAlpha * duskDark(vB));
+          #include <fog_fragment>
         }`,
     });
     // Wide enough to cover the board and a margin past it, so the dark has no hard edge at the board's own.
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, h + 30), this.mat);
+    plane.visible = !land;
     plane.rotation.x = -Math.PI / 2;
     plane.position.y = 0.14;
     plane.renderOrder = 2;

@@ -12,6 +12,7 @@
 
 import * as THREE from "three";
 import { RUN5_BRIDGE, RUN5_ROWS, RUN5_SPOTS } from "../engine/wayside.js";
+import { cutForStream, nearStream, streamCentre } from "./wayside-stream.js";
 
 /** The look's numbers (the maps thread's). */
 export const WAYSIDE_GROUND = {
@@ -198,7 +199,9 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       const hill = off > 0 ? (Math.sin(x * 0.045) * Math.cos(z * 0.038) * 2.2 + Math.sin(x * 0.11 + z * 0.07) * 0.7) * Math.min(1, off / 18) : 0;
       // the road runs on both ways; keep it flat
       const onRoad = Math.abs(x - cl(Math.max(-16, Math.min(16, z)))) < 5 && Math.abs(z) > 16 ? 0 : 1;
-      p.setY(i, hill * onRoad - 0.04);
+      // and the stream (wayside-stream.ts) runs on level ground, the land rising from it gently
+      const byStream = Math.max(0, Math.min(1, (Math.abs(x - streamCentre(z)) - 6) / 10));
+      p.setY(i, hill * onRoad * byStream - 0.04);
       // multipliers over the earth texture: a little greener in swales, darker and damp by the stream, duller far off
       c.setRGB(1, 1, 1).lerp(new THREE.Color("#d8e0b0"), 0.25 + 0.25 * Math.sin(x * 0.3 + z * 0.17));
       if (nearWater(x, z, 2.6)) c.lerp(new THREE.Color("#8a8060"), 0.5);
@@ -209,7 +212,10 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
     geo.computeVertexNormals();
     const map = earthTex();
     map.repeat.set(S / 16, S / 16);
-    const land = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1 }));
+    const landMat = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1 });
+    // the stream's channel is cut out of it (its banks and water are wayside-stream.ts's)
+    cutForStream(landMat);
+    const land = new THREE.Mesh(geo, landMat);
     land.receiveShadow = true;
     add(land);
   }
@@ -347,64 +353,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
     add(head);
   }
 
-  // --- The stream's banks: wet stones along the edge and reeds in clumps, not on the bridge, never on a wisp's spot.
-  {
-    const reedGeo = new THREE.ConeGeometry(0.03, 1, 3);
-    reedGeo.translate(0, 0.5, 0);
-    const reeds: THREE.Matrix4[] = [];
-    const bankStones: THREE.Matrix4[] = [];
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    for (let y = -20; y <= 20; y++)
-      for (let x = 2; x <= 20; x++) {
-        if (water(x, y) || bridge.has(`${x},${y}`) || spot.has(`${x},${y}`)) continue;
-        const edge = water(x - 1, y) || water(x + 1, y);
-        if (!edge && !(water(x - 2, y) || water(x + 2, y))) continue;
-        const toward = water(x - 1, y) ? -1 : water(x + 1, y) ? 1 : water(x - 2, y) ? -1 : 1;
-        // reeds: a clump on most bank tiles, thinner a tile back
-        const clumps = edge ? 2 : r() < 0.4 ? 1 : 0;
-        for (let c = 0; c < clumps; c++) {
-          const cx = x + toward * (0.25 + r() * 0.2), cz = y + (r() - 0.5) * 0.9;
-          const n = 6 + Math.floor(r() * 8);
-          for (let k = 0; k < n; k++) {
-            e.set((r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4);
-            q.setFromEuler(e);
-            const h = 0.5 + r() * 0.7;
-            m.compose(new THREE.Vector3(cx + (r() - 0.5) * 0.35, 0, cz + (r() - 0.5) * 0.35), q, new THREE.Vector3(1, h, 1));
-            reeds.push(m.clone());
-          }
-        }
-        if (edge && r() < 0.7) {
-          const s = 0.16 + r() * 0.22;
-          e.set(r(), r() * 6, r());
-          q.setFromEuler(e);
-          m.compose(new THREE.Vector3(x + toward * 0.45, 0.02, y + (r() - 0.5) * 0.8), q, new THREE.Vector3(s, s * 0.6, s));
-          bankStones.push(m.clone());
-        }
-      }
-    const ri = new THREE.InstancedMesh(reedGeo, new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1 }), reeds.length);
-    reeds.forEach((mm, i) => {
-      ri.setMatrixAt(i, mm);
-      ri.setColorAt(i, new THREE.Color().setHSL(0.13 + r() * 0.05, 0.4, 0.42 + r() * 0.16));
-    });
-    add(ri);
-    const si = new THREE.InstancedMesh(roughStone(1, 1, 1, r, true), new THREE.MeshStandardMaterial({ color: "#a39a8a", map: stoneMap, roughness: 0.6 }), bankStones.length);
-    bankStones.forEach((mm, i) => si.setMatrixAt(i, mm));
-    si.castShadow = true;
-    add(si);
-  }
-
-  // --- The stream's colour: a murky olive tint laid over the game's water, so it reads as a ditch stream, not a pool.
-  {
-    const tiles: number[] = [];
-    for (let y = -16; y <= 16; y++) for (let x = -20; x <= 20; x++) if (water(x, y)) tiles.push(x, y);
-    const geo = new THREE.PlaneGeometry(1, 1);
-    geo.rotateX(-Math.PI / 2);
-    const tint = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: "#34402a", transparent: true, opacity: 0.5, depthWrite: false }), tiles.length / 2);
-    const m = new THREE.Matrix4();
-    for (let i = 0; i < tiles.length / 2; i++) tint.setMatrixAt(i, m.makeTranslation(tiles[2 * i]!, 0.04, tiles[2 * i + 1]!));
-    tint.renderOrder = 3;
-    add(tint);
-  }
+  // The stream's banks, stones, reeds and water are wayside-stream.ts's (on the board and past it).
 
   // --- The footbridge: two stringers on posts set in the banks, planks across, a rail on its north side and a rope on its south.
   {
@@ -436,8 +385,9 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
     }
     const posts: [number, number][] = [[x0 + 0.1, z0], [x1 - 0.1, z0], [(x0 + x1) / 2, z0], [x0 + 0.1, z1], [x1 - 0.1, z1]];
     for (const [x, z] of posts) {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.25, 6), wood);
-      p.position.set(x, 0.55, z);
+      // down into the stream's bed
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.6, 6), wood);
+      p.position.set(x, 0.375, z);
       p.castShadow = true;
       add(p);
     }
@@ -469,6 +419,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       if (Math.abs(x - cl(Math.max(-16, Math.min(16, z)))) < L.road.half + 0.6) continue;
       if (spot.has(`${tx},${tz}`)) continue;
       if (Math.hypot(x, z) < 6) continue;
+      if (nearStream(x, z, 0.3)) continue;
       // a tuft: a few blades leaning out from one root
       const n = 4 + Math.floor(r() * 5);
       const h0 = (inBoard ? 0.22 : 0.3) + r() * (inBoard ? 0.25 : 0.45);
@@ -495,6 +446,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       const inBoard = tx >= -21 && tx <= 21 && tz >= -17 && tz <= 17;
       if (inBoard && (tileAt(tx, tz) !== "." || spot.has(`${tx},${tz}`) || r() < 0.6)) continue;
       if (Math.abs(x - cl(Math.max(-16, Math.min(16, z)))) < 4 || Math.hypot(x, z) < 7) continue;
+      if (nearStream(x, z, 0.8)) continue;
       const s = inBoard ? 0.35 + r() * 0.2 : 0.6 + r() * 0.9;
       const b = new THREE.Mesh(bush, bmat);
       b.scale.set(s * (1 + r() * 0.5), s * 0.6, s * (1 + r() * 0.4));
