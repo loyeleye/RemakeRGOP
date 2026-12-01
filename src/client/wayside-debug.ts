@@ -194,7 +194,7 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
     const acts = [act("Restart", go("restart", "The round again, with these numbers.")), act("Win now", go("win", "Twelve banked: the fire is lit.")), act("Lose now", go("lose", "The glass is out: the round again."))];
     if (run === 6) acts.push(act("Bring it in now", go("come", "The offspring comes in at its exit.")));
     if (run === 6) acts.push(act("Her pull now", go("sun", "She pulls the nearest far-bank light over the water.")));
-    if (run === 5) acts.push(act("Her watch now", go("sun", "She turns to watch him, and the \"...\" comes.")));
+    if (run === 5) acts.push(act("Her \"...\" now", go("sun", "She turns to watch him, and the \"...\" comes.")));
     acts.push(act("Reload with these", () => location.assign(linkNow())));
     box.append(
       el("div", { class: "wd-head" }, el("b", {}, `Run ${run} debug`), close),

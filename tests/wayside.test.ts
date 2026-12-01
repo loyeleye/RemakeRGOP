@@ -294,32 +294,39 @@ describe("run 5, v4: the stream, and her impatience", () => {
     expect(overWater(g.board, w.pos)).toBe(true);
   });
 
-  it("the first time he goes over the footbridge she watches him, one \"...\", Fen looks from her to him; never on a retry", () => {
+  it("over the footbridge she turns to watch him; her \"...\" waits till the far light he brings home is near the fire; Fen looks from her to him; never on a retry", () => {
     const said: string[] = [];
-    const r = room5(2, said), g = r.state.game, c = g.board.center, me = g.players[0]!;
+    const r = room5(2, said), g = r.state.game, c = g.board.center, me = g.players[0]!, I = RUN5.impatience;
     const [bx, by] = RUN5_BRIDGE[0]!;
     me.pos = me.prev = { x: c.x + bx, y: c.y + by };
     r.onTick();
     expect(r.state.imp?.at).toBe(g.tick);
-    const looks: string[] = [];
-    for (let i = 0; i < RUN5.impatience.dots + 6; i++) {
-      r.onTick();
-      const v = r.waysideView(), sol = v.looks.find((l) => l.id === 2)!, fen = v.looks.find((l) => l.id === 3)!;
-      expect([sol.x, sol.y]).toEqual([me.pos.x, me.pos.y]);
-      const s = g.players.find((p) => p.id === 2)!.pos;
-      looks.push(fen.x === s.x && fen.y === s.y ? "her" : fen.x === me.pos.x && fen.y === me.pos.y ? "him" : "light");
-    }
+    const sol = () => r.waysideView().looks.find((l) => l.id === 2)!;
+    expect([sol().x, sol().y]).toEqual([me.pos.x, me.pos.y]);
+    // Over the bridge and pulling a far light: still no "...".
+    const w = g.wisps.find((q) => farSide(g.board, 5, q.pos)) ?? g.wisps[0]!;
+    w.pos = w.prev = { x: c.x + 14, y: c.y + 3 };
+    me.pos = me.prev = { x: c.x + 15, y: c.y + 8 };
+    g.command(me.id, { action: { kind: "staff", wisp: w.id } });
+    for (let i = 0; i < 4; i++) r.onTick();
+    expect(r.state.imp?.wisp).toBe(w.id);
+    expect(said).toEqual([]);
+    // Brought home to within reach of the rim: the "...", once.
+    w.pos = w.prev = { x: c.x + I.near, y: c.y };
+    r.onTick();
     expect(said).toEqual(["Solenne:...:thought"]);
+    const looks: string[] = [];
+    for (let i = 0; i < I.after; i++) {
+      const v = r.waysideView(), fen = v.looks.find((l) => l.id === 3)!, s = g.players.find((p) => p.id === 2)!.pos;
+      looks.push(fen.x === s.x && fen.y === s.y ? "her" : fen.x === me.pos.x && fen.y === me.pos.y ? "him" : "light");
+      r.onTick();
+    }
     expect(looks.indexOf("her")).toBeGreaterThanOrEqual(0);
     expect(looks.lastIndexOf("him")).toBeGreaterThan(looks.indexOf("her"));
-    // Back over the bridge to the near bank: she looks back at the dark (east), not at him.
-    me.pos = me.prev = { x: c.x + 14, y: c.y + 13 };
-    r.onTick();
-    me.pos = me.prev = { x: c.x + 4, y: c.y + 13 };
-    r.onTick();
     expect(r.state.imp?.done).toBeGreaterThan(0);
+    // Then she looks back at the dark (east), not at him.
     const s = g.players.find((p) => p.id === 2)!.pos;
-    expect(r.waysideView().looks.find((l) => l.id === 2)).toEqual({ id: 2, x: s.x + 6, y: s.y });
+    expect(sol()).toEqual({ id: 2, x: s.x + 6, y: s.y });
     // A retry: over the bridge again, nothing.
     r.debug("restart");
     const g2 = r.state.game, me2 = g2.players[0]!;

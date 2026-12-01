@@ -7,9 +7,9 @@
 export const RUN5 = {
   shrine: "wayside",
   title: "The first wayside fire",
-  /** Bank 12 before the glass runs out (ticks; 0.6 s each). */
-  banks: 12,
-  glass: 200,
+  /** Bank 10 before the glass runs out (ticks; 0.6 s each). Was 12 in 200: Ladi played it, "Run 5 is too hard" (1 Dec), and the gameplay thread set 10 in 280. */
+  banks: 10,
+  glass: 280,
   /**
    * Dusk (the maps thread's): a tile is lit while its distance from the road's centre line, or from the
    * brazier's rim, is under the half-width, which shrinks evenly from `start` to `end` over the glass. The
@@ -18,8 +18,8 @@ export const RUN5 = {
   dusk: { start: 24, end: 3.5, rim: 1.5 },
   /** The road's centre line: x = at + amp * sin((y + 16) / 32 * pi * turns). */
   road: { at: -6, amp: 1.8, turns: 1.2 },
-  /** Three lights at a time on lit ground, never within `margin` tiles of the dark's edge, nor nearer the brazier than `least`. */
-  wisps: 3,
+  /** Four lights at a time (was three; the same fix) on lit ground, never within `margin` tiles of the dark's edge, nor nearer the brazier than `least`. */
+  wisps: 4,
   margin: 2,
   least: 4,
   respawnPause: 6,
@@ -49,11 +49,12 @@ export const RUN5 = {
   closeSec: 2.2,
   endSec: 3,
   /**
-   * Her impatience (v4): the first time he goes the long way round, by the footbridge, on the first round only. She turns to
-   * watch him; `dots` ticks in, one "..." bubble; she watches till he is back over the bridge or `watch` ticks have gone,
-   * then looks back at the dark. At the "...", Fen looks at her for `fen[0]` ticks, then at Rook for `fen[1]`. The build's.
+   * Her impatience (v4): the first time he goes the long way round, by the footbridge, on the first round only, she turns to
+   * watch him. Her one "..." comes when the first far-bank light he is bringing home is within `near` tiles of the brazier's
+   * rim, so the player is looking at the fire (Ladi, 1 Dec); she looks back at the dark `after` ticks later. At the "...",
+   * Fen looks at her for `fen[0]` ticks, then at Rook for `fen[1]`. If he never brings one home, there is no "...". The build's.
    */
-  impatience: { dots: 3, watch: 30, fen: [2, 3] as const },
+  impatience: { near: 5, after: 5, fen: [2, 3] as const },
 };
 
 /**

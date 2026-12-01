@@ -268,7 +268,7 @@ export class WaysideRoom {
   private sunSpent = false;
   private archStart = 0;
   /** Run 5, her impatience: when she turned to watch his long walk, whether he has reached the far bank, and when it ended; and whether the run has had it. */
-  private imp: { at: number; far: boolean; done: number } | null = null;
+  private imp: { at: number; wisp: number | null; dots: number; done: number } | null = null;
   private impSpent = false;
   /** The first round's other opening lights, kept back until her beat has started or can no longer come. */
   private held: number[] = [];
@@ -694,31 +694,43 @@ export class WaysideRoom {
   }
 
   /**
-   * The first round only: the first time he goes the long way round, by the footbridge, she turns to watch the whole walk,
-   * one "..." a moment in, and looks back at the dark when he is back over the bridge (or it has gone on long enough).
+   * The first round only: the first time he goes the long way round, by the footbridge, she turns to watch him. Her one "..."
+   * comes when the first far-bank light he is bringing home is within reach of the fire's rim, so the player is looking at
+   * the fire (Ladi, 1 Dec); a moment later she looks back at the dark. If he never brings one home, no "...".
    */
   private impatience() {
-    const g = this.game, me = this.rook().pos, I = RUN5.impatience;
+    const g = this.game, me = this.rook(), I = RUN5.impatience, c = g.board.center;
     if (!this.imp) {
-      if (this.impSpent || this.tries > 0 || !this.onBridge(me)) return;
-      this.imp = { at: g.tick, far: false, done: -1 };
+      if (this.impSpent || this.tries > 0 || !this.onBridge(me.pos)) return;
+      this.imp = { at: g.tick, wisp: null, dots: -1, done: -1 };
       this.impSpent = true;
-      return;
     }
     const m = this.imp;
     if (m.done >= 0) return;
-    const k = g.tick - m.at;
-    if (k === I.dots) this.lines.push({ who: "Solenne", text: "...", player: SOLENNE_ID, thought: true, quiet: true });
-    if (this.farBank(me) && !this.onBridge(me)) m.far = true;
-    if (k > I.dots && ((m.far && !this.farBank(me) && !this.onBridge(me)) || k >= I.watch)) m.done = g.tick;
+    if (m.dots >= 0) {
+      if (g.tick - m.dots >= I.after) m.done = g.tick;
+      return;
+    }
+    // The light he is bringing home: the first far-bank one his staff takes; lost to the dark or gone, the next one.
+    if (m.wisp !== null && (g.away.has(m.wisp) || this.asleep.has(m.wisp))) m.wisp = null;
+    if (m.wisp === null && me.action.kind === "staff" && this.farBank(g.wisps[me.action.wisp]!.pos)) m.wisp = me.action.wisp;
+    if (m.wisp === null) return;
+    const w = g.wisps[m.wisp]!;
+    if (Math.max(Math.abs(w.pos.x - c.x), Math.abs(w.pos.y - c.y)) <= 2 + I.near) this.impDots();
   }
 
-  /** Who looks where while she watches him: her eyes on him; at her "...", the boy's on her, then on him. */
+  private impDots() {
+    this.imp!.dots = this.game.tick;
+    this.lines.push({ who: "Solenne", text: "...", player: SOLENNE_ID, thought: true, quiet: true });
+  }
+
+  /** Her watch: on him while he is over the bridge, beyond it, or bringing that light home, and through her "..."; then the boy's look, from her to him. */
   private impLooks(): { id: number; x: number; y: number }[] {
     const m = this.imp, g = this.game, I = RUN5.impatience;
     if (!m || m.done >= 0) return [];
-    const me = this.rook().pos, sol = this.player(SOLENNE_ID).pos, k = g.tick - m.at - I.dots;
-    const out = [{ id: SOLENNE_ID, x: me.x, y: me.y }];
+    const me = this.rook().pos, sol = this.player(SOLENNE_ID).pos;
+    if (m.dots < 0 && m.wisp === null && !this.onBridge(me) && !this.farBank(me)) return [];
+    const out = [{ id: SOLENNE_ID, x: me.x, y: me.y }], k = m.dots < 0 ? -1 : g.tick - m.dots;
     if (k >= 0 && k < I.fen[0]) out.push({ id: FEN_ID, x: sol.x, y: sol.y });
     else if (k >= I.fen[0] && k < I.fen[0] + I.fen[1]) out.push({ id: FEN_ID, x: me.x, y: me.y });
     return out;
@@ -1037,7 +1049,11 @@ export class WaysideRoom {
       this.full();
     } else if (cmd === "lose" && this.playing()) this.lose("glass");
     else if (cmd === "sun" && this.run === 6 && this.playing()) this.sunNow();
-    else if (cmd === "sun" && this.run === 5 && this.playing() && !this.imp) (this.imp = { at: this.game.tick, far: false, done: -1 }), (this.impSpent = true);
+    else if (cmd === "sun" && this.run === 5 && this.playing() && !this.imp) {
+      this.imp = { at: this.game.tick, wisp: null, dots: -1, done: -1 };
+      this.impSpent = true;
+      this.impDots();
+    }
     else if (cmd === "come" && this.run === 6 && !this.it && this.playing()) {
       const c = this.game.board.center, ex = RUN6_PLACE.exits[this.exit];
       this.it = { x: c.x + ex[0], y: c.y + ex[1], face: 0, after: null, eat: -1, eaten: 0 };
