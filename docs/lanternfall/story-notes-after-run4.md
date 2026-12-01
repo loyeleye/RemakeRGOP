@@ -137,3 +137,7 @@ much?" of the Fixer, not of the bill, which is her asking what Rook would fetch.
   Fixer's door, the Fixer passes it on as talk: "They are saying at the wall that the order will pay well to
   know where a man has got to, one with no glow, who fell out of the sky." He looks at Rook; Solenne looks at
   Rook; Solenne, to the Fixer: "How much?" Ends on her mouth. The price is for his whereabouts, not him. AWAITING.
+- **[L, 3:39 AM]** "We need a beat showing Rook looking at them worried". [D, placement mine, sent] Order: the
+  Fixer's line; the Fixer looks at Rook; Solenne looks at Rook; Rook looks from one to the other, worried (brows
+  together, mouth shut, hand going to the shuttered lantern on his hip); Solenne, to the Fixer: "How much?";
+  end on her mouth. Alternative offered: end on Rook's face after her line.
