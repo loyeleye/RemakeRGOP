@@ -27,7 +27,11 @@ She walks on, silent. No apology, no thought bubble.
 ## 3. The bright district
 Sees: clean streets, unshuttered lamps; at the lift's foot a family in good clothes, hands held out flat, palm
 down, as Rook's village held theirs for Lumi. A girl in white goes up.
+- Rook, quiet: "It looks like home." [Bible: "Rook says so"]
 - The family, together: "No light goes out alone." [creed, Ladi's 25 Nov; deliberate callback]
+- Solenne's temper, first time [Bible; staging D]: the rope in her hand goes tight; she takes one step toward
+  the family and stops herself; a guard looks round; she turns and pulls Rook on, harder than she needs to.
+  No line. Her reason is withheld (the one she left went up this lift).
 - Rook, thought: "Where does the lift take her?"
 Then he counts the guards at the lift's foot. No line.
 
@@ -61,7 +65,7 @@ Sees: outside the wall at first light, above the dark quarter.
 - Solenne: "Yes." [Bible]
 - Solenne: "Who dropped you, Salvage?"
 - Rook: "I went to stop them giving my girl to the dark. Granny Hesta put me off the edge."
-- Solenne: "That bitch- I mean Granny Hesta is still alive?" [L, locked]
+- Solenne: "That bitch... I mean Granny Hesta is still alive? Crazy..." [L, locked]
 - Rook: "You know her?"
 She doesn't answer. A man steps out of the dark with the order's mark on his coat, hands open.
 - Courier: "Lamplighter. Your daughter is waiting for you, and so are we."

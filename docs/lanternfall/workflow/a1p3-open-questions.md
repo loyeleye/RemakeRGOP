@@ -24,7 +24,7 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
 12. The courier, the unit man and the hooded girl have no names. Nobody says them. Fine as they are?
 
 ## Needs Ladi's OK before I do it
-13. The bible and the spine still say Part 3's sale gets them "past the order's wards". I'd change that to
+13. DONE [L, 4:44 AM: "Both are OK with me for part 3"]. Bible rev 485: Part 3 table rewritten from the beat sheet, with a note that the new details are unreviewed drafts. The bible and the spine said Part 3's sale gets them "past the order's wards". I'd change that to
     "through the gate" and rewrite Part 3's beat table from the beat sheet.
 14. DONE [L, 4:43 AM: "You can pass to the gameplay thread next"]. Send the beat sheet to the gameplay thread so it can plan Part 3's runs (the planned lure-and-strike jobs, the
     cage break, leading the children out). I've held off so Ladi can review first.
@@ -35,3 +35,12 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
 - What worked: the cold critic caught three logic breaks I would have brought to Ladi (the wards against rule 2,
   the open lift against the 29 Nov ruling, Solenne burning a quarter for no reason).
 - What didn't: the critic misquoted Ladi once and misused Ladi's pronoun once, so its reports still need checking.
+
+## Found while updating the bible (4:50 AM)
+15. My beat sheet had dropped two accepted bible details: Rook saying the district looks like home, and Solenne's
+    temper showing for the first time there. Both are back (bible, sheet, lines). Staging of her temper is my draft:
+    a step toward the proud family, stopped, then pulling Rook on harder than she needs to. All right?
+16. My lines had the locked line slightly wrong. The bible's exact words are "That bitch... I mean Granny Hesta
+    is still alive? Crazy..." and the lines now use them word for word.
+17. The bible's cage runs had Rook unable to move, pulling wisps to draw the offspring's gaze off the children.
+    I kept that run and moved it to after he opens the cage: pinned in the strong room with them. All right?

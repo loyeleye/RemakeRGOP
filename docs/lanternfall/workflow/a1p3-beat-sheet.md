@@ -46,6 +46,8 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
   proudly. Nobody explains it.
 - Rook is active [D]: walked through bound, he marks the lift's foot and counts its guards. One thought bubble,
   a cold question about where the child is going (written at the lines stage).
+- [Bible, missed in my first two versions] Rook says it looks like home. Her temper shows for the first time:
+  one step toward the proud family, stopped; she pulls Rook on harder than she needs to. Reason withheld.
 - Last image [D]: his eyes on the guards at the lift's foot.
 - Depends on: card 1.
 

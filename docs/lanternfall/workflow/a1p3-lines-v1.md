@@ -60,7 +60,7 @@ Sees: outside the wall at first light, above the dark quarter.
 - Solenne: "Yes." [Bible]
 - Solenne: "Who dropped you, Salvage?"
 - Rook: "They gave my daughter to the dark. I went to stop it, and Granny Hesta broke the ground under me."
-- Solenne: "That bitch- I mean Granny Hesta is still alive?" [L, locked]
+- Solenne: "That bitch... I mean Granny Hesta is still alive? Crazy..." [L, locked]
 - Rook: "You know her?"
 She doesn't answer. A man steps out of the dark with the order's mark on his coat, hands open.
 - Courier: "Lamplighter. Your daughter is waiting for you, and so are we."

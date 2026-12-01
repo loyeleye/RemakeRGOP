@@ -4,7 +4,7 @@ Revised after critic round 1 (`critic-round-1.md`). Marks as in v1: [L] Ladi's o
 (Part 3's beat list is [A, 22 Nov]), [D] my draft, [OPEN], [TASTE] a call for Ladi.
 Facts checked this round (interview-notes): Q9 decided, Solenne steals the unsigned order from the top of the
 lift that put the price on Rook; Q11 decided, most caged children get out and the lift takes the rest; the
-"That bitch- I mean Granny Hesta is still alive?" line is Ladi's own (20 Nov) and locked, moved to the middle of
+"That bitch... I mean Granny Hesta is still alive? Crazy..." line is Ladi's own (20 Nov) and locked, moved to the middle of
 beat 7 as banter [D, Q12]; Ladi 4:37 PM 28 Nov, every unit holds a copy of the decree. So the unit's copy of the
 decree IS the unsigned order: one document.
 
@@ -78,7 +78,7 @@ through the gate"; asking the bible to change.
 
 ## Card 7. The name, the order, the courier
 - Order [D]: "You left me." "Yes." "You'll do it again." "Yes." [Bible] He tells her how he fell and says Hesta's
-  name for the first time [Bible]. Solenne: "That bitch- I mean Granny Hesta is still alive?" [L, locked], as
+  name for the first time [Bible]. Solenne: "That bitch... I mean Granny Hesta is still alive? Crazy..." [L, locked], as
   banter in the middle. She takes out the unsigned order from the top of the lift: Hesta dropped him, so why pay
   to know where he is? [L hook]. Then the courier [L pick].
 - The courier [L pick; reasons D]: a main-unit man who watches third parties for Corvin. He comes openly, under
