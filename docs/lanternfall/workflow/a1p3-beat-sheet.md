@@ -24,6 +24,12 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
   safeguards to keep them away. If there are offspring in an area, the people will usually either flee or die."
   Not common in the city. So the partners' jobs and the nest are out in the wreck lands past the safeguards; inside
   the walls offspring come only on the cage night, as the calamity the job causes; in Ash the quarter flees or dies.
+- Beacons [L, 1 Dec 8:36 AM, via gameplay]: "The main safeguard I envisioned was the distraction. Intentional bright
+  lights kept away from civilization to pull the offspring in that direction. For an outbreak to happen, either those
+  would have to go down or be taken down or a brighter light is shown in civilization (like Solenne flare)". Curfew,
+  covered lights, safe-lights and wards work in parallel [L]. So beat 5's outbreak is her flare outshining the
+  beacon, and on the map the offspring gathered at the distant beacon turn toward the walls [gameplay D]. Open: who
+  keeps the beacons lit (asked of Ladi 1 Dec).
 
 ## 1. The price
 - Rook wants the lift [Bible]; Solenne wants inside the unit's house; her reason is withheld [D].

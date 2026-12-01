@@ -187,3 +187,8 @@ bright one). AWAITING. Next to ask: the offspring trailing them on the road (run
 They are mini-calamities that people can't really stop so they build safeguards to keep them away. If there are
 offspring in an area, the people will usually either flee or die." Applied: Part 3 jobs and nest in the wreck lands;
 wards flare for guards, her sunlight overwhelms the safeguards; Zohra's fire moved out of the city (cards v3).
+
+## 1 Dec, 8:36 AM. Beacons, the main safeguard [L, via gameplay]
+Bright lights kept away from civilization draw offspring away; an outbreak means a beacon goes down, is taken down,
+or a brighter light shows in the city (Solenne's flare). Other safeguards work in parallel. Fits beat 5 exactly.
+Open, put to Ladi: who keeps the beacons lit. Later-arc note only, not decided: "a beacon taken down" as an outbreak cause.
