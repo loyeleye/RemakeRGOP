@@ -583,3 +583,17 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
   #trial .glass { width: 22px; height: 46px; }
   #trial.final { transform: translate(-50%, -50%) scale(1.1); }
 }
+
+/* Story panels (client/panels.ts): a band across the middle, the map dimmed behind, play paused. */
+#panels { position: fixed; inset: 0; z-index: 48; background: #05060cb0; opacity: 0; transition: opacity var(--fade, 0.2s); pointer-events: auto; }
+#panels.on { opacity: 1; }
+#panels .band { position: absolute; left: 0; right: 0; top: 50%; height: 34vh; transform: translateY(-50%); background: #120f0c; box-shadow: 0 0 40px #000c; overflow: hidden; }
+#panels.square .band { left: 50%; right: auto; width: min(62vh, 92vw); height: min(62vh, 92vw); transform: translate(-50%, -50%); }
+#panels .pic { position: absolute; inset: 0; background-size: cover; background-position: center; background-color: #2a2018; opacity: 0; transition: opacity var(--fade, 0.2s); display: flex; align-items: center; justify-content: center; }
+#panels .pic.on { opacity: 1; }
+#panels .pic .ph { color: #f3e6d0c0; font-style: normal; font-size: clamp(14px, 2.6vh, 22px); text-align: center; padding: 0 24px; }
+#panels .pic .ph small { font-size: 11px; color: #ffffff70; }
+#panels .pic.real .ph { display: none; }
+#panels .cap { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: min(92vw, 640px); display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 10px; background: #0b0a10d0; color: #f6eee0; font-size: 15px; opacity: 0; transition: opacity 0.2s; }
+#panels .cap.on { opacity: 1; }
+#panels .cap img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }

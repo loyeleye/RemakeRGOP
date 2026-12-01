@@ -54,13 +54,14 @@ import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { panelsWatch } from "./panels.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
 import { fightMusic, fightMusicDuck } from "./fight-music.js";
 import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
-import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
+import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, run6Cast, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -907,6 +908,10 @@ function stepWellLook(look: { x: number; y: number } | undefined) {
   cam.scale = L.from.scale * (1 + 1.1 * L.k);
 }
 
+/** Run 6, v5: how far the eye has eased toward her as she faces the exit (0 to 1), and where she stood. */
+let nudgeK = 0;
+let nudgeAt: { x: number; y: number } | null = null;
+
 /** The walking map: a closer camera that follows Rook, and a short fade out when Hesta's game starts. */
 let inPlace = false;
 let placeFade: HTMLElement | null = null;
@@ -1301,11 +1306,25 @@ function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside
   const eating = !!w.it?.eating;
   if (eating && !waysideEating) playFightSound(w.it?.after === "brazier" ? "drink" : "eat");
   waysideEating = eating;
+  // v5: a strike tears its back; at three it bolts; and her holding its eye.
+  const v = w.v5;
+  if (v?.torn && v.torn.tick !== waysideTorn) (waysideTorn = v.torn.tick), playFightSound("tear");
+  if (v?.bolt !== undefined && v.bolt !== waysideBolt) (waysideBolt = v.bolt), playFightSound("bolt");
+  if (v?.eye !== undefined && v.eye !== waysideEye) (waysideEye = v.eye), playFightSound("her-hold");
+  // Its eye on him: the turn, then the gaze (run 4's sounds).
+  const st = v?.stare ? (v.stare.gaze !== undefined ? "gaze" : "turn") : "";
+  if (st !== waysideStare) (waysideStare = st), st && playFightSound(st === "gaze" ? "gaze" : "eye-turn");
+  if (!v?.torn) waysideTorn = -1;
+  if (v?.bolt === undefined) waysideBolt = -1;
+  if (v?.eye === undefined) waysideEye = -1;
 }
+let waysideTorn = -1, waysideBolt = -1, waysideEye = -1, waysideStare = "";
 
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
+  // Story panels (engine/panels.ts): up over the paused map, then the room goes on.
+  panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => sound.speak(who, text), face: (who) => faceOf({ who, text: "" }) });
   if (st.dying) dyingSound(st.dying, s);
   else if (st.sieve) void 0;
   else if (st.rescue) rescueSound(st.rescue);
@@ -1778,7 +1797,8 @@ function renderHud() {
       $("score-0").hidden = true;
       // The wayside fires have a glass: what is left of it, in seconds.
       const wy = story.wayside;
-      $("ticks").textContent = wy ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : story.title;
+      // Run 6 (v5) has none: the title, and the tears in its back once it is in.
+      $("ticks").textContent = wy && wy.run === 5 ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : wy?.it && wy.v5 ? `${story.title} · ${"◆".repeat(wy.v5.tears)}${"◇".repeat(Math.max(0, wy.v5.of - wy.v5.tears))}` : story.title;
       return renderPad(s);
     }
     // The dying brazier: nothing to count and no clock.
@@ -3336,8 +3356,13 @@ function frame(now: number) {
         const bowEye = shrine.board.center.y - SHIP_DECK.hl - 8, half = cam.h / cam.scale / 2;
         ty = ahead + (Math.min(ahead, Math.max(bowEye, ty - (half - 3))) - ahead) * e;
       }
-      cam.cx += (tx - cam.cx) * 0.2;
-      cam.cy += (ty - cam.cy) * 0.2;
+      // Run 6, v5: her warning; the eye nudges a little toward her while she faces the exit.
+      const nudge = room.story?.wayside?.v5?.nudge;
+      nudgeK += ((nudge ? 1 : 0) - nudgeK) * 0.04;
+      if (nudge) nudgeAt = { x: nudge.x + 0.5, y: nudge.y + 0.5 };
+      const nx = nudgeAt ? (nudgeAt.x - tx) * 0.35 * nudgeK : 0, ny = nudgeAt ? (nudgeAt.y - ty) * 0.35 * nudgeK : 0;
+      cam.cx += (tx + nx - cam.cx) * 0.2;
+      cam.cy += (ty + ny - cam.cy) * 0.2;
     } else {
       const fr = shrine.board.frame;
       cam.cx = (fr ? fr.x + fr.w / 2 : shrine.board.width / 2) + stills.shove.x;
@@ -3493,6 +3518,8 @@ function castOf(): Map<number, string> | undefined {
     if (who) m.set(p.id, who);
   }
   if (room.story.run === "The Grand Kindling") m.set(me, "rook");
+  // Run 6 (v5): her and the boy's run 6 figures, standing only, once they are in.
+  if (room.story.wayside?.run === 6) for (const [id, n] of m) if (n === "solenne" || n === "fen") m.set(id, run6Cast(n));
   // The flashback's trial: Hesta at 16, in her trainee kit (her board name is her number, never her name).
   if (room.story.trial) m.set(me, "hesta16s");
   return m;

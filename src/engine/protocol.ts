@@ -100,6 +100,8 @@ export interface OptCell {
 export interface StoryView {
   /** The run's name, e.g. "The Grand Kindling". */
   run: string;
+  /** Story panels up (engine/panels.ts): which set, and `n` counting each showing, so the client answers the right one. Play waits. */
+  panels?: { id: import("./panels.js").PanelsId; n: number };
   /** Which movement (0, 1, 2) and its title. */
   movement: number;
   title: string;
@@ -314,11 +316,13 @@ export interface StoryView {
    * reach, the fire's own circle, a loose light's glow, the lights asleep in the dark, who faces where, the one warning
    * (tick) and the bell over the last stretch, why the round went, the debug menu's see-through, and where he stands.
    */
-  wayside?: { run: 5 | 6; left: number; of: number; half: number; road: { at: number; amp: number; turns: number }; rim: number; shard: { shown: boolean; glow: number; of: number }; pool: number; reach: number; fire: number; glow: number; asleep: number[]; looks: { id: number; x: number; y: number }[]; warned?: number; bell: { last: number; every: number }; why?: "glass" | "warmth" | "rook" | "fen"; see?: true; me: { x: number; y: number };
+  wayside?: { run: 5 | 6; left: number; of: number; half: number; road: { at: number; amp: number; turns: number }; rim: number; shard: { shown: boolean; glow: number; of: number }; pool: number; reach: number; fire: number; glow: number; asleep: number[]; looks: { id: number; x: number; y: number }[]; warned?: number; bell: { last: number; every: number }; why?: "glass" | "warmth" | "rook" | "fen" | "hide"; see?: true; me: { x: number; y: number };
     /** Run 6: the culvert's dark zones (tiles from the brazier; the dusk's half-width is -1 then), where the offspring was heard (tick, board tile), the offspring (board tiles; what it is after: a wisp's id, rook, fen or brazier), the light the boy carries, and her save (tick). */
     zones?: [number, number, number, number][]; heard?: { tick: number; x: number; y: number }; it?: { x: number; y: number; face: number; size: number; after: string | null; eating?: true }; carry?: number; saved?: number;
     /** What the two at the fire are doing, for their clips (sit; run 6's stand, sunpull, glove, stare, reach), and her one pull over the water: the light she has, while it flies. */
-    acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number } };
+    acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number; all?: number[] };
+    /** Run 6, v5: her warning (the camera nudges to her), the tell (tick), the hide, the tears in its back of `of`, the last tear (where), its bolt, and her holding its eye (the round lost). */
+    v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number } } };
   run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
@@ -355,6 +359,8 @@ export type ClientMsg =
   | { t: "lobby" }
   /** Story run 9: go on from the full-screen still. */
   | { t: "on" }
+  /** Story panels shown (StoryView.panels.n), or skipped (`seen`: shown before in this sitting). */
+  | { t: "panels"; done: number; seen?: boolean }
   /** Story run 2: call the partner to a tile. */
   | { t: "call"; x: number; y: number }
   /** Part 2, run 4: show or hide the shard, or pull a wisp out of the offspring's wound. */
