@@ -409,6 +409,9 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #gap-scene .glow .ph { display: none; }
 #gap-scene .glow.shake.real { animation: none; mix-blend-mode: normal; opacity: 0; }
 @keyframes glow-breathe { from { opacity: var(--glow-low, 0.6); } to { opacity: 1; } }
+/* A living still (Part 2's yard 20): the light layer pulses and turns a few degrees about its source. */
+#gap-scene .glow.live.real { animation: live-rays var(--live-sec, 3s) ease-in-out infinite; }
+@keyframes live-rays { 0%, 100% { opacity: var(--live-low, 0.7); transform: rotate(calc(-1 * var(--live-deg, 2deg))); } 50% { opacity: 1; transform: rotate(var(--live-deg, 2deg)); } }
 @media (prefers-reduced-motion: reduce) { #gap-scene .glow.real { animation: none; } }
 #gap-scene .creed { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92vw, 640px); margin: 0; text-align: center; font: italic 500 clamp(17px, 2.6vw, 23px)/1.4 Georgia, serif; color: #f6ead2; text-shadow: 0 1px 2px #000, 0 0 14px #000c, 0 0 28px #000a; opacity: 0; transition: opacity 0.7s; }
 #gap-scene .creed.on { opacity: 1; }

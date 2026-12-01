@@ -2666,6 +2666,13 @@ function heldScene(p: Piece) {
   el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>${esc(H.tag)}</span></div><p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
   // An empty slot is a black frame (Part 2's wake, until its first pictures are locked).
   const pics = H.pictures.map((m) => (m.slot ? storyCard(m.slot, "pic") : Object.assign(document.createElement("div"), { className: "card pic black" })));
+  // A living still: a light layer over the picture, screen-blended, its opacity pulsing and turning a little about its centre.
+  H.pictures.forEach((m, i) => {
+    if (!m.live) return;
+    const L = m.live, layer = storyCard(L.layer, "glow live");
+    layer.style.cssText += `;transform-origin:${L.at[0] * 100}% ${L.at[1] * 100}%;--live-sec:${L.sec}s;--live-low:${L.low};--live-deg:${L.deg}deg`;
+    pics[i]!.appendChild(layer);
+  });
   el.prepend(...pics);
   document.body.appendChild(el);
   const timers: number[] = [];

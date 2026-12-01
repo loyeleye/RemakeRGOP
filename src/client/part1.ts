@@ -86,7 +86,7 @@ export interface Held {
    * offset while the picture is up; `cut`: in without a cross-fade; `fade`: its own cross-fade, in seconds;
    * `sfx`: one of Part 2's sounds (client/part2-sfx.ts), `at` seconds after the picture comes up.
    */
-  pictures: { slot: string; hold: number; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
+  pictures: { slot: string; hold: number; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number }; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
   /**
    * A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it
    * out (the air at once); "fire", Part 2's camp fire (with the low note very quiet under it where there is no tune).

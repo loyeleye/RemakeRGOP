@@ -189,7 +189,9 @@ export const HELD2: Record<string, Held> = {
     gap: 0.4,
     pictures: [
       // Yard 20 only, her light holding its eye (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). Her walk in and the crew hiding go onto the map.
-      { slot: "part2-yard-20-v1", hold: 3.5 },
+      // A living still (Ladi, round 2): the cutscene thread's rays layer (yard-20-v6-rays-layer.png, 1 Dec) over yard 20 v5, centred on
+      // her palm at (276, 656) of 1024, pulsing 0.7 to 1 and turning about 2 degrees each way on a 3 s loop, as that thread set out.
+      { slot: "part2-yard-20-v1", hold: 3.5, live: { layer: "part2-yard-20-rays-v6", at: [276 / 1024, 656 / 1024], sec: 3, low: 0.7, deg: 2 } },
     ],
   },
   "2-3": {
