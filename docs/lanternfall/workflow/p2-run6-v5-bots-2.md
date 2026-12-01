@@ -38,3 +38,7 @@ Reading:
 
 Now every round has the job at the hide. Exit A is the hard one for a slow player (1 of 20 every 3rd tick). Fire
 left at the win is still about 11. Not tuned.
+
+## Rerun at e4a9334 (its eye starts 6 tiles from its edge, catch still 8) [L 2:22 PM]
+Same numbers as 409f54f in every set. These bots never open the shard in front of it (they stay covered until behind
+it), so the earlier start never fires for them; a luring bot would be needed to measure the change. Not tuned.
