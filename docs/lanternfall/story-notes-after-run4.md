@@ -51,3 +51,11 @@ sun gave light, and the light owes us." Rook nearly laughs. AWAITING.
 - **[L, 11:18 PM]** "The draft looks alright". Camp 2 approved as drafted above (Fen's three wrong lines, he
   stops where Rook stopped, nobody finishes; Rook's thought "Lumi would have corrected every word."; Fen's name
   line; Solenne one step nearer the fire, silent). Lukewarm, so open to a polish pass if Ladi wants one.
+
+## 11:25 PM: next hole, the city and the lift
+Checked: the lift is in the city, inside the order's walls (spine, Arc 1 Part 3 beats 1 and 3). The street draft
+already has "the way further in shut". Night 1 told him nobody rides it and it can't be bought.
+Asked Ladi [D, my lean]: from the street he sees the lift's lit column rising into the cloud beyond the order's
+wall; the street ends there, shut. He doesn't try the gate (that is Part 3's way in). He takes the Fixer's job
+because he has no coin, no food, no glow, and the Fixer is the first person who seems to know how things work
+here. The alternative: he asks the Fixer about the lift outright. AWAITING.
