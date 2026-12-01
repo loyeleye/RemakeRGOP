@@ -411,8 +411,9 @@ export class WaysideRoom {
       const free = this.field.filter((f) => !taken.has(`${f.x},${f.y}`)), fit = first ? free.filter(fits) : free;
       const q = i === 0 && first ? first : (fit.length ? fit : free)[Math.floor(this.rand() * (fit.length ? fit : free).length)];
       if (q) (w.pos = w.prev = { ...q } as never), taken.add(`${q.x},${q.y}`);
-      // One that has no spot on his bank as far off as the opening light waits for her beat.
-      if (i > 0 && first && !fit.length) (g.away.set(w.id, 1e9), this.held.push(w.id));
+      // Run 5: every other light waits until he first steps on the footbridge, or tick 36 (Ladi, on the gameplay thread's card,
+      // 1 Dec: "Yes, hold near lights back"). Run 6: one with no spot on his bank as far off as the opening light waits for her beat.
+      if (i > 0 && first && (this.run === 5 || !fit.length)) (g.away.set(w.id, 1e9), this.held.push(w.id));
     });
     this.warmth = R.warmth;
     this.shard = R.shard.open > 0;
