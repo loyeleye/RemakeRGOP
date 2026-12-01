@@ -1,0 +1,75 @@
+# Arc 1 Part 2, runs 5 and 6, v4: water (gameplay thread, 1 Dec 2026, DRAFT)
+
+Replaces runs 5 and 6 in `part2-runs5-9-gameplay-v3.md`; runs 7 to 9 stay as v3. Why: Ladi, 8:58 AM: "I thought we
+were going to have it be with the story beat showing you need to walk around water and Solenne looks impatiently at
+you as you do. Then run 6 had her pull over the water." And 9:07 AM: "6 pulling water across is mostly a story beat.
+Solenne will do it but she's not a partner. She is more doing it out of impatience." The staging below is the story
+thread's draft (9:08 AM, built on Ladi's 27 Nov "..." bubble and Fen's fire ideas); the play around it is mine.
+Marks: [L] Ladi, [S] story thread, [D] mine, [E] as built. Numbers are placeholders until the bots.
+
+What both runs keep from v3: the shard in his fist (open: a pool of 4 and he can pull; covered: dark, can't pull);
+light snuffs nightshades, so they reach him only when he's dark; a failed run costs the fire and resets the round.
+
+## The water rule in these runs
+- No one with him carries a water light. A pull can't carry a wisp onto water; it stops at the bank (R13), with the
+  grey beam [E]. Water is an obstacle, and the player goes round (R15).
+- The shard in his fist doesn't cross water. Only in the shuttered lantern (from run 9) does it let him pull over water for a short
+  window (R16, ruled 23 Nov). So nothing in runs 5 and 6 hands him the trick; it lands later, and silently, the first
+  time the lantern does it: her light doing it [S].
+
+- Her own light is the exception: her sunlight can pull over water (R35, from Ladi's 8:58 and 9:07 AM messages; it
+  is what the shard carries, R10 and R16). She uses it once, in run 6, and not for him.
+
+## Run 5: the first wayside fire (the road, day 1, ends in camp 1)
+- Feeling: weary, quiet, and slow, and her impatience makes the slowness felt.
+- Goal and clock as v3: build tonight's fire before full dark (bank about 12 before the glass). Dusk closes in from
+  the board's sides; the nightshades stand at the dark's edge; no offspring (Ladi's card, 1 Dec 4:05 AM: "No, the road is quiet").
+- New ground [D, for the maps thread]: water between the fire and about half the lights. A ditch or stream runs
+  beside the road past the brazier, with a way round at one end (a footbridge, a culvert or a ford of stones) that
+  is a long walk from the fire. Lights on the far side need him to walk round and pull from the far bank's dry line,
+  in legs. Lights on the near side are quick. So the run asks one thing again and again: take the near one, or go
+  the long way for the far one before the dark takes it.
+- The lesson: the first pull at a far light stops at the bank with the grey beam. The game says nothing; the player
+  already met the water rule in Part 1. Walking round is the answer.
+- Her impatience [S]: the first time he takes a wisp the long way round the biggest water, she turns her head and
+  watches the whole walk, gives one "..." bubble, and looks back at the dark. Once in the run, never again, and not
+  on a retry (so it doesn't turn comic). It's impatience with the dark, not a dig at him: she looks back at the dark,
+  not at him, so it never reads as petty (story rule 12). No line; it would hint. (If one is ever wanted, the story thread's: "We are
+  losing the light while you walk.") Dusk is what makes her impatient, so the clock and the beat are one thing.
+- Fen [S]: silent at the fire, pointing at the nearest lit light (head turn). At her "..." he looks from her to Rook.
+- Lose: the glass runs out. Reset.
+
+## Run 6: the second wayside fire (day 2, ends in camp 2)
+- As v3 and as built, with the light supply fix Ladi chose ("Fix the light supply only", 8:57 AM): the culvert and
+  its stream, the offspring at tick 40 by one of two exits, Fen carrying lights by himself, her save for Fen as the
+  failure.
+- Her pull over the water [S, one scripted moment]: early, before the offspring is near, the first time Rook starts
+  the long walk toward the arch for a far-bank light, she stands, pulls that light straight over the stream into the
+  brazier without looking at him, pulls her glove back on and sits down. No line. It banks (one of the twelve). Then
+  the run plays as designed and she never does it again. Once vents the impatience; more would make her his partner,
+  which she isn't [L].
+- When it can fire [D]: only before the offspring's warning sound (tick 36), on the first round of the run only. The
+  trigger is his first pull at a far-bank light that stops at the bank, or his first steps onto the way round toward
+  the arch with a far-bank light as the nearest. If neither happens before tick 36, there is no beat that round; the
+  next round doesn't bring it back. It must not draw the offspring, so it never fires once the offspring is coming
+  [S: "or it reads as her being careless"].
+- Fen [S]: when she pulls, he stops and stares at her hand; a moment later he holds his own hand out at a light
+  across the stream, and nothing happens. Then he goes back to carrying. Nobody sees it but the player. It plants Fen
+  wanting to learn the pull (the optional lesson at camp 2, if Ladi picks it), and he asks Rook rather than her.
+- Lose: as v3.
+
+## For the other threads
+- Maps: run 5's wayside board gets its water (above): a stream or ditch past the brazier with one long way round,
+  about half the light spots on the far side, nothing within 2 of the dark's edge. Run 6's culvert is unchanged.
+- Cast: Solenne stand, sit and a one-handed pull (her sunlight, the shard's gold) with a glove-on; Fen's hand-out
+  reach. The "..." bubble uses the game's existing thought bubble.
+- Build: run 5 gets the water and the once-only head turn and "..."; run 6 gets her one scripted pull, its trigger
+  and Fen's stare. The bots rerun on both.
+- Later, run 9: the first time the lantern lets him pull over water is the payoff of run 6, so run 9's alleys need
+  one water crossing [D, open; for the maps thread when run 9's board is drawn].
+
+## Rule check (a Haiku checker, 1 Dec 9:15 AM; verified)
+Two real points, both fixed: her pull over water needed a rule (now R35, from Ladi's own words), and "Zohra's
+lantern" wasn't canon (now "the shuttered lantern"). One citation fixed ("the road is quiet" is Ladi's 4:05 AM card).
+Flagged, kept: her "..." must not read as petty (staged at the dark, not at him). No critic round yet; the change is
+mostly a story beat Ladi asked for.

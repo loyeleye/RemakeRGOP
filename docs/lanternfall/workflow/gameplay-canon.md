@@ -36,6 +36,9 @@ R13. A pull without a water light can't carry a wisp onto water; it stops at the
 R14. While a water light holds a wisp over water, her partner can pull it too. [L]
 R15. Water with no water light is an obstacle; the player goes round. [L] (Tapping a wisp across water makes Rook
     walk round to a dry line: a trial, not ruled.)
+R35. Solenne's own light (her sunlight) can pull a wisp over water; it's what the shard carries. She does it once, in
+    Part 2 run 6, out of impatience, not as his partner. [L, 1 Dec 8:58 and 9:07 AM: "Then run 6 had her pull over the
+    water"; "Solenne will do it but she's not a partner. She is more doing it out of impatience."]
 R16. Solenne's shard in the shuttered lantern lets him pull over water for a short time, then recharges, and
     while it recharges water is an obstacle as usual. It has no cost. [L, 23 Nov]
 
