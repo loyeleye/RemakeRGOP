@@ -220,3 +220,14 @@ Lose: fire out, it turns to the hide, she holds its eye. End: she comes out word
 - 11:57 AM [L]: no sitting sprites; she is always standing. So her warning is a turn: she faces the exit the
   offspring will use this round, then gloves and walks to Fen; at the end she walks back to her place [D]. Note for
   every staging: characters stand; no "sits" or "stands up" beats.
+
+## 1 Dec, 12:05 PM. Run 6: Solenne's multipull and one voice line [L idea, 11:58 AM; lines D]
+Ladi: "It can be a voice line in the middle of the run and maybe she just pulls a bunch of orbs to the fire in a
+multipull right before it." My suggestions: make the multipull the over-water pull (one scripted moment); order:
+turn to the exit, multipull, glove, take Fen to the hide. Line drafts (exit word varies: "the tunnel" / "the wall"):
+1. "One is coming through the tunnel, Salvage, and the fire is what it gets." [my pick]
+2. "Keep that fire fed, Salvage. One is coming through the tunnel."
+3. "Keep that fire fed, because one is coming through the tunnel and it gets nothing else."
+Scene check: run 6 has no other voiced line (Fen silent). Against her Part 2 lines: her run 4 hunt lines are mostly
+statement then order ("It goes for the brightest thing. Pull the lights away from us."), so 2 repeats that shape;
+1 is one flat sentence, no kicker, no saying, no fragment. No reasons given in any; none shows care for Rook.
