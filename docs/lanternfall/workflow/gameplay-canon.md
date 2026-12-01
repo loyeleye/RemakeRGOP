@@ -22,7 +22,9 @@ R6. The order's gate is a credential lock, not a ward. [D, story]
 R7. Rook has no glow [L]. Without an open light he can't pull [D, Part 2 runs draft and run 4].
 R8. Since Part 2 run 9 the shard sits in his shuttered lantern. Open: light, he can pull (a beam the way he
     faces). Shut: he is dark, nothing that sees light sees him, and he can't pull. One key. [D, Part 2 runs draft]
-R9. Showing and hiding the shard is never stacked with other duties: a lure is walking plus show and hide. [L]
+R9. Ladi's words: "make sure you don't stack any other responsibilities on top of it when you are showing /
+    hiding" (27 Nov). So a lure is walking plus show and hide; a pull or a strike happens while standing, not
+    during the lure. [L]
 R10. The shard is Solenne's light; she always feels where it is ("Run with that and I'll know where you are"). [L]
 R11. An open shard draws thieves in the city; covered, they lose interest. [L, Part 2 run 8]
 
@@ -49,3 +51,10 @@ R22. The caged children are hidden bright children, hooded. Freed, they go home 
 R23. The lift's foot is the main unit's and shut tight; Rook can't take the lift in Part 3. [L, 29 Nov]
 R24. Solenne never uses people unless it is necessary, is never petty or hard on the weak, and shows no
      vulnerability until Arc 3. [story rule 12]
+
+## Added by the Part 3 run plan v2 [D, not ruled; checkers should test against them but flag them as drafts]
+R25. Light in use is a person's light working (Solenne's, an open shard, a child's uncovered glow); a loose wisp
+     lying lit is not. A ward's flare calls offspring to that spot.
+R26. Hooded bright children glow faintly; to an offspring they are the brightest of the people (R2's last choice).
+R27. The order's safe-lights don't wake the wards.
+R28. Offspring go round water like everyone without a water light.
