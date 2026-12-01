@@ -308,7 +308,7 @@ const d = (who: string, text: string, o: { len?: number; hit?: FbSound } = {}) =
  */
 export const PASTS: Record<string, Past> = {
   f1: {
-    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place. Every line a draft (30 Nov)",
+    tag: "Pictures locked by Ladi (1 Dec); every line a draft",
     // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, once, fading as the trial
     // opens; recut to 127 s for the voiced scene (the gameplay thread's 0f2dc50).
     tune: { name: "fbA", from: 0 },
@@ -412,7 +412,7 @@ export const PASTS: Record<string, Past> = {
     ],
   },
   f1b: {
-    tag: "F3 and F4 locked by Ladi; the rest are drafts being redone, in for Ladi to judge in place. Every line a draft but \"Here!\" (30 Nov)",
+    tag: "Pictures locked by Ladi (1 Dec); every line a draft but \"Here!\"",
     // p2-fb-b: the moodier passage under the warning (F7), the build under the muster, cut dead on "Here!", nothing under
     // the black (the story thread's plan, approved by Ladi 30 Nov). Recut for the voiced scene (the gameplay thread's
     // 0f2dc50, a54d98b): quiet under F6, rising into F7, fullest under F8, with a strong beat at 39.95 s for "Here!"; if the scene's
