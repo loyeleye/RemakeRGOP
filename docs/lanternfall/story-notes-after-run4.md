@@ -65,3 +65,18 @@ here. The alternative: he asks the Fixer about the lift outright. AWAITING.
   them go through a gate he cannot. He has seen that the Fixer's things get in, so he asks whether a man can.
   This also plants Part 3 (a seller walking goods in is the one way past the wards). The Fixer's answer is where
   he uses Rook's name mid-sentence, so the two after-run-7 beats become one. Lines not written yet.
+- **[L, 11:22 PM]** "That does work". The reason stands: run 7 carries the Fixer's goods to the order's wall,
+  Rook watches them go through, then asks the Fixer; the name slip sits in the answer.
+
+## 11:30 PM: the after-run-7 exchange [D, all mine, sent to Ladi]
+Sees: end of run 7, the Fixer's carts at a small gate in the order's wall, under the lift's lit column. The gate
+opens a crack, hands inside take the crates, it shuts with Rook outside. Then the Fixer's door: coins counted
+into Rook's palm, the first he has held since the drop. Solenne not in this beat.
+- Rook: "Could a man get through that gate, the way your crates did?" [D]
+- Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." [D] (the slip;
+  nobody reacts)
+- Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [D] (true on its face; on a
+  replay he already knows about the bounty)
+Rook looks past him at the column. No thought bubble.
+Scene check: 3 lines; no kickers, negated tails or three-beat lines; the Fixer's second line is the nearest to
+a saying and to a wink, so it is the weakest. Fixer's sheet: polite, complete sentences, nothing sly.
