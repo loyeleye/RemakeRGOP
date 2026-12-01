@@ -326,3 +326,39 @@ describe("run 5, v4: the stream, and her impatience", () => {
     expect(said.length).toBe(1);
   });
 });
+
+describe("v4: the first round starts with its lights over the water, so the beats come", () => {
+  const make = (run: 5 | 6, seed: number) => {
+    const r = run === 5 ? new Run5Room({ every: () => () => {} }, () => seed) : new Run6Room({ every: () => () => {} }, () => seed);
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    return r;
+  };
+  for (const run of [5, 6] as const)
+    it(`run ${run}: far bank only until the beat, near ones again after it, and a retry starts as before`, () => {
+      const nearOnRetry: number[] = [];
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        const r = make(run, seed), g = r.state.game;
+        for (const w of g.wisps) expect(overWater(g.board, w.pos), `seed ${seed}`).toBe(true);
+        r.debug("sun");
+        r.debug("restart");
+        nearOnRetry.push(r.state.game.wisps.filter((w) => !overWater(r.state.game.board, w.pos)).length);
+      }
+      expect(nearOnRetry.some((n) => n > 0)).toBe(true);
+    });
+
+  it("with the stand-in, both beats play in the first round", () => {
+    let dots = 0, pulls = 0;
+    for (const seed of [21, 22, 23, 24, 25, 26]) {
+      const r5 = make(5, seed);
+      r5.auto = true;
+      for (let i = 0; i < RUN5.glass && !r5.state.imp; i++) r5.onTick();
+      if (r5.state.imp) dots++;
+      const r6 = make(6, seed);
+      r6.auto = true;
+      for (let i = 0; i < 40 && !r6.state.sun; i++) r6.onTick();
+      if (r6.state.sun) pulls++;
+    }
+    expect(dots).toBeGreaterThanOrEqual(5);
+    expect(pulls).toBeGreaterThanOrEqual(5);
+  });
+});

@@ -285,6 +285,7 @@ export class WaysideRoom {
         this.send = send;
         send({ t: "welcome", you: ROOK_ID, token: "" });
         this.tries = 0;
+        this.sunSpent = this.impSpent = false;
         this.s = this.seed() || 1;
         this.round();
         this.endClock();
@@ -329,6 +330,8 @@ export class WaysideRoom {
   /** A round from the start: the brazier dead, the glass full, his warmth whole, the shard open. */
   round() {
     const R = this.R, shrine = shrineById(R.shrine);
+    this.sun = null;
+    this.imp = null;
     this.field = [];
     this.reband(shrine.board, 0);
     const sh = { ...shrine, spawnField: this.field, farField: [], farShare: 0 };
@@ -525,10 +528,22 @@ export class WaysideRoom {
    * Where lights appear. Run 5: on lit ground, `margin` tiles in from the dark's edge, at the maps thread's spots while
    * any are far enough in, else on any such ground. Run 6: the maps thread's spots.
    */
+  /**
+   * The first round only, until her beat has played or can no longer fire: new lights come only on the far bank, so his
+   * first job is the long way round (the gameplay thread's fix, 1 Dec: players take near lights first and never see it).
+   */
+  private farFirst(tick: number) {
+    if (this.tries > 0) return false;
+    if (this.run === 5) return !this.imp;
+    const O = RUN6.offspring;
+    return !this.sun && !this.sunSpent && tick < O.at - O.heard;
+  }
+
   private reband(b: Board = this.game.board, tick = this.game.tick) {
-    const c = b.center, R = this.R;
+    const c = b.center, R = this.R, far = this.farFirst(tick);
     if (this.run === 6) {
-      const f = RUN6_PLACE.spots.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => b.passable(q, Mover.Walker));
+      let f = RUN6_PLACE.spots.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => b.passable(q, Mover.Walker));
+      if (far) f = f.filter((q) => overWater(b, q));
       this.field.length = 0;
       this.field.push(...f);
       return;
@@ -538,12 +553,19 @@ export class WaysideRoom {
       const r = { x: x - c.x, y: y - c.y };
       return b.passable(pt(x, y), Mover.Walker) && Math.hypot(r.x, r.y) >= R.least && duskDist(r.x, r.y) < half - M;
     };
-    let f = RUN5_SPOTS.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => ok(q.x, q.y));
-    if (f.length < R.wisps + 2) {
-      const more: Pt[] = [];
-      for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (ok(x, y)) more.push(pt(x, y));
-      f = f.concat(more);
-    }
+    const pick = (farOnly: boolean) => {
+      const okHere = (x: number, y: number) => ok(x, y) && (!farOnly || overWater(b, pt(x, y)));
+      let f = RUN5_SPOTS.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => okHere(q.x, q.y));
+      if (f.length < R.wisps + 2) {
+        const more: Pt[] = [];
+        for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (okHere(x, y)) more.push(pt(x, y));
+        f = f.concat(more);
+      }
+      return f;
+    };
+    // Far first; once the dusk has taken the far bank, the near one (the beat can't be asked for in the dark).
+    let f = far ? pick(true) : [];
+    if (!f.length) f = pick(false);
     this.field.length = 0;
     this.field.push(...f);
   }
