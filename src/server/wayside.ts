@@ -279,9 +279,13 @@ interface V5 {
   eye: number;
   caught: boolean;
   home: number;
+  /** Its leap (RUN6.leap): ticks in a row turning after him, the tick it goes (gathering; -1 not), and the leap under way. */
+  spin: number;
+  gather: number;
+  leap: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } | null;
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1 };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -1183,8 +1187,16 @@ export class WaysideRoom {
       if (g.tick - v.eye >= V.eye) this.lose(v.caught ? "rook" : "hide");
       return;
     }
+    // Its leap under way: along the line, facing where it lands; down, its eye already turned on him.
+    if (v.leap) return this.stepLeap(it);
+    // Gathering itself to leap: it faces him; covering the shard calls it off.
+    if (v.gather >= 0) return this.gather(it);
     // Its eye on him (run 4's, harsher: RUN6.eye): it stands and stares; covering the shard lets him go.
-    if (v.look > 0 || v.gaze > 0) return this.stare(it);
+    if (v.look > 0 || v.gaze > 0) {
+      this.stare(it);
+      v.spin = v.eye >= 0 || !this.shard ? 0 : v.spin + 1;
+      return this.spun(it);
+    }
     // Three tears: back out the way it came, slowly; out, the win.
     if (v.bolt >= 0) {
       const ex = RUN6_PLACE.exits[this.exit], out = { x: c.x + ex[0], y: c.y + ex[1] };
@@ -1225,8 +1237,10 @@ export class WaysideRoom {
     // Near enough, and turned to him within `aim`: its eye starts to turn (run 4's eye, in place of the touch).
     if (goal.key === "rook" && d <= reach) {
       if (this.turnIt(it, Math.atan2(goal.at.y - it.y, goal.at.x - it.x)) <= (E.aim * Math.PI) / 180) v.look = E.ticks;
-      return;
+      v.spin++;
+      return this.spun(it);
     }
+    v.spin = 0;
     if (d <= reach) {
       if (goal.key === "fen") return this.save();
       // At the hide, or food by it: it turns to her, and she holds its eye.
@@ -1274,15 +1288,61 @@ export class WaysideRoom {
     }
   }
 
+  /** Turning after him `leap.spin` ticks in a row: it stops, and gathers itself to leap (RUN6.leap). */
+  private spun(it: It) {
+    const v = this.v5;
+    if (v.spin < RUN6.leap.spin || v.eye >= 0 || !this.shard) return;
+    v.spin = 0;
+    v.look = v.gaze = 0;
+    v.gather = this.game.tick + RUN6.leap.tell;
+    it.after = "rook";
+  }
+
+  /** The leap's tell: facing him for `tell` ticks, then away, landing its edge `land` short of him on dry ground (not by the hide). */
+  private gather(it: It) {
+    const g = this.game, v = this.v5, L = RUN6.leap, O = RUN6.offspring, me = this.rook().pos, b = g.board, hide = this.hideAt();
+    if (!this.shard) return void ((v.gather = -1), (v.spin = 0));
+    this.turnIt(it, Math.atan2(me.y - it.y, me.x - it.x));
+    if (g.tick < v.gather) return;
+    v.gather = -1;
+    v.spin = 0;
+    const R = O.size / 2 + L.land, base = Math.atan2(it.y - me.y, it.x - me.x);
+    for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+      const to = { x: me.x + Math.cos(base + da) * R, y: me.y + Math.sin(base + da) * R }, q = pt(Math.round(to.x), Math.round(to.y));
+      if (!b.inside(q) || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Water) continue;
+      if (Math.hypot(to.x - hide.x, to.y - hide.y) <= RUN6.v5.hideNear) continue;
+      it.eat = -1;
+      v.leap = { from: { x: it.x, y: it.y }, to, t0: g.tick, ticks: Math.max(1, L.ticks) };
+      return;
+    }
+  }
+
+  /** A leap under way; landed, it faces him with its eye turned, and its gaze starts at once (the landing never catches). */
+  private stepLeap(it: It) {
+    const g = this.game, v = this.v5, L = v.leap!, me = this.rook().pos, k = Math.min(1, (g.tick - L.t0) / L.ticks);
+    it.x = L.from.x + (L.to.x - L.from.x) * k;
+    it.y = L.from.y + (L.to.y - L.from.y) * k;
+    it.face = Math.atan2(L.to.y - L.from.y, L.to.x - L.from.x);
+    if (k < 1) return;
+    v.leap = null;
+    it.face = Math.atan2(me.y - it.y, me.x - it.x);
+    it.after = "rook";
+    if (!this.shard) return;
+    v.look = 0;
+    v.gaze = RUN6.eye.hold + 1;
+    this.stare(it);
+  }
+
   /** He opened the shard (or tapped its back with it open) behind it, near its back edge: a strike, one each opening. Three, and it bolts. */
   strike() {
     const it = this.it, v = this.v5, K = RUN6.strike, g = this.game;
-    if (this.run !== 6 || !it || !this.shard || v.struck || v.bolt >= 0 || v.eye >= 0) return;
+    if (this.run !== 6 || !it || !this.shard || v.struck || v.bolt >= 0 || v.eye >= 0 || v.leap) return;
     const me = this.rook().pos, d = Math.hypot(me.x - it.x, me.y - it.y), off = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face);
     if (d > K.near + RUN6.offspring.size / 2 || Math.abs(off) < (K.behind * Math.PI) / 180) return;
     v.struck = true;
     v.tears++;
-    v.look = v.gaze = 0;
+    v.look = v.gaze = v.spin = 0;
+    v.gather = -1;
     const back = RUN6.offspring.size * 0.4;
     v.torn = { tick: g.tick, x: it.x - Math.cos(it.face) * back, y: it.y - Math.sin(it.face) * back };
     it.eat = -1;
@@ -1539,6 +1599,8 @@ export class WaysideRoom {
               ...(v.bolt >= 0 ? { bolt: v.bolt } : {}),
               ...(v.eye >= 0 ? { eye: v.eye } : {}),
               ...(v.look > 0 || v.gaze > 0 ? { stare: { left: v.look, of: RUN6.eye.ticks, cone: RUN6.eye.cone, r: RUN6.eye.range + RUN6.eye.slack, ...(v.look === 0 ? { gaze: v.gaze, hold: RUN6.eye.hold } : {}) } } : {}),
+              ...(v.gather >= 0 ? { gather: { go: v.gather, of: RUN6.leap.tell } } : {}),
+              ...(v.leap ? { leap: v.leap } : {}),
             },
           }
         : {}),

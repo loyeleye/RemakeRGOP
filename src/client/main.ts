@@ -1299,6 +1299,8 @@ function waysideBell(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>, 
 let waysideBellAt = -1;
 /** Run 6: the offspring heard at its exit (once), and its eating. */
 let waysideHeard = -1;
+let waysideGather = -1;
+let waysideLeap = -1;
 let waysideEating = false;
 function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>) {
   if (w.heard && w.heard.tick !== waysideHeard) (waysideHeard = w.heard.tick), playFightSound("wake");
@@ -1314,6 +1316,11 @@ function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside
   // Its eye on him: the turn, then the gaze (run 4's sounds).
   const st = v?.stare ? (v.stare.gaze !== undefined ? "gaze" : "turn") : "";
   if (st !== waysideStare) (waysideStare = st), st && playFightSound(st === "gaze" ? "gaze" : "eye-turn");
+  // Its leap (RUN6.leap): run 4's lunge tell as it gathers, the take-off, and the thud as it lands.
+  if (v?.gather && v.gather.go !== waysideGather) (waysideGather = v.gather.go), playFightSound("lunge-tell");
+  if (v?.leap && v.leap.t0 !== waysideLeap) (waysideLeap = v.leap.t0), playFightSound("hop");
+  if (!v?.leap && waysideLeap >= 0) (waysideLeap = -1), playFightSound("land");
+  if (!v?.gather) waysideGather = -1;
   if (!v?.torn) waysideTorn = -1;
   if (v?.bolt === undefined) waysideBolt = -1;
   if (v?.eye === undefined) waysideEye = -1;

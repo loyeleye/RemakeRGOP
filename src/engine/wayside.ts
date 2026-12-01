@@ -190,6 +190,15 @@ export const RUN6 = {
    */
   strike: { near: 2, behind: 110, tears: 3, bolt: 0.6 },
   /**
+   * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
+   * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
+   * him (to face him, or its eye tracking him) without catching him, it gathers `tell` ticks facing him (covering the shard
+   * calls it off), then leaps over `ticks` to land facing him, its edge `land` tiles short of him, on dry walkable ground
+   * (run 4's angles; never within v5.hideNear of the hide; no spot, no leap). It lands with its eye turned: its gaze starts
+   * at once. The landing itself never catches. Covering the shard or a strike sets the count back to 0.
+   */
+  leap: { spin: 5, tell: 2, ticks: 3, land: 1.5 },
+  /**
    * Its eye, in place of the touch (Ladi, 1 Dec 12:32 PM: "The offspring kill on touch is unexpected because he did the
    * light distortion for all of round 4 ... less channel time, bigger radius"): run 4's eye (OFFSPRING.eye, its doc there),
    * harsher. It turns in 2 ticks (was 3), and catches within 8 tiles of its front (range + slack, was 6) in 45 degrees

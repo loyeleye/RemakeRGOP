@@ -13,6 +13,9 @@ import { FIGHT_LOOK, gazeLens, offspringModel } from "./offspring-dress.js";
 type Wayside = NonNullable<StoryView["wayside"]>;
 
 /** The look's numbers (the build's): how dark the dark is, how soft its edge, and the sky's light from the start of the glass to its end. */
+/** Run 6's leap (RUN6.leap), as run 4's lunge: how high it goes at the top (tiles), and how far it sinks as it gathers (of its height). */
+export const LEAP_LOOK = { jump: 2, crouch: 0.22 };
+
 export const WAYSIDE_LOOK = {
   dark: { color: "#05060c", alpha: 0.86, soft: 1.2 },
   /** The scene's light: this share of the theme's at the start of the glass, and at its end. */
@@ -110,7 +113,7 @@ export class WaysideFx {
   private lights = DUSK_LIGHTS;
   private zones = DUSK_ZONES;
   /** Run 6: the offspring (the fight's model from the yard's pack, or a placeholder until it is in), and the clip it plays. */
-  private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean } | null = null;
+  private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean; leapT0: number } | null = null;
   private last = 0;
   /** Run 6, v5: a burst of her sunlight where his strike tore its back. */
   private tear: THREE.Sprite | null = null;
@@ -191,11 +194,27 @@ export class WaysideFx {
     while (df > Math.PI) df -= 2 * Math.PI;
     while (df < -Math.PI) df += 2 * Math.PI;
     it.root.visible = true;
-    it.root.position.set(W(it.from.x + (it.to.x - it.from.x) * k), 0, Z(it.from.y + (it.to.y - it.from.y) * k));
+    // Its leap (RUN6.leap): smooth along the line in an arc over its ticks, as run 4's; gathering, it sinks (run 4's crouch).
+    const lp = o.w.v5?.leap, ga = o.w.v5?.gather;
+    if (lp) {
+      const u = Math.max(0, Math.min(1, (o.tick - 1 + k - lp.t0) / lp.ticks));
+      it.root.position.set(W(lp.from.x + (lp.to.x - lp.from.x) * u), Math.sin(Math.PI * u) * LEAP_LOOK.jump, Z(lp.from.y + (lp.to.y - lp.from.y) * u));
+    } else it.root.position.set(W(it.from.x + (it.to.x - it.from.x) * k), 0, Z(it.from.y + (it.to.y - it.from.y) * k));
+    const sink = ga ? Math.max(0, Math.min(1, (o.tick - (ga.go - ga.of) + k) / ga.of)) : 0;
+    it.root.scale.set(1, 1 - LEAP_LOOK.crouch * sink, 1);
+    if (lp && lp.t0 !== it.leapT0 && it.acts.has("leap")) {
+      it.leapT0 = lp.t0;
+      const a = it.acts.get("leap")!;
+      a.timeScale = 1.8 / Math.max(0.6, lp.ticks * 0.6);
+      it.acts.get(it.now)?.fadeOut(0.1);
+      a.reset().setLoop(THREE.LoopOnce, 1).fadeIn(0.1).play();
+      a.clampWhenFinished = true;
+      it.now = "leap";
+    }
     // The model faces +Z; its heading is atan2(dy, dx) on the board (x east, y south).
     it.root.rotation.y = Math.PI / 2 - (it.from.face + df * k);
     const moving = Math.hypot(it.to.x - it.from.x, it.to.y - it.from.y) > 0.05;
-    const want = f.eating ? "feed" : moving ? "walk" : "idle";
+    const want = lp ? "leap" : f.eating ? "feed" : moving ? "walk" : "idle";
     if (it.mixer && want !== it.now) {
       const next = it.acts.get(want) ?? it.acts.get("idle");
       if (next) {
@@ -287,7 +306,7 @@ export class WaysideFx {
     eye.position.set(0, 1.4, size * 0.45);
     root.add(body, eye);
     this.all.add(root);
-    const it = { root, mixer: null as THREE.AnimationMixer | null, acts: new Map<string, THREE.AnimationAction>(), now: "", from: { x: 0, y: 0, face: 0 }, to: { x: 0, y: 0, face: 0 }, seen: -1, real: false };
+    const it = { root, mixer: null as THREE.AnimationMixer | null, acts: new Map<string, THREE.AnimationAction>(), now: "", from: { x: 0, y: 0, face: 0 }, to: { x: 0, y: 0, face: 0 }, seen: -1, real: false, leapT0: -1 };
     void offspringModel().then((m) => {
       if (!m || !root.parent) return;
       const o = cloneSkinned(m.scene);
