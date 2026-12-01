@@ -134,7 +134,9 @@ clearly". Then, 4:25 AM: "The run itself works for me" (the lamp line with the t
 2. RULED: no offspring on the road in run 5 ("No, the road is quiet"). Run 6's offspring is off the road, one of the
    two seen after run 4 (closed by me; reopen if "quiet" meant the whole road).
 3. Everything else: not ruled.
-- For the story thread: why the Fixer and the shops hire a glowless stranger to pull lights (my guess: pulling is
-  a lamplighter's trade and there are few lamplighters below).
+- Why they hire a glowless stranger [S, draft]: what the player has seen. The crew couldn't get their brazier past
+  warm for a week and he filled it in one run; pulling is a sky lamplighter's trade, and below nobody pulls like him;
+  a stranger with no coin works cheap. The Fixer has his own unshown reason (Ladi: he steers Rook toward Solenne).
+  No line explains it; at most a shopkeeper's bark, "Fill them all for that? Done.", voice-checked first.
 - Cast: the Fixer (Tobias, unnamed in Part 2; voice Rasalgethi), Zohra, her niece, the porter, the shopkeepers,
   the thieves, Fen's mother, city folk, when lines settle (the cast thread is on it).
