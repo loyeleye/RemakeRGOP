@@ -89,3 +89,7 @@ to the brazier with that wisp so you make sure the player notices it."
 - Ladi, 11:08 AM card [L]: "Yes, hold near lights back". First round only: the one far light opens alone, and the
   near-bank lights come once he steps on the footbridge (or at tick 36). With six near lights the bots crossed the
   bridge in only 3 to 13 rounds of 40, so the walk round the water and her "..." were mostly missed.
+- First round's forced walk (build 66e9474: opening light by the footbridge's far end, near lights at the bridge step
+  or tick 20) cost too much at 200/10 (bots 5 to 18 of 40). Ladi, 11:12 and 11:13 AM [L]: "I guess for this we can
+  increase the time by 20 ticks and decrease the required orbs to 8" and "We want the walk to show as expensive". So
+  glass 220, banks 8, six lights, the bridge stays far. Sim: stand-in 31/40, every 2nd tick 22/40, walker 22/40.
