@@ -348,7 +348,7 @@ export const PASTS: Record<string, Past> = {
         bed: "lamps-bed",
         lead: 1,
         hold: 1.6,
-        words: "Evening. She and a black-haired girl trim lamps side by side, quiet. Only the friend's hands and the back of her head.",
+        words: "Evening. She and a black-haired girl trim lamps side by side, quiet.",
         lines: [
           d("The girl", "They're saying it's this year. That Dawn's going below."),
           d("The friend", "They say that every year."),
