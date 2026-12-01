@@ -57,8 +57,11 @@ clearly". Written up as option 3; not yet a final ruling.]
   pays him to relight it. Each lamp is a small
   brazier: bank a few lights into it (about 3) and it holds, then on to the next, down the street toward
   Zohra's. Six lamps; the glass is the night.
-- The leak: he must open the shard to pull, and with it open his light is a glowless man's light. City folk turn
-  and drift toward his pool, and too many eyes in a row bring the order's watch, which ends the run. So between
+- The leak: he must open the shard to pull. A bare shard in a man's fist is a strange, valuable thing on a city
+  street, so folk turn and drift toward his pool to look (the beat after: "people look at his hand"). The risk is
+  the close look: whoever stares long enough sees the man holding it has no glow of his own. Too many close looks
+  in a row bring the order's watch, which ends the run. [Ladi, 4:12 AM, questioned the old "glowless light"
+  wording; this is the corrected logic, not yet ruled.] So between
   pulls he covers it. The skill is pulling in short bursts.
 - Pressure: a relit lamp burns down and gutters if he leaves it too long, and the nightshades crowd every dark
   stretch between lamps, so a gap in the line behind him closes his way back.
