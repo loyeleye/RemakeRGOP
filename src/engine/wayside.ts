@@ -7,9 +7,9 @@
 export const RUN5 = {
   shrine: "wayside",
   title: "The first wayside fire",
-  /** Bank 10 before the glass runs out (ticks; 0.6 s each). Was 12 in 200: Ladi played it, "Run 5 is too hard" (1 Dec), and the gameplay thread set 10 in 280. */
+  /** Bank 10 before the glass runs out (ticks; 0.6 s each). Was 12: Ladi played it, "Run 5 is too hard" (1 Dec), eased with more lights, not more time (the gameplay thread's 10 in 200 with six lights). */
   banks: 10,
-  glass: 280,
+  glass: 200,
   /**
    * Dusk (the maps thread's): a tile is lit while its distance from the road's centre line, or from the
    * brazier's rim, is under the half-width, which shrinks evenly from `start` to `end` over the glass. The
@@ -18,8 +18,8 @@ export const RUN5 = {
   dusk: { start: 24, end: 3.5, rim: 1.5 },
   /** The road's centre line: x = at + amp * sin((y + 16) / 32 * pi * turns). */
   road: { at: -6, amp: 1.8, turns: 1.2 },
-  /** Four lights at a time (was three; the same fix) on lit ground, never within `margin` tiles of the dark's edge, nor nearer the brazier than `least`. */
-  wisps: 4,
+  /** Six lights at a time (was three; the same fix) on lit ground, never within `margin` tiles of the dark's edge, nor nearer the brazier than `least`. */
+  wisps: 6,
   margin: 2,
   least: 4,
   respawnPause: 6,
