@@ -233,3 +233,6 @@ statement then order ("It goes for the brightest thing. Pull the lights away fro
 1 is one flat sentence, no kicker, no saying, no fragment. No reasons given in any; none shows care for Rook.
 - 12:01 PM [L wording]: "Dim, watch that shard and keep the fire fed." Ladi's own line for the multipull; replaces
   my three drafts. Plays before the tell, so she knows before the player does. Sent to gameplay.
+- 12:03 PM [L]: "her multipull should grab all visible orbs and pull them in. So it registers stronger than Hestas
+  double pull and completely trounces Rook." Sent to gameplay (board empty afterwards: respawns needed). Twist risk
+  noted to Ladi: Solenne matching Hesta's power is a faint same-generation clue; judged too faint.
