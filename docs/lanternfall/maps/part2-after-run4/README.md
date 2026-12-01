@@ -111,3 +111,10 @@ each round with a sound first; run 7's gate lamps are plain lamps and its bell r
 barricades are well tiles; light counts wait for bot runs on a build.
 
 The record of the checks is `p2-boards-critic-round-1.md`.
+
+## For the Part 3 boards (gameplay thread, 1 Dec, draft, not ruled)
+- Part 3's nest is under the **north-east** beacon, out in the wreck lands in a drowned canal. Keep that bearing: the nest sits
+  north-east of the walls.
+- On the cage night the offspring at the nest turn away from the beacon toward the walls (Solenne's sunlight in the city
+  outshines it). The nest board should read that turn: the beacon behind the nest, the city's glow on the other side.
+- The west beacon stays backdrop. Who tends the beacons is the story thread's; check with it before drawing anything that tends them.
