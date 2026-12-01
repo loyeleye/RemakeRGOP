@@ -20,9 +20,10 @@ the job causes, and the people there flee or die.
 
 ## The rules these runs add [D, all new, each needs a tell]
 - Light in use means a person's light working: Solenne's, an open shard, a bright child's uncovered glow. A loose
-  wisp lying lit is not in use. A ward that senses light in use flares and calls offspring to that spot. A flare
-  doesn't make more offspring: it calls the ones already loose in the walls (one or two in a run). Tell: the ward
-  lamp turns, brightens, and its ring pulses outward; it settles over a few seconds.
+  wisp lying lit is not in use. A ward is one of the district's safeguards: when it senses light in use it flares
+  and calls the order's guards to that spot, never offspring [S, story thread 8:31 AM, after Ladi's 8:29 AM rule].
+  Offspring come inside only when a light is more than the safeguards can hold off: Solenne's sunlight on the cage
+  night. Tell: the ward lamp turns, brightens, and its ring pulses outward; it settles over a few seconds.
 - Hooded bright children still glow faintly. To an offspring they count among "the brightest of the people"
   (R2's last choice), so it turns to them only when there is no open shard, no lit loose wisp and no brighter
   person in reach.
@@ -100,7 +101,8 @@ the job causes, and the people there flee or die.
 - Situation: he has opened the cage and taken his lantern off its hook (it hangs on the cage, R21; he can't pull
   without it). Card 5's last image changes to fit [story thread's draft]: she looks at the shard through the open
   shutter, shuts it with one finger, and leaves it on his hip. Solenne used her light at the door against the unit's
-  men; the wards flared and two offspring are coming in through the wall. Her light is spent [D]: she fights
+  men; the wards flared and called the guards, and her sunlight was more than the safeguards could hold off, so two
+  offspring are coming in through the wall. Her light is spent [D]: she fights
   the men in the doorway with her hands, dark, so she is not the brightest thing in the room.
 - Feeling: claustrophobic, frantic, the children his to keep.
 - Goal: keep the offspring off the cage until she clears the door (a clock).
@@ -108,7 +110,7 @@ the job causes, and the people there flee or die.
   are safe, but he can't outrun it for long. Shut, he is dark, and it goes for the nearest lit loose wisp; with
   none, it turns to the cage (the faint glow under the hoods). So while open he pulls the unit's stored lights out
   of their jars and leaves them lit across the room, away from the cage; then he shuts and runs while it eats
-  them. Each one it eats makes it faster (R3). His opens flare the ward, but that only calls the same two to him.
+  them. Each one it eats makes it faster (R3). His opens flare the ward, which calls guards, not offspring; the guards are already at the door.
 - Verbs: open and pull while standing, shut and walk. Never both at once (G9).
 - Tells: its turn on the spot before it moves; the jars going dark one by one; the cage's faint glow.
 - Lose: it reaches the cage, or him. Reset.

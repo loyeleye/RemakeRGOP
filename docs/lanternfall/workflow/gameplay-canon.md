@@ -14,7 +14,9 @@ R3. An offspring is 5 tiles across [L, 27 Nov]. It moves faster the more it has 
 R4. Solenne can hold an offspring's eye. It costs her memory; the light eats what she thinks unimportant [L, 28 Nov].
     While she holds it, Rook strikes its back, and from a wound he pulls the light out [E, run 4].
 R5. Wards sense light in use, not people. Rook (no glow) is invisible to them; Solenne is too until she uses her
-    light; the shard shows only when the lantern is open. When a ward senses light, it flares and offspring come.
+    light; the shard shows only when the lantern is open. When a ward senses light, it flares and calls the
+    order's guards. Wards are a safeguard; offspring come only when a light is more than the safeguards can hold
+    off (Solenne's sunlight on the cage night). [changed 1 Dec 8:31 AM by the story thread after Ladi's rule R32]
     [D, story beat sheet; Ladi OK'd the bible rewrite that uses it, 1 Dec 4:44 AM]
 R6. The order's gate is a credential lock, not a ward. [D, story]
 
@@ -54,7 +56,7 @@ R24. Solenne never uses people unless it is necessary, is never petty or hard on
 
 ## Added by the Part 3 run plan v2 [D, not ruled; checkers should test against them but flag them as drafts]
 R25. Light in use is a person's light working (Solenne's, an open shard, a child's uncovered glow); a loose wisp
-     lying lit is not. A ward's flare calls offspring to that spot.
+     lying lit is not. A ward's flare calls the order's guards to that spot (changed 8:31 AM, see R5).
 R26. Hooded bright children glow faintly; to an offspring they are the brightest of the people (R2's last choice).
 R27. The order's safe-lights don't wake the wards.
 R28. Offspring go round water like everyone without a water light.

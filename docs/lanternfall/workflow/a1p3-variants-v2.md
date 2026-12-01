@@ -26,7 +26,7 @@ stays special.
 
 ### The drinker [first in Safe-lights, alone, before the hunters arrive]
 - What changes: it settles on a fire and drinks it, and while it drinks it ignores everything, the open shard
-  included, and a ward's flare (Part 3's ward rule). That is the one change to the order of targets (R2), stated as a
+  included. That is the one change to the order of targets (R2), stated as a
   draft, and only while it drinks. It isn't stronger than an ordinary offspring, only gorging.
 - The clock: it drinks until the brazier is empty, then gets up and goes for the nearest fire. So the kill has a
   window: strike its back with the open shard (her sunlight, the only thing that hurts it) before the brazier dies.
@@ -96,3 +96,6 @@ Offspring are rare mini-calamities in the city; people build safeguards against 
 are. The full one and the run 3 job are now out in the wreck lands; the drinker only appears in Safe-lights, the
 cage night's calamity. "Zohra's fire" (the story thread's optional run) has a full one in her workshop in the city,
 which this rules out unless it moves outside; told to the story thread.
+Story thread, 8:31 AM: yes to all three. Zohra's fire moved outside (its v3): her workshop fire is out, she can't buy
+light at the order's price, and Rook brings her a fire home from a full one asleep in the wreck lands, carried
+shut. Optional runs still wait on Ladi's pick.
