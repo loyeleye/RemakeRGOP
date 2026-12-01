@@ -3385,6 +3385,7 @@ export class World {
     if (wy && !this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === RUN5.shrine)), this.scene.add(this.waysideFx.all);
     STREAM_U.uSSky.value = wy ? sky : 1;
     if (!wy && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+    if (!wy && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
       const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
@@ -3396,6 +3397,29 @@ export class World {
     }
   }
   private waysideFx: WaysideFx | null = null;
+  /** The shard's light in his fist (the wayside fires). */
+  private fistGlow: THREE.Sprite | null = null;
+  /**
+   * Part 2's wayside fires (runs 5 and 6): he has no lantern now (not until Zohra's, in run 9), only the shard in his
+   * fist: the staff and lantern on his model's prop bone are folded away, and the shard glows in his right hand while
+   * it is open. Elsewhere the staff is his as before.
+   */
+  private stepFist(body: THREE.Object3D, st: DrawState) {
+    const u = body.userData as { prop?: THREE.Object3D | null; hand?: THREE.Object3D | null };
+    if (u.prop === undefined) (u.prop = body.getObjectByName("prop_R") ?? null), (u.hand = body.getObjectByName("hand_R") ?? null);
+    const fist = !!st.wayside;
+    u.prop?.scale.setScalar(fist ? 1e-3 : 1);
+    if (!this.fistGlow) {
+      this.fistGlow = glowSprite(WAYSIDE_LOOK.shard.color, 0.55, 0.95);
+      this.scene.add(this.fistGlow);
+    }
+    const sh = st.wayside?.shard, g = this.fistGlow;
+    g.visible = fist && !!sh?.shown && !!u.hand;
+    if (g.visible) {
+      u.hand!.getWorldPosition(g.position);
+      g.scale.setScalar(0.45 + 0.12 * Math.sin(performance.now() / 260));
+    }
+  }
 
   /** A low stone at the fire for whoever sits there (the wayside fires): round, so she can turn her head on it. */
   private stepSeat(rig: PlayerRig, on: boolean) {
@@ -4678,6 +4702,7 @@ export class World {
         anim.update(time);
         rig.root.position.set(wx, 0, wz);
         this.stepSnack(rig, anim.at("snack"));
+        if (rig.cast === "rook" && rig.body) this.stepFist(rig.body, st);
       } else rig.root.position.set(wx, moving ? Math.abs(Math.sin(time * 9)) * 0.06 : Math.sin(time * 1.6 + p.id) * 0.03, wz);
       if (this.perch && p.x === this.perch.x && p.y === this.perch.y) rig.root.position.y += this.perch.h;
       // Run 10's last ticks: he goes over the rail.
