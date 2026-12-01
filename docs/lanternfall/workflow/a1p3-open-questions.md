@@ -66,3 +66,6 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
 23. Gameplay put one structural choice to you: three runs on the cage night instead of the bible's five. The story
     works either way as long as the cage run and leading the children out both stay.
 - [L, 6:49 AM via gameplay] Three runs on the cage night: "Pinned" (cage), "His call" (out to the doorway, children home), one "Safe-lights" street run; the unit's house is a walk. Bible rev 488 run list updated (second cage run and second street run dropped). Item 23 closed.
+- [L, 7:46 AM] "Crazy line doesn't have to be verbatim. It should capture the slip followed by the cover up though
+  and be in her voice as written so far." Bible rev 489 hook note updated. Item 16 superseded. Draft sent:
+  "That bitch is still alive? I mean your Granny Hesta, who must be very old by now." AWAITING.
