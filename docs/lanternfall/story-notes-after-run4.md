@@ -236,3 +236,4 @@ statement then order ("It goes for the brightest thing. Pull the lights away fro
 - 12:03 PM [L]: "her multipull should grab all visible orbs and pull them in. So it registers stronger than Hestas
   double pull and completely trounces Rook." Sent to gameplay (board empty afterwards: respawns needed). Twist risk
   noted to Ladi: Solenne matching Hesta's power is a faint same-generation clue; judged too faint.
+- 12:05 PM [L]: "Let's see how it looks. A playtest would probably answer whether people suspect." PLAYTEST QUESTION: after run 6, ask testers who they think Solenne is and how old; any Hesta link = the clue is too strong.
