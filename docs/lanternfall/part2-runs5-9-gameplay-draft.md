@@ -39,8 +39,9 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
 - Goal: get the Fixer's cart of crates from his door to the small gate under the lift's lit column before the
   street lamps are snuffed for the night. The cart moves on its own along the street, one tile at a time, only
   while it is in light.
-- The play: he keeps light on the cart by pushing lights ahead of it along the street, and relights street lamps
-  that the city's nightshades put out. A dark stretch stops the cart; a long stop lets the nightshades take a crate.
+- The play: he keeps light on the cart by pushing lights ahead of it along the street, and tops up street lamps
+  that gutter out as their oil burns down (nightshades never snuff light [L]; they crowd the dark stretches).
+  A dark stretch stops the cart; a long stop there lets the nightshades close on it and take a crate.
 - Score: crates delivered out of 6. Fewer than 4 is a lost job: no pay, and the round resets.
 - End (on the map, not a still): the cart reaches the gate, it opens a crack, hands take the crates, and it shuts
   with Rook outside. The camera holds on the shut gate and the lit column above it. This is Ladi's reason for him
@@ -52,17 +53,18 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
 ## Run 8: the lamp line (the city, second night: ends at Zohra's)
 [Ladi, 1 Dec 4:08 AM PT: option 1, the sealed parcel, doesn't use the game's mechanics; "Option 3 does that
 clearly". Written up as option 3; not yet a final ruling.]
-- Goal: nightshades have snuffed the street's lamp line. The street pays him to relight it. Each lamp is a small
+- Goal: the city's curfew douses the street's lamp line at dusk (nightshades never snuff light [L]). The street
+  pays him to relight it. Each lamp is a small
   brazier: bank a few lights into it (about 3) and it holds, then on to the next, down the street toward
   Zohra's. Six lamps; the glass is the night.
 - The leak: he must open the shard to pull, and with it open his light is a glowless man's light. City folk turn
   and drift toward his pool, and too many eyes in a row bring the order's watch, which ends the run. So between
   pulls he covers it. The skill is pulling in short bursts.
-- Pressure: nightshades come back down the street and snuff lamps he has already lit if the line behind him
-  goes dark for too long.
+- Pressure: a relit lamp burns down and gutters if he leaves it too long, and the nightshades crowd every dark
+  stretch between lamps, so a gap in the line behind him closes his way back.
 - Lose: the watch comes, or the glass runs out with fewer than 4 lamps lit. No pay; the round resets.
 - End: the last lamp is on Zohra's street, with his fist leaking light ("You're leaking light all down my
-  street."). Whether a story beat happens at the last door (the hooded child) is the story thread's call.
+  street."). No hooded child here (story thread's recommendation: the niece in the next scene and Part 3 carry it).
 
 ## Run 9: the shuttered lantern (the city, third night: ends at the hook)
 - The lantern replaces the fist: its shutter is the cover key, but it opens to a beam in the direction he faces
@@ -73,7 +75,7 @@ clearly". Written up as option 3; not yet a final ruling.]
 - End: back at the Fixer's door for the hook (no bill; word of mouth) and "How much?".
 
 ## Open for Ladi (the story thread is asking 1 and 2)
-1. Run 8: the lamp line (option 3, Ladi's preference); the hooded child is a story beat for the story thread.
+1. Run 8: the lamp line (option 3, Ladi's preference). No hooded child (story thread's recommendation to Ladi).
 2. RULED: no offspring on the road in run 5 ("No, the road is quiet").
 3. Everything above: not ruled.
 - Cast: the Fixer (Tobias, unnamed in Part 2; voice Rasalgethi), Zohra, her niece, city folk, when lines settle.
