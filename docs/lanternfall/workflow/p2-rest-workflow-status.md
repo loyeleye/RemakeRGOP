@@ -8,8 +8,8 @@ branch at 7:50 AM.
 | Step | What exists | What's missing | Owner |
 |---|---|---|---|
 | 1. Maps | Boards for runs 1 to 4 only (wreck, camp, border road, yard), with the story spots laid on them | The wayside fire (run 5 and camp 1); the culvert with water (run 6 and camp 2); the wreck city: the Fixer's street and Fen's mother's door, the street to the small gate under the lift's column (run 7), the lamp line to Zohra's (run 8), Zohra's street, run 9's job | maps |
-| 2. Cast | Rook, Solenne and Fen rigged; the Fixer has one face; Zohra has five faces; generic villager models | Persona sheets for the Fixer and Zohra; Zohra's hooded niece; Fen's mother; the thieves; city folk; a balance check across the Part 2 cast | cast |
-| 3. Rig | Part 2's crew and Solenne's save rig | The Fixer, Zohra, the niece, Fen's mother, thieves, city folk | cast and build |
+| 2. Cast | Rook, Solenne and Fen rigged. The Fixer, Zohra and her niece have full personas (front, back, side, expressions, sheet; the niece approved 28 Nov). The cast thread's draft for the rest: `sogni/lanternfall/cast-part2-city/part2-city-cast-draft.md` (Fen's mother and sister, a thief family, three city families) | Ladi's pick for the thieves; the porter (new in runs v2) | cast |
+| 3. Rig | Part 2's crew and Solenne's save rig; the cast thread is rigging the Fixer, Zohra and the niece now | The new people once drafted | cast and build |
 | 4. Plan | My runs 5 to 9 draft (`part2-runs5-9-gameplay-draft.md`): run 5's quiet road and run 8 ruled; the story beats between them, mostly agreed | Checker passes on the runs (running now); a stills plan for after run 4 (the stills trim covers only up to run 4); the walks | gameplay, story, cutscene |
 | 5. Stills | none for after run 4 | all | cutscene |
 | 6. Fill the runs | none built | builds, then bot sims | build, gameplay |
