@@ -1,0 +1,602 @@
+{
+ "about": "The ruined culvert (Arc 1 Part 2, run 6 and camp 2): the outfall basin of an old culvert under the road, day 2. Maps thread, 1 Dec 2026. DRAFT, nothing seen by Ladi. Its own frame: x east, y south. The road runs along the embankment on the north edge.",
+ "feeling": "protective: the first time he keeps someone else safe (runs v2, run 6)",
+ "frame": {
+  "x0": -18,
+  "x1": 18,
+  "y0": -17,
+  "y1": 15
+ },
+ "legend": {
+  ".": "the basin floor, old stone flags with silt: walkable",
+  ",": "the two exits' ground (the tunnel ledge and the gully breach): walkable, the darkest ground",
+  "\"": "reeds by the tunnel mouth: walkable (Fen's patch)",
+  "~": "the stream: water, the one water rule (only a water light carries a wisp over it; nobody walks it)",
+  "a": "the fallen arch lying across the stream: walkable, the one dry way over, 5 wide",
+  "B": "the brazier on the culvert's old apron, solid",
+  "S": "the apron's broken parapet, low, solid",
+  "o": "a fallen block of the culvert, solid",
+  "E": "the road's embankment, solid",
+  "#": "the basin's ruined wall, solid",
+  "g": "the drain grate, solid",
+  "w": "a wisp's fixed spot (walkable)"
+ },
+ "rows": [
+  "EEEEE~~~,,,,,,,EEEEEEEEEEEEEEEEEEEEEE",
+  "EEEEE~~~,,,,,,,EEEEEEEEEEEEEEEEEEEEEE",
+  "EEEEE~~~,,,,,,,EEEEEEEEEEEEEEEEEEEEEE",
+  "EEEEE~~~,,,,,,,EEEEEEEEEEEEEEEEEEEEEE",
+  "EEEEE~~~,,,,,,,EEEEEEEEEEEEEEEEEEEEEE",
+  "#....~~~............................#",
+  "#....~~~...........o................#",
+  "#....~~~.\"w\"\"\"\"...............o.....#",
+  "#....~~~.\"\"\"\"\"\".......SSS.S.........#",
+  "#..o.~~~~\"\"\"\"\"\"............S........#",
+  "#.....~~~\"\"\"\"\"w........BBB.S........#",
+  "#.....~~~\"\"w\"\"\"........BBB..........#",
+  "#.....~~~~.............BBB....w.....#",
+  "#......~~~..........................#",
+  "#......~~~~.........................#",
+  "#.o.....~~~~........................#",
+  "#........~~~~...w................o..#",
+  "#.w.......~~~~......................#",
+  "#.........~~~~~.................w...#",
+  "#..........~~~~~a...................#",
+  "#...w...w...~~~~aaaa...............~g",
+  "#.............~~aaaaa~~~~~~~~~~~~~~~g",
+  "#.....w.........aaaaa~~~~~~~~~~~~~~~g",
+  "#..o......w....w..aaa~~~~~~~~~~~~~~~g",
+  "#...................................#",
+  "#...................................#",
+  "#...................................#",
+  "#...........................w.......#",
+  "#...................................#",
+  "#...o.....w...................w...o.#",
+  "#...........o.........w.............#",
+  "#..................w.....w..........#",
+  "###########################,,,,,#####"
+ ],
+ "stream": {
+  "line": [
+   [
+    -12,
+    -17
+   ],
+   [
+    -12,
+    -9
+   ],
+   [
+    -9.5,
+    -3
+   ],
+   [
+    -5,
+    2
+   ],
+   [
+    0,
+    4.5
+   ],
+   [
+    6,
+    5
+   ],
+   [
+    12,
+    5
+   ],
+   [
+    18,
+    4.5
+   ]
+  ],
+  "halfWidth": 1.6
+ },
+ "brazier": [
+  6,
+  -6
+ ],
+ "exits": {
+  "A": {
+   "name": "the culvert tunnel",
+   "tiles": [
+    [
+     -10,
+     -17
+    ],
+    [
+     -9,
+     -17
+    ],
+    [
+     -8,
+     -17
+    ],
+    [
+     -7,
+     -17
+    ],
+    [
+     -6,
+     -17
+    ],
+    [
+     -5,
+     -17
+    ],
+    [
+     -4,
+     -17
+    ]
+   ],
+   "note": "a dry ledge 7 wide (so the 5-wide body can turn out of it) beside the water, under the road; opens onto the north bank by the reeds"
+  },
+  "B": {
+   "name": "the gully breach",
+   "tiles": [
+    [
+     9,
+     15
+    ],
+    [
+     10,
+     15
+    ],
+    [
+     11,
+     15
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     13,
+     15
+    ]
+   ],
+   "note": "a gap 5 wide in the south wall; opens onto the far bank"
+  }
+ },
+ "arch": {
+  "tiles": [
+   [
+    -2,
+    2
+   ],
+   [
+    -2,
+    3
+   ],
+   [
+    -2,
+    4
+   ],
+   [
+    -2,
+    5
+   ],
+   [
+    -1,
+    3
+   ],
+   [
+    -1,
+    4
+   ],
+   [
+    -1,
+    5
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    2,
+    6
+   ]
+  ],
+  "note": "the only dry crossing. Lights from the far bank stop at the bank when pulled (R13), so they come over the arch. The offspring (5 across) fits over it too (R28)."
+ },
+ "wisps": [
+  {
+   "at": [
+    -4,
+    -7
+   ],
+   "bank": "north: Fen's patch, the reeds by the tunnel mouth"
+  },
+  {
+   "at": [
+    -8,
+    -10
+   ],
+   "bank": "north: Fen's patch, the reeds by the tunnel mouth"
+  },
+  {
+   "at": [
+    -7,
+    -6
+   ],
+   "bank": "north: Fen's patch, the reeds by the tunnel mouth"
+  },
+  {
+   "at": [
+    12,
+    -5
+   ],
+   "bank": "north"
+  },
+  {
+   "at": [
+    14,
+    1
+   ],
+   "bank": "north"
+  },
+  {
+   "at": [
+    -2,
+    -1
+   ],
+   "bank": "north"
+  },
+  {
+   "at": [
+    10,
+    10
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    -8,
+    6
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    1,
+    14
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    4,
+    13
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    12,
+    12
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    -14,
+    3
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    -10,
+    3
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    -8,
+    12
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    -16,
+    0
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    7,
+    14
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    -3,
+    6
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  },
+  {
+   "at": [
+    -12,
+    5
+   ],
+   "bank": "south: the far bank, over the fallen arch"
+  }
+ ],
+ "banksNeeded": 12,
+ "pullReach": 4,
+ "fen": {
+  "patch": [
+   [
+    -9,
+    -10
+   ],
+   [
+    -9,
+    -9
+   ],
+   [
+    -9,
+    -8
+   ],
+   [
+    -9,
+    -7
+   ],
+   [
+    -9,
+    -6
+   ],
+   [
+    -8,
+    -10
+   ],
+   [
+    -8,
+    -9
+   ],
+   [
+    -8,
+    -8
+   ],
+   [
+    -8,
+    -7
+   ],
+   [
+    -8,
+    -6
+   ],
+   [
+    -7,
+    -10
+   ],
+   [
+    -7,
+    -9
+   ],
+   [
+    -7,
+    -8
+   ],
+   [
+    -7,
+    -7
+   ],
+   [
+    -7,
+    -6
+   ],
+   [
+    -6,
+    -10
+   ],
+   [
+    -6,
+    -9
+   ],
+   [
+    -6,
+    -8
+   ],
+   [
+    -6,
+    -7
+   ],
+   [
+    -6,
+    -6
+   ],
+   [
+    -5,
+    -10
+   ],
+   [
+    -5,
+    -9
+   ],
+   [
+    -5,
+    -8
+   ],
+   [
+    -5,
+    -7
+   ],
+   [
+    -5,
+    -6
+   ],
+   [
+    -4,
+    -10
+   ],
+   [
+    -4,
+    -9
+   ],
+   [
+    -4,
+    -8
+   ],
+   [
+    -4,
+    -7
+   ],
+   [
+    -4,
+    -6
+   ]
+  ],
+  "route": [
+   [
+    -6,
+    -8
+   ],
+   [
+    -3,
+    -7
+   ],
+   [
+    1,
+    -6
+   ],
+   [
+    4,
+    -6
+   ]
+  ],
+  "note": "Fen gathers from the reeds by the tunnel mouth and carries one lit light at a time to the brazier's west rim, slowly. His patch is the nearest ground to exit A, so the boy works where the dark comes in, and the player feels it"
+ },
+ "run6": {
+  "rook": [
+   7,
+   -8
+  ],
+  "solenne": [
+   8.4,
+   -3.6
+  ],
+  "fen": [
+   4,
+   -7.5
+  ],
+  "solenneNote": "she sits at the brazier's south-east rim and doesn't help, until it reaches the boy",
+  "offspring": "comes in by exit A or exit B (the gameplay thread's pick, or one each round). By A it is on the boy's ground at once; by B it has to come over the arch, and so does Rook on his way back",
+  "nightshades": {
+   "zones": [
+    {
+     "name": "exit A, the tunnel",
+     "tiles": [
+      [
+       -10,
+       -17
+      ],
+      [
+       -4,
+       -13
+      ]
+     ]
+    },
+    {
+     "name": "exit B, the gully breach",
+     "tiles": [
+      [
+       9,
+       13
+      ],
+      [
+       13,
+       15
+      ]
+     ]
+    },
+    {
+     "name": "the far bank's south-west corner",
+     "tiles": [
+      [
+       -17,
+       9
+      ],
+      [
+       -11,
+       14
+      ]
+     ]
+    }
+   ],
+   "rule": "they stand in these and wherever else is dark; never on lit ground (R1)"
+  },
+  "lose": "it reaches Rook, or Fen (her save is the failure), or the glass runs out"
+ },
+ "camp2": {
+  "light": "the brazier lit, full; the exits dark",
+  "seats": {
+   "rook": [
+    3.6,
+    -4.2
+   ],
+   "fen": [
+    6,
+    -3.4
+   ],
+   "solenneAt": [
+    10.6,
+    -5
+   ],
+   "solenneStep": [
+    8.6,
+    -5
+   ]
+  },
+  "beat": "Fen stands from his seat to say the creed's three lines, stops where Rook stopped, then sits; \"I'm Fen, by the way\". Solenne moves one step nearer the fire, from solenneAt to solenneStep, on his last line.",
+  "trigger": {
+   "at": [
+    3.6,
+    -4.2
+   ],
+   "kind": "sit"
+  }
+ }
+}

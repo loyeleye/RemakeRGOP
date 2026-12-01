@@ -1,0 +1,105 @@
+# Part 2 after run 4: the three boards (maps thread, 1 Dec 2026). DRAFT 2 (after the path script and critic round 1), nothing seen by Ladi
+
+The workflow's step 1 (maps), run as Ladi's proof of concept ("We should apply the workflow to the rest of part 2 as a
+proof of concept first", 1 Dec 7:44 AM). Run shapes from the gameplay thread's `part2-runs5-9-gameplay-v2.md` (branch
+claude/project-thread-ipepw4); beats from `part2-after-run4-beats.md` (branch claude/project-thread-vfpssr). Drawn in code,
+0 Spark. Rows use the border road's conventions (`.` walkable street, `,` darker walkable ground, solid letters).
+
+| Board | Data | Plan | For |
+|---|---|---|---|
+| The wayside fire | build/wayside-fire.json | sketches/wayside-fire-dusk-a/b/c.png | run 5, camp 1 |
+| The ruined culvert | build/culvert.json | sketches/culvert-plan-1.png | run 6, camp 2 |
+| The wreck city | build/wreck-city.json | sketches/wreck-city-plan-1.png | arrival (beat 4), runs 7, 8, 9, the gate, Zohra's door, the hook |
+
+Rebuild: `python3 wayside.py; python3 culvert.py; python3 city.py; python3 check.py; python3 render.py` in build/.
+The path script (`check.py`, no model) writes `check-report.md`.
+
+## 1. The wayside fire (run 5, camp 1): weary and quiet
+- **Shape.** The road runs north (from the yard) to south (toward the city) in a slow bend. A dead brazier sits on old
+  paving at a ruined waystation just east of it: an L of low wall open to the road, and a milestone with the city's mark.
+  Open scrub either side, a little rubble. Nothing on the board is a threat but the light going.
+- **The mechanic on the board: dusk.** The pale road stones and the paving hold the light longest; the dark comes in from
+  both sides toward them. Rule (`dusk` in the data): a tile is lit while min(distance from the road's centre, distance
+  from the brazier less 1.5) is under a half-width that shrinks from 24 to 3.5 over the glass. At the end the road is lit
+  3.5 either side and the paving 5 out. A wisp in the dark sleeps (invisible); nightshades stand on the edge and walk in
+  with it. The three plans show it at the start, half way and the end.
+- **The choice it makes.** 20 fixed wisp spots for 12 banks, in three bands: near the road, mid, and far east (16 to 23
+  off the road). The far ones sleep first (from tick 48), so a player who wants spare goes out far early, while it's
+  light, and the quiet run still asks for a decision. The path script: every wisp reachable before it sleeps at a walk.
+- **People.** They walk in on the road; Solenne stops at the brazier and sits with her back to it on the waystation side,
+  facing east over the broken wall, keeping watch on the dark; Fen sits by her. Rook's run starts when he reaches the rim.
+  Camp 1: Rook sits at his place on the road side, apart; on the creed's missing line Solenne, who has had her back to the
+  fire all evening, turns round to look at it for the first time (a half turn on the map, no still).
+- The paving round the brazier is now as wide as the light dusk leaves it (5 out), so the last lit ground is the pale ground.
+
+## 2. The ruined culvert (run 6, camp 2): protective
+- **Shape.** The outfall basin of an old culvert under the road. The road's embankment closes the north; the stream comes
+  out of the tunnel at the north-west, curls round the basin and leaves by a drain grate in the east wall. The brazier is on
+  the culvert's old stone apron on the north bank.
+- **Two exits** at least the offspring's width (5): **A**, the tunnel under the road, a dry ledge 7 wide beside the water
+  (wide enough for the body to turn out of it), opening onto reeds; **B**, a breach in the south wall to a gully, on the far bank.
+- **The water law (R12, R13, R15).** One dry way over: **the fallen arch**, a collapsed span lying across the stream, 5 wide.
+  Far-bank lights stop at the bank when pulled, so they come over the arch, and so does the offspring from B (R28).
+- **What makes it protective.** Fen's patch is the reeds by the tunnel mouth: the boy works where the dark comes in, and
+  his route to the brazier is short and open. Most lights (12 of 18) are on the far bank, so Rook's work takes him over the
+  arch and away from the boy. When it comes by A he is far; by B, it comes over the same arch he has to use to get back.
+- **The brazier is a place:** the old apron's broken parapet stands on its north and east, so the fire is a corner to keep
+  the boy in, against the open reeds by the tunnel. Fen drops his lights at its west rim; Rook starts at the north rim.
+- **Camp 2.** Rook's seat on the brazier's west side; Fen stands to say the creed and sits; Solenne's one step nearer the
+  fire is 2 tiles on the map, from outside the apron's edge to its rim (solenneAt to solenneStep).
+- Nightshade zones are placed: both exits and the far bank's south-west corner.
+- The path script: every light reachable dry; far-bank lights only over the arch, near-bank ones without it; Fen's route
+  on his own bank; a 5-wide body gets in by both exits and from B only over the arch.
+
+## 3. The wreck city: one map for the arrival and runs 7 to 9
+One map, as the gameplay thread suggested, so the arrival and the beats between runs are walked, not stilled (story rule 21).
+x east, y south, the Fixer's door at (0, -3). Each run closes its part off with shutters, carts and the Fixer's people
+(`closed` in the data), and the path script checks no run's ground reaches another's.
+- **The Fixer's street**, east-west, 5 wide: the low city's main street. The road comes in from the south-west.
+  **Arrival (beat 4):** they walk up it to his door; Fen's mother's door is 14 east on the south side, near enough to see
+  and far enough to run to. The first wide picture is from the road's mouth on the Fixer's street (not inside the road's
+  walls), with the wall and the lift's column over the roofs.
+- **Run 7, the wall lane (a rush).** From the lane's foot beside the Fixer's door north to the small gate in the order's
+  wall, 4 wide. An S with four corners, so each lamp hides the next stretch; the lift's lit column stands over the roofs the
+  whole way, and the gate itself comes into sight only on the last 10-tile stretch. 51 tiles of cart path. **The curfew
+  clock:** the gate's two lamps on the wall either side of it are lit at the start and dim as the glass runs; they go out
+  when it shuts. Six street lamps on the lane guttering; seven short dead-end
+  alleys off it hold the lights and the nightshades. Three of the Fixer's people at doorways on the lane. The end: the cart
+  at the gate's apron, Rook held 2.5 behind it, the camera on the shut gate and the column.
+- **Run 8, the lamp line (unnerving).** A different street: a straight shop street north from the Fixer's street, 4 wide;
+  from its foot five lamps can be seen, and the sixth is round the corner on Zohra's street, two from her door, with the
+  niece's shutter window beside it (the last lamp is a reveal: it's her street). Shop doors both sides with their keepers in
+  them, and two doorways that are not shops (a stair door, a lodging) where passers-by and now and then a thief stand idle,
+  so where someone stands never says who is safe; only the tell does. Six cross alleys: three short dead ends west (one by
+  lamps 5 and 6), and three east that dog-leg and run on off the board into the city, so a thief's approach is hidden until
+  the last few tiles. Beat 6 plays at Zohra's door; Solenne has come up the line to meet him there (my pick, so there's no
+  walk back), or the beat cuts to the Fixer's door as written.
+- **Run 9, the warehouse alleys (competence).** The Fixer's warehouse yard, west, with its brazier, and five long straight
+  alleys 1 wide off it, each closed at its mouth by a low barricade of the Fixer's crates: nobody walks past it, but sight
+  and the beam carry over (the engine's rock tile). Every light lies 6 to 8 from where Rook stands in the yard at a mouth:
+  inside the beam's 8, and out of a 4-tile pool from every tile he can walk to (the path script checks both). So the board
+  can only be played with the new tool (G8). The alleys run on dark past the lights, for the nightshades.
+- **Between runs:** the gate (end of run 7) cuts to the Fixer's door for the coin and the gate talk, and run 9 cuts to it for
+  the hook, so there are no long walks back.
+- **Light spots** are where lights appear; a banked light comes back at its spot after a pause, as in the built runs, so the
+  counts on the board (14, 15, 10) aren't the runs' totals.
+
+## Not done yet
+- No 3D: no ground textures, models or still references yet (the border road had those by its draft 2). The new models the
+  boards need: a milestone; the culvert's tunnel, apron, fallen arch and grate; the city's building faces, doors, shop
+  awnings, the order's wall and small gate with its two lamps, the lane's street lamps, the lamp line's post braziers, the
+  crate barricades, the lift's column.
+- The city has no wreck in it yet: it is one grid of building blocks. Each run needs its own look in the 3D pass (G8): the
+  wall lane between tall blind warehouse walls with the wall looming; the lamp line with awnings, shutters and deep
+  doorways; the warehouse alleys stacked with crates. What makes it a *wreck* city is a story question (see below).
+- Numbers are the gameplay thread's to set by sims and play (dusk speed, banks, the curfew glass, the cart's speed).
+
+## Open (for the gameplay thread unless marked)
+1. Run 5: dusk read as the dark coming in from the board's sides toward the road and the brazier. Runs v2 says "from the
+   road's edges"; I read that as the edges of the lit ground, not the road's own kerbs.
+2. Run 6: which exit the offspring uses (one fixed, or one each round).
+3. Run 5: a wisp about to sleep needs a tell (a flicker for a few ticks is the critic's suggestion), and whether a wisp
+   being pulled through ground the dark has taken falls asleep in flight.
+4. Story thread: what is "wreck" about the wreck city (a fallen sky wreck it's built in, or just ruin)? It decides the 3D pass.
+
+The record of the checks is `p2-boards-critic-round-1.md`.

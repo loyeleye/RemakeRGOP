@@ -1,0 +1,475 @@
+{
+ "about": "The wayside fire (Arc 1 Part 2, run 5 and camp 1): a dead brazier at an old waystation by the road, day 1 after the yard. Maps thread, 1 Dec 2026. DRAFT, nothing seen by Ladi. Its own frame: x east, y south, the brazier's centre at (0, 0). The road runs north (from the yard) to south (to the city).",
+ "feeling": "weary and quiet; nothing chases him; the day going (runs v2, run 5)",
+ "frame": {
+  "x0": -20,
+  "x1": 20,
+  "y0": -16,
+  "y1": 16
+ },
+ "legend": {
+  ".": "the road and the old paving round the brazier: walkable, pale stones that hold the last light",
+  ",": "scrub off the road: walkable, darker earth and dry grass",
+  "B": "the wayside brazier, solid",
+  "S": "a stub of the waystation's low wall, solid",
+  "r": "a low rubble heap, solid",
+  "m": "a milestone, solid",
+  "w": "a wisp's fixed spot (walkable; the wisp lies there)"
+ },
+ "rows": [
+  ",,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,r,,,,,,",
+  ",,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,w,,,,",
+  ",,,,,,,,,,w,,.....,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,w,,,,,,,.....,,,w,,,,,r,,,,,,,,,r,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,r,,,,w,m,.....,,,,,,r,,,r,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,w,,,,",
+  ",r,,,,,,,,,,,,........SS,w,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,..........SS,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,...........S,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,...........S,,,,,,,,,,,,,,,",
+  ",,,w,,,,,,,,,,.....BBB....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.....BBB....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.....BBB...S,,,,,,,,w,,,,,,",
+  ",,,,,,,,,,,,,,...........S,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,w,............Sw,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,...........S,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,r,,.....,...r,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,w,,,,w,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,r,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,w,,,,,,,,,,,,,,,",
+  ",,,,,,,w,,,,.....,,w,,,,,,,,,,,,,,,,w,,,,",
+  ",,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,r,,,,,,,.....,,,,,,,,,,,,,,,,w,,,,,,,",
+  ",,,w,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,.....,,,,,,,w,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,.....,,,,,,,,,,,,,r,,,,,,,,,,,",
+  ",,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,,,,,,,"
+ ],
+ "pieces": {
+  "brazier": [
+   0,
+   0
+  ],
+  "wallStubs": [
+   [
+    2,
+    -5
+   ],
+   [
+    3,
+    -5
+   ],
+   [
+    4,
+    -4
+   ],
+   [
+    5,
+    -4
+   ],
+   [
+    5,
+    -3
+   ],
+   [
+    5,
+    -2
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    4,
+    4
+   ]
+  ],
+  "rubble": [
+   [
+    14,
+    -15
+   ],
+   [
+    17,
+    -9
+   ],
+   [
+    7,
+    -9
+   ],
+   [
+    5,
+    -7
+   ],
+   [
+    -15,
+    -7
+   ],
+   [
+    9,
+    -7
+   ],
+   [
+    -19,
+    -5
+   ],
+   [
+    -10,
+    5
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    -16,
+    11
+   ],
+   [
+    9,
+    15
+   ]
+  ],
+  "milestone": [
+   [
+    -8,
+    -7
+   ]
+  ],
+  "models": "cold-brazier (low-one), yard-wall-stub (crew-yard), wreck-rubble (wreck); the milestone is new, a waist-high stone with the city's mark"
+ },
+ "dusk": {
+  "startHalfWidth": 24,
+  "endHalfWidth": 3.5,
+  "ticks": 200,
+  "from": "the road's centre line and the brazier: duskDist = min(|x - road centre|, distance to the brazier's centre - 1.5)",
+  "note": "a tile is lit while its duskDist is under the half-width, which shrinks evenly from 24 to 3.5 over the glass (200 ticks, 120 s). At the end the road is lit 3.5 either side and the paving round the brazier 5 out. A wisp outside goes to sleep (invisible). Nightshades stand on the dusk edge and walk in with it."
+ },
+ "wisps": [
+  {
+   "at": [
+    -10,
+    -12
+   ],
+   "band": [
+    4,
+    8
+   ],
+   "duskDist": 4.8,
+   "sleepsAt": 187
+  },
+  {
+   "at": [
+    -1,
+    9
+   ],
+   "band": [
+    4,
+    8
+   ],
+   "duskDist": 4.6,
+   "sleepsAt": 189
+  },
+  {
+   "at": [
+    1,
+    -9
+   ],
+   "band": [
+    4,
+    8
+   ],
+   "duskDist": 5.7,
+   "sleepsAt": 179
+  },
+  {
+   "at": [
+    -13,
+    9
+   ],
+   "band": [
+    4,
+    8
+   ],
+   "duskDist": 7.4,
+   "sleepsAt": 162
+  },
+  {
+   "at": [
+    -9,
+    3
+   ],
+   "band": [
+    4,
+    8
+   ],
+   "duskDist": 4.4,
+   "sleepsAt": 191
+  },
+  {
+   "at": [
+    -10,
+    -7
+   ],
+   "band": [
+    4,
+    8
+   ],
+   "duskDist": 5.6,
+   "sleepsAt": 180
+  },
+  {
+   "at": [
+    5,
+    -5
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 5.6,
+   "sleepsAt": 180
+  },
+  {
+   "at": [
+    -17,
+    12
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 10.7,
+   "sleepsAt": 130
+  },
+  {
+   "at": [
+    -15,
+    -9
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 10.3,
+   "sleepsAt": 134
+  },
+  {
+   "at": [
+    6,
+    3
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 5.2,
+   "sleepsAt": 183
+  },
+  {
+   "at": [
+    8,
+    6
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 8.5,
+   "sleepsAt": 151
+  },
+  {
+   "at": [
+    -17,
+    -1
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 12.8,
+   "sleepsAt": 109
+  },
+  {
+   "at": [
+    3,
+    14
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 9.7,
+   "sleepsAt": 140
+  },
+  {
+   "at": [
+    5,
+    8
+   ],
+   "band": [
+    9,
+    15
+   ],
+   "duskDist": 7.9,
+   "sleepsAt": 157
+  },
+  {
+   "at": [
+    16,
+    -6
+   ],
+   "band": [
+    16,
+    23
+   ],
+   "duskDist": 15.6,
+   "sleepsAt": 82
+  },
+  {
+   "at": [
+    13,
+    11
+   ],
+   "band": [
+    16,
+    23
+   ],
+   "duskDist": 15.5,
+   "sleepsAt": 83
+  },
+  {
+   "at": [
+    14,
+    1
+   ],
+   "band": [
+    16,
+    23
+   ],
+   "duskDist": 12.5,
+   "sleepsAt": 112
+  },
+  {
+   "at": [
+    16,
+    -13
+   ],
+   "band": [
+    16,
+    23
+   ],
+   "duskDist": 19.1,
+   "sleepsAt": 48
+  },
+  {
+   "at": [
+    16,
+    9
+   ],
+   "band": [
+    16,
+    23
+   ],
+   "duskDist": 16.9,
+   "sleepsAt": 69
+  },
+  {
+   "at": [
+    13,
+    6
+   ],
+   "band": [
+    16,
+    23
+   ],
+   "duskDist": 12.8,
+   "sleepsAt": 109
+  }
+ ],
+ "banksNeeded": 12,
+ "pullReach": 4,
+ "run5": {
+  "arrive": {
+   "path": [
+    [
+     -6,
+     -16
+    ],
+    [
+     -5,
+     -8
+    ],
+    [
+     -4,
+     -1
+    ],
+    [
+     -3,
+     0
+    ]
+   ],
+   "note": "the three walk in from the north on the road; Solenne stops at the brazier and sits; Fen sits by her; Rook's run starts when he reaches the rim at (-2, 0)"
+  },
+  "rook": [
+   -2,
+   0
+  ],
+  "solenne": [
+   3.4,
+   0.4
+  ],
+  "fen": [
+   0.4,
+   -2.4
+  ],
+  "solenneNote": "she sits with her back to the brazier on the waystation side, facing east over the broken wall, keeping watch on the dark, and doesn't help (by choice)",
+  "fenNote": "he sits near her and points at lights, silent",
+  "nightshades": "on the dusk edge, both sides of the road; they walk in with it and never cross lit ground (R1)",
+  "lose": "the glass runs out, or the nightshades reach him in the dark"
+ },
+ "camp1": {
+  "light": "the brazier lit, full; dusk is down to the paving",
+  "seats": {
+   "rook": [
+    -2.6,
+    1.2
+   ],
+   "solenne": [
+    3.4,
+    0.4
+   ],
+   "fen": [
+    0.2,
+    2.6
+   ]
+  },
+  "beat": "Rook says the creed's first three lines over the food; at the fourth he stops. Solenne, who has sat with her back to it all evening, turns round to look at the fire for the first time (a half turn on the spot, from facing east to facing west). Fen looks from one to the other.",
+  "trigger": {
+   "at": [
+    -2.6,
+    1.2
+   ],
+   "kind": "sit",
+   "note": "Rook sits at his place to start camp 1 (the map carries it; no still)"
+  }
+ }
+}

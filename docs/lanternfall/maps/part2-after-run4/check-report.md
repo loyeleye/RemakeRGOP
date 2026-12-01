@@ -1,0 +1,209 @@
+# Path script report (check.py)
+
+196 checks, 0 failed.
+
+## The wayside fire (run 5, camp 1)
+- PASS Rook's start at the brazier's rim is walkable
+- PASS arrival path point [-6, -16] reachable
+- PASS arrival path point [-5, -8] reachable
+- PASS arrival path point [-4, -1] reachable
+- PASS arrival path point [-3, 0] reachable
+- PASS wisp [-10, -12] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-1, 9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [1, -9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-13, 9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-9, 3] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-10, -7] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [5, -5] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-17, 12] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-15, -9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [6, 3] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [8, 6] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [-17, -1] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [3, 14] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [5, 8] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [16, -6] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [13, 11] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [14, 1] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [16, -13] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [16, 9] can be pulled from a reachable tile within 4 with a clear line
+- PASS wisp [13, 6] can be pulled from a reachable tile within 4 with a clear line
+- PASS every wisp can be reached before dusk puts it to sleep (walking 1 tile a tick from the rim)
+- NOTE the first four to sleep (sleepsAt tick, ticks to reach from the rim, spot): [(48, 23, [16, -13]), (69, 19, [16, 9]), (82, 18, [16, -6]), (83, 18, [13, 11])]
+- NOTE 20 wisp spots for 12 banks; a strong player can reach all, a slow one loses the far east band first (by design: go far while it's light)
+- PASS camp 1 seat rook on walkable ground
+- PASS camp 1 seat solenne on walkable ground
+- PASS camp 1 seat fen on walkable ground
+
+## The ruined culvert (run 6, camp 2)
+- PASS Rook's start at the brazier is dry and walkable
+- PASS wisp [-4, -7] is not on water
+- PASS wisp [-4, -7] reachable on dry ground (no wading: the water law)
+- PASS near-bank wisp [-4, -7] is reachable without the arch
+- PASS wisp [-8, -10] is not on water
+- PASS wisp [-8, -10] reachable on dry ground (no wading: the water law)
+- PASS near-bank wisp [-8, -10] is reachable without the arch
+- PASS wisp [-7, -6] is not on water
+- PASS wisp [-7, -6] reachable on dry ground (no wading: the water law)
+- PASS near-bank wisp [-7, -6] is reachable without the arch
+- PASS wisp [12, -5] is not on water
+- PASS wisp [12, -5] reachable on dry ground (no wading: the water law)
+- PASS near-bank wisp [12, -5] is reachable without the arch
+- PASS wisp [14, 1] is not on water
+- PASS wisp [14, 1] reachable on dry ground (no wading: the water law)
+- PASS near-bank wisp [14, 1] is reachable without the arch
+- PASS wisp [-2, -1] is not on water
+- PASS wisp [-2, -1] reachable on dry ground (no wading: the water law)
+- PASS near-bank wisp [-2, -1] is reachable without the arch
+- PASS wisp [10, 10] is not on water
+- PASS wisp [10, 10] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [10, 10] is reachable only over the fallen arch
+- PASS wisp [-8, 6] is not on water
+- PASS wisp [-8, 6] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [-8, 6] is reachable only over the fallen arch
+- PASS wisp [1, 14] is not on water
+- PASS wisp [1, 14] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [1, 14] is reachable only over the fallen arch
+- PASS wisp [4, 13] is not on water
+- PASS wisp [4, 13] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [4, 13] is reachable only over the fallen arch
+- PASS wisp [12, 12] is not on water
+- PASS wisp [12, 12] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [12, 12] is reachable only over the fallen arch
+- PASS wisp [-14, 3] is not on water
+- PASS wisp [-14, 3] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [-14, 3] is reachable only over the fallen arch
+- PASS wisp [-10, 3] is not on water
+- PASS wisp [-10, 3] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [-10, 3] is reachable only over the fallen arch
+- PASS wisp [-8, 12] is not on water
+- PASS wisp [-8, 12] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [-8, 12] is reachable only over the fallen arch
+- PASS wisp [-16, 0] is not on water
+- PASS wisp [-16, 0] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [-16, 0] is reachable only over the fallen arch
+- PASS wisp [7, 14] is not on water
+- PASS wisp [7, 14] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [7, 14] is reachable only over the fallen arch
+- PASS wisp [-3, 6] is not on water
+- PASS wisp [-3, 6] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [-3, 6] is reachable only over the fallen arch
+- PASS wisp [-12, 5] is not on water
+- PASS wisp [-12, 5] reachable on dry ground (no wading: the water law)
+- PASS far-bank wisp [-12, 5] is reachable only over the fallen arch
+- PASS Fen's route point [-6, -8] is dry and on his own bank
+- PASS Fen's route point [-3, -7] is dry and on his own bank
+- PASS Fen's route point [1, -6] is dry and on his own bank
+- PASS Fen's route point [4, -6] is dry and on his own bank
+- PASS exit A (the culvert tunnel) is walkable into the basin
+- PASS exit B (the gully breach) is walkable into the basin
+- PASS the offspring (5 across) coming by exit A gets out of the tunnel onto Fen's patch and on to the brazier
+- PASS the offspring coming by exit B reaches the brazier (so it can cross the arch)
+- PASS without the arch, exit B's offspring could not reach the brazier (the arch is its only way too)
+- PASS camp 2 spot rook on walkable ground
+- PASS camp 2 spot fen on walkable ground
+- PASS camp 2 spot solenneAt on walkable ground
+- PASS camp 2 spot solenneStep on walkable ground
+
+## The wreck city (arrival, runs 7 to 9)
+- PASS the arrival road reaches the Fixer's door
+- PASS arrival point [-26.5, 13] walkable
+- PASS arrival point [-26.5, 0] walkable
+- PASS arrival point [0, 0] walkable
+- PASS arrival point [-1, 1] walkable
+- PASS arrival point [16, 2] walkable
+- PASS door fixer has a walkable stand tile
+- PASS door fenMother has a walkable stand tile
+- PASS door warehouse has a walkable stand tile
+- PASS door zohra has a walkable stand tile
+- PASS run7: start [5.5, -4] walkable (435 tiles open in this run)
+- PASS run7: its closures keep it apart from the other runs' ground
+- PASS run8: start [27.5, -3] walkable (432 tiles open in this run)
+- PASS run8: its closures keep it apart from the other runs' ground
+- PASS run9: start [-22, -17] walkable (111 tiles open in this run)
+- PASS run9: its closures keep it apart from the other runs' ground
+- PASS run 7: every corner of the cart's path is open
+- PASS run 7: the lane is at least 4 wide all along the cart's path
+- NOTE run 7: the cart's path is 51.5 tiles from the Fixer's door to the gate (the curfew glass is the gameplay thread's dial)
+- PASS run 7: wisp [-3, -9] can be pulled from open ground
+- PASS run 7: wisp [0, -9] can be pulled from open ground
+- PASS run 7: wisp [12, -11] can be pulled from open ground
+- PASS run 7: wisp [9, -11] can be pulled from open ground
+- PASS run 7: wisp [18, -24] can be pulled from open ground
+- PASS run 7: wisp [15, -24] can be pulled from open ground
+- PASS run 7: wisp [3, -25] can be pulled from open ground
+- PASS run 7: wisp [6, -25] can be pulled from open ground
+- PASS run 7: wisp [18, -29] can be pulled from open ground
+- PASS run 7: wisp [15, -29] can be pulled from open ground
+- PASS run 7: wisp [-2, -39] can be pulled from open ground
+- PASS run 7: wisp [1, -39] can be pulled from open ground
+- PASS run 7: wisp [12, -37] can be pulled from open ground
+- PASS run 7: wisp [9, -37] can be pulled from open ground
+- NOTE run 7: the lane's street lamps are [10.3, 7.8, 7.8, 7.1, 12.5] apart
+- PASS run 8: lamp 1 at [25, -7] has an open tile to bank from
+- PASS run 8: lamp 2 at [30, -14] has an open tile to bank from
+- PASS run 8: lamp 3 at [25, -21] has an open tile to bank from
+- PASS run 8: lamp 4 at [30, -28] has an open tile to bank from
+- PASS run 8: lamp 5 at [30, -36] has an open tile to bank from
+- PASS run 8: lamp 6 at [38, -41] has an open tile to bank from
+- PASS run 8: the six lamps are 5 to 15 apart along the line ([8.6, 8.6, 8.6, 8.0, 9.4])
+- PASS run 8: the last lamp is on Zohra's street, by her door
+- PASS run 8: wisp [22, -15] can be pulled from open ground
+- PASS run 8: wisp [24, -15] can be pulled from open ground
+- PASS run 8: wisp [22, -27] can be pulled from open ground
+- PASS run 8: wisp [24, -27] can be pulled from open ground
+- PASS run 8: wisp [20, -39] can be pulled from open ground
+- PASS run 8: wisp [22, -39] can be pulled from open ground
+- PASS run 8: wisp [43, -12] can be pulled from open ground
+- PASS run 8: wisp [40, -11] can be pulled from open ground
+- PASS run 8: wisp [43, -24] can be pulled from open ground
+- PASS run 8: wisp [40, -23] can be pulled from open ground
+- PASS run 8: wisp [43, -30] can be pulled from open ground
+- PASS run 8: wisp [40, -29] can be pulled from open ground
+- PASS run 8: wisp [36, -10] can be pulled from open ground
+- PASS run 8: wisp [36, -22] can be pulled from open ground
+- PASS run 8: wisp [36, -31] can be pulled from open ground
+- PASS run 8: idle doorway [30, -6] stands on the line
+- PASS run 8: idle doorway [25, -29] stands on the line
+- PASS run 8: thieves' entry [45, -12] is open ground on the board's east edge
+- PASS run 8: thieves' entry [45, -11] is open ground on the board's east edge
+- PASS run 8: thieves' entry [45, -24] is open ground on the board's east edge
+- PASS run 8: thieves' entry [45, -23] is open ground on the board's east edge
+- PASS run 8: thieves' entry [45, -30] is open ground on the board's east edge
+- PASS run 8: thieves' entry [45, -29] is open ground on the board's east edge
+- PASS run 8: shop door [25, -10] has its keeper's stand on the line
+- PASS run 8: shop door [30, -17] has its keeper's stand on the line
+- PASS run 8: shop door [25, -24] has its keeper's stand on the line
+- PASS run 8: shop door [30, -31] has its keeper's stand on the line
+- PASS run 8: shop door [25, -34] has its keeper's stand on the line
+- PASS run 8: shop door [34, -41] has its keeper's stand on the line
+- PASS run 9: the yard stand for west1 is open yard ground
+- PASS run 9: light [-32, -21] (west1) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-32, -21] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for west1 is open yard ground
+- PASS run 9: light [-34, -21] (west1) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-34, -21] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for west2 is open yard ground
+- PASS run 9: light [-32, -17] (west2) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-32, -17] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for west2 is open yard ground
+- PASS run 9: light [-34, -17] (west2) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-34, -17] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for north1 is open yard ground
+- PASS run 9: light [-25, -30] (north1) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-25, -30] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for north1 is open yard ground
+- PASS run 9: light [-25, -32] (north1) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-25, -32] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for north2 is open yard ground
+- PASS run 9: light [-19, -30] (north2) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-19, -30] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for north2 is open yard ground
+- PASS run 9: light [-19, -32] (north2) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-19, -32] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for east1 is open yard ground
+- PASS run 9: light [-12, -23] (east1) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-12, -23] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: the yard stand for east1 is open yard ground
+- PASS run 9: light [-10, -23] (east1) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
+- PASS run 9: light [-10, -23] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
