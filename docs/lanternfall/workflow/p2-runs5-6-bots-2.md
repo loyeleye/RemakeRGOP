@@ -37,3 +37,19 @@ without the offspring falls from 32 wins to 5 (7.6 banks), and with it from 1 wi
 opening lights sit on the far bank, and they stay there after the beat. Retries play as the 64a020c table above.
 Proposal [D]: only ONE opening light on the far bank, the nearest light to his start; the rest spawn as usual. He
 goes for the nearest, so the beat still plays, and the first round costs one long walk, not five.
+
+## Rerun on 3d54210 (one far-bank light in the opening)
+| Run | Bot | Won | Banks avg | Her beat |
+|---|---|---|---|---|
+| 5 | stand-in (nearest first) | 2/40 | 8.5 | 38/40, tick 21 |
+| 5 | stand-in, every 2nd tick | 1/40 | 7.7 | 38/40 |
+| 5 | stand-in, walks only | 0/40 | 6.2 | 33/40 |
+| 6 | stand-in | 1/40 | 7.1 | 40/40, tick 3 |
+| 6 | stand-in, every 2nd tick | 0/40 | 7.0 (Rook 19 losses) | 40/40 |
+| 6 | legs bots (cheapest light first) | 0/40 | 2.9 to 3.3 | 0/40 |
+| 6 | stand-in, NO offspring | 35/40 | 11.4 | 40/40 |
+| 6 | legs, NO offspring | 18/40 | 9.9 | 40/40 |
+The opening's cost is gone (back to the 64a020c numbers), and her beats play for a player who goes for the nearest
+light. A player who picks the cheapest light instead (my legs bots) skips run 6's beat; that's a fair player choice.
+Run 5 stays tight (1 win in 20 for the best bot); run 6 with the offspring is nearly unwinnable for bots, which are
+poor at playing the offspring, so it needs a human try before anyone tunes it.
