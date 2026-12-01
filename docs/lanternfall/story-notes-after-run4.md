@@ -48,3 +48,6 @@ sun gave light, and the light owes us." Rook nearly laughs. AWAITING.
   hands open, so it can see we've got nothing." He stops where Rook stopped (never heard the last line), waits,
   nobody finishes. Rook, thought: "Lumi would have corrected every word." Fen: "I'm Fen, by the way, in case you
   were wondering, which you weren't, I can tell." Solenne silent, one step nearer the fire. Awaiting Ladi.
+- **[L, 11:18 PM]** "The draft looks alright". Camp 2 approved as drafted above (Fen's three wrong lines, he
+  stops where Rook stopped, nobody finishes; Rook's thought "Lumi would have corrected every word."; Fen's name
+  line; Solenne one step nearer the fire, silent). Lukewarm, so open to a polish pass if Ladi wants one.
