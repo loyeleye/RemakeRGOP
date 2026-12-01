@@ -5,7 +5,7 @@ Design: `part2-runs5-9-gameplay-v3.md` (after a rule check and two critic rounds
 `sogni/lanternfall/production/places/part2-after-run4/` (branch claude/project-thread-x349ko, docs/lanternfall/maps/
 part2-after-run4), path script passing. Cast: the cast thread's city draft and rigs in progress. Nothing is ruled
 except what the design marks [L]. Every number below is a placeholder dial; put them in one object per run,
-overridable from the page as Part 2's fight is (`?fight=key:val`), with the debug menu (restart, win, lose, see
+overridable from the page (`?p2=key:val`, one RUN5 to RUN9 object each), with the debug menu (restart, win, lose, see
 through the dark, dials). One tick is 0.6 s.
 
 ## Same demo
@@ -19,16 +19,19 @@ after run 7, Zohra's after run 8, the hook after run 9. Cards first, then runs a
 3. Runs 7 and 9 once Ladi picks the city layout.
 
 ## Shared
-- The shard in his fist (runs 5 to 8): one key, open or covered. Open: a lit pool of radius 2, he can pull (reach 6).
+- The shard in his fist (runs 5 to 8): one key, open or covered. Open: a lit pool of radius 4, as in runs 3 and 4 (OFFSPRING.dark.shard), he can pull (reach 6).
   Covered: dark, can't pull, nothing that sees light sees him.
 - Nightshades: light snuffs them, so they can't enter his open pool or any lit ground. They take hold only when he
-  is dark (covered, or out past lit ground), using run 1's hold numbers. They never snuff, dim or touch light.
+  is dark (covered, or out past lit ground), using run 1's hold numbers and its three warmth marks (one back per bank); at none the fire goes and the
+  round resets. They never snuff, dim or touch light.
 - A wisp resting in the dark: dims and pulses slower for 3 ticks, then sleeps (invisible). In flight it stays lit.
+  His open pool wakes a sleeping wisp inside it, so it shows again (nothing is lost for good).
+- Sounds: a warning plays once; a bell repeats only over a run's last stretch (the real emergency).
 - A failed run costs the fire (or the pay) and resets the round.
 - A bot hook per run (start, positions, actions) so the gameplay thread can run its bots. Bots report; they don't tune.
 
 ## Run 5: the first wayside fire
-- Bank 12 before the glass (200 ticks). Three wisps at a time on lit ground.
+- Bank 12 before the glass (200 ticks). Three wisps at a time on lit ground, never within 2 tiles of the dark's edge.
 - Dusk: the dark comes in from the board's sides toward the road and the brazier, linearly over the glass; the
   road's line last.
 - Nightshades stand at the dark's edge. Open the whole run, nothing reaches him; the glass is the only loss.
@@ -70,3 +73,8 @@ after run 7, Zohra's after run 8, the hook after run 9. Cards first, then runs a
 - The maps thread's alleys: three turning routes, each leg straight and at most 8, lights 6 to 8 behind well-tile
   barricades. Bring about 14 to the warehouse brazier before the bell tower's bell (270 ticks).
 - Lose: the bell first, or the nightshades reach him. End: the Fixer's door, the hook.
+
+## Agreed with the build thread (1 Dec, 8:15 AM)
+Pool 4; run 1's warmth marks; no wisps near the dark's edge; one-shot warnings and end-only bells; the pool wakes
+sleeping wisps; Fen as a room-driven third figure carrying a held wisp; RUN5 to RUN9 dials with room.auto and a
+stand-in per run; run 8 reuses runs 3 and 4's knockdown and grunt, then Rook's thought, then the game's own "Try again" card.
