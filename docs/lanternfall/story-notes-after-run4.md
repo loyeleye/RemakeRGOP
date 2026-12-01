@@ -175,3 +175,9 @@ bright one). AWAITING. Next to ask: the offspring trailing them on the road (run
   stop once the shard is in a lantern. Asked why they hire a glowless stranger: [D, mine] below nobody pulls like a
   sky lamplighter (the crew "couldn't get it past warm"), and he works cheap; the Fixer's own reason is his steering
   [L, no beats].
+
+## 1 Dec, 8:15 AM. Two answers to the maps thread (boards after run 4) [D, my reading]
+- What is "wreck" about the wreck city: built in and out of fallen sky islands (outline: "slum islands built from
+  wreckage of fallen islands"). In Part 2 nothing may read as sky work (no legible markings, no sky braziers),
+  because Rook knowing a brazier's markings is Arc 2's hook. The order's wall and the lift column are dressed stone.
+- Beat 6: stays a cut to the Fixer's door. Solenne walking up the lamp line to meet him would read as care.
