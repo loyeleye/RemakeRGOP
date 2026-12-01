@@ -222,11 +222,42 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.it).not.toBeNull();
   };
 
-  it("v5: with the shard open it comes for him, turning on the spot first: it reaching him costs the fire", () => {
+  it("v5: with the shard open it comes for him, turning on the spot first: its eye catching him costs the fire", () => {
     const r = room6(4);
     if (!r.state.shard) r.turnKey();
     toIt(r);
     for (let i = 0; i < 200 && r.state.closing < 0; i++) r.onTick();
+    expect(r.state.why).toBe("rook");
+  });
+
+  it("v5: its eye, not its touch (run 4's, harsher): open in front of it, the eye turns in 2 ticks and its gaze catches him; covered first, it lets go", () => {
+    const r = room6(11);
+    toIt(r);
+    const g = r.state.game, me = g.players[0]!;
+    const front = () => {
+      const it = r.state.it!, k = RUN6.offspring.size / 2 + RUN6.eye.range;
+      me.pos = me.prev = { x: Math.round(it.x + Math.cos(it.face) * k), y: Math.round(it.y + Math.sin(it.face) * k) };
+    };
+    // Covered before it has turned: it lets go.
+    if (!r.state.shard) r.turnKey();
+    front();
+    for (let i = 0; i < 6 && r.state.v5.look === 0; i++) (front(), r.onTick());
+    expect(r.state.v5.look).toBeGreaterThan(0);
+    r.turnKey();
+    r.onTick();
+    expect(r.state.v5.look + r.state.v5.gaze).toBe(0);
+    expect(r.state.v5.eye).toBe(-1);
+    // Open and in its sight: caught, she holds its eye, and the round is lost.
+    r.turnKey();
+    let started = -1;
+    for (let i = 0; i < 20 && r.state.v5.eye < 0; i++) {
+      if (r.state.v5.look === 0 && r.state.v5.gaze === 0) front();
+      r.onTick();
+      if (started < 0 && r.state.v5.look > 0) started = g.tick;
+    }
+    expect(r.state.v5.caught).toBe(true);
+    expect(r.state.v5.eye - started).toBe(RUN6.eye.ticks);
+    for (let i = 0; i < 10 && r.state.closing < 0; i++) r.onTick();
     expect(r.state.why).toBe("rook");
   });
 

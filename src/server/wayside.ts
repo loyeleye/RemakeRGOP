@@ -252,6 +252,11 @@ interface V5 {
   banked: number;
   /** Tiles of her walk owed (her pace is fractional); she has the boy by the shoulder; they are in the hide; the light he dropped there. */
   pace: number;
+  /** Where the boy goes to meet her (halfway, from her turn), and his steps owed. */
+  meet: Pt | null;
+  fenPace: number;
+  /** The light he goes for first, empty-handed at her turn (-1: none near him). */
+  fenWant: number | null;
   took: number;
   hid: number;
   dropped: number | null;
@@ -267,12 +272,16 @@ interface V5 {
   struck: boolean;
   torn: { tick: number; x: number; y: number } | null;
   bolt: number;
-  /** She holds its eye (the round is lost), and (the end) she is back at her place. */
+  /** Its eye on him: ticks left of its turn, and of its gaze. */
+  look: number;
+  gaze: number;
+  /** She holds its eye (the round is lost; `caught`: it had him in its gaze, else it reached the hide), and (the end) she is back at her place. */
   eye: number;
+  caught: boolean;
   home: number;
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, eye: -1, home: -1 };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1 };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -413,7 +422,7 @@ export class WaysideRoom {
 
   /** Only with the shard open, and never a sleeping light or the one the boy carries. */
   private canTouch(wisp: number) {
-    return this.shard && !this.asleep.has(wisp) && !this.game.away.has(wisp) && wisp !== this.carry && !this.inFlight(wisp);
+    return this.shard && !this.asleep.has(wisp) && !this.game.away.has(wisp) && wisp !== this.carry && !this.inFlight(wisp) && !(this.v5.fenWant === wisp && this.v5.hid < 0);
   }
 
   /** A light she is pulling over the water, until it is on the rim. */
@@ -862,7 +871,7 @@ export class WaysideRoom {
     const g = this.game, v = this.v5, me = this.rook();
     v.sweep = g.tick;
     for (const w of this.live()) {
-      if (w.id === this.carry || this.asleep.has(w.id)) continue;
+      if (w.id === this.carry || w.id === v.fenWant || this.asleep.has(w.id)) continue;
       if (me.action.kind === "staff" && me.action.wisp === w.id) me.action = { kind: "idle" };
       w.holder = null;
       w.target = null;
@@ -907,11 +916,14 @@ export class WaysideRoom {
   private toHide() {
     const g = this.game, v = this.v5, V = RUN6.v5, sol = this.player(SOLENNE_ID), fen = this.player(FEN_ID);
     if (v.banked < 0 || v.hid >= 0 || g.tick - v.banked < RUN6.sun.gloveon) return;
-    const hide = this.hideAt(), near = () => Math.max(Math.abs(sol.pos.x - fen.pos.x), Math.abs(sol.pos.y - fen.pos.y)) <= 1;
+    // She takes him once he has the light he went for (if he went for one).
+    const wants = v.fenWant !== null && v.fenWant >= 0 && this.carry === null && !g.away.has(v.fenWant);
+    const hide = this.hideAt(), near = () => !wants && Math.max(Math.abs(sol.pos.x - fen.pos.x), Math.abs(sol.pos.y - fen.pos.y)) <= 1;
     sol.prev = sol.pos;
     if (v.took < 0) {
       v.pace += V.walk;
       for (; v.pace >= 1 && !near(); v.pace--) {
+        if (Math.max(Math.abs(sol.pos.x - fen.pos.x), Math.abs(sol.pos.y - fen.pos.y)) <= 1) break;
         const next = this.stepOn(sol.pos, fen.pos);
         if (!next) break;
         sol.pos = next;
@@ -1029,8 +1041,40 @@ export class WaysideRoom {
   /** Fen, by himself: to his patch in the reeds, the nearest lit loose light within reach of him there, and carry it to the fire's west rim, slowly. */
   private fen() {
     const g = this.game, F = RUN6.fen, P = RUN6_PLACE, c = g.board.center, me = this.player(FEN_ID);
-    // v5: once she has him by the shoulder, he walks with her (toHide).
-    if (g.tick < this.fenNext || this.fenStill() || this.v5.took >= 0) return;
+    // v5: once she has him by the shoulder, he walks with her (toHide). From her turn to the exit he comes to meet her
+    // halfway, his light still with him (he is watching her anyway; the gameplay thread, to shorten the wait).
+    const v = this.v5;
+    if (v.took >= 0) return;
+    if (v.faced >= 0) {
+      const sol = this.player(SOLENNE_ID).pos;
+      // His light: the one he carries, else the nearest lit light, which he goes and takes first (her sweep leaves it him and
+      // Rook can't pull it). It is the one he drops at the hide. He keeps off the rim, so it never banks in his hands.
+      const b = g.board, d = (w: { pos: Pt }) => Math.hypot(w.pos.x - me.pos.x, w.pos.y - me.pos.y);
+      if (v.fenWant === null)
+        v.fenWant = this.carry ?? this.live().filter((w) => !this.asleep.has(w.id) && w.holder === null && !this.inFlight(w.id) && !b.inBankZone(w.pos) && !farSide(b, 6, w.pos) && d(w) <= RUN6.v5.grab).sort((a, z) => d(a) - d(z))[0]?.id ?? -1;
+      const want = v.fenWant >= 0 && this.carry === null && !g.away.has(v.fenWant) ? g.wisps[v.fenWant]! : null;
+      if (want && Math.max(Math.abs(want.pos.x - me.pos.x), Math.abs(want.pos.y - me.pos.y)) <= 1) (this.carry = want.id), this.rest.delete(want.id);
+      const meet = () => {
+        let q = this.ground({ x: (me.pos.x + sol.x) / 2, y: (me.pos.y + sol.y) / 2 });
+        for (let k = 0; k < 8 && b.inBankZone(q); k++) q = this.stepOn(q, me.pos) ?? me.pos;
+        return q;
+      };
+      const goal = this.carry === null && want ? want.pos : (v.meet ??= meet());
+      me.prev = me.pos;
+      v.fenPace += RUN6.v5.meet;
+      for (; v.fenPace >= 1; v.fenPace--) {
+        const next = this.stepOn(me.pos, goal);
+        if (!next || b.inBankZone(next) || (this.carry !== null && Math.max(Math.abs(me.pos.x - sol.x), Math.abs(me.pos.y - sol.y)) <= 1)) break;
+        me.pos = next;
+      }
+      if (this.carry !== null) {
+        const w = g.wisps[this.carry]!;
+        w.pos = w.prev = { ...me.pos } as Pt;
+        w.target = null;
+      }
+      return;
+    }
+    if (g.tick < this.fenNext || this.fenStill()) return;
     this.fenNext = g.tick + Math.max(1, Math.round(1 / F.speed));
     const at = (x: number, y: number) => pt(c.x + x, c.y + y);
     let to: Pt;
@@ -1114,9 +1158,11 @@ export class WaysideRoom {
     const g = this.game, O = RUN6.offspring, V = RUN6.v5, K = RUN6.strike, v = this.v5, c = g.board.center, hide = this.hideAt();
     // She holds its eye (her memory, as in run 4): it stands; then the round is lost.
     if (v.eye >= 0) {
-      if (g.tick - v.eye >= V.eye) this.lose("hide");
+      if (g.tick - v.eye >= V.eye) this.lose(v.caught ? "rook" : "hide");
       return;
     }
+    // Its eye on him (run 4's, harsher: RUN6.eye): it stands and stares; covering the shard lets him go.
+    if (v.look > 0 || v.gaze > 0) return this.stare(it);
     // Three tears: back out the way it came, slowly; out, the win.
     if (v.bolt >= 0) {
       const ex = RUN6_PLACE.exits[this.exit], out = { x: c.x + ex[0], y: c.y + ex[1] };
@@ -1151,10 +1197,15 @@ export class WaysideRoom {
     }
     const goal = this.choose();
     it.after = goal.key;
-    const reach = (goal.key === "brazier" ? O.reachBrazier : O.reach) + O.size / 2;
+    const E = RUN6.eye;
+    const reach = (goal.key === "brazier" ? O.reachBrazier : goal.key === "rook" ? E.range : O.reach) + O.size / 2;
     const d = Math.hypot(goal.at.x - it.x, goal.at.y - it.y);
+    // Near enough, and turned to him within `aim`: its eye starts to turn (run 4's eye, in place of the touch).
+    if (goal.key === "rook" && d <= reach) {
+      if (this.turnIt(it, Math.atan2(goal.at.y - it.y, goal.at.x - it.x)) <= (E.aim * Math.PI) / 180) v.look = E.ticks;
+      return;
+    }
     if (d <= reach) {
-      if (goal.key === "rook") return this.lose("rook");
       if (goal.key === "fen") return this.save();
       // At the hide, or food by it: it turns to her, and she holds its eye.
       if (goal.key === "hide" || Math.hypot(goal.at.x - hide.x, goal.at.y - hide.y) <= V.hideNear) {
@@ -1167,8 +1218,38 @@ export class WaysideRoom {
       it.eat = g.tick + (goal.key === "brazier" ? O.eatBanked : O.eatLoose);
       return;
     }
-    // Faster the more it has eaten.
+    // Faster the more it has eaten (offspring.slow to offspring.speed; Ladi may want it faster after play).
     this.goIt(it, goal.at, O.slow + ((O.speed - O.slow) * Math.min(it.eaten, O.full)) / O.full, reach);
+  }
+
+  /**
+   * Its eye (run 4's, OFFSPRING.eye, with RUN6.eye's numbers): it turns over `ticks` while it stands and follows him
+   * `track` degrees a tick; once turned, its gaze holds `hold` more ticks, sweeping after him `sweep` a tick. On any of
+   * those ticks, with the shard still open and him within `cone` degrees of its face and `range` + `slack` tiles of its
+   * front, he is caught: she holds its eye, and the round is lost. The shard covered first, the eye lets go.
+   */
+  private stare(it: It) {
+    const g = this.game, E = RUN6.eye, v = this.v5, me = this.rook().pos, size = RUN6.offspring.size;
+    if (!this.shard) return void (v.look = v.gaze = 0);
+    const tn = ((v.look > 0 ? E.track : E.sweep) * Math.PI) / 180;
+    const turned = v.look > 0 ? --v.look === 0 : true;
+    if (v.look === 0 && turned) {
+      if (v.gaze === 0) v.gaze = E.hold + 1;
+      v.gaze--;
+      const off = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face), d = Math.hypot(me.x - it.x, me.y - it.y) - size / 2;
+      if (Math.abs(off) <= (E.cone * Math.PI) / 180 && d <= E.range + E.slack) {
+        v.look = v.gaze = 0;
+        v.caught = true;
+        v.eye = g.tick;
+        it.after = "rook";
+        this.rook().action = { kind: "idle" };
+        return;
+      }
+    }
+    if (v.look > 0 || v.gaze > 0) {
+      const dd = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face);
+      it.face = wrap(it.face + (Math.abs(dd) <= tn ? dd : Math.sign(dd) * tn));
+    }
   }
 
   /** He opened the shard (or tapped its back with it open) behind it, near its back edge: a strike, one each opening. Three, and it bolts. */
@@ -1179,6 +1260,7 @@ export class WaysideRoom {
     if (d > K.near + RUN6.offspring.size / 2 || Math.abs(off) < (K.behind * Math.PI) / 180) return;
     v.struck = true;
     v.tears++;
+    v.look = v.gaze = 0;
     const back = RUN6.offspring.size * 0.4;
     v.torn = { tick: g.tick, x: it.x - Math.cos(it.face) * back, y: it.y - Math.sin(it.face) * back };
     it.eat = -1;
@@ -1434,6 +1516,7 @@ export class WaysideRoom {
               ...(v.torn ? { torn: { ...v.torn } } : {}),
               ...(v.bolt >= 0 ? { bolt: v.bolt } : {}),
               ...(v.eye >= 0 ? { eye: v.eye } : {}),
+              ...(v.look > 0 || v.gaze > 0 ? { stare: { left: v.look, of: RUN6.eye.ticks, cone: RUN6.eye.cone, r: RUN6.eye.range + RUN6.eye.slack, ...(v.look === 0 ? { gaze: v.gaze, hold: RUN6.eye.hold } : {}) } } : {}),
             },
           }
         : {}),

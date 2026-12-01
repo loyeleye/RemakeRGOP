@@ -170,11 +170,12 @@ export const RUN6 = {
    * `tellLead` ticks after she takes him, while they walk: the nightshades pull back and go, the `dim` loose lights nearest its
    * exit dim, the stream stops reflecting. At the hide the two stills, the first round only; the sound at the exit `sound`
    * ticks after the hide (after the stills), and it is in `offspring.heard` after. Ladi, 1 Dec 12:27 PM: "the gap between
-   * her talking and the offspring coming is very long"; the gameplay thread's overlap (walk 2, lead 1.5, tell from her
-   * taking him, the sound at the hide, in 2 after). It turns to the hide and holds `look` ticks, then follows R2. Food within `hideNear` of the
+   * her talking and the offspring coming is very long"; the gameplay thread's overlap (walk 2, lead 2, tell from her
+   * taking him, the sound at the hide, in 2 after). From her turn the boy comes to meet her halfway at `meet` tiles a tick; empty-handed, he first
+   * takes the nearest lit light within `grab` tiles (her sweep leaves it him), so he has one to drop at the hide. It turns to the hide and holds `look` ticks, then follows R2. Food within `hideNear` of the
    * hide, or the hide itself, reached: she holds its eye `eye` ticks and the round is lost.
    */
-  v5: { turnAt: 40, face: 3, after: 6, walk: 2, lead: 1.5, hide: [-16, -8] as [number, number], drop: [2, 3] as [number, number], tellLead: 0, sound: 0, dim: 2, look: 4, hideNear: 4, eye: 4 },
+  v5: { turnAt: 40, face: 3, after: 6, walk: 2, meet: 1, grab: 8, lead: 2, hide: [-16, -8] as [number, number], drop: [2, 3] as [number, number], tellLead: 0, sound: 0, dim: 2, look: 4, hideNear: 4, eye: 4 },
   /**
    * The far-bank cluster (the maps thread's culvert.json `cluster`, 9553f7f): four lights always there, in the pocket by the
    * drain grate behind the water, each with a clear straight line over the stream to the fire, kept filled until her sweep
@@ -188,6 +189,13 @@ export const RUN6 = {
    * that is the win. Opening turns it toward him (an open shard outranks food), on the spot, at `offspring.turn`.
    */
   strike: { near: 2, behind: 110, tears: 3, bolt: 0.6 },
+  /**
+   * Its eye, in place of the touch (Ladi, 1 Dec 12:32 PM: "The offspring kill on touch is unexpected because he did the
+   * light distortion for all of round 4 ... less channel time, bigger radius"): run 4's eye (OFFSPRING.eye, its doc there),
+   * harsher. It turns in 2 ticks (was 3), and catches within 8 tiles of its front (range + slack, was 6) in 45 degrees
+   * either side (was 35). The rest as run 4's. Caught, she holds its eye (`v5.eye` ticks) and the round is lost.
+   */
+  eye: { ticks: 2, cone: 45, aim: 15, range: 1.5, slack: 6.5, track: 8, hold: 5, sweep: 15 },
   /** Fen: by himself, from his patch in the reeds, he takes the nearest lit loose light within `near` tiles and carries it to the brazier's west rim at `speed` tiles a tick. */
   fen: { near: 4, speed: 0.5 },
   /** Her save: she steps in for the boy, this long, before the fire goes (ticks, the build's). */
@@ -198,7 +206,7 @@ export const RUN6 = {
    * cast thread's clips, in ticks. Fen stares at her hand `stare` ticks, holds his own out over the water `reach` ticks. Speed 4,
    * was 2: Ladi found the wait from her line to its coming too long (1 Dec 12:27 PM).
    */
-  sun: { gloveoff: 2, speed: 4, gloveon: 3, stare: 3, reach: 4 },
+  sun: { gloveoff: 2, speed: 4, gloveon: 2, stare: 3, reach: 4 },
   rook: [1, -2] as const,
   solenne: [2.4, 2.4] as const,
   fen0: [-2, -1.5] as const,

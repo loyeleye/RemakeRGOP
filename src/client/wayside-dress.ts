@@ -109,6 +109,8 @@ export class WaysideFx {
   private last = 0;
   /** Run 6, v5: a burst of her sunlight where his strike tore its back. */
   private tear: THREE.Sprite | null = null;
+  /** Run 6, v5: its eye's cone on the ground while the eye turns and its gaze holds (run 4's eye). */
+  private cone: { mesh: THREE.Mesh; key: string } | null = null;
 
   /** `land`: run 5, whose own materials take the dusk (duskify), so the flat plane is not drawn. */
   constructor(w: number, h: number, land = false) {
@@ -154,6 +156,7 @@ export class WaysideFx {
     });
     this.stepIt(o);
     this.stepTear(o);
+    this.stepCone(o);
     // The board's centre tile sits at world (0.5, 0.5) from its corner; the brazier is the origin of the dusk's own frame.
     let n = 0;
     const put = (x: number, y: number, r: number) => n < MAX_LIGHTS && this.lights[n++]!.set(x, y, r);
@@ -219,6 +222,31 @@ export class WaysideFx {
     this.tear.position.set(T.x + 0.5 - o.half.w, 1.3, T.y + 0.5 - o.half.h);
     this.tear.scale.setScalar(1.2 + 2.4 * k);
     this.tear.material.opacity = 1 - k;
+  }
+
+  /** Its eye: a pale cone that firms up as the eye turns, then hot while its gaze holds. */
+  private stepCone(o: { w: Wayside; half: { w: number; h: number }; t: number }) {
+    const S = o.w.v5?.stare, f = o.w.it;
+    if (!S || !f) return void (this.cone && (this.cone.mesh.visible = false));
+    const size = f.size, key = `${S.cone}|${S.r}`;
+    if (!this.cone || this.cone.key !== key) {
+      if (this.cone) this.all.remove(this.cone.mesh);
+      const a = (S.cone * Math.PI) / 180, g = new THREE.RingGeometry(size / 2, size / 2 + S.r, 32, 1, -a, 2 * a);
+      g.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#f3efe0", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      mesh.renderOrder = 3;
+      this.all.add(mesh);
+      this.cone = { mesh, key };
+    }
+    const m = this.cone.mesh, mat = m.material as THREE.MeshBasicMaterial, it = this.it;
+    m.visible = true;
+    // Where the drawn body is now (it stands while it stares), turned its way: the ring's 0 is +x on the board, -z in the world.
+    const p = it?.root.position;
+    m.position.set(p ? p.x : f.x + 0.5 - o.half.w, 0.2, p ? p.z : f.y + 0.5 - o.half.h);
+    m.rotation.y = -f.face;
+    const gaze = S.gaze !== undefined;
+    mat.color.set(gaze ? "#ffd27a" : "#f3efe0");
+    mat.opacity = gaze ? 0.5 + 0.15 * Math.sin(o.t * Math.PI * 2) : 0.12 + 0.3 * (1 - S.left / Math.max(1, S.of));
   }
 
   private makeIt(size: number) {

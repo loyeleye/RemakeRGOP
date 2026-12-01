@@ -1311,11 +1311,14 @@ function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside
   if (v?.torn && v.torn.tick !== waysideTorn) (waysideTorn = v.torn.tick), playFightSound("tear");
   if (v?.bolt !== undefined && v.bolt !== waysideBolt) (waysideBolt = v.bolt), playFightSound("bolt");
   if (v?.eye !== undefined && v.eye !== waysideEye) (waysideEye = v.eye), playFightSound("her-hold");
+  // Its eye on him: the turn, then the gaze (run 4's sounds).
+  const st = v?.stare ? (v.stare.gaze !== undefined ? "gaze" : "turn") : "";
+  if (st !== waysideStare) (waysideStare = st), st && playFightSound(st === "gaze" ? "gaze" : "eye-turn");
   if (!v?.torn) waysideTorn = -1;
   if (v?.bolt === undefined) waysideBolt = -1;
   if (v?.eye === undefined) waysideEye = -1;
 }
-let waysideTorn = -1, waysideBolt = -1, waysideEye = -1;
+let waysideTorn = -1, waysideBolt = -1, waysideEye = -1, waysideStare = "";
 
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
