@@ -70,3 +70,8 @@ G18. Ladi's ideas are often brainstorms. "I'm only brainstorming here. I want to
 G19. Plain words with Ladi: no jargon of mine ("card", "rule on") without saying what it means.
 G20. Check the engine and the files before judging or claiming (Ladi's ground rule). Numbers are starting guesses
     until a bot sim or Ladi's play backs them.
+
+G21. Show the big story moments inside a run, briefly [L, 1 Dec 11:38 AM]: "In between run 3 and 4, Solenne never
+     showed the still of her tossing the shard to Rook. This could be a set of wide portraits if you don't want to
+     distract from the gameplay too much." Picked: three wide panels across the map, about 1.2 s each (the throw,
+     the shard in the air, his fist closing), her R10 line on the last. Same strip for run 6's two stills.
