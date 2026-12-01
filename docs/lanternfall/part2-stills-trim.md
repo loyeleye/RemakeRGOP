@@ -47,3 +47,29 @@ The collar exchange is Ladi's and line-led, so I'd leave 4e alone unless Ladi sa
   the lamp hand with the squeezebox, the boy hood up.
 - Yard board before run 2: Outrider at the cold brazier.
 All the above is my draft for Ladi to judge.
+
+## Merged with the gameplay thread's proposal (30 Nov, 11:10 PM PT): THE LIST TO BUILD [Draft]
+Gameplay's draft went further than mine and I've taken most of it. Final keep list:
+
+**Between run 1 and run 2: 5 stills (was 18)**
+1. part2-b2-v2: Outrider looks up at the net. His two lines play as speech on the map as he walks up.
+2. part2-c6-v1: the lantern in the lantern man's hand. Kept against gameplay's cut: the carelessness is the
+   insult [L], and only a close hand can show it.
+3. part2-yard-05-v1: Rook looks up at the black and asks about a way up; the lift lines play over it.
+4. part2-yard-09-v1: his face as the tune starts: Rook's surprise is Ladi's beat.
+5. part2-yard-10-v1: his boot keeps time and goes still.
+Everything else is on the map: lamps arriving on run 1's board; camp walk with the bowl, the lantern man and
+the crew as taps; night 2 at the fire with the lamp hand playing tune A and the boy humming on tap; the "she"
+talk as speech; Outrider's ask at the fire; the walk down the lit road; arriving at the cold brazier starts
+run 2 with "That is a great deal of fire for six people." as a thought.
+
+**Between run 2 and run 3: 4 stills (was 13)**
+1. part2-yard-15-v1: the offspring over the wall, its first full look.
+2. part2-yard-17-v1: a hand takes the lantern from his hip. Kept because it sets up the fist after run 4,
+   when his hand goes to the empty hip.
+3. part2-yard-18-v1: the lantern in the dark.
+4. part2-yard-20-v1: her light holding its eye. Her walk in is on the map; this is the first close sight.
+On the map: the offspring entering at run 2's end, the crew striking its back, Outrider's throw as an arc,
+Solenne walking in, the crew running to hide.
+
+**Retired:** d2 (the boy in the cart), d3 (the gate bar), den-e2. **4e:** unchanged except check den-f7.
