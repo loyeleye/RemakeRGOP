@@ -1,0 +1,154 @@
+# Arc 1 Part 3: run and walk plan, v3 (gameplay thread, 1 Dec 2026, DRAFT)
+
+v1 went through a cold critic and a rule checker, v2 through the critic again (records: `a1p3-gameplay-critic-round-1.md`
+and `-round-2.md`). This version fixes
+what they found. Nothing below is ruled. Marks: [L] Ladi, [A] agreed draft, [D] my draft, [S] the story
+thread's draft, [C] taken from the critic. Numbers are starting guesses for the sims, not tuning. Every run: a
+failed run costs him the fire and resets the round (G1). Ticks are 0.6 s.
+
+Sources: the story thread's beat sheet (`a1p3-beat-sheet.md`, branch claude/project-thread-vfpssr) and its run
+list from bible rev 485: a nerve run past an offspring nest (beat 1), two lure-and-strike jobs (2), a ward run
+(3), two cage runs after he opens the cage (4), one lure-and-strike with Rook calling the play (5), two street
+runs keeping dying safe-light braziers fed (6).
+
+## The rules these runs add [D, all new, each needs a tell]
+- Light in use means a person's light working: Solenne's, an open shard, a bright child's uncovered glow. A loose
+  wisp lying lit is not in use. A ward that senses light in use flares and calls offspring to that spot. A flare
+  doesn't make more offspring: it calls the ones already loose in the walls (one or two in a run). Tell: the ward
+  lamp turns, brightens, and its ring pulses outward; it settles over a few seconds.
+- Hooded bright children still glow faintly. To an offspring they count among "the brightest of the people"
+  (R2's last choice), so it turns to them only when there is no open shard, no lit loose wisp and no brighter
+  person in reach.
+- Sealed jars of stored light show dull and are invisible to it, like sleeping wisps. Pulled out, a light is a lit
+  loose wisp. Tell: the jar's seal cracks with a chime and the light trails out.
+- The order's own safe-lights don't wake the wards. Offspring go round water, like everyone without a water light.
+
+## Run 1: The nest (beat 1, the price) [S placement, D shape, C fixes]
+- Why he's here [D, C]: card 1's deal rests on Solenne's claim that what sees is light, not people: the wards
+  are only the order's way of calling offspring, and offspring see the same way. He can't test a ward outside
+  the walls, so he tests what the wards call. He won't be sold on her word. He asks to see it, and picks the test himself: the nest
+  in the drained canal outside the Fixer's quarter that everyone walks round. Rook acts; she doesn't send him.
+- Why the nest sleeps [D]: by day the gorged ones sleep in the cold of the canal bed, away from the streets; the
+  hungry ones climb out at night, which is what the jobs in beat 2 clear.
+- Feeling: nerve, quiet horror (G3).
+- Goal: cross the canal bed past the nest to the far steps.
+- The play, from existing rules: nightshades hold the culverts' dark and hunt him in it (R1). He opens the shard
+  far from the nest, pulls a lit wisp to him, shuts, and walks it ahead of him: a loose lit wisp keeps the
+  nightshades off without his own light in use. But a lit loose wisp is food (R2), and near the nest it stirs
+  it. The eye's reach shows as a faint ring on the silt. So he leaves the wisp outside the ring and crosses the
+  ring dark, about 8 tiles, while the nightshades close a tile every 2 ticks; then opens again past it.
+- Verbs at once: walk, then show and hide with one pull while standing (Part 2 run 4's hold shape, G9).
+- Tells: the eye opens by stages (slit, half, wide) while a light is near it, and closes slowly in the dark.
+- Lose: the eye opens wide (it wakes and comes), or the nightshades reach him. Reset.
+- End: he climbs the far steps, looks back at the nest. Then card 1's knot on his wrists.
+- Board [maps]: a long dry canal, pale silt, the nest a dark mass with lights caught in it like roe, about 11
+  wide so there is a 3-tile margin past a 5-tile body (R3), culverts of dark on both sides.
+- New build work: a sleeping offspring with a wake level.
+
+## Run 2: The first job (beat 2, partners) [Bible job, D shape]
+- Why the jobs [C, story to settle]: the critic's idea, which I like: the Fixer's price for arranging the sale
+  is that they clear his streets of what climbs out of the nest. It ties run 1, the jobs and the sale together,
+  and fits his courteous double game (story rule 14). No purse on screen.
+- Feeling: trust, the first time, brisk; the two of them working.
+- What's new: planned, by agreement. Before the job the board shows from above and she asks "Where?". The
+  player taps one spot: where she'll hold its eye. The street's lamps are lights in glass, lit loose wisps to an
+  offspring (food, R2). While his shard is open it comes for him from anywhere; the moment he shuts, it goes for
+  the nearest lamp. So a lure is open to draw it, shut to stop it, and the plan is a real choice: a spot whose
+  route has lamps near the places he must shut means it stops to eat, and gets faster (R3).
+- The play: lure it to the spot (walk plus show and hide, R9), she holds it (R4), he strikes its back and pulls
+  the wound's light out while standing. Once it is dead he banks the light at the job's fire, kept well away from
+  the street (R2 puts the fire first in a kill). Two offspring, one after the other.
+- Tells: a lamp it feeds on dims and gutters; the chosen spot shows only as Solenne standing on it.
+- Lose: it reaches him, or the glass (the night's clock, the same hourglass as Part 2's runs) runs out. The round
+  resets, plan included.
+
+## Run 3: The canal job (beat 2, partners) [Bible job, D shape]
+- What's new: water. A canal splits the street; two bridges, each 6 wide so it fits (R3).
+- The water rules as ruled (R12 to R16): with the lantern open, the shard lets him pull over water for a short
+  time, then recharges; while it recharges, water is an obstacle. The offspring goes round by the bridges.
+- Feeling: unease. She watches him use her shard on her water.
+- The play: plan her spot on the far bank; lure it over a bridge; she holds; he strikes. The wound tears a few
+  lights loose and the hold breaks; it turns for his open shard and has to go round by a bridge, while he pulls
+  the torn lights straight over the water to the fire on the near bank, standing. Miss the water window and a
+  light stops at the bank (R13), on its side.
+- Tells: the open beam has a blue edge that drains as he uses the water pull and refills.
+- Between runs 2 and 3: the top-up (card 2, cold, Ladi 4:31 AM). A walk beat. Feeding the shard costs her
+  memory; using the shard costs nothing (R16), so nothing on the board changes.
+- Lose: as run 2.
+
+## Beat 3: The bright district (a walk) [D, replaces the bible's ward run; story and Ladi can reopen]
+- He is walked through bound; he can't work the lantern with his hands tied, so he can't pull. A run without
+  pulling breaks G6 and story rule 23, so beat 3 is a walk.
+- It teaches the wards before they matter (G7, G10) [D, story to check]: not the proud family. In a side lane a
+  small hooded child (one of the hidden ones, planting card 4) slips her hood to play with a stray wisp; the ward
+  lamp above her turns and brightens, the guards look up; her mother covers her before it flares and the lamp
+  settles. Nobody explains. Rook walks under the same lamps and turns none.
+- Taps: the guards at the lift's foot (counted), the ward lamps, the proud family.
+
+## Run 4: Pinned (beat 4, the cage run) [S, after he opens the cage; C fix]
+- Situation: he has opened the cage and taken his lantern off its hook (it hangs on the cage, R21; he can't pull
+  without it). See question 1 for card 5's lantern throw. Solenne used her light at the door against the unit's
+  men; the wards flared and two offspring are coming in through the wall. Her light is spent [D]: she fights
+  the men in the doorway with her hands, dark, so she is not the brightest thing in the room.
+- Feeling: claustrophobic, frantic, the children his to keep.
+- Goal: keep the offspring off the cage until she clears the door (a clock).
+- The play is R2's order, out loud: open, the offspring comes for his shard, so he is the bait and the children
+  are safe, but he can't outrun it for long. Shut, he is dark, and it goes for the nearest lit loose wisp; with
+  none, it turns to the cage (the faint glow under the hoods). So while open he pulls the unit's stored lights out
+  of their jars and leaves them lit across the room, away from the cage; then he shuts and runs while it eats
+  them. Each one it eats makes it faster (R3). His opens flare the ward, but that only calls the same two to him.
+- Verbs: open and pull while standing, shut and walk. Never both at once (G9).
+- Tells: its turn on the spot before it moves; the jars going dark one by one; the cage's faint glow.
+- Lose: it reaches the cage, or him. Reset.
+- Board [maps]: the strong room, the cage in one corner, jar shelves on two walls, Solenne in the door.
+- New build work: jars as sleeping wisps; the children as one fixed faint light (no meter, no hood state).
+
+## Run 5: His call (beat 5, lure-and-strike with Rook calling the play) [Bible, D shape, C fixes]
+- Situation: out of the house, the children hidden in a dark doorway on the street; one offspring between them
+  and the streets home. It hunts her light (card 5). She is spent from the strong room [C]: her holds are short
+  and slow to come back, shown as her light guttering in her hands (story rule 9: the reason she can't do this
+  alone is on the board).
+- Feeling: desperate, and his first time leading her.
+- What's new: the planning of runs 2 and 3 reversed. He picks her spot, now, under pressure; she goes.
+- The clock [D, from the critic]: the woken unit is searching the street for its takings. Their hand lamps sweep
+  toward the doorway. These are the unit's men, so their lamps don't flare the wards. Each time a sweep reaches
+  the doorway, a child is taken (the lift takes them, Q11). He can turn a sweep by drawing the men off with an
+  open shard, but that is also what the offspring turns for.
+- Verbs: the call is one tap, made only before a hold. Lure: walk plus show and hide. Strike and pull while she
+  holds. One thing at a time (G9).
+- Score: children out of 8. Most get out (Q11 decided): more than 3 taken resets the round. The number taken is
+  the number on the lift in beat 6.
+- Lose: it reaches him or her, or more than 3 children are taken. Reset.
+- End: the street clear, the children run for the doors that hid them (R22).
+
+## Run 6: Safe-lights (beat 6, ash) [Bible street run, D shape, C fixes]
+- Situation: the wards are still flaring, offspring are loose in the ordinary quarter, and they eat its
+  safe-light braziers one by one (card 6, on screen).
+- Feeling: grief and stubbornness.
+- Goal: keep braziers alive until the lift rises. The clock is on the board: the lift's lights climb the column
+  above the quarter.
+- Why they die: with nothing else lit, offspring go for "fires near it" (R2), and the safe-lights are the fires.
+  Each brazier also burns down unless fed.
+- The play: feeding is standing, open: pull and bank. Then the lure, open and walking, draws the offspring off
+  the brazier, which is flaring and food for 10 ticks after the bank (R19, R2): he has to keep it on him longer
+  than the flare lasts, then shut in a street a nightshade isn't holding (R1). Two beats, never at once (G9).
+- Score [C]: at least 2 of 5 braziers alive when the lift rises, or the run resets. Above that, the braziers he
+  kept stay lit in the last image, the quarter mostly dark under the lift.
+- After: a walk. He carries a child to a door that opens a crack (card 6). Slow, no lines.
+- Board [maps]: narrow streets, laundry lines, safe-light braziers with the order's mark.
+
+## What I cut from the bible's list, for Ladi to judge (see the decision)
+- A second cage run (v1's "Out of the house", an escort with a hood meter: the critic called it a genre escort
+  with no counter for a slipped hood, and I agree). The house becomes the walk-through between runs 4 and 5.
+- A second street run (one brazier game twice).
+- The ward run in beat 3 (it can't have pulling).
+That leaves six runs and two new walks: three runs on the night instead of five. Card 5's beat-sheet run text
+(lead the children through dark streets) becomes run 5's doorway and its count.
+
+## Stills
+In runs, only corner panels (G16). The map carries the rest; I see no new still needed before runs 2, 3, 5 or 6.
+
+## Map requests (for the maps thread)
+The drained canal with the nest; a crooked lamp street; a canal street with two 6-wide bridges; the bright
+district with ward lamps; the strong room; the unit's house (a walk); a street with a dark doorway; the ordinary
+quarter's streets with five safe-light braziers.
