@@ -74,3 +74,4 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
   "I'm glad she's well". Item 10 superseded: she answers "You know her?" ("We've met."). New draft sent:
   "That bitch is still alive? I mean, your Granny Hesta is still alive?" AWAITING.
 - [L, 7:50 AM] "Take out the your." Line now: "That bitch is still alive? I mean, Granny Hesta is still alive?" Taken as approved with that change.
+- [L, FINAL, 7:54 AM] "That bitch- Granny Hesta is still alive?" (Ladi's own wording). Delivery note: hard stop on "bitch", cold restart.

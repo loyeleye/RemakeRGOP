@@ -65,8 +65,8 @@ Sees: outside the wall at first light, above the dark quarter.
 - Solenne: "Yes." [Bible]
 - Solenne: "Who dropped you, Salvage?"
 - Rook: "I went to stop them giving my girl to the dark. Granny Hesta put me off the edge."
-- Solenne: "That bitch is still alive? I mean, Granny Hesta is still alive?" [L wording, 7:50 AM: "Take out the your."; was D; Ladi, 1 Dec: keep the slip
-  and the cover-up in her voice; she openly shows she knows Hesta, but nothing about their being the same age]
+- Solenne: "That bitch- Granny Hesta is still alive?" [L, FINAL, 1 Dec 7:54 AM] Delivery: a hard stop on "bitch",
+  then a cold, flat restart, so it can't be heard as a name for Hesta.
 - Rook: "You know her?"
 - Solenne: "We've met." [D]
 A man steps out of the dark with the order's mark on his coat, hands open.
