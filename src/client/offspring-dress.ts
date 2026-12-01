@@ -177,6 +177,32 @@ function warpNormals() {
 }
 let shimmerTex: THREE.Texture | null = null;
 
+/**
+ * The gaze's warping lens over a cone: `near` to `far` from its centre, `cone` degrees either side of +x, standing
+ * FIGHT_LOOK.warp.high tall. Its normalScale (the bend) and its emissive (the shimmer) start at 0; the caller drives them.
+ * Run 4's fight from its edge out; run 6 (wayside-dress.ts) from its centre, as its catch lands under it too.
+ */
+export function gazeLens(near: number, far: number, cone: number) {
+  const W = FIGHT_LOOK.warp, a = (cone * Math.PI) / 180, sh = new THREE.Shape();
+  if (near > 0) {
+    sh.moveTo(Math.cos(-a) * near, Math.sin(-a) * near);
+    sh.absarc(0, 0, far, -a, a, false);
+    sh.lineTo(Math.cos(a) * near, Math.sin(a) * near);
+    sh.absarc(0, 0, near, a, -a, true);
+  } else {
+    sh.moveTo(0, 0);
+    sh.absarc(0, 0, far, -a, a, false);
+    sh.lineTo(0, 0);
+  }
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: W.high, bevelEnabled: false, curveSegments: 24 });
+  // The shape is drawn in x, y; stood up so y is the ground's z and the depth is up.
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, W.high, 0);
+  const nm = warpNormals();
+  const mat = new THREE.MeshPhysicalMaterial({ color: "#ffffff", metalness: 0, roughness: 0, transmission: 1, thickness: 1.2, ior: 1.25, normalMap: nm, normalScale: new THREE.Vector2(0, 0), emissive: new THREE.Color(FIGHT_LOOK.mirror), emissiveMap: shimmerTex, emissiveIntensity: 0, transparent: true, opacity: 1, depthWrite: false });
+  return new THREE.Mesh(geo, mat);
+}
+
 /** A soft round pool of light on the ground (the dark's lit pools). */
 let poolTex: THREE.Texture | null = null;
 function poolTexture() {
@@ -571,18 +597,7 @@ export class OffspringFx {
       if (!this.lens || this.lensCone !== key) {
         this.lens?.removeFromParent();
         this.lens?.geometry.dispose();
-        const near = S / 2, far = S / 2 + E.r, a = (E.cone * Math.PI) / 180, sh = new THREE.Shape();
-        sh.moveTo(Math.cos(-a) * near, Math.sin(-a) * near);
-        sh.absarc(0, 0, far, -a, a, false);
-        sh.lineTo(Math.cos(a) * near, Math.sin(a) * near);
-        sh.absarc(0, 0, near, a, -a, true);
-        const geo = new THREE.ExtrudeGeometry(sh, { depth: W.high, bevelEnabled: false, curveSegments: 24 });
-        // The shape is drawn in x, y; stood up so y is the ground's z and the depth is up.
-        geo.rotateX(Math.PI / 2);
-        geo.translate(0, W.high, 0);
-        const nm = warpNormals();
-        const mat = new THREE.MeshPhysicalMaterial({ color: "#ffffff", metalness: 0, roughness: 0, transmission: 1, thickness: 1.2, ior: 1.25, normalMap: nm, normalScale: new THREE.Vector2(0, 0), emissive: new THREE.Color(FIGHT_LOOK.mirror), emissiveMap: shimmerTex, emissiveIntensity: 0, transparent: true, opacity: 1, depthWrite: false });
-        this.lens = new THREE.Mesh(geo, mat);
+        this.lens = gazeLens(S / 2, S / 2 + E.r, E.cone);
         this.lens.renderOrder = 5;
         this.all.add(this.lens);
         this.lensCone = key;

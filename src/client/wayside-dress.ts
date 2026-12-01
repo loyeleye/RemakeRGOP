@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { StoryView } from "../engine/protocol.js";
-import { offspringModel } from "./offspring-dress.js";
+import { FIGHT_LOOK, gazeLens, offspringModel } from "./offspring-dress.js";
 
 type Wayside = NonNullable<StoryView["wayside"]>;
 
@@ -115,7 +115,7 @@ export class WaysideFx {
   /** Run 6, v5: a burst of her sunlight where his strike tore its back. */
   private tear: THREE.Sprite | null = null;
   /** Run 6, v5: its eye's cone on the ground while the eye turns and its gaze holds (run 4's eye). */
-  private cone: { mesh: THREE.Mesh; key: string } | null = null;
+  private cone: { mesh: THREE.Mesh; lens: THREE.Mesh; key: string } | null = null;
 
   /** `land`: run 5, whose own materials take the dusk (duskify), so the flat plane is not drawn. */
   constructor(w: number, h: number, land = false) {
@@ -229,29 +229,53 @@ export class WaysideFx {
     this.tear.material.opacity = 1 - k;
   }
 
-  /** Its eye: a pale cone that firms up as the eye turns, then hot while its gaze holds. */
-  private stepCone(o: { w: Wayside; half: { w: number; h: number }; t: number }) {
+  /**
+   * Its eye: exactly where the catch can land (server stare(): within `cone` of its face from its centre, and no more than
+   * `r` past its edge, so under its body too; Ladi, 1 Dec 2:25 PM, "shade that area with the distortion"). A pale cone on
+   * the ground that firms up as the eye turns, then hot while its gaze holds, and run 4's warping lens over the same area,
+   * bending more the longer it looks.
+   */
+  private stepCone(o: { w: Wayside; half: { w: number; h: number }; t: number; time: number }) {
     const S = o.w.v5?.stare, f = o.w.it;
-    if (!S || !f) return void (this.cone && (this.cone.mesh.visible = false));
-    const size = f.size, key = `${S.cone}|${S.r}`;
+    if (!S || !f) {
+      if (this.cone) this.cone.mesh.visible = this.cone.lens.visible = false;
+      return;
+    }
+    const size = f.size, key = `${S.cone}|${S.r}|${size}`;
     if (!this.cone || this.cone.key !== key) {
-      if (this.cone) this.all.remove(this.cone.mesh);
-      const a = (S.cone * Math.PI) / 180, g = new THREE.RingGeometry(size / 2, size / 2 + S.r, 32, 1, -a, 2 * a);
+      if (this.cone) {
+        this.all.remove(this.cone.mesh, this.cone.lens);
+        this.cone.mesh.geometry.dispose();
+        this.cone.lens.geometry.dispose();
+      }
+      const a = (S.cone * Math.PI) / 180, g = new THREE.CircleGeometry(size / 2 + S.r, 32, -a, 2 * a);
       g.rotateX(-Math.PI / 2);
       const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#f3efe0", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
       mesh.renderOrder = 3;
-      this.all.add(mesh);
-      this.cone = { mesh, key };
+      const lens = gazeLens(0, size / 2 + S.r, S.cone);
+      lens.renderOrder = 5;
+      this.all.add(mesh, lens);
+      this.cone = { mesh, lens, key };
     }
-    const m = this.cone.mesh, mat = m.material as THREE.MeshBasicMaterial, it = this.it;
-    m.visible = true;
-    // Where the drawn body is now (it stands while it stares), turned its way: the ring's 0 is +x on the board, -z in the world.
-    const p = it?.root.position;
-    m.position.set(p ? p.x : f.x + 0.5 - o.half.w, 0.2, p ? p.z : f.y + 0.5 - o.half.h);
+    const { mesh: m, lens } = this.cone, mat = m.material as THREE.MeshBasicMaterial, it = this.it;
+    m.visible = lens.visible = true;
+    // Where the drawn body is now (it stands while it stares), turned its way: the cone's 0 is +x on the board, -z in the world.
+    const p = it?.root.position, x = p ? p.x : f.x + 0.5 - o.half.w, z = p ? p.z : f.y + 0.5 - o.half.h;
+    m.position.set(x, 0.2, z);
     m.rotation.y = -f.face;
-    const gaze = S.gaze !== undefined;
+    lens.position.set(x, 0, z);
+    lens.rotation.y = -f.face;
+    const gaze = S.gaze !== undefined, hold = S.hold ?? 0;
     mat.color.set(gaze ? "#ffd27a" : "#f3efe0");
-    mat.opacity = gaze ? 0.5 + 0.15 * Math.sin(o.t * Math.PI * 2) : 0.12 + 0.3 * (1 - S.left / Math.max(1, S.of));
+    // Light, so the lens's bend shows through it.
+    mat.opacity = gaze ? 0.24 + 0.08 * Math.sin(o.t * Math.PI * 2) : 0.06 + 0.14 * (1 - S.left / Math.max(1, S.of));
+    // How long it has looked, of the whole turn and hold (run 4's stepWarp): the bend and the shimmer grow with it.
+    const W = FIGHT_LOOK.warp, k = Math.min(1, (S.of - S.left + (gaze && hold ? hold - S.gaze! : 0) + Math.max(0, Math.min(1, o.t))) / (S.of + hold));
+    const lm = lens.material as THREE.MeshPhysicalMaterial;
+    lm.normalScale.setScalar(W.strength * k * k);
+    lm.normalMap!.offset.set(o.time * W.pull, o.time * 0.13);
+    lm.emissiveMap?.offset.copy(lm.normalMap!.offset);
+    lm.emissiveIntensity = W.shimmer * k;
   }
 
   private makeIt(size: number) {
