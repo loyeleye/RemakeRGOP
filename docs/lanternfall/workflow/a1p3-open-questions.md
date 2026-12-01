@@ -26,7 +26,7 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
 ## Needs Ladi's OK before I do it
 13. The bible and the spine still say Part 3's sale gets them "past the order's wards". I'd change that to
     "through the gate" and rewrite Part 3's beat table from the beat sheet.
-14. Send the beat sheet to the gameplay thread so it can plan Part 3's runs (the planned lure-and-strike jobs, the
+14. DONE [L, 4:43 AM: "You can pass to the gameplay thread next"]. Send the beat sheet to the gameplay thread so it can plan Part 3's runs (the planned lure-and-strike jobs, the
     cage break, leading the children out). I've held off so Ladi can review first.
 
 ## The workflow pilot, for Ladi to judge
