@@ -39,3 +39,6 @@ Old draft: the boy talks at camp 2 and is funny, gives his name Fen; Rook nearly
 nearer the fire. Fen's humour [L]: sincere and literally wrong. My lean [D]: the next night Rook says nothing
 over the food, and the boy, who heard him the night before, tries the creed for him and gets it wrong: "The
 sun gave light, and the light owes us." Rook nearly laughs. AWAITING.
+- 11:05 PM, Ladi: "Him laughing would play out weird in this game's format... Internal thoughts might play out
+  better." WITHDRAWN (mine): the near-laugh. [D] Boy: "The sun gave light, and the light owes us." / Rook,
+  thought: "Lumi would have corrected him." / Rook, aloud, quiet: "Is owed." Awaiting Ladi.
