@@ -122,3 +122,12 @@ cheap, saying the hinge sticks. AWAITING.
   - Zohra: "Keep it shut on my street and we're even." [D]
   Mine: I now prefer the gift to my buying lean, because the same part has Solenne paid for Fen and ends on "How
   much?"; one person below gives something for nothing and hides that she did. AWAITING.
+- **[L, 3:35 AM]** "I like this also". Taken as: the gift version goes in (my recommendation), with the four
+  lines above. Buying with run 7's pay is dropped unless Ladi says otherwise.
+
+## 3:36 AM: next hole, the hook ("How much?")
+Checked: draft staging has the bill showing "a number with too many noughts"; 29 Nov 8:25 AM [A] the key idea is
+the Fixer's, "How much?" is Solenne hearing it and not saying no. Problem: if the number is on the bill, "How
+much?" has nothing to ask. Asked Ladi [D, my lean]: the order's bill shows the drawing and the mark, no number;
+the Fixer reads it, says the order will pay a great deal for this one, and looks at Rook; Solenne asks "How
+much?" of the Fixer, not of the bill, which is her asking what Rook would fetch. Ends on her mouth. AWAITING.
