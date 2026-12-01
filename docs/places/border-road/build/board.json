@@ -1,0 +1,210 @@
+{
+ "about": "The border road (Arc 1 Part 2, the first crew run), draft 2: maps thread with the gameplay thread's numbers, 29 Nov 2026. In the brazier yard's own frame (x east, y south from its brazier), so it joins the built yard at its north gate with no offset. All DRAFT: the gameplay thread tests it with bots before the numbers are trusted.",
+ "frame": {
+  "x0": -17,
+  "x1": 17,
+  "y0": -57,
+  "y1": -12
+ },
+ "legend": {
+  ".": "the road: old worn street stones (floor-road.webp), walkable; also the camp gate and the yard's apron",
+  ",": "dark ground off the road (the yard's earth floor, floor-yard.webp), walkable",
+  "P": "a lamp post (path-lamp.glb), solid",
+  "r": "a low rubble heap (wreck-rubble.glb), solid",
+  "S": "a ruin stub (yard-wall-stub.glb), solid, only past 11 from any post",
+  "#": "not on this board: the camp (north, a sketch only until Ladi rules) and the yard (south, as built)"
+ },
+ "rows": [
+  "###################################",
+  "###################################",
+  "################...################",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,S,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,S,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,S,,,,,r,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,S,,,,,,,,,......,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,S,,,,,,,,,.....,,,,,,r,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,S,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....P,,,,,,,,,,,,",
+  ",,,,,S,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,.....,,,,,,,,r,,,,,",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,.....P,,,,,,,,,,,,,,",
+  ",S,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,",
+  ",,S,,,,,,,,,,,.....,,,,r,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,r,,,,.....,,,,,,,,r,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,S,,r,,,,,.....P,,,,,,,,,,,S,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,S,,,,,,,,,......,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,S,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,.....P,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,",
+  ",,,,S,,,,,,,,,.....,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,S,,,,.......,,,,S,,,,,,,,,",
+  ",S,,,,,,,,,,,,.......,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.......,,,,,,,,,,,,,,"
+ ],
+ "start": {
+  "rook": [
+   0,
+   -51
+  ],
+  "fen": [
+   2.8,
+   -50
+  ],
+  "light": "the camp's lit border: everything from the camp gate to y -48 is lit at the start"
+ },
+ "lampLight": {
+  "fenLights": 3,
+  "full": 7.5,
+  "banksPerLamp": "a dial, 2 or 3 (gameplay thread: 2 for now): 3, 5.25, 7.5 or 3, 4.5, 6, 7.5",
+  "note": "radius in tiles. Only the 3 when Fen lights it and the full 7.5 are fixed; the steps between are the gameplay thread's dial. At 7.5 it covers the next post, which is Fen's cue"
+ },
+ "posts": [
+  {
+   "id": "L1",
+   "at": [
+    4.9,
+    -40.5
+   ],
+   "side": "east",
+   "fen": [
+    -0.5,
+    -39.0
+   ],
+   "toNext": 7.0,
+   "crew": {
+    "pack": [
+     3.4,
+     -41.5
+    ],
+    "tend": [
+     3.7,
+     -39.3
+    ],
+    "outrider": [
+     1.9,
+     -40.5
+    ]
+   }
+  },
+  {
+   "id": "L2",
+   "at": [
+    2.6,
+    -33.9
+   ],
+   "side": "east",
+   "fen": [
+    -2.9,
+    -32.7
+   ],
+   "toNext": 7.0,
+   "crew": {
+    "pack": [
+     1.1,
+     -34.9
+    ],
+    "tend": [
+     1.4,
+     -32.7
+    ],
+    "outrider": [
+     -0.4,
+     -33.9
+    ]
+   }
+  },
+  {
+   "id": "L3",
+   "at": [
+    0.6,
+    -27.2
+   ],
+   "side": "east",
+   "fen": [
+    -4.5,
+    -24.8
+   ],
+   "toNext": 7.0,
+   "crew": {
+    "pack": [
+     -0.9,
+     -28.2
+    ],
+    "tend": [
+     -0.6,
+     -26.0
+    ],
+    "outrider": [
+     -2.4,
+     -27.2
+    ]
+   }
+  },
+  {
+   "id": "L4",
+   "at": [
+    1.2,
+    -20.2
+   ],
+   "side": "east",
+   "fen": [
+    -2.3,
+    -15.8
+   ],
+   "toNext": null,
+   "crew": {
+    "pack": [
+     -0.3,
+     -21.2
+    ],
+    "tend": [
+     0.0,
+     -19.0
+    ],
+    "outrider": [
+     -1.8,
+     -20.2
+    ]
+   }
+  }
+ ],
+ "lights": {
+  "band": [
+   5,
+   11
+  ],
+  "note": "the wisps Rook needs lie 5 to 11 tiles from the newest post; past that, pure dark with no lights for the nightshades to come from"
+ },
+ "nightshades": {
+  "where": "thick in the dark: anywhere off lit ground, most of all the outer band past 11 from the newest post",
+  "rule": "fingers stop at the light's edge (Ladi)"
+ },
+ "crew": "they follow behind the light and never leave lit ground. When post n is newest they stand at post n-1: one at its pack spot, one at its tend spot, Outrider on the road's centre line. Two of them pull badly from inside the light.",
+ "end": "L4 at full light (7.5) reaches the yard's lit apron at y -14 to -12 and its gate",
+ "open": [
+  "a fork with a choice of lamp (Ladi)",
+  "what happens to the lamps if Rook is lost (Ladi)",
+  "whether the camp is its own place (Ladi, via the story thread)"
+ ]
+}

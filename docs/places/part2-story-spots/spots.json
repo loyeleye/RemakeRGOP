@@ -1,0 +1,647 @@
+{
+ "about": "Part 2: the beats that now play on the map instead of in stills (Ladi, 1 Dec: 'Let the map drive the story and the stills supplement what the map cannot tell'). The story thread's list (RemakeRGOP branch claude/project-thread-vfpssr, docs/lanternfall/part2-stills-trim.md, 30 Nov). Maps thread, 1 Dec 2026. Each board keeps its own frame. Kinds: person (where someone stands or sits), tap (a tap spot; 'stand' is where Rook stands for it), trigger (Rook reaching it starts the next thing), entry (a way in, with its path), land (where something lands), hide (where people hide). ALL DRAFT for Ladi. Nothing on the approved boards moves; these are spots laid on them.",
+ "boards": [
+  {
+   "id": "1-wreck-end-of-run-1",
+   "title": "1. The wreck, end of run 1: the lamps find him",
+   "rows": "wreck",
+   "frame": "wreck/build/board.json (x east, y south from the brazier)",
+   "crop": [
+    -14,
+    10,
+    -10,
+    18
+   ],
+   "tile": 24,
+   "spots": [
+    {
+     "id": "lamps-in",
+     "kind": "entry",
+     "label": "The crew's four lamps come in at the south gap and walk up the path toward his light (already in the build: RUN1.end.lamps and the board's lampsIn)",
+     "at": [
+      1,
+      17
+     ],
+     "path": [
+      [
+       1,
+       17
+      ],
+      [
+       1,
+       13
+      ],
+      [
+       0,
+       9
+      ],
+      [
+       0,
+       5.6
+      ]
+     ]
+    },
+    {
+     "id": "rook",
+     "kind": "person",
+     "label": "Rook: at the end's quiet he is walked to the brazier's south rim and turns to face the lamps",
+     "at": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "outrider-stop",
+     "kind": "person",
+     "label": "Outrider walks on ahead of the others and stops two tiles from him, then looks up past him at the net (north-west, about 4 high over the wake spot): still b2 plays here, 'That's new rope...'",
+     "at": [
+      0.3,
+      4.6
+     ]
+    },
+    {
+     "id": "crew-1",
+     "kind": "person",
+     "label": "The other three stop at the full light's edge, lamps held low",
+     "at": [
+      -2.4,
+      8.6
+     ]
+    },
+    {
+     "id": "crew-2",
+     "kind": "person",
+     "label": "(the second)",
+     "at": [
+      1.8,
+      8.9
+     ]
+    },
+    {
+     "id": "crew-3",
+     "kind": "person",
+     "label": "(the third)",
+     "at": [
+      -1.2,
+      10.3
+     ]
+    }
+   ],
+   "features": [
+    {
+     "at": [
+      -5,
+      -6
+     ],
+     "label": "net"
+    }
+   ]
+  },
+  {
+   "id": "2-camp-walk-and-night-1",
+   "title": "2. The camp, the walk in and night 1",
+   "rows": "camp-walk",
+   "frame": "crew-camp/build/camp.json walk rows (the brazier yard's frame)",
+   "crop": [
+    -12,
+    12,
+    -69,
+    -49
+   ],
+   "tile": 24,
+   "spots": [
+    {
+     "id": "walk-in",
+     "kind": "entry",
+     "label": "The walk in: Rook comes up the lit apron and through the gate with the crew, who go to their places; he has control from inside the gate (his start moves here from (-2, -60))",
+     "at": [
+      0.5,
+      -57
+     ],
+     "path": [
+      [
+       0.5,
+       -49
+      ],
+      [
+       0.5,
+       -55
+      ],
+      [
+       0.5,
+       -57
+      ]
+     ]
+    },
+    {
+     "id": "cook-bowl",
+     "kind": "tap",
+     "label": "Tap the cook: she hands him a bowl (the camp walk's existing tap)",
+     "at": [
+      -5,
+      -62
+     ],
+     "stand": [
+      -3,
+      -59.5
+     ],
+     "check": false
+    },
+    {
+     "id": "lantern-man",
+     "kind": "tap",
+     "label": "Tap the lantern man: he holds Lumi's lantern carelessly (still c6 plays here)",
+     "at": [
+      -6,
+      -63
+     ],
+     "stand": [
+      -7,
+      -65
+     ],
+     "check": false
+    },
+    {
+     "id": "boy",
+     "kind": "tap",
+     "label": "Tap the boy, hood up, at the firelight's edge",
+     "at": [
+      3,
+      -59.5
+     ],
+     "stand": [
+      1.5,
+      -58.5
+     ]
+    },
+    {
+     "id": "sit-apart",
+     "kind": "trigger",
+     "label": "Rook's place a little apart: sitting here ends the walk and starts night 1; he looks up at the black (still yard-05, the lift lines over it)",
+     "at": [
+      -2,
+      -60
+     ]
+    }
+   ],
+   "features": [
+    {
+     "at": [
+      -4,
+      -62
+     ],
+     "label": "fire"
+    }
+   ]
+  },
+  {
+   "id": "3-camp-night-2-and-the-ask",
+   "title": "3. The camp, night 2 and the ask",
+   "rows": "camp-nights",
+   "frame": "crew-camp/build/camp.json nights rows (gate shut)",
+   "crop": [
+    -12,
+    12,
+    -69,
+    -49
+   ],
+   "tile": 24,
+   "spots": [
+    {
+     "id": "lamp-hand",
+     "kind": "person",
+     "label": "The lamp hand on the stump seat with the squeezebox, playing tune A",
+     "at": [
+      -6,
+      -61
+     ],
+     "check": false
+    },
+    {
+     "id": "boy-n2",
+     "kind": "tap",
+     "label": "The boy on the ground beside her, humming (tap him)",
+     "at": [
+      -6,
+      -59.7
+     ],
+     "stand": [
+      -5,
+      -58.6
+     ]
+    },
+    {
+     "id": "rook-seat",
+     "kind": "trigger",
+     "label": "Rook's seat with the crew now, on the keg on the fire's south side: sitting starts the 'she' talk (speech over the fire); stills yard-09 and yard-10 play while the tune runs",
+     "at": [
+      -4,
+      -60
+     ],
+     "stand": [
+      -4,
+      -59
+     ],
+     "check": false
+    },
+    {
+     "id": "outrider-n2",
+     "kind": "person",
+     "label": "Outrider on the keg across the fire, facing him",
+     "at": [
+      -4,
+      -64
+     ],
+     "check": false
+    },
+    {
+     "id": "cook-n2",
+     "kind": "person",
+     "label": "The cook on the log",
+     "at": [
+      -6,
+      -63
+     ],
+     "check": false
+    },
+    {
+     "id": "lantern-n2",
+     "kind": "person",
+     "label": "The lantern man on the stump",
+     "at": [
+      -2,
+      -63
+     ],
+     "check": false
+    },
+    {
+     "id": "gate-n2",
+     "kind": "person",
+     "label": "The gate one on the log by Rook",
+     "at": [
+      -2,
+      -61
+     ],
+     "check": false
+    },
+    {
+     "id": "ask",
+     "kind": "tap",
+     "label": "The ask: after the talk Outrider gets up and comes round the fire to stand by Rook; tap him for the ask. Then the gate is unbarred and opens (swap to the walk rows' open gate)",
+     "at": [
+      -2.8,
+      -58.8
+     ],
+     "path": [
+      [
+       -4,
+       -64
+      ],
+      [
+       -1,
+       -62.5
+      ],
+      [
+       -2.8,
+       -58.8
+      ]
+     ],
+     "check": false
+    },
+    {
+     "id": "out",
+     "kind": "trigger",
+     "label": "The gateway: walking into it takes him onto the border road",
+     "at": [
+      0.5,
+      -56
+     ]
+    }
+   ],
+   "features": [
+    {
+     "at": [
+      -4,
+      -62
+     ],
+     "label": "fire"
+    }
+   ]
+  },
+  {
+   "id": "4-border-road-the-walk",
+   "title": "4. The border road: the walk to the ruin",
+   "rows": "road",
+   "frame": "border-road/build/board.json",
+   "crop": [
+    -12,
+    12,
+    -56,
+    -12
+   ],
+   "tile": 18,
+   "spots": [
+    {
+     "id": "start",
+     "kind": "entry",
+     "label": "From the camp gate. L1 to L4 are lit at full (7.5): no wisps, no warmth rule, the nightshades held at the light's edge",
+     "at": [
+      0.5,
+      -54
+     ]
+    },
+    {
+     "id": "walk",
+     "kind": "trigger",
+     "label": "The walk: the road's centre line. Outrider walks a tile off his west shoulder, the other four in a loose file three tiles behind",
+     "at": [
+      -1.2,
+      -27
+     ],
+     "path": [
+      [
+       0.5,
+       -54
+      ],
+      [
+       1,
+       -48
+      ],
+      [
+       2.5,
+       -41
+      ],
+      [
+       0.6,
+       -34
+      ],
+      [
+       -1.2,
+       -27
+      ],
+      [
+       -0.8,
+       -20
+      ],
+      [
+       1,
+       -13
+      ]
+     ]
+    },
+    {
+     "id": "apron",
+     "kind": "trigger",
+     "label": "The yard's lit apron: stepping onto it takes him to the yard board at its north gate",
+     "at": [
+      1,
+      -13
+     ]
+    }
+   ],
+   "features": [
+    {
+     "at": [
+      4.9,
+      -40.5
+     ],
+     "label": "L1"
+    },
+    {
+     "at": [
+      2.6,
+      -33.9
+     ],
+     "label": "L2"
+    },
+    {
+     "at": [
+      0.6,
+      -27.2
+     ],
+     "label": "L3"
+    },
+    {
+     "at": [
+      1.2,
+      -20.2
+     ],
+     "label": "L4"
+    }
+   ]
+  },
+  {
+   "id": "5-yard-run-2-start-and-end",
+   "title": "5. The yard: into run 2, and its end",
+   "rows": "yard",
+   "frame": "crew-yard/build/brazier-run.json (x east, y south from the brazier)",
+   "crop": [
+    -16,
+    16,
+    -15,
+    12
+   ],
+   "tile": 24,
+   "spots": [
+    {
+     "id": "in",
+     "kind": "entry",
+     "label": "In at the north gate with the crew, who walk to their run-2 places",
+     "at": [
+      1,
+      -11
+     ],
+     "path": [
+      [
+       1,
+       -13
+      ],
+      [
+       1,
+       -9
+      ],
+      [
+       0,
+       -5
+      ]
+     ]
+    },
+    {
+     "id": "brazier",
+     "kind": "trigger",
+     "label": "The cold brazier: reaching his run-2 spot on its north rim plays 'That is a great deal of fire for six people.' as a thought, and run 2 starts",
+     "at": [
+      0,
+      -4
+     ]
+    },
+    {
+     "id": "offspring-in",
+     "kind": "entry",
+     "label": "End of run 2: the offspring comes over the west wall between the carts and drops in (still yard-15 plays as it lands)",
+     "at": [
+      -9,
+      -1
+     ],
+     "path": [
+      [
+       -16,
+       -1
+      ],
+      [
+       -12.5,
+       -1
+      ],
+      [
+       -9,
+       -1
+      ]
+     ],
+     "check": false
+    },
+    {
+     "id": "strike",
+     "kind": "person",
+     "label": "The crew strike its back from the brazier side; nothing happens",
+     "at": [
+      -6.5,
+      -1
+     ]
+    },
+    {
+     "id": "hip",
+     "kind": "person",
+     "label": "Outrider at Rook's side takes the lantern from his hip (still yard-17)",
+     "at": [
+      -2,
+      -3.4
+     ]
+    },
+    {
+     "id": "throw",
+     "kind": "land",
+     "label": "The throw: an arc into the dark south-west corner by the west wall, where runs 3 and 4 already have it (OFFSPRING.after.lantern, -12, 7). Still yard-18. It stays there through runs 3 and 4. It must stay in the unlit part of the yard through both runs (he goes 'toward the dark' for it after run 4): nothing may light that corner",
+     "at": [
+      -12,
+      7
+     ],
+     "arc": [
+      [
+       -2,
+       -3.4
+      ],
+      [
+       -12,
+       7
+      ]
+     ]
+    },
+    {
+     "id": "breach",
+     "kind": "entry",
+     "label": "The offspring goes after the lantern and smashes the west cart in the gap: that is runs 3 and 4's broken west wall",
+     "at": [
+      -12,
+      4
+     ],
+     "path": [
+      [
+       -9,
+       -1
+      ],
+      [
+       -11,
+       3
+      ],
+      [
+       -12,
+       4
+      ]
+     ],
+     "check": false
+    },
+    {
+     "id": "solenne",
+     "kind": "entry",
+     "label": "Solenne walks in at the north gate and across to her run-3 start (10, -1), the boy behind her to (12, 0); the offspring turns for her light and she shoves it to (6, -1): run 3 starts as built",
+     "at": [
+      10,
+      -1
+     ],
+     "path": [
+      [
+       1,
+       -13
+      ],
+      [
+       1,
+       -9
+      ],
+      [
+       6,
+       -5
+      ],
+      [
+       10,
+       -1
+      ]
+     ]
+    },
+    {
+     "id": "hide-n",
+     "kind": "hide",
+     "label": "The crew run east across the yard in front of her as she walks in, so the player sees them run, hide and watch (Ladi's ruling, via the story thread): two behind the north-east cart",
+     "at": [
+      10.6,
+      -7.2
+     ],
+     "path": [
+      [
+       -4,
+       -2
+      ],
+      [
+       2,
+       -5
+      ],
+      [
+       7,
+       -6.5
+      ],
+      [
+       10.6,
+       -7.2
+      ]
+     ]
+    },
+    {
+     "id": "hide-s",
+     "kind": "hide",
+     "label": "and three behind the south-east cart, running round the brazier's south side; they stay there watching",
+     "at": [
+      10.6,
+      6.4
+     ],
+     "path": [
+      [
+       -5,
+       1
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       6,
+       4.5
+      ],
+      [
+       10.6,
+       6.4
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+ "about": "Pieces of the border road: at = board (x east, y south), yaw in degrees (three.js rotation.y). path-lamp is low-one/path-lamp.glb (its lantern hangs at about +0.25 x, 1.35 up); wreck-rubble is in wreck.pack.json; yard-wall-stub in crew-yard.pack.json.",
+ "pieces": [
+  {
+   "m": "path-lamp",
+   "at": [
+    4.9,
+    -40.5
+   ],
+   "id": "L1"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    2.6,
+    -33.9
+   ],
+   "id": "L2"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    0.6,
+    -27.2
+   ],
+   "id": "L3"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    1.2,
+    -20.2
+   ],
+   "id": "L4"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    -2.2,
+    -54.4
+   ],
+   "id": "L0 camp gate",
+   "lit": true
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    2.2,
+    -54.4
+   ],
+   "id": "L0 camp gate",
+   "lit": true
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    -2,
+    -47
+   ],
+   "yaw": 338
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    11,
+    -43
+   ],
+   "yaw": 42
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    12,
+    -37
+   ],
+   "yaw": 356
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    6,
+    -31
+   ],
+   "yaw": 20
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    -9,
+    -29
+   ],
+   "yaw": 184
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    9,
+    -29
+   ],
+   "yaw": 165
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    -10,
+    -27
+   ],
+   "yaw": 269
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -12,
+    -53
+   ],
+   "yaw": 5
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -5,
+    -51
+   ],
+   "yaw": 319
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -8,
+    -47
+   ],
+   "yaw": 216
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -10,
+    -45
+   ],
+   "yaw": 356
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -10,
+    -43
+   ],
+   "yaw": 311
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -7,
+    -41
+   ],
+   "yaw": 353
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -12,
+    -39
+   ],
+   "yaw": 195
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -16,
+    -33
+   ],
+   "yaw": 85
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -15,
+    -31
+   ],
+   "yaw": 310
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -13,
+    -27
+   ],
+   "yaw": 181
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    13,
+    -27
+   ],
+   "yaw": 149
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -15,
+    -25
+   ],
+   "yaw": 168
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    13,
+    -23
+   ],
+   "yaw": 123
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -13,
+    -17
+   ],
+   "yaw": 82
+  }
+ ]
+}
