@@ -1,0 +1,69 @@
+# Arc 1 Part 2, runs 5 to 9: what each run plays like (gameplay thread, DRAFT, 1 Dec 2026)
+
+Nothing here is ruled by Ladi. It turns the story thread's beats (`part2-after-run4-beats.md`, branch
+claude/project-thread-vfpssr) into run shapes, using only systems the game already has: pulling and pushing
+lights, banking at a fire, the offspring, the shard, Solenne's light. Ladi's standing steer holds for all of
+them: failing costs him the fire and resets the round; no extra guardrails; these runs should feel unsafe.
+Maps are the maps thread's call. Numbers are starting guesses to be measured with the sims, not tuned for comfort.
+
+## What carries over from run 4
+- Rook has no lantern. The shard is in his fist: open, it gives him a 4-tile light pool and lets him pull; covered
+  ("Keep that covered until you are behind it"), he is nearly dark and nothing sees him, and he can't pull.
+  Covering and uncovering is one key. This is the run 5 to 8 problem the shuttered lantern solves after run 8.
+- Solenne can hold an offspring's eye at a cost (her memory), as in run 4. She will not do it to save him twice.
+- Fen is with them until the city.
+
+## Run 5: the first wayside fire (the road, day 1, ends in camp 1)
+- Goal: build tonight's fire before full dark. A dead wayside brazier sits by the road; bank enough lights to
+  light it (about 12) before the glass runs out (about 120 s).
+- Pressure: the dark closes in from the road edges over time (the board's lit area shrinks), and nightshades
+  stand at its edge as in run 1. A light dropped in the dark is gone.
+- The shard: he must pull with it open, but open it draws the one offspring that trails them (it arrives at
+  about 60 s and circles). Covering it makes it lose him, and he loses his pull. The skill is choosing when.
+- Fen and Solenne sit at the brazier and do nothing to help (Solenne by choice). Fen calls out where lights are.
+- Lose: the glass runs out, or the offspring takes his light. The fire stays dead and the round resets.
+
+## Run 6: the second wayside fire (day 2, ends in camp 2)
+- Same goal, harder ground: a ruined culvert with water (the water rule: only a water light carries over water,
+  so he goes round) and two exits the dark creeps in by.
+- New: Fen helps. He is fire-light, and he can carry one light at a time to the brazier on his own, slowly. The
+  offspring wants Fen's light more than Rook's (the run 4 sound already exists, p2-off-fen-light). So the
+  player is protecting the boy while banking, not only himself. If it takes Fen's light, Solenne steps in once
+  and the round resets on the next loss.
+- This is where the player first does for Fen what Solenne won't, which sets up camp 2 (Fen's creed, "I'm Fen,
+  by the way").
+
+## Run 7: the Fixer's job (the wreck city, first night)
+- Goal: get the Fixer's cart of crates from his door to the small gate under the lift's lit column before the
+  street lamps are snuffed for the night. The cart moves on its own along the street, one tile at a time, only
+  while it is in light.
+- The play: he keeps light on the cart by pushing lights ahead of it along the street, and relights street lamps
+  that the city's nightshades put out. A dark stretch stops the cart; a long stop lets the nightshades take a crate.
+- Score: crates delivered out of 6. Fewer than 4 is a lost job: no pay, and the round resets.
+- End (on the map, not a still): the cart reaches the gate, it opens a crack, hands take the crates, and it shuts
+  with Rook outside. The camera holds on the shut gate and the lit column above it. This is Ladi's reason for him
+  to ask about the gate afterwards, so the run must end with him standing there, not cut away.
+- Covered shard: the gate's wards are the order's. With the shard open near the gate, the column's light
+  flickers, a small tell for Part 3. That's a draft idea only, for the story thread to judge.
+
+## Run 8: the leak (the city, second night: the Fixer's next job, ends at Zohra's)
+- Same city board, a different errand (story to name it). The new pressure is people. With the shard open, his
+  light is a glowless man's light, and city folk turn to look as he passes (a crowd that drifts toward his pool).
+  Too many eyes in a row and the order's watch comes down the street, which ends the run.
+- So he works with the shard covered as much as he can, and uncovers it only to pull. That's the run where the
+  player feels the problem the lantern fixes. The run ends on Zohra's street with his fist leaking light (her
+  "You're leaking light all down my street.").
+
+## Run 9: the shuttered lantern (the city, third night: ends at the hook)
+- The lantern replaces the fist: its shutter is the cover key, but it opens to a beam in the direction he faces
+  (a narrow pool, longer reach) instead of a round 4-tile glow. Pulls go along the beam. The leak is gone while
+  it is shut. The hinge never sticks (Zohra's lie).
+- Goal: the Fixer's biggest job yet, the first that pays enough to matter, with both city pressures (eyes and
+  nightshades) at once. It's the first run where the player is good at this, so it should feel earned, not easy.
+- End: back at the Fixer's door for the hook (no bill; word of mouth) and "How much?".
+
+## Open for Ladi and the story thread
+- Whether Solenne ever helps in runs 5 to 9 (my draft: once in run 6, for the boy, not for Rook).
+- What run 8's errand is.
+- Whether the gate tell in run 7 is wanted.
+- Cast: the Fixer (Rasalgethi), Zohra, her niece, city folk: voices to cast when lines settle.
