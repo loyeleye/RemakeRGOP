@@ -410,6 +410,8 @@ export class Game {
   private homing = new Map<number, { h: Pt; n: number; flow?: true }>();
   /** The board's way to the rim from every tile (Board.bankFlow), worked out the first time a light pushed home needs it. */
   private flowCache: Int32Array | null = null;
+  /** A pull that can't move its light past a stone slips (grey beam) instead of holding it still forever. Off unless a room turns it on. */
+  blockTell = false;
   /** This tick's stones a light sent home brushed past on its way (run 1 shows a spark there, so he learns they are there). */
   brushes: { tick: number; wisp: number; x: number; y: number }[] = [];
   /**
@@ -1029,6 +1031,12 @@ export class Game {
     const home = hm && this.stepHome(w, hm);
     const mv = hm ? (home ? { step: home, bounce: null } : null) : wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
     if (!mv) {
+      // A pull stopped dead by a stone's corner: with the tell on, his staff slips (the water law's grey beam) until he
+      // reaches again, rather than holding a light that never moves (the gameplay thread, run 6 bots, 1 Dec).
+      if (this.blockTell && w.holder !== null) {
+        const p = this.players.find((q) => q.id === w.holder);
+        if (p && p.mode === "pull" && p.action.kind === "staff" && p.action.wisp === w.id) p.slipped = true;
+      }
       w.target = null;
       return;
     }

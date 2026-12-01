@@ -252,6 +252,7 @@ export class WaysideRoom {
     g.pushHome = R.pushHome;
     g.homeBend = R.homeBend;
     g.waterLawHere = this.run === 6;
+    g.blockTell = true;
     g.reachRule = (p, w) => p.id === ROOK_ID && this.canTouch(w.id) && Math.max(Math.abs(p.pos.x - w.pos.x), Math.abs(p.pos.y - w.pos.y)) <= this.R.shard.reach;
     const c = g.board.center;
     const put = (id: number, [x, y]: readonly [number, number]) => {

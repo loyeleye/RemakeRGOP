@@ -116,8 +116,8 @@ export const RUN6 = {
   /** Bank 12 before the glass runs out (ticks). Fen's banks count. */
   banks: 12,
   glass: 250,
-  /** Lights at a time, at the maps thread's spots (the reeds, the north bank and the far bank over the arch), never nearer the brazier than `least`. */
-  wisps: 4,
+  /** Lights at a time, at the spots below (the reeds, the near bank and the far bank over the arch), never nearer the brazier than `least`. 5, was 4: the same light-supply fix. */
+  wisps: 5,
   least: 4,
   respawnPause: 6,
   shard: { pool: 4, reach: 6, open: 1 },
@@ -203,7 +203,13 @@ export const RUN6_ROWS = [
 
 /** The culvert's places, in tiles from the brazier: the maps thread's wisp spots, the two exits, the dark zones, Fen's patch and his way to the fire. */
 export const RUN6_PLACE = {
-  spots: [[-10, -1], [-14, -4], [-13, 0], [6, 1], [8, 7], [-8, 5], [4, 16], [-14, 12], [-5, 20], [-2, 19], [6, 18], [-20, 9], [-16, 9], [-14, 18], [-22, 6], [1, 20], [-9, 12], [-18, 11]] as [number, number][],
+  /**
+   * The maps thread's 18 (6 on the near bank, 12 over the water), and 8 more on the near bank, all 5 to 11 tiles from the
+   * fire: Ladi's "fix the light supply only" (1 Dec, 8:57 AM, on the gameplay thread's card), after its bots found 12 out of
+   * reach in the glass even with no offspring. The far bank keeps its 12, so it still matters. The build's pick of lever.
+   */
+  spots: [[-10, -1], [-14, -4], [-13, 0], [6, 1], [8, 7], [-8, 5], [4, 16], [-14, 12], [-5, 20], [-2, 19], [6, 18], [-20, 9], [-16, 9], [-14, 18], [-22, 6], [1, 20], [-9, 12], [-18, 11],
+    [5, -4], [-5, -4], [-6, 3], [4, 5], [-3, 6], [9, -3], [10, 3], [7, -5]] as [number, number][],
   /** Where it comes in: A, the culvert tunnel (a dry ledge under the road); B, the gully breach in the south wall. */
   exits: { A: [-13, -11] as [number, number], B: [5, 21] as [number, number] },
   /** The dark zones, [x0, y0, x1, y1]: exit A's ledge, exit B's breach, the far bank's south-west corner. */

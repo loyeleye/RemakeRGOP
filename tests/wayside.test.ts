@@ -167,3 +167,30 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.why).toBe("fen");
   });
 });
+
+describe("the wayside fires: a pull a stone stops", () => {
+  it("run 6: Rook on the rim pulling a light round the parapet's corner slips (the grey beam) instead of holding it still", () => {
+    const r = new Run6Room({ every: () => () => {} }, () => 7);
+    r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+    RUN6.offspring.at = 1e9;
+    try {
+      const g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
+      for (const o of g.wisps.slice(1)) o.pos = o.prev = { x: c.x + 6, y: c.y + 18 };
+      me.pos = me.prev = { x: c.x - 1, y: c.y - 2 };
+      w.pos = w.prev = { x: c.x - 3, y: c.y - 3 };
+      const at = { ...w.pos };
+      let slipped = false;
+      for (let t = 0; t < 8 && !slipped; t++) {
+        g.command(me.id, t === 0 ? { action: { kind: "staff", wisp: w.id } } : {});
+        r.onTick();
+        slipped = me.slipped;
+      }
+      // The parapet's corner stops it: his staff slips (the grey beam) and the light stays where it was.
+      expect(slipped).toBe(true);
+      expect(me.slipped).toBe(true);
+      expect([w.pos.x, w.pos.y]).toEqual([at.x, at.y]);
+    } finally {
+      RUN6.offspring.at = 40;
+    }
+  });
+});
