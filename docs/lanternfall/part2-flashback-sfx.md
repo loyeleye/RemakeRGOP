@@ -29,3 +29,7 @@ as loops (ElevenLabs loop mode), and their end and start samples match closely, 
 gap at the edges, so loop them with a 0.1 s crossfade or play them once over a still (each is
 12 to 15 s). Suggested: beds at about a third of the music's level, ducking with the music under lines.
 SFX ship only inside the game pack.
+
+Added 1 Dec 2026 (no new generation, no credits): `p2-fb-hall-crowd-behind`, the same hall-crowd take
+low-passed (about 550 to 900 Hz) and about 4 dB quieter than the other beds (about -30 LUFS), so it reads as
+the crowd inside the hall heard through its walls. For the new F5b, which shows only five people outside.
