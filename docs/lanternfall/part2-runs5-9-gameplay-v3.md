@@ -147,3 +147,6 @@ impatiently at you as you do. Then run 6 had her pull over the water."
 So run 5 teaches that water is an obstacle (he walks round, R15) while Solenne watches impatiently, and run 6 brings in
 her pull over water (R16's short window that recharges, ruled 23 Nov). Card out to Ladi on who pulls in run 6
 (recommended: Rook, with her shard). The build holds runs 5 and 6 until the revised brief.
+Ladi, 9:07 AM [L]: "6 pulling water across is mostly a story beat. Solenne will do it but she's not a partner. She is
+more doing it out of impatience. We can ask the story thread how to do this properly". Card withdrawn; asked the story
+thread how to stage it.
