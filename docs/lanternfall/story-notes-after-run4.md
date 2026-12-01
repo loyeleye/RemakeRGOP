@@ -212,3 +212,8 @@ Lose: fire out, it turns to the hide, she holds its eye. End: she comes out word
 - 11:37 AM [L "Yes, maybe we show that through stills."]: why she doesn't help is shown, not said. Two stills [D] when
   the tell begins: (1) her gloved hand hooding Fen, eyes back up the road; (2) the yard's glow on the horizon with the
   other offspring small against it, turning toward the road. No lines. Sent to gameplay.
+- 11:56 AM [L "If you can pull it off and communicate all that through gameplay yes."]: her hiding reads as
+  experience. She stands first on a calm board (camera nudge, Rook turns his head), gloves, takes Fen's wrist; then
+  the two stills; then the tell and the sound. Same moment on every retry, so she is the player's early warning [D].
+  Ladi's view (11:53 AM): it makes her seem less powerful, forgivable since she shows up again in Part 3. Mine: it sets
+  up Part 3's cost of her light.
