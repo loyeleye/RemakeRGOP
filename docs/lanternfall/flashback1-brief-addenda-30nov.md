@@ -58,3 +58,7 @@ exam was about bag-carrying only.
   it's her". F5b v7 shows her face in three-quarter profile, watching the door. This replaces "the friend's
   face is never shown in this flashback". Still never spotlighted, no line in F5b, black hair. F3 and F7
   still show her from behind (not yet asked).
+- **[L, 30 Nov 6:03 PM]** The friend is not shown from behind in the lamp-trimming picture (my note was
+  from an older version). "There is zero visual indication that the friend is Solenne... there aren't any
+  clues or hints given yet." WITHDRAWN (mine): calling her face in F5b a clue. My view, given to Ladi: keep
+  no hint in this flashback; its one reveal is "Hesta."; the second flashback names her.
