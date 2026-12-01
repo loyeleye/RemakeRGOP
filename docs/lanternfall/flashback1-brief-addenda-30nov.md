@@ -44,3 +44,4 @@ Ladi asked whether she holds a wand or object. Draft sent to cast: a plain issue
 staff (pale wood, her height, worn grip, simple brass cap, no shard), the same for all eight trainees;
 carried in the trial and F6 only; empty hands at home and at the muster. Offered alternative: bare,
 unmarked hands, a quiet tell against Granny's burnt hands later, at the cost of a new pull animation.
+- **[L, 4:31 PM]** "We can do the practice staff". Settled; sent to cast.
