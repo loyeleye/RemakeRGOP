@@ -65,7 +65,7 @@ Sees: outside the wall at first light, above the dark quarter.
 - Solenne: "Yes." [Bible]
 - Solenne: "Who dropped you, Salvage?"
 - Rook: "I went to stop them giving my girl to the dark. Granny Hesta put me off the edge."
-- Solenne: "That bitch is still alive? I mean, your Granny Hesta is still alive?" [D; Ladi, 1 Dec: keep the slip
+- Solenne: "That bitch is still alive? I mean, Granny Hesta is still alive?" [L wording, 7:50 AM: "Take out the your."; was D; Ladi, 1 Dec: keep the slip
   and the cover-up in her voice; she openly shows she knows Hesta, but nothing about their being the same age]
 - Rook: "You know her?"
 - Solenne: "We've met." [D]
