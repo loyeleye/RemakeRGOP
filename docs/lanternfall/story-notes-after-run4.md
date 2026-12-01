@@ -80,3 +80,14 @@ into Rook's palm, the first he has held since the drop. Solenne not in this beat
 Rook looks past him at the column. No thought bubble.
 Scene check: 3 lines; no kickers, negated tails or three-beat lines; the Fixer's second line is the nearest to
 a saying and to a wink, so it is the weakest. Fixer's sheet: polite, complete sentences, nothing sly.
+- **[L, 11:47 PM]** "The last line is good keep it": the Fixer's "If it ever sends for a man, I expect I would
+  hear of it before he did." stays. The other two lines and the staging drew no objection (not judged one by one).
+
+## 11:50 PM: next hole, handing Fen over (arrival, before run 7)
+Checked: draft staging (part2-between-runs.md) has a door opening down the street, Fen's family in it, Rook
+watching from a distance, Fen looking back once: "Mister." Ladi, 28 Nov 9:35 PM: the family paid the Fixer to
+find the boy.
+Asked Ladi [D, my lean]: Solenne is paid for the boy at the Fixer's door, in plain view, while Fen's mother has
+hold of him down the street. Rook sees a price paid for a child he walked back through the offspring for. It
+gives the player a reason to dislike her that is true and not cruel (it was a job), and it sets up "How much?".
+AWAITING.
