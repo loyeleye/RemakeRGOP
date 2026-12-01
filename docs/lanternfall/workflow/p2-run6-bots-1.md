@@ -33,3 +33,7 @@ at a time, offspring at tick 40). Bots in `bots/zz-run6.test.ts` (run them from 
 ## Levers (for the build thread and Ladi; none changed)
 Lights at a time, how many spots sit on the near bank, the glass, the bank count, and Fen's reach. Ladi's steer
 holds that it should feel unsafe, so the first question is only whether 12 should be reachable on this board at all.
+
+## Ladi's call [L, 1 Dec 8:57 AM, card: "Fix the light supply only"]
+Fix the light supply so a good player banks 12 in time without the offspring; the offspring and Fen's danger stay as
+built. Sent to the build thread; the bots rerun on its fix.
