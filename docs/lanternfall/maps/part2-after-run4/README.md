@@ -134,3 +134,6 @@ From Ladi's idea in the story thread, via the gameplay thread. Just before the o
 - **Why they're hers:** a spur of fallen blocks at x 15 (y 8 to 13, plus (16,13)) and a bite of the stream at (15,7) wall the pocket off. The only way in is the gap at (17,13). Rook would have to walk about 44 tiles from the fire to pull them, against 16 to 33 for the other far-bank lights, and his way runs through exit B's dark.
 - **Unchanged:** every other spot, the arch, both exits, the dark zones, Fen's patch and the tunnel-mouth hide.
 - The path script still reports 0 failed, with the new checks. The plan is in `sketches/culvert-plan-2.png`; plan 1 is kept.
+
+## Update, 1 Dec 2026 (3:14 PM PT): Ladi approves the wreck city plan
+Ladi, on `sketches/wreck-city-plan-1.png`: "The city plan looks good to me. Let's go with it, and then I'll give you some feedback after playing it." The city (arrival and runs 7 to 9, `build/wreck-city.json`) goes to the build thread as it stands. Ladi will give feedback after playing it. The 3D dressing follows once the runs are built.
