@@ -231,3 +231,5 @@ turn to the exit, multipull, glove, take Fen to the hide. Line drafts (exit word
 Scene check: run 6 has no other voiced line (Fen silent). Against her Part 2 lines: her run 4 hunt lines are mostly
 statement then order ("It goes for the brightest thing. Pull the lights away from us."), so 2 repeats that shape;
 1 is one flat sentence, no kicker, no saying, no fragment. No reasons given in any; none shows care for Rook.
+- 12:01 PM [L wording]: "Dim, watch that shard and keep the fire fed." Ladi's own line for the multipull; replaces
+  my three drafts. Plays before the tell, so she knows before the player does. Sent to gameplay.
