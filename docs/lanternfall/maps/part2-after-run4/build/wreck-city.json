@@ -1,4 +1,5 @@
 {
+ "look": "built in and out of fallen island (story thread, from the world outline): tilted slabs of island rock as footings and walls, old masonry reused upside down and on its side, low-grounds timber, cloth and hood cloth patched over it. Ragged, never clean. Nothing may read as sky work in Part 2: no legible markings, no sky-style braziers or lamps. The order's wall and the lift's column are the opposite: newer dressed stone, built on purpose.",
  "about": "The wreck city below the order's wall (Arc 1 Part 2): one walkable map for the arrival (beat 4), runs 7, 8 and 9, and the after-run beats at the gate, Zohra's door and the Fixer's door. Maps thread, 1 Dec 2026, following the gameplay thread's suggestion of one map. DRAFT, nothing seen by Ladi. x east, y south; the Fixer's door at (0, -3).",
  "frame": {
   "x0": -46,
@@ -735,11 +736,11 @@
     41,
     -41
    ],
-   "solenne": [
-    36,
-    -39
+   "cutTo": [
+    2,
+    -2
    ],
-   "note": "beat 6 plays at Zohra's door. Solenne's look at the new lantern: either she has come up the line to meet him here (my pick, so no walk back), or cut to the Fixer's door as the beats have it"
+   "note": "Zohra's part of beat 6 plays at her door; then cut to the Fixer's door, where Solenne sees the new lantern only when he comes back (story thread)"
   },
   "closed": "run8"
  },

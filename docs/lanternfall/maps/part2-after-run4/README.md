@@ -72,8 +72,8 @@ x east, y south, the Fixer's door at (0, -3). Each run closes its part off with 
   them, and two doorways that are not shops (a stair door, a lodging) where passers-by and now and then a thief stand idle,
   so where someone stands never says who is safe; only the tell does. Six cross alleys: three short dead ends west (one by
   lamps 5 and 6), and three east that dog-leg and run on off the board into the city, so a thief's approach is hidden until
-  the last few tiles. Beat 6 plays at Zohra's door; Solenne has come up the line to meet him there (my pick, so there's no
-  walk back), or the beat cuts to the Fixer's door as written.
+  the last few tiles. Zohra's part of beat 6 plays at her door, then it cuts to the Fixer's door, where Solenne sees the
+  new lantern only when he comes back (the story thread: her meeting him would read as looking out for him).
 - **Run 9, the warehouse alleys (competence), to runs v3.** The Fixer's warehouse yard, west, with its brazier and a bell
   tower at its corner (the buyers come at its bell). Three alleys turn away from the yard, west, north and east, each leg
   straight and no longer than the beam's 8, so a light brought home stops at every corner and is pulled again from there:
@@ -93,7 +93,12 @@ x east, y south, the Fixer's door at (0, -3). Each run closes its part off with 
   crate barricades, the lift's column.
 - The city has no wreck in it yet: it is one grid of building blocks. Each run needs its own look in the 3D pass (G8): the
   wall lane between tall blind warehouse walls with the wall looming; the lamp line with awnings, shutters and deep
-  doorways; the warehouse alleys stacked with crates. What makes it a *wreck* city is a story question (see below).
+  doorways; the warehouse alleys stacked with crates. **The look (story thread, from the world outline):** built in and out
+  of fallen island: tilted slabs of island rock as footings and walls, old masonry reused upside down and on its side,
+  low-grounds timber, cloth and hood cloth patched over it; ragged, never clean. Nothing may read as sky work in Part 2 (no
+  legible markings, no sky-style lamps or braziers), because Arc 2 lands "the low grounds are fallen sky". The order's
+  wall and the lift's column are the opposite: newer dressed stone, built on purpose. So the lamp line's lamps and the lane's
+  street lamps are low-grounds make, not the sky's path-lamp.
 - Numbers are the gameplay thread's to set by sims and play (dusk speed, banks, the curfew glass, the cart's speed).
 
 ## Open (for the gameplay thread unless marked)
@@ -101,6 +106,5 @@ Answered by the gameplay thread (drafts), now in the data: dusk comes in from th
 resting wisp dims and pulses for 3 ticks before it sleeps, and a pulled one stays lit in flight; run 6's exit is random
 each round with a sound first; run 7's gate lamps are plain lamps and its bell rings on the last stretch; run 9's
 barricades are well tiles; light counts wait for bot runs on a build.
-1. Story thread: what is "wreck" about the wreck city (a fallen sky wreck it's built in, or just ruin)? It decides the 3D pass.
 
 The record of the checks is `p2-boards-critic-round-1.md`.

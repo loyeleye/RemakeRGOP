@@ -50,3 +50,6 @@ passes miss" was right for exit A and run 9 and is why both checks are stricter 
   caught two lights within 4 of the east route on the first try; the north side alleys were turned to fix it.
 - Runs 5, 6 and 7 took the gameplay thread's tells and rules into their data (dusk, sleep tell, random exit with a sound,
   plain gate lamps and the bell).
+
+## Ladi, 1 Dec 8:12 AM PT
+Chose "One map (built)" on the card: the wreck city stays one walkable map for runs 7 to 9.
