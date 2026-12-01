@@ -1,4 +1,10 @@
-# Arc 1 Parts 2 and 3: optional runs and walks, cards v1 (story thread, 1 Dec 2026, DRAFT)
+# Arc 1 Parts 2 and 3: optional runs and walks, cards v2 (story thread, 1 Dec 2026, DRAFT)
+
+v2 after one cold critic (Sonnet, taste file only). Cut: the Fixer's quiet job (Solenne hard on the weak, stock
+figure, a dangling "paid by whom") and "more jobs" (no beat, no motive). Trimmed: Fen's lesson to one grief image;
+Fen's door to one literally wrong line; Zohra's fire without Solenne's leash shown (it would make beat 4's trick,
+the shard left on purpose, guessable). The follower no longer claims to explain beat 3, which stays unexplained.
+Rejected: the critic's claim that the niece's lamp depends on Zohra's fire (the lamp is on the Part 2 board).
 
 Ladi, 8:06 AM: "We should include some optional runs or walks for parts 2 and 3". Also answers the gameplay
 thread's ask (8:06 AM) for a story beat a variant could carry and one or two optional runs built on a variant
@@ -27,35 +33,28 @@ Camp 1 has no optional: Fen hasn't spoken yet and the run there is already the w
 
 ### O2-1 Fen's lesson (run, camp 2) [Bible draft "Fen's hands go where Lumi's went"; staging D]
 - Sees and feels: night in the culvert, the brazier on the apron. Fen holds Lumi's staff wrong. Rook puts the boy's
-  hands on the wrap where Lumi's went and holds them there one beat too long. In Part 1 the player was the child
-  being taught; here the player teaches.
+  hands on the wrap where Lumi's went and holds them there one beat too long. That is the only grief image. In
+  Part 1 the player was the child being taught; here the player teaches.
 - Play: Rook marks a sleeping wisp in the dusk dark; Fen pulls it, a beat late. Fen's own idea: he lights reed
-  torches with his fire (small, his choice) so sleeping wisps wake in their light (run 5's dusk rule). He takes a
-  muttered word literally now and then and lights the wrong thing (taste 15: if he's funny he keeps going).
-- Who opens it: Fen, after his name, asks to try. Solenne lets it run because the apron's walls hide the light;
-  she keeps her back to them and says nothing (or one dry line at the end).
-- Last image: the boy asleep with the staff across his knees; Rook takes it back, and looks at the wrap.
-- Gives: the grief for Lumi, felt not said; Fen's fire seen once before he goes home.
-- Holes: (a) why Solenne allows light at camp, closed by the apron walls; (b) Fen's fire is his choice, never asked
-  for, because the crew no longer burns him [L, 28 Nov].
+  torches with his fire (small, his choice) so sleeping wisps wake in their light (run 5's dusk rule). He takes
+  Rook's muttered words literally and keeps doing it (taste 15).
+- Opens: Fen, after his name, asks to try. Solenne lets it run because the apron's walls hide the light; she keeps
+  her back to them and says nothing. Closes: when Rook lies down at the fire, or after the round.
+- Last image: the boy asleep with the staff across his knees; Rook takes it back.
+- Gives: the grief for Lumi, felt not said; Fen using his fire by choice once before he goes home.
+- Holes closed: why Solenne allows light at camp (the apron walls); Fen's fire is never asked for, because the
+  crew no longer burns him [L, 28 Nov].
 
 ### O2-2 Fen's door (walk, the wreck city) [D]
 - Sees and feels: Fen ran to his mother without looking back [L]. A player who walks east past her door later finds
-  the only lit window on the street and hears Fen inside, through the door, telling the story wrong: the number of
-  offspring grows each time he says it, and Rook carried the cart. Nobody comes out. Rook stands a moment and goes.
-- Play: none; a walk beat. One or two Fen lines, in his existing voice.
-- Gives: Fen's ending, warmer for those who look; the no-look-back stays untouched.
-- Hole: is overhearing a "talk to someone"? It needs no opening: it's a place, not a run.
+  the only lit window on the street and hears Fen inside, through the door, telling it: one line, sincere and
+  literally wrong (a fact he misheard or misread, not a boast). Nobody comes out. Rook goes on.
+- Play: none; a place on the walk, so it needs nobody to open it. One Fen line in his existing voice.
+- Gives: Fen's ending, a little warmer for those who look; what Fen did at the gate is not changed.
 
-### O2-3 The Fixer's quiet job (run, the wreck city, after run 7) [D; my least sure]
-- Sees and feels: a lodging on the lamp line has had no light since its oil ran out. Solenne, asked: we don't run
-  for nothing. The Fixer agrees with her, politely. When she has gone he gives Rook a small crate and the door.
-- Play: run 8's lamp line at curfew, all lamps out (by curfew, never by nightshades), carrying the crate's light by
-  pull from pool to pool to a stair door. Nightshades in the dark alleys; no thieves (they're run 8's).
-- Last image: a child at the stair door takes the light; the Fixer's "It is paid for." and nothing about by whom.
-- Gives: the Fixer's rule 14 shown (agrees with Solenne, quietly does otherwise), which makes his Arc 4 confession
-  cost more.
-- Risk: the kind crime boss is a genre stock figure (taste 4). It works only if it stays this small.
+### Cut in v2: the Fixer's quiet job
+Solenne refusing a dark lodging is hard on the weak (taste 12); the kind crime boss is stock (4); "It is paid
+for" plants a mystery nothing pays off (8).
 
 ### Dropped: the road shrines [Bible]
 Run 5 already is relighting a wayside brazier on the same board, and the road is quiet. A shrine run would repeat
@@ -66,20 +65,19 @@ it. I'd keep the shrine as dressing on the board (a cold bowl, no run) and drop 
 ### O3-1 Zohra's fire (run, the days, after run 3) [D; built on the full one]
 - Sees and feels: Zohra's workshop brazier is cold; a full one ate it last night and sleeps gorged at the end of her
   street. To get her fire back she has to ask Rook to break their deal: open the lantern on her street. She asks.
-- Play: no Solenne, so no lure. Rook opens the lantern (the shard is the brightest light, so it faces him), shuts it
-  to vanish, and strikes its back with the open shard. The kill scatters what it ate; he pulls it into her brazier
-  before a second offspring comes for it.
-- The leash, shown: every opening she feels (rule 5). At the end Solenne is at the corner. One dry line about how
-  many times he opened it. No reason given.
-- Last image: Zohra's fire lit; her niece's shutter; the lamp that always burns beside it.
-- Gives: Zohra's trade and family; proof, before beat 5, that "I'll know where you are" is real.
-- Guards: the niece is never caged or hurt in Part 3 (taste 3). The open shard on Zohra's street is a choice she
-  makes knowing the risk; nothing goes wrong for her because of it.
+- Opens: Zohra, at her door, while Solenne is away with the Fixer arranging the sale (the days have her elsewhere).
+  Closes: when the sale is ready.
+- Play: no Solenne, so no lure. Rook opens the lantern (the shard is the brightest light, so it turns to him), shuts
+  it to vanish, and strikes its back with the open shard. The kill scatters what it ate; he pulls it into her
+  brazier before a second offspring comes for it.
+- Last image: Zohra's fire lit; she is filing again; her niece's shutter, and the lamp beside it.
+- Gives: Zohra's trade and family; Rook doing a job for someone, alone, for nothing but being even.
+- Guards: the niece is never caged or hurt in Part 3 (taste 3); nothing goes wrong for Zohra because of the open
+  shard. Solenne never mentions it (she would feel the openings, but saying so would point at beat 4's trick).
 - Depends on: Zohra and the niece, neither ruled beyond the lantern beat [L "I like this also"].
 
-### O3-2 More jobs (runs, the days) [Bible "more jobs for the crew"]
-- The Fixer offers further lure-and-strike jobs with Solenne on the run 2 and 3 boards, mixed with the rim-crawler.
-  No story; for play. No new memory gaps (guard). Opened and closed by the Fixer.
+### Cut in v2: more jobs
+No beat and no motive for Solenne to take repeat jobs; more jobs would also mean more top-ups.
 
 ## For the gameplay thread: story beats a variant can carry
 
@@ -94,10 +92,9 @@ played, and the braziers he saves are the lit doors in the last image. No line n
   it at once, but unhooded the child shows to the wards and the offspring. A pulled lit wisp through it also works.
 - In play: the children's escort on the cage night. Each follower is a choice: unhood (fast, draws offspring) or
   pull a wisp through it (slow, safe).
-- The story it carries, shown and never said:
-  1. How the unit found the children families hid: the shade at a child's heel marks a hidden bright.
-  2. Why families give bright children to the lift proudly (beat 3): hiding them is dangerous too.
-  3. A Part 2 plant already on the map: the lamp beside the niece's shutter. Zohra keeps it lit; nobody says why.
+- The story it can carry, shown and never said: how the unit found the children families hid (a shade at a child's
+  heel). Beat 3's proud families stay unexplained, as ruled. Part 2 plant already on the board: the lamp beside the
+  niece's shutter, which Zohra keeps lit; nobody says why.
 - Risks: it extends "nightshades hunt Rook in the dark" to "and hidden lights". Fen was hooded in Part 2, so every
   hooded scene must be lit (the yard and camps are). It also gives the order a real argument, which may be good
   (no cartoon villain) or may soften the order more than Ladi wants.
