@@ -18,3 +18,7 @@ the city anyway. Asked Ladi whether the lines work or she should give him less.
 - 11:00 PM, Ladi: "Wouldn't Rook want to know where she is heading?" [D] exchange now: Rook: "The lift. Do you
   know it?" / Solenne: "I know where it is. I'm not taking you to it." / Rook: "Where are you going?" / Solenne:
   "The boy goes home to the city." He follows. The crew's "In the big town" (night 1) lets the player connect it.
+- **[L, 10:59 PM]** "This will work." The four-line road exchange is approved as wording. And Ladi's reason, in
+  their words: "he has no idea where he is. The crew he was walking with disappeared and the only two people he
+  knows are heading towards a city where even if it doesn't have the lift, it has other people in it and isn't
+  a dark wasteland. That's reason enough." So he follows for the lift and because the city is people and light.
