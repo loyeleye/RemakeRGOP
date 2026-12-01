@@ -239,8 +239,9 @@ export const RUN6_PLACE = {
   /** The dark zones, [x0, y0, x1, y1]: exit A's ledge, exit B's breach, the far bank's south-west corner. */
   zones: [[-16, -11, -10, -7], [3, 19, 7, 21], [-23, 15, -17, 20]] as [number, number, number, number][],
   fenPatch: [-15, -4, -10, 0] as [number, number, number, number],
-  /** The fallen arch: the dry way over, where the stream meets the south channel (the gap in the rows, the build's reading). */
+  /** The fallen arch: the dry way over, where the stream meets the south channel (the gap in the rows, the build's reading), its middle and its tiles [x0, y0, x1, y1]. */
   arch: [-6, 11] as [number, number],
+  archTiles: [-8, 10, -4, 12] as [number, number, number, number],
   fenRoute: [[-12, -2], [-9, -1], [-5, 0], [-2, 0]] as [number, number][],
 };
 

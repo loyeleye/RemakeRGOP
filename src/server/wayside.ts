@@ -82,10 +82,10 @@ export const standIn: WaysideBot = (v) => {
     }
   }
   if (!v.shard) return { shard: true };
-  // Run 5: the near bank first; a light over the stream is the long way round (see ferry).
+  // The nearest light it can see; one over the stream is the long way round (see ferry).
   const d = (q: { x: number; y: number }) => Math.hypot(q.x - me.pos.x, q.y - me.pos.y);
   const open = v.wisps.filter((q) => !q.asleep && !q.carried && !q.flying).sort((a, b) => d(a) - d(b));
-  const w = open.find((q) => !overWater(g.board, q)) ?? open[0];
+  const w = open[0];
   if (!w) return { action: { kind: "walk", to: { x: c.x - 2, y: c.y } } };
   if (overWater(g.board, w)) return ferry(g, me, w);
   // A push home can wedge a light in a corner of the wall stubs: then it goes to the rim and pulls it in.
@@ -116,6 +116,39 @@ export function overWater(b: Board, p: { x: number; y: number }) {
   for (let i = 1; i < n; i++) if (b.tile(pt(Math.round(c.x + ((p.x - c.x) * i) / n), Math.round(c.y + ((p.y - c.y) * i) / n))) === Tile.Water) return true;
   return false;
 }
+
+/**
+ * The far bank: ground he can walk to from the fire only by the way over (run 5's footbridge, run 6's fallen arch). The
+ * way over itself is not the far bank.
+ */
+export function farSide(b: Board, run: 5 | 6, p: { x: number; y: number }) {
+  let m = farMaps.get(b);
+  if (!m) {
+    const c = b.center, way = new Set<number>(), W = b.width;
+    if (run === 5) for (const [x, y] of RUN5_BRIDGE) way.add((c.y + y) * W + c.x + x);
+    else {
+      const [x0, y0, x1, y1] = RUN6_PLACE.archTiles;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) way.add((c.y + y) * W + c.x + x);
+    }
+    m = new Uint8Array(W * b.height).fill(1);
+    const queue: Pt[] = [];
+    for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (b.inBankZone(pt(x, y)) && b.passable(pt(x, y), Mover.Walker)) (m[y * W + x] = 0), queue.push(pt(x, y));
+    for (let i = 0; i < queue.length; i++) {
+      const q = queue[i]!;
+      for (const dd of DIRS.slice(0, 4)) {
+        const n = pt(q.x + dd.x, q.y + dd.y), k = n.y * W + n.x;
+        if (!b.inside(n) || !m[k] || !b.passable(n, Mover.Walker)) continue;
+        m[k] = 0;
+        if (!way.has(k)) queue.push(n);
+      }
+    }
+    for (const k of way) m[k] = 0;
+    farMaps.set(b, m);
+  }
+  const x = Math.round(p.x), y = Math.round(p.y);
+  return b.inside(pt(x, y)) && b.passable(pt(x, y), Mover.Walker) && m[y * b.width + x] === 1;
+}
+const farMaps = new WeakMap<Board, Uint8Array>();
 
 /**
  * The stand-in's long way round, in legs: stand in line with the light (straight or diagonal), on dry ground nearer home,
@@ -237,6 +270,8 @@ export class WaysideRoom {
   /** Run 5, her impatience: when she turned to watch his long walk, whether he has reached the far bank, and when it ended; and whether the run has had it. */
   private imp: { at: number; far: boolean; done: number } | null = null;
   private impSpent = false;
+  /** The first round's other opening lights, kept back until her beat has started or can no longer come. */
+  private held: number[] = [];
 
   chain = false;
   /** The stand-in bot plays Rook (the screenshot scripts, ?p2=auto:1). */
@@ -366,11 +401,19 @@ export class WaysideRoom {
     this.archStart = this.archGap(this.rook().pos);
     this.reband();
     const taken = new Set<string>();
-    for (const w of g.wisps) {
-      const free = this.field.filter((q) => !taken.has(`${q.x},${q.y}`));
-      const q = free[Math.floor(this.rand() * free.length)];
+    // The first round: one opening light over the water, the nearest to him, so his first job is the long way round and her
+    // beat plays. The rest come in as normal once the beat has started, or once it can no longer come (the gameplay thread, 1 Dec).
+    const first = this.farFirst(0) ? this.openingFar() : null, me = this.rook().pos, b = g.board;
+    const ring = first ? Math.hypot(first.x - me.x, first.y - me.y) : 0;
+    const fits = (f: Pt) => !farSide(b, this.run, f) && Math.hypot(f.x - me.x, f.y - me.y) >= ring;
+    this.held = [];
+    g.wisps.forEach((w, i) => {
+      const free = this.field.filter((f) => !taken.has(`${f.x},${f.y}`)), fit = first ? free.filter(fits) : free;
+      const q = i === 0 && first ? first : (fit.length ? fit : free)[Math.floor(this.rand() * (fit.length ? fit : free).length)];
       if (q) (w.pos = w.prev = { ...q } as never), taken.add(`${q.x},${q.y}`);
-    }
+      // One that has no spot on his bank as far off as the opening light waits for her beat.
+      if (i > 0 && first && !fit.length) (g.away.set(w.id, 1e9), this.held.push(w.id));
+    });
     this.warmth = R.warmth;
     this.shard = R.shard.open > 0;
     this.asleep.clear();
@@ -438,6 +481,10 @@ export class WaysideRoom {
     if (this.carry !== null && g.away.has(this.carry)) this.carry = null;
     this.reband();
     this.sleep();
+    if (this.held.length && (this.imp || this.sun || !this.farFirst(g.tick))) {
+      for (const id of this.held) g.away.set(id, g.tick + 1);
+      this.held = [];
+    }
     if (this.run === 5) this.impatience();
     if (this.run === 6) (this.sunCheck(), this.sunStep(), this.fen(), this.offspring());
     this.hunt();
@@ -528,22 +575,36 @@ export class WaysideRoom {
    * Where lights appear. Run 5: on lit ground, `margin` tiles in from the dark's edge, at the maps thread's spots while
    * any are far enough in, else on any such ground. Run 6: the maps thread's spots.
    */
-  /**
-   * The first round only, until her beat has played or can no longer fire: new lights come only on the far bank, so his
-   * first job is the long way round (the gameplay thread's fix, 1 Dec: players take near lights first and never see it).
-   */
+  /** The first round only, while her beat can still come: the opening puts one light over the water. Both runs give it till tick 36 (run 6: the offspring is heard then). */
   private farFirst(tick: number) {
     if (this.tries > 0) return false;
-    if (this.run === 5) return !this.imp;
     const O = RUN6.offspring;
-    return !this.sun && !this.sunSpent && tick < O.at - O.heard;
+    if (tick >= O.at - O.heard) return false;
+    return this.run === 5 ? !this.imp : !this.sun && !this.sunSpent;
+  }
+
+  /** Where a light may lie now: open ground, not too near the fire, lit (run 5: inside the dusk by its margin; run 6: out of the dark corners). */
+  private openGround(): Pt[] {
+    const b = this.game.board, c = b.center, R = this.R, half = duskHalf(this.game.tick), out: Pt[] = [];
+    for (let y = 0; y < b.height; y++)
+      for (let x = 0; x < b.width; x++) {
+        const q = pt(x, y), r = { x: x - c.x, y: y - c.y };
+        if (!b.passable(q, Mover.Walker) || Math.hypot(r.x, r.y) < R.least) continue;
+        if (this.run === 5 ? duskDist(r.x, r.y) < half - RUN5.margin : !inZone(r.x, r.y)) out.push(q);
+      }
+    return out;
+  }
+
+  /** The opening's light over the water: the open far-bank tile nearest him (none if the far bank is dark). */
+  private openingFar(): Pt | null {
+    const b = this.game.board, me = this.rook().pos, d = (q: Pt) => Math.hypot(q.x - me.x, q.y - me.y);
+    return this.openGround().filter((q) => farSide(b, this.run, q)).sort((a, z) => d(a) - d(z))[0] ?? null;
   }
 
   private reband(b: Board = this.game.board, tick = this.game.tick) {
-    const c = b.center, R = this.R, far = this.farFirst(tick);
+    const c = b.center, R = this.R;
     if (this.run === 6) {
-      let f = RUN6_PLACE.spots.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => b.passable(q, Mover.Walker));
-      if (far) f = f.filter((q) => overWater(b, q));
+      const f = RUN6_PLACE.spots.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => b.passable(q, Mover.Walker));
       this.field.length = 0;
       this.field.push(...f);
       return;
@@ -553,19 +614,12 @@ export class WaysideRoom {
       const r = { x: x - c.x, y: y - c.y };
       return b.passable(pt(x, y), Mover.Walker) && Math.hypot(r.x, r.y) >= R.least && duskDist(r.x, r.y) < half - M;
     };
-    const pick = (farOnly: boolean) => {
-      const okHere = (x: number, y: number) => ok(x, y) && (!farOnly || overWater(b, pt(x, y)));
-      let f = RUN5_SPOTS.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => okHere(q.x, q.y));
-      if (f.length < R.wisps + 2) {
-        const more: Pt[] = [];
-        for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (okHere(x, y)) more.push(pt(x, y));
-        f = f.concat(more);
-      }
-      return f;
-    };
-    // Far first; once the dusk has taken the far bank, the near one (the beat can't be asked for in the dark).
-    let f = far ? pick(true) : [];
-    if (!f.length) f = pick(false);
+    let f = RUN5_SPOTS.map(([x, y]) => pt(c.x + x, c.y + y)).filter((q) => ok(q.x, q.y));
+    if (f.length < R.wisps + 2) {
+      const more: Pt[] = [];
+      for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (ok(x, y)) more.push(pt(x, y));
+      f = f.concat(more);
+    }
     this.field.length = 0;
     this.field.push(...f);
   }
@@ -680,7 +734,7 @@ export class WaysideRoom {
 
   /** Over the water from the fire: the straight line from the brazier to it crosses the stream. */
   private farBank(p: { x: number; y: number }) {
-    return overWater(this.game.board, p);
+    return farSide(this.game.board, this.run, p);
   }
 
   /**

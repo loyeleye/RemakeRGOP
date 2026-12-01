@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
 import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
-import { Run5Room, Run6Room, overWater } from "../src/server/wayside.js";
+import { Run5Room, Run6Room, farSide, overWater } from "../src/server/wayside.js";
 
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
@@ -154,7 +154,10 @@ describe("Part 2, run 6, the second wayside fire", () => {
   });
 
   it("covered, it goes for the nearest food; if that is the light the boy carries, Solenne steps in for him and the fire goes", () => {
-    const r = room6(4), g = r.state.game, c = g.board.center;
+    const r = room6(4);
+    // A retry, so the first round's opening (one light over the water, the rest kept back) is out of the way.
+    r.debug("restart");
+    const g = r.state.game, c = g.board.center;
     r.turnKey();
     // Everything far off but the boy's light; Rook out of the way by the brazier.
     for (const w of g.wisps) w.pos = w.prev = { x: c.x - 12, y: c.y - 2 };
@@ -327,23 +330,30 @@ describe("run 5, v4: the stream, and her impatience", () => {
   });
 });
 
-describe("v4: the first round starts with its lights over the water, so the beats come", () => {
+describe("v4: the first round opens with one light over the water, so the beats come", () => {
   const make = (run: 5 | 6, seed: number) => {
     const r = run === 5 ? new Run5Room({ every: () => () => {} }, () => seed) : new Run6Room({ every: () => () => {} }, () => seed);
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
     return r;
   };
   for (const run of [5, 6] as const)
-    it(`run ${run}: far bank only until the beat, near ones again after it, and a retry starts as before`, () => {
-      const nearOnRetry: number[] = [];
+    it(`run ${run}: one opening light over the water, the nearest to him; the rest on his bank or kept back till her beat; a retry starts as before`, () => {
+      const farOnRetry: number[] = [];
       for (const seed of [1, 2, 3, 4, 5, 6]) {
-        const r = make(run, seed), g = r.state.game;
-        for (const w of g.wisps) expect(overWater(g.board, w.pos), `seed ${seed}`).toBe(true);
+        const r = make(run, seed), g = r.state.game, me = g.players[0]!.pos, out = g.wisps.filter((w) => !g.away.has(w.id));
+        const far = out.filter((w) => farSide(g.board, run, w.pos));
+        expect(far.length, `seed ${seed}`).toBe(1);
+        const d = (w: { pos: { x: number; y: number } }) => Math.hypot(w.pos.x - me.x, w.pos.y - me.y);
+        for (const w of out) expect(d(w)).toBeGreaterThanOrEqual(d(far[0]!));
+        // Any kept back come in once her beat starts.
         r.debug("sun");
+        r.onTick();
+        r.onTick();
+        expect(g.wisps.filter((w) => !g.away.has(w.id)).length).toBe(g.wisps.length);
         r.debug("restart");
-        nearOnRetry.push(r.state.game.wisps.filter((w) => !overWater(r.state.game.board, w.pos)).length);
+        farOnRetry.push(r.state.game.wisps.filter((w) => farSide(r.state.game.board, run, w.pos)).length);
       }
-      expect(nearOnRetry.some((n) => n > 0)).toBe(true);
+      expect(farOnRetry.some((n) => n !== 1)).toBe(true);
     });
 
   it("with the stand-in, both beats play in the first round", () => {
