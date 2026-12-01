@@ -1038,6 +1038,28 @@ export class WaysideRoom {
     if (this.v5.faced < 0 && !this.it) this.v5.faced = this.game.tick;
   }
 
+  /**
+   * None in his hand and none within `grab` at her turn: he has one lit in his hand anyway (the gameplay thread: his dropped
+   * light is the run's real threat, so every round has it). One out of play first, then a dark one, then the nearest loose one.
+   */
+  private fenGift(): number {
+    const g = this.game, b = g.board, me = this.player(FEN_ID).pos, d = (w: { pos: Pt }) => Math.hypot(w.pos.x - me.x, w.pos.y - me.y);
+    const pick =
+      g.wisps.find((w) => g.away.has(w.id)) ??
+      this.live().filter((w) => this.asleep.has(w.id) && w.holder === null).sort((a, z) => d(a) - d(z))[0] ??
+      this.live().filter((w) => w.holder === null && !this.inFlight(w.id) && !b.inBankZone(w.pos)).sort((a, z) => d(a) - d(z))[0];
+    if (!pick) return -1;
+    g.away.delete(pick.id);
+    this.asleep.delete(pick.id);
+    this.rest.delete(pick.id);
+    this.flown.delete(pick.id);
+    pick.holder = null;
+    pick.target = null;
+    pick.pos = pick.prev = { ...me } as Pt;
+    this.carry = pick.id;
+    return pick.id;
+  }
+
   /** Fen, by himself: to his patch in the reeds, the nearest lit loose light within reach of him there, and carry it to the fire's west rim, slowly. */
   private fen() {
     const g = this.game, F = RUN6.fen, P = RUN6_PLACE, c = g.board.center, me = this.player(FEN_ID);
@@ -1051,7 +1073,7 @@ export class WaysideRoom {
       // Rook can't pull it). It is the one he drops at the hide. He keeps off the rim, so it never banks in his hands.
       const b = g.board, d = (w: { pos: Pt }) => Math.hypot(w.pos.x - me.pos.x, w.pos.y - me.pos.y);
       if (v.fenWant === null)
-        v.fenWant = this.carry ?? this.live().filter((w) => !this.asleep.has(w.id) && w.holder === null && !this.inFlight(w.id) && !b.inBankZone(w.pos) && !farSide(b, 6, w.pos) && d(w) <= RUN6.v5.grab).sort((a, z) => d(a) - d(z))[0]?.id ?? -1;
+        v.fenWant = this.carry ?? this.live().filter((w) => !this.asleep.has(w.id) && w.holder === null && !this.inFlight(w.id) && !b.inBankZone(w.pos) && !farSide(b, 6, w.pos) && d(w) <= RUN6.v5.grab).sort((a, z) => d(a) - d(z))[0]?.id ?? this.fenGift();
       const want = v.fenWant >= 0 && this.carry === null && !g.away.has(v.fenWant) ? g.wisps[v.fenWant]! : null;
       if (want && Math.max(Math.abs(want.pos.x - me.pos.x), Math.abs(want.pos.y - me.pos.y)) <= 1) (this.carry = want.id), this.rest.delete(want.id);
       const meet = () => {

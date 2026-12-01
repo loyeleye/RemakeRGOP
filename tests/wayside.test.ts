@@ -222,6 +222,19 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.it).not.toBeNull();
   };
 
+  it("v5: every round, whatever lights are near him at her turn, the boy has one and drops it at the hide", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = room6(seed);
+      for (let i = 0; i < 300 && r.state.v5.hid < 0; i++) {
+        if (r.state.panels) r.connect(() => {}).message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
+        r.onTick();
+      }
+      expect(r.state.v5.hid).toBeGreaterThan(0);
+      expect(r.state.v5.fenWant).toBeGreaterThanOrEqual(0);
+      expect(r.state.v5.dropped).not.toBeNull();
+    }
+  });
+
   it("v5: with the shard open it comes for him, turning on the spot first: its eye catching him costs the fire", () => {
     const r = room6(4);
     if (!r.state.shard) r.turnKey();
