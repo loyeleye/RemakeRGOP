@@ -193,3 +193,11 @@ Bright lights kept away from civilization draw offspring away; an outbreak means
 or a brighter light shows in the city (Solenne's flare). Other safeguards work in parallel. Fits beat 5 exactly.
 Open, put to Ladi: who keeps the beacons lit. Later-arc note only, not decided: "a beacon taken down" as an outbreak cause.
 - 8:49 AM [L]: the order keeps the beacons; crews feed them on contract.
+
+## 1 Dec, 9:10 AM. Runs 5 and 6: walking round water, her impatient pull [L shape; staging D]
+Ladi (gameplay thread): run 5 shows Rook walking round water while Solenne watches impatiently; run 6 she pulls over
+water, "mostly a story beat", out of impatience, not as a partner. Ladi asked if I agree she is not a partner: yes
+(Part 3 beat 2 is partners by agreement for the first time). Staging sent to gameplay [D]: run 5 one "..." bubble as
+she watches the long walk; run 6 one scripted pull early, no line, glove back on, never draws the offspring; it does
+not hand Rook the trick (no water light until Zohra's lantern, R16); Fen stares at her hand, then tries it himself
+and nothing happens, planting the optional lesson at camp 2.
