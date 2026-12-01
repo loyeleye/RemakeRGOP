@@ -64,7 +64,7 @@ clearly". Then, 4:25 AM: "The run itself works for me" (the lamp line with the t
   lamp run starts there is no warning. As he pulls, a thief walks up, and if he doesn't put the shard away, the
   game plays the same knockdown animation as the thief passes him, then tells him what happened. Ladi's line,
   with the story thread for its view: "Someone escaped with the shard... I'm worried what will happen if she finds
-  them... And me. Try again." Story thread's draft alternative, sent to Ladi, not judged: Rook's thought
+  them... And me. Try again." LOCKED [Ladi, 4:27 AM PT: "I like the story threads version of the retry. Lock it in."]: Rook's thought
   "That was her light. She'll find whoever has it, and then she'll find me.", with "Try again" as the game's own
   retry prompt. Then the round resets. From then on the player knows what the people walking up to
   him want: cover the shard before one reaches him.
