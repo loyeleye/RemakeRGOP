@@ -32,12 +32,12 @@ const cl = (y: number) => WAYSIDE_GROUND.road.at + WAYSIDE_GROUND.road.amp * Mat
 const roadX = (z: number): number => cl(Math.max(-16, Math.min(16, z))) + (z < -16 ? (z + 16) * 0.06 : z > 16 ? (z - 16) * -0.04 : 0);
 
 /** A small seeded random, so the dressing is the same on every load. */
-function rng(seed: number) {
+export function rng(seed: number) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
-function canvasTex(size: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, repeat = 1, seed = 1) {
+export function canvasTex(size: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, repeat = 1, seed = 1) {
   const c = document.createElement("canvas");
   c.width = c.height = size;
   draw(c.getContext("2d")!, rng(seed));
@@ -50,7 +50,7 @@ function canvasTex(size: number, draw: (g: CanvasRenderingContext2D, r: () => nu
 }
 
 /** Dry earth with grass: speckle and soft blotches. */
-function earthTex() {
+export function earthTex() {
   return canvasTex(512, (g, r) => {
     g.fillStyle = "#a8996e";
     g.fillRect(0, 0, 512, 512);
@@ -78,7 +78,7 @@ function earthTex() {
 }
 
 /** The road: packed earth along v, two ruts, a stony crown, soft edges (alpha). u runs across the road, v along it. */
-function roadTex() {
+export function roadTex() {
   return canvasTex(512, (g, r) => {
     g.clearRect(0, 0, 512, 512);
     const across = g.createLinearGradient(0, 0, 512, 0);
@@ -129,7 +129,7 @@ function roadTex() {
 }
 
 /** Flags: worn stone slabs with dark joints. */
-function stoneTex(seed: number) {
+export function stoneTex(seed: number) {
   return canvasTex(256, (g, r) => {
     g.fillStyle = "#9c9384";
     g.fillRect(0, 0, 256, 256);
@@ -158,7 +158,7 @@ export function waysideStoneMap() {
 }
 
 /** Rough stone geometry: a box or ball with its corners knocked about. */
-function roughStone(w: number, h: number, d: number, r: () => number, round = false) {
+export function roughStone(w: number, h: number, d: number, r: () => number, round = false) {
   const geo = round ? new THREE.IcosahedronGeometry(0.5, 1) : new THREE.BoxGeometry(1, 1, 1, 2, 2, 2);
   const p = geo.getAttribute("position");
   for (let i = 0; i < p.count; i++) {
