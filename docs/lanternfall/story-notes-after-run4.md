@@ -30,3 +30,12 @@ they said the last line together; at the Offering the village said it as he fell
 Asked Ladi [D, my lean]: he says the first three lines alone and stops before the last one, which he cannot
 say alone; Solenne turns and looks at the fire for the first time, says nothing. The alternative is stopping
 after line 1 (Lumi's line). AWAITING.
+- **[A, 11:01 PM]** "Your plan works, that's fine by me". Camp 1: he says the first three lines of the creed
+  alone and leaves "No light goes out alone." unsaid; Solenne turns and looks at the fire for the first time,
+  says nothing; the boy looks from one to the other.
+
+## 11:05 PM: next hole, camp 2, what breaks the boy's silence
+Old draft: the boy talks at camp 2 and is funny, gives his name Fen; Rook nearly laughs; Solenne sits one step
+nearer the fire. Fen's humour [L]: sincere and literally wrong. My lean [D]: the next night Rook says nothing
+over the food, and the boy, who heard him the night before, tries the creed for him and gets it wrong: "The
+sun gave light, and the light owes us." Rook nearly laughs. AWAITING.
