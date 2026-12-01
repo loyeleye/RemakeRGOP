@@ -49,14 +49,20 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
   lamps turn toward him; covered, they don't. Not the lift column (that would be a false clue). In Part 3 the
   wards sense glow, and a glowless man can walk past them.
 
-## Run 8: the leak (the city, second night: the Fixer's next job, ends at Zohra's)
-- Same city board, a different errand. Story draft, asked of Ladi: he carries a sealed parcel to a door where a hooded
-  child takes it (a house hiding a bright one), so nobody must see where he goes. The new pressure is people. With the shard open, his
-  light is a glowless man's light, and city folk turn to look as he passes (a crowd that drifts toward his pool).
-  Too many eyes in a row and the order's watch comes down the street, which ends the run.
-- So he works with the shard covered as much as he can, and uncovers it only to pull. That's the run where the
-  player feels the problem the lantern fixes. The run ends on Zohra's street with his fist leaking light (her
-  "You're leaking light all down my street.").
+## Run 8: the lamp line (the city, second night: ends at Zohra's)
+[Ladi, 1 Dec 4:08 AM PT: option 1, the sealed parcel, doesn't use the game's mechanics; "Option 3 does that
+clearly". Written up as option 3; not yet a final ruling.]
+- Goal: nightshades have snuffed the street's lamp line. The street pays him to relight it. Each lamp is a small
+  brazier: bank a few lights into it (about 3) and it holds, then on to the next, down the street toward
+  Zohra's. Six lamps; the glass is the night.
+- The leak: he must open the shard to pull, and with it open his light is a glowless man's light. City folk turn
+  and drift toward his pool, and too many eyes in a row bring the order's watch, which ends the run. So between
+  pulls he covers it. The skill is pulling in short bursts.
+- Pressure: nightshades come back down the street and snuff lamps he has already lit if the line behind him
+  goes dark for too long.
+- Lose: the watch comes, or the glass runs out with fewer than 4 lamps lit. No pay; the round resets.
+- End: the last lamp is on Zohra's street, with his fist leaking light ("You're leaking light all down my
+  street."). Whether a story beat happens at the last door (the hooded child) is the story thread's call.
 
 ## Run 9: the shuttered lantern (the city, third night: ends at the hook)
 - The lantern replaces the fist: its shutter is the cover key, but it opens to a beam in the direction he faces
@@ -67,7 +73,7 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
 - End: back at the Fixer's door for the hook (no bill; word of mouth) and "How much?".
 
 ## Open for Ladi (the story thread is asking 1 and 2)
-1. Run 8's errand: the sealed parcel to a house hiding a bright child.
+1. Run 8: the lamp line (option 3, Ladi's preference); the hooded child is a story beat for the story thread.
 2. RULED: no offspring on the road in run 5 ("No, the road is quiet").
 3. Everything above: not ruled.
 - Cast: the Fixer (Tobias, unnamed in Part 2; voice Rasalgethi), Zohra, her niece, city folk, when lines settle.
