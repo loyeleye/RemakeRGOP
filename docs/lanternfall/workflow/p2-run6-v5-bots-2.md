@@ -42,3 +42,10 @@ left at the win is still about 11. Not tuned.
 ## Rerun at e4a9334 (its eye starts 6 tiles from its edge, catch still 8) [L 2:22 PM]
 Same numbers as 409f54f in every set. These bots never open the shard in front of it (they stay covered until behind
 it), so the earlier start never fires for them; a luring bot would be needed to measure the change. Not tuned.
+
+## The leap, at 724676d (spin 5, tell 2, ticks 3, land 1.5) [L 2:35 PM]
+Striker sets: unchanged from 409f54f (clear first 38/40). They stay covered until behind it, so it never turns after
+him and never leaps. A new circling bot (bots/zz-juke.test.ts) keeps the shard open and runs round it toward its back:
+at 4 tiles from its centre it wins 4/40 with the leap and 5/40 without; at 5.5 tiles, 0/40 either way. The eye's sweep
+catches it first (0.1 leaps a round). So the bots can't reproduce Ladi's juke; the cheap answer to everything is
+"stay covered until behind it", and covering also calls the leap off. Not tuned; a play question for Ladi.
