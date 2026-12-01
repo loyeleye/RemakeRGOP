@@ -44,3 +44,24 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
     is still alive? Crazy..." and the lines now use them word for word.
 17. The bible's cage runs had Rook unable to move, pulling wisps to draw the offspring's gaze off the children.
     I kept that run and moved it to after he opens the cage: pinned in the strong room with them. All right?
+
+## From the gameplay thread's Part 3 run plan (5:00 AM; their files on claude/project-thread-ipepw4)
+18. Card 5's last image: Rook now takes his lantern off the cage himself in the cage run (he can't pull without
+    it), so she can't throw it to him. My draft instead: she looks at the shard through the open shutter, shuts it
+    with one finger, and leaves it on his hip. Her "Run with that and I'll know where you are." from Part 2 already
+    explains why.
+19. Beat 3 becomes a walk (he's bound, so no pulling). Gameplay's ward lesson: a hidden child slips her hood to
+    play with a wisp, the ward lamp turns, and her mother covers her in time. My note: put it in the poor quarter
+    at the walls' edge on the way to the unit's house, not in the bright district, where nobody needs to hide a
+    child. That also plants cards 4 and 6.
+20. Beat 2's jobs: the critic's idea is that the Fixer's price for arranging the sale is clearing his streets of
+    offspring that climb out of a nest at night. I like it. I'd drop "Rook picks the nest to test Solenne's claim";
+    he already knows they can't see him from Part 2's run 4.
+21. Run 5's clock: searchers sweep the street and each sweep that reaches the hiding doorway takes a child; that
+    number goes up the lift in card 6. My note: the bible has the mob run, so the searchers should be the main
+    unit's guards from the lift's foot, who are the ones sending children up.
+22. Do nightshades hunt anyone but Rook? Your rule is that they hunt Rook in the dark, and the cook says "They want
+    whoever's got no light in him." My lean: a hood muffles a child's glow without emptying it, so nightshades
+    stay on Rook only. Not ruled.
+23. Gameplay put one structural choice to you: three runs on the cage night instead of the bible's five. The story
+    works either way as long as the cage run and leading the children out both stay.
