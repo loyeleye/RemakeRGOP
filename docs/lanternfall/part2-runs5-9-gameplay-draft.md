@@ -18,11 +18,11 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
   light it (about 12) before the glass runs out (about 120 s).
 - Pressure: the dark closes in from the road edges over time (the board's lit area shrinks), and nightshades
   stand at its edge as in run 1. A light dropped in the dark is gone.
-- The shard: he must pull with it open, but open it draws the one offspring that trails them (it arrives at
-  about 60 s and circles). Covering it makes it lose him, and he loses his pull. The skill is choosing when.
+- No offspring on the road [Ladi, 1 Dec 4:05 AM PT card: "No, the road is quiet"]. The danger is the dark and the
+  nightshades only. The shard is open the whole run (he needs it to pull); the cover key is first needed in run 6.
 - Fen and Solenne sit at the brazier and do nothing to help (Solenne by choice). Fen points at lights but says
   nothing: he doesn't speak until camp 2 (story thread). Gasps and breaths are fine.
-- Lose: the glass runs out, or the offspring takes his light. The fire stays dead and the round resets.
+- Lose: the glass runs out, or the nightshades take his light. The fire stays dead and the round resets.
 
 ## Run 6: the second wayside fire (day 2, ends in camp 2)
 - Same goal, harder ground: a ruined culvert with water (the water rule: only a water light carries over water,
@@ -68,7 +68,7 @@ Maps are the maps thread's call. Numbers are starting guesses to be measured wit
 
 ## Open for Ladi (the story thread is asking 1 and 2)
 1. Run 8's errand: the sealed parcel to a house hiding a bright child.
-2. The offspring trailing them on the road in run 5 (new story fact).
+2. RULED: no offspring on the road in run 5 ("No, the road is quiet").
 3. Everything above: not ruled.
 - Cast: the Fixer (Tobias, unnamed in Part 2; voice Rasalgethi), Zohra, her niece, city folk, when lines settle.
 
