@@ -60,3 +60,10 @@ Ladi: "Why isn't Solenne helping this time? The player will naturally ask." Then
 stills." Two stills at the tell [S draft], then back to the map: (1) her gloved hand pulls Fen's hood down while she
 looks back up the road; (2) the yard's glow on the horizon with the other offspring turning toward the road (if she
 lit up, that one would come). No lines. Sent to the cutscene and build threads.
+
+## She moves first [S, Ladi 11:53 and 11:56 AM in the story thread]
+Ladi: "This does make Solenne seem less powerful but that's forgivable since she shows up again in part 3. What do you
+think?" Then: "If you can pull it off and communicate all that through gameplay yes." So her hiding reads as
+experience: on a calm board she stands with no visible cause (camera nudge, Rook's head turns), gloves, takes Fen's
+wrist (he drops his light); the two stills (first round only); then the tell about 5 ticks later, the sound, and it
+comes in and turns to the hide. On every retry she stands at the same moment, so she is the player's early warning.
