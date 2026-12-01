@@ -74,11 +74,13 @@ x east, y south, the Fixer's door at (0, -3). Each run closes its part off with 
   lamps 5 and 6), and three east that dog-leg and run on off the board into the city, so a thief's approach is hidden until
   the last few tiles. Beat 6 plays at Zohra's door; Solenne has come up the line to meet him there (my pick, so there's no
   walk back), or the beat cuts to the Fixer's door as written.
-- **Run 9, the warehouse alleys (competence).** The Fixer's warehouse yard, west, with its brazier, and five long straight
-  alleys 1 wide off it, each closed at its mouth by a low barricade of the Fixer's crates: nobody walks past it, but sight
-  and the beam carry over (the engine's rock tile). Every light lies 6 to 8 from where Rook stands in the yard at a mouth:
-  inside the beam's 8, and out of a 4-tile pool from every tile he can walk to (the path script checks both). So the board
-  can only be played with the new tool (G8). The alleys run on dark past the lights, for the nightshades.
+- **Run 9, the warehouse alleys (competence), to runs v3.** The Fixer's warehouse yard, west, with its brazier and a bell
+  tower at its corner (the buyers come at its bell). Three alleys turn away from the yard, west, north and east, each leg
+  straight and no longer than the beam's 8, so a light brought home stops at every corner and is pulled again from there:
+  the job is a route in an order. Off the routes' far corners, five side alleys are barred by low crate barricades with
+  gaps (the engine's well tile: nobody walks past, but wisps, sight and reach pass, so the beam needs no new rule). The
+  lights lie 6 to 8 behind them: inside the beam, and out of a 4-tile pool from every tile he can walk to. The path script
+  checks every leg is straight, within 8 and open, and every light is in the beam from its route tile.
 - **Between runs:** the gate (end of run 7) cuts to the Fixer's door for the coin and the gate talk, and run 9 cuts to it for
   the hook, so there are no long walks back.
 - **Light spots** are where lights appear; a banked light comes back at its spot after a pause, as in the built runs, so the
@@ -95,11 +97,10 @@ x east, y south, the Fixer's door at (0, -3). Each run closes its part off with 
 - Numbers are the gameplay thread's to set by sims and play (dusk speed, banks, the curfew glass, the cart's speed).
 
 ## Open (for the gameplay thread unless marked)
-1. Run 5: dusk read as the dark coming in from the board's sides toward the road and the brazier. Runs v2 says "from the
-   road's edges"; I read that as the edges of the lit ground, not the road's own kerbs.
-2. Run 6: which exit the offspring uses (one fixed, or one each round).
-3. Run 5: a wisp about to sleep needs a tell (a flicker for a few ticks is the critic's suggestion), and whether a wisp
-   being pulled through ground the dark has taken falls asleep in flight.
-4. Story thread: what is "wreck" about the wreck city (a fallen sky wreck it's built in, or just ruin)? It decides the 3D pass.
+Answered by the gameplay thread (drafts), now in the data: dusk comes in from the sides and the road goes dark last; a
+resting wisp dims and pulses for 3 ticks before it sleeps, and a pulled one stays lit in flight; run 6's exit is random
+each round with a sound first; run 7's gate lamps are plain lamps and its bell rings on the last stretch; run 9's
+barricades are well tiles; light counts wait for bot runs on a build.
+1. Story thread: what is "wreck" about the wreck city (a fallen sky wreck it's built in, or just ruin)? It decides the 3D pass.
 
 The record of the checks is `p2-boards-critic-round-1.md`.

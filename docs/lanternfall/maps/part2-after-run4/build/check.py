@@ -80,7 +80,7 @@ for k, p in C['camp2']['seats'].items():
 # ---------------- the city
 K = json.load(open('wreck-city.json')); rep.append('\n## The wreck city (arrival, runs 7 to 9)')
 gk = rows_get(K['rows'], K['frame']['x0'], K['frame']['y0'])
-walkk = lambda c: c in '.:w'; solidk = lambda c: c in 'HWG#PLBdnK'
+walkk = lambda c: c in '.:w'; solidk = lambda c: c in 'HWG#PLBdnKT@'
 FULL = flood(gk, (-26, 13), walkk)
 ok((2, -2) in FULL, 'the arrival road reaches the Fixer\'s door')
 for p in K['arrival']['path'] + K['arrival']['fenRuns']: ok(rt(p) in FULL, 'arrival point %s walkable' % (p,))
@@ -123,13 +123,18 @@ for p in K['run8']['idleDoors']: ok(tuple(p['stand']) in areas['run8'], 'run 8: 
 for t in K['run8']['thievesEnter']: ok(tuple(t) in A, 'run 8: thieves\' entry %s is open ground on the board\'s east edge' % (t,))
 for s in K['shops']: ok(rt(s['stand']) in A, 'run 8: shop door %s has its keeper\'s stand on the line' % (s['door'],))
 A = areas['run9']
-yard = [t for t in A if -26 <= t[0] <= -18 and -24 <= t[1] <= -16]
-for l in K['run9']['lights']:
-    t = tuple(l['at']); m = K['run9']['mouths'][l['alley']]
-    stand = tuple(K['run9']['stands'][l['alley']]); ok(stand in A, 'run 9: the yard stand for %s is open yard ground' % l['alley'])
-    d = math.dist(stand, t)
-    ok(4 < d <= 8 and sees(gk, stand, t, solidk), 'run 9: light %s (%s) is %.0f from the yard at the alley\'s mouth, in the beam (5 to 8) and past the old pool' % (l['at'], l['alley'], d))
-    ok(min(cheb(y, t) for y in A) > 4, 'run 9: light %s is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)' % (l['at'],))
+R9 = K['run9']
+for k, pts in R9['routes'].items():
+    for p, q in zip(pts, pts[1:]):
+        ok(p[0] == q[0] or p[1] == q[1], 'run 9: %s route leg %s to %s is straight' % (k, p, q))
+        ok(cheb(p, q) <= 8, 'run 9: %s route leg %s to %s is within the beam (%d)' % (k, p, q, cheb(p, q)))
+        ok(all(t in A for t in [(p[0] + (q[0] - p[0]) * i // max(cheb(p, q), 1), p[1] + (q[1] - p[1]) * i // max(cheb(p, q), 1)) for i in range(cheb(p, q) + 1)]), 'run 9: %s route leg %s to %s is open to walk' % (k, p, q))
+for l in R9['lights']:
+    t, st = tuple(l['at']), tuple(l['stand'])
+    see = lambda c: c in 'HWG#PLBdnKT'
+    ok(st in A and cheb(st, t) <= 8 and sees(gk, st, t, see), 'run 9: light %s is in the beam (%d) from route tile %s, over its barricade' % (l['at'], cheb(st, t), l['stand']))
+    ok(min(cheb(y, t) for y in A) > 4, 'run 9: light %s is out of a 4-tile pool from every tile he can walk to' % (l['at'],))
+for k, b in R9['bars'].items(): ok(gk(*b['barricade']) == '@' and tuple(b['barricade']) not in A, 'run 9: barricade %s blocks walking' % k)
 open(OUT + 'check-report.md', 'w').write('# Path script report (check.py)\n\n%d checks, %d failed.\n' % (sum(1 for r in rep if r[:4] in ('PASS', 'FAIL')), len(fails)) + '\n'.join(('- ' + r) if not r.startswith('\n') else r for r in rep) + '\n')
 print('\n'.join(r for r in rep if not r.startswith('PASS')))
 print(len(fails), 'failed')

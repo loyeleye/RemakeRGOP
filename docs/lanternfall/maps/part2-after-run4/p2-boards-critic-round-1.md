@@ -43,3 +43,10 @@ passes miss" was right for exit A and run 9 and is why both checks are stricter 
    and each run closes off its own ground with its own look. A card went to Ladi.
 2. Closed by me, reopenable: the wayside board is lopsided on purpose (the far band is east, behind the waystation, away from
    the road); run 8's last lamp round the corner as a reveal.
+
+## After the round: the gameplay thread's answers and runs v3 (4:10 PM UTC)
+- Run 9 changed in runs v3 to a route through turning alleys, with a bell as the clock. Rebuilt: three turning routes with
+  legs of at most 8, five barred side alleys, lights 6 to 8 behind well-tile barricades, a bell tower. The path script
+  caught two lights within 4 of the east route on the first try; the north side alleys were turned to fix it.
+- Runs 5, 6 and 7 took the gameplay thread's tells and rules into their data (dusk, sleep tell, random exit with a sound,
+  plain gate lamps and the bell).

@@ -6,7 +6,7 @@ OUT = '/mnt/project-files/sogni/lanternfall/production/places/part2-after-run4/s
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 14); FS = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 13); FT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
 COL = {'.': (226, 214, 186), ',': (150, 140, 110), '"': (120, 150, 90), '~': (70, 120, 170), 'a': (178, 160, 130), 'B': (230, 140, 50), 'S': (110, 96, 80), 'r': (125, 110, 92), 'm': (90, 90, 100),
        'o': (110, 96, 80), 'E': (95, 85, 72), '#': (60, 52, 46), 'g': (40, 40, 50), 'w': (255, 248, 170), 'H': (88, 80, 92), 'W': (40, 34, 44), 'G': (190, 160, 70), 'P': (255, 200, 90), 'L': (255, 170, 60),
-       ':': (120, 110, 120), 'd': (150, 70, 50), 'n': (110, 150, 180), 'K': (255, 120, 40)}
+       ':': (120, 110, 120), 'd': (150, 70, 50), 'n': (110, 150, 180), 'K': (255, 120, 40), '@': (160, 110, 60), 'T': (200, 180, 120)}
 def wrap(d, txt, w):
     words = txt.split(); line = ''; out = []
     for x in words:
@@ -81,7 +81,7 @@ marks = [(Kd['arrival']['path'], GR, 'arrival: the road from the south-west, up 
          (Kd['features']['liftColumn']['at'], (190, 150, 30), 'the small gate and, behind the wall, the lift\'s lit column (run 7 ends here)', 'pt'),
          ([27.5, -4], BL, 'run 8: the lamp line, six lamps up a straight shop street', 'pt'), (Kd['run8']['end']['zohra'], BL, 'Zohra\'s door at the head of the line; the niece\'s window beside it', 'pt'),
          ([38, -8], RD, 'run 8: cross alleys where thieves come from (the east ones run on into the city)', 'pt'),
-         (Kd['run9']['brazier'], GR, 'run 9: the Fixer\'s warehouse yard and brazier; five long alleys barred at the mouth by crates; only the beam reaches over', 'pt')]
+         (Kd['run9']['brazier'], GR, 'run 9: the Fixer\'s warehouse yard and brazier; three turning alleys, legs no longer than the beam; lights behind crate barricades; the bell tower', 'pt')]
 plan(Kd, 9, 'The wreck city: one map for the arrival and runs 7 to 9', marks,
      ['Tints: orange run 7\'s ground, blue run 8\'s, green run 9\'s (each run closes its streets with shutters, carts and the Fixer\'s people).',
       'Dark grey: buildings. Black band: the order\'s wall; the lift stands behind it.'], 'wreck-city-plan-1.png', tint=tint, side=460)

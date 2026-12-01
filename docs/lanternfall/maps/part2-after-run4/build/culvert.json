@@ -523,7 +523,7 @@
    -7.5
   ],
   "solenneNote": "she sits at the brazier's south-east rim and doesn't help, until it reaches the boy",
-  "offspring": "comes in by exit A or exit B (the gameplay thread's pick, or one each round). By A it is on the boy's ground at once; by B it has to come over the arch, and so does Rook on his way back",
+  "offspring": "comes in by exit A or exit B, one picked at random each round, with a sound at that exit a few ticks before it arrives (gameplay thread, draft). By A it is on the boy's ground at once; by B it has to come over the arch, and so does Rook on his way back",
   "nightshades": {
    "zones": [
     {

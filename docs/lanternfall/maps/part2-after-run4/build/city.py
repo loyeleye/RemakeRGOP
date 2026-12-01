@@ -41,15 +41,22 @@ for p in idle8: G.set(*p['door'], 'd')   # the east alleys run on off the board,
 G.rect(-26, -18, -24, -16, '.')                   # the warehouse yard
 G.rect(-23, -21, -15, -3, '.')                    # the yard lane from the Fixer's street
 G.rect(-23, -21, -21, -19, 'B')                   # the warehouse brazier (3 by 3)
-alleys9 = {'west1': ((-42, -27), (-21, -21)), 'west2': ((-40, -27), (-17, -17)), 'north1': ((-25, -25), (-40, -25)), 'north2': ((-19, -19), (-38, -25)), 'east1': ((-17, -6), (-23, -23))}
-for k, ((xa, xb), (ya, yb)) in alleys9.items(): G.rect(xa, xb, ya, yb, ':')
-mouths9 = {'west1': (-27, -21), 'west2': (-27, -17), 'north1': (-25, -25), 'north2': (-19, -25), 'east1': (-17, -23)}
-dirs9 = {'west1': (-1, 0), 'west2': (-1, 0), 'north1': (0, -1), 'north2': (0, -1), 'east1': (1, 0)}
-for k9, m in mouths9.items(): G.set(*m, 'o')
+# run 9 (runs v3): three turning alleys from the yard, each leg at most 8 (the beam's reach), so a light brought home
+# stops at every corner and is pulled again from there. Off each route's far corners, side alleys barred by low crate
+# barricades (the engine's well tile: no walking; wisps, sight and reach pass), with the lights 6 to 8 behind them.
+routes9 = {'west': [(-26, -20), (-34, -20), (-34, -28), (-42, -28)], 'north': [(-20, -24), (-20, -32), (-28, -32), (-28, -40)], 'east': [(-18, -22), (-10, -22), (-10, -29)]}
+for k, pts in routes9.items():
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]): G.rect(ax, bx, ay, by, ':')
+    G.set(*pts[0], '.')
+bars9 = {'west-far': {'from': (-42, -28), 'dir': (0, -1)}, 'west-corner': {'from': (-34, -20), 'dir': (0, 1)},
+         'north-far': {'from': (-28, -40), 'dir': (-1, 0)}, 'north-corner': {'from': (-20, -32), 'dir': (0, -1)}, 'east-far': {'from': (-10, -29), 'dir': (0, -1)}}
 lights9 = []
-for k, depths in {'west1': [5, 7], 'west2': [5, 7], 'north1': [5, 7], 'north2': [5, 7], 'east1': [5, 7]}.items():
-    for d in depths:
-        m, (dx, dy) = mouths9[k], dirs9[k]; lights9.append({'alley': k, 'at': [m[0] + dx * d, m[1] + dy * d], 'depth': d})
+for k, b in bars9.items():
+    (fx, fy), (dx, dy) = b['from'], b['dir']; b['barricade'] = [fx + dx, fy + dy]
+    G.set(fx + dx, fy + dy, '@')
+    for d in range(2, 10): G.set(fx + dx * d, fy + dy * d, ':')
+    for d in (6, 8): lights9.append({'alley': k, 'at': [fx + dx * d, fy + dy * d], 'depth': d, 'stand': [fx, fy]})
+G.set(-27, -25, 'T')                              # the bell tower at the yard's north-west corner: the buyers come at its bell
 # --- doors (building faces; a door's stand tile is the street tile in front of it)
 doors = {
  'fixer': {'at': [2, -3], 'stand': [2, -2], 'note': 'the Fixer\'s door, north side of his street, right beside the foot of the wall lane (the cart waits in the lane\'s mouth, 2 from it)'},
@@ -95,7 +102,7 @@ out = {
  'about': 'The wreck city below the order\'s wall (Arc 1 Part 2): one walkable map for the arrival (beat 4), runs 7, 8 and 9, and the after-run beats at the gate, Zohra\'s door and the Fixer\'s door. Maps thread, 1 Dec 2026, following the gameplay thread\'s suggestion of one map. DRAFT, nothing seen by Ladi. x east, y south; the Fixer\'s door at (0, -3).',
  'frame': {'x0': X0, 'x1': X1, 'y0': Y0, 'y1': Y1},
  'legend': {'.': 'a street: walkable', ':': 'an alley, 2 wide (run 9\'s are 1 wide): walkable, dark', 'H': 'a building, solid', 'W': 'the order\'s wall, solid', 'G': 'the small gate, solid (opens a crack in the run 7 end only)',
-            '#': 'not on this board (inside the walls, or the city running on)', 'P': 'a street lamp on the wall lane (run 7), solid', 'K': 'one of the gate\'s two lamps on the wall: lit from the start of run 7, they dim as the curfew glass runs and go out when the gate shuts', 'o': 'a low barricade of the Fixer\'s crates across an alley\'s mouth (run 9): nobody walks past it, but sight and the beam carry over (the engine\'s rock tile)', 'L': 'a lamp on the lamp line (run 8): a small brazier on a post, solid',
+            '#': 'not on this board (inside the walls, or the city running on)', 'P': 'a street lamp on the wall lane (run 7), solid', 'K': 'one of the gate\'s two plain lamps on the wall (not wards): lit from the start of run 7, they dim as the curfew glass runs and go out when the gate shuts; the gate\'s bell rings on the last stretch', '@': 'a low crate barricade with gaps across a side alley (run 9): the engine\'s well tile, so nobody walks past it but wisps, sight and reach pass', 'T': 'the warehouse\'s bell tower (run 9\'s clock), solid', 'L': 'a lamp on the lamp line (run 8): a small brazier on a post, solid',
             'B': 'the Fixer\'s warehouse brazier (run 9), solid', 'd': 'a door in a building face, solid', 'n': 'Zohra\'s shutter window, solid', 'w': 'a wisp\'s spot (walkable)'},
  'rows': rows,
  'features': {'liftColumn': {'at': [5, -50], 'note': 'the lift\'s lit column rising into the cloud beyond the wall, straight up from behind the gate. Seen from everywhere on the wall lane and down the Fixer\'s street at its foot (the lane\'s line points at it)'}},
@@ -110,8 +117,8 @@ out = {
           'closed': 'run7'},
  'run8': {'feeling': 'unnerving: every friendly face could be the next thief', 'start': {'rook': [27.5, -3]}, 'lamps': lamps8, 'alleys': [list(map(list, a)) for a in alleys8], 'wisps': w8,
           'thievesFrom': 'the three east cross alleys\' far ends, which run on off the board into the city', 'thievesEnter': [[45, -12], [45, -11], [45, -24], [45, -23], [45, -30], [45, -29]], 'idleDoors': idle8, 'idleNote': 'two doorways among the shops that are not shops (a stair door, a lodging): passers-by and, now and then, a thief stand idle there, so where someone stands never tells the player who is safe; only the tell does. The east alleys dog-leg, so a thief\'s approach is hidden until the last few tiles', 'end': {'rook': [38, -40], 'zohra': doors['zohra']['stand'], 'niece': [41, -41], 'solenne': [36, -39], 'note': 'beat 6 plays at Zohra\'s door. Solenne\'s look at the new lantern: either she has come up the line to meet him here (my pick, so no walk back), or cut to the Fixer\'s door as the beats have it'}, 'closed': 'run8'},
- 'run9': {'feeling': 'competence', 'start': {'rook': [-22, -17]}, 'brazier': [-22, -20], 'alleys': {k: list(map(list, v)) for k, v in alleys9.items()}, 'mouths': mouths9, 'stands': {k: [m[0] - dirs9[k][0], m[1] - dirs9[k][1]] for k, m in mouths9.items()}, 'lights': lights9,
-          'beam': {'reach': 8, 'pool': 4, 'note': 'lights lie 5 to 8 from where he stands in the yard at each alley\'s mouth: past the old 4-tile pool, inside the beam\'s 8'}, 'closed': 'run9',
+ 'run9': {'feeling': 'competence', 'start': {'rook': [-22, -17]}, 'brazier': [-22, -20], 'routes': {k: [list(p) for p in v] for k, v in routes9.items()}, 'bars': {k: {'from': list(b['from']), 'barricade': b['barricade']} for k, b in bars9.items()}, 'lights': lights9, 'bellTower': [-27, -25],
+          'beam': {'reach': 8, 'pool': 4, 'note': 'each light lies 6 to 8 behind a barricade, from the route tile at its mouth: only the beam reaches it. Brought home, it stops at each of the route\'s corners (legs are at most 8, all straight) and is pulled again from there, so the job is a route in an order'}, 'closed': 'run9',
           'end': {'cutTo': [2, -2], 'note': 'cut to the Fixer\'s door for the hook (no walk back)'}},
  'closed': closed,
 }

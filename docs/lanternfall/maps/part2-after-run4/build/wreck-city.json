@@ -14,8 +14,9 @@
   "G": "the small gate, solid (opens a crack in the run 7 end only)",
   "#": "not on this board (inside the walls, or the city running on)",
   "P": "a street lamp on the wall lane (run 7), solid",
-  "K": "one of the gate's two lamps on the wall: lit from the start of run 7, they dim as the curfew glass runs and go out when the gate shuts",
-  "o": "a low barricade of the Fixer's crates across an alley's mouth (run 9): nobody walks past it, but sight and the beam carry over (the engine's rock tile)",
+  "K": "one of the gate's two plain lamps on the wall (not wards): lit from the start of run 7, they dim as the curfew glass runs and go out when the gate shuts; the gate's bell rings on the last stretch",
+  "@": "a low crate barricade with gaps across a side alley (run 9): the engine's well tile, so nobody walks past it but wisps, sight and reach pass",
+  "T": "the warehouse's bell tower (run 9's clock), solid",
   "L": "a lamp on the lamp line (run 8): a small brazier on a post, solid",
   "B": "the Fixer's warehouse brazier (run 9), solid",
   "d": "a door in a building face, solid",
@@ -34,37 +35,37 @@
   "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.............HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.............HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.............HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.............HHHHHHHHHHHHHHHHHHHHHHHdHHHLHdnHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH.................HHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHHHHHHHHHHHHHHHHHH:w::wP....HHHHHHHHHHHH:w:w:::.................HHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHH::::::....HHHHHHHHHHHH:::::::.................HHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHH....::w::w:HHHHHHHHHHHH.................HHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHH....:::::::HHHHHHHHHHHH....LHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHH....dHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHH..........HHHHHHHHHHHHd....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHH..........PHHHHHHHHHHHH....:::::::HHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHwHHHHHwHHHHHHHHHHHHHHHHHHHHH..........HHHHHHHHHHHHH....:::::::HHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHH..........HHHHHHHHHHHHH....dHHHH:wHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHwHHHHHwHHHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHH....HHHHH::::::::w::#",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHHHHHHHH....::w::w:HHHHHd....HHHHH:::::w:::::#",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHHHHHHHP....:::::::HHHHHH....LHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHH:w:w:....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHH:HHHHH:HHHHHHHHHHHHHHHHHHHHHHHHHHH....dHHHHHHH:::::....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHoHHdHHoHHHHHHHHHHHHHHHHHHHH:w::w::....HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHH.........HHHHHHHHHHHHHHHHHHH:::::::....::w::w:HHHHHd....HHHHH::::::::w::#",
-  "HHHHHHHHHHHHHHHHHHHH.........o::::w:w::::HHHHHHHHHHHHHH....:::::::HHHHHH....HHHHH:::::w:::::#",
-  "HHHHHHHHHHHHHHHHHHHH.........HHHHHHHHHHHHHHHHHHHHHHHHHH....PHHHHHHHHHHHH....HHHHH:wHHHHHHHHHH",
-  "HHHH::::::::w:w::::o...BBB...HHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHL....:::::::HHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHH...BBB...HHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHH....:::::::HHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHH...BBB...HHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHH.........HHHHHHHHHHHHHHHHHHHH..........HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHH::::::w:w::::o.........HHHHHHHHHHHHHHHHHHHH....P.....HHHHHHHHHHHHH....dHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHH.........HHHHHHHHHHHHHHHHHHHH..........HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH..........HHHHHHHH:w:w:....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHH:::::....LHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHd....HHHHHHHHHHHHHHHHHHH....HHHHH::::::::w::#",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....::w::w:HHHHHHHHHHHH....HHHHH:::::w:::::#",
+  "HHHHHHHHHHHHHHHHHHHHHHHHHH:HHHHHHHHHHHHHHHHH.............HHHHHHHHHHHHHHHHHHHHHHHdHHHLHdnHHHHH",
+  "HHHHHHHHH:w:w::::@:HHHHHHHwHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH.................HHHH",
+  "HHHHHHHHHHHHHHHHHH:HHHHHHH:HHHHHHHHHHHHHHHH:w::wP....HHHHHHHHHHHH:w:w:::.................HHHH",
+  "HHHHHHHHHHHHHHHHHH:HHHHHHHwHHHHHHHHH:HHHHHH::::::....HHHHHHHHHHHH:::::::.................HHHH",
+  "HHHH:HHHHHHHHHHHHH:HHHHHHH:HHHHHHHHHwHHHHHHHHHHHH....::w::w:HHHHHHHHHHHH.................HHHH",
+  "HHHHwHHHHHHHHHHHHH:HHHHHHH:HHHHHHHHH:HHHHHHHHHHHH....:::::::HHHHHHHHHHHH....LHHHHHHHHHHHHHHHH",
+  "HHHH:HHHHHHHHHHHHH:HHHHHHH:HHHHHHHHHwHHHHHHHHHHHH....dHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHwHHHHHHHHHHHHH:HHHHHHH:HHHHHHHHH:HHHHHHHHHHHH..........HHHHHHHHHHHHd....HHHHHHHHHHHHHHHHH",
+  "HHHH:HHHHHHHHHHHHH:HHHHHHH@HHHHHHHHH:HHHHHHHHHHHH..........PHHHHHHHHHHHH....:::::::HHHHHHHHHH",
+  "HHHH:HHHHHHHHHHHHH:::::::::HHHHHHHHH:HHHHHHHHHHHH..........HHHHHHHHHHHHH....:::::::HHHHHHHHHH",
+  "HHHH:HHHHHHHHHHHHHHHHHHHHH:HHHHHHHHH:HHHHHHHHHHHH..........HHHHHHHHHHHHH....dHHHH:wHHHHHHHHHH",
+  "HHHH:HHHHHHHHHHHHHHHHHHHHH:HHHHHHHHH@HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHH....HHHHH::::::::w::#",
+  "HHHH@HHHHHHHHHHHHHHHHHHHHH:HHHHHHHHH:HHHHHHHHHHHHHHHHHH....::w::w:HHHHHd....HHHHH:::::w:::::#",
+  "HHHH:::::::::HHHHHHHHHHHHH:HHHHHHHHH:HHHHHHHHHHHHHHHHHP....:::::::HHHHHH....LHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHHHHHHHH:HHHHHHHHH:HHHHHHHHHHHHHHHHHH....HHHHHHHH:w:w:....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHHHHHHHH:HHHHHHHHH:HHHHHHHHHHHHHHHHHH....dHHHHHHH:::::....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHTHHHHdH:HHHHHHHHH:HHHHHHHHHHH:w::w::....HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHH.........HHHHHHH:HHHHHHHHHHH:::::::....::w::w:HHHHHd....HHHHH::::::::w::#",
+  "HHHHHHHHHHHH:HHHHHHH.........HHHHHHH:HHHHHHHHHHHHHHHHHH....:::::::HHHHHH....HHHHH:::::w:::::#",
+  "HHHHHHHHHHHH:HHHHHHH.........::::::::HHHHHHHHHHHHHHHHHH....PHHHHHHHHHHHH....HHHHH:wHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHH...BBB...HHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHL....:::::::HHHHHHHHHH",
+  "HHHHHHHHHHHH::::::::...BBB...HHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHH....:::::::HHHHHHHHHH",
+  "HHHHHHHHHHHH@HHHHHHH...BBB...HHHHHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHH.........HHHHHHHHHHHHHHHHHHHH..........HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHH.........HHHHHHHHHHHHHHHHHHHH....P.....HHHHHHHHHHHHH....dHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHH.........HHHHHHHHHHHHHHHHHHHH..........HHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH..........HHHHHHHH:w:w:....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHwHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHH:::::....LHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHH:HHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHwHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHd....HHHHHHHHHHHHHHHHHHH....HHHHH::::::::w::#",
+  "HHHHHHHHHHHH:HHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....::w::w:HHHHHHHHHHHH....HHHHH:::::w:::::#",
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....:::::::HHHHHHHHHHHd....HHHHH:wHHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHH:w::w::....HHHHHHHHHHHHHHHHHHH....:::::::HHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHH::::::P....HHHHHHHHHHHHHHHHHHH....:::::::HHHHHHHHHH",
@@ -754,188 +755,240 @@
    -22,
    -20
   ],
-  "alleys": {
-   "west1": [
+  "routes": {
+   "west": [
+    [
+     -26,
+     -20
+    ],
+    [
+     -34,
+     -20
+    ],
+    [
+     -34,
+     -28
+    ],
     [
      -42,
-     -27
-    ],
-    [
-     -21,
-     -21
+     -28
     ]
    ],
-   "west2": [
+   "north": [
     [
-     -40,
-     -27
+     -20,
+     -24
     ],
     [
-     -17,
-     -17
-    ]
-   ],
-   "north1": [
-    [
-     -25,
-     -25
+     -20,
+     -32
     ],
     [
-     -40,
-     -25
+     -28,
+     -32
+    ],
+    [
+     -28,
+     -40
     ]
    ],
-   "north2": [
+   "east": [
     [
-     -19,
+     -18,
+     -22
+    ],
+    [
+     -10,
+     -22
+    ],
+    [
+     -10,
+     -29
+    ]
+   ]
+  },
+  "bars": {
+   "west-far": {
+    "from": [
+     -42,
+     -28
+    ],
+    "barricade": [
+     -42,
+     -29
+    ]
+   },
+   "west-corner": {
+    "from": [
+     -34,
+     -20
+    ],
+    "barricade": [
+     -34,
      -19
-    ],
-    [
-     -38,
-     -25
     ]
-   ],
-   "east1": [
-    [
-     -17,
-     -6
+   },
+   "north-far": {
+    "from": [
+     -28,
+     -40
     ],
-    [
-     -23,
-     -23
+    "barricade": [
+     -29,
+     -40
     ]
-   ]
-  },
-  "mouths": {
-   "west1": [
-    -27,
-    -21
-   ],
-   "west2": [
-    -27,
-    -17
-   ],
-   "north1": [
-    -25,
-    -25
-   ],
-   "north2": [
-    -19,
-    -25
-   ],
-   "east1": [
-    -17,
-    -23
-   ]
-  },
-  "stands": {
-   "west1": [
-    -26,
-    -21
-   ],
-   "west2": [
-    -26,
-    -17
-   ],
-   "north1": [
-    -25,
-    -24
-   ],
-   "north2": [
-    -19,
-    -24
-   ],
-   "east1": [
-    -18,
-    -23
-   ]
+   },
+   "north-corner": {
+    "from": [
+     -20,
+     -32
+    ],
+    "barricade": [
+     -20,
+     -33
+    ]
+   },
+   "east-far": {
+    "from": [
+     -10,
+     -29
+    ],
+    "barricade": [
+     -10,
+     -30
+    ]
+   }
   },
   "lights": [
    {
-    "alley": "west1",
+    "alley": "west-far",
     "at": [
-     -32,
-     -21
+     -42,
+     -34
     ],
-    "depth": 5
+    "depth": 6,
+    "stand": [
+     -42,
+     -28
+    ]
    },
    {
-    "alley": "west1",
+    "alley": "west-far",
+    "at": [
+     -42,
+     -36
+    ],
+    "depth": 8,
+    "stand": [
+     -42,
+     -28
+    ]
+   },
+   {
+    "alley": "west-corner",
     "at": [
      -34,
-     -21
+     -14
     ],
-    "depth": 7
+    "depth": 6,
+    "stand": [
+     -34,
+     -20
+    ]
    },
    {
-    "alley": "west2",
-    "at": [
-     -32,
-     -17
-    ],
-    "depth": 5
-   },
-   {
-    "alley": "west2",
+    "alley": "west-corner",
     "at": [
      -34,
-     -17
+     -12
     ],
-    "depth": 7
+    "depth": 8,
+    "stand": [
+     -34,
+     -20
+    ]
    },
    {
-    "alley": "north1",
+    "alley": "north-far",
     "at": [
-     -25,
-     -30
+     -34,
+     -40
     ],
-    "depth": 5
+    "depth": 6,
+    "stand": [
+     -28,
+     -40
+    ]
    },
    {
-    "alley": "north1",
+    "alley": "north-far",
     "at": [
-     -25,
+     -36,
+     -40
+    ],
+    "depth": 8,
+    "stand": [
+     -28,
+     -40
+    ]
+   },
+   {
+    "alley": "north-corner",
+    "at": [
+     -20,
+     -38
+    ],
+    "depth": 6,
+    "stand": [
+     -20,
      -32
-    ],
-    "depth": 7
+    ]
    },
    {
-    "alley": "north2",
+    "alley": "north-corner",
     "at": [
-     -19,
-     -30
+     -20,
+     -40
     ],
-    "depth": 5
-   },
-   {
-    "alley": "north2",
-    "at": [
-     -19,
+    "depth": 8,
+    "stand": [
+     -20,
      -32
-    ],
-    "depth": 7
+    ]
    },
    {
-    "alley": "east1",
-    "at": [
-     -12,
-     -23
-    ],
-    "depth": 5
-   },
-   {
-    "alley": "east1",
+    "alley": "east-far",
     "at": [
      -10,
-     -23
+     -35
     ],
-    "depth": 7
+    "depth": 6,
+    "stand": [
+     -10,
+     -29
+    ]
+   },
+   {
+    "alley": "east-far",
+    "at": [
+     -10,
+     -37
+    ],
+    "depth": 8,
+    "stand": [
+     -10,
+     -29
+    ]
    }
+  ],
+  "bellTower": [
+   -27,
+   -25
   ],
   "beam": {
    "reach": 8,
    "pool": 4,
-   "note": "lights lie 5 to 8 from where he stands in the yard at each alley's mouth: past the old 4-tile pool, inside the beam's 8"
+   "note": "each light lies 6 to 8 behind a barricade, from the route tile at its mouth: only the beam reaches it. Brought home, it stops at each of the route's corners (legs are at most 8, all straight) and is pulled again from there, so the job is a route in an order"
   },
   "closed": "run9",
   "end": {

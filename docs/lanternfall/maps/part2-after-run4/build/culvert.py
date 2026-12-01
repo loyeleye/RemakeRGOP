@@ -84,7 +84,7 @@ out = {
          'note': 'Fen gathers from the reeds by the tunnel mouth and carries one lit light at a time to the brazier\'s west rim, slowly. His patch is the nearest ground to exit A, so the boy works where the dark comes in, and the player feels it'},
  'run6': {'rook': [7, -8], 'solenne': [8.4, -3.6], 'fen': [4, -7.5],
           'solenneNote': 'she sits at the brazier\'s south-east rim and doesn\'t help, until it reaches the boy',
-          'offspring': 'comes in by exit A or exit B (the gameplay thread\'s pick, or one each round). By A it is on the boy\'s ground at once; by B it has to come over the arch, and so does Rook on his way back',
+          'offspring': 'comes in by exit A or exit B, one picked at random each round, with a sound at that exit a few ticks before it arrives (gameplay thread, draft). By A it is on the boy\'s ground at once; by B it has to come over the arch, and so does Rook on his way back',
           'nightshades': {'zones': [{'name': 'exit A, the tunnel', 'tiles': [[-10, -17], [-4, -13]]}, {'name': 'exit B, the gully breach', 'tiles': [[9, 13], [13, 15]]}, {'name': 'the far bank\'s south-west corner', 'tiles': [[-17, 9], [-11, 14]]}], 'rule': 'they stand in these and wherever else is dark; never on lit ground (R1)'},
           'lose': 'it reaches Rook, or Fen (her save is the failure), or the glass runs out'},
  'camp2': {'light': 'the brazier lit, full; the exits dark',

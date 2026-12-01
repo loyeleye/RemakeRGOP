@@ -1,6 +1,6 @@
 # Path script report (check.py)
 
-196 checks, 0 failed.
+215 checks, 0 failed.
 
 ## The wayside fire (run 5, camp 1)
 - PASS Rook's start at the brazier's rim is walkable
@@ -120,7 +120,7 @@
 - PASS run7: its closures keep it apart from the other runs' ground
 - PASS run8: start [27.5, -3] walkable (432 tiles open in this run)
 - PASS run8: its closures keep it apart from the other runs' ground
-- PASS run9: start [-22, -17] walkable (111 tiles open in this run)
+- PASS run9: start [-22, -17] walkable (174 tiles open in this run)
 - PASS run9: its closures keep it apart from the other runs' ground
 - PASS run 7: every corner of the cart's path is open
 - PASS run 7: the lane is at least 4 wide all along the cart's path
@@ -177,33 +177,52 @@
 - PASS run 8: shop door [30, -31] has its keeper's stand on the line
 - PASS run 8: shop door [25, -34] has its keeper's stand on the line
 - PASS run 8: shop door [34, -41] has its keeper's stand on the line
-- PASS run 9: the yard stand for west1 is open yard ground
-- PASS run 9: light [-32, -21] (west1) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-32, -21] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for west1 is open yard ground
-- PASS run 9: light [-34, -21] (west1) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-34, -21] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for west2 is open yard ground
-- PASS run 9: light [-32, -17] (west2) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-32, -17] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for west2 is open yard ground
-- PASS run 9: light [-34, -17] (west2) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-34, -17] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for north1 is open yard ground
-- PASS run 9: light [-25, -30] (north1) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-25, -30] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for north1 is open yard ground
-- PASS run 9: light [-25, -32] (north1) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-25, -32] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for north2 is open yard ground
-- PASS run 9: light [-19, -30] (north2) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-19, -30] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for north2 is open yard ground
-- PASS run 9: light [-19, -32] (north2) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-19, -32] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for east1 is open yard ground
-- PASS run 9: light [-12, -23] (east1) is 6 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-12, -23] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
-- PASS run 9: the yard stand for east1 is open yard ground
-- PASS run 9: light [-10, -23] (east1) is 8 from the yard at the alley's mouth, in the beam (5 to 8) and past the old pool
-- PASS run 9: light [-10, -23] is out of a 4-tile pool from every tile Rook can walk to (the barricade keeps him out of the alley)
+- PASS run 9: west route leg [-26, -20] to [-34, -20] is straight
+- PASS run 9: west route leg [-26, -20] to [-34, -20] is within the beam (8)
+- PASS run 9: west route leg [-26, -20] to [-34, -20] is open to walk
+- PASS run 9: west route leg [-34, -20] to [-34, -28] is straight
+- PASS run 9: west route leg [-34, -20] to [-34, -28] is within the beam (8)
+- PASS run 9: west route leg [-34, -20] to [-34, -28] is open to walk
+- PASS run 9: west route leg [-34, -28] to [-42, -28] is straight
+- PASS run 9: west route leg [-34, -28] to [-42, -28] is within the beam (8)
+- PASS run 9: west route leg [-34, -28] to [-42, -28] is open to walk
+- PASS run 9: north route leg [-20, -24] to [-20, -32] is straight
+- PASS run 9: north route leg [-20, -24] to [-20, -32] is within the beam (8)
+- PASS run 9: north route leg [-20, -24] to [-20, -32] is open to walk
+- PASS run 9: north route leg [-20, -32] to [-28, -32] is straight
+- PASS run 9: north route leg [-20, -32] to [-28, -32] is within the beam (8)
+- PASS run 9: north route leg [-20, -32] to [-28, -32] is open to walk
+- PASS run 9: north route leg [-28, -32] to [-28, -40] is straight
+- PASS run 9: north route leg [-28, -32] to [-28, -40] is within the beam (8)
+- PASS run 9: north route leg [-28, -32] to [-28, -40] is open to walk
+- PASS run 9: east route leg [-18, -22] to [-10, -22] is straight
+- PASS run 9: east route leg [-18, -22] to [-10, -22] is within the beam (8)
+- PASS run 9: east route leg [-18, -22] to [-10, -22] is open to walk
+- PASS run 9: east route leg [-10, -22] to [-10, -29] is straight
+- PASS run 9: east route leg [-10, -22] to [-10, -29] is within the beam (7)
+- PASS run 9: east route leg [-10, -22] to [-10, -29] is open to walk
+- PASS run 9: light [-42, -34] is in the beam (6) from route tile [-42, -28], over its barricade
+- PASS run 9: light [-42, -34] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-42, -36] is in the beam (8) from route tile [-42, -28], over its barricade
+- PASS run 9: light [-42, -36] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-34, -14] is in the beam (6) from route tile [-34, -20], over its barricade
+- PASS run 9: light [-34, -14] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-34, -12] is in the beam (8) from route tile [-34, -20], over its barricade
+- PASS run 9: light [-34, -12] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-34, -40] is in the beam (6) from route tile [-28, -40], over its barricade
+- PASS run 9: light [-34, -40] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-36, -40] is in the beam (8) from route tile [-28, -40], over its barricade
+- PASS run 9: light [-36, -40] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-20, -38] is in the beam (6) from route tile [-20, -32], over its barricade
+- PASS run 9: light [-20, -38] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-20, -40] is in the beam (8) from route tile [-20, -32], over its barricade
+- PASS run 9: light [-20, -40] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-10, -35] is in the beam (6) from route tile [-10, -29], over its barricade
+- PASS run 9: light [-10, -35] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: light [-10, -37] is in the beam (8) from route tile [-10, -29], over its barricade
+- PASS run 9: light [-10, -37] is out of a 4-tile pool from every tile he can walk to
+- PASS run 9: barricade west-far blocks walking
+- PASS run 9: barricade west-corner blocks walking
+- PASS run 9: barricade north-far blocks walking
+- PASS run 9: barricade north-corner blocks walking
+- PASS run 9: barricade east-far blocks walking

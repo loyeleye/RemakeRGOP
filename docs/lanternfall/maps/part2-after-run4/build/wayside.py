@@ -28,7 +28,7 @@ for y in range(Y0 + 1, Y1, 2):
             G.set(x, y, 'r'); rubble.append([x, y])
 # dusk: the light holds longest on the pale road and the old paving; the dark comes in from the board's sides
 DUSK = {'startHalfWidth': 24, 'endHalfWidth': 3.5, 'ticks': 200, 'from': 'the road\'s centre line and the brazier: duskDist = min(|x - road centre|, distance to the brazier\'s centre - 1.5)',
-        'note': 'a tile is lit while its duskDist is under the half-width, which shrinks evenly from 24 to 3.5 over the glass (200 ticks, 120 s). At the end the road is lit 3.5 either side and the paving round the brazier 5 out. A wisp outside goes to sleep (invisible). Nightshades stand on the dusk edge and walk in with it.'}
+        'note': 'a tile is lit while its duskDist is under the half-width, which shrinks evenly from 24 to 3.5 over the glass (200 ticks, 120 s). At the end the road is lit 3.5 either side and the paving round the brazier 5 out. The road\'s line goes dark last, so the way stays readable. A wisp resting in the dark dims and pulses slower for 3 ticks, then sleeps (invisible); a wisp being pulled stays lit in flight and sleeps only after resting in the dark for 4 ticks (gameplay thread, draft). Nightshades stand on the dusk edge and walk in with it.'}
 def duskDist(x, y): return min(abs(x - cl(y)), math.hypot(x, y) - 1.5)
 # the wisps: fixed spots in three bands by distance from the road; far ones sleep first
 wisps = []
