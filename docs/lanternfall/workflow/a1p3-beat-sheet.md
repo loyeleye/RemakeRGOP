@@ -84,7 +84,7 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
 - Last image [D]: the lift's light going up into the cloud, the quarter dark under it.
 - Depends on: cards 4 and 5.
 
-## 7. The name, the courier, the order [TASTE C on the order of these]
+## 7. The name, the courier, the order [Ladi: courier, then order last, 4:33 AM]
 - [Bible] "You left me." "Yes." "You'll do it again." "Yes."
 - [Bible] He tells her how he fell and says Hesta's name for the first time. Solenne: "That bitch- I mean Granny
   Hesta is still alive?" [L, locked], as banter in the middle (Q12 draft).
