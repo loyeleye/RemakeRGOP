@@ -62,3 +62,4 @@ exam was about bag-carrying only.
   from an older version). "There is zero visual indication that the friend is Solenne... there aren't any
   clues or hints given yet." WITHDRAWN (mine): calling her face in F5b a clue. My view, given to Ladi: keep
   no hint in this flashback; its one reveal is "Hesta."; the second flashback names her.
+- **[L, 6:05 PM]** "Actually you were correct, she is facing away from us in the lamp trimming picture." F3 card unchanged; build told to ignore my correction.
