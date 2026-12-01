@@ -17,7 +17,7 @@ Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat 
   which clashed with rules 2 and 3. The bible's wording needs the same change.
 - The document [checked]: what she steals is the unit's copy of the decree, which is the unsigned order from the
   top of the lift (Q9 decided; Ladi 4:37 PM 28 Nov, every unit holds a copy). One document.
-- The children [D, TASTE A]: the caged ones are hidden bright children the unit took from families who hid them,
+- The children [D; Ladi kept the cage as fixed, 4:30 AM]: the caged ones are hidden bright children the unit took from families who hid them,
   not the ones families give proudly (card 3). Freed, they go home to the doors that hid them.
 
 ## 1. The price
