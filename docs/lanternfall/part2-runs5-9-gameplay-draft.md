@@ -78,7 +78,7 @@ clearly". Written up as option 3; not yet a final ruling.]
 - The lantern replaces the fist: its shutter is the cover key, but it opens to a beam in the direction he faces
   (a narrow pool, longer reach) instead of a round 4-tile glow. Pulls go along the beam. The leak is gone while
   it is shut. The hinge never sticks (Zohra's lie).
-- Goal: the Fixer's biggest job yet, the first that pays enough to matter, with both city pressures (eyes and
+- Goal: the Fixer's biggest job yet, the first that pays enough to matter, with both city pressures (thieves and
   nightshades) at once. It's the first run where the player is good at this, so it should feel earned, not easy.
 - End: back at the Fixer's door for the hook (no bill; word of mouth) and "How much?".
 
