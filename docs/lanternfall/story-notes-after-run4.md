@@ -22,3 +22,11 @@ the city anyway. Asked Ladi whether the lines work or she should give him less.
   their words: "he has no idea where he is. The crew he was walking with disappeared and the only two people he
   knows are heading towards a city where even if it doesn't have the lift, it has other people in it and isn't
   a dark wasteland. That's reason enough." So he follows for the lift and because the city is people and light.
+
+## 30 Nov, 11:05 PM: next hole, the creed at the first camp
+Checked: the creed's four lines are Ladi's (25 Nov). The note that its last line, "No light goes out alone.", is
+the one Solenne wrote with Hesta is my draft, read by Ladi without objection. At supper in Part 1 Lumi led and
+they said the last line together; at the Offering the village said it as he fell.
+Asked Ladi [D, my lean]: he says the first three lines alone and stops before the last one, which he cannot
+say alone; Solenne turns and looks at the fire for the first time, says nothing. The alternative is stopping
+after line 1 (Lumi's line). AWAITING.
