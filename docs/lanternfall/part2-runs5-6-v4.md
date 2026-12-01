@@ -86,3 +86,6 @@ to the brazier with that wisp so you make sure the player notices it."
   again, banks 10, six lights at a time [D, sim: stand-in 35/40, every 3rd tick 32/40, walker 27/40]. Seven or more
   lights breaks the slower bot (13/40 or less); near spots scaled closer broke the spot field, so shorter distance
   would need the maps thread.
+- Ladi, 11:08 AM card [L]: "Yes, hold near lights back". First round only: the one far light opens alone, and the
+  near-bank lights come once he steps on the footbridge (or at tick 36). With six near lights the bots crossed the
+  bridge in only 3 to 13 rounds of 40, so the walk round the water and her "..." were mostly missed.
