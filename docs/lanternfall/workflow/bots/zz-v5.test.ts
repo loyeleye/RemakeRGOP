@@ -66,10 +66,11 @@ function play(seed: number, o: Parameters<typeof striker>[1]) {
 
 it("run 6 v5 bots", () => {
   const sets: [string, any][] = [
+    ["clear first", { back: 3.5, guard: 6, every: 1, flee: 3, safe: 999 }],
     ["clear first, every 2nd tick", { back: 3.5, guard: 6, every: 2, flee: 3, safe: 999 }],
     ["clear first, every 3rd tick", { back: 3.5, guard: 6, every: 3, flee: 3, safe: 999 }],
-    ["clear first, every 4th tick", { back: 3.5, guard: 6, every: 4, flee: 3, safe: 999 }],
-    ["clear first, guard 4", { back: 3.5, guard: 4, every: 1, flee: 3, safe: 999 }],
+    ["no guard", { back: 3.5, guard: 0, every: 1, flee: 3, safe: 7 }],
+    ["guard while it is in, safe 7", { back: 3.5, guard: 6, every: 1, flee: 3, safe: 7 }],
   ];
   for (const [name, o] of sets) {
     const res = Array.from({ length: N }, (_, s) => play(s + 1, o));

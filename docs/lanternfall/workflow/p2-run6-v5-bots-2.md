@@ -26,3 +26,15 @@ Reading:
   Without it the round is mostly a walk-up strike. Recommendation [D]: he always has one to drop (one lit in his hand
   at her turn if he has none), so the job the story wanted is always there.
 - Open for Ladi, not tuned: whether the fire should ever run low here.
+
+## Rerun at 409f54f (Fen always drops a light)
+| Bot | Won | Losses |
+| --- | --- | --- |
+| Clear first | 38/40 | hide 2 |
+| Clear first, every 2nd tick | 37/40 | hide 3 |
+| Clear first, every 3rd tick | 21/40 | hide 19 |
+| No guarding | 26/40 | hide 14 |
+| Guard while it is in, safe at 7 tiles | 7/40 | eye 33 |
+
+Now every round has the job at the hide. Exit A is the hard one for a slow player (1 of 20 every 3rd tick). Fire
+left at the win is still about 11. Not tuned.
