@@ -218,7 +218,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, fen: 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
+export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run6": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -336,6 +336,16 @@ function loadHesta16() {
   if (hesta16Asked) return;
   hesta16Asked = true;
   loadFigure("hesta16s");
+}
+
+/**
+ * Run 6, v5: Solenne and the boy standing only, with her face, lead, hide and hold and his hood and hide (the cast
+ * thread's solenne-run6 and fen-run6, 1 Dec): asked for when run 6 opens; until they are in, the usual figures stand.
+ */
+let run6CastAsked = false;
+export function run6Cast(base: string) {
+  if (!run6CastAsked) (run6CastAsked = true), loadFigure("solenne-run6"), loadFigure("fen-run6");
+  return models[`${base}-run6`] ? `${base}-run6` : base;
 }
 
 /** Run 9's villagers are asked for when that run first opens, not with the page: six models nobody else needs. */
@@ -1354,7 +1364,7 @@ export type CastMove = "idle" | "walk" | "run" | "pull" | "push" | "snack";
 /** The wayside fires' acts (StoryView.wayside.acts), and the clips that stand in for each until the cast's own are in. */
 const WAYSIDE_ACTS: Record<string, string[]> = { sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
-const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach"]);
+const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
 /** One mixer per character: crossfades between its looping clips; push plays once, then back to idle. */
 class CastAnim {
@@ -3493,7 +3503,7 @@ export class World {
       else p.fire.scale.setScalar(1);
     }
     // The boy carries no lamp in the camp either.
-    for (const rig of this.players.values()) if (rig.cast === "fen") rig.lantern.visible = false;
+    for (const rig of this.players.values()) if (rig.cast?.startsWith("fen")) rig.lantern.visible = false;
     const b = st.shrine.board, half = { w: b.width / 2, h: b.height / 2 };
     this.campFx.step({ c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h } });
     if (r && this.run2Yard) {
@@ -4784,6 +4794,14 @@ export class World {
           u2.uDash!.value = 0;
         }
       }
+    }
+    // Run 6, v5: walking him to the hide, the boy at her left, her hand on his shoulder (the cast thread: +x in her model, 0.3 of her height out, level with her).
+    const sol = st.wayside?.acts?.some((q) => q.id === 2 && q.act === "lead") ? this.players.get(2) : undefined, boy = sol && this.players.get(3);
+    if (sol?.body && boy?.body) {
+      const h = 1.8 * (CAST_SCALE[sol.cast ?? ""] ?? 1);
+      boy.root.position.copy(sol.root.position).add(new THREE.Vector3(0.3 * h, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), sol.facing));
+      boy.facing = sol.facing;
+      boy.body.rotation.y = sol.facing;
     }
     for (const [id, rig] of this.players)
       if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), this.players.delete(id));
