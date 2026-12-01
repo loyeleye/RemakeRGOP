@@ -15,3 +15,6 @@ city.", the town with the lift; he follows the lift, not her. AWAITING.
 [D] On the road just after the yard: Rook: "The lift. Do you know it?" / Solenne: "I know where it is. I'm not
 taking you to it." She walks on; he follows without a word. True on its face; leaves out that she is going to
 the city anyway. Asked Ladi whether the lines work or she should give him less.
+- 11:00 PM, Ladi: "Wouldn't Rook want to know where she is heading?" [D] exchange now: Rook: "The lift. Do you
+  know it?" / Solenne: "I know where it is. I'm not taking you to it." / Rook: "Where are you going?" / Solenne:
+  "The boy goes home to the city." He follows. The crew's "In the big town" (night 1) lets the player connect it.
