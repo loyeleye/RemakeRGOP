@@ -141,7 +141,7 @@ runs keeping dying safe-light braziers fed (6).
 - After: a walk. He carries a child to a door that opens a crack (card 6). Slow, no lines.
 - Board [maps]: narrow streets, laundry lines, safe-light braziers with the order's mark.
 
-## What I cut from the bible's list, for Ladi to judge (see the decision)
+## What I cut from the bible's list [Ladi ruled "Three runs", 1 Dec 6:49 AM]
 - A second cage run (v1's "Out of the house", an escort with a hood meter: the critic called it a genre escort
   with no counter for a slipped hood, and I agree). The house becomes the walk-through between runs 4 and 5.
 - A second street run (one brazier game twice).

@@ -4,8 +4,8 @@ Ladi asked for this to be logged while Ladi sleeps. Nothing below is decided. Fi
 `a1p3-run-cards-v3.md` (the plan), `gameplay-taste.md`, `gameplay-canon.md`, `gameplay-workflow.md`, and the two
 critic records.
 
-## The one taste call (on a card in the thread)
-1. How many runs on the night of the cage. The bible lists five (two cage runs, his call, two street runs). I
+## The one taste call
+1. RULED [Ladi, 1 Dec 6:49 AM, card: "Three runs"]. How many runs on the night of the cage. The bible lists five (two cage runs, his call, two street runs). I
    recommend three (Pinned, His call, Safe-lights) plus a walk through the unit's house: the critic called five
    padding, the second cage run was a genre escort, and two street runs were the same game twice.
 
