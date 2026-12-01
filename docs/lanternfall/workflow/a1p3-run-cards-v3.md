@@ -24,14 +24,14 @@ runs keeping dying safe-light braziers fed (6).
 - The order's own safe-lights don't wake the wards. Offspring go round water, like everyone without a water light.
 
 ## Run 1: The nest (beat 1, the price) [S placement, D shape, C fixes]
-- Why he's here [D, C]: card 1's deal rests on Solenne's claim that what sees is light, not people: the wards
-  are only the order's way of calling offspring, and offspring see the same way. He can't test a ward outside
-  the walls, so he tests what the wards call. He won't be sold on her word. He asks to see it, and picks the test himself: the nest
-  in the drained canal outside the Fixer's quarter that everyone walks round. Rook acts; she doesn't send him.
+- Why he's here [D, story thread 1 Dec]: the Fixer's price for arranging the sale is clearing his streets of
+  what climbs out of the nest at night. The jobs are planned, so first they scout it. Solenne can't go near it
+  with her light, and Rook already knows from Part 2's run 4 that nothing sees him shut, so he crosses to find
+  the steps they climb out by, while she watches from the bank.
 - Why the nest sleeps [D]: by day the gorged ones sleep in the cold of the canal bed, away from the streets; the
   hungry ones climb out at night, which is what the jobs in beat 2 clear.
 - Feeling: nerve, quiet horror (G3).
-- Goal: cross the canal bed past the nest to the far steps.
+- Goal: cross the canal bed past the nest to the far steps they climb out by.
 - The play, from existing rules: nightshades hold the culverts' dark and hunt him in it (R1). He opens the shard
   far from the nest, pulls a lit wisp to him, shuts, and walks it ahead of him: a loose lit wisp keeps the
   nightshades off without his own light in use. But a lit loose wisp is food (R2), and near the nest it stirs
@@ -46,9 +46,8 @@ runs keeping dying safe-light braziers fed (6).
 - New build work: a sleeping offspring with a wake level.
 
 ## Run 2: The first job (beat 2, partners) [Bible job, D shape]
-- Why the jobs [C, story to settle]: the critic's idea, which I like: the Fixer's price for arranging the sale
-  is that they clear his streets of what climbs out of the nest. It ties run 1, the jobs and the sale together,
-  and fits his courteous double game (story rule 14). No purse on screen.
+- Why the jobs [C, the story thread agrees, not ruled]: the Fixer's price for arranging the sale is clearing his
+  streets of what climbs out of the nest (run 1). It fits his courteous double game (story rule 14). No purse.
 - Feeling: trust, the first time, brisk; the two of them working.
 - What's new: planned, by agreement. Before the job the board shows from above and she asks "Where?". The
   player taps one spot: where she'll hold its eye. The street's lamps are lights in glass, lit loose wisps to an
@@ -76,18 +75,21 @@ runs keeping dying safe-light braziers fed (6).
   memory; using the shard costs nothing (R16), so nothing on the board changes.
 - Lose: as run 2.
 
-## Beat 3: The bright district (a walk) [D, replaces the bible's ward run; story and Ladi can reopen]
+## Beat 3: The bright district and the poor quarter (a walk) [D, replaces the bible's ward run; story and Ladi can reopen]
 - He is walked through bound; he can't work the lantern with his hands tied, so he can't pull. A run without
   pulling breaks G6 and story rule 23, so beat 3 is a walk.
-- It teaches the wards before they matter (G7, G10) [D, story to check]: not the proud family. In a side lane a
-  small hooded child (one of the hidden ones, planting card 4) slips her hood to play with a stray wisp; the ward
+- It teaches the wards before they matter (G7, G10) [D, story thread placed it]: not in the bright district,
+  where families give bright children proudly and nobody hides one. On the way to the unit's house, in the poor
+  quarter at the walls' edge (the quarter that goes dark in card 6), a small hooded child, one of the hidden
+  ones (planting card 4), slips her hood to play with a stray wisp; the ward
   lamp above her turns and brightens, the guards look up; her mother covers her before it flares and the lamp
   settles. Nobody explains. Rook walks under the same lamps and turns none.
 - Taps: the guards at the lift's foot (counted), the ward lamps, the proud family.
 
 ## Run 4: Pinned (beat 4, the cage run) [S, after he opens the cage; C fix]
 - Situation: he has opened the cage and taken his lantern off its hook (it hangs on the cage, R21; he can't pull
-  without it). See question 1 for card 5's lantern throw. Solenne used her light at the door against the unit's
+  without it). Card 5's last image changes to fit [story thread's draft]: she looks at the shard through the open
+  shutter, shuts it with one finger, and leaves it on his hip. Solenne used her light at the door against the unit's
   men; the wards flared and two offspring are coming in through the wall. Her light is spent [D]: she fights
   the men in the doorway with her hands, dark, so she is not the brightest thing in the room.
 - Feeling: claustrophobic, frantic, the children his to keep.
@@ -110,8 +112,10 @@ runs keeping dying safe-light braziers fed (6).
   alone is on the board).
 - Feeling: desperate, and his first time leading her.
 - What's new: the planning of runs 2 and 3 reversed. He picks her spot, now, under pressure; she goes.
-- The clock [D, from the critic]: the woken unit is searching the street for its takings. Their hand lamps sweep
-  toward the doorway. These are the unit's men, so their lamps don't flare the wards. Each time a sweep reaches
+- The clock [D, the critic's, with the story thread's change]: the main unit's guards from the lift's foot, the
+  ones who send children up, search the street. Their hand lamps sweep toward the doorway; they are the order's
+  own lights, so they don't flare the wards. Nightshades stay on Rook only (a hood muffles a child's glow without
+  emptying it: the story thread's lean, not ruled). Each time a sweep reaches
   the doorway, a child is taken (the lift takes them, Q11). He can turn a sweep by drawing the men off with an
   open shard, but that is also what the offspring turns for.
 - Verbs: the call is one tap, made only before a hold. Lure: walk plus show and hide. Strike and pull while she
