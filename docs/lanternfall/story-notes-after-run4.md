@@ -131,3 +131,9 @@ the Fixer's, "How much?" is Solenne hearing it and not saying no. Problem: if th
 much?" has nothing to ask. Asked Ladi [D, my lean]: the order's bill shows the drawing and the mark, no number;
 the Fixer reads it, says the order will pay a great deal for this one, and looks at Rook; Solenne asks "How
 much?" of the Fixer, not of the bill, which is her asking what Rook would fetch. Ends on her mouth. AWAITING.
+- 3:37 AM, Ladi: "I thought the Fixer was just relaying word of mouth gossip here". Ladi is right: 28 Nov 4:13 PM
+  [L] "The hunting was rumors gone amok. They want to know his whereabouts and are willing to pay for it." My
+  bill-on-the-wall staging (24 Nov) predates that. WITHDRAWN (mine): the bill. [D, sent] After run 9 at the
+  Fixer's door, the Fixer passes it on as talk: "They are saying at the wall that the order will pay well to
+  know where a man has got to, one with no glow, who fell out of the sky." He looks at Rook; Solenne looks at
+  Rook; Solenne, to the Fixer: "How much?" Ends on her mouth. The price is for his whereabouts, not him. AWAITING.
