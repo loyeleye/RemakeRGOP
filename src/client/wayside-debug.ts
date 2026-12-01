@@ -127,6 +127,19 @@ const DIALS5: { path: string; label: string; ticks?: true }[] = [
   { path: "bell.last", label: "The bell repeats over the last", ticks: true },
 ];
 
+/** The run's recording (WaysideRecording, server/wayside.ts) as a JSON file. */
+let saved = 0;
+export function saveRecording(r: WaysideRoom) {
+  if (!r.rec) return;
+  const blob = new Blob([JSON.stringify(r.rec)], { type: "application/json" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `run${r.run}-recording-${new Date().toISOString().replace(/[:.]/g, "-")}${saved++ ? `-${saved}` : ""}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
 export function initWaysideDebug(current: () => WaysideRoom | null) {
   if (new URLSearchParams(location.search).has("nodebug")) return;
   document.head.append(el("style", { textContent: CSS }));
@@ -184,6 +197,7 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
     flag("Pause the run while this is open", () => pauseOnOpen, (v) => ((pauseOnOpen = v), current() && (current()!.dbg.paused = v && !box.hidden))),
     flag("See through the dark (sleeping lights and every nightshade)", () => !!current()?.dbg.see, (v) => current() && (current()!.dbg.see = v)),
     flag("The stand-in bot plays Rook", () => !!current()?.auto, (v) => current() && (current()!.auto = v)),
+    flag("Run 6: its leap after he circles it (off: ?leap=0)", () => !!RUN6.leap.on, (v) => (RUN6.leap.on = v ? 1 : 0)),
   );
   const act = (label: string, f: () => void) => {
     const b = el("button", { type: "button", textContent: label });
@@ -225,6 +239,12 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
     if (run === 6) acts.push(act("Her warning now", go("sun", "She turns to its exit; her sweep and the hide follow.")));
     if (run === 5) acts.push(act("Her \"...\" now", go("sun", "She turns to watch him, and the \"...\" comes.")));
     acts.push(act("Reload with these", () => location.assign(linkNow())));
+    acts.push(act("Save recording", () => {
+      const r = current();
+      if (!r?.rec) return say("No recording: this run started before recording was on.");
+      saveRecording(r);
+      say(`Saved: ${r.rec.steps} ticks, ${r.rec.events.length} commands, from the start of the run.`);
+    }));
     box.append(
       el("div", { class: "wd-head" }, el("b", {}, `Run ${run} debug`), close),
       flags,

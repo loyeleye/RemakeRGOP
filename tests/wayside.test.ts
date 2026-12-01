@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
 import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
-import { Run5Room, Run6Room, farSide, overWater } from "../src/server/wayside.js";
+import { Run5Room, Run6Room, farSide, overWater, replayWayside, type WaysideRecording } from "../src/server/wayside.js";
 
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
@@ -388,7 +388,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
     }
   };
 
-  it("v5: circling it doesn't out-turn it: after turning after him `spin` ticks it gathers `tell` ticks, leaps `ticks`, and lands its edge `land` short of him with its gaze already on him", () => {
+  it("v5: circling it doesn't out-turn it: after turning after him `spin` ticks it gathers `tell` ticks, leaps `ticks`, and lands its edge `land` short of him, its eye turning (no catch as it lands)", () => {
     const r = room6(1), g = r.state.game, me = g.players[0]!;
     toIt(r);
     if (!r.state.shard) r.turnKey();
@@ -406,7 +406,10 @@ describe("Part 2, run 6, the second wayside fire", () => {
     for (let i = 0; i < RUN6.leap.ticks && v.leap; i++) r.onTick();
     expect(v.leap).toBeNull();
     expect([it.x, it.y]).toEqual([L.to.x, L.to.y]);
-    // Down, facing him, the shard open and him in its cone: its gaze has him at once.
+    // Down, facing him: no catch as it lands; its eye turns first (the charge), then its gaze has him if he stays.
+    expect(v.caught).toBe(false);
+    expect(v.look).toBe(RUN6.eye.ticks);
+    for (let i = 0; i < RUN6.eye.ticks && !v.caught; i++) r.onTick();
     expect(v.caught).toBe(true);
     for (let i = 0; i < 10 && r.state.closing < 0; i++) r.onTick();
     expect(r.state.why).toBe("rook");
@@ -433,6 +436,32 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.v5.caught).toBe(false);
     expect(r.state.v5.eye).toBe(-1);
     expect(g.tick).toBeGreaterThan(0);
+  });
+
+  it("?rec=1: a recording of commands, the shard, the panels and a debug restart replays tick for tick", () => {
+    const r = new Run6Room({ every: () => () => {} }, () => 777);
+    r.record();
+    const link = r.connect(() => {}), send = (m: object) => link.message(JSON.stringify(m)), g = () => r.state.game;
+    send({ t: "hello" });
+    for (let i = 0; i < 220; i++) {
+      if (r.state.panels) send({ t: "panels", done: r.state.panels.n });
+      const c = g().board.center;
+      if (i % 9 === 0) send({ t: "act", action: { kind: "walk", to: { x: c.x + ((i * 7) % 11) - 5, y: c.y + ((i * 5) % 9) - 4 } } });
+      if (i % 13 === 5) send({ t: "fight", shard: true });
+      if (i === 190) r.debug("restart");
+      r.onTick();
+    }
+    const rec = JSON.parse(JSON.stringify(r.rec)) as WaysideRecording;
+    expect(rec.steps).toBe(220);
+    expect(rec.frames.some((f) => f.it)).toBe(true);
+    expect(rec.seeds.length).toBeGreaterThanOrEqual(2);
+    expect(rec.events.some((e) => "debug" in e)).toBe(true);
+    const frames: string[] = [];
+    replayWayside(rec, (q) => {
+      const me = q.state.game.players[0]!.pos, it = q.state.it;
+      frames.push(JSON.stringify([q.state.tries, q.state.game.tick, me.x, me.y, q.state.shard, it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null]));
+    });
+    expect(frames).toEqual(rec.frames.map((f) => JSON.stringify([f.round, f.tick, f.rook[0], f.rook[1], f.shard, f.it])));
   });
 
   it("v5: banking twelve no longer wins; opening it in front of it is no strike", () => {

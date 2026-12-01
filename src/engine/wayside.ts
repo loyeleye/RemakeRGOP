@@ -194,10 +194,12 @@ export const RUN6 = {
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
    * him (to face him, or its eye tracking him) without catching him, it gathers `tell` ticks facing him (covering the shard
    * calls it off), then leaps over `ticks` to land facing him, its edge `land` tiles short of him, on dry walkable ground
-   * (run 4's angles; never within v5.hideNear of the hide; no spot, no leap). It lands with its eye turned: its gaze starts
-   * at once. The landing itself never catches. Covering the shard or a strike sets the count back to 0.
+   * (run 4's angles; never within v5.hideNear of the hide; no spot, no leap). The landing itself never catches. Covering the shard or a strike sets the count back to 0.
+   * Ladi, 1 Dec 3:02 PM ("He shouldnt insta kill after a jump. He needs to have the charge after the jump so there's
+   * affordance"): it lands facing him and its eye turns as usual (`eye.ticks`) before its gaze can catch him.
+   * `on` 0 turns it off (?leap=0, for Ladi to record the circling juke).
    */
-  leap: { spin: 5, tell: 2, ticks: 3, land: 1.5 },
+  leap: { on: 1, spin: 5, tell: 2, ticks: 3, land: 1.5 },
   /**
    * Its eye, in place of the touch (Ladi, 1 Dec 12:32 PM: "The offspring kill on touch is unexpected because he did the
    * light distortion for all of round 4 ... less channel time, bigger radius"): run 4's eye (OFFSPRING.eye, its doc there),

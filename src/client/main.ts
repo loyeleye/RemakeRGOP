@@ -26,7 +26,7 @@ import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
 import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
-import { initWaysideDebug } from "./wayside-debug.js";
+import { initWaysideDebug, saveRecording } from "./wayside-debug.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
@@ -214,8 +214,32 @@ function waysideRoom(run: 5 | 6) {
     for (const step of path) at = (at?.[step] ?? {}) as Record<string, unknown>;
     if (typeof at[last] === "number" && Number.isFinite(Number(v))) at[last] = Number(v);
   }
+  const q = new URLSearchParams(location.search);
+  // ?leap=0: run 6's leap off for this session (Ladi, to record the circling juke).
+  if (run === 6 && q.get("leap") === "0") RUN6.leap.on = 0;
+  // Every wayside run is recorded (seeds, dials, every command, a frame a tick; the debug page's "Save recording");
+  // ?rec=1 also puts a "Save recording" button on screen, and saves it once when the run ends.
+  r.record();
+  if (q.get("rec") === "1") recButton(r);
   (window as unknown as { lfWaysideRoom: WaysideRoom }).lfWaysideRoom = r;
   return r;
+}
+
+/** ?rec=1: a "Save recording" button (top left, under Debug) that downloads the recording as JSON; also offered when the run ends. */
+function recButton(r: WaysideRoom) {
+  document.getElementById("rec-save")?.remove();
+  const b = document.createElement("button");
+  b.id = "rec-save";
+  b.textContent = "Save recording";
+  b.style.cssText = "position:fixed;left:8px;top:92px;z-index:60;padding:6px 10px;border-radius:8px;border:1px solid #f3c86a;background:#2a2116;color:#f3e6c8;font:600 13px system-ui,sans-serif;cursor:pointer";
+  const save = () => saveRecording(r);
+  b.onclick = save;
+  document.body.append(b);
+  // At the run's end, once: saved for them.
+  const wait = setInterval(() => {
+    if (!document.body.contains(b)) return clearInterval(wait);
+    if (r.state.end?.done) (clearInterval(wait), save(), (b.textContent = "Saved; save again"));
+  }, 500);
 }
 
 /** Part 2's run 2: in the chain, its end goes on to the cage lights. */

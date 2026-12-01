@@ -298,6 +298,65 @@ interface It {
   eaten: number;
 }
 
+/**
+ * A recording of a wayside run (?rec=1; the gameplay thread replays it in vitest). Exact with the same code: the seeds the
+ * room drew, the dials at the start (and any change, at the step it was seen), and every message and debug command with
+ * `at`, the number of room ticks (`onTick` calls past the pause) before it. Replay: `replayWayside`. `frames` is for
+ * reading only: per tick, the round, the game's tick, Rook's tile, the shard, and the offspring's place and face.
+ */
+export interface WaysideRecording {
+  v: 1;
+  run: 5 | 6;
+  /** The room's own seeds, in the order it drew them. */
+  seeds: number[];
+  /** RUN5 or RUN6 as they stood at the start, then each change. */
+  dials: unknown;
+  dialChanges: { at: number; dials: unknown }[];
+  auto: boolean;
+  events: ({ at: number; msg: ClientMsg } | { at: number; debug: "restart" | "win" | "lose" | "come" | "sun" } | { at: number; auto: boolean })[];
+  frames: { at: number; round: number; tick: number; rook: [number, number]; shard: boolean; it: [number, number, number] | null }[];
+  /** Room ticks in all. */
+  steps: number;
+}
+
+/** Deep-assign recorded dials onto the live dials object (numbers and arrays only, as the debug page sets them). */
+function setDials(at: Record<string, unknown>, to: Record<string, unknown>) {
+  for (const [k, v] of Object.entries(to)) {
+    if (v && typeof v === "object" && !Array.isArray(v) && at[k] && typeof at[k] === "object") setDials(at[k] as Record<string, unknown>, v as Record<string, unknown>);
+    else at[k] = Array.isArray(v) ? JSON.parse(JSON.stringify(v)) : v;
+  }
+}
+
+/**
+ * Plays a recording back in a fresh room, tick for tick (its dials are set on RUN5 or RUN6 as recorded; put them back
+ * yourself afterwards if other tests share them). `each` is called after every room tick. Returns the room at the end.
+ */
+export function replayWayside(rec: WaysideRecording, each?: (r: WaysideRoom, at: number) => void): WaysideRoom {
+  const dials = (rec.run === 6 ? RUN6 : RUN5) as unknown as Record<string, unknown>;
+  setDials(dials, rec.dials as Record<string, unknown>);
+  let i = 0;
+  const r = new WaysideRoom(rec.run, { every: () => () => {} }, () => rec.seeds[i++] ?? 1);
+  r.auto = rec.auto;
+  const link = r.connect(() => {});
+  let e = 0, c = 0;
+  const apply = (at: number) => {
+    for (; c < rec.dialChanges.length && rec.dialChanges[c]!.at <= at; c++) setDials(dials, rec.dialChanges[c]!.dials as Record<string, unknown>);
+    for (; e < rec.events.length && rec.events[e]!.at <= at; e++) {
+      const ev = rec.events[e]!;
+      if ("msg" in ev) link.message(JSON.stringify(ev.msg));
+      else if ("auto" in ev) r.auto = ev.auto;
+      else r.debug(ev.debug);
+    }
+  };
+  for (let at = 0; at < rec.steps; at++) {
+    apply(at);
+    r.onTick();
+    each?.(r, at + 1);
+  }
+  apply(rec.steps);
+  return r;
+}
+
 export class WaysideRoom {
   private send: ((m: ServerMsg) => void) | null = null;
   private game!: Game;
@@ -348,6 +407,23 @@ export class WaysideRoom {
   onRound: ((r: WaysideRoom) => void) | null = null;
   /** The debug menu: stand still, and see sleeping wisps and the nightshades through the dark. */
   dbg = { paused: false, see: false };
+  /** ?rec=1: the recording (WaysideRecording), from the first message on. */
+  rec: WaysideRecording | null = null;
+  private recDials = "";
+  private recAuto = false;
+
+  /** Start recording (before the client's hello, so the seeds and every message are in it). */
+  record() {
+    this.recDials = JSON.stringify(this.R);
+    this.recAuto = this.auto;
+    this.rec = { v: 1, run: this.run, seeds: [], dials: JSON.parse(this.recDials), dialChanges: [], auto: this.auto, events: [], frames: [], steps: 0 };
+  }
+
+  private drawSeed() {
+    const n = this.seed();
+    this.rec?.seeds.push(n);
+    return n;
+  }
 
   constructor(
     readonly run: 5 | 6,
@@ -369,6 +445,7 @@ export class WaysideRoom {
         } catch {
           return;
         }
+        if (this.rec && msg.t !== "ping") this.rec.events.push({ at: this.rec.steps, msg });
         this.handle(msg, send);
       },
       close: () => {
@@ -387,7 +464,7 @@ export class WaysideRoom {
         send({ t: "welcome", you: ROOK_ID, token: "" });
         this.tries = 0;
         this.impSpent = this.stillsSpent = false;
-        this.s = this.seed() || 1;
+        this.s = this.drawSeed() || 1;
         this.round();
         this.endClock();
         this.stop = this.clock.every(TICK_MS, () => this.onTick());
@@ -450,7 +527,7 @@ export class WaysideRoom {
         { id: SOLENNE_ID, guild: 0 as Guild, name: "Solenne" },
         { id: FEN_ID, guild: 0 as Guild, name: "Fen" },
       ],
-      this.seed() + this.tries,
+      this.drawSeed() + this.tries,
       [R.wisps + (this.run === 6 ? RUN6.cluster.tiles.length : 0), 0],
       1e9,
     );
@@ -516,8 +593,27 @@ export class WaysideRoom {
   }
 
   onTick() {
-    const g = this.game, R = this.R;
     if (this.end?.done || this.dbg.paused) return;
+    if (this.rec) this.recTick();
+    this.tick();
+    if (this.rec) this.recFrame();
+  }
+
+  /** ?rec=1: a dial changed since the last tick (the debug page) is noted at this step. */
+  private recTick() {
+    const rec = this.rec!, now = JSON.stringify(this.R);
+    if (now !== this.recDials) (this.recDials = now), rec.dialChanges.push({ at: rec.steps, dials: JSON.parse(now) });
+    if (this.auto !== this.recAuto) (this.recAuto = this.auto), rec.events.push({ at: rec.steps, auto: this.auto });
+  }
+
+  private recFrame() {
+    const rec = this.rec!, g = this.game, me = this.rook().pos, it = this.it;
+    rec.steps++;
+    rec.frames.push({ at: rec.steps, round: this.tries, tick: g.tick, rook: [me.x, me.y], shard: this.shard, it: it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null });
+  }
+
+  private tick() {
+    const g = this.game, R = this.R;
     // Story panels up: the room waits for the client, or `panelTicks` at most.
     if (this.panels) {
       if (++this.panels.ticks <= panelTicks(this.panels.id)) return;
@@ -1291,7 +1387,7 @@ export class WaysideRoom {
   /** Turning after him `leap.spin` ticks in a row: it stops, and gathers itself to leap (RUN6.leap). */
   private spun(it: It) {
     const v = this.v5;
-    if (v.spin < RUN6.leap.spin || v.eye >= 0 || !this.shard) return;
+    if (!RUN6.leap.on || v.spin < RUN6.leap.spin || v.eye >= 0 || !this.shard) return;
     v.spin = 0;
     v.look = v.gaze = 0;
     v.gather = this.game.tick + RUN6.leap.tell;
@@ -1317,7 +1413,7 @@ export class WaysideRoom {
     }
   }
 
-  /** A leap under way; landed, it faces him with its eye turned, and its gaze starts at once (the landing never catches). */
+  /** A leap under way; landed, it faces him and its eye starts to turn (the charge: Ladi, no catch the moment it lands). */
   private stepLeap(it: It) {
     const g = this.game, v = this.v5, L = v.leap!, me = this.rook().pos, k = Math.min(1, (g.tick - L.t0) / L.ticks);
     it.x = L.from.x + (L.to.x - L.from.x) * k;
@@ -1327,10 +1423,7 @@ export class WaysideRoom {
     v.leap = null;
     it.face = Math.atan2(me.y - it.y, me.x - it.x);
     it.after = "rook";
-    if (!this.shard) return;
-    v.look = 0;
-    v.gaze = RUN6.eye.hold + 1;
-    this.stare(it);
+    if (this.shard) v.look = RUN6.eye.ticks;
   }
 
   /** He opened the shard (or tapped its back with it open) behind it, near its back edge: a strike, one each opening. Three, and it bolts. */
@@ -1462,6 +1555,7 @@ export class WaysideRoom {
 
   /** The debug menu's actions. "come" (run 6) brings the offspring in now; "sun" (run 6) starts her warning now. */
   debug(cmd: "restart" | "win" | "lose" | "come" | "sun") {
+    this.rec?.events.push({ at: this.rec.steps, debug: cmd });
     if (cmd === "restart") (this.tries++, this.round());
     else if (cmd === "win") {
       if (this.run === 5) this.game.scores[0] = this.R.banks;
