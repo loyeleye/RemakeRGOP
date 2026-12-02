@@ -5,7 +5,6 @@
 
 import { NIGHT2 } from "../engine/night2.js";
 import { RUN1 } from "../engine/run1.js";
-import { RUN2 } from "../engine/run2.js";
 import { PANELS, type PanelSet, type PanelsId } from "../engine/panels.js";
 
 let shownN = -1;
@@ -76,7 +75,6 @@ export function wideSlot(who: string, text: string): string | null {
   if (who === "Outrider" && text === RUN1.end.lines[1]) return "p2-wide-eat-v1";
   if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v1";
   if (NIGHT2.ask.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-ask-v1";
-  if (who === "Rook" && text === RUN2.in.thought) return "p2-wide-thought-v1";
   return null;
 }
 
