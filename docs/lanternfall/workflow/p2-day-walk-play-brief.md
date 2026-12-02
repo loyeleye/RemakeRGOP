@@ -48,9 +48,21 @@ At dusk, after the hamlet mark: the light warms, then shadows stretch over the l
 tint). Shapes stand at the board's far edges, the run 6 kind, harmless here. She stops at run 6's dead brazier and
 turns to him. One beat, no line. Run 6 starts.
 
+## Four stretches, not one road [D, the story thread's suggestion, taken]
+One continuous road would be 450 to 600 tiles (the maps thread's figure), far longer than any board so far. So the
+walk is four short stretches with a plain cut between them, each cut reading as hours passing:
+1. Morning and the lift talk (the talk fires in this stretch; its 35% mark becomes "halfway along stretch 1").
+2. The rise.
+3. The hamlet.
+4. Dusk at the culvert, ending at run 6's brazier.
+
+Each stretch is 60 to 80 tiles. At 1.75 times his walk (one tile a tick, 0.6 s), that is about 2.9 tiles a second,
+so 20 to 28 s a stretch and about 100 s straight through. Each stretch starts with her 5 tiles ahead and Fen in his
+place, so the follow resets. A cut is a 1 s fade with the light changing (morning, noon, afternoon, dusk). The
+player has control in every stretch.
+
 ## Timing to aim for
-About 75 to 90 s straight through, and 2.5 minutes with both stops (the story thread's numbers). The road's length
-follows from `speed`. The maps thread sizes the board, and I'll bot it once it's built:
+About 75 to 90 s straight through, and 2.5 minutes with both stops (the story thread's numbers). Four stretches of 60 to 80 tiles (above). The maps thread sizes them, and I'll bot it once it's built:
 - walking straight through
 - stopping 20 s at each stop
 - hanging back the whole way, to check she never stops and the talk still fires
