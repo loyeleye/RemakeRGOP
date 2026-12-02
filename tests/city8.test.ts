@@ -393,8 +393,8 @@ describe("Part 2, run 8, the lamp line", () => {
       }
     }));
 
-  it("won, every lamp lit: at once, at the last lamp; he goes to his place, Zohra's door is lit, her draft line once with the draft mark and no voice, and the picture holds", () =>
-    dials(QUIET, () => {
+  it("won, every lamp lit (end.line 1): at once, at the last lamp; he goes to his place, Zohra's door is lit, her draft line once with the draft mark and no voice, and the picture holds", () =>
+    dials({ ...QUIET, "end.line": 1 }, () => {
       const r = room(16), E = RUN8.end;
       for (let i = 0; i < 5; i++) r.debug("lamp");
       expect(r.state.lit).toBe(5);
@@ -432,7 +432,7 @@ describe("Part 2, run 8, the lamp line", () => {
       expect(c.cityView().run8!.end!.leak).toBe(true);
     }));
 
-  it("end.line 0: the end with no line; lamp.all 0: six lit and the night goes on to the glass (the dials)", () => {
+  it("end.line 0, as it plays (the line is left to the 8e card): the end with no line; lamp.all 0: six lit and the night goes on to the glass (the dials)", () => {
     dials({ ...QUIET, "end.line": 0 }, () => {
       const r = room(18);
       r.debug("win");

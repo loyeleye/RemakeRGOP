@@ -67,8 +67,10 @@ export const RUN8 = {
    * The end (ticks; the build's picks). With every lamp lit: he goes to his place by the last lamp, Zohra's door opens,
    * her line (a draft; `line` 0: not shown) comes `lineAt` ticks in, and the picture holds `hold` ticks in all before the
    * page moves on. With the glass run out and enough lit: the picture holds on him `nightHold` ticks.
+   * `line` is 0 (the story thread's DRAFT call, 1 Dec): Ladi ruled the line where it sits on the 8e card, which opens next,
+   * so the run holds on the lit lamps in silence and the line is heard once. 1 shows it here as well.
    */
-  end: { line: 1, lineAt: 4, hold: 14, nightHold: 8 },
+  end: { line: 0, lineAt: 4, hold: 14, nightHold: 8 },
 };
 RUN8 satisfies CityDials;
 
