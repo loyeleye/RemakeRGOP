@@ -69,7 +69,8 @@ wins, then the story bible, and this file gets fixed.
 - Knows: the lift exists and is closed to everyday folk [L]; Solenne feels where her shard is; offspring can't see
   him; the order will pay to know where he is (the hook).
 - Does not know yet: that the price is Hesta's (end of Part 3); that Lumi is with Hesta (the courier, end of Part
-  3); anything of Solenne's age or past; that the Fixer rewinds; that Hush has his lantern.
+  3); anything of Solenne's age or past; that the Fixer rewinds; that the order has his lantern (Hush
+  retrieves it and hands it straight over [L, 1 Dec]).
 - Arc status: stripped of everything, wary, moving toward the lift.
 - Forbids: no villain arc; nothing makes him seem like Hesta; the Arc 2 drain is "one choice" [L]. Never passive
   or carried by the plot [L]. Cannot pull over water until the shard is in the lantern (run 9). No element, no glow.
@@ -291,7 +292,8 @@ holes, mouth and jaw bare; dark green coverall, long black sleeveless hooded coa
 **3. Voice.** [D, thin] Quiet. His theme is hushed whispers that thin the music; they stop once, in the drained
 district [L]. Real line [Bible]: "You'll like it too."
 **4. Stakes.** Third-party units fear him. Tracks Solenne's glow; can't see Rook.
-**5. Forbids.** No sympathy, no backstory, no name. Not on screen in Arc 1.
+**5. Forbids.** No sympathy, no backstory, no name. Not on screen in Arc 1. He never keeps or carries Rook's
+lost lantern; he hands it to the order as soon as he retrieves it [L, 1 Dec].
 
 ## Outrider
 **1. Identity.** Leader of the scavenger crew of five [L]. They tried to call an offspring down and kill it; "They
@@ -367,7 +369,7 @@ Claude's proposal.
 | The Fixer, Parts 2 and 3 | nothing | hands empty; ribbons hidden under the right sleeve | Cast |
 | The Fixer, Arc 4 | small dark unlit lantern | left hand; right forearm bare and wound with ribbons | Cast, picked |
 | Corvin | grey metal mask | left hand, at his side, so the right is free for the welcome | "carries" Cast; hand D |
-| Hush | Rook's lost lantern (Lumi's) | [OPEN]; proposal: hung from his belt at the right hip, in plain sight | D |
+| Hush | nothing | He never carries Rook's lost lantern: "He hands it to the order as soon as he retrieves it." No still or sprite shows it on him. The order holds it after that. | L, 1 Dec 5:23 PM |
 | Outrider | Lumi's lantern, Part 2 | tossed and caught in his right hand; hung from his bandolier when his hands are busy | "tosses" L; hand and bandolier D |
 | The sister | [OPEN] | the sheet shows nothing in her hands; no staff is ruled | Cast |
 | Zohra | tool pouch | on her belt; hands empty; the shuttered lantern held out open in both hands when she gives it | pouch Cast; the giving A |
