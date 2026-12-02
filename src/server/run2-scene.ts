@@ -173,11 +173,13 @@ export class YardEnding {
   private fed = -1;
   private gone: number[] = [];
   /** The entrance prototypes (RUN2.end.yard.gate.on): its own ticks, her steps, and when its things happened. */
-  private ent = { e: 0, steps: [] as [number, number][], near: -1, nearIdx: 0, spot: null as Spot | null, hit: -1, stop: -1, out: -1, back: -1, flag: false, whispered: false, done: false };
+  private ent = { e: 0, steps: [] as [number, number][], near: -1, nearIdx: 0, east: false, spot: null as Spot | null, hit: -1, stop: -1, out: -1, back: -1, flag: false, whispered: false, done: false };
   private pose: "curl" | "flat" | null = null;
   private furrows: Spot[] = [];
   /** Her light now (of OFFSPRING.her.full); below 0, the dial's. */
   private herLight = -1;
+  /** The entrance prototypes: her head is turned to the boy, east, from when it meets her until she is at the lantern. */
+  private herEast = false;
   private smash = -1;
   private shove = -1;
   private her: Walker | null = null;
@@ -473,6 +475,7 @@ export class YardEnding {
       if (b === 1) {
         this.her = new Walker(YARD_SOLENNE, g.board, [R3.solenne], 0);
         this.herLight = -1;
+        this.herEast = false;
         this.pose = null;
         this.hide();
         if (v === 1) {
@@ -536,6 +539,9 @@ export class YardEnding {
       if (n === 2) this.show("run2-thehand");
       if (!E.flag && E.spot && idx >= E.nearIdx + U.ahead) (E.flag = true), this.show("run2-under");
     }
+    // Her head is turned east, to the boy, from her light or its coming (whichever is first) until the lantern: she does not watch it.
+    E.east ||= this.herLight > 0 || n >= 0;
+    this.herEast = E.east && idx < iLantern - 1;
     // Over the lantern and past it: the last picture.
     if (her.left === 0) (E.back = e), (this.herLight = 0), this.show("run2-lantern", "run2-her");
   }
@@ -610,7 +616,7 @@ export class YardEnding {
       ...(L ? { lantern: { ...(L.by !== undefined ? { by: L.by } : {}), ...(L.fly ? { fly: { from: this.b(L.fly.from), to: this.b(L.fly.to), t0: L.fly.t0, ticks: L.fly.ticks, up: L.fly.up } } : {}), ...(L.at ? { at: this.b(L.at) } : {}) } } : {}),
       ...(this.fed >= 0 ? { fed: this.fed } : {}),
       ...(this.smash >= 0 ? { smash: this.smash } : {}),
-      ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: this.herLight >= 0 ? this.herLight : Y.solenne.light, full: OFFSPRING.her.full } } : {}),
+      ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: this.herLight >= 0 ? this.herLight : Y.solenne.light, full: OFFSPRING.her.full, ...(Y.gate.on ? { fig: true as const } : {}), ...(this.herEast ? { look: this.b(run3Starts().boy) } : {}) } } : {}),
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y } } : {}),
       ...(this.shove >= 0 ? { shove: this.shove } : {}),
       eye: { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },

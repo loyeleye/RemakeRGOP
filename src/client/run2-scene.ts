@@ -36,6 +36,8 @@ export const RUN2_SCENE_LOOK = {
   /** The entrance prototypes: how low it is drawn curled and flat (of its height), how fast it gets there; and a furrow. */
   pose: { curl: 0.45, flat: 0.14, ease: 0.2 },
   furrow: { w: 0.5, l: 2.2, color: "#070504", opacity: 0.8 },
+  /** Her on the map in the entrance prototypes: a plain hooded stand-in until the cast has her figure. Its height (tiles), its colours, and how fast body and head turn. */
+  her: { h: 1.75, cloak: "#23202b", tunic: "#4d5a3a", skin: "#c79f80", hair: "#c4552a", turn: 0.25 },
   /** Far enough off the board that her light and the boy's are not seen before they come in. */
   away: -400,
 };
@@ -60,6 +62,25 @@ function darkLantern() {
   return g;
 }
 
+/** Her stand-in: a cloak, a hooded head with her hair at its front, turned to face +z. Its own colours, like the offspring's: seen in the dark. */
+function herFigure() {
+  const H = RUN2_SCENE_LOOK.her, mat = (c: string) => new THREE.MeshBasicMaterial({ color: c });
+  const root = new THREE.Group(), head = new THREE.Group(), k = H.h / 1.55;
+  const cloak = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.34, 1.1, 10).translate(0, 0.55, 0), mat(H.cloak));
+  const tunic = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.8, 0.06).translate(0, 0.62, 0.24), mat(H.tunic));
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8).scale(1.15, 0.8, 0.85).translate(0, 1.1, 0), mat(H.cloak));
+  head.position.y = 1.36;
+  head.add(
+    new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), mat(H.skin)),
+    new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62).rotateX(-0.45), mat(H.cloak)),
+    new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.05).translate(-0.11, -0.16, 0.13), mat(H.hair)),
+    new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.05).translate(0.11, -0.16, 0.13), mat(H.hair)),
+  );
+  root.add(cloak, tunic, chest, head);
+  root.scale.setScalar(k);
+  return { root, head };
+}
+
 export class Run2SceneFx {
   readonly all = new THREE.Group();
   private off: OffspringFx;
@@ -78,6 +99,8 @@ export class Run2SceneFx {
   private leapT0 = -1;
   private struck = false;
   private furrows: THREE.Mesh[] = [];
+  private fig = herFigure();
+  private figYaw = 0;
 
   constructor(
     private glow: (color: string, size: number, opacity?: number) => THREE.Sprite,
@@ -89,6 +112,8 @@ export class Run2SceneFx {
     this.all.add(this.off.all);
     this.lantern.visible = false;
     this.all.add(this.lantern);
+    this.fig.root.visible = false;
+    this.all.add(this.fig.root);
     scene.add(this.all);
     yardPackFile()
       .then((b64s) => (b64s["yard-wagon-smashed"] ? parsePacked(b64s["yard-wagon-smashed"]) : null))
@@ -146,6 +171,17 @@ export class Run2SceneFx {
       const lp = s.it.leap;
       if (lp && lp.t0 !== this.leapT0) (this.leapT0 = lp.t0), this.sound("hop");
       if (!lp && this.leapT0 >= 0) (this.leapT0 = -1), this.sound("land");
+    }
+
+    // Her, in the entrance prototypes: she faces the way she walks; her head turns to `look` and stays there.
+    const hf = s.her?.fig ? s.her : null;
+    this.fig.root.visible = !!hf;
+    if (hf) {
+      const dx = hf.x - hf.px, dy = hf.y - hf.py, turn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * K.her.turn;
+      if (dx || dy) this.figYaw = turn(this.figYaw, Math.atan2(dx, dy));
+      this.fig.root.position.set(wx(lerp(hf.px, hf.x)), 0, wz(lerp(hf.py, hf.y)));
+      this.fig.root.rotation.y = this.figYaw;
+      this.fig.head.rotation.y = turn(this.fig.head.rotation.y, hf.look ? Math.atan2(hf.look.x - hf.x, hf.look.y - hf.y) - this.figYaw : 0);
     }
 
     // The blows on its back: a spark each, and nothing more.

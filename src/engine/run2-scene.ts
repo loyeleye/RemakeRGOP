@@ -223,7 +223,8 @@ export interface Run2SceneView {
     /** The tick the west cart in the gap was smashed. */
     smash?: number;
     /** Solenne and the boy once they are in: their ids, where each is and was a tick ago, and her light. */
-    her?: { id: number; x: number; y: number; px: number; py: number; light: number; full: number };
+    /** `fig`: the entrance prototypes draw her (a plain hooded stand-in); `look`: where her head is turned while her feet go on. */
+    her?: { id: number; x: number; y: number; px: number; py: number; light: number; full: number; fig?: true; look?: { x: number; y: number } };
     boy?: { id: number; x: number; y: number; px: number; py: number };
     /** The tick she shoved it. */
     shove?: number;

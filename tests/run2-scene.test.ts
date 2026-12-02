@@ -253,7 +253,7 @@ describe("Run 2, its ending on the board", () => {
       const { room, lines } = toFull(4);
       const g = room.state.game, said = lines.length, stills: string[] = [], L = run3Starts().lantern;
       let smashAt = -1, seenHer = -1, n = 0, over = false, maxLight = 0, poses = new Set<string>(), furrows = 0;
-      let prev: { x: number; y: number } | null = null, walking = true, atLantern: string[] = [];
+      let prev: { x: number; y: number } | null = null, walking = true, atLantern: string[] = [], looked = 0;
       for (; !room.state.end?.done && n < 600; n++) {
         const waited = !!room.state.panels;
         room.onTick();
@@ -266,6 +266,8 @@ describe("Run 2, its ending on the board", () => {
         if (s.her) {
           const at = rel(s.her);
           if (at[0] === L[0] && at[1] === L[1] && !over) (over = true), (atLantern = [...stills]);
+          expect(s.her.fig).toBe(true);
+          if (s.her.look) looked++, expect(over, "her head is forward again by the lantern").toBe(false);
           // Her pace never changes: a tile a tick on every tick the scene runs, until the last picture.
           if (stills.includes("run2-her")) walking = false;
           if (walking) maxLight = Math.max(maxLight, s.her.light);
@@ -282,6 +284,8 @@ describe("Run 2, its ending on the board", () => {
       for (const c of cards) expect(atLantern, c).toContain(c);
       expect(stills).not.toContain("run2-glove");
       expect(stills).not.toContain("run2-eye");
+      // She is drawn, and her head is turned to the boy for a good part of the walk.
+      expect(looked).toBeGreaterThan(3);
       expect(stills.at(-1)).toBe("run2-her");
       expect(stills).toContain("run2-rook");
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.
