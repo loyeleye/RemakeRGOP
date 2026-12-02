@@ -329,7 +329,9 @@ of her earth power [L, 1 Dec 5:24 PM]. "In the first flashback she carries nothi
 includes the muster. So the staff is seen only once the expedition is below (the second flashback and the Arc 3
 cold open). Design A, picked by Ladi 5:28 PM: dark walnut, the top a cage of carved roots gripping a raw green
 crystal cluster; upright in her right hand [Cast, lf-hesta-sister-staff; the drawn look is not yet reviewed].
-**3. Voice.** Practical and fond; hides pride behind duty. Model [OPEN]. Real lines: "Stay alive, Hesta. For me." [L];
+**3. Voice.** Practical and fond; hides pride behind duty. Brisk and warm; talks in practical run-on instructions
+and small teasing facts, hides worry inside logistics, and now and then lets a soft sentence slip [D, from a cold
+writer's pass, 1 Dec]. Not clipped orders that any big sister could say. Model [OPEN]. Real lines: "Stay alive, Hesta. For me." [L];
 "Coat on top where you can reach it, Trainee Eight. We're called before light." [A, 1 Dec 6:05 PM]. She never says
 "sis" [D, from that exchange]; in the first flashback she calls her sister by her number, never her name.
 **5. Forbids.** Never judges Hesta; never says "stop" or "enough" [L]. Her death is not shown before Arc 3. She
@@ -353,8 +355,8 @@ street and we're even."
 | The courier | Main unit; watches third parties for Corvin; devout | "we", never "I"; "lamplighter"; never names Hesta | D |
 | The unit man | Runs the sale; tired; frightened of the main unit | never prices or counts aloud | D |
 | The crew | Cook, lantern man, lamp hand, gate one | unfinished thoughts, food and work; "our lad" | D |
-| Brin (trainee N1; Trainee Three on the board) | First flashback; places second, goes below | each line is a worried question about himself that nobody answers; no vows, no boasts, no wish to be watched (Hesta's) | D |
-| Odile (trainee N4; Trainee Six on the board) | First flashback; places third, goes below | a flat thing she has noticed; not a worry; never counts aloud (Lumi's alone) | D |
+| Brin (trainee N1; Trainee Three on the board) | First flashback; places second, goes below. Earnest, anxious, not a rival | runs on in what-if chains and turns each worry back on himself; makes himself the joke without meaning to; no vows, no boasts, no wish to be watched (Hesta's). Not Fen: Brin is anxious and right about himself, Fen is sincere and wrong | D (brief given to a cold writer, 1 Dec) |
+| Odile (trainee N4; Trainee Six on the board) | First flashback; places third, goes below. Sees small things others miss | reports exactly what she sees in full plain sentences, then works slowly toward what it means and gets there late or not at all; not dry, not a wit, never deflates anyone; never counts aloud (Lumi's alone) | D (brief given to a cold writer, 1 Dec) |
 | Maudie | Kind neighbour; older Latina woman, green headscarf, gold hoops [Cast] | talks around the thing and says so | D |
 | Moth | Carries messages; stout Welsh woman of about 46 [Cast] | facts in order, no comment | D |
 | Kes, Nell, Sefa, Orrin, Mabry, Manu | Home island; looks approved [Cast] | not yet filled from the Part 1 files | stub |

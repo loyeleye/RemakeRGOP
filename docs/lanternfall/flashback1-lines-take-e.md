@@ -1,4 +1,4 @@
-# First flashback, lines take E, eighth pass (story thread, 1 Dec 2026, 6:40 PM PT, DRAFT)
+# First flashback, lines take E, ninth pass (story thread, 1 Dec 2026, 8:20 PM PT, DRAFT; sent to the build as draft)
 
 Ladi, 5:27 PM: "Okay let's try the flashback lines again with your suggestions and with this character bible".
 Every line is [D] except "Here!" [L, FINAL]. Nothing here approves a voice take, a render or Spark.
@@ -44,11 +44,11 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f5 | Hesta | "At the front! And I'm going right behind her. Where do I put my name?" | Proud of her sister, loud |
 | fb1-f4 | The sister | "Hold still." | At the collar |
 | fb1-f4 | Hesta | "I can't. What if I miss the first one?" | Blurted; the one time she is nervous |
-| fb1-f4 | The sister | "Then you pull the second. Elbows in when you turn." | Still on the collar |
+| fb1-f4 | The sister | "Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn." | Still on the collar. The middle sentence is a cold writer's, picked out by two of three ranking readers |
 | fb1-f4 | Hesta | "Will you wave?" | Smaller; the one soft ask |
 | fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands." | Plain; a breath before the last sentence |
-| fb1-f5b | Odile | "Even the old one with the stick has come down, and he never comes down." | Low |
 | fb1-f5b | Hesta | "Is my collar straight?" | To Brin and Odile, a hand at her collar. The friend is on the bench beside her and has no line here [L, 30 Nov] |
+| fb1-f5b | Odile | "Even the old one with the stick has come down, and he never comes down." | Low, looking at the door; she has not heard the question |
 | fb1-f5b | Brin | "I was sick on the court. Do they take marks off for that?" | Nobody answers |
 | fb1-f5b | An examiner | "Trainee Eight." | She is moving before the word is finished; she does not answer |
 | fb1-f5c | First elder | "Is this the younger one?" | Low, leaning forward |
@@ -232,4 +232,31 @@ exchange was the old collar scene ("Wave if I'm doing well?" / "I won't be wavin
 - What did not change in any read, old lines or new: every reader says it is one writer, and that the lines are
   short, dry and clipped. That is my own rhythm. Recasting with show models did not move it, and the bible did not
   either. More passes by me are unlikely to.
+
+## One writer per voice (take F), 1 Dec 8:00 PM [L, card 7:54 PM: "Try one writer per voice"]
+Six cold writers on three models, each given `workflow/flashback1-beats-no-wording.md` and one character's brief,
+none seeing another's lines. Assembled with four small cuts: `workflow/flashback1-take-f-blind.md`.
+**Marks: blind reader 6 out of 10, bible check 6 out of 10.** The blind reader still wrote "Reads like one writer
+doing voices", of six writers who never saw each other. Every writer made their own line land, so the scene had
+five comebacks against a cap of two; lines ran long; two writers repeated the same fact; a question was left
+hanging beside the silent friend.
+
+## Blind ranking of three versions, 1 Dec 8:15 PM
+Three fresh readers, each given the three versions under neutral names in a different order, asked which they
+would most want to HEAR. north = the build's 46 lines; east = this take, eighth pass; west = take F.
+**All three ranked them east, north, west.** East over north: "small", "close to a coin toss on taste". North
+over west: "large" from all three; west "too wordy for spoken lines". The girl "comes across best in east" (all
+three). Two of three would bring one sentence from west into east: the sister's "That's all the court is, a thing
+you can do twice."
+
+## What this says about the method [my reading; written up in workflow/writing-pipeline.md]
+- A mark out of 10 does not tell versions apart: 6, 6.5, 6, 6.5 and 6 for five different texts. A blind ranking
+  does: three readers, three reading orders, one order.
+- One writer per voice lost. I recommended it and I was wrong.
+- This take beat the build's lines three times out of three, by a small margin.
+
+## Ninth pass, 8:20 PM
+Two changes: the sister's collar line takes the sentence the ranking readers picked; outside the hall the girl's
+collar question now comes first and both Odile and Brin talk past it, so three nervous trainees are each in their
+own head and nothing hangs on the friend. Sent to the build as draft lines. No voice take is approved by this.
 
