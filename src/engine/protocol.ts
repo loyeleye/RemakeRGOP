@@ -334,10 +334,12 @@ export interface StoryView {
    * its lamp hangs, its lit radius, 0 unlit, its banks of how many, `small` the scripted tiny flame), the newest lit
    * post (-1 before the first), Fen's player id and his last spark (the tick it left his hand, from where, to which
    * post, ticks in the air), banks over the whole road and the work song's stage, who faces where, and the end
-   * (the tick L4 filled; `look` once Fen has turned to look back; done hands on). `walk`: the walk down the lit road
-   * afterwards (no lights, no warmth), ended by the yard's apron.
+   * (the tick the last lamp filled; `look` once Fen has turned to look back; done hands on). `walk`: the walk down
+   * the lit road afterwards (no lights, no warmth), ended by the yard's apron. The fork (v3): the posts of both
+   * branches are in `lamps`, the ones of the branch not taken unlit; `branch` once he has picked (0 west, 1 east),
+   * `fork` while the fork lamp is full and Fen waits for him to.
    */
-  border?: { walk?: true; lamps: { x: number; y: number; r: number; fed: number; of: number; small?: true }[]; at: number; fen: number; spark?: { tick: number; x: number; y: number; post: number; ticks: number }; banks: number; song: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; look?: number; done?: true } };
+  border?: { walk?: true; lamps: { x: number; y: number; r: number; fed: number; of: number; small?: true }[]; at: number; branch?: number; fork?: true; fen: number; spark?: { tick: number; x: number; y: number; post: number; ticks: number }; banks: number; song: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; look?: number; done?: true } };
   /** Part 2, runs 7 to 9: the wreck city (engine/city.ts CityView), beside `run1` and `dusk`. */
   city?: import("./city.js").CityView;
   run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
