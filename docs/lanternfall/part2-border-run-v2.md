@@ -81,3 +81,23 @@ light, ignores nightshades), throttled to act every k-th tick, 40 seeds (bots/zz
 - Ruled [L, 1 Dec 4:29 PM, story thread's card "Lamp run, then night 2, then run 2"]: run 1; camp walk and night 1;
   day into dusk with Outrider's first ask; the lamp run with Fen; night 2 with the second ask; the border road walk;
   run 2. The lines are still drafts.
+
+## v3: the fork, and a loss starts the road again (Ladi, 1 Dec 4:38 PM, maps thread) [L]
+"Fork sounds more interesting. Let's try starting over from the camp gate." Board draft 3 (maps):
+production/places/border-road/build/board-fork-3.json, RemakeRGOP 9np80h a51deba. Five lamps: L1, the fork lamp L2
+(0.5, -35), then west W3 (-4, -30) and W4 (-4, -23.5) or east E3 (5, -30) and E4 (5, -23.5), joining at L5 (0.5, -18.5).
+
+Rules [D, numbers placeholders]:
+- **The choice.** With L2 full, Fen waits at his fork spot (0, -36). Rook picks a branch by walking 3 tiles down it,
+  or by leaving a light on a branch post's rim (it goes in when Fen's spark lands). Fen then walks that branch and
+  sparks its post. The other branch stays dark for that try. No hint which is better; the board says it.
+- **West, quick and exposed:** lights close and plentiful (band 4 to 8 from the newest post, 5 at a time), dark open on
+  its west side, nightshades from everywhere (2 more standing while he is on it).
+- **East, slow and sheltered:** fewer lights (3 at a time, band 5 to 11, some past the arcade wall's gaps, so a walk
+  through a gap), nightshades only from the west, ahead and the gaps (no extra).
+- Banks: 2 a lamp, 5 lamps, plus the small flame's extra on L2 the first time only: 11 banks.
+- **Lose (ruled):** his warmth runs out, every lamp goes dark, and he and Fen start again at the camp gate. Warmth
+  whole, nightshades back to the start, the lights regathered, the branch open to choose again. The small flame and
+  Fen's two lines are not replayed (Outrider's ask is not either).
+- The bots: a quick and a slow player on each branch, how long the road takes and how often the whole road is
+  replayed. If a slow player on west replays it more than about twice on average, I'll say so to Ladi, not soften it.
