@@ -20,6 +20,9 @@ import { RUN9, beamRadius, beamTiles, face8, nextStand, standOn, type LanternVie
 import { CityRoom, ROOK_ID, walkField, type CityBotCmd, type Pool } from "./city.js";
 import { replay, type RunRecording } from "./recorder.js";
 
+/** The eight ways, clockwise on the board from north. */
+const WAYS: [number, number][] = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+
 const P9 = CITY_PLACE.run9;
 
 /** What a bot sees of run 9 each tick (board tiles). */
@@ -216,19 +219,45 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
     return true;
   }
 
-  /** A tap on a light that is not in the beam turns him to it (the page has no other way to face without walking). */
+  /** Turn him one of the eight ways round where he stands (`by` 1: clockwise on the board, -1: the other way). */
+  turn(by: number): boolean {
+    if (!this.game || !this.playing() || !by) return false;
+    const me = this.rook(), i = WAYS.findIndex((w) => w[0] === Math.sign(me.facing.x) && w[1] === Math.sign(me.facing.y));
+    const w = WAYS[(((i < 0 ? 0 : i) + Math.sign(by)) % 8 + 8) % 8]!;
+    return this.aim(pt(Math.round(me.pos.x) + w[0], Math.round(me.pos.y) + w[1]));
+  }
+
+  /**
+   * How the page turns him without a step. A tap on a light that is not in the beam turns him to it. `aim` (a key, or a
+   * flick of the stick) turns him a way, or one way round. And (aim.tap 1) a walk to a tile next to him, while he
+   * stands and does not face it, is a turn and not a step: the same tap again walks.
+   */
   connect(send: (m: ServerMsg) => void) {
     const link = super.connect(send);
     return {
       message: (raw: string) => {
-        link.message(raw);
-        let msg: ClientMsg;
+        let msg: ClientMsg | null = null;
         try {
           msg = JSON.parse(raw) as ClientMsg;
         } catch {
-          return;
+          msg = null;
         }
-        if (msg.t !== "act" || msg.action?.kind !== "staff" || !this.game || !this.playing()) return;
+        if (msg && this.game && this.playing()) {
+          const me = this.rook();
+          if (msg.t === "aim") {
+            this.recMsg(msg);
+            if (msg.turn) this.turn(msg.turn);
+            else if (Number.isFinite(msg.x) && Number.isFinite(msg.y)) this.aim(pt(Math.round(me.pos.x) + Math.sign(msg.x ?? 0), Math.round(me.pos.y) + Math.sign(msg.y ?? 0)));
+            return;
+          }
+          const to = msg.t === "act" && msg.action?.kind === "walk" ? msg.action.to : null;
+          if (RUN9.aim.tap > 0 && to && Number.isFinite(to.x) && Number.isFinite(to.y)) {
+            const dx = Math.round(to.x) - Math.round(me.pos.x), dy = Math.round(to.y) - Math.round(me.pos.y);
+            if (Math.max(Math.abs(dx), Math.abs(dy)) === 1 && this.aim(pt(Math.round(to.x), Math.round(to.y)))) return void this.recMsg(msg);
+          }
+        }
+        link.message(raw);
+        if (!msg || msg.t !== "act" || msg.action?.kind !== "staff" || !this.game || !this.playing()) return;
         const id = msg.action.wisp, w = Number.isInteger(id) ? this.game.wisps[id] : undefined;
         if (!w || this.game.away.has(w.id) || this.inBeam(w.pos)) return;
         // With aim.open 1 the turn leaves the lantern open, and the same tap takes hold if the beam is on it now.

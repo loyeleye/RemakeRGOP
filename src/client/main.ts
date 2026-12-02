@@ -2260,6 +2260,8 @@ window.addEventListener("keydown", (e) => {
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
   else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city)) shardToggle();
+  else if (room.story?.city?.lantern && (k === "a" || k === "d" || k === "e")) link?.send({ t: "aim", turn: k === "a" ? -1 : 1 });
+  else if (room.story?.city?.lantern && e.shiftKey && k.startsWith("arrow")) link?.send({ t: "aim", x: k === "arrowleft" ? -1 : k === "arrowright" ? 1 : 0, y: k === "arrowup" ? -1 : k === "arrowdown" ? 1 : 0 });
   else if (k === "q") act({ toggleMode: true });
   else if (k === "r") act({ toggleRun: true });
   else if (k === " " || k === "s") act({ action: { kind: "idle" } });
@@ -2350,9 +2352,17 @@ const stick = $("stick");
 const knob = stick.querySelector<HTMLElement>(".knob")!;
 let stickDir: [number, number] | null = null;
 let stickTimer = 0;
+/** Run 9: a flick of the stick turns him where he stands; held this long (ms), it walks. */
+const STICK_TURN = 380;
+let stickSince = 0, stickAimed: [number, number] | null = null;
 const stickWalk = () => {
   const p = snap?.players.find((q) => q.id === me);
   if (!p || !stickDir || !room) return;
+  if (room.story?.city?.lantern && performance.now() - stickSince < STICK_TURN) {
+    if (stickAimed !== stickDir) link?.send({ t: "aim", x: stickDir[0], y: stickDir[1] });
+    stickAimed = stickDir;
+    return;
+  }
   const b = shrineFor(room.shrine, room.teams).board;
   const to = { x: Math.max(0, Math.min(b.width - 1, p.x + stickDir[0] * 3)), y: Math.max(0, Math.min(b.height - 1, p.y + stickDir[1] * 3)) };
   act({ action: { kind: "walk", to } });
@@ -2370,6 +2380,7 @@ const stickMove = (e: PointerEvent) => {
   const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
   const dir: [number, number] = [Math.round(Math.cos((a * Math.PI) / 4)), Math.round(Math.sin((a * Math.PI) / 4))];
   const changed = !stickDir || stickDir[0] !== dir[0] || stickDir[1] !== dir[1];
+  if (!stickDir) stickSince = performance.now();
   stickDir = dir;
   if (changed) stickWalk();
 };
@@ -2391,8 +2402,9 @@ const stickEnd = () => {
   clearInterval(stickTimer);
   const p = snap?.players.find((q) => q.id === me);
   // Let go and you stop where you are.
-  if (stickDir && p) act({ action: { kind: "walk", to: { x: p.x, y: p.y } } });
+  if (stickDir && p && !(room?.story?.city?.lantern && performance.now() - stickSince < STICK_TURN)) act({ action: { kind: "walk", to: { x: p.x, y: p.y } } });
   stickDir = null;
+  stickAimed = null;
 };
 stick.addEventListener("pointerup", stickEnd);
 stick.addEventListener("pointercancel", stickEnd);
@@ -3485,7 +3497,7 @@ function frame(now: number) {
   }
   cam.board = shrine.board;
   // The wreck city is far too big to show whole: close on him from the start (city-run.ts).
-  cityZoom(cam, room.story?.city ? storyRoom : null);
+  cityZoom(cam, room.story?.city ? storyRoom : null, !!room.story?.city?.lantern);
   if (cam.scale === 0) {
     if (cam.compact) cam.phoneZoom();
     else cam.fitBoard(shrine.board);

@@ -305,7 +305,7 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
       const { r } = atFork(4), s = () => r.state, g = s().game, o = s().origin, live = () => g.wisps.filter((w) => !g.away.has(w.id));
       r.debug("east");
       expect(s().branch).toBe(1);
-      expect(BORDER.east).toEqual({ wisps: 3, near: 5, far: 11, shades: 0 });
+      expect(BORDER.east).toEqual({ wisps: 3, near: 5, far: 8, shades: 0 });
       const e3 = borderPost("E3");
       run(r, () => s().at === e3, 60);
       expect(s().shades.length).toBe(1);

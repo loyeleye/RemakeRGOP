@@ -45,7 +45,7 @@ export const BORDER = {
   /** West, the old street, quick and exposed (the brief): this many lights at a time, lying this far from its newest post, and this many more nightshades standing while one of its posts is the one in play. */
   west: { wisps: 5, near: 4, far: 8, shades: 2 },
   /** East, the arcade, slow and sheltered (the brief): fewer lights, the board's band (so some lie past the arcade wall, a walk through a gap), no more nightshades; none crosses the wall. */
-  east: { wisps: 3, near: 5, far: 11, shades: 0 },
+  east: { wisps: 3, near: 5, far: 8, shades: 0 },
   /** The stand-in's branch at the fork (the build's, so both can be botted: 0 west, 1 east). */
   auto: { branch: 0 },
   past: 1,

@@ -105,6 +105,11 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     return this.recorder?.rec ?? null;
   }
 
+  /** A message a run answers itself, before the shared handling: it goes in the recording as every other does. */
+  protected recMsg(msg: ClientMsg) {
+    this.recorder?.msg(msg);
+  }
+
   abstract readonly run: CityRun;
   /** This run's dials, read live so the debug page and ?p2= reach them. */
   abstract get R(): D;

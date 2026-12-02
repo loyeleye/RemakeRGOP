@@ -403,6 +403,8 @@ export type ClientMsg =
   | { t: "fight"; shard?: boolean; pull?: boolean; /** A tap on its back: a strike from behind with the shard out, or a pull with the wound open. */ hit?: boolean; /** Run 3: the hood-slip pictures are done (`seen`: they were skipped, seen before in this sitting). */ slipDone?: boolean; seen?: boolean }
   /** A walk: the answer to its "Play ...?" question. */
   | { t: "answer"; yes: boolean; pick?: number }
+  /** Part 2, run 9: turn him where he stands, to a way (`x`, `y`: -1, 0 or 1) or one of the eight ways round (`turn` 1 clockwise, -1 the other). */
+  | { t: "aim"; x?: number; y?: number; turn?: number }
   | { t: "ping"; at: number };
 
 export type ServerMsg =
