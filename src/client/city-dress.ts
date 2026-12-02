@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { CITY, CITY_MAP, CITY_PLACE, cityChar, type CityRun, type CityView } from "../engine/city.js";
 import { City9Fx } from "./city9-dress.js";
+import { WINDOW_TIME, cityGroundTex, frontGlowTex, frontTex, heightDark, roofTex, windowGlow } from "./city-look.js";
 
 /** The look's numbers (the build's). Heights and sizes in tiles. */
 export const CITY_LOOK = {
@@ -72,6 +73,17 @@ function capOf(x: number, y: number) {
   return cap;
 }
 
+/** The lot a tile's block is part of (a few tiles each way, shifted row by row so the blocks are not a grid). */
+function lotOf(x: number, y: number): [number, number] {
+  const B = CITY_LOOK.block, ly = Math.floor(y / B.lot);
+  return [Math.floor((x + (ly % 2) * 1.5 + hash(ly, 7) * 2) / (B.lot + (hash(ly, 3) < 0.4 ? 1 : 0))), ly];
+}
+/** Which of the four fronts a lot is built of (city-look.ts): island rock, reused masonry, timber, daub and cloth. */
+const frontOf = (x: number, y: number) => {
+  const [lx, ly] = lotOf(x, y);
+  return Math.floor(hash(lx, ly, 8) * 4);
+};
+
 /** How high each tile stands (0: open ground, a post's tile, the gate's way). */
 function heights() {
   const B = CITY_LOOK.block, out = new Float32Array(W * H);
@@ -84,7 +96,7 @@ function heights() {
         continue;
       }
       // A lot is a few tiles each way, shifted row by row so the blocks are not a grid; each tile a little off its lot's height.
-      const ly = Math.floor(y / B.lot), lx = Math.floor((x + (ly % 2) * 1.5 + hash(ly, 7) * 2) / (B.lot + (hash(ly, 3) < 0.4 ? 1 : 0)));
+      const [lx, ly] = lotOf(x, y);
       let h = ch === "T" ? 10 : B.heights[Math.floor(hash(lx, ly, 1) * B.heights.length)]!;
       h += (hash(x, y, 2) - 0.6) * B.ragged * (hash(x, y, 5) < 0.2 ? 3 : 1);
       const cap = capOf(x, y);
@@ -264,7 +276,8 @@ export class CityFx {
     const tex = <T extends THREE.Texture>(t: T) => (this.texs.push(t), t);
 
     // The ground: the board's own picture, and dark land out past it on every side (no sea of cloud under a city).
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), mat(new THREE.MeshStandardMaterial({ map: tex(groundTex(low)), roughness: 0.95 }), false));
+    const G = L.ground, groundMap = cityGroundTex(W, H, low ? 12 : 30, (x, y) => cityChar(x + CITY.x0, y + CITY.y0), { street: G.street, alley: G.alley, under: G.under, beyond: G.beyond });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), mat(new THREE.MeshStandardMaterial({ map: tex(groundMap), roughness: 0.95 }), false));
     (ground.material as THREE.MeshStandardMaterial).color.setScalar(L.lift.ground);
     ground.position.y = 0.012;
     const far = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), mat(new THREE.MeshBasicMaterial({ color: L.ground.far }), false));
@@ -272,15 +285,20 @@ export class CityFx {
     this.all.add(ground, far);
 
     // The blocks and the wall: one face for each side that stands above its neighbour.
-    const blocks = new Quads(), wall = new Quads();
+    // the blocks by the front they are built of, their roofs on their own (city-look.ts), and the wall
+    const fronts = [new Quads(), new Quads(), new Quads(), new Quads()], roofs = new Quads(), wall = new Quads();
     for (let y = CITY.y0; y <= CITY.y1; y++)
       for (let x = CITY.x0; x <= CITY.x1; x++) {
         const h = hAt(x, y);
         if (h <= 0) continue;
-        const ch = cityChar(x, y), isWall = ch === "W" || ch === "K", q = isWall ? wall : blocks, S = 0.5;
+        const ch = cityChar(x, y), isWall = ch === "W" || ch === "K", q = isWall ? wall : fronts[frontOf(x, y)]!, S = 0.5;
         const x0 = wx(x) - 0.5, x1 = x0 + 1, z0 = wz(y) - 0.5, z1 = z0 + 1;
         const tone = isWall ? 0.94 + 0.06 * hash(x, y, 6) : 0.72 + 0.4 * hash(Math.floor(x / 2), Math.floor(y / 2), 6);
-        q.quad([[x0, h, z1], [x1, h, z1], [x1, h, z0], [x0, h, z0]], [[x0 * S, z1 * S], [x1 * S, z1 * S], [x1 * S, z0 * S], [x0 * S, z0 * S]], isWall ? L.wall.top : L.block.roof, tone);
+        // a roof (above a man's height) is its own: patched timber, cloth and rock, not lit by the street's pools; a low
+        // broken wall's top stays with its stone
+        const roofed = !isWall && h >= 2.2, R = 0.25;
+        if (roofed) roofs.quad([[x0, h, z1], [x1, h, z1], [x1, h, z0], [x0, h, z0]], [[x0 * R, z1 * R], [x1 * R, z1 * R], [x1 * R, z0 * R], [x0 * R, z0 * R]], "#ffffff", 0.75 + 0.5 * hash(x, y, 40));
+        else q.quad([[x0, h, z1], [x1, h, z1], [x1, h, z0], [x0, h, z0]], [[x0 * S, z1 * S], [x1 * S, z1 * S], [x1 * S, z0 * S], [x0 * S, z0 * S]], isWall ? L.wall.top : L.block.roof, tone);
         const side = (nx: number, ny: number, p: [number, number, number, number], along: (v: number) => number, shade: number) => {
           const n = Math.min(h, hAt(nx, ny));
           if (n >= h - 0.01) return;
@@ -301,10 +319,24 @@ export class CityFx {
     wall.box(wx(gx0) - 0.5, L.gate.h, wz(gy0) - 0.5, wx(gx1) + 0.5, L.wall.h, wz(gy1) + 0.5, L.wall.color, 0.97, L.lift.front);
     for (let x = gx0; x <= gx1; x += 2) wall.box(wx(x) - 0.4, L.wall.h, wz(gy1) + 0.05, wx(x) + 0.4, L.wall.h + L.wall.merlon, wz(gy1) + 0.5, L.wall.color, 1, L.lift.front);
     const stone = mat(new THREE.MeshStandardMaterial({ map: tex(courses(false)), vertexColors: true, roughness: 0.95 }));
+    // the fronts: each kind its own picture, a storey to it, with the same lift as the stone; dark above a lamp's height
+    const frontMats = fronts.map((_, k) => {
+      const m = new THREE.MeshStandardMaterial({ map: tex(frontTex(k)), vertexColors: true, roughness: 0.95 });
+      m.color.setScalar(L.lift.stone * (k === 2 ? 1.25 : k === 3 ? 0.95 : 1));
+      mat(m);
+      heightDark(m, 2.9, 0.55);
+      windowGlow(m, tex(frontGlowTex(k)));
+      return m;
+    });
+    const roofMat = new THREE.MeshStandardMaterial({ map: tex(roofTex()), vertexColors: true, roughness: 1 });
+    roofMat.color.setScalar(L.lift.stone);
+    mat(roofMat);
+    heightDark(roofMat, 0, 0.7, 0.1);
     const dressed = mat(new THREE.MeshStandardMaterial({ map: tex(courses(true)), vertexColors: true, roughness: 0.8 }));
     stone.color.setScalar(L.lift.stone);
     dressed.color.setScalar(L.lift.wall);
-    this.all.add(new THREE.Mesh(blocks.geometry(), stone), new THREE.Mesh(wall.geometry(), dressed));
+    fronts.forEach((q, k) => this.all.add(new THREE.Mesh(q.geometry(), frontMats[k])));
+    this.all.add(new THREE.Mesh(roofs.geometry(), roofMat), new THREE.Mesh(wall.geometry(), dressed));
     // Each pool's wash on the ground, laid over the dark: as many as the dark has pools.
     const washGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     for (let i = 0; i < 16; i++) {
@@ -402,7 +434,8 @@ export class CityFx {
     // The warehouse brazier (run 9): a wide cold bowl of stone on its three tiles square.
     {
       const [bxc, byc] = CITY_PLACE.run9.brazier;
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.05, 0.55, 20), dressed), dark = new THREE.Mesh(new THREE.CircleGeometry(1.05, 20).rotateX(-Math.PI / 2), iron);
+      const ash = mat(new THREE.MeshStandardMaterial({ color: "#6a625a", roughness: 1 }));
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.05, 0.55, 20), dressed), dark = new THREE.Mesh(new THREE.CircleGeometry(1.05, 20).rotateX(-Math.PI / 2), ash);
       bowl.position.set(wx(bxc), 0.28, wz(byc));
       dark.position.set(wx(bxc), 0.56, wz(byc));
       this.all.add(bowl, dark);
@@ -479,6 +512,7 @@ export class CityFx {
   /** Each frame, from the run's view: `t` is how far through the tick the picture is (0 to 1); `pools` are the dark's (StoryView.dusk). */
   step(o: { city: CityView; pools: readonly { x: number; y: number; r: number }[]; rook: { x: number; z: number } | null; t: number; tick: number; time: number }) {
     const { city: c } = o, L = CITY_LOOK, k = Math.max(0, Math.min(1, o.t));
+    WINDOW_TIME.value = o.time;
     if (!this.bars || this.bars.run !== c.run) {
       if (this.bars) this.all.remove(this.bars.group);
       this.bars = this.makeBars(c.run);
