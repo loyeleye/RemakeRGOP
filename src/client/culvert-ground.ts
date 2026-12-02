@@ -34,6 +34,9 @@ export const CULVERT_LOOK = {
   road: { z: -14, half: 2.1 },
   /** The gully breach (exit B) and the drain grate (z). */
   breach: { x0: 2.5, x1: 7.5 },
+  /** The fallen south-west corner (exit C, bottom left): the west wall ends at z0, the south wall starts at x1; between them a
+   * heap of the corner's stones and a worn way out and down to the south-west, on the line x + z = -3. */
+  corner: { z0: 15.6, x1: -18.4, at: [-22, 19] as [number, number] },
   grate: { x: 12, z0: 8.5, z1: 12.5 },
   /** The stream: the maps thread's culvert.json line (in tiles from the brazier), and on past the board each way. */
   stream: [
@@ -116,6 +119,11 @@ const B = L.basin, S = L.slot, V = L.vault, E = L.emb;
 const inBasin = (x: number, z: number) => x >= B.x0 && x <= B.x1 && z >= B.z0 && z <= B.z1;
 const inSlot = (x: number) => x >= S.x0 && x <= S.x1;
 /** The gully south of the breach: its middle line, and its floor rising from the basin's to the land's. */
+/** How far out along the way from the fallen corner (0 at exit C, outward to the south-west), and how far off its line. */
+const cornerWay = (x: number, z: number) => {
+  const [cx, cz] = L.corner.at;
+  return { along: (cz - z + (x - cx)) / -Math.SQRT2, off: Math.abs(x - cx + z - cz) / Math.SQRT2 };
+};
 const gullyX = (z: number) => 5 + Math.sin((z - 21) * 0.16) * 2.2 + Math.max(0, z - 34) * 0.25;
 /** The inlet north of the embankment: the cutting the stream comes down from the land in. */
 const inletFloor = (z: number) => L.land * smooth(E.foot, E.foot - 9, z);
@@ -155,6 +163,12 @@ export function culvertHeight(x: number, z: number) {
       const g = Math.abs(x - gullyX(z)) - (2.6 + Math.max(0, z - 26) * 0.08);
       const floor = L.land * smooth(B.z1, 36, z);
       if (g < 1.6) h = Math.min(h, floor + (L.land - floor) * smooth(0, 1.6, g));
+    }
+    // the worn way down through the fallen corner
+    const w = cornerWay(x, z);
+    if (w.along > 0) {
+      const g = w.off - (2.4 + w.along * 0.08), floor = L.land * smooth(2, 13, w.along);
+      if (g < 1.8) h = Math.min(h, floor + (L.land - floor) * smooth(0, 1.8, g));
     }
   }
   // the channel: in the basin to its profile; up in the land cut down to the same bed, its banks steeper
@@ -506,8 +520,23 @@ float cFlow(vec2 p) { float t = uSTime * uFlow; return cNoise(vec2(p.x * 3.6, p.
   };
   const W = L.wall;
   // the basin's walls: west, south (the breach in it), east (the grate in it). Their basin face on the tile's edge.
-  wall(-24, B.z0 - 0.2, -24, 21.5, 0, W, 1, 0.6, 1);
-  wall(-24.5, 21, L.breach.x0 - 0.2, 21, 0, W, 1, 0.7, 1);
+  const C = L.corner;
+  wall(-24, B.z0 - 0.2, -24, C.z0, 0, W, 1, 0.6, 1);
+  wall(C.x1, 21, L.breach.x0 - 0.2, 21, 0, W, 1, 0.7, 1);
+  // the fallen corner (exit C): the walls' broken ends, stepping down, and the corner's stones spilled out along the way
+  // down and heaped either side of it, none inside the basin's open floor
+  for (let i = 0; i < 3; i++) {
+    block(-24 + (r() - 0.5) * 0.1, 0.22 + 0.1 * (2 - i), C.z0 + 0.4 + i * 0.55, 0.95, 0.45 + 0.25 * (2 - i), 0.5, (r() - 0.5) * 0.3, 0.25);
+    block(C.x1 - 0.4 - i * 0.55, 0.22 + 0.1 * (2 - i), 21 + (r() - 0.5) * 0.1, 0.5, 0.45 + 0.25 * (2 - i), 0.95, (r() - 0.5) * 0.3, 0.25);
+  }
+  for (let i = 0; i < 46; i++) {
+    const along = 1.2 + r() * 9, side = (r() < 0.5 ? -1 : 1) * (0.6 + r() * r() * 3.4);
+    const [cx, cz] = C.at;
+    const x = cx - (along - side) / Math.SQRT2, z = cz + (along + side) / Math.SQRT2;
+    if (inBasin(x, z) || (Math.abs(side) < 1.6 && r() < 0.7)) continue; // the way itself is mostly clear
+    const s = 0.35 + r() * 0.5 * (1 - along / 12);
+    block(x, culvertHeight(x, z) + s * 0.25, z, s * 1.5, s * 0.75, s * 1.2, r() * 3, 0.45, 0.9);
+  }
   wall(L.breach.x1 + 0.2, 21, 12.5, 21, 0, W, 1, 0.7, 1);
   wall(12, B.z0 - 0.2, 12, L.grate.z0 - 0.15, 0, W, 1, 0.5, -1);
   wall(12, L.grate.z1 + 0.15, 12, 21, 0, W, 1, 0.5, -1);
