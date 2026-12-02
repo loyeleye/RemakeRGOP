@@ -36,9 +36,9 @@ asked of the cutscene thread; the others exist.
    - Outrider: "Who lights a fire that size to keep warm, friend? You light it to bring one of them down."
    - Rook: "One of what?"
    - Outrider: "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our hooks in
-     its back while it feeds." (Changed 5:05 AM: the first wording made them look for loot. Ladi's ruling of 28 Nov
+     its back while it feeds." (Changed 4:52 AM: the first wording made them look for loot. Ladi's ruling of 28 Nov
      is that they call it down "to kill it, for revenge", and that they are "fools, not traders". What the revenge
-     is for is not ruled, so the line says only that they owe one. Changed again 5:30 AM: "we pay it in the back"
+     is for is not ruled, so the line says only that they owe one. Changed again 4:57 AM: "we pay it in the back"
      could be heard as an offering.)
    - Rook, thought: "I lit that fire for them."
 2. Picture yard-15: it comes over the wall. NEW strip B: Rook's face, eyes wide, mouth open, the fire's light
@@ -66,7 +66,7 @@ asked of the cutscene thread; the others exist.
      lamp!"
    - Rook: "No! Give that here!"
 
-**2-3b, Solenne arrives** (reworked 5:05 AM)
+**2-3b, Solenne arrives** (reworked 4:52 AM)
 
 Ladi, 2 Dec 4:49 AM: "Solenne's entrance also needs to be reworked. The way the gameplay does it, she pathfinds her
 way in with no stills or cutscene until she reaches it and shows a random woman shining a light on the monster. It
@@ -98,11 +98,11 @@ means her light is about to be used [bible].
 9. NEW strip I: her hand, the glove coming off finger by finger, light leaking between the fingers. Picture
    yard-20: her open hand full of light, holding its eye. NEW strip J: the eye, wide now, the pupil shrunk to a
    point with her light in it (the answer to strip D, where it was calm). NEW strip K: Rook's face lit white by
-   her light. He is looking at her, not at the thing. No line: the two strips say it. (Cut 5:30 AM: Rook's thought
+   her light. He is looking at her, not at the thing. No line: the two strips say it. (Cut 4:57 AM: Rook's thought
    "Five of them could not turn its head, and she holds it with one hand." told the player what the pictures show.)
 10. She has not looked at Rook once. Run 3 begins.
 
-Picture check on the old gate pictures (5:20 AM) [D]: yard-19b and 19c show the cook and the lamp hand, not the
+Picture check on the old gate pictures (4:55 AM) [D]: yard-19b and 19c show the cook and the lamp hand, not the
 gate one, so "It's her" is the lamp hand's and the answer about the boy is the gate one's. 19c shows the two
 passing her on their way out, which is why she now lets them go. 19b, 19c and 19d show a tall fire behind the
 gate, and yard-20 shows a dark yard: once the brazier is eaten the fire should be gone, so those two want the fire
@@ -130,7 +130,7 @@ who pays or why. If Ladi reads it as explaining herself, it goes and "The boy co
   which leans on night 2).
 - Withdrawn from that draft, after Ladi's 4:32 AM note: Rook's calm thought "It walked straight past me to the
   fire." He does not know yet that it ignores him.
-- Second cold bible check, 5:25 AM, on all ten beats: no hard break. Asked who she is, the reader said she is on
+- Second cold bible check, 4:56 AM, on all ten beats: no hard break. Asked who she is, the reader said she is on
   her own business (she lets the two go, never looks at Rook, stops the thing only because it is in her way), but
   that three things still pulled toward a guard: "She's found us", Outrider's "We were stopping", and "Where is
   the boy?" as a searcher's question; and that nothing on screen showed a hire. All three lines changed, and the
@@ -145,11 +145,11 @@ who pays or why. If Ladi reads it as explaining herself, it goes and "The boy co
 ## For the cutscene thread: the NEW strips, all wide, comic style, no text
 Drawn (A to G): A Outrider pleased, lit from below. B Rook's terror. C pole and hook on the lit crack. D the eye,
 calm, feeding. E three crew faces as it turns. F Outrider shouting. G Rook's hand closing on air.
-Asked 5:05 AM for her entrance (H to K): H Outrider looking up as her cloak passes. I the glove coming off.
+Asked 4:52 AM for her entrance (H to K): H Outrider looking up as her cloak passes. I the glove coming off.
 J the eye pinned. K Rook's face lit by her light, looking at her. Her face is in none of them. Count and cost go to Ladi in the
 cutscene thread before drawing.
 
-## Picture check on the seven strips (5:00 AM; cutscene thread drew them at 4:44 AM, 22 generations, 0 Spark)
+## Picture check on the seven strips (4:45 AM; cutscene thread drew them at 4:44 AM, 22 generations, 0 Spark)
 Files: `sogni/lanternfall/production/story/part2/arrival/final/strip-A-v1.png` to `strip-G-v1.png`.
 | Strip | Shows | Against its line |
 |---|---|---|
