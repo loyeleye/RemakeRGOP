@@ -164,3 +164,43 @@ Only the full stop is added. Every line is still [D] except this one and "Here!"
 younger one. Two alternatives offered; [L, 6:05 PM] "I like 1". The line is now "Coat on top where you can reach
 it, Trainee Eight. We're called before light." [A]. The last thing anyone calls her before the muster is her
 number.
+
+## Third cold read, 1 Dec 6:35 PM (Ladi, 6:07 PM: "Do one more pass. If it's 7 or above let's ship it.")
+Read: `workflow/flashback1-take-e3-blind.md` (the seventh pass, as in the table above). Two fresh Sonnet critics,
+the same questions and marking as the second read. One change to what the blind reader was given: the trial's
+stage direction now says what the player does in it (a timed run pulling lights into a brazier).
+
+**Marks: blind reader 6 out of 10 (was 6.5). Bible check 7 out of 10 (was 6). The bar of 7 is met by one of two,
+so it is not shipped.**
+
+- Blind reader: "Likeable but thin ... mostly an engine of enthusiasm with no visible doubt except one flicker."
+  This is the third blind reader in a row to say it. About ten of her fifteen lines end on an exclamation mark.
+- Blind reader: a repeated exchange shape: she boasts, someone deflates it, she answers with a dare. Counted in
+  pictures 2, 3, 6 and 10.
+- Blind reader: Odile, the third friend and now the friend all "deliver dry deflations"; "Worse than you? That'll
+  be difficult." and "You missed the steps." could swap. Worst exchange: the wet shoes feeding "So get in!"
+- Blind reader: written, not said: "They'd have to tie me to the island.", the caller, "Down there nothing gives
+  you a second pull." ("a mentor line from a film"), "I'm going to fill that board to the top!" ("generic
+  sports-anime hero speech").
+- Bible check: three comebacks against two ("By a whole arm!", "I know.", the friend's answer). Brin asks three
+  worried questions and his row allows them only about himself; the pool one is about her.
+- Bible check, on Ladi's line, effect only: "Worse than you? That'll be difficult." is a whole, dry, concluding
+  sentence, nearer grown Solenne's shape than her first line; "the warmth saves it". Not left behind, not
+  vulnerable.
+- Both: best exchange is still "You're not allowed!" / "I know." The sister has her own voice. The name and the
+  twists are held.
+
+## Proposed eighth pass [D, not applied; waits for Ladi]
+Aimed only at the complaint three readers share: she is all volume, and the bank deflates her. Six changes.
+1. Pool, Brin: "If she goes off the top one, do we all have to?" (his worry is about himself, and it sets up his
+   later "Do I have to do the top one now?").
+2. Pool, Odile: "You've got weed in your hair." in place of "You missed the steps." Hesta, not listening: "Did
+   everybody see how far out I got?" The deflate-and-dare pair goes, and so does one comeback.
+3. Pool: cut the third friend's wet shoes. Hesta's "So get in! Race you to the far side!" answers Brin.
+4. Lamps: "If they call it this year, I'm going below." Said quietly, meant. Cut "They'd have to tie me to the
+   island." This gives her a second quiet moment, with the friend.
+5. Hall: in place of "Good. I'm going to fill that board to the top!", she asks nobody in particular "Is my collar
+   straight?" It carries the nerves and her sister into the hall without a boast.
+6. Night: "I'll be fine." without the shout.
+Comebacks would be two: "I know." and the friend's answer. 41 lines.
+
