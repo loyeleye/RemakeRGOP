@@ -1,4 +1,4 @@
-# First flashback, lines take E, fourth pass (story thread, 1 Dec 2026, 6:10 PM PT, DRAFT)
+# First flashback, lines take E, eighth pass (story thread, 1 Dec 2026, 6:40 PM PT, DRAFT)
 
 Ladi, 5:27 PM: "Okay let's try the flashback lines again with your suggestions and with this character bible".
 Every line is [D] except "Here!" [L, FINAL]. Nothing here approves a voice take, a render or Spark.
@@ -29,17 +29,16 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 
 | Slot | Speaker | Line | Delivery and what is seen |
 |---|---|---|---|
-| fb1-f1a | Brin | "She's not going off the top one, is she?" | Off-screen, on the bank |
+| fb1-f1a | Brin | "If she goes off the top one, do we all have to?" | Off-screen, on the bank |
 | fb1-f1a | Odile | "She's taken her shoes off." | Off-screen, flat |
 | fb1-f1a | Hesta | "It's deep! Probably!" | Yelled mid-air, laughing. Then the splash |
-| fb1-f2 | Odile | "You missed the steps." | As she surfaces |
-| fb1-f2 | Hesta | "By a whole arm! Did everybody see that?" | Spitting water, delighted |
+| fb1-f2 | Odile | "You've got weed in your hair." | As she surfaces |
+| fb1-f2 | Hesta | "Did everybody see how far out I got?" | Spitting water, delighted; she has not heard Odile |
 | fb1-f2 | Brin | "Do I have to do the top one now?" | To nobody; nobody answers |
-| fb1-f2 | Third friend | "Now I've got to walk home in wet shoes." | Aggrieved |
 | fb1-f2 | Hesta | "So get in! Race you to the far side!" | She is already swimming |
-| fb1-f3 | Hesta | "If they call it this year, I'm going below. They'd have to tie me to the island." | Both girls at work, side by side; she says it to her hands. No humming [L, 6:10 PM] |
+| fb1-f3 | Hesta | "If they call it this year, I'm going below." | Both girls at work, side by side; she says it quietly, to her hands, and means it. No humming [L, 30 Nov 9:58 AM: moved to the second flashback]. The picture is locked, so the lines play as quiet talk over it |
 | fb1-f3 | The friend | "Careful, that one's still hot from..." | From behind, quick, cut off |
-| fb1-f3 | Hesta | "Ow!" | The friend takes the hot lamp from her and puts a trimmed one in her hands; they go on working |
+| fb1-f3 | Hesta | "Ow!" | Heard, not shown: the picture is locked |
 | fb1-f5 | The caller | "Dawn goes below before the new moon! Three of this year's trainees go with them!" | Called out over the crowd |
 | fb1-f5 | A woman beside her | "Your sister will be going, then." | Kindly |
 | fb1-f5 | Hesta | "At the front! And I'm going right behind her. Where do I put my name?" | Proud of her sister, loud |
@@ -49,7 +48,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f4 | Hesta | "Will you wave?" | Smaller; the one soft ask |
 | fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands." | Plain; a breath before the last sentence |
 | fb1-f5b | Odile | "Even the old one with the stick has come down, and he never comes down." | Low |
-| fb1-f5b | Hesta | "Good. I'm going to fill that board to the top!" | The nerves are gone, or hidden |
+| fb1-f5b | Hesta | "Is my collar straight?" | To Brin and Odile, a hand at her collar. The friend is on the bench beside her and has no line here [L, 30 Nov] |
 | fb1-f5b | Brin | "I was sick on the court. Do they take marks off for that?" | Nobody answers |
 | fb1-f5b | An examiner | "Trainee Eight." | She is moving before the word is finished; she does not answer |
 | fb1-f5c | First elder | "Is this the younger one?" | Low, leaning forward |
@@ -60,7 +59,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f6 | Hesta | "You're not allowed!" | She has found her sister sitting on her hands; both hands come up |
 | fb1-f6 | The sister | "I know." | The pride shows |
 | fb1-f7 | The sister | "Down there nothing gives you a second pull." | Low, serious |
-| fb1-f7 | Hesta | "I'll be fine!" | Still packing |
+| fb1-f7 | Hesta | "I'll be fine." | Still packing, easy |
 | fb1-f7 | The sister | "You stay where I can see you." | |
 | fb1-f7 | Hesta | "Right beside you, the whole way down." | Meaning it |
 | fb1-f7 | Hesta | "Trim my lamps while I'm gone? Badly, so they miss me!" | Over her shoulder, to the friend in the foreground [L, 5:59 PM: the friend answers] |
@@ -71,14 +70,15 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f9 | The officer | "Hesta." | The last name |
 | fb1-f9 | Hesta | "Here!" [L, FINAL] | Too loud for a roll call; hard cut to black |
 
-## Scene check (lanternfall-lines), 42 lines (the current list has 46)
-- Strong kicker 1: "It's deep! Probably!" (hers, the scene's one). Saying 1: the sister's "second pull", which now
-  answers her own "Then you pull the second." from the collar scene. Three beats 1: "At the front! ... Where do I
-  put my name?" Negated tail 1: "I'm not allowed."
-- Comebacks 3: "By a whole arm!", "I know." and the friend's "Worse than you? That'll be difficult." [L] That is one over my draft
-  limit of two, spent on purpose at Ladi's suggestion. Mild kicker 1: "Badly, so they miss me!"
-- No "stop", "enough" or "dear". Her name is first heard at "Hesta." Nobody judges her. The friend has one line and
-  has two lines: one cut off at the lamps, one small answer at night [L].
+## Scene check (lanternfall-lines), 41 lines (the current list has 46)
+- Strong kicker 1: "It's deep! Probably!" (hers, the scene's one). Mild kicker 1: "Badly, so they miss me!"
+  Saying 1: the sister's "second pull", which answers her own "Then you pull the second." Three beats 1: "At the
+  front! ... Where do I put my name?" Negated tail 1: "I'm not allowed."
+- Comebacks 2: "I know." and the friend's "Worse than you? That'll be difficult." [L]
+- Hesta's lines ending on an exclamation mark: 8 of 16 (was about 10 of 15). Quiet lines: the lamps, "What if I
+  miss the first one?", "Will you wave?", "Is my collar straight?", "I'll be fine.", "Right beside you".
+- No "stop", "enough" or "dear". Her name is first heard at "Hesta." Nobody judges her. The friend has two lines
+  [L]. No humming [L].
 - Board numbers: Brin is Trainee Three and Odile is Trainee Six [D, mine]; N1 and N4 are only the cast's labels.
 
 ## Two cold critics read the first pass (Sonnet; one saw only the lines, one had the bible)
@@ -190,7 +190,7 @@ so it is not shipped.**
 - Both: best exchange is still "You're not allowed!" / "I know." The sister has her own voice. The name and the
   twists are held.
 
-## Proposed eighth pass [D, not applied; waits for Ladi]
+## Eighth pass [applied 6:40 PM; L, card 6:11 PM: "Apply the six changes, read again"]
 Aimed only at the complaint three readers share: she is all volume, and the bank deflates her. Six changes.
 1. Pool, Brin: "If she goes off the top one, do we all have to?" (his worry is about himself, and it sets up his
    later "Do I have to do the top one now?").
@@ -204,10 +204,32 @@ Aimed only at the complaint three readers share: she is all volume, and the bank
 6. Night: "I'll be fine." without the shout.
 Comebacks would be two: "I know." and the friend's answer. 41 lines.
 
-## 1 Dec 6:10 PM: no humming [L]
-"We can't really pull off humming in the flashback scene." The two girls no longer hum at the lamps. The scene
-ends on the friend swapping the hot lamp for a trimmed one. [D, mine] The common tune can still be in the scene
-as music: the score's one instrument plays it under the lamps, so the tune Lumi hums and the crew sing is still
-planted in Hesta's past without a voice having to carry it. For the build and whoever scores it to say if that is
-possible.
+## No humming in this flashback [L, 30 Nov 9:58 AM; restated 1 Dec 6:10 and 6:11 PM]
+"Humming was moved to the next flashback when Solenne is revealed... we talked about that yesterday". The ruling
+is in `flashback1-brief-addenda-30nov.md`; I wrote the first passes of this take from the older brief and missed
+it. Corrected. WITHDRAWN (mine): playing the tune as music under the lamps. The flashback has its own harp theme
+[L, 30 Nov 10:11 AM], and the tune is first heard on the second night at camp.
+
+## Fourth cold read, 1 Dec 6:50 PM, on the eighth pass (`workflow/flashback1-take-e4-blind.md`)
+**Marks: blind reader 6.5 out of 10. Bible check 7 out of 10. The bar of 7 on both is not met; not shipped.**
+- Blind reader: "She is a show-off who is secretly terrified, and the fear is what saves her." The line that did
+  it: "Is my collar straight?" Nobody called her thin this time.
+- Blind reader: Odile and the friend are still "dry deadpan commentators" who could swap. Worst exchange: the
+  packing scene, "stacked, neat setups and payoffs" that play "as a sitcom button". "Many lines are short clipped
+  statements of 3 to 6 words. That is the writer's rhythm, and it flattens the cast."
+- Bible check: three comebacks by its count (it counts Odile's shoes line); it reads Brin's row as one question in
+  the whole scene; "Is my collar straight?" is a third nervous line where my note allowed one.
+
+## Baseline: the 46 lines now in the build, same blind reader prompt (`workflow/flashback1-current46-blind.md`)
+**Mark: 6 out of 10.** "It reads as one writer doing voices", "the cast shares one dry, clipped voice". Its best
+exchange was the old collar scene ("Wave if I'm doing well?" / "I won't be waving at anybody." / "You'll wave.").
+
+## What the four reads and the baseline say, taken together [my reading]
+- Blind marks: 6 (the build's lines), then 6.5, 6, 6.5 for three passes of this take. Half a point is inside the
+  difference between two readers. On this measure the take is not clearly better than what is in the build.
+- What did change: the faults named in each read went away in the next (the friend as a plant, the friend left
+  behind, Hesta thin, four identical exits), and the bible mark went 6, 7, 7.
+- What did not change in any read, old lines or new: every reader says it is one writer, and that the lines are
+  short, dry and clipped. That is my own rhythm. Recasting with show models did not move it, and the bible did not
+  either. More passes by me are unlikely to.
 

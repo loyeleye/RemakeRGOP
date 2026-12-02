@@ -153,8 +153,8 @@ wins, then the story bible, and this file gets fixed.
 - Real lines: "Here!" [L, FINAL]. Everything else is draft (four takes and a critics' read, 1 Dec; take E in
   `flashback1-lines-take-e.md`).
 - Learned from take E's critics [D]: "ends on her moving" must not become a stage direction on every exchange;
-  "watch me" is hers but once or twice a scene, not five times; and all bravado reads as thin, so she gets one
-  nervous blurt, to her sister only.
+  "watch me" is hers but once or twice a scene, not five times; and all bravado reads as thin, so her nerves show
+  twice in the first flashback: a blurt to her sister, and a hand at her collar outside the hall.
 
 **4. Relationship stakes**
 - The sister: adores her and wants to keep up. The friend: equals at the lamps. The elders: keen to watch her.
@@ -353,7 +353,7 @@ street and we're even."
 | The courier | Main unit; watches third parties for Corvin; devout | "we", never "I"; "lamplighter"; never names Hesta | D |
 | The unit man | Runs the sale; tired; frightened of the main unit | never prices or counts aloud | D |
 | The crew | Cook, lantern man, lamp hand, gate one | unfinished thoughts, food and work; "our lad" | D |
-| Brin (trainee N1; Trainee Three on the board) | First flashback; places second, goes below | one worried question about himself that nobody answers; no vows, no boasts, no wish to be watched (Hesta's) | D |
+| Brin (trainee N1; Trainee Three on the board) | First flashback; places second, goes below | each line is a worried question about himself that nobody answers; no vows, no boasts, no wish to be watched (Hesta's) | D |
 | Odile (trainee N4; Trainee Six on the board) | First flashback; places third, goes below | a flat thing she has noticed; not a worry; never counts aloud (Lumi's alone) | D |
 | Maudie | Kind neighbour; older Latina woman, green headscarf, gold hoops [Cast] | talks around the thing and says so | D |
 | Moth | Carries messages; stout Welsh woman of about 46 [Cast] | facts in order, no comment | D |

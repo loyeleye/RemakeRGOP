@@ -278,4 +278,9 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
   shipped; a card asks Ladi what next.
 - 6:10 PM [L]: "We can't really pull off humming in the flashback scene." No hummed tune at the lamps (F3). My
   draft: the tune stays as music under the scene. Same limit as the boy at night 2 (the build has no humming sound).
+- 6:11 PM [L, card]: "Apply the six changes, read again". Done; fourth read: 6.5 (blind) and 7 (bible). Not
+  shipped. Baseline read of the build's 46 lines: 6.
+- 6:11 PM [L]: "Humming was moved to the next flashback when Solenne is revealed... we talked about that
+  yesterday". Correct; it is in flashback1-brief-addenda-30nov.md (30 Nov 9:58 AM) and I had missed it. My 6:10 PM
+  idea of the tune as music under the lamps is withdrawn. LESSON: read the addenda file with the brief.
 
