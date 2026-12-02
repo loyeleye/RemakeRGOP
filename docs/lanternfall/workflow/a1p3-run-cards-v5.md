@@ -135,6 +135,9 @@ On the board [D]:
 - The ward lesson [D, changed for R31]: in the poor quarter a peddler opens a lit lamp under a ward. The ward turns
   and brightens, and two guards come for him. Rook walks under the same wards with his lantern shut and turns none
   (R5). No child in it, so nothing on screen shows how the unit finds hidden children before the cage night.
+- The cage's plant [S]: a small hooded child at a doorway is drawn inside as the guards pass, and a shutter
+  closes. A sight or a tap; no flare, no line. The second such sight after Zohra's niece in Part 2; the cage is
+  the third.
 - One thought as a bubble, unvoiced (outline item 10): "Where does the lift take her?" [S].
 - Taps: the guards at the lift's foot (counted), the wards, the proud family. Her temper [Bible, S staging].
 
@@ -143,8 +146,8 @@ On the board [D]:
   Then the beacon from runs 1 to 3: its glow drowned in hers, every head in the ring turning, the full ones
   waking. Then the wall's top, and the first dark shape over it. Then play.
 - Situation: he has opened the cage and taken his lantern off its hook. Two offspring come in through the wall
-  breach. Solenne is in the doorway fighting the unit's men with her hands. Her light is spent from the flare, so it
-  is shut and she is not the brightest thing in the room.
+  breach. Solenne is in the doorway fighting the unit's men with her hands. She keeps her light shut by choice, because
+  more of it would bring more of the gathering into that room [S], so she is not the brightest thing in it.
 - Why the children stay in the cage: the only door is the one she is fighting in, and the cage stands in the corner
   furthest from the breach.
 - Feeling: claustrophobic and frantic. The children are his to keep.
@@ -176,8 +179,9 @@ on its hook.
 
 ## Run 5: His call (beat 5, leading her) [Bible, D shape]
 - Situation: out of the house, the children hidden in a dark doorway on the street. One offspring is between them
-  and the streets home. Her light is still spent from the flare, so her holds are short [outline: "She is spent"].
-  It shows only as her hold's circle closing faster, not on her body (R24). Under R2 it goes for the brightest of
+  and the streets home. She keeps her light all but shut by choice,
+  because more of it brings more of the gathering onto that street, so she cuts her holds short [S]. It shows only
+  as her hold's circle closing faster: nothing on her body and no line about it (R24). Under R2 it goes for the brightest of
   the people it sees, which is the hooded children (R26), so it walks toward the doorway unless he gives it
   something better.
 - Feeling: desperate; his first time leading her.
@@ -233,9 +237,10 @@ on its hook.
 | Run 2: her spot a hidden threshold; the night's glass | Her circle and the glow's edge at low and high shown on the plan; the beacon going out is the only clock | Critic serious 3 |
 | Run 3: run 2 with a river | Water as wall and tool; her spot on either bank; her look at the shard staged | Critic serious 7 |
 | Run 4: "until she clears the door" | Men counted over the door; jar numbers; why the children stay; how the two are left eating | Critic serious 8 |
-| Run 5: 6 ticks a child; holds that would flare the ward; her light "guttering in her hands" | 15 and 12 ticks; ward cones on the ground, her spot outside them; spent shown only on her circle | Critic serious 4; R24 |
+| Run 5: 6 ticks a child; holds that would flare the ward; her light "guttering in her hands" | 15 and 12 ticks; ward cones on the ground, her spot outside them; short holds by her choice, shown only on her circle | Critic serious 4; R24 |
 | Run 6: no drain, 2 of 5, "shut their doors" | Braziers gutter below half; dead ones spread nightshade ground; 3 of 5; flee or die | Critic serious 5; R32 |
-| Beat 3: "it's taken"; a child's hood and a ward | Hands tied; a peddler's lamp and the ward | R21; R31 |
+| Beat 3: "it's taken"; a child's hood and a ward | Hands tied; a peddler's lamp and the ward; a hooded child drawn indoors, no ward | R21; R31; story thread |
+| Solenne "spent" in runs 4 and 5 | She keeps her light shut by choice; holds cut short | R24; story thread |
 | "Price"; "Where?" | "Condition"; "Show me where I stand, Salvage." | Story thread's lines |
 
 ## Map requests (for the maps thread)
