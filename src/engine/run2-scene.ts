@@ -94,9 +94,9 @@ export const RUN2_YARD = {
     hear: 2.5,
     /** It turns on her when she is this many tiles from it (versions 5 and 2). */
     near: 6,
-    cardSec: 1.6,
+    cardSec: 1.2,
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
-    five: { ahead: 4, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
+    five: { near: 10, ahead: 3, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
     /** 1, The walk: her light full; it charges at `speed` and halts `stop` tiles from her; it slides back `lead` steps ahead of her to the gap, then out over the wall to `out` in `outSec`; it comes back over the wall in `backSec`. */
     one: { speed: 2, stop: 1.6, lead: 2, out: [-17, 4] as Spot, outSec: 0.9, backSec: 0.9, furrows: 4 },
     /** 3, The footbridge: her hand up, her light full; it lies flat after `downAfter` ticks and she walks over it. */

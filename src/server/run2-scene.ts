@@ -487,13 +487,12 @@ export class YardEnding {
     const o = this.player(this.ids.outrider!).pos;
     if (!E.whispered && Y.talk && Math.hypot(her.x - (o.x - c.x), her.y - (o.y - c.y)) <= G.hear) (E.whispered = true), this.said.push(G.whisper);
     const d = Math.hypot(her.x - it.x, her.y - it.y), toHer = Math.atan2(her.y - it.y, her.x - it.x);
-    if (E.near < 0 && d <= G.near) (E.near = e), (E.nearIdx = idx);
+    if (E.near < 0 && d <= (v === 5 ? G.five.near : G.near)) (E.near = e), (E.nearIdx = idx);
     const n = E.near < 0 ? -1 : e - E.near, ahead = (k: number): Spot => E.steps[Math.min(idx + k, iIt)]!;
     if (v === 5) {
       // Two fingers: it comes at her; she takes a glove off; its blow lands where she was; a light at its eye for one tick; it drops, curled.
       const F = G.five;
       if (n === 0) E.spot = [ahead(F.ahead)[0] + F.off[0], ahead(F.ahead)[1] + F.off[1]];
-      if (n === 1) this.show("run2-glove");
       if (n >= 0 && !this.pose && E.spot && this.come(E.spot, F.speed)) this.turn(toHer);
       if (n >= 0 && E.hit < 0 && idx >= E.nearIdx + F.ahead) {
         E.hit = e;
@@ -506,8 +505,7 @@ export class YardEnding {
     } else if (v === 1) {
       // The walk: a glove off, her light full; it charges and halts a tile from her palm; she keeps walking and it slides back before her to the gap, and out over the wall.
       const W = G.one;
-      if (e === 2) this.show("run2-glove");
-      if (e === 3) (this.herLight = OFFSPRING.her.full), this.show("run2-rook", "run2-eye");
+      if (e === 3) (this.herLight = OFFSPRING.her.full), this.show("run2-rook");
       if (e >= 3 && E.stop < 0 && this.come([her.x, her.y], W.speed, W.stop)) (E.stop = e), this.show("run2-stop");
       else if (E.stop >= 0 && E.out < 0) {
         const q = ahead(W.lead);
@@ -524,14 +522,14 @@ export class YardEnding {
     } else if (v === 3) {
       // The footbridge: her hand up, its eye on it; her palm lowered, it lies flat; she walks over it; her hand closes past the lantern.
       if (!this.pose) this.turn(toHer);
-      if (e === 2) (this.herLight = OFFSPRING.her.full), this.show("run2-rook", "run2-eye");
+      if (e === 2) (this.herLight = OFFSPRING.her.full), this.show("run2-rook");
       if (e === 2 + G.three.downAfter) (this.pose = "flat"), this.show("run2-down");
       if (!E.flag && idx >= iIt) (E.flag = true), this.show("run2-bridge");
       if (idx >= iLantern) this.herLight = 0;
     } else {
       // Out of reach: a small ring of light round her; it comes and strikes, and each blow slides off and lands beside her; she walks under it and on.
       const U = G.two;
-      if (e === 2) (this.herLight = U.ring), this.show("run2-glove", "run2-rook");
+      if (e === 2) (this.herLight = U.ring), this.show("run2-rook");
       if (n === 0) E.spot = ahead(U.ahead);
       if (n >= 0 && E.spot && this.come(E.spot, U.speed)) this.turn(toHer);
       if (n >= 2 && n <= 5) this.hits.push({ tick: vt, x: her.x + (n % 2 ? -1.2 : 1.2), y: her.y + (n > 3 ? -2 : 0) });
