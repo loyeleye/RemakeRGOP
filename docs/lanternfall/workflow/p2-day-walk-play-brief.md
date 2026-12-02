@@ -107,3 +107,13 @@ About 75 to 90 s straight through, and 2.5 minutes with both stops (the story th
 ## Music and sound
 The road bed by day, if one fits; otherwise wind and footsteps (Solenne's footfall from the entrance at her pace,
 quieter). A day bed for this walk can be a Mureka prompt for Ladi later.
+
+## The sign scene's pictures against the clock [story thread's order on main, 2 Dec; Ladi: "this may require some dialog boxes, comic strip and full screen stills to communicate what the map can't."]
+A full still pauses the map under it, as every still does. So:
+- **Still 1, on the tap**: the path and the shapes, with the sign's words in a box. It holds until he taps it away (or 4 s if
+  the sign came up by the wait rule). Nobody is moving yet, so the pause costs nothing.
+- **Fen's run and her walk-in play on the map, unbroken.** Those 6 and 12 s are the scene's tension; a still at their start
+  would cut it.
+- **Still 2, the shapes stepping back**, plays when she is 3 tiles from him, holds 2.5 s, and the map resumes with the row
+  already stepped back and the shadow a pace short of his boots. The walk-in is the same 12 s; the scene gains about 2.5 s.
+- The boxes and strips that follow hold the map, a line at a time, as the story thread's order has it.
