@@ -222,7 +222,8 @@ blue. Seen from behind at the lamps; in three-quarter profile outside the hall [
 5:51 PM), and one small answer to Hesta at night ("Maybe just let the friend answer in that scene instead",
 5:59 PM). Both wordings are still drafts. Must not sound
 like the adult, so her shape is the adult's opposite [D]: an unfinished sentence, cut off, and she answers by
-doing something. She never gets the last word and never gives an order; when she answers a joke she gives way to it. Never shares a voice with grown Solenne,
+doing something. She never gets the last word in a scene and never gives an order. She may tease Hesta as an equal, once, with a
+smile in it [L, 1 Dec 6:01 PM: "something snarky"]; her teasing is warm, where the adult's digs are cold labels. Never shares a voice with grown Solenne,
 placeholders included [L]. Model [OPEN]. No approved lines.
 **4. Stakes.** Equals with Hesta at the lamps. Nothing more is shown.
 **5. Forbids.** Never spotlighted, never vulnerable, never shown left behind [L]. In practice [D, from two cold
