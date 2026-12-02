@@ -190,3 +190,15 @@ reader had, that a hand held out to the boy is a rescuer's posture, so she no lo
 - Is the player annoyed with her and unable to look away? That is the feeling asked for.
 - Could the player say afterwards whether she is on Rook's side? They should not be able to.
 - Does it still take about twelve seconds?
+
+## Picture check on the mock pictures (5:42 AM; cutscene thread, one each, in `part2/mocks/final/`)
+| Picture | Shows | Verdict |
+|---|---|---|
+| lantern-v1 | Her boot coming down past the dark lantern, the hem dragging over it | Fits |
+| miss-v1 | Its hand buried in the dirt, her legs walking on past it | Fits |
+| hand-v1 | Its hand stopped over her hood, fingers smoking; she stands with arms folded, mouth showing nothing | Fits the feeling best of the eight. She is standing, not walking, and no light shows; fine for a prototype |
+| under-v1 | The thing arched over the wall, her small between its arms, walking toward us | Near enough: not under its belly, but small, surrounded and unbothered |
+| twofinger-v1 | ONE fingertip on the eye; the pupil a vertical slit; pale hand | Redo: two fingertips, the round pupil of strips D and J shrunk to a dot, her warm brown skin as in I v2 |
+| stop-v1 | It is stopped in mid-air by a ring of light; her hand is GLOVED, her arm locked straight, her head turned to it | Redo: bare hand, elbow bent, mid-step, hood turned away from it. Keep the ring of light, which is good |
+| walk-v1 | She walks toward us with it crouched behind her; the crew stand facing the walls with their hands up on them | Redo: the crew look like people being searched, which is the cop again. And the push is not shown. Wanted: side on, her arm out, it bent back before her palm, the crew with their backs to the walls watching her |
+| her-v1 | Her body from neck to belt, pulling a glove on; no head | Redo: this is meant to be the first picture OF her. Hood and the lower face in shadow to the mouth must be in it, with the glove going on |
