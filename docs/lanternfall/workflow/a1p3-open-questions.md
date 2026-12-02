@@ -76,3 +76,7 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
 - [L, 7:50 AM] "Take out the your." Line now: "That bitch is still alive? I mean, Granny Hesta is still alive?" Taken as approved with that change.
 - [L, FINAL, 7:54 AM] "That bitch- Granny Hesta is still alive?" (Ladi's own wording). Delivery note: hard stop on "bitch", cold restart.
 24. Casting clash (from the build thread, 8:00 AM): the sister's placeholder voice is Kore. If grown Solenne moves to solenne-gem-kore, the two would share a voice, so one needs recasting. Your call when Solenne's voice is picked.
+25. When is Solenne's name first given to the player? (from the build thread, 1 Dec 5:36 PM) At night 2 the crew
+    only call her "she" and Rook asks "Who's she?". Run 3's board already shows her name tag as "Solenne". My
+    draft: tags are hidden in run 2's wordless ending; run 3 keeps "Solenne" until you say otherwise. If she is
+    not named until later, the tag becomes "She". AWAITING.
