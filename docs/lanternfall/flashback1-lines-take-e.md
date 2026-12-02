@@ -307,3 +307,12 @@ collar line is "with her arms folded" [D] so F5c stays, unless Ladi asks to keep
 "arms folded", which I had set for a few minutes on my own pick. The lines stay exactly as they were. Two pictures
 are redrawn: F5c with the sister SEATED beside the examiners, sitting on her hands, face still; F6 with the sister
 in among the examiners and the crowd, both hands up, and Hesta on the court looking at her and not at the camera.
+
+**The two redraws, checked against the lines, 9:58 PM (cutscene thread: 4 renders for F6, 12 for F5c, 0 Spark):**
+- F6 v8: fits. Hesta in profile on the court, looking at her sister. The sister is on her feet in front of the
+  seated examiners with both hands high. "You're not allowed!" / "I know." now has something to point at.
+- F5c v5: the sister is seated beside the standing examiner, back straight, one arm straight down, the cuff ending
+  at the bench and the hand out of sight. With the collar line just before it, it reads. Without the line it reads
+  as "sitting with her arm at her side": the hand is beside her hip, not under her. Soft, not wrong. With Ladi.
+- Hair: jaw-length in F5c and F6 (the cutscene thread cites Ladi's ruling "black hair cut to the jaw"), tied back
+  in F4 and F7. Flagged to Ladi; not changed.
