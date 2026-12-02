@@ -6,6 +6,8 @@
 // bank the light jumps to full, they are gone, and after a quiet the lamps come in at the south gap.
 
 import { pt, type Pt } from "../engine/board.js";
+import { CREW } from "../engine/camp.js";
+import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { BOT_MEDIUM, botCommand } from "../engine/bot.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
@@ -13,6 +15,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { RUN1, run1Lit } from "../engine/run1.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
+import { Walker } from "./run2-scene.js";
 
 const ROOK_ID = 1;
 
@@ -52,7 +55,12 @@ export class Run1Room {
   private closing = -1;
   private tries = 0;
   /** The end: the tick it filled, the tick the lamps set off, and done. */
-  private end: { at: number; lamps?: number; done?: true } | null = null;
+  private end: { at: number; lamps?: number; /** The scene: the tick they had all stopped, his first line, the picture, his second line. */ met?: number; said?: number; still?: number; turned?: number; done?: true } | null = null;
+  /** The scene's walkers (the crew with their lamps), Outrider first. */
+  private crew: Walker[] = [];
+  /** The picture up over the paused board: the room waits for the page, or `panelTicks` at most. */
+  private panels: { id: PanelsId; n: number; ticks: number } | null = null;
+  private panelsN = 0;
   private lampIds: number[] = [];
 
   /** Played as part of Part 2's chain: the end hands on to the page. */
@@ -97,6 +105,9 @@ export class Run1Room {
         this.endClock();
         this.stop = this.clock.every(TICK_MS, () => this.onTick());
         return;
+      case "panels":
+        if (this.panels && msg.done === this.panels.n) this.panels = null;
+        return;
       case "act": {
         if (this.end || this.closing >= 0) return;
         const action = cleanAction(msg.action, this.game);
@@ -140,6 +151,8 @@ export class Run1Room {
     this.closing = -1;
     this.end = null;
     this.lampIds = [];
+    this.crew = [];
+    this.panels = null;
   }
 
   onTick() {
@@ -307,29 +320,72 @@ export class Run1Room {
   }
 
   private ending() {
-    const g = this.game, e = this.end!;
+    const g = this.game, e = this.end!, E = RUN1.end, sec = (from: number) => ((g.tick - from) * TICK_MS) / 1000;
+    // The picture is up: everything waits for it (or for panelTicks, if the page never answers).
+    if (this.panels) {
+      if (++this.panels.ticks <= panelTicks(this.panels.id)) return;
+      this.panels = null;
+    }
     g.step();
     // The quiet, then 3 to 5 lamps at the south gap, coming up the path toward the light.
-    if (e.lamps === undefined && (g.tick - e.at) * TICK_MS >= RUN1.end.quietSec * 1000) {
+    if (e.lamps === undefined && sec(e.at) >= E.quietSec) {
       e.lamps = g.tick;
-      this.lampIds = RUN1.end.lamps.map((_, i) => 2 + i);
+      this.lampIds = E.lamps.map((_, i) => 2 + i);
+      if (E.scene > 0) {
+        this.crew = E.crew.map((c, i) => new Walker({ id: 2 + i, name: CREW[c.key] }, g.board, [E.lamps[i] ?? E.lamps[0]!, c.to], i * Math.max(0, Math.round(E.behind))));
+        const c = g.board.center;
+        g.command(ROOK_ID, { action: { kind: "walk", to: pt(c.x + E.rook[0], c.y + E.rook[1]) } });
+      }
     }
-    if (e.lamps !== undefined && (g.tick - e.lamps) * TICK_MS >= RUN1.end.walkSec * 1000) {
+    if (e.lamps !== undefined && E.scene > 0) {
+      for (const w of this.crew) w.step();
+      const me = this.rook(), out = this.crew[0]!;
+      const there = this.crew.every((w) => w.left === 0) && me.action.kind !== "walk" && !me.path.length;
+      const say = (i: number) => this.lines.push({ who: out.who.name, text: E.lines[i]!, player: out.who.id, draft: true });
+      if (e.met === undefined && (there || sec(e.lamps) >= E.mostSec)) e.met = g.tick;
+      else if (e.met !== undefined && e.said === undefined && sec(e.met) >= E.beatSec) (e.said = g.tick), say(0);
+      else if (e.said !== undefined && e.still === undefined && sec(e.said) >= E.lineSec[0]!) (e.still = g.tick), (this.panels = { id: "run1-b2", n: ++this.panelsN, ticks: 0 });
+      else if (e.still !== undefined && e.turned === undefined) (e.turned = g.tick), say(1);
+      else if (e.turned !== undefined && sec(e.turned) >= E.lineSec[1]! + E.holdSec) {
+        e.done = true;
+        this.endClock();
+      }
+    } else if (e.lamps !== undefined && sec(e.lamps) >= E.walkSec) {
       e.done = true;
       this.endClock();
     }
     this.broadcast();
   }
 
-  /** The lamps' places: from the south gap straight up toward the light, each a little behind the one before. */
+  /** The lamps' places: with the scene, each is carried by one of the crew; without, from the south gap straight up toward the light, each a little behind the one before. */
   private lampsNow(): { x: number; y: number }[] {
     const e = this.end, g = this.game, c = g.board.center;
     if (!e || e.lamps === undefined) return [];
+    if (this.crew.length) return this.crew.filter((w) => w.in).map((w) => ({ x: c.x + w.x, y: c.y + w.y }));
     const k = Math.min(1, ((g.tick - e.lamps) * TICK_MS) / (RUN1.end.walkSec * 1000));
     return RUN1.end.lamps.map(([x, y], i) => {
       const t = Math.max(0, Math.min(1, k * 1.2 - i * 0.1)), tx = x * 0.7, ty = RUN1.end.stopAt + (i % 2);
       return { x: c.x + x + (tx - x) * t, y: c.y + y + (ty - y) * t };
     });
+  }
+
+  /** Who faces where while they stand: Outrider up at the net until the picture has shown, then at Rook; the rest at Rook; Rook at Outrider. */
+  private looksNow(): { id: number; x: number; y: number }[] {
+    const e = this.end, c = this.game.board.center, me = this.rook().pos, out = this.crew[0];
+    if (!e || !out || !this.crew.length) return [];
+    const net = { x: c.x + RUN1.end.net[0], y: c.y + RUN1.end.net[1] };
+    return [
+      { id: ROOK_ID, x: c.x + out.x, y: c.y + out.y },
+      ...this.crew.filter((w) => w.in).map((w) => ({ id: w.who.id, ...(w === out && e.turned === undefined ? net : { x: me.x, y: me.y }) })),
+    ];
+  }
+
+  /** The crew on the board, as the snapshot's players (they are not in the game: nothing of the run touches them). */
+  private figures(like: ReturnType<Game["snapshot"]>["players"][number]) {
+    const c = this.game.board.center;
+    return this.crew
+      .filter((w) => w.in)
+      .map((w) => ({ ...like, id: w.who.id, name: w.who.name, x: c.x + w.x, y: c.y + w.y, px: c.x + w.px, py: c.y + w.py, run: false, beam: null, slipped: false, slid: false, walkTo: null }));
   }
 
   // ------------------------------------------------------------------ wire
@@ -344,7 +400,9 @@ export class Run1Room {
   private broadcast() {
     this.flush();
     this.send?.({ t: "room", room: this.view() });
-    this.send?.({ t: "tick", snap: this.game.snapshot(), tickMs: TICK_MS });
+    const snap = this.game.snapshot();
+    if (this.crew.length) snap.players.push(...this.figures(snap.players[0]!));
+    this.send?.({ t: "tick", snap, tickMs: TICK_MS });
   }
 
   private endClock() {
@@ -371,12 +429,12 @@ export class Run1Room {
       ...(this.closing >= 0 ? { closing: this.closing } : {}),
       tries: this.tries,
       lantern: { x: g.board.center.x + RUN1.lantern[0], y: g.board.center.y + RUN1.lantern[1] },
-      ...(e ? { end: { at: e.at, ...(e.lamps !== undefined ? { lamps: this.lampsNow() } : {}), ...(e.done ? { done: true as const } : {}) } } : {}),
+      ...(e ? { end: { at: e.at, ...(e.lamps !== undefined ? { lamps: this.lampsNow() } : {}), ...(this.crew.length ? { looks: this.looksNow(), ...(RUN1.end.tags > 0 ? {} : { untagged: this.crew.map((w) => w.who.id) }) } : {}), ...(e.done ? { done: true as const } : {}) } } : {}),
     };
   }
 
   storyView(): StoryView {
-    return { run: RUN1.title, movement: 0, title: RUN1.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1: this.run1View() };
+    return { run: RUN1.title, movement: 0, title: RUN1.title, ...(this.panels ? { panels: { id: this.panels.id, n: this.panels.n } } : {}), ring: null, mark: null, kes: 0, rival: null, note: "", run1: this.run1View() };
   }
 
   view(): RoomView {
@@ -386,7 +444,7 @@ export class Run1Room {
       host: ROOK_ID,
       shrine: RUN1.shrine,
       teams: 2,
-      players: [{ id: ROOK_ID, name: "Rook", guild: 0 as Guild, flame: "amber" as const, connected: true, bot: false }],
+      players: [{ id: ROOK_ID, name: "Rook", guild: 0 as Guild, flame: "amber" as const, connected: true, bot: false }, ...this.crew.filter((w) => w.in).map((w) => ({ id: w.who.id, name: w.who.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: true }))],
       countdown: 0,
       lastScores: null,
       roundTicks: this.game.roundTicks,
@@ -396,6 +454,6 @@ export class Run1Room {
 
   /** For tests. */
   get state() {
-    return { game: this.game, warmth: this.warmth, shades: this.shades, tries: this.tries, end: this.end, closing: this.closing, lit: run1Lit(this.game.scores[0]!) };
+    return { game: this.game, warmth: this.warmth, shades: this.shades, tries: this.tries, end: this.end, crew: this.crew, panels: this.panels, closing: this.closing, lit: run1Lit(this.game.scores[0]!) };
   }
 }

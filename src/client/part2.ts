@@ -9,6 +9,7 @@
 // pieces, so the saved place moves on to run 4 by itself. His place is kept in this browser.
 
 import { OFFSPRING } from "../engine/offspring.js";
+import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import type { Held, Piece } from "./part1.js";
 import type { FbSound } from "./fb-sfx.js";
@@ -122,7 +123,11 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
+    // With run 1's end on its board (RUN1.end.scene) the picture and both lines play there, so this piece has none left and the page goes straight on.
+    get pictures() {
+      return RUN1.end.scene > 0 ? [] : this.stills;
+    },
+    stills: [
       // Only B2 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). B1 (the lamps coming) goes onto run 1's board and B3 is dropped; his two
       // lines play over B2 until the map stages him walking up. B2 v2 (28 Nov, "not their net"). Outrider's lines are
       // story/part2-lines-for-build.md, DRAFT (that somebody says the rope is new is Ladi's).
@@ -130,12 +135,12 @@ export const HELD2: Record<string, Held> = {
         slot: "part2-b2-v2",
         hold: 2,
         lines: [
-          { who: ["Outrider"], text: "That's new rope. That's not ours.", draft: true },
-          { who: ["Outrider"], text: "You lit that? On your own? Come and eat, friend.", draft: true },
+          { who: ["Outrider"], text: RUN1.end.lines[0]!, draft: true },
+          { who: ["Outrider"], text: RUN1.end.lines[1]!, draft: true },
         ],
       },
     ],
-  },
+  } as Held & { stills: Held["pictures"] },
   "1-2a": {
     // No tune yet (the story thread's cueing after Ladi's note, 30 Nov): the wary loop on, the camp fire under the stills, the
     // low note very quiet.

@@ -5,6 +5,7 @@
 // The cutscene thread draws the frames (story/<slot>.webp); until each is in, a card says what it shows.
 
 import { TICK_MS } from "./game.js";
+import { RUN1 } from "./run1.js";
 import { RUN2_YARD } from "./run2-scene.js";
 
 export interface Panel {
@@ -46,6 +47,21 @@ export const PANELS = {
     panels: [
       { slot: "p2-panel-run6-hide", hold: 1.8, ph: "In the hide, her gloved hand pulls Fen's hood down; she looks back up the road." },
       { slot: "p2-panel-run6-road", hold: 1.8, ph: "The yard's glow; the other offspring turn toward the road." },
+    ],
+  },
+  /** Run 1's end on its board (RUN1.end.scene): the one picture kept, as Outrider looks up at the net. No lines on it: his are said on the board. */
+  "run1-b2": {
+    get fade() {
+      return RUN1.end.still.fade;
+    },
+    panels: [
+      {
+        slot: "part2-b2-v2",
+        get hold() {
+          return RUN1.end.still.hold;
+        },
+        ph: "Outrider looks up at the net, not at him.",
+      },
     ],
   },
   /**

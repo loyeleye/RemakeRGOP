@@ -120,7 +120,7 @@ export function yardSteps(board: Board, path: readonly Spot[]): [number, number]
 }
 
 /** One of the scene's own walkers (Solenne, the boy): a tile a tick along a path of spots (yardSteps). */
-class Walker {
+export class Walker {
   x: number;
   y: number;
   px: number;
