@@ -279,6 +279,10 @@ Ladi's own line second. Ladi's stays in unless Ladi prefers the other.
 
 ### New here and not ruled [D]
 1. The road has lamp posts and the side path has none (the sign implies it). Whether the road's are lit is maps'.
+   Maps, 3:02 PM [maps D]: the road's posts stand one every 25 to 30 tiles, all cold, iron with an empty cage,
+   some still wearing the hamlet's cloth hood. Lit posts would undercut runs 5 and 6 and make dusk read as safe.
+   "No lamps" on the sign then means no posts at all. Maps offered one lit post before the culvert that Solenne
+   puts out, as gameplay's call; I would hold that until Ladi rules on idea 4, since it acts the squeeze out.
 2. The shapes step back from Solenne with her gloves on. It rests on [L, 20 Nov] "fended off easily by people
    with light" and shows her as the stronger thing without a flare.
 3. A shape no taller than Fen, which answers the small hood in the hamlet for a player who found it. The bible
