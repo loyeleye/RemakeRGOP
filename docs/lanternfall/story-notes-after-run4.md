@@ -310,3 +310,13 @@ yard, holding his hood down with both hands. Either way he cannot pull (run 6 sh
   it." (points at her own cost). Staging: once, at the dead brazier, before the run starts, not on a retry; then
   she turns her back and watches the road behind. If Fen starts toward a light her gloved hand takes his hood and
   sets him back, no line. Sent to gameplay as DRAFT. AWAITING Ladi on the wording.
+- 1:06 PM [L]: "Holding Fen might appear a little too cruel. She can be doing 1 & 3 (you can see her on the map
+  keeping watch but she doesn't say anything about it and just tells him "You walk with us, you light the
+  fires."). Maybe Fen is working on dinner and the cast thread can rig an animation of him stirring a pot and some
+  stew bubbling." RULED: her run 5 line is "You walk with us, you light the fires." [L pick of my draft]; she keeps
+  watch on the map and says nothing about it; no hand on Fen; Fen cooks. Withdrawn (mine): the hood-hold, and "The
+  fire is yours, Salvage. The boy stays by me." My addition, not ruled: the pot is cold, then steams, then bubbles
+  as the fire fills. Sent to gameplay and cast.
+- 1:06 PM [L idea]: a day walk between runs 5 and 6. Drafted as `part2-day-walk.md`; his four lift lines move there
+  from just after the yard.
+
