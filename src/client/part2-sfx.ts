@@ -7,7 +7,7 @@
 // nightshades' hush when he stands at the light's edge by them.
 
 import type { StoryView } from "../engine/protocol.js";
-import { sceneDuckTo } from "./part2-music.js";
+import { entranceDuck, sceneDuckTo } from "./part2-music.js";
 import { audioOut, footfall } from "./sound.js";
 
 type Camp = NonNullable<StoryView["camp"]>;
@@ -204,12 +204,20 @@ export function campSfx(c: Camp | undefined) {
 
 let run2: { sfx: CampSfx; last: Run2 | null } | null = null;
 let step = false;
+/** The yard is held down under her footsteps (the entrance prototypes). */
+let hushed = false;
+function hush(on: boolean) {
+  if (on === hushed) return;
+  hushed = on;
+  entranceDuck(on, ...[run2?.sfx, scene].filter((x): x is CampSfx => !!x).map((x) => ({ g: x.bus, level: PART2_SFX.gain })));
+}
 
 /** Each tick of run 2: a crew light fizzing past warm; at full the cheer, the lines of light, the cage taking it, the hands on him. */
 export function run2Sfx(r: Run2 | undefined) {
   const o = audioOut();
   if (o && r) load(o.c);
   if (!r || !o) {
+    hush(false);
     run2?.sfx.silence();
     run2 = null;
     return;
@@ -221,8 +229,10 @@ export function run2Sfx(r: Run2 | undefined) {
   if (!p) return;
   // Solenne's entrance prototypes: a footfall a tile while she walks (not her jump to the wagons after the last picture), the scene's tune held down under them.
   const her = r.scene?.end?.her, was = p.scene?.end?.her;
+  // Down from her first step until the last picture (the eye follows her for just that long), and never left down.
+  hush(!!her?.fig && !!r.scene?.end?.eye.follow);
   if (her?.fig) {
-    if (!was) sceneDuckTo(1 / 3, 12);
+    if (!was) step = false;
     else if ((was.x !== her.x || was.y !== her.y) && Math.max(Math.abs(was.x - her.x), Math.abs(was.y - her.y)) <= 1) footfall((step = !step), Math.max(-0.6, Math.min(0.6, (her.x - 18) / 30)));
   }
   if (r.fizz && r.fizz.tick !== p.fizz?.tick) s.once("fizz");

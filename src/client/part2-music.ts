@@ -292,6 +292,21 @@ export function sceneDuckTo(to: number, sec: number) {
   s.g.gain.linearRampToValueAtTime(s.gain, t + D.down + sec + D.up);
 }
 
+/**
+ * Solenne's entrance prototypes (the gameplay thread's cue, 2 Dec; its numbers are guesses nobody has heard): run 2's
+ * tune down to a third under her footsteps and held there, or back up. `bus` is any other gain to take with it.
+ */
+export const ENTRANCE_DUCK = { to: 1 / 3, down: 1.2, up: 0.6 };
+export function entranceDuck(on: boolean, ...more: { g: GainNode; level: number }[]) {
+  const D = ENTRANCE_DUCK;
+  for (const { g, level } of [...(run2 ? [{ g: run2.bus, level: 1 }] : []), ...more]) {
+    const t = g.context.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(level * (on ? D.to : 1), t + (on ? D.down : D.up));
+  }
+}
+
 /** Fade the scene's tune out over `sec` seconds, now. */
 export function sceneStop(sec = 0.6) {
   sceneGen++;
