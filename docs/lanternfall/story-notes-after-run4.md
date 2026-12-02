@@ -250,3 +250,4 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
   can light all of them, I just can't make them stay lit, that's the bit they want you for." Rook: "Keep it small."
   Fen, after a tiny flame that needs an extra bank: "You said keep it small, so I kept it small, that's the smallest
   one I've ever done." End: Fen looks back up the lit road; cut to night 2.
+- 4:29 PM [L]: "Lamp run, then night 2, then run 2". The Part 2 order is ruled: run 1; camp walk and night 1; day into dusk with the first ask; the lamp run with Fen; night 2 with the second ask; the border road walk; run 2. Build, gameplay and maps told. Lines in the passage and lamp run remain [D].
