@@ -426,7 +426,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     const toHim = dark ? walkField(b, me.pos, (q) => !this.inLight(q, 0, pools)) : null;
     for (const s of this.shades) {
       const d = Math.hypot(me.pos.x - s.x, me.pos.y - s.y);
-      if (dark && !s.gone && d <= S.hold1) {
+      if (dark && !s.gone && d <= S.hold1 && this.mayHold(s)) {
         if (!s.on) (s.on = true), (s.grip = S.again), this.mark();
         else if (--s.grip <= 0) (s.grip = S.again), this.mark();
         continue;
@@ -460,6 +460,11 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
       }
       (s.x = cur.x), (s.y = cur.y);
     }
+  }
+
+  /** Whether a nightshade beside him may take hold now (run 9: not one that stands in light, his beam's or any other). */
+  protected mayHold(_s: { x: number; y: number }) {
+    return true;
   }
 
   private mark() {

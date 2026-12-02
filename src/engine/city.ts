@@ -373,4 +373,6 @@ export interface CityView {
   end?: { at: number; part: "open" | "crates" | "shut" | "hold"; look: { x: number; y: number } };
   /** Run 8, the lamp line: its lamps, its people and the thief's lesson (engine/city8.ts). */
   run8?: import("./city8.js").Run8View;
+  /** Run 9 (engine/city9.ts): the shuttered lantern's beam, the brazier, the water and the bell tower. */
+  lantern?: import("./city9.js").LanternView;
 }

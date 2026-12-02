@@ -6,6 +6,7 @@ import { RUN7, type CityRun, type CityView } from "../engine/city.js";
 import type { GameSnapshot } from "../engine/game.js";
 import type { StoryView } from "../engine/protocol.js";
 import { Run7Room, type CityRoom } from "../server/city.js";
+import { CITY9_RUN, city9Cam, city9Hud } from "./city9-run.js";
 import { applyP2, registerDebugRun } from "./wayside-debug.js";
 import { RUN8 } from "../engine/city8.js";
 import { city8Hud, city8Sound, makeRun8 } from "./city8-run.js";
@@ -29,6 +30,9 @@ const CITY_RUNS: Partial<Record<CityRun, { make: () => CityRunRoom; dials: objec
   7: { make: () => new Run7Room(), dials: RUN7 },
   8: { make: makeRun8, dials: RUN8 },
 };
+
+// Run 9, the shuttered lantern (city9-run.ts).
+CITY_RUNS[9] = CITY9_RUN;
 
 /**
  * A city run's room. ?p2=key:val overrides its dials (dots for nested keys; run7.key names one run), ?p2=auto:1 lets the
@@ -80,6 +84,7 @@ const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 
  */
 export function cityHud(c: CityView, title: string, tickMs: number, run1: StoryView["run1"]): string {
   if (c.run8) return city8Hud(c, title, tickMs, run1);
+  if (c.lantern) return city9Hud(c, title, tickMs, run1);
   const el = document.getElementById("run2-pips"), v = c.cart;
   if (el && v) {
     const key = `${v.pips}/${v.pipsOf}/${run1?.warmth ?? ""}`;
@@ -134,6 +139,7 @@ export function cityZoom(cam: Cam, key: object | null) {
 /** The end: the picture leaves him for the shut gate and the lit column beyond it, and holds. Called after the picture has followed him. */
 let held: { x: number; y: number } | null = null;
 export function cityCam(cam: Cam, c: CityView) {
+  if (city9Cam(cam, c)) return;
   if (!c.end) return void (held = null);
   held ??= { x: cam.cx, y: cam.cy };
   const E = CITY_VIEW.end;

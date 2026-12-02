@@ -3509,7 +3509,7 @@ export class World {
   private stepFist(body: THREE.Object3D, st: DrawState) {
     const u = body.userData as { prop?: THREE.Object3D | null; hand?: THREE.Object3D | null };
     if (u.prop === undefined) (u.prop = body.getObjectByName("prop_R") ?? null), (u.hand = body.getObjectByName("hand_R") ?? null);
-    const fist = !!st.wayside || !!st.city;
+    const fist = !!st.wayside || (!!st.city && !st.city.lantern);
     u.prop?.scale.setScalar(fist ? 1e-3 : 1);
     if (!this.fistGlow) {
       this.fistGlow = glowSprite(WAYSIDE_LOOK.shard.color, 0.55, 0.95);

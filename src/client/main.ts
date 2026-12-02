@@ -35,6 +35,7 @@ import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
 import { applyP2, hasDebugRun, initWaysideDebug, saveRecording, type DebugRoom } from "./wayside-debug.js";
 import { CITY_CAST, cityBell, cityCam, cityDusk, cityHud, cityRoom, cityZoom, type CityRunRoom } from "./city-run.js";
+import { city9Key, city9Looks } from "./city9-run.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
@@ -1985,7 +1986,7 @@ function renderPad(s: GameSnapshot | null) {
   $("shard").hidden = !sh;
   if (sh) {
     // The key on the button, on a keyboard (Space; H as well).
-    const label = sh.shown ? "Hide shard" : "Show shard", key = document.body.classList.contains("touch") ? "" : "Space";
+    const label = city9Key(room?.story?.city, sh.shown) ?? (sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") ? "" : "Space";
     if ($("shard").dataset.label !== label + key) {
       $("shard").dataset.label = label + key;
       $("shard").innerHTML = key ? `${label}<small class="key">${key}</small>` : label;
@@ -3570,6 +3571,8 @@ function frame(now: number) {
   const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.wayside?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
+  // Run 9: his figure stands turned the way the lantern points.
+  if (room?.story?.city?.lantern) st.looks = city9Looks(room.story.city, drawSnap, me);
   world.render(st);
   drawOverlay(g, cam, st);
   // On touch, ring the wisp the Staff button will work on.

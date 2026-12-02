@@ -10,6 +10,7 @@
 
 import * as THREE from "three";
 import { CITY, CITY_MAP, CITY_PLACE, cityChar, type CityRun, type CityView } from "../engine/city.js";
+import { City9Fx } from "./city9-dress.js";
 
 /** The look's numbers (the build's). Heights and sizes in tiles. */
 export const CITY_LOOK = {
@@ -251,6 +252,8 @@ export class CityFx {
   private inside: THREE.MeshBasicMaterial;
   private cart: { root: THREE.Group; crates: THREE.Mesh[]; wheels: THREE.Mesh[]; from: CartAt; to: CartAt; seen: number } | null = null;
   private bars: { run: number; group: THREE.Group } | null = null;
+  /** Run 9's own things (city9-dress.ts): the beam, the brazier's fire, the water, the bell. */
+  private run9: City9Fx | null = null;
   private wood: THREE.MeshStandardMaterial;
   private mats: THREE.Material[] = [];
   private texs: THREE.Texture[] = [];
@@ -480,6 +483,7 @@ export class CityFx {
       if (this.bars) this.all.remove(this.bars.group);
       this.bars = this.makeBars(c.run);
     }
+    if (c.lantern || this.run9) (this.run9 ??= new City9Fx(this.all, this.tweak)).step(o);
     // Lamps and lit doors: the ones the run has a pool on.
     const lit = new Set([...(c.lamps ?? []), ...(c.doors ?? [])].filter((l) => l.r > 0).map((l) => `${Math.round(l.x)},${Math.round(l.y)}`));
     for (const l of this.lamps) {
@@ -552,6 +556,7 @@ export class CityFx {
   }
 
   dispose() {
+    this.run9?.dispose();
     this.all.removeFromParent();
     this.all.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
     for (const m of this.mats) m.dispose();
