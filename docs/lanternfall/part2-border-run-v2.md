@@ -101,3 +101,18 @@ Rules [D, numbers placeholders]:
   Fen's two lines are not replayed (Outrider's ask is not either).
 - The bots: a quick and a slow player on each branch, how long the road takes and how often the whole road is
   replayed. If a slow player on west replays it more than about twice on average, I'll say so to Ladi, not soften it.
+
+## v3 built (fcd85f7, preview v152) and bots (2 Dec, 5:30 PM)
+Stand-in with its branch dial, 40 seeds, every 1st and 3rd tick (bots/zz-border.test.ts).
+
+| Dials | West: no loss, median | East: no loss, median |
+| --- | --- | --- |
+| Build's (east far 11) | 30/40, 138 s | 20/40, 186 s |
+| West 4 extra nightshades | 30/40, 138 s (unchanged) | as above |
+| East far 8 | 30/40, 138 s | 29/40, 148 s (every 3rd: 178 s) |
+
+- At the build's numbers east was slower and riskier: about half its field lay past the arcade wall in the dark, so it
+  was worse in every way. With east.far 8 the lights stay mostly this side of the wall: slower, about as safe.
+- West's extra nightshades changed nothing for this bot, so its danger can't be shown by bots; it is left to play.
+- Asked for: east.far 8, and chance lights kept off both branch streets while the fork is open (no accidental pick).
+  The build's other readings are right.

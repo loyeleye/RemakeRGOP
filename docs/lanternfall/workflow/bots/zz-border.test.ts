@@ -20,15 +20,17 @@ function play(seed: number, every: number) {
   return { done: !!s.end?.done, secs: (i * 0.6), tries: s.tries as number, lostAt };
 }
 it("border bots", () => {
-  for (const [banks, every] of [[2, 4]] as const) {
-    BORDER.banks = banks;
-    const res = Array.from({ length: N }, (_, k) => play(k + 1, every));
-    const done = res.filter((x) => x.done);
-    const by = [0, 1, 2, 3].map((l) => res.reduce((a, x) => a + x.lostAt.filter((y) => y === l).length, 0));
-    const med = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
-    for (const [k, x] of res.entries()) if (x.tries > 5) console.log(`BORDER seed ${k + 1}: tries ${x.tries}, done ${x.done}, lost at ${JSON.stringify(x.lostAt.slice(0, 8))}`);
-    const noLoss = res.filter((x) => x.tries === 0).length;
-    console.log(`BORDER banks ${banks}, every ${every}: done ${done.length}/${N}, no loss ${noLoss}/${N}, median ${med(done.map((x) => x.secs)).toFixed(0)} s (max ${Math.max(...done.map((x) => x.secs)).toFixed(0)}), losses by lamp ${JSON.stringify(by)}, avg tries ${(res.reduce((a, x) => a + x.tries, 0) / N).toFixed(1)}`);
+  const W = { ...BORDER.west }, E = { ...BORDER.east };
+  for (const set of (process.env.SETS ?? "base").split(";")) {
+    for (const kv of set === "base" ? [] : set.split(",")) { const [k, v] = kv.split("="); const [a, b] = k!.split("."); ((BORDER as any)[a!])[b!] = Number(v); }
+    for (const branch of [0, 1]) for (const every of [1, 3]) {
+      BORDER.auto.branch = branch;
+      const res = Array.from({ length: N }, (_, k) => play(k + 1, every));
+      const done = res.filter((x) => x.done);
+      const med = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? 0;
+      console.log(`BORDER ${set} ${branch ? "east" : "west"} every ${every}: done ${done.length}/${N}, no loss ${res.filter((x) => x.tries === 0).length}/${N}, mean tries ${(res.reduce((a, x) => a + x.tries, 0) / N).toFixed(2)}, median ${med(done.map((x) => x.secs)).toFixed(0)} s`);
+    }
+    Object.assign(BORDER.west, W); Object.assign(BORDER.east, E);
   }
-  BORDER.banks = 2;
+  BORDER.auto.branch = 0;
 }, 1200000);
