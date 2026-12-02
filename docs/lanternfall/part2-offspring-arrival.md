@@ -45,12 +45,13 @@ asked of the cutscene thread; the others exist.
 3. Map. It climbs down and walks to the brazier. Rook has backed against the wall with his staff up; it passes a
    few steps from him without turning.
    - Rook, thought: "It has not seen me yet."
-4. Map, then pictures. It feeds. The crew go round behind it. Picture yard-16 (the pole on its back), or NEW strip
-   C: pole and hook on the lit crack in its back, two faces straining. NEW strip D: its eye, close, calm, the
+4. Map, then pictures. It feeds. The crew go round behind it. On the map the cook swings first (her line plays on
+   the map, not over yard-16, whose striker is not her). Then strip C: the gate one and the lantern man hauling a
+   hooked pole whose tip is in the lit crack. NEW strip D: its eye, close, calm, the
    brazier's fire reflected in it. It has not noticed them.
    - Outrider: "Round the back of it, lads, now, while it's feeding!"
    - The cook: "I hit it. I hit it and it never even..."
-   - The lantern man: "The hook won't, there's nothing for it to catch on."
+   - The lantern man: "The hook's in. It's in, and it won't come, it's like pulling on a hill."
    - Outrider: "Harder, then, lads. Is it made of stone? It is not."
 5. Map. The brazier goes dark. It turns from it toward the crew. NEW strip E: three crew faces as the eye comes
    round onto them.
@@ -93,3 +94,16 @@ asked of the cutscene thread; the others exist.
 A Outrider pleased, lit from below. B Rook's terror. C pole and hook on the lit crack. D the eye, calm, feeding.
 E three crew faces as it turns. F Outrider shouting. G Rook's hand closing on air. Count and cost go to Ladi in the
 cutscene thread before drawing.
+
+## Picture check on the seven strips (5:00 AM; cutscene thread drew them at 4:44 AM, 22 generations, 0 Spark)
+Files: `sogni/lanternfall/production/story/part2/arrival/final/strip-A-v1.png` to `strip-G-v1.png`.
+| Strip | Shows | Against its line |
+|---|---|---|
+| A | Outrider grinning, firelit, eyes up | Fits |
+| B | Rook, eyes wide, mouth open | Fits; he is the most frightened face in the set. His locs read loose here and tied back in G |
+| C | The gate one and the lantern man hauling a hooked pole, its tip IN the lit crack | The lantern man's line said the hook had nothing to catch on. Line changed: "The hook's in. It's in, and it won't come, it's like pulling on a hill." |
+| D | The eye, half-lidded, the brazier in its iris | Fits; no line |
+| E | The cook, the lamp hand, the lantern man looking up, frozen | Fits the lamp hand's "it's looking at us" |
+| F | Outrider shouting, eyes shut, glove flung out | Fits |
+| G | Rook shouting, open hand reaching | Fits "No! Give that here!" |
+One line changed, one staging note (the cook's swing is on the map). No picture needs redrawing for the lines.
