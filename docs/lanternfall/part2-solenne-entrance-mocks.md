@@ -63,6 +63,18 @@ practice, with nothing spent for show.
   close, pulling the glove back on finger by finger, already walking away from what she has just done.
 - About twelve seconds from the footsteps to the boy.
 
+## The board, from the gameplay thread (5:28 AM) [gameplay D, accepted by me]
+The gate is north, the boy is east, and Lumi's lantern lies in the south-west corner with the offspring on it,
+where runs 3 and 4 need it. So in every version she walks from the gate straight at the offspring, deals with it
+there, steps over the lantern, and only then turns east to the boy. The twelve seconds run from the footsteps to
+the lantern; the picture "her" covers her walk east; the boy is on the map after it. This reads as the other
+monster coming for the monster, which is Ladi's phrase, so where a mock below says the thing is only "on her way",
+the board wins. What must survive: she walks at it and still does not watch it. Her hood stays turned east, toward
+the boy, while her hand does the work.
+Being built, in this order: mock 5, mock 1, mock 3 (a second ending on mock 1's board), mock 2. Mock 4 is skipped.
+Staging: `workflow/p2-entrance-prototypes-brief.md` on claude/project-thread-ipepw4. In mock 1 it comes back over
+the wall at once and faster, so run 3 still feels earned. New pictures are stand-in cards for now.
+
 ## Mock 1: The walk
 **The idea:** she does not stop walking, so the monster has to go backward.
 1. Still walking, she takes one glove off (strip I v2). Every shadow in the yard swings and stretches, as if the
