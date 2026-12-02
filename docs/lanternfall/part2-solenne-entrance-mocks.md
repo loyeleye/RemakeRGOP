@@ -60,6 +60,15 @@ kill it.
 shoulder, at his chest, so that he catches it or is hit; her hood turned to the creature and not to him; her mouth
 a closed line.
 
+**Lines check on the build (a301d47, 3:45 PM) [D].** Gameplay's run-through page lists every line as played.
+- The gate still (yard-19b) plays with no line. The build had the lamp hand's "It's her. It's her, she's come,
+  she's..." there, carried over from the rejected version, ten seconds before Outrider's "It's her. Down, lads.
+  Down, and not a word." The walk has one line only, and the yard should thin to her footsteps before it.
+  Fallback if the gate feels dead in play: keep the lamp hand's line and start the whisper at "Down, lads."
+- From her walk east to the start of run 3 nobody speaks and Rook has no thought. That is meant.
+- The old held picture before run 3 (her light up at a stone wall, no Fen) should go, or be redrawn as her in
+  front of Fen with her bare hand down. Cutscene's call.
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
