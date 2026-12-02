@@ -369,3 +369,11 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 ## Not in v2
 Voices and casting (the cast and build threads own them). The Part 1 home-island cast beyond stubs. Lines for
 Arcs 2 to 4 that are still drafts. Show models for anyone but Hesta at 16.
+
+## The guide Ladi linked (2 Dec)
+"AI Character Bible" at theprompthome.com is about keeping a character's look steady across image and video
+renders: front, side and back views, an expressions sheet, a turnaround, a pose sheet, a colour palette, and an
+"identity lock" (what never changes: face, eyes, hair; what may: clothes, pose, light). Read from search summaries
+only; the page itself was not reachable from this thread. Not folded in yet. What it would add here [D]: one
+"Locked / may change" line under each entry's section 2, and the per-arc outfit list the cast thread already keeps.
+The cast thread owns the sheets.
