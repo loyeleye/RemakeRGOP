@@ -274,3 +274,8 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
 - 6:02 PM [L]: 'Like "Worse than you? That'll be difficult"'. The friend's night answer is Ladi's wording now.
 - 6:05 PM [A]: the sister's last line at night is "Coat on top where you can reach it, Trainee Eight. We're called
   before light." (Ladi asked for an address without the name, offered "sis", and picked this from two of mine.)
+- 6:07 PM [L]: "Do one more pass. If it's 7 or above let's ship it." Third read: 6 (blind) and 7 (bible). Not
+  shipped; a card asks Ladi what next.
+- 6:10 PM [L]: "We can't really pull off humming in the flashback scene." No hummed tune at the lamps (F3). My
+  draft: the tune stays as music under the scene. Same limit as the boy at night 2 (the build has no humming sound).
+
