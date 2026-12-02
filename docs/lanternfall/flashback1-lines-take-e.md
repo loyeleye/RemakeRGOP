@@ -46,7 +46,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f4 | Hesta | "I can't. What if I miss the first one?" | Blurted; the one time she is nervous |
 | fb1-f4 | The sister | "Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn." | Still on the collar. The middle sentence is a cold writer's, picked out by two of three ranking readers |
 | fb1-f4 | Hesta | "Will you wave?" | Smaller; the one soft ask |
-| fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands." | Plain; a breath before the last sentence. Wording kept [L, card, 9:42 PM: "Two stills: keep sitting on hands"]; F5c is redrawn to show it |
+| fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one with her arms folded." | Plain; a breath before the last sentence. [L, 10:24 PM, on the stills site, relayed by the cutscene thread: "Just go back to her standing with her arms folded and change that line."] The wording "with her arms folded" is my draft [D] |
 | fb1-f5b | Hesta | "Is my collar straight?" | Said to the air, fussing, from the bench; Brin and Odile are across the square in the picture. The friend is on the bench beside her and has no line here [L, 30 Nov] |
 | fb1-f5b | Odile | "Even the old one with the beard has come down, and he never comes down." | To Brin; she has not heard the question. "Beard" replaces "stick" [D, 8:55 PM]: F5c shows a bearded elder and no stick |
 | fb1-f5b | Brin | "I was sick on the court. Do they take marks off for that?" | Nobody answers |
@@ -320,3 +320,9 @@ in among the examiners and the crowd, both hands up, and Hesta on the court look
   bench edge, so "sitting on her hands" now reads without the line; F6 v9 has Hesta redrawn to her sheet, same
   composition. Both checked against the lines: fit. The pictures in the game are now F1a v2, F1b v8, F2 v8, F3 v1,
   F4 v2, F5 v10, F5b v9, F5c v6, F6 v9, F7 v7, F8 v12, F9 v2.
+
+**10:24 PM, Ladi on the stills site about F5c v6 (relayed by the cutscene thread; I have not seen the note
+myself):** "Just go back to her standing with her arms folded and change that line." This wins over the 9:42 PM
+card. F5c is back to v4 (the sister standing, arms folded). The collar line is now "I sit with the examiners
+today. I'm not allowed. Look for the one with her arms folded." [D wording]. F6 v9 stays: her arms have unfolded
+and both hands are up. The kept image from take D, "sitting on her hands", is retired.
