@@ -65,6 +65,8 @@ asked of the cutscene thread; the others exist.
    - Outrider, shouting for the first time: "Give it something else! Anything that shines, that lamp, give me that
      lamp!"
    - Rook: "No! Give that here!"
+   The offspring goes after the thrown lantern and smashes the cart on its way (the maps thread's plan; it makes
+   run 3's board, so it stays here and nowhere earlier. Build thread, 5:20 AM).
 
 **2-3b, Solenne arrives: see `part2-solenne-entrance-mocks.md`.** Ladi asked at 5:20 AM for several mock
 versions to be prototyped side by side. Five are in that file; the version below became its Mock 1, and the file
