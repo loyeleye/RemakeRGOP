@@ -29,8 +29,8 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 
 | Slot | Speaker | Line | Delivery and what is seen |
 |---|---|---|---|
-| fb1-f1a | Brin | "If she goes off the top one, do we all have to?" | Off-screen, on the bank |
-| fb1-f1a | Odile | "She's taken her shoes off." | Off-screen, flat |
+| fb1-f1a | Brin | "If she goes off the top one, do we all have to?" | Off-screen, on the bank. Heard over black, before the picture: F1a shows her already in the air [D, 1 Dec 8:55 PM picture check] |
+| fb1-f1a | Odile | "She's taken her shoes off." | Off-screen, flat, also over black. F1a v1 shows her in boots and long sleeves; F1b and F2 show bare feet and bare arms. Picture fix asked, see the picture check below |
 | fb1-f1a | Hesta | "It's deep! Probably!" | Yelled mid-air, laughing. Then the splash |
 | fb1-f2 | Odile | "You've got weed in your hair." | As she surfaces |
 | fb1-f2 | Hesta | "Did everybody see how far out I got?" | Spitting water, delighted; she has not heard Odile |
@@ -47,10 +47,10 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f4 | The sister | "Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn." | Still on the collar. The middle sentence is a cold writer's, picked out by two of three ranking readers |
 | fb1-f4 | Hesta | "Will you wave?" | Smaller; the one soft ask |
 | fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands." | Plain; a breath before the last sentence |
-| fb1-f5b | Hesta | "Is my collar straight?" | To Brin and Odile, a hand at her collar. The friend is on the bench beside her and has no line here [L, 30 Nov] |
-| fb1-f5b | Odile | "Even the old one with the stick has come down, and he never comes down." | Low, looking at the door; she has not heard the question |
+| fb1-f5b | Hesta | "Is my collar straight?" | Said to the air, fussing, from the bench; Brin and Odile are across the square in the picture. The friend is on the bench beside her and has no line here [L, 30 Nov] |
+| fb1-f5b | Odile | "Even the old one with the beard has come down, and he never comes down." | To Brin; she has not heard the question. "Beard" replaces "stick" [D, 8:55 PM]: F5c shows a bearded elder and no stick |
 | fb1-f5b | Brin | "I was sick on the court. Do they take marks off for that?" | Nobody answers |
-| fb1-f5b | An examiner | "Trainee Eight." | She is moving before the word is finished; she does not answer |
+| fb1-f5b | An examiner | "Trainee Eight." | She does not answer. The picture has her seated, so the cut to F5c (her in the doorway) lands on the last word |
 | fb1-f5c | First elder | "Is this the younger one?" | Low, leaning forward |
 | fb1-f5c | Second elder | "That's her." | |
 | fb1-f5c | The examiner | "Turn the glass." | Starts the run |
@@ -62,9 +62,9 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f7 | Hesta | "I'll be fine." | Still packing, easy |
 | fb1-f7 | The sister | "You stay where I can see you." | |
 | fb1-f7 | Hesta | "Right beside you, the whole way down." | Meaning it |
-| fb1-f7 | Hesta | "Trim my lamps while I'm gone? Badly, so they miss me!" | Over her shoulder, to the friend in the foreground [L, 5:59 PM: the friend answers] |
+| fb1-f7 | Hesta | "Trim my lamps while I'm gone? Badly, so they miss me!" | To the friend in the foreground, looking up from the pack [L, 5:59 PM: the friend answers] |
 | fb1-f7 | The friend | "Worse than you? That'll be difficult." [L wording, 6:02 PM] | From behind, teasing, a smile in it |
-| fb1-f7 | The sister | "Coat on top where you can reach it, Trainee Eight. We're called before light." [A, 6:05 PM: "I like 1"] | To her sister, turning from the friend; fond, dry on the number |
+| fb1-f7 | The sister | "Coat on top where you can reach it, Trainee Eight. We're called before light." [A, 6:05 PM: "I like 1"] | To her sister, eyes on her the whole scene [L, 8:48 PM: "Sister should be looking at Hesta"]; fond, dry on the number |
 | fb1-f8 | The officer / Brin | "Brin." / "Here." | Plain |
 | fb1-f8 | The officer / Odile | "Odile." / "Here." | Plain |
 | fb1-f9 | The officer | "Hesta." | The last name |
@@ -260,3 +260,32 @@ Two changes: the sister's collar line takes the sentence the ranking readers pic
 collar question now comes first and both Odile and Brin talk past it, so three nervous trainees are each in their
 own head and nothing hangs on the friend. Sent to the build as draft lines. No voice take is approved by this.
 
+
+## Lines against the stills (1 Dec, 8:55 PM PT)
+Ladi, 8:45 PM: "Does the flashback need new stills (the sister with her hands up?)" and 8:46 PM: "Also the rest of
+the voice lines compared to their stills". I looked at the newest file of each picture in
+`sogni/lanternfall/production/story/flashback1/final/` (f1a-v1, f1b-v8, f2-v6, f3-v1, f4-v2, f5-v10, f5b-v9,
+f5c-v4, f6-v7, f7-v5, f8-v12, f9-v2). Nine passes of critics never caught any of this, because no critic was
+given the pictures.
+
+| Picture | What it shows | Against the lines | Fix |
+|---|---|---|---|
+| F1a | Her in mid-air, long green dress, boots on | Brin and Odile speak before she jumps, and Odile says her shoes are off | Bank lines over black, then the picture on her yell. Boots and sleeves clash with F1b and F2 whatever the lines say: picture fix |
+| F1b | Wide: her off the ledge, barefoot, bare arms, four friends waving | No lines | None |
+| F2 | Her head up out of the water, six friends bending over the bank | "You've got weed in your hair." and there is no weed | Paint one strand, or lose the line |
+| F3 | Two girls on a bench with lit lamps, the friend from behind | Fits. "Ow!" plays over a calm picture | "Ow!" lands on the cut to F5 |
+| F5 | The crowd, the caller with his arm up, a woman turned to her | Fits well | None |
+| F4 | The sister's hands at her collar in the lane | Fits | None |
+| F5b | Her seated on the bench by the friend; Brin and Odile across the square, Brin grinning | The collar question is asked across the square past the friend; Brin grins while saying he was sick | Delivery notes changed above. Brin's grin left: it can read as nerves |
+| F5c | Two elders seated; the sister STANDING by the examiner, arms folded | "Look for the one sitting on her hands." She is not sitting. "The old one with the stick": no stick | Stick is now beard. The sister: see F6 |
+| F6 | Close: her lit up; the sister beside her, arms folded, a small closed smile | "You're not allowed!" / "I know." Nothing forbidden is happening. No hands come up | **New still or new lines. With Ladi** |
+| F7 | Her at the pack, the coat folded on the bed, the sister standing facing us, the friend's back in the foreground | The coat line fits exactly. The sister faces the camera, not her | [L, 8:48 PM] the sister looks at Hesta: picture fix |
+| F8 | Three in charcoal from behind, three seniors, the officer | Fits | None |
+| F9 | Close, chin up, a small closed smile | "Here!" over a closed mouth, already agreed on 30 Nov | None |
+
+**The F6 choice, put to Ladi on a card [D]:**
+1. One new F6 (the sister's arms unfold and both hands go up), and the collar line becomes "Look for the one with
+   her arms folded." F5c stays as drawn.
+2. A new F6 and F5c redrawn with her seated on her hands. Keeps the wording.
+3. No new art: "I sit with the examiners today. No waving, no smiling. Look for the one with her arms folded." then
+   "You're smiling! You're not allowed!" / "I know."

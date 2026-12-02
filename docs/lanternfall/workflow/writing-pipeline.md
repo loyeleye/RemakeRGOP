@@ -36,6 +36,11 @@ One scene, about 41 lines, written eight ways and read cold twelve times.
 8. **The character bible did its job.** No name, twist or forbidden fact leaked in any version, and the faults
    the checker found were faults against entries that could be pointed at.
 
+9. **Nobody checked the lines against the pictures (added 1 Dec, 8:55 PM, after Ladi asked).** Nine passes and
+   twelve cold reads, and the scene's best exchange ("You're not allowed!" / "I know.") sits on a picture where
+   nothing forbidden happens: the sister stands with her arms folded in both pictures, and the line says she sits
+   on her hands. A girl in boots is said to have taken her shoes off. A reader with only the lines cannot see this.
+
 ## The pipeline
 **0. Gather.** Before writing a scene: its brief, every addenda and notes file that mentions it (search by scene
 id and by each speaker's name), and the character bible entries of everyone in it and nobody else. List the
@@ -54,6 +59,12 @@ pair of neighbouring lines that could swap speakers.
 
 **4. Bible check, cold.** A checker with the character bible and the lines only. Gate: no hard break. "Near"
 findings are read and fixed or rejected with a reason, in writing.
+
+**4b. Picture check, cold (for any scene with stills).** A checker with the pictures and the lines only, slot by
+slot: what does the line say can be seen, and is it in the picture? Who is the speaker looking at? Is anyone
+described as doing something the picture shows them not doing? Gate: no line contradicts its picture. Each break
+is fixed in the line if the line is cheap, and goes to Ladi if it needs new art. Where a scene's pictures do not
+exist yet, the beats in step 1 say what each picture must show, and the cutscene thread gets that list.
 
 **5. Blind read, cold, once.** A reader with the lines only. Its notes are used; its mark is ignored. Fix what it
 names, once.
@@ -80,7 +91,8 @@ whole pipeline is about five small agents and two rounds. That is what "thousand
 scene in place of a line-by-line read.
 
 ## Open
-- Whether the ranking readers should also get the pictures. They were told only that pictures exist.
+- Whether the ranking readers should also get the pictures. They were told only that pictures exist. (The
+  picture check in step 4b now covers contradictions; this is only about taste.)
 - Whether Ladi wants the gate at two of three or three of three.
 - The lanternfall-lines skill should carry steps 0 to 7 and point to the character bible in place of its own
   voice sheets. Proposed to Ladi as a skill edit.
