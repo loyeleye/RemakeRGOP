@@ -30,7 +30,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | Slot | Speaker | Line | Delivery and what is seen |
 |---|---|---|---|
 | fb1-f1a | Brin | "If she goes off the top one, do we all have to?" | Off-screen, on the bank. Heard over black, before the picture: F1a shows her already in the air [D, 1 Dec 8:55 PM picture check] |
-| fb1-f1a | Odile | "She's taken her shoes off." | Off-screen, flat, also over black. F1a v1 shows her in boots and long sleeves; F1b and F2 show bare feet and bare arms. Picture fix asked, see the picture check below |
+| fb1-f1a | Odile | "She's taken her shoes off." | Off-screen, flat, also over black. Fits the picture: the build shows F1a v2, bare feet and bare arms (I had checked v1 in error) |
 | fb1-f1a | Hesta | "It's deep! Probably!" | Yelled mid-air, laughing. Then the splash |
 | fb1-f2 | Odile | "You've got weed in your hair." | As she surfaces |
 | fb1-f2 | Hesta | "Did everybody see how far out I got?" | Spitting water, delighted; she has not heard Odile |
@@ -289,3 +289,10 @@ given the pictures.
 2. A new F6 and F5c redrawn with her seated on her hands. Keeps the wording.
 3. No new art: "I sit with the examiners today. No waving, no smiling. Look for the one with her arms folded." then
    "You're smiling! You're not allowed!" / "I know."
+
+**After Ladi's "Make the picture fixes" (9:13 PM), cutscene thread's results, looked at again 9:16 PM:**
+- F1a: my mistake. The build has shown v2 all along (bare feet, bare arms); only v1 was in final/. No clash.
+- F2 v7: a green strand added by script. It reads as a hair band (one neat arc). Asked for it ragged and hanging.
+- F7 v7: only the sister's eyes moved, to her right. Her head still faces the camera, so it reads as a side
+  glance. Told Ladi so; a turned head is a redraw.
+- F6 and F5c: held for Ladi's card.
