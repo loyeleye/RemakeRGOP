@@ -151,3 +151,97 @@ export function p2Bed(kind: BedKind | null, level = 1) {
   live ??= start(c, o.o as AudioNode, kind);
   if (level !== lastLevel) (lastLevel = level), live.out.gain.setTargetAtTime(B.gain * level, c.currentTime, B.fade / 3);
 }
+
+// ------------------------------------------------------------------ Part 2's own warnings (no island bell below)
+
+/**
+ * A Part 2 bell must sound nothing like the island's or Lumi's (the story thread's music notes, 1 Dec). The city's
+ * curfew bell (runs 7 to 9): low, iron, flat; partials that do not line up, about an octave under the great bell; a
+ * short dull ring. The road (runs 5 and 6) has no bell tower: its warning is a far swell of hush, and over the last
+ * stretch a low muffled frame drum on each stroke. The gameplay thread's brief; the numbers are the build's.
+ */
+export const PART2_WARN = {
+  curfew: { gain: 0.5, hz: 98, partials: [1, 2.32, 3.41, 4.87] as number[], levels: [1, 0.55, 0.3, 0.14] as number[], ring: 1.3, thud: 0.25 },
+  swell: { gain: 0.35, hz: 420, sec: 3.2 },
+  drum: { gain: 0.6, hz: 62, drop: 0.7, sec: 0.32, skin: 0.12 },
+};
+
+/** The curfew bell, once, at `level` (0 to 1: the far warning is quieter than the last stretch's). */
+export function p2CurfewBell(level: number) {
+  const o = audioOut();
+  if (!o) return;
+  const c = o.c as AudioContext, B = PART2_WARN.curfew, t = c.currentTime + 0.02, out = c.createGain(), lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 900;
+  out.gain.value = B.gain * level;
+  lp.connect(out).connect(o.o as AudioNode);
+  B.partials.forEach((k, i) => {
+    const osc = c.createOscillator(), g = c.createGain(), ring = B.ring / (1 + i * 0.7);
+    osc.type = "sine";
+    osc.frequency.value = B.hz * k;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(B.levels[i] ?? 0.1, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + ring);
+    osc.connect(g).connect(lp);
+    osc.start(t);
+    osc.stop(t + ring + 0.05);
+  });
+  // The clapper's dull knock under it.
+  const n = c.createBufferSource(), ng = c.createGain(), nf = c.createBiquadFilter();
+  n.buffer = noiseBuf(c);
+  nf.type = "lowpass";
+  nf.frequency.value = 300;
+  ng.gain.setValueAtTime(B.thud * 4, t);
+  ng.gain.exponentialRampToValueAtTime(0.0005, t + 0.09);
+  n.connect(nf).connect(ng).connect(lp);
+  n.start(t, Math.random() * 4, 0.12);
+  setTimeout(() => out.disconnect(), (B.ring + 0.5) * 1000);
+}
+
+/** The road's warning. `last` false: the far swell of hush, once. True: one beat of the low frame drum. */
+export function p2RoadWarn(last: boolean) {
+  const o = audioOut();
+  if (!o) return;
+  const c = o.c as AudioContext, t = c.currentTime + 0.02, out = c.createGain();
+  out.connect(o.o as AudioNode);
+  if (!last) {
+    const S = PART2_WARN.swell, n = c.createBufferSource(), f = c.createBiquadFilter();
+    n.buffer = noiseBuf(c);
+    n.loop = true;
+    n.playbackRate.value = 1.6;
+    f.type = "bandpass";
+    f.frequency.setValueAtTime(S.hz * 0.7, t);
+    f.frequency.linearRampToValueAtTime(S.hz * 1.3, t + S.sec * 0.5);
+    f.frequency.linearRampToValueAtTime(S.hz * 0.8, t + S.sec);
+    f.Q.value = 1.1;
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(S.gain, t + S.sec * 0.45);
+    out.gain.linearRampToValueAtTime(0, t + S.sec);
+    n.connect(f).connect(out);
+    n.start(t, Math.random() * 4);
+    n.stop(t + S.sec + 0.1);
+    setTimeout(() => out.disconnect(), (S.sec + 0.5) * 1000);
+    return;
+  }
+  const D = PART2_WARN.drum, osc = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(D.hz, t);
+  osc.frequency.exponentialRampToValueAtTime(D.hz * D.drop, t + D.sec);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(1, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0005, t + D.sec);
+  lp.type = "lowpass";
+  lp.frequency.value = 220;
+  out.gain.value = D.gain;
+  osc.connect(g).connect(lp).connect(out);
+  // The hand on the skin: a short, soft slap of low noise.
+  const n = c.createBufferSource(), ng = c.createGain();
+  n.buffer = noiseBuf(c);
+  ng.gain.setValueAtTime(D.skin * 4, t);
+  ng.gain.exponentialRampToValueAtTime(0.0005, t + 0.05);
+  n.connect(ng).connect(lp);
+  n.start(t, Math.random() * 4, 0.07);
+  osc.start(t);
+  osc.stop(t + D.sec + 0.05);
+  setTimeout(() => out.disconnect(), (D.sec + 0.5) * 1000);
+}

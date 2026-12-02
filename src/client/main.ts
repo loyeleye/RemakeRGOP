@@ -40,9 +40,9 @@ import { city9Key, city9Looks } from "./city9-run.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
-import { p2Bed } from "./part2-beds.js";
+import { p2Bed, p2CurfewBell, p2RoadWarn } from "./part2-beds.js";
 import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop } from "./part2-music.js";
+import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -1358,10 +1358,11 @@ function chalkHand(board: HTMLElement) {
 
 /** The wayside fires: one far bell as the warning, and the bell again and again over the glass's last stretch only (the gameplay thread: a repeating sound is the emergency). */
 let waysideWarned = -1;
+/** Runs 5 and 6's glass: no bell on the road (no tower): a far swell of hush as the warning, a low frame drum over the last stretch (part2-beds.ts). */
 function waysideBell(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>, tick: number) {
-  if (w.warned !== undefined && w.warned !== waysideWarned) (waysideWarned = w.warned), sound.greatBell(0.3);
+  if (w.warned !== undefined && w.warned !== waysideWarned) (waysideWarned = w.warned), p2RoadWarn(false);
   if (w.warned === undefined) waysideWarned = -1;
-  if (w.left > 0 && w.left <= w.bell.last && w.left % w.bell.every === 0 && tick !== waysideBellAt) (waysideBellAt = tick), sound.greatBell(0.6);
+  if (w.left > 0 && w.left <= w.bell.last && w.left % w.bell.every === 0 && tick !== waysideBellAt) (waysideBellAt = tick), p2RoadWarn(true);
 }
 let waysideBellAt = -1;
 /** Run 6: the offspring heard at its exit (once), and its eating. */
@@ -1394,6 +1395,28 @@ function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside
 }
 let waysideTorn = -1, waysideBolt = -1, waysideEye = -1, waysideStare = "";
 
+/**
+ * The runs' own music (part2-music.ts RUN_TUNES; silent until the files are in): under the border run, stepping up with
+ * the work song's stages; under runs 5 and 6, run 6's going out when the offspring is heard; under runs 7 to 9, dipping
+ * under the curfew bell's last stretch. It stops dead when the run is won or lost.
+ */
+function runTuneTick(st: StoryView) {
+  const M = RUN_MUSIC, lost = st.run1?.closing !== undefined;
+  if (st.city) {
+    const c = st.city, key = c.lantern ? "run9" : c.run8 ? "run8" : "run7";
+    return runMusic(key, !c.end && c.left > 0 && c.left <= c.bell.last ? M.bellDuck : 1, !!c.end || lost || c.left <= 0);
+  }
+  if (st.wayside) {
+    const w = st.wayside;
+    return runMusic(w.run === 5 ? "run5" : "run6", w.heard ? 0 : 1, !!w.why || lost || w.left <= 0);
+  }
+  if (st.border && !st.border.walk) {
+    const b = st.border, step = Math.min(1, b.song / Math.max(1, M.borderStages - 1));
+    return runMusic("border", M.borderFrom + (1 - M.borderFrom) * step, !!b.end || lost);
+  }
+  runMusic(null);
+}
+
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
@@ -1401,6 +1424,7 @@ function storyTickSound(s: GameSnapshot) {
   panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => sound.speak(who, text), face: (who) => faceOf({ who, text: "" }) });
   // Part 2's air after the wreck: the city, the wayside, the road and the camp each have their own (no creak past run 1).
   p2Bed(st.city ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
+  runTuneTick(st);
   if (st.dying) dyingSound(st.dying, s);
   else if (st.sieve) void 0;
   else if (st.rescue) rescueSound(st.rescue);
@@ -1413,7 +1437,7 @@ function storyTickSound(s: GameSnapshot) {
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // The wreck city (runs 7 to 9): run 1's dark and nightshades, and run 5's bell for the curfew.
-  else if (st.city) run1Sfx(st.run1, false), cityBell(st.city, s.tick, sound.greatBell);
+  else if (st.city) run1Sfx(st.run1, false), cityBell(st.city, s.tick, (level) => p2CurfewBell(level / 0.6));
   // Run 1: no music, no bell; only the wreck and what moves on it.
   else if (st.run1) run1Sfx(st.run1, !st.wayside && !st.border), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
   else if (room!.phase === "playing" && musicFor !== st.movement) {
@@ -1831,6 +1855,7 @@ function stopStorySound() {
   run2Sfx(undefined);
   run1Sfx(undefined);
   p2Bed(null);
+  runMusic(null);
   campMusic(undefined);
   run2Music(undefined);
   musicFor = -1;

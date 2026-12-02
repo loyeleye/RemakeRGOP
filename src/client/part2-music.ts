@@ -318,3 +318,62 @@ export function sceneRelease() {
   const gen = s.gen;
   setTimeout(() => scene === s && s.gen === gen && sceneStop(SCENE_MUSIC.release), 250);
 }
+
+// ------------------------------------------------------------------ the runs' own music (the border run, runs 5 to 9)
+
+/**
+ * Slots for the gameplay thread's tracks (Ladi's Mureka renders from its prompts, 1 Dec; no files yet): one loop under
+ * each run, silent while its file is missing. `gain`: each one's level. Run 6's goes out when
+ * the offspring is heard (the fight's knocks take over). Runs 7 to 9 dip to `bellDuck` of their level under the curfew
+ * bell's last stretch. The border run's is one file: its level goes up a step at each stage of the work song, from
+ * `borderFrom` of its level to all of it.
+ */
+export const RUN_TUNES = { border: "p2-border.mp3", run5: "p2-run5.mp3", run6: "p2-run6.mp3", run7: "p2-run7.mp3", run8: "p2-run8.mp3", run9: "p2-run9.mp3" } as const;
+export type RunTune = keyof typeof RUN_TUNES;
+export const RUN_MUSIC = { gain: { border: 0.5, run5: 0.5, run6: 0.5, run7: 0.5, run8: 0.5, run9: 0.5 } as Record<RunTune, number>, in: 1.5, follow: 0.5, bellDuck: 0.35, borderFrom: 0.5, borderStages: 3 };
+
+let runTune: { key: RunTune; g: GainNode; src: AudioBufferSourceNode | null; c: AudioContext } | null = null;
+const runMissing = new Set<string>();
+
+/**
+ * Each tick of a run with a slot: `key` is its tune and `level` 0 to 1 of its own gain (the dips and steps above).
+ * `key` null, or `dead` (the run is won or lost): it stops at once, with no fade.
+ */
+export function runMusic(key: RunTune | null, level = 1, dead = false) {
+  const out = audioOut();
+  if (runTune && (runTune.key !== key || dead || !out || runTune.c !== out.c)) {
+    const old = runTune;
+    runTune = null;
+    try {
+      old.g.gain.cancelScheduledValues(old.c.currentTime);
+      old.g.gain.setValueAtTime(0, old.c.currentTime);
+      old.src?.stop();
+    } catch {
+      /* already stopped */
+    }
+    old.g.disconnect();
+  }
+  if (!key || dead || !out || runMissing.has(key)) return;
+  const c = out.c, want = RUN_MUSIC.gain[key] * Math.max(0, Math.min(1, level));
+  if (runTune) return void runTune.g.gain.setTargetAtTime(want, c.currentTime, RUN_MUSIC.follow / 3);
+  const g = c.createGain();
+  g.gain.value = 0;
+  g.connect(out.o);
+  const t = (runTune = { key, g, src: null as AudioBufferSourceNode | null, c });
+  loadTune(c, RUN_TUNES[key])
+    .then((b) => {
+      if (runTune !== t) return;
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.loop = true;
+      src.connect(g);
+      g.gain.setTargetAtTime(want, c.currentTime, RUN_MUSIC.in / 3);
+      src.start();
+      t.src = src;
+    })
+    .catch(() => {
+      // No file yet: the run plays without it, and it is not asked for again this sitting.
+      runMissing.add(key);
+      if (runTune === t) (runTune = null), g.disconnect();
+    });
+}
