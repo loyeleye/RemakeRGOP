@@ -3,6 +3,63 @@
 For the gameplay thread to prototype and Ladi to judge by playing. Every version is [D]: mine, unjudged. Nothing
 here approves a render, a voice take or Spark.
 
+## RULED: the walk (Ladi, 2 Dec 3:05 PM, in the gameplay thread, after playing)
+"I think for Solennes entrance in run 2/3, the walk works best. We need to work out some of the kinks in the
+sequencing of that scene though.
+1) outrider grabbing the lamp should be the first wide portrait, before he says he needs to grab anything, most
+because we see his 3d sprite take in his hand before he talks about it.
+2) when outrider throws the lamp, in the still used it lands by the offsprings feet. When in reality it lands far
+away where the offspring has to walk to it. The still needs to be corrected.
+3) Big one: the whole event happens on the bottom left of the site but suddenly Solenne ends up on the middle
+right protecting Fen. This part isn't explained and she basically teleports there. This and 4 could be fixed at
+the same time.
+4) No use of Fens hood revealing his light. You could have Fens hood still come undone (stills have it being
+caught by the cart but he isn't near the cart? Might need another reason for it to come off now) and then the
+Offspring is able to get away from Solenne with some struggling on its end to close in on Fen. That's when Solenne
+steps in front of Fen and Run 3 begins
+5) Solennes first toss still has her face drawn weirdly. She also looks happy? And her toss to Rook looks like a
+gentle underarm toss. She doesn't come across as cold and intimidating here."
+
+Mock 1 is the entrance [L]. Mocks 2 to 5 are kept below as a record. What the five fixes change:
+
+**Fix 1, the grab [L order; line D].** Picture yard-17 (the gloved hand taking the lantern off Rook's hip) now
+comes first, before Outrider speaks. He is holding it up when he shouts, so the old line ("...that lamp, give me
+that lamp!") is replaced. See `part2-offspring-arrival.md`, beat 6.
+
+**Fix 2, the throw [L].** The lantern lands far off and the offspring has to walk to it. Cutscene is correcting
+the still.
+
+**Fixes 3 and 4, the ending [L shape; staging from gameplay, checked and amended by me, D].** This replaces the
+last bullet but two of "What all five share" (the boy at the wheel, the lift).
+1. As played: it goes over the wall, her hand closes, she steps over the lantern, and the picture "her" plays
+   (the glove going back on). "her" stays here, where Ladi saw it. It is the end of the entrance.
+2. She turns and walks east toward the wagons at the same pace. This is the walk that was missing.
+3. It comes back over the wall behind her. She does not turn her head or change pace. (If she reacts, the glove
+   picture becomes a mistake she made. If she does not, she never thought it was finished.)
+4. At the wagons Fen backs against a wheel, his hood snags on a spoke and pulls off, and his light shows [L: the
+   hood comes off and shows his light; the spoke is gameplay's reason]. A spare reason if the spoke does not read
+   on the board: the wind of the thing landing blows it back.
+5. Its eye goes to the boy's light and it charges, down the yard, toward the wagons and so toward her.
+6. Her bare hand comes up without her looking at it. This time it does not stop. It is not coming at her: it wants
+   the boy. It slides along the edge of her light and tears itself round it [L: "able to get away from Solenne
+   with some struggling on its end"]. The effort and the damage are all its own (claws ploughing, a stumble). Her
+   arm does not shake and her feet do not shift.
+7. She was already nearly at the wagons, so two steps put her in front of Fen [L]. She does not lift him. Fen
+   drags his own hood back up. Run 3 begins.
+
+**What the second bare hand must not say [D].** That she is tiring, running out, or surprised: "running out" is
+hidden until much later [bible]. What it may say, and what run 3 needs: the thing wants the boy's light more than
+it fears her. Three guards: the glove picture (strip I) plays once only, and the second time the hand is simply
+bare; the thing goes round her light and never through it; she never hurries.
+
+**Dropped by this:** her lifting the boy, and with it "the glove was back on before she touched him". Run 3's old
+reason for her standing still ("her arms are full") becomes: she stands between it and the boy, and force does not
+kill it.
+
+**Fix 5, the shard toss [L].** Cutscene is redrawing it. Direction from me [D]: a flat hard throw from the
+shoulder, at his chest, so that he catches it or is hit; her hood turned to the creature and not to him; her mouth
+a closed line.
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
