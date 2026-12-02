@@ -320,3 +320,18 @@ yard, holding his hood down with both hands. Either way he cannot pull (run 6 sh
 - 1:06 PM [L idea]: a day walk between runs 5 and 6. Drafted as `part2-day-walk.md`; his four lift lines move there
   from just after the yard.
 
+
+## 2 Dec, 2:50 PM. Nightshade lore: brainstorm [every idea D, nothing ruled]
+Ladi: "Let's brainstorm some nightshade lore. I have an idea but I don't want it to influence yours. What do you
+think we can say about nightshades. Also for context, Rook at this point has never talked about Nightshades at
+depth so he's probably still wondering what they are and why he feels cold when the shadow reaches him."
+Ruled before this [L]: blurred human outline, fingers stop at the light's edge; light snuffs them and they never
+snuff light; a threat to Rook in the dark; the natural enemy of the magicless, fended off easily by people with
+light (20 Nov, "not set in stone"); a camp's border must be lit or they overrun it; stronger shadow creatures in
+the depths near the Sun Eater (flexible); the Sun Eater is "more of an animal than a curse".
+My four, sent: (1) my pick, they are what is left of people whose light was taken (eaten or drained), which is why
+they are human-shaped and want a lightless body, and the cold is one trying to get in; the hamlet's forty would be
+the shapes at its edge; (2) scavengers that follow the offspring and feed on warmth; (3) shadows come loose, with
+Rook's own shadow pulled toward them as a tell; (4) the squeeze, which fits with any: too little light brings
+nightshades, too much brings an offspring, and the order sells the band between. Risk named for (1): snuffing one
+then means something, and the player has done it since run 1. Asked for Ladi's idea. AWAITING.
