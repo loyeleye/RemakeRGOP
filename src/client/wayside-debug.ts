@@ -4,18 +4,82 @@
 // tick); a few are read only when a round starts and say so. It opens from the Debug button in the top
 // corner, or the \ key, and the run stands still while it is open. ?nodebug hides it.
 
+import { BORDER } from "../engine/border.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
-import type { WaysideRoom } from "../server/wayside.js";
+import type { RunRecording } from "../server/recorder.js";
 import { tuneKeys } from "./testing.js";
 
 const TICK_S = 0.6;
-const OWNS = { 5: new Map(tuneKeys(RUN5)), 6: new Map(tuneKeys(RUN6)) };
-/** The run the menu is on now (its numbers are RUN5's or RUN6's). */
-let run: 5 | 6 = 5;
-const dials = () => (run === 6 ? RUN6 : RUN5);
-const own = () => OWNS[run];
-/** Read when a round starts: they take a restart. */
-const RESTART = new Set(["wisps", "shard.open", "shades.count", "rook", "solenne", "fen", "fen0"]);
+
+/** A dial on the page: its path in the run's dials object, in plain words; `ticks` shows it in seconds. */
+export interface DebugDial {
+  path: string;
+  label: string;
+  ticks?: true;
+}
+/**
+ * A run on the debug page (registerDebugRun). `key` is the room's `run` as a string and names it in ?p2=run<key>.path;
+ * `part2` is its ?part2= value for the copied link; `dials` is the run's live dials object (the room reads it each tick);
+ * `common` are the dials listed first, in plain words (every number is under "All numbers" anyway); `restart` are the
+ * paths (or their first step) read only when a round starts; `actions` are extra buttons, each a command for the room's
+ * debug(); `flags` are extra checkboxes; `win` and `lose` are what the page says after those two buttons.
+ */
+export interface DebugRun {
+  key: string;
+  part2: string;
+  title: string;
+  dials: object;
+  common: DebugDial[];
+  restart?: string[];
+  actions?: { label: string; cmd: string; done: string }[];
+  flags?: { label: string; get: () => boolean; set: (v: boolean) => void }[];
+  win?: string;
+  lose?: string;
+}
+/** What the page needs of a room: its run, the pause and see-through flags, the stand-in, its debug commands, its recording. */
+export interface DebugRoom {
+  run: number | string;
+  dbg: { paused: boolean; see: boolean };
+  auto: boolean;
+  debug(cmd: never): void;
+  rec: RunRecording | null;
+}
+
+const RUNS = new Map<string, DebugRun & { own: Map<string, number> }>();
+/** Put a run on the debug page. Its numbers as they stand now are kept as "its own" (so call it before ?p2= is applied). */
+export function registerDebugRun(d: DebugRun) {
+  RUNS.set(d.key, { ...d, own: new Map(tuneKeys(d.dials as Record<string, unknown>)) });
+}
+/** True when a room's run is on the page. */
+export function hasDebugRun(run: number | string) {
+  return RUNS.has(String(run));
+}
+/**
+ * ?p2=key:value,key:value onto a run's dials (dots for nested keys; run<key>.path names one run, so a link can carry
+ * several runs' numbers). Only numbers that exist are set. Returns the keys it did not know (auto and the like), for the
+ * caller: [key, value].
+ */
+export function applyP2(key: string, dials: object): [string, string][] {
+  const rest: [string, string][] = [];
+  for (const part of (new URLSearchParams(location.search).get("p2") ?? "").split(",").filter(Boolean)) {
+    const [k0 = "", v = ""] = part.split(":");
+    const named = /^run([a-z0-9]+)\./i.exec(k0);
+    if (named && named[1] !== key) continue;
+    const k = named ? k0.slice(named[0].length) : k0;
+    const path = k.split("."), last = path.pop()!;
+    let at = dials as Record<string, unknown>;
+    for (const step of path) at = (at?.[step] ?? {}) as Record<string, unknown>;
+    if (typeof at[last] === "number" && Number.isFinite(Number(v))) at[last] = Number(v);
+    else rest.push([k, v]);
+  }
+  return rest;
+}
+
+/** The run the menu is on now. */
+let run = "5";
+const now = () => RUNS.get(run)!;
+const dials = () => now().dials;
+const own = () => now().own;
 
 function getAt(path: string): number {
   let at: unknown = dials();
@@ -31,7 +95,7 @@ function setAt(path: string, v: number) {
 
 function linkNow() {
   const q = new URLSearchParams(location.search);
-  q.set("part2", String(run));
+  q.set("part2", now().part2);
   const p = [...own()].filter(([k, v]) => getAt(k) !== v).map(([k]) => `${k}:${+getAt(k).toFixed(4)}`).join(",");
   if (p) q.set("p2", p);
   else q.delete("p2");
@@ -68,7 +132,7 @@ const CSS = `
 `;
 
 /** The common dials, in plain words (run 6's list after run 5's). */
-const DIALS6: { path: string; label: string; ticks?: true }[] = [
+const DIALS6: DebugDial[] = [
   { path: "v5.turnAt", label: "She turns to its exit at", ticks: true },
   { path: "v5.face", label: "She faces it before her sweep", ticks: true },
   { path: "sun.speed", label: "Her sweep's lights fly (tiles a tick)" },
@@ -96,9 +160,14 @@ const DIALS6: { path: string; label: string; ticks?: true }[] = [
   { path: "strike.behind", label: "Strike: this far round from its face (degrees)" },
   { path: "strike.tears", label: "Tears to drive it off" },
   { path: "strike.bolt", label: "Its speed going back out (tiles a tick)" },
+  { path: "leap.spin", label: "Leap: after turning after him", ticks: true },
+  { path: "leap.tell", label: "Leap: it gathers itself", ticks: true },
+  { path: "leap.ticks", label: "Leap: in the air", ticks: true },
+  { path: "leap.land", label: "Leap: lands its edge this short of him (tiles)" },
   { path: "eye.ticks", label: "Its eye turns over", ticks: true },
   { path: "eye.cone", label: "Its eye's cone (degrees either side)" },
-  { path: "eye.slack", label: "Its eye's reach past 1.5 (tiles)" },
+  { path: "eye.range", label: "Its eye starts turning with him this near its edge (tiles)" },
+  { path: "eye.slack", label: "Its gaze catches him this far past that (tiles)" },
   { path: "eye.hold", label: "Its gaze holds", ticks: true },
   { path: "fen.near", label: "Fen takes a light this near him (tiles)" },
   { path: "fen.speed", label: "Fen's speed carrying (tiles a tick)" },
@@ -107,7 +176,7 @@ const DIALS6: { path: string; label: string; ticks?: true }[] = [
   { path: "wisps", label: "Lights at a time, besides the cluster (takes a restart)" },
   { path: "shades.count", label: "Nightshades (takes a restart)" },
 ];
-const DIALS5: { path: string; label: string; ticks?: true }[] = [
+const DIALS5: DebugDial[] = [
   { path: "banks", label: "Banks to light it" },
   { path: "glass", label: "The glass", ticks: true },
   { path: "dusk.start", label: "Lit half-width at the start (tiles)" },
@@ -122,7 +191,82 @@ const DIALS5: { path: string; label: string; ticks?: true }[] = [
   { path: "bell.last", label: "The bell repeats over the last", ticks: true },
 ];
 
-export function initWaysideDebug(current: () => WaysideRoom | null) {
+registerDebugRun({
+  key: "5",
+  part2: "5",
+  title: "Run 5",
+  dials: RUN5,
+  common: DIALS5,
+  restart: ["wisps", "shard.open", "shades.count", "rook", "solenne", "fen", "fen0"],
+  actions: [{ label: "Her \"...\" now", cmd: "sun", done: "She turns to watch him, and the \"...\" comes." }],
+  win: "Twelve banked: the fire is lit.",
+  lose: "The glass is out: the round again.",
+});
+registerDebugRun({
+  key: "6",
+  part2: "6",
+  title: "Run 6",
+  dials: RUN6,
+  common: DIALS6,
+  restart: ["wisps", "shard.open", "shades.count", "rook", "solenne", "fen", "fen0"],
+  actions: [
+    { label: "Bring it in now", cmd: "come", done: "The offspring comes in at its exit." },
+    { label: "Her warning now", cmd: "sun", done: "She turns to its exit; her sweep and the hide follow." },
+  ],
+  flags: [{ label: "Its leap after he circles it (off: ?leap=0)", get: () => !!RUN6.leap.on, set: (v) => (RUN6.leap.on = v ? 1 : 0) }],
+  win: "It is driven off.",
+  lose: "The glass is out: the round again.",
+});
+
+registerDebugRun({
+  key: "border",
+  part2: "border",
+  title: "The border run",
+  dials: BORDER,
+  common: [
+    { path: "banks", label: "Banks to fill a lamp (a new lamp reads it)" },
+    { path: "lamp.fen", label: "A lamp as Fen lights it (tiles)" },
+    { path: "lamp.full", label: "A lamp full (tiles)" },
+    { path: "small.post", label: "The scripted small flame is post number (0: off)" },
+    { path: "small.lit", label: "The small flame's circle (tiles)" },
+    { path: "wisps", label: "Lights at a time (takes a restart)" },
+    { path: "band.near", label: "Lights lie at least this far from the newest post (tiles)" },
+    { path: "band.far", label: "Lights lie at most this far from it (tiles)" },
+    { path: "respawnPause", label: "A new light after a bank", ticks: true },
+    { path: "pullReach", label: "His pull's reach (tiles; takes a restart)" },
+    { path: "pushHome", label: "A push this near the lamp's line goes in (degrees; takes a restart)" },
+    { path: "glow", label: "Safe this near any light (tiles)" },
+    { path: "warmth", label: "His marks of warmth" },
+    { path: "shades.start", label: "Nightshades at the start" },
+    { path: "shades.per", label: "One more every this many banks" },
+    { path: "shades.most", label: "Nightshades at most" },
+    { path: "shades.again", label: "A nightshade's next mark", ticks: true },
+    { path: "shades.back", label: "A snuffed one is back in", ticks: true },
+    { path: "fen.spark", label: "Fen's spark in the air", ticks: true },
+    { path: "fen.first", label: "Fen waits before the first post", ticks: true },
+    { path: "song.first", label: "The work song changes at banks (first)" },
+    { path: "song.second", label: "The work song changes at banks (second)" },
+  ],
+  restart: ["wisps", "pullReach", "pushHome", "homeBend", "rook", "fen0", "fenFirst", "crew0", "posts", "camp", "apron"],
+  actions: [{ label: "Fill this lamp", cmd: "lamp", done: "The newest lamp is full: Fen goes on to the next post." }],
+  win: "All four lamps are full: the road is lit to the yard.",
+  lose: "His warmth is gone: the newest lamp goes back to Fen's flame.",
+});
+
+/** The run's recording (server/recorder.ts) as a JSON file. */
+let saved = 0;
+export function saveRecording(r: DebugRoom) {
+  if (!r.rec) return;
+  const blob = new Blob([JSON.stringify(r.rec)], { type: "application/json" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `run${r.run}-recording-${new Date().toISOString().replace(/[:.]/g, "-")}${saved++ ? `-${saved}` : ""}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+export function initWaysideDebug(current: () => DebugRoom | null) {
   if (new URLSearchParams(location.search).has("nodebug")) return;
   document.head.append(el("style", { textContent: CSS }));
   const btn = el("button", { id: "wdbg-btn", type: "button", textContent: "Debug" });
@@ -147,6 +291,7 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
   const row = (path: string, label: string, ticks?: boolean) => {
     const mine = own().get(path) ?? getAt(path);
     const id = `wdbg-${path.replace(/\./g, "-")}`;
+    const RESTART = new Set(now().restart ?? []);
     const restart = RESTART.has(path) || RESTART.has(path.split(".")[0]!);
     const sub = [ticks ? `seconds (${mine} ticks is its own: ${+(mine * TICK_S).toFixed(2)} s)` : `its own: ${mine}`, restart ? "takes a restart" : ""].filter(Boolean).join(", ");
     const r = el("div", { class: "wd-row" });
@@ -185,11 +330,11 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
     b.onclick = f;
     return b;
   };
-  const go = (cmd: "restart" | "win" | "lose" | "come" | "sun", done: string) => () => {
+  const go = (cmd: string, done: string) => () => {
     const r = current();
-    if (!r) return say("No wayside run is on.");
+    if (!r) return say("No run with a debug page is on.");
     show(false);
-    r.debug(cmd);
+    r.debug(cmd as never);
     say(done);
   };
   const copy = act("Copy link", () => {
@@ -208,26 +353,31 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
       refresh();
       say("Back to the run's own numbers.");
     });
-    const all = el("details", {}, el("summary", {}, "All numbers"), el("p", { class: "wd-note" }, `Every number in run ${run} (RUN${run}), in ticks and tiles as the code keeps them.`));
+    const all = el("details", {}, el("summary", {}, "All numbers"), el("p", { class: "wd-note" }, `Every number in ${now().title.toLowerCase()}, in ticks and tiles as the code keeps them.`));
     all.addEventListener("toggle", () => {
       if (!all.open || all.dataset.built) return;
       all.dataset.built = "1";
       for (const [k] of own()) all.append(row(k, k));
       refresh();
     });
-    const acts = [act("Restart", go("restart", "The round again, with these numbers.")), act("Win now", go("win", run === 6 ? "It is driven off." : "Twelve banked: the fire is lit.")), act("Lose now", go("lose", "The glass is out: the round again."))];
-    if (run === 6) acts.push(act("Bring it in now", go("come", "The offspring comes in at its exit.")));
-    if (run === 6) acts.push(act("Her warning now", go("sun", "She turns to its exit; her sweep and the hide follow.")));
-    if (run === 5) acts.push(act("Her \"...\" now", go("sun", "She turns to watch him, and the \"...\" comes.")));
+    const acts = [act("Restart", go("restart", "The round again, with these numbers.")), act("Win now", go("win", now().win ?? "Won.")), act("Lose now", go("lose", now().lose ?? "The round again."))];
+    for (const a of now().actions ?? []) acts.push(act(a.label, go(a.cmd, a.done)));
     acts.push(act("Reload with these", () => location.assign(linkNow())));
+    acts.push(act("Save recording", () => {
+      const r = current();
+      if (!r?.rec) return say("No recording: this run started before recording was on.");
+      saveRecording(r);
+      say(`Saved: ${r.rec.steps} ticks, ${r.rec.events.length} commands, from the start of the run.`);
+    }));
     box.append(
-      el("div", { class: "wd-head" }, el("b", {}, `Run ${run} debug`), close),
+      el("div", { class: "wd-head" }, el("b", {}, `${now().title} debug`), close),
       flags,
+      el("div", { class: "wd-flags" }, ...(now().flags ?? []).map((f) => flag(f.label, f.get, f.set))),
       el("h3", {}, "Actions"),
       el("div", { class: "wd-btns" }, ...acts),
       el("h3", {}, "Common dials"),
       el("p", { class: "wd-note" }, "Changes take effect at once, except those marked \"takes a restart\". Gold means changed. In the link: ?p2=key:value,key:value."),
-      el("div", {}, ...(run === 6 ? DIALS6 : DIALS5).map((d) => row(d.path, d.label, d.ticks))),
+      el("div", {}, ...now().common.map((d) => row(d.path, d.label, d.ticks))),
       all,
       el("h3", {}, "Share"),
       el("div", { class: "wd-btns" }, copy, reset),
@@ -248,13 +398,13 @@ export function initWaysideDebug(current: () => WaysideRoom | null) {
     if (e.key === "\\" && current()) (show(box.hidden), e.preventDefault());
     else if (e.key === "Escape" && !box.hidden) show(false);
   });
-  let was: WaysideRoom | null = null;
+  let was: DebugRoom | null = null;
   window.setInterval(() => {
     const r = current();
     if (r !== was) {
       if (was) was.dbg.paused = false;
       was = r;
-      if (r && r.run !== run) ((run = r.run), build());
+      if (r && String(r.run) !== run) ((run = String(r.run)), build());
       if (!r) box.hidden = true;
       else if (!box.hidden) r.dbg.paused = pauseOnOpen;
     }

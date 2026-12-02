@@ -15,8 +15,11 @@ import { OY_YARD } from "../engine/offspring.js";
 /** Where each piece stands (the maps thread's Placements table, state 3): board x, board y, yaw in degrees. */
 export const YARD_PIECES: readonly { m: string; at: [number, number]; yaw?: number }[] = [
   { m: "yard-walls-breached", at: [0, 0] },
-  // The carts in the gaps; the west one by the breach (W2) was smashed.
+  // The carts in the gaps; the west one by the breach (W2) was smashed when it came in (Ladi's approval, 1 Dec: the
+  // west cart's smash is why the wall is breached). The maps thread's yard-wagon-smashed, at W2's place and yaw but
+  // 0.35 west, so its broken bed stays off the walkable x -12 column as the whole cart did.
   { m: "yard-wagon", at: [-13, -5], yaw: 90 },
+  { m: "yard-wagon-smashed", at: [-13.35, 4], yaw: 90 },
   { m: "yard-wagon", at: [13, -5], yaw: -90 },
   { m: "yard-wagon", at: [13, 4], yaw: -90 },
   { m: "yard-wagon-overturned", at: [11, -4.5], yaw: -90 },

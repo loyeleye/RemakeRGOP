@@ -22,7 +22,7 @@ import { SIEVE } from "../engine/sieve.js";
 import { RESCUE_LOOK, RescueFx, type VillagerRig } from "./rescue-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { dressYard } from "./yard-dress.js";
-import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
+import { CampFx, Run2Fx, dressCamp, dressDayPoles } from "./camp-dress.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
@@ -30,8 +30,13 @@ import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
 import { STREAM_U, dressWaysideStream } from "./wayside-stream.js";
 import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
+import { CITY } from "../engine/city.js";
+import { CityFx } from "./city-dress.js";
+import { city8Step } from "./city8-dress.js";
 import { dressCulvertGround } from "./culvert-ground.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
+import { BorderFx, dressBorder } from "./border-dress.js";
+import { BORDER } from "../engine/border.js";
 import { dressTrial } from "./trial-dress.js";
 import { CAMP } from "../engine/camp.js";
 import { OFFSPRING } from "../engine/offspring.js";
@@ -44,7 +49,8 @@ import { drawOptHud } from "./opt-hud.js";
 import { SHIP_LOOK, ShipFx } from "./ship-dress.js";
 import { SHIP, SHIP_DECK } from "../engine/shiphome.js";
 import { RESCUE } from "../engine/rescue.js";
-import { ambientParticles, LIGHTS, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
+import { ambientParticles, CAMP_DAY, campDusk, LIGHTS, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
+import { DAY, DAY_LAMPS } from "../engine/day.js";
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
 export const GUILD_NAMES: readonly string[] = ["Dawn", "Dusk", "Tide", "Grove"];
@@ -96,8 +102,14 @@ export interface DrawState {
   camp?: NonNullable<import("../engine/protocol.js").StoryView["camp"]>;
   /** Part 2's run 1: the dark run (the lit circle, his warmth, the nightshades, the end). */
   run1?: NonNullable<import("../engine/protocol.js").StoryView["run1"]>;
+  /** Part 2's border run: the posts' lamps and Fen's spark (border-dress.ts); beside `run1` and `dusk`. */
+  border?: NonNullable<import("../engine/protocol.js").StoryView["border"]>;
+  /** The dark with pools of light (the border run, the wreck city), drawn over run 1's nightshades. */
+  dusk?: NonNullable<import("../engine/protocol.js").StoryView["dusk"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
+  /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
+  city?: import("../engine/city.js").CityView;
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
@@ -1612,6 +1624,12 @@ export class World {
   /** Sky, fog, light and the distant islands for one island's theme. */
   private applyTheme(th: Theme) {
     this.theme = th;
+    this.applyLight(th);
+    this.buildDistantIslands(th);
+  }
+
+  /** A theme's light alone (sky, fog, the two lights, exposure): cheap enough to do every frame while a day passes. `puffs`: the far cloud puffs take its cloud colour too. */
+  private applyLight(th: Pick<Theme, "sky" | "fog" | "clouds" | "hemi" | "sun" | "exposure" | "sunAt">, puffs = false) {
     const u = this.skyU;
     u.uZenith.value.set(th.sky.zenith);
     u.uSky.value.set(th.sky.sky);
@@ -1633,7 +1651,7 @@ export class World {
     if (sc.right !== reach) (sc.left = sc.bottom = -reach), (sc.right = sc.top = reach), sc.updateProjectionMatrix();
     this.renderer.toneMappingExposure = th.exposure;
     this.dayLight = { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure };
-    this.buildDistantIslands(th);
+    if (puffs) for (const o of this.distant.children) if ((o as THREE.Sprite).isSprite) ((o as THREE.Sprite).material as THREE.SpriteMaterial).color.set(th.clouds);
   }
 
   private buildDistantIslands(th: Theme) {
@@ -1878,7 +1896,7 @@ export class World {
     const deck = new THREE.Group();
     const decks = (shrine.ground ?? []).filter((q) => q.kind !== "terrace");
     // Run 5's road and paving are wayside-ground.ts's (the maps thread's dressing), not flag tiles.
-    for (const q of shrine.id === RUN5.shrine || shrine.id === RUN6.shrine ? [] : (shrine.ground ?? [])) {
+    for (const q of shrine.id === RUN5.shrine || shrine.id === RUN6.shrine || shrine.id === BORDER.shrine ? [] : (shrine.ground ?? [])) {
       const tile = new THREE.Mesh(new THREE.BoxGeometry(0.98, q.kind === "terrace" ? 0.12 : 0.08, 0.98), q.kind === "terrace" ? flags : planks);
       tile.position.set(this.worldX(b, q.x), q.kind === "terrace" ? 0.06 : 0.04, this.worldZ(b, q.y));
       tile.receiveShadow = true;
@@ -2164,7 +2182,16 @@ export class World {
     // Run 5, the wayside fire: open country to the horizon, not a floating island (wayside-ground.ts draws the land, the road and the pieces).
     const wayside5 = shrine.id === RUN5.shrine, culvert = shrine.id === RUN6.shrine;
     // The far floating islands would stand half sunk in that land: none there.
-    this.distant.visible = !wayside5 && !culvert && !this.shipFx;
+    const border = shrine.id === BORDER.shrine;
+    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx;
+    // The border road (Part 2, the border run): open dark ground, the old street and the maps thread's pieces (border-dress.ts), the dusk's dark on its materials.
+    if (border) {
+      island.visible = false;
+      floor.visible = false;
+      const land = new THREE.Group();
+      g.add(land);
+      dressBorder(land, duskify, this.low);
+    }
     if (wayside5) {
       island.visible = false;
       floor.visible = false;
@@ -2191,6 +2218,13 @@ export class World {
       dressCulvertGround(land, duskify, WATER_DULL, this.low);
       if (!this.timeUniforms.includes(STREAM_U.uSTime)) this.timeUniforms.push(STREAM_U.uSTime);
     }
+    // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
+    this.cityFx = null;
+    if (shrine.id === CITY.shrine) {
+      island.visible = floor.visible = this.distant.visible = false;
+      this.cityFx = new CityFx(duskify, this.low);
+      g.add(this.cityFx.all);
+    }
     if (dressed) this.dressSieveIsland(island, this.low ? 128 : 220);
     // The crew's yard (Part 2, runs 3 and 4): the maps thread's ruin, carts and cage (yard-dress.ts).
     if (shrine.id === OFFSPRING.shrine) {
@@ -2203,6 +2237,8 @@ export class World {
       const yard = new THREE.Group();
       g.add(yard);
       dressCamp(yard);
+      // The lamp hand's long hooked poles by her stump (the day passing into dusk; they lie there at night too).
+      dressDayPoles(yard);
     }
     // The flashback's trial: the training hall (trial-dress.ts).
     if (shrine.id === TRIAL.shrine) {
@@ -2415,11 +2451,13 @@ export class World {
         const wx = this.worldX(b, x);
         const wz = this.worldZ(b, y);
         seed++;
+        if (shrine.id === CITY.shrine) continue; // the city's blocks, wall, posts and crates: city-dress.ts
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         const hs = shrine.house;
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
         if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue; // the waystation's wall, the rubble and the milestone: wayside-ground.ts
+        if ((t === Tile.Wall || t === Tile.Rock) && shrine.id === BORDER.shrine) continue; // the posts, the rubble and the ruin stubs: border-dress.ts
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock && propAt.has(`${x},${y}`)) continue;
         // The trial court: its boulders and mirrors are the hall's own pieces (trial-dress.ts).
@@ -3375,6 +3413,9 @@ export class World {
   private stepRun1(st: DrawState, time: number) {
     const r = st.run1;
     if (!r) {
+      // The dusk's plane and the border road's lamps go with the run they were for.
+      if (this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+      if (this.borderFx) (this.borderFx.dispose(), (this.borderFx = null));
       if (this.run1Fx) {
         this.run1Fx.dispose();
         this.run1Fx = null;
@@ -3393,12 +3434,13 @@ export class World {
       this.run1Fx = new Run1Fx(glowSprite);
       this.scene.add(this.run1Fx.all);
     }
-    const D = WRECK_LOOK.dark, full = !!r.end, wy = st.wayside;
+    const D = WRECK_LOOK.dark, full = !!r.end, wy = st.wayside, dk = st.dusk;
     // The dark: the sky's light down to almost nothing; at the end the ground is lit. On the road it is dusk, going as the glass runs.
     const sky = wy ? WAYSIDE_LOOK.sky.start + (WAYSIDE_LOOK.sky.end - WAYSIDE_LOOK.sky.start) * (1 - wy.left / wy.of) : 0;
     this.hemi.intensity = this.dayLight.hemi * (wy ? sky : full ? 0.6 : D.hemi);
     this.sun.intensity = this.dayLight.sun * (wy ? sky : full ? 0.5 : D.sun);
-    const k = r.lit / RUN1.lit.full, on = r.banks > 0 && r.closing === undefined;
+    // (The border road has no brazier: its lamps are border-dress.ts's.)
+    const k = r.lit / RUN1.lit.full, on = r.banks > 0 && r.closing === undefined && !st.border;
     this.brazierLight.intensity = on ? WRECK_LOOK.fire.power * (0.35 + 0.65 * k) : 0;
     this.brazierLight.distance = on ? r.lit + WRECK_LOOK.fire.beyond : 0.01;
     if (this.fireParts) {
@@ -3415,8 +3457,23 @@ export class World {
     STREAM_U.uSSky.value = wy ? sky : 1;
     // Run 6, v5's tell: the stream stops reflecting (eased in over about a second), and comes back after a round.
     WATER_DULL.value += ((wy?.v5?.tell !== undefined ? 1 : 0) - WATER_DULL.value) * 0.05;
-    if (!wy && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
-    if (!wy && this.fistGlow) this.fistGlow.visible = false;
+    // The dark with pools (StoryView.dusk): the same dark plane, lit only where the room says, under a low sky.
+    if (dk && !wy) {
+      // (The border road's own materials take the dark, so the flat plane is not drawn there.)
+      if (!this.waysideFx) (this.waysideFx = new WaysideFx(b.width, b.height, st.shrine.id === BORDER.shrine)), this.scene.add(this.waysideFx.all);
+      this.waysideFx.stepPools(dk.pools, { w: b.width / 2, h: b.height / 2 });
+      this.hemi.intensity = this.dayLight.hemi * (dk.sky ?? 0.5);
+      this.sun.intensity = this.dayLight.sun * (dk.sky ?? 0.5) * 0.6;
+    }
+    if (!wy && !dk && this.waysideFx) (this.waysideFx.dispose(), (this.waysideFx = null));
+    // The border run: the posts' lamps, the camp's and the yard's lights, Fen's spark.
+    const bd = st.border;
+    if (!bd && this.borderFx) (this.borderFx.dispose(), (this.borderFx = null));
+    if (bd) {
+      if (!this.borderFx) (this.borderFx = new BorderFx(glowSprite)), this.scene.add(this.borderFx.all);
+      this.borderFx.step({ b: bd, half: { w: b.width / 2, h: b.height / 2 }, time, tick: st.snap.tick, t: st.t, fen: this.players.get(bd.fen)?.root ?? null });
+    }
+    if (!wy && !st.city && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
       const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
@@ -3428,6 +3485,20 @@ export class World {
     }
   }
   private waysideFx: WaysideFx | null = null;
+  private borderFx: BorderFx | null = null;
+  /** The wreck city (runs 7 to 9): city-dress.ts steps the place with the run's view; his glow goes by the shard, as on the road. */
+  private cityFx: CityFx | null = null;
+  private stepCity(st: DrawState, time: number) {
+    const c = st.city;
+    if (!c || !this.cityFx) return;
+    const rook = this.players.get(st.me)?.root.position;
+    this.cityFx.step({ city: c, pools: st.dusk?.pools ?? [], rook: rook ? { x: rook.x, z: rook.z } : null, t: st.t, tick: st.snap.tick, time });
+    const L = this.run1Fx?.rookLight, S = WAYSIDE_LOOK.shard;
+    if (!L) return;
+    L.intensity = c.shard.shown && !c.end ? S.power : 0;
+    L.distance = c.pool + S.beyond;
+    L.color.set(S.color);
+  }
   /** The shard's light in his fist (the wayside fires). */
   private fistGlow: THREE.Sprite | null = null;
   /**
@@ -3438,13 +3509,13 @@ export class World {
   private stepFist(body: THREE.Object3D, st: DrawState) {
     const u = body.userData as { prop?: THREE.Object3D | null; hand?: THREE.Object3D | null };
     if (u.prop === undefined) (u.prop = body.getObjectByName("prop_R") ?? null), (u.hand = body.getObjectByName("hand_R") ?? null);
-    const fist = !!st.wayside;
+    const fist = !!st.wayside || (!!st.city && !st.city.lantern);
     u.prop?.scale.setScalar(fist ? 1e-3 : 1);
     if (!this.fistGlow) {
       this.fistGlow = glowSprite(WAYSIDE_LOOK.shard.color, 0.55, 0.95);
       this.scene.add(this.fistGlow);
     }
-    const sh = st.wayside?.shard, g = this.fistGlow;
+    const sh = st.wayside?.shard ?? st.city?.shard, g = this.fistGlow;
     g.visible = fist && !!sh?.shown && !!u.hand;
     if (g.visible) {
       u.hand!.getWorldPosition(g.position);
@@ -3480,6 +3551,39 @@ export class World {
     this.trialGlow.distance = 2.5 + 0.12 * k;
     rig.lantern.visible = true;
     rig.lantern.scale.setScalar(0.9 * (1 + 0.06 * k));
+  }
+
+  /**
+   * Part 2, the day passing into dusk at the camp (server/day.ts): the camp's light by day until the dusk starts; then
+   * down to dusk over DAY.dusk.sec on the clock, and on down to the camp's own night as the lamps are lit (themes.ts
+   * campDusk), a little each frame.
+   */
+  private dayT0 = -1;
+  private dayK = -1;
+  private dayDeep = 0;
+  private dayLast = 0;
+  private stepDay(day: NonNullable<NonNullable<DrawState["camp"]>["day"]>, time: number, shrine: string) {
+    const night = themeFor(shrine), key = `day~${shrine}`, fresh = this.lightKey !== key;
+    if (fresh) {
+      this.lightKey = key;
+      this.dayT0 = this.dayK = -1;
+      // The whole theme once, by day, so the far islands and clouds are built in the day's colours.
+      this.applyTheme({ ...night, ...CAMP_DAY.day });
+      this.windowsOn = false;
+    }
+    const dt = Math.min(0.1, Math.max(0, time - this.dayLast));
+    this.dayLast = time;
+    if (day.dusk === undefined) this.dayT0 = -1;
+    else if (this.dayT0 < 0) this.dayT0 = time;
+    const D = DAY.dusk, at = CAMP_DAY.duskAt;
+    const down = this.dayT0 < 0 ? 0 : Math.min(1, (time - this.dayT0) / Math.max(0.1, D.sec));
+    // Deeper with each lamp lit, eased so it is never seen to step.
+    const want = down < 1 ? 0 : day.lit.length / Math.max(1, DAY_LAMPS.length);
+    this.dayDeep = fresh || this.dayT0 < 0 ? 0 : this.dayDeep + Math.sign(want - this.dayDeep) * Math.min(Math.abs(want - this.dayDeep), dt * D.deepen);
+    const k = at * down + (1 - at) * this.dayDeep;
+    if (k === this.dayK || (Math.abs(k - this.dayK) < 0.003 && k < 1)) return;
+    this.dayK = k;
+    this.applyLight(campDusk(k, night), true);
   }
 
   /** Part 2, the camp walk: its lamps, the cooking fire, the nightshades; the brazier is cold. Run 2: the same lamps, the brazier lit bank by bank, and its ending. */
@@ -3519,7 +3623,8 @@ export class World {
     // The boy carries no lamp in the camp either.
     for (const rig of this.players.values()) if (rig.cast?.startsWith("fen")) rig.lantern.visible = false;
     const b = st.shrine.board, half = { w: b.width / 2, h: b.height / 2 };
-    this.campFx.step({ c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h } });
+    const by = st.camp?.day ? this.players.get(st.camp.day.by)?.root.position : undefined;
+    this.campFx.step({ c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h }, ...(st.camp?.day ? { day: st.camp.day, ...(by ? { by } : {}) } : {}) });
     if (r && this.run2Yard) {
       if (!this.run2Fx) {
         this.run2Fx = new Run2Fx(glowSprite, this.run2Yard);
@@ -4621,6 +4726,7 @@ export class World {
     this.stepCamp(st, time);
     this.stepTrial(st);
     this.stepRun1(st, time);
+    this.stepCity(st, time);
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
 
     // Watchers: story figures standing off the plaza, turning slowly to keep you in view.
@@ -4660,7 +4766,9 @@ export class World {
     this.dressStatue(st.walk ?? 1);
     // The walks' time of day, over the island's own look.
     const lk = `${st.shrine.id}~${st.light ?? ""}`;
-    if (lk !== this.lightKey) {
+    // The day passing into dusk at the camp runs its own light (stepDay).
+    if (st.camp?.day) this.stepDay(st.camp.day, time, st.shrine.id);
+    else if (lk !== this.lightKey) {
       this.lightKey = lk;
       const base = themeFor(st.shrine.id);
       this.applyTheme({ ...base, ...(LIGHTS[st.light ?? ""] ?? {}) });
@@ -4726,7 +4834,7 @@ export class World {
         // Waving the people aboard: her staff up toward them, the pull pose with no wisp on it.
         const wave = !!look?.wave && !moving;
         // The wayside fires: sitting at the fire, and her one pull over the water (the cast's clips where it has them).
-        const act = st.wayside?.acts?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
+        const act = (st.wayside?.acts ?? st.camp?.acts)?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
         // Run 6, v5: her walk with the boy by the shoulder plays while she moves, where the cast has it.
         if (actClip && (!moving || act === "lead") && p.beam === null) anim.set(actClip as CastMove);
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
@@ -4858,12 +4966,17 @@ export class World {
       if (boyAnim) boyAnim.idleAs = "cower";
       this.fightFx.fenDrain({ f: st.fight, t: st.t, half: { w: b2.width / 2, h: b2.height / 2 }, rig: boy ? { body: boy.body ?? null, anim: boyAnim, face: (a) => (boy.facing = a) } : null });
     }
+    // Run 8, the lamp line: its lamps and people, and Rook knocked down by a thief (city8-dress.ts), over where his figure was just put.
+    if (st.city && this.cityFx) {
+      const rig = this.players.get(st.me);
+      city8Step(this.cityFx.all, { city: st.city, t: st.t, tick: st.snap.tick, time, rook: rig ? { root: rig.root, body: rig.body ?? null, anim: (rig.body?.userData.anim as CastAnim | undefined) ?? null, face: (a) => (rig.facing = a) } : null });
+    }
 
     // My reach square and walk marker.
     const me = st.snap.players.find((p) => p.id === st.me);
     if (me) {
       // Run 1 pulls only 4 tiles (RUN1.pullReach), so its square is that size, not the usual 10.
-      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? (st.wayside ? st.wayside.reach : st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
+      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? st.city?.reach ?? (st.wayside ? st.wayside.reach : st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
       const mx = lerp(me.px, me.x);
       const my = lerp(me.py, me.y);
       let x0 = Math.max(1, mx - r);

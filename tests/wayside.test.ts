@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
 import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
-import { Run5Room, Run6Room, farSide, overWater } from "../src/server/wayside.js";
+import { Run5Room, Run6Room, farSide, overWater, replayWayside, type WaysideRecording } from "../src/server/wayside.js";
 
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
@@ -371,6 +371,97 @@ describe("Part 2, run 6, the second wayside fire", () => {
     const c = g.board.center, sol = g.players.find((p) => p.id === 2)!.pos;
     expect([sol.x - c.x, sol.y - c.y]).toEqual(RUN6.solenne.map(Math.round));
     expect(r.state.end!.done).toBe(true);
+  });
+
+  /** Circles it with the shard open, 7 tiles from its centre, a little behind its face each tick, until `stop` or the round ends. */
+  const circle = (r: Run6Room, stop: () => boolean, n = 40) => {
+    const g = r.state.game, me = g.players[0]!, b = g.board;
+    for (let i = 0; i < n && r.state.closing < 0 && !stop(); i++) {
+      const it = r.state.it!, v = r.state.v5;
+      if (!v.leap && v.gather < 0) {
+        // Outside its cone, a little behind its face either way, on open ground (the first that is).
+        const spots = [0.75, -0.75, 0.6, -0.6, 0.9, -0.9].flatMap((k) => [7, 6.5, 7.5, 8].map((d) => ({ x: Math.round(it.x + Math.cos(it.face + Math.PI * k) * d), y: Math.round(it.y + Math.sin(it.face + Math.PI * k) * d) })));
+        const q = spots.find((q) => b.inside(q as never) && b.passable(q as never, Mover.Walker));
+        if (q) me.pos = me.prev = q as never;
+      }
+      r.onTick();
+    }
+  };
+
+  it("v5: circling it doesn't out-turn it: after turning after him `spin` ticks it gathers `tell` ticks, leaps `ticks`, and lands its edge `land` short of him, its eye turning (no catch as it lands)", () => {
+    const r = room6(1), g = r.state.game, me = g.players[0]!;
+    toIt(r);
+    if (!r.state.shard) r.turnKey();
+    circle(r, () => r.state.v5.gather >= 0);
+    const v = r.state.v5, it = r.state.it!;
+    expect(v.gather).toBe(g.tick + RUN6.leap.tell);
+    for (let i = 0; i < RUN6.leap.tell && !v.leap; i++) r.onTick();
+    expect(v.leap).not.toBeNull();
+    const L = v.leap!;
+    expect(L.ticks).toBe(RUN6.leap.ticks);
+    expect(Math.hypot(L.to.x - me.pos.x, L.to.y - me.pos.y)).toBeCloseTo(RUN6.offspring.size / 2 + RUN6.leap.land, 5);
+    expect(g.board.passable({ x: Math.round(L.to.x), y: Math.round(L.to.y) } as never, Mover.Walker)).toBe(true);
+    const hide = { x: g.board.center.x + RUN6.v5.hide[0], y: g.board.center.y + RUN6.v5.hide[1] };
+    expect(Math.hypot(L.to.x - hide.x, L.to.y - hide.y)).toBeGreaterThan(RUN6.v5.hideNear);
+    for (let i = 0; i < RUN6.leap.ticks && v.leap; i++) r.onTick();
+    expect(v.leap).toBeNull();
+    expect([it.x, it.y]).toEqual([L.to.x, L.to.y]);
+    // Down, facing him: no catch as it lands; its eye turns first (the charge), then its gaze has him if he stays.
+    expect(v.caught).toBe(false);
+    expect(v.look).toBe(RUN6.eye.ticks);
+    for (let i = 0; i < RUN6.eye.ticks && !v.caught; i++) r.onTick();
+    expect(v.caught).toBe(true);
+    for (let i = 0; i < 10 && r.state.closing < 0; i++) r.onTick();
+    expect(r.state.why).toBe("rook");
+  });
+
+  it("v5: covering the shard while it gathers calls the leap off; landing with the shard covered catches nothing", () => {
+    const r = room6(1), g = r.state.game;
+    toIt(r);
+    if (!r.state.shard) r.turnKey();
+    circle(r, () => r.state.v5.gather >= 0);
+    expect(r.state.v5.gather).toBeGreaterThan(0);
+    r.turnKey();
+    for (let i = 0; i < 4; i++) r.onTick();
+    expect(r.state.v5.gather).toBe(-1);
+    expect(r.state.v5.leap).toBeNull();
+    expect(r.state.v5.spin).toBe(0);
+    // Again, covered mid-leap this time: it lands, and nothing is caught.
+    r.turnKey();
+    circle(r, () => r.state.v5.leap !== null, 60);
+    expect(r.state.v5.leap).not.toBeNull();
+    r.turnKey();
+    for (let i = 0; i < RUN6.leap.ticks + 1; i++) r.onTick();
+    expect(r.state.v5.leap).toBeNull();
+    expect(r.state.v5.caught).toBe(false);
+    expect(r.state.v5.eye).toBe(-1);
+    expect(g.tick).toBeGreaterThan(0);
+  });
+
+  it("?rec=1: a recording of commands, the shard, the panels and a debug restart replays tick for tick", () => {
+    const r = new Run6Room({ every: () => () => {} }, () => 777);
+    r.record();
+    const link = r.connect(() => {}), send = (m: object) => link.message(JSON.stringify(m)), g = () => r.state.game;
+    send({ t: "hello" });
+    for (let i = 0; i < 220; i++) {
+      if (r.state.panels) send({ t: "panels", done: r.state.panels.n });
+      const c = g().board.center;
+      if (i % 9 === 0) send({ t: "act", action: { kind: "walk", to: { x: c.x + ((i * 7) % 11) - 5, y: c.y + ((i * 5) % 9) - 4 } } });
+      if (i % 13 === 5) send({ t: "fight", shard: true });
+      if (i === 190) r.debug("restart");
+      r.onTick();
+    }
+    const rec = JSON.parse(JSON.stringify(r.rec)) as WaysideRecording;
+    expect(rec.steps).toBe(220);
+    expect(rec.frames.some((f) => f.it)).toBe(true);
+    expect(rec.seeds.length).toBeGreaterThanOrEqual(2);
+    expect(rec.events.some((e) => "debug" in e)).toBe(true);
+    const frames: string[] = [];
+    replayWayside(rec, (q) => {
+      const me = q.state.game.players[0]!.pos, it = q.state.it;
+      frames.push(JSON.stringify([q.state.tries, q.state.game.tick, me.x, me.y, q.state.shard, it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null]));
+    });
+    expect(frames).toEqual(rec.frames.map((f) => JSON.stringify([f.round, f.tick, f.rook[0], f.rook[1], f.shard, f.it])));
   });
 
   it("v5: banking twelve no longer wins; opening it in front of it is no strike", () => {

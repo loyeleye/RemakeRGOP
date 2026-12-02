@@ -190,12 +190,25 @@ export const RUN6 = {
    */
   strike: { near: 2, behind: 110, tears: 3, bolt: 0.6 },
   /**
+   * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
+   * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
+   * him (to face him, or its eye tracking him) without catching him, it gathers `tell` ticks facing him (covering the shard
+   * calls it off), then leaps over `ticks` to land facing him, its edge `land` tiles short of him, on dry walkable ground
+   * (run 4's angles; never within v5.hideNear of the hide; no spot, no leap). The landing itself never catches. Covering the shard or a strike sets the count back to 0.
+   * Ladi, 1 Dec 3:02 PM ("He shouldnt insta kill after a jump. He needs to have the charge after the jump so there's
+   * affordance"): it lands facing him and its eye turns as usual (`eye.ticks`) before its gaze can catch him.
+   * `on` 0 turns it off (?leap=0, for Ladi to record the circling juke).
+   */
+  leap: { on: 1, spin: 5, tell: 2, ticks: 3, land: 1.5 },
+  /**
    * Its eye, in place of the touch (Ladi, 1 Dec 12:32 PM: "The offspring kill on touch is unexpected because he did the
    * light distortion for all of round 4 ... less channel time, bigger radius"): run 4's eye (OFFSPRING.eye, its doc there),
    * harsher. It turns in 2 ticks (was 3), and catches within 8 tiles of its front (range + slack, was 6) in 45 degrees
    * either side (was 35). The rest as run 4's. Caught, she holds its eye (`v5.eye` ticks) and the round is lost.
+   * Ladi, 1 Dec 2:22 PM ("have it flash when you are within 2 to 6 tiles away. It has to walk right up to you which is
+   * easy to lure right now"): it starts turning once he is within `range` 6 of its edge (was 1.5), catch still at 8.
    */
-  eye: { ticks: 2, cone: 45, aim: 15, range: 1.5, slack: 6.5, track: 8, hold: 5, sweep: 15 },
+  eye: { ticks: 2, cone: 45, aim: 15, range: 6, slack: 2, track: 8, hold: 5, sweep: 15 },
   /** Fen: by himself, from his patch in the reeds, he takes the nearest lit loose light within `near` tiles and carries it to the brazier's west rim at `speed` tiles a tick. */
   fen: { near: 4, speed: 0.5 },
   /** Her save: she steps in for the boy, this long, before the fire goes (ticks, the build's). */

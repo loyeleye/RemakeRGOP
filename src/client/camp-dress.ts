@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CAMP_LIGHTS, CAMP_PIECES } from "../engine/camp.js";
+import { DAY } from "../engine/day.js";
 
 type Light = (typeof CAMP_LIGHTS)[number];
 import { RUN2, RUN2_PIECES } from "../engine/run2.js";
@@ -24,6 +25,50 @@ export const CAMP_LOOK = {
   fire: { power: 16, reach: 9, flicker: 0.3 },
   shade: { height: 2.3, every: [4, 6] as const, along: 0.9, offCam: 5, sway: 0.15 },
 };
+
+/**
+ * The day passing into dusk (the build's): a lamp comes up over `rise` seconds once it is lit, with a flash this big;
+ * the lamp hand's pole goes up to it for `poleSec`, from her hands (`hand` up, `fwd` toward the lamp) to the lamp's
+ * head; the poles lying by her stump (`len` long, `thick`); how strong the cook's fire reads under the day's sun.
+ */
+/** The second night's bar across the gateway while the gate is barred (server/night2.ts): a plain beam, the build's stand-in until a shut gate is modelled. Tiles long, metres up, its lift when it comes off (s). */
+export const BAR_LOOK = { len: 3.1, thick: 0.16, h: 1.0, color: "#4a3626", liftSec: 0.5 };
+
+export const DAY_LOOK = {
+  rise: 0.9,
+  flash: { size: 2.2, sec: 0.5 },
+  pole: { sec: 0.8, hand: 1.05, fwd: 0.3, thick: 0.035, color: "#5a4632", hook: "#2a2622", len: 2.9 },
+  fireByDay: 0.55,
+};
+
+/** A long hooked pole (code-drawn): a shaft along +x from the origin, a small dark hook at the far end. */
+function makePole(len: number) {
+  const P = DAY_LOOK.pole, g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(P.thick, P.thick, 1, 6), new THREE.MeshStandardMaterial({ color: P.color, roughness: 1, metalness: 0 }));
+  shaft.rotation.z = Math.PI / 2;
+  shaft.position.x = 0.5;
+  shaft.castShadow = true;
+  const stem = new THREE.Group();
+  stem.add(shaft);
+  stem.scale.x = len;
+  g.add(stem);
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 5, 10, Math.PI * 1.2), new THREE.MeshStandardMaterial({ color: P.hook, roughness: 1, metalness: 0 }));
+  hook.position.set(len, 0.08, 0);
+  g.add(hook);
+  g.userData.stem = stem;
+  g.userData.hook = hook;
+  return g;
+}
+
+/** The lamp hand's long hooked poles lying by her stump (DAY.poles). */
+export function dressDayPoles(group: THREE.Group) {
+  for (const p of DAY.poles) {
+    const o = makePole(DAY_LOOK.pole.len);
+    o.position.set(p.at[0], 0.05, p.at[1]);
+    o.rotation.y = (p.yaw * Math.PI) / 180;
+    group.add(o);
+  }
+}
 
 let warm: Promise<Record<string, string>> | null = null;
 function warmPackFile() {
@@ -102,7 +147,16 @@ export function loadShade() {
 /** The camp's lights and its nightshades, stepped each frame while the walk is on. */
 export class CampFx {
   readonly all = new THREE.Group();
-  private lamps: { light: THREE.PointLight; base: number; fire: boolean }[] = [];
+  private lamps: { light: THREE.PointLight; halo: THREE.Sprite; haloK: number; base: number; fire: boolean; k: number; litAt: number }[] = [];
+  /** The day passing into dusk: the lamp hand's pole, up to the lamp she is lighting; the flash as it catches. */
+  private pole: THREE.Group | null = null;
+  /** The second night's bar across the gateway, and the time it came off (-1 while it is on). */
+  private bar: THREE.Mesh | null = null;
+  private barOff = -1;
+  private poleAt = -9;
+  private poleTo = new THREE.Vector3();
+  private flash: THREE.Sprite | null = null;
+  private lastSpark = -1;
   private shades: { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; act: THREE.AnimationAction | null; home: THREE.Vector3; face: number; next: number; off: number; fallback: THREE.Mesh | null }[] = [];
   private last = 0;
   private disposed = false;
@@ -116,17 +170,20 @@ export class CampFx {
       this.all.add(light);
       if ("reach" in l && l.reach) light.distance = l.reach;
       if ("power" in l && l.power) light.intensity = l.power;
-      const halo = glow(l.c, fire ? 1.8 : 0.9, fire ? 0.55 : 0.45);
+      const haloK = fire ? 0.55 : 0.45, halo = glow(l.c, fire ? 1.8 : 0.9, haloK);
       halo.position.copy(light.position);
       this.all.add(halo);
-      this.lamps.push({ light, base: light.intensity, fire });
+      this.lamps.push({ light, halo, haloK, base: light.intensity, fire, k: 1, litAt: -9 });
     }
+    this.glow = glow;
   }
+  private glow: (color: string, size: number, opacity?: number) => THREE.Sprite;
 
-  /** The nightshades, placed once the walk's view gives their spots (board tiles; `half` turns them into world units). */
+  /** The nightshades, placed as the view gives their spots (board tiles; `half` turns them into world units): all at once in the camp walk, one by one as the day goes to dusk. */
   private placeShades(c: Camp, half: { w: number; h: number }) {
     const S = CAMP_LOOK.shade;
     for (const [i, s] of c.shades.entries()) {
+      if (i < this.shades.length) continue;
       const at = new THREE.Vector3(s.x + 0.5 - half.w, 0, s.y + 0.5 - half.h);
       // Facing the light: toward the board's middle.
       const face = Math.atan2(-at.x, -at.z);
@@ -138,11 +195,10 @@ export class CampFx {
       root.position.copy(at);
       root.rotation.y = face;
       this.all.add(root);
-      this.shades.push({ root, mixer: null, act: null, home: at.clone(), face, next: 2 + i * 1.3, off: 0, fallback: slab });
-    }
-    void loadShade().then((g) => {
-      if (!g || this.disposed) return;
-      for (const sh of this.shades) {
+      const sh: (typeof this.shades)[number] = { root, mixer: null, act: null, home: at.clone(), face, next: 2 + i * 1.3, off: 0, fallback: slab };
+      this.shades.push(sh);
+      void loadShade().then((g) => {
+        if (!g || this.disposed) return;
         // A skinned clone: a plain clone(true) keeps the first one's bones, and every copy is drawn where they are (the board's middle).
         const m = cloneSkinned(g.scene);
         // Normalize to one unit tall, then to a tall adult; black, never lit by the scene.
@@ -167,19 +223,29 @@ export class CampFx {
           sh.act = a;
         }
         sh.mixer = mixer;
-      }
-    });
+      });
+    }
   }
 
-  step(o: { c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number } }) {
-    const L = CAMP_LOOK, dt = Math.min(0.1, Math.max(0, o.time - this.last));
+  step(o: { c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number }; day?: NonNullable<Camp["day"]>; by?: THREE.Vector3 }) {
+    const L = CAMP_LOOK, dt = Math.min(0.1, Math.max(0, o.time - this.last)), first = this.last === 0;
     this.last = o.time;
-    if (!this.shades.length && o.c.shades.length) this.placeShades(o.c, o.half);
+    if (o.c.shades.length > this.shades.length) this.placeShades(o.c, o.half);
     // The cooking fire flickers; the lamps hold steady with a faint breath.
     for (const [i, l] of this.lamps.entries()) {
       const f = l.fire ? 1 + L.fire.flicker * (Math.sin(o.time * 13.1) * 0.5 + Math.sin(o.time * 7.3 + 1) * 0.3 + Math.sin(o.time * 23.7) * 0.2) : 1 + 0.03 * Math.sin(o.time * 1.7 + i);
-      l.light.intensity = l.base * f;
+      // The day passing into dusk: a lamp is dark until the lamp hand lights it, then comes up; the fire reads weaker under the sun.
+      if (o.day) {
+        const want = l.fire ? (o.day.dusk === undefined ? DAY_LOOK.fireByDay : 1) : o.day.lit.includes(i) ? 1 : 0;
+        l.k = first ? want : l.k + Math.sign(want - l.k) * Math.min(Math.abs(want - l.k), dt / DAY_LOOK.rise);
+      }
+      l.light.intensity = l.base * f * l.k;
+      l.light.visible = l.k > 0.001;
+      (l.halo.material as THREE.SpriteMaterial).opacity = l.haloK * l.k;
+      l.halo.visible = l.k > 0.001;
     }
+    if (o.day) this.stepPole(o.day, o.time, o.by);
+    if (o.c.night2 || this.bar) this.stepBar(o.c.night2, o.time, o.half);
     // A nightshade moves only while the camera is not on it: then it is somewhere a little different along the edge.
     for (const sh of this.shades) {
       sh.mixer?.update(dt * 0.25);
@@ -193,6 +259,66 @@ export class CampFx {
       sh.root.rotation.y = sh.face + (Math.random() * 2 - 1) * L.shade.sway;
       if (sh.act) sh.act.time = Math.random() * sh.act.getClip().duration;
     }
+  }
+
+  /** The second night: the bar lies across the gateway while the gate is barred, and lifts away when it comes off. */
+  private stepBar(n: Camp["night2"], time: number, half: { w: number; h: number }) {
+    const B = BAR_LOOK;
+    if (n?.bar && !this.bar) {
+      this.bar = new THREE.Mesh(new THREE.BoxGeometry(B.len, B.thick, B.thick), new THREE.MeshStandardMaterial({ color: B.color, roughness: 0.9 }));
+      this.bar.position.set(n.bar.x + 0.5 - half.w, B.h, n.bar.y + 0.5 - half.h);
+      this.bar.castShadow = true;
+      this.all.add(this.bar);
+      this.barOff = -1;
+    }
+    if (!this.bar) return;
+    if (n?.bar) return void ((this.bar.visible = true), (this.bar.position.y = B.h), (this.barOff = -1));
+    // Off: it lifts and is gone.
+    if (this.barOff < 0) this.barOff = time;
+    const k = Math.min(1, (time - this.barOff) / B.liftSec);
+    this.bar.position.y = B.h + 0.5 * k;
+    this.bar.visible = k < 1;
+  }
+
+  /** The lamp hand's pole goes up to the lamp as she lights it, and the lamp flashes as it catches. */
+  private stepPole(day: NonNullable<Camp["day"]>, time: number, by?: THREE.Vector3) {
+    const D = DAY_LOOK, sp = day.spark;
+    if (sp && sp.tick !== this.lastSpark) {
+      // Not for a lamp lit before this view opened.
+      const fresh = this.lastSpark !== -1 || day.lit.length <= 1;
+      this.lastSpark = sp.tick;
+      const l = this.lamps[sp.lamp];
+      if (l && fresh) {
+        this.poleAt = time;
+        this.poleTo.copy(l.light.position);
+        this.flash ??= this.glow("#ffe2b0", D.flash.size, 0);
+        this.flash.position.copy(l.light.position);
+        this.all.add(this.flash);
+      }
+    } else if (!sp && this.lastSpark === -1) this.lastSpark = -2;
+    const age = time - this.poleAt;
+    if (this.flash) {
+      const k = age / D.flash.sec;
+      this.flash.visible = k >= 0 && k < 1;
+      (this.flash.material as THREE.SpriteMaterial).opacity = 0.9 * (1 - k);
+      this.flash.scale.setScalar(D.flash.size * (0.6 + 0.6 * k));
+    }
+    const up = !!by && age >= 0 && age < D.pole.sec;
+    if (up && !this.pole) (this.pole = makePole(1)), this.all.add(this.pole);
+    if (this.pole) this.pole.visible = up;
+    if (!up || !this.pole || !by) return;
+    // From her hands, a little toward the lamp, to the lamp's head: up fast, held, down.
+    const k = age / D.pole.sec, lift = Math.min(1, k / 0.25) * (1 - Math.max(0, (k - 0.75) / 0.25));
+    const from = new THREE.Vector3(by.x, D.pole.hand, by.z), flat = new THREE.Vector3(this.poleTo.x - by.x, 0, this.poleTo.z - by.z);
+    const far = Math.max(0.01, flat.length());
+    flat.multiplyScalar(1 / far);
+    from.addScaledVector(flat, D.pole.fwd);
+    const tip = new THREE.Vector3().copy(this.poleTo).lerp(new THREE.Vector3(from.x + flat.x * far * 0.6, D.pole.hand + 0.2, from.z + flat.z * far * 0.6), 1 - lift);
+    const dir = tip.clone().sub(from), len = dir.length();
+    this.pole.position.copy(from);
+    this.pole.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir.normalize());
+    (this.pole.userData.stem as THREE.Object3D).scale.x = len;
+    (this.pole.userData.hook as THREE.Object3D).position.x = len;
   }
 
   dispose() {

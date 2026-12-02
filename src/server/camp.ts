@@ -5,6 +5,10 @@
 // waits just inside the gate looking down the road, and a tap on him there ends the walk (the ask is the
 // next piece, pictures). He can walk into the gateway and no further. Everything is in CAMP
 // (engine/camp.ts); nothing is voiced.
+//
+// The maps thread's plan 2 (approved by Ladi, 1 Dec) on top of that: he comes up the road and in at the gate with
+// the four who found him (CAMP.walkIn), the lantern picture is held over the walk at the lantern man (CAMP.still),
+// and the walk ends when he sits at his place apart (CAMP.end), in place of Outrider at the gate.
 
 import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
@@ -51,6 +55,14 @@ export class CampRoom {
   private wrongAt = -1;
   /** Outrider's way to the gate, by the boy (so the boy backs off in front of the player): the tick he may go on, -1 while on his way. */
   private via: { until: number } | null = null;
+  /** The walk in: who is still on their way to their place, and where that is (a seat is stepped onto from the tile beside it). */
+  private entering = new Map<number, { to: Pt; seat?: Pt }>();
+  /** The tick he got the controls (0 with no walk in), or -1 while he is walked in. */
+  private controlAt = 0;
+  /** The picture held over the walk: which, and the tick it came up. */
+  private still: { slot: string; tick: number; hold: number } | null = null;
+  /** The tick he sat down at his place (the walk's end), or -1. */
+  private satAt = -1;
   private s = 1;
 
   /** The camp's beat: the walkable map's (POND_WALK_SPEED), at CAMP.slow of it, for his slower, watchful walk. */
@@ -109,8 +121,26 @@ export class CampRoom {
     put(ROOK_ID, CAMP.rook);
     for (const p of CAMP.people) put(ID[p.key]!, p.at);
     for (const k of CAMP.wander.who) this.wanderers.set(ID[k]!, { home: this.player(ID[k]!).pos, next: 4 + Math.floor(this.rand() * CAMP.wander.every[1]) });
-    // Outrider's line by the fire, unprompted, a moment in (the gameplay thread: otherwise only heard if he is one of the first two taps).
-    this.later.push({ at: CAMP.outriderSays, f: () => this.say(CAMP.says.outrider!.first[0]!) });
+    this.entering.clear();
+    this.controlAt = 0;
+    this.still = null;
+    this.satAt = -1;
+    if (CAMP.walkIn.on) {
+      // Up the road and in at the gate: each starts on the road, bound for their place (or the tile beside their seat).
+      this.controlAt = -1;
+      this.wasOut = true;
+      const W = CAMP.walkIn;
+      for (const [key, from] of Object.entries(W.from)) {
+        const id = key === "rook" ? ROOK_ID : ID[key]!;
+        const place = key === "rook" ? this.tile(W.to) : this.player(id).pos;
+        const seat = CAMP.people.find((p) => p.key === key && "sits" in p) ? place : undefined;
+        put(id, from);
+        this.entering.set(id, { to: seat ? this.besideOpen(seat, this.tile([0, CAMP.gateway.row])) : place, ...(seat ? { seat } : {}) });
+      }
+    } else {
+      // Outrider's line by the fire, unprompted, a moment in (the gameplay thread: otherwise only heard if he is one of the first two taps).
+      this.later.push({ at: CAMP.outriderSays, f: () => this.say(CAMP.says.outrider!.first[0]!) });
+    }
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -123,8 +153,11 @@ export class CampRoom {
     this.outriderWay();
     this.keepBoyClear();
     g.step();
-    // The goal: after two taps, or 25 s.
-    if (this.goalAt < 0 && g.tick * this.beatMs >= CAMP.goal.seconds * 1000) this.showGoal();
+    this.enter();
+    // The goal: after two taps, or 25 s (from when he has the controls).
+    if (this.goalAt < 0 && this.controlAt >= 0 && (g.tick - this.controlAt) * this.beatMs >= CAMP.goal.seconds * 1000) this.showGoal();
+    // Sat down: a moment, and the walk is over.
+    if (this.satAt >= 0 && (g.tick - this.satAt) * this.beatMs >= CAMP.end.holdSec * 1000) this.finish();
     this.arrive();
     this.atGateway();
     this.callCook();
@@ -139,10 +172,38 @@ export class CampRoom {
     return this.s / 2147483647;
   }
 
+  /**
+   * The walk in, after the game's own step: on the road (shut to walking) each is moved a tile up it; from the gateway
+   * the game walks them to their place, and the two with seats step onto them from beside. Rook has the controls once
+   * he is at his spot inside the gate; Outrider says his line by the fire once he is at his.
+   */
+  private enter() {
+    if (!this.entering.size) return;
+    const g = this.game, row = g.board.center.y + CAMP.gateway.row;
+    if (g.tick * this.beatMs < CAMP.walkIn.waitSec * 1000) return;
+    for (const [id, e] of [...this.entering]) {
+      const p = this.player(id);
+      if (p.pos.y > row) {
+        p.pos = pt(p.pos.x, p.pos.y - 1);
+        continue;
+      }
+      if (p.pos.x === e.to.x && p.pos.y === e.to.y) {
+        if (e.seat) p.pos = e.seat;
+        this.entering.delete(id);
+        g.command(id, { action: { kind: "idle" } });
+        if (id === ROOK_ID) (this.controlAt = g.tick), (this.wasOut = false);
+        if (id === ID.outrider) this.later.push({ at: g.tick + CAMP.outriderSays, f: () => this.say(CAMP.says.outrider!.first[0]!) });
+        const w = this.wanderers.get(id);
+        if (w) w.next = g.tick + CAMP.wander.every[0];
+      } else if (p.action.kind !== "walk") this.walk(id, e.to);
+    }
+  }
+
   /** The gate one and the boy stroll near their places (CAMP.wander); not while Rook is close or walking up to them. */
   private wander() {
     const g = this.game, rook = this.player(ROOK_ID), W = CAMP.wander;
     for (const [id, w] of this.wanderers) {
+      if (this.entering.has(id)) continue;
       const p = this.player(id);
       if (near(rook.pos, p.pos, 2) || this.going?.key === this.keyOf(id)) {
         if (p.action.kind === "walk") g.command(id, { action: { kind: "idle" } });
@@ -179,6 +240,8 @@ export class CampRoom {
   private showGoal() {
     if (this.goalAt >= 0) return;
     this.goalAt = this.game.tick;
+    // Plan 2: nobody goes to the gate; his place by the fire is where the walk ends.
+    if (CAMP.end.seat) return;
     // Outrider gets up and goes to wait at the gate: the player sees where to go because somebody went there.
     // By way of the open ground by the boy, a pause there, then the gate (the gameplay thread, 28 and 29 Nov).
     this.via = { until: -1 };
@@ -201,6 +264,7 @@ export class CampRoom {
   /** The cook comes over when Rook is within reach of the nightshades past the gate, to be there by his tap. */
   private callCook() {
     const g = this.game, rook = this.player(ROOK_ID).pos, cook = ID.cook!;
+    if (this.controlAt < 0) return;
     if (this.cookOut) {
       // He walked off without tapping them: she goes back once he is far enough from them.
       const c = g.board.center, far = CAMP.shades.slice(0, CAMP.gateShades).every(([x, y]) => Math.hypot(c.x + x - rook.x, c.y + y - rook.y) > CAMP.cookLeaves);
@@ -233,6 +297,8 @@ export class CampRoom {
   private atGateway() {
     const g = this.game, rook = this.player(ROOK_ID).pos, c = g.board.center, G = CAMP.gateway;
     const out = rook.y - c.y >= G.row;
+    // Walked in through it: no thought on the way.
+    if (this.controlAt < 0) return;
     if (out && !this.wasOut && g.tick - this.gateSaid >= G.again) this.gateway();
     this.wasOut = out;
   }
@@ -247,7 +313,7 @@ export class CampRoom {
   // ------------------------------------------------------------------ taps
 
   private act(msg: Extract<ClientMsg, { t: "act" }>) {
-    if (this.done) return;
+    if (this.done || this.controlAt < 0 || this.satAt >= 0) return;
     const g = this.game;
     const action = cleanAction(msg.action, g);
     const to = action?.kind === "walk" ? action.to : null;
@@ -282,6 +348,9 @@ export class CampRoom {
       const d = Math.hypot(c.x + t.at[0] - at.x, c.y + t.at[1] - at.y);
       if (near(at, this.tile(t.at), 1) && d < bd) (best = t), (bd = d);
     }
+    // His place apart, once the goal shows: nearer than any thing by it (the fire's own standing tile is this one).
+    const seat = this.tile(CAMP.end.at);
+    if (CAMP.end.seat && this.goalAt >= 0 && near(at, seat, 1) && Math.hypot(seat.x - at.x, seat.y - at.y) <= bd) return { key: "seat", at: () => seat, stand: () => seat };
     if (best) {
       const t = best, q = this.tile(t.at);
       return { key: t.id, at: () => q, stand: () => this.tile(t.stand) };
@@ -319,10 +388,19 @@ export class CampRoom {
 
   private answer(t: Thing) {
     // The way on: Outrider at the gate, once he is waiting there.
-    if (t.key === "outrider" && this.goalAt >= 0) {
+    if (t.key === "outrider" && this.goalAt >= 0 && !CAMP.end.seat) {
       this.done = true;
       this.going = null;
       if (!this.chain) this.lines.push({ who: "", text: "(This is where the ask would start: pictures, the next piece of Part 2.)", talk: true });
+      return this.broadcast();
+    }
+    // His place apart: he sits, and the walk ends a moment later.
+    if (t.key === "seat") {
+      const rook = this.player(ROOK_ID), seat = this.tile(CAMP.end.at);
+      if (rook.pos.x !== seat.x || rook.pos.y !== seat.y) return void ((this.going = t), this.walk(ROOK_ID, seat));
+      this.going = null;
+      this.later = [];
+      this.satAt = this.game.tick;
       return this.broadcast();
     }
     const n = this.taps.get(t.key) ?? 0;
@@ -357,7 +435,23 @@ export class CampRoom {
     if (t.key === "lamp" && n === 1 && this.squeezeAt < 0) return void ((this.squeezeAt = this.game.tick), this.broadcast());
     const says = CAMP.says[t.key];
     if (!says) return;
+    // The lantern in his hand: after the lantern man's line the picture is held, and Rook's thought follows it.
+    const S = CAMP.still;
+    if (S.on && t.key === S.tap && n === 0 && says.first.length > 1) {
+      const [line, ...rest] = says.first, up = this.game.tick + this.ticksFor(line!), down = up + Math.ceil((S.hold * 1000) / this.beatMs);
+      this.later = [{ at: this.game.tick, f: () => this.say(line!) }, { at: up, f: () => (this.still = { slot: S.slot, tick: up, hold: S.hold }) }];
+      let at = down;
+      for (const l of rest) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
+      return this.due();
+    }
     this.sayAll(n === 0 || !says.again ? says.first : says.again);
+  }
+
+  private finish() {
+    if (this.done) return;
+    this.done = true;
+    this.going = null;
+    if (!this.chain) this.lines.push({ who: "", text: "(Night 1's picture comes next: he looks up at the black, and asks about a way up.)", talk: true });
   }
 
   /** A distinct thing tapped counts toward the goal. */
@@ -467,16 +561,20 @@ export class CampRoom {
   /** Who faces where while they stand: the crew round the fire face it; Outrider at the gate looks down the road. */
   private looks() {
     const fire = this.tile(CAMP.taps.find((t) => t.id === "fire")!.at);
-    const out = [ID.cook!, ID.lantern!, ID.lamp!].map((id) => ({ id, x: fire.x, y: fire.y }));
-    if (this.goalAt < 0) out.push({ id: ID.outrider!, x: fire.x, y: fire.y });
+    const out = [ID.cook!, ID.lantern!, ID.lamp!].filter((id) => !this.entering.has(id)).map((id) => ({ id, x: fire.x, y: fire.y }));
+    if (this.entering.has(ID.outrider!)) return out;
+    if (this.goalAt < 0 || CAMP.end.seat) out.push({ id: ID.outrider!, x: fire.x, y: fire.y });
     else out.push({ id: ID.outrider!, ...this.tile(CAMP.postLooks) });
+    // Sat at his place, he faces the fire.
+    if (this.satAt >= 0) out.push({ id: ROOK_ID, ...this.tile(CAMP.end.looks) });
     return out;
   }
 
   storyView(): StoryView {
     const g = this.game, c = g.board.center, rook = this.player(ROOK_ID).pos;
-    const taps = CAMP.taps.map((t) => ({ ...this.tile(t.at), h: 0.6 }));
-    const shades = CAMP.shades.map(([x, y], i) => ({ x: c.x + x, y: c.y + y, near: i < CAMP.gateShades && this.nearShade(rook) }));
+    const taps = this.controlAt < 0 ? [] : CAMP.taps.map((t) => ({ ...this.tile(t.at), h: 0.6 }));
+    if (CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0) taps.push({ ...this.tile(CAMP.end.at), h: 0.3 });
+    const shades = CAMP.shades.map(([x, y], i) => ({ x: c.x + x, y: c.y + y, near: i < CAMP.gateShades && this.controlAt >= 0 && this.nearShade(rook) }));
     for (const s of shades) if (s.near) taps.push({ x: Math.round(s.x), y: Math.round(s.y), h: 1.1 });
     // What he hears from where he stands (tiles): the cook's fire, and the nearest nightshade past the gate (only those, so the gate is where the hush is loudest).
     const fire = CAMP.taps.find((t) => t.id === "fire")!.at;
@@ -490,7 +588,7 @@ export class CampRoom {
       kes: 0,
       rival: null,
       note: "",
-      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.goal.text } : {}), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
+      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), ...(this.satAt >= 0 ? { acts: [{ id: ROOK_ID, act: "sit" }] } : {}), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
     };
   }
 
@@ -511,7 +609,7 @@ export class CampRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, goalAt: this.goalAt, done: this.done, taps: this.taps, going: this.going, ids: ID, crew: CREW };
+    return { game: this.game, goalAt: this.goalAt, done: this.done, taps: this.taps, going: this.going, ids: ID, crew: CREW, controlAt: this.controlAt, entering: this.entering, satAt: this.satAt, still: this.still };
   }
 }
 

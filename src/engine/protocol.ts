@@ -322,7 +322,24 @@ export interface StoryView {
     /** What the two at the fire are doing, for their clips (sit; run 6's stand, sunpull, glove, stare, reach), and her one pull over the water: the light she has, while it flies. */
     acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number; all?: number[] };
     /** Run 6, v5: her warning (the camera nudges to her), the tell (tick), the hide, the tears in its back of `of`, the last tear (where), its bolt, and her holding its eye (the round lost). */
-    v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number } } };
+    v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number }; /** Its leap (RUN6.leap): gathering, the tick it goes after `of` ticks of tell; and the leap under way. */ gather?: { go: number; of: number }; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } } };
+  /**
+   * The dark with pools of light (Part 2's border run and the wreck city's runs; sent beside `run1`, which carries the
+   * nightshades and his warmth): dark lies over everything but the pools (board tiles, radius in tiles; 16 at most).
+   * `sky`: the scene's light, as a share of the theme's day (0.5 if unset).
+   */
+  dusk?: { pools: { x: number; y: number; r: number }[]; sky?: number };
+  /**
+   * Part 2's border run (server/border.ts; sent beside `run1` and `dusk`): each post down the road (board tiles: where
+   * its lamp hangs, its lit radius, 0 unlit, its banks of how many, `small` the scripted tiny flame), the newest lit
+   * post (-1 before the first), Fen's player id and his last spark (the tick it left his hand, from where, to which
+   * post, ticks in the air), banks over the whole road and the work song's stage, who faces where, and the end
+   * (the tick L4 filled; `look` once Fen has turned to look back; done hands on). `walk`: the walk down the lit road
+   * afterwards (no lights, no warmth), ended by the yard's apron.
+   */
+  border?: { walk?: true; lamps: { x: number; y: number; r: number; fed: number; of: number; small?: true }[]; at: number; fen: number; spark?: { tick: number; x: number; y: number; post: number; ticks: number }; banks: number; song: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; look?: number; done?: true } };
+  /** Part 2, runs 7 to 9: the wreck city (engine/city.ts CityView), beside `run1` and `dusk`. */
+  city?: import("./city.js").CityView;
   run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
@@ -334,7 +351,24 @@ export interface StoryView {
     /** The tick of the last tap that doesn't add up, for the music. */
     wrong?: number;
     /** The tick the lamp hand played her squeezebox (a second tap on her, once a night). */
-    squeeze?: number };
+    squeeze?: number;
+    /** A pose somebody holds while they stand (the boy asleep by the cart: the cast's sitting clip). */
+    acts?: { id: number; act: string }[];
+    /** The walk in: he is being walked up the road and through the gate, and has no controls yet. */
+    entering?: true;
+    /** A picture held over the walk (the lantern in the lantern man's hand): which, the tick it came up, and for how long (s). */
+    still?: { slot: string; tick: number; hold: number };
+    /**
+     * The second night (server/night2.ts): `pics` the tick its two pictures are to come up (the page says when they are
+     * over), `quiet` the tick the tune stopped, `bar` where the gate's bar lies across the gateway while it is barred
+     * (board tiles), `opened` the tick it came off.
+     */
+    night2?: { pics?: number; quiet?: number; bar?: { x: number; y: number }; opened?: number };
+    /**
+     * The day passing into dusk (server/day.ts): by day until `dusk`, the tick the light began to drop; `lit` are the
+     * camp's lamps lit so far (their places in CAMP_LIGHTS), `by` who lights them, and `spark` the newest one lit.
+     */
+    day?: { dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } } };
   pond?: { lantern: { x: number; y: number }; leaving?: boolean; walk?: number; light?: "afternoon" | "morning" | "sunset" | "night" | "dusk"; looks?: { id: number; x: number; y: number }[]; kitchen?: number;
     /** Part 1's chain: the walk's last tap was made, and the page goes on. */
     done?: boolean;

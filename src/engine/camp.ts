@@ -41,8 +41,34 @@ export const CAMP = {
     // At the firelight's edge, about 7 from Outrider (the maps thread's DRAFT for Ladi).
     { key: "boy", name: CREW.boy, at: [3, 0] },
   ] as const,
+  /**
+   * The walk in (the maps thread's part2-story-spots, plan 2, which Ladi approved on 1 Dec: "They do look right"): Rook comes
+   * up the lit road and through the gate with the four who found him at the wreck (run 1's four lamps), who go to their
+   * places; the cook and the boy are at the fire already. He has the controls from `to`, just inside the gate. The road is
+   * shut to walking on this board, so the room walks them up it. `on: 0` starts everyone at their places, as before.
+   * Who walks in and where they start on the road are the build's picks.
+   */
+  walkIn: {
+    on: 1,
+    /** They stand on the road this long before setting off, so the place is on screen first (s, the build's). */
+    waitSec: 1.2,
+    from: { rook: [1, 10], outrider: [0, 10], lantern: [0, 8], lamp: [1, 8], gate: [0, 11] } as Record<string, readonly [number, number]>,
+    to: [1, 3] as const,
+  },
   /** The goal shows after this many taps, or this many seconds (the brief). Its words are a gameplay PLACEHOLDER. */
   goal: { taps: 2, seconds: 25, text: "Talk to the Outrider at the gate" },
+  /**
+   * The walk's end (plan 2): once the goal shows, his place a little apart from the fire can be tapped; he sits there, and
+   * after `holdSec` the walk ends (night 1's picture, him looking up at the black, is the next piece). `seat: 0` is the
+   * old end: Outrider goes to wait at the gate and a tap on him there ends it. The goal's words are the story thread's DRAFT
+   * (1 Dec: he stands there, having no sitting clip, so they don't say "sit").
+   */
+  end: { seat: 1, at: [-2, 0] as const, looks: [-4, -2] as const, text: "Go to your place by the fire", holdSec: 1.6 },
+  /**
+   * The one picture inside the walk (plan 2: "still c6 plays here"; kept by the stills trim because only a close hand shows
+   * the carelessness): the first tap on the lantern man, after his line, holds it for `hold` seconds, and Rook's thought follows.
+   */
+  still: { on: 1, tap: "lantern", slot: "part2-c6-v1", hold: 3 },
   /** When the goal shows, Outrider gets up and waits just inside the gate, two tiles in from the gateway, looking down the road (the gameplay thread, 29 Nov: so walking to him never takes Rook out). */
   post: [1, 3] as const,
   /** Where he looks from there: down the road. */

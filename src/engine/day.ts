@@ -1,0 +1,86 @@
+// Arc 1 Part 2, the day passing into dusk at the crew's camp (Ladi, 1 Dec: "you should have a day-night sequence
+// after walk one ... because the transition there kind of seems abrupt"). The shape is the story thread's draft
+// (docs/lanternfall/part2-day-passage-draft.md on its branch, 1 Dec; Ladi has seen none of it): a short walk on the
+// camp's map by daylight, nothing to tap, and the day ends when the player walks Rook to the gate. Then the light
+// drops, the lamp hand walks the edge lighting the camp's lamps one by one, the road past the gate stays dark,
+// Outrider gives the ask at his shoulder and the boy is at the gate. The place is the camp walk's (engine/camp.ts):
+// the same board, pieces and lamps. Every number here is the build's and a dial (?p2=runday.key:value). The one
+// line is the story thread's DRAFT, shown with the draft mark and not voiced.
+//
+// Board tiles as the camp's: x east, y south, from the board's middle.
+
+import { BORDER } from "./border.js";
+import { CAMP, CAMP_LIGHTS } from "./camp.js";
+
+export const DAY = {
+  title: "A day at the camp",
+  /** His walk, as a share of the home island's: night 1's was 0.85, wary; by day he walks as he does at home (the build's). Read when the piece starts. */
+  pace: 1,
+  /** Where he starts: his place a little apart, where night 1 left him (the maps thread's "sit-apart"). */
+  rook: [-2, 0] as const,
+  /**
+   * Who is where by day (the draft's table), and what they face. The back cart is the north wagon. The boy is asleep
+   * against the west cart, in its awning's shade, hood up (`act`: the cast's sitting clip; there is no lying one). The lamp
+   * hand stands by her stump (the stump itself is solid ground, and the crew have no sitting clip).
+   */
+  people: [
+    { key: "cook", at: [-5, -2], looks: [-4, -2] },
+    { key: "lamp", at: [-6, 0], looks: [-7.5, 0.7] },
+    { key: "gate", at: [2, 4], looks: [0.5, 12] },
+    { key: "lantern", at: [4, -6], looks: [6, -7] },
+    { key: "outrider", at: [7, -5], looks: [6, -7] },
+    { key: "boy", at: [-10, -2], looks: [-8, -2], act: "sit" },
+  ] as { key: string; at: [number, number]; looks: [number, number]; act?: string }[],
+  /** The long hooked poles the lamp hand mends, lying by her stump (code-drawn): where, and which way they lie (degrees). */
+  poles: [
+    { at: [-7.4, 0.5], yaw: 20 },
+    { at: [-7.6, 1.0], yaw: 8 },
+  ] as { at: [number, number]; yaw: number }[],
+  /** Where to go shows after this many seconds. Its words are a build PLACEHOLDER, for the story thread to rule. */
+  goal: { seconds: 8, text: "Walk to the gate when you are ready" },
+  /** The gate: its mouth, how near he comes before Outrider leaves the cart for it, and how near starts the dusk (tiles). */
+  gate: { x: 0.5, y: 4.5, near: 4, reach: 1.6 },
+  /** Outrider waits here, just inside the gate, until the light has dropped. */
+  post: [1, 3] as const,
+  /** The dusk: the sun goes down over this many seconds (long shadows at the half, then dusk); from there the night deepens as the lamps are lit, no faster than `deepen` of the way a second. */
+  dusk: { sec: 7, deepen: 0.08 },
+  /**
+   * The lamp hand's round: she sets off this many ticks into the dusk and walks these spots in turn, ending in the
+   * gate's mouth so the border closes there; a lamp within `reach` tiles of her (her hooked pole's length) lights, no
+   * two nearer together than `gap` ticks. The cooking fire burns all day. Left over at the end of the round, a lamp
+   * lights anyway.
+   */
+  lamps: {
+    start: 5,
+    reach: 3.4,
+    gap: 2,
+    route: [[-9, 2], [-10, -6], [0, -6], [10, -6], [10, 1], [0, 4]] as [number, number][],
+  },
+  /** While she goes round, the eye draws back to take in the camp inside its walls and the road's first stretch past the gate: its middle from the board's (tiles), and how much ground across and down (the build's). */
+  eye: { x: 0, y: 0.5, w: 28, h: 23 },
+  /** The last lamp lit, the eye comes in again and goes a little down the road, to the gate, the light's edge on the road and the dark past it: where it looks, from the board's middle (the build's). */
+  road: { x: 0.5, y: 8 },
+  /** Outrider's ask: said at Rook's shoulder once this few lamps are left to light (she is coming back to the gate), and not before this many seconds into the dusk. */
+  askAfter: 6,
+  askLeft: 5,
+  /** The ask itself: the border run's gate line (the story thread's DRAFT), said here when this piece comes before it. */
+  ask: BORDER.lines.gate,
+  /**
+   * Nightshades gather as the dusk falls (the story thread, 1 Dec): in the dark just past the lit border and on the
+   * road beyond the gate, at the light's edge, never across it and none inside the camp. They stand on the camp
+   * walk's spots (CAMP.shades, the maps thread's, where each lamp's light stops). They are black, seen against lit
+   * ground, so each comes `after` seconds after the lamp nearest it is lit, no two within `gap` seconds: the road's
+   * three come last, as the border closes at the gate (the build's).
+   */
+  shades: { after: 1.2, gap: 0.8 },
+  /** The boy gets up this many ticks into the dusk and goes to stand here, by the gate, hood up. */
+  boy: { wakes: 4, gate: [-2, 3] as const },
+  /** After the ask is read, the lamps are lit and the boy is there, this long and the piece ends (s). At most `most` seconds of dusk in all. */
+  end: { holdSec: 2.5, most: 60 },
+};
+
+/** The lamps she lights (CAMP_LIGHTS without the cooking fire), by their place in CAMP_LIGHTS. */
+export const DAY_LAMPS: number[] = CAMP_LIGHTS.map((l, i) => (l.fire ? -1 : i)).filter((i) => i >= 0);
+
+/** For each of the camp's nightshade spots (CAMP.shades), the lamp nearest it (its place in CAMP_LIGHTS). */
+export const DAY_SHADE_LAMP: number[] = CAMP.shades.map(([x, y]) => DAY_LAMPS.reduce((a, i) => (Math.hypot(CAMP_LIGHTS[i]!.at[0] - x, CAMP_LIGHTS[i]!.at[1] - y) < Math.hypot(CAMP_LIGHTS[a]!.at[0] - x, CAMP_LIGHTS[a]!.at[1] - y) ? i : a), DAY_LAMPS[0]!));

@@ -1,0 +1,484 @@
+// Part 2, run 9, the shuttered lantern (engine/city9.ts has the dials; server/city.ts the room it stands on).
+//
+// The Fixer's biggest job: bring the alleys' lights to his warehouse brazier before the tower's bell, when the buyers
+// come. The lantern is the fist's one key. Open, it throws a beam the way he faces: one tile wide, twice the old pool's
+// reach, and nothing beside or behind him. Pulls go along the beam. Shut, he is dark and can't pull. He aims by
+// facing, standing, before he opens. Three alleys turn away from the yard; down their barred side alleys the lights
+// lie six to eight tiles past a barricade, where only the beam reaches. A light drawn to a corner rests there and is
+// drawn again from the next mouth, so the job is a route in an order. The north route's far side alley is flooded:
+// there the lantern makes its first pull over water (R16), for a short window that then recharges. The brazier is the
+// bank (the board's own middle is inside a building, so the round's own copy of the board has its bank moved here).
+// Nightshades keep to the alleys' dark and come for him from beside and behind the beam; nobody else is about. Lost:
+// the bell before the brazier is lit, or his warmth; the round again. Won: the brazier lit; the picture holds on it, and
+// the page moves on to the Fixer's door. No lines are spoken in the run: the story thread owns them all.
+
+import { Mover, pt, type Pt } from "../engine/board.js";
+import type { Game, Wisp } from "../engine/game.js";
+import type { ClientMsg, ServerMsg } from "../engine/protocol.js";
+import { CITY_MAP, CITY_PLACE, cityAt, cityTile, type CityView } from "../engine/city.js";
+import { RUN9, beamRadius, beamTiles, face8, nextStand, standOn, type LanternView } from "../engine/city9.js";
+import { CityRoom, ROOK_ID, walkField, type CityBotCmd, type Pool } from "./city.js";
+import { replay, type RunRecording } from "./recorder.js";
+
+const P9 = CITY_PLACE.run9;
+
+/** What a bot sees of run 9 each tick (board tiles). */
+export interface Run9BotView {
+  run: 9;
+  tick: number;
+  /** Ticks left before the bell. */
+  left: number;
+  /** The lantern is open. */
+  shard: boolean;
+  warmth: number;
+  /** He stands outside every light (the beam does not light his own tile). */
+  dark: boolean;
+  rook: Pt;
+  /** The way he faces, and the beam's tiles now (none while it is shut). */
+  face: Pt;
+  beam: Pt[];
+  banks: number;
+  need: number;
+  /** The lantern over water: its state, and the ticks left of it. */
+  water: { state: "ready" | "open" | "recharging"; left: number };
+  /** Each light: where it is, whether it is at its own spot, whether his pull has it, and whether it is in the beam. */
+  wisps: { id: number; x: number; y: number; home: boolean; held: boolean; lit: boolean }[];
+  shades: { x: number; y: number; on: boolean }[];
+  /** The brazier's middle tile; a light within 2 tiles of it is banked. */
+  brazier: Pt;
+  /** Turn him, where he stands, to face a tile (the nearest of the eight ways). With `aim.open` 0 a turn shuts the lantern. False: he is walking, or faces it already. */
+  aim(to: Pt): boolean;
+  game: Game;
+}
+export type Run9Bot = (v: Run9BotView) => CityBotCmd | null;
+
+const same = (a: Pt, b: Pt) => a.x === b.x && a.y === b.y;
+
+/**
+ * The stand-in for the gameplay thread's bots (room.auto): it takes the lights a leg at a time. For each light it knows
+ * the tile to stand on to draw it one leg nearer the brazier (engine/city9.ts nextStand); it goes to the nearest such
+ * tile (lights already on their way first), turns to them, opens, and pulls until they rest at his feet; from the yard's
+ * tile the pull banks them. It walks with the lantern open, and waits out the water's recharge on other lights. Not a
+ * tuned player.
+ */
+export const standIn9: Run9Bot = (v) => {
+  const g = v.game, b = g.board, me = g.players.find((p) => p.id === ROOK_ID)!;
+  const walk = walkField(b, me.pos), far = (q: Pt) => walk[q.y * b.width + q.x]!;
+  // Each light that is not at his feet, with the tile to draw it from. One down the flooded alley waits while the lantern
+  // recharges, unless he is at its mouth already or the lantern will be ready by the time he is.
+  const all = v.wisps.flatMap((w) => {
+    const stand = nextStand(w);
+    if (!stand || far(stand) < 0) return [];
+    const wet = b.lineTiles(w, stand).some((t) => g.lawWater(t));
+    if (wet && v.water.state === "recharging" && !same(me.pos, stand) && v.water.left > far(stand) / 2 + 2) return [];
+    return [{ w, stand, at: standOn(stand), cost: far(stand) + (w.home ? 6 : 0) }];
+  });
+  // While every light is wanted, a route's farthest alley first: the nearer alley's lights join them on the way home.
+  const every = v.need - v.banks >= v.wisps.length;
+  const jobs = all.filter((j) => !every || !j.w.home || !all.some((o) => o.w.home && o.at && j.at && o.at.route === j.at.route && o.at.out > j.at.out));
+  if (!jobs.length) return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+  // Keep to the stand he chose while it still has lights to draw; else the cheapest.
+  const kept = plans.get(g), job = (kept && jobs.find((j) => same(j.stand, kept))) || jobs.reduce((a, c) => (c.cost < a.cost ? c : a));
+  plans.set(g, job.stand);
+  if (!same(me.pos, job.stand)) {
+    if (me.action.kind === "walk") return v.shard ? null : { shard: true };
+    // On his way, a straight stretch at a time, the lantern open so the beam goes ahead of him. An alley turns, and the
+    // beam does not see round the corner: with a nightshade standing in the next stretch he turns the beam down it first.
+    const path = b.walkPath(me.pos, job.stand), step = (i: number) => pt(path[i]!.x - (path[i - 1] ?? me.pos).x, path[i]!.y - (path[i - 1] ?? me.pos).y);
+    if (!path.length) return null;
+    let n = 1;
+    while (n < path.length && n < RUN9.shard.reach && same(step(n), step(0))) n++;
+    const leg = path.slice(0, n), end = leg[n - 1]!, way = step(0);
+    if (v.shades.some((s) => leg.some((t) => t.x === Math.round(s.x) && t.y === Math.round(s.y)))) {
+      if (!same(way, v.face)) {
+        v.aim(end);
+        return RUN9.aim.open > 0 ? null : { shard: true };
+      }
+      return v.shard ? null : { shard: true };
+    }
+    return { action: { kind: "walk", to: end }, toggleRun: !me.run, ...(v.shard ? {} : { shard: true }) };
+  }
+  if (me.action.kind === "walk") return null;
+  // Dark where he stands, nothing in hand yet, and a nightshade close: the beam on it first, so it is gone while he
+  // draws. Once at a time: then the lights, whose own glow keeps him once the first is at his feet.
+  const swept = sweeps.get(g) ?? -99;
+  if (v.dark && me.action.kind !== "staff" && v.tick - swept > SWEEP.every) {
+    const lit = (q: Pt) => v.beam.some((t) => same(t, q));
+    const near = v.shades.map((s) => pt(Math.round(s.x), Math.round(s.y))).filter((s) => !lit(s) && Math.max(Math.abs(s.x - me.pos.x), Math.abs(s.y - me.pos.y)) <= SWEEP.near).sort((a, c) => Math.hypot(a.x - me.pos.x, a.y - me.pos.y) - Math.hypot(c.x - me.pos.x, c.y - me.pos.y))[0];
+    const to = near && face8(me.pos, near);
+    if (near && to) {
+      sweeps.set(g, v.tick);
+      if (!same(to, v.face)) {
+        v.aim(near);
+        return RUN9.aim.open > 0 ? null : { shard: true };
+      }
+      if (!v.shard) return { shard: true };
+    }
+  }
+  // The lights to draw from here, the nearest first.
+  const here = jobs.filter((j) => same(j.stand, job.stand)).sort((a, c) => Math.hypot(a.w.x - me.pos.x, a.w.y - me.pos.y) - Math.hypot(c.w.x - me.pos.x, c.w.y - me.pos.y));
+  const first = here[0]!.w, want = face8(me.pos, first);
+  if (want && !same(want, v.face)) {
+    v.aim(first);
+    return RUN9.aim.open > 0 ? null : { shard: true };
+  }
+  if (!v.shard) return { shard: true };
+  if (me.action.kind === "staff") return null;
+  return { action: { kind: "staff", wisp: first.id }, toggleMode: me.mode !== "pull" };
+};
+const plans = new WeakMap<Game, Pt>();
+const sweeps = new WeakMap<Game, number>();
+/** The stand-in turns the beam on a nightshade this near (tiles) before it draws, and not again for this many ticks. */
+const SWEEP = { near: 3, every: 5 };
+
+/** A recording of run 9 (server/recorder.ts). Its frames: the round, the game's tick, Rook's tile, the lantern, his warmth, the way he faces, the lights banked and the water's state. */
+export type Run9Recording = RunRecording;
+
+/** Plays a run 9 recording back in a fresh room, tick for tick (its dials are set on RUN9; put them back yourself if other tests share them). */
+export function replayRun9(rec: Run9Recording, each?: (r: Run9Room, at: number) => void): Run9Room {
+  return replay(rec, RUN9, (seed) => new Run9Room({ every: () => () => {} }, seed), each);
+}
+
+export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
+  readonly run = 9 as const;
+  get R() {
+    return RUN9;
+  }
+  /** The lantern over water: the tick its window opened (-1: shut), the tick it is ready again, and the round's first pull over water. */
+  private wetAt = -1;
+  private readyAt = 0;
+  private first: { tick: number; x: number; y: number } | null = null;
+  /** The tick of the last light banked, and the tick the bell came with the brazier unlit. */
+  private fed = -1;
+  private rung = -1;
+  private readonly brazier = cityTile(P9.brazier);
+
+  protected start() {
+    return { rook: P9.start.rook, others: [], spots: P9.lights.map((l) => l.at) };
+  }
+
+  protected begin() {
+    const g = this.game, me = this.rook();
+    this.wetAt = -1;
+    this.readyAt = 0;
+    this.first = null;
+    this.fed = -1;
+    this.rung = -1;
+    // The warehouse brazier is the bank: the round has its own copy of the board (CityRoom.round), so only its bank moves.
+    g.moveBank(this.brazier);
+    g.waterLight = null;
+    me.run = true;
+    me.facing = pt(Math.sign(RUN9.face.x), Math.sign(RUN9.face.y));
+    // Pulls go along the beam; one that has to cross water opens the lantern's window as it takes hold.
+    g.reachRule = (p, w) => p.id === ROOK_ID && this.canTouch(w.id) && this.takeHold(w);
+    if (RUN9.beam.pull > 1) g.pullBoost.set(ROOK_ID, Math.min(2, RUN9.beam.pull));
+  }
+
+  // ------------------------------------------------------------------ the lantern
+
+  /** The beam's tiles now: none while it is shut. */
+  beam(): Pt[] {
+    return this.shard ? beamTiles(this.game.board, this.rook().pos, this.rook().facing, RUN9.shard.reach) : [];
+  }
+
+  private beamPools(): Pool[] {
+    const r = beamRadius(RUN9.beam.width);
+    return this.beam().map((q) => ({ x: q.x, y: q.y, r }));
+  }
+
+  /** In the beam: lit by it (its line's own tiles at 1 wide). */
+  inBeam(p: { x: number; y: number }) {
+    return this.inLight(p, 0, this.beamPools());
+  }
+
+  /** The lantern has no round pool: the ground's light, and the beam ahead of him while it is open. His own tile is not in it. */
+  pools(): Pool[] {
+    return [...this.ground(), ...this.beamPools()];
+  }
+
+  /** Only a light in the beam (so only with the lantern open). */
+  protected canTouch(wisp: number) {
+    const w = this.game.wisps[wisp];
+    return super.canTouch(wisp) && !!w && this.inBeam(w.pos);
+  }
+
+  /**
+   * Turn him, where he stands, to face a tile: the nearest of the eight ways. Aiming is done standing, and (aim.open 0)
+   * with the lantern shut: a turn shuts it, and he opens it again himself. False: he is walking, or faces it already.
+   */
+  aim(to: Pt): boolean {
+    if (!this.playing()) return false;
+    const me = this.rook(), f = face8(me.pos, to);
+    if (!f || same(f, me.facing) || me.action.kind === "walk" || me.path.length) return false;
+    if (this.shard && RUN9.aim.open <= 0) this.turnKey();
+    me.facing = f;
+    if (me.action.kind === "staff") me.action = { kind: "idle" };
+    return true;
+  }
+
+  /** A tap on a light that is not in the beam turns him to it (the page has no other way to face without walking). */
+  connect(send: (m: ServerMsg) => void) {
+    const link = super.connect(send);
+    return {
+      message: (raw: string) => {
+        link.message(raw);
+        let msg: ClientMsg;
+        try {
+          msg = JSON.parse(raw) as ClientMsg;
+        } catch {
+          return;
+        }
+        if (msg.t !== "act" || msg.action?.kind !== "staff" || !this.game || !this.playing()) return;
+        const id = msg.action.wisp, w = Number.isInteger(id) ? this.game.wisps[id] : undefined;
+        if (!w || this.game.away.has(w.id) || this.inBeam(w.pos)) return;
+        // With aim.open 1 the turn leaves the lantern open, and the same tap takes hold if the beam is on it now.
+        if (this.aim(w.pos) && this.canTouch(w.id)) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: w.id } });
+      },
+      close: link.close,
+    };
+  }
+
+  // ------------------------------------------------------------------ water (R16)
+
+  private waterState(): "ready" | "open" | "recharging" {
+    return this.wetAt >= 0 ? "open" : this.game.tick < this.readyAt ? "recharging" : "ready";
+  }
+
+  /** Ticks left of the water's window, or of its recharge (0: ready). */
+  private waterLeft() {
+    const state = this.waterState(), g = this.game;
+    return state === "open" ? Math.max(0, RUN9.water.hold - 1 - (g.tick - this.wetAt)) : state === "recharging" ? this.readyAt - g.tick : 0;
+  }
+
+  /** His pull on this light has water to cross: it is over water, or water lies on the line from it to him. */
+  private wet(w: Wisp) {
+    const g = this.game;
+    return g.board.lineTiles(w.pos, this.rook().pos).some((t) => g.lawWater(t));
+  }
+
+  /** As his pull takes hold: if it has water to cross and the lantern is ready, its window opens. Always true (the engine stops a pull at the bank by itself). */
+  private takeHold(w: Wisp) {
+    const g = this.game;
+    if (this.waterState() === "ready" && RUN9.water.hold > 0 && this.wet(w)) {
+      this.wetAt = g.tick;
+      g.waterLight = ROOK_ID;
+      this.first ??= { tick: g.tick, x: w.pos.x, y: w.pos.y };
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------------ the round
+
+  protected fixed(): Pool[] {
+    const out: Pool[] = [{ ...this.brazier, r: this.brazierPool() }];
+    if (RUN9.door.pool > 0) out.push({ ...cityAt(CITY_PLACE.doors.warehouse.door), r: RUN9.door.pool });
+    return out;
+  }
+
+  private banks() {
+    return this.game.scores[0] ?? 0;
+  }
+
+  private lit() {
+    return Math.max(0, Math.min(1, this.banks() / Math.max(1, RUN9.need)));
+  }
+
+  private brazierPool() {
+    const B = RUN9.brazier, k = this.lit();
+    return k <= 0 ? B.low : B.low + (B.pool - B.low) * k;
+  }
+
+  /** Where they stand: the alleys only (the yard is the warehouse's; they cross it only to come for him), and never within `shades.back` of him: one caught in the beam goes off, not onto him. */
+  protected shadeGround(p: Pt) {
+    const me = this.rook().pos, ch = letterAt(p);
+    return (ch === ":" || ch === "w") && Math.hypot(p.x - me.x, p.y - me.y) > RUN9.shades.back;
+  }
+
+  /** Light snuffs them: one the beam (or any light) is on takes no hold of him. */
+  protected mayHold(s: { x: number; y: number }) {
+    return !this.inLight(s);
+  }
+
+  protected held() {
+    return this.rung >= 0 && this.closing < 0;
+  }
+
+  protected play() {
+    const g = this.game, R = RUN9, me = this.rook();
+    // The bell came first: a moment on the tower, then the black.
+    if (this.rung >= 0) {
+      if (g.tick - this.rung >= R.bellTicks) this.lose("bell");
+      return;
+    }
+    // The water's window shuts after its `hold` ticks (the tick it opened is the first), and the lantern recharges.
+    if (this.wetAt >= 0 && g.tick - this.wetAt >= R.water.hold - 1) {
+      this.wetAt = -1;
+      this.readyAt = g.tick + R.water.recharge;
+      g.waterLight = null;
+    }
+    // Each light banked: the brazier flares, and a mark of warmth comes back.
+    if (g.banks.length) {
+      this.fed = g.tick;
+      this.warmth = Math.min(R.warmth, this.warmth + R.warmthBack * g.banks.length);
+    }
+    // The spots fill again together (refill): a banked light stays away until the last of them is in.
+    if (R.refill > 0 && g.away.size < g.wisps.length) for (const id of g.away.keys()) g.away.set(id, g.tick + Math.max(1, R.respawnPause) + 1);
+    if (this.banks() >= R.need) {
+      g.twin.delete(ROOK_ID);
+      return this.win();
+    }
+    if (me.action.kind !== "staff" || me.mode !== "pull") return;
+    // A light that has left the beam is let go (the engine would walk him after it).
+    const mine = g.wisps[me.action.wisp];
+    if (mine && !g.away.has(mine.id) && !same(mine.pos, me.pos) && !this.inBeam(mine.pos)) return this.letGo(mine.id);
+    // One pull draws a second light in the beam with it (beam.hold 2): the nearest other one.
+    if (R.beam.hold >= 2 && !g.twin.has(ROOK_ID)) {
+      const own = me.action.wisp;
+      const other = this.live().filter((w) => w.id !== own && !same(w.pos, me.pos) && !g.board.inBankZone(w.pos) && this.inBeam(w.pos)).sort((a, c) => Math.hypot(a.pos.x - me.pos.x, a.pos.y - me.pos.y) - Math.hypot(c.pos.x - me.pos.x, c.pos.y - me.pos.y) || a.id - c.id)[0];
+      if (other) g.twin.set(ROOK_ID, other.id);
+    }
+    // The lantern draws a light right to his feet (beam.feet): one that has stopped in front of him comes onto his tile and is let go.
+    if (R.beam.feet > 0) {
+      const front = pt(me.pos.x + me.facing.x, me.pos.y + me.facing.y);
+      for (const id of [me.action.wisp, g.twin.get(ROOK_ID)]) {
+        const w = id === undefined ? undefined : g.wisps[id];
+        if (!w || g.away.has(w.id) || !same(w.pos, front) || w.target || g.slipsAt(ROOK_ID, w.pos)) continue;
+        w.pos = { ...me.pos };
+        this.letGo(w.id);
+      }
+    }
+  }
+
+  /** His pull lets go of one light; if it held two, the other is now the pull's own. */
+  private letGo(wisp: number) {
+    const g = this.game, me = this.rook(), other = g.twin.get(ROOK_ID);
+    if (other === wisp) return void g.twin.delete(ROOK_ID);
+    if (me.action.kind !== "staff" || me.action.wisp !== wisp) return;
+    g.twin.delete(ROOK_ID);
+    me.action = other === undefined ? { kind: "idle" } : { kind: "staff", wisp: other };
+    if (other === undefined) me.beam = null;
+  }
+
+  protected glassOut() {
+    this.rung = this.game.tick;
+    this.rook().action = { kind: "idle" };
+  }
+
+  protected ending() {
+    return !!this.end && this.game.tick - this.end.at >= RUN9.end.hold;
+  }
+
+  /** The picture holds on the lit brazier at the end. */
+  protected eye() {
+    return this.end ? this.brazier : this.rook().pos;
+  }
+
+  lanternView(): LanternView {
+    const g = this.game, R = RUN9, me = this.rook(), state = this.waterState(), tower = cityTile(P9.bellTower);
+    const left = this.waterLeft();
+    return {
+      face: { ...me.facing },
+      beam: this.end ? 0 : this.beam().length,
+      width: R.beam.width,
+      banks: this.banks(),
+      need: R.need,
+      ...(this.fed >= 0 ? { fed: this.fed } : {}),
+      flare: R.brazier.flare,
+      brazier: { ...this.brazier, r: +this.brazierPool().toFixed(2), lit: +this.lit().toFixed(3) },
+      water: { state, left, of: state === "recharging" ? R.water.recharge : R.water.hold, ...(this.first ? { first: this.first } : {}) },
+      tower: { ...tower, ...(this.rung >= 0 ? { rung: this.rung } : {}) },
+    };
+  }
+
+  protected extra(): Partial<CityView> {
+    const e = this.end;
+    return {
+      doors: [{ ...cityAt(CITY_PLACE.doors.warehouse.door), r: RUN9.door.pool }],
+      lantern: this.lanternView(),
+      ...(e ? { end: { at: e.at, part: "hold" as const, look: { ...this.brazier } } } : {}),
+    };
+  }
+
+  botView(): Run9BotView {
+    const g = this.game, me = this.rook(), state = this.waterState();
+    return {
+      run: 9,
+      tick: g.tick,
+      left: RUN9.glass - g.tick,
+      shard: this.shard,
+      warmth: this.warmth,
+      dark: !this.inLight(me.pos),
+      rook: { ...me.pos },
+      face: { ...me.facing },
+      beam: this.beam(),
+      banks: this.banks(),
+      need: RUN9.need,
+      water: { state, left: this.waterLeft() },
+      wisps: this.live().filter((w) => !g.board.inBankZone(w.pos)).map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, home: this.atSpot(w.id), held: w.holder !== null, lit: this.inBeam(w.pos) })),
+      shades: this.shades.filter((s) => !s.gone).map((s) => ({ x: s.x, y: s.y, on: s.on })),
+      brazier: { ...this.brazier },
+      aim: (to) => this.aim(to),
+      game: g,
+    };
+  }
+
+  private atSpot(wisp: number) {
+    const w = this.game.wisps[wisp], q = this.spotOf[wisp];
+    return !!w && !!q && same(w.pos, q);
+  }
+
+  protected standIn(v: Run9BotView) {
+    return standIn9(v);
+  }
+
+  /**
+   * "win": the brazier lit now. "lose": the bell now. "near": one light short, with a light on the yard's north tile for
+   * him to draw in. "water": he stands at the flooded alley's mouth, facing it, the lantern open and ready. "dark": his
+   * warmth down to one mark.
+   */
+  protected debugMore(cmd: string) {
+    if (!this.playing()) return;
+    const g = this.game;
+    if (cmd === "win") (g.scores[0] = RUN9.need), this.play();
+    else if (cmd === "lose") this.glassOut();
+    else if (cmd === "near") {
+      g.scores[0] = Math.max(this.banks(), RUN9.need - 1);
+      const w = this.live()[0], at = cityTile(P9.routes.north[0]!);
+      if (w) (w.pos = w.prev = { ...at }), (w.target = null);
+      this.place(ROOK_ID, [P9.routes.north[0]![0], P9.routes.north[0]![1] + RUN9.yardStep + 2]);
+      this.rook().facing = pt(0, -1);
+      this.clear();
+    } else if (cmd === "water") {
+      const bar = P9.bars["north-far"]!, from = cityTile(bar.from), over = cityTile(bar.barricade);
+      this.place(ROOK_ID, bar.from);
+      this.rook().facing = pt(over.x - from.x, over.y - from.y);
+      if (!this.shard) this.turnKey();
+      this.wetAt = -1;
+      this.readyAt = 0;
+      g.waterLight = null;
+      this.clear();
+    } else if (cmd === "dark") this.warmth = Math.min(this.warmth, 1);
+  }
+
+  /** The debug page has just stood him somewhere: a nightshade that is right there goes off to the dark (the next tick finds it a place). */
+  private clear() {
+    const me = this.rook().pos;
+    for (const s of this.shades) if (Math.hypot(s.x - me.x, s.y - me.y) <= RUN9.shades.back) (s.gone = true), (s.on = false);
+  }
+
+  protected frameMore() {
+    const f = this.rook().facing;
+    return { face: [f.x, f.y], banks: this.banks(), water: this.waterState() };
+  }
+
+  /** For tests and bots. */
+  get state() {
+    const me = this.rook();
+    return { ...this.base, banks: this.banks(), face: { ...me.facing }, beam: this.beam(), water: this.waterState(), first: this.first, rung: this.rung, fed: this.fed, spots: this.spotOf, brazier: this.brazier, brazierPool: this.brazierPool() };
+  }
+}
+
+/** The maps thread's letter at a board tile. */
+function letterAt(p: Pt) {
+  return CITY_MAP[p.y]?.[p.x] ?? "#";
+}

@@ -8,11 +8,14 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { StoryView } from "../engine/protocol.js";
-import { offspringModel } from "./offspring-dress.js";
+import { FIGHT_LOOK, gazeLens, offspringModel } from "./offspring-dress.js";
 
 type Wayside = NonNullable<StoryView["wayside"]>;
 
 /** The look's numbers (the build's): how dark the dark is, how soft its edge, and the sky's light from the start of the glass to its end. */
+/** Run 6's leap (RUN6.leap), as run 4's lunge: how high it goes at the top (tiles), and how far it sinks as it gathers (of its height). */
+export const LEAP_LOOK = { jump: 2, crouch: 0.22 };
+
 export const WAYSIDE_LOOK = {
   dark: { color: "#05060c", alpha: 0.86, soft: 1.2 },
   /** The scene's light: this share of the theme's at the start of the glass, and at its end. */
@@ -25,7 +28,7 @@ export const WAYSIDE_LOOK = {
   seat: { h: 0.5, r: 0.38, color: "#6d6457" },
 };
 
-const MAX_LIGHTS = 8;
+const MAX_LIGHTS = 16;
 const MAX_ZONES = 4;
 
 /** The dusk's state, one set for the whole scene: the dark plane reads it, and so does every material duskify() is given. */
@@ -110,12 +113,12 @@ export class WaysideFx {
   private lights = DUSK_LIGHTS;
   private zones = DUSK_ZONES;
   /** Run 6: the offspring (the fight's model from the yard's pack, or a placeholder until it is in), and the clip it plays. */
-  private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean } | null = null;
+  private it: { root: THREE.Group; mixer: THREE.AnimationMixer | null; acts: Map<string, THREE.AnimationAction>; now: string; from: { x: number; y: number; face: number }; to: { x: number; y: number; face: number }; seen: number; real: boolean; leapT0: number } | null = null;
   private last = 0;
   /** Run 6, v5: a burst of her sunlight where his strike tore its back. */
   private tear: THREE.Sprite | null = null;
   /** Run 6, v5: its eye's cone on the ground while the eye turns and its gaze holds (run 4's eye). */
-  private cone: { mesh: THREE.Mesh; key: string } | null = null;
+  private cone: { mesh: THREE.Mesh; lens: THREE.Mesh; key: string } | null = null;
 
   /** `land`: run 5, whose own materials take the dusk (duskify), so the flat plane is not drawn. */
   constructor(w: number, h: number, land = false) {
@@ -191,11 +194,27 @@ export class WaysideFx {
     while (df > Math.PI) df -= 2 * Math.PI;
     while (df < -Math.PI) df += 2 * Math.PI;
     it.root.visible = true;
-    it.root.position.set(W(it.from.x + (it.to.x - it.from.x) * k), 0, Z(it.from.y + (it.to.y - it.from.y) * k));
+    // Its leap (RUN6.leap): smooth along the line in an arc over its ticks, as run 4's; gathering, it sinks (run 4's crouch).
+    const lp = o.w.v5?.leap, ga = o.w.v5?.gather;
+    if (lp) {
+      const u = Math.max(0, Math.min(1, (o.tick - 1 + k - lp.t0) / lp.ticks));
+      it.root.position.set(W(lp.from.x + (lp.to.x - lp.from.x) * u), Math.sin(Math.PI * u) * LEAP_LOOK.jump, Z(lp.from.y + (lp.to.y - lp.from.y) * u));
+    } else it.root.position.set(W(it.from.x + (it.to.x - it.from.x) * k), 0, Z(it.from.y + (it.to.y - it.from.y) * k));
+    const sink = ga ? Math.max(0, Math.min(1, (o.tick - (ga.go - ga.of) + k) / ga.of)) : 0;
+    it.root.scale.set(1, 1 - LEAP_LOOK.crouch * sink, 1);
+    if (lp && lp.t0 !== it.leapT0 && it.acts.has("leap")) {
+      it.leapT0 = lp.t0;
+      const a = it.acts.get("leap")!;
+      a.timeScale = 1.8 / Math.max(0.6, lp.ticks * 0.6);
+      it.acts.get(it.now)?.fadeOut(0.1);
+      a.reset().setLoop(THREE.LoopOnce, 1).fadeIn(0.1).play();
+      a.clampWhenFinished = true;
+      it.now = "leap";
+    }
     // The model faces +Z; its heading is atan2(dy, dx) on the board (x east, y south).
     it.root.rotation.y = Math.PI / 2 - (it.from.face + df * k);
     const moving = Math.hypot(it.to.x - it.from.x, it.to.y - it.from.y) > 0.05;
-    const want = f.eating ? "feed" : moving ? "walk" : "idle";
+    const want = lp ? "leap" : f.eating ? "feed" : moving ? "walk" : "idle";
     if (it.mixer && want !== it.now) {
       const next = it.acts.get(want) ?? it.acts.get("idle");
       if (next) {
@@ -229,29 +248,53 @@ export class WaysideFx {
     this.tear.material.opacity = 1 - k;
   }
 
-  /** Its eye: a pale cone that firms up as the eye turns, then hot while its gaze holds. */
-  private stepCone(o: { w: Wayside; half: { w: number; h: number }; t: number }) {
+  /**
+   * Its eye: exactly where the catch can land (server stare(): within `cone` of its face from its centre, and no more than
+   * `r` past its edge, so under its body too; Ladi, 1 Dec 2:25 PM, "shade that area with the distortion"). A pale cone on
+   * the ground that firms up as the eye turns, then hot while its gaze holds, and run 4's warping lens over the same area,
+   * bending more the longer it looks.
+   */
+  private stepCone(o: { w: Wayside; half: { w: number; h: number }; t: number; time: number }) {
     const S = o.w.v5?.stare, f = o.w.it;
-    if (!S || !f) return void (this.cone && (this.cone.mesh.visible = false));
-    const size = f.size, key = `${S.cone}|${S.r}`;
+    if (!S || !f) {
+      if (this.cone) this.cone.mesh.visible = this.cone.lens.visible = false;
+      return;
+    }
+    const size = f.size, key = `${S.cone}|${S.r}|${size}`;
     if (!this.cone || this.cone.key !== key) {
-      if (this.cone) this.all.remove(this.cone.mesh);
-      const a = (S.cone * Math.PI) / 180, g = new THREE.RingGeometry(size / 2, size / 2 + S.r, 32, 1, -a, 2 * a);
+      if (this.cone) {
+        this.all.remove(this.cone.mesh, this.cone.lens);
+        this.cone.mesh.geometry.dispose();
+        this.cone.lens.geometry.dispose();
+      }
+      const a = (S.cone * Math.PI) / 180, g = new THREE.CircleGeometry(size / 2 + S.r, 32, -a, 2 * a);
       g.rotateX(-Math.PI / 2);
       const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#f3efe0", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
       mesh.renderOrder = 3;
-      this.all.add(mesh);
-      this.cone = { mesh, key };
+      const lens = gazeLens(0, size / 2 + S.r, S.cone);
+      lens.renderOrder = 5;
+      this.all.add(mesh, lens);
+      this.cone = { mesh, lens, key };
     }
-    const m = this.cone.mesh, mat = m.material as THREE.MeshBasicMaterial, it = this.it;
-    m.visible = true;
-    // Where the drawn body is now (it stands while it stares), turned its way: the ring's 0 is +x on the board, -z in the world.
-    const p = it?.root.position;
-    m.position.set(p ? p.x : f.x + 0.5 - o.half.w, 0.2, p ? p.z : f.y + 0.5 - o.half.h);
+    const { mesh: m, lens } = this.cone, mat = m.material as THREE.MeshBasicMaterial, it = this.it;
+    m.visible = lens.visible = true;
+    // Where the drawn body is now (it stands while it stares), turned its way: the cone's 0 is +x on the board, -z in the world.
+    const p = it?.root.position, x = p ? p.x : f.x + 0.5 - o.half.w, z = p ? p.z : f.y + 0.5 - o.half.h;
+    m.position.set(x, 0.2, z);
     m.rotation.y = -f.face;
-    const gaze = S.gaze !== undefined;
+    lens.position.set(x, 0, z);
+    lens.rotation.y = -f.face;
+    const gaze = S.gaze !== undefined, hold = S.hold ?? 0;
     mat.color.set(gaze ? "#ffd27a" : "#f3efe0");
-    mat.opacity = gaze ? 0.5 + 0.15 * Math.sin(o.t * Math.PI * 2) : 0.12 + 0.3 * (1 - S.left / Math.max(1, S.of));
+    // Light, so the lens's bend shows through it.
+    mat.opacity = gaze ? 0.24 + 0.08 * Math.sin(o.t * Math.PI * 2) : 0.06 + 0.14 * (1 - S.left / Math.max(1, S.of));
+    // How long it has looked, of the whole turn and hold (run 4's stepWarp): the bend and the shimmer grow with it.
+    const W = FIGHT_LOOK.warp, k = Math.min(1, (S.of - S.left + (gaze && hold ? hold - S.gaze! : 0) + Math.max(0, Math.min(1, o.t))) / (S.of + hold));
+    const lm = lens.material as THREE.MeshPhysicalMaterial;
+    lm.normalScale.setScalar(W.strength * k * k);
+    lm.normalMap!.offset.set(o.time * W.pull, o.time * 0.13);
+    lm.emissiveMap?.offset.copy(lm.normalMap!.offset);
+    lm.emissiveIntensity = W.shimmer * k;
   }
 
   private makeIt(size: number) {
@@ -263,7 +306,7 @@ export class WaysideFx {
     eye.position.set(0, 1.4, size * 0.45);
     root.add(body, eye);
     this.all.add(root);
-    const it = { root, mixer: null as THREE.AnimationMixer | null, acts: new Map<string, THREE.AnimationAction>(), now: "", from: { x: 0, y: 0, face: 0 }, to: { x: 0, y: 0, face: 0 }, seen: -1, real: false };
+    const it = { root, mixer: null as THREE.AnimationMixer | null, acts: new Map<string, THREE.AnimationAction>(), now: "", from: { x: 0, y: 0, face: 0 }, to: { x: 0, y: 0, face: 0 }, seen: -1, real: false, leapT0: -1 };
     void offspringModel().then((m) => {
       if (!m || !root.parent) return;
       const o = cloneSkinned(m.scene);
@@ -275,6 +318,24 @@ export class WaysideFx {
       it.real = true;
     });
     return it;
+  }
+
+  /**
+   * StoryView.dusk (the border run, the wreck city): dark over everything but these pools (board tiles; the board's
+   * half-size puts them in the world). Nothing else of the wayside fires is drawn.
+   */
+  stepPools(pools: readonly { x: number; y: number; r: number }[], half: { w: number; h: number }) {
+    const u = this.mat.uniforms;
+    u.uHalf!.value = -99;
+    u.uZoneMode!.value = 0;
+    this.lights.forEach((l, i) => {
+      const p = pools[i];
+      if (p) l.set(p.x + 0.5 - half.w, p.y + 0.5 - half.h, p.r);
+      else l.set(0, 0, -1);
+    });
+    if (this.it) this.it.root.visible = false;
+    if (this.cone) this.cone.mesh.visible = this.cone.lens.visible = false;
+    if (this.tear) this.tear.visible = false;
   }
 
   dispose() {

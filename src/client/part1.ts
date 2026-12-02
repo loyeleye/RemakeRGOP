@@ -17,14 +17,18 @@ export interface Piece {
   /** Part 2: the offspring fight, from run 3 or run 4 (client/part2.ts). */
   fight?: 3 | 4;
   walk?: number;
-  /** Part 2's camp walk (server/camp.ts), in place of a home-island walk. */
-  camp?: true;
+  /** Part 2's camp walk (server/camp.ts), in place of a home-island walk; "day": the day passing into dusk there (server/day.ts); "night2": the second night at the fire (server/night2.ts). */
+  camp?: true | "day" | "night2";
   /** Part 2's run 2, the crew's brazier (server/run2.ts). */
   run2?: true;
   /** Part 2's run 1, the dark run (server/run1.ts). */
   run1?: true;
   /** Part 2's wayside fires, runs 5 and 6 (server/wayside.ts). */
   wayside?: 5 | 6;
+  /** Part 2's border run, lighting the road with Fen (server/border.ts). */
+  border?: true | "walk";
+  /** Part 2's wreck city, runs 7 to 9 (server/city.ts). */
+  city?: 7 | 8 | 9;
   /** Part 2's first flashback, its trial (server/trial.ts). */
   trial?: true;
   /** A card: its heading and one line on what it will be, and how much of it is ruled. */
