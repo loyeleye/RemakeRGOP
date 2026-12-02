@@ -37,9 +37,9 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f2 | Brin | "Do I have to do the top one now?" | To nobody; nobody answers |
 | fb1-f2 | Third friend | "Now I've got to walk home in wet shoes." | Aggrieved |
 | fb1-f2 | Hesta | "So get in! Race you to the far side!" | She is already swimming |
-| fb1-f3 | Hesta | "If they call it this year, I'm going below. They'd have to tie me to the island." | Both girls humming; she breaks off to say it, eyes on nothing |
+| fb1-f3 | Hesta | "If they call it this year, I'm going below. They'd have to tie me to the island." | Both girls at work, side by side; she says it to her hands. No humming [L, 6:10 PM] |
 | fb1-f3 | The friend | "Careful, that one's still hot from..." | From behind, quick, cut off |
-| fb1-f3 | Hesta | "Ow!" | The friend takes the lamp from her and picks the tune back up; Hesta hums along, louder |
+| fb1-f3 | Hesta | "Ow!" | The friend takes the hot lamp from her and puts a trimmed one in her hands; they go on working |
 | fb1-f5 | The caller | "Dawn goes below before the new moon! Three of this year's trainees go with them!" | Called out over the crowd |
 | fb1-f5 | A woman beside her | "Your sister will be going, then." | Kindly |
 | fb1-f5 | Hesta | "At the front! And I'm going right behind her. Where do I put my name?" | Proud of her sister, loud |
@@ -203,4 +203,11 @@ Aimed only at the complaint three readers share: she is all volume, and the bank
    straight?" It carries the nerves and her sister into the hall without a boast.
 6. Night: "I'll be fine." without the shout.
 Comebacks would be two: "I know." and the friend's answer. 41 lines.
+
+## 1 Dec 6:10 PM: no humming [L]
+"We can't really pull off humming in the flashback scene." The two girls no longer hum at the lamps. The scene
+ends on the friend swapping the hot lamp for a trimmed one. [D, mine] The common tune can still be in the scene
+as music: the score's one instrument plays it under the lamps, so the tune Lumi hums and the crew sing is still
+planted in Hesta's past without a voice having to carry it. For the build and whoever scores it to say if that is
+possible.
 
