@@ -282,7 +282,8 @@ placeholders included [L]. Model [OPEN]. No approved lines.
 **1. Identity.** Hesta's student, leader of the order below; born in the sky [Bible, name L]. Motivation: to serve
 her, out of love. Hides nothing; "He believes all of it." [Bible]
 **2. Visual anchors** [Cast]. Tall Pacific Islander man of about 55, an open and kind face, cropped grey hair,
-clean shaven; matte black, a short black cape, a grey metal mask with a spiral sun symbol, carried in his left hand at his side, never worn [hand D].
+clean shaven; matte black, a short black cape, a grey metal mask with a spiral sun symbol: worn in public, taken off to talk to Rook and then held in his
+left hand at his side [hand D].
 **3. Voice.** Warm and welcoming. Destiny talk is his alone and must not leak to his people. Never lies, so
 Solenne finds no lie in him. Real lines [Bible]: "Granny Hesta speaks so fondly of you and Lumi." / "She'll be so
 happy to see you."
@@ -319,7 +320,8 @@ expedition [L]. Element: earth only. "Unlike Hesta, the sister only has the eart
 buttons, a saffron sash, a brass lamp badge [L]. On the expedition she carries a staff with a green gem, the sign
 of her earth power [L, 1 Dec 5:24 PM]. "In the first flashback she carries nothing" [L, 5:25 PM], and that
 includes the muster. So the staff is seen only once the expedition is below (the second flashback and the Arc 3
-cold open). Right hand, upright [D]. The staff's wood, height and the gem's cut are not designed yet (cast thread).
+cold open). Design A, picked by Ladi 5:28 PM: dark walnut, the top a cage of carved roots gripping a raw green
+crystal cluster; upright in her right hand [Cast, lf-hesta-sister-staff; the drawn look is not yet reviewed].
 **3. Voice.** Practical and fond; hides pride behind duty. Model [OPEN]. Real line: "Stay alive, Hesta. For me." [L]
 **5. Forbids.** Never judges Hesta; never says "stop" or "enough" [L]. Her death is not shown before Arc 3. She
 never uses fire or any element but earth [L].
@@ -378,20 +380,20 @@ Claude's proposal.
 | Solenne | the stolen order, Part 3 hook | held up in her gloved right hand | "holds up" L; hand D |
 | Solenne at 16 | nothing | | Cast |
 | Fen | nothing | hands empty; in the optional lesson, Rook's staff in both hands, wrongly, until Rook moves them | "carries nothing" Cast, approved; the lesson D |
-| The Fixer, Parts 2 and 3 | nothing | hands empty; ribbons hidden under the right sleeve | Cast |
+| The Fixer, Parts 2 and 3 | nothing | right cuff buttoned and his right hand kept behind his back (that is how the ribbons stay hidden); left hand empty | Cast, per the cast thread's check of lf-fixer, 1 Dec |
 | The Fixer, Arc 4 | small dark unlit lantern | left hand; right forearm bare and wound with ribbons | Cast, picked |
-| Corvin | grey metal mask | left hand, at his side, so the right is free for the welcome | "carries" Cast; hand D |
+| Corvin | grey metal mask | worn in public; taken off to talk to Rook, and then in his left hand at his side so the right is free for the welcome | "Masked in public, unmasked to talk to Rook" Cast (lf-corvin); hand D |
 | Hush | nothing | He never carries Rook's lost lantern: "He hands it to the order as soon as he retrieves it." No still or sprite shows it on him. The order holds it after that. | L, 1 Dec 5:23 PM |
 | Outrider | Lumi's lantern, Part 2 | tossed and caught in his right hand; hung from his bandolier when his hands are busy | "tosses" L; hand and bandolier D |
-| The sister | green gem staff, on the expedition below | right hand, upright; nothing in her hands anywhere in the first flashback, the muster included | staff, gem and "carries nothing" in flashback 1: L, 1 Dec 5:24 and 5:25 PM; hand D; not yet on her sheet |
+| The sister | green gem staff, on the expedition below | right hand, upright: dark walnut, about a head taller than she is, the top a cage of carved roots gripping a raw green crystal cluster, a brown leather grip wrap (design A). Nothing in her hands anywhere in the first flashback, the muster included | staff, gem and "carries nothing" in flashback 1: L, 1 Dec 5:24 and 5:25 PM; design A picked by Ladi 5:28 PM; Cast (lf-hesta-sister-staff, drawn, look not yet reviewed) |
 | Zohra | tool pouch | on her belt; hands empty; the shuttered lantern held out open in both hands when she gives it | pouch Cast; the giving A |
 | The niece | a small square pane of glass and a cloth | pane in the left hand, cloth in the right | things Cast, approved; hands D |
 | Cook | big iron ladle, always | right hand | "always holds" Cast; hand D |
 | Lamp hand | dented tin oil can | right hand | Cast, approved |
 | Gate one | coil of rope with a slip knot; iron key ring | rope over the left shoulder; keys at his belt | Cast, approved |
 | Lantern man | other people's small brass lanterns | hanging from his belt; hands free | Cast, approved |
-| Kes | forked storm staff | right hand | Cast |
-| Moth | tall lamplighter's pole with a hook | right hand, upright | pole Cast; hand D |
+| Kes | forked storm staff | right hand, only in scenes where she pulls wisps (lf-kes-staff); otherwise empty-handed (lf-kes) | Cast |
+| Moth | tall lamplighter's pole with a hook | right hand, upright (her sheet also shows a brass bell on the pole, a known mismatch; the hook is what counts) | pole Cast; hand D |
 | Wick | short pole with a wire basket | right hand | pole Cast; hand D |
 | Nell | small brass lantern | left hand, by its ring | lantern Cast; hand D |
 | Sefa | short practice pole with a curled hook | right hand | pole Cast; hand D |
