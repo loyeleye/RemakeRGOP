@@ -1529,6 +1529,8 @@ export class World {
   private rim: THREE.LineSegments | null = null;
   private reach: THREE.LineLoop;
   private walkMark: THREE.Mesh;
+  /** The camp walk: his place by the fire, a gold ring on the ground with a pointer bobbing over it (Ladi, 2 Dec). */
+  private seatMark: THREE.Group;
   private brazierSlot = new THREE.Group();
   private propSlots: { kind: PropKind; group: THREE.Group; seed: number }[] = [];
   private low: boolean;
@@ -1612,6 +1614,18 @@ export class World {
     );
     this.walkMark.rotation.x = -Math.PI / 2;
     this.scene.add(this.walkMark);
+    this.seatMark = new THREE.Group();
+    const seatMat = new THREE.MeshBasicMaterial({ color: "#ffd27a", transparent: true, opacity: 0.9, depthWrite: false, depthTest: false });
+    const seatRing = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.52, 40), seatMat);
+    seatRing.rotation.x = -Math.PI / 2;
+    seatRing.position.y = 0.06;
+    const seatTip = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), seatMat);
+    seatTip.rotation.x = Math.PI;
+    seatTip.name = "tip";
+    for (const m of [seatRing, seatTip]) m.renderOrder = 20;
+    this.seatMark.add(seatRing, seatTip);
+    this.seatMark.visible = false;
+    this.scene.add(this.seatMark);
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, cam.three));
@@ -5012,6 +5026,15 @@ export class World {
     } else {
       this.reach.visible = false;
       this.walkMark.visible = false;
+    }
+    const seat = st.camp?.seat;
+    this.seatMark.visible = !!seat;
+    if (seat) {
+      this.seatMark.position.set(this.worldX(b, seat.x), 0, this.worldZ(b, seat.y));
+      this.seatMark.children[0]!.scale.setScalar(1 + Math.sin(time * 4) * 0.12);
+      const tip = this.seatMark.getObjectByName("tip")!;
+      tip.position.y = 1.9 + Math.sin(time * 4) * 0.15;
+      tip.rotation.y = time * 1.5;
     }
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);

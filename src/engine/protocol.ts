@@ -347,7 +347,7 @@ export interface StoryView {
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
   trial?: { filled: number; rows: number[]; her: number; need: number; left: number; of: number; turned: number; bell?: number; turning?: true; done?: true };
   run2?: { filled: number; of: number; warm: number; fizz?: { tick: number; x: number; y: number }; looks?: { id: number; x: number; y: number }[]; end?: { at: number; lines?: number; lit?: number; held?: number; done?: true }; /** Its two scenes on the board (engine/run2-scene.ts): the walk in before it, and the offspring's coming after it. */ scene?: import("./run2-scene.js").Run2SceneView };
-  camp?: { goal?: string; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
+  camp?: { goal?: string; /** His place by the fire, while the goal sends him there: the ground is marked. */ seat?: { x: number; y: number }; /** The question at his place, before he sits. */ ask?: { text: string; choices: string[]; no: string }; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
     /** How far Rook stands from the cook's fire and the nearest nightshade (tiles), for the loops. */
     hear?: { fire: number; shade: number };
     /** The tick of the last tap that doesn't add up, for the music. */

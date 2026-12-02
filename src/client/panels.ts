@@ -4,6 +4,7 @@
 // room is told at once that it was seen. Until a picture is drawn, its card says what it shows.
 
 import { NIGHT2 } from "../engine/night2.js";
+import { CAMP, CREW } from "../engine/camp.js";
 import { RUN1 } from "../engine/run1.js";
 import { PANELS, type PanelSet, type PanelsId } from "../engine/panels.js";
 
@@ -69,10 +70,12 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
  * room is not paused and taps pass through. Lines one after another on the same strip keep it up. Keyed by speaker and
  * exact words; the strips are the cutscene thread's drafts for Ladi's review (story/<slot>.webp, 1536 by 512).
  */
-export const WIDE = { on: 1, fade: 0.35, gap: 0.9 };
+export const WIDE = { on: 1, fade: 0.35, gap: 1.7 };
 export function wideSlot(who: string, text: string): string | null {
   if (!WIDE.on) return null;
   if (who === "Outrider" && text === RUN1.end.lines[1]) return "p2-wide-eat-v1";
+  // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his line and Rook's thought (Ladi, 2 Dec).
+  if (CAMP.says.lantern!.first.some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
   if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";
   if (NIGHT2.ask.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-ask-v1";
   return null;
