@@ -354,6 +354,10 @@ export interface StoryView {
     squeeze?: number;
     /** A pose somebody holds while they stand (the boy asleep by the cart: the cast's sitting clip). */
     acts?: { id: number; act: string }[];
+    /** The walk in: he is being walked up the road and through the gate, and has no controls yet. */
+    entering?: true;
+    /** A picture held over the walk (the lantern in the lantern man's hand): which, the tick it came up, and for how long (s). */
+    still?: { slot: string; tick: number; hold: number };
     /**
      * The day passing into dusk (server/day.ts): by day until `dusk`, the tick the light began to drop; `lit` are the
      * camp's lamps lit so far (their places in CAMP_LIGHTS), `by` who lights them, and `spark` the newest one lit.

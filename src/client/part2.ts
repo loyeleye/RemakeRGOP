@@ -28,10 +28,13 @@ export const PART2: Piece[] = [
   { id: "1", name: "Run 1, the dark run", kind: "run", run1: true },
   // Pictures B1 (v2), B2 (v2), B3, locked by Ladi. Outrider's two lines are draft, so none is shown.
   { id: "1e", name: "The lamps find him", kind: "card", scene: "held", card: { heading: "The lamps find him", summary: "Lamps come through the gap toward his light. Outrider looks up at the net, not at him, then comes down with the grin.", ruled: "Part ruled: that somebody says the rope is new is Ladi's. Outrider's lines are draft and not in yet. The three pictures are unlocked for a second review (Ladi, 30 Nov)." } },
-  // The first night at the fire (the shot list's 1 to 6, story/part2-yard-shot-list.md): camp C1, C2 (v2), C6, yard 4 and 5, camp C3, all locked by Ladi. The lines are draft, so none is shown.
-  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "A bowl put into his hands before anyone asks anything; five of them talking at once; the lantern man handling Lumi's lantern like a thing found on a road. Rook's eyes stay on it while he eats. He looks up at the black where the sky should be, and asks; Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
   // The camp walk (server/camp.ts): the maps thread's warm camp, the gameplay thread's brief, the story thread's lines (drafts marked).
+  // The maps thread's plan 2 (approved by Ladi, 1 Dec): the walk comes first. He comes in at the gate with the crew, the bowl and the lantern are taps
+  // (the lantern picture, C6, is held over the walk at the lantern man), and sitting at his place apart ends it into night 1's one picture.
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
+  // The first night at the fire (the shot list's 1 to 6, story/part2-yard-shot-list.md): camp C1, C2 (v2), C6, yard 4 and 5, camp C3, all locked by Ladi. The lines are draft, so none is shown.
+  // After the camp walk now, with yard 5 alone (he looks up at the black and asks; the lift lines over it). The summary is the old card's.
+  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "A bowl put into his hands before anyone asks anything; five of them talking at once; the lantern man handling Lumi's lantern like a thing found on a road. Rook's eyes stay on it while he eats. He looks up at the black where the sky should be, and asks; Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
   // Ladi's order (1 Dec, 4:29 PM, on the story thread's card: "Lamp run, then night 2, then run 2"): after night 1 a day passes into dusk
   // at the camp and Outrider gives the first ask at the gate (server/day.ts; the story thread's draft, lines marked); then the lamp run
   // with the boy down the border road (server/border.ts; the gameplay thread's design, lines draft); then back to camp for night 2.
@@ -140,7 +143,7 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       // C6 (the lantern in a stranger's hand) and yard 5 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). C1, C2, yard 4 and C3 go to the
       // camp map; Outrider's answer and Rook's thought play over yard 5 until then.
-      { slot: "part2-c6-v1", hold: 3 },
+      // C6 is held over the camp walk now, at the first tap on the lantern man (CAMP.still; the maps thread's plan 2).
       // The way up (story/part2-yard-lines-draft.md section 1, all DRAFT; that the crew tell him, and that the lift is not for
       // everyday folk and cannot be paid for, is Ladi's). In on Ladi's "Drafts too, as placeholders" (30 Nov).
       {

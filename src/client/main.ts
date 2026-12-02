@@ -1389,7 +1389,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.ship) shipSound(st.ship);
   else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"), slipWatch(st.fight));
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
-  else if (st.camp) campSfx(st.camp), st.camp.day ? void 0 : campMusic(st.camp);
+  else if (st.camp) campSfx(st.camp), st.camp.day ? void 0 : campMusic(st.camp), campStill(st.camp.still);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
@@ -2800,6 +2800,33 @@ function slipWatch(f: NonNullable<StoryView["fight"]>) {
     link?.send({ t: "fight", slipDone: true });
     window.setTimeout(() => ((slipUp = false), el.remove()), 250);
   }, t * 1000);
+}
+
+/**
+ * The camp walk's one picture (CAMP.still; the maps thread's plan 2, approved by Ladi, 1 Dec: "still c6 plays here"): the
+ * lantern in the lantern man's hand, held over the walk for its seconds, with no lines, once each time the room shows it.
+ */
+const STILL_FADE = 0.5;
+let stillKey = "";
+function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
+  if (!s) return void (stillKey = "");
+  const key = `${s.slot}~${s.tick}`;
+  if (key === stillKey) return;
+  stillKey = key;
+  const el = document.createElement("div");
+  el.id = "gap-scene";
+  el.className = "morning slip";
+  el.style.transitionDuration = `${STILL_FADE}s`;
+  el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>Picture unlocked for a second review (Ladi, 30 Nov)</span></div>`;
+  const pic = storyCard(s.slot, "pic");
+  pic.style.transitionDuration = `${STILL_FADE}s`;
+  el.prepend(pic);
+  document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pic.classList.add("on"))));
+  window.setTimeout(() => {
+    el.classList.remove("on");
+    window.setTimeout(() => el.remove(), STILL_FADE * 1000);
+  }, s.hold * 1000);
 }
 
 /**
