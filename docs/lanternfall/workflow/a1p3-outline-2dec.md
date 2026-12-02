@@ -122,7 +122,10 @@ What the player should feel comes first, because Ladi's order is emotion, then g
 ### 6. Ash (run 6, then a walk)
 - Offspring in the ordinary quarter swallow its safe-lights one by one, on screen; people flee or shut their doors
   [ruling 1]; nightshades at the edges. The lift rises, lit, with the children who did not get out [Bible].
-- **Run 6, Safe-lights, is for:** grief and stubbornness. What he keeps alight stays lit in the last picture.
+- **Run 6, Safe-lights, is for:** grief and stubbornness, and Rook putting right with his own hands what her light
+  did: he lures them out of the quarter himself [L, 2 Dec] while keeping what braziers he can alight. What he
+  keeps stays lit in the last picture. He is never carried by the plot here.
+- Ladi also ruled that run 3 stays its own run [L, 2 Dec, via gameplay].
 - The walk: he carries a child to a door that opens a crack. Solenne walks through and keeps walking. No lines.
 - Last image: the lift's light going up into the cloud, the quarter dark under it.
 
@@ -151,10 +154,11 @@ the house as a walk; nightshades on Rook only (my lean, not ruled).
 
 ## Open, for Ladi (none of these should block a redraft)
 1. Moving the knot from the end of beat 1 to the end of beat 2 [D, new today].
-2. **What ends the outbreak?** CARDED TO LADI BY THE GAMEPLAY THREAD, 2 Dec 4:20 AM (it recommends "the lift's
-   clock ends it; they drift back after"). Not to be asked twice. My lean [D]: once the quarter is dark and her light is shut, the beacon is the
-   brightest thing again and they go back to it. The quarter is safe because it is dark. It changes what saving a
-   brazier means in run 6, so gameplay should know before tuning it.
+2. **What ends the outbreak: RULED** [L, 2 Dec about 4:35 AM, on the gameplay thread's card]: "He has to lure them
+   out." My lean (they go back once the quarter is dark) is withdrawn. In run 6 Rook leads each offspring out
+   through a breach in the wall to where the beacon's glow reaches the ground, shuts his lantern, and it walks home
+   to the beacon; the lift rises as the last one goes (gameplay v5, with Ladi's sight rule: an offspring sees a
+   light only where it falls).
 3. Is the beacon in beat 2 the one her flare outshines? My lean [D]: yes, the same one, so the player has stood in
    that gathering.
 4. Carried from 1 Dec: open questions 9 (the creed at the lift), 11 (the order read on screen), 12 (unnamed
