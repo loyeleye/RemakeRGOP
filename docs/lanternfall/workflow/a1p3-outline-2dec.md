@@ -86,8 +86,14 @@ What the player should feel comes first, because Ladi's order is emotion, then g
   to the lift, hands out flat, with the creed's last line [D; open question 9].
 - Her temper, first time [Bible; staging D]: one step toward the family, stopped; she pulls him on too hard.
 - Rook counts the guards at the lift's foot. One thought: "Where does the lift take her?" [D]
-- The ward lesson [gameplay D, placed by me]: in the poor quarter at the walls' edge, a hidden child slips her hood,
-  a ward lamp turns, her mother covers her. Rook walks under the same lamps and turns none.
+- The ward lesson [gameplay D, v5]: in the poor quarter at the walls' edge a peddler opens a lit lamp under a ward;
+  the ward turns and two guards come for him. Rook walks under the same wards with his lantern shut and turns
+  none. (v3 used a hidden child's slipped hood; gameplay moved how children are found to run 5, where Ladi's
+  follower ruling makes it the play.)
+- One sight to keep the cage planted [D, 4:45 AM]: in the same quarter a small hooded child at a doorway is drawn
+  inside as the guards pass, and a shutter closes. No ward, no flare, no line. Zohra's hooded niece in Part 2 is
+  the first such sight; this is the second.
+- His lantern stays on his hip through the gate, shut, hands tied; the unit takes it in beat 4.
 - **Wards call guards** [D]. They sense light in use and bring the unit's men. They do not call offspring.
 
 ### 4. Sold
@@ -103,7 +109,10 @@ What the player should feel comes first, because Ladi's order is emotion, then g
   player walked through in beat 2 turns toward the walls and comes. The player must see that turn, as a picture or
   on the map, before the first one is in the room. The ward's flare brings men, not offspring.
 - **Run 4, Pinned, is for:** claustrophobia; the children are his to keep. He takes his lantern off the cage.
-- **Run 5, His call, is for:** desperation, and his first time leading her. She is spent; he picks her spot.
+- **Run 5, His call, is for:** desperation, and his first time leading her. She keeps her light all but shut
+  after the flare, by choice, because more of it brings more of the gathering to this street; so her holds are
+  short and he picks her spot. (Changed 4:45 AM from "she is spent": no vulnerability until Arc 3 [L]. On the
+  board it shows only as her hold's circle closing faster, never on her body or in a line.)
   The main unit's guards from the lift's foot sweep the street; each sweep that reaches the doorway takes a child,
   and that number rides the lift in beat 6 [D]. Most get out; the rest go up [Q11, decided].
 - After run 5: "I came back for my light. You were next to it." [Bible]. She looks at the shard through the open
@@ -142,7 +151,8 @@ the house as a walk; nightshades on Rook only (my lean, not ruled).
 
 ## Open, for Ladi (none of these should block a redraft)
 1. Moving the knot from the end of beat 1 to the end of beat 2 [D, new today].
-2. **What ends the outbreak?** My lean [D]: once the quarter is dark and her light is shut, the beacon is the
+2. **What ends the outbreak?** CARDED TO LADI BY THE GAMEPLAY THREAD, 2 Dec 4:20 AM (it recommends "the lift's
+   clock ends it; they drift back after"). Not to be asked twice. My lean [D]: once the quarter is dark and her light is shut, the beacon is the
    brightest thing again and they go back to it. The quarter is safe because it is dark. It changes what saving a
    brazier means in run 6, so gameplay should know before tuning it.
 3. Is the beacon in beat 2 the one her flare outshines? My lean [D]: yes, the same one, so the player has stood in
