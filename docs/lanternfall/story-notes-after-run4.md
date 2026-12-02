@@ -269,3 +269,5 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
 - 5:59 PM [L]: "Maybe just let the friend answer in that scene instead". The friend now has two lines in the first
   flashback (this replaces the 5:51 PM card pick of one). Hesta's lamp joke is back; the friend answers "Badly. All
   right." [D wording].
+- 6:01 PM [L]: "Maybe the friend should say something snarky? Or is that against her character bible entry?" Not
+  against a ruling. Her night answer is now "So, the way you do them." [D wording].
