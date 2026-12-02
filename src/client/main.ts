@@ -3108,7 +3108,7 @@ function pastScene(p: Piece) {
   const at = (sec: number, f: () => void) => timers.push(window.setTimeout(f, sec * 1000));
   const here = () => chainAt === chainIdx(p.id);
   const caption = el.querySelector<HTMLElement>(".creed")!;
-  requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), F.pictures[0]!.dark || pics[0]!.classList.add("on"))));
   // Its voiced lines and its sounds fetched now, so each is ready when it comes.
   for (const m of F.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
   fbSfxLoad();
@@ -3119,7 +3119,7 @@ function pastScene(p: Piece) {
       if (m.cut) for (const x of [pics[i - 1]!, pics[i]!]) x.style.transition = "none";
       else for (const x of [pics[i - 1]!, pics[i]!]) x.style.transitionDuration = `${m.fade ?? F.fade}s`;
       pics[i - 1]!.classList.remove("on");
-      pics[i]!.classList.add("on");
+      if (!m.dark) pics[i]!.classList.add("on");
     };
     const from = i > 0 ? t : 0;
     if (i > 0) at(t, swap);

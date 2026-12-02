@@ -341,6 +341,8 @@ export interface Past {
     hold: number;
     lead?: number;
     cut?: true;
+    /** No picture: its lines are heard over black. */
+    dark?: true;
     /** Its own cross-fade in (s), in place of the scene's. */
     fade?: number;
     bed?: FbSound;
@@ -401,14 +403,25 @@ export const PASTS: Record<string, Past> = {
     raw: [
       // The match cut (the brief's 12:55 AM note): the girl in Rook's exact pose and place in the frame of his fall.
       // Her friends on the bank, off screen, a beat before.
+      // The two on the bank speak before she jumps, so they are heard over black and F1a comes in on her own line (the
+      // story thread's check of the lines against the stills, 2 Dec).
+      {
+        slot: "",
+        dark: true,
+        lines: [e("Trainee", "If she goes off the top one, do we all have to?", { len: 2.6 }), e("Trainee Four", "She's taken her shoes off.", { len: 1.5 })],
+        lead: 0.4,
+        hold: 0,
+        words: "Black: the bank, heard before the jump.",
+        old: [d("Trainee", "She's not going to.", { len: 1.3 }), d("Trainee Four", "She's going to.", { len: 1.2 })],
+      },
       {
         slot: "fb1-f1a",
-        lines: [e("Trainee", "If she goes off the top one, do we all have to?", { len: 2.6 }), e("Trainee Four", "She's taken her shoes off.", { len: 1.5 }), e("The girl", "It's deep! Probably!", { len: 1.6 })],
+        lines: [e("The girl", "It's deep! Probably!", { len: 1.6 })],
         drift: "still",
-        lead: 0.4,
+        fade: 0.3,
         hold: 0.2,
         words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning.",
-        old: [d("Trainee", "She's not going to.", { len: 1.3 }), d("Trainee Four", "She's going to.", { len: 1.2 }), d("The girl", "Clear the water!", { len: 1.5 })],
+        old: [d("The girl", "Clear the water!", { len: 1.5 })],
       },
       // The splash on the jump, the bank cheering after it. A quick cross-fade in, so the jump reads as one move (Ladi, by
       // the cutscene thread, 30 Nov: natural, not a slow drift).
@@ -499,14 +512,16 @@ export const PASTS: Record<string, Past> = {
         lines: [
           // The friend is on the bench beside her and has no line here (Ladi, 30 Nov).
           e("The girl", "Is my collar straight?"),
-          e("Trainee Four", "Even the old one with the stick has come down, and he never comes down."),
+          // "beard" for "stick" (the story thread, 2 Dec: F5c shows a bearded elder and no stick); a caption until a new take.
+          e("Trainee Four", "Even the old one with the beard has come down, and he never comes down."),
           e("Trainee", "I was sick on the court. Do they take marks off for that?"),
           d("An examiner", "Trainee Eight."),
         ],
         // The crowd inside, heard through the walls behind the five on screen (the gameplay thread's e9fadee).
         bed: "hall-crowd-behind",
         lead: 0.4,
-        hold: 1,
+        // She is seated when her number is called, so F5c comes on the end of that line with no hold (the story thread, 2 Dec).
+        hold: 0,
         words: "Outside the training hall: the girl and her friend on the bench, two trainees chatting by them. The examiner in the doorway calls her number.",
         old: [
           d("Trainee", "Is it true they've all come down for this one?"),
