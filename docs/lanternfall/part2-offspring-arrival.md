@@ -66,7 +66,90 @@ asked of the cutscene thread; the others exist.
      lamp!"
    - Rook: "No! Give that here!"
 
-**2-3b, Solenne arrives** (reworked 4:52 AM)
+**2-3b, Solenne arrives: THE OTHER MONSTER** (third version, 5:30 AM, all [D] until Ladi judges it)
+
+Ladi, 2 Dec 5:15 AM [L]: "Overall, the emotion is wrong. You have the whole scene explaining, like she is the cop
+coming in to save them and that now that she is here, you want to go ahead and clear up all the misconceptions
+about her. That is not the goal of her entrance. The emotion we want to feel about Solenne is that she is the other
+monster. And to beat a monster you need another monster. That is how the crew feel about her and the audience and
+Rook should be on the fence of whether or not to believe that depiction of her. Think about how other shows have
+done this. With overt displays of power. Flashy, quick, almost effortless. Like when the MCU introduced the Hulk
+or Scarlet Witch. Or other popular shows when the anti-hero shows up. The emotion we got when Hesta crashed in
+like a comet. We don't want Solenne to copy Hesta but her entrance should be similar because she is the strongest
+character in this scene right now, offspring included."
+
+Ladi, 5:17 AM [L]: "To be clear, I don't want Solenne coming in like a comet. Her walking in is fine but she needs
+show strength. Think of shows, anime and other games where a strong character enters the scene and completely
+changes the balance. My comparison of this is almost like Gojo Satoru in JJK, but not quiet as overpowered (she has
+her weaknesses but she's lived 100 years so she is very adept at covering those weaknesses)".
+
+Feeling, in order: the lowest point; one set of unhurried footsteps; awe at how little it costs her; then dread,
+because nobody cheers. Hesta's comet ended on "Granny!". This ends on silence and a crew hiding from the person
+who saved them. The player and Rook are left not knowing which she is.
+
+The one idea [D]: she walks in and never breaks stride. Everything else in the yard has to get out of the way of
+that walk, the monster included. Her bare hand is the only thing that changes: it opens and the yard is noon, it
+closes and it is night again. About twelve seconds, one whispered line, none of hers. It is the showy end of what
+is already ruled: she holds the sun's light [L], she can hold an offspring's eye (R4), and a glove coming off
+means she is about to use it [bible]. Nothing is explained: the crew said what they think of her on night 2 ("You
+remember what she did to the other group that disobeyed her..." [L, FINAL]).
+
+7. The lowest point. Picture yard-18: the black hand closing over Lumi's lantern in the grass. The noise of the
+   yard thins out until one thing is left: footsteps, at a walk.
+8. The crew break for the gate. Picture yard-19b (v3): she is coming up the road at that walk, seen from behind,
+   and the cook and the lamp hand are running straight at her. Picture yard-19c (v3): they go by on either side.
+   She does not slow, step aside or turn her head.
+9. Map. She walks in through the gate and straight down the middle of the yard, toward the offspring and not
+   round it, at the same pace. The crew inside see her and flatten against the walls.
+   - Outrider, whispering, the man who was shouting a moment ago: "It's her. Down, lads. Down, and not a word."
+10. Still walking, she takes one glove off. Strip I (v2): the bare hand, the light. On the map every shadow in the
+    yard swings and stretches, as if the sun had come up in one second at midnight. Strip K (v2): Rook's
+    terrified face goes white from one side. Strip J: the eye, which did not turn for five people with hooks,
+    snaps round, the pupil a point. It drops the lantern and charges her, fast, for the first time tonight.
+11. NEW picture, wide, "the stop": side on and low. The thing at full charge with every limb off the ground,
+    stopped dead against one small open palm. She is a hooded figure a tenth of its size and she is in the middle
+    of a step: one foot forward, elbow bent, not braced. Dust, embers and the crew's lamps are blown back past
+    her; her cloak and red hair stream behind her. Her face is in the hood's shadow.
+12. Map. She keeps walking. It goes backward in front of her palm at her walking pace, the whole length of the
+    yard, its claws ploughing four furrows in the dirt. NEW picture, wide, "the walk": the small figure walking
+    with one arm out, the huge thing bent back before her hand, the furrows behind it, the crew pressed to the
+    walls on both sides as she goes by. Strip H as she passes Outrider.
+13. At the wall it climbed in by she turns her hand over, once. Map: it goes back through the wall and the wall
+    comes down on it. The screen shakes once. Her hand closes and the yard is black again, embers only.
+14. NEW picture, "her": the first picture that is OF her. Low angle, close. She is pulling the glove back on,
+    finger by finger, and she has already turned toward the wagons. She has not stopped walking. Hood up, the
+    face in shadow down to the mouth, which shows nothing. Behind her the fallen wall, smoking.
+15. Map. Nobody cheers. The crew hide from her and watch [L]. She has not looked at any of them, or at Rook, or
+    at the lantern in the grass. At the wagons the boy backs against a wheel. She holds out a gloved hand and
+    waits one beat. He does not take it. She lifts him anyway. Behind her the heap of stones moves, and the eye
+    opens on her. Run 3 begins.
+
+Her weaknesses, covered [D; nothing on screen says any of this]: her light costs her memory, a flare draws
+offspring, and she is running out [L, bible]. So her hand is bare for a few seconds and no longer, and the glove
+is going back on before the wall has finished falling. She does not finish the thing, and walks off as if it were
+not worth finishing. To the crew that is contempt. It is thrift, by someone with a hundred years' practice at
+making thrift look like contempt. Run 3 is the same cover: she has what she came for in her arms, and somebody
+else can keep the thing busy.
+
+On the fence [D]: toward "monster": how little it costs her, the blast that knocks the crew flat as well, the
+hidden face, the boy flinching, nobody cheering, the thing getting up unhurt as if she had only moved it out of
+her way. Toward "maybe not": she offers the boy her hand first, and it is the gloved one. Neither is commented on.
+
+Not Hesta's comet: Hesta fell out of the sky, knelt in a crater and was Granny again in one line. Solenne walks
+in on a road, never kneels or hurries, says nothing, and is nobody's Granny afterwards.
+
+For gameplay and the build, flagged and not ruled: (a) the walk-in on the map stays, at walking pace; what is new
+is what happens round it; (b) pushing the offspring by its held eye is a scripted moment, not a new rule of play;
+(c) run 3 follows as before, since force does not kill it and she now has the boy in her arms; (d) the wall
+coming down turns the yard to its ruin state here; (e) the cart smash can go, or become the crew's lamps going
+over in the blast.
+
+Lines in 2-3b: one, Outrider's. Her first line in the game is back at the shard throw [L].
+
+Pictures: reused yard-18, 19b v3, 19c v3, I v2, K v2, J, H. New: the stop, the walk, her. Not used: 19a, 19d,
+and yard-20 (kept for run 3's hold).
+
+**SECOND VERSION, kept only as a record of what missed** (reworked 4:52 AM)
 
 **REJECTED by Ladi, 2 Dec 5:09 AM: "My honest take is that this misses the mark completely".** Beats 7 to 10
 below are kept only as the record of what missed. Do not build or voice them. Build and cutscene threads told to
@@ -117,7 +200,7 @@ Her two lines are her first in the game. "Nobody is paying me for you." is the l
 and not a guard [D]. It comes close to her rule against giving reasons: it says what she is not there for, and not
 who pays or why. If Ladi reads it as explaining herself, it goes and "The boy comes with me." stands alone. Her first words TO ROOK are still at the shard throw [L].
 
-## Scene check (19 lines: 17 spoken, 2 thoughts)
+## Scene check (15 lines: 13 spoken, 2 thoughts; written for the second version, see 2-3b for the third)
 - Question with his own answer: 3, all Outrider's, none running; the third ("Didn't you say? You did, you did
   say.") is the habit gone to pieces in front of her. Sayings: 1 (his first line; he alone in the camp may have
   one). Kickers 0. Three short sentences: 0. Comebacks 0.
