@@ -170,7 +170,7 @@ conclusion without the reason. Fen says nothing. No line is needed to follow the
 - Explore: the last house in the lane. Solenne, from the road: "There were forty people here two winters ago."
 
 **Stretch 4, dusk.** The fork and the nightshade sign, the largest prize on the walk. See "The unlamped path" at
-the end of this file (added 2 Dec, 3:05 PM).
+the end of this file (added 2 Dec, 3:00 PM).
 
 ### Count
 13 new: 7 of Solenne's, 4 of Rook's spoken, 2 thoughts. With the walk's own 4 spoken lines and 4 thoughts, 21.
@@ -199,7 +199,7 @@ the end of this file (added 2 Dec, 3:05 PM).
 - One round of fixes, no second read. Not run: a blind ranking against other wordings.
 - Age: the checker found no line that makes a player ask how a woman of 23 would know it, once "never" was gone.
 
-## The unlamped path: the nightshade sign (2 Dec, 3:05 PM) [L ruling and idea; staging and every line D]
+## The unlamped path: the nightshade sign (2 Dec, 3:00 PM) [L ruling and idea; staging and every line D]
 Ladi, 2:53 PM, on the first idea of the nightshade brainstorm (`story-notes-after-run4.md`, 2:50 PM): "1 was
 exactly mine. Yes snuffing a nightshade means you're removing what's left of the person from this world but the
 cold truth is that they are already dead. That reality is something Rook and Solenne can discuss potentially and
@@ -304,7 +304,7 @@ Seven lines: four of Solenne's, three of Rook's, none for Fen.
 - Rook: three plain remarks, no question, no number. Under the last line he says nothing.
 - The scene ends on her walking and the boy waiting, with control back in the player's hands.
 
-### Checks (3:15 PM)
+### Checks (3:01 PM)
 - Cold bible check (bible and this section only). Used: the reason tacked onto line 1 (cut); the squeeze exchange
   as a lecture (cut); "before any hand does" as a writer's clause (line 4 is now plain); "that is what is left
   standing" as a lesson (line 3 is now one flat sentence). Not used: that line 7 gives her the last word. Ladi

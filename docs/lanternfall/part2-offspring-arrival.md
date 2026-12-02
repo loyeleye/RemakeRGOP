@@ -59,11 +59,16 @@ asked of the cutscene thread; the others exist.
 5. Map. The brazier goes dark. It turns from it toward the crew. NEW strip E: three crew faces as the eye comes
    round onto them.
    - The lamp hand: "It's had the fire. Outrider, it's had all the, it's looking at us."
-6. Picture yard-17: a gloved hand takes the lantern from Rook's hip. NEW strip F: Outrider's face, the grin gone,
-   shouting. NEW strip G: Rook's face and his hand closing on air. Map: the lantern's arc into the dark. Picture
-   yard-18: the lantern in the grass, the black hand reaching for it.
-   - Outrider, shouting for the first time: "Give it something else! Anything that shines, that lamp, give me that
-     lamp!"
+6. [Order changed by Ladi, 2 Dec 3:05 PM: the grab is seen first, "before he says he needs to grab anything".]
+   Picture yard-17 FIRST: a gloved hand takes the lantern from Rook's hip. Then strip F: Outrider's face, the grin
+   gone, shouting, with the lantern already held up in his hand. Strip G: Rook's face and his hand closing on air.
+   Map: the lantern's arc into the dark. It lands far off and the offspring has to walk to it [L]; picture
+   yard-18 (the lantern in the grass, the black hand reaching for it) is being corrected by cutscene to match.
+   - Outrider, shouting for the first time, at the thing, the lantern in his raised hand: "You want something
+     bright? Have this, go on, have it!" [D, 3:10 PM. Replaces "Give it something else! Anything that shines,
+     that lamp, give me that lamp!", which no longer fits a man who already holds it. Blind ranking of four
+     wordings, one reader: this first, because his question-and-answer habit is still there and breaks into a
+     repeat. Two exclamation marks, as before.]
    - Rook: "No! Give that here!"
    The offspring goes after the thrown lantern and smashes the cart on its way (the maps thread's plan; it makes
    run 3's board, so it stays here and nowhere earlier. Build thread, 5:20 AM).
