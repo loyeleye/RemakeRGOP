@@ -78,3 +78,6 @@ light, ignores nightshades), throttled to act every k-th tick, 40 seeds (bots/zz
   now every light regathers elsewhere in the band after a loss. Build's stand-in: 40/40 at every 1st to 4th tick,
   mean losses 0.17 to 0.57. Lights next to stones stay [D]: stepping round for a clear line is part of the job.
   Also the walk to the ruin afterwards, ?part2=borderwalk.
+- Ruled [L, 1 Dec 4:29 PM, story thread's card "Lamp run, then night 2, then run 2"]: run 1; camp walk and night 1;
+  day into dusk with Outrider's first ask; the lamp run with Fen; night 2 with the second ask; the border road walk;
+  run 2. The lines are still drafts.
