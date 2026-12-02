@@ -150,7 +150,10 @@ wins, then the story bible, and this file gets fixed.
 - Sentences: short blurts and dares. Says what she will do before she does it; wants to be watched.
 - Under stress: louder, and she moves.
 - Never says: "dear"; a scolding; anything about being chosen or special (she brags about doing) [D].
-- Real lines: "Here!" [L, FINAL]. Everything else is draft (four takes and a critics' read, 1 Dec).
+- Real lines: "Here!" [L, FINAL]. Everything else is draft (four takes and a critics' read, 1 Dec; take E in
+  `flashback1-lines-take-e.md`).
+- Learned from take E's critics [D]: "ends on her moving" must not become a stage direction on every exchange; and
+  "watch me" is hers but once or twice a scene, not five times.
 
 **4. Relationship stakes**
 - The sister: adores her and wants to keep up. The friend: equals at the lamps. The elders: keen to watch her.
@@ -214,8 +217,10 @@ brainstorm]. Powerless; not a trainee [L].
 **2. Visual anchors** [Cast]. Tall Filipina girl of sixteen, long straight black hair tied low, a calm ordinary
 face with a closed mouth. A stone-grey wrap tunic and dark brown skirt; no cream, yellow, orange, rust, olive or
 blue. Seen from behind at the lamps; in three-quarter profile outside the hall [L].
-**3. Voice.** Dry, practical, few lines; one line in a scene at most [critics, 1 Dec]. Must not sound like the
-adult. Never shares a voice with grown Solenne, placeholders included [L]. Model [OPEN]. No approved lines.
+**3. Voice.** Practical, few words; one line in the whole first flashback at most [critics, 1 Dec]. Must not sound
+like the adult, so her shape is the adult's opposite [D]: an unfinished sentence, cut off, and she answers by
+doing something. She never gets the last word and never gives an order. Never shares a voice with grown Solenne,
+placeholders included [L]. Model [OPEN]. No approved lines.
 **4. Stakes.** Equals with Hesta at the lamps. Nothing more is shown.
 **5. Forbids.** Never spotlighted, never vulnerable, never shown left behind [L].
 
@@ -337,6 +342,8 @@ street and we're even."
 | The courier | Main unit; watches third parties for Corvin; devout | "we", never "I"; "lamplighter"; never names Hesta | D |
 | The unit man | Runs the sale; tired; frightened of the main unit | never prices or counts aloud | D |
 | The crew | Cook, lantern man, lamp hand, gate one | unfinished thoughts, food and work; "our lad" | D |
+| Brin (trainee N1) | First flashback; places second, goes below | one worried question nobody answers; no vows, no boasts | D |
+| Odile (trainee N4) | First flashback; places third, goes below | a flat thing she has noticed; never counts aloud (Lumi's alone) | D |
 | Maudie | Kind neighbour; older Latina woman, green headscarf, gold hoops [Cast] | talks around the thing and says so | D |
 | Moth | Carries messages; stout Welsh woman of about 46 [Cast] | facts in order, no comment | D |
 | Kes, Nell, Sefa, Orrin, Mabry, Manu | Home island; looks approved [Cast] | not yet filled from the Part 1 files | stub |

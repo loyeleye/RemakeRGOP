@@ -1,0 +1,115 @@
+# First flashback, lines take E (story thread, 1 Dec 2026, 5:45 PM PT, DRAFT)
+
+Ladi, 5:27 PM: "Okay let's try the flashback lines again with your suggestions and with this character bible".
+Every line is [D] except "Here!" [L, FINAL]. Nothing here approves a voice take, a render or Spark.
+
+**What changed in how it was written.**
+- Each speaker was written from their own entry in `character-bible.md`, one at a time, not from the other
+  speakers' lines.
+- The scene rule from the 1 Dec critics: an exchange ends on someone moving, being interrupted or changing the
+  subject, and the scene gets at most two comebacks. The earlier takes ended five to seven of about nine exchanges
+  on a comeback.
+- Young Hesta is Korra in temperament [L]: she blurts, dares, and says what she is going to do. She brags about
+  doing, never about being chosen.
+- Kept from the earlier takes because both sets of critics liked them: the sister sitting on her hands (take D)
+  and "It's deep! Probably!" (take D).
+- Dropped: the wick and shears joke (it was in all four takes), "After. I promise." (too near a Naruto beat),
+  the friend's quip goodbye, the examiner's and officer's extra words.
+
+**Speaker shapes used here (drafts; Brin and Odile are new rows in the bible).**
+| Speaker | Shape | Never |
+|---|---|---|
+| Hesta at 16 | a blurt or a dare with an exclamation; soft only with her sister | "dear", a scolding, "chosen", "special" |
+| The sister | one plain instruction about the job in front of her; the feeling shows only in what she does | a judgement, "stop", "enough" |
+| The friend | one unfinished sentence, cut off; she answers by doing | a whole cold sentence, a last word |
+| Brin (N1) | a worried question nobody answers | a vow, a boast |
+| Odile (N4) | a flat thing she has noticed | counting aloud (Lumi's alone) |
+
+Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F8, F9, black.
+
+| Slot | Speaker | Line | Delivery and what is seen |
+|---|---|---|---|
+| fb1-f1a | Brin | "She's not going off the top one, is she?" | Off-screen, on the bank |
+| fb1-f1a | Odile | "Nobody knows how deep it is under that one." | Off-screen, flat |
+| fb1-f1a | Hesta | "It's deep! Probably!" | Yelled mid-air, laughing. Then the splash |
+| fb1-f2 | Odile | "You missed the steps." | As she surfaces |
+| fb1-f2 | Hesta | "By a whole arm! Did everybody see that?" | Spitting water, delighted |
+| fb1-f2 | Brin | "I'm doing the top one tomorrow. You all heard me say it?" | Earnest, already regretting it |
+| fb1-f2 | Third friend | "Now I've got to walk home in wet shoes." | Aggrieved |
+| fb1-f2 | Hesta | "So get in! Race you to the far side!" | She is already swimming |
+| fb1-f3 | Hesta | "If they call it this year, I'm going below. They'd have to tie me to the island." | Both girls humming; she breaks off to say it, eyes on nothing |
+| fb1-f3 | The friend | "Mind the glass, it's still hot from..." | From behind, quick, cut off |
+| fb1-f3 | Hesta | "Ow!" | The friend takes the lamp from her and picks the tune back up; Hesta hums along, louder |
+| fb1-f5 | The caller | "Dawn goes below before the new moon. Its brightest go, and three of this year's trainees with them." | Carried on the wind, formal |
+| fb1-f5 | A woman beside her | "Your sister will be going, then." | Kindly |
+| fb1-f5 | Hesta | "At the front! And I'm going right behind her. Where do I put my name?" | Proud of her sister, loud |
+| fb1-f4 | The sister | "Hold still." | At the collar |
+| fb1-f4 | Hesta | "I can't. I'm going to fill that board to the top!" | Bouncing |
+| fb1-f4 | The sister | "Elbows in when you turn." | Still on the collar |
+| fb1-f4 | Hesta | "Will you wave?" | Smaller; the one soft ask |
+| fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands." | Plain; a breath before the last sentence |
+| fb1-f5b | Odile | "Even the old one with the stick has come down, and he never comes down." | Low |
+| fb1-f5b | Hesta | "Let them all come!" | |
+| fb1-f5b | Brin | "I was sick on the court. Do they take marks off for that?" | Nobody answers |
+| fb1-f5b | An examiner | "Trainee Eight." | She is moving before the word is finished; she does not answer |
+| fb1-f5c | First elder | "Is this the younger one?" | Low, leaning forward |
+| fb1-f5c | Second elder | "That's her." | |
+| fb1-f5c | The examiner | "Turn the glass." | Starts the run |
+| the trial | nobody | no lines in play | |
+| scores | The examiner | "Glass is out. First, Trainee Eight. Second, Trainee Three. Third, Trainee Six." | Cheering under "First" |
+| fb1-f6 | Hesta | "You're not allowed!" | She has found her sister sitting on her hands; both hands come up |
+| fb1-f6 | The sister | "I know." | The pride shows |
+| fb1-f7 | The sister | "Down there nothing gives you a second pull." | Low, serious |
+| fb1-f7 | Hesta | "I'll be fine!" | Still packing |
+| fb1-f7 | The sister | "You stay where I can see you." | |
+| fb1-f7 | Hesta | "Right beside you, the whole way down." | Meaning it |
+| fb1-f7 | Hesta | "Trim my lamps while I'm gone? Badly, so they miss me!" | Over her shoulder, to the friend in the foreground, who does not answer |
+| fb1-f7 | The sister | "Boots by the door tonight. We're called before light." | Back to the job |
+| fb1-f8 | The officer / Brin | "Brin." / "Here." | Plain |
+| fb1-f8 | The officer / Odile | "Odile." / "Here." | Plain |
+| fb1-f9 | The officer | "Hesta." | The last name |
+| fb1-f9 | Hesta | "Here!" [L, FINAL] | Too loud for a roll call; hard cut to black |
+
+## Scene check (lanternfall-lines), 41 lines (the current list has 46)
+- Strong kicker 1: "It's deep! Probably!" (hers, the scene's one). Mild kicker 1: "Badly, so they miss me!"
+- Saying 1: the sister's "second pull". Three beats 1: "At the front! ... Where do I put my name?" Negated tail 1:
+  "I'm not allowed."
+- How the eleven exchanges end: on movement 3 (the splash, the swim, the hum), on an interruption or a new
+  subject 5 (the friend cut off, "Trainee Eight.", "Turn the glass.", the cheer, "Boots by the door"), on a line
+  that hangs 2 ("Where do I put my name?", "sitting on her hands"), on a button 1 ("I know."), then "Here!".
+- Comebacks: "Probably!" and "I know." A third is arguable: "Badly, so they miss me!"
+- No "stop", "enough" or "dear". Her name is first heard at "Hesta." Nobody judges her.
+
+## Two cold critics read the first pass (Sonnet; one saw only the lines, one had the bible)
+What they found, and what I did. The first pass is `workflow/flashback1-take-e-blind.md`. **The table above is the
+version after their notes and has not been read cold again.**
+- Both: the sister and the friend sounded alike, both giving practical orders ("Elbows in when you turn." and
+  "Hold that by the base, not the glass." could swap). Fixed: the friend no longer instructs; she has one
+  unfinished warning.
+- Bible check: the friend's goodbye ("I'll do your lamps while you're gone. They're on my way.") shows her left
+  behind, and made two lines against the bible's one. Fixed: she has no line in F7. Hesta asks her and she does not
+  answer.
+- Blind reader: four exchanges ended on the same stage direction, the girl already rushing off. That was my new
+  rule turning into a new habit. Fixed: two are left.
+- Blind reader: "watch me" came up five times; "Watch me more than the rest!" read as smug. Fixed: one is left
+  ("Did everybody see that?").
+- Bible check: Brin's repeating run-on was Fen's shape and his "That's me, isn't it?" was a button. Fixed: that
+  line is cut and each Brin line is one worried question.
+- Bible check: Odile's "by an arm" was near Lumi's counting. Fixed.
+- Cut as filler or stock: the second elder's "Move along, I can't see the court.", "Answer when you're called.",
+  "Pack. We muster at dawn.", and "I can handle it." (it may sit near a Korra line; replaced by "I'll be fine!").
+- Blind reader, not fixed: she is "one note", bold in every picture, never scared or wrong. Her one soft line is
+  "Will you wave?"
+- Blind reader, not fixed: "Down there nothing gives you a second pull." read as a worldbuilding line, and the
+  caller's line as plain exposition. Both carry things the player needs.
+- Rejected: that the friend in F7's foreground is a new spotlight (the picture is Ladi's brainstorm and already
+  drawn); that the shared tune should go (Ladi's idea); that "Is this the younger one?" judges her (Ladi ruled
+  the elders are keen to see her).
+- The critics disagreed on "Do them badly, so they miss me!": the blind reader called it her best moment; the
+  bible check called it the nearest she comes to adult Hesta's fond orders.
+
+## For Ladi to judge
+1. The friend: one line in the whole flashback, cut off, at the lamps. Or none, or two.
+2. "Trim my lamps while I'm gone? Badly, so they miss me!": likeable, or too much like Granny.
+3. Whether she needs one moment of nerves, so she is not all bravado.
+4. The caller's line was cut from three sentences to two. It no longer says why Dawn is going below.
