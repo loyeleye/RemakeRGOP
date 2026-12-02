@@ -87,7 +87,7 @@ export const RUN2_YARD = {
     on: 0,
     walkIn: { path: [[1, -12], [1, -9], [6, -5], [10, -1]] as Spot[], boyPath: [[1, -12], [1, -9], [6, -5], [10, -2], [12, 0]] as Spot[], boyBehind: 1, who: ["lantern", "lamp", "cook"], spots: [[11, 6], [10, 7], [11, 7]] as Spot[], line: [{ who: "The gate one", text: "It's her. She's found us, she's, go, go!" }] as YardLine[] },
     out: { who: ["cook", "lamp"], spots: [[0, -10], [2, -10]] as Spot[] },
-    stay: { who: ["outrider", "gate", "lantern"], spots: [[0, -6], [2, -6], [-1, -5]] as Spot[], lane: [[-3, -6], [-3, -1], [-8, -2]] as Spot[] },
+    stay: { who: ["outrider", "gate", "lantern"], spots: [[0, -6], [2, -6], [-1, -5]] as Spot[], lane: [[-3, -6], [-3, -1], [-6, -4]] as Spot[] },
     /** While she walks, on any screen: the eye follows her, this many tiles across, so she and her head can be seen (0: the yard's wide view as before). */
     eyeSpan: 14,
     eyeEase: 0.1,
@@ -101,7 +101,7 @@ export const RUN2_YARD = {
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
     five: { near: 10, ahead: 3, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
     /** 1, The walk: her light full; it charges at `speed` and halts `stop` tiles from her; it slides back `lead` steps ahead of her to the gap, then out over the wall to `out` in `outSec`; it comes back over the wall in `backSec`. */
-    one: { speed: 2, stop: 2.6, lead: 3, out: [-17, 4] as Spot, outSec: 0.9, backSec: 0.9, furrows: 4 },
+    one: { speed: 2, stop: 3.8, lead: 4, out: [-17, 4] as Spot, outSec: 0.9, backSec: 0.9, furrows: 4 },
     /** 3, The footbridge: her hand up, her light full; it lies flat after `downAfter` ticks and she walks over it. */
     three: { downAfter: 4 },
     /** 2, Out of reach: a ring of light `ring` wide round her all the way; it comes to her line `ahead` steps on at `speed`, and its blows land beside her. */

@@ -9,6 +9,7 @@ import type { StoryView } from "../engine/protocol.js";
 import { OFFSPRING } from "../engine/offspring.js";
 import { knockClock, nearness } from "./fight-music.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { leftGroup } from "./run2-left.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
 
 /**
@@ -264,6 +265,9 @@ export class OffspringFx {
   private herGlow: THREE.Sprite;
   /** 0 to 1: her glow thinned by this share (run 2's entrance prototypes, where a figure stands under it). */
   herSoft = 0;
+  /** Run 3 shows what run 2's ending left in the yard (run2-left.ts); the ending itself draws its own. */
+  carry = true;
+  private left: THREE.Object3D | null | undefined;
   private fenGlow: THREE.Sprite;
   private shardGlow: THREE.Sprite;
   private flash: THREE.Sprite;
@@ -417,6 +421,7 @@ export class OffspringFx {
 
   step(o: { f: Fight; t: number; time: number; half: { w: number; h: number }; rook: THREE.Object3D | null }) {
     const L = FIGHT_LOOK, f = o.f, S = OFFSPRING.it.size;
+    if (this.left === undefined && (this.left = this.carry && f.run === 3 ? leftGroup() : null)) this.all.add(this.left);
     const dt = Math.min(0.1, Math.max(0, o.time - this.last));
     this.last = o.time;
     if (f.tick !== this.seen) {

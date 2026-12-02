@@ -12,6 +12,7 @@ import { RUN2, RUN2_PIECES } from "../engine/run2.js";
 import type { Run2SceneView } from "../engine/run2-scene.js";
 import { dressed } from "./camp-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
+import { furrowMesh, LEFT, propPair } from "./run2-left.js";
 import { playFightSound } from "./offspring-sfx.js";
 import type { Camera } from "./view3d.js";
 import { applyP2 } from "./wayside-debug.js";
@@ -33,11 +34,10 @@ export const RUN2_SCENE_LOOK = {
   hit: { color: "#e8e2d4", size: 1.6 },
   /** The cart going: dust, a few puffs spreading and rising. */
   dust: { color: "#6f675d", n: 6, size: 1.6, spread: 1.6, rise: 1.2 },
-  /** The entrance prototypes: how low it is drawn curled and flat (of its height), how fast it gets there; and a furrow. */
+  /** The entrance prototypes: how low it is drawn curled and flat (of its height), how fast it gets there. */
   pose: { curl: 0.45, flat: 0.14, ease: 0.2 },
-  furrow: { w: 0.5, l: 2.2, color: "#070504", opacity: 0.8 },
   /** Her on the map in the entrance prototypes: a plain hooded stand-in until the cast has her figure. Its height (tiles), its colours, and how fast body and head turn. */
-  her: { h: 1.75, cloak: "#23202b", tunic: "#4d5a3a", skin: "#c79f80", hair: "#c4552a", turn: 0.25, soft: 0.75 },
+  her: { h: 1.75, cloak: "#23202b", tunic: "#4d5a3a", skin: "#c79f80", hair: "#c4552a", face: "#f3e2cf", turn: 0.25, soft: 0.75 },
   /** Far enough off the board that her light and the boy's are not seen before they come in. */
   away: -400,
 };
@@ -75,6 +75,8 @@ function herFigure() {
     new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62).rotateX(-0.45), mat(H.cloak)),
     new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.05).translate(-0.11, -0.16, 0.13), mat(H.hair)),
     new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.05).translate(0.11, -0.16, 0.13), mat(H.hair)),
+    // Her face: a pale patch on the front of the hood only, so which way her head is turned can be told from far off.
+    new THREE.Mesh(new THREE.SphereGeometry(0.225, 10, 8, Math.PI / 2 - 0.65, 1.3, 0.85, 1.1), mat(H.face)),
   );
   root.add(cloak, tunic, chest, head);
   // Drawn over her own light, in this order, so the glow never hides her.
@@ -86,40 +88,6 @@ function herFigure() {
   });
   root.scale.setScalar(k);
   return { root, head };
-}
-
-/** A cook-pot or a cart wheel, whole and broken: plain stand-ins in their own colours, until the yard has pieces for them. */
-function propPair(kind: "pot" | "wheel") {
-  const iron = new THREE.MeshBasicMaterial({ color: "#74727d" }), wood = new THREE.MeshBasicMaterial({ color: "#a37443" });
-  const whole = new THREE.Group(), broken = new THREE.Group();
-  if (kind === "pot") {
-    whole.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8, 0, Math.PI * 2, Math.PI * 0.25, Math.PI * 0.75).translate(0, 0.42, 0), iron));
-    for (const [x, z, r] of [[-0.35, 0.1, 0.4], [0.3, -0.25, 1.9], [0.15, 0.4, 3.3]] as const) {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 4, 0, Math.PI * 0.7, Math.PI * 0.45, Math.PI * 0.5), iron);
-      p.position.set(x, 0.12, z), p.rotation.set(1.3, r, 0);
-      broken.add(p);
-    }
-  } else {
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 6, 18), wood);
-    rim.position.set(0, 0.6, 0), (rim.rotation.x = -0.25);
-    whole.add(rim);
-    for (let i = 0; i < 4; i++) {
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.06, 0.06), wood);
-      sp.position.copy(rim.position), sp.rotation.set(-0.25, 0, (i * Math.PI) / 4);
-      whole.add(sp);
-    }
-    for (const [x, z, r, a] of [[-0.3, 0.1, 0.3, 2.2], [0.35, -0.2, 2.4, 1.8]] as const) {
-      const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 6, 10, a), wood);
-      arc.position.set(x, 0.07, z), arc.rotation.set(-Math.PI / 2, 0, r);
-      broken.add(arc);
-    }
-    for (const [x, z, r] of [[0.1, 0.35, 0.7], [-0.45, -0.3, 2], [0.5, 0.3, 1.2]] as const) {
-      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.06), wood);
-      sp.position.set(x, 0.05, z), (sp.rotation.y = r);
-      broken.add(sp);
-    }
-  }
-  return { whole, broken };
 }
 
 export class Run2SceneFx {
@@ -151,6 +119,8 @@ export class Run2SceneFx {
     scene: THREE.Object3D,
   ) {
     this.off = new OffspringFx(glow);
+    this.off.carry = false;
+    (LEFT.props = []), (LEFT.furrows = []);
     this.off.all.visible = false;
     this.all.add(this.off.all);
     this.lantern.visible = false;
@@ -252,11 +222,12 @@ export class Run2SceneFx {
       m.whole.visible = !q.broken;
       m.broken.visible = q.broken;
     });
+    // What the ending leaves for run 3 (run2-left.ts): the broken things and the furrows, where they lie.
+    LEFT.props = (s.props ?? []).filter((q) => q.broken).map((q) => ({ x: wx(q.x), z: wz(q.y), kind: q.kind }));
+    LEFT.furrows = (s.furrows ?? []).map((f) => ({ x: wx(f.x), z: wz(f.y) }));
     // The marks its feet left as it was walked back: dark strips on the ground, which stay.
     for (const f of (s.furrows ?? []).slice(this.furrows.length)) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(K.furrow.w, K.furrow.l), new THREE.MeshBasicMaterial({ color: K.furrow.color, transparent: true, opacity: K.furrow.opacity, depthWrite: false }));
-      m.rotation.x = -Math.PI / 2;
-      m.rotation.z = Math.PI / 4;
+      const m = furrowMesh();
       m.position.set(wx(f.x), 0.04, wz(f.y));
       this.furrows.push(m);
       this.all.add(m);

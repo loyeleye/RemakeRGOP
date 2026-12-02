@@ -510,17 +510,18 @@ export class YardEnding {
       // The walk: a glove off, her light full; it charges and halts a tile from her palm; she keeps walking and it slides back before her to the gap, and out over the wall.
       const W = G.one;
       if (e === 3) (this.herLight = OFFSPRING.her.full), this.show("run2-rook");
-      if (e >= 3 && E.stop < 0 && this.come([her.x, her.y], W.speed, W.stop)) (E.stop = e), this.show("run2-stop");
-      else if (E.stop >= 0 && E.out < 0) {
+      // It comes at a step past where she will be next tick, so the halt leaves `stop` tiles between them; from then on it is always `lead` steps ahead of her.
+      if (e >= 3 && E.stop < 0 && this.come(ahead(2), W.speed, W.stop)) (E.stop = e), this.show("run2-stop");
+      if (E.stop >= 0 && E.out < 0 && e > E.stop) {
         const q = ahead(W.lead);
         if ((q[0] !== it.x || q[1] !== it.y) && this.furrows.length < W.furrows && e > E.stop) this.furrows.push([it.x, it.y]);
         (it.x = q[0]), (it.y = q[1]), (it.face = Math.atan2(her.y - it.y, her.x - it.x));
-        if (e === E.stop + 3) this.show("run2-walk");
         if (idx + W.lead > iIt) {
           E.out = e;
           (it.leap = { from: [it.x, it.y], to: W.out, t0: vt - 1, ticks: this.T(W.outSec) }), (it.x = W.out[0]), (it.y = W.out[1]);
         }
       }
+      if (E.stop >= 0 && e === E.stop + 2) this.show("run2-walk");
       if (E.out >= 0 && e === E.out + this.T(W.outSec)) delete it.leap;
       if (idx >= iLantern) this.herLight = 0;
     } else if (v === 3) {
