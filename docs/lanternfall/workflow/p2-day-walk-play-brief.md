@@ -1,0 +1,61 @@
+# Part 2, the day walk between runs 5 and 6: how it plays (gameplay thread, 2 Dec 2026, DRAFT)
+
+Ladi's idea (2 Dec 1:06 PM, quoted in full in the story thread's `docs/lanternfall/part2-day-walk.md` on main): follow
+them by day, Rook under the player's control, everyone at 1.5 to 2 times run speed, two skippable stops, the lift
+talk, 2 to 5 minutes. The beats and lines are the story thread's. This file covers only the play, for the build. A
+prototype, not locked. Every number is a dial.
+
+## Speeds
+- `speed` 1.75: the multiplier on Rook's normal move for this walk (Ladi's "1.5x or 2x"). He moves the usual way
+  (tap or keys), just faster. Run toggles are off.
+- Solenne's base pace is 0.9 of Rook's. He has to be a little faster than her, or a player who stops can never catch
+  up without her stopping too.
+
+## The follow: never wait, never chase
+`gap` is the distance along the road from Rook to Solenne (negative if he is ahead).
+- **Near** (gap 3 to 7 tiles): she walks at her base pace.
+- **He hangs back** (gap over 7): she slows smoothly, down to 0.35 of base at gap 14 and over. She never stops and
+  never turns. Fen (while behind her) turns his head back to Rook. Coming back, Rook closes the gap at about
+  (1 - 0.35 x 0.9) of his speed, so a long stop is caught up in a few seconds.
+- **He crowds her** (gap under 3): she keeps her pace, and he can't walk through her. If he goes past, she keeps her
+  pace behind him and doesn't hurry.
+- At a stop she does not wait: the slowing above is all she does. A player who spends 30 s at the rise finds her
+  about 14 tiles on, and catches up in about 6 s.
+- Fen walks 1.5 tiles behind her until stop one (or the mark after it), then beside Rook, a tile to his side, at his
+  pace. If Rook stops, Fen stops beside him.
+
+## The lift talk
+The four agreed lines play on the move, the first time gap is 3 or less, or at a mark 35% along the road if that never
+happens. Lines don't pause anyone. Nobody turns. Each line's caption holds for its clip, then the next one plays.
+
+## The stops
+- A stop is a zone a few tiles off the road, marked by the land, not an icon: the rise's edge, the hamlet's lane.
+  Entering the zone is the stop. Walking past is the skip.
+- **The rise**: stepping onto its edge brings up the wide picture as a card. On the picture, or on the map behind it if
+  there's no picture, two things to tap: the thread of light and the tower. Each tap shows one thought bubble,
+  unvoiced, as Part 2's thoughts are. Fen walks over and stands beside him. Leaving the zone ends it.
+- **The hamlet**: on the map. Two taps, the hooded lamp and the loaded cart. Fen stands in a doorway (his look-in
+  pose, then the hood pulled lower). Solenne's path goes straight down its lane, so it's on the road and the stop is
+  going into the houses' yard.
+- Each thought shows once. Tapping again shows nothing.
+
+## Rook's tools
+His lantern stays shut, and opening and pulling are off. There are no nightshades and no lights on the road. That's
+G6's "a walk has no pull", and it's day.
+
+## Ending
+At dusk, after the hamlet mark: the light warms, then shadows stretch over the last 20 s (the map's lighting, or a
+tint). Shapes stand at the board's far edges, the run 6 kind, harmless here. She stops at run 6's dead brazier and
+turns to him. One beat, no line. Run 6 starts.
+
+## Timing to aim for
+About 75 to 90 s straight through, and 2.5 minutes with both stops (the story thread's numbers). The road's length
+follows from `speed`. The maps thread sizes the board, and I'll bot it once it's built:
+- walking straight through
+- stopping 20 s at each stop
+- hanging back the whole way, to check she never stops and the talk still fires
+- running ahead, to check nobody waits on him
+
+## Music and sound
+The road bed by day, if one fits; otherwise wind and footsteps (Solenne's footfall from the entrance at her pace,
+quieter). A day bed for this walk can be a Mureka prompt for Ladi later.
