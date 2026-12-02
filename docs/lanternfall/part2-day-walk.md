@@ -317,3 +317,15 @@ Seven lines: four of Solenne's, three of Rook's, none for Fen.
   On him: "grief and guilt", and the silence carries it. Ranking of line 1: the short one of mine, then Ladi's,
   then the two with a reason in them.
 - One round of fixes, all cuts or plainer wording. No second read.
+
+### From the gameplay thread (3:02 PM) [gameplay D, accepted by me]
+The fork and the soft wall work in play; numbers are in gameplay's brief on claude/project-thread-ipepw4 (4e3abaf,
+"The unlamped path"). Three changes to the staging above, which win where they differ:
+1. While he is on the side path she walks on only to a mark 12 tiles past the fork, out of his view, and stands
+   there off screen. It is the one place she stops, and the player never sees her waiting (she knows where he is
+   by her shard [L]). Her walk-in is then about 12 seconds and Fen's run about 6, so Rook and the boy stand alone
+   in the cold for about 6 seconds before her footsteps. That gap is kept on purpose.
+2. If he stands at the sign for 6 seconds without tapping it, the board's words come up anyway.
+3. The shadow tell (Rook's shadow lying toward the nearest shape) is in this scene only. On other boards it would
+   change runs already tuned with the hush as their tell, so that waits for Ladi.
+Run 6 does not change. Captions only, marked draft, until Ladi has read the lines.
