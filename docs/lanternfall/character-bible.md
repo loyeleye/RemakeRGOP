@@ -224,7 +224,8 @@ blue. Seen from behind at the lamps; in three-quarter profile outside the hall [
 like the adult, so her shape is the adult's opposite [D]: an unfinished sentence, cut off, and she answers by
 doing something. She never gets the last word in a scene and never gives an order. She may tease Hesta as an equal, once, with a
 smile in it [L, 1 Dec 6:01 PM: "something snarky"]; her teasing is warm, where the adult's digs are cold labels. Never shares a voice with grown Solenne,
-placeholders included [L]. Model [OPEN]. No approved lines.
+placeholders included [L]. Model [OPEN]. Real line: "Worse than you? That'll be difficult." [L wording, 1 Dec
+6:02 PM, offered as an example of her snark; first flashback, the night scene].
 **4. Stakes.** Equals with Hesta at the lamps. Nothing more is shown.
 **5. Forbids.** Never spotlighted, never vulnerable, never shown left behind [L]. In practice [D, from two cold
 reads, then Ladi 5:59 PM]: if someone speaks to her she answers, briefly and easily. A question to her left

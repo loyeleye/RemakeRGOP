@@ -271,3 +271,4 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
   right." [D wording].
 - 6:01 PM [L]: "Maybe the friend should say something snarky? Or is that against her character bible entry?" Not
   against a ruling. Her night answer is now "So, the way you do them." [D wording].
+- 6:02 PM [L]: 'Like "Worse than you? That'll be difficult"'. The friend's night answer is Ladi's wording now.
