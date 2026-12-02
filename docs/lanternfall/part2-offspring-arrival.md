@@ -78,17 +78,18 @@ or Scarlet Witch. Or other popular shows when the anti-hero shows up. The emotio
 like a comet. We don't want Solenne to copy Hesta but her entrance should be similar because she is the strongest
 character in this scene right now, offspring included."
 
-Ladi, 5:17 AM [L]: "To be clear, I don't want Solenne coming in like a comet. Her walking in is fine but she needs
-show strength. Think of shows, anime and other games where a strong character enters the scene and completely
+Ladi, 5:17 AM, edited 5:18 AM [L]: "To be clear, I don't want Solenne coming in like a comet. Her walking in is fine
+but she needs to show strength and a level of relaxation that irks the audience. Think of shows, anime and other games where a strong character enters the scene and completely
 changes the balance. My comparison of this is almost like Gojo Satoru in JJK, but not quiet as overpowered (she has
 her weaknesses but she's lived 100 years so she is very adept at covering those weaknesses)".
 
-Feeling, in order: the lowest point; one set of unhurried footsteps; awe at how little it costs her; then dread,
-because nobody cheers. Hesta's comet ended on "Granny!". This ends on silence and a crew hiding from the person
+Feeling, in order: the lowest point; one set of unhurried footsteps; awe at how little it costs her, and
+irritation at how little it interests her; then dread, because nobody cheers. Hesta's comet ended on "Granny!". This ends on silence and a crew hiding from the person
 who saved them. The player and Rook are left not knowing which she is.
 
-The one idea [D]: she walks in and never breaks stride. Everything else in the yard has to get out of the way of
-that walk, the monster included. Her bare hand is the only thing that changes: it opens and the yard is noon, it
+The one idea [D]: she walks in and never breaks stride, and the monster never gets her full attention. Everything
+else in the yard has to get out of the way of that walk. She is looking for the boy the whole time; the thing is
+a chore on the way to him. Her bare hand is the only thing that changes: it opens and the yard is noon, it
 closes and it is night again. About twelve seconds, one whispered line, none of hers. It is the showy end of what
 is already ruled: she holds the sun's light [L], she can hold an offspring's eye (R4), and a glove coming off
 means she is about to use it [bible]. Nothing is explained: the crew said what they think of her on night 2 ("You
@@ -108,13 +109,15 @@ remember what she did to the other group that disobeyed her..." [L, FINAL]).
     snaps round, the pupil a point. It drops the lantern and charges her, fast, for the first time tonight.
 11. NEW picture, wide, "the stop": side on and low. The thing at full charge with every limb off the ground,
     stopped dead against one small open palm. She is a hooded figure a tenth of its size and she is in the middle
-    of a step: one foot forward, elbow bent, not braced. Dust, embers and the crew's lamps are blown back past
-    her; her cloak and red hair stream behind her. Her face is in the hood's shadow.
+    of a step: one foot forward, elbow bent, not braced. Her hood is turned away from it, toward the wagons: she
+    is not looking at the thing she has just stopped. Dust, embers and the crew's lamps are blown back past her;
+    her cloak and red hair stream behind her. Her face is in the hood's shadow.
 12. Map. She keeps walking. It goes backward in front of her palm at her walking pace, the whole length of the
     yard, its claws ploughing four furrows in the dirt. NEW picture, wide, "the walk": the small figure walking
     with one arm out, the huge thing bent back before her hand, the furrows behind it, the crew pressed to the
-    walls on both sides as she goes by. Strip H as she passes Outrider.
-13. At the wall it climbed in by she turns her hand over, once. Map: it goes back through the wall and the wall
+    walls on both sides as she goes by. With her other hand she is tucking the empty glove into her belt. She
+    steps over the gate one's dropped rope without looking down. Strip H as she passes Outrider.
+13. At the wall it climbed in by she turns her hand over, once, the way someone shakes water off their fingers. Map: it goes back through the wall and the wall
     comes down on it. The screen shakes once. Her hand closes and the yard is black again, embers only.
 14. NEW picture, "her": the first picture that is OF her. Low angle, close. She is pulling the glove back on,
     finger by finger, and she has already turned toward the wagons. She has not stopped walking. Hood up, the
@@ -131,7 +134,7 @@ not worth finishing. To the crew that is contempt. It is thrift, by someone with
 making thrift look like contempt. Run 3 is the same cover: she has what she came for in her arms, and somebody
 else can keep the thing busy.
 
-On the fence [D]: toward "monster": how little it costs her, the blast that knocks the crew flat as well, the
+On the fence [D]: toward "monster": how little it costs her and how little she watches it, the blast that knocks the crew flat as well, the
 hidden face, the boy flinching, nobody cheering, the thing getting up unhurt as if she had only moved it out of
 her way. Toward "maybe not": she offers the boy her hand first, and it is the gloved one. Neither is commented on.
 
