@@ -441,6 +441,14 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 | Hesta pushed Solenne and harvests Offerings | Hesta, Solenne | Arc 3 | destiny talk or sadism from Hesta |
 | The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D] |
 
+## World facts the lines must respect (started 2 Dec)
+- **Nightshades [L, 2 Dec 2:53 PM].** What is left of a person whose light was taken: a blurred human outline.
+  They want a body with no light in it, and the cold Rook feels is one trying to get in. Light snuffs them, which
+  removes what is left of that person; "they are already dead" [L]. They never snuff light, they stop at a light's
+  edge, and people with light fend them off easily [L, earlier]. Rook learns this only if the player finds the
+  sign on the day walk (`part2-day-walk.md`); otherwise in Arc 2 [D]. Before that he does not know what they are.
+  Solenne's sentence on it [D]: "They were already dead, Salvage."
+
 ## Not in v2
 Voices and casting (the cast and build threads own them). The Part 1 home-island cast beyond stubs. Lines for
 Arcs 2 to 4 that are still drafts. Show models for anyone but Hesta at 16.

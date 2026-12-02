@@ -169,7 +169,8 @@ conclusion without the reason. Fen says nothing. No line is needed to follow the
   thought: "The hood on that hook is too small for the boy." Fen pulls his own hood lower.
 - Explore: the last house in the lane. Solenne, from the road: "There were forty people here two winters ago."
 
-**Stretch 4, dusk.** None.
+**Stretch 4, dusk.** The fork and the nightshade sign, the largest prize on the walk. See "The unlamped path" at
+the end of this file (added 2 Dec, 3:05 PM).
 
 ### Count
 13 new: 7 of Solenne's, 4 of Rook's spoken, 2 thoughts. With the walk's own 4 spoken lines and 4 thoughts, 21.
@@ -197,3 +198,118 @@ conclusion without the reason. Fen says nothing. No line is needed to follow the
   read the offspring line twice, which the shorter wording fixes.
 - One round of fixes, no second read. Not run: a blind ranking against other wordings.
 - Age: the checker found no line that makes a player ask how a woman of 23 would know it, once "never" was gone.
+
+## The unlamped path: the nightshade sign (2 Dec, 3:05 PM) [L ruling and idea; staging and every line D]
+Ladi, 2:53 PM, on the first idea of the nightshade brainstorm (`story-notes-after-run4.md`, 2:50 PM): "1 was
+exactly mine. Yes snuffing a nightshade means you're removing what's left of the person from this world but the
+cold truth is that they are already dead. That reality is something Rook and Solenne can discuss potentially and
+Solenne delivers the reality succinctly. Though it involves a lot of talking so it'd have to be somewhat away from
+the path so only those truly exploring can see it. Maybe the path they're walking along leads to a fork and
+Solenne and Fen go one way. If you go the other way at first they ignore you and keep moving but if you reach an
+area with a sign, Fen comes back after you to follow and Solenne follows Fen to retrieve Fen telling him if you
+want to get killed on your own that's your problem (too harsh? Open to other ideas). They come when you click on
+the sign which says, path ahead has no lamps. Beware of Nightshades. That is where the lore beats come in."
+Ladi, 2:53 PM, of the other three ideas: "2, 3 and 4 are interesting takes as well." (Interest, not a ruling.)
+
+**Ruled [L]:** nightshades are what is left of people whose light was taken. Light on one removes what is left of
+that person. They were already dead. The fork, the sign and its words, Fen coming back, Solenne coming for Fen.
+
+### What the player should feel
+First, that he is standing somewhere he was told not to stand. Then that the things he has burned off every night
+since the wreck were people, and that the woman telling him does not lower her voice to say it. Her last line lets
+him off and gives him no comfort. He should walk back to the road less sure whether she is cruel or only right.
+
+### Where
+Stretch 4, dusk, before the culvert. It is the one stretch with no lore line, because what nightshades are was
+not ruled until now, and dusk is when the shapes begin to stand. The road bears right. A narrow path leaves it on
+the left and runs downhill between two wrecks.
+
+### Beats
+**1. The wrong way.** Solenne and Fen keep to the road. If Rook takes the path they do not stop or call [L]. By
+the follow rule she slows and does not turn, and Fen looks back once. About twenty tiles down, the sound of the
+road is gone. Shapes stand at the far end of the path, where the light gives out. One is shorter than the rest.
+
+**2. The sign.** A board on a leaning post. As he nears it the cold starts, the same cue as in the runs, and the
+nearest shape's shadow lies along the path toward his boots. Tapping the board shows its words [L]:
+PATH AHEAD HAS NO LAMPS. BEWARE OF NIGHTSHADES.
+
+**3. Fen.** Running steps. Fen stops beside him, out of breath, hood up. He looks down the path, then up at Rook,
+and stays where he is. He does not pull at him and makes no sign. The shadow does not move for Fen.
+
+**4. Her.** Footsteps at the one pace she always walks at. She does not hurry and does not look at the shapes.
+As she comes up, the shadow slides back off Rook's boots and the whole row of shapes takes a step back. She stops
+behind the two of them, gloves on, and speaks to Rook while looking at the boy.
+
+**5. The talk.** Fen will not leave while Rook stands there, and she does not put a hand on him [L, run 5: no
+hand on Fen]. So she stands, and answers what Rook says. She never looks down the path.
+
+**6. Back.** On her last line she is already turning. She walks. Fen follows her three steps, stops, and looks
+back at Rook until the player moves. Then he walks beside him to the fork. The cold lifts on the first step.
+
+### Lines (second wording, after the checks below)
+1. Solenne: "If you want to get killed on your own, Salvage, that's your problem." [L wording; "Salvage" is mine]
+   She says it to Rook while looking at the boy.
+2. Rook: "One of them is no taller than the boy."
+3. Solenne: "Every one of them was a person until the light was taken out."
+4. Rook: "It goes cold when one of their shadows reaches me."
+5. Solenne: "It is feeling for a way in, and you have no light to keep it out."
+6. Rook: "I have put light on them every night since the wreck."
+7. Solenne: "You put out what was left of them. They were already dead, Salvage."
+Fen has no line. Rook does not answer line 7. She is already turning when she says it.
+
+### "Too harsh?"
+No, in my view, and the checks agree. Her FINAL lines are colder ("Then you should have held on to it."), and she
+is never hard on the weak, which is why none of it is said to Fen. Ladi's line stands as written. I tried adding
+her reason for coming ("You will not take the boy with you."): the blind reader ranked that version last of four
+and the bible check called it a reason, which she never gives. Her eyes on the boy carry it. The blind reader's
+first choice was a shorter one of mine, "Get killed on your own time, Salvage. The boy walks with me.", with
+Ladi's own line second. Ladi's stays in unless Ladi prefers the other.
+
+### How ideas 2, 3 and 4 could sit beside the ruling [D, none ruled]
+- **4, the squeeze**, fits without changing anything: too little light and these come, too much and an offspring
+  does, and the order chooses which roads get the light between. The sign already shows it without a word. I
+  wrote it as an exchange (Rook: "A row of lamps would hold this path." / Solenne: "Enough light to hold them off
+  is enough to call an offspring. The order decides which roads are worth that.") and cut it: both readers named
+  it the line where she turns into a guidebook. If Ladi rules idea 4 in, it belongs on something seen, not said.
+- **3, shadows come loose**, joins with 1 if a nightshade is the dead person's own shadow, left standing ("what is
+  left standing" in line 5 allows it and does not say it). A cheap tell for the board: Rook's own shadow lies
+  toward the nearest shape whatever the light is doing, a moment before the cold. Gameplay's call.
+- **2, the scavengers**, I would keep only as a consequence: the shapes gather where an offspring has fed, because
+  that is where people lost their light. So the short shape can be from the hamlet. Nobody says so.
+
+### New here and not ruled [D]
+1. The road has lamp posts and the side path has none (the sign implies it). Whether the road's are lit is maps'.
+2. The shapes step back from Solenne with her gloves on. It rests on [L, 20 Nov] "fended off easily by people
+   with light" and shows her as the stronger thing without a flare.
+3. A shape no taller than Fen, which answers the small hood in the hamlet for a player who found it. The bible
+   check points out it will also make some players think of Lumi. That points toward her being dead, which is the
+   safe direction for the twist, but it is Ladi's to allow.
+4. Rook cannot pass the sign: the cold rises and his steps slow to nothing a few tiles on. Nothing fails.
+5. Fen waiting for Rook at the end. The bible says he obeys her, so he follows first and then waits.
+6. It adds about 70 seconds. With every stop and every lore line the walk is then about four and a half minutes,
+   inside Ladi's five.
+7. That everyone below knows what nightshades are. I have assumed so, since it lets Solenne say it without anyone
+   asking how a woman of her looks would know. If it should be rare knowledge, line 3 needs another speaker or
+   another scene.
+
+### Count
+Seven lines: four of Solenne's, three of Rook's, none for Fen.
+- Kickers 1, on purpose: "They were already dead, Salvage." is the sentence Ladi asked her to deliver. Negated
+  tails 0. Three beats 0. Sayings 0. Comebacks 1 (line 7 tops line 6); the other two answers give a fact.
+- Solenne: whole sentences, no reason for herself, no apology. "Salvage" twice (first and last line).
+- Rook: three plain remarks, no question, no number. Under the last line he says nothing.
+- The scene ends on her walking and the boy waiting, with control back in the player's hands.
+
+### Checks (3:15 PM)
+- Cold bible check (bible and this section only). Used: the reason tacked onto line 1 (cut); the squeeze exchange
+  as a lecture (cut); "before any hand does" as a writer's clause (line 4 is now plain); "that is what is left
+  standing" as a lesson (line 3 is now one flat sentence). Not used: that line 7 gives her the last word. Ladi
+  asked for exactly that, and she is moving as she says it. Also not used: that Fen running back breaks "obeys
+  her", because Fen coming back is Ladi's own staging. Clean: no name, no apology, no lie, nothing of sunlight
+  and ageing, nothing of Hesta, Lumi not named.
+- Blind read (lines only, four wordings of line 1 unlabelled). The reader could say what nightshades are and why
+  light matters. It read "the only body here with no light in it" as Rook being dead or hollow, so line 5 now
+  says he has no light to keep it out. On her: "mostly cold and right", and the line that did it was the last.
+  On him: "grief and guilt", and the silence carries it. Ranking of line 1: the short one of mine, then Ladi's,
+  then the two with a reason in them.
+- One round of fixes, all cuts or plainer wording. No second read.

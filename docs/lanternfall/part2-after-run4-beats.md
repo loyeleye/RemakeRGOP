@@ -5,6 +5,9 @@ For the gameplay, build, cutscene and maps threads. Working notes and Ladi's exa
 Run numbers follow the spine (runs 5 and 6 are the wayside runs, 7 to 9 in the city); gameplay owns the maps.
 
 ## 1. The road, just after the yard [A, "This will work"]
+**Moved, 2 Dec 1:06 PM [L]:** these four lines now play on the day walk between runs 5 and 6
+(`part2-day-walk.md`, beat 1). He still follows from the yard for the reasons below, with nothing said. Run 5 opens
+on her terms: "You walk with us, you light the fires." [L pick]
 - Rook: "The lift. Do you know it?"
 - Solenne: "I know where it is. I'm not taking you to it."
 - Rook: "Where are you going?"
