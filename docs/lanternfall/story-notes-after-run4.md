@@ -256,3 +256,6 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
   rest [D]).
 - 5:23 PM [L]: "Hush never truly carries Rook's lost lantern. He hands it to the order as soon as he retrieves it."
   So the order holds the lantern, not Hush. Who he retrieves it from is not ruled here.
+- 5:24 PM [L]: "During the expedition, let's give her a green gem staff to signify her earth powers. Unlike Hesta,
+  the sister only has the earth element." Recorded in the character bible; sent to the cast thread for her sheet.
+  My reading [D]: the staff appears from the muster on, in her right hand, and not in the night scene at home.
