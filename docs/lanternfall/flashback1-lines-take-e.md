@@ -64,7 +64,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f7 | The sister | "You stay where I can see you." | |
 | fb1-f7 | Hesta | "Right beside you, the whole way down." | Meaning it |
 | fb1-f7 | Hesta | "Trim my lamps while I'm gone? Badly, so they miss me!" | Over her shoulder, to the friend in the foreground [L, 5:59 PM: the friend answers] |
-| fb1-f7 | The friend | "So, the way you do them." | From behind, teasing, a smile in it [L, 6:01 PM: something snarky] |
+| fb1-f7 | The friend | "Worse than you? That'll be difficult." [L wording, 6:02 PM] | From behind, teasing, a smile in it |
 | fb1-f7 | The sister | "Put the coat on top where you can reach it. We're called before light." | Back to the job |
 | fb1-f8 | The officer / Brin | "Brin." / "Here." | Plain |
 | fb1-f8 | The officer / Odile | "Odile." / "Here." | Plain |
@@ -75,7 +75,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 - Strong kicker 1: "It's deep! Probably!" (hers, the scene's one). Saying 1: the sister's "second pull", which now
   answers her own "Then you pull the second." from the collar scene. Three beats 1: "At the front! ... Where do I
   put my name?" Negated tail 1: "I'm not allowed."
-- Comebacks 3: "By a whole arm!", "I know." and the friend's "So, the way you do them." That is one over my draft
+- Comebacks 3: "By a whole arm!", "I know." and the friend's "Worse than you? That'll be difficult." [L] That is one over my draft
   limit of two, spent on purpose at Ladi's suggestion. Mild kicker 1: "Badly, so they miss me!"
 - No "stop", "enough" or "dear". Her name is first heard at "Hesta." Nobody judges her. The friend has one line and
   has two lines: one cut off at the lamps, one small answer at night [L].
@@ -153,3 +153,7 @@ against nothing Ladi ruled, only my draft rule that she gives way to jokes. Her 
 them." It teases Hesta as an equal, picks up the burnt finger at the lamps, and says nothing about her staying.
 Kept apart from grown Solenne by warmth: the adult's digs are cold labels; this one has a smile in it. Earlier
 answers, kept for reference: "Badly. All right." and "They'll miss you anyway." Not read cold.
+
+## Sixth pass, 1 Dec 6:20 PM
+[L, 6:02 PM] 'Like "Worse than you? That'll be difficult"'. Ladi's wording replaces my "So, the way you do them."
+Only the full stop is added. Every line is still [D] except this one and "Here!".
