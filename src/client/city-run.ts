@@ -7,6 +7,8 @@ import type { GameSnapshot } from "../engine/game.js";
 import type { StoryView } from "../engine/protocol.js";
 import { Run7Room, type CityRoom } from "../server/city.js";
 import { applyP2, registerDebugRun } from "./wayside-debug.js";
+import { RUN8 } from "../engine/city8.js";
+import { city8Hud, city8Sound, makeRun8 } from "./city8-run.js";
 
 /** The picture's numbers (the build's). */
 export const CITY_VIEW = {
@@ -25,6 +27,7 @@ export type CityRunRoom = Pick<CityRoom, "run" | "chain" | "auto" | "dbg" | "rec
 /** Each city run that is built: its room and its dials. */
 const CITY_RUNS: Partial<Record<CityRun, { make: () => CityRunRoom; dials: object }>> = {
   7: { make: () => new Run7Room(), dials: RUN7 },
+  8: { make: makeRun8, dials: RUN8 },
 };
 
 /**
@@ -76,6 +79,7 @@ const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 
  * under it is the cart's way to the gate, with his warmth beside it as it is drawn for every dark run. Returns the top line.
  */
 export function cityHud(c: CityView, title: string, tickMs: number, run1: StoryView["run1"]): string {
+  if (c.run8) return city8Hud(c, title, tickMs, run1);
   const el = document.getElementById("run2-pips"), v = c.cart;
   if (el && v) {
     const key = `${v.pips}/${v.pipsOf}/${run1?.warmth ?? ""}`;
@@ -95,6 +99,7 @@ export function cityHud(c: CityView, title: string, tickMs: number, run1: StoryV
  */
 let bellWarned = -1, bellAt = -1;
 export function cityBell(c: CityView, tick: number, bell: (level: number) => void) {
+  if (c.run8) city8Sound(c);
   if (c.warned !== undefined && c.warned !== bellWarned) (bellWarned = c.warned), bell(0.3);
   if (c.warned === undefined) bellWarned = -1;
   if (!c.end && c.left > 0 && c.left <= c.bell.last && c.left % c.bell.every === 0 && tick !== bellAt) (bellAt = tick), bell(0.6);

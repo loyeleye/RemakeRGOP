@@ -371,4 +371,6 @@ export interface CityView {
   gate?: { lamps: number; open: number; shut?: number };
   /** Run 7's end: when the cart came in, which part of it is playing, and where the picture holds. */
   end?: { at: number; part: "open" | "crates" | "shut" | "hold"; look: { x: number; y: number } };
+  /** Run 8, the lamp line: its lamps, its people and the thief's lesson (engine/city8.ts). */
+  run8?: import("./city8.js").Run8View;
 }

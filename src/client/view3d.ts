@@ -32,6 +32,7 @@ import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
 import { CITY } from "../engine/city.js";
 import { CityFx } from "./city-dress.js";
+import { city8Step } from "./city8-dress.js";
 import { dressCulvertGround } from "./culvert-ground.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { BorderFx, dressBorder } from "./border-dress.js";
@@ -4964,6 +4965,11 @@ export class World {
       const boy = this.players.get(3), boyAnim = (boy?.body?.userData.anim as CastAnim | undefined) ?? null;
       if (boyAnim) boyAnim.idleAs = "cower";
       this.fightFx.fenDrain({ f: st.fight, t: st.t, half: { w: b2.width / 2, h: b2.height / 2 }, rig: boy ? { body: boy.body ?? null, anim: boyAnim, face: (a) => (boy.facing = a) } : null });
+    }
+    // Run 8, the lamp line: its lamps and people, and Rook knocked down by a thief (city8-dress.ts), over where his figure was just put.
+    if (st.city && this.cityFx) {
+      const rig = this.players.get(st.me);
+      city8Step(this.cityFx.all, { city: st.city, t: st.t, tick: st.snap.tick, time, rook: rig ? { root: rig.root, body: rig.body ?? null, anim: (rig.body?.userData.anim as CastAnim | undefined) ?? null, face: (a) => (rig.facing = a) } : null });
     }
 
     // My reach square and walk marker.
