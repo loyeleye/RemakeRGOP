@@ -301,3 +301,12 @@ for the two offspring from the yard (risk: a guard again). Under all three the r
 costs her and she is running low. Offered for Fen: (1) my pick, he starts toward a light and her gloved hand takes
 his hood and sets him back, so he points, and in run 6 he goes anyway and she lets him; (2) he is frozen after the
 yard, holding his hood down with both hands. Either way he cannot pull (run 6 shows it). Not sent to gameplay yet.
+- 1:00 PM [L]: "Okay she needs to say something though because it looks weird unexplained in the game". Read as:
+  yes to my picks (his fare; she keeps Fen at the brazier), with a spoken line. Six drafts, one cold reader, blind,
+  against her voice rules. Order: (1) "The fire is yours, Salvage. The boy stays by me." [D, my pick: breaks no
+  rule, covers Fen too]; (2) "Nobody asked you along, Salvage. Light it." [D]; (3) "You walk with us, you light the
+  fires." [D]. Dropped: "My light is not for campfires." (a reason, and it hints she is short of light); "Following
+  me costs a fire a night, Salvage." (a quip; a merchant's voice); "You have my light in your fist, Salvage. Use
+  it." (points at her own cost). Staging: once, at the dead brazier, before the run starts, not on a retry; then
+  she turns her back and watches the road behind. If Fen starts toward a light her gloved hand takes his hood and
+  sets him back, no line. Sent to gameplay as DRAFT. AWAITING Ladi on the wording.
