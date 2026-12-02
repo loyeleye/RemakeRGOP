@@ -32,11 +32,18 @@ export const PART2: Piece[] = [
   { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "A bowl put into his hands before anyone asks anything; five of them talking at once; the lantern man handling Lumi's lantern like a thing found on a road. Rook's eyes stay on it while he eats. He looks up at the black where the sky should be, and asks; Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
   // The camp walk (server/camp.ts): the maps thread's warm camp, the gameplay thread's brief, the story thread's lines (drafts marked).
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
+  // Ladi's order (1 Dec, 4:29 PM, on the story thread's card: "Lamp run, then night 2, then run 2"): after night 1 a day passes into dusk
+  // at the camp and Outrider gives the first ask at the gate (server/day.ts; the story thread's draft, lines marked); then the lamp run
+  // with the boy down the border road (server/border.ts; the gameplay thread's design, lines draft); then back to camp for night 2.
+  { id: "day", name: "The day at the camp, into dusk", kind: "walk", camp: "day" },
+  { id: "border", name: "The lamp run with the boy", kind: "run", border: true },
   // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
   { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
   // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
   // The summary is the story thread's DRAFT for the brazier yard (30 Nov), which drops D2 and D3: they stay in until Ladi rules.
   { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "The road they lit ends at an old walled ruin with a cold brazier in it. Outrider asks for one run. The boy has come along and keeps to the wagons. Rook sees how much fire they want for six people, and lights it anyway.", ruled: "Draft: this summary is the story thread's, for the brazier yard, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 and D4 are unlocked for a second review (Ladi, 30 Nov); D2 (the boy shut in the back cart) and D3 (the gate barred) are retired, as they no longer fit the yard." } },
+  // After the second ask the gate opens, and they walk the lit posts to the ruin (server/border.ts, its walk; the maps thread's plan 4).
+  { id: "borderwalk", name: "The border road", kind: "run", border: "walk" },
   // Run 2 (server/run2.ts): the gameplay thread's numbers, the maps thread's board, the crew's barks drafts (marked).
   { id: "2", name: "Run 2, the crew's brazier", kind: "run", run2: true },
   // The brief's step 7 (the shot list's 13 to 18): camp D6, yard 14, den E2 (the eye) and yard 15 to 18, all locked by Ladi.
@@ -76,13 +83,6 @@ export const PART2: Piece[] = [
   // Section 7 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec); the end of Part 2.
   { id: "9e", name: "The hook", kind: "card", card: { heading: "The hook", summary: "The Fixer: \"They are saying at the wall that the order will pay well to know where a man has got to, one with no glow, who fell out of the sky.\" The Fixer looks at Rook. Solenne looks at Rook. Rook is still, testing whether he can trust them, his hand on the lantern at his hip. Solenne, to the Fixer: \"How much?\" It ends on her mouth.", ruled: "Ruled: Ladi's (no bill on the wall; the Rook still; \"How much?\"). The Fixer's wording is a draft." } },
   { id: "end", name: "End of Part 2", kind: "card", card: { heading: "End of Part 2", summary: "\"How much?\" Part 2 ends on her answer to his test.", ruled: DRAFT, end: true } },
-  // Past the end, so the chain never reaches it: the border run (server/border.ts), the gameplay thread's part2-border-run-v2.md on the maps
-  // thread's border road. It belongs between run 1 and run 2 (Ladi, 1 Dec), but the story thread's new order for those pieces is a draft Ladi
-  // has not seen, so it is not in the order yet: ?part2=border opens it on its own.
-  { id: "day", name: "The day at the camp, into dusk (draft, not in the order yet)", kind: "walk", camp: "day" },
-  { id: "border", name: "The border run (draft, not in the order yet)", kind: "run", border: true },
-  // The walk to the ruin down the posts he lit (the maps thread's part2-story-spots, plan 4): the same room with its lamps full. Also past the end.
-  { id: "borderwalk", name: "The border road walk (draft, not in the order yet)", kind: "run", border: "walk" },
 ];
 
 /** The held pictures of Part 2's picture pieces, by piece id (an empty slot is a black frame). */

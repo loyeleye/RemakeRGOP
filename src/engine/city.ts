@@ -291,7 +291,7 @@ export const RUN7 = {
   shrine: CITY.shrine,
   title: "The Fixer's job",
   /** The curfew glass: the gate shuts when it runs out. */
-  glass: 260,
+  glass: 220,
   /**
    * The cart: `speed` tiles a tick along its line while the porter walks. He walks `lead` tiles ahead of it, `side` tiles
    * to the left of its line (the maps thread's start: the cart at (4.5, -3), him at (4, -4)).
