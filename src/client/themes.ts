@@ -175,6 +175,10 @@ export const THEMES: Record<string, Theme> = {
       particles: null, dressed: true, decorate() {},
     };
   },
+  // The wreck city (Part 2, runs 7 to 9): the wreck's night; city-dress.ts draws the place and the run takes the light down to its pools.
+  get city() {
+    return { ...THEMES.wreck!, name: "The wreck city" };
+  },
   // The wayside fires (Part 2, runs 5 and 6): the crew yard's packed earth under a late-day sky; the run takes the light down with the glass (wayside-dress.ts).
   get wayside() {
     const base = THEMES["solenne-yard"]!;

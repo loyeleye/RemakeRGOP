@@ -27,6 +27,8 @@ export interface Piece {
   wayside?: 5 | 6;
   /** Part 2's border run, lighting the road with Fen (server/border.ts). */
   border?: true | "walk";
+  /** Part 2's wreck city, runs 7 to 9 (server/city.ts). */
+  city?: 7 | 8 | 9;
   /** Part 2's first flashback, its trial (server/trial.ts). */
   trial?: true;
   /** A card: its heading and one line on what it will be, and how much of it is ruled. */

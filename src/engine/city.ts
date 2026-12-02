@@ -366,6 +366,8 @@ export interface CityView {
   porter?: number;
   /** Run 7: the street lamps' pools, and the gate: its two lamps (0 out to 1 full), how far it stands open (0 shut, 1 a crack), and the tick it shut at curfew. */
   lamps?: { x: number; y: number; r: number }[];
+  /** Doorways standing open with light in them (board tiles, on the door's own tile): a pool with no post. */
+  doors?: { x: number; y: number; r: number }[];
   gate?: { lamps: number; open: number; shut?: number };
   /** Run 7's end: when the cart came in, which part of it is playing, and where the picture holds. */
   end?: { at: number; part: "open" | "crates" | "shut" | "hold"; look: { x: number; y: number } };

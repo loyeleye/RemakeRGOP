@@ -4,6 +4,8 @@ import { Mover, Tile } from "../src/engine/board.js";
 import { CITY, CITY_MAP, CITY_PLACE, CITY_ROWS, RUN7, cityAt, cityBoard, cityChar, cityTile, cityXY, pathAt, pathLength, type CityRun, type XY } from "../src/engine/city.js";
 import { shrineById } from "../src/engine/maps.js";
 import { ROOK_ID, Run7Room, pullEnd, replayRun7, walkField, type Run7Recording } from "../src/server/city.js";
+import { CITY_VIEW, cityBell, cityCam, cityDusk, cityZoom } from "../src/client/city-run.js";
+import { PART2 } from "../src/client/part2.js";
 
 const P = CITY_PLACE, P7 = P.run7;
 const board = () => shrineById(CITY.shrine).board;
@@ -508,5 +510,85 @@ describe("Part 2, run 7, the Fixer's job", () => {
   it("nothing a player can read says he lost or sank", () => {
     const files = [...readdirSync("src/client").filter((f) => f.startsWith("city")).map((f) => `src/client/${f}`), "src/engine/city.ts", "src/server/city.ts"];
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/you lost|sink/i);
+  });
+});
+
+describe("the wreck city on the page (client/city-run.ts)", () => {
+  it("run 7 is a piece of Part 2 that plays, between the city's card and the gate's", () => {
+    const i = PART2.findIndex((p) => p.id === "7");
+    expect(PART2[i]).toMatchObject({ kind: "run", city: 7 });
+    expect([PART2[i - 1]!.id, PART2[i + 1]!.id]).toEqual(["c1", "7e"]);
+  });
+
+  it("the view tells the dress which lamps and which doorway are lit", () => {
+    const v = room().cityView();
+    expect(v.lamps!.every((l) => l.r === RUN7.lamp.pool)).toBe(true);
+    expect(v.doors!.map((d) => cityXY(d))).toEqual([[...P.doors.fixer.door]]);
+    expect(v.doors![0]!.r).toBe(RUN7.door.pool);
+  });
+
+  it("his pool and a moving light's go with them between ticks; a lamp's stays", () => {
+    const r = room();
+    const me = r.state.game.players.find((p) => p.id === ROOK_ID)!, to = cityTile([5, -8]);
+    r.state.game.command(ROOK_ID, { action: { kind: "walk", to } });
+    run(r, () => me.pos.x !== me.prev.x || me.pos.y !== me.prev.y, 5);
+    const dusk = r.duskView(), snap = r.state.game.snapshot(), mine = snap.players.find((p) => p.id === ROOK_ID)!;
+    expect(mine.px !== mine.x || mine.py !== mine.y).toBe(true);
+    const half = cityDusk(dusk, snap, 0.5), was = dusk.pools.findIndex((p) => p.x === mine.x && p.y === mine.y);
+    expect(was).toBeGreaterThanOrEqual(0);
+    expect(half.pools[was]).toEqual({ x: (mine.px + mine.x) / 2, y: (mine.py + mine.y) / 2, r: RUN7.shard.pool });
+    expect(cityDusk(dusk, snap, 1).pools).toEqual(dusk.pools);
+    // Every other pool is where the room put it.
+    half.pools.forEach((p, i) => i !== was && expect(p).toEqual(dusk.pools[i]));
+    expect(half.sky).toBe(dusk.sky);
+  });
+
+  it("the bell is one stroke at the warning, then a stroke every few ticks over the last stretch only, and none once the cart is in", () => {
+    const r = room(), rings: [number, number][] = [];
+    const hear = () => cityBell(r.cityView(), r.state.game.tick, (level) => rings.push([r.state.game.tick, level]));
+    run(r, () => (hear(), r.state.game.tick >= RUN7.glass - 1));
+    const warn = rings.filter(([, l]) => l === 0.3), toll = rings.filter(([, l]) => l === 0.6);
+    expect(warn).toEqual([[RUN7.glass - RUN7.warn, 0.3]]);
+    expect(toll.length).toBe(Math.floor(RUN7.bell.last / RUN7.bell.every));
+    expect(toll.every(([t]) => RUN7.glass - t <= RUN7.bell.last && (RUN7.glass - t) % RUN7.bell.every === 0)).toBe(true);
+    // Heard twice in one tick (two frames): still one stroke.
+    const n = rings.length;
+    hear();
+    expect(rings.length).toBe(n);
+    // The cart in with the glass nearly out: no bell over the end.
+    const w = room();
+    run(w, () => w.state.game.tick >= RUN7.glass - RUN7.bell.last + 1);
+    w.debug("win");
+    const after: number[] = [];
+    run(w, () => (cityBell(w.cityView(), w.state.game.tick, (l) => after.push(l)), !!w.state.end?.done), 60);
+    expect(after.filter((l) => l === 0.6)).toEqual([]);
+  });
+
+  it("the picture is close on him from the start, fitted afresh after the city, and at the end goes to the gate and holds", () => {
+    const cam = { scale: 0, cx: 52, cy: 48, w: 1280, h: 800, compact: false }, key = {};
+    cityZoom(cam, key);
+    expect(cam.scale).toBe(800 / CITY_VIEW.span);
+    // His own zoom is left alone while the run goes on; a resize (scale 0) sets it again.
+    cam.scale = 50;
+    cityZoom(cam, key);
+    expect(cam.scale).toBe(50);
+    cam.scale = 0;
+    cityZoom(cam, key);
+    expect(cam.scale).toBe(800 / CITY_VIEW.span);
+    // Another board after it: fitted afresh, once.
+    cityZoom(cam, null);
+    expect(cam.scale).toBe(0);
+    cam.scale = 20;
+    cityZoom(cam, null);
+    expect(cam.scale).toBe(20);
+    // The end: from where the picture was to the gate, a little north of its middle.
+    const r = room();
+    cityCam(cam, r.cityView());
+    expect([cam.cx, cam.cy]).toEqual([52, 48]);
+    r.debug("win");
+    const look = r.cityView().end!.look;
+    for (let i = 0; i < 400; i++) cityCam(cam, r.cityView());
+    expect(cam.cx).toBeCloseTo(look.x + 0.5, 1);
+    expect(cam.cy).toBeCloseTo(look.y + 0.5 - CITY_VIEW.end.north, 1);
   });
 });

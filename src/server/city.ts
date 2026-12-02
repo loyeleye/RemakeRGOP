@@ -903,6 +903,7 @@ export class Run7Room extends CityRoom<typeof RUN7, Run7BotView> {
       cart: { x: +c.x.toFixed(3), y: +c.y.toFixed(3), dir: +c.dir.toFixed(4), at: +this.at.toFixed(3), of: this.len, pips: Math.min(R.pips, Math.floor((this.at / this.len) * R.pips + 1e-6)), pipsOf: R.pips, waiting: !e && this.shut < 0 && !this.stepped && this.at < this.len, crates: +crates.toFixed(3) },
       porter: PORTER_ID,
       lamps: P7.lamps.map((l) => ({ ...cityAt(l), r: R.lamp.pool })),
+      doors: [{ ...cityAt(CITY_PLACE.doors.fixer.door), r: R.door.pool }],
       gate: { lamps: +this.gateLamps().toFixed(3), open: +open.toFixed(3), ...(this.shut >= 0 ? { shut: this.shut } : {}) },
       ...(e && part ? { end: { at: e.at, part: part === "done" ? ("hold" as const) : part, look: this.gateEye() } } : {}),
     };

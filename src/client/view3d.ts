@@ -30,6 +30,8 @@ import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
 import { STREAM_U, dressWaysideStream } from "./wayside-stream.js";
 import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
+import { CITY } from "../engine/city.js";
+import { CityFx } from "./city-dress.js";
 import { dressCulvertGround } from "./culvert-ground.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { BorderFx, dressBorder } from "./border-dress.js";
@@ -105,6 +107,8 @@ export interface DrawState {
   dusk?: NonNullable<import("../engine/protocol.js").StoryView["dusk"]>;
   /** Part 2's wayside fires (runs 5 and 6): the dusk, the shard, the glass; drawn over run 1's dark and nightshades. */
   wayside?: NonNullable<import("../engine/protocol.js").StoryView["wayside"]>;
+  /** Part 2's wreck city (runs 7 to 9): the run's view, for city-dress.ts and his shard. */
+  city?: import("../engine/city.js").CityView;
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
@@ -2213,6 +2217,13 @@ export class World {
       dressCulvertGround(land, duskify, WATER_DULL, this.low);
       if (!this.timeUniforms.includes(STREAM_U.uSTime)) this.timeUniforms.push(STREAM_U.uSTime);
     }
+    // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
+    this.cityFx = null;
+    if (shrine.id === CITY.shrine) {
+      island.visible = floor.visible = this.distant.visible = false;
+      this.cityFx = new CityFx(duskify, this.low);
+      g.add(this.cityFx.all);
+    }
     if (dressed) this.dressSieveIsland(island, this.low ? 128 : 220);
     // The crew's yard (Part 2, runs 3 and 4): the maps thread's ruin, carts and cage (yard-dress.ts).
     if (shrine.id === OFFSPRING.shrine) {
@@ -2439,6 +2450,7 @@ export class World {
         const wx = this.worldX(b, x);
         const wz = this.worldZ(b, y);
         seed++;
+        if (shrine.id === CITY.shrine) continue; // the city's blocks, wall, posts and crates: city-dress.ts
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         const hs = shrine.house;
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
@@ -3460,7 +3472,7 @@ export class World {
       if (!this.borderFx) (this.borderFx = new BorderFx(glowSprite)), this.scene.add(this.borderFx.all);
       this.borderFx.step({ b: bd, half: { w: b.width / 2, h: b.height / 2 }, time, tick: st.snap.tick, t: st.t, fen: this.players.get(bd.fen)?.root ?? null });
     }
-    if (!wy && this.fistGlow) this.fistGlow.visible = false;
+    if (!wy && !st.city && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {
       const c = b.center, S = WAYSIDE_LOOK.shard;
       const wisps = st.snap.wisps.filter((w) => !w.away && !wy.asleep.includes(w.id)).map((w) => ({ x: w.x - c.x, y: w.y - c.y }));
@@ -3473,6 +3485,19 @@ export class World {
   }
   private waysideFx: WaysideFx | null = null;
   private borderFx: BorderFx | null = null;
+  /** The wreck city (runs 7 to 9): city-dress.ts steps the place with the run's view; his glow goes by the shard, as on the road. */
+  private cityFx: CityFx | null = null;
+  private stepCity(st: DrawState, time: number) {
+    const c = st.city;
+    if (!c || !this.cityFx) return;
+    const rook = this.players.get(st.me)?.root.position;
+    this.cityFx.step({ city: c, pools: st.dusk?.pools ?? [], rook: rook ? { x: rook.x, z: rook.z } : null, t: st.t, tick: st.snap.tick, time });
+    const L = this.run1Fx?.rookLight, S = WAYSIDE_LOOK.shard;
+    if (!L) return;
+    L.intensity = c.shard.shown && !c.end ? S.power : 0;
+    L.distance = c.pool + S.beyond;
+    L.color.set(S.color);
+  }
   /** The shard's light in his fist (the wayside fires). */
   private fistGlow: THREE.Sprite | null = null;
   /**
@@ -3483,13 +3508,13 @@ export class World {
   private stepFist(body: THREE.Object3D, st: DrawState) {
     const u = body.userData as { prop?: THREE.Object3D | null; hand?: THREE.Object3D | null };
     if (u.prop === undefined) (u.prop = body.getObjectByName("prop_R") ?? null), (u.hand = body.getObjectByName("hand_R") ?? null);
-    const fist = !!st.wayside;
+    const fist = !!st.wayside || !!st.city;
     u.prop?.scale.setScalar(fist ? 1e-3 : 1);
     if (!this.fistGlow) {
       this.fistGlow = glowSprite(WAYSIDE_LOOK.shard.color, 0.55, 0.95);
       this.scene.add(this.fistGlow);
     }
-    const sh = st.wayside?.shard, g = this.fistGlow;
+    const sh = st.wayside?.shard ?? st.city?.shard, g = this.fistGlow;
     g.visible = fist && !!sh?.shown && !!u.hand;
     if (g.visible) {
       u.hand!.getWorldPosition(g.position);
@@ -4700,6 +4725,7 @@ export class World {
     this.stepCamp(st, time);
     this.stepTrial(st);
     this.stepRun1(st, time);
+    this.stepCity(st, time);
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
 
     // Watchers: story figures standing off the plaza, turning slowly to keep you in view.
@@ -4944,7 +4970,7 @@ export class World {
     const me = st.snap.players.find((p) => p.id === st.me);
     if (me) {
       // Run 1 pulls only 4 tiles (RUN1.pullReach), so its square is that size, not the usual 10.
-      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? (st.wayside ? st.wayside.reach : st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
+      const r = me.mode === "pull" ? (st.ship?.reach ?? st.fight?.reach ?? st.opt?.reach ?? st.city?.reach ?? (st.wayside ? st.wayside.reach : st.run1 ? RUN1.pullReach : PULL_REACH)) : PUSH_REACH;
       const mx = lerp(me.px, me.x);
       const my = lerp(me.py, me.y);
       let x0 = Math.max(1, mx - r);
