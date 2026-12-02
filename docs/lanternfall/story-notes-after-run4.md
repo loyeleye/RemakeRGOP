@@ -321,7 +321,7 @@ yard, holding his hood down with both hands. Either way he cannot pull (run 6 sh
   from just after the yard.
 
 
-## 2 Dec, 2:50 PM. Nightshade lore: brainstorm [every idea D, nothing ruled]
+## 2 Dec, 2:50 PM. Nightshade lore: brainstorm [every idea D; idea 1 RULED at 2:53 PM, see the next section]
 Ladi: "Let's brainstorm some nightshade lore. I have an idea but I don't want it to influence yours. What do you
 think we can say about nightshades. Also for context, Rook at this point has never talked about Nightshades at
 depth so he's probably still wondering what they are and why he feels cold when the shadow reaches him."
@@ -335,3 +335,25 @@ the shapes at its edge; (2) scavengers that follow the offspring and feed on war
 Rook's own shadow pulled toward them as a tell; (4) the squeeze, which fits with any: too little light brings
 nightshades, too much brings an offspring, and the order sells the band between. Risk named for (1): snuffing one
 then means something, and the player has done it since run 1. Asked for Ladi's idea. AWAITING.
+
+## 2 Dec, 2:53 PM. Nightshades are what is left of people [L]
+Ladi: "1 was exactly mine. Yes snuffing a nightshade means you're removing what's left of the person from this
+world but the cold truth is that they are already dead. That reality is something Rook and Solenne can discuss
+potentially and Solenne delivers the reality succinctly." And of the other three: "2, 3 and 4 are interesting
+takes as well." (interest, not a ruling).
+- **Ruled [L]:** a nightshade is what is left of a person whose light was taken. Light on one removes what is
+  left of that person from the world. They were already dead. From idea 1 as sent, which Ladi called "exactly
+  mine": that is why they are human-shaped and want a body with no light in it, and the cold is one trying to get
+  in.
+- **Ruled [L], the scene:** off the road on the day walk, behind a fork, for players who explore. Solenne and Fen
+  take the road and ignore him at first. At a sign reading "Path ahead has no lamps. Beware of Nightshades." Fen
+  comes back after him and Solenne comes after Fen, with "if you want to get killed on your own that's your
+  problem" (Ladi asked whether it is too harsh; my answer is no). Written up in `part2-day-walk.md`, "The unlamped
+  path": seven lines, all but the first mine and unjudged.
+- **What it changes [D]:** every nightshade the player has snuffed since run 1 was somebody. Nothing in runs 1 to
+  5 says so, and run 6 that night plays the same but reads differently for a player who found the sign. The
+  hamlet's forty are then likely among the shapes at dusk. Arc 2's drained district makes new ones, which is the
+  place to tell every player, since the sign is optional.
+- **Still open:** whether people below all know this (I assumed yes); where the shapes are by day; whether ideas
+  3 (the shadow) and 4 (the squeeze) are ruled in; whether a child-sized shape is wanted, since it will make some
+  players think of Lumi.
