@@ -38,10 +38,20 @@ export const RUN5 = {
   warmth: 3,
   /** The nightshades: this many stand at the dark's edge, both sides of the road; the rest are run 1's numbers. */
   shades: { count: 6, edge: 0.6, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3 },
-  /** Where everyone is when the run starts (the maps thread's). Solenne sits looking east over the broken wall; Fen points at the nearest lit light. */
+  /**
+   * Where everyone is when the run starts. Solenne stands with her back to the brazier, keeping watch down the road they came
+   * by, the whole run, and says nothing about it; Fen stands at the brazier making dinner, and looks to the nearest lit light
+   * (Ladi's ruling to the story thread, 2 Dec 1:06 PM PT, staged by the gameplay thread; her spot and which way the road
+   * they came by lies, south, are this thread's picks).
+   */
   rook: [-2, 0] as const,
-  solenne: [3.4, 0.4] as const,
-  fen: [0.4, -2.4] as const,
+  solenne: [-4.4, 3.4] as const,
+  watch: [-6, 14] as const,
+  /** Her words before the run, once, never on a retry (Ladi's wording, 2 Dec; a draft caption; voiced, a placeholder take Ladi has not heard). */
+  line: { who: "Solenne", text: "You walk with us, you light the fires." },
+  /** Fen's pot at the brazier's rim (tiles from the brazier): cold while the brazier is dead, steaming from `steam` banks, bubbling from `bubble` (the story thread's suggestion, not ruled). */
+  pot: { at: [2.5, 0.9] as const, steam: 1, bubble: 9 },
+  fen: [3.4, 0.4] as const,
   /** A warning once, this many ticks before the glass runs out; the bell repeats every `every` ticks over the last `last` (the gameplay thread: one-shot warnings, end-only bells). */
   warn: 60,
   bell: { last: 30, every: 4 },

@@ -356,6 +356,8 @@ export class WaysideRoom {
   /** Run 5, her impatience: when she turned to watch his long walk, whether he has reached the far bank, and when it ended; and whether the run has had it. */
   private imp: { at: number; wisp: number | null; dots: number; done: number } | null = null;
   private impSpent = false;
+  /** Run 5: her words before the run have been said (once; not on a retry). */
+  private walkSaid = false;
 
   chain = false;
   /** The stand-in bot plays Rook (the screenshot scripts, ?p2=auto:1). */
@@ -420,7 +422,7 @@ export class WaysideRoom {
         this.send = send;
         send({ t: "welcome", you: ROOK_ID, token: "" });
         this.tries = 0;
-        this.impSpent = this.stillsSpent = false;
+        this.impSpent = this.stillsSpent = this.walkSaid = false;
         this.s = this.drawSeed() || 1;
         this.round();
         this.endClock();
@@ -546,6 +548,8 @@ export class WaysideRoom {
         this.shades.push({ id: i, x: at.x, y: at.y, row: i % RUN6_PLACE.zones.length, side: 1, next: g.tick + 1 + Math.floor(this.rand() * 3), on: false, grip: 0 });
       }
     }
+    // Run 5: her words before the run, once (never on a retry). The story thread's draft in Ladi's wording, so it carries the draft mark.
+    if (this.run === 5 && !this.walkSaid) (this.walkSaid = true), this.lines.push({ ...RUN5.line, player: SOLENNE_ID, draft: true });
     this.onRound?.(this);
   }
 
@@ -1065,7 +1069,8 @@ export class WaysideRoom {
   /** What the two at the fire are doing, for their clips (the view falls back to idle where the cast has none). */
   private acts(): { id: number; act: string }[] {
     const g = this.game, v = this.v5, S = RUN6.sun, out: { id: number; act: string }[] = [];
-    if (this.run === 5) return [{ id: SOLENNE_ID, act: "sit" }, { id: FEN_ID, act: "sit" }];
+    // Run 5: she stands on watch (no act: she idles on her feet); he stirs the pot (his pointing, until the cast's clip is in).
+    if (this.run === 5) return [{ id: FEN_ID, act: "stir" }];
     const t = g.tick;
     const sol = this.end && v.hid >= 0 ? (t - this.end.at < S.gloveoff ? "gloveoff" : null)
       : v.eye >= 0 ? "hold"
@@ -1584,7 +1589,7 @@ export class WaysideRoom {
     const cl = RUN6.cluster.tiles[0]!;
     const t = g.tick;
     // Run 6, v5: where she looks. Her warning, the exit; her sweep, the first light in flight; then the fire; in the hide, it (or the road it will come by).
-    const solLook = this.run === 5 ? { x: sol.x + 6, y: sol.y }
+    const solLook = this.run === 5 ? { x: c.x + RUN5.watch[0], y: c.y + RUN5.watch[1] }
       : it && (this.saved >= 0 || v.eye >= 0 || v.hid >= 0) && !this.end ? { x: it.x, y: it.y }
       : v.hid >= 0 && !this.end ? exit
       : lead !== undefined ? { ...g.wisps[lead]!.pos }
@@ -1627,6 +1632,7 @@ export class WaysideRoom {
       ...(this.carry !== null ? { carry: this.carry } : {}),
       ...(this.saved >= 0 ? { saved: this.saved } : {}),
       acts: this.acts(),
+      ...(this.run === 5 ? { pot: { x: c.x + RUN5.pot.at[0], y: c.y + RUN5.pot.at[1], state: (g.scores[0]! >= RUN5.pot.bubble ? 2 : g.scores[0]! >= RUN5.pot.steam ? 1 : 0) as 0 | 1 | 2 } } : {}),
       ...(lead !== undefined && t - v.sweep >= RUN6.sun.gloveoff ? { sun: { by: SOLENNE_ID, wisp: lead, all: [...v.flight.keys()] } } : {}),
       ...(this.run === 6
         ? {

@@ -1378,7 +1378,7 @@ function makeSteps(): THREE.Group {
 /** What a cast member is doing, for their animation. */
 export type CastMove = "idle" | "walk" | "run" | "pull" | "push" | "snack";
 /** The wayside fires' acts (StoryView.wayside.acts), and the clips that stand in for each until the cast's own are in. */
-const WAYSIDE_ACTS: Record<string, string[]> = { sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
+const WAYSIDE_ACTS: Record<string, string[]> = { stir: ["stir", "idle"], sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 

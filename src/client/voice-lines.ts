@@ -545,6 +545,7 @@ export const VOICE_LINES: Record<string, string> = {
   "The lamp hand|Is it meant to roar like that? Is that good?": "voice/p2/2/lamphand-roar.mp3",
   "Solenne|Keep that covered until you are behind it.": "voice/p2/3-4/solenne-keep-covered.mp3",
   "Solenne|Run with that and I'll know where you are.": "voice/p2/3-4/solenne-run-with-that.mp3",
+  "Solenne|You walk with us, you light the fires.": "voice/p2/5/solenne-walk-with-us.mp3",
   "Solenne|It cannot see you. Go round it and strike its back.": "voice/p2/4/solenne-cannot-see.mp3",
   "Solenne|Tear the light out of it while the wound holds.": "voice/p2/4/solenne-tear.mp3",
   "Solenne|Pull what falls to the fire before it eats it again.": "voice/p2/4/solenne-pull-what-falls.mp3",
