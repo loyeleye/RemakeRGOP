@@ -1,5 +1,6 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
+import { shownName } from "../engine/camp.js";
 import { Tile, type Board, type Pt } from "../engine/board.js";
 import { Game, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
@@ -611,7 +612,7 @@ function sayLine(l: StoryLine, released = false) {
   const face = faceOf(l);
   if (face) img.src = face;
   img.hidden = !face;
-  el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(l.who)}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
+  el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(shownName(l.who))}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
   el.hidden = false;
   // Restart the fade-in.
   el.style.animation = "none";
@@ -759,7 +760,7 @@ function nextTalk() {
   face.hidden = !src;
   if (src) face.src = src;
   const name = $("dialog-name");
-  name.textContent = l.who;
+  name.textContent = shownName(l.who);
   name.className = l.who.toLowerCase();
   el.style.animation = "none";
   void el.offsetWidth;
@@ -1200,7 +1201,7 @@ function renderStoryEnd() {
       ending?.stop();
       clearCaptions();
       ending = new KindlingEnding(end, {
-        html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(l.who)}</b> ${lineHtml(l.text)}</span>`,
+        html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(shownName(l.who))}</b> ${lineHtml(l.text)}</span>`,
         speak: (l) => sound.speak(l.who, l.text, false),
         playAgain: () => (chainAt >= 0 ? chainOn() : link?.send({ t: "lobby" })),
         leave: () => leave(),
@@ -1223,7 +1224,7 @@ function renderStoryEnd() {
     ...end.lines.map((l, i) => {
       const li = document.createElement("li");
       if (!l.who) li.className = "tell";
-      li.innerHTML = (l.who ? `${faceHtml(l)}<b class="${l.who.toLowerCase()}">${esc(l.who)}</b>` : "") + lineHtml(l.text);
+      li.innerHTML = (l.who ? `${faceHtml(l)}<b class="${l.who.toLowerCase()}">${esc(shownName(l.who))}</b>` : "") + lineHtml(l.text);
       li.style.animationDelay = `${0.6 + i * 1.8}s`;
       // A still comes with its line as the line comes up (the line is on the card, so no caption).
       if (l.still) stillTimers.push(window.setTimeout(() => stills.show({ cue: l.still!, caption: "", who: "", ms: stillMs(l.still!.id, lineTicks(l) * TICK_MS) }, null), (0.6 + i * 1.8) * 1000));
@@ -2678,7 +2679,7 @@ let lanternShown = false;
 /** One caption line of a gap scene: who says it (faces and names) and the words, spoken by each. */
 function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?: true }, quiet = false) {
   const faces = line.who.map((w) => faceHtml({ who: w, text: line.text })).join("");
-  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
+  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.map(shownName).join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
   el.classList.add("on");
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
   // The scene's music dips under a voiced line.

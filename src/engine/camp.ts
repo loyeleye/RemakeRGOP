@@ -23,6 +23,14 @@ const F = (who: string, text: string): CampLine => ({ who, text, final: true });
 const D = (who: string, text: string): CampLine => ({ who, text });
 
 /** The people, by the tags shown over them. Nobody says Rook's name; the crew go by what they do and the boy is "The boy". */
+/**
+ * How a speaker's or figure's name is printed (bubbles, captions, name tags). "Outrider" is his role in the crew, not a
+ * name anyone gives him, so it is printed with the article, as "The boy" is (the story thread's draft, 1 Dec). The
+ * name itself stays the key for his voice, his face and his figure.
+ */
+const SHOWN: Record<string, string> = { Outrider: "The Outrider" };
+export const shownName = (who: string) => SHOWN[who] ?? who;
+
 export const CREW = { outrider: "Outrider", cook: "The cook", lantern: "The lantern man", gate: "The gate one", lamp: "The lamp hand", boy: "The boy" } as const;
 
 export const CAMP = {

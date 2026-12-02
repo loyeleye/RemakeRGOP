@@ -39,7 +39,7 @@ import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { BorderFx, dressBorder } from "./border-dress.js";
 import { BORDER } from "../engine/border.js";
 import { dressTrial } from "./trial-dress.js";
-import { CAMP } from "../engine/camp.js";
+import { CAMP, shownName } from "../engine/camp.js";
 import { OFFSPRING } from "../engine/offspring.js";
 import { VILLAGERS, VILLAGER_BASES, tintVillager, type Villager } from "./villagers.js";
 import { RematchFx } from "./rematch-dress.js";
@@ -5275,7 +5275,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const fs = Math.max(11, Math.min(14, cam.scale * 0.4));
     g.font = `600 ${fs}px system-ui, sans-serif`;
     g.textAlign = "center";
-    const label = pl.name + (pl.id === st.me ? " (you)" : "");
+    const label = shownName(pl.name) + (pl.id === st.me ? " (you)" : "");
     const tw = g.measureText(label).width + 10;
     if (cut) {
       // Cut off: where her name was, static for the length of the burst.
