@@ -290,3 +290,14 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
 - 8:15 PM: blind ranking, three readers, three orders: take E, then the build's 46 lines, then take F. All three
   agreed. Take E ninth pass sent to the build as draft. Method written up in workflow/writing-pipeline.md.
 
+
+## 2 Dec, 12:45 PM. Run 5: why Solenne and Fen don't help [L question; every answer D, AWAITING]
+Ladi: "Part 2 Run 5 - Solenne and Fen need a reason for them to not be helping. Do you have any ideas?"
+Offered for Solenne: (1) my pick, it is his fare: she never asked him along, so at the dead brazier she looks at
+it, looks at him and waits, then turns her back and watches the road behind; wordless, or one order, draft "You
+walk with us, you light the fires."; (2) the dark only wants him, shown by every nightshade watching Rook and none
+watching her or the boy (leans on an unruled point: whether nightshades want anyone but Rook); (3) she is on watch
+for the two offspring from the yard (risk: a guard again). Under all three the real reason stays hidden: her light
+costs her and she is running low. Offered for Fen: (1) my pick, he starts toward a light and her gloved hand takes
+his hood and sets him back, so he points, and in run 6 he goes anyway and she lets him; (2) he is frozen after the
+yard, holding his hood down with both hands. Either way he cannot pull (run 6 shows it). Not sent to gameplay yet.
