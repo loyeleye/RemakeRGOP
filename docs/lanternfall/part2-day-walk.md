@@ -362,3 +362,10 @@ readable markings; Rook's shard stays covered.
 The rest of the walk, for the same reason [D]: the view from the rise is already asked for as one wide picture.
 I would add one strip in the hamlet, the small grey hood on its hook, since a child's hood cannot be read on the
 map. Every other stop works with a box over the map.
+
+**From the gameplay thread (3:49 PM) [gameplay D, accepted by me].** A full still pauses the map, so the second
+one cannot play during her walk-in. Still 1 holds until he taps it away (4 seconds if the sign came up by the
+6-second wait). Fen's run and her walk-in then play on the map unbroken, which is the scene's tension. Still 2
+plays when she is 3 tiles from him and holds 2.5 seconds; the map resumes with the row already stepped back and
+the shadow a pace short of his boots. Where row 5 of the table says the still covers her arrival, this wins.
+Gameplay's brief: `workflow/p2-day-walk-play-brief.md` on claude/project-thread-ipepw4 (3080075).
