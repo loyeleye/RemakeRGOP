@@ -46,7 +46,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f4 | Hesta | "I can't. What if I miss the first one?" | Blurted; the one time she is nervous |
 | fb1-f4 | The sister | "Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn." | Still on the collar. The middle sentence is a cold writer's, picked out by two of three ranking readers |
 | fb1-f4 | Hesta | "Will you wave?" | Smaller; the one soft ask |
-| fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one with her arms folded." | Plain; a breath before the last sentence. "With her arms folded" replaces "sitting on her hands" [D, 1 Dec 9:45 PM, option 1 of the F6 choice; Ladi may still pick "sitting on her hands" with F5c redrawn] |
+| fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands." | Plain; a breath before the last sentence. Wording kept [L, card, 9:42 PM: "Two stills: keep sitting on hands"]; F5c is redrawn to show it |
 | fb1-f5b | Hesta | "Is my collar straight?" | Said to the air, fussing, from the bench; Brin and Odile are across the square in the picture. The friend is on the bench beside her and has no line here [L, 30 Nov] |
 | fb1-f5b | Odile | "Even the old one with the beard has come down, and he never comes down." | To Brin; she has not heard the question. "Beard" replaces "stick" [D, 8:55 PM]: F5c shows a bearded elder and no stick |
 | fb1-f5b | Brin | "I was sick on the court. Do they take marks off for that?" | Nobody answers |
@@ -302,3 +302,8 @@ cheering for her sister on the field, she is right next to her sister and her si
 camera. So we'd need to redraw it anyway." Ladi wrote "F5c"; the description is f6-v7 (my reading, told to Ladi).
 So: F6 is redrawn, the sister in the crowd with both hands up, Hesta looking at her. "No new art" is out. The
 collar line is "with her arms folded" [D] so F5c stays, unless Ladi asks to keep "sitting on her hands".
+
+**Ladi's card answer, 9:42 PM [L]: "Two stills: keep sitting on hands".** This wins over the line above about
+"arms folded", which I had set for a few minutes on my own pick. The lines stay exactly as they were. Two pictures
+are redrawn: F5c with the sister SEATED beside the examiners, sitting on her hands, face still; F6 with the sister
+in among the examiners and the crowd, both hands up, and Hesta on the court looking at her and not at the camera.
