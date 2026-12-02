@@ -171,3 +171,9 @@ Files: `arrival/final/strip-H-v1.png` to `strip-K-v1.png`; `yard/final/yard-19b-
 | J | The eye wide, green as in yard-20, the pupil a point with a white light in it | Fits, and answers strip D |
 | K | Rook lit white, calm, mouth closed, looking into the light | Does NOT fit. He was the most frightened person in the yard a moment ago (B, G) and Ladi asked for that. A calm face with no line makes him the rescued man looking at his rescuer, which is the reading her entrance is built to avoid. Asked for one more try: the fear still on him, eyes wide, lips parted, and he is looking at her |
 One picture to redo (K). No line changes.
+
+Second look, 5:10 AM (cutscene thread redrew K and I, 6 generations, 0 Spark):
+- K v2 fits: B's terrified face, lit cold white from the left, mouth open. Use v2. Small: his eyes sit a little
+  to the right, away from the light, so "he is looking at her" is carried by the light on his face and not by
+  his gaze. Not worth another round by itself.
+- I v2 fits: warm brown hand, her red hair and cloak above it, no face. Use v2.
