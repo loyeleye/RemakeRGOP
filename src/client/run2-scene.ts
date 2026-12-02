@@ -81,6 +81,40 @@ function herFigure() {
   return { root, head };
 }
 
+/** A cook-pot or a cart wheel, whole and broken: plain stand-ins in their own colours, until the yard has pieces for them. */
+function propPair(kind: "pot" | "wheel") {
+  const iron = new THREE.MeshBasicMaterial({ color: "#74727d" }), wood = new THREE.MeshBasicMaterial({ color: "#a37443" });
+  const whole = new THREE.Group(), broken = new THREE.Group();
+  if (kind === "pot") {
+    whole.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8, 0, Math.PI * 2, Math.PI * 0.25, Math.PI * 0.75).translate(0, 0.42, 0), iron));
+    for (const [x, z, r] of [[-0.35, 0.1, 0.4], [0.3, -0.25, 1.9], [0.15, 0.4, 3.3]] as const) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 4, 0, Math.PI * 0.7, Math.PI * 0.45, Math.PI * 0.5), iron);
+      p.position.set(x, 0.12, z), p.rotation.set(1.3, r, 0);
+      broken.add(p);
+    }
+  } else {
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 6, 18), wood);
+    rim.position.set(0, 0.6, 0), (rim.rotation.x = -0.25);
+    whole.add(rim);
+    for (let i = 0; i < 4; i++) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.06, 0.06), wood);
+      sp.position.copy(rim.position), sp.rotation.set(-0.25, 0, (i * Math.PI) / 4);
+      whole.add(sp);
+    }
+    for (const [x, z, r, a] of [[-0.3, 0.1, 0.3, 2.2], [0.35, -0.2, 2.4, 1.8]] as const) {
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 6, 10, a), wood);
+      arc.position.set(x, 0.07, z), arc.rotation.set(-Math.PI / 2, 0, r);
+      broken.add(arc);
+    }
+    for (const [x, z, r] of [[0.1, 0.35, 0.7], [-0.45, -0.3, 2], [0.5, 0.3, 1.2]] as const) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.06), wood);
+      sp.position.set(x, 0.05, z), (sp.rotation.y = r);
+      broken.add(sp);
+    }
+  }
+  return { whole, broken };
+}
+
 export class Run2SceneFx {
   readonly all = new THREE.Group();
   private off: OffspringFx;
@@ -100,6 +134,7 @@ export class Run2SceneFx {
   private struck = false;
   private furrows: THREE.Mesh[] = [];
   private fig = herFigure();
+  private props: { whole: THREE.Object3D; broken: THREE.Object3D }[] = [];
   private figYaw = 0;
 
   constructor(
@@ -196,6 +231,17 @@ export class Run2SceneFx {
       const sw = h.by !== undefined ? o.anim?.(h.by) : undefined;
       if (sw?.has("push") && sw.hold("push")) this.swings.push({ a: sw, at: time });
     }
+    // Out of reach: the cook-pot and the cart wheel beside her line, whole until a blow lands on them, then in pieces.
+    (s.props ?? []).forEach((q, i) => {
+      let m = this.props[i];
+      if (!m) {
+        m = propPair(q.kind);
+        for (const g of [m.whole, m.broken]) g.position.set(wx(q.x), 0, wz(q.y)), this.all.add(g);
+        this.props.push(m);
+      }
+      m.whole.visible = !q.broken;
+      m.broken.visible = q.broken;
+    });
     // The marks its feet left as it was walked back: dark strips on the ground, which stay.
     for (const f of (s.furrows ?? []).slice(this.furrows.length)) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(K.furrow.w, K.furrow.l), new THREE.MeshBasicMaterial({ color: K.furrow.color, transparent: true, opacity: K.furrow.opacity, depthWrite: false }));

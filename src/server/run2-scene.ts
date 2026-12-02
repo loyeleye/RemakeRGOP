@@ -176,6 +176,7 @@ export class YardEnding {
   private ent = { e: 0, steps: [] as [number, number][], near: -1, nearIdx: 0, east: false, spot: null as Spot | null, hit: -1, stop: -1, out: -1, back: -1, flag: false, whispered: false, done: false };
   private pose: "curl" | "flat" | null = null;
   private furrows: Spot[] = [];
+  private props: { at: Spot; kind: "pot" | "wheel"; broken: boolean }[] = [];
   /** Her light now (of OFFSPRING.her.full); below 0, the dial's. */
   private herLight = -1;
   /** The entrance prototypes: her head is turned to the boy, east, from when it meets her until she is at the lantern. */
@@ -533,9 +534,14 @@ export class YardEnding {
       // Out of reach: a small ring of light round her; it comes and strikes, and each blow slides off and lands beside her; she walks under it and on.
       const U = G.two;
       if (e === 2) (this.herLight = U.ring), this.show("run2-rook");
-      if (n === 0) E.spot = ahead(U.ahead);
+      if (n === 0) (E.spot = ahead(U.ahead)), (this.props = U.props.map((q) => ({ at: [ahead(q.step)[0] + q.off[0], ahead(q.step)[1] + q.off[1]] as Spot, kind: q.kind, broken: false })));
       if (n >= 0 && E.spot && this.come(E.spot, U.speed)) this.turn(toHer);
-      if (n >= 2 && n <= 5) this.hits.push({ tick: vt, x: her.x + (n % 2 ? -1.2 : 1.2), y: her.y + (n > 3 ? -2 : 0) });
+      // Each blow meant for her lands beside her: the first on the cook-pot, the third on the cart wheel, and they stay broken.
+      if (n >= 2 && n <= 5) {
+        const q = n === 2 ? this.props[0] : n === 4 ? this.props[1] : undefined;
+        if (q) q.broken = true;
+        this.hits.push({ tick: vt, x: q ? q.at[0] : her.x + (n % 2 ? -1.2 : 1.2), y: q ? q.at[1] : her.y + (n > 3 ? -2 : 0) });
+      }
       if (n === 2) this.show("run2-thehand");
       if (!E.flag && E.spot && idx >= E.nearIdx + U.ahead) (E.flag = true), this.show("run2-under");
     }
@@ -611,6 +617,7 @@ export class YardEnding {
       ...(this.gone.length ? { gone: this.gone } : {}),
       ...(this.pose ? { pose: this.pose } : {}),
       ...(this.furrows.length ? { furrows: this.furrows.map((f) => this.b(f)) } : {}),
+      ...(this.props.length ? { props: this.props.map((q) => ({ ...this.b(q.at), kind: q.kind, broken: q.broken })) } : {}),
       ...(it ? { it: { ...this.b([it.x, it.y]), face: it.face, ...(it.leap ? { leap: { from: this.b(it.leap.from), to: this.b(it.leap.to), t0: it.leap.t0, ticks: it.leap.ticks } } : {}) } } : {}),
       ...(this.hits.length ? { hits: this.hits.map((h) => ({ tick: h.tick, ...this.b([h.x, h.y]), ...(h.by !== undefined ? { by: h.by } : {}) })) } : {}),
       ...(L ? { lantern: { ...(L.by !== undefined ? { by: L.by } : {}), ...(L.fly ? { fly: { from: this.b(L.fly.from), to: this.b(L.fly.to), t0: L.fly.t0, ticks: L.fly.ticks, up: L.fly.up } } : {}), ...(L.at ? { at: this.b(L.at) } : {}) } } : {}),

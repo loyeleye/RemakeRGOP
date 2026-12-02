@@ -8,7 +8,7 @@
 
 import type { StoryView } from "../engine/protocol.js";
 import { sceneDuckTo } from "./part2-music.js";
-import { audioOut } from "./sound.js";
+import { audioOut, footfall } from "./sound.js";
 
 type Camp = NonNullable<StoryView["camp"]>;
 type Run2 = NonNullable<StoryView["run2"]>;
@@ -203,6 +203,7 @@ export function campSfx(c: Camp | undefined) {
 }
 
 let run2: { sfx: CampSfx; last: Run2 | null } | null = null;
+let step = false;
 
 /** Each tick of run 2: a crew light fizzing past warm; at full the cheer, the lines of light, the cage taking it, the hands on him. */
 export function run2Sfx(r: Run2 | undefined) {
@@ -218,6 +219,12 @@ export function run2Sfx(r: Run2 | undefined) {
   const p = run2.last, s = run2.sfx, e = r.end, pe = p?.end;
   run2.last = r;
   if (!p) return;
+  // Solenne's entrance prototypes: a footfall a tile while she walks (not her jump to the wagons after the last picture), the scene's tune held down under them.
+  const her = r.scene?.end?.her, was = p.scene?.end?.her;
+  if (her?.fig) {
+    if (!was) sceneDuckTo(1 / 3, 12);
+    else if ((was.x !== her.x || was.y !== her.y) && Math.max(Math.abs(was.x - her.x), Math.abs(was.y - her.y)) <= 1) footfall((step = !step), Math.max(-0.6, Math.min(0.6, (her.x - 18) / 30)));
+  }
   if (r.fizz && r.fizz.tick !== p.fizz?.tick) s.once("fizz");
   if (e && !pe && PART2_SFX.cheer) s.once("cheer");
   if (e?.lines !== undefined && pe?.lines === undefined) s.once("light-lines");

@@ -286,6 +286,9 @@ describe("Run 2, its ending on the board", () => {
       expect(stills).not.toContain("run2-eye");
       // She is drawn, and her head is turned to the boy for a good part of the walk.
       expect(looked).toBeGreaterThan(3);
+      // Out of reach: the pot and the wheel beside her line, both broken by the end; no other version has them.
+      const props = room.storyView().run2!.scene!.end!.props ?? [];
+      expect(props.map((q) => [q.kind, q.broken])).toEqual(v === 2 ? [["pot", true], ["wheel", true]] : []);
       expect(stills.at(-1)).toBe("run2-her");
       expect(stills).toContain("run2-rook");
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.

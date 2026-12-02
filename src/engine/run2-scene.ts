@@ -102,7 +102,7 @@ export const RUN2_YARD = {
     /** 3, The footbridge: her hand up, her light full; it lies flat after `downAfter` ticks and she walks over it. */
     three: { downAfter: 4 },
     /** 2, Out of reach: a ring of light `ring` wide round her all the way; it comes to her line `ahead` steps on at `speed`, and its blows land beside her. */
-    two: { ring: 1.5, ahead: 3, speed: 1.5 },
+    two: { ring: 1.5, ahead: 3, speed: 1.5, props: [{ kind: "pot", step: 2, off: [1.2, 0.5] as Spot }, { kind: "wheel", step: 4, off: [-1.2, 0.5] as Spot }] as const },
   },
   /**
    * The crew run east in front of her and hide (the plan's "hide-n" and "hide-s"), from `runAfterSec` after the cart is
@@ -212,6 +212,8 @@ export interface Run2SceneView {
     /** The entrance prototypes: it dropped and curled, or lying flat; and the marks its feet left as it was walked back. */
     pose?: "curl" | "flat";
     furrows?: { x: number; y: number }[];
+    /** Out of reach: what stands beside her line, and whether a blow meant for her has broken it. */
+    props?: { x: number; y: number; kind: "pot" | "wheel"; broken: boolean }[];
     /** The offspring, once it shows: as StoryView.fight.it has it (a leap arcs it through the air). */
     it?: { x: number; y: number; face: number; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } };
     /** Blows on its back that do nothing: the tick of each and where it lands. */
