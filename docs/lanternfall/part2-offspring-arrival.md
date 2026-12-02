@@ -35,8 +35,10 @@ asked of the cutscene thread; the others exist.
    pleased, eyes up at the wall.
    - Outrider: "Who lights a fire that size to keep warm, friend? You light it to bring one of them down."
    - Rook: "One of what?"
-   - Outrider: "It eats every light it finds and keeps the lot. Tonight it eats ours, and while its face is in the
-     fire we open its back."
+   - Outrider: "The kind that eats every light it finds. We owe one of them, friend, and tonight we pay it in the
+     back while it feeds." (Changed 5:05 AM: the first wording made them look for loot. Ladi's ruling of 28 Nov is
+     that they call it down "to kill it, for revenge", and that they are "fools, not traders". What the revenge is
+     for is not ruled, so the line says only that they owe one.)
    - Rook, thought: "I lit that fire for them."
 2. Picture yard-15: it comes over the wall. NEW strip B: Rook's face, eyes wide, mouth open, the fire's light
    shaking on it. He is the most frightened person in the yard.
@@ -63,17 +65,44 @@ asked of the cutscene thread; the others exist.
      lamp!"
    - Rook: "No! Give that here!"
 
-**2-3b, Solenne arrives**
+**2-3b, Solenne arrives** (reworked 5:05 AM)
 
-7. Map. A hooded woman walks in through the gate against the crew, who run the other way and get under the wagons.
-   - The gate one: "It's her. She's found us, she's, go, go!"
-8. Picture yard-20: one glove off, her open hand full of light, holding its eye. No line. She does not look at
-   Rook. On the map his head turns from the dark where the lantern fell to her. Run 3 begins.
+Ladi, 2 Dec 4:49 AM: "Solenne's entrance also needs to be reworked. The way the gameplay does it, she pathfinds her
+way in with no stills or cutscene until she reaches it and shows a random woman shining a light on the monster. It
+makes you think of her like an on duty cop and not a mercenary / story balance shifter."
 
-## Scene check (15 lines: 13 spoken, 2 thoughts)
-- Question with his own answer: 2, both Outrider's and not running. Sayings: 1 (his first line; he alone in the
+What makes her a mercenary and not a cop [D]: she has not come for them. She came for the boy, she asks for
+nothing else, and the monster is only what stands between her and him. What makes her the one who shifts the
+balance: the crew fear her more than the thing behind them; the thing that five people could not make look round
+is held by one bare hand; and Rook, the most frightened person there, sees someone who is not afraid at all.
+Rulings it stands on: she is tracking the boy, finds him with the crew she warned, and steps in [L]; the crew fear
+"she" [L, night 2]; she never looks at Rook in the fight and says nothing to him until the shard throw [L]; nobody
+says for whom she takes the boy [D, reasons withheld]; her face is first seen at the collar [D]; a glove coming off
+means her light is about to be used [bible].
+
+7. No walking in. The crew run for the gate and stop dead. Picture yard-19b: she is already standing in it, hood
+   up, gloved, still. On the map the crew back away from her, toward the offspring.
+   - The gate one: "It's her. She's found us, she's..."
+   - Outrider: "We were stopping. Weren't we stopping, lads? This was the last one, the very last."
+8. She does not answer him or look at him. She walks straight down the yard and they part. NEW strip H: Outrider's
+   face turned up to her as the edge of her black cloak crosses the picture; she is past him already.
+   - Solenne: "Where is the boy?"
+   - The lamp hand: "The lad? He's by the wagons, he's only been eating with us, he's..."
+   The offspring stands between her and the wagons. Its eye is coming round to them.
+9. NEW strip I: her hand, the glove coming off finger by finger, light leaking between the fingers. Picture
+   yard-20: her open hand full of light, holding its eye. NEW strip J: the eye, wide now, the pupil shrunk to a
+   point with her light in it (the answer to strip D, where it was calm). NEW strip K: Rook's face lit white by
+   her light. He is looking at her, not at the thing.
+   - Rook, thought: "Five of them could not turn its head, and she holds it with one hand."
+10. She has not looked at Rook once. Run 3 begins.
+
+Her one line is her first in the game. Her first words TO ROOK are still at the shard throw [L].
+
+## Scene check (19 lines: 16 spoken, 3 thoughts)
+- Question with his own answer: 3, all Outrider's, none running. Sayings: 1 (his first line; he alone in the
   camp may have one). Kickers 0. Three short sentences: 0 (his panic line is three clauses, on purpose). Comebacks 0.
-- Crew lines (4) all break off or repeat, as their sheet says. Solenne: none.
+- Crew lines (6) all break off or repeat, as their sheet says. Solenne: one whole cold sentence, a question of
+  fact, no reason, no look at Rook. Outrider's last line is his question-and-answer habit gone to pieces.
 - Exclamation marks: Rook 3, Outrider 3 (one before the panic, two in it), the gate one 1. Rook is the loudest.
 - Rook: two spoken alarms, one question, two plain thoughts; no turning fragment. He does not say whose lantern it
   is: "It was my daughter's." is Ladi's FINAL line at the collar and is kept for there.
@@ -90,9 +119,11 @@ asked of the cutscene thread; the others exist.
 - Not run yet: a second cold read of this longer version, and the picture check on the NEW strips, which do not
   exist yet. Both before any line is voiced.
 
-## For the cutscene thread: the NEW strips (7), all wide, comic style, no text
-A Outrider pleased, lit from below. B Rook's terror. C pole and hook on the lit crack. D the eye, calm, feeding.
-E three crew faces as it turns. F Outrider shouting. G Rook's hand closing on air. Count and cost go to Ladi in the
+## For the cutscene thread: the NEW strips, all wide, comic style, no text
+Drawn (A to G): A Outrider pleased, lit from below. B Rook's terror. C pole and hook on the lit crack. D the eye,
+calm, feeding. E three crew faces as it turns. F Outrider shouting. G Rook's hand closing on air.
+Asked 5:05 AM for her entrance (H to K): H Outrider looking up as her cloak passes. I the glove coming off.
+J the eye pinned. K Rook's face lit by her light, looking at her. Her face is in none of them. Count and cost go to Ladi in the
 cutscene thread before drawing.
 
 ## Picture check on the seven strips (5:00 AM; cutscene thread drew them at 4:44 AM, 22 generations, 0 Spark)
