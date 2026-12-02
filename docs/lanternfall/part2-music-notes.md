@@ -84,3 +84,7 @@ fight; on the road she is not his partner yet, and the music should say so befor
 
 **[Draft]** "No bell in Part 2" above means Lumi's bell and any bell in the music. The city's curfew bell in runs 7
 to 9 is a game sound, not music, and it should sound nothing like Lumi's: low, iron, flat.
+
+**[Draft, gameplay thread, 8:23 PM, asked of the build]** Runs 5 to 9 had been ringing Part 1's island bell. Now:
+no bell on the road in runs 5 and 6 (a swell of the nightshades' hush and a muffled drum in its place); runs 7 to 9
+get the city's own curfew bell, low, iron and flat. The island bell stays in Part 1, the trial and the flashback.
