@@ -1,0 +1,379 @@
+# Lanternfall character bible, v2 (story thread, 1 Dec 2026, DRAFT for Ladi)
+
+Ladi, 1 Dec 4:57 PM: "we should have our own character bible: Store core traits, motivations, secrets, speech
+quirks, and character arcs in a structured reference file so the AI doesn't blend voices together." The five
+sections of every entry are Ladi's (4:57 PM): Identity and role; Physical and visual anchors; Voice and dialogue
+rules; Relationship stakes; Continuity state ("Canon and Forbids").
+
+**What this is.** The reference any thread reads before writing or judging a line, a still or a beat for a
+character. The story bible (the Claude Doc) stays the source for plot. Where they differ, Ladi's latest ruling
+wins, then the story bible, and this file gets fixed.
+
+**Marks.** [L] Ladi's own words or ruling. [A] Claude's draft Ladi agreed to. [Bible] in the story bible.
+[Cast] from the approved persona sheets. [D] Claude's draft, unjudged. [OPEN] undecided. No mark means [D].
+
+**How to use it.**
+- Writing a scene: read the entries of everyone in the scene and nobody else's. Write each speaker from their own
+  Voice section and real lines, never from the other speakers' lines.
+- Checking a scene: test each line against its speaker's "never says" and Forbids, then the table "Who sounds like
+  what". If two neighbouring lines could swap speakers, one of them is wrong.
+- Real lines are the anchor. "Real lines" lists only lines Ladi wrote or approved.
+- **Continuity state is written as of the end of Arc 1 Part 2 (the part being built now).** "Later" says what
+  changes and when. Update "as of" when the build moves on.
+
+---
+
+## Rook
+**1. Identity and role**
+- Rook. No aliases of his own; Solenne calls him "Salvage" (also "Dim", "Deadweight", "Bait") [L]; Outrider says
+  "friend"; Fen says "Mister". 28 [L, locked]. The hero and the player. Widowed lamplighter with no glow who earned
+  everything by work [Bible].
+- Motivation: get back to Lumi, whom he believes is alive [L, 29 Nov].
+- Fear: "I lost my wife. I'm not about to lose my daughter." [L, 28 Nov]
+
+**2. Physical and visual anchors** [Cast, approved]
+- A Black man, deep brown skin, dark brown eyes, lean and wiry, short black locs tied back. No glow.
+- Arc 1 Part 1: clean shaven; clean slate-blue lamplighter's coat over a charcoal band-collar shirt, brown belt and
+  boots; a rough wooden lodestone staff with a pale stone and a strip of blue cloth (Lumi's wrap).
+- Arc 1 Part 2: the same coat torn and dusty, dust on one cheek, a small scratch on his forehead, clean shaven.
+- From Arc 2: short neat beard; long dark charcoal hooded coat, ash and mud on it.
+- The hook on his hip where Lumi's lantern hung: empty in Part 2 until Zohra's shuttered lantern (after run 8).
+
+**3. Voice and dialogue rules**
+- Sentences: short; one plain sentence where possible. Says little aloud; thoughts are unvoiced bubbles.
+- Vocabulary: a working man's words: tools, rope, distance, time.
+- Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
+- Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
+- Never says: Hesta's name or how he fell before Arc 1 Part 3 beat 7 (if asked, "I fell.") [A]; a joke about his
+  own situation; blame on Solenne for Hush's killings [L]; the trailing fragment that turns a thought ("And me.").
+- Model: none assigned.
+- Real lines: "It was my daughter's." [L, FINAL]. Thoughts [Bible, approved]: "Five of them, and the boy makes six."
+  / "I'll eat, and I'll watch their hands while I do." / "He weighed that like a man who means to sell it." / "Not
+  without the kid." Arc 1 Part 3 [Bible]: "You left me." / "You'll do it again." Credits [L]: "You can call me
+  Uncle Rook."
+
+**4. Relationship stakes**
+- Lumi: everything he does is for her. He never saw her go over, only the lantern fall [L].
+- Solenne: she has the power and the knowledge; he has the one thing she lacks (unseen by what hunts light, and
+  the strike). Trust: none in Part 2; a deal from Part 3. Romance stays unspoken [L].
+- Hesta: loved her as "Granny"; she dropped him. Unresolved until Arc 3.
+- Fen: protects him; teaches him as he taught Lumi.
+- The Fixer: trusts his courtesy; is being steered by him without knowing [L].
+- The crew: stayed for light and direction, never trust [A]. Nothing lingers about them after the yard [L].
+
+**5. Continuity state: Canon and Forbids (end of Arc 1 Part 2)**
+- Body: scratch on the forehead, torn coat. No lasting injury.
+- Carries: his staff; Solenne's shard, in his fist for runs 5 to 8 and in Zohra's shuttered lantern after run 8.
+  Lumi's lantern is lost and he believes it is gone [L].
+- Knows: the lift exists and is closed to everyday folk [L]; Solenne feels where her shard is; offspring can't see
+  him; the order will pay to know where he is (the hook).
+- Does not know yet: that the price is Hesta's (end of Part 3); that Lumi is with Hesta (the courier, end of Part
+  3); anything of Solenne's age or past; that the Fixer rewinds; that Hush has his lantern.
+- Arc status: stripped of everything, wary, moving toward the lift.
+- Forbids: no villain arc; nothing makes him seem like Hesta; the Arc 2 drain is "one choice" [L]. Never passive
+  or carried by the plot [L]. Cannot pull over water until the shard is in the lantern (run 9). No element, no glow.
+- Later: Arc 2 takes the order's offer, lets the drain happen, turns the lift down. Arc 3 reaches Lumi and can't
+  wake her. Arc 4 tells Lumi what he did; chooses to go after Solenne; the one push that matters [L finale].
+- Open: Ladi's standing concern about his logic and likeability from Part 2 on; Arc 2 may be rethought [L].
+
+## Lumi
+**1. Identity and role**
+- Lumi, 9 [L, locked]. Rook's daughter, unusually bright [Bible]. Kes calls her "Captain". The person the whole
+  story is trying to reach. Motivation: to build her lantern for the next Kindling [Bible]. Fear: not written.
+
+**2. Physical and visual anchors** [Cast]
+- Afro-Latina girl, light brown skin, dark eyes, a rounded cloud of tight black curls with a few blue ringlets by
+  her face. "Poised and bossy, no gap-toothed grin." Her lantern: plain, one pane missing, no magical power [L].
+
+**3. Voice and dialogue rules**
+- Sentences: short, flat statements of what she sees. Vocabulary: a child's plain words.
+- Tics: counts things aloud ("You packed one bag."). Counting aloud is hers alone. Corrects people.
+- Under stress: calls for her father ("Dad!").
+- Never says: anything wise beyond her age; a question she already knows the answer to.
+- Humour: literal and right (Fen is literal and wrong).
+
+**4. Relationship stakes**
+- Rook: adored and bossed. Hesta: her "Granny", who takes her. Kes, Nell, Sefa: she captains them.
+
+**5. Continuity state**
+- As of Part 2: taken at the Offering; absent. Rook believes she is alive; the player has been shown nothing.
+- Forbids: nothing in Arc 1 Part 2 hints she is alive [A]. Who taught her the tune is never named [L].
+- Later: asleep with Hesta through Arc 3; woken by Solenne with part of her light in Arc 4; on the run to Solenne
+  with Fen [L brainstorm]. Noted gap: asleep for three arcs.
+
+## Hesta (Granny), about 122
+**1. Identity and role**
+- Hesta; "Granny", "Granny Hesta"; elder of Dawn, fire and earth [Bible]. About 122. The villain; Arc 3 is hers:
+  "love her, hate her, understand her, stop her" [L].
+- Motivation: to become the new sun and kill the Sun Eater from afar [Bible]; she drains low-grounds districts
+  to power her high-ground utopia and that goal [L]. Fear: "She is terrified." [Bible]
+
+**2. Physical and visual anchors** [Cast]
+- Elderly Filipina woman, warm tan-brown skin, long white hair in one thick braid over her shoulder, "playing
+  frail". Mustard-yellow shawl with a tassel fringe over a long dark red robe. One-handed with a bag of honey
+  drops in Part 1; never uses fire, both hands or a run before runs 6 and 7. Stored light burns her (rule 4).
+
+**3. Voice and dialogue rules**
+- Sentences: the longest and roundest in the cast; she rambles a little.
+- Vocabulary: homely. Says "dear". Orders dressed as scolding ("Go and earn your keep.").
+- Under stress: [D] she gets warmer and more reasonable, not louder; the breakdown is kept for Arc 3 [L].
+- Never says: destiny talk; anything sadistic [L]; anything ominous in Part 1.
+- Real lines: "You never did know when to stop, Rook." (the drop).
+
+**4. Relationship stakes**
+- Solenne: her best friend at 16, whom she pushed. Solenne will forgive her only if she has changed [L].
+- Rook: wants him home willingly ("An uncooperative tool is a liability more than an asset.") [L].
+- Lumi: keeps her; "more valuable alive than dead" [L brainstorm]. Corvin: her student, who loves her.
+
+**5. Continuity state**
+- As of Part 2: unseen. The price on Rook's whereabouts and the decree "he must come willingly" are hers [L].
+- Hides: she pushed Solenne; she harvests the Offerings to stay alive [Bible]; her sister died for her [L].
+- Forbids: no sadism, no destiny talk; the real hate comes with her justification, not before [L].
+- Later: Arc 3 breakdown; Solenne beats her with technique.
+
+## Hesta at 16 (the flashbacks)
+**1. Identity and role**
+- The same person 108 years earlier. "Trainee Eight." Not named or recognisable until "Hesta." [L]. A trainee of
+  Dawn rumoured to have more raw potential than her prodigy sister [L]. Motivation: a place on the expedition
+  below, beside her sister. Fear: none shown; the player is a little afraid for her.
+
+**2. Physical and visual anchors** [Cast]
+- Filipina girl of sixteen, long black hair in a ponytail with a plain cord, tall for her age, chin up.
+- Cream linen trainee tunic for the trial; everyday clothes at the pool and the lamps; the charcoal expedition
+  coat (cream trim, brass lamp badge) only at the muster [L]. A plain practice staff in the trial and after [L].
+- Forbidden on her: saffron, a braid, anything of Granny's look.
+
+**3. Voice and dialogue rules**
+- Model: Korra, The Legend of Korra [L, 1 Dec]. Temperament and rhythm only; no lines or catchphrases.
+- Sentences: short blurts and dares. Says what she will do before she does it; wants to be watched.
+- Under stress: louder, and she moves.
+- Never says: "dear"; a scolding; anything about being chosen or special (she brags about doing) [D].
+- Real lines: "Here!" [L, FINAL]. Everything else is draft (four takes and a critics' read, 1 Dec).
+
+**4. Relationship stakes**
+- The sister: adores her and wants to keep up. The friend: equals at the lamps. The elders: keen to watch her.
+
+**5. Continuity state**
+- Forbids: nothing uses "stop" or "enough" about her; nobody judges her; no echo of the drop line; it is backstory,
+  "not ... a character expose on her flaws" [L]. Her sister's death is not shown before the Arc 3 cold open [L].
+
+## Solenne, looks 22 to 24, over a century old
+**1. Identity and role**
+- Solenne; "the Willing Girl" (the first Offering); the crew call her "she". Mercenary, every element [Bible].
+  The dangerous partner; Arc 4 is hers.
+- Motivation: Hesta [Bible]. Underneath, the meaning of her power: "What can she do that no one else can? Why is
+  she still here?" [L proposal]. Before Rook: the order owes her for the one she left [A].
+- Fear: [OPEN]. She shows none before Arc 3.
+
+**2. Physical and visual anchors** [Cast]
+- Tall, upright Filipina woman, warm brown skin, long straight sun-turned red-orange hair. Long black hooded cloak
+  with a dark metal clasp, olive tunic with a pale gold edge, crossed leather straps, dark gloves. She gloves her
+  light; taking a glove off means she is about to use it.
+- Eyes: the approved sheet says amber; Ladi said "red hair and red eyes" on 28 Nov. [OPEN, one must change]
+- She is always standing in play (no sitting sprites) [L].
+
+**3. Voice and dialogue rules**
+- Sentences: whole, cold, no decoration, no fragments. She says the conclusion and leaves out the reasons.
+- Vocabulary: plain and exact. One curse in the whole of Arc 1 (the Granny Hesta line).
+- Tics: names for Rook, never his name. Orders. Knows a lie unless the speaker believes it (rule 9).
+- Under stress: colder and more exact. Her temper first shows in Arc 1 Part 3, when a nerve is hit [Bible].
+- Never says: a lie; a reason; an apology; Rook's name in Arc 1; anything that shows care for him.
+- "You *like* to dislike her." [L] The best in the scene, dry; never petty or hard on the weak [L].
+- Real lines: "No glow. So you're either dying, or you're worth something." / "The one deciding which." / "Then
+  you should have held on to it." [FINAL]. "Move. I'm not saying it again." [L]. "Pull what falls to the fire before
+  it eats it again." [L]. "Dim, watch that shard and keep the fire fed." [L]. "How much?" [Bible]. "I came back for
+  my light. You were next to it." [Bible]. "That bitch- Granny Hesta is still alive?" [L, FINAL]. "I have stuff to
+  do. Try not to die." [Bible]. "Fine then. Let's go. But one thing..." [Bible].
+
+**4. Relationship stakes**
+- Rook: her unseen striker, brought out of necessity and meant to be dropped at the city [A]; then her key into
+  the order (the Fixer's idea; "How much?" is her not saying no) [A]. She holds the leash (the shard).
+- The Fixer: her broker. He agrees with her and does otherwise; she does not know he rewinds with her light.
+- Hesta: the push. She believes Hesta long dead until the end of Arc 1 Part 3.
+- Fen: fetched for his family through the Fixer [L]. She steps in for the boy, never for Rook.
+- The crew: she warned them; they fear her [L].
+
+**5. Continuity state (end of Arc 1 Part 2)**
+- Power: holds the sun's light; every element; her multipull outclasses Rook and Hesta's double pull [L]. Using her
+  light costs memory, the unimportant first [L], and a flare draws offspring. So she keeps it gloved.
+- Knows: where her shard is, always. Does not know: that Hesta is alive; that the Fixer rewinds.
+- Hides: she was the first Offering, carries the sun's light and is running out [Bible]; her age.
+- Forbids: no vulnerability until Arc 3 [L]. No large forgetting before Arc 4, and forgetting never makes her look
+  powerless [L]; the first small gap is in Part 3. Never uses people unless necessary [L]. Nothing makes her the
+  Sun itself or hands her a destiny [L]. Nothing on screen says sunlight stops ageing before the second flashback
+  [L].
+- Later: Part 3 sells Rook and comes back for her light. Arc 2 her way works at a cost Rook can't bear. Arc 3
+  beats Hesta. Arc 4 takes her light back from the Fixer's lantern and goes to the Sun Eater, once, knowingly.
+- Open: the Madoka concern about her ending [L].
+
+## Solenne at 16 ("the friend")
+**1. Identity and role.** Hesta's best friend, unnamed until the second flashback (end of Arc 2 Part 2) [L
+brainstorm]. Powerless; not a trainee [L].
+**2. Visual anchors** [Cast]. Tall Filipina girl of sixteen, long straight black hair tied low, a calm ordinary
+face with a closed mouth. A stone-grey wrap tunic and dark brown skirt; no cream, yellow, orange, rust, olive or
+blue. Seen from behind at the lamps; in three-quarter profile outside the hall [L].
+**3. Voice.** Dry, practical, few lines; one line in a scene at most [critics, 1 Dec]. Must not sound like the
+adult. Never shares a voice with grown Solenne, placeholders included [L]. Model [OPEN]. No approved lines.
+**4. Stakes.** Equals with Hesta at the lamps. Nothing more is shown.
+**5. Forbids.** Never spotlighted, never vulnerable, never shown left behind [L].
+
+## Fen, 13
+**1. Identity and role**
+- Fen; street name Pipsqueak, "Squeak" [Bible]; "the boy" until he gives his name at camp 2; the crew say "our
+  lad". 13 [L, locked]. Hidden bright, fire. The child Rook chooses to go back for.
+- Motivation: his family safe [Bible]; to go home. Fear: his glow being seen.
+
+**2. Physical and visual anchors** [Cast]
+- Mexican boy, small and thin, warm medium-brown skin, freckles, dark brown eyes, thick wavy dark hair with a lock
+  over one eye. A grey hood on a patched olive-brown cloak; hood up means hidden. No burn scars, ever [L].
+
+**3. Voice and dialogue rules**
+- Sentences: fast, a few too many words, run-ons. Vocabulary: a street kid's; creed words half understood.
+- Tics: "Mister". Takes someone's words exactly and acts on them in the wrong context; sincere and wrong [L].
+- Under stress: goes silent (runs 5 and 6, after the yard).
+- Never says: a joke on purpose; wordplay; anything funny in a beat that should hurt [L]. One wrong line and a
+  correction "isn't funny. It's just anal": if he's funny, he keeps going [L].
+- Real lines: "Mister?" (Arc 2 Part 2) [L]. Camp 2 [L "looks alright"]: "The sun gave light, and the light owes us."
+  / "The bright were born to carry it. The rest carry the bright ones about when they're tired." / "What the dark
+  asks for, we give with our hands open, so it can see we've got nothing." / "I'm Fen, by the way, in case you were
+  wondering, which you weren't, I can tell."
+
+**4. Relationship stakes**
+- Rook: the man who came back for him. Solenne: obeys her. His mother: runs to her without looking back [L].
+
+**5. Continuity state (end of Arc 1 Part 2)**
+- Home with his family in the city; his part in Arc 1 is done.
+- Power: fire, for puzzles not scoring [L]; small flames, lamps. Forbids: no flare unless it drives the story [L];
+  he cannot pull over water; he cannot pull with a staff until Rook shows him (optional, camp 2) [D].
+- Later: Arc 2 his district is drained; he stands up under his real name, "I know. I saw you." Arc 4 holds off
+  nightshades with Lumi. Credits: grown, no scars.
+
+## The Fixer (Tobias)
+**1. Identity and role**
+- Known only as "the Fixer" until Arc 4, when Solenne says "Tobias" [Bible]. About 45 [Cast]. Solenne's broker and
+  a gentleman. Motivation: to save the world, and her if he can [Bible]. Fear: [D] that no version saves her.
+
+**2. Visual anchors** [Cast]. A white man of about 45; low-grounds look with his ribbons hidden. See the sheet.
+
+**3. Voice and dialogue rules**
+- Sentences: complete, unhurried, slightly formal. Vocabulary: educated, courteous.
+- Tics: agrees with Solenne, then quietly does otherwise [L]. Uses Rook's name before anyone has told him it.
+- Under stress: more courteous.
+- Never says: sarcasm, a sly aside, anything that winks; a refusal to Solenne's face.
+- Real lines: "You got out, then." [L]. "The gate opens for what the order has sent for, Rook, and it sent for my
+  crates." / "If it ever sends for a man, I expect I would hear of it before he did." [L keep].
+
+**4. Relationship stakes**
+- Solenne: serves her and spends her light without her knowing. Rook: steers him from the first meeting [L].
+
+**5. Continuity state**
+- Hides: he rewinds about two years with a lantern of her light (rule 10).
+- Forbids: must not become "another Hesta" [L]; wants nothing for himself; no beat that shows the steering.
+- Later: Arc 4 confesses; she takes her light back; playable once, weak, running to Rook [L brainstorm].
+
+## Corvin
+**1. Identity.** Hesta's student, leader of the order below; born in the sky [Bible, name L]. Motivation: to serve
+her, out of love. Hides nothing; "He believes all of it." [Bible]
+**2. Visual anchors** [Cast]. Tall Pacific Islander man of about 55, an open and kind face, cropped grey hair,
+clean shaven; matte black, a short black cape, a grey metal mask with a spiral sun symbol, carried.
+**3. Voice.** Warm and welcoming. Destiny talk is his alone and must not leak to his people. Never lies, so
+Solenne finds no lie in him. Real lines [Bible]: "Granny Hesta speaks so fondly of you and Lumi." / "She'll be so
+happy to see you."
+**4. Stakes.** Hesta: love. Hush: sends him, knowing his tendencies [L]. Rook: the welcome is real.
+**5. Continuity.** Not on screen in Arc 1. Later: can't accept the ledger; steps off the edge smiling.
+
+## Hush
+**1. Identity.** The order's enforcer. A street name; never given a real name: "We're not trying to empathize with
+him." [L] Motivation: to bring Rook and Solenne back, and to hurt people [Bible]. He thinks he and Rook are alike.
+**2. Visual anchors** [Cast]. Tall, lean, pale, shaved head; a smooth blank bone-white half mask with dark eye
+holes, mouth and jaw bare; dark green coverall, long black sleeveless hooded coat, long pale gloves.
+**3. Voice.** [D, thin] Quiet. His theme is hushed whispers that thin the music; they stop once, in the drained
+district [L]. Real line [Bible]: "You'll like it too."
+**4. Stakes.** Third-party units fear him. Tracks Solenne's glow; can't see Rook.
+**5. Forbids.** No sympathy, no backstory, no name. Not on screen in Arc 1.
+
+## Outrider
+**1. Identity.** Leader of the scavenger crew of five [L]. They tried to call an offspring down and kill it; "They
+are idiots." [L brainstorm]. He tosses Lumi's lantern about carelessly [L].
+**2. Visual anchors** [Cast]. A white man of about 35, rangy, weathered, dark stubble, a wide grin, long dark curly
+hair; brass lamp goggles on a leather cap, a dirty mustard scarf, a long grey dust coat, bandolier, gloves.
+**3. Voice.** Cheerful, generous; asks questions and answers them himself; worth or price underneath. "friend",
+never Rook's name. Never raises his voice until he panics. He alone in the camp gets sayings and charm.
+**4. Stakes.** Fears Solenne. Sees Rook and the boy as worth something.
+**5. Forbids.** Not a child trader; not a grinning boss who prices things aloud (Ladi's cliche list). The crew
+survive Part 2; Hush kills them later; no Arc 2 role for him [L]. No approved lines as worded.
+
+## The sister (unnamed)
+**1. Identity.** Hesta's older sister, about 20 [D age]; a chosen bright, a prodigy, a main member of the
+expedition [L]. Dies below, flaring to pull the eye off Hesta [L].
+**2. Visual anchors** [Cast]. The same family face; black hair cut to the jaw; a fitted dark brown coat with brass
+buttons, a saffron sash, a brass lamp badge [L].
+**3. Voice.** Practical and fond; hides pride behind duty. Model [OPEN]. Real line: "Stay alive, Hesta. For me." [L]
+**5. Forbids.** Never judges Hesta; never says "stop" or "enough" [L]. Her death is not shown before Arc 3.
+
+## Zohra
+**1. Identity.** Shutter-maker on the lamp line, about 42; gives Rook the shuttered lantern [A]. Niece of about 15,
+hooded bright (name ready: Dounia) [D, the niece is not ruled].
+**2. Visual anchors** [Cast]. North African woman from a Moroccan family, sturdy, heavy straight brows, dark wavy
+hair with one grey streak tied back with undyed cloth; a faded charcoal quilted work jacket with cut-off sleeves.
+**3. Voice.** Blunt, short, practical; kindness said as a complaint. Real lines [L "I like this also"]: "You're
+leaking light all down my street." / "Take this one, it's a second, the hinge sticks." / "Keep it shut on my
+street and we're even."
+**5. Forbids.** The niece is never caged or hurt in Arc 1 [D].
+
+## Short entries
+| Who | What matters | Voice | Mark |
+|---|---|---|---|
+| Maren | Order field hand who drops the cage keys, later defects. No mission of her own [L]. Rugged East Asian woman [Cast]. | No lines in Arc 1 | Bible |
+| Hob | Storyteller who tinkers; the tale in Arc 2 Part 3. Irish, fair [Cast]. | not written | Bible |
+| The courier | Main unit; watches third parties for Corvin; devout | "we", never "I"; "lamplighter"; never names Hesta | D |
+| The unit man | Runs the sale; tired; frightened of the main unit | never prices or counts aloud | D |
+| The crew | Cook, lantern man, lamp hand, gate one | unfinished thoughts, food and work; "our lad" | D |
+| Maudie | Kind neighbour; older Latina woman, green headscarf, gold hoops [Cast] | talks around the thing and says so | D |
+| Moth | Carries messages; stout Welsh woman of about 46 [Cast] | facts in order, no comment | D |
+| Kes, Nell, Sefa, Orrin, Mabry, Manu | Home island; looks approved [Cast] | not yet filled from the Part 1 files | stub |
+
+---
+
+## Who sounds like what (the anti-blending table)
+No two speakers in one scene may share a row's shape.
+
+| Speaker | Default line | How their lines end | Owns | Must not borrow |
+|---|---|---|---|---|
+| Rook | one plain sentence | on the fact | work words | the turning fragment |
+| Lumi | flat statement, a count | on the number | counting aloud | wisdom |
+| Hesta (adult) | long, round, rambling | on a fond order | "dear", scolding | menace |
+| Hesta at 16 | a blurt or a dare | on her moving | boasts about doing | "dear", fussing |
+| Solenne | whole cold sentence | on the conclusion | "Salvage" | reasons, fragments |
+| Fen | run-on, too many words | he keeps going | literal and wrong | quips, wordplay |
+| The Fixer | formal, complete | on a courtesy | agreeing politely | sarcasm, winks |
+| Outrider | question, own answer | on worth or price | sayings, "friend" | Rook's name |
+| Corvin | warm, welcoming | on good news | destiny talk | lies |
+
+**The scene rule from the 1 Dec critics' read [D].** Recasting voices did not stop the lines blending, because the
+habit was in how exchanges end: the second speaker tops the first with a dry correction or a quotable last line.
+So: an exchange ends on someone moving, interrupting or changing the subject; at most two comebacks in a scene.
+
+## Twists and who may hint
+| Secret | Who knows in the story | Player learns | Until then, never |
+|---|---|---|---|
+| The girl in the first flashback is Hesta | nobody on screen | its last word, "Hesta." | saffron, "dear", a braid, her name |
+| The friend is Solenne | Hesta, Solenne | second flashback, end of Arc 2 Part 2 [L brainstorm] | a shared voice, a spotlight, her name |
+| Holding sunlight stops ageing | Solenne, Hesta, the Fixer | the same flashback | any text, tooltip or bark that says so [L] |
+| The price on Rook is Hesta's | the order's main unit | end of Arc 1 (the unsigned order) | Rook naming Hesta before Part 3 beat 7 |
+| Lumi is alive | Hesta, Corvin | the courier, end of Arc 1 Part 3; shown in Arc 3 | any hint in Arc 1 Part 2 |
+| The Fixer rewinds with her light | the Fixer | Arc 4 | a wink, a sly aside; only his use of Rook's name |
+| Hesta pushed Solenne and harvests Offerings | Hesta, Solenne | Arc 3 | destiny talk or sadism from Hesta |
+| The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D] |
+
+## Not in v2
+Voices and casting (the cast and build threads own them). The Part 1 home-island cast beyond stubs. Lines for
+Arcs 2 to 4 that are still drafts. Show models for anyone but Hesta at 16.
+
+## The guide Ladi linked (1 Dec, 5:01 PM)
+"AI Character Bible" at theprompthome.com is about keeping a character's look steady across image and video
+renders: front, side and back views, an expressions sheet, a turnaround, a pose sheet, a colour palette, and an
+"identity lock" (what never changes: face, eyes, hair; what may: clothes, pose, light). Read from search summaries
+only; the page itself was not reachable from this thread. Not folded in yet. What it would add here [D]: one
+"Locked / may change" line under each entry's section 2, and the per-arc outfit list the cast thread already keeps.
+The cast thread owns the sheets.

@@ -1,0 +1,253 @@
+# Arc 1 Part 2 after run 4: working notes (story thread; the shared folder is unreliable, so kept here too)
+
+## 30 Nov 2026, 11:00 PM PT
+Ladi: "we can also start looking at the next part of part 2, after run 4".
+Beats from the spine: 5 the road (2 wayside runs; Dawn's creed over food, she goes quiet); 6 the wreck city
+(boy handed to the Fixer, "You got out, then.", the Fixer uses Rook's name); 7 proving useful (jobs; a crew
+member gives him a shuttered lantern for the shard). Hook: the order's fortune for a glowless man; "How much?"
+Proposed drops, pending Ladi: the boy's dressed burn at camp 1 (burning cut, 28 Nov); Rook's road question
+"Is there a way back up?" (the crew told him on night 1).
+Hole asked: what keeps Rook following her on the road. My lean [D]: he asks once where she is going, "The
+city.", the town with the lift; he follows the lift, not her. AWAITING.
+
+## 30 Nov, 11:00 PM: Ladi's answer
+[L] "Rook can instead ask if Solenne knows about the lift". Replaces my "where are you going" lean.
+[D] On the road just after the yard: Rook: "The lift. Do you know it?" / Solenne: "I know where it is. I'm not
+taking you to it." She walks on; he follows without a word. True on its face; leaves out that she is going to
+the city anyway. Asked Ladi whether the lines work or she should give him less.
+- 11:00 PM, Ladi: "Wouldn't Rook want to know where she is heading?" [D] exchange now: Rook: "The lift. Do you
+  know it?" / Solenne: "I know where it is. I'm not taking you to it." / Rook: "Where are you going?" / Solenne:
+  "The boy goes home to the city." He follows. The crew's "In the big town" (night 1) lets the player connect it.
+- **[L, 10:59 PM]** "This will work." The four-line road exchange is approved as wording. And Ladi's reason, in
+  their words: "he has no idea where he is. The crew he was walking with disappeared and the only two people he
+  knows are heading towards a city where even if it doesn't have the lift, it has other people in it and isn't
+  a dark wasteland. That's reason enough." So he follows for the lift and because the city is people and light.
+
+## 30 Nov, 11:05 PM: next hole, the creed at the first camp
+Checked: the creed's four lines are Ladi's (25 Nov). The note that its last line, "No light goes out alone.", is
+the one Solenne wrote with Hesta is my draft, read by Ladi without objection. At supper in Part 1 Lumi led and
+they said the last line together; at the Offering the village said it as he fell.
+Asked Ladi [D, my lean]: he says the first three lines alone and stops before the last one, which he cannot
+say alone; Solenne turns and looks at the fire for the first time, says nothing. The alternative is stopping
+after line 1 (Lumi's line). AWAITING.
+- **[A, 11:01 PM]** "Your plan works, that's fine by me". Camp 1: he says the first three lines of the creed
+  alone and leaves "No light goes out alone." unsaid; Solenne turns and looks at the fire for the first time,
+  says nothing; the boy looks from one to the other.
+
+## 11:05 PM: next hole, camp 2, what breaks the boy's silence
+Old draft: the boy talks at camp 2 and is funny, gives his name Fen; Rook nearly laughs; Solenne sits one step
+nearer the fire. Fen's humour [L]: sincere and literally wrong. My lean [D]: the next night Rook says nothing
+over the food, and the boy, who heard him the night before, tries the creed for him and gets it wrong: "The
+sun gave light, and the light owes us." Rook nearly laughs. AWAITING.
+- 11:05 PM, Ladi: "Him laughing would play out weird in this game's format... Internal thoughts might play out
+  better." WITHDRAWN (mine): the near-laugh. [D] Boy: "The sun gave light, and the light owes us." / Rook,
+  thought: "Lumi would have corrected him." / Rook, aloud, quiet: "Is owed." Awaiting Ladi.
+- 11:08 PM, Ladi: "Fen should probably keep going. One wrong line and a correction isn't funny. It's just anal."
+  WITHDRAWN (mine): "Is owed." [D] Fen: "The sun gave light, and the light owes us." / "The bright were born to
+  carry it. The rest carry the bright ones about when they're tired." / "What the dark asks for, we give with our
+  hands open, so it can see we've got nothing." He stops where Rook stopped (never heard the last line), waits,
+  nobody finishes. Rook, thought: "Lumi would have corrected every word." Fen: "I'm Fen, by the way, in case you
+  were wondering, which you weren't, I can tell." Solenne silent, one step nearer the fire. Awaiting Ladi.
+- **[L, 11:18 PM]** "The draft looks alright". Camp 2 approved as drafted above (Fen's three wrong lines, he
+  stops where Rook stopped, nobody finishes; Rook's thought "Lumi would have corrected every word."; Fen's name
+  line; Solenne one step nearer the fire, silent). Lukewarm, so open to a polish pass if Ladi wants one.
+
+## 11:25 PM: next hole, the city and the lift
+Checked: the lift is in the city, inside the order's walls (spine, Arc 1 Part 3 beats 1 and 3). The street draft
+already has "the way further in shut". Night 1 told him nobody rides it and it can't be bought.
+Asked Ladi [D, my lean]: from the street he sees the lift's lit column rising into the cloud beyond the order's
+wall; the street ends there, shut. He doesn't try the gate (that is Part 3's way in). He takes the Fixer's job
+because he has no coin, no food, no glow, and the Fixer is the first person who seems to know how things work
+here. The alternative: he asks the Fixer about the lift outright. AWAITING.
+- **[L, 11:22 PM]** "He can ask Fixer about the gate after he does his job if there's a reason for him to do
+  that". So: no gate attempt on arrival; he asks the Fixer after run 7.
+  [D, mine, asked] The reason: run 7's job is carrying the Fixer's goods to the order's wall, and Rook watches
+  them go through a gate he cannot. He has seen that the Fixer's things get in, so he asks whether a man can.
+  This also plants Part 3 (a seller walking goods in is the one way past the wards). The Fixer's answer is where
+  he uses Rook's name mid-sentence, so the two after-run-7 beats become one. Lines not written yet.
+- **[L, 11:22 PM]** "That does work". The reason stands: run 7 carries the Fixer's goods to the order's wall,
+  Rook watches them go through, then asks the Fixer; the name slip sits in the answer.
+
+## 11:30 PM: the after-run-7 exchange [D, all mine, sent to Ladi]
+Sees: end of run 7, the Fixer's carts at a small gate in the order's wall, under the lift's lit column. The gate
+opens a crack, hands inside take the crates, it shuts with Rook outside. Then the Fixer's door: coins counted
+into Rook's palm, the first he has held since the drop. Solenne not in this beat.
+- Rook: "Could a man get through that gate, the way your crates did?" [D]
+- Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." [D] (the slip;
+  nobody reacts)
+- Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [D] (true on its face; on a
+  replay he already knows about the bounty)
+Rook looks past him at the column. No thought bubble.
+Scene check: 3 lines; no kickers, negated tails or three-beat lines; the Fixer's second line is the nearest to
+a saying and to a wink, so it is the weakest. Fixer's sheet: polite, complete sentences, nothing sly.
+- **[L, 11:47 PM]** "The last line is good keep it": the Fixer's "If it ever sends for a man, I expect I would
+  hear of it before he did." stays. The other two lines and the staging drew no objection (not judged one by one).
+
+## 11:50 PM: next hole, handing Fen over (arrival, before run 7)
+Checked: draft staging (part2-between-runs.md) has a door opening down the street, Fen's family in it, Rook
+watching from a distance, Fen looking back once: "Mister." Ladi, 28 Nov 9:35 PM: the family paid the Fixer to
+find the boy.
+Asked Ladi [D, my lean]: Solenne is paid for the boy at the Fixer's door, in plain view, while Fen's mother has
+hold of him down the street. Rook sees a price paid for a child he walked back through the offspring for. It
+gives the player a reason to dislike her that is true and not cruel (it was a job), and it sets up "How much?".
+AWAITING.
+- **[L, 11:48 PM]** "Yes it can happen on screen". Solenne is paid for Fen at the Fixer's door, in plain view.
+  [D, mine, sent to Ladi] Order: "You got out, then." to all three; the Fixer counts coin into Solenne's hand;
+  she weighs it and puts it away without counting; down the street a door opens, Fen's mother, Fen runs; he
+  looks back once: "Mister." Rook lifts a hand, says nothing. Rook looks at Solenne; she meets it, no line; the
+  Fixer turns to Rook with the small job (run 7). No Rook thought here (the picture carries it).
+- **[L, 3:08 AM 1 Dec]** "Why is Fen looking back and saying mister?" Honest answer: "Mister." is my 22 Nov draft,
+  kept from before the camps were written; nothing set it up (Fen never calls him Mister in the approved camp
+  lines). [D, mine, asked] Cut it: Fen runs to his mother and does not look back; Rook is the one who watches.
+  They meet again in Arc 2, so no goodbye is needed. AWAITING.
+- **[L, 3:09 AM]** "Yes please cut it". CUT: Fen's look back and "Mister." He runs to his mother and does not
+  look back. (Also retire "Mister." in part2-between-runs.md's beat 6 draft.)
+
+## 3:10 AM: next hole, the shuttered lantern (beat 7)
+Checked: spine beat 7, "A crew member (Zohra [A]) gives him a shuttered lantern for the shard"; draft sheet in
+story/lantern-giver.md (shutter-maker, about 42, kindness disguised as a fault in the goods). Until now the
+shard is in a hood. Asked Ladi [D, my lean]: he buys it with run 7's pay, his first coin, and she lets it go
+cheap, saying the hinge sticks. AWAITING.
+- 3:32 AM, Ladi: "If she were to give it to him outright, how would you write it?" Base: my 25 Nov scene in
+  story/lantern-giver.md (after run 8). Scene check on its lines: "Not on my street. Here. It's a second. The
+  hinge sticks." is four clipped beats; "A dark street. Keep it shut." is a kicker and a callback; she came out
+  clipped like Solenne. Rewritten [D, sent to Ladi]:
+  Sees: the shard's light shows between his fingers, people look at his hand; Zohra looks at his fist, then the
+  empty hook at his hip; she lines a plain shuttered lantern with hood cloth and holds it out open in both hands;
+  he can't take it for a beat (Hesta's "Let me." at the send-off), then puts the shard in himself; she shuts it;
+  the street goes a shade darker; she is filing again; her hooded niece watches him go.
+  - Zohra: "You're leaking light all down my street." [D]
+  - Zohra: "Take this one, it's a second, the hinge sticks." [D] (it never does; Arc 2 "It never did." payoff)
+  - Rook: "What do I owe you?" [D]
+  - Zohra: "Keep it shut on my street and we're even." [D]
+  Mine: I now prefer the gift to my buying lean, because the same part has Solenne paid for Fen and ends on "How
+  much?"; one person below gives something for nothing and hides that she did. AWAITING.
+- **[L, 3:35 AM]** "I like this also". Taken as: the gift version goes in (my recommendation), with the four
+  lines above. Buying with run 7's pay is dropped unless Ladi says otherwise.
+
+## 3:36 AM: next hole, the hook ("How much?")
+Checked: draft staging has the bill showing "a number with too many noughts"; 29 Nov 8:25 AM [A] the key idea is
+the Fixer's, "How much?" is Solenne hearing it and not saying no. Problem: if the number is on the bill, "How
+much?" has nothing to ask. Asked Ladi [D, my lean]: the order's bill shows the drawing and the mark, no number;
+the Fixer reads it, says the order will pay a great deal for this one, and looks at Rook; Solenne asks "How
+much?" of the Fixer, not of the bill, which is her asking what Rook would fetch. Ends on her mouth. AWAITING.
+- 3:37 AM, Ladi: "I thought the Fixer was just relaying word of mouth gossip here". Ladi is right: 28 Nov 4:13 PM
+  [L] "The hunting was rumors gone amok. They want to know his whereabouts and are willing to pay for it." My
+  bill-on-the-wall staging (24 Nov) predates that. WITHDRAWN (mine): the bill. [D, sent] After run 9 at the
+  Fixer's door, the Fixer passes it on as talk: "They are saying at the wall that the order will pay well to
+  know where a man has got to, one with no glow, who fell out of the sky." He looks at Rook; Solenne looks at
+  Rook; Solenne, to the Fixer: "How much?" Ends on her mouth. The price is for his whereabouts, not him. AWAITING.
+- **[L, 3:39 AM]** "We need a beat showing Rook looking at them worried". [D, placement mine, sent] Order: the
+  Fixer's line; the Fixer looks at Rook; Solenne looks at Rook; Rook looks from one to the other, worried (brows
+  together, mouth shut, hand going to the shuttered lantern on his hip); Solenne, to the Fixer: "How much?";
+  end on her mouth. Alternative offered: end on Rook's face after her line.
+- **[L, 3:40 AM]** "End on her. The Rook still is more apprehension and he's testing "can I really trust you
+  guys" and Solennes response is the answer. End scene." So: Rook's still reads as apprehension, a silent test of
+  whether he can trust them; "How much?" is the answer; end on her mouth. No thought bubble.
+- 3:42 AM: Ladi reminded me "Is there a way back up?" was already replaced by asking about the lift (30 Nov 11:00 PM). My "still open" was wrong; settled.
+
+## 3:45 AM: gameplay's runs 5 to 9 draft (branch claude/project-thread-ipepw4, part2-runs5-9-gameplay-draft.md)
+My judgement sent to gameplay [mine]: Fen silent in runs 5 and 6 (camp 2 breaks his silence); Solenne helps once
+in run 6 for the boy (matches her FINAL "I keep what's left for the boy"); gate tell on the ward lamps, not the lift
+column; trailing offspring in run 5 is new story, to flag.
+Asked Ladi [D, mine]: run 8's errand is a sealed parcel to a door where a hooded child takes it (a house hiding a
+bright one). AWAITING. Next to ask: the offspring trailing them on the road (run 5).
+- **[L, 4:05 AM 1 Dec, via gameplay]** "No, the road is quiet". No offspring trails them in run 5; the road's danger is the dark and the nightshades only. Run 8's errand still open in the gameplay thread (my parcel draft is option 1 of 3).
+- **[via gameplay, 4:10 to 4:13 AM]** Run 8 is the lamp line (Ladi: "Option 3 does that clearly"; the sealed
+  parcel didn't use the mechanics). No hooded child (my recommendation). Lamps go dark by oil (run 7) and curfew
+  (run 8), never by nightshades (Ladi's rule). Ladi on run 8's eyes: a bare shard in a fist is a strange, valuable
+  thing, so it draws looks; the risk is the close look, which shows the man has no glow of his own. Ladi: "That
+  does make more sense."
+- **[L, 4:14 to 4:25 AM, via gameplay]** Run 8's pressure is thieves after the bare shard, not glow (Rook doesn't
+  know about the bounty yet). Hard lesson: first lamp run, no warning; a thief walks up while he pulls; if the
+  shard isn't put away, the knockdown plays as the thief passes; then a line; round resets. "The run itself works
+  for me". Ladi's line for the fail: "Someone escaped with the shard... I'm worried what will happen if she finds
+  them... And me. Try again." [my view, sent] Keep the idea; as Rook's thought: "That was her light. She'll find
+  whoever has it, and then she'll find me." with "Try again" as the game's prompt, not his words. Reasons: "And
+  me." is the trailing-fragment shape banned on his sheet; he doesn't name feelings; no narrator.
+- **[A, FINAL, 4:27 AM, via gameplay]** "I like the story threads version of the retry. Lock it in." Run 8 fail: Rook, thought: "That was her light. She'll find whoever has it, and then she'll find me." "Try again" is the game's retry prompt.
+- **[L, 4:30 AM]** A1P3 taste call A: "Keep it, as fixed". The cage of hooded bright children stays (taken from families who hid them; Rook breaks them out; they go home to those doors).
+- **[L, 4:31 AM]** A1P3 taste call B: "Cold, shown now". Solenne asks something he told her yesterday, he says so, she doesn't apologise.
+- **[L, 4:33 AM]** A1P3 taste call C: "Courier, then order last". Arc 1 ends on the stolen order. All three taste calls answered; the closed holes in the beat sheet are not yet reviewed by Ladi.
+- [via gameplay, 7:52 AM] Runs 5 to 9 v3 (their branch): run 7 gate tell CUT (gate is a credential lock; hands take
+  the crates without looking at him); run 6 Solenne steps in for the boy only as the fail state; run 7 cart pulled by
+  the Fixer's porter (cast: a Scottish father); run 8 shops pay for the lamp line (curfew rations oil); run 9 thieves
+  stop once the shard is in a lantern. Asked why they hire a glowless stranger: [D, mine] below nobody pulls like a
+  sky lamplighter (the crew "couldn't get it past warm"), and he works cheap; the Fixer's own reason is his steering
+  [L, no beats].
+
+## 1 Dec, 8:15 AM. Two answers to the maps thread (boards after run 4) [D, my reading]
+- What is "wreck" about the wreck city: built in and out of fallen sky islands (outline: "slum islands built from
+  wreckage of fallen islands"). In Part 2 nothing may read as sky work (no legible markings, no sky braziers),
+  because Rook knowing a brazier's markings is Arc 2's hook. The order's wall and the lift column are dressed stone.
+- Beat 6: stays a cut to the Fixer's door. Solenne walking up the lamp line to meet him would read as care.
+
+## 1 Dec, 8:30 AM. Offspring are mini-calamities [L, via gameplay]
+"I don't want offspring running rampant in safe zones or the city. They shouldn't be common occurrences in the city.
+They are mini-calamities that people can't really stop so they build safeguards to keep them away. If there are
+offspring in an area, the people will usually either flee or die." Applied: Part 3 jobs and nest in the wreck lands;
+wards flare for guards, her sunlight overwhelms the safeguards; Zohra's fire moved out of the city (cards v3).
+
+## 1 Dec, 8:36 AM. Beacons, the main safeguard [L, via gameplay]
+Bright lights kept away from civilization draw offspring away; an outbreak means a beacon goes down, is taken down,
+or a brighter light shows in the city (Solenne's flare). Other safeguards work in parallel. Fits beat 5 exactly.
+Open, put to Ladi: who keeps the beacons lit. Later-arc note only, not decided: "a beacon taken down" as an outbreak cause.
+- 8:49 AM [L]: the order keeps the beacons; crews feed them on contract.
+
+## 1 Dec, 9:10 AM. Runs 5 and 6: walking round water, her impatient pull [L shape; staging D]
+Ladi (gameplay thread): run 5 shows Rook walking round water while Solenne watches impatiently; run 6 she pulls over
+water, "mostly a story beat", out of impatience, not as a partner. Ladi asked if I agree she is not a partner: yes
+(Part 3 beat 2 is partners by agreement for the first time). Staging sent to gameplay [D]: run 5 one "..." bubble as
+she watches the long walk; run 6 one scripted pull early, no line, glove back on, never draws the offspring; it does
+not hand Rook the trick (no water light until Zohra's lantern, R16); Fen stares at her hand, then tries it himself
+and nothing happens, planting the optional lesson at camp 2.
+
+## 1 Dec, 11:32 AM. Run 6's offspring, restaged for gameplay [D; Ladi's complaint via gameplay]
+Ladi played run 6: the offspring ignoring Solenne and Fen (and they it) is unrealistic and devalues the Sun Eater's
+kind. Sent: the camp fire becomes a small beacon. Tell before it comes (nightshades leave, wisps dim, the stream loses
+its reflections), then it turns its whole body to the brightest light. She gloves, hoods Fen, hides in the tunnel
+mouth, no line; Fen's dropped light by the hide must be pulled away. It turns toward the hide on arrival and whenever
+the fire weakens. Rook strikes its back while it feeds; driven off, not killed; the fire left is camp 2's fire.
+Lose: fire out, it turns to the hide, she holds its eye. End: she comes out wordless.
+- 11:37 AM [L "Yes, maybe we show that through stills."]: why she doesn't help is shown, not said. Two stills [D] when
+  the tell begins: (1) her gloved hand hooding Fen, eyes back up the road; (2) the yard's glow on the horizon with the
+  other offspring small against it, turning toward the road. No lines. Sent to gameplay.
+- 11:56 AM [L "If you can pull it off and communicate all that through gameplay yes."]: her hiding reads as
+  experience. She stands first on a calm board (camera nudge, Rook turns his head), gloves, takes Fen's wrist; then
+  the two stills; then the tell and the sound. Same moment on every retry, so she is the player's early warning [D].
+  Ladi's view (11:53 AM): it makes her seem less powerful, forgivable since she shows up again in Part 3. Mine: it sets
+  up Part 3's cost of her light.
+- 11:57 AM [L]: no sitting sprites; she is always standing. So her warning is a turn: she faces the exit the
+  offspring will use this round, then gloves and walks to Fen; at the end she walks back to her place [D]. Note for
+  every staging: characters stand; no "sits" or "stands up" beats.
+
+## 1 Dec, 12:05 PM. Run 6: Solenne's multipull and one voice line [L idea, 11:58 AM; lines D]
+Ladi: "It can be a voice line in the middle of the run and maybe she just pulls a bunch of orbs to the fire in a
+multipull right before it." My suggestions: make the multipull the over-water pull (one scripted moment); order:
+turn to the exit, multipull, glove, take Fen to the hide. Line drafts (exit word varies: "the tunnel" / "the wall"):
+1. "One is coming through the tunnel, Salvage, and the fire is what it gets." [my pick]
+2. "Keep that fire fed, Salvage. One is coming through the tunnel."
+3. "Keep that fire fed, because one is coming through the tunnel and it gets nothing else."
+Scene check: run 6 has no other voiced line (Fen silent). Against her Part 2 lines: her run 4 hunt lines are mostly
+statement then order ("It goes for the brightest thing. Pull the lights away from us."), so 2 repeats that shape;
+1 is one flat sentence, no kicker, no saying, no fragment. No reasons given in any; none shows care for Rook.
+- 12:01 PM [L wording]: "Dim, watch that shard and keep the fire fed." Ladi's own line for the multipull; replaces
+  my three drafts. Plays before the tell, so she knows before the player does. Sent to gameplay.
+- 12:03 PM [L]: "her multipull should grab all visible orbs and pull them in. So it registers stronger than Hestas
+  double pull and completely trounces Rook." Sent to gameplay (board empty afterwards: respawns needed). Twist risk
+  noted to Ladi: Solenne matching Hesta's power is a faint same-generation clue; judged too faint.
+- 12:05 PM [L]: "Let's see how it looks. A playtest would probably answer whether people suspect." PLAYTEST QUESTION: after run 6, ask testers who they think Solenne is and how old; any Hesta link = the clue is too strong.
+
+## 1 Dec, 3:15 PM. The lamp run with Fen is back, between runs 1 and 2 [L, maps thread]
+Order sent to maps [D placing]: run 1; camp walk and night 1; day into night (Outrider's first ask: the road posts lit
+by dark); the lamp run with Fen (his fire introduced, [L] 28 Nov), camp gate to the yard's apron; night 2 (tune,
+"she", the second ask: the brazier run); the border road walk down the posts he lit; run 2 and the offspring.
+O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pairs Fen's fire with Rook's pulls).
+- 3:20 PM. The lamp run's story, sent to gameplay [all D, Ladi has not seen]: passage on the map (camp by day, dusk,
+  the lamp hand lights the border lamps); Outrider at the gate: "Can you light a post, friend? I'd say you can. The boy
+  sparks them, you feed them, and we've a road to the yard by morning." Stated reason: the road to the yard is dark;
+  real, unsaid: he prices the boy's brightness and Rook's pull from one lamp back. Fen at post 1: "I can light them, I
+  can light all of them, I just can't make them stay lit, that's the bit they want you for." Rook: "Keep it small."
+  Fen, after a tiny flame that needs an extra bank: "You said keep it small, so I kept it small, that's the smallest
+  one I've ever done." End: Fen looks back up the lit road; cut to night 2.
+- 4:29 PM [L]: "Lamp run, then night 2, then run 2". The Part 2 order is ruled: run 1; camp walk and night 1; day into dusk with the first ask; the lamp run with Fen; night 2 with the second ask; the border road walk; run 2. Build, gameplay and maps told. Lines in the passage and lamp run remain [D].
