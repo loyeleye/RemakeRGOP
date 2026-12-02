@@ -63,8 +63,9 @@ wins, then the story bible, and this file gets fixed.
 
 **5. Continuity state: Canon and Forbids (end of Arc 1 Part 2)**
 - Body: scratch on the forehead, torn coat. No lasting injury.
-- Carries: his staff; Solenne's shard, in his fist for runs 5 to 8 and in Zohra's shuttered lantern after run 8.
-  Lumi's lantern is lost and he believes it is gone [L].
+- Carries (where exactly: see the table "Carries"): his staff in his right hand; Solenne's shard in his closed
+  left fist for runs 5 to 8, and after run 8 in Zohra's shuttered lantern on his left hip. Lumi's lantern is lost
+  and he believes it is gone [L].
 - Knows: the lift exists and is closed to everyday folk [L]; Solenne feels where her shard is; offspring can't see
   him; the order will pay to know where he is (the hook).
 - Does not know yet: that the price is Hesta's (end of Part 3); that Lumi is with Hesta (the courier, end of Part
@@ -275,7 +276,7 @@ adult. Never shares a voice with grown Solenne, placeholders included [L]. Model
 **1. Identity.** Hesta's student, leader of the order below; born in the sky [Bible, name L]. Motivation: to serve
 her, out of love. Hides nothing; "He believes all of it." [Bible]
 **2. Visual anchors** [Cast]. Tall Pacific Islander man of about 55, an open and kind face, cropped grey hair,
-clean shaven; matte black, a short black cape, a grey metal mask with a spiral sun symbol, carried.
+clean shaven; matte black, a short black cape, a grey metal mask with a spiral sun symbol, carried in his left hand at his side, never worn [hand D].
 **3. Voice.** Warm and welcoming. Destiny talk is his alone and must not leak to his people. Never lies, so
 Solenne finds no lie in him. Real lines [Bible]: "Granny Hesta speaks so fondly of you and Lumi." / "She'll be so
 happy to see you."
@@ -334,6 +335,53 @@ street and we're even."
 | Kes, Nell, Sefa, Orrin, Mabry, Manu | Home island; looks approved [Cast] | not yet filled from the Part 1 files | stub |
 
 ---
+
+## Carries: who holds what, and where
+Ladi, 1 Dec 5:21 PM: "For carries, be more specific. Which hand are they carrying it in or is it on the back or
+between their arm and body?" Every carried thing gets a hand or a place. [Cast] means the approved or picked
+sheet's prompt says it in those words. [D] means the sheet names the thing but not the place, and the place is
+Claude's proposal.
+
+**Rules [D].**
+- Nobody in the cast carries anything on the back or tucked under an arm. The one shoulder carry is the gate
+  one's rope.
+- A staff or pole is in the right hand. The left hand is for light: a lantern, the shard, a bag.
+- Hands are named for a figure seen from the front and for stills. A walk sprite mirrored to face the other way
+  swaps hands; that is accepted unless Ladi says otherwise [OPEN].
+
+| Who | Thing | Where | Mark |
+|---|---|---|---|
+| Rook | lodestone staff | right hand, held low at his side, stone end up, the blue wrap under his hand; never on his back | Cast for Arc 2 on ("held low in his right hand"); D for Arc 1, whose sheets name no hand |
+| Rook | Solenne's shard, runs 5 to 8 | closed left fist, at his side; raised in front of him when it must be seen | "in his fist" A; left D |
+| Rook | Zohra's shuttered lantern, after run 8 | hangs from the hook on his belt at the left hip; taken in the left hand by its top hook when he opens it | hip: L (the Rook still, "hand to the lantern on his hip"); left D |
+| Rook | brass cage lantern, Arc 2 on | left hand, held low by its hook | Cast, approved |
+| Rook | end credits | nothing in either hand; the mask worn, or held in his left hand at his side once his face is shown | "carries nothing" L; "one hand" Cast; left D |
+| Lumi | her own lantern (plain, one pane missing) | both hands, in front of her chest | D; the sheet shows no lantern |
+| Hesta (Granny) | bag of honey drops, Part 1 | left hand, at her waist; she pulls with the right hand only | one-handed Bible; left D |
+| Hesta (gear look) | tall wooden staff | right hand, upright | staff Cast (draft sheet); hand D |
+| Hesta at 16 | plain practice staff | right hand, upright, about as tall as she is | Cast (drawn 1 Dec, not yet reviewed by Ladi) |
+| Solenne | nothing in her hands | belt with pouches on crossed straps; gloves on; hands free | Cast (draft sheet) |
+| Solenne | the stolen order, Part 3 hook | held up in her gloved right hand | "holds up" L; hand D |
+| Solenne at 16 | nothing | | Cast |
+| Fen | nothing | hands empty; in the optional lesson, Rook's staff in both hands, wrongly, until Rook moves them | "carries nothing" Cast, approved; the lesson D |
+| The Fixer, Parts 2 and 3 | nothing | hands empty; ribbons hidden under the right sleeve | Cast |
+| The Fixer, Arc 4 | small dark unlit lantern | left hand; right forearm bare and wound with ribbons | Cast, picked |
+| Corvin | grey metal mask | left hand, at his side, so the right is free for the welcome | "carries" Cast; hand D |
+| Hush | Rook's lost lantern (Lumi's) | [OPEN]; proposal: hung from his belt at the right hip, in plain sight | D |
+| Outrider | Lumi's lantern, Part 2 | tossed and caught in his right hand; hung from his bandolier when his hands are busy | "tosses" L; hand and bandolier D |
+| The sister | [OPEN] | the sheet shows nothing in her hands; no staff is ruled | Cast |
+| Zohra | tool pouch | on her belt; hands empty; the shuttered lantern held out open in both hands when she gives it | pouch Cast; the giving A |
+| The niece | a small square pane of glass and a cloth | pane in the left hand, cloth in the right | things Cast, approved; hands D |
+| Cook | big iron ladle, always | right hand | "always holds" Cast; hand D |
+| Lamp hand | dented tin oil can | right hand | Cast, approved |
+| Gate one | coil of rope with a slip knot; iron key ring | rope over the left shoulder; keys at his belt | Cast, approved |
+| Lantern man | other people's small brass lanterns | hanging from his belt; hands free | Cast, approved |
+| Kes | forked storm staff | right hand | Cast |
+| Moth | tall lamplighter's pole with a hook | right hand, upright | pole Cast; hand D |
+| Wick | short pole with a wire basket | right hand | pole Cast; hand D |
+| Nell | small brass lantern | left hand, by its ring | lantern Cast; hand D |
+| Sefa | short practice pole with a curled hook | right hand | pole Cast; hand D |
+| Manu | nothing | hands empty (the basket was removed) | L |
 
 ## Who sounds like what (the anti-blending table)
 No two speakers in one scene may share a row's shape.
