@@ -202,3 +202,15 @@ reader had, that a hand held out to the boy is a rescuer's posture, so she no lo
 | stop-v1 | It is stopped in mid-air by a ring of light; her hand is GLOVED, her arm locked straight, her head turned to it | Redo: bare hand, elbow bent, mid-step, hood turned away from it. Keep the ring of light, which is good |
 | walk-v1 | She walks toward us with it crouched behind her; the crew stand facing the walls with their hands up on them | Redo: the crew look like people being searched, which is the cop again. And the push is not shown. Wanted: side on, her arm out, it bent back before her palm, the crew with their backs to the walls watching her |
 | her-v1 | Her body from neck to belt, pulling a glove on; no head | Redo: this is meant to be the first picture OF her. Hood and the lower face in shadow to the mouth must be in it, with the glove going on |
+
+Second look, 5:56 AM (four retries and two new for Mock 3). All good enough to prototype with:
+- her-v2 fits: hood, the face in shadow to the nose, a mouth that shows nothing, the glove going on, a thread of
+  smoke off her fingers. Small: the lower face reads pale in the night light.
+- walk-v2 fits: side on, palm out, the thing bent back, furrows, the crew with their backs to the wall watching.
+- twofinger-v2 fits: two fingertips together, the round pupil a dot, warm brown skin.
+- stop-v2: bare hand and the ring, but the arm is straight and the hood faces the thing. Every redraw that turned
+  her head showed her face, so it stays. Not a blocker: the board and hand-v1 carry "she does not watch it".
+- down-v1 and footbridge-v1 (Mock 3) fit: it flat under her lowered hand; her on its back beside the pole in the
+  lit crack, cloak trailing.
+Files to use: her-v2, lantern-v1, miss-v1, twofinger-v2, stop-v2, walk-v2, hand-v1, under-v1, down-v1,
+footbridge-v1.
