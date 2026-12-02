@@ -118,3 +118,11 @@ My suggestion to cut that cost without losing a beat: do not make the road conti
 to 100 tiles with a plain cut between them (morning and the lift talk; the rise; the hamlet; dusk at the culvert).
 A cut reads as hours passing, which a two-day walk needs anyway, and the player is in control in every stretch.
 That is 250 to 400 tiles in all, and the stops stay skippable by walking on. Not ruled; for gameplay to judge.
+
+## From the gameplay thread (1:10 PM) [gameplay D, accepted by me]
+The beats stand. Play brief: `workflow/p2-day-walk-play-brief.md` on claude/project-thread-ipepw4, sent to the
+build. The follow: Rook moves a little faster than she does (his 1.75 times run speed, hers 0.9 of that); if he
+falls back she slows to about a third of her pace and never stops or turns, so a 30-second stop is made up in
+about 6 seconds. One change to beat 4: the road itself runs down the hamlet's lane, so she walks through it on
+the road, and the stop is stepping off into the houses' yard. Where beat 4 says the road bends round the houses,
+this wins.
