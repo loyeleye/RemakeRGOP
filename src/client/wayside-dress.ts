@@ -153,47 +153,6 @@ export class WaysideFx {
     this.all.add(plane);
   }
 
-  /** Run 5: Fen's pot at the brazier's rim, a plain stand-in in its own colours: cold; then steam rising; then the stew bubbling too. */
-  private pot: { root: THREE.Group; steam: THREE.Mesh[]; bubbles: THREE.Mesh[] } | null = null;
-  private stepPot(o: { w: Wayside; half: { w: number; h: number }; time: number }) {
-    const q = o.w.pot;
-    if (!q) return void (this.pot && (this.pot.root.visible = false));
-    if (!this.pot) {
-      const root = new THREE.Group(), mat = (c: string, a = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: a < 1, opacity: a, depthWrite: a >= 1 });
-      root.add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 8, 0, Math.PI * 2, Math.PI * 0.3, Math.PI * 0.7).translate(0, 0.42, 0), mat("#4a4850")));
-      const stew = new THREE.Mesh(new THREE.CircleGeometry(0.27, 14).rotateX(-Math.PI / 2).translate(0, 0.6, 0), mat("#8a5a2e"));
-      const spoon = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.5, 0.04).translate(0, 0.25, 0), mat("#b08a5a"));
-      spoon.position.set(0.1, 0.55, 0);
-      spoon.rotation.z = -0.5;
-      for (const s of [-1, 1]) root.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.05).translate(s * 0.26, 0.1, 0), mat("#35333a")));
-      root.add(stew, spoon);
-      const steam = [0, 1, 2].map(() => new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), mat("#e9e4da", 0.35)));
-      const bubbles = [0, 1, 2, 3].map((i) => {
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat("#c58a4a"));
-        b.position.set(Math.cos(i * 1.7) * 0.14, 0.61, Math.sin(i * 1.7) * 0.14);
-        return b;
-      });
-      root.add(...steam, ...bubbles);
-      this.all.add(root);
-      this.pot = { root, steam, bubbles };
-    }
-    const P = this.pot;
-    P.root.visible = true;
-    P.root.position.set(q.x + 0.5 - o.half.w, 0, q.y + 0.5 - o.half.h);
-    P.steam.forEach((m, i) => {
-      const k = (o.time * 0.45 + i / 3) % 1;
-      m.visible = q.state >= 1;
-      m.position.set(Math.sin(o.time * 1.3 + i * 2) * 0.08, 0.7 + k * 0.9, Math.cos(o.time + i) * 0.06);
-      m.scale.setScalar(0.6 + k * 0.9);
-      (m.material as THREE.MeshBasicMaterial).opacity = 0.4 * (1 - k);
-    });
-    P.bubbles.forEach((m, i) => {
-      const k = (o.time * 1.6 + i * 0.27) % 1;
-      m.visible = q.state >= 2;
-      m.scale.setScalar(0.4 + k * 1.1);
-    });
-  }
-
   /** Each frame: the dusk's half-width and the light pools (board tiles, the brazier at the board's centre). */
   step(o: { w: Wayside; half: { w: number; h: number }; wisps: { x: number; y: number }[]; rook: { x: number; z: number } | null; t: number; time: number; tick: number }) {
     const { w } = o, u = this.mat.uniforms;
@@ -206,7 +165,6 @@ export class WaysideFx {
       if (q) z.set(q[0], q[1], q[2], q[3]);
       else z.set(0, 0, -1, -1);
     });
-    this.stepPot(o);
     this.stepIt(o);
     this.stepTear(o);
     this.stepCone(o);

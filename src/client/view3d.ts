@@ -232,7 +232,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run6": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
+export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -361,6 +361,15 @@ export function run6Cast(base: string) {
   if (!run6CastAsked) (run6CastAsked = true), loadFigure("solenne-run6"), loadFigure("fen-run6");
   return models[`${base}-run6`] ? `${base}-run6` : base;
 }
+
+/** Run 5: the boy at his pot, hood up, a wooden spoon in his hand, with his stir (the cast thread's fen-stir-rigged and stewpot, 2 Dec): asked for when run 5 opens; until they are in, his usual figure stands and there is no pot. */
+let run5CastAsked = false;
+export function run5Cast(base: string) {
+  if (!run5CastAsked) (run5CastAsked = true), loadFigure("fen-run5"), loadFigure("stewpot");
+  return models[`${base}-run5`] ? `${base}-run5` : base;
+}
+/** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
+const STEW = { at: [-0.025, -0.25, 0.19] as const, clips: ["cold", "steaming", "bubbling"] as const, fade: 0.6, stone: "#4b4640", stoneR: 0.42 };
 
 /** Run 9's villagers are asked for when that run first opens, not with the page: six models nobody else needs. */
 let villagersAsked = false;
@@ -3538,6 +3547,53 @@ export class World {
     }
   }
 
+  /**
+   * Run 5: the boy's pot. Set in his own space as he faces the fire, then left standing there in the world (on a low stone),
+   * so it stays put when he turns his head to her or to Rook. Its clip follows the fire: cold, steaming, bubbling.
+   */
+  private stew: { root: THREE.Object3D; stone: THREE.Mesh; mixer: THREE.AnimationMixer; acts: Map<string, THREE.AnimationAction>; now: string; last: number; body: THREE.Object3D } | null = null;
+  private stepStew(rig: PlayerRig, pot: { state: 0 | 1 | 2 }, face: number, time: number) {
+    const src = models.stewpot, inner = rig.body?.children[0];
+    if (!src || !rig.body || !inner) return;
+    if (!this.stew || this.stew.body !== rig.body || this.stew.root.parent !== rig.root) {
+      this.stew?.root.removeFromParent();
+      this.stew?.stone.removeFromParent();
+      const root = cloneSkinned(src).children[0]!;
+      root.position.set(...STEW.at);
+      // Lit flat like the cast, so it is seen at dusk beside him (its steam is left as the cast thread made it).
+      root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        if ((m as THREE.SkinnedMesh).isSkinnedMesh) m.frustumCulled = false;
+        const c = (m.material as THREE.MeshStandardMaterial).clone();
+        if (!c.transparent) (c.emissive = c.color.clone()), (c.emissiveMap = c.map), (c.emissiveIntensity = CAST_FLAT);
+        m.material = c;
+      });
+      inner.add(root);
+      const was = rig.body.rotation.y;
+      rig.body.rotation.y = face;
+      rig.root.updateMatrixWorld(true);
+      rig.root.attach(root);
+      rig.body.rotation.y = was;
+      rig.root.updateMatrixWorld(true);
+      const h = Math.max(0.02, root.position.y);
+      const stone = new THREE.Mesh(new THREE.CylinderGeometry(STEW.stoneR * 0.85, STEW.stoneR, h, 9), new THREE.MeshStandardMaterial({ color: STEW.stone, roughness: 1 }));
+      stone.position.set(root.position.x, h / 2, root.position.z);
+      rig.root.add(stone);
+      const mixer = new THREE.AnimationMixer(root), acts = new Map<string, THREE.AnimationAction>();
+      for (const c of clips.stewpot ?? []) acts.set(c.name, mixer.clipAction(c));
+      this.stew = { root, stone, mixer, acts, now: "", last: time, body: rig.body };
+    }
+    const S = this.stew, want = STEW.clips[pot.state];
+    if (want !== S.now && S.acts.has(want)) {
+      S.acts.get(S.now)?.fadeOut(STEW.fade);
+      S.acts.get(want)!.reset().fadeIn(S.now ? STEW.fade : 0).play();
+      S.now = want;
+    }
+    S.mixer.update(Math.min(0.1, Math.max(0, time - S.last)));
+    S.last = time;
+  }
+
   /** A low stone at the fire for whoever sits there (the wayside fires): round, so she can turn her head on it. */
   private stepSeat(rig: PlayerRig, on: boolean) {
     if (on && !rig.seat) {
@@ -4869,6 +4925,7 @@ export class World {
       // Run 10's last ticks: he goes over the rail.
       if (this.shipFx && st.ship?.over !== undefined) this.shipFx.overRail(rig, st.ship.over, st.t);
       if (rig.body) rig.body.rotation.y = rig.facing;
+      if (rig.cast === "fen-run5" && st.wayside?.pot) this.stepStew(rig, st.wayside.pot, Math.atan2(this.worldX(b, st.wayside.pot.x) - wx, this.worldZ(b, st.wayside.pot.y) - wz), time);
       this.stepStoneCast(rig, time);
       // Lantern sits up and to the side of the figure, where the staff head is.
       const side = new THREE.Vector3(-0.38, 1.74, 0.07).applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing);

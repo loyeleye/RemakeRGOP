@@ -358,6 +358,8 @@ export class WaysideRoom {
   private impSpent = false;
   /** Run 5: her words before the run have been said (once; not on a retry). */
   private walkSaid = false;
+  /** Run 5: ticks the first round still waits for her line. */
+  private lineHold = 0;
 
   chain = false;
   /** The stand-in bot plays Rook (the screenshot scripts, ?p2=auto:1). */
@@ -549,7 +551,7 @@ export class WaysideRoom {
       }
     }
     // Run 5: her words before the run, once (never on a retry). The story thread's draft in Ladi's wording, so it carries the draft mark.
-    if (this.run === 5 && !this.walkSaid) (this.walkSaid = true), this.lines.push({ ...RUN5.line, player: SOLENNE_ID, draft: true });
+    if (this.run === 5 && !this.walkSaid) (this.walkSaid = true), (this.lineHold = Math.ceil((RUN5.lineSec * 1000) / TICK_MS)), this.lines.push({ ...RUN5.line, player: SOLENNE_ID, draft: true });
     this.onRound?.(this);
   }
 
@@ -570,6 +572,8 @@ export class WaysideRoom {
       if (++this.panels.ticks <= panelTicks(this.panels.id)) return;
       this.panels = null;
     }
+    // Run 5, the first round: it waits for her line. The glass does not run and nobody moves.
+    if (this.lineHold > 0) return void (this.lineHold--, this.broadcast());
     // The fire has gone: a moment black, then the round again.
     if (this.closing >= 0) {
       if ((g.tick - this.closing) * TICK_MS >= R.closeSec * 1000) {
@@ -1614,7 +1618,8 @@ export class WaysideRoom {
       looks: [
         // Her impatience first: the view takes the first look it finds for each of them.
         ...this.impLooks(),
-        ...(this.run === 5 && nearest ? [{ id: FEN_ID, x: nearest.pos.x, y: nearest.pos.y }] : []),
+        // Run 5: the boy is at his pot, facing the fire (his glances at her and at Rook, above, come first).
+        ...(this.run === 5 ? [{ id: FEN_ID, x: c.x, y: c.y }] : []),
         // Her sweep: the boy stares at her hand, then over the water where the cluster was.
         ...(fenAt === "stare" ? [{ id: FEN_ID, x: sol.x, y: sol.y }] : fenAt === "reach" ? [{ id: FEN_ID, x: c.x + cl[0], y: c.y + cl[1] }] : []),
         // Her warning: Rook turns his head to her.
@@ -1632,7 +1637,7 @@ export class WaysideRoom {
       ...(this.carry !== null ? { carry: this.carry } : {}),
       ...(this.saved >= 0 ? { saved: this.saved } : {}),
       acts: this.acts(),
-      ...(this.run === 5 ? { pot: { x: c.x + RUN5.pot.at[0], y: c.y + RUN5.pot.at[1], state: (g.scores[0]! >= RUN5.pot.bubble ? 2 : g.scores[0]! >= RUN5.pot.steam ? 1 : 0) as 0 | 1 | 2 } } : {}),
+      ...(this.run === 5 ? { pot: { x: c.x, y: c.y, state: (g.scores[0]! >= Math.ceil(RUN5.banks * RUN5.pot.bubbleShare) ? 2 : g.scores[0]! >= RUN5.pot.steam ? 1 : 0) as 0 | 1 | 2 } } : {}),
       ...(lead !== undefined && t - v.sweep >= RUN6.sun.gloveoff ? { sun: { by: SOLENNE_ID, wisp: lead, all: [...v.flight.keys()] } } : {}),
       ...(this.run === 6
         ? {

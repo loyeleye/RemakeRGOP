@@ -49,8 +49,13 @@ export const RUN5 = {
   watch: [-6, 14] as const,
   /** Her words before the run, once, never on a retry (Ladi's wording, 2 Dec; a draft caption; voiced, a placeholder take Ladi has not heard). */
   line: { who: "Solenne", text: "You walk with us, you light the fires." },
-  /** Fen's pot at the brazier's rim (tiles from the brazier): cold while the brazier is dead, steaming from `steam` banks, bubbling from `bubble` (the story thread's suggestion, not ruled). */
-  pot: { at: [2.5, 0.9] as const, steam: 1, bubble: 9 },
+  /** The first round waits this long for her line (its clip is 2.6 s): the glass does not run and nobody moves, so the player loses no time to her terms (the gameplay thread, 2 Dec). */
+  lineSec: 2.6,
+  /**
+   * Fen's pot (the cast thread's stewpot, set in front of him as he faces the brazier): cold while the brazier is dead,
+   * steaming from `steam` banks, bubbling from `bubbleShare` of the run's banks (the story thread's suggestion, not ruled).
+   */
+  pot: { steam: 1, bubbleShare: 0.75 },
   fen: [3.4, 0.4] as const,
   /** A warning once, this many ticks before the glass runs out; the bell repeats every `every` ticks over the last `last` (the gameplay thread: one-shot warnings, end-only bells). */
   warn: 60,

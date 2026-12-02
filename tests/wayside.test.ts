@@ -3,6 +3,10 @@ import { Mover, Tile } from "../src/engine/board.js";
 import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
 import { Run5Room, Run6Room, farSide, overWater, replayWayside, type WaysideRecording } from "../src/server/wayside.js";
 
+// The first round's wait for her line is its own test; everywhere else the round starts at once.
+const LINE_SEC = RUN5.lineSec;
+RUN5.lineSec = 0;
+
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
   r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
@@ -517,21 +521,33 @@ describe("run 5, v4: the stream, and her impatience", () => {
 
   it("she stands watch with her back to the brazier and says her one line before the run, once and never on a retry; Fen stirs a pot that steams once the fire takes and bubbles near full", () => {
     const said: string[] = [];
+    RUN5.lineSec = LINE_SEC;
     const r = room5(3, said), g = r.state.game, c = g.board.center;
+    RUN5.lineSec = 0;
     for (let i = 0; i < 3; i++) r.onTick();
     expect(said).toEqual([`Solenne:${RUN5.line.text}:`]);
     const v = r.waysideView(), sol = g.players.find((p) => p.id === 2)!.pos, look = v.looks.find((l) => l.id === 2)!;
     // She is on her feet (no sitting act), and where she looks is away from the brazier: the brazier is behind her.
     expect(v.acts).toEqual([{ id: 3, act: "stir" }]);
     expect((look.x - sol.x) * (c.x - sol.x) + (look.y - sol.y) * (c.y - sol.y)).toBeLessThan(0);
-    expect(v.pot).toEqual({ x: c.x + RUN5.pot.at[0], y: c.y + RUN5.pot.at[1], state: 0 });
+    expect(v.pot).toEqual({ x: c.x, y: c.y, state: 0 });
+    // He faces the fire over his pot.
+    expect(v.looks.find((l) => l.id === 3)).toEqual({ id: 3, x: c.x, y: c.y });
+    // The first round waited for her line: the glass has not run for those ticks.
+    expect(g.tick).toBe(0);
+    for (let i = 0; i < 4; i++) r.onTick();
+    expect(g.tick).toBe(2);
     g.scores[0] = RUN5.pot.steam;
     expect(r.waysideView().pot!.state).toBe(1);
-    g.scores[0] = RUN5.pot.bubble;
+    g.scores[0] = RUN5.banks - 3;
+    expect(r.waysideView().pot!.state).toBe(1);
+    g.scores[0] = RUN5.banks - 2;
     expect(r.waysideView().pot!.state).toBe(2);
     r.debug("restart");
     for (let i = 0; i < 3; i++) r.onTick();
     expect(said.filter((l) => l.includes(RUN5.line.text)).length).toBe(1);
+    // A retry does not wait.
+    expect(r.state.game.tick).toBe(3);
     expect(r.waysideView().pot!.state).toBe(0);
   });
 
