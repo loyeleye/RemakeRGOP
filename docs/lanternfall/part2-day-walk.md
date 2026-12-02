@@ -65,7 +65,7 @@ the player skipped the rise, Fen drops back beside him here anyway.)
 **4. Stop two, the empty hamlet (optional).** The road bends round six or seven houses. Going in is the stop;
 keeping to the road skips it. Doors stand open. A handcart sits in the lane, still loaded. Every lamp in the place
 has a cloth hood tied over it. There are no people and no bodies. Two things to tap:
-- A hooded lamp. Rook, thought: "Trimmed and filled, every one, and a hood tied over it." [D] (What a lamplighter
+- A hooded lamp. Rook, thought: "Every one is trimmed and filled, and has a hood tied over it." [D] (What a lamplighter
   would see: somebody kept these lamps well, and then covered them. Part 3 says why.)
 - The loaded cart. Rook, thought: "They did not stop to take it." [D]
 Fen is standing in one of the doorways looking in. He pulls his own hood lower. Solenne walks through the middle
@@ -126,3 +126,74 @@ falls back she slows to about a third of her pace and never stops or turns, so a
 about 6 seconds. One change to beat 4: the road itself runs down the hamlet's lane, so she walks through it on
 the road, and the stop is stepping off into the houses' yard. Where beat 4 says the road bends round the houses,
 this wins.
+
+## Optional lore lines (2 Dec, 1:50 PM) [L ask; every line D]
+Ladi, 1:39 PM: "We need some other lines. Based on the sites they visit telling them about the lowgrounds and lore
+of where they are and small pieces of what Solenne knows. This is all optional lore. It's a good opportunity to
+reward those who wait, interact and explore to find it."
+
+### What they may tell, and what they may not (gathered first)
+- May tell [L]: the order keeps the beacons and crews feed them on contract; beacons are bright lights kept away
+  from people to draw offspring; people cannot stop an offspring, so they build safeguards (curfew, covered lights,
+  safe-lights, wards), and where one comes they flee or die; the lift is known below and closed to everyday folk,
+  and nobody can pay to ride it; there are a few cities and the order sits in the largest.
+- May not [bible]: that the low grounds are fallen sky (so no wreck is explained, and no thought decodes one);
+  her age or how she knows anything; that sunlight stops ageing; any hint that Lumi is alive; what the lift
+  carries up (Part 3 shows it); the Fixer's "sent for" line, which is his after run 7.
+- Not ruled, so left out: where nightshades are by day, and whether they want anyone but Rook. Stretch 4 has no
+  lore line for that reason.
+
+### The beats before the words
+Three ways to earn a line, as Ladi asked. **Interact:** tap a thing twice, and Rook asks her about it aloud.
+**Wait:** stay by it and she says something without being asked. She never turns round: she knows he has stopped
+because she feels where her shard is [L]. **Explore:** go to the far end of a site.
+Every exchange ends with her still walking. She never stops to talk, never says how she knows, and gives the
+conclusion without the reason. Fen says nothing. No line is needed to follow the story.
+
+### The lines, in walking order (second wording, after the two cold reads below)
+**Stretch 1, morning. A marker post a few steps off the road, with one mark cut into every arm.**
+- Tap. Rook, thought: "Someone has cut the same mark into every arm."
+- Wait. Solenne: "The order sits in the largest city and marks every road that leads to it."
+
+**Stretch 2, the rise.**
+- The tower, tapped twice. Rook: "Who keeps a fire out there?" / Solenne: "Crews are paid to keep it fed."
+- The tower, a third time. Rook: "It would take fifty lights a night to hold a fire that size." / Solenne: "It is
+  brighter than the city."
+- The thread of light, tapped twice. Rook: "How far is that?" / Solenne: "It is a day and a half at the boy's pace."
+- The thread of light, wait. Solenne: "Look at it while you walk, Salvage."
+
+**Stretch 3, the hamlet.**
+- A hooded lamp, tapped twice. Rook: "A hooded lamp is no use to anyone." / Solenne: "Covering every light they
+  had did not hide them."
+- Explore: the doorway where Fen stands. Inside, at a child's height, a small grey hood on a hook. Tap. Rook,
+  thought: "The hood on that hook is too small for the boy." Fen pulls his own hood lower.
+- Explore: the last house in the lane. Solenne, from the road: "There were forty people here two winters ago."
+
+**Stretch 4, dusk.** None.
+
+### Count
+13 new: 7 of Solenne's, 4 of Rook's spoken, 2 thoughts. With the walk's own 4 spoken lines and 4 thoughts, 21.
+- Kickers 0. Negated tails 0. Three beats 0. Sayings 0. Comebacks 2, which is the limit: "It is brighter than the
+  city." and "Covering every light they had did not hide them." each answer a remark of his.
+- Solenne: seven whole sentences, no reason and no fragment. Five give a fact, one is an order, one is unprompted
+  at the last house. "Salvage" once. "The order" once in her mouth.
+- Rook: two questions (who keeps it; how far) and two remarks from his trade (he counts what the fire would cost;
+  he judges the hooded lamp as bad lamp-keeping). Every thought is a whole sentence.
+- Exclamation marks: none. Every exchange ends on her walking on; the wait at the thread of light ends on an order.
+- Weakest, in my view: the marker line (the plainest piece of lore) and "It is a day and a half at the boy's
+  pace." (useful, not a prize).
+
+### Checks (1:55 PM)
+- Cold bible check (bible and the lines only): no break against the twists table. Used: "It has never taken anyone
+  who asked, Salvage." leaked that the lift takes people, leaned on "never", and read as advice, so it is cut and
+  the wait at the thread is now an order; "Offspring go to the brightest thing they can find, and the order makes
+  sure that is not the city." was her teaching, so it is now only the conclusion; Rook's two new thoughts were
+  verbless fragments, now whole (and "Trimmed and filled, every one..." in the walk's own thoughts with them);
+  Rook asking four questions of a woman he does not trust went against "says little", so two became remarks; none
+  of her lines refused or ordered, which made her a guide, so one now does.
+- Blind read (lines only): the reader could say what beacons do, that the hamlet was lost, and that the order
+  owns what works. Most pleased by the small hood and "forty people here two winters ago". Poor rewards: the mark
+  line (reworded to say where the order sits) and the day and a half (kept; not every line is a prize). It had to
+  read the offspring line twice, which the shorter wording fixes.
+- One round of fixes, no second read. Not run: a blind ranking against other wordings.
+- Age: the checker found no line that makes a player ask how a woman of 23 would know it, once "never" was gone.
