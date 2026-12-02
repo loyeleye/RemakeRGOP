@@ -597,13 +597,25 @@ export class YardEnding {
     return [this.her, this.boy].filter((w): w is Walker => !!w && w.in).map((w) => w.who);
   }
 
+  /** An entrance prototype is on and she is on her walk (from the gateway until the last picture). */
+  private walking() {
+    return !!RUN2.end.yard.gate.on && !!this.her?.in && this.ent.e > 1 && this.ent.back < 0;
+  }
+
   /** Who faces where while they stand: everyone watches it; Outrider is turned to him while he takes the lantern. */
   looks(): { id: number; x: number; y: number }[] {
     if (!this.it) return [];
     const at = this.b([this.it.x, this.it.y]), rook = this.player(ROOK_ID).pos;
     const taking = this.beat === "lantern" && !this.lantern?.fly;
     const all = [ROOK_ID, ...Object.values(this.ids), ...this.names().map((w) => w.id)];
-    return all.map((id) => (taking && id === this.ids.outrider ? { id, x: rook.x, y: rook.y } : { id, ...at }));
+    // The entrance prototypes: the three who made her a lane keep their backs to her while she walks.
+    const G = RUN2.end.yard.gate, her = this.walking() ? this.b([this.her!.x, this.her!.y]) : null, lane = her ? G.stay.who.map((key) => this.ids[key]!) : [];
+    return all.map((id) => {
+      if (taking && id === this.ids.outrider) return { id, x: rook.x, y: rook.y };
+      if (!lane.includes(id)) return { id, ...at };
+      const q = this.player(id).pos;
+      return { id, x: 2 * q.x - her!.x, y: 2 * q.y - her!.y };
+    });
   }
 
   view(): NonNullable<Run2SceneView["end"]> {
@@ -626,7 +638,7 @@ export class YardEnding {
       ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: this.herLight >= 0 ? this.herLight : Y.solenne.light, full: OFFSPRING.her.full, ...(Y.gate.on ? { fig: true as const } : {}), ...(this.herEast ? { look: this.b(run3Starts().boy) } : {}) } } : {}),
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y } } : {}),
       ...(this.shove >= 0 ? { shove: this.shove } : {}),
-      eye: { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
+      eye: this.walking() && Y.gate.eyeSpan ? { ...this.b([w!.x, w!.y]), span: Y.gate.eyeSpan, follow: true } : { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
     };
   }
 

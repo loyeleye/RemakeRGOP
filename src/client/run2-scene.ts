@@ -37,7 +37,7 @@ export const RUN2_SCENE_LOOK = {
   pose: { curl: 0.45, flat: 0.14, ease: 0.2 },
   furrow: { w: 0.5, l: 2.2, color: "#070504", opacity: 0.8 },
   /** Her on the map in the entrance prototypes: a plain hooded stand-in until the cast has her figure. Its height (tiles), its colours, and how fast body and head turn. */
-  her: { h: 1.75, cloak: "#23202b", tunic: "#4d5a3a", skin: "#c79f80", hair: "#c4552a", turn: 0.25 },
+  her: { h: 1.75, cloak: "#23202b", tunic: "#4d5a3a", skin: "#c79f80", hair: "#c4552a", turn: 0.25, soft: 0.75 },
   /** Far enough off the board that her light and the boy's are not seen before they come in. */
   away: -400,
 };
@@ -77,6 +77,13 @@ function herFigure() {
     new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.05).translate(0.11, -0.16, 0.13), mat(H.hair)),
   );
   root.add(cloak, tunic, chest, head);
+  // Drawn over her own light, in this order, so the glow never hides her.
+  let order = 10;
+  root.traverse((m) => {
+    if (!(m instanceof THREE.Mesh)) return;
+    m.renderOrder = order++;
+    (m.material as THREE.MeshBasicMaterial).depthTest = false;
+  });
   root.scale.setScalar(k);
   return { root, head };
 }
@@ -136,6 +143,7 @@ export class Run2SceneFx {
   private fig = herFigure();
   private props: { whole: THREE.Object3D; broken: THREE.Object3D }[] = [];
   private figYaw = 0;
+  private preloaded = false;
 
   constructor(
     private glow: (color: string, size: number, opacity?: number) => THREE.Sprite,
@@ -198,6 +206,7 @@ export class Run2SceneFx {
         down: 0,
         pulling: 0,
       };
+      this.off.herSoft = s.her?.fig ? K.her.soft : 0;
       this.off.step({ f, t: o.t, time, half: o.half, rook: null });
       // The entrance prototypes: dropped and curled, or lying flat (squashed toward the ground, eased).
       const low = s.pose === "curl" ? K.pose.curl : s.pose === "flat" ? K.pose.flat : 1;
@@ -212,6 +221,7 @@ export class Run2SceneFx {
     const hf = s.her?.fig ? s.her : null;
     this.fig.root.visible = !!hf;
     if (hf) {
+      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp");
       const dx = hf.x - hf.px, dy = hf.y - hf.py, turn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * K.her.turn;
       if (dx || dy) this.figYaw = turn(this.figYaw, Math.atan2(dx, dy));
       this.fig.root.position.set(wx(lerp(hf.px, hf.x)), 0, wz(lerp(hf.py, hf.y)));
@@ -333,7 +343,7 @@ function hud(off: boolean) {
 }
 
 /** While the scene plays on a phone, or zoomed in: the eye is taken off him to where it happens, and is as it was when it is over. */
-let eyeFrom: { scale: number; follow: boolean } | null = null;
+let eyeFrom: { scale: number; follow: boolean; cx: number; cy: number; small: boolean } | null = null;
 export function run2SceneEye(cam: Camera, s: End | undefined) {
   hud(!!s);
   if (!s || !s.eye.span) {
@@ -341,13 +351,23 @@ export function run2SceneEye(cam: Camera, s: End | undefined) {
     if (eyeFrom) (cam.scale = eyeFrom.scale), (cam.follow = eyeFrom.follow), (eyeFrom = null);
     return;
   }
+  const small = cam.compact || cam.zoomedIn, follow = !!s.eye.follow;
   if (!eyeFrom) {
-    if (!(cam.compact || cam.zoomedIn) || cam.scale === 0) return;
-    eyeFrom = { scale: cam.scale, follow: cam.follow };
+    if (!(small || follow) || cam.scale === 0) return;
+    eyeFrom = { scale: cam.scale, follow: cam.follow, cx: cam.cx, cy: cam.cy, small };
     cam.follow = false;
   }
-  const E = RUN2.end.yard.eye, want = Math.min(cam.scale, cam.w / s.eye.span);
-  cam.scale += (want - cam.scale) * E.ease;
-  cam.cx += (s.eye.x + 0.5 - cam.cx) * E.ease;
-  cam.cy += (s.eye.y + 0.5 - cam.cy) * E.ease;
+  // On a full screen the eye was taken only to follow her: once she has stopped, it eases back to where it was, and is let go.
+  if (!follow && !eyeFrom.small) {
+    const G = RUN2.end.yard.gate, f = eyeFrom;
+    cam.scale += (f.scale - cam.scale) * G.eyeEase;
+    cam.cx += (f.cx - cam.cx) * G.eyeEase;
+    cam.cy += (f.cy - cam.cy) * G.eyeEase;
+    if (Math.abs(cam.scale - f.scale) < 0.01 * f.scale) (cam.scale = f.scale), (cam.cx = f.cx), (cam.cy = f.cy), (cam.follow = f.follow), (eyeFrom = null);
+    return;
+  }
+  const E = RUN2.end.yard.eye, ease = follow ? RUN2.end.yard.gate.eyeEase : E.ease, want = follow ? cam.w / s.eye.span : Math.min(cam.scale, cam.w / s.eye.span);
+  cam.scale += (want - cam.scale) * ease;
+  cam.cx += (s.eye.x + 0.5 - cam.cx) * ease;
+  cam.cy += (s.eye.y + 0.5 - cam.cy) * ease;
 }

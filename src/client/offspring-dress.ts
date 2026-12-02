@@ -262,6 +262,8 @@ export class OffspringFx {
   private strikeGlow: THREE.Sprite;
   private strikeRing: THREE.Mesh;
   private herGlow: THREE.Sprite;
+  /** 0 to 1: her glow thinned by this share (run 2's entrance prototypes, where a figure stands under it). */
+  herSoft = 0;
   private fenGlow: THREE.Sprite;
   private shardGlow: THREE.Sprite;
   private flash: THREE.Sprite;
@@ -496,7 +498,7 @@ export class OffspringFx {
     const her = f.her, wind = her.doing === "windup" ? 1 + 0.25 * Math.sin(o.time * 18) : 1;
     this.herGlow.position.set(wx(her.x), 2.1, wz(her.y));
     this.herGlow.scale.setScalar((0.5 + (her.glow / her.full) * 2.6) * wind);
-    this.herGlow.material.opacity = her.down ? 0.04 : 0.35 + 0.6 * (her.glow / her.full);
+    this.herGlow.material.opacity = (her.down ? 0.04 : 0.35 + 0.6 * (her.glow / her.full)) * (1 - this.herSoft);
     // On her (the lunge trial): her light throbs, seen across the yard.
     if (her.fed) this.herGlow.scale.multiplyScalar(1.25 + 0.35 * Math.sin(o.time * 7));
     this.fenGlow.position.set(wx(f.fen.x), 1.5, wz(f.fen.y));
