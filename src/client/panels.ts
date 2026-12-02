@@ -46,11 +46,11 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     window.setTimeout(() => {
       pics[i - 1]?.classList.remove("on");
       pics[i]!.classList.add("on");
-      const line = (q as { line?: { who: string; text: string } }).line;
+      const line = (q as { line?: { who: string; text: string; draft?: true } }).line;
       cap.classList.toggle("on", !!line);
       if (line) {
         const face = o.face(line.who);
-        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${line.who}</b> ${line.text}</span>`;
+        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${line.who}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
         o.speak(line.who, line.text);
       }
     }, (i === 0 ? 0 : t) * 1000);
@@ -85,6 +85,7 @@ export function wideSlot(who: string, text: string): string | null {
   if (is(Y.fail[3])) return "p2-arrival-e-v1";
   if (is(Y.grab[0])) return "p2-arrival-f-v1";
   if (is(Y.grab[1])) return "p2-arrival-g-v1";
+  if (is(Y.her[0])) return "p2-arrival-h-v1";
   // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his line and Rook's thought (Ladi, 2 Dec).
   if (CAMP.says.lantern!.first.some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
   if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";

@@ -165,11 +165,13 @@ export class YardEnding {
   private k = 0;
   private at = 0;
   /** Scene ticks of the things that happen once. */
-  private m: { strike?: number; take?: number; run?: number; turn?: number; set?: number } = {};
+  private m: { strike?: number; look?: number; take?: number; run?: number; turn?: number; set?: number } = {};
   private it: { x: number; y: number; face: number; leap?: { from: Spot; to: Spot; t0: number; ticks: number } } | null = null;
-  private leg = 1;
+  private leg = 0;
   private hits: { tick: number; x: number; y: number; by?: number }[] = [];
   private lantern: { by?: number; fly?: { from: Spot; to: Spot; t0: number; ticks: number; up: number }; at?: Spot } | null = null;
+  private fed = -1;
+  private gone: number[] = [];
   private smash = -1;
   private shove = -1;
   private her: Walker | null = null;
@@ -180,6 +182,8 @@ export class YardEnding {
   private talk: YardLine[] = [];
   private talkLeft = 0;
   said: YardLine[] = [];
+  /** Stills to put up one after another, after `panel`. */
+  private panelQ: PanelsId[] = [];
   /** A still to put up now (the room takes it and clears this). */
   panel: PanelsId | null = null;
   done = false;
@@ -193,6 +197,8 @@ export class YardEnding {
   ) {
     // Before it shows: what the fire was for.
     this.lines("lure");
+    // The reworked entrance: the boy is by the wagons all through it, where run 3 has him.
+    if (RUN2.end.yard.gate.on) this.boy = new Walker(YARD_BOY, game.board, [run3Starts().boy], 0);
   }
 
   private lines(key: keyof (typeof RUN2)["end"]["yard"]["lines"]) {
@@ -238,6 +244,8 @@ export class YardEnding {
 
   tick() {
     if (this.done) return;
+    // The next still of a run of them.
+    if (!this.panel && this.panelQ.length) return void ((this.panel = this.panelQ.shift()!), this.people());
     // A line is being read: the scene holds (people already walking keep walking), then the next line, then on.
     if (this.talkLeft > 0 && --this.talkLeft > 0) return void this.people();
     const line = this.talk.shift();
@@ -254,7 +262,6 @@ export class YardEnding {
           // It shows past the wall. He goes to his mark; the three who pulled run for its back; Outrider comes to his side.
           this.it = { x: from[0], y: from[1], face: rad(O.face) };
           this.go(ROOK_ID, Y.rook, false);
-          Y.strike.who.forEach((key, i) => this.go(this.ids[key]!, Y.strike.spots[i]!, true));
           this.go(this.ids.outrider!, Y.lantern.hip, true);
         }
         // Over the wall between the carts, and down inside it.
@@ -264,16 +271,33 @@ export class YardEnding {
           // Still yard 15, as it lands.
           this.panel = "run2-over";
           this.lines("seen");
-          this.next("strike");
+          this.next("feed");
         }
+        break;
+      }
+      case "feed": {
+        // It walks to the brazier, a few steps from him, and puts its face in the fire.
+        const F = Y.feed, it = this.it!, dx = F.at[0] - it.x, dy = F.at[1] - it.y, d = Math.hypot(dx, dy);
+        if (d > 1e-6) {
+          if (this.turn(Math.atan2(dy, dx))) {
+            const st = Math.min(F.speed, d);
+            (it.x += (dx / d) * st), (it.y += (dy / d) * st);
+          }
+          this.at = this.k + 1;
+          break;
+        }
+        this.turn(rad(Y.strike.turnTo));
+        if (since >= this.T(F.sec)) this.next("strike");
         break;
       }
       case "strike": {
         const S = Y.strike, it = this.it!;
-        // Its eye goes to the dark corner: its back is to the brazier, and to them.
+        // He calls them round, and the three who pulled run round behind it.
+        if (since === 0) this.lines("round"), S.who.forEach((key, i) => this.go(this.ids[key]!, S.spots[i]!, true));
+        // Its face stays in the fire: its back is to them.
         const turned = this.turn(rad(S.turnTo));
         const there = S.who.every((key, i) => this.on(this.ids[key]!, S.spots[i]!));
-        if (this.m.strike === undefined && turned && (there || since >= this.T(S.bySec))) (this.m.strike = this.k), this.lines("round");
+        if (this.m.strike === undefined && turned && (there || since >= this.T(S.bySec))) this.m.strike = this.k;
         if (this.m.strike !== undefined) {
           const j = this.k - this.m.strike, ev = this.T(S.everySec);
           if (j % ev === 0 && j / ev < S.hits) {
@@ -281,8 +305,17 @@ export class YardEnding {
             const dx = S.at[0] - it.x, dy = S.at[1] - it.y, d = Math.hypot(dx, dy) || 1, r = S.reach;
             this.hits.push({ tick: vt, x: it.x + (dx / d) * r, y: it.y + (dy / d) * r + ((this.hits.length % 3) - 1) * 0.8, by: this.ids[S.who[this.hits.length % S.who.length]!] });
           }
-          if (j >= (S.hits - 1) * ev + this.T(S.afterSec)) this.lines("fail"), this.next("lantern");
+          if (j >= (S.hits - 1) * ev + this.T(S.afterSec)) this.lines("fail"), this.next("dark");
         }
+        break;
+      }
+      case "dark": {
+        // The fire is gone. It turns from the cold brazier and its eye comes round onto them.
+        const F = Y.feed;
+        if (since === 0) this.fed = vt;
+        if (since < this.T(F.darkSec)) break;
+        if (this.m.look === undefined && this.turn(rad(F.turnTo))) (this.m.look = this.k), this.lines("dark");
+        if (this.m.look !== undefined && this.k - this.m.look >= this.T(F.lookSec)) this.next("lantern");
         break;
       }
       case "lantern": {
@@ -311,9 +344,18 @@ export class YardEnding {
       case "chase": {
         const C = Y.chase, it = this.it!;
         if (since === 0) {
-          // She walks in at the north gate, the boy behind her.
-          this.her = new Walker(YARD_SOLENNE, g.board, Y.solenne.path, 0);
-          this.boy = new Walker(YARD_BOY, g.board, Y.solenne.boyPath, Math.max(0, Math.round(Y.solenne.boyBehind)));
+          const G = Y.gate;
+          if (G.on) {
+            // The crew break for the gate: two will get out, three stop short of it.
+            G.out.who.forEach((key, i) => this.go(this.ids[key]!, G.out.spots[i]!, true));
+            G.stay.who.forEach((key, i) => this.go(this.ids[key]!, G.stay.spots[i]!, true));
+          } else {
+            // As before the rework: she walks in at the north gate, the boy behind her, and the crew run from it and hide.
+            this.her = new Walker(YARD_SOLENNE, g.board, G.walkIn.path, 0);
+            this.boy = new Walker(YARD_BOY, g.board, G.walkIn.boyPath, Math.max(0, Math.round(G.walkIn.boyBehind)));
+            this.talk.push(...(Y.talk ? G.walkIn.line : []));
+            this.hide();
+          }
         }
         // It turns to where the lantern went and goes after it, along the plan's path.
         let left = C.speed;
@@ -335,17 +377,23 @@ export class YardEnding {
         break;
       }
       case "solenne": {
-        const H = Y.hide, L = Y.lunge, it = this.it!, her = this.her!;
-        // The crew run east across the yard in front of her, and hide behind the east carts.
-        if (this.m.run === undefined && since >= this.T(H.runAfterSec)) {
-          this.m.run = this.k;
-          this.lines("her");
-          for (const side of [H.north, H.south])
-            side.who.forEach((key, i) => {
-              const id = this.ids[key]!, here = this.player(id).pos.x - g.board.center.x;
-              this.runs.set(id, [...side.path.slice(0, -1).map(yardTile).filter(([x]) => x > here + H.skip), yardTile(side.spots[i]!)]);
-            });
+        const H = Y.hide, L = Y.lunge, it = this.it!, G = Y.gate;
+        // The gate pictures: she is outside it, then in between the two, who go out past her.
+        if (G.on && since === 0) {
+          this.panel = "run2-gate";
+          break;
         }
+        if (!this.her) {
+          // The two are off the map. She is in the gateway and walks straight down the yard; the three back away from her, toward it, and speak.
+          this.gone = G.out.who.map((key) => this.ids[key]!);
+          this.her = new Walker(YARD_SOLENNE, g.board, Y.solenne.path, 0);
+          G.stay.who.forEach((key, i) => this.go(this.ids[key]!, G.stay.back[i]!, false));
+          this.lines("her");
+          break;
+        }
+        const her = this.her;
+        // The crew run east across the yard in front of her, and hide behind the east carts.
+        if (this.m.run === undefined && since >= 2 + this.T(H.runAfterSec)) this.hide();
         // It turns for her light.
         if (this.m.turn === undefined && her.left <= L.early) this.m.turn = this.k;
         if (this.m.turn === undefined) {
@@ -355,19 +403,22 @@ export class YardEnding {
         }
         const j = this.k - this.m.turn, tell = this.T(L.tellSec), lp = this.T(L.leapSec), sl = this.T(L.slideSec);
         if (!L.on) {
-          this.turn(Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
+          const faced = this.turn(Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
           if (j === 0) this.go(ROOK_ID, R3.rook, false);
-          if (her.left === 0) this.next("hold");
+          if (her.left === 0 && faced) G.on && this.panelQ.push("run2-glove", "run2-hand", "run2-pinned"), this.next("hold");
           break;
         }
         if (j < tell) this.turn(Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
+        // Her glove comes off as it turns on her.
+        if (G.on && j === tell - 1) this.panel = "run2-glove";
         // It leaps at her.
         if (j === tell) (it.leap = { from: [it.x, it.y], to: L.land, t0: vt - 1, ticks: lp }), (it.x = L.land[0]), (it.y = L.land[1]), (it.face = Math.atan2(R3.solenne[1] - L.land[1], R3.solenne[0] - L.land[0]));
         // The corner is clear of it: he starts for where his lantern went, as far as where run 3 has him.
         if (j === tell + Math.max(0, Math.round(L.rookAfter))) this.go(ROOK_ID, R3.rook, false);
         // She shoves it as it lands, and it is back where run 3 starts it, facing her.
         if (j >= tell + lp) {
-          if (j === tell + lp) delete it.leap, (this.shove = vt);
+          // Her open hand holds its eye.
+          if (j === tell + lp) delete it.leap, (this.shove = vt), G.on && this.panelQ.push("run2-hand", "run2-pinned");
           const n = j - (tell + lp) + 1;
           it.x = L.land[0] + ((R3.it[0] - L.land[0]) * Math.min(n, sl)) / sl;
           it.y = L.land[1] + ((R3.it[1] - L.land[1]) * Math.min(n, sl)) / sl;
@@ -387,6 +438,18 @@ export class YardEnding {
     this.k++;
     // Never stuck: past the scene's longest, on regardless.
     if (!this.done && (this.k * this.beatMs) / 1000 >= Y.mostSec) this.finish();
+  }
+
+  /** The crew still on the map run east and hide behind the east carts. */
+  private hide() {
+    if (this.m.run !== undefined) return;
+    const H = RUN2.end.yard.hide, G = RUN2.end.yard.gate, g = this.game;
+    this.m.run = this.k;
+    for (const side of [H.north, G.on ? H.south : { ...H.south, who: G.walkIn.who, spots: G.walkIn.spots }])
+      side.who.forEach((key, i) => {
+        const id = this.ids[key]!, here = this.player(id).pos.x - g.board.center.x;
+        this.runs.set(id, [...side.path.slice(0, -1).map(yardTile).filter(([x]) => x > here + H.skip), yardTile(side.spots[i]!)]);
+      });
   }
 
   private finish() {
@@ -439,9 +502,11 @@ export class YardEnding {
       tick: this.game.tick,
       beat: this.beat,
       ...(Y.tags > 0 ? {} : { untagged: this.names().map((n) => n.id) }),
+      ...(this.gone.length ? { gone: this.gone } : {}),
       ...(it ? { it: { ...this.b([it.x, it.y]), face: it.face, ...(it.leap ? { leap: { from: this.b(it.leap.from), to: this.b(it.leap.to), t0: it.leap.t0, ticks: it.leap.ticks } } : {}) } } : {}),
       ...(this.hits.length ? { hits: this.hits.map((h) => ({ tick: h.tick, ...this.b([h.x, h.y]), ...(h.by !== undefined ? { by: h.by } : {}) })) } : {}),
       ...(L ? { lantern: { ...(L.by !== undefined ? { by: L.by } : {}), ...(L.fly ? { fly: { from: this.b(L.fly.from), to: this.b(L.fly.to), t0: L.fly.t0, ticks: L.fly.ticks, up: L.fly.up } } : {}), ...(L.at ? { at: this.b(L.at) } : {}) } } : {}),
+      ...(this.fed >= 0 ? { fed: this.fed } : {}),
       ...(this.smash >= 0 ? { smash: this.smash } : {}),
       ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: Y.solenne.light, full: OFFSPRING.her.full } } : {}),
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y } } : {}),
@@ -452,6 +517,6 @@ export class YardEnding {
 
   /** For tests: where things are, in the yard's frame. */
   get state() {
-    return { k: this.k, it: this.it, lantern: this.lantern, smash: this.smash, shove: this.shove, her: this.her, boy: this.boy, hits: this.hits };
+    return { k: this.k, it: this.it, lantern: this.lantern, fed: this.fed, smash: this.smash, shove: this.shove, her: this.her, boy: this.boy, hits: this.hits };
   }
 }

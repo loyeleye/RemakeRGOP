@@ -15,8 +15,8 @@ export interface Panel {
   hold: number;
   /** What the picture shows, on its card until it is drawn. */
   ph: string;
-  /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled. */
-  line?: { who: string; text: string };
+  /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled, or a draft with `draft` set (its mark shows). */
+  line?: { who: string; text: string; draft?: true };
 }
 export interface PanelSet {
   fade: number;
@@ -111,6 +111,87 @@ export const PANELS = {
           return RUN2_YARD.stills.dark;
         },
         ph: "The lantern in the dark.",
+      },
+    ],
+  },
+  /**
+   * Solenne at the gate (the story thread's reworked entrance, 2 Dec, on Ladi's note that she walked in like anyone): she is
+   * already standing outside it as the cook and the lamp hand come through and see her (yard 19b v3), then she walks in
+   * between them and they go out past her (19c v3). The lamp hand's line is the story thread's DRAFT.
+   */
+  "run2-gate": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-19b-v3",
+        get hold() {
+          return RUN2_YARD.stills.gate;
+        },
+        ph: "From behind her: she stands outside the gate, hood up; the cook and the lamp hand come through and see her.",
+        get line() {
+          return { ...RUN2_YARD.gate.line, draft: true as const };
+        },
+      },
+      {
+        slot: "part2-yard-19c-v3",
+        get hold() {
+          return RUN2_YARD.stills.through;
+        },
+        ph: "She walks in between them; they go by on either side and out into the dark.",
+      },
+    ],
+  },
+  /** Her light (the story thread's beat 9, no lines): the glove coming off as it turns on her (strip I); then her open hand holding its eye (yard 20); then the eye pinned (strip J). then Rook's face in her light (strip K). */
+  "run2-glove": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-arrival-i-v2",
+        get hold() {
+          return RUN2_YARD.stills.glove;
+        },
+        ph: "Her glove coming off, the light under it.",
+      },
+    ],
+  },
+  "run2-hand": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-20-v1",
+        get hold() {
+          return RUN2_YARD.stills.hand;
+        },
+        ph: "One glove off, her open hand full of light, holding its eye.",
+      },
+    ],
+  },
+  "run2-pinned": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-arrival-j-v1",
+        get hold() {
+          return RUN2_YARD.stills.pinned;
+        },
+        ph: "Its eye, pinned by her light.",
+      },
+      {
+        slot: "p2-arrival-k-v2",
+        get hold() {
+          return RUN2_YARD.stills.rook;
+        },
+        ph: "Rook's face lit by her light, looking at her, still afraid.",
       },
     ],
   },

@@ -16,7 +16,7 @@ import { RUN2 } from "../engine/run2.js";
 import type { CampLine } from "../engine/camp.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { cleanAction } from "./granny.js";
-import { YardEnding, YardWalkIn } from "./run2-scene.js";
+import { YARD_SOLENNE, YardEnding, YardWalkIn } from "./run2-scene.js";
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1;
@@ -263,6 +263,8 @@ export class Run2Room {
         // Its lines (drafts): Rook's thoughts are unvoiced bubbles.
         for (const l of this.yard?.said.splice(0) ?? []) {
           if (l.who === "Rook") this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.thought ? { thought: true as const } : voiced("Rook", l.text) ? {} : { quiet: true }), draft: true });
+          // Hers carry a tag, not her name: nobody has said it yet.
+          else if (l.who === YARD_SOLENNE.name) this.lines.push({ who: RUN2.end.yard.solenne.tag, text: l.text, player: YARD_SOLENNE.id, ...(voiced(YARD_SOLENNE.name, l.text) ? {} : { quiet: true }), draft: true });
           else this.say({ who: l.who, text: l.text });
         }
         if (this.yard?.panel) (this.panels = { id: this.yard.panel, n: ++this.panelsN, ticks: 0 }), (this.yard.panel = null);
@@ -351,7 +353,8 @@ export class Run2Room {
   run2View(): Run2 {
     const e = this.end;
     return {
-      filled: this.filled,
+      // The offspring has eaten the fire (the ending on the board): every light is out.
+      filled: this.yard?.state.fed !== undefined && this.yard.state.fed >= 0 ? 0 : this.filled,
       of: RUN2.banks,
       warm: RUN2.warm,
       ...(this.fizz ? { fizz: this.fizz } : {}),
