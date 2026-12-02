@@ -312,8 +312,9 @@ expedition [L]. Element: earth only. "Unlike Hesta, the sister only has the eart
 (Hesta has fire and earth.) Dies below, flaring to pull the eye off Hesta [L].
 **2. Visual anchors** [Cast]. The same family face; black hair cut to the jaw; a fitted dark brown coat with brass
 buttons, a saffron sash, a brass lamp badge [L]. On the expedition she carries a staff with a green gem, the sign
-of her earth power [L, 1 Dec 5:24 PM]; right hand, upright, from the muster on, and no staff at home in the
-night scene [D]. The staff's wood, height and the gem's cut are not designed yet (cast thread).
+of her earth power [L, 1 Dec 5:24 PM]. "In the first flashback she carries nothing" [L, 5:25 PM], and that
+includes the muster. So the staff is seen only once the expedition is below (the second flashback and the Arc 3
+cold open). Right hand, upright [D]. The staff's wood, height and the gem's cut are not designed yet (cast thread).
 **3. Voice.** Practical and fond; hides pride behind duty. Model [OPEN]. Real line: "Stay alive, Hesta. For me." [L]
 **5. Forbids.** Never judges Hesta; never says "stop" or "enough" [L]. Her death is not shown before Arc 3. She
 never uses fire or any element but earth [L].
@@ -375,7 +376,7 @@ Claude's proposal.
 | Corvin | grey metal mask | left hand, at his side, so the right is free for the welcome | "carries" Cast; hand D |
 | Hush | nothing | He never carries Rook's lost lantern: "He hands it to the order as soon as he retrieves it." No still or sprite shows it on him. The order holds it after that. | L, 1 Dec 5:23 PM |
 | Outrider | Lumi's lantern, Part 2 | tossed and caught in his right hand; hung from his bandolier when his hands are busy | "tosses" L; hand and bandolier D |
-| The sister | green gem staff, on the expedition | right hand, upright, from the muster on; nothing in her hands at home | staff and gem L, 1 Dec 5:24 PM; hand and "from the muster on" D; not yet on her sheet |
+| The sister | green gem staff, on the expedition below | right hand, upright; nothing in her hands anywhere in the first flashback, the muster included | staff, gem and "carries nothing" in flashback 1: L, 1 Dec 5:24 and 5:25 PM; hand D; not yet on her sheet |
 | Zohra | tool pouch | on her belt; hands empty; the shuttered lantern held out open in both hands when she gives it | pouch Cast; the giving A |
 | The niece | a small square pane of glass and a cloth | pane in the left hand, cloth in the right | things Cast, approved; hands D |
 | Cook | big iron ladle, always | right hand | "always holds" Cast; hand D |

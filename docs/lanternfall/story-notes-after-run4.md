@@ -258,4 +258,6 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
   So the order holds the lantern, not Hush. Who he retrieves it from is not ruled here.
 - 5:24 PM [L]: "During the expedition, let's give her a green gem staff to signify her earth powers. Unlike Hesta,
   the sister only has the earth element." Recorded in the character bible; sent to the cast thread for her sheet.
-  My reading [D]: the staff appears from the muster on, in her right hand, and not in the night scene at home.
+  My reading "from the muster on" was wrong and is struck by the next line.
+- 5:25 PM [L]: "In the first flashback she carries nothing". So no staff anywhere in flashback 1, the muster
+  included; the staff is seen only once the expedition is below. Right hand is still [D].
