@@ -105,3 +105,16 @@ question and not his (now what a lamplighter would notice); the second stretch o
 (now 15 seconds, and the thaw no longer needs it). Kept as the reader judged them: the lamp wick and the cart.
 The reader also checked that nothing hints Lumi is alive, which Part 2 must not, and nothing does.
 Not run: a blind ranking of the four thoughts against other wordings. They are few and only seen on a tap.
+
+## From the maps thread (1:10 PM) and what I'd do about it [D]
+The two boards can join: out of run 5 heading north, one bend, into run 6's road from the west, with no passable
+tile moved on either. The cost is length. A run covers about 3.3 tiles a second, so a minute and a half at 1.5 to
+2 times that is 450 to 600 tiles of road, far longer than any board so far. Maps would build a winding strip about
+12 tiles wide with wreck land as a backdrop, the rise and the hamlet as side pockets, the far view as one painted
+card, the hamlet from the city's house kit in a day palette, and new day lighting with a cloud-lid sky. Maps will
+not build until Ladi rules on the walk and gameplay sets its length.
+
+My suggestion to cut that cost without losing a beat: do not make the road continuous. Four short stretches of 60
+to 100 tiles with a plain cut between them (morning and the lift talk; the rise; the hamlet; dusk at the culvert).
+A cut reads as hours passing, which a two-day walk needs anyway, and the player is in control in every stretch.
+That is 250 to 400 tiles in all, and the stops stay skippable by walking on. Not ruled; for gameplay to judge.
