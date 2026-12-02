@@ -307,8 +307,14 @@ export const RUN6_PLACE = {
    */
   spots: [[-10, -1], [-14, -4], [-13, 0], [6, 1], [8, 7], [-8, 5], [4, 16], [-14, 12], [-5, 20], [-2, 19], [6, 18], [-20, 9], [-16, 9], [-14, 18], [-22, 6], [1, 20], [-9, 12], [-18, 11],
     [5, -4], [-5, -4], [-6, 3], [4, 5], [-3, 6], [9, -3], [10, 3], [7, -5]] as [number, number][],
-  /** Where it comes in: A, the culvert tunnel (a dry ledge under the road); B, the gully breach in the south wall. */
-  exits: { A: [-13, -11] as [number, number], B: [5, 21] as [number, number] },
+  /** Where it can come in: A, the culvert tunnel (a dry ledge under the road); B, the gully breach in the south wall, bottom right; C, the far bank's south-west corner, bottom left. */
+  exits: { A: [-13, -11] as [number, number], B: [5, 21] as [number, number], C: [-22, 19] as [number, number] },
+  /**
+   * The ones it uses, by chance between them: bottom left or bottom right (Ladi, 2 Dec, 3:36 PM PT: "If it is going to randomly
+   * appear between exits it should be bottom left or bottom right"). A is 4 tiles from the hide, so with the shard covered it
+   * came out next to Fen and Solenne; it is not used.
+   */
+  exitFrom: ["C", "B"] as readonly ("A" | "B" | "C")[],
   /** The dark zones, [x0, y0, x1, y1]: exit A's ledge, exit B's breach, the far bank's south-west corner. */
   zones: [[-16, -11, -10, -7], [3, 19, 7, 21], [-23, 15, -17, 20]] as [number, number, number, number][],
   fenPatch: [-15, -4, -10, 0] as [number, number, number, number],

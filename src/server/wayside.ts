@@ -339,7 +339,7 @@ export class WaysideRoom {
   private end: { at: number; done?: true } | null = null;
   /** Run 6: the offspring (once in), the exit it comes by, the tick the brazier was last fed, Fen's carried light, and her save (tick). */
   private it: It | null = null;
-  private exit: "A" | "B" = "A";
+  private exit: "A" | "B" | "C" = "B";
   private fed = -99;
   private carry: number | null = null;
   private fenNext = 0;
@@ -533,7 +533,8 @@ export class WaysideRoom {
     this.why = null;
     this.end = null;
     this.it = null;
-    this.exit = this.rand() < 0.5 ? "A" : "B";
+    const from = RUN6_PLACE.exitFrom;
+    this.exit = from[Math.min(from.length - 1, Math.floor(this.rand() * from.length))]!;
     this.fed = -99;
     this.carry = null;
     this.fenNext = 0;

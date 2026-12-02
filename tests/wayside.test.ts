@@ -120,7 +120,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
     const r = room6(1), g = r.state.game, c = g.board.center;
     expect([g.board.width, g.board.height]).toEqual([49, 44]);
     expect(g.board.tile(c)).toBe(Tile.Brazier);
-    for (const [x, y] of [RUN6.rook, RUN6.solenne, RUN6.fen0, ...RUN6_PLACE.spots, RUN6_PLACE.exits.A, RUN6_PLACE.exits.B, ...RUN6_PLACE.fenRoute, ...RUN6.cluster.tiles, RUN6.v5.hide].map(([x, y]) => [Math.round(x), Math.round(y)])) expect(g.board.passable({ x: c.x + x!, y: c.y + y! }, Mover.Walker), `${x},${y}`).toBe(true);
+    for (const [x, y] of [RUN6.rook, RUN6.solenne, RUN6.fen0, ...RUN6_PLACE.spots, RUN6_PLACE.exits.A, RUN6_PLACE.exits.B, RUN6_PLACE.exits.C, ...RUN6_PLACE.fenRoute, ...RUN6.cluster.tiles, RUN6.v5.hide].map(([x, y]) => [Math.round(x), Math.round(y)])) expect(g.board.passable({ x: c.x + x!, y: c.y + y! }, Mover.Walker), `${x},${y}`).toBe(true);
     expect(g.waterLawHere).toBe(true);
     // The stream is water and nobody walks it.
     expect(g.board.tile({ x: c.x - 18, y: c.y - 8 })).toBe(Tile.Water);
@@ -151,6 +151,13 @@ describe("Part 2, run 6, the second wayside fire", () => {
     } finally {
       RUN6.v5.turnAt = 40;
     }
+  });
+
+  it("it comes in bottom left or bottom right, never by the tunnel beside the hide", () => {
+    const seen = new Set<string>();
+    for (const seed of [0, 0.2, 0.49, 0.5, 0.8, 0.999]) seen.add(room6(seed).state.exit);
+    expect([...seen].sort()).toEqual(["B", "C"]);
+    for (const k of RUN6_PLACE.exitFrom) expect(RUN6_PLACE.exits[k][1]).toBeGreaterThan(15);
   });
 
   it("v5: at tick 40 she faces this round's exit; her sweep banks every lit loose light but the boy's; she walks him to the hide, where he drops it; the stills; the tell; it comes in and faces the hide first", () => {
