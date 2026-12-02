@@ -5,6 +5,7 @@
 // The cutscene thread draws the frames (story/<slot>.webp); until each is in, a card says what it shows.
 
 import { TICK_MS } from "./game.js";
+import { RUN2_YARD } from "./run2-scene.js";
 
 export interface Panel {
   /** The picture: story/<slot>.webp. */
@@ -45,6 +46,56 @@ export const PANELS = {
     panels: [
       { slot: "p2-panel-run6-hide", hold: 1.8, ph: "In the hide, her gloved hand pulls Fen's hood down; she looks back up the road." },
       { slot: "p2-panel-run6-road", hold: 1.8, ph: "The yard's glow; the other offspring turn toward the road." },
+    ],
+  },
+  /**
+   * Run 2's ending on its board (engine/run2-scene.ts): the three stills kept between runs 2 and 3 (the story thread's
+   * part2-stills-trim.md), each up at its moment: as the offspring lands, as Outrider takes the lantern, as it comes down in
+   * the dark. No lines. Their holds and fade are that scene's dials (RUN2.end.yard.stills).
+   */
+  "run2-over": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-15-v1",
+        get hold() {
+          return RUN2_YARD.stills.over;
+        },
+        ph: "The offspring over the wall, its first full look.",
+      },
+    ],
+  },
+  "run2-hip": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-17-v1",
+        get hold() {
+          return RUN2_YARD.stills.hip;
+        },
+        ph: "A hand takes the lantern from his hip.",
+      },
+    ],
+  },
+  "run2-dark": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-18-v1",
+        get hold() {
+          return RUN2_YARD.stills.dark;
+        },
+        ph: "The lantern in the dark.",
+      },
     ],
   },
 } satisfies Record<string, PanelSet>;

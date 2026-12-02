@@ -64,6 +64,7 @@ import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsWatch } from "./panels.js";
+import { run2SceneEye } from "./run2-scene.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
@@ -275,6 +276,8 @@ function recButton(r: DebugRoom, done: () => boolean) {
 /** Part 2's run 2: in the chain, its end goes on to the cage lights. */
 function run2Room() {
   const r = new Run2Room();
+  // Its dials, the walk in's and the ending's with them (?p2=walkIn:0,end.scene:0,end.yard.<key>:<n>; auto:1 plays him).
+  for (const [k, v] of applyP2("2", RUN2)) if (k === "auto") r.auto = v === "1";
   r.chain = chainAt >= 0 && chainBack === null;
   (window as unknown as { lfRun2Room: Run2Room }).lfRun2Room = r;
   return r;
@@ -2509,6 +2512,8 @@ function playPiece(i: number) {
   // A scene's tune fades unless this piece takes it over at once.
   sceneRelease();
   if (!p) return leave();
+  // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
+  if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
   // The piece this one follows straight on from, if any.
   const from = chainAt;
   if (link) leave(true);
@@ -3512,6 +3517,7 @@ function frame(now: number) {
   if (room?.story?.sieve || pullView) stepPull(room?.story?.sieve?.pull, shrine.board);
   dyingZoom(room?.story?.dying, shrine.board);
   dayZoom(room?.story?.camp?.day);
+  run2SceneEye(cam, room?.story?.run2?.scene?.end);
   // A still up over something that matters: the view eases a little the other way.
   {
     const held = mine?.beam != null ? snap.wisps.find((w) => w.id === mine.beam) : null;

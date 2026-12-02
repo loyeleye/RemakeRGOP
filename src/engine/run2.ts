@@ -10,6 +10,7 @@
 
 import { BOT_CHILD, type BotStyle } from "./bot.js";
 import { CREW, type CampLine } from "./camp.js";
+import { RUN2_IN, RUN2_YARD } from "./run2-scene.js";
 
 const D = (who: string, text: string): CampLine => ({ who, text });
 
@@ -27,6 +28,13 @@ export const RUN2 = {
   crew: { ...BOT_CHILD, sloppiness: 0.3, earlyRelease: 0.3, poorSpot: 0.5, wrongWisp: 0.4, wait: [6, 14] } as BotStyle,
   /** Past warm they bring lights to where he can finish them, doing nothing on this share of ticks (gameplay thread's). */
   dawdle: 0.4,
+  /**
+   * 1 (now): before the run he comes in at the north gate with the crew and is walked to his place on the rim, where his
+   * thought plays and the run starts as below (the maps thread's part2-story-spots, plan 5; engine/run2-scene.ts, its dials
+   * at `in`). 0: the run starts at once with everyone in place, as before.
+   */
+  walkIn: 1,
+  in: RUN2_IN,
   /** Where everyone starts (the maps thread's run2 people; Rook on the yard's north rim, the gameplay thread's move, 30 Nov). The lantern man is its "weigher". The boy is not on the board. */
   rook: [0, -4] as const,
   people: [
@@ -58,6 +66,14 @@ export const RUN2 = {
      * (build: most of the 8.5 s phrase). 1: the old cage ending below, kept behind the switch.
      */
     cage: 0,
+    /**
+     * 1 (now), with `cage` 0: after the cheer the offspring comes over the west wall, the crew strike its back, Outrider throws
+     * Lumi's lantern into the dark, it smashes the west cart going after it, and Solenne walks in while the crew run and hide,
+     * all on this board (plan 5 again; engine/run2-scene.ts, its dials at `yard`), and stills yard 15, 17 and 18 show over the
+     * map at their moments instead of on the card after. 0: it ends on the cheer as before, and the card keeps its stills.
+     */
+    scene: 1,
+    yard: RUN2_YARD,
     cheerSec: 7,
     stride: 1.3,
     linesAfterSteps: 2,

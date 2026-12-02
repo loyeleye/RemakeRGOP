@@ -147,7 +147,8 @@ let run2: (Player & { loop?: Voice | null; part?: number; next?: number; ended?:
 /** Each tick of run 2: the work song, a fuller loop at each step from the next 4-bar line; at full its last phrase. With no run, it fades. */
 export function run2Music(r: Run2 | undefined) {
   const o = audioOut();
-  if (!r || !o) {
+  // The walk in before the run (RUN2.walkIn): the work has not begun, so no work song yet.
+  if (!r || r.scene?.in || !o) {
     run2?.silence(0.3);
     run2 = null;
     return;

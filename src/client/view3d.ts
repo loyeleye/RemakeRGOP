@@ -23,6 +23,7 @@ import { RESCUE_LOOK, RescueFx, type VillagerRig } from "./rescue-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { dressYard } from "./yard-dress.js";
 import { CampFx, Run2Fx, dressCamp, dressDayPoles } from "./camp-dress.js";
+import { Run2SceneFx } from "./run2-scene.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
@@ -3590,9 +3591,12 @@ export class World {
   private campFx: CampFx | null = null;
   private run2Fx: Run2Fx | null = null;
   private run2Yard: THREE.Group | null = null;
+  /** Run 2's ending on its board (run2-scene.ts): the offspring over the wall, the lantern thrown, the west cart smashed. */
+  private run2SceneFx: Run2SceneFx | null = null;
   private stepCamp(st: DrawState, time: number) {
     const r = st.run2;
     if (!r && this.run2Fx) (this.run2Fx.dispose(), (this.run2Fx = null));
+    if (!r?.scene?.end && this.run2SceneFx) (this.run2SceneFx.dispose(), (this.run2SceneFx = null));
     const c = st.camp ?? (r && { taps: [], shades: [] });
     if (!c) {
       if (this.campFx) {
@@ -3631,6 +3635,7 @@ export class World {
         this.scene.add(this.run2Fx.all);
       }
       this.run2Fx.step({ r, time, half, tickMs: 600 });
+      if (r.scene?.end) (this.run2SceneFx ??= new Run2SceneFx(glowSprite, this.run2Yard, this.scene)).step({ s: r.scene.end, t: st.t, time, half, at: (id) => this.players.get(id)?.root.position, anim: (id) => this.players.get(id)?.body?.userData.anim });
     }
   }
 
@@ -5008,6 +5013,8 @@ export class World {
       this.reach.visible = false;
       this.walkMark.visible = false;
     }
+    // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
+    if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
 
     this.composer.render();
   }

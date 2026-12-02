@@ -1,0 +1,434 @@
+// Arc 1 Part 2, run 2's two scenes on its board (engine/run2-scene.ts has the plan, the spots and the dials): the walk
+// in before the run, and the offspring's coming after it. Both are run by the room (server/run2.ts), a tick at a time:
+// these classes only say who goes where and what the page is shown. Run 2 itself is untouched: the walk in is played on
+// a board of its own with no lights out, and the run then starts as it always has; Solenne and the boy are never in
+// the run's roster, and come onto the board as two walkers of the scene's own.
+
+import { cheb, pt, type Board, type Pt } from "../engine/board.js";
+import { CREW } from "../engine/camp.js";
+import type { Game, GameSnapshot } from "../engine/game.js";
+import { OFFSPRING } from "../engine/offspring.js";
+import type { PanelsId } from "../engine/panels.js";
+import type { StoryLine } from "../engine/protocol.js";
+import { RUN2 } from "../engine/run2.js";
+import { run3Starts, type Run2SceneView, type YardBeat } from "../engine/run2-scene.js";
+
+const ROOK_ID = 1;
+/** Solenne and the boy, past the crew's ids. Nobody has told him the boy's name: his tag is the crew's "The boy". */
+export const YARD_SOLENNE = { id: 7, name: "Solenne" }, YARD_BOY = { id: 8, name: CREW.boy };
+
+type Spot = readonly [number, number];
+type Ids = Record<string, number>;
+const sign = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);
+const rad = (deg: number) => (deg * Math.PI) / 180;
+/** The tile a spot is on (the plan's spots are not all whole tiles). */
+export const yardTile = (s: Spot): [number, number] => [Math.round(s[0]), Math.round(s[1])];
+
+// ------------------------------------------------------------------ the walk in
+
+/** Before the run: the crew walk to their places, the player walks him, and on his place his thought plays. `tick()` is true when the run should start. */
+export class YardWalkIn {
+  private k = 0;
+  /** The scene tick his thought showed, or -1. */
+  private said = -1;
+  /** The room has him: the player's taps do nothing from here. */
+  locked = false;
+  /** A line to send (the room takes it). */
+  line: StoryLine | null = null;
+
+  constructor(
+    private game: Game,
+    private beatMs: number,
+    private ids: Ids,
+    private auto: boolean,
+  ) {
+    const I = RUN2.in;
+    const put = (id: number, at: Spot, run: boolean) => {
+      const p = this.player(id);
+      p.pos = p.prev = this.tile(at);
+      p.run = run;
+    };
+    put(ROOK_ID, I.rook, this.player(ROOK_ID).run);
+    for (const p of RUN2.people) {
+      put(this.ids[p.key]!, I.crew[p.key], !!I.crewRun);
+      game.command(this.ids[p.key]!, { action: { kind: "walk", to: this.tile(p.at) } });
+    }
+  }
+
+  private tile(at: Spot): Pt {
+    const c = this.game.board.center, t = yardTile(at);
+    return pt(c.x + t[0], c.y + t[1]);
+  }
+  private player(id: number) {
+    return this.game.players.find((p) => p.id === id)!;
+  }
+  private secs(ticks: number) {
+    return (ticks * this.beatMs) / 1000;
+  }
+
+  /** His place on the rim, as a board tile (the ring on the ground until he is on it). */
+  get place() {
+    return this.tile(RUN2.rook);
+  }
+  get ring() {
+    return this.said < 0 ? this.place : null;
+  }
+
+  tick(): boolean {
+    const I = RUN2.in, g = this.game, rook = this.player(ROOK_ID), spot = this.place;
+    this.k++;
+    if (this.said < 0) {
+      if (cheb(rook.pos, spot) === 0) {
+        // On his place: the thought (the story thread's draft, so marked; silent unless `aloud`).
+        this.said = this.k;
+        this.locked = true;
+        g.command(ROOK_ID, { action: { kind: "idle" } });
+        this.line = { who: "Rook", text: I.thought, player: ROOK_ID, thought: true, draft: true, ...(I.aloud ? { aloud: true } : { quiet: true }) };
+      } else if (this.locked || this.auto || cheb(rook.pos, spot) <= I.reach || this.secs(this.k) >= I.mostSec) {
+        // Near enough, or he has stood about too long: the room walks him the rest of the way.
+        this.locked = true;
+        g.command(ROOK_ID, { action: { kind: "walk", to: spot } });
+      }
+      return false;
+    }
+    const since = this.secs(this.k - this.said);
+    const set = RUN2.people.every((p) => cheb(this.player(this.ids[p.key]!).pos, this.tile(p.at)) === 0);
+    return since >= I.thoughtSec && (set || since >= I.waitSec);
+  }
+
+  view(): NonNullable<Run2SceneView["in"]> {
+    return this.said >= 0 ? { said: this.said } : {};
+  }
+}
+
+// ------------------------------------------------------------------ the ending
+
+/**
+ * The tiles a walker crosses on a path of spots, the first included, in the yard's frame: from each spot to the next the
+ * board's own way (a tile a step, round its corners). A spot that is off the board is stepped to straight, as the crow
+ * flies, so the tests can say so.
+ */
+export function yardSteps(board: Board, path: readonly Spot[]): [number, number][] {
+  const c = board.center, out: [number, number][] = [yardTile(path[0]!)];
+  for (const spot of path.slice(1)) {
+    const [fx, fy] = out.at(-1)!, [tx, ty] = yardTile(spot);
+    const way = board.walkPath(pt(c.x + fx, c.y + fy), pt(c.x + tx, c.y + ty));
+    if (way.length && way.at(-1)!.x === c.x + tx && way.at(-1)!.y === c.y + ty) out.push(...way.map((p) => [p.x - c.x, p.y - c.y] as [number, number]));
+    else for (let x = fx, y = fy; x !== tx || y !== ty; ) out.push([(x += sign(tx - x)), (y += sign(ty - y))]);
+  }
+  return out;
+}
+
+/** One of the scene's own walkers (Solenne, the boy): a tile a tick along a path of spots (yardSteps). */
+class Walker {
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+  private steps: [number, number][];
+  constructor(
+    readonly who: { id: number; name: string },
+    board: Board,
+    path: readonly Spot[],
+    /** Ticks before the first step, and before they are on the board at all. */
+    private wait: number,
+  ) {
+    this.steps = yardSteps(board, path);
+    [this.x, this.y] = this.steps.shift()!;
+    this.px = this.x;
+    this.py = this.y;
+  }
+  get in() {
+    return this.wait <= 0;
+  }
+  /** Tiles left to walk. */
+  get left() {
+    return this.steps.length;
+  }
+  step() {
+    this.px = this.x;
+    this.py = this.y;
+    if (this.wait > 0) return void this.wait--;
+    const to = this.steps.shift();
+    if (to) [this.x, this.y] = to;
+  }
+}
+
+/**
+ * After the sixteenth bank and the cheer (RUN2.end.scene): the beats in the plan's order. The room calls `tick()` once
+ * a tick before the game steps, puts up `panel` when one is set, and is done when `done` is. All of it in the yard's own
+ * frame (tiles from the brazier) until `view()`, which gives board tiles.
+ */
+export class YardEnding {
+  beat: YardBeat = "over";
+  /** Scene ticks so far (the stills' pauses are not counted), and the one this beat began on. */
+  private k = 0;
+  private at = 0;
+  /** Scene ticks of the things that happen once. */
+  private m: { strike?: number; take?: number; run?: number; turn?: number; set?: number } = {};
+  private it: { x: number; y: number; face: number; leap?: { from: Spot; to: Spot; t0: number; ticks: number } } | null = null;
+  private leg = 1;
+  private hits: { tick: number; x: number; y: number; by?: number }[] = [];
+  private lantern: { by?: number; fly?: { from: Spot; to: Spot; t0: number; ticks: number; up: number }; at?: Spot } | null = null;
+  private smash = -1;
+  private shove = -1;
+  private her: Walker | null = null;
+  private boy: Walker | null = null;
+  /** The crew's runs to their hiding places: each one's spots still to reach. */
+  private runs = new Map<number, [number, number][]>();
+  /** A still to put up now (the room takes it and clears this). */
+  panel: PanelsId | null = null;
+  done = false;
+  /** For tests: the scene tick each beat began on. */
+  readonly began: Partial<Record<YardBeat, number>> = { over: 0 };
+
+  constructor(
+    private game: Game,
+    private beatMs: number,
+    private ids: Ids,
+  ) {}
+
+  // ------------------------------------------------------------------ helpers
+
+  private T(sec: number) {
+    return Math.max(1, Math.round((sec * 1000) / this.beatMs));
+  }
+  private tile(at: Spot): Pt {
+    const c = this.game.board.center, t = yardTile(at);
+    return pt(c.x + t[0], c.y + t[1]);
+  }
+  private player(id: number) {
+    return this.game.players.find((p) => p.id === id)!;
+  }
+  private on(id: number, at: Spot) {
+    return cheb(this.player(id).pos, this.tile(at)) === 0;
+  }
+  private go(id: number, at: Spot, run: boolean) {
+    this.player(id).run = run;
+    if (!this.on(id, at)) this.game.command(id, { action: { kind: "walk", to: this.tile(at) } });
+  }
+  private next(beat: YardBeat) {
+    this.beat = beat;
+    this.at = this.k + 1;
+    this.began[beat] = this.at;
+  }
+  /** It turns toward `to` (radians), as fast as it turns in the fight; true once it faces it. */
+  private turn(to: number) {
+    const it = this.it!, max = rad(OFFSPRING.it.turn);
+    let d = to - it.face;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    it.face += Math.max(-max, Math.min(max, d));
+    return Math.abs(d) <= max + 1e-9;
+  }
+
+  // ------------------------------------------------------------------ the beats
+
+  tick() {
+    if (this.done) return;
+    const Y = RUN2.end.yard, g = this.game, vt = g.tick + 1, since = this.k - this.at, R3 = run3Starts();
+    switch (this.beat) {
+      case "over": {
+        const O = Y.over, w = this.T(O.waitSec), l = this.T(O.leapSec), from = O.path[0]!, to = O.path.at(-1)!;
+        if (since === 0) {
+          // It shows past the wall. He goes to his mark; the three who pulled run for its back; Outrider comes to his side.
+          this.it = { x: from[0], y: from[1], face: rad(O.face) };
+          this.go(ROOK_ID, Y.rook, false);
+          Y.strike.who.forEach((key, i) => this.go(this.ids[key]!, Y.strike.spots[i]!, true));
+          this.go(this.ids.outrider!, Y.lantern.hip, true);
+        }
+        // Over the wall between the carts, and down inside it.
+        if (since === w) (this.it!.leap = { from, to, t0: vt - 1, ticks: l }), (this.it!.x = to[0]), (this.it!.y = to[1]);
+        if (since === w + l) {
+          delete this.it!.leap;
+          // Still yard 15, as it lands.
+          this.panel = "run2-over";
+          this.next("strike");
+        }
+        break;
+      }
+      case "strike": {
+        const S = Y.strike, it = this.it!;
+        // Its eye goes to the dark corner: its back is to the brazier, and to them.
+        const turned = this.turn(rad(S.turnTo));
+        const there = S.who.every((key, i) => this.on(this.ids[key]!, S.spots[i]!));
+        if (this.m.strike === undefined && turned && (there || since >= this.T(S.bySec))) this.m.strike = this.k;
+        if (this.m.strike !== undefined) {
+          const j = this.k - this.m.strike, ev = this.T(S.everySec);
+          if (j % ev === 0 && j / ev < S.hits) {
+            // A blow on the side of it that faces them. Nothing happens.
+            const dx = S.at[0] - it.x, dy = S.at[1] - it.y, d = Math.hypot(dx, dy) || 1, r = S.reach;
+            this.hits.push({ tick: vt, x: it.x + (dx / d) * r, y: it.y + (dy / d) * r + ((this.hits.length % 3) - 1) * 0.8, by: this.ids[S.who[this.hits.length % S.who.length]!] });
+          }
+          if (j >= (S.hits - 1) * ev + this.T(S.afterSec)) this.next("lantern");
+        }
+        break;
+      }
+      case "lantern": {
+        const N = Y.lantern, out = this.ids.outrider!;
+        if (this.m.take === undefined) {
+          // Outrider at his side takes it from his hip.
+          if ((this.on(out, N.hip) && this.on(ROOK_ID, Y.rook)) || since >= this.T(N.bySec)) (this.m.take = this.k), (this.lantern = { by: out });
+          break;
+        }
+        const j = this.k - this.m.take, held = this.T(N.heldSec), fl = this.T(N.throwSec);
+        // Still yard 17, the lantern in his hand.
+        if (j === held) this.panel = "run2-hip";
+        // The throw: an arc into the dark south-west corner.
+        if (j === held + 1) {
+          const p = this.player(out).pos, c = g.board.center, at = this.on(out, N.hip) ? N.hip : ([p.x - c.x, p.y - c.y] as const);
+          this.lantern = { fly: { from: at, to: R3.lantern, t0: vt - 1, ticks: fl, up: N.up } };
+        }
+        if (j === held + 1 + fl) {
+          // Down, where runs 3 and 4 have it. Still yard 18.
+          this.lantern = { at: R3.lantern };
+          this.panel = "run2-dark";
+          this.next("chase");
+        }
+        break;
+      }
+      case "chase": {
+        const C = Y.chase, it = this.it!;
+        if (since === 0) {
+          // She walks in at the north gate, the boy behind her.
+          this.her = new Walker(YARD_SOLENNE, g.board, Y.solenne.path, 0);
+          this.boy = new Walker(YARD_BOY, g.board, Y.solenne.boyPath, Math.max(0, Math.round(Y.solenne.boyBehind)));
+        }
+        // It turns to where the lantern went and goes after it, along the plan's path.
+        let left = C.speed;
+        while (left > 1e-9 && this.leg < C.path.length) {
+          const to = C.path[this.leg]!, dx = to[0] - it.x, dy = to[1] - it.y, d = Math.hypot(dx, dy);
+          if (d < 1e-6) {
+            this.leg++;
+            continue;
+          }
+          if (!this.turn(Math.atan2(dy, dx))) break;
+          const s = Math.min(left, d);
+          it.x += (dx / d) * s;
+          it.y += (dy / d) * s;
+          left -= s;
+          if (s >= d - 1e-9) this.leg++;
+        }
+        // At the gap: the west cart is smashed.
+        if (this.leg >= C.path.length) (this.smash = vt), this.next("solenne");
+        break;
+      }
+      case "solenne": {
+        const H = Y.hide, L = Y.lunge, it = this.it!, her = this.her!;
+        // The crew run east across the yard in front of her, and hide behind the east carts.
+        if (this.m.run === undefined && since >= this.T(H.runAfterSec)) {
+          this.m.run = this.k;
+          for (const side of [H.north, H.south])
+            side.who.forEach((key, i) => {
+              const id = this.ids[key]!, here = this.player(id).pos.x - g.board.center.x;
+              this.runs.set(id, [...side.path.slice(0, -1).map(yardTile).filter(([x]) => x > here + H.skip), yardTile(side.spots[i]!)]);
+            });
+        }
+        // It turns for her light.
+        if (this.m.turn === undefined && her.left <= L.early) this.m.turn = this.k;
+        if (this.m.turn === undefined) {
+          // Until then its eye is on the dark where the lantern lies.
+          this.turn(Math.atan2(R3.lantern[1] - it.y, R3.lantern[0] - it.x));
+          break;
+        }
+        const j = this.k - this.m.turn, tell = this.T(L.tellSec), lp = this.T(L.leapSec), sl = this.T(L.slideSec);
+        if (!L.on) {
+          this.turn(Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
+          if (j === 0) this.go(ROOK_ID, R3.rook, false);
+          if (her.left === 0) this.next("hold");
+          break;
+        }
+        if (j < tell) this.turn(Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
+        // It leaps at her.
+        if (j === tell) (it.leap = { from: [it.x, it.y], to: L.land, t0: vt - 1, ticks: lp }), (it.x = L.land[0]), (it.y = L.land[1]), (it.face = Math.atan2(R3.solenne[1] - L.land[1], R3.solenne[0] - L.land[0]));
+        // The corner is clear of it: he starts for where his lantern went, as far as where run 3 has him.
+        if (j === tell + Math.max(0, Math.round(L.rookAfter))) this.go(ROOK_ID, R3.rook, false);
+        // She shoves it as it lands, and it is back where run 3 starts it, facing her.
+        if (j >= tell + lp) {
+          if (j === tell + lp) delete it.leap, (this.shove = vt);
+          const n = j - (tell + lp) + 1;
+          it.x = L.land[0] + ((R3.it[0] - L.land[0]) * Math.min(n, sl)) / sl;
+          it.y = L.land[1] + ((R3.it[1] - L.land[1]) * Math.min(n, sl)) / sl;
+          if (n >= sl) this.next("hold");
+        }
+        break;
+      }
+      case "hold": {
+        // Everyone where run 3 starts them (or a few seconds' grace), a breath, and on.
+        const R = run3Starts(), set = this.her!.left === 0 && this.boy!.left === 0 && this.on(ROOK_ID, R.rook);
+        if (this.m.set === undefined && (set || since >= this.T(Y.graceSec))) this.m.set = this.k;
+        if (this.m.set !== undefined && this.k - this.m.set >= this.T(Y.endSec)) this.finish();
+        break;
+      }
+    }
+    this.people();
+    this.k++;
+    // Never stuck: past the scene's longest, on regardless.
+    if (!this.done && (this.k * this.beatMs) / 1000 >= Y.mostSec) this.finish();
+  }
+
+  private finish() {
+    this.beat = "done";
+    this.began.done = this.k;
+    this.done = true;
+  }
+
+  /** Her and the boy's steps, and the crew's runs from point to point. */
+  private people() {
+    this.her?.step();
+    this.boy?.step();
+    for (const [id, legs] of this.runs) {
+      while (legs[0] && this.on(id, legs[0])) legs.shift();
+      if (legs[0]) this.go(id, legs[0], true);
+    }
+  }
+
+  // ------------------------------------------------------------------ what the page is shown
+
+  private b(s: Spot) {
+    const c = this.game.board.center;
+    return { x: c.x + s[0], y: c.y + s[1] };
+  }
+
+  /** Solenne and the boy once they are in, as the snapshot's and the room's players (like `like`, one of the crew). */
+  figures(like: GameSnapshot["players"][number]): GameSnapshot["players"] {
+    return [this.her, this.boy]
+      .filter((w): w is Walker => !!w && w.in)
+      .map((w) => ({ ...like, id: w.who.id, name: w.who.name, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, run: false, beam: null, slipped: false, slid: false, walkTo: null }));
+  }
+  names() {
+    return [this.her, this.boy].filter((w): w is Walker => !!w && w.in).map((w) => w.who);
+  }
+
+  /** Who faces where while they stand: everyone watches it; Outrider is turned to him while he takes the lantern. */
+  looks(): { id: number; x: number; y: number }[] {
+    if (!this.it) return [];
+    const at = this.b([this.it.x, this.it.y]), rook = this.player(ROOK_ID).pos;
+    const taking = this.beat === "lantern" && !this.lantern?.fly;
+    const all = [ROOK_ID, ...Object.values(this.ids), ...this.names().map((w) => w.id)];
+    return all.map((id) => (taking && id === this.ids.outrider ? { id, x: rook.x, y: rook.y } : { id, ...at }));
+  }
+
+  view(): NonNullable<Run2SceneView["end"]> {
+    const Y = RUN2.end.yard, it = this.it, L = this.lantern, w = this.her, b = this.boy;
+    // The eye stays west until the cart has gone, then takes in the yard for her.
+    const wide = this.beat === "solenne" || this.beat === "hold" || this.beat === "done";
+    return {
+      tick: this.game.tick,
+      beat: this.beat,
+      ...(it ? { it: { ...this.b([it.x, it.y]), face: it.face, ...(it.leap ? { leap: { from: this.b(it.leap.from), to: this.b(it.leap.to), t0: it.leap.t0, ticks: it.leap.ticks } } : {}) } } : {}),
+      ...(this.hits.length ? { hits: this.hits.map((h) => ({ tick: h.tick, ...this.b([h.x, h.y]), ...(h.by !== undefined ? { by: h.by } : {}) })) } : {}),
+      ...(L ? { lantern: { ...(L.by !== undefined ? { by: L.by } : {}), ...(L.fly ? { fly: { from: this.b(L.fly.from), to: this.b(L.fly.to), t0: L.fly.t0, ticks: L.fly.ticks, up: L.fly.up } } : {}), ...(L.at ? { at: this.b(L.at) } : {}) } } : {}),
+      ...(this.smash >= 0 ? { smash: this.smash } : {}),
+      ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: Y.solenne.light, full: OFFSPRING.her.full } } : {}),
+      ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y } } : {}),
+      ...(this.shove >= 0 ? { shove: this.shove } : {}),
+      eye: { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
+    };
+  }
+
+  /** For tests: where things are, in the yard's frame. */
+  get state() {
+    return { k: this.k, it: this.it, lantern: this.lantern, smash: this.smash, shove: this.shove, her: this.her, boy: this.boy, hits: this.hits };
+  }
+}

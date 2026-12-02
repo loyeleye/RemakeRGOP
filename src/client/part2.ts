@@ -9,6 +9,7 @@
 // pieces, so the saved place moves on to run 4 by itself. His place is kept in this browser.
 
 import { OFFSPRING } from "../engine/offspring.js";
+import { RUN2 } from "../engine/run2.js";
 import type { Held, Piece } from "./part1.js";
 import type { FbSound } from "./fb-sfx.js";
 
@@ -254,14 +255,19 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
+    // With run 2's ending on its board (RUN2.end.scene, engine/run2-scene.ts) these three show over the map at their moments
+    // (engine/panels.ts "run2-over", "run2-hip", "run2-dark"), so this piece has none left and the page goes straight on.
+    get pictures() {
+      return RUN2.end.scene && !RUN2.end.cage ? [] : this.stills;
+    },
+    stills: [
       // Yard 15, 17 and 18 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). D6 (run 2 already ends on the cheer), yard 14 and 16 go to the map;
       // den E2 is retired.
       { slot: "part2-yard-15-v1", hold: 3 },
       { slot: "part2-yard-17-v1", hold: 2.5 },
       { slot: "part2-yard-18-v1", hold: 3.5 },
     ],
-  },
+  } as Held & { stills: Held["pictures"] },
   // The road (story/part2-yard-brief.md step 14 and its 30 Nov note): one picture, marked good by Ladi (30 Nov, the cutscene
   // thread's part2-yard-road-v1). No line, no music.
   "1-2d": {
@@ -287,13 +293,17 @@ export const HELD2: Record<string, Held> = {
       {
         slot: "part2-d1-v1",
         hold: 1.5,
-        lines: [
+        // With the walk in (RUN2.walkIn, engine/run2-scene.ts) his thought, the last of these, plays on the board, on his place at the rim, and not here as well.
+        get lines() {
+          return RUN2.walkIn ? this.all.slice(0, -1) : this.all;
+        },
+        all: [
           { who: ["Outrider"], text: "A week that's been cold. They come closer every night.", draft: true },
           { who: ["Outrider"], text: "One run, friend. You've the hands for it. Then you sleep warm.", draft: true },
           // The story thread's DRAFT thought (part2-lines-for-build.md, 29 Nov update), voiced (Ladi, 30 Nov); it moves to run 2's start once the yard board stages the ask.
           { who: ["Rook"], text: "That is a great deal of fire for six people.", draft: true },
         ],
-      },
+      } as Held["pictures"][number] & { all: NonNullable<Held["pictures"][number]["lines"]> },
       // D2 (the cook shutting the boy in the back cart) and D3 (the gate barred) retired: neither fits the brazier yard, and
       // Ladi (30 Nov, 10:48 PM): "there were some stills that should be retired still in the demo like them putting the boy
       // in a cage". The story thread had kept D3 for a camp at night; it is not shown here.

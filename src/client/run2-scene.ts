@@ -1,0 +1,254 @@
+// Run 2's ending on its board (engine/run2-scene.ts has the plan and the dials; server/run2-scene.ts runs it): what the
+// page draws that the board's own people do not. The offspring is the fight's own (offspring-dress.ts OffspringFx), fed a
+// small view made here from the scene's; with it come her light and the boy's as they walk in, and her shove's flash.
+// Drawn in code: Lumi's lantern, dark, in Outrider's hand, in the air and where it lies; the blows on its back, which do
+// nothing; the dust as the west cart goes. The smashed cart is run 3's own model, from the yard's pack. No light is made
+// here, so nothing lights the corner where the lantern lies. On a phone the eye is taken to where it happens.
+
+import * as THREE from "three";
+import { OFFSPRING } from "../engine/offspring.js";
+import type { StoryView } from "../engine/protocol.js";
+import { RUN2, RUN2_PIECES } from "../engine/run2.js";
+import type { Run2SceneView } from "../engine/run2-scene.js";
+import { dressed } from "./camp-dress.js";
+import { OffspringFx } from "./offspring-dress.js";
+import { playFightSound } from "./offspring-sfx.js";
+import type { Camera } from "./view3d.js";
+import { applyP2 } from "./wayside-debug.js";
+import { parsePacked, yardPackFile } from "./yard-dress.js";
+
+// Run 2's dials from the link, read as the page opens so the cards either side of the run (client/part2.ts) follow them too.
+if (typeof location !== "undefined") applyP2("2", RUN2);
+
+type End = NonNullable<Run2SceneView["end"]>;
+type Fight = NonNullable<StoryView["fight"]>;
+/** What a blow needs of a figure's animation (view3d's CastAnim). */
+type Swing = { has(move: string): boolean; hold(move: string, timeScale?: number, fade?: number): boolean; release(): void };
+
+/** How it looks: this thread's picks. */
+export const RUN2_SCENE_LOOK = {
+  /** Lumi's lantern, as the stills draw it: its size (tiles), its brass and its dark glass; how high it is carried, and how it lies. It gives no light. */
+  lantern: { w: 0.5, h: 0.76, metal: "#8f6e2e", glass: "#14213f", hand: 1.0, side: 0.4, lie: 0.26, spin: 9 },
+  /** A blow on its back: a pale spark, and gone (how long is RUN2.end.yard.fx, with the swing's and the dust's). */
+  hit: { color: "#e8e2d4", size: 1.6 },
+  /** The cart going: dust, a few puffs spreading and rising. */
+  dust: { color: "#6f675d", n: 6, size: 1.6, spread: 1.6, rise: 1.2 },
+  /** Far enough off the board that her light and the boy's are not seen before they come in. */
+  away: -400,
+};
+
+function darkLantern() {
+  const K = RUN2_SCENE_LOOK.lantern, g = new THREE.Group();
+  // Its own colours, whatever light is on it or none: it is seen where it lies in the dark, and lights nothing.
+  const metal = new THREE.MeshBasicMaterial({ color: K.metal });
+  const glass = new THREE.MeshBasicMaterial({ color: K.glass });
+  const box = (w: number, h: number, d: number, y: number, m: THREE.Material) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.y = y;
+    g.add(o);
+  };
+  box(K.w, K.h * 0.12, K.w, K.h * 0.06, metal);
+  box(K.w * 0.78, K.h * 0.62, K.w * 0.78, K.h * 0.43, glass);
+  box(K.w, K.h * 0.14, K.w, K.h * 0.81, metal);
+  box(K.w * 0.5, K.h * 0.1, K.w * 0.5, K.h * 0.93, metal);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(K.w * 0.3, K.w * 0.05, 6, 14), metal);
+  ring.position.y = K.h * 1.08;
+  g.add(ring);
+  return g;
+}
+
+export class Run2SceneFx {
+  readonly all = new THREE.Group();
+  private off: OffspringFx;
+  private lantern = darkLantern();
+  private sparks: { s: THREE.Sprite; at: number }[] = [];
+  private lastHit = -1;
+  private dust: { s: THREE.Sprite; at: number; dx: number; dz: number }[] = [];
+  /** The cart in the gap: the whole one (the yard's own piece), run 3's smashed one once it is in, and whether they have been changed over. */
+  private smashedSrc: THREE.Object3D | null = null;
+  private whole: THREE.Object3D | null = null;
+  private smashed: THREE.Object3D | null = null;
+  private smashSeen = -1;
+  /** The strikers mid-swing: their clip is let go when the swing is over. */
+  private swings: { a: Swing; at: number }[] = [];
+  /** For its sounds: the leap under way, and the blows heard. */
+  private leapT0 = -1;
+  private struck = false;
+
+  constructor(
+    private glow: (color: string, size: number, opacity?: number) => THREE.Sprite,
+    private yard: THREE.Object3D,
+    scene: THREE.Object3D,
+  ) {
+    this.off = new OffspringFx(glow);
+    this.off.all.visible = false;
+    this.all.add(this.off.all);
+    this.lantern.visible = false;
+    this.all.add(this.lantern);
+    scene.add(this.all);
+    yardPackFile()
+      .then((b64s) => (b64s["yard-wagon-smashed"] ? parsePacked(b64s["yard-wagon-smashed"]) : null))
+      .then((g) => (this.smashedSrc = g ? dressed(g.scene) : null))
+      .catch(() => {
+        /* missing: the whole cart stays */
+      });
+    // The fight's sounds, asked for now so they are in by the time it comes over the wall.
+    if (RUN2.end.yard.sounds) playFightSound("");
+  }
+
+  private sound(n: string) {
+    if (RUN2.end.yard.sounds) playFightSound(n);
+  }
+
+  step(o: { s: End; t: number; time: number; half: { w: number; h: number }; at: (id: number) => THREE.Vector3 | undefined; anim?: (id: number) => Swing | undefined }) {
+    const { s, time } = o, K = RUN2_SCENE_LOOK, t = Math.max(0, Math.min(1, o.t));
+    const wx = (x: number) => x + 0.5 - o.half.w, wz = (y: number) => y + 0.5 - o.half.h;
+    const lerp = (a: number, b: number) => a + (b - a) * t;
+
+    // The offspring, her light and the boy's: the fight's own drawing, from a view made of the scene's.
+    this.off.all.visible = !!s.it;
+    if (s.it) {
+      const her = s.her, boy = s.boy;
+      const f: Fight = {
+        run: 3,
+        part: "play",
+        tick: s.tick,
+        it: { x: s.it.x, y: s.it.y, face: s.it.face, after: null, inside: 0, held: false, wound: 0, ...(s.it.leap ? { leap: s.it.leap } : {}) },
+        her: {
+          x: her ? lerp(her.px, her.x) : K.away,
+          y: her ? lerp(her.py, her.y) : K.away,
+          light: her?.light ?? 0,
+          full: her?.full ?? OFFSPRING.her.full,
+          glow: her?.light ?? 0,
+          doing: "rest",
+          left: 0,
+          of: 0,
+          ...(s.shove !== undefined ? { flash: { kind: "shove" as const, tick: s.shove } } : {}),
+        },
+        fen: { x: boy ? lerp(boy.px, boy.x) : K.away, y: boy ? lerp(boy.py, boy.y) : K.away, light: OFFSPRING.light.fen3 },
+        banked: 0,
+        wisps: OFFSPRING.wisps.length,
+        asleep: [],
+        cycle: 0,
+        catches: 0,
+        down: 0,
+        pulling: 0,
+      };
+      this.off.step({ f, t: o.t, time, half: o.half, rook: null });
+      // Its sounds, the fight's own: its hop as it leaves the ground, its landing.
+      const lp = s.it.leap;
+      if (lp && lp.t0 !== this.leapT0) (this.leapT0 = lp.t0), this.sound("hop");
+      if (!lp && this.leapT0 >= 0) (this.leapT0 = -1), this.sound("land");
+    }
+
+    // The blows on its back: a spark each, and nothing more.
+    for (const h of s.hits ?? []) {
+      if (h.tick <= this.lastHit) continue;
+      this.lastHit = h.tick;
+      const sp = this.glow(K.hit.color, K.hit.size, 0.9);
+      sp.position.set(wx(h.x), 1.5, wz(h.y));
+      this.all.add(sp);
+      this.sparks.push({ s: sp, at: time });
+      if (!this.struck) (this.struck = true), this.sound("strike");
+      const sw = h.by !== undefined ? o.anim?.(h.by) : undefined;
+      if (sw?.has("push") && sw.hold("push")) this.swings.push({ a: sw, at: time });
+    }
+    this.swings = this.swings.filter((p) => (time - p.at < RUN2.end.yard.fx.swingSec ? true : (p.a.release(), false)));
+    this.sparks = this.sparks.filter((p) => {
+      const k = (time - p.at) / RUN2.end.yard.fx.hitSec;
+      if (k >= 1) return void (p.s.removeFromParent(), p.s.material.dispose()), false;
+      p.s.material.opacity = 0.9 * (1 - k);
+      p.s.scale.setScalar(K.hit.size * (0.6 + 0.8 * k));
+      return true;
+    });
+
+    // Lumi's lantern, dark: in his hand, through the air, and where it lies.
+    const L = s.lantern, lan = this.lantern, KL = K.lantern;
+    lan.visible = !!L;
+    if (L?.by !== undefined) {
+      const p = o.at(L.by);
+      if (p) lan.position.set(p.x + KL.side, KL.hand, p.z), lan.rotation.set(0, 0, 0);
+      else lan.visible = false;
+    } else if (L?.fly) {
+      const F = L.fly, k = Math.max(0, Math.min(1, (s.tick - 1 + t - F.t0) / F.ticks));
+      lan.position.set(wx(F.from.x + (F.to.x - F.from.x) * k), KL.hand * (1 - k) + KL.lie * k + Math.sin(Math.PI * k) * F.up, wz(F.from.y + (F.to.y - F.from.y) * k));
+      lan.rotation.set(k * KL.spin, 0, k * KL.spin * 0.6);
+    } else if (L?.at) {
+      lan.position.set(wx(L.at.x), KL.lie, wz(L.at.y));
+      lan.rotation.set(0, 0.6, Math.PI / 2);
+    }
+
+    // The west cart in the gap, smashed: the whole one out, run 3's in, and dust.
+    if (s.smash !== undefined && this.smashSeen < 0) {
+      this.smashSeen = time;
+      const C = RUN2.end.yard.chase;
+      for (let i = 0; i < K.dust.n; i++) {
+        const a = (i / K.dust.n) * Math.PI * 2, sp = this.glow(K.dust.color, K.dust.size, 0.6);
+        sp.position.set(C.cart[0] + 0.6, 0.7, C.cart[1]);
+        this.all.add(sp);
+        this.dust.push({ s: sp, at: time, dx: Math.cos(a), dz: Math.sin(a) });
+      }
+      this.sound("land");
+    }
+    if (this.smashSeen >= 0 && !this.smashed && this.smashedSrc) {
+      const C = RUN2.end.yard.chase;
+      this.whole = this.yard.children.find((ch) => Math.abs(ch.position.x - C.cart[0]) < 0.01 && Math.abs(ch.position.z - C.cart[1]) < 0.01) ?? null;
+      if (this.whole) this.whole.visible = false;
+      this.smashed = this.smashedSrc.clone();
+      this.smashed.position.set(C.smashed[0], 0, C.smashed[1]);
+      this.smashed.rotation.y = ((RUN2_PIECES.find((p) => p.at[0] === C.cart[0] && p.at[1] === C.cart[1])?.yaw ?? 90) * Math.PI) / 180;
+      this.yard.add(this.smashed);
+    }
+    this.dust = this.dust.filter((p) => {
+      const k = (time - p.at) / RUN2.end.yard.fx.dustSec;
+      if (k >= 1) return void (p.s.removeFromParent(), p.s.material.dispose()), false;
+      const C = RUN2.end.yard.chase;
+      p.s.position.set(C.cart[0] + 0.6 + p.dx * K.dust.spread * k, 0.7 + K.dust.rise * k, C.cart[1] + p.dz * K.dust.spread * k);
+      p.s.material.opacity = 0.6 * (1 - k);
+      p.s.scale.setScalar(K.dust.size * (0.7 + k));
+      return true;
+    });
+  }
+
+  dispose() {
+    // The cart whole again, for the next time the run is played on the same yard.
+    if (this.whole) this.whole.visible = true;
+    this.smashed?.removeFromParent();
+    for (const p of this.swings) p.a.release();
+    this.off.dispose();
+    for (const p of [...this.sparks, ...this.dust]) p.s.material.dispose();
+    this.all.removeFromParent();
+    this.lantern.traverse((m) => (m as THREE.Mesh).geometry?.dispose?.());
+  }
+}
+
+/** While it plays he is not the player's to move: the buttons that walk him and pull are put away, and are back after. */
+let hudOff = false;
+function hud(off: boolean) {
+  if (off === hudOff || typeof document === "undefined") return;
+  hudOff = off;
+  for (const id of ["stick", "run", "run2", "mode", "next", "staff"]) {
+    const el = document.getElementById(id);
+    if (el) el.style.visibility = off ? "hidden" : "";
+  }
+}
+
+/** While the scene plays on a phone, or zoomed in: the eye is taken off him to where it happens, and is as it was when it is over. */
+let eyeFrom: { scale: number; follow: boolean } | null = null;
+export function run2SceneEye(cam: Camera, s: End | undefined) {
+  hud(!!s);
+  if (!s || !s.eye.span) {
+    // Over: the view he had before it, so the next board opens as it would have.
+    if (eyeFrom) (cam.scale = eyeFrom.scale), (cam.follow = eyeFrom.follow), (eyeFrom = null);
+    return;
+  }
+  if (!eyeFrom) {
+    if (!(cam.compact || cam.zoomedIn) || cam.scale === 0) return;
+    eyeFrom = { scale: cam.scale, follow: cam.follow };
+    cam.follow = false;
+  }
+  const E = RUN2.end.yard.eye, want = Math.min(cam.scale, cam.w / s.eye.span);
+  cam.scale += (want - cam.scale) * E.ease;
+  cam.cx += (s.eye.x + 0.5 - cam.cx) * E.ease;
+  cam.cy += (s.eye.y + 0.5 - cam.cy) * E.ease;
+}

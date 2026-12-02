@@ -1,0 +1,138 @@
+// Arc 1 Part 2, run 2's two scenes on its own board (the maps thread's part2-story-spots, plan 5, "The yard", approved by
+// Ladi on 1 Dec: "Let the map drive the story and the stills supplement what the map cannot tell"). Before the run he
+// comes in at the north gate with the crew and is walked to his place on the cold brazier's north rim. After the
+// sixteenth bank and the cheer, the offspring comes over the west wall between the carts, the crew strike its back
+// and nothing happens, Outrider takes Lumi's lantern from his hip and throws it into the dark south-west corner, the
+// offspring goes after it and smashes the west cart in the gap, and Solenne walks in at the gate with the boy behind
+// her while the crew run east and hide behind the east carts. Every spot and path is the plan's (spots.json, board
+// "5-yard-run-2-start-and-end"), in the yard's own frame: x east, y south, from the brazier. Every timing and speed
+// is this thread's pick, a dial (?p2=in.<key>, ?p2=end.yard.<key>). No line but his one thought, the story
+// thread's draft; the ending has none ("Wordless shouts only", part2-demo-voice-list.md, section 8).
+
+import { OFFSPRING } from "./offspring.js";
+
+type Spot = [number, number];
+
+/** The walk in (RUN2.walkIn 1; dials at RUN2.in). */
+export const RUN2_IN = {
+  /** Where he comes in: the gateway (the plan's "in"), the crew a few steps ahead of him, Outrider nearest. */
+  rook: [1, -11] as Spot,
+  crew: { outrider: [0, -8] as Spot, lantern: [-2, -7] as Spot, gate: [2, -7] as Spot, lamp: [1, -7] as Spot, cook: [-1, -7] as Spot },
+  /**
+   * The plan's path, the gate court to the rim. Nobody is made to keep to it: it is checked against the board. Its first
+   * point is the plan's (1, -13) brought in a tile: on RUN2_ROWS as built the court's top row is y -12 (see BOARD_NOTE).
+   */
+  path: [[1, -12], [1, -9], [0, -5]] as Spot[],
+  /** Within this many tiles of his place the room walks him the last of the way, and the thought comes when he is on it. */
+  reach: 1,
+  /** His thought (the story thread's DRAFT, part2-stills-trim.md: "as a thought"): shown with the draft mark. */
+  thought: "That is a great deal of fire for six people.",
+  /** 0 (now): a silent bubble. 1: his voice says it, the clip that plays over the ask's picture today (Ladi, 30 Nov: Part 2's thoughts aloud). */
+  aloud: 0,
+  /** Seconds the thought is up before the run starts; and the most the start then waits for the crew to reach their places. */
+  thoughtSec: 2.4,
+  waitSec: 9,
+  /** Never stuck at the gate: after this many seconds the room walks him to his place itself. */
+  mostSec: 20,
+  /** 1: the crew run to their places; 0: they walk. */
+  crewRun: 0,
+};
+
+/** Run 2's ending on the board (RUN2.end.scene 1; dials at RUN2.end.yard). Seconds become whole ticks, at least one. */
+export const RUN2_YARD = {
+  /** Where he stands while it happens: a tile west of his run 2 place, so Outrider at the plan's "hip" spot is at his side (this thread's pick; the plan gives no spot for him). */
+  rook: [-1, -4] as Spot,
+  /** 1. Over the west wall between the carts (the plan's "offspring-in"): it shows past the wall for `waitSec`, then is over in `leapSec`, facing the way it came. */
+  over: { path: [[-16, -1], [-12.5, -1], [-9, -1]] as Spot[], waitSec: 1.2, leapSec: 1.8, face: 0 },
+  /**
+   * 2. The crew strike its back from the brazier side (the plan's "strike"), and nothing happens. It turns to `turnTo`
+   * (degrees, 0 east, 90 south: the dark corner) so the side to the brazier is its back by the fight's own rule
+   * (OFFSPRING.wound.behind). The three who pulled run to `spots`; they strike once it has turned and all are there, or `bySec` after it
+   * lands; `hits` blows, `everySec` apart, each `reach` tiles from its middle on the side they are on, then `afterSec` of nothing.
+   */
+  strike: { at: [-6.5, -1] as Spot, reach: 0.9, who: ["lantern", "gate", "lamp"], spots: [[-6, -2], [-6, -1], [-6, 0]] as Spot[], turnTo: 135, bySec: 1.8, hits: 3, everySec: 0.6, afterSec: 0.6 },
+  /**
+   * 3. Outrider at his side (the plan's "hip") takes the lantern, once both are in place or `bySec` after the last blow;
+   * `heldSec` in his hand, then the throw (the plan's "throw" arc): `throwSec` in the air, `up` tiles high at the top,
+   * down where runs 3 and 4 have it (OFFSPRING.after.lantern). It gives no light, and nothing here lights that corner.
+   */
+  lantern: { hip: [-2, -3.4] as Spot, bySec: 2.4, heldSec: 0.6, throwSec: 1.8, up: 5 },
+  /** 4. It goes after the lantern (the plan's "breach"): `speed` tiles a tick along the path, and at its end the west cart in the gap is smashed: the cart at `cart` becomes run 3's, at `smashed`. */
+  chase: { path: [[-9, -1], [-11, 3], [-12, 4]] as Spot[], speed: 1.5, cart: [-13, 4] as Spot, smashed: [-13.35, 4] as Spot },
+  /**
+   * 5. Solenne in at the north gate to her run 3 start (the plan's "solenne"), from when it sets off after the lantern;
+   * the boy `boyBehind` ticks behind her to his. Both paths start a tile in from the plan's (1, -13): see BOARD_NOTE. `light`: her light as she walks (of OFFSPRING.her.full).
+   */
+  solenne: { path: [[1, -12], [1, -9], [6, -5], [10, -1]] as Spot[], boyPath: [[1, -12], [1, -9], [6, -5], [10, -2], [12, 0]] as Spot[], boyBehind: 1, light: 8 },
+  /**
+   * The crew run east in front of her and hide (the plan's "hide-n" and "hide-s"), from `runAfterSec` after the cart is
+   * smashed: two behind the north-east cart, three behind the south-east cart, running round the brazier's south side,
+   * each from the first point of the path that is more than `skip` tiles east of where they stand. They stay, watching it.
+   * The south path's second point is the plan's (0, 3) a tile south: see BOARD_NOTE.
+   */
+  hide: {
+    runAfterSec: 0.6,
+    skip: 2,
+    north: { path: [[-4, -2], [2, -5], [7, -6.5], [10.6, -7.2]] as Spot[], who: ["outrider", "gate"], spots: [[11, -7], [10, -8]] as Spot[] },
+    south: { path: [[-5, 1], [0, 4], [6, 4.5], [10.6, 6.4]] as Spot[], who: ["lantern", "lamp", "cook"], spots: [[11, 6], [10, 7], [11, 7]] as Spot[] },
+  },
+  /**
+   * It turns for her light once she has `early` tiles or fewer left to walk. `on` 1: after `tellSec` it leaps at her in
+   * `leapSec`, landing at `land`, she shoves it, and it is back at run 3's start (OFFSPRING.start) in `slideSec`, facing
+   * her: the plan's "she shoves it to (6, -1): run 3 starts as built". 0: it only turns. `rookAfter`: ticks after it
+   * leaves the corner before he starts for where run 3 has him (OFFSPRING.rook), toward where his lantern went.
+   */
+  lunge: { on: 1, early: 4, tellSec: 1.2, leapSec: 1.8, land: [7.5, -1] as Spot, slideSec: 0.6, rookAfter: 1 },
+  /** Seconds the last picture holds once everyone is where run 3 starts them (or `graceSec` after the shove, if somebody is held up), before the next piece; and the most the whole scene takes, stills apart. */
+  endSec: 0.6,
+  graceSec: 4,
+  mostSec: 30,
+  /** The three stills over the paused map (engine/panels.ts): seconds each holds, and their fade. */
+  stills: { over: 1.5, hip: 1.3, dark: 1.6, fade: 0.25 },
+  /** Where the eye goes on a phone or zoomed in (tiles from the brazier, and how many tiles across the view shows): until the lantern lands, then for the rest. */
+  eye: { west: [-6, 0] as Spot, westSpan: 18, yard: [0, -1] as Spot, yardSpan: 27, ease: 0.06 },
+  /** 1: the fight's own sounds for the same things (its hop, its landing, a strike on its back), each once. 0: none. */
+  sounds: 1,
+  /** How long the page's own marks last (seconds): the spark of a blow, the striker's swing (his push clip, where his figure has one), the dust as the cart goes. */
+  fx: { hitSec: 0.45, swingSec: 0.5, dustSec: 1.1 },
+};
+
+/**
+ * RUN2_ROWS as built against the plan (the board is not changed here). Its rows are drawn with the brazier on row 19,
+ * but a board's middle is its centre row, 17 of the 34, and everything in run 2 is placed from the middle. So the ground
+ * that can be walked lies two tiles south of the frame the plan, the pieces and run 3 share: the court is y -12 to -10 and
+ * the gateway (1, -9), and the brazier is solid from y -1 to 3. Two of the plan's points are therefore off the board and
+ * are moved by one tile: the entry paths' first point (1, -13) to (1, -12), and "hide-s"'s (0, 3) to (0, 4).
+ */
+export const BOARD_NOTE = { moved: [{ plan: [1, -13], now: [1, -12] }, { plan: [0, 3], now: [0, 4] }] } as const;
+
+/** Where the scene's people are when run 3 starts (run 3's own places: the scene ends on these, whatever the plan's spots say). */
+export const run3Starts = () => ({ rook: OFFSPRING.rook, solenne: OFFSPRING.solenne, boy: OFFSPRING.fen, it: OFFSPRING.start, lantern: OFFSPRING.after.lantern });
+
+export type YardBeat = "cheer" | "over" | "strike" | "lantern" | "chase" | "solenne" | "hold" | "done";
+
+/** What the page is told of the two scenes (StoryView.run2.scene). Board tiles throughout, as the rest of the view. */
+export interface Run2SceneView {
+  /** The walk in is under way: no lights are out and the work has not begun. `said`: the tick his thought showed. */
+  in?: { said?: number };
+  /** The ending, from the sixteenth bank. */
+  end?: {
+    tick: number;
+    beat: YardBeat;
+    /** The offspring, once it shows: as StoryView.fight.it has it (a leap arcs it through the air). */
+    it?: { x: number; y: number; face: number; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } };
+    /** Blows on its back that do nothing: the tick of each and where it lands. */
+    hits?: { tick: number; x: number; y: number; by?: number }[];
+    /** Lumi's lantern: in somebody's hand (their id), in the air, or lying where it came down. It is dark throughout. */
+    lantern?: { by?: number; fly?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; up: number }; at?: { x: number; y: number } };
+    /** The tick the west cart in the gap was smashed. */
+    smash?: number;
+    /** Solenne and the boy once they are in: their ids, where each is and was a tick ago, and her light. */
+    her?: { id: number; x: number; y: number; px: number; py: number; light: number; full: number };
+    boy?: { id: number; x: number; y: number; px: number; py: number };
+    /** The tick she shoved it. */
+    shove?: number;
+    /** Where the eye goes when the whole yard is not in view, and how many tiles across to show. */
+    eye: { x: number; y: number; span: number };
+  };
+}
