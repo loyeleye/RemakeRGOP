@@ -1,4 +1,4 @@
-# First flashback, lines take E, third pass (story thread, 1 Dec 2026, 6:05 PM PT, DRAFT)
+# First flashback, lines take E, fourth pass (story thread, 1 Dec 2026, 6:10 PM PT, DRAFT)
 
 Ladi, 5:27 PM: "Okay let's try the flashback lines again with your suggestions and with this character bible".
 Every line is [D] except "Here!" [L, FINAL]. Nothing here approves a voice take, a render or Spark.
@@ -38,7 +38,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f2 | Third friend | "Now I've got to walk home in wet shoes." | Aggrieved |
 | fb1-f2 | Hesta | "So get in! Race you to the far side!" | She is already swimming |
 | fb1-f3 | Hesta | "If they call it this year, I'm going below. They'd have to tie me to the island." | Both girls humming; she breaks off to say it, eyes on nothing |
-| fb1-f3 | The friend | "Careful, that one's still hot from..." | From behind, quick, cut off. Her only line [L: one, cut off, at the lamps] |
+| fb1-f3 | The friend | "Careful, that one's still hot from..." | From behind, quick, cut off |
 | fb1-f3 | Hesta | "Ow!" | The friend takes the lamp from her and picks the tune back up; Hesta hums along, louder |
 | fb1-f5 | The caller | "Dawn goes below before the new moon! Three of this year's trainees go with them!" | Called out over the crowd |
 | fb1-f5 | A woman beside her | "Your sister will be going, then." | Kindly |
@@ -63,19 +63,22 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f7 | Hesta | "I'll be fine!" | Still packing |
 | fb1-f7 | The sister | "You stay where I can see you." | |
 | fb1-f7 | Hesta | "Right beside you, the whole way down." | Meaning it |
-| fb1-f7 | The sister | "Put the coat on top where you can reach it. We're called before light." | Back to the job. The friend is in the foreground and nobody speaks to her |
+| fb1-f7 | Hesta | "Trim my lamps while I'm gone? Badly, so they miss me!" | Over her shoulder, to the friend in the foreground [L, 5:59 PM: the friend answers] |
+| fb1-f7 | The friend | "Badly. All right." | From behind, easy, a smile in it. No more than that |
+| fb1-f7 | The sister | "Put the coat on top where you can reach it. We're called before light." | Back to the job |
 | fb1-f8 | The officer / Brin | "Brin." / "Here." | Plain |
 | fb1-f8 | The officer / Odile | "Odile." / "Here." | Plain |
 | fb1-f9 | The officer | "Hesta." | The last name |
 | fb1-f9 | Hesta | "Here!" [L, FINAL] | Too loud for a roll call; hard cut to black |
 
-## Scene check (lanternfall-lines), 40 lines (the current list has 46)
+## Scene check (lanternfall-lines), 42 lines (the current list has 46)
 - Strong kicker 1: "It's deep! Probably!" (hers, the scene's one). Saying 1: the sister's "second pull", which now
   answers her own "Then you pull the second." from the collar scene. Three beats 1: "At the front! ... Where do I
   put my name?" Negated tail 1: "I'm not allowed."
-- Comebacks 2: "By a whole arm!" and "I know."
+- Comebacks 2: "By a whole arm!" and "I know." Mild kicker 1: "Badly, so they miss me!" The friend's "Badly. All
+  right." gives way to the joke; it does not top it.
 - No "stop", "enough" or "dear". Her name is first heard at "Hesta." Nobody judges her. The friend has one line and
-  is never spoken to.
+  has two lines: one cut off at the lamps, one small answer at night [L].
 - Board numbers: Brin is Trainee Three and Odile is Trainee Six [D, mine]; N1 and N4 are only the cast's labels.
 
 ## Two cold critics read the first pass (Sonnet; one saw only the lines, one had the bible)
@@ -131,9 +134,15 @@ The second pass is `workflow/flashback1-take-e2-blind.md`. Marks: blind reader 6
 - Rejected: "Hold still." as a near "stop"; "Look for the one sitting on her hands." as a comeback.
 
 ## For Ladi to judge
-1. RULED [L, card, 1 Dec 5:51 PM]: "One, cut off, at the lamps". The friend has one line in the whole flashback.
-   The pick is the count and the place; the wording "Mind the glass, it's still hot from..." is still [D].
+1. RULED [L]: the friend has two lines. The card pick at 5:51 PM was "One, cut off, at the lamps"; at 5:59 PM, after
+   the second read, Ladi said "Maybe just let the friend answer in that scene instead", so Hesta's lamp joke is back
+   and the friend answers it. Both wordings are [D]. A warmer answer I did not use because it leans toward her
+   being left behind: "They'll miss you anyway."
 2. Her one nervous line, "What if I miss the first one?": right for her, or not Korra.
 3. "Down there nothing gives you a second pull.": keep it now that the collar scene sets it up, or make it plainer.
 4. The caller no longer says why Dawn is going below.
 5. The elders' two lines: keep, cut, or give them more.
+
+## Fourth pass, 1 Dec 6:10 PM
+[L, 5:59 PM] "Maybe just let the friend answer in that scene instead". Hesta's "Trim my lamps while I'm gone? Badly,
+so they miss me!" is back, and the friend answers "Badly. All right." This pass has not been read cold.

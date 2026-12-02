@@ -218,15 +218,16 @@ brainstorm]. Powerless; not a trainee [L].
 **2. Visual anchors** [Cast]. Tall Filipina girl of sixteen, long straight black hair tied low, a calm ordinary
 face with a closed mouth. A stone-grey wrap tunic and dark brown skirt; no cream, yellow, orange, rust, olive or
 blue. Seen from behind at the lamps; in three-quarter profile outside the hall [L].
-**3. Voice.** Practical, few words. One line in the whole first flashback, cut off, at the lamps [L, card, 1 Dec
-5:51 PM: "One, cut off, at the lamps"]; its wording is still a draft. Must not sound
+**3. Voice.** Practical, few words. Two lines in the first flashback [L]: one cut off, at the lamps (card, 1 Dec
+5:51 PM), and one small answer to Hesta at night ("Maybe just let the friend answer in that scene instead",
+5:59 PM). Both wordings are still drafts. Must not sound
 like the adult, so her shape is the adult's opposite [D]: an unfinished sentence, cut off, and she answers by
-doing something. She never gets the last word and never gives an order. Never shares a voice with grown Solenne,
+doing something. She never gets the last word and never gives an order; when she answers a joke she gives way to it. Never shares a voice with grown Solenne,
 placeholders included [L]. Model [OPEN]. No approved lines.
 **4. Stakes.** Equals with Hesta at the lamps. Nothing more is shown.
 **5. Forbids.** Never spotlighted, never vulnerable, never shown left behind [L]. In practice [D, from two cold
-reads]: nobody speaks to her, and nothing she is asked goes unanswered on screen; either one makes a reader
-take her for a plant.
+reads, then Ladi 5:59 PM]: if someone speaks to her she answers, briefly and easily. A question to her left
+hanging made a cold reader take her for a plant.
 
 ## Fen, 13
 **1. Identity and role**

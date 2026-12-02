@@ -265,3 +265,7 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
   Take E written (flashback1-lines-take-e.md), read by two cold critics, fixed, sent.
 - 5:51 PM [L, card]: the friend gets "One, cut off, at the lamps" in the first flashback. Count and place ruled;
   wording still [D]. The rest of take E is unjudged.
+- 5:51 PM [L]: "Read it cold again". Second read: 6.5 and 6 out of 10; findings in flashback1-lines-take-e.md.
+- 5:59 PM [L]: "Maybe just let the friend answer in that scene instead". The friend now has two lines in the first
+  flashback (this replaces the 5:51 PM card pick of one). Hesta's lamp joke is back; the friend answers "Badly. All
+  right." [D wording].
