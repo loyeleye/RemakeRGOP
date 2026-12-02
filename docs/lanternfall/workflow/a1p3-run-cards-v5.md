@@ -230,7 +230,9 @@ on its hook.
 - Numbers for the bots: the breach about 30 tiles of streets from the far braziers; drain and gutter times so that
   two lures and two or three feeds fit with little to spare.
 - Stills: one strip for run 6's two stills (G21).
-- After: the walk. He carries a child to a door that opens a crack. Solenne walks through and keeps walking.
+- After: the walk [S]. He comes back in through the breach, so the walk starts there and goes into the dark quarter,
+  with the lift's light already climbing. He carries a child to a door that opens a crack. Solenne walks through and
+  keeps walking.
 
 ## What changed from v4
 | v4 | v5 | Why |
