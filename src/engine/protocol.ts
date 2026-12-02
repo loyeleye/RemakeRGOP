@@ -322,7 +322,8 @@ export interface StoryView {
     /** What the two at the fire are doing, for their clips (sit; run 6's stand, sunpull, glove, stare, reach), and her one pull over the water: the light she has, while it flies. */
     acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number; all?: number[] };
     /** Run 5: Fen's pot, set before him as he faces this tile (the brazier's): 0 cold, 1 steaming, 2 bubbling. */
-    pot?: { x: number; y: number; state: 0 | 1 | 2 };
+    /** `fuel`: the banks so far as a share of the run's (the plume grows with it). */
+    pot?: { x: number; y: number; state: 0 | 1 | 2; fuel: number };
     /** Run 6, v5: her warning (the camera nudges to her), the tell (tick), the hide, the tears in its back of `of`, the last tear (where), its bolt, and her holding its eye (the round lost). */
     v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number }; /** Its leap (RUN6.leap): gathering, the tick it goes after `of` ticks of tell; and the leap under way. */ gather?: { go: number; of: number }; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } } };
   /**

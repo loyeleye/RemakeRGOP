@@ -1637,7 +1637,7 @@ export class WaysideRoom {
       ...(this.carry !== null ? { carry: this.carry } : {}),
       ...(this.saved >= 0 ? { saved: this.saved } : {}),
       acts: this.acts(),
-      ...(this.run === 5 ? { pot: { x: c.x, y: c.y, state: (g.scores[0]! >= Math.ceil(RUN5.banks * RUN5.pot.bubbleShare) ? 2 : g.scores[0]! >= RUN5.pot.steam ? 1 : 0) as 0 | 1 | 2 } } : {}),
+      ...(this.run === 5 ? { pot: { x: c.x, y: c.y, fuel: Math.min(1, g.scores[0]! / RUN5.banks), state: (g.scores[0]! >= Math.ceil(RUN5.banks * RUN5.pot.bubbleShare) ? 2 : g.scores[0]! >= RUN5.pot.steam ? 1 : 0) as 0 | 1 | 2 } } : {}),
       ...(lead !== undefined && t - v.sweep >= RUN6.sun.gloveoff ? { sun: { by: SOLENNE_ID, wisp: lead, all: [...v.flight.keys()] } } : {}),
       ...(this.run === 6
         ? {

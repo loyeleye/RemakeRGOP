@@ -530,7 +530,7 @@ describe("run 5, v4: the stream, and her impatience", () => {
     // She is on her feet (no sitting act), and where she looks is away from the brazier: the brazier is behind her.
     expect(v.acts).toEqual([{ id: 3, act: "stir" }]);
     expect((look.x - sol.x) * (c.x - sol.x) + (look.y - sol.y) * (c.y - sol.y)).toBeLessThan(0);
-    expect(v.pot).toEqual({ x: c.x, y: c.y, state: 0 });
+    expect(v.pot).toEqual({ x: c.x, y: c.y, state: 0, fuel: 0 });
     // He faces the fire over his pot.
     expect(v.looks.find((l) => l.id === 3)).toEqual({ id: 3, x: c.x, y: c.y });
     // The first round waited for her line: the glass has not run for those ticks.
@@ -541,6 +541,7 @@ describe("run 5, v4: the stream, and her impatience", () => {
     expect(r.waysideView().pot!.state).toBe(1);
     g.scores[0] = RUN5.banks - 3;
     expect(r.waysideView().pot!.state).toBe(1);
+    expect(r.waysideView().pot!.fuel).toBeCloseTo((RUN5.banks - 3) / RUN5.banks);
     g.scores[0] = RUN5.banks - 2;
     expect(r.waysideView().pot!.state).toBe(2);
     r.debug("restart");

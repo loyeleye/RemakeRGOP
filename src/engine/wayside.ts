@@ -53,7 +53,8 @@ export const RUN5 = {
   lineSec: 2.6,
   /**
    * Fen's pot (the cast thread's stewpot, set in front of him as he faces the brazier): cold while the brazier is dead,
-   * steaming from `steam` banks, bubbling from `bubbleShare` of the run's banks (the story thread's suggestion, not ruled).
+   * steaming from `steam` banks, bubbling from `bubbleShare` of the run's banks, and livelier with every bank between
+   * (Ladi to the cast thread, 2 Dec: "it can start bubbling the more Rook fuels the pot").
    */
   pot: { steam: 1, bubbleShare: 0.75 },
   fen: [3.4, 0.4] as const,
