@@ -329,7 +329,9 @@ of her earth power [L, 1 Dec 5:24 PM]. "In the first flashback she carries nothi
 includes the muster. So the staff is seen only once the expedition is below (the second flashback and the Arc 3
 cold open). Design A, picked by Ladi 5:28 PM: dark walnut, the top a cage of carved roots gripping a raw green
 crystal cluster; upright in her right hand [Cast, lf-hesta-sister-staff; the drawn look is not yet reviewed].
-**3. Voice.** Practical and fond; hides pride behind duty. Model [OPEN]. Real line: "Stay alive, Hesta. For me." [L]
+**3. Voice.** Practical and fond; hides pride behind duty. Model [OPEN]. Real lines: "Stay alive, Hesta. For me." [L];
+"Coat on top where you can reach it, Trainee Eight. We're called before light." [A, 1 Dec 6:05 PM]. She never says
+"sis" [D, from that exchange]; in the first flashback she calls her sister by her number, never her name.
 **5. Forbids.** Never judges Hesta; never says "stop" or "enough" [L]. Her death is not shown before Arc 3. She
 never uses fire or any element but earth [L].
 

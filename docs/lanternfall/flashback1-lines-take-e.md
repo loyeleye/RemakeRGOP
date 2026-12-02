@@ -65,7 +65,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f7 | Hesta | "Right beside you, the whole way down." | Meaning it |
 | fb1-f7 | Hesta | "Trim my lamps while I'm gone? Badly, so they miss me!" | Over her shoulder, to the friend in the foreground [L, 5:59 PM: the friend answers] |
 | fb1-f7 | The friend | "Worse than you? That'll be difficult." [L wording, 6:02 PM] | From behind, teasing, a smile in it |
-| fb1-f7 | The sister | "Put the coat on top where you can reach it. We're called before light." | Back to the job |
+| fb1-f7 | The sister | "Coat on top where you can reach it, Trainee Eight. We're called before light." [A, 6:05 PM: "I like 1"] | To her sister, turning from the friend; fond, dry on the number |
 | fb1-f8 | The officer / Brin | "Brin." / "Here." | Plain |
 | fb1-f8 | The officer / Odile | "Odile." / "Here." | Plain |
 | fb1-f9 | The officer | "Hesta." | The last name |
@@ -157,3 +157,10 @@ answers, kept for reference: "Badly. All right." and "They'll miss you anyway." 
 ## Sixth pass, 1 Dec 6:20 PM
 [L, 6:02 PM] 'Like "Worse than you? That'll be difficult"'. Ladi's wording replaces my "So, the way you do them."
 Only the full stop is added. Every line is still [D] except this one and "Here!".
+
+## Seventh pass, 1 Dec 6:25 PM
+[L, 6:04 PM] the sister should make clear who she is talking to in the night scene, without the name; Ladi offered
+"..., sis." and asked for an honest opinion. Mine: the need is right, "sis" is too modern and sounds like the
+younger one. Two alternatives offered; [L, 6:05 PM] "I like 1". The line is now "Coat on top where you can reach
+it, Trainee Eight. We're called before light." [A]. The last thing anyone calls her before the muster is her
+number.
