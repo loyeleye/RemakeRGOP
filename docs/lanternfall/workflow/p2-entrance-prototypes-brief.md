@@ -40,22 +40,25 @@ The lantern stays at (-12, 7), so runs 3 and 4 are unchanged.
 1. **Start.** As now, up to the offspring's hand closing over the lantern (yard-18). The yard's sound thins to
    footsteps at a walk (a new sound: one footfall a step, soft, dry). Gate pictures 19b and 19c v3 can open it, with
    the cook and the lamp hand running out past her (as built: `gate.out`, `gone`).
-2. **Her walk.** From the gateway (1, -9) toward the offspring at one pace that never changes: one tile a tick,
+2. **She doesn't watch it** [S]. Her hood stays turned east, toward the boy, while her hand does the work. If the
+   sprite can only face the way it walks, a one-frame head turn east at the moment of contact will do. Her pace
+   holds over the lantern too.
+3. **Her walk.** From the gateway (1, -9) toward the offspring at one pace that never changes: one tile a tick,
    never faster, never stopping, until the boy. She is drawn with her hood down to the mouth. No name tag (`tags`
    0, as now).
-3. **The lane.** The crew still on the map stop running when she's through the gate. They step to either side of
+4. **The lane.** The crew still on the map stop running when she's through the gate. They step to either side of
    her line, face down (turned away from her), and stay nearer the offspring than they were. Strip H plays as her
    cloak passes Outrider.
-4. **One line.** Outrider, whispered, as she passes him: "It's her. Down, lads. Down, and not a word." It is the only
+5. **One line.** Outrider, whispered, as she passes him: "It's her. Down, lads. Down, and not a word." It is the only
    line, so it's the same in every version. In the prototype it's a caption. I'll voice it once Ladi picks a version.
    The `talk.her` lines are dropped in all four.
-5. **Her light.** Bare for a few seconds at most, then gone (each mock says how much). Strip K v2 plays at the first
+6. **Her light.** Bare for a few seconds at most, then gone (each mock says how much). Strip K v2 plays at the first
    moment it shows.
-6. **The lantern.** She steps over it. Her cloak's hem passes across it, drawn as the lantern going dark under the
+7. **The lantern.** She steps over it. Her cloak's hem passes across it, drawn as the lantern going dark under the
    cloak for one tick. It stays where it lies.
-7. **The last picture, "her".** Then the map: she is at the wagons, and the boy is against a wheel, facing Rook. She
+8. **The last picture, "her".** Then the map: she is at the wagons, and the boy is against a wheel, facing Rook. She
    lifts him and is already walking to her run 3 place. No hand held out.
-8. **Run 3.** The offspring ends at run 3's start (6, -1) with its eye on her, using the build's `lunge` (it leaps to
+9. **Run 3.** The offspring ends at run 3's start (6, -1) with its eye on her, using the build's `lunge` (it leaps to
    `land` and is shoved to the start). Run 3 then plays unchanged.
 
 ## Mock 5: Two fingers (gate.on 5)
