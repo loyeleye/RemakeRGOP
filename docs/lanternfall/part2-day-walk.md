@@ -329,3 +329,36 @@ The fork and the soft wall work in play; numbers are in gameplay's brief on clau
 3. The shadow tell (Rook's shadow lying toward the nearest shape) is in this scene only. On other boards it would
    change runs already tuned with the hush as their tell, so that waits for Ladi.
 Run 6 does not change. Captions only, marked draft, until Ladi has read the lines.
+
+### Boxes, strips and full stills for the sign scene (2 Dec, 3:50 PM) [L ask; the plan is D]
+Ladi, 3:47 PM: "Note, this may require some dialog boxes, comic strip and full screen stills to communicate what
+the map can't." (Read as the sign scene, which is what Ladi had last been sent in this thread.)
+
+What the map cannot show: that the shapes are people-shaped and one is a child's height; a shadow reaching his
+boots; the whole row stepping back from her; where her eyes are; his face when he understands.
+Nothing here approves a render or Spark. Sign lettering goes in a box, never in a picture.
+
+| # | Moment | Form | What is in it | Words |
+|---|---|---|---|---|
+| 1 | He walks the side path | Map | The road's sound drops away. Shapes at the far end | none |
+| 2 | He nears the sign, the cold starts | Strip, "the boots" (optional) | Rook's boots on the path, a long thin shadow with fingers lying up to the toe caps, frost on the leather | none |
+| 3 | He taps the sign | **Full still, "the path"** | The board on its leaning post in the foreground, paint too weathered to read. Beyond it the path runs into the dark between two wrecks. Blurred human shapes stand there, most a grown person's height, one no taller than a child | A box styled as the board: PATH AHEAD HAS NO LAMPS. BEWARE OF NIGHTSHADES. |
+| 4 | Fen runs in | Map, then strip, "the boy" (optional) | Fen's face under his hood, out of breath, looking up at Rook and not at the shapes | none |
+| 5 | Her footsteps. She arrives | **Full still, "they step back"** | Seen from among the shapes, looking back up the path. The blurred outlines in the foreground lean away. Between them, small: Rook and the boy at the sign, and her walking up behind them, gloves on, hood not turned this way | none; footsteps only |
+| 6 | Line 1 | Strip, "her and the boy" (optional) | Her hood in profile, tilted down toward the boy, face in shadow to the mouth, mouth closed. The top of Fen's hood at the bottom edge | Box: Solenne, line 1 |
+| 7 | Lines 2 and 3 | **Strip, "the small one"** | Close on the child-height shape between two tall ones. No face, no detail, only the outline and the height | Boxes: Rook, line 2; Solenne, line 3 |
+| 8 | Lines 4 and 5 | Map | The shadow now lies a pace short of his boots, since she came | Boxes: Rook, line 4; Solenne, line 5 |
+| 9 | Line 6 | **Strip, "his face"** | Rook's face, lit low from one side, eyes down the path | Box: Rook, line 6 |
+| 10 | Line 7 | **Strip, "her back"** | Her cloak from behind, already walking up the path. The boy between them, half turned toward Rook | Box: Solenne, line 7 |
+| 11 | He does not answer | Strip "his face" again, held two seconds | The same picture, no box | none |
+| 12 | Fen waits; the player moves | Map | The cold lifts on the first step | none |
+
+**Needed:** two full stills (the path; they step back) and three strips (the small one; his face; her back).
+**Optional:** three more strips (the boots; the boy; her and the boy). Without them those moments play on the map.
+Guards for the artist: her face never shows above the mouth and she never looks down the path; the shapes have no
+faces or clothes, only outline and height; Fen's hood stays up and no light shows on him; the wrecks carry no
+readable markings; Rook's shard stays covered.
+
+The rest of the walk, for the same reason [D]: the view from the rise is already asked for as one wide picture.
+I would add one strip in the hamlet, the small grey hood on its hook, since a child's hood cannot be read on the
+map. Every other stop works with a box over the map.
