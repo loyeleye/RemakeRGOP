@@ -5268,6 +5268,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     // Run 9: inside the patch her name is not seen either. His always is: it does nothing to him.
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
+    if (st.run2?.scene?.end?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     const p = cam.toScreen(x, y, 2.05);

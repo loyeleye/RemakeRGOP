@@ -93,6 +93,8 @@ export const RUN2_YARD = {
   eye: { west: [-6, 0] as Spot, westSpan: 18, yard: [0, -1] as Spot, yardSpan: 27, ease: 0.06 },
   /** 1: the fight's own sounds for the same things (its hop, its landing, a strike on its back), each once. 0: none. */
   sounds: 1,
+  /** 0: Solenne and the boy have no name tag while the ending plays (the story thread, 1 Dec: nobody has said her name yet, and one tag without the other would look like a fault). 1: both show. */
+  tags: 0,
   /** How long the page's own marks last (seconds): the spark of a blow, the striker's swing (his push clip, where his figure has one), the dust as the cart goes. */
   fx: { hitSec: 0.45, swingSec: 0.5, dustSec: 1.1 },
 };
@@ -119,6 +121,8 @@ export interface Run2SceneView {
   end?: {
     tick: number;
     beat: YardBeat;
+    /** Figures drawn with no name tag. */
+    untagged?: number[];
     /** The offspring, once it shows: as StoryView.fight.it has it (a leap arcs it through the air). */
     it?: { x: number; y: number; face: number; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } };
     /** Blows on its back that do nothing: the tick of each and where it lands. */

@@ -416,6 +416,7 @@ export class YardEnding {
     return {
       tick: this.game.tick,
       beat: this.beat,
+      ...(Y.tags > 0 ? {} : { untagged: this.names().map((n) => n.id) }),
       ...(it ? { it: { ...this.b([it.x, it.y]), face: it.face, ...(it.leap ? { leap: { from: this.b(it.leap.from), to: this.b(it.leap.to), t0: it.leap.t0, ticks: it.leap.ticks } } : {}) } } : {}),
       ...(this.hits.length ? { hits: this.hits.map((h) => ({ tick: h.tick, ...this.b([h.x, h.y]), ...(h.by !== undefined ? { by: h.by } : {}) })) } : {}),
       ...(L ? { lantern: { ...(L.by !== undefined ? { by: L.by } : {}), ...(L.fly ? { fly: { from: this.b(L.fly.from), to: this.b(L.fly.to), t0: L.fly.t0, ticks: L.fly.ticks, up: L.fly.up } } : {}), ...(L.at ? { at: this.b(L.at) } : {}) } } : {}),
