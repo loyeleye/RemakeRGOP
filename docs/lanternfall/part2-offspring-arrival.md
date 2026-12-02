@@ -68,6 +68,11 @@ asked of the cutscene thread; the others exist.
 
 **2-3b, Solenne arrives** (reworked 4:52 AM)
 
+**REJECTED by Ladi, 2 Dec 5:09 AM: "My honest take is that this misses the mark completely".** Beats 7 to 10
+below are kept only as the record of what missed. Do not build or voice them. Build and cutscene threads told to
+hold. My own guesses at why (asked of Ladi, not answered yet): she still has no picture of her own; I answered a
+staging problem with talk; the crew acting caught still makes her the authority.
+
 Ladi, 2 Dec 4:49 AM: "Solenne's entrance also needs to be reworked. The way the gameplay does it, she pathfinds her
 way in with no stills or cutscene until she reaches it and shows a random woman shining a light on the monster. It
 makes you think of her like an on duty cop and not a mercenary / story balance shifter."
