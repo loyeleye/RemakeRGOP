@@ -60,9 +60,10 @@ export const CAMP = {
   /**
    * The walk's end (plan 2): once the goal shows, his place a little apart from the fire can be tapped; he sits there, and
    * after `holdSec` the walk ends (night 1's picture, him looking up at the black, is the next piece). `seat: 0` is the
-   * old end: Outrider goes to wait at the gate and a tap on him there ends it. The goal's words are a build PLACEHOLDER.
+   * old end: Outrider goes to wait at the gate and a tap on him there ends it. The goal's words are the story thread's DRAFT
+   * (1 Dec: he stands there, having no sitting clip, so they don't say "sit").
    */
-  end: { seat: 1, at: [-2, 0] as const, looks: [-4, -2] as const, text: "Sit down at your place by the fire", holdSec: 1.6 },
+  end: { seat: 1, at: [-2, 0] as const, looks: [-4, -2] as const, text: "Go to your place by the fire", holdSec: 1.6 },
   /**
    * The one picture inside the walk (plan 2: "still c6 plays here"; kept by the stills trim because only a close hand shows
    * the carelessness): the first tap on the lantern man, after his line, holds it for `hold` seconds, and Rook's thought follows.

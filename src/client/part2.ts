@@ -33,19 +33,17 @@ export const PART2: Piece[] = [
   // (the lantern picture, C6, is held over the walk at the lantern man), and sitting at his place apart ends it into night 1's one picture.
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
   // The first night at the fire (the shot list's 1 to 6, story/part2-yard-shot-list.md): camp C1, C2 (v2), C6, yard 4 and 5, camp C3, all locked by Ladi. The lines are draft, so none is shown.
-  // After the camp walk now, with yard 5 alone (he looks up at the black and asks; the lift lines over it). The summary is the old card's.
-  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "A bowl put into his hands before anyone asks anything; five of them talking at once; the lantern man handling Lumi's lantern like a thing found on a road. Rook's eyes stay on it while he eats. He looks up at the black where the sky should be, and asks; Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
+  // After the camp walk now, with yard 5 alone (he looks up at the black and asks; the lift lines over it). The summary is the story thread's DRAFT (1 Dec).
+  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "At his place apart, Rook looks up at the black where the sky should be, and asks. Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines and this summary are draft." } },
   // Ladi's order (1 Dec, 4:29 PM, on the story thread's card: "Lamp run, then night 2, then run 2"): after night 1 a day passes into dusk
   // at the camp and Outrider gives the first ask at the gate (server/day.ts; the story thread's draft, lines marked); then the lamp run
   // with the boy down the border road (server/border.ts; the gameplay thread's design, lines draft); then back to camp for night 2.
   { id: "day", name: "The day at the camp, into dusk", kind: "walk", camp: "day" },
   { id: "border", name: "The lamp run with the boy", kind: "run", border: true },
-  // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
-  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
-  // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
-  // The summary is the story thread's DRAFT (1 Dec) for the ask at camp, before the road walk; D2 and D3 are dropped from the yard: they stay in until Ladi rules.
-  // Its old last sentence ("Rook sees how much fire they want for six people, and lights it anyway.") belongs to run 2's walk in at the yard now (a draft placeholder).
-  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "After the tune, Outrider comes round the fire to stand by Rook. He asks for one more run: the cold brazier in the old walled ruin at the end of the road they lit. The boy is to come along. The gate opens.", ruled: "Draft: this summary is the story thread's (1 Dec), for the ask's place at camp before the road walk, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 and D4 are unlocked for a second review (Ladi, 30 Nov); D2 (the boy shut in the back cart) and D3 (the gate barred) are retired, as they no longer fit the yard." } },
+  // The second night on the camp board (server/night2.ts; the maps thread's plan 3, approved by Ladi, 1 Dec): the crew on the seats with the tune going, his seat in
+  // the ring, yard 9 and 10 held over the board, the talk of "she" and Outrider's ask as speech, and the bar coming off the gate. It takes the place of the two
+  // picture cards (1-2e and 1-2c), which are kept past the end: ?part2=1-2e and ?part2=1-2c still open them.
+  { id: "night2", name: "The second night at the fire", kind: "walk", camp: "night2" },
   // After the second ask the gate opens, and they walk the lit posts to the ruin (server/border.ts, its walk; the maps thread's plan 4).
   { id: "borderwalk", name: "The border road", kind: "run", border: "walk" },
   // Run 2 (server/run2.ts): the gameplay thread's numbers, the maps thread's board, the crew's barks drafts (marked).
@@ -87,6 +85,13 @@ export const PART2: Piece[] = [
   // Section 7 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec); the end of Part 2.
   { id: "9e", name: "The hook", kind: "card", card: { heading: "The hook", summary: "The Fixer: \"They are saying at the wall that the order will pay well to know where a man has got to, one with no glow, who fell out of the sky.\" The Fixer looks at Rook. Solenne looks at Rook. Rook is still, testing whether he can trust them, his hand on the lantern at his hip. Solenne, to the Fixer: \"How much?\" It ends on her mouth.", ruled: "Ruled: Ladi's (no bill on the wall; the Rook still; \"How much?\"). The Fixer's wording is a draft." } },
   { id: "end", name: "End of Part 2", kind: "card", card: { heading: "End of Part 2", summary: "\"How much?\" Part 2 ends on her answer to his test.", ruled: DRAFT, end: true } },
+  // Past the end, so the chain never reaches them: the second night and the ask as picture cards, as they were before the camp board staged them (night2 above).
+  // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
+  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
+  // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
+  // The summary is the story thread's DRAFT (1 Dec) for the ask at camp, before the road walk; D2 and D3 are dropped from the yard: they stay in until Ladi rules.
+  // Its old last sentence ("Rook sees how much fire they want for six people, and lights it anyway.") belongs to run 2's walk in at the yard now (a draft placeholder).
+  { id: "1-2c", name: "The ask", kind: "card", scene: "held", card: { heading: "The ask", summary: "After the tune, Outrider comes round the fire to stand by Rook. He asks for one more run: the cold brazier in the old walled ruin at the end of the road they lit. The boy is to come along. The gate opens.", ruled: "Draft: this summary is the story thread's (1 Dec), for the ask's place at camp before the road walk, not ruled by Ladi. The crew's lines are draft and not in yet; Rook's thought is a draft placeholder. Pictures D1 and D4 are unlocked for a second review (Ladi, 30 Nov); D2 (the boy shut in the back cart) and D3 (the gate barred) are retired, as they no longer fit the yard." } },
 ];
 
 /** The held pictures of Part 2's picture pieces, by piece id (an empty slot is a black frame). */
@@ -185,6 +190,20 @@ export const HELD2: Record<string, Held> = {
           { who: ["The cook"], text: "Trust me, you don't wanna know", draft: true },
         ],
       },
+    ],
+  },
+  // The second night on the camp board (server/night2.ts): the two kept pictures, held over the board while the tune runs (the stills trim's list).
+  // The tune is the room's, already playing; the "she" lines are speech on the map there. His thought is voiced (Ladi, 30 Nov) and DRAFT.
+  night2: {
+    tune: "under",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); the line is draft",
+    fade: 0.7,
+    lead: 0,
+    line: 3,
+    gap: 0.4,
+    pictures: [
+      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "Lumi hums that one.", draft: true }] },
+      { slot: "part2-yard-10-v1", hold: 3 },
     ],
   },
   "4e": {

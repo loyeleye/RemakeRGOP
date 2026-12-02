@@ -22,6 +22,8 @@ import { DYING } from "../engine/dying.js";
 import { PondRoom, answersTap } from "../server/pond.js";
 import { CampRoom } from "../server/camp.js";
 import { DayRoom } from "../server/day.js";
+import { Night2Room } from "../server/night2.js";
+import { NIGHT2 } from "../engine/night2.js";
 import { DAY, DAY_LAMPS } from "../engine/day.js";
 import { Run2Room } from "../server/run2.js";
 import { TrialRoom } from "../server/trial.js";
@@ -179,7 +181,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -438,12 +440,20 @@ function noteOpt() {
 }
 
 /** A story run runs in the page too, like Practice: run 1 (the Grand Kindling), run 2 (Lumi's lesson) or run 3 (Granny's game). */
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" = 1, walk = 1) {
+/** Part 2's second night at the camp: in the chain, its end goes on. ?p2=key:val overrides NIGHT2 (dots for nested keys; runnight2.key names it). */
+function night2Room() {
+  applyP2("night2", NIGHT2);
+  const r = new Night2Room();
+  r.chain = chainAt >= 0 && chainBack === null;
+  (window as unknown as { lfNight2Room: Night2Room }).lfNight2Room = r;
+  return r;
+}
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" | "night2c" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -1389,7 +1399,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.ship) shipSound(st.ship);
   else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"), slipWatch(st.fight));
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
-  else if (st.camp) campSfx(st.camp), st.camp.day ? void 0 : campMusic(st.camp), campStill(st.camp.still);
+  else if (st.camp) campSfx(st.camp), st.camp.day || st.camp.night2 ? void 0 : campMusic(st.camp), campStill(st.camp.still), night2Watch(st.camp.night2);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
@@ -2501,6 +2511,8 @@ function playPiece(i: number) {
   if (p.kind === "walk" && p.camp === true) sceneMusic("wary");
   // The day passing into dusk at the camp: no tune of its own yet.
   if (p.kind === "walk" && p.camp === "day") return connectStory(playerName(), "dayc");
+  // The second night: the crew's tune, first heard here, rising in as the camp comes up (the story thread's cueing under Ladi's ruling, 30 Nov: nowhere before the second night).
+  if (p.kind === "walk" && p.camp === "night2") return sceneMusic("camp", { rise: NIGHT2.tune.rise }), connectStory(playerName(), "night2c");
   if (p.kind === "walk") return p.camp ? connectStory(playerName(), "camp") : connectStory(playerName(), "pond", p.walk);
   // Part 2's runs 3 and 4: the fight, from that run.
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
@@ -2830,6 +2842,22 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
 }
 
 /**
+ * The second night (server/night2.ts): its two kept pictures held over the board when the room asks for them (the room
+ * is told when they are over), the tune going out when the fire goes quiet, and the gate's bar coming off.
+ */
+let night2Seen = { pics: -1, quiet: -1, opened: -1 };
+function night2Watch(n: NonNullable<StoryView["camp"]>["night2"]) {
+  if (!n) return void (night2Seen = { pics: -1, quiet: -1, opened: -1 });
+  if (n.pics !== undefined && n.pics !== night2Seen.pics) {
+    night2Seen.pics = n.pics;
+    const tick = n.pics;
+    heldScene(chain[chainAt] ?? { id: "night2", name: NIGHT2.title, kind: "walk" }, { H: HELD2.night2!, done: () => link?.send({ t: "panels", done: tick }) });
+  }
+  if (n.quiet !== undefined && n.quiet !== night2Seen.quiet) (night2Seen.quiet = n.quiet), sceneStop(NIGHT2.tune.out);
+  if (n.opened !== undefined && n.opened !== night2Seen.opened) (night2Seen.opened = n.opened), p2SfxLoad(), p2Once("gate-bar");
+}
+
+/**
  * Run 3, while his hood is off: if the boy is off screen, an arrow at the screen's edge toward him (the gameplay
  * thread's condition, 30 Nov). The margin is this thread's pick.
  */
@@ -2851,8 +2879,9 @@ function boyEdge(f: StoryView["fight"] | undefined, boy: { x: number; y: number 
   edgeEl.style.transform = `translate(${mx + dx * k}px, ${my + dy * k}px) translate(-50%, -50%) rotate(${Math.atan2(dy, dx)}rad)`;
 }
 
-function heldScene(p: Piece) {
-  const H = heldFor(p)!, el = document.createElement("div");
+function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
+  // `over`: these pictures held over a room that is still running (the second night's), which is told when they are done, in place of the chain going on.
+  const H = over?.H ?? heldFor(p)!, el = document.createElement("div");
   el.id = "gap-scene";
   el.className = H.shape ? `morning ${H.shape}` : "morning";
   el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>${esc(H.tag)}</span></div><p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
@@ -2869,7 +2898,7 @@ function heldScene(p: Piece) {
   document.body.appendChild(el);
   const timers: number[] = [];
   const at = (sec: number, f: () => void) => timers.push(window.setTimeout(f, sec * 1000));
-  const here = () => chainAt === chainIdx(p.id);
+  const here = () => (over ? !!link : chainAt === chainIdx(p.id));
   const caption = el.querySelector<HTMLElement>(".creed")!;
   // A shaking picture: its layer flicked between nothing and about 60 percent, a few pixels off, every
   // 90 to 120 ms, while it is up (none with reduced motion).
@@ -2946,6 +2975,11 @@ function heldScene(p: Piece) {
     if (H.bed === "fire") p2Fire(false), heldLow(false);
     if (!here()) return el.remove();
     window.clearTimeout(shaking);
+    if (over) {
+      over.done();
+      el.classList.remove("on");
+      return void window.setTimeout(() => el.remove(), 700);
+    }
     // The end of Part 1: its name on the black, then the menu.
     if (p.card?.end) {
       caption.classList.remove("stay");

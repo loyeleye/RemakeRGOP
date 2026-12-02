@@ -359,6 +359,12 @@ export interface StoryView {
     /** A picture held over the walk (the lantern in the lantern man's hand): which, the tick it came up, and for how long (s). */
     still?: { slot: string; tick: number; hold: number };
     /**
+     * The second night (server/night2.ts): `pics` the tick its two pictures are to come up (the page says when they are
+     * over), `quiet` the tick the tune stopped, `bar` where the gate's bar lies across the gateway while it is barred
+     * (board tiles), `opened` the tick it came off.
+     */
+    night2?: { pics?: number; quiet?: number; bar?: { x: number; y: number }; opened?: number };
+    /**
      * The day passing into dusk (server/day.ts): by day until `dusk`, the tick the light began to drop; `lit` are the
      * camp's lamps lit so far (their places in CAMP_LIGHTS), `by` who lights them, and `spark` the newest one lit.
      */

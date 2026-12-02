@@ -31,6 +31,9 @@ export const CAMP_LOOK = {
  * the lamp hand's pole goes up to it for `poleSec`, from her hands (`hand` up, `fwd` toward the lamp) to the lamp's
  * head; the poles lying by her stump (`len` long, `thick`); how strong the cook's fire reads under the day's sun.
  */
+/** The second night's bar across the gateway while the gate is barred (server/night2.ts): a plain beam, the build's stand-in until a shut gate is modelled. Tiles long, metres up, its lift when it comes off (s). */
+export const BAR_LOOK = { len: 3.1, thick: 0.16, h: 1.0, color: "#4a3626", liftSec: 0.5 };
+
 export const DAY_LOOK = {
   rise: 0.9,
   flash: { size: 2.2, sec: 0.5 },
@@ -147,6 +150,9 @@ export class CampFx {
   private lamps: { light: THREE.PointLight; halo: THREE.Sprite; haloK: number; base: number; fire: boolean; k: number; litAt: number }[] = [];
   /** The day passing into dusk: the lamp hand's pole, up to the lamp she is lighting; the flash as it catches. */
   private pole: THREE.Group | null = null;
+  /** The second night's bar across the gateway, and the time it came off (-1 while it is on). */
+  private bar: THREE.Mesh | null = null;
+  private barOff = -1;
   private poleAt = -9;
   private poleTo = new THREE.Vector3();
   private flash: THREE.Sprite | null = null;
@@ -239,6 +245,7 @@ export class CampFx {
       l.halo.visible = l.k > 0.001;
     }
     if (o.day) this.stepPole(o.day, o.time, o.by);
+    if (o.c.night2 || this.bar) this.stepBar(o.c.night2, o.time, o.half);
     // A nightshade moves only while the camera is not on it: then it is somewhere a little different along the edge.
     for (const sh of this.shades) {
       sh.mixer?.update(dt * 0.25);
@@ -252,6 +259,25 @@ export class CampFx {
       sh.root.rotation.y = sh.face + (Math.random() * 2 - 1) * L.shade.sway;
       if (sh.act) sh.act.time = Math.random() * sh.act.getClip().duration;
     }
+  }
+
+  /** The second night: the bar lies across the gateway while the gate is barred, and lifts away when it comes off. */
+  private stepBar(n: Camp["night2"], time: number, half: { w: number; h: number }) {
+    const B = BAR_LOOK;
+    if (n?.bar && !this.bar) {
+      this.bar = new THREE.Mesh(new THREE.BoxGeometry(B.len, B.thick, B.thick), new THREE.MeshStandardMaterial({ color: B.color, roughness: 0.9 }));
+      this.bar.position.set(n.bar.x + 0.5 - half.w, B.h, n.bar.y + 0.5 - half.h);
+      this.bar.castShadow = true;
+      this.all.add(this.bar);
+      this.barOff = -1;
+    }
+    if (!this.bar) return;
+    if (n?.bar) return void ((this.bar.visible = true), (this.bar.position.y = B.h), (this.barOff = -1));
+    // Off: it lifts and is gone.
+    if (this.barOff < 0) this.barOff = time;
+    const k = Math.min(1, (time - this.barOff) / B.liftSec);
+    this.bar.position.y = B.h + 0.5 * k;
+    this.bar.visible = k < 1;
   }
 
   /** The lamp hand's pole goes up to the lamp as she lights it, and the lamp flashes as it catches. */
