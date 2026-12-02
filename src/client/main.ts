@@ -65,7 +65,7 @@ import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
-import { panelsWatch } from "./panels.js";
+import { panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { run2SceneEye } from "./run2-scene.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
@@ -605,6 +605,14 @@ function sayLine(l: StoryLine, released = false) {
   if (!released && !l.talk && room?.phase === "playing" && l.who && (stills.up || heldBarks.length || (waitsForVoice(l) && sound.voiceTalking()))) return void heldBarks.push({ l, at: performance.now() });
   if (l.talk || room?.phase !== "playing" || !l.who) return talk(l);
   // A line about nothing in particular sits over its speaker's model when they're on the field.
+  // A line with a wide portrait (client/panels.ts): the strip over the dimmed map with the line as its caption, no bubble.
+  const strip = wideSlot(l.who, l.text);
+  if (strip) {
+    const f = faceOf(l), ms = Math.max(2200, l.text.length * 60, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) * 1000 + 400);
+    wideLine(strip, `${f ? `<img src="${f}" alt="">` : ""}<span><b>${esc(shownName(l.who))}</b> ${l.thought ? `<i>${lineHtml(l.text)}</i>` : lineHtml(l.text)}${l.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`, ms);
+    if (!l.quiet && (!l.thought || l.aloud)) sound.speak(l.who, l.text, false, !!l.over);
+    return;
+  }
   const speaker = l.wisp == null && !l.ring && l.player == null ? speakerAt(l.who) && l.who.toLowerCase() : undefined;
   const anchored = l.wisp != null || l.ring || l.player != null || !!speaker;
   const el = $(anchored ? "bark" : "chip");
@@ -1856,6 +1864,7 @@ function stopStorySound() {
   run1Sfx(undefined);
   p2Bed(null);
   runMusic(null);
+  wideOff();
   campMusic(undefined);
   run2Music(undefined);
   musicFor = -1;
