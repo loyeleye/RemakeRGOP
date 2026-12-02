@@ -283,4 +283,10 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
 - 6:11 PM [L]: "Humming was moved to the next flashback when Solenne is revealed... we talked about that
   yesterday". Correct; it is in flashback1-brief-addenda-30nov.md (30 Nov 9:58 AM) and I had missed it. My 6:10 PM
   idea of the tune as music under the lamps is withdrawn. LESSON: read the addenda file with the brief.
+- 7:54 PM [L, card]: "Try one writer per voice". Take F (six cold writers): 6 and 6 out of 10.
+- 7:57 PM [L]: "The flashback clearing 7 isn't that important to me to be honest. But I want to iron out the kinks
+  in the automated writing before we get further along so we don't have to manually check through every arc and
+  part's thousands of lines."
+- 8:15 PM: blind ranking, three readers, three orders: take E, then the build's 46 lines, then take F. All three
+  agreed. Take E ninth pass sent to the build as draft. Method written up in workflow/writing-pipeline.md.
 
