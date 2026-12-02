@@ -139,8 +139,7 @@ who pays or why. If Ladi reads it as explaining herself, it goes and "The boy co
   lad"); Rook's thought in beat 9 (cut). Not used: that the crew's barks name what a picture shows ("look at the
   size of it", "it's looking at us"). Ladi asked for the crew to be heard failing and panicking, and these are
   that.
-- Not run yet: a cold read of the changed lines in beats 7 and 8, and the picture check on strips H to K, which do
-  not exist yet. Both before any line is voiced.
+- Not run yet: a cold read of the changed lines in beats 7 and 8, before any of them is voiced.
 
 ## For the cutscene thread: the NEW strips, all wide, comic style, no text
 Drawn (A to G): A Outrider pleased, lit from below. B Rook's terror. C pole and hook on the lit crack. D the eye,
@@ -161,3 +160,14 @@ Files: `sogni/lanternfall/production/story/part2/arrival/final/strip-A-v1.png` t
 | F | Outrider shouting, eyes shut, glove flung out | Fits |
 | G | Rook shouting, open hand reaching | Fits "No! Give that here!" |
 One line changed, one staging note (the cook's swing is on the map). No picture needs redrawing for the lines.
+
+## Picture check on her entrance (5:06 AM; cutscene thread drew H to K at 5:03 AM, 15 generations, 0 Spark)
+Files: `arrival/final/strip-H-v1.png` to `strip-K-v1.png`; `yard/final/yard-19b-v3.png` and `yard-19c-v3.png`.
+| Picture | Shows | Against its beat |
+|---|---|---|
+| 19b v3, 19c v3 | The same two pictures with the fire down to red embers and smoke | Fits: the brazier has been eaten. Use v3, not v2 |
+| H | Outrider, mouth open, staring after her as her cloak sweeps out of frame; red hair at the top edge, no face | Fits his "You said it wouldn't die..." Her tunic reads tan here and olive in yard-20: small |
+| I | A bare hand with light in the palm, the forearm wrapped as in yard-20; her other, gloved hand at the wrist | Fits. The glove itself is not seen coming off, but bare hand, gloved hand and light read at once. The bare hand is paler than her sheet's warm brown; the glow may excuse it |
+| J | The eye wide, green as in yard-20, the pupil a point with a white light in it | Fits, and answers strip D |
+| K | Rook lit white, calm, mouth closed, looking into the light | Does NOT fit. He was the most frightened person in the yard a moment ago (B, G) and Ladi asked for that. A calm face with no line makes him the rescued man looking at his rescuer, which is the reading her entrance is built to avoid. Asked for one more try: the fear still on him, eyes wide, lips parted, and he is looking at her |
+One picture to redo (K). No line changes.
