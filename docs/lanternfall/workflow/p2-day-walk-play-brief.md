@@ -39,6 +39,22 @@ happens. Lines don't pause anyone. Nobody turns. Each line's caption holds for i
   going into the houses' yard.
 - Each thought shows once. Tapping again shows nothing.
 
+## Optional lore: tap again, wait, explore [L idea, 2 Dec 1:39 PM; lines are the story thread's drafts]
+Ladi: "It's a good opportunity to reward those who wait, interact and explore to find it." There are three ways to
+earn a line, and each line plays once:
+- **Tap again.** The first tap on a thing gives Rook's thought. A second tap (and a third, where the story has one)
+  gives a spoken exchange, Rook then Solenne. A tap is ignored while a line is still playing, so he can't skip one by
+  tapping fast.
+- **Wait.** Rook stands still within 2 tiles of the thing for 4 s (`wait` 4) and she says her line unasked. Standing
+  still means no move command and no tap on the ground. It works whether or not he has tapped. While he waits she
+  keeps slowing by the follow rule, so a wait costs only a few seconds of catching up.
+- **Explore.** Reaching a mark at the far end of a site (the last house in the hamlet's lane) plays its line once.
+- She never turns or stops for any of it. Her lines come from wherever she is on the road. If she's off screen, her
+  caption sits at the screen's edge on her side, with her name. She's audible at any distance, because she feels
+  where her shard is (the story thread's reason).
+- Fen's moves at a site (standing beside him, pulling his hood lower) play when Rook first enters it.
+- Nothing in a stop is plot, so skipping still loses only lore.
+
 ## Rook's tools
 His lantern stays shut, and opening and pulling are off. There are no nightshades and no lights on the road. That's
 G6's "a walk has no pull", and it's day.
