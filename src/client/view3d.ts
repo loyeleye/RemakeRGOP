@@ -369,7 +369,14 @@ export function run5Cast(base: string) {
   return models[`${base}-run5`] ? `${base}-run5` : base;
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
-const STEW = { at: [-0.025, -0.25, 0.19] as const, clips: ["cold", "steaming", "bubbling"] as const, fade: 0.6, stone: "#4b4640", stoneR: 0.42 };
+const STEW = {
+  at: [-0.025, -0.25, 0.19] as const, clips: ["cold", "steaming", "bubbling"] as const, fade: 0.6, stone: "#4b4640", stoneR: 0.42,
+  /** Told apart on the map (the gameplay thread, 2 Dec): the pot this much bigger than the cast made it; a plume of steam over it, drawn over the board ([steaming, bubbling]: puffs, tiles tall, rises a second, opacity, puff size); a warm glint on its rim while it bubbles, pulsing with his stir. */
+  scale: 1.6,
+  push: 0.3,
+  plume: { puffs: [5, 10] as const, tall: [1.2, 1.5] as const, speed: [0.3, 0.6] as const, alpha: [0.4, 0.6] as const, size: [0.16, 0.2] as const, lean: 0.35, color: "#f3efe6" },
+  glint: { color: "#ffb45a", alpha: 0.85, beat: 1.6 },
+};
 
 /** Run 9's villagers are asked for when that run first opens, not with the page: six models nobody else needs. */
 let villagersAsked = false;
@@ -3551,13 +3558,15 @@ export class World {
    * Run 5: the boy's pot. Set in his own space as he faces the fire, then left standing there in the world (on a low stone),
    * so it stays put when he turns his head to her or to Rook. Its clip follows the fire: cold, steaming, bubbling.
    */
-  private stew: { root: THREE.Object3D; stone: THREE.Mesh; mixer: THREE.AnimationMixer; acts: Map<string, THREE.AnimationAction>; now: string; last: number; body: THREE.Object3D } | null = null;
+  private stew: { root: THREE.Object3D; stone: THREE.Mesh; puffs: THREE.Mesh[]; glint: THREE.Mesh; top: number; mixer: THREE.AnimationMixer; acts: Map<string, THREE.AnimationAction>; now: string; last: number; body: THREE.Object3D } | null = null;
   private stepStew(rig: PlayerRig, pot: { state: 0 | 1 | 2 }, face: number, time: number) {
     const src = models.stewpot, inner = rig.body?.children[0];
     if (!src || !rig.body || !inner) return;
     if (!this.stew || this.stew.body !== rig.body || this.stew.root.parent !== rig.root) {
       this.stew?.root.removeFromParent();
       this.stew?.stone.removeFromParent();
+      this.stew?.glint.removeFromParent();
+      this.stew?.puffs.forEach((q) => q.removeFromParent());
       const root = cloneSkinned(src).children[0]!;
       root.position.set(...STEW.at);
       // Lit flat like the cast, so it is seen at dusk beside him (its steam is left as the cast thread made it).
@@ -3575,14 +3584,36 @@ export class World {
       rig.root.updateMatrixWorld(true);
       rig.root.attach(root);
       rig.body.rotation.y = was;
+      root.scale.multiplyScalar(STEW.scale);
+      // Bigger, it would stand on his feet: moved toward the fire by what it grew, so its near edge stays where the cast put it.
+      root.position.x += Math.sin(face) * STEW.push;
+      root.position.z += Math.cos(face) * STEW.push;
       rig.root.updateMatrixWorld(true);
+      // Its rim, for the steam and the glint: the top of its iron (the steam's own meshes left out).
+      const box = new THREE.Box3();
+      root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && !(m.material as THREE.Material).transparent) box.expandByObject(m);
+      });
+      const top = box.isEmpty() ? root.position.y + 0.4 : box.max.y - rig.root.position.y, rimR = box.isEmpty() ? 0.3 : (box.max.x - box.min.x) / 2;
+      const over = (c: string) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false });
+      const puffs = Array.from({ length: Math.max(...STEW.plume.puffs) }, () => {
+        const q = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), over(STEW.plume.color));
+        q.renderOrder = 6;
+        rig.root.add(q);
+        return q;
+      });
+      const glint = new THREE.Mesh(new THREE.TorusGeometry(rimR * 0.9, 0.035, 6, 20).rotateX(Math.PI / 2), over(STEW.glint.color));
+      glint.renderOrder = 6;
+      glint.position.set(root.position.x, top, root.position.z);
+      rig.root.add(glint);
       const h = Math.max(0.02, root.position.y);
       const stone = new THREE.Mesh(new THREE.CylinderGeometry(STEW.stoneR * 0.85, STEW.stoneR, h, 9), new THREE.MeshStandardMaterial({ color: STEW.stone, roughness: 1 }));
       stone.position.set(root.position.x, h / 2, root.position.z);
       rig.root.add(stone);
       const mixer = new THREE.AnimationMixer(root), acts = new Map<string, THREE.AnimationAction>();
       for (const c of clips.stewpot ?? []) acts.set(c.name, mixer.clipAction(c));
-      this.stew = { root, stone, mixer, acts, now: "", last: time, body: rig.body };
+      this.stew = { root, stone, puffs, glint, top, mixer, acts, now: "", last: time, body: rig.body };
     }
     const S = this.stew, want = STEW.clips[pot.state];
     if (want !== S.now && S.acts.has(want)) {
@@ -3590,6 +3621,19 @@ export class World {
       S.acts.get(want)!.reset().fadeIn(S.now ? STEW.fade : 0).play();
       S.now = want;
     }
+    // The plume: none cold; thin while it steams; denser and faster while it bubbles, with the glint on its rim.
+    const P = STEW.plume, k = pot.state - 1;
+    S.puffs.forEach((q, i) => {
+      const on = k >= 0 && i < P.puffs[k]!;
+      q.visible = on;
+      if (!on) return;
+      const n = P.puffs[k]!, f = (time * P.speed[k]! + i / n) % 1, r = P.size[k]! * (0.6 + f * 1.1);
+      q.position.set(S.root.position.x + P.lean * f * f + Math.sin(time * 1.1 + i * 2.1) * 0.06, S.top + f * P.tall[k]!, S.root.position.z + Math.cos(time * 0.9 + i * 1.3) * 0.05);
+      q.scale.setScalar(r);
+      (q.material as THREE.MeshBasicMaterial).opacity = P.alpha[k]! * Math.sin(Math.PI * Math.min(1, f * 1.15)) * (1 - f * 0.5);
+    });
+    S.glint.visible = pot.state === 2;
+    (S.glint.material as THREE.MeshBasicMaterial).opacity = STEW.glint.alpha * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin((time / STEW.glint.beat) * Math.PI * 2)));
     S.mixer.update(Math.min(0.1, Math.max(0, time - S.last)));
     S.last = time;
   }
