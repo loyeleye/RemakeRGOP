@@ -68,3 +68,19 @@ walk and the first night; the low note under it, rising on wrong taps; a two-bar
 squeezebox player, who stops. Bed drops out on the second night for tune A's first full play. Ladi made
 two renders from the prompt "Sparse folk ambient, accordion drone, slow plucked fiddle, no melody, minor
 and uneasy, campfire at night, 70 bpm, loopable, instrumental." and gave them to the gameplay thread.
+
+## 1 Dec 2026, 8:30 PM: the creak stops after run 1; music for the border run and runs 5 to 9
+**[Ladi, build thread, 8:12 PM]** "We need to change the audio to stop using the creeking sound after run 1. If the
+other runs need their own run then pass a mureka prompt or use elevenLabs". Story side: the creak is the net's rope
+at the wake, so it belongs to the wake and run 1 only. No later scene depends on it.
+
+The gameplay thread wrote six Mureka prompts for Ladi to render (the border run and runs 5 to 9), in the project
+folder at `gameplay/part2/mureka-bgm-runs-border-5-9.md`. They replace the four draft prompts I had written. They
+keep this file's rules: 100 beats a minute, root D, no hummable melody before the second night, Lumi's tune never.
+
+**[Draft, gameplay thread's idea, the story thread agrees]** Runs 5 and 6 (the wayside fires) use run 4's two parts,
+the plucked line for him and the bowed line for her, and they never lock. Run 4 locked them for the length of a
+fight; on the road she is not his partner yet, and the music should say so before any line does.
+
+**[Draft]** "No bell in Part 2" above means Lumi's bell and any bell in the music. The city's curfew bell in runs 7
+to 9 is a game sound, not music, and it should sound nothing like Lumi's: low, iron, flat.
