@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Mover, pt } from "../src/engine/board.js";
-import { CAMP_LIGHTS } from "../src/engine/camp.js";
+import { CAMP, CAMP_LIGHTS } from "../src/engine/camp.js";
 import { DAY, DAY_LAMPS } from "../src/engine/day.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { DayRoom } from "../src/server/day.js";
@@ -47,6 +47,8 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(lines).toEqual([]);
     const v = room.storyView().camp!;
     expect(v.day).toEqual({ lit: [], by: ids.lamp });
+    // No nightshade by day.
+    expect(v.shades).toEqual([]);
     expect(v.goal).toBe(DAY.goal.text);
     // The boy sleeps where he was put, and a tap on him only walks Rook up to him.
     expect(v.acts).toEqual([{ id: ids.boy, act: "sit" }]);
@@ -94,5 +96,31 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     const b = at(ids.boy!);
     expect(Math.max(Math.abs(b.x - DAY.boy.gate[0]), Math.abs(b.y - DAY.boy.gate[1]))).toBeLessThanOrEqual(1);
     expect(room.storyView().camp!.done).toBe(true);
+  });
+
+  it("nightshades gather only after lamps are lit, one at a time, each past the walls or down the road beyond the gate, the road's last", () => {
+    const { room, tick, tap, g, c } = day();
+    tap(0, 4);
+    let n = 0, last = 0;
+    while (room.state.duskAt < 0 && n++ < 40) tick();
+    while (!room.state.done && n++ < 400) {
+      tick();
+      const sh = room.storyView().camp!.shades;
+      // Never more of them than lamps lit, and never two at once.
+      expect(sh.length).toBeLessThanOrEqual(room.state.lit.length);
+      expect(sh.length - last).toBeLessThanOrEqual(1);
+      last = sh.length;
+      for (const q of sh) {
+        const x = q.x - c.x, y = q.y - c.y;
+        // Outside the walls (the camp's open ground is x -11 to 11, y -8 to 4), and never on a tile he can walk.
+        expect(Math.abs(x) > 12 || y < -9 || y > 9).toBe(true);
+        expect(g.board.passable(pt(Math.round(q.x), Math.round(q.y)), Mover.Walker)).toBe(false);
+      }
+    }
+    const sh = room.storyView().camp!.shades;
+    expect(sh.length).toBe(CAMP.shades.length);
+    // The road's three came last, and are the ones heard at the gate.
+    expect(sh.slice(-CAMP.gateShades).every((q) => q.y - c.y > 9)).toBe(true);
+    expect(room.storyView().camp!.hear!.shade).toBeLessThan(10);
   });
 });

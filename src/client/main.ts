@@ -1703,19 +1703,20 @@ let dyingZoomed = false;
 let dyingFramed = false;
 /**
  * The day passing into dusk: while the lamp hand goes round, the eye draws back to the camp inside its walls (DAY.eye),
- * so each lamp is seen to light, and comes back to him once the last one is lit.
+ * so each lamp is seen to light; once the last one is lit it comes in again and looks a little down the road
+ * (DAY.road), at the gate, the nightshades at the light's edge and the dark past them.
  */
 let dayZoomFrom = 0;
-let dayEyeK = 0;
+const dayEye = { k: 0, x: 0, y: 0 };
 function dayZoom(d: NonNullable<NonNullable<StoryView["camp"]>["day"]> | undefined) {
-  if (!d) return void (dayZoomFrom = dayEyeK = 0);
-  const round = d.dusk !== undefined && d.lit.length < DAY_LAMPS.length;
-  if (round && !dayZoomFrom) dayZoomFrom = cam.scale;
-  if (!dayZoomFrom) return;
+  if (!d || d.dusk === undefined) return void (dayZoomFrom = dayEye.k = 0);
+  const round = d.lit.length < DAY_LAMPS.length, to = round ? DAY.eye : DAY.road;
+  if (!dayZoomFrom) (dayZoomFrom = cam.scale), (dayEye.x = to.x), (dayEye.y = to.y);
   const want = round ? Math.min(dayZoomFrom, cam.w / DAY.eye.w, cam.h / DAY.eye.h) : dayZoomFrom;
   cam.scale += (want - cam.scale) * 0.03;
-  dayEyeK += ((round ? 1 : 0) - dayEyeK) * 0.03;
-  if (!round && Math.abs(cam.scale - want) < 0.05 && dayEyeK < 0.01) (cam.scale = want), (dayZoomFrom = dayEyeK = 0);
+  dayEye.k += (1 - dayEye.k) * 0.03;
+  dayEye.x += (to.x - dayEye.x) * 0.03;
+  dayEye.y += (to.y - dayEye.y) * 0.03;
 }
 
 function dyingZoom(d: NonNullable<StoryView["dying"]> | undefined, board: Board) {
@@ -3464,7 +3465,7 @@ function frame(now: number) {
       if (nudge) nudgeAt = { x: nudge.x + 0.5, y: nudge.y + 0.5 };
       const nx = nudgeAt ? (nudgeAt.x - tx) * 0.35 * nudgeK : 0, ny = nudgeAt ? (nudgeAt.y - ty) * 0.35 * nudgeK : 0;
       // The day passing into dusk: toward the camp's middle while the lamps are lit.
-      const dx = dayEyeK ? (shrine.board.center.x + 0.5 + DAY.eye.x - tx) * dayEyeK : 0, dy = dayEyeK ? (shrine.board.center.y + 0.5 + DAY.eye.y - ty) * dayEyeK : 0;
+      const dx = dayEye.k ? (shrine.board.center.x + 0.5 + dayEye.x - tx) * dayEye.k : 0, dy = dayEye.k ? (shrine.board.center.y + 0.5 + dayEye.y - ty) * dayEye.k : 0;
       cam.cx += (tx + nx + dx - cam.cx) * 0.2;
       cam.cy += (ty + ny + dy - cam.cy) * 0.2;
     } else {

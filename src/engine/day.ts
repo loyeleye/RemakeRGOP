@@ -10,7 +10,7 @@
 // Board tiles as the camp's: x east, y south, from the board's middle.
 
 import { BORDER } from "./border.js";
-import { CAMP_LIGHTS } from "./camp.js";
+import { CAMP, CAMP_LIGHTS } from "./camp.js";
 
 export const DAY = {
   title: "A day at the camp",
@@ -56,20 +56,31 @@ export const DAY = {
     gap: 2,
     route: [[-9, 2], [-10, -6], [0, -6], [10, -6], [10, 1], [0, 4]] as [number, number][],
   },
-  /** While she goes round, the eye draws back to take in the camp inside its walls: its middle from the board's (tiles), and how much ground across and down (the build's). */
-  eye: { x: 0, y: -1.5, w: 28, h: 19 },
-  /** The two road lamps just outside the gate reach this far by the end, as the border run has them (tiles): the road beyond stays dark. */
-  roadReach: 6.5,
+  /** While she goes round, the eye draws back to take in the camp inside its walls and the road's first stretch past the gate: its middle from the board's (tiles), and how much ground across and down (the build's). */
+  eye: { x: 0, y: 0.5, w: 28, h: 23 },
+  /** The last lamp lit, the eye comes in again and goes a little down the road, to the gate, the light's edge on the road and the dark past it: where it looks, from the board's middle (the build's). */
+  road: { x: 0.5, y: 8 },
   /** Outrider's ask: said at Rook's shoulder once this few lamps are left to light (she is coming back to the gate), and not before this many seconds into the dusk. */
   askAfter: 6,
   askLeft: 5,
   /** The ask itself: the border run's gate line (the story thread's DRAFT), said here when this piece comes before it. */
   ask: BORDER.lines.gate,
+  /**
+   * Nightshades gather as the dusk falls (the story thread, 1 Dec): in the dark just past the lit border and on the
+   * road beyond the gate, at the light's edge, never across it and none inside the camp. They stand on the camp
+   * walk's spots (CAMP.shades, the maps thread's, where each lamp's light stops). They are black, seen against lit
+   * ground, so each comes `after` seconds after the lamp nearest it is lit, no two within `gap` seconds: the road's
+   * three come last, as the border closes at the gate (the build's).
+   */
+  shades: { after: 1.2, gap: 0.8 },
   /** The boy gets up this many ticks into the dusk and goes to stand here, by the gate, hood up. */
   boy: { wakes: 4, gate: [-2, 3] as const },
   /** After the ask is read, the lamps are lit and the boy is there, this long and the piece ends (s). At most `most` seconds of dusk in all. */
-  end: { holdSec: 1.5, most: 60 },
+  end: { holdSec: 2.5, most: 60 },
 };
 
 /** The lamps she lights (CAMP_LIGHTS without the cooking fire), by their place in CAMP_LIGHTS. */
 export const DAY_LAMPS: number[] = CAMP_LIGHTS.map((l, i) => (l.fire ? -1 : i)).filter((i) => i >= 0);
+
+/** For each of the camp's nightshade spots (CAMP.shades), the lamp nearest it (its place in CAMP_LIGHTS). */
+export const DAY_SHADE_LAMP: number[] = CAMP.shades.map(([x, y]) => DAY_LAMPS.reduce((a, i) => (Math.hypot(CAMP_LIGHTS[i]!.at[0] - x, CAMP_LIGHTS[i]!.at[1] - y) < Math.hypot(CAMP_LIGHTS[a]!.at[0] - x, CAMP_LIGHTS[a]!.at[1] - y) ? i : a), DAY_LAMPS[0]!));

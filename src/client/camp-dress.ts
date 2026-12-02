@@ -38,11 +38,6 @@ export const DAY_LOOK = {
   fireByDay: 0.55,
 };
 
-/** The camp's lights for the day passing into dusk: the camp walk's, the two road lamps outside the gate reaching only as far as the border run has them. */
-export function dayLights(): Light[] {
-  return CAMP_LIGHTS.map((l) => ("reach" in l && l.reach ? { ...l, reach: DAY.roadReach, power: CAMP_LOOK.lamp.power } : l));
-}
-
 /** A long hooked pole (code-drawn): a shaft along +x from the origin, a small dark hook at the far end. */
 function makePole(len: number) {
   const P = DAY_LOOK.pole, g = new THREE.Group();
@@ -178,10 +173,11 @@ export class CampFx {
   }
   private glow: (color: string, size: number, opacity?: number) => THREE.Sprite;
 
-  /** The nightshades, placed once the walk's view gives their spots (board tiles; `half` turns them into world units). */
+  /** The nightshades, placed as the view gives their spots (board tiles; `half` turns them into world units): all at once in the camp walk, one by one as the day goes to dusk. */
   private placeShades(c: Camp, half: { w: number; h: number }) {
     const S = CAMP_LOOK.shade;
     for (const [i, s] of c.shades.entries()) {
+      if (i < this.shades.length) continue;
       const at = new THREE.Vector3(s.x + 0.5 - half.w, 0, s.y + 0.5 - half.h);
       // Facing the light: toward the board's middle.
       const face = Math.atan2(-at.x, -at.z);
@@ -193,11 +189,10 @@ export class CampFx {
       root.position.copy(at);
       root.rotation.y = face;
       this.all.add(root);
-      this.shades.push({ root, mixer: null, act: null, home: at.clone(), face, next: 2 + i * 1.3, off: 0, fallback: slab });
-    }
-    void loadShade().then((g) => {
-      if (!g || this.disposed) return;
-      for (const sh of this.shades) {
+      const sh: (typeof this.shades)[number] = { root, mixer: null, act: null, home: at.clone(), face, next: 2 + i * 1.3, off: 0, fallback: slab };
+      this.shades.push(sh);
+      void loadShade().then((g) => {
+        if (!g || this.disposed) return;
         // A skinned clone: a plain clone(true) keeps the first one's bones, and every copy is drawn where they are (the board's middle).
         const m = cloneSkinned(g.scene);
         // Normalize to one unit tall, then to a tall adult; black, never lit by the scene.
@@ -222,14 +217,14 @@ export class CampFx {
           sh.act = a;
         }
         sh.mixer = mixer;
-      }
-    });
+      });
+    }
   }
 
   step(o: { c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number }; day?: NonNullable<Camp["day"]>; by?: THREE.Vector3 }) {
     const L = CAMP_LOOK, dt = Math.min(0.1, Math.max(0, o.time - this.last)), first = this.last === 0;
     this.last = o.time;
-    if (!this.shades.length && o.c.shades.length) this.placeShades(o.c, o.half);
+    if (o.c.shades.length > this.shades.length) this.placeShades(o.c, o.half);
     // The cooking fire flickers; the lamps hold steady with a faint breath.
     for (const [i, l] of this.lamps.entries()) {
       const f = l.fire ? 1 + L.fire.flicker * (Math.sin(o.time * 13.1) * 0.5 + Math.sin(o.time * 7.3 + 1) * 0.3 + Math.sin(o.time * 23.7) * 0.2) : 1 + 0.03 * Math.sin(o.time * 1.7 + i);

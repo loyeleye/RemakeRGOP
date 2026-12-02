@@ -8,7 +8,7 @@
 import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, CAMP_LIGHTS, type CampLine } from "../engine/camp.js";
-import { DAY, DAY_LAMPS } from "../engine/day.js";
+import { DAY, DAY_LAMPS, DAY_SHADE_LAMP } from "../engine/day.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
@@ -39,6 +39,10 @@ export class DayRoom {
   private leg = -1;
   private legAt = 0;
   private legTo: Pt = pt(0, 0);
+  /** The tick each lamp was lit (by its place in CAMP_LIGHTS). The nightshades that have come (their places in CAMP.shades), in the order they came, and the tick of the last. */
+  private litTick = new Map<number, number>();
+  private shades: number[] = [];
+  private shadeAt = -99;
   /** The boy is up. */
   private boyUp = false;
   /** The tick the ask was said, or -1; the tick everything was in place, or -1. */
@@ -129,6 +133,7 @@ export class DayRoom {
     const g = this.game, since = g.tick - this.duskAt;
     if (!this.called) (this.called = true), this.walk(ID.outrider!, this.tile(DAY.post));
     this.round(since);
+    this.gather();
     // The boy gets up and goes to the gate.
     if (!this.boyUp && since >= DAY.boy.wakes) (this.boyUp = true), this.walk(ID.boy!, this.tile(DAY.boy.gate));
     // Outrider comes to Rook's shoulder once the light has dropped, and gives the ask there.
@@ -137,15 +142,24 @@ export class DayRoom {
       if (near(out.pos, rook, 1)) (this.askAt = g.tick), g.command(out.id, { action: { kind: "idle" } }), this.say(DAY.ask);
       else if (out.action.kind !== "walk" || since % 3 === 0) this.walk(out.id, this.besideOpen(rook, out.pos));
     }
-    // Everything in its place: the ask read, every lamp lit, the boy at the gate. Then a breath, and on.
+    // Everything in its place: the ask read, every lamp lit, the nightshades at the light's edge, the boy at the gate. Then a breath, and on.
     const read = this.askAt >= 0 && g.tick - this.askAt >= Math.ceil(Math.max(2000, DAY.ask.text.length * 60) / this.beatMs);
     const boyThere = this.boyUp && near(this.player(ID.boy!).pos, this.tile(DAY.boy.gate), 1);
-    if (this.setAt < 0 && read && this.lit.length >= DAY_LAMPS.length && boyThere) this.setAt = g.tick;
+    if (this.setAt < 0 && read && this.lit.length >= DAY_LAMPS.length && this.shades.length >= CAMP.shades.length && boyThere) this.setAt = g.tick;
     if ((this.setAt >= 0 && this.secs(g.tick - this.setAt) >= DAY.end.holdSec) || this.secs(since) >= DAY.end.most) {
       this.done = true;
       for (const i of DAY_LAMPS) if (!this.lit.includes(i)) this.lit.push(i);
       if (!this.chain) this.lines.push({ who: "", text: "(This is where the border run would start, once the order is ruled.)", talk: true });
     }
+  }
+
+  /** A nightshade comes to the light's edge a moment after the lamp nearest its spot is lit, one at a time. */
+  private gather() {
+    const g = this.game, S = DAY.shades;
+    for (const i of this.lit) if (!this.litTick.has(i)) this.litTick.set(i, g.tick);
+    if (this.secs(g.tick - this.shadeAt) < S.gap) return;
+    const next = DAY_SHADE_LAMP.findIndex((lamp, i) => !this.shades.includes(i) && this.litTick.has(lamp) && this.secs(g.tick - this.litTick.get(lamp)!) >= S.after);
+    if (next >= 0) this.shades.push(next), (this.shadeAt = g.tick);
   }
 
   /** The lamp hand's round: spot to spot along the edge, each lamp within her pole's reach lighting as she comes by. */
@@ -289,6 +303,9 @@ export class DayRoom {
   storyView(): StoryView {
     const g = this.game, c = g.board.center, rook = this.player(ROOK_ID).pos;
     const fire = CAMP.taps.find((t) => t.id === "fire")!.at;
+    // The nightshades gathered so far, and how far the nearest on the road is from him (the hush at the gate).
+    const shades = this.shades.map((i) => ({ x: c.x + CAMP.shades[i]![0], y: c.y + CAMP.shades[i]![1], near: false }));
+    const hush = Math.min(99, ...this.shades.filter((i) => i < CAMP.gateShades).map((i) => Math.hypot(c.x + CAMP.shades[i]![0] - rook.x, c.y + CAMP.shades[i]![1] - rook.y)));
     const acts = DAY.people.filter((p) => p.act && !(p.key === "boy" && this.boyUp)).map((p) => ({ id: ID[p.key]!, act: p.act! }));
     return {
       run: DAY.title,
@@ -303,10 +320,9 @@ export class DayRoom {
         ...(this.goalAt >= 0 && this.duskAt < 0 ? { goal: DAY.goal.text } : {}),
         ...(this.done ? { done: true as const } : {}),
         taps: [],
-        shades: [],
+        shades,
         looks: this.looks(),
-        // The cook's fire only: no nightshade is near enough to hear.
-        hear: { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: 99 },
+        hear: { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: hush },
         acts,
         day: { ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
       },

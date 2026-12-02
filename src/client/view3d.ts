@@ -22,7 +22,7 @@ import { SIEVE } from "../engine/sieve.js";
 import { RESCUE_LOOK, RescueFx, type VillagerRig } from "./rescue-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { dressYard } from "./yard-dress.js";
-import { CampFx, Run2Fx, dayLights, dressCamp, dressDayPoles } from "./camp-dress.js";
+import { CampFx, Run2Fx, dressCamp, dressDayPoles } from "./camp-dress.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
@@ -3606,7 +3606,7 @@ export class World {
       return;
     }
     if (!this.campFx) {
-      this.campFx = new CampFx(glowSprite, r ? RUN2_LIGHTS : st.camp?.day ? dayLights() : undefined);
+      this.campFx = new CampFx(glowSprite, r ? RUN2_LIGHTS : undefined);
       this.scene.add(this.campFx.all);
     }
     // The cold brazier: no fire, no light of its own. In run 2 it lights a bank at a time, full on the sixteenth.
