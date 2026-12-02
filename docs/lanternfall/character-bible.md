@@ -370,7 +370,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 Voices and casting (the cast and build threads own them). The Part 1 home-island cast beyond stubs. Lines for
 Arcs 2 to 4 that are still drafts. Show models for anyone but Hesta at 16.
 
-## The guide Ladi linked (2 Dec)
+## The guide Ladi linked (1 Dec, 5:01 PM)
 "AI Character Bible" at theprompthome.com is about keeping a character's look steady across image and video
 renders: front, side and back views, an expressions sheet, a turnaround, a pose sheet, a colour palette, and an
 "identity lock" (what never changes: face, eyes, hair; what may: clothes, pose, light). Read from search summaries
