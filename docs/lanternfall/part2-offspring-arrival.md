@@ -35,10 +35,11 @@ asked of the cutscene thread; the others exist.
    pleased, eyes up at the wall.
    - Outrider: "Who lights a fire that size to keep warm, friend? You light it to bring one of them down."
    - Rook: "One of what?"
-   - Outrider: "The kind that eats every light it finds. We owe one of them, friend, and tonight we pay it in the
-     back while it feeds." (Changed 5:05 AM: the first wording made them look for loot. Ladi's ruling of 28 Nov is
-     that they call it down "to kill it, for revenge", and that they are "fools, not traders". What the revenge is
-     for is not ruled, so the line says only that they owe one.)
+   - Outrider: "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our hooks in
+     its back while it feeds." (Changed 5:05 AM: the first wording made them look for loot. Ladi's ruling of 28 Nov
+     is that they call it down "to kill it, for revenge", and that they are "fools, not traders". What the revenge
+     is for is not ruled, so the line says only that they owe one. Changed again 5:30 AM: "we pay it in the back"
+     could be heard as an offering.)
    - Rook, thought: "I lit that fire for them."
 2. Picture yard-15: it comes over the wall. NEW strip B: Rook's face, eyes wide, mouth open, the fire's light
    shaking on it. He is the most frightened person in the yard.
@@ -51,9 +52,9 @@ asked of the cutscene thread; the others exist.
    the map, not over yard-16, whose striker is not her). Then strip C: the gate one and the lantern man hauling a
    hooked pole whose tip is in the lit crack. NEW strip D: its eye, close, calm, the
    brazier's fire reflected in it. It has not noticed them.
-   - Outrider: "Round the back of it, lads, now, while it's feeding!"
+   - Outrider: "Round the back of it, lads, now, while it's feeding."
    - The cook: "I hit it. I hit it and it never even..."
-   - The lantern man: "The hook's in. It's in, and it won't come, it's like pulling on a hill."
+   - The lantern man: "The hook's in. It's in, and it won't come, it won't..."
    - Outrider: "Harder, then, lads. Is it made of stone? It is not."
 5. Map. The brazier goes dark. It turns from it toward the crew. NEW strip E: three crew faces as the eye comes
    round onto them.
@@ -80,33 +81,46 @@ Rulings it stands on: she is tracking the boy, finds him with the crew she warne
 says for whom she takes the boy [D, reasons withheld]; her face is first seen at the collar [D]; a glove coming off
 means her light is about to be used [bible].
 
-7. No walking in. The crew run for the gate and stop dead. Picture yard-19b: she is already standing in it, hood
-   up, gloved, still. On the map the crew back away from her, toward the offspring.
-   - The gate one: "It's her. She's found us, she's..."
-   - Outrider: "We were stopping. Weren't we stopping, lads? This was the last one, the very last."
-8. She does not answer him or look at him. She walks straight down the yard and they part. NEW strip H: Outrider's
-   face turned up to her as the edge of her black cloak crosses the picture; she is past him already.
-   - Solenne: "Where is the boy?"
-   - The lamp hand: "The lad? He's by the wagons, he's only been eating with us, he's..."
+7. No walking in on the map. The crew break for the gate. Picture yard-19b, seen from behind her: she is already
+   standing outside it, hood up, still, and the cook and the lamp hand come through and see her.
+   - The lamp hand: "It's her. It's her, she's come, she's..."
+   Picture yard-19c: she walks in between them. They go by on either side and out into the dark, and she does not
+   turn her head. She lets them go. (A cop would stop them. She has not come for them.)
+8. Map. Inside, Outrider, the gate one and the lantern man back away from her, toward the offspring. She walks
+   straight down the yard. NEW strip H: Outrider's face turned up to her as the edge of her black cloak crosses
+   the picture; she is past him already.
+   - Outrider: "You said it wouldn't die. Didn't you say? You did, you did say."
+   She does not look at him.
+   - Solenne: "Nobody is paying me for you."
+   - Solenne: "The boy comes with me."
+   - The gate one: "Our lad? He's by the wagons, take him, he's only been eating with us, he's..."
    The offspring stands between her and the wagons. Its eye is coming round to them.
 9. NEW strip I: her hand, the glove coming off finger by finger, light leaking between the fingers. Picture
    yard-20: her open hand full of light, holding its eye. NEW strip J: the eye, wide now, the pupil shrunk to a
    point with her light in it (the answer to strip D, where it was calm). NEW strip K: Rook's face lit white by
-   her light. He is looking at her, not at the thing.
-   - Rook, thought: "Five of them could not turn its head, and she holds it with one hand."
+   her light. He is looking at her, not at the thing. No line: the two strips say it. (Cut 5:30 AM: Rook's thought
+   "Five of them could not turn its head, and she holds it with one hand." told the player what the pictures show.)
 10. She has not looked at Rook once. Run 3 begins.
 
-Her one line is her first in the game. Her first words TO ROOK are still at the shard throw [L].
+Picture check on the old gate pictures (5:20 AM) [D]: yard-19b and 19c show the cook and the lamp hand, not the
+gate one, so "It's her" is the lamp hand's and the answer about the boy is the gate one's. 19c shows the two
+passing her on their way out, which is why she now lets them go. 19b, 19c and 19d show a tall fire behind the
+gate, and yard-20 shows a dark yard: once the brazier is eaten the fire should be gone, so those two want the fire
+dimmed, or the fire needs a reason. 19a and 19d are not used.
 
-## Scene check (19 lines: 16 spoken, 3 thoughts)
-- Question with his own answer: 3, all Outrider's, none running. Sayings: 1 (his first line; he alone in the
-  camp may have one). Kickers 0. Three short sentences: 0 (his panic line is three clauses, on purpose). Comebacks 0.
-- Crew lines (6) all break off or repeat, as their sheet says. Solenne: one whole cold sentence, a question of
-  fact, no reason, no look at Rook. Outrider's last line is his question-and-answer habit gone to pieces.
-- Exclamation marks: Rook 3, Outrider 3 (one before the panic, two in it), the gate one 1. Rook is the loudest.
-- Rook: two spoken alarms, one question, two plain thoughts; no turning fragment. He does not say whose lantern it
-  is: "It was my daughter's." is Ladi's FINAL line at the collar and is kept for there.
-- Outrider raises his voice only at the lantern, as his entry says.
+Her two lines are her first in the game. "Nobody is paying me for you." is the line that makes her a hired hand
+and not a guard [D]. It comes close to her rule against giving reasons: it says what she is not there for, and not
+who pays or why. If Ladi reads it as explaining herself, it goes and "The boy comes with me." stands alone. Her first words TO ROOK are still at the shard throw [L].
+
+## Scene check (19 lines: 17 spoken, 2 thoughts)
+- Question with his own answer: 3, all Outrider's, none running; the third ("Didn't you say? You did, you did
+  say.") is the habit gone to pieces in front of her. Sayings: 1 (his first line; he alone in the camp may have
+  one). Kickers 0. Three short sentences: 0. Comebacks 0.
+- Crew lines (6: lamp hand 3, cook 1, lantern man 1, gate one 1) all break off or repeat, as their sheet says.
+  Solenne: two whole cold sentences, both conclusions, no question, no look at Rook.
+- Exclamation marks: Rook 3, Outrider 2 (both in the panic at the lantern, the only time he raises his voice).
+- Rook: two spoken alarms, one question, two plain thoughts; nothing in her entrance. He does not say whose
+  lantern it is: "It was my daughter's." is Ladi's FINAL line at the collar and is kept for there.
 - Weakest: Outrider's second line, which carries the explaining. "Harder, then, lads." could go if it is too long.
 
 ## Checks run, and not run
@@ -116,8 +130,17 @@ Her one line is her first in the game. Her first words TO ROOK are still at the 
   which leans on night 2).
 - Withdrawn from that draft, after Ladi's 4:32 AM note: Rook's calm thought "It walked straight past me to the
   fire." He does not know yet that it ignores him.
-- Not run yet: a second cold read of this longer version, and the picture check on the NEW strips, which do not
-  exist yet. Both before any line is voiced.
+- Second cold bible check, 5:25 AM, on all ten beats: no hard break. Asked who she is, the reader said she is on
+  her own business (she lets the two go, never looks at Rook, stops the thing only because it is in her way), but
+  that three things still pulled toward a guard: "She's found us", Outrider's "We were stopping", and "Where is
+  the boy?" as a searcher's question; and that nothing on screen showed a hire. All three lines changed, and the
+  paid line added. Also used: Outrider's "!" before his panic (gone); "pay it in the back" (reworded); the lantern
+  man's "pulling on a hill" as a saying, which only Outrider may have (now it breaks off); "The lad" (now "Our
+  lad"); Rook's thought in beat 9 (cut). Not used: that the crew's barks name what a picture shows ("look at the
+  size of it", "it's looking at us"). Ladi asked for the crew to be heard failing and panicking, and these are
+  that.
+- Not run yet: a cold read of the changed lines in beats 7 and 8, and the picture check on strips H to K, which do
+  not exist yet. Both before any line is voiced.
 
 ## For the cutscene thread: the NEW strips, all wide, comic style, no text
 Drawn (A to G): A Outrider pleased, lit from below. B Rook's terror. C pole and hook on the lit crack. D the eye,
