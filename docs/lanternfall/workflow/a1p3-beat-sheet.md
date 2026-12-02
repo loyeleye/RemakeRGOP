@@ -1,5 +1,8 @@
 # Arc 1 Part 3, "the first deal": beat sheet for Ladi (story thread, 1 Dec 2026)
 
+**2 Dec: read `a1p3-outline-2dec.md` first.** It is the current outline; where it differs from this sheet (the
+beacon jobs, the cause of the offspring on the cage night, where the knot falls), it wins.
+
 The first output of the new workflow: beat cards, two rounds by a cold critic (21 problems raised, records in
 `critic-round-1.md` and `critic-round-2.md`), revised twice. Nothing below is Ladi's unless marked.
 Marks: [L] Ladi's own. [A] Claude's draft Ladi agreed to. [Bible] Part 3's beat list (Claude's, accepted 22 Nov).
