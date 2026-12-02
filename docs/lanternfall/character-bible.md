@@ -217,7 +217,8 @@ brainstorm]. Powerless; not a trainee [L].
 **2. Visual anchors** [Cast]. Tall Filipina girl of sixteen, long straight black hair tied low, a calm ordinary
 face with a closed mouth. A stone-grey wrap tunic and dark brown skirt; no cream, yellow, orange, rust, olive or
 blue. Seen from behind at the lamps; in three-quarter profile outside the hall [L].
-**3. Voice.** Practical, few words; one line in the whole first flashback at most [critics, 1 Dec]. Must not sound
+**3. Voice.** Practical, few words. One line in the whole first flashback, cut off, at the lamps [L, card, 1 Dec
+5:51 PM: "One, cut off, at the lamps"]; its wording is still a draft. Must not sound
 like the adult, so her shape is the adult's opposite [D]: an unfinished sentence, cut off, and she answers by
 doing something. She never gets the last word and never gives an order. Never shares a voice with grown Solenne,
 placeholders included [L]. Model [OPEN]. No approved lines.
