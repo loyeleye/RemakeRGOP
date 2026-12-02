@@ -1,0 +1,180 @@
+# Arc 1 Part 2: Solenne's entrance, five mock versions to prototype (story thread, 2 Dec 2026, 5:40 AM PT)
+
+For the gameplay thread to prototype and Ladi to judge by playing. Every version is [D]: mine, unjudged. Nothing
+here approves a render, a voice take or Spark.
+
+## Why there are several [L]
+Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
+3-5 of them to life so we have concrete prototypes to figure out what works best."
+
+## The brief, in Ladi's words [L, 2 Dec]
+4:49 AM: "The way the gameplay does it, she pathfinds her way in with no stills or cutscene until she reaches it and
+shows a random woman shining a light on the monster. It makes you think of her like an on duty cop and not a
+mercenary / story balance shifter."
+
+5:15 AM: "Overall, the emotion is wrong. You have the whole scene explaining, like she is the cop coming in to save
+them and that now that she is here, you want to go ahead and clear up all the misconceptions about her. That is not
+the goal of her entrance. The emotion we want to feel about Solenne is that she is the other monster. And to beat a
+monster you need another monster. That is how the crew feel about her and the audience and Rook should be on the
+fence of whether or not to believe that depiction of her. Think about how other shows have done this. With overt
+displays of power. Flashy, quick, almost effortless. Like when the MCU introduced the Hulk or Scarlet Witch. Or
+other popular shows when the anti-hero shows up. The emotion we got when Hesta crashed in like a comet. We don't
+want Solenne to copy Hesta but her entrance should be similar because she is the strongest character in this scene
+right now, offspring included."
+
+5:18 AM: "To be clear, I don't want Solenne coming in like a comet. Her walking in is fine but she needs to show
+strength and a level of relaxation that irks the audience. Think of shows, anime and other games where a strong
+character enters the scene and completely changes the balance. My comparison of this is almost like Gojo Satoru in
+JJK, but not quiet as overpowered (she has her weaknesses but she's lived 100 years so she is very adept at covering
+those weaknesses)".
+
+5:22 AM: "Another good example is John Wick". What I take from that [D]: everyone in the room knows who has walked
+in before anything is done, and their faces tell us; and what is then done is exact and sparing, the work of long
+practice, with nothing spent for show.
+
+## What all five share
+- Start: the lantern has been thrown, the offspring has smashed the cart going after it, and its black hand is
+  closing over Lumi's lantern in the grass (picture yard-18). The noise of the yard thins until one thing is left:
+  footsteps, at a walk.
+- She walks in through the gate, on the map, at walking pace, and that pace never changes. Gate pictures 19b v3
+  and 19c v3 can open any version: the cook and the lamp hand run out past her and she does not turn her head.
+- She says nothing. She never looks at Rook or speaks to him [L]. Her face stays in the hood's shadow down to the
+  mouth, which shows nothing. Nothing is explained by anyone: the crew said what they think of her on night 2
+  ("You remember what she did to the other group that disobeyed her..." [L, FINAL]).
+- The room knows her first. The crew are running from the monster; they see her and stop. Nobody will pass her.
+  A lane opens down the middle of the yard with the crew at its edges, eyes down, nearer the monster than they
+  were. One line at most, the same in every version so that the staging is what gets compared. Outrider,
+  whispering, the man who was shouting a moment ago: "It's her. Down, lads. Down, and not a word." Strip H
+  (Outrider's face as her cloak passes) is the look of someone who knows what he is watching. The crew hide from
+  her and watch [L]. Nobody cheers.
+- The lantern. On her way she steps over Lumi's lantern in the grass, the thing Rook has just screamed for, and
+  the hem of her cloak drags across it. She does not look down. It stays where it lies. (This is the irritation
+  aimed at the player, who cares about that lantern. "Then you should have held on to it." [L, FINAL] answers it
+  later.)
+- Strip K v2 (Rook's terrified face going white from one side) plays at the first moment her light shows.
+- Her light is bare for a few seconds and no longer [D]. It costs her memory, a flare draws offspring, and she is
+  running out [L, bible]. The glove goes back on as soon as it can. On screen that reads as contempt. It is thrift,
+  from someone with a hundred years' practice at making thrift look like contempt. Nothing on screen says so.
+- End: at the wagons the boy backs against a wheel and looks past her, at Rook. She does not hold out a hand or
+  wait. She lifts him and is already walking. It should look like a taking, not a rescue. The one thing on the
+  other side of the scale: the glove was back on before she touched him. Nobody remarks on it. The offspring is up and its eye is on her. Run 3 begins, unchanged: force does
+  not kill it, and her arms are full.
+- The last picture in every version is the same NEW one, "her": the first picture that is OF her. Low angle,
+  close, pulling the glove back on finger by finger, already walking away from what she has just done.
+- About twelve seconds from the footsteps to the boy.
+
+## Mock 1: The walk
+**The idea:** she does not stop walking, so the monster has to go backward.
+1. Still walking, she takes one glove off (strip I v2). Every shadow in the yard swings and stretches, as if the
+   sun had come up in one second at midnight. The eye snaps round (strip J). It drops the lantern and charges
+   her, fast, for the first time tonight.
+2. NEW picture "the stop": the thing at full charge with every limb off the ground, stopped dead against one
+   small open palm. She is in the middle of a step, elbow bent, not braced, and her hood is turned toward the
+   wagons. She is not looking at it.
+3. Map: she keeps walking. It goes backward in front of her palm at her pace, the whole length of the yard, claws
+   ploughing four furrows. NEW picture "the walk": the small figure walking, the huge thing bent back before her
+   hand, the crew pressed to the walls as she goes by. With her other hand she is tucking the empty glove into
+   her belt.
+4. At the wall it climbed in by she turns her hand over, once, like shaking water off her fingers. It goes back
+   over the wall. Her hand closes. Night.
+- **What irks:** she never gives it her eyes.
+- **On the board:** offspring slides back one tile per step of hers; furrow marks stay; one light sweep.
+- **New pictures:** the stop, the walk, her.
+
+## Mock 2: Out of reach
+**The idea:** it cannot touch her, and she never raises a hand to prove it.
+1. One glove comes off and the bare hand just hangs at her side, lit, like a lamp she is carrying. She walks
+   straight at the offspring. It turns from the lantern and strikes at her.
+2. NEW picture "the hand": close. Its black hand, bigger than she is, stopped a palm's width above her hood,
+   the fingers smoking. She has not looked up.
+3. Map: it strikes twice more as she walks, and each blow slows as it nears her and slides off. The misses land
+   on the camp: the cook-pot, a wagon wheel. NEW picture "under it": wide. A small hooded figure
+   walking between its forelegs and under its belly, the shortest way to the wagons, while it tears up the
+   ground on both sides of her.
+4. She comes out the far side. It is still swinging. She has not once looked at it.
+- **What irks:** she never admits it is there. Everything it breaks trying to reach her belongs to someone else.
+- **Run 3:** follows most directly of the five. It is already on her, and she has not spent a thing on it.
+- **On the board:** a small ring of light round her that its blows deflect from; two scripted misses that
+  break props; no sweep, no throw. The blows may be hard to read at sprite size, so the two pictures carry it.
+- **New pictures:** the hand, under it, her.
+
+## Mock 3: The footbridge
+**The idea:** the crew spent the night trying to reach its back. She walks across it.
+1. From the gate she lifts her bare hand. Its eye locks on it (strip J).
+2. As she walks she lowers the hand, palm down. It goes down with it: the forelimbs fold, then the chin is in
+   the dirt. NEW picture "down": the thing flattening under one small lowered palm, the crew staring.
+3. It is flat by the time she reaches it. She does not go round. NEW picture "the footbridge": she walks up its
+   arm and along its back, cloak trailing, over the lit crack the crew were hooking at. Their pole is still
+   standing in it. She moves it aside with the back of her hand as she passes and does not strike.
+4. She steps down on the far side by the wagons. Only then does the hand close.
+- **What irks:** she is standing on the one place that hurts it, and it is only the quickest way across the yard.
+- **On the board:** she paths over the offspring's tiles; it has a lying-flat state.
+- **New pictures:** down, the footbridge, her.
+
+## Mock 4: Put out
+**The idea:** Rook pulls lights. She pulls the monster.
+1. She raises the bare hand in the pull the player has made a hundred times by now.
+2. NEW picture "the pull": the offspring, the whole thing, dragged off the lantern and across the yard on its
+   belly toward her, claws ploughing, eye fixed on her palm (strip J).
+3. Map: she does not step aside. She turns her wrist and it slides past her and out through the gate. NEW picture
+   "the gate": she pushes the gate shut with her heel, already walking on, and its eye is in the gap between
+   the boards.
+4. The gate bulges behind her. By the time she has the boy, it is coming back over the wall.
+- **What irks:** she puts a calamity out like a cat.
+- **For Rook:** his one skill, done to a thing he could not have moved an inch.
+- **On the board:** offspring dragged along a line to the gate and off the map; gate shuts; it re-enters over the
+  west wall as in yard-15.
+- **New pictures:** the pull, the gate, her.
+
+## Mock 5: Two fingers
+**The idea:** the John Wick one. She has done this many times, and it takes exactly as much as it takes.
+1. She walks down the lane the crew have made, gloved. It turns from the lantern and comes at her.
+2. She takes one glove off, unhurried, as it comes. Its blow lands where she was a step ago: she has not dodged,
+   she simply knew where it would fall. NEW picture "the miss": its hand buried in the dirt behind her heel, her
+   cloak not even pulled by it.
+3. As its head comes down past her she puts two bare fingers on its eye. One point of noon, half a second long
+   (the only light in this version). NEW picture "two fingers": close. Two fingertips on an eye as big as she
+   is, the pupil gone to nothing, and her hood turned toward the wagons.
+4. Map: it drops where it stands, the eye screwed shut, the whole thing curled round it. She is already past,
+   and the glove is going back on.
+- **What irks:** it looks like no effort at all, because it is all practice. She gives it two fingers and half a
+  second, and not one look.
+- **Her weakness, covered:** the least light of any version. It reads as the most contempt.
+- **Run 3:** behind her the eye opens again, on her.
+- **On the board:** one scripted miss, one flash a single tile wide, a curled-up state. The cheapest to build.
+- **New pictures:** the miss, two fingers, her.
+
+## Written and dropped
+- **The fire it can't eat:** she swats it once and it then circles the edge of her light, afraid, like a starving
+  dog round a fire, until she gloves. Dropped because both blind readers saw the ring with the crew inside it as
+  a guard's cordon, which is the cop again, and it was the slowest.
+- **Three small things:** earth, wind and light in three flicks. Dropped because both readers put it last (a list
+  of powers, too much of it), and because earth done bigger than Hesta's is a clue that the two are of a kind.
+- **The comet-shaped one** (noon at midnight, then a throw through the wall): dropped on Ladi's 5:18 AM note.
+
+## Blind ranking (5:38 AM, two cold readers, versions shuffled and relabelled; before mock 5 existed)
+Both put The walk first and The footbridge second, then Out of reach and Put out in either order. What I used:
+- The walk and The footbridge are the same board trick with different pictures, so build them as one piece with
+  two endings.
+- Out of reach has the cleanest hand-over to run 3 and the least flash. Three misses were one too many.
+- Put out makes run 3 feel most like a cheat (she put it out of the yard, so why is it a threat?) and reads as
+  comic. Kept as the fifth, to be dropped first if only three or four are built.
+- One reader said none of the versions gave a look from someone who understood what they were seeing, and that
+  her indifference had no target. That is now the crew's lane, strip H and the lantern under her cloak.
+- The same reader said the hand held out to the boy reads as a rescue. I kept it and made it a taking: he looks
+  at Rook and she lifts him anyway.
+Second blind ranking (5:42 AM, one cold reader, the five below shuffled, mock 5 included): Two fingers first
+("a professional, a quiet dread"; the John Wick one), The walk second ("a force of nature"; the Gojo one), Out of
+reach third ("untouchable"), then The footbridge ("a tamer") and Put out ("a conjurer"). The reader's pick of
+three for the widest spread was those first three: skill, power, indifference. It also said, as the first
+reader had, that a hand held out to the boy is a rescuer's posture, so she no longer offers one.
+
+## Build order I'd suggest [D]
+1. Mock 5, Two fingers. 2. Mock 1, The walk. 3. Mock 2, Out of reach. Those three are the spread.
+4. Mock 3, The footbridge, as a second ending on The walk's board. 5. Mock 4, Put out, only if there is time.
+
+## What I'd watch for when playing them [D]
+- Does anyone in the yard look saved? If they do, it has slid back to the cop.
+- Is the player annoyed with her and unable to look away? That is the feeling asked for.
+- Could the player say afterwards whether she is on Rook's side? They should not be able to.
+- Does it still take about twelve seconds?
