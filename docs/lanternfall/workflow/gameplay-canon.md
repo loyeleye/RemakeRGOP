@@ -91,3 +91,6 @@ R34. The order keeps the beacons, and crews feed them on contract. [L, 1 Dec 8:4
      order, crews feed them"] Story thread's draft on top: Part 3's jobs are feeding a beacon while offspring gather
      at it (lamplighter work, the Fixer's plain reason to hire Rook); runs 2 and 3 to be reshaped when Part 3
      resumes. A beacon taken down is for later arcs. Draft, not ruled: Part 3's nest sits under the north-east beacon (maps thread's city board).
+
+## Seeing a light [L, 2 Dec 4:33 AM, card: "Only where the beam falls"]
+R36. An offspring sees a light only where it falls: Rook's lantern only where its beam touches it; a fire or a person's light in use only while it stands in that light's glow. Of what it sees, it goes in R2's order. Every light's edge shows on the ground. This narrows R2's "from anywhere" and "near it".

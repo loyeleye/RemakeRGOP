@@ -23,7 +23,7 @@ run costs him the fire and resets the round (R17). Ticks are 0.6 s.
 - **Solenne** holds an offspring's eye at a cost to her memory (R4).
 - **Nightshades** hunt him in the dark and never snuff light (R1); light snuffs them.
 
-## The one new rule: a light is seen where it falls [D, a change to R2, for Ladi]
+## The one new rule: a light is seen where it falls [L, 2 Dec 4:33 AM, card: "Only where the beam falls"; changes R2]
 Part 2 never had more than one offspring, so "from anywhere" and "near it" never had to mean a distance. With a
 gathering they must, or an open lantern pulls every offspring on the board and runs 1 to 3 can't be played.
 - **An offspring sees a light only where that light falls.** The lantern is seen only by an offspring its beam
