@@ -68,7 +68,11 @@ describe("Run 2's scenes on its board: the spots against the plan and the board"
     expect(run3Starts().lantern).toEqual([-12, 7]);
     expect(Y.chase.path).toEqual([[-9, -1], [-11, 3], [-12, 4]]);
     // Her path is the story thread's rework (2 Dec): from the gateway straight down the yard, then to her run 3 start. The boy does not come in with her.
-    expect(Y.solenne.path).toEqual([[1, -9], [1, -5], [10, -1]]);
+    expect(Y.gate.walkIn.path.slice(1)).toEqual([[1, -9], [6, -5], [10, -1]]);
+    expect(Y.gate.walkIn.boyPath.at(-1)).toEqual([12, 0]);
+    // The prototypes: from the gateway straight at it in the south-west corner, over the lantern.
+    expect(Y.gate.path[0]).toEqual([1, -9]);
+    expect(Y.gate.path).toContainEqual([-12, 7]);
     expect(Y.hide.north.path).toEqual([[-4, -2], [2, -5], [7, -6.5], [10.6, -7.2]]);
     expect(Y.hide.south.path).toEqual([[-5, 1], [0, 4], [6, 4.5], [10.6, 6.4]]);
     expect(Y.hide.north.who.length).toBe(2);
@@ -95,15 +99,17 @@ describe("Run 2's scenes on its board: the spots against the plan and the board"
   });
 
   it("the ending: every spot people stand on is open ground, and every path can be walked", () => {
-    for (const s of [Y.rook, Y.lantern.hip, ...Y.strike.spots, ...Y.hide.north.spots, ...Y.hide.south.spots, ...Y.gate.out.spots, ...Y.gate.stay.spots, ...Y.gate.stay.back]) expect(open(s), String(s)).toBe(true);
+    for (const s of [Y.rook, Y.lantern.hip, ...Y.strike.spots, ...Y.hide.north.spots, ...Y.hide.south.spots, ...Y.gate.out.spots, ...Y.gate.stay.spots, ...Y.gate.stay.lane, ...Y.gate.walkIn.spots]) expect(open(s), String(s)).toBe(true);
     for (const s of [...Y.hide.north.path, ...Y.hide.south.path]) expect(open(s), String(s)).toBe(true);
-    expect(walks(Y.solenne.path)).toBe(true);
+    expect(walks(Y.gate.walkIn.path)).toBe(true);
+    expect(walks(Y.gate.walkIn.boyPath)).toBe(true);
     // The plan's own first point is off this board, so a path from it cannot be walked.
-    expect(walks([BOARD_NOTE.moved[0].plan, ...Y.solenne.path])).toBe(false);
+    expect(walks([BOARD_NOTE.moved[0].plan, ...Y.gate.walkIn.path.slice(1)])).toBe(false);
     // Run 3's own starts, on run 2's board.
     const R = run3Starts();
     for (const s of [R.rook, R.solenne, R.boy]) expect(open(s), String(s)).toBe(true);
-    expect(Y.solenne.path.at(-1)).toEqual([...R.solenne]);
+    expect(Y.gate.walkIn.path.at(-1)).toEqual([...R.solenne]);
+    expect(Y.gate.walkIn.boyPath.at(-1)).toEqual([...R.boy]);
     // The strikers stand at its edge behind it as it feeds, its face to the brazier; the hiding places are on the east side, clear of where it stands.
     for (const s of Y.strike.spots) expect(Y.feed.at[0] - s[0]).toBeGreaterThanOrEqual(OFFSPRING.it.size / 2);
     for (const s of [...Y.hide.north.spots, ...Y.hide.south.spots]) expect(s[0]).toBeGreaterThanOrEqual(10);
@@ -111,7 +117,7 @@ describe("Run 2's scenes on its board: the spots against the plan and the board"
 
   it("nothing of the scene goes near the corner where the lantern lies, but the offspring", () => {
     const L = run3Starts().lantern, far = (s: Spot) => Math.hypot(s[0] - L[0], s[1] - L[1]) > OFFSPRING.lanternDark;
-    for (const s of [Y.rook, run3Starts().rook, Y.lantern.hip, ...Y.strike.spots, ...Y.hide.north.path, ...Y.hide.south.path, ...Y.hide.north.spots, ...Y.hide.south.spots, ...yardSteps(board, Y.solenne.path), ...Y.gate.out.spots, ...Y.gate.stay.spots, ...Y.gate.stay.back, ...RUN2.people.map((p) => p.at)]) expect(far(s), String(s)).toBe(true);
+    for (const s of [Y.rook, run3Starts().rook, Y.lantern.hip, ...Y.strike.spots, ...Y.hide.north.path, ...Y.hide.south.path, ...Y.hide.north.spots, ...Y.hide.south.spots, ...yardSteps(board, Y.gate.walkIn.path), ...yardSteps(board, Y.gate.walkIn.boyPath), ...Y.gate.out.spots, ...Y.gate.stay.spots, ...Y.gate.stay.lane, ...RUN2.people.map((p) => p.at)]) expect(far(s), String(s)).toBe(true);
     expect(RUN2.end.yard.chase.path.at(-1)![1]).toBeLessThan(L[1]);
   });
 
@@ -236,99 +242,65 @@ describe("Run 2, its ending on the board", () => {
     expect([y.it!.x, y.it!.y]).toEqual([...R.it]);
   });
 
-  it("the entrance rework (gate.on 1): after the cheer, over the wall, the blows, the lantern thrown, the cart smashed, she comes in at the gate and they hide, and done; in that order, with its eighteen lines", () => {
-    Y.gate.on = 1;
-    const { room, lines, msgs, link } = toFull(4);
-    const g = room.state.game, said = lines.length;
-    const beats: string[] = [], stills: string[] = [], stillAt: Record<string, string> = {};
-    let near = Infinity, sceneTicks = 0, seenHer = -1, firstHit = -1, smashAt = -1, shoveAt = -1, n = 0;
-    const L = run3Starts().lantern;
-    // The player's taps do nothing from the sixteenth bank on.
-    link.message(JSON.stringify({ t: "act", action: { kind: "walk", to: at([8, -6]) } }));
-    for (; !room.state.end?.done && n < 400; n++) {
-      const waited = !!room.state.panels;
-      room.onTick();
-      const v = room.storyView(), s = v.run2!.scene!.end!;
-      if (beats.at(-1) !== s.beat) beats.push(s.beat);
-      if (v.panels && stills.at(-1) !== v.panels.id) stills.push(v.panels.id), (stillAt[v.panels.id] = s.beat);
-      if (!waited && s.beat !== "cheer") sceneTicks++;
-      if (s.her && seenHer < 0) seenHer = n;
-      if (s.hits && firstHit < 0) {
-        firstHit = n;
-        // The blows land with the three on their spots at its edge, behind it by the fight's own rule.
-        const it = room.state.yard!.state.it!;
-        Y.strike.who.forEach((key, i) => {
-          const p = g.players.find((q) => q.id === room.state.ids[key])!.pos;
-          expect(rel(p), key).toEqual(Y.strike.spots[i]);
-          const to = Math.atan2(p.y - c.y - it.y, p.x - c.x - it.x);
-          let d = Math.abs(to - it.face) % (2 * Math.PI);
-          if (d > Math.PI) d = 2 * Math.PI - d;
-          expect((d * 180) / Math.PI, key).toBeGreaterThanOrEqual(OFFSPRING.wound.behind);
-        });
-        expect([it.x, it.y]).toEqual(Y.feed.at);
+  for (const [v, name, cards] of [
+    [5, "Two fingers", ["run2-miss", "run2-fingers"]],
+    [1, "The walk", ["run2-stop", "run2-walk"]],
+    [3, "The footbridge", ["run2-down", "run2-bridge"]],
+    [2, "Out of reach", ["run2-thehand", "run2-under"]],
+  ] as const)
+    it(`entrance prototype ${v}, ${name}: the gate pictures, she walks at it a tile a tick and over the lantern, one whispered line, its two cards, the last picture, and run 3's starts`, () => {
+      Y.gate.on = v;
+      const { room, lines } = toFull(4);
+      const g = room.state.game, said = lines.length, stills: string[] = [], L = run3Starts().lantern;
+      let smashAt = -1, seenHer = -1, n = 0, over = false, maxLight = 0, poses = new Set<string>(), furrows = 0;
+      let prev: { x: number; y: number } | null = null, walking = true;
+      for (; !room.state.end?.done && n < 600; n++) {
+        const waited = !!room.state.panels;
+        room.onTick();
+        const vw = room.storyView(), s = vw.run2!.scene!.end!;
+        if (vw.panels && stills.at(-1) !== vw.panels.id) stills.push(vw.panels.id);
+        if (s.smash !== undefined && smashAt < 0) smashAt = n;
+        if (s.her && seenHer < 0) seenHer = n;
+        if (s.pose) poses.add(s.pose);
+        furrows = Math.max(furrows, s.furrows?.length ?? 0);
+        if (s.her) {
+          const at = rel(s.her);
+          if (at[0] === L[0] && at[1] === L[1]) over = true;
+          // Her pace never changes: a tile a tick on every tick the scene runs, until the last picture.
+          if (stills.includes("run2-her")) walking = false;
+          if (walking) maxLight = Math.max(maxLight, s.her.light);
+          if (walking && prev && !waited && !vw.panels) expect(Math.max(Math.abs(s.her.x - prev.x), Math.abs(s.her.y - prev.y)), `tick ${n}`).toBeLessThanOrEqual(1);
+          prev = { x: s.her.x, y: s.her.y };
+        }
       }
-      if (s.smash !== undefined && smashAt < 0) {
-        smashAt = n;
-        const it = room.state.yard!.state.it!;
-        expect(it.x).toBeCloseTo(Y.chase.path.at(-1)![0]);
-        expect(it.y).toBeCloseTo(Y.chase.path.at(-1)![1]);
-        // The lantern is down before it goes after it, and the fire was gone before that.
-        expect(s.lantern?.at).toEqual({ x: c.x + L[0], y: c.y + L[1] });
-        expect(s.fed).toBeDefined();
-        expect(s.her).toBeUndefined();
-      }
-      if (s.shove !== undefined && shoveAt < 0) shoveAt = n;
-      // Nobody carries a lamp near the corner where the lantern lies.
-      const people = [...g.players.map((p) => rel(p.pos)), ...(s.her ? [rel(s.her)] : []), ...(s.boy ? [rel(s.boy)] : [])];
-      for (const p of people) near = Math.min(near, Math.hypot(p[0] - L[0], p[1] - L[1]));
-      // Solenne and the boy are on the board only once they are in.
-      const snap = msgs.filter((m) => m.t === "tick").at(-1) as Extract<ServerMsg, { t: "tick" }>;
-      const names = snap.snap.players.map((p) => p.name);
-      expect(names.includes(YARD_SOLENNE.name)).toBe(!!s.her);
-      expect(names.includes(YARD_BOY.name)).toBe(!!s.boy);
-      expect(room.view().players.some((p) => p.name === YARD_SOLENNE.name)).toBe(!!s.her);
-    }
-    expect(room.state.end?.done).toBe(true);
-    expect(room.storyView().run2?.end?.done).toBe(true);
-    expect(beats).toEqual(["cheer", "over", "feed", "strike", "dark", "lantern", "chase", "solenne", "hold", "done"]);
-    // The three stills at their moments: as it lands, as the lantern is taken, as it comes down.
-    expect(stills.slice(0, 5)).toEqual(["run2-over", "run2-hip", "run2-dark", "run2-gate", "run2-glove"]);
-    expect(stills.slice(5)).toEqual(["run2-hand", "run2-pinned"]);
-    expect(stillAt).toMatchObject({ "run2-over": "feed", "run2-hip": "lantern", "run2-dark": "chase", "run2-gate": "solenne", "run2-glove": "solenne" });
-    expect(firstHit).toBeGreaterThan(0);
-    expect(firstHit).toBeLessThan(smashAt);
-    // She is not on the map until the cart has gone and the gate pictures have shown.
-    expect(seenHer).toBeGreaterThan(smashAt);
-    expect(smashAt).toBeLessThan(shoveAt);
-    // Its lines, the story thread's drafts, each once and in the sheet's order; his two thoughts are thoughts. Nothing he was told to do was done.
-    const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, ...T.her];
-    expect(sheet.length).toBe(18);
-    // Hers carry a tag, never her name.
-    expect(lines.slice(said).filter((l) => l.player === YARD_SOLENNE.id).map((l) => l.who)).toEqual([Y.solenne.tag, Y.solenne.tag]);
-    expect(lines.some((l) => l.who === YARD_SOLENNE.name)).toBe(false);
-    expect(lines.slice(said).map((l) => l.text)).toEqual(sheet.map((l) => l.text));
-    expect(lines.slice(said).every((l) => l.draft)).toBe(true);
-    expect(lines.slice(said).filter((l) => l.thought).map((l) => l.text)).toEqual(["I lit that fire for them.", "It has not seen me yet."]);
-    // Where everyone ends: run 3's own starts, the crew behind the east carts, the lantern where runs 3 and 4 have it.
-    const R = run3Starts(), y = room.state.yard!.state, who = (key: string) => rel(g.players.find((p) => p.id === room.state.ids[key])!.pos);
-    expect(rel(g.players[0]!.pos)).toEqual([...R.rook]);
-    expect([y.her!.x, y.her!.y]).toEqual([...R.solenne]);
-    expect([y.boy!.x, y.boy!.y]).toEqual([...R.boy]);
-    expect([y.it!.x, y.it!.y]).toEqual([...R.it]);
-    expect(Math.cos(y.it!.face)).toBeCloseTo(1);
-    expect(y.lantern).toEqual({ at: [-12, 7] });
-    Y.hide.north.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.north.spots[i]));
-    Y.hide.south.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.south.spots[i]));
-    // The cook and the lamp hand got out at the gate, and are off the map.
-    expect(room.storyView().run2!.scene!.end!.gone).toEqual(Y.gate.out.who.map((key) => room.state.ids[key]));
-    Y.gate.out.who.forEach((key, i) => expect(who(key), key).toEqual(Y.gate.out.spots[i]));
-    expect(near).toBeGreaterThan(OFFSPRING.lanternDark);
-    // Its length: the scene's own ticks and the three stills.
-    const secs = sceneTicks * 0.6 + panelSeconds("run2-over") + panelSeconds("run2-hip") + panelSeconds("run2-dark") + panelSeconds("run2-gate") + panelSeconds("run2-glove") + panelSeconds("run2-hand") + panelSeconds("run2-pinned");
-    // The action is about 30 seconds; the fifteen lines hold it while each is read.
-    expect(secs).toBeLessThan(50 + 18 * 6);
-    expect(secs).toBeGreaterThan(15);
-  });
+      expect(room.state.end?.done).toBe(true);
+      expect(seenHer).toBeGreaterThan(smashAt);
+      expect(over).toBe(true);
+      expect(stills.slice(0, 4)).toEqual(["run2-over", "run2-hip", "run2-dark", "run2-gate"]);
+      for (const c of cards) expect(stills, c).toContain(c);
+      expect(stills.at(-1)).toBe("run2-her");
+      expect(stills).toContain("run2-rook");
+      // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.
+      const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper];
+      expect(lines.slice(said).map((l) => l.text)).toEqual(sheet.map((l) => l.text));
+      expect(lines.at(-1)!.draft).toBe(true);
+      // What each does to it.
+      expect([...poses]).toEqual(v === 5 ? ["curl"] : v === 3 ? ["flat"] : []);
+      if (v === 1) expect(furrows).toBeGreaterThan(0), expect(furrows).toBeLessThanOrEqual(Y.gate.one.furrows);
+      else expect(furrows).toBe(0);
+      expect(maxLight).toBe(v === 5 ? Y.gate.five.light : v === 2 ? Y.gate.two.ring : OFFSPRING.her.full);
+      // Where everyone ends: run 3's own starts; two hid north and one south; the cook and the lamp hand are off the map.
+      const R = run3Starts(), y = room.state.yard!.state, who = (key: string) => rel(g.players.find((p) => p.id === room.state.ids[key])!.pos);
+      expect(rel(g.players[0]!.pos)).toEqual([...R.rook]);
+      expect([y.her!.x, y.her!.y]).toEqual([...R.solenne]);
+      expect([y.boy!.x, y.boy!.y]).toEqual([...R.boy]);
+      expect([y.it!.x, y.it!.y]).toEqual([...R.it]);
+      expect(y.lantern).toEqual({ at: [-12, 7] });
+      Y.hide.north.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.north.spots[i]));
+      Y.hide.south.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.south.spots[i]));
+      expect(room.storyView().run2!.scene!.end!.gone).toEqual(Y.gate.out.who.map((key) => room.state.ids[key]));
+      expect(room.storyView().run2!.scene!.end!.pose).toBeUndefined();
+    });
 
   it("the stills wait for the page, and go on by themselves if it never answers", () => {
     const { room, link } = toFull(2);

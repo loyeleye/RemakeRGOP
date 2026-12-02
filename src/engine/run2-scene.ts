@@ -67,26 +67,42 @@ export const RUN2_YARD = {
   /** 4. It goes after the lantern (the plan's "breach"): `speed` tiles a tick along the path, and at its end the west cart in the gap is smashed: the cart at `cart` becomes run 3's, at `smashed`. */
   chase: { path: [[-9, -1], [-11, 3], [-12, 4]] as Spot[], speed: 1.5, cart: [-13, 4] as Spot, smashed: [-13.35, 4] as Spot },
   /**
-   * 5. Solenne (reworked 2 Dec: the story thread's beats 7 and 8, on Ladi's note that she "pathfinds her way in" like anyone).
-   * As it goes after the lantern the crew break for the gate (`gate`): two get out to the court, and are off the map once
-   * the gate pictures have shown; three stop short. The pictures (engine/panels.ts "run2-gate") show her outside and then
-   * coming in between the two. Then she is in the gateway and walks straight down the yard to her run 3 start (`path`),
-   * the three backing away from her toward the offspring (`back`) while they speak. `light`: her light as she walks (of
-   * OFFSPRING.her.full). The boy is by the wagons throughout, where run 3 has him: he does not come in with her.
-   * `tag`: the name on her lines (nobody has said her name yet); a PLACEHOLDER of this thread's.
+   * 5. Solenne's entrance: four prototypes to play side by side (the gameplay thread's staging,
+   * docs/lanternfall/workflow/p2-entrance-prototypes-brief.md on its branch, 2 Dec, from the story thread's mocks, on Ladi's
+   * ask for concrete prototypes). `gate.on` chooses (?p2=end.yard.gate.on:N): 0 the old walk-in (now, to compare against:
+   * she comes in at the north gate with the boy behind her as it goes after the lantern, all five hide, the gate one has
+   * the line); 5 Two fingers; 1 The walk; 3 The footbridge; 2 Out of reach.
+   *
+   * Shared by the four: as it goes after the lantern the crew break for the gate; two get out (`out`) and are off the map
+   * once the gate pictures have shown; she is in the gateway and walks `path` straight at the offspring in the south-west
+   * corner, a tile a tick, never faster or slower, over Lumi's lantern where it lies; the three left (`stay`) step to
+   * either side of her line (`lane`); Outrider whispers as she passes within `hear` tiles (`whisper`, the one line, the
+   * story thread's DRAFT; strip H with it); her light is `light` of OFFSPRING.her.full only when a version opens it; then
+   * the last picture, and the map comes back with her at her run 3 start by the wagons, where the boy has been all
+   * through it, and the lunge as built. The new pictures are stand-in cards (`cardSec` each) until Ladi OKs drawing them.
+   * Not built: her hood turned east, the footsteps' sound (the gameplay thread's), shadows swinging, the props.
    */
-  solenne: { path: [[1, -9], [1, -5], [10, -1]] as Spot[], light: 8, tag: "The hooded woman" },
-  /**
-   * `on` 0 (now): the rework is HELD. Ladi read it on 2 Dec, 5:09 AM ("this misses the mark completely") and the story thread
-   * is writing another; until then she walks in at the north gate as before (`walkIn`, the plan's "solenne", the boy
-   * `boyBehind` ticks behind her), the crew run and hide as it goes after the lantern, and the gate one has the line.
-   */
+  solenne: { light: 8 },
   gate: {
     on: 0,
     walkIn: { path: [[1, -12], [1, -9], [6, -5], [10, -1]] as Spot[], boyPath: [[1, -12], [1, -9], [6, -5], [10, -2], [12, 0]] as Spot[], boyBehind: 1, who: ["lantern", "lamp", "cook"], spots: [[11, 6], [10, 7], [11, 7]] as Spot[], line: [{ who: "The gate one", text: "It's her. She's found us, she's, go, go!" }] as YardLine[] },
     out: { who: ["cook", "lamp"], spots: [[0, -10], [2, -10]] as Spot[] },
-    stay: { who: ["outrider", "gate", "lantern"], spots: [[0, -6], [2, -6], [-1, -5]] as Spot[], back: [[-4, -4], [-3, -2], [-5, -3]] as Spot[] },
+    stay: { who: ["outrider", "gate", "lantern"], spots: [[0, -6], [2, -6], [-1, -5]] as Spot[], lane: [[-4, -5], [-2, -1], [-7, -3]] as Spot[] },
+    path: [[1, -9], [1, -7], [-10, 2], [-12, 4], [-12, 7], [-12, 8]] as Spot[],
     line: { who: "The lamp hand", text: "It's her. It's her, she's come, she's..." },
+    whisper: { who: "Outrider", text: "It's her. Down, lads. Down, and not a word." } as YardLine,
+    hear: 2.5,
+    /** It turns on her when she is this many tiles from it (versions 5 and 2). */
+    near: 6,
+    cardSec: 1.6,
+    /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
+    five: { ahead: 4, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
+    /** 1, The walk: her light full; it charges at `speed` and halts `stop` tiles from her; it slides back `lead` steps ahead of her to the gap, then out over the wall to `out` in `outSec`; it comes back over the wall in `backSec`. */
+    one: { speed: 2, stop: 1.6, lead: 2, out: [-17, 4] as Spot, outSec: 0.9, backSec: 0.9, furrows: 4 },
+    /** 3, The footbridge: her hand up, her light full; it lies flat after `downAfter` ticks and she walks over it. */
+    three: { downAfter: 4 },
+    /** 2, Out of reach: a ring of light `ring` wide round her all the way; it comes to her line `ahead` steps on at `speed`, and its blows land beside her. */
+    two: { ring: 1.5, ahead: 3, speed: 1.5 },
   },
   /**
    * The crew run east in front of her and hide (the plan's "hide-n" and "hide-s"), from `runAfterSec` after the cart is
@@ -98,7 +114,7 @@ export const RUN2_YARD = {
     runAfterSec: 0.6,
     skip: 2,
     north: { path: [[-4, -2], [2, -5], [7, -6.5], [10.6, -7.2]] as Spot[], who: ["outrider", "gate"], spots: [[11, -7], [10, -8]] as Spot[] },
-    // The cook and the lamp hand got out at the gate (`gate.out`): only the lantern man hides here now.
+    // In the four prototypes the cook and the lamp hand got out at the gate (`gate.out`), so only the lantern man hides here; the old walk-in hides its three (`gate.walkIn`).
     south: { path: [[-5, 1], [0, 4], [6, 4.5], [10.6, 6.4]] as Spot[], who: ["lantern"], spots: [[11, 6]] as Spot[] },
   },
   /**
@@ -113,7 +129,7 @@ export const RUN2_YARD = {
   graceSec: 9,
   mostSec: 48,
   /** The three stills over the paused map (engine/panels.ts): seconds each holds, and their fade. */
-  stills: { over: 1.5, hip: 1.3, dark: 1.6, gate: 3.2, through: 2.2, glove: 1.4, hand: 2.2, pinned: 1.6, rook: 1.6, fade: 0.25 },
+  stills: { over: 1.5, hip: 1.3, dark: 1.6, gate: 3.2, through: 2.2, glove: 1.2, pinned: 1.2, rook: 1.2, fade: 0.25 },
   /** Where the eye goes on a phone or zoomed in (tiles from the brazier, and how many tiles across the view shows): until the lantern lands, then for the rest. */
   eye: { west: [-6, 0] as Spot, westSpan: 18, yard: [0, -1] as Spot, yardSpan: 27, ease: 0.06 },
   /** 1: the fight's own sounds for the same things (its hop, its landing, a strike on its back), each once. 0: none. */
@@ -155,14 +171,7 @@ export const RUN2_YARD = {
       { who: "Outrider", text: "Give it something else! Anything that shines, that lamp, give me that lamp!" },
       { who: "Rook", text: "No! Give that here!" },
     ],
-    /** As she walks down the yard past the three who are left (the lamp hand's line at the gate is on its picture: `gate.line`). */
-    her: [
-      { who: "Outrider", text: "You said it wouldn't die. Didn't you say? You did, you did say." },
-      { who: "Solenne", text: "Nobody is paying me for you." },
-      { who: "Solenne", text: "The boy comes with me." },
-      { who: "The gate one", text: "Our lad? He's by the wagons, take him, he's only been eating with us, he's..." },
-    ],
-  } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab" | "her", YardLine[]>,
+  } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab", YardLine[]>,
   /** How long the page's own marks last (seconds): the spark of a blow, the striker's swing (his push clip, where his figure has one), the dust as the cart goes. */
   fx: { hitSec: 0.45, swingSec: 0.5, dustSec: 1.1 },
 };
@@ -200,6 +209,9 @@ export interface Run2SceneView {
     untagged?: number[];
     /** Figures off the map: not drawn at all. */
     gone?: number[];
+    /** The entrance prototypes: it dropped and curled, or lying flat; and the marks its feet left as it was walked back. */
+    pose?: "curl" | "flat";
+    furrows?: { x: number; y: number }[];
     /** The offspring, once it shows: as StoryView.fight.it has it (a leap arcs it through the air). */
     it?: { x: number; y: number; face: number; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } };
     /** Blows on its back that do nothing: the tick of each and where it lands. */

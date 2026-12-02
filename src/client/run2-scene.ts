@@ -33,6 +33,9 @@ export const RUN2_SCENE_LOOK = {
   hit: { color: "#e8e2d4", size: 1.6 },
   /** The cart going: dust, a few puffs spreading and rising. */
   dust: { color: "#6f675d", n: 6, size: 1.6, spread: 1.6, rise: 1.2 },
+  /** The entrance prototypes: how low it is drawn curled and flat (of its height), how fast it gets there; and a furrow. */
+  pose: { curl: 0.45, flat: 0.14, ease: 0.2 },
+  furrow: { w: 0.5, l: 2.2, color: "#070504", opacity: 0.8 },
   /** Far enough off the board that her light and the boy's are not seen before they come in. */
   away: -400,
 };
@@ -74,6 +77,7 @@ export class Run2SceneFx {
   /** For its sounds: the leap under way, and the blows heard. */
   private leapT0 = -1;
   private struck = false;
+  private furrows: THREE.Mesh[] = [];
 
   constructor(
     private glow: (color: string, size: number, opacity?: number) => THREE.Sprite,
@@ -135,6 +139,9 @@ export class Run2SceneFx {
         pulling: 0,
       };
       this.off.step({ f, t: o.t, time, half: o.half, rook: null });
+      // The entrance prototypes: dropped and curled, or lying flat (squashed toward the ground, eased).
+      const low = s.pose === "curl" ? K.pose.curl : s.pose === "flat" ? K.pose.flat : 1;
+      this.off.all.scale.y += (low - this.off.all.scale.y) * K.pose.ease;
       // Its sounds, the fight's own: its hop as it leaves the ground, its landing.
       const lp = s.it.leap;
       if (lp && lp.t0 !== this.leapT0) (this.leapT0 = lp.t0), this.sound("hop");
@@ -153,6 +160,16 @@ export class Run2SceneFx {
       const sw = h.by !== undefined ? o.anim?.(h.by) : undefined;
       if (sw?.has("push") && sw.hold("push")) this.swings.push({ a: sw, at: time });
     }
+    // The marks its feet left as it was walked back: dark strips on the ground, which stay.
+    for (const f of (s.furrows ?? []).slice(this.furrows.length)) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(K.furrow.w, K.furrow.l), new THREE.MeshBasicMaterial({ color: K.furrow.color, transparent: true, opacity: K.furrow.opacity, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = Math.PI / 4;
+      m.position.set(wx(f.x), 0.04, wz(f.y));
+      this.furrows.push(m);
+      this.all.add(m);
+    }
+
     this.swings = this.swings.filter((p) => (time - p.at < RUN2.end.yard.fx.swingSec ? true : (p.a.release(), false)));
     this.sparks = this.sparks.filter((p) => {
       const k = (time - p.at) / RUN2.end.yard.fx.hitSec;

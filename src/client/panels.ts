@@ -85,7 +85,7 @@ export function wideSlot(who: string, text: string): string | null {
   if (is(Y.fail[3])) return "p2-arrival-e-v1";
   if (is(Y.grab[0])) return "p2-arrival-f-v1";
   if (is(Y.grab[1])) return "p2-arrival-g-v1";
-  if (is(Y.her[0])) return "p2-arrival-h-v1";
+  if (is(RUN2.end.yard.gate.whisper)) return "p2-arrival-h-v1";
   // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his line and Rook's thought (Ladi, 2 Dec).
   if (CAMP.says.lantern!.first.some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
   if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";

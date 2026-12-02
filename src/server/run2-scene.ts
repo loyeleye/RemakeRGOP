@@ -172,6 +172,12 @@ export class YardEnding {
   private lantern: { by?: number; fly?: { from: Spot; to: Spot; t0: number; ticks: number; up: number }; at?: Spot } | null = null;
   private fed = -1;
   private gone: number[] = [];
+  /** The entrance prototypes (RUN2.end.yard.gate.on): its own ticks, her steps, and when its things happened. */
+  private ent = { e: 0, steps: [] as [number, number][], near: -1, nearIdx: 0, spot: null as Spot | null, hit: -1, stop: -1, out: -1, back: -1, flag: false, whispered: false, done: false };
+  private pose: "curl" | "flat" | null = null;
+  private furrows: Spot[] = [];
+  /** Her light now (of OFFSPRING.her.full); below 0, the dial's. */
+  private herLight = -1;
   private smash = -1;
   private shove = -1;
   private her: Walker | null = null;
@@ -377,23 +383,15 @@ export class YardEnding {
         break;
       }
       case "solenne": {
-        const H = Y.hide, L = Y.lunge, it = this.it!, G = Y.gate;
-        // The gate pictures: she is outside it, then in between the two, who go out past her.
-        if (G.on && since === 0) {
-          this.panel = "run2-gate";
+        const L = Y.lunge, it = this.it!, G = Y.gate;
+        // One of the four entrance prototypes, to where she is at the wagons; then the lunge as built.
+        if (G.on && !this.ent.done) {
+          this.entrance(vt);
           break;
         }
-        if (!this.her) {
-          // The two are off the map. She is in the gateway and walks straight down the yard; the three back away from her, toward it, and speak.
-          this.gone = G.out.who.map((key) => this.ids[key]!);
-          this.her = new Walker(YARD_SOLENNE, g.board, Y.solenne.path, 0);
-          G.stay.who.forEach((key, i) => this.go(this.ids[key]!, G.stay.back[i]!, false));
-          this.lines("her");
-          break;
-        }
-        const her = this.her;
+        const her = this.her!;
         // The crew run east across the yard in front of her, and hide behind the east carts.
-        if (this.m.run === undefined && since >= 2 + this.T(H.runAfterSec)) this.hide();
+        this.hide();
         // It turns for her light.
         if (this.m.turn === undefined && her.left <= L.early) this.m.turn = this.k;
         if (this.m.turn === undefined) {
@@ -405,12 +403,10 @@ export class YardEnding {
         if (!L.on) {
           const faced = this.turn(Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
           if (j === 0) this.go(ROOK_ID, R3.rook, false);
-          if (her.left === 0 && faced) G.on && this.panelQ.push("run2-glove", "run2-hand", "run2-pinned"), this.next("hold");
+          if (her.left === 0 && faced) this.next("hold");
           break;
         }
         if (j < tell) this.turn(Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
-        // Her glove comes off as it turns on her.
-        if (G.on && j === tell - 1) this.panel = "run2-glove";
         // It leaps at her.
         if (j === tell) (it.leap = { from: [it.x, it.y], to: L.land, t0: vt - 1, ticks: lp }), (it.x = L.land[0]), (it.y = L.land[1]), (it.face = Math.atan2(R3.solenne[1] - L.land[1], R3.solenne[0] - L.land[0]));
         // The corner is clear of it: he starts for where his lantern went, as far as where run 3 has him.
@@ -418,7 +414,7 @@ export class YardEnding {
         // She shoves it as it lands, and it is back where run 3 starts it, facing her.
         if (j >= tell + lp) {
           // Her open hand holds its eye.
-          if (j === tell + lp) delete it.leap, (this.shove = vt), G.on && this.panelQ.push("run2-hand", "run2-pinned");
+          if (j === tell + lp) delete it.leap, (this.shove = vt);
           const n = j - (tell + lp) + 1;
           it.x = L.land[0] + ((R3.it[0] - L.land[0]) * Math.min(n, sl)) / sl;
           it.y = L.land[1] + ((R3.it[1] - L.land[1]) * Math.min(n, sl)) / sl;
@@ -438,6 +434,112 @@ export class YardEnding {
     this.k++;
     // Never stuck: past the scene's longest, on regardless.
     if (!this.done && (this.k * this.beatMs) / 1000 >= Y.mostSec) this.finish();
+  }
+
+  private show(...ids: PanelsId[]) {
+    this.panelQ.push(...ids);
+  }
+  /** It turns to `to` and goes there at `speed` tiles a tick, stopping `short` of it; true once it is there. */
+  private come(to: Spot, speed: number, short = 0) {
+    const it = this.it!, dx = to[0] - it.x, dy = to[1] - it.y, d = Math.hypot(dx, dy);
+    if (d <= short + 1e-6) return true;
+    if (!this.turn(Math.atan2(dy, dx))) return false;
+    const st = Math.min(speed, d - short);
+    (it.x += (dx / d) * st), (it.y += (dy / d) * st);
+    return d - st <= short + 1e-6;
+  }
+
+  /**
+   * Solenne's entrance, one of four prototypes (RUN2.end.yard.gate): the gate pictures; she walks straight at it, a tile a
+   * tick, over the lantern; what she does to it on the way is the version's; then the last picture, and she is at the wagons.
+   */
+  private entrance(vt: number) {
+    const Y = RUN2.end.yard, G = Y.gate, E = this.ent, v = G.on, it = this.it!, g = this.game, R3 = run3Starts(), c = g.board.center;
+    const e = E.e++;
+    if (e === 0) return void (this.panel = "run2-gate");
+    if (e === 1) {
+      // The two are off the map. She is in the gateway, gloved, and the three step out of her line.
+      this.gone = G.out.who.map((key) => this.ids[key]!);
+      this.her = new Walker(YARD_SOLENNE, g.board, G.path, 0);
+      E.steps = yardSteps(g.board, G.path);
+      G.stay.who.forEach((key, i) => this.go(this.ids[key]!, G.stay.lane[i]!, false));
+      this.herLight = 0;
+    }
+    const her = this.her!, last = E.steps.length - 1, idx = last - her.left, tileOf = (sp: Spot) => E.steps.findIndex((q) => q[0] === yardTile(sp)[0] && q[1] === yardTile(sp)[1]);
+    const iIt = Math.max(0, tileOf(Y.chase.path.at(-1)!)), iLantern = Math.max(0, tileOf(R3.lantern));
+    // After the last picture: she is at the wagons, the crew hide, and it is itself again (version 1: back over the wall).
+    if (E.back >= 0) {
+      const b = e - E.back, wait = v === 1 ? this.T(G.one.backSec) : 1;
+      if (b === 1) {
+        this.her = new Walker(YARD_SOLENNE, g.board, [R3.solenne], 0);
+        this.herLight = -1;
+        this.pose = null;
+        this.hide();
+        if (v === 1) {
+          const from = Y.over.path[0]!, to = Y.over.path.at(-1)!;
+          (it.leap = { from, to, t0: vt - 1, ticks: wait }), (it.x = to[0]), (it.y = to[1]), (it.face = 0);
+        }
+      }
+      if (b >= 1 + wait) delete it.leap, (E.done = true);
+      return;
+    }
+    // Outrider's whisper as her cloak passes him: the one line.
+    const o = this.player(this.ids.outrider!).pos;
+    if (!E.whispered && Y.talk && Math.hypot(her.x - (o.x - c.x), her.y - (o.y - c.y)) <= G.hear) (E.whispered = true), this.said.push(G.whisper);
+    const d = Math.hypot(her.x - it.x, her.y - it.y), toHer = Math.atan2(her.y - it.y, her.x - it.x);
+    if (E.near < 0 && d <= G.near) (E.near = e), (E.nearIdx = idx);
+    const n = E.near < 0 ? -1 : e - E.near, ahead = (k: number): Spot => E.steps[Math.min(idx + k, iIt)]!;
+    if (v === 5) {
+      // Two fingers: it comes at her; she takes a glove off; its blow lands where she was; a light at its eye for one tick; it drops, curled.
+      const F = G.five;
+      if (n === 0) E.spot = [ahead(F.ahead)[0] + F.off[0], ahead(F.ahead)[1] + F.off[1]];
+      if (n === 1) this.show("run2-glove");
+      if (n >= 0 && !this.pose && E.spot && this.come(E.spot, F.speed)) this.turn(toHer);
+      if (n >= 0 && E.hit < 0 && idx >= E.nearIdx + F.ahead) {
+        E.hit = e;
+        const was = E.steps[Math.max(0, idx - 1)]!;
+        this.hits.push({ tick: vt, x: was[0], y: was[1] });
+        this.show("run2-miss");
+      }
+      if (E.hit >= 0 && e === E.hit + 1) (this.herLight = F.light), this.show("run2-rook", "run2-fingers");
+      if (E.hit >= 0 && e === E.hit + 2) (this.herLight = 0), (this.pose = "curl");
+    } else if (v === 1) {
+      // The walk: a glove off, her light full; it charges and halts a tile from her palm; she keeps walking and it slides back before her to the gap, and out over the wall.
+      const W = G.one;
+      if (e === 2) this.show("run2-glove");
+      if (e === 3) (this.herLight = OFFSPRING.her.full), this.show("run2-rook", "run2-eye");
+      if (e >= 3 && E.stop < 0 && this.come([her.x, her.y], W.speed, W.stop)) (E.stop = e), this.show("run2-stop");
+      else if (E.stop >= 0 && E.out < 0) {
+        const q = ahead(W.lead);
+        if ((q[0] !== it.x || q[1] !== it.y) && this.furrows.length < W.furrows && e > E.stop) this.furrows.push([it.x, it.y]);
+        (it.x = q[0]), (it.y = q[1]), (it.face = Math.atan2(her.y - it.y, her.x - it.x));
+        if (e === E.stop + 3) this.show("run2-walk");
+        if (idx + W.lead > iIt) {
+          E.out = e;
+          (it.leap = { from: [it.x, it.y], to: W.out, t0: vt - 1, ticks: this.T(W.outSec) }), (it.x = W.out[0]), (it.y = W.out[1]);
+        }
+      }
+      if (E.out >= 0 && e === E.out + this.T(W.outSec)) delete it.leap;
+      if (idx >= iLantern) this.herLight = 0;
+    } else if (v === 3) {
+      // The footbridge: her hand up, its eye on it; her palm lowered, it lies flat; she walks over it; her hand closes past the lantern.
+      if (!this.pose) this.turn(toHer);
+      if (e === 2) (this.herLight = OFFSPRING.her.full), this.show("run2-rook", "run2-eye");
+      if (e === 2 + G.three.downAfter) (this.pose = "flat"), this.show("run2-down");
+      if (!E.flag && idx >= iIt) (E.flag = true), this.show("run2-bridge");
+      if (idx >= iLantern) this.herLight = 0;
+    } else {
+      // Out of reach: a small ring of light round her; it comes and strikes, and each blow slides off and lands beside her; she walks under it and on.
+      const U = G.two;
+      if (e === 2) (this.herLight = U.ring), this.show("run2-glove", "run2-rook");
+      if (n === 0) E.spot = ahead(U.ahead);
+      if (n >= 0 && E.spot && this.come(E.spot, U.speed)) this.turn(toHer);
+      if (n >= 2 && n <= 5) this.hits.push({ tick: vt, x: her.x + (n % 2 ? -1.2 : 1.2), y: her.y + (n > 3 ? -2 : 0) });
+      if (n === 2) this.show("run2-thehand");
+      if (!E.flag && E.spot && idx >= E.nearIdx + U.ahead) (E.flag = true), this.show("run2-under");
+    }
+    // Over the lantern and past it: the last picture.
+    if (her.left === 0) (E.back = e), (this.herLight = 0), this.show("run2-lantern", "run2-her");
   }
 
   /** The crew still on the map run east and hide behind the east carts. */
@@ -503,12 +605,14 @@ export class YardEnding {
       beat: this.beat,
       ...(Y.tags > 0 ? {} : { untagged: this.names().map((n) => n.id) }),
       ...(this.gone.length ? { gone: this.gone } : {}),
+      ...(this.pose ? { pose: this.pose } : {}),
+      ...(this.furrows.length ? { furrows: this.furrows.map((f) => this.b(f)) } : {}),
       ...(it ? { it: { ...this.b([it.x, it.y]), face: it.face, ...(it.leap ? { leap: { from: this.b(it.leap.from), to: this.b(it.leap.to), t0: it.leap.t0, ticks: it.leap.ticks } } : {}) } } : {}),
       ...(this.hits.length ? { hits: this.hits.map((h) => ({ tick: h.tick, ...this.b([h.x, h.y]), ...(h.by !== undefined ? { by: h.by } : {}) })) } : {}),
       ...(L ? { lantern: { ...(L.by !== undefined ? { by: L.by } : {}), ...(L.fly ? { fly: { from: this.b(L.fly.from), to: this.b(L.fly.to), t0: L.fly.t0, ticks: L.fly.ticks, up: L.fly.up } } : {}), ...(L.at ? { at: this.b(L.at) } : {}) } } : {}),
       ...(this.fed >= 0 ? { fed: this.fed } : {}),
       ...(this.smash >= 0 ? { smash: this.smash } : {}),
-      ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: Y.solenne.light, full: OFFSPRING.her.full } } : {}),
+      ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: this.herLight >= 0 ? this.herLight : Y.solenne.light, full: OFFSPRING.her.full } } : {}),
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y } } : {}),
       ...(this.shove >= 0 ? { shove: this.shove } : {}),
       eye: { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },

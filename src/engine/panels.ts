@@ -144,7 +144,7 @@ export const PANELS = {
       },
     ],
   },
-  /** Her light (the story thread's beat 9, no lines): the glove coming off as it turns on her (strip I); then her open hand holding its eye (yard 20); then the eye pinned (strip J). then Rook's face in her light (strip K). */
+  /** Solenne's entrance prototypes (RUN2_YARD.gate): the strips that exist, each a set of its own with no line. */
   "run2-glove": {
     get fade() {
       return RUN2_YARD.stills.fade;
@@ -159,22 +159,7 @@ export const PANELS = {
       },
     ],
   },
-  "run2-hand": {
-    get fade() {
-      return RUN2_YARD.stills.fade;
-    },
-    square: true,
-    panels: [
-      {
-        slot: "part2-yard-20-v1",
-        get hold() {
-          return RUN2_YARD.stills.hand;
-        },
-        ph: "One glove off, her open hand full of light, holding its eye.",
-      },
-    ],
-  },
-  "run2-pinned": {
+  "run2-eye": {
     get fade() {
       return RUN2_YARD.stills.fade;
     },
@@ -186,12 +171,160 @@ export const PANELS = {
         },
         ph: "Its eye, pinned by her light.",
       },
+    ],
+  },
+  "run2-rook": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
       {
         slot: "p2-arrival-k-v2",
         get hold() {
           return RUN2_YARD.stills.rook;
         },
         ph: "Rook's face lit by her light, looking at her, still afraid.",
+      },
+    ],
+  },
+  /** The entrance prototypes' pictures (the cutscene thread's mock finals, 2 Dec). Each shows its words if its file is missing. */
+  "run2-lantern": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-lantern",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Her boot coming down beside the lantern in the grass, not slowing.",
+      },
+    ],
+  },
+  "run2-her": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-her",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Her: the glove going back on, already walking away.",
+      },
+    ],
+  },
+  "run2-miss": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-miss",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The miss: its hand sunk in the ground where she was a step ago. She has not changed pace.",
+      },
+    ],
+  },
+  "run2-fingers": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-fingers",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Two fingers: a light a tile wide at its eye as its head comes down level with her.",
+      },
+    ],
+  },
+  "run2-stop": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-stop",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The stop: it halts dead a tile from her open palm.",
+      },
+    ],
+  },
+  "run2-walk": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-walk",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The walk: she keeps walking, and it slides backward in front of her, furrows behind it.",
+      },
+    ],
+  },
+  "run2-down": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-down",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Down: her palm lowered, it flattens with its eye on her hand.",
+      },
+    ],
+  },
+  "run2-bridge": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-bridge",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The footbridge: she walks over its back, moving the crew's hook pole aside as she passes.",
+      },
+    ],
+  },
+  "run2-thehand": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-thehand",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The hand: its blow slows in the small ring of light round her and slides off.",
+      },
+    ],
+  },
+  "run2-under": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-under",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Under it: she walks beneath it, through where it stands.",
       },
     ],
   },
