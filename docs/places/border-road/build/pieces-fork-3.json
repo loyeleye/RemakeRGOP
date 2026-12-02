@@ -1,0 +1,167 @@
+{
+ "about": "Pieces of the border road, draft 3 (same models as draft 2, plus two to model).",
+ "pieces": [
+  {
+   "m": "path-lamp",
+   "at": [
+    4.9,
+    -40.5
+   ],
+   "id": "L1"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    0.5,
+    -35.0
+   ],
+   "id": "L2"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    -4.0,
+    -30.0
+   ],
+   "id": "W3"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    -4.0,
+    -23.5
+   ],
+   "id": "W4"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    5.0,
+    -30.0
+   ],
+   "id": "E3"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    5.0,
+    -23.5
+   ],
+   "id": "E4"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    0.5,
+    -18.5
+   ],
+   "id": "L5"
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    -2.2,
+    -54.4
+   ],
+   "id": "L0 camp gate",
+   "lit": true
+  },
+  {
+   "m": "path-lamp",
+   "at": [
+    2.2,
+    -54.4
+   ],
+   "id": "L0 camp gate",
+   "lit": true
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    -3,
+    -43
+   ],
+   "yaw": 192
+  },
+  {
+   "m": "wreck-rubble",
+   "at": [
+    14,
+    -21
+   ],
+   "yaw": 313
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -16,
+    -53
+   ],
+   "yaw": 201
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -8,
+    -51
+   ],
+   "yaw": 16
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -13,
+    -51
+   ],
+   "yaw": 274
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -11,
+    -49
+   ],
+   "yaw": 206
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -15,
+    -43
+   ],
+   "yaw": 271
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    16,
+    -19
+   ],
+   "yaw": 190
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    15,
+    -17
+   ],
+   "yaw": 310
+  },
+  {
+   "m": "yard-wall-stub",
+   "at": [
+    -15,
+    -17
+   ],
+   "yaw": 240
+  },
+  {
+   "m": "fallen-building",
+   "what": "the B tiles, to be modelled: low broken walls and heaped stone, a doorway or two, nothing over 1.5 m"
+  },
+  {
+   "m": "arcade-wall",
+   "what": "the W tiles, to be modelled: a run of old arches about 3 m high, two of them open (y -29, -25)"
+  }
+ ]
+}

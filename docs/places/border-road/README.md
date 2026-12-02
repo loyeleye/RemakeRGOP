@@ -82,3 +82,22 @@ traps a player, and one edge at 7 apart is right. Banks a lamp is now a dial, 2 
 minutes for the road). Only the starting 3 and the full 7.5 are fixed, so don't draw the steps in between into any art.
 To look at next time: quick players lose L3 and L4 a little more often (8 to 10 of 40, against 2 to 3); maybe the rubble
 near them, maybe the bend.
+
+## DRAFT 3: the fork (2 Dec, for Ladi and the gameplay thread)
+**[Ladi, 1 Dec 4:38 PM]** "Fork sounds more interesting. Let's try starting over from the camp gate."
+
+- sketches/border-road-fork-plan-3.png; build/board-fork-3.json, build/pieces-fork-3.json, from build/roadboard3.py. Draft 2's files are unchanged.
+- The trunk, L1, the camp gate and the yard's apron are as in draft 2. From L2 the road forks round a fallen building, a block of
+  low broken walls and heaped stone, and the branches meet again at L5.
+- **L2, the fork lamp**, stands on the fallen building's nose. At full it reaches both W3 and E3 (6.7 each), and Fen waits on the nose.
+  My draft rule: Rook picks a branch by banking his next light into its dark post, or by walking 3 tiles down it. Fen lights that one,
+  and the other branch stays dark for that try.
+- **West, the old street** (W3, W4): open dark ground on its west side. Wisps lie close and plenty, and nightshades come from every side.
+  Quicker and more exposed.
+- **East, the arcade** (E3, E4): a run of old arches about 3 m high, 2 tiles east of the road, with two open arches (y -29 and -25).
+  Nightshades come only from the west, from ahead and through the gaps. There are fewer wisps in reach, and those past the wall have to
+  be pulled or pushed through a gap. Slower and safer.
+- **L5, the join lamp** at the crossroads. At full it reaches the yard's apron, 4.5 away.
+- That makes five lamps a run, up from four. No branch post's full light reaches the other branch's road.
+- **Losing** starts the whole road over from the camp gate (Ladi), so the other branch is there for the next try.
+- To model: the fallen building and the arcade wall. Everything else uses draft 2's pieces.

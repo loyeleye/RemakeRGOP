@@ -1,0 +1,319 @@
+{
+ "about": "The border road, draft 3: the fork (Ladi, 1 Dec 4:38 PM: \"Fork sounds more interesting. Let's try starting over from the camp gate.\"). Maps thread, 2 Dec 2026. Same frame as draft 2 (the brazier yard's: x east, y south), same trunk, L1 and apron; from L2 on it is new. DRAFT for Ladi and the gameplay thread: the two branches' feel and the choice rule are mine, the numbers are the gameplay thread's.",
+ "frame": {
+  "x0": -17,
+  "x1": 17,
+  "y0": -57,
+  "y1": -12
+ },
+ "legend": {
+  ".": "the road (floor-road.webp), walkable",
+  ",": "dark ground off the road (floor-yard.webp), walkable",
+  "P": "a lamp post (path-lamp.glb), solid",
+  "B": "the fallen building between the branches: rubble and low broken walls, solid, about 1.5 high so it hides the other branch at the game camera's angle only in part",
+  "W": "the arcade wall on the east branch, about 3 high, solid, with two gaps (y -29 and -25)",
+  "r": "a low rubble heap, solid",
+  "S": "a ruin stub, solid",
+  "#": "not on this board"
+ },
+ "rows": [
+  "###################################",
+  "###################################",
+  "################...################",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",S,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,S,,,,S,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,S,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,......,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,S,,,,,,,,,,,r,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,.....P,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,..P..,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.......,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,.....B......,,,,W,,,,,,",
+  ",,,,,,,,,,.....BBBBBB.....,,W,,,,,,",
+  ",,,,,,,,,.....BBBBBBBB.....,W,,,,,,",
+  ",,,,,,,,,....PBBBBBBBBP....,W,,,,,,",
+  ",,,,,,,,,.....BBBBBBBB.....,,,,,,,,",
+  ",,,,,,,,,.....BBBBBBBB.....,W,,,,,,",
+  ",,,,,,,,,.....BBBBBBBB.....,W,,,,,,",
+  ",,,,,,,,,.....BBBBBBBB.....,W,,,,,,",
+  ",,,,,,,,,.....BBBBBBBB.....,,,,,,,,",
+  ",,,,,,,,,....PBBBBBBBBP....,W,,,,,,",
+  ",,,,,,,,,.....BBBBBBBB.....,W,,,,,,",
+  ",,,,,,,,,,.....BBBBBB.....,,W,,,,,,",
+  ",,,,,,,,,,,.....BBBB.....,,,W,,r,,,",
+  ",,,,,,,,,,,,,.........,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.......,,,,,,,,,,,,S,",
+  ",,,,,,,,,,,,,,,..P..,,,,,,,,,,,,,,,",
+  ",,S,,,,,,,,,,,,.....,,,,,,,,,,,,S,,",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,",
+  ",,,,,,,,,S,,,,.......,,,,S,,,,,,,,,",
+  ",S,,,,,,,,,,,,.......,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,.......,,,,,,,,,,,,,,"
+ ],
+ "start": {
+  "rook": [
+   0,
+   -51
+  ],
+  "fen": [
+   2.8,
+   -50
+  ]
+ },
+ "posts": [
+  {
+   "id": "L1",
+   "at": [
+    4.9,
+    -40.5
+   ],
+   "what": "as draft 2",
+   "next": [
+    "L2"
+   ],
+   "toNext": {
+    "L2": 7.0
+   },
+   "fen": [
+    1,
+    -36
+   ],
+   "crew": {
+    "pack": [
+     3,
+     -42
+    ],
+    "tend": [
+     3,
+     -39
+    ],
+    "outrider": [
+     2,
+     -41
+    ]
+   }
+  },
+  {
+   "id": "L2",
+   "at": [
+    0.5,
+    -35.0
+   ],
+   "what": "the fork lamp, on the fallen building's nose; full, it reaches both branches' first posts",
+   "next": [
+    "W3",
+    "E3"
+   ],
+   "toNext": {
+    "W3": 6.7,
+    "E3": 6.7
+   },
+   "fen": [
+    0,
+    -36
+   ],
+   "crew": {
+    "pack": [
+     2,
+     -36
+    ],
+    "tend": [
+     2,
+     -34
+    ],
+    "outrider": [
+     2,
+     -35
+    ]
+   }
+  },
+  {
+   "id": "W3",
+   "at": [
+    -4.0,
+    -30.0
+   ],
+   "branch": "west",
+   "what": "the old street",
+   "next": [
+    "W4"
+   ],
+   "toNext": {
+    "W4": 6.5
+   },
+   "fen": [
+    -4,
+    -25
+   ],
+   "crew": {
+    "pack": [
+     -3,
+     -32
+    ],
+    "tend": [
+     -4,
+     -29
+    ],
+    "outrider": [
+     -3,
+     -32
+    ]
+   }
+  },
+  {
+   "id": "W4",
+   "at": [
+    -4.0,
+    -23.5
+   ],
+   "branch": "west",
+   "next": [
+    "L5"
+   ],
+   "toNext": {
+    "L5": 6.7
+   },
+   "fen": [
+    0,
+    -19
+   ],
+   "crew": {
+    "pack": [
+     -4,
+     -25
+    ],
+    "tend": [
+     -3,
+     -22
+    ],
+    "outrider": [
+     -3,
+     -22
+    ]
+   }
+  },
+  {
+   "id": "E3",
+   "at": [
+    5.0,
+    -30.0
+   ],
+   "branch": "east",
+   "what": "the arcade",
+   "next": [
+    "E4"
+   ],
+   "toNext": {
+    "E4": 6.5
+   },
+   "fen": [
+    5,
+    -25
+   ],
+   "crew": {
+    "pack": [
+     4,
+     -32
+    ],
+    "tend": [
+     5,
+     -29
+    ],
+    "outrider": [
+     4,
+     -32
+    ]
+   }
+  },
+  {
+   "id": "E4",
+   "at": [
+    5.0,
+    -23.5
+   ],
+   "branch": "east",
+   "next": [
+    "L5"
+   ],
+   "toNext": {
+    "L5": 6.7
+   },
+   "fen": [
+    1,
+    -19
+   ],
+   "crew": {
+    "pack": [
+     5,
+     -25
+    ],
+    "tend": [
+     4,
+     -22
+    ],
+    "outrider": [
+     4,
+     -22
+    ]
+   }
+  },
+  {
+   "id": "L5",
+   "at": [
+    0.5,
+    -18.5
+   ],
+   "what": "the join lamp at the crossroads; full, it reaches the yard's lit apron",
+   "next": [],
+   "toNext": {
+    "apron": 4.5
+   },
+   "fen": [
+    0,
+    -14
+   ],
+   "crew": {
+    "pack": [
+     2,
+     -20
+    ],
+    "tend": [
+     2,
+     -17
+    ],
+    "outrider": [
+     3,
+     -19
+    ]
+   }
+  }
+ ],
+ "fork": {
+  "rule": "DRAFT: L2 full reaches both W3 (6.7) and E3 (6.7). Fen waits at the fork on the nose. Rook chooses by banking the next light into either dark post, or by walking 3 tiles down a branch; Fen lights that one, and the other branch's posts stay dark for that try. Losing starts the whole road again from the camp gate (Ladi), so the other branch is there for the next try.",
+  "west": "the old street: open dark ground on its west side, so wisps lie close and plenty, and nightshades come from every side. Quicker, more exposed.",
+  "east": "the arcade: the standing wall on its east side shuts out half the dark, so nightshades come only from the west and ahead, through the two gaps, or round the ends; fewer wisps in reach, and those past the wall have to be pulled or pushed through a gap. Slower, safer.",
+  "join": "L5 at the crossroads where the branches meet; full, it reaches the yard's apron (4.5 away)."
+ },
+ "restart": "Ladi, 1 Dec: losing starts over from the camp gate (draft 2's build reset only the newest lamp).",
+ "crew": "as draft 2: they follow one lamp behind and never leave lit ground, at the pack, tend and Outrider spots of the post behind the newest.",
+ "lights": {
+  "band": [
+   5,
+   11
+  ]
+ }
+}
