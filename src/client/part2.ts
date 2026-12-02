@@ -270,7 +270,7 @@ export const HELD2: Record<string, Held> = {
       // den E2 is retired.
       { slot: "part2-yard-15-v1", hold: 3 },
       { slot: "part2-yard-17-v1", hold: 2.5 },
-      { slot: "part2-yard-18-v1", hold: 3.5 },
+      { slot: "part2-yard-18-v2", hold: 3.5 },
     ],
   } as Held & { stills: Held["pictures"] },
   // The road (story/part2-yard-brief.md step 14 and its 30 Nov note): one picture, marked good by Ladi (30 Nov, the cutscene

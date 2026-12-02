@@ -230,7 +230,7 @@ export function run2Sfx(r: Run2 | undefined) {
   // Solenne's entrance prototypes: a footfall a tile while she walks (not her jump to the wagons after the last picture), the scene's tune held down under them.
   const her = r.scene?.end?.her, was = p.scene?.end?.her;
   // Down from her first step until the last picture (the eye follows her for just that long), and never left down.
-  hush(!!her?.fig && !!r.scene?.end?.eye.follow);
+  hush(!!her?.fig && !!r.scene?.end?.hush);
   if (her?.fig) {
     if (!was) step = false;
     else if ((was.x !== her.x || was.y !== her.y) && Math.max(Math.abs(was.x - her.x), Math.abs(was.y - her.y)) <= 1) footfall((step = !step), Math.max(-0.6, Math.min(0.6, (her.x - 18) / 30)));

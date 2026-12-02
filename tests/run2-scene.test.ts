@@ -124,7 +124,7 @@ describe("Run 2's scenes on its board: the spots against the plan and the board"
   it("the three stills are the ones the card had, each a set of its own with no line", () => {
     expect(PANELS["run2-over"].panels.map((p) => p.slot)).toEqual(["part2-yard-15-v1"]);
     expect(PANELS["run2-hip"].panels.map((p) => p.slot)).toEqual(["part2-yard-17-v1"]);
-    expect(PANELS["run2-dark"].panels.map((p) => p.slot)).toEqual(["part2-yard-18-v1"]);
+    expect(PANELS["run2-dark"].panels.map((p) => p.slot)).toEqual(["part2-yard-18-v2"]);
     for (const id of ["run2-over", "run2-hip", "run2-dark"] as const) expect(PANELS[id].panels.some((p) => "line" in p)).toBe(false);
     expect(panelSeconds("run2-over")).toBeCloseTo(Y.stills.over + 2 * Y.stills.fade);
     set(Y.stills, "over", 3, () => expect(panelSeconds("run2-over")).toBeCloseTo(3 + 2 * Y.stills.fade));
@@ -213,9 +213,10 @@ describe("Run 2, the walk in", () => {
 });
 
 describe("Run 2, its ending on the board", () => {
-  afterEach(() => (Y.gate.on = 0));
+  afterEach(() => (Y.gate.on = 1));
 
   it("as it plays (the entrance rework held, gate.on 0): she walks in at the gate with the boy as it goes after the lantern, all five hide, the gate one has the line, and no gate or light pictures", () => {
+    Y.gate.on = 0;
     const { room, lines } = toFull(4);
     const said = lines.length, stills: string[] = [];
     let seenHer = -1, smashAt = -1, n = 0;
@@ -254,11 +255,14 @@ describe("Run 2, its ending on the board", () => {
       const g = room.state.game, said = lines.length, stills: string[] = [], L = run3Starts().lantern;
       let smashAt = -1, seenHer = -1, n = 0, over = false, maxLight = 0, poses = new Set<string>(), furrows = 0;
       let prev: { x: number; y: number } | null = null, walking = true, atLantern: string[] = [], looked = 0;
+      let saidAtHip = -1, lit: boolean[] = [], nearest = 99, lookedAfter = 0, fastest = 0;
       for (; !room.state.end?.done && n < 600; n++) {
         const waited = !!room.state.panels;
         room.onTick();
         const vw = room.storyView(), s = vw.run2!.scene!.end!;
         if (vw.panels && stills.at(-1) !== vw.panels.id) stills.push(vw.panels.id);
+        if (vw.panels?.id === "run2-hip" && saidAtHip < 0) saidAtHip = lines.length - said;
+        if (s.boy && lit.at(-1) !== (s.boy.lit !== false)) lit.push(s.boy.lit !== false);
         if (s.smash !== undefined && smashAt < 0) smashAt = n;
         if (s.her && seenHer < 0) seenHer = n;
         if (s.pose) poses.add(s.pose);
@@ -272,6 +276,10 @@ describe("Run 2, its ending on the board", () => {
           if (stills.includes("run2-her")) walking = false;
           if (walking) maxLight = Math.max(maxLight, s.her.light);
           if (walking && prev && !waited && !vw.panels) expect(Math.max(Math.abs(s.her.x - prev.x), Math.abs(s.her.y - prev.y)), `tick ${n}`).toBeLessThanOrEqual(1);
+          // After the last picture (The walk goes on across the yard): still a tile a tick, her head never turned, and it never inside her light.
+          if (!walking && prev && !waited && !vw.panels) fastest = Math.max(fastest, Math.abs(s.her.x - prev.x), Math.abs(s.her.y - prev.y));
+          if (!walking && s.her.look) lookedAfter++;
+          if (!walking && s.her.light === OFFSPRING.her.full && s.it && !s.it.leap) nearest = Math.min(nearest, Math.hypot(s.it.x - s.her.x, s.it.y - s.her.y));
           prev = { x: s.her.x, y: s.her.y };
         }
       }
@@ -289,7 +297,9 @@ describe("Run 2, its ending on the board", () => {
       // Out of reach: the pot and the wheel beside her line, both broken by the end; no other version has them.
       const props = room.storyView().run2!.scene!.end!.props ?? [];
       expect(props.map((q) => [q.kind, q.broken])).toEqual(v === 2 ? [["pot", true], ["wheel", true]] : []);
-      expect(stills.at(-1)).toBe("run2-her");
+      // The walk has one more picture after it: the boy's hood on the wagon's hook, as she nears the wagons.
+      expect(stills.at(-1)).toBe(v === 1 ? "run2-hood" : "run2-her");
+      expect(stills.filter((x) => x === "run2-her").length).toBe(1);
       expect(stills).toContain("run2-rook");
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.
       const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper];
@@ -297,9 +307,19 @@ describe("Run 2, its ending on the board", () => {
       expect(lines.at(-1)!.draft).toBe(true);
       // What each does to it.
       expect([...poses]).toEqual(v === 5 ? ["curl"] : v === 3 ? ["flat"] : []);
-      if (v === 1) expect(furrows).toBeGreaterThan(0), expect(furrows).toBeLessThanOrEqual(Y.gate.one.furrows);
+      if (v === 1) expect(furrows).toBeGreaterThan(Y.gate.one.furrows), expect(furrows).toBeLessThanOrEqual(Y.gate.one.furrows + Y.gate.after.arc.length);
       else expect(furrows).toBe(0);
       expect(maxLight).toBe(v === 5 ? Y.gate.five.light : v === 2 ? Y.gate.two.ring : OFFSPRING.her.full);
+      // The picture of the lantern in his hand comes before his words about it.
+      expect(saidAtHip).toBe(sheet.length - 1 - T.grab.length);
+      // The walk: the boy's hood is up, comes off by the wagons, and he has it up again; she walks on at her pace, looking at nothing, and it goes round her light.
+      expect(lit).toEqual(v === 1 ? [false, true, false] : [true]);
+      if (v === 1) {
+        expect(fastest).toBe(1);
+        expect(lookedAfter).toBe(0);
+        expect(nearest).toBeGreaterThan(Y.gate.after.edge - 0.01);
+        expect(nearest).toBeLessThan(Y.gate.after.edge + 0.01);
+      }
       // Where everyone ends: run 3's own starts; two hid north and one south; the cook and the lamp hand are off the map.
       const R = run3Starts(), y = room.state.yard!.state, who = (key: string) => rel(g.players.find((p) => p.id === room.state.ids[key])!.pos);
       expect(rel(g.players[0]!.pos)).toEqual([...R.rook]);
@@ -348,6 +368,8 @@ describe("Run 2, its ending on the board", () => {
 
   it("with lunge.on 0 it only turns for her light, and the scene still ends", () => {
     set(Y.lunge, "on", 0, () => {
+      // The old walk-in, where it ends at the end of its chase.
+      Y.gate.on = 0;
       const { room } = toFull(4);
       for (let n = 0; !room.state.end?.done && n < 400; n++) room.onTick();
       const y = room.state.yard!.state;
@@ -373,7 +395,7 @@ describe("Run 2, its ending on the board", () => {
       expect((g.tick - at0) * 0.6).toBeLessThan(RUN2.end.cheerSec + 1.3);
       // Everyone stops where they are.
       expect(g.players.map((p) => ({ ...p.pos }))).toEqual(where);
-      expect(HELD2["2-3"]!.pictures.map((p) => p.slot)).toEqual(["part2-yard-15-v1", "part2-yard-17-v1", "part2-yard-18-v1"]);
+      expect(HELD2["2-3"]!.pictures.map((p) => p.slot)).toEqual(["part2-yard-15-v1", "part2-yard-17-v1", "part2-yard-18-v2"]);
     });
     // On, the card has none of the three left (the page goes straight on to the next piece).
     expect(HELD2["2-3"]!.pictures).toEqual([]);

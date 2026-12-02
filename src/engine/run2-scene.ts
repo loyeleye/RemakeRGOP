@@ -84,7 +84,8 @@ export const RUN2_YARD = {
    */
   solenne: { light: 8 },
   gate: {
-    on: 0,
+    /** 1, The walk: Ladi's pick (2 Dec, to the gameplay thread). 5, 3 and 2 are the other prototypes, kept behind the switch; 0 is the walk-in before them. */
+    on: 1,
     walkIn: { path: [[1, -12], [1, -9], [6, -5], [10, -1]] as Spot[], boyPath: [[1, -12], [1, -9], [6, -5], [10, -2], [12, 0]] as Spot[], boyBehind: 1, who: ["lantern", "lamp", "cook"], spots: [[11, 6], [10, 7], [11, 7]] as Spot[], line: [{ who: "The gate one", text: "It's her. She's found us, she's, go, go!" }] as YardLine[] },
     out: { who: ["cook", "lamp"], spots: [[0, -10], [2, -10]] as Spot[] },
     stay: { who: ["outrider", "gate", "lantern"], spots: [[0, -6], [2, -6], [-1, -5]] as Spot[], lane: [[-3, -6], [-3, -1], [-6, -4]] as Spot[] },
@@ -98,6 +99,18 @@ export const RUN2_YARD = {
     /** It turns on her when she is this many tiles from it (versions 5 and 2). */
     near: 6,
     cardSec: 1.2,
+    /**
+     * After The walk (Ladi, 2 Dec: she must not teleport to the wagons, and the boy's hood should show his light; staged by the
+     * gameplay thread with the story thread's guards). She turns east from the lantern and walks `path` to where run 3 has her,
+     * a tile a tick all the way, and never looks back. It comes back over the wall and trails her `trail` tiles behind at
+     * `trailSpeed`. The boy, at `fenFrom`, backs to the wagon; when she is `hoodNear` tiles from him his hood snags and his light
+     * shows (the eye goes to him, `hoodSpan` tiles across, then back to her). It turns to his light for `tell` ticks and goes
+     * for him (`speed`), as far as the edge of her light, `edge` tiles from her; she stands, `last` steps short. It tears itself
+     * round her along that edge, to `side` (1 clockwise on the map, by the north), a lurch and a stall by turns (`arc`, radians
+     * a tick). Then her last steps, it goes at `back` to where run 3 starts it, and `upAfter` ticks later the boy has his hood up
+     * again; `rest` ticks more and run 3 begins.
+     */
+    after: { path: [[-5, 4], [3, 4], [7, 1]] as Spot[], fenFrom: [10, 1] as Spot, trail: 5, trailSpeed: 1, hoodNear: 6.5, tell: 2, speed: 2.5, edge: 2.6, last: 2, side: 1, arc: [0.5, 0.1, 0.45, 0.05, 0.4], back: 1.5, upAfter: 1, rest: 2, hoodSpan: 14 },
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
     five: { near: 10, ahead: 3, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
     /** 1, The walk: her light full; it charges at `speed` and halts `stop` tiles from her; it slides back `lead` steps ahead of her to the gap, then out over the wall to `out` in `outSec`; it comes back over the wall in `backSec`. */
@@ -130,7 +143,7 @@ export const RUN2_YARD = {
   /** Seconds the last picture holds once everyone is where run 3 starts them (or `graceSec` after the shove, if somebody is held up), before the next piece; and the most the whole scene takes, stills apart. */
   endSec: 0.6,
   graceSec: 9,
-  mostSec: 48,
+  mostSec: 90,
   /** The three stills over the paused map (engine/panels.ts): seconds each holds, and their fade. */
   stills: { over: 1.5, hip: 1.3, dark: 1.6, gate: 3.2, through: 2.2, glove: 1.2, pinned: 1.2, rook: 1.2, fade: 0.25 },
   /** Where the eye goes on a phone or zoomed in (tiles from the brazier, and how many tiles across the view shows): until the lantern lands, then for the rest. */
@@ -171,7 +184,7 @@ export const RUN2_YARD = {
     dark: [{ who: "The lamp hand", text: "It's had the fire. Outrider, it's had all the, it's looking at us." }],
     /** As Outrider takes the lantern from his hip. */
     grab: [
-      { who: "Outrider", text: "Give it something else! Anything that shines, that lamp, give me that lamp!" },
+      { who: "Outrider", text: "You want something bright? Have this, go on, have it!" },
       { who: "Rook", text: "No! Give that here!" },
     ],
   } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab", YardLine[]>,
@@ -230,11 +243,14 @@ export interface Run2SceneView {
     /** Solenne and the boy once they are in: their ids, where each is and was a tick ago, and her light. */
     /** `fig`: the entrance prototypes draw her (a plain hooded stand-in); `look`: where her head is turned while her feet go on. */
     her?: { id: number; x: number; y: number; px: number; py: number; light: number; full: number; fig?: true; look?: { x: number; y: number } };
-    boy?: { id: number; x: number; y: number; px: number; py: number };
+    /** `lit` false: his hood is up, and his light does not show yet (The walk, until it snags). */
+    boy?: { id: number; x: number; y: number; px: number; py: number; lit?: false };
     /** The tick she shoved it. */
     shove?: number;
     /** Where the eye goes when the whole yard is not in view, and how many tiles across to show. */
     /** `follow`: taken on every screen, not only a phone or a zoomed-in view, and zoomed in to `span`. */
     eye: { x: number; y: number; span: number; follow?: true };
+    /** The yard is held down under her footsteps (the entrance, until its last picture). */
+    hush?: true;
   };
 }

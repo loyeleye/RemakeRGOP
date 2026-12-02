@@ -167,7 +167,8 @@ export class Run2SceneFx {
           of: 0,
           ...(s.shove !== undefined ? { flash: { kind: "shove" as const, tick: s.shove } } : {}),
         },
-        fen: { x: boy ? lerp(boy.px, boy.x) : K.away, y: boy ? lerp(boy.py, boy.y) : K.away, light: OFFSPRING.light.fen3 },
+        // His hood up (The walk, until it snags): he is put out of sight, so no light of his shows.
+        fen: { x: boy && boy.lit !== false ? lerp(boy.px, boy.x) : K.away, y: boy && boy.lit !== false ? lerp(boy.py, boy.y) : K.away, light: OFFSPRING.light.fen3 },
         banked: 0,
         wisps: OFFSPRING.wisps.length,
         asleep: [],
@@ -191,7 +192,7 @@ export class Run2SceneFx {
     const hf = s.her?.fig ? s.her : null;
     this.fig.root.visible = !!hf;
     if (hf) {
-      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp");
+      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), (new Image().src = "story/part2-yard-22b-v1.webp");
       const dx = hf.x - hf.px, dy = hf.y - hf.py, turn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * K.her.turn;
       if (dx || dy) this.figYaw = turn(this.figYaw, Math.atan2(dx, dy));
       this.fig.root.position.set(wx(lerp(hf.px, hf.x)), 0, wz(lerp(hf.py, hf.y)));

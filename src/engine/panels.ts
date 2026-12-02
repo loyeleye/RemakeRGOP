@@ -106,7 +106,7 @@ export const PANELS = {
     square: true,
     panels: [
       {
-        slot: "part2-yard-18-v1",
+        slot: "part2-yard-18-v2",
         get hold() {
           return RUN2_YARD.stills.dark;
         },
@@ -255,6 +255,22 @@ export const PANELS = {
           return RUN2_YARD.gate.cardSec;
         },
         ph: "The stop: it halts dead a tile from her open palm.",
+      },
+    ],
+  },
+  // The boy's hood caught on the wagon's hook (run 3's own hood-slip picture, reused as it is), in the ending after The walk.
+  "run2-hood": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-22b-v1",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "His hood caught on the wagon's hook.",
       },
     ],
   },
