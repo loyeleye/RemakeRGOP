@@ -227,8 +227,8 @@ export function run2Sfx(r: Run2 | undefined) {
 
 let run1: { sfx: CampSfx; last: Run1 | null } | null = null;
 
-/** Each tick of run 1: the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the flame tone rising a step a bank; the lamps at the end. */
-export function run1Sfx(r: Run1 | undefined) {
+/** Each tick of run 1, and of the later runs that share its dark (`wreck` false: without the wreck's air): the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the flame tone rising a step a bank; the lamps at the end. */
+export function run1Sfx(r: Run1 | undefined, wreck = true) {
   const o = audioOut();
   if (o && r) load(o.c);
   if (!r || !o) {
@@ -241,7 +241,8 @@ export function run1Sfx(r: Run1 | undefined) {
   const S = PART2_SFX.run1, p = run1.last, s = run1.sfx, closing = r.closing !== undefined;
   run1.last = r;
   const k = r.banks / r.of;
-  s.hold("wreck-air", closing ? 0 : S.air * (1 - (1 - S.airUnderFlame) * k));
+  // The wreck's air (the creak) is run 1's alone (Ladi, 1 Dec): the runs after it have beds of their own (part2-beds.ts).
+  s.hold("wreck-air", closing || !wreck ? 0 : S.air * (1 - (1 - S.airUnderFlame) * k));
   s.hold("flame-tone", closing || r.banks === 0 ? 0 : S.tone * Math.max(1 / 7, k));
   s.hold("shade-hush", closing || r.end ? 0 : closeness(r.near, S.hush));
   if (!p) return;

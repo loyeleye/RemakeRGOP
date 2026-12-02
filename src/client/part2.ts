@@ -364,10 +364,10 @@ type PastLine = NonNullable<Past["pictures"][number]["lines"]>[number];
  * kept on each picture as `old`. `?fb1=old` on the page opens with the old ones.
  */
 export const FB1 = { take: typeof location !== "undefined" && new URLSearchParams(location.search).get("fb1") === "old" ? 0 : 1 };
-/** A line of take E. Most have no voice clip yet (only the ones whose words did not change), so each gets time to be read. `final`: not a draft. */
+/** A line of take E (voiced 1 Dec in the placeholder voices). `final`: not a draft. */
 const e = (who: string, text: string, o: { len?: number; hit?: FbSound; final?: true } = {}): PastLine => {
   const { final, ...rest } = o;
-  return { who: [who], text, ...(final ? {} : { draft: true as const }), len: Math.max(1.4, Math.round((0.9 + text.length * 0.055) * 10) / 10), ...rest };
+  return { who: [who], text, ...(final ? {} : { draft: true as const }), ...rest };
 };
 type RawPast = Omit<Past, "pictures"> & { raw: (Past["pictures"][number] & { old?: PastLine[] })[] };
 /** A flashback whose pictures carry both takes: `lines` is take E, `old` the lines before it. */
@@ -403,7 +403,7 @@ export const PASTS: Record<string, Past> = {
       // Her friends on the bank, off screen, a beat before.
       {
         slot: "fb1-f1a",
-        lines: [e("Trainee", "If she goes off the top one, do we all have to?", { len: 2.2 }), e("Trainee Four", "She's taken her shoes off.", { len: 1.6 }), e("The girl", "It's deep! Probably!", { len: 1.6 })],
+        lines: [e("Trainee", "If she goes off the top one, do we all have to?", { len: 2.6 }), e("Trainee Four", "She's taken her shoes off.", { len: 1.5 }), e("The girl", "It's deep! Probably!", { len: 1.6 })],
         drift: "still",
         lead: 0.4,
         hold: 0.2,

@@ -107,6 +107,9 @@ export function duskify(mat: THREE.Material) {
   mat.needsUpdate = true;
 }
 
+/** Run 6's offspring: a move of more than this many tiles in one tick is not a walk, so it is shown where it is. */
+const IT_SNAP = 4;
+
 export class WaysideFx {
   readonly all = new THREE.Group();
   private mat: THREE.ShaderMaterial;
@@ -179,13 +182,18 @@ export class WaysideFx {
     const f = o.w.it, dt = Math.min(0.1, Math.max(0, o.time - this.last));
     this.last = o.time;
     if (!f) {
-      if (this.it) this.it.root.visible = false;
+      // Gone from the board: the next time it shows, it shows where it is, not gliding in from where it last stood.
+      if (this.it) (this.it.root.visible = false), (this.it.seen = -1);
       return;
     }
     if (!this.it) this.it = this.makeIt(f.size);
     const it = this.it, W = (x: number) => x + 0.5 - o.half.w, Z = (y: number) => y + 0.5 - o.half.h;
     if (o.tick !== it.seen) {
-      it.from = it.seen < 0 ? { x: f.x, y: f.y, face: f.face } : { ...it.to };
+      // A new round, a gap in the ticks, or a place too far to have walked to in one tick (and no leap): it is simply
+      // there (Ladi, 1 Dec: at run 6's start it was flung in from the top left).
+      const far = Math.hypot(f.x - it.to.x, f.y - it.to.y) > IT_SNAP && !o.w.v5?.leap;
+      const fresh = it.seen < 0 || o.tick < it.seen || o.tick > it.seen + 2 || far;
+      it.from = fresh ? { x: f.x, y: f.y, face: f.face } : { ...it.to };
       it.to = { x: f.x, y: f.y, face: f.face };
       it.seen = o.tick;
     }
