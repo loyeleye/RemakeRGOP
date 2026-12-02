@@ -19,3 +19,6 @@ Build's numbers: glass 270, need 10, nightshades count 4, reach 12.
   run, and Ladi's steer is unsafe, not easy; whether a slow player should get through is Ladi's call from play.
 - Keep beam.feet 1 and beam.pull 2 (the build's points 2 and 5).
 - Asked the build for a turn-on-the-spot control and a wider phone view (point 4): the beam is the run's verb.
+- Build 59174cb (preview v153): nightshades 3, turning on the spot (A/D/E, Shift plus an arrow, a tap beside him, a
+  flick on touch) and an 18-tile phone view. Rerun: every 1st 39/40 (57 to 63 left), 2nd 26/40, 3rd and 4th 0/40, as
+  predicted. Left for Ladi's play.
