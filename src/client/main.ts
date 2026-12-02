@@ -21,6 +21,8 @@ import { SHIP, SHIP_DECK, shipReach } from "../engine/shiphome.js";
 import { DYING } from "../engine/dying.js";
 import { PondRoom, answersTap } from "../server/pond.js";
 import { CampRoom } from "../server/camp.js";
+import { DayRoom } from "../server/day.js";
+import { DAY, DAY_LAMPS } from "../engine/day.js";
 import { Run2Room } from "../server/run2.js";
 import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
@@ -176,7 +178,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -184,6 +186,15 @@ function campRoom() {
   r.chain = chainAt >= 0 && chainBack === null;
   // For the screenshot scripts, as the fight's room is (window.lfFightRoom).
   (window as unknown as { lfCampRoom: CampRoom }).lfCampRoom = r;
+  return r;
+}
+
+/** Part 2's day passing into dusk at the camp: in the chain, its end goes on. ?p2=key:val overrides DAY (dots for nested keys; runday.key names it). */
+function dayRoom() {
+  applyP2("day", DAY);
+  const r = new DayRoom();
+  r.chain = chainAt >= 0 && chainBack === null;
+  (window as unknown as { lfDayRoom: DayRoom }).lfDayRoom = r;
   return r;
 }
 
@@ -199,10 +210,13 @@ function run1Room() {
  * Part 2's border run, lighting the road with Fen. ?p2=key:val overrides BORDER (dots for nested keys; runborder.key
  * names it), ?p2=auto:1 lets the stand-in play him. Always recorded; ?rec=1 puts "Save recording" on screen.
  */
+let cameFromDay = false;
 function borderRoom(walk = false) {
   const r = new BorderRoom();
   r.walk = walk;
   r.chain = chainAt >= 0 && chainBack === null;
+  // Straight on from the day passing into dusk, where Outrider gave the ask at the gate: not said twice.
+  r.asked = !walk && cameFromDay;
   for (const [k, v] of applyP2("border", BORDER)) if (k === "auto") r.auto = v === "1";
   r.record();
   if (new URLSearchParams(location.search).get("rec") === "1") recButton(r, () => !!r.state.end?.done);
@@ -416,12 +430,12 @@ function noteOpt() {
 }
 
 /** A story run runs in the page too, like Practice: run 1 (the Grand Kindling), run 2 (Lumi's lesson) or run 3 (Granny's game). */
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "trialc" | "borderc" | "borderw" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "trialc" | "borderc" | "borderw" | "dayc" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -1367,7 +1381,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.ship) shipSound(st.ship);
   else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"), slipWatch(st.fight));
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
-  else if (st.camp) campSfx(st.camp), campMusic(st.camp);
+  else if (st.camp) campSfx(st.camp), st.camp.day ? void 0 : campMusic(st.camp);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
@@ -1677,6 +1691,23 @@ let dyingRung = "";
 /** Run 6: the eye once came in with the cloud; it now keeps the whole ground in view, with the village at its edge. Kept so a zoom left over is undone. */
 let dyingZoomed = false;
 let dyingFramed = false;
+/**
+ * The day passing into dusk: while the lamp hand goes round, the eye draws back to the camp inside its walls (DAY.eye),
+ * so each lamp is seen to light, and comes back to him once the last one is lit.
+ */
+let dayZoomFrom = 0;
+let dayEyeK = 0;
+function dayZoom(d: NonNullable<NonNullable<StoryView["camp"]>["day"]> | undefined) {
+  if (!d) return void (dayZoomFrom = dayEyeK = 0);
+  const round = d.dusk !== undefined && d.lit.length < DAY_LAMPS.length;
+  if (round && !dayZoomFrom) dayZoomFrom = cam.scale;
+  if (!dayZoomFrom) return;
+  const want = round ? Math.min(dayZoomFrom, cam.w / DAY.eye.w, cam.h / DAY.eye.h) : dayZoomFrom;
+  cam.scale += (want - cam.scale) * 0.03;
+  dayEyeK += ((round ? 1 : 0) - dayEyeK) * 0.03;
+  if (!round && Math.abs(cam.scale - want) < 0.05 && dayEyeK < 0.01) (cam.scale = want), (dayZoomFrom = dayEyeK = 0);
+}
+
 function dyingZoom(d: NonNullable<StoryView["dying"]> | undefined, board: Board) {
   if (!d) return void (dyingZoomed = dyingFramed = false);
   const fit = cam.fitScale(board);
@@ -2442,6 +2473,8 @@ function playPiece(i: number) {
   // A scene's tune fades unless this piece takes it over at once.
   sceneRelease();
   if (!p) return leave();
+  // The piece this one follows straight on from, if any.
+  const from = chainAt;
   if (link) leave(true);
   chainAt = i;
   chainBack = null;
@@ -2452,7 +2485,9 @@ function playPiece(i: number) {
   $("chain-card").hidden = true;
   if (p.kind === "card") return p.scene === "kitchen" ? kitchenScene(p) : p.scene === "supper" ? supperScene(p) : p.scene === "evening" ? eveningScene(p) : p.scene === "glow" ? glowScene(p) : p.scene === "dream" ? dreamScene(p) : p.scene === "held" && heldFor(p) ? heldScene(p) : p.scene === "past" && chainPart === 2 && PASTS[p.id] ? pastScene(p) : chainCard(p);
   // The camp walk: the first night's wary loop carries on under it.
-  if (p.kind === "walk" && p.camp) sceneMusic("wary");
+  if (p.kind === "walk" && p.camp === true) sceneMusic("wary");
+  // The day passing into dusk at the camp: no tune of its own yet.
+  if (p.kind === "walk" && p.camp === "day") return connectStory(playerName(), "dayc");
   if (p.kind === "walk") return p.camp ? connectStory(playerName(), "camp") : connectStory(playerName(), "pond", p.walk);
   // Part 2's runs 3 and 4: the fight, from that run.
   if (p.fight) return (fightStart = p.fight), connectStory(playerName(), "p2fight");
@@ -2460,7 +2495,7 @@ function playPiece(i: number) {
   // The flashback's trial has its own music, from the start until the bell (trialSound).
   if (p.trial) return sceneMusic("fbTrial"), scenePreload("fbB"), connectStory(playerName(), "trialc");
   if (p.run1) return connectStory(playerName(), "run1c");
-  if (p.border) return connectStory(playerName(), p.border === "walk" ? "borderw" : "borderc");
+  if (p.border) return (cameFromDay = from === i - 1 && chain[i - 1]?.camp === "day"), connectStory(playerName(), p.border === "walk" ? "borderw" : "borderc");
   if (p.wayside) return connectStory(playerName(), p.wayside === 6 ? "run6c" : "run5c");
   connectStory(playerName(), p.run!);
 }
@@ -3386,6 +3421,7 @@ function frame(now: number) {
   dyingCard(room?.story?.dying);
   if (room?.story?.sieve || pullView) stepPull(room?.story?.sieve?.pull, shrine.board);
   dyingZoom(room?.story?.dying, shrine.board);
+  dayZoom(room?.story?.camp?.day);
   // A still up over something that matters: the view eases a little the other way.
   {
     const held = mine?.beam != null ? snap.wisps.find((w) => w.id === mine.beam) : null;
@@ -3412,8 +3448,10 @@ function frame(now: number) {
       nudgeK += ((nudge ? 1 : 0) - nudgeK) * 0.04;
       if (nudge) nudgeAt = { x: nudge.x + 0.5, y: nudge.y + 0.5 };
       const nx = nudgeAt ? (nudgeAt.x - tx) * 0.35 * nudgeK : 0, ny = nudgeAt ? (nudgeAt.y - ty) * 0.35 * nudgeK : 0;
-      cam.cx += (tx + nx - cam.cx) * 0.2;
-      cam.cy += (ty + ny - cam.cy) * 0.2;
+      // The day passing into dusk: toward the camp's middle while the lamps are lit.
+      const dx = dayEyeK ? (shrine.board.center.x + 0.5 + DAY.eye.x - tx) * dayEyeK : 0, dy = dayEyeK ? (shrine.board.center.y + 0.5 + DAY.eye.y - ty) * dayEyeK : 0;
+      cam.cx += (tx + nx + dx - cam.cx) * 0.2;
+      cam.cy += (ty + ny + dy - cam.cy) * 0.2;
     } else {
       const fr = shrine.board.frame;
       cam.cx = (fr ? fr.x + fr.w / 2 : shrine.board.width / 2) + stills.shove.x;

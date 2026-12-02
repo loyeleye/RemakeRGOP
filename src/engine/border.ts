@@ -40,8 +40,8 @@ export const BORDER = {
   warmth: 3,
   /** Run 1's nightshades (engine/run1.ts has what each means). */
   shades: { start: 2, far: 10, still: 10, per: 2, most: 5, jump: [1, 2] as [number, number], hold: [1, 3] as [number, number], hold1: 1.05, again: 4, free: 1.3, snuff: 1, back: 6, backFar: 10 },
-  /** Fen: his walk (tiles a tick), how long his spark takes to reach the post (ticks), and how long he waits at the start before the first, while Outrider's ask is read (ticks; the build's). */
-  fen: { speed: 1, spark: 2, first: 12 },
+  /** Fen: his walk (tiles a tick), how long his spark takes to reach the post (ticks), and how long he waits at the start before the first, while Outrider's ask is read, or `asked` where the ask was heard in the piece before (ticks; the build's). */
+  fen: { speed: 1, spark: 2, first: 12, asked: 3 },
   /** The crew come on one lamp behind, this many ticks after a lamp is lit (the build's). */
   crewAfter: 3,
   /** The work song changes at these banks, counted over the whole road (the brief). */

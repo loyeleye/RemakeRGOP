@@ -87,6 +87,8 @@ export class BorderRoom {
   readonly run = "border";
   /** Played as part of Part 2's chain: the end hands on to the next piece. */
   chain = false;
+  /** Outrider's ask was heard in the piece before (the day passing into dusk): it is not said again here, and Fen sets off after `askedWait` ticks. */
+  asked = false;
   /** The stand-in plays Rook (the debug page, ?p2=auto:1). */
   auto = false;
   /** The debug page: the run stands still; every nightshade is sent whether or not it is up. */
@@ -202,7 +204,7 @@ export class BorderRoom {
     if (this.walk) return this.beginWalk();
     // No lamp to feed yet: the bank waits at the first post, and nothing banks until it is lit.
     this.aim(0);
-    this.fenGoes(0, this.tile(BORDER.fenFirst), BORDER.fen.first);
+    this.fenGoes(0, this.tile(BORDER.fenFirst), this.asked ? BORDER.fen.asked : BORDER.fen.first);
     for (let i = 0; i < BORDER.shades.start; i++) this.addShade(BORDER.shades.still);
   }
 
@@ -276,7 +278,7 @@ export class BorderRoom {
       if (cmd) g.command(ROOK_ID, cmd);
     }
     // Outrider's ask at the gate, as play opens (a tick in, so it is a bubble over him and not a card).
-    if (g.tick >= 1) this.sayOnce("gate");
+    if (g.tick >= 1 && !this.asked) this.sayOnce("gate");
     this.fenStep();
     g.step();
     const br = g.brushes.at(-1);

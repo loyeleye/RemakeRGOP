@@ -49,6 +49,20 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
     expect([0, 1, 2, 3].map((k) => borderLit(k, 3, false))).toEqual([3, 4.5, 6, 7.5]);
   });
 
+  it("straight on from the day passing into dusk, where Outrider gave the ask: it is not said again, and Fen sets off sooner", () => {
+    const play = (asked: boolean) => {
+      const r = new BorderRoom({ every: () => () => {} }, () => 2);
+      r.asked = asked;
+      const said: string[] = [];
+      r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
+      return { said, ticks: run(r, () => r.state.at === 0, 80) };
+    };
+    const first = play(false), then = play(true);
+    expect(first.said).toContain(BORDER.lines.gate.text);
+    expect(then.said).not.toContain(BORDER.lines.gate.text);
+    expect(first.ticks - then.ticks).toBe(BORDER.fen.first - BORDER.fen.asked);
+  });
+
   it("Fen lights the first post; nothing banks before he does; the lights lie 5 to 11 from it, out of the light", () => {
     const r = room(2), s = r.state, g = s.game;
     expect(s.at).toBe(-1);

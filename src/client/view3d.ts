@@ -22,7 +22,7 @@ import { SIEVE } from "../engine/sieve.js";
 import { RESCUE_LOOK, RescueFx, type VillagerRig } from "./rescue-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { dressYard } from "./yard-dress.js";
-import { CampFx, Run2Fx, dressCamp } from "./camp-dress.js";
+import { CampFx, Run2Fx, dayLights, dressCamp, dressDayPoles } from "./camp-dress.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
@@ -46,7 +46,8 @@ import { drawOptHud } from "./opt-hud.js";
 import { SHIP_LOOK, ShipFx } from "./ship-dress.js";
 import { SHIP, SHIP_DECK } from "../engine/shiphome.js";
 import { RESCUE } from "../engine/rescue.js";
-import { ambientParticles, LIGHTS, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
+import { ambientParticles, CAMP_DAY, campDusk, LIGHTS, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
+import { DAY, DAY_LAMPS } from "../engine/day.js";
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
 export const GUILD_NAMES: readonly string[] = ["Dawn", "Dusk", "Tide", "Grove"];
@@ -1618,6 +1619,12 @@ export class World {
   /** Sky, fog, light and the distant islands for one island's theme. */
   private applyTheme(th: Theme) {
     this.theme = th;
+    this.applyLight(th);
+    this.buildDistantIslands(th);
+  }
+
+  /** A theme's light alone (sky, fog, the two lights, exposure): cheap enough to do every frame while a day passes. `puffs`: the far cloud puffs take its cloud colour too. */
+  private applyLight(th: Pick<Theme, "sky" | "fog" | "clouds" | "hemi" | "sun" | "exposure" | "sunAt">, puffs = false) {
     const u = this.skyU;
     u.uZenith.value.set(th.sky.zenith);
     u.uSky.value.set(th.sky.sky);
@@ -1639,7 +1646,7 @@ export class World {
     if (sc.right !== reach) (sc.left = sc.bottom = -reach), (sc.right = sc.top = reach), sc.updateProjectionMatrix();
     this.renderer.toneMappingExposure = th.exposure;
     this.dayLight = { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure };
-    this.buildDistantIslands(th);
+    if (puffs) for (const o of this.distant.children) if ((o as THREE.Sprite).isSprite) ((o as THREE.Sprite).material as THREE.SpriteMaterial).color.set(th.clouds);
   }
 
   private buildDistantIslands(th: Theme) {
@@ -2218,6 +2225,8 @@ export class World {
       const yard = new THREE.Group();
       g.add(yard);
       dressCamp(yard);
+      // The lamp hand's long hooked poles by her stump (the day passing into dusk; they lie there at night too).
+      dressDayPoles(yard);
     }
     // The flashback's trial: the training hall (trial-dress.ts).
     if (shrine.id === TRIAL.shrine) {
@@ -3518,6 +3527,39 @@ export class World {
     rig.lantern.scale.setScalar(0.9 * (1 + 0.06 * k));
   }
 
+  /**
+   * Part 2, the day passing into dusk at the camp (server/day.ts): the camp's light by day until the dusk starts; then
+   * down to dusk over DAY.dusk.sec on the clock, and on down to the camp's own night as the lamps are lit (themes.ts
+   * campDusk), a little each frame.
+   */
+  private dayT0 = -1;
+  private dayK = -1;
+  private dayDeep = 0;
+  private dayLast = 0;
+  private stepDay(day: NonNullable<NonNullable<DrawState["camp"]>["day"]>, time: number, shrine: string) {
+    const night = themeFor(shrine), key = `day~${shrine}`, fresh = this.lightKey !== key;
+    if (fresh) {
+      this.lightKey = key;
+      this.dayT0 = this.dayK = -1;
+      // The whole theme once, by day, so the far islands and clouds are built in the day's colours.
+      this.applyTheme({ ...night, ...CAMP_DAY.day });
+      this.windowsOn = false;
+    }
+    const dt = Math.min(0.1, Math.max(0, time - this.dayLast));
+    this.dayLast = time;
+    if (day.dusk === undefined) this.dayT0 = -1;
+    else if (this.dayT0 < 0) this.dayT0 = time;
+    const D = DAY.dusk, at = CAMP_DAY.duskAt;
+    const down = this.dayT0 < 0 ? 0 : Math.min(1, (time - this.dayT0) / Math.max(0.1, D.sec));
+    // Deeper with each lamp lit, eased so it is never seen to step.
+    const want = down < 1 ? 0 : day.lit.length / Math.max(1, DAY_LAMPS.length);
+    this.dayDeep = fresh || this.dayT0 < 0 ? 0 : this.dayDeep + Math.sign(want - this.dayDeep) * Math.min(Math.abs(want - this.dayDeep), dt * D.deepen);
+    const k = at * down + (1 - at) * this.dayDeep;
+    if (k === this.dayK || (Math.abs(k - this.dayK) < 0.003 && k < 1)) return;
+    this.dayK = k;
+    this.applyLight(campDusk(k, night), true);
+  }
+
   /** Part 2, the camp walk: its lamps, the cooking fire, the nightshades; the brazier is cold. Run 2: the same lamps, the brazier lit bank by bank, and its ending. */
   private campFx: CampFx | null = null;
   private run2Fx: Run2Fx | null = null;
@@ -3539,7 +3581,7 @@ export class World {
       return;
     }
     if (!this.campFx) {
-      this.campFx = new CampFx(glowSprite, r ? RUN2_LIGHTS : undefined);
+      this.campFx = new CampFx(glowSprite, r ? RUN2_LIGHTS : st.camp?.day ? dayLights() : undefined);
       this.scene.add(this.campFx.all);
     }
     // The cold brazier: no fire, no light of its own. In run 2 it lights a bank at a time, full on the sixteenth.
@@ -3555,7 +3597,8 @@ export class World {
     // The boy carries no lamp in the camp either.
     for (const rig of this.players.values()) if (rig.cast?.startsWith("fen")) rig.lantern.visible = false;
     const b = st.shrine.board, half = { w: b.width / 2, h: b.height / 2 };
-    this.campFx.step({ c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h } });
+    const by = st.camp?.day ? this.players.get(st.camp.day.by)?.root.position : undefined;
+    this.campFx.step({ c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h }, ...(st.camp?.day ? { day: st.camp.day, ...(by ? { by } : {}) } : {}) });
     if (r && this.run2Yard) {
       if (!this.run2Fx) {
         this.run2Fx = new Run2Fx(glowSprite, this.run2Yard);
@@ -4696,7 +4739,9 @@ export class World {
     this.dressStatue(st.walk ?? 1);
     // The walks' time of day, over the island's own look.
     const lk = `${st.shrine.id}~${st.light ?? ""}`;
-    if (lk !== this.lightKey) {
+    // The day passing into dusk at the camp runs its own light (stepDay).
+    if (st.camp?.day) this.stepDay(st.camp.day, time, st.shrine.id);
+    else if (lk !== this.lightKey) {
       this.lightKey = lk;
       const base = themeFor(st.shrine.id);
       this.applyTheme({ ...base, ...(LIGHTS[st.light ?? ""] ?? {}) });
@@ -4762,7 +4807,7 @@ export class World {
         // Waving the people aboard: her staff up toward them, the pull pose with no wisp on it.
         const wave = !!look?.wave && !moving;
         // The wayside fires: sitting at the fire, and her one pull over the water (the cast's clips where it has them).
-        const act = st.wayside?.acts?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
+        const act = (st.wayside?.acts ?? st.camp?.acts)?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
         // Run 6, v5: her walk with the boy by the shoulder plays while she moves, where the cast has it.
         if (actClip && (!moving || act === "lead") && p.beam === null) anim.set(actClip as CastMove);
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");

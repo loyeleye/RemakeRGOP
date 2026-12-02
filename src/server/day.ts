@@ -1,0 +1,337 @@
+// Arc 1 Part 2, the day passing into dusk at the crew's camp (engine/day.ts has the shape and whose it is). Rook
+// walks the camp by daylight: the cook at the fire, the lamp hand at her stump with the long poles, the gate one at
+// the gate post, the lantern man and Outrider sorting goods at the back cart, the boy asleep against the west cart.
+// Nothing answers a tap. When he comes near the gate Outrider leaves the cart for it; when he reaches it the light
+// drops, the lamp hand walks the edge lighting the lamps one by one, the boy gets up and goes to the gate, and
+// Outrider gives the ask at his shoulder. Then the piece ends (the border run is next, once the order is ruled).
+
+import { voiced } from "../engine/voiced.js";
+import { Mover, pt, type Pt } from "../engine/board.js";
+import { CAMP, CAMP_LIGHTS, type CampLine } from "../engine/camp.js";
+import { DAY, DAY_LAMPS } from "../engine/day.js";
+import { Game, TICK_MS, type Guild } from "../engine/game.js";
+import { shrineById } from "../engine/maps.js";
+import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
+import { cleanAction } from "./granny.js";
+import { POND_WALK_SPEED } from "./pond.js";
+import { realClock, type Clock } from "./room.js";
+
+const ROOK_ID = 1;
+/** The people's ids, as the camp walk has them (CAMP.people's order), so each keeps their figure. */
+const ID: Record<string, number> = Object.fromEntries(CAMP.people.map((p, i) => [p.key, 2 + i]));
+
+export class DayRoom {
+  private send: ((m: ServerMsg) => void) | null = null;
+  private game!: Game;
+  private stop: (() => void) | null = null;
+  private lines: StoryLine[] = [];
+  /** The tick the goal showed, or -1. */
+  private goalAt = -1;
+  /** Outrider has left the cart for the gate. */
+  private called = false;
+  /** The tick the light began to drop, or -1 while it is day. */
+  private duskAt = -1;
+  /** The lamps lit so far, in the order they were lit; the tick of the last one; the newest. */
+  private lit: number[] = [];
+  private litAt = -99;
+  private spark: { tick: number; lamp: number } | null = null;
+  /** The lamp hand's round: which spot she is walking to, and the tick she set off for it. */
+  private leg = -1;
+  private legAt = 0;
+  private legTo: Pt = pt(0, 0);
+  /** The boy is up. */
+  private boyUp = false;
+  /** The tick the ask was said, or -1; the tick everything was in place, or -1. */
+  private askAt = -1;
+  private setAt = -1;
+  private done = false;
+
+  /** The walkable map's beat, at DAY.pace of it. */
+  beatMs = TICK_MS / (POND_WALK_SPEED * DAY.pace);
+  /** Played as part of Part 2's chain: the end hands on to the page. */
+  chain = false;
+
+  constructor(
+    private clock: Clock = realClock,
+    private seed: () => number = () => Math.floor(Math.random() * 2 ** 31),
+  ) {}
+
+  connect(send: (m: ServerMsg) => void) {
+    return {
+      message: (raw: string) => {
+        let msg: ClientMsg;
+        try {
+          msg = JSON.parse(raw) as ClientMsg;
+        } catch {
+          return;
+        }
+        this.handle(msg, send);
+      },
+      close: () => {
+        this.send = null;
+        this.endClock();
+      },
+    };
+  }
+
+  private handle(msg: ClientMsg, send: (m: ServerMsg) => void) {
+    switch (msg.t) {
+      case "ping":
+        return send({ t: "pong", at: Number(msg.at) || 0 });
+      case "hello":
+        this.send = send;
+        send({ t: "welcome", you: ROOK_ID, token: "" });
+        return this.begin();
+      case "act":
+        return this.act(msg);
+    }
+  }
+
+  begin() {
+    const shrine = shrineById(CAMP.shrine);
+    const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...CAMP.people.map((p) => ({ id: ID[p.key]!, guild: 0 as Guild, name: p.name }))];
+    // No wisps and a clock that never runs out.
+    this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
+    const put = (id: number, at: readonly [number, number]) => {
+      const p = this.player(id);
+      p.pos = p.prev = this.tile(at);
+      p.run = false;
+    };
+    put(ROOK_ID, DAY.rook);
+    for (const p of DAY.people) put(ID[p.key]!, p.at);
+    this.endClock();
+    this.stop = this.clock.every(this.beatMs, () => this.onTick());
+    this.broadcast();
+  }
+
+  onTick() {
+    const g = this.game;
+    if (this.done) return;
+    g.step();
+    const rook = this.player(ROOK_ID).pos, c = g.board.center, G = DAY.gate;
+    const toGate = Math.hypot(c.x + G.x - rook.x, c.y + G.y - rook.y);
+    if (this.duskAt < 0) {
+      if (this.goalAt < 0 && this.secs(g.tick) >= DAY.goal.seconds) this.goalAt = g.tick;
+      // Near the gate: Outrider leaves the cart and goes to wait by it.
+      if (!this.called && toGate <= G.near) (this.called = true), this.walk(ID.outrider!, this.tile(DAY.post));
+      if (toGate <= G.reach) this.duskAt = g.tick;
+    } else this.dusk();
+    this.broadcast();
+  }
+
+  // ------------------------------------------------------------------ the dusk
+
+  private secs(ticks: number) {
+    return (ticks * this.beatMs) / 1000;
+  }
+
+  private dusk() {
+    const g = this.game, since = g.tick - this.duskAt;
+    if (!this.called) (this.called = true), this.walk(ID.outrider!, this.tile(DAY.post));
+    this.round(since);
+    // The boy gets up and goes to the gate.
+    if (!this.boyUp && since >= DAY.boy.wakes) (this.boyUp = true), this.walk(ID.boy!, this.tile(DAY.boy.gate));
+    // Outrider comes to Rook's shoulder once the light has dropped, and gives the ask there.
+    const out = this.player(ID.outrider!), rook = this.player(ROOK_ID).pos;
+    if (this.askAt < 0 && this.secs(since) >= DAY.askAfter && DAY_LAMPS.length - this.lit.length <= DAY.askLeft) {
+      if (near(out.pos, rook, 1)) (this.askAt = g.tick), g.command(out.id, { action: { kind: "idle" } }), this.say(DAY.ask);
+      else if (out.action.kind !== "walk" || since % 3 === 0) this.walk(out.id, this.besideOpen(rook, out.pos));
+    }
+    // Everything in its place: the ask read, every lamp lit, the boy at the gate. Then a breath, and on.
+    const read = this.askAt >= 0 && g.tick - this.askAt >= Math.ceil(Math.max(2000, DAY.ask.text.length * 60) / this.beatMs);
+    const boyThere = this.boyUp && near(this.player(ID.boy!).pos, this.tile(DAY.boy.gate), 1);
+    if (this.setAt < 0 && read && this.lit.length >= DAY_LAMPS.length && boyThere) this.setAt = g.tick;
+    if ((this.setAt >= 0 && this.secs(g.tick - this.setAt) >= DAY.end.holdSec) || this.secs(since) >= DAY.end.most) {
+      this.done = true;
+      for (const i of DAY_LAMPS) if (!this.lit.includes(i)) this.lit.push(i);
+      if (!this.chain) this.lines.push({ who: "", text: "(This is where the border run would start, once the order is ruled.)", talk: true });
+    }
+  }
+
+  /** The lamp hand's round: spot to spot along the edge, each lamp within her pole's reach lighting as she comes by. */
+  private round(since: number) {
+    const g = this.game, L = DAY.lamps, hand = this.player(ID.lamp!);
+    if (since < L.start) return;
+    if (this.leg < 0) this.setLeg(0);
+    const c = g.board.center;
+    // One lamp at a time: the nearest unlit one in reach.
+    let best = -1, bd = L.reach;
+    for (const i of DAY_LAMPS) {
+      if (this.lit.includes(i)) continue;
+      const l = CAMP_LIGHTS[i]!, d = Math.hypot(c.x + l.at[0] - hand.pos.x, c.y + l.at[1] - hand.pos.y);
+      // The round over, whatever is left lights from where she stands.
+      if (d <= bd || (best < 0 && this.leg >= L.route.length)) (best = i), (bd = Math.min(bd, d));
+    }
+    if (best >= 0 && g.tick - this.litAt >= L.gap) (this.lit.push(best), (this.litAt = g.tick), (this.spark = { tick: g.tick, lamp: best }), (best = -1));
+    if (this.leg >= L.route.length) return;
+    // There, with nothing left to light from here (or held up on the way for long enough): on to the next.
+    const to = this.legTo, there = hand.pos.x === to.x && hand.pos.y === to.y;
+    if ((there && best < 0 && !this.inReach(hand.pos)) || g.tick - this.legAt > 30) this.setLeg(this.leg + 1);
+    else if (hand.action.kind !== "walk") this.walk(hand.id, (this.legTo = this.freeNear(this.tile(L.route[this.leg]!), hand.id)));
+  }
+
+  /** An unlit lamp within her pole's reach of here. */
+  private inReach(at: Pt) {
+    const c = this.game.board.center;
+    return DAY_LAMPS.some((i) => !this.lit.includes(i) && Math.hypot(c.x + CAMP_LIGHTS[i]!.at[0] - at.x, c.y + CAMP_LIGHTS[i]!.at[1] - at.y) <= DAY.lamps.reach);
+  }
+
+  private setLeg(i: number) {
+    this.leg = i;
+    this.legAt = this.game.tick;
+    const to = DAY.lamps.route[i];
+    if (to) this.walk(ID.lamp!, (this.legTo = this.freeNear(this.tile(to), ID.lamp!)));
+  }
+
+  /** The spot itself, or if somebody stands on it the nearest open tile next to it. */
+  private freeNear(at: Pt, me: number): Pt {
+    const taken = (q: Pt) => this.game.players.some((p) => p.id !== me && p.pos.x === q.x && p.pos.y === q.y);
+    if (!taken(at)) return at;
+    let best = at, bd = Infinity;
+    const from = this.player(me).pos;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const q = pt(at.x + dx, at.y + dy);
+        if (!this.game.board.passable(q, Mover.Walker) || taken(q)) continue;
+        const d = Math.hypot(q.x - from.x, q.y - from.y);
+        if (d < bd) (best = q), (bd = d);
+      }
+    return best;
+  }
+
+  // ------------------------------------------------------------------ taps
+
+  /** Nothing answers a tap by day: a tap on somebody walks him up to them, and anywhere else is a walk. */
+  private act(msg: Extract<ClientMsg, { t: "act" }>) {
+    if (this.done) return;
+    const g = this.game;
+    const action = cleanAction(msg.action, g);
+    const to = action?.kind === "walk" ? action.to : null;
+    const who = to && g.players.find((p) => p.id !== ROOK_ID && p.pos.x === to.x && p.pos.y === to.y);
+    if (who) return void g.command(ROOK_ID, { action: { kind: "walk", to: this.besideOpen(who.pos, this.player(ROOK_ID).pos) } });
+    g.command(ROOK_ID, { action });
+  }
+
+  // ------------------------------------------------------------------ lines
+
+  private say(l: CampLine) {
+    const id = ID[CAMP.people.find((p) => p.name === l.who)?.key ?? ""] ?? -1;
+    this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
+  }
+
+  // ------------------------------------------------------------------ board
+
+  private tile(at: readonly [number, number]): Pt {
+    const c = this.game.board.center;
+    return pt(Math.round(c.x + at[0]), Math.round(c.y + at[1]));
+  }
+
+  private open(q: Pt) {
+    const g = this.game;
+    return g.board.inside(q) && g.board.passable(q, Mover.Walker) && !g.players.some((p) => p.pos.x === q.x && p.pos.y === q.y);
+  }
+
+  /** The open tile next to `at` nearest `from`. */
+  private besideOpen(at: Pt, from: Pt): Pt {
+    let best: Pt = at, bd = Infinity;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const q = pt(at.x + dx, at.y + dy);
+        if (!this.open(q) && !(q.x === from.x && q.y === from.y)) continue;
+        const d = Math.hypot(q.x - from.x, q.y - from.y);
+        if (d < bd) (best = q), (bd = d);
+      }
+    return best;
+  }
+
+  private walk(id: number, to: Pt) {
+    this.game.command(id, { action: { kind: "walk", to } });
+  }
+
+  private player(id: number) {
+    return this.game.players.find((p) => p.id === id)!;
+  }
+
+  // ------------------------------------------------------------------ wire
+
+  private flush() {
+    if (!this.lines.length) return;
+    const lines = this.lines;
+    this.lines = [];
+    this.send?.({ t: "say", lines });
+  }
+
+  private broadcast() {
+    this.flush();
+    this.send?.({ t: "room", room: this.view() });
+    this.send?.({ t: "tick", snap: this.game.snapshot(), tickMs: this.beatMs });
+  }
+
+  private endClock() {
+    this.stop?.();
+    this.stop = null;
+  }
+
+  /** Who faces where while they stand: by day what each is at; in the dusk Outrider and the boy look down the dark road. */
+  private looks() {
+    const c = this.game.board.center, road = { x: c.x + 0.5, y: c.y + 12 }, rook = this.player(ROOK_ID).pos;
+    return DAY.people
+      .filter((p) => !(p.key === "lamp" && this.leg >= 0))
+      .map((p) => {
+        const id = ID[p.key]!;
+        if (p.key === "boy" && this.boyUp) return { id, ...road };
+        if (p.key === "outrider" && this.called) return this.askAt >= 0 ? { id, x: rook.x, y: rook.y } : { id, ...road };
+        return { id, x: c.x + p.looks[0], y: c.y + p.looks[1] };
+      });
+  }
+
+  storyView(): StoryView {
+    const g = this.game, c = g.board.center, rook = this.player(ROOK_ID).pos;
+    const fire = CAMP.taps.find((t) => t.id === "fire")!.at;
+    const acts = DAY.people.filter((p) => p.act && !(p.key === "boy" && this.boyUp)).map((p) => ({ id: ID[p.key]!, act: p.act! }));
+    return {
+      run: DAY.title,
+      movement: 0,
+      title: DAY.title,
+      ring: null,
+      mark: null,
+      kes: 0,
+      rival: null,
+      note: "",
+      camp: {
+        ...(this.goalAt >= 0 && this.duskAt < 0 ? { goal: DAY.goal.text } : {}),
+        ...(this.done ? { done: true as const } : {}),
+        taps: [],
+        shades: [],
+        looks: this.looks(),
+        // The cook's fire only: no nightshade is near enough to hear.
+        hear: { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: 99 },
+        acts,
+        day: { ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
+      },
+    };
+  }
+
+  view(): RoomView {
+    return {
+      code: "STORY",
+      phase: "playing",
+      host: ROOK_ID,
+      shrine: CAMP.shrine,
+      teams: 2,
+      players: this.game.players.map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
+      countdown: 0,
+      lastScores: null,
+      roundTicks: this.game.roundTicks,
+      story: this.storyView(),
+    };
+  }
+
+  /** For tests. */
+  get state() {
+    return { game: this.game, goalAt: this.goalAt, called: this.called, duskAt: this.duskAt, lit: this.lit, askAt: this.askAt, boyUp: this.boyUp, done: this.done, ids: ID };
+  }
+}
+
+const near = (a: Pt, b: Pt, r: number) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= r;

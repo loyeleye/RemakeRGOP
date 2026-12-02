@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { Mover, pt } from "../src/engine/board.js";
+import { CAMP_LIGHTS } from "../src/engine/camp.js";
+import { DAY, DAY_LAMPS } from "../src/engine/day.js";
+import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
+import { DayRoom } from "../src/server/day.js";
+
+function day() {
+  const room = new DayRoom({ every: () => () => {} }, () => 12345);
+  const lines: StoryLine[] = [];
+  const conn = room.connect((m: ServerMsg) => m.t === "say" && lines.push(...m.lines));
+  conn.message(JSON.stringify({ t: "hello", name: "Rook" }));
+  const g = room.state.game, c = g.board.center, ids = room.state.ids;
+  const tick = (n = 1) => {
+    for (let i = 0; i < n; i++) room.onTick();
+  };
+  const tap = (x: number, y: number) => conn.message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: c.x + x, y: c.y + y } } }));
+  const at = (id: number) => {
+    const p = g.players.find((q) => q.id === id)!.pos;
+    return { x: p.x - c.x, y: p.y - c.y };
+  };
+  const secs = (ticks: number) => (ticks * room.beatMs) / 1000;
+  return { room, lines, g, c, ids, tick, tap, at, secs };
+}
+
+describe("Part 2, the day passing into dusk at the camp", () => {
+  it("the board: everybody's place by day, the lamp hand's round, Outrider's post and the boy's spot at the gate are open ground", () => {
+    const { g, c } = day();
+    const open = (p: readonly [number, number]) => g.board.passable(pt(c.x + p[0], c.y + p[1]), Mover.Walker);
+    expect(open(DAY.rook)).toBe(true);
+    for (const p of DAY.people) expect([p.key, open(p.at)]).toEqual([p.key, true]);
+    for (const r of DAY.lamps.route) expect([r, open(r)]).toEqual([r, true]);
+    expect(open(DAY.post)).toBe(true);
+    expect(open(DAY.boy.gate)).toBe(true);
+    // Every lamp is within her pole's reach of some spot on her round.
+    for (const i of DAY_LAMPS) {
+      const l = CAMP_LIGHTS[i]!;
+      expect([i, DAY.lamps.route.some((r) => Math.hypot(r[0] - l.at[0], r[1] - l.at[1]) <= DAY.lamps.reach)]).toEqual([i, true]);
+    }
+  });
+
+  it("by day nothing is lit but the cook's fire, nobody speaks, and the day lasts until he goes to the gate", () => {
+    const { room, lines, tick, tap, at, ids } = day();
+    tick(120);
+    expect(room.state.duskAt).toBe(-1);
+    expect(room.state.lit).toEqual([]);
+    expect(lines).toEqual([]);
+    const v = room.storyView().camp!;
+    expect(v.day).toEqual({ lit: [], by: ids.lamp });
+    expect(v.goal).toBe(DAY.goal.text);
+    // The boy sleeps where he was put, and a tap on him only walks Rook up to him.
+    expect(v.acts).toEqual([{ id: ids.boy, act: "sit" }]);
+    tap(-10, -2);
+    tick(30);
+    expect(Math.max(Math.abs(at(1).x + 10), Math.abs(at(1).y + 2))).toBe(1);
+    expect(at(ids.boy!)).toEqual({ x: -10, y: -2 });
+    expect(lines).toEqual([]);
+    expect(room.state.duskAt).toBe(-1);
+  });
+
+  it("near the gate Outrider leaves the cart for it; at the gate the dusk starts, the lamps light one by one, the boy comes to the gate, Outrider gives the ask and it ends", () => {
+    const { room, lines, tick, tap, at, ids, secs } = day();
+    tick(2);
+    tap(0, 4);
+    let n = 0;
+    while (!room.state.called && n++ < 40) tick();
+    expect(room.state.called).toBe(true);
+    expect(room.state.duskAt).toBe(-1);
+    while (room.state.duskAt < 0 && n++ < 40) tick();
+    expect(room.state.duskAt).toBeGreaterThan(0);
+    const d0 = room.state.duskAt;
+    // One by one: never two lamps on the same tick, and the fire is not hers to light.
+    let last = 0;
+    const order: number[] = [];
+    while (!room.state.done && n++ < 400) {
+      tick();
+      expect(room.state.lit.length - last).toBeLessThanOrEqual(1);
+      if (room.state.lit.length > last) order.push(room.state.lit[room.state.lit.length - 1]!);
+      last = room.state.lit.length;
+    }
+    expect(room.state.done).toBe(true);
+    expect(order.slice().sort((a, b) => a - b)).toEqual(DAY_LAMPS);
+    expect(order.every((i) => !CAMP_LIGHTS[i]!.fire)).toBe(true);
+    // The whole dusk in well under a minute.
+    expect(secs(room.state.game.tick - d0)).toBeLessThan(40);
+    // The ask: Outrider's, once, a draft and not voiced, said next to him and after the light has dropped.
+    const said = lines.filter((l) => !l.talk);
+    expect(said.map((l) => [l.who, l.text, l.draft, l.quiet])).toEqual([["Outrider", DAY.ask.text, true, true]]);
+    expect(secs(room.state.askAt - d0)).toBeGreaterThanOrEqual(DAY.askAfter);
+    const o = at(ids.outrider!), r = at(1);
+    expect(Math.max(Math.abs(o.x - r.x), Math.abs(o.y - r.y))).toBe(1);
+    // The boy is up and by the gate.
+    expect(room.storyView().camp!.acts).toEqual([]);
+    const b = at(ids.boy!);
+    expect(Math.max(Math.abs(b.x - DAY.boy.gate[0]), Math.abs(b.y - DAY.boy.gate[1]))).toBeLessThanOrEqual(1);
+    expect(room.storyView().camp!.done).toBe(true);
+  });
+});

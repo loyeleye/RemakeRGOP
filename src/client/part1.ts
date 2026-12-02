@@ -17,8 +17,8 @@ export interface Piece {
   /** Part 2: the offspring fight, from run 3 or run 4 (client/part2.ts). */
   fight?: 3 | 4;
   walk?: number;
-  /** Part 2's camp walk (server/camp.ts), in place of a home-island walk. */
-  camp?: true;
+  /** Part 2's camp walk (server/camp.ts), in place of a home-island walk; "day": the day passing into dusk there (server/day.ts). */
+  camp?: true | "day";
   /** Part 2's run 2, the crew's brazier (server/run2.ts). */
   run2?: true;
   /** Part 2's run 1, the dark run (server/run1.ts). */

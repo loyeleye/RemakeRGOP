@@ -79,6 +79,7 @@ export const PART2: Piece[] = [
   // Past the end, so the chain never reaches it: the border run (server/border.ts), the gameplay thread's part2-border-run-v2.md on the maps
   // thread's border road. It belongs between run 1 and run 2 (Ladi, 1 Dec), but the story thread's new order for those pieces is a draft Ladi
   // has not seen, so it is not in the order yet: ?part2=border opens it on its own.
+  { id: "day", name: "The day at the camp, into dusk (draft, not in the order yet)", kind: "walk", camp: "day" },
   { id: "border", name: "The border run (draft, not in the order yet)", kind: "run", border: true },
   // The walk to the ruin down the posts he lit (the maps thread's part2-story-spots, plan 4): the same room with its lamps full. Also past the end.
   { id: "borderwalk", name: "The border road walk (draft, not in the order yet)", kind: "run", border: "walk" },

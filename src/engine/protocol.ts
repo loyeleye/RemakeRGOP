@@ -349,7 +349,14 @@ export interface StoryView {
     /** The tick of the last tap that doesn't add up, for the music. */
     wrong?: number;
     /** The tick the lamp hand played her squeezebox (a second tap on her, once a night). */
-    squeeze?: number };
+    squeeze?: number;
+    /** A pose somebody holds while they stand (the boy asleep by the cart: the cast's sitting clip). */
+    acts?: { id: number; act: string }[];
+    /**
+     * The day passing into dusk (server/day.ts): by day until `dusk`, the tick the light began to drop; `lit` are the
+     * camp's lamps lit so far (their places in CAMP_LIGHTS), `by` who lights them, and `spark` the newest one lit.
+     */
+    day?: { dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } } };
   pond?: { lantern: { x: number; y: number }; leaving?: boolean; walk?: number; light?: "afternoon" | "morning" | "sunset" | "night" | "dusk"; looks?: { id: number; x: number; y: number }[]; kitchen?: number;
     /** Part 1's chain: the walk's last tap was made, and the page goes on. */
     done?: boolean;
