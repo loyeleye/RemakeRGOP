@@ -316,3 +316,7 @@ in among the examiners and the crowd, both hands up, and Hesta on the court look
   as "sitting with her arm at her side": the hand is beside her hip, not under her. Soft, not wrong. With Ladi.
 - Hair: jaw-length in F5c and F6 (the cutscene thread cites Ladi's ruling "black hair cut to the jaw"), tied back
   in F4 and F7. Flagged to Ladi; not changed.
+- 10:05 PM, from Ladi's notes on the stills site (cutscene thread): F5c v6 shows her fingers under her thigh at the
+  bench edge, so "sitting on her hands" now reads without the line; F6 v9 has Hesta redrawn to her sheet, same
+  composition. Both checked against the lines: fit. The pictures in the game are now F1a v2, F1b v8, F2 v8, F3 v1,
+  F4 v2, F5 v10, F5b v9, F5c v6, F6 v9, F7 v7, F8 v12, F9 v2.
