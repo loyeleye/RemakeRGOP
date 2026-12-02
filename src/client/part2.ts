@@ -492,7 +492,7 @@ export const PASTS: Record<string, Past> = {
           e("The girl", "I can't. What if I miss the first one?"),
           e("The sister", "Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn."),
           e("The girl", "Will you wave?"),
-          e("The sister", "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands."),
+          e("The sister", "I sit with the examiners today. I'm not allowed. Look for the one with her arms folded."),
         ],
         lead: 0.4,
         hold: 1.4,
