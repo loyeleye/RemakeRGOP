@@ -55,6 +55,26 @@ earn a line, and each line plays once:
 - Fen's moves at a site (standing beside him, pulling his hood lower) play when Rook first enters it.
 - Nothing in a stop is plot, so skipping still loses only lore.
 
+## The unlamped path (stretch 4) [L shape, 2 Dec 2:53 PM; story thread's staging; my play numbers]
+- **The fork.** The road bears right, and a narrow path leaves on the left, about 20 tiles to the sign. Solenne and
+  Fen keep to the road. While Rook is on the fork path she walks on by the follow rule, slowing to 0.35, but only to a
+  mark 12 tiles past the fork, out of his view. There she stands, off screen. Fen looks back once. This is the one place
+  she stops, and the player never sees her waiting.
+- **Near the sign** (6 tiles): the cold cue starts, a frost tint at the screen's edges and his breath showing. The
+  nearest shape's shadow lies toward his boots. Shapes stand at the path's far end, one no taller than Fen.
+- **The trigger.** Tapping the sign shows its words on a plain card. If he stands at the sign 6 s without tapping,
+  the card comes up anyway (the wait rule), so no one gets stuck at a sign they didn't think to tap.
+- **The arrivals.** Fen runs (at Rook's speed, so about 6 s from the road). Solenne walks in at her pace from her mark,
+  about 32 tiles, about 12 s. Those seconds are the scene's tension: Rook and the boy in the cold, the shapes
+  standing. Nothing moves toward them. As she arrives, the shadow slides back and the row of shapes steps back.
+- **The scene** holds while its seven lines play (the story thread's). Then she walks back to the road. Fen follows
+  three steps and waits, looking back, until the player moves. The cold lifts on his first step, and the follow
+  resumes from wherever she is.
+- **The soft wall.** Past the sign the cold rises and his steps slow to nothing over 4 tiles. Nothing fails.
+- **Taking the road instead** skips all of it.
+- Rook's shadow pointing at the nearest shape: here only, for now. As a tell on every board it would be a change to
+  runs already tuned with the hush sound as their tell, so it waits for Ladi.
+
 ## Rook's tools
 His lantern stays shut, and opening and pulling are off. There are no nightshades and no lights on the road. That's
 G6's "a walk has no pull", and it's day.
