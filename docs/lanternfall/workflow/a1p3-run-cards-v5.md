@@ -108,7 +108,7 @@ On the board [D]:
 - After: the top-up (cold, [L 4:31 AM]). A walk beat. Feeding the shard costs her memory; using it costs nothing
   (R16), so nothing on the board changes.
 
-## Run 3: The canal job (beat 2, unease) [Bible job, S place, D shape; open for Ladi: keep or fold into run 2]
+## Run 3: The canal job (beat 2, unease) [Bible job, S place, D shape; kept as its own run, L 2 Dec 4:35 AM card: "Keep it, with water as the twist"]
 - Feeling: unease. She watches him use her shard on water (R16).
 - Board: the same beacon from the other side. A flooded wreck channel runs between her bank and the ring. There are
   two crossings, each 6 wide (R3 fits), far apart. Offspring go round water by the nearest crossing (R28), and the
