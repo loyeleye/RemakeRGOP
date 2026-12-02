@@ -109,7 +109,8 @@ version after their notes and has not been read cold again.**
   bible check called it the nearest she comes to adult Hesta's fond orders.
 
 ## For Ladi to judge
-1. The friend: one line in the whole flashback, cut off, at the lamps. Or none, or two.
+1. RULED [L, card, 1 Dec 5:51 PM]: "One, cut off, at the lamps". The friend has one line in the whole flashback.
+   The pick is the count and the place; the wording "Mind the glass, it's still hot from..." is still [D].
 2. "Trim my lamps while I'm gone? Badly, so they miss me!": likeable, or too much like Granny.
 3. Whether she needs one moment of nerves, so she is not all bravado.
 4. The caller's line was cut from three sentences to two. It no longer says why Dawn is going below.

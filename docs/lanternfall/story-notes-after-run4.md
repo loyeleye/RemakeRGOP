@@ -261,3 +261,7 @@ O2-1 Fen's lesson changed: staff and pull only, no fire (the lamp run already pa
   My reading "from the muster on" was wrong and is struck by the next line.
 - 5:25 PM [L]: "In the first flashback she carries nothing". So no staff anywhere in flashback 1, the muster
   included; the staff is seen only once the expedition is below. Right hand is still [D].
+- 5:27 PM [L]: "Okay let's try the flashback lines again with your suggestions and with this character bible".
+  Take E written (flashback1-lines-take-e.md), read by two cold critics, fixed, sent.
+- 5:51 PM [L, card]: the friend gets "One, cut off, at the lamps" in the first flashback. Count and place ruled;
+  wording still [D]. The rest of take E is unjudged.
