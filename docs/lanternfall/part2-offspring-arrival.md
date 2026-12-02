@@ -54,7 +54,9 @@ asked of the cutscene thread; the others exist.
    brazier's fire reflected in it. It has not noticed them.
    - Outrider: "Round the back of it, lads, now, while it's feeding."
    - The cook: "I hit it. I hit it and it never even..."
-   - The lantern man: "The hook's in. It's in, and it won't come, it won't..."
+   - The lantern man, hauling on the pole beside the gate one: "The hook's in. Pull, will you, it won't come."
+     [D, 2 Dec 3:45 PM. Was "The hook's in. It's in, and it won't come, it won't...", which had the same build as
+     the cook's line four seconds before it: say it, say it again, trail off.]
    - Outrider: "Harder, then, lads. Is it made of stone? It is not."
 5. Map. The brazier goes dark. It turns from it toward the crew. NEW strip E: three crew faces as the eye comes
    round onto them.
