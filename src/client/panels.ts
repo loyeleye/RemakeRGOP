@@ -73,7 +73,7 @@ export const WIDE = { on: 1, fade: 0.35, gap: 0.9 };
 export function wideSlot(who: string, text: string): string | null {
   if (!WIDE.on) return null;
   if (who === "Outrider" && text === RUN1.end.lines[1]) return "p2-wide-eat-v1";
-  if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v1";
+  if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";
   if (NIGHT2.ask.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-ask-v1";
   return null;
 }
