@@ -46,7 +46,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f4 | Hesta | "I can't. What if I miss the first one?" | Blurted; the one time she is nervous |
 | fb1-f4 | The sister | "Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn." | Still on the collar. The middle sentence is a cold writer's, picked out by two of three ranking readers |
 | fb1-f4 | Hesta | "Will you wave?" | Smaller; the one soft ask |
-| fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands." | Plain; a breath before the last sentence |
+| fb1-f4 | The sister | "I sit with the examiners today. I'm not allowed. Look for the one with her arms folded." | Plain; a breath before the last sentence. "With her arms folded" replaces "sitting on her hands" [D, 1 Dec 9:45 PM, option 1 of the F6 choice; Ladi may still pick "sitting on her hands" with F5c redrawn] |
 | fb1-f5b | Hesta | "Is my collar straight?" | Said to the air, fussing, from the bench; Brin and Odile are across the square in the picture. The friend is on the bench beside her and has no line here [L, 30 Nov] |
 | fb1-f5b | Odile | "Even the old one with the beard has come down, and he never comes down." | To Brin; she has not heard the question. "Beard" replaces "stick" [D, 8:55 PM]: F5c shows a bearded elder and no stick |
 | fb1-f5b | Brin | "I was sick on the court. Do they take marks off for that?" | Nobody answers |
@@ -56,7 +56,7 @@ Order as built: F1a, F1b, F2, F3, F5, F4, F5b, F5c, the trial, scores, F6, F7, F
 | fb1-f5c | The examiner | "Turn the glass." | Starts the run |
 | the trial | nobody | no lines in play | |
 | scores | The examiner | "Glass is out. First, Trainee Eight. Second, Trainee Three. Third, Trainee Six." | Cheering under "First" |
-| fb1-f6 | Hesta | "You're not allowed!" | She has found her sister sitting on her hands; both hands come up |
+| fb1-f6 | Hesta | "You're not allowed!" | She is on the court, turned to the crowd, looking at her sister and not at us. The sister is in among the examiners and the crowd, and both her hands are up [L, 9:42 PM: the sister is in the crowd cheering, not beside her; the picture is redrawn] |
 | fb1-f6 | The sister | "I know." | The pride shows |
 | fb1-f7 | The sister | "Down there nothing gives you a second pull." | Low, serious |
 | fb1-f7 | Hesta | "I'll be fine." | Still packing, easy |
@@ -296,3 +296,9 @@ given the pictures.
 - F7 v7: only the sister's eyes moved, to her right. Her head still faces the camera, so it reads as a side
   glance. Told Ladi so; a turned head is a redraw.
 - F6 and F5c: held for Ladi's card.
+
+**F6, Ladi's ruling, 9:42 PM [L]:** "F5c is wrong either way as is because instead of being amongst the crowd
+cheering for her sister on the field, she is right next to her sister and her sister is looking directly at the
+camera. So we'd need to redraw it anyway." Ladi wrote "F5c"; the description is f6-v7 (my reading, told to Ladi).
+So: F6 is redrawn, the sister in the crowd with both hands up, Hesta looking at her. "No new art" is out. The
+collar line is "with her arms folded" [D] so F5c stays, unless Ladi asks to keep "sitting on her hands".
