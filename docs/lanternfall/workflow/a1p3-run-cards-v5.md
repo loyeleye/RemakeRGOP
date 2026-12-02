@@ -203,28 +203,32 @@ on its hook.
 - After [Bible, S]: "I came back for my light. You were next to it." She shuts his lantern with one finger and
   leaves it on his hip.
 
-## Run 6: Safe-lights (beat 6, ash) [Bible street run, S cause, D shape]
+## Run 6: Safe-lights (beat 6, ash) [Bible street run, S cause, D shape; the ending L 2 Dec 4:36 AM, card: "He has to lure them out"]
 - Situation: two offspring her light pulled off the beacon are loose in the ordinary quarter, eating its safe-light
   braziers one by one. The people flee or die (R32): a door whose brazier dies goes dark, and nobody comes out of it.
 - Feeling: grief and stubbornness.
-- Goal: keep braziers alive until the lift rises (its lights climbing the column are the clock).
+- Goal [L]: lure both offspring out of the quarter through the wall's breach, while keeping braziers alive.
+- Why the breach ends it [D, by R36]: just outside the breach, the beacon's glow reaches the ground (the beacon is
+  the brightest light outside the wall, which is what it is for, R33). An offspring led out there and left with his
+  lantern shut stands in the beacon's glow, sees nothing brighter, and walks home to it. Its head turns toward the
+  beacon first, so the player sees it is gone. Nothing special: the same rule that held the gathering.
 - How a brazier dies: braziers hold steady until eaten. One it is eating drains fast. Below half, a brazier gutters
-  and goes out a short while later unless he feeds it. So each one it reaches has to be lured off and then fed, and
-  never feeding loses them all.
-- The play:
-  - Lure it off a brazier (R9: walk, show and hide).
-  - Then, with it away, feed the wounded brazier, standing and open: pull and bank.
-  - A fed brazier flares and is food for 10 ticks [E], so the flare can call it back. He banks when it is far, or
-    lures it further first. Two beats, never at once (G9).
+  and goes out a short while later unless he feeds it. Never feeding loses them all.
+- The play: one at a time. While he leads one out, the other is eating.
+  - The lure (R9: walk, show and hide) is long, street by street to the breach. Keep it turning too long and it
+    leaps (as built). A lit wisp left on the way is food, and it stops to eat.
+  - Between lures, feed the wounded braziers, standing and open: pull and bank. A fed brazier flares and is food
+    for 10 ticks [E], so a flare near the one still in the quarter calls it. Bank when it is far.
+  - Two beats, never at once (G9).
+- Which one first is the choice. The one eating the nearest brazier to the breach is the shorter lure, but the other
+  one eats while he's gone.
 - A dead brazier spreads nightshade ground in its street, shown as frost creeping out from its foot. Each loss makes
-  the quarter worse for him to shut in.
-- Score: at least 3 of 5 braziers alive when the lift rises, or the run resets [D, raised from 2 for G1]. In the
-  last image the quarter is dark under the lift's light, apart from the small points of the braziers he kept (the
-  outline's last image, with his kept braziers in it; for the story thread).
-- Open, for Ladi, before tuning: what ends the outbreak. The story thread leans that they go back to the beacon once
-  the quarter is dark. If so, every brazier he saves keeps them in the quarter longer. My draft until Ladi rules:
-  the lift's clock ends the run either way, so saving braziers is never punished in play. After it, they drift back
-  toward the beacon past the braziers he saved, which stay lit, and the cost shows in the walk after.
+  the way to the breach worse to walk shut.
+- No clock but the braziers: they are what runs out. The lift rises as the second one goes through the breach.
+- Score: at least 3 of 5 braziers alive when the second is out, or the run resets [D, raised from 2 for G1]. In the
+  last image the quarter is dark under the lift's light, apart from the small points of the braziers he kept.
+- Numbers for the bots: the breach about 30 tiles of streets from the far braziers; drain and gutter times so that
+  two lures and two or three feeds fit with little to spare.
 - Stills: one strip for run 6's two stills (G21).
 - After: the walk. He carries a child to a door that opens a crack. Solenne walks through and keeps walking.
 
@@ -238,7 +242,7 @@ on its hook.
 | Run 3: run 2 with a river | Water as wall and tool; her spot on either bank; her look at the shard staged | Critic serious 7 |
 | Run 4: "until she clears the door" | Men counted over the door; jar numbers; why the children stay; how the two are left eating | Critic serious 8 |
 | Run 5: 6 ticks a child; holds that would flare the ward; her light "guttering in her hands" | 15 and 12 ticks; ward cones on the ground, her spot outside them; short holds by her choice, shown only on her circle | Critic serious 4; R24 |
-| Run 6: no drain, 2 of 5, "shut their doors" | Braziers gutter below half; dead ones spread nightshade ground; 3 of 5; flee or die | Critic serious 5; R32 |
+| Run 6: no drain, 2 of 5, "shut their doors"; the lift as the clock | Braziers gutter below half; dead ones spread nightshade ground; 3 of 5; flee or die; he lures both out through the breach, where the beacon's glow takes them home | Critic serious 5; R32; Ladi's card |
 | Beat 3: "it's taken"; a child's hood and a ward | Hands tied; a peddler's lamp and the ward; a hooded child drawn indoors, no ward | R21; R31; story thread |
 | Solenne "spent" in runs 4 and 5 | She keeps her light shut by choice; holds cut short | R24; story thread |
 | "Price"; "Where?" | "Condition"; "Show me where I stand, Salvage." | Story thread's lines |
@@ -251,7 +255,7 @@ on its hook.
 2. The poor quarter and the bright district (walk, with wards on posts); the strong room (at least 20 by 14, a cage
    in the corner furthest from a wall breach, jar shelves on two walls, one door); the unit's house (walk); a street
    with a dark doorway at a ward's edge and gutters (run 5); the ordinary quarter's streets with five safe-light
-   braziers and the lift's column above (run 6).
+   braziers, a breach in the wall with open ground outside it, and the lift's column above (run 6).
 
 ## Cast and rig requests (for the cast thread)
 The Fixer, Solenne, Rook as built. New: Maren; the unit's men; the main unit's guards with hand lamps; a peddler
