@@ -23,6 +23,14 @@ const F = (who: string, text: string): CampLine => ({ who, text, final: true });
 const D = (who: string, text: string): CampLine => ({ who, text });
 
 /** The people, by the tags shown over them. Nobody says Rook's name; the crew go by what they do and the boy is "The boy". */
+/**
+ * How a speaker's or figure's name is printed (bubbles, captions, name tags). "Outrider" is his role in the crew, not a
+ * name anyone gives him, so it is printed with the article, as "The boy" is (the story thread's draft, 1 Dec). The
+ * name itself stays the key for his voice, his face and his figure.
+ */
+const SHOWN: Record<string, string> = { Outrider: "The Outrider" };
+export const shownName = (who: string) => SHOWN[who] ?? who;
+
 export const CREW = { outrider: "Outrider", cook: "The cook", lantern: "The lantern man", gate: "The gate one", lamp: "The lamp hand", boy: "The boy" } as const;
 
 export const CAMP = {
@@ -63,12 +71,17 @@ export const CAMP = {
    * old end: Outrider goes to wait at the gate and a tap on him there ends it. The goal's words are the story thread's DRAFT
    * (1 Dec: he stands there, having no sitting clip, so they don't say "sit").
    */
-  end: { seat: 1, at: [-2, 0] as const, looks: [-4, -2] as const, text: "Go to your place by the fire", holdSec: 1.6 },
+  end: { seat: 1, at: [-2, 0] as const, looks: [-4, -2] as const, text: "Go to your place by the fire", holdSec: 1.6,
+    /** Asked when he reaches his place, before he sits (Ladi, 2 Dec). The words are this thread's PLACEHOLDER. */
+    ask: { text: "Sit down and eat?", choices: ["Sit down"], no: "Not yet" },
+  },
   /**
    * The one picture inside the walk (plan 2: "still c6 plays here"; kept by the stills trim because only a close hand shows
    * the carelessness): the first tap on the lantern man, after his line, holds it for `hold` seconds, and Rook's thought follows.
+   * Off since 2 Dec: Ladi could not see it held over the walk, so the picture is a wide strip over his line and Rook's thought
+   * instead (client/panels.ts wideSlot).
    */
-  still: { on: 1, tap: "lantern", slot: "part2-c6-v1", hold: 3 },
+  still: { on: 0, tap: "lantern", slot: "part2-c6-v1", hold: 3 },
   /** When the goal shows, Outrider gets up and waits just inside the gate, two tiles in from the gateway, looking down the road (the gameplay thread, 29 Nov: so walking to him never takes Rook out). */
   post: [1, 3] as const,
   /** Where he looks from there: down the road. */

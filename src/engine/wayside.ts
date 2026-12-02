@@ -38,10 +38,26 @@ export const RUN5 = {
   warmth: 3,
   /** The nightshades: this many stand at the dark's edge, both sides of the road; the rest are run 1's numbers. */
   shades: { count: 6, edge: 0.6, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3 },
-  /** Where everyone is when the run starts (the maps thread's). Solenne sits looking east over the broken wall; Fen points at the nearest lit light. */
+  /**
+   * Where everyone is when the run starts. Solenne stands with her back to the brazier, keeping watch down the road they came
+   * by, the whole run, and says nothing about it; Fen stands at the brazier making dinner, and looks to the nearest lit light
+   * (Ladi's ruling to the story thread, 2 Dec 1:06 PM PT, staged by the gameplay thread; her spot and which way the road
+   * they came by lies, south, are this thread's picks).
+   */
   rook: [-2, 0] as const,
-  solenne: [3.4, 0.4] as const,
-  fen: [0.4, -2.4] as const,
+  solenne: [-4.4, 3.4] as const,
+  watch: [-6, 14] as const,
+  /** Her words before the run, once, never on a retry (Ladi's wording, 2 Dec; a draft caption; voiced, a placeholder take Ladi has not heard). */
+  line: { who: "Solenne", text: "You walk with us, you light the fires." },
+  /** The first round waits this long for her line (its clip is 2.6 s): the glass does not run and nobody moves, so the player loses no time to her terms (the gameplay thread, 2 Dec). */
+  lineSec: 2.6,
+  /**
+   * Fen's pot (the cast thread's stewpot, set in front of him as he faces the brazier): cold while the brazier is dead,
+   * steaming from `steam` banks, bubbling from `bubbleShare` of the run's banks, and livelier with every bank between
+   * (Ladi to the cast thread, 2 Dec: "it can start bubbling the more Rook fuels the pot").
+   */
+  pot: { steam: 1, bubbleShare: 0.75 },
+  fen: [3.4, 0.4] as const,
   /** A warning once, this many ticks before the glass runs out; the bell repeats every `every` ticks over the last `last` (the gameplay thread: one-shot warnings, end-only bells). */
   warn: 60,
   bell: { last: 30, every: 4 },
@@ -291,8 +307,14 @@ export const RUN6_PLACE = {
    */
   spots: [[-10, -1], [-14, -4], [-13, 0], [6, 1], [8, 7], [-8, 5], [4, 16], [-14, 12], [-5, 20], [-2, 19], [6, 18], [-20, 9], [-16, 9], [-14, 18], [-22, 6], [1, 20], [-9, 12], [-18, 11],
     [5, -4], [-5, -4], [-6, 3], [4, 5], [-3, 6], [9, -3], [10, 3], [7, -5]] as [number, number][],
-  /** Where it comes in: A, the culvert tunnel (a dry ledge under the road); B, the gully breach in the south wall. */
-  exits: { A: [-13, -11] as [number, number], B: [5, 21] as [number, number] },
+  /** Where it can come in: A, the culvert tunnel (a dry ledge under the road); B, the gully breach in the south wall, bottom right; C, the far bank's south-west corner, bottom left. */
+  exits: { A: [-13, -11] as [number, number], B: [5, 21] as [number, number], C: [-22, 19] as [number, number] },
+  /**
+   * The ones it uses, by chance between them: bottom left or bottom right (Ladi, 2 Dec, 3:36 PM PT: "If it is going to randomly
+   * appear between exits it should be bottom left or bottom right"). A is 4 tiles from the hide, so with the shard covered it
+   * came out next to Fen and Solenne; it is not used.
+   */
+  exitFrom: ["C", "B"] as readonly ("A" | "B" | "C")[],
   /** The dark zones, [x0, y0, x1, y1]: exit A's ledge, exit B's breach, the far bank's south-west corner. */
   zones: [[-16, -11, -10, -7], [3, 19, 7, 21], [-23, 15, -17, 20]] as [number, number, number, number][],
   fenPatch: [-15, -4, -10, 0] as [number, number, number, number],

@@ -14,7 +14,9 @@ import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { RUN2 } from "../engine/run2.js";
 import type { CampLine } from "../engine/camp.js";
+import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { cleanAction } from "./granny.js";
+import { YardEnding, YardWalkIn } from "./run2-scene.js";
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1;
@@ -46,6 +48,12 @@ export class Run2Room {
   private end: { at: number; steps: number; from: Pt; lines?: number; lit?: number; held?: number; done?: true } | null = null;
   /** Rook's banks, for tests. */
   private rookBanks = 0;
+  /** The walk in before the run (RUN2.walkIn), while it is under way; and the ending on the board (RUN2.end.scene), from the end of the cheer. server/run2-scene.ts. */
+  private inn: YardWalkIn | null = null;
+  private yard: YardEnding | null = null;
+  /** A still up over the paused map (engine/panels.ts): the room waits for the page, or `panelTicks` at most. */
+  private panels: { id: PanelsId; n: number; ticks: number } | null = null;
+  private panelsN = 0;
 
   /** Played as part of Part 2's chain: the end hands on to the page. */
   chain = false;
@@ -84,9 +92,12 @@ export class Run2Room {
         this.send = send;
         send({ t: "welcome", you: ROOK_ID, token: "" });
         return this.begin();
+      case "panels":
+        if (this.panels && msg.done === this.panels.n) this.panels = null;
+        return;
       case "act": {
         // Once it is full he is not the player's any more.
-        if (this.end) return;
+        if (this.end || this.inn?.locked) return;
         const action = cleanAction(msg.action, this.game);
         this.game.command(ROOK_ID, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
         return;
@@ -94,9 +105,19 @@ export class Run2Room {
     }
   }
 
-  begin() {
+  /** With RUN2.walkIn, first the walk in from the north gate, on a board with no lights out; `walked`: that is over, and the run starts as it always has. */
+  begin(walked = false) {
     const shrine = shrineById(RUN2.shrine);
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...RUN2.people.map((p) => ({ id: ID[p.key]!, guild: 0 as Guild, name: p.name }))];
+    this.inn = this.yard = this.panels = null;
+    if (RUN2.walkIn && !walked) {
+      this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
+      this.filled = this.fizzed = this.rookBanks = 0;
+      this.fizz = this.end = null;
+      this.inn = new YardWalkIn(this.game, TICK_MS, ID, this.auto);
+      this.restartClock(TICK_MS);
+      return this.broadcast();
+    }
     // No clock: it ends when the brazier is full.
     this.game = new Game(shrine, roster, this.seed(), [RUN2.wisps, 0], 1e9);
     this.game.respawnPause = RUN2.respawnPause;
@@ -128,6 +149,19 @@ export class Run2Room {
   onTick() {
     const g = this.game;
     if (this.end?.done) return;
+    // A still is up: everything waits for it (or for panelTicks, if the page never answers).
+    if (this.panels) {
+      if (++this.panels.ticks <= panelTicks(this.panels.id)) return;
+      this.panels = null;
+    }
+    // The walk in: nobody pulls; on his place, his thought, and then the run.
+    if (this.inn) {
+      const start = this.inn.tick();
+      if (this.inn.line) this.lines.push(this.inn.line), (this.inn.line = null);
+      if (start) return this.flush(), this.begin(true);
+      g.step();
+      return this.broadcast();
+    }
     if (this.end) this.ending();
     else {
       if (this.auto) {
@@ -208,6 +242,8 @@ export class Run2Room {
     const g = this.game, rook = this.player(ROOK_ID);
     this.end = { at: g.tick, steps: 0, from: rook.pos };
     for (const id of PULLERS) g.command(id, { action: { kind: "idle" } });
+    // The ending on the board: through the cheer he walks back to the rim, where Outrider is.
+    if (!RUN2.end.cage && RUN2.end.scene) (rook.run = false), this.walk(ROOK_ID, this.tile(RUN2.end.yard.rook));
     if (!RUN2.end.cage) return;
     g.stride.set(ROOK_ID, RUN2.end.stride);
     rook.run = false;
@@ -219,7 +255,21 @@ export class Run2Room {
     rook.run = false;
     // No cage (the yard brief): the cheer, then on.
     if (!E.cage) {
-      if ((g.tick - e.at) * this.beatMs >= E.cheerSec * 1000) (e.done = true), this.endClock();
+      const cheered = (g.tick - e.at) * this.beatMs >= E.cheerSec * 1000;
+      // The scene on the board (server/run2-scene.ts), from the end of the cheer; its stills pause the room.
+      if (E.scene) {
+        if (cheered) this.yard ??= new YardEnding(g, this.beatMs, ID);
+        this.yard?.tick();
+        // Its lines (drafts): Rook's thoughts are unvoiced bubbles.
+        for (const l of this.yard?.said.splice(0) ?? []) {
+          if (l.who === "Rook") this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.thought ? { thought: true as const } : voiced("Rook", l.text) ? {} : { quiet: true }), draft: true });
+          else this.say({ who: l.who, text: l.text });
+        }
+        if (this.yard?.panel) (this.panels = { id: this.yard.panel, n: ++this.panelsN, ticks: 0 }), (this.yard.panel = null);
+        if (this.yard?.done) (e.done = true), this.endClock();
+        return;
+      }
+      if (cheered) (e.done = true), this.endClock();
       return;
     }
     if (rook.pos.x !== rook.prev.x || rook.pos.y !== rook.prev.y) e.steps++;
@@ -278,7 +328,10 @@ export class Run2Room {
   private broadcast() {
     this.flush();
     this.send?.({ t: "room", room: this.view() });
-    this.send?.({ t: "tick", snap: this.game.snapshot(), tickMs: this.beatMs });
+    const snap = this.game.snapshot();
+    // Solenne and the boy are the ending's own walkers, on the board only once they come in.
+    if (this.yard) snap.players.push(...this.yard.figures(snap.players[0]!));
+    this.send?.({ t: "tick", snap, tickMs: this.beatMs });
   }
 
   private endClock() {
@@ -288,6 +341,7 @@ export class Run2Room {
 
   /** Outrider watches Rook from the rim; the cook stands by the cart. */
   private looks() {
+    if (this.yard) return this.yard.looks();
     const rook = this.player(ROOK_ID).pos, cart = this.tile([-3, 8]);
     const out = [{ id: ID.outrider!, x: rook.x, y: rook.y }];
     if (!this.end?.lit) out.push({ id: ID.cook!, x: cart.x, y: cart.y });
@@ -297,17 +351,19 @@ export class Run2Room {
   run2View(): Run2 {
     const e = this.end;
     return {
-      filled: this.filled,
+      // The offspring has eaten the fire (the ending on the board): every light is out.
+      filled: this.yard?.state.fed !== undefined && this.yard.state.fed >= 0 ? 0 : this.filled,
       of: RUN2.banks,
       warm: RUN2.warm,
       ...(this.fizz ? { fizz: this.fizz } : {}),
       looks: this.looks(),
       ...(e ? { end: { at: e.at, ...(e.lines !== undefined ? { lines: e.lines } : {}), ...(e.lit !== undefined ? { lit: e.lit } : {}), ...(e.held !== undefined ? { held: e.held } : {}), ...(e.done ? { done: true as const } : {}) } } : {}),
+      ...(this.inn ? { scene: { in: this.inn.view() } } : e && RUN2.end.scene && !RUN2.end.cage ? { scene: { end: this.yard?.view() ?? { tick: this.game.tick, beat: "cheer" as const, eye: { x: this.game.board.center.x, y: this.game.board.center.y, span: 0 } } } } : {}),
     };
   }
 
   storyView(): StoryView {
-    return { run: RUN2.title, movement: 0, title: RUN2.title, ring: null, mark: null, kes: 0, rival: null, note: "", run2: this.run2View() };
+    return { run: RUN2.title, movement: 0, title: RUN2.title, ...(this.panels ? { panels: { id: this.panels.id, n: this.panels.n } } : {}), ring: this.inn?.ring ?? null, mark: null, kes: 0, rival: null, note: "", run2: this.run2View() };
   }
 
   view(): RoomView {
@@ -317,7 +373,7 @@ export class Run2Room {
       host: ROOK_ID,
       shrine: RUN2.shrine,
       teams: 2,
-      players: this.game.players.map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
+      players: [...this.game.players, ...(this.yard?.names() ?? [])].map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
       countdown: 0,
       lastScores: null,
       roundTicks: this.game.roundTicks,
@@ -327,6 +383,6 @@ export class Run2Room {
 
   /** For tests. */
   get state() {
-    return { game: this.game, filled: this.filled, fizzed: this.fizzed, rookBanks: this.rookBanks, end: this.end, ids: ID, crew: this.crew };
+    return { game: this.game, filled: this.filled, fizzed: this.fizzed, rookBanks: this.rookBanks, end: this.end, ids: ID, crew: this.crew, inn: this.inn, yard: this.yard, panels: this.panels };
   }
 }

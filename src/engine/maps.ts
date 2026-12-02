@@ -1459,9 +1459,9 @@ function wreck(): Shrine {
   return finish(def, RUN1_ROWS, 2, null);
 }
 
-/** The border road (Part 2, the border run): the old street from the camp's gate to the brazier yard's, four dead lamp posts down it; drawn by border-dress.ts. */
+/** The border road (Part 2, the border run): the old street from the camp's gate to the brazier yard's, forking round a fallen building, dead lamp posts down it; drawn by border-dress.ts. */
 function borderRoad(): Shrine {
-  const def: ShrineDef = { id: BORDER.shrine, name: BORDER.title, blurb: "An old street through the dark from the camp's gate to the ruin, four dead lamp posts down it.", full: true, scale: 1, rings: [], spawnBand: [BORDER.band.near, BORDER.band.far], rows: BORDER_ROWS };
+  const def: ShrineDef = { id: BORDER.shrine, name: BORDER.title, blurb: "An old street through the dark from the camp's gate to the ruin, dead lamp posts down it.", full: true, scale: 1, rings: [], spawnBand: [BORDER.band.near, BORDER.band.far], rows: BORDER_ROWS };
   const sh = finish(def, BORDER_ROWS, 2, null);
   // No brazier here: the board's middle is the rows' own ground again (the bank is the newest post, moved by the room).
   const b = sh.board, c = b.center;

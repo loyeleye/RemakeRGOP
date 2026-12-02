@@ -321,6 +321,9 @@ export interface StoryView {
     zones?: [number, number, number, number][]; heard?: { tick: number; x: number; y: number }; it?: { x: number; y: number; face: number; size: number; after: string | null; eating?: true }; carry?: number; saved?: number;
     /** What the two at the fire are doing, for their clips (sit; run 6's stand, sunpull, glove, stare, reach), and her one pull over the water: the light she has, while it flies. */
     acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number; all?: number[] };
+    /** Run 5: Fen's pot, set before him as he faces this tile (the brazier's): 0 cold, 1 steaming, 2 bubbling. */
+    /** `fuel`: the banks so far as a share of the run's (the plume grows with it). */
+    pot?: { x: number; y: number; state: 0 | 1 | 2; fuel: number };
     /** Run 6, v5: her warning (the camera nudges to her), the tell (tick), the hide, the tears in its back of `of`, the last tear (where), its bolt, and her holding its eye (the round lost). */
     v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number }; /** Its leap (RUN6.leap): gathering, the tick it goes after `of` ticks of tell; and the leap under way. */ gather?: { go: number; of: number }; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } } };
   /**
@@ -334,18 +337,20 @@ export interface StoryView {
    * its lamp hangs, its lit radius, 0 unlit, its banks of how many, `small` the scripted tiny flame), the newest lit
    * post (-1 before the first), Fen's player id and his last spark (the tick it left his hand, from where, to which
    * post, ticks in the air), banks over the whole road and the work song's stage, who faces where, and the end
-   * (the tick L4 filled; `look` once Fen has turned to look back; done hands on). `walk`: the walk down the lit road
-   * afterwards (no lights, no warmth), ended by the yard's apron.
+   * (the tick the last lamp filled; `look` once Fen has turned to look back; done hands on). `walk`: the walk down
+   * the lit road afterwards (no lights, no warmth), ended by the yard's apron. The fork (v3): the posts of both
+   * branches are in `lamps`, the ones of the branch not taken unlit; `branch` once he has picked (0 west, 1 east),
+   * `fork` while the fork lamp is full and Fen waits for him to.
    */
-  border?: { walk?: true; lamps: { x: number; y: number; r: number; fed: number; of: number; small?: true }[]; at: number; fen: number; spark?: { tick: number; x: number; y: number; post: number; ticks: number }; banks: number; song: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; look?: number; done?: true } };
+  border?: { walk?: true; lamps: { x: number; y: number; r: number; fed: number; of: number; small?: true }[]; at: number; branch?: number; fork?: true; fen: number; spark?: { tick: number; x: number; y: number; post: number; ticks: number }; banks: number; song: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; look?: number; done?: true } };
   /** Part 2, runs 7 to 9: the wreck city (engine/city.ts CityView), beside `run1` and `dusk`. */
   city?: import("./city.js").CityView;
-  run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
+  run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; /** The scene on the board (RUN1.end.scene): who faces where, and who has no name tag. */ looks?: { id: number; x: number; y: number }[]; untagged?: number[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
   trial?: { filled: number; rows: number[]; her: number; need: number; left: number; of: number; turned: number; bell?: number; turning?: true; done?: true };
-  run2?: { filled: number; of: number; warm: number; fizz?: { tick: number; x: number; y: number }; looks?: { id: number; x: number; y: number }[]; end?: { at: number; lines?: number; lit?: number; held?: number; done?: true } };
-  camp?: { goal?: string; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
+  run2?: { filled: number; of: number; warm: number; fizz?: { tick: number; x: number; y: number }; looks?: { id: number; x: number; y: number }[]; end?: { at: number; lines?: number; lit?: number; held?: number; done?: true }; /** Its two scenes on the board (engine/run2-scene.ts): the walk in before it, and the offspring's coming after it. */ scene?: import("./run2-scene.js").Run2SceneView };
+  camp?: { goal?: string; /** His place by the fire, while the goal sends him there: the ground is marked. */ seat?: { x: number; y: number }; /** The question at his place, before he sits. */ ask?: { text: string; choices: string[]; no: string }; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
     /** How far Rook stands from the cook's fire and the nearest nightshade (tiles), for the loops. */
     hear?: { fire: number; shade: number };
     /** The tick of the last tap that doesn't add up, for the music. */
@@ -401,6 +406,8 @@ export type ClientMsg =
   | { t: "fight"; shard?: boolean; pull?: boolean; /** A tap on its back: a strike from behind with the shard out, or a pull with the wound open. */ hit?: boolean; /** Run 3: the hood-slip pictures are done (`seen`: they were skipped, seen before in this sitting). */ slipDone?: boolean; seen?: boolean }
   /** A walk: the answer to its "Play ...?" question. */
   | { t: "answer"; yes: boolean; pick?: number }
+  /** Part 2, run 9: turn him where he stands, to a way (`x`, `y`: -1, 0 or 1) or one of the eight ways round (`turn` 1 clockwise, -1 the other). */
+  | { t: "aim"; x?: number; y?: number; turn?: number }
   | { t: "ping"; at: number };
 
 export type ServerMsg =

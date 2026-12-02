@@ -3,6 +3,10 @@ import { Mover, Tile } from "../src/engine/board.js";
 import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
 import { Run5Room, Run6Room, farSide, overWater, replayWayside, type WaysideRecording } from "../src/server/wayside.js";
 
+// The first round's wait for her line is its own test; everywhere else the round starts at once.
+const LINE_SEC = RUN5.lineSec;
+RUN5.lineSec = 0;
+
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
   r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
@@ -116,7 +120,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
     const r = room6(1), g = r.state.game, c = g.board.center;
     expect([g.board.width, g.board.height]).toEqual([49, 44]);
     expect(g.board.tile(c)).toBe(Tile.Brazier);
-    for (const [x, y] of [RUN6.rook, RUN6.solenne, RUN6.fen0, ...RUN6_PLACE.spots, RUN6_PLACE.exits.A, RUN6_PLACE.exits.B, ...RUN6_PLACE.fenRoute, ...RUN6.cluster.tiles, RUN6.v5.hide].map(([x, y]) => [Math.round(x), Math.round(y)])) expect(g.board.passable({ x: c.x + x!, y: c.y + y! }, Mover.Walker), `${x},${y}`).toBe(true);
+    for (const [x, y] of [RUN6.rook, RUN6.solenne, RUN6.fen0, ...RUN6_PLACE.spots, RUN6_PLACE.exits.A, RUN6_PLACE.exits.B, RUN6_PLACE.exits.C, ...RUN6_PLACE.fenRoute, ...RUN6.cluster.tiles, RUN6.v5.hide].map(([x, y]) => [Math.round(x), Math.round(y)])) expect(g.board.passable({ x: c.x + x!, y: c.y + y! }, Mover.Walker), `${x},${y}`).toBe(true);
     expect(g.waterLawHere).toBe(true);
     // The stream is water and nobody walks it.
     expect(g.board.tile({ x: c.x - 18, y: c.y - 8 })).toBe(Tile.Water);
@@ -147,6 +151,13 @@ describe("Part 2, run 6, the second wayside fire", () => {
     } finally {
       RUN6.v5.turnAt = 40;
     }
+  });
+
+  it("it comes in bottom left or bottom right, never by the tunnel beside the hide", () => {
+    const seen = new Set<string>();
+    for (const seed of [0, 0.2, 0.49, 0.5, 0.8, 0.999]) seen.add(room6(seed).state.exit);
+    expect([...seen].sort()).toEqual(["B", "C"]);
+    for (const k of RUN6_PLACE.exitFrom) expect(RUN6_PLACE.exits[k][1]).toBeGreaterThan(15);
   });
 
   it("v5: at tick 40 she faces this round's exit; her sweep banks every lit loose light but the boy's; she walks him to the hide, where he drops it; the stills; the tell; it comes in and faces the hide first", () => {
@@ -515,6 +526,39 @@ describe("run 5, v4: the stream, and her impatience", () => {
     return r;
   };
 
+  it("she stands watch with her back to the brazier and says her one line before the run, once and never on a retry; Fen stirs a pot that steams once the fire takes and bubbles near full", () => {
+    const said: string[] = [];
+    RUN5.lineSec = LINE_SEC;
+    const r = room5(3, said), g = r.state.game, c = g.board.center;
+    RUN5.lineSec = 0;
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(said).toEqual([`Solenne:${RUN5.line.text}:`]);
+    const v = r.waysideView(), sol = g.players.find((p) => p.id === 2)!.pos, look = v.looks.find((l) => l.id === 2)!;
+    // She is on her feet (no sitting act), and where she looks is away from the brazier: the brazier is behind her.
+    expect(v.acts).toEqual([{ id: 3, act: "stir" }]);
+    expect((look.x - sol.x) * (c.x - sol.x) + (look.y - sol.y) * (c.y - sol.y)).toBeLessThan(0);
+    expect(v.pot).toEqual({ x: c.x, y: c.y, state: 0, fuel: 0 });
+    // He faces the fire over his pot.
+    expect(v.looks.find((l) => l.id === 3)).toEqual({ id: 3, x: c.x, y: c.y });
+    // The first round waited for her line: the glass has not run for those ticks.
+    expect(g.tick).toBe(0);
+    for (let i = 0; i < 4; i++) r.onTick();
+    expect(g.tick).toBe(2);
+    g.scores[0] = RUN5.pot.steam;
+    expect(r.waysideView().pot!.state).toBe(1);
+    g.scores[0] = RUN5.banks - 3;
+    expect(r.waysideView().pot!.state).toBe(1);
+    expect(r.waysideView().pot!.fuel).toBeCloseTo((RUN5.banks - 3) / RUN5.banks);
+    g.scores[0] = RUN5.banks - 2;
+    expect(r.waysideView().pot!.state).toBe(2);
+    r.debug("restart");
+    for (let i = 0; i < 3; i++) r.onTick();
+    expect(said.filter((l) => l.includes(RUN5.line.text)).length).toBe(1);
+    // A retry does not wait.
+    expect(r.state.game.tick).toBe(3);
+    expect(r.waysideView().pot!.state).toBe(0);
+  });
+
   it("half the spots are over the stream, the footbridge is the one way over, and a pull across the water walks him round (the water law)", () => {
     const r = room5(1), g = r.state.game, c = g.board.center, me = g.players[0]!, w = g.wisps[0]!;
     expect(RUN5_SPOTS.filter(([x, y]) => overWater(g.board, { x: c.x + x, y: c.y + y })).length).toBe(10);
@@ -537,6 +581,8 @@ describe("run 5, v4: the stream, and her impatience", () => {
     const [bx, by] = RUN5_BRIDGE[0]!;
     me.pos = me.prev = { x: c.x + bx, y: c.y + by };
     r.onTick();
+    // Her words before the run have been said; from here only what follows counts.
+    said.length = 0;
     expect(r.state.imp?.at).toBe(g.tick);
     const sol = () => r.waysideView().looks.find((l) => l.id === 2)!;
     expect([sol().x, sol().y]).toEqual([me.pos.x, me.pos.y]);
@@ -561,9 +607,8 @@ describe("run 5, v4: the stream, and her impatience", () => {
     expect(looks.indexOf("her")).toBeGreaterThanOrEqual(0);
     expect(looks.lastIndexOf("him")).toBeGreaterThan(looks.indexOf("her"));
     expect(r.state.imp?.done).toBeGreaterThan(0);
-    // Then she looks back at the dark (east), not at him.
-    const s = g.players.find((p) => p.id === 2)!.pos;
-    expect(sol()).toEqual({ id: 2, x: s.x + 6, y: s.y });
+    // Then she is back on her watch, down the road they came by, not on him.
+    expect(sol()).toEqual({ id: 2, x: c.x + RUN5.watch[0], y: c.y + RUN5.watch[1] });
     // A retry: over the bridge again, nothing.
     r.debug("restart");
     const g2 = r.state.game, me2 = g2.players[0]!;

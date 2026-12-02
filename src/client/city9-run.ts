@@ -26,6 +26,7 @@ registerDebugRun({
     { path: "beam.pull", label: "A light's speed along the beam (tiles a tick, 1 to 2)" },
     { path: "beam.feet", label: "A pulled light comes right to his tile (0 no, 1 yes)" },
     { path: "aim.open", label: "He may turn with the lantern open (0 no, 1 yes)" },
+    { path: "aim.tap", label: "A tap on a tile next to him turns him first (0 no, 1 yes)" },
     { path: "water.hold", label: "Over water: the lantern carries for", ...SEC },
     { path: "water.recharge", label: "Over water: it recharges for", ...SEC },
     { path: "glow", label: "A loose light's pool (tiles)" },

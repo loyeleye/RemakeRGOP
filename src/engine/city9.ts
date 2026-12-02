@@ -43,7 +43,7 @@ export const RUN9 = {
    */
   beam: { width: 1, hold: 2, feet: 1, pull: 2 },
   /** Aiming is facing, done standing. `open` 0: he turns with the lantern shut (a turn shuts it); 1: he may turn with it open. */
-  aim: { open: 0 },
+  aim: { open: 0, tap: 1 },
   /** The way he faces at the start (the build's pick: north, at the brazier). */
   face: { x: 0, y: -1 },
   /**
@@ -68,7 +68,7 @@ export const RUN9 = {
    * dark. `back`: one caught in the light goes to the nearest dark at least this far from him. `count` and `reach` are
    * the build's picks, under run 7's 6 and 20: here he is dark wherever he stands without a light at his feet.
    */
-  shades: { count: 4, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, reach: 12, back: 4 },
+  shades: { count: 3, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, reach: 12, back: 4 },
   /** One far bell as a warning, then the tower's bell again and again over the last stretch only. */
   warn: 60,
   bell: { last: 30, every: 4 },

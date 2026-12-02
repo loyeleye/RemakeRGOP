@@ -16,6 +16,8 @@ export const CITY_VIEW = {
   /** The board is 93 by 67, far too big to show whole: the picture stays on him, this many tiles across the screen's short side. */
   span: 22,
   phoneSpan: 13,
+  /** Run 9 on a phone: wider, so the whole 8-tile beam is on the screen whichever way he points it. */
+  phoneSpan9: 18,
   /** The end: the picture goes to the gate and holds there, this far north of its middle (the lift's column is beyond it), easing this fast. */
   end: { north: 2.5, ease: 0.05 },
 };
@@ -125,7 +127,7 @@ interface Cam {
  * once after one, the next board is fitted afresh.
  */
 let zoomedFor: object | null = null;
-export function cityZoom(cam: Cam, key: object | null) {
+export function cityZoom(cam: Cam, key: object | null, lantern = false) {
   if (!key) {
     if (zoomedFor) (zoomedFor = null), (cam.scale = 0);
     return;
@@ -133,7 +135,7 @@ export function cityZoom(cam: Cam, key: object | null) {
   if (key === zoomedFor && cam.scale !== 0) return;
   zoomedFor = key;
   held = null;
-  cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? CITY_VIEW.phoneSpan : CITY_VIEW.span);
+  cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? (lantern ? CITY_VIEW.phoneSpan9 : CITY_VIEW.phoneSpan) : CITY_VIEW.span);
 }
 
 /** The end: the picture leaves him for the shut gate and the lit column beyond it, and holds. Called after the picture has followed him. */

@@ -3,6 +3,10 @@
 // as a caption on the band's lower edge with its voice. No taps. Each set shows once a sitting: after that the
 // room is told at once that it was seen. Until a picture is drawn, its card says what it shows.
 
+import { NIGHT2 } from "../engine/night2.js";
+import { CAMP, CREW } from "../engine/camp.js";
+import { RUN2 } from "../engine/run2.js";
+import { RUN1 } from "../engine/run1.js";
 import { PANELS, type PanelSet, type PanelsId } from "../engine/panels.js";
 
 let shownN = -1;
@@ -42,11 +46,11 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     window.setTimeout(() => {
       pics[i - 1]?.classList.remove("on");
       pics[i]!.classList.add("on");
-      const line = (q as { line?: { who: string; text: string } }).line;
+      const line = (q as { line?: { who: string; text: string; draft?: true } }).line;
       cap.classList.toggle("on", !!line);
       if (line) {
         const face = o.face(line.who);
-        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${line.who}</b> ${line.text}</span>`;
+        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${line.who}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
         o.speak(line.who, line.text);
       }
     }, (i === 0 ? 0 : t) * 1000);
@@ -57,4 +61,78 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     o.done(p.n, false);
     window.setTimeout(() => el.remove(), P.fade * 1000 + 300);
   }, (t + P.fade) * 1000);
+}
+
+// ------------------------------------------------------------------ wide portraits (Ladi, 1 Dec)
+
+/**
+ * A line that used to have a still and now plays on the map (Ladi, by the cutscene thread, 1 Dec): a wide portrait
+ * strip over the dimmed map while the line plays, the line as its caption, as the shard throw's strip is shown. The
+ * room is not paused and taps pass through. Lines one after another on the same strip keep it up. Keyed by speaker and
+ * exact words; the strips are the cutscene thread's drafts for Ladi's review (story/<slot>.webp, 1536 by 512).
+ */
+export const WIDE = { on: 1, fade: 0.35, gap: 1.7 };
+export function wideSlot(who: string, text: string): string | null {
+  if (!WIDE.on) return null;
+  if (who === "Outrider" && text === RUN1.end.lines[1]) return "p2-wide-eat-v1";
+  // The offspring's arrival (run 2's ending on its board): the cutscene thread's seven strips, at the lines the story thread gave them
+  // (docs/lanternfall/part2-offspring-arrival.md, 2 Dec). D, the calm eye, has no line of its own and rides Outrider's "Harder, then".
+  const Y = RUN2.end.yard.lines, is = (l: { who: string; text: string } | undefined) => !!l && l.who === who && l.text === text;
+  if (Y.lure.slice(0, 3).some(is)) return "p2-arrival-a-v1";
+  if (Y.seen.slice(0, 2).some(is)) return "p2-arrival-b-v1";
+  if (is(Y.fail[1])) return "p2-arrival-c-v1";
+  if (is(Y.fail[2])) return "p2-arrival-d-v1";
+  if (is(Y.fail[3])) return "p2-arrival-e-v1";
+  if (is(Y.grab[0])) return "p2-arrival-f-v1";
+  if (is(Y.grab[1])) return "p2-arrival-g-v1";
+  if (is(RUN2.end.yard.gate.whisper)) return "p2-arrival-h-v1";
+  // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his line and Rook's thought (Ladi, 2 Dec).
+  if (CAMP.says.lantern!.first.some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
+  if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";
+  if (NIGHT2.ask.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-ask-v1";
+  return null;
+}
+
+let wide: { el: HTMLElement; cap: HTMLElement; slot: string; timer: number } | null = null;
+/** Put `slot` up (or keep it up) with this caption for `ms`; it goes `WIDE.gap` seconds after its last line. */
+export function wideLine(slot: string, capHtml: string, ms: number) {
+  if (wide && wide.slot !== slot) {
+    const old = wide;
+    wide = null;
+    clearTimeout(old.timer);
+    old.el.classList.remove("on");
+    window.setTimeout(() => old.el.remove(), WIDE.fade * 1000 + 300);
+  }
+  if (!wide) {
+    const el = document.createElement("div");
+    el.id = "panels";
+    el.className = "wide";
+    el.style.setProperty("--fade", `${WIDE.fade}s`);
+    el.style.pointerEvents = "none";
+    const band = document.createElement("div"), pic = document.createElement("div"), cap = document.createElement("div");
+    band.className = "band";
+    pic.className = "pic on real";
+    pic.style.backgroundImage = `url(story/${slot}.webp)`;
+    cap.className = "cap on";
+    band.append(pic, cap);
+    el.append(band);
+    document.body.append(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    wide = { el, cap, slot, timer: 0 };
+  }
+  const w = wide;
+  w.cap.innerHTML = capHtml;
+  clearTimeout(w.timer);
+  w.timer = window.setTimeout(() => {
+    if (wide === w) wide = null;
+    w.el.classList.remove("on");
+    window.setTimeout(() => w.el.remove(), WIDE.fade * 1000 + 300);
+  }, ms + WIDE.gap * 1000);
+}
+/** Take any wide portrait down at once (leaving the piece). */
+export function wideOff() {
+  if (!wide) return;
+  clearTimeout(wide.timer);
+  wide.el.remove();
+  wide = null;
 }

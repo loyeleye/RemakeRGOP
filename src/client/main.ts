@@ -1,5 +1,6 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
+import { shownName } from "../engine/camp.js";
 import { Tile, type Board, type Pt } from "../engine/board.js";
 import { Game, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
@@ -39,8 +40,9 @@ import { city9Key, city9Looks } from "./city9-run.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
+import { p2Bed, p2CurfewBell, p2RoadWarn } from "./part2-beds.js";
 import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop } from "./part2-music.js";
+import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -63,14 +65,15 @@ import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
-import { panelsWatch } from "./panels.js";
+import { panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
+import { run2SceneEye } from "./run2-scene.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
 import { fightMusic, fightMusicDuck } from "./fight-music.js";
 import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
-import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, run6Cast, type DrawState } from "./view3d.js";
+import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, run5Cast, run6Cast, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -275,6 +278,8 @@ function recButton(r: DebugRoom, done: () => boolean) {
 /** Part 2's run 2: in the chain, its end goes on to the cage lights. */
 function run2Room() {
   const r = new Run2Room();
+  // Its dials, the walk in's and the ending's with them (?p2=walkIn:0,end.scene:0,end.yard.<key>:<n>; auto:1 plays him).
+  for (const [k, v] of applyP2("2", RUN2)) if (k === "auto") r.auto = v === "1";
   r.chain = chainAt >= 0 && chainBack === null;
   (window as unknown as { lfRun2Room: Run2Room }).lfRun2Room = r;
   return r;
@@ -600,6 +605,14 @@ function sayLine(l: StoryLine, released = false) {
   if (!released && !l.talk && room?.phase === "playing" && l.who && (stills.up || heldBarks.length || (waitsForVoice(l) && sound.voiceTalking()))) return void heldBarks.push({ l, at: performance.now() });
   if (l.talk || room?.phase !== "playing" || !l.who) return talk(l);
   // A line about nothing in particular sits over its speaker's model when they're on the field.
+  // A line with a wide portrait (client/panels.ts): the strip over the dimmed map with the line as its caption, no bubble.
+  const strip = wideSlot(l.who, l.text);
+  if (strip) {
+    const f = faceOf(l), ms = Math.max(2200, l.text.length * 60, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) * 1000 + 400);
+    wideLine(strip, `${f ? `<img src="${f}" alt="">` : ""}<span><b>${esc(shownName(l.who))}</b> ${l.thought ? `<i>${lineHtml(l.text)}</i>` : lineHtml(l.text)}${l.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`, ms);
+    if (!l.quiet && (!l.thought || l.aloud)) sound.speak(l.who, l.text, false, !!l.over);
+    return;
+  }
   const speaker = l.wisp == null && !l.ring && l.player == null ? speakerAt(l.who) && l.who.toLowerCase() : undefined;
   const anchored = l.wisp != null || l.ring || l.player != null || !!speaker;
   const el = $(anchored ? "bark" : "chip");
@@ -608,7 +621,7 @@ function sayLine(l: StoryLine, released = false) {
   const face = faceOf(l);
   if (face) img.src = face;
   img.hidden = !face;
-  el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(l.who)}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
+  el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(shownName(l.who))}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
   el.hidden = false;
   // Restart the fade-in.
   el.style.animation = "none";
@@ -756,7 +769,7 @@ function nextTalk() {
   face.hidden = !src;
   if (src) face.src = src;
   const name = $("dialog-name");
-  name.textContent = l.who;
+  name.textContent = shownName(l.who);
   name.className = l.who.toLowerCase();
   el.style.animation = "none";
   void el.offsetWidth;
@@ -1197,7 +1210,7 @@ function renderStoryEnd() {
       ending?.stop();
       clearCaptions();
       ending = new KindlingEnding(end, {
-        html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(l.who)}</b> ${lineHtml(l.text)}</span>`,
+        html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(shownName(l.who))}</b> ${lineHtml(l.text)}</span>`,
         speak: (l) => sound.speak(l.who, l.text, false),
         playAgain: () => (chainAt >= 0 ? chainOn() : link?.send({ t: "lobby" })),
         leave: () => leave(),
@@ -1220,7 +1233,7 @@ function renderStoryEnd() {
     ...end.lines.map((l, i) => {
       const li = document.createElement("li");
       if (!l.who) li.className = "tell";
-      li.innerHTML = (l.who ? `${faceHtml(l)}<b class="${l.who.toLowerCase()}">${esc(l.who)}</b>` : "") + lineHtml(l.text);
+      li.innerHTML = (l.who ? `${faceHtml(l)}<b class="${l.who.toLowerCase()}">${esc(shownName(l.who))}</b>` : "") + lineHtml(l.text);
       li.style.animationDelay = `${0.6 + i * 1.8}s`;
       // A still comes with its line as the line comes up (the line is on the card, so no caption).
       if (l.still) stillTimers.push(window.setTimeout(() => stills.show({ cue: l.still!, caption: "", who: "", ms: stillMs(l.still!.id, lineTicks(l) * TICK_MS) }, null), (0.6 + i * 1.8) * 1000));
@@ -1353,10 +1366,11 @@ function chalkHand(board: HTMLElement) {
 
 /** The wayside fires: one far bell as the warning, and the bell again and again over the glass's last stretch only (the gameplay thread: a repeating sound is the emergency). */
 let waysideWarned = -1;
+/** Runs 5 and 6's glass: no bell on the road (no tower): a far swell of hush as the warning, a low frame drum over the last stretch (part2-beds.ts). */
 function waysideBell(w: NonNullable<NonNullable<RoomView["story"]>["wayside"]>, tick: number) {
-  if (w.warned !== undefined && w.warned !== waysideWarned) (waysideWarned = w.warned), sound.greatBell(0.3);
+  if (w.warned !== undefined && w.warned !== waysideWarned) (waysideWarned = w.warned), p2RoadWarn(false);
   if (w.warned === undefined) waysideWarned = -1;
-  if (w.left > 0 && w.left <= w.bell.last && w.left % w.bell.every === 0 && tick !== waysideBellAt) (waysideBellAt = tick), sound.greatBell(0.6);
+  if (w.left > 0 && w.left <= w.bell.last && w.left % w.bell.every === 0 && tick !== waysideBellAt) (waysideBellAt = tick), p2RoadWarn(true);
 }
 let waysideBellAt = -1;
 /** Run 6: the offspring heard at its exit (once), and its eating. */
@@ -1389,11 +1403,36 @@ function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside
 }
 let waysideTorn = -1, waysideBolt = -1, waysideEye = -1, waysideStare = "";
 
+/**
+ * The runs' own music (part2-music.ts RUN_TUNES; silent until the files are in): under the border run, stepping up with
+ * the work song's stages; under runs 5 and 6, run 6's going out when the offspring is heard; under runs 7 to 9, dipping
+ * under the curfew bell's last stretch. It stops dead when the run is won or lost.
+ */
+function runTuneTick(st: StoryView) {
+  const M = RUN_MUSIC, lost = st.run1?.closing !== undefined;
+  if (st.city) {
+    const c = st.city, key = c.lantern ? "run9" : c.run8 ? "run8" : "run7";
+    return runMusic(key, !c.end && c.left > 0 && c.left <= c.bell.last ? M.bellDuck : 1, !!c.end || lost || c.left <= 0);
+  }
+  if (st.wayside) {
+    const w = st.wayside;
+    return runMusic(w.run === 5 ? "run5" : "run6", w.heard ? 0 : 1, !!w.why || lost || w.left <= 0);
+  }
+  if (st.border && !st.border.walk) {
+    const b = st.border, step = Math.min(1, b.song / Math.max(1, M.borderStages - 1));
+    return runMusic("border", M.borderFrom + (1 - M.borderFrom) * step, !!b.end || lost);
+  }
+  runMusic(null);
+}
+
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
   // Story panels (engine/panels.ts): up over the paused map, then the room goes on.
   panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => sound.speak(who, text), face: (who) => faceOf({ who, text: "" }) });
+  // Part 2's air after the wreck: the city, the wayside, the road and the camp each have their own (no creak past run 1).
+  p2Bed(st.city ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
+  runTuneTick(st);
   if (st.dying) dyingSound(st.dying, s);
   else if (st.sieve) void 0;
   else if (st.rescue) rescueSound(st.rescue);
@@ -1406,9 +1445,9 @@ function storyTickSound(s: GameSnapshot) {
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
   else if (st.trial) trialSound(st.trial);
   // The wreck city (runs 7 to 9): run 1's dark and nightshades, and run 5's bell for the curfew.
-  else if (st.city) run1Sfx(st.run1), cityBell(st.city, s.tick, sound.greatBell);
+  else if (st.city) run1Sfx(st.run1, false), cityBell(st.city, s.tick, (level) => p2CurfewBell(level / 0.6));
   // Run 1: no music, no bell; only the wreck and what moves on it.
-  else if (st.run1) run1Sfx(st.run1), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
+  else if (st.run1) run1Sfx(st.run1, !st.wayside && !st.border), st.wayside && (waysideBell(st.wayside, s.tick), waysideOffspring(st.wayside));
   else if (room!.phase === "playing" && musicFor !== st.movement) {
     musicFor = st.movement;
     sound.playMusic(st.movement); // starts on a tick, so the beat lines up with the 600 ms steps
@@ -1823,6 +1862,9 @@ function stopStorySound() {
   campSfx(undefined);
   run2Sfx(undefined);
   run1Sfx(undefined);
+  p2Bed(null);
+  runMusic(null);
+  wideOff();
   campMusic(undefined);
   run2Music(undefined);
   musicFor = -1;
@@ -1868,7 +1910,7 @@ function renderHud() {
     el.textContent = String(s?.scores[g] ?? 0);
   }
   const story = room.story;
-  renderWalkGoal(story?.pond ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.done ? { done: true } : {}) }));
+  renderWalkGoal(story?.pond ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }));
   $("score-1").classList.toggle("kes", !!story);
   $("mute").hidden = !story;
   $("call").hidden = !story?.canCall;
@@ -2260,6 +2302,8 @@ window.addEventListener("keydown", (e) => {
   if (room.story?.canCall && (k === "c" || (k === "escape" && callMode))) return void (setCallMode(k === "c" ? !callMode : false), e.preventDefault());
   if (k === "o") setFocusMode(!focusMode);
   else if ((k === "h" || k === " ") && (room.story?.fight?.shard || room.story?.wayside || room.story?.city)) shardToggle();
+  else if (room.story?.city?.lantern && (k === "a" || k === "d" || k === "e")) link?.send({ t: "aim", turn: k === "a" ? -1 : 1 });
+  else if (room.story?.city?.lantern && e.shiftKey && k.startsWith("arrow")) link?.send({ t: "aim", x: k === "arrowleft" ? -1 : k === "arrowright" ? 1 : 0, y: k === "arrowup" ? -1 : k === "arrowdown" ? 1 : 0 });
   else if (k === "q") act({ toggleMode: true });
   else if (k === "r") act({ toggleRun: true });
   else if (k === " " || k === "s") act({ action: { kind: "idle" } });
@@ -2350,9 +2394,17 @@ const stick = $("stick");
 const knob = stick.querySelector<HTMLElement>(".knob")!;
 let stickDir: [number, number] | null = null;
 let stickTimer = 0;
+/** Run 9: a flick of the stick turns him where he stands; held this long (ms), it walks. */
+const STICK_TURN = 380;
+let stickSince = 0, stickAimed: [number, number] | null = null;
 const stickWalk = () => {
   const p = snap?.players.find((q) => q.id === me);
   if (!p || !stickDir || !room) return;
+  if (room.story?.city?.lantern && performance.now() - stickSince < STICK_TURN) {
+    if (stickAimed !== stickDir) link?.send({ t: "aim", x: stickDir[0], y: stickDir[1] });
+    stickAimed = stickDir;
+    return;
+  }
   const b = shrineFor(room.shrine, room.teams).board;
   const to = { x: Math.max(0, Math.min(b.width - 1, p.x + stickDir[0] * 3)), y: Math.max(0, Math.min(b.height - 1, p.y + stickDir[1] * 3)) };
   act({ action: { kind: "walk", to } });
@@ -2370,6 +2422,7 @@ const stickMove = (e: PointerEvent) => {
   const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
   const dir: [number, number] = [Math.round(Math.cos((a * Math.PI) / 4)), Math.round(Math.sin((a * Math.PI) / 4))];
   const changed = !stickDir || stickDir[0] !== dir[0] || stickDir[1] !== dir[1];
+  if (!stickDir) stickSince = performance.now();
   stickDir = dir;
   if (changed) stickWalk();
 };
@@ -2391,8 +2444,9 @@ const stickEnd = () => {
   clearInterval(stickTimer);
   const p = snap?.players.find((q) => q.id === me);
   // Let go and you stop where you are.
-  if (stickDir && p) act({ action: { kind: "walk", to: { x: p.x, y: p.y } } });
+  if (stickDir && p && !(room?.story?.city?.lantern && performance.now() - stickSince < STICK_TURN)) act({ action: { kind: "walk", to: { x: p.x, y: p.y } } });
   stickDir = null;
+  stickAimed = null;
 };
 stick.addEventListener("pointerup", stickEnd);
 stick.addEventListener("pointercancel", stickEnd);
@@ -2497,6 +2551,8 @@ function playPiece(i: number) {
   // A scene's tune fades unless this piece takes it over at once.
   sceneRelease();
   if (!p) return leave();
+  // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
+  if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
   // The piece this one follows straight on from, if any.
   const from = chainAt;
   if (link) leave(true);
@@ -2553,6 +2609,7 @@ function chainAgainLabel(): string | null {
 }
 
 /** Keeps the saved place with what is on screen (a walk starts its run, run 2 goes on into walk 1), and acts on a walk's last tap and its optional asks. */
+let waryIn = false;
 function chainWatch() {
   if (chainAt < 0 || chainBack !== null) return;
   const st = room?.story;
@@ -2586,6 +2643,9 @@ function chainWatch() {
   }
   if (st.border) return;
   // Part 2's run 1: no results screen; once the lamps have come in, on to the scene where they find him.
+  // With the scene on the board, the wary loop comes in from quiet as the lamps do (the 1e card did it before).
+  if (st.run1?.end?.lamps && RUN1.end.scene > 0 && !waryIn) (waryIn = true), sceneMusic("wary", { rise: RUN1.end.walkSec });
+  if (!st.run1?.end) waryIn = false;
   if (st.run1?.end?.done) {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
@@ -2657,7 +2717,7 @@ let lanternShown = false;
 /** One caption line of a gap scene: who says it (faces and names) and the words, spoken by each. */
 function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?: true }, quiet = false) {
   const faces = line.who.map((w) => faceHtml({ who: w, text: line.text })).join("");
-  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
+  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.map(shownName).join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
   el.classList.add("on");
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
   // The scene's music dips under a voiced line.
@@ -3048,7 +3108,7 @@ function pastScene(p: Piece) {
   const at = (sec: number, f: () => void) => timers.push(window.setTimeout(f, sec * 1000));
   const here = () => chainAt === chainIdx(p.id);
   const caption = el.querySelector<HTMLElement>(".creed")!;
-  requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), pics[0]!.classList.add("on"))));
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.classList.add("on"), F.pictures[0]!.dark || pics[0]!.classList.add("on"))));
   // Its voiced lines and its sounds fetched now, so each is ready when it comes.
   for (const m of F.pictures) for (const l of m.lines ?? []) l.who.forEach((w) => sound.preloadClip(w, l.text));
   fbSfxLoad();
@@ -3059,7 +3119,7 @@ function pastScene(p: Piece) {
       if (m.cut) for (const x of [pics[i - 1]!, pics[i]!]) x.style.transition = "none";
       else for (const x of [pics[i - 1]!, pics[i]!]) x.style.transitionDuration = `${m.fade ?? F.fade}s`;
       pics[i - 1]!.classList.remove("on");
-      pics[i]!.classList.add("on");
+      if (!m.dark) pics[i]!.classList.add("on");
     };
     const from = i > 0 ? t : 0;
     if (i > 0) at(t, swap);
@@ -3485,7 +3545,7 @@ function frame(now: number) {
   }
   cam.board = shrine.board;
   // The wreck city is far too big to show whole: close on him from the start (city-run.ts).
-  cityZoom(cam, room.story?.city ? storyRoom : null);
+  cityZoom(cam, room.story?.city ? storyRoom : null, !!room.story?.city?.lantern);
   if (cam.scale === 0) {
     if (cam.compact) cam.phoneZoom();
     else cam.fitBoard(shrine.board);
@@ -3500,6 +3560,7 @@ function frame(now: number) {
   if (room?.story?.sieve || pullView) stepPull(room?.story?.sieve?.pull, shrine.board);
   dyingZoom(room?.story?.dying, shrine.board);
   dayZoom(room?.story?.camp?.day);
+  run2SceneEye(cam, room?.story?.run2?.scene?.end);
   // A still up over something that matters: the view eases a little the other way.
   {
     const held = mine?.beam != null ? snap.wisps.find((w) => w.id === mine.beam) : null;
@@ -3568,7 +3629,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.wayside?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
@@ -3693,6 +3754,8 @@ function castOf(): Map<number, string> | undefined {
   if (room.story.run === "The Grand Kindling") m.set(me, "rook");
   // Run 6 (v5): her and the boy's run 6 figures, standing only, once they are in.
   if (room.story.wayside?.run === 6) for (const [id, n] of m) if (n === "solenne" || n === "fen") m.set(id, run6Cast(n));
+  // Run 5: the boy at his pot, once that figure is in.
+  if (room.story.wayside?.run === 5) for (const [id, n] of m) if (n === "fen") m.set(id, run5Cast(n));
   // The wreck city: the porter, in a figure the game already has.
   if (room.story.city?.porter !== undefined) m.set(room.story.city.porter, CITY_CAST.porter);
   // The flashback's trial: Hesta at 16, in her trainee kit (her board name is her number, never her name).

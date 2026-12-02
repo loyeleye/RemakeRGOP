@@ -218,6 +218,14 @@ export function slipKnock() {
   thump(0.12);
 }
 
+/** Solenne's entrance: one soft, dry footfall (the gameplay thread's cue, 2 Dec; its gains are guesses nobody has heard). `left` alternates the foot. */
+export const STEP = { gain: 0.07, freq: 900, body: 0.03, cents: 4 };
+export function footfall(left: boolean, pan = 0) {
+  const f = STEP.freq * Math.pow(2, ((left ? -1 : 1) * STEP.cents) / 1200);
+  noise(STEP.gain, "lowpass", f, 0.06, pan);
+  thump(STEP.body, pan);
+}
+
 /**
  * One clap from off frame (the glow test's end): a bright noise crack, a lower body under it, and
  * the room's echo after it, a little to one side.

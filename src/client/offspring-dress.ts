@@ -9,6 +9,7 @@ import type { StoryView } from "../engine/protocol.js";
 import { OFFSPRING } from "../engine/offspring.js";
 import { knockClock, nearness } from "./fight-music.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { leftGroup } from "./run2-left.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
 
 /**
@@ -262,6 +263,11 @@ export class OffspringFx {
   private strikeGlow: THREE.Sprite;
   private strikeRing: THREE.Mesh;
   private herGlow: THREE.Sprite;
+  /** 0 to 1: her glow thinned by this share (run 2's entrance prototypes, where a figure stands under it). */
+  herSoft = 0;
+  /** Run 3 shows what run 2's ending left in the yard (run2-left.ts); the ending itself draws its own. */
+  carry = true;
+  private left: THREE.Object3D | null | undefined;
   private fenGlow: THREE.Sprite;
   private shardGlow: THREE.Sprite;
   private flash: THREE.Sprite;
@@ -415,6 +421,7 @@ export class OffspringFx {
 
   step(o: { f: Fight; t: number; time: number; half: { w: number; h: number }; rook: THREE.Object3D | null }) {
     const L = FIGHT_LOOK, f = o.f, S = OFFSPRING.it.size;
+    if (this.left === undefined && (this.left = this.carry && f.run === 3 ? leftGroup() : null)) this.all.add(this.left);
     const dt = Math.min(0.1, Math.max(0, o.time - this.last));
     this.last = o.time;
     if (f.tick !== this.seen) {
@@ -496,7 +503,7 @@ export class OffspringFx {
     const her = f.her, wind = her.doing === "windup" ? 1 + 0.25 * Math.sin(o.time * 18) : 1;
     this.herGlow.position.set(wx(her.x), 2.1, wz(her.y));
     this.herGlow.scale.setScalar((0.5 + (her.glow / her.full) * 2.6) * wind);
-    this.herGlow.material.opacity = her.down ? 0.04 : 0.35 + 0.6 * (her.glow / her.full);
+    this.herGlow.material.opacity = (her.down ? 0.04 : 0.35 + 0.6 * (her.glow / her.full)) * (1 - this.herSoft);
     // On her (the lunge trial): her light throbs, seen across the yard.
     if (her.fed) this.herGlow.scale.multiplyScalar(1.25 + 0.35 * Math.sin(o.time * 7));
     this.fenGlow.position.set(wx(f.fen.x), 1.5, wz(f.fen.y));

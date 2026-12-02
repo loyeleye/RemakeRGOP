@@ -29,7 +29,8 @@ function walk(o: { old?: boolean; stay?: boolean } = {}) {
     const p = g.players.find((q) => q.id === id)!.pos;
     return { x: p.x - c.x, y: p.y - c.y };
   };
-  return { room, lines, g, c, ids, tick, tap, at };
+  const answer = (yes: boolean) => conn.message(JSON.stringify({ t: "answer", yes }));
+  return { room, lines, g, c, ids, tick, tap, at, answer };
 }
 
 describe("Part 2, the camp walk", () => {
@@ -141,7 +142,7 @@ describe("Part 2, the camp walk", () => {
     expect(w.lines.filter((x) => x.who === "The cook" && x.text.startsWith("Those? Nightshades.")).length).toBe(1);
   });
 
-  it("no way out: a tap down the road from the gateway keeps him in it and the gate's thought plays again", () => {
+  it("no way out: a tap down the road from the gateway keeps him in it, and the thought he has had does not play twice", () => {
     const w = walk();
     w.tap(1, 5);
     w.tick(80);
@@ -150,7 +151,8 @@ describe("Part 2, the camp walk", () => {
     w.tap(1, 9);
     w.tick(20);
     expect(w.at(1)).toEqual({ x: 1, y: 5 });
-    expect(w.lines.filter((x) => x.text === "Past those lamps I would not last the night.").length).toBe(n + 1);
+    expect(n).toBe(1);
+    expect(w.lines.filter((x) => x.text === "Past those lamps I would not last the night.").length).toBe(n);
   });
 
   it("what he hears: the fire close at the start, the nightshades loudest at the gateway and not at the other walls", () => {
@@ -238,7 +240,17 @@ describe("Part 2, the camp walk", () => {
     expect(w.lines.filter((x) => x.who === "Outrider").map((x) => x.text)).toEqual([CAMP.says.outrider!.first[0]!.text]);
   });
 
-  it("the lantern man: his line, then the lantern picture held over the walk, then Rook's thought; once", () => {
+  it("the lantern man as it plays: his line and Rook's thought one after the other, no picture held by the room (the page shows it as a wide strip)", () => {
+    const w = walk();
+    const l = w.at(w.ids.lantern!);
+    w.tap(l.x, l.y);
+    w.tick(30);
+    expect(w.lines.map((x) => x.text).filter((t) => t === "Nice work, this. Sky-made." || t === "He weighed that like a man who means to sell it.").length).toBe(2);
+    expect(w.room.storyView().camp!.still).toBeUndefined();
+  });
+
+  it("the lantern man with the held picture on (CAMP.still.on 1): his line, then the lantern picture held over the walk, then Rook's thought; once", () => {
+    CAMP.still.on = 1;
     const w = walk();
     const l = w.at(w.ids.lantern!);
     w.tap(l.x, l.y);
@@ -275,6 +287,7 @@ describe("Part 2, the camp walk", () => {
     expect(w.at(1)).toEqual(seat);
     expect(w.room.state.satAt).toBe(-1);
     expect(spot()).toBe(false);
+    expect(w.room.storyView().camp!.seat).toBeUndefined();
     // Two taps: the fire and the cook.
     w.tap(-4, -2);
     w.tick(8);
@@ -283,6 +296,8 @@ describe("Part 2, the camp walk", () => {
     const v = w.room.storyView().camp!;
     expect(v.goal).toBe(CAMP.end.text);
     expect(spot()).toBe(true);
+    // The place is marked on the ground while the goal sends him there.
+    expect(v.seat).toEqual({ x: w.c.x + seat.x, y: w.c.y + seat.y });
     w.tick(30);
     const o = w.at(w.ids.outrider!), home = CAMP.people.find((p) => p.key === "outrider")!.at;
     expect(o).toEqual({ x: home[0], y: home[1] });
@@ -290,10 +305,27 @@ describe("Part 2, the camp walk", () => {
     w.tap(o.x, o.y);
     w.tick(30);
     expect(w.room.state.done).toBe(false);
-    // His place: he walks to it, sits, and a moment later the walk is over.
+    // His place: he walks to it and is asked; "not yet" leaves him standing, and so does walking off.
+    const ask = () => w.room.storyView().camp!.ask;
     w.tap(seat.x, seat.y);
-    let n = 0;
-    for (; n < 60 && w.room.state.satAt < 0; n++) w.tick();
+    w.tick(60);
+    expect(w.at(1)).toEqual(seat);
+    expect(ask()).toEqual(CAMP.end.ask);
+    expect(w.room.state.satAt).toBe(-1);
+    w.answer(false);
+    expect(ask()).toBeUndefined();
+    w.tap(seat.x, seat.y);
+    expect(ask()).toEqual(CAMP.end.ask);
+    w.tap(0, 0);
+    expect(ask()).toBeUndefined();
+    w.tick(20);
+    expect(w.room.state.satAt).toBe(-1);
+    // Yes: he sits, and a moment later the walk is over.
+    w.tap(seat.x, seat.y);
+    w.tick(60);
+    w.answer(true);
+    expect(w.room.state.satAt).toBeGreaterThanOrEqual(0);
+    expect(ask()).toBeUndefined();
     expect(w.at(1)).toEqual(seat);
     const sat = w.room.storyView().camp!;
     expect(sat.acts).toEqual([{ id: 1, act: "sit" }]);

@@ -339,7 +339,7 @@ export class WaysideRoom {
   private end: { at: number; done?: true } | null = null;
   /** Run 6: the offspring (once in), the exit it comes by, the tick the brazier was last fed, Fen's carried light, and her save (tick). */
   private it: It | null = null;
-  private exit: "A" | "B" = "A";
+  private exit: "A" | "B" | "C" = "B";
   private fed = -99;
   private carry: number | null = null;
   private fenNext = 0;
@@ -356,6 +356,10 @@ export class WaysideRoom {
   /** Run 5, her impatience: when she turned to watch his long walk, whether he has reached the far bank, and when it ended; and whether the run has had it. */
   private imp: { at: number; wisp: number | null; dots: number; done: number } | null = null;
   private impSpent = false;
+  /** Run 5: her words before the run have been said (once; not on a retry). */
+  private walkSaid = false;
+  /** Run 5: ticks the first round still waits for her line. */
+  private lineHold = 0;
 
   chain = false;
   /** The stand-in bot plays Rook (the screenshot scripts, ?p2=auto:1). */
@@ -420,7 +424,7 @@ export class WaysideRoom {
         this.send = send;
         send({ t: "welcome", you: ROOK_ID, token: "" });
         this.tries = 0;
-        this.impSpent = this.stillsSpent = false;
+        this.impSpent = this.stillsSpent = this.walkSaid = false;
         this.s = this.drawSeed() || 1;
         this.round();
         this.endClock();
@@ -529,7 +533,8 @@ export class WaysideRoom {
     this.why = null;
     this.end = null;
     this.it = null;
-    this.exit = this.rand() < 0.5 ? "A" : "B";
+    const from = RUN6_PLACE.exitFrom;
+    this.exit = from[Math.min(from.length - 1, Math.floor(this.rand() * from.length))]!;
     this.fed = -99;
     this.carry = null;
     this.fenNext = 0;
@@ -546,6 +551,8 @@ export class WaysideRoom {
         this.shades.push({ id: i, x: at.x, y: at.y, row: i % RUN6_PLACE.zones.length, side: 1, next: g.tick + 1 + Math.floor(this.rand() * 3), on: false, grip: 0 });
       }
     }
+    // Run 5: her words before the run, once (never on a retry). The story thread's draft in Ladi's wording, so it carries the draft mark.
+    if (this.run === 5 && !this.walkSaid) (this.walkSaid = true), (this.lineHold = Math.ceil((RUN5.lineSec * 1000) / TICK_MS)), this.lines.push({ ...RUN5.line, player: SOLENNE_ID, draft: true });
     this.onRound?.(this);
   }
 
@@ -566,6 +573,8 @@ export class WaysideRoom {
       if (++this.panels.ticks <= panelTicks(this.panels.id)) return;
       this.panels = null;
     }
+    // Run 5, the first round: it waits for her line. The glass does not run and nobody moves.
+    if (this.lineHold > 0) return void (this.lineHold--, this.broadcast());
     // The fire has gone: a moment black, then the round again.
     if (this.closing >= 0) {
       if ((g.tick - this.closing) * TICK_MS >= R.closeSec * 1000) {
@@ -1065,7 +1074,8 @@ export class WaysideRoom {
   /** What the two at the fire are doing, for their clips (the view falls back to idle where the cast has none). */
   private acts(): { id: number; act: string }[] {
     const g = this.game, v = this.v5, S = RUN6.sun, out: { id: number; act: string }[] = [];
-    if (this.run === 5) return [{ id: SOLENNE_ID, act: "sit" }, { id: FEN_ID, act: "sit" }];
+    // Run 5: she stands on watch (no act: she idles on her feet); he stirs the pot (his pointing, until the cast's clip is in).
+    if (this.run === 5) return [{ id: FEN_ID, act: "stir" }];
     const t = g.tick;
     const sol = this.end && v.hid >= 0 ? (t - this.end.at < S.gloveoff ? "gloveoff" : null)
       : v.eye >= 0 ? "hold"
@@ -1584,7 +1594,7 @@ export class WaysideRoom {
     const cl = RUN6.cluster.tiles[0]!;
     const t = g.tick;
     // Run 6, v5: where she looks. Her warning, the exit; her sweep, the first light in flight; then the fire; in the hide, it (or the road it will come by).
-    const solLook = this.run === 5 ? { x: sol.x + 6, y: sol.y }
+    const solLook = this.run === 5 ? { x: c.x + RUN5.watch[0], y: c.y + RUN5.watch[1] }
       : it && (this.saved >= 0 || v.eye >= 0 || v.hid >= 0) && !this.end ? { x: it.x, y: it.y }
       : v.hid >= 0 && !this.end ? exit
       : lead !== undefined ? { ...g.wisps[lead]!.pos }
@@ -1609,7 +1619,8 @@ export class WaysideRoom {
       looks: [
         // Her impatience first: the view takes the first look it finds for each of them.
         ...this.impLooks(),
-        ...(this.run === 5 && nearest ? [{ id: FEN_ID, x: nearest.pos.x, y: nearest.pos.y }] : []),
+        // Run 5: the boy is at his pot, facing the fire (his glances at her and at Rook, above, come first).
+        ...(this.run === 5 ? [{ id: FEN_ID, x: c.x, y: c.y }] : []),
         // Her sweep: the boy stares at her hand, then over the water where the cluster was.
         ...(fenAt === "stare" ? [{ id: FEN_ID, x: sol.x, y: sol.y }] : fenAt === "reach" ? [{ id: FEN_ID, x: c.x + cl[0], y: c.y + cl[1] }] : []),
         // Her warning: Rook turns his head to her.
@@ -1627,6 +1638,7 @@ export class WaysideRoom {
       ...(this.carry !== null ? { carry: this.carry } : {}),
       ...(this.saved >= 0 ? { saved: this.saved } : {}),
       acts: this.acts(),
+      ...(this.run === 5 ? { pot: { x: c.x, y: c.y, fuel: Math.min(1, g.scores[0]! / RUN5.banks), state: (g.scores[0]! >= Math.ceil(RUN5.banks * RUN5.pot.bubbleShare) ? 2 : g.scores[0]! >= RUN5.pot.steam ? 1 : 0) as 0 | 1 | 2 } } : {}),
       ...(lead !== undefined && t - v.sweep >= RUN6.sun.gloveoff ? { sun: { by: SOLENNE_ID, wisp: lead, all: [...v.flight.keys()] } } : {}),
       ...(this.run === 6
         ? {

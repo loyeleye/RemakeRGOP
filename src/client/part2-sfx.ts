@@ -7,8 +7,8 @@
 // nightshades' hush when he stands at the light's edge by them.
 
 import type { StoryView } from "../engine/protocol.js";
-import { sceneDuckTo } from "./part2-music.js";
-import { audioOut } from "./sound.js";
+import { entranceDuck, sceneDuckTo } from "./part2-music.js";
+import { audioOut, footfall } from "./sound.js";
 
 type Camp = NonNullable<StoryView["camp"]>;
 type Run2 = NonNullable<StoryView["run2"]>;
@@ -203,12 +203,21 @@ export function campSfx(c: Camp | undefined) {
 }
 
 let run2: { sfx: CampSfx; last: Run2 | null } | null = null;
+let step = false;
+/** The yard is held down under her footsteps (the entrance prototypes). */
+let hushed = false;
+function hush(on: boolean) {
+  if (on === hushed) return;
+  hushed = on;
+  entranceDuck(on, ...[run2?.sfx, scene].filter((x): x is CampSfx => !!x).map((x) => ({ g: x.bus, level: PART2_SFX.gain })));
+}
 
 /** Each tick of run 2: a crew light fizzing past warm; at full the cheer, the lines of light, the cage taking it, the hands on him. */
 export function run2Sfx(r: Run2 | undefined) {
   const o = audioOut();
   if (o && r) load(o.c);
   if (!r || !o) {
+    hush(false);
     run2?.sfx.silence();
     run2 = null;
     return;
@@ -218,6 +227,14 @@ export function run2Sfx(r: Run2 | undefined) {
   const p = run2.last, s = run2.sfx, e = r.end, pe = p?.end;
   run2.last = r;
   if (!p) return;
+  // Solenne's entrance prototypes: a footfall a tile while she walks (not her jump to the wagons after the last picture), the scene's tune held down under them.
+  const her = r.scene?.end?.her, was = p.scene?.end?.her;
+  // Down from her first step until the last picture (the eye follows her for just that long), and never left down.
+  hush(!!her?.fig && !!r.scene?.end?.hush);
+  if (her?.fig) {
+    if (!was) step = false;
+    else if ((was.x !== her.x || was.y !== her.y) && Math.max(Math.abs(was.x - her.x), Math.abs(was.y - her.y)) <= 1) footfall((step = !step), Math.max(-0.6, Math.min(0.6, (her.x - 18) / 30)));
+  }
   if (r.fizz && r.fizz.tick !== p.fizz?.tick) s.once("fizz");
   if (e && !pe && PART2_SFX.cheer) s.once("cheer");
   if (e?.lines !== undefined && pe?.lines === undefined) s.once("light-lines");
@@ -227,8 +244,8 @@ export function run2Sfx(r: Run2 | undefined) {
 
 let run1: { sfx: CampSfx; last: Run1 | null } | null = null;
 
-/** Each tick of run 1: the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the flame tone rising a step a bank; the lamps at the end. */
-export function run1Sfx(r: Run1 | undefined) {
+/** Each tick of run 1, and of the later runs that share its dark (`wreck` false: without the wreck's air): the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the flame tone rising a step a bank; the lamps at the end. */
+export function run1Sfx(r: Run1 | undefined, wreck = true) {
   const o = audioOut();
   if (o && r) load(o.c);
   if (!r || !o) {
@@ -241,7 +258,8 @@ export function run1Sfx(r: Run1 | undefined) {
   const S = PART2_SFX.run1, p = run1.last, s = run1.sfx, closing = r.closing !== undefined;
   run1.last = r;
   const k = r.banks / r.of;
-  s.hold("wreck-air", closing ? 0 : S.air * (1 - (1 - S.airUnderFlame) * k));
+  // The wreck's air (the creak) is run 1's alone (Ladi, 1 Dec): the runs after it have beds of their own (part2-beds.ts).
+  s.hold("wreck-air", closing || !wreck ? 0 : S.air * (1 - (1 - S.airUnderFlame) * k));
   s.hold("flame-tone", closing || r.banks === 0 ? 0 : S.tone * Math.max(1 / 7, k));
   s.hold("shade-hush", closing || r.end ? 0 : closeness(r.near, S.hush));
   if (!p) return;

@@ -42,6 +42,10 @@ export class CampRoom {
   private done = false;
   /** Wanderers: their place, and the tick they next set off. */
   private wanderers = new Map<number, { home: Pt; next: number }>();
+  /** At his place by the fire, the question is up. */
+  private asking = false;
+  /** Rook's thoughts had so far tonight: each plays once. */
+  private thought = new Set<string>();
   /** The gateway: the tick its thought last played, and whether he was in it last tick. */
   private gateSaid = -99;
   private wasOut = false;
@@ -103,6 +107,8 @@ export class CampRoom {
         return this.begin();
       case "act":
         return this.act(msg);
+      case "answer":
+        return this.sitAnswer(!!msg.yes);
     }
   }
 
@@ -312,8 +318,18 @@ export class CampRoom {
 
   // ------------------------------------------------------------------ taps
 
+  /** The answer to "sit down?": yes sits him and the walk ends a moment later; no leaves him to look round. */
+  private sitAnswer(yes: boolean) {
+    if (!this.asking || this.done || this.satAt >= 0) return;
+    this.asking = false;
+    if (yes) (this.later = []), (this.satAt = this.game.tick);
+    this.broadcast();
+  }
+
   private act(msg: Extract<ClientMsg, { t: "act" }>) {
     if (this.done || this.controlAt < 0 || this.satAt >= 0) return;
+    // Walking off, or a tap on anything else, is a no.
+    this.asking = false;
     const g = this.game;
     const action = cleanAction(msg.action, g);
     const to = action?.kind === "walk" ? action.to : null;
@@ -399,8 +415,8 @@ export class CampRoom {
       const rook = this.player(ROOK_ID), seat = this.tile(CAMP.end.at);
       if (rook.pos.x !== seat.x || rook.pos.y !== seat.y) return void ((this.going = t), this.walk(ROOK_ID, seat));
       this.going = null;
-      this.later = [];
-      this.satAt = this.game.tick;
+      // At his place he is asked first (Ladi, 2 Dec), so a stray tap never ends the walk while he is looking round.
+      this.asking = true;
       return this.broadcast();
     }
     const n = this.taps.get(t.key) ?? 0;
@@ -473,6 +489,8 @@ export class CampRoom {
 
   /** Lines one after another: the first now, each next when the last has been read. */
   private sayAll(ls: CampLine[]) {
+    // Each of Rook's thoughts plays once in the night (Ladi, 2 Dec): one he has had is left out, with no wait for it.
+    ls = ls.filter((l) => l.who !== "Rook" || !this.thought.has(l.text));
     this.later = [];
     let at = this.game.tick;
     for (const l of ls) {
@@ -491,6 +509,10 @@ export class CampRoom {
 
   private say(l: CampLine) {
     const draft = l.final ? {} : { draft: true };
+    if (l.who === "Rook") {
+      if (this.thought.has(l.text)) return;
+      this.thought.add(l.text);
+    }
     if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, aloud: true, ...draft });
     // "Any of them, about the boy": the nearest of the crew to Rook (not Outrider).
     let id = CAMP.people.find((p) => p.name === l.who) ? ID[CAMP.people.find((p) => p.name === l.who)!.key]! : -1;
@@ -588,7 +610,7 @@ export class CampRoom {
       kes: 0,
       rival: null,
       note: "",
-      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), ...(this.satAt >= 0 ? { acts: [{ id: ROOK_ID, act: "sit" }] } : {}), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
+      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), ...(this.satAt >= 0 ? { acts: [{ id: ROOK_ID, act: "sit" }] } : {}), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
     };
   }
 

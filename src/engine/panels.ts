@@ -5,6 +5,8 @@
 // The cutscene thread draws the frames (story/<slot>.webp); until each is in, a card says what it shows.
 
 import { TICK_MS } from "./game.js";
+import { RUN1 } from "./run1.js";
+import { RUN2_YARD } from "./run2-scene.js";
 
 export interface Panel {
   /** The picture: story/<slot>.webp. */
@@ -13,8 +15,8 @@ export interface Panel {
   hold: number;
   /** What the picture shows, on its card until it is drawn. */
   ph: string;
-  /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled. */
-  line?: { who: string; text: string };
+  /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled, or a draft with `draft` set (its mark shows). */
+  line?: { who: string; text: string; draft?: true };
 }
 export interface PanelSet {
   fade: number;
@@ -45,6 +47,301 @@ export const PANELS = {
     panels: [
       { slot: "p2-panel-run6-hide", hold: 1.8, ph: "In the hide, her gloved hand pulls Fen's hood down; she looks back up the road." },
       { slot: "p2-panel-run6-road", hold: 1.8, ph: "The yard's glow; the other offspring turn toward the road." },
+    ],
+  },
+  /** Run 1's end on its board (RUN1.end.scene): the one picture kept, as Outrider looks up at the net. No lines on it: his are said on the board. */
+  "run1-b2": {
+    get fade() {
+      return RUN1.end.still.fade;
+    },
+    panels: [
+      {
+        slot: "part2-b2-v2",
+        get hold() {
+          return RUN1.end.still.hold;
+        },
+        ph: "Outrider looks up at the net, not at him.",
+      },
+    ],
+  },
+  /**
+   * Run 2's ending on its board (engine/run2-scene.ts): the three stills kept between runs 2 and 3 (the story thread's
+   * part2-stills-trim.md), each up at its moment: as the offspring lands, as Outrider takes the lantern, as it comes down in
+   * the dark. No lines. Their holds and fade are that scene's dials (RUN2.end.yard.stills).
+   */
+  "run2-over": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-15-v1",
+        get hold() {
+          return RUN2_YARD.stills.over;
+        },
+        ph: "The offspring over the wall, its first full look.",
+      },
+    ],
+  },
+  "run2-hip": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-17-v1",
+        get hold() {
+          return RUN2_YARD.stills.hip;
+        },
+        ph: "A hand takes the lantern from his hip.",
+      },
+    ],
+  },
+  "run2-dark": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-18-v2",
+        get hold() {
+          return RUN2_YARD.stills.dark;
+        },
+        ph: "The lantern in the dark.",
+      },
+    ],
+  },
+  /**
+   * Solenne at the gate (the story thread's reworked entrance, 2 Dec, on Ladi's note that she walked in like anyone): she is
+   * already standing outside it as the cook and the lamp hand come through and see her (yard 19b v3), then she walks in
+   * between them and they go out past her (19c v3). The lamp hand's line is the story thread's DRAFT.
+   */
+  "run2-gate": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-19b-v3",
+        get hold() {
+          return RUN2_YARD.stills.gate;
+        },
+        ph: "From behind her: she stands outside the gate, hood up; the cook and the lamp hand come through and see her.",
+        get line() {
+          return { ...RUN2_YARD.gate.line, draft: true as const };
+        },
+      },
+      {
+        slot: "part2-yard-19c-v3",
+        get hold() {
+          return RUN2_YARD.stills.through;
+        },
+        ph: "She walks in between them; they go by on either side and out into the dark.",
+      },
+    ],
+  },
+  /** Solenne's entrance prototypes (RUN2_YARD.gate): the strips that exist, each a set of its own with no line. */
+  "run2-glove": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-arrival-i-v2",
+        get hold() {
+          return RUN2_YARD.stills.glove;
+        },
+        ph: "Her glove coming off, the light under it.",
+      },
+    ],
+  },
+  "run2-eye": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-arrival-j-v1",
+        get hold() {
+          return RUN2_YARD.stills.pinned;
+        },
+        ph: "Its eye, pinned by her light.",
+      },
+    ],
+  },
+  "run2-rook": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-arrival-k-v2",
+        get hold() {
+          return RUN2_YARD.stills.rook;
+        },
+        ph: "Rook's face lit by her light, looking at her, still afraid.",
+      },
+    ],
+  },
+  /** The entrance prototypes' pictures (the cutscene thread's mock finals, 2 Dec). Each shows its words if its file is missing. */
+  "run2-lantern": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-lantern",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Her boot coming down beside the lantern in the grass, not slowing.",
+      },
+    ],
+  },
+  "run2-her": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-her",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Her: the glove going back on, already walking away.",
+      },
+    ],
+  },
+  "run2-miss": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-miss",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The miss: its hand sunk in the ground where she was a step ago. She has not changed pace.",
+      },
+    ],
+  },
+  "run2-fingers": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-fingers",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Two fingers: a light a tile wide at its eye as its head comes down level with her.",
+      },
+    ],
+  },
+  "run2-stop": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-stop",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The stop: it halts dead a tile from her open palm.",
+      },
+    ],
+  },
+  // The boy's hood caught on the wagon's hook (run 3's own hood-slip picture, reused as it is), in the ending after The walk.
+  "run2-hood": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    square: true,
+    panels: [
+      {
+        slot: "part2-yard-22b-v1",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "His hood caught on the wagon's hook.",
+      },
+    ],
+  },
+  "run2-walk": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-walk",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The walk: she keeps walking, and it slides backward in front of her, furrows behind it.",
+      },
+    ],
+  },
+  "run2-down": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-down",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Down: her palm lowered, it flattens with its eye on her hand.",
+      },
+    ],
+  },
+  "run2-bridge": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-bridge",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The footbridge: she walks over its back, moving the crew's hook pole aside as she passes.",
+      },
+    ],
+  },
+  "run2-thehand": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-thehand",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "The hand: its blow slows in the small ring of light round her and slides off.",
+      },
+    ],
+  },
+  "run2-under": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [
+      {
+        slot: "p2-entrance-under",
+        get hold() {
+          return RUN2_YARD.gate.cardSec;
+        },
+        ph: "Under it: she walks beneath it, through where it stands.",
+      },
     ],
   },
 } satisfies Record<string, PanelSet>;

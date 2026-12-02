@@ -9,6 +9,8 @@
 // pieces, so the saved place moves on to run 4 by itself. His place is kept in this browser.
 
 import { OFFSPRING } from "../engine/offspring.js";
+import { RUN1 } from "../engine/run1.js";
+import { RUN2 } from "../engine/run2.js";
 import type { Held, Piece } from "./part1.js";
 import type { FbSound } from "./fb-sfx.js";
 
@@ -121,7 +123,11 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
+    // With run 1's end on its board (RUN1.end.scene) the picture and both lines play there, so this piece has none left and the page goes straight on.
+    get pictures() {
+      return RUN1.end.scene > 0 ? [] : this.stills;
+    },
+    stills: [
       // Only B2 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). B1 (the lamps coming) goes onto run 1's board and B3 is dropped; his two
       // lines play over B2 until the map stages him walking up. B2 v2 (28 Nov, "not their net"). Outrider's lines are
       // story/part2-lines-for-build.md, DRAFT (that somebody says the rope is new is Ladi's).
@@ -129,12 +135,12 @@ export const HELD2: Record<string, Held> = {
         slot: "part2-b2-v2",
         hold: 2,
         lines: [
-          { who: ["Outrider"], text: "That's new rope. That's not ours.", draft: true },
-          { who: ["Outrider"], text: "You lit that? On your own? Come and eat, friend.", draft: true },
+          { who: ["Outrider"], text: RUN1.end.lines[0]!, draft: true },
+          { who: ["Outrider"], text: RUN1.end.lines[1]!, draft: true },
         ],
       },
     ],
-  },
+  } as Held & { stills: Held["pictures"] },
   "1-2a": {
     // No tune yet (the story thread's cueing after Ladi's note, 30 Nov): the wary loop on, the camp fire under the stills, the
     // low note very quiet.
@@ -254,14 +260,19 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
+    // With run 2's ending on its board (RUN2.end.scene, engine/run2-scene.ts) these three show over the map at their moments
+    // (engine/panels.ts "run2-over", "run2-hip", "run2-dark"), so this piece has none left and the page goes straight on.
+    get pictures() {
+      return RUN2.end.scene && !RUN2.end.cage ? [] : this.stills;
+    },
+    stills: [
       // Yard 15, 17 and 18 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). D6 (run 2 already ends on the cheer), yard 14 and 16 go to the map;
       // den E2 is retired.
       { slot: "part2-yard-15-v1", hold: 3 },
       { slot: "part2-yard-17-v1", hold: 2.5 },
-      { slot: "part2-yard-18-v1", hold: 3.5 },
+      { slot: "part2-yard-18-v2", hold: 3.5 },
     ],
-  },
+  } as Held & { stills: Held["pictures"] },
   // The road (story/part2-yard-brief.md step 14 and its 30 Nov note): one picture, marked good by Ladi (30 Nov, the cutscene
   // thread's part2-yard-road-v1). No line, no music.
   "1-2d": {
@@ -287,13 +298,17 @@ export const HELD2: Record<string, Held> = {
       {
         slot: "part2-d1-v1",
         hold: 1.5,
-        lines: [
+        // With the walk in (RUN2.walkIn, engine/run2-scene.ts) his thought, the last of these, plays on the board, on his place at the rim, and not here as well.
+        get lines() {
+          return RUN2.walkIn ? this.all.slice(0, -1) : this.all;
+        },
+        all: [
           { who: ["Outrider"], text: "A week that's been cold. They come closer every night.", draft: true },
           { who: ["Outrider"], text: "One run, friend. You've the hands for it. Then you sleep warm.", draft: true },
           // The story thread's DRAFT thought (part2-lines-for-build.md, 29 Nov update), voiced (Ladi, 30 Nov); it moves to run 2's start once the yard board stages the ask.
           { who: ["Rook"], text: "That is a great deal of fire for six people.", draft: true },
         ],
-      },
+      } as Held["pictures"][number] & { all: NonNullable<Held["pictures"][number]["lines"]> },
       // D2 (the cook shutting the boy in the back cart) and D3 (the gate barred) retired: neither fits the brazier yard, and
       // Ladi (30 Nov, 10:48 PM): "there were some stills that should be retired still in the demo like them putting the boy
       // in a cage". The story thread had kept D3 for a camp at night; it is not shown here.
@@ -326,6 +341,8 @@ export interface Past {
     hold: number;
     lead?: number;
     cut?: true;
+    /** No picture: its lines are heard over black. */
+    dark?: true;
     /** Its own cross-fade in (s), in place of the scene's. */
     fade?: number;
     bed?: FbSound;
@@ -342,6 +359,29 @@ export interface Past {
 }
 
 const d = (who: string, text: string, o: { len?: number; hit?: FbSound } = {}) => ({ who: [who], text, draft: true as const, ...o });
+type PastLine = NonNullable<Past["pictures"][number]["lines"]>[number];
+/**
+ * The first flashback's lines: 1 is the story thread's take E, ninth pass (docs/lanternfall/flashback1-lines-take-e.md, 1 Dec,
+ * 41 lines; a draft Ladi has not approved line by line); 0 is the 46 lines before it (part2-demo-voice-list.md section 0),
+ * kept on each picture as `old`. `?fb1=old` on the page opens with the old ones.
+ */
+export const FB1 = { take: typeof location !== "undefined" && new URLSearchParams(location.search).get("fb1") === "old" ? 0 : 1 };
+/** A line of take E (voiced 1 Dec in the placeholder voices). `final`: not a draft. */
+const e = (who: string, text: string, o: { len?: number; hit?: FbSound; final?: true } = {}): PastLine => {
+  const { final, ...rest } = o;
+  return { who: [who], text, ...(final ? {} : { draft: true as const }), ...rest };
+};
+type RawPast = Omit<Past, "pictures"> & { raw: (Past["pictures"][number] & { old?: PastLine[] })[] };
+/** A flashback whose pictures carry both takes: `lines` is take E, `old` the lines before it. */
+const takes = (p: RawPast): Past => {
+  const { raw, ...rest } = p;
+  return {
+    ...rest,
+    get pictures() {
+      return raw.map(({ old, ...m }) => (FB1.take > 0 ? m : { ...m, ...(old ? { lines: old } : {}) }));
+    },
+  };
+};
 
 /**
  * The first flashback (story/flashback1-brief.md), in two parts round its run: F1a to F5c, then the trial, then F6 to F9
@@ -351,35 +391,54 @@ const d = (who: string, text: string, o: { len?: number; hit?: FbSound } = {}) =
  * thread's cue sheet. The holds, leads, fades and the black's length are this thread's picks.
  */
 export const PASTS: Record<string, Past> = {
-  f1: {
+  f1: takes({
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov); every line a draft",
+    // The lines are take E (FB1 above); each picture's `old` keeps the lines before it.
     // From Ladi's harp take (gameplay/audio/part2/flashback/, 30 Nov): p2-fb-a from the start, once, fading as the trial
     // opens; recut to 127 s for the voiced scene (the gameplay thread's 0f2dc50).
     tune: { name: "fbA", from: 0 },
     fade: 1.4,
     line: 1.8,
     gap: 0.35,
-    pictures: [
+    raw: [
       // The match cut (the brief's 12:55 AM note): the girl in Rook's exact pose and place in the frame of his fall.
       // Her friends on the bank, off screen, a beat before.
+      // The two on the bank speak before she jumps, so they are heard over black and F1a comes in on her own line (the
+      // story thread's check of the lines against the stills, 2 Dec).
+      {
+        slot: "",
+        dark: true,
+        lines: [e("Trainee", "If she goes off the top one, do we all have to?", { len: 2.6 }), e("Trainee Four", "She's taken her shoes off.", { len: 1.5 })],
+        lead: 0.4,
+        hold: 0,
+        words: "Black: the bank, heard before the jump.",
+        old: [d("Trainee", "She's not going to.", { len: 1.3 }), d("Trainee Four", "She's going to.", { len: 1.2 })],
+      },
       {
         slot: "fb1-f1a",
+        lines: [e("The girl", "It's deep! Probably!", { len: 1.6 })],
         drift: "still",
-        lead: 0.4,
+        fade: 0.3,
         hold: 0.2,
         words: "Rook's fall, the same pose and the same clouds: a girl on her back in the air, both arms up, in daylight, grinning.",
-        lines: [d("Trainee", "She's not going to.", { len: 1.3 }), d("Trainee Four", "She's going to.", { len: 1.2 }), d("The girl", "Clear the water!", { len: 1.5 })],
+        old: [d("The girl", "Clear the water!", { len: 1.5 })],
       },
       // The splash on the jump, the bank cheering after it. A quick cross-fade in, so the jump reads as one move (Ladi, by
       // the cutscene thread, 30 Nov: natural, not a slow drift).
       { slot: "fb1-f1b", drift: "top", fade: 0.3, hold: 3, hits: [{ name: "splash", at: 0 }, { name: "bank-cheer", at: 1.6 }], words: "The pool rushing up toward her." },
       {
         slot: "fb1-f2",
+        lines: [
+          e("Trainee Four", "You've got weed in your hair."),
+          e("The girl", "Did everybody see how far out I got?"),
+          e("Trainee", "Do I have to do the top one now?"),
+          e("The girl", "So get in! Race you to the far side!"),
+        ],
         bed: "bank-bed",
         lead: 0.3,
         hold: 1.2,
         words: "She surfaces. Friends her age cheering on the bank, some trainees and some not, a black-haired girl among them.",
-        lines: [
+        old: [
           d("Trainee", "Off the top! Off the top one! Did everybody see?"),
           d("The girl", "Did I clear the steps? Tell me I cleared the steps."),
           d("Trainee Four", "You cleared the steps. You soaked the whole bank."),
@@ -389,11 +448,17 @@ export const PASTS: Record<string, Past> = {
       },
       {
         slot: "fb1-f3",
+        lines: [
+          // No humming anywhere in this flashback (Ladi, 30 Nov and 1 Dec). The burnt finger is heard, not shown: the picture is locked.
+          e("The girl", "If they call it this year, I'm going below."),
+          e("The friend", "Careful, that one's still hot from...", { len: 1.8 }),
+          e("The girl", "Ow!", { len: 1.2 }),
+        ],
         bed: "lamps-bed",
         lead: 1,
         hold: 1.6,
         words: "Evening. She and a black-haired girl trim lamps side by side, quiet.",
-        lines: [
+        old: [
           d("The girl", "They're saying it's this year. That Dawn's going below."),
           d("The friend", "They say that every year."),
           d("The girl", "My sister says it's true this time."),
@@ -403,11 +468,16 @@ export const PASTS: Record<string, Past> = {
       },
       {
         slot: "fb1-f5",
+        lines: [
+          e("The caller", "Dawn goes below before the new moon! Three of this year's trainees go with them!"),
+          d("A woman in the crowd", "Your sister will be going, then."),
+          e("The girl", "At the front! And I'm going right behind her. Where do I put my name?"),
+        ],
         bed: "edge-bed",
         lead: 0.8,
         hold: 1.6,
         words: "A speaker at the island's edge calls for novices to go below. Her face: eyes wide, brows high, mouth open.",
-        lines: [
+        old: [
           d("An elder of Dawn", "Our elders have felt it stir. Dawn goes below before the new moon, to find the light that will end it. Its brightest will go, and three of this year's trainees with them."),
           d("The girl", "This year. It's this year."),
           d("A woman in the crowd", "Your sister will be going, then."),
@@ -417,10 +487,17 @@ export const PASTS: Record<string, Past> = {
       // F5 before F4 (the brief's 1:55 AM order fix): the call is heard first, then the collar on the morning of the trial.
       {
         slot: "fb1-f4",
+        lines: [
+          e("The sister", "Hold still.", { hit: "collar" }),
+          e("The girl", "I can't. What if I miss the first one?"),
+          e("The sister", "Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn."),
+          e("The girl", "Will you wave?"),
+          e("The sister", "I sit with the examiners today. I'm not allowed. Look for the one with her arms folded."),
+        ],
         lead: 0.4,
         hold: 1.4,
         words: "The morning of the trial, at home. Her older sister straightens the collar of her cream trainee kit, fond and brisk. The girl lets her.",
-        lines: [
+        old: [
           d("The sister", "Hold still. You've a crowd to face.", { hit: "collar" }),
           d("The girl", "I am still."),
           d("The sister", "You've been bouncing since breakfast."),
@@ -432,12 +509,21 @@ export const PASTS: Record<string, Past> = {
       // F5b and F5c (the brief's 1:00 AM note): her number called outside, then the room that has been waiting for her.
       {
         slot: "fb1-f5b",
+        lines: [
+          // The friend is on the bench beside her and has no line here (Ladi, 30 Nov).
+          e("The girl", "Is my collar straight?"),
+          // "beard" for "stick" (the story thread, 2 Dec: F5c shows a bearded elder and no stick); a caption until a new take.
+          e("Trainee Four", "Even the old one with the beard has come down, and he never comes down."),
+          e("Trainee", "I was sick on the court. Do they take marks off for that?"),
+          d("An examiner", "Trainee Eight."),
+        ],
         // The crowd inside, heard through the walls behind the five on screen (the gameplay thread's e9fadee).
         bed: "hall-crowd-behind",
         lead: 0.4,
-        hold: 1,
+        // She is seated when her number is called, so F5c comes on the end of that line with no hold (the story thread, 2 Dec).
+        hold: 0,
         words: "Outside the training hall: the girl and her friend on the bench, two trainees chatting by them. The examiner in the doorway calls her number.",
-        lines: [
+        old: [
           d("Trainee", "Is it true they've all come down for this one?"),
           d("Trainee Four", "The whole bench is full. Even the old one with the stick, and he never comes down."),
           d("The girl", "They've come for all of us."),
@@ -447,16 +533,17 @@ export const PASTS: Record<string, Past> = {
       },
       {
         slot: "fb1-f5c",
+        lines: [d("First elder", "Is this the younger one?"), e("Second elder", "That's her.", { len: 1.4 }), d("An examiner", "Turn the glass.", { hit: "glass-turn" })],
         bed: "hall-hush",
         lead: 0.8,
         hold: 1.2,
         words: "Inside, looking back at the door: elders on a bench, sat forward; her sister beside the examiners in her senior's tunic, arms folded, face still; the girl a bright shape coming through the doorway.",
-        lines: [d("First elder", "Is this the younger one?"), d("Second elder", "It is. Watch her hands."), d("An examiner", "Turn the glass.", { hit: "glass-turn" })],
+        old: [d("First elder", "Is this the younger one?"), d("Second elder", "It is. Watch her hands."), d("An examiner", "Turn the glass.", { hit: "glass-turn" })],
       },
     ],
-  },
-  f1b: {
-    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); every line a draft but \"Here!\"",
+  }),
+  f1b: takes({
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); every line a draft but \"Here!\", the friend's answer and the sister's last",
     // p2-fb-b: the moodier passage under the warning (F7), the build under the muster, cut dead on "Here!", nothing under
     // the black (the story thread's plan, approved by Ladi 30 Nov). Recut for the voiced scene (the gameplay thread's
     // 0f2dc50, a54d98b): quiet under F6, rising into F7, fullest under F8, with a strong beat at 39.95 s for "Here!"; if the scene's
@@ -466,15 +553,25 @@ export const PASTS: Record<string, Past> = {
     line: 1.8,
     gap: 0.35,
     black: 5,
-    pictures: [
-      { slot: "fb1-f6", lead: 0.6, hold: 1.8, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up.", lines: [d("The girl", "Did you see?", { len: 1.4 }), d("The sister", "I saw.", { len: 1.8 })] },
+    raw: [
+      { slot: "fb1-f6", lines: [e("The girl", "You're not allowed!", { len: 1.6 }), e("The sister", "I know.", { len: 1.8 })], lead: 0.6, hold: 1.8, words: "Chosen. She turns to find her sister and her friend in the crowd, lit up.", old: [d("The girl", "Did you see?", { len: 1.4 }), d("The sister", "I saw.", { len: 1.8 })] },
       {
         slot: "fb1-f7",
+        lines: [
+          d("The sister", "Down there nothing gives you a second pull."),
+          e("The girl", "I'll be fine."),
+          e("The sister", "You stay where I can see you."),
+          e("The girl", "Right beside you, the whole way down."),
+          // Over her shoulder, to the friend in the foreground; the friend answers (Ladi's wording), and the sister closes (agreed with Ladi).
+          e("The girl", "Trim my lamps while I'm gone? Badly, so they miss me!"),
+          e("The friend", "Worse than you? That'll be difficult.", { final: true }),
+          e("The sister", "Coat on top where you can reach it, Trainee Eight. We're called before light.", { final: true }),
+        ],
         bed: "night-bed",
         lead: 1,
         hold: 1.6,
         words: "Night. Her sister faces her, serious, the friend out of focus in the near foreground. The girl is already packing.",
-        lines: [
+        old: [
           d("The sister", "Down there nothing gives you a second pull."),
           d("The girl", "I know."),
           d("The sister", "Nobody knows till they've been. You stay where I can see you."),
@@ -486,11 +583,19 @@ export const PASTS: Record<string, Past> = {
       // muster's wind stop dead on "Here!".
       {
         slot: "fb1-f8",
+        lines: [
+          d("The officer", "Brin.", { len: 1.1 }),
+          d("Trainee", "Here.", { len: 1 }),
+          d("The officer", "Odile.", { len: 1.1 }),
+          d("Trainee Four", "Here.", { len: 1 }),
+          d("The officer", "Hesta.", { len: 1.6 }),
+          { who: ["The girl"], text: "Here!", len: 1.4 },
+        ],
         bed: "muster-bed",
         lead: 1.6,
         hold: 0.2,
         words: "Dawn. A small muster at the island's edge, seen from behind: three accepted trainees in charcoal coats, a row of seniors apart, the dark below. An officer calls three names at most, hers last.",
-        lines: [
+        old: [
           d("The officer", "Answer when you're called.", { len: 2 }),
           d("The officer", "Brin.", { len: 1.1 }),
           d("Trainee", "Here.", { len: 1 }),
@@ -502,7 +607,7 @@ export const PASTS: Record<string, Past> = {
       },
       { slot: "fb1-f9", cut: true, hold: 2.5, words: "Close on her: a closed smile." },
     ],
-  },
+  }),
 };
 
 export const piece2Index = (id: string) => PART2.findIndex((p) => p.id === id);
