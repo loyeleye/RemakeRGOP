@@ -66,6 +66,17 @@ describe("Part 2, the second night at the camp", () => {
     expect(Math.max(Math.abs(me.x - gate.x), Math.abs(me.y - gate.y))).toBe(1);
     expect(n.lines).toEqual([]);
     expect(n.room.state.stage).toBe("in");
+    // The boy (the story thread's draft): tapped, he looks round at Rook for about a second and back to the lamp hand, with no line.
+    const look = () => n.view().looks!.find((l) => l.id === n.ids.boy)!;
+    const lamp = n.g.players.find((p) => p.id === n.ids.lamp)!.pos;
+    expect(look()).toMatchObject({ x: lamp.x, y: lamp.y });
+    const boy = n.at(n.ids.boy!);
+    n.tap(boy.x, boy.y);
+    const rook = n.g.players.find((p) => p.id === 1)!;
+    expect(look()).toMatchObject({ x: rook.pos.x, y: rook.pos.y });
+    n.tick(Math.ceil((NIGHT2.boy.lookSec * 1000) / n.room.beatMs) + 1);
+    expect(look()).toMatchObject({ x: lamp.x, y: lamp.y });
+    expect(n.lines).toEqual([]);
   });
 
   it("the night: his seat, the pictures, the tune stops, the talk of her, Outrider round the fire, the ask on a tap, the bar off, out by the gate", () => {

@@ -36,8 +36,16 @@ export const NIGHT2 = {
   fire: [-4, -2] as const,
   /** His seat with the crew: the keg, and the tile he stands on at it. Going there starts the rest. */
   seat: { at: [-4, 0] as const, stand: [-4, 1] as const },
-  /** The goals' words (the build's PLACEHOLDERS), and the seconds before the first shows. */
-  goal: { after: 2, seat: "Go to your seat at the fire", ask: "Talk to the Outrider", out: "Go out by the gate" },
+  /**
+   * The goals' words, and the seconds before the first shows. The first two are the story thread's DRAFTS (1 Dec: everyone
+   * stands, so no "seat"; "back" because it is his second night; Outrider is the one asking); the last is the build's.
+   */
+  goal: { after: 2, seat: "Go back to your place by the fire", ask: "Hear the Outrider out", out: "Go out by the gate" },
+  /**
+   * A tap on the boy (the story thread's DRAFT, 1 Dec): no sound and no line. He turns to face Rook for this long (s),
+   * then turns back to the lamp hand.
+   */
+  boy: { lookSec: 1 },
   /** The crew's tune rises in over this long as the piece opens (s), and goes out over `out` when the fire goes quiet. */
   tune: { rise: 4, out: 1.5 },
   /** The two pictures (client/part2.ts, HELD2 "night2"): up this long after he is at his seat (s); if the page never says they are over, the room goes on after `most`. */

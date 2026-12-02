@@ -38,6 +38,8 @@ export class Night2Room {
   private openedAt = -1;
   /** Outrider's way round the fire: 0 getting up, 1 to the far side, 2 to Rook's side, 3 there. */
   private leg = 0;
+  /** The tick the boy was last tapped (he looks at Rook a moment), or -99. */
+  private boyAt = -99;
   /** The tick he first stood in the gateway with the bar off, or -1. */
   private outAt = -1;
   private done = false;
@@ -103,6 +105,7 @@ export class Night2Room {
     this.since = 0;
     this.picsAt = this.quietAt = this.openedAt = this.outAt = -1;
     this.leg = 0;
+    this.boyAt = -99;
     this.later = [];
     this.done = false;
     this.endClock();
@@ -221,6 +224,8 @@ export class Night2Room {
       const seat = this.tile(N.seat.at), stand = this.tile(N.seat.stand);
       if (near(to, seat, 1) && !who) return void this.walk(ROOK_ID, stand);
     }
+    // The boy: he looks round at him, and says nothing.
+    if (who?.id === ID.boy) this.boyAt = g.tick;
     if (who) return void this.walk(ROOK_ID, this.besideOpen(who.pos, this.player(ROOK_ID).pos));
     g.command(ROOK_ID, { action });
   }
@@ -311,10 +316,13 @@ export class Night2Room {
     this.stop = null;
   }
 
-  /** Everyone faces the fire; at his seat so does he; Outrider at his side faces him, and with the bar off looks to the gate. */
+  /** Everyone faces the fire (the boy, the lamp hand); at his seat so does he; Outrider at his side faces him, and with the bar off looks to the gate. */
   private looks() {
     const fire = this.tile(NIGHT2.fire), rook = this.player(ROOK_ID).pos, c = this.game.board.center;
-    const out = NIGHT2.people.filter((p) => p.key !== "outrider" || this.leg === 0).map((p) => ({ id: ID[p.key]!, x: fire.x, y: fire.y }));
+    const out = NIGHT2.people.filter((p) => p.key !== "boy" && (p.key !== "outrider" || this.leg === 0)).map((p) => ({ id: ID[p.key]!, x: fire.x, y: fire.y }));
+    // The boy watches the lamp hand play; tapped, he looks round at Rook for a moment.
+    const lamp = this.player(ID.lamp!).pos, tapped = this.secs(this.game.tick - this.boyAt) < NIGHT2.boy.lookSec;
+    out.push(tapped ? { id: ID.boy!, x: rook.x, y: rook.y } : { id: ID.boy!, x: lamp.x, y: lamp.y });
     if (this.leg === 3) out.push(this.stage === "out" ? { id: ID.outrider!, x: c.x + 0.5, y: c.y + NIGHT2.gate.row } : { id: ID.outrider!, x: rook.x, y: rook.y });
     if (this.stage !== "in" && this.stage !== "out") out.push({ id: ROOK_ID, x: fire.x, y: fire.y });
     return out;
