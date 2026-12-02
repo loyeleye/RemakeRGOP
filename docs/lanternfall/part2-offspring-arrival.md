@@ -66,6 +66,10 @@ asked of the cutscene thread; the others exist.
      lamp!"
    - Rook: "No! Give that here!"
 
+**2-3b, Solenne arrives: see `part2-solenne-entrance-mocks.md`.** Ladi asked at 5:20 AM for several mock
+versions to be prototyped side by side. Five are in that file; the version below became its Mock 1, and the file
+wins where they differ (the lantern under her cloak, the crew's lane, the boy's ending, nothing through the wall).
+
 **2-3b, Solenne arrives: THE OTHER MONSTER** (third version, 5:30 AM, all [D] until Ladi judges it)
 
 Ladi, 2 Dec 5:15 AM [L]: "Overall, the emotion is wrong. You have the whole scene explaining, like she is the cop
