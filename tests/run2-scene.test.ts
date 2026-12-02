@@ -206,7 +206,7 @@ describe("Run 2, the walk in", () => {
 });
 
 describe("Run 2, its ending on the board", () => {
-  it("after the cheer: over the wall, the blows, the lantern thrown, the cart smashed, she walks in and they hide, and done; in that order, in under about 30 seconds", () => {
+  it("after the cheer: over the wall, the blows, the lantern thrown, the cart smashed, she walks in and they hide, and done; in that order, with its fifteen lines", () => {
     const { room, lines, msgs, link } = toFull(4);
     const g = room.state.game, said = lines.length;
     const beats: string[] = [], stills: string[] = [], stillAt: Record<string, string> = {};
@@ -266,8 +266,12 @@ describe("Run 2, its ending on the board", () => {
     expect(firstHit).toBeLessThan(smashAt);
     expect(seenHer).toBeLessThan(smashAt);
     expect(smashAt).toBeLessThan(shoveAt);
-    // No words in it, and nothing he was told to do was done.
-    expect(lines.length).toBe(said);
+    // Its lines, the story thread's drafts, each once and in the sheet's order; his two thoughts are thoughts. Nothing he was told to do was done.
+    const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.grab, ...T.her];
+    expect(sheet.length).toBe(15);
+    expect(lines.slice(said).map((l) => l.text)).toEqual(sheet.map((l) => l.text));
+    expect(lines.slice(said).every((l) => l.draft)).toBe(true);
+    expect(lines.slice(said).filter((l) => l.thought).map((l) => l.text)).toEqual(["I lit that fire for them.", "It has not seen me yet."]);
     // Where everyone ends: run 3's own starts, the crew behind the east carts, the lantern where runs 3 and 4 have it.
     const R = run3Starts(), y = room.state.yard!.state, who = (key: string) => rel(g.players.find((p) => p.id === room.state.ids[key])!.pos);
     expect(rel(g.players[0]!.pos)).toEqual([...R.rook]);
@@ -281,7 +285,8 @@ describe("Run 2, its ending on the board", () => {
     expect(near).toBeGreaterThan(OFFSPRING.lanternDark);
     // Its length: the scene's own ticks and the three stills.
     const secs = sceneTicks * 0.6 + panelSeconds("run2-over") + panelSeconds("run2-hip") + panelSeconds("run2-dark");
-    expect(secs).toBeLessThan(31);
+    // The action is about 30 seconds; the fifteen lines hold it while each is read.
+    expect(secs).toBeLessThan(31 + 15 * 6);
     expect(secs).toBeGreaterThan(15);
   });
 

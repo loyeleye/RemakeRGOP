@@ -260,6 +260,11 @@ export class Run2Room {
       if (E.scene) {
         if (cheered) this.yard ??= new YardEnding(g, this.beatMs, ID);
         this.yard?.tick();
+        // Its lines (drafts): Rook's thoughts are unvoiced bubbles.
+        for (const l of this.yard?.said.splice(0) ?? []) {
+          if (l.who === "Rook") this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.thought ? { thought: true as const } : voiced("Rook", l.text) ? {} : { quiet: true }), draft: true });
+          else this.say({ who: l.who, text: l.text });
+        }
         if (this.yard?.panel) (this.panels = { id: this.yard.panel, n: ++this.panelsN, ticks: 0 }), (this.yard.panel = null);
         if (this.yard?.done) (e.done = true), this.endClock();
         return;

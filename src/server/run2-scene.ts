@@ -11,7 +11,7 @@ import { OFFSPRING } from "../engine/offspring.js";
 import type { PanelsId } from "../engine/panels.js";
 import type { StoryLine } from "../engine/protocol.js";
 import { RUN2 } from "../engine/run2.js";
-import { run3Starts, type Run2SceneView, type YardBeat } from "../engine/run2-scene.js";
+import { run3Starts, type Run2SceneView, type YardBeat, type YardLine } from "../engine/run2-scene.js";
 
 const ROOK_ID = 1;
 /** Solenne and the boy, past the crew's ids. Nobody has told him the boy's name: his tag is the crew's "The boy". */
@@ -176,6 +176,10 @@ export class YardEnding {
   private boy: Walker | null = null;
   /** The crew's runs to their hiding places: each one's spots still to reach. */
   private runs = new Map<number, [number, number][]>();
+  /** Lines still to say, one at a time (RUN2.end.yard.lines); ticks the one up has left; and those to say now (the room takes them). */
+  private talk: YardLine[] = [];
+  private talkLeft = 0;
+  said: YardLine[] = [];
   /** A still to put up now (the room takes it and clears this). */
   panel: PanelsId | null = null;
   done = false;
@@ -186,7 +190,15 @@ export class YardEnding {
     private game: Game,
     private beatMs: number,
     private ids: Ids,
-  ) {}
+  ) {
+    // Before it shows: what the fire was for.
+    this.lines("lure");
+  }
+
+  private lines(key: keyof (typeof RUN2)["end"]["yard"]["lines"]) {
+    const Y = RUN2.end.yard;
+    if (Y.talk) this.talk.push(...Y.lines[key]);
+  }
 
   // ------------------------------------------------------------------ helpers
 
@@ -226,6 +238,14 @@ export class YardEnding {
 
   tick() {
     if (this.done) return;
+    // A line is being read: the scene holds (people already walking keep walking), then the next line, then on.
+    if (this.talkLeft > 0 && --this.talkLeft > 0) return void this.people();
+    const line = this.talk.shift();
+    if (line) {
+      this.said.push(line);
+      this.talkLeft = Math.ceil(Math.max(2000, line.text.length * 60) / this.beatMs) + 1;
+      return void this.people();
+    }
     const Y = RUN2.end.yard, g = this.game, vt = g.tick + 1, since = this.k - this.at, R3 = run3Starts();
     switch (this.beat) {
       case "over": {
@@ -243,6 +263,7 @@ export class YardEnding {
           delete this.it!.leap;
           // Still yard 15, as it lands.
           this.panel = "run2-over";
+          this.lines("seen");
           this.next("strike");
         }
         break;
@@ -252,7 +273,7 @@ export class YardEnding {
         // Its eye goes to the dark corner: its back is to the brazier, and to them.
         const turned = this.turn(rad(S.turnTo));
         const there = S.who.every((key, i) => this.on(this.ids[key]!, S.spots[i]!));
-        if (this.m.strike === undefined && turned && (there || since >= this.T(S.bySec))) this.m.strike = this.k;
+        if (this.m.strike === undefined && turned && (there || since >= this.T(S.bySec))) (this.m.strike = this.k), this.lines("round");
         if (this.m.strike !== undefined) {
           const j = this.k - this.m.strike, ev = this.T(S.everySec);
           if (j % ev === 0 && j / ev < S.hits) {
@@ -260,7 +281,7 @@ export class YardEnding {
             const dx = S.at[0] - it.x, dy = S.at[1] - it.y, d = Math.hypot(dx, dy) || 1, r = S.reach;
             this.hits.push({ tick: vt, x: it.x + (dx / d) * r, y: it.y + (dy / d) * r + ((this.hits.length % 3) - 1) * 0.8, by: this.ids[S.who[this.hits.length % S.who.length]!] });
           }
-          if (j >= (S.hits - 1) * ev + this.T(S.afterSec)) this.next("lantern");
+          if (j >= (S.hits - 1) * ev + this.T(S.afterSec)) this.lines("fail"), this.next("lantern");
         }
         break;
       }
@@ -268,7 +289,7 @@ export class YardEnding {
         const N = Y.lantern, out = this.ids.outrider!;
         if (this.m.take === undefined) {
           // Outrider at his side takes it from his hip.
-          if ((this.on(out, N.hip) && this.on(ROOK_ID, Y.rook)) || since >= this.T(N.bySec)) (this.m.take = this.k), (this.lantern = { by: out });
+          if ((this.on(out, N.hip) && this.on(ROOK_ID, Y.rook)) || since >= this.T(N.bySec)) (this.m.take = this.k), (this.lantern = { by: out }), this.lines("grab");
           break;
         }
         const j = this.k - this.m.take, held = this.T(N.heldSec), fl = this.T(N.throwSec);
@@ -318,6 +339,7 @@ export class YardEnding {
         // The crew run east across the yard in front of her, and hide behind the east carts.
         if (this.m.run === undefined && since >= this.T(H.runAfterSec)) {
           this.m.run = this.k;
+          this.lines("her");
           for (const side of [H.north, H.south])
             side.who.forEach((key, i) => {
               const id = this.ids[key]!, here = this.player(id).pos.x - g.board.center.x;

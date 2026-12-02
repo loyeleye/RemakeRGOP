@@ -95,6 +95,43 @@ export const RUN2_YARD = {
   sounds: 1,
   /** 0: Solenne and the boy have no name tag while the ending plays (the story thread, 1 Dec: nobody has said her name yet, and one tag without the other would look like a fault). 1: both show. */
   tags: 0,
+  /**
+   * What is said while it happens (the story thread's docs/lanternfall/part2-offspring-arrival.md, 2 Dec, on Ladi's note that
+   * the arrival needs explaining): every line its DRAFT. The scene holds while each is read, one at a time; people already
+   * walking keep walking. `talk` 0: the scene plays wordless, as it did. `thought`: Rook's, an unvoiced bubble.
+   */
+  talk: 1,
+  lines: {
+    /** Before it shows: the fire was the lure. */
+    lure: [
+      { who: "Outrider", text: "Who lights a fire that size to keep warm, friend? You light it to bring one of them down." },
+      { who: "Rook", text: "One of what?" },
+      { who: "Outrider", text: "It eats every light it finds and keeps the lot. Tonight it eats ours, and while its face is in the fire we open its back." },
+      { who: "Rook", text: "I lit that fire for them.", thought: true },
+    ],
+    /** After yard 15, as it lands. */
+    seen: [
+      { who: "The lamp hand", text: "That's an offspring, that is. They said big, they never said, look at the size of it." },
+      { who: "Rook", text: "Get the boy away from it!" },
+      { who: "Rook", text: "It has not seen me yet.", thought: true },
+    ],
+    /** As the three reach its back. */
+    round: [{ who: "Outrider", text: "Round the back of it, lads, now, while it's feeding!" }],
+    /** After the blows that do nothing. */
+    fail: [
+      { who: "The cook", text: "I hit it. I hit it and it never even..." },
+      { who: "The lantern man", text: "The hook's in. It's in, and it won't come, it's like pulling on a hill." },
+      { who: "Outrider", text: "Harder, then, lads. Is it made of stone? It is not." },
+      { who: "The lamp hand", text: "It's had the fire. Outrider, it's had all the, it's looking at us." },
+    ],
+    /** As Outrider takes the lantern from his hip. */
+    grab: [
+      { who: "Outrider", text: "Give it something else! Anything that shines, that lamp, give me that lamp!" },
+      { who: "Rook", text: "No! Give that here!" },
+    ],
+    /** As she walks in and the crew run. */
+    her: [{ who: "The gate one", text: "It's her. She's found us, she's, go, go!" }],
+  } as Record<"lure" | "seen" | "round" | "fail" | "grab" | "her", YardLine[]>,
   /** How long the page's own marks last (seconds): the spark of a blow, the striker's swing (his push clip, where his figure has one), the dust as the cart goes. */
   fx: { hitSec: 0.45, swingSec: 0.5, dustSec: 1.1 },
 };
@@ -110,6 +147,13 @@ export const BOARD_NOTE = { moved: [{ plan: [1, -13], now: [1, -12] }, { plan: [
 
 /** Where the scene's people are when run 3 starts (run 3's own places: the scene ends on these, whatever the plan's spots say). */
 export const run3Starts = () => ({ rook: OFFSPRING.rook, solenne: OFFSPRING.solenne, boy: OFFSPRING.fen, it: OFFSPRING.start, lantern: OFFSPRING.after.lantern });
+
+/** A line of the ending: who says it, and whether it is Rook's thought. All drafts. */
+export interface YardLine {
+  who: string;
+  text: string;
+  thought?: true;
+}
 
 export type YardBeat = "cheer" | "over" | "strike" | "lantern" | "chase" | "solenne" | "hold" | "done";
 

@@ -5,6 +5,7 @@
 
 import { NIGHT2 } from "../engine/night2.js";
 import { CAMP, CREW } from "../engine/camp.js";
+import { RUN2 } from "../engine/run2.js";
 import { RUN1 } from "../engine/run1.js";
 import { PANELS, type PanelSet, type PanelsId } from "../engine/panels.js";
 
@@ -74,6 +75,16 @@ export const WIDE = { on: 1, fade: 0.35, gap: 1.7 };
 export function wideSlot(who: string, text: string): string | null {
   if (!WIDE.on) return null;
   if (who === "Outrider" && text === RUN1.end.lines[1]) return "p2-wide-eat-v1";
+  // The offspring's arrival (run 2's ending on its board): the cutscene thread's seven strips, at the lines the story thread gave them
+  // (docs/lanternfall/part2-offspring-arrival.md, 2 Dec). D, the calm eye, has no line of its own and rides Outrider's "Harder, then".
+  const Y = RUN2.end.yard.lines, is = (l: { who: string; text: string } | undefined) => !!l && l.who === who && l.text === text;
+  if (Y.lure.slice(0, 3).some(is)) return "p2-arrival-a-v1";
+  if (Y.seen.slice(0, 2).some(is)) return "p2-arrival-b-v1";
+  if (is(Y.fail[1])) return "p2-arrival-c-v1";
+  if (is(Y.fail[2])) return "p2-arrival-d-v1";
+  if (is(Y.fail[3])) return "p2-arrival-e-v1";
+  if (is(Y.grab[0])) return "p2-arrival-f-v1";
+  if (is(Y.grab[1])) return "p2-arrival-g-v1";
   // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his line and Rook's thought (Ladi, 2 Dec).
   if (CAMP.says.lantern!.first.some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
   if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";
