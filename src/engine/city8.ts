@@ -9,8 +9,8 @@ import { CITY, CITY_PLACE, type CityDials, type XY } from "./city.js";
 export const RUN8 = {
   shrine: CITY.shrine,
   title: "The lamp line",
-  /** The glass is the night. */
-  glass: 300,
+  /** The glass is the night. 260, with the lamp's need 2, relight 2 and burn 200: the gameplay thread's numbers from its bots (1 Dec; the design's 300, 3, 3 and 100 never had six lit at once). */
+  glass: 260,
   /**
    * A lamp on the line: a small brazier on a post. `need` lights banked into it and it holds; then it burns `burn`
    * ticks, and over its last `gutter` its flame shrinks and its ring of light pulls in (to `low` of `pool` at the very
@@ -18,7 +18,7 @@ export const RUN8 = {
    * build's pick): a light this near the post goes into it. `enough`: lamps lit when the glass runs out, or the night is
    * lost. `all` (the build's pick, 1): with every lamp lit the run is won at once, at the last lamp; 0, it lasts the glass.
    */
-  lamp: { need: 3, burn: 100, gutter: 25, pool: 3.5, low: 0.35, bank: 2.5, relight: 3, enough: 4, all: 1 },
+  lamp: { need: 2, burn: 200, gutter: 25, pool: 3.5, low: 0.35, bank: 2.5, relight: 2, enough: 4, all: 1 },
   /** A shop's doorway opens with light in it once its lamp holds (the build's pick; 0: the doors stay shut). */
   door: { pool: 1.5 },
   /** A loose light's own pool. */

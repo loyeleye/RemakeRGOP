@@ -43,6 +43,8 @@ function dials<T>(set: Record<string, number>, fn: () => T): T {
 }
 /** A street with nobody after him and nothing in the dark: the lamps' own rules alone. */
 const QUIET = { "thief.max": 0, "shades.count": 0 };
+/** The lamp's rules are tested at fixed numbers (the design's first ones), so tuning the dials does not move these tests. */
+const LAMP3 = { "lamp.need": 3, "lamp.relight": 3, "lamp.burn": 100, glass: 300 };
 /** The street tile beside a lamp's post. */
 function beside(r: Run8Room, i: number): Pt {
   const b = r.state.game.board, l = r.state.lamps[i]!.at;
@@ -110,7 +112,7 @@ describe("Part 2, run 8, the lamp line", () => {
   });
 
   it("a lamp: a light near its post goes in, three and it holds, its shop's doorway lit; the light is back at its spot after the pause", () =>
-    dials(QUIET, () => {
+    dials({ ...QUIET, ...LAMP3 }, () => {
       const r = room(5), g = r.state.game, L = RUN8.lamp, lamp = () => r.cityView().run8!.lamps[0]!;
       const w = bank(r, 0);
       expect(lamp()).toMatchObject({ banks: 1, need: 3, lit: false, r: 0, fed: g.tick });
@@ -138,7 +140,7 @@ describe("Part 2, run 8, the lamp line", () => {
     }));
 
   it("it burns down, gutters over its last stretch (its ring pulls in), one light fills it again; left, it goes out and wants its lights again", () =>
-    dials({ ...QUIET, "lamp.relight": 2 }, () => {
+    dials({ ...QUIET, ...LAMP3, "lamp.relight": 2 }, () => {
       const r = room(6), L = RUN8.lamp, lamp = () => r.cityView().run8!.lamps[1]!;
       for (let i = 0; i < 3; i++) bank(r, 1);
       run(r, () => lamp().left === L.gutter, 200);
@@ -264,7 +266,7 @@ describe("Part 2, run 8, the lamp line", () => {
     }));
 
   it("covered, nobody takes anything: thieves pass him by all night, never more than two on the street", () =>
-    dials({ "shades.count": 0, "thief.everyMin": 2, "thief.everyMax": 4, "thief.see": 0 }, () => {
+    dials({ ...LAMP3, "shades.count": 0, "thief.everyMin": 2, "thief.everyMax": 4, "thief.see": 0 }, () => {
       const r = room(12), me = r.state.game.players[0]!;
       r.turnKey();
       r.debug("thief");
@@ -394,7 +396,7 @@ describe("Part 2, run 8, the lamp line", () => {
     }));
 
   it("won, every lamp lit (end.line 1): at once, at the last lamp; he goes to his place, Zohra's door is lit, her draft line once with the draft mark and no voice, and the picture holds", () =>
-    dials({ ...QUIET, "end.line": 1 }, () => {
+    dials({ ...QUIET, ...LAMP3, "end.line": 1 }, () => {
       const r = room(16), E = RUN8.end;
       for (let i = 0; i < 5; i++) r.debug("lamp");
       expect(r.state.lit).toBe(5);
