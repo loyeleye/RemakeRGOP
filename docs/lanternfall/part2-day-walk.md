@@ -57,6 +57,11 @@ broad daylight and dark shapes lying still about its foot. Two things to tap, on
 - The tower. Rook, thought: "That is a great deal of fire for nobody." [D] (It answers his thought on walking into
   the yard, "That is a great deal of fire for six people." Nobody says what the tower is.)
 Fen comes and stands beside him and looks at the thread of light too. Solenne has not stopped.
+**The picture (3 Dec, 11:18 AM):** dw-rise-v1, drawn by the cutscene thread on Ladi's yes in the build thread; on
+the stills site as "Rise", file in `/mnt/project-files/sogni/lanternfall/production/story/part2/dayw/`. My check
+[D]: it fits the beat. The tower stands alone and near with a great fire and smoke, dark mounds lie still round
+its foot, the thread of light is thin and far with a small walled shape at its foot and no city detail, and the
+depths are rightly not in it (they lie behind this view). Ladi has not judged it that I know of.
 
 **3. The road again (short, about 15 seconds).** From the rise on, Fen no longer walks behind her. He walks beside
 Rook, matching his steps, saying nothing. Nobody remarks on it. (The small thaw before camp 2, where he speaks. If
