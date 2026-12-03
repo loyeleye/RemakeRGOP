@@ -141,6 +141,18 @@ and could be taken for smoke rising from it, so in the still it should stand on 
 wreck. And the yard's smoke and the funnel must not be confused: the smoke is grey, low and drifting; the
 funnel is black, upright and joined to the cloud.
 
+## Picture check on the first drawing (3 Dec, 3:00 AM) [D; Ladi has not judged any of them]
+Pictures by the cutscene thread, in `/mnt/project-files/sogni/lanternfall/production/story/part2/road/stills/`
+(road-s1-v1 to road-s4-v1), on the stills site as cards Road 1 to Road 4.
+
+| Picture | What it shows | Against the scene |
+|---|---|---|
+| All four | Rook with empty hands or hands in his pockets | Misses the bible's carries: the lodestone staff low in his right hand, blue wrap under his hand, and his left fist closed on the shard. Fix asked on all four |
+| road-s1-v1 | Side-on, night. Her, the boy and Rook walking right, close and large in the frame. On the left horizon a small red ruin with two one-eyed offspring standing over it | Redo asked. The walkers are not small against the land. The offspring stand several times taller than the whole yard, which does not match the one he has just fought inside it, and they read as near. The side-on view itself is fine and better than my "seen from behind": left is behind them, right is ahead. The boy looking back reads |
+| road-s2-v1 | From behind, grey day. Her, the boy and Rook shoulder to shoulder at a stone fire ring, hulks either side, cart, bedroll, boots, lantern, a coat on the grass | Redo asked. Three abreast and standing still reads as a family at a graveside, which is a thaw the story has not earned on day 1, and she has stopped where she should walk through. Wanted: a line going away from us, Rook nearest, the boy several paces on, her furthest and past the ring, still walking; the coat in Rook's path with his head down to it; grass growing inside the ring |
+| road-s3-v1 | A grass bank running away up-right between black water, a sunk hulk, her and the boy walking on, Rook stopped and turned left toward a tall black funnel on the horizon, a low grey smoke cloud beside it | Kept, and the best of the four. The funnel is bigger than "small in the frame", which serves Ladi's wish that it be known again. It stands to the left of their way more than behind it; with S1 this gives one rule for the set, left is behind and right is ahead |
+| road-s4-v1 | The milestone with a small plate, the boy's finger on it, Rook beside him looking down, her walking away up the road; ruined walls, a stone bowl, a stream with a footbridge on the right | Kept. Reads at once. The mark on the plate is a ring with a dot, a placeholder: no mark for the order has been designed that I know of. Maps to confirm the stream is on the correct side for run 5's board |
+
 ## The map shot [L idea]
 Ladi: "Maybe a shot of them looking at the map we create as well to show how much distance they've covered?"
 The trouble is who holds it. Rook cannot own a map, because not knowing where he is is why he follows her [L].
