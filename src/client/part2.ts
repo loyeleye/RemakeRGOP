@@ -273,7 +273,7 @@ export const HELD2: Record<string, Held> = {
     stills: [
       // Yard 15, 17 and 18 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). D6 (run 2 already ends on the cheer), yard 14 and 16 go to the map;
       // den E2 is retired.
-      { slot: "part2-yard-15-v1", hold: 3 },
+      { slot: "part2-yard-15-v4", hold: 3 },
       { slot: "part2-yard-17-v1", hold: 2.5 },
       { slot: "part2-yard-18-v2", hold: 3.5 },
     ],

@@ -108,9 +108,10 @@ export const RUN2_YARD = {
      * for him (`speed`), as far as the edge of her light, `edge` tiles from her; she stands, `last` steps short. It tears itself
      * round her along that edge, to `side` (1 clockwise on the map, by the north), a lurch and a stall by turns (`arc`, radians
      * a tick). Then her last steps, it goes at `back` to where run 3 starts it, and `upAfter` ticks later the boy has his hood up
-     * again; `rest` ticks more and run 3 begins.
+     * again; `rest` ticks more and run 3 begins. `close` 1: the closing picture (panels.ts "run2-close") before it; 0 while its
+     * redraw is awaited (Ladi sent yard-close v2 back, 2 Dec: three arms, and the boy not himself).
      */
-    after: { path: [[-5, 4], [3, 4], [7, 1]] as Spot[], fenFrom: [10, 1] as Spot, trail: 5, trailSpeed: 1, hoodNear: 6.5, tell: 2, speed: 2.5, edge: 2.6, last: 2, side: 1, arc: [0.5, 0.1, 0.45, 0.05, 0.4], back: 1.5, upAfter: 1, rest: 2, hoodSpan: 14 },
+    after: { path: [[-5, 4], [3, 4], [7, 1]] as Spot[], fenFrom: [10, 1] as Spot, trail: 5, trailSpeed: 1, hoodNear: 6.5, tell: 2, speed: 2.5, edge: 2.6, last: 2, side: 1, arc: [0.5, 0.1, 0.45, 0.05, 0.4], back: 1.5, upAfter: 1, rest: 2, hoodSpan: 14, close: 0 },
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
     five: { near: 10, ahead: 3, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
     /** 1, The walk: her light full; it charges at `speed` and halts `stop` tiles from her; it slides back `lead` steps ahead of her to the gap, then out over the wall to `out` in `outSec`; it comes back over the wall in `backSec`. */
@@ -177,7 +178,7 @@ export const RUN2_YARD = {
     round: [{ who: "Outrider", text: "Round the back of it, lads, now, while it's feeding." }],
     /** After the blows that do nothing. */
     fail: [
-      { who: "The cook", text: "I hit it. I hit it and it never even..." },
+      { who: "The gate one", text: "I hit it. I hit it and it never even..." },
       { who: "The lantern man", text: "The hook's in. Pull, will you, it won't come." },
       { who: "Outrider", text: "Harder, then, lads. Is it made of stone? It is not." },
     ],
@@ -237,6 +238,8 @@ export interface Run2SceneView {
     hits?: { tick: number; x: number; y: number; by?: number }[];
     /** Lumi's lantern: in somebody's hand (their id), in the air, or lying where it came down. It is dark throughout. */
     lantern?: { by?: number; fly?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; up: number }; at?: { x: number; y: number } };
+    /** Its face is in the fire and it is drinking it: from when it reaches the brazier until the fire is gone, the crew's blows included. */
+    drink?: true;
     /** The tick the brazier's fire was gone: it has eaten it. */
     fed?: number;
     /** The tick the west cart in the gap was smashed. */

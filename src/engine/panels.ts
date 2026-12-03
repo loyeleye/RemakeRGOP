@@ -76,7 +76,7 @@ export const PANELS = {
     square: true,
     panels: [
       {
-        slot: "part2-yard-15-v1",
+        slot: "part2-yard-15-v4",
         get hold() {
           return RUN2_YARD.stills.over;
         },

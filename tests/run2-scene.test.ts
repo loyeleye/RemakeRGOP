@@ -122,7 +122,7 @@ describe("Run 2's scenes on its board: the spots against the plan and the board"
   });
 
   it("the three stills are the ones the card had, each a set of its own with no line", () => {
-    expect(PANELS["run2-over"].panels.map((p) => p.slot)).toEqual(["part2-yard-15-v1"]);
+    expect(PANELS["run2-over"].panels.map((p) => p.slot)).toEqual(["part2-yard-15-v4"]);
     expect(PANELS["run2-hip"].panels.map((p) => p.slot)).toEqual(["part2-yard-17-v1"]);
     expect(PANELS["run2-dark"].panels.map((p) => p.slot)).toEqual(["part2-yard-18-v2"]);
     for (const id of ["run2-over", "run2-hip", "run2-dark"] as const) expect(PANELS[id].panels.some((p) => "line" in p)).toBe(false);
@@ -262,6 +262,9 @@ describe("Run 2, its ending on the board", () => {
         const vw = room.storyView(), s = vw.run2!.scene!.end!;
         if (vw.panels && stills.at(-1) !== vw.panels.id) stills.push(vw.panels.id);
         if (vw.panels?.id === "run2-hip" && saidAtHip < 0) saidAtHip = lines.length - said;
+        // It drinks the fire through the crew's blows, and not once the fire is gone.
+        if (s.beat === "strike") expect(s.drink).toBe(true);
+        if (s.fed !== undefined || s.beat === "over") expect(s.drink).toBeUndefined();
         // The over-the-wall picture shows while it is still past the wall, before it jumps.
         if (vw.panels?.id === "run2-over") expect(s.it!.leap).toBeUndefined(), expect(rel(s.it!)).toEqual(Y.over.path[0]);
         if (s.boy && lit.at(-1) !== (s.boy.lit !== false)) lit.push(s.boy.lit !== false);
@@ -300,7 +303,8 @@ describe("Run 2, its ending on the board", () => {
       const props = room.storyView().run2!.scene!.end!.props ?? [];
       expect(props.map((q) => [q.kind, q.broken])).toEqual(v === 2 ? [["pot", true], ["wheel", true]] : []);
       // The walk has two more pictures after it: the boy's hood on the wagon's hook as she nears the wagons, and the closing one before run 3.
-      expect(stills.slice(-2)).toEqual(v === 1 ? ["run2-hood", "run2-close"] : [stills.at(-2), "run2-her"]);
+      expect(stills.at(-1)).toBe(v === 1 ? "run2-hood" : "run2-her");
+      expect(stills).not.toContain("run2-close");
       expect(stills.filter((x) => x === "run2-her").length).toBe(1);
       expect(stills).toContain("run2-rook");
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.
@@ -397,7 +401,7 @@ describe("Run 2, its ending on the board", () => {
       expect((g.tick - at0) * 0.6).toBeLessThan(RUN2.end.cheerSec + 1.3);
       // Everyone stops where they are.
       expect(g.players.map((p) => ({ ...p.pos }))).toEqual(where);
-      expect(HELD2["2-3"]!.pictures.map((p) => p.slot)).toEqual(["part2-yard-15-v1", "part2-yard-17-v1", "part2-yard-18-v2"]);
+      expect(HELD2["2-3"]!.pictures.map((p) => p.slot)).toEqual(["part2-yard-15-v4", "part2-yard-17-v1", "part2-yard-18-v2"]);
     });
     // On, the card has none of the three left (the page goes straight on to the next piece).
     expect(HELD2["2-3"]!.pictures).toEqual([]);

@@ -630,7 +630,7 @@ export class YardEnding {
     if (S.up < 0) S.up = b;
     if (b === S.up + A.upAfter) this.boyLit = false;
     // The closing picture, and on.
-    if (b === S.up + A.upAfter + 1) this.show("run2-close");
+    if (b === S.up + A.upAfter + 1 && A.close) this.show("run2-close");
     if (b >= S.up + A.upAfter + A.rest) (this.herLight = -1), (this.ent.done = true);
   }
 
@@ -683,6 +683,12 @@ export class YardEnding {
   private walking() {
     return !!RUN2.end.yard.gate.on && !!this.her?.in && this.ent.e > 1 && this.ent.back < 0;
   }
+  /** At the brazier with its face in the fire: the rest of the "feed" beat once it is there, and all of the crew's blows. */
+  private drinking() {
+    const it = this.it, F = RUN2.end.yard.feed;
+    if (!it) return false;
+    return this.beat === "strike" || (this.beat === "feed" && Math.hypot(F.at[0] - it.x, F.at[1] - it.y) < 1e-6);
+  }
   /** The eye is on her (or, for his hood, on the boy): her walk, and in The walk all that follows it. */
   private eyed() {
     return this.walking() || (RUN2.end.yard.gate.on === 1 && this.ent.back >= 0 && !this.ent.done);
@@ -713,6 +719,7 @@ export class YardEnding {
       tick: this.game.tick,
       beat: this.beat,
       ...(Y.tags > 0 ? {} : { untagged: this.names().map((n) => n.id) }),
+      ...(this.drinking() ? { drink: true as const } : {}),
       ...(this.gone.length ? { gone: this.gone } : {}),
       ...(this.pose ? { pose: this.pose } : {}),
       ...(this.furrows.length ? { furrows: this.furrows.map((f) => this.b(f)) } : {}),

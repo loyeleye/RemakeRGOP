@@ -13,7 +13,7 @@ import type { Run2SceneView } from "../engine/run2-scene.js";
 import { dressed } from "./camp-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { furrowMesh, LEFT, propPair } from "./run2-left.js";
-import { playFightSound } from "./offspring-sfx.js";
+import { fightDrink, playFightSound } from "./offspring-sfx.js";
 import type { Camera } from "./view3d.js";
 import { applyP2 } from "./wayside-debug.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
@@ -138,6 +138,7 @@ export class Run2SceneFx {
     if (RUN2.end.yard.sounds) playFightSound("");
   }
 
+  private drank = false;
   private sound(n: string) {
     if (RUN2.end.yard.sounds) playFightSound(n);
   }
@@ -155,7 +156,7 @@ export class Run2SceneFx {
         run: 3,
         part: "play",
         tick: s.tick,
-        it: { x: s.it.x, y: s.it.y, face: s.it.face, after: null, inside: 0, held: false, wound: 0, ...(s.it.leap ? { leap: s.it.leap } : {}) },
+        it: { x: s.it.x, y: s.it.y, face: s.it.face, after: s.drink ? ("brazier" as const) : null, ...(s.drink ? { eating: true as const } : {}), inside: 0, held: false, wound: 0, ...(s.it.leap ? { leap: s.it.leap } : {}) },
         her: {
           x: her ? lerp(her.px, her.x) : K.away,
           y: her ? lerp(her.py, her.y) : K.away,
@@ -177,6 +178,8 @@ export class Run2SceneFx {
         down: 0,
         pulling: 0,
       };
+      // Its drink loop, for as long as its face is in the fire (the fight's own sound).
+      if (RUN2.end.yard.sounds && !!s.drink !== this.drank) fightDrink((this.drank = !!s.drink));
       this.off.herSoft = s.her?.fig ? K.her.soft : 0;
       this.off.step({ f, t: o.t, time, half: o.half, rook: null });
       // The entrance prototypes: dropped and curled, or lying flat (squashed toward the ground, eased).
@@ -292,6 +295,7 @@ export class Run2SceneFx {
   }
 
   dispose() {
+    if (this.drank) fightDrink((this.drank = false));
     // The cart whole again, for the next time the run is played on the same yard.
     if (this.whole) this.whole.visible = true;
     this.smashed?.removeFromParent();
