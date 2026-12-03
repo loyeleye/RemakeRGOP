@@ -238,7 +238,7 @@ export class Run2SceneFx {
     const hf = s.her?.fig ? s.her : null;
     this.fig.root.visible = !!hf;
     if (hf) {
-      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), ["hood", "leap", "blast", "corner"].forEach((n) => (new Image().src = `story/p2-ending-${n}.webp`));
+      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), ["hood", "leap", "corner", "corner-rays"].forEach((n) => (new Image().src = `story/p2-ending-${n}.webp`));
       const dx = hf.x - hf.px, dy = hf.y - hf.py, turn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * K.her.turn;
       if (dx || dy) this.figYaw = turn(this.figYaw, Math.atan2(dx, dy));
       this.fig.root.position.set(wx(lerp(hf.px, hf.x)), 0, wz(lerp(hf.py, hf.y)));

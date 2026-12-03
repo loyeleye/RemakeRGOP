@@ -17,6 +17,8 @@ export interface Panel {
   ph: string;
   /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled, or a draft with `draft` set (its mark shows). */
   line?: { who: string; text: string; draft?: true };
+  /** A living still: a light layer (story/<layer>.webp, the picture's own size) that pulses and turns a few degrees about `at` (a fraction of the picture), once every `sec`. */
+  live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number };
 }
 export interface PanelSet {
   fade: number;
@@ -264,13 +266,13 @@ export const PANELS = {
     ],
   },
   // The walk's ending (the cutscene thread's draft cards for the story thread's third staging, 3 Dec; wide strips): the boy running
-  // bareheaded with his hood left on the hook and its hands on the wall; it over him at the wagon; her bar of light; and the last
-  // picture before run 3, her between him and it.
+  // bareheaded, his hood back on his jacket; it over him at the wagon; and the last picture before run 3, her between him and it.
+  // Her bar of light has no picture (Ladi, 3 Dec: the blast doesn't need a still): it plays on the map.
   "run2-hood": {
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    panels: [{ slot: "p2-ending-hood", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "His hood left on the wagon's hook; its hands on the wall." }],
+    panels: [{ slot: "p2-ending-hood", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "His hood torn back off his head; its hands on the wall." }],
   },
   "run2-leap": {
     get fade() {
@@ -278,17 +280,12 @@ export const PANELS = {
     },
     panels: [{ slot: "p2-ending-leap", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "It looms over him at the wagon." }],
   },
-  "run2-blast": {
-    get fade() {
-      return RUN2_YARD.stills.fade;
-    },
-    panels: [{ slot: "p2-ending-blast", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "Her bar of light throws it into the far wall." }],
-  },
   "run2-close": {
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    panels: [{ slot: "p2-ending-corner", hold: 2.5, ph: "She stands between the boy and it." }],
+    // A living still (the cutscene thread, 3 Dec): her rays pulse about her palm, one 3 s loop, as Yard 20's do.
+    panels: [{ slot: "p2-ending-corner", hold: 3, ph: "She stands between the boy and it.", live: { layer: "p2-ending-corner-rays", at: [1071 / 1536, 306 / 512], sec: 3, low: 0.7, deg: 2 } }],
   },
   "run2-walk": {
     get fade() {

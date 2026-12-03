@@ -620,7 +620,7 @@ export class YardEnding {
       // It stands over him. Her head turns, the first time tonight; then her bare hand is out and a bar of her light crosses the yard.
       it.face = Math.atan2(R3.boy[1] - it.y, R3.boy[0] - it.x);
       if (b >= S.land + A.turn) this.herLook = [it.x, it.y];
-      if (b >= S.land + A.loom) (S.blast = b), (this.herLight = OFFSPRING.her.full), (this.shove = vt), (this.bar = { from: [her.x, her.y], to: [it.x, it.y], tick: vt }), this.show("run2-blast");
+      if (b >= S.land + A.loom) (S.blast = b), (this.herLight = OFFSPRING.her.full), (this.shove = vt), (this.bar = { from: [her.x, her.y], to: [it.x, it.y], tick: vt });
       return;
     }
     const h = b - S.blast;

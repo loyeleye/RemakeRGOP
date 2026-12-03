@@ -110,7 +110,7 @@ export const RUN2_YARD = {
      * `corner` in `jumpSec`, between him and Rook, and he backs into the wagon. `turn` ticks after it lands her head turns; at
      * `loom` her bar of light (`barSec` on the page) throws it to `knock`, by the north wall, over `knockTicks`, where it lies
      * `daze` ticks. She runs `path` at `run` tiles a tick to her run 3 spot; it comes back at `back` to its own; `rest` ticks more
-     * and run 3 begins, his hood still off. `close` 1: the closing picture (panels.ts "run2-close") before it. The hood, leap and blast cards each hold `cardSec`.
+     * and run 3 begins, his hood still off. `close` 1: the closing picture (panels.ts "run2-close") before it. The hood and leap cards each hold `cardSec`.
      */
     after: { wallAt: [14.5, 0] as Spot, hoodAfter: 2, fenRun: [9, 1] as Spot, tell: 2, jumpSec: 1.2, corner: [7, 1] as Spot, turn: 1, loom: 2, barSec: 1, knock: [5, -6.5] as Spot, knockTicks: 2, daze: 3, path: [[-5, 4], [3, 4], [7, 1]] as Spot[], run: 2, back: 1, rest: 2, hoodSpan: 20, close: 1, cardSec: 1.6 },
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */

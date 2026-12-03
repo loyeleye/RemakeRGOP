@@ -7,7 +7,7 @@ import { NIGHT2 } from "../engine/night2.js";
 import { CAMP, CREW } from "../engine/camp.js";
 import { RUN2 } from "../engine/run2.js";
 import { RUN1 } from "../engine/run1.js";
-import { PANELS, type PanelSet, type PanelsId } from "../engine/panels.js";
+import { PANELS, type Panel, type PanelSet, type PanelsId } from "../engine/panels.js";
 
 let shownN = -1;
 const seen = new Set<PanelsId>();
@@ -32,6 +32,23 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     const img = new Image();
     img.onload = () => ((c.style.backgroundImage = `url(story/${q.slot}.webp)`), c.classList.add("real"));
     img.src = `story/${q.slot}.webp`;
+    const live = (q as Panel).live;
+    if (live) {
+      // A living still: its light layer over it, pulsing and turning about its source (found under the picture's cover crop).
+      const g = document.createElement("div");
+      g.className = "live";
+      g.style.setProperty("--live-sec", `${live.sec}s`);
+      g.style.setProperty("--live-low", `${live.low}`);
+      g.style.setProperty("--live-deg", `${live.deg}deg`);
+      const ray = new Image();
+      ray.onload = () => {
+        const w = band.clientWidth, h = band.clientHeight, k = Math.max(w / ray.naturalWidth, h / ray.naturalHeight);
+        g.style.transformOrigin = `${w / 2 + (live.at[0] - 0.5) * ray.naturalWidth * k}px ${h / 2 + (live.at[1] - 0.5) * ray.naturalHeight * k}px`;
+        (g.style.backgroundImage = `url(story/${live.layer}.webp)`), g.classList.add("real");
+      };
+      ray.src = `story/${live.layer}.webp`;
+      c.append(g);
+    }
     band.append(c);
     return c;
   });

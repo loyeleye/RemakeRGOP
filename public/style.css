@@ -594,6 +594,9 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #panels .pic .ph { color: #f3e6d0c0; font-style: normal; font-size: clamp(14px, 2.6vh, 22px); text-align: center; padding: 0 24px; }
 #panels .pic .ph small { font-size: 11px; color: #ffffff70; }
 #panels .pic.real .ph { display: none; }
+/* A living still on a panel: the light layer pulses and turns about its source (live-rays, as Part 2's yard 20). */
+#panels .pic .live { position: absolute; inset: 0; background-size: cover; background-position: center; mix-blend-mode: screen; opacity: 0; }
+#panels .pic .live.real { animation: live-rays var(--live-sec, 3s) ease-in-out infinite; }
 #panels .cap { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: min(92vw, 640px); display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 10px; background: #0b0a10d0; color: #f6eee0; font-size: 15px; opacity: 0; transition: opacity 0.2s; }
 #panels .cap.on { opacity: 1; }
 #panels .cap img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
