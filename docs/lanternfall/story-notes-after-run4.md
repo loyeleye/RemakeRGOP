@@ -368,3 +368,7 @@ collar ("The one deciding which.") is a refusal; she should never be the one who
 checked: "And she's Solenne, she won't tell you that, she didn't tell me either, I just heard it."
 Tags [D]: hers reads "Her" until camp 2, then "Solenne"; Fen's changes from "The boy" in the same scene.
 If Ladi agrees: write it into camp 2 with the skill's checks, record it in the bible (Solenne, Fen), tell the build.
+**11:30 PM, Ladi:** "I think camp 2 makes sense to do it there but what do you think? is it too forced or does it
+help move the story along?" My answer: it helps if it grows out of the moment (Fen gives his name, Rook gives his,
+she says nothing, Fen fills the silence). Written into `part2-after-run4-beats.md`, camp 2, with the checks. The
+wording is still my draft. Her tag is "???" until then (Ladi's choice with the build, which replaces my "Her").
