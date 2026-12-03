@@ -61,3 +61,6 @@ the ruling wins.
     carried past a later Ladi ruling (the bill on the wall, "Mister.", "Is there a way back up?").
 26. No repeated line shapes or phrases across scenes ("You use the "I counted" line a lot", 30 Nov). Every new
     speaker needs a voice sheet before any line.
+27. Rook is a father and must sound like one around children. No distant or measuring speech about a child who
+    is right there ("One of them is no taller than the boy" was "weird writing"; "one of them looks like a
+    child" is the plain way, 3 Dec). The same goes for any stiff, written-sounding line of his.

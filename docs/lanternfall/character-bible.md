@@ -46,8 +46,13 @@ wins, then the story bible, and this file gets fixed.
 - Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
 - Never says: Hesta's name or how he fell before Arc 1 Part 3 beat 7 (if asked, "I fell.") [A]; a joke about his
   own situation; blame on Solenne for Hush's killings [L]; the trailing fragment that turns a thought ("And me.").
+- With and about children [L, 3 Dec 6:29 AM]: he is the father of a nine-year-old and it shows. He speaks
+  plainly and directly, and never talks about a child who is standing there as if the child were a thing to
+  measure by ("no taller than the boy" was thrown out for this). "Distant speech sounds like someone who
+  doesn't know how to talk to kids."
 - Model: none assigned.
-- Real lines: "It was my daughter's." [L, FINAL]. Thoughts [Bible, approved]: "Five of them, and the boy makes six."
+- Real lines: "It was my daughter's." [L, FINAL]. On the unlamped path [L wording, 3 Dec]: "One of them looks
+  like a child." Thoughts [Bible, approved]: "Five of them, and the boy makes six."
   / "I'll eat, and I'll watch their hands while I do." / "He weighed that like a man who means to sell it." / "Not
   without the kid." Before run 3 [A, 2 Dec 9:05 PM]: "It still has not looked at me. The boy is behind her."
   Arc 1 Part 3 [Bible]: "You left me." / "You'll do it again." Credits [L]: "You can call me

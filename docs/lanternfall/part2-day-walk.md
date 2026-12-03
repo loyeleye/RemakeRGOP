@@ -249,7 +249,12 @@ back at Rook until the player moves. Then he walks beside him to the fork. The c
 ### Lines (second wording, after the checks below)
 1. Solenne: "If you want to get killed on your own, Salvage, that's your problem." [L wording; "Salvage" is mine]
    She says it to Rook while looking at the boy.
-2. Rook: "One of them is no taller than the boy."
+2. Rook: "One of them looks like a child." [L wording, 3 Dec 6:29 AM] Said low, to her.
+   Replaces my "One of them is no taller than the boy." Ladi: "That just seems like weird writing especially
+   when he's right there. Just say "one of them looks like a child" or something. His distant speech sounds like
+   someone who doesn't know how to talk to kids. Which doesn't fit him since he has his own 9 year old daughter."
+   Ladi is right, and the new line also orders the reveal better: he says what it looks like, and her line 3
+   tells him what it was.
 3. Solenne: "Every one of them was a person until the light was taken out."
 4. Rook: "It goes cold when one of their shadows reaches me."
 5. Solenne: "It is feeling for a way in, and you have no light to keep it out."
