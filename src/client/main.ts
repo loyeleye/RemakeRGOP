@@ -1432,7 +1432,15 @@ function waysideOffspring(w: NonNullable<NonNullable<RoomView["story"]>["wayside
   const v = w.v5;
   if (v?.torn && v.torn.tick !== waysideTorn) (waysideTorn = v.torn.tick), playFightSound("tear");
   if (v?.bolt !== undefined && v.bolt !== waysideBolt) (waysideBolt = v.bolt), playFightSound("bolt");
-  if (v?.eye !== undefined && v.eye !== waysideEye) (waysideEye = v.eye), playFightSound("her-hold");
+  if (v?.eye !== undefined && v.eye !== waysideEye) {
+    waysideEye = v.eye;
+    playFightSound("her-hold");
+    // Its gaze caught him: at once, run 4's catch sound, a flash and a jolt of the board (Ladi, 3 Dec: "some immediate feedback that it hits you").
+    if (v.caught) {
+      playFightSound("catch");
+      for (const [el, cls] of [[$("flash"), "hit"], [$("board"), "jolt"]] as const) (el.classList.remove("go", cls), void el.offsetWidth, el.classList.add(cls));
+    }
+  }
   // Its eye on him: the turn, then the gaze (run 4's sounds).
   const st = v?.stare ? (v.stare.gaze !== undefined ? "gaze" : "turn") : "";
   if (st !== waysideStare) (waysideStare = st), st && playFightSound(st === "gaze" ? "gaze" : "eye-turn");

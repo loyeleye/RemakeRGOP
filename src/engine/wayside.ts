@@ -172,9 +172,10 @@ export const RUN6 = {
    * Open, it comes for him; covered, the nearest food: a loose lit light, or the fire for `flare` ticks after a bank, or
    * while the fire is `big` banks or more (her pull makes it so), with `draw` tiles taken off the fire's distance then;
    * no food, the brightest person, her in the hide. It turns on the spot before it moves: `turn` degrees a tick, moving
-   * only once it is within `moveArc` of its way (run 4's numbers, OFFSPRING.it).
+   * only once it is within `moveArc` of its way (run 4's numbers, OFFSPRING.it). `slow` and `speed` were 0.6 and 1.5 until
+   * Ladi, 3 Dec 11:46 AM: "the offspring should walk faster".
    */
-  offspring: { heard: 2, size: 5, slow: 0.6, speed: 1.5, reach: 0.8, reachBrazier: 2.5, eatLoose: 3, eatBanked: 6, flare: 10, full: 10, big: 4, draw: 6, turn: 45, moveArc: 35 },
+  offspring: { heard: 2, size: 5, slow: 0.9, speed: 1.8, reach: 0.8, reachBrazier: 2.5, eatLoose: 3, eatBanked: 6, flare: 10, full: 10, big: 4, draw: 6, turn: 45, moveArc: 35 },
   /**
    * v5, her warning and the hide (the story thread with Ladi, 1 Dec 11:58 and 11:59 AM; the build's numbers). Every round,
    * retries too, at tick `turnAt` on the calm board she stops and turns to face the exit it will use, `face` ticks (the
@@ -206,7 +207,9 @@ export const RUN6 = {
    */
   // Ladi, 2 Dec, 11:51 PM PT: "3 hits isn't a lot ... make it 5 hits and it leaps after every 2 hits on its back": after every
   // `leapEvery`th tear short of the last it leaps (its own leap, the tell first), whether or not he covers the shard.
-  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 2 },
+  // Ladi, 3 Dec, 11:48 AM PT: "You can beat run 6 too easily by covering and uncovering the shard right under the offspring":
+  // a tear whips it round to face him (so he has to get behind it again), and no strike lands for `again` ticks after one.
+  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 2, again: 6 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after

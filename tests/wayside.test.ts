@@ -351,10 +351,13 @@ describe("Part 2, run 6, the second wayside fire", () => {
       me.pos = me.prev = { x: Math.round(it.x - Math.cos(it.face) * back), y: Math.round(it.y - Math.sin(it.face) * back) };
     };
     for (let k = 1; k <= RUN6.strike.tears; k++) {
+      for (let i = 0; i < RUN6.strike.again; i++) r.onTick();
       for (let i = 0; i < 60 && r.state.it!.eat < 0; i++) r.onTick();
       behind();
       r.turnKey();
       expect(r.state.v5.tears, `tear ${k}`).toBe(k);
+      // Torn, it faces him.
+      if (k < RUN6.strike.tears) expect(Math.abs(Math.atan2(Math.sin(Math.atan2(me.pos.y - r.state.it!.y, me.pos.x - r.state.it!.x) - r.state.it!.face), Math.cos(Math.atan2(me.pos.y - r.state.it!.y, me.pos.x - r.state.it!.x) - r.state.it!.face)))).toBeLessThan(0.01);
       // Once each opening.
       r.connect(() => {}).message(JSON.stringify({ t: "fight", hit: true }));
       expect(r.state.v5.tears).toBe(k);
@@ -363,6 +366,11 @@ describe("Part 2, run 6, the second wayside fire", () => {
         const at = { x: r.state.it!.x, y: r.state.it!.y };
         r.onTick();
         expect([r.state.it!.x, r.state.it!.y]).toEqual([at.x, at.y]);
+        r.turnKey();
+        // Covering and uncovering again at once, even from behind it, lands nothing (Ladi, 3 Dec): it has whipped round, and it is too soon.
+        behind();
+        r.turnKey();
+        expect(r.state.v5.tears, `no second tear at once after ${k}`).toBe(k);
         r.turnKey();
         // After every second tear it leaps, covered or not (Ladi, 2 Dec).
         if (k % RUN6.strike.leapEvery === 0) {

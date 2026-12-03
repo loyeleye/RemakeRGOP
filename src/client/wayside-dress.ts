@@ -110,6 +110,9 @@ export function duskify(mat: THREE.Material) {
 /** Run 6's offspring: a move of more than this many tiles in one tick is not a walk, so it is shown where it is. */
 const IT_SNAP = 4;
 
+/** Run 6, the catch: the gaze's cone flares and burns out over `sec` seconds; its colour, its opacity at the start, how much harder than a full look the lens bends, and its glow. */
+const CONE_HIT = { sec: 0.9, color: "#fff6d8", opacity: 0.85, bend: 2.2, glow: 1.6 };
+
 export class WaysideFx {
   readonly all = new THREE.Group();
   private mat: THREE.ShaderMaterial;
@@ -261,6 +264,9 @@ export class WaysideFx {
     this.tear.material.opacity = 1 - k;
   }
 
+  private hitEye = -1;
+  private hitAt = 0;
+
   /**
    * Its eye: exactly where the catch can land (server stare(): within `cone` of its face from its centre, and no more than
    * `r` past its edge, so under its body too; Ladi, 1 Dec 2:25 PM, "shade that area with the distortion"). A pale cone on
@@ -268,7 +274,19 @@ export class WaysideFx {
    * bending more the longer it looks.
    */
   private stepCone(o: { w: Wayside; half: { w: number; h: number }; t: number; time: number }) {
-    const S = o.w.v5?.stare, f = o.w.it;
+    const S = o.w.v5?.stare, f = o.w.it, v = o.w.v5;
+    // The catch: the cone it was looking down flares white where it stands and burns out (CONE_HIT.sec), the lens bent hard.
+    if (v?.eye !== undefined && v.caught && this.cone) {
+      if (this.hitEye !== v.eye) (this.hitEye = v.eye), (this.hitAt = o.time);
+      const k = 1 - Math.min(1, (o.time - this.hitAt) / CONE_HIT.sec), mat = this.cone.mesh.material as THREE.MeshBasicMaterial, lm = this.cone.lens.material as THREE.MeshPhysicalMaterial;
+      this.cone.mesh.visible = this.cone.lens.visible = k > 0;
+      mat.color.set(CONE_HIT.color);
+      mat.opacity = CONE_HIT.opacity * k;
+      lm.normalScale.setScalar(FIGHT_LOOK.warp.strength * CONE_HIT.bend * k);
+      lm.emissiveIntensity = CONE_HIT.glow * k;
+      return;
+    }
+    if (v?.eye === undefined) this.hitEye = -1;
     if (!S || !f) {
       if (this.cone) this.cone.mesh.visible = this.cone.lens.visible = false;
       return;

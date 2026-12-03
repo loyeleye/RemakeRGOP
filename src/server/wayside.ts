@@ -243,7 +243,7 @@ function wrap(a: number) {
   return a;
 }
 /** Her line as her sweep starts: Ladi's own (1 Dec, via the gameplay thread). A caption; her voice to come. */
-const RUN6_SWEEP_LINE = "Dim, watch that shard and keep the fire fed.";
+const RUN6_SWEEP_LINE = "Salvage, watch that shard and keep the fire fed.";
 /** Run 6, v5's round, tick by tick (-1: not yet). */
 interface V5 {
   /** She stopped and faced its exit. */
@@ -1398,6 +1398,8 @@ export class WaysideRoom {
     if (this.run !== 6 || !it || !this.shard || v.struck || v.bolt >= 0 || v.eye >= 0 || v.leap) return 0;
     const me = this.rook().pos, d = Math.hypot(me.x - it.x, me.y - it.y), off = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face);
     if (d > K.near + RUN6.offspring.size / 2) return 0;
+    // Just torn: nothing lands again yet.
+    if (v.torn && this.game.tick - v.torn.tick < K.again) return 1;
     return Math.abs(off) < (K.behind * Math.PI) / 180 ? 1 : 2;
   }
 
@@ -1415,6 +1417,8 @@ export class WaysideRoom {
     v.torn = { tick: g.tick, x: it.x - Math.cos(it.face) * back, y: it.y - Math.sin(it.face) * back };
     it.eat = -1;
     it.after = "rook";
+    // Torn, it whips round on him: he is in front of it now, and has to get behind it again.
+    if (v.tears < K.tears) it.face = Math.atan2(this.rook().pos.y - it.y, this.rook().pos.x - it.x);
     if (v.tears >= K.tears) v.bolt = g.tick;
     // Every second tear short of the last: it leaps (its tell first), shard out or not.
     else if (RUN6.leap.on && K.leapEvery > 0 && v.tears % K.leapEvery === 0) (v.gather = g.tick + RUN6.leap.tell), (v.forced = true);
@@ -1725,7 +1729,7 @@ export class WaysideRoom {
               ...(this.ring() ? { ring: this.ring() as 1 | 2 } : {}),
               ...(v.torn ? { torn: { ...v.torn } } : {}),
               ...(v.bolt >= 0 ? { bolt: v.bolt } : {}),
-              ...(v.eye >= 0 ? { eye: v.eye } : {}),
+              ...(v.eye >= 0 ? { eye: v.eye, ...(v.caught ? { caught: true as const } : {}) } : {}),
               ...(v.look > 0 || v.gaze > 0 ? { stare: { left: v.look, of: RUN6.eye.ticks, cone: RUN6.eye.cone, r: RUN6.eye.range + RUN6.eye.slack, ...(v.look === 0 ? { gaze: v.gaze, hold: RUN6.eye.hold } : {}) } } : {}),
               ...(v.gather >= 0 ? { gather: { go: v.gather, of: RUN6.leap.tell } } : {}),
               ...(v.leap ? { leap: v.leap } : {}),
