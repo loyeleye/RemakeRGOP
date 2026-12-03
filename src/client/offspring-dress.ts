@@ -55,6 +55,8 @@ export const FIGHT_LOOK = {
   /** The hunt: its eye turning reflective (the colour it goes, and its glint), and light flung out of the wound (how high it arcs, seconds in the air). */
   mirror: "#e8f6ff",
   fling: { up: 2.2, sec: 0.55, color: "#ffd58a" },
+  /** Run 4's hand-off: the shard in the air, its colour, size and the height of a hand. */
+  toss: { color: "#dfeaff", size: 0.5, hand: 0.9 },
   /**
    * The dark (run 4, OFFSPRING.dark): each pool's light (colour, strength, how high it hangs), the
    * disc on the ground at the pool's edge, and the shudder of Rook's own light on each knock: how
@@ -253,6 +255,7 @@ export class OffspringFx {
   private eye = new THREE.Group();
   private ball: THREE.Mesh;
   private glint: THREE.Sprite;
+  private tossMote: THREE.Sprite | null = null;
   private flungMotes = new Map<number, { s: THREE.Sprite; from: { x: number; y: number }; to: { x: number; y: number }; at: number }>();
   private glow: Glow;
   private backSkin: THREE.Mesh;
@@ -545,6 +548,13 @@ export class OffspringFx {
     this.glint.scale.setScalar(S * (0.5 + 0.9 * turned));
     if (this.model) this.stepModel(f, o, dt, moving, up, turned);
     if (this.model && f.after) this.model.root.visible = false;
+    // Run 4's hand-off: the shard in the air from her hand to his, a pale mote on a low arc.
+    if (f.toss) {
+      const q = f.toss, k = Math.max(0, Math.min(1, (f.tick - q.t0 + t) / Math.max(1, q.ticks)));
+      if (!this.tossMote) (this.tossMote = this.glow(L.toss.color, L.toss.size, 1)), this.all.add(this.tossMote);
+      this.tossMote.visible = true;
+      this.tossMote.position.set(wx(q.from.x + (q.to.x - q.from.x) * k), L.toss.hand + Math.sin(Math.PI * k) * q.up, wz(q.from.y + (q.to.y - q.from.y) * k));
+    } else if (this.tossMote) this.tossMote.visible = false;
     // Light flung out of the wound: a mote arcing from its back to where the light fell.
     for (const q of f.flung ?? []) {
       if (this.flungMotes.has(q.id) && this.flungMotes.get(q.id)!.to.x === q.to.x && this.flungMotes.get(q.id)!.to.y === q.to.y) continue;

@@ -165,6 +165,25 @@ export const OFFSPRING = {
   knockdown: { on: 1, aside: 2, down: 3, near: 0.3 },
   /** Run 4. */
   shard: {
+    /**
+     * Run 4's hand-off, after the Handoff picture: the shard on the map from her to him, `ticks` in the air and `up` tiles high at the
+     * top; then his fist closing (a picture); then her lines over the map. The first two are the story thread's drafts (captions only);
+     * the last is ruled by Ladi and voiced. If they play long, the second goes first.
+     */
+    toss: {
+      ticks: 2,
+      up: 1.2,
+      say: [
+        "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you.",
+        "Keep it covered until you are behind it.",
+        "Run with that and I'll know where you are.",
+      ],
+      /** How many of `say` are drafts, from the first. */
+      drafts: 2,
+      /** Each line stays up this long before the next: `lineSec` and `perChar` a letter (seconds). */
+      lineSec: 1.2,
+      perChar: 0.045,
+    },
     /** A hidden shard takes this many ticks to dim to nothing. */
     dim: 3,
     /** Each tick it is uncovered during her hold takes this many more ticks off the hold (0: struck by the gameplay thread, 27 Nov). */

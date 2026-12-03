@@ -26,15 +26,19 @@ export interface PanelSet {
 }
 
 export const PANELS = {
-  /** Run 4, as round 1's hold starts: her throw, the shard in the air, his fist closing on it. Her line ruled by Ladi. */
+  /**
+   * Run 4, as round 1's hold starts (Ladi, 2 Dec, 4:33 PM PT: "Keep original Handoff (The shard, thrown) and Throw 3 as comic strips in
+   * the middle of the action as well as showing the toss on the map. Then have Solenne explain it."). The Handoff square first; then
+   * the toss on the map; then his fist closing, with no line; then her lines over the map (OFFSPRING.shard.toss).
+   */
+  "shard-handoff": {
+    fade: 0.2,
+    square: true,
+    panels: [{ slot: "p2-handoff-v3", hold: 1.4, ph: "The shard, thrown." }],
+  },
   "shard-throw": {
     fade: 0.2,
-    panels: [
-      { slot: "p2-panel-throw-1", hold: 1.2, ph: "Solenne throws him the shard." },
-      { slot: "p2-panel-throw-2", hold: 1.2, ph: "The shard in the air between them." },
-      // Held for her line (2.5 s spoken).
-      { slot: "p2-panel-throw-3", hold: 2.8, ph: "His fist closes on it.", line: { who: "Solenne", text: "Run with that and I'll know where you are." } },
-    ],
+    panels: [{ slot: "p2-panel-throw-3", hold: 1.2, ph: "His fist closes on it." }],
   },
   /**
    * Run 6, the first round only, after she has turned to the exit, gloved and taken Fen: her gloved hand on his
@@ -259,12 +263,12 @@ export const PANELS = {
       },
     ],
   },
-  // The last picture after The walk, before run 3: her between the boy and it (the cutscene thread's yard-close v2, a wide strip).
+  // The last picture after The walk, before run 3: her between the boy and it (the cutscene thread's yard-close v4, a wide strip).
   "run2-close": {
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    panels: [{ slot: "p2-yard-close-v2", hold: 2.5, ph: "She stands between the boy and it." }],
+    panels: [{ slot: "p2-yard-close-v4", hold: 2.5, ph: "She stands between the boy and it." }],
   },
   // The boy's hood caught on the wagon's hook (run 3's own hood-slip picture, reused as it is), in the ending after The walk.
   "run2-hood": {

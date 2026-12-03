@@ -303,8 +303,7 @@ describe("Run 2, its ending on the board", () => {
       const props = room.storyView().run2!.scene!.end!.props ?? [];
       expect(props.map((q) => [q.kind, q.broken])).toEqual(v === 2 ? [["pot", true], ["wheel", true]] : []);
       // The walk has two more pictures after it: the boy's hood on the wagon's hook as she nears the wagons, and the closing one before run 3.
-      expect(stills.at(-1)).toBe(v === 1 ? "run2-hood" : "run2-her");
-      expect(stills).not.toContain("run2-close");
+      expect(stills.slice(-2)).toEqual(v === 1 ? ["run2-hood", "run2-close"] : [stills.at(-2), "run2-her"]);
       expect(stills.filter((x) => x === "run2-her").length).toBe(1);
       expect(stills).toContain("run2-rook");
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.

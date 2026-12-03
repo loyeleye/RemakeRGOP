@@ -225,6 +225,8 @@ export interface StoryView {
     bolt?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; away: number };
     /** The kill: from which tick, for how many, its light tearing out of it and it coming apart (OFFSPRING.death). */
     dying?: { t0: number; ticks: number };
+    /** Run 4's hand-off: the shard in the air from her to him (board tiles), from tick `t0` for `ticks`, `up` tiles high at the top. */
+    toss?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; up: number };
     flung?: { id: number; from: { x: number; y: number }; to: { x: number; y: number }; tick: number }[];
     teach?: { hint?: "show" | "strike" | "pull" | "cover" | "lure" | "loose" | "far" | "home" | "eye"; /** Run 4 again after a loss: the short hints. */ retry?: boolean; stand?: { x: number; y: number } };
   };

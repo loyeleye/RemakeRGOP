@@ -40,16 +40,21 @@ function opened(start: 3 | 4 = 3) {
   return p;
 }
 
+// Run 4's hand-off: her three lines a tick apart here, so the teaching that waits for them is not held up (the game gives each its reading time).
+OFFSPRING.shard.toss.lineSec = 0;
+OFFSPRING.shard.toss.perChar = 0;
+
 describe("story panels: run 4's shard throw", () => {
   it("round 1's hold starts with the panels up and play waiting; it goes on when the client says they are done, or by itself after panelTicks", () => {
     for (const answer of [true, false]) {
       let s = 7;
       const room = new FightRoom({ every: () => () => {} }, () => (s = (s * 48271) % 2147483647), 4);
       let up: { id: string; n: number } | undefined;
-      const conn = room.connect((m: ServerMsg) => m.t === "room" && (up = m.room.story?.panels));
+      const said: StoryLine[] = [];
+      const conn = room.connect((m: ServerMsg) => (m.t === "room" && (up = m.room.story?.panels), m.t === "say" && said.push(...m.lines)));
       conn.message(JSON.stringify({ t: "hello", name: "Rook" }));
       for (let i = 0; i < 40 && !up; i++) room.onTick();
-      expect(up?.id).toBe("shard-throw");
+      expect(up?.id).toBe("shard-handoff");
       // Up from the round's start (her flare is round 1's hold), over the countdown; then play waits.
       for (let i = 0; i < 20 && room.state.phase === "countdown"; i++) room.onTick();
       const t0 = room.state.game.tick;
@@ -62,12 +67,25 @@ describe("story panels: run 4's shard throw", () => {
         room.onTick();
       } else {
         // Two waited already; the rest, and on the next it goes on by itself.
-        for (let i = 2; i < panelTicks("shard-throw"); i++) room.onTick();
+        for (let i = 2; i < panelTicks("shard-handoff"); i++) room.onTick();
         expect(room.state.game.tick).toBe(t0);
         room.onTick();
         expect(up, "by itself").toBeUndefined();
       }
       expect(room.state.game.tick).toBe(t0 + 1);
+      // Then the shard is in the air on the map, his fist closes in a picture, and her three lines come one at a time: two drafts, then the ruled one.
+      const T = OFFSPRING.shard.toss;
+      expect(room.storyView().fight!.toss).toBeDefined();
+      let fist = false;
+      for (let i = 0; i < 80 && said.filter((l) => T.say.includes(l.text)).length < T.say.length; i++) {
+        room.onTick();
+        if (up?.id === "shard-throw") (fist = true), expect(room.storyView().fight!.toss).toBeUndefined(), conn.message(JSON.stringify({ t: "panels", done: up.n }));
+      }
+      const hers = said.filter((l) => T.say.includes(l.text));
+      expect(fist).toBe(true);
+      expect(hers.map((l) => l.text)).toEqual(T.say);
+      expect(hers.map((l) => !!l.draft)).toEqual([true, true, false]);
+      expect(hers.map((l) => !!l.quiet)).toEqual([true, true, false]);
     }
   });
 });
