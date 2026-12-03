@@ -207,10 +207,11 @@ The crew [L leaves it open: "if we want to place them"]: my view is to leave the
 the gate before this, runs 3 and 4 have no crew on the board, and bringing them back for one pan means removing
 them again a second later.
 
-**Rook's thought before run 3 (8:35 PM) [L ask; wording D].** Ladi's placeholder: "Should I try to help them?"
+**Rook's thought before run 3 (8:35 PM) [L ask; wording A].** Ladi's placeholder: "Should I try to help them?"
 - Gathered: his thoughts are unvoiced, whole plain sentences that end on a fact, and so far every one is a
   statement ("Not without the kid.", "I lit that fire for them.", "It has not seen me yet."). He does not yet know
   the thing cannot see him [L]. She says nothing to him in run 3 [L], so this thought is all the player is handed.
+- **AGREED [A], Ladi, 2 Dec 9:05 PM: "I like your suggestion lets use that one".**
 - My pick: **"It still has not looked at me. The boy is behind her."** The first sentence carries on his earlier
   thought and tells the player the one thing run 3 turns on, that he is free to move. The second is his reason,
   and it is about the boy and not about her, which keeps him undecided on her.
