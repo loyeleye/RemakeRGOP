@@ -13,7 +13,7 @@ let shownN = -1;
 const seen = new Set<PanelsId>();
 
 /** Each view: put the room's panels up if they are new. `done` tells the room they are over (or were seen before). */
-export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; speak: (who: string, text: string) => void; face: (who: string) => string | null }) {
+export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; speak: (who: string, text: string) => void; face: (who: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
   if (!p || p.n === shownN) return;
   shownN = p.n;
   if (seen.has(p.id)) return o.done(p.n, true);
@@ -68,7 +68,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
       cap.classList.toggle("on", !!line);
       if (line) {
         const face = o.face(line.who);
-        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${line.who}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
+        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${(o.name ?? ((w: string) => w))(line.who)}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
         o.speak(line.who, line.text);
       }
     }, (i === 0 ? 0 : t) * 1000);

@@ -195,6 +195,20 @@ export const THEMES: Record<string, Theme> = {
       wall: "rampart" as const,
     };
   },
+  // The day walk between runs 5 and 6: the wayside's earth under a cloud lid, morning to dusk (stand-in lighting until the maps thread's).
+  get "daywalk-1"() {
+    const base = THEMES["tidepool-steps"]!;
+    return { ...base, name: "The road by day", floor: "kite-fell", grass: "#8f8672", soil: "#8c8474", rock: "#7c766c", sky: { ...base.sky, zenith: "#8a93a0", sky: "#b4bac0", haze: "#d8d6cc", below: "#8a8c90" }, fog: "#c4c4bc", clouds: "#e4e2da", hemi: ["#eef0f0", "#8a8272", 1.0] as [string, string, number], sun: ["#fff4e0", 1.7] as [string, number], exposure: 0.9, particles: null, dressed: true, decorate() {} };
+  },
+  get "daywalk-2"() {
+    return { ...THEMES["daywalk-1"]!, sun: ["#fffaf0", 2.0] as [string, number], exposure: 0.95 };
+  },
+  get "daywalk-3"() {
+    return { ...THEMES["daywalk-1"]!, hemi: ["#f0e6d8", "#8a7e6a", 0.95] as [string, string, number], sun: ["#ffe2b8", 1.7] as [string, number] };
+  },
+  get "daywalk-4"() {
+    return { ...THEMES["daywalk-1"]!, name: "The road at dusk", sky: { ...THEMES["daywalk-1"]!.sky, zenith: "#2a3358", sky: "#6c6488", haze: "#e0a070", below: "#3a3450" }, fog: "#8a7080", clouds: "#d8a888", hemi: ["#e8c8b0", "#5a4a3a", 0.7] as [string, string, number], sun: ["#ffb070", 1.1] as [string, number], exposure: 0.8 };
+  },
   // The culvert (Part 2, run 6): the same road's earth and the next day's late light; its embankment, wall and blocks as low walls.
   get culvert() {
     return { ...THEMES.wayside!, name: "The culvert" };

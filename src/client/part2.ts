@@ -69,6 +69,11 @@ export const PART2: Piece[] = [
   // Section 2 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "5e", name: "Camp 1", kind: "card", card: { heading: "Camp 1", summary: "Over the food Rook says the first three lines of the creed alone and leaves \"No light goes out alone.\" unsaid. Solenne turns and looks at the fire for the first time, and says nothing. The boy looks from one to the other.", ruled: "A draft Ladi approved (\"Your plan works\"). No pictures yet." } },
   // Run 6 (server/wayside.ts): the gameplay thread's brief (1 Dec) on the maps thread's culvert, the fight's offspring. Every number is a placeholder dial (?p2=, and the debug menu).
+  // The day walk between runs 5 and 6 (Ladi's yes, 3 Dec): four stretches with a cut between them.
+  { id: "dw1", name: "The day walk: morning", kind: "walk", daywalk: 1 },
+  { id: "dw2", name: "The day walk: the rise", kind: "walk", daywalk: 2 },
+  { id: "dw3", name: "The day walk: the hamlet", kind: "walk", daywalk: 3 },
+  { id: "dw4", name: "The day walk: dusk", kind: "walk", daywalk: 4 },
   { id: "6", name: "Run 6, the second wayside fire", kind: "run", wayside: 6 },
   // Section 3 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "6e", name: "Camp 2", kind: "card", card: { heading: "Camp 2", summary: "Fen tries the creed: \"The sun gave light, and the light owes us. The bright were born to carry it. The rest carry the bright ones about when they're tired. What the dark asks for, we give with our hands open, so it can see we've got nothing.\" He stops where Rook stopped and waits; nobody finishes it. Rook thinks: \"Lumi would have corrected every word.\" Fen: \"I'm Fen, by the way, in case you were wondering, which you weren't, I can tell.\" Solenne is silent, one step nearer the fire.", ruled: "A draft Ladi approved (\"The draft looks alright\"). No pictures yet; not voiced yet." } },

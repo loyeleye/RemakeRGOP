@@ -4,6 +4,7 @@
 // The room pauses while they show and goes on when the client says they are done, or after `panelTicks` at most.
 // The cutscene thread draws the frames (story/<slot>.webp); until each is in, a card says what it shows.
 
+import { DAYWALK } from "./daywalk.js";
 import { TICK_MS } from "./game.js";
 import { RUN1 } from "./run1.js";
 import { RUN2_YARD } from "./run2-scene.js";
@@ -30,6 +31,34 @@ export interface PanelSet {
 }
 
 export const PANELS = {
+  /**
+   * The day walk between runs 5 and 6 (engine/daywalk.ts). The rise's far view has no picture yet (its card says what it shows).
+   * The sign scene's eight strips are the cutscene thread's (production/story/part2/dayw, 2 Dec), placed by the story thread's
+   * table and the gameplay thread's timing; Ladi has not judged the pictures or their places.
+   */
+  "dw-rise": { fade: 0.3, whole: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot." }] },
+  "dw-sign": {
+    fade: 0.25,
+    whole: true,
+    panels: [
+      { slot: "dw-sign-boots", hold: 1.6, ph: "His boots on the path, frost on the leather; one long arm of shadow lies up to the toe cap." },
+      { slot: "dw-sign-path", hold: 4, ph: "The board on its leaning post. Beyond it the path runs into the dark between two wrecks, and shapes stand there, one no taller than a child.", line: { who: "The sign", text: DAYWALK.sign.words } },
+    ],
+  },
+  "dw-sign-boy": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-boy", hold: 1.6, ph: "The boy's face under his hood, out of breath, looking up at Rook." }] },
+  "dw-sign-stepback": { fade: 0.25, whole: true, panels: [{ slot: "dw-sign-stepback", hold: 2.5, ph: "Seen from among the shapes: they lean away, arms up. Small between them, Rook and the boy at the sign, and her walking up behind." }] },
+  "dw-sign-l1": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-herboy", hold: 4.4, ph: "Her hood in profile, tilted down toward the boy.", line: DAYWALK.sign.lines[0]! }] },
+  "dw-sign-l23": {
+    fade: 0.2,
+    whole: true,
+    panels: [
+      { slot: "dw-sign-small", hold: 3.2, ph: "The child-height shape between two tall ones.", line: DAYWALK.sign.lines[1]! },
+      { slot: "dw-sign-small", hold: 4.2, ph: "The child-height shape between two tall ones.", line: DAYWALK.sign.lines[2]! },
+    ],
+  },
+  "dw-sign-l6": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-face", hold: 3.9, ph: "Rook's face, lit low from one side, eyes down the path.", line: DAYWALK.sign.lines[5]! }] },
+  "dw-sign-l7": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-back", hold: 4.6, ph: "Her cloak from behind, already walking up the path; the boy half turned toward Rook.", line: DAYWALK.sign.lines[6]! }] },
+  "dw-sign-hold": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-face", hold: 2, ph: "Rook's face. He does not answer." }] },
   /**
    * Run 4, as round 1's hold starts (Ladi, 2 Dec, 4:33 PM PT: "Keep original Handoff (The shard, thrown) and Throw 3 as comic strips in
    * the middle of the action as well as showing the toss on the map. Then have Solenne explain it."). The Handoff square first; then

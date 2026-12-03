@@ -69,7 +69,7 @@ export const DAYWALK = {
   /** Stretch 2: stepping within `r` of the rise's edge shows the far view once; Fen comes to stand beside him. */
   rise: { at: [40, roadY(2, 40) - 7] as [number, number], r: 3 },
   /** Stretch 3: Fen's doorway (he stands and looks in, then pulls his hood lower), and the yard. */
-  hamlet: { door: [45, roadY(3, 45) - 3] as [number, number], x0: 22, x1: 62 },
+  hamlet: { door: [50, roadY(3, 50) - 4] as [number, number], x0: 22, x1: 62 },
   /** Stretch 4: the fork, the side path to the sign, her mark past the fork, the shapes, the soft wall and the dead brazier. */
   fork: {
     x: 30,
@@ -138,11 +138,14 @@ export const DAYWALK_THINGS: Record<Stretch, WalkThing[]> = {
   3: [
     { id: "lamp", kind: "lamp", at: [30, roadY(3, 30) - 3], h: 1.4, taps: [[T("Every one is trimmed and filled, and has a hood tied over it.")], [R("A hooded lamp is no use to anyone."), S("Covering every light they had did not hide them.")]] },
     { id: "cart", kind: "cart", at: [37, roadY(3, 37) + 2], h: 0.8, taps: [[T("They did not stop to take it.")]] },
-    { id: "hook", kind: "hook", at: [46, roadY(3, 45) - 4], h: 0.9, taps: [[T("The hood on that hook is too small for the boy.")]] },
+    { id: "hook", kind: "hook", at: [51, roadY(3, 50) - 4], h: 0.9, taps: [[T("The hood on that hook is too small for the boy.")]] },
     { id: "last", kind: "house", at: [60, roadY(3, 60) - 3], h: 0.4, taps: [], explore: [S("There were forty people here two winters ago.")] },
   ],
   4: [{ id: "sign", kind: "sign", at: DAYWALK_SIGN, h: 1.3, taps: [] }],
 };
+
+/** The hamlet's seven houses (stretch 3): each one's middle tile; five tiles wide and three deep, the lane between them. */
+export const DAYWALK_HOUSES: [number, number][] = ([[26, -1], [26, 1], [34, -1], [41, 1], [50, -1], [50, 1], [60, -1]] as [number, number][]).map(([hx, side]) => [hx, roadY(3, hx) + side * 6]);
 
 /** A hash for the stand-in's scatter, the same every time. */
 const hash = (x: number, y: number, n: number) => {
@@ -151,7 +154,7 @@ const hash = (x: number, y: number, n: number) => {
   return ((h ^ (h >> 16)) >>> 0) / 4294967296;
 };
 
-/** The stand-in board for a stretch: open ground, the road (","), a scatter of wreck stubs ("#") away from it, the hamlet's houses and the two wrecks by the sign. */
+/** The stand-in board for a stretch: open ground, the road (kept clear; daywalk-dress.ts draws it), a scatter of wreck stubs ("#") away from it, the hamlet's houses and the two wrecks by the sign. */
 export function daywalkRows(n: Stretch): string[] {
   const g: string[][] = Array.from({ length: H }, () => Array.from({ length: W }, () => "."));
   const F = DAYWALK.fork;
@@ -162,18 +165,11 @@ export function daywalkRows(n: Stretch): string[] {
     if (n === 2 && Math.hypot(x - DAYWALK.rise.at[0], y - DAYWALK.rise.at[1]) <= 6) return true;
     return false;
   };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!clear(x, y) && hash(x, y, n) < 0.035) g[y]![x] = "#";
-  for (let x = 0; x < W; x++) for (let d = -1; d <= 1; d++) g[roadY(n, x) + d]![x] = ",";
-  if (n === 3) {
-    // Six houses down the lane and a seventh at its end, each a block with the lane's side left open.
-    for (const [hx, side] of [[26, -1], [26, 1], [34, -1], [41, 1], [50, -1], [50, 1], [60, -1]] as [number, number][]) {
-      if (hx === 60) continue;
-      for (let dx = -2; dx <= 2; dx++) for (let dy = 0; dy < 3; dy++) g[roadY(3, hx) + side * (5 + dy)]![hx + dx] = "#";
-    }
-    for (let dx = -2; dx <= 2; dx++) for (let dy = 0; dy < 3; dy++) g[roadY(3, 60) - 5 - dy]![60 + dx] = "#";
-  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!clear(x, y) && hash(x, y, n) < 0.008) g[y]![x] = "#";
+  for (let x = 0; x < W; x++) for (let d = -1; d <= 1; d++) g[roadY(n, x) + d]![x] = ".";
+  if (n === 3) for (const [hx, hy] of DAYWALK_HOUSES) for (let dx = -2; dx <= 2; dx++) for (let dy = -1; dy <= 1; dy++) g[hy + dy]![hx + dx] = "#";
   if (n === 4) {
-    for (let i = 1; i <= F.len; i++) g[pathY(i)]![F.x + i] = ",";
+    for (let i = 1; i <= F.len; i++) g[pathY(i)]![F.x + i] = ".";
     // Two wrecks either side of the path's far end, and the dark's edge past the soft wall.
     const [sx, sy] = DAYWALK_SIGN;
     for (let dx = 2; dx <= 6; dx++) for (const dy of [-6, -7, 2, 3]) g[sy + dy]![sx + dx] = "#";

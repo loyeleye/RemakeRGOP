@@ -28,6 +28,7 @@ import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
+import { DaywalkFx } from "./daywalk-dress.js";
 import { STREAM_U, dressWaysideStream } from "./wayside-stream.js";
 import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
@@ -114,6 +115,7 @@ export interface DrawState {
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
+  daywalk?: NonNullable<import("../engine/protocol.js").StoryView["daywalk"]>;
   camAt?: { x: number; y: number };
 }
 
@@ -3522,6 +3524,17 @@ export class World {
     }
   }
   private waysideFx: WaysideFx | null = null;
+  /** The day walk between runs 5 and 6: its things, shapes and brazier (daywalk-dress.ts). */
+  private daywalkFx: DaywalkFx | null = null;
+  private daywalkOf = "";
+  private stepDaywalk(st: DrawState, time: number) {
+    const w = st.daywalk;
+    if (this.daywalkFx && (!w || this.daywalkOf !== st.shrine.id)) (this.daywalkFx.dispose(), (this.daywalkFx = null));
+    if (!w) return;
+    if (!this.daywalkFx) (this.daywalkFx = new DaywalkFx(w.n)), (this.daywalkOf = st.shrine.id), this.scene.add(this.daywalkFx.all);
+    const b = st.shrine.board;
+    this.daywalkFx.step({ w, half: { w: b.width / 2, h: b.height / 2 }, time });
+  }
   private borderFx: BorderFx | null = null;
   /** The wreck city (runs 7 to 9): city-dress.ts steps the place with the run's view; his glow goes by the shard, as on the road. */
   private cityFx: CityFx | null = null;
@@ -4856,6 +4869,7 @@ export class World {
     this.stepFight(st, time);
     this.stepCamp(st, time);
     this.stepTrial(st);
+    this.stepDaywalk(st, time);
     this.stepRun1(st, time);
     this.stepCity(st, time);
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
@@ -5158,6 +5172,7 @@ export class World {
     }
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
+    if (st.daywalk) this.reach.visible = false;
 
     this.composer.render();
   }
@@ -5419,7 +5434,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     g.font = `600 ${fs}px system-ui, sans-serif`;
     g.textAlign = "center";
     // Runs 3 to 6: nobody has said her name yet (Ladi, 2 Dec, 11:24 PM PT), so her tag is "???". Fen says it at camp 2, after run 6 (the story thread).
-    const label = (st.fight && pl.name === "Solenne" ? "???" : st.wayside && pl.name === "Solenne" && !st.wayside.camp?.her ? "???" : st.wayside && pl.name === "Fen" && !st.wayside.camp?.fen ? "The boy" : shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
+    const label = ((st.fight || st.daywalk) && pl.name === "Solenne" ? "???" : st.daywalk && pl.name === "Fen" ? "The boy" : st.wayside && pl.name === "Solenne" && !st.wayside.camp?.her ? "???" : st.wayside && pl.name === "Fen" && !st.wayside.camp?.fen ? "The boy" : shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
     const tw = g.measureText(label).width + 10;
     if (cut) {
       // Cut off: where her name was, static for the length of the burst.
