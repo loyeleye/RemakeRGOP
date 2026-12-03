@@ -119,8 +119,8 @@ export const DAYWALK = {
       // Agreed by Ladi (3 Dec, 6:33 AM).
       { who: "Rook", text: "I go cold when one of their shadows touches me." },
       { who: "Solenne", text: "It is feeling for a way in, and you have no light to keep it out.", draft: true },
-      // The story thread's second draft (3 Dec), put to Ladi and not yet agreed.
-      { who: "Rook", text: "I thought I was only clearing the dark.", draft: true },
+      // The story thread's line, agreed by Ladi (3 Dec, 6:36 AM).
+      { who: "Rook", text: "I thought I was only clearing the dark." },
       { who: "Solenne", text: "You put out what was left of them. They were already dead, Salvage.", draft: true },
     ] as WalkLine[],
   },
