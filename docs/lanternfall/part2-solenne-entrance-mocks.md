@@ -224,6 +224,16 @@ them again a second later.
   lamps." (a tutorial, and a quip), "She is holding it, and she can't leave the boy to do more." (he explains
   her). One round, no second read.
 
+**"Your hood! Cover it!" is CUT (Ladi, 2 Dec 11:23 PM, in the build thread, cc the story thread).** "Rook maybe
+shouldn't be the one to tell Fen to cover his hood. He isn't very familiar with that". Right, and the line was
+mine: Rook is from above and has no reason to know what a hood is for down here. Wherever the stagings above give
+him that shout, it is gone.
+Who could say it instead: nobody. Fen is silent, Solenne says nothing until the shard, and the crew have left.
+My pick [D]: no line. The hood strip, the boy's light and the hands on the wall carry the moment.
+Offered to Ladi, not approved [D]: an unvoiced thought of Rook's as the light shows, "That is why they kept him
+hooded." It turns the objection into the story: this is where he learns it, and it sets up what he notices about
+the hooded lamps on the day walk. Not blind-ranked.
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
