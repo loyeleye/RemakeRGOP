@@ -28,7 +28,7 @@ export const WALK_GROUND = {
   /** Stretch 4: the side path's fall from the fork (metres), shown as banks rising either side of it. */
   cut: { fall: [[0, 0], [8, 0.6], [20, 1.6], [24, 1.8]] as [number, number][], reach: 5 },
   /** Ground colours (multiplied over the earth): the lane and yard packed, the side path trodden dark, the dark ground. */
-  tint: { yard: "#c8bca4", path: "#a69a86", dark: "#3a3440", wreck: "#8c8070", far: "#b8ae98" },
+  tint: { yard: "#c8bca4", path: "#e4d8c0", dark: "#3a3440", wreck: "#8c8070", far: "#b8ae98" },
   /** The order's road posts: every `every` tiles along the road, `off` tiles to its left. */
   posts: { every: 27, off: 7.2 },
   /** Houses: wall height, the lean-to's high side (on the lane) and its overhang. */
@@ -170,6 +170,36 @@ export function dressWalkGround(group: THREE.Group, n: Stretch, low = false) {
     land.position.x = 0;
     land.receiveShadow = true;
     add(land);
+  }
+
+  // --- Stretch 4: the side path as a narrow worn tread of its own, from the fork down to the sign and a little past, so
+  // a player at the fork sees there is a way down.
+  if (n === 4) {
+    const mid: [number, number][] = [];
+    for (let y = Hd - 1; y >= 0; y--) {
+      const xs = [...rows[y]!].flatMap((c, x) => (c === "p" ? [x] : []));
+      if (xs.length) mid.push([xs.reduce((a, b) => a + b, 0) / xs.length + 0.5 - hw, y + 0.5 - hh]);
+    }
+    // smoothed, from the fork outward
+    const pts: number[] = [], uvs: number[] = [], idx: number[] = [];
+    let v = 0;
+    mid.forEach(([x, z], i) => {
+      const a = mid[Math.max(0, i - 1)]!, b = mid[Math.min(mid.length - 1, i + 1)]!;
+      const sx = (a[0] + x * 2 + b[0]) / 4, dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+      if (i) v += Math.hypot(x - mid[i - 1]![0], z - mid[i - 1]![1]) / 6;
+      const half = 1.05 - 0.35 * (i / mid.length), y = height(sx, z) + 0.015;
+      pts.push(sx - nx * half, y, z - nz * half, sx + nx * half, y, z + nz * half);
+      uvs.push(0, v, 1, v);
+      if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const tread = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: roadTex(), color: "#f4ead8", transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, side: THREE.DoubleSide }));
+    tread.renderOrder = 1;
+    add(tread);
   }
 
   // --- The road: a worn track along the maps thread's centre line, on past both ends of the board.
