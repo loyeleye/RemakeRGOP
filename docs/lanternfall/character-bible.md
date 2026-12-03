@@ -453,8 +453,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 - **The depths [L, 3 Dec 1:16 AM].** Near the Sun Eater; stronger shadow creatures [L, earlier, flexible]. Never
   visited in Arc 1. Seen in the flashbacks, and Rook has to return to it in Arc 4, so it must be a landmark the
   player knows again at a glance. Ladi's ideas for its look: a black hole with flickers like lightning that
-  show a swarm of eyes moving inside it, or a pitch black swirl. The look is not picked yet (options in
-  `part2-road-to-the-city.md`). First far sight: one still between runs 4 and 5, unremarked.
+  show a swarm of eyes moving inside it, or a pitch black swirl. **The look is picked [L, 3 Dec 1:45 AM]:** the cloud lid
+  pulled down in one place into a black funnel that reaches the ground, with lightning flashes inside it that
+  show a swarm of eyes. The same outline in every era (reference: depths-C-mid-v1 and depths-C-far-v1). First far sight: one still between runs 4 and 5, unremarked.
 - **What she did to "the other group" [L, 28 Nov brainstorm, stated as settled 3 Dec 1:16 AM].** Solenne blinded
   the other crew in the city, before they ever left it. There is no camp of theirs on the low grounds. From the
   28 Nov brainstorm, not restated since: they hunted offspring with a bright leader; his wife and child asked
