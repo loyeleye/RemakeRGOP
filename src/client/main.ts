@@ -3778,9 +3778,10 @@ const WATCH_EDGE = 1.7;
 /** Story runs: who each player is, for their character model. In run 1 you are Rook. */
 /** Part 2's people by their tags (the cast thread's walk figures, 28 Nov): the crew go by what they do, and the boy is "The boy" until he names himself. */
 const PART2_CAST: Record<string, string> = { "the boy": "fen", outrider: "outrider", "the cook": "crew-cook", "the lantern man": "crew-lantern", "the gate one": "crew-gate", "the lamp hand": "crew-lamp" };
-/** The name shown over a line: in runs 3 and 4 nobody has said hers yet, so it is "???" (Ladi, 2 Dec). */
+/** The name shown over a line: in runs 3 to 6 nobody has said hers yet, so it is "???" (Ladi, 2 Dec); Fen says it at camp 2, after run 6. */
 function nameNow(who: string) {
-  return room?.story?.fight && who === "Solenne" ? "???" : shownName(who);
+  const st = room?.story;
+  return (st?.fight || st?.wayside) && who === "Solenne" ? "???" : shownName(who);
 }
 function castOf(): Map<number, string> | undefined {
   if (!room?.story) return undefined;
