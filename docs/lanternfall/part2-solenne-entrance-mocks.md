@@ -153,6 +153,14 @@ rest is the same.
 **New pictures:** the hood catching (strip), the leap (still), the blast (still), the corner (still). Her run can
 be the map alone.
 
+**Picture check on the ending's four (5:05 PM; cutscene thread, in `part2/mocks/final/`) [D].**
+| File | What it shows | Verdict |
+|---|---|---|
+| ending-hood-v1 | The boy running bareheaded with a warm glow, the grey hood on the wagon's hook, two black hands on top of the wall above | Fits |
+| ending-leap-v1 | The thing leaning over a wagon from behind it, one arm down beside the boy, who stands calmly in front with no light on him | Redo asked: no light on the boy, no fear, and with the thing behind the wagon he is not cornered. Wanted: it on the ground in front of the wagon, crouched over him, him backed against the wheel, his light in its eye |
+| ending-blast-v2 | Her from behind, arm straight, a flat bar of light to the far wall, the thing hit against it | Her pose fits. Fix asked: the thing reads as the size of her head; it should be as tall as the wall |
+| ending-corner-v1 | Her standing in front of the boy, bare hand up and lit, eyes in shadow; the boy crouched at the wheel, hands over his head, his glow showing; its eye at the frame's edge | Fits. Her nose and mouth show, as in her-v2 |
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
