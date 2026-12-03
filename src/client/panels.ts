@@ -13,7 +13,7 @@ let shownN = -1;
 const seen = new Set<PanelsId>();
 
 /** Each view: put the room's panels up if they are new. `done` tells the room they are over (or were seen before). */
-export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; speak: (who: string, text: string) => void; face: (who: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
+export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; /** Says a line in its voice; returns the clip's length in seconds where it has one. */ speak: (who: string, text: string) => number | void; face: (who: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
   if (!p || p.n === shownN) return;
   shownN = p.n;
   if (seen.has(p.id)) return o.done(p.n, true);
@@ -87,6 +87,35 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
   if (!(P as PanelSet).tap) return void window.setTimeout(end, (t + P.fade) * 1000);
   // A set that waits: once its last picture is up a tap (or Space, or Enter) takes it down; a mark says so after a moment.
   const last = t - P.panels[P.panels.length - 1]!.hold;
+  // Things to tap on the picture: a ring each; a tap plays its next lines as captions, one after another, and a tap elsewhere goes on.
+  const lastPanel = P.panels[P.panels.length - 1] as Panel, lastPic = pics[pics.length - 1]!;
+  let saying = 0;
+  const sayAll = (lines: { who: string; text: string; thought?: true; draft?: true }[], ring: HTMLElement, more: boolean) => {
+    window.clearTimeout(saying);
+    const next = (k: number) => {
+      const l = lines[k];
+      if (!l || over) return cap.classList.remove("on"), void (more || ring.remove());
+      const face = o.face(l.who), words = l.thought ? `<i>${l.text}</i>` : l.text;
+      cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${(o.name ?? ((w: string) => w))(l.who)}</b> ${words}${l.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
+      cap.classList.add("on");
+      const sec = l.thought ? 0 : o.speak(l.who, l.text) ?? 0;
+      saying = window.setTimeout(() => next(k + 1), Math.max(1.3 + l.text.length * 0.05, sec + 0.4) * 1000);
+    };
+    next(0);
+  };
+  for (const sp of lastPanel.spots ?? []) {
+    const ring = document.createElement("button");
+    ring.className = "spot";
+    ring.setAttribute("aria-label", `Look at the ${sp.id}`);
+    ring.style.cssText = `left:${sp.at[0] * 100}%;top:${sp.at[1] * 100}%;height:${sp.r * 200}%`;
+    let k = 0;
+    ring.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      const lines = sp.taps[k++];
+      if (lines) sayAll(lines, ring, k < sp.taps.length);
+    });
+    window.setTimeout(() => over || lastPic.append(ring), (last + 0.4) * 1000);
+  }
   window.setTimeout(() => {
     el.addEventListener("pointerdown", end);
     window.addEventListener("keydown", key);

@@ -71,11 +71,7 @@ function thing(kind: string): THREE.Group {
       arm.rotation.y = a;
       g.add(arm);
     }
-  } else if (kind === "thread") {
-    // Far off: a thin bright line going up, a walled smudge at its foot.
-    const line = box(0.06, 9, 0.06, "#fff2c8", 4.5, "#ffe9a8");
-    g.add(line, box(1.6, 0.35, 0.5, "#4a4650", 0.18));
-  } else if (kind === "tower") g.add(box(0.7, 2.6, 0.7, "#3c3840"), box(0.9, 0.5, 0.9, "#ffb050", 2.85, "#ff9a30"));
+  } // "view": the rise's edge has nothing standing on it, only its ring on the ground
   else if (kind === "lamp") {
     // a hamlet lamp: a timber post, an iron bracket, the lamp trimmed and filled, a cloth hood tied down over it
     const cloth = mat("#8c8476", { roughness: 1 });

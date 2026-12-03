@@ -1549,7 +1549,7 @@ function storyTickSound(s: GameSnapshot) {
   }
   if (st.daywalk) daywalkSound(s, st.daywalk, !!st.panels);
   else walkFeet.size && (walkFeet.clear(), sound.walkWind(null));
-  panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => sound.speak(who, text), face: (who) => faceOf({ who, text: "" }), name: nameNow });
+  panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => (sound.speak(who, text), VOICE_SECONDS[`${who}|${text}`]), face: (who) => faceOf({ who, text: "" }), name: nameNow });
   // Part 2's air after the wreck: the city, the wayside, the road and the camp each have their own (no creak past run 1).
   p2Bed(st.city ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
   runTuneTick(st);

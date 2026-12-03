@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAYWALK, DAYWALK_SIGN, DAYWALK_SIGN_READ, DAYWALK_THINGS, daywalkRows, roadY, walkSize, type Stretch } from "../src/engine/daywalk.js";
+import { DAYWALK, DAYWALK_RISE, DAYWALK_SIGN, DAYWALK_SIGN_READ, DAYWALK_THINGS, daywalkRows, roadY, walkSize, type Stretch } from "../src/engine/daywalk.js";
 import { Mover } from "../src/engine/board.js";
 import { PANELS } from "../src/engine/panels.js";
 import { DayWalkRoom } from "../src/server/daywalk.js";
@@ -71,34 +71,59 @@ describe("Part 2, the day walk between runs 5 and 6", () => {
     expect(r.state.done).toBe(false);
   });
 
-  it("a thing answers a first tap with his thought, a second with an exchange, and standing by it brings her line unasked", () => {
-    const { said, tick, go, rook, fen, r } = room(2);
-    const tower = DAYWALK_THINGS[2].find((t) => t.id === "tower")!, thread = DAYWALK_THINGS[2].find((t) => t.id === "thread")!;
-    go(tower.at[0], tower.at[1]);
-    for (let i = 0; i < 80 && said.length < 1; i++) tick();
-    expect(said[0]).toMatchObject({ who: "Rook", text: "That is a great deal of fire for nobody.", thought: true, draft: true });
-    // The rise's view came up on the way, and Fen is beside him from here.
+  it("the rise: walking up to its circle brings up the far view, the tower and the thread are tapped on the picture, and her line comes after", () => {
+    const r = new DayWalkRoom(2, { every: () => () => {} }, () => 1);
+    const said: string[] = [];
+    const c = r.connect((m) => {
+      if (m.t === "say") said.push(...m.lines.map((l) => l.text));
+    });
+    c.message(JSON.stringify({ t: "hello" }));
+    const view = DAYWALK_THINGS[2][0]!, rook = r.state.game.players.find((p) => p.id === 1)!, fen = r.state.game.players.find((p) => p.id === 3)!;
+    expect(view.kind).toBe("view");
+    expect(r.storyView().daywalk!.things[0]).toMatchObject({ id: "view", live: true });
+    c.message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: view.at[0], y: view.at[1] } } }));
+    for (let i = 0; i < 150 && !r.state.panels; i++) r.onTick();
+    expect(r.state.panels?.id).toBe("dw-rise");
     expect(r.state.risen).toBe(true);
-    tick(20);
-    expect(Math.max(Math.abs(fen().pos.x - rook().pos.x), Math.abs(fen().pos.y - rook().pos.y))).toBeLessThanOrEqual(2);
-    go(tower.at[0], tower.at[1]);
-    tick(30);
-    go(tower.at[0], tower.at[1]);
-    tick(30);
-    expect(said.map((l) => l.text)).toEqual(["That is a great deal of fire for nobody.", "Who keeps a fire out there?", "Crews are paid to keep it fed.", "It would take fifty lights a night to hold a fire that size.", "It is brighter than the city."]);
-    // A fourth tap gives nothing.
-    go(tower.at[0], tower.at[1]);
-    tick(20);
-    expect(said.length).toBe(5);
-    // Standing by the thread of light brings her line; a tap made while it is up is kept, and answered when it ends.
-    go(thread.at[0] - 1, thread.at[1] + 2);
-    for (let i = 0; i < 80 && said.length < 6; i++) tick();
-    expect(said[5]!.text).toBe("Look at it while you walk, Salvage.");
-    go(thread.at[0], thread.at[1]);
+    expect(Math.max(Math.abs(rook.pos.x - view.at[0]), Math.abs(rook.pos.y - view.at[1]))).toBeLessThanOrEqual(DAYWALK.reach);
+    // The picture waits for his tap, and carries the two things to tap with their lines.
+    const pic = PANELS["dw-rise"];
+    expect(pic.tap).toBe(true);
+    expect(pic.panels[0]!.spots!.map((sp) => [sp.id, sp.taps.map((g) => g.map((l) => l.text))])).toEqual([
+      ["tower", [["That is a great deal of fire for nobody."], ["Who keeps a fire out there?", "Crews are paid to keep it fed."], ["It would take fifty lights a night to hold a fire that size.", "It is brighter than the city."]]],
+      ["thread", [["From here it is thinner than a lamp wick."], [expect.any(String), expect.any(String)]]],
+    ]);
+    for (const sp of DAYWALK_RISE.spots) expect(sp.at.every((v) => v > sp.r && v < 1 - sp.r)).toBe(true);
+    for (let i = 0; i < 60; i++) r.onTick();
+    expect(r.state.panels?.id).toBe("dw-rise");
+    expect(said).toEqual([]);
+    // He taps on: the picture is down, her line follows, the circle is spent and the boy stands at his place on the rise.
+    c.message(JSON.stringify({ t: "panels", done: r.state.panels!.n }));
+    for (let i = 0; i < 80; i++) r.onTick();
+    expect(said).toEqual(["Look at it while you walk, Salvage."]);
+    expect(r.storyView().daywalk!.things[0]!.live).toBeUndefined();
+    expect(fen.pos).toMatchObject({ x: DAYWALK.rise.fen[0], y: DAYWALK.rise.fen[1] });
+    c.message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: view.at[0], y: view.at[1] } } }));
+    for (let i = 0; i < 20; i++) r.onTick();
+    expect(r.state.panels).toBeNull();
+  });
+
+  it("a thing answers a first tap with his thought and a second with an exchange; a tap made while a line is up is kept", () => {
+    const { said, tick, go } = room(3);
+    const lamp = DAYWALK_THINGS[3].find((t) => t.id === "lamp")!;
+    go(lamp.at[0], lamp.at[1]);
+    for (let i = 0; i < 150 && said.length < 1; i++) tick();
+    expect(said[0]).toMatchObject({ who: "Rook", text: "Every one is trimmed and filled, and has a hood tied over it.", thought: true, draft: true });
+    // A tap made while the thought is up is kept, and answered when it ends.
+    go(lamp.at[0], lamp.at[1]);
     tick(1);
-    expect(said.length).toBe(6);
-    tick(30);
-    expect(said[6]!.text).toBe("From here it is thinner than a lamp wick.");
+    expect(said.length).toBe(1);
+    tick(40);
+    expect(said.slice(1).map((l) => l.text)).toEqual(["A hooded lamp is no use to anyone.", "Covering every light they had did not hide them."]);
+    // A third tap gives nothing.
+    go(lamp.at[0], lamp.at[1]);
+    tick(20);
+    expect(said.length).toBe(3);
   });
 
   it("stretch 3: while he is in the yard behind the houses the boy stands in the doorway, and the last house has her line", () => {

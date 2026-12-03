@@ -4,7 +4,7 @@
 // The room pauses while they show and goes on when the client says they are done, or after `panelTicks` at most.
 // The cutscene thread draws the frames (story/<slot>.webp); until each is in, a card says what it shows.
 
-import { DAYWALK } from "./daywalk.js";
+import { DAYWALK, DAYWALK_RISE } from "./daywalk.js";
 import { TICK_MS } from "./game.js";
 import { RUN1 } from "./run1.js";
 import { RUN2_YARD } from "./run2-scene.js";
@@ -20,6 +20,11 @@ export interface Panel {
   line?: { who: string; text: string; draft?: true };
   /** A living still: a light layer (story/<layer>.webp, the picture's own size) that pulses and turns a few degrees about `at` (a fraction of the picture), once every `sec`. */
   live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number };
+  /**
+   * Things to tap on the picture itself (a set that waits for a tap): a ring at `at` (a fraction of the picture), `r` its size
+   * against the picture's height; each tap in turn plays the next group of lines as captions. A tap anywhere else goes on.
+   */
+  spots?: { id: string; at: [number, number]; r: number; taps: { who: string; text: string; thought?: true; draft?: true }[][] }[];
 }
 export interface PanelSet {
   fade: number;
@@ -40,8 +45,8 @@ export const PANELS = {
    */
   /** The arrival at the wreck city: the first wide sight of it. Not drawn yet (its card says what it shows). */
   "city-wide": { fade: 0.3, whole: true, panels: [{ slot: "city-wide", hold: 3.2, ph: "The first wide sight of the wreck city: streets of hulls and salvage under the order's wall, and beyond the wall the lift's lit column going up into the cloud." }] },
-  /** The rise's far view: the cutscene thread's picture (dw-rise-v1, 3 Dec), locked by Ladi the same day, the thread of light a living layer that pulses and does not turn. It stays up until he taps. */
-  "dw-rise": { fade: 0.4, whole: true, tap: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot.", live: { layer: "dw-rise-light", at: [0.726, 0.4], sec: 3.4, low: 0.55, deg: 0 } }] },
+  /** The rise's far view: the cutscene thread's picture (dw-rise-v1, 3 Dec), locked by Ladi the same day, the thread of light a living layer that pulses and does not turn. It stays up until he taps, and the tower and the thread are tapped on it for their lines. */
+  "dw-rise": { fade: 0.4, whole: true, tap: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot.", live: { layer: "dw-rise-light", at: [0.726, 0.4], sec: 3.4, low: 0.55, deg: 0 }, spots: DAYWALK_RISE.spots }] },
   /** The sign's words, when he tapped the sign: they stay up until he taps again. */
   "dw-sign": {
     fade: 0.25,

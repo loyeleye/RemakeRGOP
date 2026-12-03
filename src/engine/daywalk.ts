@@ -20,7 +20,7 @@ export interface WalkLine {
 /** A thing to tap by the road. `taps`: what each tap in turn gives (a thought, then an exchange). `wait`: her line if he stands by it. */
 export interface WalkThing {
   id: string;
-  kind: "post" | "thread" | "tower" | "lamp" | "cart" | "hook" | "house" | "sign";
+  kind: "post" | "view" | "lamp" | "cart" | "hook" | "house" | "sign";
   at: [number, number];
   h: number;
   taps: WalkLine[][];
@@ -137,21 +137,31 @@ const T = (text: string): WalkLine => ({ who: "Rook", text, thought: true, draft
 const R = (text: string): WalkLine => ({ who: "Rook", text, draft: true });
 const S = (text: string): WalkLine => ({ who: "Solenne", text, draft: true });
 
+/**
+ * The far view from the rise: what is tapped on the picture (`at`, a fraction of it; `r`, the ring's size as a fraction of its
+ * height), each tap in turn giving a thought and then an exchange; and her line once he has looked and the picture is down.
+ */
+export const DAYWALK_RISE = {
+  near: 1,
+  spots: [
+    {
+      id: "tower", at: [0.275, 0.36] as [number, number], r: 0.13,
+      taps: [[T("That is a great deal of fire for nobody.")], [R("Who keeps a fire out there?"), S("Crews are paid to keep it fed.")], [R("It would take fifty lights a night to hold a fire that size."), S("It is brighter than the city.")]],
+    },
+    {
+      id: "thread", at: [0.726, 0.42] as [number, number], r: 0.13,
+      taps: [[T("From here it is thinner than a lamp wick.")], [R("How far is that?"), S("It is a day and a half at the boy's pace.")]],
+    },
+  ],
+  after: [S("Look at it while you walk, Salvage.")],
+};
+
 const at = (n: Stretch, x: number, y: number) => walkTile(n, [x, y]);
 export const DAYWALK_THINGS: Record<Stretch, WalkThing[]> = {
   1: [{ id: "post", kind: "post", at: walkTile(1, spot(1, "post")), h: 1.2, taps: [[T("Someone has cut the same mark into every arm.")]], wait: [S("The order sits in the largest city and marks every road that leads to it.")] }],
-  // The far view's two things stand at the rise's edge, either side of the maps thread's riseEdge, until the picture is drawn.
-  2: [
-    {
-      id: "thread", kind: "thread", at: at(2, 36, -15), h: 2.5,
-      taps: [[T("From here it is thinner than a lamp wick.")], [R("How far is that?"), S("It is a day and a half at the boy's pace.")]],
-      wait: [S("Look at it while you walk, Salvage.")],
-    },
-    {
-      id: "tower", kind: "tower", at: at(2, 40, -15), h: 1.8,
-      taps: [[T("That is a great deal of fire for nobody.")], [R("Who keeps a fire out there?"), S("Crews are paid to keep it fed.")], [R("It would take fifty lights a night to hold a fire that size."), S("It is brighter than the city.")]],
-    },
-  ],
+  // The rise: a circle at its edge. Walking up to it (or tapping it) brings up the far view, and the thread of light and the
+  // tower are tapped on the picture itself (DAYWALK_RISE; Ladi, 3 Dec).
+  2: [{ id: "view", kind: "view", at: walkTile(2, spot(2, "riseEdge")), h: 0, taps: [] }],
   3: [
     { id: "lamp", kind: "lamp", at: walkTile(3, spot(3, "lamp")), h: 1.4, taps: [[T("Every one is trimmed and filled, and has a hood tied over it.")], [R("A hooded lamp is no use to anyone."), S("Covering every light they had did not hide them.")]] },
     { id: "cart", kind: "cart", at: at(3, 44, -12), h: 0.8, taps: [[T("They did not stop to take it.")]] },

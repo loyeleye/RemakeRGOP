@@ -8,7 +8,7 @@
 import { voiced } from "../engine/voiced.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { DIRS, Mover, pt, type Pt } from "../engine/board.js";
-import { DAYWALK, DAYWALK_SIGN, DAYWALK_THINGS, inZone, roadAt, roadY, walkSize, type Stretch, type WalkLine, type WalkThing } from "../engine/daywalk.js";
+import { DAYWALK, DAYWALK_RISE, DAYWALK_SIGN, DAYWALK_THINGS, inZone, roadAt, roadY, walkSize, type Stretch, type WalkLine, type WalkThing } from "../engine/daywalk.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
@@ -104,7 +104,7 @@ export class DayWalkRoom {
       case "act":
         return this.act(msg);
       case "panels":
-        if (this.panels && msg.done === this.panels.n) (this.panels = null), this.broadcast();
+        if (this.panels && msg.done === this.panels.n) this.panelsOver(), this.broadcast();
         return;
     }
   }
@@ -139,7 +139,7 @@ export class DayWalkRoom {
     // Story panels up: the room waits for the client, or `panelTicks` at most.
     if (this.panels) {
       if (++this.panels.ticks <= Math.ceil((panelTicks(this.panels.id) * TICK_MS) / this.beatMs)) return;
-      this.panels = null;
+      this.panelsOver();
     }
     g.step();
     const rook = this.rook();
@@ -231,7 +231,7 @@ export class DayWalkRoom {
     const to = action?.kind === "walk" ? action.to : null;
     this.going = this.pending = null;
     if (to) {
-      const thing = DAYWALK_THINGS[this.n].find((t) => cheb(pt(t.at[0], t.at[1]), to) <= 1 && (t.taps.length > 0 || t.kind === "sign"));
+      const thing = DAYWALK_THINGS[this.n].find((t) => cheb(pt(t.at[0], t.at[1]), to) <= 1 && (t.taps.length > 0 || t.kind === "sign" || (t.kind === "view" && !this.risen)));
       if (thing) {
         const at = pt(thing.at[0], thing.at[1]);
         // Already in reach: answered now, and shown now (a picture set pauses the beat, so it cannot wait for one).
@@ -246,6 +246,7 @@ export class DayWalkRoom {
 
   private answer(thing: WalkThing) {
     if (thing.kind === "sign") return void (this.phase === "none" && this.readSign(false));
+    if (thing.kind === "view") return void this.riseView();
     // A tap while a line is up is kept, and answered when the line has had its time.
     if (this.busy()) return void (this.pending = thing);
     this.pending = null;
@@ -270,8 +271,18 @@ export class DayWalkRoom {
       // The sign's words come up by themselves if he stands at it.
       if (t.kind === "sign" && this.phase === "none" && d <= D.waitNear && this.idle >= this.T(D.fork.idleSec)) this.readSign(true);
     }
-    // The rise: its far view, once; Fen comes to stand beside him from here on.
-    if (this.n === 2 && !this.risen && inZone(D.rise.zone, rook)) (this.risen = true), (this.beside = true), this.show("dw-rise");
+    // The rise: walking up to the circle at its edge brings up the far view, once.
+    const view = DAYWALK_THINGS[this.n].find((t) => t.kind === "view");
+    if (view && !this.risen && cheb(rook, pt(view.at[0], view.at[1])) <= DAYWALK_RISE.near) this.riseView();
+  }
+
+  /** The far view from the rise, once: the picture (its tower and thread are tapped on it), and Fen comes to stand beside him from here on. */
+  private riseView() {
+    if (this.risen) return;
+    this.risen = this.beside = true;
+    this.going = null;
+    this.game.command(ROOK_ID, { action: { kind: "idle" } });
+    this.show("dw-rise");
   }
 
   // ------------------------------------------------------------------ the sign
@@ -392,6 +403,12 @@ export class DayWalkRoom {
     this.queueAt = g.tick + this.T(Math.max(D.lineSec + l.text.length * D.perChar, has ? VOICE_SECONDS[`${l.who}|${l.text}`]! + D.afterClip : 0));
   }
 
+  /** The pictures are down. After the rise's far view, her line. */
+  private panelsOver() {
+    if (this.panels?.id === "dw-rise") this.queue.push(...DAYWALK_RISE.after);
+    this.panels = null;
+  }
+
   private show(id: PanelsId) {
     this.panels = { id, n: ++this.panelsN, ticks: 0 };
   }
@@ -497,7 +514,7 @@ export class DayWalkRoom {
     }
     return {
       n: this.n,
-      things: DAYWALK_THINGS[this.n].map((t) => ({ id: t.id, kind: t.kind, x: t.at[0], y: t.at[1], h: t.h, ...(t.taps.length > (this.taps.get(t.id) ?? 0) || (t.kind === "sign" && this.phase === "none") ? { live: true as const } : {}) })),
+      things: DAYWALK_THINGS[this.n].map((t) => ({ id: t.id, kind: t.kind, x: t.at[0], y: t.at[1], h: t.h, ...(t.taps.length > (this.taps.get(t.id) ?? 0) || (t.kind === "sign" && this.phase === "none") || (t.kind === "view" && !this.risen) ? { live: true as const } : {}) })),
       shapes,
       cold,
       looks: this.looks(),
