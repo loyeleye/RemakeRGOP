@@ -357,3 +357,14 @@ takes as well." (interest, not a ruling).
 - **Still open:** whether people below all know this (I assumed yes); where the shapes are by day; whether ideas
   3 (the shadow) and 4 (the squeeze) are ruled in; whether a child-sized shape is wanted, since it will make some
   players think of Lumi.
+
+## 2 Dec, 11:27 PM. When does Rook learn Solenne's name? [L question; my answer D, AWAITING]
+Ladi: "re: Solenne's nametag, i sent a message to the build thread about Solenne having a nametag before she has
+been identified but that brings the question, when does Rook learn Solenne's name? Should Fen tell him during the
+walk 5-6? Or earlier?"
+My answer, sent: Fen tells him, at camp 2 after run 6, in the same breath as his own name. Not on the walk,
+because Fen is silent until camp 2 [bible]. Not earlier, because the crew only say "she" and her answer at the
+collar ("The one deciding which.") is a refusal; she should never be the one who says it. Draft wording, not
+checked: "And she's Solenne, she won't tell you that, she didn't tell me either, I just heard it."
+Tags [D]: hers reads "Her" until camp 2, then "Solenne"; Fen's changes from "The boy" in the same scene.
+If Ladi agrees: write it into camp 2 with the skill's checks, record it in the bible (Solenne, Fen), tell the build.
