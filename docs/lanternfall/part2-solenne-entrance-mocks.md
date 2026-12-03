@@ -170,6 +170,24 @@ four cards in ten seconds is too many pauses. If so, my order [D]: keep the blas
 keep the hood as a strip that does not stop the map, and let the leap play on the map alone. Gameplay judges it
 on the recording.
 
+**Ladi's notes on the ending's pictures (stills site, passed on by cutscene at 5:39 PM) and what they change.**
+- **The hood stays attached to his jacket [L].** It cannot come off and hang on the hook. So in step 3 above it
+  catches on the hook and is pulled back off his head, nothing more, and "The hood afterwards" above is replaced
+  by: he is hood-down with his light showing through runs 3 and 4, curled with his hands over his head; after the
+  kill, on her "Move. I'm not saying it again.", he pulls it up himself as he goes [D]. Picture: ending-hood-v2
+  (hook empty, hood down his back). Fits.
+- **The leap [L]:** the thing was too small and had legs. ending-leap-v3 uses the full-size four-armed offspring
+  of Yard 20: a covered wagon, the boy curled at its wheel with his light showing, the thing closing from the
+  right. Fits.
+- **The blast has no picture [L]:** "You don't need a still for the energy blast." It plays on the map.
+- **The corner:** ending-corner-v2, a living still rebuilt from Yard 20's pose: the same frame as leap-v3 with her
+  now standing between the boy and the thing, hand lit. Fits; the two read as before and after.
+- **Yard 20 [L: "maybe retire Yard 20 while we're at it"; left to story and build]:** retire it, from the story
+  side. Her first show of power is now the walk's cards, and the hold before run 3 is ending-corner-v2.
+So the ending has three pictures: the hood (strip), the leap, the corner. Go for the pictures: Ladi, in this
+thread, 5:03 PM ("You're good to draw the new images") and 5:38 PM for the nightshade sign set ("Yes draw those
+too").
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
