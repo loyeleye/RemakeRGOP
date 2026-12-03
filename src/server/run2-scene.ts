@@ -283,12 +283,13 @@ export class YardEnding {
           this.go(ROOK_ID, Y.rook, false);
           this.go(this.ids.outrider!, Y.lantern.hip, true);
         }
-        // Over the wall between the carts, and down inside it.
+        // Still yard 15 while it shows past the wall, before it jumps (Ladi, 2 Dec: the picture came after the jump, when the map already had it inside).
+        if (since === Math.max(1, w - 1)) this.panel = "run2-over";
+        // Over the wall between the carts, and down inside it, once the picture has closed.
         if (since === w) (this.it!.leap = { from, to, t0: vt - 1, ticks: l }), (this.it!.x = to[0]), (this.it!.y = to[1]);
         if (since === w + l) {
           delete this.it!.leap;
-          // Still yard 15, as it lands.
-          this.panel = "run2-over";
+          // As it lands: what they say.
           this.lines("seen");
           this.next("feed");
         }

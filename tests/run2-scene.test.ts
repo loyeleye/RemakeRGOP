@@ -262,6 +262,8 @@ describe("Run 2, its ending on the board", () => {
         const vw = room.storyView(), s = vw.run2!.scene!.end!;
         if (vw.panels && stills.at(-1) !== vw.panels.id) stills.push(vw.panels.id);
         if (vw.panels?.id === "run2-hip" && saidAtHip < 0) saidAtHip = lines.length - said;
+        // The over-the-wall picture shows while it is still past the wall, before it jumps.
+        if (vw.panels?.id === "run2-over") expect(s.it!.leap).toBeUndefined(), expect(rel(s.it!)).toEqual(Y.over.path[0]);
         if (s.boy && lit.at(-1) !== (s.boy.lit !== false)) lit.push(s.boy.lit !== false);
         if (s.smash !== undefined && smashAt < 0) smashAt = n;
         if (s.her && seenHer < 0) seenHer = n;
