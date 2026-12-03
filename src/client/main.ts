@@ -24,6 +24,8 @@ import { PondRoom, answersTap } from "../server/pond.js";
 import { CampRoom } from "../server/camp.js";
 import { DayRoom } from "../server/day.js";
 import { DayWalkRoom } from "../server/daywalk.js";
+import { ArrivalRoom } from "../server/arrival.js";
+import { ARRIVAL } from "../engine/arrival.js";
 import { DAYWALK_LOOK } from "./daywalk-dress.js";
 import { Night2Room } from "../server/night2.js";
 import { NIGHT2 } from "../engine/night2.js";
@@ -75,7 +77,7 @@ import * as sound from "./sound.js";
 import { fightMusic, fightMusicDuck } from "./fight-music.js";
 import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
-import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, hoodCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
+import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, hoodCast, arrivalCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -187,7 +189,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | ArrivalRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -210,6 +212,15 @@ function coldTint(k: number) {
     document.body.append(el);
   }
   el.style.opacity = String(Math.max(0, Math.min(1, k)));
+}
+
+let arrivalZoomed: object | null = null;
+/** Part 2's arrival at the wreck city: the hand-over, on the city's board. */
+function arrivalRoom() {
+  const r = new ArrivalRoom();
+  r.chain = chainAt >= 0 && chainBack === null;
+  (window as unknown as { lfArrivalRoom: ArrivalRoom }).lfArrivalRoom = r;
+  return r;
 }
 
 /** Part 2's day walk between runs 5 and 6, one stretch of it. */
@@ -477,12 +488,12 @@ function night2Room() {
   (window as unknown as { lfNight2Room: Night2Room }).lfNight2Room = r;
   return r;
 }
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -1954,7 +1965,7 @@ function renderHud() {
     renderTrial(story.trial);
     // The free walk on the pond (and Part 2's camp): no score and no clock, just the place's name.
     // Part 2's run 2 has no clock either: its row of pips counts.
-    if (story.pond || story.camp || story.run2 || story.run1 || story.trial || story.daywalk) {
+    if (story.pond || story.camp || story.run2 || story.run1 || story.trial || story.daywalk || story.arrival) {
       $("score-0").hidden = true;
       // The wayside fires have a glass: what is left of it, in seconds.
       const wy = story.wayside;
@@ -2050,7 +2061,7 @@ function renderPad(s: GameSnapshot | null) {
   if (!document.body.classList.contains("touch")) $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").style.display = room?.story?.opt?.noPush ? "none" : "";
   // Part 2's camp walk: nothing to pull, and he does not run (his slower, watchful walk): only the stick.
-  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk);
+  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival);
   // Part 2, run 4: the one show/hide button for the shard.
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard;
   $("shard").hidden = !sh;
@@ -2626,7 +2637,7 @@ function playPiece(i: number) {
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
   if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
   // The camps play on their runs' own boards now (CAMPS), and the road's lines moved to the day walk: their words cards are passed over.
-  if (p.kind === "card" && ((CAMPS.on && (p.id === "5e" || p.id === "6e")) || p.id === "1-2f")) return playPiece(i + 1);
+  if (p.kind === "card" && ((CAMPS.on && (p.id === "5e" || p.id === "6e")) || (ARRIVAL.on && p.id === "c1") || p.id === "1-2f")) return playPiece(i + 1);
   // The piece this one follows straight on from, if any.
   const from = chainAt;
   // Straight on from another piece: the menu stays out of sight while the next one opens (it showed for a moment between run 2 and run 3).
@@ -2646,6 +2657,8 @@ function playPiece(i: number) {
   // The day passing into dusk at the camp: no tune of its own yet.
   if (p.kind === "walk" && p.camp === "day") return connectStory(playerName(), "dayc");
   // The day walk between runs 5 and 6, a stretch at a time: no tune of its own yet.
+  // The arrival at the wreck city: the hand-over, a scene on the city's board.
+  if (p.kind === "walk" && p.arrival) return connectStory(playerName(), "arrivalc");
   if (p.kind === "walk" && p.daywalk) return connectStory(playerName(), `dw${p.daywalk}c`);
   // The second night: the crew's tune, first heard here, rising in as the camp comes up (the story thread's cueing under Ladi's ruling, 30 Nov: nowhere before the second night).
   if (p.kind === "walk" && p.camp === "night2") return sceneMusic("camp", { rise: NIGHT2.tune.rise }), connectStory(playerName(), "night2c");
@@ -2730,11 +2743,11 @@ function chainWatch() {
     return;
   }
   // The day walk: a stretch walked, on to the next piece.
-  if (st.daywalk?.done) {
+  if (st.daywalk?.done || st.arrival?.done) {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
   }
-  if (st.daywalk) return;
+  if (st.daywalk || st.arrival) return;
   // The flashback's trial: no results screen; after the bell, on to the next picture.
   if (st.trial?.done) {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
@@ -3630,7 +3643,9 @@ function frame(now: number) {
   }
   cam.board = shrine.board;
   // The wreck city is far too big to show whole: close on him from the start (city-run.ts).
-  cityZoom(cam, room.story?.city ? storyRoom : null, !!room.story?.city?.lantern);
+  cityZoom(cam, room.story?.city || room.story?.arrival ? storyRoom : null, !!room.story?.city?.lantern);
+  // The arrival: wider than a run, so the door down the street is in the picture with the Fixer's.
+  if (room.story?.arrival && arrivalZoomed !== storyRoom) (arrivalZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? ARRIVAL.phoneSpan : ARRIVAL.viewSpan));
   if (cam.scale === 0) {
     if (cam.compact) cam.phoneZoom();
     else cam.fitBoard(shrine.board);
@@ -3715,7 +3730,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, arrival: room?.story?.arrival, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
@@ -3859,6 +3874,8 @@ function castOf(): Map<number, string> | undefined {
     const end = room.story.run2?.scene?.end;
     if (end || room.story.fight) for (const [id, n] of m) if (n === "fen") m.set(id, hoodCast(end ? fenHoodFigure(end) : "fen-hood-down"));
   }
+  // The arrival at the city: the Fixer and Fen's mother, once their figures are in.
+  if (room.story.arrival) for (const p of room.players) if (p.name === "The Fixer" || p.name === "Fen's mother") m.set(p.id, arrivalCast(p.name === "The Fixer" ? "fixer" : "fenmom"));
   // The wreck city: the porter, in a figure the game already has.
   if (room.story.city?.porter !== undefined) m.set(room.story.city.porter, CITY_CAST.porter);
   // The flashback's trial: Hesta at 16, in her trainee kit (her board name is her number, never her name).

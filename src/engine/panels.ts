@@ -36,6 +36,8 @@ export const PANELS = {
    * The sign scene's eight strips are the cutscene thread's (production/story/part2/dayw, 2 Dec), placed by the story thread's
    * table and the gameplay thread's timing; Ladi has not judged the pictures or their places.
    */
+  /** The arrival at the wreck city: the first wide sight of it. Not drawn yet (its card says what it shows). */
+  "city-wide": { fade: 0.3, whole: true, panels: [{ slot: "city-wide", hold: 3.2, ph: "The first wide sight of the wreck city: streets of hulls and salvage under the order's wall, and beyond the wall the lift's lit column going up into the cloud." }] },
   "dw-rise": { fade: 0.3, whole: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot." }] },
   "dw-sign": {
     fade: 0.25,

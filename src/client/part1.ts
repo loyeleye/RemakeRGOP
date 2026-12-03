@@ -19,6 +19,8 @@ export interface Piece {
   walk?: number;
   /** Part 2's camp walk (server/camp.ts), in place of a home-island walk; "day": the day passing into dusk there (server/day.ts); "night2": the second night at the fire (server/night2.ts). */
   camp?: true | "day" | "night2";
+  /** Part 2's arrival at the wreck city (server/arrival.ts). */
+  arrival?: true;
   /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): which stretch. */
   daywalk?: 1 | 2 | 3 | 4;
   /** Part 2's run 2, the crew's brazier (server/run2.ts). */

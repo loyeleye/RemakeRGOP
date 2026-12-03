@@ -116,6 +116,7 @@ export interface DrawState {
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
   daywalk?: NonNullable<import("../engine/protocol.js").StoryView["daywalk"]>;
+  arrival?: NonNullable<import("../engine/protocol.js").StoryView["arrival"]>;
   camAt?: { x: number; y: number };
 }
 
@@ -376,6 +377,12 @@ export function hoodCast(name: "fen-snag" | "fen-hood-down") {
   if (!hoodCastAsked) (hoodCastAsked = true), loadFigure("fen-snag"), loadFigure("fen-hood-down");
   // The snag only when the hood-down figure is in too, so he never snags and stays hooded.
   return models["fen-hood-down"] && models[name] ? name : "fen";
+}
+/** The Fixer and Fen's mother (the cast thread's fixer2-rigged and fenmom-rigged, 1 Dec): asked for when the arrival at the city opens; until they are in, a crew figure stands. */
+let arrivalCastAsked = false;
+export function arrivalCast(name: "fixer" | "fenmom") {
+  if (!arrivalCastAsked) (arrivalCastAsked = true), loadFigure("fixer"), loadFigure("fenmom");
+  return models[name] ? name : name === "fixer" ? "crew-gate" : "crew-lamp";
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
 const STEW = {
@@ -3524,6 +3531,21 @@ export class World {
     }
   }
   private waysideFx: WaysideFx | null = null;
+  /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
+  private coin: THREE.Mesh | null = null;
+  private stepArrival(st: DrawState) {
+    const c = st.arrival?.coin, a = c && this.players.get(c.from)?.root, b = c && this.players.get(c.to)?.root;
+    if (!c || !a || !b) {
+      if (this.coin) this.coin.visible = false;
+      return;
+    }
+    if (!this.coin) (this.coin = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffd870" }))), this.scene.add(this.coin);
+    // Three coins, one after another, each a short arc across.
+    const u = (st.snap.tick + st.t - c.tick) / 1.6, k = u - Math.floor(u);
+    this.coin.visible = u >= 0 && u < 3;
+    this.coin.position.lerpVectors(a.position, b.position, k);
+    this.coin.position.y = 1.05 + Math.sin(k * Math.PI) * 0.35;
+  }
   /** The day walk between runs 5 and 6: its things, shapes and brazier (daywalk-dress.ts). */
   private daywalkFx: DaywalkFx | null = null;
   private daywalkOf = "";
@@ -4870,6 +4892,7 @@ export class World {
     this.stepCamp(st, time);
     this.stepTrial(st);
     this.stepDaywalk(st, time);
+    this.stepArrival(st);
     this.stepRun1(st, time);
     this.stepCity(st, time);
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
