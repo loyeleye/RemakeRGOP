@@ -404,3 +404,6 @@ stiff in the same way; plainer wordings offered to Ladi, not yet changed.
 - 6:37 AM: "I played through it you can lock in her lines as well" [L]. Solenne's lines 1, 3, 5 and 7 in the
   sign scene are locked. The whole scene's seven lines are now settled. Still unjudged there: the eight
   pictures, and the unruled details listed in `part2-day-walk.md` ("New here and not ruled").
+- 11:20 AM: Ladi in the cutscene thread: "Locked them both in". The four road stills (v2) and dw-rise-v1 are
+  locked on the stills site, and depths C is marked good (the cutscene thread's note). Open on this stretch: the
+  eight sign pictures; the Fixer's name tag at the hand-over; the unruled details of the day walk.

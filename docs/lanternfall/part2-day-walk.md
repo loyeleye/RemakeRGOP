@@ -61,7 +61,8 @@ Fen comes and stands beside him and looks at the thread of light too. Solenne ha
 the stills site as "Rise", file in `/mnt/project-files/sogni/lanternfall/production/story/part2/dayw/`. My check
 [D]: it fits the beat. The tower stands alone and near with a great fire and smoke, dark mounds lie still round
 its foot, the thread of light is thin and far with a small walled shape at its foot and no city detail, and the
-depths are rightly not in it (they lie behind this view). Ladi has not judged it that I know of.
+depths are rightly not in it (they lie behind this view). **Locked by Ladi at 11:20 AM** on the stills site
+("Locked them both in", in the cutscene thread, covering this and the four road stills).
 
 **3. The road again (short, about 15 seconds).** From the rise on, Fen no longer walks behind her. He walks beside
 Rook, matching his steps, saying nothing. Nobody remarks on it. (The small thaw before camp 2, where he speaks. If
