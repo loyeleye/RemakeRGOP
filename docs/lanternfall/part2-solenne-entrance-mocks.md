@@ -83,6 +83,62 @@ don't think that still is shown at all during run 3 & 4 so it might be okay to d
   dropped. Nothing later needs them: runs 3 and 4 and the collar have no crew line, and this is where "the crew he
   was walking with disappeared" [L].
 
+## REJECTED: the walk east (Ladi, 2 Dec 4:48 PM, in the build thread, cc the story thread)
+"The walking sequence of Solenne and the offspring just casually walking to their starting spots looks silly. Why
+would Solenne watch there with her back facing towards the offspring. There needs to be a better reason and
+sequencing of events that led to the offspring getting her in a corner guarding Fen. It could be a jump with it
+cornering Fen and then her blasting it back so she can run into position. But the way it is now is worse than the
+teleport. It's like you filled the teleport with an empty storyless transition."
+
+This is the staging I signed off above under "Fixes 3 and 4" (she walks east, it comes back behind her, she does
+not turn). It was a walk with no event in it, and my guard that she "never hurries" was wrong for this moment.
+Steps 2 to 7 of that list, and guard (c), are replaced by what follows. Ladi's sketch: it jumps and corners Fen,
+she blasts it back, she runs into position.
+
+## The ending, third staging (4:55 PM) [L shape; every detail D]
+**What the player should feel.** One breath of thinking it is over. Then the boy's light, and the only time
+tonight that she moves fast. She is not surprised by the monster. She is caught out by a frightened child, which
+nobody could have planned for. When it ends she is the one with her back to a wagon.
+
+1. As played: it goes over the wall, her hand closes, she steps over the lantern, the picture "her" (the glove
+   going back on). The yard is quiet. The last three crew slip out through the gate.
+2. **The boy runs.** Fen sees the thing gone and the gate standing open, and breaks from behind the wagon wheel
+   toward Rook, the man who shouted to get him away from it. His hood catches on the wagon's hook and tears back.
+   His light shows, small and warm, the only light in the yard. (A strip. This is the hood picture the board
+   lacked.)
+   - Rook, optional [D]: "Your hood! Cover it!" He is a lamplighter and has just been told what the thing eats.
+3. **Her head turns.** It is the first time tonight she has turned her head for anything. She is still at the
+   lantern, in the south-west, the whole yard from the boy.
+4. **The leap.** It comes back over the wall in one jump, over her, the length of the yard, and lands at the
+   wagons between the boy and everyone else. He backs into the wagon. (A full still: the thing over the boy, his
+   light in its eye. Ladi: "a jump with it cornering Fen".)
+5. **The blast.** She does not walk to it. The glove is off in the same movement, her arm goes out straight, and
+   a flat bar of light crosses the yard and takes it off the boy and into the north wall. She has held it and
+   steered it tonight; this is the first time she has hit it. (A full still. Ladi: "her blasting it back".)
+6. **She runs.** The only time anyone sees her run. She puts herself in front of the boy with her back to the
+   wagon. Fen drags his hood up with both hands. She does not look at him or touch him.
+7. **It gets up.** The blow has not marked it. It comes back slower, shaking stone off, its eye on the place
+   where the boy's light was, and stops at the edge of her light. Her bare hand is up and stays up. She cannot
+   walk it anywhere now, because she cannot leave the spot. (A full still to close, in place of the dropped old
+   picture: her in front of the boy, hand up, its eye filling the edge of the frame.) Run 3 begins. Rook is the
+   one left outside.
+
+**Why she is cornered when a minute ago she owned the yard [D].** At the gate she chose her ground and walked it
+where she liked. Now she is fixed to the boy. Nothing about her is weaker; what changed is that she has something
+to stand in front of. The blast also shows the player run 3's rule before run 3 starts: hitting it does not stop
+it.
+
+**What changes from the last staging.** She no longer walks east, and it no longer trails her. The second bare
+hand is now a blow, not a hold, and the glove picture just before it is no longer a risk: she was not wrong about
+the monster, she was interrupted by the boy. She runs once [L]. Still true: she says nothing, she never looks at
+Rook, Fen covers his own light, she does not lift him, the crew are gone.
+**Guards.** Her face shows nothing while she runs, and she makes no sound. The blast is one bar of light for
+about a second, and the hand that held it is what stays up afterwards. Nothing suggests she is tiring.
+**If the board cannot put Rook where the boy can run toward him:** the boy runs for the open gate instead. The
+rest is the same.
+**New pictures:** the hood catching (strip), the leap (still), the blast (still), the corner (still). Her run can
+be the map alone.
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
