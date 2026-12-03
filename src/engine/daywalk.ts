@@ -116,9 +116,11 @@ export const DAYWALK = {
       // Ladi's wording (3 Dec, 6:29 AM): he has a daughter of nine and would not talk round the boy.
       { who: "Rook", text: "One of them looks like a child." },
       { who: "Solenne", text: "Every one of them was a person until the light was taken out.", draft: true },
-      { who: "Rook", text: "It goes cold when one of their shadows reaches me.", draft: true },
+      // Agreed by Ladi (3 Dec, 6:33 AM).
+      { who: "Rook", text: "I go cold when one of their shadows touches me." },
       { who: "Solenne", text: "It is feeling for a way in, and you have no light to keep it out.", draft: true },
-      { who: "Rook", text: "I have put light on them every night since the wreck.", draft: true },
+      // The story thread's second draft (3 Dec), put to Ladi and not yet agreed.
+      { who: "Rook", text: "I thought I was only clearing the dark.", draft: true },
       { who: "Solenne", text: "You put out what was left of them. They were already dead, Salvage.", draft: true },
     ] as WalkLine[],
   },
