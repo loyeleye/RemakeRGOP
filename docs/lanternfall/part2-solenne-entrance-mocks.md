@@ -100,28 +100,42 @@ she blasts it back, she runs into position.
 tonight that she moves fast. She is not surprised by the monster. She is caught out by a frightened child, which
 nobody could have planned for. When it ends she is the one with her back to a wagon.
 
+(Second wording, 4:55 PM, after gameplay checked the first against the canon and the engine. Changes: where it
+comes back from, a turn before the leap, and the hood staying off.)
 1. As played: it goes over the wall, her hand closes, she steps over the lantern, the picture "her" (the glove
    going back on). The yard is quiet. The last three crew slip out through the gate.
-2. **The boy runs.** Fen sees the thing gone and the gate standing open, and breaks from behind the wagon wheel
-   toward Rook, the man who shouted to get him away from it. His hood catches on the wagon's hook and tears back.
-   His light shows, small and warm, the only light in the yard. (A strip. This is the hood picture the board
-   lacked.)
+2. **It comes round.** Outside, something heavy moves along the wall. A stone drops from the top of the wall at
+   the wagon end, and its hands come over, above the boy. (It cannot see his light from beyond the wall: by Ladi's
+   rule it sees a person's light only while it stands in that light's glow. So it has to be there first.)
+3. **The boy runs.** Fen breaks from behind the wagon wheel toward Rook, the man who shouted to get him away from
+   it. His hood catches on the wagon's hook and tears off. It stays hanging on the hook. His light shows, small
+   and warm, and its edge runs across the ground and up the wall onto the thing's hands. (A strip.)
    - Rook, optional [D]: "Your hood! Cover it!" He is a lamplighter and has just been told what the thing eats.
-3. **Her head turns.** It is the first time tonight she has turned her head for anything. She is still at the
-   lantern, in the south-west, the whole yard from the boy.
-4. **The leap.** It comes back over the wall in one jump, over her, the length of the yard, and lands at the
-   wagons between the boy and everyone else. He backs into the wagon. (A full still: the thing over the boy, his
-   light in its eye. Ladi: "a jump with it cornering Fen".)
-5. **The blast.** She does not walk to it. The glove is off in the same movement, her arm goes out straight, and
+4. **It turns, and leaps.** Its head comes round to the light (it always turns before it moves), and it drops
+   from the wall and lands in front of the boy, between him and Rook. He backs into the wagon. (A full still: the
+   thing over the boy, his light in its eye. Ladi: "a jump with it cornering Fen".)
+5. **Her head turns.** The first time tonight she has turned her head for anything. She is still at the lantern
+   in the south-west, the whole yard from the boy.
+6. **The blast.** She does not walk to it. The glove is off in the same movement, her arm goes out straight, and
    a flat bar of light crosses the yard and takes it off the boy and into the north wall. She has held it and
    steered it tonight; this is the first time she has hit it. (A full still. Ladi: "her blasting it back".)
-6. **She runs.** The only time anyone sees her run. She puts herself in front of the boy with her back to the
-   wagon. Fen drags his hood up with both hands. She does not look at him or touch him.
-7. **It gets up.** The blow has not marked it. It comes back slower, shaking stone off, its eye on the place
-   where the boy's light was, and stops at the edge of her light. Her bare hand is up and stays up. She cannot
-   walk it anywhere now, because she cannot leave the spot. (A full still to close, in place of the dropped old
-   picture: her in front of the boy, hand up, its eye filling the edge of the frame.) Run 3 begins. Rook is the
+7. **She runs.** The only time anyone sees her run. She puts herself in front of the boy with her back to the
+   wagon. His hood is on the hook behind the thing and his light is still showing; he has both hands over his
+   head as if that would cover it. She does not look at him or touch him.
+8. **It gets up.** The blow has not marked it. It comes back slower, shaking stone off, its eye on the boy's
+   light, and stops at the edge of hers. Her bare hand is up and stays up. She cannot walk it anywhere now,
+   because she cannot leave the spot. (A full still to close, in place of the dropped old picture: her in front
+   of the boy, hand up, his light behind her, its eye filling the edge of the frame.) Run 3 begins. Rook is the
    one left outside.
+
+**From gameplay's check (4:51 PM) [gameplay D, accepted].** Run 3 already opens with her holding its eye at full
+light, and Ladi picked full ("she has just arrived"), so the blast costs her nothing that shows. The blast breaks
+no rule. Run 3 plays with Fen's light on, so the hood stays off through runs 3 and 4 and the build keeps his
+hood-down figure for both.
+**The hood afterwards [D].** It hangs on the wagon's hook through runs 3 and 4. After the kill, on her "Move. I'm
+not saying it again.", the boy stops at the wagon, takes it down himself and pulls it on as he goes. His fear is
+his glow being seen, so he would not leave without it. From the road on he is hood-up again, which runs 5 and 6
+and the day walk need.
 
 **Why she is cornered when a minute ago she owned the yard [D].** At the gate she chose her ground and walked it
 where she liked. Now she is fixed to the boy. Nothing about her is weaker; what changed is that she has something
@@ -131,7 +145,7 @@ it.
 **What changes from the last staging.** She no longer walks east, and it no longer trails her. The second bare
 hand is now a blow, not a hold, and the glove picture just before it is no longer a risk: she was not wrong about
 the monster, she was interrupted by the boy. She runs once [L]. Still true: she says nothing, she never looks at
-Rook, Fen covers his own light, she does not lift him, the crew are gone.
+Rook, she does not lift the boy, the crew are gone. Fen's light stays showing into run 3.
 **Guards.** Her face shows nothing while she runs, and she makes no sound. The blast is one bar of light for
 about a second, and the hand that held it is what stays up afterwards. Nothing suggests she is tiring.
 **If the board cannot put Rook where the boy can run toward him:** the boy runs for the open gate instead. The
