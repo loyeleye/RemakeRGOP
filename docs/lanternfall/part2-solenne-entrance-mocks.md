@@ -161,6 +161,13 @@ be the map alone.
 | ending-blast-v2 | Her from behind, arm straight, a flat bar of light to the far wall, the thing hit against it | Her pose fits. Fix asked: the thing reads as the size of her head; it should be as tall as the wall |
 | ending-corner-v1 | Her standing in front of the boy, bare hand up and lit, eyes in shadow; the boy crouched at the wheel, hands over his head, his glow showing; its eye at the frame's edge | Fits. Her nose and mouth show, as in her-v2 |
 
+**Built (5:08 PM).** The third staging is in the build (7f3cac2, preview 189). Run 3's places fit: her (10,-1),
+Fen (12,0), it (6,-1), Rook (-6,3), so the boy can run west toward him; the blast throws it to (5,-6.5) on the
+north wall. Not built yet: the stone dropping from the wall, and Fen's hands over his head. The build worries that
+four cards in ten seconds is too many pauses. If so, my order [D]: keep the blast and the corner as full pictures,
+keep the hood as a strip that does not stop the map, and let the leap play on the map alone. Gameplay judges it
+on the recording.
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
