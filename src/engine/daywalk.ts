@@ -113,7 +113,8 @@ export const DAYWALK = {
     words: "PATH AHEAD HAS NO LAMPS. BEWARE OF NIGHTSHADES.",
     lines: [
       { who: "Solenne", text: "If you want to get killed on your own, Salvage, that's your problem." },
-      { who: "Rook", text: "One of them is no taller than the boy.", draft: true },
+      // Ladi's wording (3 Dec, 6:29 AM): he has a daughter of nine and would not talk round the boy.
+      { who: "Rook", text: "One of them looks like a child." },
       { who: "Solenne", text: "Every one of them was a person until the light was taken out.", draft: true },
       { who: "Rook", text: "It goes cold when one of their shadows reaches me.", draft: true },
       { who: "Solenne", text: "It is feeling for a way in, and you have no light to keep it out.", draft: true },
