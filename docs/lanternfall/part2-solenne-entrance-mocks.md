@@ -188,6 +188,41 @@ So the ending has three pictures: the hood (strip), the leap, the corner. Go for
 thread, 5:03 PM ("You're good to draw the new images") and 5:38 PM for the nightshade sign set ("Yes draw those
 too").
 
+## The ending, fourth staging: the white-out (Ladi, 2 Dec 8:25 PM, in the cutscene thread) [L]
+"The transition between Ending 2 and Ending 3 is still too forced. Let's have the screen fade to white after
+Solenne's blast right after Ending 2 then eye's opening transition (the flash temporarily blinded Rook) panning
+from the left side of the screen showing Rook getting up on the map from a knockdown and the crew if we want to
+place them on the map they can be cowering behind the cart after the flash and as we pan the screen we see the Run
+3 starting position with Solenne at the edge with her light warding off the eye and Fen behind her cowering. The
+Ending 3 wide portrait plays and Rook then has a thought bubble or line at that moment "Should I try to help
+them?" (or another line the story thread can come up with) and Run 3 starts.
+Also Ending 2 and Ending 3 images should be flipped horizontally since Solenne and Fen are cornered on the east
+side not from the west side."
+
+What it replaces in the third staging: steps 6 to 8 (the blast seen whole, her run, it getting up). Now the blast
+whites the screen out, and Rook's eyes open on the result: he is getting up from the ground, and she is already
+at the edge of her light with the boy behind her and the thing held off. Nobody sees her run. The pictures are
+flipped to match the board: ending-leap-v6 and ending-corner-v5.
+The crew [L leaves it open: "if we want to place them"]: my view is to leave them out. They slipped out through
+the gate before this, runs 3 and 4 have no crew on the board, and bringing them back for one pan means removing
+them again a second later.
+
+**Rook's thought before run 3 (8:35 PM) [L ask; wording D].** Ladi's placeholder: "Should I try to help them?"
+- Gathered: his thoughts are unvoiced, whole plain sentences that end on a fact, and so far every one is a
+  statement ("Not without the kid.", "I lit that fire for them.", "It has not seen me yet."). He does not yet know
+  the thing cannot see him [L]. She says nothing to him in run 3 [L], so this thought is all the player is handed.
+- My pick: **"It still has not looked at me. The boy is behind her."** The first sentence carries on his earlier
+  thought and tells the player the one thing run 3 turns on, that he is free to move. The second is his reason,
+  and it is about the boy and not about her, which keeps him undecided on her.
+- Shorter, if one sentence is wanted: "The boy is behind her."
+- Checks: six wordings, Ladi's among them unlabelled. The blind reader ranked "The boy is behind her." first and
+  my pick second ("a quiet hook", a little long). The cold bible check found those two the only clean ones and
+  the pick closest to his approved thoughts. Both put "Should I try to help them?" last: it is his only thought
+  that is a question, and he settled the matter of the boy two scenes ago. Dropped: "I don't know what she is. The
+  boy is behind her." (says aloud what the pick leaves unsaid), "...There are lamps in this yard, and I know
+  lamps." (a tutorial, and a quip), "She is holding it, and she can't leave the boy to do more." (he explains
+  her). One round, no second read.
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
