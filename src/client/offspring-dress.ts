@@ -335,6 +335,8 @@ export class OffspringFx {
   private herGrey = 0;
 
   constructor(glow: Glow) {
+    // Run 4's hand-off pictures, asked for with the board so no stand-in card flashes while they load.
+    for (const n of ["p2-handoff-v3", "p2-panel-throw-3"]) new Image().src = `story/${n}.webp`;
     this.glow = glow;
     const L = FIGHT_LOOK, S = OFFSPRING.it.size;
     const mat = (c: string, e?: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...(e ? { emissive: new THREE.Color(e), emissiveIntensity: 0 } : {}) });
