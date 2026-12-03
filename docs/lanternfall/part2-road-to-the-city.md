@@ -1,7 +1,7 @@
 # Arc 1 Part 2: the road from the yard to the city, and the stills between runs 4 and 5 (story thread, 3 Dec 2026, DRAFT, corrected against the maps thread's boards at 12:25 AM PT)
 
-A brainstorm for Ladi. Everything here is [D], mine and unjudged, unless marked [L]. Nothing here approves a
-render, Spark or a voice take.
+A brainstorm for Ladi. Everything here is [D], mine and unjudged, unless marked [L] or [A]. Ladi approved drawing
+the four stills at 1:51 AM (see Ladi's answers); nothing here approves Spark or a voice take.
 
 ## Ladi's ask [L, 3 Dec 12:19 AM, in the build thread]
 "Maybe we want *something* between run 4 and run 5 to transition between the night and the next night. Even if
@@ -28,6 +28,9 @@ conversation with the story thread."
 3. **The boy pointing at the plate.** "I don't think it would be. If he doesn't talk then it's not really a big
    deal." So the plate and the boy's finger stay.
 4. **The water flip: "Yes flip the water" [L, 3 Dec 1:51 AM].** Passed to the maps thread the same minute.
+
+5. **"Yes draw the stills" [L, 3 Dec 1:51 AM].** The cutscene thread has the brief for all four. The build
+   thread's hold is lifted; it wires them with the draft mark until Ladi has judged the pictures.
 
 ## What the player should feel
 After the worst night of his life, distance. He is small, the land is very big, and he is walking behind two

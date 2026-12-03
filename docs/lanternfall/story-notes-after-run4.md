@@ -388,3 +388,5 @@ Full quotes are at the top of `part2-road-to-the-city.md`.
   lid with lightning showing the eyes inside. In the bible under world facts.
 - 1:51 AM: "Yes flip the water" [L]. Maps asked to turn the flow on runs 5 and 6 to run north. Still open: Ladi's
   go to draw the four road stills; the Fixer's name tag at the hand-over.
+- 1:51 AM: "Yes draw the stills" [L]. Brief sent to the cutscene thread; the build thread told the hold is off.
+  Still open: Ladi's judgement of the pictures; the Fixer's name tag at the hand-over.
