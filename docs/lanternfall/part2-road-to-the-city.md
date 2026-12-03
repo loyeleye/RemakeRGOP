@@ -96,9 +96,9 @@ the road is a step away.
    Whether offspring ever leave bodies is not ruled; this picture shows none.
 3. **Midday. The meres.** They are on the bank with black water on both sides. Rook has stopped and turned to
    look back the way they came, because a thin current is pulling everything floating that way. Far off behind
-   them, past a smear of smoke where the yard must be, stand the depths, small in the frame. Their look is being
-   tried as two or three options for Ladi to pick from (see "The depths as a landmark" below); my first draft, a
-   plain dark notch, is withdrawn because it could not be recognised again. Nobody is looking at it but him. In still 1 the boy was the one looking
+   them, past a smear of smoke where the yard must be, stand the depths, small in the frame: the black funnel from the cloud lid to the ground [L pick, see "The
+   depths as a landmark" below]. My first draft, a plain dark notch, is withdrawn because it could not be
+   recognised again. Nobody is looking at it but him. In still 1 the boy was the one looking
    back; now it is Rook. (This is the one far shot of the depths [L idea]. It is small in the frame and nobody
    remarks on it.)
 4. **Late afternoon. The milestone.** See the next section. It is drawn at run 5's waystation, so the picture
@@ -125,6 +125,17 @@ a shape that reads when it is a thumbnail on the horizon, and something it does 
   at any size, in a flashback drawn a hundred years earlier, with no flicker needed.
 My lean is C, since A alone has no outline when the lightning is not firing, and B has nothing to find when you
 get close. The cutscene thread is asked for a couple of living still options to show Ladi.
+
+**PICKED: C [L, 3 Dec 1:45 AM, on the cutscene thread's card].** The black funnel coming down from the cloud
+lid to the ground, with lightning flashes that show the eyes inside. The same funnel outline is to be used in
+the flashbacks and at the Arc 4 return. Pictures, in
+`/mnt/project-files/sogni/lanternfall/production/story/part2/depths/`: depths-C-mid-v1.png and
+depths-C-far-v1.png, each with a -live-preview.webp loop and a -flash-frame.png (0 Spark; the cutscene thread
+keeps the credits row).
+Two notes for still 3, from looking at the far picture [D]: there the funnel stands directly above a sunk hulk
+and could be taken for smoke rising from it, so in the still it should stand on open horizon, clear of any
+wreck. And the yard's smoke and the funnel must not be confused: the smoke is grey, low and drifting; the
+funnel is black, upright and joined to the cloud.
 
 ## The map shot [L idea]
 Ladi: "Maybe a shot of them looking at the map we create as well to show how much distance they've covered?"

@@ -384,4 +384,5 @@ Full quotes are at the top of `part2-road-to-the-city.md`.
   it into this folder. Now in the bible under world facts.
 - The boy pointing at the plate is not too early: "If he doesn't talk then it's not really a big deal."
 - Open: the water flip; Ladi's go to draw the four stills; the Fixer's name tag at the hand-over.
-
+- 1:45 AM: Ladi picked the depths' look on the cutscene thread's card: option C, the black funnel from the cloud
+  lid with lightning showing the eyes inside. In the bible under world facts.
