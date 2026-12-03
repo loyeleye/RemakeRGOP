@@ -63,7 +63,7 @@ anyone naming them.
 **What it costs [maps]:** the water on run 5's and run 6's boards runs south today, the same way they walk. For
 the idea to hold, maps would flip the flow on both boards to run north. It is a change to how the water is drawn
 only, and no tiles move. Maps will do it once Ladi agrees. With the flip the depths lie to the north, behind
-them, beyond the yard: the boy fell in on the side of the low grounds nearest the worst of it, and every step of
+them, beyond the yard: Rook fell in on the side of the low grounds nearest the worst of it, and every step of
 the road is a step away.
 
 ## The stills between runs 4 and 5 (four, no words)
