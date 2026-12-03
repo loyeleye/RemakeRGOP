@@ -49,7 +49,8 @@ wins, then the story bible, and this file gets fixed.
 - Model: none assigned.
 - Real lines: "It was my daughter's." [L, FINAL]. Thoughts [Bible, approved]: "Five of them, and the boy makes six."
   / "I'll eat, and I'll watch their hands while I do." / "He weighed that like a man who means to sell it." / "Not
-  without the kid." Arc 1 Part 3 [Bible]: "You left me." / "You'll do it again." Credits [L]: "You can call me
+  without the kid." Before run 3 [A, 2 Dec 9:05 PM]: "It still has not looked at me. The boy is behind her."
+  Arc 1 Part 3 [Bible]: "You left me." / "You'll do it again." Credits [L]: "You can call me
   Uncle Rook."
 
 **4. Relationship stakes**
