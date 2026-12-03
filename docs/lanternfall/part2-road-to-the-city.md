@@ -27,7 +27,7 @@ conversation with the story thread."
    story folder and never carried it into this folder or the bible. It is in the bible now.
 3. **The boy pointing at the plate.** "I don't think it would be. If he doesn't talk then it's not really a big
    deal." So the plate and the boy's finger stay.
-Still not answered: the water flip (the fourth thing, at the end).
+4. **The water flip: "Yes flip the water" [L, 3 Dec 1:51 AM].** Passed to the maps thread the same minute.
 
 ## What the player should feel
 After the worst night of his life, distance. He is small, the land is very big, and he is walking behind two
@@ -72,7 +72,7 @@ disappeared"]. No relief yet. The stills should be quiet where the yard was loud
    water on a broken stone drain. The embankment road carries on past the board both ways.
 7. **The wall and the wards**, then the city and the foot of the lift.
 
-**One idea that ties the land together [D]:** all the water runs one way, away from the city, toward the depths.
+**One idea that ties the land together [A, Ladi 3 Dec 1:51 AM, by agreeing to the flip]:** all the water runs one way, away from the city, toward the depths.
 The road to the city climbs very slightly the whole time. So "down" on the low grounds has a direction, and it is
 the direction nobody goes. It explains the meres and the culvert, and it lets one still show the depths without
 anyone naming them.
@@ -176,5 +176,5 @@ in as far as they have come. Cleaner, but it is the game talking, not the world.
   board, and the embankment road running on east from run 6's board toward the wall.
 
 ## A fourth thing for Ladi
-4. **The water flip.** Yes or no to maps turning the water on run 5's and run 6's boards to run north. I would
-   say yes: it is cheap, and it gives the low grounds a direction.
+4. **The water flip. ANSWERED: yes [L, 1:51 AM].** Maps turns the water on run 5's and run 6's boards to run
+   north. So the idea that all the water drains away from the city toward the depths is now [A].

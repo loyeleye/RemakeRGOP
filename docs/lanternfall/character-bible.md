@@ -456,6 +456,8 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   show a swarm of eyes moving inside it, or a pitch black swirl. **The look is picked [L, 3 Dec 1:45 AM]:** the cloud lid
   pulled down in one place into a black funnel that reaches the ground, with lightning flashes inside it that
   show a swarm of eyes. The same outline in every era (reference: depths-C-mid-v1 and depths-C-far-v1). First far sight: one still between runs 4 and 5, unremarked.
+- **The water on the low grounds [A, Ladi 3 Dec 1:51 AM: "Yes flip the water"].** All of it drains one way,
+  away from the city and toward the depths, which lie north of the yard. The road to the city runs upstream.
 - **What she did to "the other group" [L, 28 Nov brainstorm, stated as settled 3 Dec 1:16 AM].** Solenne blinded
   the other crew in the city, before they ever left it. There is no camp of theirs on the low grounds. From the
   28 Nov brainstorm, not restated since: they hunted offspring with a bright leader; his wife and child asked
