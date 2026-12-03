@@ -1023,6 +1023,10 @@ function stepWellLook(look: { x: number; y: number } | undefined) {
 
 /** Run 6, v5: how far the eye has eased toward her as she faces the exit (0 to 1), and where she stood. */
 let nudgeK = 0;
+/** The day walk's sign: how far the view has opened to hold the two coming to him, where to, and the zoom it had before. */
+let eyeK = 0;
+let eyeAt: { x: number; y: number; span: number } | null = null;
+let eyeBase = 0;
 let nudgeAt: { x: number; y: number } | null = null;
 
 /** The walking map: a closer camera that follows Rook, and a short fade out when Hesta's game starts. */
@@ -3690,8 +3694,18 @@ function frame(now: number) {
       const nx = nudgeAt ? (nudgeAt.x - tx) * 0.35 * nudgeK : 0, ny = nudgeAt ? (nudgeAt.y - ty) * 0.35 * nudgeK : 0;
       // The day passing into dusk: toward the camp's middle while the lamps are lit.
       const dx = dayEye.k ? (shrine.board.center.x + 0.5 + dayEye.x - tx) * dayEye.k : 0, dy = dayEye.k ? (shrine.board.center.y + 0.5 + dayEye.y - ty) * dayEye.k : 0;
-      cam.cx += (tx + nx + dx - cam.cx) * 0.2;
-      cam.cy += (ty + ny + dy - cam.cy) * 0.2;
+      // The day walk's sign: the view opens to hold him and the two coming to him, and closes on him again after.
+      const eye = room.story?.daywalk?.eye;
+      if (eye && !eyeBase) eyeBase = cam.scale;
+      if (eye) eyeAt = eye;
+      eyeK += ((eye ? 1 : 0) - eyeK) * 0.05;
+      const ex = eyeAt && eyeBase ? (eyeAt.x + 0.5 - tx) * eyeK : 0, ey = eyeAt && eyeBase ? (eyeAt.y + 0.5 - ty) * eyeK : 0;
+      if (eyeAt && eyeBase) {
+        cam.scale = eyeBase * (1 + (Math.min(1, Math.min(cam.w, cam.h) / eyeAt.span / eyeBase) - 1) * eyeK);
+        if (!eye && eyeK < 0.01) (cam.scale = eyeBase), (eyeBase = 0), (eyeK = 0), (eyeAt = null);
+      }
+      cam.cx += (tx + nx + dx + ex - cam.cx) * 0.2;
+      cam.cy += (ty + ny + dy + ey - cam.cy) * 0.2;
     } else {
       const fr = shrine.board.frame;
       cam.cx = (fr ? fr.x + fr.w / 2 : shrine.board.width / 2) + stills.shove.x;

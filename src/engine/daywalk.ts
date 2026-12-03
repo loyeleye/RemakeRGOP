@@ -3,9 +3,11 @@
 // Four short stretches with a cut between them, Rook under the player's control in each: morning and the lift talk,
 // the rise, the hamlet, and dusk with the fork to the sign. Nothing fails and nothing is timed.
 //
-// The boards here are STAND-INS drawn in code (a plain strip with a road down it) until the maps thread's four
-// stretches land; every spot below is in the stand-in's own tiles and moves when the real boards come.
+// The boards are the maps thread's four stretches (daywalk-boards.ts, 3 Dec): every spot below is theirs, turned into
+// board tiles. The ground is flat here: their heights (the road's climb to the rise, the path's fall) are not built yet.
 // Every line marked `draft` is the story thread's draft, unjudged by Ladi, and shows its draft mark.
+
+import { WALK_BOARDS } from "./daywalk-boards.js";
 
 export type Stretch = 1 | 2 | 3 | 4;
 
@@ -27,29 +29,42 @@ export interface WalkThing {
   explore?: WalkLine[];
 }
 
-const W = 76, H = 41, MID = 20;
-
-/** The road's row at column x, per stretch (the stand-in's gentle bends; stretch 4 bears right past its fork). */
-export function roadY(n: Stretch, x: number): number {
-  if (n === 4) return MID + Math.round(Math.max(0, x - 30) * 0.2);
-  return MID + Math.round([0, 2.2, 1.6, 0][n]! * Math.sin(x / [1, 9, 12, 1][n]!));
+/** The board tile of a point in the maps thread's own frame (x along travel, y across). */
+export function walkTile(n: Stretch, [x, y]: readonly [number, number]): [number, number] {
+  const f = WALK_BOARDS[n].frame;
+  return [Math.round(x) - f.x0, Math.round(y) - f.y0];
 }
+export const walkSize = (n: Stretch) => ({ w: WALK_BOARDS[n].rows[0]!.length, h: WALK_BOARDS[n].rows.length });
+/** The road's centre row at board column x (a fraction): between the maps thread's centre points. */
+export function roadAt(n: Stretch, x: number): number {
+  const B = WALK_BOARDS[n], r = B.road, gx = x + B.frame.x0;
+  let k = 0;
+  while (k < r.length - 2 && gx > r[k + 1]![0]) k++;
+  const [x0, y0] = r[k]!, [x1, y1] = r[k + 1]!;
+  return y0 + ((y1 - y0) * Math.max(0, Math.min(1, (gx - x0) / (x1 - x0)))) - B.frame.y0;
+}
+/** The road's row at board column x. */
+export const roadY = (n: Stretch, x: number) => Math.round(roadAt(n, x));
+const spot = (n: Stretch, key: string) => WALK_BOARDS[n].spots[key] as [number, number];
+const zone = (n: Stretch, key: string) => {
+  const [x0, y0, x1, y1] = WALK_BOARDS[n].spots[key] as [number, number, number, number], f = WALK_BOARDS[n].frame;
+  return { x0: x0 - f.x0, y0: y0 - f.y0, x1: x1 - f.x0, y1: y1 - f.y0 };
+};
+export const inZone = (z: { x0: number; y0: number; x1: number; y1: number }, p: { x: number; y: number }) => p.x >= z.x0 && p.x <= z.x1 && p.y >= z.y0 && p.y <= z.y1;
 
 export const DAYWALK = {
   on: 1,
   title: "The road by day",
   shrine: (n: Stretch) => `daywalk-${n}`,
-  w: W,
-  h: H,
   /** His pace against a run's walk (the brief's `speed`). */
   speed: 1.75,
   /** Her base pace as a share of his; her slowest once he hangs back; the gaps (tiles of road) between. */
   her: { pace: 0.9, slow: 0.35, near: 7, far: 14, lead: 5 },
   /** Fen behind her (tiles of road) until the rise; then beside Rook. */
   fenBack: 1.5,
-  /** Where he starts, and the column that ends a stretch. */
-  startX: 3,
-  endX: W - 4,
+  /** Where he starts (the maps thread's [0, 0]), and how far short of the board's end a stretch ends. */
+  startX: 0,
+  endBefore: 3,
   /** A line's time on screen: `lineSec` plus `perChar` a character, or its clip and a breath. */
   lineSec: 1.3,
   perChar: 0.05,
@@ -66,36 +81,33 @@ export const DAYWALK = {
     { who: "Rook", text: "Where are you going?" },
     { who: "Solenne", text: "The boy goes home to the city." },
   ] as WalkLine[],
-  /** Stretch 2: stepping within `r` of the rise's edge shows the far view once; Fen comes to stand beside him. */
-  rise: { at: [40, roadY(2, 40) - 7] as [number, number], r: 3 },
-  /** Stretch 3: Fen's doorway (he stands and looks in, then pulls his hood lower), and the yard. */
-  hamlet: { door: [50, roadY(3, 50) - 4] as [number, number], x0: 22, x1: 62 },
-  /** Stretch 4: the fork, the side path to the sign, her mark past the fork, the shapes, the soft wall and the dead brazier. */
+  /** Stretch 2: stepping into the rise's pocket shows the far view once; Fen comes to stand at its edge, and walks beside Rook from here on (or from this far past it). */
+  rise: { zone: zone(2, "riseZone"), fen: walkTile(2, spot(2, "fenAtRise")), past: 8 },
+  /** Stretch 3: while Rook is in the yard behind the houses, Fen stands in the doorway looking in. */
+  hamlet: { yard: zone(3, "yardZone"), door: walkTile(3, spot(3, "fenInDoor")) },
+  /** Stretch 4: the fork, her mark past it, the cold, the shapes, and the end of the road (run 6's board has the brazier). */
   fork: {
-    x: 30,
-    /** The side path: `len` tiles up and to the right from the fork, rising `rise` a tile. */
-    len: 20,
-    rise: 0.55,
-    /** She stands this many tiles of road past the fork while he is on the path. */
-    mark: 12,
+    x: walkTile(4, spot(4, "fork"))[0],
+    /** She stands at this column of road while he is down the path (the maps thread's waitMark). */
+    mark: walkTile(4, spot(4, "waitMark"))[0],
+    /** He is off the road and on the path once he is this many rows north of its centre. */
+    off: 4,
     /** The cold starts this near the sign; the sign's words come up by themselves after this long beside it. */
-    cold: 6,
+    cold: WALK_BOARDS[4].spots.coldFrom as number,
     idleSec: 6,
-    /** Still 1 holds this long when it came up by the wait rule. */
     /** The second still plays when she is this near him. */
     stepback: 3,
-    /** He can go this many tiles past the sign. */
-    wall: 4,
-    /** The shapes at the path's far end, as offsets from the sign; the third is no taller than the boy. They step back this far as she comes. */
-    shapes: [[6, -3, 1], [7, -2, 1], [8, -4, 0.55], [9, -2, 1], [7, -5, 1], [10, -4, 1]] as [number, number, number][],
-    back: 2,
+    /** The shapes on the dark ground past the soft wall (board tiles, and each one's height against a grown one: the third is no taller than the boy). They step back this far as she comes. */
+    shapes: (WALK_BOARDS[4].spots.shapes as [number, number][]).map(([x, y], i) => [x - WALK_BOARDS[4].frame.x0, y - WALK_BOARDS[4].frame.y0, i === 2 ? 0.55 : 1] as [number, number, number]),
+    back: [1.6, -1.2] as [number, number],
     /** The shapes at the land's edge near the end of the road (run 6's kind, harmless here), once he is this share of the way. */
     dusk: 0.72,
-    edge: [[58, 3], [66, 2], [72, 12], [60, 38], [70, 37]] as [number, number][],
-    brazier: 71,
-    /** He is within this of her at the brazier: she turns to him, a beat, and run 6 is next. */
+    edge: ([[58, -1], [66, 0], [74, 1], [62, 11], [72, 12]] as [number, number][]).map((q) => walkTile(4, q)),
+    /** He is within this of her at the road's end: she turns to him, a beat, and run 6 is next. */
     meet: 4,
     beatSec: 2,
+    /** While they come to him at the sign the view opens to hold all three: this much room round them (tiles), and never wider than `most`. */
+    eye: { pad: 8, most: 34 },
   },
   sign: {
     words: "PATH AHEAD HAS NO LAMPS. BEWARE OF NIGHTSHADES.",
@@ -111,68 +123,60 @@ export const DAYWALK = {
   },
 };
 
-const signAt = (): [number, number] => [DAYWALK.fork.x + DAYWALK.fork.len, pathY(DAYWALK.fork.len)];
-/** The side path's row, `i` tiles along it from the fork. */
-export function pathY(i: number) {
-  return MID - 1 - Math.round(i * DAYWALK.fork.rise);
-}
-export const DAYWALK_SIGN = signAt();
+export const DAYWALK_SIGN = walkTile(4, spot(4, "sign"));
+/** Where he stands to read it. */
+export const DAYWALK_SIGN_READ = walkTile(4, spot(4, "signRead"));
 
 const T = (text: string): WalkLine => ({ who: "Rook", text, thought: true, draft: true });
 const R = (text: string): WalkLine => ({ who: "Rook", text, draft: true });
 const S = (text: string): WalkLine => ({ who: "Solenne", text, draft: true });
 
+const at = (n: Stretch, x: number, y: number) => walkTile(n, [x, y]);
 export const DAYWALK_THINGS: Record<Stretch, WalkThing[]> = {
-  1: [{ id: "post", kind: "post", at: [34, roadY(1, 34) - 4], h: 1.2, taps: [[T("Someone has cut the same mark into every arm.")]], wait: [S("The order sits in the largest city and marks every road that leads to it.")] }],
+  1: [{ id: "post", kind: "post", at: walkTile(1, spot(1, "post")), h: 1.2, taps: [[T("Someone has cut the same mark into every arm.")]], wait: [S("The order sits in the largest city and marks every road that leads to it.")] }],
+  // The far view's two things stand at the rise's edge, either side of the maps thread's riseEdge, until the picture is drawn.
   2: [
     {
-      id: "thread", kind: "thread", at: [38, roadY(2, 40) - 10], h: 2.5,
+      id: "thread", kind: "thread", at: at(2, 36, -15), h: 2.5,
       taps: [[T("From here it is thinner than a lamp wick.")], [R("How far is that?"), S("It is a day and a half at the boy's pace.")]],
       wait: [S("Look at it while you walk, Salvage.")],
     },
     {
-      id: "tower", kind: "tower", at: [43, roadY(2, 40) - 10], h: 1.8,
+      id: "tower", kind: "tower", at: at(2, 40, -15), h: 1.8,
       taps: [[T("That is a great deal of fire for nobody.")], [R("Who keeps a fire out there?"), S("Crews are paid to keep it fed.")], [R("It would take fifty lights a night to hold a fire that size."), S("It is brighter than the city.")]],
     },
   ],
   3: [
-    { id: "lamp", kind: "lamp", at: [30, roadY(3, 30) - 3], h: 1.4, taps: [[T("Every one is trimmed and filled, and has a hood tied over it.")], [R("A hooded lamp is no use to anyone."), S("Covering every light they had did not hide them.")]] },
-    { id: "cart", kind: "cart", at: [37, roadY(3, 37) + 2], h: 0.8, taps: [[T("They did not stop to take it.")]] },
-    { id: "hook", kind: "hook", at: [51, roadY(3, 50) - 4], h: 0.9, taps: [[T("The hood on that hook is too small for the boy.")]] },
-    { id: "last", kind: "house", at: [60, roadY(3, 60) - 3], h: 0.4, taps: [], explore: [S("There were forty people here two winters ago.")] },
+    { id: "lamp", kind: "lamp", at: walkTile(3, spot(3, "lamp")), h: 1.4, taps: [[T("Every one is trimmed and filled, and has a hood tied over it.")], [R("A hooded lamp is no use to anyone."), S("Covering every light they had did not hide them.")]] },
+    { id: "cart", kind: "cart", at: at(3, 44, -12), h: 0.8, taps: [[T("They did not stop to take it.")]] },
+    // The small hood on its hook, on the wall beside the doorway Fen stands in.
+    { id: "hook", kind: "hook", at: at(3, 32, -8), h: 1.2, taps: [[T("The hood on that hook is too small for the boy.")]] },
+    { id: "last", kind: "house", at: walkTile(3, spot(3, "lastHouse")), h: 0.4, taps: [], explore: [S("There were forty people here two winters ago.")] },
   ],
   4: [{ id: "sign", kind: "sign", at: DAYWALK_SIGN, h: 1.3, taps: [] }],
 };
 
-/** The hamlet's seven houses (stretch 3): each one's middle tile; five tiles wide and three deep, the lane between them. */
-export const DAYWALK_HOUSES: [number, number][] = ([[26, -1], [26, 1], [34, -1], [41, 1], [50, -1], [50, 1], [60, -1]] as [number, number][]).map(([hx, side]) => [hx, roadY(3, hx) + side * 6]);
+/** Solid things the board has that are drawn as their own pieces, not as wreck stubs: houses (each a box of tiles), the lane's cold lamp posts. */
+export function walkPieces(n: Stretch): { houses: [number, number, number, number][]; lamps: [number, number][] } {
+  const rows = WALK_BOARDS[n].rows, seen = new Set<string>(), houses: [number, number, number, number][] = [], lamps: [number, number][] = [];
+  rows.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch === "l") lamps.push([x, y]);
+      if (ch !== "H" && ch !== "d") return;
+      if (seen.has(`${x},${y}`) || ch === "d") return;
+      // One house: the run of H (and its doorway) from here, right and down.
+      let x1 = x, y1 = y;
+      const isH = (c: string | undefined) => c === "H" || c === "d";
+      while (isH(rows[y]![x1 + 1])) x1++;
+      while (isH(rows[y1 + 1]?.[x])) y1++;
+      for (let yy = y; yy <= y1; yy++) for (let xx = x; xx <= x1; xx++) seen.add(`${xx},${yy}`);
+      houses.push([x, y, x1, y1]);
+    }),
+  );
+  return { houses, lamps };
+}
 
-/** A hash for the stand-in's scatter, the same every time. */
-const hash = (x: number, y: number, n: number) => {
-  let h = (x * 374761393 + y * 668265263 + n * 2147483647) | 0;
-  h = (h ^ (h >> 13)) * 1274126177;
-  return ((h ^ (h >> 16)) >>> 0) / 4294967296;
-};
-
-/** The stand-in board for a stretch: open ground, the road (kept clear; daywalk-dress.ts draws it), a scatter of wreck stubs ("#") away from it, the hamlet's houses and the two wrecks by the sign. */
+/** The board's rows for the engine: walkable ground as open floor, wrecks as stubs, and everything drawn as its own piece (or off the board) as edge. */
 export function daywalkRows(n: Stretch): string[] {
-  const g: string[][] = Array.from({ length: H }, () => Array.from({ length: W }, () => "."));
-  const F = DAYWALK.fork;
-  const clear = (x: number, y: number) => {
-    if (Math.abs(y - roadY(n, x)) <= 3) return true;
-    if (n === 4) for (let i = -1; i <= F.len + F.wall + 2; i++) if (Math.abs(x - (F.x + i)) <= 2 && Math.abs(y - pathY(Math.min(i, F.len))) <= 3) return true;
-    for (const t of DAYWALK_THINGS[n]) if (Math.abs(x - t.at[0]) <= 2 && Math.abs(y - t.at[1]) <= 2) return true;
-    if (n === 2 && Math.hypot(x - DAYWALK.rise.at[0], y - DAYWALK.rise.at[1]) <= 6) return true;
-    return false;
-  };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!clear(x, y) && hash(x, y, n) < 0.008) g[y]![x] = "#";
-  for (let x = 0; x < W; x++) for (let d = -1; d <= 1; d++) g[roadY(n, x) + d]![x] = ".";
-  if (n === 3) for (const [hx, hy] of DAYWALK_HOUSES) for (let dx = -2; dx <= 2; dx++) for (let dy = -1; dy <= 1; dy++) g[hy + dy]![hx + dx] = "#";
-  if (n === 4) {
-    for (let i = 1; i <= F.len; i++) g[pathY(i)]![F.x + i] = ".";
-    // Two wrecks either side of the path's far end, and the dark's edge past the soft wall.
-    const [sx, sy] = DAYWALK_SIGN;
-    for (let dx = 2; dx <= 6; dx++) for (const dy of [-6, -7, 2, 3]) g[sy + dy]![sx + dx] = "#";
-  }
-  return g.map((r) => r.join(""));
+  return WALK_BOARDS[n].rows.map((row) => [...row].map((ch) => ("r.ydp".includes(ch) ? "." : ch === "#" ? "#" : " ")).join(""));
 }

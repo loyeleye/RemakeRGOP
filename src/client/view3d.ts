@@ -3546,7 +3546,7 @@ export class World {
     this.coin.position.lerpVectors(a.position, b.position, k);
     this.coin.position.y = 1.05 + Math.sin(k * Math.PI) * 0.35;
   }
-  /** The day walk between runs 5 and 6: its things, shapes and brazier (daywalk-dress.ts). */
+  /** The day walk between runs 5 and 6: its ground, houses, things and shapes (daywalk-dress.ts). */
   private daywalkFx: DaywalkFx | null = null;
   private daywalkOf = "";
   private stepDaywalk(st: DrawState, time: number) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAYWALK, DAYWALK_SIGN, DAYWALK_THINGS, daywalkRows, roadY, type Stretch } from "../src/engine/daywalk.js";
+import { DAYWALK, DAYWALK_SIGN, DAYWALK_SIGN_READ, DAYWALK_THINGS, daywalkRows, roadY, walkSize, type Stretch } from "../src/engine/daywalk.js";
 import { Mover } from "../src/engine/board.js";
 import { PANELS } from "../src/engine/panels.js";
 import { DayWalkRoom } from "../src/server/daywalk.js";
@@ -26,39 +26,47 @@ function room(n: Stretch) {
 }
 
 describe("Part 2, the day walk between runs 5 and 6", () => {
-  it("the stand-in boards: the road, every thing and the side path stand on open ground", () => {
+  it("the maps thread's boards: the road, a place to stand by every thing, the doorway and the sign's reading spot are open ground", () => {
     for (const n of [1, 2, 3, 4] as Stretch[]) {
-      const rows = daywalkRows(n);
-      expect(rows.length).toBe(DAYWALK.h);
+      const rows = daywalkRows(n), { w, h } = walkSize(n);
+      expect(rows.length).toBe(h);
       const { r } = room(n), b = r.state.game.board;
-      for (let x = 0; x < DAYWALK.w; x++) expect(b.passable({ x, y: roadY(n, x) }, Mover.Walker), `${n}: road ${x}`).toBe(true);
-      for (const t of DAYWALK_THINGS[n]) expect(b.passable({ x: t.at[0], y: t.at[1] + 1 }, Mover.Walker), `${n}: ${t.id}`).toBe(true);
+      for (let x = 0; x < w; x++) expect(b.passable({ x, y: roadY(n, x) }, Mover.Walker), `${n}: road ${x}`).toBe(true);
+      for (const t of DAYWALK_THINGS[n]) {
+        const near = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => ({ x: t.at[0] + dx, y: t.at[1] + dy })));
+        expect(near.some((q) => b.inside(q) && b.passable(q, Mover.Walker)), `${n}: ${t.id}`).toBe(true);
+      }
     }
+    const b3 = room(3).r.state.game.board, b4 = room(4).r.state.game.board;
+    expect(b3.passable({ x: DAYWALK.hamlet.door[0], y: DAYWALK.hamlet.door[1] }, Mover.Walker)).toBe(true);
+    expect(b4.passable({ x: DAYWALK_SIGN_READ[0], y: DAYWALK_SIGN_READ[1] }, Mover.Walker)).toBe(true);
+    expect(b4.passable({ x: DAYWALK_SIGN[0], y: DAYWALK_SIGN[1] }, Mover.Walker)).toBe(false);
   });
 
   it("stretch 1: walking straight through, the lift talk is said on the move and the stretch ends at its far end", () => {
     const { r, said, tick, go, rook } = room(1);
-    go(DAYWALK.endX + 1, roadY(1, DAYWALK.endX + 1));
+    const end = walkSize(1).w - DAYWALK.endBefore;
+    go(end + 1, roadY(1, end + 1));
     let n = 0;
     for (; n < 400 && !r.state.done; n++) tick();
     expect(r.state.done).toBe(true);
     expect(said.map((l) => l.text)).toEqual(DAYWALK.lift.map((l) => l.text));
     expect(said.every((l) => !l.draft)).toBe(true);
-    expect(rook().pos.x).toBeGreaterThanOrEqual(DAYWALK.endX);
-    // About 25 seconds at this pace.
-    expect((n * r.beatMs) / 1000).toBeLessThan(40);
+    expect(rook().pos.x).toBeGreaterThanOrEqual(end);
+    expect((n * r.beatMs) / 1000).toBeLessThan(45);
   });
 
   it("she never stops and never waits: with him standing still she goes on, slower, to the end of the road", () => {
     const { r, tick, her } = room(1);
+    const W = walkSize(1).w;
     let last = her().pos.x, stuck = 0, worst = 0;
-    for (let i = 0; i < 300 && her().pos.x < DAYWALK.w - 2; i++) {
+    for (let i = 0; i < 400 && her().pos.x < W - 2; i++) {
       tick();
       stuck = her().pos.x === last ? stuck + 1 : 0;
       worst = Math.max(worst, stuck);
       last = her().pos.x;
     }
-    expect(her().pos.x).toBe(DAYWALK.w - 2);
+    expect(her().pos.x).toBe(W - 2);
     expect(worst).toBeLessThanOrEqual(4);
     expect(r.state.done).toBe(false);
   });
@@ -82,15 +90,37 @@ describe("Part 2, the day walk between runs 5 and 6", () => {
     go(tower.at[0], tower.at[1]);
     tick(20);
     expect(said.length).toBe(5);
-    // Standing by the thread of light.
-    go(thread.at[0] + 1, thread.at[1] + 1);
-    tick(40);
-    expect(said[said.length - 1]!.text).toBe("Look at it while you walk, Salvage.");
+    // Standing by the thread of light brings her line; a tap made while it is up is kept, and answered when it ends.
+    go(thread.at[0] - 1, thread.at[1] + 2);
+    for (let i = 0; i < 80 && said.length < 6; i++) tick();
+    expect(said[5]!.text).toBe("Look at it while you walk, Salvage.");
+    go(thread.at[0], thread.at[1]);
+    tick(1);
+    expect(said.length).toBe(6);
+    tick(30);
+    expect(said[6]!.text).toBe("From here it is thinner than a lamp wick.");
   });
 
-  it("stretch 4: taking the road skips the sign, and it ends when he comes up to her at the dead brazier", () => {
+  it("stretch 3: while he is in the yard behind the houses the boy stands in the doorway, and the last house has her line", () => {
+    const { said, tick, go, rook, fen } = room(3);
+    const lamp = DAYWALK_THINGS[3].find((t) => t.id === "lamp")!, [dx, dy] = DAYWALK.hamlet.door;
+    go(lamp.at[0], lamp.at[1]);
+    for (let i = 0; i < 150 && said.length < 1; i++) tick();
+    expect(said[0]!.text).toBe("Every one is trimmed and filled, and has a hood tied over it.");
+    tick(40);
+    expect(fen().pos).toMatchObject({ x: dx, y: dy });
+    const last = DAYWALK_THINGS[3].find((t) => t.id === "last")!;
+    go(last.at[0], last.at[1] - 1);
+    for (let i = 0; i < 150 && !said.some((l) => l.text.startsWith("There were forty")); i++) tick();
+    expect(said.some((l) => l.text === "There were forty people here two winters ago.")).toBe(true);
+    tick(30);
+    expect(Math.max(Math.abs(fen().pos.x - rook().pos.x), Math.abs(fen().pos.y - rook().pos.y))).toBeLessThanOrEqual(2);
+  });
+
+  it("stretch 4: taking the road skips the sign, and it ends when he comes up to her at the end of the road, even with him there first", () => {
     const { r, said, shown, tick, go } = room(4);
-    const bx = DAYWALK.fork.brazier - 2;
+    const bx = walkSize(4).w - 2;
+    // He is the faster: he gets to her last tile before she does, the boy beside him.
     go(bx, roadY(4, bx));
     for (let i = 0; i < 400 && !r.state.done; i++) tick();
     expect(r.state.done).toBe(true);
@@ -106,7 +136,10 @@ describe("Part 2, the day walk between runs 5 and 6", () => {
     for (let i = 0; i < 120 && r.state.phase === "none"; i++) tick();
     expect(r.state.phase).not.toBe("none");
     // She stood at her mark past the fork while he was down the path.
-    expect(her().pos.x).toBeLessThanOrEqual(DAYWALK.fork.x + DAYWALK.fork.mark);
+    expect(her().pos.x).toBeLessThanOrEqual(DAYWALK.fork.mark);
+    // The view opens to hold him and the two coming.
+    tick(3);
+    expect(r.storyView().daywalk!.eye).toBeDefined();
     for (let i = 0; i < 600 && r.state.phase !== "back"; i++) tick();
     expect(r.state.phase).toBe("back");
     expect(shown).toEqual(["dw-sign", "dw-sign-boy", "dw-sign-stepback", "dw-sign-l1", "dw-sign-l23", "dw-sign-l6", "dw-sign-l7", "dw-sign-hold"]);
@@ -116,14 +149,16 @@ describe("Part 2, the day walk between runs 5 and 6", () => {
     const onPics = ["dw-sign-l1", "dw-sign-l23", "dw-sign-l6", "dw-sign-l7"].flatMap((id) => PANELS[id as "dw-sign-l1"].panels.map((p) => (p as { line?: { text: string } }).line?.text));
     expect(onPics).toEqual([0, 1, 2, 5, 6].map((i) => DAYWALK.sign.lines[i]!.text));
     expect(Math.max(Math.abs(fen().pos.x - rook().pos.x), Math.abs(fen().pos.y - rook().pos.y))).toBeLessThanOrEqual(4);
-    // He cannot go past the soft wall.
-    go(sx + DAYWALK.fork.wall + 3, sy - 3);
-    tick(20);
-    expect(rook().pos.x).toBeLessThanOrEqual(sx + DAYWALK.fork.wall);
-    // Back to the road and on to the brazier.
-    const bx = DAYWALK.fork.brazier - 2;
+    expect(r.storyView().daywalk!.eye).toBeUndefined();
+    // The dark ground past the sign stops him short of the shapes.
+    const [hx, hy] = DAYWALK.fork.shapes[0]!;
+    go(hx, hy);
+    tick(30);
+    expect(rook().pos.y).toBeGreaterThan(hy + 1);
+    // Back to the road and on to its end.
+    const bx = walkSize(4).w - 3;
     go(bx, roadY(4, bx));
-    for (let i = 0; i < 500 && !r.state.done; i++) tick();
+    for (let i = 0; i < 700 && !r.state.done; i++) tick();
     expect(r.state.phase).toBe("over");
     expect(r.storyView().daywalk!.cold).toBe(0);
     expect(r.state.done).toBe(true);
