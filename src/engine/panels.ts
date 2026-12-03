@@ -263,28 +263,32 @@ export const PANELS = {
       },
     ],
   },
-  // The last picture after The walk, before run 3: her between the boy and it (the cutscene thread's yard-close v4, a wide strip).
-  "run2-close": {
-    get fade() {
-      return RUN2_YARD.stills.fade;
-    },
-    panels: [{ slot: "p2-yard-close-v4", hold: 2.5, ph: "She stands between the boy and it." }],
-  },
-  // The boy's hood caught on the wagon's hook (run 3's own hood-slip picture, reused as it is), in the ending after The walk.
+  // The walk's ending (the cutscene thread's draft cards for the story thread's third staging, 3 Dec; wide strips): the boy running
+  // bareheaded with his hood left on the hook and its hands on the wall; it over him at the wagon; her bar of light; and the last
+  // picture before run 3, her between him and it.
   "run2-hood": {
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    square: true,
-    panels: [
-      {
-        slot: "part2-yard-22b-v1",
-        get hold() {
-          return RUN2_YARD.gate.cardSec;
-        },
-        ph: "His hood caught on the wagon's hook.",
-      },
-    ],
+    panels: [{ slot: "p2-ending-hood", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "His hood left on the wagon's hook; its hands on the wall." }],
+  },
+  "run2-leap": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [{ slot: "p2-ending-leap", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "It looms over him at the wagon." }],
+  },
+  "run2-blast": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [{ slot: "p2-ending-blast", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "Her bar of light throws it into the far wall." }],
+  },
+  "run2-close": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [{ slot: "p2-ending-corner", hold: 2.5, ph: "She stands between the boy and it." }],
   },
   "run2-walk": {
     get fade() {

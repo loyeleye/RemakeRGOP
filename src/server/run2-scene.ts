@@ -128,6 +128,8 @@ export class Walker {
   private steps: [number, number][];
   /** Standing where they are for now. */
   hold = false;
+  /** Tiles a tick. */
+  stride = 1;
   constructor(
     readonly who: { id: number; name: string },
     board: Board,
@@ -157,8 +159,10 @@ export class Walker {
     this.py = this.y;
     if (this.wait > 0) return void this.wait--;
     if (this.hold) return;
-    const to = this.steps.shift();
-    if (to) [this.x, this.y] = to;
+    for (let i = 0; i < this.stride; i++) {
+      const to = this.steps.shift();
+      if (to) [this.x, this.y] = to;
+    }
   }
 }
 
@@ -173,7 +177,7 @@ export class YardEnding {
   private k = 0;
   private at = 0;
   /** Scene ticks of the things that happen once. */
-  private m: { strike?: number; look?: number; take?: number; run?: number; turn?: number; set?: number } = {};
+  private m: { strike?: number; look?: number; take?: number; run?: number; turn?: number; set?: number; rook3?: number } = {};
   private it: { x: number; y: number; face: number; leap?: { from: Spot; to: Spot; t0: number; ticks: number } } | null = null;
   private leg = 0;
   private hits: { tick: number; x: number; y: number; by?: number }[] = [];
@@ -215,8 +219,8 @@ export class YardEnding {
     // Before it shows: what the fire was for.
     this.lines("lure");
     // The reworked entrance: the boy is by the wagons all through it, where run 3 has him.
-    // The entrance prototypes: the boy is by the wagons already. In The walk his hood is up (his light does not show) and he stands a little out from the wagon.
-    if (RUN2.end.yard.gate.on) this.boy = new Walker(YARD_BOY, game.board, [RUN2.end.yard.gate.on === 1 ? RUN2.end.yard.gate.after.fenFrom : run3Starts().boy], 0);
+    // The entrance prototypes: the boy is by the wagons already. In The walk his hood is up (his light does not show).
+    if (RUN2.end.yard.gate.on) this.boy = new Walker(YARD_BOY, game.board, [run3Starts().boy], 0);
     if (RUN2.end.yard.gate.on === 1) this.boyLit = false;
   }
 
@@ -572,66 +576,77 @@ export class YardEnding {
   }
 
   /**
-   * After The walk (RUN2.end.yard.gate.after): she turns east and walks on, never faster and never looking back; it comes
-   * back over the wall and trails her; near the wagons the boy's hood snags and his light shows; it goes for him, meets the
-   * edge of her light and tears itself round it; she takes her last two steps, it is where run 3 starts it, and the boy
-   * pulls his own hood back up.
+   * After The walk (RUN2.end.yard.gate.after; Ladi, 2 Dec 4:48 PM PT: a real reason she ends up guarding the boy, "a jump with it
+   * cornering Fen and then her blasting it back so she can run into position"; the events are the story thread's third staging, a
+   * draft). She has stepped over the lantern and it is out over the west wall; the last of the crew slip out. Its hands come over
+   * the east wall above the boy at the wagons. He runs for Rook; his hood tears off on the wagon's hook and his light runs across
+   * the ground onto it. It turns to the light, drops from the wall and lands between him and Rook; he backs into the wagon. Her
+   * head turns, and a bar of her light across the whole yard throws it into the north wall. She runs, the only time she does, and
+   * stands in front of the boy. It gets up, comes back slower, and stops at her light: where run 3 starts it. His hood stays off.
    */
-  private aft = { hood: -1, held: -1, loose: -1, up: -1, a: 0, eye: null as Spot | null };
+  private aft = { hood: -1, jump: -1, land: -1, blast: -1, up: -1, eye: null as Spot | null };
   private boyLit = true;
+  private herLook: Spot | null = null;
+  private bar: { from: Spot; to: Spot; tick: number } | null = null;
   private after(vt: number, b: number) {
-    const Y = RUN2.end.yard, G = Y.gate, A = G.after, S = this.aft, it = this.it!, g = this.game, R3 = run3Starts(), wait = this.T(G.one.backSec);
+    const Y = RUN2.end.yard, G = Y.gate, A = G.after, S = this.aft, it = this.it!, g = this.game, R3 = run3Starts();
     if (b === 1) {
-      const w = this.her!;
-      this.her = new Walker(YARD_SOLENNE, g.board, [[w.x, w.y], ...A.path, R3.solenne], 0);
       this.pose = null;
       this.slipOut();
-      const from = Y.over.path[0]!, to = Y.over.path.at(-1)!;
-      (it.leap = { from, to, t0: vt - 1, ticks: wait }), (it.x = to[0]), (it.y = to[1]), (it.face = 0);
-      // The boy backs from it against the wagon.
-      this.boy = new Walker(YARD_BOY, g.board, [A.fenFrom, R3.boy], 0);
+      // It has come round outside the wall: its hands over the top at the wagon end, above the boy. The eye goes there.
+      (it.x = A.wallAt[0]), (it.y = A.wallAt[1]), (it.face = Math.PI);
+      S.eye = R3.boy;
     }
-    const her = this.her!, boy = this.boy!;
-    if (b === 1 + wait) delete it.leap;
-    if (b < 1 + wait) return;
-    // She stops two steps short of the boy while it is at her light, and does not shift.
-    her.hold = S.loose < 0 && (her.left <= A.last || S.held >= 0);
-    if (S.hood < 0) {
-      // His hood catches on the wagon's iron hook as she nears, and his light shows (the hood-slip picture). Until then it trails her, well back.
-      if (Math.hypot(R3.boy[0] - her.x, R3.boy[1] - her.y) <= A.hoodNear) (S.hood = b), (this.boyLit = true), (S.eye = R3.boy), this.show("run2-hood");
-      else this.come([her.x, her.y], A.trailSpeed, A.trail);
+    // He runs for Rook, and his hood tears off on the wagon's iron hook: his light shows (the hood-slip picture).
+    if (b === 1 + A.hoodAfter) {
+      this.boy = new Walker(YARD_BOY, g.board, [R3.boy, A.fenRun], 0);
+      (S.hood = b), (this.boyLit = true), this.show("run2-hood"), this.lines("hood");
+    }
+    if (S.hood < 0) return;
+    const boy = this.boy!, n = b - S.hood;
+    // The tell: it turns to his light before it moves.
+    if (n < A.tell) return void (it.face = Math.atan2(boy.y - it.y, boy.x - it.x));
+    // It drops from the wall and lands between him and Rook; he backs into the wagon.
+    if (n === A.tell) {
+      const jt = this.T(A.jumpSec);
+      (S.jump = b), (S.land = b + jt);
+      (it.leap = { from: [it.x, it.y], to: A.corner, t0: vt - 1, ticks: jt }), (it.x = A.corner[0]), (it.y = A.corner[1]);
+      it.face = 0;
+    }
+    if (b === S.land) this.show("run2-leap"), delete it.leap, (this.boy = new Walker(YARD_BOY, g.board, [[boy.x, boy.y], R3.boy], 0));
+    if (b < S.land) return;
+    const her = this.her!;
+    if (S.blast < 0) {
+      // It stands over him. Her head turns, the first time tonight; then her bare hand is out and a bar of her light crosses the yard.
+      it.face = Math.atan2(R3.boy[1] - it.y, R3.boy[0] - it.x);
+      if (b >= S.land + A.turn) this.herLook = [it.x, it.y];
+      if (b >= S.land + A.loom) (S.blast = b), (this.herLight = OFFSPRING.her.full), (this.shove = vt), (this.bar = { from: [her.x, her.y], to: [it.x, it.y], tick: vt }), this.show("run2-blast");
       return;
     }
-    const toBoy = Math.atan2(boy.y - it.y, boy.x - it.x), n = b - S.hood;
-    // The tell: it turns on the spot to his light. Her bare hand is out and her light open; no picture this time.
-    if (n < A.tell) return void this.turn(toBoy);
-    if (n === A.tell) (S.eye = null), (this.herLight = OFFSPRING.her.full);
-    if (S.held < 0) {
-      // It goes for him, and she is in its way: it gets as far as the edge of her light.
-      if (this.come([her.x, her.y], A.speed, A.edge)) (S.held = b), (her.hold = true), (S.a = Math.atan2(it.y - her.y, it.x - her.x));
+    const h = b - S.blast;
+    if (h <= A.knockTicks) {
+      // Thrown off him into the north wall, its claws ploughing.
+      if (this.furrows.length < G.one.furrows + A.knockTicks) this.furrows.push([it.x, it.y]);
+      const dx = A.knock[0] - it.x, dy = A.knock[1] - it.y, left = A.knockTicks - h + 1;
+      (it.x += dx / left), (it.y += dy / left);
+      this.herLook = [it.x, it.y];
       return;
     }
-    const h = b - S.held;
-    if (h <= A.arc.length) {
-      // Round her light, never through it: along its edge, ploughing, a lurch and a stall by turns. All the effort is its own.
-      if (this.furrows.length < G.one.furrows + A.arc.length) this.furrows.push([it.x, it.y]);
-      S.a += A.arc[h - 1]! * A.side;
-      (it.x = her.x + Math.cos(S.a) * A.edge), (it.y = her.y + Math.sin(S.a) * A.edge), (it.face = toBoy);
-      return;
+    // She runs, the only time she does, and stops in front of the boy with her back to the wagon.
+    if (h === A.knockTicks + 1) {
+      this.her = new Walker(YARD_SOLENNE, g.board, [[her.x, her.y], ...A.path, R3.solenne], 0);
+      this.her.stride = A.run;
+      this.go(ROOK_ID, R3.rook, false);
     }
-    // She takes her last two steps, and is in front of the boy; her light puts it where run 3 starts it, facing her.
-    if (S.loose < 0) (S.loose = b), this.go(ROOK_ID, R3.rook, false);
-    // Her light comes on with her, and it gives ground before the edge of it.
-    const there = this.come(R3.it, A.back), at = her.next, dx = it.x - at[0], dy = it.y - at[1], d = Math.hypot(dx, dy);
-    if (d < A.edge && d > 1e-6) (it.x = at[0] + (dx / d) * A.edge), (it.y = at[1] + (dy / d) * A.edge);
-    if (!there || her.left > 0) return;
+    this.herLook = [it.x, it.y];
+    if (this.her!.left > 0 || h <= A.knockTicks + A.daze) return;
+    // It gets up unmarked and comes back slower, as far as her light: where run 3 starts it, facing her.
+    if (!this.come(R3.it, A.back)) return;
     it.face = Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x);
-    // The boy drags his own hood back up, and run 3 begins.
     if (S.up < 0) S.up = b;
-    if (b === S.up + A.upAfter) this.boyLit = false;
     // The closing picture, and on.
-    if (b === S.up + A.upAfter + 1 && A.close) this.show("run2-close");
-    if (b >= S.up + A.upAfter + A.rest) (this.herLight = -1), (this.ent.done = true);
+    if (b === S.up + 1 && A.close) this.show("run2-close");
+    if (b >= S.up + A.rest) (this.herLight = -1), (this.herLook = null), (this.bar = null), (this.ent.done = true);
   }
 
   /** The walk: the three who stayed slip out through the gate, and each is gone at the board's north edge. */
@@ -743,9 +758,10 @@ export class YardEnding {
       ...(L ? { lantern: { ...(L.by !== undefined ? { by: L.by } : {}), ...(L.fly ? { fly: { from: this.b(L.fly.from), to: this.b(L.fly.to), t0: L.fly.t0, ticks: L.fly.ticks, up: L.fly.up } } : {}), ...(L.at ? { at: this.b(L.at) } : {}) } } : {}),
       ...(this.fed >= 0 ? { fed: this.fed } : {}),
       ...(this.smash >= 0 ? { smash: this.smash } : {}),
-      ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: this.herLight >= 0 ? this.herLight : Y.solenne.light, full: OFFSPRING.her.full, ...(Y.gate.on ? { fig: true as const } : {}), ...(this.herEast ? { look: this.b(run3Starts().boy) } : {}) } } : {}),
+      ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: this.herLight >= 0 ? this.herLight : Y.solenne.light, full: OFFSPRING.her.full, ...(Y.gate.on ? { fig: true as const } : {}), ...(this.herLook ? { look: this.b(this.herLook) } : this.herEast ? { look: this.b(run3Starts().boy) } : {}) } } : {}),
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y, ...(this.boyLit ? {} : { lit: false as const }) } } : {}),
       ...(this.shove >= 0 ? { shove: this.shove } : {}),
+      ...(this.bar ? { bar: { from: this.b(this.bar.from), to: this.b(this.bar.to), tick: this.bar.tick } } : {}),
       ...(this.walking() ? { hush: true as const } : {}),
       eye: arriving ? { ...this.b([this.it!.x, this.it!.y]), span: Y.eye.itSpan, follow: true } : this.eyed() && Y.gate.eyeSpan ? { ...this.b(this.aft.eye ?? [w!.x, w!.y]), span: this.aft.eye ? Y.gate.after.hoodSpan : Y.gate.eyeSpan, follow: true } : { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
     };

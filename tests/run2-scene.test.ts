@@ -255,7 +255,7 @@ describe("Run 2, its ending on the board", () => {
       const g = room.state.game, said = lines.length, stills: string[] = [], L = run3Starts().lantern;
       let smashAt = -1, seenHer = -1, n = 0, over = false, maxLight = 0, poses = new Set<string>(), furrows = 0;
       let prev: { x: number; y: number } | null = null, walking = true, atLantern: string[] = [], looked = 0;
-      let saidAtHip = -1, lit: boolean[] = [], nearest = 99, lookedAfter = 0, fastest = 0;
+      let saidAtHip = -1, lit: boolean[] = [], fastest = 0, cornered = 99, blastAt = -1, thrown = 0, facedIt = false;
       for (; !room.state.end?.done && n < 600; n++) {
         const waited = !!room.state.panels;
         room.onTick();
@@ -276,15 +276,17 @@ describe("Run 2, its ending on the board", () => {
           const at = rel(s.her);
           if (at[0] === L[0] && at[1] === L[1] && !over) (over = true), (atLantern = [...stills]);
           expect(s.her.fig).toBe(true);
-          if (s.her.look) looked++, expect(over, "her head is forward again by the lantern").toBe(false);
+          if (s.her.look && walking) looked++, expect(over, "her head is forward again by the lantern").toBe(false);
           // Her pace never changes: a tile a tick on every tick the scene runs, until the last picture.
           if (stills.includes("run2-her")) walking = false;
           if (walking) maxLight = Math.max(maxLight, s.her.light);
           if (walking && prev && !waited && !vw.panels) expect(Math.max(Math.abs(s.her.x - prev.x), Math.abs(s.her.y - prev.y)), `tick ${n}`).toBeLessThanOrEqual(1);
-          // After the last picture (The walk goes on across the yard): still a tile a tick, her head never turned, and it never inside her light.
+          // After the last picture (The walk): she runs, never more than her run pace; it lands on the boy; her light throws it back; she ends looking at it.
           if (!walking && prev && !waited && !vw.panels) fastest = Math.max(fastest, Math.abs(s.her.x - prev.x), Math.abs(s.her.y - prev.y));
-          if (!walking && s.her.look) lookedAfter++;
-          if (!walking && s.her.light === OFFSPRING.her.full && s.it && !s.it.leap) nearest = Math.min(nearest, Math.hypot(s.it.x - s.her.x, s.it.y - s.her.y));
+          if (!walking && s.it && !s.it.leap && s.boy && blastAt < 0) cornered = Math.min(cornered, Math.hypot(s.it.x - s.boy.x, s.it.y - s.boy.y));
+          if (v === 1 && !walking && s.shove !== undefined && blastAt < 0) (blastAt = n), expect(s.bar).toBeDefined(), expect(rel(s.her)).toEqual(Y.gate.path.at(-1)), expect(s.her.look).toBeDefined(), expect(s.her.light).toBe(OFFSPRING.her.full);
+          if (blastAt >= 0 && s.it && s.boy) thrown = Math.max(thrown, Math.hypot(s.it.x - s.boy.x, s.it.y - s.boy.y));
+          if (blastAt >= 0 && s.her.look) facedIt = true;
           prev = { x: s.her.x, y: s.her.y };
         }
       }
@@ -302,28 +304,30 @@ describe("Run 2, its ending on the board", () => {
       // Out of reach: the pot and the wheel beside her line, both broken by the end; no other version has them.
       const props = room.storyView().run2!.scene!.end!.props ?? [];
       expect(props.map((q) => [q.kind, q.broken])).toEqual(v === 2 ? [["pot", true], ["wheel", true]] : []);
-      // The walk has two more pictures after it: the boy's hood on the wagon's hook as she nears the wagons, and the closing one before run 3.
-      expect(stills.slice(-2)).toEqual(v === 1 ? ["run2-hood", "run2-close"] : [stills.at(-2), "run2-her"]);
+      // The walk has four more pictures after it: his hood on the hook, it over him, her bar of light, and the closing one before run 3.
+      expect(stills.slice(-5)).toEqual(v === 1 ? ["run2-her", "run2-hood", "run2-leap", "run2-blast", "run2-close"] : [...stills.slice(-5, -1), "run2-her"]);
       expect(stills.filter((x) => x === "run2-her").length).toBe(1);
       expect(stills).toContain("run2-rook");
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.
-      const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper];
+      const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper, ...(v === 1 ? T.hood : [])];
       expect(lines.slice(said).map((l) => l.text)).toEqual(sheet.map((l) => l.text));
       expect(lines.at(-1)!.draft).toBe(true);
+      expect(lines.find((l) => l.text === Y.gate.whisper.text)!.draft).toBe(true);
       // What each does to it.
       expect([...poses]).toEqual(v === 5 ? ["curl"] : v === 3 ? ["flat"] : []);
-      if (v === 1) expect(furrows).toBeGreaterThan(Y.gate.one.furrows), expect(furrows).toBeLessThanOrEqual(Y.gate.one.furrows + Y.gate.after.arc.length);
+      if (v === 1) expect(furrows).toBeGreaterThan(2), expect(furrows).toBeLessThanOrEqual(Y.gate.one.furrows + Y.gate.after.knockTicks);
       else expect(furrows).toBe(0);
       expect(maxLight).toBe(v === 5 ? Y.gate.five.light : v === 2 ? Y.gate.two.ring : OFFSPRING.her.full);
       // The picture of the lantern in his hand comes before his words about it.
-      expect(saidAtHip).toBe(sheet.length - 1 - T.grab.length);
+      expect(saidAtHip).toBe(sheet.indexOf(T.grab[0]!));
       // The walk: the boy's hood is up, comes off by the wagons, and he has it up again; she walks on at her pace, looking at nothing, and it goes round her light.
-      expect(lit).toEqual(v === 1 ? [false, true, false] : [true]);
+      expect(lit).toEqual(v === 1 ? [false, true] : [true]);
       if (v === 1) {
-        expect(fastest).toBe(1);
-        expect(lookedAfter).toBe(0);
-        expect(nearest).toBeGreaterThan(Y.gate.after.edge - 0.01);
-        expect(nearest).toBeLessThan(Y.gate.after.edge + 0.01);
+        expect(fastest).toBe(Y.gate.after.run);
+        expect(cornered).toBeLessThan(4);
+        expect(blastAt).toBeGreaterThan(0);
+        expect(thrown).toBeGreaterThan(8);
+        expect(facedIt).toBe(true);
       }
       // Where everyone ends: run 3's own starts; two hid north and one south; the cook and the lamp hand are off the map.
       const R = run3Starts(), y = room.state.yard!.state, who = (key: string) => rel(g.players.find((p) => p.id === room.state.ids[key])!.pos);

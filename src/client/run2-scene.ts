@@ -7,6 +7,7 @@
 
 import * as THREE from "three";
 import { OFFSPRING } from "../engine/offspring.js";
+import { TICK_MS } from "../engine/game.js";
 import type { StoryView } from "../engine/protocol.js";
 import { RUN2, RUN2_PIECES } from "../engine/run2.js";
 import type { Run2SceneView } from "../engine/run2-scene.js";
@@ -36,6 +37,8 @@ export const RUN2_SCENE_LOOK = {
   dust: { color: "#6f675d", n: 6, size: 1.6, spread: 1.6, rise: 1.2 },
   /** The entrance prototypes: how low it is drawn curled and flat (of its height), how fast it gets there. */
   pose: { curl: 0.45, flat: 0.14, ease: 0.2 },
+  /** Her bar of light in The walk's ending: its colour, width (tiles), height off the ground and strength. */
+  bar: { color: "#eaf2ff", width: 0.9, y: 0.9, opacity: 0.95 },
   /** Her on the map in the entrance prototypes: a plain hooded stand-in until the cast has her figure. Its height (tiles), its colours, and how fast body and head turn. */
   her: { h: 1.75, cloak: "#23202b", tunic: "#4d5a3a", skin: "#c79f80", hair: "#c4552a", face: "#f3e2cf", turn: 0.25, soft: 0.75 },
   /** Far enough off the board that her light and the boy's are not seen before they come in. */
@@ -125,6 +128,12 @@ export class Run2SceneFx {
     this.all.add(this.off.all);
     this.lantern.visible = false;
     this.all.add(this.lantern);
+    // Her bar of light across the yard (The walk's ending): a flat pale strip a hand above the ground, drawn over everything.
+    this.barMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: RUN2_SCENE_LOOK.bar.color, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    this.barMesh.rotation.x = -Math.PI / 2;
+    this.barMesh.renderOrder = 9;
+    this.barMesh.visible = false;
+    this.all.add(this.barMesh);
     this.fig.root.visible = false;
     this.all.add(this.fig.root);
     scene.add(this.all);
@@ -139,6 +148,7 @@ export class Run2SceneFx {
   }
 
   private drank = false;
+  private barMesh: THREE.Mesh;
   private sound(n: string) {
     if (RUN2.end.yard.sounds) playFightSound(n);
   }
@@ -178,6 +188,16 @@ export class Run2SceneFx {
         down: 0,
         pulling: 0,
       };
+      // Her bar of light: full at once, then fading over its seconds.
+      const B = K.bar, age = s.bar ? ((s.tick - s.bar.tick + t) * TICK_MS) / 1000 : 99, bk = s.bar && age >= 0 && age < RUN2.end.yard.gate.after.barSec ? 1 - age / RUN2.end.yard.gate.after.barSec : 0;
+      this.barMesh.visible = bk > 0;
+      if (s.bar && bk > 0) {
+        const ax = wx(s.bar.from.x), az = wz(s.bar.from.y), bx = wx(s.bar.to.x), bz = wz(s.bar.to.y), len = Math.hypot(bx - ax, bz - az);
+        this.barMesh.position.set((ax + bx) / 2, B.y, (az + bz) / 2);
+        this.barMesh.scale.set(len, B.width * (0.6 + 0.4 * bk), 1);
+        this.barMesh.rotation.z = -Math.atan2(bz - az, bx - ax);
+        (this.barMesh.material as THREE.MeshBasicMaterial).opacity = B.opacity * bk;
+      }
       // Its drink loop, for as long as its face is in the fire (the fight's own sound).
       if (RUN2.end.yard.sounds && !!s.drink !== this.drank) fightDrink((this.drank = !!s.drink));
       this.off.herSoft = s.her?.fig ? K.her.soft : 0;
@@ -195,7 +215,7 @@ export class Run2SceneFx {
     const hf = s.her?.fig ? s.her : null;
     this.fig.root.visible = !!hf;
     if (hf) {
-      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), (new Image().src = "story/part2-yard-22b-v1.webp"), (new Image().src = "story/p2-yard-close-v4.webp");
+      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), ["hood", "leap", "blast", "corner"].forEach((n) => (new Image().src = `story/p2-ending-${n}.webp`));
       const dx = hf.x - hf.px, dy = hf.y - hf.py, turn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * K.her.turn;
       if (dx || dy) this.figYaw = turn(this.figYaw, Math.atan2(dx, dy));
       this.fig.root.position.set(wx(lerp(hf.px, hf.x)), 0, wz(lerp(hf.py, hf.y)));
