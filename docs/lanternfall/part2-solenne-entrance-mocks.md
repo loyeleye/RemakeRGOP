@@ -69,6 +69,18 @@ a closed line.
 - The old held picture before run 3 (her light up at a stone wall, no Fen) should go, or be redrawn as her in
   front of Fen with her bare hand down. Cutscene's call.
 
+**Where the crew go (4:25 PM) [L note; staging from gameplay, amended by me, D].** Ladi, in the gameplay thread:
+"The at the gate stills show the cook and lamp hand running out of the scene but on the map they are still there.
+Also if they are running out of the scene then how do they appear behind the carts later in the scene (though I
+don't think that still is shown at all during run 3 & 4 so it might be okay to drop it)".
+- The cook and the lamp hand run out through the gate past her, as pictured.
+- Outrider, the gate one and the lantern man go down for the whisper and stay pressed to the walls through her
+  walk (the crew "run, hide and watch" [L, earlier], and walk-v2 shows them there). They slip out through the gate
+  when it goes over the wall and she steps over the lantern, with her back to them.
+- By her walk east the yard holds only Rook, her, the boy and it. The picture of the crew behind the carts is
+  dropped. Nothing later needs them: runs 3 and 4 and the collar have no crew line, and this is where "the crew he
+  was walking with disappeared" [L].
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
