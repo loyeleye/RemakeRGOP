@@ -382,3 +382,10 @@ Ladi's go for these: 5:38 PM in this thread, "Yes draw those too". The hamlet's 
 | sign-herboy-v2 | Her hood in profile, eyes hidden by hood and hair, the boy's hooded head looking up at her | Fix asked: her skin is pale pink; her sheet is warm brown |
 | sign-stepback-v1 | Two big blurred shapes in the foreground, arms out; small and far, Rook, the boy and her by the sign | Retry asked: the shapes lean forward and read as closing in. Wanted: arched back, arms up as against a glare. v1 usable if not |
 | sign-boots-v1 | His boots with frost, the staff with the blue wrap, a shadow hand by his own boot | Optional strip. One retry asked: a long arm of shadow from the top of the frame to his toe caps. Dropped if it does not read |
+
+**Second pass (6:11 PM): all four kept.** sign-small-v3 (the three shapes alone against the horizon; the strongest
+picture in the set), sign-herboy-v3 (her skin warmed to her sheet), sign-stepback-v2 (the near shapes with their
+arms up over their eyes, the three larger and seen from the front; v1 no longer needed), sign-boots-v2 (one long
+arm of shadow from the top edge to his toe cap). The set for the scene is: sign-boots-v2, sign-path-v1,
+sign-boy-v1, sign-stepback-v2, sign-herboy-v3, sign-small-v3, sign-face-v1, sign-back-v1. Ladi has not yet judged
+them.
