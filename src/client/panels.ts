@@ -134,7 +134,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
 
 /**
  * A line that used to have a still and now plays on the map (Ladi, by the cutscene thread, 1 Dec): a wide portrait
- * strip over the dimmed map while the line plays, the line as its caption, as the shard throw's strip is shown. The
+ * strip in the bottom third of the screen, the map above it clear (Ladi, 3 Dec), while the line plays, the line as its caption, as the shard throw's strip is shown. The
  * room is not paused and taps pass through. Lines one after another on the same strip keep it up. Keyed by speaker and
  * exact words; the strips are the cutscene thread's drafts for Ladi's review (story/<slot>.webp, 1536 by 512).
  */
