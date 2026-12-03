@@ -129,6 +129,27 @@ describe("Part 2, the day walk between runs 5 and 6", () => {
     expect(r.state.phase).toBe("none");
   });
 
+  it("the sign tapped from beside it: its words go to the page at once, and stay up until the page says he tapped", () => {
+    const r = new DayWalkRoom(4, { every: () => () => {} }, () => 1);
+    const views: (string | undefined)[] = [];
+    const c = r.connect((m) => {
+      if (m.t === "room") views.push(m.room.story?.panels?.id);
+    });
+    c.message(JSON.stringify({ t: "hello" }));
+    const rook = r.state.game.players.find((p) => p.id === 1)!;
+    rook.pos = rook.prev = { x: DAYWALK_SIGN_READ[0], y: DAYWALK_SIGN_READ[1] };
+    c.message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: DAYWALK_SIGN[0], y: DAYWALK_SIGN[1] } } }));
+    expect(views[views.length - 1]).toBe("dw-sign");
+    expect(PANELS["dw-sign"].tap).toBe(true);
+    // Far longer than the pictures' own time: the room is still waiting.
+    for (let i = 0; i < 100; i++) r.onTick();
+    expect(r.state.panels?.id).toBe("dw-sign");
+    expect(r.state.phase).toBe("words");
+    c.message(JSON.stringify({ t: "panels", done: r.state.panels!.n }));
+    r.onTick();
+    expect(r.state.phase).toBe("in");
+  });
+
   it("stretch 4, the sign: tapped, its words come up, Fen runs back, she walks in, the shapes step back, seven lines in order, and control comes back", () => {
     const { r, said, shown, tick, go, rook, her, fen } = room(4);
     const [sx, sy] = DAYWALK_SIGN;

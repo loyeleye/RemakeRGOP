@@ -1,13 +1,13 @@
 // Story panels (engine/panels.ts) on screen: a band across the middle, about a third of the screen tall, the map
 // dimmed behind it; each picture cross-fades in, holds, and gives way to the next; a line, where a panel has one,
-// as a caption on the band's lower edge with its voice. No taps. Each set shows once a sitting: after that the
+// as a caption on the band's lower edge with its voice. No taps, but for a set marked `tap`, whose last picture waits for one. Each set shows once a sitting: after that the
 // room is told at once that it was seen. Until a picture is drawn, its card says what it shows.
 
 import { NIGHT2 } from "../engine/night2.js";
 import { CAMP, CREW } from "../engine/camp.js";
 import { RUN2 } from "../engine/run2.js";
 import { RUN1 } from "../engine/run1.js";
-import { PANELS, type Panel, type PanelSet, type PanelsId } from "../engine/panels.js";
+import { PANELS, TAP_WAIT, type Panel, type PanelSet, type PanelsId } from "../engine/panels.js";
 
 let shownN = -1;
 const seen = new Set<PanelsId>();
@@ -74,11 +74,31 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     }, (i === 0 ? 0 : t) * 1000);
     t += (i > 0 ? P.fade : 0) + q.hold;
   });
-  window.setTimeout(() => {
+  let over = false;
+  const end = () => {
+    if (over) return;
+    over = true;
+    window.removeEventListener("keydown", key);
     el.classList.remove("on");
     o.done(p.n, false);
     window.setTimeout(() => el.remove(), P.fade * 1000 + 300);
-  }, (t + P.fade) * 1000);
+  };
+  const key = (e: KeyboardEvent) => (e.key === " " || e.key === "Enter") && end();
+  if (!(P as PanelSet).tap) return void window.setTimeout(end, (t + P.fade) * 1000);
+  // A set that waits: once its last picture is up a tap (or Space, or Enter) takes it down; a mark says so after a moment.
+  const last = t - P.panels[P.panels.length - 1]!.hold;
+  window.setTimeout(() => {
+    el.addEventListener("pointerdown", end);
+    window.addEventListener("keydown", key);
+  }, (last + 0.4) * 1000);
+  window.setTimeout(() => {
+    if (over) return;
+    const m = document.createElement("div");
+    m.className = "tap";
+    m.textContent = "Tap to go on";
+    el.append(m);
+  }, (last + TAP_WAIT.markSec) * 1000);
+  window.setTimeout(end, (t + P.fade + TAP_WAIT.most) * 1000);
 }
 
 // ------------------------------------------------------------------ wide portraits (Ladi, 1 Dec)

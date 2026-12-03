@@ -232,7 +232,8 @@ export class DayWalkRoom {
       const thing = DAYWALK_THINGS[this.n].find((t) => cheb(pt(t.at[0], t.at[1]), to) <= 1 && (t.taps.length > 0 || t.kind === "sign"));
       if (thing) {
         const at = pt(thing.at[0], thing.at[1]);
-        if (cheb(this.rook().pos, at) <= D.reach) return g.command(ROOK_ID, { action: { kind: "idle" } }), this.answer(thing);
+        // Already in reach: answered now, and shown now (a picture set pauses the beat, so it cannot wait for one).
+        if (cheb(this.rook().pos, at) <= D.reach) return g.command(ROOK_ID, { action: { kind: "idle" } }), this.answer(thing), this.broadcast();
         this.going = thing;
         return void g.command(ROOK_ID, { action: { kind: "walk", to: this.besideOpen(at, this.rook().pos) } });
       }
@@ -278,7 +279,8 @@ export class DayWalkRoom {
     this.byWait = byWait;
     this.going = null;
     this.game.command(ROOK_ID, { action: { kind: "idle" } });
-    this.show("dw-sign");
+    // Tapped, the words stay up until he taps again; come up by themselves, they are timed.
+    this.show(byWait ? "dw-sign-stood" : "dw-sign");
   }
 
   /** The scene at the sign, a beat at a time (the panels pause it while they show). */

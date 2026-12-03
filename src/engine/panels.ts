@@ -27,6 +27,8 @@ export interface PanelSet {
   square?: boolean;
   /** Wide pictures shown whole: the band takes the picture's own 3:1 shape instead of cropping it to a thin strip. */
   whole?: boolean;
+  /** The last picture stays up until the player taps (Ladi, 3 Dec: "why cant the picture player wait for a tap?"); the room waits `TAP_WAIT` seconds at most. */
+  tap?: boolean;
   panels: Panel[];
 }
 
@@ -39,7 +41,18 @@ export const PANELS = {
   /** The arrival at the wreck city: the first wide sight of it. Not drawn yet (its card says what it shows). */
   "city-wide": { fade: 0.3, whole: true, panels: [{ slot: "city-wide", hold: 3.2, ph: "The first wide sight of the wreck city: streets of hulls and salvage under the order's wall, and beyond the wall the lift's lit column going up into the cloud." }] },
   "dw-rise": { fade: 0.3, whole: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot." }] },
+  /** The sign's words, when he tapped the sign: they stay up until he taps again. */
   "dw-sign": {
+    fade: 0.25,
+    whole: true,
+    tap: true,
+    panels: [
+      { slot: "dw-sign-boots", hold: 1.6, ph: "His boots on the path, frost on the leather; one long arm of shadow lies up to the toe cap." },
+      { slot: "dw-sign-path", hold: 4, ph: "The board on its leaning post. Beyond it the path runs into the dark between two wrecks, and shapes stand there, one no taller than a child.", line: { who: "The sign", text: DAYWALK.sign.words } },
+    ],
+  },
+  /** The same, when the words came up because he stood by it: timed. */
+  "dw-sign-stood": {
     fade: 0.25,
     whole: true,
     panels: [
@@ -401,7 +414,9 @@ export function panelSeconds(id: PanelsId) {
   const P = PANELS[id];
   return P.panels.reduce((s, p) => s + p.hold, 0) + P.fade * (P.panels.length + 1);
 }
+/** A set that waits for a tap: the longest the room waits for it (seconds), and when its "tap to go on" mark shows after the last picture. */
+export const TAP_WAIT = { most: 60, markSec: 1.5 };
 /** The most ticks the room waits for the client before going on by itself. */
 export function panelTicks(id: PanelsId) {
-  return Math.ceil((panelSeconds(id) * 1000) / TICK_MS) + 3;
+  return Math.ceil(((panelSeconds(id) + ((PANELS[id] as PanelSet).tap ? TAP_WAIT.most : 0)) * 1000) / TICK_MS) + 3;
 }
