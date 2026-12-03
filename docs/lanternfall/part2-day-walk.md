@@ -256,9 +256,18 @@ back at Rook until the player moves. Then he walks beside him to the fork. The c
    Ladi is right, and the new line also orders the reveal better: he says what it looks like, and her line 3
    tells him what it was.
 3. Solenne: "Every one of them was a person until the light was taken out."
-4. Rook: "It goes cold when one of their shadows reaches me."
+4. Rook: "I go cold when one of their shadows touches me." [A, Ladi 3 Dec 6:33 AM: "Yes"]
+   Replaces "It goes cold when one of their shadows reaches me.", which was stiff.
 5. Solenne: "It is feeling for a way in, and you have no light to keep it out."
-6. Rook: "I have put light on them every night since the wreck."
+6. Rook: "I thought I was only clearing the dark." [D, 3 Dec 6:40 AM, awaiting Ladi]
+   Replaces "I have put light on them every night since the wreck." (stiff) and my first fix, "I've put light on
+   them every night.", which Ladi called "still a bit weak" (6:33 AM). Four wordings went to one blind reader
+   with the scene and no sources: this one; "Every night I've lit a fire and watched them go out."; "How many
+   have I put out?"; and the weak one. The reader put this one first: the only one that sounds like a man whose
+   picture of the world has just broken, the most natural aloud, a lamplighter's own idea of his job, and the
+   one her line 7 lands best after, since she answers his "only" with the truth. "Watched them go out" read as
+   composed and made her "put out" a repeat; "How many" turned shock into arithmetic and is one more counting
+   line; the weak one read as a defence that does not hurt.
 7. Solenne: "You put out what was left of them. They were already dead, Salvage."
 Fen has no line. Rook does not answer line 7. She is already turning when she says it.
 

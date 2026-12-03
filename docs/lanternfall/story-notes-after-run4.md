@@ -396,3 +396,5 @@ Ladi threw out Rook's "One of them is no taller than the boy." as distant, and g
 child" or something like it. Taken as given. The rule is in the bible under Rook's voice and in
 `workflow/ladi-taste.md` (27). My own note: his lines 4 and 6 in the same scene have no contractions and read
 stiff in the same way; plainer wordings offered to Ladi, not yet changed.
+- 6:33 AM: Ladi: "Yes, though the second one still is a bit weak." Line 4 swapped [A]. Line 6 rewritten after a
+  blind ranking of four: "I thought I was only clearing the dark." [D], put to Ladi.
