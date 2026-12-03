@@ -22,6 +22,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
   const el = document.createElement("div");
   el.id = "panels";
   if (P.square) el.className = "square";
+  else if ((P as PanelSet).whole) el.className = "whole";
   el.style.setProperty("--fade", `${P.fade}s`);
   const band = document.createElement("div");
   band.className = "band";

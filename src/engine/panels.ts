@@ -24,6 +24,8 @@ export interface PanelSet {
   fade: number;
   /** Square pictures: the band is a square in the middle instead of a strip across. */
   square?: boolean;
+  /** Wide pictures shown whole: the band takes the picture's own 3:1 shape instead of cropping it to a thin strip. */
+  whole?: boolean;
   panels: Panel[];
 }
 
@@ -269,18 +271,21 @@ export const PANELS = {
   // bareheaded, his hood back on his jacket; it over him at the wagon; and the last picture before run 3, her between him and it.
   // Her bar of light has no picture (Ladi, 3 Dec: the blast doesn't need a still): it plays on the map.
   "run2-hood": {
+    whole: true,
     get fade() {
       return RUN2_YARD.stills.fade;
     },
     panels: [{ slot: "p2-ending-hood", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "His hood torn back off his head; its hands on the wall." }],
   },
   "run2-leap": {
+    whole: true,
     get fade() {
       return RUN2_YARD.stills.fade;
     },
     panels: [{ slot: "p2-ending-leap", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "It looms over him at the wagon." }],
   },
   "run2-close": {
+    whole: true,
     get fade() {
       return RUN2_YARD.stills.fade;
     },
