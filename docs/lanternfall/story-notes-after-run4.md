@@ -390,3 +390,9 @@ Full quotes are at the top of `part2-road-to-the-city.md`.
   go to draw the four road stills; the Fixer's name tag at the hand-over.
 - 1:51 AM: "Yes draw the stills" [L]. Brief sent to the cutscene thread; the build thread told the hold is off.
   Still open: Ladi's judgement of the pictures; the Fixer's name tag at the hand-over.
+
+## The sign scene, line 2 (3 Dec, 6:29 AM) [L]
+Ladi threw out Rook's "One of them is no taller than the boy." as distant, and gave "one of them looks like a
+child" or something like it. Taken as given. The rule is in the bible under Rook's voice and in
+`workflow/ladi-taste.md` (27). My own note: his lines 4 and 6 in the same scene have no contractions and read
+stiff in the same way; plainer wordings offered to Ladi, not yet changed.
