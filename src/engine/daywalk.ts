@@ -65,6 +65,8 @@ export const DAYWALK = {
   /** Where he starts (the maps thread's [0, 0]), and how far short of the board's end a stretch ends. */
   startX: 0,
   endBefore: 3,
+  /** Stretches 2 to 4 open with him already walking this many tiles in. */
+  walkIn: 3,
   /** A line's time on screen: `lineSec` plus `perChar` a character, or its clip and a breath. */
   lineSec: 1.3,
   perChar: 0.05,

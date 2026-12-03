@@ -1465,7 +1465,12 @@ function runTuneTick(st: StoryView) {
   if (st.daywalk) {
     // The day walk: the road, the hamlet, dusk. Dusk goes out as the cold starts at the sign, and comes back low once he has moved on.
     const w = st.daywalk, D = DAYWALK_SOUND.music;
-    return runMusic(w.n <= 2 ? "dwRoad" : w.n === 3 ? "dwHamlet" : "dwDusk", w.after ? D.after : w.cold > 0 || w.held ? 0 : 1, !!w.done, w.after ? D.backSec : D.outSec);
+    // A stretch done: its tune carries into the next if that is the same one, and goes down with the picture if not.
+    if (w.done) {
+      const next = chain[chainAt + 1]?.daywalk;
+      return next && walkTune(next) === walkTune(w.n) ? undefined : runMusic(walkTune(w.n), 0, false, WALK_CUT.down);
+    }
+    return runMusic(walkTune(w.n), w.after ? D.after : w.cold > 0 || w.held ? 0 : 1, false, w.after ? D.backSec : D.outSec);
   }
   if (st.border && !st.border.walk) {
     const b = st.border, step = Math.min(1, b.song / Math.max(1, M.borderStages - 1));
@@ -1487,6 +1492,28 @@ export const DAYWALK_SOUND = {
   creak: { near: 3, everySec: 8, chance: 0.35 },
   music: { outSec: 3, backSec: 4, after: 0.5 },
 };
+/** The cut between two stretches (Ladi, 3 Dec: "a little smoother"): down to dark, up again on the next, in seconds; the dark is never held longer than `most`. */
+export const WALK_CUT = { down: 0.6, up: 0.9, most: 2.5, color: "#0b0a10" };
+/** The wind and music are carrying across to the next stretch. The room the dark came down over. */
+let walkCarry = false;
+let walkFadeOver: unknown = null;
+let walkFadeTimer = 0;
+function walkFade(on: boolean) {
+  let el = document.getElementById("walk-fade");
+  if (!el) {
+    el = Object.assign(document.createElement("div"), { id: "walk-fade" });
+    el.style.cssText = `position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;background:${WALK_CUT.color}`;
+    document.body.append(el);
+  }
+  el.style.transition = `opacity ${on ? WALK_CUT.down : WALK_CUT.up}s ease-in-out`;
+  void el.offsetWidth;
+  el.style.opacity = on ? "1" : "0";
+  window.clearTimeout(walkFadeTimer);
+  walkFadeOver = on ? storyRoom : null;
+  if (on) walkFadeTimer = window.setTimeout(() => (walkFade(false), (walkCarry = false)), WALK_CUT.most * 1000);
+}
+/** The day walk's tune for a stretch. */
+const walkTune = (n: number) => (n <= 2 ? "dwRoad" : n === 3 ? "dwHamlet" : "dwDusk");
 const walkFeet = new Map<number, { x: number; y: number; left: boolean }>();
 let walkCreakAt = 0;
 function daywalkSound(s: GameSnapshot, w: NonNullable<StoryView["daywalk"]>, paused: boolean) {
@@ -1505,7 +1532,7 @@ function daywalkSound(s: GameSnapshot, w: NonNullable<StoryView["daywalk"]>, pau
     }
   }
   const open = w.n === 4 || (w.n === 2 && !!rook && inZone(DAYWALK.rise.zone, rook));
-  sound.walkWind(w.done ? null : w.held ? S.wind.scene : w.after ? S.wind.after : Math.min(1, (open ? S.wind.open : S.wind.road) + w.cold * S.wind.cold));
+  sound.walkWind(w.done ? (walkCarry ? S.wind.road : null) : w.held ? S.wind.scene : w.after ? S.wind.after : Math.min(1, (open ? S.wind.open : S.wind.road) + w.cold * S.wind.cold));
 }
 
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
@@ -1513,6 +1540,13 @@ function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
   // Story panels (engine/panels.ts): up over the paused map, then the room goes on.
   coldTint(st.daywalk?.cold ?? 0);
+  if (walkFadeOver && walkFadeOver !== storyRoom) {
+    // The next piece is up under the dark: the eye is put on him at once, and the picture comes up.
+    const mine = s.players.find((p) => p.id === me);
+    if (mine && st.daywalk) (cam.cx = mine.x + 0.5), (cam.cy = mine.y + 0.5);
+    walkFade(false);
+    walkCarry = false;
+  }
   if (st.daywalk) daywalkSound(s, st.daywalk, !!st.panels);
   else walkFeet.size && (walkFeet.clear(), sound.walkWind(null));
   panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => sound.speak(who, text), face: (who) => faceOf({ who, text: "" }), name: nameNow });
@@ -1949,8 +1983,8 @@ function stopStorySound() {
   run2Sfx(undefined);
   run1Sfx(undefined);
   p2Bed(null);
-  runMusic(null);
-  sound.walkWind(null);
+  // Between two stretches of the day walk the wind and the music carry across.
+  if (!walkCarry) runMusic(null), sound.walkWind(null);
   wideOff();
   campMusic(undefined);
   run2Music(undefined);
@@ -2790,8 +2824,17 @@ function chainWatch() {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
   }
-  // The day walk: a stretch walked, on to the next piece.
-  if (st.daywalk?.done || st.arrival?.done) {
+  // The day walk: a stretch walked. The picture goes down to dark, the next piece opens under it, and it comes up again there.
+  if (st.daywalk?.done) {
+    if (!chainDone) {
+      chainDone = true;
+      walkCarry = !!chain[chainAt + 1]?.daywalk;
+      walkFade(true);
+      window.setTimeout(() => chainAt >= 0 && chainOn(), WALK_CUT.down * 1000 + 80);
+    }
+    return;
+  }
+  if (st.arrival?.done) {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
   }

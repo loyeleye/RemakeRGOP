@@ -125,6 +125,8 @@ export class DayWalkRoom {
     put(SOLENNE_ID, Math.round(this.herX), roadY(n, Math.round(this.herX)));
     if (this.beside) put(FEN_ID, D.startX, roadY(n, D.startX) + 1);
     else put(FEN_ID, Math.round(this.herX - D.fenBack - 0.5), roadY(n, Math.round(this.herX - D.fenBack - 0.5)));
+    // After the first stretch he comes in already walking, so the cut between two stretches does not open on three people standing.
+    if (n >= 2) this.game.command(ROOK_ID, { action: { kind: "walk", to: pt(D.startX + D.walkIn, roadY(n, D.startX + D.walkIn)) } });
     this.last = this.rook().pos;
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
