@@ -33,7 +33,7 @@ import { BorderRoom } from "../server/border.js";
 import { BORDER } from "../engine/border.js";
 import { BORDER_LOOK } from "./border-dress.js";
 import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
-import { RUN5, RUN6 } from "../engine/wayside.js";
+import { CAMPS, RUN5, RUN6 } from "../engine/wayside.js";
 import { applyP2, hasDebugRun, initWaysideDebug, saveRecording, type DebugRoom } from "./wayside-debug.js";
 import { CITY_CAST, cityBell, cityCam, cityDusk, cityHud, cityRoom, cityZoom, type CityRunRoom } from "./city-run.js";
 import { city9Key, city9Looks } from "./city9-run.js";
@@ -2590,6 +2590,8 @@ function playPiece(i: number) {
   if (!p) return leave();
   // A picture piece with no pictures left (2-3, once run 2's ending shows its stills on the board): straight on.
   if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
+  // The camps play on their runs' own boards now (CAMPS), and the road's lines moved to the day walk: their words cards are passed over.
+  if (p.kind === "card" && ((CAMPS.on && (p.id === "5e" || p.id === "6e")) || p.id === "1-2f")) return playPiece(i + 1);
   // The piece this one follows straight on from, if any.
   const from = chainAt;
   // Straight on from another piece: the menu stays out of sight while the next one opens (it showed for a moment between run 2 and run 3).
@@ -3787,6 +3789,9 @@ const PART2_CAST: Record<string, string> = { "the boy": "fen", outrider: "outrid
 /** The name shown over a line: in runs 3 to 6 nobody has said hers yet, so it is "???" (Ladi, 2 Dec); Fen says it at camp 2, after run 6. */
 function nameNow(who: string) {
   const st = room?.story;
+  // Runs 5 and 6: the boy's name and hers are said in camp 2 (CAMPS), his first.
+  if (st?.wayside && who === "Fen" && !st.wayside.camp?.fen) return "The boy";
+  if (st?.wayside && who === "Solenne" && st.wayside.camp?.her) return "Solenne";
   return (st?.fight || st?.wayside) && who === "Solenne" ? "???" : shownName(who);
 }
 function castOf(): Map<number, string> | undefined {

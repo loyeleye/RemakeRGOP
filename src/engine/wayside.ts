@@ -330,3 +330,63 @@ export const RUN6_PLACE = {
 export function inZone(x: number, y: number) {
   return RUN6_PLACE.zones.some(([x0, y0, x1, y1]) => x >= x0 - 0.5 && x <= x1 + 0.5 && y >= y0 - 0.5 && y <= y1 + 0.5);
 }
+
+
+// ------------------------------------------------------------------ the camps after runs 5 and 6
+
+/** One step of a camp: a line, who turns their head where, her one step to the fire, a name learned; then a wait. */
+export interface CampStep {
+  say?: { who: "Rook" | "Fen" | "Solenne"; text: string; thought?: true; draft?: true };
+  /** Heads turned from this step on: who, and to what. */
+  look?: { who: "rook" | "her" | "fen"; at: "fire" | "rook" | "her" | "fen" | "away" }[];
+  /** She takes one step nearer the fire. */
+  step?: true;
+  /** From this step the tag and captions carry this name. */
+  name?: "fen" | "her";
+  /** Seconds before the next step, after the line's own reading time. */
+  wait?: number;
+}
+
+/**
+ * The camps (the story thread's docs/lanternfall/part2-after-run4-beats.md, sections 2 and 3), on the run's own board
+ * once the fire is lit: nobody is voiced, the lines are captions over the map. `on` 0: the words cards alone, as before.
+ * Camp 1 [approved, "Your plan works"]: over the food Rook says the creed's first three lines alone and leaves the
+ * fourth unsaid; she turns and looks at the fire for the first time; the boy looks from one to the other.
+ * Camp 2 [approved, "The draft looks alright"]: the boy tries the creed, stops where Rook stopped; Rook's thought; the
+ * boy's name; her one step nearer the fire. Then her name [Ladi: camp 2 "makes sense"; wording and staging the story
+ * thread's draft, 2 Dec, so marked]: "Rook."; the boy looks at her; "That's Solenne."; she does not move, turn or answer.
+ * Until the boy's own line his tag is "The boy"; until his line about her, hers is "???".
+ */
+export const CAMPS = {
+  on: 1,
+  /** A caption's time: `lineSec` plus `perChar` a character; a thought the same. */
+  lineSec: 1.4,
+  perChar: 0.05,
+  /** The most ticks to wait for Rook to reach his place by the fire before it starts anyway. */
+  gather: 14,
+  /** How far off (tiles) "away" is, for a head turned from the fire. */
+  away: 8,
+  camp1: [
+    { look: [{ who: "her", at: "away" }, { who: "fen", at: "fire" }, { who: "rook", at: "fire" }], wait: 1.2 },
+    { say: { who: "Rook", text: "The sun gave light, and light is owed." }, look: [{ who: "fen", at: "rook" }] },
+    { say: { who: "Rook", text: "The bright were born to carry it. The rest were born to carry them." } },
+    { say: { who: "Rook", text: "What the dark asks for, we give with open hands." }, wait: 1.6 },
+    // The fourth line is not said. She turns to the fire; the boy looks from one to the other.
+    { look: [{ who: "her", at: "fire" }], wait: 1.2 },
+    { look: [{ who: "fen", at: "her" }], wait: 1.2 },
+    { look: [{ who: "fen", at: "rook" }], wait: 1.2 },
+    { look: [{ who: "fen", at: "her" }], wait: 1.4 },
+  ] as CampStep[],
+  camp2: [
+    { look: [{ who: "her", at: "away" }, { who: "fen", at: "fire" }, { who: "rook", at: "fire" }], wait: 1.2 },
+    { say: { who: "Fen", text: "The sun gave light, and the light owes us." }, look: [{ who: "rook", at: "fen" }] },
+    { say: { who: "Fen", text: "The bright were born to carry it. The rest carry the bright ones about when they're tired." } },
+    { say: { who: "Fen", text: "What the dark asks for, we give with our hands open, so it can see we've got nothing." }, look: [{ who: "fen", at: "rook" }], wait: 2 },
+    { say: { who: "Rook", text: "Lumi would have corrected every word.", thought: true }, wait: 0.6 },
+    { name: "fen", say: { who: "Fen", text: "I'm Fen, by the way, in case you were wondering, which you weren't, I can tell." } },
+    { step: true, wait: 1.4 },
+    { say: { who: "Rook", text: "Rook.", draft: true }, wait: 0.8 },
+    { look: [{ who: "fen", at: "her" }], wait: 1.8 },
+    { name: "her", say: { who: "Fen", text: "That's Solenne. She won't tell you. She didn't tell me, I heard it and asked her was that her, and she didn't say no.", draft: true }, look: [{ who: "fen", at: "rook" }], wait: 2 },
+  ] as CampStep[],
+};

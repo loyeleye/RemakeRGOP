@@ -26,7 +26,7 @@ import { Game, TICK_MS, type Command, type GameSnapshot, type Guild } from "../e
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
-import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
+import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
@@ -534,6 +534,7 @@ export class WaysideRoom {
     this.closing = -1;
     this.why = null;
     this.end = null;
+    this.camp = null;
     this.it = null;
     const from = RUN6_PLACE.exitFrom;
     this.exit = from[Math.min(from.length - 1, Math.floor(this.rand() * from.length))]!;
@@ -591,7 +592,10 @@ export class WaysideRoom {
       const home = this.run !== 6 || this.walkHome();
       if (home && this.v5.home < 0) this.v5.home = g.tick;
       const from = this.run === 6 ? this.v5.home : this.end.at;
-      if ((home && (g.tick - from) * TICK_MS >= R.endSec * 1000) || g.tick - this.end.at > 80) (this.end.done = true), this.endClock();
+      const over = (home && (g.tick - from) * TICK_MS >= R.endSec * 1000) || g.tick - this.end.at > 80;
+      // The camp (CAMPS), on this board, before the run is done.
+      if (over && (!CAMPS.on || this.campStep())) (this.end.done = true), this.endClock();
+      this.flush();
       return this.broadcast();
     }
     // Her save: she has stepped in for the boy; a moment, and the fire goes.
@@ -1524,6 +1528,56 @@ export class WaysideRoom {
     this.broadcast();
   }
 
+  // ------------------------------------------------------------------ the camp
+
+  private camp: { i: number; until: number; from: number; looks: Map<number, "fire" | "rook" | "her" | "fen" | "away">; fen: boolean; her: boolean } | null = null;
+  /** One tick of the camp after the run (CAMPS): Rook to his place by the fire, then its steps in order. True once it is over. */
+  private campStep() {
+    const g = this.game, R = this.R, c = g.board.center, steps = this.run === 5 ? CAMPS.camp1 : CAMPS.camp2;
+    const ids = { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID };
+    if (!this.camp) {
+      this.camp = { i: -1, until: -1, from: g.tick, looks: new Map(), fen: false, her: false };
+      g.command(ROOK_ID, { action: { kind: "walk", to: pt(c.x + Math.round(R.rook[0]), c.y + Math.round(R.rook[1])) } });
+    }
+    const C = this.camp, rook = this.rook();
+    if (C.i < 0) {
+      if (rook.action.kind === "walk" && g.tick - C.from < CAMPS.gather) return false;
+      (C.i = 0), (C.until = g.tick);
+    }
+    if (g.tick < C.until) return false;
+    const st = steps[C.i];
+    if (!st) return true;
+    C.i++;
+    for (const l of st.look ?? []) C.looks.set(ids[l.who], l.at);
+    if (st.name === "fen") C.fen = true;
+    if (st.name === "her") C.her = true;
+    if (st.step) {
+      // Her one step nearer the fire.
+      const sol = this.player(SOLENNE_ID), a = this.stepOn(sol.pos, pt(c.x, c.y));
+      sol.prev = sol.pos;
+      if (a && Math.max(Math.abs(a.x - c.x), Math.abs(a.y - c.y)) > 1) sol.pos = a;
+    }
+    let sec = st.wait ?? 0;
+    if (st.say) {
+      const y = st.say;
+      this.lines.push({ who: y.who, text: y.text, player: ids[y.who === "Rook" ? "rook" : y.who === "Fen" ? "fen" : "her"], ...(y.thought ? { thought: true as const } : {}), quiet: true, ...(y.draft ? { draft: true as const } : {}) });
+      sec += CAMPS.lineSec + y.text.length * CAMPS.perChar;
+    }
+    C.until = g.tick + Math.max(1, Math.ceil((sec * 1000) / TICK_MS));
+    return false;
+  }
+  /** Where each head is turned in the camp, as the view's looks. */
+  private campLooks(): { id: number; x: number; y: number }[] {
+    if (!this.camp) return [];
+    const c = this.game.board.center, at = (id: number) => this.player(id).pos;
+    return [...this.camp.looks].map(([id, to]) => {
+      if (to === "fire") return { id, x: c.x, y: c.y };
+      if (to === "away") return { id, x: at(id).x + (at(id).x - c.x) * CAMPS.away, y: at(id).y + (at(id).y - c.y) * CAMPS.away };
+      const q = at(to === "rook" ? ROOK_ID : to === "her" ? SOLENNE_ID : FEN_ID);
+      return { id, x: q.x, y: q.y };
+    });
+  }
+
   /** The debug menu's actions. "come" (run 6) brings the offspring in now; "sun" (run 6) starts her warning now. */
   debug(cmd: "restart" | "win" | "lose" | "come" | "sun") {
     this.recorder?.debug(cmd);
@@ -1630,8 +1684,10 @@ export class WaysideRoom {
       fire: this.end && this.run === 5 ? R.fire.full : run5Fire(g.scores[0]!, R),
       glow: R.glow,
       asleep: [...this.asleep],
+      ...(this.camp ? { camp: { ...(this.camp.fen ? { fen: true as const } : {}), ...(this.camp.her ? { her: true as const } : {}) } } : {}),
       looks: [
-        // Her impatience first: the view takes the first look it finds for each of them.
+        // The camp's heads first, then her impatience: the view takes the first look it finds for each of them.
+        ...this.campLooks(),
         ...this.impLooks(),
         // Run 5: the boy is at his pot, facing the fire (his glances at her and at Rook, above, come first).
         ...(this.run === 5 ? [{ id: FEN_ID, x: c.x, y: c.y }] : []),
