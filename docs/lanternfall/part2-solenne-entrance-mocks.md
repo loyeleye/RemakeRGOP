@@ -234,6 +234,26 @@ Offered to Ladi, not approved [D]: an unvoiced thought of Rook's as the light sh
 hooded." It turns the objection into the story: this is where he learns it, and it sets up what he notices about
 the hooded lamps on the day walk. Not blind-ranked.
 
+**A crew shout at the hood moment (Ladi, 2 Dec 11:26 PM) [L idea; wording D].** "I think someone maybe should say
+something to add urgency to the moment, but it can't be Rook and probably shouldn't be Solenne. Maybe one of the
+crew could say it but they're selfish so it'd have to be out of self-interest? What do you think?"
+- So my "no line" pick above is overruled, and the thought "That is why they kept him hooded." is not used here.
+- Staging: the last three are at the gate, slipping out, when the hood tears and the boy's light shows. One of
+  them shouts, and all three run and leave him. It gives them their reason to bolt.
+- The line, the lantern man: **"Our lad's showing light! Leave him, leave him, it'll come for that!"** Sent to the
+  build as a draft caption.
+- Why this one: blind ranking of five wordings, one reader, told only that the line must be urgent, selfish and
+  let a new player understand that the light brings the thing. This came first ("abandonment said aloud"; "showing
+  light" and "come for that" explain the lure). I added "Our lad" from the crew's own name for him, so the
+  kindness and the desertion are in one breath. Second choice, and the one that does what Ladi first described
+  (telling the boy to cover up): "Hood up, lad, hood up! You'll bring it back on all of us!", which the reader
+  found natural but less clear, since "hood" does not say "light". Last: "Hood, lad! Get that hood up before it
+  sees you!", which sounds like care.
+- Speaker: I first told Ladi it should be Outrider. The reader's point changed my mind: his habit is the question
+  he answers himself, which sounds composed, and this needs a frightened man. Outrider running without a word
+  after a night of talking says more. The lantern man hangs other people's lanterns from his belt, so he is the
+  one who would think of light first.
+
 ## Why there are several [L]
 Ladi, 2 Dec 5:20 AM: "if you want you can create a couple mock stories and have the gameplay thread bring the best
 3-5 of them to life so we have concrete prototypes to figure out what works best."
