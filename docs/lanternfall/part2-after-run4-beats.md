@@ -28,6 +28,27 @@ He stops where Rook stopped and waits; nobody finishes it.
 - Fen: "I'm Fen, by the way, in case you were wondering, which you weren't, I can tell."
 Solenne silent, one step nearer the fire.
 
+**Addition, 2 Dec 11:35 PM: her name [L: "I think camp 2 makes sense to do it there"; staging and wording D].**
+Ladi asked when Rook learns her name and whether doing it here is "too forced or does it help move the story
+along". It follows straight on from the lines above:
+- Rook: "Rook."
+Fen looks at her. She says nothing.
+- Fen: "That's Solenne. She won't tell you. She didn't tell me, I heard it and asked her was that her, and she
+  didn't say no."
+She does not move, turn or answer. The fire. End of the camp.
+- Why it is not forced [D]: two people have given names and the third will not, and the boy cannot leave a
+  silence alone. Each of the three does what they always do.
+- Her step toward the fire stays where it was approved, after Fen's own name and before any of this. A blind
+  reader who saw the step come after her name took it as her being "drawn to being known", which is a softening
+  she is not allowed before Arc 3 [L]. So hearing her name gets nothing from her.
+- Checks: four wordings. The blind reader and the cold bible check both put this one first (a boy reporting what
+  happened; "she didn't say no" is his literal mind, and she never lies, so in his head that settles it) and both
+  threw out "She doesn't do names." and "so that's me saying it" as quips. Both kept "Rook.": without it Fen
+  introduces her out of nowhere. The bible check found no rule against Rook giving his name; she still never
+  uses it. Nothing here touches the flashback's secret, as long as the friend stays unnamed there.
+- The name on her tag and captions: "???" from her entrance (Ladi, with the build) until this line, then
+  "Solenne". Fen's tag changes from "The boy" on his own line just before.
+
 ## 4. The wreck city: handing Fen over [L on screen; staging D]
 1. First wide picture of the city. The Fixer meets all three: "You got out, then." [L]
 2. He counts coin into Solenne's hand; she weighs it and puts it away without counting. [L that it is seen]
