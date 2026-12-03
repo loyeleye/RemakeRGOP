@@ -87,7 +87,10 @@ export const RUN2_YARD = {
     /** 1, The walk: Ladi's pick (2 Dec, to the gameplay thread). 5, 3 and 2 are the other prototypes, kept behind the switch; 0 is the walk-in before them. */
     on: 1,
     walkIn: { path: [[1, -12], [1, -9], [6, -5], [10, -1]] as Spot[], boyPath: [[1, -12], [1, -9], [6, -5], [10, -2], [12, 0]] as Spot[], boyBehind: 1, who: ["lantern", "lamp", "cook"], spots: [[11, 6], [10, 7], [11, 7]] as Spot[], line: [{ who: "The gate one", text: "It's her. She's found us, she's, go, go!" }] as YardLine[] },
-    out: { who: ["cook", "lamp"], spots: [[0, -10], [2, -10]] as Spot[] },
+    /** The cook and the lamp hand run through the gateway and on to the board's north edge (`spots`), and are gone when the gate pictures close, as those pictures show them (Ladi, 2 Dec). */
+    out: { who: ["cook", "lamp"], spots: [[0, -12], [2, -12]] as Spot[] },
+    /** The walk: the three who stayed slip out through the gate (`by`, then each to his spot at the north edge, where he is gone) once it is over the wall and she has stepped over the lantern, her back to the gate. Nobody hides behind the carts, as runs 3 and 4 have no crew (Ladi, 2 Dec; the timing is the story thread's). */
+    slip: { by: [[1, -8], [1, -10]] as Spot[], spots: [[-2, -12], [1, -12], [3, -11]] as Spot[] },
     stay: { who: ["outrider", "gate", "lantern"], spots: [[0, -6], [2, -6], [-1, -5]] as Spot[], lane: [[-3, -6], [-3, -1], [-6, -4]] as Spot[] },
     /** While she walks, on any screen: the eye follows her, this many tiles across, so she and her head can be seen (0: the yard's wide view as before). */
     eyeSpan: 14,
@@ -109,7 +112,7 @@ export const RUN2_YARD = {
      * round her along that edge, to `side` (1 clockwise on the map, by the north), a lurch and a stall by turns (`arc`, radians
      * a tick). Then her last steps, it goes at `back` to where run 3 starts it, and `upAfter` ticks later the boy has his hood up
      * again; `rest` ticks more and run 3 begins. `close` 1: the closing picture (panels.ts "run2-close") before it; 0 while its
-     * redraw is awaited (Ladi sent yard-close v2 back, 2 Dec: three arms, and the boy not himself).
+     * redraw is awaited (Ladi sent yard-close v2 back, 2 Dec: three arms, and the boy not himself; v3 was held by the gameplay thread).
      */
     after: { path: [[-5, 4], [3, 4], [7, 1]] as Spot[], fenFrom: [10, 1] as Spot, trail: 5, trailSpeed: 1, hoodNear: 6.5, tell: 2, speed: 2.5, edge: 2.6, last: 2, side: 1, arc: [0.5, 0.1, 0.45, 0.05, 0.4], back: 1.5, upAfter: 1, rest: 2, hoodSpan: 14, close: 0 },
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */

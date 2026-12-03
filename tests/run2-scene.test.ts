@@ -333,9 +333,17 @@ describe("Run 2, its ending on the board", () => {
       expect([y.boy!.x, y.boy!.y]).toEqual([...R.boy]);
       expect([y.it!.x, y.it!.y]).toEqual([...R.it]);
       expect(y.lantern).toEqual({ at: [-12, 7] });
-      Y.hide.north.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.north.spots[i]));
-      Y.hide.south.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.south.spots[i]));
-      expect(room.storyView().run2!.scene!.end!.gone).toEqual(Y.gate.out.who.map((key) => room.state.ids[key]));
+      // The cook and the lamp hand ran out through the gate to the board's north edge. In The walk the other three slipped out after them, so
+      // the yard ends with Rook, her, the boy and it, as run 3 has it; in the other versions those three hid behind the east carts.
+      Y.gate.out.who.forEach((key, i) => expect(who(key), key).toEqual(Y.gate.out.spots[i]));
+      if (v === 1) {
+        Y.gate.stay.who.forEach((key, i) => expect(who(key), key).toEqual(Y.gate.slip.spots[i]));
+        expect([...room.storyView().run2!.scene!.end!.gone!].sort()).toEqual([...Y.gate.out.who, ...Y.gate.stay.who].map((key) => room.state.ids[key]!).sort());
+      } else {
+        Y.hide.north.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.north.spots[i]));
+        Y.hide.south.who.forEach((key, i) => expect(who(key), key).toEqual(Y.hide.south.spots[i]));
+        expect(room.storyView().run2!.scene!.end!.gone).toEqual(Y.gate.out.who.map((key) => room.state.ids[key]));
+      }
       expect(room.storyView().run2!.scene!.end!.pose).toBeUndefined();
     });
 

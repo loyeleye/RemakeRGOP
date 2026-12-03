@@ -585,7 +585,7 @@ export class YardEnding {
       const w = this.her!;
       this.her = new Walker(YARD_SOLENNE, g.board, [[w.x, w.y], ...A.path, R3.solenne], 0);
       this.pose = null;
-      this.hide();
+      this.slipOut();
       const from = Y.over.path[0]!, to = Y.over.path.at(-1)!;
       (it.leap = { from, to, t0: vt - 1, ticks: wait }), (it.x = to[0]), (it.y = to[1]), (it.face = 0);
       // The boy backs from it against the wagon.
@@ -634,6 +634,19 @@ export class YardEnding {
     if (b >= S.up + A.upAfter + A.rest) (this.herLight = -1), (this.ent.done = true);
   }
 
+  /** The walk: the three who stayed slip out through the gate, and each is gone at the board's north edge. */
+  private leaving = new Map<number, Spot>();
+  private slipOut() {
+    if (this.m.run !== undefined) return;
+    const G = RUN2.end.yard.gate;
+    this.m.run = this.k;
+    G.stay.who.forEach((key, i) => {
+      const id = this.ids[key]!, to = G.slip.spots[i]!;
+      this.runs.set(id, [...G.slip.by.map(yardTile), yardTile(to)]);
+      this.leaving.set(id, to);
+    });
+  }
+
   /** The crew still on the map run east and hide behind the east carts. */
   private hide() {
     if (this.m.run !== undefined) return;
@@ -660,6 +673,7 @@ export class YardEnding {
       while (legs[0] && this.on(id, legs[0])) legs.shift();
       if (legs[0]) this.go(id, legs[0], true);
     }
+    for (const [id, to] of this.leaving) if (this.on(id, to)) this.leaving.delete(id), this.gone.push(id);
   }
 
   // ------------------------------------------------------------------ what the page is shown
