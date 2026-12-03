@@ -584,7 +584,8 @@ export class YardEnding {
    * head turns, and a bar of her light across the whole yard throws it into the north wall. She runs, the only time she does, and
    * stands in front of the boy. It gets up, comes back slower, and stops at her light: where run 3 starts it. His hood stays off.
    */
-  private aft = { hood: -1, jump: -1, land: -1, blast: -1, up: -1, eye: null as Spot | null };
+  private aft = { hood: -1, jump: -1, land: -1, blast: -1, up: -1, eye: null as Spot | null, span: 0, white: -1, placed: -1, lids: -1 };
+  private thrown: { from: Spot; to: Spot; tick: number; ticks: number } | null = null;
   private boyLit = true;
   private herLook: Spot | null = null;
   private bar: { from: Spot; to: Spot; tick: number } | null = null;
@@ -624,6 +625,7 @@ export class YardEnding {
       return;
     }
     const h = b - S.blast;
+    if (A.white.on) return this.blinded(vt, b, h);
     if (h <= A.knockTicks) {
       // Thrown off him into the north wall, its claws ploughing.
       if (this.furrows.length < G.one.furrows + A.knockTicks) this.furrows.push([it.x, it.y]);
@@ -647,6 +649,51 @@ export class YardEnding {
     // The closing picture, and on.
     if (b === S.up + 1 && A.close) this.show("run2-close");
     if (b >= S.up + A.rest) (this.herLight = -1), (this.herLook = null), (this.bar = null), (this.ent.done = true);
+  }
+
+  /**
+   * The hand-off into run 3 (gate.after.white): white as her bar lands; behind it everyone at run 3's places with Rook down;
+   * his eyes open on himself, he gets up, the eye pans east to her holding it off the boy; the closing picture; his thought.
+   */
+  private blinded(vt: number, b: number, h: number) {
+    const A = RUN2.end.yard.gate.after, W = A.white, S = this.aft, it = this.it!, g = this.game, R3 = run3Starts();
+    if (h === 1) S.white = vt;
+    if (S.placed < 0) {
+      // Still white coming up: it is thrown off him toward the north wall.
+      if (h <= A.knockTicks && this.furrows.length < RUN2.end.yard.gate.one.furrows + A.knockTicks) this.furrows.push([it.x, it.y]);
+      const dx = A.knock[0] - it.x, dy = A.knock[1] - it.y, left = Math.max(1, A.knockTicks - h + 1);
+      (it.x += dx / left), (it.y += dy / left);
+      this.herLook = [it.x, it.y];
+      // Once the white is full the eye goes to where he will lie, unseen.
+      if (h >= 2) (S.eye = R3.rook), (S.span = W.rookSpan);
+      if (h < 1 + Math.max(2, this.T(W.fadeSec + W.holdSec))) return;
+      // Behind the white: run 3's places. Her light full with her hand up, it at her light's edge facing her, the boy behind her, Rook down.
+      S.placed = b;
+      this.her = new Walker(YARD_SOLENNE, g.board, [R3.solenne], 0);
+      this.boy = new Walker(YARD_BOY, g.board, [R3.boy], 0);
+      (it.x = R3.it[0]), (it.y = R3.it[1]), (it.face = Math.atan2(R3.solenne[1] - it.y, R3.solenne[0] - it.x));
+      this.herLook = [it.x, it.y];
+      this.bar = null;
+      const rook = this.player(ROOK_ID), at = this.tile(R3.rook);
+      (rook.pos = pt(at.x, at.y)), (rook.prev = pt(at.x, at.y));
+      // Thrown back a step from the east, where the light came from.
+      this.thrown = { from: [R3.rook[0] + 1, R3.rook[1]], to: R3.rook, tick: vt, ticks: W.down };
+      (S.eye = R3.rook), (S.span = W.rookSpan), (S.lids = vt);
+      return;
+    }
+    const n = b - S.placed;
+    this.herLook = [it.x, it.y];
+    if (n < W.down) return;
+    // He is up: the eye goes east and widens, to her holding it off the boy.
+    const k = Math.min(1, (n - W.down + 1) / Math.max(1, W.panTicks));
+    S.eye = [R3.rook[0] + (W.wideAt[0] - R3.rook[0]) * k, R3.rook[1] + (W.wideAt[1] - R3.rook[1]) * k];
+    S.span = W.rookSpan + (W.wideSpan - W.rookSpan) * k;
+    if (k < 1) return;
+    if (S.up < 0) (S.up = b), (this.thrown = null);
+    // The closing picture, his thought, and on.
+    if (b === S.up + 1 && A.close) this.show("run2-close");
+    if (b === S.up + 2) this.lines("help");
+    if (b >= S.up + 2 + this.T(W.thoughtSec)) (this.herLight = -1), (this.herLook = null), (this.ent.done = true);
   }
 
   /** The walk: the three who stayed slip out through the gate, and each is gone at the board's north edge. */
@@ -762,8 +809,11 @@ export class YardEnding {
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y, ...(this.boyLit ? {} : { lit: false as const }) } } : {}),
       ...(this.shove >= 0 ? { shove: this.shove } : {}),
       ...(this.bar ? { bar: { from: this.b(this.bar.from), to: this.b(this.bar.to), tick: this.bar.tick } } : {}),
+      ...(this.aft.white >= 0 && this.aft.lids < 0 ? { white: this.aft.white } : {}),
+      ...(this.aft.lids >= 0 ? { lids: this.aft.lids } : {}),
+      ...(this.thrown ? { thrown: { from: this.b(this.thrown.from), to: this.b(this.thrown.to), tick: this.thrown.tick, ticks: this.thrown.ticks } } : {}),
       ...(this.walking() ? { hush: true as const } : {}),
-      eye: arriving ? { ...this.b([this.it!.x, this.it!.y]), span: Y.eye.itSpan, follow: true } : this.eyed() && Y.gate.eyeSpan ? { ...this.b(this.aft.eye ?? [w!.x, w!.y]), span: this.aft.eye ? Y.gate.after.hoodSpan : Y.gate.eyeSpan, follow: true } : { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
+      eye: arriving ? { ...this.b([this.it!.x, this.it!.y]), span: Y.eye.itSpan, follow: true } : this.eyed() && Y.gate.eyeSpan ? { ...this.b(this.aft.eye ?? [w!.x, w!.y]), span: this.aft.eye ? this.aft.span || Y.gate.after.hoodSpan : Y.gate.eyeSpan, follow: true } : { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
     };
   }
 

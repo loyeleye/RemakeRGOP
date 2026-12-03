@@ -118,6 +118,13 @@ export class Run2SceneFx {
   private swings: { a: Swing; at: number }[] = [];
   /** His hood: 0 up, 1 the snag playing, 2 the hands coming down, 3 done (or never seen up). */
   private hood: { stage: 0 | 1 | 2 | 3; at: number; a?: Swing } = { stage: 3, at: 0 };
+  private lastF: Fight | null = null;
+  /** After the figures are placed: Rook down from her flash and getting up, the fight's own knockdown. */
+  throwRook(o: { s: End; t: number; time: number; half: { w: number; h: number }; rook: THREE.Object3D | null; rig: Parameters<OffspringFx["throwRook"]>[0]["rig"] }) {
+    if (!this.lastF) return;
+    const { thrown: _, ...f } = this.lastF;
+    this.off.throwRook({ f: { ...f, tick: o.s.tick, ...(o.s.thrown ? { thrown: o.s.thrown } : {}) }, t: o.t, time: o.time, half: o.half, rook: o.rook, rig: o.rig });
+  }
   private stepHood(lit: boolean, a: Swing | undefined, time: number) {
     const H = this.hood;
     if (!lit) return void ((H.stage = 0), (hoodSnagging = true));
@@ -225,6 +232,7 @@ export class Run2SceneFx {
       if (RUN2.end.yard.sounds && !!s.drink !== this.drank) fightDrink((this.drank = !!s.drink));
       this.off.herSoft = s.her?.fig ? K.her.soft : 0;
       this.off.step({ f, t: o.t, time, half: o.half, rook: null });
+      this.lastF = f;
       // The entrance prototypes: dropped and curled, or lying flat (squashed toward the ground, eased).
       const low = s.pose === "curl" ? K.pose.curl : s.pose === "flat" ? K.pose.flat : 1;
       this.off.all.scale.y += (low - this.off.all.scale.y) * K.pose.ease;
@@ -364,8 +372,47 @@ function hud(off: boolean) {
 
 /** While the scene plays on a phone, or zoomed in: the eye is taken off him to where it happens, and is as it was when it is over. */
 let eyeFrom: { scale: number; follow: boolean; cx: number; cy: number; small: boolean } | null = null;
+/**
+ * Her blast blinds him (gate.after.white): the screen goes white, then his eyes open: dark lids part over the map, with a half-blink,
+ * while the map's blur clears. A screen effect only; the room says when each starts.
+ */
+let blindEl: { el: HTMLElement; top: HTMLElement; bot: HTMLElement; white: number | null; lids: number | null; t0: number } | null = null;
+function blind(s: End | undefined) {
+  if (typeof document === "undefined") return;
+  const W = RUN2.end.yard.gate.after.white, board = document.getElementById("board"), now = performance.now();
+  if (!s || (s.white === undefined && s.lids === undefined)) {
+    if (blindEl) blindEl.el.remove(), (blindEl = null), board && (board.style.filter = "");
+    return;
+  }
+  if (!blindEl) {
+    const el = document.createElement("div"), top = document.createElement("div"), bot = document.createElement("div");
+    el.id = "blind";
+    (top.className = "lid top"), (bot.className = "lid bot");
+    el.append(top, bot);
+    document.body.append(el);
+    blindEl = { el, top, bot, white: null, lids: null, t0: now };
+  }
+  const B = blindEl;
+  if (s.lids !== undefined) {
+    if (B.lids !== s.lids) (B.lids = s.lids), (B.t0 = now);
+    const k = Math.min(1, (now - B.t0) / 1000 / W.lidsSec);
+    if (k >= 1) return void ((B.el.style.display = "none"), board && (board.style.filter = ""));
+    // Open a little, a half-blink, then fully.
+    const open = k < 0.35 ? (k / 0.35) * 0.5 : k < 0.5 ? 0.5 - ((k - 0.35) / 0.15) * W.blink : 0.5 - W.blink + ((k - 0.5) / 0.5) * (0.5 + W.blink);
+    B.el.style.display = "";
+    B.el.style.background = `rgba(255,255,255,${Math.max(0, 1 - k / 0.3)})`;
+    B.top.style.height = B.bot.style.height = `${(1 - Math.max(0, Math.min(1, open))) * 56}%`;
+    if (board) board.style.filter = `blur(${(W.blur * (1 - k)).toFixed(1)}px)`;
+    return;
+  }
+  if (B.white !== s.white) (B.white = s.white!), (B.t0 = now);
+  B.el.style.background = `rgba(255,255,255,${Math.min(1, (now - B.t0) / 1000 / W.fadeSec)})`;
+  B.top.style.height = B.bot.style.height = "0%";
+}
+
 export function run2SceneEye(cam: Camera, s: End | undefined) {
   hud(!!s);
+  blind(s);
   if (!s || !s.eye.span) {
     // Over: the view he had before it, so the next board opens as it would have.
     if (eyeFrom) (cam.scale = eyeFrom.scale), (cam.follow = eyeFrom.follow), (eyeFrom = null);
@@ -386,7 +433,9 @@ export function run2SceneEye(cam: Camera, s: End | undefined) {
     if (Math.abs(cam.scale - f.scale) < 0.01 * f.scale) (cam.scale = f.scale), (cam.cx = f.cx), (cam.cy = f.cy), (cam.follow = f.follow), (eyeFrom = null);
     return;
   }
-  const E = RUN2.end.yard.eye, ease = follow ? RUN2.end.yard.gate.eyeEase : E.ease, want = follow ? cam.w / s.eye.span : Math.min(cam.scale, cam.w / s.eye.span);
+  // The hand-off: under the white the view is put straight on him, and it keeps up with the pan east.
+  const W = RUN2.end.yard.gate.after.white, blindNow = s.white !== undefined && s.eye.span === W.rookSpan;
+  const E = RUN2.end.yard.eye, ease = blindNow ? 1 : s.lids !== undefined ? W.ease : follow ? RUN2.end.yard.gate.eyeEase : E.ease, want = follow ? cam.w / s.eye.span : Math.min(cam.scale, cam.w / s.eye.span);
   cam.scale += (want - cam.scale) * ease;
   cam.cx += (s.eye.x + 0.5 - cam.cx) * ease;
   cam.cy += (s.eye.y + 0.5 - cam.cy) * ease;

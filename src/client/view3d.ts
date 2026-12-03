@@ -5087,6 +5087,11 @@ export class World {
     }
     for (const [id, rig] of this.players)
       if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), rig.sunBeams?.forEach((m) => this.scene.remove(m)), this.players.delete(id));
+    // Run 2's hand-off into run 3: Rook down from her flash and getting up, the same way.
+    if (st.run2?.scene?.end && this.run2SceneFx) {
+      const b2 = st.shrine.board, rig = this.players.get(st.me);
+      this.run2SceneFx.throwRook({ s: st.run2.scene.end, t: st.t, time, half: { w: b2.width / 2, h: b2.height / 2 }, rook: rig?.root ?? null, rig: rig ? { body: rig.body ?? null, anim: (rig.body?.userData.anim as CastAnim | undefined) ?? null, face: (a) => (rig.facing = a) } : null });
+    }
     // The offspring fight: Rook thrown by it (offspring-dress.ts), over where his figure was just put.
     if (st.fight && this.fightFx) {
       const b2 = st.shrine.board;

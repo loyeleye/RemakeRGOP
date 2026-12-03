@@ -112,7 +112,16 @@ export const RUN2_YARD = {
      * `daze` ticks. She runs `path` at `run` tiles a tick to her run 3 spot; it comes back at `back` to its own; `rest` ticks more
      * and run 3 begins, his hood still off. `close` 1: the closing picture (panels.ts "run2-close") before it. The hood and leap cards each hold `cardSec`.
      */
-    after: { wallAt: [14.5, 0] as Spot, hoodAfter: 2, fenRun: [9, 1] as Spot, tell: 2, jumpSec: 1.2, corner: [7, 1] as Spot, turn: 1, loom: 2, barSec: 1, knock: [5, -6.5] as Spot, knockTicks: 2, daze: 3, path: [[-5, 4], [3, 4], [7, 1]] as Spot[], run: 2, back: 1, rest: 2, hoodSpan: 20, close: 1, cardSec: 1.6 },
+    after: { wallAt: [14.5, 0] as Spot, hoodAfter: 2, fenRun: [9, 1] as Spot, tell: 2, jumpSec: 1.2, corner: [7, 1] as Spot, turn: 1, loom: 2, barSec: 1, knock: [5, -6.5] as Spot, knockTicks: 2, daze: 3, path: [[-5, 4], [3, 4], [7, 1]] as Spot[], run: 2, back: 1, rest: 2, hoodSpan: 20, close: 1, cardSec: 1.6,
+      /**
+       * The hand-off into run 3 (Ladi, 3 Dec, 8:25 PM PT, by the gameplay thread's staging): as her bar lands the screen goes white
+       * (`fadeSec`, held `holdSec`); behind it everyone is put at run 3's places and Rook is down; his eyes open (dark lids parting
+       * over `lidsSec` with a blur that clears and a half-blink) with the eye close on him (`rookSpan` tiles across); he gets up
+       * (`down` ticks from the placing to standing); the eye pans east over `panTicks` and widens to `wideSpan` on `wideAt`; the
+       * closing picture; his thought (`thoughtSec`), and run 3. `on` 0: her run and its slow return, as before.
+       */
+      white: { on: 1, fadeSec: 0.3, holdSec: 0.6, lidsSec: 1.2, blur: 10, blink: 0.35, rookSpan: 10, ease: 0.12, down: 5, panTicks: 4, wideSpan: 16, wideAt: [8, -0.5] as Spot, thoughtSec: 1.8 },
+    },
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
     five: { near: 10, ahead: 3, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
     /** 1, The walk: her light full; it charges at `speed` and halts `stop` tiles from her; it slides back `lead` steps ahead of her to the gap, then out over the wall to `out` in `outSec`; it comes back over the wall in `backSec`. */
@@ -192,7 +201,9 @@ export const RUN2_YARD = {
     ],
     /** As the boy's hood tears off (The walk's ending; the story thread's optional caption, a draft). */
     hood: [{ who: "Rook", text: "Your hood! Cover it!" }],
-  } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab" | "hood", YardLine[]>,
+    /** His thought as run 3 is about to start (Ladi's own wording, 3 Dec, until the story thread's line; a draft). */
+    help: [{ who: "Rook", text: "Should I try to help them?", thought: true }],
+  } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab" | "hood" | "help", YardLine[]>,
   /** How long the page's own marks last (seconds): the spark of a blow, the striker's swing (his push clip, where his figure has one), the dust as the cart goes. */
   fx: { hitSec: 0.45, swingSec: 0.5, dustSec: 1.1 },
 };
@@ -256,6 +267,12 @@ export interface Run2SceneView {
     shove?: number;
     /** Her bar of light across the yard, from her to it, from this tick (The walk's ending). */
     bar?: { from: { x: number; y: number }; to: { x: number; y: number }; tick: number };
+    /** The screen goes white from this tick (her blast blinds him), and stays white until `lids`. */
+    white?: number;
+    /** His eyes open from this tick: dark lids parting over the map. */
+    lids?: number;
+    /** Rook down from the flash and getting up: the fight's knockdown. */
+    thrown?: { from: { x: number; y: number }; to: { x: number; y: number }; tick: number; ticks: number };
     /** Where the eye goes when the whole yard is not in view, and how many tiles across to show. */
     /** `follow`: taken on every screen, not only a phone or a zoomed-in view, and zoomed in to `span`. */
     eye: { x: number; y: number; span: number; follow?: true };

@@ -255,6 +255,7 @@ describe("Run 2, its ending on the board", () => {
       const g = room.state.game, said = lines.length, stills: string[] = [], L = run3Starts().lantern;
       let smashAt = -1, seenHer = -1, n = 0, over = false, maxLight = 0, poses = new Set<string>(), furrows = 0;
       let prev: { x: number; y: number } | null = null, walking = true, atLantern: string[] = [], looked = 0;
+      const hand = { white: 0, lids: 0, down: 0, span: 0 }, R3 = run3Starts();
       let saidAtHip = -1, lit: boolean[] = [], fastest = 0, cornered = 99, blastAt = -1, thrown = 0, facedIt = false;
       for (; !room.state.end?.done && n < 600; n++) {
         const waited = !!room.state.panels;
@@ -287,6 +288,11 @@ describe("Run 2, its ending on the board", () => {
           if (v === 1 && !walking && s.shove !== undefined && blastAt < 0) (blastAt = n), expect(s.bar).toBeDefined(), expect(rel(s.her)).toEqual(Y.gate.path.at(-1)), expect(s.her.look).toBeDefined(), expect(s.her.light).toBe(OFFSPRING.her.full);
           if (blastAt >= 0 && s.it && s.boy) thrown = Math.max(thrown, Math.hypot(s.it.x - s.boy.x, s.it.y - s.boy.y));
           if (blastAt >= 0 && s.her.look) facedIt = true;
+          // The hand-off: white, then his eyes open with him down, and never both at once.
+          if (s.white !== undefined) hand.white++, expect(s.lids).toBeUndefined();
+          if (s.lids !== undefined && !hand.lids++) expect(s.thrown, "down as his eyes open").toBeDefined(), expect(rel(s.her)).toEqual(R3.solenne), expect(s.eye.span).toBe(Y.gate.after.white.rookSpan);
+          if (s.thrown) hand.down++;
+          if (s.lids !== undefined && s.eye.follow) hand.span = s.eye.span;
           prev = { x: s.her.x, y: s.her.y };
         }
       }
@@ -309,7 +315,7 @@ describe("Run 2, its ending on the board", () => {
       expect(stills.filter((x) => x === "run2-her").length).toBe(1);
       expect(stills).toContain("run2-rook");
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.
-      const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper, ...(v === 1 ? T.hood : [])];
+      const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper, ...(v === 1 ? [...T.hood, ...T.help] : [])];
       expect(lines.slice(said).map((l) => l.text)).toEqual(sheet.map((l) => l.text));
       expect(lines.at(-1)!.draft).toBe(true);
       expect(lines.find((l) => l.text === Y.gate.whisper.text)!.draft).toBe(true);
@@ -323,10 +329,13 @@ describe("Run 2, its ending on the board", () => {
       // The walk: the boy's hood is up, comes off by the wagons, and he has it up again; she walks on at her pace, looking at nothing, and it goes round her light.
       expect(lit).toEqual(v === 1 ? [false, true] : [true]);
       if (v === 1) {
-        expect(fastest).toBe(Y.gate.after.run);
+        expect(hand.white).toBeGreaterThanOrEqual(1);
+        expect(hand.lids).toBeGreaterThan(0);
+        expect(hand.down).toBeGreaterThanOrEqual(Y.gate.after.white.down - 1);
+        expect(hand.span).toBe(Y.gate.after.white.wideSpan);
         expect(cornered).toBeLessThan(4);
         expect(blastAt).toBeGreaterThan(0);
-        expect(thrown).toBeGreaterThan(8);
+        expect(thrown).toBeGreaterThan(cornered + 2);
         expect(facedIt).toBe(true);
       }
       // Where everyone ends: run 3's own starts; two hid north and one south; the cook and the lamp hand are off the map.
