@@ -386,3 +386,5 @@ Full quotes are at the top of `part2-road-to-the-city.md`.
 - Open: the water flip; Ladi's go to draw the four stills; the Fixer's name tag at the hand-over.
 - 1:45 AM: Ladi picked the depths' look on the cutscene thread's card: option C, the black funnel from the cloud
   lid with lightning showing the eyes inside. In the bible under world facts.
+- 1:51 AM: "Yes flip the water" [L]. Maps asked to turn the flow on runs 5 and 6 to run north. Still open: Ladi's
+  go to draw the four road stills; the Fixer's name tag at the hand-over.
