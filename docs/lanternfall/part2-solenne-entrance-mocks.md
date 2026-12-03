@@ -159,6 +159,8 @@ be the map alone.
 | ending-hood-v1 | The boy running bareheaded with a warm glow, the grey hood on the wagon's hook, two black hands on top of the wall above | Fits |
 | ending-leap-v1 | The thing leaning over a wagon from behind it, one arm down beside the boy, who stands calmly in front with no light on him | Redo asked: no light on the boy, no fear, and with the thing behind the wagon he is not cornered. Wanted: it on the ground in front of the wagon, crouched over him, him backed against the wheel, his light in its eye |
 | ending-blast-v2 | Her from behind, arm straight, a flat bar of light to the far wall, the thing hit against it | Her pose fits. Fix asked: the thing reads as the size of her head; it should be as tall as the wall |
+| ending-leap-v2 | It is down in front of the wagon, crouched over the boy and filling the frame; he sits backed against the wheel looking up, his light on him and in its eye | Fits (5:09 PM). Replaces v1 |
+| ending-blast-v3 | The same pose of hers; the thing now taller than the wall, the wall breaking round it, the bar of light on its eye | Fits. Its hands grip the wall tops, so alone it could read as climbing in; after the leap picture the order carries it. Replaces v2 |
 | ending-corner-v1 | Her standing in front of the boy, bare hand up and lit, eyes in shadow; the boy crouched at the wheel, hands over his head, his glow showing; its eye at the frame's edge | Fits. Her nose and mouth show, as in her-v2 |
 
 **Built (5:08 PM).** The third staging is in the build (7f3cac2, preview 189). Run 3's places fit: her (10,-1),
