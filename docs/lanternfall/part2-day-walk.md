@@ -199,7 +199,7 @@ the end of this file (added 2 Dec, 3:00 PM).
 - One round of fixes, no second read. Not run: a blind ranking against other wordings.
 - Age: the checker found no line that makes a player ask how a woman of 23 would know it, once "never" was gone.
 
-## The unlamped path: the nightshade sign (2 Dec, 3:00 PM) [L ruling and idea; staging and every line D]
+## The unlamped path: the nightshade sign (2 Dec, 3:00 PM) [L ruling and idea; staging D; all seven lines locked by Ladi on 3 Dec, 6:37 AM]
 Ladi, 2:53 PM, on the first idea of the nightshade brainstorm (`story-notes-after-run4.md`, 2:50 PM): "1 was
 exactly mine. Yes snuffing a nightshade means you're removing what's left of the person from this world but the
 cold truth is that they are already dead. That reality is something Rook and Solenne can discuss potentially and
@@ -247,7 +247,11 @@ hand on Fen]. So she stands, and answers what Rook says. She never looks down th
 back at Rook until the player moves. Then he walks beside him to the fork. The cold lifts on the first step.
 
 ### Lines (second wording, after the checks below)
-1. Solenne: "If you want to get killed on your own, Salvage, that's your problem." [L wording; "Salvage" is mine]
+**LOCKED, 3 Dec 6:37 AM.** Ladi, after playing the scene: "I played through it you can lock in her lines as
+well". With Rook's three settled the same morning, all seven lines of this scene are now Ladi's or agreed by
+Ladi. The older notes further down that call these lines drafts are superseded by this.
+1. Solenne: "If you want to get killed on your own, Salvage, that's your problem." [L wording; "Salvage" was
+   mine, A since 6:37 AM]
    She says it to Rook while looking at the boy.
 2. Rook: "One of them looks like a child." [L wording, 3 Dec 6:29 AM] Said low, to her.
    Replaces my "One of them is no taller than the boy." Ladi: "That just seems like weird writing especially
@@ -255,10 +259,10 @@ back at Rook until the player moves. Then he walks beside him to the fork. The c
    someone who doesn't know how to talk to kids. Which doesn't fit him since he has his own 9 year old daughter."
    Ladi is right, and the new line also orders the reveal better: he says what it looks like, and her line 3
    tells him what it was.
-3. Solenne: "Every one of them was a person until the light was taken out."
+3. Solenne: "Every one of them was a person until the light was taken out." [A, 6:37 AM]
 4. Rook: "I go cold when one of their shadows touches me." [A, Ladi 3 Dec 6:33 AM: "Yes"]
    Replaces "It goes cold when one of their shadows reaches me.", which was stiff.
-5. Solenne: "It is feeling for a way in, and you have no light to keep it out."
+5. Solenne: "It is feeling for a way in, and you have no light to keep it out." [A, 6:37 AM]
 6. Rook: "I thought I was only clearing the dark." [A, Ladi 3 Dec 6:36 AM: "Yes that one works"]
    Replaces "I have put light on them every night since the wreck." (stiff) and my first fix, "I've put light on
    them every night.", which Ladi called "still a bit weak" (6:33 AM). Four wordings went to one blind reader
@@ -268,7 +272,7 @@ back at Rook until the player moves. Then he walks beside him to the fork. The c
    one her line 7 lands best after, since she answers his "only" with the truth. "Watched them go out" read as
    composed and made her "put out" a repeat; "How many" turned shock into arithmetic and is one more counting
    line; the weak one read as a defence that does not hurt.
-7. Solenne: "You put out what was left of them. They were already dead, Salvage."
+7. Solenne: "You put out what was left of them. They were already dead, Salvage." [A, 6:37 AM]
 Fen has no line. Rook does not answer line 7. She is already turning when she says it.
 
 ### "Too harsh?"
