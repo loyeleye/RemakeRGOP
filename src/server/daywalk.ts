@@ -501,6 +501,7 @@ export class DayWalkRoom {
       looks: this.looks(),
       ...(this.eye() ?? {}),
       ...(this.phase !== "none" && this.phase !== "back" && this.phase !== "over" ? { held: true as const } : {}),
+      ...(this.phase === "over" ? { after: true as const } : {}),
       ...(this.done ? { done: true as const } : {}),
     };
   }

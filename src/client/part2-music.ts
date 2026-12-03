@@ -341,20 +341,21 @@ export function sceneRelease() {
  * each run, silent while its file is missing. `gain`: each one's level. Run 6's goes out when
  * the offspring is heard (the fight's knocks take over). Runs 7 to 9 dip to `bellDuck` of their level under the curfew
  * bell's last stretch. The border run's is one file: its level goes up a step at each stage of the work song, from
- * `borderFrom` of its level to all of it.
+ * `borderFrom` of its level to all of it. The day walk has three (the gameplay thread's mureka-daywalk.md, 3 Dec): the road
+ * for stretches 1 and 2, the hamlet for 3 and dusk for 4, which goes out at the sign and comes back low after.
  */
-export const RUN_TUNES = { border: "p2-border.mp3", run5: "p2-run5.mp3", run6: "p2-run6.mp3", run7: "p2-run7.mp3", run8: "p2-run8.mp3", run9: "p2-run9.mp3" } as const;
+export const RUN_TUNES = { border: "p2-border.mp3", run5: "p2-run5.mp3", run6: "p2-run6.mp3", run7: "p2-run7.mp3", run8: "p2-run8.mp3", run9: "p2-run9.mp3", dwRoad: "p2-daywalk-road.mp3", dwHamlet: "p2-daywalk-hamlet.mp3", dwDusk: "p2-daywalk-dusk.mp3" } as const;
 export type RunTune = keyof typeof RUN_TUNES;
-export const RUN_MUSIC = { gain: { border: 0.5, run5: 0.5, run6: 0.5, run7: 0.5, run8: 0.5, run9: 0.5 } as Record<RunTune, number>, in: 1.5, follow: 0.5, bellDuck: 0.35, borderFrom: 0.5, borderStages: 3 };
+export const RUN_MUSIC = { gain: { border: 0.5, run5: 0.5, run6: 0.5, run7: 0.5, run8: 0.5, run9: 0.5, dwRoad: 0.45, dwHamlet: 0.45, dwDusk: 0.45 } as Record<RunTune, number>, in: 1.5, follow: 0.5, bellDuck: 0.35, borderFrom: 0.5, borderStages: 3 };
 
 let runTune: { key: RunTune; g: GainNode; src: AudioBufferSourceNode | null; c: AudioContext } | null = null;
 const runMissing = new Set<string>();
 
 /**
  * Each tick of a run with a slot: `key` is its tune and `level` 0 to 1 of its own gain (the dips and steps above).
- * `key` null, or `dead` (the run is won or lost): it stops at once, with no fade.
+ * `key` null, or `dead` (the run is won or lost): it stops at once, with no fade. `follow`: seconds its level takes to get there.
  */
-export function runMusic(key: RunTune | null, level = 1, dead = false) {
+export function runMusic(key: RunTune | null, level = 1, dead = false, follow = RUN_MUSIC.follow) {
   const out = audioOut();
   if (runTune && (runTune.key !== key || dead || !out || runTune.c !== out.c)) {
     const old = runTune;
@@ -370,7 +371,7 @@ export function runMusic(key: RunTune | null, level = 1, dead = false) {
   }
   if (!key || dead || !out || runMissing.has(key)) return;
   const c = out.c, want = RUN_MUSIC.gain[key] * Math.max(0, Math.min(1, level));
-  if (runTune) return void runTune.g.gain.setTargetAtTime(want, c.currentTime, RUN_MUSIC.follow / 3);
+  if (runTune) return void runTune.g.gain.setTargetAtTime(want, c.currentTime, follow / 3);
   const g = c.createGain();
   g.gain.value = 0;
   g.connect(out.o);

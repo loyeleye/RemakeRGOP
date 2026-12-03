@@ -24,6 +24,8 @@ import { PondRoom, answersTap } from "../server/pond.js";
 import { CampRoom } from "../server/camp.js";
 import { DayRoom } from "../server/day.js";
 import { DayWalkRoom } from "../server/daywalk.js";
+import { DAYWALK, inZone } from "../engine/daywalk.js";
+import { WALK_BOARDS } from "../engine/daywalk-boards.js";
 import { ArrivalRoom } from "../server/arrival.js";
 import { ARRIVAL } from "../engine/arrival.js";
 import { DAYWALK_LOOK } from "./daywalk-dress.js";
@@ -1460,6 +1462,11 @@ function runTuneTick(st: StoryView) {
     const w = st.wayside;
     return runMusic(w.run === 5 ? "run5" : "run6", w.heard ? 0 : 1, !!w.why || lost || w.left <= 0);
   }
+  if (st.daywalk) {
+    // The day walk: the road, the hamlet, dusk. Dusk goes out as the cold starts at the sign, and comes back low once he has moved on.
+    const w = st.daywalk, D = DAYWALK_SOUND.music;
+    return runMusic(w.n <= 2 ? "dwRoad" : w.n === 3 ? "dwHamlet" : "dwDusk", w.after ? D.after : w.cold > 0 || w.held ? 0 : 1, !!w.done, w.after ? D.backSec : D.outSec);
+  }
   if (st.border && !st.border.walk) {
     const b = st.border, step = Math.min(1, b.song / Math.max(1, M.borderStages - 1));
     return runMusic("border", M.borderFrom + (1 - M.borderFrom) * step, !!b.end || lost);
@@ -1467,11 +1474,46 @@ function runTuneTick(st: StoryView) {
   runMusic(null);
 }
 
+/**
+ * The day walk's own sounds (the gameplay thread's brief, 3 Dec; every level is a guess nobody has heard): a footfall for each of
+ * the three on every tile stepped, panned by where they are on screen and silent while a picture is up; wind under all of it,
+ * low on the road, more in the rise's pocket and at dusk, rising with the cold to its most while the sign's scene plays; and a
+ * dry wood creak now and then as he passes a wreck.
+ */
+export const DAYWALK_SOUND = {
+  steps: { 1: { gain: 0.07, freq: 900 }, 2: { gain: 0.05, freq: 800 }, 3: { gain: 0.035, freq: 1100 } } as Record<number, { gain: number; freq: number }>,
+  wind: { road: 0.35, open: 0.6, cold: 0.4, scene: 1, after: 0.5 },
+  creak: { near: 3, everySec: 8, chance: 0.35 },
+  music: { outSec: 3, backSec: 4, after: 0.5 },
+};
+const walkFeet = new Map<number, { x: number; y: number; left: boolean }>();
+let walkCreakAt = 0;
+function daywalkSound(s: GameSnapshot, w: NonNullable<StoryView["daywalk"]>, paused: boolean) {
+  const S = DAYWALK_SOUND, rook = s.players.find((p) => p.id === me);
+  const panOf = (x: number, y: number) => Math.max(-0.8, Math.min(0.8, (cam.toScreen(x + 0.5, y + 0.5, 0).x / Math.max(1, cam.w)) * 2 - 1));
+  for (const p of s.players) {
+    const was = walkFeet.get(p.id), moved = !!was && (was.x !== p.x || was.y !== p.y);
+    walkFeet.set(p.id, { x: p.x, y: p.y, left: moved ? !was!.left : was?.left ?? false });
+    if (moved && !paused && S.steps[p.id]) sound.footfall(walkFeet.get(p.id)!.left, panOf(p.x, p.y), S.steps[p.id]);
+    // A wreck close by, as he passes: a creak from its side, not often.
+    if (moved && !paused && p.id === me && performance.now() - walkCreakAt > S.creak.everySec * 1000 && Math.random() < S.creak.chance) {
+      const rows = WALK_BOARDS[w.n].rows;
+      let at: { x: number; y: number } | null = null;
+      for (let dy = -S.creak.near; dy <= S.creak.near && !at; dy++) for (let dx = -S.creak.near; dx <= S.creak.near && !at; dx++) if (rows[p.y + dy]?.[p.x + dx] === "#") at = { x: p.x + dx, y: p.y + dy };
+      if (at) (walkCreakAt = performance.now()), sound.creak(panOf(at.x, at.y));
+    }
+  }
+  const open = w.n === 4 || (w.n === 2 && !!rook && inZone(DAYWALK.rise.zone, rook));
+  sound.walkWind(w.done ? null : w.held ? S.wind.scene : w.after ? S.wind.after : Math.min(1, (open ? S.wind.open : S.wind.road) + w.cold * S.wind.cold));
+}
+
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
   // Story panels (engine/panels.ts): up over the paused map, then the room goes on.
   coldTint(st.daywalk?.cold ?? 0);
+  if (st.daywalk) daywalkSound(s, st.daywalk, !!st.panels);
+  else walkFeet.size && (walkFeet.clear(), sound.walkWind(null));
   panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => sound.speak(who, text), face: (who) => faceOf({ who, text: "" }), name: nameNow });
   // Part 2's air after the wreck: the city, the wayside, the road and the camp each have their own (no creak past run 1).
   p2Bed(st.city ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
@@ -1907,6 +1949,7 @@ function stopStorySound() {
   run1Sfx(undefined);
   p2Bed(null);
   runMusic(null);
+  sound.walkWind(null);
   wideOff();
   campMusic(undefined);
   run2Music(undefined);

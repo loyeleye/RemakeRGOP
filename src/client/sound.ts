@@ -220,10 +220,66 @@ export function slipKnock() {
 
 /** Solenne's entrance: one soft, dry footfall (the gameplay thread's cue, 2 Dec; its gains are guesses nobody has heard). `left` alternates the foot. */
 export const STEP = { gain: 0.07, freq: 900, body: 0.03, cents: 4 };
-export function footfall(left: boolean, pan = 0) {
-  const f = STEP.freq * Math.pow(2, ((left ? -1 : 1) * STEP.cents) / 1200);
-  noise(STEP.gain, "lowpass", f, 0.06, pan);
-  thump(STEP.body, pan);
+export function footfall(left: boolean, pan = 0, o: { gain?: number; freq?: number } = {}) {
+  const gain = o.gain ?? STEP.gain, f = (o.freq ?? STEP.freq) * Math.pow(2, ((left ? -1 : 1) * STEP.cents) / 1200);
+  noise(gain, "lowpass", f, 0.06, pan);
+  thump((STEP.body * gain) / STEP.gain, pan);
+}
+
+/** A dry wood creak (the day walk, passing a wreck): two short band-passed scrapes, the second a little higher. Gains are guesses nobody has heard. */
+export const CREAK = { gain: 0.05, freq: 430, gapMs: 140 };
+export function creak(pan = 0) {
+  noise(CREAK.gain, "bandpass", CREAK.freq, 0.16, pan);
+  window.setTimeout(() => noise(CREAK.gain * 0.7, "bandpass", CREAK.freq * 1.35, 0.22, pan), CREAK.gapMs);
+}
+
+/**
+ * Wind over open ground, under the whole day walk: the ending's wind (soft brown noise through a slow, wandering lowpass)
+ * as a bed whose level is set each beat, 0 to 1 of `WALK_WIND.gain`. `null` takes it away. Gains are guesses nobody has heard.
+ */
+export const WALK_WIND = { gain: 0.16, follow: 1.2 };
+let walkBed: { c: AudioContext; g: GainNode; stop: () => void } | null = null;
+export function walkWind(level: number | null) {
+  const s = out();
+  if (walkBed && (level === null || !s || walkBed.c !== s.c)) {
+    walkBed.stop();
+    walkBed = null;
+  }
+  if (level === null || !s) return;
+  const { c, o } = s, want = Math.max(0.0001, WALK_WIND.gain * Math.max(0, Math.min(1, level)));
+  if (walkBed) return void walkBed.g.gain.setTargetAtTime(want, c.currentTime, WALK_WIND.follow / 3);
+  const len = c.sampleRate * 4, buf = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    let b = 0;
+    for (let i = 0; i < len; i++) d[i] = b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+  }
+  const src = c.createBufferSource(), lp = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain(), g = c.createGain();
+  src.buffer = buf;
+  src.loop = true;
+  lp.type = "lowpass";
+  lp.frequency.value = 420;
+  lfo.frequency.value = 0.13;
+  depth.gain.value = 260;
+  lfo.connect(depth).connect(lp.frequency);
+  g.gain.value = 0.0001;
+  g.gain.setTargetAtTime(want, c.currentTime, WALK_WIND.follow / 3);
+  src.connect(lp).connect(g).connect(o);
+  src.start();
+  lfo.start();
+  walkBed = {
+    c,
+    g,
+    stop: () => {
+      try {
+        src.stop();
+        lfo.stop();
+      } catch {
+        /* already stopped */
+      }
+      g.disconnect();
+    },
+  };
 }
 
 /**
