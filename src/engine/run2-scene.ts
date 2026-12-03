@@ -199,8 +199,8 @@ export const RUN2_YARD = {
       { who: "Outrider", text: "You want something bright? Have this, go on, have it!" },
       { who: "Rook", text: "No! Give that here!" },
     ],
-    /** As the boy's hood tears off (The walk's ending; the story thread's optional caption, a draft). */
-    hood: [{ who: "Rook", text: "Your hood! Cover it!" }],
+    /** As the boy's hood tears off: no line. Rook's "Your hood! Cover it!" is out (Ladi, 2 Dec, 11:23 PM PT: he "isn't very familiar with that"); the story thread may give the moment to someone else. */
+    hood: [],
     /** His thought as run 3 is about to start: the story thread's line, picked by Ladi (3 Dec, 9:05 PM PT: "I like your suggestion lets use that one"). Ruled, so no draft mark; a thought, shown and not spoken. */
     help: [{ who: "Rook", text: "It still has not looked at me. The boy is behind her.", thought: true, ruled: true }],
   } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab" | "hood" | "help", YardLine[]>,
