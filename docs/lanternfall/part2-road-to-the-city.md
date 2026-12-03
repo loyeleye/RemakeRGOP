@@ -27,7 +27,8 @@ conversation with the story thread."
    story folder and never carried it into this folder or the bible. It is in the bible now.
 3. **The boy pointing at the plate.** "I don't think it would be. If he doesn't talk then it's not really a big
    deal." So the plate and the boy's finger stay.
-4. **The water flip: "Yes flip the water" [L, 3 Dec 1:51 AM].** Passed to the maps thread the same minute.
+4. **The water flip: "Yes flip the water" [L, 3 Dec 1:51 AM].** Passed to the maps thread the same minute. Done by maps at 1:53 AM: commit 910f4bc on claude/project-thread-x349ko;
+   both streams now run north (run 5 past the footbridge, run 6 out of the basin and back under the road).
 
 5. **"Yes draw the stills" [L, 3 Dec 1:51 AM].** The cutscene thread has the brief for all four. The build
    thread's hold is lifted; it wires them with the draft mark until Ladi has judged the pictures.
