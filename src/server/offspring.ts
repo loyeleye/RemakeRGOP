@@ -1656,7 +1656,7 @@ export class FightRoom {
     const strip: NonNullable<StoryView["opt"]>["strip"] = [
       { label: this.run === 3 ? "Its light" : "Its light / the brazier", n: f.it.inside, of: f.wisps, tone: "us", tug: this.run === 3 ? { mine: f.it.inside, loose: 0, bank: 0 } : { mine: f.it.inside, loose, bank: f.banked, fen: f.fen.light } },
     ];
-    if (f.her.doing !== "rest") strip.push({ label: f.her.doing === "hold" ? "Her hold" : f.safe ? "Solenne: waiting" : "Solenne: winding up", n: 0, of: 0, tone: "her", bar: f.her.of ? Math.max(0, f.her.left / f.her.of) : 0, steady: true });
+    if (f.her.doing !== "rest") strip.push({ label: f.her.doing === "hold" ? "Her hold" : f.safe ? "Her light: waiting" : "Her light: winding up", n: 0, of: 0, tone: "her", bar: f.her.of ? Math.max(0, f.her.left / f.her.of) : 0, steady: true });
     // Her one save: lit until it is spent (the gameplay thread's draft of the save, 27 Nov).
     if (this.run === 4) strip.push({ label: f.catches ? "Her save: spent" : "Her save", n: f.catches ? 0 : 1, of: 1, tone: "her" });
     if (f.shard) strip.push({ label: f.shard.shown ? "Shard: uncovered" : f.shard.glow > 0 ? "Shard: dimming" : "Shard: hidden", n: 0, of: 0, tone: "chalk", bar: f.shard.glow / f.shard.of, steady: true });

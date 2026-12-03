@@ -609,7 +609,7 @@ function sayLine(l: StoryLine, released = false) {
   const strip = wideSlot(l.who, l.text);
   if (strip) {
     const f = faceOf(l), ms = Math.max(2200, l.text.length * 60, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) * 1000 + 400);
-    wideLine(strip, `${f ? `<img src="${f}" alt="">` : ""}<span><b>${esc(shownName(l.who))}</b> ${l.thought ? `<i>${lineHtml(l.text)}</i>` : lineHtml(l.text)}${l.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`, ms);
+    wideLine(strip, `${f ? `<img src="${f}" alt="">` : ""}<span><b>${esc(nameNow(l.who))}</b> ${l.thought ? `<i>${lineHtml(l.text)}</i>` : lineHtml(l.text)}${l.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`, ms);
     if (!l.quiet && (!l.thought || l.aloud)) sound.speak(l.who, l.text, false, !!l.over);
     return;
   }
@@ -621,7 +621,7 @@ function sayLine(l: StoryLine, released = false) {
   const face = faceOf(l);
   if (face) img.src = face;
   img.hidden = !face;
-  el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(shownName(l.who))}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
+  el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(nameNow(l.who))}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
   el.hidden = false;
   // Restart the fade-in.
   el.style.animation = "none";
@@ -769,7 +769,7 @@ function nextTalk() {
   face.hidden = !src;
   if (src) face.src = src;
   const name = $("dialog-name");
-  name.textContent = shownName(l.who);
+  name.textContent = nameNow(l.who);
   name.className = l.who.toLowerCase();
   el.style.animation = "none";
   void el.offsetWidth;
@@ -1214,7 +1214,7 @@ function renderStoryEnd() {
       ending?.stop();
       clearCaptions();
       ending = new KindlingEnding(end, {
-        html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(shownName(l.who))}</b> ${lineHtml(l.text)}</span>`,
+        html: (l) => `${faceHtml(l)}<span><b class="${l.who.toLowerCase()}">${esc(nameNow(l.who))}</b> ${lineHtml(l.text)}</span>`,
         speak: (l) => sound.speak(l.who, l.text, false),
         playAgain: () => (chainAt >= 0 ? chainOn() : link?.send({ t: "lobby" })),
         leave: () => leave(),
@@ -1237,7 +1237,7 @@ function renderStoryEnd() {
     ...end.lines.map((l, i) => {
       const li = document.createElement("li");
       if (!l.who) li.className = "tell";
-      li.innerHTML = (l.who ? `${faceHtml(l)}<b class="${l.who.toLowerCase()}">${esc(shownName(l.who))}</b>` : "") + lineHtml(l.text);
+      li.innerHTML = (l.who ? `${faceHtml(l)}<b class="${l.who.toLowerCase()}">${esc(nameNow(l.who))}</b>` : "") + lineHtml(l.text);
       li.style.animationDelay = `${0.6 + i * 1.8}s`;
       // A still comes with its line as the line comes up (the line is on the card, so no caption).
       if (l.still) stillTimers.push(window.setTimeout(() => stills.show({ cue: l.still!, caption: "", who: "", ms: stillMs(l.still!.id, lineTicks(l) * TICK_MS) }, null), (0.6 + i * 1.8) * 1000));
@@ -3778,6 +3778,10 @@ const WATCH_EDGE = 1.7;
 /** Story runs: who each player is, for their character model. In run 1 you are Rook. */
 /** Part 2's people by their tags (the cast thread's walk figures, 28 Nov): the crew go by what they do, and the boy is "The boy" until he names himself. */
 const PART2_CAST: Record<string, string> = { "the boy": "fen", outrider: "outrider", "the cook": "crew-cook", "the lantern man": "crew-lantern", "the gate one": "crew-gate", "the lamp hand": "crew-lamp" };
+/** The name shown over a line: in runs 3 and 4 nobody has said hers yet, so it is "???" (Ladi, 2 Dec). */
+function nameNow(who: string) {
+  return room?.story?.fight && who === "Solenne" ? "???" : shownName(who);
+}
 function castOf(): Map<number, string> | undefined {
   if (!room?.story) return undefined;
   const m = new Map<number, string>();

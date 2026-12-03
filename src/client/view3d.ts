@@ -5418,7 +5418,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const fs = Math.max(11, Math.min(14, cam.scale * 0.4));
     g.font = `600 ${fs}px system-ui, sans-serif`;
     g.textAlign = "center";
-    const label = shownName(pl.name) + (pl.id === st.me ? " (you)" : "");
+    // Runs 3 and 4: nobody has said her name yet (Ladi, 2 Dec, 11:24 PM PT), so her tag is "???".
+    const label = (st.fight && pl.name === "Solenne" ? "???" : shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
     const tw = g.measureText(label).width + 10;
     if (cut) {
       // Cut off: where her name was, static for the length of the burst.
