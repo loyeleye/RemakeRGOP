@@ -317,7 +317,9 @@ describe("Run 2, its ending on the board", () => {
       // One line in it: Outrider's whisper, a draft. The gate one's old line is not said.
       const T = Y.lines, sheet = [...T.lure, ...T.seen, ...T.round, ...T.fail, ...T.dark, ...T.grab, Y.gate.whisper, ...(v === 1 ? [...T.hood, ...T.help] : [])];
       expect(lines.slice(said).map((l) => l.text)).toEqual(sheet.map((l) => l.text));
-      expect(lines.at(-1)!.draft).toBe(true);
+      // The walk ends on his ruled thought (no draft mark); the others end on a draft.
+      expect(lines.at(-1)!.draft).toBe(v === 1 ? undefined : true);
+      if (v === 1) expect(lines.at(-1)).toMatchObject({ text: T.help[0]!.text, thought: true });
       expect(lines.find((l) => l.text === Y.gate.whisper.text)!.draft).toBe(true);
       // What each does to it.
       expect([...poses]).toEqual(v === 5 ? ["curl"] : v === 3 ? ["flat"] : []);

@@ -120,7 +120,7 @@ export const RUN2_YARD = {
        * (`down` ticks from the placing to standing); the eye pans east over `panTicks` and widens to `wideSpan` on `wideAt`; the
        * closing picture; his thought (`thoughtSec`), and run 3. `on` 0: her run and its slow return, as before.
        */
-      white: { on: 1, fadeSec: 0.3, holdSec: 0.6, lidsSec: 1.2, blur: 10, blink: 0.35, rookSpan: 10, ease: 0.12, down: 5, panTicks: 4, wideSpan: 16, wideAt: [8, -0.5] as Spot, thoughtSec: 1.8 },
+      white: { on: 1, fadeSec: 0.3, holdSec: 0.6, lidsSec: 1.2, blur: 10, blink: 0.35, rookSpan: 10, ease: 0.12, down: 5, panTicks: 4, wideSpan: 16, wideAt: [8, -0.5] as Spot, thoughtSec: 0.6 },
     },
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
     five: { near: 10, ahead: 3, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
@@ -201,8 +201,8 @@ export const RUN2_YARD = {
     ],
     /** As the boy's hood tears off (The walk's ending; the story thread's optional caption, a draft). */
     hood: [{ who: "Rook", text: "Your hood! Cover it!" }],
-    /** His thought as run 3 is about to start (Ladi's own wording, 3 Dec, until the story thread's line; a draft). */
-    help: [{ who: "Rook", text: "Should I try to help them?", thought: true }],
+    /** His thought as run 3 is about to start: the story thread's line, picked by Ladi (3 Dec, 9:05 PM PT: "I like your suggestion lets use that one"). Ruled, so no draft mark; a thought, shown and not spoken. */
+    help: [{ who: "Rook", text: "It still has not looked at me. The boy is behind her.", thought: true, ruled: true }],
   } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab" | "hood" | "help", YardLine[]>,
   /** How long the page's own marks last (seconds): the spark of a blow, the striker's swing (his push clip, where his figure has one), the dust as the cart goes. */
   fx: { hitSec: 0.45, swingSec: 0.5, dustSec: 1.1 },
@@ -225,6 +225,8 @@ export interface YardLine {
   who: string;
   text: string;
   thought?: true;
+  /** Ruled by Ladi: shown without the draft mark. */
+  ruled?: true;
 }
 
 export type YardBeat = "cheer" | "over" | "feed" | "strike" | "dark" | "lantern" | "chase" | "solenne" | "hold" | "done";
