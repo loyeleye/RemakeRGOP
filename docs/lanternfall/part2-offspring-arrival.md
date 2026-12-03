@@ -53,7 +53,10 @@ asked of the cutscene thread; the others exist.
    hooked pole whose tip is in the lit crack. NEW strip D: its eye, close, calm, the
    brazier's fire reflected in it. It has not noticed them.
    - Outrider: "Round the back of it, lads, now, while it's feeding."
-   - The cook: "I hit it. I hit it and it never even..."
+   - The gate one: "I hit it. I hit it and it never even..." [Speaker changed 2 Dec 4:21 PM. Ladi, in the
+     gameplay thread: "The cook is one of the crew members who is not behind the offspring so the "I hit it" line
+     doesn't make sense". The three who strike its back are the lantern man, the gate one and the lamp hand; the
+     cook is not one of them. Words unchanged. The gate one then hauls on the hook with the lantern man.]
    - The lantern man, hauling on the pole beside the gate one: "The hook's in. Pull, will you, it won't come."
      [D, 2 Dec 3:45 PM. Was "The hook's in. It's in, and it won't come, it won't...", which had the same build as
      the cook's line four seconds before it: say it, say it again, trail off.]
