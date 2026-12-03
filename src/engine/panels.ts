@@ -290,7 +290,7 @@ export const PANELS = {
       return RUN2_YARD.stills.fade;
     },
     // A living still (the cutscene thread, 3 Dec): her rays pulse about her palm, one 3 s loop, as Yard 20's do.
-    panels: [{ slot: "p2-ending-corner", hold: 3, ph: "She stands between the boy and it.", live: { layer: "p2-ending-corner-rays", at: [464 / 1536, 306 / 512], sec: 3, low: 0.7, deg: 2 } }],
+    panels: [{ slot: "p2-ending-corner", hold: 3, ph: "She stands between the boy and it.", live: { layer: "p2-ending-corner-rays", at: [538 / 1536, 304 / 512], sec: 3, low: 0.7, deg: 2 } }],
   },
   "run2-walk": {
     get fade() {
