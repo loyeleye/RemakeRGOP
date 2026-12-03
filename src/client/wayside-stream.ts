@@ -1,7 +1,7 @@
 // Run 5's stream, as scenery (Ladi, 1 Dec: the bright blue strip "doesn't extend fully to the top and bottom of the
 // screen so it doesn't look like a real stream"). The board's water tiles are engine/wayside.ts's and play is theirs;
 // this only draws it: a channel cut a little into the land, its banks sloping down through dry earth and mud to the
-// water, the water dark and murky, moving south, catching the dusk; stones in it and reeds at its edges; and the same
+// water, the water dark and murky, moving north, catching the dusk; stones in it and reeds at its edges; and the same
 // stream carried on past both ends of the board out of sight. World units are tiles, the origin at the brazier, x east
 // and z south. The centre line on the board is the water tiles' own (smoothed), and past the board the maps thread's
 // formula, x = 9 + 1.2 sin((y + 16) / 32 * PI * 1.6), carries on from where the board leaves it.
@@ -18,8 +18,8 @@ export const STREAM_LOOK = {
   /** Colours down the bank: dry earth at the top, mud, wet mud at the water, the bed. */
   bank: ["#3a3124", "#3d3426", "#463a2a", "#4f412d", "#66563c", "#7b6a4c", "#8a7a58"],
   deep: "#1c2829", shallow: "#4a4634", sky: "#8480a6", haze: "#e9a978", glint: "#ffe2b8", foam: "#b9b09a",
-  /** How fast it runs (tiles a second, south), and how far it goes on past the board each way. */
-  flow: 0.5, far: 210,
+  /** How fast it runs (tiles a second; negative is north, back toward the yard and the depths: Ladi, 3 Dec, "Yes flip the water"), and how far it goes on past the board each way. */
+  flow: -0.5, far: 210,
 };
 
 /** The scene's time and the sky's share of its light (view3d sets both), so the water dims with the dusk. */
@@ -196,7 +196,7 @@ export function dressWaysideStream(group: THREE.Group, tweak: (m: THREE.Material
     add(ch);
   }
 
-  // --- The water: dark and murky, moving south in streaks, shallower and browner at its edges, the dusk sky's colour on it
+  // --- The water: dark and murky, moving north in streaks, shallower and browner at its edges, the dusk sky's colour on it
   // where it is seen low, and a few glints. A ribbon a little wider than the waterline, its edges under the banks.
   {
     const pos: number[] = [], uv: number[] = [], idx: number[] = [];

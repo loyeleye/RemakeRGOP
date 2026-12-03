@@ -9,9 +9,9 @@
 // What it draws: the outfall basin of an old culvert, sunk below the land, its floor of old flags gone to silt and weeds;
 // the road's high embankment across the north with its stone face, and the culvert's tunnel through it, a dark arch
 // over the stream and the dry ledge (exit A), its mouth between two wing walls (the hide); the basin's ruined walls with
-// the gully breach in the south (exit B) and the drain grate in the east; the stream out of the tunnel, round the basin
-// and away through the grate, in a channel with muddy banks, carried on past the board both ways out of sight (north,
-// upstream, beyond the road; east and then south, downstream); the fallen arch lying across it, the one dry way over;
+// the gully breach in the south (exit B) and the drain grate in the east; the stream in through the grate, round the
+// basin and away north through the tunnel, in a channel with muddy banks, carried on past the board both ways out of
+// sight (east and then south, upstream; north, downstream, beyond the road, toward the yard and the depths); the fallen arch lying across it, the one dry way over;
 // the apron's broken parapet by the fire, the fallen blocks, the spur that walls off the far-bank pocket; reeds in
 // Fen's patch and at the water; open country round about, the road on top of the bank running off east and west.
 
@@ -45,7 +45,8 @@ export const CULVERT_LOOK = {
   ] as [number, number][],
   /** The stream's bite into the bank at the spur's head (the maps thread's 9553f7f): one tile of water. */
   bite: [[9, 11.2], [9, 13.1]] as [number, number][],
-  water: { y: -0.22, deep: "#18221f", shallow: "#3f3b2b", sky: "#8a86a8", haze: "#e2ae80", glint: "#ffe6c0", foam: "#b8ae98", flow: 0.45 },
+  water: { y: -0.22, deep: "#18221f", shallow: "#3f3b2b", sky: "#8a86a8", haze: "#e2ae80", glint: "#ffe6c0", foam: "#b8ae98", flow: -0.45 },
+  // (flow: negative runs north, out of the basin and back under the road toward the yard and the depths: Ladi, 3 Dec, "Yes flip the water")
   /** The channel across, from the centre: [distance, height] in the basin. Out in the land it cuts deeper (to the land's height). */
   profile: [[0, -0.42], [1.2, -0.4], [1.6, -0.3], [1.85, -0.2], [2.05, -0.1], [2.3, 0]] as [number, number][],
   stone: ["#bdb3a2", "#a89e8e", "#c9bfae", "#968c7c", "#b0a48e"],
