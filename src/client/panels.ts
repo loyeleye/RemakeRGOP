@@ -149,7 +149,8 @@ export function wideSlot(who: string, text: string): string | null {
   if (Y.seen.slice(0, 2).some(is)) return "p2-arrival-b-v1";
   if (is(Y.fail[1])) return "p2-arrival-c-v1";
   if (is(Y.fail[2])) return "p2-arrival-d-v1";
-  if (is(Y.fail[3])) return "p2-arrival-e-v1";
+  // E (v2, redrawn 3 Dec: the lamp hand, the gate man and the lantern man) rides the lamp hand's dark line; it was tied to a fourth fail line that does not exist.
+  if (Y.dark.some(is)) return "p2-arrival-e-v2";
   if (is(Y.grab[0])) return "p2-arrival-f-v1";
   if (is(Y.grab[1])) return "p2-arrival-g-v1";
   if (is(RUN2.end.yard.gate.whisper)) return "p2-arrival-h-v1";

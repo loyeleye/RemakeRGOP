@@ -72,6 +72,7 @@ import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
+import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
@@ -1496,6 +1497,8 @@ function runTuneTick(st: StoryView) {
 export const DAYWALK_SOUND = {
   // Doubled on the gameplay thread's measurement (3 Dec: the steps and wind sat about 30 dB under the music); still unheard.
   steps: { 1: { gain: 0.14, freq: 900 }, 2: { gain: 0.1, freq: 800 }, 3: { gain: 0.07, freq: 1100 } } as Record<number, { gain: number; freq: number }>,
+  /** Who each walker is, for the sampled steps (walk-steps.ts WALK_STEPS has their levels); `steps` above is the fallback. */
+  walkers: { 1: "rook", 2: "her", 3: "fen" } as Record<number, Walker>,
   wind: { road: 0.35, open: 0.6, cold: 0.4, scene: 1, after: 0.5 },
   creak: { near: 3, everySec: 8, chance: 0.35 },
   music: { outSec: 3, backSec: 4, after: 0.5 },
@@ -1530,7 +1533,9 @@ function daywalkSound(s: GameSnapshot, w: NonNullable<StoryView["daywalk"]>, pau
   for (const p of s.players) {
     const was = walkFeet.get(p.id), moved = !!was && (was.x !== p.x || was.y !== p.y);
     walkFeet.set(p.id, { x: p.x, y: p.y, left: moved ? !was!.left : was?.left ?? false });
-    if (moved && !paused && S.steps[p.id]) sound.footfall(walkFeet.get(p.id)!.left, panOf(p.x, p.y), S.steps[p.id]);
+    // The sampled step (walk-steps.ts); the synthesized one only until its pack is in.
+    const who = S.walkers[p.id];
+    if (moved && !paused && who && !walkStep(who, panOf(p.x, p.y)) && S.steps[p.id]) sound.footfall(walkFeet.get(p.id)!.left, panOf(p.x, p.y), S.steps[p.id]);
     // A wreck close by, as he passes: a creak from its side, not often.
     if (moved && !paused && p.id === me && performance.now() - walkCreakAt > S.creak.everySec * 1000 && Math.random() < S.creak.chance) {
       const rows = WALK_BOARDS[w.n].rows;
