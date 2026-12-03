@@ -398,3 +398,6 @@ child" or something like it. Taken as given. The rule is in the bible under Rook
 stiff in the same way; plainer wordings offered to Ladi, not yet changed.
 - 6:33 AM: Ladi: "Yes, though the second one still is a bit weak." Line 4 swapped [A]. Line 6 rewritten after a
   blind ranking of four: "I thought I was only clearing the dark." [D], put to Ladi.
+- 6:36 AM: "Yes that one works" [L]. Line 6 is agreed: "I thought I was only clearing the dark." [A]. Rook's
+  three lines in the sign scene are now settled (2 is L wording; 4 and 6 are A). Solenne's lines 3, 5 and 7
+  are still D.
