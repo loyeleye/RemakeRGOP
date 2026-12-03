@@ -23,6 +23,15 @@ import { parsePacked, yardPackFile } from "./yard-dress.js";
 if (typeof location !== "undefined") applyP2("2", RUN2);
 
 type End = NonNullable<Run2SceneView["end"]>;
+
+/** The boy's hood coming off (the cast thread's snag and unsnag, 3 Dec): the hooded figure plays `snag`, and at its peak, his arms over his head, the hood-down figure takes its place and plays `unsnag`. */
+export const FEN_HOOD = { swapSec: 0.42, unsnagSec: 1.2 };
+/** True from when his hood is seen up until the snag's peak has passed: the hooded figure keeps standing for the snag. */
+let hoodSnagging = false;
+/** Which of the boy's figures stands in run 2's ending now: hooded (with the snag), or hood down. */
+export function fenHoodFigure(end: End): "fen-snag" | "fen-hood-down" {
+  return !end.boy || end.boy.lit === false || hoodSnagging ? "fen-snag" : "fen-hood-down";
+}
 type Fight = NonNullable<StoryView["fight"]>;
 /** What a blow needs of a figure's animation (view3d's CastAnim). */
 type Swing = { has(move: string): boolean; hold(move: string, timeScale?: number, fade?: number): boolean; release(): void };
@@ -107,6 +116,19 @@ export class Run2SceneFx {
   private smashSeen = -1;
   /** The strikers mid-swing: their clip is let go when the swing is over. */
   private swings: { a: Swing; at: number }[] = [];
+  /** His hood: 0 up, 1 the snag playing, 2 the hands coming down, 3 done (or never seen up). */
+  private hood: { stage: 0 | 1 | 2 | 3; at: number; a?: Swing } = { stage: 3, at: 0 };
+  private stepHood(lit: boolean, a: Swing | undefined, time: number) {
+    const H = this.hood;
+    if (!lit) return void ((H.stage = 0), (hoodSnagging = true));
+    if (H.stage === 0) (H.stage = 1), (H.at = time), (H.a = a), (hoodSnagging = !!a?.has("snag") && a.hold("snag", 1, 0.05));
+    else if (H.stage === 1 && time - H.at >= FEN_HOOD.swapSec) {
+      hoodSnagging = false;
+      // The hood-down figure is a new one: its hands start over his head and come down.
+      if (a && a !== H.a && a.has("unsnag")) (H.stage = 2), (H.at = time), (H.a = a), a.hold("unsnag", 1, 0);
+      else if (time - H.at > FEN_HOOD.swapSec + 1) (H.stage = 3), H.a?.release();
+    } else if (H.stage === 2 && time - H.at > FEN_HOOD.unsnagSec) (H.stage = 3), H.a?.release();
+  }
   /** For its sounds: the leap under way, and the blows heard. */
   private leapT0 = -1;
   private struck = false;
@@ -157,6 +179,7 @@ export class Run2SceneFx {
     const { s, time } = o, K = RUN2_SCENE_LOOK, t = Math.max(0, Math.min(1, o.t));
     const wx = (x: number) => x + 0.5 - o.half.w, wz = (y: number) => y + 0.5 - o.half.h;
     const lerp = (a: number, b: number) => a + (b - a) * t;
+    if (s.boy) this.stepHood(s.boy.lit !== false, o.anim?.(s.boy.id), time);
 
     // The offspring, her light and the boy's: the fight's own drawing, from a view made of the scene's.
     this.off.all.visible = !!s.it;
@@ -315,6 +338,7 @@ export class Run2SceneFx {
   }
 
   dispose() {
+    hoodSnagging = false;
     if (this.drank) fightDrink((this.drank = false));
     // The cart whole again, for the next time the run is played on the same yard.
     if (this.whole) this.whole.visible = true;

@@ -232,7 +232,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
+export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -367,6 +367,13 @@ let run5CastAsked = false;
 export function run5Cast(base: string) {
   if (!run5CastAsked) (run5CastAsked = true), loadFigure("fen-run5"), loadFigure("stewpot-stand");
   return models[`${base}-run5`] ? `${base}-run5` : base;
+}
+/** The boy with his hood torn off, and the hooded figure that has the snag (the cast thread's fen-hood-down-rigged and fen-snag-rigged, 3 Dec): asked for when run 2's ending or the fight opens; until they are in, his usual figure stands. */
+let hoodCastAsked = false;
+export function hoodCast(name: "fen-snag" | "fen-hood-down") {
+  if (!hoodCastAsked) (hoodCastAsked = true), loadFigure("fen-snag"), loadFigure("fen-hood-down");
+  // The snag only when the hood-down figure is in too, so he never snags and stays hooded.
+  return models["fen-hood-down"] && models[name] ? name : "fen";
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
 const STEW = {
