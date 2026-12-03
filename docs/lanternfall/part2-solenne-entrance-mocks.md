@@ -75,7 +75,9 @@ Also if they are running out of the scene then how do they appear behind the car
 don't think that still is shown at all during run 3 & 4 so it might be okay to drop it)".
 - The cook and the lamp hand run out through the gate past her, as pictured.
 - Outrider, the gate one and the lantern man go down for the whisper and stay pressed to the walls through her
-  walk (the crew "run, hide and watch" [L, earlier], and walk-v2 shows them there). They slip out through the gate
+  walk (the crew "run, hide and watch" [L, earlier]). The card for that walk is walk-v3, with no crew in it,
+  because walk-v2's three men do not look like these three (gameplay, 4:26 PM; Ladi had just flagged the same
+  mismatch in yard 15). Their watching is carried by the map. They slip out through the gate
   when it goes over the wall and she steps over the lantern, with her back to them.
 - By her walk east the yard holds only Rook, her, the boy and it. The picture of the crew behind the carts is
   dropped. Nothing later needs them: runs 3 and 4 and the collar have no crew line, and this is where "the crew he
