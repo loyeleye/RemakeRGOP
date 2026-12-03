@@ -53,6 +53,8 @@ const zone = (n: Stretch, key: string) => {
 export const inZone = (z: { x0: number; y0: number; x1: number; y1: number }, p: { x: number; y: number }) => p.x >= z.x0 && p.x <= z.x1 && p.y >= z.y0 && p.y <= z.y1;
 
 export const DAYWALK = {
+  /** A tap on ground he cannot stand on sends him to the nearest open tile within this many tiles of it (Ladi, 3 Dec: stuck at the sign). */
+  snap: 10,
   on: 1,
   title: "The road by day",
   shrine: (n: Stretch) => `daywalk-${n}`,

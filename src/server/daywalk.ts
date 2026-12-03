@@ -239,9 +239,28 @@ export class DayWalkRoom {
         this.going = thing;
         return void g.command(ROOK_ID, { action: { kind: "walk", to: this.besideOpen(at, this.rook().pos) } });
       }
-      if (!g.board.passable(to, Mover.Walker)) return;
+      // Ground he cannot stand on (most of what is beside the side path): he goes to the nearest he can, never nowhere.
+      if (!g.board.passable(to, Mover.Walker)) {
+        const near = this.nearestOpen(to);
+        if (!near) return;
+        return void g.command(ROOK_ID, { action: { kind: "walk", to: near } });
+      }
     }
     g.command(ROOK_ID, { action });
+  }
+
+  /** The open tile nearest `to`, within DAYWALK.snap tiles; of equals, the one nearest him. */
+  private nearestOpen(to: { x: number; y: number }): { x: number; y: number } | null {
+    const b = this.game.board, me = this.rook().pos, R = DAYWALK.snap;
+    let best: { x: number; y: number } | null = null, bd = Infinity;
+    for (let dy = -R; dy <= R; dy++)
+      for (let dx = -R; dx <= R; dx++) {
+        const q = { x: to.x + dx, y: to.y + dy };
+        if (!b.inside(q) || !b.passable(q, Mover.Walker)) continue;
+        const d = Math.hypot(dx, dy) + Math.hypot(q.x - me.x, q.y - me.y) * 0.001;
+        if (d < bd) (bd = d), (best = q);
+      }
+    return best;
   }
 
   private answer(thing: WalkThing) {

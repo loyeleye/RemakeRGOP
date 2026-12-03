@@ -175,6 +175,27 @@ describe("Part 2, the day walk between runs 5 and 6", () => {
     expect(r.state.phase).toBe("in");
   });
 
+  it("a tap on ground he cannot stand on sends him to the nearest ground he can: by the sign, after the scene, he is never left standing", () => {
+    const { r, tick, go, rook } = room(4);
+    const b = r.state.game.board, [sx, sy] = DAYWALK_SIGN;
+    go(sx, sy);
+    for (let i = 0; i < 700 && r.state.phase !== "back"; i++) tick();
+    expect(r.state.phase).toBe("back");
+    // Closed ground a few tiles off the path, either side of him.
+    const from = { ...rook().pos };
+    const closed = [-8, -7, -6, -5, 5, 6, 7, 8].map((dx) => ({ x: from.x + dx, y: from.y + 3 })).filter((q) => b.inside(q) && !b.passable(q, Mover.Walker));
+    expect(closed.length).toBeGreaterThan(0);
+    for (const q of closed) {
+      go(q.x, q.y);
+      tick(14);
+      // He stands on the open tile nearest the tap.
+      let best = Infinity;
+      for (let dy = -DAYWALK.snap; dy <= DAYWALK.snap; dy++) for (let dx = -DAYWALK.snap; dx <= DAYWALK.snap; dx++) if (b.inside({ x: q.x + dx, y: q.y + dy }) && b.passable({ x: q.x + dx, y: q.y + dy }, Mover.Walker)) best = Math.min(best, Math.hypot(dx, dy));
+      expect(Math.hypot(rook().pos.x - q.x, rook().pos.y - q.y), `tap at ${q.x},${q.y}`).toBeCloseTo(best, 5);
+    }
+    expect(rook().pos).not.toEqual(from);
+  });
+
   it("stretch 4, the sign: tapped, its words come up, Fen runs back, she walks in, the shapes step back, seven lines in order, and control comes back", () => {
     const { r, said, shown, tick, go, rook, her, fen } = room(4);
     const [sx, sy] = DAYWALK_SIGN;
