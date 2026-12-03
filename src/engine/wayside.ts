@@ -362,6 +362,8 @@ export const CAMPS = {
   /** A caption's time: `lineSec` plus `perChar` a character; a thought the same. */
   lineSec: 1.4,
   perChar: 0.05,
+  /** A voiced line's breath after its clip (s). */
+  afterClip: 0.5,
   /** The most ticks to wait for Rook to reach his place by the fire before it starts anyway. */
   gather: 14,
   /** How far off (tiles) "away" is, for a head turned from the fire. */

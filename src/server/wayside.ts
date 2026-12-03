@@ -26,6 +26,8 @@ import { Game, TICK_MS, type Command, type GameSnapshot, type Guild } from "../e
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
+import { voiced } from "../engine/voiced.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
@@ -1560,8 +1562,10 @@ export class WaysideRoom {
     let sec = st.wait ?? 0;
     if (st.say) {
       const y = st.say;
-      this.lines.push({ who: y.who, text: y.text, player: ids[y.who === "Rook" ? "rook" : y.who === "Fen" ? "fen" : "her"], ...(y.thought ? { thought: true as const } : {}), quiet: true, ...(y.draft ? { draft: true as const } : {}) });
-      sec += CAMPS.lineSec + y.text.length * CAMPS.perChar;
+      const has = voiced(y.who, y.text);
+      this.lines.push({ who: y.who, text: y.text, player: ids[y.who === "Rook" ? "rook" : y.who === "Fen" ? "fen" : "her"], ...(y.thought ? { thought: true as const, ...(has ? { aloud: true as const } : {}) } : {}), ...(has ? {} : { quiet: true as const }), ...(y.draft ? { draft: true as const } : {}) });
+      // A voiced line holds for its clip.
+      sec += Math.max(CAMPS.lineSec + y.text.length * CAMPS.perChar, has ? VOICE_SECONDS[`${y.who}|${y.text}`]! + CAMPS.afterClip : 0);
     }
     C.until = g.tick + Math.max(1, Math.ceil((sec * 1000) / TICK_MS));
     return false;
