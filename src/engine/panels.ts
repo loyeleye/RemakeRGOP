@@ -132,7 +132,8 @@ export const PANELS = {
         },
         ph: "From behind her: she stands outside the gate, hood up; the cook and the lamp hand come through and see her.",
         get line() {
-          return { ...RUN2_YARD.gate.line, draft: true as const };
+          // Cut for The walk (the story thread, 2 Dec): from Rook's "No! Give that here!" to Outrider's whisper the yard thins to her footsteps.
+          return RUN2_YARD.gate.on === 1 ? undefined : { ...RUN2_YARD.gate.line, draft: true as const };
         },
       },
       {
@@ -257,6 +258,13 @@ export const PANELS = {
         ph: "The stop: it halts dead a tile from her open palm.",
       },
     ],
+  },
+  // The last picture after The walk, before run 3: her between the boy and it (the cutscene thread's yard-close v2, a wide strip).
+  "run2-close": {
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [{ slot: "p2-yard-close-v2", hold: 2.5, ph: "She stands between the boy and it." }],
   },
   // The boy's hood caught on the wagon's hook (run 3's own hood-slip picture, reused as it is), in the ending after The walk.
   "run2-hood": {

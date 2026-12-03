@@ -247,13 +247,18 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
+    // With her entrance on the board (RUN2.end.yard.gate.on) the ending runs straight into run 3 with everyone where the map left
+    // them, so yard 20 (her light up at the wall, no boy) would contradict it: none left, and the page goes straight on.
+    get pictures() {
+      return RUN2.end.scene && !RUN2.end.cage && RUN2.end.yard.gate.on ? [] : this.stills;
+    },
+    stills: [
       // Yard 20 only, her light holding its eye (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). Her walk in and the crew hiding go onto the map.
       // A living still (Ladi, round 2): the cutscene thread's rays layer (yard-20-v6-rays-layer.png, 1 Dec) over yard 20 v5, centred on
       // her palm at (276, 656) of 1024, pulsing 0.7 to 1 and turning about 2 degrees each way on a 3 s loop, as that thread set out.
       { slot: "part2-yard-20-v1", hold: 3.5, live: { layer: "part2-yard-20-rays-v6", at: [276 / 1024, 656 / 1024], sec: 3, low: 0.7, deg: 2 } },
     ],
-  },
+  } as Held & { stills: Held["pictures"] },
   "2-3": {
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.7,

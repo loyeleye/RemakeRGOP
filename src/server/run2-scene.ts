@@ -628,6 +628,8 @@ export class YardEnding {
     // The boy drags his own hood back up, and run 3 begins.
     if (S.up < 0) S.up = b;
     if (b === S.up + A.upAfter) this.boyLit = false;
+    // The closing picture, and on.
+    if (b === S.up + A.upAfter + 1) this.show("run2-close");
     if (b >= S.up + A.upAfter + A.rest) (this.herLight = -1), (this.ent.done = true);
   }
 
@@ -705,6 +707,7 @@ export class YardEnding {
     const Y = RUN2.end.yard, it = this.it, L = this.lantern, w = this.her, b = this.boy;
     // The eye stays west until the cart has gone, then takes in the yard for her.
     const wide = this.beat === "solenne" || this.beat === "hold" || this.beat === "done";
+    const arriving = !!this.it && !!Y.gate.on && Y.eye.itSpan > 0 && (this.beat === "over" || this.beat === "feed" || this.beat === "strike");
     return {
       tick: this.game.tick,
       beat: this.beat,
@@ -722,7 +725,7 @@ export class YardEnding {
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y, ...(this.boyLit ? {} : { lit: false as const }) } } : {}),
       ...(this.shove >= 0 ? { shove: this.shove } : {}),
       ...(this.walking() ? { hush: true as const } : {}),
-      eye: this.eyed() && Y.gate.eyeSpan ? { ...this.b(this.aft.eye ?? [w!.x, w!.y]), span: this.aft.eye ? Y.gate.after.hoodSpan : Y.gate.eyeSpan, follow: true } : { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
+      eye: arriving ? { ...this.b([this.it!.x, this.it!.y]), span: Y.eye.itSpan, follow: true } : this.eyed() && Y.gate.eyeSpan ? { ...this.b(this.aft.eye ?? [w!.x, w!.y]), span: this.aft.eye ? Y.gate.after.hoodSpan : Y.gate.eyeSpan, follow: true } : { ...this.b(wide ? Y.eye.yard : Y.eye.west), span: wide ? Y.eye.yardSpan : Y.eye.westSpan },
     };
   }
 

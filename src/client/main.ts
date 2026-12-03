@@ -858,6 +858,8 @@ function leave(keepUrl = false) {
   jumped = false;
   placeFade?.remove();
   placeFade = null;
+  // The run's ending brightened the sky: put it back, or the next piece opens on it.
+  if (skyBase !== null && world) world.renderer.toneMappingExposure = skyBase;
   skyBase = null;
   shipCut(false);
   stopStorySound();
@@ -867,6 +869,7 @@ function leave(keepUrl = false) {
     fbBedOff(0.3);
     // Back to the menu: Part 1's chain is left (its place is kept).
     chainAt = -1;
+    $("home").style.visibility = "";
     chainBack = null;
     try {
       history.replaceState(null, "", location.pathname);
@@ -2555,6 +2558,8 @@ function playPiece(i: number) {
   if (p.kind === "card" && p.scene === "held" && heldFor(p)?.pictures.length === 0) return playPiece(i + 1);
   // The piece this one follows straight on from, if any.
   const from = chainAt;
+  // Straight on from another piece: the menu stays out of sight while the next one opens (it showed for a moment between run 2 and run 3).
+  $("home").style.visibility = from >= 0 ? "hidden" : "";
   if (link) leave(true);
   chainAt = i;
   chainBack = null;

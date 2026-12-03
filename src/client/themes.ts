@@ -63,6 +63,9 @@ const DAY_SKY = { zenith: "#1a5cc7", sky: "#5c9eeb", haze: "#a8c9f2", below: "#4
 // The north verge (far side from the camera) runs from a = PI to 2 PI.
 const NORTH = -Math.PI / 2;
 
+/** The crew's yard after dark: the sky, fog and cloud of the camp, run 2 and the fight (runs 3 and 4). */
+const YARD_NIGHT = { sky: { zenith: "#0d1222", sky: "#1b2236", haze: "#3a3440", below: "#141a28", stars: 0.6 }, fog: "#1c2030", clouds: "#3a4256" };
+
 export const THEMES: Record<string, Theme> = {
   "moss-hollow": {
     name: "Grove",
@@ -153,7 +156,9 @@ export const THEMES: Record<string, Theme> = {
   // The crew's yard (Part 2, runs 3 and 4, the offspring fight): the low one's dusk, on the maps thread's packed earth (4 tiles to a repeat).
   get "solenne-yard"() {
     const base = THEMES["low-one"]!;
-    return { ...base, name: "The crew's yard", floor: "crew-yard", floorTiles: 4, grass: "#5f6b4c", exposure: 0.9, hemi: ["#c4c0cc", "#6e5a44", 0.95] as [string, string, number], particles: null, dressed: true, decorate() {} };
+    // The same night sky as run 2 before it (YARD_NIGHT): run 3 opened on the low one's pale dusk after run 2's long night (the gameplay
+    // thread's recording, 2 Dec). The ground's own light is left as it was tuned for the fight.
+    return { ...base, name: "The crew's yard", floor: "crew-yard", floorTiles: 4, grass: "#5f6b4c", exposure: 0.9, hemi: ["#c4c0cc", "#6e5a44", 0.95] as [string, string, number], sky: { ...base.sky, ...YARD_NIGHT.sky }, fog: YARD_NIGHT.fog, clouds: YARD_NIGHT.clouds, particles: null, dressed: true, decorate() {} };
   },
   // The crew's camp, warm (Part 2, the camp walk): the same yard after dark, lit by its own lamps and the cooking fire
   // (camp-dress.ts lights them); the sky and the ground's own light low, so the lamps make the pool of light.
@@ -161,8 +166,8 @@ export const THEMES: Record<string, Theme> = {
     const base = THEMES["solenne-yard"]!;
     return {
       ...base, name: "The crew's camp",
-      sky: { ...base.sky, zenith: "#0d1222", sky: "#1b2236", haze: "#3a3440", below: "#141a28", stars: 0.6 },
-      fog: "#1c2030", clouds: "#3a4256", hemi: ["#6a6c88", "#3a2a1c", 0.5] as [string, string, number], sun: ["#9aa8d8", 0.35] as [string, number], exposure: 1.05,
+      sky: { ...base.sky, ...YARD_NIGHT.sky },
+      fog: YARD_NIGHT.fog, clouds: YARD_NIGHT.clouds, hemi: ["#6a6c88", "#3a2a1c", 0.5] as [string, string, number], sun: ["#9aa8d8", 0.35] as [string, number], exposure: 1.05,
     };
   },
   // The wreck (Part 2, run 1): old ship planks under a cold blue-grey cloud; run 1 takes the light down to the dark (wreck-dress.ts).

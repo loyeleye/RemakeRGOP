@@ -147,7 +147,8 @@ export const RUN2_YARD = {
   /** The three stills over the paused map (engine/panels.ts): seconds each holds, and their fade. */
   stills: { over: 1.5, hip: 1.3, dark: 1.6, gate: 3.2, through: 2.2, glove: 1.2, pinned: 1.2, rook: 1.2, fade: 0.25 },
   /** Where the eye goes on a phone or zoomed in (tiles from the brazier, and how many tiles across the view shows): until the lantern lands, then for the rest. */
-  eye: { west: [-6, 0] as Spot, westSpan: 18, yard: [0, -1] as Spot, yardSpan: 27, ease: 0.06 },
+  /** `itSpan`: from its first sign over the wall to the crew's blows the eye follows it on every screen, this many tiles across (0: the wide view, where it is a small grey shape; the gameplay thread, 2 Dec). */
+  eye: { west: [-6, 0] as Spot, westSpan: 18, yard: [0, -1] as Spot, yardSpan: 27, ease: 0.06, itSpan: 18 },
   /** 1: the fight's own sounds for the same things (its hop, its landing, a strike on its back), each once. 0: none. */
   sounds: 1,
   /** 0: Solenne and the boy have no name tag while the ending plays (the story thread, 1 Dec: nobody has said her name yet, and one tag without the other would look like a fault). 1: both show. */
@@ -177,7 +178,7 @@ export const RUN2_YARD = {
     /** After the blows that do nothing. */
     fail: [
       { who: "The cook", text: "I hit it. I hit it and it never even..." },
-      { who: "The lantern man", text: "The hook's in. It's in, and it won't come, it won't..." },
+      { who: "The lantern man", text: "The hook's in. Pull, will you, it won't come." },
       { who: "Outrider", text: "Harder, then, lads. Is it made of stone? It is not." },
     ],
     /** The brazier dark, its eye come round onto them. */
