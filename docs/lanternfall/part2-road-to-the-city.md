@@ -167,6 +167,9 @@ Pictures by the cutscene thread, in `/mnt/project-files/sogni/lanternfall/produc
 - road-s4-v2: mirrored so that the waystation and stream are on the side run 5's board has them. One mismatch
   left: on the board the milestone stands on the far verge, and in the picture it is on the waystation side.
   Asked maps whether the board's milestone can move across, since the picture hands straight to that board.
+  **Settled at 3:19 AM:** maps moved the board's milestone to the corner of the paved apron on the waystation
+  side, with a small worn metal plate in its road face at a child's shoulder height (c6e3a99 on
+  claude/project-thread-x349ko). The board now matches road-s4-v2 and nothing is redrawn.
 
 ## The map shot [L idea]
 Ladi: "Maybe a shot of them looking at the map we create as well to show how much distance they've covered?"
