@@ -286,8 +286,8 @@ export const HELD2: Record<string, Held> = {
   } as Held & { stills: Held["pictures"] },
   // The road from the yard to run 5's waystation (the story thread's docs/lanternfall/part2-road-to-the-city.md on main;
   // Ladi's idea, 3 Dec 12:19 AM, and "Yes draw the stills", 1:51 AM): four full-screen stills, a night and a day going by,
-  // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's and
-  // Ladi has judged none of them: each shows in words until it is in, and the scene keeps its draft mark.
+  // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's first
+  // drafts (road-s1-v1 to road-s4-v1, 3 Dec) and Ladi has judged none of them: the scene keeps its draft mark.
   "1-2d": {
     tag: "Four road stills, not yet judged by Ladi",
     shape: "full",
