@@ -197,6 +197,10 @@ wins, then the story bible, and this file gets fixed.
   it eats it again." [L]. "Dim, watch that shard and keep the fire fed." [L]. "How much?" [Bible]. "I came back for
   my light. You were next to it." [Bible]. "That bitch- Granny Hesta is still alive?" [L, FINAL]. "I have stuff to
   do. Try not to die." [Bible]. "Fine then. Let's go. But one thing..." [Bible].
+  On the unlamped path [locked by Ladi after playing it, 3 Dec 6:37 AM]: "If you want to get killed on your
+  own, Salvage, that's your problem." [L wording] / "Every one of them was a person until the light was taken
+  out." / "It is feeling for a way in, and you have no light to keep it out." / "You put out what was left of
+  them. They were already dead, Salvage." [A]
 
 **4. Relationship stakes**
 - Rook: her unseen striker, brought out of necessity and meant to be dropped at the city [A]; then her key into
@@ -454,7 +458,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   removes what is left of that person; "they are already dead" [L]. They never snuff light, they stop at a light's
   edge, and people with light fend them off easily [L, earlier]. Rook learns this only if the player finds the
   sign on the day walk (`part2-day-walk.md`); otherwise in Arc 2 [D]. Before that he does not know what they are.
-  Solenne's sentence on it [D]: "They were already dead, Salvage."
+  Solenne's sentence on it [A, 3 Dec 6:37 AM]: "They were already dead, Salvage."
 
 - **The depths [L, 3 Dec 1:16 AM].** Near the Sun Eater; stronger shadow creatures [L, earlier, flexible]. Never
   visited in Arc 1. Seen in the flashbacks, and Rook has to return to it in Arc 4, so it must be a landmark the

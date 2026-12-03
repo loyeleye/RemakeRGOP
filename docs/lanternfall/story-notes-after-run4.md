@@ -401,3 +401,6 @@ stiff in the same way; plainer wordings offered to Ladi, not yet changed.
 - 6:36 AM: "Yes that one works" [L]. Line 6 is agreed: "I thought I was only clearing the dark." [A]. Rook's
   three lines in the sign scene are now settled (2 is L wording; 4 and 6 are A). Solenne's lines 3, 5 and 7
   are still D.
+- 6:37 AM: "I played through it you can lock in her lines as well" [L]. Solenne's lines 1, 3, 5 and 7 in the
+  sign scene are locked. The whole scene's seven lines are now settled. Still unjudged there: the eight
+  pictures, and the unruled details listed in `part2-day-walk.md` ("New here and not ruled").
