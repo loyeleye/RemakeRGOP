@@ -153,7 +153,7 @@ Pictures by the cutscene thread, in `/mnt/project-files/sogni/lanternfall/produc
 | road-s3-v1 | A grass bank running away up-right between black water, a sunk hulk, her and the boy walking on, Rook stopped and turned left toward a tall black funnel on the horizon, a low grey smoke cloud beside it | Kept, and the best of the four. The funnel is bigger than "small in the frame", which serves Ladi's wish that it be known again. It stands to the left of their way more than behind it; with S1 this gives one rule for the set, left is behind and right is ahead |
 | road-s4-v1 | The milestone with a small plate, the boy's finger on it, Rook beside him looking down, her walking away up the road; ruined walls, a stone bowl, a stream with a footbridge on the right | Kept. Reads at once. The mark on the plate is a ring with a dot, a placeholder: no mark for the order has been designed that I know of. Maps to confirm the stream is on the correct side for run 5's board |
 
-**Second pass (3 Dec, 3:15 AM): all four kept [D; Ladi has not judged them].** In
+**Second pass (3 Dec, 3:15 AM): all four kept [D then; locked by Ladi at 11:20 AM, see below].** In
 `/mnt/project-files/sogni/lanternfall/production/story/part2/road/stills-v2/` (road-s1-v2 to road-s4-v2).
 - All four: the staff is low in his right hand with the blue wrap under his grip.
 - road-s1-v2: the camera is far back. Three small figures on dark open ground, the yard a low wide ruin glowing
@@ -170,6 +170,11 @@ Pictures by the cutscene thread, in `/mnt/project-files/sogni/lanternfall/produc
   **Settled at 3:19 AM:** maps moved the board's milestone to the corner of the paved apron on the waystation
   side, with a small worn metal plate in its road face at a child's shoulder height (c6e3a99 on
   claude/project-thread-x349ko). The board now matches road-s4-v2 and nothing is redrawn.
+
+**LOCKED (3 Dec, 11:20 AM) [L].** Ladi, in the cutscene thread: "Locked them both in". By the cutscene thread's
+note, Ladi locked all four second-pass road stills (road-s1-v2 to road-s4-v2) and the day walk's rise picture
+(dw-rise-v1) on the stills site, and marked the depths' option C good. The four stills between runs 4 and 5 are
+settled as pictures.
 
 ## The map shot [L idea]
 Ladi: "Maybe a shot of them looking at the map we create as well to show how much distance they've covered?"
