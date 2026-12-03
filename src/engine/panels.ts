@@ -34,13 +34,14 @@ export interface PanelSet {
 
 export const PANELS = {
   /**
-   * The day walk between runs 5 and 6 (engine/daywalk.ts). The rise's far view has no picture yet (its card says what it shows).
+   * The day walk between runs 5 and 6 (engine/daywalk.ts).
    * The sign scene's eight strips are the cutscene thread's (production/story/part2/dayw, 2 Dec), placed by the story thread's
    * table and the gameplay thread's timing; Ladi has not judged the pictures or their places.
    */
   /** The arrival at the wreck city: the first wide sight of it. Not drawn yet (its card says what it shows). */
   "city-wide": { fade: 0.3, whole: true, panels: [{ slot: "city-wide", hold: 3.2, ph: "The first wide sight of the wreck city: streets of hulls and salvage under the order's wall, and beyond the wall the lift's lit column going up into the cloud." }] },
-  "dw-rise": { fade: 0.3, whole: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot." }] },
+  /** The rise's far view: the cutscene thread's picture (dw-rise-v1, 3 Dec), locked by Ladi the same day, the thread of light a living layer that pulses and does not turn. It stays up until he taps. */
+  "dw-rise": { fade: 0.4, whole: true, tap: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot.", live: { layer: "dw-rise-light", at: [0.726, 0.4], sec: 3.4, low: 0.55, deg: 0 } }] },
   /** The sign's words, when he tapped the sign: they stay up until he taps again. */
   "dw-sign": {
     fade: 0.25,

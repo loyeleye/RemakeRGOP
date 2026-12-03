@@ -60,7 +60,7 @@ export const PART2: Piece[] = [
   { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
   // The road from the yard to run 5 (the story thread's docs/lanternfall/part2-road-to-the-city.md; Ladi, 3 Dec): four full-screen
   // stills with no words, a night and a day going by (HELD2 below). The card is what shows if the stills are ever taken out.
-  { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Four pictures and no words. Night: three figures leave the yard in a line, and only the boy looks back. Grey dawn: they pass through an old camp in the wreck field, taken long ago. Midday: on a bank between black water Rook looks back, and far off a black funnel joins the cloud to the ground. Late afternoon: at a milestone the boy puts a finger on a worn metal plate.", ruled: "Ladi asked for stills of the road here and said yes to drawing these four (3 Dec). The pictures are the cutscene thread's and Ladi has not judged them." } },
+  { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Four pictures and no words. Night: three figures leave the yard in a line, and only the boy looks back. Grey dawn: they pass through an old camp in the wreck field, taken long ago. Midday: on a bank between black water Rook looks back, and far off a black funnel joins the cloud to the ground. Late afternoon: at a milestone the boy puts a finger on a worn metal plate.", ruled: "Ladi asked for stills of the road here, said yes to drawing these four, and locked the pictures (3 Dec)." } },
   // Section 1 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "1-2f", name: "On the road", kind: "card", card: { heading: "On the road", summary: "He follows her and the boy from the yard, and nothing is said: for the lift, and because he has no idea where he is, the crew are gone, and the city has people and light.", ruled: "Why he follows is Ladi's. The four lift lines that were here moved to the day walk between runs 5 and 6 (Ladi, 2 Dec, by the story thread). Her name is not on this card: nobody says it until camp 2." } },
   // Run 5 (server/wayside.ts): the gameplay thread's part2-runs5-9-build-brief.md (1 Dec) on the maps thread's wayside fire. Every number is a placeholder dial (?p2=, and the debug menu).
@@ -286,10 +286,10 @@ export const HELD2: Record<string, Held> = {
   } as Held & { stills: Held["pictures"] },
   // The road from the yard to run 5's waystation (the story thread's docs/lanternfall/part2-road-to-the-city.md on main;
   // Ladi's idea, 3 Dec 12:19 AM, and "Yes draw the stills", 1:51 AM): four full-screen stills, a night and a day going by,
-  // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's first
-  // second drafts (road-s1-v2 to road-s4-v2, 3 Dec) and Ladi has judged none of them: the scene keeps its draft mark.
+  // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's second
+  // versions (road-s1-v2 to road-s4-v2), locked by Ladi on 3 Dec ("Locked them both in"), so the scene has no draft mark.
   "1-2d": {
-    tag: "Four road stills, not yet judged by Ladi",
+    tag: "",
     shape: "full",
     fade: 1.2,
     lead: 0,

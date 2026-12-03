@@ -87,7 +87,7 @@ export const EVENING = {
 
 /** A scene of held pictures one after another, with captions and voices, then on (heldScene in main.ts). */
 export interface Held {
-  /** The tag in the corner: what Ladi has not seen. */
+  /** The tag in the corner: what Ladi has not seen. Empty once everything in the scene is locked: no tag and no draft mark. */
   tag: string;
   /** "four3": 4:3 pictures (the default is square); "full": the picture fills the screen. */
   shape?: "four3" | "full";
