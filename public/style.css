@@ -609,7 +609,7 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #panels .band { position: absolute; left: 0; right: 0; top: 50%; height: 34vh; transform: translateY(-50%); background: #120f0c; box-shadow: 0 0 40px #000c; overflow: hidden; }
 #panels.square .band { left: 50%; right: auto; width: min(62vh, 92vw); height: min(62vh, 92vw); transform: translate(-50%, -50%); }
 /* A wide picture shown whole (run 2's ending): the band is the picture's own 3:1 shape, as wide as the screen allows. */
-/* A line's wide strip over the running map (wideLine), for the strips marked low (the offspring's arrival, where the yard has action to watch): in the bottom third, the map above it left clear and undimmed (Ladi, 3 Dec: "the bottom third of the screen ... so we can see the action still"). */
+/* A line's wide strip over the running map (wideLine), for the strips marked low (the gate man's): in the bottom third, the map above it left clear and undimmed (Ladi, 3 Dec: "the bottom third of the screen ... so we can see the action still"). */
 #panels.wide.low { background: none; }
 #panels.wide.low .band { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; right: auto; width: min(96vw, 100vh); height: auto; aspect-ratio: 3 / 1; transform: translateX(-50%); border: 2px solid #f3e6d0d0; border-radius: 4px; box-shadow: 0 6px 30px #000c; }
 #panels.whole .band { left: 50%; right: auto; width: min(100vw, 240vh); height: auto; aspect-ratio: 3 / 1; transform: translate(-50%, -50%); }

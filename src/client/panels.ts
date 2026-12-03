@@ -134,13 +134,13 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
 
 /**
  * A line that used to have a still and now plays on the map (Ladi, by the cutscene thread, 1 Dec): a wide portrait
- * strip over the dimmed map (or, for the offspring's arrival, in the bottom third with the map clear) while the line plays, the line as its caption, as the shard throw's strip is shown. The
+ * strip over the dimmed map (or, for the gate man's, in the bottom third with the map clear) while the line plays, the line as its caption, as the shard throw's strip is shown. The
  * room is not paused and taps pass through. Lines one after another on the same strip keep it up. Keyed by speaker and
  * exact words; the strips are the cutscene thread's drafts for Ladi's review (story/<slot>.webp, 1536 by 512).
  */
 export const WIDE = { on: 1, fade: 0.35, gap: 1.7 };
-/** The strips shown low, in the bottom third. */
-export const WIDE_LOW = /^p2-arrival-/;
+/** The strips shown low, in the bottom third: the gate man's only (Ladi, 3 Dec: "just the gate man's one"). */
+export const WIDE_LOW = /^p2-arrival-e-/;
 export function wideSlot(who: string, text: string): string | null {
   if (!WIDE.on) return null;
   if (who === "Outrider" && text === RUN1.end.lines[1]) return "p2-wide-eat-v1";
@@ -176,7 +176,7 @@ export function wideLine(slot: string, capHtml: string, ms: number) {
   if (!wide) {
     const el = document.createElement("div");
     el.id = "panels";
-    // The offspring's arrival has action on the map to watch: its strips sit in the bottom third, the map clear (Ladi, 3 Dec; "Not every one"). The rest stay across the middle over the dimmed map.
+    // The gate man's strip sits in the bottom third, the map clear, so the action shows (Ladi, 3 Dec). The rest stay across the middle over the dimmed map.
     el.className = WIDE_LOW.test(slot) ? "wide low" : "wide";
     el.style.setProperty("--fade", `${WIDE.fade}s`);
     el.style.pointerEvents = "none";
