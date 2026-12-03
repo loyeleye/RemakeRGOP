@@ -259,7 +259,7 @@ back at Rook until the player moves. Then he walks beside him to the fork. The c
 4. Rook: "I go cold when one of their shadows touches me." [A, Ladi 3 Dec 6:33 AM: "Yes"]
    Replaces "It goes cold when one of their shadows reaches me.", which was stiff.
 5. Solenne: "It is feeling for a way in, and you have no light to keep it out."
-6. Rook: "I thought I was only clearing the dark." [D, 3 Dec 6:40 AM, awaiting Ladi]
+6. Rook: "I thought I was only clearing the dark." [A, Ladi 3 Dec 6:36 AM: "Yes that one works"]
    Replaces "I have put light on them every night since the wreck." (stiff) and my first fix, "I've put light on
    them every night.", which Ladi called "still a bit weak" (6:33 AM). Four wordings went to one blind reader
    with the scene and no sources: this one; "Every night I've lit a fire and watched them go out."; "How many
