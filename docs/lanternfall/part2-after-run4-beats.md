@@ -56,13 +56,19 @@ She does not move, turn or answer. The fire. End of the camp.
 4. Rook looks at Solenne; she meets it; no line.
 5. The Fixer turns to Rook with a small job for tonight (run 7).
 On arrival Rook does not try the gate [L].
+**Name tags in this scene (3 Dec, 1:00 AM, open for Ladi) [D].** Built by the build thread with "Solenne", "Fen",
+"The Fixer" and "Fen's mother". The first two are right after camp 2. "Fen's mother" is what Rook can see for
+himself, as "The boy" was, and she has no line. The Fixer is the open one: no line anywhere in Part 2 gives Rook
+that title, and Ladi's rule for Solenne was "???" until she is named. My view: "???" here, until a line gives the
+title, and no such line is written yet. The other way is to treat "The Fixer" as a describing tag from the start.
 
 ## 5. After run 7: the gate [L reason; lines D except the last, L "keep it"]
 Run 7 carries the Fixer's goods to a small gate in the order's wall, under the lift's lit column. Hands inside
 take the crates; it shuts with Rook outside. At the Fixer's door, coin into Rook's palm, his first since the drop.
 - Rook: "Could a man get through that gate, the way your crates did?" [D]
 - Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." [D] (his slip: nobody
-  below has said Rook's name; nobody reacts)
+  has told him Rook's name; nobody reacts. Since camp 2, Solenne and Fen have heard it, so a player could
+  suppose one of them told him. The slip is weaker than when it was written; open for Ladi.)
 - Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
 Rook looks past him at the column. No thought.
 
