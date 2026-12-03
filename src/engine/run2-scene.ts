@@ -202,9 +202,10 @@ export const RUN2_YARD = {
     /**
      * As the boy's hood tears off: the lantern man, from the gate as the last three slip out (the story thread's draft, 2 Dec, after
      * Ladi: someone should add urgency, "it can't be Rook and probably shouldn't be Solenne", maybe one of the crew out of
-     * self-interest). Rook's "Your hood! Cover it!" is out (Ladi: he "isn't very familiar with that").
+     * self-interest). The wording is the one Ladi liked best (11:29 PM PT: "better than the others but what do you think?"), so it
+     * keeps the draft mark until Ladi says it is settled. Rook's "Your hood! Cover it!" is out (Ladi: he "isn't very familiar with that").
      */
-    hood: [{ who: "The lantern man", text: "Our lad's showing light! Leave him, leave him, it'll come for that!" }],
+    hood: [{ who: "The lantern man", text: "Hood up, lad, hood up! You'll bring it back on all of us!" }],
     /** His thought as run 3 is about to start: the story thread's line, picked by Ladi (3 Dec, 9:05 PM PT: "I like your suggestion lets use that one"). Ruled, so no draft mark; a thought, shown and not spoken. */
     help: [{ who: "Rook", text: "It still has not looked at me. The boy is behind her.", thought: true, ruled: true }],
   } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab" | "hood" | "help", YardLine[]>,
