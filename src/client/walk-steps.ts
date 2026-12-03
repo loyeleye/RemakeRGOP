@@ -7,8 +7,8 @@
 import { audioOut } from "./sound.js";
 
 export const WALK_STEPS = {
-  /** Rook's steps at full (the samples come levelled to -24 dBFS RMS; a guess until Ladi has heard them in play). */
-  gain: 1,
+  /** Rook's steps at full (the samples come levelled to -24 dBFS RMS). 1 until Ladi, 3 Dec 12:16 PM: "Can we make the footsteps quieter"; 0.35 is the next step down. */
+  gain: 0.5,
   /** Each walker: which set, its share of Rook's level, and how fast it is played (higher is lighter). */
   who: { rook: { set: "step", gain: 1, rate: 1 }, her: { set: "step", gain: 0.6, rate: 1.12 }, fen: { set: "boystep", gain: 0.5, rate: 1 } },
   /** How many of each set the pack holds. */
