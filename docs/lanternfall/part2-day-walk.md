@@ -369,3 +369,16 @@ one cannot play during her walk-in. Still 1 holds until he taps it away (4 secon
 plays when she is 3 tiles from him and holds 2.5 seconds; the map resumes with the row already stepped back and
 the shadow a pace short of his boots. Where row 5 of the table says the still covers her arrival, this wins.
 Gameplay's brief: `workflow/p2-day-walk-play-brief.md` on claude/project-thread-ipepw4 (3080075).
+
+**Picture check on the sign scene's eight (5:52 PM; cutscene thread, in `sogni/lanternfall/production/story/part2/dayw/`) [D].**
+Ladi's go for these: 5:38 PM in this thread, "Yes draw those too". The hamlet's hood on the hook is still held.
+| File | What it shows | Verdict |
+|---|---|---|
+| sign-path-v1 | The blank board on its post, two rusted wrecks, the path, six dark shapes at the far end, one child-height | Fits |
+| sign-boy-v1 | Fen's face under his hood, looking up, mouth a little open | Fits |
+| sign-face-v1 | Rook's face close, eyes to one side, set | Fits. Set more than shaken, which suits him |
+| sign-back-v1 | Her cloak from behind walking up the path; Fen in front, half turned, looking back at us | Fits, and is the scene's ending in one frame |
+| sign-small-v2 | Two tall shapes and a small one, large, in front of the path still's own sign and wrecks | Redo asked: it reads as the shapes having come up to the sign, straight after they stepped back. Wanted: a closer view with no sign and no near wrecks |
+| sign-herboy-v2 | Her hood in profile, eyes hidden by hood and hair, the boy's hooded head looking up at her | Fix asked: her skin is pale pink; her sheet is warm brown |
+| sign-stepback-v1 | Two big blurred shapes in the foreground, arms out; small and far, Rook, the boy and her by the sign | Retry asked: the shapes lean forward and read as closing in. Wanted: arched back, arms up as against a glare. v1 usable if not |
+| sign-boots-v1 | His boots with frost, the staff with the blue wrap, a shadow hand by his own boot | Optional strip. One retry asked: a long arm of shadow from the top of the frame to his toe caps. Dropped if it does not read |
