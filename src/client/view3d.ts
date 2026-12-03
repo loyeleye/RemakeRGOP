@@ -2229,7 +2229,7 @@ export class World {
     const wayside5 = shrine.id === RUN5.shrine, culvert = shrine.id === RUN6.shrine;
     // The far floating islands would stand half sunk in that land: none there.
     const border = shrine.id === BORDER.shrine;
-    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx;
+    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx && !shrine.id.startsWith("daywalk-");
     // The border road (Part 2, the border run): open dark ground, the old street and the maps thread's pieces (border-dress.ts), the dusk's dark on its materials.
     if (border) {
       island.visible = false;
@@ -2264,6 +2264,8 @@ export class World {
       dressCulvertGround(land, duskify, WATER_DULL, this.low);
       if (!this.timeUniforms.includes(STREAM_U.uSTime)) this.timeUniforms.push(STREAM_U.uSTime);
     }
+    // The day walk (Part 2, between runs 5 and 6): its land, road, wrecks and houses are walk-ground.ts's.
+    if (shrine.id.startsWith("daywalk-")) island.visible = floor.visible = false;
     // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
     this.cityFx = null;
     if (shrine.id === CITY.shrine) {
@@ -2502,7 +2504,8 @@ export class World {
         const hs = shrine.house;
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
-        if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue; // the waystation's wall, the rubble and the milestone: wayside-ground.ts
+        if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue;
+        if (t === Tile.Wall && shrine.id.startsWith("daywalk-")) continue; // the wrecks: walk-ground.ts // the waystation's wall, the rubble and the milestone: wayside-ground.ts
         if ((t === Tile.Wall || t === Tile.Rock) && shrine.id === BORDER.shrine) continue; // the posts, the rubble and the ruin stubs: border-dress.ts
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock && propAt.has(`${x},${y}`)) continue;

@@ -6,8 +6,8 @@
 
 import * as THREE from "three";
 import { DAYWALK_THINGS, walkPieces, walkSize, type Stretch } from "../engine/daywalk.js";
-import { WALK_BOARDS } from "../engine/daywalk-boards.js";
 import type { StoryView } from "../engine/protocol.js";
+import { dressWalkGround } from "./walk-ground.js";
 
 type Walk = NonNullable<StoryView["daywalk"]>;
 
@@ -30,23 +30,81 @@ const box = (w: number, h: number, d: number, color: string, y = h / 2, emissive
   return m;
 };
 
+const mat = (color: string, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o });
+const piece = (geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(x, y, z);
+  o.rotation.set(rx, ry, rz);
+  o.castShadow = true;
+  return o;
+};
+
+/** The words on the sign, painted by hand on weathered boards. */
+function signTex() {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#8a7458";
+  g.fillRect(0, 0, 256, 128);
+  for (let y = 0; y < 128; y += 32) (g.fillStyle = "rgba(40,28,18,0.5)"), g.fillRect(0, y, 256, 2);
+  for (let i = 0; i < 40; i++) (g.fillStyle = `rgba(60,44,30,${0.1 + Math.random() * 0.2})`), g.fillRect(Math.random() * 256, Math.random() * 128, 30 + Math.random() * 60, 1);
+  g.fillStyle = "#1e1612";
+  g.font = "bold 21px serif";
+  g.textAlign = "center";
+  for (const [t, y] of [["PATH AHEAD", 30], ["HAS NO LAMPS.", 56], ["BEWARE OF", 86], ["NIGHTSHADES.", 112]] as const) g.fillText(t, 128 + (Math.random() - 0.5) * 4, y);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function thing(kind: string): THREE.Group {
   const g = new THREE.Group();
-  if (kind === "post") g.add(box(0.14, 1.7, 0.14, "#6b6257"), Object.assign(box(0.9, 0.1, 0.1, "#6b6257", 1.5)), Object.assign(box(0.1, 0.1, 0.9, "#6b6257", 1.3)));
-  else if (kind === "thread") {
+  const iron = mat("#3a3836", { roughness: 0.6, metalness: 0.5 }), stone = mat("#a89e8e"), wood = mat("#6a5038"), dark = mat("#4a3a2c");
+  if (kind === "post") {
+    // the marker post: a squared stone post with an iron cap, and iron arms out every way, one mark cut into each
+    g.add(piece(new THREE.BoxGeometry(0.3, 1.5, 0.3), stone, 0, 0.75), piece(new THREE.BoxGeometry(0.36, 0.12, 0.36), iron, 0, 1.56));
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2 + 0.3, arm = new THREE.Group();
+      arm.add(piece(new THREE.BoxGeometry(0.55, 0.12, 0.04), iron, 0.42, 0, 0), piece(new THREE.BoxGeometry(0.03, 0.08, 0.05), mat("#d8c8a0"), 0.5, 0, 0));
+      arm.position.y = 1.25 - k * 0.12;
+      arm.rotation.y = a;
+      g.add(arm);
+    }
+  } else if (kind === "thread") {
     // Far off: a thin bright line going up, a walled smudge at its foot.
     const line = box(0.06, 9, 0.06, "#fff2c8", 4.5, "#ffe9a8");
     g.add(line, box(1.6, 0.35, 0.5, "#4a4650", 0.18));
   } else if (kind === "tower") g.add(box(0.7, 2.6, 0.7, "#3c3840"), box(0.9, 0.5, 0.9, "#ffb050", 2.85, "#ff9a30"));
-  else if (kind === "lamp") g.add(box(0.12, 1.5, 0.12, "#3a3a40"), box(0.42, 0.5, 0.42, "#8a7a62", 1.7));
-  else if (kind === "cart") g.add(box(1.5, 0.5, 0.9, "#6a5038", 0.55), box(1.1, 0.5, 0.7, "#8c8068", 1.0), box(0.12, 0.6, 1.1, "#2c2620", 0.3));
-  else if (kind === "hook") g.add(box(0.08, 1.1, 0.08, "#4a4038"), box(0.3, 0.36, 0.3, "#7c7c80", 0.95));
+  else if (kind === "lamp") {
+    // a hamlet lamp: a timber post, an iron bracket, the lamp trimmed and filled, a cloth hood tied down over it
+    const cloth = mat("#8c8476", { roughness: 1 });
+    g.add(piece(new THREE.CylinderGeometry(0.07, 0.09, 1.9, 7), wood, 0, 0.95), piece(new THREE.BoxGeometry(0.4, 0.05, 0.05), iron, 0.15, 1.82));
+    g.add(piece(new THREE.CylinderGeometry(0.1, 0.12, 0.26, 8), iron, 0.3, 1.6));
+    const hood = piece(new THREE.ConeGeometry(0.22, 0.46, 9, 1, true), cloth, 0.3, 1.66);
+    (hood.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+    g.add(hood, piece(new THREE.TorusGeometry(0.15, 0.018, 5, 12), mat("#4a3a2a"), 0.3, 1.56, 0, Math.PI / 2));
+  } else if (kind === "cart") {
+    // the loaded handcart: a plank bed on two wheels, its shafts down on the ground, sacks and bundles under a tied cloth
+    const cart = new THREE.Group();
+    cart.add(piece(new THREE.BoxGeometry(1.5, 0.08, 0.95), wood, 0, 0.62));
+    for (const z of [-0.47, 0.47]) cart.add(piece(new THREE.BoxGeometry(1.5, 0.22, 0.05), wood, 0, 0.75, z));
+    for (const z of [-0.55, 0.55]) cart.add(piece(new THREE.CylinderGeometry(0.42, 0.42, 0.07, 14), dark, 0.1, 0.42, z, Math.PI / 2));
+    for (const z of [-0.36, 0.36]) cart.add(piece(new THREE.BoxGeometry(1.2, 0.06, 0.06), wood, -1.2, 0.36, z, 0, 0, 0.42));
+    const sack = mat("#b4a280", { roughness: 1 });
+    cart.add(piece(new THREE.SphereGeometry(0.32, 8, 6), sack, -0.35, 0.9, -0.2), piece(new THREE.SphereGeometry(0.3, 8, 6), sack, 0.05, 0.92, 0.22), piece(new THREE.BoxGeometry(0.5, 0.36, 0.5), mat("#7a6448"), 0.42, 0.88, -0.1, 0, 0.3));
+    cart.add(piece(new THREE.SphereGeometry(0.55, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat("#6e7262", { roughness: 1 }), 0, 0.9, 0));
+    cart.children.at(-1)!.scale.set(1.3, 0.55, 0.85);
+    cart.rotation.y = 0.35;
+    g.add(cart);
+  } else if (kind === "hook") g.add(box(0.08, 1.1, 0.08, "#4a4038"), box(0.3, 0.36, 0.3, "#7c7c80", 0.95));
   else if (kind === "sign") {
-    const post = box(0.14, 1.5, 0.14, "#5a4a3a");
-    post.rotation.z = 0.12;
-    const board = box(1.1, 0.6, 0.08, "#8a7458", 1.35);
-    board.rotation.z = 0.12;
-    g.add(post, board);
+    // a board on a leaning post, the words painted on it
+    const sign = new THREE.Group();
+    sign.add(piece(new THREE.BoxGeometry(0.13, 1.8, 0.13), mat("#4e4032"), 0, 0.9));
+    sign.add(piece(new THREE.BoxGeometry(1.15, 0.6, 0.06), new THREE.MeshStandardMaterial({ map: signTex(), roughness: 0.95 }), 0.05, 1.42, 0.08));
+    sign.rotation.set(-0.5, 0, 0.16);
+    g.add(sign);
   }
   return g;
 }
@@ -58,46 +116,10 @@ export class DaywalkFx {
   private last = 0;
 
   constructor(n: Stretch) {
-    const L = DAYWALK_LOOK.road, H = DAYWALK_LOOK.house, { w: W, h: Hh } = walkSize(n), hw = W / 2, hh = Hh / 2, rows = WALK_BOARDS[n].rows;
-    const mats = new Map<string, THREE.MeshStandardMaterial>();
-    const mat = (color: string) => mats.get(color) ?? (mats.set(color, new THREE.MeshStandardMaterial({ color, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 })), mats.get(color)!);
-    /** A flat strip over tiles x0..x1 of row y. */
-    const strip = (x0: number, x1: number, y: number, color: string) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 1.02, 1.02), mat(color));
-      m.rotation.x = -Math.PI / 2;
-      m.position.set((x0 + x1 + 1) / 2 - hw, 0.07, y + 0.5 - hh);
-      m.receiveShadow = true;
-      this.all.add(m);
-    };
-    // The land: one flat sheet of dry earth over the theme's floor.
-    const land = new THREE.Mesh(new THREE.PlaneGeometry(W + 60, Hh + 60), new THREE.MeshStandardMaterial({ color: n === 4 ? L.dusk : L.land, roughness: 1 }));
-    land.rotation.x = -Math.PI / 2;
-    land.position.y = 0.05;
-    land.receiveShadow = true;
-    this.all.add(land);
-    // The road, the yard, the side path and the dark ground, a strip for each run of tiles.
-    const paint: Record<string, string> = { r: n === 4 ? L.duskRoad : L.color, l: n === 4 ? L.duskRoad : L.color, y: L.yard, c: L.yard, p: L.path, S: L.path, x: L.dark };
-    rows.forEach((row, y) => {
-      for (let x = 0; x < row.length; ) {
-        const c = paint[row[x]!];
-        let x1 = x;
-        while (x1 + 1 < row.length && paint[row[x1 + 1]!] === c) x1++;
-        if (c) strip(x, x1, y, c);
-        x = x1 + 1;
-      }
-    });
-    // The hamlet's houses: low blocks, row by row, so a doorway is a gap somebody can stand in.
-    const { houses, lamps } = walkPieces(n);
-    for (const [x0, y0, x1, y1] of houses)
-      for (let y = y0; y <= y1; y++)
-        for (let x = x0; x <= x1; ) {
-          if (rows[y]![x] !== "H") { x++; continue; }
-          let xe = x;
-          while (xe + 1 <= x1 && rows[y]![xe + 1] === "H") xe++;
-          const wall = box(xe - x + 1, H.wall, 1, H.color), roof = box(xe - x + 1, H.roof, 1, H.roofColor, H.wall + H.roof / 2);
-          for (const m of [wall, roof]) (m.position.x = (x + xe + 1) / 2 - hw), (m.position.z = y + 0.5 - hh), this.all.add(m);
-          x = xe + 1;
-        }
+    const { w: W, h: Hh } = walkSize(n), hw = W / 2, hh = Hh / 2;
+    // The ground, the road, the wrecks, the road posts and the hamlet's houses: the maps thread's (walk-ground.ts).
+    dressWalkGround(this.all, n);
+    const { lamps } = walkPieces(n);
     // The lane's lamp posts, cold (the yard's hooded one is a thing of its own).
     for (const [x, y] of lamps) {
       if (DAYWALK_THINGS[n].some((t) => t.at[0] === x && t.at[1] === y)) continue;
