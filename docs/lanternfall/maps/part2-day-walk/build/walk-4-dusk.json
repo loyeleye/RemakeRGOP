@@ -1,0 +1,209 @@
+{
+ "frame": {
+  "x0": 0,
+  "x1": 78,
+  "y0": -26,
+  "y1": 12
+ },
+ "legend": {
+  "r": "road",
+  ".": "verge and open ground",
+  "y": "the hamlet's yard",
+  "d": "a doorway, one tile in",
+  "p": "the path to the sign",
+  "#": "wreck",
+  "H": "house",
+  "c": "the loaded cart",
+  "l": "a lamp post",
+  "P": "a post",
+  "S": "the sign",
+  "x": "dark ground beyond the soft wall, not walkable (the shapes stand on it)",
+  " ": "off the board: land drawn beyond, not walkable"
+ },
+ "rows": [
+  "                                          xxxxxxxxxx                           ",
+  "                                          xxxxxxxxxx                           ",
+  "                                          xxxxxxxxxx                           ",
+  "                                         xxxxxxxxx                             ",
+  "                                         xxxxxxxx                              ",
+  "                                         xxxxxx                                ",
+  "                                          p                                    ",
+  "                                         ppp                                   ",
+  "                                        ppp                                    ",
+  "                                        ppS                                    ",
+  "                                       ppp                                     ",
+  "                                      ppp                                      ",
+  "                                     pppp                                      ",
+  "                                    pppp                                       ",
+  "                                    ppp                                        ",
+  "                                   ppp                                         ",
+  "                                  ppp                                          ",
+  "                                 ppp                                           ",
+  "                                ppp                                            ",
+  "                             ##ppp                                             ",
+  ".........#............#......#ppp  #                                           ",
+  ".........####........#..#....ppp..##                                           ",
+  "............................pppp.....                                          ",
+  "...........................pppp.........                                       ",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrp..............##..##....                         ",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...........#.........#...........             ",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.......................##......#.....#.....",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...........................#............",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr............................",
+  "................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...............",
+  "...................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "....#........#..........##............rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  ".......#.##...#...........#....##.........rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "                               ....#.......................rrrrrrrrrrrrrrrrrrrr",
+  "                                  ..#...................................rrrrrrr",
+  "                                     ..........................................",
+  "                                         .................#....................",
+  "                                                         .#....................",
+  "                                                                     .........."
+ ],
+ "road": [
+  [
+   0,
+   0.0
+  ],
+  [
+   10,
+   0.0
+  ],
+  [
+   20,
+   0.0
+  ],
+  [
+   30,
+   0.5
+  ],
+  [
+   40,
+   3.5
+  ],
+  [
+   50,
+   4.16
+  ],
+  [
+   60,
+   4.91
+  ],
+  [
+   70,
+   5.72
+  ],
+  [
+   78,
+   6.0
+  ]
+ ],
+ "roadHalf": 2.2,
+ "title": "Stretch 4, dusk: the fork and the sign",
+ "world": "heading east (world), on run 6's road from the west: the board's road end meets run 6's road at run 6 (-24, -14)",
+ "light": "dusk: the light warms, then over the last 20 s the shadows stretch; down the path it is darker than on the road",
+ "height": {
+  "path": [
+   [
+    0,
+    0
+   ],
+   [
+    8,
+    -0.6
+   ],
+   [
+    20,
+    -1.6
+   ],
+   [
+    24,
+    -1.8
+   ]
+  ],
+  "about": "metres below the fork, along the path from the fork: it runs downhill between the wrecks and the road's sound is gone"
+ },
+ "spots": {
+  "rook": [
+   0,
+   0
+  ],
+  "solenne": [
+   5,
+   0
+  ],
+  "fen": [
+   3.5,
+   0
+  ],
+  "fork": [
+   27,
+   0
+  ],
+  "sign": [
+   42,
+   -17
+  ],
+  "signRead": [
+   40,
+   -17
+  ],
+  "coldFrom": 6,
+  "softWall": [
+   [
+    42,
+    -19
+   ],
+   [
+    43,
+    -21
+   ]
+  ],
+  "shapes": [
+   [
+    46,
+    -23
+   ],
+   [
+    48,
+    -22
+   ],
+   [
+    49,
+    -24
+   ],
+   [
+    47,
+    -24.5
+   ]
+  ],
+  "waitMark": [
+   39,
+   3
+  ],
+  "roadEnd": [
+   78,
+   6
+  ],
+  "brazier": {
+   "run6": [
+    0,
+    0
+   ],
+   "about": "run 6's dead brazier, on run 6's own board: she stops there and turns to him, then run 6 starts"
+  }
+ },
+ "notes": [
+  "The fork: the road bears right; the path leaves on the left, 3 wide, unpaved, downhill between two wrecks. Fork to sign is about 20 tiles of path.",
+  "The sign: a board on a leaning post, at the path's side. Its words go on a card. signRead is where he stands to read it.",
+  "Past the sign the path runs on 4 tiles (softWall, where his steps slow to nothing), then into dark. shapes stand beyond the board's walkable end, one no taller than Fen. No lamp posts on the path.",
+  "The road: the order's lamp posts stand cold every 25 to 30 tiles along it (empty iron cages); the path has none.",
+  "waitMark is her stop, 12 tiles along the road past the fork, out of his view from the sign."
+ ],
+ "checks": {
+  "walkable": 1028,
+  "roadLength": 78.5,
+  "problems": []
+ }
+}

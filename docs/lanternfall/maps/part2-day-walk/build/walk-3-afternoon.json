@@ -1,0 +1,159 @@
+{
+ "frame": {
+  "x0": 0,
+  "x1": 76,
+  "y0": -15,
+  "y1": 8
+ },
+ "legend": {
+  "r": "road",
+  ".": "verge and open ground",
+  "y": "the hamlet's yard",
+  "d": "a doorway, one tile in",
+  "p": "the path to the sign",
+  "#": "wreck",
+  "H": "house",
+  "c": "the loaded cart",
+  "l": "a lamp post",
+  "P": "a post",
+  "S": "the sign",
+  "x": "dark ground beyond the soft wall, not walkable (the shapes stand on it)",
+  " ": "off the board: land drawn beyond, not walkable"
+ },
+ "rows": [
+  "                            yyyyyyyyyyyyyyyyyyyyyyy                          ",
+  "                            yyyyyyyyyyyyyyyyyyyyyyy                          ",
+  "                            yyyyyyyyyylyyyyyyyyyyyy                          ",
+  "                            yyyyyyyyyyyyyyyyccyyyyy                          ",
+  "                            yyyyyyyyyyyyyyyyccyyyyy                          ",
+  "                            yyyyyyyyyyyyyyyyyyyyyyy                          ",
+  "                            yyyyyyyyyyyyyyyyyyyyyyy                          ",
+  "                      HHHHHH#HHdHHHyyyyyyyHHHHHH#HHHHHHH                     ",
+  "                      HHHHHH#HHHHHHyyyyyyyHHHHHH#HHHHHHH                     ",
+  "...#......#......#....HHHHHH#HHHHHHyyyyyyyHHHHHH#HHHHHHH.......              ",
+  "...##.................HHHHHH#HHHHHHyyyyyyyHHHHHH#HHHHHHH..............#..    ",
+  "......................HHHHHH#HHHHHHyyyyyyyHHHHHH#HHHHHHH...............##....",
+  "....................rrrlrrrrrrrrrrrrrrrrrlrrrrrrrrrrrrrrrr...................",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr......",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "....................rrrrrrrrrrrrlrrrrrrrrrrrrrrrrrrlrrrrrr.........rrrrrrrrrr",
+  "........................HHHHHHH###HHHHHHH#####HHHHdHHH.......................",
+  "....###.................HHHHHHH###HHHHHHH#####HHHHHHHH.........#.............",
+  "......#.................HHHHHHH###HHHHHHH#####HHHHHHHH.###.......##..........",
+  "                        HHHHHHH###HHHHHHH#####HHHHHHHH           ..#....#....",
+  "                        HHHHHHH###HHHHHHH#####HHHHHHHH                       "
+ ],
+ "road": [
+  [
+   0,
+   0.0
+  ],
+  [
+   10,
+   0.0
+  ],
+  [
+   20,
+   0.0
+  ],
+  [
+   30,
+   0.0
+  ],
+  [
+   40,
+   0.0
+  ],
+  [
+   50,
+   0.0
+  ],
+  [
+   60,
+   0.16
+  ],
+  [
+   70,
+   1.18
+  ],
+  [
+   76,
+   1.5
+  ]
+ ],
+ "roadHalf": 2.2,
+ "title": "Stretch 3, afternoon: the hamlet",
+ "world": "heading east (world)",
+ "light": "afternoon: warm sun low from behind them (board left-behind), long shadows of the houses across the lane",
+ "spots": {
+  "rook": [
+   0,
+   0
+  ],
+  "solenne": [
+   5,
+   0
+  ],
+  "fen": [
+   3.5,
+   0
+  ],
+  "yardZone": [
+   28,
+   -15,
+   50,
+   -4
+  ],
+  "lamp": [
+   38,
+   -13
+  ],
+  "cart": [
+   44.5,
+   -11.5
+  ],
+  "doorway": [
+   31,
+   -8
+  ],
+  "fenInDoor": [
+   31,
+   -8
+  ],
+  "lastHouse": [
+   50,
+   4
+  ],
+  "laneLamps": [
+   [
+    23,
+    -3
+   ],
+   [
+    32,
+    3
+   ],
+   [
+    41,
+    -3
+   ],
+   [
+    51,
+    3
+   ]
+  ]
+ },
+ "notes": [
+  "Seven houses: four on the lane's left, three on its right. Doors stand open. Low stone and daub, plank roofs, from the city's house kit in a day palette.",
+  "The road runs straight down the lane (Solenne's line). Stepping through the gap into yardZone is the stop. In the yard: the hooded lamp to tap (lamp), the loaded handcart (cart), and house 2's open back door (doorway), where Fen stands looking in; inside it at a child's height, the small grey hood on a hook.",
+  "lastHouse is the explore mark: the open door of the lane's last house, on its right. Every lamp in the hamlet (laneLamps and lamp) is a post lamp, trimmed, with a cloth hood tied over it. No people, no bodies."
+ ],
+ "checks": {
+  "walkable": 968,
+  "roadLength": 76.1,
+  "problems": []
+ }
+}

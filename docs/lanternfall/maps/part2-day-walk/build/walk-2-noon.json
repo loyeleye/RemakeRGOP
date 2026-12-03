@@ -1,0 +1,154 @@
+{
+ "frame": {
+  "x0": 0,
+  "x1": 70,
+  "y0": -15,
+  "y1": 8
+ },
+ "legend": {
+  "r": "road",
+  ".": "verge and open ground",
+  "y": "the hamlet's yard",
+  "d": "a doorway, one tile in",
+  "p": "the path to the sign",
+  "#": "wreck",
+  "H": "house",
+  "c": "the loaded cart",
+  "l": "a lamp post",
+  "P": "a post",
+  "S": "the sign",
+  "x": "dark ground beyond the soft wall, not walkable (the shapes stand on it)",
+  " ": "off the board: land drawn beyond, not walkable"
+ },
+ "rows": [
+  "                                   .......                             ",
+  "                                   .......                             ",
+  "                                   .......                             ",
+  "                                  .........                            ",
+  "                                  .........                            ",
+  "                                  .........                            ",
+  "                                  .........                            ",
+  "                                  .........                            ",
+  "           ....##.....##...###.................                        ",
+  "...#.....#......##.................................#...                ",
+  ".........#....................................................         ",
+  ".......................................................................",
+  ".............rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..........................",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...........",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "rrrrrrrrrrrrrrrrrr................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "rrrrrr.............................................rrrrrrrrrrrrrrrrrrrr",
+  ".......................##.................................rrrrrrrrrrrrr",
+  ".....................##..#..##.....##..........###................rrrrr",
+  ".....................        .#.....#....##............................",
+  ".........                                        ....#.....##..........",
+  "                                                        ..#.#..........",
+  "                                                                #......"
+ ],
+ "road": [
+  [
+   0,
+   0.0
+  ],
+  [
+   10,
+   -0.56
+  ],
+  [
+   20,
+   -1.39
+  ],
+  [
+   30,
+   -1.34
+  ],
+  [
+   40,
+   -1.0
+  ],
+  [
+   50,
+   -0.22
+  ],
+  [
+   60,
+   1.22
+  ],
+  [
+   70,
+   2.0
+  ]
+ ],
+ "roadHalf": 2.2,
+ "title": "Stretch 2, noon: the rise",
+ "world": "heading south-east (world); the far view from the edge looks to the board's left and ahead (world north-east)",
+ "light": "noon: flat white light under the cloud lid, short shadows, the land paler",
+ "height": {
+  "road": [
+   [
+    0,
+    0
+   ],
+   [
+    20,
+    0.8
+   ],
+   [
+    34,
+    2.6
+   ],
+   [
+    42,
+    2.8
+   ],
+   [
+    56,
+    2.0
+   ],
+   [
+    70,
+    1.6
+   ]
+  ],
+  "pocket": 2.9,
+  "about": "metres above the start, along the road (x). The pocket is level at the crest; past its edge the land falls 6 m or more, off the board."
+ },
+ "spots": {
+  "rook": [
+   0,
+   0
+  ],
+  "solenne": [
+   5,
+   0
+  ],
+  "fen": [
+   3.5,
+   0
+  ],
+  "riseZone": [
+   34,
+   -15,
+   42,
+   -7
+  ],
+  "riseEdge": [
+   38,
+   -14
+  ],
+  "fenAtRise": [
+   40,
+   -13
+  ]
+ },
+ "notes": [
+  "Entering riseZone is the stop. riseEdge is where he stands for the wide picture; Fen walks over to fenAtRise.",
+  "The edge itself: a lip of broken ground, no rail. The view (thread of light, the walled smudge, the tower with its fire) is a backdrop card off the board's left side, or the cutscene's picture."
+ ],
+ "checks": {
+  "walkable": 935,
+  "roadLength": 70.2,
+  "problems": []
+ }
+}

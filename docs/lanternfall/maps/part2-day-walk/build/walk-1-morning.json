@@ -1,0 +1,113 @@
+{
+ "frame": {
+  "x0": 0,
+  "x1": 72,
+  "y0": -7,
+  "y1": 7
+ },
+ "legend": {
+  "r": "road",
+  ".": "verge and open ground",
+  "y": "the hamlet's yard",
+  "d": "a doorway, one tile in",
+  "p": "the path to the sign",
+  "#": "wreck",
+  "H": "house",
+  "c": "the loaded cart",
+  "l": "a lamp post",
+  "P": "a post",
+  "S": "the sign",
+  "x": "dark ground beyond the soft wall, not walkable (the shapes stand on it)",
+  " ": "off the board: land drawn beyond, not walkable"
+ },
+ "rows": [
+  "                                        #.....#.......                   ",
+  "........                       .......##.................##....          ",
+  "...........##......      ##.#....P.............................##.##.#...",
+  "..................##...#...#.............................................",
+  "..........................................rrrrrrrrrr.....................",
+  "rrrrrr.............................rrrrrrrrrrrrrrrrrrrrrrrrrr............",
+  "rrrrrrrrrrrrrrrr............rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.....................rrrrrrrrrrrrrrr",
+  "............rrrrrrrrrrrrrrrrrrr....................................rrrrrr",
+  ".........................................................................",
+  "..#..##..................................................................",
+  "...###.........#.........##............                 ....###..........",
+  "          ..............##......                                 ........"
+ ],
+ "road": [
+  [
+   0,
+   0.0
+  ],
+  [
+   10,
+   0.65
+  ],
+  [
+   20,
+   1.47
+  ],
+  [
+   30,
+   0.85
+  ],
+  [
+   40,
+   -0.61
+  ],
+  [
+   50,
+   -0.87
+  ],
+  [
+   60,
+   0.12
+  ],
+  [
+   70,
+   0.97
+  ],
+  [
+   72,
+   1.0
+  ]
+ ],
+ "roadHalf": 2.2,
+ "title": "Stretch 1, morning",
+ "world": "leaves run 5's board by its south edge, on its road (run 5 (-7, 16)); the board's +x is the world's south",
+ "light": "morning: low sun from the board's left behind them (world east), long shadows across the road, cool haze",
+ "spots": {
+  "rook": [
+   0,
+   0
+  ],
+  "solenne": [
+   5,
+   0
+  ],
+  "fen": [
+   3.5,
+   0
+  ],
+  "post": [
+   33,
+   -5
+  ],
+  "liftTalk": [
+   36,
+   -0.1
+  ]
+ },
+ "notes": [
+  "The marker post: a stone post with an iron cap and arms, one mark cut into every arm. Tapping or waiting within 2 tiles of it plays its lines.",
+  "liftTalk is the halfway mark for the lift talk if he never closes on her."
+ ],
+ "checks": {
+  "walkable": 901,
+  "roadLength": 72.3,
+  "problems": []
+ }
+}
