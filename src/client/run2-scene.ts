@@ -7,13 +7,14 @@
 
 import * as THREE from "three";
 import { OFFSPRING } from "../engine/offspring.js";
+import { TICK_MS } from "../engine/game.js";
 import type { StoryView } from "../engine/protocol.js";
 import { RUN2, RUN2_PIECES } from "../engine/run2.js";
 import type { Run2SceneView } from "../engine/run2-scene.js";
 import { dressed } from "./camp-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { furrowMesh, LEFT, propPair } from "./run2-left.js";
-import { playFightSound } from "./offspring-sfx.js";
+import { fightDrink, playFightSound } from "./offspring-sfx.js";
 import type { Camera } from "./view3d.js";
 import { applyP2 } from "./wayside-debug.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
@@ -22,6 +23,15 @@ import { parsePacked, yardPackFile } from "./yard-dress.js";
 if (typeof location !== "undefined") applyP2("2", RUN2);
 
 type End = NonNullable<Run2SceneView["end"]>;
+
+/** The boy's hood coming off (the cast thread's snag and unsnag, 3 Dec): the hooded figure plays `snag`, and at its peak, his arms over his head, the hood-down figure takes its place and plays `unsnag`. */
+export const FEN_HOOD = { swapSec: 0.42, unsnagSec: 1.2 };
+/** True from when his hood is seen up until the snag's peak has passed: the hooded figure keeps standing for the snag. */
+let hoodSnagging = false;
+/** Which of the boy's figures stands in run 2's ending now: hooded (with the snag), or hood down. */
+export function fenHoodFigure(end: End): "fen-snag" | "fen-hood-down" {
+  return !end.boy || end.boy.lit === false || hoodSnagging ? "fen-snag" : "fen-hood-down";
+}
 type Fight = NonNullable<StoryView["fight"]>;
 /** What a blow needs of a figure's animation (view3d's CastAnim). */
 type Swing = { has(move: string): boolean; hold(move: string, timeScale?: number, fade?: number): boolean; release(): void };
@@ -36,6 +46,8 @@ export const RUN2_SCENE_LOOK = {
   dust: { color: "#6f675d", n: 6, size: 1.6, spread: 1.6, rise: 1.2 },
   /** The entrance prototypes: how low it is drawn curled and flat (of its height), how fast it gets there. */
   pose: { curl: 0.45, flat: 0.14, ease: 0.2 },
+  /** Her bar of light in The walk's ending: its colour, width (tiles), height off the ground and strength. */
+  bar: { color: "#eaf2ff", width: 0.9, y: 0.9, opacity: 0.95 },
   /** Her on the map in the entrance prototypes: a plain hooded stand-in until the cast has her figure. Its height (tiles), its colours, and how fast body and head turn. */
   her: { h: 1.75, cloak: "#23202b", tunic: "#4d5a3a", skin: "#c79f80", hair: "#c4552a", face: "#f3e2cf", turn: 0.25, soft: 0.75 },
   /** Far enough off the board that her light and the boy's are not seen before they come in. */
@@ -104,6 +116,26 @@ export class Run2SceneFx {
   private smashSeen = -1;
   /** The strikers mid-swing: their clip is let go when the swing is over. */
   private swings: { a: Swing; at: number }[] = [];
+  /** His hood: 0 up, 1 the snag playing, 2 the hands coming down, 3 done (or never seen up). */
+  private hood: { stage: 0 | 1 | 2 | 3; at: number; a?: Swing } = { stage: 3, at: 0 };
+  private lastF: Fight | null = null;
+  /** After the figures are placed: Rook down from her flash and getting up, the fight's own knockdown. */
+  throwRook(o: { s: End; t: number; time: number; half: { w: number; h: number }; rook: THREE.Object3D | null; rig: Parameters<OffspringFx["throwRook"]>[0]["rig"] }) {
+    if (!this.lastF) return;
+    const { thrown: _, ...f } = this.lastF;
+    this.off.throwRook({ f: { ...f, tick: o.s.tick, ...(o.s.thrown ? { thrown: o.s.thrown } : {}) }, t: o.t, time: o.time, half: o.half, rook: o.rook, rig: o.rig });
+  }
+  private stepHood(lit: boolean, a: Swing | undefined, time: number) {
+    const H = this.hood;
+    if (!lit) return void ((H.stage = 0), (hoodSnagging = true));
+    if (H.stage === 0) (H.stage = 1), (H.at = time), (H.a = a), (hoodSnagging = !!a?.has("snag") && a.hold("snag", 1, 0.05));
+    else if (H.stage === 1 && time - H.at >= FEN_HOOD.swapSec) {
+      hoodSnagging = false;
+      // The hood-down figure is a new one: its hands start over his head and come down.
+      if (a && a !== H.a && a.has("unsnag")) (H.stage = 2), (H.at = time), (H.a = a), a.hold("unsnag", 1, 0);
+      else if (time - H.at > FEN_HOOD.swapSec + 1) (H.stage = 3), H.a?.release();
+    } else if (H.stage === 2 && time - H.at > FEN_HOOD.unsnagSec) (H.stage = 3), H.a?.release();
+  }
   /** For its sounds: the leap under way, and the blows heard. */
   private leapT0 = -1;
   private struck = false;
@@ -125,6 +157,12 @@ export class Run2SceneFx {
     this.all.add(this.off.all);
     this.lantern.visible = false;
     this.all.add(this.lantern);
+    // Her bar of light across the yard (The walk's ending): a flat pale strip a hand above the ground, drawn over everything.
+    this.barMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: RUN2_SCENE_LOOK.bar.color, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    this.barMesh.rotation.x = -Math.PI / 2;
+    this.barMesh.renderOrder = 9;
+    this.barMesh.visible = false;
+    this.all.add(this.barMesh);
     this.fig.root.visible = false;
     this.all.add(this.fig.root);
     scene.add(this.all);
@@ -138,6 +176,8 @@ export class Run2SceneFx {
     if (RUN2.end.yard.sounds) playFightSound("");
   }
 
+  private drank = false;
+  private barMesh: THREE.Mesh;
   private sound(n: string) {
     if (RUN2.end.yard.sounds) playFightSound(n);
   }
@@ -146,6 +186,7 @@ export class Run2SceneFx {
     const { s, time } = o, K = RUN2_SCENE_LOOK, t = Math.max(0, Math.min(1, o.t));
     const wx = (x: number) => x + 0.5 - o.half.w, wz = (y: number) => y + 0.5 - o.half.h;
     const lerp = (a: number, b: number) => a + (b - a) * t;
+    if (s.boy) this.stepHood(s.boy.lit !== false, o.anim?.(s.boy.id), time);
 
     // The offspring, her light and the boy's: the fight's own drawing, from a view made of the scene's.
     this.off.all.visible = !!s.it;
@@ -155,7 +196,7 @@ export class Run2SceneFx {
         run: 3,
         part: "play",
         tick: s.tick,
-        it: { x: s.it.x, y: s.it.y, face: s.it.face, after: null, inside: 0, held: false, wound: 0, ...(s.it.leap ? { leap: s.it.leap } : {}) },
+        it: { x: s.it.x, y: s.it.y, face: s.it.face, after: s.drink ? ("brazier" as const) : null, ...(s.drink ? { eating: true as const } : {}), inside: 0, held: false, wound: 0, ...(s.it.leap ? { leap: s.it.leap } : {}) },
         her: {
           x: her ? lerp(her.px, her.x) : K.away,
           y: her ? lerp(her.py, her.y) : K.away,
@@ -177,8 +218,21 @@ export class Run2SceneFx {
         down: 0,
         pulling: 0,
       };
+      // Her bar of light: full at once, then fading over its seconds.
+      const B = K.bar, age = s.bar ? ((s.tick - s.bar.tick + t) * TICK_MS) / 1000 : 99, bk = s.bar && age >= 0 && age < RUN2.end.yard.gate.after.barSec ? 1 - age / RUN2.end.yard.gate.after.barSec : 0;
+      this.barMesh.visible = bk > 0;
+      if (s.bar && bk > 0) {
+        const ax = wx(s.bar.from.x), az = wz(s.bar.from.y), bx = wx(s.bar.to.x), bz = wz(s.bar.to.y), len = Math.hypot(bx - ax, bz - az);
+        this.barMesh.position.set((ax + bx) / 2, B.y, (az + bz) / 2);
+        this.barMesh.scale.set(len, B.width * (0.6 + 0.4 * bk), 1);
+        this.barMesh.rotation.z = -Math.atan2(bz - az, bx - ax);
+        (this.barMesh.material as THREE.MeshBasicMaterial).opacity = B.opacity * bk;
+      }
+      // Its drink loop, for as long as its face is in the fire (the fight's own sound).
+      if (RUN2.end.yard.sounds && !!s.drink !== this.drank) fightDrink((this.drank = !!s.drink));
       this.off.herSoft = s.her?.fig ? K.her.soft : 0;
       this.off.step({ f, t: o.t, time, half: o.half, rook: null });
+      this.lastF = f;
       // The entrance prototypes: dropped and curled, or lying flat (squashed toward the ground, eased).
       const low = s.pose === "curl" ? K.pose.curl : s.pose === "flat" ? K.pose.flat : 1;
       this.off.all.scale.y += (low - this.off.all.scale.y) * K.pose.ease;
@@ -192,7 +246,7 @@ export class Run2SceneFx {
     const hf = s.her?.fig ? s.her : null;
     this.fig.root.visible = !!hf;
     if (hf) {
-      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), (new Image().src = "story/part2-yard-22b-v1.webp");
+      if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), ["hood", "leap", "corner", "corner-rays"].forEach((n) => (new Image().src = `story/p2-ending-${n}.webp`));
       const dx = hf.x - hf.px, dy = hf.y - hf.py, turn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * K.her.turn;
       if (dx || dy) this.figYaw = turn(this.figYaw, Math.atan2(dx, dy));
       this.fig.root.position.set(wx(lerp(hf.px, hf.x)), 0, wz(lerp(hf.py, hf.y)));
@@ -292,6 +346,8 @@ export class Run2SceneFx {
   }
 
   dispose() {
+    hoodSnagging = false;
+    if (this.drank) fightDrink((this.drank = false));
     // The cart whole again, for the next time the run is played on the same yard.
     if (this.whole) this.whole.visible = true;
     this.smashed?.removeFromParent();
@@ -316,8 +372,47 @@ function hud(off: boolean) {
 
 /** While the scene plays on a phone, or zoomed in: the eye is taken off him to where it happens, and is as it was when it is over. */
 let eyeFrom: { scale: number; follow: boolean; cx: number; cy: number; small: boolean } | null = null;
+/**
+ * Her blast blinds him (gate.after.white): the screen goes white, then his eyes open: dark lids part over the map, with a half-blink,
+ * while the map's blur clears. A screen effect only; the room says when each starts.
+ */
+let blindEl: { el: HTMLElement; top: HTMLElement; bot: HTMLElement; white: number | null; lids: number | null; t0: number } | null = null;
+function blind(s: End | undefined) {
+  if (typeof document === "undefined") return;
+  const W = RUN2.end.yard.gate.after.white, board = document.getElementById("board"), now = performance.now();
+  if (!s || (s.white === undefined && s.lids === undefined)) {
+    if (blindEl) blindEl.el.remove(), (blindEl = null), board && (board.style.filter = "");
+    return;
+  }
+  if (!blindEl) {
+    const el = document.createElement("div"), top = document.createElement("div"), bot = document.createElement("div");
+    el.id = "blind";
+    (top.className = "lid top"), (bot.className = "lid bot");
+    el.append(top, bot);
+    document.body.append(el);
+    blindEl = { el, top, bot, white: null, lids: null, t0: now };
+  }
+  const B = blindEl;
+  if (s.lids !== undefined) {
+    if (B.lids !== s.lids) (B.lids = s.lids), (B.t0 = now);
+    const k = Math.min(1, (now - B.t0) / 1000 / W.lidsSec);
+    if (k >= 1) return void ((B.el.style.display = "none"), board && (board.style.filter = ""));
+    // Open a little, a half-blink, then fully.
+    const open = k < 0.35 ? (k / 0.35) * 0.5 : k < 0.5 ? 0.5 - ((k - 0.35) / 0.15) * W.blink : 0.5 - W.blink + ((k - 0.5) / 0.5) * (0.5 + W.blink);
+    B.el.style.display = "";
+    B.el.style.background = `rgba(255,255,255,${Math.max(0, 1 - k / 0.3)})`;
+    B.top.style.height = B.bot.style.height = `${(1 - Math.max(0, Math.min(1, open))) * 56}%`;
+    if (board) board.style.filter = `blur(${(W.blur * (1 - k)).toFixed(1)}px)`;
+    return;
+  }
+  if (B.white !== s.white) (B.white = s.white!), (B.t0 = now);
+  B.el.style.background = `rgba(255,255,255,${Math.min(1, (now - B.t0) / 1000 / W.fadeSec)})`;
+  B.top.style.height = B.bot.style.height = "0%";
+}
+
 export function run2SceneEye(cam: Camera, s: End | undefined) {
   hud(!!s);
+  blind(s);
   if (!s || !s.eye.span) {
     // Over: the view he had before it, so the next board opens as it would have.
     if (eyeFrom) (cam.scale = eyeFrom.scale), (cam.follow = eyeFrom.follow), (eyeFrom = null);
@@ -338,7 +433,9 @@ export function run2SceneEye(cam: Camera, s: End | undefined) {
     if (Math.abs(cam.scale - f.scale) < 0.01 * f.scale) (cam.scale = f.scale), (cam.cx = f.cx), (cam.cy = f.cy), (cam.follow = f.follow), (eyeFrom = null);
     return;
   }
-  const E = RUN2.end.yard.eye, ease = follow ? RUN2.end.yard.gate.eyeEase : E.ease, want = follow ? cam.w / s.eye.span : Math.min(cam.scale, cam.w / s.eye.span);
+  // The hand-off: under the white the view is put straight on him, and it keeps up with the pan east.
+  const W = RUN2.end.yard.gate.after.white, blindNow = s.white !== undefined && s.eye.span === W.rookSpan;
+  const E = RUN2.end.yard.eye, ease = blindNow ? 1 : s.lids !== undefined ? W.ease : follow ? RUN2.end.yard.gate.eyeEase : E.ease, want = follow ? cam.w / s.eye.span : Math.min(cam.scale, cam.w / s.eye.span);
   cam.scale += (want - cam.scale) * ease;
   cam.cx += (s.eye.x + 0.5 - cam.cx) * ease;
   cam.cy += (s.eye.y + 0.5 - cam.cy) * ease;

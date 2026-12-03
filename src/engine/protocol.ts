@@ -225,6 +225,8 @@ export interface StoryView {
     bolt?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; away: number };
     /** The kill: from which tick, for how many, its light tearing out of it and it coming apart (OFFSPRING.death). */
     dying?: { t0: number; ticks: number };
+    /** Run 4's hand-off: the shard in the air from her to him (board tiles), from tick `t0` for `ticks`, `up` tiles high at the top. */
+    toss?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; up: number };
     flung?: { id: number; from: { x: number; y: number }; to: { x: number; y: number }; tick: number }[];
     teach?: { hint?: "show" | "strike" | "pull" | "cover" | "lure" | "loose" | "far" | "home" | "eye"; /** Run 4 again after a loss: the short hints. */ retry?: boolean; stand?: { x: number; y: number } };
   };
@@ -316,7 +318,7 @@ export interface StoryView {
    * reach, the fire's own circle, a loose light's glow, the lights asleep in the dark, who faces where, the one warning
    * (tick) and the bell over the last stretch, why the round went, the debug menu's see-through, and where he stands.
    */
-  wayside?: { run: 5 | 6; left: number; of: number; half: number; road: { at: number; amp: number; turns: number }; rim: number; shard: { shown: boolean; glow: number; of: number }; pool: number; reach: number; fire: number; glow: number; asleep: number[]; looks: { id: number; x: number; y: number }[]; warned?: number; bell: { last: number; every: number }; why?: "glass" | "warmth" | "rook" | "fen" | "hide"; see?: true; me: { x: number; y: number };
+  wayside?: { /** The camp after the run is on (CAMPS), and whose names have been said in it. */ camp?: { fen?: true; her?: true }; run: 5 | 6; left: number; of: number; half: number; road: { at: number; amp: number; turns: number }; rim: number; shard: { shown: boolean; glow: number; of: number }; pool: number; reach: number; fire: number; glow: number; asleep: number[]; looks: { id: number; x: number; y: number }[]; warned?: number; bell: { last: number; every: number }; why?: "glass" | "warmth" | "rook" | "fen" | "hide"; see?: true; me: { x: number; y: number };
     /** Run 6: the culvert's dark zones (tiles from the brazier; the dusk's half-width is -1 then), where the offspring was heard (tick, board tile), the offspring (board tiles; what it is after: a wisp's id, rook, fen or brazier), the light the boy carries, and her save (tick). */
     zones?: [number, number, number, number][]; heard?: { tick: number; x: number; y: number }; it?: { x: number; y: number; face: number; size: number; after: string | null; eating?: true }; carry?: number; saved?: number;
     /** What the two at the fire are doing, for their clips (sit; run 6's stand, sunpull, glove, stare, reach), and her one pull over the water: the light she has, while it flies. */
@@ -325,7 +327,7 @@ export interface StoryView {
     /** `fuel`: the banks so far as a share of the run's (the plume grows with it). */
     pot?: { x: number; y: number; state: 0 | 1 | 2; fuel: number };
     /** Run 6, v5: her warning (the camera nudges to her), the tell (tick), the hide, the tears in its back of `of`, the last tear (where), its bolt, and her holding its eye (the round lost). */
-    v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number }; /** Its leap (RUN6.leap): gathering, the tick it goes after `of` ticks of tell; and the leap under way. */ gather?: { go: number; of: number }; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } } };
+    v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; /** Where to strike (run 4's ring on its back): 1 the shard is out and he is in reach but not behind it, 2 a tap on its back strikes now. */ ring?: 1 | 2; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number }; /** Its leap (RUN6.leap): gathering, the tick it goes after `of` ticks of tell; and the leap under way. */ gather?: { go: number; of: number }; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } } };
   /**
    * The dark with pools of light (Part 2's border run and the wreck city's runs; sent beside `run1`, which carries the
    * nightshades and his warmth): dark lies over everything but the pools (board tiles, radius in tiles; 16 at most).
@@ -350,6 +352,10 @@ export interface StoryView {
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
   trial?: { filled: number; rows: number[]; her: number; need: number; left: number; of: number; turned: number; bell?: number; turning?: true; done?: true };
   run2?: { filled: number; of: number; warm: number; fizz?: { tick: number; x: number; y: number }; looks?: { id: number; x: number; y: number }[]; end?: { at: number; lines?: number; lit?: number; held?: number; done?: true }; /** Its two scenes on the board (engine/run2-scene.ts): the walk in before it, and the offspring's coming after it. */ scene?: import("./run2-scene.js").Run2SceneView };
+  /** Part 2's arrival at the wreck city (server/arrival.ts): who faces whom, the coin counted from one hand to another (tick it starts, the two players), and done (hands on). */
+  arrival?: { looks: { id: number; x: number; y: number }[]; coin?: { tick: number; from: number; to: number }; done?: true };
+  /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): the stretch, the things to tap (`live` while a tap would still answer), the shapes standing (board tiles; `h` their height against a grown one), the cold at the sign (0 to 1), who faces where, `eye` while the view should hold him and the two coming to him at the sign (its middle and how many tiles it must show), `held` while the sign's scene has his controls, and done (hands on). */
+  daywalk?: { n: 1 | 2 | 3 | 4; things: { id: string; kind: string; x: number; y: number; h: number; live?: true }[]; shapes: { x: number; y: number; h: number }[]; cold: number; looks: { id: number; x: number; y: number }[]; eye?: { x: number; y: number; span: number }; held?: true; done?: true };
   camp?: { goal?: string; /** His place by the fire, while the goal sends him there: the ground is marked. */ seat?: { x: number; y: number }; /** The question at his place, before he sits. */ ask?: { text: string; choices: string[]; no: string }; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
     /** How far Rook stands from the cook's fire and the nearest nightshade (tiles), for the loops. */
     hear?: { fire: number; shade: number };

@@ -219,6 +219,11 @@ export class WaysideFx {
       a.clampWhenFinished = true;
       it.now = "leap";
     }
+    const ring = it.root.userData.ring as THREE.Mesh | undefined, rs = o.w.v5?.ring ?? 0;
+    if (ring) {
+      (ring.material as THREE.MeshBasicMaterial).opacity = rs === 2 ? 0.75 + 0.25 * Math.sin(o.time * 8) : rs === 1 ? 0.35 : 0;
+      ring.scale.setScalar(rs === 2 ? 1 + 0.18 * Math.sin(o.time * 8) : 1);
+    }
     // The model faces +Z; its heading is atan2(dy, dx) on the board (x east, y south).
     it.root.rotation.y = Math.PI / 2 - (it.from.face + df * k);
     const moving = Math.hypot(it.to.x - it.from.x, it.to.y - it.from.y) > 0.05;
@@ -313,6 +318,13 @@ export class WaysideFx {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), new THREE.MeshStandardMaterial({ color: "#e8e4d8", emissive: "#a8a490", emissiveIntensity: 0.6 }));
     eye.position.set(0, 1.4, size * 0.45);
     root.add(body, eye);
+    // Where to strike (run 4's ring, Ladi 2 Dec: "show the circle"): flat on its back, faint in reach, pulsing when a tap strikes.
+    const ring = new THREE.Mesh(new THREE.RingGeometry(size * 0.16, size * 0.22, 40), new THREE.MeshBasicMaterial({ color: "#5fe3ff", transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, size * 0.36 + 0.3, -size * 0.2);
+    ring.renderOrder = 10;
+    root.add(ring);
+    root.userData.ring = ring;
     this.all.add(root);
     const it = { root, mixer: null as THREE.AnimationMixer | null, acts: new Map<string, THREE.AnimationAction>(), now: "", from: { x: 0, y: 0, face: 0 }, to: { x: 0, y: 0, face: 0 }, seen: -1, real: false, leapT0: -1 };
     void offspringModel().then((m) => {

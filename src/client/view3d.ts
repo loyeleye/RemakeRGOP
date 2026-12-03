@@ -28,6 +28,7 @@ import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
+import { DaywalkFx } from "./daywalk-dress.js";
 import { STREAM_U, dressWaysideStream } from "./wayside-stream.js";
 import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
@@ -114,6 +115,8 @@ export interface DrawState {
   /** Part 2's run 2: the brazier filling, the fizz, and how it ends. */
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
+  daywalk?: NonNullable<import("../engine/protocol.js").StoryView["daywalk"]>;
+  arrival?: NonNullable<import("../engine/protocol.js").StoryView["arrival"]>;
   camAt?: { x: number; y: number };
 }
 
@@ -232,7 +235,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
+export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -367,6 +370,19 @@ let run5CastAsked = false;
 export function run5Cast(base: string) {
   if (!run5CastAsked) (run5CastAsked = true), loadFigure("fen-run5"), loadFigure("stewpot-stand");
   return models[`${base}-run5`] ? `${base}-run5` : base;
+}
+/** The boy with his hood torn off, and the hooded figure that has the snag (the cast thread's fen-hood-down-rigged and fen-snag-rigged, 3 Dec): asked for when run 2's ending or the fight opens; until they are in, his usual figure stands. */
+let hoodCastAsked = false;
+export function hoodCast(name: "fen-snag" | "fen-hood-down") {
+  if (!hoodCastAsked) (hoodCastAsked = true), loadFigure("fen-snag"), loadFigure("fen-hood-down");
+  // The snag only when the hood-down figure is in too, so he never snags and stays hooded.
+  return models["fen-hood-down"] && models[name] ? name : "fen";
+}
+/** The Fixer and Fen's mother (the cast thread's fixer2-rigged and fenmom-rigged, 1 Dec): asked for when the arrival at the city opens; until they are in, a crew figure stands. */
+let arrivalCastAsked = false;
+export function arrivalCast(name: "fixer" | "fenmom") {
+  if (!arrivalCastAsked) (arrivalCastAsked = true), loadFigure("fixer"), loadFigure("fenmom");
+  return models[name] ? name : name === "fixer" ? "crew-gate" : "crew-lamp";
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
 const STEW = {
@@ -2213,7 +2229,7 @@ export class World {
     const wayside5 = shrine.id === RUN5.shrine, culvert = shrine.id === RUN6.shrine;
     // The far floating islands would stand half sunk in that land: none there.
     const border = shrine.id === BORDER.shrine;
-    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx;
+    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx && !shrine.id.startsWith("daywalk-");
     // The border road (Part 2, the border run): open dark ground, the old street and the maps thread's pieces (border-dress.ts), the dusk's dark on its materials.
     if (border) {
       island.visible = false;
@@ -2248,6 +2264,8 @@ export class World {
       dressCulvertGround(land, duskify, WATER_DULL, this.low);
       if (!this.timeUniforms.includes(STREAM_U.uSTime)) this.timeUniforms.push(STREAM_U.uSTime);
     }
+    // The day walk (Part 2, between runs 5 and 6): its land, road, wrecks and houses are walk-ground.ts's.
+    if (shrine.id.startsWith("daywalk-")) island.visible = floor.visible = false;
     // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
     this.cityFx = null;
     if (shrine.id === CITY.shrine) {
@@ -2486,7 +2504,8 @@ export class World {
         const hs = shrine.house;
         if (hs && x >= hs.x && x < hs.x + hs.w && y >= hs.y && y < hs.y + hs.h) continue;
         if (t === Tile.Wall && propAt.has(`${x},${y}`)) continue;
-        if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue; // the waystation's wall, the rubble and the milestone: wayside-ground.ts
+        if (t === Tile.Wall && (shrine.id === RUN5.shrine || shrine.id === RUN6.shrine)) continue;
+        if (t === Tile.Wall && shrine.id.startsWith("daywalk-")) continue; // the wrecks: walk-ground.ts // the waystation's wall, the rubble and the milestone: wayside-ground.ts
         if ((t === Tile.Wall || t === Tile.Rock) && shrine.id === BORDER.shrine) continue; // the posts, the rubble and the ruin stubs: border-dress.ts
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock && propAt.has(`${x},${y}`)) continue;
@@ -3515,6 +3534,32 @@ export class World {
     }
   }
   private waysideFx: WaysideFx | null = null;
+  /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
+  private coin: THREE.Mesh | null = null;
+  private stepArrival(st: DrawState) {
+    const c = st.arrival?.coin, a = c && this.players.get(c.from)?.root, b = c && this.players.get(c.to)?.root;
+    if (!c || !a || !b) {
+      if (this.coin) this.coin.visible = false;
+      return;
+    }
+    if (!this.coin) (this.coin = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffd870" }))), this.scene.add(this.coin);
+    // Three coins, one after another, each a short arc across.
+    const u = (st.snap.tick + st.t - c.tick) / 1.6, k = u - Math.floor(u);
+    this.coin.visible = u >= 0 && u < 3;
+    this.coin.position.lerpVectors(a.position, b.position, k);
+    this.coin.position.y = 1.05 + Math.sin(k * Math.PI) * 0.35;
+  }
+  /** The day walk between runs 5 and 6: its ground, houses, things and shapes (daywalk-dress.ts). */
+  private daywalkFx: DaywalkFx | null = null;
+  private daywalkOf = "";
+  private stepDaywalk(st: DrawState, time: number) {
+    const w = st.daywalk;
+    if (this.daywalkFx && (!w || this.daywalkOf !== st.shrine.id)) (this.daywalkFx.dispose(), (this.daywalkFx = null));
+    if (!w) return;
+    if (!this.daywalkFx) (this.daywalkFx = new DaywalkFx(w.n)), (this.daywalkOf = st.shrine.id), this.scene.add(this.daywalkFx.all);
+    const b = st.shrine.board;
+    this.daywalkFx.step({ w, half: { w: b.width / 2, h: b.height / 2 }, time });
+  }
   private borderFx: BorderFx | null = null;
   /** The wreck city (runs 7 to 9): city-dress.ts steps the place with the run's view; his glow goes by the shard, as on the road. */
   private cityFx: CityFx | null = null;
@@ -4849,6 +4894,8 @@ export class World {
     this.stepFight(st, time);
     this.stepCamp(st, time);
     this.stepTrial(st);
+    this.stepDaywalk(st, time);
+    this.stepArrival(st);
     this.stepRun1(st, time);
     this.stepCity(st, time);
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
@@ -5080,6 +5127,11 @@ export class World {
     }
     for (const [id, rig] of this.players)
       if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), rig.sunBeams?.forEach((m) => this.scene.remove(m)), this.players.delete(id));
+    // Run 2's hand-off into run 3: Rook down from her flash and getting up, the same way.
+    if (st.run2?.scene?.end && this.run2SceneFx) {
+      const b2 = st.shrine.board, rig = this.players.get(st.me);
+      this.run2SceneFx.throwRook({ s: st.run2.scene.end, t: st.t, time, half: { w: b2.width / 2, h: b2.height / 2 }, rook: rig?.root ?? null, rig: rig ? { body: rig.body ?? null, anim: (rig.body?.userData.anim as CastAnim | undefined) ?? null, face: (a) => (rig.facing = a) } : null });
+    }
     // The offspring fight: Rook thrown by it (offspring-dress.ts), over where his figure was just put.
     if (st.fight && this.fightFx) {
       const b2 = st.shrine.board;
@@ -5146,6 +5198,7 @@ export class World {
     }
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
+    if (st.daywalk) this.reach.visible = false;
 
     this.composer.render();
   }
@@ -5406,7 +5459,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const fs = Math.max(11, Math.min(14, cam.scale * 0.4));
     g.font = `600 ${fs}px system-ui, sans-serif`;
     g.textAlign = "center";
-    const label = shownName(pl.name) + (pl.id === st.me ? " (you)" : "");
+    // Runs 3 to 6: nobody has said her name yet (Ladi, 2 Dec, 11:24 PM PT), so her tag is "???". Fen says it at camp 2, after run 6 (the story thread).
+    const label = ((st.fight || st.daywalk) && pl.name === "Solenne" ? "???" : st.daywalk && pl.name === "Fen" ? "The boy" : st.wayside && pl.name === "Solenne" && !st.wayside.camp?.her ? "???" : st.wayside && pl.name === "Fen" && !st.wayside.camp?.fen ? "The boy" : shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
     const tw = g.measureText(label).width + 10;
     if (cut) {
       // Cut off: where her name was, static for the length of the burst.

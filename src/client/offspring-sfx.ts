@@ -232,6 +232,18 @@ export function offspringSfx(f: Fight | undefined, playing: boolean, ended?: { w
   sfx.step(f);
 }
 
+/** The drink loop on its own, outside a fight (run 2's ending, while it is at the crew's fire): on, and off with the loop's own fade. */
+let drinkLoop: Voice | null = null;
+export function fightDrink(on: boolean) {
+  const o = audioOut();
+  if (!on) return void (drinkLoop = board?.stop(drinkLoop, OFFSPRING_SFX.drinkFade[1]) ?? null);
+  if (!o || drinkLoop) return;
+  load(o.c);
+  if (!buffers) return;
+  board ??= new Sfx(o.c, o.o, buffers);
+  drinkLoop = board.play("drink", undefined, 0, true);
+}
+
 /** The debug menu's sound board: every one of the fight's sounds by name. */
 export const FIGHT_SOUNDS: readonly string[] = NAMES;
 let board: Sfx | null = null;

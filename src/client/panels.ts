@@ -7,13 +7,13 @@ import { NIGHT2 } from "../engine/night2.js";
 import { CAMP, CREW } from "../engine/camp.js";
 import { RUN2 } from "../engine/run2.js";
 import { RUN1 } from "../engine/run1.js";
-import { PANELS, type PanelSet, type PanelsId } from "../engine/panels.js";
+import { PANELS, type Panel, type PanelSet, type PanelsId } from "../engine/panels.js";
 
 let shownN = -1;
 const seen = new Set<PanelsId>();
 
 /** Each view: put the room's panels up if they are new. `done` tells the room they are over (or were seen before). */
-export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; speak: (who: string, text: string) => void; face: (who: string) => string | null }) {
+export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; speak: (who: string, text: string) => void; face: (who: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
   if (!p || p.n === shownN) return;
   shownN = p.n;
   if (seen.has(p.id)) return o.done(p.n, true);
@@ -22,6 +22,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
   const el = document.createElement("div");
   el.id = "panels";
   if (P.square) el.className = "square";
+  else if ((P as PanelSet).whole) el.className = "whole";
   el.style.setProperty("--fade", `${P.fade}s`);
   const band = document.createElement("div");
   band.className = "band";
@@ -32,6 +33,23 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     const img = new Image();
     img.onload = () => ((c.style.backgroundImage = `url(story/${q.slot}.webp)`), c.classList.add("real"));
     img.src = `story/${q.slot}.webp`;
+    const live = (q as Panel).live;
+    if (live) {
+      // A living still: its light layer over it, pulsing and turning about its source (found under the picture's cover crop).
+      const g = document.createElement("div");
+      g.className = "live";
+      g.style.setProperty("--live-sec", `${live.sec}s`);
+      g.style.setProperty("--live-low", `${live.low}`);
+      g.style.setProperty("--live-deg", `${live.deg}deg`);
+      const ray = new Image();
+      ray.onload = () => {
+        const w = band.clientWidth, h = band.clientHeight, k = Math.max(w / ray.naturalWidth, h / ray.naturalHeight);
+        g.style.transformOrigin = `${w / 2 + (live.at[0] - 0.5) * ray.naturalWidth * k}px ${h / 2 + (live.at[1] - 0.5) * ray.naturalHeight * k}px`;
+        (g.style.backgroundImage = `url(story/${live.layer}.webp)`), g.classList.add("real");
+      };
+      ray.src = `story/${live.layer}.webp`;
+      c.append(g);
+    }
     band.append(c);
     return c;
   });
@@ -50,7 +68,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
       cap.classList.toggle("on", !!line);
       if (line) {
         const face = o.face(line.who);
-        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${line.who}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
+        cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${(o.name ?? ((w: string) => w))(line.who)}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
         o.speak(line.who, line.text);
       }
     }, (i === 0 ? 0 : t) * 1000);

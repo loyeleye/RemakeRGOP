@@ -87,7 +87,10 @@ export const RUN2_YARD = {
     /** 1, The walk: Ladi's pick (2 Dec, to the gameplay thread). 5, 3 and 2 are the other prototypes, kept behind the switch; 0 is the walk-in before them. */
     on: 1,
     walkIn: { path: [[1, -12], [1, -9], [6, -5], [10, -1]] as Spot[], boyPath: [[1, -12], [1, -9], [6, -5], [10, -2], [12, 0]] as Spot[], boyBehind: 1, who: ["lantern", "lamp", "cook"], spots: [[11, 6], [10, 7], [11, 7]] as Spot[], line: [{ who: "The gate one", text: "It's her. She's found us, she's, go, go!" }] as YardLine[] },
-    out: { who: ["cook", "lamp"], spots: [[0, -10], [2, -10]] as Spot[] },
+    /** The cook and the lamp hand run through the gateway and on to the board's north edge (`spots`), and are gone when the gate pictures close, as those pictures show them (Ladi, 2 Dec). */
+    out: { who: ["cook", "lamp"], spots: [[0, -12], [2, -12]] as Spot[] },
+    /** The walk: the three who stayed slip out through the gate (`by`, then each to his spot at the north edge, where he is gone) once it is over the wall and she has stepped over the lantern, her back to the gate. Nobody hides behind the carts, as runs 3 and 4 have no crew (Ladi, 2 Dec; the timing is the story thread's). */
+    slip: { by: [[1, -8], [1, -10]] as Spot[], spots: [[-2, -12], [1, -12], [3, -11]] as Spot[] },
     stay: { who: ["outrider", "gate", "lantern"], spots: [[0, -6], [2, -6], [-1, -5]] as Spot[], lane: [[-3, -6], [-3, -1], [-6, -4]] as Spot[] },
     /** While she walks, on any screen: the eye follows her, this many tiles across, so she and her head can be seen (0: the yard's wide view as before). */
     eyeSpan: 14,
@@ -100,17 +103,25 @@ export const RUN2_YARD = {
     near: 6,
     cardSec: 1.2,
     /**
-     * After The walk (Ladi, 2 Dec: she must not teleport to the wagons, and the boy's hood should show his light; staged by the
-     * gameplay thread with the story thread's guards). She turns east from the lantern and walks `path` to where run 3 has her,
-     * a tile a tick all the way, and never looks back. It comes back over the wall and trails her `trail` tiles behind at
-     * `trailSpeed`. The boy, at `fenFrom`, backs to the wagon; when she is `hoodNear` tiles from him his hood snags and his light
-     * shows (the eye goes to him, `hoodSpan` tiles across, then back to her). It turns to his light for `tell` ticks and goes
-     * for him (`speed`), as far as the edge of her light, `edge` tiles from her; she stands, `last` steps short. It tears itself
-     * round her along that edge, to `side` (1 clockwise on the map, by the north), a lurch and a stall by turns (`arc`, radians
-     * a tick). Then her last steps, it goes at `back` to where run 3 starts it, and `upAfter` ticks later the boy has his hood up
-     * again; `rest` ticks more and run 3 begins.
+     * After The walk (Ladi, 2 Dec, 4:48 PM PT: the walk east with it trailing was "worse than the teleport"; "a jump with it cornering
+     * Fen and then her blasting it back so she can run into position"; the story thread's third staging, a draft). Its hands come
+     * over the east wall at `wallAt`, above the boy (the eye on him, `hoodSpan` tiles across, to the end). `hoodAfter` ticks on he
+     * runs for Rook as far as `fenRun` and his hood tears off: his light shows. It turns to it for `tell` ticks, then drops to
+     * `corner` in `jumpSec`, between him and Rook, and he backs into the wagon. `turn` ticks after it lands her head turns; at
+     * `loom` her bar of light (`barSec` on the page) throws it to `knock`, by the north wall, over `knockTicks`, where it lies
+     * `daze` ticks. She runs `path` at `run` tiles a tick to her run 3 spot; it comes back at `back` to its own; `rest` ticks more
+     * and run 3 begins, his hood still off. `close` 1: the closing picture (panels.ts "run2-close") before it. The hood and leap cards each hold `cardSec`.
      */
-    after: { path: [[-5, 4], [3, 4], [7, 1]] as Spot[], fenFrom: [10, 1] as Spot, trail: 5, trailSpeed: 1, hoodNear: 6.5, tell: 2, speed: 2.5, edge: 2.6, last: 2, side: 1, arc: [0.5, 0.1, 0.45, 0.05, 0.4], back: 1.5, upAfter: 1, rest: 2, hoodSpan: 14 },
+    after: { wallAt: [14.5, 0] as Spot, hoodAfter: 2, fenRun: [9, 1] as Spot, tell: 2, jumpSec: 1.2, corner: [7, 1] as Spot, turn: 1, loom: 2, barSec: 1, knock: [5, -6.5] as Spot, knockTicks: 2, daze: 3, path: [[-5, 4], [3, 4], [7, 1]] as Spot[], run: 2, back: 1, rest: 2, hoodSpan: 20, close: 1, cardSec: 1.6,
+      /**
+       * The hand-off into run 3 (Ladi, 3 Dec, 8:25 PM PT, by the gameplay thread's staging): as her bar lands the screen goes white
+       * (`fadeSec`, held `holdSec`); behind it everyone is put at run 3's places and Rook is down; his eyes open (dark lids parting
+       * over `lidsSec` with a blur that clears and a half-blink) with the eye close on him (`rookSpan` tiles across); he gets up
+       * (`down` ticks from the placing to standing); the eye pans east over `panTicks` and widens to `wideSpan` on `wideAt`; the
+       * closing picture; his thought (`thoughtSec`), and run 3. `on` 0: her run and its slow return, as before.
+       */
+      white: { on: 1, fadeSec: 0.3, holdSec: 0.6, lidsSec: 1.2, blur: 10, blink: 0.35, rookSpan: 10, ease: 0.12, down: 5, panTicks: 4, wideSpan: 16, wideAt: [8, -0.5] as Spot, thoughtSec: 0.6 },
+    },
     /** 5, Two fingers: it comes to a spot `off` her line `ahead` steps on, at `speed`; its blow lands where she was; her light, `light` wide, shows for one tick; it drops, curled. */
     five: { near: 10, ahead: 3, off: [1.5, 1.5] as Spot, speed: 1.5, light: 1 },
     /** 1, The walk: her light full; it charges at `speed` and halts `stop` tiles from her; it slides back `lead` steps ahead of her to the gap, then out over the wall to `out` in `outSec`; it comes back over the wall in `backSec`. */
@@ -147,7 +158,8 @@ export const RUN2_YARD = {
   /** The three stills over the paused map (engine/panels.ts): seconds each holds, and their fade. */
   stills: { over: 1.5, hip: 1.3, dark: 1.6, gate: 3.2, through: 2.2, glove: 1.2, pinned: 1.2, rook: 1.2, fade: 0.25 },
   /** Where the eye goes on a phone or zoomed in (tiles from the brazier, and how many tiles across the view shows): until the lantern lands, then for the rest. */
-  eye: { west: [-6, 0] as Spot, westSpan: 18, yard: [0, -1] as Spot, yardSpan: 27, ease: 0.06 },
+  /** `itSpan`: from its first sign over the wall to the crew's blows the eye follows it on every screen, this many tiles across (0: the wide view, where it is a small grey shape; the gameplay thread, 2 Dec). */
+  eye: { west: [-6, 0] as Spot, westSpan: 18, yard: [0, -1] as Spot, yardSpan: 27, ease: 0.06, itSpan: 18 },
   /** 1: the fight's own sounds for the same things (its hop, its landing, a strike on its back), each once. 0: none. */
   sounds: 1,
   /** 0: Solenne and the boy have no name tag while the ending plays (the story thread, 1 Dec: nobody has said her name yet, and one tag without the other would look like a fault). 1: both show. */
@@ -176,8 +188,8 @@ export const RUN2_YARD = {
     round: [{ who: "Outrider", text: "Round the back of it, lads, now, while it's feeding." }],
     /** After the blows that do nothing. */
     fail: [
-      { who: "The cook", text: "I hit it. I hit it and it never even..." },
-      { who: "The lantern man", text: "The hook's in. It's in, and it won't come, it won't..." },
+      { who: "The gate one", text: "I hit it. I hit it and it never even..." },
+      { who: "The lantern man", text: "The hook's in. Pull, will you, it won't come." },
       { who: "Outrider", text: "Harder, then, lads. Is it made of stone? It is not." },
     ],
     /** The brazier dark, its eye come round onto them. */
@@ -187,7 +199,16 @@ export const RUN2_YARD = {
       { who: "Outrider", text: "You want something bright? Have this, go on, have it!" },
       { who: "Rook", text: "No! Give that here!" },
     ],
-  } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab", YardLine[]>,
+    /**
+     * As the boy's hood tears off: the lantern man, from the gate as the last three slip out (the story thread's draft, 2 Dec, after
+     * Ladi: someone should add urgency, "it can't be Rook and probably shouldn't be Solenne", maybe one of the crew out of
+     * self-interest). The wording is the one Ladi liked best (11:29 PM PT: "better than the others but what do you think?"), so it
+     * keeps the draft mark until Ladi says it is settled. Rook's "Your hood! Cover it!" is out (Ladi: he "isn't very familiar with that").
+     */
+    hood: [{ who: "The lantern man", text: "Hood up, lad, hood up! You'll bring it back on all of us!" }],
+    /** His thought as run 3 is about to start: the story thread's line, picked by Ladi (3 Dec, 9:05 PM PT: "I like your suggestion lets use that one"). Ruled, so no draft mark; a thought, shown and not spoken. */
+    help: [{ who: "Rook", text: "It still has not looked at me. The boy is behind her.", thought: true, ruled: true }],
+  } as Record<"lure" | "seen" | "round" | "fail" | "dark" | "grab" | "hood" | "help", YardLine[]>,
   /** How long the page's own marks last (seconds): the spark of a blow, the striker's swing (his push clip, where his figure has one), the dust as the cart goes. */
   fx: { hitSec: 0.45, swingSec: 0.5, dustSec: 1.1 },
 };
@@ -209,6 +230,8 @@ export interface YardLine {
   who: string;
   text: string;
   thought?: true;
+  /** Ruled by Ladi: shown without the draft mark. */
+  ruled?: true;
 }
 
 export type YardBeat = "cheer" | "over" | "feed" | "strike" | "dark" | "lantern" | "chase" | "solenne" | "hold" | "done";
@@ -236,6 +259,8 @@ export interface Run2SceneView {
     hits?: { tick: number; x: number; y: number; by?: number }[];
     /** Lumi's lantern: in somebody's hand (their id), in the air, or lying where it came down. It is dark throughout. */
     lantern?: { by?: number; fly?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; up: number }; at?: { x: number; y: number } };
+    /** Its face is in the fire and it is drinking it: from when it reaches the brazier until the fire is gone, the crew's blows included. */
+    drink?: true;
     /** The tick the brazier's fire was gone: it has eaten it. */
     fed?: number;
     /** The tick the west cart in the gap was smashed. */
@@ -247,6 +272,14 @@ export interface Run2SceneView {
     boy?: { id: number; x: number; y: number; px: number; py: number; lit?: false };
     /** The tick she shoved it. */
     shove?: number;
+    /** Her bar of light across the yard, from her to it, from this tick (The walk's ending). */
+    bar?: { from: { x: number; y: number }; to: { x: number; y: number }; tick: number };
+    /** The screen goes white from this tick (her blast blinds him), and stays white until `lids`. */
+    white?: number;
+    /** His eyes open from this tick: dark lids parting over the map. */
+    lids?: number;
+    /** Rook down from the flash and getting up: the fight's knockdown. */
+    thrown?: { from: { x: number; y: number }; to: { x: number; y: number }; tick: number; ticks: number };
     /** Where the eye goes when the whole yard is not in view, and how many tiles across to show. */
     /** `follow`: taken on every screen, not only a phone or a zoomed-in view, and zoomed in to `span`. */
     eye: { x: number; y: number; span: number; follow?: true };

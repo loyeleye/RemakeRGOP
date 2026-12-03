@@ -53,7 +53,7 @@ export const PART2: Piece[] = [
   // The brief's step 7 (the shot list's 13 to 18): camp D6, yard 14, den E2 (the eye) and yard 15 to 18, all locked by Ladi.
   { id: "2-3", name: "The offspring comes", kind: "card", scene: "held", card: { heading: "The offspring comes", summary: "The lit brazier was the lure: they were calling an offspring down, and it comes. The crew strike its back and nothing happens. Outrider grabs Lumi's lantern, and it ends up out in the dark of the yard.", ruled: "Part ruled: the lure and the lantern ending in the dark are Ladi's; the strike on its back is a draft. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
   // The brief's step 8 (the shot list's 19a to 21): yard 19a to 19d, 20 and 21, locked by Ladi (29 Nov).
-  { id: "2-3b", name: "Solenne arrives", kind: "card", scene: "held", card: { heading: "Solenne arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
+  { id: "2-3b", name: "She arrives", kind: "card", scene: "held", card: { heading: "She arrives", summary: "A hooded figure walks in through the gate while the crew run out past her. She holds it off, her light up and its eye on her, and the crew hide and watch.", ruled: "Part ruled: her arriving with it and the crew hiding are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
   { id: "3", name: "Run 3, keep it off them", kind: "run", fight: 3 },
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
@@ -63,18 +63,25 @@ export const PART2: Piece[] = [
   // thread's picture is in and Ladi has seen it. No line.
   { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Three of them in a line on a causeway of wreckage, walking away from the yard: her in front, hood up, not looking back; the boy; Rook last, giving the boy a shoulder, his free hand empty at his hip. Only the shard's covered glow between them. Far behind, the brazier still burning.", ruled: "Part ruled: that they leave and the crew stay hidden is Ladi's. The picture is unlocked for a second review (Ladi, 30 Nov)." } },
   // Section 1 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
-  { id: "1-2f", name: "On the road", kind: "card", card: { heading: "On the road", summary: "Rook: \"The lift. Do you know it?\" Solenne: \"I know where it is. I'm not taking you to it.\" Rook: \"Where are you going?\" Solenne: \"The boy goes home to the city.\" He follows, for the lift, and because he has no idea where he is, the crew are gone, and the city has people and light.", ruled: "Part ruled: why he follows is Ladi's. The lines are a draft Ladi approved (\"This will work\"); not voiced yet." } },
+  { id: "1-2f", name: "On the road", kind: "card", card: { heading: "On the road", summary: "He follows her and the boy from the yard, and nothing is said: for the lift, and because he has no idea where he is, the crew are gone, and the city has people and light.", ruled: "Why he follows is Ladi's. The four lift lines that were here moved to the day walk between runs 5 and 6 (Ladi, 2 Dec, by the story thread). Her name is not on this card: nobody says it until camp 2." } },
   // Run 5 (server/wayside.ts): the gameplay thread's part2-runs5-9-build-brief.md (1 Dec) on the maps thread's wayside fire. Every number is a placeholder dial (?p2=, and the debug menu).
   { id: "5", name: "Run 5, the first wayside fire", kind: "run", wayside: 5 },
   // Section 2 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "5e", name: "Camp 1", kind: "card", card: { heading: "Camp 1", summary: "Over the food Rook says the first three lines of the creed alone and leaves \"No light goes out alone.\" unsaid. Solenne turns and looks at the fire for the first time, and says nothing. The boy looks from one to the other.", ruled: "A draft Ladi approved (\"Your plan works\"). No pictures yet." } },
   // Run 6 (server/wayside.ts): the gameplay thread's brief (1 Dec) on the maps thread's culvert, the fight's offspring. Every number is a placeholder dial (?p2=, and the debug menu).
+  // The day walk between runs 5 and 6 (Ladi's yes, 3 Dec): four stretches with a cut between them.
+  { id: "dw1", name: "The day walk: morning", kind: "walk", daywalk: 1 },
+  { id: "dw2", name: "The day walk: the rise", kind: "walk", daywalk: 2 },
+  { id: "dw3", name: "The day walk: the hamlet", kind: "walk", daywalk: 3 },
+  { id: "dw4", name: "The day walk: dusk", kind: "walk", daywalk: 4 },
   { id: "6", name: "Run 6, the second wayside fire", kind: "run", wayside: 6 },
   // Section 3 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "6e", name: "Camp 2", kind: "card", card: { heading: "Camp 2", summary: "Fen tries the creed: \"The sun gave light, and the light owes us. The bright were born to carry it. The rest carry the bright ones about when they're tired. What the dark asks for, we give with our hands open, so it can see we've got nothing.\" He stops where Rook stopped and waits; nobody finishes it. Rook thinks: \"Lumi would have corrected every word.\" Fen: \"I'm Fen, by the way, in case you were wondering, which you weren't, I can tell.\" Solenne is silent, one step nearer the fire.", ruled: "A draft Ladi approved (\"The draft looks alright\"). No pictures yet; not voiced yet." } },
   // Section 4 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "c1", name: "The wreck city", kind: "card", card: { heading: "The wreck city", summary: "The first wide sight of the city. The Fixer meets all three: \"You got out, then.\" He counts coin into Solenne's hand; she weighs it and puts it away without counting. Down the street a door opens; Fen's mother; Fen runs to her and does not look back. Rook looks at Solenne; she meets it. The Fixer turns to Rook with a small job for tonight. Rook does not try the gate.", ruled: "Part ruled: what is on screen, the coin being seen, and that he does not try the gate are Ladi's; the staging is a draft. No pictures yet." } },
   // Run 7 (server/city.ts): the gameplay thread's part2-runs5-9-gameplay-v3.md (1 Dec) on the maps thread's wreck city. Every number is a placeholder dial (?p2=, and the debug menu).
+  // The hand-over on the city's board (the card above is passed over while it is on).
+  { id: "c1m", name: "The wreck city: the hand-over", kind: "walk", arrival: true },
   { id: "7", name: "Run 7, the Fixer's job", kind: "run", city: 7 },
   // Section 5 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "7e", name: "The gate", kind: "card", card: { heading: "The gate", summary: "Hands inside the order's small gate take the crates, and it shuts with Rook outside. At the Fixer's door, coin into Rook's palm, his first since the drop. Rook: \"Could a man get through that gate, the way your crates did?\" The Fixer: \"The gate opens for what the order has sent for, Rook, and it sent for my crates. If it ever sends for a man, I expect I would hear of it before he did.\" Rook looks past him at the lift's lit column.", ruled: "Part ruled: the reason, and the Fixer's last line (\"keep it\"), are Ladi's; the other lines are drafts. No pictures yet." } },
@@ -247,13 +254,18 @@ export const HELD2: Record<string, Held> = {
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [
+    // With her entrance on the board (RUN2.end.yard.gate.on) the ending runs straight into run 3 with everyone where the map left
+    // them, so yard 20 (her light up at the wall, no boy) would contradict it: none left, and the page goes straight on.
+    get pictures() {
+      return RUN2.end.scene && !RUN2.end.cage && RUN2.end.yard.gate.on ? [] : this.stills;
+    },
+    stills: [
       // Yard 20 only, her light holding its eye (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). Her walk in and the crew hiding go onto the map.
       // A living still (Ladi, round 2): the cutscene thread's rays layer (yard-20-v6-rays-layer.png, 1 Dec) over yard 20 v5, centred on
       // her palm at (276, 656) of 1024, pulsing 0.7 to 1 and turning about 2 degrees each way on a 3 s loop, as that thread set out.
       { slot: "part2-yard-20-v1", hold: 3.5, live: { layer: "part2-yard-20-rays-v6", at: [276 / 1024, 656 / 1024], sec: 3, low: 0.7, deg: 2 } },
     ],
-  },
+  } as Held & { stills: Held["pictures"] },
   "2-3": {
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.7,
@@ -268,7 +280,7 @@ export const HELD2: Record<string, Held> = {
     stills: [
       // Yard 15, 17 and 18 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"). D6 (run 2 already ends on the cheer), yard 14 and 16 go to the map;
       // den E2 is retired.
-      { slot: "part2-yard-15-v1", hold: 3 },
+      { slot: "part2-yard-15-v4", hold: 3 },
       { slot: "part2-yard-17-v1", hold: 2.5 },
       { slot: "part2-yard-18-v2", hold: 3.5 },
     ],

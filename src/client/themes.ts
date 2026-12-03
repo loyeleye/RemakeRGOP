@@ -63,6 +63,9 @@ const DAY_SKY = { zenith: "#1a5cc7", sky: "#5c9eeb", haze: "#a8c9f2", below: "#4
 // The north verge (far side from the camera) runs from a = PI to 2 PI.
 const NORTH = -Math.PI / 2;
 
+/** The crew's yard after dark: the sky, fog and cloud of the camp, run 2 and the fight (runs 3 and 4). */
+const YARD_NIGHT = { sky: { zenith: "#0d1222", sky: "#1b2236", haze: "#3a3440", below: "#141a28", stars: 0.6 }, fog: "#1c2030", clouds: "#3a4256" };
+
 export const THEMES: Record<string, Theme> = {
   "moss-hollow": {
     name: "Grove",
@@ -153,7 +156,9 @@ export const THEMES: Record<string, Theme> = {
   // The crew's yard (Part 2, runs 3 and 4, the offspring fight): the low one's dusk, on the maps thread's packed earth (4 tiles to a repeat).
   get "solenne-yard"() {
     const base = THEMES["low-one"]!;
-    return { ...base, name: "The crew's yard", floor: "crew-yard", floorTiles: 4, grass: "#5f6b4c", exposure: 0.9, hemi: ["#c4c0cc", "#6e5a44", 0.95] as [string, string, number], particles: null, dressed: true, decorate() {} };
+    // The same night sky as run 2 before it (YARD_NIGHT): run 3 opened on the low one's pale dusk after run 2's long night (the gameplay
+    // thread's recording, 2 Dec). The ground's own light is left as it was tuned for the fight.
+    return { ...base, name: "The crew's yard", floor: "crew-yard", floorTiles: 4, grass: "#5f6b4c", exposure: 0.9, hemi: ["#c4c0cc", "#6e5a44", 0.95] as [string, string, number], sky: { ...base.sky, ...YARD_NIGHT.sky }, fog: YARD_NIGHT.fog, clouds: YARD_NIGHT.clouds, particles: null, dressed: true, decorate() {} };
   },
   // The crew's camp, warm (Part 2, the camp walk): the same yard after dark, lit by its own lamps and the cooking fire
   // (camp-dress.ts lights them); the sky and the ground's own light low, so the lamps make the pool of light.
@@ -161,8 +166,8 @@ export const THEMES: Record<string, Theme> = {
     const base = THEMES["solenne-yard"]!;
     return {
       ...base, name: "The crew's camp",
-      sky: { ...base.sky, zenith: "#0d1222", sky: "#1b2236", haze: "#3a3440", below: "#141a28", stars: 0.6 },
-      fog: "#1c2030", clouds: "#3a4256", hemi: ["#6a6c88", "#3a2a1c", 0.5] as [string, string, number], sun: ["#9aa8d8", 0.35] as [string, number], exposure: 1.05,
+      sky: { ...base.sky, ...YARD_NIGHT.sky },
+      fog: YARD_NIGHT.fog, clouds: YARD_NIGHT.clouds, hemi: ["#6a6c88", "#3a2a1c", 0.5] as [string, string, number], sun: ["#9aa8d8", 0.35] as [string, number], exposure: 1.05,
     };
   },
   // The wreck (Part 2, run 1): old ship planks under a cold blue-grey cloud; run 1 takes the light down to the dark (wreck-dress.ts).
@@ -189,6 +194,20 @@ export const THEMES: Record<string, Theme> = {
       // Low broken walls and rubble, not standing stones (the maps thread's wall stubs, rubble and milestone are not modelled yet).
       wall: "rampart" as const,
     };
+  },
+  // The day walk between runs 5 and 6: the wayside's earth under a cloud lid, morning to dusk (stand-in lighting until the maps thread's).
+  get "daywalk-1"() {
+    const base = THEMES["tidepool-steps"]!;
+    return { ...base, name: "The road by day", floor: "kite-fell", grass: "#8f8672", soil: "#8c8474", rock: "#7c766c", sky: { ...base.sky, zenith: "#8a93a0", sky: "#b4bac0", haze: "#d8d6cc", below: "#8a8c90" }, fog: "#c4c4bc", clouds: "#e4e2da", hemi: ["#eef0f0", "#8a8272", 1.0] as [string, string, number], sun: ["#fff4e0", 1.7] as [string, number], exposure: 0.9, particles: null, dressed: true, decorate() {} };
+  },
+  get "daywalk-2"() {
+    return { ...THEMES["daywalk-1"]!, sun: ["#fffaf0", 2.0] as [string, number], exposure: 0.95 };
+  },
+  get "daywalk-3"() {
+    return { ...THEMES["daywalk-1"]!, hemi: ["#f0e6d8", "#8a7e6a", 0.95] as [string, string, number], sun: ["#ffe2b8", 1.7] as [string, number] };
+  },
+  get "daywalk-4"() {
+    return { ...THEMES["daywalk-1"]!, name: "The road at dusk", sky: { ...THEMES["daywalk-1"]!.sky, zenith: "#2a3358", sky: "#6c6488", haze: "#e0a070", below: "#3a3450" }, fog: "#8a7080", clouds: "#d8a888", hemi: ["#e8c8b0", "#5a4a3a", 0.7] as [string, string, number], sun: ["#ffb070", 1.1] as [string, number], exposure: 0.8 };
   },
   // The culvert (Part 2, run 6): the same road's earth and the next day's late light; its embankment, wall and blocks as low walls.
   get culvert() {

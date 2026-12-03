@@ -4,6 +4,7 @@
 // The room pauses while they show and goes on when the client says they are done, or after `panelTicks` at most.
 // The cutscene thread draws the frames (story/<slot>.webp); until each is in, a card says what it shows.
 
+import { DAYWALK } from "./daywalk.js";
 import { TICK_MS } from "./game.js";
 import { RUN1 } from "./run1.js";
 import { RUN2_YARD } from "./run2-scene.js";
@@ -17,24 +18,62 @@ export interface Panel {
   ph: string;
   /** A line over it: its caption, and its voice where it has one. Only lines Ladi has ruled, or a draft with `draft` set (its mark shows). */
   line?: { who: string; text: string; draft?: true };
+  /** A living still: a light layer (story/<layer>.webp, the picture's own size) that pulses and turns a few degrees about `at` (a fraction of the picture), once every `sec`. */
+  live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number };
 }
 export interface PanelSet {
   fade: number;
   /** Square pictures: the band is a square in the middle instead of a strip across. */
   square?: boolean;
+  /** Wide pictures shown whole: the band takes the picture's own 3:1 shape instead of cropping it to a thin strip. */
+  whole?: boolean;
   panels: Panel[];
 }
 
 export const PANELS = {
-  /** Run 4, as round 1's hold starts: her throw, the shard in the air, his fist closing on it. Her line ruled by Ladi. */
+  /**
+   * The day walk between runs 5 and 6 (engine/daywalk.ts). The rise's far view has no picture yet (its card says what it shows).
+   * The sign scene's eight strips are the cutscene thread's (production/story/part2/dayw, 2 Dec), placed by the story thread's
+   * table and the gameplay thread's timing; Ladi has not judged the pictures or their places.
+   */
+  /** The arrival at the wreck city: the first wide sight of it. Not drawn yet (its card says what it shows). */
+  "city-wide": { fade: 0.3, whole: true, panels: [{ slot: "city-wide", hold: 3.2, ph: "The first wide sight of the wreck city: streets of hulls and salvage under the order's wall, and beyond the wall the lift's lit column going up into the cloud." }] },
+  "dw-rise": { fade: 0.3, whole: true, panels: [{ slot: "dw-rise", hold: 3.2, ph: "From the rise: far off, a thread of light going straight up into the cloud, a walled smudge at its foot. Much nearer, alone in the wreck land, a tower with a great fire on its top in broad daylight, and dark shapes lying still about its foot." }] },
+  "dw-sign": {
+    fade: 0.25,
+    whole: true,
+    panels: [
+      { slot: "dw-sign-boots", hold: 1.6, ph: "His boots on the path, frost on the leather; one long arm of shadow lies up to the toe cap." },
+      { slot: "dw-sign-path", hold: 4, ph: "The board on its leaning post. Beyond it the path runs into the dark between two wrecks, and shapes stand there, one no taller than a child.", line: { who: "The sign", text: DAYWALK.sign.words } },
+    ],
+  },
+  "dw-sign-boy": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-boy", hold: 1.6, ph: "The boy's face under his hood, out of breath, looking up at Rook." }] },
+  "dw-sign-stepback": { fade: 0.25, whole: true, panels: [{ slot: "dw-sign-stepback", hold: 2.5, ph: "Seen from among the shapes: they lean away, arms up. Small between them, Rook and the boy at the sign, and her walking up behind." }] },
+  "dw-sign-l1": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-herboy", hold: 4.4, ph: "Her hood in profile, tilted down toward the boy.", line: DAYWALK.sign.lines[0]! }] },
+  "dw-sign-l23": {
+    fade: 0.2,
+    whole: true,
+    panels: [
+      { slot: "dw-sign-small", hold: 3.2, ph: "The child-height shape between two tall ones.", line: DAYWALK.sign.lines[1]! },
+      { slot: "dw-sign-small", hold: 4.2, ph: "The child-height shape between two tall ones.", line: DAYWALK.sign.lines[2]! },
+    ],
+  },
+  "dw-sign-l6": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-face", hold: 3.9, ph: "Rook's face, lit low from one side, eyes down the path.", line: DAYWALK.sign.lines[5]! }] },
+  "dw-sign-l7": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-back", hold: 4.6, ph: "Her cloak from behind, already walking up the path; the boy half turned toward Rook.", line: DAYWALK.sign.lines[6]! }] },
+  "dw-sign-hold": { fade: 0.2, whole: true, panels: [{ slot: "dw-sign-face", hold: 2, ph: "Rook's face. He does not answer." }] },
+  /**
+   * Run 4, as round 1's hold starts (Ladi, 2 Dec, 4:33 PM PT: "Keep original Handoff (The shard, thrown) and Throw 3 as comic strips in
+   * the middle of the action as well as showing the toss on the map. Then have Solenne explain it."). The Handoff square first; then
+   * the toss on the map; then his fist closing, with no line; then her lines over the map (OFFSPRING.shard.toss).
+   */
+  "shard-handoff": {
+    fade: 0.2,
+    square: true,
+    panels: [{ slot: "p2-handoff-v3", hold: 1.4, ph: "The shard, thrown." }],
+  },
   "shard-throw": {
     fade: 0.2,
-    panels: [
-      { slot: "p2-panel-throw-1", hold: 1.2, ph: "Solenne throws him the shard." },
-      { slot: "p2-panel-throw-2", hold: 1.2, ph: "The shard in the air between them." },
-      // Held for her line (2.5 s spoken).
-      { slot: "p2-panel-throw-3", hold: 2.8, ph: "His fist closes on it.", line: { who: "Solenne", text: "Run with that and I'll know where you are." } },
-    ],
+    panels: [{ slot: "p2-panel-throw-3", hold: 1.2, ph: "His fist closes on it." }],
   },
   /**
    * Run 6, the first round only, after she has turned to the exit, gloved and taken Fen: her gloved hand on his
@@ -76,7 +115,7 @@ export const PANELS = {
     square: true,
     panels: [
       {
-        slot: "part2-yard-15-v1",
+        slot: "part2-yard-15-v4",
         get hold() {
           return RUN2_YARD.stills.over;
         },
@@ -132,7 +171,8 @@ export const PANELS = {
         },
         ph: "From behind her: she stands outside the gate, hood up; the cook and the lamp hand come through and see her.",
         get line() {
-          return { ...RUN2_YARD.gate.line, draft: true as const };
+          // Cut for The walk (the story thread, 2 Dec): from Rook's "No! Give that here!" to Outrider's whisper the yard thins to her footsteps.
+          return RUN2_YARD.gate.on === 1 ? undefined : { ...RUN2_YARD.gate.line, draft: true as const };
         },
       },
       {
@@ -258,21 +298,30 @@ export const PANELS = {
       },
     ],
   },
-  // The boy's hood caught on the wagon's hook (run 3's own hood-slip picture, reused as it is), in the ending after The walk.
+  // The walk's ending (the cutscene thread's draft cards for the story thread's third staging, 3 Dec; wide strips): the boy running
+  // bareheaded, his hood back on his jacket; it over him at the wagon; and the last picture before run 3, her between him and it.
+  // Her bar of light has no picture (Ladi, 3 Dec: the blast doesn't need a still): it plays on the map.
   "run2-hood": {
+    whole: true,
     get fade() {
       return RUN2_YARD.stills.fade;
     },
-    square: true,
-    panels: [
-      {
-        slot: "part2-yard-22b-v1",
-        get hold() {
-          return RUN2_YARD.gate.cardSec;
-        },
-        ph: "His hood caught on the wagon's hook.",
-      },
-    ],
+    panels: [{ slot: "p2-ending-hood", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "His hood torn back off his head; its hands on the wall." }],
+  },
+  "run2-leap": {
+    whole: true,
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    panels: [{ slot: "p2-ending-leap", get hold() { return RUN2_YARD.gate.after.cardSec; }, ph: "It looms over him at the wagon." }],
+  },
+  "run2-close": {
+    whole: true,
+    get fade() {
+      return RUN2_YARD.stills.fade;
+    },
+    // A living still (the cutscene thread, 3 Dec): her rays pulse about her palm, one 3 s loop, as Yard 20's do.
+    panels: [{ slot: "p2-ending-corner", hold: 3, ph: "She stands between the boy and it.", live: { layer: "p2-ending-corner-rays", at: [538 / 1536, 304 / 512], sec: 3, low: 0.7, deg: 2 } }],
   },
   "run2-walk": {
     get fade() {

@@ -26,7 +26,9 @@ import { Game, TICK_MS, type Command, type GameSnapshot, type Guild } from "../e
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
-import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
+import { voiced } from "../engine/voiced.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
+import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
@@ -283,10 +285,12 @@ interface V5 {
   /** Its leap (RUN6.leap): ticks in a row turning after him, the tick it goes (gathering; -1 not), and the leap under way. */
   spin: number;
   gather: number;
+  /** The leap it owes after a second tear: covering the shard does not call it off. */
+  forced: boolean;
   leap: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } | null;
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -532,6 +536,7 @@ export class WaysideRoom {
     this.closing = -1;
     this.why = null;
     this.end = null;
+    this.camp = null;
     this.it = null;
     const from = RUN6_PLACE.exitFrom;
     this.exit = from[Math.min(from.length - 1, Math.floor(this.rand() * from.length))]!;
@@ -589,7 +594,10 @@ export class WaysideRoom {
       const home = this.run !== 6 || this.walkHome();
       if (home && this.v5.home < 0) this.v5.home = g.tick;
       const from = this.run === 6 ? this.v5.home : this.end.at;
-      if ((home && (g.tick - from) * TICK_MS >= R.endSec * 1000) || g.tick - this.end.at > 80) (this.end.done = true), this.endClock();
+      const over = (home && (g.tick - from) * TICK_MS >= R.endSec * 1000) || g.tick - this.end.at > 80;
+      // The camp (CAMPS), on this board, before the run is done.
+      if (over && (!CAMPS.on || this.campStep())) (this.end.done = true), this.endClock();
+      this.flush();
       return this.broadcast();
     }
     // Her save: she has stepped in for the boy; a moment, and the fire goes.
@@ -1354,10 +1362,11 @@ export class WaysideRoom {
   /** The leap's tell: facing him for `tell` ticks, then away, landing its edge `land` short of him on dry ground (not by the hide). */
   private gather(it: It) {
     const g = this.game, v = this.v5, L = RUN6.leap, O = RUN6.offspring, me = this.rook().pos, b = g.board, hide = this.hideAt();
-    if (!this.shard) return void ((v.gather = -1), (v.spin = 0));
+    if (!this.shard && !v.forced) return void ((v.gather = -1), (v.spin = 0));
     this.turnIt(it, Math.atan2(me.y - it.y, me.x - it.x));
     if (g.tick < v.gather) return;
     v.gather = -1;
+    v.forced = false;
     v.spin = 0;
     const R = O.size / 2 + L.land, base = Math.atan2(it.y - me.y, it.x - me.x);
     for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
@@ -1383,21 +1392,32 @@ export class WaysideRoom {
     if (this.shard) v.look = RUN6.eye.ticks;
   }
 
-  /** He opened the shard (or tapped its back with it open) behind it, near its back edge: a strike, one each opening. Three, and it bolts. */
+  /** Where to strike, for the ring on its back: 0 none; 1 the shard is out and he is in reach but not behind it; 2 a strike would land now. */
+  private ring(): 0 | 1 | 2 {
+    const it = this.it, v = this.v5, K = RUN6.strike;
+    if (this.run !== 6 || !it || !this.shard || v.struck || v.bolt >= 0 || v.eye >= 0 || v.leap) return 0;
+    const me = this.rook().pos, d = Math.hypot(me.x - it.x, me.y - it.y), off = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face);
+    if (d > K.near + RUN6.offspring.size / 2) return 0;
+    return Math.abs(off) < (K.behind * Math.PI) / 180 ? 1 : 2;
+  }
+
+  /** He opened the shard (or tapped its back with it open) behind it, near its back edge: a strike, one each opening. After `strike.tears` it bolts; after every second one before that it leaps. */
   strike() {
     const it = this.it, v = this.v5, K = RUN6.strike, g = this.game;
     if (this.run !== 6 || !it || !this.shard || v.struck || v.bolt >= 0 || v.eye >= 0 || v.leap) return;
-    const me = this.rook().pos, d = Math.hypot(me.x - it.x, me.y - it.y), off = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face);
-    if (d > K.near + RUN6.offspring.size / 2 || Math.abs(off) < (K.behind * Math.PI) / 180) return;
+    if (this.ring() !== 2) return;
     v.struck = true;
     v.tears++;
     v.look = v.gaze = v.spin = 0;
     v.gather = -1;
+    v.forced = false;
     const back = RUN6.offspring.size * 0.4;
     v.torn = { tick: g.tick, x: it.x - Math.cos(it.face) * back, y: it.y - Math.sin(it.face) * back };
     it.eat = -1;
     it.after = "rook";
     if (v.tears >= K.tears) v.bolt = g.tick;
+    // Every second tear short of the last: it leaps (its tell first), shard out or not.
+    else if (RUN6.leap.on && K.leapEvery > 0 && v.tears % K.leapEvery === 0) (v.gather = g.tick + RUN6.leap.tell), (v.forced = true);
   }
 
   /** It reached the boy: Solenne steps in for him (never for Rook). The boy is kept; the fire goes. */
@@ -1510,6 +1530,58 @@ export class WaysideRoom {
     this.broadcast();
   }
 
+  // ------------------------------------------------------------------ the camp
+
+  private camp: { i: number; until: number; from: number; looks: Map<number, "fire" | "rook" | "her" | "fen" | "away">; fen: boolean; her: boolean } | null = null;
+  /** One tick of the camp after the run (CAMPS): Rook to his place by the fire, then its steps in order. True once it is over. */
+  private campStep() {
+    const g = this.game, R = this.R, c = g.board.center, steps = this.run === 5 ? CAMPS.camp1 : CAMPS.camp2;
+    const ids = { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID };
+    if (!this.camp) {
+      this.camp = { i: -1, until: -1, from: g.tick, looks: new Map(), fen: false, her: false };
+      g.command(ROOK_ID, { action: { kind: "walk", to: pt(c.x + Math.round(R.rook[0]), c.y + Math.round(R.rook[1])) } });
+    }
+    const C = this.camp, rook = this.rook();
+    if (C.i < 0) {
+      if (rook.action.kind === "walk" && g.tick - C.from < CAMPS.gather) return false;
+      (C.i = 0), (C.until = g.tick);
+    }
+    if (g.tick < C.until) return false;
+    const st = steps[C.i];
+    if (!st) return true;
+    C.i++;
+    for (const l of st.look ?? []) C.looks.set(ids[l.who], l.at);
+    if (st.name === "fen") C.fen = true;
+    if (st.name === "her") C.her = true;
+    if (st.step) {
+      // Her one step nearer the fire.
+      const sol = this.player(SOLENNE_ID), a = this.stepOn(sol.pos, pt(c.x, c.y));
+      sol.prev = sol.pos;
+      if (a && Math.max(Math.abs(a.x - c.x), Math.abs(a.y - c.y)) > 1) sol.pos = a;
+    }
+    let sec = st.wait ?? 0;
+    if (st.say) {
+      const y = st.say;
+      const has = voiced(y.who, y.text);
+      this.lines.push({ who: y.who, text: y.text, player: ids[y.who === "Rook" ? "rook" : y.who === "Fen" ? "fen" : "her"], ...(y.thought ? { thought: true as const, ...(has ? { aloud: true as const } : {}) } : {}), ...(has ? {} : { quiet: true as const }), ...(y.draft ? { draft: true as const } : {}) });
+      // A voiced line holds for its clip.
+      sec += Math.max(CAMPS.lineSec + y.text.length * CAMPS.perChar, has ? VOICE_SECONDS[`${y.who}|${y.text}`]! + CAMPS.afterClip : 0);
+    }
+    C.until = g.tick + Math.max(1, Math.ceil((sec * 1000) / TICK_MS));
+    return false;
+  }
+  /** Where each head is turned in the camp, as the view's looks. */
+  private campLooks(): { id: number; x: number; y: number }[] {
+    if (!this.camp) return [];
+    const c = this.game.board.center, at = (id: number) => this.player(id).pos;
+    return [...this.camp.looks].map(([id, to]) => {
+      if (to === "fire") return { id, x: c.x, y: c.y };
+      if (to === "away") return { id, x: at(id).x + (at(id).x - c.x) * CAMPS.away, y: at(id).y + (at(id).y - c.y) * CAMPS.away };
+      const q = at(to === "rook" ? ROOK_ID : to === "her" ? SOLENNE_ID : FEN_ID);
+      return { id, x: q.x, y: q.y };
+    });
+  }
+
   /** The debug menu's actions. "come" (run 6) brings the offspring in now; "sun" (run 6) starts her warning now. */
   debug(cmd: "restart" | "win" | "lose" | "come" | "sun") {
     this.recorder?.debug(cmd);
@@ -1616,8 +1688,10 @@ export class WaysideRoom {
       fire: this.end && this.run === 5 ? R.fire.full : run5Fire(g.scores[0]!, R),
       glow: R.glow,
       asleep: [...this.asleep],
+      ...(this.camp ? { camp: { ...(this.camp.fen ? { fen: true as const } : {}), ...(this.camp.her ? { her: true as const } : {}) } } : {}),
       looks: [
-        // Her impatience first: the view takes the first look it finds for each of them.
+        // The camp's heads first, then her impatience: the view takes the first look it finds for each of them.
+        ...this.campLooks(),
         ...this.impLooks(),
         // Run 5: the boy is at his pot, facing the fire (his glances at her and at Rook, above, come first).
         ...(this.run === 5 ? [{ id: FEN_ID, x: c.x, y: c.y }] : []),
@@ -1648,6 +1722,7 @@ export class WaysideRoom {
               ...(v.hid >= 0 ? { hide: { ...this.hideAt() } } : {}),
               tears: v.tears,
               of: RUN6.strike.tears,
+              ...(this.ring() ? { ring: this.ring() as 1 | 2 } : {}),
               ...(v.torn ? { torn: { ...v.torn } } : {}),
               ...(v.bolt >= 0 ? { bolt: v.bolt } : {}),
               ...(v.eye >= 0 ? { eye: v.eye } : {}),

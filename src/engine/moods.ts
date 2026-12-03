@@ -24,6 +24,13 @@ export const MOODS: Record<string, readonly string[]> = {
   Moth: ["neutral", "talking", "grave"],
   Garrick: ["neutral", "talking", "pleased"],
   Marit: ["neutral", "talking", "satisfied"],
+  // The crew (Part 2): the cast thread's bubble faces, drafts Ladi has not judged (2 Dec). "talking" is each one's open-mouth face; it,
+  // "grinning", "shouting" (a fierce bellow, not fear) and "scared" go only to a line a rule names. The mapping is the gameplay thread's.
+  Outrider: ["neutral", "talking", "grinning", "shouting"],
+  "The lamp hand": ["neutral", "talking", "scared"],
+  "The cook": ["neutral", "talking", "scared"],
+  "The lantern man": ["neutral", "talking", "scared"],
+  "The gate one": ["neutral", "talking", "scared"],
   /** One face for now: the cast art thread's hooded "cold" draft (24 Nov), at Ladi's ask (27 Nov 6:19 PM). */
   Solenne: ["cold"],
 };
@@ -75,6 +82,13 @@ const RULES: [who: string, match: RegExp, mood: string][] = [
   ["Maudie", /^Hold still, your collar/, "fond"],
   ["Maudie", /^Keep her close tonight/, "worried"],
   ["Garrick", /^(That's the old patch\. Good\.|That's the jar I owe her|That'll hold till spring|And this is Rosalind's girl)/, "pleased"],
+  // The crew in run 2's ending (the gameplay thread's rules, 2 Dec). Outrider's whisper and his other lines are neutral.
+  ["Outrider", /^(Who lights a fire that size|The kind that eats every light)/, "grinning"],
+  ["Outrider", /^Round the back of it, lads/, "talking"],
+  ["Outrider", /^(Harder, then, lads|You want something bright\?)/, "shouting"],
+  ["The lamp hand", /^(That's an offspring|It's had the fire)/, "scared"],
+  ["The gate one", /^I hit it\./, "scared"],
+  ["The lantern man", /^The hook's in\./, "scared"],
   ["Marit", /^(Patience\. Good\.|As agreed|Thank you, Lumi\.|For the lamplighter, then\.)/, "satisfied"],
 ];
 
@@ -85,7 +99,7 @@ const RULES: [who: string, match: RegExp, mood: string][] = [
 export const FACE_STANDIN: Record<string, string> = {};
 
 /** Speakers whose portrait files go by a shorter name than the one over their lines. */
-const FACE_NAME: Record<string, string> = { "Sefa's grandmother": "grandmother", "Sefa's grandfather": "grandfather" };
+const FACE_NAME: Record<string, string> = { "Sefa's grandmother": "grandmother", "Sefa's grandfather": "grandfather", "The lamp hand": "lamphand", "The cook": "cook", "The lantern man": "lanternman", "The gate one": "gateone" };
 
 /** The portrait file's name for a line ("lumi-smug"), or null if the speaker has none. */
 export function faceOf(who: string, text: string, mood?: string): string | null {

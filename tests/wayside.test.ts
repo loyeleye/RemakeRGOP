@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
-import { RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
+import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
 import { Run5Room, Run6Room, farSide, overWater, replayWayside, type WaysideRecording } from "../src/server/wayside.js";
 
 // The first round's wait for her line is its own test; everywhere else the round starts at once.
 const LINE_SEC = RUN5.lineSec;
 RUN5.lineSec = 0;
+// The camps after each run have their own tests; everywhere else the run is done when its ending is.
+(CAMPS as { on: number }).on = 0;
 
 function room(seed: number) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
@@ -335,7 +337,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.why).toBeNull();
   });
 
-  it("v5: opening the shard behind it while it feeds strikes its back, once each opening; three tears and it bolts back out its exit: the win, with the fire that is left", () => {
+  it("v5: opening the shard behind it while it feeds strikes its back, once each opening; five tears and it bolts, with a leap after every second back out its exit: the win, with the fire that is left", () => {
     const r = room6(8);
     toIt(r);
     if (r.state.shard) r.turnKey();
@@ -362,6 +364,13 @@ describe("Part 2, run 6, the second wayside fire", () => {
         r.onTick();
         expect([r.state.it!.x, r.state.it!.y]).toEqual([at.x, at.y]);
         r.turnKey();
+        // After every second tear it leaps, covered or not (Ladi, 2 Dec).
+        if (k % RUN6.strike.leapEvery === 0) {
+          let leapt = false;
+          for (let i = 0; i < RUN6.leap.tell + 2 && !leapt; i++) r.onTick(), (leapt = !!r.state.v5.leap);
+          expect(leapt, `a leap after tear ${k}`).toBe(true);
+          for (let i = 0; i < RUN6.leap.ticks + 2 && r.state.v5.leap; i++) r.onTick();
+        }
       }
     }
     expect(r.state.v5.bolt).toBeGreaterThan(0);
@@ -473,6 +482,31 @@ describe("Part 2, run 6, the second wayside fire", () => {
       frames.push(JSON.stringify([q.state.tries, q.state.game.tick, me.x, me.y, q.state.shard, it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null]));
     });
     expect(frames).toEqual(rec.frames.map((f) => JSON.stringify([f.round, f.tick, f.rook[0], f.rook[1], f.shard, f.it])));
+  });
+
+  it("v5: the ring on its back shows with the shard out and him in reach, and a tap behind it strikes", () => {
+    const r = room6(8);
+    toIt(r);
+    if (r.state.shard) r.turnKey();
+    const g = r.state.game, me = g.players[0]!;
+    for (const w of g.wisps) g.away.set(w.id, 1e9);
+    for (let i = 0; i < 200 && r.state.it!.eat < 0; i++) r.onTick();
+    const it = r.state.it!, ring = () => r.storyView().wayside!.v5!.ring;
+    // Opened far off: no ring, no strike.
+    me.pos = me.prev = { x: Math.round(it.x - Math.cos(it.face) * 12), y: Math.round(it.y - Math.sin(it.face) * 12) };
+    r.turnKey();
+    expect(ring()).toBeUndefined();
+    expect(r.state.v5.tears).toBe(0);
+    // In reach in front of it: the faint ring. Behind it: the tap strikes.
+    const at = (k: number) => ({ x: Math.round(it.x + Math.cos(it.face) * k), y: Math.round(it.y + Math.sin(it.face) * k) });
+    const reach = RUN6.offspring.size / 2 + 1;
+    me.pos = me.prev = at(reach);
+    expect(ring()).toBe(1);
+    me.pos = me.prev = at(-reach);
+    expect(ring()).toBe(2);
+    r.connect(() => {}).message(JSON.stringify({ t: "fight", hit: true }));
+    expect(r.state.v5.tears).toBe(1);
+    expect(ring()).toBeUndefined();
   });
 
   it("v5: banking twelve no longer wins; opening it in front of it is no strike", () => {
@@ -662,5 +696,60 @@ describe("v4: run 5's first round opens over the water, so the beats come", () =
     }
     expect(dots).toBeGreaterThanOrEqual(5);
     expect(pulls).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe("the camps on the map after runs 5 and 6", () => {
+  const camp = (run: 5 | 6, seed: number) => {
+    const said: { who: string; text: string; thought?: boolean; draft?: boolean }[] = [];
+    const r = run === 5 ? new Run5Room({ every: () => () => {} }, () => seed) : new Run6Room({ every: () => () => {} }, () => seed);
+    const c = r.connect((m) => {
+      if (m.t === "say") said.push(...m.lines);
+    });
+    c.message(JSON.stringify({ t: "hello" }));
+    for (let i = 0; i < 5; i++) r.onTick();
+    said.length = 0;
+    (CAMPS as { on: number }).on = 1;
+    r.debug("win");
+    const names: string[] = [];
+    try {
+      for (let i = 0; i < 2000 && !r.state.end?.done; i++) {
+        if (r.state.panels) c.message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
+        r.onTick();
+        const k = r.storyView().wayside?.camp;
+        const n = `${k?.fen ? "fen" : ""}${k?.her ? "+her" : ""}`;
+        if (names[names.length - 1] !== n) names.push(n);
+      }
+    } finally {
+      (CAMPS as { on: number }).on = 0;
+    }
+    return { r, said, names };
+  };
+
+  it("camp 1: Rook says three lines of the creed and leaves the fourth unsaid; nobody is named", () => {
+    const { r, said, names } = camp(5, 1);
+    expect(r.state.end?.done).toBe(true);
+    const rook = said.filter((l) => l.who === "Rook").map((l) => l.text);
+    expect(rook).toEqual(["The sun gave light, and light is owed.", "The bright were born to carry it. The rest were born to carry them.", "What the dark asks for, we give with open hands."]);
+    expect(said.some((l) => /No light goes out alone/.test(l.text))).toBe(false);
+    expect(said.some((l) => /Solenne|Fen\b/.test(l.text))).toBe(false);
+    expect(names.every((n) => n === "")).toBe(true);
+  });
+
+  it("camp 2: Fen says the creed wrong, Rook thinks of Lumi, Fen gives his own name and then hers, in that order", () => {
+    const { r, said, names } = camp(6, 1);
+    expect(r.state.end?.done).toBe(true);
+    const texts = said.map((l) => l.text);
+    const at = (re: RegExp) => texts.findIndex((t) => re.test(t));
+    expect(at(/the light owes us/)).toBeGreaterThanOrEqual(0);
+    expect(at(/Lumi would have corrected/)).toBeGreaterThan(at(/nothing\.$/));
+    expect(said[at(/Lumi would have corrected/)]!.thought).toBe(true);
+    expect(at(/I'm Fen/)).toBeGreaterThan(at(/Lumi/));
+    expect(at(/^Rook\.$/)).toBeGreaterThan(at(/I'm Fen/));
+    expect(at(/That's Solenne/)).toBeGreaterThan(at(/^Rook\.$/));
+    // Her name is in nothing before Fen's line.
+    expect(texts.slice(0, at(/That's Solenne/)).some((t) => /Solenne/.test(t))).toBe(false);
+    expect(said[at(/That's Solenne/)]!.draft).toBe(true);
+    expect(names.filter((n) => n)).toEqual(["fen", "fen+her"]);
   });
 });

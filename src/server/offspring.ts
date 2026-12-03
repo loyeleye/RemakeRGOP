@@ -290,6 +290,10 @@ export class FightRoom {
     this.bolted = null;
     this.awayUntil = -1;
     this.flung = [];
+    this.hand = null;
+    this.hintAt = 0;
+    this.toss = null;
+    this.afterHand = [];
     this.stats = { flashes: 0, hits: 0, strikes: 0, stuns: 0, drunk: 0, eaten: 0, bolts: 0, lunges: 0, downs: 0 };
     this.shard = { shown: false, glow: 0 };
     this.captions = [];
@@ -382,6 +386,8 @@ export class FightRoom {
       this.panels = null;
       this.broadcastRoom();
     }
+    // Run 4's hand-off, between its pictures.
+    if (this.hand && this.handStep()) return;
     // It feeds on the boy: the clock runs on and nothing else does, then the card.
     if (this.draining) {
       g.tick++;
@@ -935,7 +941,7 @@ export class FightRoom {
     this.stats.stuns++;
     this.her.flash = { kind: this.cycle === 1 ? "flare" : "blast", tick };
     // Run 4, round 1's hold: the shard she throws him, in panels, before her first order (the gameplay thread, 1 Dec).
-    if (this.run === 4 && this.cycle === 1) this.panels = { id: "shard-throw", n: ++this.panelsN, ticks: 0 };
+    if (this.run === 4 && this.cycle === 1) (this.panels = { id: "shard-handoff", n: ++this.panelsN, ticks: 0 }), (this.hand = { step: 0, until: 0 });
     it.held = true;
     it.eat = 0;
     // Where her flare drew it (OFFSPRING.cycles); at the very start of run 4, already there. Not in the kill.
@@ -1236,13 +1242,52 @@ export class FightRoom {
   }
 
   /** Solenne's order for a teaching step, once a run, and never on a retry. */
+  /**
+   * Run 4's hand-off (OFFSPRING.shard.toss), once the Handoff picture has closed: the shard goes from her to him on the map; as it
+   * lands, his fist closing; then her lines over the map. True while a picture has just gone up and the room should wait.
+   */
+  private hand: { step: number; until: number } | null = null;
+  private toss: NonNullable<Fight["toss"]> | null = null;
+  private afterHand: StoryLine[] = [];
+  /** No hint bubble before this tick (run 4's hand-off: her lines first, then the hint). */
+  private hintAt = 0;
+  private handStep() {
+    const H = this.hand!, T = OFFSPRING.shard.toss, tick = this.game.tick;
+    if (H.step === 0) {
+      this.toss = { from: this.spot(SOL_ID), to: this.spot(YOU), t0: tick, ticks: T.ticks, up: T.up };
+      (H.step = 1), (H.until = tick + T.ticks);
+    } else if (H.step === 1 && tick >= H.until) {
+      this.toss = null;
+      this.panels = { id: "shard-throw", n: ++this.panelsN, ticks: 0 };
+      H.step = 2;
+      // With a tick, as the page looks for a new picture on each tick.
+      this.broadcastTick();
+      // A page that has already seen it answers at once, and the tick goes on.
+      return !!this.panels;
+    } else if (H.step >= 2 && tick >= H.until) {
+      // One at a time, each given the time it takes to read or hear.
+      const i = H.step - 2, text = T.say[i];
+      if (text === undefined) {
+        // Her first order is said now, and its hint waits until that has been read.
+        this.hintAt = tick + this.afterHand.reduce((n, l) => n + Math.ceil(((T.lineSec + l.text.length * T.perChar) * 1000) / TICK_MS), 0);
+        return void ((this.hand = null), this.lines.push(...this.afterHand.splice(0))), false;
+      }
+      this.lines.push({ who: SOLENNE, text, player: SOL_ID, ...(i < T.drafts ? { draft: true as const } : {}), ...(voiced(SOLENNE, text) && i >= T.drafts ? {} : { quiet: true }) });
+      (H.step += 1), (H.until = tick + Math.ceil(((T.lineSec + text.length * T.perChar) * 1000) / TICK_MS));
+    }
+    return false;
+  }
+
   private say(key: keyof typeof OFFSPRING.teach.say | keyof typeof OFFSPRING.teach.huntSay) {
     if (this.teach.retry || this.teach.said.has(key)) return;
     this.teach.said.add(key);
     const T = OFFSPRING.teach, hunt = OFFSPRING.hunt.on && this.run === 4 && key in T.huntSay;
     // Over her, as her other lines are; text only, no voice yet.
     const text = hunt ? T.huntSay[key as keyof typeof T.huntSay] : T.say[key as keyof typeof T.say];
-    this.lines.push({ who: SOLENNE, text, player: SOL_ID, ...(voiced(SOLENNE, text) ? {} : { quiet: true }) });
+    const line = { who: SOLENNE, text, player: SOL_ID, ...(voiced(SOLENNE, text) ? {} : { quiet: true }) };
+    // During run 4's hand-off her teaching waits for her three lines about the shard.
+    if (this.hand) this.afterHand.push(line);
+    else this.lines.push(line);
   }
 
   /** Run 4's teaching: which step's hint is up, and its caption the first time. */
@@ -1549,8 +1594,9 @@ export class FightRoom {
       // Away after its jump: untouchable for `left` of `of` ticks, and her charge waits as long.
       ...(safe ? { safe: { left: this.awayUntil - g.tick, of: O.hunt.boltTicks + O.hunt.away, ...(g.tick - this.wardAt <= 1 ? { ward: this.wardAt } : {}) } } : {}),
       ...(this.run === 4 && O.hunt.on && O.hunt.block && this.onFire() ? { shut: true } : {}),
+      ...(this.toss ? { toss: this.toss } : {}),
       ...(this.flung.length ? { flung: this.flung.filter((q) => g.tick - q.tick <= 2) } : {}),
-      ...(this.run === 4 ? { teach: { ...(this.teach.hint && !this.after ? { hint: this.teach.hint } : {}), ...(this.teach.retry ? { retry: true } : {}), ...(this.standAt() ? { stand: this.standAt()! } : {}) } } : {}),
+      ...(this.run === 4 ? { teach: { ...(this.teach.hint && !this.after && (this.teach.retry || (!this.hand && this.game.tick >= this.hintAt)) ? { hint: this.teach.hint } : {}), ...(this.teach.retry ? { retry: true } : {}), ...(this.standAt() ? { stand: this.standAt()! } : {}) } } : {}),
     };
   }
 
@@ -1610,7 +1656,7 @@ export class FightRoom {
     const strip: NonNullable<StoryView["opt"]>["strip"] = [
       { label: this.run === 3 ? "Its light" : "Its light / the brazier", n: f.it.inside, of: f.wisps, tone: "us", tug: this.run === 3 ? { mine: f.it.inside, loose: 0, bank: 0 } : { mine: f.it.inside, loose, bank: f.banked, fen: f.fen.light } },
     ];
-    if (f.her.doing !== "rest") strip.push({ label: f.her.doing === "hold" ? "Her hold" : f.safe ? "Solenne: waiting" : "Solenne: winding up", n: 0, of: 0, tone: "her", bar: f.her.of ? Math.max(0, f.her.left / f.her.of) : 0, steady: true });
+    if (f.her.doing !== "rest") strip.push({ label: f.her.doing === "hold" ? "Her hold" : f.safe ? "Her light: waiting" : "Her light: winding up", n: 0, of: 0, tone: "her", bar: f.her.of ? Math.max(0, f.her.left / f.her.of) : 0, steady: true });
     // Her one save: lit until it is spent (the gameplay thread's draft of the save, 27 Nov).
     if (this.run === 4) strip.push({ label: f.catches ? "Her save: spent" : "Her save", n: f.catches ? 0 : 1, of: 1, tone: "her" });
     if (f.shard) strip.push({ label: f.shard.shown ? "Shard: uncovered" : f.shard.glow > 0 ? "Shard: dimming" : "Shard: hidden", n: 0, of: 0, tone: "chalk", bar: f.shard.glow / f.shard.of, steady: true });
