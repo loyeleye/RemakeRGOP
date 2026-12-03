@@ -400,6 +400,9 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #gap-scene.morning.out .pic, #gap-scene.morning.out .creed { opacity: 0; }
 /* The dream (before run 1): 4:3 pictures, and the white the last one fades into. */
 #gap-scene.four3 .pic { width: min(100vw, calc(100vh * 4 / 3)); aspect-ratio: 4 / 3; }
+#gap-scene.full .pic { width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; }
+#gap-scene .pic .what { position: absolute; left: 50%; top: 50%; width: min(34em, 84%); transform: translate(-50%, -50%); margin: 0; font-size: 15px; line-height: 1.5; color: #ffffffb0; text-align: center; }
+#gap-scene .pic.real .what, #gap-scene .pic.wait .what { display: none; }
 #gap-scene .white { position: absolute; inset: 0; background: #fffaf0; opacity: 0; transition: opacity 1.5s ease-in; z-index: 1; pointer-events: none; }
 #gap-scene .white.on { opacity: 1; }
 #gap-scene .tags, #gap-scene .out, #gap-scene .creed { z-index: 2; }

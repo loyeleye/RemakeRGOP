@@ -58,10 +58,9 @@ export const PART2: Piece[] = [
   { id: "4", name: "Run 4, the first kill", kind: "run", fight: 4 },
   // After the fight and the fist (the brief's steps 12 and 13; the shot list's 26 to 39), in held pictures: play ends at the kill (OFFSPRING.after.on 0, the gameplay thread's pick, 30 Nov). Her lines and his are FINAL. No music, and nothing under the fist.
   { id: "4e", name: "After the fight", kind: "card", scene: "held", card: { heading: "After the fight", summary: "He goes toward the dark for the lantern. She takes him by the collar and puts him on the ground, and they speak. Two more offspring show far off. \"Move. I'm not saying it again.\" His hand goes to his empty hip and closes into a fist; he looks at the boy; the fist stays shut, and he follows.", ruled: "Ruled: the collar, the lines and their order, the two far off, the fist with no line are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov)." } },
-  // The road (story/part2-yard-brief.md step 14, "They leave", and its 30 Nov note): the yard's last picture and the first of the
-  // walk to the city, moved here from before the second night (the story thread, 30 Nov). A words card until the cutscene
-  // thread's picture is in and Ladi has seen it. No line.
-  { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Three of them in a line on a causeway of wreckage, walking away from the yard: her in front, hood up, not looking back; the boy; Rook last, giving the boy a shoulder, his free hand empty at his hip. Only the shard's covered glow between them. Far behind, the brazier still burning.", ruled: "Part ruled: that they leave and the crew stay hidden is Ladi's. The picture is unlocked for a second review (Ladi, 30 Nov)." } },
+  // The road from the yard to run 5 (the story thread's docs/lanternfall/part2-road-to-the-city.md; Ladi, 3 Dec): four full-screen
+  // stills with no words, a night and a day going by (HELD2 below). The card is what shows if the stills are ever taken out.
+  { id: "1-2d", name: "The road", kind: "card", scene: "held", card: { heading: "The road", summary: "Four pictures and no words. Night: three figures leave the yard in a line, and only the boy looks back. Grey dawn: they pass through an old camp in the wreck field, taken long ago. Midday: on a bank between black water Rook looks back, and far off a black funnel joins the cloud to the ground. Late afternoon: at a milestone the boy puts a finger on a worn metal plate.", ruled: "Ladi asked for stills of the road here and said yes to drawing these four (3 Dec). The pictures are the cutscene thread's and Ladi has not judged them." } },
   // Section 1 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
   { id: "1-2f", name: "On the road", kind: "card", card: { heading: "On the road", summary: "He follows her and the boy from the yard, and nothing is said: for the lift, and because he has no idea where he is, the crew are gone, and the city has people and light.", ruled: "Why he follows is Ladi's. The four lift lines that were here moved to the day walk between runs 5 and 6 (Ladi, 2 Dec, by the story thread). Her name is not on this card: nobody says it until camp 2." } },
   // Run 5 (server/wayside.ts): the gameplay thread's part2-runs5-9-build-brief.md (1 Dec) on the maps thread's wayside fire. Every number is a placeholder dial (?p2=, and the debug menu).
@@ -285,15 +284,23 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-18-v2", hold: 3.5 },
     ],
   } as Held & { stills: Held["pictures"] },
-  // The road (story/part2-yard-brief.md step 14 and its 30 Nov note): one picture, marked good by Ladi (30 Nov, the cutscene
-  // thread's part2-yard-road-v1). No line, no music.
+  // The road from the yard to run 5's waystation (the story thread's docs/lanternfall/part2-road-to-the-city.md on main;
+  // Ladi's idea, 3 Dec 12:19 AM, and "Yes draw the stills", 1:51 AM): four full-screen stills, a night and a day going by,
+  // no words. They take the place of the one road picture (part2-yard-road-v1). The pictures are the cutscene thread's and
+  // Ladi has judged none of them: each shows in words until it is in, and the scene keeps its draft mark.
   "1-2d": {
-    tag: "Picture unlocked for a second review (Ladi, 30 Nov)",
-    fade: 0.9,
+    tag: "Four road stills, not yet judged by Ladi",
+    shape: "full",
+    fade: 1.2,
     lead: 0,
     line: 3,
     gap: 0.4,
-    pictures: [{ slot: "part2-yard-road-v1", hold: 5 }],
+    pictures: [
+      { slot: "part2-road-s1", hold: 4.5, ph: "Night. Three small figures on open ground, walking away in a line: her, the boy close behind her, Rook well back. Far behind them the yard is a dull red spot, and two huge shapes are closing on it from either side. Only the boy is looking back." },
+      { slot: "part2-road-s2", hold: 5, ph: "Grey dawn. The same three threading between hulks far bigger than they are, straight through an old camp taken long ago: a fire ring with grass grown through it, a cart on its side, bedrolls, boots, a coat lying flat with its sleeves out. She does not turn her head. The boy watches her heels. Rook has slowed, looking down at the coat." },
+      { slot: "part2-road-s3", hold: 5, ph: "Midday. A bank with black water on both sides. Rook has stopped and turned to look back the way they came. Far off behind them, past a smear of grey smoke, a black funnel stands from the cloud lid down to the ground, small in the frame." },
+      { slot: "part2-road-s4", hold: 5, ph: "Late afternoon. A stone milestone by the road, a worn metal plate set into it: a line with notches, a mark at the far end. Rook has stopped in front of it. The boy stands beside him with one finger on a notch near the near end. She is already walking past." },
+    ],
   },
   "1-2c": {
     // story/part2-music-notes.md, as the gameplay thread set it out (30 Nov): the squeezebox goes down over the first picture, then silence and the gate bar.

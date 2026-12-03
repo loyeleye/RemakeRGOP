@@ -3050,6 +3050,10 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
   el.innerHTML = `<div class="tags"><span class="nb">Draft</span><span>${esc(H.tag)}</span></div><p class="creed" aria-live="polite"></p><button class="ghost small out" aria-label="Leave">✕</button>`;
   // An empty slot is a black frame (Part 2's wake, until its first pictures are locked).
   const pics = H.pictures.map((m) => (m.slot ? storyCard(m.slot, "pic") : Object.assign(document.createElement("div"), { className: "card pic black" })));
+  // A picture not drawn yet says in words what it will show.
+  H.pictures.forEach((m, i) => {
+    if (m.ph) pics[i]!.appendChild(Object.assign(document.createElement("p"), { className: "what", textContent: m.ph }));
+  });
   // A living still: a light layer over the picture, screen-blended, its opacity pulsing and turning a little about its centre.
   H.pictures.forEach((m, i) => {
     if (!m.live) return;
