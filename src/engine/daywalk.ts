@@ -5,7 +5,7 @@
 //
 // The boards are the maps thread's four stretches (daywalk-boards.ts, 3 Dec): every spot below is theirs, turned into
 // board tiles. The ground is flat here: their heights (the road's climb to the rise, the path's fall) are not built yet.
-// Every line marked `draft` is the story thread's draft, unjudged by Ladi, and shows its draft mark.
+// Every line marked `draft` is the story thread's draft, unjudged by Ladi, and shows its draft mark (the sign scene's seven are locked).
 
 import { WALK_BOARDS } from "./daywalk-boards.js";
 
@@ -111,17 +111,18 @@ export const DAYWALK = {
   },
   sign: {
     words: "PATH AHEAD HAS NO LAMPS. BEWARE OF NIGHTSHADES.",
+    // All seven are locked: Rook's as noted, hers by Ladi after playing it (3 Dec, 6:37 AM).
     lines: [
       { who: "Solenne", text: "If you want to get killed on your own, Salvage, that's your problem." },
       // Ladi's wording (3 Dec, 6:29 AM): he has a daughter of nine and would not talk round the boy.
       { who: "Rook", text: "One of them looks like a child." },
-      { who: "Solenne", text: "Every one of them was a person until the light was taken out.", draft: true },
+      { who: "Solenne", text: "Every one of them was a person until the light was taken out." },
       // Agreed by Ladi (3 Dec, 6:33 AM).
       { who: "Rook", text: "I go cold when one of their shadows touches me." },
-      { who: "Solenne", text: "It is feeling for a way in, and you have no light to keep it out.", draft: true },
+      { who: "Solenne", text: "It is feeling for a way in, and you have no light to keep it out." },
       // The story thread's line, agreed by Ladi (3 Dec, 6:36 AM).
       { who: "Rook", text: "I thought I was only clearing the dark." },
-      { who: "Solenne", text: "You put out what was left of them. They were already dead, Salvage.", draft: true },
+      { who: "Solenne", text: "You put out what was left of them. They were already dead, Salvage." },
     ] as WalkLine[],
   },
 };
