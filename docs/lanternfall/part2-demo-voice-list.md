@@ -165,8 +165,25 @@ here, we both die...", "It goes for the brightest thing...", "It is on us. Draw 
 ## 10. Between runs 3 and 4: the shard throw (her first words to him)
 | Scene | Speaker | Line | Status | Delivery |
 |---|---|---|---|---|
-| Shard throw | Solenne | "Keep that covered until you are behind it." | DRAFT | Dry, an instruction to a tool |
+| Shard throw | Solenne | "That is a piece of my light. Uncovered, it lets you pull, and it brings that thing straight to you." | DRAFT, new 2 Dec 4:40 PM | Flat, exact, mid-fight; a fact about a tool, not a warning to him |
+| Shard throw | Solenne | "Keep it covered until you are behind it." | DRAFT ("that" became "it" to follow the new line) | Dry, an instruction to a tool |
 | Shard throw | Solenne | "Run with that and I'll know where you are." | DRAFT for this spot (the bible's line) | Same; no warmth, no threat |
+
+**2 Dec, 4:33 PM, Ladi in the cutscene thread:** "My suggestion for the handoff: Keep original Handoff (The shard,
+thrown) and Throw 3 as comic strips in the middle of the action as well as showing the toss on the map. Then have
+Solenne explain it." So the order is: the Handoff strip, the toss on the map, the Throw 3 strip, then her three
+lines above, then run 4's "It cannot see you. Go round it and strike its back." [FINAL].
+What the new first line must teach, from the gameplay rules: covered, he is dark and cannot pull; uncovered, he
+can pull and the offspring goes for the shard from anywhere.
+Checks on the new line [D]: four wordings. The cold bible check put this one closest to her real lines (a flat
+statement, then the consequence) and found no hint of her running out. One blind reader ranked it second, behind
+"That is my light. While it is covered, that thing cannot see you. While it is not, you can pull.", which says
+the safe state outright but which the bible check called decorated; the next line and run 4's first line say the
+safe state anyway. A wording with "it lets that thing see you" was dropped as wrong: the thing goes for the shard,
+it still cannot see him. The blind reader found three lines long for the middle of a fight. If it plays long, the
+first to go is "Keep it covered until you are behind it.", since run 4's first line covers the same ground. The
+last line stays: the reader took it as "a threat or a claim of ownership", which is what it is for.
+One round, no second read.
 
 ## 11. Run 4, the hunt (each once, the first time)
 | Scene | Speaker | Line | Status | Delivery |
