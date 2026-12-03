@@ -1481,7 +1481,8 @@ function runTuneTick(st: StoryView) {
  * dry wood creak now and then as he passes a wreck.
  */
 export const DAYWALK_SOUND = {
-  steps: { 1: { gain: 0.07, freq: 900 }, 2: { gain: 0.05, freq: 800 }, 3: { gain: 0.035, freq: 1100 } } as Record<number, { gain: number; freq: number }>,
+  // Doubled on the gameplay thread's measurement (3 Dec: the steps and wind sat about 30 dB under the music); still unheard.
+  steps: { 1: { gain: 0.14, freq: 900 }, 2: { gain: 0.1, freq: 800 }, 3: { gain: 0.07, freq: 1100 } } as Record<number, { gain: number; freq: number }>,
   wind: { road: 0.35, open: 0.6, cold: 0.4, scene: 1, after: 0.5 },
   creak: { near: 3, everySec: 8, chance: 0.35 },
   music: { outSec: 3, backSec: 4, after: 0.5 },

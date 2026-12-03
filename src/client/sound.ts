@@ -237,7 +237,7 @@ export function creak(pan = 0) {
  * Wind over open ground, under the whole day walk: the ending's wind (soft brown noise through a slow, wandering lowpass)
  * as a bed whose level is set each beat, 0 to 1 of `WALK_WIND.gain`. `null` takes it away. Gains are guesses nobody has heard.
  */
-export const WALK_WIND = { gain: 0.16, follow: 1.2 };
+export const WALK_WIND = { gain: 0.5, follow: 1.2 };
 let walkBed: { c: AudioContext; g: GainNode; stop: () => void } | null = null;
 export function walkWind(level: number | null) {
   const s = out();
