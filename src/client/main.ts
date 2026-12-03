@@ -870,6 +870,7 @@ function leave(keepUrl = false) {
     // Back to the menu: Part 1's chain is left (its place is kept).
     chainAt = -1;
     $("home").style.visibility = "";
+    chainCoverLift();
     chainBack = null;
     try {
       history.replaceState(null, "", location.pathname);
@@ -2546,6 +2547,33 @@ let chainBack: number | null = null;
 let chainDone = false;
 let chainOptN = 0;
 
+/**
+ * Straight on from one piece into a run: black over the page until the new board has been drawn a few times, then a short
+ * fade up. The first frame of a board has its floor and lights but not yet its walls and props (run 3 after run 2's ending).
+ */
+let chainCover: { el: HTMLElement; drawn: number } | null = null;
+const COVER = { frames: 4, mostMs: 6000 };
+function chainCoverUp() {
+  chainCover?.el.remove();
+  const el = document.createElement("div");
+  el.className = "fade-black quick on";
+  el.style.transition = "none";
+  document.body.appendChild(el);
+  const c = (chainCover = { el, drawn: 0 });
+  setTimeout(() => chainCover === c && chainCoverLift(), COVER.mostMs);
+}
+function chainCoverLift() {
+  const c = chainCover;
+  if (!c) return;
+  chainCover = null;
+  c.el.style.transition = "";
+  requestAnimationFrame(() => c.el.classList.remove("on"));
+  setTimeout(() => c.el.remove(), 700);
+}
+function chainCoverDrawn() {
+  if (chainCover && ++chainCover.drawn >= COVER.frames) chainCoverLift();
+}
+
 /** Open a piece of Part 1: a run, a walk, or a card for what is not built yet. */
 function playPiece(i: number) {
   const p = chain[i];
@@ -2560,6 +2588,7 @@ function playPiece(i: number) {
   const from = chainAt;
   // Straight on from another piece: the menu stays out of sight while the next one opens (it showed for a moment between run 2 and run 3).
   $("home").style.visibility = from >= 0 ? "hidden" : "";
+  if (from >= 0 && p.kind === "run") chainCoverUp();
   if (link) leave(true);
   chainAt = i;
   chainBack = null;
@@ -3640,6 +3669,7 @@ function frame(now: number) {
   // Run 9: his figure stands turned the way the lantern points.
   if (room?.story?.city?.lantern) st.looks = city9Looks(room.story.city, drawSnap, me);
   world.render(st);
+  chainCoverDrawn();
   drawOverlay(g, cam, st);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
