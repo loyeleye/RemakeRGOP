@@ -10,7 +10,7 @@ import { Room } from "../server/room.js";
 import { LessonRoom } from "../server/lesson.js";
 import { GrannyRoom, lineTicks } from "../server/granny.js";
 import { stillMs } from "../engine/stills.js";
-import { StillsPanel } from "./stills.js";
+import { stillNames, StillsPanel } from "./stills.js";
 import { alarmCards, riseCard } from "./alarm.js";
 import { RaceRoom } from "../server/race.js";
 import { DyingRoom } from "../server/dying.js";
@@ -2819,7 +2819,7 @@ let lanternShown = false;
 /** One caption line of a gap scene: who says it (faces and names) and the words, spoken by each. */
 function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?: true }, quiet = false) {
   const faces = line.who.map((w) => faceHtml({ who: w, text: line.text })).join("");
-  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.map(shownName).join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
+  el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.map(nameNow).join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
   el.classList.add("on");
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
   // The scene's music dips under a voiced line.
@@ -3748,7 +3748,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, arrival: room?.story?.arrival, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), arrival: room?.story?.arrival, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
@@ -3863,17 +3863,19 @@ const WATCH_EDGE = 1.7;
 /** Story runs: who each player is, for their character model. In run 1 you are Rook. */
 /** Part 2's people by their tags (the cast thread's walk figures, 28 Nov): the crew go by what they do, and the boy is "The boy" until he names himself. */
 const PART2_CAST: Record<string, string> = { "the boy": "fen", outrider: "outrider", "the cook": "crew-cook", "the lantern man": "crew-lantern", "the gate one": "crew-gate", "the lamp hand": "crew-lamp" };
-/** The name shown over a line: in runs 3 to 6 nobody has said hers yet, so it is "???" (Ladi, 2 Dec); Fen says it at camp 2, after run 6. */
+/** Part 2 before camp 2 (the piece after run 6): nobody has said her name or the boy's yet (Ladi, 2 and 3 Dec). */
+const namesUnsaid = () => chainPart === 2 && chainAt >= 0 && chainAt < PART2.findIndex((p) => p.id === "6e");
+/** The name shown over a line or a head. Part 2: hers is "???" and the boy's "The boy" from her entrance until Fen says both at camp 2, after run 6, in rooms, pictures and captions alike. */
 function nameNow(who: string) {
   const st = room?.story;
-  // Runs 5 and 6: the boy's name and hers are said in camp 2 (CAMPS), his first.
-  if (st?.wayside && who === "Fen" && !st.wayside.camp?.fen) return "The boy";
-  // The day walk is before camp 2: neither name has been said.
-  if (st?.daywalk && who === "Fen") return "The boy";
-  if (st?.daywalk && who === "Solenne") return "???";
-  if (st?.wayside && who === "Solenne" && st.wayside.camp?.her) return "Solenne";
-  return (st?.fight || st?.wayside) && who === "Solenne" ? "???" : shownName(who);
+  // Runs 5 and 6: the names are said in camp 2 (CAMPS), his first.
+  if (st?.wayside && who === "Fen") return st.wayside.camp?.fen ? "Fen" : "The boy";
+  if (st?.wayside && who === "Solenne") return st.wayside.camp?.her ? "Solenne" : "???";
+  if ((st?.fight || st?.daywalk || namesUnsaid()) && who === "Solenne") return "???";
+  if ((st?.daywalk || namesUnsaid()) && who === "Fen") return "The boy";
+  return shownName(who);
 }
+stillNames.of = nameNow;
 function castOf(): Map<number, string> | undefined {
   if (!room?.story) return undefined;
   const m = new Map<number, string>();
