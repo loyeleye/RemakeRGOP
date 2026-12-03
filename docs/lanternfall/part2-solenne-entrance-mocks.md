@@ -240,8 +240,13 @@ crew could say it but they're selfish so it'd have to be out of self-interest? W
 - So my "no line" pick above is overruled, and the thought "That is why they kept him hooded." is not used here.
 - Staging: the last three are at the gate, slipping out, when the hood tears and the boy's light shows. One of
   them shouts, and all three run and leave him. It gives them their reason to bolt.
-- The line, the lantern man: **"Our lad's showing light! Leave him, leave him, it'll come for that!"** Sent to the
-  build as a draft caption.
+- **PICKED by Ladi, 2 Dec 11:29 PM [A]: "Hood up, lad, hood up! You'll bring it back on all of us!"** ("I do
+  think ... is better than the others but what do you think?") I agree: it is shouted at the boy and demands
+  something he cannot do, and the crew then run without anyone saying "leave him", so the selfishness is shown
+  and not announced. The picture shows his light, which answers the reader's worry that "hood" does not say
+  "light". Speaker: the lantern man; Outrider silent. Sent to the build in place of the draft below.
+- Superseded, my first pick, the lantern man: "Our lad's showing light! Leave him, leave him, it'll come for
+  that!"
 - Why this one: blind ranking of five wordings, one reader, told only that the line must be urgent, selfish and
   let a new player understand that the light brings the thing. This came first ("abandonment said aloud"; "showing
   light" and "come for that" explain the lure). I added "Our lad" from the crew's own name for him, so the
