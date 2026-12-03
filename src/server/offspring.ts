@@ -291,6 +291,7 @@ export class FightRoom {
     this.awayUntil = -1;
     this.flung = [];
     this.hand = null;
+    this.hintAt = 0;
     this.toss = null;
     this.afterHand = [];
     this.stats = { flashes: 0, hits: 0, strikes: 0, stuns: 0, drunk: 0, eaten: 0, bolts: 0, lunges: 0, downs: 0 };
@@ -1248,6 +1249,8 @@ export class FightRoom {
   private hand: { step: number; until: number } | null = null;
   private toss: NonNullable<Fight["toss"]> | null = null;
   private afterHand: StoryLine[] = [];
+  /** No hint bubble before this tick (run 4's hand-off: her lines first, then the hint). */
+  private hintAt = 0;
   private handStep() {
     const H = this.hand!, T = OFFSPRING.shard.toss, tick = this.game.tick;
     if (H.step === 0) {
@@ -1257,13 +1260,18 @@ export class FightRoom {
       this.toss = null;
       this.panels = { id: "shard-throw", n: ++this.panelsN, ticks: 0 };
       H.step = 2;
-      this.broadcastRoom();
+      // With a tick, as the page looks for a new picture on each tick.
+      this.broadcastTick();
       // A page that has already seen it answers at once, and the tick goes on.
       return !!this.panels;
     } else if (H.step >= 2 && tick >= H.until) {
       // One at a time, each given the time it takes to read or hear.
       const i = H.step - 2, text = T.say[i];
-      if (text === undefined) return void ((this.hand = null), this.lines.push(...this.afterHand.splice(0))), false;
+      if (text === undefined) {
+        // Her first order is said now, and its hint waits until that has been read.
+        this.hintAt = tick + this.afterHand.reduce((n, l) => n + Math.ceil(((T.lineSec + l.text.length * T.perChar) * 1000) / TICK_MS), 0);
+        return void ((this.hand = null), this.lines.push(...this.afterHand.splice(0))), false;
+      }
       this.lines.push({ who: SOLENNE, text, player: SOL_ID, ...(i < T.drafts ? { draft: true as const } : {}), ...(voiced(SOLENNE, text) && i >= T.drafts ? {} : { quiet: true }) });
       (H.step += 1), (H.until = tick + Math.ceil(((T.lineSec + text.length * T.perChar) * 1000) / TICK_MS));
     }
@@ -1588,7 +1596,7 @@ export class FightRoom {
       ...(this.run === 4 && O.hunt.on && O.hunt.block && this.onFire() ? { shut: true } : {}),
       ...(this.toss ? { toss: this.toss } : {}),
       ...(this.flung.length ? { flung: this.flung.filter((q) => g.tick - q.tick <= 2) } : {}),
-      ...(this.run === 4 ? { teach: { ...(this.teach.hint && !this.after ? { hint: this.teach.hint } : {}), ...(this.teach.retry ? { retry: true } : {}), ...(this.standAt() ? { stand: this.standAt()! } : {}) } } : {}),
+      ...(this.run === 4 ? { teach: { ...(this.teach.hint && !this.after && (this.teach.retry || (!this.hand && this.game.tick >= this.hintAt)) ? { hint: this.teach.hint } : {}), ...(this.teach.retry ? { retry: true } : {}), ...(this.standAt() ? { stand: this.standAt()! } : {}) } } : {}),
     };
   }
 

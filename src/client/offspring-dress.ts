@@ -56,7 +56,7 @@ export const FIGHT_LOOK = {
   mirror: "#e8f6ff",
   fling: { up: 2.2, sec: 0.55, color: "#ffd58a" },
   /** Run 4's hand-off: the shard in the air, its colour, size and the height of a hand. */
-  toss: { color: "#dfeaff", size: 0.5, hand: 0.9 },
+  toss: { color: "#dfeaff", size: 1.8, hand: 0.9 },
   /**
    * The dark (run 4, OFFSPRING.dark): each pool's light (colour, strength, how high it hangs), the
    * disc on the ground at the pool's edge, and the shudder of Rook's own light on each knock: how

@@ -171,8 +171,8 @@ export const OFFSPRING = {
      * the last is ruled by Ladi and voiced. If they play long, the second goes first.
      */
     toss: {
-      ticks: 2,
-      up: 1.2,
+      ticks: 3,
+      up: 2.4,
       say: [
         "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you.",
         "Keep it covered until you are behind it.",
