@@ -13,6 +13,22 @@ at most in one still?). 3-4 stills of them traversing the terrain should be enou
 at the map we create as well to show how much distance they've covered? These are all brainstorm. Let's start the
 conversation with the story thread."
 
+## Ladi's answers (3 Dec, 1:16 AM) [L]
+1. **The depths from far off.** "I think the only important thing here is that the player / audience should be
+   able to recognize it as a landmark when you see it in flashbacks and when you have to return to it in Arc 4.
+   Any type of recognizable feature, maybe literally a black hole with flickers of light like lightning strikes
+   that reveal a swarm of eyes moving sporadically inside it in the distance? It can also just be pitch black
+   swirling black. Or you can try a couple living still options and show them."
+2. **The tie-back.** "We already talked about how this happened before. Solenne blinded the other crew before
+   they ever left the city. There's no camp to show here. If anything a better thing would to show a campsite
+   decimated by offspring with leftover clothes and items sitting around."
+   **I was wrong** to write that what she did had never been ruled. Ladi gave it on 28 Nov at 11:26 and 11:30 PM
+   (she blinded the other group in the city, before they left). I recorded it then as a brainstorm in the old
+   story folder and never carried it into this folder or the bible. It is in the bible now.
+3. **The boy pointing at the plate.** "I don't think it would be. If he doesn't talk then it's not really a big
+   deal." So the plate and the boy's finger stay.
+Still not answered: the water flip (the fourth thing, at the end).
+
 ## What the player should feel
 After the worst night of his life, distance. He is small, the land is very big, and he is walking behind two
 strangers because he has nowhere else to go [L: "he has no idea where he is. The crew he was walking with
@@ -70,12 +86,19 @@ the road is a step away.
 1. **Night. Leaving.** Three small figures on open ground, walking away from us in a line: her, the boy close
    behind her, Rook well back. Far behind them the yard is a dull red spot, and two huge shapes are closing on it
    from either side. Only the boy is looking back.
-2. **Grey dawn. The wreck field.** The same three, the same order, threading between hulks far bigger than they
-   are. The cloud is a lid from edge to edge. Rook has closed some of the distance.
+2. **Grey dawn. The wreck field, and a dead camp [L idea, 1:16 AM; the details D].** The same three, the same
+   order, threading between hulks far bigger than they are. The cloud is a lid from edge to edge. Their line
+   passes straight through what was somebody's camp, taken by offspring a long time ago: a fire ring with grass
+   grown through it, a cart on its side, bedrolls, boots, a lantern with its glass gone, a coat lying flat with
+   its sleeves out. Clothes and things only, no bodies. She walks through the middle without turning her head.
+   The boy keeps his eyes on her heels. Rook has closed some of the distance and slowed, looking down at the
+   coat. The grass through the fire ring is there so that nobody takes it for the crew he was with last night.
+   Whether offspring ever leave bodies is not ruled; this picture shows none.
 3. **Midday. The meres.** They are on the bank with black water on both sides. Rook has stopped and turned to
    look back the way they came, because a thin current is pulling everything floating that way. Far off behind
-   them, past a smear of smoke where the yard must be, the day simply stops: a dark notch on the horizon where
-   the cloud comes down to the ground. Nobody is looking at it but him. In still 1 the boy was the one looking
+   them, past a smear of smoke where the yard must be, stand the depths, small in the frame. Their look is being
+   tried as two or three options for Ladi to pick from (see "The depths as a landmark" below); my first draft, a
+   plain dark notch, is withdrawn because it could not be recognised again. Nobody is looking at it but him. In still 1 the boy was the one looking
    back; now it is Rook. (This is the one far shot of the depths [L idea]. It is small in the frame and nobody
    remarks on it.)
 4. **Late afternoon. The milestone.** See the next section. It is drawn at run 5's waystation, so the picture
@@ -88,6 +111,20 @@ hood up from run 5).
 
 **What these stills leave alone,** so the day walk still has its firsts: the thread of light, the beacon tower,
 any hooded lamp, any building, the city. Day 1 is wild ground and water only.
+
+## The depths as a landmark [L, 1:16 AM; the options are D]
+It has to be known again at a glance: in the flashbacks, and in Arc 4 when he has to go back to it. So it needs
+a shape that reads when it is a thumbnail on the horizon, and something it does that reads when it is close.
+- **Option A [L idea]: the black hole with lightning.** A black mass standing on the horizon. Every few seconds
+  a flicker inside it like lightning, and in the flicker a swarm of eyes, moving in jerks, gone again with the
+  light. From the meres the eyes would be pinpricks at most; close, in Arc 4, they are the whole picture.
+- **Option B [L idea]: the swirl.** Pitch black, turning slowly, nothing inside it ever shown.
+- **Option C [D]: A's flicker on a fixed shape.** The cloud lid is pulled down in one place into a black column
+  that reaches the ground, wider at the top, like a funnel that does not move. The flickers and eyes of A happen
+  inside it. The point of the fixed shape is the thumbnail: a column joining cloud and ground can be recognised
+  at any size, in a flashback drawn a hundred years earlier, with no flicker needed.
+My lean is C, since A alone has no outline when the lightning is not firing, and B has nothing to find when you
+get close. The cutscene thread is asked for a couple of living still options to show Ladi.
 
 ## The map shot [L idea]
 Ladi: "Maybe a shot of them looking at the map we create as well to show how much distance they've covered?"
@@ -106,14 +143,15 @@ measure of progress is wanted.
 in as far as they have come. Cleaner, but it is the game talking, not the world.
 
 ## Three things I would like Ladi's view on
-1. **What the depths look like from far off.** Nothing is ruled except that they are near the Sun Eater and hold
+1. **What the depths look like from far off. ANSWERED, see "The depths as a landmark".** Nothing is ruled except that they are near the Sun Eater and hold
    stronger shadow creatures [L, flexible]. My draft is only an absence: a notch on the horizon where the daylight
    stops. Anything more particular should be Ladi's.
-2. **A tie-back I have not put in.** The crew said: "You remember what she did to the other group that disobeyed
+2. **A tie-back I have not put in. ANSWERED, see the top: no camp of hers; a camp taken by offspring instead,
+   now still 2.** The crew said: "You remember what she did to the other group that disobeyed
    her..." [L, FINAL]. One still could pass what is left of that other group's camp, with her walking through the
    middle of it without turning her head. It would keep "is she a monster" alive going into run 5. I left it out
    because what she did has never been ruled, and a picture would decide it.
-3. **Whether the boy pointing at the plate is too early a thaw.** The plan had him walk beside Rook only from the
+3. **Whether the boy pointing at the plate is too early a thaw. ANSWERED: no [L].** The plan had him walk beside Rook only from the
    rise on day 2.
 
 ## What the maps thread answered (3 Dec, 12:22 AM)

@@ -372,3 +372,16 @@ If Ladi agrees: write it into camp 2 with the skill's checks, record it in the b
 help move the story along?" My answer: it helps if it grows out of the moment (Fen gives his name, Rook gives his,
 she says nothing, Fen fills the silence). Written into `part2-after-run4-beats.md`, camp 2, with the checks. The
 wording is still my draft. Her tag is "???" until then (Ladi's choice with the build, which replaces my "Her").
+
+## The road stills: Ladi's three answers (3 Dec, 1:16 AM) [L]
+Full quotes are at the top of `part2-road-to-the-city.md`.
+- The depths must be a landmark the player knows again in the flashbacks and in Arc 4. Ideas: a black hole with
+  lightning flickers that show a swarm of eyes, or a pitch black swirl; "try a couple living still options and
+  show them". Passed to the cutscene thread.
+- The other group: "Solenne blinded the other crew before they ever left the city. There's no camp to show
+  here." A camp "decimated by offspring with leftover clothes and items" is the better picture; it is now still
+  2. My mistake: I had written that what she did was never ruled; it was given on 28 Nov and I had not carried
+  it into this folder. Now in the bible under world facts.
+- The boy pointing at the plate is not too early: "If he doesn't talk then it's not really a big deal."
+- Open: the water flip; Ladi's go to draw the four stills; the Fixer's name tag at the hand-over.
+

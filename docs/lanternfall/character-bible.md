@@ -450,6 +450,19 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   sign on the day walk (`part2-day-walk.md`); otherwise in Arc 2 [D]. Before that he does not know what they are.
   Solenne's sentence on it [D]: "They were already dead, Salvage."
 
+- **The depths [L, 3 Dec 1:16 AM].** Near the Sun Eater; stronger shadow creatures [L, earlier, flexible]. Never
+  visited in Arc 1. Seen in the flashbacks, and Rook has to return to it in Arc 4, so it must be a landmark the
+  player knows again at a glance. Ladi's ideas for its look: a black hole with flickers like lightning that
+  show a swarm of eyes moving inside it, or a pitch black swirl. The look is not picked yet (options in
+  `part2-road-to-the-city.md`). First far sight: one still between runs 4 and 5, unremarked.
+- **What she did to "the other group" [L, 28 Nov brainstorm, stated as settled 3 Dec 1:16 AM].** Solenne blinded
+  the other crew in the city, before they ever left it. There is no camp of theirs on the low grounds. From the
+  28 Nov brainstorm, not restated since: they hunted offspring with a bright leader; his wife and child asked
+  the Fixer to bring him home; the blindness lasted several days and she told them never to cross her area
+  again; the Fixer tells Rook the truth when he asks. The crew's "what she did to the other group that
+  disobeyed her" [L, FINAL] is their telling of it.
+- **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
+
 ## Not in v2
 Voices and casting (the cast and build threads own them). The Part 1 home-island cast beyond stubs. Lines for
 Arcs 2 to 4 that are still drafts. Show models for anyone but Hesta at 16.
