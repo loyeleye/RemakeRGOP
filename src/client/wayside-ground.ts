@@ -281,8 +281,9 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
     add(inst);
   }
 
-  // --- The solid tiles: by the brazier, the waystation's broken wall (coursed stone, jagged tops); the milestone by the
-  // road's west edge; elsewhere, heaps of rubble.
+  // --- The solid tiles: by the brazier, the waystation's broken wall (coursed stone, jagged tops); the milestone at the
+  // paved apron's corner on the road's east edge (moved across from the west verge for the road's fourth still, 3 Dec);
+  // elsewhere, heaps of rubble.
   const wallTiles: [number, number][] = [], rubbleTiles: [number, number][] = [];
   for (let y = -16; y <= 16; y++)
     for (let x = -20; x <= 20; x++) {
@@ -290,7 +291,7 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
       if (Math.hypot(x, y) <= 7.5 && x > 2) wallTiles.push([x, y]);
       else rubbleTiles.push([x, y]);
     }
-  const milestone = rubbleTiles.find(([x, y]) => y === -7 && x < cl(y) && x > cl(y) - 4);
+  const milestone = rubbleTiles.find(([x, y]) => x === -1 && y === -6);
   for (const [x, y] of wallTiles) {
     const g = new THREE.Group();
     const courses = 3 + Math.floor(r() * 3);
@@ -341,17 +342,23 @@ export function dressWaysideGround(group: THREE.Group, low = false) {
   }
   if (milestone) {
     const [x, y] = milestone;
-    const stone = new THREE.Mesh(roughStone(0.42, 1.05, 0.3, rng(77)), stoneMats[1]);
+    // broad face to the road (west)
+    const stone = new THREE.Mesh(roughStone(0.3, 1.05, 0.44, rng(77)), stoneMats[1]);
     stone.position.set(x, 0.5, y);
-    stone.rotation.set(0.04, 0.3, -0.06);
+    stone.rotation.set(0.04, 0.12, -0.05);
     stone.castShadow = true;
     add(stone);
-    // its rounded head, and a worn notch where a mark was, too weathered to read
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), stoneMats[1]);
-    head.scale.set(1, 0.5, 0.7);
+    // its rounded head
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), stoneMats[1]);
+    head.scale.set(0.7, 0.5, 1);
     head.position.set(x, 1.02, y);
-    head.rotation.y = 0.3;
+    head.rotation.y = 0.12;
     add(head);
+    // the small worn metal plate set in its road face: a line with notches for the stops and the order's mark at its end
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.15, 0.3), new THREE.MeshStandardMaterial({ color: "#5a5650", roughness: 0.5, metalness: 0.6 }));
+    plate.position.set(x - 0.17, 0.72, y);
+    plate.rotation.set(0, 0.12, -0.05);
+    add(plate);
   }
 
   // The stream's banks, stones, reeds and water are wayside-stream.ts's (on the board and past it).
