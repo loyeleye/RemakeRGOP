@@ -283,10 +283,12 @@ interface V5 {
   /** Its leap (RUN6.leap): ticks in a row turning after him, the tick it goes (gathering; -1 not), and the leap under way. */
   spin: number;
   gather: number;
+  /** The leap it owes after a second tear: covering the shard does not call it off. */
+  forced: boolean;
   leap: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } | null;
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -1354,10 +1356,11 @@ export class WaysideRoom {
   /** The leap's tell: facing him for `tell` ticks, then away, landing its edge `land` short of him on dry ground (not by the hide). */
   private gather(it: It) {
     const g = this.game, v = this.v5, L = RUN6.leap, O = RUN6.offspring, me = this.rook().pos, b = g.board, hide = this.hideAt();
-    if (!this.shard) return void ((v.gather = -1), (v.spin = 0));
+    if (!this.shard && !v.forced) return void ((v.gather = -1), (v.spin = 0));
     this.turnIt(it, Math.atan2(me.y - it.y, me.x - it.x));
     if (g.tick < v.gather) return;
     v.gather = -1;
+    v.forced = false;
     v.spin = 0;
     const R = O.size / 2 + L.land, base = Math.atan2(it.y - me.y, it.x - me.x);
     for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
@@ -1383,21 +1386,32 @@ export class WaysideRoom {
     if (this.shard) v.look = RUN6.eye.ticks;
   }
 
-  /** He opened the shard (or tapped its back with it open) behind it, near its back edge: a strike, one each opening. Three, and it bolts. */
+  /** Where to strike, for the ring on its back: 0 none; 1 the shard is out and he is in reach but not behind it; 2 a strike would land now. */
+  private ring(): 0 | 1 | 2 {
+    const it = this.it, v = this.v5, K = RUN6.strike;
+    if (this.run !== 6 || !it || !this.shard || v.struck || v.bolt >= 0 || v.eye >= 0 || v.leap) return 0;
+    const me = this.rook().pos, d = Math.hypot(me.x - it.x, me.y - it.y), off = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face);
+    if (d > K.near + RUN6.offspring.size / 2) return 0;
+    return Math.abs(off) < (K.behind * Math.PI) / 180 ? 1 : 2;
+  }
+
+  /** He opened the shard (or tapped its back with it open) behind it, near its back edge: a strike, one each opening. After `strike.tears` it bolts; after every second one before that it leaps. */
   strike() {
     const it = this.it, v = this.v5, K = RUN6.strike, g = this.game;
     if (this.run !== 6 || !it || !this.shard || v.struck || v.bolt >= 0 || v.eye >= 0 || v.leap) return;
-    const me = this.rook().pos, d = Math.hypot(me.x - it.x, me.y - it.y), off = wrap(Math.atan2(me.y - it.y, me.x - it.x) - it.face);
-    if (d > K.near + RUN6.offspring.size / 2 || Math.abs(off) < (K.behind * Math.PI) / 180) return;
+    if (this.ring() !== 2) return;
     v.struck = true;
     v.tears++;
     v.look = v.gaze = v.spin = 0;
     v.gather = -1;
+    v.forced = false;
     const back = RUN6.offspring.size * 0.4;
     v.torn = { tick: g.tick, x: it.x - Math.cos(it.face) * back, y: it.y - Math.sin(it.face) * back };
     it.eat = -1;
     it.after = "rook";
     if (v.tears >= K.tears) v.bolt = g.tick;
+    // Every second tear short of the last: it leaps (its tell first), shard out or not.
+    else if (RUN6.leap.on && K.leapEvery > 0 && v.tears % K.leapEvery === 0) (v.gather = g.tick + RUN6.leap.tell), (v.forced = true);
   }
 
   /** It reached the boy: Solenne steps in for him (never for Rook). The boy is kept; the fire goes. */
@@ -1648,6 +1662,7 @@ export class WaysideRoom {
               ...(v.hid >= 0 ? { hide: { ...this.hideAt() } } : {}),
               tears: v.tears,
               of: RUN6.strike.tears,
+              ...(this.ring() ? { ring: this.ring() as 1 | 2 } : {}),
               ...(v.torn ? { torn: { ...v.torn } } : {}),
               ...(v.bolt >= 0 ? { bolt: v.bolt } : {}),
               ...(v.eye >= 0 ? { eye: v.eye } : {}),

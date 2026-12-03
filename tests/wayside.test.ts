@@ -335,7 +335,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.why).toBeNull();
   });
 
-  it("v5: opening the shard behind it while it feeds strikes its back, once each opening; three tears and it bolts back out its exit: the win, with the fire that is left", () => {
+  it("v5: opening the shard behind it while it feeds strikes its back, once each opening; five tears and it bolts, with a leap after every second back out its exit: the win, with the fire that is left", () => {
     const r = room6(8);
     toIt(r);
     if (r.state.shard) r.turnKey();
@@ -362,6 +362,13 @@ describe("Part 2, run 6, the second wayside fire", () => {
         r.onTick();
         expect([r.state.it!.x, r.state.it!.y]).toEqual([at.x, at.y]);
         r.turnKey();
+        // After every second tear it leaps, covered or not (Ladi, 2 Dec).
+        if (k % RUN6.strike.leapEvery === 0) {
+          let leapt = false;
+          for (let i = 0; i < RUN6.leap.tell + 2 && !leapt; i++) r.onTick(), (leapt = !!r.state.v5.leap);
+          expect(leapt, `a leap after tear ${k}`).toBe(true);
+          for (let i = 0; i < RUN6.leap.ticks + 2 && r.state.v5.leap; i++) r.onTick();
+        }
       }
     }
     expect(r.state.v5.bolt).toBeGreaterThan(0);
@@ -473,6 +480,31 @@ describe("Part 2, run 6, the second wayside fire", () => {
       frames.push(JSON.stringify([q.state.tries, q.state.game.tick, me.x, me.y, q.state.shard, it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null]));
     });
     expect(frames).toEqual(rec.frames.map((f) => JSON.stringify([f.round, f.tick, f.rook[0], f.rook[1], f.shard, f.it])));
+  });
+
+  it("v5: the ring on its back shows with the shard out and him in reach, and a tap behind it strikes", () => {
+    const r = room6(8);
+    toIt(r);
+    if (r.state.shard) r.turnKey();
+    const g = r.state.game, me = g.players[0]!;
+    for (const w of g.wisps) g.away.set(w.id, 1e9);
+    for (let i = 0; i < 200 && r.state.it!.eat < 0; i++) r.onTick();
+    const it = r.state.it!, ring = () => r.storyView().wayside!.v5!.ring;
+    // Opened far off: no ring, no strike.
+    me.pos = me.prev = { x: Math.round(it.x - Math.cos(it.face) * 12), y: Math.round(it.y - Math.sin(it.face) * 12) };
+    r.turnKey();
+    expect(ring()).toBeUndefined();
+    expect(r.state.v5.tears).toBe(0);
+    // In reach in front of it: the faint ring. Behind it: the tap strikes.
+    const at = (k: number) => ({ x: Math.round(it.x + Math.cos(it.face) * k), y: Math.round(it.y + Math.sin(it.face) * k) });
+    const reach = RUN6.offspring.size / 2 + 1;
+    me.pos = me.prev = at(reach);
+    expect(ring()).toBe(1);
+    me.pos = me.prev = at(-reach);
+    expect(ring()).toBe(2);
+    r.connect(() => {}).message(JSON.stringify({ t: "fight", hit: true }));
+    expect(r.state.v5.tears).toBe(1);
+    expect(ring()).toBeUndefined();
   });
 
   it("v5: banking twelve no longer wins; opening it in front of it is no strike", () => {

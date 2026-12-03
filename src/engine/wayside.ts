@@ -204,7 +204,9 @@ export const RUN6 = {
    * he opens. After `tears` (run 4's OFFSPRING.hunt.tears) it bolts back out the exit it came by at `bolt` tiles a tick, and
    * that is the win. Opening turns it toward him (an open shard outranks food), on the spot, at `offspring.turn`.
    */
-  strike: { near: 2, behind: 110, tears: 3, bolt: 0.6 },
+  // Ladi, 2 Dec, 11:51 PM PT: "3 hits isn't a lot ... make it 5 hits and it leaps after every 2 hits on its back": after every
+  // `leapEvery`th tear short of the last it leaps (its own leap, the tell first), whether or not he covers the shard.
+  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 2 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after

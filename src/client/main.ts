@@ -2166,6 +2166,12 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
     const c = cam.toScreen(fit.x + 0.5, fit.y + 0.5, 1.2);
     if (Math.hypot(c.x - sx, c.y - sy) <= Math.max(bigTapRadius(), cam.scale * OFFSPRING.it.size * 0.7)) return tap && link?.send({ t: "fight", hit: true }), null;
   }
+  // Run 6: the same tap, while its back's ring is up (the shard out, in reach): a strike if he is behind it; he does not walk into it.
+  const wit = room.story?.wayside?.it, wring = room.story?.wayside?.v5?.ring;
+  if (wit && wring) {
+    const c = cam.toScreen(wit.x + 0.5, wit.y + 0.5, 1.2);
+    if (Math.hypot(c.x - sx, c.y - sy) <= Math.max(bigTapRadius(), cam.scale * wit.size * 0.7)) return tap && link?.send({ t: "fight", hit: true }), null;
+  }
   // Run 10: a tap on the ferryman (about his middle) does not walk Rook anywhere; it is answered, and he does not turn.
   const ferry = ferryAt();
   if (ferry) {
