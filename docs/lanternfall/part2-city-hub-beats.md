@@ -33,6 +33,50 @@ My four leans in the same message drew no objection and stand as drafts [D]: she
 after night 1; the ending stays among the three and curfew empties the hub; who fills the hub; Fen's mother
 names the Fixer from her door.
 
+## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
+Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
+elsewhere. She can find Rook anytime she wants so waiting for him to give back her light is not something she
+needs to do. It's also not something that seems like her. If she really wanted it, she would just take the
+light back. So maybe even after the first day she asks him to hand it over and fixer asks once and she says
+she'll be back later. And she doesn't show up for the rest of the time. Tell me what you think. Poke holes in
+the idea."
+
+**My view, sent 8:27 AM:** Ladi is right, and it shows a flaw in the version below. She always knows where her
+shard is (gameplay canon R10), so "waiting for her light" was never a reason for her to stand in that room, and
+taking it would be more like her. Everything further down that has her at the window on visits 2 and 3,
+speaking on night 2, or sitting on night 3 is what this version would replace.
+
+**The shape**
+- **First visit.** As now: her hand out for the shard; the Fixer asks once for it to stay out. NEW: she says
+  she will be back for it, and goes. The street door shuts behind her. Rook is left with a stranger and a job.
+- **Second and third visits.** She is not there. Her place at the street window is empty and in plain view,
+  and the Fixer does not mention her. Rook's bargain for word of the gate, and "Has that gate sent for
+  anything?" / "Nothing yet.", carry these visits, with the lounge filling.
+- **During the jobs [D].** Once or twice the player may see a cloaked figure far off, on the wall road or
+  across the water, going about something. Never explained. Ladi has ruled that the order owes her [A, earlier];
+  this gives her business of her own and a second way to read the ending.
+- **Last visit.** The bell empties the lounge. As the last of them go out, she comes in against them. She looks
+  once at the lantern on his hip and says nothing [L, moved here from after run 8]. Her hand goes out, as on
+  the first night. Before his hand moves, the Fixer gives his news. The looks; the Rook still; "How much?" [L].
+  The first time the Fixer stopped her hand with business. This time he stops it with a price.
+
+**Holes I named to Ladi, with the patch for each**
+1. "How much?" is hers, so she must return for the last scene: make the return the event (above).
+2. "Keep me out of this." has no night to be said on. Either it becomes her exit line on the first night, or it
+   goes. My lean: it goes. Both blind readers said her warning braced the player for the ending.
+3. What she is doing: the far-off glimpses (above).
+4. Her look at Zohra's lantern [L]: moved to her return.
+5. Her absence must not read as the story forgetting her: the empty place at the window, kept in view.
+6. One line after two nights away: I think it lands harder, if her coming in is staged as an arrival.
+Cost: two visits with only the Fixer for Rook to talk to.
+
+**What it does to the lines below**
+- "It comes back to me in the morning." becomes her line that she will be back for it (to be written).
+- "Keep me out of this." / "As you wish." go, unless Ladi keeps the first as her exit.
+- Rook's bargain no longer follows her line; it follows the Fixer's "I expect I would hear of it before he
+  did." directly, which is where it belongs anyway.
+- Maps' chair for night 3 is no longer needed.
+
 ## What the player should feel
 - **Arriving:** scale after three nights of three people. Then the little company he has been part of comes apart
   in under a minute and nobody says goodbye. A child goes home and it is not his.

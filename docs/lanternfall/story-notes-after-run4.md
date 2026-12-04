@@ -563,3 +563,11 @@ standing against Ladi's "she just sits at the hub impatiently", and told maps th
 sit was "part of the point". All of that was mine. Corrected in the bible and the hub beats: there is no rule;
 on the third night she sits. The general note that characters only stand is also withdrawn: the lounge seats
 people, and the build's camp room already has seated people.
+
+## 4 Dec, 8:23 AM: Ladi's rethink of Solenne in the city [L idea; asked me to poke holes]
+Ladi's words are quoted in full at the top of `part2-city-hub-beats.md` ("VERSION 2"). In short: she does not
+wait at the hub; she can find Rook any time and would simply take her light if she wanted it; after the first
+day she asks for it, the Fixer asks once, she says she will be back later, and she is not seen again until...
+(Ladi did not say; "How much?" needs her back for the last scene.)
+My answer (8:27 AM): agreed, and it shows a flaw in my version. Six holes with patches, in that file. Asked
+whether to rework the beats this way. Not yet answered.
