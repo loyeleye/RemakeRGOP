@@ -33,6 +33,63 @@ My four leans in the same message drew no objection and stand as drafts [D]: she
 after night 1; the ending stays among the three and curfew empties the hub; who fills the hub; Fen's mother
 names the Fixer from her door.
 
+## The arrival: Ladi's own draft (4 Dec, 8:54 AM) [L]
+Ladi's words, as sent. This replaces beats A3 and A4 and the "Arrival" lines of take 2 below.
+
+> * Fixer: Ah, so you made it out.
+> * Mom: Fen!
+> * -Fen runs over to his mother and she hugs him tightly-
+> * Mom: You're bleeding...
+> * Fen: That's his blood, mom -points at Rook-
+> * Mom: -stops hugging him- Go inside and shower. -turns to Fixer, Solenne and Rook- I can't thank you all
+>   enough for bringing him back. Thank you so much for finding him. -she goes inside-
+> * -Fixer hands Solenne a bag of coins. She heads to the hub without saying a word-
+> * Rook: "You paid her for Fen?"
+> * Fixer: Not quite. He was a missing child whom his mother asked to find. The neighborhood kids went
+>   scavenging in the outskirts and ran into some trouble apparently. They came back without Fen. So his mother
+>   called me - and I called Solenne.
+
+**What it changes from what was written before.**
+- The Fixer's greeting is now "Ah, so you made it out." (was "You got out, then." [L, 24 Nov]).
+- Fen's mother speaks, and thanks all three. My one-line voice sheet had her thank only the Fixer; that was D
+  and is replaced.
+- Fen speaks, and points at Rook. The earlier ruling was that he runs to her and does not look back, with
+  "Mister." cut. Pointing is not a goodbye, so I read the new draft as replacing that ruling here.
+- The coin is a bag handed over after the mother has gone in (was coin counted into her hand before).
+- Solenne leaves for the hub before Rook asks. So Rook asks behind her back, and the Fixer answers with her
+  gone. In my take she stood there.
+- The scene is at the mother's door, or near it ("she goes inside"), and the hub is somewhere she walks to.
+
+**My view, sent to Ladi 8:59 AM [D].** Better than take 2. Reasons: the mother is a person (the hug, then the
+fright at the blood, then the brisk "go inside"); "That's his blood" tells her what Rook did without anyone
+praising him, and it is Fen's literal way of talking; she waits to be thanked and paid and goes without a word,
+which is her; and Rook's question lands better asked once she has gone.
+Holes:
+1. **Whose blood, from when?** Nothing in our files has Rook bleeding on Fen. The bible gives Rook a small
+   scratch on the forehead from the fall, three days old by now, and "no lasting injury". Offspring and
+   nightshades do not draw blood. It is Solenne who lifts Fen at the yard, not Rook. So the line needs
+   something the player has seen. Asked Ladi.
+2. **"shower"** reads as modern plumbing in a town of oil lamps. "wash" does the same job.
+3. **"called me ... I called Solenne"** reads as telephones. "came to me ... I sent for Solenne".
+4. **The mother thanks twice in a row**; one is stronger.
+5. **"kids"** from the Fixer: his voice is formal ("children").
+6. **A hug cannot be done with the walking models**; it wants one drawn still, which is a render and Ladi's go.
+7. Small: "Mom" is the most modern word in the scene; "Ma" or "Mama" may sit better. Taste; Ladi's call.
+
+**Tidied, Ladi's lines with my smallest changes [L; changed words D, each marked]:**
+- Fixer: "Ah, so you made it out."
+- Fen's mother: "Fen!" (he runs to her; she holds him tight)
+- Fen's mother: "You're bleeding..."
+- Fen: "That's his blood, mom." (he points at Rook)
+- Fen's mother, letting go of him: "Go inside and wash." [D: "wash" for "shower"] To the three: "I can't thank
+  you all enough for bringing him back." [D: the second thanks cut] She goes in.
+- The Fixer hands Solenne a bag of coin. She heads for the hub without a word.
+- Rook: "You paid her for Fen?"
+- Fixer: "Not quite. He was a missing child. The neighbourhood children went scavenging in the outskirts and ran
+  into some trouble, apparently. They came back without Fen. So his mother came to me, and I sent for Solenne."
+  [D: "children" for "kids"; "came to me" and "sent for" for "called"; the doubled "his mother asked" folded
+  into one]
+
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
 Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
 elsewhere. She can find Rook anytime she wants so waiting for him to give back her light is not something she

@@ -275,7 +275,7 @@ hanging made a cold reader take her for a plant.
   sent Solenne. The Fixer tells Rook this at his door when Rook asks [L, 3 Dec].
 
 **4. Relationship stakes**
-- Rook: the man who came back for him. Solenne: obeys her. His mother: runs to her without looking back [L].
+- Rook: the man who came back for him. Solenne: obeys her. His mother: runs to her [L]. At her door he says "That's his blood, mom." and points at Rook [L, 4 Dec draft; this replaces "without looking back"].
 
 **5. Continuity state (end of Arc 1 Part 2)**
 - Home with his family in the city; his part in Arc 1 is done.
@@ -296,7 +296,7 @@ hanging made a cold reader take her for a plant.
 - Tics: agrees with Solenne, then quietly does otherwise [L]. Uses Rook's name before anyone has told him it.
 - Under stress: more courteous.
 - Never says: sarcasm, a sly aside, anything that winks; a refusal to Solenne's face.
-- Real lines: "You got out, then." [L]. "The gate opens for what the order has sent for, Rook, and it sent for my
+- Real lines: "Ah, so you made it out." [L, 4 Dec; replaces "You got out, then." of 24 Nov]. "The gate opens for what the order has sent for, Rook, and it sent for my
   crates." / "If it ever sends for a man, I expect I would hear of it before he did." [L keep].
 
 **4. Relationship stakes**

@@ -587,3 +587,12 @@ v3's road agrees with the board (in from the south, turning east into the Fixer'
 the north). The beacon ahead of them in v2 came from the board: it has two backdrop beacons, one north-east
 over the wall to the right of the column, one west over the warehouse roofs. Backdrop only. Where they belong
 is Ladi's question, still open; maps is holding it.
+
+## 4 Dec, 8:54 AM: Ladi's own draft of the arrival [L]
+Ladi wrote the hand-over scene out in full: the Fixer's "Ah, so you made it out."; Fen's mother calls him, holds
+him, sees blood; Fen: "That's his blood, mom" and points at Rook; she sends him in and thanks all three; the
+Fixer hands Solenne a bag of coin and she leaves for the hub without a word; Rook asks; the Fixer explains.
+Verbatim, with what it changes and my holes, at the top of `part2-city-hub-beats.md`. My answer (8:59 AM): it
+is better than my take 2. Main hole: nothing we have shows Rook bleeding on Fen, so the line needs a source.
+Small ones: "shower", "called", the doubled thanks, "kids", and the hug needing a drawn still.
+
