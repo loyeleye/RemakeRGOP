@@ -578,3 +578,12 @@ between floating island wrecks so their lights don't travel as far." Nobody buil
 quote and the picture check are in `part2-city-hub-beats.md`; the fact is in the bible's world facts. Beat A2
 is reworded to match. city-arrival-v3 follows it; v2 is turned down. Maps told, for the city board and the hub
 plans. My earlier pass of v1's houses on top and its orange cloud was a miss of mine.
+**8:28 AM, maps' check.** Nothing on the city board, the hub plan or the dark field sits on top of a wreck. The
+gap runs the other way: the board has no fallen-island wrecks at all, so it does not yet show a town under and
+between them as v3 does. Matching v3 would mean big leaning grass-topped slabs over and between the blocks;
+dressing only, but gameplay must check that sight lines and the lamps' pools still read under an overhang. Maps
+will not start without Ladi's go. The hub could sit under a wreck, its back window looking out from beneath.
+v3's road agrees with the board (in from the south, turning east into the Fixer's street, wall and column to
+the north). The beacon ahead of them in v2 came from the board: it has two backdrop beacons, one north-east
+over the wall to the right of the column, one west over the warehouse roofs. Backdrop only. Where they belong
+is Ladi's question, still open; maps is holding it.
