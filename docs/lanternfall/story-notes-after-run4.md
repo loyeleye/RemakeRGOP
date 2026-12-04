@@ -407,3 +407,38 @@ stiff in the same way; plainer wordings offered to Ladi, not yet changed.
 - 11:20 AM: Ladi in the cutscene thread: "Locked them both in". The four road stills (v2) and dw-rise-v1 are
   locked on the stills site, and depths C is marked good (the cutscene thread's note). Open on this stretch: the
   eight sign pictures; the Fixer's name tag at the hand-over; the unruled details of the day walk.
+
+## Between run 6 and run 7: "needs more" (3 Dec, 7:02 PM) [L ask; everything proposed is D]
+Ladi: "Part 2 between run 6 and 7 needs more. All you see after the offspring is scared away is a hard cut to
+fen going back to his mother with no explanation from the fixer or Solenne then hard cut to run 7 with no
+explanation. What happened between those moments? Let's talk through it."
+
+**Why it is thin (mine).** Section 4 of `part2-after-run4-beats.md` is five bullets and one spoken line. No line
+says who the man is, why he pays her, why the boy leaves, what becomes of Rook, or what the job is. The build
+thread told me on 3 Dec that it had "no line for the job, since none is written", and I did not raise it.
+
+**What is already ruled and not on screen.**
+- The boy's family paid the Fixer to find him; he had lost his group and followed the crew home; Solenne was
+  tracking him [L, 28 Nov 9:35 PM]. Her gate line "Nobody is paying me for you." went when the walk became her
+  entrance, so nothing in play says she is a hired hand.
+- She brought Rook from the yard out of necessity and means to drop him at the city [A, 29 Nov]. The Fixer
+  keeps him on against her wish, politely ("the Fixer covertly ignores her mandates" [L, 27 Nov]); the steering
+  gets no beats of its own [L, 29 Nov].
+- "We have to be particular about the dialogue here to make sure the intentions match." [L, 27 Nov]
+- He takes the job because it goes to the order's wall and the lift; he asks about the gate only after [L].
+- He still holds her shard through runs 7 and 8. Nothing written says why she leaves it with him.
+
+**Proposed shape, beats only (7:15 PM) [D].**
+A. Day 3, the road. Fen has not stopped talking since camp 2. In his own run-on way he tells how he got there
+   and who will be waiting: his mother will have gone to the Fixer, and the Fixer will have sent her. Rook hears
+   the word "Fixer" for the first time. She confirms nothing.
+B. The wall, then the first wide picture of the city [L, kept for the arrival].
+C. The Fixer's door, as written: "You got out, then." [L], the coin [L], the mother's door, Fen runs and does
+   not look back [L], Rook's look at Solenne.
+D. NEW. She is done with him: she holds out her gloved hand for the shard and says nothing. Before his fist
+   opens, the Fixer agrees with her and then asks otherwise: he has crates that must reach the order's small gate
+   tonight, the lamps on that street are going out, none of his carriers will walk it, and here is a man the
+   dark cannot see. Would she leave her light out one more night. She gives one line of conclusion and lowers
+   her hand. The Fixer then asks Rook, the first person below to ask him and not tell him, and says where the
+   crates go. Rook looks at the lit column over the wall and takes it.
+E. Run 7.
