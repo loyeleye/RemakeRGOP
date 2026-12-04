@@ -186,7 +186,10 @@ wins, then the story bible, and this file gets fixed.
   with a dark metal clasp, olive tunic with a pale gold edge, crossed leather straps, dark gloves. She gloves her
   light; taking a glove off means she is about to use it.
 - Eyes: the approved sheet says amber; Ladi said "red hair and red eyes" on 28 Nov. [OPEN, one must change]
-- She is always standing in play (no sitting sprites) [L].
+- Sitting: NOT a rule. Ladi, 1 Dec 11:57 AM, about run 6: "She's always standing. We don't have sitting model
+  sprites. I guess we could create them but it wouldn't show up as a model much." That was a fact about the
+  models then, and I wrongly wrote it here as a rule that she never sits (corrected 4 Dec, 7:05 AM, after Ladi
+  asked where it came from). She may sit where a scene wants it; on the third night at the hub she does [L].
 
 **3. Voice and dialogue rules**
 - Sentences: whole, cold, no decoration, no fragments. She says the conclusion and leaves out the reasons.
