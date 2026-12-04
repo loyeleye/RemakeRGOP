@@ -622,4 +622,7 @@ have drafted: my speakers share one rhythm of short flat sentences. To check whe
 **9:04 AM, Ladi: "The rest of the lines you rewrote are fine. The fixers one is the issue."** So "wash" and the
 single thanks are agreed [A]; the Fixer's speech is Ladi's word for word. The scene of record is set out in
 `part2-city-hub-beats.md`. Rook's thought wording is still open.
+**9:05 AM, Ladi: "Keep offspring the other day"** [L]. Rook's thought is locked in Ladi's wording. The arrival
+scene is settled. Sent to the build thread (it replaces the hard cut after camp 2) and the cast thread (Fen's
+mother now speaks). The hub visits after it are not settled.
 

@@ -100,15 +100,14 @@ Rook's thought: Ladi's wording is "It must have been from the offspring the othe
 "the yard the other night" is an offer only.
 
 **9:04 AM, Ladi: "The rest of the lines you rewrote are fine. The fixers one is the issue."** So I
-over-corrected just above. The scene of record is:
+over-corrected just above. The scene of record, SETTLED 9:05 AM, is:
 
 - Fixer: "Ah, so you made it out." [L]
 - Fen's mother: "Fen!" (he runs to her; she holds him tight) [L]
 - Fen's mother: "You're bleeding..." [L]
 - Fen: "That's his blood, mom." (he points at Rook) [L]
-- Rook (thought): wording open. Ladi's: "It must have been from the offspring the other day..." [L, "maybe"].
-  Mine, offered: "It must have been from the yard the other night..." [D]. I do not know whether "the rest of
-  the lines you rewrote are fine" covers this one, so I am not treating it as agreed.
+- Rook (thought): "It must have been from the offspring the other day..." [L, locked 9:05 AM: "Keep offspring
+  the other day". My "the yard the other night" is dropped.]
 - Fen's mother, letting go of him: "Go inside and wash." To the three: "I can't thank you all enough for
   bringing him back." She goes in. [A: "wash" for "shower" and the single thanks, agreed 9:04 AM]
 - The Fixer hands Solenne a bag of coin. She heads for the hub without a word. [L]

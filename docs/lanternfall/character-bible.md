@@ -56,7 +56,7 @@ wins, then the story bible, and this file gets fixed.
 - Model: none assigned.
 - Real lines: "It was my daughter's." [L, FINAL]. On the unlamped path [L wording, 3 Dec]: "One of them looks
   like a child." And [A, 3 Dec]: "I go cold when one of their shadows touches me." / "I thought I was only
-  clearing the dark." Thoughts [Bible, approved]: "Five of them, and the boy makes six."
+  clearing the dark." Thoughts [Bible, approved]: "Five of them, and the boy makes six." Arrival [L, 4 Dec]: "It must have been from the offspring the other day..."
   / "I'll eat, and I'll watch their hands while I do." / "He weighed that like a man who means to sell it." / "Not
   without the kid." Before run 3 [A, 2 Dec 9:05 PM]: "It still has not looked at me. The boy is behind her."
   Arc 1 Part 3 [Bible]: "You left me." / "You'll do it again." Credits [L]: "You can call me
