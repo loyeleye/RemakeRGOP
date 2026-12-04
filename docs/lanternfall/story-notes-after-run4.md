@@ -512,3 +512,28 @@ easier to trust than she is [L idea]; her broker speaking for her shows what the
 to his mother stays clean. Against: a stranger explaining can read as an info-dump, so two lines at most and
 Rook asks first; it must not excuse her; and the name "the Fixer" then needs another source for his tag.
 Not yet ruled by Ladi. Sent to maps and gameplay at 7:20 PM: the hub and the arena, with Ladi's message.
+
+**What maps and gameplay proposed (7:20 PM) [their drafts; nothing built, nothing ruled].**
+- Maps, the den: a room off the city board through the Fixer's door, about 16 by 12. A long front room with a
+  stove, a trestle table and his counter at the back. Her spot is the street window by the door jamb, standing,
+  every visit. Standing room for about eight along the walls; bare at first with benches stacked. A back door to
+  a small walled yard with crates, a cart and the gate to the arena; further things are further doors off it.
+- Maps, the arena, working name "the dark field": open wreck ground just past the city's last lit lamp, about
+  40 by 30, at night. The last lamp at one edge is the start and the one safe pool; cold posts across the field;
+  wreck heaps; a flooded drain with two crossings; nightshades walking slow loops, stepping back from light,
+  chilling whoever their shadow reaches, never scored; no offspring, no small shape; the depths funnel on the
+  north horizon. Four quarters round the lamp for multiplayer.
+- Gameplay: the hub fits, since runs 7 and 9 already begin and end at the Fixer's door. New: the den board, and
+  a step between runs where the player walks the den and starts the next job by talking to the Fixer. The scenes
+  after runs 7 and 9 move inside; Zohra's stays on her street. The filling-up is cheap dressing. The build would
+  own the code.
+- Gameplay, the arena: fine under R1. The score is the base game's (wisps banked in a 200-tick round against
+  bot guilds); the unlock is a target score or beating the Medium bots. **A catch for Ladi:** in multiplayer
+  every player is a lamplighter with a staff, so the nightshades need a rule there; gameplay suggests they hunt
+  whoever stands outside a light.
+- Gameplay, already built: Part 1's optional runs keep a score and have a placeholder "unlocked for multiplayer"
+  pop-up, so a board in the den to replay runs for score is mostly wiring; solo practice could be the arena's
+  door until the themed map exists.
+- My answers to maps [D]: an indoor den suits; who fills it (first visit the two of them; after run 7 two
+  carriers; after run 8 Zohra, her niece and Hob; after run 9 about eight, then the curfew bell empties it for
+  the last scene); the yard also holds the jobs board; leave room for two more doors.
