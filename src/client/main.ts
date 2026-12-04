@@ -71,6 +71,7 @@ import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
+import { PART3, loadPlace3, piece3Index, savePlace3 } from "./part3.js";
 import { panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
@@ -2677,14 +2678,14 @@ $("story-continue").onclick = () => {
 let chainAt = -1;
 /** Which part is being played through: its pieces, and its number. */
 let chain: Piece[] = PART1;
-let chainPart: 1 | 2 = 1;
+let chainPart: 1 | 2 | 3 = 1;
 const chainIdx = (id: string) => chain.findIndex((p) => p.id === id);
-const chainSave = (i: number) => (chainPart === 2 ? savePlace2(i) : savePlace(i));
+const chainSave = (i: number) => (chainPart === 3 ? savePlace3(i) : chainPart === 2 ? savePlace2(i) : savePlace(i));
 /** A piece's held pictures, in its own part. */
-const heldFor = (p: Piece): Held | undefined => (chainPart === 2 ? HELD2[p.id] : HELD[p.id]);
+const heldFor = (p: Piece): Held | undefined => (chainPart === 3 ? undefined : chainPart === 2 ? HELD2[p.id] : HELD[p.id]);
 /** Start playing a part through, at piece `i`. */
-function startChain(part: 1 | 2, i: number) {
-  chain = part === 2 ? PART2 : PART1;
+function startChain(part: 1 | 2 | 3, i: number) {
+  chain = part === 3 ? PART3 : part === 2 ? PART2 : PART1;
   chainPart = part;
   playPiece(i);
 }
@@ -2862,7 +2863,7 @@ function chainWatch() {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
   }
-  const i = st.run ? (chainPart === 2 ? piece2OfRun(st.run, OFFSPRING.run3, OFFSPRING.run4, RUN2.title, RUN1.title, TRIAL.title) : pieceOfRun(st.run)) : -1;
+  const i = st.run && chainPart !== 3 ? (chainPart === 2 ? piece2OfRun(st.run, OFFSPRING.run3, OFFSPRING.run4, RUN2.title, RUN1.title, TRIAL.title) : pieceOfRun(st.run)) : -1;
   if (i >= 0 && i !== chainAt) (chainAt = i), chainSave(i), renderPart1();
 }
 
@@ -2900,7 +2901,7 @@ function chainCard(p: Piece) {
   const opts = c.optional
     ? `<div class="opts"><b>Offered here (until Maudie's tap):</b>${OPTIONAL_RUNS.map((o) => `<button class="ghost opt" data-id="${o.id}">${esc(o.label)} <span class="soon">${esc(o.who)}</span></button>`).join("")}</div>`
     : "";
-  el.innerHTML = `<div class="card"><div class="tags"><span class="nb">Not built yet</span><span>Draft</span><span>Part ${chainPart}, ${esc(p.id)}</span></div><h2>${esc(c.heading)}</h2><p>${esc(c.summary)}</p><p class="ruled">${esc(c.ruled)}</p>${opts}<div class="btns"><button class="big go">${c.end ? (chainPart === 2 ? "Back to the menu" : "End of Part 1") : "Continue"}</button><button class="ghost out">Leave</button></div></div>`;
+  el.innerHTML = `<div class="card"><div class="tags"><span class="nb">Not built yet</span><span>Draft</span><span>Part ${chainPart}, ${esc(p.id)}</span></div><h2>${esc(c.heading)}</h2><p>${esc(c.summary)}</p><p class="ruled">${esc(c.ruled)}</p>${opts}<div class="btns"><button class="big go">${c.end ? (chainPart >= 2 ? "Back to the menu" : "End of Part 1") : "Continue"}</button><button class="ghost out">Leave</button></div></div>`;
   el.hidden = false;
   el.querySelector<HTMLButtonElement>(".go")!.onclick = () => {
     if (!c.end) return chainOn();
@@ -3546,6 +3547,9 @@ function renderPart1() {
   const at2 = loadPlace2();
   $("part2").textContent = at2 < 0 ? "Play Part 2" : `Continue Part 2: ${PART2[at2]!.name}`;
   $("part2-again").hidden = at2 < 0;
+  // Part 3 (client/part3.ts), the gameplay thread's build: its button shows only where the page has one.
+  const p3 = document.getElementById("part3"), at3 = loadPlace3();
+  if (p3) (p3.textContent = at3 < 0 ? "Play Part 3" : `Continue Part 3: ${PART3[at3]!.name}`), ($("part3-again").hidden = at3 < 0);
   // Once Part 1 is under way, a run's own button waits until the story has reached it (the testing
   // panel's box shows them all).
   const far = loadFar(), all = $<HTMLInputElement>("show-runs").checked;
@@ -3568,6 +3572,7 @@ $("part1").onclick = () => startChain(1, Math.max(0, loadPlace()));
 $("part1-again").onclick = () => startChain(1, 0);
 $("part2").onclick = () => startChain(2, Math.max(0, loadPlace2()));
 $("part2-again").onclick = () => startChain(2, 0);
+if (document.getElementById("part3")) ($("part3").onclick = () => startChain(3, Math.max(0, loadPlace3()))), ($("part3-again").onclick = () => startChain(3, 0));
 renderPart1();
 // The testing panel: every option the address can carry, as controls (client/testing.ts).
 buildTesting((key, v) => (key === "part2" ? startChain(2, piece2Index(v)) : startChain(1, pieceIndex(v))));
@@ -3601,6 +3606,8 @@ function playFight(start: 3 | 4) {
   if (at !== null && pieceIndex(at) >= 0) window.setTimeout(() => startChain(1, pieceIndex(at)), 0);
   // ?part2=<piece>: Part 2 played through from that piece (3 and 4 are the fight's runs).
   else if (p2 !== null && piece2Index(p2) >= 0) window.setTimeout(() => startChain(2, piece2Index(p2)), 0);
+  // ?part3=<piece>: Part 3 played through from that piece (client/part3.ts).
+  else if (q.get("part3") !== null && piece3Index(q.get("part3")!) >= 0) window.setTimeout(() => startChain(3, piece3Index(q.get("part3")!)), 0);
   else if (p2only && q.has("fight")) window.setTimeout(() => playFight(fightStartFromLink()), 0);
 }
 
