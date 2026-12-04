@@ -9,8 +9,12 @@
   "C": "his counter",
   "S": "the stove",
   "T": "the trestle table",
-  "b": "benches, stacked on the east wall at first, put down as the room fills",
+  "b": "a bench by the street door",
   "B": "the back door to the yard",
+  "o": "the doorway to the meeting room",
+  "h": "a chair",
+  "u": "a couch",
+  "t": "a low table",
   "v": "the high back window, above and behind his counter (the lift's column in it, over the order's wall)",
   "k": "the cart (run 7's)",
   "c": "crates",
@@ -22,36 +26,36 @@
   " ": "not on the board"
  },
  "rows": [
-  "                  ",
-  "#########GG#######",
-  "#kkkkk,,,,,,,,,,,#",
-  "#kkkkk,cc,,,,,l,,#",
-  "#,,,,,,cc,,,,,,,,#",
-  "#,,,,,,,,,,,,,,,,D",
-  "#,,,,,,,,,,,,,,,,#",
-  "J,,,,,,,,,,,,,,,,#",
-  "J,,,,,,,,,,,,,,,,#",
-  "#,,,,,,,,,,,,,,,,#",
-  "#,,,,,,,,,,,,,,,,D",
-  "#cc,,,,,,,,,,,,,,#",
-  "#cc,,,,,,,,,,,,,,#",
-  "#######vvvv##B####",
-  "#......CCCC......#",
-  "#......CCCC......#",
-  "#...............b#",
-  "#...............b#",
-  "#SS....TTTTTT...b#",
-  "#SS....TTTTTT...b#",
-  "#...............b#",
-  "#...............b#",
-  "#...............b#",
-  "#................#",
-  "###EEww###########",
-  "__________________"
+  "                            ",
+  "#########GG#######          ",
+  "#kkkkk,,,,,,,,,,,#          ",
+  "#kkkkk,cc,,,,,l,,#          ",
+  "#,,,,,,cc,,,,,,,,#          ",
+  "#,,,,,,,,,,,,,,,,D          ",
+  "#,,,,,,,,,,,,,,,,#          ",
+  "J,,,,,,,,,,,,,,,,#          ",
+  "J,,,,,,,,,,,,,,,,#          ",
+  "#,,,,,,,,,,,,,,,,#          ",
+  "#,,,,,,,,,,,,,,,,D          ",
+  "#cc,,,,,,,,,,,,,,#          ",
+  "#cc,,,,,,,,,,,,,,#          ",
+  "#######vvvv##B##############",
+  "#......CCCC......#..uuu..SS#",
+  "#......CCCC......#..ttt..SS#",
+  "#................#..ttt....#",
+  "#................#..uuu....#",
+  "#SS....TTTTTT....o.........#",
+  "#SS....TTTTTT....o..hhhh...#",
+  "#................#..TTTT...#",
+  "#................#..TTTT...#",
+  "#................#..hhhh...#",
+  "#b...............#.........#",
+  "###EEww################www##",
+  "____________________________"
  ],
  "frame": {
   "x0": -4,
-  "x1": 13,
+  "x1": 23,
   "y0": -24,
   "y1": 1
  },
@@ -82,33 +86,81 @@
     -3
    ],
    [
-    0,
-    -7
-   ],
-   [
-    2,
-    -3
-   ],
-   [
     10,
     -3
-   ],
-   [
-    10,
-    -7
-   ],
-   [
-    -1,
-    -8
    ],
    [
     7,
     -3
+   ]
+  ],
+  "seats": [
+   [
+    16,
+    -10
    ],
    [
-    9,
-    -9
+    17,
+    -10
+   ],
+   [
+    18,
+    -10
+   ],
+   [
+    16,
+    -7
+   ],
+   [
+    17,
+    -7
+   ],
+   [
+    18,
+    -7
+   ],
+   [
+    16,
+    -5
+   ],
+   [
+    17,
+    -5
+   ],
+   [
+    18,
+    -5
+   ],
+   [
+    19,
+    -5
+   ],
+   [
+    16,
+    -2
+   ],
+   [
+    17,
+    -2
+   ],
+   [
+    18,
+    -2
+   ],
+   [
+    19,
+    -2
    ]
+  ],
+  "meetingRoom": [
+   14,
+   -10,
+   22,
+   -1
+  ],
+  "meetingDoor": [
+   13,
+   -5.5
   ],
   "jobsBoard": [
    -3,
@@ -131,11 +183,11 @@
  },
  "notes": [
   "Her spot is fixed: just inside the street window, by the door jamb, standing, facing the street. She is there on every visit.",
-  "Standing room for eight (stand), along the walls and round the stove and table, so the room reads full after run 9 and bare on the first visit (benches stacked, only the Fixer and her).",
+  "The meeting room (Ladi, 4 Dec): east of the front room through a two-wide doorway, a lounge at its north end (two couches facing over a low table, by its own small stove) and a table with eight chairs at its south end, 14 seats in all (Ladi, 4 Dec: \"chairs or a couple couches (aka a lounge)\"). The new people sit there as they come: two after run 7, three more after run 8, about eight after run 9. The front room keeps the Fixer, her and Rook, with standing room for three, so it never reads as a crowd standing about. At the curfew bell they file out through the front room and the two-leaf street door.",
   "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
   "The high back window is in the north wall, above and behind his counter: whenever Rook talks to the Fixer, the lit column shows in the glass over his shoulder. Her street window stays south, by the door jamb.",
   "Her spot reads from both sides: facing the street (nights 1 and 2) or with her back to the window, facing the room (night 3). Nobody's standing place is within two tiles of it.",
   "The street door is two leaves wide, so the room can empty through it at the curfew bell.",
-  "Props by visit: benches stacked and the stove cold on the first; benches down and the stove lit after run 7; cups on the table when the room is full after run 9. The arena gate stays shut until it is built."
+  "Props by visit: the meeting room's chairs pushed in and both stoves cold on the first; chairs out and the stoves lit after run 7; cups on the tables when the room is full after run 9. The arena gate stays shut until it is built."
  ]
 }

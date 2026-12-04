@@ -5,21 +5,30 @@ from PIL import Image, ImageDraw, ImageFont
 from p2lib import Grid, flood, rows_get
 OUT = '../sketches/'
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 13); FS = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 13); FT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 20)
-WALK = set('.,B')
+WALK = set('.,Bo')
 REDRAW_FIELD = False
 
 # ---------------- The hub: x east, y south; the street door's tile at (0, 0) is the city board's (2, -3).
-H = Grid(-4, 13, -24, 1, ' ')
+H = Grid(-4, 23, -24, 1, ' ')
 H.rect(-4, 13, -23, 0, '#')                 # outer walls
+H.rect(14, 23, -11, 0, '#')                 # the meeting room's walls (Ladi, 4 Dec: a room with chairs for the new members)
 H.rect(-3, 12, -10, -1, '.')                # the room: 16 wide, 10 deep
 H.rect(-3, 12, -22, -12, ',')               # the yard: 16 wide, 11 deep (packed earth)
-H.rect(-4, 13, 1, 1, '_')                   # the street outside
+H.rect(-4, 23, 1, 1, '_')                   # the street outside
 H.set(0, 0, 'E'); H.set(-1, 0, 'E')         # the street door, two leaves wide, so eight can file out at the curfew bell
 H.set(1, 0, 'w'); H.set(2, 0, 'w')          # the street window, by the door jamb
 H.rect(3, 6, -10, -9, 'C')                  # his counter at the back
 H.rect(-3, -2, -6, -5, 'S')                 # the stove, on the west wall
 H.rect(3, 8, -6, -5, 'T')                   # the trestle table
-H.rect(12, 12, -8, -2, 'b')                 # benches stacked on the east wall (put down as the room fills)
+H.rect(14, 22, -10, -1, '.')                # the meeting room, east of the front room: 9 wide, 10 deep
+H.rect(13, 13, -6, -5, 'o')                 # its doorway from the front room, two wide
+H.rect(16, 18, -10, -10, 'u'); H.rect(16, 18, -7, -7, 'u')   # the lounge end: two couches facing over a low table, by the stove
+H.rect(16, 18, -9, -8, 't')
+H.rect(16, 19, -4, -3, 'T')                 # the table end: a table and eight chairs
+for x in range(16, 20): H.set(x, -5, 'h'); H.set(x, -2, 'h')
+H.rect(21, 22, -10, -9, 'S')                # its own small stove
+H.rect(19, 21, 0, 0, 'w')                   # a street window
+H.rect(-3, -3, -1, -1, 'b')                 # one bench by the street door
 H.set(9, -11, 'B')                          # the back door, to the yard
 H.rect(3, 6, -11, -11, 'v')                 # the high back window over his counter: the lit column over the order's wall shows in it
 H.rect(-3, 1, -22, -21, 'k')                # the cart (run 7's), and crates
@@ -31,22 +40,24 @@ H.set(10, -21, 'l')                         # the yard's one lamp
 HUB = {
   'about': "The hub (Ladi, 4 Dec: \"We can call fixers place the hub\"): the Fixer's place, a room off the wreck city board through his door at the city's (2, -3), with a walled yard behind. Hub frame: x east, y south, the street door at (0, 0). DRAFT.",
   'legend': {'.': 'the room\'s floor (boards)', ',': 'the yard (packed earth)', '#': 'wall', 'E': 'the street door', 'w': 'the street window (her spot is just inside it)', 'C': 'his counter', 'S': 'the stove', 'T': 'the trestle table',
-             'b': 'benches, stacked on the east wall at first, put down as the room fills', 'B': 'the back door to the yard', 'v': "the high back window, above and behind his counter (the lift's column in it, over the order's wall)", 'k': "the cart (run 7's)", 'c': 'crates', 'J': 'the jobs board', 'G': 'the gate to the dark field', 'D': 'a spare door, shut for now', 'l': "the yard's lamp", '_': "the Fixer's street (the city board)", ' ': 'not on the board'},
+             'b': 'a bench by the street door', 'B': 'the back door to the yard', 'o': 'the doorway to the meeting room', 'h': 'a chair', 'u': 'a couch', 't': 'a low table',  'v': "the high back window, above and behind his counter (the lift's column in it, over the order's wall)", 'k': "the cart (run 7's)", 'c': 'crates', 'J': 'the jobs board', 'G': 'the gate to the dark field', 'D': 'a spare door, shut for now', 'l': "the yard's lamp", '_': "the Fixer's street (the city board)", ' ': 'not on the board'},
   'rows': H.rows(), 'frame': {'x0': H.x0, 'x1': H.x1, 'y0': H.y0, 'y1': H.y1},
   'spots': {'enter': [-0.5, -1], 'backWindow': [4.5, -11], 'solenne': [1.5, -1], 'fixer': [4.5, -8], 'rookAtCounter': [4.5, -7],
-            'stand': [[-1, -3], [0, -7], [2, -3], [10, -3], [10, -7], [-1, -8], [7, -3], [9, -9]],
+            'stand': [[-1, -3], [10, -3], [7, -3]],
+            'seats': [[x, -10] for x in range(16, 19)] + [[x, -7] for x in range(16, 19)] + [[x, -5] for x in range(16, 20)] + [[x, -2] for x in range(16, 20)],
+            'meetingRoom': [14, -10, 22, -1], 'meetingDoor': [13, -5.5],
             'jobsBoard': [-3, -16.5], 'arenaGate': [5.5, -22], 'spareDoors': [[12, -19], [12, -14]]},
   'notes': ["Her spot is fixed: just inside the street window, by the door jamb, standing, facing the street. She is there on every visit.",
-            "Standing room for eight (stand), along the walls and round the stove and table, so the room reads full after run 9 and bare on the first visit (benches stacked, only the Fixer and her).",
+            "The meeting room (Ladi, 4 Dec): east of the front room through a two-wide doorway, a lounge at its north end (two couches facing over a low table, by its own small stove) and a table with eight chairs at its south end, 14 seats in all (Ladi, 4 Dec: \"chairs or a couple couches (aka a lounge)\"). The new people sit there as they come: two after run 7, three more after run 8, about eight after run 9. The front room keeps the Fixer, her and Rook, with standing room for three, so it never reads as a crowd standing about. At the curfew bell they file out through the front room and the two-leaf street door.",
             "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
             "The high back window is in the north wall, above and behind his counter: whenever Rook talks to the Fixer, the lit column shows in the glass over his shoulder. Her street window stays south, by the door jamb.",
             "Her spot reads from both sides: facing the street (nights 1 and 2) or with her back to the window, facing the room (night 3). Nobody's standing place is within two tiles of it.",
             "The street door is two leaves wide, so the room can empty through it at the curfew bell.",
-            "Props by visit: benches stacked and the stove cold on the first; benches down and the stove lit after run 7; cups on the table when the room is full after run 9. The arena gate stays shut until it is built."]}
+            "Props by visit: the meeting room's chairs pushed in and both stoves cold on the first; chairs out and the stoves lit after run 7; cups on the tables when the room is full after run 9. The arena gate stays shut until it is built."]}
 json.dump(HUB, open('hub.json', 'w'), indent=1)
 g = rows_get(HUB['rows'], H.x0, H.y0)
 reach = flood(g, (0, -1), lambda c: c in WALK)
-print('hub walkable', len(reach), 'yard reached', (5, -22) in reach, 'board', (-3, -16) in reach)
+print('hub walkable', len(reach), 'yard reached', (5, -22) in reach, 'board', (-3, -16) in reach, 'lounge', (20, -8) in reach)
 
 # ---------------- The dark field: a base-game shrine. Brazier at (0, 0), four mirrored corners, lamps, wreck heaps.
 R = 22
@@ -85,7 +96,7 @@ r2 = flood(g2, starts[0], lambda c: c == '.')
 print('field walkable', len(r2), 'all starts joined', all(tuple(s) in r2 for s in starts), 'all wisps reachable', all(tuple(s) in r2 for s in spots))
 
 # ---------------- plan pictures
-COL = {'v': (170, 200, 230), '.': (214, 196, 160), ',': (190, 176, 150), '#': (60, 52, 46), 'E': (150, 100, 50), 'w': (170, 200, 230), 'C': (120, 80, 50), 'S': (90, 60, 50), 'T': (150, 110, 70), 'b': (170, 130, 90),
+COL = {'v': (170, 200, 230), 'h': (120, 84, 54), 'u': (120, 70, 60), 't': (150, 110, 70), 'o': (214, 196, 160), '.': (214, 196, 160), ',': (190, 176, 150), '#': (60, 52, 46), 'E': (150, 100, 50), 'w': (170, 200, 230), 'C': (120, 80, 50), 'S': (90, 60, 50), 'T': (150, 110, 70), 'b': (170, 130, 90),
        'B': (150, 100, 50), 'k': (140, 100, 60), 'c': (165, 125, 80), 'J': (230, 200, 120), 'G': (120, 150, 110), 'D': (110, 100, 90), 'l': (255, 210, 120), '_': (200, 190, 170), ' ': (245, 242, 236),
        'X': (230, 120, 40), 'L': (255, 210, 110), 'P': (90, 90, 110), 'H': (95, 85, 75)}
 def wrap(d, txt, w):
@@ -121,9 +132,9 @@ OR, BL, RD, GR, PU, GY, DK = (214, 110, 30), (40, 100, 200), (200, 40, 60), (40,
 S = HUB['spots']
 plan(HUB, 26, 'The hub: the Fixer\'s room and yard (draft)', [
     ([S['enter']], BL, 'in from the street door (the city board\'s Fixer\'s door)'), ([S['solenne']], PU, 'her spot, fixed: just inside the street window, standing, facing the street'),
-    ([S['fixer']], OR, 'the Fixer, behind his counter'), (S['stand'], GY, 'standing room for eight; empty on the first visit, filling after each run'),
+    ([S['fixer']], OR, 'the Fixer, behind his counter'), (S['seats'], GR, 'the lounge\'s couches and chairs: the new people sit here as they come (14 seats)'), (S['stand'], GY, 'a little standing room in the front room'),
     ([S['backWindow']], BL, "the high back window over his counter: the lit column over the order's wall"), ([S['jobsBoard']], GR, 'the jobs board'), ([S['arenaGate']], RD, 'the gate to the dark field'), (S['spareDoors'], GY, 'two spare doors, shut for now')],
-    [HUB['about']] + HUB['notes'], 'hub-plan-2.png')
+    [HUB['about']] + HUB['notes'], 'hub-plan-5.png')
 S = DF['spots']
 glow = lambda x, y: 1.0 if (math.hypot(x, y) < 6 or any(math.hypot(x - a, y - b) < 4 for a, b in S['lamps'])) else 0.62
 if REDRAW_FIELD:  # plan-1 stands; new versions get new names
