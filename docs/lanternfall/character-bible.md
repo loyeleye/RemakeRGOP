@@ -477,6 +477,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   the Fixer to bring him home; the blindness lasted several days and she told them never to cross her area
   again; the Fixer tells Rook the truth when he asks. The crew's "what she did to the other group that
   disobeyed her" [L, FINAL] is their telling of it.
+- **The hub [L, 3 Dec 7:23 PM].** The Fixer's place in the wreck city, where he and Solenne meet, and the place
+  the player returns to between the city runs for the rest of Part 2. It starts with only those two in it and
+  fills as the player gets things done [L, 7:17 PM]. "The den" is the crew's hideout, a different place.
 - **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
 
 ## Not in v2
