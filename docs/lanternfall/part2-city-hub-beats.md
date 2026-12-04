@@ -1,4 +1,4 @@
-# Arc 1 Part 2, the city: the hub, from run 6 to the ending (story thread, 3 Dec 2026, 7:35 PM PT, DRAFT, beats only)
+# Arc 1 Part 2, the city: the hub, from run 6 to the ending (story thread, 3 Dec 2026, 7:27 PM PT, DRAFT, beats only)
 
 For Ladi first, then the build, gameplay, maps and cutscene threads. [L] Ladi's wording or ruling. [A] my draft
 Ladi agreed to. [D] my draft, not judged. No new line is written here: each is described by what it has to do,
@@ -62,7 +62,7 @@ it, and the shard tells her where he is, which is all the watching she will own 
 street window on every visit, standing, with nothing to say to Rook. That is why she is in the room at the end.
 Part 3 pays it: "I came back for my light. You were next to it." [Bible]
 
-## Why Rook stays (added 7:50 PM after the cold read) [D]
+## Why Rook stays (added 7:29 PM after the cold read) [D]
 The cold reader's biggest hole: in the first draft of these beats Rook took three jobs from the same man with
 no visible reason, and his want (Lumi, the lift) drove nothing. He must never be passive or carried by the plot
 [L]. So each of his three choices now shows its reason:
@@ -134,7 +134,7 @@ held since the drop.
   was never told the name.
 - Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
 - Nobody reacts to the name [L, 24 Nov: "a throwaway, nobody reacts"]. (My first draft had her head turn at
-  it. Withdrawn at 7:50 PM: it broke that ruling and turned a throwaway into a signal.)
+  it. Withdrawn at 7:29 PM: it broke that ruling and turned a throwaway into a signal.)
 
 **B3. The second job, and what she says [L, 3 Dec].** The Fixer says to Rook, pleasantly, that the shops on the
 lamp line would pay to have their lamps lit through curfew, and that he has told them a man might be found. He
@@ -224,7 +224,7 @@ Risks to check when the words are written: the Fixer has seven new lines and mus
 three asks must not read as one line said three times; her three lines must each be a conclusion and never a
 reason; nothing of his may wink.
 
-## Cold read of these beats (7:45 PM, one reader, this file and the bible only)
+## Cold read of these beats (7:28 PM, one reader, this file and the bible only)
 Taken:
 - The biggest hole was Rook: three jobs with no visible reason and two taken in silence. Mended above ("Why
   Rook stays", thoughts A and B).
