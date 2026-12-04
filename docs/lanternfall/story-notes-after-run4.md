@@ -541,3 +541,7 @@ Not yet ruled by Ladi. Sent to maps and gameplay at 7:20 PM: the hub and the are
 **7:21 PM, Ladi: "Rook can call the boy Fen now. Unless you think that doesn't fit him"** [L]. It fits: a father
 uses a child's name the moment he has it. From camp 2 on Rook says "Fen". So his question at the Fixer's door
 would be about Fen by name. In the bible under Rook's voice.
+
+**7:23 PM, Ladi: "We can call fixers place the hub then"** [L]. The Fixer's place is "the hub" in our files
+from here on; "the den" stays the crew's hideout. I am treating it as our name for the place and not yet a word
+any character says [D]. Maps and gameplay told.
