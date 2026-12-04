@@ -147,11 +147,14 @@ Cost: two visits with only the Fixer for Rook to talk to.
   business" asks how much.
 
 ## What is ruled, and where it shows
+*4 Dec, 9:00 AM: after two wrong marks ("she never sits", her look at the lantern), read every L in this table
+as "Ladi ruled something here"; the exact wording of a row is mine unless it is in quotation marks. Rows not
+yet re-checked against Ladi's own words: the gate row and the last two rows.*
 | Ruling | Mark | Where it shows now |
 |---|---|---|
 | Fen lost his group and followed the crew home; his family paid the Fixer to find him; Solenne was tracking him | L, 28 Nov | Arrival, the Fixer's two lines |
-| She is paid for Fen at the Fixer's door, in plain view; she weighs the coin and does not count it | L | Arrival |
-| Fen runs to his mother and does not look back | L | Arrival |
+| She is paid for Fen in plain view. As of Ladi's 4 Dec draft: a bag of coin, handed over after the mother has gone in, and she leaves for the hub without a word. (The earlier "weighs it and does not count it" was my staging, D; only that the payment is seen was Ladi's.) | L, 4 Dec draft | Arrival |
+| Fen runs to his mother. As of Ladi's 4 Dec draft he then says "That's his blood, mom" and points at Rook, which replaces "does not look back" | L, 4 Dec draft | Arrival |
 | She brought Rook out of necessity and means to drop him at the city | A, 29 Nov | Hub, first visit: her hand held out |
 | The Fixer keeps him on against her wish, politely | L idea, 27 Nov | Hub, first visit: "one more night" |
 | Night 1 as proposed (her hand, the Fixer's ask) | L, 3 Dec | Hub, first visit |
