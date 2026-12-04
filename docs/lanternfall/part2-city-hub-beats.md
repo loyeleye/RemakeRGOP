@@ -393,6 +393,9 @@ column goes up into an orange cloud, as on the rise. The three are small on the 
 between the other two with his hood up, Rook with the staff in his right hand. No writing, no braziers, no sun.
 It gives the scale the arrival needs. Not checked against the maps thread's city board (where the road comes in
 and where the Fixer's street lies); that is for maps. Ladi has not judged it that I know of.
+**10:26 PM:** maps checked it against the city board; the road, the gap to the Fixer's street and the column
+agree. At maps' asking, city-arrival-v2 adds the board's far distraction beacon, a small steady white point low
+over the wall to the right of the column. v2 is the one to use.
 
 ## Pictures this would need (none approved)
 The first wide picture of the city [L, long planned]. Strips, if wanted: her gloved hand held out and his shut
