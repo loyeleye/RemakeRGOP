@@ -20,7 +20,15 @@ export const PART2_SFX = {
   /** Each loop at full (build's guesses, for Ladi's ear). */
   /** Run 1: the wreck's air (the quietest thing in the game), fading as the flame tone comes up; the hush full within `near` tiles of a nightshade and gone past 3 (the README). */
   run1: { air: 0.22, airUnderFlame: 0.4, tone: 0.5, hush: { full: 1, gone: 3 } },
-  gains: { "lamphand-squeeze": 0.9, "wreck-air": 1, "flame-tone": 1, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.7, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
+  /**
+   * The brazier's fire (p2-sfx-brazier-fire, the gameplay thread's 10 s loop, 4 Dec; Ladi of the flame tone it replaces:
+   * "The current one sounds like static"): held under `run1.tone` in run 1 and the dark runs after it, a step a bank; and
+   * on run 2's brazier at `run2Tone`, a step a light as it fills (Ladi: "The brazier would be for run 2 as well"), until
+   * the offspring has had the fire. Its gain is twice the old tone's, the gameplay thread's guess from its measured level
+   * (the crackles carry it); nobody has heard it in play.
+   */
+  run2Tone: 0.5,
+  gains: { "lamphand-squeeze": 0.9, "wreck-air": 1, "brazier-fire": 2, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.7, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
   /** Run 2's cheer has voices in it (a small crowd, no words found): Ladi's to allow or drop. Off, the music's last phrase carries the end. */
   cheer: true,
   /** The fire is full within `full` tiles and gone past `gone` (build). */
@@ -42,7 +50,7 @@ export const PART2_SFX = {
   follow: 0.25,
 };
 
-const NAMES = ["lamphand-squeeze", "wreck-air", "shade-hush", "snuff", "ember-catch", "flame-tone", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
+const NAMES = ["lamphand-squeeze", "wreck-air", "shade-hush", "snuff", "ember-catch", "brazier-fire", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
 type Name = (typeof NAMES)[number];
 
 let buffers: Partial<Record<Name, AudioBuffer>> | null = null;
@@ -226,6 +234,8 @@ export function run2Sfx(r: Run2 | undefined) {
   run2 ??= { sfx: new CampSfx(o.c, o.o, buffers), last: null };
   const p = run2.last, s = run2.sfx, e = r.end, pe = p?.end;
   run2.last = r;
+  // Its brazier: the fire rising as it fills, full at the end, gone once the offspring's arrival has begun on the board.
+  s.hold("brazier-fire", r.filled === 0 || r.scene?.end ? 0 : PART2_SFX.run2Tone * Math.max(1 / 7, r.filled / Math.max(1, r.of)));
   if (!p) return;
   // Solenne's entrance prototypes: a footfall a tile while she walks (not her jump to the wagons after the last picture), the scene's tune held down under them.
   const her = r.scene?.end?.her, was = p.scene?.end?.her;
@@ -244,7 +254,7 @@ export function run2Sfx(r: Run2 | undefined) {
 
 let run1: { sfx: CampSfx; last: Run1 | null } | null = null;
 
-/** Each tick of run 1, and of the later runs that share its dark (`wreck` false: without the wreck's air): the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the flame tone rising a step a bank; the lamps at the end. */
+/** Each tick of run 1, and of the later runs that share its dark (`wreck` false: without the wreck's air): the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the fire rising a step a bank; the lamps at the end. */
 export function run1Sfx(r: Run1 | undefined, wreck = true) {
   const o = audioOut();
   if (o && r) load(o.c);
@@ -260,7 +270,7 @@ export function run1Sfx(r: Run1 | undefined, wreck = true) {
   const k = r.banks / r.of;
   // The wreck's air (the creak) is run 1's alone (Ladi, 1 Dec): the runs after it have beds of their own (part2-beds.ts).
   s.hold("wreck-air", closing || !wreck ? 0 : S.air * (1 - (1 - S.airUnderFlame) * k));
-  s.hold("flame-tone", closing || r.banks === 0 ? 0 : S.tone * Math.max(1 / 7, k));
+  s.hold("brazier-fire", closing || r.banks === 0 ? 0 : S.tone * Math.max(1 / 7, k));
   s.hold("shade-hush", closing || r.end ? 0 : closeness(r.near, S.hush));
   if (!p) return;
   if (r.snuffed && r.snuffed.tick !== p.snuffed?.tick) s.once("snuff");
