@@ -609,7 +609,7 @@ never sits": something of mine sitting under one of Ladi's headings got Ladi's m
 tag on a beat needs Ladi's words about that beat, not about the section it sits in.
 **9:01 AM, Ladi on whose blood [L]:** "Rook's been pushed down and hit a lot to be fair. You can add a thought
 bubble for Rook saying "It must have been from the offspring the other day..." maybe". Source found: the
-knockdown at the yard in Ladi's own ending staging of 2 Dec. So the blood dates from the yard. My answer (9:04
+knockdown at the yard in Ladi's own ending staging of 2 Dec. So the blood dates from the yard. My answer (9:03
 AM): agreed, the thought closes the hole; offered "the yard the other night" for "the offspring the other day",
 because her blast is what floored him. Not settled.
 
