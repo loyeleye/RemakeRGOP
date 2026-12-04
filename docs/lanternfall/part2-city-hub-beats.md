@@ -1,0 +1,221 @@
+# Arc 1 Part 2, the city: the hub, from run 6 to the ending (story thread, 3 Dec 2026, 7:35 PM PT, DRAFT, beats only)
+
+For Ladi first, then the build, gameplay, maps and cutscene threads. [L] Ladi's wording or ruling. [A] my draft
+Ladi agreed to. [D] my draft, not judged. No new line is written here: each is described by what it has to do,
+and the words come after Ladi has read the beats. Nothing here approves a build, a render, Spark or a voice take.
+It replaces sections 4 to 7 of `part2-after-run4-beats.md` once Ladi agrees; until then those stand.
+
+## Ladi's asks (3 Dec, 7:02 to 7:23 PM) [L]
+- "Part 2 between run 6 and 7 needs more. All you see after the offspring is scared away is a hard cut to fen
+  going back to his mother with no explanation from the fixer or Solenne then hard cut to run 7 with no
+  explanation. What happened between those moments? Let's talk through it."
+- "Also gaps between run 7 8 and 9, do they have the same problem? Is the ending of Part 2 set up correctly or at
+  all in the current build?"
+- "How about this? The first night is fine that way. The 2nd and 3rd night she figures that the fixer is up to
+  something and tells him not to get her involved. Their meeting spot is in the den and it's basically the hub
+  for the rest of part 2. Right now only Fixer and Solenne are at the den but as you accomplish more it fills up.
+  There should be other things you can do at the den, like a lowgrounds training arena that lets you try to play
+  a themed map. You have to beat a certain score on the map to unlock it in multiplayer. Let's talk to the map
+  thread about an appropriately themed map. It could be one that is outside with nightshades roaming it. It'd be
+  one of the first special themed maps"
+- "I was thinking the fixer explains Fens story." / "Rook can call the boy Fen now." / "We can call fixers place
+  the hub then"
+
+## What the player should feel
+- **Arriving:** scale after three nights of three people. Then the little company he has been part of comes apart
+  in under a minute and nobody says goodbye. A child goes home and it is not his.
+- **The hub, first visit:** left again, and then asked. The Fixer is the first person below who asks him for
+  something where everyone else has told him. It is a relief, and a man who was dropped by someone kind should
+  not trust it.
+- **Nights 2 and 3:** competence, and warmth creeping in. The room fills, people know his face, he is paid. It is
+  a life he could settle for. Meanwhile the one person who knows the Fixer best is telling him to leave her out
+  of it, and Rook hears that.
+- **The ending:** the floor goes. The room empties, the price is named, and the woman who twice said "not my
+  business" asks how much.
+
+## What is ruled, and where it shows
+| Ruling | Mark | Where it shows now |
+|---|---|---|
+| Fen lost his group and followed the crew home; his family paid the Fixer to find him; Solenne was tracking him | L, 28 Nov | Arrival, the Fixer's two lines |
+| She is paid for Fen at the Fixer's door, in plain view; she weighs the coin and does not count it | L | Arrival |
+| Fen runs to his mother and does not look back | L | Arrival |
+| She brought Rook out of necessity and means to drop him at the city | A, 29 Nov | Hub, first visit: her hand held out |
+| The Fixer keeps him on against her wish, politely | L idea, 27 Nov | Hub, first visit: "one more night" |
+| Night 1 as proposed (her hand, the Fixer's ask) | L, 3 Dec | Hub, first visit |
+| Nights 2 and 3: she works out the Fixer is up to something and tells him not to get her involved | L, 3 Dec | Hub, second and third visits |
+| The Fixer's place is the hub; only he and Solenne at first; it fills as the player gets things done | L, 3 Dec | Every visit |
+| The hub has other things to do, such as the training arena with a themed map that a score unlocks | L, 3 Dec | The yard |
+| Rook does not try the gate on arrival; he asks about it after run 7 | L | Hub, second visit |
+| "If it ever sends for a man, I expect I would hear of it before he did." | L keep | Hub, second visit |
+| Zohra gives the lantern; her four lines; Solenne looks once at it and says nothing | L "I like this also" | After run 8 |
+| No bill on the wall; the Fixer passes on word of mouth; the Rook still; "How much?" | L | The ending |
+| Rook says "Fen" from camp 2 on | L, 3 Dec | Arrival |
+| "We have to be particular about the dialogue here to make sure the intentions match." | L, 27 Nov | Every line of hers below |
+| She never explains, never lies, never shows care for him, is never petty | L | Every line of hers below |
+| Nothing says what the Fixer is up to; nothing touches the rewinding | L, with 3 Dec's change | Every line of his below |
+
+## The thread through all of it: her light
+She is in the city for two things: her pay, and the piece of her light in Rook's fist. On the first night she
+puts her hand out for it. The Fixer talks it out of her hand for one night. After that she does not ask again
+[D, my lean, told to Ladi]: she has seen that the Fixer wants this man for something, she will not be part of
+it, and the shard tells her where he is, which is all the watching she will own to. So she is at the hub's
+street window on every visit, standing, with nothing to say to Rook. That is why she is in the room at the end.
+Part 3 pays it: "I came back for my light. You were next to it." [Bible]
+
+## A. From camp 2 to the hub (run 6 to run 7)
+**A1. Morning.** Camp 2's fire is ash. Cut to grey day on the road: the order's wall across the whole horizon,
+and the lift's column going up into the cloud behind it. No walk and no stills here [D]: the road has had its
+walk and its stills, and a third stretch of travel would drag.
+
+**A2. The first wide picture of the city [L, kept for the arrival; not drawn].** A city built in and out of
+fallen islands, lit from inside by hundreds of small shuttered lights, the cloud above it glowing. After three
+nights of three people, a crowd.
+
+**A3. The Fixer's door [L on screen; staging A in outline].** They walk in. A clean, courteous man is waiting
+at a door, as if he knew the hour.
+- Fixer, to all three: "You got out, then." [L]
+- He counts coin into her gloved hand. She weighs it and puts it away without counting. [L]
+- Down the street a door opens. Fen's mother. Fen runs to her and does not look back. [L]
+- NEW LINE 1, Fen's mother, called up the street from her door: thanks, and she calls him by what everyone
+  calls him. Its jobs: it gives Rook and the player the word "Fixer" (his tag reads "???" until this), and it
+  shows the street's regard for him. One short line. She has had no line until now.
+- Rook looks at Solenne. She meets it. No line. [as approved]
+
+**A4. The question [L idea: the Fixer explains; Rook asking first is D].**
+- NEW LINE 2, Rook to the Fixer: he asks, plainly, whether she was paid for Fen. A father's question, with the
+  name. It is the first thing Rook has asked anyone below that was not about the lift.
+- NEW LINES 3 and 4, the Fixer: the facts, courteously, two lines at most. The boy went out past the last lamp
+  with others and was lost [what the group was: open, see the end]. His mother came to the Fixer. The Fixer sent
+  the one person who could bring a child back across that ground. He does not excuse her and does not praise
+  her. She adds nothing and does not look at either of them.
+- What the player now knows: who he is, what she is to him, why the boy left without a word, and that it was a
+  job. Rook's dislike of her is allowed to stand: the price was real.
+
+**A5. Into the hub, first visit.** The Fixer holds the door. Inside: a long bare room, a stove, a trestle table,
+benches stacked against the wall, his counter at the back [maps' sketch]. Nobody else. She goes to the street
+window by the door jamb and stands there. It is her place on every visit from now on.
+
+**A6. Her hand [L: "The first night is fine that way"].** She turns from the window and holds out her gloved
+hand to Rook, palm up. No line. She is finished with him and wants her light. His fist stays shut a moment: it
+is the only light he has held since the lantern.
+- NEW LINE 5, the Fixer: he agrees with her first, as he always does. Then he asks her to leave it out one more
+  night. The reason has to be plain business and nothing else: he has crates that must be at the order's small
+  gate tonight, the oil on that street has run short and its lamps are going out, and here is a man with a
+  lamplighter's staff and a light in his hand. He reads the staff; he does not know or say anything he could
+  not see from where he stands.
+- NEW LINE 6, Solenne: one line, the conclusion only, and it sets a limit. She lowers her hand.
+- NEW LINE 7, the Fixer to Rook: the offer. What the job is, where the crates go, and that it pays. He asks; he
+  does not tell.
+- Rook looks out through the window, past her, at the lit column over the wall. NEW LINE 8, Rook: he takes it,
+  in very few words. It has to be his choice [L: never passive].
+- The player now walks the hub. Talking to the Fixer starts run 7 [gameplay's hub step].
+
+## B. After run 7 (the hub, second visit)
+**B1. The gate, outside [as written].** The order's small gate under the lit column. Hands inside take the
+crates without looking at him. It shuts with Rook outside.
+
+**B2. Back in the hub.** Two more people are in the room: the Fixer's porter, who pulled the cart, and one
+other carrier. A bench is down. She is at the window. The Fixer counts coin into Rook's palm, the first he has
+held since the drop.
+- Rook: "Could a man get through that gate, the way your crates did?" [D]
+- Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." [D] The slip: he
+  was never told the name.
+- Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
+- NEW, no line: at "Rook", her head turns from the window to the Fixer. It is the first time she has looked at
+  him in the scene. This is where she "figures that the fixer is up to something" [L]. It also mends the slip,
+  which had gone weak once Fen and she had heard the name at camp 2: the player is shown that she did not tell
+  him.
+
+**B3. The second ask, and her answer [L, 3 Dec].** The Fixer mentions, pleasantly, that the shops on the lamp
+line would pay to have their lamps lit through curfew, and that he has said a man might be found.
+- NEW LINE 9, Solenne to the Fixer: she tells him not to get her involved. The conclusion, no reason, no
+  accusation. She does not ask for the shard and does not look at Rook.
+- NEW LINE 10, the Fixer: he agrees at once, courteously. And the job stands.
+- Rook has heard all of it. No thought bubble [D]: the player should be left to do the sum.
+
+**B4. Free in the hub.** The back door to the yard is open now: crates, the cart, the jobs board, and the gate
+to the arena [maps]. Talking to the Fixer starts run 8.
+
+## C. After run 8 (her street, then the hub, third visit)
+**C1. Zohra's street [L "I like this also", unchanged].** The shard shows between his fingers; people look at
+his hand. Zohra's four lines and the lantern, as written. The street goes a shade darker.
+
+**C2. Back in the hub.** Fuller: the porter and the carrier, Zohra with her hooded niece, Hob the storyteller.
+Benches down, the stove lit, talk in the room. People nod to Rook. She is at the window.
+- Solenne looks once at the new lantern on his hip and says nothing [L]. Her light has a house now, and it is
+  not her hand.
+- The Fixer pays him.
+
+**C3. The third ask [L, 3 Dec].** The Fixer turns toward the window and begins a sentence to her about
+tomorrow.
+- NEW LINE 11, Solenne: she stops him before he has said what it is. A different shape from B3: there she
+  answered a plan, here she refuses to hear one. Still no reason.
+- NEW LINE 12, the Fixer: he apologises to her, and then puts the same job to Rook directly.
+- Rook takes it without a line [D]. By now it is his living.
+
+**C4. Free in the hub.** Talking to the Fixer starts run 9.
+
+## D. After run 9 (the hub, last visit): the ending
+**D1. The room at its fullest.** About eight people. Someone has kept him a place on a bench. He is paid. For
+one moment it looks like somewhere a man could stay.
+
+**D2. The curfew bell [D].** The bell that has rung in every city run rings. The room empties in half a
+minute: benches, cups, the door, the cold coming in, the door shut. Three people are left: the Fixer at his
+counter, her at the window, Rook by the stove.
+
+**D3. The hook [L].**
+- Fixer: "They are saying at the wall that the order will pay well to know where a man has got to, one with no
+  glow, who fell out of the sky." [D wording]
+- The Fixer looks at Rook. Solenne looks at Rook. [L]
+- The Rook still [L]: apprehension; he is testing whether he can trust them. His hand goes to the lantern on
+  his hip.
+- Solenne, to the Fixer: "How much?" [Bible; L] End on her mouth. End of Part 2.
+- What is new is only what comes before it: she has told the Fixer twice to leave her out, and the player has
+  heard her. Now she asks the price. It stays unreadable [L]: selling him, or learning who hunts him.
+
+## The hub between jobs
+- **Who is in it [D].** First visit: the Fixer and Solenne. After run 7: the porter and one carrier. After run
+  8: Zohra, her niece, Hob. After run 9: about eight, then nobody. Fen and his mother never come in.
+- **Talking to them.** Each can have one short thing to say per visit. None is written, and each new speaker
+  needs a voice sheet first. Solenne has nothing to say to Rook on any visit [D]: tapping her gets her back, or
+  one cold line per visit at most, to be decided with the lines.
+- **The yard.** The jobs board (replay a run for score; gameplay says this is mostly wiring) and the gate to
+  the arena.
+- **The arena, working name "the dark field" [maps' sketch].** Open wreck ground at night, just past the city's
+  last lit lamp. Nightshades walk it; they are the hazard and never the score [D, since they are what is left
+  of people, L]. Beating a score unlocks the map in multiplayer [L]. In the story it is the ground where the
+  Fixer's carriers learn to pull in the dark. If the player found the sign on the day walk, Rook may have one
+  thought the first time he goes through the gate [D, not written].
+
+## New lines needed (12), by speaker
+| # | Who | To | What it has to do |
+|---|---|---|---|
+| 1 | Fen's mother | the Fixer | Thanks; gives the word "Fixer" |
+| 2 | Rook | the Fixer | Asks whether she was paid for Fen |
+| 3, 4 | The Fixer | Rook | Fen's story, the facts, no excuse for her |
+| 5 | The Fixer | Solenne | Agrees; asks for the light one more night; plain business |
+| 6 | Solenne | the Fixer | The conclusion, with a limit |
+| 7 | The Fixer | Rook | The job, where it goes, that it pays; asked, not told |
+| 8 | Rook | the Fixer | Takes it |
+| 9 | Solenne | the Fixer | Leave me out of it |
+| 10 | The Fixer | Solenne | Agrees at once; the job stands |
+| 11 | Solenne | the Fixer | Stops him before he says it |
+| 12 | The Fixer | Solenne, then Rook | Apologises; asks Rook directly |
+Existing lines kept: the Fixer's greeting [L]; the three gate lines (one L, two D); Zohra's four [L]; the
+Fixer's news [D wording]; "How much?" [L].
+Risks to check when the words are written: the Fixer has seven new lines and must not become the narrator;
+three asks must not read as one line said three times; her three lines must each be a conclusion and never a
+reason; nothing of his may wink.
+
+## Pictures this would need (none approved)
+The first wide picture of the city [L, long planned]. Strips, if wanted: her gloved hand held out and his shut
+fist; her head turning at "Rook"; the room emptying at the bell. Plans of the hub and the dark field from maps.
+
+## Open, for Ladi
+1. Yes or no to the Fixer explaining at the door after Rook asks.
+2. What Fen's group was. My suggestion: city children who pick the wreck field past the last lamp for things to
+   sell; he was separated at dusk and followed the nearest fire.
+3. Nightshades in multiplayer: gameplay suggests they go for whoever stands outside a lamp's light.
+4. The go for maps' plan pictures and for the first wide picture of the city.
+5. My leans, which I am working to unless told otherwise: she stops asking for the shard after night 1; the
+   ending stays among the three and the bell empties the room; who fills the hub; the mother's line names him.
