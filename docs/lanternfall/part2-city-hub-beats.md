@@ -229,6 +229,22 @@ back window is in the north wall over his counter with the lit column in it; the
 her spot by the south jamb has clear floor round it so it reads whichever way she faces; props are marked by
 visit; the arena gate stays shut.
 
+**The lounge [L ask in the maps thread, by maps' note of 10:23 PM; the restaging is D].** Ladi asked maps for
+somewhere for the new people to sit and not stand in the front room. The hub now has a lounge east of the front
+room through a two-wide doorway: two couches over a low table by its own stove, and a table with eight chairs,
+14 seats (hub-plan-5.png, 32fa32e on claude/project-thread-x349ko). The arrivals sit there. The front room keeps
+the Fixer, Solenne and Rook. So wherever the beats above say the room fills, read it as the lounge filling, seen
+and heard through its doorway:
+- First visit: the lounge is dark and its stove cold.
+- Second visit: the lounge stove is lit and the porter and the carrier sit at the table.
+- Third visit: Zohra, her niece and Hob are on the couches as well. Talk and warmth come through the doorway.
+  She stands in the front room with her back to all of it, and on this visit turns to face the room.
+- Last visit: Rook's kept place is a chair at the lounge table, and that is where he is paid. At the bell the
+  lounge empties through the front room and out of the street door, past her. Rook comes through last and
+  stops by the front room's stove. The lounge behind him is empty chairs. Then the Fixer speaks.
+Everyone else sits in the warm room; she stands by the door. That keeps her rule (always standing in play [L])
+and makes it mean something.
+
 ## The hub between jobs
 - **Who is in it [D].** First visit: the Fixer and Solenne. After run 7: the porter and one carrier. After run
   8: Zohra, her niece, Hob. After run 9: about eight, then nobody. Fen and his mother never come in.
