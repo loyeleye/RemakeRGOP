@@ -266,6 +266,11 @@ hanging made a cold reader take her for a plant.
   asks for, we give with our hands open, so it can see we've got nothing." / "I'm Fen, by the way, in case you were
   wondering, which you weren't, I can tell."
 
+- How he came to be with the crew [L, 28 Nov; the group A, 3 Dec 10:11 PM]: he is one of the city children who
+  pick the wreck field past the last lamp for things to sell. He was separated from them at dusk and followed
+  the nearest fire, which was the crew's. They kept him. His mother paid the Fixer to find him and the Fixer
+  sent Solenne. The Fixer tells Rook this at his door when Rook asks [L, 3 Dec].
+
 **4. Relationship stakes**
 - Rook: the man who came back for him. Solenne: obeys her. His mother: runs to her without looking back [L].
 

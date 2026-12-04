@@ -21,6 +21,18 @@ It replaces sections 4 to 7 of `part2-after-run4-beats.md` once Ladi agrees; unt
 - "I was thinking the fixer explains Fens story." / "Rook can call the boy Fen now." / "We can call fixers place
   the hub then"
 
+## Ladi's four answers (3 Dec, 10:11 PM) [L]
+Asked as a numbered list at 7:26 PM; answered "1. Yes 2. Yes 3. Yes 4. Yes".
+1. The Fixer explains Fen's story at the door, in two lines, after Rook asks. [L]
+2. Fen's group [A]: city children who pick the wreck field past the last lamp for things to sell. He was
+   separated at dusk and followed the nearest fire, which was the crew's.
+3. Nightshades in multiplayer [A, gameplay's rule]: they go for whoever stands outside a lamp's light.
+4. Pictures [L go]: maps may draw plans of the hub and the arena, and the cutscene thread may draw the first
+   wide picture of the city.
+My four leans in the same message drew no objection and stand as drafts [D]: she stops asking for the shard
+after night 1; the ending stays among the three and curfew empties the hub; who fills the hub; Fen's mother
+names the Fixer from her door.
+
 ## What the player should feel
 - **Arriving:** scale after three nights of three people. Then the little company he has been part of comes apart
   in under a minute and nobody says goodbye. A child goes home and it is not his.
@@ -250,10 +262,8 @@ The first wide picture of the city [L, long planned]. Strips, if wanted: her glo
 fist; her head turning at "Rook"; the room emptying at the bell. Plans of the hub and the dark field from maps.
 
 ## Open, for Ladi
-1. Yes or no to the Fixer explaining at the door after Rook asks.
-2. What Fen's group was. My suggestion: city children who pick the wreck field past the last lamp for things to
-   sell; he was separated at dusk and followed the nearest fire.
-3. Nightshades in multiplayer: gameplay suggests they go for whoever stands outside a lamp's light.
-4. The go for maps' plan pictures and for the first wide picture of the city.
-5. My leans, which I am working to unless told otherwise: she stops asking for the shard after night 1; the
+1 to 4 were answered yes at 10:11 PM (see the top). Still open:
+- Whether Ladi has read and agrees these beats as a whole.
+- The risk on "How much?" named in the cold read.
+- My leans, which I am working to unless told otherwise: she stops asking for the shard after night 1; the
    ending stays among the three and the bell empties the room; who fills the hub; the mother's line names him.

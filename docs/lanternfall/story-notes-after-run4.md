@@ -545,3 +545,8 @@ would be about Fen by name. In the bible under Rook's voice.
 **7:23 PM, Ladi: "We can call fixers place the hub then"** [L]. The Fixer's place is "the hub" in our files
 from here on; "the den" stays the crew's hideout. I am treating it as our name for the place and not yet a word
 any character says [D]. Maps and gameplay told.
+
+**10:11 PM, Ladi: "1. Yes 2. Yes 3. Yes 4. Yes"** to my numbered list of 7:26 PM. So: the Fixer explains Fen's
+story at the door after Rook asks [L]; Fen's group is city children who pick the wreck field, separated at dusk
+[A]; nightshades in multiplayer go for whoever stands outside a lamp's light [A]; maps may draw the plans and
+cutscene the first wide picture of the city [L go]. Beats: `part2-city-hub-beats.md`. Next: the new lines.
