@@ -628,3 +628,10 @@ mother now speaks). The hub visits after it are not settled.
 **9:06 AM, Ladi, the reason:** "It keeps it ambiguous which offspring we're talking about". The line is meant
 to leave open whether it was the yard's or run 6's. Nothing should pin it down.
 
+## 4 Dec, 9:08 AM: version 2 of the hub visits worked through and read cold [D]
+Written out in `part2-city-hub-beats.md` ("VERSION 2 WORKED THROUGH") with the Fixer's lines redrafted toward
+Ladi's long spoken line, and her exit as Ladi's own phrase, "I'll be back later." One blind read: her absence,
+her return and "How much?" all held; the second and third visits are the same beat twice, Rook is carried on
+the third night, and the repeat makes the Fixer's steering show. Suggested to Ladi: the third visit becomes
+Rook asking about her. Awaiting Ladi.
+
