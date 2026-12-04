@@ -42,16 +42,16 @@ HUB = {
   'legend': {'.': 'the room\'s floor (boards)', ',': 'the yard (packed earth)', '#': 'wall', 'E': 'the street door', 'w': 'the street window (her spot is just inside it)', 'C': 'his counter', 'S': 'the stove', 'T': 'the trestle table',
              'b': 'a bench by the street door', 'B': 'the back door to the yard', 'o': 'the doorway to the meeting room', 'h': 'a chair', 'u': 'a couch', 't': 'a low table',  'v': "the high back window, above and behind his counter (the lift's column in it, over the order's wall)", 'k': "the cart (run 7's)", 'c': 'crates', 'J': 'the jobs board', 'G': 'the gate to the dark field', 'D': 'a spare door, shut for now', 'l': "the yard's lamp", '_': "the Fixer's street (the city board)", ' ': 'not on the board'},
   'rows': H.rows(), 'frame': {'x0': H.x0, 'x1': H.x1, 'y0': H.y0, 'y1': H.y1},
-  'spots': {'enter': [-0.5, -1], 'backWindow': [4.5, -11], 'solenne': [1.5, -1], 'fixer': [4.5, -8], 'rookAtCounter': [4.5, -7],
+  'spots': {'enter': [-0.5, -1], 'solenneChair': [1.5, -1.4], 'backWindow': [4.5, -11], 'solenne': [1.5, -1], 'fixer': [4.5, -8], 'rookAtCounter': [4.5, -7],
             'stand': [[-1, -3], [10, -3], [7, -3]],
             'seats': [[x, -10] for x in range(16, 19)] + [[x, -7] for x in range(16, 19)] + [[x, -5] for x in range(16, 20)] + [[x, -2] for x in range(16, 20)],
             'meetingRoom': [14, -10, 22, -1], 'meetingDoor': [13, -5.5],
             'jobsBoard': [-3, -16.5], 'arenaGate': [5.5, -22], 'spareDoors': [[12, -19], [12, -14]]},
-  'notes': ["Her spot is fixed: just inside the street window, by the door jamb, standing, facing the street. She is there on every visit.",
+  'notes': ["Her spot is fixed: just inside the street window, by the door jamb, on every visit. Visits 1 and 2 and the last: she stands there. Visit 3 (Ladi, 4 Dec: \"she just sits at the hub impatiently\"): she sits on a single chair at that same spot, turned to face the room and his counter. The chair (solenneChair) is a prop, there only on visit 3; the tile stays as it is.",
             "The meeting room (Ladi, 4 Dec): east of the front room through a two-wide doorway, a lounge at its north end (two couches facing over a low table, by its own small stove) and a table with eight chairs at its south end, 14 seats in all (Ladi, 4 Dec: \"chairs or a couple couches (aka a lounge)\"). The new people sit there as they come: two after run 7, three more after run 8, about eight after run 9. The front room keeps the Fixer, her and Rook, with standing room for three, so it never reads as a crowd standing about. At the curfew bell they file out through the front room and the two-leaf street door.",
             "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
             "The high back window is in the north wall, above and behind his counter: whenever Rook talks to the Fixer, the lit column shows in the glass over his shoulder. Her street window stays south, by the door jamb.",
-            "Her spot reads from both sides: facing the street (nights 1 and 2) or with her back to the window, facing the room (night 3). Nobody's standing place is within two tiles of it.",
+            "Her spot reads from both sides: facing the street, or with her back to the window facing the room (seated on visit 3). Nobody's standing place is within two tiles of it.",
             "The street door is two leaves wide, so the room can empty through it at the curfew bell.",
             "Props by visit: the meeting room's chairs pushed in and both stoves cold on the first; chairs out and the stoves lit after run 7; cups on the tables when the room is full after run 9. The arena gate stays shut until it is built."]}
 json.dump(HUB, open('hub.json', 'w'), indent=1)
@@ -131,10 +131,10 @@ def plan(B, T, title, marks, notes, fname, side=460, shade=None):
 OR, BL, RD, GR, PU, GY, DK = (214, 110, 30), (40, 100, 200), (200, 40, 60), (40, 140, 70), (140, 60, 170), (80, 80, 80), (20, 20, 30)
 S = HUB['spots']
 plan(HUB, 26, 'The hub: the Fixer\'s room and yard (draft)', [
-    ([S['enter']], BL, 'in from the street door (the city board\'s Fixer\'s door)'), ([S['solenne']], PU, 'her spot, fixed: just inside the street window, standing, facing the street'),
+    ([S['enter']], BL, 'in from the street door (the city board\'s Fixer\'s door)'), ([S['solenne']], PU, 'her spot, fixed: just inside the street window; she stands there, and on visit 3 sits on a single chair there facing the room'),
     ([S['fixer']], OR, 'the Fixer, behind his counter'), (S['seats'], GR, 'the lounge\'s couches and chairs: the new people sit here as they come (14 seats)'), (S['stand'], GY, 'a little standing room in the front room'),
     ([S['backWindow']], BL, "the high back window over his counter: the lit column over the order's wall"), ([S['jobsBoard']], GR, 'the jobs board'), ([S['arenaGate']], RD, 'the gate to the dark field'), (S['spareDoors'], GY, 'two spare doors, shut for now')],
-    [HUB['about']] + HUB['notes'], 'hub-plan-5.png')
+    [HUB['about']] + HUB['notes'], 'hub-plan-6.png')
 S = DF['spots']
 glow = lambda x, y: 1.0 if (math.hypot(x, y) < 6 or any(math.hypot(x - a, y - b) < 4 for a, b in S['lamps'])) else 0.62
 if REDRAW_FIELD:  # plan-1 stands; new versions get new names

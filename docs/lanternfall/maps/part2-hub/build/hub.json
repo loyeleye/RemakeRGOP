@@ -64,6 +64,10 @@
    -0.5,
    -1
   ],
+  "solenneChair": [
+   1.5,
+   -1.4
+  ],
   "backWindow": [
    4.5,
    -11
@@ -182,11 +186,11 @@
   ]
  },
  "notes": [
-  "Her spot is fixed: just inside the street window, by the door jamb, standing, facing the street. She is there on every visit.",
+  "Her spot is fixed: just inside the street window, by the door jamb, on every visit. Visits 1 and 2 and the last: she stands there. Visit 3 (Ladi, 4 Dec: \"she just sits at the hub impatiently\"): she sits on a single chair at that same spot, turned to face the room and his counter. The chair (solenneChair) is a prop, there only on visit 3; the tile stays as it is.",
   "The meeting room (Ladi, 4 Dec): east of the front room through a two-wide doorway, a lounge at its north end (two couches facing over a low table, by its own small stove) and a table with eight chairs at its south end, 14 seats in all (Ladi, 4 Dec: \"chairs or a couple couches (aka a lounge)\"). The new people sit there as they come: two after run 7, three more after run 8, about eight after run 9. The front room keeps the Fixer, her and Rook, with standing room for three, so it never reads as a crowd standing about. At the curfew bell they file out through the front room and the two-leaf street door.",
   "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
   "The high back window is in the north wall, above and behind his counter: whenever Rook talks to the Fixer, the lit column shows in the glass over his shoulder. Her street window stays south, by the door jamb.",
-  "Her spot reads from both sides: facing the street (nights 1 and 2) or with her back to the window, facing the room (night 3). Nobody's standing place is within two tiles of it.",
+  "Her spot reads from both sides: facing the street, or with her back to the window facing the room (seated on visit 3). Nobody's standing place is within two tiles of it.",
   "The street door is two leaves wide, so the room can empty through it at the curfew bell.",
   "Props by visit: the meeting room's chairs pushed in and both stoves cold on the first; chairs out and the stoves lit after run 7; cups on the tables when the room is full after run 9. The arena gate stays shut until it is built."
  ]
