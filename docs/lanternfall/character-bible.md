@@ -296,7 +296,11 @@ hanging made a cold reader take her for a plant.
 - Tics: agrees with Solenne, then quietly does otherwise [L]. Uses Rook's name before anyone has told him it.
 - Under stress: more courteous.
 - Never says: sarcasm, a sly aside, anything that winks; a refusal to Solenne's face.
-- Real lines: "Ah, so you made it out." [L, 4 Dec; replaces "You got out, then." of 24 Nov]. "The gate opens for what the order has sent for, Rook, and it sent for my
+- Real lines: "Ah, so you made it out." [L, 4 Dec; replaces "You got out, then." of 24 Nov]. "Not quite. He was a
+  missing child whom his mother asked to find. The neighborhood kids went scavenging in the outskirts and ran
+  into some trouble apparently. They came back without Fen. So his mother called me - and I called Solenne."
+  [L, 4 Dec, word for word; Ladi wrote it long and spoken on purpose, so he does not sound like every other
+  speaker. Do not cut his sentences short.] "The gate opens for what the order has sent for, Rook, and it sent for my
   crates." / "If it ever sends for a man, I expect I would hear of it before he did." [L keep].
 
 **4. Relationship stakes**
