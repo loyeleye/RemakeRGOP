@@ -1,0 +1,16 @@
+# The hub and the dark field (maps thread, 4 Dec 2026, DRAFT)
+
+Ladi's go for plan pictures: 4 Dec ("1. Yes ... 4. Yes" to the story thread's list). Ladi's name: "We can call fixers
+place the hub". "The dark field" is a working name.
+
+- **The hub** (`build/hub.json`, `sketches/hub-plan-1.png`): the Fixer's room, off the wreck city board through his
+  door at the city's (2, -3), 16 by 10, with a walled yard behind, 16 by 11. In the room: the street door and window,
+  her fixed spot just inside the window, his counter at the back, the stove, the trestle table, benches stacked on the
+  east wall, and standing room for eight. In the yard: run 7's cart and crates, the jobs board, the gate to the dark
+  field, and two spare doors.
+- **The dark field** (`build/dark-field.json`, `sketches/dark-field-plan-1.png`): a base-game shrine for 2 to 4 guilds,
+  45 by 45. The brazier is in the middle, each corner has a start with a lamp lit from the start, and wreck heaps break
+  sight lines. All four quarters are the same ground turned a quarter. There are 40 wisp spots, nightshade loops, and
+  cold posts as scenery. No water.
+
+`python3 build/hub.py` writes both boards and both pictures, and checks that every spot can be reached.

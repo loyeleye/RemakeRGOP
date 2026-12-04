@@ -1,0 +1,133 @@
+{
+ "about": "The hub (Ladi, 4 Dec: \"We can call fixers place the hub\"): the Fixer's place, a room off the wreck city board through his door at the city's (2, -3), with a walled yard behind. Hub frame: x east, y south, the street door at (0, 0). DRAFT.",
+ "legend": {
+  ".": "the room's floor (boards)",
+  ",": "the yard (packed earth)",
+  "#": "wall",
+  "E": "the street door",
+  "w": "the street window (her spot is just inside it)",
+  "C": "his counter",
+  "S": "the stove",
+  "T": "the trestle table",
+  "b": "benches, stacked on the east wall at first, put down as the room fills",
+  "B": "the back door to the yard",
+  "k": "the cart (run 7's)",
+  "c": "crates",
+  "J": "the jobs board",
+  "G": "the gate to the dark field",
+  "D": "a spare door, shut for now",
+  "l": "the yard's lamp",
+  "_": "the Fixer's street (the city board)",
+  " ": "not on the board"
+ },
+ "rows": [
+  "                  ",
+  "#########GG#######",
+  "#kkkkk,,,,,,,,,,,#",
+  "#kkkkk,cc,,,,,l,,#",
+  "#,,,,,,cc,,,,,,,,#",
+  "#,,,,,,,,,,,,,,,,D",
+  "#,,,,,,,,,,,,,,,,#",
+  "J,,,,,,,,,,,,,,,,#",
+  "J,,,,,,,,,,,,,,,,#",
+  "#,,,,,,,,,,,,,,,,#",
+  "#,,,,,,,,,,,,,,,,D",
+  "#cc,,,,,,,,,,,,,,#",
+  "#cc,,,,,,,,,,,,,,#",
+  "#############B####",
+  "#......CCCC......#",
+  "#......CCCC......#",
+  "#...............b#",
+  "#...............b#",
+  "#SS....TTTTTT...b#",
+  "#SS....TTTTTT...b#",
+  "#...............b#",
+  "#...............b#",
+  "#...............b#",
+  "#................#",
+  "####Eww###########",
+  "__________________"
+ ],
+ "frame": {
+  "x0": -4,
+  "x1": 13,
+  "y0": -24,
+  "y1": 1
+ },
+ "spots": {
+  "enter": [
+   0,
+   -1
+  ],
+  "solenne": [
+   1.5,
+   -1
+  ],
+  "fixer": [
+   4.5,
+   -8
+  ],
+  "rookAtCounter": [
+   4.5,
+   -7
+  ],
+  "stand": [
+   [
+    -1,
+    -3
+   ],
+   [
+    0,
+    -7
+   ],
+   [
+    2,
+    -3
+   ],
+   [
+    10,
+    -3
+   ],
+   [
+    10,
+    -7
+   ],
+   [
+    -1,
+    -8
+   ],
+   [
+    7,
+    -3
+   ],
+   [
+    9,
+    -9
+   ]
+  ],
+  "jobsBoard": [
+   -3,
+   -16.5
+  ],
+  "arenaGate": [
+   5.5,
+   -22
+  ],
+  "spareDoors": [
+   [
+    12,
+    -19
+   ],
+   [
+    12,
+    -14
+   ]
+  ]
+ },
+ "notes": [
+  "Her spot is fixed: just inside the street window, by the door jamb, standing, facing the street. She is there on every visit.",
+  "Standing room for eight (stand), along the walls and round the stove and table, so the room reads full after run 9 and bare on the first visit (benches stacked, only the Fixer and her).",
+  "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
+  "The street window faces south onto the Fixer's street. The lift's column is north, over the wall, so it is not seen from that window; from the yard it is, above the north wall. If the beat needs Rook to look at the column past her, it could play from the street door or the yard instead."
+ ]
+}
