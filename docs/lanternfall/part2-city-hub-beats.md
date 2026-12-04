@@ -40,8 +40,8 @@ names the Fixer from her door.
   something where everyone else has told him. It is a relief, and a man who was dropped by someone kind should
   not trust it.
 - **Nights 2 and 3:** competence, and warmth creeping in. The room fills, people know his face, he is paid. It is
-  a life he could settle for. Meanwhile the one person who knows the Fixer best is telling him to leave her out
-  of it, and Rook hears that.
+  a life he could settle for. Meanwhile the one person who knows the Fixer best has told him to leave her out
+  of it, and Rook heard that. On the third night she only waits, and it shows.
 - **The ending:** the floor goes. The room empties, the price is named, and the woman who twice said "not my
   business" asks how much.
 
@@ -54,7 +54,7 @@ names the Fixer from her door.
 | She brought Rook out of necessity and means to drop him at the city | A, 29 Nov | Hub, first visit: her hand held out |
 | The Fixer keeps him on against her wish, politely | L idea, 27 Nov | Hub, first visit: "one more night" |
 | Night 1 as proposed (her hand, the Fixer's ask) | L, 3 Dec | Hub, first visit |
-| Nights 2 and 3: she works out the Fixer is up to something and tells him not to get her involved | L, 3 Dec | Hub, second and third visits |
+| Night 2: she works out the Fixer is up to something and tells him not to get her involved. Night 3: she says nothing and waits at the hub, impatient | L, 3 Dec (7:17 PM, corrected 10:13 PM) | Hub, second and third visits |
 | The Fixer's place is the hub; only he and Solenne at first; it fills as the player gets things done | L, 3 Dec | Every visit |
 | The hub has other things to do, such as the training arena with a themed map that a score unlocks | L, 3 Dec | The yard |
 | Rook does not try the gate on arrival; he asks about it after run 7 | L | Hub, second visit |
@@ -172,11 +172,14 @@ Benches down, the stove lit, talk in the room. People nod to Rook. She is at the
   again. Nothing is made of it.
 - The Fixer pays him.
 
-**C3. The third ask [L, 3 Dec].** The Fixer turns toward the window and begins a sentence to her about
-tomorrow.
-- NEW LINE 11, Solenne: she stops him before he has said what it is. A different shape from B3: there she
-  answered a plan, here she refuses to hear one. Still no reason.
-- NEW LINE 12, the Fixer: a short apology to her. Then he puts the job to Rook, as he did the night before.
+**C3. The third job; she waits [L, 3 Dec 10:13 PM].** Ladi: "She only says leave me out on the 2nd night. The
+third night she just sits at the hub impatiently." So she says nothing on this visit, and the Fixer says nothing
+to her. (My first draft had him begin to ask her and her cut him off. Withdrawn.)
+- Her impatience, shown and not said [D]: for the first time she has her back to the window and faces the room,
+  arms folded, eyes on the Fixer and not on the street. She wants her light and wants to be gone, and she is
+  still here. She stands: she is always standing in play [L]. If Ladi wants her seated here, that is a new
+  sprite and a change to that rule.
+- NEW LINE 11, the Fixer to Rook: the third job, put to him as on the night before.
 - NEW THOUGHT B, Rook: three nights' coin and no nearer the gate; how easy this would be to go on doing. He
   takes the job. (Not a counting line.)
 
@@ -197,8 +200,29 @@ counter, her at the window, Rook by the stove.
 - The Rook still [L]: apprehension; he is testing whether he can trust them. His hand goes to the lantern on
   his hip.
 - Solenne, to the Fixer: "How much?" [Bible; L] End on her mouth. End of Part 2.
-- What is new is only what comes before it: she has told the Fixer twice to leave her out, and the player has
-  heard her. Now she asks the price. It stays unreadable [L]: selling him, or learning who hunts him.
+- What is new is only what comes before it: she told the Fixer once to leave her out, and then spent a night
+  waiting in the room without a word. Now she asks the price. It stays unreadable [L]: selling him, or learning who hunts him.
+
+## From gameplay (10:13 PM) [gameplay D, accepted by me]
+Nothing in these beats fights the runs as built. Run 7 starts at the Fixer's door, so talking to him leads
+straight in. Runs 8 and 9 start elsewhere on the city board (the shop street, about 25 tiles east; the
+warehouse), so after the Fixer's line Rook walks out of the hub and the run opens where he arrives. Run 8 ends
+on Zohra's street and run 9 hands over to the Fixer's door, so C1 and D fit as written.
+
+## From maps (10:14 PM) and the build thread (10:15 PM) [theirs; accepted by me]
+- Maps drew plans of the hub and the dark field and showed Ladi (docs/lanternfall/maps/part2-hub/ on
+  claude/project-thread-x349ko, cc7ba8f). The street window faces south and the lit column is north, so Rook
+  cannot look past her at it. I asked for a high back window in the north wall over the Fixer's counter, with the
+  column in it: whenever Rook talks to the Fixer, the lift is in the glass over the man's shoulder.
+- The build will own the hub step once Ladi agrees the beats. Cheap for it: one room visited four times with a
+  different cast, a tap for one line each, "Talk to the Fixer" starting the run, her hand held out, coin hand to
+  hand, the back door opening on visit 2, the "???" tag turning to "Fixer" on the mother's line, the bell.
+  Moderate: the room emptying at curfew (needs a wide door), the jobs board, the walk-in with the wide picture.
+  Costly: every new speaker needs a model (porter, carrier, Zohra, the niece, Hob, Fen's mother, two or three
+  more for the full room); props per visit are maps'; the arena is the largest item, so hub first with its gate
+  shut. The gate scene (B1) and Zohra's street (C1) are cheapest as strips or held pictures.
+- The build's note on the ending: the two looks and "End on her mouth" need a picture or a held still; no face
+  reads at board size.
 
 ## The hub between jobs
 - **Who is in it [D].** First visit: the Fixer and Solenne. After run 7: the porter and one carrier. After run
@@ -214,7 +238,7 @@ counter, her at the window, Rook by the stove.
   Fixer's carriers learn to pull in the dark. If the player found the sign on the day walk, Rook may have one
   thought the first time he goes through the gate [D, not written].
 
-## New lines needed (12 spoken, 2 thoughts), by speaker
+## New lines needed (11 spoken, 2 thoughts), by speaker
 | # | Who | To | What it has to do |
 |---|---|---|---|
 | 1 | Fen's mother | the Fixer | Thanks; gives the word "Fixer" |
@@ -226,8 +250,7 @@ counter, her at the window, Rook by the stove.
 | 8 | Rook | the Fixer | Takes it |
 | 9 | Solenne | the Fixer | Leave me out of it |
 | 10 | The Fixer | Solenne | Agrees at once; the job stands |
-| 11 | Solenne | the Fixer | Stops him before he says it |
-| 12 | The Fixer | Solenne, then Rook | Apologises; asks Rook directly |
+| 11 | The Fixer | Rook | The third job (night 3; she says nothing that night [L]) |
 | A | Rook, thought | | After her line on night 2: he stays for the gate, knowing |
 | B | Rook, thought | | Night 3: no nearer the gate; how easy to go on |
 Existing lines kept: the Fixer's greeting [L]; the three gate lines (one L, two D); Zohra's four [L]; the
