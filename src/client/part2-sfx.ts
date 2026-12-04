@@ -7,7 +7,8 @@
 // nightshades' hush when he stands at the light's edge by them.
 
 import type { StoryView } from "../engine/protocol.js";
-import { audioOut } from "./sound.js";
+import { entranceDuck, sceneDuckTo } from "./part2-music.js";
+import { audioOut, footfall } from "./sound.js";
 
 type Camp = NonNullable<StoryView["camp"]>;
 type Run2 = NonNullable<StoryView["run2"]>;
@@ -19,7 +20,15 @@ export const PART2_SFX = {
   /** Each loop at full (build's guesses, for Ladi's ear). */
   /** Run 1: the wreck's air (the quietest thing in the game), fading as the flame tone comes up; the hush full within `near` tiles of a nightshade and gone past 3 (the README). */
   run1: { air: 0.22, airUnderFlame: 0.4, tone: 0.5, hush: { full: 1, gone: 3 } },
-  gains: { "wreck-air": 1, "flame-tone": 1, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.7, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
+  /**
+   * The brazier's fire (p2-sfx-brazier-fire, the gameplay thread's 10 s loop, 4 Dec; Ladi of the flame tone it replaces:
+   * "The current one sounds like static"): held under `run1.tone` in run 1 and the dark runs after it, a step a bank; and
+   * on run 2's brazier at `run2Tone`, a step a light as it fills (Ladi: "The brazier would be for run 2 as well"), until
+   * the offspring has had the fire. Its gain is twice the old tone's, the gameplay thread's guess from its measured level
+   * (the crackles carry it); nobody has heard it in play.
+   */
+  run2Tone: 0.5,
+  gains: { "lamphand-squeeze": 0.9, "wreck-air": 1, "brazier-fire": 2, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.7, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
   /** Run 2's cheer has voices in it (a small crowd, no words found): Ladi's to allow or drop. Off, the music's last phrase carries the end. */
   cheer: true,
   /** The fire is full within `full` tiles and gone past `gone` (build). */
@@ -33,11 +42,15 @@ export const PART2_SFX = {
   hush: { full: 8, gone: 12 },
   /** After the fight (held piece 4e): the wreck's air under the pictures, at this share of its level in the wreck, cut dead on the fist (the gameplay thread, 30 Nov). */
   heldAir: 1 / 3,
+  /** Under held pictures at the fire (1-2a, 1-2e): the fire at this share of its full level, about its middle in the camp walk. */
+  heldFire: 0.5,
+  /** Under the lamp hand's squeezebox, the wary loop at this share for its length (the story thread's 0.6 for 5 s). */
+  squeezeDuck: { to: 0.6, sec: 5 },
   /** How fast a loop follows him (s). */
   follow: 0.25,
 };
 
-const NAMES = ["wreck-air", "shade-hush", "snuff", "ember-catch", "flame-tone", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
+const NAMES = ["lamphand-squeeze", "wreck-air", "shade-hush", "snuff", "ember-catch", "brazier-fire", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
 type Name = (typeof NAMES)[number];
 
 let buffers: Partial<Record<Name, AudioBuffer>> | null = null;
@@ -117,8 +130,15 @@ class CampSfx {
     l.g.gain.cancelScheduledValues(this.c.currentTime);
     l.g.gain.setValueAtTime(0, this.c.currentTime);
   }
+  squeeze = -1;
   step(c: Camp) {
     const S = PART2_SFX, h = c.hear;
+    // The lamp hand's squeezebox (a second tap on her), the wary loop dipping under it.
+    if (c.squeeze !== undefined && c.squeeze !== this.squeeze) {
+      const first = this.squeeze < 0 && c.squeeze >= 0;
+      this.squeeze = c.squeeze;
+      if (first) this.once("lamphand-squeeze"), sceneDuckTo(S.squeezeDuck.to, S.squeezeDuck.sec);
+    }
     if (!h) return;
     this.hold("camp-fire", closeness(h.fire, S.fire));
     this.hold("shade-hush", closeness(h.shade, S.hush));
@@ -166,6 +186,16 @@ export function p2Air(on: boolean) {
   scene.cut("wreck-air");
 }
 
+/** A held scene's fire bed: on, or faded out. */
+export function p2Fire(on: boolean) {
+  const o = audioOut();
+  if (!o) return;
+  load(o.c);
+  if (!buffers) return;
+  if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
+  scene.hold("camp-fire", on ? PART2_SFX.heldFire : 0);
+}
+
 /** Each frame of the camp walk: its loops. With no walk, they fade out. */
 export function campSfx(c: Camp | undefined) {
   const o = audioOut();
@@ -181,12 +211,21 @@ export function campSfx(c: Camp | undefined) {
 }
 
 let run2: { sfx: CampSfx; last: Run2 | null } | null = null;
+let step = false;
+/** The yard is held down under her footsteps (the entrance prototypes). */
+let hushed = false;
+function hush(on: boolean) {
+  if (on === hushed) return;
+  hushed = on;
+  entranceDuck(on, ...[run2?.sfx, scene].filter((x): x is CampSfx => !!x).map((x) => ({ g: x.bus, level: PART2_SFX.gain })));
+}
 
 /** Each tick of run 2: a crew light fizzing past warm; at full the cheer, the lines of light, the cage taking it, the hands on him. */
 export function run2Sfx(r: Run2 | undefined) {
   const o = audioOut();
   if (o && r) load(o.c);
   if (!r || !o) {
+    hush(false);
     run2?.sfx.silence();
     run2 = null;
     return;
@@ -195,7 +234,17 @@ export function run2Sfx(r: Run2 | undefined) {
   run2 ??= { sfx: new CampSfx(o.c, o.o, buffers), last: null };
   const p = run2.last, s = run2.sfx, e = r.end, pe = p?.end;
   run2.last = r;
+  // Its brazier: the fire rising as it fills, full at the end, gone once the offspring's arrival has begun on the board.
+  s.hold("brazier-fire", r.filled === 0 || r.scene?.end ? 0 : PART2_SFX.run2Tone * Math.max(1 / 7, r.filled / Math.max(1, r.of)));
   if (!p) return;
+  // Solenne's entrance prototypes: a footfall a tile while she walks (not her jump to the wagons after the last picture), the scene's tune held down under them.
+  const her = r.scene?.end?.her, was = p.scene?.end?.her;
+  // Down from her first step until the last picture (the eye follows her for just that long), and never left down.
+  hush(!!her?.fig && !!r.scene?.end?.hush);
+  if (her?.fig) {
+    if (!was) step = false;
+    else if ((was.x !== her.x || was.y !== her.y) && Math.max(Math.abs(was.x - her.x), Math.abs(was.y - her.y)) <= 1) footfall((step = !step), Math.max(-0.6, Math.min(0.6, (her.x - 18) / 30)));
+  }
   if (r.fizz && r.fizz.tick !== p.fizz?.tick) s.once("fizz");
   if (e && !pe && PART2_SFX.cheer) s.once("cheer");
   if (e?.lines !== undefined && pe?.lines === undefined) s.once("light-lines");
@@ -205,8 +254,8 @@ export function run2Sfx(r: Run2 | undefined) {
 
 let run1: { sfx: CampSfx; last: Run1 | null } | null = null;
 
-/** Each tick of run 1: the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the flame tone rising a step a bank; the lamps at the end. */
-export function run1Sfx(r: Run1 | undefined) {
+/** Each tick of run 1, and of the later runs that share its dark (`wreck` false: without the wreck's air): the wreck's air; the hush as one comes near; the snuff as one goes out; the ember as the brazier first catches, then the fire rising a step a bank; the lamps at the end. */
+export function run1Sfx(r: Run1 | undefined, wreck = true) {
   const o = audioOut();
   if (o && r) load(o.c);
   if (!r || !o) {
@@ -219,8 +268,9 @@ export function run1Sfx(r: Run1 | undefined) {
   const S = PART2_SFX.run1, p = run1.last, s = run1.sfx, closing = r.closing !== undefined;
   run1.last = r;
   const k = r.banks / r.of;
-  s.hold("wreck-air", closing ? 0 : S.air * (1 - (1 - S.airUnderFlame) * k));
-  s.hold("flame-tone", closing || r.banks === 0 ? 0 : S.tone * Math.max(1 / 7, k));
+  // The wreck's air (the creak) is run 1's alone (Ladi, 1 Dec): the runs after it have beds of their own (part2-beds.ts).
+  s.hold("wreck-air", closing || !wreck ? 0 : S.air * (1 - (1 - S.airUnderFlame) * k));
+  s.hold("brazier-fire", closing || r.banks === 0 ? 0 : S.tone * Math.max(1 / 7, k));
   s.hold("shade-hush", closing || r.end ? 0 : closeness(r.near, S.hush));
   if (!p) return;
   if (r.snuffed && r.snuffed.tick !== p.snuffed?.tick) s.once("snuff");

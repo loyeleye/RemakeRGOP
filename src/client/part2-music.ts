@@ -3,8 +3,9 @@
 // with A."). Mureka's terms for selling are not confirmed (CREDITS.md). One beat is one tick at 100 a
 // minute; a bar is 2.4 s.
 //
-// The camp walk: the yard tune loops, the low note (a C under a tune in D) very quietly under it; on a tap
-// that doesn't add up the tune drops to about an eighth for two beats while the low note comes up.
+// The camp walk: no tune (Ladi, 30 Nov 12:48 PM: the yard tune came in too early, he is still suspicious of them; the
+// story thread's cueing: its first sound in Part 2 is the second night). The low note (a C under a tune in D) alone,
+// and on a tap that doesn't add up it comes up for two beats.
 // Run 2: the work song thin, middle and full, moving on at a 4-bar line as the brazier fills; at full its
 // last phrase with the cheer. The levels and the switch points are the build's and the gameplay thread's
 // guesses, for Ladi's ear.
@@ -16,7 +17,7 @@ type Camp = NonNullable<StoryView["camp"]>;
 type Run2 = NonNullable<StoryView["run2"]>;
 
 export const PART2_MUSIC = {
-  camp: { tune: 0.5, low: 0.06, duck: 1 / 8, lowUp: 0.35, beats: 2, beatSec: 0.6 },
+  camp: { tune: 0.5, low: 0.06, lowUp: 0.35, beats: 2, beatSec: 0.6, heldLow: 0.05 },
   /** Run 2's loops, and the bank each starts at (the gameplay thread's picks): -2 at 5, -3 at 11. */
   run2: { gain: 0.55, at: [0, 5, 11], lineSec: 9.6, endGain: 0.6 },
 };
@@ -89,9 +90,9 @@ class Player {
 
 // ------------------------------------------------------------------ the camp walk
 
-let camp: (Player & { tune?: Voice | null; low?: Voice | null; wrong?: number }) | null = null;
+let camp: (Player & { low?: Voice | null; wrong?: number }) | null = null;
 
-/** Each tick of the camp walk: the yard tune and the low note under it; a tap that doesn't add up ducks the tune. With no walk, it fades. */
+/** Each tick of the camp walk: the low note; a tap that doesn't add up brings it up. With no walk, it fades. */
 export function campMusic(c: Camp | undefined) {
   const o = audioOut();
   if (!c || !o) {
@@ -100,23 +101,43 @@ export function campMusic(c: Camp | undefined) {
     return;
   }
   const M = PART2_MUSIC.camp;
-  const tune = want(o.c, "p2-camp.mp3"), low = want(o.c, "p2-low-note.wav");
-  if (!tune || !low) return;
+  const low = want(o.c, "p2-low-note.wav");
+  if (!low) return;
   camp ??= new Player(o.c, o.o);
-  if (!camp.tune) {
-    camp.tune = start(o.c, camp.bus, "p2-camp.mp3", M.tune, true);
+  if (!camp.low) {
     camp.low = start(o.c, camp.bus, "p2-low-note.wav", M.low, true);
-    camp.voices = [camp.tune, camp.low].filter((v): v is Voice => !!v);
+    camp.voices = camp.low ? [camp.low] : [];
     camp.wrong = c.wrong;
   }
   if (c.wrong !== undefined && c.wrong !== camp.wrong) {
     camp.wrong = c.wrong;
     const a = o.c.currentTime, hold = M.beats * M.beatSec;
-    camp.tune?.g.gain.setTargetAtTime(M.tune * M.duck, a, 0.03);
-    camp.tune?.g.gain.setTargetAtTime(M.tune, a + hold, 0.15);
     camp.low?.g.gain.setTargetAtTime(M.lowUp, a, 0.05);
     camp.low?.g.gain.setTargetAtTime(M.low, a + hold, 0.25);
   }
+}
+
+// ------------------------------------------------------------------ the low note under held pictures
+
+let heldLowP: (Player & { low?: Voice | null }) | null = null;
+let heldLowGen = 0;
+/** Under the first night's pictures (1-2a), with no tune: the low note very quiet; or faded out. */
+export function heldLow(on: boolean, tries = 12, gen = ++heldLowGen) {
+  const o = audioOut();
+  if (gen !== heldLowGen) return;
+  const again = () => tries > 0 && setTimeout(() => heldLow(true, tries - 1, gen), 400);
+  if (!on || !o) {
+    heldLowP?.silence(1);
+    heldLowP = null;
+    if (on) again();
+    return;
+  }
+  if (!want(o.c, "p2-low-note.wav")) return void again();
+  if (heldLowP) return;
+  heldLowP = new Player(o.c, o.o);
+  heldLowP.low = start(o.c, heldLowP.bus, "p2-low-note.wav", 0, true);
+  heldLowP.low?.g.gain.setTargetAtTime(PART2_MUSIC.camp.heldLow, o.c.currentTime, 0.4);
+  heldLowP.voices = heldLowP.low ? [heldLowP.low] : [];
 }
 
 // ------------------------------------------------------------------ run 2
@@ -126,7 +147,8 @@ let run2: (Player & { loop?: Voice | null; part?: number; next?: number; ended?:
 /** Each tick of run 2: the work song, a fuller loop at each step from the next 4-bar line; at full its last phrase. With no run, it fades. */
 export function run2Music(r: Run2 | undefined) {
   const o = audioOut();
-  if (!r || !o) {
+  // The walk in before the run (RUN2.walkIn): the work has not begun, so no work song yet.
+  if (!r || r.scene?.in || !o) {
     run2?.silence(0.3);
     run2 = null;
     return;
@@ -169,15 +191,16 @@ export function run2Music(r: Run2 | undefined) {
 // ------------------------------------------------------------------ under the held pictures
 
 /**
- * A tune under a scene of pictures (story/part2-music-notes.md, as the gameplay thread set it out on 30 Nov after Ladi's
- * "Drafts too, as placeholders"): the crew's tune under 1e (rising as they arrive playing it), 1-2a and 1-2e (at the
- * camp walk's level) and 1-2c (going down over its first picture); the flashback's three passages from Ladi's harp take (the story thread's
+ * A tune under a scene of pictures: the first night's wary loop (no tune in it; the gameplay thread's, Ladi's yes 30 Nov 1:00 PM)
+ * rising in on 1e and carried unbroken through 1-2a and the camp walk, going out over 1-2e's first picture as the crew's tune
+ * comes in; the crew's tune first heard at 1-2e, rising in over its first picture (the story
+ * thread's cueing under Ladi's ruling, 30 Nov: nowhere before the second night), and 1-2c (going down over its first picture); the flashback's three passages from Ladi's harp take (the story thread's
  * plan, approved by Ladi 30 Nov): fbA under f1, fbTrial under the trial until the bell, fbB under f1b, cut dead on "Here!". A piece that wants the tune already playing takes it over where it is; any piece that doesn't lets it fade.
  */
-export const SCENE_TUNES = { camp: "p2-camp.mp3", fbA: "p2-fb-a.mp3", fbTrial: "p2-fb-trial.mp3", fbB: "p2-fb-b.mp3" } as const;
+export const SCENE_TUNES = { wary: "p2-night1-wary.mp3", camp: "p2-camp.mp3", fbA: "p2-fb-a.mp3", fbTrial: "p2-fb-trial.mp3", fbB: "p2-fb-b.mp3" } as const;
 export type SceneTune = keyof typeof SCENE_TUNES;
 /** Levels and fades (the build's picks for Ladi's ear): the flashback's passages come already levelled. */
-export const SCENE_MUSIC = { camp: PART2_MUSIC.camp.tune, fbA: 0.9, fbTrial: 0.9, fbB: 0.9, riseFrom: 0.08, release: 0.8 };
+export const SCENE_MUSIC = { wary: 0.4, camp: PART2_MUSIC.camp.tune, fbA: 0.9, fbTrial: 0.9, fbB: 0.9, riseFrom: 0.08, release: 0.8 };
 
 const sceneBufs = new Map<string, Promise<AudioBuffer>>();
 function loadTune(c: AudioContext, f: string) {
@@ -192,52 +215,96 @@ function loadTune(c: AudioContext, f: string) {
   return p;
 }
 
-let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c: AudioContext; gen: number } | null = null;
+let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c: AudioContext; gen: number; gain: number; steadyAt: number } | null = null;
 let sceneGen = 0;
 
 /**
- * Play `tune` under a scene: at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
+ * Play `tune` under a scene (round again at its end with `loop`): at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
  * same tune is already playing (the last piece's), it carries on and only its level moves.
  */
-export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number } = {}, tries = 12) {
+export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean; sync?: boolean; xfade?: number } = {}, tries = 12, askedMs = performance.now()) {
   const out = audioOut();
   // Sound not started yet (a page opened straight onto a scene): try again shortly, unless something else has asked since.
   if (!out) {
     const g0 = ++sceneGen;
-    if (tries > 0) setTimeout(() => sceneGen === g0 && sceneMusic(tune, o, tries - 1), 400);
+    if (tries > 0) setTimeout(() => sceneGen === g0 && sceneMusic(tune, o, tries - 1, askedMs), 400);
     return;
   }
   const c = out.c, gain = o.gain ?? SCENE_MUSIC[tune], gen = ++sceneGen;
   if (scene && scene.tune === tune) {
     scene.gen = gen;
+    scene.gain = gain;
+    scene.steadyAt = c.currentTime + (o.rise ?? 1);
     scene.g.gain.cancelScheduledValues(c.currentTime);
     scene.g.gain.setValueAtTime(scene.g.gain.value, c.currentTime);
     scene.g.gain.linearRampToValueAtTime(gain, c.currentTime + (o.rise ?? 1));
     return;
   }
-  sceneStop(0.6);
+  // The last tune goes over `xfade` seconds (the wary loop out as the crew's tune comes in, 1-2e).
+  sceneStop(o.xfade ?? 0.6);
   const g = c.createGain();
   g.gain.value = 0;
   g.connect(out.o);
-  const s = (scene = { tune, src: null as AudioBufferSourceNode | null, g, c, gen });
+  const s = (scene = { tune, src: null as AudioBufferSourceNode | null, g, c, gen, gain, steadyAt: c.currentTime + (o.rise ?? 0.8) });
   loadTune(c, SCENE_TUNES[tune])
     .then((b) => {
       if (scene !== s || s.gen !== gen) return;
       const src = c.createBufferSource();
       src.buffer = b;
-      // The crew's tune and the trial's placeholder loop go round; the flashback's passages play once.
-      src.loop = tune === "camp" || tune === "fbTrial";
+      // The crew's tune and the trial's placeholder loop go round; the flashback's passages play once unless asked to.
+      src.loop = tune === "camp" || tune === "fbTrial" || tune === "wary" || !!o.loop;
+      // The wary loop's mp3 has a short gap at each edge (its README): loop inside it.
+      if (tune === "wary") (src.loopStart = 0.05), (src.loopEnd = b.duration - 0.05);
       src.connect(g);
       const t = c.currentTime;
       g.gain.setValueAtTime(o.rise ? SCENE_MUSIC.riseFrom * gain : 0, t);
       g.gain.linearRampToValueAtTime(gain, t + (o.rise ?? 0.8));
-      src.start(t, Math.min(o.from ?? 0, Math.max(0, b.duration - 1)));
+      // `sync`: a tune timed to the scene starts as far in as it came late (fetching it), so its beats stay on their lines.
+      src.start(t, Math.min((o.from ?? 0) + (o.sync ? (performance.now() - askedMs) / 1000 : 0), Math.max(0, b.duration - 1)));
       src.onended = () => (src.disconnect(), scene === s && (scene = null));
       s.src = src;
     })
     .catch(() => {
       /* missing: the scene plays without it */
     });
+}
+
+/** Fetch a scene's tune now, so it is ready when its scene asks for it. */
+export function scenePreload(tune: SceneTune) {
+  const out = audioOut();
+  if (out) void loadTune(out.c, SCENE_TUNES[tune]).catch(() => {});
+}
+
+/** A voiced line over the scene: the tune dips under it for `sec` seconds, then comes back (not while it is still rising in). */
+export const SCENE_DUCK = { to: 0.4, down: 0.2, up: 0.6 };
+export function sceneDuck(sec: number) {
+  sceneDuckTo(SCENE_DUCK.to, sec);
+}
+/** The tune down to `to` of its level for `sec` seconds, then back. */
+export function sceneDuckTo(to: number, sec: number) {
+  const s = scene;
+  if (!s || s.c.currentTime < s.steadyAt) return;
+  const t = s.c.currentTime, D = SCENE_DUCK;
+  s.g.gain.cancelScheduledValues(t);
+  s.g.gain.setValueAtTime(s.g.gain.value, t);
+  s.g.gain.linearRampToValueAtTime(s.gain * to, t + D.down);
+  s.g.gain.setValueAtTime(s.gain * to, t + D.down + sec);
+  s.g.gain.linearRampToValueAtTime(s.gain, t + D.down + sec + D.up);
+}
+
+/**
+ * Solenne's entrance prototypes (the gameplay thread's cue, 2 Dec; its numbers are guesses nobody has heard): run 2's
+ * tune down to a third under her footsteps and held there, or back up. `bus` is any other gain to take with it.
+ */
+export const ENTRANCE_DUCK = { to: 1 / 3, down: 1.2, up: 0.6 };
+export function entranceDuck(on: boolean, ...more: { g: GainNode; level: number }[]) {
+  const D = ENTRANCE_DUCK;
+  for (const { g, level } of [...(run2 ? [{ g: run2.bus, level: 1 }] : []), ...more]) {
+    const t = g.context.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(level * (on ? D.to : 1), t + (on ? D.down : D.up));
+  }
 }
 
 /** Fade the scene's tune out over `sec` seconds, now. */
@@ -265,4 +332,64 @@ export function sceneRelease() {
   if (!s) return;
   const gen = s.gen;
   setTimeout(() => scene === s && s.gen === gen && sceneStop(SCENE_MUSIC.release), 250);
+}
+
+// ------------------------------------------------------------------ the runs' own music (the border run, runs 5 to 9)
+
+/**
+ * Slots for the gameplay thread's tracks (Ladi's Mureka renders from its prompts, 1 Dec; no files yet): one loop under
+ * each run, silent while its file is missing. `gain`: each one's level. Run 6's goes out when
+ * the offspring is heard (the fight's knocks take over). Runs 7 to 9 dip to `bellDuck` of their level under the curfew
+ * bell's last stretch. The border run's is one file: its level goes up a step at each stage of the work song, from
+ * `borderFrom` of its level to all of it. The day walk has three (the gameplay thread's mureka-daywalk.md, 3 Dec): the road
+ * for stretches 1 and 2, the hamlet for 3 and dusk for 4, which goes out at the sign and comes back low after.
+ */
+export const RUN_TUNES = { border: "p2-border.mp3", run5: "p2-run5.mp3", run6: "p2-run6.mp3", run7: "p2-run7.mp3", run8: "p2-run8.mp3", run9: "p2-run9.mp3", dwRoad: "p2-daywalk-road.mp3", dwHamlet: "p2-daywalk-hamlet.mp3", dwDusk: "p2-daywalk-dusk.mp3" } as const;
+export type RunTune = keyof typeof RUN_TUNES;
+export const RUN_MUSIC = { gain: { border: 0.5, run5: 0.5, run6: 0.5, run7: 0.5, run8: 0.5, run9: 0.5, dwRoad: 0.45, dwHamlet: 0.45, dwDusk: 0.45 } as Record<RunTune, number>, in: 1.5, follow: 0.5, bellDuck: 0.35, borderFrom: 0.5, borderStages: 3 };
+
+let runTune: { key: RunTune; g: GainNode; src: AudioBufferSourceNode | null; c: AudioContext } | null = null;
+const runMissing = new Set<string>();
+
+/**
+ * Each tick of a run with a slot: `key` is its tune and `level` 0 to 1 of its own gain (the dips and steps above).
+ * `key` null, or `dead` (the run is won or lost): it stops at once, with no fade. `follow`: seconds its level takes to get there.
+ */
+export function runMusic(key: RunTune | null, level = 1, dead = false, follow = RUN_MUSIC.follow) {
+  const out = audioOut();
+  if (runTune && (runTune.key !== key || dead || !out || runTune.c !== out.c)) {
+    const old = runTune;
+    runTune = null;
+    try {
+      old.g.gain.cancelScheduledValues(old.c.currentTime);
+      old.g.gain.setValueAtTime(0, old.c.currentTime);
+      old.src?.stop();
+    } catch {
+      /* already stopped */
+    }
+    old.g.disconnect();
+  }
+  if (!key || dead || !out || runMissing.has(key)) return;
+  const c = out.c, want = RUN_MUSIC.gain[key] * Math.max(0, Math.min(1, level));
+  if (runTune) return void runTune.g.gain.setTargetAtTime(want, c.currentTime, follow / 3);
+  const g = c.createGain();
+  g.gain.value = 0;
+  g.connect(out.o);
+  const t = (runTune = { key, g, src: null as AudioBufferSourceNode | null, c });
+  loadTune(c, RUN_TUNES[key])
+    .then((b) => {
+      if (runTune !== t) return;
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.loop = true;
+      src.connect(g);
+      g.gain.setTargetAtTime(want, c.currentTime, RUN_MUSIC.in / 3);
+      src.start();
+      t.src = src;
+    })
+    .catch(() => {
+      // No file yet: the run plays without it, and it is not asked for again this sitting.
+      runMissing.add(key);
+      if (runTune === t) (runTune = null), g.disconnect();
+    });
 }

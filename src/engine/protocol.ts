@@ -70,6 +70,8 @@ export interface StoryLine {
   draft?: boolean;
   /** A thought, not said aloud: a thought bubble over its player, never voiced (Rook in run 7, Ladi 25 Nov). */
   thought?: boolean;
+  /** A thought said aloud all the same, in the speaker's voice, where it has a clip (Rook's in Part 2, Ladi 30 Nov). */
+  aloud?: boolean;
   /** Its voice may start while another is still speaking (Nell and Sefa's "Granny!" as Hesta lands). */
   over?: boolean;
 }
@@ -98,6 +100,8 @@ export interface OptCell {
 export interface StoryView {
   /** The run's name, e.g. "The Grand Kindling". */
   run: string;
+  /** Story panels up (engine/panels.ts): which set, and `n` counting each showing, so the client answers the right one. Play waits. */
+  panels?: { id: import("./panels.js").PanelsId; n: number };
   /** Which movement (0, 1, 2) and its title. */
   movement: number;
   title: string;
@@ -221,6 +225,8 @@ export interface StoryView {
     bolt?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; away: number };
     /** The kill: from which tick, for how many, its light tearing out of it and it coming apart (OFFSPRING.death). */
     dying?: { t0: number; ticks: number };
+    /** Run 4's hand-off: the shard in the air from her to him (board tiles), from tick `t0` for `ticks`, `up` tiles high at the top. */
+    toss?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; up: number };
     flung?: { id: number; from: { x: number; y: number }; to: { x: number; y: number }; tick: number }[];
     teach?: { hint?: "show" | "strike" | "pull" | "cover" | "lure" | "loose" | "far" | "home" | "eye"; /** Run 4 again after a loss: the short hints. */ retry?: boolean; stand?: { x: number; y: number } };
   };
@@ -306,16 +312,74 @@ export interface StoryView {
    * last tap is made (the page goes on).
    */
   /** Part 2's run 1, the dark run: banks of how many, the lit circle (tiles), his warmth of three, whether he stands in the dark, the nightshades (board tiles, and whether each has hold of him), the nearest one (tiles), the last snuff and mark lost (ticks), the dark closing over him (tick), how many rounds lost, where the lantern lies, and the end (the lamps' places as they come; done hands on). */
-  run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; done?: true } };
+  /**
+   * Part 2's runs 5 and 6, the wayside fires (server/wayside.ts; drawn with run 1's dark and nightshades): the glass (ticks
+   * left of how many), the dusk's half-width and the road it shrinks to, the shard (open or covered), his pool and pull
+   * reach, the fire's own circle, a loose light's glow, the lights asleep in the dark, who faces where, the one warning
+   * (tick) and the bell over the last stretch, why the round went, the debug menu's see-through, and where he stands.
+   */
+  wayside?: { /** The camp after the run is on (CAMPS), and whose names have been said in it. */ camp?: { fen?: true; her?: true }; run: 5 | 6; left: number; of: number; half: number; road: { at: number; amp: number; turns: number }; rim: number; shard: { shown: boolean; glow: number; of: number }; pool: number; reach: number; fire: number; glow: number; asleep: number[]; looks: { id: number; x: number; y: number }[]; warned?: number; bell: { last: number; every: number }; why?: "glass" | "warmth" | "rook" | "fen" | "hide"; see?: true; me: { x: number; y: number };
+    /** Run 6: the culvert's dark zones (tiles from the brazier; the dusk's half-width is -1 then), where the offspring was heard (tick, board tile), the offspring (board tiles; what it is after: a wisp's id, rook, fen or brazier), the light the boy carries, and her save (tick). */
+    zones?: [number, number, number, number][]; heard?: { tick: number; x: number; y: number }; it?: { x: number; y: number; face: number; size: number; after: string | null; eating?: true }; carry?: number; saved?: number;
+    /** What the two at the fire are doing, for their clips (sit; run 6's stand, sunpull, glove, stare, reach), and her one pull over the water: the light she has, while it flies. */
+    acts?: { id: number; act: string }[]; sun?: { by: number; wisp: number; all?: number[] };
+    /** Run 5: Fen's pot, set before him as he faces this tile (the brazier's): 0 cold, 1 steaming, 2 bubbling. */
+    /** `fuel`: the banks so far as a share of the run's (the plume grows with it). */
+    pot?: { x: number; y: number; state: 0 | 1 | 2; fuel: number };
+    /** Run 6, v5: her warning (the camera nudges to her), the tell (tick), the hide, the tears in its back of `of`, the last tear (where), its bolt, and her holding its eye (the round lost). */
+    v5?: { nudge?: { x: number; y: number; tick: number }; tell?: number; hide?: { x: number; y: number }; tears: number; of: number; /** Where to strike (run 4's ring on its back): 1 the shard is out and he is in reach but not behind it, 2 a tap on its back strikes now. */ ring?: 1 | 2; torn?: { tick: number; x: number; y: number }; bolt?: number; eye?: number; /** With `eye`: its gaze caught him (the hit shows at once). */ caught?: true; /** Its eye on him (run 4's, RUN6.eye): its turn left, and once turned its gaze. */ stare?: { left: number; of: number; cone: number; r: number; gaze?: number; hold?: number }; /** Its leap (RUN6.leap): gathering, the tick it goes after `of` ticks of tell; and the leap under way. */ gather?: { go: number; of: number }; leap?: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } } };
+  /**
+   * The dark with pools of light (Part 2's border run and the wreck city's runs; sent beside `run1`, which carries the
+   * nightshades and his warmth): dark lies over everything but the pools (board tiles, radius in tiles; 16 at most).
+   * `sky`: the scene's light, as a share of the theme's day (0.5 if unset).
+   */
+  dusk?: { pools: { x: number; y: number; r: number }[]; sky?: number };
+  /**
+   * Part 2's border run (server/border.ts; sent beside `run1` and `dusk`): each post down the road (board tiles: where
+   * its lamp hangs, its lit radius, 0 unlit, its banks of how many, `small` the scripted tiny flame), the newest lit
+   * post (-1 before the first), Fen's player id and his last spark (the tick it left his hand, from where, to which
+   * post, ticks in the air), banks over the whole road and the work song's stage, who faces where, and the end
+   * (the tick the last lamp filled; `look` once Fen has turned to look back; done hands on). `walk`: the walk down
+   * the lit road afterwards (no lights, no warmth), ended by the yard's apron. The fork (v3): the posts of both
+   * branches are in `lamps`, the ones of the branch not taken unlit; `branch` once he has picked (0 west, 1 east),
+   * `fork` while the fork lamp is full and Fen waits for him to.
+   */
+  border?: { walk?: true; lamps: { x: number; y: number; r: number; fed: number; of: number; small?: true }[]; at: number; branch?: number; fork?: true; fen: number; spark?: { tick: number; x: number; y: number; post: number; ticks: number }; banks: number; song: number; looks: { id: number; x: number; y: number }[]; tries: number; end?: { at: number; look?: number; done?: true } };
+  /** Part 2, runs 7 to 9: the wreck city (engine/city.ts CityView), beside `run1` and `dusk`. */
+  city?: import("./city.js").CityView;
+  run1?: { banks: number; of: number; lit: number; warmth: number; of3: number; dark: boolean; shades: { id: number; x: number; y: number; on: boolean }[]; near: number; snuffed?: { tick: number; x: number; y: number }; brushed?: { tick: number; x: number; y: number }; marked?: number; closing?: number; tries: number; lantern?: { x: number; y: number }; end?: { at: number; lamps?: { x: number; y: number }[]; /** The scene on the board (RUN1.end.scene): who faces where, and who has no name tag. */ looks?: { id: number; x: number; y: number }[]; untagged?: number[]; done?: true } };
   /** Part 2's run 2: banks that counted of how many, where warm is, the last crew light to fizz past warm (tick and board tile), who faces where, and how it ends (ticks: when it filled, the lines ran, the bars lit, both had him; done hands on). */
   /** Part 2's first flashback, the trial (server/trial.ts): her banks, the chalked rows, the glass (ticks left of how many), how many times it has been turned over, the tick the bell rang, and done (hands on). */
   trial?: { filled: number; rows: number[]; her: number; need: number; left: number; of: number; turned: number; bell?: number; turning?: true; done?: true };
-  run2?: { filled: number; of: number; warm: number; fizz?: { tick: number; x: number; y: number }; looks?: { id: number; x: number; y: number }[]; end?: { at: number; lines?: number; lit?: number; held?: number; done?: true } };
-  camp?: { goal?: string; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
+  run2?: { filled: number; of: number; warm: number; fizz?: { tick: number; x: number; y: number }; looks?: { id: number; x: number; y: number }[]; end?: { at: number; lines?: number; lit?: number; held?: number; done?: true }; /** Its two scenes on the board (engine/run2-scene.ts): the walk in before it, and the offspring's coming after it. */ scene?: import("./run2-scene.js").Run2SceneView };
+  /** Part 2's arrival at the wreck city (server/arrival.ts): who faces whom, the coin counted from one hand to another (tick it starts, the two players), and done (hands on). */
+  arrival?: { looks: { id: number; x: number; y: number }[]; coin?: { tick: number; from: number; to: number }; done?: true };
+  /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): the stretch, the things to tap (`live` while a tap would still answer), the shapes standing (board tiles; `h` their height against a grown one), the cold at the sign (0 to 1), who faces where, `eye` while the view should hold him and the two coming to him at the sign (its middle and how many tiles it must show), `held` while the sign's scene has his controls, `after` once that scene is over and he has moved on, and done (hands on). */
+  daywalk?: { n: 1 | 2 | 3 | 4; things: { id: string; kind: string; x: number; y: number; h: number; live?: true }[]; shapes: { x: number; y: number; h: number }[]; cold: number; looks: { id: number; x: number; y: number }[]; eye?: { x: number; y: number; span: number }; held?: true; after?: true; done?: true };
+  camp?: { goal?: string; /** His place by the fire, while the goal sends him there: the ground is marked. */ seat?: { x: number; y: number }; /** The question at his place, before he sits. */ ask?: { text: string; choices: string[]; no: string }; done?: true; taps: { x: number; y: number; h: number }[]; shades: { x: number; y: number; near: boolean }[]; looks?: { id: number; x: number; y: number }[];
     /** How far Rook stands from the cook's fire and the nearest nightshade (tiles), for the loops. */
     hear?: { fire: number; shade: number };
     /** The tick of the last tap that doesn't add up, for the music. */
-    wrong?: number };
+    wrong?: number;
+    /** The tick the lamp hand played her squeezebox (a second tap on her, once a night). */
+    squeeze?: number;
+    /** A pose somebody holds while they stand (the boy asleep by the cart: the cast's sitting clip). */
+    acts?: { id: number; act: string }[];
+    /** The walk in: he is being walked up the road and through the gate, and has no controls yet. */
+    entering?: true;
+    /** A picture held over the walk (the lantern in the lantern man's hand): which, the tick it came up, and for how long (s). */
+    still?: { slot: string; tick: number; hold: number };
+    /**
+     * The second night (server/night2.ts): `pics` the tick its two pictures are to come up (the page says when they are
+     * over), `quiet` the tick the tune stopped, `bar` where the gate's bar lies across the gateway while it is barred
+     * (board tiles), `opened` the tick it came off.
+     */
+    night2?: { pics?: number; quiet?: number; bar?: { x: number; y: number }; opened?: number };
+    /**
+     * The day passing into dusk (server/day.ts): by day until `dusk`, the tick the light began to drop; `lit` are the
+     * camp's lamps lit so far (their places in CAMP_LIGHTS), `by` who lights them, and `spark` the newest one lit.
+     */
+    day?: { dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } } };
   pond?: { lantern: { x: number; y: number }; leaving?: boolean; walk?: number; light?: "afternoon" | "morning" | "sunset" | "night" | "dusk"; looks?: { id: number; x: number; y: number }[]; kitchen?: number;
     /** Part 1's chain: the walk's last tap was made, and the page goes on. */
     done?: boolean;
@@ -340,12 +404,16 @@ export type ClientMsg =
   | { t: "lobby" }
   /** Story run 9: go on from the full-screen still. */
   | { t: "on" }
+  /** Story panels shown (StoryView.panels.n), or skipped (`seen`: shown before in this sitting). */
+  | { t: "panels"; done: number; seen?: boolean }
   /** Story run 2: call the partner to a tile. */
   | { t: "call"; x: number; y: number }
   /** Part 2, run 4: show or hide the shard, or pull a wisp out of the offspring's wound. */
   | { t: "fight"; shard?: boolean; pull?: boolean; /** A tap on its back: a strike from behind with the shard out, or a pull with the wound open. */ hit?: boolean; /** Run 3: the hood-slip pictures are done (`seen`: they were skipped, seen before in this sitting). */ slipDone?: boolean; seen?: boolean }
   /** A walk: the answer to its "Play ...?" question. */
   | { t: "answer"; yes: boolean; pick?: number }
+  /** Part 2, run 9: turn him where he stands, to a way (`x`, `y`: -1, 0 or 1) or one of the eight ways round (`turn` 1 clockwise, -1 the other). */
+  | { t: "aim"; x?: number; y?: number; turn?: number }
   | { t: "ping"; at: number };
 
 export type ServerMsg =

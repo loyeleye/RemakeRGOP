@@ -292,9 +292,19 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #kitchen .close-up.in { opacity: 1; }
 
 /* The comet's strike (run 6 into 7): the whole screen white for a moment. */
+/* Run 2's hand-off into run 3: white from her blast, then his eyes opening (dark lids parting). */
+#blind { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+#blind .lid { position: absolute; left: -5%; right: -5%; height: 0; background: #06050a; box-shadow: 0 0 60px 40px #06050a; }
+#blind .lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 40% 40%; }
+#blind .lid.bot { bottom: 0; border-radius: 50% 50% 0 0 / 40% 40% 0 0; }
 #flash { position: fixed; inset: 0; background: #fff8e8; opacity: 0; pointer-events: none; z-index: 40; }
 #flash.go { animation: strike-flash 1.1s ease-out; }
 @keyframes strike-flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+/* Run 6: its gaze catches him. A short hard flash, and the board jolts. */
+#flash.hit { animation: hit-flash 0.5s ease-out; }
+@keyframes hit-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+#board.jolt { animation: hit-jolt 0.45s linear; }
+@keyframes hit-jolt { 0% { transform: translate(0, 0); } 12% { transform: translate(-14px, 8px); } 28% { transform: translate(12px, -7px); } 46% { transform: translate(-8px, 5px); } 66% { transform: translate(5px, -3px); } 84% { transform: translate(-2px, 1px); } 100% { transform: translate(0, 0); } }
 
 /* Runs 6 and 7: a held picture over the board. A plain dark card with the picture's name until the picture exists. */
 #still { position: fixed; inset: 0; z-index: 45; background: #0b0a12; display: grid; place-items: center; text-align: center; color: #e9dcc4; }
@@ -395,6 +405,9 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #gap-scene.morning.out .pic, #gap-scene.morning.out .creed { opacity: 0; }
 /* The dream (before run 1): 4:3 pictures, and the white the last one fades into. */
 #gap-scene.four3 .pic { width: min(100vw, calc(100vh * 4 / 3)); aspect-ratio: 4 / 3; }
+#gap-scene.full .pic { width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; }
+#gap-scene .pic .what { position: absolute; left: 50%; top: 50%; width: min(34em, 84%); transform: translate(-50%, -50%); margin: 0; font-size: 15px; line-height: 1.5; color: #ffffffb0; text-align: center; }
+#gap-scene .pic.real .what, #gap-scene .pic.wait .what { display: none; }
 #gap-scene .white { position: absolute; inset: 0; background: #fffaf0; opacity: 0; transition: opacity 1.5s ease-in; z-index: 1; pointer-events: none; }
 #gap-scene .white.on { opacity: 1; }
 #gap-scene .tags, #gap-scene .out, #gap-scene .creed { z-index: 2; }
@@ -409,6 +422,9 @@ body.in-ending #play .hud, body.in-ending #play .thumbs, body.in-ending #bark, b
 #gap-scene .glow .ph { display: none; }
 #gap-scene .glow.shake.real { animation: none; mix-blend-mode: normal; opacity: 0; }
 @keyframes glow-breathe { from { opacity: var(--glow-low, 0.6); } to { opacity: 1; } }
+/* A living still (Part 2's yard 20): the light layer pulses and turns a few degrees about its source. */
+#gap-scene .glow.live.real { animation: live-rays var(--live-sec, 3s) ease-in-out infinite; }
+@keyframes live-rays { 0%, 100% { opacity: var(--live-low, 0.7); transform: rotate(calc(-1 * var(--live-deg, 2deg))); } 50% { opacity: 1; transform: rotate(var(--live-deg, 2deg)); } }
 @media (prefers-reduced-motion: reduce) { #gap-scene .glow.real { animation: none; } }
 #gap-scene .creed { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92vw, 640px); margin: 0; text-align: center; font: italic 500 clamp(17px, 2.6vw, 23px)/1.4 Georgia, serif; color: #f6ead2; text-shadow: 0 1px 2px #000, 0 0 14px #000c, 0 0 28px #000a; opacity: 0; transition: opacity 0.7s; }
 #gap-scene .creed.on { opacity: 1; }
@@ -580,3 +596,31 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
   #trial .glass { width: 22px; height: 46px; }
   #trial.final { transform: translate(-50%, -50%) scale(1.1); }
 }
+
+/* Story panels (client/panels.ts): a band across the middle, the map dimmed behind, play paused. */
+#panels { position: fixed; inset: 0; z-index: 48; background: #05060cb0; opacity: 0; transition: opacity var(--fade, 0.2s); pointer-events: auto; }
+#panels.on { opacity: 1; }
+#panels .tap { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: #000000a0; color: #f3e6d0; font-size: 13px; letter-spacing: 0.04em; animation: tap-mark 1.6s ease-in-out infinite; }
+#panels .pic .spot { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #ffe2a0; background: #ffe2a018; box-shadow: 0 0 12px #ffe2a060; padding: 0; cursor: pointer; animation: spot-ring 1.6s ease-in-out infinite; }
+@keyframes spot-ring { 0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { #panels .pic .spot { animation: none; } }
+@keyframes tap-mark { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #panels .tap { animation: none; } }
+#panels .band { position: absolute; left: 0; right: 0; top: 50%; height: 34vh; transform: translateY(-50%); background: #120f0c; box-shadow: 0 0 40px #000c; overflow: hidden; }
+#panels.square .band { left: 50%; right: auto; width: min(62vh, 92vw); height: min(62vh, 92vw); transform: translate(-50%, -50%); }
+/* A wide picture shown whole (run 2's ending): the band is the picture's own 3:1 shape, as wide as the screen allows. */
+/* A line's wide strip over the running map (wideLine), for the strips marked low (the gate man's): in the bottom third, the map above it left clear and undimmed (Ladi, 3 Dec: "the bottom third of the screen ... so we can see the action still"). */
+#panels.wide.low { background: none; }
+#panels.wide.low .band { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; right: auto; width: min(96vw, 100vh); height: auto; aspect-ratio: 3 / 1; transform: translateX(-50%); border: 2px solid #f3e6d0d0; border-radius: 4px; box-shadow: 0 6px 30px #000c; }
+#panels.whole .band { left: 50%; right: auto; width: min(100vw, 240vh); height: auto; aspect-ratio: 3 / 1; transform: translate(-50%, -50%); }
+#panels .pic { position: absolute; inset: 0; background-size: cover; background-position: center; background-color: #2a2018; opacity: 0; transition: opacity var(--fade, 0.2s); display: flex; align-items: center; justify-content: center; }
+#panels .pic.on { opacity: 1; }
+#panels .pic .ph { color: #f3e6d0c0; font-style: normal; font-size: clamp(14px, 2.6vh, 22px); text-align: center; padding: 0 24px; }
+#panels .pic .ph small { font-size: 11px; color: #ffffff70; }
+#panels .pic.real .ph { display: none; }
+/* A living still on a panel: the light layer pulses and turns about its source (live-rays, as Part 2's yard 20). */
+#panels .pic .live { position: absolute; inset: 0; background-size: cover; background-position: center; mix-blend-mode: screen; opacity: 0; }
+#panels .pic .live.real { animation: live-rays var(--live-sec, 3s) ease-in-out infinite; }
+#panels .cap { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: min(92vw, 640px); display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 10px; background: #0b0a10d0; color: #f6eee0; font-size: 15px; opacity: 0; transition: opacity 0.2s; }
+#panels .cap.on { opacity: 1; }
+#panels .cap img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }

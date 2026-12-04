@@ -1,5 +1,5 @@
 // Part 2's first flashback, its played run: the trial (engine/trial.ts has the numbers). One player, no one
-// else on the court, no lines. The glass always runs out: if her tally beats the third chalked row the
+// else on the court, no lines in play; after the bell the examiner calls the places. The glass always runs out: if her tally beats the third chalked row the
 // examiners' bell rings and the run hands on to the next picture; if not, the court stands while the glass is
 // turned over, then resets. Built the way Run2Room is, without its crew.
 
@@ -8,7 +8,8 @@ import { BOT_MEDIUM, botCommand } from "../engine/bot.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryView } from "../engine/protocol.js";
-import { TRIAL, trialNeed } from "../engine/trial.js";
+import { TRIAL, trialFirst, trialNeed } from "../engine/trial.js";
+import { voiced } from "../engine/voiced.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
 
@@ -28,6 +29,8 @@ export class TrialRoom {
   private bell: number | null = null;
   private turning: number | null = null;
   private done = false;
+  /** The examiner has called the places. */
+  private called = false;
 
   /** Played as part of Part 2's chain: the end hands on to the page. */
   chain = false;
@@ -95,6 +98,7 @@ export class TrialRoom {
     this.filled = 0;
     this.from = 0;
     this.bell = this.turning = null;
+    this.called = false;
   }
 
   private restartClock(ms: number) {
@@ -111,7 +115,14 @@ export class TrialRoom {
     if (this.done) return;
     const g = this.game, secs = (n: number) => ((g.tick - n) * this.beatMs) / 1000;
     if (this.bell !== null) {
-      if (secs(this.bell) >= TRIAL.bellHoldSec) (this.done = true), this.endClock();
+      // The examiner calls the places (all of it only when she came first), then the board holds until the call is done.
+      const S = TRIAL.scores, first = trialFirst(this.filled);
+      if (!this.called && secs(this.bell) >= S.lead) {
+        this.called = true;
+        const text = first ? S.text : S.short;
+        this.send?.({ t: "say", lines: [{ who: S.who, text, talk: true, draft: true, ...(voiced(S.who, text) ? {} : { quiet: true }) }] });
+      }
+      if (secs(this.bell) >= (first ? S.hold : TRIAL.bellHoldSec)) (this.done = true), this.endClock();
       g.step();
       return this.broadcast();
     }

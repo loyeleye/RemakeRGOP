@@ -20,6 +20,10 @@ export const RUN1 = {
   respawnPause: 10,
   /** The pull reaches this far in this run (the engine's pullReach), not 10: he has to walk out. */
   pullReach: 4,
+  /** A push aimed within this many degrees of the brazier sends the light on into it, round the rubble and the ring stones (Ladi, 1 Dec: "you should be able to push them to the brazier to score"; the angle is the build's). */
+  pushHome: 40,
+  /** It bends from the push's line onto the fire over about this many tiles, so it reads as the fire drawing it in; it sparks on any stone it brushes (the gameplay thread, 1 Dec). */
+  homeBend: 3,
   /** In the light: inside the fire's lit circle (and half a tile), or within this many tiles of any light. */
   glow: 1.5,
   /** Warmth: three marks; one back a bank; standing by the fire gives nothing. */
@@ -56,6 +60,37 @@ export const RUN1 = {
     /** They walk up from the gap to about this far south of the brazier, at the full light's edge. */
     stopAt: 10.5,
     walkSec: 4,
+    /**
+     * 1: they find him on the board (the story spots' plan 1). The lamps are four of the crew, walking up from the gap;
+     * he is walked to the brazier's south rim; Outrider stops short of him and looks up at the net, not at him, and
+     * says his first line; the one picture kept (B2) shows; he turns to Rook with his second; and on. 0: the lamps
+     * come as lights only and the card after the run has the picture and both lines, as before.
+     */
+    scene: 1,
+    /** Where he is walked to (tiles from the brazier). */
+    rook: [0, 3] as [number, number],
+    /** Who comes, in the gap's order (`lamps` has their starts), and where each stops: Outrider near him, the rest at the light's edge. Each sets off this many ticks behind the one before. */
+    crew: [
+      { key: "outrider", to: [0, 5] },
+      { key: "lantern", to: [-2, 10] },
+      { key: "lamp", to: [2, 10] },
+      { key: "gate", to: [-1, 12] },
+    ] as { key: "outrider" | "lantern" | "lamp" | "gate"; to: [number, number] }[],
+    behind: 1,
+    /** Where Outrider looks first: the net over the place Rook woke. */
+    net: [-5, -7] as [number, number],
+    /** Outrider's two lines, the story thread's draft (that somebody says the rope is new is Ladi's): said on the board, each held this long (s). */
+    lines: ["That's new rope. That's not ours.", "You lit that? On your own? Come and eat, friend."],
+    lineSec: [3, 3.6],
+    /** The picture, B2: how long it holds and fades (s). */
+    still: { hold: 2, fade: 0.7 },
+    /** A beat after they stop, before he speaks; and after his last line, before the next piece (s). */
+    beatSec: 0.8,
+    holdSec: 0.6,
+    /** 0: none of them has a name tag here (he has met nobody yet). 1: they show. */
+    tags: 0,
+    /** If something stops them on the way, the scene goes on anyway after this long from the lamps setting off (s). */
+    mostSec: 22,
   },
 };
 

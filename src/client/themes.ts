@@ -63,6 +63,9 @@ const DAY_SKY = { zenith: "#1a5cc7", sky: "#5c9eeb", haze: "#a8c9f2", below: "#4
 // The north verge (far side from the camera) runs from a = PI to 2 PI.
 const NORTH = -Math.PI / 2;
 
+/** The crew's yard after dark: the sky, fog and cloud of the camp, run 2 and the fight (runs 3 and 4). */
+const YARD_NIGHT = { sky: { zenith: "#0d1222", sky: "#1b2236", haze: "#3a3440", below: "#141a28", stars: 0.6 }, fog: "#1c2030", clouds: "#3a4256" };
+
 export const THEMES: Record<string, Theme> = {
   "moss-hollow": {
     name: "Grove",
@@ -153,7 +156,9 @@ export const THEMES: Record<string, Theme> = {
   // The crew's yard (Part 2, runs 3 and 4, the offspring fight): the low one's dusk, on the maps thread's packed earth (4 tiles to a repeat).
   get "solenne-yard"() {
     const base = THEMES["low-one"]!;
-    return { ...base, name: "The crew's yard", floor: "crew-yard", floorTiles: 4, grass: "#5f6b4c", exposure: 0.9, hemi: ["#c4c0cc", "#6e5a44", 0.95] as [string, string, number], particles: null, dressed: true, decorate() {} };
+    // The same night sky as run 2 before it (YARD_NIGHT): run 3 opened on the low one's pale dusk after run 2's long night (the gameplay
+    // thread's recording, 2 Dec). The ground's own light is left as it was tuned for the fight.
+    return { ...base, name: "The crew's yard", floor: "crew-yard", floorTiles: 4, grass: "#5f6b4c", exposure: 0.9, hemi: ["#c4c0cc", "#6e5a44", 0.95] as [string, string, number], sky: { ...base.sky, ...YARD_NIGHT.sky }, fog: YARD_NIGHT.fog, clouds: YARD_NIGHT.clouds, particles: null, dressed: true, decorate() {} };
   },
   // The crew's camp, warm (Part 2, the camp walk): the same yard after dark, lit by its own lamps and the cooking fire
   // (camp-dress.ts lights them); the sky and the ground's own light low, so the lamps make the pool of light.
@@ -161,8 +166,8 @@ export const THEMES: Record<string, Theme> = {
     const base = THEMES["solenne-yard"]!;
     return {
       ...base, name: "The crew's camp",
-      sky: { ...base.sky, zenith: "#0d1222", sky: "#1b2236", haze: "#3a3440", below: "#141a28", stars: 0.6 },
-      fog: "#1c2030", clouds: "#3a4256", hemi: ["#6a6c88", "#3a2a1c", 0.5] as [string, string, number], sun: ["#9aa8d8", 0.35] as [string, number], exposure: 1.05,
+      sky: { ...base.sky, ...YARD_NIGHT.sky },
+      fog: YARD_NIGHT.fog, clouds: YARD_NIGHT.clouds, hemi: ["#6a6c88", "#3a2a1c", 0.5] as [string, string, number], sun: ["#9aa8d8", 0.35] as [string, number], exposure: 1.05,
     };
   },
   // The wreck (Part 2, run 1): old ship planks under a cold blue-grey cloud; run 1 takes the light down to the dark (wreck-dress.ts).
@@ -175,7 +180,44 @@ export const THEMES: Record<string, Theme> = {
       particles: null, dressed: true, decorate() {},
     };
   },
+  // The wreck city (Part 2, runs 7 to 9): the wreck's night; city-dress.ts draws the place and the run takes the light down to its pools.
+  get city() {
+    return { ...THEMES.wreck!, name: "The wreck city" };
+  },
+  // The wayside fires (Part 2, runs 5 and 6): the crew yard's packed earth under a late-day sky; the run takes the light down with the glass (wayside-dress.ts).
+  get wayside() {
+    const base = THEMES["solenne-yard"]!;
+    return {
+      ...base, name: "The wayside fire", grass: "#6b6a48",
+      sky: { zenith: "#2a3358", sky: "#6c6488", haze: "#e0a070", below: "#3a3450", stars: 0.1 },
+      fog: "#8a7080", clouds: "#d8a888", hemi: ["#f0d8c0", "#5a4a3a", 0.95] as [string, string, number], sun: ["#ffc890", 1.4] as [string, number], exposure: 0.95,
+      // Low broken walls and rubble, not standing stones (the maps thread's wall stubs, rubble and milestone are not modelled yet).
+      wall: "rampart" as const,
+    };
+  },
+  // The day walk between runs 5 and 6: the wayside's earth under a cloud lid, morning to dusk (stand-in lighting until the maps thread's).
+  get "daywalk-1"() {
+    const base = THEMES["tidepool-steps"]!;
+    return { ...base, name: "The road by day", floor: "kite-fell", grass: "#8f8672", soil: "#8c8474", rock: "#7c766c", sky: { ...base.sky, zenith: "#8a93a0", sky: "#b4bac0", haze: "#d8d6cc", below: "#8a8c90" }, fog: "#c4c4bc", clouds: "#e4e2da", hemi: ["#eef0f0", "#8a8272", 1.0] as [string, string, number], sun: ["#fff4e0", 1.7] as [string, number], exposure: 0.9, particles: null, dressed: true, decorate() {} };
+  },
+  get "daywalk-2"() {
+    return { ...THEMES["daywalk-1"]!, sun: ["#fffaf0", 2.0] as [string, number], exposure: 0.95 };
+  },
+  get "daywalk-3"() {
+    return { ...THEMES["daywalk-1"]!, hemi: ["#f0e6d8", "#8a7e6a", 0.95] as [string, string, number], sun: ["#ffe2b8", 1.7] as [string, number] };
+  },
+  get "daywalk-4"() {
+    return { ...THEMES["daywalk-1"]!, name: "The road at dusk", sky: { ...THEMES["daywalk-1"]!.sky, zenith: "#2a3358", sky: "#6c6488", haze: "#e0a070", below: "#3a3450" }, fog: "#8a7080", clouds: "#d8a888", hemi: ["#e8c8b0", "#5a4a3a", 0.7] as [string, string, number], sun: ["#ffb070", 1.1] as [string, number], exposure: 0.8 };
+  },
+  // The culvert (Part 2, run 6): the same road's earth and the next day's late light; its embankment, wall and blocks as low walls.
+  get culvert() {
+    return { ...THEMES.wayside!, name: "The culvert" };
+  },
   // Run 2 on the same camp, gate barred: the same night.
+  // The border road (Part 2, the border run): the camp's night, out on the road; the run lays the dark and lights the lamps (border-dress.ts).
+  get "border-road"() {
+    return { ...THEMES["warm-camp"]!, name: "The border road" };
+  },
   get "crew-run2"() {
     return { ...THEMES["warm-camp"]!, name: "The crew's brazier" };
   },
@@ -1406,3 +1448,62 @@ export const LIGHTS: Record<string, Partial<Theme>> = {
     exposure: 1.3,
   },
 };
+
+/** The light of a place at one moment: what the day passing into dusk blends (the camp, Part 2). */
+export type Look = Pick<Theme, "sky" | "fog" | "clouds" | "hemi" | "sun" | "exposure"> & { sunAt: [number, number, number] };
+
+/**
+ * The crew's camp by day, with the sun low, and at dusk (the build's): the low country's grey daylight; a low sun in
+ * the west throwing long shadows east; then the sun gone and a dusk sky that still shows the ground. The night it
+ * ends in is the camp's own theme ("warm-camp"). `duskAt`: how far through the whole change the dusk look comes
+ * (the sun's going down gets there on the clock; the rest deepens as the lamps are lit).
+ */
+export const CAMP_DAY: { day: Look; low: Look; dusk: Look; duskAt: number } = {
+  day: {
+    sky: { zenith: "#4a5a80", sky: "#93a2c0", haze: "#d6d0cc", below: "#b9c0d0", stars: 0 },
+    fog: "#aab4c8", clouds: "#dfe4ee", hemi: ["#cfd6e8", "#7a6f60", 1.15], sun: ["#ffe6c4", 1.9], exposure: 1.02, sunAt: [-12, 30, -14],
+  },
+  low: {
+    sky: { zenith: "#2a3358", sky: "#6c6488", haze: "#e0a070", below: "#3a3450", stars: 0.1 },
+    fog: "#8a7080", clouds: "#d8a888", hemi: ["#f0c8a8", "#5a4a3a", 0.75], sun: ["#ffa860", 3.2], exposure: 0.95, sunAt: [-40, 15, 8],
+  },
+  dusk: {
+    sky: { zenith: "#1a2040", sky: "#3c3c60", haze: "#7a5a5e", below: "#22263a", stars: 0.3 },
+    fog: "#3c3a4e", clouds: "#6a6478", hemi: ["#a2a0c4", "#4a3a2e", 1.05], sun: ["#ffa860", 0], exposure: 1.12, sunAt: [-40, 15, 8],
+  },
+  duskAt: 0.6,
+};
+
+const mixC = (a: string, b: string, k: number) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+const mixN = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** Two looks blended, `k` of the way from `a` to `b`. */
+export function mixLook(a: Look, b: Look, k: number): Look {
+  return {
+    sky: { zenith: mixC(a.sky.zenith, b.sky.zenith, k), sky: mixC(a.sky.sky, b.sky.sky, k), haze: mixC(a.sky.haze, b.sky.haze, k), below: mixC(a.sky.below, b.sky.below, k), stars: mixN(a.sky.stars, b.sky.stars, k) },
+    fog: mixC(a.fog, b.fog, k),
+    clouds: mixC(a.clouds, b.clouds, k),
+    hemi: [mixC(a.hemi[0], b.hemi[0], k), mixC(a.hemi[1], b.hemi[1], k), mixN(a.hemi[2], b.hemi[2], k)],
+    sun: [mixC(a.sun[0], b.sun[0], k), mixN(a.sun[1], b.sun[1], k)],
+    exposure: mixN(a.exposure, b.exposure, k),
+    sunAt: [mixN(a.sunAt[0], b.sunAt[0], k), mixN(a.sunAt[1], b.sunAt[1], k), mixN(a.sunAt[2], b.sunAt[2], k)],
+  };
+}
+
+/**
+ * The camp's light `k` of the way from day (0) to the camp's night (1): day to the low sun, long shadows; the sun
+ * going out where it stands, to the dusk at CAMP_DAY.duskAt; the dusk deepening to night; and last the night's own
+ * pale light coming up from where the night has it (it moved while it was out, so no shadow is seen to swing).
+ */
+export function campDusk(k: number, night: Theme): Look {
+  const moon: [number, number, number] = night.sunAt ?? [-16, 26, -22], C = CAMP_DAY, d = C.duskAt;
+  const end: Look = { sky: night.sky, fog: night.fog, clouds: night.clouds, hemi: night.hemi, sun: night.sun, exposure: night.exposure, sunAt: moon };
+  if (k <= 0) return C.day;
+  if (k < d / 2) return mixLook(C.day, C.low, smooth(k / (d / 2)));
+  if (k < d) return mixLook(C.low, C.dusk, smooth((k - d / 2) / (d / 2)));
+  const up = d + (1 - d) * 0.8;
+  if (k < up) return mixLook(C.dusk, { ...end, sun: [C.dusk.sun[0], 0], sunAt: C.dusk.sunAt }, (k - d) / (up - d));
+  if (k < 1) return mixLook({ ...end, sun: [night.sun[0], 0] }, end, smooth((k - up) / (1 - up)));
+  return end;
+}
+const smooth = (t: number) => t * t * (3 - 2 * t);

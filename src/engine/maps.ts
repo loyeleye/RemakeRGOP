@@ -15,6 +15,10 @@ import { CAMP, CAMP_ROWS, campCoast, campOutline } from "./camp.js";
 import { RUN2, RUN2_ROWS } from "./run2.js";
 import { TRIAL, TRIAL_ROWS } from "./trial.js";
 import { RUN1, RUN1_ROWS } from "./run1.js";
+import { BORDER, BORDER_ROWS } from "./border.js";
+import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
+import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
+import { CITY, CITY_ROWS, cityShrine } from "./city.js";
 import { LO_FRAME, LO_OVAL, RESCUE, loCoast, loFromSlip, loOutline, lowOneRows } from "./rescue.js";
 import { SHIP, SHIP_DECK, SHIP_FRAME, shipRows } from "./shiphome.js";
 import { KF_FAR, KF_OVAL, KF_LOBES, kfCoast, kfOutline, kiteFellRows } from "./kitefell.js";
@@ -1430,6 +1434,16 @@ export const STORY_SHRINES: Shrine[] = [
   // Part 2's first flashback: the trial, on the run 2 yard as a stand-in court.
   trialCourt(),
   wreck(),
+  // Part 2, the border run: the road from the camp to the brazier yard, lit post by post (see border.ts).
+  borderRoad(),
+  // Part 2, run 5: the first wayside fire by the road (see wayside.ts).
+  wayside(),
+  // Part 2, run 6: the second wayside fire, in a ruined culvert off the road (see wayside.ts).
+  culvert(),
+  // Part 2, the day walk between runs 5 and 6: four stand-in stretches of road (see daywalk.ts), until the maps thread's land.
+  ...([1, 2, 3, 4] as Stretch[]).map(dayStretch),
+  // Part 2, runs 7 to 9: the wreck city below the order's wall, one board for all three (see city.ts).
+  city(),
 ];
 
 /** The crew's camp, warm (Part 2, the camp walk): its own small walled camp at the north end of the border road, its gate open; drawn by camp-dress.ts. */
@@ -1446,6 +1460,45 @@ function warmCamp(): Shrine {
 function wreck(): Shrine {
   const def: ShrineDef = { id: RUN1.shrine, name: RUN1.title, blurb: "A broken brazier ground on a rotten wreck, its brazier dead, the dark all round.", full: true, scale: 1, rings: [], spawnBand: [4, 9], rows: RUN1_ROWS };
   return finish(def, RUN1_ROWS, 2, null);
+}
+
+/** The border road (Part 2, the border run): the old street from the camp's gate to the brazier yard's, forking round a fallen building, dead lamp posts down it; drawn by border-dress.ts. */
+function borderRoad(): Shrine {
+  const def: ShrineDef = { id: BORDER.shrine, name: BORDER.title, blurb: "An old street through the dark from the camp's gate to the ruin, dead lamp posts down it.", full: true, scale: 1, rings: [], spawnBand: [BORDER.band.near, BORDER.band.far], rows: BORDER_ROWS };
+  const sh = finish(def, BORDER_ROWS, 2, null);
+  // No brazier here: the board's middle is the rows' own ground again (the bank is the newest post, moved by the room).
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = TILE_OF[BORDER_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  return { ...sh, noHearth: true };
+}
+
+/** A stretch of the day walk (Part 2, between runs 5 and 6): a stand-in strip drawn in code, no brazier at its middle. */
+function dayStretch(n: Stretch): Shrine {
+  const rows = daywalkRows(n);
+  const def: ShrineDef = { id: DAYWALK.shrine(n), name: DAYWALK.title, blurb: "A stretch of the old road across the wreck land, by day.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
+  const sh = finish(def, rows, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = TILE_OF[rows[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = pt(DAYWALK.startX, roadY(n, DAYWALK.startX));
+  return { ...sh, noHearth: true, starts: [[seat], [seat]] };
+}
+
+/** The first wayside fire (Part 2, run 5): a dead brazier at an old waystation by the road, the maps thread's draft. */
+function wayside(): Shrine {
+  const def: ShrineDef = { id: RUN5.shrine, name: RUN5.title, blurb: "A dead brazier at an old waystation by the road, the day going.", full: true, scale: 1, rings: [], spawnBand: [RUN5.least, 23], rows: RUN5_ROWS };
+  return finish(def, RUN5_ROWS, 2, null);
+}
+
+/** The second wayside fire (Part 2, run 6): the outfall basin of an old culvert under the road, its stream and fallen arch, the maps thread's draft. */
+function culvert(): Shrine {
+  const def: ShrineDef = { id: RUN6.shrine, name: RUN6.title, blurb: "The outfall basin of an old culvert under the road, a stream through it and two ways in.", full: true, scale: 1, rings: [], spawnBand: [RUN6.least, 30], rows: RUN6_ROWS };
+  return finish(def, RUN6_ROWS, 2, null);
+}
+
+/** The wreck city (Part 2, the arrival and runs 7 to 9): the maps thread's one board, drawn by city-dress.ts; no brazier at its middle. */
+function city(): Shrine {
+  const def: ShrineDef = { id: CITY.shrine, name: CITY.name, blurb: "The wreck city below the order's wall at night: a few lamps, and dark lanes between them.", full: true, scale: 1, rings: [], spawnBand: [4, 60], rows: CITY_ROWS };
+  return cityShrine(finish(def, CITY_ROWS, 2, null));
 }
 
 /** Run 2 in the brazier yard, the old ruin past the camp: the brazier lit by the run (camp-dress.ts). */

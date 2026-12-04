@@ -23,6 +23,14 @@ const F = (who: string, text: string): CampLine => ({ who, text, final: true });
 const D = (who: string, text: string): CampLine => ({ who, text });
 
 /** The people, by the tags shown over them. Nobody says Rook's name; the crew go by what they do and the boy is "The boy". */
+/**
+ * How a speaker's or figure's name is printed (bubbles, captions, name tags). "Outrider" is his role in the crew, not a
+ * name anyone gives him, so it is printed with the article, as "The boy" is (the story thread's draft, 1 Dec). The
+ * name itself stays the key for his voice, his face and his figure.
+ */
+const SHOWN: Record<string, string> = { Outrider: "The Outrider" };
+export const shownName = (who: string) => SHOWN[who] ?? who;
+
 export const CREW = { outrider: "Outrider", cook: "The cook", lantern: "The lantern man", gate: "The gate one", lamp: "The lamp hand", boy: "The boy" } as const;
 
 export const CAMP = {
@@ -41,8 +49,39 @@ export const CAMP = {
     // At the firelight's edge, about 7 from Outrider (the maps thread's DRAFT for Ladi).
     { key: "boy", name: CREW.boy, at: [3, 0] },
   ] as const,
+  /**
+   * The walk in (the maps thread's part2-story-spots, plan 2, which Ladi approved on 1 Dec: "They do look right"): Rook comes
+   * up the lit road and through the gate with the four who found him at the wreck (run 1's four lamps), who go to their
+   * places; the cook and the boy are at the fire already. He has the controls from `to`, just inside the gate. The road is
+   * shut to walking on this board, so the room walks them up it. `on: 0` starts everyone at their places, as before.
+   * Who walks in and where they start on the road are the build's picks.
+   */
+  walkIn: {
+    on: 1,
+    /** They stand on the road this long before setting off, so the place is on screen first (s, the build's). */
+    waitSec: 1.2,
+    from: { rook: [1, 10], outrider: [0, 10], lantern: [0, 8], lamp: [1, 8], gate: [0, 11] } as Record<string, readonly [number, number]>,
+    to: [1, 3] as const,
+  },
   /** The goal shows after this many taps, or this many seconds (the brief). Its words are a gameplay PLACEHOLDER. */
   goal: { taps: 2, seconds: 25, text: "Talk to the Outrider at the gate" },
+  /**
+   * The walk's end (plan 2): once the goal shows, his place a little apart from the fire can be tapped; he sits there, and
+   * after `holdSec` the walk ends (night 1's picture, him looking up at the black, is the next piece). `seat: 0` is the
+   * old end: Outrider goes to wait at the gate and a tap on him there ends it. The goal's words are the story thread's DRAFT
+   * (1 Dec: he stands there, having no sitting clip, so they don't say "sit").
+   */
+  end: { seat: 1, at: [-2, 0] as const, looks: [-4, -2] as const, text: "Go to your place by the fire", holdSec: 1.6,
+    /** Asked when he reaches his place, before he sits (Ladi, 2 Dec). The words are this thread's PLACEHOLDER. */
+    ask: { text: "Sit down and eat?", choices: ["Sit down"], no: "Not yet" },
+  },
+  /**
+   * The one picture inside the walk (plan 2: "still c6 plays here"; kept by the stills trim because only a close hand shows
+   * the carelessness): the first tap on the lantern man, after his line, holds it for `hold` seconds, and Rook's thought follows.
+   * Off since 2 Dec: Ladi could not see it held over the walk, so the picture is a wide strip over his line and Rook's thought
+   * instead (client/panels.ts wideSlot).
+   */
+  still: { on: 0, tap: "lantern", slot: "part2-c6-v1", hold: 3 },
   /** When the goal shows, Outrider gets up and waits just inside the gate, two tiles in from the gateway, looking down the road (the gameplay thread, 29 Nov: so walking to him never takes Rook out). */
   post: [1, 3] as const,
   /** Where he looks from there: down the road. */
@@ -97,12 +136,14 @@ export const CAMP = {
     cook: { first: [D(CREW.cook, "Seconds? You fell a long way for stew."), F("Rook", "I'll eat, and I'll watch their hands while I do.")], again: [D(CREW.cook, "Seconds? You fell a long way for stew.")] },
     lantern: { first: [D(CREW.lantern, "Nice work, this. Sky-made."), F("Rook", "He weighed that like a man who means to sell it.")], again: [D(CREW.lantern, "Easy. I'm only looking.")] },
     gate: { first: [D(CREW.gate, "Gate's open if you fancy it. They don't come past the lamps. Mostly.")] },
+    // A second tap: her squeezebox, a few unresolved chords, once (client/part2-sfx.ts; the story thread's draft, Ladi's yes on
+    // the gameplay thread's card, 30 Nov 1:10 PM). She stops when she sees him looking. Not the crew's tune.
     lamp: { first: [F(CREW.lamp, "Never met a sky man before. Is it true you lot eat every day?")] },
     // The boy has no line; on a later tap one of the crew speaks for him.
     boy: { first: [D("Rook", "He's not theirs.")], again: [D("crew", "Don't mind our lad. He doesn't talk much.")] },
   } as Record<string, { first: CampLine[]; again?: CampLine[] }>,
   /** At the nightshades: the cook's two lines once, then Rook's thought on a later tap. */
-  shadesSay: { first: [D(CREW.cook, "Those? Nightshades. Been stood there since we lit up, the same four. Or five, I lose count."), D(CREW.cook, "They want whoever's got no light in him. Come away from the edge, your stew's going cold.")], again: [D("Rook", "They stop where the light stops.")] },
+  shadesSay: { first: [D(CREW.cook, "Those? Nightshades. Been stood there since we lit up, same as every night."), D(CREW.cook, "They want whoever's got no light in him. Come away from the edge, your stew's going cold.")], again: [D("Rook", "They stop where the light stops.")] },
   /** Seven nightshades where the light stops (the maps thread's spots): three down the road past the gate, two past the north wall, one each past the east and west walls. */
   shades: [[-1, 12.7], [2.5, 12.5], [-4.5, 12.2], [-4, -12.6], [4, -12.8], [15.6, -2], [-15.6, 1]] as [number, number][],
   /** The ones past the gate, which can be walked up to (the first three). The hush is heard from these only, so the gate is where it is loudest. */

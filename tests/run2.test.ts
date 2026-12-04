@@ -56,17 +56,22 @@ describe("Part 2, run 2", () => {
     for (let i = 1; i < barks.length; i++) expect(barks[i]).not.toBe(barks[i - 1]);
   });
 
-  it("how it ends (the yard brief, no cage): everyone stops, the cheer holds a few seconds, done; no lines, no bars, no hands", () => {
-    const { room } = play(4, "hard");
-    const g = room.state.game, at = room.state.end!.at;
-    for (let i = 0; i < 40 && !room.state.end?.done; i++) room.onTick();
-    const e = room.state.end!;
-    expect(e.done).toBe(true);
-    expect(e.lines).toBeUndefined();
-    expect(e.lit).toBeUndefined();
-    expect(e.held).toBeUndefined();
-    expect(g.tick - at).toBeGreaterThan(3);
-    expect(room.storyView().run2?.end?.done).toBe(true);
+  it("with end.scene 0 (the ending before the one on the board; the yard brief, no cage): everyone stops, the cheer holds a few seconds, done; no lines, no bars, no hands", () => {
+    RUN2.end.scene = 0;
+    try {
+      const { room } = play(4, "hard");
+      const g = room.state.game, at = room.state.end!.at;
+      for (let i = 0; i < 40 && !room.state.end?.done; i++) room.onTick();
+      const e = room.state.end!;
+      expect(e.done).toBe(true);
+      expect(e.lines).toBeUndefined();
+      expect(e.lit).toBeUndefined();
+      expect(e.held).toBeUndefined();
+      expect(g.tick - at).toBeGreaterThan(3);
+      expect(room.storyView().run2?.end?.done).toBe(true);
+    } finally {
+      RUN2.end.scene = 1;
+    }
   });
 
   it("with end.cage 1 (the old ending): he walks for the cart, the lines run on his second step, the bars light, two take his arms, done", () => {

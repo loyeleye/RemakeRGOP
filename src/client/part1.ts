@@ -17,12 +17,22 @@ export interface Piece {
   /** Part 2: the offspring fight, from run 3 or run 4 (client/part2.ts). */
   fight?: 3 | 4;
   walk?: number;
-  /** Part 2's camp walk (server/camp.ts), in place of a home-island walk. */
-  camp?: true;
+  /** Part 2's camp walk (server/camp.ts), in place of a home-island walk; "day": the day passing into dusk there (server/day.ts); "night2": the second night at the fire (server/night2.ts). */
+  camp?: true | "day" | "night2";
+  /** Part 2's arrival at the wreck city (server/arrival.ts). */
+  arrival?: true;
+  /** Part 2's day walk between runs 5 and 6 (server/daywalk.ts): which stretch. */
+  daywalk?: 1 | 2 | 3 | 4;
   /** Part 2's run 2, the crew's brazier (server/run2.ts). */
   run2?: true;
   /** Part 2's run 1, the dark run (server/run1.ts). */
   run1?: true;
+  /** Part 2's wayside fires, runs 5 and 6 (server/wayside.ts). */
+  wayside?: 5 | 6;
+  /** Part 2's border run, lighting the road with Fen (server/border.ts). */
+  border?: true | "walk";
+  /** Part 2's wreck city, runs 7 to 9 (server/city.ts). */
+  city?: 7 | 8 | 9;
   /** Part 2's first flashback, its trial (server/trial.ts). */
   trial?: true;
   /** A card: its heading and one line on what it will be, and how much of it is ruled. */
@@ -77,23 +87,29 @@ export const EVENING = {
 
 /** A scene of held pictures one after another, with captions and voices, then on (heldScene in main.ts). */
 export interface Held {
-  /** The tag in the corner: what Ladi has not seen. */
+  /** The tag in the corner: what Ladi has not seen. Empty once everything in the scene is locked: no tag and no draft mark. */
   tag: string;
-  /** "four3": 4:3 pictures (the default is square). */
-  shape?: "four3";
+  /** "four3": 4:3 pictures (the default is square); "full": the picture fills the screen. */
+  shape?: "four3" | "full";
   /**
    * `shake`: a layer (the same picture, alpha only where it moves) flicked on and off with a small
    * offset while the picture is up; `cut`: in without a cross-fade; `fade`: its own cross-fade, in seconds;
-   * `sfx`: one of Part 2's sounds (client/part2-sfx.ts), `at` seconds after the picture comes up.
+   * `sfx`: one of Part 2's sounds (client/part2-sfx.ts), `at` seconds after the picture comes up;
+   * `ph`: what the picture shows, in words on its card until it is drawn.
    */
-  pictures: { slot: string; hold: number; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
-  /** A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it out (the air at once). */
-  bed?: "falls" | "air";
+  pictures: { slot: string; hold: number; ph?: string; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number }; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
+  /**
+   * A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it
+   * out (the air at once); "fire", Part 2's camp fire (with the low note very quiet under it where there is no tune).
+   */
+  bed?: "falls" | "air" | "fire";
   /**
    * Part 2's crew tune under the pictures (client/part2-music.ts sceneMusic): "rise", in from quiet to the camp walk's level
-   * over the scene; "under", at that level throughout; "out", going down over the first picture, then silence.
+   * over the first picture; "under", at that level throughout; "out", going down over the first picture, then silence.
    */
   tune?: "rise" | "under" | "out";
+  /** Part 2's first night's wary loop under the pictures: "rise", in from quiet over the first picture; "under", carried on at its level. */
+  wary?: "rise" | "under";
   /** A night goes by after it (main.ts nightPass), before the next piece opens. */
   night?: true;
   /** Seconds: the cross-fade, the hold before anyone speaks, each line, the pause before it. */

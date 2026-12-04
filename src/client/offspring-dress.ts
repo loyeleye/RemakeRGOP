@@ -9,6 +9,7 @@ import type { StoryView } from "../engine/protocol.js";
 import { OFFSPRING } from "../engine/offspring.js";
 import { knockClock, nearness } from "./fight-music.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { leftGroup } from "./run2-left.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
 
 /**
@@ -18,7 +19,7 @@ import { parsePacked, yardPackFile } from "./yard-dress.js";
  * stunned, leap, die. Parsed once; each fight gets its own copy. Until it is in, the placeholder shapes.
  */
 let modelP: Promise<{ scene: THREE.Object3D; clips: THREE.AnimationClip[] } | null> | null = null;
-function offspringModel() {
+export function offspringModel() {
   modelP ??= yardPackFile()
     .then((b) => (b.offspring ? parsePacked(b.offspring).then((g) => ({ scene: g.scene, clips: g.animations })) : null))
     .catch(() => null);
@@ -54,6 +55,8 @@ export const FIGHT_LOOK = {
   /** The hunt: its eye turning reflective (the colour it goes, and its glint), and light flung out of the wound (how high it arcs, seconds in the air). */
   mirror: "#e8f6ff",
   fling: { up: 2.2, sec: 0.55, color: "#ffd58a" },
+  /** Run 4's hand-off: the shard in the air, its colour, size and the height of a hand. */
+  toss: { color: "#dfeaff", size: 1.8, hand: 0.9 },
   /**
    * The dark (run 4, OFFSPRING.dark): each pool's light (colour, strength, how high it hangs), the
    * disc on the ground at the pool's edge, and the shudder of Rook's own light on each knock: how
@@ -177,6 +180,32 @@ function warpNormals() {
 }
 let shimmerTex: THREE.Texture | null = null;
 
+/**
+ * The gaze's warping lens over a cone: `near` to `far` from its centre, `cone` degrees either side of +x, standing
+ * FIGHT_LOOK.warp.high tall. Its normalScale (the bend) and its emissive (the shimmer) start at 0; the caller drives them.
+ * Run 4's fight from its edge out; run 6 (wayside-dress.ts) from its centre, as its catch lands under it too.
+ */
+export function gazeLens(near: number, far: number, cone: number) {
+  const W = FIGHT_LOOK.warp, a = (cone * Math.PI) / 180, sh = new THREE.Shape();
+  if (near > 0) {
+    sh.moveTo(Math.cos(-a) * near, Math.sin(-a) * near);
+    sh.absarc(0, 0, far, -a, a, false);
+    sh.lineTo(Math.cos(a) * near, Math.sin(a) * near);
+    sh.absarc(0, 0, near, a, -a, true);
+  } else {
+    sh.moveTo(0, 0);
+    sh.absarc(0, 0, far, -a, a, false);
+    sh.lineTo(0, 0);
+  }
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: W.high, bevelEnabled: false, curveSegments: 24 });
+  // The shape is drawn in x, y; stood up so y is the ground's z and the depth is up.
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, W.high, 0);
+  const nm = warpNormals();
+  const mat = new THREE.MeshPhysicalMaterial({ color: "#ffffff", metalness: 0, roughness: 0, transmission: 1, thickness: 1.2, ior: 1.25, normalMap: nm, normalScale: new THREE.Vector2(0, 0), emissive: new THREE.Color(FIGHT_LOOK.mirror), emissiveMap: shimmerTex, emissiveIntensity: 0, transparent: true, opacity: 1, depthWrite: false });
+  return new THREE.Mesh(geo, mat);
+}
+
 /** A soft round pool of light on the ground (the dark's lit pools). */
 let poolTex: THREE.Texture | null = null;
 function poolTexture() {
@@ -226,6 +255,7 @@ export class OffspringFx {
   private eye = new THREE.Group();
   private ball: THREE.Mesh;
   private glint: THREE.Sprite;
+  private tossMote: THREE.Sprite | null = null;
   private flungMotes = new Map<number, { s: THREE.Sprite; from: { x: number; y: number }; to: { x: number; y: number }; at: number }>();
   private glow: Glow;
   private backSkin: THREE.Mesh;
@@ -236,6 +266,11 @@ export class OffspringFx {
   private strikeGlow: THREE.Sprite;
   private strikeRing: THREE.Mesh;
   private herGlow: THREE.Sprite;
+  /** 0 to 1: her glow thinned by this share (run 2's entrance prototypes, where a figure stands under it). */
+  herSoft = 0;
+  /** Run 3 shows what run 2's ending left in the yard (run2-left.ts); the ending itself draws its own. */
+  carry = true;
+  private left: THREE.Object3D | null | undefined;
   private fenGlow: THREE.Sprite;
   private shardGlow: THREE.Sprite;
   private flash: THREE.Sprite;
@@ -300,6 +335,8 @@ export class OffspringFx {
   private herGrey = 0;
 
   constructor(glow: Glow) {
+    // Run 4's hand-off pictures, asked for with the board so no stand-in card flashes while they load.
+    for (const n of ["p2-handoff-v3", "p2-panel-throw-3"]) new Image().src = `story/${n}.webp`;
     this.glow = glow;
     const L = FIGHT_LOOK, S = OFFSPRING.it.size;
     const mat = (c: string, e?: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...(e ? { emissive: new THREE.Color(e), emissiveIntensity: 0 } : {}) });
@@ -389,6 +426,7 @@ export class OffspringFx {
 
   step(o: { f: Fight; t: number; time: number; half: { w: number; h: number }; rook: THREE.Object3D | null }) {
     const L = FIGHT_LOOK, f = o.f, S = OFFSPRING.it.size;
+    if (this.left === undefined && (this.left = this.carry && f.run === 3 ? leftGroup() : null)) this.all.add(this.left);
     const dt = Math.min(0.1, Math.max(0, o.time - this.last));
     this.last = o.time;
     if (f.tick !== this.seen) {
@@ -470,7 +508,7 @@ export class OffspringFx {
     const her = f.her, wind = her.doing === "windup" ? 1 + 0.25 * Math.sin(o.time * 18) : 1;
     this.herGlow.position.set(wx(her.x), 2.1, wz(her.y));
     this.herGlow.scale.setScalar((0.5 + (her.glow / her.full) * 2.6) * wind);
-    this.herGlow.material.opacity = her.down ? 0.04 : 0.35 + 0.6 * (her.glow / her.full);
+    this.herGlow.material.opacity = (her.down ? 0.04 : 0.35 + 0.6 * (her.glow / her.full)) * (1 - this.herSoft);
     // On her (the lunge trial): her light throbs, seen across the yard.
     if (her.fed) this.herGlow.scale.multiplyScalar(1.25 + 0.35 * Math.sin(o.time * 7));
     this.fenGlow.position.set(wx(f.fen.x), 1.5, wz(f.fen.y));
@@ -512,6 +550,13 @@ export class OffspringFx {
     this.glint.scale.setScalar(S * (0.5 + 0.9 * turned));
     if (this.model) this.stepModel(f, o, dt, moving, up, turned);
     if (this.model && f.after) this.model.root.visible = false;
+    // Run 4's hand-off: the shard in the air from her hand to his, a pale mote on a low arc.
+    if (f.toss) {
+      const q = f.toss, k = Math.max(0, Math.min(1, (f.tick - q.t0 + t) / Math.max(1, q.ticks)));
+      if (!this.tossMote) (this.tossMote = this.glow(L.toss.color, L.toss.size, 1)), this.all.add(this.tossMote);
+      this.tossMote.visible = true;
+      this.tossMote.position.set(wx(q.from.x + (q.to.x - q.from.x) * k), L.toss.hand + Math.sin(Math.PI * k) * q.up, wz(q.from.y + (q.to.y - q.from.y) * k));
+    } else if (this.tossMote) this.tossMote.visible = false;
     // Light flung out of the wound: a mote arcing from its back to where the light fell.
     for (const q of f.flung ?? []) {
       if (this.flungMotes.has(q.id) && this.flungMotes.get(q.id)!.to.x === q.to.x && this.flungMotes.get(q.id)!.to.y === q.to.y) continue;
@@ -571,18 +616,7 @@ export class OffspringFx {
       if (!this.lens || this.lensCone !== key) {
         this.lens?.removeFromParent();
         this.lens?.geometry.dispose();
-        const near = S / 2, far = S / 2 + E.r, a = (E.cone * Math.PI) / 180, sh = new THREE.Shape();
-        sh.moveTo(Math.cos(-a) * near, Math.sin(-a) * near);
-        sh.absarc(0, 0, far, -a, a, false);
-        sh.lineTo(Math.cos(a) * near, Math.sin(a) * near);
-        sh.absarc(0, 0, near, a, -a, true);
-        const geo = new THREE.ExtrudeGeometry(sh, { depth: W.high, bevelEnabled: false, curveSegments: 24 });
-        // The shape is drawn in x, y; stood up so y is the ground's z and the depth is up.
-        geo.rotateX(Math.PI / 2);
-        geo.translate(0, W.high, 0);
-        const nm = warpNormals();
-        const mat = new THREE.MeshPhysicalMaterial({ color: "#ffffff", metalness: 0, roughness: 0, transmission: 1, thickness: 1.2, ior: 1.25, normalMap: nm, normalScale: new THREE.Vector2(0, 0), emissive: new THREE.Color(FIGHT_LOOK.mirror), emissiveMap: shimmerTex, emissiveIntensity: 0, transparent: true, opacity: 1, depthWrite: false });
-        this.lens = new THREE.Mesh(geo, mat);
+        this.lens = gazeLens(S / 2, S / 2 + E.r, E.cone);
         this.lens.renderOrder = 5;
         this.all.add(this.lens);
         this.lensCone = key;

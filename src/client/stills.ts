@@ -3,6 +3,9 @@
 // its lines; this file only shows them. A drawn picture is loaded from stills/<id>.webp when there
 // is one; until then a paper card says who is in it and what their faces do.
 
+import { shownName } from "../engine/camp.js";
+/** The name shown on a still's caption: the page sets it, so a name nobody has said yet stays hidden (main.ts nameNow). */
+export const stillNames = { of: shownName as (who: string) => string };
 import { STILL, STILLS, type StillCue } from "../engine/stills.js";
 
 type Pt = { x: number; y: number };
@@ -202,7 +205,7 @@ export class StillsPanel {
     if (s.caption) {
       const cap = document.createElement("p");
       cap.className = "cap";
-      cap.innerHTML = s.who ? `<b class="${esc(s.who.toLowerCase())}">${esc(s.who)}</b> ${esc(s.caption)}` : esc(s.caption);
+      cap.innerHTML = s.who ? `<b class="${esc(s.who.toLowerCase())}">${esc(stillNames.of(s.who))}</b> ${esc(s.caption)}` : esc(s.caption);
       card.append(cap);
     }
     this.root.append(card);

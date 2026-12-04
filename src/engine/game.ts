@@ -399,6 +399,34 @@ export class Game {
   /** How far a pull reaches in this game (tiles), where a run sets its own (run 10). The stand-in bot still plans with the usual reach. */
   pullReach = PULL_REACH;
   /**
+   * Run 1, the dark run (Ladi, 1 Dec: "you should be able to push them to the brazier to score"): a push aimed
+   * within this many degrees of the brazier sends the light on into it, round anything in its way, held or let go.
+   * 0 (every other game): a push moves a light only along its line, as ever.
+   */
+  pushHome = 0;
+  /** A light sent home bends from the push's heading onto the brazier over about this many tiles, an arc, not a turn at a wall. */
+  homeBend = 3;
+  /** The lights a push has sent home (pushHome), on their way to the brazier: the push's heading, and tiles gone since. */
+  private homing = new Map<number, { h: Pt; n: number; flow?: true }>();
+  /** The board's way to the rim from every tile (Board.bankFlow), worked out the first time a light pushed home needs it. */
+  private flowCache: Int32Array | null = null;
+  /**
+   * Story (the border run): the bank moves to another tile, the newest lamp's post. Only for a round on its own copy of
+   * the board (the room gives the Game a shrine with a fresh Board). Lights on their way to the old one are let go.
+   */
+  moveBank(to: Pt) {
+    this.board.center = pt(to.x, to.y);
+    this.board.version++;
+    this.flowCache = null;
+    if (this.flow) this.flow = this.board.bankFlow();
+    for (const w of this.wisps) if (this.homing.has(w.id)) w.target = null;
+    this.homing.clear();
+  }
+  /** A pull that can't move its light past a stone slips (grey beam) instead of holding it still forever. Off unless a room turns it on. */
+  blockTell = false;
+  /** This tick's stones a light sent home brushed past on its way (run 1 shows a spark there, so he learns they are there). */
+  brushes: { tick: number; wisp: number; x: number; y: number }[] = [];
+  /**
    * Holding two at once (the flashback's trial, Ladi 30 Nov: "she can hold up to 2 pulls simultaneously"): a player id
    * to a second wisp, touched on each tick she touches her staff's own, as a normal pull from where she stands. Set by
    * the room; dropped when it goes out of reach, and moved up to her staff when the first one banks.
@@ -588,6 +616,7 @@ export class Game {
     this.tick++;
     this.banks = [];
     this.bankStops = [];
+    this.brushes = [];
     for (const w of this.wisps) w.pullers = [];
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
@@ -821,6 +850,7 @@ export class Game {
     }
     if (this.board.inBankZone(w.pos)) {
       w.target = null;
+      this.homing.delete(w.id);
       if (this.noBank.has(w.id)) {
         w.rimTicks = 0;
         return;
@@ -1008,8 +1038,17 @@ export class Game {
       return;
     }
     w.skate = null;
-    const mv = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
+    // Sent home by a push (run 1): it arcs in to the fire, round anything in its way.
+    const hm = samePt(w.target, this.board.center) ? this.homing.get(w.id) : undefined;
+    const home = hm && this.stepHome(w, hm);
+    const mv = hm ? (home ? { step: home, bounce: null } : null) : wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
     if (!mv) {
+      // A pull stopped dead by a stone's corner: with the tell on, his staff slips (the water law's grey beam) until he
+      // reaches again, rather than holding a light that never moves (the gameplay thread, run 6 bots, 1 Dec).
+      if (this.blockTell && w.holder !== null) {
+        const p = this.players.find((q) => q.id === w.holder);
+        if (p && p.mode === "pull" && p.action.kind === "staff" && p.action.wisp === w.id) p.slipped = true;
+      }
       w.target = null;
       return;
     }
@@ -1326,6 +1365,51 @@ export class Game {
     return p.mode === "push" || w.guild === p.guild;
   }
 
+  /** A push this way from here heads within `deg` degrees of the brazier. */
+  private aimedHome(at: Pt, off: Pt, deg: number) {
+    const c = this.board.center, tx = c.x - at.x, ty = c.y - at.y;
+    if (!tx && !ty) return false;
+    const cos = (off.x * tx + off.y * ty) / (Math.hypot(off.x, off.y) * Math.hypot(tx, ty));
+    return cos >= Math.cos((deg * Math.PI) / 180) - 1e-9;
+  }
+
+  /**
+   * A light sent home: its step this tick. Its way bends from the push's heading onto the brazier over homeBend
+   * tiles; it takes the open step nearest that way that still brings it nearer the fire. Where the step it wanted
+   * is shut by a stone, it brushes past it (brushes). Null: nowhere nearer is open.
+   */
+  private stepHome(w: Wisp, hm: { h: Pt; n: number; flow?: true }): [number, number] | null {
+    const c = this.board.center, b = this.board, fx = c.x - w.pos.x, fy = c.y - w.pos.y, fl = Math.hypot(fx, fy);
+    const hl = Math.hypot(hm.h.x, hm.h.y) || 1, a = Math.min(1, (hm.n + 1) / Math.max(1, this.homeBend));
+    const vx = ((1 - a) * hm.h.x) / hl + (a * fx) / fl, vy = ((1 - a) * hm.h.y) / hl + (a * fy) / fl, vl = Math.hypot(vx, vy) || 1;
+    let best: [number, number] | null = null, bc = -2, want: Pt | null = null, wc = -2;
+    for (const d of DIRS) {
+      const cos = (d.x * vx + d.y * vy) / (Math.hypot(d.x, d.y) * vl);
+      if (cos > wc + 1e-9) (wc = cos), (want = d);
+      if (Math.hypot(fx - d.x, fy - d.y) >= fl - 1e-9 || !b.canStep(w.pos, d.x, d.y, Mover.Wisp)) continue;
+      if (cos > bc + 1e-9) (bc = cos), (best = [d.x, d.y]);
+    }
+    // Nothing nearer to be had (a pocket in the stones): from here it follows the ground's own way round to the rim instead.
+    if (!best || hm.flow) {
+      hm.flow = true;
+      best = null;
+      const flow = (this.flowCache ??= b.bankFlow()), at = flow[w.pos.y * b.width + w.pos.x] ?? -1;
+      let low = at;
+      for (const d of DIRS) {
+        if (!b.canStep(w.pos, d.x, d.y, Mover.Wisp)) continue;
+        const f = flow[(w.pos.y + d.y) * b.width + w.pos.x + d.x] ?? -1;
+        if (f >= 0 && (low < 0 || f < low)) (low = f), (best = [d.x, d.y]);
+      }
+      if (!best) return null;
+    }
+    hm.n++;
+    if (want && (want.x !== best[0] || want.y !== best[1]) && !b.canStep(w.pos, want.x, want.y, Mover.Wisp)) {
+      const stone = [pt(w.pos.x + want.x, w.pos.y + want.y), pt(w.pos.x + want.x, w.pos.y), pt(w.pos.x, w.pos.y + want.y)].find((q) => !b.passable(q, Mover.Wisp));
+      if (stone) this.brushes.push({ tick: this.tick, wisp: w.id, x: stone.x, y: stone.y });
+    }
+    return best;
+  }
+
   inReach(p: Lamplighter, w: Wisp) {
     if (samePt(p.pos, w.pos)) return false;
     if (p.mode === "pull" && this.reachRule) return this.reachRule(p, w) && this.board.canSee(p.pos, w.pos);
@@ -1367,6 +1451,13 @@ export class Game {
     // Already right in front of the puller: the touch holds it but it doesn't move. A jammed
     // wisp doesn't move for one staff either; a second puller joining moves it (above).
     w.target = (off.x === 0 && off.y === 0) || (this.heavy.has(w.id) && p.mode === "pull") || this.rooted.has(w.id) || this.away.has(w.id) ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
+    // Once it is on its way home, a push that still has it going forward (not back) keeps it so as it goes round things.
+    const was = this.homing.get(w.id);
+    this.homing.delete(w.id);
+    if (w.target && p.mode === "push" && this.pushHome > 0 && this.aimedHome(w.pos, off, was ? 90 : this.pushHome)) {
+      w.target = { ...this.board.center };
+      this.homing.set(w.id, { h: off, n: was?.n ?? 0, ...(was?.flow ? { flow: true as const } : {}) });
+    }
     w.holder = p.id;
     w.grip = Grip.Held;
     w.touched = true;

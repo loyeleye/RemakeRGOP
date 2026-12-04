@@ -5,12 +5,20 @@ import { OFFSPRING } from "../src/engine/offspring.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { moveWisp } from "../src/server/granny.js";
 import { FightRoom } from "../src/server/offspring.js";
+import { panelTicks } from "../src/engine/panels.js";
 
 function play(start: 3 | 4 = 3, seed = 5) {
   let s = seed * 7919;
   const room = new FightRoom({ every: () => () => {} }, () => (s = (s * 48271) % 2147483647), start);
   const lines: StoryLine[] = [];
-  const conn = room.connect((m: ServerMsg) => m.t === "say" && lines.push(...m.lines));
+  // Story panels (run 4's shard throw) are answered at once, as a client that has seen them would.
+  let answer: ((n: number) => void) | null = null;
+  const conn = room.connect((m: ServerMsg) => {
+    if (m.t === "say") lines.push(...m.lines);
+    const pn = m.t === "room" ? m.room.story?.panels : undefined;
+    if (pn) answer?.(pn.n);
+  });
+  answer = (n) => conn.message(JSON.stringify({ t: "panels", done: n, seen: true }));
   conn.message(JSON.stringify({ t: "hello", name: "Rook" }));
   const send = (m: object) => conn.message(JSON.stringify(m));
   const tick = (n = 1) => {
@@ -31,6 +39,56 @@ function opened(start: 3 | 4 = 3) {
   for (let i = 0; i < 30 && p.room.state.part === "open"; i++) p.tick();
   return p;
 }
+
+// Run 4's hand-off: her three lines a tick apart here, so the teaching that waits for them is not held up (the game gives each its reading time).
+OFFSPRING.shard.toss.lineSec = 0;
+OFFSPRING.shard.toss.perChar = 0;
+
+describe("story panels: run 4's shard throw", () => {
+  it("round 1's hold starts with the panels up and play waiting; it goes on when the client says they are done, or by itself after panelTicks", () => {
+    for (const answer of [true, false]) {
+      let s = 7;
+      const room = new FightRoom({ every: () => () => {} }, () => (s = (s * 48271) % 2147483647), 4);
+      let up: { id: string; n: number } | undefined;
+      const said: StoryLine[] = [];
+      const conn = room.connect((m: ServerMsg) => (m.t === "room" && (up = m.room.story?.panels), m.t === "say" && said.push(...m.lines)));
+      conn.message(JSON.stringify({ t: "hello", name: "Rook" }));
+      for (let i = 0; i < 40 && !up; i++) room.onTick();
+      expect(up?.id).toBe("shard-handoff");
+      // Up from the round's start (her flare is round 1's hold), over the countdown; then play waits.
+      for (let i = 0; i < 20 && room.state.phase === "countdown"; i++) room.onTick();
+      const t0 = room.state.game.tick;
+      room.onTick();
+      room.onTick();
+      expect(room.state.game.tick).toBe(t0);
+      if (answer) {
+        conn.message(JSON.stringify({ t: "panels", done: up!.n }));
+        expect(up, "answered").toBeUndefined();
+        room.onTick();
+      } else {
+        // Two waited already; the rest, and on the next it goes on by itself.
+        for (let i = 2; i < panelTicks("shard-handoff"); i++) room.onTick();
+        expect(room.state.game.tick).toBe(t0);
+        room.onTick();
+        expect(up, "by itself").toBeUndefined();
+      }
+      expect(room.state.game.tick).toBe(t0 + 1);
+      // Then the shard is in the air on the map, his fist closes in a picture, and her three lines come one at a time: two drafts, then the ruled one.
+      const T = OFFSPRING.shard.toss;
+      expect(room.storyView().fight!.toss).toBeDefined();
+      let fist = false;
+      for (let i = 0; i < 80 && said.filter((l) => T.say.includes(l.text)).length < T.say.length; i++) {
+        room.onTick();
+        if (up?.id === "shard-throw") (fist = true), expect(room.storyView().fight!.toss).toBeUndefined(), conn.message(JSON.stringify({ t: "panels", done: up.n }));
+      }
+      const hers = said.filter((l) => T.say.includes(l.text));
+      expect(fist).toBe(true);
+      expect(hers.map((l) => l.text)).toEqual(T.say);
+      expect(hers.map((l) => !!l.draft)).toEqual([true, true, false]);
+      expect(hers.map((l) => !!l.quiet)).toEqual([true, true, false]);
+    }
+  });
+});
 
 describe("Part 2, runs 3 and 4: the offspring fight", () => {
   // Tests of run 4's rounds of holds (OFFSPRING.hunt off, v291) switch the hunt off; every test ends with the defaults back.
