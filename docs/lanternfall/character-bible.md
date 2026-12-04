@@ -489,6 +489,10 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   the player returns to between the city runs for the rest of Part 2. It starts with only those two in it and
   fills as the player gets things done [L, 7:17 PM]. "The den" is the crew's hideout, a different place.
 - **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
+- **Where the wreck city is built [L, 4 Dec 8:17 AM].** Nobody builds on top of the fallen islands. People
+  build under and between the wrecks "so their lights don't travel as far". So from outside, the town's light
+  shows only from the hollows and lanes, and the cloud above it does not glow. This agrees with what is already
+  canon about light that carries: a flare draws offspring. Reference picture: city-arrival-v3.
 
 ## Not in v2
 Voices and casting (the cast and build threads own them). The Part 1 home-island cast beyond stubs. Lines for
