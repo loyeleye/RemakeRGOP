@@ -442,3 +442,29 @@ D. NEW. She is done with him: she holds out her gloved hand for the shard and sa
    her hand. The Fixer then asks Rook, the first person below to ask him and not tell him, and says where the
    crates go. Rook looks at the lit column over the wall and takes it.
 E. Run 7.
+
+**Two more from Ladi (7:03 and 7:04 PM).** "Also gaps between run 7 8 and 9, do they have the same problem? Is
+the ending of Part 2 set up correctly or at all in the current build?" and "Do we have an idea of what happens
+in the story?"
+
+**What the build plays (read from the build thread's branch at e694d25, src/client/part2.ts and
+src/engine/arrival.ts; not played by me).**
+- After run 6: camp 2 on run 6's board. Then a cut to the city board: the hand-over as a scene with no controls,
+  about 12 seconds, one spoken line ("You got out, then."). The first wide picture of the city is not drawn and
+  its card is passed over. No line for the job.
+- After run 7: "The gate" is a text card. After run 8: Zohra's first line plays on the map; the rest of the
+  lantern scene is a text card. After run 9: "The hook" and "End of Part 2" are text cards.
+
+**My answer to Ladi (7:12 PM) [D].** Yes, the story is known in outline, and it is not on screen. Runs 7 to 9
+have the same problem. The ending's facts are planted (the coin for Fen; the Fixer's "I expect I would hear of
+it before he did"), but not its feeling: she has no line and nothing to do in the city before "How much?", and
+nothing shows she wanted to be rid of him.
+
+**The thread I proposed for all three nights [D]: her shard.** At the Fixer's door she holds out her hand for
+it, wordless. The Fixer agrees and asks her to leave it out one more night, with a plain business reason. It
+happens after each job. She is always at his door because she is waiting for her light. On the third night the
+Fixer's news turns the waiting into "How much?". It sets up her Part 3 line "I came back for my light. You were
+next to it." [Bible]. Risk named to Ladi: the rule that no beat shows the Fixer steering [L, 29 Nov]; each ask
+needs a reason that is only business.
+Asked Ladi: whether "one more night" three times is right or shows too much; and whether Fen (my lean) or the
+Fixer explains the boy's story.
