@@ -175,10 +175,13 @@ Benches down, the stove lit, talk in the room. People nod to Rook. She is at the
 **C3. The third job; she waits [L, 3 Dec 10:13 PM].** Ladi: "She only says leave me out on the 2nd night. The
 third night she just sits at the hub impatiently." So she says nothing on this visit, and the Fixer says nothing
 to her. (My first draft had him begin to ask her and her cut him off. Withdrawn.)
-- Her impatience, shown and not said [D]: for the first time she has her back to the window and faces the room,
-  arms folded, eyes on the Fixer and not on the street. She wants her light and wants to be gone, and she is
-  still here. She stands: she is always standing in play [L]. If Ladi wants her seated here, that is a new
-  sprite and a change to that rule.
+- Her impatience, shown and not said: she sits [L: "she just sits at the hub impatiently"]. On the first two
+  visits she stood at the street window like someone about to leave. Tonight she is in a chair by that window,
+  cloak still on, facing the room, watching the Fixer [where and how she sits: D]. Standing meant she expected
+  to go; sitting means she has stopped expecting it tonight.
+  **Corrected 4 Dec, 7:05 AM.** I had her standing here and told Ladi "your rule is that she never sits in
+  play". There is no such rule. Ladi's words on 1 Dec were about the models ("We don't have sitting model
+  sprites. I guess we could create them"), and I had turned them into a rule about her.
 - NEW LINE 11, the Fixer to Rook: the third job, put to him as on the night before.
 - NEW THOUGHT B, Rook: three nights' coin and no nearer the gate; how easy this would be to go on doing. He
   takes the job. (Not a counting line.)
@@ -238,12 +241,13 @@ and heard through its doorway:
 - First visit: the lounge is dark and its stove cold.
 - Second visit: the lounge stove is lit and the porter and the carrier sit at the table.
 - Third visit: Zohra, her niece and Hob are on the couches as well. Talk and warmth come through the doorway.
-  She stands in the front room with her back to all of it, and on this visit turns to face the room.
+  She is in the front room, seated by the street window tonight, facing the room.
 - Last visit: Rook's kept place is a chair at the lounge table, and that is where he is paid. At the bell the
   lounge empties through the front room and out of the street door, past her. Rook comes through last and
   stops by the front room's stove. The lounge behind him is empty chairs. Then the Fixer speaks.
-Everyone else sits in the warm room; she stands by the door. That keeps her rule (always standing in play [L])
-and makes it mean something.
+She keeps to the front room and never joins the lounge [D]. On the third visit she sits there, by the street
+window (see C3). (An earlier version of this paragraph claimed a rule that she always stands. There is none;
+corrected 4 Dec.)
 
 ## The hub between jobs
 - **Who is in it [D].** First visit: the Fixer and Solenne. After run 7: the porter and one carrier. After run
@@ -344,8 +348,8 @@ thoughts, Rook's bargain), these are the later thinking.
 - Fixer: "You will."
 
 **The hub, third visit (after run 8 and Zohra's lantern)**
-- (Solenne looks once at the lantern and says nothing [L]. She faces the room, arms folded, watching the Fixer.
-  She says nothing all visit [L].)
+- (Solenne looks once at the lantern and says nothing [L]. She is sitting by the street window, facing the room,
+  watching the Fixer, impatient. She says nothing all visit [L].)
 - Rook: "Has that gate sent for anything?"
 - Fixer: "Nothing yet."
 - Fixer: "There is work across the water tomorrow night."

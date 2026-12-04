@@ -217,7 +217,8 @@ Lose: fire out, it turns to the hide, she holds its eye. End: she comes out word
   the two stills; then the tell and the sound. Same moment on every retry, so she is the player's early warning [D].
   Ladi's view (11:53 AM): it makes her seem less powerful, forgivable since she shows up again in Part 3. Mine: it sets
   up Part 3's cost of her light.
-- 11:57 AM [L]: no sitting sprites; she is always standing. So her warning is a turn: she faces the exit the
+- 11:57 AM [L, a fact about the models, NOT a rule about her; see the correction of 4 Dec at the end of this
+  file]: no sitting sprites; she is always standing. So her warning is a turn: she faces the exit the
   offspring will use this round, then gloves and walks to Fen; at the end she walks back to her place [D]. Note for
   every staging: characters stand; no "sits" or "stands up" beats.
 
@@ -550,3 +551,15 @@ any character says [D]. Maps and gameplay told.
 story at the door after Rook asks [L]; Fen's group is city children who pick the wreck field, separated at dusk
 [A]; nightshades in multiplayer go for whoever stands outside a lamp's light [A]; maps may draw the plans and
 cutscene the first wide picture of the city [L go]. Beats: `part2-city-hub-beats.md`. Next: the new lines.
+
+## Correction: "she never sits" was never a rule (4 Dec, 7:00 AM)
+Ladi: "Ive never made a rule that she never sits? Where did that come from?"
+Traced. Ladi, 1 Dec 11:57 AM, after I wrote a run 6 beat in which she "stands up": "She's always standing. We
+don't have sitting model sprites. I guess we could create them but it wouldn't show up as a model much." That is
+a remark about which models existed. I recorded it in the bible as "She is always standing in play (no sitting
+sprites) [L]", and the same day wrote "Note for every staging: characters stand; no 'sits' or 'stands up'
+beats". On 3 Dec I then told Ladi "your rule is that she never sits in play", restaged night 3 with her
+standing against Ladi's "she just sits at the hub impatiently", and told maps that her standing while others
+sit was "part of the point". All of that was mine. Corrected in the bible and the hub beats: there is no rule;
+on the third night she sits. The general note that characters only stand is also withdrawn: the lounge seats
+people, and the build's camp room already has seated people.
