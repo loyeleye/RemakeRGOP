@@ -144,6 +144,88 @@ speaking on night 2, or sitting on night 3 is what this version would replace.
   the first night. Before his hand moves, the Fixer gives his news. The looks; the Rook still; "How much?" [L].
   The first time the Fixer stopped her hand with business. This time he stops it with a price.
 
+**VERSION 2 WORKED THROUGH (4 Dec, 9:08 AM) [D throughout unless marked; for Ladi to judge].**
+It follows on from the settled arrival, where she is paid and walks to the hub ahead of the other two.
+A warning about the Fixer's lines here: Ladi's own line for him (the arrival, line 9) is long, spoken and
+plain, with "apparently" and "So ... - and ...". My take 2 lines for him were short and flat, and in one place
+I had cut a single sentence of his into two. Below, his lines are redrafted toward Ladi's line. They are still
+mine, and Ladi may want to write him.
+
+*First visit.* What the player sees: the hub, bare and empty, a stove, benches stacked. She is already at the
+street window when Rook and the Fixer come in. She turns and holds out her gloved hand to Rook, palm up, no
+line [L: "The first night is fine that way"]. His fist stays shut a moment.
+- Fixer, to her: "It's yours, of course - but I've got crates that have to be at the order's gate tonight and
+  half the lamps on that street have gone out, so could it stay out with him for one more night?"
+- Solenne lowers her hand: "I'll be back later." [Ladi's own phrase, 8:23 AM: "she says she'll be back
+  later"]. She goes out by the street door. It shuts.
+- Fixer, to Rook: "That's a lamplighter's staff, isn't it? If you'd walk my crates to the gate tonight and keep
+  the lamps lit on the way, I'd pay you for it."
+- Rook looks through the window at the lit column over the wall. Rook: "I'll walk them."
+- Option, Ladi's call: her line as "Leave me out of it. I'll be back later." That keeps Ladi's 3 Dec idea (she
+  tells him not to get her involved) on the one night she is there. Against: it warns the player.
+
+*Second visit, after run 7.* Sees: the porter and a carrier in the room, one bench down. The street window is
+empty. The Fixer counts coin into Rook's palm.
+- Rook: "Could a man get through that gate, the way your crates did?"
+- Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." (One sentence
+  again, as first written. His slip with the name is stronger in this version: nobody has said "Rook" in front
+  of him, and she has not been alone with him on screen since camp 2. Nobody reacts [L].)
+- Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
+- Fixer: "The shops on the lamp line would pay to have their lamps lit through curfew tomorrow, if you're
+  still looking for work."
+- Rook: "I'll light your lamps. When that gate sends for anything, I want to hear it from you."
+- Fixer: "You will."
+
+*Third visit, after run 8 and Zohra's street.* Sees: fuller. Zohra and her hooded niece, Hob, the porter, the
+carrier; the stove lit; people nod to Rook. Zohra's lantern on his hip. The street window is still empty, and
+nobody sits near it.
+- Rook: "Has that gate sent for anything?"
+- Fixer: "Nothing yet, I'm afraid - but there's work across the water tomorrow night, if you want it."
+- Rook nods. No line.
+
+*During runs 8 and 9 (optional, needs gameplay and build).* Once in each, far off and never in reach: a
+cloaked figure on the wall road, then on the far bank, going about something. No caption, no line.
+
+*Last visit, after run 9.* Sees: the room at its fullest; someone has kept Rook a place on a bench; he is
+paid. The curfew bell. Benches, cups, the door; they file out. Against them, she comes in. The door shuts
+behind the last of them. Three people: the Fixer at his counter, Rook by the stove, her just inside the door.
+She holds out her gloved hand to him, palm up, as on the first night.
+- Before his hand moves, the Fixer: "They are saying at the wall that the order will pay well to know where a
+  man has got to, one with no glow, who fell out of the sky."
+- The Fixer looks at Rook. She looks at Rook. Her hand is still out. [the looks L]
+- The Rook still [L]. His hand goes to the lantern on his hip.
+- Solenne, to the Fixer: "How much?" [L] End on her mouth.
+
+*What this version gives up.* Her on night 2 and night 3 (Ladi's 3 Dec rulings, which Ladi's 4 Dec idea
+replaces); "Keep me out of this." unless the option above is taken; her look at the lantern after run 8 (mine;
+it could happen at her return, between her coming in and her hand going out, but the hand is stronger alone).
+
+**Blind read of version 2 (9:10 AM; one cold reader, `workflow/hub-v2-blind.md` only).**
+What held:
+- Her absence read as deliberate, because of the empty window ("Without the window lines it would have felt
+  forgotten") and the far-off figure. The reader also noticed that Rook never asks about her.
+- Her return "landed as an event... the strongest moment in the piece".
+- "How much?" stayed open: about 55% selling him, 30% bargaining on his side, the rest scattered. "I think the
+  line is meant to be ambiguous."
+- Ladi's lines for Fen and his mother "sound natural".
+What did not:
+1. **The second and third visits are the same beat twice.** "The whole middle is bureaucratic: the Fixer
+   repeats work, gate, nothing yet... Scene 4 felt thin." This is the cost I named, and it is real.
+2. **Rook is carried on the third night.** "Rook nods" read as habit. That breaks "never passive" [L].
+3. **The Fixer gives himself away by the pattern.** Each time Rook asks about the gate he gets the next job;
+   "the word yet made me think he already knows"; the last line "confirmed the worry rather than surprising
+   me". That is the steering showing, which the bible forbids. It comes from the repeat in 1.
+4. Wording, all in my lines: "The gate opens for what the order has sent for..." and "If it ever sends for a
+   man..." [L keep] turn on the same "sent for" in the same balanced rhythm; the last line's "where a man has
+   got to" is "stiff and written"; Rook's bargain "is a bit stated, a man announcing his motive".
+5. To a cold reader the blood and "the offspring" in scene 1 came from nowhere. A player will have seen both,
+   so I am not counting it.
+My reading [D]: version 2 works for her and for the ending, and the weak place is the third visit. It should
+not be the gate asked again. My suggestion: on the third night Rook asks the Fixer about her instead ("she
+said later; it has been two nights"), and gets an answer that tells him nothing. It is the thing the reader
+noticed missing, it keeps her in the room without her being there, it is Rook acting, and it breaks the
+gate-then-job pattern that gave the Fixer away. Not written; for Ladi.
+
 **Holes I named to Ladi, with the patch for each**
 1. "How much?" is hers, so she must return for the last scene: make the return the event (above).
 2. "Keep me out of this." has no night to be said on. Either it becomes her exit line on the first night, or it
