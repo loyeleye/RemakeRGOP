@@ -625,4 +625,6 @@ single thanks are agreed [A]; the Fixer's speech is Ladi's word for word. The sc
 **9:05 AM, Ladi: "Keep offspring the other day"** [L]. Rook's thought is locked in Ladi's wording. The arrival
 scene is settled. Sent to the build thread (it replaces the hard cut after camp 2) and the cast thread (Fen's
 mother now speaks). The hub visits after it are not settled.
+**9:06 AM, Ladi, the reason:** "It keeps it ambiguous which offspring we're talking about". The line is meant
+to leave open whether it was the yard's or run 6's. Nothing should pin it down.
 

@@ -107,7 +107,8 @@ over-corrected just above. The scene of record, SETTLED 9:05 AM, is:
 - Fen's mother: "You're bleeding..." [L]
 - Fen: "That's his blood, mom." (he points at Rook) [L]
 - Rook (thought): "It must have been from the offspring the other day..." [L, locked 9:05 AM: "Keep offspring
-  the other day". My "the yard the other night" is dropped.]
+  the other day". My "the yard the other night" is dropped. Ladi's reason, 9:06 AM: "It keeps it ambiguous which offspring
+  we're talking about". So no caption, staging or note may pin the blood to one night.]
 - Fen's mother, letting go of him: "Go inside and wash." To the three: "I can't thank you all enough for
   bringing him back." She goes in. [A: "wash" for "shower" and the single thanks, agreed 9:04 AM]
 - The Fixer hands Solenne a bag of coin. She heads for the hub without a word. [L]
