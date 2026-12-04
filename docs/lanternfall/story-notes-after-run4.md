@@ -569,5 +569,12 @@ Ladi's words are quoted in full at the top of `part2-city-hub-beats.md` ("VERSIO
 wait at the hub; she can find Rook any time and would simply take her light if she wanted it; after the first
 day she asks for it, the Fixer asks once, she says she will be back later, and she is not seen again until...
 (Ladi did not say; "How much?" needs her back for the last scene.)
-My answer (8:27 AM): agreed, and it shows a flaw in my version. Six holes with patches, in that file. Asked
+My answer (8:24 AM): agreed, and it shows a flaw in my version. Six holes with patches, in that file. Asked
 whether to rework the beats this way. Not yet answered.
+
+## 4 Dec, 8:17 AM: where the wreck city is built [L] (said in the cutscene thread)
+Ladi, on the city arrival picture: "A more practical use would be for people to build their houses under or
+between floating island wrecks so their lights don't travel as far." Nobody builds on top of the wrecks. Full
+quote and the picture check are in `part2-city-hub-beats.md`; the fact is in the bible's world facts. Beat A2
+is reworded to match. city-arrival-v3 follows it; v2 is turned down. Maps told, for the city board and the hub
+plans. My earlier pass of v1's houses on top and its orange cloud was a miss of mine.

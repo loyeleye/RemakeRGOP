@@ -41,7 +41,7 @@ light back. So maybe even after the first day she asks him to hand it over and f
 she'll be back later. And she doesn't show up for the rest of the time. Tell me what you think. Poke holes in
 the idea."
 
-**My view, sent 8:27 AM:** Ladi is right, and it shows a flaw in the version below. She always knows where her
+**My view, sent 8:24 AM:** Ladi is right, and it shows a flaw in the version below. She always knows where her
 shard is (gameplay canon R10), so "waiting for her light" was never a reason for her to stand in that room, and
 taking it would be more like her. Everything further down that has her at the window on visits 2 and 3,
 speaking on night 2, or sitting on night 3 is what this version would replace.
@@ -135,9 +135,12 @@ no visible reason, and his want (Lumi, the lift) drove nothing. He must never be
 and the lift's column going up into the cloud behind it. No walk and no stills here [D]: the road has had its
 walk and its stills, and a third stretch of travel would drag.
 
-**A2. The first wide picture of the city [L, kept for the arrival; not drawn].** A city built in and out of
-fallen islands, lit from inside by hundreds of small shuttered lights, the cloud above it glowing. After three
-nights of three people, a crowd.
+**A2. The first wide picture of the city [L, kept for the arrival; drawn, see city-arrival-v3 below].** A city
+built under and between fallen islands, never on top of them [L, 4 Dec 8:17 AM: "so their lights don't travel
+as far"]. Seen from the road in: a plain of tilted wrecks, and the town's lights showing only from the hollows
+and lanes between them, hundreds of them, small and shuttered. The cloud above stays grey, because the light
+does not carry [follows from Ladi's ruling]. The only light that shows for miles is the order's column behind
+the wall [D reading]. After three nights of three people, a crowd.
 
 **A3. The Fixer's door [L on screen; staging A in outline].** They walk in. A clean, courteous man is waiting
 at a door, as if he knew the hour.
@@ -444,6 +447,29 @@ and where the Fixer's street lies); that is for maps. Ladi has not judged it tha
 **10:26 PM:** maps checked it against the city board; the road, the gap to the Fixer's street and the column
 agree. At maps' asking, city-arrival-v2 adds the board's far distraction beacon, a small steady white point low
 over the wall to the right of the column. v2 is the one to use.
+
+**4 Dec, 8:17 AM: Ladi turned v2 down, and ruled where people build [L].** In the cutscene thread, Ladi first
+(7:03 AM): "The city looks a little gross. Also where would the order be in this city? I see a wall behind them
+and then the beacon in the direction that they are walking towards rather than the direction that they are
+walking from. Is that correct / intended?" Then (8:17 AM), on three options: "Neither A,B or C. On v2, the
+houses being built on the floating islands looks like it's just being done for show. If the 3 of them have been
+walking on flat land this whole time why would the first time they've seen wrecked floating islands be the place
+that people decide to build their houses on? A more practical use would be for people to build their houses
+under or between floating island wrecks so their lights don't travel as far."
+So my check of v1 above was wrong to pass "houses built on and between them" and the orange cloud: neither was
+ever Ladi's, and I did not ask what the houses on top were for.
+**city-arrival-v3** (cutscene thread, 8:24 AM, same folder) follows the ruling. My check [D]: seen from a low
+rise on the road in. A plain of tilted, grass-topped wrecks; the houses sit in the hollows and lanes between
+them, with warm light in the lanes and none on top; the cloud lid is flat grey; the stone wall runs across the
+whole frame behind the town; the white column rises from behind the wall. The far beacon is gone (Ladi
+questioned it lying ahead of them). The three are small on the road, from behind: Solenne left, Fen hooded in
+the middle, Rook right with the staff in his right hand. No writing, no braziers, no sun. It fits A2 as now
+written. Two things I cannot settle from here [D]: whether the houses read as too neat and well-off for a
+town that hides (Ladi's "a little gross" was about v2, and I do not know which way Ladi wants it), and whether
+the city board's roads still agree, which is for maps. Not judged by Ladi that I know of.
+One thing to keep straight [D]: the road already crosses a wreck field (still S2: "rusted hulks and tilted
+slabs"), so the city's wrecks are not the first wrecks the three have seen, only the first big ones and the
+first lived in. Nothing in S2 shows anyone living on or under a wreck, so the two do not clash.
 
 ## Pictures this would need (none approved)
 The first wide picture of the city [L, long planned]. Strips, if wanted: her gloved hand held out and his shut
