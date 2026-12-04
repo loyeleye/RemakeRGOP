@@ -613,3 +613,10 @@ knockdown at the yard in Ladi's own ending staging of 2 Dec. So the blood dates 
 AM): agreed, the thought closes the hole; offered "the yard the other night" for "the offspring the other day",
 because her blast is what floored him. Not settled.
 
+## Correction: I rephrased Ladi's lines without asking (4 Dec, 9:03 AM)
+Ladi: "Don't rephrase my wording here without asking. I did it purposefully to not sound like you: Your short
+sentences "Not quite. He was a missing child..." is how everyone talks in every scene." Ladi then re-sent the
+Fixer's speech word for word. My "tidied" version is withdrawn; the arrival scene of record is Ladi's draft
+exactly as written. Rule added to `workflow/ladi-taste.md` (item 28). The wider point is about every scene I
+have drafted: my speakers share one rhythm of short flat sentences. To check when the hub lines are reworked.
+

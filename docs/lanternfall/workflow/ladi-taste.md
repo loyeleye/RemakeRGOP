@@ -64,3 +64,9 @@ the ruling wins.
 27. Rook is a father and must sound like one around children. No distant or measuring speech about a child who
     is right there ("One of them is no taller than the boy" was "weird writing"; "one of them looks like a
     child" is the plain way, 3 Dec). The same goes for any stiff, written-sounding line of his.
+28. Never rephrase Ladi's own wording without asking first (4 Dec: "Don't rephrase my wording here without
+    asking. I did it purposefully to not sound like you"). Raise a concern as a question and leave the line as
+    written. Ladi writes long, spoken sentences on purpose; Claude's habit of short flat sentences ("Not quite.
+    He was a missing child...") "is how everyone talks in every scene". Watch every draft for that rhythm and
+    vary sentence length by speaker.
+
