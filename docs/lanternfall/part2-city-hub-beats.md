@@ -69,6 +69,14 @@ Holes:
    scratch on the forehead from the fall, three days old by now, and "no lasting injury". Offspring and
    nightshades do not draw blood. It is Solenne who lifts Fen at the yard, not Rook. So the line needs
    something the player has seen. Asked Ladi.
+   **Ladi, 9:01 AM [L]:** "Whose blood: Rook's been pushed down and hit a lot to be fair. You can add a thought
+   bubble for Rook saying "It must have been from the offspring the other day..." maybe". Ladi is right that he
+   has been knocked about on screen, and I should have found it: Ladi's own staging of the yard's ending (2 Dec
+   8:25 PM) has "Rook getting up on the map from a knockdown" after Solenne's blast, and that staging has Fen
+   run toward him. So the source exists: the night at the yard. The thought goes after Fen points, while the
+   mother looks at Rook. My two notes on its wording [D]: what floored him was her blast and not the offspring,
+   and a player who watched knows it, so "the yard" is safer than "the offspring"; and everything out there
+   happened at night, so "night" for "day". Offered: "It must have been from the yard the other night..."
 2. **"shower"** reads as modern plumbing in a town of oil lamps. "wash" does the same job.
 3. **"called me ... I called Solenne"** reads as telephones. "came to me ... I sent for Solenne".
 4. **The mother thanks twice in a row**; one is stronger.
@@ -81,6 +89,8 @@ Holes:
 - Fen's mother: "Fen!" (he runs to her; she holds him tight)
 - Fen's mother: "You're bleeding..."
 - Fen: "That's his blood, mom." (he points at Rook)
+- Rook (thought): "It must have been from the offspring the other day..." [L idea, 9:01 AM, "maybe"; my offered
+  wording: "...from the yard the other night..."; not settled]
 - Fen's mother, letting go of him: "Go inside and wash." [D: "wash" for "shower"] To the three: "I can't thank
   you all enough for bringing him back." [D: the second thanks cut] She goes in.
 - The Fixer hands Solenne a bag of coin. She heads for the hub without a word.
