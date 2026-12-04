@@ -635,3 +635,8 @@ her return and "How much?" all held; the second and third visits are the same be
 the third night, and the repeat makes the Fixer's steering show. Suggested to Ladi: the third visit becomes
 Rook asking about her. Awaiting Ladi.
 
+**9:17 AM, the build thread:** Ladi's arrival is built (its commit a01f573, preview 242, `?part2=c1m`): all nine
+beats in order at the mother's door, lines exact, no voices, the Fixer's answer as one line pinned by a test.
+Staged with what exists: the hug is the boy standing against her; the pointing is him turning to face Rook; the
+bag is the coin stand-in. Hub visits held. Open, for Ladi: the Fixer's tag still reads "The Fixer" throughout,
+because nobody in the new scene says his title. I told the build thread to leave it as it is until Ladi rules.
