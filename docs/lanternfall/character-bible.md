@@ -50,6 +50,9 @@ wins, then the story bible, and this file gets fixed.
   plainly and directly, and never talks about a child who is standing there as if the child were a thing to
   measure by ("no taller than the boy" was thrown out for this). "Distant speech sounds like someone who
   doesn't know how to talk to kids."
+- Fen's name [L, 3 Dec 7:21 PM: "Rook can call the boy Fen now"]: from camp 2 on, where Fen gives it, Rook says
+  "Fen" aloud and in his thoughts. Before camp 2 he says "the boy" (he has no name to use). Solenne goes on
+  saying "the boy".
 - Model: none assigned.
 - Real lines: "It was my daughter's." [L, FINAL]. On the unlamped path [L wording, 3 Dec]: "One of them looks
   like a child." And [A, 3 Dec]: "I go cold when one of their shadows touches me." / "I thought I was only
