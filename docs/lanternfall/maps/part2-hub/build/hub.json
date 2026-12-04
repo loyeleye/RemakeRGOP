@@ -11,6 +11,7 @@
   "T": "the trestle table",
   "b": "benches, stacked on the east wall at first, put down as the room fills",
   "B": "the back door to the yard",
+  "v": "the high back window, above and behind his counter (the lift's column in it, over the order's wall)",
   "k": "the cart (run 7's)",
   "c": "crates",
   "J": "the jobs board",
@@ -34,7 +35,7 @@
   "#,,,,,,,,,,,,,,,,D",
   "#cc,,,,,,,,,,,,,,#",
   "#cc,,,,,,,,,,,,,,#",
-  "#############B####",
+  "#######vvvv##B####",
   "#......CCCC......#",
   "#......CCCC......#",
   "#...............b#",
@@ -45,7 +46,7 @@
   "#...............b#",
   "#...............b#",
   "#................#",
-  "####Eww###########",
+  "###EEww###########",
   "__________________"
  ],
  "frame": {
@@ -56,8 +57,12 @@
  },
  "spots": {
   "enter": [
-   0,
+   -0.5,
    -1
+  ],
+  "backWindow": [
+   4.5,
+   -11
   ],
   "solenne": [
    1.5,
@@ -128,6 +133,9 @@
   "Her spot is fixed: just inside the street window, by the door jamb, standing, facing the street. She is there on every visit.",
   "Standing room for eight (stand), along the walls and round the stove and table, so the room reads full after run 9 and bare on the first visit (benches stacked, only the Fixer and her).",
   "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
-  "The street window faces south onto the Fixer's street. The lift's column is north, over the wall, so it is not seen from that window; from the yard it is, above the north wall. If the beat needs Rook to look at the column past her, it could play from the street door or the yard instead."
+  "The high back window is in the north wall, above and behind his counter: whenever Rook talks to the Fixer, the lit column shows in the glass over his shoulder. Her street window stays south, by the door jamb.",
+  "Her spot reads from both sides: facing the street (nights 1 and 2) or with her back to the window, facing the room (night 3). Nobody's standing place is within two tiles of it.",
+  "The street door is two leaves wide, so the room can empty through it at the curfew bell.",
+  "Props by visit: benches stacked and the stove cold on the first; benches down and the stove lit after run 7; cups on the table when the room is full after run 9. The arena gate stays shut until it is built."
  ]
 }
