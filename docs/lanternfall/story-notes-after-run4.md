@@ -537,3 +537,7 @@ Not yet ruled by Ladi. Sent to maps and gameplay at 7:20 PM: the hub and the are
 - My answers to maps [D]: an indoor den suits; who fills it (first visit the two of them; after run 7 two
   carriers; after run 8 Zohra, her niece and Hob; after run 9 about eight, then the curfew bell empties it for
   the last scene); the yard also holds the jobs board; leave room for two more doors.
+
+**7:21 PM, Ladi: "Rook can call the boy Fen now. Unless you think that doesn't fit him"** [L]. It fits: a father
+uses a child's name the moment he has it. From camp 2 on Rook says "Fen". So his question at the Fixer's door
+would be about Fen by name. In the bible under Rook's voice.
