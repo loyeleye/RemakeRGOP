@@ -384,6 +384,16 @@ thirteen years, so she says little in the street. Relief comes out of her as che
 herself when shaken. She never mentions his light and uses no name but his and the Fixer's title. She thanks
 the Fixer and not the two who walked him home, and does not know to.
 
+## The first wide picture of the city: drawn (3 Dec, 10:24 PM)
+city-arrival-v1, by the cutscene thread on Ladi's go, in
+`/mnt/project-files/sogni/lanternfall/production/story/part2/city/` and shown to Ladi there. My check [D]: it
+fits beat A2. Fallen islands lie tilted with their roots in the air and houses built on and between them, every
+window lit small and warm; the order's wall of dressed stone runs across the whole frame behind; the white
+column goes up into an orange cloud, as on the rise. The three are small on the road in, from behind, Fen
+between the other two with his hood up, Rook with the staff in his right hand. No writing, no braziers, no sun.
+It gives the scale the arrival needs. Not checked against the maps thread's city board (where the road comes in
+and where the Fixer's street lies); that is for maps. Ladi has not judged it that I know of.
+
 ## Pictures this would need (none approved)
 The first wide picture of the city [L, long planned]. Strips, if wanted: her gloved hand held out and his shut
 fist; her head turning at "Rook"; the room emptying at the bell. Plans of the hub and the dark field from maps.
