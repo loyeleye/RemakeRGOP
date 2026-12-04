@@ -224,6 +224,11 @@ on Zohra's street and run 9 hands over to the Fixer's door, so C1 and D fit as w
 - The build's note on the ending: the two looks and "End on her mouth" need a picture or a held still; no face
   reads at board size.
 
+**Maps, 10:18 PM:** the plan is updated (hub-plan-2.png, 2aec2d6 on claude/project-thread-x349ko): the high
+back window is in the north wall over his counter with the lit column in it; the street door is two leaves wide;
+her spot by the south jamb has clear floor round it so it reads whichever way she faces; props are marked by
+visit; the arena gate stays shut.
+
 ## The hub between jobs
 - **Who is in it [D].** First visit: the Fixer and Solenne. After run 7: the porter and one carrier. After run
   8: Zohra, her niece, Hob. After run 9: about eight, then nobody. Fen and his mother never come in.
@@ -279,6 +284,89 @@ For Ladi to weigh: the reader thought that after two refusals "How much?" would 
 selling him, where the brief is that it stays unreadable [L]. I think it still cuts both ways, since a woman
 who said twice to leave her out and then asks the price may be asking who is hunting what she has been
 standing next to. But the risk is real, and the words of her two lines will decide it.
+
+## The lines (take 2, 3 Dec 10:20 PM) [D unless marked; awaiting Ladi]
+Written by one writer from the beats above, then checked: one blind read with candidates, one cold bible check,
+a rewrite, and a second blind read. Two rounds, then stopped. The files are `workflow/hub-lines-take1-blind.md`
+and `workflow/hub-lines-take2-blind.md`. Where these differ from the beats above (fewer Fixer lines, no Rook
+thoughts, Rook's bargain), these are the later thinking.
+
+**Arrival, at the Fixer's door**
+- Fixer: "You got out, then." [L]
+- (coin; the mother's door; Fen runs)
+- Fen's mother, calling up the street with her hands all over the boy: "Fixer! He's whole. Look at him, he's
+  whole." (His tag turns from "???" to "The Fixer" here.)
+- (Rook's look at Solenne; she meets it)
+- Rook: "You paid her for Fen?"
+- Fixer: "His mother paid me to find him. I paid her to bring him back."
+- Fixer: "The children who pick the wrecks came home one evening without him. She was at my door before dark."
+
+**The hub, first visit**
+- (She holds out her gloved hand. His fist stays shut.)
+- Fixer, to her: "It is yours, of course. Might it stay out one more night?"
+- Solenne: "It comes back to me in the morning."
+- Fixer, to Rook: "I have crates due at the order's gate tonight. The lamps on that street are failing, and you
+  carry a lamplighter's staff. Will you walk them there?"
+- (Rook looks past him at the column in the high window.)
+- Rook: "I'll walk them."
+
+**The hub, second visit (after run 7)**
+- Rook: "Could a man get through that gate, the way your crates did?" [D, 1 Dec]
+- Fixer: "It opens for what the order has sent for, Rook. It sent for my crates." [D; reworded from "The gate
+  opens for what the order has sent for, Rook, and it sent for my crates.", which both blind readers called
+  written. The slip is kept and nobody reacts [L].]
+- Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
+- Fixer, to Rook: "The shops on the lamp line would pay to have their lamps lit through curfew tomorrow."
+- (Solenne looks at Rook's closed fist: the morning she named is not going to bring it back.)
+- Solenne, to the Fixer, not turning from the window: "Keep me out of this."
+  Alternative: "Keep me out of whatever you are keeping him for." The first blind reader and the bible check
+  put the long one first of three; the second blind reader found it "too clever" for her. The short one is an
+  order, which is her habit, gives no reason, and leaves the ending less braced for. My pick is the short one.
+- Fixer: "As you wish."
+- (Rook has heard it. He looks at her, at the column, at the Fixer.)
+- Rook: "I'll light your lamps. When that gate sends for anything, I want to hear it from you."
+- Fixer: "You will."
+
+**The hub, third visit (after run 8 and Zohra's lantern)**
+- (Solenne looks once at the lantern and says nothing [L]. She faces the room, arms folded, watching the Fixer.
+  She says nothing all visit [L].)
+- Rook: "Has that gate sent for anything?"
+- Fixer: "Nothing yet."
+- Fixer: "There is work across the water tomorrow night."
+- (Rook nods.)
+
+**The hub, last visit (after run 9)**
+- (the full room; the bell; three left)
+- Fixer: "They are saying at the wall that the order will pay well to know where a man has got to, one with no
+  glow, who fell out of the sky." [D wording, 1 Dec]
+- (the looks; the Rook still) [L]
+- Solenne, to the Fixer: "How much?" [L]
+
+**What the checks found, and what I did**
+- Both first-round readers picked "It comes back to me in the morning." It sets a term she then watches being
+  stretched, which is what she notices on night 2. The second reader noticed that the light does not come back
+  and took it as intended: "The silence about it works."
+- The first take gave the Fixer 12 of 18 lines, six of them ending on a small flourish, and three reasons in one
+  speech. Now the reasons for job 1 go to Rook, who is the one being asked, and "I have told them a man might
+  be found" is gone: it showed the Fixer arranging things in advance.
+- Rook's two thoughts are gone. The first had him knowing he was wanted, which he must not know; the second
+  stated the theme and sounded like the Fixer. In their place he acts: he names his own price for staying (word
+  of the gate) straight after hearing her, and on night 3 he asks whether it has come.
+- That bargain makes the ending an answer. Night 2: "When that gate sends for anything, I want to hear it from
+  you." Night 3: "Nothing yet." Last night: it has sent for a man. The second reader: the Fixer's last speech
+  "lands as the answer", with two readings of "How much?" still open.
+- Not changed: "You paid her for Fen?" The bible check called it a near-breach of the rule about children,
+  since it frames the boy as bought. That is Rook's charge against them, which is the point of the line.
+- Still weak by both readers: the Fixer's [L keep] line reads as knowing. It is Ladi's to keep.
+
+**Count.** New spoken lines: 15 (Fen's mother 1; Rook 4; the Fixer 8, of which three are two words; Solenne 2).
+Thoughts: 0. Kept from before: 5. Shapes: one "X, and Y" sentence left (the job 1 offer); no line ends on a
+flourish except the two that are Ladi's; Rook is the only speaker who contracts ("I'll"), three times.
+
+**Fen's mother, a sheet for one line [D].** About 35, a wreck-city woman who has hidden a bright child for
+thirteen years, so she says little in the street. Relief comes out of her as checking him over. She repeats
+herself when shaken. She never mentions his light and uses no name but his and the Fixer's title. She thanks
+the Fixer and not the two who walked him home, and does not know to.
 
 ## Pictures this would need (none approved)
 The first wide picture of the city [L, long planned]. Strips, if wanted: her gloved hand held out and his shut
