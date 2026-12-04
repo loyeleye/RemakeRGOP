@@ -62,6 +62,18 @@ it, and the shard tells her where he is, which is all the watching she will own 
 street window on every visit, standing, with nothing to say to Rook. That is why she is in the room at the end.
 Part 3 pays it: "I came back for my light. You were next to it." [Bible]
 
+## Why Rook stays (added 7:50 PM after the cold read) [D]
+The cold reader's biggest hole: in the first draft of these beats Rook took three jobs from the same man with
+no visible reason, and his want (Lumi, the lift) drove nothing. He must never be passive or carried by the plot
+[L]. So each of his three choices now shows its reason:
+- **Job 1:** the crates go to the order's wall, under the lift. He takes it to get near the gate.
+- **Job 2:** the Fixer has just told him "If it ever sends for a man, I expect I would hear of it before he
+  did." [L keep]. The Fixer is the one man whose goods that gate opens for and who hears what it sends for. Rook
+  stays near him for that, and says so to himself, having just heard her tell the Fixer to leave her out. He
+  chooses with his eyes open.
+- **Job 3:** three nights' coin and he is no nearer the gate. The room is warm and he knows it. He takes the job,
+  and the thought he has is about how easy this would be to keep doing.
+
 ## A. From camp 2 to the hub (run 6 to run 7)
 **A1. Morning.** Camp 2's fire is ash. Cut to grey day on the road: the order's wall across the whole horizon,
 and the lift's column going up into the cloud behind it. No walk and no stills here [D]: the road has had its
@@ -121,17 +133,19 @@ held since the drop.
 - Fixer: "The gate opens for what the order has sent for, Rook, and it sent for my crates." [D] The slip: he
   was never told the name.
 - Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
-- NEW, no line: at "Rook", her head turns from the window to the Fixer. It is the first time she has looked at
-  him in the scene. This is where she "figures that the fixer is up to something" [L]. It also mends the slip,
-  which had gone weak once Fen and she had heard the name at camp 2: the player is shown that she did not tell
-  him.
+- Nobody reacts to the name [L, 24 Nov: "a throwaway, nobody reacts"]. (My first draft had her head turn at
+  it. Withdrawn at 7:50 PM: it broke that ruling and turned a throwaway into a signal.)
 
-**B3. The second ask, and her answer [L, 3 Dec].** The Fixer mentions, pleasantly, that the shops on the lamp
-line would pay to have their lamps lit through curfew, and that he has said a man might be found.
-- NEW LINE 9, Solenne to the Fixer: she tells him not to get her involved. The conclusion, no reason, no
-  accusation. She does not ask for the shard and does not look at Rook.
-- NEW LINE 10, the Fixer: he agrees at once, courteously. And the job stands.
-- Rook has heard all of it. No thought bubble [D]: the player should be left to do the sum.
+**B3. The second job, and what she says [L, 3 Dec].** The Fixer says to Rook, pleasantly, that the shops on the
+lamp line would pay to have their lamps lit through curfew, and that he has told them a man might be found. He
+asks nothing of her this time.
+- NEW LINE 9, Solenne to the Fixer, unasked: she tells him not to get her involved. The conclusion, no reason,
+  no accusation. She does not ask for the shard and does not look at Rook. What made her say it is not shown;
+  she never explains, and her saying it is all the player gets.
+- NEW LINE 10, the Fixer: two or three words of agreement. He has not refused her anything: she asked to be
+  left out, and he leaves her out. The job was Rook's to take or leave.
+- NEW THOUGHT A, Rook: he has heard her, and he takes the job anyway, for the gate (see "Why Rook stays"). One
+  plain sentence. This is the player being made party to a risk, knowingly.
 
 **B4. Free in the hub.** The back door to the yard is open now: crates, the cart, the jobs board, and the gate
 to the arena [maps]. Talking to the Fixer starts run 8.
@@ -142,22 +156,23 @@ his hand. Zohra's four lines and the lantern, as written. The street goes a shad
 
 **C2. Back in the hub.** Fuller: the porter and the carrier, Zohra with her hooded niece, Hob the storyteller.
 Benches down, the stove lit, talk in the room. People nod to Rook. She is at the window.
-- Solenne looks once at the new lantern on his hip and says nothing [L]. Her light has a house now, and it is
-  not her hand.
+- Solenne looks once at the new lantern on his hip and says nothing [L]. Then she is looking at the street
+  again. Nothing is made of it.
 - The Fixer pays him.
 
 **C3. The third ask [L, 3 Dec].** The Fixer turns toward the window and begins a sentence to her about
 tomorrow.
 - NEW LINE 11, Solenne: she stops him before he has said what it is. A different shape from B3: there she
   answered a plan, here she refuses to hear one. Still no reason.
-- NEW LINE 12, the Fixer: he apologises to her, and then puts the same job to Rook directly.
-- Rook takes it without a line [D]. By now it is his living.
+- NEW LINE 12, the Fixer: a short apology to her. Then he puts the job to Rook, as he did the night before.
+- NEW THOUGHT B, Rook: three nights' coin and no nearer the gate; how easy this would be to go on doing. He
+  takes the job. (Not a counting line.)
 
 **C4. Free in the hub.** Talking to the Fixer starts run 9.
 
 ## D. After run 9 (the hub, last visit): the ending
-**D1. The room at its fullest.** About eight people. Someone has kept him a place on a bench. He is paid. For
-one moment it looks like somewhere a man could stay.
+**D1. The room at its fullest.** The same faces and two or three more. The one new thing: someone has kept him
+a place on a bench. He is paid. For one moment it looks like somewhere a man could stay.
 
 **D2. The curfew bell [D].** The bell that has rung in every city run rings. The room empties in half a
 minute: benches, cups, the door, the cold coming in, the door shut. Three people are left: the Fixer at his
@@ -187,7 +202,7 @@ counter, her at the window, Rook by the stove.
   Fixer's carriers learn to pull in the dark. If the player found the sign on the day walk, Rook may have one
   thought the first time he goes through the gate [D, not written].
 
-## New lines needed (12), by speaker
+## New lines needed (12 spoken, 2 thoughts), by speaker
 | # | Who | To | What it has to do |
 |---|---|---|---|
 | 1 | Fen's mother | the Fixer | Thanks; gives the word "Fixer" |
@@ -201,11 +216,34 @@ counter, her at the window, Rook by the stove.
 | 10 | The Fixer | Solenne | Agrees at once; the job stands |
 | 11 | Solenne | the Fixer | Stops him before he says it |
 | 12 | The Fixer | Solenne, then Rook | Apologises; asks Rook directly |
+| A | Rook, thought | | After her line on night 2: he stays for the gate, knowing |
+| B | Rook, thought | | Night 3: no nearer the gate; how easy to go on |
 Existing lines kept: the Fixer's greeting [L]; the three gate lines (one L, two D); Zohra's four [L]; the
 Fixer's news [D wording]; "How much?" [L].
 Risks to check when the words are written: the Fixer has seven new lines and must not become the narrator;
 three asks must not read as one line said three times; her three lines must each be a conclusion and never a
 reason; nothing of his may wink.
+
+## Cold read of these beats (7:45 PM, one reader, this file and the bible only)
+Taken:
+- The biggest hole was Rook: three jobs with no visible reason and two taken in silence. Mended above ("Why
+  Rook stays", thoughts A and B).
+- Her head turning at "Rook" made the throwaway slip into a signal. Withdrawn; it also broke Ladi's ruling.
+- "Her light has a house now, and it is not her hand" read as feeling. It was my gloss and is gone.
+- The first draft had the Fixer ask her again on night 2 and carry on after she objected, which read as open
+  defiance with a courteous face, against "never a refusal to her face". Now he asks her for nothing after night
+  1: she tells him to leave her out and he does.
+- The full room was described twice. The last visit now adds one thing only, the kept place.
+Not taken, with reasons:
+- "Nothing licenses her suspicion this early" and "this is the beat that shows the steering": true of the bible
+  as it stood, but Ladi ruled tonight that she works it out on nights 2 and 3. The bible entry for the Fixer
+  ("no beat that shows the steering") needs changing once Ladi has read these beats.
+- "Her at the window every visit reads as standing guard": her being in the hub from the first visit is Ladi's.
+  She watches the street, never him.
+For Ladi to weigh: the reader thought that after two refusals "How much?" would be read one way only, as her
+selling him, where the brief is that it stays unreadable [L]. I think it still cuts both ways, since a woman
+who said twice to leave her out and then asks the price may be asking who is hunting what she has been
+standing next to. But the risk is real, and the words of her two lines will decide it.
 
 ## Pictures this would need (none approved)
 The first wide picture of the city [L, long planned]. Strips, if wanted: her gloved hand held out and his shut
