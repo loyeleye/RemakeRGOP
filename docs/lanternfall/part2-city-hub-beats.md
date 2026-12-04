@@ -122,7 +122,7 @@ speaking on night 2, or sitting on night 3 is what this version would replace.
 2. "Keep me out of this." has no night to be said on. Either it becomes her exit line on the first night, or it
    goes. My lean: it goes. Both blind readers said her warning braced the player for the ending.
 3. What she is doing: the far-off glimpses (above).
-4. Her look at Zohra's lantern [L]: moved to her return.
+4. Her look at Zohra's lantern [D, mine; NOT Ladi's, see the 4 Dec 8:56 AM correction in the story notes]: moved to her return, if it is kept at all.
 5. Her absence must not read as the story forgetting her: the empty place at the window, kept in view.
 6. One line after two nights away: I think it lands harder, if her coming in is staged as an arrival.
 Cost: two visits with only the Fixer for Rook to talk to.
@@ -160,7 +160,8 @@ Cost: two visits with only the Fixer for Rook to talk to.
 | The hub has other things to do, such as the training arena with a themed map that a score unlocks | L, 3 Dec | The yard |
 | Rook does not try the gate on arrival; he asks about it after run 7 | L | Hub, second visit |
 | "If it ever sends for a man, I expect I would hear of it before he did." | L keep | Hub, second visit |
-| Zohra gives the lantern; her four lines; Solenne looks once at it and says nothing | L "I like this also" | After run 8 |
+| Zohra gives the lantern; her four lines | L "I like this also" | After run 8 |
+| Solenne looks once at the lantern and says nothing | D (mine; Ladi never weighed in on it) | After run 8, or her return |
 | No bill on the wall; the Fixer passes on word of mouth; the Rook still; "How much?" | L | The ending |
 | Rook says "Fen" from camp 2 on | L, 3 Dec | Arrival |
 | "We have to be particular about the dialogue here to make sure the intentions match." | L, 27 Nov | Every line of hers below |
@@ -272,7 +273,7 @@ his hand. Zohra's four lines and the lantern, as written. The street goes a shad
 
 **C2. Back in the hub.** Fuller: the porter and the carrier, Zohra with her hooded niece, Hob the storyteller.
 Benches down, the stove lit, talk in the room. People nod to Rook. She is at the window.
-- Solenne looks once at the new lantern on his hip and says nothing [L]. Then she is looking at the street
+- Solenne looks once at the new lantern on his hip and says nothing [D, mine; never put to Ladi]. Then she is looking at the street
   again. Nothing is made of it.
 - The Fixer pays him.
 
@@ -452,7 +453,7 @@ thoughts, Rook's bargain), these are the later thinking.
 - Fixer: "You will."
 
 **The hub, third visit (after run 8 and Zohra's lantern)**
-- (Solenne looks once at the lantern and says nothing [L]. She is sitting by the street window, facing the room,
+- (Solenne looks once at the lantern and says nothing [D, mine]. She is sitting by the street window, facing the room,
   watching the Fixer, impatient. She says nothing all visit [L].)
 - Rook: "Has that gate sent for anything?"
 - Fixer: "Nothing yet."
