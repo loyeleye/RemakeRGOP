@@ -592,7 +592,7 @@ is Ladi's question, still open; maps is holding it.
 Ladi wrote the hand-over scene out in full: the Fixer's "Ah, so you made it out."; Fen's mother calls him, holds
 him, sees blood; Fen: "That's his blood, mom" and points at Rook; she sends him in and thanks all three; the
 Fixer hands Solenne a bag of coin and she leaves for the hub without a word; Rook asks; the Fixer explains.
-Verbatim, with what it changes and my holes, at the top of `part2-city-hub-beats.md`. My answer (8:59 AM): it
+Verbatim, with what it changes and my holes, at the top of `part2-city-hub-beats.md`. My answer (8:57 AM): it
 is better than my take 2. Main hole: nothing we have shows Rook bleeding on Fen, so the line needs a source.
 Small ones: "shower", "called", the doubled thanks, "kids", and the hug needing a drawn still.
 

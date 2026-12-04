@@ -60,7 +60,7 @@ Ladi's words, as sent. This replaces beats A3 and A4 and the "Arrival" lines of 
   gone. In my take she stood there.
 - The scene is at the mother's door, or near it ("she goes inside"), and the hub is somewhere she walks to.
 
-**My view, sent to Ladi 8:59 AM [D].** Better than take 2. Reasons: the mother is a person (the hug, then the
+**My view, sent to Ladi 8:57 AM [D].** Better than take 2. Reasons: the mother is a person (the hug, then the
 fright at the blood, then the brisk "go inside"); "That's his blood" tells her what Rook did without anyone
 praising him, and it is Fen's literal way of talking; she waits to be thanked and paid and goes without a word,
 which is her; and Rook's question lands better asked once she has gone.
