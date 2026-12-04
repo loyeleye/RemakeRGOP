@@ -72,6 +72,7 @@ import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
 import { PART3, loadPlace3, piece3Index, savePlace3 } from "./part3.js";
+import { playP3 } from "./p3proto.js";
 import { panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
@@ -2768,6 +2769,8 @@ function playPiece(i: number) {
   if (p.border) return (cameFromDay = from === i - 1 && chain[i - 1]?.camp === "day"), connectStory(playerName(), p.border === "walk" ? "borderw" : "borderc");
   if (p.wayside) return connectStory(playerName(), p.wayside === 6 ? "run6c" : "run5c");
   if (p.city) return connectStory(playerName(), `run${p.city}c`);
+  // Part 3's runs: top-down prototypes over the page, with no room.
+  if (p.p3run) return chainCoverLift(), playP3(p.p3run, { onWin: chainOn, onLeave: () => leave() });
   connectStory(playerName(), p.run!);
 }
 

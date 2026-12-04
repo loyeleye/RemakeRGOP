@@ -35,6 +35,8 @@ export interface Piece {
   city?: 7 | 8 | 9;
   /** Part 2's first flashback, its trial (server/trial.ts). */
   trial?: true;
+  /** Part 3's runs as top-down prototypes (client/p3proto.ts): which run. */
+  p3run?: 1;
   /** A card: its heading and one line on what it will be, and how much of it is ruled. */
   card?: { heading: string; summary: string; ruled: string; optional?: true; end?: true };
   /**
