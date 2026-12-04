@@ -596,3 +596,15 @@ Verbatim, with what it changes and my holes, at the top of `part2-city-hub-beats
 is better than my take 2. Main hole: nothing we have shows Rook bleeding on Fen, so the line needs a source.
 Small ones: "shower", "called", the doubled thanks, "kids", and the hug needing a drawn still.
 
+## Correction: Solenne's look at Zohra's lantern was never Ladi's (4 Dec, 8:56 AM)
+Ladi: "Her look at Zohra's lantern, which you liked: *her* look? Did I weigh in on her look at it rather than
+his interaction with Zohra?"
+Traced. No. Ladi's "I like this also" (3:35 AM entry above) answered the Zohra scene as I sent it: what the
+player sees, and the four lines between Zohra and Rook. That message had no Solenne in it. The look ("Solenne is
+at the fixer's door as before. She looks once at the new lantern on his hip and says nothing.") is a line from
+my own draft in `/mnt/project-files/story/lantern-giver.md`, marked Draft there. I carried it into section 6 of
+`part2-after-run4-beats.md` under the heading that carries Ladi's quote, then tagged it [L] in the hub beats in
+four places, then told Ladi it was something "you liked". All mine. Retagged [D] everywhere. Same fault as "she
+never sits": something of mine sitting under one of Ladi's headings got Ladi's mark. Check from here on: an [L]
+tag on a beat needs Ladi's words about that beat, not about the section it sits in.
+

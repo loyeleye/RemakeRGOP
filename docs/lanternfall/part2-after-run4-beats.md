@@ -81,7 +81,7 @@ a shade darker; she is filing again; her hooded niece watches him go.
 - Zohra: "Take this one, it's a second, the hinge sticks." (it never does; Arc 2: "It never did.")
 - Rook: "What do I owe you?"
 - Zohra: "Keep it shut on my street and we're even."
-Solenne at the Fixer's door looks once at the new lantern and says nothing.
+Solenne at the Fixer's door looks once at the new lantern and says nothing. [D, mine. Ladi's "I like this also" was said about the Zohra scene as I sent it, which did not include this look.]
 
 ## 7. After run 9: the hook [L]
 No bill on the wall [L: the Fixer relays word of mouth; the order pays for his whereabouts].
