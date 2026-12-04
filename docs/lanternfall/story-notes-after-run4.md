@@ -468,3 +468,39 @@ next to it." [Bible]. Risk named to Ladi: the rule that no beat shows the Fixer 
 needs a reason that is only business.
 Asked Ladi: whether "one more night" three times is right or shows too much; and whether Fen (my lean) or the
 Fixer explains the boy's story.
+
+## The city as a hub: Ladi's shape (3 Dec, 7:17 PM) [L]
+Ladi: "How about this? The first night is fine that way. The 2nd and 3rd night she figures that the fixer is up
+to something and tells him not to get her involved. Their meeting spot is in the den and it's basically the hub
+for the rest of part 2. Right now only Fixer and Solenne are at the den but as you accomplish more it fills up.
+There should be other things you can do at the den, like a lowgrounds training arena that lets you try to play a
+themed map. You have to beat a certain score on the map to unlock it in multiplayer. Let's talk to the map
+thread about an appropriately themed map. It could be one that is outside with nightshades roaming it. It'd be
+one of the first special themed maps". And, ten seconds later: "What is Fens story?"
+
+What this rules [L]:
+- Night 1 as I proposed: she holds out her hand for the shard, the Fixer asks for one more night.
+- Nights 2 and 3: she works out that the Fixer is up to something and tells him not to get her involved. This
+  changes the older rule that no beat shows the steering [L, 29 Nov]: she may now suspect, aloud. Nothing says
+  what he is up to, and nothing touches the rewinding.
+- The Fixer's and Solenne's meeting place is a den, and it is the hub for the rest of Part 2. It starts with only
+  the two of them and fills as the player gets things done.
+- The den has other things to do, such as a low-grounds training arena: a themed map, outdoors, nightshades
+  roaming; beating a score on it unlocks it in multiplayer. One of the first special themed maps. Maps to be
+  asked.
+
+Mine, raised with Ladi [D]:
+- The name. "The den" in the older Part 2 docs and picture files is the crew's hideout. Working name here: the
+  Fixer's den, until Ladi names it.
+- Why her light stays in Rook's hand once she has said to leave her out. My lean: she stops asking for it. It
+  tells her where he is, which is all the watching she will own to.
+- The hook stays among the three of them. If the den is full by night 3, the curfew bell can empty it first.
+- The arena and the nightshade ruling. Nightshades are what is left of people [L]. I would have them be the
+  arena's hazard and never its score.
+
+**Fen's story, as ruled.** 13, a hidden bright with fire, a street kid from the wreck city (street name
+Pipsqueak) [Bible]. He "had lost his group and followed the crew home"; his family paid the Fixer to find him;
+Solenne was tracking him and found him with the crew she had warned [L, 28 Nov 9:35 PM]. The crew call him "our
+lad" and know he has light. The crew do not burn him [L]. In the yard the offspring goes for his uncovered light
+and Rook comes back for him. He is silent from the yard until camp 2. Not ruled: what his group was and why he
+was outside the city; how long the crew had him; what they wanted him for.
