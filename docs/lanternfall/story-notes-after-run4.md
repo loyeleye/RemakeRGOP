@@ -504,3 +504,11 @@ Solenne was tracking him and found him with the crew she had warned [L, 28 Nov 9
 lad" and know he has light. The crew do not burn him [L]. In the yard the offspring goes for his uncovered light
 and Rook comes back for him. He is silent from the yard until camp 2. Not ruled: what his group was and why he
 was outside the city; how long the crew had him; what they wanted him for.
+
+**7:19 PM, Ladi: "I was thinking the fixer explains Fens story. What are the pros / cons in your opinion?"**
+My answer [D]: the Fixer is better than my lean (Fen on the walk), and I dropped the lean. For: it answers the
+question where the player has it; Fen may not know who paid; it is the Fixer's introduction and makes him
+easier to trust than she is [L idea]; her broker speaking for her shows what they are to each other; Fen's run
+to his mother stays clean. Against: a stranger explaining can read as an info-dump, so two lines at most and
+Rook asks first; it must not excuse her; and the name "the Fixer" then needs another source for his tag.
+Not yet ruled by Ladi. Sent to maps and gameplay at 7:20 PM: the hub and the arena, with Ladi's message.
