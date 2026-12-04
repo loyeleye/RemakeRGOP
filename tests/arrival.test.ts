@@ -3,30 +3,43 @@ import { ARRIVAL } from "../src/engine/arrival.js";
 import { ArrivalRoom } from "../src/server/arrival.js";
 
 describe("Part 2, the arrival at the wreck city", () => {
-  it("they walk in, the Fixer says his one line, coin is seen, the boy runs to his mother, and it hands on", () => {
-    const said: { who: string; text: string; draft?: boolean }[] = [], steps: string[] = [];
+  it("Ladi's scene at Fen's mother's door: the greeting, the boy to his mother, the blood, she takes him in, the coin, Solenne leaves, Rook asks and the Fixer answers", () => {
+    const said: { who: string; text: string; draft?: boolean; thought?: boolean }[] = [], steps: string[] = [];
     const r = new ArrivalRoom({ every: () => () => {} }, () => 1);
     const c = r.connect((m) => {
       if (m.t === "say") said.push(...m.lines);
     });
     c.message(JSON.stringify({ t: "hello" }));
-    let coin = false;
-    for (let i = 0; i < 600 && !r.state.done; i++) {
+    const g = () => r.state.game, at = (id: number) => g().players.find((p) => p.id === id)!.pos, d = (a: number, b: number) => Math.max(Math.abs(at(a).x - at(b).x), Math.abs(at(a).y - at(b).y));
+    const ids = r.state.ids;
+    let coin = false, hug = 99, goneAtAsk: number[] = [], herAtCoin = { x: 0, y: 0 };
+    for (let i = 0; i < 1200 && !r.state.done; i++) {
       if (r.state.panels) c.message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
       r.onTick();
       if (steps[steps.length - 1] !== r.state.step) steps.push(r.state.step);
       coin ||= !!r.storyView().arrival?.coin;
+      if (r.state.step === "hug") hug = d(ids.fen, ids.mother);
+      if (r.state.step === "coin") herAtCoin = { ...at(ids.her) };
+      if (r.state.step === "ask") goneAtAsk = [...r.state.gone];
     }
     expect(r.state.done).toBe(true);
-    expect(steps).toEqual(["in", "line", "coin", "run", "mother", "look", "job", "done"]);
-    expect(said).toEqual([expect.objectContaining({ who: "The Fixer", text: ARRIVAL.line.text })]);
-    expect(said[0]!.draft).toBeUndefined();
+    expect(steps).toEqual(["in", "greet", "call", "hug", "bleeding", "blood", "thought", "wash", "thanks", "inside", "coin", "leave", "ask", "answer", "done"]);
+    // The words, in order, none of them marked draft; the thought is Rook's and is a thought.
+    const L = ARRIVAL.lines;
+    expect(said.map((l) => [l.who, l.text])).toEqual([L.greet, L.call, L.bleeding, L.blood, L.thought, L.wash, L.thanks, L.ask, L.answer].map((l) => [l.who, l.text]));
+    expect(said.every((l) => !l.draft)).toBe(true);
+    expect(said.map((l) => !!l.thought)).toEqual([false, false, false, false, true, false, false, false, false]);
+    // The Fixer's answer is Ladi's word for word, one line.
+    expect(said[8]!.text).toBe("Not quite. He was a missing child whom his mother asked to find. The neighborhood kids went scavenging in the outskirts and ran into some trouble apparently. They came back without Fen. So his mother called me - and I called Solenne.");
+    expect(said[0]!.text).toBe("Ah, so you made it out.");
     expect(coin).toBe(true);
-    const g = r.state.game, at = (id: number) => g.players.find((p) => p.id === id)!.pos, d = (a: number, b: number) => Math.max(Math.abs(at(a).x - at(b).x), Math.abs(at(a).y - at(b).y));
-    // The boy is at his mother's; Rook and Solenne are still at the Fixer's.
-    expect(d(r.state.ids.fen, r.state.ids.mother)).toBeLessThanOrEqual(1);
-    expect(d(r.state.ids.rook, r.state.ids.her)).toBeLessThanOrEqual(3);
-    expect(d(r.state.ids.fixer, r.state.ids.her)).toBeLessThanOrEqual(1);
-    expect(d(r.state.ids.rook, r.state.ids.mother)).toBeGreaterThan(8);
+    // He reached her; the two are indoors before the coin; she has walked off before Rook asks, and is out of sight by the end.
+    expect(hug).toBeLessThanOrEqual(1);
+    expect(goneAtAsk).toEqual(expect.arrayContaining([ids.fen, ids.mother]));
+    expect(r.state.gone).toEqual(expect.arrayContaining([ids.fen, ids.mother, ids.her]));
+    expect(Math.max(Math.abs(at(ids.her).x - herAtCoin.x), Math.abs(at(ids.her).y - herAtCoin.y))).toBeGreaterThan(5);
+    // Rook and the Fixer are left in the street by her door.
+    expect(d(ids.rook, ids.fixer)).toBeLessThanOrEqual(4);
+    expect(r.storyView().arrival!.gone).toEqual(r.state.gone);
   });
 });

@@ -1,9 +1,11 @@
-// Arc 1 Part 2, the arrival at the wreck city: Fen handed over (the story thread's beats, part2-after-run4-beats.md
-// section 4 on main; what is on screen, the coin being seen and that Rook does not try the gate are Ladi's, the
-// staging is a draft). Played on the city's board at the maps thread's arrival spots (CITY_PLACE.arrival), with no
-// controls: they walk in, the Fixer meets them, coin goes into her hand, a door opens down the street and the boy
-// runs to his mother without looking back, Rook looks at her and she meets it, and the Fixer turns to Rook.
-// One line, the Fixer's, which is Ladi's. No voice yet. The first wide picture of the city is not drawn: its card says what it shows.
+// Arc 1 Part 2, the arrival at the wreck city: Fen handed over at his mother's door. The scene and its words are
+// Ladi's own draft (4 Dec 2026, by the story thread; docs/lanternfall/part2-city-hub-beats.md on main, "The arrival:
+// Ladi's own draft"), played on the city's board with no controls: the three walk up the street to her door where
+// the Fixer waits; he greets them; she calls the boy and he runs to her; the blood; Rook's thought; she sends the boy
+// in, thanks them and goes in; the Fixer hands Solenne a bag of coin and she leaves for the hub without a word; Rook
+// asks, and the Fixer answers. The Fixer's answer is Ladi's word for word: never reworded, split or trimmed.
+// No voice yet. The hug is two figures standing close (no clip for it). The first wide picture of the city is not
+// drawn: its card says what it shows.
 
 import type { XY } from "./city.js";
 
@@ -16,10 +18,25 @@ export const ARRIVAL = {
   starts: { solenne: [-11, 0] as XY, fen: [-12, 1] as XY, rook: [-14, 0] as XY },
   /** The most beats to wait for a walk before going on anyway. */
   most: 70,
-  line: { who: "The Fixer", text: "You got out, then." },
-  /** Seconds each beat holds: his line, the coin (counted into her hand, weighed, put away), the boy at his mother's, the look, the Fixer's turn to Rook. */
-  hold: { line: 2.4, coin: 3.2, mother: 2, look: 2.4, job: 2.2 },
-  /** Tiles on the screen's short side (a phone's is its narrow one, so it sees less of the street). */
-  viewSpan: 26,
-  phoneSpan: 22,
+  /** Where they stop in the street by her door, and where the Fixer waits (city tiles; her door is CITY_PLACE.doors.fenMother). */
+  stops: { solenne: [11, 1] as XY, fen: [10, 2] as XY, rook: [9, 1] as XY, fixer: [13, 0] as XY },
+  /** The lines, in order (Ladi's; `thought` is Rook's unvoiced bubble, which leaves open which offspring it was). */
+  lines: {
+    greet: { who: "The Fixer", text: "Ah, so you made it out." },
+    call: { who: "Fen's mother", text: "Fen!" },
+    bleeding: { who: "Fen's mother", text: "You're bleeding..." },
+    blood: { who: "Fen", text: "That's his blood, mom." },
+    thought: { who: "Rook", text: "It must have been from the offspring the other day...", thought: true as const },
+    wash: { who: "Fen's mother", text: "Go inside and wash." },
+    thanks: { who: "Fen's mother", text: "I can't thank you all enough for bringing him back." },
+    ask: { who: "Rook", text: "You paid her for Fen?" },
+    answer: { who: "The Fixer", text: "Not quite. He was a missing child whom his mother asked to find. The neighborhood kids went scavenging in the outskirts and ran into some trouble apparently. They came back without Fen. So his mother called me - and I called Solenne." },
+  },
+  /** A line holds `base` seconds and `perChar` more a letter. */
+  read: { base: 1.3, perChar: 0.055 },
+  /** Seconds: she holds him before she sees the blood; a figure at the door before it is inside; the coin (the bag handed over); her first steps away before Rook asks; the hold after the Fixer's answer. */
+  hold: { hug: 2, door: 1.2, coin: 2.6, leave: 2, after: 1.5 },
+  /** Tiles on the screen's short side (a phone's is its narrow one). Close: the scene is all at her door now (was 26 and 22, to hold both doors). */
+  viewSpan: 16,
+  phoneSpan: 14,
 };

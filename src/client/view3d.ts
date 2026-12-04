@@ -4982,6 +4982,8 @@ export class World {
       rig.lantern.material.color.set(flame).multiplyScalar(2);
       // Run 2's ending: the two who got out at the gate are off the map.
       if (st.run2?.scene?.end) rig.root.visible = !st.run2.scene.end.gone?.includes(p.id);
+      // The arrival: the boy and his mother indoors, and her gone to the hub.
+      if (st.arrival) rig.root.visible = !st.arrival.gone?.includes(p.id);
       const x = lerp(p.px, p.x);
       const y = lerp(p.py, p.y);
       const wx = this.worldX(b, x);
@@ -5454,7 +5456,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     // Run 9: inside the patch her name is not seen either. His always is: it does nothing to him.
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
-    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
+    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     const p = cam.toScreen(x, y, 2.05);

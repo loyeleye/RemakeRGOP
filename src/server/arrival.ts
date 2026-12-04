@@ -1,7 +1,5 @@
-// Arc 1 Part 2, the arrival at the wreck city (engine/arrival.ts has the beats and whose they are): a scene on the
-// city's board with no controls. They walk in; the Fixer meets them with his one line; coin goes into her hand; the
-// boy runs to his mother at her door down the street and does not look back; Rook looks at Solenne and she meets
-// it; the Fixer turns to Rook. Then it hands on to run 7.
+// Arc 1 Part 2, the arrival at the wreck city (engine/arrival.ts has the beats, which are Ladi's own draft): a scene
+// on the city's board with no controls, at Fen's mother's door. It hands on to run 7.
 
 import { ARRIVAL } from "../engine/arrival.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
@@ -14,7 +12,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1, SOLENNE_ID = 2, FEN_ID = 3, FIXER_ID = 4, MOTHER_ID = 5;
-type Step = "wide" | "in" | "line" | "coin" | "run" | "mother" | "look" | "job" | "done";
+type Step = "wide" | "in" | "greet" | "call" | "hug" | "bleeding" | "blood" | "thought" | "wash" | "thanks" | "inside" | "coin" | "leave" | "ask" | "answer" | "done";
 
 export class ArrivalRoom {
   private send: ((m: ServerMsg) => void) | null = null;
@@ -27,6 +25,10 @@ export class ArrivalRoom {
   private panels: { id: PanelsId; n: number; ticks: number } | null = null;
   private panelsN = 0;
   private coin = -1;
+  /** Who has gone indoors or off up the street: not drawn. */
+  private gone: number[] = [];
+  /** How long the line now up holds (beats). */
+  private read = 0;
   private done = false;
 
   beatMs = ARRIVAL.beatMs;
@@ -72,10 +74,13 @@ export class ArrivalRoom {
     this.put(ROOK_ID, A.starts.rook);
     this.put(SOLENNE_ID, A.starts.solenne);
     this.put(FEN_ID, A.starts.fen);
-    this.put(FIXER_ID, P.arrival.fixerMeets);
+    this.put(FIXER_ID, A.stops.fixer);
     this.put(MOTHER_ID, P.doors.fenMother.stand);
     this.step = "wide";
     this.at = 0;
+    this.gone = [];
+    this.coin = -1;
+    this.done = false;
     this.panels = { id: "city-wide", n: ++this.panelsN, ticks: 0 };
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
@@ -83,7 +88,7 @@ export class ArrivalRoom {
   }
 
   onTick() {
-    const g = this.game, A = ARRIVAL, P = CITY_PLACE.arrival;
+    const g = this.game, A = ARRIVAL, L = A.lines, door = cityTile(CITY_PLACE.doors.fenMother.door);
     if (this.done) return;
     if (this.panels) {
       if (++this.panels.ticks <= Math.ceil((panelTicks(this.panels.id) * TICK_MS) / this.beatMs)) return;
@@ -93,43 +98,80 @@ export class ArrivalRoom {
     const since = g.tick - this.at, T = (sec: number) => Math.max(1, Math.round((sec * 1000) / this.beatMs));
     const next = (s: Step) => ((this.step = s), (this.at = g.tick));
     const there = (id: number, to: Pt, r = 0) => cheb(this.player(id).pos, to) <= r;
+    const say = (l: { who: string; text: string; thought?: true }, by: number, s: Step) => {
+      this.lines.push({ who: l.who, text: l.text, player: by, quiet: true, ...(l.thought ? { thought: true as const } : {}) });
+      this.read = T(A.read.base + l.text.length * A.read.perChar);
+      next(s);
+    };
+    // Indoors: toward the door if it can be stood on, then not drawn.
+    const goIn = (id: number) => g.board.passable(door, Mover.Walker) && this.walk(id, door);
     switch (this.step) {
       case "wide":
-        // The three walk in to where the maps thread stops them, her first.
-        this.walk(SOLENNE_ID, this.free(P.solenneStops, SOLENNE_ID));
-        this.walk(FEN_ID, this.free(P.fenStops, FEN_ID));
-        this.walk(ROOK_ID, this.free(P.rookStops, ROOK_ID));
+        // The three walk up the street to her door, Solenne first.
+        this.walk(SOLENNE_ID, this.free(A.stops.solenne, SOLENNE_ID));
+        this.walk(FEN_ID, this.free(A.stops.fen, FEN_ID));
+        this.walk(ROOK_ID, this.free(A.stops.rook, ROOK_ID));
         next("in");
         break;
       case "in":
-        if ([SOLENNE_ID, FEN_ID, ROOK_ID].every((id) => this.player(id).action.kind !== "walk") || since >= A.most) this.lines.push({ who: A.line.who, text: A.line.text, player: FIXER_ID, quiet: true }), next("line");
+        if ([SOLENNE_ID, FEN_ID, ROOK_ID].every((id) => this.player(id).action.kind !== "walk") || since >= A.most) say(L.greet, FIXER_ID, "greet");
         break;
-      case "line":
-        // He steps up to her with the coin.
-        if (since >= T(A.hold.line)) this.walk(FIXER_ID, this.beside(this.player(SOLENNE_ID).pos, this.player(FIXER_ID).pos)), (this.coin = g.tick + 2), next("coin");
-        break;
-      case "coin":
-        if (since >= T(A.hold.coin)) {
-          // A door opens down the street: the boy runs, and does not look back.
+      case "greet":
+        if (since >= this.read) {
+          // His mother, from her door: the boy runs to her.
           const fen = this.player(FEN_ID);
           fen.run = true;
           this.walk(FEN_ID, this.beside(this.player(MOTHER_ID).pos, fen.pos));
-          next("run");
+          say(L.call, MOTHER_ID, "call");
         }
         break;
-      case "run":
-        if (there(FEN_ID, this.player(MOTHER_ID).pos, 1) || since >= A.most) next("mother");
+      case "call":
+        if (there(FEN_ID, this.player(MOTHER_ID).pos, 1) || since >= A.most) next("hug");
         break;
-      case "mother":
-        if (since >= T(A.hold.mother)) next("look");
+      case "hug":
+        if (since >= T(A.hold.hug)) say(L.bleeding, MOTHER_ID, "bleeding");
         break;
-      case "look":
-        if (since >= T(A.hold.look)) next("job");
+      case "bleeding":
+        if (since >= this.read) say(L.blood, FEN_ID, "blood");
         break;
-      case "job":
-        if (since >= T(A.hold.job)) next("done"), (this.done = true);
+      case "blood":
+        if (since >= this.read) say(L.thought, ROOK_ID, "thought");
+        break;
+      case "thought":
+        if (since >= this.read) (this.player(FEN_ID).run = false), goIn(FEN_ID), say(L.wash, MOTHER_ID, "wash");
+        break;
+      case "wash":
+        if (since >= T(A.hold.door) && !this.gone.includes(FEN_ID)) this.gone.push(FEN_ID);
+        if (since >= Math.max(this.read, T(A.hold.door))) say(L.thanks, MOTHER_ID, "thanks");
+        break;
+      case "thanks":
+        if (since >= this.read) goIn(MOTHER_ID), next("inside");
+        break;
+      case "inside":
+        if (since >= T(A.hold.door)) {
+          this.gone.push(MOTHER_ID);
+          // The Fixer steps up to her with the bag.
+          this.walk(FIXER_ID, this.beside(this.player(SOLENNE_ID).pos, this.player(FIXER_ID).pos));
+          this.coin = g.tick + 2;
+          next("coin");
+        }
+        break;
+      case "coin":
+        // She leaves for the hub without a word: back down the street to his door.
+        if (since >= T(A.hold.coin)) this.walk(SOLENNE_ID, this.free(CITY_PLACE.arrival.fixerMeets, SOLENNE_ID)), next("leave");
+        break;
+      case "leave":
+        if (since >= T(A.hold.leave)) say(L.ask, ROOK_ID, "ask");
+        break;
+      case "ask":
+        if (since >= this.read) say(L.answer, FIXER_ID, "answer");
+        break;
+      case "answer":
+        if (since >= this.read + T(A.hold.after)) next("done"), (this.done = true);
         break;
     }
+    // Out of sight at his door.
+    if (!this.gone.includes(SOLENNE_ID) && (this.step === "leave" || this.step === "ask" || this.step === "answer") && this.player(SOLENNE_ID).action.kind !== "walk" && since >= 1) this.gone.push(SOLENNE_ID);
     this.broadcast();
   }
 
@@ -184,24 +226,29 @@ export class ArrivalRoom {
     this.stop = null;
   }
 
-  /** Who faces whom, a beat at a time. The boy never looks back once he runs. */
+  /** Who faces whom, a beat at a time. */
   private looks() {
     const at = (id: number) => this.player(id).pos, to = (id: number, on: number) => ({ id, x: at(on).x, y: at(on).y });
     const s = this.step, out: { id: number; x: number; y: number }[] = [];
-    if (s === "wide" || s === "in") return [to(FIXER_ID, SOLENNE_ID)];
-    out.push(to(MOTHER_ID, FEN_ID));
-    if (s === "line") out.push(to(FIXER_ID, SOLENNE_ID), to(SOLENNE_ID, FIXER_ID), to(ROOK_ID, FIXER_ID), to(FEN_ID, FIXER_ID));
-    else if (s === "coin") out.push(to(FIXER_ID, SOLENNE_ID), to(SOLENNE_ID, FIXER_ID), to(ROOK_ID, SOLENNE_ID), to(FEN_ID, MOTHER_ID));
-    else if (s === "run" || s === "mother") out.push(to(FIXER_ID, SOLENNE_ID), to(SOLENNE_ID, FEN_ID), to(ROOK_ID, FEN_ID), to(FEN_ID, MOTHER_ID));
-    else if (s === "look") out.push(to(FIXER_ID, SOLENNE_ID), to(SOLENNE_ID, ROOK_ID), to(ROOK_ID, SOLENNE_ID), to(FEN_ID, MOTHER_ID));
-    else out.push(to(FIXER_ID, ROOK_ID), to(SOLENNE_ID, ROOK_ID), to(ROOK_ID, FIXER_ID), to(FEN_ID, MOTHER_ID));
+    if (s === "wide" || s === "in") return [to(FIXER_ID, SOLENNE_ID), to(MOTHER_ID, FEN_ID)];
+    const all = (on: number, but: number[] = []) => [ROOK_ID, SOLENNE_ID, FIXER_ID].filter((id) => !but.includes(id)).map((id) => to(id, on));
+    if (s === "greet") out.push(to(FIXER_ID, SOLENNE_ID), to(SOLENNE_ID, FIXER_ID), to(ROOK_ID, FIXER_ID), to(FEN_ID, FIXER_ID), to(MOTHER_ID, FEN_ID));
+    else if (s === "call" || s === "hug" || s === "bleeding") out.push(...all(FEN_ID), to(FEN_ID, MOTHER_ID), to(MOTHER_ID, FEN_ID));
+    // "That's his blood, mom": the boy turns to him (there is no clip for pointing), and she looks where he does.
+    else if (s === "blood" || s === "thought") out.push(...all(FEN_ID), to(FEN_ID, ROOK_ID), to(MOTHER_ID, ROOK_ID));
+    else if (s === "wash") out.push(...all(MOTHER_ID), to(MOTHER_ID, FEN_ID));
+    else if (s === "thanks") out.push(...all(MOTHER_ID), to(MOTHER_ID, SOLENNE_ID));
+    else if (s === "inside") out.push(...all(MOTHER_ID));
+    else if (s === "coin") out.push(to(FIXER_ID, SOLENNE_ID), to(SOLENNE_ID, FIXER_ID), to(ROOK_ID, SOLENNE_ID));
+    else if (s === "leave") out.push(to(FIXER_ID, SOLENNE_ID), to(ROOK_ID, SOLENNE_ID));
+    else out.push(to(FIXER_ID, ROOK_ID), to(ROOK_ID, FIXER_ID));
     return out;
   }
 
   storyView(): StoryView {
     return {
       run: ARRIVAL.title, movement: 0, title: ARRIVAL.title, ring: null, mark: null, kes: 0, rival: null, note: "",
-      arrival: { looks: this.looks(), ...(this.step === "coin" && this.coin >= 0 ? { coin: { tick: this.coin, from: FIXER_ID, to: SOLENNE_ID } } : {}), ...(this.done ? { done: true as const } : {}) },
+      arrival: { looks: this.looks(), ...(this.step === "coin" && this.coin >= 0 ? { coin: { tick: this.coin, from: FIXER_ID, to: SOLENNE_ID } } : {}), ...(this.gone.length ? { gone: [...this.gone] } : {}), ...(this.done ? { done: true as const } : {}) },
       ...(this.panels ? { panels: { id: this.panels.id, n: this.panels.n } } : {}),
     };
   }
@@ -221,7 +268,7 @@ export class ArrivalRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, step: this.step, panels: this.panels, done: this.done, ids: { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID, fixer: FIXER_ID, mother: MOTHER_ID } };
+    return { game: this.game, step: this.step, panels: this.panels, done: this.done, gone: this.gone, ids: { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID, fixer: FIXER_ID, mother: MOTHER_ID } };
   }
 }
 
