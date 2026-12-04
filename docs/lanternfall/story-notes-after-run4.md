@@ -619,4 +619,7 @@ sentences "Not quite. He was a missing child..." is how everyone talks in every 
 Fixer's speech word for word. My "tidied" version is withdrawn; the arrival scene of record is Ladi's draft
 exactly as written. Rule added to `workflow/ladi-taste.md` (item 28). The wider point is about every scene I
 have drafted: my speakers share one rhythm of short flat sentences. To check when the hub lines are reworked.
+**9:04 AM, Ladi: "The rest of the lines you rewrote are fine. The fixers one is the issue."** So "wash" and the
+single thanks are agreed [A]; the Fixer's speech is Ladi's word for word. The scene of record is set out in
+`part2-city-hub-beats.md`. Rook's thought wording is still open.
 

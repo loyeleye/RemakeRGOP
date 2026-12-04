@@ -99,6 +99,24 @@ mother asked to find" is meant without "me".
 Rook's thought: Ladi's wording is "It must have been from the offspring the other day..." [L, "maybe"]; my
 "the yard the other night" is an offer only.
 
+**9:04 AM, Ladi: "The rest of the lines you rewrote are fine. The fixers one is the issue."** So I
+over-corrected just above. The scene of record is:
+
+- Fixer: "Ah, so you made it out." [L]
+- Fen's mother: "Fen!" (he runs to her; she holds him tight) [L]
+- Fen's mother: "You're bleeding..." [L]
+- Fen: "That's his blood, mom." (he points at Rook) [L]
+- Rook (thought): wording open. Ladi's: "It must have been from the offspring the other day..." [L, "maybe"].
+  Mine, offered: "It must have been from the yard the other night..." [D]. I do not know whether "the rest of
+  the lines you rewrote are fine" covers this one, so I am not treating it as agreed.
+- Fen's mother, letting go of him: "Go inside and wash." To the three: "I can't thank you all enough for
+  bringing him back." She goes in. [A: "wash" for "shower" and the single thanks, agreed 9:04 AM]
+- The Fixer hands Solenne a bag of coin. She heads for the hub without a word. [L]
+- Rook: "You paid her for Fen?" [A, kept by Ladi in the draft]
+- Fixer: "Not quite. He was a missing child whom his mother asked to find. The neighborhood kids went scavenging
+  in the outskirts and ran into some trouble apparently. They came back without Fen. So his mother called me -
+  and I called Solenne." [L, word for word, sent twice. Not to be rephrased.]
+
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
 Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
 elsewhere. She can find Rook anytime she wants so waiting for him to give back her light is not something she
