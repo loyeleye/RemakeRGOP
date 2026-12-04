@@ -84,21 +84,20 @@ Holes:
 6. **A hug cannot be done with the walking models**; it wants one drawn still, which is a render and Ladi's go.
 7. Small: "Mom" is the most modern word in the scene; "Ma" or "Mama" may sit better. Taste; Ladi's call.
 
-**Tidied, Ladi's lines with my smallest changes [L; changed words D, each marked]:**
-- Fixer: "Ah, so you made it out."
-- Fen's mother: "Fen!" (he runs to her; she holds him tight)
-- Fen's mother: "You're bleeding..."
-- Fen: "That's his blood, mom." (he points at Rook)
-- Rook (thought): "It must have been from the offspring the other day..." [L idea, 9:01 AM, "maybe"; my offered
-  wording: "...from the yard the other night..."; not settled]
-- Fen's mother, letting go of him: "Go inside and wash." [D: "wash" for "shower"] To the three: "I can't thank
-  you all enough for bringing him back." [D: the second thanks cut] She goes in.
-- The Fixer hands Solenne a bag of coin. She heads for the hub without a word.
-- Rook: "You paid her for Fen?"
-- Fixer: "Not quite. He was a missing child. The neighbourhood children went scavenging in the outskirts and ran
-  into some trouble, apparently. They came back without Fen. So his mother came to me, and I sent for Solenne."
-  [D: "children" for "kids"; "came to me" and "sent for" for "called"; the doubled "his mother asked" folded
-  into one]
+**My "tidied" version: WITHDRAWN (4 Dec, 9:03 AM).** Ladi: "Don't rephrase my wording here without asking. I
+did it purposefully to not sound like you: Your short sentences "Not quite. He was a missing child..." is how
+everyone talks in every scene." Ladi then sent the Fixer's speech again, word for word:
+> "Not quite. He was a missing child whom his mother asked to find. The neighborhood kids went scavenging in the
+> outskirts and ran into some trouble apparently. They came back without Fen. So his mother called me - and I
+> called Solenne."
+
+What I had done: cut Ladi's long spoken sentence into short flat ones, swapped "kids", "called" and "shower",
+and dropped the second thanks, and set that out as the version to use. That is my rhythm laid over Ladi's
+voice. **The scene of record is Ladi's draft quoted above, unchanged.** Holes 2 to 5 and 7 in my list are
+questions for Ladi and nothing more; none is applied. One question asked and unanswered: whether "whom his
+mother asked to find" is meant without "me".
+Rook's thought: Ladi's wording is "It must have been from the offspring the other day..." [L, "maybe"]; my
+"the yard the other night" is an offer only.
 
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
 Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
