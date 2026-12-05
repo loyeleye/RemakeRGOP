@@ -31,7 +31,7 @@ camp's border is lit [L, 28 Nov] by watching it being lit.
 2. The lamp hand leaves the stump and lights the camp's border lamps one by one, walking the edge. The player sees
    the lit border close round the camp.
 3. The road beyond the gate stays dark. The first post is a dark shape.
-4. Outrider, at Rook's shoulder at the gate [D]: "Can you light a post, friend? I'd say you can. The boy sparks them,
+4. Outrider, at Rook's shoulder at the gate [D; "Our lad" A, 5 Dec 10:33 AM, was "The boy"]: "Can you light a post, friend? I'd say you can. Our lad sparks them,
    you feed them, and we've a road to the yard by morning."
 5. The boy is at the gate, hood up, awake. The lamp run starts.
 

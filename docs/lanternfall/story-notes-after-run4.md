@@ -929,3 +929,13 @@ road "even the small one" refers to an earlier try. Left as is. Solenne saves hi
 time it reaches him, so "I saved you once. There won't be a next time." holds against "never lies".
 The pass on "the boy" was sent to Ladi at 10:27 AM (four changes, three keeps); of the four, only Solenne's
 "at the boy's pace" has a voice take.
+
+## 5 Dec 2026, 10:33 AM: Ladi rules on the pass on "the boy" [L]
+Ladi: "2. Rook: \"Get the kid away from it!\" 4. Rook: \"The hood on that hook would fit a small child at
+most...\" 1 & 3 sound good." So: 1 Outrider "Our lad sparks them..." [A]; 2 Rook "Get the kid away from it!"
+[L, Ladi's words, in place of my "Get that child away from it!"]; 3 Solenne "It is a day and a half at this
+pace." [A; voiced take no longer matches]; 4 Rook's thought "The hood on that hook would fit a small child at
+most..." [L, Ladi's words, in place of my "That is a small child's hood."]. The three keeps were not
+commented on and stay. Files and the bible updated; build thread told with Ladi's message attached.
+What I take from Ladi's two rewordings [mine]: Rook says "kid" when he shouts, and his thoughts may trail off
+and run longer than my clipped versions.
