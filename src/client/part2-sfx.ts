@@ -44,6 +44,8 @@ export const PART2_SFX = {
   heldAir: 1 / 3,
   /** Under held pictures at the fire (1-2a, 1-2e): the fire at this share of its full level, about its middle in the camp walk. */
   heldFire: 0.5,
+  /** The yard's brazier under "After the fight" (the build's guess at "sparse and low": a little over run 2's first step; nobody has heard it). */
+  yardFire: 0.1,
   /** Under the lamp hand's squeezebox, the wary loop at this share for its length (the story thread's 0.6 for 5 s). */
   squeezeDuck: { to: 0.6, sec: 5 },
   /** How fast a loop follows him (s). */
@@ -184,6 +186,16 @@ export function p2Air(on: boolean) {
   if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
   if (on) return scene.hold("wreck-air", PART2_SFX.run1.air * PART2_SFX.heldAir);
   scene.cut("wreck-air");
+}
+
+/** The yard's brazier under a held scene (After the fight): low, or faded out. */
+export function p2YardFire(on: boolean) {
+  const o = audioOut();
+  if (!o) return;
+  load(o.c);
+  if (!buffers) return;
+  if (!scene || scene.bus.context !== o.c) scene = new CampSfx(o.c, o.o, buffers);
+  scene.hold("brazier-fire", on ? PART2_SFX.yardFire : 0);
 }
 
 /** A held scene's fire bed: on, or faded out. */

@@ -227,9 +227,11 @@ export const HELD2: Record<string, Held> = {
   },
   "4e": {
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov); one still being redrawn (a black frame)",
-    // The wreck's air, low, from the first picture until the fist, then nothing (the gameplay thread, 30 Nov; OFFSPRING.after.air 0: silence throughout).
+    // The yard at night (Ladi's pick, 5 Dec; the gameplay thread's spec, gameplay/audio/part2/after-the-fight): wind from the first picture, the brazier low, the low
+    // note from picture 28, the far knocks as the two show; at the fist the fire and the note go and the wind stays, lower, to black.
+    // OFFSPRING.after.air 1: the old creak (cut at the fist); 0: silence throughout.
     get bed() {
-      return OFFSPRING.after.air ? ("air" as const) : undefined;
+      return OFFSPRING.after.air === 2 ? ("yard" as const) : OFFSPRING.after.air ? ("air" as const) : undefined;
     },
     fade: 0.7,
     lead: 0,
@@ -239,13 +241,13 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-26-v1", hold: 2.5 },
       { slot: "part2-den-f7-v1", hold: 3 },
       // 28: she has put him on the ground (locked by Ladi, 29 Nov). The hold is the black frame's, kept.
-      { slot: "part2-yard-28-v1", hold: 1.5 },
+      { slot: "part2-yard-28-v1", hold: 1.5, low: true },
       { slot: "part2-yard-29-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.noGlow }] },
       { slot: "part2-yard-30-v1", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
       { slot: "part2-yard-31-v1", hold: 0.5, lines: [{ who: ["Solenne"], text: A.deciding }] },
       { slot: "part2-yard-32-v1", hold: 1, lines: [{ who: ["Rook"], text: A.lantern }] },
       { slot: "part2-yard-33-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.held }] },
-      { slot: "part2-yard-34-v1", hold: 2.5 },
+      { slot: "part2-yard-34-v1", hold: 2.5, far: true },
       { slot: "part2-yard-35-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.move }] },
       // The fist: no line (Ladi), in silence: the air cuts here.
       { slot: "part2-yard-36-v1", hold: 2, hush: true },

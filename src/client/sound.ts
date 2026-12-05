@@ -93,6 +93,7 @@ export function setMuted(m: boolean) {
   if (master && ctx) master.gain.setTargetAtTime(m ? 0 : SOUND.volume, ctx.currentTime, 0.05);
   if (music) music.muted = m;
   if (voicing) voicing.muted = m;
+  if (under) under.muted = m;
 }
 
 // ------------------------------------------------------------------ building blocks
@@ -770,6 +771,22 @@ export function playBed(name: string) {
   a.volume = SOUND.bedGain;
   music = a;
   void a.play().catch(() => {});
+}
+
+/**
+ * A dry voice under a scene (music/<name>.mp3), once, beside the music: Lumi's hum over her unlit lantern in Part 1's
+ * kitchen (Ladi, 5 Dec). `gain` is a share of the spoken lines' level. Returns its fade-out.
+ */
+let under: HTMLAudioElement | null = null;
+export function playUnder(name: string, gain: number) {
+  const a = new Audio(`music/${name}.mp3`);
+  a.loop = false;
+  a.muted = muted;
+  a.volume = Math.min(1, SOUND.volume * gain);
+  under = a;
+  a.onended = () => under === a && (under = null);
+  void a.play().catch(() => {});
+  return (sec: number) => fadeTo(a, 0, sec, () => (a.pause(), under === a && (under = null)));
 }
 
 /** Fade the music out over `sec` seconds. */

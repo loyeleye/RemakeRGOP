@@ -320,6 +320,21 @@ class Score {
 
 let score: Score | null = null;
 
+/** One of the fight's sounds played once outside a fight (the far knocks under "After the fight", as the two show far off), at `gain`. Nothing if the pack is not in yet. */
+export function fightOnce(n: Stem, gain: number, tries = 6) {
+  const o = audioOut();
+  if (!o) return;
+  load(o.c);
+  const b = buffers?.[n];
+  if (!b) return void (tries > 0 && setTimeout(() => fightOnce(n, gain, tries - 1), 300));
+  const src = o.c.createBufferSource(), g = o.c.createGain();
+  src.buffer = b;
+  g.gain.value = gain * SOUND.musicGain;
+  src.connect(g).connect(o.o);
+  src.start();
+  src.onended = () => g.disconnect();
+}
+
 /** Its eye turning and its gaze: the music ducks (`duck` of its level) so they cut through (the gameplay thread's guess, about 4 dB). */
 let ducked = false;
 export function duckFightMusic(on: boolean) {

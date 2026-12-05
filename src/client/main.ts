@@ -49,7 +49,7 @@ import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { p2Bed, p2CurfewBell, p2RoadWarn } from "./part2-beds.js";
-import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, run1Sfx, run2Sfx } from "./part2-sfx.js";
+import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, p2YardFire, run1Sfx, run2Sfx } from "./part2-sfx.js";
 import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
@@ -79,7 +79,7 @@ import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
 import { buildTesting } from "./testing.js";
 import * as sound from "./sound.js";
-import { fightMusic, fightMusicDuck } from "./fight-music.js";
+import { fightMusic, fightMusicDuck, fightOnce } from "./fight-music.js";
 import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
 import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, hoodCast, arrivalCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
@@ -3059,8 +3059,11 @@ function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?:
  * table (run 2's opening picture, shown here in its place), then the kitchen pictures one after another,
  * the first with Rook's and Lumi's two lines, no taps, then run 2 (which skips its own lantern).
  */
+/** Lumi's hum in the kitchen: its level as a share of the spoken lines' (about 4 dB under, the gameplay thread's suggestion) and its fade under her first line (s). */
+const KITCHEN_HUM = { gain: 0.63, fade: 1.5 };
 function kitchenScene(p: Piece) {
   const M = MORNING;
+  let humFaded = false;
   const el = document.createElement("div");
   el.id = "gap-scene";
   el.className = "morning";
@@ -3072,8 +3075,11 @@ function kitchenScene(p: Piece) {
   let left = false;
   const here = () => !left && chainAt === chainIdx(p.id);
   const caption = el.querySelector<HTMLElement>(".creed")!;
+  // Lumi hums the tune over her unlit lantern (Ladi's pick on the story thread's card, 5 Dec: "Kitchen picture after the title"; the gameplay thread's take and level):
+  // dry, under the spoken lines' level, until her first line, then it fades under the line. Nothing on screen refers to it. A draft: Ladi has not heard it in the game.
+  const humOut = sound.playUnder("lumi-hum", KITCHEN_HUM.gain);
   lanternCard(() => {
-    if (!here()) return;
+    if (!here()) return void humOut(0.3);
     // The lantern fades off the first kitchen picture, already up underneath it.
     document.body.appendChild(el);
     el.classList.add("on", "now");
@@ -3085,6 +3091,7 @@ function kitchenScene(p: Piece) {
       t += i > 0 ? M.fade : 0;
       for (const line of m.lines ?? []) {
         at(t + M.gap, () => sceneLine(caption, line));
+        if (line.who.includes("Lumi") && !humFaded) (humFaded = true), at(t + M.gap, () => humOut(KITCHEN_HUM.fade));
         at(t + M.gap + M.line, () => caption.classList.remove("on"));
         t += M.gap + M.line;
       }
@@ -3107,6 +3114,7 @@ function kitchenScene(p: Piece) {
   el.querySelector<HTMLButtonElement>(".out")!.onclick = () => {
     left = true;
     timers.forEach((x) => clearTimeout(x));
+    humOut(0.3);
     el.remove();
     leave();
   };
@@ -3229,6 +3237,9 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
   }, s.hold * 1000);
 }
 
+/** "After the fight"'s yard bed: the wind's level after the fist, and the far knocks' level (the build's guesses from the gameplay thread's mock; nobody has heard them in the game). */
+const YARD_BED = { after: 0.7, far: 0.35 };
+
 /**
  * The second night (server/night2.ts): its two kept pictures held over the board when the room asks for them (the room
  * is told when they are over), the tune going out when the fire goes quiet, and the gate's bar coming off.
@@ -3312,7 +3323,7 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
     };
     flick();
   };
-  let airDone = false;
+  let airDone = false, yardDone = false, yardLow = false;
   const show = (i: number) => {
     const m = H.pictures[i]!;
     if (m.fade) for (const x of [pics[i - 1]!, pics[i]!]) x.style.transitionDuration = `${m.fade}s`;
@@ -3326,6 +3337,16 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
     if (H.pictures.some((q) => q.sfx) || H.bed === "air" || H.bed === "fire") p2SfxLoad();
     // The fire: held up at each picture too (so it starts once the pack is in).
     if (H.bed === "fire" && here()) p2Fire(true);
+    // The yard at night: the wind and the brazier held up at each picture; the low note from its picture; the far knocks once; at the hush the fire and the note fade and the wind stays, lower.
+    if (H.bed === "yard" && here()) {
+      p2SfxLoad();
+      if (m.hush) yardDone = true;
+      if (m.low) yardLow = true;
+      p2Bed("road", yardDone ? YARD_BED.after : 1);
+      p2YardFire(!yardDone);
+      if (m.low || m.hush) heldLow(yardLow && !yardDone);
+      if (m.far) fightOnce("p2-flare-far-knocks", YARD_BED.far);
+    }
     if (m.sfx) {
       const n = m.sfx.name;
       at(m.sfx.at, () => here() && p2Once(n));
@@ -3366,6 +3387,7 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
     sound.fallsBedOff(1);
     if (H.bed === "air") p2Air(false);
     if (H.bed === "fire") p2Fire(false), heldLow(false);
+    if (H.bed === "yard") p2Bed(null), p2YardFire(false), heldLow(false);
     if (!here()) return el.remove();
     window.clearTimeout(shaking);
     if (over) {
@@ -3392,6 +3414,7 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
     sound.fallsBedOff(0.3);
     if (H.bed === "air") p2Air(false);
     if (H.bed === "fire") p2Fire(false), heldLow(false);
+    if (H.bed === "yard") p2Bed(null), p2YardFire(false), heldLow(false);
     el.remove();
     leave();
   };

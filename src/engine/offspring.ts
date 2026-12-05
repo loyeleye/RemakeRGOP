@@ -376,12 +376,13 @@ export const OFFSPRING = {
    * `far`: where the two show; `exit`: where she walks the boy (the gate); `fist`: ticks the stage note holds;
    * `follow`: ticks he walks before the card. `on` 0: straight to the card, and the held pictures after run 4
    * (client/part2.ts "4e") carry the scene: the gameplay thread's pick, 30 Nov, as the board can't show her face
-   * or his hand closing. `on` 1 keeps this board scene, for Ladi to compare. `air` 1: the wreck's air, low, under
-   * those pictures until the fist (the gameplay thread, 30 Nov); 0: silence throughout.
+   * or his hand closing. `on` 1 keeps this board scene, for Ladi to compare. `air` 2: the yard's own night (Ladi's pick on the
+   * gameplay thread's card, 5 Dec: wind, the brazier low, the low note, the far knocks; client/main.ts heldScene "yard");
+   * 1: the wreck's creak, low, until the fist (30 Nov; Ladi ruled the creak out after run 1); 0: silence throughout.
    */
   /** No wisp comes up within this many tiles of where Lumi's lantern lies (after.lantern), so its corner stays dark through runs 3 and 4. */
   lanternDark: 4,
-  after: { on: 0, air: 1, lantern: [-12, 7] as const, look: 2, stride: 1.5, catch: 1.6, catchBy: 16, down: 4, again: 2, line: { min: 5, per: 0.095 }, far: [[14.6, -6], [15, 2]] as const, exit: [0, -10] as const, fist: 9, follow: 5 },
+  after: { on: 0, air: 2, lantern: [-12, 7] as const, look: 2, stride: 1.5, catch: 1.6, catchBy: 16, down: 4, again: 2, line: { min: 5, per: 0.095 }, far: [[14.6, -6], [15, 2]] as const, exit: [0, -10] as const, fist: 9, follow: 5 },
   /** The after scene's words: Ladi's order (28 Nov), FINAL; the fist has none. */
   afterLines: {
     noGlow: "No glow. So you're either dying, or you're worth something.",

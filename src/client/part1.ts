@@ -99,12 +99,13 @@ export interface Held {
    * `sfx`: one of Part 2's sounds (client/part2-sfx.ts), `at` seconds after the picture comes up;
    * `ph`: what the picture shows, in words on its card until it is drawn.
    */
-  pictures: { slot: string; hold: number; ph?: string; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number }; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number } }[];
+  pictures: { slot: string; hold: number; ph?: string; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number }; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number }; low?: true; far?: true }[];
   /**
+   * ("yard": Part 2's yard at night: wind, the brazier low; the low note from the picture marked `low`, the far knocks once at the one marked `far`; at `hush` the fire and the note fade and the wind stays, lower.)
    * A sound under the whole scene: "falls", the falls, or "air", Part 2's wreck air (low), until a picture with `hush` drops it
    * out (the air at once); "fire", Part 2's camp fire (with the low note very quiet under it where there is no tune).
    */
-  bed?: "falls" | "air" | "fire";
+  bed?: "falls" | "air" | "fire" | "yard";
   /**
    * Part 2's crew tune under the pictures (client/part2-music.ts sceneMusic): "rise", in from quiet to the camp walk's level
    * over the first picture; "under", at that level throughout; "out", going down over the first picture, then silence.
