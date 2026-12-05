@@ -640,3 +640,13 @@ beats in order at the mother's door, lines exact, no voices, the Fixer's answer 
 Staged with what exists: the hug is the boy standing against her; the pointing is him turning to face Rook; the
 bag is the coin stand-in. Hub visits held. Open, for Ladi: the Fixer's tag still reads "The Fixer" throughout,
 because nobody in the new scene says his title. I told the build thread to leave it as it is until Ladi rules.
+
+## 4 Dec, 9:05 PM: the hub's lounge is upstairs [L, via maps; Ladi's words not seen by me]
+Maps reports that Ladi moved the lounge to its own floor: a stair by the street door goes up to 16 seats, a
+stove and lamps (plans hub-plan-7 and hub-upstairs-plan-1 in `maps/part2-hub`, maps' commit 1b72a74). At the
+curfew bell everyone comes down the stair and out by the street door. What it means for the beats [D]: the room
+"filling up" between jobs is now seen upstairs, and Rook's talk with the Fixer stays downstairs at the counter;
+"someone has kept him a place" is upstairs. For version 2's ending it helps: the stair comes down beside the
+street door, so the people leaving and her coming in pass each other in one place. Maps still has her at her
+spot at the bell and the visit-3 chair, which is version 1; told maps that version 2 is still with Ladi.
+

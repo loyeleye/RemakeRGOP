@@ -200,6 +200,10 @@ She holds out her gloved hand to him, palm up, as on the first night.
 replaces); "Keep me out of this." unless the option above is taken; her look at the lantern after run 8 (mine;
 it could happen at her return, between her coming in and her hand going out, but the hand is stronger alone).
 
+*Added 4 Dec, 9:05 PM:* the lounge is now upstairs [L, via maps]: a stair by the street door, 16 seats, a stove.
+So in every visit above, the people who fill the hub are upstairs, and the Fixer's counter is downstairs. In
+the last visit they come down the stair at the bell and go out past her as she comes in.
+
 **Blind read of version 2 (9:10 AM; one cold reader, `workflow/hub-v2-blind.md` only).**
 What held:
 - Her absence read as deliberate, because of the empty window ("Without the window lines it would have felt
