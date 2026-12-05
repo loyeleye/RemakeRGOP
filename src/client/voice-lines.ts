@@ -642,8 +642,9 @@ export const VOICE_LINES: Record<string, string> = {
   "Rook|No! Give that here!": "voice/p2/2/rook-no-give-here.mp3",
   "Rook|It still has not looked at me. The boy is behind her.": "voice/p2/part2b.mp3#t=60.96,64.23",
   "Solenne|I saved you once. There won't be a next time.": "voice/p2/3/solenne-saved-once-there-wont.mp3",
-  "Solenne|That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you.": "voice/p2/4/solenne-piece-my-light-uncovered.mp3",
-  "Solenne|Keep it covered until you are behind it.": "voice/p2/4/solenne-keep-covered-until-are.mp3",
+  // Her first two lines at the shard throw use their Sogni takes again (Ladi, 5 Dec: too many aggressive lines made her bratty); the Gemini takes are kept in voice/p2/4/, unused.
+  "Solenne|That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you.": "voice/p2/part2b.mp3#t=68.53,75.04",
+  "Solenne|Keep it covered until you are behind it.": "voice/p2/part2b.mp3#t=75.94,78.04",
   "Rook|Someone has cut the same mark into every arm.": "voice/p2/part2b.mp3#t=78.94,81.76",
   "Rook|That is a great deal of fire for nobody.": "voice/p2/part2b.mp3#t=82.66,85.16",
   "Rook|From here it is thinner than a lamp wick.": "voice/p2/part2b.mp3#t=86.06,88.89",
