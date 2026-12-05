@@ -98,7 +98,7 @@ export class HubFx {
     // The lift's lit column in the back window (over the order's wall, far off): one bright upright in the glass.
     block(8.5, 13, 0.7, M.column, { y0: 1.3, w: 0.16, d: 0.52 });
     // The table's legs, the cart's wheels and shafts, the stove's pipe and its mouth.
-    for (const [x, y] of [[7, 18], [12, 18], [7, 19], [12, 19]] as const) block(x, y, 0.7, M.dark, { w: 0.12, d: 0.12 });
+    for (const [x, y] of [[10, 18], [14, 18], [10, 19], [14, 19]] as const) block(x, y, 0.7, M.dark, { w: 0.12, d: 0.12 });
     for (const y of [2, 3]) {
       const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 14), M.dark);
       wh.rotation.x = Math.PI / 2;
