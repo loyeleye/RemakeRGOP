@@ -974,3 +974,10 @@ Ladi tapped "Kitchen picture after the title" on the card "Choose where Lumi hum
 runs under the picture of her unlit lantern on the kitchen table, after the eye and the title, until her first
 line; once only in Part 1; not at the falls. "Nothing refers to it" and "Rook does not hum along" are my
 draft, not on the card. In the bible (Lumi). Gameplay and build threads told.
+
+## 5 Dec 2026, 10:55 AM: Fen's first lamp-run line "doesn't sound like him" [L]
+Ladi (gameplay thread, passed to me by the coordinator and by gameplay): "Fen's light \"I can light them...\"
+doesn't sound like him. Can you ask the story thread to change that line?" Rewrite, blind ranking and what I
+sent Ladi are in `part2-day-passage-draft.md` (section "ADDED 5 Dec, 10:58 AM"). LESSON [mine, until Ladi
+confirms]: Fen's sheet says "fast, a few too many words, run-ons", and I wrote that as eagerness. Ladi's own
+lines for him are run-on but steady and dry. A run-on is not the same as excitement.
