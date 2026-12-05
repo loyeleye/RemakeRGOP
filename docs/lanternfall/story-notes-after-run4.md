@@ -700,4 +700,7 @@ children clue, and what the girl chain should leave the player believing.
 the working version of the hub visits. Sent to the build thread (first-night and ending lines marked draft),
 the cast thread (who fills the hub), the cutscene thread (what stills the ending would want; no go given) and
 maps (the visit-3 chair is not needed). Sections 4 to 7 of `part2-after-run4-beats.md` marked superseded.
+**11:34 PM, Ladi** [L]: the Fixer's tag is "???" until he introduces himself, early: either as Solenne steps out
+on the first night, or after he pays her and she walks away at the arrival. My pick: the arrival, so that Rook
+never gives his name back and the Fixer's later "Rook" is clean. A line offered. Build told.
 

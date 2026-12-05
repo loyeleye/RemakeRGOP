@@ -275,6 +275,15 @@ piece played, such as "after run 7's gate scene". Each answer wants one to three
 text goes in the dialog box at the bottom. Since Ladi writes the Fixer long, his answers belong in the box [D].
 This would also let the 13 optional lore lines on the day walk (Solenne's, all D, never judged) be thinned.
 
+**The Fixer's name tag (Ladi, 4 Dec 11:34 PM) [L]:** "It should be "???". The fixer should introduce himself
+early on -- either when Solenne says she is stepping out or after he hands Solenne the money and she walks
+away." So his tag reads "???" from his first line until he introduces himself, as Solenne's did.
+My pick of the two places [D]: at the arrival, straight after she walks away and before Rook's "You paid her
+for Fen?". The two men are alone for the first time, which is when a courteous man would say who he is. And
+Rook answers with his question, not with his own name, so when the Fixer says "Rook" on the second night the
+player can be sure nobody told him. He gives the title only; "Tobias" is held for Arc 4 [bible].
+Wording offered, not agreed [D]: "I should say, people around here just call me the Fixer."
+
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
 Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
 elsewhere. She can find Rook anytime she wants so waiting for him to give back her light is not something she
