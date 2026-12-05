@@ -986,3 +986,8 @@ lines for him are run-on but steady and dry. A run-on is not the same as excitem
 The gameplay thread withdrew it: the phrase was a voice-direction note in its own working notes, not in the
 bible and not Ladi's words about Fen. Not added to the bible. Fen's sheet and Ladi's approved lines stand as
 the guide. Gameplay is holding both of his lamp-run lines (`first` and `lit`) until Ladi picks.
+
+## 5 Dec 2026, 11:15 AM: the creed at camp 1 breaks off at "with open..." [L]
+Ladi's words and my answer are in `part2-after-run4-beats.md`, section 2. Built by the build thread (preview
+version 264). Camp 2's lines are unchanged; the note on them is. Part 1's uses of the full line stay whole.
+Open with Ladi: whether the cutscene thread draws the strip.
