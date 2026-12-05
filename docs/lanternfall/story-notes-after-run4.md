@@ -1121,3 +1121,19 @@ in 3), made as an edit of panel 1; (4) "..." on panel 1 only. Cumulative full sc
 stacked wide bands.
 OPEN, Ladi's: I suggested dropping her turn to the fire on the map at camp 1, so that her step nearer the fire
 at camp 2 is the first time she gives it anything. Passed on through the cutscene thread; not ruled.
+
+## 5 Dec 2026, 11:42 AM: CORRECTION, there is no save in run 3 [Ladi caught it]
+Ladi: "She saves him in Run 3? I don't think the offspring can kill him in run 3 since he doesn't have the
+shard?" Ladi is right. Read in the build (`src/server/offspring.ts`, branch claude/project-thread-wwbusf):
+caught() is reached only when the shard's glow is above zero or the shard is its target, and the shard can be
+shown only in run 4 (`this.run !== 4` returns before `msg.shard`). In run 3, if it lands on him he is thrown
+clear and "never hurt" (landedOn()). So no save can happen in run 3, and the guard the build added to
+caught() at my asking guards nothing.
+What was wrong: my 11:33 AM question ("do save lines play in run 3?") and the answer "a save plays a line in
+any run" were both about the code's shape, not about what can happen in play. I then told Ladi "in run 3 she
+now saves him in silence". Corrected with Ladi at 11:43 AM, and in `voice-direction-runs2-4.md` and
+`part2-demo-voice-list.md`. The entries above of 11:31 and 11:36 AM that speak of a silent run 3 save are
+superseded by this one.
+Unchanged: one save line, "I saved you once. There won't be a next time." [L], run 4, once a fight.
+LESSON: before telling Ladi what happens in a run, read whether it can happen in that run, not only whether
+the code has a line for it.
