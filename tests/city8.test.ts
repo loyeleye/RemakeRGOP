@@ -737,7 +737,7 @@ describe("run 8 on the page", () => {
   it("is a piece of Part 2 that plays, between the gate's card and the shuttered lantern's", () => {
     const i = PART2.findIndex((p) => p.id === "8");
     expect(PART2[i]).toMatchObject({ kind: "run", city: 8, name: "Run 8, the lamp line" });
-    expect([PART2[i - 1]!.id, PART2[i + 1]!.id]).toEqual(["7e", "8e"]);
+    expect([PART2[i - 1]!.id, PART2[i + 1]!.id]).toEqual(["h2", "8e"]);
   });
 
   it("the dark's pools on the page: the lit lamps' rings and doorways, the lights', and his own only while the shard is open", () =>

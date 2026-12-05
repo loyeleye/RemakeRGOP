@@ -184,6 +184,10 @@ export const THEMES: Record<string, Theme> = {
   get city() {
     return { ...THEMES.wreck!, name: "The wreck city" };
   },
+  // The hub (Part 2, the Fixer's place between the city's jobs): the city's night; hub-dress.ts draws the room and lights it.
+  get hub() {
+    return { ...THEMES.wreck!, name: "The hub" };
+  },
   // The wayside fires (Part 2, runs 5 and 6): the crew yard's packed earth under a late-day sky; the run takes the light down with the glass (wayside-dress.ts).
   get wayside() {
     const base = THEMES["solenne-yard"]!;

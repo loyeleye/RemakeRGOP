@@ -29,6 +29,8 @@ import { TRIAL } from "../engine/trial.js";
 import { RUN1 } from "../engine/run1.js";
 import { WAYSIDE_LOOK, WaysideFx, duskify } from "./wayside-dress.js";
 import { DaywalkFx } from "./daywalk-dress.js";
+import { HubFx } from "./hub-dress.js";
+import { HUB } from "../engine/hub.js";
 import { STREAM_U, dressWaysideStream } from "./wayside-stream.js";
 import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
@@ -116,6 +118,10 @@ export interface DrawState {
   run2?: NonNullable<import("../engine/protocol.js").StoryView["run2"]>;
   trial?: NonNullable<import("../engine/protocol.js").StoryView["trial"]>;
   daywalk?: NonNullable<import("../engine/protocol.js").StoryView["daywalk"]>;
+  /** Part 2's hub (server/hub.ts). */
+  hub?: NonNullable<import("../engine/protocol.js").StoryView["hub"]>;
+  /** The Fixer has not said who he is: his tag reads "???". */
+  fixerUnsaid?: boolean;
   /** Part 2 before camp 2: her tag is "???" and the boy's "The boy", whatever the room. */
   unsaid?: boolean;
   arrival?: NonNullable<import("../engine/protocol.js").StoryView["arrival"]>;
@@ -2231,7 +2237,7 @@ export class World {
     const wayside5 = shrine.id === RUN5.shrine, culvert = shrine.id === RUN6.shrine;
     // The far floating islands would stand half sunk in that land: none there.
     const border = shrine.id === BORDER.shrine;
-    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx && !shrine.id.startsWith("daywalk-");
+    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx && !shrine.id.startsWith("daywalk-") && shrine.id !== HUB.shrine;
     // The border road (Part 2, the border run): open dark ground, the old street and the maps thread's pieces (border-dress.ts), the dusk's dark on its materials.
     if (border) {
       island.visible = false;
@@ -2267,7 +2273,7 @@ export class World {
       if (!this.timeUniforms.includes(STREAM_U.uSTime)) this.timeUniforms.push(STREAM_U.uSTime);
     }
     // The day walk (Part 2, between runs 5 and 6): its land, road, wrecks and houses are walk-ground.ts's.
-    if (shrine.id.startsWith("daywalk-")) island.visible = floor.visible = false;
+    if (shrine.id.startsWith("daywalk-") || shrine.id === HUB.shrine) island.visible = floor.visible = false;
     // The wreck city (runs 7 to 9): city-dress.ts draws all of it, in code; no island, no flagstones, no far islands.
     this.cityFx = null;
     if (shrine.id === CITY.shrine) {
@@ -2501,6 +2507,7 @@ export class World {
         const wx = this.worldX(b, x);
         const wz = this.worldZ(b, y);
         seed++;
+        if (shrine.id === HUB.shrine) continue; // the hub's walls and furniture: hub-dress.ts
         if (shrine.id === CITY.shrine) continue; // the city's blocks, wall, posts and crates: city-dress.ts
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         const hs = shrine.house;
@@ -3539,7 +3546,7 @@ export class World {
   /** The arrival at the city: the coin, a small bright disc that goes from his hand to hers three times (a stand-in until there is a clip for it). */
   private coin: THREE.Mesh | null = null;
   private stepArrival(st: DrawState) {
-    const c = st.arrival?.coin, a = c && this.players.get(c.from)?.root, b = c && this.players.get(c.to)?.root;
+    const c = st.arrival?.coin ?? st.hub?.coin, a = c && this.players.get(c.from)?.root, b = c && this.players.get(c.to)?.root;
     if (!c || !a || !b) {
       if (this.coin) this.coin.visible = false;
       return;
@@ -3561,6 +3568,17 @@ export class World {
     if (!this.daywalkFx) (this.daywalkFx = new DaywalkFx(w.n)), (this.daywalkOf = st.shrine.id), this.scene.add(this.daywalkFx.all);
     const b = st.shrine.board;
     this.daywalkFx.step({ w, half: { w: b.width / 2, h: b.height / 2 }, time });
+  }
+  /** The hub, the Fixer's place (hub-dress.ts). */
+  private hubFx: HubFx | null = null;
+  private hubOf: object | null = null;
+  private stepHub(st: DrawState, time: number) {
+    const h = st.hub;
+    if (this.hubFx && (!h || this.hubOf !== st.shrine)) (this.hubFx.dispose(), (this.hubFx = null));
+    if (!h) return;
+    if (!this.hubFx) (this.hubFx = new HubFx(h.visit)), (this.hubOf = st.shrine), this.scene.add(this.hubFx.all);
+    const b = st.shrine.board;
+    this.hubFx.step({ hub: h, half: { w: b.width / 2, h: b.height / 2 }, time });
   }
   private borderFx: BorderFx | null = null;
   /** The wreck city (runs 7 to 9): city-dress.ts steps the place with the run's view; his glow goes by the shard, as on the road. */
@@ -4897,6 +4915,7 @@ export class World {
     this.stepCamp(st, time);
     this.stepTrial(st);
     this.stepDaywalk(st, time);
+    this.stepHub(st, time);
     this.stepArrival(st);
     this.stepRun1(st, time);
     this.stepCity(st, time);
@@ -4984,6 +5003,8 @@ export class World {
       if (st.run2?.scene?.end) rig.root.visible = !st.run2.scene.end.gone?.includes(p.id);
       // The arrival: the boy and his mother indoors, and her gone to the hub.
       if (st.arrival) rig.root.visible = !st.arrival.gone?.includes(p.id);
+      // The hub: whoever has left by the street door, or has not come in yet.
+      if (st.hub) rig.root.visible = !st.hub.gone?.includes(p.id);
       const x = lerp(p.px, p.x);
       const y = lerp(p.py, p.y);
       const wx = this.worldX(b, x);
@@ -5202,7 +5223,7 @@ export class World {
     }
     // Run 2's ending on the board (run2-scene.ts): he is not the player's to move, so neither mark shows.
     if (this.run2SceneFx) (this.reach.visible = false), (this.walkMark.visible = false);
-    if (st.daywalk) this.reach.visible = false;
+    if (st.daywalk || st.hub) this.reach.visible = false;
 
     this.composer.render();
   }
@@ -5456,7 +5477,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     // Run 9: inside the patch her name is not seen either. His always is: it does nothing to him.
     const cut = st.staticOn === pl.id;
     if (pl.id !== st.me && st.rescue?.dark?.includes(pl.id) && !cut) continue;
-    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
+    if (st.run2?.scene?.end?.untagged?.includes(pl.id) || st.run2?.scene?.end?.gone?.includes(pl.id) || st.arrival?.gone?.includes(pl.id) || st.hub?.gone?.includes(pl.id) || st.run1?.end?.untagged?.includes(pl.id)) continue;
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     const p = cam.toScreen(x, y, 2.05);
@@ -5464,7 +5485,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     g.font = `600 ${fs}px system-ui, sans-serif`;
     g.textAlign = "center";
     // Runs 3 to 6: nobody has said her name yet (Ladi, 2 Dec, 11:24 PM PT), so her tag is "???". Fen says it at camp 2, after run 6 (the story thread).
-    const label = (st.wayside && pl.name === "Solenne" ? (st.wayside.camp?.her ? "Solenne" : "???") : st.wayside && pl.name === "Fen" ? (st.wayside.camp?.fen ? "Fen" : "The boy") : (st.fight || st.daywalk || st.unsaid) && pl.name === "Solenne" ? "???" : (st.daywalk || st.unsaid) && pl.name === "Fen" ? "The boy" : shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
+    const label = (st.fixerUnsaid && pl.name === "The Fixer" ? "???" : st.wayside && pl.name === "Solenne" ? (st.wayside.camp?.her ? "Solenne" : "???") : st.wayside && pl.name === "Fen" ? (st.wayside.camp?.fen ? "Fen" : "The boy") : (st.fight || st.daywalk || st.unsaid) && pl.name === "Solenne" ? "???" : (st.daywalk || st.unsaid) && pl.name === "Fen" ? "The boy" : shownName(pl.name)) + (pl.id === st.me ? " (you)" : "");
     const tw = g.measureText(label).width + 10;
     if (cut) {
       // Cut off: where her name was, static for the length of the burst.

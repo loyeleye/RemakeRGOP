@@ -496,6 +496,13 @@ label.t-text { cursor: pointer; }
 #walk-ask .btns { display: flex; gap: 10px; justify-content: center; }
 #walk-ask .btns button { flex: 1; white-space: nowrap; }
 #walk-ask .btns.many { flex-direction: column; }
+/* The hub (Part 2, the Fixer's place): his long lines and the list of questions sit at the bottom, clear of the two of them. */
+body.hub #dialog { top: auto; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 16px); width: min(94vw, 680px); }
+body.hub #walk-ask { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 16px); width: min(440px, calc(100% - 24px)); padding: 12px; gap: 8px; }
+body.hub #walk-ask p { font-size: 14px; opacity: 0.75; }
+body.hub #walk-ask .btns { gap: 6px; }
+body.hub #walk-ask .btns button { white-space: normal; text-align: left; font-size: 15px; padding: 9px 12px; line-height: 1.25; }
+body.hub #walk-ask .btns button.no { text-align: center; }
 /* A night going by between walk 7 and the next morning (main.ts nightPass): 3.8 s, then it lifts. */
 #night-pass { position: fixed; inset: 0; z-index: 90; pointer-events: auto; overflow: hidden; background: #0b0d1e; animation: np-sky 3.8s ease-in-out forwards; transition: opacity 0.7s; }
 #night-pass.out { opacity: 0; }

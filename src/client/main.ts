@@ -28,6 +28,8 @@ import { DAYWALK, inZone } from "../engine/daywalk.js";
 import { WALK_BOARDS } from "../engine/daywalk-boards.js";
 import { ArrivalRoom } from "../server/arrival.js";
 import { ARRIVAL } from "../engine/arrival.js";
+import { HubRoom } from "../server/hub.js";
+import { HUB } from "../engine/hub.js";
 import { DAYWALK_LOOK } from "./daywalk-dress.js";
 import { Night2Room } from "../server/night2.js";
 import { NIGHT2 } from "../engine/night2.js";
@@ -192,7 +194,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | ArrivalRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | ArrivalRoom | HubRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -223,6 +225,36 @@ function arrivalRoom() {
   const r = new ArrivalRoom();
   r.chain = chainAt >= 0 && chainBack === null;
   (window as unknown as { lfArrivalRoom: ArrivalRoom }).lfArrivalRoom = r;
+  return r;
+}
+
+/** What the hub keeps between its visits (this browser): the questions asked, and whether he found the sign on the day walk. */
+const HUB_KEY = "lf-p2-hub";
+function hubKept(): { asked: string[]; sign: boolean } {
+  try {
+    const k = JSON.parse(localStorage.getItem(HUB_KEY) || "{}") as { asked?: unknown; sign?: unknown };
+    return { asked: Array.isArray(k.asked) ? k.asked.filter((a): a is string => typeof a === "string") : [], sign: !!k.sign };
+  } catch {
+    return { asked: [], sign: false };
+  }
+}
+function hubKeep(k: Partial<{ asked: string[]; sign: boolean }>) {
+  try {
+    localStorage.setItem(HUB_KEY, JSON.stringify({ ...hubKept(), ...k }));
+  } catch {
+    // No storage: the list starts over each visit.
+  }
+}
+let hubZoomed: object | null = null;
+let hubAskedN = -1;
+/** Part 2's hub, the Fixer's place: a visit between the city's jobs. */
+function hubRoom(n: 1 | 2 | 3 | 4) {
+  // The first night starts the list over.
+  if (n === 1) hubKeep({ asked: [] });
+  const k = hubKept();
+  const r = new HubRoom(n, { asked: k.asked, gate: true, sign: k.sign });
+  r.chain = chainAt >= 0 && chainBack === null;
+  (window as unknown as { lfHubRoom: HubRoom }).lfHubRoom = r;
   return r;
 }
 
@@ -491,12 +523,12 @@ function night2Room() {
   (window as unknown as { lfNight2Room: Night2Room }).lfNight2Room = r;
   return r;
 }
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
-  const r = run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -787,6 +819,8 @@ function nextTalk() {
   const el = $("dialog");
   const l = talkQueue.shift();
   if (!l) {
+    // The hub: the room waits for the box to empty before the list comes back or a scene goes on.
+    if (!el.hidden && room?.story?.hub) link?.send({ t: "on" });
     el.hidden = true;
     typing = null;
     callHint();
@@ -839,7 +873,7 @@ function typeOn() {
     typeTimer = window.setTimeout(typeOn, 30);
     return;
   }
-  $("dialog-text").innerHTML = lineHtml(t.l.text);
+  $("dialog-text").innerHTML = lineHtml(t.l.text) + (t.l.draft ? ` <i class="draft-mark">draft</i>` : "");
   typing = null;
   // Time to read it, whether or not another line is waiting (a tap moves on sooner).
   // Long enough to read, and for its voice to finish (a clip that started late, or waited for the one
@@ -1560,6 +1594,9 @@ function storyTickSound(s: GameSnapshot) {
     walkFade(false);
     walkCarry = false;
   }
+  // The sign on the day walk, found: the Fixer is not asked what the shadows are.
+  if (st.daywalk?.n === 4 && st.daywalk.held && !hubKept().sign) hubKeep({ sign: true });
+  if (st.hub && st.hub.asked.length !== hubAskedN) (hubAskedN = st.hub.asked.length), hubKeep({ asked: st.hub.asked });
   if (st.daywalk) daywalkSound(s, st.daywalk, !!st.panels);
   else walkFeet.size && (walkFeet.clear(), sound.walkWind(null));
   panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => (sound.speak(who, text), VOICE_SECONDS[`${who}|${text}`]), face: (who) => faceOf({ who, text: "" }), name: nameNow });
@@ -2044,7 +2081,7 @@ function renderHud() {
     el.textContent = String(s?.scores[g] ?? 0);
   }
   const story = room.story;
-  renderWalkGoal(story?.pond ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }));
+  renderWalkGoal(story?.pond ?? (story?.hub && { lantern: { x: 0, y: 0 }, ...(story.hub.ask ? { ask: story.hub.ask } : {}), ...(story.hub.done ? { done: true } : {}) }) ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }));
   $("score-1").classList.toggle("kes", !!story);
   $("mute").hidden = !story;
   $("call").hidden = !story?.canCall;
@@ -2060,7 +2097,7 @@ function renderHud() {
     renderTrial(story.trial);
     // The free walk on the pond (and Part 2's camp): no score and no clock, just the place's name.
     // Part 2's run 2 has no clock either: its row of pips counts.
-    if (story.pond || story.camp || story.run2 || story.run1 || story.trial || story.daywalk || story.arrival) {
+    if (story.pond || story.camp || story.run2 || story.run1 || story.trial || story.daywalk || story.arrival || story.hub) {
       $("score-0").hidden = true;
       // The wayside fires have a glass: what is left of it, in seconds.
       const wy = story.wayside;
@@ -2156,7 +2193,8 @@ function renderPad(s: GameSnapshot | null) {
   if (!document.body.classList.contains("touch")) $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").style.display = room?.story?.opt?.noPush ? "none" : "";
   // Part 2's camp walk: nothing to pull, and he does not run (his slower, watchful walk): only the stick.
-  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival);
+  document.body.classList.toggle("hub", !!room?.story?.hub);
+  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub);
   // Part 2, run 4: the one show/hide button for the shard.
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard;
   $("shard").hidden = !sh;
@@ -2287,6 +2325,12 @@ function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: 
       if (d <= Math.max(bigTapRadius(), cam.scale * 0.9) && (!hit || d < hit.d)) hit = { at: th.at, d };
     }
     if (hit) return { action: { kind: "walk", to: hit.at }, wisp: null };
+  }
+  // The hub: a tap on the Fixer sends his tile (the room walks him up and opens the list).
+  const hb = room.story?.hub;
+  if (hb?.fixer.live) {
+    const c = cam.toScreen(hb.fixer.x + 0.5, hb.fixer.y + 0.5, 1);
+    if (Math.hypot(c.x - sx, c.y - sy) <= Math.max(bigTapRadius(), cam.scale * 0.9)) return { action: { kind: "walk", to: { x: hb.fixer.x, y: hb.fixer.y } }, wisp: null };
   }
   // The day walk: the things by the road. A tap on one sends its tile (the room walks him up and answers).
   const dw = room.story?.daywalk;
@@ -2754,6 +2798,8 @@ function playPiece(i: number) {
   // The day walk between runs 5 and 6, a stretch at a time: no tune of its own yet.
   // The arrival at the wreck city: the hand-over, a scene on the city's board.
   if (p.kind === "walk" && p.arrival) return connectStory(playerName(), "arrivalc");
+  // The hub: a visit to the Fixer's place between the city's jobs.
+  if (p.kind === "walk" && p.hub) return connectStory(playerName(), `hub${p.hub}c`);
   if (p.kind === "walk" && p.daywalk) return connectStory(playerName(), `dw${p.daywalk}c`);
   // The second night: the crew's tune, first heard here, rising in as the camp comes up (the story thread's cueing under Ladi's ruling, 30 Nov: nowhere before the second night).
   if (p.kind === "walk" && p.camp === "night2") return sceneMusic("camp", { rise: NIGHT2.tune.rise }), connectStory(playerName(), "night2c");
@@ -2851,7 +2897,11 @@ function chainWatch() {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
   }
-  if (st.daywalk || st.arrival) return;
+  if (st.hub?.done) {
+    if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 600);
+    return;
+  }
+  if (st.daywalk || st.arrival || st.hub) return;
   // The flashback's trial: no results screen; after the bell, on to the next picture.
   if (st.trial?.done) {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
@@ -3755,6 +3805,8 @@ function frame(now: number) {
   cityZoom(cam, room.story?.city || room.story?.arrival ? storyRoom : null, !!room.story?.city?.lantern);
   // The arrival: wider than a run, so the door down the street is in the picture with the Fixer's.
   if (room.story?.arrival && arrivalZoomed !== storyRoom) (arrivalZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? ARRIVAL.phoneSpan : ARRIVAL.viewSpan));
+  // The hub: close, the eye on him.
+  if (room.story?.hub && hubZoomed !== storyRoom) (hubZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? HUB.phoneSpan : HUB.viewSpan));
   if (cam.scale === 0) {
     if (cam.compact) cam.phoneZoom();
     else cam.fitBoard(shrine.board);
@@ -3849,7 +3901,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), arrival: room?.story?.arrival, run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), arrival: room?.story?.arrival, hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
@@ -3881,7 +3933,8 @@ function frame(now: number) {
   // On a phone the still's band lies over the minimap: it fades out while one is up.
   // And in run 10's last seconds, when home comes in where it lies.
   miniAlpha += ((stills.up || (room.story?.ship?.home ?? 0) > 0 ? 0 : 1) - miniAlpha) * 0.15;
-  if (cam.compact && !ending && miniAlpha > 0.02) {
+  // (The hub is one room: no map of it.)
+  if (cam.compact && !ending && miniAlpha > 0.02 && !room.story?.hub) {
     // As wide as this, and a board taller than it is wide gets up to half as tall again.
     const side = Math.min(120, cam.w * 0.3), mb = shrine.board, mk = Math.min(side / mb.width, (side * 1.5) / mb.height);
     const w = mk * mb.width;
@@ -3965,10 +4018,13 @@ const WATCH_EDGE = 1.7;
 /** Part 2's people by their tags (the cast thread's walk figures, 28 Nov): the crew go by what they do, and the boy is "The boy" until he names himself. */
 const PART2_CAST: Record<string, string> = { "the boy": "fen", outrider: "outrider", "the cook": "crew-cook", "the lantern man": "crew-lantern", "the gate one": "crew-gate", "the lamp hand": "crew-lamp" };
 /** Part 2 before camp 2 (the piece after run 6): nobody has said her name or the boy's yet (Ladi, 2 and 3 Dec). */
+/** The Fixer's tag reads "???" from his first line at the arrival until the end of the line where he says who he is (Ladi, 4 Dec). */
+const fixerUnsaid = () => !!room?.story?.arrival && !room.story.arrival.named;
 const namesUnsaid = () => chainPart === 2 && chainAt >= 0 && chainAt < PART2.findIndex((p) => p.id === "6e");
 /** The name shown over a line or a head. Part 2: hers is "???" and the boy's "The boy" from her entrance until Fen says both at camp 2, after run 6, in rooms, pictures and captions alike. */
 function nameNow(who: string) {
   const st = room?.story;
+  if (who === "The Fixer" && fixerUnsaid()) return "???";
   // Runs 5 and 6: the names are said in camp 2 (CAMPS), his first.
   if (st?.wayside && who === "Fen") return st.wayside.camp?.fen ? "Fen" : "The boy";
   if (st?.wayside && who === "Solenne") return st.wayside.camp?.her ? "Solenne" : "???";
@@ -3996,7 +4052,7 @@ function castOf(): Map<number, string> | undefined {
     if (end || room.story.fight) for (const [id, n] of m) if (n === "fen") m.set(id, hoodCast(end ? fenHoodFigure(end) : "fen-hood-down"));
   }
   // The arrival at the city: the Fixer and Fen's mother, once their figures are in.
-  if (room.story.arrival) for (const p of room.players) if (p.name === "The Fixer" || p.name === "Fen's mother") m.set(p.id, arrivalCast(p.name === "The Fixer" ? "fixer" : "fenmom"));
+  if (room.story.arrival || room.story.hub) for (const p of room.players) if (p.name === "The Fixer" || p.name === "Fen's mother") m.set(p.id, arrivalCast(p.name === "The Fixer" ? "fixer" : "fenmom"));
   // The wreck city: the porter, in a figure the game already has.
   if (room.story.city?.porter !== undefined) m.set(room.story.city.porter, CITY_CAST.porter);
   // The flashback's trial: Hesta at 16, in her trainee kit (her board name is her number, never her name).

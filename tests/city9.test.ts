@@ -893,7 +893,7 @@ describe("run 9 on the page (client/city9-run.ts)", () => {
   it("run 9 is a piece of Part 2 that plays, between the lantern's card and the hook's, with its line's id kept", () => {
     const i = PART2.findIndex((p) => p.id === "9");
     expect(PART2[i]).toEqual({ id: "9", name: RUN9_WORDS.piece, kind: "run", city: 9 });
-    expect([PART2[i - 1]!.id, PART2[i + 1]!.id]).toEqual(["8e", "9e"]);
+    expect([PART2[i - 1]!.id, PART2[i + 1]!.id]).toEqual(["h3", "h4"]);
     expect(PART2.filter((p) => p.id === "9").length).toBe(1);
     const r = CITY9_RUN.make();
     expect(r).toBeInstanceOf(Run9Room);

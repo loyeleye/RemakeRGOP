@@ -517,7 +517,7 @@ describe("the wreck city on the page (client/city-run.ts)", () => {
   it("run 7 is a piece of Part 2 that plays, after the city's card and the hand-over on its board, before the gate's", () => {
     const i = PART2.findIndex((p) => p.id === "7");
     expect(PART2[i]).toMatchObject({ kind: "run", city: 7 });
-    expect([PART2[i - 2]!.id, PART2[i - 1]!.id, PART2[i + 1]!.id]).toEqual(["c1", "c1m", "7e"]);
+    expect([PART2[i - 2]!.id, PART2[i - 1]!.id, PART2[i + 1]!.id]).toEqual(["c1m", "h1", "7e"]);
   });
 
   it("the view tells the dress which lamps and which doorway are lit", () => {

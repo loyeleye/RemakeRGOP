@@ -12,7 +12,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1, SOLENNE_ID = 2, FEN_ID = 3, FIXER_ID = 4, MOTHER_ID = 5;
-type Step = "wide" | "in" | "greet" | "call" | "hug" | "bleeding" | "blood" | "thought" | "wash" | "thanks" | "inside" | "coin" | "leave" | "ask" | "answer" | "done";
+type Step = "wide" | "in" | "greet" | "call" | "hug" | "bleeding" | "blood" | "thought" | "wash" | "thanks" | "inside" | "coin" | "leave" | "thank" | "ask" | "answer" | "name" | "done";
 
 export class ArrivalRoom {
   private send: ((m: ServerMsg) => void) | null = null;
@@ -30,6 +30,8 @@ export class ArrivalRoom {
   /** How long the line now up holds (beats). */
   private read = 0;
   private done = false;
+  /** The Fixer has said who he is: his tag reads his name (until then, "???"). */
+  private named = false;
 
   beatMs = ARRIVAL.beatMs;
   /** Played as part of Part 2's chain: the end hands on to the page. */
@@ -80,7 +82,7 @@ export class ArrivalRoom {
     this.at = 0;
     this.gone = [];
     this.coin = -1;
-    this.done = false;
+    this.done = this.named = false;
     this.panels = { id: "city-wide", n: ++this.panelsN, ticks: 0 };
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
@@ -161,17 +163,25 @@ export class ArrivalRoom {
         if (since >= T(A.hold.coin)) this.walk(SOLENNE_ID, this.free(CITY_PLACE.arrival.fixerMeets, SOLENNE_ID)), next("leave");
         break;
       case "leave":
-        if (since >= T(A.hold.leave)) say(L.ask, ROOK_ID, "ask");
+        if (since >= T(A.hold.leave)) say(L.thank, FIXER_ID, "thank");
+        break;
+      case "thank":
+        if (since >= this.read) say(L.ask, ROOK_ID, "ask");
         break;
       case "ask":
         if (since >= this.read) say(L.answer, FIXER_ID, "answer");
         break;
       case "answer":
+        if (since >= this.read) say(L.name, FIXER_ID, "name");
+        break;
+      case "name":
+        // His tag reads his name from the end of that line on.
+        if (since >= this.read) this.named = true;
         if (since >= this.read + T(A.hold.after)) next("done"), (this.done = true);
         break;
     }
     // Out of sight at his door.
-    if (!this.gone.includes(SOLENNE_ID) && (this.step === "leave" || this.step === "ask" || this.step === "answer") && this.player(SOLENNE_ID).action.kind !== "walk" && since >= 1) this.gone.push(SOLENNE_ID);
+    if (!this.gone.includes(SOLENNE_ID) && (this.step === "leave" || this.step === "thank" || this.step === "ask" || this.step === "answer" || this.step === "name") && this.player(SOLENNE_ID).action.kind !== "walk" && since >= 1) this.gone.push(SOLENNE_ID);
     this.broadcast();
   }
 
@@ -248,7 +258,7 @@ export class ArrivalRoom {
   storyView(): StoryView {
     return {
       run: ARRIVAL.title, movement: 0, title: ARRIVAL.title, ring: null, mark: null, kes: 0, rival: null, note: "",
-      arrival: { looks: this.looks(), ...(this.step === "coin" && this.coin >= 0 ? { coin: { tick: this.coin, from: FIXER_ID, to: SOLENNE_ID } } : {}), ...(this.gone.length ? { gone: [...this.gone] } : {}), ...(this.done ? { done: true as const } : {}) },
+      arrival: { looks: this.looks(), ...(this.step === "coin" && this.coin >= 0 ? { coin: { tick: this.coin, from: FIXER_ID, to: SOLENNE_ID } } : {}), ...(this.gone.length ? { gone: [...this.gone] } : {}), ...(this.named ? { named: true as const } : {}), ...(this.done ? { done: true as const } : {}) },
       ...(this.panels ? { panels: { id: this.panels.id, n: this.panels.n } } : {}),
     };
   }
@@ -268,7 +278,7 @@ export class ArrivalRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, step: this.step, panels: this.panels, done: this.done, gone: this.gone, ids: { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID, fixer: FIXER_ID, mother: MOTHER_ID } };
+    return { game: this.game, step: this.step, panels: this.panels, done: this.done, named: this.named, gone: this.gone, ids: { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID, fixer: FIXER_ID, mother: MOTHER_ID } };
   }
 }
 

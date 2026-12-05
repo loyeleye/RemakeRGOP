@@ -4,6 +4,8 @@
 // the Fixer waits; he greets them; she calls the boy and he runs to her; the blood; Rook's thought; she sends the boy
 // in, thanks them and goes in; the Fixer hands Solenne a bag of coin and she leaves for the hub without a word; Rook
 // asks, and the Fixer answers. The Fixer's answer is Ladi's word for word: never reworded, split or trimmed.
+// The scene of record (4 Dec, 11:44 PM; "Yes that order works for me"): once she has walked off he thanks Rook, Rook
+// asks, he answers, and he says who he is. His tag reads "???" from his first line until the end of that last one.
 // No voice yet. The hug is two figures standing close (no clip for it). The first wide picture of the city is not
 // drawn: its card says what it shows.
 
@@ -29,8 +31,12 @@ export const ARRIVAL = {
     thought: { who: "Rook", text: "It must have been from the offspring the other day...", thought: true as const },
     wash: { who: "Fen's mother", text: "Go inside and wash." },
     thanks: { who: "Fen's mother", text: "I can't thank you all enough for bringing him back." },
+    /** Ladi's, word for word (4 Dec, 11:41 PM), the ellipsis his. */
+    thank: { who: "The Fixer", text: "Ah, I must thank you for your help on this job. Usually jobs that far out, the children we search for don't make it back..." },
     ask: { who: "Rook", text: "You paid her for Fen?" },
     answer: { who: "The Fixer", text: "Not quite. He was a missing child whom his mother asked to find. The neighborhood kids went scavenging in the outskirts and ran into some trouble apparently. They came back without Fen. So his mother called me - and I called Solenne." },
+    /** Ladi's, word for word (4 Dec, 11:41 PM): he says who he is. His tag reads "The Fixer" from the end of this line on. */
+    name: { who: "The Fixer", text: "...I should say, people around here call me the Fixer. It's a pleasure to make your acquaintance. Let's not talk out here though. Follow me." },
   },
   /** A line holds `base` seconds and `perChar` more a letter. */
   read: { base: 1.3, perChar: 0.055 },

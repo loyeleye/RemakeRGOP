@@ -19,6 +19,7 @@ import { BORDER, BORDER_ROWS } from "./border.js";
 import { DAYWALK, daywalkRows, roadY, type Stretch } from "./daywalk.js";
 import { RUN5, RUN5_ROWS, RUN6, RUN6_ROWS } from "./wayside.js";
 import { CITY, CITY_ROWS, cityShrine } from "./city.js";
+import { HUB, hubRows, hubTile } from "./hub.js";
 import { LO_FRAME, LO_OVAL, RESCUE, loCoast, loFromSlip, loOutline, lowOneRows } from "./rescue.js";
 import { SHIP, SHIP_DECK, SHIP_FRAME, shipRows } from "./shiphome.js";
 import { KF_FAR, KF_OVAL, KF_LOBES, kfCoast, kfOutline, kiteFellRows } from "./kitefell.js";
@@ -1444,6 +1445,8 @@ export const STORY_SHRINES: Shrine[] = [
   ...([1, 2, 3, 4] as Stretch[]).map(dayStretch),
   // Part 2, runs 7 to 9: the wreck city below the order's wall, one board for all three (see city.ts).
   city(),
+  // Part 2, the hub: the Fixer's place between the city's jobs (see hub.ts).
+  hub(),
 ];
 
 /** The crew's camp, warm (Part 2, the camp walk): its own small walled camp at the north end of the border road, its gate open; drawn by camp-dress.ts. */
@@ -1470,6 +1473,17 @@ function borderRoad(): Shrine {
   const b = sh.board, c = b.center;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = TILE_OF[BORDER_ROWS[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
   return { ...sh, noHearth: true };
+}
+
+/** The hub (Part 2, between the city's jobs): the Fixer's front room and yard, the maps thread's draft; drawn by hub-dress.ts. No brazier. */
+function hub(): Shrine {
+  const rows = hubRows();
+  const def: ShrineDef = { id: HUB.shrine, name: HUB.title, blurb: "The Fixer's place: a bare front room off his street door, a walled yard behind.", full: true, scale: 1, rings: [], spawnBand: [3, 12], rows };
+  const sh = finish(def, rows, 2, null);
+  const b = sh.board, c = b.center;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) b.tiles[(c.y + dy) * b.width + c.x + dx] = TILE_OF[rows[c.y + dy]![c.x + dx]!] ?? Tile.Floor;
+  const seat = hubTile(HUB.spots.enter);
+  return { ...sh, noHearth: true, starts: [[pt(seat.x, seat.y)], [pt(seat.x, seat.y)]] };
 }
 
 /** A stretch of the day walk (Part 2, between runs 5 and 6): a stand-in strip drawn in code, no brazier at its middle. */
