@@ -760,7 +760,7 @@ My answer (11:50 PM) [D]:
 coin just a fake gesture at the end. Another idea - the coin can be saved from main and optional quests and
 there is a secret shop in the city, accessible in Arcs 2 & 4 that lets you buy multiplayer maps with the coin
 you have accumulated." [L idea]
-Fair: my version kept the wall and took the weight out of it. My answer (11:53 PM) [D]: this one works, and
+Fair: my version kept the wall and took the weight out of it. My answer (11:52 PM) [D]: this one works, and
 better than either earlier version, because coin buys something real and the story is never gated. It sits
 beside the 3 Dec idea of the hub's arena, where a score unlocks a themed map: skill opens one, coin opens
 others. Holes: (1) what the shop sells in the story's own terms; suggested, a seller of charts of places past
