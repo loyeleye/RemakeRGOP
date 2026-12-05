@@ -852,6 +852,6 @@ thanks to the three). Nothing else in the scene changes.
 Ladi: "I think you can say for Fixer: \"Well, we don't have those down here... You would need a lot of light to
 hold up a skiff and any light that bright would be sure to bring trouble.\" This line could be a bit shaky so
 poke holes if you see them." Taken word for word; in the bible (the Fixer's real lines) and in
-`part2-fixer-questions.md`. My answer at 12:21 AM: it holds; three holes (he knows what holds a skiff up; it
+`part2-fixer-questions.md`. My answer at 12:20 AM: it holds; three holes (he knows what holds a skiff up; it
 points at Solenne's light; the echo across my own first-visit answers). Rook's line for the skiff is my draft.
 Still open: whether the first way-up line is always asked.
