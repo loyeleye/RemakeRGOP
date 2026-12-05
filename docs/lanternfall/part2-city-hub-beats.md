@@ -234,7 +234,7 @@ left behind."
   child it was surfacing later [D].
 - Where it would live: `workflow/optional-runs-parts2-3.md` (optional runs and walks, draft of 1 Dec).
 
-**Older rulings that bear on the questions (found 4 Dec 10:35 PM in `/mnt/project-files/story/story-spine.md`;
+**Older rulings that bear on the questions (found 4 Dec 10:30 PM in `/mnt/project-files/story/story-spine.md`;
 not yet put to Ladi in this context).**
 - Others who fell: "A net broke his fall and someone says it is new" [L, Part 2 beat 1]. So "most don't make
   the drop" has a reason Rook did: a net that was not there before. The Fixer steers from the first meeting
