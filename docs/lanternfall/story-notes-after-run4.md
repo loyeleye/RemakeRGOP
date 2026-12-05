@@ -650,3 +650,11 @@ curfew bell everyone comes down the stair and out by the street door. What it me
 street door, so the people leaving and her coming in pass each other in one place. Maps still has her at her
 spot at the bell and the visit-3 chair, which is version 1; told maps that version 2 is still with Ladi.
 
+## 4 Dec, 9:10 PM: questions for the Fixer at the hub [L idea]
+Ladi agreed to Rook asking about her on the third visit, and went further: the hub visits between jobs let the
+player ask the Fixer questions, and he answers with lore. Six questions, quoted in full in
+`part2-city-hub-beats.md`. New fact: several others have fallen from the sky, most do not survive the drop
+(bible, world facts). My answer (9:16 PM): yes; what each question runs into; a layout of two per visit; four
+things only Ladi can rule (fallen islands said aloud, the Sun Eater named, what the Fixer says of her, and
+whether Rook asks about a child). Build asked whether a question list can be offered.
+
