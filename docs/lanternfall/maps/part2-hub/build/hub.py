@@ -18,7 +18,7 @@ H.set(0, 0, 'E'); H.set(-1, 0, 'E')         # the street door, two leaves wide, 
 H.set(1, 0, 'w'); H.set(2, 0, 'w')          # the street window, by the door jamb
 H.rect(3, 6, -10, -9, 'C')                  # his counter at the back
 H.rect(-3, -2, -6, -5, 'S')                 # the stove, on the west wall
-H.rect(3, 8, -6, -5, 'T')                   # the trestle table
+H.rect(6, 10, -6, -5, 'T')                  # the trestle table, east of the counter's line so nothing hides Rook there (build, 5 Dec)
 H.rect(-3, -2, -4, -2, '^')                 # the stair up to the lounge, along the west wall; it lands by the street door
 H.set(2, -2, 'b')                           # one bench in the front room
 H.set(9, -11, 'B')                          # the back door, to the yard
@@ -150,7 +150,7 @@ plan(HUB, 26, 'The hub: the Fixer\'s room and yard (draft)', [
     ([S['enter']], BL, 'in from the street door (the city board\'s Fixer\'s door)'), ([S['solenne']], PU, 'her spot just inside the street window: first night only, then empty'), ([S['solenneBack']], PU, 'the last night: she comes in against the crowd and stands here'), ([S['rookStove']], OR, 'Rook by the stove, the last night'),
     ([S['fixer']], OR, 'the Fixer, behind his counter'), ([S['stairFoot']], GR, 'the stair up to the lounge; its foot by the street door'), (S['stand'], GY, 'a little standing room in the front room'),
     ([S['backWindow']], BL, "the high back window over his counter: the lit column over the order's wall"), ([S['jobsBoard']], GR, 'the jobs board'), ([S['arenaGate']], RD, 'the gate to the dark field'), (S['spareDoors'], GY, 'two spare doors, shut for now')],
-    [HUB['about']] + HUB['notes'], 'hub-plan-8.png')
+    [HUB['about']] + HUB['notes'], 'hub-plan-9.png')
 Su = UP['spots']
 plan(UP, 26, "The hub's upstairs: the lounge (draft)", [([Su['arrive']], BL, 'up the stair from the front room'), (Su['seats'], GR, 'seats for the new people: two couches and a table with ten chairs (16)'), (Su['lamps'], OR, 'two lamps'), ([Su['stove']], OR, 'the stove')], [UP['about']] + UP['notes'], 'hub-upstairs-plan-1.png')
 S = DF['spots']
