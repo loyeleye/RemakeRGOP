@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import { BORDER, BORDER_PIECES, BORDER_PLAN, borderTiles } from "../engine/border.js";
 import { BORDER_RUTS } from "../engine/border-board.js";
+import { TICK_MS } from "../engine/game.js";
 import type { StoryView } from "../engine/protocol.js";
 import { dressed } from "./camp-dress.js";
 import { canvasTex, earthTex } from "./wayside-ground.js";
@@ -47,18 +48,25 @@ export const BORDER_LOOK = {
 
 /**
  * Fen's flare as he lights a lamp (Ladi, 5 Dec: "more of an elemental flare ... glow bright orange and the light starts
- * with a larger orange glow before fading to its current glow"). The look only: nothing the run reads (a lamp's circle,
- * the pools of light, what the nightshades or the lights see) changes. The build's numbers, tuned by eye; ?p2=flare.<path>:<n>
- * sets one (main.ts), the colours aside.
- * `fen`: as his spark leaves his hand he flares: a glow round him this colour, this size (tiles) and opacity at its height,
- * and a light on him this strong and this far (tiles), `h` up; it comes up over `up` seconds and dies over `down`.
- * `lamp`: as the spark lands the lamp catches hot: its halo starts `halo` tiles across (its own is half a tile to a tile and
- * a half) and `opacity` times as bright, its light `size` times as far and `power` times as strong, in this colour, and it
- * eases out to its own over `sec` seconds.
+ * with a larger orange glow before fading to its current glow"; and, of the first try: "it should look like he's pushing
+ * or pouring that energy onto the new light"). The look only: nothing the run reads (a lamp's circle, the pools of light,
+ * what the nightshades or the lights see, when the spark lands) changes. The build's numbers, tuned by eye;
+ * ?p2=flare.<path>:<n> sets one (main.ts), the colours aside.
+ * `fen`: as his spark leaves his hand he gathers it: a glow round him this colour, this size (tiles) and opacity at its
+ * height, and a light on him this strong and this far (tiles), `h` up, coming up over `gather` seconds; then it drains out
+ * of him into the stream (by `drain` of it as the stream's head lands), and what is left dies over `down`.
+ * `stream`: what he pours: `motes` glowing motes from his hands along the spark's arc, `thick` tiles across at his end and
+ * `thin` at its head, this colour with a paler `core` at its head, at this opacity, running toward the lamp `flow` times a
+ * second, wandering `wobble` tiles off the arc. Its head (the pale spark) leaves after the gathering and lands as the spark
+ * does; its tail leaves his hands then and pours in over `fill` seconds. A light rides its head, this strong and this far.
+ * `lamp`: the lamp catches and fills hot as the stream pours in: over `fill` its glow grows from `from` of the full flare to
+ * all of it, where its halo is `halo` tiles across (its own is half a tile to a tile and a half) and `opacity` times as
+ * bright, its light `size` times as far and `power` times as strong, in this colour; then it eases out to its own over `sec`.
  */
 export const FEN_FLARE = {
-  fen: { color: "#ff8a1f", size: 3, opacity: 1, power: 20, reach: 4.5, h: 1, up: 0.6, down: 1.2 },
-  lamp: { color: "#ff7a1a", halo: 4, size: 2.5, power: 2, opacity: 1.25, sec: 1.5 },
+  fen: { color: "#ff8a1f", size: 3, opacity: 1, power: 20, reach: 4.5, h: 1, gather: 0.3, drain: 0.85, down: 0.4 },
+  stream: { color: "#ff7414", core: "#ffc27a", motes: 56, thick: 0.95, thin: 0.3, opacity: 0.65, flow: 1.4, wobble: 0.07, fill: 0.45, power: 8, reach: 2.5 },
+  lamp: { color: "#ff7a1a", halo: 4, size: 2.5, power: 2, opacity: 1.25, from: 0.3, fill: 0.45, sec: 1.5 },
 };
 
 /** A number from 0 to 1 that is always the same for a tile. */
@@ -255,6 +263,8 @@ interface LampFig {
 
 /** A flare from 1 at its start to 0 at `sec`, quick at first and settling (0 before and after). */
 const ease = (age: number, sec: number) => (age < 0 || age >= sec ? 0 : (1 - age / sec) ** 2);
+/** 0 to 1, smooth at both ends. */
+const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 /** The border run on the board, stepped each frame: the posts' lamps, the camp's and the yard's lights, Fen's spark, coin on the floor. */
 export class BorderFx {
@@ -266,13 +276,18 @@ export class BorderFx {
   private flash: THREE.Sprite;
   private flashAt = -99;
   private last = 0;
-  /** Fen's flare (FEN_FLARE.fen): his glow and his light, the spark it was for, when it began; the posts a spark is on its way to. */
+  /** Fen's flare (FEN_FLARE.fen): his glow and his light, the spark it was for, when it left his hand, how long it flies, the post it goes to; the posts a spark is on its way to. */
   private fenGlow: THREE.Sprite;
   private fenLight: THREE.PointLight;
   private fenSpark = -1;
   private fenAt = -99;
+  private fenFly = 1.2;
+  private fenPost = -1;
   private sparked = new Set<number>();
   private hot = new THREE.Color();
+  /** The stream he pours (FEN_FLARE.stream): its motes and the light on its head. */
+  private motes: THREE.Sprite[] = [];
+  private headLight: THREE.PointLight;
 
   constructor(private glow: (color: string, size: number, opacity?: number) => THREE.Sprite) {
     const L = BORDER_LOOK, P = L.lamp;
@@ -306,6 +321,15 @@ export class BorderFx {
     this.fenGlow.visible = false;
     this.fenLight = new THREE.PointLight(F.color, 0, F.reach, 1.5);
     this.all.add(this.fenGlow, this.fenLight);
+    const SM = FEN_FLARE.stream;
+    for (let j = 0; j < SM.motes; j++) {
+      const m = glow(SM.color, SM.thick, 0);
+      m.visible = false;
+      this.motes.push(m);
+      this.all.add(m);
+    }
+    this.headLight = new THREE.PointLight(SM.color, 0, SM.reach, 1.5);
+    this.all.add(this.headLight);
   }
 
   /** `fen`: his figure's root, for where the spark leaves his hand. `at`: the tick and the share of it gone. `eye`: the tile the eye is on. */
@@ -317,23 +341,28 @@ export class BorderFx {
     const lit: { f: LampFig; k: number; flick: number; d: number; hot: number }[] = [];
     // A new spark: Fen flares, and the post it is going to will catch hot.
     const s = b.spark;
-    if (s && s.tick !== this.fenSpark) (this.fenSpark = s.tick), (this.fenAt = time), this.sparked.add(s.post);
+    if (s && s.tick !== this.fenSpark) {
+      // Timed from when the view first has it (as it leaves his hand), so the stream's head lands as the spark does.
+      (this.fenSpark = s.tick), (this.fenFly = (Math.max(1, s.ticks) * TICK_MS) / 1000), (this.fenPost = s.post), (this.fenAt = time);
+      this.sparked.add(s.post);
+    }
     const FL = FEN_FLARE.lamp;
     b.lamps.forEach((l, i) => {
       const f = this.lamps[i];
       if (!f) return;
       if (l.r > 0 && f.r === 0) {
-        (f.caught = time), (this.flashAt = time), this.flash.position.copy(f.halo.position);
-        // Only a lamp his spark lit: not every lamp at once when the walk opens with the road lit.
+        f.caught = time;
+        // Only a lamp his spark lit: not every lamp at once when the walk opens with the road lit. It fills from his stream; any other just flashes on.
         if (this.sparked.delete(i)) f.flared = time;
+        else (this.flashAt = time), this.flash.position.copy(f.halo.position);
       }
       if (l.r <= 0) f.flared = -99;
       // The circle opens over about half a second, not at a step.
       f.r = l.r <= 0 ? 0 : f.r + (l.r - f.r) * Math.min(1, dt * 5);
       const k = Math.max(0, Math.min(1, (f.r - BORDER.small.lit) / (BORDER.lamp.full - BORDER.small.lit)));
       const flick = 1 + 0.06 * Math.sin(time * 9 + i * 2.1) + 0.04 * Math.sin(time * 23 + i);
-      // Caught hot: bigger, brighter and more orange, easing to its own.
-      const hot = ease(time - f.flared, FL.sec), hm = f.halo.material as THREE.SpriteMaterial;
+      // Caught hot: filling as the stream pours in, then bigger, brighter and more orange, easing to its own.
+      const fa = time - f.flared, hot = fa < 0 ? 0 : fa < FL.fill ? FL.from + (1 - FL.from) * smooth(fa / FL.fill) : ease(fa - FL.fill, FL.sec), hm = f.halo.material as THREE.SpriteMaterial;
       f.halo.visible = f.r > 0;
       const own = P.halo[0] + (P.halo[1] - P.halo[0]) * k;
       f.halo.scale.setScalar((own + Math.max(0, FL.halo - own) * hot) * flick);
@@ -352,14 +381,16 @@ export class BorderFx {
       light.distance = Math.max(1, l.f.r + P.beyond) * (1 + (FL.size - 1) * l.hot);
       light.color.set(P.color).lerp(this.hot.set(FL.color), l.hot);
     });
-    // Fen's flare: up over `up`, down over `down`, on him wherever he is.
+    // Fen's flare and the stream he pours: he gathers it, the head leaves his hands along the spark's arc and lands as
+    // the spark does, his glow draining as it goes; the tail follows it in.
     {
-      const F = FEN_FLARE.fen, age = time - this.fenAt;
-      const k = age < 0 ? 0 : age < F.up ? Math.sin(((age / F.up) * Math.PI) / 2) : ease(age - F.up, F.down);
+      const F = FEN_FLARE.fen, SM = FEN_FLARE.stream, age = time - this.fenAt, fly = Math.max(F.gather + 0.1, this.fenFly);
+      const head = smooth((age - F.gather) / (fly - F.gather)), tail = smooth((age - fly) / SM.fill);
+      const k = age < 0 ? 0 : age < F.gather ? Math.sin(((age / F.gather) * Math.PI) / 2) : age < fly ? 1 - F.drain * head : (1 - F.drain) * ease(age - fly, F.down);
       const fx = o.fen ? o.fen.position.x : s ? W(s.x) : 0, fz = o.fen ? o.fen.position.z : s ? Z(s.y) : 0;
       this.fenGlow.visible = k > 0.01;
       this.fenGlow.position.set(fx, F.h, fz);
-      this.fenGlow.scale.setScalar(F.size * (0.6 + 0.4 * k));
+      this.fenGlow.scale.setScalar(F.size * (0.55 + 0.45 * k));
       const gm = this.fenGlow.material as THREE.SpriteMaterial;
       gm.opacity = F.opacity * k;
       gm.color.set(F.color).multiplyScalar(2);
@@ -367,6 +398,32 @@ export class BorderFx {
       this.fenLight.intensity = F.power * k;
       this.fenLight.distance = F.reach;
       this.fenLight.color.set(F.color);
+      // The arc: from his hands, a little toward the post, up and over to its lantern (the spark's own).
+      const to = this.lamps[this.fenPost], on = !!to && age >= F.gather && tail < 1;
+      const tx = to ? to.halo.position.x : fx, tz = to ? to.halo.position.z : fz, d = Math.max(0.01, Math.hypot(tx - fx, tz - fz));
+      const sx = fx + ((tx - fx) / d) * 0.25, sz = fz + ((tz - fz) / d) * 0.25;
+      const at = (u: number, v: THREE.Vector3) => v.set(sx + (tx - sx) * u, L.spark.hand + (P.h - L.spark.hand) * u + Math.sin(u * Math.PI) * L.spark.arc, sz + (tz - sz) * u);
+      const n = this.motes.length, phase = (time * SM.flow) % 1;
+      this.motes.forEach((m, j) => {
+        m.visible = on;
+        if (!on) return;
+        // Evenly down the stream from tail to head, running toward the lamp; thicker at his end.
+        const q = (j + phase) / n, u = tail + (head - tail) * q;
+        at(u, m.position);
+        m.position.x += Math.sin(time * 7 + j * 1.7) * SM.wobble;
+        m.position.y += Math.sin(time * 9 + j * 2.3) * SM.wobble;
+        m.position.z += Math.cos(time * 8 + j * 1.3) * SM.wobble;
+        m.scale.setScalar(SM.thick + (SM.thin - SM.thick) * u);
+        const mm = m.material as THREE.SpriteMaterial;
+        // Soft at the very ends of the stream, so it has no hard cut.
+        mm.opacity = SM.opacity * Math.min(1, q * 6, (1 - q) * 10 + 0.3);
+        mm.color.set(SM.color).lerp(this.hot.set(SM.core), u ** 4).multiplyScalar(1.4);
+      });
+      this.headLight.intensity = on && head < 1 ? SM.power : 0;
+      if (on) at(head, this.headLight.position), this.headLight.color.set(SM.color), (this.headLight.distance = SM.reach);
+      // The pale spark rides the stream's head while it flies.
+      this.spark.visible = on && head > 0 && head < 1;
+      if (this.spark.visible) at(head, this.spark.position), this.spark.scale.setScalar(L.spark.size * (0.8 + 0.3 * Math.sin(time * 40)));
     }
     // Coin on the floor: a small glint, gone once it is picked up.
     for (const c of b.coins ?? []) {
@@ -376,16 +433,6 @@ export class BorderFx {
       s.scale.setScalar(L.coin.size * (0.75 + 0.25 * Math.sin(time * 5 + c.x)));
     }
     for (const [id, s] of this.coins) if (!(b.coins ?? []).some((c) => c.id === id)) s.visible = false;
-    // Fen's spark: from his hand, in a low arc, to the post's lantern.
-    const to = s ? this.lamps[s.post] : undefined;
-    this.spark.visible = !!s && !!to;
-    if (s && to) {
-      const k = Math.max(0, Math.min(1, (o.tick - s.tick + o.t) / Math.max(1, s.ticks)));
-      const fx = o.fen ? o.fen.position.x : W(s.x), fz = o.fen ? o.fen.position.z : Z(s.y);
-      const tx = to.halo.position.x, tz = to.halo.position.z;
-      this.spark.position.set(fx + (tx - fx) * k, L.spark.hand + (P.h - L.spark.hand) * k + Math.sin(k * Math.PI) * L.spark.arc, fz + (tz - fz) * k);
-      this.spark.scale.setScalar(L.spark.size * (0.8 + 0.3 * Math.sin(time * 40)));
-    }
     const fk = (time - this.flashAt) / L.spark.flashSec;
     this.flash.visible = fk >= 0 && fk < 1;
     if (this.flash.visible) ((this.flash.material as THREE.SpriteMaterial).opacity = 0.9 * (1 - fk) * (1 - fk)), this.flash.scale.setScalar(L.spark.flash * (0.5 + fk));
