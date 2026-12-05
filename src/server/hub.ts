@@ -47,6 +47,8 @@ export class HubRoom {
   private facing = new Map<number, Pt | number>();
   /** The tick the coin starts from his hand to Rook's, or -1. */
   private coin = -1;
+  /** The last night's crowd, on their way out. */
+  private leaving: number[] = [];
   private done = false;
 
   beatMs = HUB.beatMs;
@@ -111,6 +113,7 @@ export class HubRoom {
     this.then = null;
     this.reading = null;
     this.coin = -1;
+    this.leaving = [];
     this.listOpen = this.dismissed = this.going = this.opened = this.done = false;
     if (v === 1) this.firstNight();
     else if (v === 4) this.lastNight();
@@ -205,27 +208,29 @@ export class HubRoom {
     this.put(SOLENNE_ID, S.solenneBack);
     this.gone.push(SOLENNE_ID);
     const crowd = HUB.crowd.map((_, i) => CROWD_ID + i);
-    for (const id of crowd) this.put(id, S.stairFoot), this.gone.push(id);
+    // The room at its fullest: each stands in a place of their own, nearest the door first (so no two are ever on one tile on the way out).
+    crowd.forEach((id, i) => this.put(id, HUB.crowdAt[i]!));
     this.facing.set(FIXER_ID, ROOK_ID);
     this.facing.set(ROOK_ID, FIXER_ID);
     const show = (id: number) => void (this.gone = this.gone.filter((g) => g !== id));
-    const out = (id: number): Step[] => [
-      this.now(() => (show(id), this.walk(id, this.tile(S.doorWest)))),
-      this.wait(H.file),
-    ];
-    const leave = (id: number): Step[] => [this.arrive(id), this.wait(H.door), this.now(() => void (this.gone.includes(id) || this.gone.push(id)))];
+    // One at a time to the street door's west leaf; each is out of the room the beat they reach it (`sweep`).
+    const out = (id: number): Step[] => [this.now(() => this.walk(id, this.tile(S.doorWest))), this.wait(H.file)];
+    const outside = (ids: number[]): Step => (since) => ids.every((id) => this.gone.includes(id)) || since >= HUB.most;
     const last = crowd[crowd.length - 1]!;
+    this.leaving = crowd;
     this.play(
       [
         this.say(X.bell),
         this.wait(H.bell),
-        face(ROOK_ID, this.tile(S.stairFoot)),
-        ...crowd.flatMap((id, i) => [...out(id), ...(i > 0 ? leave(crowd[i - 1]!) : [])]),
+        face(ROOK_ID, this.tile(S.doorWest)),
+        ...crowd.flatMap(out),
+        outside(crowd.slice(0, -1)),
         // She comes in against the last of them.
         this.now(() => show(SOLENNE_ID)),
         face(SOLENNE_ID, ROOK_ID),
         face(ROOK_ID, SOLENNE_ID),
-        ...leave(last),
+        outside([last]),
+        this.now(() => void (this.gone.includes(last) || this.gone.push(last))),
         this.say(X.handAgain),
         this.wait(H.hand),
         this.say(X.news),
@@ -245,6 +250,7 @@ export class HubRoom {
     const g = this.game;
     if (this.done) return;
     g.step();
+    this.sweep();
     if (this.script.length) {
       // As many steps as finish this beat, then one that waits.
       while (this.script.length && this.script[0]!(this.beats++)) this.script.shift(), (this.beats = 0);
@@ -255,6 +261,15 @@ export class HubRoom {
       }
     } else this.free();
     this.broadcast();
+  }
+
+  /** The last night: whoever of the crowd has reached the street door is out. */
+  private sweep() {
+    const door = this.tile(HUB.spots.doorWest);
+    for (const id of this.leaving) {
+      const p = this.player(id);
+      if (!this.gone.includes(id) && p.pos.x === door.x && p.pos.y === door.y) this.gone.push(id);
+    }
   }
 
   // ------------------------------------------------------------------ the list

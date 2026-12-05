@@ -144,16 +144,21 @@ describe("Part 2, the hub", () => {
 
   it("the last night: the room empties by the street door, she comes in, the Fixer's news, \"How much?\", and it ends with no list", () => {
     const { r, said, run, send } = open(4), ids = r.state.ids, X = HUB_SCENE;
-    expect(r.state.gone.length).toBe(1 + HUB.crowd.length);
-    let most = 0, list = false;
+    // The room is full when the bell goes: only she is out of it.
+    expect(r.state.gone).toEqual([ids.her]);
+    let most = 0, list = false, stacked = false;
     for (let i = 0; i < 3000 && !r.state.done; i++) {
       send({ t: "act", action: { kind: "walk", to: { x: 8, y: 16 } } });
       r.onTick();
       most = Math.max(most, HUB.crowd.length + 1 - r.state.gone.length);
+      // Nobody in the room is ever drawn on another's tile (Ladi, 5 Dec: Hob was on Zohra).
+      const seen = r.state.game.players.filter((p) => !r.state.gone.includes(p.id)).map((p) => `${p.pos.x},${p.pos.y}`);
+      stacked ||= new Set(seen).size !== seen.length;
       list ||= !!r.storyView().hub!.ask;
     }
     expect(r.state.done).toBe(true);
     expect(list).toBe(false);
+    expect(stacked).toBe(false);
     expect(most).toBeGreaterThanOrEqual(2);
     expect(said.map((l) => l.text)).toEqual([X.bell, X.handAgain, X.news, X.price].map((l) => l.text));
     // Three people left: the crowd is out, she is in.

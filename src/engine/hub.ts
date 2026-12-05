@@ -86,6 +86,8 @@ export const HUB = {
   ask: { text: "Ask the Fixer", no: "Not now" },
   /** Who files out on the last night (stand-ins until the lounge upstairs is built). */
   crowd: ["Zohra", "Hob", "The porter", "A carrier"],
+  /** Where each of them stands when the bell goes (hub frame), nearest the street door first. */
+  crowdAt: [[-1, -3], [2, -4], [7, -3], [10, -3]] as XY[],
 };
 
 export type HubLine = { who: "Rook" | "The Fixer" | "Solenne" | ""; text: string; draft?: true };
