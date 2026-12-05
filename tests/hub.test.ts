@@ -85,12 +85,15 @@ describe("Part 2, the hub", () => {
     // At the Fixer: three questions and the work row.
     said.length = 0;
     toFixer();
-    expect(r.storyView().hub!.ask).toEqual({ text: "Ask the Fixer", choices: ["I need to get back up to my island in the sky as soon as possible. Do you know a way up?", "Have others fallen out of the sky?", "Who is she?", "What is this city?", "I'm ready."], no: "Not now" });
+    // The way up is always asked first; the Fixer's answer to it is a draft.
+    expect(said.map((l) => [l.who, l.text.slice(0, 24), !!l.draft])).toEqual([["Rook", "I need to get back up to", false], ["The Fixer", "The only one I know of i", true]]);
+    said.length = 0;
+    expect(r.storyView().hub!.ask).toEqual({ text: "Ask the Fixer", choices: ["Is there another way besides the lift? Is this the only one?", "Have others fallen out of the sky?", "Who is she?", "What is this city?", "I'm ready."], no: "Not now" });
     pick("Have others fallen out of the sky?");
     expect(r.state.held).toBe(true);
     run(() => r.state.listOpen);
     expect(said.map((l) => [l.who, l.text, !!l.draft])).toEqual([["Rook", "Have others fallen out of the sky?", false], ["The Fixer", "There have been several over the years, though most of them don't make the drop, I'm afraid.", false]]);
-    expect(r.storyView().hub!.ask!.choices).toEqual(["I need to get back up to my island in the sky as soon as possible. Do you know a way up?", "Were any of them children?", "Who is she?", "What is this city?", "I'm ready."]);
+    expect(r.storyView().hub!.ask!.choices).toEqual(["Is there another way besides the lift? Is this the only one?", "Were any of them children?", "Who is she?", "What is this city?", "I'm ready."]);
     // The page says the box is empty: the list comes back without the long wait.
     pick("Who is she?");
     r.onTick(), r.onTick();
@@ -106,18 +109,18 @@ describe("Part 2, the hub", () => {
     pick("I'm ready.");
     run(() => r.state.done);
     expect(r.storyView().hub!.done).toBe(true);
-    expect(r.state.asked).toEqual(["fell", "her"]);
+    expect(r.state.asked).toEqual(["way", "fell", "her"]);
   });
 
   it("the second visit: the gate exchange is asked before the list; unasked rows carried; \"Is there more work?\" and the bargain start the job", () => {
-    const { r, said, run, toFixer, pick, send } = open(2, { asked: ["fell", "her"], gate: true, sign: true });
+    const { r, said, run, toFixer, pick, send } = open(2, { asked: ["way", "fell", "her"], gate: true, sign: true });
     expect(r.storyView().hub!.held).toBeUndefined();
     expect(r.state.gone).toEqual([]);
     send({ t: "act", action: { kind: "walk", to: r.state.game.players.find((p) => p.id === r.state.ids.fixer)!.pos } });
     run(() => said.length > 0);
     run(() => r.state.listOpen);
     expect(said.map((l) => l.text)).toEqual(HUB_OPENER[2]!.map((l) => l.text));
-    expect(r.storyView().hub!.ask!.choices).toEqual(["I need to get back up to my island in the sky as soon as possible. Do you know a way up?", "Were any of them children?", "The crew said she did something to another group.", "What is this city?", "What is the order?", "What are the offspring?", "Is there more work?"]);
+    expect(r.storyView().hub!.ask!.choices).toEqual(["Is there another way besides the lift? Is this the only one?", "Were any of them children?", "The crew said she did something to another group.", "What is this city?", "What is the order?", "What are the offspring?", "Is there more work?"]);
     pick("What are the offspring?");
     run(() => r.state.listOpen);
     // He found the sign: no row for the shadows.

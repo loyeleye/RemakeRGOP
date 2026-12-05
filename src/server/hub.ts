@@ -5,7 +5,7 @@
 
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { Game, type Guild } from "../engine/game.js";
-import { HUB, HUB_OPENER, HUB_SCENE, HUB_WORK, hubList, hubTile, type HubLine, type Visit, type XY } from "../engine/hub.js";
+import { HUB, HUB_OPENER, HUB_QS, HUB_SCENE, HUB_WORK, hubList, hubTile, type HubLine, type Visit, type XY } from "../engine/hub.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction } from "./granny.js";
@@ -274,6 +274,9 @@ export class HubRoom {
     if (near > HUB.reach || this.dismissed) return;
     this.going = false;
     this.facing.set(ROOK_ID, FIXER_ID);
+    // A row that is always asked first (the way up, on the first night).
+    const first = HUB_QS.find((q) => q.opens && q.visit === this.visit && !this.asked.includes(q.id));
+    if (first && !this.opened) return (this.opened = true), this.asked.push(first.id), this.play([this.say({ who: "Rook", text: first.ask }, ...first.answer)], () => {});
     const opener = HUB_OPENER[this.visit];
     if (opener && !this.opened) return (this.opened = true), this.play([this.say(...opener)], () => {});
     this.listOpen = true;
