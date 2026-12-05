@@ -780,4 +780,4 @@ Asked the gameplay thread for its view.
    plainly; unlocks are saved in the browser, so a purchase lives on one device; coin is earned in play only
    and never sold for money.
 4. The charts idea fits, and it would also show the shop shut in Part 2.
-Put to Ladi at 11:54 PM. Nothing ruled.
+Put to Ladi at 11:53 PM. Nothing ruled.
