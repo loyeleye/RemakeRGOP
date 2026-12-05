@@ -1022,3 +1022,15 @@ a half turn. Camp 2's "one step nearer the fire" is measured from a seat like th
 - 11:24 AM, maps thread: done. The board has the new camp 1 seats (its commit 1863564); the build thread has
   the seats, facings and the camp 2 note; the cutscene thread has the right-shoulder glance and what is behind
   each of them.
+
+## 5 Dec 2026, 11:24 to 11:30 AM: acting notes for runs 2 to 4 [D, asked for by Ladi]
+Ladi (gameplay thread, 11:18 AM, quoted in its list): "Let's revoice the emotional voice lines of the Crew /
+Solenne / Fen / Rook between Runs 2 - 4 and right after Run 4 in Gemini". And 11:23 AM [L]: "Ask the story
+thread for the emotion required from those lines. I expect the the \"You want something bright?\" to be more
+panicked and with false bravado."
+Written: `voice-direction-runs2-4.md` (here and in `/mnt/project-files/story/`), one direction per line in
+story order: the feeling, how loud, how fast, what is under it. All my draft except Ladi's note on Outrider's
+line. It also sets out where panic is right (the crew once their blows fail, played as grown men losing their
+sentences; Rook and Solenne never) against an older standing note in the voice log ("grown-up and never
+panicky" for the adults), and says Solenne's voice stays cold and exact where the gameplay list said menace.
+Gameplay told at 11:29 AM. Ladi has not read the file.
