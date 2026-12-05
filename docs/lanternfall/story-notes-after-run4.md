@@ -1034,3 +1034,22 @@ line. It also sets out where panic is right (the crew once their blows fail, pla
 sentences; Rook and Solenne never) against an older standing note in the voice log ("grown-up and never
 panicky" for the adults), and says Solenne's voice stays cold and exact where the gameplay list said menace.
 Gameplay told at 11:29 AM. Ladi has not read the file.
+
+## 5 Dec 2026, 11:26 AM: my read of Home 4 v9 [mine, asked for by Ladi]
+Ladi (cutscene thread): "Home 4: What's your read on this? Do the 3 of Rook, Fixer and Solenne look
+appropriately distanced? Can you send this to the Story thread and get their opinion on this?"
+Seen: `arrival-home/homecoming-4-fen-points-v9.png`. Fen and his kneeling mother in the foreground from
+behind, Fen pointing up the street; the three far off by the houses in a row (Rook, the Fixer, Solenne with
+arms folded and hood down); a wreck's underside overhead.
+My answer, sent to the cutscene thread and in short to Ladi at 11:29 AM:
+- From each other: a row with similar gaps reads as a line-up. Make it a triangle by role. Rook alone with
+  empty street round him and Fen's finger aimed straight at him. The Fixer nearest the door (the mother called
+  him; he has just greeted them there). Solenne apart and a step ahead on the far side, side-on, eyes on the
+  Fixer or on nothing, since she is waiting to be paid; eyes on Rook can read as concern, which she never
+  shows.
+- From Fen and his mother: too far (eight doors up, about a sixteenth of the picture's height). The mother is
+  about to thank them and the coin changes hands; bring them to the second or third door. It also disagrees
+  with Home 5, where they stand close enough to frame her doorway.
+- Her hood is down here and up in Home 5.
+Ladi's own instruction for this still (reported by the cutscene thread): Solenne stands apart and ahead,
+"since hanging back behind Rook isn't like her".
