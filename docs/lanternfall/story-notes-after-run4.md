@@ -1104,3 +1104,20 @@ recommendation of 11:33 AM that Ladi's own line becomes the only save line. So:
   throw. The build's interim is now the ruling.
 Updated: `voice-direction-runs2-4.md` (the two HOLD rows are out, noted under "Not in this file") and
 `part2-demo-voice-list.md`.
+
+## 5 Dec 2026, 11:41 AM: camp 1 as a three-panel strip of eyes, fist, eyes [Ladi's idea, asked as a question]
+Ladi (cutscene thread): "Camp 1c did not render right. It just moved the fire next to her rather than moving
+her eyes. Also, I think a comic strip would be more appropriate for these three scenes with a closeup of
+Solenne's eyes. 1a would be glancing in one direction with some intent / focus. 1c would be the same eye
+closeup more relaxed and disinterested looking in another direction. What do you and the story thread think
+of this?"
+My answer to the cutscene thread, 11:44 AM [mine]: yes, and it is better than my third picture (her face
+turning to the fire softens her; the same eyes with the interest gone keeps her closed). Panel 1 carries "she
+knows how that line ends"; panel 3 is her deciding to say nothing; only the player sees both. To protect:
+(1) panel 1 looks at Rook and panel 2 is what she saw, his fist closing on her shard, his head down, he never
+knows she looked; (2) "relaxed and disinterested" is the focus leaving, not a smile, an eye-roll or contempt;
+(3) panel 3 looks back to the dark, her watch, with the light helping (fire in the near eye in 1, hood shadow
+in 3), made as an edit of panel 1; (4) "..." on panel 1 only. Cumulative full screens agreed; suggested three
+stacked wide bands.
+OPEN, Ladi's: I suggested dropping her turn to the fire on the map at camp 1, so that her step nearer the fire
+at camp 2 is the first time she gives it anything. Passed on through the cutscene thread; not ruled.
