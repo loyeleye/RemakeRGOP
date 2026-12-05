@@ -1,6 +1,6 @@
 # Part 2, run 2 to "After the fight": acting notes for the voice takes
 
-Story thread, 5 Dec 2026, 11:30 AM. Solenne's fight rows redirected at 2:00 PM after Ladi heard the first takes. Asked for by Ladi through the gameplay thread: "Ask the story thread for the
+Story thread, 5 Dec 2026, 11:30 AM. Solenne's fight rows redirected at 2:00 PM after Ladi heard the first takes, and split into ten calm and four urgent at 2:44 PM. Asked for by Ladi through the gameplay thread: "Ask the story thread for the
 emotion required from those lines. I expect the the \"You want something bright?\" to be more panicked and with
 false bravado."
 
@@ -26,8 +26,8 @@ false bravado."
 3. It lands: awe first, then work, then the blows doing nothing. Fear comes in through the crew one voice at
    a time. Outrider holds out longest.
 4. The dark: Outrider breaks. This is the only time in the game he raises his voice.
-5. She arrives and says nothing. Then the fight is hers: her orders are cold, fast and barked [Ladi, 5 Dec],
-   and nothing else is heard over them. The crew went fast because they were frightened. She goes fast
+5. She arrives and says nothing. Then the fight is hers: her orders are cold, quick and firm, and four of
+   them are urgent [Ladi, 5 Dec]; nothing else is heard over them. The crew went fast because they were frightened. She goes fast
    because there is no time, and she is the only voice in the yard that is in charge of anything.
 6. After the fight it is quiet. Two people, one on the ground. The smallest voices in the stretch.
 
@@ -48,8 +48,8 @@ the rest, this is my read, for Ladi to overrule:
 Rules that hold for every take:
 - The crew are fools, not slavers and not villains [Ladi]. Their fear is real and a little pathetic. Nobody
   sneers, nobody gloats.
-- Solenne never screams, never pleads, never softens and is never cruel. In the fight she barks orders and
-  means to be obeyed at once (see "Reading Solenne's fight rows"). Nothing she does in
+- Solenne never screams, never pleads, never softens and is never cruel. In the fight she gives orders that are
+  meant to be obeyed at once, and only four of them are urgent (see "Reading Solenne's fight rows"). Nothing she does in
   this fight sounds like effort [Ladi, 5 Dec: "Solenne's saves shouldn't reveal that she has limits"]: her
   breath is even, she is never winded or strained, and nothing she says is about what a thing takes out of
   her. When she will not do something again, that is her choice.
@@ -90,23 +90,23 @@ Rook (thought) | "It still has not looked at me. The boy is behind her." | The m
 
 ## Between runs 3 and 4: the shard
 
-Solenne | "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you." | Fast and exact, thrown at him across a fight. She has seconds to tell a stranger how a weapon works, and the boy dies if he gets it wrong. Projected to cross the yard, quick, every consonant landing, no gap between the sentences. Weight on "opens" and on "straight to you". Cold: these are facts, not a warning for his sake.
-Solenne | "Keep it covered until you are behind it." | An order, barked. Quicker than the line before it, weight on "covered". She has no reason to trust him with it, and that shows only in how little she says.
-Solenne | "Run with that and I'll know where you are." | The same speed and the same force as the two before it. A threat said in passing by someone with no time to make it twice. Do not slow down for it and do not drop the voice to enjoy it: it lands because she does not dwell on it.
+Solenne | "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you." | [CALM take] Quick, firm and exact. She is telling a stranger how a tool works, once. Clear enough to cross the yard, brisk, no gap between the sentences. Cold: facts, not a warning for his sake. Not barked.
+Solenne | "Keep it covered until you are behind it." | [CALM take] A plain instruction, brisk and firm. She has no reason to trust him with it, and that shows only in how little she says.
+Solenne | "Run with that and I'll know where you are." | [CALM take] The same even voice as the two before it, and that is what makes it land. A threat said in passing. No relish, no drop in the voice, no slowing down.
 
 ## Run 4, the first kill
 
-Solenne | "Get behind it and uncover the shard, Salvage." | Barked across the yard, to be obeyed now. Loud, fast, hard on "behind" and "uncover". "Salvage" is thrown away at the end, not spat: it is simply what he is to her.
-Solenne | "Strike its back." | Three words, snapped. Loud and immediate, weight on "Strike". He waited, and there is no time for him to wait.
-Solenne | "Pull its light out and bank it." | Barked, fast, one phrase, weight on "Pull". It should sound as if the next order is already on its way.
-Solenne | "Cover the shard. I am letting go." | Two fast sentences. "Cover the shard" is the order and it is urgent. "I am letting go" is a warning with a deadline in it, since the thing will be loose in a second, and it is said as a decision: no strain, no apology. She is choosing to stop holding it, not failing to.
-Solenne | "With that uncovered you are the brightest thing it can see." | A snapped correction of a mistake that will kill him, and then the boy. Fast and pointed, weight on "brightest". Impatient, not angry and not frightened for him.
-Solenne | "Draw it off the brazier with the shard, and hide it before it reaches you." | Barked, fast, one unbroken phrase. Weight on "Draw" and on "hide". Urgent: the brazier is the whole fight and the thing is on it.
-Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | Her longest line, and she has the least time for it. Rattled off very fast, in whole sentences, every word clear. The first sentence is a report and the second is two orders, with weight on "Pull" and on "cover". No breath heard between them.
-Solenne | "It cannot see you. Go round it and strike its back." | Fast and clipped, no gap between the sentences. This is an opening that will not last: "Go" is hit hard.
-Solenne | "Tear the light out of it while the wound holds." | Barked, hard on "Tear". Fast. The deadline is in the words, because the wound is closing, and it should be in the voice too.
-Solenne | "Pull what falls to the fire before it eats it again." | Loud and fast, one unbroken phrase, weight on "Pull" and on "before". An order with a clock on it.
-Solenne | "Its eye is on you. Move, or cover the shard." | The sharpest line she has. A real bark, the fastest of all, and "Move" is as near a shout as she comes. This is the second before he is caught.
+Solenne | "Get behind it and uncover the shard, Salvage." | [CALM take] Her first order. Firm and brisk, said to be obeyed, not shouted: she is holding the thing and the hold waits for him. "Salvage" is thrown away at the end, not spat.
+Solenne | "Strike its back." | [CALM take] Three words, firm, brisk. An instruction, not a rebuke.
+Solenne | "Pull its light out and bank it." | [CALM take] Firm and brisk, one phrase. A job being called.
+Solenne | "Cover the shard. I am letting go." | [URGENT take] The first line with a clock on it: the thing will be loose in a second. Fast and firm, her pitch held steady. "Cover the shard" is the order. "I am letting go" is a decision announced once: no strain, no apology. She is choosing to stop holding it, not failing to.
+Solenne | "With that uncovered you are the brightest thing it can see." | [CALM take] A cold, pointed correction of a mistake. Quick and even, weight on "brightest". Not bored and not annoyed: she is stating what he has done.
+Solenne | "Draw it off the brazier with the shard, and hide it before it reaches you." | [CALM take] Brisk and firm, one unbroken phrase, weight on "Draw" and on "hide". Borderline: if it sounds sleepy in play, it moves up to urgent.
+Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | [URGENT take] Her longest line with the least time for it, because it is walking at him as she speaks. Said fast and clear in whole sentences, pitch steady: a report, then two orders, weight on "Pull" and on "cover". No breath heard between them.
+Solenne | "It cannot see you. Go round it and strike its back." | [CALM take] Quick and firm, no gap between the sentences. Information, then an order. The opening is real but she is not alarmed by it.
+Solenne | "Tear the light out of it while the wound holds." | [URGENT take] A firm, fast order with a deadline in it, weight on "Tear". The wound is closing, and that is heard as speed, not as temper.
+Solenne | "Pull what falls to the fire before it eats it again." | [CALM take] Brisk and firm, one unbroken phrase, weight on "Pull". Borderline: if it sounds sleepy in play, it moves up to urgent.
+Solenne | "Its eye is on you. Move, or cover the shard." | [URGENT take] The one line in the fight that bites. Her fastest and sharpest, and "Move" is as near a shout as she comes. This is the second before he is caught. Even here she is commanding, not frightened and not cross.
 Solenne | "I saved you once. There won't be a next time." | Cold and final. Her breath is even: she is not winded, and breaking the thing off him cost her nothing. Said at the pace of the fight, with a short hard stop between the sentences, because the thing is only dazed for a moment. It is the one thing she says in the fight that is not an order, and the coldest. She is not angry and not tired. She is telling him the terms, and the terms are her choice.
 
 ## After the fight
@@ -130,22 +130,37 @@ at risk... she's basically barking orders... the consequences are pretty substan
 she should also be poignant, punctual, and a little quick speaking. Very assertive in how she's speaking."
 (Dictated; the bracketed words are my reading, and I read "poignant, punctual" as pointed and crisp.)
 
-For every shard line and every run 4 order:
-- Fast. She has a lot to say and seconds to say it in. No gaps between her sentences, no pauses for effect.
-- Barked and projected. These are orders to a stranger who must act this second, called across a yard. Loud
-  enough to cut through a fight. Hit the verb.
-- Cold. No warmth, no worry for him, no relish.
-- Pointed and crisp. Whole sentences, every consonant landing, nothing slurred by the speed.
-- The stakes are heard as speed and force. If he is slow, the boy dies, and then everyone.
+THE SPLIT [Ladi, 5 Dec, 2:43 PM: "Yes switch. I'll listen to them in game"; agreed to try, not locked].
+The first redirected takes had every line barked, and together they sounded bratty. That was my wording:
+I put "barked", "snapped" and "impatient" on all fourteen rows. One level of annoyance on every line reads as
+a tantrum, and she is never petty [Ladi]. So the rows now sit on two levels, marked on each row:
+- [CALM take], ten lines: quick, firm, cold, even. An order she expects to be obeyed. Not loud, not annoyed.
+  These use the calmer takes. Her first hold waits for him, so nothing is on a clock in these lines.
+- [URGENT take], four lines: fast and firm, because something is about to happen to him. These use the Gemini
+  takes: "Cover the shard. I am letting go.", "It is still open, and it is coming for the shard...", "Tear the
+  light out of it while the wound holds." and "Its eye is on you. Move, or cover the shard." Only the last one
+  should really bite.
+- The save line is neither: cold and final.
+The four Gemini takes in the build were made from my hotter 2:00 PM wording. If any of them still sounds bratty
+in play, retake it from the row as it reads now.
 
-What must NOT be in the take:
-- Calm, level, unhurried or bored. That was my old direction and it is wrong for these lines.
-- Fear: no tremor, no pitch climbing, no pleading. The urgency is a commander's, not a frightened woman's.
+On every row, calm or urgent:
+- Cold. No warmth, no worry for him, no relish.
+- Pointed and crisp. Whole sentences, every consonant landing.
+- Her pitch stays steady. Urgency is speed and firmness, never a rising voice.
+
+What must NOT be in any take:
+- Bored or drawling (my first direction), or cross, snapping and impatient (my second).
+- Fear: no tremor, no pitch climbing, no pleading.
 - Effort: she is never out of breath, strained or winded [Ladi: "Solenne's saves shouldn't reveal that she has
-  limits"]. Fast is not breathless. If a take sounds as if she is working hard, it is wrong.
-- Anger at him. She is impatient with a slow tool, and she does not lose her temper until Part 3.
+  limits"]. Fast is not breathless.
+- Anger at him. She does not lose her temper until Part 3.
 
 ## Old and new direction for Solenne's fight lines (for Ladi to check before new takes)
+"Old" is my first direction (11:30 AM) and "New" is my second (2:00 PM), which Ladi checked before the retakes.
+After the bratty takes, the rows above replace both for the ten [CALM take] lines. The table is kept as the
+record of what was tried.
+
 Line | Old | New
 --- | --- | ---
 "That is a piece of my light..." | Flat, level, even pace, no stress on any word | Fast and exact, projected, no gap between sentences, weight on "opens" and "straight to you"

@@ -1218,3 +1218,13 @@ bratty alone, rewrite their rows as fast and firm with steady pitch, without "im
 hot as they stand.
 LESSON: a direction for a sequence is not the same direction on every line. Give a stretch of orders a ladder,
 and keep the top rung for one line.
+
+## 5 Dec 2026, 2:43 PM: Ladi takes the split, to hear in game [L, agreed to try, not locked]
+Ladi (project chat): "Yes switch. I'll listen to them in game". Ten calm lines and four urgent, as listed in
+the entry above; the build thread is wiring it. `voice-direction-runs2-4.md` now marks each of her fourteen
+fight rows [CALM take] or [URGENT take] and gives the calm rows a new direction (quick, firm, cold, even).
+The four urgent rows are cooled in wording too (fast and firm, pitch steady, no "impatient" or "snapped"); the
+Gemini takes in the build were made from the hotter 2:00 PM wording, so a retake from the new rows is the
+fallback if any still sounds bratty. The bible's line on her fight delivery is corrected to match.
+Still to hear from Ladi after playing: whether the two voice tools sound like one woman, and whether "Draw it
+off the brazier..." and "Pull what falls to the fire..." are too sleepy as calm lines.
