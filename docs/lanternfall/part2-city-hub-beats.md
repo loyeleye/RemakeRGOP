@@ -311,6 +311,32 @@ My answer (11:45 PM) [D]:
 - "The children we search for" tells the player this is regular work for the two of them, and "don't make it
   back" sits well beside what the Fixer later says of fallen children.
 
+**THE ARRIVAL, SCENE OF RECORD (4 Dec, 11:44 PM).** Ladi: "Yes that order works for me", in answer to my
+"Does that order work for you?" about splitting the introduction round Rook's question. This replaces the
+record of 9:05 AM above.
+1. ??? (the Fixer): "Ah, so you made it out." [L]
+2. Fen's mother: "Fen!" He runs to her; she holds him tight. [L] (Stills, Ladi's go: the hug; Rook's face
+   watching; and, as Ladi's "maybe", his fist at the empty hook on his hip.)
+3. Fen's mother: "You're bleeding..." [L]
+4. Fen: "That's his blood, mom." He points at Rook. [L] (Still.)
+5. Rook (thought): "It must have been from the offspring the other day..." [L]
+6. Fen's mother, letting go: "Go inside and wash." To the three: "I can't thank you all enough for bringing him
+   back." She goes in. [A] (Still: her looking at the three.)
+7. He hands Solenne a bag of coin. She heads for the hub without a word. [L]
+8. ???: "Ah, I must thank you for your help on this job. Usually jobs that far out, the children we search for
+   don't make it back..." [L, word for word]
+9. Rook: "You paid her for Fen?" [A]
+10. ???: "Not quite. He was a missing child whom his mother asked to find. The neighborhood kids went scavenging
+    in the outskirts and ran into some trouble apparently. They came back without Fen. So his mother called me -
+    and I called Solenne." [L, word for word]
+11. He goes on: "...I should say, people around here call me the Fixer. It's a pleasure to make your
+    acquaintance. Let's not talk out here though. Follow me." [L, word for word] His tag reads "The Fixer" from
+    the end of this line on. He does not ask Rook's name and Rook does not give it.
+At the hub, first night: he pays Rook coin for his part in the job [L]; no line is written for it. My order for
+that night [D, in the same message Ladi answered, not singled out]: he pays Rook; she holds out her hand for
+her light; he asks for one more night; "I'll be back later."; she leaves; he offers the job at the gate.
+The "first coin since the drop" beat moves here from after run 7.
+
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
 Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
 elsewhere. She can find Rook anytime she wants so waiting for him to give back her light is not something she
