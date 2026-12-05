@@ -722,4 +722,7 @@ Ladi and two threads she had no look; corrected with Ladi.
 Rook with gold for his part in the job. Asked for holes and whether it sounds like him. My answer: it does;
 split the line at its own break around Rook's "You paid her for Fen?" so "Let's not talk out here" follows the
 long answer; the reward moves "first coin since the drop" to the first night, before her hand goes out.
+**11:42 PM, Ladi: "Yes, add Rooks face as a still"** [L, a go for the fourth still]. Passed to the cutscene
+thread: Rook watching the hug, held in, between the hug and "You're bleeding...". Ladi also edited "gold" to
+"coin" in the reward.
 
