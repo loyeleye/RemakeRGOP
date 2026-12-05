@@ -736,3 +736,24 @@ beats with the Fixer's introduction split round Rook's question; his tag changes
 first-night order at the hub (he pays Rook before her hand goes out) was in the same message and is treated as
 draft. Sent to the build thread.
 
+## 4 Dec, 11:48 PM: what coin is for [L idea, "maybe"; nothing ruled]
+Ladi: "Can't really think of a reason for coin. Maybe we can have coin a requirement to complete some main quest
+in Arc 2? You can collect coin from optional quests and from Fixer jobs but there's something you need to buy at
+a certain point and you need a certain amount of coin at that point to buy it."
+My answer (11:52 PM) [D]:
+- The hole: a price the player can fall short of makes the optional quests compulsory, which breaks Ladi's own
+  rule of an hour earlier (optional things must not drive the main line). A price the main jobs always cover is
+  never a real check, so coin means nothing again.
+- The way through: the Fixer's jobs on the main line always pay enough for the thing the story needs. Coin
+  from optional quests is surplus, and the surplus buys something the story does not need and the player may
+  care about: a better version, a second thing, or something for someone else.
+- It suits the game. Its best beats are about price ("How much?", she always charges, the order paying for
+  news of him), and its kindest is the one thing coin could not buy (Zohra: "Keep it shut on my street and
+  we're even."). Part 2 already teaches that: the first time Rook offers to pay, he is refused.
+- What he buys must matter. A candidate, not checked against Arc 2's current shape: how Lumi's lantern comes
+  back to him has been open since 28 Nov, and a father paying to get his daughter's lantern back would give
+  three nights of the Fixer's coin a meaning. Against: the bible has the order holding the lantern (Hush hands
+  it straight over, 1 Dec), so who sells it is unsolved.
+- Needs the gameplay thread before anything is built: a coin count, what each job pays, where it shows. Not
+  asked yet; this is an idea.
+
