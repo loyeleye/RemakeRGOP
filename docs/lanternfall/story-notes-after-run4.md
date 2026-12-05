@@ -781,3 +781,10 @@ Asked the gameplay thread for its view.
    and never sold for money.
 4. The charts idea fits, and it would also show the shop shut in Part 2.
 Put to Ladi at 11:53 PM. Nothing ruled.
+**11:55 PM, the build thread:** the new arrival and the hub visits are built (its commit f94afa3, preview 244;
+jump with `?part2=c1m`, `h1` to `h4`). Arrival beats 8 to 11 as the scene of record, tag "???" until the end of
+line 11. First night and last night marked draft, with bracketed stand-in lines for her hand and the bell. The
+lists carry every line of `part2-fixer-questions.md`, unmarked, in the bottom box. Not built: the upstairs
+lounge and the arena, so nobody but the Fixer is in the room on visits 2 and 3. Nothing voiced. The build
+thread took my sentence about Solenne looking at the lantern out of the run 8 card. Asked whether the run 7
+card's "coin into his palm" should change: told them the pay stays and only any "first" wording goes.
