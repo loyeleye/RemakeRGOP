@@ -64,9 +64,13 @@
    -0.5,
    -1
   ],
-  "solenneChair": [
-   1.5,
-   -1.4
+  "solenneBack": [
+   0.5,
+   -1
+  ],
+  "rookStove": [
+   -1,
+   -5.5
   ],
   "backWindow": [
    4.5,
@@ -126,12 +130,13 @@
   ]
  },
  "notes": [
-  "Her spot is fixed: just inside the street window, by the door jamb, on every visit. Visits 1 and 2 and the last: she stands there. Visit 3 (Ladi, 4 Dec: \"she just sits at the hub impatiently\"): she sits on a single chair at that same spot, turned to face the room and his counter. The chair (solenneChair) is a prop, there only on visit 3; the tile stays as it is.",
+  "Her spot is just inside the street window, by the door jamb. Working version (story, Ladi, 4 Dec): she is there only on the first night, says \"I'll be back later.\" and leaves by the street door. On visits 2 and 3 the spot stays empty, in view, with nothing put there. No chair.",
+  "The last night: at the bell the lounge comes down the stair and out of the street door by its west leaf. She comes in against them by the east leaf and stands just inside (solenneBack, beside her old spot). The Fixer is at his counter; Rook is by the stove (rookStove), clear of the stair.",
   "The lounge is upstairs (Ladi, 4 Dec: \"Is it possible to make it an upstairs\"): a stair along the front room's west wall, its foot by the street door. Going up cuts to the upstairs board (upstairs.json), as the street door cuts into the hub. Warm light shows down the stairwell when the lounge is lit. At the curfew bell everyone comes down the stair and files past her to the street door.",
   "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
   "The high back window is in the north wall, above and behind his counter: whenever Rook talks to the Fixer, the lit column shows in the glass over his shoulder. Her street window stays south, by the door jamb.",
-  "Her spot reads from both sides: facing the street, or with her back to the window facing the room (seated on visit 3). Nobody's standing place is within two tiles of it.",
+  "Her spot reads from both sides: facing the street, or with her back to the window facing the room. Nobody's standing place is within two tiles of it.",
   "The street door is two leaves wide, so the room can empty through it at the curfew bell.",
-  "Props by visit: the meeting room's chairs pushed in and both stoves cold on the first; chairs out and the stoves lit after run 7; cups on the tables when the room is full after run 9. The arena gate stays shut until it is built."
+  "Props by visit: both stoves cold and the lounge's chairs pushed in on the first; the stoves lit and chairs out after run 7; cups on the tables when the lounge is full after run 9. The arena gate stays shut until it is built."
  ]
 }

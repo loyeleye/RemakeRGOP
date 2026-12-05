@@ -34,17 +34,18 @@ HUB = {
   'legend': {'.': 'the room\'s floor (boards)', ',': 'the yard (packed earth)', '#': 'wall', 'E': 'the street door', 'w': 'the street window (her spot is just inside it)', 'C': 'his counter', 'S': 'the stove', 'T': 'the trestle table',
              'b': 'a bench by the street door', 'B': 'the back door to the yard', '^': 'the stair up to the lounge (going up cuts to the upstairs board)', 'h': 'a chair', 'u': 'a couch', 't': 'a low table',  'v': "the high back window, above and behind his counter (the lift's column in it, over the order's wall)", 'k': "the cart (run 7's)", 'c': 'crates', 'J': 'the jobs board', 'G': 'the gate to the dark field', 'D': 'a spare door, shut for now', 'l': "the yard's lamp", '_': "the Fixer's street (the city board)", ' ': 'not on the board'},
   'rows': H.rows(), 'frame': {'x0': H.x0, 'x1': H.x1, 'y0': H.y0, 'y1': H.y1},
-  'spots': {'enter': [-0.5, -1], 'solenneChair': [1.5, -1.4], 'backWindow': [4.5, -11], 'solenne': [1.5, -1], 'fixer': [4.5, -8], 'rookAtCounter': [4.5, -7],
+  'spots': {'enter': [-0.5, -1], 'solenneBack': [0.5, -1], 'rookStove': [-1, -5.5], 'backWindow': [4.5, -11], 'solenne': [1.5, -1], 'fixer': [4.5, -8], 'rookAtCounter': [4.5, -7],
             'stand': [[-1, -3], [10, -3], [7, -3]],
             'stairFoot': [-2.5, -1], 'stairUp': [-2.5, -4],
             'jobsBoard': [-3, -16.5], 'arenaGate': [5.5, -22], 'spareDoors': [[12, -19], [12, -14]]},
-  'notes': ["Her spot is fixed: just inside the street window, by the door jamb, on every visit. Visits 1 and 2 and the last: she stands there. Visit 3 (Ladi, 4 Dec: \"she just sits at the hub impatiently\"): she sits on a single chair at that same spot, turned to face the room and his counter. The chair (solenneChair) is a prop, there only on visit 3; the tile stays as it is.",
+  'notes': ["Her spot is just inside the street window, by the door jamb. Working version (story, Ladi, 4 Dec): she is there only on the first night, says \"I'll be back later.\" and leaves by the street door. On visits 2 and 3 the spot stays empty, in view, with nothing put there. No chair.",
+            "The last night: at the bell the lounge comes down the stair and out of the street door by its west leaf. She comes in against them by the east leaf and stands just inside (solenneBack, beside her old spot). The Fixer is at his counter; Rook is by the stove (rookStove), clear of the stair.",
             "The lounge is upstairs (Ladi, 4 Dec: \"Is it possible to make it an upstairs\"): a stair along the front room's west wall, its foot by the street door. Going up cuts to the upstairs board (upstairs.json), as the street door cuts into the hub. Warm light shows down the stairwell when the lounge is lit. At the curfew bell everyone comes down the stair and files past her to the street door.",
             "The back door leads to the yard: run 7's cart and crates, the jobs board on its west wall, the gate to the dark field in its north wall, and two spare doors on its east wall for later things.",
             "The high back window is in the north wall, above and behind his counter: whenever Rook talks to the Fixer, the lit column shows in the glass over his shoulder. Her street window stays south, by the door jamb.",
-            "Her spot reads from both sides: facing the street, or with her back to the window facing the room (seated on visit 3). Nobody's standing place is within two tiles of it.",
+            "Her spot reads from both sides: facing the street, or with her back to the window facing the room. Nobody's standing place is within two tiles of it.",
             "The street door is two leaves wide, so the room can empty through it at the curfew bell.",
-            "Props by visit: the meeting room's chairs pushed in and both stoves cold on the first; chairs out and the stoves lit after run 7; cups on the tables when the room is full after run 9. The arena gate stays shut until it is built."]}
+            "Props by visit: both stoves cold and the lounge's chairs pushed in on the first; the stoves lit and chairs out after run 7; cups on the tables when the lounge is full after run 9. The arena gate stays shut until it is built."]}
 json.dump(HUB, open('hub.json', 'w'), indent=1)
 g = rows_get(HUB['rows'], H.x0, H.y0)
 reach = flood(g, (0, -1), lambda c: c in WALK)
@@ -146,10 +147,10 @@ def plan(B, T, title, marks, notes, fname, side=460, shade=None):
 OR, BL, RD, GR, PU, GY, DK = (214, 110, 30), (40, 100, 200), (200, 40, 60), (40, 140, 70), (140, 60, 170), (80, 80, 80), (20, 20, 30)
 S = HUB['spots']
 plan(HUB, 26, 'The hub: the Fixer\'s room and yard (draft)', [
-    ([S['enter']], BL, 'in from the street door (the city board\'s Fixer\'s door)'), ([S['solenne']], PU, 'her spot, fixed: just inside the street window; she stands there, and on visit 3 sits on a single chair there facing the room'),
+    ([S['enter']], BL, 'in from the street door (the city board\'s Fixer\'s door)'), ([S['solenne']], PU, 'her spot just inside the street window: first night only, then empty'), ([S['solenneBack']], PU, 'the last night: she comes in against the crowd and stands here'), ([S['rookStove']], OR, 'Rook by the stove, the last night'),
     ([S['fixer']], OR, 'the Fixer, behind his counter'), ([S['stairFoot']], GR, 'the stair up to the lounge; its foot by the street door'), (S['stand'], GY, 'a little standing room in the front room'),
     ([S['backWindow']], BL, "the high back window over his counter: the lit column over the order's wall"), ([S['jobsBoard']], GR, 'the jobs board'), ([S['arenaGate']], RD, 'the gate to the dark field'), (S['spareDoors'], GY, 'two spare doors, shut for now')],
-    [HUB['about']] + HUB['notes'], 'hub-plan-7.png')
+    [HUB['about']] + HUB['notes'], 'hub-plan-8.png')
 Su = UP['spots']
 plan(UP, 26, "The hub's upstairs: the lounge (draft)", [([Su['arrive']], BL, 'up the stair from the front room'), (Su['seats'], GR, 'seats for the new people: two couches and a table with ten chairs (16)'), (Su['lamps'], OR, 'two lamps'), ([Su['stove']], OR, 'the stove')], [UP['about']] + UP['notes'], 'hub-upstairs-plan-1.png')
 S = DF['spots']
