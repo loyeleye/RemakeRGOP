@@ -740,7 +740,7 @@ draft. Sent to the build thread.
 Ladi: "Can't really think of a reason for coin. Maybe we can have coin a requirement to complete some main quest
 in Arc 2? You can collect coin from optional quests and from Fixer jobs but there's something you need to buy at
 a certain point and you need a certain amount of coin at that point to buy it."
-My answer (11:52 PM) [D]:
+My answer (11:50 PM) [D]:
 - The hole: a price the player can fall short of makes the optional quests compulsory, which breaks Ladi's own
   rule of an hour earlier (optional things must not drive the main line). A price the main jobs always cover is
   never a real check, so coin means nothing again.
