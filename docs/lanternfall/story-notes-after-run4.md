@@ -948,3 +948,9 @@ thread at 10:35 AM with Ladi's message attached. I added, as information: where 
 bible, and the standing rules (no ElevenLabs audio as a reference elsewhere; the Spark cost rule; Ladi picks
 the audition). My reading, told to Ladi: spoken lines only, since taste item 20 says "Rook's thoughts are
 unvoiced bubbles."
+
+## 5 Dec 2026, 10:40 AM: Rook's thoughts are voiced [L]
+Ladi: "I want the thoughts voiced as well". My reading of the voicing request as spoken lines only is
+withdrawn. Taste item 20 and Rook's sheet in the bible now say his thoughts are bubbles and voiced. Gameplay
+thread told, with Ladi's message attached. To watch in later checks: a thought now takes time to hear, so long
+thoughts over fast play may need a look.
