@@ -10,6 +10,49 @@ them. Not answered: the three layout points in "For Ladi" item 4, which stand as
 blind read and one bible check (findings at the end). Take 1 is in the file's history. The Fixer's voice is
 Ladi's (see the note on his voice); Ladi may prefer to write him.
 
+## ADDED 5 Dec, 12:07 AM: Rook asks for the way up outright [L lines; placement and answers D]
+**Ladi, 5 Dec 12:07 AM [L]:** "Rook needs one of his question lines to the Fixer to be the most obvious thing he
+is probably thinking: \"I need to get back up to my island in the sky as soon as possible. Do you know a way
+up?\" \"Is there another way besides the lift? Is this the only one?\"" and, eight seconds later, "He might
+even ask about a sky skiff".
+**My miss.** Ladi's question 5 of 4 Dec ("Is there a way back up to the highgrounds? How do I get there?") was
+folded by me into the gate exchange on the second visit, so Rook never said the plain thing. Both lines go in
+word for word (taste item 28).
+
+**Placement [D], sent to Ladi 12:10 AM, not answered.** First visit, a chain:
+- Rook: "I need to get back up to my island in the sky as soon as possible. Do you know a way up?" [L]
+  - Fixer: "The only one I know of is the lift, and that's behind the order's wall, the same wall my crates
+    are going to tonight, so you'll see it for yourself. I should tell you though, it doesn't carry people like
+    you and me." [D, no blind read yet]
+  - Follow-up, Rook: "Is there another way besides the lift? Is this the only one?" [L]
+    - Fixer: "As far as anyone here knows, yes. There are people who've gone looking for another one over the
+      years, but I've never heard of anybody finding one." [D, no blind read yet]
+    - Follow-up: Rook asks about a sky skiff [L idea, no wording from Ladi]. No line and no answer drafted:
+      it waits on a world rule (below).
+- I suggested the first line is always asked at the top of the first visit, as the gate exchange opens the
+  second and "She said later" the third, because every job he takes hangs on this want; the two follow-ups stay
+  the player's choice [D]. This makes the children chain no longer the only chain two deep.
+- The gate exchange on the second visit stays and now follows from this.
+- What it mends: his reason for walking the crates to the gate is on screen before run 7 (the cold reader's
+  biggest hole of 4 Dec: his want drove nothing).
+
+**Holes I raised with Ladi.**
+1. The skiff. The Fixer is the Part 1 ferryman, who sailed Rook home on a flying ship (older folder:
+   `interview-notes.md`, 25 Nov, and "the fixer is the stranger with the shortcut in Part 1"). So Rook is asking
+   the one man below who has flown one. His answer cannot be a lie that Arc 4 exposes and cannot wink (bible:
+   "Never says: sarcasm, a sly aside, anything that winks"; "no beat that shows the steering"). I found no
+   ruling on why a skiff cannot make the trip or on how the Fixer reached the sky. The only rule is spine rule
+   1, "Light holds the sky up." My suggestion [D]: skiffs ride the islands' light, there is none of it below,
+   and he speaks only of what he has seen down here. Asked Ladi for the rule.
+2. Rook already asked Solenne on the road ("The lift. Do you know it?" / "I know where it is. I'm not taking
+   you to it." [A]), so he knows a lift exists. "Do you know a way up?" still holds because she told him
+   nothing. Left as written.
+3. Checked and fine: "my island in the sky" says where he is from, not how he fell and not Hesta's name, so
+   the guard (Part 3 beat 7 is first) holds.
+4. Overlap to trim when the lines are settled: the answer to "What is the order?" also says they hold the lift.
+Not yet done: blind read and bible check of the two [D] answers (lanternfall-lines steps); nothing sent to the
+build thread until Ladi answers the placement.
+
 ## What Ladi ruled (4 Dec, all quoted in `part2-city-hub-beats.md`)
 - The hub visits between the city jobs let the player ask the Fixer questions; he answers with lore [L, 9:10 PM].
 - The six questions [L]: others who fell; where Solenne is and who she is; what the city is; what offspring
