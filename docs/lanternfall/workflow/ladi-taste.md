@@ -46,8 +46,9 @@ the ruling wins.
 
 ## Format (what this game can show)
 19. Say what the player SEES and FEELS first, then the lines. If a still or a face carries it, no line.
-20. No narrator. Rook's thoughts are bubbles, and they are VOICED (5 Dec, 10:40 AM: "I want the thoughts voiced
-    as well"; this replaces "unvoiced bubbles"). Internal thoughts play better than reactions that need
+20. No narrator. Rook's thoughts are bubbles, and they are UNVOICED (5 Dec, 2:20 PM, after hearing takes:
+    "I think you were right... Let's keep rooks thoughts unvoiced. They seem weird voiced". Ladi had asked
+    for them voiced at 10:40 AM the same day, "I want the thoughts voiced as well", and reversed it). Internal thoughts play better than reactions that need
     detail the format can't show ("Him laughing would play out weird in this game's format", 30 Nov).
 21. Let the map drive the story; stills supplement what the map can't tell ("too many stills in sequence",
     30 Nov). No long runs of pictures.

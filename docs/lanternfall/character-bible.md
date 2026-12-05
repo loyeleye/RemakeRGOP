@@ -40,11 +40,11 @@ wins, then the story bible, and this file gets fixed.
 - The hook on his hip where Lumi's lantern hung: empty in Part 2 until Zohra's shuttered lantern (after run 8).
 
 **3. Voice and dialogue rules**
-- Sentences: short; one plain sentence where possible. Says little aloud; thoughts are bubbles, voiced [L, 5 Dec:
-  "I want the thoughts voiced as well"; before that they were unvoiced].
-  A voiced thought is said in his ordinary voice, never breathy, deep or suspenseful [L, 5 Dec, on "I lit that
-  fire for them.": "it should just be puzzled, like what's going on"; "more high pitched"].
-  That thought is now "Wait, I lit that fire for them." [L added "Wait,", 5 Dec].
+- Sentences: short; one plain sentence where possible. Says little aloud; thoughts are bubbles, UNVOICED [L, 5 Dec,
+  2:20 PM: "I think you were right... Let's keep rooks thoughts unvoiced. They seem weird voiced"; voiced was tried
+  that morning and reversed]. A thought has to read as its feeling on the page, since no actor will carry it:
+  "I lit that fire for them." was meant as plain puzzlement [L: "it should just be puzzled, like what's going
+  on"] and is now "Wait, I lit that fire for them." [L added "Wait,", 5 Dec].
 - Vocabulary: a working man's words: tools, rope, distance, time.
 - Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
 - Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
