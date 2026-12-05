@@ -18,12 +18,28 @@ and light.
 ## 2. Camp 1, after run 5 [A, "Your plan works"]
 Over the food Rook says the first three lines of the creed alone and leaves "No light goes out alone." unsaid.
 Solenne turns and looks at the fire for the first time, says nothing. The boy looks from one to the other.
+**CHANGED 5 Dec, 11:15 AM [L, Ladi in the build thread]:** "When Rook is reciting the Dawn creed in the campfire,
+on the last line, can you cut it off at \"What the dark asks for we give with open...\" That is him realizing
+that the implication was that the dark asks for Lumi. And his first time pushing back against the Dawn Creed.
+Can you also add a \"...\" from Solenne and maybe even a comic strip of her glancing over at Rook with him
+looking down? What does the story thread think about this?"
+So: he says lines one and two, starts the third and breaks off: "What the dark asks for, we give with open..."
+[L]. Solenne glances at him: "..." [L]. She then turns to the fire, and the boy looks from one to the other,
+as before. The fourth line is still unsaid.
+My answer, 11:19 AM [mine]: agreed, and it mends a hole in my version (he said the Offering's own line whole,
+three nights after the Offering). Suggested for the strip [D]: her eyes sliding to him under the hood, short
+and unreadable, she looks away first; then Rook looking down at his closed left fist with her shard's light at
+his fingers (the creed's gesture is the open hand). Fallback if testers miss that "the dark asks for" Lumi: one
+short thought of Rook's; not added. Asked Ladi whether the cutscene thread should draw the strip. Fists in
+Part 2 would then be three: after the collar, here, and the "maybe" still at the empty hook.
 
 ## 3. Camp 2, after run 6 [A, "The draft looks alright"]
 - Fen: "The sun gave light, and the light owes us."
 - Fen: "The bright were born to carry it. The rest carry the bright ones about when they're tired."
 - Fen: "What the dark asks for, we give with our hands open, so it can see we've got nothing."
-He stops where Rook stopped and waits; nobody finishes it.
+He stops after his third line and waits; nobody says the fourth. [5 Dec: since Rook now breaks off at "open",
+Fen never heard "hands"; "with our hands open, so it can see we've got nothing" is his own ending to the line
+Rook could not finish. His words do not change.]
 - Rook, thought: "Lumi would have corrected every word."
 - Fen: "I'm Fen, by the way, in case you were wondering, which you weren't, I can tell."
 Solenne silent, one step nearer the fire.
