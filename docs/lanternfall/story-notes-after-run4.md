@@ -676,3 +676,11 @@ low grounds looking for traces of Lumi, whose discovery is "the lore of the chil
 files hold only the end-credits child (about 8, some twelve years on). Asked Ladi which child this is and when
 she left it; details and guards in the hub beats.
 
+## Correction: "the child Solenne left behind" was in the older files (4 Dec, 10:29 PM)
+I told Ladi the files held only the end-credits child. Ladi: "this was an idea you mentioned earlier that
+Solenne left a child behind and when she came back for her it was too late and that is why she has it out for
+the order." It is "the one she left" (20 Nov, LG Q4, locked for now; 28 Nov, "the history is good"), in the
+older story folder. I searched for a child of her own and missed it, the second time this week that a ruling in
+that folder was not carried over (the first: what she did to the other group). Now in the bible's world facts.
+Still owed: a pass through `/mnt/project-files/story/` for other 20 to 29 Nov rulings missing from the bible.
+
