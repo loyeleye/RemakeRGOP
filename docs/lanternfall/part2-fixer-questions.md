@@ -1,7 +1,8 @@
 # Part 2: questions for the Fixer at the hub
 
 Story thread. Started 4 Dec 2026, 10:40 PM. Marks: [L] Ladi's own, [A] my draft Ladi agreed to, [D] my draft.
-**Every spoken line below is [D] unless marked, and none has been judged by Ladi.** The Fixer's voice is
+**Every spoken line below is [D] unless marked, and none has been judged by Ladi.** This is take 2, after one
+blind read and one bible check (findings at the end). Take 1 is in the file's history. The Fixer's voice is
 Ladi's (see the note on his voice); Ladi may prefer to write him.
 
 ## What Ladi ruled (4 Dec, all quoted in `part2-city-hub-beats.md`)
@@ -40,39 +41,40 @@ every scene".
 ## How it plays [D layout; the build thread says about a day's work]
 Standing at the Fixer opens a short list in the dialog box at the bottom. Three or four rows. A follow-up
 appears only after the question above it has been asked. Asked questions drop off; unasked ones stay for later
-visits. The last row starts the job. One question on each of the later visits is Rook's own and is asked
+visits. The last row is Rook asking for the work, and it starts the job: after the first night the Fixer never
+offers work unasked (both readers felt him steering when he did). One question on each of the later visits is Rook's own and is asked
 before the list opens. Nothing the main story needs is behind a row the player can skip.
 
-## First visit (after she leaves; before the job at the gate)
+## First visit (after she leaves; the job at the gate is already agreed)
 **1. Rook: "Have others fallen out of the sky?"** [L question]
-- Fixer: "There have been several over the years, yes, though most of them don't make the drop, I'm afraid."
-  (Guard: nothing about why Rook did. A net broke his fall and "someone says it is new" [L].)
+- Fixer: "There have been several over the years, though most of them don't make the drop, I'm afraid."
+  (Guard: nothing about why Rook did. A net broke his fall and "someone says it is new" [L, spine].)
 - Follow-up, Rook: "Were any of them children?"
   - Fixer, gently: "Some of them were, yes. Some of those children were taken in by folks here, and the others
     didn't have such a lucky fate, I'm sorry to say." (Ladi's sentence, nearly word for word.)
-  - Follow-up, Rook: "Three nights ago. A girl, nine years old."
-    - Fixer: "No, I've heard nothing about a girl, and a child coming down alive is the kind of thing I would
-      hear about. I'm sorry, I wish I had more for you than that."
-      (Guard: it leaves open whether she never fell or fell and was not found. Rook's belief is his own.)
+  - Follow-up, Rook: "My daughter's nine. Has a girl come down these last few nights?"
+    - Fixer: "No, I've heard nothing about a girl, and that's the kind of thing people bring to me. I'm
+      sorry, I wish I had more for you."
 
 **2. Rook: "Who is she?"** [L question, first day]
 - Fixer: "Solenne is who this city sends for when someone's lost out past the lamps and nobody else will go
-  after them. People come to me, I go to her, and she always charges, and that's about all I could tell you."
-  (Guard: nothing of her age, her past or the Offering.)
+  after them. They usually come to me first, and she charges for it."
 - Follow-up, Rook: "The crew said she did something to another group."
-  - Fixer: "Ah, that. There was a crew here who went out hunting offspring, led by a man with a good deal of
-    light in him, and his wife and child came to me because they wanted him home. Solenne took their sight
-    for a few days, here in the city before they'd even set out, and told them to keep out of her area, which
-    as far as I know they've done ever since." [content L, 28 Nov]
+  - Fixer: "Ah, that. There was a crew here who used to go out hunting offspring, led by a man with a good
+    deal of light in him, and his wife and child came to me because they wanted him home. So Solenne took
+    their sight for a few days, here in the city before they could leave, and told them to stay out of her
+    area." [content L, 28 Nov]
 
 **3. Rook: "What is this city?"** [L question]
 - Fixer: "It's a dim light in the depths of darkness, I suppose you'd say. Everyone here is just as afraid of
-  a bright light as they are of total darkness, so they build down under the wrecks and in between them where
-  their lamps won't carry, and they get on with things." (Ladi's two phrases and the 4 Dec ruling. He never
-  says what the wrecks are.)
-- Follow-up, Rook: "Why would anyone be afraid of a bright light?"
-  - Fixer: "Because a bright light gets seen, and the things that see it come looking for it. So people keep
-    their lamps small and their shutters closed, and they get a little nervous around anybody who doesn't."
+  a bright light as they are of total darkness, so they build down under the wrecks and in between them,
+  where their lamps won't carry." (Ladi's two phrases and the 4 Dec ruling. He never says what the wrecks are.)
+- Follow-up, Rook: "What are the people like?" (Ladi: "the feelings of the city folk")
+  - Fixer: "Careful, mostly. They've all lost somebody to the dark or to a light that was too bright, so
+    they'll look after their own street and they won't ask your business, but show a light out in the open
+    and you'll hear every shutter on the row closing."
+
+Last row, Rook: "I'm ready." (starts the job)
 
 ## Second visit (after the job at the gate)
 **Always asked, before the list:** the gate exchange, as already written, with Ladi's kept line.
@@ -82,38 +84,67 @@ before the list opens. Nothing the main story needs is behind a row the player c
 
 **4. Rook: "What is the order?"** [L question; shown once the gate has been played]
 - Fixer: "They're the people behind that wall, and they hold the lift, so anything that goes up or comes down
-  goes through them. They keep a kind of peace down here as well, and they take a price for it, which most
-  people pay because they can't see what else they would do."
-- Follow-up, Rook: "Are they good or bad?" [L question]
-  - Fixer: "That depends a great deal on who you ask, I'm afraid. There are families here who'd tell you the
-    order is the only reason this city is still standing, and there are families who keep their children
-    hooded because of it, and both of them would be telling you the truth."
-- Follow-up, Rook: "Who runs the city, then?" (Ladi: "the politics around the city")
-  - Fixer: "Nobody runs it so much as everybody keeps an eye on everybody else. The order stays behind its
-    wall, the rest of us stay out here, and most of the trouble comes when one side forgets that."
+  goes through them. They keep a kind of peace down here as well, and people pay for it one way or another."
+- Follow-up, Rook: "Are they good or bad?" [L question] (this also carries Ladi's "the politics around the city")
+  - Fixer: "That depends a great deal on who you ask. There are families here who'll tell you the order is the
+    only reason this city is still standing, and there are others who keep their children hooded because of
+    it." (The hooded children are my clue, not Ladi's: see "For Ladi" below.)
 
 **5. Rook: "What are the offspring?"** [L question]
-- Fixer: "The honest answer is that nobody really knows. They're a part of something greater and a good deal
-  stronger than they are, but what that thing is, nobody here has ever been able to say." [L content]
-- Follow-up, Rook: "And the shadows?" (shown only if the player did not find the sign on the day walk, where
-  Solenne has already told him)
-  - Fixer: "Those are different. Each of those was a person once, before the light was taken out of them, and
-    what's left goes looking for somebody with no light to keep it out, which is why they come for you and
-    leave the rest of us alone."
+- Fixer: "Nobody really knows, as far as I can tell. They're a part of something greater and a good deal
+  stronger than they are, but what that thing is, I've never met anyone who could say." [L content]
+- Follow-up, Rook: "What are the shadows?" (shown only if the player did not find the sign on the day walk,
+  where Solenne has already told him)
+  - Fixer: "Those were people, apparently, before their light was taken. What's left of them wants a body
+    with no light in it, so they'll come for you, where the rest of us only have to hold up a lamp."
+
+Last row, Rook: "Is there more work?"
+- Fixer: "The shops on the lamp line would pay to have their lamps lit through curfew tomorrow, if you want it."
+- Rook: "I'll light your lamps. When that gate sends for anything, I want to hear it from you."
+- Fixer: "You will."
 
 ## Third visit (after the lamp line and Zohra's street)
 **Always asked, before the list:** where she is. (My reading of Ladi's "first the ask"; not confirmed.)
-- Rook: "She said later. That was two nights ago."
-- Fixer: "I don't know where she is, and I learned a long time ago not to ask. She'll come when she's ready
-  to, she always has, and in the meantime there's work across the water tomorrow night if you want it."
-- Rook: "I'll take it."
+- Rook: "She said later. She hasn't come."
+- Fixer: "I don't know where she is, I'm afraid. She doesn't tell me where she goes and I've never thought it
+  my place to ask, but she said she'd be back, so I'd expect her."
 The list then holds whatever is still unasked.
 
-## Checks I ran on my own lines [D]
-- Count: 12 Fixer lines, 11 of Rook's. Rook's are all one short plain sentence or two; the Fixer's are all one
-  or two long ones. No Fixer line ends on a quip.
-- "I'm afraid" twice, "I'm sorry" twice (both in the children chain, on purpose). "nobody" opens two answers.
-- Lore he does not give: fallen sky, the Sun Eater's name, her age or past, the net, tribute and the lift,
-  what becomes of fallen people who live, anything about Lumi.
-- Things I invented to fill gaps, which need Ladi's eye: "she always charges"; "they keep a kind of peace
-  ... and they take a price for it"; families who say the order keeps the city standing; "Nobody runs it".
+Last row, Rook: "Is there more work?"
+- Fixer: "There is, across the water tomorrow night, if you want it."
+- Rook: "I'll take it."
+
+## For Ladi
+1. These are drafts of your character. Edit any of them, or write him yourself; I have kept your sentences
+   where you gave them (the children, the city, the offspring).
+2. "there are others who keep their children hooded because of it" ties the order to bright children one part
+   before Arc 1 Part 3 shows hooded children caged. It is the size of clue you described for the city, but it
+   is my invention. Keep, soften or cut?
+3. The cold reader came away from the girl chain believing she probably did not come down alive, and unsure
+   what Rook believes. Rook's belief that she is alive [L] then shows only in what he does next (the gate).
+   Is that the feeling you want there?
+4. Not confirmed: that the third visit's question about her is always asked; that "Who is she?" and "Where is
+   she?" are split; one follow-up deep (the children chain is two, as you asked for it).
+
+## The checks (4 Dec, 10:40 to 10:55 PM)
+**Blind read (one cold reader, `workflow/fixer-questions-blind.md`, take 1).** Most wanted: the girl chain,
+"the only place Rook asked for something he needed". Homework: the city pair and "Who runs the city, then?".
+Solenne: "I dislike her a little, and I find her interesting." The Fixer: trusted with small things; felt
+steered when he turned from "where is she" straight to a job. The wrecks: guessed "fallen sky islands or
+ships". The order: "both protector and oppressor"; asked who takes the light out of people. His voice: "mostly
+sounds like written prose", answers "run alike: a hedge, a clause, then an and clause"; neat lines quoted, three
+of mine and Ladi's "a dim light in the depths of darkness" (kept: it is Ladi's). Rook: believed, but a father
+only in the girl line.
+**Bible check (one reader, the bible and take 1 only).** Real faults, all fixed above: the other-group answer
+had them both hunting and not yet set out; "leave the rest of us alone" overstated what nightshades do; his
+shadows answer borrowed Solenne's sign-scene wording; "price" clashed with the price on Rook; "a long time
+ago" and "she always has" leaned on her age; the third night's unasked job showed the steering; four neat
+closers; Rook's "Three nights ago. A girl, nine years old." read "like a missing-persons notice" (the father
+rule, taste item 27); "And the shadows?" was a turning fragment; "Why would anyone be afraid of a bright
+light?" asked what he has seen. Kept as flagged: the hooded children (for Ladi).
+**What take 2 changed:** every fault above; "Who runs the city, then?" cut; the jobs after the first night are
+asked for by Rook; the girl question is a father's ("My daughter's nine."). Two rounds done; no third without
+Ladi.
+**Still invented by me:** "she charges for it"; "they keep a kind of peace ... people pay for it one way or
+another"; the families on both sides; the people being careful and having each lost someone; "that's the kind
+of thing people bring to me".

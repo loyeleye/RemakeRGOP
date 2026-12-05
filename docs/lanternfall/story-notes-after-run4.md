@@ -687,3 +687,12 @@ Still owed: a pass through `/mnt/project-files/story/` for other 20 to 29 Nov ru
 anything". My line that it points his hope at the lift is withdrawn. Rule restated for all optional questions
 and quests: they may deepen, and never supply a reason or fact the main story uses.
 
+## 4 Dec, 10:36 PM: the city, and the Fixer's answers drafted
+Ladi on the city [L]: "a dim light in the depths of darkness"; people "just as afraid of a bright light as they
+are of total darkness"; he talks round it, leaves clues, describes feelings and politics in follow-ups, no
+great detail. With that, every question had a ruling, so I laid out the tree and drafted his answers in
+`part2-fixer-questions.md`: one blind read, one bible check, one revision. Main changes from the checks: Rook
+asks for the work after the first night (the Fixer offering it unasked showed the steering); Rook's question
+about Lumi rewritten as a father's; four neat closers of mine cut. For Ladi: whether to write him, the hooded
+children clue, and what the girl chain should leave the player believing.
+
