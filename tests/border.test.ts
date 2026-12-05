@@ -180,6 +180,22 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
     });
   });
 
+  it("the end is spoken: as he looks back the boy says the road is lit, then Outrider sends them back to the fire, and only then does the piece go on", () => {
+    calm(() => {
+      const r = new BorderRoom({ every: () => () => {} }, () => 7), said: string[] = [];
+      r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
+      r.debug("win");
+      run(r, () => r.state.end?.look !== undefined, 200);
+      r.onTick();
+      expect(said).toEqual([BORDER.lines.lit.text]);
+      const t0 = r.state.game.tick;
+      run(r, () => !!r.state.end?.done, 200);
+      expect(said).toEqual([BORDER.lines.lit.text, BORDER.lines.done.text]);
+      // Long enough to read both.
+      expect((r.state.game.tick - t0) * 0.6).toBeGreaterThan(5);
+    });
+  });
+
   it("the long way round: nine lamps, by the two old posts east of the square", () => {
     calm(() => {
       const r = room(3);

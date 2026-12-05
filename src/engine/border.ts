@@ -81,7 +81,8 @@ export const BORDER = {
   /** The dark closing over him: this long black before he wakes (s, run 1's). */
   closeSec: 2.2,
   /** The end: this long after the last lamp fills, Fen looks back up the road; this long after that, the next piece (s, the build's). */
-  end: { lookSec: 1.5, holdSec: 3.5 },
+  /** The end: Fen looks back after `lookSec` and says his line; Outrider's comes `doneSec` after; the piece goes on `holdSec` after the look (s; the build's, long enough to read both). */
+  end: { lookSec: 1.5, doneSec: 3, holdSec: 7 },
   /** The camp's lit border (the board: lit from the gate to y -48): its two gate lamps' pools. */
   camp: [
     { x: -2.2, y: -20.4, r: 6.5 },
@@ -124,6 +125,9 @@ export const BORDER = {
     first: D(CREW.boy, "I can light them, I can light all of them, I just can't make them stay lit, that's the bit they want you for."),
     full1: D("Rook", "Keep it small."),
     small: D(CREW.boy, "You said keep it small, so I kept it small, that's the smallest one I've ever done."),
+    // The run's end (Ladi, 5 Dec: the run needs a mention of what was just done before the fire). The build's DRAFTS, for the story thread to replace.
+    lit: D(CREW.boy, "That's all of them, every one, look, you can see it the whole way back to the gate."),
+    done: D(CREW.outrider, "A lit road to the yard. Good hands, friend. Back to the fire, the lot of you."),
   },
 };
 

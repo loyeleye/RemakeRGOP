@@ -101,7 +101,7 @@ export const PART2: Piece[] = [
   { id: "end", name: "End of Part 2", kind: "card", card: { heading: "End of Part 2", summary: "\"How much?\" Part 2 ends on her answer to his test.", ruled: DRAFT, end: true } },
   // Past the end, so the chain never reaches them: the second night and the ask as picture cards, as they were before the camp board staged them (night2 above).
   // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.
-  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune and the boy hums along, hood up: a tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
+  { id: "1-2e", name: "The second night", kind: "card", scene: "held", card: { heading: "The second night", summary: "They play their tune, the boy close by with his hood up: the tune Lumi hums at home. Rook's brows lift, his boot keeps time and goes still. Then the fire goes quiet and they speak of a woman who hunts them.", ruled: "Part ruled: the tune, Lumi humming it at home, and the crew's fear of her are Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines are draft." } },
   // Pictures D1 to D4, locked by Ladi. The cook's and the gate man's lines are draft, so not shown; their sounds are in.
   // The summary is the story thread's DRAFT (1 Dec) for the ask at camp, before the road walk; D2 and D3 are dropped from the yard: they stay in until Ladi rules.
   // Its old last sentence ("Rook sees how much fire they want for six people, and lights it anyway.") belongs to run 2's walk in at the yard now (a draft placeholder).
@@ -184,8 +184,8 @@ export const HELD2: Record<string, Held> = {
     ],
   },
   "1-2e": {
-    // The tune's first sound in Part 2 (the story thread's cueing under Ladi's ruling, 30 Nov): the lamp hand starts it low and
-    // the boy hums along, so it rises in over the first picture, the fire under it.
+    // The tune's first sound in Part 2 (the story thread's cueing under Ladi's ruling, 30 Nov): the lamp hand starts it low (nobody
+    // hums: Ladi, 5 Dec, the crew play it), so it rises in over the first picture, the fire under it.
     tune: "rise",
     bed: "fire",
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov); the lines are draft",
@@ -196,7 +196,7 @@ export const HELD2: Record<string, Held> = {
     pictures: [
       // Yard 9 and 10 kept (the story and gameplay threads' list, docs/lanternfall/part2-stills-trim.md, after Ladi 30 Nov 10:48 PM: "Let the map drive the story and the stills supplement what the map cannot tell"); yard 7, 8 and 11 go to the camp map (the crew playing, the "she" talk),
       // and the "she" lines play over yard 10 until then. His thought is voiced (Ladi, 30 Nov).
-      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "Lumi hums that one.", draft: true }] },
+      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "That's the tune Lumi hums at home.", draft: true }] },
       // "She": Ladi's own three lines (28 Nov, draft). The brief says "a crew member"; who says each is the build's pick from
       // the story thread's offered alternates (the gate one first, the cook last) until the voice list names them.
       {
@@ -212,6 +212,7 @@ export const HELD2: Record<string, Held> = {
   },
   // The second night on the camp board (server/night2.ts): the two kept pictures, held over the board while the tune runs (the stills trim's list).
   // The tune is the room's, already playing; the "she" lines are speech on the map there. His thought is voiced (Ladi, 30 Nov) and DRAFT.
+  // Ladi (5 Dec): the crew are not humming, they play it, so his thought says whose humming he means. The build's DRAFT wording; the old take ("Lumi hums that one.") no longer matches, so it is unvoiced until it is said again.
   night2: {
     tune: "under",
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov); the line is draft",
@@ -220,7 +221,7 @@ export const HELD2: Record<string, Held> = {
     line: 3,
     gap: 0.4,
     pictures: [
-      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "Lumi hums that one.", draft: true }] },
+      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "That's the tune Lumi hums at home.", draft: true }] },
       { slot: "part2-yard-10-v1", hold: 3 },
     ],
   },

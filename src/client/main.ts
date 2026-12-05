@@ -2860,6 +2860,32 @@ function chainOn() {
   playPiece(chainAt + 1);
 }
 
+/**
+ * Time passing between two pieces: the screen goes to black, the words come up, the next piece loads under the black,
+ * and it clears. The words are the build's DRAFTS (marked), for the story thread to replace.
+ */
+const PASS = {
+  inSec: 1.2,
+  holdSec: 4.2,
+  outSec: 1.4,
+  border: { lines: ["By morning the road was lit all the way to the yard.", "The next night, at the fire."], draft: true },
+};
+function passOver(p: { lines: string[]; draft?: boolean }, then: () => void) {
+  document.getElementById("pass-card")?.remove();
+  const el = document.createElement("div");
+  el.id = "pass-card";
+  el.style.cssText = `position:fixed;inset:0;z-index:90;background:#000;opacity:0;transition:opacity ${PASS.inSec}s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#eadfc6;font:500 clamp(17px,2.6vw,24px)/1.4 Georgia,serif`;
+  el.innerHTML = p.lines.map((t) => `<div style="opacity:0;transition:opacity 1s ease">${esc(t)}</div>`).join("") + (p.draft ? `<div style="font:600 10px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffd98a;border:1px solid #ffd98a88;border-radius:6px;padding:1px 5px">draft</div>` : "");
+  document.body.append(el);
+  requestAnimationFrame(() => (el.style.opacity = "1"));
+  const rows = [...el.children] as HTMLElement[];
+  // The words come one line after another once the black is up.
+  p.lines.forEach((_, i) => window.setTimeout(() => (rows[i]!.style.opacity = "1"), (PASS.inSec + i * 1.3) * 1000));
+  window.setTimeout(then, (PASS.inSec + 0.2) * 1000);
+  window.setTimeout(() => ((el.style.transition = `opacity ${PASS.outSec}s ease`), (el.style.opacity = "0")), (PASS.inSec + PASS.holdSec) * 1000);
+  window.setTimeout(() => el.remove(), (PASS.inSec + PASS.holdSec + PASS.outSec) * 1000);
+}
+
 /** Back from an optional run to the piece it was opened from. */
 let chainFrom: string | null = null;
 function chainReturn() {
@@ -2918,7 +2944,8 @@ function chainWatch() {
     }
   }
   if (st.border?.end?.done) {
-    if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
+    // The lamp run goes to black with a line of time passing, and the fire comes up under it (Ladi, 5 Dec: the cut was too abrupt). The walk afterwards goes straight on.
+    if (!chainDone) (chainDone = true), st.border.walk ? window.setTimeout(() => chainAt >= 0 && chainOn(), 300) : passOver(PASS.border, () => chainAt >= 0 && chainOn());
     return;
   }
   if (st.border) return;

@@ -847,6 +847,8 @@ export class BorderRoom {
     // Fen, at his spot past the last lamp, turns and looks back up the lit road.
     const there = !this.fenTo || (fen.pos.x === this.fenTo.x && fen.pos.y === this.fenTo.y);
     if (e.look === undefined && there && (g.tick - e.at) * TICK_MS >= E.lookSec * 1000) e.look = g.tick;
+    if (e.look !== undefined) this.sayOnce("lit");
+    if (e.look !== undefined && (g.tick - e.look) * TICK_MS >= E.doneSec * 1000) this.sayOnce("done");
     if (e.look !== undefined && (g.tick - e.look) * TICK_MS >= E.holdSec * 1000) {
       e.done = true;
       this.endClock();
