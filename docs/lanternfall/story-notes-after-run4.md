@@ -665,4 +665,8 @@ down?" follows "others who fell". Recorded in the hub beats with two guards (no 
 Offering was a girl who fell). Build told that trees are one follow-up deep in my layout.
 **10:21 PM, Ladi** [L]: the Fixer is vague about where offspring come from: part of a greater, stronger thing,
 an unknown entity, and not much further. In the hub beats and the bible's world facts.
+**10:25 PM, Ladi** [L], correcting my framing of the child question: other children have fallen besides Solenne;
+the Offering is indiscriminate of age; the Fixer says yes, some are taken in by people here and others are not
+so lucky. My "a girl fell once" worry was wrong. In the bible's world facts. Raised: Rook's next question would
+be his own daughter, and the scene needs an answer to why he does not search the city.
 
