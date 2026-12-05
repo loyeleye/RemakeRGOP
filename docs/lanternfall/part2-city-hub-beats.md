@@ -183,6 +183,22 @@ unknown entity. But not go much further than that." My reading [D]: he does not 
 2; he says they are part of something greater and stronger that nobody can put a name or a shape to. The word
 "offspring" already tells the player there is a parent, so his answer confirms it and stops.
 
+**Ladi, 10:25 PM [L], correcting me on the child question:** "Well I mean of course other children have come
+down before besides Solenne. The offering is indiscriminate of age so I don't think it'd be a surprise for
+Rook or the audience if he says yes to the question whether children have fallen. He can say that some of
+those children are taken in by folks here and others don't have such a lucky fate."
+I had framed it as one girl, long ago, and built a worry on that. Wrong: the Offering takes any age, children
+have fallen before, and the Fixer says yes. Solenne's secret is not touched by a plain yes.
+What follows from it [D]:
+- This follow-up opens Rook's first priority [L, 28 Nov: "what happened to Lumi, where is she, who knows"; he
+  never saw her go over, only the lantern fall]. Told that some fallen children are taken in down here, a
+  father's next breath is his own child: a girl of nine, three nights ago. If the scene stops before that, the
+  player will ask why he does not search the city. Suggested to Ladi: one more follow-up, and the Fixer has
+  heard of no such child and says he would have. That keeps Rook's hope pointed up the lift, gives no hint
+  that she is alive (twist table), and matches his kept line about hearing things first.
+- It helps the ending. The Fixer has just made falling ordinary, so when the order turns out to be paying for
+  news of one fallen man, the player asks why this one.
+
 **The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
 buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
 or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows

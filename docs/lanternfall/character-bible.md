@@ -494,7 +494,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   fills as the player gets things done [L, 7:17 PM]. "The den" is the crew's hideout, a different place.
 - **What Part 2 may say of where offspring come from [L, 4 Dec 10:21 PM].** The Fixer may say they are part of a
   greater, stronger thing, and describe that thing as an unknown entity, "but not go much further than that".
-- **Others have fallen from the sky [L, 4 Dec 9:10 PM].** Several. Most do not survive the drop.
+- **Others have fallen from the sky [L, 4 Dec 9:10 PM].** Several. Most do not survive the drop. The Offering is
+  "indiscriminate of age", so children have fallen too, besides Solenne. Some of those children are taken in by
+  people on the low grounds; "others don't have such a lucky fate" [L, 10:25 PM]. The Fixer says so when asked.
 - **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
 - **Where the wreck city is built [L, 4 Dec 8:17 AM].** Nobody builds on top of the fallen islands. People
   build under and between the wrecks "so their lights don't travel as far". So from outside, the town's light
