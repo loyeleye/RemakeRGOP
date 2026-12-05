@@ -100,9 +100,7 @@ Solenne | "It cannot see you. Go round it and strike its back." | Clipped, mid-f
 Solenne | "Tear the light out of it while the wound holds." | A firm order with a deadline in it, weight on "Tear". Quick. No alarm: she is unhurried herself.
 Solenne | "Pull what falls to the fire before it eats it again." | Quick and firm, one unbroken phrase. An order called across the yard, with no worry in it.
 Solenne | "Its eye is on you. Move, or cover the shard." | Sharp, the nearest she comes to a shout and still not one. Fast. "Move" is the stressed word. Sharp at him, not frightened for him.
-Solenne | "I can't do that twice, Salvage." | HOLD, do not render: the words state a limit, which Ladi has ruled out (5 Dec). Replacement wording is with Ladi.
 Solenne | "I saved you once. There won't be a next time." | Level, cold, final. Her breath is even: she is not winded, and breaking the thing off him cost her nothing. Low. A clear stop between the sentences; the second is quieter than the first. She is not angry and not tired. She is telling him the terms, and the terms are her choice.
-Solenne | "That cost more than you're worth. Stay behind it." | HOLD, do not render: "cost" suggests she paid something, which Ladi has ruled out (5 Dec). Replacement wording is with Ladi.
 
 ## After the fight
 
@@ -131,5 +129,8 @@ it." is the test: said as plain fact it is devastating, said with a curl of the 
 - "Show it the shard, or strike its back while it has me." and "Keep that covered until you are behind it."
   have old clips but are no longer said in the build.
 - The save line "Next time it has you, I keep what's left for the boy." is retired; Ladi replaced it on 5 Dec.
+- The save lines "I can't do that twice, Salvage." and "That cost more than you're worth. Stay behind it." are
+  retired and never to be voiced: Ladi kept only "I saved you once. There won't be a next time." (5 Dec,
+  11:36 AM). It is said in run 4 only, once a fight. In run 3 she saves him and says nothing.
 - She says nothing as she arrives, and the boy has no line in these pieces.
 - Wordless shouts and the crew's cheer at the full brazier need no direction beyond "real people, not a crowd track".
