@@ -663,4 +663,6 @@ the one Rook always asks on the third.
 **10:20 PM, Ladi** [L]: follow-up questions and conversation trees are allowed with the Fixer; "has a child come
 down?" follows "others who fell". Recorded in the hub beats with two guards (no hint about Lumi; the first
 Offering was a girl who fell). Build told that trees are one follow-up deep in my layout.
+**10:21 PM, Ladi** [L]: the Fixer is vague about where offspring come from: part of a greater, stronger thing,
+an unknown entity, and not much further. In the hub beats and the bible's world facts.
 
