@@ -117,6 +117,50 @@ over-corrected just above. The scene of record, SETTLED 9:05 AM, is:
   in the outskirts and ran into some trouble apparently. They came back without Fen. So his mother called me -
   and I called Solenne." [L, word for word, sent twice. Not to be rephrased.]
 
+## Questions for the Fixer at the hub (Ladi, 4 Dec 9:10 PM) [L idea; my notes D]
+Ladi, answering my suggestion that Rook asks about her on the third visit:
+> You can first the ask on the third visit, and you can also just let the in-between camp visits let you ask
+> Fixer questions where he can give you answers and Lore. Where Solenne is right now can be one of those
+> questions. Basically we'd ask questions that Rook and the audience would want to know about the lowgrounds
+> and Rooks situation:
+> 1. Have there been others who have fallen out of the sky? Where are they now? (There have been several --
+>    most don't make the drop)
+> 2. Where is Solenne now? Who is she?
+> 3. What is this city?
+> 4. What are those "offspring"? What are those shadows / nightshades? Where did they come from?
+> 5. Is there a way back up to the highgrounds? How do I get there?
+> 6. (If someone mentions the order) What is the order? Are they good or bad?
+
+"You can first the ask" is dictated; I read it as "force the ask": the question about her is one the third
+visit makes Rook ask, and the rest are the player's to choose. Asked Ladi to confirm.
+New fact [L]: several others have fallen out of the sky, and most do not survive the drop.
+
+**My view, sent 9:16 PM [D].** Yes. It mends what the blind read found (the same beat twice, Rook carried), it
+gives the player something to do in the hub, and it suits both characters: she refuses to explain anything
+and he explains. A man who answers every question plainly is also one the player trusts, so the last night
+hits harder.
+What each question runs into:
+1. Others who fell. Must give no hint about Lumi either way (twist table: no hint in Part 2 that she is
+   alive). Must not say what becomes of those who live, or the ending is spent. It is also where a father
+   would ask about a child, and that is the strongest question on the list; not in Ladi's list, raised.
+2. Solenne. Nothing of her age, her past or the first Offering. He can say where he thinks she is ("I never
+   ask") and what the city says of her. This is the forced one on the third visit.
+3. The city. Runs into the twist "the low grounds are fallen sky", which the table holds for Arc 2 (the
+   brazier's markings). The city picture now shows fallen islands outright. Either he names them and the
+   Arc 2 reveal becomes something smaller, or he talks round it. Ladi's call.
+4. Offspring and nightshades. Nightshades are already explained by Solenne at the sign, for a player who
+   found it. Open: may he name the Sun Eater, and how far "where did they come from" goes.
+5. The way up. Rook already asked her on the road ("The lift. Do you know it?" [L]) and knows the lift is
+   shut to ordinary people. So with the Fixer this is the gate exchange after run 7, already written, with
+   "If it ever sends for a man, I expect I would hear of it before he did." [L keep].
+6. The order. The gate in run 7 is the order's, so it has been mentioned by the second visit. His answer has
+   to be even-handed: the plan to put Rook with the order is his, and nothing may show the steering.
+How I would lay them out [D]: two new questions a visit, tied to what Rook has just seen, and unasked ones
+stay on the list. First visit: 1 and 3. Second: 5 (always asked), 6 and 4. Third: 2 (always asked).
+Nothing the plot needs sits behind a question the player may skip.
+Unknown: whether the build has a way to offer the player a list of questions. Asked the build thread.
+This would also let the 13 optional lore lines on the day walk (Solenne's, all D, never judged) be thinned.
+
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
 Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
 elsewhere. She can find Rook anytime she wants so waiting for him to give back her light is not something she

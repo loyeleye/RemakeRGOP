@@ -492,6 +492,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 - **The hub [L, 3 Dec 7:23 PM].** The Fixer's place in the wreck city, where he and Solenne meet, and the place
   the player returns to between the city runs for the rest of Part 2. It starts with only those two in it and
   fills as the player gets things done [L, 7:17 PM]. "The den" is the crew's hideout, a different place.
+- **Others have fallen from the sky [L, 4 Dec 9:10 PM].** Several. Most do not survive the drop.
 - **A camp taken by offspring [L, 3 Dec 1:16 AM]** leaves clothes and belongings lying about.
 - **Where the wreck city is built [L, 4 Dec 8:17 AM].** Nobody builds on top of the fallen islands. People
   build under and between the wrecks "so their lights don't travel as far". So from outside, the town's light
