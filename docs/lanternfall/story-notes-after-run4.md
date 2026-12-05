@@ -726,3 +726,8 @@ long answer; the reward moves "first coin since the drop" to the first night, be
 thread: Rook watching the hug, held in, between the hug and "You're bleeding...". Ladi also edited "gold" to
 "coin" in the reward.
 
+**11:43 PM, Ladi: "Maybe even a 5th still of Rook clutching his hand where the lantern used to be"** [L idea,
+"maybe"]. Passed to the cutscene thread to include in what it puts to Ladi with the cost. Facts given: the
+empty hook at his left hip where Lumi's lantern hung; his left fist shut round the shard. It rhymes with the
+ending's Rook still [L], his hand going to Zohra's lantern on the same hip. Scene order of the pictures [D]:
+the hug, Rook's face, his hand at the hook, Fen pointing, the mother looking at the three.
