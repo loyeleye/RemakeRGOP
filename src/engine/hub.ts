@@ -104,8 +104,12 @@ export interface HubQ {
   after?: string;
 }
 
-/** The questions (part2-fixer-questions.md, take 2; agreed by Ladi 4 Dec 11:31 PM). */
+/** The questions (part2-fixer-questions.md, take 2; agreed by Ladi 4 Dec 11:31 PM, but for the two answers marked draft). */
 export const HUB_QS: HubQ[] = [
+  // Added 5 Dec (the file's "ADDED 5 Dec"): the way up. Rook's first two questions and the Fixer's skiff answer are Ladi's word for word; Rook's skiff question is agreed; the Fixer's first two answers are the story thread's draft, so marked.
+  { id: "way", visit: 1, ask: "I need to get back up to my island in the sky as soon as possible. Do you know a way up?", answer: [{ ...F("The only one I know of is the lift, and that's behind the order's wall, the same wall my crates are going to tonight, so you'll see it for yourself. I should tell you though, it doesn't carry people like you and me."), draft: true }] },
+  { id: "other", visit: 1, after: "way", ask: "Is there another way besides the lift? Is this the only one?", answer: [{ ...F("As far as anyone here knows, yes. There are people who've gone looking for another one over the years, but I've never heard of anybody finding one."), draft: true }] },
+  { id: "skiff", visit: 1, after: "other", ask: "What about a sky skiff? Is there one down here?", answer: [F("Well, we don't have those down here... You would need a lot of light to hold up a skiff and any light that bright would be sure to bring trouble.")] },
   { id: "fell", visit: 1, ask: "Have others fallen out of the sky?", answer: [F("There have been several over the years, though most of them don't make the drop, I'm afraid.")] },
   { id: "children", visit: 1, after: "fell", ask: "Were any of them children?", answer: [F("Some of them were, yes. Some of those children were taken in by folks here, and the others didn't have such a lucky fate, I'm sorry to say.")] },
   { id: "girl", visit: 1, after: "children", ask: "My daughter's nine. Has a girl come down these last few nights?", answer: [F("No, I've heard nothing about a girl, and that's the kind of thing people bring to me. I'm sorry, I wish I had more for you.")] },

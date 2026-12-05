@@ -46,21 +46,24 @@ describe("Part 2, the hub", () => {
     expect(HUB_SCENE.price.text).toBe("How much?");
     expect(HUB_SCENE.later.text).toBe("I'll be back later.");
     // The agreed lines carry no draft mark; the first night's and the last night's all do.
-    expect([...HUB_QS.flatMap((q) => q.answer), ...Object.values(HUB_OPENER).flat(), ...Object.values(HUB_WORK).flatMap((w) => w.lines)].some((l) => l.draft)).toBe(false);
+    expect(HUB_QS.filter((q) => q.answer.some((l) => l.draft)).map((q) => q.id)).toEqual(["way", "other"]);
+    expect(HUB_QS.find((q) => q.id === "skiff")!.answer[0]!.text).toBe("Well, we don't have those down here... You would need a lot of light to hold up a skiff and any light that bright would be sure to bring trouble.");
+    expect([...HUB_QS.filter((q) => q.id !== "way" && q.id !== "other").flatMap((q) => q.answer), ...Object.values(HUB_OPENER).flat(), ...Object.values(HUB_WORK).flatMap((w) => w.lines)].some((l) => l.draft)).toBe(false);
     expect(Object.values(HUB_SCENE).every((l) => l.draft)).toBe(true);
   });
 
   it("the list's rules: a follow-up only after its question, asked rows drop, unasked rows carry, the order needs the gate, the shadows only without the sign", () => {
     const o = { gate: true, sign: false }, ids = (v: Visit, asked: string[], oo = o) => hubList(v, asked, oo).map((q) => q.id);
-    expect(ids(1, [])).toEqual(["fell", "her", "city"]);
-    expect(ids(1, ["fell"])).toEqual(["children", "her", "city"]);
-    expect(ids(1, ["fell", "children"])).toEqual(["girl", "her", "city"]);
-    expect(ids(2, ["fell", "children", "girl", "her", "group"])).toEqual(["city", "order", "offspring"]);
-    expect(ids(2, [], { gate: false, sign: false })).toEqual(["fell", "her", "city", "offspring"]);
+    expect(ids(1, [])).toEqual(["way", "fell", "her", "city"]);
+    expect(ids(1, ["way", "other"])).toEqual(["skiff", "fell", "her", "city"]);
+    expect(ids(1, ["fell"])).toEqual(["way", "children", "her", "city"]);
+    expect(ids(1, ["fell", "children"])).toEqual(["way", "girl", "her", "city"]);
+    expect(ids(2, ["way", "other", "skiff", "fell", "children", "girl", "her", "group"])).toEqual(["city", "order", "offspring"]);
+    expect(ids(2, [], { gate: false, sign: false })).toEqual(["way", "fell", "her", "city", "offspring"]);
     expect(ids(2, ["offspring"])).toContain("shadows");
     expect(ids(2, ["offspring"], { gate: true, sign: true })).not.toContain("shadows");
-    // Never more than six rows with the work row.
-    expect(ids(3, []).length + 1).toBeLessThanOrEqual(6);
+    // Never more than seven rows with the work row (nothing asked by the third visit).
+    expect(ids(3, []).length + 1).toBeLessThanOrEqual(7);
   });
 
   it("the first night: her hand, the Fixer's ask, she leaves by the street door, his offer, \"I'll walk them.\"; then the list, and \"I'm ready.\" starts the job", () => {
@@ -82,12 +85,12 @@ describe("Part 2, the hub", () => {
     // At the Fixer: three questions and the work row.
     said.length = 0;
     toFixer();
-    expect(r.storyView().hub!.ask).toEqual({ text: "Ask the Fixer", choices: ["Have others fallen out of the sky?", "Who is she?", "What is this city?", "I'm ready."], no: "Not now" });
+    expect(r.storyView().hub!.ask).toEqual({ text: "Ask the Fixer", choices: ["I need to get back up to my island in the sky as soon as possible. Do you know a way up?", "Have others fallen out of the sky?", "Who is she?", "What is this city?", "I'm ready."], no: "Not now" });
     pick("Have others fallen out of the sky?");
     expect(r.state.held).toBe(true);
     run(() => r.state.listOpen);
     expect(said.map((l) => [l.who, l.text, !!l.draft])).toEqual([["Rook", "Have others fallen out of the sky?", false], ["The Fixer", "There have been several over the years, though most of them don't make the drop, I'm afraid.", false]]);
-    expect(r.storyView().hub!.ask!.choices).toEqual(["Were any of them children?", "Who is she?", "What is this city?", "I'm ready."]);
+    expect(r.storyView().hub!.ask!.choices).toEqual(["I need to get back up to my island in the sky as soon as possible. Do you know a way up?", "Were any of them children?", "Who is she?", "What is this city?", "I'm ready."]);
     // The page says the box is empty: the list comes back without the long wait.
     pick("Who is she?");
     r.onTick(), r.onTick();
@@ -114,7 +117,7 @@ describe("Part 2, the hub", () => {
     run(() => said.length > 0);
     run(() => r.state.listOpen);
     expect(said.map((l) => l.text)).toEqual(HUB_OPENER[2]!.map((l) => l.text));
-    expect(r.storyView().hub!.ask!.choices).toEqual(["Were any of them children?", "The crew said she did something to another group.", "What is this city?", "What is the order?", "What are the offspring?", "Is there more work?"]);
+    expect(r.storyView().hub!.ask!.choices).toEqual(["I need to get back up to my island in the sky as soon as possible. Do you know a way up?", "Were any of them children?", "The crew said she did something to another group.", "What is this city?", "What is the order?", "What are the offspring?", "Is there more work?"]);
     pick("What are the offspring?");
     run(() => r.state.listOpen);
     // He found the sign: no row for the shadows.
