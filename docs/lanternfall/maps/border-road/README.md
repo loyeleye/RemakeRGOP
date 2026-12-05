@@ -109,6 +109,6 @@ v4 (docs/lanternfall/part2-border-run-v2.md on its branch). build/roadboard4.py 
 sketches/border-road-maze-plan-4.png. There are 17 posts and seven routes: the straight one (8 lamps, chalked posts,
 cart ruts), the long way through the east alley (9 lamps), and five dead ends (A4 and C8 with coin). Each blockage is
 outside every other lamp's light. The board is wider (x -26 to 19). The camp gate, the trunk with its open dark ground,
-L1 and the yard's apron are where they were. Per post, the json gives its parents, next posts, the street tiles from each
+L1 and the yard's apron are where they were, and the last stretch below S7 has open dark ground too, so L8's band has room for lights (gameplay, 5 Dec). Per post, the json gives its parents, next posts, the street tiles from each
 parent (for walking 3 tiles down it), Fen's spot (or turnBack to the fork behind a dead end), the crew's spots, the
 clue (chalk, plain or bent), the dead end's blockage, and coin. DRAFT.

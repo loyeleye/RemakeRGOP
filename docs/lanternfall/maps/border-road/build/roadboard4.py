@@ -58,6 +58,8 @@ for k, (e, w, what) in ENDS.items():
 # the trunk keeps drafts 2 and 3's open dark ground either side, up to where the fallen buildings begin
 for (x, y), c in list(g.items()):
     if c == 'B' and GATE_Y < y <= -46: g[x, y] = ','
+    # and the last stretch below S7, so L8's band has dark ground for lights (gameplay, 5 Dec)
+    if c == 'B' and -17 <= y <= -12 and -10 <= x <= 9: g[x, y] = ','
 for k, (x, y) in P.items(): g[round(x), round(y)] = 'P'
 walk = lambda t: g.get(t) in ('.', ',')
 nexts = {k: [] for k in P}; parents = {k: [] for k in P}; width = {}
@@ -133,6 +135,8 @@ for k, (e, w, what) in ENDS.items():
 if (0, -13) not in seen: bad.append('apron not reached')
 for t, c in list(g.items()):
     if c in '.,' and t not in seen: g[t] = 'B'
+band = [t for t, c in g.items() if c == ',' and 5 <= math.dist(t, P['L8']) <= 11 and all(math.dist(t, P[o]) > 8.5 for o in P if o != 'L8')]
+print('L8 band dark tiles', len(band))
 print('problems:', bad)
 print('walkable', len(seen), 'of', sum(1 for v in g.values() if v in '.,'))
 rows = [''.join(g[x, y] for x in range(X0, X1 + 1)) for y in range(Y0, Y1 + 1)]
