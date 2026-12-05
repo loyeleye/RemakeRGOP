@@ -1,0 +1,128 @@
+{
+ "about": "The hub's upstairs: the lounge, over the front room, reached by the stair. Same frame as the hub. DRAFT.",
+ "legend": {
+  ".": "floor (boards)",
+  "#": "wall",
+  "^": "the stair head (down to the front room)",
+  "|": "the stairwell's rail",
+  "u": "a couch",
+  "t": "a low table",
+  "S": "the stove",
+  "T": "the table",
+  "h": "a chair",
+  "v": "the north window (the column over the wall)",
+  "w": "the street window",
+  "l": "a lamp"
+ },
+ "rows": [
+  "############vvvv##",
+  "#........SS......#",
+  "#l...uuu........l#",
+  "#....ttt.........#",
+  "#....ttt.........#",
+  "#....uuu..hhhhh..#",
+  "#.........TTTTT..#",
+  "#^^|......TTTTT..#",
+  "#^^|......hhhhh..#",
+  "#^^|.............#",
+  "#..|.............#",
+  "##########www#####"
+ ],
+ "frame": {
+  "x0": -4,
+  "x1": 13,
+  "y0": -11,
+  "y1": 0
+ },
+ "spots": {
+  "arrive": [
+   -2.5,
+   -5
+  ],
+  "seats": [
+   [
+    1,
+    -9
+   ],
+   [
+    2,
+    -9
+   ],
+   [
+    3,
+    -9
+   ],
+   [
+    1,
+    -6
+   ],
+   [
+    2,
+    -6
+   ],
+   [
+    3,
+    -6
+   ],
+   [
+    6,
+    -6
+   ],
+   [
+    7,
+    -6
+   ],
+   [
+    8,
+    -6
+   ],
+   [
+    9,
+    -6
+   ],
+   [
+    10,
+    -6
+   ],
+   [
+    6,
+    -3
+   ],
+   [
+    7,
+    -3
+   ],
+   [
+    8,
+    -3
+   ],
+   [
+    9,
+    -3
+   ],
+   [
+    10,
+    -3
+   ]
+  ],
+  "lamps": [
+   [
+    12,
+    -9
+   ],
+   [
+    -3,
+    -9
+   ]
+  ],
+  "stove": [
+   5.5,
+   -10
+  ]
+ },
+ "notes": [
+  "16 seats: two couches facing over a low table by the stove, and a table with ten chairs. The new people sit here as they come.",
+  "The stove and both lamps go cold and dark (first visit), lit (after runs 7 and 8, and the full room after run 9), and left burning over empty chairs when the bell empties it.",
+  "A north window looks out over the order's wall at the column; the street window looks down on the Fixer's street."
+ ]
+}

@@ -16,3 +16,5 @@ place the hub". "The dark field" is a working name.
 `python3 build/hub.py` writes both boards and both pictures, and checks that every spot can be reached.
 
 **Approved:** Ladi, 4 Dec 9:02 PM PT, "Looks good", on the hub plan with the lounge (hub-plan-5, and plan-6 with her chair for visit 3) and the dark field plan.
+
+**Lounge moved upstairs:** Ladi, 4 Dec 9:03 PM PT, chose "Upstairs, its own floor". The ground floor is now hub-plan-7 (a stair along the front room's west wall, foot by the street door), and the lounge is its own board, build/upstairs.json, drawn in sketches/hub-upstairs-plan-1.png (two couches by a stove, a table with ten chairs, 16 seats, north window, two lamps). Going up the stair cuts to that board. The side-room version is kept as build/hub-sideroom.py and hub-plan-6.
