@@ -586,9 +586,7 @@ export const VOICE_LINES: Record<string, string> = {
   "Solenne|Pull what falls to the fire before it eats it again.": "voice/p2/4/solenne-pull-what-falls.mp3",
   "Solenne|Its eye is on you. Move, or cover the shard.": "voice/p2/4/solenne-eye.mp3",
   "Solenne|Show it the shard, or strike its back while it has me.": "voice/p2/4/solenne-show-it.mp3",
-  "Solenne|I can't do that twice, Salvage.": "voice/p2/4/solenne-cant-twice.mp3",
   "Solenne|Next time it has you, I keep what's left for the boy.": "voice/p2/4/solenne-keep-for-boy.mp3",
-  "Solenne|That cost more than you're worth. Stay behind it.": "voice/p2/4/solenne-cost-more.mp3",
   // Solenne's teaching orders in runs 3 and 4, and Rook's Part 2 thoughts said aloud (Ladi, 30 Nov 10:45 PM: "Rook's thoughts too"):
   // Sogni speech in copies of their voices (Solenne's Achernar take t; Rook's Umbriel, a semitone down), made by the build thread.
   "Solenne|Get behind it and uncover the shard, Salvage.": "voice/p2/4/solenne-uncover-shard.mp3",

@@ -360,9 +360,9 @@ export const OFFSPRING = {
    */
   dark: { on: 1, rook: 1, shard: 4, brazier: 0.5, perBanked: 0.3, wisp: 0.8, her: 1, perHer: 0.25, fen: 1.5, ateTicks: 2, glow: 5, hurt: 3 },
   /** Her three lines after a save (approved wording, Ladi 27 Nov 12:48 PM). One at random. The second is Ladi's own (5 Dec 10:18 AM), in place of "Next time it has you, I keep what's left for the boy."; it has no voice take yet. */
-  // Only Ladi's own line for now (5 Dec): the other two ("I can't do that twice, Salvage.", "That cost more than you're worth.
-  // Stay behind it.") state a limit, and Ladi's word to the gameplay thread is that her saves should not show she has limits.
-  // The story thread's pick is pending. Said in run 4 only: in run 3 she says nothing to Rook (Ladi), so a save there is silent.
+  // Ladi's ruling (5 Dec, "I think we can just keep the one line"): only Ladi's own line. "I can't do that twice, Salvage." and
+  // "That cost more than you're worth. Stay behind it." are retired by Ladi, 5 Dec (her saves should not show she has limits).
+  // Said in run 4 only: in run 3 she says nothing to Rook (Ladi), so a save there is silent.
   saved: ["I saved you once. There won't be a next time."],
   /** Text on the short card. Placeholder wording, not story lines. */
   /** The kill (Ladi, 27 Nov 6:27 PM: "a dramatic kill scene where the light dissipates it"): play holds this many ticks while its light tears out of it and it comes apart, then the card. The gameplay thread's pick. */
