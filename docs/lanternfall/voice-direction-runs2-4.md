@@ -9,8 +9,10 @@ false bravado."
   (`gameplay/voice/final/part2-gemini/lines-picked.md`); if a line there has changed since, the build's wording wins.
 - Every direction is my draft except the one marked [Ladi]. They are for performance only and change no words.
 - Each note gives: the feeling; how loud; how fast; what is under it.
-- (thought) marks a thought of Rook's. Thoughts are voiced [Ladi, 5 Dec]. Say them in his ordinary voice at
-  ordinary speed, like a man muttering to himself. Not whispered, not breathy, not slowed, no pause before
+- (thought) marks a thought of Rook's. THOUGHTS ARE NOT VOICED: do not render the (thought) rows [Ladi, 5 Dec,
+  2:20 PM: "I think you were right... Let's keep rooks thoughts unvoiced. They seem weird voiced"].
+  Their notes stay below as the feeling each bubble should read with, and in case Ladi tries voicing again:
+  his ordinary voice at ordinary speed, like a man muttering to himself. Not whispered, not breathy, not slowed, no pause before
   them. (My first note said "closer and quieter", and the takes came out breathy and suspenseful; Ladi, 5 Dec:
   "very breathy and suspenseful and dramatic, but it should just be puzzled, like what's going on".) If a
   thought should sound like a thought, the game's sound can do that; the actor should not.
@@ -164,7 +166,7 @@ Line | Old | New
 
 "Wait, I lit that fire for them." (Rook, thought; was "I lit that fire for them.") | Confused and uneasy; low, slow, a frown, weight on "for them"; "the first cold sense of having been used" | Just plain puzzled, a double take: higher pitched, not deep, quick, rising like a question, "Wait," said quick and light with no pause after it; no weight, no pause, no whisper, no breath, no suspense
 "It has not seen me yet." (Rook, thought) | Stillness, "holding his breath", quiet, even, slow | Plain puzzlement in his ordinary voice and speed; not whispered, not breathy
-All of Rook's thoughts | "Closer and quieter than speech, as if said inside his head" | His ordinary voice, like a man muttering to himself; never whispered, breathy or slowed
+All of Rook's thoughts (NOT VOICED as of 2:20 PM; rows kept for the record) | "Closer and quieter than speech, as if said inside his head" | His ordinary voice, like a man muttering to himself; never whispered, breathy or slowed
 
 On the words [L, 5 Dec, 2:01 PM]: I had cautioned that "I lit that fire for them." is a flat statement, which
 pulls toward a weighed, dramatic reading. Ladi put "Wait," in front. The line is now "Wait, I lit that fire for

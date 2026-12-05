@@ -1182,3 +1182,14 @@ one chance to ask, so slow was wrong; my row had the pleading but asked for "qui
 which the voice model turned into deep and dragged. New row: hurried, near pleading, ordinary pitch, one quick
 catch at the "...", no break in the voice. Her four lines around it stay unhurried, so his hurry sits against
 her lack of it. Third time today that "low/slow/quiet" in my notes produced a deep, dramatic take.
+
+## 5 Dec 2026, 2:20 PM: Rook's thoughts are UNVOICED again [L]
+Ladi (build thread), after hearing takes: "I think you were right... Let's keep rooks thoughts unvoiced. They
+seem weird voiced". This reverses the 10:40 AM ruling of the same day. Taste item 20, Rook's sheet and
+`voice-direction-runs2-4.md` are changed back; the (thought) rows there are marked "do not render" and kept
+as notes on how each bubble should read.
+Still standing: the thought's text "Wait, I lit that fire for them." Ladi added "Wait," for the voice take,
+and I have left it, because on the page it also reads as puzzlement better than the flat statement did. Not
+re-asked; Ladi can drop it.
+Consequence for writing: with no actor, a thought's feeling must be in its words. A flat statement of a fact
+he already knows reads as a realisation (today's lesson), so a puzzled thought should be worded as puzzled.
