@@ -76,3 +76,27 @@ be sure. Go and sleep, the pair of you..."; thought with a second sentence, "How
   sleep"; the thought is one sentence. Not re-read (one round; the changes are the readers' own).
 Open for Ladi: the three lines; the three-word card; whether the one-sentence thought shows enough surprise
 (Ladi's ruling: "Rook is surprised it is known this far away").
+
+## ADDED 5 Dec 2026, 10:58 AM: Fen's line at the first post "doesn't sound like him" [L]
+**Ladi, gameplay thread, 10:55 AM [L]:** "Fen's light \"I can light them...\" doesn't sound like him. Can you ask
+the story thread to change that line?" The line was my draft of 1 Dec: "I can light them, I can light all of
+them, I just can't make them stay lit, that's the bit they want you for."
+My read of the fault [mine, asked of Ladi]: eager and boastful ("I can light all of them"), and the last
+clause is the writer explaining the plot through him. Ladi's approved lines for him ("I'm Fen, by the way, in
+case you were wondering, which you weren't, I can tell."; the creed lines; "That's his blood, mom.") are
+steady, dry and watchful, with an aside tacked on. The gameplay thread described him as "grown-up and never
+panicky"; those words are not in the bible and I have asked where they come from.
+Blind ranking (`workflow/fen-post1-blind.md`, seven candidates, the old line among them unlabelled; the reader
+was given only Ladi's lines for him): the old line came last ("boastful and a little excitable", "neatly sums
+up the division of labour"). First: "He said I spark them and you feed them, so that's it sparked, and it's
+yours now, I think that's how it goes." but it does not tell the player the flame is dying. The reader said
+none of the seven was quite right for that reason.
+Sent to Ladi at 10:58 AM [all D]:
+- My pick (the first-ranked line with the cue added, not re-read): "He said I spark them and you feed them, so
+  that's it sparked, and it's going out already, so I think this is your bit."
+- Alternates: the first-ranked line as it was; and "I did the fire bit. He said the rest is you, I don't know
+  what the rest is, I only know the fire bit."
+- The same fault is in my closing line of this morning ("...look, it's still going, you can see the whole way
+  back to the gate from here."). Offered instead: "That's all of them, and the small one's still going, which I
+  didn't think it would."
+Gameplay is holding both lines out of the voicing until Ladi picks.
