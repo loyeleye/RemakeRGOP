@@ -112,3 +112,5 @@ outside every other lamp's light. The board is wider (x -26 to 19). The camp gat
 L1 and the yard's apron are where they were, and the last stretch below S7 has open dark ground too, so L8's band has room for lights (gameplay, 5 Dec). Per post, the json gives its parents, next posts, the street tiles from each
 parent (for walking 3 tiles down it), Fen's spot (or turnBack to the fork behind a dead end), the crew's spots, the
 clue (chalk, plain or bent), the dead end's blockage, and coin. DRAFT.
+
+**Approved:** Ladi, 5 Dec 2:09 AM PT, "This looks good", on border-road-maze-plan-4.
