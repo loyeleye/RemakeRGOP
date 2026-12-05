@@ -837,3 +837,13 @@ word. My placement, two draft answers for the Fixer and the holes are in `part2-
 Part 1 ferryman, so his answer must be neither a lie nor a wink; no ruling found on how he reached the sky);
 whether the first line is always asked. LESSON: when Ladi lists a question, the question itself goes on the
 list in plain words; a scene that touches the same subject does not replace it.
+
+## 5 Dec 2026, 12:18 AM: homecoming stills after Ladi's notes (reported by the cutscene thread)
+Reported, not seen by me and not Ladi's words: Ladi gave notes on the stills in the cutscene thread; site v163.
+Home 4 v3: Rook stands down the alley beside the Fixer and Solenne, as on the map, and the mother looks
+frightened for Fen. New Home 2b (`homecoming-2b-rook-blink`): the frame of Home 2 with his eyes closed, between
+Home 2 and Home 3. Home 3 v3: the empty loop in full view at his left hip, his fist pressed against it. Home 5
+v2: Fen is out of it because he is already inside; the mother alone, wet-eyed, a hand on her chest. Order now:
+hug, face, blink, fist, point, look. Home 3 (the fist) still waits on Ladi's keep.
+Checked against the scene of record: Home 5 without Fen fits beat 6 ("Go inside and wash." comes before her
+thanks to the three). Nothing else in the scene changes.
