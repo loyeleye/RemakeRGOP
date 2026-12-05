@@ -27,8 +27,11 @@ word for word (taste item 28).
   - Follow-up, Rook: "Is there another way besides the lift? Is this the only one?" [L]
     - Fixer: "As far as anyone here knows, yes. There are people who've gone looking for another one over the
       years, but I've never heard of anybody finding one." [D, no blind read yet]
-    - Follow-up: Rook asks about a sky skiff [L idea, no wording from Ladi]. No line and no answer drafted:
-      it waits on a world rule (below).
+    - Follow-up, Rook: "What about a sky skiff? Is there one down here?" [D; the idea is L, the words are
+      mine, offered to Ladi 12:21 AM]
+      - Fixer: "Well, we don't have those down here... You would need a lot of light to hold up a skiff and any
+        light that bright would be sure to bring trouble." [L, 5 Dec 12:19 AM, word for word. Ladi: "This
+        line could be a bit shaky so poke holes if you see them."]
 - I suggested the first line is always asked at the top of the first visit, as the gate exchange opens the
   second and "She said later" the third, because every job he takes hangs on this want; the two follow-ups stay
   the player's choice [D]. This makes the children chain no longer the only chain two deep.
@@ -50,6 +53,15 @@ word for word (taste item 28).
 3. Checked and fine: "my island in the sky" says where he is from, not how he fell and not Hesta's name, so
    the guard (Part 3 beat 7 is first) holds.
 4. Overlap to trim when the lines are settled: the answer to "What is the order?" also says they hold the lift.
+**The skiff answer [L] and what I told Ladi about it, 12:21 AM.** New world fact [L]: there are no skiffs in the
+low grounds; a skiff needs a lot of light to hold it up; a light that bright brings trouble. It fits spine rule
+1 and the city's fear of a bright light. It answers hole 1: he does not say it cannot be done, he says what it
+takes and what it costs, so Arc 4 cannot catch him lying. Holes raised, not answered: (a) he explains what holds
+a skiff up to a lamplighter, from a city with no skiffs; the twist table allows "only his use of Rook's name"
+as his tell before Arc 4, so this would be a second, quieter one; I like it and asked whether Ladi wants it.
+(b) "A lot of light" points at Solenne and the shard Rook carries; the line answers itself, but it is a seed
+for any later lift by her light. (c) With this, three of his first-visit answers land on bright lights being
+feared (the city, its people, the skiff); the two that are mine should be thinned.
 Not yet done: blind read and bible check of the two [D] answers (lanternfall-lines steps); nothing sent to the
 build thread until Ladi answers the placement.
 
