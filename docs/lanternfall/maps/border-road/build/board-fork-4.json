@@ -1,0 +1,1368 @@
+{
+ "about": "The border road, draft 4: the fork becomes a small maze (Ladi, 5 Dec 1:50 AM: \"make the border road fork more of a puzzle / miniature maze\", the gameplay thread's v4 in docs/lanternfall/part2-border-run-v2.md). Maps thread, 5 Dec 2026. The camp gate, the trunk to L1 and the yard's apron are where they were; from L2 on it is new, and the board is wider (x -26 to 19). DRAFT for Ladi, gameplay and the build.",
+ "frame": {
+  "x0": -26,
+  "x1": 19,
+  "y0": -57,
+  "y1": -12
+ },
+ "legend": {
+  ".": "a street (floor-road.webp), walkable",
+  ",": "dark open ground beside the trunk, as drafts 2 and 3, walkable",
+  "P": "a lamp post, solid (clue: chalk, plain or bent, per post)",
+  "B": "fallen buildings between the streets: broken walls and heaped stone, solid, 2 to 3 high, so a street round the corner stays dark and hidden",
+  "x": "a blockage at a dead end, solid",
+  "w": "the dry well at the west lane's end, solid",
+  "v": "the drop at C8's end: the street broken off over the low ground, not walkable",
+  "#": "not on this board"
+ },
+ "rows": [
+  "##############################################",
+  "##############################################",
+  "#########################...##################",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,..P..,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  ",,,,,,,,,,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,",
+  "BBBBBBBBBBBBBBBBBBBBBBBB.....BBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBB.......................xxBB",
+  "BBBBBBBBBBBBBBBBBB...........................B",
+  "BBBBBBBBBBBBBBBBB...P.....P.....P......P..xxxB",
+  "BBBBBBBBBBBBBBB.............................BB",
+  "BBBBBBBBBBBBB.......BBBBBBBBBBBBB....BBBBBBBBB",
+  "BBBBB...............BBBBBBBBBBBBBB....BBBBBBBB",
+  "BBBBxw..P......P....BBBBBBBBBBBBBBB.P..BBBBBBB",
+  "BBBB...................BBBBBBBBBBBB....BBBBBBB",
+  "BBBBBx................P.BBBBBBBBBBBB....BBBBBB",
+  "BBBBBBBBBBBBB.....BB.....BBBBBBBBBBBB...xBBBBB",
+  "BBBBBBBBBBBBBB....BBBB....BBBBBBBBBBBBxxBBBBBB",
+  "BBBBBBBBBBBBBB....BBBBB...BBBBBBBBBBBBBxBBBBBB",
+  "BBBBBBBBBBBBBB....BBBBB....BBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBB..P..BBBBB....BBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBB.....BBBB..P.BBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBB.....B.....BBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBB.........BBBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBB........BBBBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBB......P..BBBBBBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBB...........BBBBBBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBB....P....B....BBBBBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBB.......BBBBB....BBBBBBBBBBBBBBBBBBBBBB",
+  "BBBBB...P....BBBBBBB............xxBBBBBBBBBBBB",
+  "BBBvv.....BBBBBBBBBBB........P..xxxBBBBBBBBBBB",
+  "BBBvv...BBBBBBBBBBBBB.P.........xxBBBBBBBBBBBB",
+  "BBBvv.BBBBBBBBBBBBBBB.....BBBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBBBBB.....BBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBBBBBB..P..BBBBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBBBBBB.......BBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBBBBBB.......BBBBBBBBBBBBBBBB",
+  "BBBBBBBBBBBBBBBBBBBBBBB.......BBBBBBBBBBBBBBBB"
+ ],
+ "start": {
+  "rook": [
+   0,
+   -51
+  ],
+  "fen": [
+   1.5,
+   -50
+  ]
+ },
+ "posts": [
+  {
+   "id": "L1",
+   "at": [
+    0,
+    -49
+   ],
+   "parents": [],
+   "next": [
+    "L2"
+   ],
+   "toNext": {
+    "L2": 6.5
+   },
+   "street": {},
+   "route": "straight (and the long way)",
+   "fen": [
+    0,
+    -44
+   ],
+   "crew": {
+    "pack": [
+     1,
+     -51
+    ],
+    "tend": [
+     -1,
+     -51
+    ],
+    "outrider": [
+     0,
+     -52
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "L2",
+   "at": [
+    0,
+    -42.5
+   ],
+   "parents": [
+    "L1"
+   ],
+   "next": [
+    "A3",
+    "S3"
+   ],
+   "toNext": {
+    "A3": 6.5,
+    "S3": 6.5
+   },
+   "street": {
+    "L1": [
+     [
+      0,
+      -48
+     ],
+     [
+      0,
+      -47
+     ],
+     [
+      0,
+      -46
+     ],
+     [
+      0,
+      -45
+     ],
+     [
+      0,
+      -44
+     ],
+     [
+      0,
+      -43
+     ]
+    ]
+   },
+   "route": "straight (and the long way)",
+   "fen": [
+    0,
+    -44
+   ],
+   "fork": true,
+   "crew": {
+    "pack": [
+     1,
+     -44
+    ],
+    "tend": [
+     -1,
+     -44
+    ],
+    "outrider": [
+     0,
+     -46
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "A3",
+   "at": [
+    6.5,
+    -42.5
+   ],
+   "parents": [
+    "L2"
+   ],
+   "next": [
+    "A4",
+    "A4b"
+   ],
+   "toNext": {
+    "A4": 6.5,
+    "A4b": 6.4
+   },
+   "street": {
+    "L2": [
+     [
+      1,
+      -42
+     ],
+     [
+      2,
+      -42
+     ],
+     [
+      3,
+      -42
+     ],
+     [
+      4,
+      -42
+     ],
+     [
+      5,
+      -42
+     ]
+    ]
+   },
+   "route": "dead end",
+   "fen": [
+    5,
+    -43
+   ],
+   "fork": true,
+   "crew": {
+    "pack": [
+     5,
+     -44
+    ],
+    "tend": [
+     5,
+     -42
+    ],
+    "outrider": [
+     3,
+     -43
+    ]
+   },
+   "clue": "bent"
+  },
+  {
+   "id": "A4",
+   "at": [
+    13,
+    -42.5
+   ],
+   "parents": [
+    "A3"
+   ],
+   "next": [],
+   "toNext": {},
+   "street": {
+    "A3": [
+     [
+      8,
+      -42
+     ],
+     [
+      10,
+      -42
+     ],
+     [
+      12,
+      -42
+     ]
+    ]
+   },
+   "route": "dead end",
+   "turnBack": "A3",
+   "crew": {
+    "pack": [
+     11,
+     -44
+    ],
+    "tend": [
+     11,
+     -42
+    ],
+    "outrider": [
+     10,
+     -43
+    ]
+   },
+   "deadEnd": {
+    "blockage": [
+     16,
+     -42
+    ],
+    "what": "a fallen arch across the arcade, stone to the roof"
+   },
+   "coin": [
+    15,
+    -42.5
+   ],
+   "clue": "bent",
+   "fen": [
+    5,
+    -43
+   ]
+  },
+  {
+   "id": "A4b",
+   "at": [
+    10.5,
+    -37.5
+   ],
+   "parents": [
+    "A3"
+   ],
+   "next": [],
+   "toNext": {},
+   "street": {
+    "A3": [
+     [
+      7,
+      -42
+     ],
+     [
+      8,
+      -41
+     ],
+     [
+      8,
+      -40
+     ],
+     [
+      9,
+      -39
+     ],
+     [
+      10,
+      -39
+     ]
+    ]
+   },
+   "route": "dead end",
+   "turnBack": "A3",
+   "crew": {
+    "pack": [
+     10,
+     -39
+    ],
+    "tend": [
+     9,
+     -38
+    ],
+    "outrider": [
+     9,
+     -40
+    ]
+   },
+   "deadEnd": {
+    "blockage": [
+     13,
+     -34
+    ],
+    "what": "a cart on its side and the house front fallen over it"
+   },
+   "clue": "bent",
+   "fen": [
+    5,
+    -43
+   ]
+  },
+  {
+   "id": "S3",
+   "at": [
+    -6.5,
+    -42.5
+   ],
+   "parents": [
+    "L2"
+   ],
+   "next": [
+    "S4"
+   ],
+   "toNext": {
+    "S4": 6.7
+   },
+   "street": {
+    "L2": [
+     [
+      -1,
+      -42
+     ],
+     [
+      -2,
+      -42
+     ],
+     [
+      -3,
+      -42
+     ],
+     [
+      -4,
+      -42
+     ],
+     [
+      -5,
+      -42
+     ]
+    ]
+   },
+   "route": "straight (and the long way)",
+   "fen": [
+    -10,
+    -38
+   ],
+   "crew": {
+    "pack": [
+     -5,
+     -42
+    ],
+    "tend": [
+     -5,
+     -44
+    ],
+    "outrider": [
+     -4,
+     -43
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "S4",
+   "at": [
+    -11,
+    -37.5
+   ],
+   "parents": [
+    "S3"
+   ],
+   "next": [
+    "B5w",
+    "S5",
+    "B5e"
+   ],
+   "toNext": {
+    "B5w": 6.5,
+    "S5": 6.6,
+    "B5e": 6.7
+   },
+   "street": {
+    "S3": [
+     [
+      -7,
+      -42
+     ],
+     [
+      -8,
+      -41
+     ],
+     [
+      -9,
+      -40
+     ],
+     [
+      -10,
+      -39
+     ]
+    ]
+   },
+   "route": "straight (and the long way)",
+   "fen": [
+    -10,
+    -39
+   ],
+   "fork": true,
+   "crew": {
+    "pack": [
+     -9,
+     -38
+    ],
+    "tend": [
+     -11,
+     -39
+    ],
+    "outrider": [
+     -9,
+     -40
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "B5w",
+   "at": [
+    -17.5,
+    -37.5
+   ],
+   "parents": [
+    "S4"
+   ],
+   "next": [],
+   "toNext": {},
+   "street": {
+    "S4": [
+     [
+      -12,
+      -38
+     ],
+     [
+      -13,
+      -38
+     ],
+     [
+      -14,
+      -38
+     ],
+     [
+      -15,
+      -38
+     ],
+     [
+      -16,
+      -38
+     ],
+     [
+      -17,
+      -38
+     ]
+    ]
+   },
+   "route": "dead end",
+   "turnBack": "S4",
+   "crew": {
+    "pack": [
+     -16,
+     -37
+    ],
+    "tend": [
+     -16,
+     -39
+    ],
+    "outrider": [
+     -15,
+     -38
+    ]
+   },
+   "deadEnd": {
+    "blockage": [
+     -21,
+     -38
+    ],
+    "what": "the lane ends at a dry well, the houses round it fallen in"
+   },
+   "clue": "bent",
+   "fen": [
+    -10,
+    -39
+   ]
+  },
+  {
+   "id": "S5",
+   "at": [
+    -10,
+    -31
+   ],
+   "parents": [
+    "S4"
+   ],
+   "next": [
+    "S6"
+   ],
+   "toNext": {
+    "S6": 6.7
+   },
+   "street": {
+    "S4": [
+     [
+      -11,
+      -37
+     ],
+     [
+      -11,
+      -36
+     ],
+     [
+      -11,
+      -35
+     ],
+     [
+      -10,
+      -34
+     ],
+     [
+      -10,
+      -33
+     ],
+     [
+      -10,
+      -32
+     ]
+    ]
+   },
+   "route": "straight",
+   "fen": [
+    -6,
+    -27
+   ],
+   "crew": {
+    "pack": [
+     -9,
+     -33
+    ],
+    "tend": [
+     -11,
+     -32
+    ],
+    "outrider": [
+     -10,
+     -34
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "S6",
+   "at": [
+    -5.5,
+    -26
+   ],
+   "parents": [
+    "S5",
+    "B6e"
+   ],
+   "next": [
+    "C7",
+    "S7"
+   ],
+   "toNext": {
+    "C7": 6.7,
+    "S7": 5.9
+   },
+   "street": {
+    "S5": [
+     [
+      -9,
+      -30
+     ],
+     [
+      -8,
+      -29
+     ],
+     [
+      -7,
+      -28
+     ],
+     [
+      -7,
+      -27
+     ],
+     [
+      -6,
+      -27
+     ]
+    ],
+    "B6e": [
+     [
+      -1,
+      -30
+     ],
+     [
+      -2,
+      -29
+     ],
+     [
+      -3,
+      -28
+     ],
+     [
+      -4,
+      -27
+     ],
+     [
+      -5,
+      -27
+     ],
+     [
+      -5,
+      -26
+     ]
+    ]
+   },
+   "route": "straight (and the long way)",
+   "fen": [
+    -7,
+    -27
+   ],
+   "fork": true,
+   "crew": {
+    "pack": [
+     -6,
+     -28
+    ],
+    "tend": [
+     -7,
+     -27
+    ],
+    "outrider": [
+     -8,
+     -28
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "B5e",
+   "at": [
+    -4.5,
+    -36
+   ],
+   "parents": [
+    "S4"
+   ],
+   "next": [
+    "B6e"
+   ],
+   "toNext": {
+    "B6e": 7.1
+   },
+   "street": {
+    "S4": [
+     [
+      -10,
+      -37
+     ],
+     [
+      -9,
+      -37
+     ],
+     [
+      -8,
+      -37
+     ],
+     [
+      -7,
+      -37
+     ],
+     [
+      -6,
+      -36
+     ],
+     [
+      -5,
+      -36
+     ]
+    ]
+   },
+   "route": "the long way",
+   "fen": [
+    -1,
+    -32
+   ],
+   "crew": {
+    "pack": [
+     -6,
+     -37
+    ],
+    "tend": [
+     -6,
+     -35
+    ],
+    "outrider": [
+     -7,
+     -37
+    ]
+   },
+   "clue": "plain"
+  },
+  {
+   "id": "B6e",
+   "at": [
+    0,
+    -30.5
+   ],
+   "parents": [
+    "B5e"
+   ],
+   "next": [
+    "S6"
+   ],
+   "toNext": {
+    "S6": 7.1
+   },
+   "street": {
+    "B5e": [
+     [
+      -4,
+      -35
+     ],
+     [
+      -3,
+      -34
+     ],
+     [
+      -2,
+      -33
+     ],
+     [
+      -1,
+      -32
+     ],
+     [
+      -1,
+      -31
+     ],
+     [
+      0,
+      -31
+     ]
+    ]
+   },
+   "route": "the long way",
+   "fen": [
+    -4,
+    -27
+   ],
+   "crew": {
+    "pack": [
+     0,
+     -32
+    ],
+    "tend": [
+     -2,
+     -31
+    ],
+    "outrider": [
+     -2,
+     -33
+    ]
+   },
+   "clue": "plain"
+  },
+  {
+   "id": "C7",
+   "at": [
+    -12,
+    -24.5
+   ],
+   "parents": [
+    "S6"
+   ],
+   "next": [
+    "C8"
+   ],
+   "toNext": {
+    "C8": 7.2
+   },
+   "street": {
+    "S6": [
+     [
+      -7,
+      -26
+     ],
+     [
+      -8,
+      -25
+     ],
+     [
+      -9,
+      -25
+     ],
+     [
+      -10,
+      -25
+     ],
+     [
+      -11,
+      -25
+     ]
+    ]
+   },
+   "route": "dead end",
+   "fen": [
+    -17,
+    -22
+   ],
+   "crew": {
+    "pack": [
+     -10,
+     -24
+    ],
+    "tend": [
+     -11,
+     -26
+    ],
+    "outrider": [
+     -9,
+     -25
+    ]
+   },
+   "clue": "bent"
+  },
+  {
+   "id": "C8",
+   "at": [
+    -18.5,
+    -21.5
+   ],
+   "parents": [
+    "C7"
+   ],
+   "next": [],
+   "toNext": {},
+   "street": {
+    "C7": [
+     [
+      -13,
+      -24
+     ],
+     [
+      -14,
+      -24
+     ],
+     [
+      -15,
+      -23
+     ],
+     [
+      -16,
+      -23
+     ],
+     [
+      -17,
+      -22
+     ]
+    ]
+   },
+   "route": "dead end",
+   "turnBack": "S6",
+   "crew": {
+    "pack": [
+     -17,
+     -21
+    ],
+    "tend": [
+     -17,
+     -23
+    ],
+    "outrider": [
+     -16,
+     -23
+    ]
+   },
+   "deadEnd": {
+    "blockage": [
+     -22,
+     -20
+    ],
+    "what": "the street breaks off: a drop to the low ground, a long way down in the dark"
+   },
+   "coin": [
+    -20.5,
+    -20.5
+   ],
+   "clue": "bent",
+   "fen": [
+    -7,
+    -27
+   ]
+  },
+  {
+   "id": "S7",
+   "at": [
+    -3.5,
+    -20.5
+   ],
+   "parents": [
+    "S6"
+   ],
+   "next": [
+    "L8",
+    "D8"
+   ],
+   "toNext": {
+    "L8": 6.0,
+    "D8": 6.5
+   },
+   "street": {
+    "S6": [
+     [
+      -5,
+      -25
+     ],
+     [
+      -5,
+      -24
+     ],
+     [
+      -4,
+      -23
+     ],
+     [
+      -4,
+      -22
+     ],
+     [
+      -4,
+      -21
+     ]
+    ]
+   },
+   "route": "straight (and the long way)",
+   "fen": [
+    -4,
+    -22
+   ],
+   "fork": true,
+   "crew": {
+    "pack": [
+     -3,
+     -22
+    ],
+    "tend": [
+     -5,
+     -22
+    ],
+    "outrider": [
+     -5,
+     -23
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "L8",
+   "at": [
+    -1,
+    -15
+   ],
+   "parents": [
+    "S7"
+   ],
+   "next": [],
+   "toNext": {
+    "apron": 2.2
+   },
+   "street": {
+    "S7": [
+     [
+      -3,
+      -20
+     ],
+     [
+      -3,
+      -19
+     ],
+     [
+      -2,
+      -18
+     ],
+     [
+      -2,
+      -17
+     ],
+     [
+      -1,
+      -16
+     ]
+    ]
+   },
+   "route": "straight (and the long way)",
+   "fen": [
+    0,
+    -13
+   ],
+   "crew": {
+    "pack": [
+     -1,
+     -17
+    ],
+    "tend": [
+     -3,
+     -16
+    ],
+    "outrider": [
+     -2,
+     -18
+    ]
+   },
+   "clue": "chalk"
+  },
+  {
+   "id": "D8",
+   "at": [
+    3,
+    -21
+   ],
+   "parents": [
+    "S7"
+   ],
+   "next": [],
+   "toNext": {},
+   "street": {
+    "S7": [
+     [
+      -3,
+      -21
+     ],
+     [
+      -2,
+      -21
+     ],
+     [
+      -1,
+      -21
+     ],
+     [
+      0,
+      -21
+     ],
+     [
+      1,
+      -21
+     ],
+     [
+      2,
+      -21
+     ]
+    ]
+   },
+   "route": "dead end",
+   "turnBack": "S7",
+   "crew": {
+    "pack": [
+     1,
+     -22
+    ],
+    "tend": [
+     1,
+     -20
+    ],
+    "outrider": [
+     0,
+     -21
+    ]
+   },
+   "deadEnd": {
+    "blockage": [
+     6,
+     -21
+    ],
+    "what": "a wall of fallen floors, the yard's glow showing over it"
+   },
+   "clue": "bent",
+   "fen": [
+    -4,
+    -22
+   ]
+  }
+ ],
+ "routes": {
+  "straight": [
+   "L1",
+   "L2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7",
+   "L8"
+  ],
+  "long": [
+   "L1",
+   "L2",
+   "S3",
+   "S4",
+   "B5e",
+   "B6e",
+   "S6",
+   "S7",
+   "L8"
+  ],
+  "deadEnds": [
+   [
+    "L2",
+    "A3",
+    "A4"
+   ],
+   [
+    "L2",
+    "A3",
+    "A4b"
+   ],
+   [
+    "S4",
+    "B5w"
+   ],
+   [
+    "S6",
+    "C7",
+    "C8"
+   ],
+   [
+    "S7",
+    "D8"
+   ]
+  ]
+ },
+ "clues": {
+  "chalk": "the crew's chalk mark on the straight route's posts, seen only in a lamp's light up close",
+  "ruts": {
+   "what": "cart ruts worn in the straight route's streets",
+   "tiles": [
+    [
+     -11,
+     -37
+    ],
+    [
+     -11,
+     -36
+    ],
+    [
+     -11,
+     -35
+    ],
+    [
+     -10,
+     -39
+    ],
+    [
+     -10,
+     -34
+    ],
+    [
+     -10,
+     -33
+    ],
+    [
+     -10,
+     -32
+    ],
+    [
+     -9,
+     -40
+    ],
+    [
+     -9,
+     -30
+    ],
+    [
+     -8,
+     -41
+    ],
+    [
+     -8,
+     -29
+    ],
+    [
+     -7,
+     -42
+    ],
+    [
+     -7,
+     -28
+    ],
+    [
+     -7,
+     -27
+    ],
+    [
+     -6,
+     -27
+    ],
+    [
+     -5,
+     -42
+    ],
+    [
+     -5,
+     -25
+    ],
+    [
+     -5,
+     -24
+    ],
+    [
+     -4,
+     -42
+    ],
+    [
+     -4,
+     -23
+    ],
+    [
+     -4,
+     -22
+    ],
+    [
+     -4,
+     -21
+    ],
+    [
+     -3,
+     -42
+    ],
+    [
+     -3,
+     -20
+    ],
+    [
+     -3,
+     -19
+    ],
+    [
+     -2,
+     -42
+    ],
+    [
+     -2,
+     -18
+    ],
+    [
+     -2,
+     -17
+    ],
+    [
+     -1,
+     -42
+    ],
+    [
+     -1,
+     -16
+    ],
+    [
+     0,
+     -48
+    ],
+    [
+     0,
+     -47
+    ],
+    [
+     0,
+     -46
+    ],
+    [
+     0,
+     -45
+    ],
+    [
+     0,
+     -44
+    ],
+    [
+     0,
+     -43
+    ]
+   ]
+  },
+  "bent": "the posts on dead-end branches are newer, bent, with no bracket for the lamp's hood",
+  "plain": "the long way's two posts are old and plain, no chalk: the crew don't use it, but it is not a dead end",
+  "glow": "the yard's glow shows over the roofs to the south all the way"
+ },
+ "rules": "As the gameplay thread's v4: any open way can be picked by walking 3 tiles down its street (the first 3 of the post's street list) or leaving a light on its rim; Fen walks there on lit ground and sparks it. At a dead end, once its last lamp is full its blockage shows, and Fen turns back to the nearest fork behind (turnBack) and waits at that fork's spot. Lit lamps stay lit until a loss; a loss is the road again from the camp gate; coin found stays found.",
+ "crew": "as drafts 2 and 3: one lamp behind, never off lit ground, at the pack, tend and outrider spots of the post behind the newest.",
+ "lights": {
+  "band": [
+   5,
+   11
+  ],
+  "note": "none on an open street until it is picked (v4)"
+ }
+}
