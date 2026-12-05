@@ -2868,7 +2868,8 @@ const PASS = {
   inSec: 1.2,
   holdSec: 4.2,
   outSec: 1.4,
-  border: { lines: ["By morning the road was lit all the way to the yard.", "The next night, at the fire."], draft: true },
+  // The story thread (5 Dec, draft): only this, no narrator (Ladi's taste rule 20), the fire's sound coming up under the black.
+  border: { lines: ["The next night."], draft: true },
 };
 function passOver(p: { lines: string[]; draft?: boolean }, then: () => void) {
   document.getElementById("pass-card")?.remove();
