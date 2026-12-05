@@ -704,3 +704,7 @@ maps (the visit-3 chair is not needed). Sections 4 to 7 of `part2-after-run4-bea
 on the first night, or after he pays her and she walks away at the arrival. My pick: the arrival, so that Rook
 never gives his name back and the Fixer's later "Rook" is clean. A line offered. Build told.
 
+**11:34 PM, Ladi: "Yes we need a drawn still for the mother hugging Fen"** [L, a go for that one still]. Passed to
+the cutscene thread with Ladi's message, and to the cast thread because she has no look yet. My brief for the
+still (details D): the hug at her door in the evening, under or between the wrecks; Fen hooded; old blood on
+his cloak under her hand, with nothing to say which night it is from.
