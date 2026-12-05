@@ -1515,6 +1515,8 @@ function runTuneTick(st: StoryView) {
     }
     return runMusic(walkTune(w.n), w.after ? D.after : w.cold > 0 || w.held ? 0 : 1, false, w.after ? D.backSec : D.outSec);
   }
+  // The arrival at the wreck city (Ladi, 4 Dec: "Arriving to wreck city needs music"): its own tune from the first wide picture, going down as the scene ends. Silent until the file is in.
+  if (st.arrival) return runMusic("arrival", st.arrival.done ? 0 : 1, false, st.arrival.done ? 1.2 : undefined);
   if (st.border && !st.border.walk) {
     const b = st.border, step = Math.min(1, b.song / Math.max(1, M.borderStages - 1));
     return runMusic("border", M.borderFrom + (1 - M.borderFrom) * step, !!b.end || lost);
@@ -1601,7 +1603,7 @@ function storyTickSound(s: GameSnapshot) {
   else walkFeet.size && (walkFeet.clear(), sound.walkWind(null));
   panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => (sound.speak(who, text), VOICE_SECONDS[`${who}|${text}`]), face: (who) => faceOf({ who, text: "" }), name: nameNow });
   // Part 2's air after the wreck: the city, the wayside, the road and the camp each have their own (no creak past run 1).
-  p2Bed(st.city ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
+  p2Bed(st.city || st.arrival || st.hub ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
   runTuneTick(st);
   if (st.dying) dyingSound(st.dying, s);
   else if (st.sieve) void 0;

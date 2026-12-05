@@ -344,9 +344,9 @@ export function sceneRelease() {
  * `borderFrom` of its level to all of it. The day walk has three (the gameplay thread's mureka-daywalk.md, 3 Dec): the road
  * for stretches 1 and 2, the hamlet for 3 and dusk for 4, which goes out at the sign and comes back low after.
  */
-export const RUN_TUNES = { border: "p2-border.mp3", run5: "p2-run5.mp3", run6: "p2-run6.mp3", run7: "p2-run7.mp3", run8: "p2-run8.mp3", run9: "p2-run9.mp3", dwRoad: "p2-daywalk-road.mp3", dwHamlet: "p2-daywalk-hamlet.mp3", dwDusk: "p2-daywalk-dusk.mp3" } as const;
+export const RUN_TUNES = { border: "p2-border.mp3", run5: "p2-run5.mp3", run6: "p2-run6.mp3", run7: "p2-run7.mp3", run8: "p2-run8.mp3", run9: "p2-run9.mp3", dwRoad: "p2-daywalk-road.mp3", dwHamlet: "p2-daywalk-hamlet.mp3", dwDusk: "p2-daywalk-dusk.mp3", arrival: "p2-city-arrival.mp3" } as const;
 export type RunTune = keyof typeof RUN_TUNES;
-export const RUN_MUSIC = { gain: { border: 0.5, run5: 0.5, run6: 0.5, run7: 0.5, run8: 0.5, run9: 0.5, dwRoad: 0.45, dwHamlet: 0.45, dwDusk: 0.45 } as Record<RunTune, number>, in: 1.5, follow: 0.5, bellDuck: 0.35, borderFrom: 0.5, borderStages: 3 };
+export const RUN_MUSIC = { gain: { border: 0.5, run5: 0.5, run6: 0.5, run7: 0.5, run8: 0.5, run9: 0.5, dwRoad: 0.45, dwHamlet: 0.45, dwDusk: 0.45, arrival: 0.45 } as Record<RunTune, number>, in: 1.5, follow: 0.5, bellDuck: 0.35, borderFrom: 0.5, borderStages: 3 };
 
 let runTune: { key: RunTune; g: GainNode; src: AudioBufferSourceNode | null; c: AudioContext } | null = null;
 const runMissing = new Set<string>();
