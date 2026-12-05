@@ -817,3 +817,23 @@ fist is not at it; the bible has the hook at his left hip and Ladi's words were 
 be"; (2) the blood is on his cloak's shoulder in the hug and on his shirt front when he points; (3) Rook's
 shirt is dark in one still and white in another, and the forehead scratch is missing from the face; (4) in the
 last still the staff may be in his left hand; (5) Fen reads nearer 8 or 9 than 13.
+
+## 5 Dec 2026, 12:06 AM: the cutscene thread fixed the homecoming stills
+Reported by the cutscene thread (not Ladi's ruling): new files with `-v2` in the same folder, stills site v162.
+Still 3 (fist): the empty ring now hangs at his LEFT hip, half under his left fist, light at his fingers. I
+looked at this one and it matches: the hook is where the lantern used to be. Still 4 (Fen points): the blood
+is now on Fen's jacket by his mother's hand; Rook's shirt is dark as in still 2. Still 2 (Rook's face): the
+forehead scratch shows. I have not looked at the new 2 and 4. Still 5 left as it was unless Ladi flags it.
+Fen's age in the stills comes from the cast thread's reference for him; if he should read 13 and not 9, that is
+a note for the cast thread. Not raised with cast yet. Nothing here is judged by Ladi.
+
+## 5 Dec 2026, 12:07 AM: Rook asks the Fixer for the way up outright [L]
+Ladi: "Rook needs one of his question lines to the Fixer to be the most obvious thing he is probably thinking:
+\"I need to get back up to my island in the sky as soon as possible. Do you know a way up?\" \"Is there another
+way besides the lift? Is this the only one?\"" then "He might even ask about a sky skiff".
+My miss: I had folded Ladi's question 5 into the gate exchange, so he never asked plainly. Lines kept word for
+word. My placement, two draft answers for the Fixer and the holes are in `part2-fixer-questions.md` (section
+"ADDED 5 Dec"), sent to Ladi at 12:10 AM. Open with Ladi: why a skiff cannot make the trip (the Fixer is the
+Part 1 ferryman, so his answer must be neither a lie nor a wink; no ruling found on how he reached the sky);
+whether the first line is always asked. LESSON: when Ladi lists a question, the question itself goes on the
+list in plain words; a scene that touches the same subject does not replace it.
