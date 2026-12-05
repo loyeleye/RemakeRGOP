@@ -135,7 +135,7 @@ Ladi, answering my suggestion that Rook asks about her on the third visit:
 visit makes Rook ask, and the rest are the player's to choose. Asked Ladi to confirm.
 New fact [L]: several others have fallen out of the sky, and most do not survive the drop.
 
-**My view, sent 9:16 PM [D].** Yes. It mends what the blind read found (the same beat twice, Rook carried), it
+**My view, sent 9:13 PM [D].** Yes. It mends what the blind read found (the same beat twice, Rook carried), it
 gives the player something to do in the hub, and it suits both characters: she refuses to explain anything
 and he explains. A man who answers every question plainly is also one the player trusts, so the last night
 hits harder.

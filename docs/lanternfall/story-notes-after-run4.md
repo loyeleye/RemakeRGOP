@@ -654,7 +654,7 @@ spot at the bell and the visit-3 chair, which is version 1; told maps that versi
 Ladi agreed to Rook asking about her on the third visit, and went further: the hub visits between jobs let the
 player ask the Fixer questions, and he answers with lore. Six questions, quoted in full in
 `part2-city-hub-beats.md`. New fact: several others have fallen from the sky, most do not survive the drop
-(bible, world facts). My answer (9:16 PM): yes; what each question runs into; a layout of two per visit; four
+(bible, world facts). My answer (9:13 PM): yes; what each question runs into; a layout of two per visit; four
 things only Ladi can rule (fallen islands said aloud, the Sun Eater named, what the Fixer says of her, and
 whether Rook asks about a child). Build asked whether a question list can be offered.
 
