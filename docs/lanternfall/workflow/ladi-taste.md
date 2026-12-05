@@ -70,4 +70,8 @@ the ruling wins.
     written. Ladi writes long, spoken sentences on purpose; Claude's habit of short flat sentences ("Not quite.
     He was a missing child...") "is how everyone talks in every scene". Watch every draft for that rhythm and
     vary sentence length by speaker.
+29. A glance, a look or a small gesture that a scene turns on is played in stills, not on the map (5 Dec,
+    about Solenne's glance and Rook's fist at camp 1: "will need to be played out in stills - either
+    fullscreen, comic wide portrait etc. Doing this via the map would not be effective"). Same root as the
+    25 Nov lesson: the map's models are too small to show a detail on a character.
 

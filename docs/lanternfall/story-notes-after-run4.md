@@ -991,3 +991,19 @@ the guide. Gameplay is holding both of his lamp-run lines (`first` and `lit`) un
 Ladi's words and my answer are in `part2-after-run4-beats.md`, section 2. Built by the build thread (preview
 version 264). Camp 2's lines are unchanged; the note on them is. Part 1's uses of the full line stay whole.
 Open with Ladi: whether the cutscene thread draws the strip.
+
+## 5 Dec 2026, 11:20 AM: camp 1's glance and fist are stills [L]
+Ladi (as edited at 11:20 AM): "2. Solenne's glance and Rook's fist will need to be played out in stills - either
+fullscreen, comic wide portrait etc. Doing this via the map would not be effective. Could you coordinate with
+the cutscene thread and map thread to make this land?" (The first wording said "Solenne's glances".) So the
+fist is accepted and both are pictures. Taste item 29 added.
+Sent at 11:23 AM, each with Ladi's message attached:
+- Cutscene thread: the brief [D]. Picture 1, her glance, eyes only, unreadable, her "..." on it. Picture 2,
+  Rook looking down at his closed left fist, her shard's light between his fingers, no words. Picture 3,
+  optional and mine: her face turning to the fire for the first time. Format theirs to choose.
+- Build thread: the lines stay on the map; then picture 1 with "...", picture 2; back to the map for the
+  boy's looks. What is built stays as the placeholder.
+- Maps thread: send the cutscene thread the camp 1 board with the three seats and facings; check that she
+  can look at him from a seat with her back to the fire.
+Open with Ladi: her eye colour (the sheet says amber; Ladi said "red hair and red eyes" on 28 Nov), which a
+close picture of her eyes needs.
