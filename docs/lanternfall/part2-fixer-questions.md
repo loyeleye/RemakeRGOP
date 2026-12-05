@@ -53,6 +53,12 @@ word for word (taste item 28).
 3. Checked and fine: "my island in the sky" says where he is from, not how he fell and not Hesta's name, so
    the guard (Part 3 beat 7 is first) holds.
 4. Overlap to trim when the lines are settled: the answer to "What is the order?" also says they hold the lift.
+**RULED, 5 Dec 12:34 AM [L]:** "First way-up line can always be asked and the sky skiff can be read as a tell to
+the astute audience member". My reading of the first half: yes to what I asked, so Rook's first way-up line is
+always asked at the top of the first visit, before the list (told Ladi this is my reading). The two
+follow-ups stay the player's choice. The second half answers hole (a): the skiff answer is a wanted, quiet
+tell; the twist table in the bible now lists it beside his use of Rook's name.
+
 **The skiff answer [L] and what I told Ladi about it, 12:20 AM.** New world fact [L]: there are no skiffs in the
 low grounds; a skiff needs a lot of light to hold it up; a light that bright brings trouble. It fits spine rule
 1 and the city's fear of a bright light. It answers hole 1: he does not say it cannot be done, he says what it

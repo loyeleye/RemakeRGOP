@@ -875,3 +875,9 @@ Reported as Ladi's words to the build thread: "For the Fixer's big lines. Split 
 bubbles". So at the arrival his long lines show one bubble per sentence, words unchanged. That is a display
 ruling and supersedes my "never split" for the arrival's bubbles only; the wording rule (taste item 28) is
 untouched. Also: Solenne now walks out of the arrival down the street and does not vanish.
+
+## 5 Dec 2026, 12:34 AM: way-up line always asked; the skiff answer is a wanted tell [L]
+Ladi: "First way-up line can always be asked and the sky skiff can be read as a tell to the astute audience
+member". Read as: the first way-up line is always asked on the first visit (the answer to my question); the
+Fixer knowing what holds a skiff up is a second allowed tell before Arc 4. Twist table in the bible updated.
+Build thread told, with Ladi's message attached.

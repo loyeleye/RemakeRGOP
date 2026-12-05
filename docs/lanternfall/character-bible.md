@@ -475,7 +475,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 | Holding sunlight stops ageing | Solenne, Hesta, the Fixer | the same flashback | any text, tooltip or bark that says so [L] |
 | The price on Rook is Hesta's | the order's main unit | end of Arc 1 (the unsigned order) | Rook naming Hesta before Part 3 beat 7 |
 | Lumi is alive | Hesta, Corvin | the courier, end of Arc 1 Part 3; shown in Arc 3 | any hint in Arc 1 Part 2 |
-| The Fixer rewinds with her light | the Fixer | Arc 4 | a wink, a sly aside; only his use of Rook's name |
+| The Fixer rewinds with her light | the Fixer | Arc 4 | a wink, a sly aside; only his use of Rook's name, and his skiff answer at the hub, which "can be read as a tell to the astute audience member" [L, 5 Dec] |
 | Hesta pushed Solenne and harvests Offerings | Hesta, Solenne | Arc 3 | destiny talk or sadism from Hesta |
 | The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D] |
 
