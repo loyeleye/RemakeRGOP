@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { CITY, CITY_MAP, CITY_PLACE, cityChar, type CityRun, type CityView } from "../engine/city.js";
 import { City9Fx } from "./city9-dress.js";
+import { cityWrecks, wreckCeiling, wreckMeshes } from "./city-wrecks.js";
 import { WINDOW_TIME, cityGroundTex, frontGlowTex, frontTex, heightDark, roofTex, windowGlow } from "./city-look.js";
 
 /** The look's numbers (the build's). Heights and sizes in tiles. */
@@ -101,6 +102,8 @@ function heights() {
       h += (hash(x, y, 2) - 0.6) * B.ragged * (hash(x, y, 5) < 0.2 ? 3 : 1);
       const cap = capOf(x, y);
       h = Math.max(CITY_LOOK.cover.low * (0.8 + 0.5 * hash(x, y, 4)), Math.min(h, cap * (0.86 + 0.14 * hash(x, y, 3))));
+      // Under a floating wreck (city-wrecks.ts) a house is cut down to clear its underside.
+      h = Math.min(h, wreckCeiling(cityWrecks(capOf), x, y));
       // A doorway stands as a doorway whatever is round it.
       if (ch === "d" || ch === "n") h = Math.max(h, CITY_LOOK.door.h + 0.25);
       out[i] = h;
@@ -283,6 +286,8 @@ export class CityFx {
     const far = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), mat(new THREE.MeshBasicMaterial({ color: L.ground.far }), false));
     far.position.y = -0.03;
     this.all.add(ground, far);
+    // The wrecks of island still floating low over the city, the houses built under them (city-wrecks.ts).
+    this.all.add(wreckMeshes(cityWrecks(capOf), wx, wz, (m) => mat(m, false), low));
 
     // The blocks and the wall: one face for each side that stands above its neighbour.
     // the blocks by the front they are built of, their roofs on their own (city-look.ts), and the wall

@@ -137,3 +137,14 @@ From Ladi's idea in the story thread, via the gameplay thread. Just before the o
 
 ## Update, 1 Dec 2026 (3:14 PM PT): Ladi approves the wreck city plan
 Ladi, on `sketches/wreck-city-plan-1.png`: "The city plan looks good to me. Let's go with it, and then I'll give you some feedback after playing it." The city (arrival and runs 7 to 9, `build/wreck-city.json`) goes to the build thread as it stands. Ladi will give feedback after playing it. The 3D dressing follows once the runs are built.
+
+## Floating wrecks over the city (5 Dec, draft)
+
+Ladi, 4 Dec: people build their houses under or between floating island wrecks so their lights don't travel as far.
+Ladi, 4 Dec 11:33 PM PT: "Yes let's see how it looks." Drawn in code as dressing only (src/client/city-wrecks.ts),
+no tile changes. Seven wrecks hang over the city's houses and its edges, and three big ones sit far out in the dark.
+Each one stays under the city's ceiling (capOf), so it never hides the middle of a walkable tile from the camera.
+That is why they sit over the big blocks and the edges, not over the streets. The houses under a wreck are cut down
+to clear its underside. Their night light is baked in: cold sky on the tops, and the houses' warm light caught on
+the undersides. Map: sketches/wreck-city-wrecks-beacons-1.png (with the beacons' bearings). Stills:
+still-refs/city-wrecks-run7-far-1.png, city-wrecks-run9-near-1.png.
