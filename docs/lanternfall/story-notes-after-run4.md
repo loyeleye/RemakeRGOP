@@ -1137,3 +1137,31 @@ superseded by this one.
 Unchanged: one save line, "I saved you once. There won't be a next time." [L], run 4, once a fight.
 LESSON: before telling Ladi what happens in a run, read whether it can happen in that run, not only whether
 the code has a line for it.
+
+## 5 Dec 2026, 1:56 to 1:59 PM: Ladi on the first Gemini takes; my acting notes were wrong twice [L]
+All three messages are Ladi's, in the gameplay thread, dictated ("Brooke" is Rook).
+1. Solenne's orders, 1:56 PM: "the sequence is going to be very fast. She needs to say her lines quickly...
+   hurried and fast-paced, because [Rook] needs to act quickly. This is like a high-stakes situation, and the
+   boy's life is at risk, basically. Everyone's life is at risk... she's basically barking orders... she should be
+   cold, but she should also be poignant, punctual, and a little quick speaking. Very assertive".
+   What I had: level, unhurried, "almost bored", "the hurry is his, not hers". That came from my 11:36 AM pass,
+   where I took every "urgent" out of her rows to honour "her saves shouldn't reveal that she has limits". I
+   over-corrected: a limit is about what she can do, and urgency is about how little time there is. New rows:
+   fast, barked, projected, cold, crisp; never frightened, never breathless, never angry at him. My reading of
+   "poignant, punctual" is pointed and crisp (flagged in the file).
+   The save line keeps its feeling; I changed its pace only (fight pace, short hard stop) [mine, flagged].
+   The six lines after the fight are unchanged.
+2. "I lit that fire for them.", 1:57 PM: "He seems very breathy and suspenseful and dramatic, but it should just
+   be puzzled, like what's going on." 1:58 PM: "sounds very dramatic and deep. It should be more high pitched.
+   Like, I lit that fire for them. Wait, I lit that fire for them. You know?"
+   What I had: "low, slow, a frown, weight on 'for them'", and a general note that thoughts are "closer and
+   quieter than speech", which is a recipe for a breathy whisper. New: a double take in his ordinary voice,
+   higher, quick, rising, as if "Wait," came before it. The general thought note now says ordinary voice, never
+   whispered. "It has not seen me yet." had "holding his breath"; redirected the same way before it is retaken.
+   Caution passed on [mine]: the line is a flat statement, which pulls toward a weighed, dramatic reading; if the
+   retake still does, put Ladi's own "Wait," in front or end on a question mark. Ladi's call; words unchanged.
+`voice-direction-runs2-4.md` has a table of old and new, one line each, for Ladi to check before any retake.
+Bible: Solenne's fight delivery and Rook's thought delivery added as [L].
+LESSONS: (1) a ruling about one thing (limits) is not a ruling about its neighbour (urgency); (2) direction
+words like "low", "slow", "quiet", "holding his breath" are heard by a voice model as drama, so say what the
+line is for in plain terms and name the pitch and speed.

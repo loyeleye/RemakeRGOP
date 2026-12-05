@@ -1,6 +1,6 @@
 # Part 2, run 2 to "After the fight": acting notes for the voice takes
 
-Story thread, 5 Dec 2026, 11:30 AM. Asked for by Ladi through the gameplay thread: "Ask the story thread for the
+Story thread, 5 Dec 2026, 11:30 AM. Solenne's fight rows redirected at 2:00 PM after Ladi heard the first takes. Asked for by Ladi through the gameplay thread: "Ask the story thread for the
 emotion required from those lines. I expect the the \"You want something bright?\" to be more panicked and with
 false bravado."
 
@@ -9,8 +9,11 @@ false bravado."
   (`gameplay/voice/final/part2-gemini/lines-picked.md`); if a line there has changed since, the build's wording wins.
 - Every direction is my draft except the one marked [Ladi]. They are for performance only and change no words.
 - Each note gives: the feeling; how loud; how fast; what is under it.
-- (thought) marks a thought of Rook's. Thoughts are voiced [Ladi, 5 Dec]. Play them closer and quieter than
-  speech, as if said inside his head: no projection, almost no breath, never whispered for effect.
+- (thought) marks a thought of Rook's. Thoughts are voiced [Ladi, 5 Dec]. Say them in his ordinary voice at
+  ordinary speed, like a man muttering to himself. Not whispered, not breathy, not slowed, no pause before
+  them. (My first note said "closer and quieter", and the takes came out breathy and suspenseful; Ladi, 5 Dec:
+  "very breathy and suspenseful and dramatic, but it should just be puzzled, like what's going on".) If a
+  thought should sound like a thought, the game's sound can do that; the actor should not.
 
 ## How the stretch should rise and fall
 1. Run 2 is the warmest the game has been since home. The crew are happy and a bit useless. Nothing sounds
@@ -21,8 +24,9 @@ false bravado."
 3. It lands: awe first, then work, then the blows doing nothing. Fear comes in through the crew one voice at
    a time. Outrider holds out longest.
 4. The dark: Outrider breaks. This is the only time in the game he raises his voice.
-5. She arrives and says nothing. After that the loud voices are gone: her lines are cold and exact, and the
-   fight is fought under them.
+5. She arrives and says nothing. Then the fight is hers: her orders are cold, fast and barked [Ladi, 5 Dec],
+   and nothing else is heard over them. The crew went fast because they were frightened. She goes fast
+   because there is no time, and she is the only voice in the yard that is in charge of anything.
 6. After the fight it is quiet. Two people, one on the ground. The smallest voices in the stretch.
 
 ## Where panic is right, and what it sounds like
@@ -42,7 +46,8 @@ the rest, this is my read, for Ladi to overrule:
 Rules that hold for every take:
 - The crew are fools, not slavers and not villains [Ladi]. Their fear is real and a little pathetic. Nobody
   sneers, nobody gloats.
-- Solenne never shouts, never pleads, never softens and is never cruel. She states things. Nothing she does in
+- Solenne never screams, never pleads, never softens and is never cruel. In the fight she barks orders and
+  means to be obeyed at once (see "Reading Solenne's fight rows"). Nothing she does in
   this fight sounds like effort [Ladi, 5 Dec: "Solenne's saves shouldn't reveal that she has limits"]: her
   breath is even, she is never winded or strained, and nothing she says is about what a thing takes out of
   her. When she will not do something again, that is her choice.
@@ -66,10 +71,10 @@ The lantern man | "Slower, friend, you'll show us up." | Good-natured grumble, o
 Outrider | "Who lights a fire that size to keep warm, friend? You light it to bring one of them down." | Pleased with himself and entirely friendly, a man letting a friend in on the clever part. Not loud, unhurried, the answer to his own question landing with relish. Under it: no idea that he has just said something monstrous.
 Rook | "One of what?" | A real question from a man who has never heard of such a thing. Guarded, quiet, flat, unhurried. He is not afraid yet; he does not follow, and he does not like not following.
 Outrider | "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our hooks in its back while it feeds." | The cheer has an edge now: this is a grudge and he is proud of the plan. A little louder, picking up speed through the last sentence. "We owe one of them" is the only place a real hurt shows, for half a second, then the grin is back.
-Rook (thought) | "I lit that fire for them." | [Ladi, 5 Dec: "Rook doesn't know what an offspring is so he shouldn't have a sick realisation yet. He should be a bit confused by the current sequence of events."] Confused and uneasy, turning it over. He thought he was lighting a fire to keep these people warm, and he has just been told it was for something else that he cannot picture. Low, slow, a frown in it, the weight on "for them". No guilt and no dread yet: he does not know enough to feel either. Under it: the first cold sense of having been used, with no idea for what.
+Rook (thought) | "I lit that fire for them." | [Ladi, 5 Dec: "Rook doesn't know what an offspring is so he shouldn't have a sick realisation yet. He should be a bit confused by the current sequence of events." And on the first take: "it should just be puzzled, like what's going on."] And at 1:58 PM: "sounds very dramatic and deep. It should be more high pitched. Like, I lit that fire for them. Wait, I lit that fire for them. You know?"] A double take, and plain puzzlement, nothing else. Say it as if the word "Wait," came just before it: pitched higher than his usual voice, not deep, quick, rising at the end like a question he is asking himself. He thought he lit that fire to keep these people warm. No weight on any word, no pause, no whisper, no breath. No guilt, no dread and no suspense: he has not worked anything out.
 The lamp hand | "That's an offspring, that is. They said big, they never said, look at the size of it." | Starts as a chatty man showing off what he knows, and loses the sentence as he looks up. Begins at talking volume, quick; by "they never said" the voice has gone thin and high; "look at the size of it" is almost breathed. Awe first, fear arriving under it.
 Rook | "Get the kid away from it!" | A father's shout, with no thought before it. The loudest he has been since he fell. Fast, hard, aimed at the crew and not at the child: anger at them is half of it. This is where what the fire was for reaches him, as he looks at the thing it brought; it comes out as this shout, not as a thought. Under it: Lumi.
-Rook (thought) | "It has not seen me yet." | Stillness. Puzzled more than relieved, holding his breath. Quiet, even, slow. He is noticing a fact he does not understand.
+Rook (thought) | "It has not seen me yet." | Puzzled, and plain about it. He is noticing a fact he does not understand, the way a man notes that a dog has not barked. His ordinary voice, even, ordinary speed. Not whispered, not breathy, not suspenseful, and no relief in it.
 Outrider | "Round the back of it, lads, now, while it's feeding." | Urgent and still in command, a foreman's hiss. Kept low on purpose so the thing will not hear, fast. Under it: excitement. He thinks this is going to work.
 The gate one | "I hit it. I hit it and it never even..." | Disbelief. Breathless, quiet, said to himself. The first "I hit it" is plain report, the second is rising panic, and the line dies because he has no word for what it did not do. Let it trail, do not cut it.
 The lantern man | "The hook's in. Pull, will you, it won't come." | Hauling on a rope as he says it: strain in the throat, words pushed out between efforts. Loud, short bursts. Irritation at his mates turning into fear on "it won't come".
@@ -79,28 +84,28 @@ Outrider | "You want something bright? Have this, go on, have it!" | [Ladi: "mor
 Rook | "No! Give that here!" | Raw. "No!" is torn out of him, louder than "Get the kid away" and uglier, the voice breaking; "Give that here!" is a command with pleading already in it. Fast. It is Lumi's lantern and it is the only thing of hers he has.
 Outrider | "It's her. Down, lads. Down, and not a word." | A whisper, and the most frightened he is in the game: more afraid of her than of the thing that just ate his fire. Barely voiced, slow, each word placed. The bravado of a moment ago is gone completely. Under it: he knows what she did to the other group.
 The lantern man | "Hood up, lad, hood up! You'll bring it back on all of us!" | Yelled over his shoulder as he runs for the gate. Loud, harsh, fast. Fear for himself, not care for the child: the second sentence is an accusation.
-Rook (thought) | "It still has not looked at me. The boy is behind her." | The moment he decides. The first sentence is the same puzzled fact as before, slower now. A breath. The second is low and certain: he has stopped thinking about himself. Quiet throughout. No heroics in it.
+Rook (thought) | "It still has not looked at me. The boy is behind her." | The moment he decides. The first sentence is the same puzzled fact as before, a little flatter now. A short pause (no breath heard). The second is low and certain: he has stopped thinking about himself. Quiet throughout. No heroics in it.
 
 ## Between runs 3 and 4: the shard
 
-Solenne | "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you." | Flat and exact, in the middle of a fight. A fact about a tool, not a warning to him. Level volume, just loud enough to be heard, even pace with no stress on any word. Nothing shows under it.
-Solenne | "Keep it covered until you are behind it." | Dry instruction to someone she has no reason to trust with it. Same level, a touch quicker.
-Solenne | "Run with that and I'll know where you are." | The same voice, and that is what makes it land. No threat in the tone, no warmth: a statement of ownership. Slightly slower than the two before it.
+Solenne | "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you." | Fast and exact, thrown at him across a fight. She has seconds to tell a stranger how a weapon works, and the boy dies if he gets it wrong. Projected to cross the yard, quick, every consonant landing, no gap between the sentences. Weight on "opens" and on "straight to you". Cold: these are facts, not a warning for his sake.
+Solenne | "Keep it covered until you are behind it." | An order, barked. Quicker than the line before it, weight on "covered". She has no reason to trust him with it, and that shows only in how little she says.
+Solenne | "Run with that and I'll know where you are." | The same speed and the same force as the two before it. A threat said in passing by someone with no time to make it twice. Do not slow down for it and do not drop the voice to enjoy it: it lands because she does not dwell on it.
 
 ## Run 4, the first kill
 
-Solenne | "Get behind it and uncover the shard, Salvage." | An order, clipped. Raised just enough to cross the yard, quick. "Salvage" is thrown away, not spat: it is simply what he is to her.
-Solenne | "Strike its back." | Three words, level, impatient. She has had to say it because he waited.
-Solenne | "Pull its light out and bank it." | The same: level, quick, a job being called.
-Solenne | "Cover the shard. I am letting go." | Level, no strain. "I am letting go" is a decision announced once, slightly faster, with no apology in it. She is choosing to stop holding it, not failing to.
-Solenne | "With that uncovered you are the brightest thing it can see." | Cold correction of a mistake that could kill him. Level, unhurried, almost bored. She is not frightened for him.
-Solenne | "Draw it off the brazier with the shard, and hide it before it reaches you." | Brisk. Mid-fight volume, quick, said as one unbroken phrase. Calm: the hurry is his, not hers.
-Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | The quickest of her teaching lines, and still whole sentences. Faster and firmer, perfectly steady. She does not raise her voice. The danger is to him and she is only reporting it.
-Solenne | "It cannot see you. Go round it and strike its back." | Clipped, mid-fight. The first sentence is information, the second an order; no gap between them.
-Solenne | "Tear the light out of it while the wound holds." | A firm order with a deadline in it, weight on "Tear". Quick. No alarm: she is unhurried herself.
-Solenne | "Pull what falls to the fire before it eats it again." | Quick and firm, one unbroken phrase. An order called across the yard, with no worry in it.
-Solenne | "Its eye is on you. Move, or cover the shard." | Sharp, the nearest she comes to a shout and still not one. Fast. "Move" is the stressed word. Sharp at him, not frightened for him.
-Solenne | "I saved you once. There won't be a next time." | Level, cold, final. Her breath is even: she is not winded, and breaking the thing off him cost her nothing. Low. A clear stop between the sentences; the second is quieter than the first. She is not angry and not tired. She is telling him the terms, and the terms are her choice.
+Solenne | "Get behind it and uncover the shard, Salvage." | Barked across the yard, to be obeyed now. Loud, fast, hard on "behind" and "uncover". "Salvage" is thrown away at the end, not spat: it is simply what he is to her.
+Solenne | "Strike its back." | Three words, snapped. Loud and immediate, weight on "Strike". He waited, and there is no time for him to wait.
+Solenne | "Pull its light out and bank it." | Barked, fast, one phrase, weight on "Pull". It should sound as if the next order is already on its way.
+Solenne | "Cover the shard. I am letting go." | Two fast sentences. "Cover the shard" is the order and it is urgent. "I am letting go" is a warning with a deadline in it, since the thing will be loose in a second, and it is said as a decision: no strain, no apology. She is choosing to stop holding it, not failing to.
+Solenne | "With that uncovered you are the brightest thing it can see." | A snapped correction of a mistake that will kill him, and then the boy. Fast and pointed, weight on "brightest". Impatient, not angry and not frightened for him.
+Solenne | "Draw it off the brazier with the shard, and hide it before it reaches you." | Barked, fast, one unbroken phrase. Weight on "Draw" and on "hide". Urgent: the brazier is the whole fight and the thing is on it.
+Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | Her longest line, and she has the least time for it. Rattled off very fast, in whole sentences, every word clear. The first sentence is a report and the second is two orders, with weight on "Pull" and on "cover". No breath heard between them.
+Solenne | "It cannot see you. Go round it and strike its back." | Fast and clipped, no gap between the sentences. This is an opening that will not last: "Go" is hit hard.
+Solenne | "Tear the light out of it while the wound holds." | Barked, hard on "Tear". Fast. The deadline is in the words, because the wound is closing, and it should be in the voice too.
+Solenne | "Pull what falls to the fire before it eats it again." | Loud and fast, one unbroken phrase, weight on "Pull" and on "before". An order with a clock on it.
+Solenne | "Its eye is on you. Move, or cover the shard." | The sharpest line she has. A real bark, the fastest of all, and "Move" is as near a shout as she comes. This is the second before he is caught.
+Solenne | "I saved you once. There won't be a next time." | Cold and final. Her breath is even: she is not winded, and breaking the thing off him cost her nothing. Said at the pace of the fight, with a short hard stop between the sentences, because the thing is only dazed for a moment. It is the one thing she says in the fight that is not an order, and the coldest. She is not angry and not tired. She is telling him the terms, and the terms are her choice.
 
 ## After the fight
 
@@ -115,9 +120,62 @@ Solenne | "Move. I'm not saying it again." | Already walking away. Level, a litt
 The gate one | "It's her. She's found us, she's, go, go!" | Fright with no plan in it. Starts as a hiss and loses control into "go, go!", which is loud. Fast.
 The lamp hand | "It's her. It's her, she's come, she's..." | The chatty man with nothing left to say. Quiet, quick, repeating himself, trailing off as she passes.
 
-## Reading Solenne's fight rows
-Where a row says quick, firm or sharp, the hurry belongs to the fight and to him. She is never out of breath,
-never alarmed and never under pressure. If a take sounds as if she is working hard, it is wrong.
+## Reading Solenne's fight rows [Ladi's direction, 5 Dec, 1:56 PM]
+Ladi, on the first Gemini takes: "the sequence is going to be very fast. She needs to say her lines quickly
+because she [has] a lot [to say] in a short amount of time... hurried and fast-paced, because [Rook] needs to
+act quickly. This is like a high-stakes situation, and the boy's life is at risk, basically. Everyone's life is
+at risk... she's basically barking orders... the consequences are pretty substantial... she should be cold, but
+she should also be poignant, punctual, and a little quick speaking. Very assertive in how she's speaking."
+(Dictated; the bracketed words are my reading, and I read "poignant, punctual" as pointed and crisp.)
+
+For every shard line and every run 4 order:
+- Fast. She has a lot to say and seconds to say it in. No gaps between her sentences, no pauses for effect.
+- Barked and projected. These are orders to a stranger who must act this second, called across a yard. Loud
+  enough to cut through a fight. Hit the verb.
+- Cold. No warmth, no worry for him, no relish.
+- Pointed and crisp. Whole sentences, every consonant landing, nothing slurred by the speed.
+- The stakes are heard as speed and force. If he is slow, the boy dies, and then everyone.
+
+What must NOT be in the take:
+- Calm, level, unhurried or bored. That was my old direction and it is wrong for these lines.
+- Fear: no tremor, no pitch climbing, no pleading. The urgency is a commander's, not a frightened woman's.
+- Effort: she is never out of breath, strained or winded [Ladi: "Solenne's saves shouldn't reveal that she has
+  limits"]. Fast is not breathless. If a take sounds as if she is working hard, it is wrong.
+- Anger at him. She is impatient with a slow tool, and she does not lose her temper until Part 3.
+
+## Old and new direction for Solenne's fight lines (for Ladi to check before new takes)
+Line | Old | New
+--- | --- | ---
+"That is a piece of my light..." | Flat, level, even pace, no stress on any word | Fast and exact, projected, no gap between sentences, weight on "opens" and "straight to you"
+"Keep it covered until you are behind it." | Dry instruction, level, a touch quicker | Barked order, quicker still, weight on "covered"
+"Run with that and I'll know where you are." | Same level voice, slightly slower | Same speed and force, a threat said in passing, never slowed or lowered
+"Get behind it and uncover the shard, Salvage." | Clipped, raised just enough to cross the yard | Barked across the yard, loud, fast, to be obeyed now
+"Strike its back." | Level, impatient | Snapped, loud, immediate, weight on "Strike"
+"Pull its light out and bank it." | Level, quick, a job being called | Barked, fast, the next order already coming
+"Cover the shard. I am letting go." | Level, no strain, a decision | Two fast sentences: an urgent order, then a warning with a deadline; still a decision, no strain
+"With that uncovered you are the brightest thing it can see." | Level, unhurried, almost bored | Snapped correction, fast and pointed, impatient
+"Draw it off the brazier with the shard..." | Brisk and calm: "the hurry is his, not hers" | Barked, fast, urgent, one unbroken phrase
+"It is still open, and it is coming for the shard..." | Faster and firmer, does not raise her voice, "only reporting it" | Rattled off very fast and clear; a report, then two orders
+"It cannot see you. Go round it and strike its back." | Clipped, mid-fight | Fast, clipped, "Go" hit hard: the opening will not last
+"Tear the light out of it while the wound holds." | Firm, quick, "she is unhurried herself" | Barked, hard on "Tear", the deadline in the voice
+"Pull what falls to the fire before it eats it again." | Quick and firm, no worry in it | Loud and fast, an order with a clock on it
+"Its eye is on you. Move, or cover the shard." | Sharp, nearly a shout and still not one | Her sharpest and fastest; "Move" is as near a shout as she comes
+"I saved you once. There won't be a next time." | Level, cold, final; low; a clear stop; second sentence quieter | Feeling unchanged (cold, final, even breath). Pace only [mine]: said at fight pace with a short hard stop, not slowed and not dropped to a murmur
+
+"I lit that fire for them." (Rook, thought) | Confused and uneasy; low, slow, a frown, weight on "for them"; "the first cold sense of having been used" | Just plain puzzled, a double take: higher pitched, not deep, quick, rising like a question, as if "Wait," came before it; no weight, no pause, no whisper, no breath, no suspense
+"It has not seen me yet." (Rook, thought) | Stillness, "holding his breath", quiet, even, slow | Plain puzzlement in his ordinary voice and speed; not whispered, not breathy
+All of Rook's thoughts | "Closer and quieter than speech, as if said inside his head" | His ordinary voice, like a man muttering to himself; never whispered, breathy or slowed
+
+A caution on "I lit that fire for them." [mine]: the words pull toward drama. It is a flat statement of
+something he already knows, so an actor can only weigh it, and a weighed statement sounds like a realisation.
+A puzzled man thinks in questions. Ladi's way of saying it aloud was "Wait, I lit that fire for them." If the
+next take still plays dramatic, the smallest fix is the wording: put Ladi's own "Wait," in front, or end it
+with a question mark. Ladi's to decide; the words are unchanged for now.
+
+Not changed: all six lines after the fight (hers and Rook's). The fight is over there, so quiet and slow is
+right, and it will land harder after a fast, loud fight.
+She has no orders to Rook in run 3 (Ladi's earlier ruling: her first words to him are at the shard throw), so
+"run 3 and run 4" here means the three shard lines and run 4's lines.
 
 ## A note on Solenne's tone
 The gameplay thread's list describes several of her lines as menace or contempt. The words carry that. Her
