@@ -725,6 +725,7 @@ export const VOICE_LINES: Record<string, string> = {
   "Outrider|Harder, then, lads. Is it made of stone? It is not.": "pack:music/p2-outrider-voice.pack.json#outrider-harder-then-lads-made",
   "Outrider|You want something bright? Have this, go on, have it!": "pack:music/p2-outrider-voice.pack.json#outrider-want-something-bright-have",
   "The sister|I sit with the examiners today. I'm not allowed. Look for the one with her arms folded.": "voice/p2/f1/the-sister-sit-with-examiners-today.mp3",
+  "Solenne|Salvage, watch that shard and keep the fire fed.": "voice/p2/6/solenne-watch-shard-fire-fed.mp3",
 };
 
 /**

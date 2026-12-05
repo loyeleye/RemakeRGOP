@@ -694,4 +694,5 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Outrider|Harder, then, lads. Is it made of stone? It is not.": 3.48,
   "Outrider|You want something bright? Have this, go on, have it!": 4.66,
   "The sister|I sit with the examiners today. I'm not allowed. Look for the one with her arms folded.": 4.56,
+  "Solenne|Salvage, watch that shard and keep the fire fed.": 3.05,
 };

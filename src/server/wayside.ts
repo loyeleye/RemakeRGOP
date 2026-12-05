@@ -942,7 +942,7 @@ export class WaysideRoom {
       this.rest.delete(w.id);
       v.flight.set(w.id, { x: w.pos.x, y: w.pos.y });
     }
-    this.lines.push({ who: "Solenne", text: RUN6_SWEEP_LINE, player: SOLENNE_ID, quiet: true });
+    this.lines.push({ who: "Solenne", text: RUN6_SWEEP_LINE, player: SOLENNE_ID, ...(voiced("Solenne", RUN6_SWEEP_LINE) ? {} : { quiet: true }) });
   }
 
   /** Her lights: they hang while her glove comes off, then come straight to the rim together, where each banks. */
