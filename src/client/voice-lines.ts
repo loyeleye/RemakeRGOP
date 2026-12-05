@@ -373,6 +373,7 @@ export const VOICE_LINES: Record<string, string> = {
   "Lumi|The bright were born to carry it.": "voice/scenes.mp3#t=3.54,5.33",
   "Rook|The rest were born to carry them.": "voice/scenes.mp3#t=6.23,7.80",
   "Rook|What the dark asks for, we give with open hands.": "voice/scenes.mp3#t=8.70,11.68",
+  "Rook|What the dark asks for, we give with open...": "voice/p2/5e/rook-creed-broken-off.mp3",
   "Lumi|No light goes out alone.": "voice/scenes.mp3#t=12.58,14.01",
   "Rook|No light goes out alone.": "voice/scenes.mp3#t=14.91,16.20",
   // The morning after run 1 (Part 1, 1-2): the two lines Ladi approved (gameplay/voice/final/scenes).

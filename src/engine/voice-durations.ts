@@ -357,6 +357,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Lumi|The bright were born to carry it.": 1.59,
   "Rook|The rest were born to carry them.": 1.37,
   "Rook|What the dark asks for, we give with open hands.": 2.78,
+  "Rook|What the dark asks for, we give with open...": 2.26,
   "Lumi|No light goes out alone.": 1.23,
   "Rook|No light goes out alone.": 1.09,
   "Rook|Next Kindling. We light it together.": 2.34,

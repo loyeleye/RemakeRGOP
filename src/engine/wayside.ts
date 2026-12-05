@@ -355,7 +355,7 @@ export interface CampStep {
  * once the fire is lit: nobody is voiced, the lines are captions over the map. `on` 0: the words cards alone, as before.
  * Camp 1 [approved, "Your plan works"]: over the food Rook says the creed's first two lines and breaks off the third
  * before its last word (Ladi, 5 Dec), the fourth unsaid; she glances at him, "...", and turns to the fire for the first time; the boy looks from one to the other.
- * Camp 2 [approved, "The draft looks alright"]: the boy tries the creed, stops where Rook stopped; Rook's thought; the
+ * Camp 2 [approved, "The draft looks alright"]: the boy tries the creed, goes past where Rook broke off ("open...") with his own ending, then stops and waits; Rook's thought; the
  * boy's name; her one step nearer the fire. Then her name [Ladi: camp 2 "makes sense"; wording and staging the story
  * thread's draft, 2 Dec, so marked]: "Rook."; the boy looks at her; "That's Solenne."; she does not move, turn or answer.
  * Until the boy's own line his tag is "The boy"; until his line about her, hers is "???".
