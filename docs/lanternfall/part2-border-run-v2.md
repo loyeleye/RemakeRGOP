@@ -173,3 +173,25 @@ v3's per-lamp numbers (27.6 s a lamp; about 1 lamp in 18 ends in a loss on the w
 - Read: the length of the straight route (8 lamps) costs more than the dead ends do. A loss after a long exploration
   throws a lot away, so a new player may replay a long road. That's Ladi's ruling and the run's feel; worth watching
   in play, not tuned now.
+
+### v4 built (2651414 on the build branch, preview v255) and bots (5 Dec, 2:50 AM PT)
+The build's stand-in on each route dial, 40 seeds, acting every tick (quick) and every 3rd tick (slow), with the
+nightshades on (docs/lanternfall/workflow/bots/zz-maze-bots.test.ts). A dead end's route lights the way to it first,
+then the straight way.
+
+| Route | Quick: no loss, median | Slow: no loss, median, 3+ tries |
+| --- | --- | --- |
+| straight | 27/40, 4.4 min | 17/40, 7.7 min, 6/40 |
+| long | 26/40, 4.8 min | 18/40, 6.5 min, 5/40 |
+| A4 first (coin) | 25/40, 6.2 min | 21/40, 8.6 min, 4/40 |
+| A4b first | 27/40, 6.3 min | 19/40, 9.0 min, 4/40 |
+| B5w first | 27/40, 5.1 min | 15/40, 8.2 min, 5/40 |
+| C8 first (coin) | 27/40, 5.4 min | 16/40, 8.8 min, 6/40 |
+| D8 first | 27/40, 5.3 min | 17/40, 9.4 min, 6/40 |
+
+- Every seed on every route reached the yard: no stall, so the build's three additions (a walk-pick needs him back by
+  a full lamp first; lights by walking distance with lit ground as a fallback; lights off open streets go back to
+  the field) hold up.
+- The expert's straight route is 4.4 min (the model said 3.7). A dead end costs about 1 to 2 minutes, as meant.
+- A slow player loses at least once about half the time and replays the road 3 or more times about 1 in 7. The
+  slowest runs were 13 to 26 min. That is Ladi's ruled shape (the road again from the gate); worth watching in play.
