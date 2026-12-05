@@ -67,6 +67,7 @@ import { TIDEPOOL } from "../engine/tidepool.js";
 import { MossRoom } from "../server/mosshollow.js";
 import { MOSS } from "../engine/mosshollow.js";
 import { KITE } from "../engine/kite.js";
+import { THOUGHTS, silentThought } from "../engine/voiced.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { CONTROLS, hintSeen, markHint, resetHints } from "./controls.js";
 import { StoryRoom } from "../server/story.js";
@@ -662,7 +663,7 @@ function stillLine(l: StoryLine) {
   const from = held ? cam.toScreen(held.x + 0.5, held.y + 0.5, 1) : c.at ? cam.toScreen(c.at.x + 0.5, c.at.y + 0.5, 0) : null;
   // A line that stays a bubble: the picture comes alone, and the bubble says it.
   stills.show({ cue: c, caption: c.bubble ? "" : l.text, who: l.who, ms }, from);
-  if (l.text && l.who && !c.bubble && !l.quiet) sound.speak(l.who, l.text);
+  if (l.text && l.who && !c.bubble && !l.quiet && !(l.thought && !THOUGHTS.aloud)) sound.speak(l.who, l.text);
   return ms;
 }
 
@@ -700,7 +701,7 @@ function sayLine(l: StoryLine, released = false) {
     // Run 9's pause is three pictures, with a burst of static (the same one that cuts Kes off in play) between the second and third.
     stills.full(l.still.id, l.who, l.text, () => link?.send({ t: "on" }), l.still.id === RESCUE.hold.id ? { frames: RESCUE.hold.frames, static: RESCUE.hold.static, onStatic: () => sound.staticBurst(RESCUE.hold.static.ms / 1000) } : undefined);
     sound.paper();
-    if (l.text && l.who && !l.quiet) sound.speak(l.who, l.text);
+    if (l.text && l.who && !l.quiet && !(l.thought && !THOUGHTS.aloud)) sound.speak(l.who, l.text);
     return;
   }
   if (l.still && !l.talk) {
@@ -717,7 +718,7 @@ function sayLine(l: StoryLine, released = false) {
   if (strip) {
     const f = faceOf(l), ms = Math.max(2200, l.text.length * 60, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) * 1000 + 400);
     wideLine(strip, `${f ? `<img src="${f}" alt="">` : ""}<span><b>${esc(nameNow(l.who))}</b> ${l.thought ? `<i>${lineHtml(l.text)}</i>` : lineHtml(l.text)}${l.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`, ms);
-    if (!l.quiet && (!l.thought || l.aloud)) sound.speak(l.who, l.text, false, !!l.over);
+    if (!l.quiet && (!l.thought || (l.aloud && THOUGHTS.aloud))) sound.speak(l.who, l.text, false, !!l.over);
     return;
   }
   const speaker = l.wisp == null && !l.ring && l.player == null ? speakerAt(l.who) && l.who.toLowerCase() : undefined;
@@ -738,7 +739,7 @@ function sayLine(l: StoryLine, released = false) {
   // Hesta's "Now" is a cue to act: late is worse than none, so it cuts in over whoever is talking.
   const cue = l.who === "Hesta" && l.wisp != null;
   if (cue && !l.quiet && sound.hasClip(l.who, l.text)) sound.dropVoices();
-  if (!l.quiet && (!l.thought || l.aloud)) sound.speak(l.who, l.text, cue, !!l.over, cue ? 0 : undefined);
+  if (!l.quiet && (!l.thought || (l.aloud && THOUGHTS.aloud))) sound.speak(l.who, l.text, cue, !!l.over, cue ? 0 : undefined);
   if (!anchored) placeBarks(performance.now());
 }
 
@@ -891,7 +892,7 @@ function nextTalk() {
     requestAnimationFrame(() => {
       if (typing !== t) return;
       t.at = performance.now();
-      if (l.who && !l.quiet) sound.speak(l.who, l.text);
+      if (l.who && !l.quiet && !(l.thought && !THOUGHTS.aloud)) sound.speak(l.who, l.text);
       // The trial's call of the places, when she came first: the hall cheers under "First".
       if (l.text === TRIAL.scores.text) window.setTimeout(() => room?.story?.trial && fbOnce("hall-cheer"), TRIAL.scores.first * 1000);
       typeOn();
@@ -3048,6 +3049,8 @@ function sceneLine(el: HTMLElement, line: { who: string[]; text: string; draft?:
   const faces = line.who.map((w) => faceHtml({ who: w, text: line.text })).join("");
   el.innerHTML = `<span class="who">${faces}<b>${esc(line.who.map(nameNow).join(" and "))}</b></span><span>${esc(line.text)}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
   el.classList.add("on");
+  // Rook's thoughts are silent captions (Ladi, 5 Dec).
+  quiet ||= silentThought(line.who, line.text);
   if (!quiet) line.who.forEach((w, i) => sound.speak(w, line.text, false, i > 0));
   // The scene's music dips under a voiced line.
   if (!quiet && line.who.some((w) => sound.hasClip(w, line.text))) {

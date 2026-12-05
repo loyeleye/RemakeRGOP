@@ -107,3 +107,14 @@ describe("Hesta and Lumi voice clips", () => {
     }
   });
 });
+
+describe("Rook's thoughts are silent (Ladi, 5 Dec)", () => {
+  it("the switch is off, a picture scene's thought is not voiced, and his speech still is", async () => {
+    const { THOUGHTS, silentThought } = await import("../src/engine/voiced.js");
+    expect(THOUGHTS.aloud).toBe(0);
+    expect(silentThought(["Rook"], "That's the tune Lumi hums at home.")).toBe(true);
+    expect(silentThought(["Rook"], "There is a way up, and somebody owns it.")).toBe(true);
+    expect(silentThought(["Rook"], "How does a man get back up there?")).toBe(false);
+    expect(silentThought(["Outrider"], "He's not theirs.")).toBe(false);
+  });
+});

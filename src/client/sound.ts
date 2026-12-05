@@ -55,6 +55,8 @@ export function unlockOnFirstInput() {
     void ctx?.resume();
   };
   for (const ev of ["pointerdown", "keydown", "touchstart"]) window.addEventListener(ev, go, { capture: true });
+  // The voice elements: on the inputs a phone counts as a tap (a touch's end or a click, not its start).
+  for (const ev of ["touchend", "click", "keydown"]) window.addEventListener(ev, () => unlockVoices(), { capture: true });
 }
 
 function ensure(): AudioContext | null {
@@ -440,7 +442,8 @@ const voiceQueue: { who: string; text: string; now: boolean; until: number }[] =
 /** How long a line may wait for the clip before it, by default (ms). */
 export const VOICE_WAIT = 4000;
 /** What became of each voiced line, for the smoke test: said, waited, let go late, or stopped. */
-export const voiceLog: { at: number; who: string; text: string; e: "say" | "wait" | "late" | "drop" | "lost" }[] = [];
+export const voiceLog: { at: number; who: string; text: string; e: "say" | "heard" | "wait" | "late" | "drop" | "lost" }[] = [];
+if (typeof window !== "undefined") (window as unknown as { lfVoiceLog?: typeof voiceLog }).lfVoiceLog = voiceLog;
 const logVoice = (who: string, text: string, e: (typeof voiceLog)[number]["e"]) => {
   voiceLog.push({ at: Math.round(performance.now()), who, text, e });
   if (voiceLog.length > 300) voiceLog.shift();
@@ -461,6 +464,46 @@ export function dropVoices() {
   if (a) {
     a.pause();
     a.removeAttribute("src");
+  }
+}
+/**
+ * The elements voice clips play from. A phone (iOS) lets an audio element play without a tap only if that same element was
+ * once played inside a tap, so a line that comes in a scene nobody is tapping through (run 2's ending) was silent from a
+ * fresh element. These few are played once, silently, on the first input (unlockVoices) and used again for every line.
+ */
+const voicePool: HTMLAudioElement[] = [];
+const voiceCtl = new WeakMap<HTMLAudioElement, AbortController>();
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+function voiceEl(): HTMLAudioElement {
+  const free = voicePool.find((e) => e !== voicing && (e.paused || e.ended));
+  if (free) return free;
+  const e = new Audio();
+  voicePool.push(e);
+  return e;
+}
+/** A fresh listener scope for this element's next clip: the last clip's listeners are dropped. */
+function voiceSignal(a: HTMLAudioElement): AbortSignal {
+  voiceCtl.get(a)?.abort();
+  const c = new AbortController();
+  voiceCtl.set(a, c);
+  return c.signal;
+}
+/** On an input: make the voice elements playable later without one. Elements already playing a line are left alone. */
+let voicesUnlocked = false;
+export function unlockVoices() {
+  if (voicesUnlocked) return;
+  voicesUnlocked = true;
+  while (voicePool.length < 3) voicePool.push(new Audio());
+  for (const e of voicePool) {
+    if (e === voicing) continue;
+    e.muted = true;
+    e.src = SILENT_WAV;
+    // A line may have taken the element meanwhile: only the silent clip is stopped.
+    const mine = () => e.src === SILENT_WAV;
+    void e.play().then(
+      () => mine() && (e.pause(), (e.muted = muted)),
+      () => (mine() && (e.muted = muted), (voicesUnlocked = false)),
+    );
   }
 }
 /** The clip a line would play, if it has one of its own (not a stock sound or the babble). */
@@ -548,24 +591,24 @@ export function speak(who: string, text: string, now = false, together = false, 
     const range = /^(.*)#t=([\d.]+),([\d.]+)$/.exec(src);
     // Never by its own URL: a host that doesn't answer range requests (the preview page) can't be played from by an audio
     // element on some browsers (Safari), so every clip is fetched whole and played from the page (blob URL), like the joined files.
-    const a = new Audio();
+    const a = voiceEl(), sig = { signal: voiceSignal(a) };
     a.volume = SOUND.volume;
     a.muted = muted;
     voicing = a;
     voicingWho = who;
     if (own) logVoice(who, text, "say");
     const done = () => {
-      if (voicing !== a) return;
+      if (voicing !== a || sig.signal.aborted) return;
       voicing = null;
       nextVoice();
     };
-    a.addEventListener("ended", done);
-    a.addEventListener("error", done);
+    a.addEventListener("ended", done, sig);
+    a.addEventListener("error", done, sig);
     // A clip that has not started after a while (a slow or failed load) is given up, so the lines behind it are not kept waiting.
     let started = false;
-    a.addEventListener("playing", () => (started = true), { once: true });
+    a.addEventListener("playing", () => ((started = true), own && logVoice(who, text, "heard")), { once: true, ...sig });
     window.setTimeout(() => {
-      if (!started && voicing === a && cutWho !== who) (a.pause(), done());
+      if (!started && voicing === a && !sig.signal.aborted && cutWho !== who) (a.pause(), done());
     }, SOUND.voiceStartMs);
     if (range) {
       const from = Number(range[2]), end = Number(range[3]);
@@ -580,20 +623,20 @@ export function speak(who: string, text: string, now = false, together = false, 
         window.clearTimeout(timer);
         timer = window.setTimeout(() => (a.currentTime >= end - 0.03 ? stop() : arm()), Math.max(10, (end - a.currentTime) * 1000));
       };
-      a.addEventListener("playing", arm);
-      a.addEventListener("timeupdate", () => a.currentTime >= end - 0.02 && stop());
-      a.addEventListener("pause", () => window.clearTimeout(timer));
+      a.addEventListener("playing", arm, sig);
+      a.addEventListener("timeupdate", () => a.currentTime >= end - 0.02 && stop(), sig);
+      a.addEventListener("pause", () => window.clearTimeout(timer), sig);
       const go = () => {
         a.currentTime = from;
         if (cutWho !== who && voicing === a) void a.play().catch(done);
       };
-      a.addEventListener("loadedmetadata", go, { once: true });
+      a.addEventListener("loadedmetadata", go, { once: true, ...sig });
       // The joined file is held whole in the page, so that it can be played from anywhere in it (a server need not answer range requests).
-      void joined(range[1]!).then((url) => (voicing === a ? (a.src = url) : undefined), done);
+      void joined(range[1]!).then((url) => (voicing === a && !sig.signal.aborted ? (a.src = url) : undefined), done);
       return;
     }
     void joined(src).then((url) => {
-      if (voicing !== a) return;
+      if (voicing !== a || sig.signal.aborted) return;
       a.src = url;
       if (cutWho !== who) void a.play().catch(done);
     }, done);
