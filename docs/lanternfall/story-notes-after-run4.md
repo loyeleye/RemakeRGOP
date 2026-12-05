@@ -1080,3 +1080,7 @@ Sent to Ladi at 11:33 AM: my recommendation is that Ladi's own line becomes the 
 fight); three alternates offered if variety is wanted. Not picked.
 Asked of gameplay and build: do save lines play in run 3? Ladi's ruling is that she says nothing to Rook in
 run 3 and her first words to him are at the shard throw; if they do, run 3's save should be silent.
+- 11:33 AM, gameplay thread: in the build a save plays a line in any run (`src/server/offspring.ts`, caught()),
+  so a catch in run 3 would have her speak to him before the shard throw, against Ladi's ruling. Asked the
+  build thread at 11:35 AM to make run 3's save silent (it restores the ruling), and to hold the save list
+  until Ladi picks; offered "only Ladi's line in run 4" as a safe interim.
