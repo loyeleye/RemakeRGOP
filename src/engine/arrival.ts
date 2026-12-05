@@ -18,6 +18,8 @@ export const ARRIVAL = {
   beatMs: 400,
   /** Where each starts on the road in (city tiles), a short way before the Fixer's street. */
   starts: { solenne: [-11, 0] as XY, fen: [-12, 1] as XY, rook: [-14, 0] as XY },
+  /** How far from Rook (tiles) she must have walked before she is no longer drawn: past the edge of the picture. */
+  out: 14,
   /** The most beats to wait for a walk before going on anyway. */
   most: 70,
   /** Where they stop in the street by her door, and where the Fixer waits (city tiles; her door is CITY_PLACE.doors.fenMother). */
@@ -38,6 +40,8 @@ export const ARRIVAL = {
     /** Ladi's, word for word (4 Dec, 11:41 PM): he says who he is. His tag reads "The Fixer" from the end of this line on. */
     name: { who: "The Fixer", text: "...I should say, people around here call me the Fixer. It's a pleasure to make your acquaintance. Let's not talk out here though. Follow me." },
   },
+  /** A long line is shown a sentence to a bubble (Ladi, 4 Dec, 11:59 PM: "For the Fixer's big lines. Split them up into smaller bark bubbles"): a line over `over` letters is split, and a piece under `least` letters joins its neighbour. The words are never changed. */
+  split: { over: 70, least: 16 },
   /** A line holds `base` seconds and `perChar` more a letter. */
   read: { base: 1.3, perChar: 0.055 },
   /** Seconds: she holds him before she sees the blood; a figure at the door before it is inside; the coin (the bag handed over); her first steps away before Rook asks; the hold after the Fixer's answer. */
@@ -46,3 +50,16 @@ export const ARRIVAL = {
   viewSpan: 16,
   phoneSpan: 14,
 };
+
+/** A line as its bubbles: whole if it is short, else a sentence each, in order, every word and mark kept. */
+export function bubbles(text: string): string[] {
+  const S = ARRIVAL.split;
+  if (text.length <= S.over) return [text];
+  const out: string[] = [];
+  for (const s of text.split(/(?<=[.?!])\s+(?=\S)/)) {
+    // A very short sentence rides with the one before it ("Follow me."), or leads into the next ("Not quite.").
+    if (out.length && (s.length < S.least || out[out.length - 1]!.length < S.least)) out[out.length - 1] += " " + s;
+    else out.push(s);
+  }
+  return out;
+}

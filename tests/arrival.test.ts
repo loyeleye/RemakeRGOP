@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARRIVAL } from "../src/engine/arrival.js";
+import { ARRIVAL, bubbles } from "../src/engine/arrival.js";
 import { ArrivalRoom } from "../src/server/arrival.js";
 
 describe("Part 2, the arrival at the wreck city", () => {
@@ -29,6 +29,23 @@ describe("Part 2, the arrival at the wreck city", () => {
     expect(steps).toEqual(["in", "greet", "call", "hug", "bleeding", "blood", "thought", "wash", "thanks", "inside", "coin", "leave", "thank", "ask", "answer", "name", "done"]);
     // The words, in order, none of them marked draft; the thought is Rook's and is a thought.
     const L = ARRIVAL.lines;
+    // The Fixer's long lines come a sentence to a bubble (Ladi, 4 Dec); put back together, each is his line word for word.
+    const whole: { who: string; text: string; thought?: boolean }[] = [];
+    for (let i = 0; i < said.length; ) {
+      const n = said[i]!.who === "The Fixer" ? [L.thank, L.answer, L.name].map((l) => bubbles(l.text)).find((bs) => bs[0] === said[i]!.text)?.length ?? 1 : 1;
+      whole.push({ ...said[i]!, text: said.slice(i, i + n).map((l) => l.text).join(" ") });
+      i += n;
+    }
+    const bits = said.slice();
+    said.length = 0;
+    said.push(...whole);
+    expect(bits.filter((l) => l.who === "The Fixer").map((l) => l.text)).toEqual([
+      "Ah, so you made it out.",
+      "Ah, I must thank you for your help on this job.", "Usually jobs that far out, the children we search for don't make it back...",
+      "Not quite. He was a missing child whom his mother asked to find.", "The neighborhood kids went scavenging in the outskirts and ran into some trouble apparently.", "They came back without Fen.", "So his mother called me - and I called Solenne.",
+      "...I should say, people around here call me the Fixer.", "It's a pleasure to make your acquaintance.", "Let's not talk out here though. Follow me.",
+    ]);
+    for (const l of [L.thank, L.answer, L.name]) expect(bubbles(l.text).join(" ")).toBe(l.text);
     expect(said.map((l) => [l.who, l.text])).toEqual([L.greet, L.call, L.bleeding, L.blood, L.thought, L.wash, L.thanks, L.thank, L.ask, L.answer, L.name].map((l) => [l.who, l.text]));
     expect(said.every((l) => !l.draft)).toBe(true);
     expect(said.map((l) => !!l.thought)).toEqual([false, false, false, false, true, false, false, false, false, false, false]);

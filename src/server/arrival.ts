@@ -1,7 +1,7 @@
 // Arc 1 Part 2, the arrival at the wreck city (engine/arrival.ts has the beats, which are Ladi's own draft): a scene
 // on the city's board with no controls, at Fen's mother's door. It hands on to run 7.
 
-import { ARRIVAL } from "../engine/arrival.js";
+import { ARRIVAL, bubbles } from "../engine/arrival.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CITY, CITY_PLACE, cityTile, type XY } from "../engine/city.js";
 import { Game, type Guild } from "../engine/game.js";
@@ -29,6 +29,8 @@ export class ArrivalRoom {
   private gone: number[] = [];
   /** How long the line now up holds (beats). */
   private read = 0;
+  /** The rest of a long line, a bubble at a time. */
+  private tail: StoryLine[] = [];
   private done = false;
   /** The Fixer has said who he is: his tag reads his name (until then, "???"). */
   private named = false;
@@ -83,6 +85,7 @@ export class ArrivalRoom {
     this.gone = [];
     this.coin = -1;
     this.done = this.named = false;
+    this.tail = [];
     this.panels = { id: "city-wide", n: ++this.panelsN, ticks: 0 };
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
@@ -101,12 +104,25 @@ export class ArrivalRoom {
     const next = (s: Step) => ((this.step = s), (this.at = g.tick));
     const there = (id: number, to: Pt, r = 0) => cheb(this.player(id).pos, to) <= r;
     const say = (l: { who: string; text: string; thought?: true }, by: number, s: Step) => {
-      this.lines.push({ who: l.who, text: l.text, player: by, quiet: true, ...(l.thought ? { thought: true as const } : {}) });
-      this.read = T(A.read.base + l.text.length * A.read.perChar);
+      const [first, ...rest] = bubbles(l.text).map((text): StoryLine => ({ who: l.who, text, player: by, quiet: true, ...(l.thought ? { thought: true as const } : {}) }));
+      this.lines.push(first!);
+      this.tail = rest;
+      this.read = T(A.read.base + first!.text.length * A.read.perChar);
       next(s);
     };
     // Indoors: toward the door if it can be stood on, then not drawn.
     const goIn = (id: number) => g.board.passable(door, Mover.Walker) && this.walk(id, door);
+    // A long line's next bubble, when the one up has been read; the scene waits for the last of them.
+    if (this.tail.length) {
+      if (since >= this.read) {
+        const l = this.tail.shift()!;
+        this.lines.push(l);
+        this.read = T(A.read.base + l.text.length * A.read.perChar);
+        this.at = g.tick;
+      }
+      this.herOut();
+      return this.broadcast();
+    }
     switch (this.step) {
       case "wide":
         // The three walk up the street to her door, Solenne first.
@@ -160,7 +176,7 @@ export class ArrivalRoom {
         break;
       case "coin":
         // She leaves for the hub without a word: back down the street to his door.
-        if (since >= T(A.hold.coin)) this.walk(SOLENNE_ID, this.free(CITY_PLACE.arrival.fixerMeets, SOLENNE_ID)), next("leave");
+        if (since >= T(A.hold.coin)) this.walk(SOLENNE_ID, this.free(A.starts.solenne, SOLENNE_ID)), next("leave");
         break;
       case "leave":
         if (since >= T(A.hold.leave)) say(L.thank, FIXER_ID, "thank");
@@ -180,9 +196,18 @@ export class ArrivalRoom {
         if (since >= this.read + T(A.hold.after)) next("done"), (this.done = true);
         break;
     }
-    // Out of sight at his door.
-    if (!this.gone.includes(SOLENNE_ID) && (this.step === "leave" || this.step === "thank" || this.step === "ask" || this.step === "answer" || this.step === "name") && this.player(SOLENNE_ID).action.kind !== "walk" && since >= 1) this.gone.push(SOLENNE_ID);
+    this.herOut();
     this.broadcast();
+  }
+
+  /** She walks out of the scene, back down the street the way they came (Ladi, 5 Dec: "She needs to walk out of the scene"): not drawn only once she is past the picture's edge. */
+  private herOut() {
+    const left = this.step === "leave" || this.step === "thank" || this.step === "ask" || this.step === "answer" || this.step === "name";
+    if (!left || this.gone.includes(SOLENNE_ID)) return;
+    const her = this.player(SOLENNE_ID);
+    if (cheb(her.pos, this.player(ROOK_ID).pos) >= ARRIVAL.out) this.gone.push(SOLENNE_ID);
+    // (Held up on the way: she keeps going.)
+    else if (her.action.kind !== "walk") this.walk(SOLENNE_ID, this.free(ARRIVAL.starts.solenne, SOLENNE_ID));
   }
 
   // ------------------------------------------------------------------ board
