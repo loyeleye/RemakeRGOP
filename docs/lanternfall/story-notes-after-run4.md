@@ -1199,7 +1199,7 @@ Ladi (project chat): "What does the story thread think of how to resolve the bra
 the Gemini lines for the run instructions that *need* emotion? Fwiw the takes after run 4 are good."
 (Coordinator: with the new direction too many of her lines are aggressive; her first two run 4 lines are
 already back on their calmer Sogni takes.)
-My answer, 2:43 PM: yes. The fault is my 2:00 PM rewrite, which put "barked", "snapped" and "impatient" on all
+My answer, 2:42 PM: yes. The fault is my 2:00 PM rewrite, which put "barked", "snapped" and "impatient" on all
 fourteen rows. Ladi's words were fast, cold, pointed, assertive; one level of annoyance on every line reads as
 a tantrum, and she is never petty [L]. The code agrees that not every line is on a clock: round 1's hold waits
 for him to show, strike and pull.
