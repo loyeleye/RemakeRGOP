@@ -289,7 +289,7 @@ Wording offered, not agreed [D]: "I should say, people around here just call me 
 > search for don't make it back...
 > ...I should say, people around here call me the Fixer. It's a pleasure to make your acquaintance. Let's not
 > talk out here though. Follow me."
-> When he gets to the hub, he will reward Rook with gold for his participation in the job. Poke holes in this.
+> When he gets to the hub, he will reward Rook with coin for his participation in the job. Poke holes in this.
 > How does this sound for his voice?
 
 My answer (11:45 PM) [D]:
@@ -307,7 +307,7 @@ My answer (11:45 PM) [D]:
   It should happen before she holds out her hand, so the order at the hub is: he pays Rook, she asks for her
   light, he asks for one more night, she leaves, he offers the job. Being paid in front of her makes Rook a
   hired man in her sight. Open: whether coin buys anything in the game; if not, it is a gesture only, which
-  the story can live with. "Gold" or "coin": the scene has "a bag of coins" for her.
+  the story can live with. (Ladi first wrote "gold" and edited it to "coin" a minute later.)
 - "The children we search for" tells the player this is regular work for the two of them, and "don't make it
   back" sits well beside what the Fixer later says of fallen children.
 
