@@ -881,3 +881,9 @@ Ladi: "First way-up line can always be asked and the sky skiff can be read as a 
 member". Read as: the first way-up line is always asked on the first visit (the answer to my question); the
 Fixer knowing what holds a skiff up is a second allowed tell before Arc 4. Twist table in the bible updated.
 Build thread told, with Ladi's message attached.
+
+## 5 Dec 2026, 12:35 AM: build thread report
+Preview version 252: on the first night Rook asks the way-up line the first time he stands at the Fixer and
+gets the draft answer; the list then opens with "Is there another way besides the lift? Is this the only one?"
+at the top. Words unchanged. One flag on the row (`opens: true` in `src/engine/hub.ts`) makes it an ordinary
+row again if Ladi meant otherwise.
