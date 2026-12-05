@@ -847,3 +847,11 @@ v2: Fen is out of it because he is already inside; the mother alone, wet-eyed, a
 hug, face, blink, fist, point, look. Home 3 (the fist) still waits on Ladi's keep.
 Checked against the scene of record: Home 5 without Fen fits beat 6 ("Go inside and wash." comes before her
 thanks to the three). Nothing else in the scene changes.
+
+## 5 Dec 2026, 12:19 AM: the Fixer's answer about a skiff [L]
+Ladi: "I think you can say for Fixer: \"Well, we don't have those down here... You would need a lot of light to
+hold up a skiff and any light that bright would be sure to bring trouble.\" This line could be a bit shaky so
+poke holes if you see them." Taken word for word; in the bible (the Fixer's real lines) and in
+`part2-fixer-questions.md`. My answer at 12:21 AM: it holds; three holes (he knows what holds a skiff up; it
+points at Solenne's light; the echo across my own first-visit answers). Rook's line for the skiff is my draft.
+Still open: whether the first way-up line is always asked.

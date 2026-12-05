@@ -308,7 +308,10 @@ hanging made a cold reader take her for a plant.
   into some trouble apparently. They came back without Fen. So his mother called me - and I called Solenne."
   [L, 4 Dec, word for word; Ladi wrote it long and spoken on purpose, so he does not sound like every other
   speaker. Do not cut his sentences short.] "The gate opens for what the order has sent for, Rook, and it sent for my
-  crates." / "If it ever sends for a man, I expect I would hear of it before he did." [L keep].
+  crates." / "If it ever sends for a man, I expect I would hear of it before he did." [L keep]. "Well, we don't
+  have those down here... You would need a lot of light to hold up a skiff and any light that bright would be
+  sure to bring trouble." [L, 5 Dec 12:19 AM, word for word; his answer when Rook asks about a sky skiff. World
+  fact with it: no skiffs below; a skiff needs a lot of light to hold it up.]
 
 **4. Relationship stakes**
 - Solenne: serves her and spends her light without her knowing. Rook: steers him from the first meeting [L].
