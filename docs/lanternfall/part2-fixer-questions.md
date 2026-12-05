@@ -1,7 +1,12 @@
 # Part 2: questions for the Fixer at the hub
 
 Story thread. Started 4 Dec 2026, 10:40 PM. Marks: [L] Ladi's own, [A] my draft Ladi agreed to, [D] my draft.
-**Every spoken line below is [D] unless marked, and none has been judged by Ladi.** This is take 2, after one
+**AGREED by Ladi, 4 Dec 11:31 PM [A]:** "1. These are fine 2. This is fine to keep 3. Yes, this is fine", in
+answer to: edit these or write him yourself; keep the hooded-children clue; and whether the girl chain may
+leave the player believing she probably did not come down alive. So every line below is [A] unless marked [L],
+the hooded children stay, and the girl chain stands as written. Agreed is not locked: Ladi has not played
+them. Not answered: the three layout points in "For Ladi" item 4, which stand as my draft.
+(Before 11:31 PM this header read: every spoken line below is [D] unless marked.) This is take 2, after one
 blind read and one bible check (findings at the end). Take 1 is in the file's history. The Fixer's voice is
 Ladi's (see the note on his voice); Ladi may prefer to write him.
 

@@ -302,6 +302,12 @@ speaking on night 2, or sitting on night 3 is what this version would replace.
   the first night. Before his hand moves, the Fixer gives his news. The looks; the Rook still; "How much?" [L].
   The first time the Fixer stopped her hand with business. This time he stops it with a price.
 
+**Where this stands, 4 Dec 11:31 PM.** Version 2 is the working version: Ladi proposed it, built the Fixer's
+questions on top of it through the evening ("Where Solenne is right now can be one of those questions"), and
+agreed the second and third visits' lines in `part2-fixer-questions.md` [A]. The first-night lines and the
+ending's staging just below have NOT been judged line by line; they go to the build thread marked draft so
+Ladi can play them. The second and third visits below are replaced by the questions file.
+
 **VERSION 2 WORKED THROUGH (4 Dec, 9:08 AM) [D throughout unless marked; for Ladi to judge].**
 It follows on from the settled arrival, where she is paid and walks to the hub ahead of the other two.
 A warning about the Fixer's lines here: Ladi's own line for him (the arrival, line 9) is long, spoken and

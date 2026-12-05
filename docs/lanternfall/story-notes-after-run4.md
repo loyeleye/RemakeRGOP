@@ -695,4 +695,9 @@ great detail. With that, every question had a ruling, so I laid out the tree and
 asks for the work after the first night (the Fixer offering it unasked showed the steering); Rook's question
 about Lumi rewritten as a father's; four neat closers of mine cut. For Ladi: whether to write him, the hooded
 children clue, and what the girl chain should leave the player believing.
+**11:31 PM, Ladi: "1. These are fine 2. This is fine to keep 3. Yes, this is fine"** [A]. The Fixer's answers
+(take 2), the hooded-children clue and the girl chain are agreed. Not locked: not yet played. Version 2 is now
+the working version of the hub visits. Sent to the build thread (first-night and ending lines marked draft),
+the cast thread (who fills the hub), the cutscene thread (what stills the ending would want; no go given) and
+maps (the visit-3 chair is not needed). Sections 4 to 7 of `part2-after-run4-beats.md` marked superseded.
 

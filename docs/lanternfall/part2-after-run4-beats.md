@@ -49,6 +49,11 @@ She does not move, turn or answer. The fire. End of the camp.
 - The name on her tag and captions: "???" from her entrance (Ladi, with the build) until this line, then
   "Solenne". Fen's tag changes from "The boy" on his own line just before.
 
+> **4 Dec 2026: sections 4 to 7 below are superseded.** The arrival is Ladi's own scene (settled 4 Dec, in
+> `part2-city-hub-beats.md`, "The arrival: Ladi's own draft"). The hub visits are version 2 in the same file
+> (Solenne leaves after the first night and returns at the last bell), with the Fixer's questions in
+> `part2-fixer-questions.md`. Zohra's four lines in section 6 and "How much?" in section 7 still stand.
+
 ## 4. The wreck city: handing Fen over [L on screen; staging D]
 1. First wide picture of the city. The Fixer meets all three: "You got out, then." [L]
 2. He counts coin into Solenne's hand; she weighs it and puts it away without counting. [L that it is seen]
