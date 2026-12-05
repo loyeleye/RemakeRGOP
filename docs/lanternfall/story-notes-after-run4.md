@@ -683,4 +683,7 @@ the order." It is "the one she left" (20 Nov, LG Q4, locked for now; 28 Nov, "th
 older story folder. I searched for a child of her own and missed it, the second time this week that a ruling in
 that folder was not carried over (the first: what she did to the other group). Now in the bible's world facts.
 Still owed: a pass through `/mnt/project-files/story/` for other 20 to 29 Nov rulings missing from the bible.
+**10:31 PM, Ladi** [L]: the search for Lumi is optional, "so it shouldn't drive the motivation to see the lift or
+anything". My line that it points his hope at the lift is withdrawn. Rule restated for all optional questions
+and quests: they may deepen, and never supply a reason or fact the main story uses.
 
