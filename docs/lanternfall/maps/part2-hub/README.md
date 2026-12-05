@@ -20,3 +20,14 @@ place the hub". "The dark field" is a working name.
 **Lounge moved upstairs:** Ladi, 4 Dec 9:03 PM PT, chose "Upstairs, its own floor". The ground floor is now hub-plan-7 (a stair along the front room's west wall, foot by the street door), and the lounge is its own board, build/upstairs.json, drawn in sketches/hub-upstairs-plan-1.png (two couches by a stove, a table with ten chairs, 16 seats, north window, two lamps). Going up the stair cuts to that board. The side-room version is kept as build/hub-sideroom.py and hub-plan-6. Approved: Ladi, 4 Dec 9:06 PM PT, "Looks good", on hub-plan-7 and hub-upstairs-plan-1.
 
 **Solenne, working version (story thread, 4 Dec):** she is at the street window on the first night only, then leaves; her spot stays empty on visits 2 and 3, and the visit-3 chair is gone. On the last night she comes in by the east leaf of the street door against the crowd coming down the stair, and stands just inside (solenneBack); Rook waits by the stove (rookStove). Drawn in sketches/hub-plan-8.png. The upstairs plan is unchanged.
+
+## Dressed in 3D (5 Dec, draft)
+
+A drop-in replacement for the build's src/client/hub-dress.ts, written against its f94afa3: code/hub-dress.ts. It
+places everything from the board's letters, so the moved table (hub-plan-9) follows the rows. The room has old boards,
+plaster walls, his counter with a ledger, a cash box and a lamp, shelves either side of the back window, the column in
+the glass, the stove with its pipe, kettle and wood (lit after the first night), the trestle table (cups after the
+first night), the bench, the stair with its rail and a cloth across its head (shut), and two wall lamps. The yard has
+the empty cart, crates, the jobs board with notices under a little roof, the shut gate, the spare doors, the lamp and
+barrels. The houses round it stay low south of the street. Stills: still-refs/hub-dressed-visit1-1.png,
+hub-dressed-visit2-1.png, hub-dressed-last-night-1.png.
