@@ -3237,6 +3237,9 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
   }, s.hold * 1000);
 }
 
+/** The fight's own sounds played once outside a fight (offspring-sfx.ts, loaded when first asked for). */
+const fightSounds = (names: string[]) => void import("./offspring-sfx.js").then((m) => names.forEach((n) => m.playFightSound(n))).catch(() => {});
+
 /** "After the fight"'s yard bed: the wind's level after the fist, and the far knocks' level (the build's guesses from the gameplay thread's mock; nobody has heard them in the game). */
 const YARD_BED = { after: 0.7, far: 1 };
 
@@ -3347,12 +3350,15 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
       if (m.low || m.hush) heldLow(yardLow && !yardDone);
       if (m.far) fightOnce("p2-flare-far-knocks", YARD_BED.far);
     }
+    if (m.push && here()) fightSounds(["knockdown", "rook-hit-1"]);
     if (m.sfx) {
       const n = m.sfx.name;
       at(m.sfx.at, () => here() && p2Once(n));
     }
     shake(i);
   };
+  // The fight's pack, asked for now so the throw's sound is in by its picture.
+  if (H.pictures.some((q) => q.push)) fightSounds([""]);
   if (H.bed === "falls") sound.fallsBed();
   // The first night, before the tune is ever heard: the low note very quiet under the fire.
   if (H.bed === "fire" && !H.tune) heldLow(true);

@@ -241,9 +241,11 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-26-v1", hold: 2.5 },
       { slot: "part2-den-f7-v1", hold: 3 },
       // 28: she has put him on the ground (locked by Ladi, 29 Nov). The hold is the black frame's, kept.
-      { slot: "part2-yard-28-v1", hold: 1.5, low: true },
+      // The throw is heard as the picture comes up (Ladi, 5 Dec: "pushing SFX for when Solenne throws Rook to the ground"): the fight's knockdown and his grunt, as run 8's theft uses them.
+      { slot: "part2-yard-28-v1", hold: 1.5, low: true, push: true },
       { slot: "part2-yard-29-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.noGlow }] },
-      { slot: "part2-yard-30-v1", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
+      // v3 (the cutscene thread, 5 Dec): a grown man's build after Ladi's note that his arms were too small; swapped in at Ladi's word.
+      { slot: "part2-yard-30-v3", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
       { slot: "part2-yard-31-v1", hold: 0.5, lines: [{ who: ["Solenne"], text: A.deciding }] },
       { slot: "part2-yard-32-v1", hold: 1, lines: [{ who: ["Rook"], text: A.lantern }] },
       { slot: "part2-yard-33-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.held }] },
