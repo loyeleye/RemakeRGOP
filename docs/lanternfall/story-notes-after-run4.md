@@ -1076,7 +1076,7 @@ her real lines): the old lines came last and second to last ("can't" says inabil
 her something"). Top: "That was the only one you get, Salvage." and "I won't do that twice, Salvage.", both
 close in meaning to Ladi's line; then "You were told to stay behind it, Salvage."; then "I should have let it
 have you. Stay behind it." (strong, but she may not mean it, and she never lies).
-Sent to Ladi at 11:34 AM: my recommendation is that Ladi's own line becomes the only save line (one save a
+Sent to Ladi at 11:33 AM: my recommendation is that Ladi's own line becomes the only save line (one save a
 fight); three alternates offered if variety is wanted. Not picked.
 Asked of gameplay and build: do save lines play in run 3? Ladi's ruling is that she says nothing to Rook in
 run 3 and her first words to him are at the shard throw; if they do, run 3's save should be silent.
