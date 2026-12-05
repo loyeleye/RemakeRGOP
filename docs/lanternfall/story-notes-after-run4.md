@@ -756,4 +756,16 @@ My answer (11:50 PM) [D]:
   it straight over, 1 Dec), so who sells it is unsolved.
 - Needs the gameplay thread before anything is built: a coin count, what each job pays, where it shows. Not
   asked yet; this is an idea.
+**11:50 PM, Ladi, turning my revision down:** "No I don't like the revision to be honest because it makes the
+coin just a fake gesture at the end. Another idea - the coin can be saved from main and optional quests and
+there is a secret shop in the city, accessible in Arcs 2 & 4 that lets you buy multiplayer maps with the coin
+you have accumulated." [L idea]
+Fair: my version kept the wall and took the weight out of it. My answer (11:53 PM) [D]: this one works, and
+better than either earlier version, because coin buys something real and the story is never gated. It sits
+beside the 3 Dec idea of the hub's arena, where a score unlocks a themed map: skill opens one, coin opens
+others. Holes: (1) what the shop sells in the story's own terms; suggested, a seller of charts of places past
+the lamps, so buying a chart is buying a map; (2) coin is earned for all of Arc 1 with nowhere to spend it, so
+the player should see the shop shut in Part 2 and know to save; (3) prices against a fixed supply of coin are
+the gameplay thread's to set; (4) it ties multiplayer maps to playing the story, which is Ladi's design call.
+Asked the gameplay thread for its view.
 
