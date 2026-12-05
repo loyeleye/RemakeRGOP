@@ -968,3 +968,9 @@ My recommendation [D], on a decision card to Ladi at 10:53 AM: the scene between
 picture ("After the eye and the title, the next picture is Lumi's unlit lantern on the kitchen table in
 morning light, where the eye was."); the hum runs under the picture until her first line; nothing refers to
 it; Rook does not hum along; once only. Other options on the card: at the falls on daylight walks; both.
+
+## 5 Dec 2026, 10:52 AM: Lumi hums on the kitchen picture [L, card]
+Ladi tapped "Kitchen picture after the title" on the card "Choose where Lumi hums the tune in Part 1". Her hum
+runs under the picture of her unlit lantern on the kitchen table, after the eye and the title, until her first
+line; once only in Part 1; not at the falls. "Nothing refers to it" and "Rook does not hum along" are my
+draft, not on the card. In the bible (Lumi). Gameplay and build threads told.
