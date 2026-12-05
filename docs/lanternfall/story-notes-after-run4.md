@@ -1228,3 +1228,15 @@ Gemini takes in the build were made from the hotter 2:00 PM wording, so a retake
 fallback if any still sounds bratty. The bible's line on her fight delivery is corrected to match.
 Still to hear from Ladi after playing: whether the two voice tools sound like one woman, and whether "Draw it
 off the brazier..." and "Pull what falls to the fire..." are too sleepy as calm lines.
+
+## 5 Dec 2026, 3:52 PM: Yard 33, Solenne's arms on "Then you should have held on to it." [Ladi's note; my view]
+Ladi (cutscene thread): "Nit: when Solenne says \"Well you should have held onto it\" about Rooks lantern, her
+arm goes from crossed to holding Rook to crossed again. I would expect her arms to be uncrossed because she
+just grabbed Rook again the still before. Maybe she could be adjusting her gloves or by her waist. What do you
+think? What does the story thread think?"
+My answer to the cutscene thread, 3:54 PM [mine, not ruled]: drop the fold (continuity, and it reads sulky).
+Order of choice: (1) she has not let go yet, her arm still running out of frame to him, so she says the line
+while holding on to him, and lets go on "Move. I'm not saying it again."; (2) one hand resting at her belt,
+still; (3) the glove last, because her sheet says "taking a glove off means she is about to use it" and a
+still of her handling a glove can be read as it coming off, and because "wiping her hands of it" adds a sneer
+(she is never petty [L]). If the glove is used, it must plainly be going on. Ladi's choice.
