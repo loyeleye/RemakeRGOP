@@ -167,7 +167,7 @@ export const OFFSPRING = {
   shard: {
     /**
      * Run 4's hand-off, after the Handoff picture: the shard on the map from her to him, `ticks` in the air and `up` tiles high at the
-     * top; then his fist closing (a picture); then her lines over the map. The first two are the story thread's drafts (captions only);
+     * top; then his fist closing (a picture); then her lines over the map. The first two are the story thread's drafts, voiced since 5 Dec;
      * the last is ruled by Ladi and voiced. If they play long, the second goes first.
      */
     toss: {

@@ -1272,7 +1272,8 @@ export class FightRoom {
         this.hintAt = tick + this.afterHand.reduce((n, l) => n + Math.ceil(((T.lineSec + l.text.length * T.perChar) * 1000) / TICK_MS), 0);
         return void ((this.hand = null), this.lines.push(...this.afterHand.splice(0))), false;
       }
-      this.lines.push({ who: SOLENNE, text, player: SOL_ID, ...(i < T.drafts ? { draft: true as const } : {}), ...(voiced(SOLENNE, text) && i >= T.drafts ? {} : { quiet: true }) });
+      this.lines.push({ who: SOLENNE, text, player: SOL_ID, ...(i < T.drafts ? { draft: true as const } : {}), ...(voiced(SOLENNE, text) ? {} : { quiet: true }) });
+      // The drafts have takes since 5 Dec, so they are voiced; each clip fits its reading time but for the first, half a second over, which the next line waits out.
       (H.step += 1), (H.until = tick + Math.ceil(((T.lineSec + text.length * T.perChar) * 1000) / TICK_MS));
     }
     return false;

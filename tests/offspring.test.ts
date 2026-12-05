@@ -85,7 +85,7 @@ describe("story panels: run 4's shard throw", () => {
       expect(fist).toBe(true);
       expect(hers.map((l) => l.text)).toEqual(T.say);
       expect(hers.map((l) => !!l.draft)).toEqual([true, true, false]);
-      expect(hers.map((l) => !!l.quiet)).toEqual([true, true, false]);
+      expect(hers.map((l) => !!l.quiet)).toEqual([false, false, false]);
     }
   });
 });
