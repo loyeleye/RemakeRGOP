@@ -234,6 +234,25 @@ left behind."
   child it was surfacing later [D].
 - Where it would live: `workflow/optional-runs-parts2-3.md` (optional runs and walks, draft of 1 Dec).
 
+**Older rulings that bear on the questions (found 4 Dec 10:35 PM in `/mnt/project-files/story/story-spine.md`;
+not yet put to Ladi in this context).**
+- Others who fell: "A net broke his fall and someone says it is new" [L, Part 2 beat 1]. So "most don't make
+  the drop" has a reason Rook did: a net that was not there before. The Fixer steers from the first meeting
+  [L, 29 Nov] and nothing may show it, so his answer to question 1 must not go near the net. A player may
+  connect it later.
+- Solenne: "The Fixer tells Rook the truth when he asks" about the other group she blinded [L, 28 Nov 11:26
+  PM]. The crew's line about "what she did to the other group that disobeyed her" is FINAL, so the player has
+  the question. It belongs on the Fixer's list, as a follow-up to "Who is she?" [D placing].
+- The city: "Town/city protection: higher ground, not the offspring's habitat, bait light kept below; nothing
+  truly stops them" [L brainstorm, 28 Nov 11:30 PM], and bright lights kept away from where people live draw
+  offspring off (the beacons on maps' board). With 4 Dec's "under and between the wrecks so their lights don't
+  travel as far", that is most of an answer to "What is this city?" that says nothing about fallen sky.
+- "Several cities in the low grounds; the largest is the order's" [L, 28 Nov 11:31 PM], and I noted then that
+  Part 3's city is the order's city. Part 2's city has the order's wall, gate and lift column in our beats. To
+  check before he says anything about where the order sits: one city or two.
+- "Rook believes Lumi is alive from the start; he is just searching for a way back up" [L, 29 Nov 8:31 AM].
+  The child follow-ups must leave that belief standing.
+
 **The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
 buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
 or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows
