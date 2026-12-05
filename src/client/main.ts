@@ -39,7 +39,7 @@ import { TrialRoom } from "../server/trial.js";
 import { Run1Room } from "../server/run1.js";
 import { BorderRoom } from "../server/border.js";
 import { BORDER } from "../engine/border.js";
-import { BORDER_LOOK } from "./border-dress.js";
+import { BORDER_LOOK, FEN_FLARE } from "./border-dress.js";
 import { Run5Room, Run6Room, WaysideRoom } from "../server/wayside.js";
 import { CAMPS, RUN5, RUN6 } from "../engine/wayside.js";
 import { applyP2, hasDebugRun, initWaysideDebug, saveRecording, type DebugRoom } from "./wayside-debug.js";
@@ -325,6 +325,8 @@ function borderRoom(walk = false) {
   r.chain = chainAt >= 0 && chainBack === null;
   // Straight on from the day passing into dusk, where Outrider gave the ask at the gate: not said twice.
   r.asked = !walk && cameFromDay;
+  // Fen's flare is the look's, not the run's: ?p2=flare.fen.size:3,flare.lamp.sec:2 and the like.
+  applyP2("border", { flare: FEN_FLARE });
   for (const [k, v] of applyP2("border", BORDER)) {
     if (k === "auto") r.auto = v === "1";
     // The stand-in's way: straight, long, or a dead end's post first (A4, A4b, B5w, C8, D8).

@@ -470,10 +470,29 @@ export function hasClip(who: string, text: string): boolean {
 
 /** The joined voice files (tools/voice-sprites.py), fetched once each and kept in the page. */
 const joinedFiles = new Map<string, Promise<string>>();
+/** The voice packs, fetched once each. */
+const packs = new Map<string, Promise<Record<string, string>>>();
+function packOf(file: string): Promise<Record<string, string>> {
+  let p = packs.get(file);
+  if (!p) {
+    p = fetch(file).then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : Promise.reject(new Error(String(r.status)))));
+    p.catch(() => packs.delete(file));
+    packs.set(file, p);
+  }
+  return p;
+}
 function joined(file: string): Promise<string> {
   let p = joinedFiles.get(file);
   if (!p) {
-    p = fetch(file).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })));
+    // A clip inside a pack ("pack:<file>#<name>", base64 by name): Outrider's lines, which never ship as loose files.
+    const pack = /^pack:(.*)#(.+)$/.exec(file);
+    p = pack
+      ? packOf(pack[1]!).then((all) => {
+          const b64 = all[pack[2]!];
+          if (!b64) throw new Error(`no ${pack[2]}`);
+          return URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "audio/mpeg" }));
+        })
+      : fetch(file).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((b) => URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })));
     p.catch(() => joinedFiles.delete(file));
     joinedFiles.set(file, p);
   }
@@ -491,6 +510,8 @@ export function preloadVoices() {
   for (const src of [...Object.values(VOICE_LINES), ...Object.values(VOICE_STOCK).flatMap((l) => l.map((c) => c.src))]) {
     const m = /^(.*)#t=/.exec(src);
     if (m) files.add(m[1]!);
+    const pack = /^pack:(.*)#/.exec(src);
+    if (pack) void packOf(pack[1]!).catch(() => {});
   }
   for (const f of files) void joined(f).catch(() => {});
 }

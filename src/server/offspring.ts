@@ -1394,6 +1394,8 @@ export class FightRoom {
     this.down = H.save.down;
     this.thrown = { from: { x: me.x + Math.cos(a) * 0.4, y: me.y + Math.sin(a) * 0.4 }, to: { x: me.x, y: me.y }, tick: g.tick, ticks: H.save.down };
     const text = O.saved[Math.floor(this.rng.next() * O.saved.length)]!;
+    // In run 3 she says nothing to Rook (Ladi): the save is silent there.
+    if (this.run === 3) return;
     this.lines.push({ who: SOLENNE, text, player: SOL_ID });
     this.captions.push({ who: SOLENNE, text, until: g.tick + O.captionTicks });
   }

@@ -91,7 +91,14 @@ describe("Hesta and Lumi voice clips", () => {
     const { readFileSync } = await import("node:fs");
     const { VOICE_LINES, VOICE_STOCK } = await import("../src/client/voice-lines.js");
     // A clip may be a time range of a joined file (voice/<group>.mp3#t=a,b).
-    for (const f of [...Object.values(VOICE_LINES), ...Object.values(VOICE_STOCK).flatMap((l) => l.map((c) => c.src))]) expect(existsSync(`public/${f.replace(/#t=.*$/, "")}`), f).toBe(true);
+    for (const f of [...Object.values(VOICE_LINES), ...Object.values(VOICE_STOCK).flatMap((l) => l.map((c) => c.src))]) {
+      // A clip inside a pack ("pack:<file>#<name>"): the pack has it.
+      const pack = /^pack:(.*)#(.+)$/.exec(f);
+      if (pack) expect(JSON.parse(readFileSync(`public/${pack[1]}`, "utf8"))[pack[2]!], f).toBeTruthy();
+      else expect(existsSync(`public/${f.replace(/#t=.*$/, "")}`), f).toBe(true);
+    }
+    // Outrider's voice (ElevenLabs) ships only inside its pack, never as loose files.
+    for (const [k, f] of Object.entries(VOICE_LINES)) if (k.startsWith("Outrider|")) expect(f, k).toMatch(/^pack:/);
     const src = readFileSync("src/server/story.ts", "utf8") + readFileSync("src/server/lesson.ts", "utf8");
     for (const m of src.matchAll(/say\((HESTA|LUMI), "([^"]+)"/g)) {
       const who = m[1] === "HESTA" ? "Hesta" : "Lumi";

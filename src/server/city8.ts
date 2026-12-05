@@ -13,6 +13,8 @@
 // stretches. Won: every lamp lit (the last is on Zohra's street), or the glass run out with enough of them lit.
 // Nothing but the thought and the prompt is ruled; every number is a dial (engine/city8.ts).
 
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
+import { voiced } from "../engine/voiced.js";
 import { DIRS, Mover, pt, type Board, type Pt } from "../engine/board.js";
 import type { Game } from "../engine/game.js";
 import type { ClientMsg, ServerMsg, StoryLine } from "../engine/protocol.js";
@@ -499,7 +501,7 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
     if (!t.said && n >= Math.max(0, Math.round(R.knock.down))) {
       t.said = true;
       const think = !this.thought || R.lesson.thoughtEvery > 0;
-      if (think) (this.thought = true), this.say({ ...RUN8_LINES.lesson, player: ROOK_ID, thought: true });
+      if (think) (this.thought = true), this.say({ ...RUN8_LINES.lesson, player: ROOK_ID, thought: true, ...(voiced(RUN8_LINES.lesson.who, RUN8_LINES.lesson.text) ? { aloud: true } : {}) });
       t.prompt = g.tick + (think ? Math.max(1, Math.round(R.lesson.read)) : 1);
     }
     if (!this.prompting()) return;
@@ -539,8 +541,8 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
   protected ending() {
     const E = RUN8.end, n = this.end ? this.game.tick - this.end.at : 0;
     if (this.won !== "all") return n >= E.nightHold;
-    // Her line is the story thread's draft: marked, and never voiced.
-    if (E.line > 0 && !this.lineSaid && n >= E.lineAt) (this.lineSaid = true), this.say({ ...RUN8_LINES.zohra, quiet: true, draft: true });
+    // Her line is the story thread's draft: marked; voiced where it has a clip.
+    if (E.line > 0 && !this.lineSaid && n >= E.lineAt) (this.lineSaid = true), this.say({ ...RUN8_LINES.zohra, ...(voiced(RUN8_LINES.zohra.who, RUN8_LINES.zohra.text) ? {} : { quiet: true }), draft: true });
     return n >= E.hold;
   }
 

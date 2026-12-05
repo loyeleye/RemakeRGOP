@@ -418,7 +418,7 @@ export class DayWalkRoom {
     const g = this.game, D = DAYWALK;
     if (!this.queue.length || g.tick < this.queueAt) return;
     const l = this.queue.shift()!, has = voiced(l.who, l.text);
-    this.lines.push({ who: l.who, text: l.text, player: l.who === "Rook" ? ROOK_ID : SOLENNE_ID, ...(l.thought ? { thought: true as const } : {}), ...(has && !l.thought ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) });
+    this.lines.push({ who: l.who, text: l.text, player: l.who === "Rook" ? ROOK_ID : SOLENNE_ID, ...(l.thought ? { thought: true as const, ...(has ? { aloud: true as const } : {}) } : {}), ...(has ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) });
     this.queueAt = g.tick + this.T(Math.max(D.lineSec + l.text.length * D.perChar, has ? VOICE_SECONDS[`${l.who}|${l.text}`]! + D.afterClip : 0));
   }
 

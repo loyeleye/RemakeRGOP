@@ -16,6 +16,8 @@
 // down its street or leaving a light on its rim. Lights lie round the lamp in play, or round Fen while he waits, never
 // on an open street. Coin lies past two dead ends; walking onto it picks it up, and it is kept after a loss.
 
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
+import { voiced } from "../engine/voiced.js";
 import { Board, Mover, Tile, cheb, pt, type Pt } from "../engine/board.js";
 import { BORDER, borderDown, borderLit, borderOpen, borderPath, borderPost } from "../engine/border.js";
 import { CREW, type CampLine } from "../engine/camp.js";
@@ -960,8 +962,8 @@ export class BorderRoom {
 
   private say(l: CampLine) {
     const id = l.who === "Rook" ? ROOK_ID : l.who === BORDER.crew.outrider ? OUTRIDER_ID : FEN_ID;
-    // All of it is the story thread's draft, and none of it is voiced.
-    this.lines.push({ who: l.who, text: l.text, player: id, quiet: true, ...(l.final ? {} : { draft: true }) });
+    // All of it is the story thread's draft; a line with a clip is voiced.
+    this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
   }
 
   private flush() {

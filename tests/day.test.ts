@@ -85,9 +85,9 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(order.every((i) => !CAMP_LIGHTS[i]!.fire)).toBe(true);
     // The whole dusk in well under a minute.
     expect(secs(room.state.game.tick - d0)).toBeLessThan(40);
-    // The ask: Outrider's, once, a draft and not voiced, said next to him and after the light has dropped.
+    // The ask: Outrider's, once, a draft, voiced since 5 Dec, said next to him and after the light has dropped.
     const said = lines.filter((l) => !l.talk);
-    expect(said.map((l) => [l.who, l.text, l.draft, l.quiet])).toEqual([["Outrider", DAY.ask.text, true, true]]);
+    expect(said.map((l) => [l.who, l.text, l.draft, l.quiet])).toEqual([["Outrider", DAY.ask.text, true, undefined]]);
     expect(secs(room.state.askAt - d0)).toBeGreaterThanOrEqual(DAY.askAfter);
     const o = at(ids.outrider!), r = at(1);
     expect(Math.max(Math.abs(o.x - r.x), Math.abs(o.y - r.y))).toBe(1);

@@ -341,7 +341,7 @@ describe("Part 2, run 8, the lamp line", () => {
       expect(far(thief, me.pos)).toBeGreaterThan(d0);
       r.onTick();
       expect(g.tick).toBe(at + K.down);
-      expect(r.heard()).toEqual([{ who: "Rook", text: "That was her light. She'll find whoever has it, and then she'll find me.", player: ROOK_ID, thought: true }]);
+      expect(r.heard()).toEqual([{ who: "Rook", text: "That was her light. She'll find whoever has it, and then she'll find me.", player: ROOK_ID, thought: true, aloud: true }]);
       // The prompt after the thought has been up a while; it waits for him.
       for (let i = 0; i < Ls.read - 1; i++) (r.onTick(), expect(r.cityView().run8!.retry).toBeUndefined());
       r.onTick();
@@ -395,7 +395,7 @@ describe("Part 2, run 8, the lamp line", () => {
       }
     }));
 
-  it("won, every lamp lit (end.line 1): at once, at the last lamp; he goes to his place, Zohra's door is lit, her draft line once with the draft mark and no voice, and the picture holds", () =>
+  it("won, every lamp lit (end.line 1): at once, at the last lamp; he goes to his place, Zohra's door is lit, her draft line once with the draft mark, voiced, and the picture holds", () =>
     dials({ ...QUIET, ...LAMP3, "end.line": 1 }, () => {
       const r = room(16), E = RUN8.end;
       for (let i = 0; i < 5; i++) r.debug("lamp");
@@ -417,7 +417,7 @@ describe("Part 2, run 8, the lamp line", () => {
       expect(v.bell.last).toBe(0);
       for (let i = 0; i < E.lineAt - 1; i++) (r.onTick(), expect(r.heard()).toEqual([]));
       r.onTick();
-      expect(r.heard()).toEqual([{ who: "Zohra", text: "You're leaking light all down my street.", quiet: true, draft: true }]);
+      expect(r.heard()).toEqual([{ who: "Zohra", text: "You're leaking light all down my street.", draft: true }]);
       // The lamps hold as they are over the end, and he is at his place by the last.
       const lefts = r.state.lamps.map((l) => l.left);
       run(r, () => !!r.state.end?.done, 40);

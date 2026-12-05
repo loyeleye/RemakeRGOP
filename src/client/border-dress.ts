@@ -45,6 +45,22 @@ export const BORDER_LOOK = {
   lights: 8,
 };
 
+/**
+ * Fen's flare as he lights a lamp (Ladi, 5 Dec: "more of an elemental flare ... glow bright orange and the light starts
+ * with a larger orange glow before fading to its current glow"). The look only: nothing the run reads (a lamp's circle,
+ * the pools of light, what the nightshades or the lights see) changes. The build's numbers, tuned by eye; ?p2=flare.<path>:<n>
+ * sets one (main.ts), the colours aside.
+ * `fen`: as his spark leaves his hand he flares: a glow round him this colour, this size (tiles) and opacity at its height,
+ * and a light on him this strong and this far (tiles), `h` up; it comes up over `up` seconds and dies over `down`.
+ * `lamp`: as the spark lands the lamp catches hot: its halo starts `halo` tiles across (its own is half a tile to a tile and
+ * a half) and `opacity` times as bright, its light `size` times as far and `power` times as strong, in this colour, and it
+ * eases out to its own over `sec` seconds.
+ */
+export const FEN_FLARE = {
+  fen: { color: "#ff8a1f", size: 3, opacity: 1, power: 20, reach: 4.5, h: 1, up: 0.6, down: 1.2 },
+  lamp: { color: "#ff7a1a", halo: 4, size: 2.5, power: 2, opacity: 1.25, sec: 1.5 },
+};
+
 /** A number from 0 to 1 that is always the same for a tile. */
 const hash = (x: number, y: number) => {
   const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -233,7 +249,12 @@ interface LampFig {
   /** Its lit radius as drawn (eased toward the room's), and when it last caught. */
   r: number;
   caught: number;
+  /** When it caught from Fen's spark (FEN_FLARE.lamp), or -99. */
+  flared: number;
 }
+
+/** A flare from 1 at its start to 0 at `sec`, quick at first and settling (0 before and after). */
+const ease = (age: number, sec: number) => (age < 0 || age >= sec ? 0 : (1 - age / sec) ** 2);
 
 /** The border run on the board, stepped each frame: the posts' lamps, the camp's and the yard's lights, Fen's spark, coin on the floor. */
 export class BorderFx {
@@ -245,6 +266,13 @@ export class BorderFx {
   private flash: THREE.Sprite;
   private flashAt = -99;
   private last = 0;
+  /** Fen's flare (FEN_FLARE.fen): his glow and his light, the spark it was for, when it began; the posts a spark is on its way to. */
+  private fenGlow: THREE.Sprite;
+  private fenLight: THREE.PointLight;
+  private fenSpark = -1;
+  private fenAt = -99;
+  private sparked = new Set<number>();
+  private hot = new THREE.Color();
 
   constructor(private glow: (color: string, size: number, opacity?: number) => THREE.Sprite) {
     const L = BORDER_LOOK, P = L.lamp;
@@ -255,7 +283,7 @@ export class BorderFx {
       halo.position.set(p.at[0] + P.dx, P.h, p.at[1]);
       halo.visible = false;
       this.all.add(halo);
-      this.lamps.push({ halo, r: 0, caught: -99 });
+      this.lamps.push({ halo, r: 0, caught: -99, flared: -99 });
     });
     for (let i = 0; i < L.lights; i++) {
       const light = new THREE.PointLight(P.color, 0, 1, 1.5);
@@ -272,6 +300,12 @@ export class BorderFx {
     this.flash = glow(L.spark.color, L.spark.flash, 0.9);
     this.spark.visible = this.flash.visible = false;
     this.all.add(this.spark, this.flash);
+    // Fen's flare: made here too, unlit until he sparks, so the lights stay the same in number.
+    const F = FEN_FLARE.fen;
+    this.fenGlow = glow(F.color, F.size, 0);
+    this.fenGlow.visible = false;
+    this.fenLight = new THREE.PointLight(F.color, 0, F.reach, 1.5);
+    this.all.add(this.fenGlow, this.fenLight);
   }
 
   /** `fen`: his figure's root, for where the spark leaves his hand. `at`: the tick and the share of it gone. `eye`: the tile the eye is on. */
@@ -280,18 +314,32 @@ export class BorderFx {
     this.last = time;
     const W = (x: number) => x + 0.5 - half.w, Z = (y: number) => y + 0.5 - half.h;
     const ex = o.eye ? W(o.eye.x) : 0, ez = o.eye ? Z(o.eye.y) : 0;
-    const lit: { f: LampFig; k: number; flick: number; d: number }[] = [];
+    const lit: { f: LampFig; k: number; flick: number; d: number; hot: number }[] = [];
+    // A new spark: Fen flares, and the post it is going to will catch hot.
+    const s = b.spark;
+    if (s && s.tick !== this.fenSpark) (this.fenSpark = s.tick), (this.fenAt = time), this.sparked.add(s.post);
+    const FL = FEN_FLARE.lamp;
     b.lamps.forEach((l, i) => {
       const f = this.lamps[i];
       if (!f) return;
-      if (l.r > 0 && f.r === 0) (f.caught = time), (this.flashAt = time), this.flash.position.copy(f.halo.position);
+      if (l.r > 0 && f.r === 0) {
+        (f.caught = time), (this.flashAt = time), this.flash.position.copy(f.halo.position);
+        // Only a lamp his spark lit: not every lamp at once when the walk opens with the road lit.
+        if (this.sparked.delete(i)) f.flared = time;
+      }
+      if (l.r <= 0) f.flared = -99;
       // The circle opens over about half a second, not at a step.
       f.r = l.r <= 0 ? 0 : f.r + (l.r - f.r) * Math.min(1, dt * 5);
       const k = Math.max(0, Math.min(1, (f.r - BORDER.small.lit) / (BORDER.lamp.full - BORDER.small.lit)));
       const flick = 1 + 0.06 * Math.sin(time * 9 + i * 2.1) + 0.04 * Math.sin(time * 23 + i);
+      // Caught hot: bigger, brighter and more orange, easing to its own.
+      const hot = ease(time - f.flared, FL.sec), hm = f.halo.material as THREE.SpriteMaterial;
       f.halo.visible = f.r > 0;
-      f.halo.scale.setScalar((P.halo[0] + (P.halo[1] - P.halo[0]) * k) * flick);
-      if (f.r > 0) lit.push({ f, k, flick, d: Math.hypot(f.halo.position.x - ex, f.halo.position.z - ez) });
+      const own = P.halo[0] + (P.halo[1] - P.halo[0]) * k;
+      f.halo.scale.setScalar((own + Math.max(0, FL.halo - own) * hot) * flick);
+      hm.color.set(P.color).lerp(this.hot.set(FL.color), hot).multiplyScalar(2);
+      hm.opacity = Math.min(1, 0.8 * (1 + (FL.opacity - 1) * hot));
+      if (f.r > 0) lit.push({ f, k, flick, hot, d: Math.hypot(f.halo.position.x - ex, f.halo.position.z - ez) });
     });
     // The pool's lights stand at the lit lamps nearest the eye.
     lit.sort((p, q) => p.d - q.d);
@@ -300,9 +348,26 @@ export class BorderFx {
       light.intensity = 0;
       if (!l) return;
       light.position.set(l.f.halo.position.x, P.h + 0.3, l.f.halo.position.z);
-      light.intensity = (P.power[0] + (P.power[1] - P.power[0]) * l.k) * l.flick;
-      light.distance = Math.max(1, l.f.r + P.beyond);
+      light.intensity = (P.power[0] + (P.power[1] - P.power[0]) * l.k) * l.flick * (1 + (FL.power - 1) * l.hot);
+      light.distance = Math.max(1, l.f.r + P.beyond) * (1 + (FL.size - 1) * l.hot);
+      light.color.set(P.color).lerp(this.hot.set(FL.color), l.hot);
     });
+    // Fen's flare: up over `up`, down over `down`, on him wherever he is.
+    {
+      const F = FEN_FLARE.fen, age = time - this.fenAt;
+      const k = age < 0 ? 0 : age < F.up ? Math.sin(((age / F.up) * Math.PI) / 2) : ease(age - F.up, F.down);
+      const fx = o.fen ? o.fen.position.x : s ? W(s.x) : 0, fz = o.fen ? o.fen.position.z : s ? Z(s.y) : 0;
+      this.fenGlow.visible = k > 0.01;
+      this.fenGlow.position.set(fx, F.h, fz);
+      this.fenGlow.scale.setScalar(F.size * (0.6 + 0.4 * k));
+      const gm = this.fenGlow.material as THREE.SpriteMaterial;
+      gm.opacity = F.opacity * k;
+      gm.color.set(F.color).multiplyScalar(2);
+      this.fenLight.position.set(fx, F.h + 0.4, fz);
+      this.fenLight.intensity = F.power * k;
+      this.fenLight.distance = F.reach;
+      this.fenLight.color.set(F.color);
+    }
     // Coin on the floor: a small glint, gone once it is picked up.
     for (const c of b.coins ?? []) {
       let s = this.coins.get(c.id);
@@ -312,7 +377,7 @@ export class BorderFx {
     }
     for (const [id, s] of this.coins) if (!(b.coins ?? []).some((c) => c.id === id)) s.visible = false;
     // Fen's spark: from his hand, in a low arc, to the post's lantern.
-    const s = b.spark, to = s ? this.lamps[s.post] : undefined;
+    const to = s ? this.lamps[s.post] : undefined;
     this.spark.visible = !!s && !!to;
     if (s && to) {
       const k = Math.max(0, Math.min(1, (o.tick - s.tick + o.t) / Math.max(1, s.ticks)));

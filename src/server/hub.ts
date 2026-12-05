@@ -3,6 +3,8 @@
 // a row plays Rook's question and the Fixer's answer in the box at the bottom; the last row starts the job.
 // The first night opens with its scene and the last night is a scene alone. Nothing fails.
 
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
+import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { Game, type Guild } from "../engine/game.js";
 import { HUB, HUB_OPENER, HUB_QS, HUB_SCENE, HUB_WORK, hubList, hubTile, type HubLine, type Visit, type XY } from "../engine/hub.js";
@@ -136,9 +138,10 @@ export class HubRoom {
   /** Lines into the box, and the wait while they are read. */
   private say = (...ls: HubLine[]): Step => (since) => {
     if (since === 0) {
-      for (const l of ls) this.lines.push({ who: l.who, text: l.text, talk: true, quiet: true, ...(l.draft ? { draft: true } : {}) });
+      for (const l of ls) this.lines.push({ who: l.who, text: l.text, talk: true, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.draft ? { draft: true } : {}) });
       this.heard = false;
-      this.reading = { left: ls.reduce((n, l) => n + this.T(HUB.read.base + l.text.length * HUB.read.perChar), 0), since: 0 };
+      // A voiced line is read for at least its clip and a breath.
+      this.reading = { left: ls.reduce((n, l) => n + this.T(Math.max(HUB.read.base + l.text.length * HUB.read.perChar, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) + 0.6)), 0), since: 0 };
       return false;
     }
     const r = this.reading;

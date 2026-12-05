@@ -1,6 +1,8 @@
 // Arc 1 Part 2, the arrival at the wreck city (engine/arrival.ts has the beats, which are Ladi's own draft): a scene
 // on the city's board with no controls, at Fen's mother's door. It hands on to run 7.
 
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
+import { voiced } from "../engine/voiced.js";
 import { ARRIVAL, bubbles } from "../engine/arrival.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CITY, CITY_PLACE, cityTile, type XY } from "../engine/city.js";
@@ -103,11 +105,13 @@ export class ArrivalRoom {
     const since = g.tick - this.at, T = (sec: number) => Math.max(1, Math.round((sec * 1000) / this.beatMs));
     const next = (s: Step) => ((this.step = s), (this.at = g.tick));
     const there = (id: number, to: Pt, r = 0) => cheb(this.player(id).pos, to) <= r;
+    // A bubble is up for its reading time, and a voiced one for at least its clip and a breath.
+    const readT = (l: StoryLine) => T(Math.max(A.read.base + l.text.length * A.read.perChar, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) + 0.5));
     const say = (l: { who: string; text: string; thought?: true }, by: number, s: Step) => {
-      const [first, ...rest] = bubbles(l.text).map((text): StoryLine => ({ who: l.who, text, player: by, quiet: true, ...(l.thought ? { thought: true as const } : {}) }));
+      const [first, ...rest] = bubbles(l.text).map((text): StoryLine => ({ who: l.who, text, player: by, ...(voiced(l.who, text) ? (l.thought ? { aloud: true as const } : {}) : { quiet: true as const }), ...(l.thought ? { thought: true as const } : {}) }));
       this.lines.push(first!);
       this.tail = rest;
-      this.read = T(A.read.base + first!.text.length * A.read.perChar);
+      this.read = readT(first!);
       next(s);
     };
     // Indoors: toward the door if it can be stood on, then not drawn.
@@ -117,7 +121,7 @@ export class ArrivalRoom {
       if (since >= this.read) {
         const l = this.tail.shift()!;
         this.lines.push(l);
-        this.read = T(A.read.base + l.text.length * A.read.perChar);
+        this.read = readT(l);
         this.at = g.tick;
       }
       this.herOut();
