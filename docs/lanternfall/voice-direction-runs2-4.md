@@ -131,6 +131,7 @@ it." is the test: said as plain fact it is devastating, said with a curl of the 
 - The save line "Next time it has you, I keep what's left for the boy." is retired; Ladi replaced it on 5 Dec.
 - The save lines "I can't do that twice, Salvage." and "That cost more than you're worth. Stay behind it." are
   retired and never to be voiced: Ladi kept only "I saved you once. There won't be a next time." (5 Dec,
-  11:36 AM). It is said in run 4 only, once a fight. In run 3 she saves him and says nothing.
+  11:36 AM). It is said in run 4 only, once a fight. There is no save in run 3: it can only catch him
+  while the shard is lit, and he has no shard until run 4.
 - She says nothing as she arrives, and the boy has no line in these pieces.
 - Wordless shouts and the crew's cheer at the full brazier need no direction beyond "real people, not a crowd track".

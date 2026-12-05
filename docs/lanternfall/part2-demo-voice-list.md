@@ -199,7 +199,7 @@ The wordings above were ranked with the old clause in them; the change is one of
 | Its eye on him | Solenne | "Its eye is on you. Move, or cover the shard." | FINAL | Sharp |
 | It leaps onto her | Solenne | "Show it the shard, or strike its back while it has me." | DRAFT | Strained, holding it off, still an order |
 | Her light runs out | Solenne | no line | DRAFT | |
-| After she saves him, run 4 only, once a fight (run 3's save is silent) | Solenne | "I saved you once. There won't be a next time." [L, 5 Dec 10:18 AM, Ladi's own wording; the ONLY save line, Ladi 5 Dec 11:36 AM: "I think we can just keep the one line like you recommend."]. Retired, never to be voiced: "I can't do that twice, Salvage." and "That cost more than you're worth. Stay behind it." (both state a limit) and "Next time it has you, I keep what's left for the boy." | FINAL [L] | Level, cold, final. Her breath is even; she is not winded. See `voice-direction-runs2-4.md` |
+| After she saves him, run 4 only, once a fight (no save can happen in run 3: no shard, no catch) | Solenne | "I saved you once. There won't be a next time." [L, 5 Dec 10:18 AM, Ladi's own wording; the ONLY save line, Ladi 5 Dec 11:36 AM: "I think we can just keep the one line like you recommend."]. Retired, never to be voiced: "I can't do that twice, Salvage." and "That cost more than you're worth. Stay behind it." (both state a limit) and "Next time it has you, I keep what's left for the boy." | FINAL [L] | Level, cold, final. Her breath is even; she is not winded. See `voice-direction-runs2-4.md` |
 
 ## 12. After run 4: the collar and the fist
 | Scene | Speaker | Line | Status | Delivery |
