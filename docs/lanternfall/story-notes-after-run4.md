@@ -1165,3 +1165,12 @@ Bible: Solenne's fight delivery and Rook's thought delivery added as [L].
 LESSONS: (1) a ruling about one thing (limits) is not a ruling about its neighbour (urgency); (2) direction
 words like "low", "slow", "quiet", "holding his breath" are heard by a voice model as drama, so say what the
 line is for in plain terms and name the pitch and speed.
+
+## 5 Dec 2026, 2:01 PM: "Wait, I lit that fire for them." [L]
+Ladi (gameplay thread), on my caution that the flat statement pulls toward drama: "Let's just add the wait in
+front of it, just in case. It doesn't change the meaning of the statement, and it'll potentially prevent us from
+doing a second take." The thought is now "Wait, I lit that fire for them." Updated in
+`voice-direction-runs2-4.md`, `part2-offspring-arrival.md` and the bible. Gameplay is telling the build (text
+and voice key) and retaking the 17 rows from the new directions.
+Note for later lines: the earlier gather said every thought of Rook's so far is a statement that ends on a
+fact. This one now opens on a double take, by Ladi's choice, so that rule has an exception.
