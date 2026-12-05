@@ -148,3 +148,6 @@ That is why they sit over the big blocks and the edges, not over the streets. Th
 to clear its underside. Their night light is baked in: cold sky on the tops, and the houses' warm light caught on
 the undersides. Map: sketches/wreck-city-wrecks-beacons-1.png (with the beacons' bearings). Stills:
 still-refs/city-wrecks-run7-far-1.png, city-wrecks-run9-near-1.png.
+Revised 5 Dec after gameplay's sight-line check: the wreck over the block west of the Fixer's door (-12, -9) is gone,
+since it loomed over run 9's near view, and all of them are darker so they sit in the night. Stills: city-wrecks-run7-far-2.png,
+city-wrecks-run9-near-2.png. The map still shows that wreck; the code is the record.

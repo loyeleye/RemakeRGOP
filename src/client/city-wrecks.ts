@@ -25,8 +25,7 @@ interface WreckSpec {
 export const CITY_WRECKS: WreckSpec[] = [
   // west, over the block beside the arrival road (the wide one between the road and the warehouse yard lane)
   { at: [-44, -11], reach: [8, 9], top: 8.4, rim: 2.0, hang: 3.2, tilt: [0.08, 0.03], seed: 1 },
-  // over the block west of the Fixer's door, between the yard lane and the street's first alleys
-  { at: [-12, -9], reach: [5.5, 4.5], top: 8.2, rim: 1.8, hang: 2.6, tilt: [-0.05, 0.06], seed: 2 },
+  // (the one over the block west of the Fixer's door is gone: it loomed over run 9's near view, gameplay 5 Dec)
   // south of the Fixer's street, over the houses facing it, running on off the board
   { at: [6, 16], reach: [11, 6], top: 8.0, rim: 2.0, hang: 3.0, tilt: [0.04, -0.07], seed: 3 },
   { at: [31, 17], reach: [9, 6], top: 7.6, rim: 2.0, hang: 2.8, tilt: [-0.06, -0.05], seed: 4 },
@@ -51,11 +50,11 @@ export const WRECK_LOOK = {
   segments: 18,
   rings: 6,
   grass: "#3e4934",
-  earth: "#54463a",
+  earth: "#3e352c",
   rock: "#6a625a",
   root: "#2f2720",
   /** Baked night light: base, the sky's lift on what faces it, and the warm light from below. */
-  night: { sky: [-0.3, 0.85, 0.45] as [number, number, number], base: 0.14, lift: 0.4, under: 0.3, warm: "#ff9a4a" },
+  night: { sky: [-0.3, 0.85, 0.45] as [number, number, number], base: 0.08, lift: 0.22, under: 0.22, warm: "#ff9a4a" },
 };
 
 const hash = (x: number, y: number, s = 0) => {
