@@ -42,8 +42,10 @@ the rest, this is my read, for Ladi to overrule:
 Rules that hold for every take:
 - The crew are fools, not slavers and not villains [Ladi]. Their fear is real and a little pathetic. Nobody
   sneers, nobody gloats.
-- Solenne never shouts, never pleads, never softens and is never cruel. She states things. Effort may show in
-  her breath, never in her temper.
+- Solenne never shouts, never pleads, never softens and is never cruel. She states things. Nothing she does in
+  this fight sounds like effort [Ladi, 5 Dec: "Solenne's saves shouldn't reveal that she has limits"]: her
+  breath is even, she is never winded or strained, and nothing she says is about what a thing takes out of
+  her. When she will not do something again, that is her choice.
 - Rook says little. Under stress he says less and acts. He is a father, and it shows the moment a child is in
   danger.
 
@@ -81,7 +83,7 @@ Rook (thought) | "It still has not looked at me. The boy is behind her." | The m
 
 ## Between runs 3 and 4: the shard
 
-Solenne | "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you." | Flat and exact, in the middle of a fight. A fact about a tool, not a warning to him. Level volume, just loud enough to be heard, even pace with no stress on any word. Under it: she is spending something and will not say so.
+Solenne | "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you." | Flat and exact, in the middle of a fight. A fact about a tool, not a warning to him. Level volume, just loud enough to be heard, even pace with no stress on any word. Nothing shows under it.
 Solenne | "Keep it covered until you are behind it." | Dry instruction to someone she has no reason to trust with it. Same level, a touch quicker.
 Solenne | "Run with that and I'll know where you are." | The same voice, and that is what makes it land. No threat in the tone, no warmth: a statement of ownership. Slightly slower than the two before it.
 
@@ -90,17 +92,17 @@ Solenne | "Run with that and I'll know where you are." | The same voice, and tha
 Solenne | "Get behind it and uncover the shard, Salvage." | An order, clipped. Raised just enough to cross the yard, quick. "Salvage" is thrown away, not spat: it is simply what he is to her.
 Solenne | "Strike its back." | Three words, level, impatient. She has had to say it because he waited.
 Solenne | "Pull its light out and bank it." | The same: level, quick, a job being called.
-Solenne | "Cover the shard. I am letting go." | Effort in the breath, none in the tone. "I am letting go" is a warning given once, slightly faster, with no apology in it.
+Solenne | "Cover the shard. I am letting go." | Level, no strain. "I am letting go" is a decision announced once, slightly faster, with no apology in it. She is choosing to stop holding it, not failing to.
 Solenne | "With that uncovered you are the brightest thing it can see." | Cold correction of a mistake that could kill him. Level, unhurried, almost bored. She is not frightened for him.
 Solenne | "Draw it off the brazier with the shard, and hide it before it reaches you." | Brisk. Mid-fight volume, quick, one breath.
-Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | The most urgent of her teaching lines, and still whole sentences. Faster, pressed, the breath shorter. She does not raise her voice.
+Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | The most urgent of her teaching lines, and still whole sentences. Faster and pressed, the breath still even. She does not raise her voice.
 Solenne | "It cannot see you. Go round it and strike its back." | Clipped, mid-fight. The first sentence is information, the second an order; no gap between them.
 Solenne | "Tear the light out of it while the wound holds." | Urgent, with force on "Tear". Quick.
 Solenne | "Pull what falls to the fire before it eats it again." | Urgent, rapid, one breath.
 Solenne | "Its eye is on you. Move, or cover the shard." | Sharp, the nearest she comes to a shout and still not one. Fast. "Move" is the stressed word.
-Solenne | "I can't do that twice, Salvage." | Winded, cold. Low, slow because she has no breath, not because she is moved. A fact about her limits, said as a rebuke.
-Solenne | "I saved you once. There won't be a next time." | Winded, flat, final. Low. A clear stop between the sentences; the second is quieter than the first. She is not angry. She is telling him the terms.
-Solenne | "That cost more than you're worth. Stay behind it." | Winded, cold arithmetic. Low. The first sentence is a judgement with no heat; the second is an order, quicker.
+Solenne | "I can't do that twice, Salvage." | HOLD, do not render: the words state a limit, which Ladi has ruled out (5 Dec). Replacement wording is with Ladi.
+Solenne | "I saved you once. There won't be a next time." | Level, cold, final. Her breath is even: she is not winded, and breaking the thing off him cost her nothing that shows. Low. A clear stop between the sentences; the second is quieter than the first. She is not angry and not tired. She is telling him the terms, and the terms are her choice.
+Solenne | "That cost more than you're worth. Stay behind it." | HOLD, do not render: "cost" suggests she paid something, which Ladi has ruled out (5 Dec). Replacement wording is with Ladi.
 
 ## After the fight
 

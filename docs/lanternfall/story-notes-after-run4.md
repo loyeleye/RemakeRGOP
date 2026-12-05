@@ -1063,3 +1063,20 @@ keep them warm); "One of what?" is a plain guarded question; the moment it reach
 from it!". Told gameplay and Ladi at 11:30 AM. Flagged: the words of the thought lean toward guilt; if the
 take still sounds guilty, reword the line. LESSON: check what the character knows at that second before
 naming the feeling.
+
+## 5 Dec 2026, 11:31 AM: Solenne's saves must not show a limit [L]
+Ladi (gameplay thread): "Solenne's saves shouldn't reveal that she has limits". In the bible (her "never"
+list). In `voice-direction-runs2-4.md`: every "winded" and sign of effort is out of her notes; her own
+standing rule there now says her breath is even and a refusal is her choice.
+Two of the three save lines state a limit in their words and are on hold: "I can't do that twice, Salvage."
+and "That cost more than you're worth. Stay behind it." (both approved as worded on 27 Nov; the new ruling
+overrides them).
+Blind ranking (`workflow/solenne-save-blind.md`, eight candidates with the two old lines unlabelled, against
+her real lines): the old lines came last and second to last ("can't" says inability; "cost" invites "cost
+her something"). Top: "That was the only one you get, Salvage." and "I won't do that twice, Salvage.", both
+close in meaning to Ladi's line; then "You were told to stay behind it, Salvage."; then "I should have let it
+have you. Stay behind it." (strong, but she may not mean it, and she never lies).
+Sent to Ladi at 11:34 AM: my recommendation is that Ladi's own line becomes the only save line (one save a
+fight); three alternates offered if variety is wanted. Not picked.
+Asked of gameplay and build: do save lines play in run 3? Ladi's ruling is that she says nothing to Rook in
+run 3 and her first words to him are at the shard throw; if they do, run 3's save should be silent.
