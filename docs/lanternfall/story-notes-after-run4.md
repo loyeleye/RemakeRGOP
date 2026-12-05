@@ -671,4 +671,8 @@ so lucky. My "a girl fell once" worry was wrong. In the bible's world facts. Rai
 be his own daughter, and the scene needs an answer to why he does not search the city.
 **10:25 PM, Ladi: "You can be gentle about this though"** [L]. Tone for the Fixer's answer about fallen children:
 kind, and no detail of the unlucky ones.
+**10:27 PM, Ladi:** yes to Rook asking the Fixer about a girl of nine [A]. New idea [L]: optional quests on the
+low grounds looking for traces of Lumi, whose discovery is "the lore of the child Solenne left behind". The
+files hold only the end-credits child (about 8, some twelve years on). Asked Ladi which child this is and when
+she left it; details and guards in the hub beats.
 

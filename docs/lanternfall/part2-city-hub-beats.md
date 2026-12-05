@@ -202,6 +202,25 @@ What follows from it [D]:
 - It helps the ending. The Fixer has just made falling ordinary, so when the order turns out to be paying for
   news of one fallen man, the player asks why this one.
 
+**Ladi, 10:27 PM:** "Yes we can do that. We can also have it as part of optional quests in the lowground arcs
+to look for any clues of Lumi and the discovery from that quest is discovering the lore of the child Solenne
+left behind."
+- The second follow-up is agreed [A]: Rook asks about a girl of nine, three nights ago; the Fixer has heard of
+  no such child and says he would have. Wording not written.
+- New idea [L]: optional quests on the low grounds in which Rook looks for traces of Lumi, and what he finds
+  is the lore of "the child Solenne left behind".
+- What the files hold about a child of hers [checked]: only the end credits (locked 22 Nov). Many years later
+  (about twelve, by Ladi's pick on 24 Nov) a hooded child of about 8 is rescued; Rook: "I'm a friend of your
+  mom... You can call me Uncle Rook." Nothing anywhere about a child she left behind before or during the
+  story. A child she left before Arc 1 would be older than 8 in the credits, so this is either a different
+  child, or the same one for a reason not yet written (holding sunlight stops ageing is canon), or "left
+  behind" means something else. Asked Ladi; not guessing.
+- Guards that any version has to pass: no vulnerability for her until Arc 3 and nothing of her age or past
+  in Part 2 [L]; "never shown left behind" is a rule for the friend in the flashback; nothing main-story sits
+  only in an optional. So in Arc 1 the trail could find a child who is not Lumi and name nobody, with whose
+  child it was surfacing later [D].
+- Where it would live: `workflow/optional-runs-parts2-3.md` (optional runs and walks, draft of 1 Dec).
+
 **The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
 buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
 or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows
