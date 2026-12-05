@@ -31,6 +31,10 @@ export const MOODS: Record<string, readonly string[]> = {
   "The cook": ["neutral", "talking", "scared"],
   "The lantern man": ["neutral", "talking", "scared"],
   "The gate one": ["neutral", "talking", "scared"],
+  // Fen (Part 2): the cast art thread's five faces (24 Nov), hood down, brought in at Ladi's ask (5 Dec). His lines on the border
+  // road are "The boy"'s (CREW.boy), and from the wayside camps on they are "Fen"'s: one face for both (SAME below). Neutral unless a rule names
+  // another; "scared" has no line yet. Which face goes with which line is the gameplay thread's draft, not ruled by Ladi.
+  Fen: ["neutral", "scared", "squint", "resolved", "spent"],
   /** One face for now: the cast art thread's hooded "cold" draft (24 Nov), at Ladi's ask (27 Nov 6:19 PM). */
   Solenne: ["cold"],
 };
@@ -89,6 +93,10 @@ const RULES: [who: string, match: RegExp, mood: string][] = [
   ["The lamp hand", /^(That's an offspring|It's had the fire)/, "scared"],
   ["The gate one", /^I hit it\./, "scared"],
   ["The lantern man", /^The hook's in\./, "scared"],
+  // Fen (the gameplay thread's draft, 5 Dec): sure of his sparks at the first post; the wry aside when he names himself; worn out at his mother's door.
+  ["Fen", /^I can light them, I can light all of them/, "resolved"],
+  ["Fen", /^I'm Fen, by the way/, "squint"],
+  ["Fen", /^That's his blood, mom\./, "spent"],
   ["Marit", /^(Patience\. Good\.|As agreed|Thank you, Lumi\.|For the lamplighter, then\.)/, "satisfied"],
 ];
 
@@ -98,11 +106,15 @@ const RULES: [who: string, match: RegExp, mood: string][] = [
  */
 export const FACE_STANDIN: Record<string, string> = {};
 
+/** Speakers who are someone already in MOODS under another name: the boy is Fen before he says so. */
+const SAME: Record<string, string> = { "The boy": "Fen" };
+
 /** Speakers whose portrait files go by a shorter name than the one over their lines. */
 const FACE_NAME: Record<string, string> = { "Sefa's grandmother": "grandmother", "Sefa's grandfather": "grandfather", "The lamp hand": "lamphand", "The cook": "cook", "The lantern man": "lanternman", "The gate one": "gateone" };
 
 /** The portrait file's name for a line ("lumi-smug"), or null if the speaker has none. */
 export function faceOf(who: string, text: string, mood?: string): string | null {
+  who = SAME[who] ?? who;
   const m = moodOf(who, text, mood);
   if (!m) return null;
   const f = `${FACE_NAME[who] ?? who.toLowerCase()}-${m}`;
@@ -111,6 +123,7 @@ export function faceOf(who: string, text: string, mood?: string): string | null 
 
 /** The mood for a line, or null if the speaker has no portraits. */
 export function moodOf(who: string, text: string, mood?: string): string | null {
+  who = SAME[who] ?? who;
   const moods = MOODS[who];
   if (!moods) return null;
   if (mood && moods.includes(mood)) return mood;

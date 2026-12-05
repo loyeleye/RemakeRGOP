@@ -13,7 +13,7 @@ let shownN = -1;
 const seen = new Set<PanelsId>();
 
 /** Each view: put the room's panels up if they are new. `done` tells the room they are over (or were seen before). */
-export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; /** Says a line in its voice; returns the clip's length in seconds where it has one. */ speak: (who: string, text: string) => number | void; face: (who: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
+export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; /** Says a line in its voice; returns the clip's length in seconds where it has one. */ speak: (who: string, text: string) => number | void; face: (who: string, text: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
   if (!p || p.n === shownN) return;
   shownN = p.n;
   if (seen.has(p.id)) return o.done(p.n, true);
@@ -67,7 +67,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
       const line = (q as { line?: { who: string; text: string; draft?: true } }).line;
       cap.classList.toggle("on", !!line);
       if (line) {
-        const face = o.face(line.who);
+        const face = o.face(line.who, line.text);
         cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${(o.name ?? ((w: string) => w))(line.who)}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
         o.speak(line.who, line.text);
       }
@@ -95,7 +95,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     const next = (k: number) => {
       const l = lines[k];
       if (!l || over) return cap.classList.remove("on"), void (more || ring.remove());
-      const face = o.face(l.who), words = l.thought ? `<i>${l.text}</i>` : l.text;
+      const face = o.face(l.who, l.text), words = l.thought ? `<i>${l.text}</i>` : l.text;
       cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${(o.name ?? ((w: string) => w))(l.who)}</b> ${words}${l.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
       cap.classList.add("on");
       const sec = l.thought ? 0 : o.speak(l.who, l.text) ?? 0;

@@ -47,6 +47,19 @@ describe("portrait moods", () => {
     for (const t of hers) expect(faceOf("Tilda", t), t).toMatch(/^tilda-/);
   });
 
+  it("gives Fen a face for every line of his in Part 2, as the boy and by name", async () => {
+    const { BORDER } = await import("../src/engine/border.js");
+    const { CAMPS } = await import("../src/engine/wayside.js");
+    const { ARRIVAL } = await import("../src/engine/arrival.js");
+    const his = [BORDER.lines.first, BORDER.lines.small, BORDER.lines.lit, ...[...CAMPS.camp1, ...CAMPS.camp2].flatMap((s) => (s.say ? [s.say] : [])), ARRIVAL.lines.blood].filter((l) => l.who === "Fen" || l.who === "The boy");
+    expect(his.length).toBeGreaterThan(7);
+    for (const l of his) expect(faceOf(l.who, l.text), l.text).toMatch(/^fen-/);
+    expect(faceOf("The boy", BORDER.lines.first.text)).toBe("fen-resolved");
+    expect(faceOf("The boy", BORDER.lines.small.text)).toBe("fen-neutral");
+    expect(faceOf("Fen", "I'm Fen, by the way, in case you were wondering, which you weren't, I can tell.")).toBe("fen-squint");
+    expect(faceOf("Fen", ARRIVAL.lines.blood.text)).toBe("fen-spent");
+  });
+
   it("has a portrait file for every mood", () => {
     for (const [who, moods] of Object.entries(MOODS))
       for (const m of moods) expect(existsSync(`public/${`faces/${faceOf(who, "", m)}.webp`}`), `${who}-${m}`).toBe(true);
