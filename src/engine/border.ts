@@ -121,7 +121,7 @@ export const BORDER = {
   },
   /** The story thread's draft lines (1 Dec, not voiced): at the gate before play; as Fen lights L1; after L1 is full; as the small flame is lit. */
   lines: {
-    gate: D(CREW.outrider, "Can you light a post, friend? I'd say you can. The boy sparks them, you feed them, and we've a road to the yard by morning."),
+    gate: D(CREW.outrider, "Can you light a post, friend? I'd say you can. Our lad sparks them, you feed them, and we've a road to the yard by morning."),
     first: D(CREW.boy, "I can light them, I can light all of them, I just can't make them stay lit, that's the bit they want you for."),
     full1: D("Rook", "Keep it small."),
     small: D(CREW.boy, "You said keep it small, so I kept it small, that's the smallest one I've ever done."),

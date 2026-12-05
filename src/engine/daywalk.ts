@@ -152,7 +152,7 @@ export const DAYWALK_RISE = {
     },
     {
       id: "thread", at: [0.726, 0.42] as [number, number], r: 0.13,
-      taps: [[T("From here it is thinner than a lamp wick.")], [R("How far is that?"), S("It is a day and a half at the boy's pace.")]],
+      taps: [[T("From here it is thinner than a lamp wick.")], [R("How far is that?"), S("It is a day and a half at this pace.")]],
     },
   ],
   after: [S("Look at it while you walk, Salvage.")],
@@ -168,7 +168,7 @@ export const DAYWALK_THINGS: Record<Stretch, WalkThing[]> = {
     { id: "lamp", kind: "lamp", at: walkTile(3, spot(3, "lamp")), h: 1.4, taps: [[T("Every one is trimmed and filled, and has a hood tied over it.")], [R("A hooded lamp is no use to anyone."), S("Covering every light they had did not hide them.")]] },
     { id: "cart", kind: "cart", at: at(3, 44, -12), h: 0.8, taps: [[T("They did not stop to take it.")]] },
     // The small hood on its hook, on the wall beside the doorway Fen stands in.
-    { id: "hook", kind: "hook", at: at(3, 32, -8), h: 1.2, taps: [[T("The hood on that hook is too small for the boy.")]] },
+    { id: "hook", kind: "hook", at: at(3, 32, -8), h: 1.2, taps: [[T("The hood on that hook would fit a small child at most...")]] },
     { id: "last", kind: "house", at: walkTile(3, spot(3, "lastHouse")), h: 0.4, taps: [], explore: [S("There were forty people here two winters ago.")] },
   ],
   4: [{ id: "sign", kind: "sign", at: DAYWALK_SIGN, h: 1.3, taps: [] }],

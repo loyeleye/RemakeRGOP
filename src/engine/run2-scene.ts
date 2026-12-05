@@ -181,7 +181,7 @@ export const RUN2_YARD = {
     /** After yard 15, as it lands. */
     seen: [
       { who: "The lamp hand", text: "That's an offspring, that is. They said big, they never said, look at the size of it." },
-      { who: "Rook", text: "Get the boy away from it!" },
+      { who: "Rook", text: "Get the kid away from it!" },
       { who: "Rook", text: "It has not seen me yet.", thought: true },
     ],
     /** As it feeds: he calls the three round behind it. */
