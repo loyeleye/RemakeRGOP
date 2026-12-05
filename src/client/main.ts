@@ -3238,7 +3238,7 @@ function campStill(s: NonNullable<StoryView["camp"]>["still"]) {
 }
 
 /** "After the fight"'s yard bed: the wind's level after the fist, and the far knocks' level (the build's guesses from the gameplay thread's mock; nobody has heard them in the game). */
-const YARD_BED = { after: 0.7, far: 0.35 };
+const YARD_BED = { after: 0.7, far: 1 };
 
 /**
  * The second night (server/night2.ts): its two kept pictures held over the board when the room asks for them (the room

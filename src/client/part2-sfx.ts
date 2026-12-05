@@ -44,8 +44,8 @@ export const PART2_SFX = {
   heldAir: 1 / 3,
   /** Under held pictures at the fire (1-2a, 1-2e): the fire at this share of its full level, about its middle in the camp walk. */
   heldFire: 0.5,
-  /** The yard's brazier under "After the fight" (the build's guess at "sparse and low": a little over run 2's first step; nobody has heard it). */
-  yardFire: 0.1,
+  /** The yard's brazier under "After the fight" (the build's guess at "sparse and low": the gameplay thread's number, measured against the mock Ladi heard). */
+  yardFire: 0.2,
   /** Under the lamp hand's squeezebox, the wary loop at this share for its length (the story thread's 0.6 for 5 s). */
   squeezeDuck: { to: 0.6, sec: 5 },
   /** How fast a loop follows him (s). */
