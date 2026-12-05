@@ -1011,3 +1011,11 @@ close picture of her eyes needs.
 ## 5 Dec 2026, 11:22 AM: Solenne's eyes are amber [L]
 Asked: "are Solenne's eyes amber, as on her sheet, or red, as you said on 28 Nov?" Ladi: "Amber". The bible's
 open item is closed; the cutscene thread told. One long-open question fewer.
+
+## 5 Dec 2026, 11:23 AM: camp 1 seats moved so the glance is possible [mine, not Ladi's]
+Maps thread: with the seats as built Rook was straight behind her (172 degrees), so a glance was a full turn.
+Its proposal (`production/places/part2-after-run4/sketches/camp1-seats-1.png`, seen): Solenne to the paving's
+south-east edge, back to the fire, facing the dark over the broken wall's south end, Rook over her right
+shoulder (128 degrees); Fen north of the fire so he is not between them. I said yes at 11:25 AM as a story
+call that is easy to undo; maps will change the board and tell the build thread. Her turn to the fire becomes
+a half turn. Camp 2's "one step nearer the fire" is measured from a seat like this one.
