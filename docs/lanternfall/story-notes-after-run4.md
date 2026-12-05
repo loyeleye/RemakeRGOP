@@ -939,3 +939,12 @@ most..." [L, Ladi's words, in place of my "That is a small child's hood."]. The 
 commented on and stay. Files and the bible updated; build thread told with Ladi's message attached.
 What I take from Ladi's two rewordings [mine]: Rook says "kid" when he shouts, and his thoughts may trail off
 and run longer than my clipped versions.
+
+## 5 Dec 2026, 10:34 AM: Ladi asks for Part 2's unvoiced lines to be voiced with Sogni [L]
+Ladi: "Can you tell the gameplay thread to fill all the unvoiced lines in part 2 (including drafts) with Sogni
+lines? If a character doesn't have a voice yet, it should set up voice auditions." Passed to the gameplay
+thread at 10:35 AM with Ladi's message attached. I added, as information: where the on-screen wording lives
+(the build branch), that drafts will change, that Ladi's lines are word for word, the voice sheets in the
+bible, and the standing rules (no ElevenLabs audio as a reference elsewhere; the Spark cost rule; Ladi picks
+the audition). My reading, told to Ladi: spoken lines only, since taste item 20 says "Rook's thoughts are
+unvoiced bubbles."
