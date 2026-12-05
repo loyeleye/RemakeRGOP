@@ -55,7 +55,8 @@ wins, then the story bible, and this file gets fixed.
   saying "the boy".
 - Model: none assigned.
 - Real lines: "It was my daughter's." [L, FINAL]. On the unlamped path [L wording, 3 Dec]: "One of them looks
-  like a child." And [A, 3 Dec]: "I go cold when one of their shadows touches me." / "I thought I was only
+  like a child." Run 2, as the offspring lands [L, 5 Dec]: "Get the kid away from it!" Thought at the hook on the day
+  walk [L, 5 Dec]: "The hood on that hook would fit a small child at most..." And [A, 3 Dec]: "I go cold when one of their shadows touches me." / "I thought I was only
   clearing the dark." Thoughts [Bible, approved]: "Five of them, and the boy makes six." Arrival [L, 4 Dec]: "It must have been from the offspring the other day..."
   / "I'll eat, and I'll watch their hands while I do." / "He weighed that like a man who means to sell it." / "Not
   without the kid." Before run 3 [A, 2 Dec 9:05 PM]: "It still has not looked at me. The boy is behind her."

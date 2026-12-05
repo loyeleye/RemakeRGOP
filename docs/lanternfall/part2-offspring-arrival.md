@@ -44,7 +44,7 @@ asked of the cutscene thread; the others exist.
 2. Picture yard-15: it comes over the wall. NEW strip B: Rook's face, eyes wide, mouth open, the fire's light
    shaking on it. He is the most frightened person in the yard.
    - The lamp hand: "That's an offspring, that is. They said big, they never said, look at the size of it."
-   - Rook: "Get the boy away from it!" (Nobody listens. The boy is by the wagons.)
+   - Rook: "Get the kid away from it!" [L, 5 Dec 10:33 AM, Ladi's wording; was "Get the boy away from it!"] (Nobody listens. The boy is by the wagons.)
 3. Map. It climbs down and walks to the brazier. Rook has backed against the wall with his staff up; it passes a
    few steps from him without turning.
    - Rook, thought: "It has not seen me yet."

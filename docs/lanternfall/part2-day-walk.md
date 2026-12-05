@@ -165,14 +165,14 @@ conclusion without the reason. Fen says nothing. No line is needed to follow the
 - The tower, tapped twice. Rook: "Who keeps a fire out there?" / Solenne: "Crews are paid to keep it fed."
 - The tower, a third time. Rook: "It would take fifty lights a night to hold a fire that size." / Solenne: "It is
   brighter than the city."
-- The thread of light, tapped twice. Rook: "How far is that?" / Solenne: "It is a day and a half at the boy's pace."
+- The thread of light, tapped twice. Rook: "How far is that?" / Solenne: "It is a day and a half at this pace." [A, 5 Dec 10:33 AM; was "at the boy's pace"]
 - The thread of light, wait. Solenne: "Look at it while you walk, Salvage."
 
 **Stretch 3, the hamlet.**
 - A hooded lamp, tapped twice. Rook: "A hooded lamp is no use to anyone." / Solenne: "Covering every light they
   had did not hide them."
 - Explore: the doorway where Fen stands. Inside, at a child's height, a small grey hood on a hook. Tap. Rook,
-  thought: "The hood on that hook is too small for the boy." Fen pulls his own hood lower.
+  thought: "The hood on that hook would fit a small child at most..." [L, 5 Dec 10:33 AM, Ladi's wording; was "is too small for the boy."] Fen pulls his own hood lower.
 - Explore: the last house in the lane. Solenne, from the road: "There were forty people here two winters ago."
 
 **Stretch 4, dusk.** The fork and the nightshade sign, the largest prize on the walk. See "The unlamped path" at
