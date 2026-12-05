@@ -860,3 +860,8 @@ Still open: whether the first way-up line is always asked.
 Ladi: "Whats wrong with echoing that thought. Bright lights are to be feared". My hole (c) on the skiff answer
 is withdrawn. Standing point for the low grounds: "Bright lights are to be feared" may and should recur across
 the Fixer's answers. LESSON: a repeated idea is not a repeated line; check the wording, not the thought.
+
+## 5 Dec 2026, 12:22 AM: Rook's skiff question agreed [A]
+Ladi: "You can use your draft for Rook's side". So Rook: "What about a sky skiff? Is there one down here?" is
+[A]. The way-up chain now: Rook's two lines [L], the Fixer's two answers to them [D, seen by Ladi, not
+judged], Rook's skiff question [A], the Fixer's skiff answer [L]. Chain sent to the build thread as it stands.

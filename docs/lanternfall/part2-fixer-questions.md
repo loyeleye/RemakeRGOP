@@ -27,8 +27,8 @@ word for word (taste item 28).
   - Follow-up, Rook: "Is there another way besides the lift? Is this the only one?" [L]
     - Fixer: "As far as anyone here knows, yes. There are people who've gone looking for another one over the
       years, but I've never heard of anybody finding one." [D, no blind read yet]
-    - Follow-up, Rook: "What about a sky skiff? Is there one down here?" [D; the idea is L, the words are
-      mine, offered to Ladi 12:20 AM]
+    - Follow-up, Rook: "What about a sky skiff? Is there one down here?" [A, 5 Dec 12:22 AM: "You can use your draft for
+      Rook's side"; the idea is Ladi's, the words mine]
       - Fixer: "Well, we don't have those down here... You would need a lot of light to hold up a skiff and any
         light that bright would be sure to bring trouble." [L, 5 Dec 12:19 AM, word for word. Ladi: "This
         line could be a bit shaky so poke holes if you see them."]
