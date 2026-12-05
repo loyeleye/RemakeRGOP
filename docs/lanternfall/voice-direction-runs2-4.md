@@ -112,7 +112,7 @@ Solenne | "I saved you once. There won't be a next time." | Cold and final. Her 
 Solenne | "No glow. So you're either dying, or you're worth something." | Level and appraising, looking down at him on the ground. Quiet, slow, in no hurry at all. "No glow." is an observation; the rest is her working it out aloud. Curiosity is the only feeling, and there is not much of it.
 Rook | "Who are you?" | Winded, angry, flat on his back. Low, rough, pushed out. He is not afraid of her yet; he is furious at being stopped.
 Solenne | "The one deciding which." | Flat. Quiet, immediate, no pause to enjoy it. Not a boast.
-Rook | "I need that lantern... It was my daughter's." | The pause is real: he does not want to tell her. Quiet, slow. He is pleading and hates that he is. "daughter's" is the hardest word: the voice nearly goes on it and he holds it. Nothing spills, no sob. He believes she is alive, so this is not mourning: it is a man asking for the one thing of hers he had.
+Rook | "I need that lantern... It was my daughter's." | [Ladi, 5 Dec, 2:01 PM, on the first take: "a little too dragged out and deep. It should be a little hurried and almost pleading."] Hurried and close to pleading. He is on the ground, she is the only one who can do anything about it, and she is about to walk off. His ordinary pitch or a little above it, not deep. Quick. The "..." is one quick catch, not a pause: he does not want to tell her and then does, because nothing else might move her. "daughter's" comes out fast and plain; the voice does not break and nothing spills. He believes she is alive, so this is not mourning: it is a man asking for the one thing of hers he had, before the chance is gone.
 Solenne | "Then you should have held on to it." | No cruelty, only fact, and that is why it hurts. Quiet, even, the same pace as her other lines. She does not lean on any word.
 Solenne | "Move. I'm not saying it again." | Already walking away. Level, a little louder because she is leaving, quick. "Move." is the whole order; the second sentence is true.
 
@@ -170,8 +170,11 @@ On the words [L, 5 Dec, 2:01 PM]: I had cautioned that "I lit that fire for them
 pulls toward a weighed, dramatic reading. Ladi put "Wait," in front. The line is now "Wait, I lit that fire for
 them."
 
-Not changed: all six lines after the fight (hers and Rook's). The fight is over there, so quiet and slow is
-right, and it will land harder after a fast, loud fight.
+"I need that lantern... It was my daughter's." (Rook) | Quiet, slow, "the pause is real", the voice nearly goes on "daughter's" | Hurried and close to pleading, ordinary pitch and not deep, one quick catch at the "..." and no long pause, the voice does not break
+
+Not changed: the other five lines after the fight. Her four stay quiet and in no hurry, which is right once the
+fight is over and lands harder after a fast, loud one. It also sets his hurry against her lack of it: he is
+the one who needs something.
 She has no orders to Rook in run 3 (Ladi's earlier ruling: her first words to him are at the shard throw), so
 "run 3 and run 4" here means the three shard lines and run 4's lines.
 
