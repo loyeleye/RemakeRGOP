@@ -1091,3 +1091,16 @@ fight. Can you ask the story thread." Gameplay is rendering from `voice-directio
 every Solenne row and took out what could still be played as effort ("one breath", "urgent", "pressed",
 "cost her nothing that shows"), and added a short section, "Reading Solenne's fight rows". The two HOLD save
 lines stay out until Ladi picks.
+
+## 5 Dec 2026, 11:36 AM: one save line only [L]
+Ladi (this thread): "I think we can just keep the one line like you recommend." That answers my
+recommendation of 11:33 AM that Ladi's own line becomes the only save line. So:
+- The only save line is "I saved you once. There won't be a next time." [L]. It is said in run 4 only, and
+  she saves him once a fight, so the player hears it at most once a try.
+- "I can't do that twice, Salvage." and "That cost more than you're worth. Stay behind it." are retired and
+  never to be voiced. The three alternates from the blind ranking are not used.
+- Run 3's save is silent (build thread, 11:37 AM: a guard in caught(); the save itself is unchanged). That
+  restores Ladi's ruling that she says nothing to Rook in run 3 and her first words to him are at the shard
+  throw. The build's interim is now the ruling.
+Updated: `voice-direction-runs2-4.md` (the two HOLD rows are out, noted under "Not in this file") and
+`part2-demo-voice-list.md`.
