@@ -712,3 +712,9 @@ his cloak under her hand, with nothing to say which night it is from.
 Rook, one for the mother looking at the three"** [L, a go for those three]. Passed to the cutscene thread with
 what each still is for. My suggested fourth, asked of Ladi and not to be drawn without a yes: Rook's face
 while he watches the hug, a father who has lost his own child.
+**11:36 PM, the cast thread, correcting me:** Fen's mother already has a look: persona lf-fen-mother (1 Dec
+draft, not judged by Ladi), rigged figure `production/part2-city-cast/fenmom-rigged.glb`. Mexican, about 38,
+freckles like Fen's, grey shawl, olive blouse, patched brown skirt, carries no light. Sent to the cutscene
+thread. Also already rigged: the porter, his son, Zohra, the niece and city folk. Hob has only a face. Only
+Solenne and Fen have seated clips, so the upstairs lounge would need seated poses for the others. I had told
+Ladi and two threads she had no look; corrected with Ladi.
