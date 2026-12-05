@@ -86,7 +86,7 @@ export const PART2: Piece[] = [
   { id: "h1", name: "The hub: the first night", kind: "walk", hub: 1 },
   { id: "7", name: "Run 7, the Fixer's job", kind: "run", city: 7 },
   // Section 5 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
-  { id: "7e", name: "The gate", kind: "card", card: { heading: "The gate", summary: "Hands inside the order's small gate take the crates, and it shuts with Rook outside. At the Fixer's place, coin into Rook's palm, his first since the drop.", ruled: "A draft. What Rook asks about the gate is played at the hub, next. No pictures yet." } },
+  { id: "7e", name: "The gate", kind: "card", card: { heading: "The gate", summary: "Hands inside the order's small gate take the crates, and it shuts with Rook outside. At the Fixer's place, coin into Rook's palm.", ruled: "A draft. What Rook asks about the gate is played at the hub, next. No pictures yet." } },
   { id: "h2", name: "The hub: after the gate", kind: "walk", hub: 2 },
   // A run card until the run is built (Ladi, 1 Dec, 7:44 AM: "apply the workflow to the rest of part 2"). Every number is the gameplay thread's placeholder. the gameplay thread's part2-runs5-9-build-brief.md (1 Dec).
   { id: "8", name: "Run 8, the lamp line", kind: "run", city: 8 },
