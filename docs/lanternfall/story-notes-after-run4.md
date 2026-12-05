@@ -1193,3 +1193,28 @@ and I have left it, because on the page it also reads as puzzlement better than 
 re-asked; Ladi can drop it.
 Consequence for writing: with no actor, a thought's feeling must be in its words. A flat statement of a fact
 he already knows reads as a realisation (today's lesson), so a puzzled thought should be worded as puzzled.
+
+## 5 Dec 2026, 2:41 PM: the barked takes sound bratty; my recommendation [mine, not ruled]
+Ladi (project chat): "What does the story thread think of how to resolve the bratty issue? Should we only use
+the Gemini lines for the run instructions that *need* emotion? Fwiw the takes after run 4 are good."
+(Coordinator: with the new direction too many of her lines are aggressive; her first two run 4 lines are
+already back on their calmer Sogni takes.)
+My answer, 2:43 PM: yes. The fault is my 2:00 PM rewrite, which put "barked", "snapped" and "impatient" on all
+fourteen rows. Ladi's words were fast, cold, pointed, assertive; one level of annoyance on every line reads as
+a tantrum, and she is never petty [L]. The code agrees that not every line is on a clock: round 1's hold waits
+for him to show, strike and pull.
+Recommended split:
+- Calm, quick, firm (calmer takes): the three shard lines; "Get behind it and uncover the shard, Salvage.";
+  "Strike its back."; "Pull its light out and bank it."; "With that uncovered you are the brightest thing it
+  can see."; "It cannot see you. Go round it and strike its back."; and, borderline, "Draw it off the
+  brazier..." and "Pull what falls to the fire before it eats it again."
+- Urgent (Gemini): "Cover the shard. I am letting go."; "It is still open, and it is coming for the shard...";
+  "Tear the light out of it while the wound holds."; "Its eye is on you. Move, or cover the shard." (the only
+  one that should really bite).
+- Save line: cold, not urgent.
+Cautions given: two voice tools in one fight may not sound like one woman; if the four urgent takes are still
+bratty alone, rewrite their rows as fast and firm with steady pitch, without "impatient" or "snapped".
+`voice-direction-runs2-4.md` NOT yet changed: waiting for Ladi's pick. Its fourteen rows are known to be too
+hot as they stand.
+LESSON: a direction for a sequence is not the same direction on every line. Give a stretch of orders a ladder,
+and keep the top rung for one line.
