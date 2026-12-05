@@ -177,6 +177,12 @@ brushes Solenne's secret, because a girl did fall once, long ago: she was the fi
 of that and how he answers without lying is Ladi's to decide; an answer that is true and reads differently
 on a second playthrough would be the prize.
 
+**Ladi, 10:21 PM [L], on where offspring come from:** "I think he'll be a little more vague about the origin
+of offspring. He can say they are a part of a greater stronger thing and he can describe that thing as an
+unknown entity. But not go much further than that." My reading [D]: he does not say "the Sun Eater" in Part
+2; he says they are part of something greater and stronger that nobody can put a name or a shape to. The word
+"offspring" already tells the player there is a parent, so his answer confirms it and stops.
+
 **The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
 buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
 or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows
