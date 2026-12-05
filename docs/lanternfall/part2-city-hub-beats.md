@@ -226,8 +226,12 @@ left behind."
 - **How the search for Lumi finds it [D].** A father asking after a lost girl is shown where lost children go:
   some are taken in, and the bright ones go up the lift. Following a trace that could be Lumi, he finds a
   child's story that is years old: a burned street, a child who went up the lift, somebody who came for her
-  too late. Nobody names Solenne. The player who reaches the ledger in Arc 2 puts the name to it. It also
-  points his hope where the story needs it, at the lift.
+  too late. Nobody names Solenne. The player who reaches the ledger in Arc 2 puts the name to it.
+  **Ladi, 10:31 PM [L]:** "One key thing to note - this would be an optional quest so it shouldn't drive the
+  motivation to see the lift or anything". So my "it points his hope at the lift" is withdrawn. His reason
+  for the lift is the main story's alone (he believes Lumi is alive up there, 29 Nov). The quest may deepen
+  what a player feels and may never be why Rook does anything in the main line; a player who skips it must
+  lose no reason and no fact the main story uses. The same holds for every optional question to the Fixer.
 - Guards that any version has to pass: no vulnerability for her until Arc 3 and nothing of her age or past
   in Part 2 [L]; "never shown left behind" is a rule for the friend in the flashback; nothing main-story sits
   only in an optional. So in Arc 1 the trail could find a child who is not Lumi and name nobody, with whose
