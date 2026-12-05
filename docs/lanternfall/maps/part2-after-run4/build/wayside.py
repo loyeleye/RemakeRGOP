@@ -97,8 +97,10 @@ out = {
    'lose': 'the glass runs out, or the nightshades reach him in the dark'},
  'camp1': {
    'light': 'the brazier lit, full; dusk is down to the paving',
-   'seats': {'rook': [-2.6, 1.2], 'solenne': [3.4, 0.4], 'fen': [0.2, 2.6]},
-   'beat': 'Rook says the creed\'s first three lines over the food; at the fourth he stops. Solenne, who has sat with her back to it all evening, turns round to look at the fire for the first time (a half turn on the spot, from facing east to facing west). Fen looks from one to the other.',
+   'seats': {'rook': [-2.6, 1.2], 'solenne': [2.2, 2.8], 'fen': [0.4, -2.4]},
+   'facing': {'rook': 'the fire', 'fen': 'the fire', 'solenne': 'away: about 70 deg from east toward south (x 0.34, y 0.94), over the wall\'s south end to the stream and the dark, her back to the fire',
+              'note': 'maps thread 5 Dec, story thread yes: moved so her glance at Rook is a small turn over her RIGHT shoulder (128 deg), not a full turn (172 deg). Fen at his run 5 place, out from between them. sketches/camp1-seats-1.png'},
+   'beat': 'Rook says the creed\'s first three lines over the food; at the fourth he stops. Solenne, who has sat with her back to it all evening, turns round to look at the fire for the first time (a half turn on the spot, from facing south-south-east to facing north-west). Fen looks from one to the other.',
    'trigger': {'at': [-2.6, 1.2], 'kind': 'sit', 'note': 'Rook sits at his place to start camp 1 (the map carries it; no still)'}},
 }
 json.dump(out, open('wayside-fire.json', 'w'), indent=1)
