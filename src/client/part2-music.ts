@@ -215,14 +215,22 @@ function loadTune(c: AudioContext, f: string) {
   return p;
 }
 
-let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c: AudioContext; gen: number; gain: number; steadyAt: number } | null = null;
+let scene: { tune: SceneTune; src: AudioBufferSourceNode | null; g: GainNode; c: AudioContext; gen: number; gain: number; steadyAt: number; extra: AudioBufferSourceNode[] } | null = null;
 let sceneGen = 0;
 
 /**
  * Play `tune` under a scene (round again at its end with `loop`): at `gain`, from `from` seconds in, or rising from quiet to `gain` over `rise` seconds. If the
  * same tune is already playing (the last piece's), it carries on and only its level moves.
  */
-export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean; sync?: boolean; xfade?: number } = {}, tries = 12, askedMs = performance.now()) {
+/**
+ * The boy's hum over the crew's tune at the second night's fire (Ladi, 5 Dec, "Hum in Part 1 and at the fire"; the
+ * gameplay thread's line and timing): it starts `at` seconds into each pass of the tune (bar 9, then bar 29: the only
+ * starts that fit its chords), at `gain` of the tune's own level (the build's guess from the gameplay thread's "about
+ * 3 dB under the tune"; nobody has heard it in the game). It goes through the tune's gain, so it rises, dips and goes out with it.
+ */
+export const SCENE_HUM = { file: "p2-fen-hum.mp3", at: [19.208, 67.208], gain: 0.7, passes: 3 };
+
+export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; rise?: number; loop?: boolean; sync?: boolean; xfade?: number; hum?: boolean } = {}, tries = 12, askedMs = performance.now()) {
   const out = audioOut();
   // Sound not started yet (a page opened straight onto a scene): try again shortly, unless something else has asked since.
   if (!out) {
@@ -245,7 +253,7 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
   const g = c.createGain();
   g.gain.value = 0;
   g.connect(out.o);
-  const s = (scene = { tune, src: null as AudioBufferSourceNode | null, g, c, gen, gain, steadyAt: c.currentTime + (o.rise ?? 0.8) });
+  const s = (scene = { tune, src: null as AudioBufferSourceNode | null, g, c, gen, gain, steadyAt: c.currentTime + (o.rise ?? 0.8), extra: [] as AudioBufferSourceNode[] });
   loadTune(c, SCENE_TUNES[tune])
     .then((b) => {
       if (scene !== s || s.gen !== gen) return;
@@ -263,6 +271,28 @@ export function sceneMusic(tune: SceneTune, o: { gain?: number; from?: number; r
       src.start(t, Math.min((o.from ?? 0) + (o.sync ? (performance.now() - askedMs) / 1000 : 0), Math.max(0, b.duration - 1)));
       src.onended = () => (src.disconnect(), scene === s && (scene = null));
       s.src = src;
+      if (!o.hum) return;
+      const off = Math.min((o.from ?? 0) + (o.sync ? (performance.now() - askedMs) / 1000 : 0), Math.max(0, b.duration - 1));
+      void loadTune(c, SCENE_HUM.file)
+        .then((h) => {
+          if (scene !== s) return;
+          const hg = c.createGain();
+          hg.gain.value = SCENE_HUM.gain;
+          hg.connect(g);
+          for (let k = 0; k < SCENE_HUM.passes; k++)
+            for (const at of SCENE_HUM.at) {
+              const when = t + k * b.duration + at - off;
+              if (when <= c.currentTime + 0.05) continue;
+              const hs = c.createBufferSource();
+              hs.buffer = h;
+              hs.connect(hg);
+              hs.start(when);
+              s.extra.push(hs);
+            }
+        })
+        .catch(() => {
+          /* missing: the tune plays without the hum */
+        });
     })
     .catch(() => {
       /* missing: the scene plays without it */
@@ -317,11 +347,12 @@ export function sceneStop(sec = 0.6) {
   s.g.gain.cancelScheduledValues(t);
   s.g.gain.setValueAtTime(s.g.gain.value, t);
   s.g.gain.linearRampToValueAtTime(0, t + sec);
-  try {
-    s.src?.stop(t + sec + 0.05);
-  } catch {
-    /* already stopped */
-  }
+  for (const src of [s.src, ...s.extra])
+    try {
+      src?.stop(t + sec + 0.05);
+    } catch {
+      /* already stopped */
+    }
   setTimeout(() => s.g.disconnect(), sec * 1000 + 300);
 }
 
