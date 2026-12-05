@@ -207,10 +207,12 @@ wins, then the story bible, and this file gets fixed.
 - Never says: a lie; a reason; an apology; Rook's name in Arc 1; anything that shows care for him.
 - Never shows a limit [L, 5 Dec: "Solenne's saves shouldn't reveal that she has limits"]: no line or delivery of
   hers may suggest she is tired, drained, hurt or unable. If she will not do a thing again, she chooses not to.
-- In a fight her orders are fast and barked [L, 5 Dec, on the first voice takes: "hurried and fast-paced...
-  she's basically barking orders... she should be cold, but she should also be poignant, punctual, and a little
-  quick speaking. Very assertive"]. Cold stays; calm, level and unhurried do not. Fast is never breathless
-  (the limit rule above) and never frightened. Detail in `voice-direction-runs2-4.md`.
+- In a fight her orders are quick, firm and cold, and only a few are urgent. [L, 5 Dec, on the first voice
+  takes: "hurried and fast-paced... she's basically barking orders... she should be cold, but she should also be
+  poignant, punctual, and a little quick speaking. Very assertive". Barked on every line then came out
+  "bratty", and Ladi agreed to try ten calm lines and four urgent ones: "Yes switch. I'll listen to them in
+  game".] Never bored, never cross, never breathless (the limit rule above), never frightened. Detail in
+  `voice-direction-runs2-4.md`.
 - "You *like* to dislike her." [L] The best in the scene, dry; never petty or hard on the weak [L].
 - Real lines: "No glow. So you're either dying, or you're worth something." / "The one deciding which." / "Then
   you should have held on to it." [FINAL]. "Move. I'm not saying it again." [L]. "Pull what falls to the fire before
