@@ -708,3 +708,7 @@ never gives his name back and the Fixer's later "Rook" is clean. A line offered.
 the cutscene thread with Ladi's message, and to the cast thread because she has no look yet. My brief for the
 still (details D): the hug at her door in the evening, under or between the wrecks; Fen hooded; old blood on
 his cloak under her hand, with nothing to say which night it is from.
+**11:35 PM, Ladi (as edited): "Make it emotional - add maybe 3+ stills one for the hug, one for Fen pointing at
+Rook, one for the mother looking at the three"** [L, a go for those three]. Passed to the cutscene thread with
+what each still is for. My suggested fourth, asked of Ladi and not to be drawn without a yes: Rook's face
+while he watches the hug, a father who has lost his own child.
