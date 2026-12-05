@@ -307,7 +307,9 @@ hanging made a cold reader take her for a plant.
   missing child whom his mother asked to find. The neighborhood kids went scavenging in the outskirts and ran
   into some trouble apparently. They came back without Fen. So his mother called me - and I called Solenne."
   [L, 4 Dec, word for word; Ladi wrote it long and spoken on purpose, so he does not sound like every other
-  speaker. Do not cut his sentences short.] "The gate opens for what the order has sent for, Rook, and it sent for my
+  speaker. Do not cut his sentences short.] Display, reported by the build thread 5 Dec 12:23 AM as Ladi's words to it: "For the Fixer's
+  big lines. Split them up into smaller bark bubbles": at the arrival his long lines show one bubble per
+  sentence, words unchanged; his hub answers stay whole in the bottom box. "The gate opens for what the order has sent for, Rook, and it sent for my
   crates." / "If it ever sends for a man, I expect I would hear of it before he did." [L keep]. "Well, we don't
   have those down here... You would need a lot of light to hold up a skiff and any light that bright would be
   sure to bring trouble." [L, 5 Dec 12:19 AM, word for word; his answer when Rook asks about a sky skiff. World

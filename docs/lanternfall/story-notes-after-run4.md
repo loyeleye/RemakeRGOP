@@ -865,3 +865,13 @@ the Fixer's answers. LESSON: a repeated idea is not a repeated line; check the w
 Ladi: "You can use your draft for Rook's side". So Rook: "What about a sky skiff? Is there one down here?" is
 [A]. The way-up chain now: Rook's two lines [L], the Fixer's two answers to them [D, seen by Ladi, not
 judged], Rook's skiff question [A], the Fixer's skiff answer [L]. Chain sent to the build thread as it stands.
+
+## 5 Dec 2026, 12:23 AM: build thread report (not Ladi's words to me)
+The way-up chain is built at the top of the first visit's list: preview version 251, `?part2=h1`, three rows
+deep, Ladi's lines whole, my two Fixer answers marked draft. Row 1 is a normal row; making it always asked is a
+one-line move if Ladi says so. With nothing asked, the list can reach seven rows on the third visit with the
+work row: more than the three or four I planned, to watch when Ladi plays.
+Reported as Ladi's words to the build thread: "For the Fixer's big lines. Split them up into smaller bark
+bubbles". So at the arrival his long lines show one bubble per sentence, words unchanged. That is a display
+ruling and supersedes my "never split" for the arrival's bubbles only; the wording rule (taste item 28) is
+untouched. Also: Solenne now walks out of the arrival down the street and does not vanish.
