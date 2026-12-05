@@ -257,6 +257,14 @@ not yet put to Ladi in this context).**
 - "Rook believes Lumi is alive from the start; he is just searching for a way back up" [L, 29 Nov 8:31 AM].
   The child follow-ups must leave that belief standing.
 
+**Ladi, 10:36 PM [L], the city:** "And the final thing I think is the city: He can probably talk about more of
+the people living here and how it is a dim light in the depths of darkness. The city is just a collection of
+people who are just as afraid of a bright light as they are of total darkness. So to answer your question -
+yes he talks around it but leaves clues to the game's main lore. He describes the feelings of the city folk
+and the politics around the city when you ask follow ups. But he doesn't go into great detail about anything."
+**The question tree and the draft answers are in `part2-fixer-questions.md` (take 2, checked twice).** They
+replace the second and third visits' lines in "VERSION 2 WORKED THROUGH" above.
+
 **The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
 buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
 or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows

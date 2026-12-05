@@ -501,6 +501,10 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   her". Hidden until late Arc 2; nothing of it is said by her or about her by name before then. Source:
   `/mnt/project-files/story/interview-notes.md` (LG Q4) and `story-spine.md` (28 Nov). Not carried into this
   bible until now, which is why I failed to find it on 4 Dec.
+- **A net broke Rook's fall, and someone says it is new [L, story-spine Part 2 beat 1].** Carried in 4 Dec.
+- **The city, in Ladi's words [L, 4 Dec 10:36 PM].** "A dim light in the depths of darkness"; "a collection of
+  people who are just as afraid of a bright light as they are of total darkness". The Fixer talks round what
+  the wrecks are, leaves clues, and "doesn't go into great detail about anything".
 - **Others have fallen from the sky [L, 4 Dec 9:10 PM].** Several. Most do not survive the drop. The Offering is
   "indiscriminate of age", so children have fallen too, besides Solenne. Some of those children are taken in by
   people on the low grounds; "others don't have such a lucky fate" [L, 10:25 PM]. The Fixer says so when asked.
