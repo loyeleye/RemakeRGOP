@@ -981,3 +981,8 @@ doesn't sound like him. Can you ask the story thread to change that line?" Rewri
 sent Ladi are in `part2-day-passage-draft.md` (section "ADDED 5 Dec, 10:58 AM"). LESSON [mine, until Ladi
 confirms]: Fen's sheet says "fast, a few too many words, run-ons", and I wrote that as eagerness. Ladi's own
 lines for him are run-on but steady and dry. A run-on is not the same as excitement.
+
+## 5 Dec 2026, 10:57 AM: "grown-up and never panicky" is not a ruling
+The gameplay thread withdrew it: the phrase was a voice-direction note in its own working notes, not in the
+bible and not Ladi's words about Fen. Not added to the bible. Fen's sheet and Ladi's approved lines stand as
+the guide. Gameplay is holding both of his lamp-run lines (`first` and `lit`) until Ladi picks.
