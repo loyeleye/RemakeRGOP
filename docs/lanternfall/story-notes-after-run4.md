@@ -920,3 +920,12 @@ On screen in the build, apart from his name tag before camp 2, eight lines said 
 Result if agreed: eight down to three, each of the three doing a job. Nothing changes in the build until Ladi
 agrees. LESSON: before camp 2 he has no name, so every draft reached for "the boy"; count a label across the
 whole part, not scene by scene.
+
+## 5 Dec 2026, 10:25 AM: build thread report
+Preview version 258 has my lamp-run drafts, marked draft: the boy's line as he looks back, Rook's 4.2 seconds
+later, Outrider's at 8.4; the card says only "The next night." and the fire comes up under the black.
+Caution from the build thread: the small flame is scripted once a sitting, so after a lost run and a fresh
+road "even the small one" refers to an earlier try. Left as is. Solenne saves him once a fight, only the first
+time it reaches him, so "I saved you once. There won't be a next time." holds against "never lies".
+The pass on "the boy" was sent to Ladi at 10:27 AM (four changes, three keeps); of the four, only Solenne's
+"at the boy's pace" has a voice take.
