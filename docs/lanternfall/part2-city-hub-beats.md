@@ -166,6 +166,17 @@ third visit Rook asks that half whether or not the player asked the first ("She 
 nights." in sense, not wording). That keeps the third visit from being the gate asked again. Put to Ladi.
 Layout now: first visit 1, 2 (who she is), 3. Second: 5 (always), 6, 4. Third: where she is (always).
 
+**Ladi, 10:20 PM [L]:** "For 4) I think follow-up questions are a valid thing to have in the conversation
+chain with Fixer. We can design conversation trees where if a child has come down is a question Rook asks
+after the others who fell." So: follow-up questions are allowed, and "has a child come down?" is a follow-up
+that appears once the player has asked about the others who fell.
+My notes [D]: keep each tree one follow-up deep, so the list stays three or four rows on a phone and the Fixer
+does not turn into a reference book. "Who is she?" then "Where is she now?" can be the same kind of pair. On
+the child question, two guards: his answer may give no hint about Lumi either way (twist table), and it
+brushes Solenne's secret, because a girl did fall once, long ago: she was the first Offering. What he knows
+of that and how he answers without lying is Ladi's to decide; an answer that is true and reads differently
+on a second playthrough would be the prize.
+
 **The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
 buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
 or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows
