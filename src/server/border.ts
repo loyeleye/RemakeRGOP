@@ -10,11 +10,16 @@
 // past its wall, which no nightshade crosses. At no warmth the dark closes over him, every lamp goes dark, and he and
 // Fen start again at the camp gate with the branch open. The join lamp, full, reaches the yard's apron; Fen looks
 // back up the lit road, and the next piece.
+// v4 (Ladi, 5 Dec; the gameplay thread's rules): the fork is a small maze. Any post is open whose lamp before it is
+// full; where a full lamp leads to one unlit post Fen goes on to it, and otherwise he waits (at a fork, on its spot;
+// from a dead end, back at the nearest lamp with an open way) until Rook picks an open post, by walking three tiles
+// down its street or leaving a light on its rim. Lights lie round the lamp in play, or round Fen while he waits, never
+// on an open street. Coin lies past two dead ends; walking onto it picks it up, and it is kept after a loss.
 
 import { Board, Mover, Tile, cheb, pt, type Pt } from "../engine/board.js";
-import { BORDER, BORDER_ARCADE, BORDER_SIDES, BORDER_SPLIT, borderDown, borderLit, borderPath, borderPost } from "../engine/border.js";
+import { BORDER, borderDown, borderLit, borderOpen, borderPath, borderPost } from "../engine/border.js";
 import { CREW, type CampLine } from "../engine/camp.js";
-import { Game, TICK_MS, type Command, type Guild } from "../engine/game.js";
+import { Game, TICK_MS, flingOffset, wispMove, type Command, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction } from "./granny.js";
@@ -75,6 +80,7 @@ export class BorderRoom {
   private warmth: number = BORDER.warmth;
   private field: Pt[] = [];
   private open: Pt[] = [];
+  private byPost = new Set<number>();
   private snuffed: { tick: number; x: number; y: number } | null = null;
   private brushed: { tick: number; x: number; y: number } | null = null;
   private marked = -1;
@@ -83,15 +89,18 @@ export class BorderRoom {
   private tries = 0;
   private said = new Set<string>();
   private smallDone = false;
-  /** The fork: the branch taken this try (-1 until he picks: 0 west, 1 east); the fork's post while the choice is open (-1 otherwise); the posts lit this try, in order. */
-  private branch = -1;
+  /** The post where Fen waits while Rook's choice is open (-1 otherwise); the posts lit this try, in order. */
   private choosing = -1;
   private path: number[] = [];
+  /** Coin found (the dead end's post id): this sitting's and, from the page, earlier ones'. Kept after a loss. */
+  private coins = new Set<string>();
+  private before = new Set<string>();
+  /** The walk afterwards: the posts he lit on the run (ids; the page keeps them). Empty: the straight way's. */
+  route: string[] = [];
+  /** Walking distance from each post over open ground (board index; -1 where it cannot be reached), worked out when first asked for. */
+  private far = new Map<number, Int16Array>();
   /** The lights kept out of play while fewer lie at a time than the most any stretch has. */
   private spare = new Set<number>();
-  /** The arcade wall's tiles (board index): no nightshade stands in it or crosses it. The ways round it: either mouth of each open arch, and just past each end. */
-  private wall = new Set<number>();
-  private passes: XY[] = [];
   /** The walk's stand-in: which of its stops down the lit branch he is making for. */
   private way = 0;
   private end: { at: number; look?: number; done?: true } | null = null;
@@ -128,7 +137,11 @@ export class BorderRoom {
   constructor(
     private clock: Clock = realClock,
     private seed: () => number = () => Math.floor(Math.random() * 2 ** 31),
-  ) {}
+    /** Coin found in earlier sittings (the dead ends' post ids): it does not lie there again. */
+    found: string[] = [],
+  ) {
+    for (const id of found) this.coins.add(id), this.before.add(id);
+  }
 
   connect(send: (m: ServerMsg) => void) {
     return {
@@ -179,16 +192,15 @@ export class BorderRoom {
     this.field = [];
     this.open = [];
     for (let y = 0; y < board.height; y++) for (let x = 0; x < board.width; x++) if (board.tile(pt(x, y)) === Tile.Floor) this.open.push(pt(x, y));
-    this.wall = new Set(BORDER_ARCADE.map(([x, y]) => (this.o.y + y) * board.width + this.o.x + x));
-    this.passes = [];
-    for (const x of new Set(BORDER_ARCADE.map((t) => t[0]))) {
-      const ys = BORDER_ARCADE.filter((t) => t[0] === x).map((t) => t[1]), lo = Math.min(...ys), hi = Math.max(...ys);
-      this.passes.push({ x: this.o.x + x, y: this.o.y + lo - 1.5 }, { x: this.o.x + x, y: this.o.y + hi + 1.5 });
-      for (let y = lo; y <= hi; y++) if (!ys.includes(y)) this.passes.push({ x: this.o.x + x + 1, y: this.o.y + y }, { x: this.o.x + x - 1, y: this.o.y + y });
-    }
+    // No light lies right beside a post: one behind a post from him cannot be pulled straight.
+    this.byPost = new Set(BORDER.posts.flatMap((P) => {
+      const t = this.tile(P.tile);
+      return [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => (t.y + dy) * board.width + t.x + dx));
+    }));
+    this.far.clear();
     this.lamps = BORDER.posts.map(() => ({ lit: false, fed: 0, of: BORDER.banks, small: false }));
     this.at = -1;
-    this.branch = this.choosing = -1;
+    this.choosing = -1;
     this.path = [];
     this.spare.clear();
     this.way = 0;
@@ -207,7 +219,7 @@ export class BorderRoom {
     ];
     this.s = this.drawSeed() || 1;
     // As many lights as the stretch with the most has; the rest wait out of play until a stretch wants them.
-    this.game = new Game(sh, roster, this.drawSeed() + this.tries, [this.walk ? 0 : Math.max(1, BORDER.wisps, BORDER.west.wisps, BORDER.east.wisps), 0], 1e9);
+    this.game = new Game(sh, roster, this.drawSeed() + this.tries, [this.walk ? 0 : Math.max(1, BORDER.wisps), 0], 1e9);
     const g = this.game;
     g.respawnPause = BORDER.respawnPause;
     g.pullReach = BORDER.pullReach;
@@ -238,13 +250,13 @@ export class BorderRoom {
     for (let i = 0; i < BORDER.shades.start; i++) this.addShade(BORDER.shades.still);
   }
 
-  /** The walk: the lamps of one branch's road full (BORDER.walk.branch), the other branch's two dark; him at the gate with Outrider at his shoulder and the rest in a file behind, the nightshades standing where the light stops. */
+  /** The walk: the lamps he lit on the run full (`route`; the straight way's if it was not told), the rest dark; him at the gate with Outrider at his shoulder and the rest in a file behind, the nightshades standing where the light stops. */
   private beginWalk() {
     const W = BORDER.walk;
-    this.branch = W.branch ? 1 : 0;
-    this.path = borderPath(this.branch);
+    const lit = this.route.map(borderPost).filter((i) => i >= 0);
+    this.path = lit.length ? lit : W.route.map(borderPost);
     for (const i of this.path) Object.assign(this.lamps[i]!, { lit: true, fed: this.lamps[i]!.of });
-    this.at = this.next = this.path.at(-1)!;
+    this.at = this.next = borderPath("straight").at(-1)!;
     this.fenTo = null;
     const start = this.tile(W.rook);
     this.rook().pos = this.rook().prev = start;
@@ -279,8 +291,8 @@ export class BorderRoom {
       return this.broadcast();
     }
     if (this.auto && me.action.kind !== "walk") {
-      // Down the lit branch: by Fen's spots under its two posts, then onto the apron.
-      const stops = this.path.filter((i) => BORDER.posts[i]!.branch).map((i) => this.tile(BORDER.posts[i]!.fen));
+      // Down the straight way: by Fen's spot under each of its posts, then onto the apron.
+      const stops = borderPath("straight").map((i) => this.tile(BORDER.posts[i]!.fen));
       while (this.way < stops.length && cheb(me.pos, stops[this.way]!) <= 2) this.way++;
       g.command(ROOK_ID, { action: { kind: "walk", to: this.free(stops[this.way] ?? pt(this.o.x + 1, this.o.y + W.apronRow + 1), ROOK_ID) } });
     }
@@ -346,8 +358,8 @@ export class BorderRoom {
       }
     }
     this.choose();
-    // (On the west branch's posts more of them stand; they go as he leaves it.)
-    const want = Math.min(BORDER.shades.most, BORDER.shades.start + Math.floor(banks / BORDER.shades.per)) + this.nums().shades;
+    this.pickUp();
+    const want = Math.min(BORDER.shades.most, BORDER.shades.start + Math.floor(banks / BORDER.shades.per));
     while (this.shades.length < want) this.addShade(4);
     while (this.shades.length > want) this.shades.pop();
     this.crewStep();
@@ -429,17 +441,58 @@ export class BorderRoom {
     return this.pools().some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= q.r + slack);
   }
 
-  /** The numbers for post i (the one in play, if none is given): a branch's own on its posts, the road's otherwise. */
-  private nums(i = this.next) {
-    const side = BORDER.posts[i]?.branch, B = side === "west" ? BORDER.west : side === "east" ? BORDER.east : null;
-    return B ? { wisps: B.wisps, near: B.near, far: B.far, shades: B.shades } : { wisps: BORDER.wisps, near: BORDER.band.near, far: BORDER.band.far, shades: 0 };
+  /** Walking distance from post i over open ground, by board index (-1: not reached). */
+  private walkFrom(i: number): Int16Array {
+    let d = this.far.get(i);
+    if (d) return d;
+    const b = this.game?.board ?? shrineById(BORDER.shrine).board, W = b.width, t = this.tile(BORDER.posts[i]!.tile);
+    d = new Int16Array(W * b.height).fill(-1);
+    const q: number[] = [];
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const n = pt(t.x + dx, t.y + dy);
+        if ((dx || dy) && b.inside(n) && b.passable(n, Mover.Walker)) (d[n.y * W + n.x] = 1), q.push(n.y * W + n.x);
+      }
+    for (let h = 0; h < q.length; h++) {
+      const k = q[h]!, x = k % W, y = (k - x) / W;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const n = pt(x + dx, y + dy);
+          if ((!dx && !dy) || !b.inside(n) || d[n.y * W + n.x]! >= 0 || !b.passable(n, Mover.Walker)) continue;
+          d[n.y * W + n.x] = d[k]! + 1;
+          q.push(n.y * W + n.x);
+        }
+    }
+    this.far.set(i, d);
+    return d;
   }
 
-  /** A light for a branch's post lies on that branch's side of the fallen building (the build's: one across it could not be brought round). */
-  private onSide(q: XY, i: number) {
-    const side = BORDER.posts[i]?.branch;
-    return !side || (side === "west" ? q.x - this.o.x < BORDER_SPLIT : q.x - this.o.x > BORDER_SPLIT);
+  /** The open posts now, and each one's full lamp before it (the one nearest `from`). */
+  private openPosts(): number[] {
+    return borderOpen((i) => !!this.lamps[i]?.lit, (i) => !!this.lamps[i]?.lit && this.lamps[i]!.fed >= this.lamps[i]!.of);
   }
+  private parentOf(k: number): number {
+    const full = BORDER.posts[k]!.parents.map(borderPost).filter((i) => this.lamps[i]?.lit && this.lamps[i]!.fed >= this.lamps[i]!.of);
+    const fen = this.game ? this.player(FEN_ID).pos : pt(0, 0);
+    return full.sort((a, b) => Math.hypot(this.post(a).x - fen.x, this.post(a).y - fen.y) - Math.hypot(this.post(b).x - fen.x, this.post(b).y - fen.y))[0] ?? -1;
+  }
+
+  /** On an open post's street (past its first tiles) or by its rim: no light lies there by chance, since one there is his choice. `but`: the post in play, whose street is his already. */
+  private onOpen(q: XY, but = -1) {
+    const x = q.x - this.o.x, y = q.y - this.o.y;
+    for (const k of this.openNow) {
+      if (k === but) continue;
+      const P = BORDER.posts[k]!;
+      if (cheb(pt(Math.round(q.x), Math.round(q.y)), this.tile(P.tile)) <= RIM + 1) return true;
+      for (const id of P.parents) {
+        const d = borderDown(k, borderPost(id), x, y);
+        if (d && d.off <= BORDER.fork.near + 1 && d.down >= 1.5) return true;
+      }
+    }
+    return false;
+  }
+  /** The open posts, worked out once a tick (`reband` asks about every open tile). */
+  private openNow: number[] = [];
 
   /** The bank goes to post i (its solid tile's rim). Nothing banks there until it is lit. */
   private aim(i: number) {
@@ -448,7 +501,7 @@ export class BorderRoom {
     this.next = i;
     for (const w of g.wisps) g.noBank.add(w.id);
     this.reband(i);
-    this.lights(this.nums(i).wisps);
+    this.lights(BORDER.wisps);
   }
 
   /** `n` lights at a time from here on. One too many goes out of play: the farthest from the post in play that is not on its rim. One wanted comes into the band, one after another. */
@@ -471,22 +524,26 @@ export class BorderRoom {
     }
   }
 
-  /** By the rim of a post that the fork at post i leads to: no light lies there by chance (one there is his choice). */
-  private byFork(q: Pt, i: number) {
-    const P = BORDER.posts[i]!;
-    return P.next.length > 1 && P.next.some((id) => cheb(q, this.tile(BORDER.posts[borderPost(id)]!.tile)) <= RIM + 1);
-  }
-
-  /** The lights' field: open ground this far from the post in play, out of every pool and a little past its own edge; on a branch, on its side; and never by the rim of a post a fork leads to. */
+  /**
+   * The lights' field: open ground that can be walked to, this far (by walking) from the post in play, past its own
+   * edge, and never on another open post's street or rim. Dark ground first; where there is too little of it (a dead
+   * end's last lamp, or while Fen waits at a fork whose lamp is full), lit ground too.
+   */
   private reband(i = Math.max(0, this.at)) {
-    const p = this.post(i), R = this.lit(i), N = this.nums(i), lo = N.near, hi = N.far;
-    const ok = (q: Pt, a: number, b: number) => {
-      const d = Math.hypot(q.x - p.x, q.y - p.y);
-      return d >= a && d <= b && !this.inPool(q, 0.5) && this.onSide(q, i) && !this.byFork(q, i);
+    const p = this.post(i), R = this.lit(i), far = this.walkFrom(i), W = this.game?.board.width ?? shrineById(BORDER.shrine).board.width;
+    const lo = BORDER.band.near, hi = BORDER.band.far, mine = this.choosing >= 0 ? -1 : i;
+    this.openNow = this.openPosts();
+    // A fork's lamp in play: the streets it will open are kept clear too, so he is not standing down one as it fills.
+    const nx = BORDER.posts[i]!.next.map(borderPost).filter((k) => k >= 0 && !this.lamps[k]?.lit);
+    if (this.choosing < 0 && nx.length > 1) for (const k of nx) if (!this.openNow.includes(k)) this.openNow.push(k);
+    const ok = (q: Pt, a: number, b: number, dark: boolean) => {
+      const d = far[q.y * W + q.x]!;
+      return d >= a && d <= b && Math.hypot(q.x - p.x, q.y - p.y) >= Math.min(a, R + BORDER.past) && (!dark || !this.inPool(q, 0.5)) && !this.byPost.has(q.y * W + q.x) && !this.onOpen(q, mine);
     };
-    let f = this.open.filter((q) => ok(q, Math.max(lo, R + BORDER.past), hi));
-    if (f.length < 6) f = this.open.filter((q) => ok(q, R + BORDER.past, hi + 3));
-    if (f.length < 3) f = this.open.filter((q) => !this.inPool(q));
+    let f = this.open.filter((q) => ok(q, Math.max(lo, R + BORDER.past), hi, true));
+    if (f.length < 6) f = this.open.filter((q) => ok(q, R + BORDER.past, hi + 3, true));
+    if (f.length < 6) f = this.open.filter((q) => ok(q, lo, hi + 3, false));
+    if (f.length < 3) f = this.open.filter((q) => ok(q, 2, hi + 6, false));
     this.field.length = 0;
     this.field.push(...f);
   }
@@ -527,63 +584,112 @@ export class BorderRoom {
     if (l.small) (this.smallDone = true), this.sayOnce("small");
     if (i === 0) this.sayOnce("first");
     this.at = i;
+    this.botBeen.clear();
     this.path.push(i);
     this.crewAt = g.tick + BORDER.crewAfter;
     g.noBank.clear();
     this.reband();
     // The lights left behind the band come back in it, one after another.
-    const p = this.post(i), N = this.nums(i), lo = N.near, hi = N.far;
+    const p = this.post(i), far = this.walkFrom(i), hi = BORDER.band.far;
     let k = 1;
     for (const w of this.live()) {
-      const d = Math.hypot(w.pos.x - p.x, w.pos.y - p.y);
-      if (d <= hi && d >= Math.min(lo, 2.5) && !this.inPool(w.pos, -0.5) && this.onSide(w.pos, i) && !this.byFork(w.pos, i)) continue;
+      const d = far[w.pos.y * g.board.width + w.pos.x] ?? -1;
+      if (d >= 2 && d <= hi && !this.onOpen(w.pos, i)) continue;
       if (g.board.inBankZone(w.pos)) continue;
       g.away.set(w.id, g.tick + BORDER.regather * k++);
     }
     for (const s of this.up()) if (Math.hypot(s.x - p.x, s.y - p.y) <= this.lit(i) + 0.5) this.snuff(s, "edge");
   }
 
-  /** The newest lamp is full: it reaches the next post, and Fen walks on to light it; at the fork he waits for Rook's choice; the last one ends the road. */
+  /**
+   * The newest lamp is full. The road's end: it is lit to the yard. One unlit post on from it: Fen walks on and lights
+   * that. Otherwise the choice is Rook's: at a fork Fen waits on its spot; from a dead end, or where the way on is lit
+   * already, he walks back to the nearest lamp with an open way and waits there.
+   */
   private filled() {
-    const g = this.game, i = this.at, P = BORDER.posts[i]!;
+    const i = this.at, P = BORDER.posts[i]!;
     if (i === 0) this.sayOnce("full1");
     const nx = P.next.map(borderPost).filter((k) => k >= 0);
-    if (!nx.length) return this.full();
-    if (nx.length === 1) {
-      this.aim(nx[0]!);
-      return this.fenGoes(nx[0]!, this.tile(P.fen));
+    if (!nx.length && !P.deadEnd) return this.full();
+    const dark = nx.filter((k) => !this.lamps[k]!.lit);
+    if (nx.length === 1 && dark.length === 1) {
+      this.aim(dark[0]!);
+      return this.fenGoes(dark[0]!, this.tile(P.fen));
     }
-    // The fork: it reaches both branches' first posts. Fen goes to his spot on the nose and waits. No post is in play
-    // until Rook picks one, so the bank is put by (the board's corner, in the camp's wall) and no push flies home.
+    this.wait(dark.length ? i : this.back(i));
+  }
+
+  /** The lamp Fen goes back to from post i: the fork the board names for a dead end, if a way is still open there; else the nearest lamp with one. */
+  private back(i: number): number {
+    const open = this.openPosts(), has = (k: number) => open.some((q) => BORDER.posts[q]!.parents.includes(BORDER.posts[k]!.id));
+    const named = borderPost(BORDER.posts[i]!.deadEnd?.turnBack ?? "");
+    if (named >= 0 && has(named)) return named;
+    const at = this.post(i);
+    const all = BORDER.posts.map((_, k) => k).filter(has).sort((a, b) => Math.hypot(this.post(a).x - at.x, this.post(a).y - at.y) - Math.hypot(this.post(b).x - at.x, this.post(b).y - at.y));
+    return all[0] ?? i;
+  }
+
+  /** Fen waits at post i for Rook's choice. No post is in play until he picks one, so the bank is put by (the board's corner, in the camp's wall) and no push flies home. */
+  private wait(i: number) {
+    const g = this.game;
+    this.armed = false;
     this.choosing = i;
     this.next = -1;
     g.moveBank(pt(0, 0));
     g.pushHome = 0;
     this.reband(i);
-    this.fenTo = this.free(this.tile(P.fen), FEN_ID);
+    // A light that lies on an open post's street or by its rim was not left there by him: it comes back in the field, so nothing is picked by chance.
+    let n = 1;
+    for (const w of this.live()) if (this.onOpen(w.pos)) g.away.set(w.id, g.tick + BORDER.regather * n++);
+    this.fenTo = this.free(this.tile(BORDER.posts[i]!.fen), FEN_ID);
   }
 
-  /** The fork (the brief): with its lamp full, he picks a branch by walking `fork.walk` tiles down its street, or by leaving a light on its first post's rim. */
+  /** While Fen waits: he has come back beside a lamp with an open way since the wait began (only then does walking down a street pick it). */
+  private armed = false;
+
+  /** The choice (the gameplay thread's v4): he picks an open post by walking `fork.walk` tiles down its street, or by leaving a light on its rim. */
   private choose() {
     if (this.choosing < 0) return;
-    const me = this.rook().pos, d = borderDown(me.x - this.o.x, me.y - this.o.y);
-    if (d && d.down >= BORDER.fork.walk) return this.take(d.branch);
-    for (const id of BORDER.posts[this.choosing]!.next) {
-      const P = BORDER.posts[borderPost(id)], t = P && this.tile(P.tile);
+    const F = BORDER.fork, me = this.rook().pos, x = me.x - this.o.x, y = me.y - this.o.y, open = this.openPosts();
+    let best = -1, bd = Infinity;
+    for (const k of open)
+      for (const id of BORDER.posts[k]!.parents) {
+        const from = borderPost(id), l = this.lamps[from];
+        if (!l?.lit || l.fed < l.of) continue;
+        const d = borderDown(k, from, x, y);
+        if (d && d.down >= F.walk && d.off <= F.near && d.off < bd) (bd = d.off), (best = k);
+      }
+    // A street is his way about the maze, so standing down one as the lamp fills picks nothing: he has to have come back beside a lamp with an open way since Fen began to wait, and then walk down one.
+    const byLamp = open.some((k) => BORDER.posts[k]!.parents.some((id) => {
+      const from = borderPost(id), l = this.lamps[from];
+      return !!l?.lit && l.fed >= l.of && Math.hypot(this.post(from).x - me.x, this.post(from).y - me.y) < F.walk;
+    }));
+    if (best < 0 && byLamp) this.armed = true;
+    if (best >= 0 && this.armed) return this.take(best);
+    for (const k of open) {
+      const t = this.tile(BORDER.posts[k]!.tile);
       // At rest there (one only passing on its way to him is not left).
-      if (P?.branch && t && this.live().some((w) => cheb(w.pos, t) <= RIM && w.pos.x === w.prev.x && w.pos.y === w.prev.y)) return this.take(BORDER_SIDES.indexOf(P.branch));
+      if (this.live().some((w) => cheb(w.pos, t) <= RIM && w.pos.x === w.prev.x && w.pos.y === w.prev.y)) return this.take(k);
     }
   }
 
-  /** He has picked: that branch's first post is the one in play, Fen walks onto its street and sparks it (a light on its rim goes in as it catches), and the other branch stays dark this try. */
-  private take(b: number) {
-    const g = this.game, k = BORDER.posts[this.choosing]?.next.map(borderPost).find((q) => BORDER.posts[q]?.branch === BORDER_SIDES[b]);
-    if (this.choosing < 0 || k === undefined) return;
-    this.branch = b;
+  /** He has picked: that post is the one in play, and Fen walks onto its street and sparks it (a light on its rim goes in as it catches). */
+  private take(k: number) {
+    const g = this.game, from = this.parentOf(k);
+    if (this.choosing < 0 || from < 0 || this.lamps[k]?.lit) return;
     this.choosing = -1;
     g.pushHome = BORDER.pushHome;
     this.aim(k);
-    this.fenGoes(k, this.tile(b ? BORDER.fork.east : BORDER.fork.west));
+    // From the tile of its street nearest `fork.fen` short of it.
+    const P = BORDER.posts[k]!, st = P.street[BORDER.posts[from]!.id] ?? [];
+    const spot = st.slice().sort((a, b) => Math.abs(Math.hypot(a[0] - P.at[0], a[1] - P.at[1]) - BORDER.fork.fen) - Math.abs(Math.hypot(b[0] - P.at[0], b[1] - P.at[1]) - BORDER.fork.fen))[0];
+    this.fenGoes(k, this.tile(spot ?? BORDER.posts[from]!.fen));
+  }
+
+  /** Coin on the floor past a dead end's lamp: walking onto it picks it up. */
+  private pickUp() {
+    const me = this.rook().pos;
+    for (const P of BORDER.posts) if (P.coin && !this.coins.has(P.id) && cheb(this.tile(P.coin), me) <= BORDER.coin.reach) this.coins.add(P.id);
   }
 
   /** The crew's three walk to post `P`'s spots (two of the board's are the same tile: nobody stands on another). */
@@ -625,24 +731,22 @@ export class BorderRoom {
     return { x: me.x + S.far, y: me.y };
   }
 
-  /** The arcade wall stands between two points (or on one): no nightshade crosses it, so on the east branch they come from the west, from ahead, through its two open arches or round its ends. */
+  /** A fallen building or a blockage stands between two points (or on one): no nightshade crosses it. */
   private walled(a: XY, b: XY) {
-    if (!this.wall.size) return false;
-    const W = this.game.board.width, n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.25));
-    for (let k = 0; k <= n; k++) if (this.wall.has(Math.round(a.y + ((b.y - a.y) * k) / n) * W + Math.round(a.x + ((b.x - a.x) * k) / n))) return true;
+    const bd = this.game.board, n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.25));
+    for (let k = 0; k <= n; k++) {
+      const q = pt(Math.round(a.x + ((b.x - a.x) * k) / n), Math.round(a.y + ((b.y - a.y) * k) / n));
+      if (!bd.inside(q) || bd.tile(q) === Tile.Wall) return true;
+    }
     return false;
   }
 
-  /** Where a nightshade at `a` makes for to get at him: him, or with the arcade wall between them the nearest way round it that it can go straight to (an arch's mouth, a wall's end). */
+  /** Where a nightshade at `a` makes for to get at him: him, or with a building between them the farthest step of the way round that it can go straight to. */
   private roundWall(a: XY, me: XY): XY {
     if (!this.walled(a, me)) return me;
-    let best = me, bd = Infinity;
-    for (const q of this.passes) {
-      const d = Math.hypot(q.x - a.x, q.y - a.y);
-      if (d < 0.3 || this.walled(a, q)) continue;
-      const cost = d + Math.hypot(me.x - q.x, me.y - q.y) + (this.walled(q, me) ? 3 : 0);
-      if (cost < bd) (bd = cost), (best = q);
-    }
+    const way = this.game.board.walkPath(pt(Math.round(a.x), Math.round(a.y)), pt(Math.round(me.x), Math.round(me.y)), true);
+    let best: XY = a;
+    for (const q of way.slice(0, 8)) if (!this.walled(a, q)) best = q;
     return best;
   }
 
@@ -684,7 +788,7 @@ export class BorderRoom {
       if (d > S.free) s.on = false;
       if (g.tick < s.next) continue;
       s.next = g.tick + S.hold[0] + Math.floor(this.rand() * (S.hold[1] - S.hold[0] + 1));
-      // (With the arcade wall between them it makes for the way round, and stops short of him only.)
+      // (With a building between them it makes for the way round, and stops short of him only.)
       const to = this.roundWall(s, me.pos), far = to === me.pos ? Math.max(0, d - 0.9) : Math.hypot(to.x - s.x, to.y - s.y);
       const step = Math.min(S.jump[0] + Math.floor(this.rand() * (S.jump[1] - S.jump[0] + 1)), far);
       const a0 = Math.atan2(to.y - s.y, to.x - s.x);
@@ -756,18 +860,30 @@ export class BorderRoom {
 
   private botSkip = new Map<number, number>();
   private botHeld: { wisp: number; x: number; y: number; n: number } | null = null;
+  /** Where he has had each light on this lamp (a way round that only takes it back to one of these is no way). */
+  private botBeen = new Map<number, Set<number>>();
   /** A light a stone held back: where he goes to pull it from instead, and until when he keeps to that. */
   private botRound: { wisp: number; x: number; y: number; to: Pt; until: number } | null = null;
   /** A plain stand-in for Rook (screenshots, the debug page, tests): fetch the light nearest the lamp, a few tiles at a time, and feed it; wait in the light while there is no lamp to feed; at the fork, walk down its branch (BORDER.auto.branch). */
   private standIn(): Command | null {
     const g = this.game, b = g.board, me = this.rook(), i = this.at;
     if (this.choosing >= 0) {
-      // The fork: onto the street of its branch, as far down it as picks it, by the nearest such tile.
-      const side = BORDER.auto.branch ? 1 : 0;
-      let to: Pt | null = null;
+      // His way (BORDER.auto.route): the first of its posts that is open, by the nearest tile of its street that picks it.
+      const R = BORDER.auto.route, want = R === "straight" || R === "long" ? borderPath(R) : [...borderPath(R), ...borderPath("straight")];
+      const open = this.openPosts(), k = want.find((q) => open.includes(q)) ?? open[0];
+      if (k === undefined) return null;
+      const from = this.parentOf(k);
+      let to: Pt | null = null, td = Infinity;
+      // Standing down a street as the lamp filled: back beside Fen's lamp first.
+      if (!this.armed) {
+        const by = this.free(this.tile(BORDER.posts[this.choosing]!.pack), ROOK_ID);
+        return me.action.kind === "walk" && me.action.to.x === by.x && me.action.to.y === by.y ? null : { action: { kind: "walk", to: by } };
+      }
       for (const q of this.open) {
-        const d = borderDown(q.x - this.o.x, q.y - this.o.y);
-        if (d && d.branch === side && d.down === BORDER.fork.walk && (!to || Math.hypot(q.x - me.pos.x, q.y - me.pos.y) < Math.hypot(to.x - me.pos.x, to.y - me.pos.y))) to = q;
+        const d = borderDown(k, from, q.x - this.o.x, q.y - this.o.y);
+        if (!d || d.down < BORDER.fork.walk || d.off > 0.6) continue;
+        const far = d.down + 0.01 * Math.hypot(q.x - me.pos.x, q.y - me.pos.y);
+        if (far < td) (td = far), (to = q);
       }
       return to && !(me.action.kind === "walk" && me.action.to.x === to.x && me.action.to.y === to.y) ? { action: { kind: "walk", to } } : null;
     }
@@ -792,11 +908,15 @@ export class BorderRoom {
       if (k && k.wisp === w.id && k.x === w.pos.x && k.y === w.pos.y) {
         if (++k.n > 3) {
           this.botHeld = null;
-          const to = this.roundTo(w.pos);
+          const to = this.roundTo(w.pos, this.botBeen.get(w.id));
           if (to) this.botRound = { wisp: w.id, x: w.pos.x, y: w.pos.y, to, until: g.tick + 30 };
           else this.botSkip.set(w.id, g.tick + 40);
         }
-      } else this.botHeld = { wisp: w.id, x: w.pos.x, y: w.pos.y, n: 0 };
+      } else {
+        this.botHeld = { wisp: w.id, x: w.pos.x, y: w.pos.y, n: 0 };
+        const been = this.botBeen.get(w.id) ?? new Set<number>();
+        this.botBeen.set(w.id, been.add(w.pos.y * b.width + w.pos.x));
+      }
       return pulling ? null : pull;
     }
     // Beside him and not home yet: a few tiles toward the lamp, keeping it in reach. Out of reach: toward it. Both by
@@ -809,15 +929,19 @@ export class BorderRoom {
   }
 
   /** Where to pull a held-back light from: a tile in reach and sight of it from which its first step is open, by the shortest way there and on to the lamp. Null: none but where he stands. */
-  private roundTo(at: Pt): Pt | null {
+  private roundTo(at: Pt, been?: Set<number>): Pt | null {
     const g = this.game, b = g.board, me = this.rook().pos, R = g.pullReach;
     let best: Pt | null = null, bd = Infinity;
     for (let dy = -R; dy <= R; dy++)
       for (let dx = -R; dx <= R; dx++) {
         const q = pt(at.x + dx, at.y + dy);
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 2 || (q.x === me.x && q.y === me.y) || !b.inside(q) || !b.passable(q, Mover.Walker) || !b.canSee(q, at)) continue;
-        if (!b.canStep(at, Math.sign(dx), Math.sign(dy), Mover.Wisp)) continue;
-        const d = b.walkPath(q, b.center, true).length + 0.5 * b.walkPath(me, q).length;
+        // The light's own first step when pulled from there (the game's rule, not a guess).
+        const off = flingOffset(q, at, "pull"), mv = wispMove(b, at, Math.sign(off.x), Math.sign(off.y), Math.abs(off.x), Math.abs(off.y));
+        if (!mv) continue;
+        // (A pull that takes the light further from the lamp is a last resort.)
+        const to = pt(at.x + mv.step[0], at.y + mv.step[1]), away = (b.walkPath(to, b.center, true).length > b.walkPath(at, b.center, true).length ? 20 : 0) + (been?.has(to.y * b.width + to.x) ? 50 : 0);
+        const d = b.walkPath(q, b.center, true).length + 0.5 * b.walkPath(me, q).length + away;
         if (d < bd) (bd = d), (best = q);
       }
     return best;
@@ -874,8 +998,13 @@ export class BorderRoom {
       ...(this.walk ? { walk: true as const } : {}),
       lamps: this.lamps.map((l, i) => ({ ...this.post(i), r: this.lit(i), fed: l.fed, of: l.of, ...(l.small ? { small: true as const } : {}) })),
       at: this.at,
-      ...(this.branch >= 0 ? { branch: this.branch } : {}),
-      ...(this.choosing >= 0 ? { fork: true as const } : {}),
+      ...(this.choosing >= 0 ? { fork: true as const, open: this.openPosts() } : {}),
+      coins: BORDER.posts.flatMap((P, i) => {
+        // Seen once the lamp before it is lit (it glints from that light), until it is picked up; one found in an earlier sitting is not there.
+        const got = this.coins.has(P.id), shown = P.coin && !this.walk && !this.before.has(P.id) && (got || this.lamps[i]!.lit || P.parents.some((id) => this.lamps[borderPost(id)]?.lit));
+        return P.coin && shown ? [{ id: P.id, ...this.tile(P.coin), ...(got ? { got: true as const } : {}) }] : [];
+      }),
+      found: [...this.coins],
       fen: FEN_ID,
       ...(this.spark ? { spark: { ...this.spark, ticks: BORDER.fen.spark } } : {}),
       banks,
@@ -937,8 +1066,14 @@ export class BorderRoom {
   }
 
   /** The debug page's buttons: the road again; the newest lamp full; his warmth gone; at the fork, a branch picked for him. */
-  debug(cmd: "restart" | "win" | "lose" | "lamp" | "west" | "east") {
+  debug(cmd: "restart" | "win" | "lose" | "lamp" | "pick" | `route:${string}`) {
     this.recorder?.debug(cmd);
+    // The stand-in's way: "straight", "long", or a dead end's post to light first.
+    if (cmd.startsWith("route:")) {
+      const r = cmd.slice(6);
+      if (r === "straight" || r === "long" || BORDER.posts.some((P) => P.id === r && P.deadEnd)) BORDER.auto.route = r;
+      return;
+    }
     if (!this.game) return;
     if (cmd === "restart") return (this.tries = 0), this.begin(), this.broadcast();
     if (this.end || this.closing >= 0) return;
@@ -946,15 +1081,18 @@ export class BorderRoom {
     if (cmd === "lose") this.warmth = 0;
     const l = this.lamps[this.at];
     if (cmd === "lamp" && l?.lit && l.fed < l.of) (l.fed = l.of), this.filled();
-    if (cmd === "west" || cmd === "east") this.take(cmd === "east" ? 1 : 0);
+    // The stand-in's next post, picked for him.
+    if (cmd === "pick" && this.choosing >= 0) {
+      const R = BORDER.auto.route, want = R === "straight" || R === "long" ? borderPath(R) : [...borderPath(R), ...borderPath("straight")], open = this.openPosts();
+      const k = want.find((q) => open.includes(q)) ?? open[0];
+      if (k !== undefined) this.take(k);
+    }
     if (cmd === "win") {
-      // Every post of his road lit and full (by the stand-in's branch, if he has not picked one).
+      // Every post of the straight way lit and full, with whatever else he has lit.
       this.spark = null;
-      if (this.branch < 0) this.branch = BORDER.auto.branch ? 1 : 0;
       this.choosing = -1;
-      this.path = borderPath(this.branch);
-      for (const i of this.path) Object.assign(this.lamps[i]!, { lit: true, fed: this.lamps[i]!.of });
-      this.at = this.next = this.path.at(-1)!;
+      for (const i of borderPath("straight")) (this.lamps[i]!.lit || this.path.push(i)), Object.assign(this.lamps[i]!, { lit: true, fed: this.lamps[i]!.of });
+      this.at = this.next = borderPath("straight").at(-1)!;
       this.game.pushHome = BORDER.pushHome;
       this.game.moveBank(this.tile(BORDER.posts[this.at]!.tile));
       this.full();
@@ -964,7 +1102,7 @@ export class BorderRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, warmth: this.warmth, shades: this.shades, tries: this.tries, end: this.end, closing: this.closing, lamps: this.lamps, at: this.at, next: this.next, spark: this.spark, field: this.field, origin: this.o, branch: this.branch, fork: this.choosing >= 0, path: this.path };
+    return { game: this.game, warmth: this.warmth, shades: this.shades, tries: this.tries, end: this.end, closing: this.closing, lamps: this.lamps, at: this.at, next: this.next, spark: this.spark, field: this.field, origin: this.o, fork: this.choosing >= 0, waitAt: this.choosing, open: this.game ? this.openPosts() : [], path: this.path, coins: this.coins };
   }
 }
 

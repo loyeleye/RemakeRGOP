@@ -3529,7 +3529,7 @@ export class World {
     if (!bd && this.borderFx) (this.borderFx.dispose(), (this.borderFx = null));
     if (bd) {
       if (!this.borderFx) (this.borderFx = new BorderFx(glowSprite)), this.scene.add(this.borderFx.all);
-      this.borderFx.step({ b: bd, half: { w: b.width / 2, h: b.height / 2 }, time, tick: st.snap.tick, t: st.t, fen: this.players.get(bd.fen)?.root ?? null });
+      this.borderFx.step({ b: bd, half: { w: b.width / 2, h: b.height / 2 }, time, tick: st.snap.tick, t: st.t, fen: this.players.get(bd.fen)?.root ?? null, eye: st.camAt });
     }
     if (!wy && !st.city && this.fistGlow) this.fistGlow.visible = false;
     if (wy && this.waysideFx) {

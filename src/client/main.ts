@@ -287,13 +287,49 @@ function run1Room() {
  * names it), ?p2=auto:1 lets the stand-in play him. Always recorded; ?rec=1 puts "Save recording" on screen.
  */
 let cameFromDay = false;
+/** The border run's coin count, top right under the pips: shown once one is found. */
+function borderCoin(n: number) {
+  let e = document.getElementById("border-coin");
+  if (!n) return void (e && (e.hidden = true));
+  if (!e) {
+    e = document.createElement("div");
+    e.id = "border-coin";
+    e.style.cssText = "position:fixed;right:10px;top:56px;z-index:40;padding:4px 10px;border-radius:12px;background:rgba(20,16,10,.72);border:1px solid #f3c86a;color:#ffe08a;font:600 14px system-ui,sans-serif;pointer-events:none";
+    document.body.append(e);
+  }
+  e.hidden = false;
+  e.textContent = `Coin found: ${n}`;
+}
+const BORDER_KEY = "lf-p2-border";
+/** What the page keeps of the border run: coin found (kept after a loss, it does not lie there again) and the posts he lit full (the walk afterwards lights those). */
+function borderKept(): { found: string[]; route: string[] } {
+  try {
+    const k = JSON.parse(localStorage.getItem(BORDER_KEY) ?? "{}") as Partial<{ found: string[]; route: string[] }>;
+    return { found: Array.isArray(k.found) ? k.found.map(String) : [], route: Array.isArray(k.route) ? k.route.map(String) : [] };
+  } catch {
+    return { found: [], route: [] };
+  }
+}
+function borderKeep(k: Partial<{ found: string[]; route: string[] }>) {
+  try {
+    localStorage.setItem(BORDER_KEY, JSON.stringify({ ...borderKept(), ...k }));
+  } catch {
+    /* no storage: nothing is kept */
+  }
+}
 function borderRoom(walk = false) {
-  const r = new BorderRoom();
+  const kept = borderKept();
+  const r = new BorderRoom(undefined, undefined, kept.found);
   r.walk = walk;
+  if (walk) r.route = kept.route;
   r.chain = chainAt >= 0 && chainBack === null;
   // Straight on from the day passing into dusk, where Outrider gave the ask at the gate: not said twice.
   r.asked = !walk && cameFromDay;
-  for (const [k, v] of applyP2("border", BORDER)) if (k === "auto") r.auto = v === "1";
+  for (const [k, v] of applyP2("border", BORDER)) {
+    if (k === "auto") r.auto = v === "1";
+    // The stand-in's way: straight, long, or a dead end's post first (A4, A4b, B5w, C8, D8).
+    if (k === "route" || k === "auto.route") r.debug(`route:${v}`);
+  }
   r.record();
   if (new URLSearchParams(location.search).get("rec") === "1") recButton(r, () => !!r.state.end?.done);
   (window as unknown as { lfBorderRoom: BorderRoom }).lfBorderRoom = r;
@@ -2095,6 +2131,7 @@ function renderHud() {
     $("score-1").hidden = !rv;
     // (The border road's walk has no lamp to fill and no warmth to lose: no pips.)
     const noPips = !!story.border?.walk;
+    borderCoin(story.border && !story.border.walk ? story.border.found.length : 0);
     renderRun2Pips(story.run2 ?? (!noPips && story.run1 ? { filled: story.run1.banks, of: story.run1.of, warm: -1 } : undefined), noPips ? undefined : story.run1);
     renderTrial(story.trial);
     // The free walk on the pond (and Part 2's camp): no score and no clock, just the place's name.
@@ -2872,6 +2909,14 @@ function chainWatch() {
     return;
   }
   // Part 2's border run: no results screen; once Fen has looked back up the lit road, on.
+  if (st.border && !st.border.walk) {
+    const b = st.border, kept = borderKept();
+    if (b.found.some((id) => !kept.found.includes(id))) borderKeep({ found: [...new Set([...kept.found, ...b.found])] });
+    if (b.end && !chainDone) {
+      const route = BORDER.posts.flatMap((P, i) => ((b.lamps[i]?.fed ?? 0) >= (b.lamps[i]?.of ?? 1) ? [P.id] : []));
+      if (route.join() !== kept.route.join()) borderKeep({ route });
+    }
+  }
   if (st.border?.end?.done) {
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 300);
     return;
