@@ -190,7 +190,7 @@ wins, then the story bible, and this file gets fixed.
 - Tall, upright Filipina woman, warm brown skin, long straight sun-turned red-orange hair. Long black hooded cloak
   with a dark metal clasp, olive tunic with a pale gold edge, crossed leather straps, dark gloves. She gloves her
   light; taking a glove off means she is about to use it.
-- Eyes: the approved sheet says amber; Ladi said "red hair and red eyes" on 28 Nov. [OPEN, one must change]
+- Eyes: amber [L, 5 Dec 11:22 AM: "Amber", asked whether amber as on her sheet or red as said on 28 Nov]. Settled.
 - Sitting: NOT a rule. Ladi, 1 Dec 11:57 AM, about run 6: "She's always standing. We don't have sitting model
   sprites. I guess we could create them but it wouldn't show up as a model much." That was a fact about the
   models then, and I wrongly wrote it here as a rule that she never sits (corrected 4 Dec, 7:05 AM, after Ladi

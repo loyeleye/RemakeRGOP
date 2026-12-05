@@ -1007,3 +1007,7 @@ Sent at 11:23 AM, each with Ladi's message attached:
   can look at him from a seat with her back to the fire.
 Open with Ladi: her eye colour (the sheet says amber; Ladi said "red hair and red eyes" on 28 Nov), which a
 close picture of her eyes needs.
+
+## 5 Dec 2026, 11:22 AM: Solenne's eyes are amber [L]
+Asked: "are Solenne's eyes amber, as on her sheet, or red, as you said on 28 Nov?" Ladi: "Amber". The bible's
+open item is closed; the cutscene thread told. One long-open question fewer.
