@@ -187,6 +187,9 @@ unknown entity. But not go much further than that." My reading [D]: he does not 
 down before besides Solenne. The offering is indiscriminate of age so I don't think it'd be a surprise for
 Rook or the audience if he says yes to the question whether children have fallen. He can say that some of
 those children are taken in by folks here and others don't have such a lucky fate."
+**Ladi, 10:25 PM, straight after [L]: "You can be gentle about this though".** Read as tone for the Fixer's
+answer: he says it kindly, and "others don't have such a lucky fate" is as hard as he puts it. No detail of
+what happens to those children.
 I had framed it as one girl, long ago, and built a worry on that. Wrong: the Offering takes any age, children
 have fallen before, and the Fixer says yes. Solenne's secret is not touched by a plain yes.
 What follows from it [D]:
