@@ -669,4 +669,6 @@ an unknown entity, and not much further. In the hub beats and the bible's world 
 the Offering is indiscriminate of age; the Fixer says yes, some are taken in by people here and others are not
 so lucky. My "a girl fell once" worry was wrong. In the bible's world facts. Raised: Rook's next question would
 be his own daughter, and the scene needs an answer to why he does not search the city.
+**10:25 PM, Ladi: "You can be gentle about this though"** [L]. Tone for the Fixer's answer about fallen children:
+kind, and no detail of the unlucky ones.
 
