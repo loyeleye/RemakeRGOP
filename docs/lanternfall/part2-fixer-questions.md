@@ -62,6 +62,10 @@ as his tell before Arc 4, so this would be a second, quieter one; I like it and 
 (b) "A lot of light" points at Solenne and the shard Rook carries; the line answers itself, but it is a seed
 for any later lift by her light. (c) With this, three of his first-visit answers land on bright lights being
 feared (the city, its people, the skiff); the two that are mine should be thinned.
+**(c) WITHDRAWN, 12:22 AM.** Ladi [L]: "Whats wrong with echoing that thought. Bright lights are to be feared".
+Nothing is wrong with it. The idea should meet the player on every row; the three answers show three
+consequences of one fear (where they build, how they act, why nobody flies). Only the same wording twice would
+be a fault, and there is none. All three stay as they are.
 Not yet done: blind read and bible check of the two [D] answers (lanternfall-lines steps); nothing sent to the
 build thread until Ladi answers the placement.
 

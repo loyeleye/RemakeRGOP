@@ -855,3 +855,8 @@ poke holes if you see them." Taken word for word; in the bible (the Fixer's real
 `part2-fixer-questions.md`. My answer at 12:20 AM: it holds; three holes (he knows what holds a skiff up; it
 points at Solenne's light; the echo across my own first-visit answers). Rook's line for the skiff is my draft.
 Still open: whether the first way-up line is always asked.
+
+## 5 Dec 2026, 12:21 AM: the echo is wanted [L]
+Ladi: "Whats wrong with echoing that thought. Bright lights are to be feared". My hole (c) on the skiff answer
+is withdrawn. Standing point for the low grounds: "Bright lights are to be feared" may and should recur across
+the Fixer's answers. LESSON: a repeated idea is not a repeated line; check the wording, not the thought.
