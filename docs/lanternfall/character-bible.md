@@ -294,6 +294,10 @@ hanging made a cold reader take her for a plant.
 **3. Voice and dialogue rules**
 - Sentences: complete, unhurried, slightly formal. Vocabulary: educated, courteous.
 - Tics: agrees with Solenne, then quietly does otherwise [L]. Uses Rook's name before anyone has told him it.
+- How he talks, from Ladi's own line for him (4 Dec): long spoken sentences joined with "so" and "and", plain
+  words, "apparently"; he tells what happened in order and stops; never a neat last line; kind about hard
+  things; "doesn't go into great detail about anything" [L]. His answers to Rook's questions at the hub are in
+  `part2-fixer-questions.md` [A, 4 Dec 11:31 PM]. After the first night he never offers work unasked [D].
 - Under stress: more courteous.
 - Never says: sarcasm, a sly aside, anything that winks; a refusal to Solenne's face.
 - Real lines: "Ah, so you made it out." [L, 4 Dec; replaces "You got out, then." of 24 Nov]. "Not quite. He was a
