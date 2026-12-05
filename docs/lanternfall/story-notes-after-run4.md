@@ -954,3 +954,17 @@ Ladi: "I want the thoughts voiced as well". My reading of the voicing request as
 withdrawn. Taste item 20 and Rook's sheet in the bible now say his thoughts are bubbles and voiced. Gameplay
 thread told, with Ladi's message attached. To watch in later checks: a thought now takes time to hear, so long
 thoughts over fast play may need a look.
+
+## 5 Dec 2026, 10:51 AM: humming is back; where Lumi hums in Part 1 is with Ladi
+Reported by the gameplay thread (not Ladi's words to me): Ladi picked "Hum in Part 1 and at the fire". Lumi's
+hum of the yard tune is made (`/mnt/project-files/gameplay/audio/part2/hum/lumi-hum-line.mp3`, 19.5 s, dry),
+and Fen's hum is wired at the second night's fire. So my 10:25 AM note "nobody in the scene hums" is out of
+date: Fen hums at the fire. Rook's thought there stays "That's the tune Lumi hums at home."
+Gameplay asked where in Part 1 Lumi hums. Checked: no ruling on the place. Rulings that bear on it (older
+folder, `interview-notes.md`, 29 Nov): "It's a common tune that he's surprised is known in this faraway place."
+[L]; the song is Lumi's, not Rosalind's [L, 2:57 AM], which withdrew "among her mother's things in the Part 1
+mornings"; "It's never named who taught it to her." [L].
+My recommendation [D], on a decision card to Ladi at 10:53 AM: the scene between runs 1 and 2, on Ladi's own
+picture ("After the eye and the title, the next picture is Lumi's unlit lantern on the kitchen table in
+morning light, where the eye was."); the hum runs under the picture until her first line; nothing refers to
+it; Rook does not hum along; once only. Other options on the card: at the falls on daylight walks; both.
