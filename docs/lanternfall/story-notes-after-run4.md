@@ -769,3 +769,15 @@ the player should see the shop shut in Part 2 and know to save; (3) prices again
 the gameplay thread's to set; (4) it ties multiplayer maps to playing the story, which is Ladi's design call.
 Asked the gameplay thread for its view.
 
+**11:52 PM, the gameplay thread's view on coin and the map shop [gameplay D].**
+1. A fixed supply works if prices are set against it: a player who did every optional buys most of the shop,
+   one who skipped them still buys one map. To stop anyone being locked out for good, one small capped
+   repeatable source: beating your own best on an optional run or in the arena pays a little.
+2. On screen: the count shows in the hub and the shop; a short "+N coin" note when the Fixer pays; not on the
+   run's top bar.
+3. Multiplayer: base shrines stay free, only themed maps are sold; only the host needs to own a map, a guest
+   is never stopped from joining; each map unlocks one way only (bought, or earned by score), or either
+   plainly; unlocks are saved in the browser, so a purchase lives on one device; coin is earned in play only
+   and never sold for money.
+4. The charts idea fits, and it would also show the shop shut in Part 2.
+Put to Ladi at 11:54 PM. Nothing ruled.
