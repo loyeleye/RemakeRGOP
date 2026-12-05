@@ -158,7 +158,14 @@ What each question runs into:
 How I would lay them out [D]: two new questions a visit, tied to what Rook has just seen, and unasked ones
 stay on the list. First visit: 1 and 3. Second: 5 (always asked), 6 and 4. Third: 2 (always asked).
 Nothing the plot needs sits behind a question the player may skip.
-Unknown: whether the build has a way to offer the player a list of questions. Asked the build thread.
+**The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
+buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
+or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows
+read best on a phone and six is the most, so two or three new ones a visit plus leftovers fits. The cheaper
+shape (tap him again for the next question in a fixed order) is nearly free but the player cannot choose or see
+what is left; the build thread would not pick it. The order question needs a rule the room can check, tied to a
+piece played, such as "after run 7's gate scene". Each answer wants one to three lines for a head bubble; long
+text goes in the dialog box at the bottom. Since Ladi writes the Fixer long, his answers belong in the box [D].
 This would also let the 13 optional lore lines on the day walk (Solenne's, all D, never judged) be thinned.
 
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
