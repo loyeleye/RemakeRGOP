@@ -40,7 +40,8 @@ asked of the cutscene thread; the others exist.
      is that they call it down "to kill it, for revenge", and that they are "fools, not traders". What the revenge
      is for is not ruled, so the line says only that they owe one. Changed again 4:57 AM: "we pay it in the back"
      could be heard as an offering.)
-   - Rook, thought: "I lit that fire for them."
+   - Rook, thought: "Wait, I lit that fire for them." [L added "Wait," on 5 Dec, 2:01 PM, so the take reads as a
+     puzzled double take and not a realisation; the rest is my draft, was "I lit that fire for them."]
 2. Picture yard-15: it comes over the wall. NEW strip B: Rook's face, eyes wide, mouth open, the fire's light
    shaking on it. He is the most frightened person in the yard.
    - The lamp hand: "That's an offspring, that is. They said big, they never said, look at the size of it."

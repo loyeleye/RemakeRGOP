@@ -44,6 +44,7 @@ wins, then the story bible, and this file gets fixed.
   "I want the thoughts voiced as well"; before that they were unvoiced].
   A voiced thought is said in his ordinary voice, never breathy, deep or suspenseful [L, 5 Dec, on "I lit that
   fire for them.": "it should just be puzzled, like what's going on"; "more high pitched"].
+  That thought is now "Wait, I lit that fire for them." [L added "Wait,", 5 Dec].
 - Vocabulary: a working man's words: tools, rope, distance, time.
 - Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
 - Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
