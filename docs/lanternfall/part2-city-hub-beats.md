@@ -209,12 +209,25 @@ left behind."
   no such child and says he would have. Wording not written.
 - New idea [L]: optional quests on the low grounds in which Rook looks for traces of Lumi, and what he finds
   is the lore of "the child Solenne left behind".
-- What the files hold about a child of hers [checked]: only the end credits (locked 22 Nov). Many years later
-  (about twelve, by Ladi's pick on 24 Nov) a hooded child of about 8 is rescued; Rook: "I'm a friend of your
-  mom... You can call me Uncle Rook." Nothing anywhere about a child she left behind before or during the
-  story. A child she left before Arc 1 would be older than 8 in the credits, so this is either a different
-  child, or the same one for a reason not yet written (holding sunlight stops ageing is canon), or "left
-  behind" means something else. Asked Ladi; not guessing.
+- **Ladi, 10:29 PM:** "No, this was an idea you mentioned earlier that Solenne left a child behind and when she
+  came back for her it was too late and that is why she has it out for the order."
+- **Found, and my "nothing anywhere" was wrong.** I had searched only for a child of her own. The idea is "the
+  one she left", in `/mnt/project-files/story/`:
+  - 20 Nov, locked for now (interview notes, LG Q4): she was a paid mercenary for the hidden bright, cared
+    about none of them except one (never said aloud), walked away when the order came, and came back too late;
+    that one went up the lift as tribute. She calls it a debt ("he owes me"); it is really guilt.
+  - 28 Nov 10:46 PM [D, mine]: her goal before Rook is that the order owes her for the one she left; she could
+    not pass its glow-sensing wards quietly until a man with no glow fell.
+  - 28 Nov 10:54 PM [A, "the history is good"]: she once forced her way in for the one she left; offspring came
+    to her light, a district burned, and that one went up the lift anyway. Seeds planned [D]: "One street" (the
+    old burned district) and the tribute ledger, where in Arc 2 Part 3 she finds the name.
+  - Ladi now calls that one "a child" and "her" [L, 10:29 PM]. Open, asked: a child in her care, as the notes
+    read, and not a daughter of her own (the end-credits child is her own and is a different matter).
+- **How the search for Lumi finds it [D].** A father asking after a lost girl is shown where lost children go:
+  some are taken in, and the bright ones go up the lift. Following a trace that could be Lumi, he finds a
+  child's story that is years old: a burned street, a child who went up the lift, somebody who came for her
+  too late. Nobody names Solenne. The player who reaches the ledger in Arc 2 puts the name to it. It also
+  points his hope where the story needs it, at the lift.
 - Guards that any version has to pass: no vulnerability for her until Arc 3 and nothing of her age or past
   in Part 2 [L]; "never shown left behind" is a rule for the friend in the flashback; nothing main-story sits
   only in an optional. So in Arc 1 the trail could find a child who is not Lumi and name nobody, with whose

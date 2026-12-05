@@ -494,6 +494,13 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   fills as the player gets things done [L, 7:17 PM]. "The den" is the crew's hideout, a different place.
 - **What Part 2 may say of where offspring come from [L, 4 Dec 10:21 PM].** The Fixer may say they are part of a
   greater, stronger thing, and describe that thing as an unknown entity, "but not go much further than that".
+- **The one Solenne left [20 Nov, locked for now; 28 Nov A; "a child", L 4 Dec 10:29 PM].** She was a paid
+  mercenary for the hidden bright and cared about one of them, a child. She walked away when the order came,
+  came back too late, and the child went up the lift as tribute. Once she forced her way in after her:
+  offspring came to her light, a district burned, and the child went up anyway. It is why "the order owes
+  her". Hidden until late Arc 2; nothing of it is said by her or about her by name before then. Source:
+  `/mnt/project-files/story/interview-notes.md` (LG Q4) and `story-spine.md` (28 Nov). Not carried into this
+  bible until now, which is why I failed to find it on 4 Dec.
 - **Others have fallen from the sky [L, 4 Dec 9:10 PM].** Several. Most do not survive the drop. The Offering is
   "indiscriminate of age", so children have fallen too, besides Solenne. Some of those children are taken in by
   people on the low grounds; "others don't have such a lucky fate" [L, 10:25 PM]. The Fixer says so when asked.
