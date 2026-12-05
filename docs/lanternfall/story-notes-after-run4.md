@@ -1060,6 +1060,6 @@ realisation yet. He should be a bit confused by the current sequence of events. 
 think." Agreed: he asks "One of what?" a line before, so my direction got ahead of what he knows. In
 `voice-direction-runs2-4.md`: "I lit that fire for them." is now confused and uneasy (he thought it was to
 keep them warm); "One of what?" is a plain guarded question; the moment it reaches him is "Get the kid away
-from it!". Told gameplay and Ladi at 11:31 AM. Flagged: the words of the thought lean toward guilt; if the
+from it!". Told gameplay and Ladi at 11:30 AM. Flagged: the words of the thought lean toward guilt; if the
 take still sounds guilty, reword the line. LESSON: check what the character knows at that second before
 naming the feeling.
