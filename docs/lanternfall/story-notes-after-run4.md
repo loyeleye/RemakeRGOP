@@ -718,3 +718,8 @@ freckles like Fen's, grey shawl, olive blouse, patched brown skirt, carries no l
 thread. Also already rigged: the porter, his son, Zohra, the niece and city folk. Hob has only a face. Only
 Solenne and Fen have seated clips, so the upstairs lounge would need seated poses for the others. I had told
 Ladi and two threads she had no look; corrected with Ladi.
+**11:41 PM, Ladi** [L]: the Fixer's introduction, word for word (in the hub beats), and at the hub he rewards
+Rook with gold for his part in the job. Asked for holes and whether it sounds like him. My answer: it does;
+split the line at its own break around Rook's "You paid her for Fen?" so "Let's not talk out here" follows the
+long answer; the reward moves "first coin since the drop" to the first night, before her hand goes out.
+

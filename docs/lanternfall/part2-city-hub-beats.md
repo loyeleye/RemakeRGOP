@@ -284,6 +284,33 @@ Rook answers with his question, not with his own name, so when the Fixer says "R
 player can be sure nobody told him. He gives the title only; "Tobias" is held for Arc 4 [bible].
 Wording offered, not agreed [D]: "I should say, people around here just call me the Fixer."
 
+**The Fixer introduces himself (Ladi, 4 Dec 11:41 PM) [L, word for word; not to be rephrased]:**
+> He can say:  "Ah, I must thank you for your help on this job. Usually jobs that far out, the children we
+> search for don't make it back...
+> ...I should say, people around here call me the Fixer. It's a pleasure to make your acquaintance. Let's not
+> talk out here though. Follow me."
+> When he gets to the hub, he will reward Rook with gold for his participation in the job. Poke holes in this.
+> How does this sound for his voice?
+
+My answer (11:45 PM) [D]:
+- Voice: it sounds like him. The courtesies are formal ("I must thank you", "a pleasure to make your
+  acquaintance") and the telling is loose and spoken ("Usually jobs that far out, the children we search for
+  don't make it back..."), which is the same man as the long answer about Fen.
+- Hole 1, the order. "Let's not talk out here though" cannot come before his long answer to "You paid her for
+  Fen?", which is given out here. Suggested: use the break Ladi wrote into the line. First half (the thanks,
+  "this job") -> Rook: "You paid her for Fen?" (now prompted by the word "job") -> "Not quite..." -> second
+  half ("...I should say, people around here call me the Fixer..." to "Follow me."). His tag changes from "???"
+  at "call me the Fixer".
+- Not a hole, a gain: he says it is a pleasure to meet Rook and never asks his name, and "Follow me" gives
+  Rook no room to offer it. So on the second night "Rook" comes from nowhere, cleanly.
+- Hole 2, the reward. It becomes Rook's first coin since the drop, a beat I had after run 7; it moves here.
+  It should happen before she holds out her hand, so the order at the hub is: he pays Rook, she asks for her
+  light, he asks for one more night, she leaves, he offers the job. Being paid in front of her makes Rook a
+  hired man in her sight. Open: whether coin buys anything in the game; if not, it is a gesture only, which
+  the story can live with. "Gold" or "coin": the scene has "a bag of coins" for her.
+- "The children we search for" tells the player this is regular work for the two of them, and "don't make it
+  back" sits well beside what the Fixer later says of fallen children.
+
 ## VERSION 2: she leaves after the first night (Ladi's idea, 4 Dec 8:23 AM; my patches are D; not yet agreed)
 Ladi: "She doesn't have to stay every night. I'd give her something else to do - whether it's at the hub or
 elsewhere. She can find Rook anytime she wants so waiting for him to give back her light is not something she
