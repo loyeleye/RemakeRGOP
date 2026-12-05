@@ -632,7 +632,7 @@ export const VOICE_LINES: Record<string, string> = {
   "The gate one|It's her. She's found us, she's, go, go!": "voice/p2/part2b.mp3#t=20.80,24.62",
   "The lamp hand|It's her. It's her, she's come, she's...": "voice/p2/part2b.mp3#t=25.52,29.64",
   "Rook|One of what?": "voice/p2/part2b.mp3#t=30.54,31.34",
-  "Rook|I lit that fire for them.": "voice/p2/2/rook-lit-fire-them.mp3",
+  "Rook|Wait, I lit that fire for them.": "voice/p2/2/rook-lit-fire-them.mp3",
   "The lamp hand|That's an offspring, that is. They said big, they never said, look at the size of it.": "voice/p2/2/the-lamp-hand-thats-an-offspring-they.mp3",
   "Rook|Get the kid away from it!": "voice/p2/2/rook-get-kid-away-from.mp3",
   "Rook|It has not seen me yet.": "voice/p2/part2b.mp3#t=43.15,44.51",

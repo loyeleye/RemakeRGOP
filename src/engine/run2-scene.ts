@@ -176,7 +176,7 @@ export const RUN2_YARD = {
       { who: "Outrider", text: "Who lights a fire that size to keep warm, friend? You light it to bring one of them down." },
       { who: "Rook", text: "One of what?" },
       { who: "Outrider", text: "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our hooks in its back while it feeds." },
-      { who: "Rook", text: "I lit that fire for them.", thought: true },
+      { who: "Rook", text: "Wait, I lit that fire for them.", thought: true },
     ],
     /** After yard 15, as it lands. */
     seen: [
