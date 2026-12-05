@@ -359,8 +359,8 @@ export const OFFSPRING = {
    * 4:32 PM: "Let's set it to 3 seconds"). `hurt`: ticks of the crawl after the wound shuts.
    */
   dark: { on: 1, rook: 1, shard: 4, brazier: 0.5, perBanked: 0.3, wisp: 0.8, her: 1, perHer: 0.25, fen: 1.5, ateTicks: 2, glow: 5, hurt: 3 },
-  /** Her three lines after a save (approved wording, Ladi 27 Nov 12:48 PM; no voice take yet). One at random. */
-  saved: ["I can't do that twice, Salvage.", "Next time it has you, I keep what's left for the boy.", "That cost more than you're worth. Stay behind it."],
+  /** Her three lines after a save (approved wording, Ladi 27 Nov 12:48 PM). One at random. The second is Ladi's own (5 Dec 10:18 AM), in place of "Next time it has you, I keep what's left for the boy."; it has no voice take yet. */
+  saved: ["I can't do that twice, Salvage.", "I saved you once. There won't be a next time.", "That cost more than you're worth. Stay behind it."],
   /** Text on the short card. Placeholder wording, not story lines. */
   /** The kill (Ladi, 27 Nov 6:27 PM: "a dramatic kill scene where the light dissipates it"): play holds this many ticks while its light tears out of it and it comes apart, then the card. The gameplay thread's pick. */
   death: { ticks: 6 },
