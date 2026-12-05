@@ -803,3 +803,17 @@ quest pays into the player's total once, the first time it is ever finished, how
 In a later playthrough the Fixer still hands Rook coin in the scene, because the story needs it; the total
 simply does not rise again. Gameplay's capped "beat your own best" source is the only repeatable one. Told
 gameplay, as a note to keep.
+
+## 5 Dec, 12:01 AM: the homecoming stills are drawn; my check [D]
+Cutscene thread: five stills in `/mnt/project-files/sogni/lanternfall/production/story/part2/arrival-home/`
+(homecoming-1-hug, -2-rook-face, -3-rook-fist-maybe, -4-fen-points, -5-mother-looks), 0 Spark, shown to Ladi on
+its stills site. Not judged by Ladi that I know of.
+What I saw: the feeling is right in all five. The hug: she kneels at her door under a wreck's underside, eyes
+shut, Fen hooded against her. Rook's face: held in, eyes on them. Fen points with his mother's hand on the
+stain; Rook stands caught, staff in his right hand. The mother in her doorway facing the three, seen from
+behind them: Solenne hooded, the Fixer with his right hand behind his back.
+Continuity points sent to the cutscene thread: (1) in the fist strip the ring hangs at his right hip and the
+fist is not at it; the bible has the hook at his left hip and Ladi's words were "where the lantern used to
+be"; (2) the blood is on his cloak's shoulder in the hug and on his shirt front when he points; (3) Rook's
+shirt is dark in one still and white in another, and the forehead scratch is missing from the face; (4) in the
+last still the staff may be in his left hand; (5) Fen reads nearer 8 or 9 than 13.
