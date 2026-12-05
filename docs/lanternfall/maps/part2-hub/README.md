@@ -14,3 +14,5 @@ place the hub". "The dark field" is a working name.
   cold posts as scenery. No water.
 
 `python3 build/hub.py` writes both boards and both pictures, and checks that every spot can be reached.
+
+**Approved:** Ladi, 4 Dec 9:02 PM PT, "Looks good", on the hub plan with the lounge (hub-plan-5, and plan-6 with her chair for visit 3) and the dark field plan.
