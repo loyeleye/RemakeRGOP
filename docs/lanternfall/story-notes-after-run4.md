@@ -887,3 +887,36 @@ Preview version 252: on the first night Rook asks the way-up line the first time
 gets the draft answer; the list then opens with "Is there another way besides the lift? Is this the only one?"
 at the top. Words unchanged. One flag on the row (`opens: true` in `src/engine/hub.ts`) makes it an ordinary
 row again if Ladi meant otherwise.
+
+## 5 Dec 2026, 10:09 to 10:24 AM: Ladi's play notes from the build thread
+(Ladi's words, copied to me by the build thread; all [L].)
+- 10:09 AM: "Transition between the lamp lighting run with Fen and the camp fire is too abrupt. No mention of
+  what we just did and no transition to the next day either." My drafts for the run's end, the time card and
+  the thought are in `part2-day-passage-draft.md` (section "ADDED 5 Dec"), sent to Ladi and build at 10:24 AM.
+  The fire is the next night.
+- 10:10 AM: "The \"Humming\" part -- they aren't humming actually so this needs some change". The thought is
+  now "That's the tune Lumi hums at home." (build's wording); no humming in any summary.
+- 10:18 AM: "Instead of Solenne saying \"Next time it has you, I keep what's left for the boy.\" Let's change
+  that to \"I saved you once. There won't be a next time.\" What do you think?" In the build and in
+  `part2-demo-voice-list.md`; needs a new voice take when Ladi says so. My view: better; it is plainer and
+  harder, and it makes "I came back for my light. You were next to it." (Part 3) land as her keeping her word
+  in her own eyes. One check asked of the build thread: if she can save him twice in one fight the line
+  becomes false, and she never lies.
+- 10:23 AM: "I didn't like her and him bringing up the boy so often. We have a lot of lines that say \"the
+  boy\"." Pass below.
+
+## 5 Dec 2026, 10:30 AM: the pass on "the boy" [D proposals, sent to Ladi]
+On screen in the build, apart from his name tag before camp 2, eight lines said it (one is already gone):
+| # | Who | Line | Who wrote it | My proposal |
+|---|---|---|---|---|
+| 0 | Solenne | "Next time it has you, I keep what's left for the boy." | A | Gone: Ladi's new line |
+| 1 | Outrider, the gate | "... The boy sparks them, you feed them ..." | D | "Our lad sparks them, you feed them ..." (bible: the crew say "our lad") |
+| 2 | Rook, thought, first night | "Five of them, and the boy makes six." | L pick, 27 Nov | Keep: the first mention, and Ladi's pick |
+| 3 | Rook, shouted as it lands | "Get the boy away from it!" | D | "Get that child away from it!" |
+| 4 | Rook, thought before run 3 | "It still has not looked at me. The boy is behind her." | A, Ladi's pick 3 Dec | Keep: it is why he steps in |
+| 5 | Solenne, the road | "The boy goes home to the city." | A | Keep: her one statement of the job |
+| 6 | Solenne, the rise | "It is a day and a half at the boy's pace." | D | "It is a day and a half at this pace." |
+| 7 | Rook, thought, the hook | "The hood on that hook is too small for the boy." | D | "That is a small child's hood." (the old line also measured by a child who is standing there, taste item 27) |
+Result if agreed: eight down to three, each of the three doing a job. Nothing changes in the build until Ladi
+agrees. LESSON: before camp 2 he has no name, so every draft reached for "the boy"; count a label across the
+whole part, not scene by scene.

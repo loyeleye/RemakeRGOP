@@ -199,7 +199,7 @@ The wordings above were ranked with the old clause in them; the change is one of
 | Its eye on him | Solenne | "Its eye is on you. Move, or cover the shard." | FINAL | Sharp |
 | It leaps onto her | Solenne | "Show it the shard, or strike its back while it has me." | DRAFT | Strained, holding it off, still an order |
 | Her light runs out | Solenne | no line | DRAFT | |
-| After she saves him, one at random | Solenne | "I can't do that twice, Salvage." / "Next time it has you, I keep what's left for the boy." / "That cost more than you're worth. Stay behind it." | FINAL | Winded, cold |
+| After she saves him, one at random | Solenne | "I can't do that twice, Salvage." / "I saved you once. There won't be a next time." [L, 5 Dec 10:18 AM, Ladi's own wording in the build thread; replaces "Next time it has you, I keep what's left for the boy."; needs a new voice take when Ladi says so] / "That cost more than you're worth. Stay behind it." | FINAL as wording | Winded, cold |
 
 ## 12. After run 4: the collar and the fist
 | Scene | Speaker | Line | Status | Delivery |

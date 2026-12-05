@@ -38,3 +38,41 @@ camp's border is lit [L, 28 Nov] by watching it being lit.
 ## Holes
 - Does the boy need waking on screen? I'd skip it: he is simply at the gate when the ask ends.
 - The crew say nothing all day. If that reads dead in play, one unvoiced bark from the cook is the place to add it.
+
+## ADDED 5 Dec 2026, 10:25 AM: the lamp run's end and the passage to the second night [D]
+**Ladi, build thread, 10:09 AM [L]:** "Transition between the lamp lighting run with Fen and the camp fire is too
+abrupt. No mention of what we just did and no transition to the next day either." And 10:10 AM [L]: "The
+\"Humming\" part -- they aren't humming actually so this needs some change".
+**Timeline [L by that note, with Outrider's "by morning"]:** the lamp run takes the night; the fire with the
+tune ("night 2") is the NEXT night.
+
+What the player sees first: the last post takes; behind them the road is a line of lit posts back to the camp
+gate; the boy turns and looks up it. Then [all D, sent to Ladi and the build thread 10:24 AM, not judged]:
+- The boy: "That's all of them, even the small one, look, it's still going, you can see the whole way back to
+  the gate from here."
+- Rook: "That small one took more feeding than any of them, and it's the steadiest one on the road."
+- Outrider, coming down the lit road behind them: "Is that the whole road lit, and before morning? It is,
+  friend, I walked it behind you to be sure. Get some sleep, the pair of you, and tomorrow night you'll sit
+  nearest the fire."
+- Black. The words "The next night." The fire's sound comes up under it. Then the fire and the tune.
+- Rook's thought over yard 9: "That's the tune Lumi hums at home." (the build thread's wording, close to Ladi's
+  ruling of 29 Nov: "a common one that Lumi hums at home"; replaces my "Lumi hums that one."). Nobody in the
+  scene hums: the crew play. "The boy hums along" is out of every summary.
+
+Why these words: the build thread's placeholders were three short flat sentences for Outrider (taste item 28)
+and a two-sentence card in a narrator's voice (taste item 20, "No narrator."). The card keeps only the time.
+
+**Checks (lanternfall-lines steps), one cold read and one bible check, file `workflow/lamp-run-end-blind.md`.**
+First wording read: Rook: "You lit every one, and they held. That's good work."; Outrider: "...I walked it to
+be sure. Go and sleep, the pair of you..."; thought with a second sentence, "How do they know it down here?".
+- Cold reader: the boy's line strongest; Rook's weakest ("what a foreman says to a hired hand", it ignores the
+  small flame the boy is showing him); "I walked it" contradicts him arriving; without "The next night." the
+  fire reads as the same evening; the thought's second sentence is "the hook line", the face can carry it.
+- Bible check: nothing broken. Strains: Rook's line could be Outrider's and repeats the boy; "Go and ..." is
+  the shape of Hesta's "Go and earn your keep."; the thought's question ends on a turn where his sheet says
+  "on the fact", and with a picture of his face taste item 19 says no line; it also ties Lumi to the people
+  below, close to the twist rule (no hint in Part 2 that she is alive).
+- Changed after the reads: Rook now answers the small flame; Outrider "walked it behind you" and "Get some
+  sleep"; the thought is one sentence. Not re-read (one round; the changes are the readers' own).
+Open for Ladi: the three lines; the three-word card; whether the one-sentence thought shows enough surprise
+(Ladi's ruling: "Rook is surprised it is known this far away").
