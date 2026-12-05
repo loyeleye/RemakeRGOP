@@ -744,6 +744,10 @@ describe("the camps on the map after runs 5 and 6", () => {
     expect(said.some((l) => /No light goes out alone/.test(l.text))).toBe(false);
     expect(said.some((l) => /Solenne|Fen\b/.test(l.text))).toBe(false);
     expect(names.every((n) => n === "")).toBe(true);
+    // All three end on the camp's seats (her seat off the line behind her, so her glance at him is over a shoulder).
+    const g = (r as unknown as { game: { board: { center: { x: number; y: number } }; players: { pos: { x: number; y: number } }[] } }).game, c = g.board.center;
+    const at = g.players.map((p) => [p.pos.x - c.x, p.pos.y - c.y]);
+    for (const k of ["rook", "her", "fen"] as const) expect(at).toContainEqual([Math.round(CAMPS.seats[k][0]), Math.round(CAMPS.seats[k][1])]);
   });
 
   it("camp 2: Fen says the creed wrong, Rook thinks of Lumi, Fen gives his own name and then hers, in that order", () => {

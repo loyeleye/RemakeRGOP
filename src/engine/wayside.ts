@@ -368,9 +368,17 @@ export const CAMPS = {
   /** A voiced line's breath after its clip (s). */
   afterClip: 0.5,
   /** The most ticks to wait for Rook to reach his place by the fire before it starts anyway. */
-  gather: 14,
+  gather: 16,
   /** How far off (tiles) "away" is, for a head turned from the fire. */
   away: 8,
+  /**
+   * Where the three sit for a camp, from the brazier (x east, y south), and which way her back-to-the-fire watch faces
+   * (the maps thread's wayside-fire.json camp1, 5 Dec, the story thread's yes; Ladi has not ruled): Rook is no longer
+   * straight behind her, so her glance at him is a turn over her right shoulder. Camp 2 uses the same seats (the story
+   * thread: her one step nearer the fire is measured from a seat like this one).
+   */
+  seats: { rook: [-2.6, 1.2], her: [2.2, 2.8], fen: [0.4, -2.4] } as Record<"rook" | "her" | "fen", readonly [number, number]>,
+  herAway: [0.34, 0.94] as const,
   camp1: [
     { look: [{ who: "her", at: "away" }, { who: "fen", at: "fire" }, { who: "rook", at: "fire" }], wait: 1.2 },
     { say: { who: "Rook", text: "The sun gave light, and light is owed." }, look: [{ who: "fen", at: "rook" }] },

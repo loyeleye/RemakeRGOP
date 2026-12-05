@@ -1543,11 +1543,12 @@ export class WaysideRoom {
     const ids = { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID };
     if (!this.camp) {
       this.camp = { i: -1, until: -1, from: g.tick, looks: new Map(), fen: false, her: false };
-      g.command(ROOK_ID, { action: { kind: "walk", to: pt(c.x + Math.round(R.rook[0]), c.y + Math.round(R.rook[1])) } });
+      // Everyone to their seat by the fire (CAMPS.seats).
+      for (const k of ["rook", "her", "fen"] as const) g.command(ids[k], { action: { kind: "walk", to: pt(c.x + Math.round(CAMPS.seats[k][0]), c.y + Math.round(CAMPS.seats[k][1])) } });
     }
-    const C = this.camp, rook = this.rook();
+    const C = this.camp;
     if (C.i < 0) {
-      if (rook.action.kind === "walk" && g.tick - C.from < CAMPS.gather) return false;
+      if ([ROOK_ID, SOLENNE_ID, FEN_ID].some((id) => this.player(id).action.kind === "walk") && g.tick - C.from < CAMPS.gather) return false;
       (C.i = 0), (C.until = g.tick);
     }
     if (g.tick < C.until) return false;
@@ -1580,6 +1581,7 @@ export class WaysideRoom {
     const c = this.game.board.center, at = (id: number) => this.player(id).pos;
     return [...this.camp.looks].map(([id, to]) => {
       if (to === "fire") return { id, x: c.x, y: c.y };
+      if (to === "away" && id === SOLENNE_ID) return { id, x: at(id).x + CAMPS.herAway[0] * CAMPS.away, y: at(id).y + CAMPS.herAway[1] * CAMPS.away };
       if (to === "away") return { id, x: at(id).x + (at(id).x - c.x) * CAMPS.away, y: at(id).y + (at(id).y - c.y) * CAMPS.away };
       const q = at(to === "rook" ? ROOK_ID : to === "her" ? SOLENNE_ID : FEN_ID);
       return { id, x: q.x, y: q.y };
