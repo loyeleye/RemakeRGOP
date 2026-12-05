@@ -788,3 +788,18 @@ lists carry every line of `part2-fixer-questions.md`, unmarked, in the bottom bo
 lounge and the arena, so nobody but the Fixer is in the room on visits 2 and 3. Nothing voiced. The build
 thread took my sentence about Solenne looking at the lantern out of the run 8 card. Asked whether the run 7
 card's "coin into his palm" should change: told them the pay stays and only any "first" wording goes.
+**11:56 PM, Ladi on coin [L]:** "Multiplayer map unlocks are already tied to playing the story - that was a
+decision we made earlier, with the Fixer's yard for example. It could be cosmetics also if we want to make it
+distinct. At this point though we don't need to build that economy yet since I'm more focused on finishing the
+story. We just need to keep in mind that these quests and optional quests will lead to real rewards that the
+player can use outside of the story mode. The one thing to keep in mind though is there could be several
+instances of story mode played and if the person just starts new story mode instances and stops at Act 2 for
+example they would accumulate a lot of coin. So the coin maybe needs to be a one time unlock across all story
+mode saves?"
+So: the economy is NOT to be built now. What stands for the story: the Fixer's jobs and the optional quests pay
+coin, and that coin will buy real things outside story mode (maps, perhaps cosmetics). The four decisions I
+put to Ladi at 11:53 PM are parked with it. My answer on the last point [D]: yes. Each job and each optional
+quest pays into the player's total once, the first time it is ever finished, however many saves are played.
+In a later playthrough the Fixer still hands Rook coin in the scene, because the story needs it; the total
+simply does not rise again. Gameplay's capped "beat your own best" source is the only repeatable one. Told
+gameplay, as a note to keep.
