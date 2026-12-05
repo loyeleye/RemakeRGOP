@@ -1084,3 +1084,10 @@ run 3 and her first words to him are at the shard throw; if they do, run 3's sav
   so a catch in run 3 would have her speak to him before the shard throw, against Ladi's ruling. Asked the
   build thread at 11:35 AM to make run 3's save silent (it restores the ruling), and to hold the save list
   until Ladi picks; offered "only Ladi's line in run 4" as a safe interim.
+
+## 5 Dec 2026, 11:36 AM: Ladi's go for the Gemini takes, and Solenne's fight lines to be voiced [L]
+Ladi (gameplay thread): "Go ahead with the gemini lines. We also need to voice Solenne's lines during the
+fight. Can you ask the story thread." Gameplay is rendering from `voice-direction-runs2-4.md`. I re-read
+every Solenne row and took out what could still be played as effort ("one breath", "urgent", "pressed",
+"cost her nothing that shows"), and added a short section, "Reading Solenne's fight rows". The two HOLD save
+lines stay out until Ladi picks.
