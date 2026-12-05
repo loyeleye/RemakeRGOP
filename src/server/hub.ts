@@ -271,7 +271,7 @@ export class HubRoom {
     const rook = this.player(ROOK_ID), near = cheb(rook.pos, this.player(FIXER_ID).pos);
     if (near > HUB.reach) this.dismissed = false;
     if (rook.action.kind === "walk") return;
-    if (near > (this.going ? HUB.reach : 1) || this.dismissed) return;
+    if (near > HUB.reach || this.dismissed) return;
     this.going = false;
     this.facing.set(ROOK_ID, FIXER_ID);
     const opener = HUB_OPENER[this.visit];
