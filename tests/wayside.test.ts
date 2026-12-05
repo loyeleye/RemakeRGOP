@@ -734,11 +734,13 @@ describe("the camps on the map after runs 5 and 6", () => {
     return { r, said, names };
   };
 
-  it("camp 1: Rook says three lines of the creed and leaves the fourth unsaid; nobody is named", () => {
+  it("camp 1: Rook says two lines of the creed, breaks off the third before its last word and leaves the fourth unsaid; she says nothing; nobody is named", () => {
     const { r, said, names } = camp(5, 1);
     expect(r.state.end?.done).toBe(true);
     const rook = said.filter((l) => l.who === "Rook").map((l) => l.text);
-    expect(rook).toEqual(["The sun gave light, and light is owed.", "The bright were born to carry it. The rest were born to carry them.", "What the dark asks for, we give with open hands."]);
+    expect(rook).toEqual(["The sun gave light, and light is owed.", "The bright were born to carry it. The rest were born to carry them.", "What the dark asks for, we give with open..."]);
+    // She answers with nothing: "...".
+    expect(said.filter((l) => l.who === "Solenne").map((l) => l.text)).toEqual(["..."]);
     expect(said.some((l) => /No light goes out alone/.test(l.text))).toBe(false);
     expect(said.some((l) => /Solenne|Fen\b/.test(l.text))).toBe(false);
     expect(names.every((n) => n === "")).toBe(true);

@@ -353,8 +353,8 @@ export interface CampStep {
 /**
  * The camps (the story thread's docs/lanternfall/part2-after-run4-beats.md, sections 2 and 3), on the run's own board
  * once the fire is lit: nobody is voiced, the lines are captions over the map. `on` 0: the words cards alone, as before.
- * Camp 1 [approved, "Your plan works"]: over the food Rook says the creed's first three lines alone and leaves the
- * fourth unsaid; she turns and looks at the fire for the first time; the boy looks from one to the other.
+ * Camp 1 [approved, "Your plan works"]: over the food Rook says the creed's first two lines and breaks off the third
+ * before its last word (Ladi, 5 Dec), the fourth unsaid; she glances at him, "...", and turns to the fire for the first time; the boy looks from one to the other.
  * Camp 2 [approved, "The draft looks alright"]: the boy tries the creed, stops where Rook stopped; Rook's thought; the
  * boy's name; her one step nearer the fire. Then her name [Ladi: camp 2 "makes sense"; wording and staging the story
  * thread's draft, 2 Dec, so marked]: "Rook."; the boy looks at her; "That's Solenne."; she does not move, turn or answer.
@@ -375,8 +375,11 @@ export const CAMPS = {
     { look: [{ who: "her", at: "away" }, { who: "fen", at: "fire" }, { who: "rook", at: "fire" }], wait: 1.2 },
     { say: { who: "Rook", text: "The sun gave light, and light is owed." }, look: [{ who: "fen", at: "rook" }] },
     { say: { who: "Rook", text: "The bright were born to carry it. The rest were born to carry them." } },
-    { say: { who: "Rook", text: "What the dark asks for, we give with open hands." }, wait: 1.6 },
-    // The fourth line is not said. She turns to the fire; the boy looks from one to the other.
+    // Ladi (5 Dec, 11:15 AM): he cuts himself off before "hands": he hears what the dark asked for was Lumi, his first push back against the creed.
+    // The cut line has no voice take yet (the full line's clip would say "hands").
+    { say: { who: "Rook", text: "What the dark asks for, we give with open..." }, wait: 1.6 },
+    // She glances at him and says nothing (Ladi's "..."), then turns to the fire; the boy looks from one to the other. The fourth line is not said.
+    { say: { who: "Solenne", text: "..." }, look: [{ who: "her", at: "rook" }], wait: 1 },
     { look: [{ who: "her", at: "fire" }], wait: 1.2 },
     { look: [{ who: "fen", at: "her" }], wait: 1.2 },
     { look: [{ who: "fen", at: "rook" }], wait: 1.2 },

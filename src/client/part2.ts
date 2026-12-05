@@ -252,8 +252,9 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-34-v1", hold: 2.5, far: true },
       { slot: "part2-yard-35-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.move }] },
       // The fist: no line (Ladi), in silence: the air cuts here.
-      { slot: "part2-yard-36-v1", hold: 2, hush: true },
-      { slot: "part2-yard-37-v1", hold: 2 },
+      // 36 and 37 v2 (the cutscene thread, 5 Dec): the iron ring on his belt; swapped in at Ladi's word ("Yes swap the new iron ring pics in").
+      { slot: "part2-yard-36-v2", hold: 2, hush: true },
+      { slot: "part2-yard-37-v2", hold: 2 },
       { slot: "part2-yard-38-v1", hold: 2 },
       { slot: "part2-yard-39-v1", hold: 3 },
     ],
