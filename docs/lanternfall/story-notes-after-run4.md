@@ -657,4 +657,7 @@ player ask the Fixer questions, and he answers with lore. Six questions, quoted 
 (bible, world facts). My answer (9:13 PM): yes; what each question runs into; a layout of two per visit; four
 things only Ladi can rule (fallen islands said aloud, the Sun Eater named, what the Fixer says of her, and
 whether Rook asks about a child). Build asked whether a question list can be offered.
+**10:19 PM, Ladi: "I think Solenne should be available to ask on the first day"** [L]. Recorded in the hub
+beats. My answer: agreed; I would split the question, "who is she" on the first night and "where is she now" as
+the one Rook always asks on the third.
 

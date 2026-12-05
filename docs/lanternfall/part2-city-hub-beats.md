@@ -158,6 +158,14 @@ What each question runs into:
 How I would lay them out [D]: two new questions a visit, tied to what Rook has just seen, and unasked ones
 stay on the list. First visit: 1 and 3. Second: 5 (always asked), 6 and 4. Third: 2 (always asked).
 Nothing the plot needs sits behind a question the player may skip.
+**Ladi, 10:19 PM [L]: "I think Solenne should be available to ask on the first day".** So question 2 is on
+the list from the first visit, not held for the third. I agree: she has just taken coin for a child and walked
+out, which is when Rook would ask. What it does to my layout [D]: Ladi's question 2 has two halves. "Who is
+she?" is the first-night question. "Where is she now?" only has weight once she has stayed away, so on the
+third visit Rook asks that half whether or not the player asked the first ("She said later. It has been two
+nights." in sense, not wording). That keeps the third visit from being the gate asked again. Put to Ladi.
+Layout now: first visit 1, 2 (who she is), 3. Second: 5 (always), 6, 4. Third: where she is (always).
+
 **The build thread's answer (9:12 PM):** partly there already. The camp walk shows a short question with
 buttons and a "not now". New and small: a list of questions, each playing the Fixer's reply, asked ones greyed
 or dropped, new ones by visit, and a last choice that starts the job. Cheap to moderate, about a day. Four rows
