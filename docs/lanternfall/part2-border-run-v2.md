@@ -116,3 +116,60 @@ Stand-in with its branch dial, 40 seeds, every 1st and 3rd tick (bots/zz-border.
 - West's extra nightshades changed nothing for this bot, so its danger can't be shown by bots; it is left to play.
 - Asked for: east.far 8, and chance lights kept off both branch streets while the fork is open (no accidental pick).
   The build's other readings are right.
+
+## v4: the fork becomes a small maze (Ladi, 5 Dec 1:50 AM) [L where marked, the rest D]
+Ladi: "make the border road fork more of a puzzle / miniature maze ... some routes that lead to dead ends. An
+experienced player will know the ~8 lamp route that takes you straight to the end but the inexperienced player might
+need to explore the 6-8 total routes that lead to dead ends or spare coin on the floor (useful for multiplayer unlocks
+later in the game)". And: "you can already lose the run if you are overrun by nightshades. I am not going to change
+that. But I won't incur extra penalties like a time penalty since this run has no time limit".
+
+Ruled [L]: 6 to 8 routes; the straight route about 8 lamps; dead ends, some with spare coin; a dead end costs only the
+time spent in the dark with the nightshades; being overrun loses the run as now (the road again from the camp gate);
+no time limit and no other penalty.
+
+### The layout (for the maps thread to draw) [D]
+Posts 6 to 7 tiles apart along streets, so a full lamp (7.5) reaches the next; streets about 5 wide between blocks of
+fallen building thick enough that a dead end's blockage is seen only once its last lamp is full. The road still runs
+from the camp gate to the yard's apron; it winds (and may widen the board) to fit 8 lamps.
+
+```
+L1 - L2 (fork A, the fallen building's nose, as now)
+      |- A3 (the arcade) - A4 dead end, coin        } two dead ends
+      |                 \ A4b dead end              }
+      '- S3 (the old street) - S4 (fork B, a small square)
+            |- B5w (west lane) dead end at a dry well
+            |- B5e (east alley) - B6e --.           the long way: rejoins at S6 (9 lamps)
+            '- S5 --------------------- S6 (fork C)
+                  |- C7 - C8 dead end, coin (a drop to the low ground)
+                  '- S7 (fork D) - L8 the yard's apron (the end)
+                        '- D8 dead end, one lamp short of the yard, in sight of its glow
+```
+Seven routes: the straight one (L1 L2 S3 S4 S5 S6 S7 L8, 8 lamps), the long way through the east alley (9 lamps), and
+five dead ends (A4 and C8 with coin, A4b, B5w, D8). 17 posts in all.
+
+### The rules [D]
+- **Any open way.** A post is open when the lamp before it is full and it isn't lit. Rook picks any open post the way
+  v3 picks a branch: walking 3 tiles down its street, or leaving a light on its rim. Fen walks there on lit ground and
+  sparks it. Lit lamps stay lit until a loss, so going back is safe and quick.
+- **A dead end.** When a dead end's last lamp is full, its light shows the blockage. Fen turns back to the nearest
+  lamp with an open way and waits there (his "fork spot"). No new rule and no penalty: the cost is the dark time [L].
+- **Lights** lie in the band round the newest lamp, or round Fen's fork spot while he waits; none lie on an open
+  street until it's picked (so a pick is never an accident; the v3 ask).
+- **Coin** lies on the floor at the end of A4 and C8, glinting faintly in the dark from the lamp before. Walking onto
+  it picks it up; it's counted, and kept after a loss. What coin buys is parked (Ladi, 5 Dec: not built yet; one
+  pick-up per story, across saves).
+- **Clues, so the straight way can be read as well as learned** (the coordinator's idea, for Ladi): the crew use this
+  road, so the true posts carry the crew's chalk mark, seen only in a lamp's light up close; cart ruts run in the true
+  streets; the yard's glow shows over the roofs ahead. Dead ends have newer, bent posts with no bracket.
+- **A loss** as v3 [L]: every lamp dark, the road again from the camp gate. Coin found stays found.
+
+### Bots on the shape (tools/border-maze-sim.py; a model, not the engine) [D]
+v3's per-lamp numbers (27.6 s a lamp; about 1 lamp in 18 ends in a loss on the west branch), 4000 runs each:
+- An expert on the straight route: median 3.7 min (v3's road: 2.3 min), 12% replay the road 3 or more times.
+- A first-timer choosing at random, remembering dead ends after a loss: median 8.0 min, 24% replay 3+ times, 1.3
+  coins found. At 8% loss a lamp: 9.2 min, 40% replay 3+ times.
+- With every dead end one lamp long (A3, A3b, C7 dead ends): first-timer median 7.5 min, 21% replay 3+ times.
+- Read: the length of the straight route (8 lamps) costs more than the dead ends do. A loss after a long exploration
+  throws a lot away, so a new player may replay a long road. That's Ladi's ruling and the run's feel; worth watching
+  in play, not tuned now.
