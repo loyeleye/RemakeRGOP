@@ -94,14 +94,14 @@ Solenne | "Strike its back." | Three words, level, impatient. She has had to say
 Solenne | "Pull its light out and bank it." | The same: level, quick, a job being called.
 Solenne | "Cover the shard. I am letting go." | Level, no strain. "I am letting go" is a decision announced once, slightly faster, with no apology in it. She is choosing to stop holding it, not failing to.
 Solenne | "With that uncovered you are the brightest thing it can see." | Cold correction of a mistake that could kill him. Level, unhurried, almost bored. She is not frightened for him.
-Solenne | "Draw it off the brazier with the shard, and hide it before it reaches you." | Brisk. Mid-fight volume, quick, one breath.
-Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | The most urgent of her teaching lines, and still whole sentences. Faster and pressed, the breath still even. She does not raise her voice.
+Solenne | "Draw it off the brazier with the shard, and hide it before it reaches you." | Brisk. Mid-fight volume, quick, said as one unbroken phrase. Calm: the hurry is his, not hers.
+Solenne | "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you." | The quickest of her teaching lines, and still whole sentences. Faster and firmer, perfectly steady. She does not raise her voice. The danger is to him and she is only reporting it.
 Solenne | "It cannot see you. Go round it and strike its back." | Clipped, mid-fight. The first sentence is information, the second an order; no gap between them.
-Solenne | "Tear the light out of it while the wound holds." | Urgent, with force on "Tear". Quick.
-Solenne | "Pull what falls to the fire before it eats it again." | Urgent, rapid, one breath.
-Solenne | "Its eye is on you. Move, or cover the shard." | Sharp, the nearest she comes to a shout and still not one. Fast. "Move" is the stressed word.
+Solenne | "Tear the light out of it while the wound holds." | A firm order with a deadline in it, weight on "Tear". Quick. No alarm: she is unhurried herself.
+Solenne | "Pull what falls to the fire before it eats it again." | Quick and firm, one unbroken phrase. An order called across the yard, with no worry in it.
+Solenne | "Its eye is on you. Move, or cover the shard." | Sharp, the nearest she comes to a shout and still not one. Fast. "Move" is the stressed word. Sharp at him, not frightened for him.
 Solenne | "I can't do that twice, Salvage." | HOLD, do not render: the words state a limit, which Ladi has ruled out (5 Dec). Replacement wording is with Ladi.
-Solenne | "I saved you once. There won't be a next time." | Level, cold, final. Her breath is even: she is not winded, and breaking the thing off him cost her nothing that shows. Low. A clear stop between the sentences; the second is quieter than the first. She is not angry and not tired. She is telling him the terms, and the terms are her choice.
+Solenne | "I saved you once. There won't be a next time." | Level, cold, final. Her breath is even: she is not winded, and breaking the thing off him cost her nothing. Low. A clear stop between the sentences; the second is quieter than the first. She is not angry and not tired. She is telling him the terms, and the terms are her choice.
 Solenne | "That cost more than you're worth. Stay behind it." | HOLD, do not render: "cost" suggests she paid something, which Ladi has ruled out (5 Dec). Replacement wording is with Ladi.
 
 ## After the fight
@@ -116,6 +116,10 @@ Solenne | "Move. I'm not saying it again." | Already walking away. Level, a litt
 ## Behind switches that are off today (direction in case Ladi wants them)
 The gate one | "It's her. She's found us, she's, go, go!" | Fright with no plan in it. Starts as a hiss and loses control into "go, go!", which is loud. Fast.
 The lamp hand | "It's her. It's her, she's come, she's..." | The chatty man with nothing left to say. Quiet, quick, repeating himself, trailing off as she passes.
+
+## Reading Solenne's fight rows
+Where a row says quick, firm or sharp, the hurry belongs to the fight and to him. She is never out of breath,
+never alarmed and never under pressure. If a take sounds as if she is working hard, it is wrong.
 
 ## A note on Solenne's tone
 The gameplay thread's list describes several of her lines as menace or contempt. The words carry that. Her
