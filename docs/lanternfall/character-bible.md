@@ -202,6 +202,8 @@ wins, then the story bible, and this file gets fixed.
 - Tics: names for Rook, never his name. Orders. Knows a lie unless the speaker believes it (rule 9).
 - Under stress: colder and more exact. Her temper first shows in Arc 1 Part 3, when a nerve is hit [Bible].
 - Never says: a lie; a reason; an apology; Rook's name in Arc 1; anything that shows care for him.
+- Never shows a limit [L, 5 Dec: "Solenne's saves shouldn't reveal that she has limits"]: no line or delivery of
+  hers may suggest she is tired, drained, hurt or unable. If she will not do a thing again, she chooses not to.
 - "You *like* to dislike her." [L] The best in the scene, dry; never petty or hard on the weak [L].
 - Real lines: "No glow. So you're either dying, or you're worth something." / "The one deciding which." / "Then
   you should have held on to it." [FINAL]. "Move. I'm not saying it again." [L]. "Pull what falls to the fire before
