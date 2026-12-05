@@ -1174,3 +1174,11 @@ doing a second take." The thought is now "Wait, I lit that fire for them." Updat
 and voice key) and retaking the 17 rows from the new directions.
 Note for later lines: the earlier gather said every thought of Rook's so far is a statement that ends on a
 fact. This one now opens on a double take, by Ladi's choice, so that rule has an exception.
+
+## 5 Dec 2026, 2:01 PM: "I need that lantern... It was my daughter's." is hurried, near pleading [L]
+Ladi (gameplay thread), on the first take: "is also a little too dragged out and deep. It should be a little
+hurried and almost pleading. What do you think, though?" I agree [mine]: she is about to walk away and he has
+one chance to ask, so slow was wrong; my row had the pleading but asked for "quiet, slow" and a real pause,
+which the voice model turned into deep and dragged. New row: hurried, near pleading, ordinary pitch, one quick
+catch at the "...", no break in the voice. Her four lines around it stay unhurried, so his hurry sits against
+her lack of it. Third time today that "low/slow/quiet" in my notes produced a deep, dramatic take.
