@@ -660,4 +660,7 @@ whether Rook asks about a child). Build asked whether a question list can be off
 **10:19 PM, Ladi: "I think Solenne should be available to ask on the first day"** [L]. Recorded in the hub
 beats. My answer: agreed; I would split the question, "who is she" on the first night and "where is she now" as
 the one Rook always asks on the third.
+**10:20 PM, Ladi** [L]: follow-up questions and conversation trees are allowed with the Fixer; "has a child come
+down?" follows "others who fell". Recorded in the hub beats with two guards (no hint about Lumi; the first
+Offering was a girl who fell). Build told that trees are one follow-up deep in my layout.
 
