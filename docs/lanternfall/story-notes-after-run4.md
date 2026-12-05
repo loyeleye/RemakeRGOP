@@ -1033,7 +1033,7 @@ story order: the feeling, how loud, how fast, what is under it. All my draft exc
 line. It also sets out where panic is right (the crew once their blows fail, played as grown men losing their
 sentences; Rook and Solenne never) against an older standing note in the voice log ("grown-up and never
 panicky" for the adults), and says Solenne's voice stays cold and exact where the gameplay list said menace.
-Gameplay told at 11:29 AM. Ladi has not read the file.
+Gameplay told at 11:27 AM. Ladi has not read the file.
 
 ## 5 Dec 2026, 11:26 AM: my read of Home 4 v9 [mine, asked for by Ladi]
 Ladi (cutscene thread): "Home 4: What's your read on this? Do the 3 of Rook, Fixer and Solenne look
@@ -1041,7 +1041,7 @@ appropriately distanced? Can you send this to the Story thread and get their opi
 Seen: `arrival-home/homecoming-4-fen-points-v9.png`. Fen and his kneeling mother in the foreground from
 behind, Fen pointing up the street; the three far off by the houses in a row (Rook, the Fixer, Solenne with
 arms folded and hood down); a wreck's underside overhead.
-My answer, sent to the cutscene thread and in short to Ladi at 11:29 AM:
+My answer, sent to the cutscene thread and in short to Ladi at 11:28 AM:
 - From each other: a row with similar gaps reads as a line-up. Make it a triangle by role. Rook alone with
   empty street round him and Fen's finger aimed straight at him. The Fixer nearest the door (the mother called
   him; he has just greeted them there). Solenne apart and a step ahead on the far side, side-on, eyes on the
