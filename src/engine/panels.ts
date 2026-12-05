@@ -34,10 +34,39 @@ export interface PanelSet {
   whole?: boolean;
   /** The last picture stays up until the player taps (Ladi, 3 Dec: "why cant the picture player wait for a tap?"); the room waits `TAP_WAIT` seconds at most. */
   tap?: boolean;
+  /** Shows every time it is asked for, not once a sitting (a beat of the scene itself, not an aside). */
+  always?: boolean;
+  /**
+   * A comic strip: one picture (story/<slot>.webp, `size` px) holding stacked bands (`bands`: each band's top and bottom in px; `inset`: its
+   * side margin), each band shown and hidden by itself at its own time. `steps`: at `at` seconds, bands in `on` come in and bands in `off`
+   * go, over `fade`; `line` is a caption on band `band`, silent. At `out` the bands still up fade over `outFade`; the room goes on at `out`.
+   */
+  strip?: { slot: string; size: [number, number]; inset: number; bands: [number, number][]; steps: { at: number; on?: number[]; off?: number[] }[]; line?: { band: number; who: string; text: string }; out: number; outFade: number };
   panels: Panel[];
 }
 
 export const PANELS = {
+  /**
+   * Camp 1, after Rook breaks the creed off at "open..." (Ladi, 5 Dec): the cutscene thread's strip, approved by Ladi the same day
+   * ("her glance is good"). Her eyes on him with her "..."; his fist closed on her shard; her eyes with the focus gone. Ladi's timing:
+   * the two glances never show together, so the first leaves as the third comes in; then the fist leaves and the third starts to
+   * fade at once, the rest of the scene following. The seconds are this thread's.
+   */
+  "camp1-strip": {
+    fade: 0.35,
+    always: true,
+    strip: {
+      slot: "part2-camp1-strip-v1",
+      size: [1536, 1024],
+      inset: 12,
+      bands: [[12, 308], [320, 704], [716, 1012]],
+      steps: [{ at: 0, on: [0] }, { at: 1.9, on: [1] }, { at: 4, on: [2], off: [0] }],
+      line: { band: 0, who: "Solenne", text: "..." },
+      out: 6,
+      outFade: 1.1,
+    },
+    panels: [],
+  },
   /**
    * The day walk between runs 5 and 6 (engine/daywalk.ts).
    * The sign scene's eight strips are the cutscene thread's (production/story/part2/dayw, 2 Dec), placed by the story thread's
@@ -418,7 +447,8 @@ export type PanelsId = keyof typeof PANELS;
 
 /** How long a set shows, fade to fade (seconds). */
 export function panelSeconds(id: PanelsId) {
-  const P = PANELS[id];
+  const P = PANELS[id] as PanelSet;
+  if (P.strip) return P.strip.out;
   return P.panels.reduce((s, p) => s + p.hold, 0) + P.fade * (P.panels.length + 1);
 }
 /** A set that waits for a tap: the longest the room waits for it (seconds), and when its "tap to go on" mark shows after the last picture. */

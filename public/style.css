@@ -630,4 +630,11 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #panels .pic .live.real { animation: live-rays var(--live-sec, 3s) ease-in-out infinite; }
 #panels .cap { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: min(92vw, 640px); display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 10px; background: #0b0a10d0; color: #f6eee0; font-size: 15px; opacity: 0; transition: opacity 0.2s; }
 #panels .cap.on { opacity: 1; }
+/* A comic strip (camp 1): the picture's bands stacked as drawn, each coming and going by itself. */
+#panels.strip { z-index: 70; }
+#panels.strip .page { position: absolute; left: 50%; top: 50%; width: min(96vw, 138vh); transform: translate(-50%, -50%); }
+#panels.strip .strip-band { position: absolute; overflow: hidden; opacity: 0; transition: opacity var(--fade, 0.3s); box-shadow: 0 0 0 2px #0b0a10, 0 6px 26px #000c; }
+#panels.strip .strip-band.on { opacity: 1; }
+#panels.strip .strip-band img { position: absolute; height: auto; max-width: none; }
+#panels.strip .strip-band .cap { left: auto; right: 3%; bottom: 8%; transform: none; font-size: clamp(14px, 2.4vh, 20px); }
 #panels .cap img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }

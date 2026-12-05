@@ -346,6 +346,8 @@ export interface CampStep {
   step?: true;
   /** From this step the tag and captions carry this name. */
   name?: "fen" | "her";
+  /** Story panels up before the next step (engine/panels.ts): the room waits while they show. */
+  panels?: "camp1-strip";
   /** Seconds before the next step, after the line's own reading time. */
   wait?: number;
 }
@@ -384,10 +386,11 @@ export const CAMPS = {
     { say: { who: "Rook", text: "The sun gave light, and light is owed." }, look: [{ who: "fen", at: "rook" }] },
     { say: { who: "Rook", text: "The bright were born to carry it. The rest were born to carry them." } },
     // Ladi (5 Dec, 11:15 AM): he cuts himself off before "hands": he hears what the dark asked for was Lumi, his first push back against the creed.
-    // The cut line has no voice take yet (the full line's clip would say "hands").
     { say: { who: "Rook", text: "What the dark asks for, we give with open..." }, wait: 1.6 },
-    // She glances at him and says nothing (Ladi's "..."), then turns to the fire; the boy looks from one to the other. The fourth line is not said.
-    { say: { who: "Solenne", text: "..." }, look: [{ who: "her", at: "rook" }], wait: 1 },
+    // She glances at him and says nothing (Ladi's "..."), played in the cutscene thread's strip with her "..." on its first band
+    // (PANELS["camp1-strip"]; Ladi: stills, not the map); her head turns under it. Then she turns to the fire; the boy looks from
+    // one to the other. The fourth line is not said.
+    { panels: "camp1-strip", look: [{ who: "her", at: "rook" }], wait: 0.6 },
     { look: [{ who: "her", at: "fire" }], wait: 1.2 },
     { look: [{ who: "fen", at: "her" }], wait: 1.2 },
     { look: [{ who: "fen", at: "rook" }], wait: 1.2 },

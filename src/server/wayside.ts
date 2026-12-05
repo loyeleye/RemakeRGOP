@@ -1556,6 +1556,7 @@ export class WaysideRoom {
     if (!st) return true;
     C.i++;
     for (const l of st.look ?? []) C.looks.set(ids[l.who], l.at);
+    if (st.panels) this.panels = { id: st.panels, n: ++this.panelsN, ticks: 0 };
     if (st.name === "fen") C.fen = true;
     if (st.name === "her") C.her = true;
     if (st.step) {

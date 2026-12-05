@@ -1,3 +1,4 @@
+import { PANELS } from "../src/engine/panels.js";
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
 import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
@@ -719,10 +720,10 @@ describe("the camps on the map after runs 5 and 6", () => {
     said.length = 0;
     (CAMPS as { on: number }).on = 1;
     r.debug("win");
-    const names: string[] = [];
+    const names: string[] = [], shown: string[] = [];
     try {
       for (let i = 0; i < 2000 && !r.state.end?.done; i++) {
-        if (r.state.panels) c.message(JSON.stringify({ t: "panels", done: r.state.panels.n }));
+        if (r.state.panels) (shown.push(r.state.panels.id), c.message(JSON.stringify({ t: "panels", done: r.state.panels.n })));
         r.onTick();
         const k = r.storyView().wayside?.camp;
         const n = `${k?.fen ? "fen" : ""}${k?.her ? "+her" : ""}`;
@@ -731,16 +732,26 @@ describe("the camps on the map after runs 5 and 6", () => {
     } finally {
       (CAMPS as { on: number }).on = 0;
     }
-    return { r, said, names };
+    return { r, said, names, shown };
   };
 
-  it("camp 1: Rook says two lines of the creed, breaks off the third before its last word and leaves the fourth unsaid; she says nothing; nobody is named", () => {
-    const { r, said, names } = camp(5, 1);
+  it("camp 1: Rook says two lines of the creed, breaks off the third before its last word and leaves the fourth unsaid; her glance is the strip; nobody is named", () => {
+    const { r, said, names, shown } = camp(5, 1);
     expect(r.state.end?.done).toBe(true);
     const rook = said.filter((l) => l.who === "Rook").map((l) => l.text);
     expect(rook).toEqual(["The sun gave light, and light is owed.", "The bright were born to carry it. The rest were born to carry them.", "What the dark asks for, we give with open..."]);
-    // She answers with nothing: "...".
-    expect(said.filter((l) => l.who === "Solenne").map((l) => l.text)).toEqual(["..."]);
+    // She answers with nothing: her "..." is on the strip's first band (Ladi, 5 Dec: stills, not the map), shown once, after his cut line.
+    expect(said.filter((l) => l.who === "Solenne")).toEqual([]);
+    expect(shown).toContain("camp1-strip");
+    const S = PANELS["camp1-strip"].strip;
+    expect(S.line).toEqual({ band: 0, who: "Solenne", text: "..." });
+    // Ladi's timing: the two glances (bands 0 and 2) are never up together.
+    const up = new Set<number>();
+    for (const st of S.steps) {
+      for (const i of st.off ?? []) up.delete(i);
+      for (const i of st.on ?? []) up.add(i);
+      expect(up.has(0) && up.has(2)).toBe(false);
+    }
     expect(said.some((l) => /No light goes out alone/.test(l.text))).toBe(false);
     expect(said.some((l) => /Solenne|Fen\b/.test(l.text))).toBe(false);
     expect(names.every((n) => n === "")).toBe(true);

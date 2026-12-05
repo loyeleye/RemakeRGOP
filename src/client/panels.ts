@@ -16,9 +16,10 @@ const seen = new Set<PanelsId>();
 export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; /** Says a line in its voice; returns the clip's length in seconds where it has one. */ speak: (who: string, text: string) => number | void; face: (who: string, text: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
   if (!p || p.n === shownN) return;
   shownN = p.n;
-  if (seen.has(p.id)) return o.done(p.n, true);
-  seen.add(p.id);
   const P: PanelSet = PANELS[p.id];
+  if (seen.has(p.id) && !P.always) return o.done(p.n, true);
+  seen.add(p.id);
+  if (P.strip) return stripShow(P, p.n, o);
   const el = document.createElement("div");
   el.id = "panels";
   if (P.square) el.className = "square";
@@ -128,6 +129,59 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     el.append(m);
   }, (last + TAP_WAIT.markSec) * 1000);
   window.setTimeout(end, (t + P.fade + TAP_WAIT.most) * 1000);
+}
+
+/**
+ * A comic strip (PanelSet.strip): the picture's bands stacked as drawn, each coming and going by itself over the dimmed map. No taps.
+ * A band is a window on the one picture, so the bands sit exactly as the artist placed them.
+ */
+function stripShow(P: PanelSet, n: number, o: { done: (n: number, seen: boolean) => void; name?: (who: string) => string }) {
+  const S = P.strip!, [W, H] = S.size;
+  const el = document.createElement("div");
+  el.id = "panels";
+  el.className = "strip";
+  el.style.setProperty("--fade", `${P.fade}s`);
+  el.style.pointerEvents = "none";
+  const page = document.createElement("div");
+  page.className = "page";
+  page.style.aspectRatio = `${W} / ${H}`;
+  const bands = S.bands.map(([y0, y1], i) => {
+    const b = document.createElement("div"), img = new Image(), w = W - S.inset * 2;
+    b.className = "strip-band";
+    b.style.cssText = `left:${(S.inset / W) * 100}%;width:${(w / W) * 100}%;top:${(y0 / H) * 100}%;height:${((y1 - y0) / H) * 100}%`;
+    img.alt = "";
+    img.src = `story/${S.slot}.webp`;
+    img.style.cssText = `width:${(W / w) * 100}%;left:${(-S.inset / w) * 100}%;top:${(-y0 / (y1 - y0)) * 100}%`;
+    b.append(img);
+    if (S.line?.band === i) {
+      const cap = document.createElement("div");
+      cap.className = "cap on";
+      cap.innerHTML = `<span><b>${(o.name ?? ((x: string) => x))(S.line.who)}</b> ${S.line.text}</span>`;
+      b.append(cap);
+    }
+    page.append(b);
+    return b;
+  });
+  el.append(page);
+  document.body.append(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+  for (const st of S.steps)
+    window.setTimeout(() => {
+      for (const i of st.off ?? []) bands[i]?.classList.remove("on");
+      for (const i of st.on ?? []) bands[i]?.classList.add("on");
+    }, (P.fade + st.at) * 1000);
+  // The end: the bands still up go slowly, the dim with them, and the room goes on at once.
+  window.setTimeout(() => {
+    const last = S.steps[S.steps.length - 1]?.on ?? [];
+    bands.forEach((b, i) => {
+      if (last.includes(i)) b.style.transitionDuration = `${S.outFade}s`;
+      b.classList.remove("on");
+    });
+    el.style.setProperty("--fade", `${S.outFade}s`);
+    el.classList.remove("on");
+    o.done(n, false);
+    window.setTimeout(() => el.remove(), S.outFade * 1000 + 300);
+  }, (P.fade + S.out) * 1000);
 }
 
 // ------------------------------------------------------------------ wide portraits (Ladi, 1 Dec)
