@@ -1016,6 +1016,9 @@ open item is closed; the cutscene thread told. One long-open question fewer.
 Maps thread: with the seats as built Rook was straight behind her (172 degrees), so a glance was a full turn.
 Its proposal (`production/places/part2-after-run4/sketches/camp1-seats-1.png`, seen): Solenne to the paving's
 south-east edge, back to the fire, facing the dark over the broken wall's south end, Rook over her right
-shoulder (128 degrees); Fen north of the fire so he is not between them. I said yes at 11:25 AM as a story
+shoulder (128 degrees); Fen north of the fire so he is not between them. I said yes at 11:23 AM as a story
 call that is easy to undo; maps will change the board and tell the build thread. Her turn to the fire becomes
 a half turn. Camp 2's "one step nearer the fire" is measured from a seat like this one.
+- 11:24 AM, maps thread: done. The board has the new camp 1 seats (its commit 1863564); the build thread has
+  the seats, facings and the camp 2 note; the cutscene thread has the right-shoulder glance and what is behind
+  each of them.
