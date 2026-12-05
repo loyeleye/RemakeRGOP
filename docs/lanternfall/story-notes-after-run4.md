@@ -1053,3 +1053,13 @@ My answer, sent to the cutscene thread and in short to Ladi at 11:28 AM:
 - Her hood is down here and up in Home 5.
 Ladi's own instruction for this still (reported by the cutscene thread): Solenne stands apart and ahead,
 "since hanging back behind Rook isn't like her".
+
+## 5 Dec 2026, 11:29 AM: Rook is confused at the lure, not sick [L]
+Ladi (gameplay thread): "My read is that Rook doesn't know what an offspring is so he shouldn't have a sick
+realisation yet. He should be a bit confused by the current sequence of events. Ask the story thread what they
+think." Agreed: he asks "One of what?" a line before, so my direction got ahead of what he knows. In
+`voice-direction-runs2-4.md`: "I lit that fire for them." is now confused and uneasy (he thought it was to
+keep them warm); "One of what?" is a plain guarded question; the moment it reaches him is "Get the kid away
+from it!". Told gameplay and Ladi at 11:31 AM. Flagged: the words of the thought lean toward guilt; if the
+take still sounds guilty, reword the line. LESSON: check what the character knows at that second before
+naming the feeling.

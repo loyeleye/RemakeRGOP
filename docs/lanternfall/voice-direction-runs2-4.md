@@ -15,7 +15,9 @@ false bravado."
 ## How the stretch should rise and fall
 1. Run 2 is the warmest the game has been since home. The crew are happy and a bit useless. Nothing sounds
    wrong yet, except that Outrider is a shade too keen.
-2. The lure: Outrider is still cheerful as he says what the fire was for. The cheer is the horror.
+2. The lure: Outrider is still cheerful as he says what the fire was for. Rook does not understand yet
+   [Ladi]: he has never seen or heard of an offspring. He is confused and wary, not horrified. The player
+   may be ahead of him.
 3. It lands: awe first, then work, then the blows doing nothing. Fear comes in through the crew one voice at
    a time. Outrider holds out longest.
 4. The dark: Outrider breaks. This is the only time in the game he raises his voice.
@@ -60,11 +62,11 @@ The lantern man | "Slower, friend, you'll show us up." | Good-natured grumble, o
 ## The offspring comes
 
 Outrider | "Who lights a fire that size to keep warm, friend? You light it to bring one of them down." | Pleased with himself and entirely friendly, a man letting a friend in on the clever part. Not loud, unhurried, the answer to his own question landing with relish. Under it: no idea that he has just said something monstrous.
-Rook | "One of what?" | Wary, very quiet, flat. Slow. He already knows he will not like the answer.
+Rook | "One of what?" | A real question from a man who has never heard of such a thing. Guarded, quiet, flat, unhurried. He is not afraid yet; he does not follow, and he does not like not following.
 Outrider | "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our hooks in its back while it feeds." | The cheer has an edge now: this is a grudge and he is proud of the plan. A little louder, picking up speed through the last sentence. "We owe one of them" is the only place a real hurt shows, for half a second, then the grin is back.
-Rook (thought) | "I lit that fire for them." | Sick realisation turning to anger at himself. Low and slow, each word weighed. Not self-pity: a man checking his own work and finding what it was for.
+Rook (thought) | "I lit that fire for them." | [Ladi, 5 Dec: "Rook doesn't know what an offspring is so he shouldn't have a sick realisation yet. He should be a bit confused by the current sequence of events."] Confused and uneasy, turning it over. He thought he was lighting a fire to keep these people warm, and he has just been told it was for something else that he cannot picture. Low, slow, a frown in it, the weight on "for them". No guilt and no dread yet: he does not know enough to feel either. Under it: the first cold sense of having been used, with no idea for what.
 The lamp hand | "That's an offspring, that is. They said big, they never said, look at the size of it." | Starts as a chatty man showing off what he knows, and loses the sentence as he looks up. Begins at talking volume, quick; by "they never said" the voice has gone thin and high; "look at the size of it" is almost breathed. Awe first, fear arriving under it.
-Rook | "Get the kid away from it!" | A father's shout, with no thought before it. The loudest he has been since he fell. Fast, hard, aimed at the crew and not at the child: anger at them is half of it. Under it: Lumi.
+Rook | "Get the kid away from it!" | A father's shout, with no thought before it. The loudest he has been since he fell. Fast, hard, aimed at the crew and not at the child: anger at them is half of it. This is where what the fire was for reaches him, as he looks at the thing it brought; it comes out as this shout, not as a thought. Under it: Lumi.
 Rook (thought) | "It has not seen me yet." | Stillness. Puzzled more than relieved, holding his breath. Quiet, even, slow. He is noticing a fact he does not understand.
 Outrider | "Round the back of it, lads, now, while it's feeding." | Urgent and still in command, a foreman's hiss. Kept low on purpose so the thing will not hear, fast. Under it: excitement. He thinks this is going to work.
 The gate one | "I hit it. I hit it and it never even..." | Disbelief. Breathless, quiet, said to himself. The first "I hit it" is plain report, the second is rising panic, and the line dies because he has no word for what it did not do. Let it trail, do not cut it.
