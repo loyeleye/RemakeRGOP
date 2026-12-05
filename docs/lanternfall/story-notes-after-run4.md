@@ -731,3 +731,8 @@ thread: Rook watching the hug, held in, between the hug and "You're bleeding..."
 empty hook at his left hip where Lumi's lantern hung; his left fist shut round the shard. It rhymes with the
 ending's Rook still [L], his hand going to Zohra's lantern on the same hip. Scene order of the pictures [D]:
 the hug, Rook's face, his hand at the hook, Fen pointing, the mother looking at the three.
+**11:44 PM, Ladi: "Yes that order works for me"** [A]. The arrival's scene of record is rewritten in the hub
+beats with the Fixer's introduction split round Rook's question; his tag changes at "call me the Fixer". The
+first-night order at the hub (he pays Rook before her hand goes out) was in the same message and is treated as
+draft. Sent to the build thread.
+

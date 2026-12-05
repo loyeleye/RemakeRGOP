@@ -300,7 +300,10 @@ hanging made a cold reader take her for a plant.
   `part2-fixer-questions.md` [A, 4 Dec 11:31 PM]. After the first night he never offers work unasked [D].
 - Under stress: more courteous.
 - Never says: sarcasm, a sly aside, anything that winks; a refusal to Solenne's face.
-- Real lines: "Ah, so you made it out." [L, 4 Dec; replaces "You got out, then." of 24 Nov]. "Not quite. He was a
+- Real lines: "Ah, so you made it out." [L, 4 Dec; replaces "You got out, then." of 24 Nov]. "Ah, I must thank you for
+  your help on this job. Usually jobs that far out, the children we search for don't make it back..." / "...I
+  should say, people around here call me the Fixer. It's a pleasure to make your acquaintance. Let's not talk
+  out here though. Follow me." [L, 4 Dec 11:41 PM, word for word]. His tag is "???" until that second line [L]. "Not quite. He was a
   missing child whom his mother asked to find. The neighborhood kids went scavenging in the outskirts and ran
   into some trouble apparently. They came back without Fen. So his mother called me - and I called Solenne."
   [L, 4 Dec, word for word; Ladi wrote it long and spoken on purpose, so he does not sound like every other
