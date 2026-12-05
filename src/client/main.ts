@@ -2812,6 +2812,8 @@ function playPiece(i: number) {
   const p = chain[i];
   // A new piece: nothing from the last one is still talking.
   sound.dropVoices();
+  // Part 2: this piece's voice clips are fetched now (its own folder, its camp's or ending's, and the folders two pieces share).
+  if (chainPart === 2 && p) sound.preloadFolders([p.id, `${p.id}e`, ...(p.id === "3" || p.id === "4" ? ["3-4", "4"] : []), ...(p.id.startsWith("dw") ? ["dw"] : []), ...(p.id === "f1t" ? ["f1", "f1b"] : [])]);
   // A scene's tune fades unless this piece takes it over at once.
   sceneRelease();
   if (!p) return leave();

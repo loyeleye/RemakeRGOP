@@ -10,7 +10,7 @@ export const SOUND = {
   /** Master volume, 0 to 1. */
   volume: 0.8,
   /** A voice clip that has not started this long after its line (ms) is given up: the lines behind it go on. */
-  voiceStartMs: 3000,
+  voiceStartMs: 5000,
   /** Bank chimes climb the scale; a gap of this many ticks between banks starts again at the bottom. */
   streakGap: 10,
   /** Crewmates' banks, and Kes's island far away. */
@@ -545,6 +545,11 @@ function joined(file: string): Promise<string> {
 export function preloadClip(who: string, text: string) {
   const src = VOICE_LINES[`${who}|${text}`];
   if (src) void joined(src.replace(/#t=.*$/, "")).catch(() => {});
+}
+
+/** Fetch a Part 2 piece's single-file clips now (voice/p2/<folder>/...), so none is fetched cold as its line comes: on a phone a cold clip could start too late and be given up. */
+export function preloadFolders(folders: string[]) {
+  for (const src of Object.values(VOICE_LINES)) if (folders.some((f) => src.startsWith(`voice/p2/${f}/`))) void joined(src).catch(() => {});
 }
 
 /** Fetch every joined voice file now, so the first line of a run is not kept waiting. */
