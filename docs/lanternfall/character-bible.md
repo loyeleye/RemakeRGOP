@@ -582,6 +582,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   `/mnt/project-files/story/interview-notes.md` (LG Q4) and `story-spine.md` (28 Nov). Not carried into this
   bible until now, which is why I failed to find it on 4 Dec.
 - **A net broke Rook's fall, and someone says it is new [L, story-spine Part 2 beat 1].** Carried in 4 Dec.
+- **How the crew know he fell [L shape, 6 Dec 1:03 PM].** "I like the crew saying that they saw something fall
+  and then Rook saying I fell." At the end of run 1, Outrider: "We watched something fall out of the cloud. I said
+  a crate. Was I wrong?" [D wording] / Rook: "I fell." [A]. These are Rook's first words on the low grounds.
 - **The city, in Ladi's words [L, 4 Dec 10:36 PM].** "A dim light in the depths of darkness"; "a collection of
   people who are just as afraid of a bright light as they are of total darkness". The Fixer talks round what
   the wrecks are, leaves clues, and "doesn't go into great detail about anything".
