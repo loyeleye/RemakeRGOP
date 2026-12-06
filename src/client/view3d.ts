@@ -397,13 +397,13 @@ export function arrivalCast(name: "fixer" | "fenmom") {
   return models[name] ? name : name === "fixer" ? "crew-gate" : "crew-lamp";
 }
 /** Lumi's lantern in Outrider's hand in the teaser: its height (of his), and his toss of it (seconds in the air and in the hand, how high in world units, how far it tips). The toss is the build's. */
-export const TOSS = { size: 0.13, lit: 0.6, air: 0.75, rest: 0.55, height: 0.55, tip: 0.5 };
+export const TOSS = { size: 0.18, lit: 0.8, air: 0.8, rest: 0.5, height: 0.8, tip: 0.5 };
 /** Zohra's shut lantern on Rook's left hip (the cast thread's numbers, production/props/README.md, 6 Dec): where its ring hangs, and its height, in his body's units. */
 export const HIP_LANTERN = { at: [0.11, 0.47, 0.02] as const, size: 0.12 };
 /** The city's own people (the cast thread's porter-rigged, porterson-rigged and zohra-rigged, 1 Dec; Ladi, 5 Dec: "Zohra and the Porter's son are missing 3d models"): asked for when the street or a city run opens; until they are in, a crew figure stands. */
 let cityCastAsked = false;
 export function cityCast(name: "porter" | "porterson" | "zohra" | "niece" | "cityyoung" | "hob") {
-  if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra"), loadFigure("niece"), loadFigure("cityyoung"), loadFigure("hob"), loadFigure("lantern-shut"), loadFigure("lantern-lumi");
+  if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra"), loadFigure("niece"), loadFigure("cityyoung"), loadFigure("hob"), loadFigure("lantern-shut");
   return models[name] ? name : name === "porter" ? "crew-gate" : name === "zohra" ? "crew-cook" : "crew-lamp";
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
@@ -3625,8 +3625,8 @@ export class World {
     L.color.set(S.color);
   }
   /**
-   * The teaser after Part 2's end: Lumi's lantern in Outrider's right hand (the cast thread's prop and numbers, 6 Dec: 0.13 of his
-   * height, hung from his fist by its hook). He tosses it and catches it, over and over, until the view says he holds it; then it
+   * The teaser after Part 2's end: Lumi's lantern in Outrider's right hand (the cast thread's prop, 6 Dec, hung from his fist by its hook; its
+   * 0.13 of his height is drawn larger, TOSS.size, so it reads at the game's zoom). He tosses it and catches it, over and over, until the view says he holds it; then it
    * hangs still. It is placed in the world at his hand each frame, upright.
    */
   private tossed: THREE.Object3D | null = null;
@@ -3635,7 +3635,8 @@ export class World {
     if (!t || t.black) return void (this.tossed && (this.scene.remove(this.tossed), (this.tossed = null)));
     if (!this.tossed) {
       const m = models["lantern-lumi"];
-      if (!m) return;
+      // Asked for here, once: the camp does not load the city's figures.
+      if (!m) return void (this.tossAsked || ((this.tossAsked = true), loadFigure("lantern-lumi")));
       this.tossed = m.clone();
       this.tossed.scale.multiplyScalar(T.size * 1.8 * (CAST_SCALE.outrider ?? 1));
       // Lit flat, as the cast is, so its brass reads by the fire.
@@ -3660,6 +3661,7 @@ export class World {
     this.tossed.rotation.set(0, 0, up * T.tip);
   }
   private tossUp = false;
+  private tossAsked = false;
 
   /** The shard's light in his fist (the wayside fires). */
   private fistGlow: THREE.Sprite | null = null;
