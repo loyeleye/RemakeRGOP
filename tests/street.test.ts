@@ -6,7 +6,7 @@ import { StreetLampRoom, streetLampDialsOff } from "../src/server/street-lamp.js
 import { CITY_PLACE, cityChar, cityTile } from "../src/engine/city.js";
 import { HUB, HUB_OPENER, HUB_QS, hubTile } from "../src/engine/hub.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
-import { STREET, STREET_LAMP, STREET_LINES, STREET_THOUGHT } from "../src/engine/street.js";
+import { STREET, STREET_AGAIN, STREET_LAMP, STREET_LINES, STREET_THOUGHT } from "../src/engine/street.js";
 import { HubRoom } from "../src/server/hub.js";
 import { StreetRoom } from "../src/server/street.js";
 
@@ -106,7 +106,7 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(STREET_LINES[2].Zohra![1]!.text).toBe("...");
   });
 
-  it("night 2: Fen says his line once and Rook answers, then the two go in; Zohra never looks up", () => {
+  it("night 2: Fen says his line once and Rook answers, and the two stay out (Ladi, 5 Dec); Zohra never looks up", () => {
     const { r, tap, run, rook, said } = street(2), P = r.storyView().street!.people, fen = P[1]!, zohra = P[2]!;
     tap(zohra.x, zohra.y);
     r.onTick();
@@ -130,10 +130,28 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect((r.state.game.tick - t0) * r.beatMs).toBeGreaterThanOrEqual(5810);
     expect(said.map((l) => [l.who, l.text])).toEqual([["Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."], ["Rook", "Cold water, Fen. Hot sets it."]]);
     expect(said[1]!.player).toBe(r.state.ids.rook);
+    // Neither goes in: "Seeing both Fen and his mother disappear after that short dialogue on Night 2 looks kind of weird".
+    for (let i = 0; i < 80; i++) r.onTick();
     expect(r.storyView().street!.gone).toBeUndefined();
-    run(() => r.state.gone.length === 2, 80);
-    expect([...r.storyView().street!.gone!].sort()).toEqual([P[0]!.id, fen.id].sort());
-    expect(r.storyView().street!.people.map((q) => q.id)).toEqual([zohra.id, P[3]!.id, P[4]!.id]);
+    expect(r.storyView().street!.people.map((q) => q.id)).toContain(fen.id);
+    expect(r.storyView().street!.people.map((q) => q.id)).toContain(P[0]!.id);
+    // A later tap says the next of his later exchanges, and the last one again after that.
+    STREET_AGAIN[2].Fen = [[{ who: "Fen", text: "one" }], [{ who: "Fen's mother", text: "two" }]];
+    try {
+      for (const want of [["Fen", "one", fen.id], ["Fen's mother", "two", P[0]!.id], ["Fen's mother", "two", P[0]!.id]] as const) {
+        said.length = 0;
+        tap(zohra.x + 3, zohra.y - 2);
+        r.onTick();
+        run(() => rook().action.kind !== "walk", 200);
+        tap(fen.x, fen.y);
+        r.onTick();
+        run(() => said.length > 0, 200);
+        expect([said[0]!.who, said[0]!.text, said[0]!.player]).toEqual(want);
+        for (let i = 0; i < 12; i++) r.onTick();
+      }
+    } finally {
+      delete STREET_AGAIN[2].Fen;
+    }
     // Once only.
     said.length = 0;
     for (let i = 0; i < 20; i++) r.onTick();

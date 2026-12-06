@@ -66,13 +66,21 @@ const D = (who: string, text: string): Line => ({ who, text });
  */
 export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
   2: {
-    Fen: [D("Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."), { ...D("Rook", "Cold water, Fen. Hot sets it."), in: ["Fen", "Fen's mother"] }],
+    Fen: [D("Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."), D("Rook", "Cold water, Fen. Hot sets it.")],
     Zohra: [D("Rook", "My daughter's nine. Has a girl come down these last few nights?"), D("Zohra", "...")],
     // The porter's two (the story thread's; Ladi chose the street on night 2 only for him): his son is sent in, then he says his piece and goes in. Rook says nothing.
     "The porter": [{ ...D("The porter", "Away in, son."), in: ["The porter's son"] }, { ...D("The porter", "Wheel never touched a dark stone. I'll say that for you."), in: ["The porter"] }],
   },
   3: { "Fen's mother": [D("Fen's mother", "He asked if you'd come by. I told him to sleep.")] },
 };
+
+/**
+ * What someone says to a later tap, once their first exchange is done (Ladi, 5 Dec: "Seeing both Fen and his mother disappear after
+ * that short dialogue on Night 2 looks kind of weird ... keep Fen and his mother out that night and give them some basic dialogue
+ * after the initial one"): by visit and name, a list of small exchanges; each tap says the next, and the last one repeats.
+ * The lines are the story thread's to write: empty until they are in, and a tap then says nothing more.
+ */
+export const STREET_AGAIN: Record<StreetVisit, Record<string, Line[][]>> = { 2: {}, 3: {} };
 
 /** Rook's thought as he walks the row (unvoiced), by visit: the story thread's, agreed by Ladi with the rest. */
 export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "Rook", text: "Not one shutter moved.", thought: true } };

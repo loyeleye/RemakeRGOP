@@ -6,7 +6,7 @@ import { CITY, CITY_PLACE, cityTile, type XY } from "../engine/city.js";
 import { Game, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
-import { STREET, STREET_LINES, STREET_THOUGHT, type StreetVisit } from "../engine/street.js";
+import { STREET, STREET_AGAIN, STREET_LINES, STREET_THOUGHT, type StreetVisit } from "../engine/street.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { voiced } from "../engine/voiced.js";
 import { cleanAction } from "./granny.js";
@@ -34,6 +34,8 @@ export class StreetRoom {
   /** The lines of the talk going on, each at its tick: one at a time, so a reply never lands on the line it answers (Ladi: "Fen didn't speak his line on Night 2 but Rook responded"). */
   private queue: { line: StoryLine; at: number }[] = [];
   private talkEnds = 0;
+  /** How many of each one's later exchanges (STREET_AGAIN) have been said. */
+  private again = new Map<number, number>();
 
   beatMs = STREET.beatMs;
   /** Played as part of Part 2's chain. */
@@ -83,6 +85,7 @@ export class StreetRoom {
     this.target = null;
     this.queue = [];
     this.talkEnds = 0;
+    this.again = new Map();
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -134,13 +137,17 @@ export class StreetRoom {
         const open = (i: number) => !this.met.includes(FIRST_ID + i) && !this.gone.includes(FIRST_ID + i);
         const ti = this.target - FIRST_ID;
         const i = open(ti) && lines(ti).length ? ti : this.people.findIndex((_, j) => j !== ti && open(j) && lines(j).length && cheb(this.player(FIRST_ID + j).pos, at) <= 1);
+        // Nothing first to say (or it is said): the one he tapped has their later exchanges, the next of them each tap, the last again.
+        const more = STREET_AGAIN[this.visit][this.people[ti]!.name] ?? [], n = this.again.get(this.target) ?? 0;
+        const later = i < 0 && more.length ? more[Math.min(n, more.length - 1)]! : null;
+        if (later) this.again.set(this.target, n + 1);
         this.target = null;
-        if (i >= 0) {
-          const id = FIRST_ID + i;
-          this.met.push(id);
+        if (i >= 0 || later) {
+          const id = FIRST_ID + (i >= 0 ? i : ti);
+          if (i >= 0) this.met.push(id);
           let sec = 0;
-          for (const l of lines(i)) {
-            const by = l.who === "Rook" ? ROOK_ID : id, at = g.tick + Math.ceil((sec * 1000) / this.beatMs);
+          for (const l of later ?? lines(i)) {
+            const named = this.people.findIndex((q) => q.name === l.who), by = l.who === "Rook" ? ROOK_ID : named >= 0 ? FIRST_ID + named : id, at = g.tick + Math.ceil((sec * 1000) / this.beatMs);
             const line: StoryLine = { who: l.who, text: l.text, player: by, ...(l.thought ? { thought: true as const, quiet: true as const } : voiced(l.who, l.text) ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) };
             if (sec === 0) this.lines.push(line);
             else this.queue.push({ line, at });
