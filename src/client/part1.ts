@@ -103,7 +103,7 @@ export interface Held {
    * `sfx`: one of Part 2's sounds (client/part2-sfx.ts), `at` seconds after the picture comes up;
    * `ph`: what the picture shows, in words on its card until it is drawn.
    */
-  pictures: { slot: string; hold: number; ph?: string; lines?: { who: string[]; text: string; quiet?: true; draft?: true }[]; shake?: string; live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number }; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number }; low?: true; far?: true; push?: true }[];
+  pictures: { slot: string; hold: number; ph?: string; lines?: { who: string[]; text: string; quiet?: true; draft?: true; /** Seconds of the picture alone before this caption (in place of the scene's `gap`), and how long it holds (in place of the scene's `line` and the reading time). */ before?: number; sec?: number }[]; shake?: string; live?: { layer: string; at: [number, number]; sec: number; low: number; deg: number }; cut?: true; fade?: number; hush?: true; sfx?: { name: string; at: number }; low?: true; far?: true; push?: true }[];
   /**
    * (A picture marked `push`: the fight's knockdown thud and Rook's grunt as it comes up, once: she has thrown him down.)
    * ("yard": Part 2's yard at night: wind, the brazier low; the low note from the picture marked `low`, the far knocks once at the one marked `far`; at `hush` the fire and the note fade and the wind stays, lower.)

@@ -86,10 +86,10 @@ export const RUN1 = {
      * Between his two lines, after the picture (the story thread, 6 Dec, on Ladi's "I like the crew saying that they saw something fall and
      * then Rook saying I fell"): Outrider drops his eyes from the net to Rook and asks, and Rook answers, his first words on the low grounds.
      * Outrider's wording is the story thread's, chosen by Ladi over a plainer one after trying both (6 Dec: "Let's do the crate. I like the
-     * crate, actually."), so it has no draft mark: a man joking at his own expense, friendly. "I fell." is Ladi's own ask, so it has none either. Each is held `sec` seconds, a little over its take; Outrider goes straight on after Rook's.
+     * crate, actually."), so it has no draft mark: a man joking at his own expense, friendly. "I fell." is Ladi's own ask, so it has none either. Each is held `sec` seconds: its take and the story thread's pause after it (6 Dec, a draft: 0.9 s of nothing before "I fell.", 0.8 s after it, and none after his remark); Outrider goes straight on after Rook's.
      */
-    ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 5.1 },
-    fell: { text: "I fell.", sec: 1.2 },
+    ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 5.7 },
+    fell: { text: "I fell.", sec: 1.4 },
     /**
      * Outrider's answer to that, asked for by Ladi (6 Dec: "He should make some acknowledgement of what Rook said. Like 'That's quite a long
      * way isn't it?' Then he goes straight to asking about the Brazier"; ), so no draft mark. Said lightly;

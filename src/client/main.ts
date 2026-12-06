@@ -3510,11 +3510,11 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
     t += i > 0 && !m.cut ? m.fade ?? H.fade : 0;
     for (const line of m.lines ?? []) {
       // Long enough to read, and to hear its clip out.
-      const len = Math.max(H.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5);
+      const len = line.sec ?? Math.max(H.line, line.text.length * 0.055, (VOICE_SECONDS[`${line.who[0]}|${line.text}`] ?? 0) + 0.5), gap = line.before ?? H.gap;
       // Part 2: a line with no clip yet (Outrider's, waiting on Ladi) shows without a babble.
-      at(t + H.gap, () => sceneLine(caption, line, line.quiet || (chainPart === 2 && !line.who.some((w) => sound.hasClip(w, line.text)))));
-      at(t + H.gap + len, () => caption.classList.remove("on"));
-      t += H.gap + len;
+      at(t + gap, () => sceneLine(caption, line, line.quiet || (chainPart === 2 && !line.who.some((w) => sound.hasClip(w, line.text)))));
+      at(t + gap + len, () => caption.classList.remove("on"));
+      t += gap + len;
     }
     t += m.hold;
     if (i === 0) first = t;
