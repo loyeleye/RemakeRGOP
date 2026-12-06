@@ -694,5 +694,8 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Outrider|Harder, then, lads. Is it made of stone? It is not.": 3.48,
   "Outrider|You want something bright? Have this, go on, have it!": 4.66,
   "The sister|I sit with the examiners today. I'm not allowed. Look for the one with her arms folded.": 4.56,
-  "Solenne|Salvage, watch that shard and keep the fire fed.": 3.05,
+  "Solenne|Salvage, watch that shard and keep the fire fed.": 3.05,  "Fen|I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood.": 6.22,
+  "Rook|Cold water, Fen. Hot sets it.": 2.2,
+  "Fen's mother|He asked if you'd come by. I told him to sleep.": 2.72,
+  "The Fixer|It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid.": 14.92,
 };

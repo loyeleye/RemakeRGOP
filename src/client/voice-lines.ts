@@ -727,6 +727,11 @@ export const VOICE_LINES: Record<string, string> = {
   "Outrider|You want something bright? Have this, go on, have it!": "pack:music/p2-outrider-voice.pack.json#outrider-want-something-bright-have",
   "The sister|I sit with the examiners today. I'm not allowed. Look for the one with her arms folded.": "voice/p2/f1/the-sister-sit-with-examiners-today.mp3",
   "Solenne|Salvage, watch that shard and keep the fire fed.": "voice/p2/6/solenne-watch-shard-fire-fed.mp3",
+  // The Fixer's street and run 9's job line (Sogni takes by the gameplay thread, 6 Dec UTC; drafts, not yet heard by Ladi).
+  "Fen|I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood.": "voice/p2/street/fen-i-washed-mister.mp3",
+  "Rook|Cold water, Fen. Hot sets it.": "voice/p2/street/rook-cold-water-fen.mp3",
+  "Fen's mother|He asked if you'd come by. I told him to sleep.": "voice/p2/street/fens-mother-he-asked-if.mp3",
+  "The Fixer|It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid.": "voice/p2/h3/the-fixer-its-my-warehouse.mp3",
 };
 
 /**
