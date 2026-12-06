@@ -167,3 +167,9 @@ Build thread, same minute: Part 1's chain ends on its end card and has no Hesta 
 order to copy. The build keeps camp, black, still, black, then the "End of Part 2" card. Whether the card
 should come before the teaser is open; Ladi will see it in the preview.
 
+Added 12:43 AM: the cutscene thread says the lantern's look is fixed by stills Ladi locked (g-r10-2,
+b-lesson-lantern, p2-c6-v4), a round brass cage lantern, so the still keeps it. I checked camp still c6-b and
+agree. My "plain" worry is withdrawn and the bible now points at the art. Hush's sheet has gloves to near the
+elbow; in the still the green sleeve covers the forearm. One note sent back [mine]: in c6-b the panes are clear
+with one blue pane, and in the teaser still every pane is blue.
+

@@ -108,7 +108,10 @@ wins, then the story bible, and this file gets fixed.
 
 **2. Physical and visual anchors** [Cast]
 - Afro-Latina girl, light brown skin, dark eyes, a rounded cloud of tight black curls with a few blue ringlets by
-  her face. "Poised and bossy, no gap-toothed grin." Her lantern: plain, one pane missing, no magical power [L].
+  her face. "Poised and bossy, no gap-toothed grin." Her lantern: plain, one pane missing, no magical power [L]. As drawn in the stills Ladi
+  locked (per the cutscene thread, 6 Dec: g-r10-2, b-lesson-lantern, p2-c6-v4 of 27 Nov; I checked camp still
+  c6-b): a small round brass cage lantern with a ring on top and a foot, clear panes and blue. So "plain" means
+  ordinary and without power, not unadorned [my reading]. The art is the reference for its look.
 
 **3. Voice and dialogue rules**
 - Sentences: short, flat statements of what she sees. Vocabulary: a child's plain words.
@@ -466,7 +469,7 @@ Claude's proposal.
 | Rook | lodestone staff | right hand, held low at his side, stone end up, the blue wrap under his hand; never on his back | Cast for Arc 2 on ("held low in his right hand"); D for Arc 1, whose sheets name no hand |
 | Rook | Solenne's shard, runs 5 to 8 | closed left fist, at his side; raised in front of him when it must be seen | "in his fist" A; left D |
 | Rook | Zohra's shuttered lantern, after run 8 | hangs from the hook on his belt at the left hip; taken in the left hand by its top hook when he opens it | hip: L (the Rook still, "hand to the lantern on his hip"); left D |
-| Rook | brass cage lantern, Arc 2 on | left hand, held low by its hook | Cast, approved |
+| Rook | brass cage lantern, Arc 2 on (must be drawn clearly unlike Lumi's round brass cage lantern; cutscene thread's note, 6 Dec) | left hand, held low by its hook | Cast, approved |
 | Rook | end credits | nothing in either hand; the mask worn, or held in his left hand at his side once his face is shown | "carries nothing" L; "one hand" Cast; left D |
 | Lumi | her own lantern (plain, one pane missing) | both hands, in front of her chest | D; the sheet shows no lantern |
 | Hesta (Granny) | bag of honey drops, Part 1 | left hand, at her waist; she pulls with the right hand only | one-handed Bible; left D |
