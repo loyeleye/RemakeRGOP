@@ -180,3 +180,14 @@ Ladi there as an option; the locked still is not to be touched unless Ladi says 
 Added 12:45 AM: Ladi, cutscene thread, 12:44 AM, on my pane-colour note: "It reads as Lumi's lantern
 already". The still stays as locked [L]. My note is withdrawn.
 
+## Ladi after watching it in the preview (1:14 AM, from the build thread)
+- Ladi, build thread, 1:13 AM: "Also with this setup, none of the audience will feel bad for the crew dying
+  here. Which I'm guessing was the intended effect." My answer in the story thread: the right effect, not one I
+  planned; dread and no grief; the one small pang is the lamp hand (her camp line was "Genuinely curious, no
+  malice"), and I would keep it [mine].
+- Reported by the build thread, not seen by me in Ladi's words: the toss did not read (the lantern moved
+  without his hand; the build is animating his arm); Ladi asked the cutscene thread for a comic strip at the
+  teaser's start showing the lantern in his hand; Ladi had Outrider put back on his keg behind the fire.
+  So the teaser now opens on a strip and ends on a still. Watch taste 21 (too many stills in a row is bad):
+  the two are at opposite ends with the map between them, which should be fine.
+
