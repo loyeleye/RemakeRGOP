@@ -1899,3 +1899,23 @@ Lesson, again: the blind reader's first choice ("I said a crate") was the clever
 the plain one is structural: disarm now so the reveal lands harder. A blind read of one exchange cannot see
 that.
 
+## 6 Dec 2026, 2:38 PM: cold read, "Was that you?" against "I said a crate. Was I wrong?"
+Ladi, 2:36 PM: "Can you do a cold read pass on the was that you vs was it a crate?"
+Three cold readers. Two saw one version each and were told nothing about him (`workflow/net-man-blind-A.md`
+crate, `net-man-blind-B.md` plain); one saw both and was told what the story needs (`net-man-compare.md`).
+- Crate only: "warm, easygoing, curious"; "jokes gently"; "My gut says he's safe"; "I said a crate. Was I
+  wrong?" is "self-deprecating and friendly".
+- Plain only: "friendly, easygoing and a bit odd"; "also watchful"; "yes, go and eat, but keep an eye on him";
+  "the meal feels like a way to keep me close while he works it out".
+- Comparer: thought the plain one easier to half-trust in theory ("I said a crate" shows him "sizing up
+  salvage") but said the crate one makes the later turn land harder, because the player can look back on it,
+  and would ship the crate line.
+Reading [mine]: with one reader each this is thin, but it does not support my worry. The reader who met the
+crate line was the more disarmed, by the joke; the comparer's theory that it reads as fishing did not show up
+in the reader who actually met it cold. So on Ladi's own aim (disarm now, land harder later) the crate line
+does slightly better on both halves. Against it: "crate" is still my invention about what falls.
+Also found, and told to Ladi once: both single readers picked "That's quite a long way, isn't it?" [L] as the
+line that "sounds written"; the crate reader also named it as a reason to trust him ("a gentle joke, not
+suspicion"). Both noticed he shows no concern for a man who fell and finds the fire the remarkable part,
+which is intended.
+
