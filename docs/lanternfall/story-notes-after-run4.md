@@ -1764,3 +1764,16 @@ when he sees it, no answer from her. To settle before then: my optional far-off 
 not be dimming in that run; simplest is to drop the figure or keep it to one sighting past the map's edge);
 whether she had already heard of the price at the wall, which changes how "How much?" is acted [not ruled].
 
+## 6 Dec 2026, 12:21 PM: she sits at the camps (build thread's report)
+Reported by the build thread as Ladi's words of 6 Dec, 12:14 PM (in the note, not copied by the server, so I
+have not seen them verbatim): "What About when when Rook is saying the Dawn Creed. This whole Selene never
+sits thing was actually a misunderstanding that you had when I said Selene is not sitting previously."
+This matches the bible ("Sitting: NOT a rule", corrected 4 Dec). Built: at the camps after runs 5 and 6 Rook,
+Fen and Solenne sit on stones at their places. Camp 1: she sits with her back to the fire, glances at Rook,
+turns to the fire, all seated. Camp 2: she sits until her one step nearer the fire, gets up for it and stays
+standing through the names. Runs 5 and 6 unchanged (she stands on watch in run 5). Her run 6 figure has no sit
+clip, so camp 2 uses her usual model.
+My view sent to the build [D, mine]: at camp 2 she takes the step and sits again there, finished before
+"Rook."; then "She does not move, turn or answer". Standing still after the step is the fallback. Ladi's eye
+decides.
+
