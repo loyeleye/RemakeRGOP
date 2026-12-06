@@ -65,7 +65,8 @@ wins, then the story bible, and this file gets fixed.
   / "I'll eat, and I'll watch their hands while I do." / "He weighed that like a man who means to sell it." / "Not
   without the kid." Before run 3 [A, 2 Dec 9:05 PM]: "It still has not looked at me. The boy is behind her."
   Arc 1 Part 3 [Bible]: "You left me." / "You'll do it again." Credits [L]: "You can call me
-  Uncle Rook."
+  Uncle Rook." Street, night 2 [A, 5 Dec]: "Cold water, Fen. Hot sets it." and, each time Fen muddles it,
+  "Cold, Fen."
 
 **4. Relationship stakes**
 - Lumi: everything he does is for her. He never saw her go over, only the lantern fall [L].
@@ -295,7 +296,9 @@ hanging made a cold reader take her for a plant.
 - Real lines: "Mister?" (Arc 2 Part 2) [L]. Camp 2 [L "looks alright"]: "The sun gave light, and the light owes us."
   / "The bright were born to carry it. The rest carry the bright ones about when they're tired." / "What the dark
   asks for, we give with our hands open, so it can see we've got nothing." / "I'm Fen, by the way, in case you were
-  wondering, which you weren't, I can tell."
+  wondering, which you weren't, I can tell." Street, night 2 [L, 5 Dec, Ladi's own]: "I'll do it cold, Mister!" /
+  "I'll do it cold then set it to hot like you said... or was it the other way?" / "I'll do it hot then set it to
+  cold like you said... or was it the other way?" (a model of sincere-and-wrong that keeps going).
 
 - How he came to be with the crew [L, 28 Nov; the group A, 3 Dec 10:11 PM]: he is one of the city children who
   pick the wreck field past the last lamp for things to sell. He was separated from them at dusk and followed
