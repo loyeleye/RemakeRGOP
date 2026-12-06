@@ -1296,7 +1296,7 @@ this change?"
 Checked against: she never shows a limit [L]; her light costs memory, the unimportant first [L]; she knows
 where her shard is, always; the Fixer spends a lantern of her light without her knowing (Arc 4); run 8's
 thieves and its FINAL thought; run 9's shuttered lantern; nightshades are what is left of people [L].
-My answer, 6:04 PM [mine]: yes, with conditions.
+My answer, 6:03 PM [mine]: yes, with conditions.
 1. It never dims while she is on the map; nobody implies she is tired; she never remarks on it. Ladi's reason
    ("because Solenne is away from it") makes it the shard's limit, and makes her the source.
 2. Show it, do not explain it. Player's understanding: "her light is strongest near her." NOT on screen: that
