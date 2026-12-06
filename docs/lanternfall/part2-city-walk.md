@@ -60,6 +60,18 @@ DROPPED [L]: Fen's second line, "You've still got the cut, Mister. It's stopped,
 flagged). Wired without the draft mark (build commit ef18b48). Agreed is not locked. The draft as sent is kept
 below as the record.
 
+### NIGHT 2 FOLLOW-UPS AS THEY NOW STAND (Ladi, 11:39 PM: "Use capital Mister and yes Rook can answer.")
+Wired in build commit d7287d3, no draft marks. Agreed is not locked.
+- Fen, 1 [A]: "Cold. Not hot. I'll do it again cold, then, that's three times."
+- Fen, 2 [L]: "I'll do it cold, Mister!"
+- Fen, then taking turns on every later tap [L]:
+  "I'll do it cold then set it to hot like you said... or was it the other way?"
+  "I'll do it hot then set it to cold like you said... or was it the other way?"
+- Rook, after each of those two [A, Ladi: "yes Rook can answer"]: "Cold, Fen."
+- His mother, 1 [A]: "That cut on your head needs washing."
+- His mother, repeats [A]: "A minute, Fen. Then in."
+My repeater "I'll do it cold, Mister." is replaced by Ladi's lines. How this came about is below.
+
 ### Fen's repeating line: Ladi's own lines proposed, 11:36 PM (edited 11:37 PM) [L wording; not yet ruled in]
 Ladi (build thread): "Fen's \"I'll do it cold, mister\" doesn't sound like a repeatable line to me. You could
 have him confuse the instructions you gave him and mix between those lines as his final lines." Ladi's lines,

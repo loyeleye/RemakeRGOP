@@ -1622,3 +1622,10 @@ Fen." [D]. Asked which spelling of "mister". Waiting for Ladi.
 Lesson: my blind reader passed "I'll do it cold, Mister." as repeatable and Ladi, playing it, did not. A reader
 judging a repeat on paper is not a player tapping it. For repeating lines, alternate two, or make the repeat
 itself the joke.
+
+## 5 Dec 2026, 11:39 PM: Fen's muddle and Rook's "Cold, Fen." are in [L and A]
+Ladi (build thread): "Use capital Mister and yes Rook can answer." Night 2 at the door now runs: the fixed
+exchange; Fen "Cold. Not hot. I'll do it again cold, then, that's three times." [A]; Fen "I'll do it cold,
+Mister!" [L]; then Ladi's two muddles taking turns [L], each answered by Rook's "Cold, Fen." [A]. His mother's
+two lines are unchanged. Build commit d7287d3. Recorded 11:43 PM. Four new takes asked of the gameplay thread by the
+build; I sent acting notes [D]. "Cold, Fen." also goes into Rook's real lines in the bible.
