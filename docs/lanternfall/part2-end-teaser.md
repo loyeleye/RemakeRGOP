@@ -114,7 +114,7 @@ woman Ladi has ruled ("never petty"; "You *like* to dislike her"). What I did ab
 - "Not a grinning boss who prices things aloud" is on Ladi's cliche list for Outrider. Line 3 names his
   terms. I kept it because Ladi's own scene has him "explaining his stupid plan", and he says it as a favour
   he would ask, with thanks, and no price. If it reads as the cliche, cut line 3 and keep line 2 alone.
-- The camp's border lamps and the road posts are two things. The border lamps are the lamp hand's (he fills
+- The camp's border lamps and the road posts are two things. The border lamps are the lamp hand's (she fills
   and lights them each dusk); the road posts were lit by the boy and Rook. The teaser uses the border lamps.
 - Outrider does not raise his voice. The yard stays the only time he does.
 - Why whoever it is reaches the camp is not said. (The bible has Hush tracking Solenne's glow, and she used
@@ -133,7 +133,7 @@ File: `workflow/end-teaser-blind.md`. One blind read, one cold bible check, one 
 - Outrider's last beat: saying nothing ranked first. Lost: "That'll be the wind, lads. Is there a wind?
   There's..." (stock, and trailing off is the crew's shape, not his); "Down, lads. Down, and not a word."
   (the yard's line again); a cheerful "Friend!" (kills the dread and would be a second raised voice).
-- My mistakes the check caught: I had the road posts going out and the lamp hand claiming he filled them;
+- My mistakes the check caught: I had the road posts going out and the lamp hand claiming she filled them;
   I quoted two crew lines to the reader as heard in the yard when they are switched off; and I had a glove
   lifting the lantern, which the carries table rules out.
 
@@ -141,3 +141,15 @@ File: `workflow/end-teaser-blind.md`. One blind read, one cold bible check, one 
 New voice takes: Outrider 2, the lamp hand 1. One still (the lantern and the glove), which needs Ladi's go
 and a look at the glove against Solenne's arm before anyone draws it. The build would need the border lamps
 to go out one at a time on the camp map.
+
+## As built (12:42 AM, build thread's report, commit 79c9bb9; I have not watched it)
+Preview jump `?part2=teaser`; `engine/teaser.ts`, `server/teaser.ts`. After the last hub night, before the
+"End of Part 2" card. The five at the fire on the second night's seats. Outrider's two lines, then every camp
+lamp out one at a time, farthest from the fire first, 0.9 s apart; the lamp hand's line with the third lamp,
+and she turns to where the first went; with the last out the rest turn; the fire dies; black 3 s; end card.
+Not built yet: Lumi's lantern in Outrider's hand and the toss (no prop), any music, the still.
+Correction: the lamp hand is a woman (`part2-demo-voice-list.md`, "The lamp hand (woman)"). This doc said "he"
+in two places; fixed. The build had it right.
+Sent back to the build [D, mine]: the still goes after the black and before the card; Outrider turns last;
+match the order of card and teaser to whatever Part 1 does with Hesta's teaser, since Ladi set this one "in
+the same vein".
