@@ -543,7 +543,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   a strong light is shown and never explained. Fen can move them [L, 5 Dec 6:43 PM: "Yes Fen can carry a heavy
   light. Fen has enough light in him to do simple pulls of Heavy Light"]. NOT ruled, do not build on: whether
   they are light that sank from the islands.
-- **The shard away from her [L idea, 5 Dec 6:01 PM, asked of me; conditions mine].** From the first hub night
+- **The shard away from her [L, kept 5 Dec 6:56 PM: "I think it's okay to keep it. Especially if we show the
+  cooldown disappear when Solenne comes back in Part 3"; conditions mine].** In Part 3, once she is back, the
+  shard stops dimming, and the player sees it. Shown, not said: she does not remark on it. From the first hub night
   the shard dims while it is uncovered and brightens again covered, "because Solenne is away from it". It never
   dims while she is on the map. On screen only "dims" and "brightens": never "runs down", "running out", "fills"
   or a stated cause, because her sheet hides that she "is running out" and nothing may say the shard feeds from
