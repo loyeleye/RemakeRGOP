@@ -1560,3 +1560,13 @@ Made with the v2 profile and the notes as they stand; handed to the build. Files
 notes' order. Extra takes were needed on lines 1, 15 and 24 (the tool read the prompt aloud or changed words).
 Line 26's "Fen" was heard by the word check as another word on every take, as with earlier takes of the name;
 the cleanest was kept and flagged for Ladi's ear. Ladi has not judged the takes yet.
+
+## 5 Dec 2026, 10:31 PM: Rook's voice profile is v3 after all [L]
+Ladi heard the 26 made with v2 (gameplay thread, 10:30 and 10:31 PM): "It's missing his african american
+accent in a lot of his takes" / "let's use the african american atlanta businessman." All 26 are being made
+again with the v3 profile and "A young father" in the style line; my notes are unchanged. "Businessman" is in
+the voice profile only and is not a story fact [my reading; he is a lamplighter in the bible]. The entry of
+10:23 PM is overtaken by this one.
+Lesson for acting notes: the profile carries the voice and the accent; a long direction after it can crowd it
+out. If the accent drops on a take, repeat the accent sentence last in the director's notes before trying
+anything else.
