@@ -15,9 +15,15 @@ let stripOff: (() => void) | null = null;
 const seen = new Set<PanelsId>();
 
 /** Each view: put the room's panels up if they are new. `done` tells the room they are over (or were seen before). */
+/** A new room: its stills are numbered from 1 again, so none of them is taken for the last room's. */
+export function panelsFresh() {
+  shownN = -1;
+}
+
 export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; /** Says a line in its voice; returns the clip's length in seconds where it has one. */ speak: (who: string, text: string) => number | void; face: (who: string, text: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
-  // A held strip goes when the room's view stops carrying it.
-  if (!p) return void stripOff?.();
+  // A held strip goes when the room's view stops carrying it. And the count starts over: every room numbers its own stills from 1, so
+  // the next room's first still (the wreck city's wide picture, after run 6's) must not be taken for one already shown.
+  if (!p) return void ((shownN = -1), stripOff?.());
   if (p.n === shownN) return;
   shownN = p.n;
   const P: PanelSet = PANELS[p.id];

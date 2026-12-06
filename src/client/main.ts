@@ -74,7 +74,7 @@ import { StoryRoom } from "../server/story.js";
 import { Kitchen } from "./kitchen.js";
 import { DREAM, EVENING, GLOW, HELD, MENU_RUNS, MORNING, OPTIONAL_RUNS, PART1, SUPPER, loadFar, loadPlace, pieceIndex, pieceOfRun, pieceOfWalk, savePlace, type Held, type Piece } from "./part1.js";
 import { HELD2, PASTS, PART2, loadPlace2, piece2Index, piece2OfRun, savePlace2 } from "./part2.js";
-import { panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
+import { panelsFresh, panelsWatch, wideLine, wideOff, wideSlot } from "./panels.js";
 import { walkStep, type Walker } from "./walk-steps.js";
 import { fenHoodFigure, run2SceneEye } from "./run2-scene.js";
 import { card as storyCard, ENDING, KindlingEnding, lanternCard } from "./ending.js";
@@ -181,6 +181,7 @@ function connectOnline(code: string, name: string) {
     setTimeout(() => link?.close === closeIt && connectOnline(code, name), 1500);
   };
   const closeIt = () => ws.close();
+  panelsFresh();
   link = { send: (m) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m)), close: closeIt };
   history.replaceState(null, "", `?room=${code}`);
 }
@@ -190,6 +191,7 @@ function connectPractice(name: string) {
   practice = true;
   const r = new Room("SOLO");
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
+  panelsFresh();
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
   link.send({ t: "hello", name });
   link.send({ t: "bot", guild: 1, level: botLevel() });
@@ -575,6 +577,7 @@ function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "p
   storyRoom = r;
   runHints = { walkSince: 0, reminded: false, misses: 0, rescued: false };
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
+  panelsFresh();
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
   const hello = () => link?.send({ t: "hello", name: name || "Rook" });
   // Run 2 opens on Lumi's unlit lantern, where the eye was, before play.
