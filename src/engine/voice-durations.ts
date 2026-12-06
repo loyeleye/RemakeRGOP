@@ -698,6 +698,10 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Rook|Cold water, Fen. Hot sets it.": 2.48,
   "Fen's mother|He asked if you'd come by. I told him to sleep.": 2.72,
   "The Fixer|It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid.": 14.92,
+  "Fen|Cold. Not hot. I'll do it again cold, then, that's three times.": 4.2,
+  "Fen|I'll do it cold, Mister.": 1.13,
+  "Fen's mother|That cut on your head needs washing.": 1.85,
+  "Fen's mother|A minute, Fen. Then in.": 2.19,
   "The porter|Away in, son.": 1.22,
   "The porter|Wheel never touched a dark stone. I'll say that for you.": 3.5,
 };
