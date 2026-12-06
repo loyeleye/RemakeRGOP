@@ -1406,7 +1406,7 @@ The gap: the Fixer's third offer names no job ("There is, across the water tomor
 unlike his first two.
 Line steps, one blind read (`workflow/run9-objective-blind.md`); bible check done by me against the Fixer's
 sheet (asked-for work only, no wink, kind, no neat last line) and Rook's (thoughts notice; no list shapes).
-Sent 7:25 PM:
+Sent 7:23 PM:
 1. Fixer, after "I'll take it." [D]: "It's my warehouse on the far bank. The brazier in the yard has gone cold,
    and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning
    before then. There are lights loose all through the alleys round it, and one of those alleys is flooded,
