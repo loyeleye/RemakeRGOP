@@ -397,7 +397,12 @@ export function arrivalCast(name: "fixer" | "fenmom") {
   return models[name] ? name : name === "fixer" ? "crew-gate" : "crew-lamp";
 }
 /** Lumi's lantern in Outrider's hand in the teaser: its height (of his), and his toss of it (seconds in the air and in the hand, how high in world units, how far it tips). The toss is the build's. */
-export const TOSS = { size: 0.18, lit: 0.8, air: 0.8, rest: 0.5, height: 0.8, tip: 0.5 };
+const TOSS_Q = new THREE.Quaternion(), TOSS_X = new THREE.Vector3(1, 0, 0);
+export const TOSS = {
+  size: 0.18, lit: 0.8, air: 0.8, rest: 0.5, height: 0.8, tip: 0.5,
+  /** His right arm (radians about each bone's own x): how far the upper arm and forearm are held forward, the dip before a toss and at the catch, the flick up as it leaves (over the first `flick` of its time in the air), how far the hand follows it, the wind-up's length (s), and the share of the air time the catch gives over. */
+  arm: { upper: -0.35, fore: -1.1, dip: 0.3, up: -0.9, follow: -0.25, wind: 0.18, flick: 0.3, give: 0.2 },
+};
 /** Zohra's shut lantern on Rook's left hip (the cast thread's numbers, production/props/README.md, 6 Dec): where its ring hangs, and its height, in his body's units. */
 export const HIP_LANTERN = { at: [0.11, 0.47, 0.02] as const, size: 0.12 };
 /** The city's own people (the cast thread's porter-rigged, porterson-rigged and zohra-rigged, 1 Dec; Ladi, 5 Dec: "Zohra and the Porter's son are missing 3d models"): asked for when the street or a city run opens; until they are in, a crew figure stands. */
@@ -3649,12 +3654,28 @@ export class World {
       });
       this.scene.add(this.tossed);
     }
-    const u = body.userData as { hand?: THREE.Object3D | null };
-    if (u.hand === undefined) u.hand = body.getObjectByName("prop_R") ?? body.getObjectByName("hand_R") ?? null;
-    const at = u.hand ? u.hand.getWorldPosition(new THREE.Vector3()) : body.getWorldPosition(new THREE.Vector3()).setY(1);
+    const u = body.userData as { hand?: THREE.Object3D | null; upper?: THREE.Object3D | null; fore?: THREE.Object3D | null };
+    if (u.hand === undefined) (u.hand = body.getObjectByName("prop_R") ?? body.getObjectByName("hand_R") ?? null), (u.upper = body.getObjectByName("upperArm_R") ?? null), (u.fore = body.getObjectByName("foreArm_R") ?? null);
     // A toss: up and back to the hand over `air` seconds, a rest in the hand of `rest`; once he holds it, the toss in the air is finished and no more begin.
-    const ph = (time % (T.air + T.rest)) / T.air, up = ph < 1 && (!t.held || this.tossUp) ? Math.sin(Math.PI * ph) : 0;
+    const cyc = time % (T.air + T.rest), ph = cyc / T.air, up = ph < 1 && (!t.held || this.tossUp) ? Math.sin(Math.PI * ph) : 0;
     this.tossUp = up > 0.02;
+    // His arm (Ladi, 6 Dec: "the lantern is just tossing without his hand moving. It doesn't read as him tossing it"): the forearm is held
+    // out in front of him with the lantern in it; it dips just before a toss, flicks up as the lantern leaves, follows it a little, and
+    // gives as it lands. Set over his clip's pose each frame (the clip writes the bones before this).
+    const wind = !t.held && cyc > T.air + T.rest - T.arm.wind ? Math.sin((Math.PI * (cyc - (T.air + T.rest - T.arm.wind))) / T.arm.wind / 2) : 0;
+    const flick = this.tossUp ? Math.max(0, 1 - ph / T.arm.flick) : 0, follow = this.tossUp ? Math.sin(Math.PI * Math.min(1, ph)) : 0;
+    // The catch: his hand gives under it as it lands, and comes back up over the same time after.
+    const land = (cyc - T.air) / (T.air * T.arm.give), give = !t.held || this.tossUp ? Math.max(0, 1 - Math.abs(land)) : 0;
+    // Negative turns lift the hand (the rig's own axis), so the dip and the give are added.
+    const lift = wind * T.arm.dip + flick * T.arm.up + follow * T.arm.follow + give * T.arm.dip * 0.6;
+    // Set from each bone's own first pose, never added to the last frame's: his idle does not rewrite these bones every frame.
+    for (const [o, a] of [[u.upper, T.arm.upper + lift * 0.35], [u.fore, T.arm.fore + lift]] as const) {
+      if (!o) continue;
+      const base = ((o.userData as { tossBase?: THREE.Quaternion }).tossBase ??= o.quaternion.clone());
+      o.quaternion.copy(base).multiply(TOSS_Q.setFromAxisAngle(TOSS_X, a));
+    }
+    body.updateMatrixWorld(true);
+    const at = u.hand ? u.hand.getWorldPosition(new THREE.Vector3()) : body.getWorldPosition(new THREE.Vector3()).setY(1);
     const h = this.tossed.scale.y;
     // The model stands on y = 0 with its hook at its top: hung by the hook, its top is at the hand.
     this.tossed.position.set(at.x, at.y - h + up * T.height, at.z);
