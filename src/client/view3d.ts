@@ -21,6 +21,7 @@ import { DRESS, dressVerge, quarryPit, sieveGrain, sieveMask, sievePaths, wellLo
 import { SIEVE } from "../engine/sieve.js";
 import { RESCUE_LOOK, RescueFx, type VillagerRig } from "./rescue-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
+import { dressField } from "./field-dress.js";
 import { dressYard } from "./yard-dress.js";
 import { CampFx, Run2Fx, dressCamp, dressDayPoles } from "./camp-dress.js";
 import { Run2SceneFx } from "./run2-scene.js";
@@ -2242,7 +2243,16 @@ export class World {
     const wayside5 = shrine.id === RUN5.shrine, culvert = shrine.id === RUN6.shrine;
     // The far floating islands would stand half sunk in that land: none there.
     const border = shrine.id === BORDER.shrine;
-    this.distant.visible = !wayside5 && !culvert && !border && !this.shipFx && !shrine.id.startsWith("daywalk-") && shrine.id !== HUB.shrine;
+    // The wreck field (Part 2 before the road: run 1's wreck, the camp, run 2's yard, the yard of runs 3 and 4): flat dark
+    // ground and ruins to the horizon, not Part 1's floating island (field-dress.ts).
+    const field = shrine.id === RUN1.shrine || shrine.id === CAMP.shrine || shrine.id === RUN2.shrine || shrine.id === OFFSPRING.shrine;
+    if (field) {
+      island.visible = false;
+      const land = new THREE.Group();
+      g.add(land);
+      dressField(land, W, H, W * 3 + H, this.low);
+    }
+    this.distant.visible = !field && !wayside5 && !culvert && !border && !this.shipFx && !shrine.id.startsWith("daywalk-") && shrine.id !== HUB.shrine;
     // The border road (Part 2, the border run): open dark ground, the old street and the maps thread's pieces (border-dress.ts), the dusk's dark on its materials.
     if (border) {
       island.visible = false;
@@ -2363,12 +2373,12 @@ export class World {
     const tiers: [number, number, number][] = [[0.9, 0.24, -4.5], [2.6, 0.2, -6.5], [4.3, 0.17, -3.6]];
     const fallU = { value: 0 };
     this.timeUniforms.push(fallU);
-    const falls = th.particles !== "embers" && !shrine.landing;
+    const falls = th.particles !== "embers" && !shrine.landing && !field;
     const tierList: { x: number; y: number; z: number; r: number; group: THREE.Group }[] = [];
     // Each island turns its tiers a different way so no two look alike.
     const spin = [...shrine.id].reduce((h, ch) => h + ch.charCodeAt(0), 0) * 0.37;
     // (The low one has none: it lies in cloud, and a lower step would show through it like a flap.)
-    (shrine.landing ? [] : tiers).forEach(([a0, size, ty], i) => {
+    (shrine.landing || field ? [] : tiers).forEach(([a0, size, ty], i) => {
       // A story place keeps its tiers clear of the landing and the falls: off the west, north-east and east rims.
       const a = shrine.lobes ? (shrine.tierAngles ?? [3.5, 5.5, 0.2])[i]! : a0 + spin;
       const e = edge(a);
