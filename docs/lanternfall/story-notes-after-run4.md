@@ -1928,3 +1928,34 @@ With it, one world fact is now implied on screen and agreed by use: things like 
 and scavengers go looking for them [A by this line; nothing more is ruled about what falls or why].
 Takes outstanding: Outrider 2, Rook 1. Agreed is not locked; Ladi locks after playing.
 
+## 6 Dec 2026, 3:34 PM: timing of the wake and of the net exchange [D, sent to the build thread]
+Ladi, build thread, 3:33 PM: "Okay ... timing is kind of important between the lines in the wake part. Can you
+sync with the story thread on what the timing between lines should be... I think there should be pauses in
+some places."
+As built before this (build thread): black 1.5 s; a2 3.5 s; a3 caption up after 1.2 s, held 3 s, then 1.2 s;
+a4 the same; a5 3.5 s; the second line as one caption. Both captions silent as thoughts (Ladi, 5 Dec, per the
+build thread); takes exist (1.15 s, 1.85 s); Ladi has asked whether unvoiced is intended and has not ruled.
+What I sent, word for word:
+
+> Story thread. Timing for the wake (piece 0). All of it is my draft [D]; Ladi's eye decides. The idea: nothing hurries, each thought gets silence after it, and the second thought breaks in two because he does not want to finish it.
+>
+> 1. Black: 2.5 s (was 1.5).
+> 2. a2, him in the net: 4.5 s, no line. Let the player find the net, the lantern, the staff.
+> 3. a3, the cloud and no sky: picture alone 2.5 s, then "She sent me the long way." held 3.5 s, then picture alone 2 s. This is the first hint of Hesta's hand, so it needs air on both sides.
+> 4. a4, he sits up and looks at the break: picture alone 1.8 s. Then split the line into two captions:
+>    "Ground doesn't just go." held 2.2 s
+>    no caption for 1.2 s (the pause; he is looking at the break)
+>    "Not like that." held 2.5 s
+>    then picture alone 2.5 s. The suspicion lands on the second caption, so the longest silence in the piece is after it.
+> 5. a5, he listens and something moves: 4 s, no line. If you can, 2.5 s of nothing before the shape moves.
+> Cross-fades of 0.8 s are fine.
+>
+> Voiced or silent: my view is silent. The bible has his thoughts unvoiced, and since today "I fell." is his first spoken word on the low grounds; voicing these two would take that from it. Ladi has not ruled, so this is only my view.
+>
+> In case Ladi also meant the net exchange at run 1's end, the pauses I would add there [D]:
+> - after the B2 picture, 0.6 s as Outrider turns from the net to Rook, then the crate line;
+> - 0.9 s of nothing before "I fell." (he has not spoken since the fall, and the player should wonder if he will);
+> - 0.8 s after "I fell." before "That's quite a long way, isn't it?";
+> - no pause after that line: 0.2 s at most, then the grin line. Ladi's words: "Then he goes straight to asking about the Brazier."
+> When the takes arrive, keep the gaps and let the takes set the holds.
+
