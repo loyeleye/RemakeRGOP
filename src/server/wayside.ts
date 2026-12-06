@@ -290,10 +290,13 @@ interface V5 {
   gather: number;
   /** The leap it owes after a second tear: covering the shard does not call it off. */
   forced: boolean;
-  leap: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number } | null;
+  /** Landed from a leap: the tick it stands until (-1: not), and whether its eye turns on him then (not after the far leap a tear sends it on). */
+  rest: number;
+  restLook: boolean;
+  leap: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; /** The far leap a tear sends it on: no eye when it lands. */ far?: true } | null;
 }
 function freshV5(): V5 {
-  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null };
+  return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null, rest: -1, restLook: false };
 }
 type Why = "glass" | "warmth" | "rook" | "fen" | "hide";
 interface It {
@@ -1307,6 +1310,12 @@ export class WaysideRoom {
     if (v.leap) return this.stepLeap(it);
     // Gathering itself to leap: it faces him; covering the shard calls it off.
     if (v.gather >= 0) return this.gather(it);
+    // Just landed: it stands; then (by him) its eye starts to turn.
+    if (v.rest >= 0) {
+      if (g.tick < v.rest) return;
+      v.rest = -1;
+      if (v.restLook && this.seen()) v.look = RUN6.eye.ticks;
+    }
     // Its eye on him (run 4's, harsher: RUN6.eye): it stands and stares; covering the shard lets him go.
     if (v.look > 0 || v.gaze > 0) {
       this.stare(it);
@@ -1421,16 +1430,22 @@ export class WaysideRoom {
     this.turnIt(it, Math.atan2(me.y - it.y, me.x - it.x));
     if (g.tick < v.gather) return;
     v.gather = -1;
+    // Torn, it leaps far from him (run 4's bolt), the farthest such spot it can find; else its own leap, to land by him.
+    const far = v.forced && RUN6.strike.far > 0;
     v.forced = false;
     v.spin = 0;
-    const R = O.size / 2 + L.land, base = Math.atan2(it.y - me.y, it.x - me.x);
-    for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
-      const to = { x: me.x + Math.cos(base + da) * R, y: me.y + Math.sin(base + da) * R }, q = pt(Math.round(to.x), Math.round(to.y));
-      if (!b.inside(q) || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Water) continue;
-      if (Math.hypot(to.x - hide.x, to.y - hide.y) <= RUN6.v5.hideNear) continue;
-      it.eat = -1;
-      v.leap = { from: { x: it.x, y: it.y }, to, t0: g.tick, ticks: Math.max(1, L.ticks) };
-      return;
+    const base = Math.atan2(it.y - me.y, it.x - me.x);
+    const radii = far ? [RUN6.strike.far, RUN6.strike.far - 2, RUN6.strike.far - 4].filter((r) => r > O.size / 2 + L.land) : [];
+    for (const R of [...radii, O.size / 2 + L.land]) {
+      const away = R > O.size / 2 + L.land;
+      for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+        const to = { x: me.x + Math.cos(base + da) * R, y: me.y + Math.sin(base + da) * R }, q = pt(Math.round(to.x), Math.round(to.y));
+        if (!b.inside(q) || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Water) continue;
+        if (Math.hypot(to.x - hide.x, to.y - hide.y) <= RUN6.v5.hideNear) continue;
+        it.eat = -1;
+        v.leap = { from: { x: it.x, y: it.y }, to, t0: g.tick, ticks: Math.max(1, L.ticks), ...(away ? { far: true as const } : {}) };
+        return;
+      }
     }
   }
 
@@ -1444,7 +1459,10 @@ export class WaysideRoom {
     v.leap = null;
     it.face = Math.atan2(me.y - it.y, me.x - it.x);
     it.after = "rook";
-    if (this.seen()) v.look = RUN6.eye.ticks;
+    // Down, it stands a moment: after a far leap for `strike.away` and no eye; by him for `leap.rest`, and then its eye turns.
+    const rest = Math.max(0, Math.round(L.far ? RUN6.strike.away : RUN6.leap.rest));
+    if (rest > 0) (v.rest = g.tick + rest), (v.restLook = !L.far);
+    else if (!L.far && this.seen()) v.look = RUN6.eye.ticks;
   }
 
   /** Where to strike, for the ring on its back: 0 none; 1 the shard is out and he is in reach but not behind it; 2 a strike would land now. */

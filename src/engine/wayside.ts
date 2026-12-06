@@ -214,7 +214,10 @@ export const RUN6 = {
   // `leapEvery`th tear short of the last it leaps (its own leap, the tell first), whether or not he covers the shard.
   // Ladi, 3 Dec, 11:48 AM PT: "You can beat run 6 too easily by covering and uncovering the shard right under the offspring":
   // a tear whips it round to face him (so he has to get behind it again), and no strike lands for `again` ticks after one.
-  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 2, again: 6 },
+  // Ladi, 5 Dec, 7:16 PM PT: "the jump and then scan immediately makes run 6 not winnable. I think if he's hit he should jump far like
+  // he does in run 4": that leap after a tear lands at least `far` tiles from Rook (run 4's boltMin, 9; 0: onto him, as before), and it
+  // stands there `away` ticks with no eye before it comes back.
+  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 2, again: 6, far: 9, away: 4 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after
@@ -225,7 +228,8 @@ export const RUN6 = {
    * affordance"): it lands facing him and its eye turns as usual (`eye.ticks`) before its gaze can catch him.
    * `on` 0 turns it off (?leap=0, for Ladi to record the circling juke).
    */
-  leap: { on: 1, spin: 5, tell: 2, ticks: 3, land: 1.5 },
+  // `rest` (the same message): landed by him from its own leap, it stands this many ticks before its eye starts to turn (3; 0: at once, as before).
+  leap: { on: 1, spin: 5, tell: 2, ticks: 3, land: 1.5, rest: 3 },
   /**
    * Its eye, in place of the touch (Ladi, 1 Dec 12:32 PM: "The offspring kill on touch is unexpected because he did the
    * light distortion for all of round 4 ... less channel time, bigger radius"): run 4's eye (OFFSPRING.eye, its doc there),

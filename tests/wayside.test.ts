@@ -510,11 +510,39 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect([it.x, it.y]).toEqual([L.to.x, L.to.y]);
     // Down, facing him: no catch as it lands; its eye turns first (the charge), then its gaze has him if he stays.
     expect(v.caught).toBe(false);
-    expect(v.look).toBe(RUN6.eye.ticks);
+    // It stands `rest` ticks first (Ladi, 5 Dec: the jump and then the scan at once could not be won).
+    expect(v.look).toBe(0);
+    expect(RUN6.leap.rest).toBe(3);
+    for (let i = 0; i < RUN6.leap.rest - 1; i++) (r.onTick(), expect(v.look).toBe(0));
+    r.onTick();
+    expect(v.look).toBeGreaterThan(0);
     for (let i = 0; i < RUN6.eye.ticks && !v.caught; i++) r.onTick();
     expect(v.caught).toBe(true);
     for (let i = 0; i < 10 && r.state.closing < 0; i++) r.onTick();
     expect(r.state.why).toBe("rook");
+  });
+
+  it("torn a second time it leaps far from him, run 4's way, and stands there with no eye before it comes back", () => {
+    const r = room6(6);
+    toIt(r);
+    const v = r.state.v5, it = r.state.it!, me = r.state.game.players[0]!;
+    v.tears = RUN6.strike.leapEvery;
+    v.forced = true;
+    v.gather = r.state.game.tick;
+    r.onTick();
+    const L = v.leap!;
+    expect(L).not.toBeNull();
+    expect(L.far).toBe(true);
+    expect(Math.hypot(L.to.x - me.pos.x, L.to.y - me.pos.y)).toBeGreaterThanOrEqual(RUN6.strike.far - 4 - 0.001);
+    for (let i = 0; i < RUN6.leap.ticks && v.leap; i++) r.onTick();
+    expect(v.leap).toBeNull();
+    const at = [it.x, it.y];
+    for (let i = 0; i < RUN6.strike.away - 1; i++) {
+      r.onTick();
+      expect([it.x, it.y]).toEqual(at);
+      expect(v.look + v.gaze).toBe(0);
+    }
+    expect(v.caught).toBe(false);
   });
 
   it("v5: covering the shard while it gathers calls the leap off; landing with the shard covered catches nothing", () => {
