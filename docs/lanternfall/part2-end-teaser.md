@@ -1,10 +1,11 @@
 # Arc 1 Part 2: the teaser after the end (the crew's camp and the lantern)
 
-Story thread, 6 Dec 2026. STATUS, 12:32 AM: the teaser is IN, on my reading of Ladi's messages below (Ladi placed
-it as "an end of part teaser" at 12:18 AM and then ruled on its details). Marks: the idea and where it sits
-[L]; nothing in the scene names Solenne [L]; Outrider's second line [A: "Outrider's second line is good",
-12:31 AM]; Outrider's first line, the lamp hand's line and the staging [D, shown to Ladi at 12:26 AM, not
-objected to, not yet agreed in words]. Not built. No still or voice take without Ladi's own go.
+Story thread, 6 Dec 2026. STATUS, 12:35 AM: the teaser is IN [L, 12:32 AM: "The teaser is in, let's start
+building it"]. Ladi's go was passed by id to the build and cutscene threads at 12:34 AM. Marks: the idea, where
+it sits and that it is in [L]; nothing in the scene names Solenne [L]; Outrider's second line [A: "Outrider's
+second line is good", 12:31 AM]; Outrider's first line, the lamp hand's line and the staging [D: being built on
+Ladi's go for the teaser as a whole; Ladi has said nothing about these lines themselves]. The still spends
+Spark, so its cost goes to Ladi before any render; voice takes need Ladi's go too.
 
 ## Ladi (this thread, 6 Dec)
 - 12:11 AM: "After run 9, the \"How much?\" doesn't land. Maybe it needs stills or comic strips. I was also
@@ -23,6 +24,13 @@ objected to, not yet agreed in words]. Not built. No still or voice take without
   unintended consequence." / "Like you said, we don't want the crew themselves to name Solenne or anything in
   the scene to name Solenne but if the player believes it is her then that's not an issue."
 - 12:31 AM: "Outrider's second line is good".
+- 12:32 AM: "What was  your concern on the player thinking it is Solenne? Just in case I am missing something"
+  and "The teaser is in, let's start building it".
+- 12:35 AM, after I said the worry was a player holding "she killed five men over a lantern" against her
+  through Arc 2 Part 1: "To be fair, nobody in the audience really cares about the crew. They played on the
+  screen as selfish idiots who put Rook and Fen's lives at risk for their own vengeance. Them believing she
+  killed the crew would just make them see her as someone who is very brutal behind the scenes which is not
+  far from how she is read already at this stage of the story." I withdrew the concern.
 - The scene itself is Ladi's of 28 Nov, 9:15 PM: "They watched from a safe hiding spot how Rook defeated the
   offspring with [Solenne]'s help. They now see someone who can do what they can't. So they're going to hold
   on to something he wants, and that they know he wants in exchange for his cooperation. We can have a short
