@@ -144,7 +144,8 @@ const D = (l: HubLine): HubLine & { draft: true } => ({ ...l, draft: true });
 /** The first night and the last (the story thread's draft, for Ladi to judge by playing them; "I'll be back later." and "How much?" are Ladi's own). The lines in brackets stand in for what there is no clip for yet. */
 export const HUB_SCENE = {
   hand: D({ who: "", text: "(She turns from the window and holds out her gloved hand to him, palm up.)" }),
-  stay: D(F("It's yours, of course - but I've got crates that have to be at the order's gate tonight and half the lamps on that street have gone out, so could it stay out with him for one more night?")),
+  /** Opens with her name at Ladi's word (5 Dec, 5:29 PM: "Fixer's line right after that should be \"Solenne, it's yours of course...\""). */
+  stay: D(F("Solenne, it's yours, of course - but I've got crates that have to be at the order's gate tonight and half the lamps on that street have gone out, so could it stay out with him for one more night?")),
   later: D({ who: "Solenne", text: "I'll be back later." }),
   offer: D(F("That's a lamplighter's staff, isn't it? If you'd walk my crates to the gate tonight and keep the lamps lit on the way, I'd pay you for it.")),
   walk: D(R("I'll walk them.")),

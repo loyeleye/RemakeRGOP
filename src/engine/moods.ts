@@ -35,6 +35,8 @@ export const MOODS: Record<string, readonly string[]> = {
   // road are "The boy"'s (CREW.boy), and from the wayside camps on they are "Fen"'s: one face for both (SAME below). Neutral unless a rule names
   // another; "scared" has no line yet. Which face goes with which line is the gameplay thread's draft, not ruled by Ladi.
   Fen: ["neutral", "scared", "squint", "resolved", "spent"],
+  // The Fixer (Part 2): the cast art thread's one face (24 Nov), brought in at Ladi's ask ("Fixer needs a face for his bark bubbles", 5 Dec).
+  "The Fixer": ["neutral"],
   /** One face for now: the cast art thread's hooded "cold" draft (24 Nov), at Ladi's ask (27 Nov 6:19 PM). */
   Solenne: ["cold"],
 };
@@ -110,7 +112,7 @@ export const FACE_STANDIN: Record<string, string> = {};
 const SAME: Record<string, string> = { "The boy": "Fen" };
 
 /** Speakers whose portrait files go by a shorter name than the one over their lines. */
-const FACE_NAME: Record<string, string> = { "Sefa's grandmother": "grandmother", "Sefa's grandfather": "grandfather", "The lamp hand": "lamphand", "The cook": "cook", "The lantern man": "lanternman", "The gate one": "gateone" };
+const FACE_NAME: Record<string, string> = { "Sefa's grandmother": "grandmother", "Sefa's grandfather": "grandfather", "The lamp hand": "lamphand", "The cook": "cook", "The lantern man": "lanternman", "The gate one": "gateone", "The Fixer": "fixer" };
 
 /** The portrait file's name for a line ("lumi-smug"), or null if the speaker has none. */
 export function faceOf(who: string, text: string, mood?: string): string | null {
