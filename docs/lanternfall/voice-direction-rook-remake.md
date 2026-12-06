@@ -42,7 +42,14 @@ dramatic takes. So the prompt should say what he is and leave out what he is not
   leaves out what he does not. A bullet that starts "(For people, not the prompt" stays out of the prompt.
 
 ## The whole prompt, as the gameplay thread will send it (their wrapper; my two changes marked)
-PROFILE IN USE, 5 Dec, 10:24 PM: v2, by Ladi's choice in the gameplay thread at 10:23 PM ("lets do the working
+PROFILE IN USE, 5 Dec, 10:32 PM: v3, the businessman profile, by Ladi's choice after hearing all 26 made with v2.
+Ladi (gameplay thread, 10:30 and 10:31 PM): "It's missing his african american accent in a lot of his takes" /
+"let's use the african american atlanta businessman." Sent as: "Rook, a 28-year-old African American upper
+middle class businessman from Atlanta, and a father. A grown man's voice: feeling, but never childlike or
+whiny. He speaks with the natural voice, rhythm and accent of a Black man raised in Atlanta." Style line: "A
+young father". "Businessman" stays in the profile only; it is a voice instruction and not a story fact (my
+reading, below). All 26 are being made again.
+EARLIER, NOT IN USE: profile v2 as of 5 Dec, 10:24 PM: v2, by Ladi's choice in the gameplay thread at 10:23 PM ("lets do the working
 father one" / "v2"): "Rook, a 28-year-old African American man from Atlanta, a working father. A grown man's
 voice: feeling, but never childlike or whiny. He speaks with the natural voice, rhythm and accent of a Black
 man raised in Atlanta." The style line opens "A young working father". The v3 "businessman" profile below was
