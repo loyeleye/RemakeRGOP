@@ -52,8 +52,9 @@ Ladi: "I think the misdirection towards Solenne is a good thing honestly. Misdir
 interesting. We are going to clear it up in Arc 2 Part 2 so them believing it's Solenne is a happy unintended
 consequence." So this is not a fault to fix. What keeps it fair: the glove is pale and hers is brown, and
 nobody in the scene lies. It fits [L] "Rook never blames Solenne for Hush's killings": the suspicion is the
-player's alone. Open, on a decision card (12:30 AM): leave it open as drafted [my pick], or have Outrider whisper
-his yard line "It's her. Down, lads. Down, and not a word." before the dark.
+player's alone. RULED the same minute [L]: "Like you said, we don't want the crew themselves to name Solenne or anything in
+the scene to name Solenne but if the player believes it is her then that's not an issue." So the draft stands:
+Outrider's whisper is out, and no line, mark or picture in the teaser names her.
 The earlier text of this section follows as the record.
 
 ### (record) A RISK, mostly answered: the player may think it is Solenne
