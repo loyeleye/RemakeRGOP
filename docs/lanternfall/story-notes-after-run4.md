@@ -1287,3 +1287,30 @@ Used today's lessons: no "low/slow/quiet" in the notes; a strength for each line
 warned about two voice tools side by side in the arrival bubbles.
 Also noted: the hand-out line now opens "Solenne, it's yours, of course - but ..." (the Part 2 thread reports
 it as Ladi's change today; updated in `part2-city-hub-beats.md`, Ladi's own words not seen by me).
+
+## 5 Dec 2026, 6:01 PM: run 7, the shard runs down while she is away [Ladi's idea, asked; my answer, not ruled]
+Ladi (Part 2 thread): "Nit for run 7. It's too easy with Solenne's shard scaring away all the nightshades.
+Maybe we should have her shard have a limited power source because Solenne is away from it. After using it,
+it starts draining it's power and you have to hide it for it to charge back up. Is the Story Thread okay with
+this change?"
+Checked against: she never shows a limit [L]; her light costs memory, the unimportant first [L]; she knows
+where her shard is, always; the Fixer spends a lantern of her light without her knowing (Arc 4); run 8's
+thieves and its FINAL thought; run 9's shuttered lantern; nightshades are what is left of people [L].
+My answer, 6:04 PM [mine]: yes, with conditions.
+1. It never dims while she is on the map; nobody implies she is tired; she never remarks on it. Ladi's reason
+   ("because Solenne is away from it") makes it the shard's limit, and makes her the source.
+2. Show it, do not explain it. Player's understanding: "her light is strongest near her." NOT on screen: that
+   it draws on her. Reason: if it feeds from her, his using it costs her memory, and she would also sense the
+   Fixer's lantern. That is an unruled door and should stay open. (Possible later link, mine, unasked: Part 3's
+   "she asks something he told her yesterday" [L, "Cold, shown now"]. Do not build on it without Ladi.)
+3. No drain in runs 4, 5, 6 or at the camps; it starts on the first hub night after "I'll be back later."
+4. A run-down shard still glows faintly; run 8 unchanged.
+5. Show it, plus one unvoiced thought of Rook's at the first dimming, because a meter cannot say why.
+Suggested: in run 9 Zohra's shuttered lantern holds it steady.
+Draft words [D, not through the line steps]: thought "It is running down. It never did that while she was
+near." or "It was brighter when she was near."; hints "The shard runs down while it is uncovered. Cover it and
+it fills again." / "Cover the shard to let it fill." / "The shard is almost dark. Keep it covered."; no
+"charge", "power", "battery", "drain" on screen.
+Hole named: lore already makes uncovering cost something (bright light brings trouble), which the drain does
+not use; I still prefer the drain for run 7.
+TO DO if Ladi keeps it: put the thought through the lanternfall-lines steps; add the shard rule to the bible.
