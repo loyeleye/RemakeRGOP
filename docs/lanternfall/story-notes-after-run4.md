@@ -1777,3 +1777,22 @@ My view sent to the build [D, mine]: at camp 2 she takes the step and sits again
 "Rook."; then "She does not move, turn or answer". Standing still after the step is the fallback. Ladi's eye
 decides.
 
+## 6 Dec 2026, 1:01 PM: how do the crew know he fell? [OPEN, asked on a card]
+Ladi, 12:59 PM: "There's a small hole in the part where the crew arrive first. They automatically know that you
+fell from the sky, but that wasn't really explained. They didn't say it. They saw you fall, and it's not like
+Rook told them. I'm wondering how we can resolve that gap." 1:00 PM: "They didn't say that they saw you fall.
+That's what I meant. They didn't say that they saw you fall."
+Checked in the build (branch claude/project-thread-wwbusf): run1.ts has Outrider's "That's new rope. That's not
+ours." and "You lit that? On your own? Come and eat, friend."; camp.ts has the cook's "Seconds? You fell a long
+way for stew.", the lantern man's "Nice work, this. Sky-made." and the lamp hand's "Never met a sky man
+before. Is it true you lot eat every day?" Nothing on screen says how they know. The only bridge is in my own
+24 Nov notes ("crews string nets for what falls out of the sky, so a net is ordinary" [my draft]), which the
+player never hears. Ladi is right.
+My suggestion [D, sent, not ruled]: at the net Outrider asks and Rook answers with the bible's [A] line: 'if
+asked, "I fell."'. First-draft wording, not through the line steps: "A net's for what the sky lets go of. Did
+it let go of you?" / Rook: "I fell." Other choices on the card: the crew say they saw it come down (I like it
+less: scavengers who saw it would have gone straight to the net, and "the light he made is what brought
+them"); both.
+Lesson: a fact that lives only in my notes is not in the game. For each thing a character knows, ask where on
+screen they learned it.
+
