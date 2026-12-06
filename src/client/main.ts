@@ -29,7 +29,7 @@ import { WALK_BOARDS } from "../engine/daywalk-boards.js";
 import { ArrivalRoom } from "../server/arrival.js";
 import { StreetRoom } from "../server/street.js";
 import { TeaserRoom } from "../server/teaser.js";
-import { teaserOrder } from "../engine/teaser.js";
+import { TEASER, teaserOrder } from "../engine/teaser.js";
 import { StreetLampRoom, streetLampDialsOff } from "../server/street-lamp.js";
 import { STREET, STREET_LAMP } from "../engine/street.js";
 import { LANTERN } from "../engine/city8.js";
@@ -594,6 +594,25 @@ function teaserStill(on: boolean) {
   el.src = "stills/p2-teaser-glove.webp";
   document.body.appendChild(el);
   requestAnimationFrame(() => requestAnimationFrame(() => el!.classList.add("on")));
+}
+
+/** The teaser's strip (TEASER.strip): the cutscene thread's two panels of Outrider with the lantern, over the camp as his first line starts. Timed from when the camp is first seen. */
+let teaserFrom = 0;
+function teaserStrip(on: boolean) {
+  let el = document.getElementById("teaser-strip");
+  if (!on) return void (el?.remove(), (teaserFrom = 0));
+  const S = TEASER.strip, t = (performance.now() - (teaserFrom ||= performance.now())) / 1000 - TEASER.first;
+  if (t < 0) return;
+  if (t > S.hold + S.fade) return void el?.remove();
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "teaser-strip";
+    el.append(document.createElement("i"), document.createElement("i"));
+    document.body.appendChild(el);
+  }
+  el.children[0]!.classList.toggle("on", t > 0.03);
+  el.children[1]!.classList.toggle("on", t >= S.second);
+  el.classList.toggle("off", t >= S.hold);
 }
 
 const TEASER_SOUND = { tune: 0.5, step: 0.5 };
@@ -2308,6 +2327,7 @@ function renderPad(s: GameSnapshot | null) {
   document.body.classList.toggle("teaser-black", !!room?.story?.camp?.teaser?.black);
   teaserSound(room?.story?.camp?.teaser);
   teaserStill(!!room?.story?.camp?.teaser?.still);
+  teaserStrip(!!room?.story?.camp?.teaser);
   document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard;

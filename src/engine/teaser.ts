@@ -31,6 +31,12 @@ export const TEASER = {
     D(CREW.outrider, "Did you see him go looking for it, with her hand on his collar? He'll be back for this, lads."),
     { ...D(CREW.outrider, "One fire. That's all I'd ask him. One fire like the last, and he has it back with my thanks."), final: true as const },
   ],
+  /**
+   * The strip over the camp as he starts (Ladi, 6 Dec: "a comic strip showing the lantern in his hand so we immediately know that is what
+   * he is tossing"; the cutscene thread's two panels and times): the first panel in with his first line, the second `second` seconds
+   * later, both held `hold` seconds from the first, then faded over `fade`.
+   */
+  strip: { second: 1.4, hold: 5.7, fade: 0.6 },
   /** A line holds `base` seconds and `perChar` more a letter. */
   read: { base: 1.3, perChar: 0.055 },
   /** The lamps: the first goes `after` seconds after his second line is read, then one every `every`; the lamp hand's line (a draft) comes with lamp number `lineAt`. */
