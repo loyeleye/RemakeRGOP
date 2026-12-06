@@ -529,6 +529,21 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   the Fixer to bring him home; the blindness lasted several days and she told them never to cross her area
   again; the Fixer tells Rook the truth when he asks. The crew's "what she did to the other group that
   disobeyed her" [L, FINAL] is their telling of it.
+- **Heavy lights [L for the idea, 5 Dec 6:36 to 6:42 PM; name and look D].** A second kind of loose light on the
+  low grounds that only moves for a strong light: Rook must show the shard to pull one. Ladi: "orbs that can only
+  be pulled with strong lights. They would have to look different than normal wisps and you would need a teaching
+  moment for them"; "it's meant to make run 6 still challenging"; "Runs 5 and 6 should all be heavy orbs
+  ideally"; "shouldn't read as bigger in size, maybe just a different more detailed / intricate design".
+  Ordinary lights pull with the shard covered [L: "We don't need to make the shard required to pull"].
+  My drafts: people call them "heavy lights"; they sit on the ground and do not bob; light wound on itself, not
+  faceted like the shard, no dark core; a covered pull makes one lean toward his fist and settle. Why they need
+  a strong light is shown and never explained. NOT ruled, do not build on: whether they are light that sank
+  from the islands; whether Fen's glow could move one.
+- **The shard away from her [L idea, 5 Dec 6:01 PM, asked of me; conditions mine].** From the first hub night
+  the shard dims while it is uncovered and brightens again covered, "because Solenne is away from it". It never
+  dims while she is on the map. On screen only "dims" and "brightens": never "runs down", "running out", "fills"
+  or a stated cause, because her sheet hides that she "is running out" and nothing may say the shard feeds from
+  her (her light costs memory).
 - **The hub [L, 3 Dec 7:23 PM].** The Fixer's place in the wreck city, where he and Solenne meet, and the place
   the player returns to between the city runs for the rest of Part 2. It starts with only those two in it and
   fills as the player gets things done [L, 7:17 PM]. "The den" is the crew's hideout, a different place.

@@ -1337,3 +1337,32 @@ the shard; marked IN QUESTION and asked gameplay whether run 9 keeps it. Bible n
 shard and that in Part 2 the shard is his borrowed glow.
 This fits the Fixer's nightshade answer ("they'll come for you, where the rest of us only have to hold up a
 lamp") and run 8 ("the close look shows the man has no glow of his own").
+
+## 5 Dec 2026, 6:36 to 6:43 PM: heavy lights [L idea], and the line steps on two thoughts
+Ladi (gameplay thread): "One fix to this would be to introduce orbs that can only be pulled with strong lights.
+They would have to look different than normal wisps and you would need a teaching moment for them." / "Well
+you'd most likely introduce it in run 5 or 6" / "Because it's meant to make run 6 still challenging" / "you
+don't need to worry about the dramatic improvement as a blocker by the way but this works". Then 6:41 PM (build
+thread, reported): "Runs 5 and 6 should all be heavy orbs ideally"; 6:42 PM: "The heavy lights shouldn't read
+as bigger in size, maybe just a different more detailed / intricate design".
+Gameplay asked me for a name, a look and a shown reason. Sent 6:40 PM [D]: "heavy lights"; sits on the ground,
+no bob, no dark core (I had also said one and a half times bigger; Ladi overruled size); a covered pull makes
+it lean and settle, shown shard makes it lift; nobody down here moves them because nobody shows a bright light
+(follows from Ladi's rule that everyone fears a bright light). Flagged as unruled: "light that sank" from Part
+1's sinking wisps; Fen's glow.
+Line steps (lanternfall-lines), two rounds, files `workflow/heavy-light-thoughts-blind.md` and `-blind-2.md`:
+- Run 5 thought. My first pick "It will not come to a man with no light." failed: blind reader, "a rule about
+  the world and self-pity", and it made them look to the woman; bible check, it makes him "a man who is too
+  dim", which is new (his sheet: "earned everything by work"). Round 2 pick [D]: "It leaned toward my fist, not
+  the staff." Observation only; the reader's next move was to uncover the shard.
+- Run 7 thought. Bible check caught what I missed at 6:03 PM: her sheet hides that she "carries the sun's light
+  and is running out" [Bible], so "running down" brushes it, and every candidate that names her nearness implies
+  the shard feeds from her. Round 2 pick [D]: "It is going dim. It never did that on the road." Spare: "It is
+  going dim. It never did that while she was near." (reader: "I'd go find her"). "It was brighter when she was
+  near." dropped: reads as longing (romance stays unspoken).
+- Hints reworded to "dims" and "brightens" only.
+Sent to gameplay 6:44 PM, with a request to tell Ladi about the "running out" link (Ladi's hidden fact, Ladi's
+call; my view is keep the mechanic). Design suggestion: light wound on itself, not faceted like the shard; at
+map size the low seat and stillness carry the difference, not the detail.
+LESSONS: (1) check a new mechanic against the "Hides" lines of every character it touches, not only the
+"never" lists; (2) my first thought again stated a rule and a self-judgement; his thoughts notice things.
