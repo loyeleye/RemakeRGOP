@@ -1,7 +1,10 @@
 # Arc 1 Part 2: the teaser after the end (the crew's camp and the lantern)
 
-Story thread, 6 Dec 2026, 12:25 AM. Everything here is [D]: my draft of Ladi's idea, not seen by Ladi as written.
-Not built, not ruled in. The bible is unchanged until Ladi says the teaser is in.
+Story thread, 6 Dec 2026. STATUS, 12:32 AM: the teaser is IN, on my reading of Ladi's messages below (Ladi placed
+it as "an end of part teaser" at 12:18 AM and then ruled on its details). Marks: the idea and where it sits
+[L]; nothing in the scene names Solenne [L]; Outrider's second line [A: "Outrider's second line is good",
+12:31 AM]; Outrider's first line, the lamp hand's line and the staging [D, shown to Ladi at 12:26 AM, not
+objected to, not yet agreed in words]. Not built. No still or voice take without Ladi's own go.
 
 ## Ladi (this thread, 6 Dec)
 - 12:11 AM: "After run 9, the \"How much?\" doesn't land. Maybe it needs stills or comic strips. I was also
@@ -14,6 +17,12 @@ Not built, not ruled in. The bible is unchanged until Ladi says the teaser is in
 - 12:18 AM, on where it sits: "I see the end of Part 2 is her saying how much and the unnamed Hush scene is
   more of an end of part teaser. It's in the same vein as Rook falling from the sky being the end of Part 1
   and Hesta being an end of part teaser."
+- 12:27 AM: "Solenne's glove is brown so that's not too much of an issue".
+- 12:30 AM: "I think the misdirection towards Solenne is a good thing honestly. Misdirection makes the story
+  more interesting. We are going to clear it up in Arc 2 Part 2 so them believing it's Solenne is a happy
+  unintended consequence." / "Like you said, we don't want the crew themselves to name Solenne or anything in
+  the scene to name Solenne but if the player believes it is her then that's not an issue."
+- 12:31 AM: "Outrider's second line is good".
 - The scene itself is Ladi's of 28 Nov, 9:15 PM: "They watched from a safe hiding spot how Rook defeated the
   offspring with [Solenne]'s help. They now see someone who can do what they can't. So they're going to hold
   on to something he wants, and that they know he wants in exchange for his cooperation. We can have a short

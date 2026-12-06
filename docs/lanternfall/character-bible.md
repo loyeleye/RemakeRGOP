@@ -377,7 +377,10 @@ holes, mouth and jaw bare; dark green coverall, long black sleeveless hooded coa
 **3. Voice.** [D, thin] Quiet. His theme is hushed whispers that thin the music; they stop once, in the drained
 district [L]. Real line [Bible]: "You'll like it too."
 **4. Stakes.** Third-party units fear him. Tracks Solenne's glow; can't see Rook.
-**5. Forbids.** No sympathy, no backstory, no name. Not on screen in Arc 1. He never keeps or carries Rook's
+**5. Forbids.** No sympathy, no backstory, no name. Not on screen in Arc 1, with one exception [L idea, 6 Dec; my
+reading that it is in]: the teaser after the end of Arc 1 Part 2 shows a long pale glove coming toward Lumi's
+lantern at the crew's camp, with no face, no name and no mark (`part2-end-teaser.md`). Players may take it for
+Solenne, and that is wanted [L, 6 Dec]; Arc 2 Part 2 clears it. He never keeps or carries Rook's
 lost lantern; he hands it to the order as soon as he retrieves it [L, 1 Dec].
 
 ## Outrider
@@ -389,7 +392,11 @@ hair; brass lamp goggles on a leather cap, a dirty mustard scarf, a long grey du
 never Rook's name. Never raises his voice until he panics. He alone in the camp gets sayings and charm.
 **4. Stakes.** Fears Solenne. Sees Rook and the boy as worth something.
 **5. Forbids.** Not a child trader; not a grinning boss who prices things aloud (Ladi's cliche list). The crew
-survive Part 2; Hush kills them later; no Arc 2 role for him [L]. No approved lines as worded.
+survive Part 2; Hush kills them later; no Arc 2 role for him [L]. As of 6 Dec "later" is the teaser after the
+end of Part 2: their border lamps go out one by one and they are not seen again (`part2-end-teaser.md`) [L idea;
+my reading that it is in]. Real lines for that teaser: "One fire. That's all I'd ask him. One fire like the
+last, and he has it back with my thanks." [A, 6 Dec]; "Did you see him go looking for it, with her hand on
+his collar? He'll be back for this, lads." [D]. No approved lines as worded.
 
 ## The sister (unnamed)
 **1. Identity.** Hesta's older sister, about 20 [D age]; a chosen bright, a prodigy, a main member of the
