@@ -90,7 +90,7 @@ export const RUN1 = {
      * `sec` seconds; Outrider goes straight on after Rook's.
      */
     ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 4.6 },
-    fell: { text: "I fell.", sec: 1.8 },
+    fell: { text: "I fell.", sec: 1.2 },
     /**
      * Outrider's answer to that, asked for by Ladi (6 Dec: "He should make some acknowledgement of what Rook said. Like 'That's quite a long
      * way isn't it?' Then he goes straight to asking about the Brazier"; ), so no draft mark. Said lightly;

@@ -744,6 +744,8 @@ export const VOICE_LINES: Record<string, string> = {
   "The lamp hand|I filled those. They shouldn't...": "voice/p2/teaser/the-lamp-hand-i-filled-those.mp3",
   "Outrider|Did you see him go looking for it, with her hand on his collar? He'll be back for this, lads.": "pack:music/p2-outrider-voice.pack.json#outrider-did-you-see-him",
   "Outrider|One fire. That's all I'd ask him. One fire like the last, and he has it back with my thanks.": "pack:music/p2-outrider-voice.pack.json#outrider-one-fire-thats-all",
+  // Run 1's ending: his answer when Outrider asks what fell (the gameplay thread's Gemini take, 6 Dec, a draft nobody has heard).
+  "Rook|I fell.": "voice/p2/1e/rook-i-fell.mp3",
   "The porter|Away in, son.": "voice/p2/street/the-porter-away-in-son.mp3",
   "The porter|Wheel never touched a dark stone. I'll say that for you.": "voice/p2/street/the-porter-wheel-never-touched.mp3",
   "The Fixer|It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid.": "voice/p2/h3/the-fixer-its-my-warehouse.mp3",

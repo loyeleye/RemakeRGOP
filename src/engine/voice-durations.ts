@@ -711,6 +711,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "The lamp hand|I filled those. They shouldn't...": 1.88,
   "Outrider|Did you see him go looking for it, with her hand on his collar? He'll be back for this, lads.": 5.72,
   "Outrider|One fire. That's all I'd ask him. One fire like the last, and he has it back with my thanks.": 6.2,
+  "Rook|I fell.": 0.63,
   "The porter|Away in, son.": 1.22,
   "The porter|Wheel never touched a dark stone. I'll say that for you.": 3.5,
 };
