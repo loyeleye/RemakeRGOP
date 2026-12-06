@@ -62,6 +62,7 @@ doors = {
  'fixer': {'at': [2, -3], 'stand': [2, -2], 'note': 'the Fixer\'s door, north side of his street, right beside the foot of the wall lane (the cart waits in the lane\'s mouth, 2 from it)'},
  'fenMother': {'at': [16, 3], 'stand': [16, 2], 'note': 'Fen\'s mother\'s door, down the Fixer\'s street on the south side, 14 east of his: far enough to run to, near enough to see'},
  'warehouse': {'at': [-22, -25], 'stand': [-22, -24], 'note': 'the Fixer\'s warehouse, north side of its yard'},
+ 'porter': {'at': [11, -3], 'stand': [11, -2], 'note': 'the porter\'s door, north side of the Fixer\'s street, 9 east of the Fixer\'s: the hub\'s optional street walk (the build thread, 6 Dec; the story thread\'s line "Away in, son.")'},
  'zohra': {'at': [40, -41], 'stand': [40, -40], 'note': 'Zohra\'s workshop at the head of the lamp line, north side of her street; a shutter window beside it at (41, -41) where the niece watches'},
 }
 for k, d in doors.items(): G.set(*d['at'], 'd')
