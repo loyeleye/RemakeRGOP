@@ -1861,3 +1861,12 @@ crew in the yard, who else might come for the lantern.
 If it grates, change his (no take yet) and keep hers (has a take): "That's quite a drop, isn't it?" [D; "the
 drop" is the Fixer's word: "most of them don't make the drop"]. Not ruled.
 
+## 6 Dec 2026, 2:31 PM: the drop line [A]
+Ladi, 2:31 PM: "Let's use the drop line". Outrider's acknowledgement is now "That's quite a drop, isn't it?"
+(my rewording of Ladi's "That's quite a long way, isn't it?", chosen by Ladi). The cook's "Seconds? You fell a
+long way for stew." is unchanged. Sent to the build thread with Ladi's message. The build had the first wording
+in the preview at 2:30 PM (held 2.6 s, he keeps facing Rook, no take).
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. I said a crate. Was I wrong?" [D] / "I fell." [A] / "That's quite a drop, isn't it?" [A] / "You
+lit that? On your own? Come and eat, friend."
+
