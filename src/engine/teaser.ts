@@ -17,13 +17,12 @@ export const TEASER = {
   beatMs: 400,
   /** The five at the fire, on the second night's seats (engine/night2.ts); the boy is in the city. */
   people: [
-    // Outrider on the fire's near west side, his right hand toward the eye, so the lantern is seen going up (Ladi, 6 Dec: "I didn't see
-    // the toss. Can you move him?"); the lamp hand has the near east seat, and the gate one the keg behind the fire.
-    { key: "outrider", at: [-6, -1] },
-    { key: "lamp", at: [-2, -1] },
+    // Outrider on his own keg behind the fire, as on the second night (Ladi, 6 Dec, after he was tried on the near side: "put him where he was before").
+    { key: "lamp", at: [-6, -1] },
+    { key: "outrider", at: [-4, -4] },
     { key: "cook", at: [-6, -3] },
     { key: "lantern", at: [-2, -3] },
-    { key: "gate", at: [-4, -4] },
+    { key: "gate", at: [-2, -1] },
   ] as { key: string; at: [number, number] }[],
   fire: [-4, -2] as const,
   /** Outrider's two lines (the story thread's; the second is agreed by Ladi, "Outrider's second line is good", so it has no draft mark), the first `first` seconds in. */
