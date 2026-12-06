@@ -329,10 +329,10 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect("fill" in RUN8.shard || "fill" in RUN9.shard).toBe(false);
   });
 
-  it("heavy lights: the four spots nearest the porter's line hold them; covered, a pull on one only stirs it; shown, it comes; covered again mid-pull, it is let go", () => {
+  it("heavy lights: the spots nearest the porter's line hold them; covered, a pull on one only stirs it; shown, it comes; covered again mid-pull, it is let go", () => {
     const r = room(4), g = r.state.game, me = g.players[0]!, v = r.cityView();
-    expect(RUN7.heavy.near).toBe(4);
-    expect(v.heavy!.length).toBe(4);
+    expect(RUN7.heavy.near).toBe(2);
+    expect(v.heavy!.length).toBe(2);
     const id = v.heavy![0]!, w = g.wisps[id]!, at = { ...w.pos };
     const link = r.connect(() => {}), send = (m: object) => link.message(JSON.stringify(m));
     // He stands in its line, in reach, on open ground.

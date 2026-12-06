@@ -344,8 +344,8 @@ export const RUN7 = {
    * pulls no longer needing the shard, the stand-in bot reaches the gate at about tick 158 of 220 on most seeds, down to one warmth: not yet played by a person.
    */
   shard: { pool: 4, reach: 6, open: 1, fill: { full: 13, back: 17, least: 0.25, small: 0.5, thought: 0.5 } },
-  /** Heavy lights (engine/heavy.ts): the `near` spots nearest the porter's line hold heavy ones, so the quick lights cost him shard and the free ones lie farther out in the dark. */
-  heavy: { near: 4 },
+  /** Heavy lights (engine/heavy.ts): the `near` spots nearest the porter's line hold heavy ones, so the quick lights cost him shard and the free ones lie farther out in the dark. 2 (the gameplay thread, 5 Dec, until Ladi plays it: its bots could not settle the count). */
+  heavy: { near: 2 },
   warmth: 3,
   /** The nightshades stand in the dark gaps and alleys, never on lit ground, and never within `off` tiles of the cart or the porter; run 1's hold numbers. Dark, he draws those within `reach` steps of him through the dark. */
   shades: { count: 6, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, reach: 20, off: 2.5 },
