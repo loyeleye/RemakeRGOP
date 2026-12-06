@@ -33,6 +33,8 @@ export const CITY_LOOK = {
    */
   lift: { ground: 2.6, stone: 2.2, wall: 2.0, front: 1.9 },
   door: { h: 1.8, wood: "#5a4028", lit: "#ffb866" },
+  /** The Fixer's door from the street (the way back into the hub): the ring on the ground before it, its slow pulse (a second), and the light the open door throws. */
+  streetDoor: { ring: "#ffd98a", r: 0.55, pulse: 2.4, power: 14, reach: 6 },
   /** The lift's lit column beyond the gate, and the two far beacons. */
   column: { r: 0.7, h: 70, color: "#dcecff", glow: 9 },
   beacon: { h: 26, size: 22, color: "#fff2d0" },
@@ -507,6 +509,43 @@ export class CityFx {
     }
     this.all.add(group);
     return { run, group };
+  }
+
+  /**
+   * The Fixer's street (Ladi, 5 Dec: "Where is the fixer's door? I don't see any affordance signaling where his door is? It just feels
+   * like I left the hub and got teleported to the middle of the street"): the door behind the tile he comes out on stands open and
+   * lit, warm light falls from it onto the street, and a ring on the ground in front of it marks the way back in, as the hub's street
+   * door is marked. `stand`: that tile, in board tiles; null puts it all away. Called after `step`, which would shut an unlit door.
+   */
+  private doorMark: { ring: THREE.Mesh; light: THREE.PointLight } | null = null;
+  markDoor(stand: { x: number; y: number } | null, time: number) {
+    if (!stand) {
+      if (this.doorMark) this.doorMark.ring.visible = this.doorMark.light.visible = false;
+      return;
+    }
+    const D = CITY_LOOK.streetDoor;
+    if (!this.doorMark) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(D.r * 0.8, D.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: D.ring, transparent: true, opacity: 0.8, depthWrite: false }));
+      const light = new THREE.PointLight(CITY_LOOK.door.lit, D.power, D.reach, 1.6);
+      this.all.add(ring, light);
+      this.mats.push(ring.material as THREE.Material);
+      this.doorMark = { ring, light };
+    }
+    const { ring, light } = this.doorMark, x = stand.x + CITY.x0, y = stand.y + CITY.y0;
+    ring.visible = light.visible = true;
+    ring.position.set(wx(x), 0.05, wz(y));
+    ring.scale.setScalar(1 + 0.08 * Math.sin(time * D.pulse));
+    light.position.set(wx(x), 1.4, wz(y) - 0.2);
+    // the door itself: whichever door stands beside that tile
+    for (const l of this.lamps) {
+      const leaf = l.head.userData.leaf as THREE.Mesh | undefined;
+      if (!leaf) continue;
+      const [kx, ky] = l.key.split(",").map(Number) as [number, number];
+      if (Math.abs(kx - stand.x) + Math.abs(ky - stand.y) !== 1) continue;
+      l.head.emissiveIntensity = 1.6;
+      l.glow.material.opacity = 0.7;
+      leaf.visible = false;
+    }
   }
 
   /** Each frame, from the run's view: `t` is how far through the tick the picture is (0 to 1); `pools` are the dark's (StoryView.dusk). */

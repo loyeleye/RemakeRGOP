@@ -39,14 +39,15 @@ export const STREET = {
    */
   people: {
     2: [
-      { name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "glance" },
-      { name: "Fen", at: [CITY_PLACE.doors.fenMother.stand[0] - 1, CITY_PLACE.doors.fenMother.stand[1]] as XY, looks: "nod" },
+      // A step out from her door into the street: her door is on the south side, and the eye looks north, so its frame hid the two of them on the step.
+      { name: "Fen's mother", at: [CITY_PLACE.doors.fenMother.stand[0], CITY_PLACE.doors.fenMother.stand[1] - 1] as XY, looks: "glance" },
+      { name: "Fen", at: [CITY_PLACE.doors.fenMother.stand[0] - 1, CITY_PLACE.doors.fenMother.stand[1] - 1] as XY, looks: "nod" },
       { name: "Zohra", at: [8, 3] as XY, looks: "none" },
       { name: "The porter", at: [11, -2] as XY, looks: "nod" },
       { name: "The porter's son", at: [12, -2] as XY, looks: "glance" },
     ],
     // The porter's son is out alone on his step on night 3, wordless, and nobody sends him in (the story thread's draft row: "The child stays on the step").
-    3: [{ name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "nod" }, { name: "The porter's son", at: [12, -2] as XY, looks: "glance" }],
+    3: [{ name: "Fen's mother", at: [CITY_PLACE.doors.fenMother.stand[0], CITY_PLACE.doors.fenMother.stand[1] - 1] as XY, looks: "nod" }, { name: "The porter's son", at: [12, -2] as XY, looks: "glance" }],
   } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" | "none" }[]>,
   /** A line holds `base` seconds and `perChar` more a letter (the arrival's pace); someone going in is gone `door` seconds after their last line. */
   read: { base: 1.3, perChar: 0.055 },

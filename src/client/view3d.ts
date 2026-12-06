@@ -128,6 +128,8 @@ export interface DrawState {
   unsaid?: boolean;
   arrival?: NonNullable<import("../engine/protocol.js").StoryView["arrival"]>;
   camAt?: { x: number; y: number };
+  /** The Fixer's street: the tile in front of his door (board tiles), the way back in. */
+  streetDoor?: { x: number; y: number };
 }
 
 // ------------------------------------------------------------------ camera
@@ -245,7 +247,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92 };
+export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92, porter: 1.06, porterson: 0.9, zohra: 0.94 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -393,6 +395,12 @@ let arrivalCastAsked = false;
 export function arrivalCast(name: "fixer" | "fenmom") {
   if (!arrivalCastAsked) (arrivalCastAsked = true), loadFigure("fixer"), loadFigure("fenmom");
   return models[name] ? name : name === "fixer" ? "crew-gate" : "crew-lamp";
+}
+/** The city's own people (the cast thread's porter-rigged, porterson-rigged and zohra-rigged, 1 Dec; Ladi, 5 Dec: "Zohra and the Porter's son are missing 3d models"): asked for when the street or a city run opens; until they are in, a crew figure stands. */
+let cityCastAsked = false;
+export function cityCast(name: "porter" | "porterson" | "zohra") {
+  if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra");
+  return models[name] ? name : name === "porter" ? "crew-gate" : name === "zohra" ? "crew-cook" : "crew-lamp";
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
 const STEW = {
@@ -3600,6 +3608,8 @@ export class World {
   private cityFx: CityFx | null = null;
   private stepCity(st: DrawState, time: number) {
     const c = st.city;
+    // The Fixer's street: his door stands lit and marked, on a night with a run's view of the city or without one.
+    this.cityFx?.markDoor(st.streetDoor ?? null, time);
     if (!c || !this.cityFx) return;
     const rook = this.players.get(st.me)?.root.position;
     this.cityFx.step({ city: c, pools: st.dusk?.pools ?? [], rook: rook ? { x: rook.x, z: rook.z } : null, t: st.t, tick: st.snap.tick, time });

@@ -35,6 +35,8 @@ export class StreetLampRoom extends Run9Room {
   private met: number[] = [];
   private thought = false;
   private out = false;
+  /** Who he tapped and is walking up to: only that makes anyone speak (as on night 2: server/street.ts). */
+  private target: number | null = null;
 
   constructor(clock: Clock = realClock, seed: () => number = () => Math.floor(Math.random() * 2 ** 31)) {
     dialsOn();
@@ -76,6 +78,7 @@ export class StreetLampRoom extends Run9Room {
           const m = JSON.parse(raw) as { t?: string; action?: { kind?: string; to?: { x?: number; y?: number } } };
           if (m.t === "act") {
             this.goingIn = false;
+            this.target = null;
             if (m.action?.kind === "walk" && m.action.to) to = pt(Number(m.action.to.x), Number(m.action.to.y));
           }
         } catch {
@@ -90,6 +93,7 @@ export class StreetLampRoom extends Run9Room {
           }
           // A tap on someone: the tile in front of them.
           const who = this.people.findIndex((_, i) => this.player(FIRST_ID + i).pos.x === to!.x && this.player(FIRST_ID + i).pos.y === to!.y);
+          if (who >= 0) this.target = FIRST_ID + who;
           if (who >= 0) return c.message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: to.x, y: to.y - 1 } } }));
         }
         c.message(raw);
@@ -115,13 +119,17 @@ export class StreetLampRoom extends Run9Room {
     const T = STREET_THOUGHT[VISIT];
     if (T && !this.thought && cheb(me.pos, stand) >= STREET.thoughtAt) (this.thought = true), lines.push({ who: T.who, text: T.text, player: ROOK_ID, thought: true, quiet: true, ...(T.draft ? { draft: true as const } : {}) });
     // Standing with someone for the first time: what they say, once.
-    if (me.action.kind !== "walk")
+    if (me.action.kind !== "walk" && this.target != null && cheb(this.player(this.target).pos, me.pos) <= STREET.reach) {
+      const tapped = this.target, at = this.player(tapped).pos;
+      this.target = null;
       this.people.forEach((p, i) => {
         const id = FIRST_ID + i;
-        if (this.met.includes(id) || cheb(this.player(id).pos, me.pos) > STREET.reach) return;
+        // the one he tapped, or whoever stands with them
+        if (this.met.includes(id) || (id !== tapped && cheb(this.player(id).pos, at) > 1)) return;
         this.met.push(id);
         for (const l of STREET_LINES[VISIT][p.name] ?? []) lines.push({ who: l.who, text: l.text, player: l.who === "Rook" ? ROOK_ID : id, ...(l.thought ? { thought: true as const, quiet: true as const } : voiced(l.who, l.text) ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) });
       });
+    }
     if (lines.length) this.send?.({ t: "say", lines });
     void g;
   }

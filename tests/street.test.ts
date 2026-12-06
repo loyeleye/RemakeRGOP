@@ -110,8 +110,10 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     const { r, tap, run, rook, said } = street(2), P = r.storyView().street!.people, fen = P[1]!, zohra = P[2]!;
     tap(zohra.x, zohra.y);
     r.onTick();
-    run(() => rook().action.kind !== "walk", 200);
-    r.onTick();
+    run(() => said.length > 0, 200);
+    // One line at a time: his question first, her silence after it.
+    expect(said.map((l) => [l.who, l.text])).toEqual([STREET_LINES[2].Zohra!.map((l) => [l.who, l.text])[0]]);
+    run(() => said.length > 1, 60);
     expect(said.map((l) => [l.who, l.text])).toEqual(STREET_LINES[2].Zohra!.map((l) => [l.who, l.text]));
     const zl = r.storyView().street!.looks.find((q) => q.id === zohra.id)!;
     expect(zl.x === rook().pos.x && zl.y === rook().pos.y).toBe(false);
@@ -119,7 +121,15 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     tap(fen.x, fen.y);
     r.onTick();
     run(() => said.length > 0, 200);
+    // Fen's line alone first (Ladi, 5 Dec: "Fen didn't speak his line on Night 2 but Rook responded": both had gone up at once)...
+    expect(said.map((l) => [l.who, l.text])).toEqual([["Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."]]);
+    expect(said[0]!.player).toBe(fen.id);
+    const t0 = r.state.game.tick;
+    run(() => said.length > 1, 60);
+    // ...and Rook's answer only once Fen's take has run (5.81 s and a breath).
+    expect((r.state.game.tick - t0) * r.beatMs).toBeGreaterThanOrEqual(5810);
     expect(said.map((l) => [l.who, l.text])).toEqual([["Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."], ["Rook", "Cold water, Fen. Hot sets it."]]);
+    expect(said[1]!.player).toBe(r.state.ids.rook);
     expect(r.storyView().street!.gone).toBeUndefined();
     run(() => r.state.gone.length === 2, 80);
     expect([...r.storyView().street!.gone!].sort()).toEqual([P[0]!.id, fen.id].sort());
@@ -130,6 +140,23 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(said).toEqual([]);
   });
 
+  it("nobody speaks because he walked past or stopped near them: only a tap on them (Ladi, 5 Dec)", () => {
+    const { r, tap, run, rook, said } = street(2), P = r.storyView().street!.people, fen = P[1]!, mother = P[0]!;
+    // A tap on the ground one tile from Fen: he walks there and stands; nobody says a thing.
+    tap(fen.x, fen.y - 1);
+    r.onTick();
+    run(() => rook().action.kind !== "walk", 200);
+    for (let i = 0; i < 30; i++) r.onTick();
+    expect(Math.max(Math.abs(rook().pos.x - fen.x), Math.abs(rook().pos.y - fen.y))).toBeLessThanOrEqual(STREET.reach);
+    expect(said).toEqual([]);
+    expect(r.state.met).toEqual([]);
+    // A tap on his mother, who has no line of her own on night 2, reaches Fen beside her.
+    tap(mother.x, mother.y);
+    r.onTick();
+    run(() => said.length > 0, 200);
+    expect(said[0]!.who).toBe("Fen");
+  });
+
   it("night 2: the porter sends his son in, says his piece to Rook, and goes in; Rook says nothing (Ladi: the hub has him on night 3)", () => {
     const { r, tap, run, rook, said } = street(2), P = r.storyView().street!.people, porter = P[3]!, son = P[4]!;
     expect(STREET.people[3].some((p) => p.name === "The porter")).toBe(false);
@@ -137,7 +164,7 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(cityChar(11, -3)).toBe("d");
     tap(porter.x, porter.y);
     r.onTick();
-    run(() => said.length > 0, 200);
+    run(() => said.length > 1, 200);
     expect(said.map((l) => [l.who, l.text])).toEqual([["The porter", "Away in, son."], ["The porter", "Wheel never touched a dark stone. I'll say that for you."]]);
     expect(rook().action.kind).not.toBe("walk");
     // The son first, then the porter.

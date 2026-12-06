@@ -29,6 +29,11 @@ export class StreetRoom {
   private leaving: { ids: number[]; at: number }[] = [];
   private thought = false;
   private done = false;
+  /** Who he tapped and is walking up to: only that makes anyone speak (Ladi, 5 Dec: "I didn't click on any of them intentionally and their dialogue was triggered"). */
+  private target: number | null = null;
+  /** The lines of the talk going on, each at its tick: one at a time, so a reply never lands on the line it answers (Ladi: "Fen didn't speak his line on Night 2 but Rook responded"). */
+  private queue: { line: StoryLine; at: number }[] = [];
+  private talkEnds = 0;
 
   beatMs = STREET.beatMs;
   /** Played as part of Part 2's chain. */
@@ -75,6 +80,9 @@ export class StreetRoom {
     this.gone = [];
     this.leaving = [];
     this.thought = false;
+    this.target = null;
+    this.queue = [];
+    this.talkEnds = 0;
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -85,6 +93,7 @@ export class StreetRoom {
     const g = this.game, action = cleanAction(msg.action, g), me = this.player(ROOK_ID);
     if (!action) return;
     this.goingIn = false;
+    this.target = null;
     if (action.kind !== "walk") return void g.command(ROOK_ID, { action: { kind: "idle" } });
     const to = action.to, door = cityTile(CITY_PLACE.doors.fixer.door), stand = cityTile(CITY_PLACE.doors.fixer.stand);
     // A tap on the Fixer's door (or the step in front of it, from somewhere else): to the door, and in.
@@ -94,6 +103,7 @@ export class StreetRoom {
     }
     // A tap on someone: up to them.
     const who = g.players.find((p) => p.id !== ROOK_ID && !this.gone.includes(p.id) && p.pos.x === to.x && p.pos.y === to.y);
+    this.target = who?.id ?? null;
     g.command(ROOK_ID, { action: { kind: "walk", to: this.open(this.inBox(who ? who.pos : to)) } });
   }
 
@@ -111,24 +121,37 @@ export class StreetRoom {
     // His thought as he walks the row, once.
     const T = STREET_THOUGHT[this.visit];
     if (T && !this.thought && !this.done && cheb(me.pos, stand) >= STREET.thoughtAt) (this.thought = true), this.lines.push({ who: T.who, text: T.text, player: ROOK_ID, thought: true, quiet: true, ...(T.draft ? { draft: true as const } : {}) });
-    // Standing with someone for the first time: what they say, once (none until the story thread's lines are in).
-    if (!this.done && me.action.kind !== "walk")
-      this.people.forEach((p, i) => {
-        const id = FIRST_ID + i;
-        if (this.met.includes(id) || this.gone.includes(id) || cheb(this.player(id).pos, me.pos) > STREET.reach) return;
-        this.met.push(id);
-        const said = STREET_LINES[this.visit][p.name] ?? [];
-        // A line read, whoever it sends indoors goes in.
-        let sec = 0;
-        for (const l of said) {
-          sec += Math.max(STREET.read.base + l.text.length * STREET.read.perChar, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) + 0.5);
-          if (l.in) this.leaving.push({ ids: this.people.flatMap((q, j) => (l.in!.includes(q.name) ? [FIRST_ID + j] : [])), at: g.tick + Math.ceil(((sec + STREET.door) * 1000) / this.beatMs) });
+    // The talk going on: each line at its time.
+    for (const q of this.queue) if (g.tick >= q.at) this.lines.push(q.line);
+    this.queue = this.queue.filter((q) => g.tick < q.at);
+    // He has walked up to someone he tapped: what they say, once. A tap on one of two who stand together (Fen's mother by
+    // Fen, the porter's son by the porter) reaches whichever of them has something to say. Passing by says nothing.
+    if (!this.done && this.target != null && me.action.kind !== "walk" && g.tick >= this.talkEnds) {
+      const at = this.player(this.target).pos;
+      if (this.gone.includes(this.target) || cheb(at, me.pos) > STREET.reach) this.target = null;
+      else {
+        const lines = (i: number) => STREET_LINES[this.visit][this.people[i]!.name] ?? [];
+        const open = (i: number) => !this.met.includes(FIRST_ID + i) && !this.gone.includes(FIRST_ID + i);
+        const ti = this.target - FIRST_ID;
+        const i = open(ti) && lines(ti).length ? ti : this.people.findIndex((_, j) => j !== ti && open(j) && lines(j).length && cheb(this.player(FIRST_ID + j).pos, at) <= 1);
+        this.target = null;
+        if (i >= 0) {
+          const id = FIRST_ID + i;
+          this.met.push(id);
+          let sec = 0;
+          for (const l of lines(i)) {
+            const by = l.who === "Rook" ? ROOK_ID : id, at = g.tick + Math.ceil((sec * 1000) / this.beatMs);
+            const line: StoryLine = { who: l.who, text: l.text, player: by, ...(l.thought ? { thought: true as const, quiet: true as const } : voiced(l.who, l.text) ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) };
+            if (sec === 0) this.lines.push(line);
+            else this.queue.push({ line, at });
+            sec += Math.max(STREET.read.base + l.text.length * STREET.read.perChar, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) + 0.5);
+            // A line read, whoever it sends indoors goes in.
+            if (l.in) this.leaving.push({ ids: this.people.flatMap((q, j) => (l.in!.includes(q.name) ? [FIRST_ID + j] : [])), at: g.tick + Math.ceil(((sec + STREET.door) * 1000) / this.beatMs) });
+          }
+          this.talkEnds = g.tick + Math.ceil((sec * 1000) / this.beatMs);
         }
-        for (const l of said) {
-          const by = l.who === "Rook" ? ROOK_ID : id;
-          this.lines.push({ who: l.who, text: l.text, player: by, ...(l.thought ? { thought: true as const, quiet: true as const } : voiced(l.who, l.text) ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) });
-        }
-      });
+      }
+    }
     this.broadcast();
   }
 
