@@ -100,7 +100,7 @@ export const PANELS = {
   },
   /**
    * The homecoming at Fen's mother's door (the cutscene thread's stills and staging, 5 Dec; production/story/part2/arrival-home). Home 3 and
-   * Home 4 are locked by Ladi (5 Dec: "Home 4 looks good. Lock it in."); Home 1, 2, 2b and 5 are still in review and the holds are the
+   * Home 4 are locked by Ladi (5 Dec: "Home 4 looks good. Lock it in."); Home 1 is locked at v6 as the cutscene thread reports; Home 2, 2b and 5 are still in review and the holds are the
    * cutscene thread's guesses. The hug; Rook watching, and his blink (the same frame, cut in); his fist at the empty ring, a wide band and
    * no line; then the blood, held through her line and the boy's. The lines are the scene's own (ARRIVAL.lines), said here and not on the map.
    */
