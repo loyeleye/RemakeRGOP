@@ -655,7 +655,7 @@ export const VOICE_LINES: Record<string, string> = {
   "The Fixer|Ah, so you made it out.": "voice/p2/part2b.mp3#t=103.23,104.87",
   "Fen's mother|Fen!": "voice/p2/c1m/fens-mother-fen.mp3",
   "Fen's mother|You're bleeding...": "voice/p2/part2b.mp3#t=107.43,108.45",
-  "Fen|That's his blood, mom.": "voice/p2/part2b.mp3#t=109.35,110.83",
+  "Fen|That's his blood, mom.": "voice/p2/c1m/fen-his-blood-mom.mp3",
   "Rook|It must have been from the offspring the other day...": "voice/p2/part2b.mp3#t=111.73,113.90",
   "Fen's mother|Go inside and wash.": "voice/p2/part2b.mp3#t=114.80,116.50",
   "Fen's mother|I can't thank you all enough for bringing him back.": "voice/p2/part2b.mp3#t=117.40,119.77",

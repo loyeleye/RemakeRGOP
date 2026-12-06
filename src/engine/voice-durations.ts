@@ -623,7 +623,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "The Fixer|Ah, so you made it out.": 1.44,
   "Fen's mother|Fen!": 0.48,
   "Fen's mother|You're bleeding...": 0.82,
-  "Fen|That's his blood, mom.": 1.28,
+  "Fen|That's his blood, mom.": 1.27,
   "Rook|It must have been from the offspring the other day...": 1.97,
   "Fen's mother|Go inside and wash.": 1.5,
   "Fen's mother|I can't thank you all enough for bringing him back.": 2.17,
