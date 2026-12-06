@@ -1440,3 +1440,27 @@ business" at first); Fen once only, as the goodbye the arrival never gave (Arc 2
 has a reason to be out (asks once about a girl of nine, gets nothing; can walk to a view of the wall and
 lift); no new lore; skippable, since Part 2 is already long. Lines to be drafted through the line steps only
 after Ladi agrees the shape. This would also be the home for the parked "search for Lumi" idea.
+
+## 5 Dec 2026, 8:01 PM: the city walk's lines, drafted [D]; the shape is Ladi's yes
+Ladi (build thread, 7:54 PM), to the shape: "The shape works". That agrees the shape; it is not "locked" and
+it says nothing about any line. The build asked for the lines row by row; they are in `part2-city-walk.md`.
+Picks, all [D] and not seen by Ladi:
+- Second hub visit (shard bare in his fist): the row's shutters close ahead of him, no words. At Zohra's stall
+  Rook asks his existing [A] line, "My daughter's nine. Has a girl come down these last few nights?", and she
+  answers "..." and goes on filing. At Fen's mother's door, once only: Fen: "I washed, Mister. She said wash
+  and I washed, twice, and it's still on the cloak, your blood." Rook: "Cold water, Fen. Hot sets it." At the
+  street's end a view of the wall and the lift, no thought.
+- Third hub visit (shard shut in the lantern): no shutter closes; Rook, thought: "Not one shutter moved."
+  Zohra's stall is shut for the night. Fen's mother alone in her doorway: "He asked if you'd come by. I told
+  him to sleep." Rook says nothing. The same view.
+Fen's mother has a voice sheet now (in the walk doc and a row in the bible's short entries) [D].
+Lessons:
+1. My clever first picks lost the blind reads again. "She said don't open the door to a light, Mister..." was
+   called too clever and funny for the boy; the plain, worried line about the blood won. "From here it is as
+   thick as my staff." at the view was called a writer's flourish and cut; the view has no thought.
+2. A silence cannot be authored on a map the way it can in a still. The shutters and Zohra's "..." carry it;
+   Rook not answering the mother is the map simply not giving him a line.
+3. The warmth between the two visits is shown by what does not happen (no shutter closes), with one noticing
+   thought, not by anyone saying the city has warmed.
+Not a go for voice takes. Open: whether Zohra's stall is on this street (fallback in the doc); Hob has only a
+face, so he stays in the hub.
