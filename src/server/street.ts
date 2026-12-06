@@ -6,7 +6,7 @@ import { CITY, CITY_PLACE, cityTile, type XY } from "../engine/city.js";
 import { Game, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
-import { STREET, STREET_LINES, type StreetVisit } from "../engine/street.js";
+import { STREET, STREET_LINES, STREET_THOUGHT, type StreetVisit } from "../engine/street.js";
 import { voiced } from "../engine/voiced.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
@@ -23,6 +23,10 @@ export class StreetRoom {
   private goingIn = false;
   /** Who he has stood with (their lines are said once). */
   private met: number[] = [];
+  /** Who has gone indoors, and who is about to (at which tick). */
+  private gone: number[] = [];
+  private leaving: { ids: number[]; at: number }[] = [];
+  private thought = false;
   private done = false;
 
   beatMs = STREET.beatMs;
@@ -67,6 +71,9 @@ export class StreetRoom {
     this.put(ROOK_ID, CITY_PLACE.doors.fixer.stand);
     this.goingIn = this.done = false;
     this.met = [];
+    this.gone = [];
+    this.leaving = [];
+    this.thought = false;
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -85,7 +92,7 @@ export class StreetRoom {
       return void g.command(ROOK_ID, { action: { kind: "walk", to: this.open(stand) } });
     }
     // A tap on someone: up to them.
-    const who = g.players.find((p) => p.id !== ROOK_ID && cheb(p.pos, to) <= 1 && p.pos.x === to.x && p.pos.y === to.y);
+    const who = g.players.find((p) => p.id !== ROOK_ID && !this.gone.includes(p.id) && p.pos.x === to.x && p.pos.y === to.y);
     g.command(ROOK_ID, { action: { kind: "walk", to: this.open(this.inBox(who ? who.pos : to)) } });
   }
 
@@ -98,13 +105,24 @@ export class StreetRoom {
       if (cheb(me.pos, stand) <= 1) this.done = true;
       this.goingIn = false;
     }
+    for (const l of this.leaving) if (g.tick >= l.at) this.gone.push(...l.ids.filter((id) => !this.gone.includes(id)));
+    this.leaving = this.leaving.filter((l) => g.tick < l.at);
+    // His thought as he walks the row, once.
+    const T = STREET_THOUGHT[this.visit];
+    if (T && !this.thought && !this.done && cheb(me.pos, stand) >= STREET.thoughtAt) (this.thought = true), this.lines.push({ who: T.who, text: T.text, player: ROOK_ID, thought: true, quiet: true, ...(T.draft ? { draft: true as const } : {}) });
     // Standing with someone for the first time: what they say, once (none until the story thread's lines are in).
     if (!this.done && me.action.kind !== "walk")
       this.people.forEach((p, i) => {
         const id = FIRST_ID + i;
-        if (this.met.includes(id) || cheb(this.player(id).pos, me.pos) > STREET.reach) return;
+        if (this.met.includes(id) || this.gone.includes(id) || cheb(this.player(id).pos, me.pos) > STREET.reach) return;
         this.met.push(id);
-        for (const l of STREET_LINES[this.visit][p.name] ?? []) {
+        const said = STREET_LINES[this.visit][p.name] ?? [];
+        // Their lines said, they go in, and whoever goes in with them.
+        if (said.length && p.inWith) {
+          const sec = said.reduce((n, l) => n + STREET.read.base + l.text.length * STREET.read.perChar, 0) + STREET.door;
+          this.leaving.push({ ids: [id, ...this.people.flatMap((q, j) => (p.inWith!.includes(q.name) ? [FIRST_ID + j] : []))], at: g.tick + Math.ceil((sec * 1000) / this.beatMs) });
+        }
+        for (const l of said) {
           const by = l.who === "Rook" ? ROOK_ID : id;
           this.lines.push({ who: l.who, text: l.text, player: by, ...(l.thought ? { thought: true as const, quiet: true as const } : voiced(l.who, l.text) ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) });
         }
@@ -126,7 +144,7 @@ export class StreetRoom {
   /** The tile, or the nearest open one to it in the street's stretch that nobody stands on. */
   private open(t: Pt, me = ROOK_ID): Pt {
     const g = this.game;
-    const ok = (q: Pt) => g.board.inside(q) && g.board.passable(q, Mover.Walker) && !g.players.some((p) => p.id !== me && p.pos.x === q.x && p.pos.y === q.y) && this.inBox(q).x === q.x && this.inBox(q).y === q.y;
+    const ok = (q: Pt) => g.board.inside(q) && g.board.passable(q, Mover.Walker) && !g.players.some((p) => p.id !== me && !this.gone.includes(p.id) && p.pos.x === q.x && p.pos.y === q.y) && this.inBox(q).x === q.x && this.inBox(q).y === q.y;
     if (ok(t)) return t;
     // The stretch is small: the open tile of it nearest the one asked for, that he can walk to.
     const B = STREET.box, a = cityTile([B.x0, B.y0]), b = cityTile([B.x1, B.y1]), from = this.player(me).pos;
@@ -150,10 +168,11 @@ export class StreetRoom {
     const me = this.player(ROOK_ID).pos, out: { id: number; x: number; y: number }[] = [];
     this.people.forEach((p, i) => {
       const at = this.player(FIRST_ID + i).pos, d = cheb(at, me);
-      const onHim = p.looks === "nod" ? d <= STREET.glance : d <= STREET.glance && d > STREET.reach;
+      if (this.gone.includes(FIRST_ID + i)) return;
+      const onHim = p.looks === "none" ? false : p.looks === "nod" ? d <= STREET.glance : d <= STREET.glance && d > STREET.reach;
       out.push(onHim ? { id: FIRST_ID + i, x: me.x, y: me.y } : { id: FIRST_ID + i, x: at.x, y: at.y - 3 });
     });
-    const near = this.people.map((_, i) => this.player(FIRST_ID + i).pos).find((q) => cheb(q, me) <= STREET.reach);
+    const near = this.people.flatMap((_, i) => (this.gone.includes(FIRST_ID + i) ? [] : [this.player(FIRST_ID + i).pos])).find((q) => cheb(q, me) <= STREET.reach);
     if (near && this.player(ROOK_ID).action.kind !== "walk") out.push({ id: ROOK_ID, x: near.x, y: near.y });
     return out;
   }
@@ -179,9 +198,10 @@ export class StreetRoom {
       street: {
         visit: this.visit,
         door: { x: door.x, y: door.y },
-        people: this.people.map((_, i) => ({ id: FIRST_ID + i, x: this.player(FIRST_ID + i).pos.x, y: this.player(FIRST_ID + i).pos.y })),
+        people: this.people.flatMap((_, i) => (this.gone.includes(FIRST_ID + i) ? [] : [{ id: FIRST_ID + i, x: this.player(FIRST_ID + i).pos.x, y: this.player(FIRST_ID + i).pos.y }])),
         looks: this.looks(),
         goal: STREET.goal,
+        ...(this.gone.length ? { gone: [...this.gone] } : {}),
         ...(this.done ? { done: true as const } : {}),
       },
     };
@@ -202,6 +222,6 @@ export class StreetRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, done: this.done, met: this.met, ids: { rook: ROOK_ID, first: FIRST_ID } };
+    return { game: this.game, done: this.done, met: this.met, gone: this.gone, ids: { rook: ROOK_ID, first: FIRST_ID } };
   }
 }

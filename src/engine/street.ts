@@ -3,8 +3,11 @@
 // The shape is the build thread's and the story thread's, agreed by Ladi: one street, between the Fixer's door and Fen's
 // mother's door, on the city's board; open from the second hub visit; only people the game already has, at their own
 // doors; the street changes over the nights (night 2 glances, night 3 a nod and a word); nothing the story needs, no
-// danger, and the Fixer's door takes him back in. server/street.ts plays it. The lines are the story thread's to write:
-// until they come nobody on the street says anything, and `STREET_LINES` is empty.
+// danger, and the Fixer's door takes him back in. server/street.ts plays it. The lines and who is out are the story
+// thread's draft (docs/lanternfall/part2-city-walk.md on main, 5 Dec; not yet ruled by Ladi, so every line is marked draft).
+// Not built yet from that draft: the shutters closing ahead of him on night 2, Zohra's stall as a thing (she stands in
+// the street, the draft's fallback, since her own door is far from here), the light under the shut door, and the view of
+// the wall and the lift's column at the street's end.
 
 import { CITY_PLACE, type XY } from "./city.js";
 
@@ -28,18 +31,40 @@ export const STREET = {
   goal: "The Fixer's door leads back in",
   hubGoal: "The street door is open",
   /**
-   * Who is out, by visit, and where (city tiles): at their own doors. `looks`: "glance" turns to him only while he is near
-   * and not yet with them; "nod" keeps facing him once he is near. The build's placeholders until the story thread places them.
+   * Who is out, by visit, and where (city tiles), from the story thread's draft. `looks`: "glance" turns to him only while
+   * he is near and not yet with them; "nod" keeps facing him once he is near; "none" never looks up. `inWith`: once their
+   * lines have been said they go in, and these go in with them (the door shuts). Night 2: Fen at his mother's open door,
+   * and Zohra, who goes on filing. Night 3: his mother alone in her doorway. The porter and the rest stay in the hub.
    */
   people: {
-    2: [{ name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "glance" }],
-    3: [
-      { name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "nod" },
-      { name: "Fen", at: [CITY_PLACE.doors.fenMother.stand[0] - 1, CITY_PLACE.doors.fenMother.stand[1]] as XY, looks: "nod" },
-      { name: "The porter", at: [6, -1] as XY, looks: "nod" },
+    2: [
+      { name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "glance" },
+      { name: "Fen", at: [CITY_PLACE.doors.fenMother.stand[0] - 1, CITY_PLACE.doors.fenMother.stand[1]] as XY, looks: "nod", inWith: ["Fen's mother"] },
+      { name: "Zohra", at: [8, 3] as XY, looks: "none" },
     ],
-  } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" }[]>,
+    3: [{ name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "nod" }],
+  } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" | "none"; inWith?: string[] }[]>,
+  /** A line holds `base` seconds and `perChar` more a letter (the arrival's pace); someone going in is gone `door` seconds after their last line. */
+  read: { base: 1.3, perChar: 0.055 },
+  door: 1.2,
+  /** Night 3's thought comes once he has walked this far from the Fixer's door (tiles). */
+  thoughtAt: 6,
 };
 
-/** What someone says when he first stands with them, by visit and name (the story thread's; none yet). `thought` is Rook's own, unvoiced. */
-export const STREET_LINES: Record<StreetVisit, Record<string, { who: string; text: string; thought?: true; draft?: true }[]>> = { 2: {}, 3: {} };
+type Line = { who: string; text: string; thought?: true; draft?: true };
+const D = (who: string, text: string): Line => ({ who, text, draft: true });
+
+/**
+ * What is said when he first stands with someone, by visit and name: the story thread's draft, word for word, every line
+ * marked. Rook's question to Zohra is his own line from the hub's list (HUB_QS "girl"), word for word.
+ */
+export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
+  2: {
+    Fen: [D("Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."), D("Rook", "Cold water, Fen. Hot sets it.")],
+    Zohra: [D("Rook", "My daughter's nine. Has a girl come down these last few nights?"), D("Zohra", "...")],
+  },
+  3: { "Fen's mother": [D("Fen's mother", "He asked if you'd come by. I told him to sleep.")] },
+};
+
+/** Rook's thought as he walks the row (unvoiced), by visit: the story thread's draft. */
+export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "Rook", text: "Not one shutter moved.", thought: true, draft: true } };

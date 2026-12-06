@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CITY_PLACE, cityTile } from "../src/engine/city.js";
-import { HUB, HUB_OPENER, hubTile } from "../src/engine/hub.js";
+import { HUB, HUB_OPENER, HUB_QS, hubTile } from "../src/engine/hub.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
-import { STREET, STREET_LINES } from "../src/engine/street.js";
+import { STREET, STREET_LINES, STREET_THOUGHT } from "../src/engine/street.js";
 import { HubRoom } from "../src/server/hub.js";
 import { StreetRoom } from "../src/server/street.js";
 
@@ -91,29 +91,51 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(r.storyView().street!.done).toBe(true);
   });
 
-  it("only people the game already has are out, more of them on the third night; night 2 is a glance, night 3 a nod; nobody speaks until the story thread's lines are in", () => {
-    expect(STREET.people[2].map((p) => p.name)).toEqual(["Fen's mother"]);
-    expect(STREET.people[3].map((p) => p.name)).toEqual(["Fen's mother", "Fen", "The porter"]);
-    expect(STREET_LINES).toEqual({ 2: {}, 3: {} });
-    for (const visit of [2, 3] as const) {
-      const { r, tap, run, rook, said } = street(visit), her = r.storyView().street!.people[0]!;
-      const onHim = () => {
-        const l = r.storyView().street!.looks.find((q) => q.id === her.id)!;
-        return l.x === rook().pos.x && l.y === rook().pos.y;
-      };
-      // Far off, she does not look his way.
-      expect(onHim()).toBe(false);
-      tap(her.x, her.y);
-      r.onTick();
-      let glanced = false;
-      run(() => ((glanced ||= onHim()), rook().action.kind !== "walk"), 200);
-      expect(glanced, `night ${visit}`).toBe(true);
-      r.onTick();
-      // With her: on night 2 she has looked away again; on night 3 she holds it.
-      expect(Math.max(Math.abs(rook().pos.x - her.x), Math.abs(rook().pos.y - her.y))).toBeLessThanOrEqual(STREET.reach);
-      expect(onHim(), `night ${visit}`).toBe(visit === 3);
-      expect(r.state.met).toContain(her.id);
-      expect(said).toEqual([]);
-    }
+  it("who is out is the story thread's draft: night 2 Fen at his mother's door and Zohra, night 3 his mother alone; every line is marked draft", () => {
+    expect(STREET.people[2].map((p) => p.name)).toEqual(["Fen's mother", "Fen", "Zohra"]);
+    expect(STREET.people[3].map((p) => p.name)).toEqual(["Fen's mother"]);
+    const all = [...Object.values(STREET_LINES[2]).flat(), ...Object.values(STREET_LINES[3]).flat(), STREET_THOUGHT[3]!];
+    expect(all.length).toBe(6);
+    expect(all.every((l) => l.draft)).toBe(true);
+    // Rook's question is his own from the hub's list, word for word; nobody on the street says a name not yet known or anything of the Fixer's.
+    expect(STREET_LINES[2].Zohra![0]!.text).toBe(HUB_QS.find((q) => q.id === "girl")!.ask);
+    expect(STREET_LINES[2].Zohra![1]!.text).toBe("...");
+  });
+
+  it("night 2: Fen says his line once and Rook answers, then the two go in; Zohra never looks up", () => {
+    const { r, tap, run, rook, said } = street(2), P = r.storyView().street!.people, fen = P[1]!, zohra = P[2]!;
+    tap(zohra.x, zohra.y);
+    r.onTick();
+    run(() => rook().action.kind !== "walk", 200);
+    r.onTick();
+    expect(said.map((l) => [l.who, l.text])).toEqual(STREET_LINES[2].Zohra!.map((l) => [l.who, l.text]));
+    expect(said.every((l) => l.draft)).toBe(true);
+    const zl = r.storyView().street!.looks.find((q) => q.id === zohra.id)!;
+    expect(zl.x === rook().pos.x && zl.y === rook().pos.y).toBe(false);
+    said.length = 0;
+    tap(fen.x, fen.y);
+    r.onTick();
+    run(() => said.length > 0, 200);
+    expect(said.map((l) => [l.who, l.text])).toEqual([["Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."], ["Rook", "Cold water, Fen. Hot sets it."]]);
+    expect(r.storyView().street!.gone).toBeUndefined();
+    run(() => r.state.gone.length === 2, 80);
+    expect([...r.storyView().street!.gone!].sort()).toEqual([P[0]!.id, fen.id].sort());
+    expect(r.storyView().street!.people.map((q) => q.id)).toEqual([zohra.id]);
+    // Once only.
+    said.length = 0;
+    for (let i = 0; i < 20; i++) r.onTick();
+    expect(said).toEqual([]);
+  });
+
+  it("night 3: his thought as he walks the row, and Fen's mother's one line; Rook says nothing", () => {
+    const { r, tap, run, rook, said } = street(3), her = r.storyView().street!.people[0]!;
+    tap(her.x, her.y);
+    r.onTick();
+    run(() => rook().action.kind !== "walk", 200);
+    r.onTick();
+    expect(said.map((l) => [l.who, l.text, !!l.thought])).toEqual([["Rook", "Not one shutter moved.", true], ["Fen's mother", "He asked if you'd come by. I told him to sleep.", false]]);
+    const l = r.storyView().street!.looks.find((q) => q.id === her.id)!;
+    expect(l.x === rook().pos.x && l.y === rook().pos.y).toBe(true);
+    expect(r.state.gone).toEqual([]);
   });
 });
