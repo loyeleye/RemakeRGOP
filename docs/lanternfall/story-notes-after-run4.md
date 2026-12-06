@@ -1660,3 +1660,12 @@ a short night can lead into 8e, with a retry below it; on a short night 8e opens
 on "every lamp lit". Staging: the lantern is all hands, so one three-panel strip (her eyes from his fist to
 the empty hook; the open lantern in both her hands; his hand putting the shard in), the rest on the map. No
 thought for Rook.
+
+## 6 Dec 2026, 12:15 AM: Ladi corrects my reason for the lantern ending [L]
+I had said the camp scene "shows what 'the order will pay well' means". Ladi, 12:15 AM: "The audience wouldn't
+really have a clue what just happened they would just see the crew basically be taken out and someone pick up
+the lantern. They would not tie that back to the order." Ladi is right; withdrawn (12:16 AM). What the scene gives
+is only: the lantern is not lost, and something is taking out people who met Rook. No mark or line should tie
+it to the order there; the tie comes at the handover in Arc 2, as Ladi wanted on 28 Nov.
+Lesson: I judged the scene with what I know from the bible, not with what the player has been shown. State
+what the player has SEEN by that point before claiming what a scene tells them.
