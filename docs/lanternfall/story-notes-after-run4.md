@@ -1419,3 +1419,10 @@ Sent 7:23 PM:
 4. Named as the build's, not lines: the count as a goal, the bell as a visible clock, what happens at the bell;
    label suggested "Light the brazier before the bell".
 Asked the build to check "one flooded alley" and "the tower's bell" against the board.
+
+## 5 Dec 2026, 7:37 PM: run 9 drafts are in preview v299 (build thread)
+The Fixer's job line (unvoiced for now), Rook's start thought, the goal label "Light the brazier before the
+bell" (then "Lights at the brazier: n of 10") and the beam hint are wired with the draft mark; the build is
+putting the Fixer's line to Ladi. The loss label "The bell. 6 of 10 lights." (gameplay's) I left as it is: a
+plain result label, not narration. No further line for the bell; if it still does not read as a clock, try
+picture and sound first.
