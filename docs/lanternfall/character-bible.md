@@ -378,8 +378,8 @@ holes, mouth and jaw bare; dark green coverall, long black sleeveless hooded coa
 district [L]. Real line [Bible]: "You'll like it too."
 **4. Stakes.** Third-party units fear him. Tracks Solenne's glow; can't see Rook.
 **5. Forbids.** No sympathy, no backstory, no name. Not on screen in Arc 1, with one exception [L, 6 Dec,
-12:32 AM: "The teaser is in, let's start building it"]: the teaser after the end of Arc 1 Part 2 shows a long pale glove coming toward Lumi's
-lantern at the crew's camp, with no face, no name and no mark (`part2-end-teaser.md`). Players may take it for
+12:32 AM: "The teaser is in, let's start building it"]: the teaser after the end of Arc 1 Part 2 shows a worn white glove picking up Lumi's
+lantern at the crew's camp [L, 6 Dec, 12:36 AM: "A white glove should still pick up the lantern though"], with no face, no name and no mark (`part2-end-teaser.md`). Players may take it for
 Solenne, and that is wanted [L, 6 Dec]; Arc 2 Part 2 clears it. He never keeps or carries Rook's
 lost lantern; he hands it to the order as soon as he retrieves it [L, 1 Dec].
 
@@ -474,7 +474,7 @@ Claude's proposal.
 | The Fixer, Parts 2 and 3 | nothing | right cuff buttoned and his right hand kept behind his back (that is how the ribbons stay hidden); left hand empty | Cast, per the cast thread's check of lf-fixer, 1 Dec |
 | The Fixer, Arc 4 | small dark unlit lantern | left hand; right forearm bare and wound with ribbons | Cast, picked |
 | Corvin | grey metal mask | worn in public; taken off to talk to Rook, and then in his left hand at his side so the right is free for the welcome | "Masked in public, unmasked to talk to Rook" Cast (lf-corvin); hand D |
-| Hush | nothing | He never carries Rook's lost lantern: "He hands it to the order as soon as he retrieves it." No still or sprite shows it on him. The order holds it after that. | L, 1 Dec 5:23 PM |
+| Hush | nothing | He never carries Rook's lost lantern: "He hands it to the order as soon as he retrieves it." No still or sprite shows it on him, except the one teaser still of his glove picking it up at the crew's camp [L, 6 Dec, 12:36 AM]. The order holds it after that. | L, 1 Dec 5:23 PM |
 | Outrider | Lumi's lantern, Part 2 | tossed and caught in his right hand; hung from his bandolier when his hands are busy | "tosses" L; hand and bandolier D |
 | The sister | green gem staff, on the expedition below | right hand, upright: dark walnut, about a head taller than she is, the top a cage of carved roots gripping a raw green crystal cluster, a brown leather grip wrap (design A). Nothing in her hands anywhere in the first flashback, the muster included | staff, gem and "carries nothing" in flashback 1: L, 1 Dec 5:24 and 5:25 PM; design A picked by Ladi 5:28 PM; Cast (lf-hesta-sister-staff, drawn, look not yet reviewed) |
 | Zohra | tool pouch | on her belt; hands empty; the shuttered lantern held out open in both hands when she gives it | pouch Cast; the giving A |
