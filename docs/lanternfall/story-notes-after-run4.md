@@ -1887,3 +1887,15 @@ bigger thing; ask what the new words reveal.
 Told Ladi, once: by the same test "I said a crate." is the line of mine to listen to again; the plain version
 is "We watched something fall out of the cloud. Was that you?" Not ruled.
 
+## 6 Dec 2026, 2:35 PM: the plain question [A]
+Ladi, 2:35 PM: "I think either is fine but we could use the is that you to help disarm the audience and make
+the reveal land harder". Outrider's question is now "We watched something fall out of the cloud. Was that
+you?" (my plain version, chosen by Ladi; Ladi said "is that you" from memory and I kept "Was", told to Ladi).
+"I said a crate. Was I wrong?" is out, and with it my invention that cargo falls. Sent to the build thread.
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. Was that you?" [A] / "I fell." [A] / "That's quite a long way, isn't it?" [L] / "You lit that? On
+your own? Come and eat, friend."
+Lesson, again: the blind reader's first choice ("I said a crate") was the cleverer line, and Ladi's reason for
+the plain one is structural: disarm now so the reveal lands harder. A blind read of one exchange cannot see
+that.
+
