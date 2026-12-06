@@ -1824,3 +1824,9 @@ I withdraw my objection to the crew having seen the fall: seeing it and losing i
 with his light being what brings them.
 Needs: one Outrider take, one Rook take ("I fell.", his first words below). Takes are Ladi's to approve.
 
+Added 1:08 PM (build thread's report; I have not watched it): both are in the preview. Camp 2: Solenne gets
+up for her step, sits again where it leaves her before "Rook.", and does not move after. Run 1's ending: the
+rope line, the B2 picture (Outrider looking up at the net), then he turns to Rook with the question (held
+4.6 s), "I fell." (1.8 s), and straight on into the grin line. The two new lines carry the draft mark and
+play as captions with no takes. I told the build the picture is in the right place.
+
