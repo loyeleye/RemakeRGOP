@@ -1570,3 +1570,20 @@ the voice profile only and is not a story fact [my reading; he is a lamplighter 
 Lesson for acting notes: the profile carries the voice and the accent; a long direction after it can crowd it
 out. If the accent drops on a take, repeat the accent sentence last in the director's notes before trying
 anything else.
+
+## 5 Dec 2026, 10:47 PM: Part 2, piece 7e "The gate": stills, a walk or a run? [Ladi's question; my view, not ruled]
+Ladi (build thread, 10:46 PM): "Part 2, 7e - what does the story thread think should be here? stills? a
+walkable area? another run?" Today it is a text card (hands take the crates, the gate shuts on Rook, coin
+into his palm).
+My answer [mine], posted in my thread and sent to the build: two stills, no walk, no run, no card.
+- Still A, the hands: the small gate open the width of a crate, light behind it, sleeves and hands lifting a
+  crate off the cart; Rook a step away, staff lit, shard shut in his left fist; the porter at the cart; no
+  face turned to him; nothing seen past the hands.
+- Then the build's existing shot of the shut gate and the lit column.
+- Still B, the coin, opening the second hub visit: coin counted into his open palm, his other fist closed on
+  the shard.
+Reasons: run 7 ends at the gate and the hub's gate question follows, so a walk or run would cover ground twice
+in a part that is already long; the beat is a gesture, and a gesture a scene turns on is played in stills
+(taste 29); the existing map shot keeps the two stills apart (taste 21). No new lines.
+Holes I named: the order's sleeves must match Part 3; if the stills feel passive in play, let the player walk
+Rook into the shut gate once on run 7's map. Renders need Ladi's own go.
