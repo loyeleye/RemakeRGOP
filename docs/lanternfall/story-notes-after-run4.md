@@ -1609,3 +1609,16 @@ hot. I'll do it again cold, then, that's three times." and, repeating, "I'll do 
 "That cut on your head needs washing." and, repeating, "A minute, Fen. Then in." Dropped [L]: Fen's "You've
 still got the cut, Mister. It's stopped, though." Recorded 11:18 PM. The build has asked the gameplay thread for
 voices; I sent short acting notes [D].
+
+## 5 Dec 2026, 11:36 PM: Ladi's own lines for Fen's repeating follow-up [L wording; my view sent; not ruled in]
+Ladi (build thread, edited 11:37 PM): "Fen's \"I'll do it cold, mister\" doesn't sound like a repeatable line
+to me. You could have him confuse the instructions you gave him and mix between those lines as his final
+lines." Lines: "I'll do it cold, mister!" then "I'll do it cold then set it to hot like you said... or was it
+the other way?" / "I'll do it hot then set it to cold like you said... or was it the other way?" "What does
+the story thread think of these lines?"
+My answer (11:38 PM): yes, word for word; they are his sincere-and-wrong rule and they make repeat taps the point.
+One hole: Rook is silent to a direct question from a confused child; suggested Rook answers each time "Cold,
+Fen." [D]. Asked which spelling of "mister". Waiting for Ladi.
+Lesson: my blind reader passed "I'll do it cold, Mister." as repeatable and Ladi, playing it, did not. A reader
+judging a repeat on paper is not a player tapping it. For repeating lines, alternate two, or make the repeat
+itself the joke.
