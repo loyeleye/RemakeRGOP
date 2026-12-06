@@ -2,7 +2,7 @@
 // not played: nobody on the board is the player's, and nothing answers a tap.
 
 import { pt, type Pt } from "../engine/board.js";
-import { CAMP, type CampLine } from "../engine/camp.js";
+import { CAMP, sitActs, type CampLine } from "../engine/camp.js";
 import { Game, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
@@ -147,6 +147,7 @@ export class TeaserRoom {
         taps: [],
         shades: CAMP.shades.map(([x, y]) => ({ x: c.x + x, y: c.y + y, near: false })),
         looks: this.looks(),
+        acts: sitActs(this.game.players, c),
         teaser: { out: this.order.slice(0, this.out), ...(this.fireOut ? { fire: true as const } : {}), ...(this.black ? { black: true as const } : {}), ...(this.still ? { still: true as const } : {}), ...(this.handSaid ? { held: true as const } : {}), ...(this.said ? { said: true as const } : {}) },
       },
     };

@@ -369,7 +369,8 @@ export interface StoryView {
     /** The tick the lamp hand played her squeezebox (a second tap on her, once a night). */
     squeeze?: number;
     /** A pose somebody holds while they stand (the boy asleep by the cart: the cast's sitting clip). */
-    acts?: { id: number; act: string }[];
+    /** What each is doing where they are. `top`: sitting, the top of the seat under them (engine/camp.ts SEAT_TOPS). `off`: drawn this many tiles from where they stand (Rook on the keg beside him). */
+    acts?: { id: number; act: string; top?: number; off?: [number, number] }[];
     /** The walk in: he is being walked up the road and through the gate, and has no controls yet. */
     entering?: true;
     /** A picture held over the walk (the lantern in the lantern man's hand): which, the tick it came up, and for how long (s). */

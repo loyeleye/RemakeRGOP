@@ -27,7 +27,7 @@ export const NIGHT2 = {
   /** Everyone on the seats round the fire (plan 3). The boy sits on the ground by the lamp hand (the cast's sitting clip). */
   people: [
     { key: "lamp", at: [-6, -1] },
-    { key: "boy", at: [-6, 0], act: "sit" },
+    { key: "boy", at: [-6, 0], act: "sitground" },
     { key: "outrider", at: [-4, -4] },
     { key: "cook", at: [-6, -3] },
     { key: "lantern", at: [-2, -3] },

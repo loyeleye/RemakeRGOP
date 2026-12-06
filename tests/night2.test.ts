@@ -37,14 +37,16 @@ describe("Part 2, the second night at the camp", () => {
     for (const p of NIGHT2.people.filter((q) => q.key !== "boy")) expect([p.key, open(p.at[0], p.at[1])]).toEqual([p.key, false]);
     const boy = NIGHT2.people.find((p) => p.key === "boy")!;
     expect(open(boy.at[0], boy.at[1])).toBe(true);
-    expect(boy.act).toBe("sit");
+    expect(boy.act).toBe("sitground");
     expect(open(...NIGHT2.rook)).toBe(true);
     expect(open(...NIGHT2.seat.stand)).toBe(true);
     for (const q of [NIGHT2.ask.up, NIGHT2.ask.via, NIGHT2.ask.to]) expect([q, open(q[0], q[1])]).toEqual([q, true]);
     // Outrider ends beside him.
     expect(Math.max(Math.abs(NIGHT2.ask.to[0] - NIGHT2.seat.stand[0]), Math.abs(NIGHT2.ask.to[1] - NIGHT2.seat.stand[1]))).toBe(1);
     for (const p of NIGHT2.people) expect(n.at(n.ids[p.key]!)).toEqual({ x: p.at[0], y: p.at[1] });
-    expect(n.view().acts).toEqual([{ id: n.ids.boy, act: "sit" }]);
+    expect(n.view().acts).toContainEqual({ id: n.ids.boy, act: "sitground" });
+    // The five on the seats sit; Rook is not at his yet.
+    expect(n.view().acts!.filter((q) => q.act === "sit").map((q) => q.id).sort()).toEqual(NIGHT2.people.filter((p) => p.key !== "boy").map((p) => n.ids[p.key]!).sort());
   });
 
   it("the gate is barred until the ask: a tap into the gateway does nothing, and his seat is the goal", () => {

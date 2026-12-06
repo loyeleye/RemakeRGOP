@@ -6,7 +6,7 @@
 
 import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
-import { CAMP, type CampLine } from "../engine/camp.js";
+import { CAMP, seatTop, sitActs, type CampLine } from "../engine/camp.js";
 import { NIGHT2 } from "../engine/night2.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
@@ -351,7 +351,12 @@ export class Night2Room {
         shades,
         looks: this.looks(),
         hear: { fire: Math.hypot(c.x + N.fire[0] - rook.x, c.y + N.fire[1] - rook.y), shade: hush },
-        acts: N.people.filter((p) => p.act).map((p) => ({ id: ID[p.key]!, act: p.act! })),
+        // The boy on the ground; the crew on their seats while they are at them; and Rook on the keg beside the tile he stands on, from when he gets there.
+        acts: [
+          ...N.people.filter((p) => p.act).map((p) => ({ id: ID[p.key]!, act: p.act! })),
+          ...sitActs(g.players.filter((p) => p.id !== ROOK_ID), c),
+          ...(this.stage !== "in" && rook.x === c.x + N.seat.stand[0] && rook.y === c.y + N.seat.stand[1] ? [{ id: ROOK_ID, act: "sit", top: seatTop(N.seat.at) ?? 0, off: [N.seat.at[0] - N.seat.stand[0], N.seat.at[1] - N.seat.stand[1]] as [number, number] }] : []),
+        ],
         night2: {
           ...(this.picsAt >= 0 ? { pics: this.picsAt } : {}),
           ...(this.quietAt >= 0 ? { quiet: this.quietAt } : {}),

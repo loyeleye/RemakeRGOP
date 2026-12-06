@@ -247,7 +247,7 @@ type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
 const CAST_MODELS = ["rook", "lumi", "hesta", "wick", "moth", "nell", "sefa", "kes", "maudie", "mabry", "orrin", "solenne", "fen", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp"] as const;
 /** Each character's height against Rook's (models come in at one height). Lumi is nine. */
 // The crew's and the boy's heights are the story thread's bio (Rook 1.00), which Ladi said to go with (the cast thread, 29 Nov).
-export const CAST_SCALE: Record<string, number> = { lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92, porter: 1.06, porterson: 0.97, niece: 0.9, zohra: 0.94 };
+export const CAST_SCALE: Record<string, number> = { "rook-sit": 1, "outrider-sit": 1.0, "crew-cook-sit": 0.88, "crew-lantern-sit": 0.97, "crew-gate-sit": 1.08, "crew-lamp-sit": 0.92, "fen-sit": 0.84, lumi: 0.7, nell: 0.76, sefa: 0.6, hesta: 0.95, hesta16: 0.9, hesta16s: 0.9, wick: 1.05, moth: 0.95, kes: 0.95, orrin: 1.05, maudie: 0.92, mabry: 0.78, jarek: 1.05, manu: 1.08, garrick: 1.0, hania: 0.92, marit: 0.92, sina: 0.95, ferryman: 1.05, tilda: 0.88, solenne: 1.04, "solenne-run6": 1.04, fen: 0.84, "fen-run5": 0.84, "fen-run6": 0.84, "fen-snag": 0.84, "fen-hood-down": 0.84, outrider: 1.0, "crew-cook": 0.88, "crew-lantern": 0.97, "crew-gate": 1.08, "crew-lamp": 0.92, porter: 1.06, porterson: 0.97, niece: 0.9, zohra: 0.94 };
 /** How much a character's own colours light it, so dark skin and cloth read under any island's light. */
 const CAST_FLAT = 0.25;
 const models: Partial<Record<string, THREE.Object3D>> = {};
@@ -401,7 +401,7 @@ const TOSS_Q = new THREE.Quaternion(), TOSS_X = new THREE.Vector3(1, 0, 0);
 export const TOSS = {
   size: 0.18, lit: 0.8, air: 0.8, rest: 0.5, height: 0.8, tip: 0.5,
   /** His right arm (radians about each bone's own x): how far the upper arm and forearm are held forward, the dip before a toss and at the catch, the flick up as it leaves (over the first `flick` of its time in the air), how far the hand follows it, the wind-up's length (s), and the share of the air time the catch gives over. */
-  arm: { upper: -0.35, fore: -1.1, dip: 0.3, up: -0.9, follow: -0.25, wind: 0.18, flick: 0.3, give: 0.2 },
+  arm: { upper: -0.35, fore: -1.1, sit: { upper: -0.1, fore: -0.35 }, dip: 0.3, up: -0.9, follow: -0.25, wind: 0.18, flick: 0.3, give: 0.2 },
 };
 /** Zohra's shut lantern on Rook's left hip (the cast thread's numbers, production/props/README.md, 6 Dec): where its ring hangs, and its height, in his body's units. */
 export const HIP_LANTERN = { at: [0.11, 0.47, 0.02] as const, size: 0.12 };
@@ -411,6 +411,20 @@ export function cityCast(name: "porter" | "porterson" | "zohra" | "niece" | "cit
   if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra"), loadFigure("niece"), loadFigure("cityyoung"), loadFigure("hob"), loadFigure("lantern-shut");
   return models[name] ? name : name === "porter" ? "crew-gate" : name === "zohra" ? "crew-cook" : "crew-lamp";
 }
+/**
+ * The camp's sitting figures (the cast thread's sit rigs, 6 Dec, drafts: each rig's own clips plus a looping "sit", the cloth over the thighs
+ * following the legs; Fen's has "sitground" too). Used only while seated, as the cast thread asks: walking looks worse on them. Asked for
+ * when someone first sits; until one is in, the standing figure stays.
+ */
+const SIT_CASTS = ["rook", "outrider", "crew-cook", "crew-lantern", "crew-gate", "crew-lamp", "fen"];
+let sitCastAsked = false;
+export function sitCast(name: string) {
+  if (!SIT_CASTS.includes(name)) return name;
+  if (!sitCastAsked) (sitCastAsked = true), SIT_CASTS.forEach((n) => loadFigure(`${n}-sit`));
+  return models[`${name}-sit`] ? `${name}-sit` : name;
+}
+/** Where the underside of a seated figure's thighs is, of its height (the cast thread's numbers): a seat higher than that lifts the figure onto it. */
+const SIT_CONTACT: Record<string, number> = { "fen-sit": 0.21 };
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
 const STEW = {
   at: [-0.025, -0.25, 0.19] as const, clips: ["cold", "steaming", "bubbling"] as const, fade: 0.6,   /** Told apart on the map (the gameplay thread, 2 Dec): the pot this much bigger than the cast made it; a plume of steam over it, drawn over the board, growing with every bank ([at the first bank, at full]: puffs, tiles tall, rises a second, opacity, puff size); a warm glint on its rim while it bubbles, pulsing with his stir. */
@@ -1440,7 +1454,7 @@ function makeSteps(): THREE.Group {
 /** What a cast member is doing, for their animation. */
 export type CastMove = "idle" | "walk" | "run" | "pull" | "push" | "snack";
 /** The wayside fires' acts (StoryView.wayside.acts), and the clips that stand in for each until the cast's own are in. */
-const WAYSIDE_ACTS: Record<string, string[]> = { stir: ["stir", "idle"], sit: ["sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
+const WAYSIDE_ACTS: Record<string, string[]> = { stir: ["stir", "idle"], sit: ["sit", "idle"], sitground: ["sitground", "sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
@@ -1536,6 +1550,7 @@ function castBody(cast: string): THREE.Object3D | null {
   // Rigged models need their skeleton cloned with them.
   const body = cloneSkinned(model);
   body.scale.multiplyScalar(1.8 * (CAST_SCALE[cast] ?? 1));
+  if (cast.endsWith("-sit")) body.userData.sitRig = true;
   const anims = clips[cast] ?? [];
   if (anims.length) body.userData.anim = new CastAnim(body, anims);
   body.traverse((o) => {
@@ -3669,7 +3684,9 @@ export class World {
     // Negative turns lift the hand (the rig's own axis), so the dip and the give are added.
     const lift = wind * T.arm.dip + flick * T.arm.up + follow * T.arm.follow + give * T.arm.dip * 0.6;
     // Set from each bone's own first pose, never added to the last frame's: his idle does not rewrite these bones every frame.
-    for (const [o, a] of [[u.upper, T.arm.upper + lift * 0.35], [u.fore, T.arm.fore + lift]] as const) {
+    // Seated (the cast thread's sit rig), his arm is already forward with the hand by his knee, so it is held up less far.
+    const hold = (body.userData as { sitRig?: boolean }).sitRig ? T.arm.sit : T.arm;
+    for (const [o, a] of [[u.upper, hold.upper + lift * 0.35], [u.fore, hold.fore + lift]] as const) {
       if (!o) continue;
       const base = ((o.userData as { tossBase?: THREE.Quaternion }).tossBase ??= o.quaternion.clone());
       o.quaternion.copy(base).multiply(TOSS_Q.setFromAxisAngle(TOSS_X, a));
@@ -5213,9 +5230,12 @@ export class World {
       if (st.hub) rig.root.visible = !st.hub.gone?.includes(p.id);
       const x = lerp(p.px, p.x);
       const y = lerp(p.py, p.y);
-      const wx = this.worldX(b, x);
-      const wz = this.worldZ(b, y);
       const moving = p.px !== p.x || p.py !== p.y;
+      // The camp's seats: drawn on the seat beside the tile they stand on, where the room says so, and lifted onto a seat higher than their own.
+      const seated = moving ? undefined : st.camp?.acts?.find((q) => q.id === p.id && q.top !== undefined);
+      const wx = this.worldX(b, x + (seated?.off?.[0] ?? 0));
+      const wz = this.worldZ(b, y + (seated?.off?.[1] ?? 0));
+      const sitLift = seated && rig.cast?.endsWith("-sit") ? Math.max(0, seated.top! - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8 * (CAST_SCALE[rig.cast] ?? 1)) : 0;
       // Face where we're going, or the wisp we're holding.
       let face = rig.facing;
       if (p.beam !== null && wispPos.get(p.beam)) {
@@ -5244,10 +5264,10 @@ export class World {
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
         this.stepSeat(rig, !!st.wayside && (act === "sit" || !!rig.seat?.visible) && st.wayside.saved === undefined);
         anim.update(time);
-        rig.root.position.set(wx, 0, wz);
+        rig.root.position.set(wx, sitLift, wz);
         this.stepSnack(rig, anim.at("snack"));
         if (rig.cast === "rook" && rig.body) this.stepFist(rig.body, st);
-        if (rig.cast === "outrider" && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);
+        if (rig.cast?.startsWith("outrider") && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);
       } else rig.root.position.set(wx, moving ? Math.abs(Math.sin(time * 9)) * 0.06 : Math.sin(time * 1.6 + p.id) * 0.03, wz);
       if (this.perch && p.x === this.perch.x && p.y === this.perch.y) rig.root.position.y += this.perch.h;
       // Run 10's last ticks: he goes over the rail.

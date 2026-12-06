@@ -71,7 +71,7 @@ export const CAMP = {
    * old end: Outrider goes to wait at the gate and a tap on him there ends it. The goal's words are the story thread's DRAFT
    * (1 Dec: he stands there, having no sitting clip, so they don't say "sit").
    */
-  end: { seat: 1, at: [-2, 0] as const, looks: [-4, -2] as const, text: "Go to your place by the fire", holdSec: 1.6,
+  end: { seat: 1, at: [-2, 0] as const, /** The seat he sits on, from his place: the log beside it. */ sitOn: [0, -1] as const, looks: [-4, -2] as const, text: "Go to your place by the fire", holdSec: 1.6,
     /** Asked when he reaches his place, before he sits (Ladi, 2 Dec). The words are this thread's PLACEHOLDER. */
     ask: { text: "Sit down and eat?", choices: ["Sit down"], no: "Not yet" },
   },
@@ -187,6 +187,25 @@ export const CAMP_ROWS = [
   "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
 ];
 
+/**
+ * The seats by the fire (Ladi, 6 Dec: "Since the crew all sits so much - could we just draw sitting rigs/idle animations on their designated
+ * seats"): each seat model's top above the ground, by the cast thread's measure of them (6 Dec), and the top of whatever seat stands
+ * on a tile (camp tiles from the middle), if one does.
+ */
+export const SEAT_TOPS: Record<string, number> = { "yard-log-seat": 0.52, "yard-stump-seat": 0.42, "yard-keg-seat": 0.44 };
+export function seatTop(at: readonly [number, number]): number | undefined {
+  const s = CAMP_PIECES.find((q) => SEAT_TOPS[q.m] !== undefined && q.at[0] === at[0] && q.at[1] === at[1]);
+  return s && SEAT_TOPS[s.m];
+}
+/** Who is sitting: everyone of `who` standing on a seat's tile (board tiles; `c` is the board's middle), with that seat's top. */
+export function sitActs(who: readonly { id: number; pos: { x: number; y: number } }[], c: { x: number; y: number }) {
+  const out: { id: number; act: string; top: number }[] = [];
+  for (const p of who) {
+    const top = seatTop([p.pos.x - c.x, p.pos.y - c.y]);
+    if (top !== undefined) out.push({ id: p.id, act: "sit", top });
+  }
+  return out;
+}
 /**
  * Where each piece of the camp stands (the maps thread's walk pieces): board x, board y, yaw in degrees.
  * camp-walls is drawn in the maps thread's frame, so it stands 60 tiles south to land on the board.

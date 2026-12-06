@@ -328,7 +328,9 @@ describe("Part 2, the camp walk", () => {
     expect(ask()).toBeUndefined();
     expect(w.at(1)).toEqual(seat);
     const sat = w.room.storyView().camp!;
-    expect(sat.acts).toEqual([{ id: 1, act: "sit" }]);
+    expect(sat.acts).toContainEqual({ id: 1, act: "sit", top: 0.52, off: [0, -1] });
+    // The two on the seats sit from the start.
+    expect(sat.acts!.filter((q) => q.id !== 1).map((q) => q.top).sort()).toEqual([0.42, 0.52]);
     expect(sat.done).toBeUndefined();
     // Sat, a tap does nothing.
     w.tap(3, 3);

@@ -12,7 +12,7 @@
 
 import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
-import { CAMP, CREW, type CampLine } from "../engine/camp.js";
+import { CAMP, CREW, seatTop, sitActs, type CampLine } from "../engine/camp.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
@@ -556,6 +556,15 @@ export class CampRoom {
     this.game.command(id, { action: { kind: "walk", to } });
   }
 
+  /** Who sits: the crew on the seats, and Rook, once he has sat, on the log beside his place. */
+  private acts() {
+    const c = this.game.board.center, E = CAMP.end;
+    const log = [E.at[0] + E.sitOn[0], E.at[1] + E.sitOn[1]] as const;
+    return [
+      ...sitActs(this.game.players.filter((p) => p.id !== ROOK_ID), c),
+      ...(this.satAt >= 0 ? [{ id: ROOK_ID, act: "sit", top: seatTop(log) ?? 0, off: [E.sitOn[0], E.sitOn[1]] as [number, number] }] : []),
+    ];
+  }
   private player(id: number) {
     return this.game.players.find((p) => p.id === id)!;
   }
@@ -610,7 +619,7 @@ export class CampRoom {
       kes: 0,
       rival: null,
       note: "",
-      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), ...(this.satAt >= 0 ? { acts: [{ id: ROOK_ID, act: "sit" }] } : {}), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
+      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), acts: this.acts(), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
     };
   }
 
