@@ -401,6 +401,9 @@ never Rook's name. Never raises his voice until he panics. He alone in the camp 
 Not socially savvy [L, 6 Dec, 2:24 PM: "It also reads as not socially savvy. Which I think that's also part of
 Outriders personality."]: he remarks on a large thing lightly and moves on to what interests him. Real line
 [L]: "That's quite a long way, isn't it?" (to Rook's "I fell.").
+The limit [A, 6 Dec, 2:27 PM: "I agree with your add about Outrider"]: a tin ear for feelings, sharp about
+worth. Restated by me after that [D]: sharp about what a thing is worth, blind to what it costs (the crew are
+"idiots" [L] about danger, never about value).
 **4. Stakes.** Fears Solenne. Sees Rook and the boy as worth something.
 **5. Forbids.** Not a child trader; not a grinning boss who prices things aloud (Ladi's cliche list). The crew
 survive Part 2; Hush kills them later; no Arc 2 role for him [L]. As of 6 Dec "later" is the teaser after the
