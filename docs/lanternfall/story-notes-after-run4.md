@@ -1323,3 +1323,17 @@ matter-of-fact, ordinary voice; a small lift in pitch on "his" (as in "that's HI
 not by slowing, loudness or a pause; "mom" soft and thrown away. He is home and being exact (his sheet: takes
 words exactly, sincere, never funny on purpose) and does not know the line tells her what Rook did. Avoid:
 joke timing, cute, pride or awe, tears, a drawl, and the words "tired", "quiet", "slow" in the style note.
+
+## 5 Dec 2026, 6:28 PM: the shard is not needed to pull; it is Rook's borrowed glow [L]
+Ladi (gameplay thread, cc to me): "We don't need to make the shard required to pull. I think we started doing
+that from starting when he received the shard but it was not needed in Run 1, Run 2 or Run 3. It's an
+interesting way to make the shard more useful but I don't think that is the correct application of the shard.
+We can introduce elemental pulls using the shard later but right now it's mostly to give rook a glow."
+Gameplay's build ask: in runs 7 to 9 he pulls with it covered; open, it keeps nightshades off and runs down;
+covered, he is dark and they come for him.
+In my docs: nothing tied the run-down to pulling (checked my 6:03 PM answer and draft hints). The bible's
+Rook sheet had "Cannot pull over water until the shard is in the lantern (run 9)", an elemental pull through
+the shard; marked IN QUESTION and asked gameplay whether run 9 keeps it. Bible now says he pulls without the
+shard and that in Part 2 the shard is his borrowed glow.
+This fits the Fixer's nightshade answer ("they'll come for you, where the rest of us only have to hold up a
+lamp") and run 8 ("the close look shows the man has no glow of his own").
