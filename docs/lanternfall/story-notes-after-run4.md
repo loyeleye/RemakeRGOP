@@ -1483,3 +1483,13 @@ Lessons:
    writing background for a reader; the rule about checking names and claims covers background too.
 3. I put the porter at his cart on the street. The cart is in the yard behind the hub. Check where a prop is
    before standing a scene on it.
+
+## 5 Dec 2026, 8:27 PM: the porter is on the street on night 2 only [L, as reported by the build]
+The build thread, 8:25 PM: Ladi ruled in the project chat, "Porter can be in the hub on Night 3". I have not
+seen the message myself. Result: street on the second visit ("Away in, son." then "Wheel never touched a dark
+stone. I'll say that for you."; Rook says nothing; both go in), hub on the third, and the "Evening." exchange
+is not used. In preview v306 with no draft mark. The build reads the ruling as Ladi picking those lines; I
+have no words of Ladi's about the lines themselves, so my doc marks them [D, shown to Ladi, wired] until Ladi
+says so or plays them and lets them stand.
+Asked of the build: stand the two at a doorway so "Away in" has somewhere to go; keep the son out alone and
+wordless on the third visit, not sent in, since that row already has "The child stays on the step".
