@@ -49,7 +49,7 @@ export const PART2_SFX = {
   /** Under the lamp hand's squeezebox, the wary loop at this share for its length (the story thread's 0.6 for 5 s). */
   squeezeDuck: { to: 0.6, sec: 5 },
   /** The teaser after the end: the fire's level; the hush with all `lampsFull` lamps out, with the fire dead, and in the black. */
-  teaser: { fire: 1, hushLamps: 0.35, lampsFull: 11, hushFire: 0.7, hushBlack: 1 },
+  teaser: { fire: 1, hushLamps: 0.35, lampsFull: 11, hushFire: 0.7, hushBlack: 1, snuff: 0.5, snuffFar: 0.6, snuffRate: [0.92, 1.08] as const },
   /** How fast a loop follows him (s). */
   follow: 0.25,
 };
@@ -90,12 +90,14 @@ interface Loop {
 
 class CampSfx {
   /** A sound once, now, at its own gain. */
-  once(n: Name) {
+  /** `level`: of its own gain; `rate`: its playback rate. */
+  once(n: Name, level = 1, rate = 1) {
     const buf = this.b[n];
     if (!buf) return;
     const src = this.c.createBufferSource(), g = this.c.createGain();
     src.buffer = buf;
-    g.gain.value = PART2_SFX.gains[n] ?? 1;
+    src.playbackRate.value = rate;
+    g.gain.value = (PART2_SFX.gains[n] ?? 1) * level;
     src.connect(g).connect(this.bus);
     src.start();
     src.onended = () => (src.disconnect(), g.disconnect());
@@ -152,7 +154,12 @@ class CampSfx {
     const t = c.teaser;
     if (t) {
       const T = S.teaser;
-      if (t.out.length > this.lampsOut && this.lampsOut >= 0) this.once("snuff");
+      // Each snuff quieter than the voices, the far lamps' quieter still and rising as they come in toward the fire, each at its own pitch
+      // (the gameplay thread's measured levels, 6 Dec: not heard).
+      if (t.out.length > this.lampsOut && this.lampsOut >= 0) {
+        const k = Math.min(1, (t.out.length - 1) / Math.max(1, T.lampsFull - 1));
+        this.once("snuff", T.snuff * (T.snuffFar + (1 - T.snuffFar) * k), T.snuffRate[0] + Math.random() * (T.snuffRate[1] - T.snuffRate[0]));
+      }
       this.lampsOut = t.out.length;
       if (t.fire && !this.fireDead) (this.fireDead = true), this.once("dark-close");
       this.hold("camp-fire", t.fire ? 0 : T.fire);
