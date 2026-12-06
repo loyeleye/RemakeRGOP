@@ -32,18 +32,21 @@ export const STREET = {
   hubGoal: "The street door is open",
   /**
    * Who is out, by visit, and where (city tiles), from the story thread's draft. `looks`: "glance" turns to him only while
-   * he is near and not yet with them; "nod" keeps facing him once he is near; "none" never looks up. `inWith`: once their
-   * lines have been said they go in, and these go in with them (the door shuts). Night 2: Fen at his mother's open door,
-   * and Zohra, who goes on filing. Night 3: his mother alone in her doorway. The porter and the rest stay in the hub.
+   * he is near and not yet with them; "nod" keeps facing him once he is near; "none" never looks up. Night 2: Fen at his
+   * mother's open door; Zohra, who goes on filing; and the porter at his own door with his son on the step (Ladi, 5 Dec,
+   * 8:21 PM PT: "Porter can be in the hub on Night 3", so the street has him on night 2 only). Night 3: Fen's mother alone
+   * in her doorway. The map has no door drawn for the porter: he stands against the street's north side, the build's pick.
    */
   people: {
     2: [
       { name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "glance" },
-      { name: "Fen", at: [CITY_PLACE.doors.fenMother.stand[0] - 1, CITY_PLACE.doors.fenMother.stand[1]] as XY, looks: "nod", inWith: ["Fen's mother"] },
+      { name: "Fen", at: [CITY_PLACE.doors.fenMother.stand[0] - 1, CITY_PLACE.doors.fenMother.stand[1]] as XY, looks: "nod" },
       { name: "Zohra", at: [8, 3] as XY, looks: "none" },
+      { name: "The porter", at: [11, -2] as XY, looks: "nod" },
+      { name: "The porter's son", at: [12, -2] as XY, looks: "glance" },
     ],
     3: [{ name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "nod" }],
-  } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" | "none"; inWith?: string[] }[]>,
+  } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" | "none" }[]>,
   /** A line holds `base` seconds and `perChar` more a letter (the arrival's pace); someone going in is gone `door` seconds after their last line. */
   read: { base: 1.3, perChar: 0.055 },
   door: 1.2,
@@ -51,7 +54,8 @@ export const STREET = {
   thoughtAt: 6,
 };
 
-type Line = { who: string; text: string; thought?: true; draft?: true };
+/** `in`: once this line has been read, these go indoors (the door shuts). */
+type Line = { who: string; text: string; thought?: true; draft?: true; in?: string[] };
 const D = (who: string, text: string): Line => ({ who, text });
 
 /**
@@ -60,8 +64,10 @@ const D = (who: string, text: string): Line => ({ who, text });
  */
 export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
   2: {
-    Fen: [D("Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."), D("Rook", "Cold water, Fen. Hot sets it.")],
+    Fen: [D("Fen", "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood."), { ...D("Rook", "Cold water, Fen. Hot sets it."), in: ["Fen", "Fen's mother"] }],
     Zohra: [D("Rook", "My daughter's nine. Has a girl come down these last few nights?"), D("Zohra", "...")],
+    // The porter's two (the story thread's; Ladi chose the street on night 2 only for him): his son is sent in, then he says his piece and goes in. Rook says nothing.
+    "The porter": [{ ...D("The porter", "Away in, son."), in: ["The porter's son"] }, { ...D("The porter", "Wheel never touched a dark stone. I'll say that for you."), in: ["The porter"] }],
   },
   3: { "Fen's mother": [D("Fen's mother", "He asked if you'd come by. I told him to sleep.")] },
 };

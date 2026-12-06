@@ -7,6 +7,7 @@ import { Game, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { STREET, STREET_LINES, STREET_THOUGHT, type StreetVisit } from "../engine/street.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { voiced } from "../engine/voiced.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
@@ -117,10 +118,11 @@ export class StreetRoom {
         if (this.met.includes(id) || this.gone.includes(id) || cheb(this.player(id).pos, me.pos) > STREET.reach) return;
         this.met.push(id);
         const said = STREET_LINES[this.visit][p.name] ?? [];
-        // Their lines said, they go in, and whoever goes in with them.
-        if (said.length && p.inWith) {
-          const sec = said.reduce((n, l) => n + STREET.read.base + l.text.length * STREET.read.perChar, 0) + STREET.door;
-          this.leaving.push({ ids: [id, ...this.people.flatMap((q, j) => (p.inWith!.includes(q.name) ? [FIRST_ID + j] : []))], at: g.tick + Math.ceil((sec * 1000) / this.beatMs) });
+        // A line read, whoever it sends indoors goes in.
+        let sec = 0;
+        for (const l of said) {
+          sec += Math.max(STREET.read.base + l.text.length * STREET.read.perChar, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) + 0.5);
+          if (l.in) this.leaving.push({ ids: this.people.flatMap((q, j) => (l.in!.includes(q.name) ? [FIRST_ID + j] : [])), at: g.tick + Math.ceil(((sec + STREET.door) * 1000) / this.beatMs) });
         }
         for (const l of said) {
           const by = l.who === "Rook" ? ROOK_ID : id;

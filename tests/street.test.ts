@@ -96,10 +96,10 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
   });
 
   it("who is out is the story thread's: night 2 Fen at his mother's door and Zohra, night 3 his mother alone; agreed by Ladi, so no line carries the draft mark", () => {
-    expect(STREET.people[2].map((p) => p.name)).toEqual(["Fen's mother", "Fen", "Zohra"]);
+    expect(STREET.people[2].map((p) => p.name)).toEqual(["Fen's mother", "Fen", "Zohra", "The porter", "The porter's son"]);
     expect(STREET.people[3].map((p) => p.name)).toEqual(["Fen's mother"]);
     const all = [...Object.values(STREET_LINES[2]).flat(), ...Object.values(STREET_LINES[3]).flat(), STREET_THOUGHT[3]!];
-    expect(all.length).toBe(6);
+    expect(all.length).toBe(8);
     expect(all.some((l) => l.draft)).toBe(false);
     // Rook's question is his own from the hub's list, word for word; nobody on the street says a name not yet known or anything of the Fixer's.
     expect(STREET_LINES[2].Zohra![0]!.text).toBe(HUB_QS.find((q) => q.id === "girl")!.ask);
@@ -123,11 +123,26 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(r.storyView().street!.gone).toBeUndefined();
     run(() => r.state.gone.length === 2, 80);
     expect([...r.storyView().street!.gone!].sort()).toEqual([P[0]!.id, fen.id].sort());
-    expect(r.storyView().street!.people.map((q) => q.id)).toEqual([zohra.id]);
+    expect(r.storyView().street!.people.map((q) => q.id)).toEqual([zohra.id, P[3]!.id, P[4]!.id]);
     // Once only.
     said.length = 0;
     for (let i = 0; i < 20; i++) r.onTick();
     expect(said).toEqual([]);
+  });
+
+  it("night 2: the porter sends his son in, says his piece to Rook, and goes in; Rook says nothing (Ladi: the hub has him on night 3)", () => {
+    const { r, tap, run, rook, said } = street(2), P = r.storyView().street!.people, porter = P[3]!, son = P[4]!;
+    expect(STREET.people[3].some((p) => p.name.startsWith("The porter"))).toBe(false);
+    tap(porter.x, porter.y);
+    r.onTick();
+    run(() => said.length > 0, 200);
+    expect(said.map((l) => [l.who, l.text])).toEqual([["The porter", "Away in, son."], ["The porter", "Wheel never touched a dark stone. I'll say that for you."]]);
+    expect(rook().action.kind).not.toBe("walk");
+    // The son first, then the porter.
+    run(() => r.state.gone.length === 1, 60);
+    expect(r.state.gone).toEqual([son.id]);
+    run(() => r.state.gone.length === 2, 80);
+    expect(r.state.gone).toEqual([son.id, porter.id]);
   });
 
   it("night 3: his thought as he walks the row, and Fen's mother's one line; Rook says nothing", () => {
