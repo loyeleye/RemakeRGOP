@@ -16,7 +16,7 @@ import { Mover, pt, type Pt } from "../engine/board.js";
 import type { Game, Wisp } from "../engine/game.js";
 import type { ClientMsg, ServerMsg } from "../engine/protocol.js";
 import { CITY_MAP, CITY_PLACE, cityAt, cityTile, type CityView } from "../engine/city.js";
-import { RUN9, RUN9_WATER_THOUGHT, beamRadius, beamTiles, face8, nextStand, standOn, type LanternView } from "../engine/city9.js";
+import { RUN9, RUN9_START_THOUGHT, RUN9_WATER_THOUGHT, beamRadius, beamTiles, face8, nextStand, standOn, type LanternView } from "../engine/city9.js";
 import { CityRoom, ROOK_ID, walkField, type CityBotCmd, type Pool } from "./city.js";
 import { replay, type RunRecording } from "./recorder.js";
 
@@ -78,6 +78,9 @@ export const standIn9: Run9Bot = (v) => {
   });
   // While every light is wanted, a route's farthest alley first: the nearer alley's lights join them on the way home.
   const every = v.need - v.banks >= v.wisps.length;
+  // A light in the beam that is on no route (the first round's, in the yard): one pull and it is in.
+  const loose = v.wisps.find((w) => w.lit && !nextStand(w));
+  if (loose && v.shard && me.action.kind !== "walk") return me.action.kind === "staff" ? null : { action: { kind: "staff", wisp: loose.id }, toggleMode: me.mode !== "pull" };
   const jobs = all.filter((j) => !every || !j.w.home || !all.some((o) => o.w.home && o.at && j.at && o.at.route === j.at.route && o.at.out > j.at.out));
   if (!jobs.length) return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
   // Keep to the stand he chose while it still has lights to draw; else the cheapest.
@@ -147,6 +150,12 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   /** Open, pulls go along the beam; shut, he pulls as on the road, but never over water (canTouch). */
   protected override pullsNeedShard = false;
   private waterSaid = -1e9;
+  private startSaid = false;
+  /** The first round's marks (RUN9.lesson.marks): the tile marked now, and how many he has stood on. */
+  private standMark: Pt | null = null;
+  private relays = 0;
+  /** The first round's light in the yard (RUN9.lesson.light): its id, or -1. */
+  private lessonLight = -1;
   get R() {
     return RUN9;
   }
@@ -162,7 +171,7 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   private readonly brazier = cityTile(P9.brazier);
 
   protected start() {
-    return { rook: P9.start.rook, others: [], spots: P9.lights.map((l) => l.at) };
+    return { rook: P9.start.rook, others: [], spots: P9.lights.map((l) => l.at), extra: RUN9.lesson.light > 0 && this.tries === 0 ? [RUN9.lesson.at] : [] };
   }
 
   protected begin() {
@@ -174,6 +183,9 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
     this.rung = -1;
     this.mending = 0;
     this.waterSaid = -1e9;
+    this.standMark = null;
+    this.relays = 0;
+    this.lessonLight = this.spotOf.length > Math.min(Math.round(RUN9.wisps), P9.lights.length) ? this.spotOf.length - 1 : -1;
     // The warehouse brazier is the bank: the round has its own copy of the board (CityRoom.round), so only its bank moves.
     g.moveBank(this.brazier);
     g.waterLight = null;
@@ -353,6 +365,9 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
 
   protected play() {
     const g = this.game, R = RUN9, me = this.rook();
+    // His thought as the first round starts.
+    if (!this.startSaid && this.send) (this.startSaid = true), this.send({ t: "say", lines: [{ who: RUN9_START_THOUGHT.who, text: RUN9_START_THOUGHT.text, thought: true, quiet: true, draft: true, player: ROOK_ID }] });
+    this.stepMark();
     // The bell came first: a moment on the tower, then the black.
     if (this.rung >= 0) {
       if (g.tick - this.rung >= R.bellTicks) this.lose("bell");
@@ -403,6 +418,25 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
     }
   }
 
+  /**
+   * The first round's mark: the tile to stand on for the nearest light he cannot draw from where he is (one already on its
+   * way home before one still at its spot). None while the yard's own light is still out, on a round again, or once he has
+   * stood on `lesson.marks` of them.
+   */
+  private stepMark() {
+    const g = this.game, me = this.rook().pos, L = RUN9.lesson;
+    if (this.standMark && same(me, this.standMark)) (this.standMark = null), this.relays++;
+    if (this.tries > 0 || this.relays >= L.marks || this.rung >= 0 || this.end || (this.lessonLight >= 0 && this.banks() === 0)) return void (this.standMark = null);
+    const far = (q: Pt) => Math.hypot(q.x - me.x, q.y - me.y);
+    const all = this.live().filter((w) => !g.board.inBankZone(w.pos)).flatMap((w) => {
+      const stand = nextStand(w.pos);
+      return stand && !same(stand, me) ? [{ stand, cost: far(stand) + (this.atSpot(w.id) ? 100 : 0) }] : [];
+    });
+    // The mark stays where it is while it is still a tile to draw from.
+    if (this.standMark && all.some((j) => same(j.stand, this.standMark!))) return;
+    this.standMark = all.length ? { ...all.reduce((a, c) => (c.cost < a.cost ? c : a)).stand } : null;
+  }
+
   /** His pull lets go of one light; if it held two, the other is now the pull's own. */
   private letGo(wisp: number) {
     const g = this.game, me = this.rook(), other = g.twin.get(ROOK_ID);
@@ -441,6 +475,8 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
       brazier: { ...this.brazier, r: +this.brazierPool().toFixed(2), lit: +this.lit().toFixed(3) },
       water: { state, left, of: state === "recharging" ? R.water.recharge : R.water.hold, ...(this.first ? { first: this.first } : {}) },
       tower: { ...tower, ...(this.rung >= 0 ? { rung: this.rung } : {}) },
+      ...(this.standMark ? { mark: { ...this.standMark } } : {}),
+      ...(R.lesson.goal > 0 ? { goal: true as const } : {}),
     };
   }
 
@@ -528,7 +564,7 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   /** For tests and bots. */
   get state() {
     const me = this.rook();
-    return { ...this.base, banks: this.banks(), face: { ...me.facing }, beam: this.beam(), water: this.waterState(), first: this.first, rung: this.rung, fed: this.fed, spots: this.spotOf, brazier: this.brazier, brazierPool: this.brazierPool() };
+    return { ...this.base, banks: this.banks(), face: { ...me.facing }, beam: this.beam(), water: this.waterState(), first: this.first, rung: this.rung, fed: this.fed, spots: this.spotOf, brazier: this.brazier, brazierPool: this.brazierPool(), mark: this.standMark, relays: this.relays };
   }
 }
 

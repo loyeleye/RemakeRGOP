@@ -45,6 +45,7 @@ import { CAMPS, RUN5, RUN6 } from "../engine/wayside.js";
 import { applyP2, hasDebugRun, initWaysideDebug, saveRecording, type DebugRoom } from "./wayside-debug.js";
 import { CITY_CAST, cityBell, cityCam, cityDusk, cityHud, cityRoom, cityZoom, type CityRunRoom } from "./city-run.js";
 import { city9Key, city9Looks } from "./city9-run.js";
+import { RUN9_WORDS } from "../engine/city9.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
@@ -2125,7 +2126,7 @@ function renderHud() {
     el.textContent = String(s?.scores[g] ?? 0);
   }
   const story = room.story;
-  renderWalkGoal(story?.pond ?? (story?.hub && { lantern: { x: 0, y: 0 }, ...(story.hub.ask ? { ask: story.hub.ask } : {}), ...(story.hub.done ? { done: true } : {}) }) ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }));
+  renderWalkGoal(story?.pond ?? (story?.hub && { lantern: { x: 0, y: 0 }, ...(story.hub.ask ? { ask: story.hub.ask } : {}), ...(story.hub.done ? { done: true } : {}) }) ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }) ?? (story?.city?.lantern?.goal && !story.city.end ? { lantern: { x: 0, y: 0 }, goal: story.city.lantern.banks ? `${RUN9_WORDS.lights}: ${story.city.lantern.banks} of ${story.city.lantern.need}` : RUN9_WORDS.goal } : undefined));
   $("score-1").classList.toggle("kes", !!story);
   $("mute").hidden = !story;
   $("call").hidden = !story?.canCall;
@@ -4411,7 +4412,9 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
 // ------------------------------------------------------------------ control hints
 // One line of help at a time, with the button it is about pulsing. Play never stops for one.
 
-type HintId = "focus" | "run" | "walking" | "rescue" | "fight";
+type HintId = "focus" | "run" | "walking" | "rescue" | "fight" | "lantern";
+/** Run 9: the beam hint has been shown this visit to the run (once, while the lantern is first open and nothing is banked). */
+let lanternHinted = false;
 let hintUp: { id: HintId; until: number; btn: HTMLElement | null } | null = null;
 let lastHintAt = -1e9;
 /** The fight's teaching hint now on screen (its step, and whether it is the short one). */
@@ -4445,6 +4448,9 @@ function hintsFrame(now: number) {
   const playing = room?.phase === "playing";
   // A hint goes when its time is up, or when he has done the thing.
   // Part 2, run 4's teaching: the server says which step's hint is up, and it stays while the step does.
+  const lan = playing ? room?.story?.city?.lantern : undefined;
+  if (!lan) lanternHinted = false;
+  else if (!lanternHinted && lan.banks === 0 && room?.story?.city?.shard.shown && showHint("lantern", RUN9_WORDS.beamHint, $("shard"), true)) lanternHinted = true;
   const teach = playing ? room?.story?.fight?.teach : undefined, fightHint = teach?.hint ? `${teach.retry ? "s" : "h"}:${teach.hint}` : null;
   if (fightHint !== shownFight) {
     if (hintUp?.id === "fight") hideHint();

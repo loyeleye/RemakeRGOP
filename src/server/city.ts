@@ -119,7 +119,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
   /** This run's dials, read live so the debug page and ?p2= reach them. */
   abstract get R(): D;
   /** Where Rook starts, who else is on the board, and the spots the lights lie at (city tiles). */
-  protected abstract start(): { rook: XY; others: CityFigure[]; spots: readonly XY[] };
+  protected abstract start(): { rook: XY; others: CityFigure[]; spots: readonly XY[]; extra?: readonly XY[] };
   /** The run's own state, set back at the start of a round (the game is made and everyone placed). */
   protected abstract begin(): void;
   /** The run's own pools of light now (lamps and the like), besides the loose lights' and his own. */
@@ -264,14 +264,16 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     const board = cityBoard(shrine.board, this.run);
     const spots = st.spots.map(cityTile).filter((q) => board.passable(q, Mover.Wisp));
     const n = Math.max(0, Math.min(Math.round(R.wisps), spots.length));
-    this.spotOf = spots.slice(0, n);
+    // A run's own lights beyond its dial's count (run 9's first-round light in the yard).
+    const extra = (st.extra ?? []).map(cityTile).filter((q) => board.passable(q, Mover.Wisp));
+    this.spotOf = [...spots.slice(0, n), ...extra];
     this.heavy = new Set();
     this.stir = null;
     this.game = new Game(
       { ...shrine, board, spawnField: spots.length ? spots : shrine.spawnField, farField: [], farShare: 0 },
       [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...st.others.map((o) => ({ id: o.id, guild: 0 as Guild, name: o.name }))],
       this.drawSeed() + this.tries,
-      [n, 0],
+      [n + extra.length, 0],
       1e9,
     );
     const g = this.game;

@@ -446,7 +446,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
         r.turnKey();
         expect(r.state.v5.tears, `no second tear at once after ${k}`).toBe(k);
         r.turnKey();
-        // After every second tear it leaps, covered or not (Ladi, 2 Dec).
+        // After every `leapEvery`th tear it leaps, covered or not (Ladi, 2 Dec; every tear since 5 Dec).
         if (k % RUN6.strike.leapEvery === 0) {
           let leapt = false;
           for (let i = 0; i < RUN6.leap.tell + 2 && !leapt; i++) r.onTick(), (leapt = !!r.state.v5.leap);
@@ -522,7 +522,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.why).toBe("rook");
   });
 
-  it("torn a second time it leaps far from him, run 4's way, and stands there with no eye before it comes back", () => {
+  it("torn, it leaps far from him, run 4's way, and stands there with no eye before it comes back", () => {
     const r = room6(6);
     toIt(r);
     const v = r.state.v5, it = r.state.it!, me = r.state.game.players[0]!;

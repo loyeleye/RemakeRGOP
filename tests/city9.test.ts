@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Mover, Tile, pt, type Pt } from "../src/engine/board.js";
 import { CITY, CITY_MAP, CITY_PLACE, cityAt, cityBoard, cityChar, cityTile, cityXY, type XY } from "../src/engine/city.js";
 import { FACES, RUN9, RUN9_WATER_THOUGHT, RUN9_WORDS, beamRadius, beamTiles, face8, nextStand, routeStands, standOn, yardStand, type Route9 } from "../src/engine/city9.js";
@@ -23,6 +23,9 @@ const cheb = (a: Pt, b: Pt) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)
 // Every test leaves the dials as it found them.
 const DIALS = JSON.stringify(RUN9);
 afterEach(() => setDials(RUN9, JSON.parse(DIALS)));
+// The run's own rules are tested without the first round's lesson (its light in the yard and its marks); the lesson has its own tests at the end.
+const LESSON = { ...RUN9.lesson };
+beforeEach(() => void ((RUN9.lesson.light = 0), (RUN9.lesson.marks = 0)));
 
 /** No nightshades this round (the tests of the lantern's own rules). */
 const quiet = () => void (RUN9.shades.count = 0);
@@ -206,6 +209,7 @@ describe("Part 2, run 9, the shuttered lantern", () => {
       width: 1,
       banks: 0,
       need: RUN9.need,
+      goal: true,
       flare: RUN9.brazier.flare,
       brazier: { ...cityTile(P9.brazier), r: RUN9.brazier.low, lit: 0 },
       water: { state: "ready", left: 0, of: RUN9.water.hold },
@@ -1133,5 +1137,71 @@ describe("what a player of run 9 reads", () => {
     }
     // The still stain of Part 1's run 9 and its people are another run's: nothing of them is here.
     for (const f of FILES) expect(readFileSync(f, "utf8"), f).not.toMatch(/\b(stain|Kes)\b/);
+  });
+});
+
+describe("run 9's first round teaches the job (the gameplay thread's beat, 5 Dec)", () => {
+  beforeEach(() => void ((RUN9.lesson.light = LESSON.light), (RUN9.lesson.marks = LESSON.marks)));
+
+  it("a light lies in the yard in his beam at the start, and one pull banks it; then a mark shows where to stand, twice, and never on a round again", () => {
+    quiet();
+    const { r, pull } = room(4), g = game(r), me = rook(r);
+    expect(RUN9.lesson).toMatchObject({ goal: 1, light: 1, marks: 2 });
+    // Eleven lights the first round: the ten spots and the yard's, north of the brazier on his line, in the open beam.
+    expect(g.wisps.length).toBe(11);
+    expect(at(r, 10)).toEqual([...RUN9.lesson.at]);
+    expect(r.inBeam(g.wisps[10]!.pos)).toBe(true);
+    expect(g.board.inBankZone(g.wisps[10]!.pos)).toBe(false);
+    expect(r.cityView().lantern!.goal).toBe(true);
+    ticks(r, 2);
+    // No mark while the yard's light is still out.
+    expect(r.cityView().lantern!.mark).toBeUndefined();
+    pull(10);
+    expect(run(r, () => r.state.banks === 1, 10)).toBeLessThan(10);
+    expect(cityXY(me.pos)).toEqual([...P9.start.rook]);
+    ticks(r, 1);
+    // The mark: a tile of a route, to draw a light from.
+    const stands = ROUTES.flatMap((k) => routeStands(k));
+    const m1 = r.cityView().lantern!.mark!;
+    expect(stands.some((q) => same2(q, m1))).toBe(true);
+    expect(r.state.mark).toEqual(m1);
+    // Standing on it takes it away; the next is another tile, and after the second there are no more.
+    me.pos = me.prev = { ...m1 };
+    ticks(r, 1);
+    const m2 = r.cityView().lantern!.mark!;
+    expect(m2).toBeDefined();
+    expect(same2(m2, m1)).toBe(false);
+    me.pos = me.prev = { ...m2 };
+    ticks(r, 2);
+    expect(r.state.relays).toBe(2);
+    expect(r.cityView().lantern!.mark).toBeUndefined();
+    // A round again: the ten spots only, and no marks.
+    r.debug("restart");
+    expect(game(r).wisps.length).toBe(10);
+    ticks(r, 3);
+    expect(r.cityView().lantern!.mark).toBeUndefined();
+  });
+
+  it("the dials switch the pieces off, and the stand-in still lights the brazier with them on", () => {
+    RUN9.lesson.goal = 0;
+    RUN9.lesson.marks = 0;
+    const a = room(4);
+    ticks(a.r, 12);
+    expect(a.r.cityView().lantern!.goal).toBeUndefined();
+    expect(a.r.cityView().lantern!.mark).toBeUndefined();
+    RUN9.lesson.goal = 1;
+    RUN9.lesson.marks = 2;
+    for (const seed of [3, 17]) {
+      const { r } = room(seed);
+      r.auto = true;
+      run(r, () => !!r.state.end || r.state.tries > 0, RUN9.glass + 20);
+      expect(r.state.end, `seed ${seed}`).toBeTruthy();
+      expect(r.state.tries).toBe(0);
+    }
+  });
+
+  it("the black after the bell says how far he got", () => {
+    expect(RUN9_WORDS.lost(6, 10)).toBe("The bell. 6 of 10 lights.");
+    expect(RUN9_WORDS.goal).toBe("Light the brazier before the bell");
   });
 });

@@ -217,7 +217,10 @@ export const RUN6 = {
   // Ladi, 5 Dec, 7:16 PM PT: "the jump and then scan immediately makes run 6 not winnable. I think if he's hit he should jump far like
   // he does in run 4": that leap after a tear lands at least `far` tiles from Rook (run 4's boltMin, 9; 0: onto him, as before), and it
   // stands there `away` ticks with no eye before it comes back.
-  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 2, again: 6, far: 9, away: 4 },
+  // 5 Dec, later: with a leap only after every second tear the hits between left it whipped round on him with its eye open while the
+  // covered shard still glowed (`shard.dim`), and no careful bot got through. So `leapEvery` is 1: the far leap follows every tear,
+  // which is what Ladi's line says ("if he's hit").
+  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 1, again: 6, far: 9, away: 4 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after

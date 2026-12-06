@@ -86,6 +86,14 @@ export const RUN9 = {
   sky: 0.32,
   /** The end (ticks): the picture holds on the lit brazier this long before the page moves on to the Fixer's door. */
   end: { hold: 8 },
+  /**
+   * The first round teaches the job (the gameplay thread's beat, 5 Dec, for Ladi's "It's hard to tell what the objective is of run 9").
+   * `goal` 1: the goal line over the play until the first light is in, then the count. `light` 1: one more light lies in the yard at
+   * `at`, on his starting line and in the open beam, so one pull brings it through the brazier's rim and it banks (the first round
+   * only; it counts toward `need` and does not come back). `marks`: a faint mark on the ground at the next tile to stand on, for
+   * this many of them (0: none), the first round only and never on a round again. All the build's guesses.
+   */
+  lesson: { goal: 1, light: 1, at: [-22, -23] as XY, marks: 2 },
 };
 RUN9 satisfies CityDials;
 
@@ -96,6 +104,12 @@ export const RUN9_WORDS = {
   open: "Open lantern",
   shut: "Shut lantern",
   lights: "Lights at the brazier",
+  /** The goal line over the play (the story thread's draft label, 5 Dec; Ladi: "It's hard to tell what the objective is of run 9"). */
+  goal: "Light the brazier before the bell",
+  /** A controls hint while the lantern is first open (the story thread's draft: a plain hint, not his words). */
+  beamHint: "The open lantern throws a beam the way you face. Lights in the beam come to you along it.",
+  /** On the black after the bell: how far he got (the gameplay thread's label, a draft). */
+  lost: (banks: number, need: number) => `The bell. ${banks} of ${need} lights.`,
   warmth: "Warmth",
   water: "Over water",
   waterState: { ready: "ready", open: "carrying", recharging: "recharging" },
@@ -200,7 +214,14 @@ export interface LanternView {
   water: { state: "ready" | "open" | "recharging"; left: number; of: number; first?: { tick: number; x: number; y: number } };
   /** The bell tower, and the tick its bell came before the brazier was lit. */
   tower: { x: number; y: number; rung?: number };
+  /** The first round's mark on the ground: the next tile to stand on (RUN9.lesson.marks). */
+  mark?: { x: number; y: number };
+  /** Whether the goal line shows (RUN9.lesson.goal). */
+  goal?: true;
 }
 
 /** Rook's thought at a tap on a light over water with the lantern shut (unvoiced). Ladi's opening and idea; the ending is the story thread's, picked by Ladi on 5 Dec over Ladi's own "maybe I could use Solenne's light to help me reach it". */
 export const RUN9_WATER_THOUGHT = { who: "Rook", text: "It's across the water... her light is shut in the lantern.", thought: true as const };
+
+/** Rook's thought as the run starts, by the cold brazier (unvoiced; the story thread's draft, 5 Dec). */
+export const RUN9_START_THOUGHT = { who: "Rook", text: "Every light this brazier needs is down those alleys.", thought: true as const, draft: true as const };

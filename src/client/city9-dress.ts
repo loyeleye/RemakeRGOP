@@ -15,6 +15,8 @@ export const CITY9_LOOK = {
   water: { color: "#1c3f60", sheen: "#7fb8e6", y: 0.2, opacity: 0.88, still: 0.22, open: 0.7 },
   /** The bell: hung on the tower's south face, this high and this far out from its tile's middle; how far it swings; and the small lamp over it, so the run's clock can be found in the dark. */
   bell: { y: 8.3, out: 0.8, r: 0.36, swing: 0.5, color: "#b08a3e", lamp: "#ffc27a", glow: 1.7 },
+  /** The first round's mark where to stand next: a faint warm patch on the ground, breathing slowly. */
+  mark: { color: "#ffe2a8", size: 1.7, opacity: 0.34, y: 0.21 },
 };
 
 const W = CITY.x1 - CITY.x0 + 1, H = CITY.y1 - CITY.y0 + 1;
@@ -42,6 +44,7 @@ export class City9Fx {
   private bell: THREE.Group;
   private arm: THREE.Mesh;
   private lamp: THREE.Sprite;
+  private mark: THREE.Mesh;
   private mats: THREE.Material[] = [];
   private texs: THREE.Texture[] = [];
   private placed = false;
@@ -123,6 +126,11 @@ export class City9Fx {
     this.lamp = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: dot, color: L.bell.lamp, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
     this.lamp.scale.setScalar(L.bell.glow);
     this.all.add(this.bell, this.arm, this.lamp);
+    // The first round's mark on the ground.
+    this.mark = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat(new THREE.MeshBasicMaterial({ map: dot, color: L.mark.color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+    this.mark.renderOrder = 6;
+    this.mark.visible = false;
+    this.all.add(this.mark);
     parent.add(this.all);
   }
 
@@ -171,6 +179,12 @@ export class City9Fx {
       this.ring.scale.setScalar(0.4 + 2.6 * u);
       (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - u);
     }
+    // The mark where to stand next, fading in and out as it comes and goes.
+    const mk = this.mark.material as THREE.MeshBasicMaterial;
+    if (v.mark) this.mark.position.set(bx(v.mark.x), L.mark.y, bz(v.mark.y));
+    mk.opacity += ((v.mark ? L.mark.opacity * (0.75 + 0.25 * Math.sin(o.time * 2.4)) : 0) - mk.opacity) * 0.1;
+    this.mark.visible = mk.opacity > 0.01;
+    this.mark.scale.setScalar(L.mark.size);
     // The bell hangs still all night; it swings over the last stretch, and when it has come.
     const c = o.city, ringing = v.tower.rung !== undefined || (!c.end && c.left > 0 && c.left <= c.bell.last);
     this.bell.rotation.z = ringing ? Math.sin(o.time * 5.2) * L.bell.swing : this.bell.rotation.z * 0.9;

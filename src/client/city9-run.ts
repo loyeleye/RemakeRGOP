@@ -41,8 +41,11 @@ registerDebugRun({
     { path: "warmthBack", label: "Marks back at each light banked" },
     { path: "warn", label: "The one far bell, this long before the tower's", ...SEC },
     { path: "bell.last", label: "The bell rings over the last", ...SEC },
+    { path: "lesson.goal", label: "First round: the goal line over the play (0 no, 1 yes)" },
+    { path: "lesson.light", label: "First round: a light in the yard, in his beam at the start (0 no, 1 yes)" },
+    { path: "lesson.marks", label: "First round: marks on the ground where to stand next (how many; 0 none)" },
   ],
-  restart: ["wisps", "shard.open", "shades.count", "warmth", "face", "beam.pull"],
+  restart: ["wisps", "shard.open", "shades.count", "warmth", "face", "beam.pull", "lesson.light"],
   actions: [
     { label: "One light short", cmd: "near", done: "The brazier is one light short, and a light lies at the north alley's mouth, in his beam." },
     { label: "To the flooded alley", cmd: "water", done: "He stands at the flooded alley's mouth, facing it, the lantern open and ready." },
@@ -72,7 +75,28 @@ export function city9Hud(c: CityView, title: string, tickMs: number, run1: Story
       el.innerHTML = `<span class="lights" style="display:contents">${Array.from({ length: v.need }, (_, i) => `<i class="${i < v.banks ? "lit" : ""}"></i>`).join("")}</span>` + (run1 ? `<b class="warmth">${Array.from({ length: run1.of3 }, (_, i) => `<i class="${i < run1.warmth ? "on" : ""}"></i>`).join("")}</b>` : "") + drop;
     }
   }
+  lostCard(v && run1?.closing !== undefined && v.tower.rung !== undefined ? W.lost(v.banks, v.need) : null);
   return `${title} · ${fmt((c.left * tickMs) / 1000)}`;
+}
+
+/** On the black after the bell: how far he got. It goes with the black, or when the run is left. */
+let lost: { el: HTMLElement; seen: number; timer: number } | null = null;
+function lostCard(text: string | null) {
+  if (!text) return void dropLost();
+  if (lost) return void (lost.seen = performance.now());
+  if (typeof document.createElement !== "function" || !document.body) return;
+  const el = document.createElement("div");
+  el.id = "run9-lost";
+  el.textContent = text;
+  el.style.cssText = "position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:0 16px;color:#f7ead0;font:600 22px system-ui,sans-serif;text-align:center;text-shadow:0 2px 12px #000;pointer-events:none";
+  document.body.append(el);
+  lost = { el, seen: performance.now(), timer: window.setInterval(() => lost && performance.now() - lost.seen > 600 && dropLost(), 200) };
+}
+function dropLost() {
+  if (!lost) return;
+  clearInterval(lost.timer);
+  lost.el.remove();
+  lost = null;
 }
 
 /**

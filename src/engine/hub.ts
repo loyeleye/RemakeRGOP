@@ -137,7 +137,9 @@ export const HUB_OPENER: Partial<Record<Visit, HubLine[]>> = {
 export const HUB_WORK: Record<1 | 2 | 3, { ask: string; lines: HubLine[] }> = {
   1: { ask: "I'm ready.", lines: [] },
   2: { ask: "Is there more work?", lines: [F("The shops on the lamp line would pay to have their lamps lit through curfew tomorrow, if you want it."), R("I'll light your lamps. When that gate sends for anything, I want to hear it from you."), F("You will.")] },
-  3: { ask: "Is there more work?", lines: [F("There is, across the water tomorrow night, if you want it."), R("I'll take it.")] },
+  // The third line is the story thread's draft (5 Dec), after Ladi's "It's hard to tell what the objective is of run 9": the job, its deadline and
+  // its hard part in the Fixer's mouth, as his other two offers name theirs. Unvoiced until Ladi rules on it.
+  3: { ask: "Is there more work?", lines: [F("There is, across the water tomorrow night, if you want it."), R("I'll take it."), { ...F("It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid."), draft: true }] },
 };
 
 const D = (l: HubLine): HubLine & { draft: true } => ({ ...l, draft: true });
