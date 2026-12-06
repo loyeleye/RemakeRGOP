@@ -699,7 +699,7 @@ window (see C3). (An earlier version of this paragraph claimed a rule that she a
 corrected 4 Dec.)
 
 ## The hub between jobs
-- **Who is in it [D].** First visit: the Fixer and Solenne. After run 7: the porter and one carrier. (5 Dec, 8:12 PM: Ladi asked for the porter on the street. If Ladi keeps the draft in `part2-city-walk.md`, he is at his own door on the street on the second and third visits and not in the lounge then.) After run
+- **Who is in it [D].** First visit: the Fixer and Solenne. After run 7: the porter and one carrier. (5 Dec, about 8:20 PM, Ladi, as reported by the build: "Porter can be in the hub on Night 3". So on the second visit the porter is out on the street, see `part2-city-walk.md`, and not in the lounge; on the third he is in the lounge as written here.) After run
   8: Zohra, her niece, Hob. After run 9: about eight, then nobody. Fen and his mother never come in.
 - **Talking to them.** Each can have one short thing to say per visit. None is written, and each new speaker
   needs a voice sheet first. Solenne has nothing to say to Rook on any visit [D]: tapping her gets her back, or

@@ -47,20 +47,28 @@ No stills (Ladi: "too many stills in sequence"), so no beat here depends on a gl
 | 4 | The street's end | nobody | The same view. | none | no thought |
 
 ## Who is where, and figures
-- Changed 5 Dec, 8:12 PM, for Ladi's "We could add the porter to the street": if Ladi keeps the porter's
-  section below, the porter is at his own door on the street on both visits and NOT in the hub's lounge on
-  those visits. One place a visit; he must never be seen in both. Until Ladi rules, the hub beats still have
-  him in the lounge [D].
-- In the hub on these nights, so not on the street: the carrier (both visits); Zohra, her niece and Hob (third
-  visit).
-- On the street: Fen and his mother; Zohra and the niece on the second visit only; the porter's son on the
-  step, wordless; the city folk.
+- RULED 5 Dec, about 8:20 PM (project chat, as the build thread reported it to me at 8:25 PM; I have not
+  seen the message myself): Ladi: "Porter can be in the hub on Night 3". So the porter is on the street on the
+  second visit only, and in the hub's lounge on the third, as the hub beats already had it. On the second
+  visit he is on the street and not in the lounge. One place a visit.
+- In the hub on these nights, so not on the street: the carrier (both visits); the porter, Zohra, her niece
+  and Hob (third visit).
+- On the street: Fen and his mother; Zohra and the niece on the second visit only; the porter on the second
+  visit only; the porter's son, wordless, on both visits (sent in on the second, left alone on the third: the
+  third visit's row 1 already has "The child stays on the step") [D for the third visit; asked of the build];
+  the city folk.
 - Figures, as the cast thread told me on 4 Dec: Fen's mother, the porter, his son, Zohra, the niece and city
   folk are rigged. Hob has only a face, so he is not on the street.
 - If Zohra's stall is not on this street on the board, row 2 moves to any city person at a door: Rook asks,
   gets "...", and the door shuts. (The build used this: Zohra stands in the street.)
 
-## The porter on the street [D] (Ladi asked for his lines, 8:06 PM; Ladi has seen none of this)
+## The porter on the street (Ladi asked for his lines, 8:06 PM)
+Status, 5 Dec, 8:27 PM: Ladi was shown the lines below in the build thread and answered with where he stands
+on the third night ("Porter can be in the hub on Night 3"). The build reads that as Ladi picking the
+second-visit lines and has wired them with no draft mark (preview v306). I have no words of Ladi's about the
+two lines themselves, so here they are marked [D, shown to Ladi, wired]; they become [A] when Ladi says so or
+plays them and lets them stand. The third visit's "Evening." exchange is NOT USED [L, by the ruling on where
+he is]. The voice sheet is [D].
 ### Voice sheet [D] (he had none; he has never spoken)
 - The Fixer's porter. He pulled the cart in run 7. He walks only where the ground is lit, and at the dark's
   edge he stops and waits without a word [run 7 as built and played].
@@ -76,7 +84,10 @@ No stills (Ladi: "too many stills in sequence"), so no beat here depends on a gl
   the boy in.
 
 ### Where he stands
-At his own door on the street, with a step, between the Fixer's door and Fen's mother's door and past the
+As built (v306): the map has no door for him, so he stands against the street's north side at [11, -2] with
+his son at [12, -2]; the son's tag is "The porter's son" (fine) and the son has a stand-in figure for now.
+"Away in, son." needs something to go into, so they should stand at a doorway, any doorway on that side, even
+if it is not marked as his. As first written: at his own door on the street, with a step, between the Fixer's door and Fen's mother's door and past the
 point where the third visit's thought comes (6 tiles from the Fixer's door). Not at the cart: the cart is in
 the Fixer's yard behind the hub.
 
@@ -92,8 +103,8 @@ This is row 1's "A child on a step is called inside", now with who calls him and
 goes on to run 8, it also shows them the boy's face beside his father's before he comes for the shard. Nothing
 depends on that.
 
-### Third hub visit
-What the player sees: no shutter has closed. The porter is in his open doorway. His son is on the step and
+### Third hub visit: NOT USED (Ladi: "Porter can be in the hub on Night 3"). Kept as the record.
+What the player would have seen: no shutter has closed. The porter is in his open doorway. His son is on the step and
 nobody sends him in.
 - Porter, aloud: "Evening."
 - Rook, aloud: "Evening."
@@ -125,9 +136,9 @@ File: `workflow/porter-street-blind.md`. One cold bible check, one blind read; o
   and the blind file calls Rook "about forty" when the bible has him 28 [L, locked]. The age was only
   background for the reader and is not in any line.
 
-### If Ladi keeps it
-New voice takes: the porter 3 (a new voice to cast), Rook 1. Ladi's go. The hub's lounge loses the porter on
-the second and third visits.
+### Voice
+New voice takes if wanted: the porter 2 (a new voice to cast). Ladi's go. The hub's lounge loses the porter on
+the second visit only.
 
 ## Fen's mother: voice sheet [D] (she had none; her four lines are Ladi's)
 - Her lines so far [L]: "Fen!" / "You're bleeding..." / "Go inside and wash." / "I can't thank you all enough
