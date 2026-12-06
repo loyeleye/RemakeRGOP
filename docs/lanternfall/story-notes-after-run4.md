@@ -1484,7 +1484,7 @@ Lessons:
 3. I put the porter at his cart on the street. The cart is in the yard behind the hub. Check where a prop is
    before standing a scene on it.
 
-## 5 Dec 2026, 8:27 PM: the porter is on the street on night 2 only [L, as reported by the build]
+## 5 Dec 2026, 8:26 PM: the porter is on the street on night 2 only [L, as reported by the build]
 The build thread, 8:25 PM: Ladi ruled in the project chat, "Porter can be in the hub on Night 3". I have not
 seen the message myself. Result: street on the second visit ("Away in, son." then "Wheel never touched a dark
 stone. I'll say that for you."; Rook says nothing; both go in), hub on the third, and the "Evening." exchange

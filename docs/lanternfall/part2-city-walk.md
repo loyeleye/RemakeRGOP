@@ -63,7 +63,7 @@ No stills (Ladi: "too many stills in sequence"), so no beat here depends on a gl
   gets "...", and the door shuts. (The build used this: Zohra stands in the street.)
 
 ## The porter on the street (Ladi asked for his lines, 8:06 PM)
-Status, 5 Dec, 8:27 PM: Ladi was shown the lines below in the build thread and answered with where he stands
+Status, 5 Dec, 8:26 PM: Ladi was shown the lines below in the build thread and answered with where he stands
 on the third night ("Porter can be in the hub on Night 3"). The build reads that as Ladi picking the
 second-visit lines and has wired them with no draft mark (preview v306). I have no words of Ladi's about the
 two lines themselves, so here they are marked [D, shown to Ladi, wired]; they become [A] when Ladi says so or
