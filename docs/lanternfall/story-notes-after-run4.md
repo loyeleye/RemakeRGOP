@@ -1669,3 +1669,18 @@ is only: the lantern is not lost, and something is taking out people who met Roo
 it to the order there; the tie comes at the handover in Arc 2, as Ladi wanted on 28 Nov.
 Lesson: I judged the scene with what I know from the bible, not with what the player has been shown. State
 what the player has SEEN by that point before claiming what a scene tells them.
+
+## 6 Dec 2026, 12:18 AM: the lantern scene is a teaser after the end, not the end [L]; drafted 12:25 AM [D]
+Ladi, 12:18 AM: "I see the end of Part 2 is her saying how much and the unnamed Hush scene is more of an end of
+part teaser. It's in the same vein as Rook falling from the sky being the end of Part 1 and Hesta being an end
+of part teaser." So my "cost" (the last picture stops being her mouth) was wrong framing; withdrawn.
+Draft in `part2-end-teaser.md`: the camp, Outrider tossing the lantern, two lines of his ("Did you see him go
+looking for it, with her hand on his collar? He'll be back for this, lads." / "One fire. That's all I'd ask
+him. One fire like the last, and he has it back with my thanks."), the border lamps going out one by one, the
+lamp hand's "I filled those. They shouldn't...", Outrider holding the lantern and saying nothing, dark, then
+a still of the lantern on the ground and a pale glove coming toward it.
+The main risk, found by the blind read: the reader guessed SOLENNE did it. Mitigations are in the doc.
+Lessons:
+1. The blind reader is the only one who sees a scene without the bible in their head. I would never have
+   guessed Solenne; a player may.
+2. I again wrote scene facts from memory (road posts for border lamps; crew lines that are switched off).

@@ -1,0 +1,105 @@
+# Arc 1 Part 2: the teaser after the end (the crew's camp and the lantern)
+
+Story thread, 6 Dec 2026, 12:25 AM. Everything here is [D]: my draft of Ladi's idea, not seen by Ladi as written.
+Not built, not ruled in. The bible is unchanged until Ladi says the teaser is in.
+
+## Ladi (this thread, 6 Dec)
+- 12:11 AM: "After run 9, the \"How much?\" doesn't land. Maybe it needs stills or comic strips. I was also
+  thinking of another way to end Arc 1 Part 2 following the Not Much -- We cut back to the crew campsite and
+  show the Hush scene with Lumi's lantern."
+- 12:12 AM: "I am talking specifically how the game plays it out, not the writing".
+- 12:15 AM, on what the player would take from it: "The audience wouldn't really have a clue what just
+  happened they would just see the crew basically be taken out and someone pick up the lantern. They would not
+  tie that back to the order."
+- 12:18 AM, on where it sits: "I see the end of Part 2 is her saying how much and the unnamed Hush scene is
+  more of an end of part teaser. It's in the same vein as Rook falling from the sky being the end of Part 1
+  and Hesta being an end of part teaser."
+- The scene itself is Ladi's of 28 Nov, 9:15 PM: "They watched from a safe hiding spot how Rook defeated the
+  offspring with [Solenne]'s help. They now see someone who can do what they can't. So they're going to hold
+  on to something he wants, and that they know he wants in exchange for his cooperation. We can have a short
+  beat on that of the Outrider explaining his stupid plan to them, followed by Hush taking them out, or
+  followed by shadows or something, just like something closing in on them... At the end of the scene, you
+  can just see the lantern drop to the floor and a glove pick it up or something. Or you don't even need the
+  glove picking it up. You just know the crew was disposed of."
+
+## Where it sits
+Part 2 ends on her mouth and "How much?" [L], then black. The teaser comes after the end, as Hesta's does
+after the fall in Part 1. About half a minute.
+
+## What the player sees, then the lines
+Played on the camp's map, with one still at the end.
+1. The crew's camp at night. Their fire is small again. The camp's border lamps are lit all round the edge.
+   All five are at the fire. Outrider has Lumi's lantern, the plain one with a pane missing, and tosses it and
+   catches it in one hand.
+2. Outrider: "Did you see him go looking for it, with her hand on his collar? He'll be back for this, lads."
+3. Outrider: "One fire. That's all I'd ask him. One fire like the last, and he has it back with my thanks."
+4. Behind them a border lamp goes out. Then the next one along. They go out one by one round the edge of the
+   camp, from the far side toward the fire. Nothing is seen putting them out. No figure walks in.
+5. The lamp hand, turning: "I filled those. They shouldn't..."
+6. Outrider stops tossing the lantern and holds it. He says nothing.
+7. The last border lamp goes. The fire goes out. Black.
+8. A still: the lantern on its side on the ground, the missing pane up. A long pale glove comes into the
+   picture toward it. Black before it is lifted.
+No name, no face, no mark, no caption.
+
+## What it tells the player, and what it does not
+- It tells them: the lantern is not lost; the crew are gone; someone else has the lantern now.
+- It does not tell them who, or why, or that the order is behind it [Ladi, 12:15 AM]. The tie comes in Arc 2,
+  when the order hands Rook the lantern.
+
+## THE MAIN RISK: the player may think it is Solenne
+The blind reader's first guess was Solenne, even with a pale glove described: the crew fear her, she has just
+said "How much?", and she pulls light. If players believe she went back and finished the crew, that is not the
+woman Ladi has ruled ("never petty"; "You *like* to dislike her"). What I did about it, and what is left:
+- No crew line names her. ("It's her..." was tried and thrown out for this reason.)
+- Nothing walks in. The lamps are put out; they are not pulled. Her light is never seen.
+- The glove must be plainly not hers: hers is dark and small with a pale wrap above it on the forearm; this
+  one is long, bone-pale, on a big hand, with a dark green sleeve above it [Cast: Hush]. That wrap on her arm
+  is the trap: a pale forearm could be read as her. The still needs Ladi's eye before it is used.
+- If that is not enough, the cheapest fix is the widest: show the lantern on the ground and no hand at all,
+  which Ladi's 28 Nov words allow. Then the guess becomes "the dark took them", which is wrong but harmless.
+
+## What in the bible this would change (Ladi's to rule)
+- Hush, Forbids: "Not on screen in Arc 1." A glove would be on screen.
+- Outrider, Forbids: "The crew survive Part 2; Hush kills them later [L]". They would be taken at the end of
+  Part 2, in the teaser.
+- Carries, Hush [L, 1 Dec]: "He never carries Rook's lost lantern". The still stops before he lifts it, so
+  it is never shown on him.
+- Hush's whispers [L]: "hushed whispers that thin the music; they stop once, in the drained district". I have
+  NOT used them here. The music thinning to nothing as the lamps go would be enough. Using his whispers here
+  would make this their first hearing, which is Ladi's call.
+- Arc 2: the cover story when the order hands him the lantern becomes something the player sees through
+  while Rook does not. Ladi accepted that on 28 Nov ("I think it's fine, honestly, if you realize that Hush
+  took them out").
+
+## Things I checked and want Ladi to know
+- "Not a grinning boss who prices things aloud" is on Ladi's cliche list for Outrider. Line 3 names his
+  terms. I kept it because Ladi's own scene has him "explaining his stupid plan", and he says it as a favour
+  he would ask, with thanks, and no price. If it reads as the cliche, cut line 3 and keep line 2 alone.
+- The camp's border lamps and the road posts are two things. The border lamps are the lamp hand's (he fills
+  and lights them each dusk); the road posts were lit by the boy and Rook. The teaser uses the border lamps.
+- Outrider does not raise his voice. The yard stays the only time he does.
+- Why whoever it is reaches the camp is not said. (The bible has Hush tracking Solenne's glow, and she used
+  it in the yard beside this camp. Nothing on screen needs that.)
+
+## The line steps (6 Dec, 12:20 to 12:25 AM)
+File: `workflow/end-teaser-blind.md`. One blind read, one cold bible check, one round.
+- Line 2 came first as "Did you see him go looking for it, with her hand on his collar? He'll be back, lads.
+  He'll be back for this." ("the only one built on something I watched happen"); I trimmed the repeat.
+  Lost: "And who'll have kept it safe for him? His friends will." ("the writer winking").
+- Line 3 came first ("'my thanks' is exactly the voice"). Lost: "We keep it dry, we keep it by us, and we
+  wait. He knows the way." ("trailer voice").
+- The crew's reaction: silence ranked first and the lamp hand's work line second. I kept the line, shortened,
+  because on a map a bubble is what turns the player's eye to the lamps. Thrown out: "It's her. It's her,
+  she's..." (names her; and that line is switched off in the yard, so it would not even be an echo).
+- Outrider's last beat: saying nothing ranked first. Lost: "That'll be the wind, lads. Is there a wind?
+  There's..." (stock, and trailing off is the crew's shape, not his); "Down, lads. Down, and not a word."
+  (the yard's line again); a cheerful "Friend!" (kills the dread and would be a second raised voice).
+- My mistakes the check caught: I had the road posts going out and the lamp hand claiming he filled them;
+  I quoted two crew lines to the reader as heard in the yard when they are switched off; and I had a glove
+  lifting the lantern, which the carries table rules out.
+
+## If Ladi says yes
+New voice takes: Outrider 2, the lamp hand 1. One still (the lantern and the glove), which needs Ladi's go
+and a look at the glove against Solenne's arm before anyone draws it. The build would need the border lamps
+to go out one at a time on the camp map.
