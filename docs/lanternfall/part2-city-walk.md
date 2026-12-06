@@ -60,6 +60,21 @@ DROPPED [L]: Fen's second line, "You've still got the cut, Mister. It's stopped,
 flagged). Wired without the draft mark (build commit ef18b48). Agreed is not locked. The draft as sent is kept
 below as the record.
 
+### Fen's repeating line: Ladi's own lines proposed, 11:36 PM (edited 11:37 PM) [L wording; not yet ruled in]
+Ladi (build thread): "Fen's \"I'll do it cold, mister\" doesn't sound like a repeatable line to me. You could
+have him confuse the instructions you gave him and mix between those lines as his final lines." Ladi's lines,
+word for word as edited:
+- "I'll do it cold, mister!"
+- then, taking turns: "I'll do it cold then set it to hot like you said... or was it the other way?" /
+  "I'll do it hot then set it to cold like you said... or was it the other way?"
+My view, sent to Ladi 11:38 PM [mine]: better than my repeater; use them word for word. They are his rule exactly
+("Takes someone's words exactly and acts on them in the wrong context; sincere and wrong" [L]; "if he's funny,
+he keeps going" [L]): "Hot sets it" becomes "set it to hot". Order suggested: my "Cold. Not hot..." first,
+then "I'll do it cold, mister!", then the two muddles alternating.
+Put to Ladi, not answered: (1) both muddles ask Rook a question and he is silent, which reads as a father
+ignoring a confused child; my suggestion [D] is that Rook answers each with "Cold, Fen."; (2) "mister" or
+"Mister". Nothing is to be wired as agreed until Ladi answers.
+
 ## The draft as sent [D at the time] (asked for by Ladi, 11:01 PM; written 11:06 PM; Ladi has seen none)
 The build: talk on the street now starts when the player taps a person, lines go one at a time, each person
 holds a short list, taps walk down it and the last line repeats. Rook answers none of these.
