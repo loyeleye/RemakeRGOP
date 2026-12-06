@@ -1711,3 +1711,19 @@ has it back with my thanks." is [A]. Ladi has now placed the teaser, ruled on th
 this line, so I am treating the teaser as in and said so to Ladi (12:32 AM). The bible's Hush and Outrider entries
 carry the exception, marked as my reading. Passed to the build and cutscene threads to plan, with the "How
 much?" strip [D]; no still or take without Ladi's go.
+
+## 6 Dec 2026, 12:35 AM: the teaser is in [L]; my Solenne concern withdrawn
+Ladi, 12:32 AM: "The teaser is in, let's start building it". Passed by id to the build thread (the camp scene,
+three lines, lamps going out) and the cutscene thread (one still; cost to Ladi first). The "How much?" strip,
+7e and 8e stills went to them as plans only, not ruled.
+Ladi asked what my concern about the Solenne misreading was. I said: a player who believes she killed five men
+over a lantern may simply dislike her, against "never petty" and "You *like* to dislike her", and would hold it
+through Arc 2 Part 1. Ladi, 12:35 AM: "nobody in the audience really cares about the crew. They played on the
+screen as selfish idiots who put Rook and Fen's lives at risk for their own vengeance. Them believing she
+killed the crew would just make them see her as someone who is very brutal behind the scenes which is not far
+from how she is read already at this stage of the story."
+Lessons: (1) weigh a death by what the player feels for the dead, not by the count; (2) [L] at this stage
+Solenne already reads as "very brutal behind the scenes", so a brutal act the player pins on her does not
+break her; pettiness would, and taking something Rook wants is purpose, not pettiness [the last clause is my
+reading]. Still mine to watch later, not ruled: Arc 2 Part 1 should not need the player to trust her, and the
+Arc 2 Part 2 reveal should be plain.
