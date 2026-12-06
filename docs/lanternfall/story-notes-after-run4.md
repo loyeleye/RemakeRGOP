@@ -1520,3 +1520,15 @@ direction, and it took my two changes (statements end on a level pitch so they d
 kinder style line for the three lines said to a child). I also rewrote 19 directions so they say only what he
 does, after seeing my own "no sob", "not mourning" pasted into a prompt.
 Lesson: read the note as the model will get it, inside the full prompt, before calling it done.
+
+## 5 Dec 2026, 10:14 PM: Rook's first three Gemini takes; Ladi on the voice [L, as the gameplay thread reported it]
+The gameplay thread made lines 16, 17 and 11 first and stopped. Ladi, in the project chat, as reported to me
+(I have not seen the message): "Rook doesn't sound like an African American man in the last couple takes".
+The gameplay thread changed only the profile, restoring his yard profile's second half: "Rook, a 28-year-old
+African American man from Atlanta, a working father. A grown man's voice: feeling, but never childlike or
+whiny. He speaks with the natural voice, rhythm and accent of a Black man raised in Atlanta." It remade the
+three (median 144, 140 and 152 Hz; the lantern line is 148) and is waiting for Ladi's ear before the other
+23. My acting notes and the style line are unchanged. I asked for no change to the profile: it is the one
+his yard takes were made with, and those are the takes Ladi wants matched.
+Lesson: when the brief is "sound like the takes I liked", keep the whole prompt those takes were made with and
+change one thing at a time. Cutting "who says little" also cut the sentences after it.
