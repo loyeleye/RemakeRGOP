@@ -47,7 +47,16 @@ No name, no face, no mark, no caption.
 - It does not tell them who, or why, or that the order is behind it [Ladi, 12:15 AM]. The tie comes in Arc 2,
   when the order hands Rook the lantern.
 
-## A RISK, mostly answered: the player may think it is Solenne
+## The player may think it is Solenne: WANTED [L, 6 Dec, 12:30 AM]
+Ladi: "I think the misdirection towards Solenne is a good thing honestly. Misdirection makes the story more
+interesting. We are going to clear it up in Arc 2 Part 2 so them believing it's Solenne is a happy unintended
+consequence." So this is not a fault to fix. What keeps it fair: the glove is pale and hers is brown, and
+nobody in the scene lies. It fits [L] "Rook never blames Solenne for Hush's killings": the suspicion is the
+player's alone. Open, on a decision card (12:30 AM): leave it open as drafted [my pick], or have Outrider whisper
+his yard line "It's her. Down, lads. Down, and not a word." before the dark.
+The earlier text of this section follows as the record.
+
+### (record) A RISK, mostly answered: the player may think it is Solenne
 Ladi, 6 Dec, 12:27 AM: "Solenne's glove is brown so that's not too much of an issue". Agreed: a long bone-pale
 glove against her brown one reads at a glance in a still. The guard that stays is the one below about no crew
 line naming her. The rest of this section is kept as the record of what the blind read found.

@@ -1689,3 +1689,12 @@ Lessons:
 Ladi, on the teaser's risk that players take the glove for hers: "Solenne's glove is brown so that's not too
 much of an issue". Recorded in the bible (12:28 AM). The teaser's pale glove is therefore a clear tell in a still;
 the guard that stays is that no crew line says "It's her". Ladi has not yet said the teaser is in.
+
+## 6 Dec 2026, 12:30 AM: the misdirection toward Solenne in the teaser is wanted [L]
+Ladi: "I think the misdirection towards Solenne is a good thing honestly. Misdirection makes the story more
+interesting. We are going to clear it up in Arc 2 Part 2 so them believing it's Solenne is a happy unintended
+consequence." I had called it the main risk; it is not one. Recorded 12:30 AM. Cost I named once: Part 3 asks the
+player to accept her deal with Rook while some think she killed the crew. Decision card sent: leave the
+teaser open as drafted [my pick] or have Outrider whisper "It's her. Down, lads. Down, and not a word."
+Lesson: a wrong guess by the player is only a fault if the story never pays it off. Ask where it is cleared
+before calling it a risk.
