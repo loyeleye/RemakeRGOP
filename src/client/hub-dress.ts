@@ -159,6 +159,7 @@ function noticesTex() {
 export class HubFx {
   readonly all = new THREE.Group();
   private ring: THREE.Mesh;
+  private doorRing: THREE.Mesh;
   private flames: { m: THREE.Mesh; base: number }[] = [];
 
   constructor(visit: Hub["visit"]) {
@@ -536,6 +537,9 @@ export class HubFx {
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.visible = false;
     this.all.add(this.ring);
+    // The same ring at the street door while it is open (engine/street.ts).
+    this.doorRing = this.ring.clone();
+    this.all.add(this.doorRing);
   }
 
   /** A small lamp: its cage, the flame's glow (0 cold, 1 lit), and its light. */
@@ -559,6 +563,9 @@ export class HubFx {
     this.ring.visible = !!hub.fixer.live;
     this.ring.position.set(hub.fixer.x + 0.5 - half.w, 0.05, hub.fixer.y + 0.5 - half.h);
     this.ring.scale.setScalar(1 + R.pulse * (0.5 + 0.5 * Math.sin((time / R.sec) * Math.PI * 2)));
+    this.doorRing.visible = !!hub.door;
+    if (hub.door) this.doorRing.position.set(hub.door.x + 1 - half.w, 0.05, hub.door.y + 0.5 - half.h);
+    this.doorRing.scale.copy(this.ring.scale);
     // the flames breathe a little
     this.flames.forEach((f, i) => f.m.scale.setScalar(f.base * (0.9 + 0.1 * Math.sin(time * 7.3 + i * 1.7) + 0.05 * Math.sin(time * 13.1 + i))));
   }

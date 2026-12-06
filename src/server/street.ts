@@ -1,0 +1,207 @@
+// Arc 1 Part 2, the Fixer's street (engine/street.ts has the shape and who is out): a free walk on the city's board,
+// out of the hub and back. Rook is the player's. Nothing fails and nothing is needed: the Fixer's door ends it.
+
+import { Mover, pt, type Pt } from "../engine/board.js";
+import { CITY, CITY_PLACE, cityTile, type XY } from "../engine/city.js";
+import { Game, type Guild } from "../engine/game.js";
+import { shrineById } from "../engine/maps.js";
+import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
+import { STREET, STREET_LINES, type StreetVisit } from "../engine/street.js";
+import { voiced } from "../engine/voiced.js";
+import { cleanAction } from "./granny.js";
+import { realClock, type Clock } from "./room.js";
+
+const ROOK_ID = 1, FIRST_ID = 2;
+const cheb = (a: Pt, b: Pt) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+export class StreetRoom {
+  private send: ((m: ServerMsg) => void) | null = null;
+  private game!: Game;
+  private stop: (() => void) | null = null;
+  private lines: StoryLine[] = [];
+  /** He is on his way to the Fixer's door, to go in. */
+  private goingIn = false;
+  /** Who he has stood with (their lines are said once). */
+  private met: number[] = [];
+  private done = false;
+
+  beatMs = STREET.beatMs;
+  /** Played as part of Part 2's chain. */
+  chain = false;
+
+  constructor(
+    readonly visit: StreetVisit = 2,
+    private clock: Clock = realClock,
+    private seed: () => number = () => Math.floor(Math.random() * 2 ** 31),
+  ) {}
+
+  connect(send: (m: ServerMsg) => void) {
+    return {
+      message: (raw: string) => {
+        let msg: ClientMsg;
+        try {
+          msg = JSON.parse(raw) as ClientMsg;
+        } catch {
+          return;
+        }
+        if (msg.t === "ping") return send({ t: "pong", at: Number(msg.at) || 0 });
+        if (msg.t === "hello") return (this.send = send), send({ t: "welcome", you: ROOK_ID, token: "" }), this.begin();
+        if (msg.t === "act") return this.act(msg);
+      },
+      close: () => {
+        this.send = null;
+        this.endClock();
+      },
+    };
+  }
+
+  private get people() {
+    return STREET.people[this.visit];
+  }
+
+  begin() {
+    const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...this.people.map((p, i) => ({ id: FIRST_ID + i, guild: 0 as Guild, name: p.name }))];
+    // No wisps and a clock that never runs out.
+    this.game = new Game(shrineById(CITY.shrine), roster, this.seed(), [0, 0], 1e9);
+    this.people.forEach((p, i) => this.put(FIRST_ID + i, p.at));
+    this.put(ROOK_ID, CITY_PLACE.doors.fixer.stand);
+    this.goingIn = this.done = false;
+    this.met = [];
+    this.endClock();
+    this.stop = this.clock.every(this.beatMs, () => this.onTick());
+    this.broadcast();
+  }
+
+  private act(msg: Extract<ClientMsg, { t: "act" }>) {
+    if (this.done) return;
+    const g = this.game, action = cleanAction(msg.action, g), me = this.player(ROOK_ID);
+    if (!action) return;
+    this.goingIn = false;
+    if (action.kind !== "walk") return void g.command(ROOK_ID, { action: { kind: "idle" } });
+    const to = action.to, door = cityTile(CITY_PLACE.doors.fixer.door), stand = cityTile(CITY_PLACE.doors.fixer.stand);
+    // A tap on the Fixer's door (or the step in front of it, from somewhere else): to the door, and in.
+    if (cheb(to, door) <= 1 && (to.x !== me.pos.x || to.y !== me.pos.y || (me.pos.x === stand.x && me.pos.y === stand.y))) {
+      this.goingIn = true;
+      return void g.command(ROOK_ID, { action: { kind: "walk", to: this.open(stand) } });
+    }
+    // A tap on someone: up to them.
+    const who = g.players.find((p) => p.id !== ROOK_ID && cheb(p.pos, to) <= 1 && p.pos.x === to.x && p.pos.y === to.y);
+    g.command(ROOK_ID, { action: { kind: "walk", to: this.open(this.inBox(who ? who.pos : to)) } });
+  }
+
+  onTick() {
+    if (this.done) return;
+    const g = this.game, me = this.player(ROOK_ID);
+    g.step();
+    const stand = cityTile(CITY_PLACE.doors.fixer.stand);
+    if (this.goingIn && me.action.kind !== "walk") {
+      if (cheb(me.pos, stand) <= 1) this.done = true;
+      this.goingIn = false;
+    }
+    // Standing with someone for the first time: what they say, once (none until the story thread's lines are in).
+    if (!this.done && me.action.kind !== "walk")
+      this.people.forEach((p, i) => {
+        const id = FIRST_ID + i;
+        if (this.met.includes(id) || cheb(this.player(id).pos, me.pos) > STREET.reach) return;
+        this.met.push(id);
+        for (const l of STREET_LINES[this.visit][p.name] ?? []) {
+          const by = l.who === "Rook" ? ROOK_ID : id;
+          this.lines.push({ who: l.who, text: l.text, player: by, ...(l.thought ? { thought: true as const, quiet: true as const } : voiced(l.who, l.text) ? {} : { quiet: true as const }), ...(l.draft ? { draft: true as const } : {}) });
+        }
+      });
+    this.broadcast();
+  }
+
+  // ------------------------------------------------------------------ board
+
+  private inBox(t: Pt): Pt {
+    const B = STREET.box, a = cityTile([B.x0, B.y0]), b = cityTile([B.x1, B.y1]);
+    return pt(Math.max(a.x, Math.min(b.x, t.x)), Math.max(a.y, Math.min(b.y, t.y)));
+  }
+  private put(id: number, at: XY) {
+    const p = this.player(id);
+    p.pos = p.prev = this.open(cityTile(at), id);
+    p.run = false;
+  }
+  /** The tile, or the nearest open one to it in the street's stretch that nobody stands on. */
+  private open(t: Pt, me = ROOK_ID): Pt {
+    const g = this.game;
+    const ok = (q: Pt) => g.board.inside(q) && g.board.passable(q, Mover.Walker) && !g.players.some((p) => p.id !== me && p.pos.x === q.x && p.pos.y === q.y) && this.inBox(q).x === q.x && this.inBox(q).y === q.y;
+    if (ok(t)) return t;
+    // The stretch is small: the open tile of it nearest the one asked for, that he can walk to.
+    const B = STREET.box, a = cityTile([B.x0, B.y0]), b = cityTile([B.x1, B.y1]), from = this.player(me).pos;
+    let best: Pt | null = null, bd = Infinity;
+    for (let y = a.y; y <= b.y; y++)
+      for (let x = a.x; x <= b.x; x++) {
+        const q = pt(x, y), d = Math.hypot(x - t.x, y - t.y);
+        if (d >= bd || !ok(q) || (me === ROOK_ID && this.game && (q.x !== from.x || q.y !== from.y) && !g.board.walkPath(from, q).length)) continue;
+        (best = q), (bd = d);
+      }
+    return best ?? from;
+  }
+  private player(id: number) {
+    return this.game.players.find((p) => p.id === id)!;
+  }
+
+  // ------------------------------------------------------------------ wire
+
+  /** Who faces what: someone near him looks his way (a glance only until he is with them; a nod holds), else at their own door's street. */
+  private looks() {
+    const me = this.player(ROOK_ID).pos, out: { id: number; x: number; y: number }[] = [];
+    this.people.forEach((p, i) => {
+      const at = this.player(FIRST_ID + i).pos, d = cheb(at, me);
+      const onHim = p.looks === "nod" ? d <= STREET.glance : d <= STREET.glance && d > STREET.reach;
+      out.push(onHim ? { id: FIRST_ID + i, x: me.x, y: me.y } : { id: FIRST_ID + i, x: at.x, y: at.y - 3 });
+    });
+    const near = this.people.map((_, i) => this.player(FIRST_ID + i).pos).find((q) => cheb(q, me) <= STREET.reach);
+    if (near && this.player(ROOK_ID).action.kind !== "walk") out.push({ id: ROOK_ID, x: near.x, y: near.y });
+    return out;
+  }
+
+  private broadcast() {
+    if (this.lines.length) {
+      const lines = this.lines;
+      this.lines = [];
+      this.send?.({ t: "say", lines });
+    }
+    this.send?.({ t: "room", room: this.view() });
+    this.send?.({ t: "tick", snap: this.game.snapshot(), tickMs: this.beatMs });
+  }
+  private endClock() {
+    this.stop?.();
+    this.stop = null;
+  }
+
+  storyView(): StoryView {
+    const door = cityTile(CITY_PLACE.doors.fixer.stand);
+    return {
+      run: STREET.title, movement: 0, title: STREET.title, ring: null, mark: null, kes: 0, rival: null, note: "",
+      street: {
+        visit: this.visit,
+        door: { x: door.x, y: door.y },
+        people: this.people.map((_, i) => ({ id: FIRST_ID + i, x: this.player(FIRST_ID + i).pos.x, y: this.player(FIRST_ID + i).pos.y })),
+        looks: this.looks(),
+        goal: STREET.goal,
+        ...(this.done ? { done: true as const } : {}),
+      },
+    };
+  }
+
+  view(): RoomView {
+    return {
+      code: "STORY", phase: "playing", host: ROOK_ID, shrine: CITY.shrine, teams: 2,
+      players: this.game.players.map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
+      countdown: 0, lastScores: null, roundTicks: this.game.roundTicks, story: this.storyView(),
+    };
+  }
+
+  /** The debug menu's "win": back in. */
+  debug(cmd: "win") {
+    if (cmd === "win") (this.done = true), this.broadcast();
+  }
+
+  /** For tests. */
+  get state() {
+    return { game: this.game, done: this.done, met: this.met, ids: { rook: ROOK_ID, first: FIRST_ID } };
+  }
+}

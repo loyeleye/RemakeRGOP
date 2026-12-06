@@ -9,6 +9,7 @@ import { Mover, pt, type Pt } from "../engine/board.js";
 import { Game, type Guild } from "../engine/game.js";
 import { HUB, HUB_OPENER, HUB_QS, HUB_SCENE, HUB_WORK, hubList, hubTile, type HubLine, type Visit, type XY } from "../engine/hub.js";
 import { shrineById } from "../engine/maps.js";
+import { STREET } from "../engine/street.js";
 import type { PanelsId } from "../engine/panels.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction } from "./granny.js";
@@ -25,6 +26,8 @@ export interface HubOpts {
   gate?: boolean;
   /** He found the sign on the day walk (she has told him what the shadows are). */
   sign?: boolean;
+  /** He is back in from the street (engine/street.ts): the visit's opening question has been asked already. */
+  back?: boolean;
 }
 
 export class HubRoom {
@@ -59,6 +62,9 @@ export class HubRoom {
   /** The last night's crowd, on their way out. */
   private leaving: number[] = [];
   private done = false;
+  /** The street door (visits 2 and 3): he is on his way to it; he has stepped out. */
+  private goingOut = false;
+  private out = false;
 
   beatMs = HUB.beatMs;
   /** Played as part of Part 2's chain: the end hands on to the page. */
@@ -124,7 +130,8 @@ export class HubRoom {
     this.coin = -1;
     this.leaving = [];
     this.strip = null;
-    this.listOpen = this.dismissed = this.going = this.opened = this.done = false;
+    this.listOpen = this.dismissed = this.going = this.opened = this.done = this.goingOut = this.out = false;
+    if (this.opts.back) this.opened = true;
     if (v === 1) this.firstNight();
     else if (v === 4) this.lastNight();
     else {
@@ -263,7 +270,7 @@ export class HubRoom {
 
   onTick() {
     const g = this.game;
-    if (this.done) return;
+    if (this.done || this.out) return;
     g.step();
     this.sweep();
     if (this.script.length) {
@@ -296,9 +303,18 @@ export class HubRoom {
     return [...hubList(v, this.asked, { gate: this.opts.gate ?? true, sign: !!this.opts.sign }).map((q) => ({ q, ask: q.ask })), { q: null, ask: HUB_WORK[v].ask }];
   }
 
+  /** The street door is open: the second and third visits, while he walks free (engine/street.ts). */
+  private doorOpen() {
+    return STREET.from > 0 && this.visit >= STREET.from && this.visit <= 3 && !this.script.length && !this.done;
+  }
+
   /** Walking free: at the Fixer, the visit's own question first, then the list. */
   private free() {
     const rook = this.player(ROOK_ID), near = cheb(rook.pos, this.player(FIXER_ID).pos);
+    if (this.goingOut && rook.action.kind !== "walk") {
+      this.goingOut = false;
+      if (rook.pos.y >= this.tile(HUB.spots.doorWest).y) return void (this.out = true);
+    }
     if (near > HUB.reach) this.dismissed = false;
     if (rook.action.kind === "walk") return;
     if (near > HUB.reach || this.dismissed) return;
@@ -318,8 +334,13 @@ export class HubRoom {
     if (!action) return;
     // Walking off is a "not now".
     if (this.listOpen) (this.listOpen = false), (this.dismissed = true);
-    this.going = false;
+    this.going = this.goingOut = false;
     if (action.kind !== "walk") return void g.command(ROOK_ID, { action: { kind: "idle" } });
+    // A tap on the street door or past it, while it is open: to the door, and out onto the street.
+    if (this.doorOpen() && action.to.y > this.tile(HUB.spots.doorWest).y) {
+      this.goingOut = true;
+      return void g.command(ROOK_ID, { action: { kind: "walk", to: this.open(this.tile(action.to.x <= this.tile(HUB.spots.doorWest).x ? HUB.spots.doorWest : HUB.spots.doorEast)) } });
+    }
     const to = action.to, fixer = this.player(FIXER_ID).pos;
     // A tap on the Fixer (or on his counter behind him): up to him, and the list.
     if (cheb(to, fixer) <= 1 && !(to.x === this.player(ROOK_ID).pos.x && to.y === this.player(ROOK_ID).pos.y)) {
@@ -427,6 +448,8 @@ export class HubRoom {
         ...(this.script.length ? { held: true as const } : {}),
         ...(this.coin >= 0 ? { coin: { tick: this.coin, from: FIXER_ID, to: ROOK_ID } } : {}),
         asked: [...this.asked],
+        ...(this.doorOpen() && !this.listOpen ? { door: { ...this.tile(HUB.spots.doorWest) }, goal: STREET.hubGoal } : {}),
+        ...(this.out ? { out: true as const } : {}),
         ...(this.done ? { done: true as const } : {}),
       },
     };
@@ -447,7 +470,7 @@ export class HubRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, held: this.script.length > 0, listOpen: this.listOpen, rows: this.rows().map((r) => r.ask), asked: this.asked, gone: this.gone, coin: this.coin, done: this.done, ids: { rook: ROOK_ID, fixer: FIXER_ID, her: SOLENNE_ID, crowd: CROWD_ID } };
+    return { game: this.game, held: this.script.length > 0, listOpen: this.listOpen, rows: this.rows().map((r) => r.ask), asked: this.asked, gone: this.gone, coin: this.coin, done: this.done, out: this.out, opened: this.opened, ids: { rook: ROOK_ID, fixer: FIXER_ID, her: SOLENNE_ID, crowd: CROWD_ID } };
   }
 }
 
