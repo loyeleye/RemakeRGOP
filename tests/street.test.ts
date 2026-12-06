@@ -6,7 +6,7 @@ import { StreetLampRoom, streetLampDialsOff } from "../src/server/street-lamp.js
 import { CITY_PLACE, cityChar, cityTile } from "../src/engine/city.js";
 import { HUB, HUB_OPENER, HUB_QS, hubTile } from "../src/engine/hub.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
-import { STREET, STREET_AGAIN, STREET_LAMP, STREET_LINES, STREET_THOUGHT } from "../src/engine/street.js";
+import { STREET, STREET_AGAIN, STREET_AGAIN_TURNS, STREET_LAMP, STREET_LINES, STREET_THOUGHT, streetAgainAt } from "../src/engine/street.js";
 import { HubRoom } from "../src/server/hub.js";
 import { StreetRoom } from "../src/server/street.js";
 
@@ -137,9 +137,19 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(r.storyView().street!.people.map((q) => q.id)).toContain(P[0]!.id);
     // A later tap says the next of his later exchanges, and the last one again after that.
     const kept = STREET_AGAIN[2].Fen!;
-    // The story thread's follow-ups, agreed by Ladi (Fen's 1 and 3, his mother's 1 and 2): no draft mark, and Rook answers none.
-    for (const list of Object.values(STREET_AGAIN[2])) for (const l of list.flat()) (expect(l.draft).toBeUndefined(), expect(l.who).not.toBe("Rook"));
-    expect(kept.map((x) => x[0]!.text)).toEqual(["Cold. Not hot. I'll do it again cold, then, that's three times.", "I'll do it cold, Mister."]);
+    // The follow-ups Ladi agreed: no draft mark. Fen's are the story thread's first, then Ladi's own three, the two muddles each answered "Cold, Fen.".
+    for (const list of Object.values(STREET_AGAIN[2])) for (const l of list.flat()) expect(l.draft).toBeUndefined();
+    expect(kept.map((x) => x.map((l) => `${l.who}: ${l.text}`))).toEqual([
+      ["Fen: Cold. Not hot. I'll do it again cold, then, that's three times."],
+      ["Fen: I'll do it cold, Mister!"],
+      ["Fen: I'll do it cold then set it to hot like you said... or was it the other way?", "Rook: Cold, Fen."],
+      ["Fen: I'll do it hot then set it to cold like you said... or was it the other way?", "Rook: Cold, Fen."],
+    ]);
+    // Down the list, then the two muddles in turn for as long as he is tapped.
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map((n) => streetAgainAt(n, 4, STREET_AGAIN_TURNS[2].Fen))).toEqual([0, 1, 2, 3, 2, 3, 2, 3]);
+    expect([0, 1, 2, 3].map((n) => streetAgainAt(n, 2))).toEqual([0, 1, 1, 1]);
+    const turns = STREET_AGAIN_TURNS[2].Fen;
+    STREET_AGAIN_TURNS[2].Fen = 1;
     expect(STREET_AGAIN[2]["Fen's mother"]!.map((x) => x[0]!.text)).toEqual(["That cut on your head needs washing.", "A minute, Fen. Then in."]);
     STREET_AGAIN[2].Fen = [[{ who: "Fen", text: "one" }], [{ who: "Fen's mother", text: "two" }]];
     try {
@@ -156,6 +166,7 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
       }
     } finally {
       STREET_AGAIN[2].Fen = kept;
+      STREET_AGAIN_TURNS[2].Fen = turns!;
     }
     // Once only.
     said.length = 0;

@@ -81,15 +81,27 @@ export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
  * The lines are the story thread's to write: empty until they are in, and a tap then says nothing more.
  */
 export const STREET_AGAIN: Record<StreetVisit, Record<string, Line[][]>> = {
-  // The story thread's lines (6 Dec UTC, docs/lanternfall/part2-city-walk.md, "Follow-ups on the second visit"), agreed by Ladi (5 Dec,
-  // 11:16 PM PT: "I agree with teh story thread. Fen's 1 & 3 and mothers 1 & 2"), so no draft mark; Fen's second ("You've still got the
-  // cut, Mister...") is dropped, as it named the cut twice with hers. Rook answers none of them. Her second is said to Fen.
+  // Fen's (Ladi, 5 Dec 11:36 PM PT: "Fen's \"I'll do it cold, mister\" doesn't sound like a repeatable line to me. You could have him
+  // confuse the instructions you gave him and mix between those lines as his final lines"): the story thread's first, then Ladi's own
+  // three, word for word, with "Mister" capital and Rook answering each muddle with the story thread's "Cold, Fen." (Ladi: "Use capital
+  // Mister and yes Rook can answer."). The two muddles take turns for as long as he is tapped (STREET_AGAIN_TURNS).
+  // His mother's are the story thread's, agreed by Ladi ("mothers 1 & 2"); her second is said to Fen.
   2: {
-    Fen: [[D("Fen", "Cold. Not hot. I'll do it again cold, then, that's three times.")], [D("Fen", "I'll do it cold, Mister.")]],
+    Fen: [
+      [D("Fen", "Cold. Not hot. I'll do it again cold, then, that's three times.")],
+      [D("Fen", "I'll do it cold, Mister!")],
+      [D("Fen", "I'll do it cold then set it to hot like you said... or was it the other way?"), D("Rook", "Cold, Fen.")],
+      [D("Fen", "I'll do it hot then set it to cold like you said... or was it the other way?"), D("Rook", "Cold, Fen.")],
+    ],
     "Fen's mother": [[D("Fen's mother", "That cut on your head needs washing.")], [D("Fen's mother", "A minute, Fen. Then in.")]],
   },
   3: {},
 };
+
+/** How many of someone's last exchanges take turns once the list is through (1, the last alone again, unless given here). */
+export const STREET_AGAIN_TURNS: Record<StreetVisit, Record<string, number>> = { 2: { Fen: 2 }, 3: {} };
+/** Which of `count` exchanges the `n`th later tap says (from 0): down the list, then the last `turns` of them in turn. */
+export const streetAgainAt = (n: number, count: number, turns = 1) => (n < count ? n : count - turns + ((n - count) % turns));
 
 /** Rook's thought as he walks the row (unvoiced), by visit: the story thread's, agreed by Ladi with the rest. */
 export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "Rook", text: "Not one shutter moved.", thought: true } };

@@ -6,7 +6,7 @@ import { CITY, CITY_PLACE, cityTile, type XY } from "../engine/city.js";
 import { Game, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
-import { STREET, STREET_AGAIN, STREET_LINES, STREET_THOUGHT, type StreetVisit } from "../engine/street.js";
+import { STREET, STREET_AGAIN, STREET_AGAIN_TURNS, STREET_LINES, STREET_THOUGHT, streetAgainAt, type StreetVisit } from "../engine/street.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { voiced } from "../engine/voiced.js";
 import { cleanAction } from "./granny.js";
@@ -139,7 +139,7 @@ export class StreetRoom {
         const i = open(ti) && lines(ti).length ? ti : this.people.findIndex((_, j) => j !== ti && open(j) && lines(j).length && cheb(this.player(FIRST_ID + j).pos, at) <= 1);
         // Nothing first to say (or it is said): the one he tapped has their later exchanges, the next of them each tap, the last again.
         const more = STREET_AGAIN[this.visit][this.people[ti]!.name] ?? [], n = this.again.get(this.target) ?? 0;
-        const later = i < 0 && more.length ? more[Math.min(n, more.length - 1)]! : null;
+        const later = i < 0 && more.length ? more[streetAgainAt(n, more.length, STREET_AGAIN_TURNS[this.visit][this.people[ti]!.name])]! : null;
         if (later) this.again.set(this.target, n + 1);
         this.target = null;
         if (i >= 0 || later) {
