@@ -73,10 +73,23 @@ describe("Part 2, the hub", () => {
     const before = { ...at(ids.rook) };
     send({ t: "act", action: { kind: "walk", to: { x: before.x + 5, y: before.y } } });
     let coin = false;
-    run(() => ((coin ||= !!r.storyView().hub!.coin), !r.state.held));
+    const strips: string[] = [];
+    let stripAtStay = "", stripAtLater = "x";
+    run(() => {
+      coin ||= !!r.storyView().hub!.coin;
+      const up = r.storyView().panels?.id ?? "";
+      if (up && strips[strips.length - 1] !== up) strips.push(up);
+      if (said[said.length - 1]?.text === X.stay.text && !stripAtStay) stripAtStay = up;
+      if (said[said.length - 1]?.text === X.later.text && stripAtLater === "x") stripAtLater = up;
+      return !r.state.held;
+    });
+    // Her turn from the window is the strip's, up through the Fixer's ask and gone as she answers.
+    expect(strips).toEqual(["hub-hand"]);
+    expect(stripAtStay).toBe("hub-hand");
+    expect(stripAtLater).toBe("");
     // He is paid before anything is said.
     expect(coin).toBe(true);
-    expect(said.map((l) => l.text)).toEqual([X.hand, X.stay, X.later, X.offer, X.walk].map((l) => l.text));
+    expect(said.map((l) => l.text)).toEqual([X.stay, X.later, X.offer, X.walk].map((l) => l.text));
     expect(said.every((l) => l.draft && l.talk)).toBe(true);
     expect(r.state.gone).toEqual([ids.her]);
     expect(at(ids.her)).toEqual(hubTile(HUB.spots.doorEast));

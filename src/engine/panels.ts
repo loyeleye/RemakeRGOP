@@ -48,7 +48,7 @@ export interface PanelSet {
    * side margin), each band shown and hidden by itself at its own time. `steps`: at `at` seconds, bands in `on` come in and bands in `off`
    * go, over `fade`; `line` is a caption on band `band`, silent. At `out` the bands still up fade over `outFade`; the room goes on at `out`.
    */
-  strip?: { slot: string; size: [number, number]; inset: number; bands: [number, number][]; steps: { at: number; on?: number[]; off?: number[] }[]; line?: { band: number; who: string; text: string }; out: number; outFade: number };
+  strip?: { slot: string; size: [number, number]; inset: number; bands: [number, number][]; steps: { at: number; on?: number[]; off?: number[] }[]; line?: { band: number; who: string; text: string }; out: number; outFade: number; /** Stays up while the room's view carries it, over the scene as it plays on (the room does not wait, and the talk box shows above it); `out` is the longest it stays. */ held?: true };
   panels: Panel[];
 }
 
@@ -80,6 +80,25 @@ export const PANELS = {
    * table and the gameplay thread's timing; Ladi has not judged the pictures or their places.
    */
   /**
+   * The Fixer's hub, the first night: Solenne turns from the street window and holds out her gloved hand for her light (Ladi, 5 Dec:
+   * "The Solenne turning from the window to reach for her light back should have a comic strip or a still"). The cutscene thread's
+   * strip (production/story/part2/hub-night1/strip-v2, 5 Dec), not yet judged by Ladi: her from behind at the window; the turn; the open
+   * palm by his fist. It stays up through the Fixer's ask and goes as she answers.
+   */
+  "hub-hand": {
+    fade: 0.35,
+    always: true,
+    strip: { slot: "part2-hub-light-strip-v2", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [0] }, { at: 1.2, on: [1] }, { at: 2.4, on: [2] }], out: 40, outFade: 0.8, held: true },
+    panels: [],
+  },
+  /** The last night: the open palm alone (the same strip's third band), as she holds her hand out again. */
+  "hub-hand-again": {
+    fade: 0.35,
+    always: true,
+    strip: { slot: "part2-hub-light-strip-v2", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [2] }], out: 40, outFade: 0.8, held: true },
+    panels: [],
+  },
+  /**
    * The homecoming at Fen's mother's door (the cutscene thread's stills and staging, 5 Dec; production/story/part2/arrival-home). Home 3 and
    * Home 4 are locked by Ladi (5 Dec: "Home 4 looks good. Lock it in."); Home 1, 2, 2b and 5 are still in review and the holds are the
    * cutscene thread's guesses. The hug; Rook watching, and his blink (the same frame, cut in); his fist at the empty ring, a wide band and
@@ -90,7 +109,7 @@ export const PANELS = {
     always: true,
     shaped: true,
     panels: [
-      { slot: "p2-home-1-v1", hold: 3, shape: [1, 1, 0.96], ph: "She is on her knees in the street, holding him." },
+      { slot: "p2-home-1-v2", hold: 3, shape: [1, 1, 0.96], ph: "She is on her knees in the street, holding him." },
       { slot: "p2-home-2-v2", hold: 2.5, shape: [1, 1, 0.96], ph: "Rook, watching the two of them." },
       { slot: "p2-home-2b-v1", hold: 1.2, cut: true, shape: [1, 1, 0.96], ph: "The same, a beat later: his eyes closed." },
       { slot: "p2-home-3-v3", hold: 2, shape: [824, 512, 0.44], ph: "His left fist, closed at the empty ring on his belt, light leaking between the fingers." },

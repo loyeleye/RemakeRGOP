@@ -635,6 +635,9 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #panels .cap.on { opacity: 1; }
 /* A comic strip (camp 1): the picture's bands stacked as drawn, each coming and going by itself. */
 #panels.strip { z-index: 70; }
+/* A held strip (the hub's): the scene plays on under it and the talk box shows above it. */
+#panels.strip.held { z-index: 8; background: #05060c80; }
+#panels.strip.held .page { width: min(96vw, 96vh); top: 40%; }
 #panels.strip .page { position: absolute; left: 50%; top: 50%; width: min(96vw, 138vh); transform: translate(-50%, -50%); }
 #panels.strip .strip-band { position: absolute; overflow: hidden; opacity: 0; transition: opacity var(--fade, 0.3s); box-shadow: 0 0 0 2px #0b0a10, 0 6px 26px #000c; }
 #panels.strip .strip-band.on { opacity: 1; }

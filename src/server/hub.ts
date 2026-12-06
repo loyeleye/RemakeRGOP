@@ -9,6 +9,7 @@ import { Mover, pt, type Pt } from "../engine/board.js";
 import { Game, type Guild } from "../engine/game.js";
 import { HUB, HUB_OPENER, HUB_QS, HUB_SCENE, HUB_WORK, hubList, hubTile, type HubLine, type Visit, type XY } from "../engine/hub.js";
 import { shrineById } from "../engine/maps.js";
+import type { PanelsId } from "../engine/panels.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { cleanAction } from "./granny.js";
 import { realClock, type Clock } from "./room.js";
@@ -38,6 +39,12 @@ export class HubRoom {
   /** Lines up in the box: the page says when they have been read (`heard`), or `left` beats pass. */
   private reading: { left: number; since: number } | null = null;
   private heard = false;
+  /** A strip up over the scene (engine/panels.ts, a held one): the room does not wait for it. */
+  private strip: { id: PanelsId; n: number } | null = null;
+  private stripN = 0;
+  private show(id: PanelsId) {
+    this.strip = { id, n: ++this.stripN };
+  }
   private asked: string[];
   /** The list is open; he said "not now" and has not walked off since; he is walking up to the Fixer; the visit's opening question has been asked. */
   private listOpen = false;
@@ -116,6 +123,7 @@ export class HubRoom {
     this.reading = null;
     this.coin = -1;
     this.leaving = [];
+    this.strip = null;
     this.listOpen = this.dismissed = this.going = this.opened = this.done = false;
     if (v === 1) this.firstNight();
     else if (v === 4) this.lastNight();
@@ -178,11 +186,13 @@ export class HubRoom {
         this.arrive(ROOK_ID),
         face(SOLENNE_ID, ROOK_ID),
         face(ROOK_ID, SOLENNE_ID),
-        this.say(X.hand),
-        this.wait(HUB.hold.hand),
+        // Her turn from the window and her open hand are the strip's (it stands in for the bracketed line); it stays up through his ask.
+        this.now(() => this.show("hub-hand")),
+        this.wait(HUB.hold.strip),
         this.arrive(FIXER_ID),
         face(FIXER_ID, SOLENNE_ID),
         this.say(X.stay),
+        this.now(() => void (this.strip = null)),
         face(SOLENNE_ID, FIXER_ID),
         this.say(X.later),
         this.now(() => this.walk(SOLENNE_ID, this.tile(S.doorEast))),
@@ -234,8 +244,10 @@ export class HubRoom {
         face(ROOK_ID, SOLENNE_ID),
         outside([last]),
         this.now(() => void (this.gone.includes(last) || this.gone.push(last))),
+        this.now(() => this.show("hub-hand-again")),
         this.say(X.handAgain),
         this.wait(H.hand),
+        this.now(() => void (this.strip = null)),
         this.say(X.news),
         face(FIXER_ID, ROOK_ID),
         face(SOLENNE_ID, ROOK_ID),
@@ -405,6 +417,7 @@ export class HubRoom {
     const f = this.player(FIXER_ID).pos, free = !this.script.length && !this.done, rows = this.listOpen ? this.rows() : [];
     return {
       run: HUB.title, movement: 0, title: HUB.title, ring: null, mark: null, kes: 0, rival: null, note: "",
+      ...(this.strip ? { panels: { ...this.strip } } : {}),
       hub: {
         visit: this.visit,
         fixer: { x: f.x, y: f.y, ...(free && this.visit !== 4 && !this.listOpen ? { live: true as const } : {}) },

@@ -10,11 +10,15 @@ import { RUN1 } from "../engine/run1.js";
 import { PANELS, TAP_WAIT, type Panel, type PanelSet, type PanelsId } from "../engine/panels.js";
 
 let shownN = -1;
+/** Takes a held strip down (PanelSet.strip.held), while one is up. */
+let stripOff: (() => void) | null = null;
 const seen = new Set<PanelsId>();
 
 /** Each view: put the room's panels up if they are new. `done` tells the room they are over (or were seen before). */
 export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { done: (n: number, seen: boolean) => void; /** Says a line in its voice; returns the clip's length in seconds where it has one. */ speak: (who: string, text: string) => number | void; face: (who: string, text: string) => string | null; /** The name a caption shows for its speaker (a name not yet said reads "???"). */ name?: (who: string) => string }) {
-  if (!p || p.n === shownN) return;
+  // A held strip goes when the room's view stops carrying it.
+  if (!p) return void stripOff?.();
+  if (p.n === shownN) return;
   shownN = p.n;
   const P: PanelSet = PANELS[p.id];
   if (seen.has(p.id) && !P.always) return o.done(p.n, true);
@@ -147,7 +151,7 @@ function stripShow(P: PanelSet, n: number, o: { done: (n: number, seen: boolean)
   const S = P.strip!, [W, H] = S.size;
   const el = document.createElement("div");
   el.id = "panels";
-  el.className = "strip";
+  el.className = S.held ? "strip held" : "strip";
   el.style.setProperty("--fade", `${P.fade}s`);
   el.style.pointerEvents = "none";
   const page = document.createElement("div");
@@ -179,7 +183,11 @@ function stripShow(P: PanelSet, n: number, o: { done: (n: number, seen: boolean)
       for (const i of st.on ?? []) bands[i]?.classList.add("on");
     }, (P.fade + st.at) * 1000);
   // The end: the bands still up go slowly, the dim with them, and the room goes on at once.
-  window.setTimeout(() => {
+  let over = false;
+  const end = () => {
+    if (over) return;
+    over = true;
+    if (stripOff === end) stripOff = null;
     const last = S.steps[S.steps.length - 1]?.on ?? [];
     bands.forEach((b, i) => {
       if (last.includes(i)) b.style.transitionDuration = `${S.outFade}s`;
@@ -189,7 +197,9 @@ function stripShow(P: PanelSet, n: number, o: { done: (n: number, seen: boolean)
     el.classList.remove("on");
     o.done(n, false);
     window.setTimeout(() => el.remove(), S.outFade * 1000 + 300);
-  }, (P.fade + S.out) * 1000);
+  };
+  window.setTimeout(end, (P.fade + S.out) * 1000);
+  if (S.held) stripOff?.(), (stripOff = end), o.done(n, false);
 }
 
 // ------------------------------------------------------------------ wide portraits (Ladi, 1 Dec)
