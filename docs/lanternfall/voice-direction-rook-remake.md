@@ -40,6 +40,8 @@ dramatic takes. So the prompt should say what he is and leave out what he is not
   leaves out what he does not. A bullet that starts "(For people, not the prompt" stays out of the prompt.
 
 ## The whole prompt, as the gameplay thread will send it (their wrapper; my two changes marked)
+Status, 5 Dec, 9:55 PM: the gameplay thread has taken both of my changes below, and its sample file now shows
+lines 11 and 26 exactly as they would be sent. Still held for Ladi's yes.
 Sample for line 11: `gameplay/voice/final/part2-gemini/scripts/rook-remake-sample-prompt.txt`. Four parts:
 1. Profile: "Rook, a 28-year-old Black man from Atlanta, a working father." This is his run 2 to 4 profile
    with "a father who says little" changed to "a working father" (the gameplay thread's change; I agree:
