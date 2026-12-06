@@ -421,6 +421,7 @@ street and we're even."
 |---|---|---|---|
 | Maren | Order field hand who drops the cage keys, later defects. No mission of her own [L]. Rugged East Asian woman [Cast]. | No lines in Arc 1 | Bible |
 | Fen's mother | Mexican, about 38, grey shawl [Cast, not judged]. Paid the Fixer to find Fen [L]. | Short; says the practical thing where the feeling is ("Go inside and wash." [L]); thanks once and plainly; careful with strangers; never a speech, never asks Rook's business, never a word about Fen's hood. Sheet in `part2-city-walk.md` | lines L; sheet D |
+| The porter | The Fixer's porter; pulled the cart in run 7; walks only where it is lit [run 7]. About 45, Scottish, father of a son about 17 who is one of run 8's thieves [Cast, not judged; thieves L card]. No name. | Few words, about the thing in front of him; credit once and grudging, about the work; short orders to his son; asks Rook nothing; a light touch of his speech, no spelled accent. Sheet and three draft lines in `part2-city-walk.md` | D |
 | Hob | Storyteller who tinkers; the tale in Arc 2 Part 3. Irish, fair [Cast]. | not written | Bible |
 | The courier | Main unit; watches third parties for Corvin; devout | "we", never "I"; "lamplighter"; never names Hesta | D |
 | The unit man | Runs the sale; tired; frightened of the main unit | never prices or counts aloud | D |

@@ -1464,3 +1464,22 @@ Lessons:
    thought, not by anyone saying the city has warmed.
 Not a go for voice takes. Open: whether Zohra's stall is on this street (fallback in the doc); Hob has only a
 face, so he stays in the hub.
+
+## 5 Dec 2026, 8:06 PM: Ladi agreed the city walk's lines [A]; and asked for the porter on the street
+Ladi (build thread, 8:06 PM): "The rest of the draft lines look good to me." So Fen's line, Rook's answer,
+Rook's question with Zohra's "...", the mother's line and Rook's thought are [A]: agreed, not locked. The build
+took the draft mark off. Not voiced; takes need Ladi's go.
+Ladi (build thread, 8:06 PM): "We could add the porter to the street. Does the story thread have any lines for
+him?" He had no voice sheet and had never spoken. Drafted 8:12 PM, all [D], in `part2-city-walk.md`:
+- Second visit, at his own door, his son on the step: to his son, "Away in, son."; to Rook, "Wheel never
+  touched a dark stone. I'll say that for you."; Rook says nothing; the porter goes in and his door shuts.
+- Third visit, his door open, his son on the step and not sent in: "Evening." Rook: "Evening."
+- He is on the street and not in the hub's lounge on those visits, if Ladi keeps it.
+Lessons:
+1. My favourite lost again, for the fourth time today: the father praising the lit lamp line while his son,
+   who went for the shard, stands beside him, and Rook's "He was. I saw him." It was called arranged, and it
+   only worked for a player who knew the boy's face. The plain "Evening." won.
+2. I wrote "about forty" for Rook in the blind file. He is 28 [L, locked]. I did not check the bible before
+   writing background for a reader; the rule about checking names and claims covers background too.
+3. I put the porter at his cart on the street. The cart is in the yard behind the hub. Check where a prop is
+   before standing a scene on it.

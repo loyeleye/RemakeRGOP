@@ -1,11 +1,18 @@
 # Arc 1 Part 2: the street outside the Fixer's door (optional walk)
 
-Story thread, 5 Dec 2026, 8:01 PM. Every line here is [D]: mine, not seen by Ladi. The shape is Ladi's yes.
+Story thread, 5 Dec 2026, 8:01 PM; agreed by Ladi at 8:06 PM. The lines in the two tables are [A]: my drafts
+that Ladi agreed to ("The rest of the draft lines look good to me."). Agreed is not locked; Ladi locks after
+playing. The porter's lines (Ladi asked for them at 8:06 PM) are in their own section and are [D].
 
 ## Ladi
 - 7:52 PM (build thread): "Do you think it'd be a good idea to let Rook leave the hub and wander around part of
   the city to see people like Fen and the city folk?"
 - 7:54 PM, to the shape below: "The shape works".
+- 8:06 PM (build thread): "We could add the porter to the street. Does the story thread have any lines for him?"
+- 8:06 PM (build thread), on the lines in the two tables below: "The rest of the draft lines look good to me."
+  That covers the lines Ladi was shown: Fen's, Rook's answer, Rook's question and Zohra's "...", the mother's
+  line and Rook's thought. Fen's mother's voice sheet and the things not built yet (shutters, stall, the view)
+  were not put to Ladi as such and stay [D].
 
 ## The shape Ladi agreed to
 One street, between the Fixer's door and Fen's mother's door. Optional; nothing in it is needed by the story.
@@ -40,14 +47,87 @@ No stills (Ladi: "too many stills in sequence"), so no beat here depends on a gl
 | 4 | The street's end | nobody | The same view. | none | no thought |
 
 ## Who is where, and figures
-- In the hub on these nights, so NOT on the street: the porter and the carrier (both visits); Zohra, her niece
-  and Hob (third visit).
-- On the street: Fen and his mother; Zohra and the niece on the second visit only; the porter's son as the
-  child on the step, wordless; the city folk.
+- Changed 5 Dec, 8:12 PM, for Ladi's "We could add the porter to the street": if Ladi keeps the porter's
+  section below, the porter is at his own door on the street on both visits and NOT in the hub's lounge on
+  those visits. One place a visit; he must never be seen in both. Until Ladi rules, the hub beats still have
+  him in the lounge [D].
+- In the hub on these nights, so not on the street: the carrier (both visits); Zohra, her niece and Hob (third
+  visit).
+- On the street: Fen and his mother; Zohra and the niece on the second visit only; the porter's son on the
+  step, wordless; the city folk.
 - Figures, as the cast thread told me on 4 Dec: Fen's mother, the porter, his son, Zohra, the niece and city
   folk are rigged. Hob has only a face, so he is not on the street.
 - If Zohra's stall is not on this street on the board, row 2 moves to any city person at a door: Rook asks,
-  gets "...", and the door shuts.
+  gets "...", and the door shuts. (The build used this: Zohra stands in the street.)
+
+## The porter on the street [D] (Ladi asked for his lines, 8:06 PM; Ladi has seen none of this)
+### Voice sheet [D] (he had none; he has never spoken)
+- The Fixer's porter. He pulled the cart in run 7. He walks only where the ground is lit, and at the dark's
+  edge he stops and waits without a word [run 7 as built and played].
+- About 45, a father; his son is about 17 [Cast, lf-city-porter and lf-city-porter-son; Scottish; not judged
+  by Ladi]. His son is one of run 8's two thieves [L card: "Two teens from two families"]. No name: he is
+  "the porter".
+- Few words. He talks about the thing in front of him: the wheel, the road, the hour. He gives credit the way
+  a working man does, once and grudging, about the work and never about the man.
+- To his son: a short order, no reason given, not harsh.
+- Careful like his street: he asks Rook nothing, and never mentions the light in his hand.
+- A light touch of his speech only ("Away in", "I'll say that for you"). No spelled-out accent.
+- Never: a speech; a word about the Fixer, the gate or the order; thanks said outright; a reason for sending
+  the boy in.
+
+### Where he stands
+At his own door on the street, with a step, between the Fixer's door and Fen's mother's door and past the
+point where the third visit's thought comes (6 tiles from the Fixer's door). Not at the cart: the cart is in
+the Fixer's yard behind the hub.
+
+### Second hub visit
+What the player sees: the shutters are closing down the row. The porter is at his door; his son sits on the
+step. As Rook comes near, the son's head is turned to Rook's fist (the build's glance; the scene does not
+depend on it). The porter sends him in, gives Rook one sentence about the job, goes in himself, and his door
+shuts like the rest. He is the one man who gives Rook a word, and he still shuts his door.
+- Porter, to his son, aloud: "Away in, son." The son goes in.
+- Porter, to Rook, aloud: "Wheel never touched a dark stone. I'll say that for you."
+- Rook: nothing. No line. The porter goes in and the door shuts.
+This is row 1's "A child on a step is called inside", now with who calls him and one line. For a player who
+goes on to run 8, it also shows them the boy's face beside his father's before he comes for the shard. Nothing
+depends on that.
+
+### Third hub visit
+What the player sees: no shutter has closed. The porter is in his open doorway. His son is on the step and
+nobody sends him in.
+- Porter, aloud: "Evening."
+- Rook, aloud: "Evening."
+That is all. The difference from the night before is the boy staying where he is.
+
+### The line steps for the porter (5 Dec, 8:07 to 8:11 PM)
+File: `workflow/porter-street-blind.md`. One cold bible check, one blind read; one round was enough.
+- To his son: "Away in, son." came first ("sounds like a real father"). "That's enough looking. In." was a
+  close second but says what the picture shows. "In you go, lad. It's near the bell." explains the curfew to
+  the boy. "Your mother's waiting on you." invents a wife.
+- To Rook: "Wheel never touched a dark stone. I'll say that for you." came first ("a working man's praise,
+  specific to the job, grudging"). Lost: "I'll not step where I can't see my boots. You'll have noticed."
+  (arch, and explains what the player watched him do all run); "You kept it lit. I've pulled that lane behind
+  men who didn't." (invents earlier men who failed); a three-sentence version (a speech from a man who said
+  nothing all night). Silence was the safe second choice.
+- Rook's answer on the second visit: nothing. "You pulled it. I only lit it." was called "a line written to
+  be quoted".
+- Third visit: "Evening." beat every line with more in it. "I'd forgotten the look of it." and "First night
+  in a long while I've walked home without stopping." sum up the theme and invent how long the lamps were
+  dark. "There's a stove in there and a chair nobody's using, if you're cold." thaws too fast and spends the
+  last hub night's kept place on the bench.
+- Dropped, my own favourite: the porter saying "The lad says the lamps were lit right up the line tonight. He
+  was out in it." and Rook answering "He was. I saw him." The father does not know his boy was out to rob the
+  man he is talking to. The blind reader called it "neat enough to feel arranged", it only works for a player
+  who knew the thief's face, and nothing ruled says Rook knew him. It also needs the thieves to have tried
+  and failed, which is the run's success state and not a scene.
+- Bible check caught: the cart is in the yard, not on the street (I had him at the cart); several lines
+  invented facts (a wife, earlier lamplighters, a long dark); my own "who is where" still had him in the hub;
+  and the blind file calls Rook "about forty" when the bible has him 28 [L, locked]. The age was only
+  background for the reader and is not in any line.
+
+### If Ladi keeps it
+New voice takes: the porter 3 (a new voice to cast), Rook 1. Ladi's go. The hub's lounge loses the porter on
+the second and third visits.
 
 ## Fen's mother: voice sheet [D] (she had none; her four lines are Ladi's)
 - Her lines so far [L]: "Fen!" / "You're bleeding..." / "Go inside and wash." / "I can't thank you all enough
@@ -84,7 +164,7 @@ Files: `workflow/city-walk-blind.md`, `workflow/city-walk-blind-2.md`. One cold 
   shows" rests on the Fixer's [A] line; nothing bars Fen from being seen again after the homecoming.
 
 ## Open
-- Ladi has seen none of these lines.
+- Ladi agreed the lines at 8:06 PM (see top). Not voiced; takes need Ladi's own go.
 - Whether Zohra, who has not met him, should be the one he asks. It adds to her lantern scene the next night
   (she has seen a father asking for his girl) without that scene needing it.
 - New voice takes if kept: Fen 1, Rook 1, the mother 1. Ladi's go.
