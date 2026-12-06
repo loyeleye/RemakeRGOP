@@ -16,7 +16,7 @@ export const FIELD_LOOK = {
   stone: ["#a39b8b", "#8d8678", "#b3ab99"],
   timber: ["#3b2f24", "#4a3a2a"],
   /** Ruins start this many tiles outside the board's edge and are scattered out to `far`; how many (and on a small screen). */
-  clear: 3.5, far: 85, count: 150, countLow: 70,
+  clear: 3.5, far: 85, count: 420, countLow: 160,
 };
 
 /** The field's ground and ruins round a board `w` by `h` tiles, added to `group`. */
