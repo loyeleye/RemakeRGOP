@@ -50,7 +50,17 @@ No stills (Ladi: "too many stills in sequence"), so no beat here depends on a gl
 | 3 | Fen's mother's door | his mother, alone in the doorway | The door open again. Fen is not there. | Mother: "He asked if you'd come by. I told him to sleep." Rook: nothing. | aloud. Plays once. |
 | 4 | The street's end | nobody | The same view. | none | no thought |
 
-## Follow-ups on the second visit [D] (asked for by Ladi, 11:01 PM; written 11:06 PM; Ladi has seen none)
+## Follow-ups on the second visit: RULED by Ladi, 11:16 PM
+Ladi (build thread, 11:16 PM): "I agree with teh story thread. Fen's 1 & 3 and mothers 1 & 2". So, all [A]:
+- Fen, 1: "Cold. Not hot. I'll do it again cold, then, that's three times."
+- Fen, repeats: "I'll do it cold, Mister."
+- His mother, 1: "That cut on your head needs washing."
+- His mother, repeats: "A minute, Fen. Then in."
+DROPPED [L]: Fen's second line, "You've still got the cut, Mister. It's stopped, though." (the overlap I
+flagged). Wired without the draft mark (build commit ef18b48). Agreed is not locked. The draft as sent is kept
+below as the record.
+
+## The draft as sent [D at the time] (asked for by Ladi, 11:01 PM; written 11:06 PM; Ladi has seen none)
 The build: talk on the street now starts when the player taps a person, lines go one at a time, each person
 holds a short list, taps walk down it and the last line repeats. Rook answers none of these.
 - Fen, 1: "Cold. Not hot. I'll do it again cold, then, that's three times."

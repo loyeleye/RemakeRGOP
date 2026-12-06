@@ -1602,3 +1602,10 @@ Lessons:
    worse each time.
 3. Fen is 13. Half my first candidates (the step rule) wrote him as about eight.
 4. My favourite lost again ("Nobody's shut our door, Mister. She said leave it."): it explained the picture.
+
+## 5 Dec 2026, 11:16 PM: Ladi ruled on the night 2 follow-ups [A]
+Ladi (build thread): "I agree with teh story thread. Fen's 1 & 3 and mothers 1 & 2". Kept [A]: Fen "Cold. Not
+hot. I'll do it again cold, then, that's three times." and, repeating, "I'll do it cold, Mister."; his mother
+"That cut on your head needs washing." and, repeating, "A minute, Fen. Then in." Dropped [L]: Fen's "You've
+still got the cut, Mister. It's stopped, though." Recorded 11:18 PM. The build has asked the gameplay thread for
+voices; I sent short acting notes [D].
