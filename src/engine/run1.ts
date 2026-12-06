@@ -93,10 +93,10 @@ export const RUN1 = {
     /**
      * Outrider's answer to that, asked for by Ladi (6 Dec: "He should make some acknowledgement of what Rook said. Like 'That's quite a long
      * way isn't it?' Then he goes straight to asking about the Brazier"; ), so no draft mark. Said lightly;
-     * he does not wait for an answer and goes straight on. No take yet. The wording became the story thread's "drop" line, chosen by Ladi the
-     * same day ("Let's use the drop line"), so that "a long way" is not heard twice with the cook's line.
+     * he does not wait for an answer and goes straight on. No take yet. Ladi's own wording, kept over the story
+     * thread's "drop" line after trying it the same day ("Actually keep long way").
      */
-    far: { text: "That's quite a drop, isn't it?", sec: 2.4 },
+    far: { text: "That's quite a long way, isn't it?", sec: 2.6 },
     /** The picture, B2: how long it holds and fades (s). */
     still: { hold: 2, fade: 0.7 },
     /** A beat after they stop, before he speaks; and after his last line, before the next piece (s). */
