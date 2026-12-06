@@ -117,6 +117,7 @@ export function dressCamp(group: THREE.Group, which: readonly { m: string; at: [
         const src = ms[p.m];
         if (!src) continue;
         const o = src.clone();
+        o.name = p.m;
         o.position.set(p.at[0], 0, p.at[1]);
         o.rotation.y = ((p.yaw ?? 0) * Math.PI) / 180;
         group.add(o);
