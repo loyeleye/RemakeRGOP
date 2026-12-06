@@ -1,10 +1,12 @@
 # Rook's 26 spoken lines for the Gemini remake: acting notes
 
-Story thread, 5 Dec 2026, 9:46 PM. FOR LADI'S YES BEFORE ANYTHING IS SENT TO GEMINI.
+Story thread, 5 Dec 2026, 9:46 PM. AGREED BY LADI, 9:59 PM (build thread): "okay go ahead with these lines".
+So the notes are [A]: my drafts that Ladi agreed to, and the go for the 26 Gemini renders is Ladi's own. Agreed
+is not locked; Ladi judges the takes by ear.
 Asked for by Ladi in the build thread, 9:44 PM: "Okay let's just voice them in Gemini" / "But make sure you
 get the direction from the story thread" / "And let me see the acting notes before we submit them to gemini".
 
-- Every note here is my draft [D]. They are for performance only and change no words.
+- Every note here was my draft and is now [A] (see above). They are for performance only and change no words.
 - The texts are copied from the gameplay thread's list and checked against
   `gameplay/voice/final/part2b/manifest.json` (the "Rook|" keys).
 - Each line has: strength, the scene, the direction.
@@ -41,7 +43,7 @@ dramatic takes. So the prompt should say what he is and leave out what he is not
 
 ## The whole prompt, as the gameplay thread will send it (their wrapper; my two changes marked)
 Status, 5 Dec, 9:55 PM: the gameplay thread has taken both of my changes below, and its sample file now shows
-lines 11 and 26 exactly as they would be sent. Still held for Ladi's yes.
+lines 11 and 26 exactly as they would be sent. Ladi's yes came at 9:59 PM.
 Sample for line 11: `gameplay/voice/final/part2-gemini/scripts/rook-remake-sample-prompt.txt`. Four parts:
 1. Profile: "Rook, a 28-year-old Black man from Atlanta, a working father." This is his run 2 to 4 profile
    with "a father who says little" changed to "a working father" (the gameplay thread's change; I agree:

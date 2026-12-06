@@ -1511,3 +1511,12 @@ Lessons:
    had rejected, "I'll take it." directed as tired habit (breaks "never passive" [L]), and "You paid her for
    Fen?" directed as not accusing when my own hub notes call it his charge against them.
 3. A line note must be pasteable into a prompt, so it must not name the fault it avoids.
+
+## 5 Dec 2026, 9:59 PM: Ladi's yes to the acting notes for Rook's 26 lines [A]
+Ladi (build thread, 9:59 PM): "okay go ahead with these lines". The build passed that message to the gameplay
+thread as the go for the Gemini renders. Before the yes, the gameplay thread showed me its whole prompt: his
+profile now reads "a working father" (was "a father who says little"), one style line goes in front of every
+direction, and it took my two changes (statements end on a level pitch so they do not turn into questions; a
+kinder style line for the three lines said to a child). I also rewrote 19 directions so they say only what he
+does, after seeing my own "no sob", "not mourning" pasted into a prompt.
+Lesson: read the note as the model will get it, inside the full prompt, before calling it done.
