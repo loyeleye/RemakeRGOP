@@ -247,3 +247,22 @@ tired habit, which breaks "never passive" [L]; "You paid her for Fen?" was direc
 hub beats call it "Rook's charge against them, which is the point of the line"; "uneasy" about Solenne's
 absence is a feeling no doc gives him; and three scene claims I could not support (that the Fixer fed him,
 that he picks up his staff, that the shadows come on every job).
+
+## If Ladi hears the first three as too deep (written 5 Dec, 10:01 PM; NOT in use unless Ladi says so)
+The gameplay thread measured the first three takes before anyone heard them: median pitch 134 Hz ("I'm
+ready."), 147 Hz (the gate question) and 130 Hz ("My daughter's nine..."), against 148 Hz for "I need that
+lantern..." and 185 Hz for his two raised lines in the yard. My read [mine]: the raised lines are not a fair
+match for talk across a counter; the lantern line is, and the gate question sits on it. "I'm ready." and the
+daughter line are about two semitones under it. Ladi's ear decides.
+Fallbacks, cheapest first:
+1. No new take: leave off his usual one-semitone drop on these lines, or lift them a little in the edit as
+   was done for Fen. The acting stays as it is.
+2. Line 11, new direction: "A father talking about his child. His voice sits a little higher than usual, the
+   way a voice does when a man is hoping. \"My daughter's nine.\" is simple and light, a thing he has said a
+   hundred times; the pitch lifts on \"nine\". Then the question comes out fast and rises all the way to the
+   end. The voice holds together throughout. He believes she is alive, so he is asking where she is, with
+   hope." (This drops "only just steady", which I suspect pulled the voice down.)
+3. Line 16, new direction: "Brisk and light, pitched a little up, the way a man says it when he is already
+   moving. He is done talking and wants to start."
+4. Style line, only if the other 23 also come back deep: change "at his ordinary speaking pitch" to "in a
+   light, clear speaking voice".
