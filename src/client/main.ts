@@ -4237,10 +4237,12 @@ function castOf(): Map<number, string> | undefined {
   // The arrival at the city: the Fixer and Fen's mother, once their figures are in.
   if (room.story.street) for (const p of room.players) if (p.name === "The porter" || p.name === "The porter's son" || p.name === "Zohra") m.set(p.id, cityCast(p.name === "Zohra" ? "zohra" : p.name === "The porter" ? "porter" : "porterson"));
   // The hub's last night (Ladi, 6 Dec: "Hob, Zohra, Porter and Carrier do not have their 3d models when you beat run 9 in the hub"): Zohra and the
-  // porter in their own figures. Hob and the carrier have none yet (asked of the cast thread): the carrier stands in the porter's, Hob in a figure the game has.
-  if (room.story.hub) for (const p of room.players) if (p.name === "Zohra" || p.name === "The porter" || p.name === "A carrier" || p.name === "Hob") m.set(p.id, p.name === "Hob" ? "crew-lamp" : cityCast(p.name === "Zohra" ? "zohra" : "porter"));
+  // porter in their own figures; the carrier is the Fixer's young man (Ladi's pick on the cast thread's card, 6 Dec). Hob has none yet (the cast thread is building his): a figure the game has.
+  if (room.story.hub) for (const p of room.players) if (p.name === "Zohra" || p.name === "The porter" || p.name === "A carrier" || p.name === "Hob") m.set(p.id, p.name === "Hob" ? "crew-lamp" : cityCast(p.name === "Zohra" ? "zohra" : p.name === "A carrier" ? "cityyoung" : "porter"));
   if (room.story.arrival || room.story.hub || room.story.street) for (const p of room.players) if (p.name === "The Fixer" || p.name === "Fen's mother") m.set(p.id, arrivalCast(p.name === "The Fixer" ? "fixer" : "fenmom"));
   // The wreck city: the porter, in a figure the game already has.
+  // The lantern scene on run 8's street: Zohra at her door and her niece behind her.
+  if (room.story.city?.run8?.scene) for (const p of room.players) if (p.name === "Zohra" || p.name === "Zohra's niece") m.set(p.id, cityCast(p.name === "Zohra" ? "zohra" : "niece"));
   if (room.story.city?.porter !== undefined) m.set(room.story.city.porter, cityCast("porter"));
   // The flashback's trial: Hesta at 16, in her trainee kit (her board name is her number, never her name).
   if (room.story.trial) m.set(me, "hesta16s");

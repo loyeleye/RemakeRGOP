@@ -167,6 +167,9 @@ export function replayRun8(rec: Run8Recording, each?: (r: Run8Room, at: number) 
   return replay(rec, RUN8, (seed) => new Run8Room({ every: () => () => {} }, seed), each);
 }
 
+/** The lantern scene's two (piece 8e): players of the room, so they stand in their own figures and her lines sit over her. */
+const ZOHRA_ID = 2, NIECE_ID = 3;
+
 export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
   readonly run = 8 as const;
   get R() {
@@ -231,7 +234,9 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
   }
 
   protected start(): { rook: typeof P8.start.rook; others: CityFigure[]; spots: typeof P8.wisps } {
-    return { rook: this.scene ? P8.end.rook : P8.start.rook, others: [], spots: P8.wisps };
+    // The lantern scene: Zohra at her door and her hooded niece behind her, in their own figures.
+    if (this.scene) return { rook: P8.end.rook, others: [{ id: ZOHRA_ID, name: "Zohra", at: P8.end.zohra }, { id: NIECE_ID, name: "Zohra's niece", at: P8.end.niece }], spots: P8.wisps };
+    return { rook: P8.start.rook, others: [], spots: P8.wisps };
   }
 
   protected begin() {
@@ -570,7 +575,7 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
       if (i === S.shutAfter) (shutAt = at + S.beat), (at = shutAt + S.shut);
       if (i === this.sceneSaid && n >= ticks(at)) {
         this.sceneSaid++;
-        this.say({ ...l, ...(l.who === "Rook" ? { player: ROOK_ID } : {}), ...(voiced(l.who, l.text) ? {} : { quiet: true as const }) });
+        this.say({ ...l, player: l.who === "Rook" ? ROOK_ID : ZOHRA_ID, ...(voiced(l.who, l.text) ? {} : { quiet: true as const }) });
       }
       at += Math.max(S.read.base + l.text.length * S.read.perChar, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) + 0.5);
     });
@@ -613,7 +618,7 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
       people: this.people.map((p) => ({ ...this.personView(p), ...(this.dbg.see && p.kind === "thief" ? { thief: true as const } : {}) })),
       ...(t ? { taken: { tick: t.at, by: t.by, thrown: { from: t.from, to: t.to, tick: t.at, ticks: Math.max(1, Math.round(R.knock.down)) } } } : {}),
       ...(this.prompting() ? { retry: { at: t!.prompt, text: RUN8_LINES.retry } } : {}),
-      ...(e ? { end: { at: e.at, ...(this.won === "all" ? { zohra: cityAt(P8.end.zohra) } : {}), ...(this.shut ? {} : { leak: true as const }) } } : {}),
+      ...(e ? { end: { at: e.at, ...(this.won === "all" && !this.scene ? { zohra: cityAt(P8.end.zohra) } : {}), ...(this.shut ? {} : { leak: true as const }) } } : {}),
       ...(this.scene ? { scene: true as const } : {}),
     };
   }

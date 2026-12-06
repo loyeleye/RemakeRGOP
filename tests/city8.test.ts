@@ -777,7 +777,9 @@ describe("Part 2's piece 8e: the shuttered lantern, on run 8's street", () => {
     expect(r.state.won).toBe("all");
     expect(r.state.lit).toBe(r.state.lamps.length);
     expect(r.state.game.players.find((p) => p.id === ROOK_ID)!.pos).toEqual(cityTile(P8.end.rook));
-    expect(city(sent).run8!.end!.zohra).toEqual(cityAt(P8.end.zohra));
+    const at = (name: string) => r.state.game.players.find((p) => p.name === name)!.pos;
+    expect(at("Zohra")).toEqual(cityTile(P8.end.zohra));
+    expect(at("Zohra's niece")).toEqual(cityTile(P8.end.niece));
     expect(city(sent).shard).toMatchObject({ shown: true });
     expect(r.state.shades.every((s) => s.gone)).toBe(true);
   });
