@@ -112,14 +112,15 @@ describe("Part 2, run 1, the dark run", () => {
     const g = r.state.game, me = g.players[0]!;
     expect([me.pos.x - c.x, me.pos.y - c.y]).toEqual(E.rook);
     expect(r.state.crew.map((w) => [w.x, w.y])).toEqual(E.crew.map((k) => k.to));
-    expect(said.filter((l) => l.who === "Outrider").map((l) => l.text)).toEqual(E.lines);
+    // The rope; then he asks what fell, Rook says he did, and Outrider goes straight on.
+    expect(said.map((l) => `${l.who}|${l.text}`)).toEqual([`Outrider|${E.lines[0]}`, `Outrider|${E.ask.text}`, `Rook|${E.fell.text}`, `Outrider|${E.lines[1]}`]);
     expect(said.filter((l) => l.who === "Outrider").every((l) => l.draft && l.player === 2)).toBe(true);
     expect(sawPanel).toBeGreaterThan(0);
     expect(netLook && rookLook).toBe(true);
     expect(views.at(-1).run1.end.untagged).toEqual([2, 3, 4, 5]);
     // The picture came between his two lines.
     const e = r.state.end!;
-    expect(e.said! < e.still! && e.still! <= e.turned!).toBe(true);
+    expect(e.said! < e.still! && e.still! <= e.turned! && e.turned! < e.fell! && e.fell! < e.grin!).toBe(true);
   });
 
   it("with end.scene 0 the lamps come as lights only, as before", () => {

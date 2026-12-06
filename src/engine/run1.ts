@@ -82,6 +82,14 @@ export const RUN1 = {
     /** Outrider's two lines, the story thread's draft (that somebody says the rope is new is Ladi's): said on the board, each held this long (s). */
     lines: ["That's new rope. That's not ours.", "You lit that? On your own? Come and eat, friend."],
     lineSec: [3, 3.6],
+    /**
+     * Between his two lines, after the picture (the story thread, 6 Dec, on Ladi's "I like the crew saying that they saw something fall and
+     * then Rook saying I fell"): Outrider drops his eyes from the net to Rook and asks, and Rook answers, his first words on the low grounds.
+     * Outrider's wording is the story thread's draft, not yet seen by Ladi; "I fell." is the bible's. Neither has a take, so each is held
+     * `sec` seconds; Outrider goes straight on after Rook's.
+     */
+    ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 4.6 },
+    fell: { text: "I fell.", sec: 1.8 },
     /** The picture, B2: how long it holds and fades (s). */
     still: { hold: 2, fade: 0.7 },
     /** A beat after they stop, before he speaks; and after his last line, before the next piece (s). */

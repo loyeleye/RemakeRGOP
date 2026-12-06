@@ -55,7 +55,7 @@ export class Run1Room {
   private closing = -1;
   private tries = 0;
   /** The end: the tick it filled, the tick the lamps set off, and done. */
-  private end: { at: number; lamps?: number; /** The scene: the tick they had all stopped, his first line, the picture, his second line. */ met?: number; said?: number; still?: number; turned?: number; done?: true } | null = null;
+  private end: { at: number; lamps?: number; /** The scene: the tick they had all stopped, his first line, the picture, his second line. */ met?: number; said?: number; still?: number; turned?: number; /** Rook's answer, and Outrider's last line. */ fell?: number; grin?: number; done?: true } | null = null;
   /** The scene's walkers (the crew with their lamps), Outrider first. */
   private crew: Walker[] = [];
   /** The picture up over the paused board: the room waits for the page, or `panelTicks` at most. */
@@ -345,8 +345,10 @@ export class Run1Room {
       if (e.met === undefined && (there || sec(e.lamps) >= E.mostSec)) e.met = g.tick;
       else if (e.met !== undefined && e.said === undefined && sec(e.met) >= E.beatSec) (e.said = g.tick), say(0);
       else if (e.said !== undefined && e.still === undefined && sec(e.said) >= E.lineSec[0]!) (e.still = g.tick), (this.panels = { id: "run1-b2", n: ++this.panelsN, ticks: 0 });
-      else if (e.still !== undefined && e.turned === undefined) (e.turned = g.tick), say(1);
-      else if (e.turned !== undefined && sec(e.turned) >= E.lineSec[1]! + E.holdSec) {
+      else if (e.still !== undefined && e.turned === undefined) (e.turned = g.tick), this.lines.push({ who: out.who.name, text: E.ask.text, player: out.who.id, draft: true });
+      else if (e.turned !== undefined && e.fell === undefined && sec(e.turned) >= E.ask.sec) (e.fell = g.tick), this.lines.push({ who: "Rook", text: E.fell.text, player: ROOK_ID, draft: true });
+      else if (e.fell !== undefined && e.grin === undefined && sec(e.fell) >= E.fell.sec) (e.grin = g.tick), say(1);
+      else if (e.grin !== undefined && sec(e.grin) >= E.lineSec[1]! + E.holdSec) {
         e.done = true;
         this.endClock();
       }
