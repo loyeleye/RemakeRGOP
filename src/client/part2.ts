@@ -248,7 +248,7 @@ export const HELD2: Record<string, Held> = {
       { slot: "part2-yard-30-v3", hold: 0.5, lines: [{ who: ["Rook"], text: A.who }] },
       { slot: "part2-yard-31-v1", hold: 0.5, lines: [{ who: ["Solenne"], text: A.deciding }] },
       { slot: "part2-yard-32-v1", hold: 1, lines: [{ who: ["Rook"], text: A.lantern }] },
-      { slot: "part2-yard-33-v4", hold: 1, lines: [{ who: ["Solenne"], text: A.held }] },
+      { slot: "part2-yard-33-v7", hold: 1, lines: [{ who: ["Solenne"], text: A.held }] },
       { slot: "part2-yard-34-v1", hold: 2.5, far: true },
       { slot: "part2-yard-35-v1", hold: 1, lines: [{ who: ["Solenne"], text: A.move }] },
       // The fist: no line (Ladi), in silence: the air cuts here.
