@@ -57,7 +57,8 @@ export class ArrivalRoom {
         }
         if (msg.t === "ping") return send({ t: "pong", at: Number(msg.at) || 0 });
         if (msg.t === "hello") return (this.send = send), send({ t: "welcome", you: ROOK_ID, token: "" }), this.begin();
-        if (msg.t === "panels" && this.panels && msg.done === this.panels.n) (this.panels = null), this.broadcast();
+        // The still is over: the scene goes on at once, not at the next beat (so the three are walking as the city's picture lifts).
+        if (msg.t === "panels" && this.panels && msg.done === this.panels.n) (this.panels = null), this.onTick();
       },
       close: () => {
         this.send = null;
@@ -105,6 +106,15 @@ export class ArrivalRoom {
       if (++this.panels.ticks <= Math.ceil((panelTicks(this.panels.id) * TICK_MS) / this.beatMs)) return;
       this.panels = null;
     }
+    // Already walking when the first picture lifts (Ladi, 5 Dec: "It should show them as already walking"): the three are sent up the
+    // street to her door, Solenne first, before this beat's step, so their first stride is in it.
+    if (this.step === "wide") {
+      this.walk(SOLENNE_ID, this.free(A.stops.solenne, SOLENNE_ID));
+      this.walk(FEN_ID, this.free(A.stops.fen, FEN_ID));
+      this.walk(ROOK_ID, this.free(A.stops.rook, ROOK_ID));
+      this.step = "in";
+      this.at = g.tick;
+    }
     g.step();
     const since = g.tick - this.at, T = (sec: number) => Math.max(1, Math.round((sec * 1000) / this.beatMs));
     const next = (s: Step) => ((this.step = s), (this.at = g.tick));
@@ -132,13 +142,6 @@ export class ArrivalRoom {
       return this.broadcast();
     }
     switch (this.step) {
-      case "wide":
-        // The three walk up the street to her door, Solenne first.
-        this.walk(SOLENNE_ID, this.free(A.stops.solenne, SOLENNE_ID));
-        this.walk(FEN_ID, this.free(A.stops.fen, FEN_ID));
-        this.walk(ROOK_ID, this.free(A.stops.rook, ROOK_ID));
-        next("in");
-        break;
       case "in":
         if ([SOLENNE_ID, FEN_ID, ROOK_ID].every((id) => this.player(id).action.kind !== "walk") || since >= A.most) say(L.greet, FIXER_ID, "greet");
         break;
