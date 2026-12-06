@@ -136,6 +136,11 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(r.storyView().street!.people.map((q) => q.id)).toContain(fen.id);
     expect(r.storyView().street!.people.map((q) => q.id)).toContain(P[0]!.id);
     // A later tap says the next of his later exchanges, and the last one again after that.
+    const kept = STREET_AGAIN[2].Fen!;
+    // The story thread's follow-ups are drafts until Ladi agrees them, and Rook answers none.
+    for (const list of Object.values(STREET_AGAIN[2])) for (const l of list.flat()) (expect(l.draft).toBe(true), expect(l.who).not.toBe("Rook"));
+    expect(kept.map((x) => x[0]!.text)).toEqual(["Cold. Not hot. I'll do it again cold, then, that's three times.", "You've still got the cut, Mister. It's stopped, though.", "I'll do it cold, Mister."]);
+    expect(STREET_AGAIN[2]["Fen's mother"]!.map((x) => x[0]!.text)).toEqual(["That cut on your head needs washing.", "A minute, Fen. Then in."]);
     STREET_AGAIN[2].Fen = [[{ who: "Fen", text: "one" }], [{ who: "Fen's mother", text: "two" }]];
     try {
       for (const want of [["Fen", "one", fen.id], ["Fen's mother", "two", P[0]!.id], ["Fen's mother", "two", P[0]!.id]] as const) {
@@ -150,7 +155,7 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
         for (let i = 0; i < 12; i++) r.onTick();
       }
     } finally {
-      delete STREET_AGAIN[2].Fen;
+      STREET_AGAIN[2].Fen = kept;
     }
     // Once only.
     said.length = 0;

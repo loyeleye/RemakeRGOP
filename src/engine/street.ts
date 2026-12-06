@@ -80,7 +80,22 @@ export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
  * after the initial one"): by visit and name, a list of small exchanges; each tap says the next, and the last one repeats.
  * The lines are the story thread's to write: empty until they are in, and a tap then says nothing more.
  */
-export const STREET_AGAIN: Record<StreetVisit, Record<string, Line[][]>> = { 2: {}, 3: {} };
+export const STREET_AGAIN: Record<StreetVisit, Record<string, Line[][]>> = {
+  // The story thread's drafts (6 Dec UTC, docs/lanternfall/part2-city-walk.md, "Follow-ups on the second visit"): not yet seen by Ladi, so
+  // each carries the draft mark, and none is voiced. Rook answers none of them. Her second is said to Fen.
+  2: {
+    Fen: [
+      [{ who: "Fen", text: "Cold. Not hot. I'll do it again cold, then, that's three times.", draft: true }],
+      [{ who: "Fen", text: "You've still got the cut, Mister. It's stopped, though.", draft: true }],
+      [{ who: "Fen", text: "I'll do it cold, Mister.", draft: true }],
+    ],
+    "Fen's mother": [
+      [{ who: "Fen's mother", text: "That cut on your head needs washing.", draft: true }],
+      [{ who: "Fen's mother", text: "A minute, Fen. Then in.", draft: true }],
+    ],
+  },
+  3: {},
+};
 
 /** Rook's thought as he walks the row (unvoiced), by visit: the story thread's, agreed by Ladi with the rest. */
 export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "Rook", text: "Not one shutter moved.", thought: true } };
