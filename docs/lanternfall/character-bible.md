@@ -254,6 +254,11 @@ wins, then the story bible, and this file gets fixed.
   powerless [L]; the first small gap is in Part 3. Never uses people unless necessary [L]. Nothing makes her the
   Sun itself or hands her a destiny [L]. Nothing on screen says sunlight stops ageing before the second flashback
   [L].
+- Her three nights away in Arc 1 Part 2 [A, 6 Dec, 12:40 AM; Ladi chose it on a card: "At the order's wall, her
+  old debt"]: she spent the nights at the order's wall finding a way in for the one she left. Nobody says so
+  in Part 2 and the Fixer does not know. Part 3 shows it: she already knows the gate, and Rook works it out;
+  she does not explain. Still [D] underneath: that she could not pass the wards until a man with no glow fell;
+  that she heard of the price on Rook at the wall before the Fixer says it.
 - Later: Part 3 sells Rook and comes back for her light. Arc 2 her way works at a cost Rook can't bear. Arc 3
   beats Hesta. Arc 4 takes her light back from the Fixer's lantern and goes to the Sun Eater, once, knowingly.
 - Open: the Madoka concern about her ending [L].

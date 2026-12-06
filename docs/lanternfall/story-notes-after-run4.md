@@ -1754,3 +1754,13 @@ map on those nights; "How much?" must stay a real question (she never lies); why
 Arc 2 Part 2 clears her of the camp, players will ask where she was.
 Other choices on the card: a paid job outside the walls; leave it unanswered on purpose.
 
+## 6 Dec 2026, 12:41 AM: Solenne's three nights away [A]
+Ladi chose on the card, 12:40 AM: "At the order's wall, her old debt". The card's words for it, which are what
+Ladi agreed to: "She spent the nights finding a way in for the one she left; Part 3 shows she already knows the
+gate, and Rook works it out." In the bible under Solenne. Nothing in Part 2 changes.
+To carry into Part 3 [mine]: show it by what she knows (the gate's hours, who stands where), one line from Rook
+when he sees it, no answer from her. To settle before then: my optional far-off cloaked figure in runs 8 and 9
+[D] against "the shard never dims while she is on the map" (if she is seen on the wall road, the shard should
+not be dimming in that run; simplest is to drop the figure or keep it to one sighting past the map's edge);
+whether she had already heard of the price at the wall, which changes how "How much?" is acted [not ruled].
+
