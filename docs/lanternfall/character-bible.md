@@ -402,6 +402,10 @@ Not socially savvy [L, 6 Dec, 2:24 PM: "It also reads as not socially savvy. Whi
 Outriders personality."]: he remarks on a large thing lightly and moves on to what interests him. Real line
 [L, 6 Dec, 2:32 PM: "Actually keep long way"]: "That's quite a long way, isn't it?" (to Rook's "I fell."). The
 "drop" wording was tried for one minute at 2:31 PM and withdrawn by Ladi; do not bring it back.
+He must pass as possibly decent at first [L, 6 Dec, 2:33 PM]: "Drop is too revealing of Outriders character. He
+has to somewhat fool Rook and the audience that he might be a decent guy". So in his early scenes (the net, the
+first camp) nothing he says shows that he has seen people land, prices a person, or enjoys another's loss; the
+tin ear reads as clumsy kindness.
 The limit [A, 6 Dec, 2:27 PM: "I agree with your add about Outrider"]: a tin ear for feelings, sharp about
 worth. Restated by me after that [D]: sharp about what a thing is worth, blind to what it costs (the crew are
 "idiots" [L] about danger, never about value).

@@ -1878,3 +1878,12 @@ Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / 
 of the cloud. I said a crate. Was I wrong?" [D] / "I fell." [A] / "That's quite a long way, isn't it?" [L] /
 "You lit that? On your own? Come and eat, friend."
 
+## 6 Dec 2026, 2:34 PM: why "drop" was wrong [L]
+Ladi, 2:33 PM: "Drop is too revealing of Outriders character. He has to somewhat fool Rook and the audience that
+he might be a decent guy". In the bible under Outrider. Test for every early Outrider line from now on: could a
+decent man have said it? My "drop" failed that, and I had offered it for a tidy reason (the Fixer's word, no
+repeat) without asking what it told the player about him. Lesson: a neat fix to a small fault can cost a
+bigger thing; ask what the new words reveal.
+Told Ladi, once: by the same test "I said a crate." is the line of mine to listen to again; the plain version
+is "We watched something fall out of the cloud. Was that you?" Not ruled.
+
