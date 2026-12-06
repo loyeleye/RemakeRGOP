@@ -1426,3 +1426,17 @@ bell" (then "Lights at the brazier: n of 10") and the beam hint are wired with t
 putting the Fixer's line to Ladi. The loss label "The bell. 6 of 10 lights." (gameplay's) I left as it is: a
 plain result label, not narration. No further line for the bell; if it still does not read as a clock, try
 picture and sound first.
+
+## 5 Dec 2026, 7:52 PM: let Rook leave the hub and walk part of the city? [Ladi's question; my view, not ruled]
+Ladi (build thread, cc gameplay and story): "Do you think it'd be a good idea to let Rook leave the hub and
+wander around part of the city to see people like Fen and the city folk?" Build's take: small and optional,
+one street between the Fixer's door and Fen's mother's door, three or four folk with a line each, from the
+second visit.
+My answer in the build thread, 7:54 PM [mine]: yes, small and optional. Reasons: the last hub visit's "somewhere
+a man could stay" needs the city liked; the hook ("They are saying at the wall...") needs him seen; it makes
+him active between jobs. Conditions: existing faces only (no token characters; Fen and his mother, Zohra and
+her niece, Hob, the porter); the street warms over the nights as the hub does (people "won't ask your
+business" at first); Fen once only, as the goodbye the arrival never gave (Arc 2 returns to his street); Rook
+has a reason to be out (asks once about a girl of nine, gets nothing; can walk to a view of the wall and
+lift); no new lore; skippable, since Part 2 is already long. Lines to be drafted through the line steps only
+after Ladi agrees the shape. This would also be the home for the parked "search for Lumi" idea.
