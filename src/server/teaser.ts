@@ -119,7 +119,9 @@ export class TeaserRoom {
   private looks() {
     const fire = this.tile(TEASER.fire), c = this.game.board.center, lamp = CAMP_AT(this.order[0]!);
     const away = { x: c.x + lamp[0], y: c.y + lamp[1] };
-    return TEASER.people.map((p) => ({ id: ID[p.key]!, ...((p.key === "lamp" && this.handSaid) || this.out >= this.order.length ? away : { x: fire.x, y: fire.y }) }));
+    // The others turn as the lamps run out, a lamp apart; Outrider last of the five, with the last lamp (the story thread, 6 Dec).
+    const n = this.order.length, turned = (p: { key: string }, i: number) => (p.key === "lamp" ? this.handSaid : p.key === "outrider" ? this.out >= n : this.out >= Math.min(n - 1, TEASER.lamps.lineAt + 1 + i));
+    return TEASER.people.map((p, i) => ({ id: ID[p.key]!, ...(turned(p, i) ? away : { x: fire.x, y: fire.y }) }));
   }
 
   private broadcast() {
@@ -145,7 +147,7 @@ export class TeaserRoom {
         taps: [],
         shades: CAMP.shades.map(([x, y]) => ({ x: c.x + x, y: c.y + y, near: false })),
         looks: this.looks(),
-        teaser: { out: this.order.slice(0, this.out), ...(this.fireOut ? { fire: true as const } : {}), ...(this.black ? { black: true as const } : {}), ...(this.still ? { still: true as const } : {}) },
+        teaser: { out: this.order.slice(0, this.out), ...(this.fireOut ? { fire: true as const } : {}), ...(this.black ? { black: true as const } : {}), ...(this.still ? { still: true as const } : {}), ...(this.handSaid ? { held: true as const } : {}) },
       },
     };
   }

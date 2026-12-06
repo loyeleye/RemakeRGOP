@@ -386,7 +386,7 @@ export interface StoryView {
      */
     day?: { dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } };
     /** Part 2's teaser after the end (server/teaser.ts): which of the camp's lights are out (CAMP_LIGHTS' places), whether the fire is, and whether the picture has gone black. */
-    teaser?: { out: number[]; fire?: true; black?: true; /** The last picture is up, over the black. */ still?: true } };
+    teaser?: { out: number[]; fire?: true; black?: true; /** The last picture is up, over the black. */ still?: true; /** Outrider has stopped tossing the lantern and holds it. */ held?: true } };
   pond?: { lantern: { x: number; y: number }; leaving?: boolean; walk?: number; light?: "afternoon" | "morning" | "sunset" | "night" | "dusk"; looks?: { id: number; x: number; y: number }[]; kitchen?: number;
     /** Part 1's chain: the walk's last tap was made, and the page goes on. */
     done?: boolean;

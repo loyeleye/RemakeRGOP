@@ -396,12 +396,14 @@ export function arrivalCast(name: "fixer" | "fenmom") {
   if (!arrivalCastAsked) (arrivalCastAsked = true), loadFigure("fixer"), loadFigure("fenmom");
   return models[name] ? name : name === "fixer" ? "crew-gate" : "crew-lamp";
 }
+/** Lumi's lantern in Outrider's hand in the teaser: its height (of his), and his toss of it (seconds in the air and in the hand, how high in world units, how far it tips). The toss is the build's. */
+export const TOSS = { size: 0.13, lit: 0.6, air: 0.75, rest: 0.55, height: 0.55, tip: 0.5 };
 /** Zohra's shut lantern on Rook's left hip (the cast thread's numbers, production/props/README.md, 6 Dec): where its ring hangs, and its height, in his body's units. */
 export const HIP_LANTERN = { at: [0.11, 0.47, 0.02] as const, size: 0.12 };
 /** The city's own people (the cast thread's porter-rigged, porterson-rigged and zohra-rigged, 1 Dec; Ladi, 5 Dec: "Zohra and the Porter's son are missing 3d models"): asked for when the street or a city run opens; until they are in, a crew figure stands. */
 let cityCastAsked = false;
 export function cityCast(name: "porter" | "porterson" | "zohra" | "niece" | "cityyoung" | "hob") {
-  if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra"), loadFigure("niece"), loadFigure("cityyoung"), loadFigure("hob"), loadFigure("lantern-shut");
+  if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra"), loadFigure("niece"), loadFigure("cityyoung"), loadFigure("hob"), loadFigure("lantern-shut"), loadFigure("lantern-lumi");
   return models[name] ? name : name === "porter" ? "crew-gate" : name === "zohra" ? "crew-cook" : "crew-lamp";
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
@@ -3622,6 +3624,43 @@ export class World {
     L.distance = c.pool + S.beyond;
     L.color.set(S.color);
   }
+  /**
+   * The teaser after Part 2's end: Lumi's lantern in Outrider's right hand (the cast thread's prop and numbers, 6 Dec: 0.13 of his
+   * height, hung from his fist by its hook). He tosses it and catches it, over and over, until the view says he holds it; then it
+   * hangs still. It is placed in the world at his hand each frame, upright.
+   */
+  private tossed: THREE.Object3D | null = null;
+  private stepToss(body: THREE.Object3D, st: DrawState, time: number) {
+    const t = st.camp?.teaser, T = TOSS;
+    if (!t || t.black) return void (this.tossed && (this.scene.remove(this.tossed), (this.tossed = null)));
+    if (!this.tossed) {
+      const m = models["lantern-lumi"];
+      if (!m) return;
+      this.tossed = m.clone();
+      this.tossed.scale.multiplyScalar(T.size * 1.8 * (CAST_SCALE.outrider ?? 1));
+      // Lit flat, as the cast is, so its brass reads by the fire.
+      this.tossed.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const c = (mesh.material as THREE.MeshStandardMaterial).clone();
+        if (c.map) (c.emissiveMap = c.map), (c.emissive = new THREE.Color("#ffffff")), (c.emissiveIntensity = T.lit);
+        mesh.material = c;
+      });
+      this.scene.add(this.tossed);
+    }
+    const u = body.userData as { hand?: THREE.Object3D | null };
+    if (u.hand === undefined) u.hand = body.getObjectByName("prop_R") ?? body.getObjectByName("hand_R") ?? null;
+    const at = u.hand ? u.hand.getWorldPosition(new THREE.Vector3()) : body.getWorldPosition(new THREE.Vector3()).setY(1);
+    // A toss: up and back to the hand over `air` seconds, a rest in the hand of `rest`; once he holds it, the toss in the air is finished and no more begin.
+    const ph = (time % (T.air + T.rest)) / T.air, up = ph < 1 && (!t.held || this.tossUp) ? Math.sin(Math.PI * ph) : 0;
+    this.tossUp = up > 0.02;
+    const h = this.tossed.scale.y;
+    // The model stands on y = 0 with its hook at its top: hung by the hook, its top is at the hand.
+    this.tossed.position.set(at.x, at.y - h + up * T.height, at.z);
+    this.tossed.rotation.set(0, 0, up * T.tip);
+  }
+  private tossUp = false;
+
   /** The shard's light in his fist (the wayside fires). */
   private fistGlow: THREE.Sprite | null = null;
   /**
@@ -5185,6 +5224,7 @@ export class World {
         rig.root.position.set(wx, 0, wz);
         this.stepSnack(rig, anim.at("snack"));
         if (rig.cast === "rook" && rig.body) this.stepFist(rig.body, st);
+        if (rig.cast === "outrider" && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);
       } else rig.root.position.set(wx, moving ? Math.abs(Math.sin(time * 9)) * 0.06 : Math.sin(time * 1.6 + p.id) * 0.03, wz);
       if (this.perch && p.x === this.perch.x && p.y === this.perch.y) rig.root.position.y += this.perch.h;
       // Run 10's last ticks: he goes over the rail.
