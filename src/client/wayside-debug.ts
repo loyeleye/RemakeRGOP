@@ -268,17 +268,60 @@ registerDebugRun({
   lose: "His warmth is gone: every lamp goes dark, and the road starts again from the camp gate.",
 });
 
-/** The run's recording (server/recorder.ts) as a JSON file. */
+declare const __BUILD__: string | undefined;
+
+/** A recording cut for the preview's own store: its head document and its JSON in parts (a document holds 256 KiB at most, and a part's quotes are escaped again inside it, so a part is 100,000 characters). */
+export function recordingDocs(rec: { run: number | string; steps: number; events: unknown[]; frames?: unknown[] }, at: string, build: string, part = 100_000, most = 20) {
+  let json = JSON.stringify(rec), frames = true;
+  // Too long with its frames: without them (a replay needs only the seeds, dials and events).
+  if (json.length > part * most) (json = JSON.stringify({ ...rec, frames: [] })), (frames = false);
+  const parts: string[] = [];
+  for (let i = 0; i < json.length; i += part) parts.push(json.slice(i, i + part));
+  return { head: { run: rec.run, build, at, steps: rec.steps, events: rec.events.length, frames, chars: json.length, parts: parts.length }, parts };
+}
+
+/**
+ * Into the preview's own store, where the page is an Artifact with its `db` (a download is refused there): the collection
+ * "recordings", a head document per save, and its JSON under `recordings/<id>/parts/<000...>` as `{ n, json }`, to be joined in order.
+ * Resolves to the document's id, or null where there is no store or it refused.
+ */
+async function storeRecording(rec: NonNullable<DebugRoom["rec"]>): Promise<string | null> {
+  try {
+    const claude = (window as unknown as { claude?: { use?: (name: string) => Promise<unknown> } }).claude;
+    const db = claude?.use ? ((await claude.use("db")) as { collection(path: string): { doc(id?: string): { id: string; set(data: Record<string, unknown>): Promise<void>; collection(path: string): { doc(id: string): { set(data: Record<string, unknown>): Promise<void> } } } } } | null) : null;
+    if (!db) return null;
+    const at = new Date().toISOString(), d = recordingDocs(rec, at, typeof __BUILD__ === "string" ? __BUILD__ : "dev");
+    const ref = db.collection("recordings").doc(`run${rec.run}-${at.replace(/[:.]/g, "-")}`);
+    // The parts first, the head last: a head that is there has all its parts.
+    for (let n = 0; n < d.parts.length; n++) await ref.collection("parts").doc(String(n).padStart(3, "0")).set({ n, json: d.parts[n]! });
+    await ref.set(d.head);
+    return ref.id;
+  } catch {
+    return null;
+  }
+}
+
+/** The run's recording (server/recorder.ts): kept in the preview's store where there is one, and as a JSON file where the browser lets it download. Resolves to the store's id for it, or null. */
 let saved = 0;
-export function saveRecording(r: DebugRoom) {
-  if (!r.rec) return;
-  const blob = new Blob([JSON.stringify(r.rec)], { type: "application/json" }), a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `run${r.run}-recording-${new Date().toISOString().replace(/[:.]/g, "-")}${saved++ ? `-${saved}` : ""}.json`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+export function saveRecording(r: DebugRoom): Promise<string | null> {
+  if (!r.rec) return Promise.resolve(null);
+  const kept = storeRecording(r.rec);
+  const blob = new Blob([JSON.stringify(r.rec)], { type: "application/json" });
+  const filename = `run${r.run}-recording-${new Date().toISOString().replace(/[:.]/g, "-")}${saved++ ? `-${saved}` : ""}.json`;
+  const link = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  // As an Artifact the page saves a file through the viewer's own prompt; anywhere else, a plain download.
+  const claude = (window as unknown as { claude?: { use?: (name: string) => Promise<unknown> } }).claude;
+  if (claude?.use) void claude.use("downloads").then((d) => (d ? (d as { save(o: { filename: string; data: Blob }): Promise<unknown> }).save({ filename, data: blob }).catch(() => {}) : link()), link);
+  else link();
+  return kept;
 }
 
 export function initWaysideDebug(current: () => DebugRoom | null) {
@@ -381,8 +424,9 @@ export function initWaysideDebug(current: () => DebugRoom | null) {
     acts.push(act("Save recording", () => {
       const r = current();
       if (!r?.rec) return say("No recording: this run started before recording was on.");
-      saveRecording(r);
-      say(`Saved: ${r.rec.steps} ticks, ${r.rec.events.length} commands, from the start of the run.`);
+      const n = `${r.rec.steps} ticks, ${r.rec.events.length} commands, from the start of the run`;
+      say(`Saving: ${n}.`);
+      void saveRecording(r).then((id) => say(id ? `Saved in the preview as ${id}: ${n}.` : `Saved as a file, if your browser allowed the download: ${n}.`));
     }));
     box.append(
       el("div", { class: "wd-head" }, el("b", {}, `${now().title} debug`), close),

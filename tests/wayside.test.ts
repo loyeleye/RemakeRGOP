@@ -825,3 +825,17 @@ describe("the camps on the map after runs 5 and 6", () => {
     expect(names.filter((n) => n)).toEqual(["fen", "fen+her"]);
   });
 });
+
+describe("a recording kept in the preview's store", () => {
+  it("is cut into parts that join back to the same JSON; one too long goes without its frames", async () => {
+    const { recordingDocs } = await import("../src/client/wayside-debug.js");
+    const rec = { v: 1, run: 6, steps: 3, events: [{ at: 0, msg: { t: "hello" } }], frames: Array.from({ length: 50 }, (_, at) => ({ at, rook: [1, 2] })) };
+    const d = recordingDocs(rec, "2026-12-06T03:00:00.000Z", "abc1234", 100, 20);
+    expect(d.head).toMatchObject({ run: 6, build: "abc1234", steps: 3, events: 1, frames: true, parts: d.parts.length });
+    expect(d.parts.every((q) => q.length <= 100)).toBe(true);
+    expect(JSON.parse(d.parts.join(""))).toEqual(rec);
+    const short = recordingDocs(rec, "x", "y", 100, 3);
+    expect(short.head.frames).toBe(false);
+    expect(JSON.parse(short.parts.join(""))).toEqual({ ...rec, frames: [] });
+  });
+});
