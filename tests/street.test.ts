@@ -141,7 +141,7 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     for (const list of Object.values(STREET_AGAIN[2])) for (const l of list.flat()) expect(l.draft).toBeUndefined();
     expect(kept.map((x) => x.map((l) => `${l.who}: ${l.text}`))).toEqual([
       ["Fen: Cold. Not hot. I'll do it again cold, then, that's three times."],
-      ["Fen: I'll do it cold, Mister!"],
+      ["Fen: I'll do it cold, Mister."],
       ["Fen: I'll do it cold then set it to hot like you said... or was it the other way?", "Rook: Cold, Fen."],
       ["Fen: I'll do it hot then set it to cold like you said... or was it the other way?", "Rook: Cold, Fen."],
     ]);

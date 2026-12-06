@@ -89,7 +89,7 @@ export const STREET_AGAIN: Record<StreetVisit, Record<string, Line[][]>> = {
   2: {
     Fen: [
       [D("Fen", "Cold. Not hot. I'll do it again cold, then, that's three times.")],
-      [D("Fen", "I'll do it cold, Mister!")],
+      [D("Fen", "I'll do it cold, Mister.")],
       [D("Fen", "I'll do it cold then set it to hot like you said... or was it the other way?"), D("Rook", "Cold, Fen.")],
       [D("Fen", "I'll do it hot then set it to cold like you said... or was it the other way?"), D("Rook", "Cold, Fen.")],
     ],

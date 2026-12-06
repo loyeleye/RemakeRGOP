@@ -733,7 +733,6 @@ export const VOICE_LINES: Record<string, string> = {
   "Fen's mother|He asked if you'd come by. I told him to sleep.": "voice/p2/street/fens-mother-he-asked-if.mp3",
   "Fen|Cold. Not hot. I'll do it again cold, then, that's three times.": "voice/p2/street/fen-cold-not-hot.mp3",
   "Fen|I'll do it cold, Mister.": "voice/p2/street/fen-ill-do-it-cold.mp3",
-  "Fen|I'll do it cold, Mister!": "voice/p2/street/fen-ill-do-it-cold-mister.mp3",
   "Fen|I'll do it cold then set it to hot like you said... or was it the other way?": "voice/p2/street/fen-cold-then-hot-other-way.mp3",
   "Fen|I'll do it hot then set it to cold like you said... or was it the other way?": "voice/p2/street/fen-hot-then-cold-other-way.mp3",
   "Rook|Cold, Fen.": "voice/p2/street/rook-cold-fen.mp3",
