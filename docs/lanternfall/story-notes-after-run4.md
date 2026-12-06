@@ -1735,3 +1735,22 @@ carries rule; I read the pick-up as the "retrieves" in Ladi's own sentence, so t
 told to Ladi]. Lesson: I narrowed Ladi's 28 Nov picture ("a glove pick it up") to protect a rule Ladi wrote
 for a different moment, and did not ask. When my draft is smaller than Ladi's own words, say so and ask.
 
+## 6 Dec 2026, 12:39 AM: where Solenne was for the three days [OPEN, asked on a card]
+Ladi, 12:37 AM, on the pick-up: "My concern if nobody picks up the lantern is that they will think the lantern
+might be lost again rather than taken."
+Ladi, 12:38 AM: "We should probably answer where Solenne went those 3 days since the player might want to know
+later".
+What exists: the Fixer, third visit [A]: "I don't know where she is, I'm afraid. She doesn't tell me where she
+goes..."; Ladi, 4 Dec: "I'd give her something else to do - whether it's at the hub or elsewhere"; my optional
+far-off cloaked figure "on the wall road, then on the far bank" in runs 8 and 9 [D]. Nothing says where.
+My suggestion [D, sent to Ladi, not ruled]: she was at the order's wall on her old business. It rests on
+"the order owes her for the one she left" [A, 28 Nov] and on my own draft of 28 Nov that she "could not pass
+its glow-sensing wards quietly until a man with no glow fell" [D, never ruled, so this suggestion stands on a
+draft]. Chain: three nights working out the way in; she hears at the wall what the order will pay; she comes
+back; "How much?"; Part 3 she sells him and holds up the stolen order ["holds up" L]. Shown in Part 3, not
+said: she already knows the gate and Rook works it out (she never explains herself [L]).
+Things to check if Ladi picks it: the shard dims "because Solenne is away from it" [L], so she must be off the
+map on those nights; "How much?" must stay a real question (she never lies); why this matters more now: once
+Arc 2 Part 2 clears her of the camp, players will ask where she was.
+Other choices on the card: a paid job outside the walls; leave it unanswered on purpose.
+
