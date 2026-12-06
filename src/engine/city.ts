@@ -337,8 +337,8 @@ export const RUN7 = {
   out: 0,
   /**
    * `fill`: 8 seconds uncovered and 10 to fill from nothing are Ladi's (5 Dec, 6:15 PM: "You could get halfway through on 36 seconds. Make
-   * it 8 seconds uncovered, 10 seconds to fully recover."), as ticks of 0.6 s; `least`, `small` and `thought` are this build's guesses. The
-   * stand-in bot cannot reach the gate inside the glass at these (it could at 25 and 8 ticks, barely): not yet played by a person.
+   * it 8 seconds uncovered, 10 seconds to fully recover."), as ticks of 0.6 s; `least`, `small` and `thought` are this build's guesses. With
+   * pulls no longer needing the shard, the stand-in bot reaches the gate at about tick 158 of 220 on most seeds, down to one warmth: not yet played by a person.
    */
   shard: { pool: 4, reach: 6, open: 1, fill: { full: 13, back: 17, least: 0.25, small: 0.5, thought: 0.5 } },
   warmth: 3,

@@ -13,14 +13,14 @@ const P = CITY_PLACE, P7 = P.run7;
 const board = () => shrineById(CITY.shrine).board;
 const walk = (xy: XY, b = board()) => b.passable(cityTile(xy), Mover.Walker);
 
-/** The stand-in bot's whole-run tests play with a shard that runs down slowly (the bot cannot win at Ladi's 8 and 10 seconds): they test the run's end, the nightshades' places and the recording, not the tuning. */
+/** These tests play with a shard that does not run down: they test the porter, the pulls, the run's end, the nightshades' places and the recording, as they did before the shard ran down. The run at Ladi's 8 and 10 seconds has its own test. */
 function slowShard<T>(fn: () => T): T {
-  const F = RUN7.shard.fill, was = { ...F };
-  Object.assign(F, { full: 60, back: 16 });
+  const S = RUN7.shard as { fill?: typeof RUN7.shard.fill }, was = S.fill;
+  delete S.fill;
   try {
     return fn();
   } finally {
-    Object.assign(F, was);
+    S.fill = was;
   }
 }
 function room(seed = 1) {
@@ -323,6 +323,20 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(said.length).toBe(1);
     // Only run 7's dials have it: in runs 8 and 9 the shard does not run down.
     expect("fill" in RUN8.shard || "fill" in RUN9.shard).toBe(false);
+  });
+
+  it("at Ladi's 8 seconds of light and 10 to fill, the stand-in still gets the cart to the gate inside the glass, the nightshades costing him warmth on the way", () => {
+    expect([RUN7.shard.fill.full, RUN7.shard.fill.back]).toEqual([13, 17]);
+    for (const seed of [1, 3, 5]) {
+      const r = room(seed);
+      r.auto = true;
+      const n = run(r, () => !!r.state.end, RUN7.glass + 5);
+      expect(r.state.end, `seed ${seed}`).not.toBeNull();
+      expect(n).toBeLessThan(RUN7.glass);
+      expect(r.state.tries).toBe(0);
+      expect(r.state.warmth).toBeGreaterThan(0);
+      expect(r.state.warmth).toBeLessThan(RUN7.warmth);
+    }
   });
 
   it("the stand-in bot gets the cart to the gate inside the glass, and the end plays: a crack, the crates in, shut, the picture held", () => slowShard(() => {

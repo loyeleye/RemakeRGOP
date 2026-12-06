@@ -709,19 +709,19 @@ export type Run7Bot = (v: Run7BotView) => CityBotCmd | null;
 /**
  * The stand-in for the gameplay thread's bots (room.auto): it finds where the porter's way first goes dark, takes the
  * light at its own spot that is the shortest job, and brings it by pulls, a leg at a time, to the porter's line just past
- * the dark's edge; then the next. It keeps the shard open. Not a tuned player.
+ * the dark's edge; then the next. Not a tuned player.
  */
 export const standIn7: Run7Bot = (v) => {
   const g = v.game, b = g.board, me = g.players.find((p) => p.id === ROOK_ID)!;
   const run = (to: Pt): CityBotCmd => (me.pos.x === to.x && me.pos.y === to.y ? {} : { action: { kind: "walk", to }, toggleRun: !me.run });
-  // The shard runs down: covered, it waits by the porter (who stands on lit ground) until it has filled; nearly run down, it drops
-  // what it holds, goes to him and covers it.
-  const F = RUN7.shard.fill, by = pt(Math.round(v.porter.x), Math.round(v.porter.y)), near = Math.max(Math.abs(me.pos.x - by.x), Math.abs(me.pos.y - by.y)) <= 1;
-  if (!v.shard) return !F || v.light >= 0.95 ? { shard: true } : near ? null : run(by);
-  if (F && v.light <= 0.3) {
-    jobs.delete(g);
-    return near ? { shard: true } : run(by);
-  }
+  // The shard is only his glow and runs down (the gameplay thread's policy, 5 Dec): covered on lit ground, shown on dark ground while a
+  // nightshade is within 5 tiles, where it has filled enough to show. The pulling goes on either way.
+  const F = RUN7.shard.fill;
+  if (F) {
+    const lit = v.pools.some((q) => !(v.shard && q.x === me.pos.x && q.y === me.pos.y) && Math.hypot(q.x - me.pos.x, q.y - me.pos.y) <= q.r);
+    const want = !lit && v.shades.some((q) => Math.hypot(q.x - me.pos.x, q.y - me.pos.y) <= 5);
+    if (want !== v.shard && (!want || v.light >= F.least)) return { shard: true };
+  } else if (!v.shard) return { shard: true };
   let job = jobs.get(g) ?? null;
   // A job is done once its light lies still on its tile, or is gone.
   if (job) {
