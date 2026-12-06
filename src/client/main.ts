@@ -2127,6 +2127,7 @@ function renderHud() {
   }
   const story = room.story;
   renderWalkGoal(story?.pond ?? (story?.hub && { lantern: { x: 0, y: 0 }, ...(story.hub.ask ? { ask: story.hub.ask } : {}), ...(story.hub.done ? { done: true } : {}) }) ?? (story?.camp && { lantern: { x: 0, y: 0 }, ...(story.camp.goal ? { goal: story.camp.goal } : {}), ...(story.camp.ask ? { ask: story.camp.ask } : {}), ...(story.camp.done ? { done: true } : {}) }) ?? (story?.city?.lantern?.goal && !story.city.end ? { lantern: { x: 0, y: 0 }, goal: story.city.lantern.banks ? `${RUN9_WORDS.lights}: ${story.city.lantern.banks} of ${story.city.lantern.need}` : RUN9_WORDS.goal } : undefined));
+  $("walk-goal").classList.toggle("under-pips", !!story?.city?.lantern);
   $("score-1").classList.toggle("kes", !!story);
   $("mute").hidden = !story;
   $("call").hidden = !story?.canCall;
