@@ -47,35 +47,35 @@ How much feeling shows in the voice.
 - 3, the feeling shows: ONE line only, "My daughter's nine...".
 Nothing here is as strong as his two shouts in the yard.
 
-## The border road (dusk; he and the boy light the posts; he does not know the boy's name yet)
+## The border road (dusk into night; he and the boy light the posts; he does not know the boy's name yet)
 **1. "Keep it small."** Strength 1, warm.
-- Scene: the boy has just said he can light every post but cannot make them stay lit. Rook is about to feed
-  the first flame.
+- Scene: the first post, at dusk. The boy has sparked it and the flame is already going out. Rook is about to
+  feed it. (The boy's own line here is still being chosen; this much is the same in every version.)
 - Direction: an instruction to a child from a man who taught his own daughter this. Kind, plain and quick,
   the way you would say "hold it steady". It is not a warning and not stern. No weight on either word.
 
 **2. "That small one took more feeding than any of them, and it's the steadiest one on the road."** Strength 2, warm.
-- Scene: the last post has taken and the road is lit all the way back to the gate. The boy has just pointed
-  out that even the small one is still going.
+- Scene: the end of the night's work. The last post has taken and the road is lit all the way back to the
+  gate. The boy has just pointed out that even the small one is still going.
 - Direction: praise the way a tradesman gives it to an apprentice, by saying what the work did. Warm and
   easy, with a little amusement on "more feeding than any of them", then plain on "the steadiest one on the
-  road". Said in one run, to the boy, looking back up the road. This is the warmest he is in Part 2.
+  road". Said in one run, to the boy, looking back up the road.
 
 ## Run 2, the crew's brazier
 **3. "One of what?"** Strength 2.
 - Scene: Outrider has just said, pleased with himself, that you light a fire that size "to bring one of them
   down". Rook has never seen or heard of an offspring.
 - Direction: a real question from a man who does not follow and wants to. Quick, at his ordinary pitch, the
-  stress on "what". Wary, not afraid, and not a challenge. (My earlier note for this line said "quiet, flat,
-  unhurried". Drop that: those words are the cowboy.)
+  stress on "what". Wary, not afraid, and not a challenge. (This replaces my note of this morning for the
+  line; see "Changed from my earlier notes" at the end.)
 
 ## The arrival (the city street, by day)
 **4. "You paid her for Fen?"** Strength 2.
 - Scene: Fen's mother has taken him indoors. The Fixer has handed Solenne a bag of coin, she has walked off
   without a word, and he has thanked Rook for his help "on this job".
-- Direction: he has just understood that the rescue was paid work. Surprise with a small edge: nobody had told
-  him the rescue was a job. Quick, the pitch lifting on "paid". He is asking, not accusing: he met this
-  man a minute ago.
+- Direction: he has just understood that the boy's rescue was paid for, and he does not like it. It is a
+  charge put as a question: surprise with an edge, the pitch lifting on "paid". Quick. It is aimed at her,
+  walking off with the coin, as much as at the man in front of him. Not shouted and not a snarl.
 
 ## The hub, first night (she has left; the Fixer and Rook are alone)
 **5. "I'll walk them."** Strength 1.
@@ -84,32 +84,32 @@ Nothing here is as strong as his two shouts in the yard.
 - Direction: decided, and quick. He is taking it for the gate, not for the coin, and none of that needs to
   be heard. Firm and forward, with no pause in front of it. Not grim.
 
-**6. "I need to get back up to my island in the sky as soon as possible. Do you know a way up?"** Strength 2, the most pressing of his questions.
-- Scene: the first thing he asks once they are alone. The Fixer is the first person he has met down here
-  who might simply tell him.
+**6. "I need to get back up to my island in the sky as soon as possible. Do you know a way up?"** Strength 2.
+- Scene: the first thing he asks once they are alone. Solenne knew of the lift and would not take him to it.
+  This man might help.
 - Direction: fast and forward, the first sentence in one run with "as soon as possible" pressed. Then the
   question, direct and hopeful. He is asking a favour of a stranger, so it is polite. He is not pleading.
 
 **7. "Is there another way besides the lift? Is this the only one?"** Strength 2.
 - Scene: the Fixer has said the only way he knows is the lift, behind the order's wall, and that it does not
   carry people like them.
-- Direction: he does not accept it and pushes straight back. A little quicker than line 6, the second
-  question right on the heels of the first. Pressing, not angry.
+- Direction: he does not accept it and pushes straight back. The same speed as line 6, the second question
+  right on the heels of the first. Pressing, not angry.
 
 **8. "What about a sky skiff? Is there one down here?"** Strength 2.
 - Scene: the Fixer has said nobody has ever found another way.
 - Direction: a new idea, grabbed at. Brighter than the two before it, with a lift on "sky skiff". He is a
   tradesman thinking of the tool that would do the job. Still hopeful. It is his last try.
 
-**9. "Have others fallen out of the sky?"** Strength 2, held back.
+**9. "Have others fallen out of the sky?"** Strength 1 to 2, held back.
 - Scene: his own question from the list. He is working toward asking about his daughter and is not ready to.
 - Direction: an even, careful question, as if he were asking about the road ahead. Ordinary pitch and pace.
   What he really wants to know is kept out of it.
 
 **10. "Were any of them children?"** Strength 2.
 - Scene: the Fixer has said several have fallen over the years and most do not make the drop.
-- Direction: closer to it now. Quicker than line 9 and a little less sure. He has to ask and does not want the
-  answer. "children" said clearly, with no tremble.
+- Direction: closer to it now, and quicker than line 9. He needs this answer and it can be heard. "children"
+  said clearly, with no tremble.
 
 **11. "My daughter's nine. Has a girl come down these last few nights?"** Strength 3. The only line at full strength.
 - Scene: the Fixer has said, gently, that some were children, that some were taken in and others were not so
@@ -121,8 +121,8 @@ Nothing here is as strong as his two shouts in the yard.
   she is. He is not mourning.
 
 **12. "Who is she?"** Strength 2.
-- Scene: Solenne has just gone out by the street door with "I'll be back later." He has travelled with her
-  since the yard and she has told him nothing about herself.
+- Scene: a question from the list. Solenne left earlier that night with "I'll be back later." He has travelled
+  with her since the yard and she has told him nothing about herself.
 - Direction: a blunt question with some dislike in it. Quick. He is wary of her and not at all in awe.
 
 **13. "The crew said she did something to another group."** Strength 1 to 2.
@@ -142,7 +142,7 @@ Nothing here is as strong as his two shouts in the yard.
 
 **16. "I'm ready."** Strength 1.
 - Scene: it ends the talk and starts the job at the gate.
-- Direction: brisk. He is picking up his staff as he says it. No weight and nothing heroic.
+- Direction: brisk, a man who is done talking and wants to start. No weight and nothing heroic.
 
 ## The hub, second night (back from the gate; the Fixer is counting coin into his palm)
 **17. "Could a man get through that gate, the way your crates did?"** Strength 2.
@@ -152,11 +152,12 @@ Nothing here is as strong as his two shouts in the yard.
   even, and it is not casual at all. A slight lean on "a man". He wants a yes.
 
 **18. "I'll light your lamps. When that gate sends for anything, I want to hear it from you."** Strength 2, firm.
-- Scene: the Fixer has said the shops on the lamp line would pay to have their lamps lit through curfew.
+- Scene: in the game this comes after line 23. Rook has asked for more work, and the Fixer has said the shops
+  on the lamp line would pay to have their lamps lit through curfew.
 - Direction: a bargain from a man with nothing to bargain with. "I'll light your lamps." is quick and
   settled. The second sentence is the firmest he is with the Fixer: steady, clear, said straight to him. Firm
-  is not threatening. Keep the pitch where it was and run the two sentences close together. This is the line
-  most likely to go cowboy.
+  is not threatening. Keep the pitch where it was and run the two sentences close together. Of the 26, this
+  is the one to listen to hardest against his yard takes.
 
 **19. "What is the order?"** Strength 1.
 - Scene: he has now stood at their wall and their gate.
@@ -172,7 +173,8 @@ Nothing here is as strong as his two shouts in the yard.
 - Direction: a plain, serious question at ordinary pace. No dread in the voice.
 
 **22. "What are the shadows?"** Strength 1 to 2.
-- Scene: it follows line 21. The shadows come for him on every job, and he goes cold when one touches him.
+- Scene: it follows line 21, and plays only if the player did not find the sign on the day walk. The shadows
+  come for him when he shows no light, and he goes cold when one touches him.
 - Direction: the same plain question, a shade more wary because this one is about him. Same pitch and pace.
 
 **23. "Is there more work?"** Strength 1. (The same take plays on the second and third nights.)
@@ -183,14 +185,14 @@ Nothing here is as strong as his two shouts in the yard.
 ## The hub, third night
 **24. "She said later. She hasn't come."** Strength 2.
 - Scene: on the first night she said "I'll be back later." He has carried her shard through two jobs since.
-- Direction: a problem put on the counter. It is not a complaint. Two short sentences close together, at
-  his ordinary pitch. He is uneasy, and what is heard is a man reporting that someone is overdue. He does
-  not miss her, so nothing wistful and no sigh.
+- Direction: a fact put on the counter for the Fixer to answer. It is not a complaint. Two short sentences
+  close together, at his ordinary pitch. He is holding something of hers and wants to know where she is. He
+  does not miss her, so nothing wistful and no sigh.
 
 **25. "I'll take it."** Strength 1.
 - Scene: the Fixer has said there is work across the water tomorrow night.
-- Direction: quick and settled, and a little tired: it is his third job for the Fixer. Line 5 was a
-  decision. This one is habit.
+- Direction: quick and settled, as firm as line 5. It is his third job for the Fixer and he takes it for the
+  same reason as the first: it keeps him near the gate. He is choosing it. He is not drifting into it.
 
 ## The street, second night
 **26. "Cold water, Fen. Hot sets it."** Strength 1 to 2, warm.
@@ -199,3 +201,19 @@ Nothing here is as strong as his two shouts in the yard.
 - Direction: a father answering a child's worry with the practical thing. Kind, plain and quick, a little
   gentler than he is with adults, with some warmth on "Fen". Think of him telling his own daughter how to get
   a stain out. No sorrow in it, and no weight on "sets it".
+
+## Changed from my earlier notes (for people; none of this goes into a style prompt)
+- "One of what?" My note of 5 Dec, 11:30 AM in `voice-direction-runs2-4.md` read "Guarded, quiet, flat,
+  unhurried". That wording is withdrawn for this remake. Those are the words that produced the sound Ladi
+  heard with the Fixer.
+- The complaint is named once, at the top of this file, and nowhere in the line notes, so that a line note
+  can be pasted into a prompt as it stands.
+
+## Checked
+One cold check against the bible, the hub beats, the Fixer's questions, the day passage, the city walk and the
+run 2 to 4 notes (5 Dec, 9:52 PM). It found, and I fixed: line 1's scene rested on a line of the boy's that
+Ladi had rejected; "Who is she?" is a list row and she has not "just" left; "I'll take it." was directed as
+tired habit, which breaks "never passive" [L]; "You paid her for Fen?" was directed as not accusing, when the
+hub beats call it "Rook's charge against them, which is the point of the line"; "uneasy" about Solenne's
+absence is a feeling no doc gives him; and three scene claims I could not support (that the Fixer fed him,
+that he picks up his staff, that the shadows come on every job).

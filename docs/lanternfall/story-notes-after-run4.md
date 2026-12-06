@@ -1493,3 +1493,21 @@ have no words of Ladi's about the lines themselves, so my doc marks them [D, sho
 says so or plays them and lets them stand.
 Asked of the build: stand the two at a doorway so "Away in" has somewhere to go; keep the son out alone and
 wordless on the third visit, not sent in, since that row already has "The child stays on the step".
+
+## 5 Dec 2026, 9:52 PM: acting notes for Rook's 26 lines, for the Gemini remake [D], waiting for Ladi's yes
+Ladi (build thread, 9:44 PM): "Okay let's just voice them in Gemini" / "But make sure you get the direction
+from the story thread" / "And let me see the acting notes before we submit them to gemini". The complaint, as
+the build reported it: with the Fixer he sounded like a southern cowboy; Ladi wants him like his run 3 and 4
+dialogue. The notes are in `voice-direction-rook-remake.md` (copy in `/mnt/project-files/story/`). Not sent to
+the gameplay thread as final; nothing goes to Gemini before Ladi's yes.
+What the notes say: ordinary pitch, ordinary to quick pace; his lines are short because he is in a hurry, not
+because he is a man of few words; no pause in front, no stretched vowels, no drop at the end; polite with the
+Fixer; gentler with a child; one line only at full strength ("My daughter's nine..."); make three lines first
+and play them beside the yard takes.
+Lessons:
+1. My own earlier note for "One of what?" ("Guarded, quiet, flat, unhurried") is the cowboy. Short line plus
+   those words gives a deep, slowed read. Withdrawn for the remake.
+2. The cold check caught scene claims I had not verified again: a scene built on a line of Fen's that Ladi
+   had rejected, "I'll take it." directed as tired habit (breaks "never passive" [L]), and "You paid her for
+   Fen?" directed as not accusing when my own hub notes call it his charge against them.
+3. A line note must be pasteable into a prompt, so it must not name the fault it avoids.
