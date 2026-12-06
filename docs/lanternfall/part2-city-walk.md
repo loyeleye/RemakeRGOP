@@ -84,10 +84,11 @@ he is]. The voice sheet is [D].
   the boy in.
 
 ### Where he stands
-As built (v306): the map has no door for him, so he stands against the street's north side at [11, -2] with
-his son at [12, -2]; the son's tag is "The porter's son" (fine) and the son has a stand-in figure for now.
-"Away in, son." needs something to go into, so they should stand at a doorway, any doorway on that side, even
-if it is not marked as his. As first written: at his own door on the street, with a step, between the Fixer's door and Fen's mother's door and past the
+As built (v307, 5 Dec, 8:30 PM): the build added a doorway at [11, -3]; he stands in front of it at [11, -2]
+with his son at [12, -2], so "Away in, son." has a door to go in by. The son's tag is "The porter's son" and
+he has a stand-in figure for now. On the third visit the son is out alone at the same spot, wordless: he
+glances at Rook as he comes near and looks away once Rook stands with him, and nothing is said [D, mine, as
+built]. As first written: at his own door on the street, with a step, between the Fixer's door and Fen's mother's door and past the
 point where the third visit's thought comes (6 tiles from the Fixer's door). Not at the cart: the cart is in
 the Fixer's yard behind the hub.
 
