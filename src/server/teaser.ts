@@ -147,7 +147,7 @@ export class TeaserRoom {
         taps: [],
         shades: CAMP.shades.map(([x, y]) => ({ x: c.x + x, y: c.y + y, near: false })),
         looks: this.looks(),
-        teaser: { out: this.order.slice(0, this.out), ...(this.fireOut ? { fire: true as const } : {}), ...(this.black ? { black: true as const } : {}), ...(this.still ? { still: true as const } : {}), ...(this.handSaid ? { held: true as const } : {}) },
+        teaser: { out: this.order.slice(0, this.out), ...(this.fireOut ? { fire: true as const } : {}), ...(this.black ? { black: true as const } : {}), ...(this.still ? { still: true as const } : {}), ...(this.handSaid ? { held: true as const } : {}), ...(this.said ? { said: true as const } : {}) },
       },
     };
   }
