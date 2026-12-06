@@ -81,18 +81,12 @@ export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
  * The lines are the story thread's to write: empty until they are in, and a tap then says nothing more.
  */
 export const STREET_AGAIN: Record<StreetVisit, Record<string, Line[][]>> = {
-  // The story thread's drafts (6 Dec UTC, docs/lanternfall/part2-city-walk.md, "Follow-ups on the second visit"): not yet seen by Ladi, so
-  // each carries the draft mark, and none is voiced. Rook answers none of them. Her second is said to Fen.
+  // The story thread's lines (6 Dec UTC, docs/lanternfall/part2-city-walk.md, "Follow-ups on the second visit"), agreed by Ladi (5 Dec,
+  // 11:16 PM PT: "I agree with teh story thread. Fen's 1 & 3 and mothers 1 & 2"), so no draft mark; Fen's second ("You've still got the
+  // cut, Mister...") is dropped, as it named the cut twice with hers. Rook answers none of them. Her second is said to Fen.
   2: {
-    Fen: [
-      [{ who: "Fen", text: "Cold. Not hot. I'll do it again cold, then, that's three times.", draft: true }],
-      [{ who: "Fen", text: "You've still got the cut, Mister. It's stopped, though.", draft: true }],
-      [{ who: "Fen", text: "I'll do it cold, Mister.", draft: true }],
-    ],
-    "Fen's mother": [
-      [{ who: "Fen's mother", text: "That cut on your head needs washing.", draft: true }],
-      [{ who: "Fen's mother", text: "A minute, Fen. Then in.", draft: true }],
-    ],
+    Fen: [[D("Fen", "Cold. Not hot. I'll do it again cold, then, that's three times.")], [D("Fen", "I'll do it cold, Mister.")]],
+    "Fen's mother": [[D("Fen's mother", "That cut on your head needs washing.")], [D("Fen's mother", "A minute, Fen. Then in.")]],
   },
   3: {},
 };
