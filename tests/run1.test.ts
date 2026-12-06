@@ -114,8 +114,8 @@ describe("Part 2, run 1, the dark run", () => {
     expect(r.state.crew.map((w) => [w.x, w.y])).toEqual(E.crew.map((k) => k.to));
     // The rope; then he asks what fell, Rook says he did, and Outrider goes straight on.
     expect(said.map((l) => `${l.who}|${l.text}`)).toEqual([`Outrider|${E.lines[0]}`, `Outrider|${E.ask.text}`, `Rook|${E.fell.text}`, `Outrider|${E.far.text}`, `Outrider|${E.lines[1]}`]);
-    // Ladi's own line carries no draft mark; the rest of his do.
-    expect(said.filter((l) => l.who === "Outrider").every((l) => l.player === 2 && !!l.draft === (l.text !== E.far.text))).toBe(true);
+    // The two lines Ladi wrote or chose carry no draft mark; the rest of his do.
+    expect(said.filter((l) => l.who === "Outrider").every((l) => l.player === 2 && !!l.draft === (l.text !== E.far.text && l.text !== E.ask.text))).toBe(true);
     expect(sawPanel).toBeGreaterThan(0);
     expect(netLook && rookLook).toBe(true);
     expect(views.at(-1).run1.end.untagged).toEqual([2, 3, 4, 5]);
