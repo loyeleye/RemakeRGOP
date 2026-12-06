@@ -1870,3 +1870,11 @@ Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / 
 of the cloud. I said a crate. Was I wrong?" [D] / "I fell." [A] / "That's quite a drop, isn't it?" [A] / "You
 lit that? On your own? Come and eat, friend."
 
+## 6 Dec 2026, 2:32 PM: back to "a long way" [L]
+Ladi, 2:32 PM: "Actually keep long way". Outrider's acknowledgement is Ladi's own wording again: "That's quite
+a long way, isn't it?" The drop line is out. The echo with the cook's "You fell a long way for stew." is
+therefore accepted by Ladi, having seen both in the preview; I do not raise it again. Sent to the build thread.
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. I said a crate. Was I wrong?" [D] / "I fell." [A] / "That's quite a long way, isn't it?" [L] /
+"You lit that? On your own? Come and eat, friend."
+
