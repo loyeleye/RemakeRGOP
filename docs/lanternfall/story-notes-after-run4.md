@@ -1553,3 +1553,10 @@ childlike or whiny. He speaks with the natural voice, rhythm and accent of a Bla
 "A young working father" in the style line. The v3 "upper middle class businessman" profile was tried on three
 lines and set aside. The question of whether "businessman" was canon is moot. Correction to the entry above:
 the 26 are made with v2, not v3.
+
+## 5 Dec 2026, 10:30 PM: Rook's 26 Gemini lines are made (gameplay thread)
+Made with the v2 profile and the notes as they stand; handed to the build. Files in
+`gameplay/voice/final/part2-gemini/<piece>/`; listen file `part2-gemini/listen-rook-gemini-26.mp3` in the
+notes' order. Extra takes were needed on lines 1, 15 and 24 (the tool read the prompt aloud or changed words).
+Line 26's "Fen" was heard by the word check as another word on every take, as with earlier takes of the name;
+the cleanest was kept and flagged for Ladi's ear. Ladi has not judged the takes yet.
