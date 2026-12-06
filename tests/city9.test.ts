@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { Mover, Tile, pt, type Pt } from "../src/engine/board.js";
 import { CITY, CITY_MAP, CITY_PLACE, cityAt, cityBoard, cityChar, cityTile, cityXY, type XY } from "../src/engine/city.js";
-import { FACES, RUN9, RUN9_WORDS, beamRadius, beamTiles, face8, nextStand, routeStands, standOn, yardStand, type Route9 } from "../src/engine/city9.js";
+import { FACES, RUN9, RUN9_WATER_THOUGHT, RUN9_WORDS, beamRadius, beamTiles, face8, nextStand, routeStands, standOn, yardStand, type Route9 } from "../src/engine/city9.js";
 import { shrineById } from "../src/engine/maps.js";
 import { ROOK_ID, walkField } from "../src/server/city.js";
 import { Run9Room, replayRun9, type Run9Recording } from "../src/server/city9.js";
@@ -384,6 +384,43 @@ describe("Part 2, run 9, the shuttered lantern", () => {
     expect(r.state.warmth).toBe(3);
     ticks(r, RUN9.mend.ticks * 2);
     expect(r.state.warmth).toBe(RUN9.warmth);
+  });
+
+  it("the lantern shut: he pulls a near light with no water between; one over water is not pulled, and a tap on it brings his thought, not twice at once", () => {
+    quiet();
+    const said: { who: string; text: string; thought?: boolean; quiet?: boolean; draft?: boolean }[] = [];
+    const r = new Run9Room({ every: () => () => {} }, () => 5);
+    const link = r.connect((m) => m.t === "say" && said.push(...m.lines)), send = (m: object) => link.message(JSON.stringify(m));
+    send({ t: "hello" });
+    const g = r.state.game, me = rook(r), b = g.board, w = g.wisps[0]!, W = g.wisps[1]!;
+    send({ t: "fight", shard: true });
+    expect(r.state.shard).toBe(false);
+    // A dry light three tiles off on open ground: it comes.
+    const dry = [[3, 0], [-3, 0], [0, 3], [0, -3]].map(([x, y]) => pt(me.pos.x + x!, me.pos.y + y!)).find((q) => b.passable(q, Mover.Wisp) && b.canSee(me.pos, q) && !b.lineTiles(q, me.pos).some((t) => g.lawWater(t)))!;
+    w.pos = w.prev = dry;
+    w.target = null;
+    send({ t: "act", action: { kind: "staff", wisp: w.id } });
+    r.onTick();
+    expect(me.action).toEqual({ kind: "staff", wisp: w.id });
+    send({ t: "act", action: { kind: "idle" } });
+    r.onTick();
+    // One with water between: no pull, and his thought.
+    let wet: { me: Pt; at: Pt } | null = null;
+    for (const [dx, dy] of [[1, 0], [0, 1]]) for (const n of [2, 3, 4, 5, 6, 7]) for (let y = 0; y < b.height - 8 && !wet; y++) for (let x = 0; x < b.width - 8 && !wet; x++) {
+      const a = pt(x, y), z = pt(x + dx! * n, y + dy! * n);
+      if (b.passable(a, Mover.Walker) && b.passable(z, Mover.Wisp) && !g.lawWater(a) && !g.lawWater(z) && b.lineTiles(z, a).some((t) => g.lawWater(t))) wet = { me: a, at: z };
+    }
+    expect(wet).not.toBeNull();
+    me.pos = me.prev = wet!.me;
+    W.pos = W.prev = wet!.at;
+    W.target = null;
+    send({ t: "act", action: { kind: "staff", wisp: W.id } });
+    r.onTick();
+    expect(me.action.kind).not.toBe("staff");
+    expect(said.filter((l) => l.text === RUN9_WATER_THOUGHT.text)).toEqual([expect.objectContaining({ who: "Rook", thought: true, quiet: true })]);
+    send({ t: "act", action: { kind: "staff", wisp: W.id } });
+    expect(said.filter((l) => l.text === RUN9_WATER_THOUGHT.text).length).toBe(1);
+    expect(RUN9_WATER_THOUGHT.text).toBe("It's across the water... maybe I could use Solenne's light to help me reach it");
   });
 
   it("the beam's dials: hold 1 draws one light at a time, feet 0 stops it a tile short of him, pull 1 is the engine's own speed", () => {

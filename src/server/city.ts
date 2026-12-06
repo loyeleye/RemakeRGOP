@@ -73,7 +73,7 @@ export function walkField(b: Board, from: Pt, ok?: (p: Pt) => boolean, who: Move
 }
 
 export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
-  private send: ((m: ServerMsg) => void) | null = null;
+  protected send: ((m: ServerMsg) => void) | null = null;
   protected game!: Game;
   private stop: (() => void) | null = null;
   private s = 1;

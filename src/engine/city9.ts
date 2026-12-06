@@ -35,6 +35,12 @@ export const RUN9 = {
    */
   shard: { pool: 0, reach: 8, open: 1 },
   /**
+   * The lantern shut (Ladi, 5 Dec: "make it so that the player can't pull the orb over the water unless the lantern is on"): he still
+   * pulls a light within `reach` tiles that has no water between (4, the build's pick: the lights past a barricade lie 6 to 8 off, so they still want the beam; 0: no pulls shut, as this run was first built). One
+   * over water wants the lantern: a tap on it brings his thought (Ladi's words, unvoiced; a draft while the story thread reads it), not again within `again` ticks.
+   */
+  shut: { reach: 4, again: 12 },
+  /**
    * The beam, the way he faces. `width` tiles across. `hold` (the build's pick): how many lights in the beam one pull
    * draws at once, 1 or 2 (the alleys' lights lie two to a line). `feet` (the build's pick) 1: the lantern draws a light
    * right to the tile he stands on, so one pulled to a corner rests on the corner and is in line from the next mouth;
@@ -195,3 +201,6 @@ export interface LanternView {
   /** The bell tower, and the tick its bell came before the brazier was lit. */
   tower: { x: number; y: number; rung?: number };
 }
+
+/** Rook's thought at a tap on a light over water with the lantern shut (Ladi's words, 5 Dec; unvoiced). */
+export const RUN9_WATER_THOUGHT = { who: "Rook", text: "It's across the water... maybe I could use Solenne's light to help me reach it", thought: true as const, draft: true as const };

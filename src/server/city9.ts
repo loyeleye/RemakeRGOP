@@ -16,7 +16,7 @@ import { Mover, pt, type Pt } from "../engine/board.js";
 import type { Game, Wisp } from "../engine/game.js";
 import type { ClientMsg, ServerMsg } from "../engine/protocol.js";
 import { CITY_MAP, CITY_PLACE, cityAt, cityTile, type CityView } from "../engine/city.js";
-import { RUN9, beamRadius, beamTiles, face8, nextStand, standOn, type LanternView } from "../engine/city9.js";
+import { RUN9, RUN9_WATER_THOUGHT, beamRadius, beamTiles, face8, nextStand, standOn, type LanternView } from "../engine/city9.js";
 import { CityRoom, ROOK_ID, walkField, type CityBotCmd, type Pool } from "./city.js";
 import { replay, type RunRecording } from "./recorder.js";
 
@@ -144,7 +144,9 @@ export function replayRun9(rec: Run9Recording, each?: (r: Run9Room, at: number) 
 
 export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   readonly run = 9 as const;
-  protected override pullsNeedShard = true;
+  /** Open, pulls go along the beam; shut, he pulls as on the road, but never over water (canTouch). */
+  protected override pullsNeedShard = false;
+  private waterSaid = -1e9;
   get R() {
     return RUN9;
   }
@@ -171,6 +173,7 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
     this.fed = -1;
     this.rung = -1;
     this.mending = 0;
+    this.waterSaid = -1e9;
     // The warehouse brazier is the bank: the round has its own copy of the board (CityRoom.round), so only its bank moves.
     g.moveBank(this.brazier);
     g.waterLight = null;
@@ -203,10 +206,13 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
     return [...this.ground(), ...this.beamPools()];
   }
 
-  /** Only a light in the beam (so only with the lantern open). */
+  /** Open: only a light in the beam. Shut: one within `shut.reach` of him with no water between. */
   protected canTouch(wisp: number) {
     const w = this.game.wisps[wisp];
-    return super.canTouch(wisp) && !!w && this.inBeam(w.pos);
+    if (!w || !super.canTouch(wisp)) return false;
+    if (this.shard) return this.inBeam(w.pos);
+    const me = this.rook().pos;
+    return RUN9.shut.reach > 0 && Math.max(Math.abs(me.x - w.pos.x), Math.abs(me.y - w.pos.y)) <= RUN9.shut.reach && !this.wet(w);
   }
 
   /**
@@ -263,7 +269,16 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
         link.message(raw);
         if (!msg || msg.t !== "act" || msg.action?.kind !== "staff" || !this.game || !this.playing()) return;
         const id = msg.action.wisp, w = Number.isInteger(id) ? this.game.wisps[id] : undefined;
-        if (!w || this.game.away.has(w.id) || this.inBeam(w.pos)) return;
+        if (!w || this.game.away.has(w.id)) return;
+        // The lantern shut and water between: his thought, and no pull.
+        if (!this.shard) {
+          if (RUN9.shut.reach > 0 && this.wet(w) && this.game.tick - this.waterSaid >= RUN9.shut.again) {
+            this.waterSaid = this.game.tick;
+            this.send?.({ t: "say", lines: [{ who: RUN9_WATER_THOUGHT.who, text: RUN9_WATER_THOUGHT.text, thought: true, quiet: true, draft: true, player: ROOK_ID }] });
+          }
+          return;
+        }
+        if (this.inBeam(w.pos)) return;
         // With aim.open 1 the turn leaves the lantern open, and the same tap takes hold if the beam is on it now.
         if (this.aim(w.pos) && this.canTouch(w.id)) this.game.command(ROOK_ID, { action: { kind: "staff", wisp: w.id } });
       },
@@ -368,7 +383,8 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
     if (me.action.kind !== "staff" || me.mode !== "pull") return;
     // A light that has left the beam is let go (the engine would walk him after it).
     const mine = g.wisps[me.action.wisp];
-    if (mine && !g.away.has(mine.id) && !same(mine.pos, me.pos) && !this.inBeam(mine.pos)) return this.letGo(mine.id);
+    if (mine && !g.away.has(mine.id) && !same(mine.pos, me.pos) && !(this.shard ? this.inBeam(mine.pos) : this.canTouch(mine.id))) return this.letGo(mine.id);
+    if (!this.shard) return;
     // One pull draws a second light in the beam with it (beam.hold 2): the nearest other one.
     if (R.beam.hold >= 2 && !g.twin.has(ROOK_ID)) {
       const own = me.action.wisp;
