@@ -522,6 +522,29 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(r.state.why).toBe("rook");
   });
 
+  it("half the time the far leap is a very far one, to the far side of the ground from him (Ladi, 5 Dec)", () => {
+    expect(RUN6.strike.wide).toBe(0.5);
+    const leap = (wide: number) => {
+      RUN6.strike.wide = wide;
+      const r = room6(6);
+      toIt(r);
+      const v = r.state.v5, me = r.state.game.players[0]!;
+      v.tears = 1;
+      v.forced = true;
+      v.gather = r.state.game.tick;
+      r.onTick();
+      return { L: v.leap!, d: Math.hypot(v.leap!.to.x - me.pos.x, v.leap!.to.y - me.pos.y), r };
+    };
+    const near = leap(0), wide = leap(1);
+    RUN6.strike.wide = 0.5;
+    expect(near.L.wide).toBeUndefined();
+    expect(wide.L).toMatchObject({ far: true, wide: true });
+    expect(wide.d).toBeGreaterThan(near.d + 4);
+    expect(wide.d).toBeGreaterThan(RUN6.strike.far * 1.5);
+    const b = wide.r.state.game.board, q = { x: Math.round(wide.L.to.x), y: Math.round(wide.L.to.y) };
+    expect(b.walkPath(wide.r.state.game.players[0]!.pos, q).length).toBeGreaterThan(0);
+  });
+
   it("torn, it leaps far from him, run 4's way, and stands there with no eye before it comes back", () => {
     const r = room6(6);
     toIt(r);
@@ -534,7 +557,7 @@ describe("Part 2, run 6, the second wayside fire", () => {
     expect(L).not.toBeNull();
     expect(L.far).toBe(true);
     expect(Math.hypot(L.to.x - me.pos.x, L.to.y - me.pos.y)).toBeGreaterThanOrEqual(RUN6.strike.far - 4 - 0.001);
-    for (let i = 0; i < RUN6.leap.ticks && v.leap; i++) r.onTick();
+    for (let i = 0; i < L.ticks && v.leap; i++) r.onTick();
     expect(v.leap).toBeNull();
     const at = [it.x, it.y];
     for (let i = 0; i < RUN6.strike.away - 1; i++) {

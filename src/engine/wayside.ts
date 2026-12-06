@@ -220,7 +220,9 @@ export const RUN6 = {
   // 5 Dec, later: with a leap only after every second tear the hits between left it whipped round on him with its eye open while the
   // covered shard still glowed (`shard.dim`), and no careful bot got through. So `leapEvery` is 1: the far leap follows every tear,
   // which is what Ladi's line says ("if he's hit").
-  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 1, again: 6, far: 9, away: 4 },
+  // Ladi, 5 Dec, 7:47 PM PT: "The run 6 offspring should have a 50% chance to do a very far jump to basically the other side of the map":
+  // `wide` is that chance for each far leap (0: never), to the dry ground farthest from him; it is `wideTicks` longer in the air.
+  strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 1, again: 6, far: 9, away: 4, wide: 0.5, wideTicks: 2 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs
    * the ability to jump if he's been turning for a few seconds"): run 4's lunge. After `spin` ticks in a row turning after

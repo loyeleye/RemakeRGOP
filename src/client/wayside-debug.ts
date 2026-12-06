@@ -186,6 +186,7 @@ const DIALS5: DebugDial[] = [
   { path: "leap.rest", label: "Landed by him, it stands this long before its eye turns (ticks)" },
   { path: "strike.far", label: "Torn, it leaps at least this far from him (tiles; 0: onto him)" },
   { path: "strike.away", label: "After that far leap it stands this long (ticks)" },
+  { path: "strike.wide", label: "Chance that far leap is a very far one, across the map (0 to 1)" },
   { path: "shard.dim", label: "Covered, the shard's glow takes this long to go (ticks)" },
   { path: "heavy.all", label: "Every light is a heavy light (1 yes, 0 no)" },
   { path: "heavy.firstRoundCovered", label: "The first round starts with the shard covered (1 yes)" },

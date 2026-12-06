@@ -293,7 +293,7 @@ interface V5 {
   /** Landed from a leap: the tick it stands until (-1: not), and whether its eye turns on him then (not after the far leap a tear sends it on). */
   rest: number;
   restLook: boolean;
-  leap: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; /** The far leap a tear sends it on: no eye when it lands. */ far?: true } | null;
+  leap: { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; ticks: number; /** The far leap a tear sends it on: no eye when it lands. */ far?: true; /** The very far one (strike.wide). */ wide?: true } | null;
 }
 function freshV5(): V5 {
   return { faced: -1, sweep: -1, flight: new Map(), swept: [], banked: -1, pace: 0, meet: null, fenPace: 0, fenWant: null, took: -1, hid: -1, dropped: null, tellAt: -1, heardAt: -1, inAt: -1, looked: -1, dimmed: [], forced: false, tears: 0, struck: false, torn: null, bolt: -1, look: 0, gaze: 0, eye: -1, caught: false, home: -1, spin: 0, gather: -1, leap: null, rest: -1, restLook: false };
@@ -1436,6 +1436,23 @@ export class WaysideRoom {
     v.spin = 0;
     const base = Math.atan2(it.y - me.y, it.x - me.x);
     const radii = far ? [RUN6.strike.far, RUN6.strike.far - 2, RUN6.strike.far - 4].filter((r) => r > O.size / 2 + L.land) : [];
+    // Half the time (`strike.wide`) the far leap is a very far one: to the dry ground farthest from him that he could walk to (Ladi, 5 Dec).
+    if (far && this.rand() < RUN6.strike.wide) {
+      const spots: { q: Pt; d: number }[] = [];
+      for (let y = 0; y < b.height; y++)
+        for (let x = 0; x < b.width; x++) {
+          const q = pt(x, y), d = Math.hypot(x - me.x, y - me.y);
+          if (d <= RUN6.strike.far || !b.passable(q, Mover.Walker) || b.tile(q) === Tile.Water || Math.hypot(x - hide.x, y - hide.y) <= RUN6.v5.hideNear) continue;
+          spots.push({ q, d });
+        }
+      spots.sort((x, y) => y.d - x.d);
+      const to = spots.slice(0, 40).find((s) => b.walkPath(me, s.q).length > 0)?.q;
+      if (to) {
+        it.eat = -1;
+        v.leap = { from: { x: it.x, y: it.y }, to: { x: to.x, y: to.y }, t0: g.tick, ticks: Math.max(1, L.ticks + RUN6.strike.wideTicks), far: true as const, wide: true as const };
+        return;
+      }
+    }
     for (const R of [...radii, O.size / 2 + L.land]) {
       const away = R > O.size / 2 + L.land;
       for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
