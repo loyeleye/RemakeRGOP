@@ -86,18 +86,17 @@ export const RUN1 = {
      * Between his two lines, after the picture (the story thread, 6 Dec, on Ladi's "I like the crew saying that they saw something fall and
      * then Rook saying I fell"): Outrider drops his eyes from the net to Rook and asks, and Rook answers, his first words on the low grounds.
      * Outrider's wording is the story thread's, chosen by Ladi over a plainer one after trying both (6 Dec: "Let's do the crate. I like the
-     * crate, actually."), so it has no draft mark: a man joking at his own expense, friendly. "I fell." is Ladi's own ask, so it has none either. Neither has a take, so each is held
-     * `sec` seconds; Outrider goes straight on after Rook's.
+     * crate, actually."), so it has no draft mark: a man joking at his own expense, friendly. "I fell." is Ladi's own ask, so it has none either. Each is held `sec` seconds, a little over its take; Outrider goes straight on after Rook's.
      */
-    ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 4.6 },
+    ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 5.1 },
     fell: { text: "I fell.", sec: 1.2 },
     /**
      * Outrider's answer to that, asked for by Ladi (6 Dec: "He should make some acknowledgement of what Rook said. Like 'That's quite a long
      * way isn't it?' Then he goes straight to asking about the Brazier"; ), so no draft mark. Said lightly;
-     * he does not wait for an answer and goes straight on. No take yet. Ladi's own wording, kept over the story
+     * he does not wait for an answer and goes straight on. Ladi's own wording, kept over the story
      * thread's "drop" line after trying it the same day ("Actually keep long way").
      */
-    far: { text: "That's quite a long way, isn't it?", sec: 2.6 },
+    far: { text: "That's quite a long way, isn't it?", sec: 1.7 },
     /** The picture, B2: how long it holds and fades (s). */
     still: { hold: 2, fade: 0.7 },
     /** A beat after they stop, before he speaks; and after his last line, before the next piece (s). */
