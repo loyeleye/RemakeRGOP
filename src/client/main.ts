@@ -30,6 +30,7 @@ import { ArrivalRoom } from "../server/arrival.js";
 import { StreetRoom } from "../server/street.js";
 import { StreetLampRoom, streetLampDialsOff } from "../server/street-lamp.js";
 import { STREET, STREET_LAMP } from "../engine/street.js";
+import { LANTERN } from "../engine/city8.js";
 import { ARRIVAL } from "../engine/arrival.js";
 import { HubRoom } from "../server/hub.js";
 import { HUB } from "../engine/hub.js";
@@ -380,8 +381,9 @@ function waysideRoom(run: 5 | 6) {
 }
 
 /** Part 2's runs 7 to 9, the wreck city (city-run.ts makes the room and reads ?p2=): in the chain, its end goes on to the next piece. */
-function cityRun(run: 7 | 8 | 9) {
+function cityRun(run: 7 | 8 | 9, lantern = false) {
   const r = cityRoom(run, chainAt >= 0 && chainBack === null);
+  if (lantern && "scene" in r) r.scene = true;
   if (new URLSearchParams(location.search).get("rec") === "1") recButton(r, () => !!r.base.end?.done);
   return r;
 }
@@ -582,14 +584,14 @@ function night2Room() {
   (window as unknown as { lfNight2Room: Night2Room }).lfNight2Room = r;
   return r;
 }
-function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" = 1, walk = 1) {
+function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "pond" | "o1" | "o2" | "o3a" | "o3b" | "o3c" | "p2fight" | "camp" | "run2c" | "run1c" | "run5c" | "run6c" | "run7c" | "run8c" | "run8l" | "run9c" | "trialc" | "borderc" | "borderw" | "dayc" | "night2c" | "dw1c" | "dw2c" | "dw3c" | "dw4c" | "arrivalc" | "hub1c" | "hub2c" | "hub3c" | "hub4c" | "street2c" | "street3c" = 1, walk = 1) {
   practice = true;
   jumped = false;
   callMode = false;
   sound.preloadVoices();
   // Run 9's dials are its own again, whatever the street's lamp room left on them (server/street-lamp.ts).
   streetLampDialsOff();
-  const r = run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
+  const r = run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run8l" ? cityRun(8, true) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
   // Run 5 after walk 7, where Kes's challenge was said: its opening leaves those lines out.
@@ -2170,6 +2172,8 @@ function renderHud() {
       // Run 6 (v5) has none: the title, and the tears in its back once it is in.
       $("ticks").textContent = wy && wy.run === 5 ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : wy?.it && wy.v5 ? `${story.title} · ${"◆".repeat(wy.v5.tears)}${"◇".repeat(Math.max(0, wy.v5.of - wy.v5.tears))}` : story.title;
       // The wreck city: the curfew glass on the top line, and the cart's way to the gate as the row of pips.
+      // The lantern scene on run 8's street: its name, and no row of lamps.
+      if (story.city?.run8?.scene) return ($("ticks").textContent = LANTERN.title), document.getElementById("run2-pips")?.remove(), renderPad(s);
       if (story.city && !story.street) $("ticks").textContent = cityHud(story.city, story.title, tickMs, story.run1);
       return renderPad(s);
     }
@@ -2260,7 +2264,7 @@ function renderPad(s: GameSnapshot | null) {
   $("mode").style.display = room?.story?.opt?.noPush ? "none" : "";
   // Part 2's camp walk: nothing to pull, and he does not run (his slower, watchful walk): only the stick.
   document.body.classList.toggle("hub", !!room?.story?.hub);
-  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city));
+  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard;
   $("shard").hidden = !sh;
@@ -2889,6 +2893,8 @@ function playPiece(i: number) {
   if (p.kind === "walk" && p.arrival) return connectStory(playerName(), "arrivalc");
   // The hub: a visit to the Fixer's place between the city's jobs.
   if (p.kind === "walk" && p.hub) return connectStory(playerName(), `hub${p.hub}c`);
+  // The shuttered lantern: a scene on run 8's street.
+  if (p.kind === "walk" && p.lantern) return connectStory(playerName(), "run8l");
   if (p.kind === "walk" && p.daywalk) return connectStory(playerName(), `dw${p.daywalk}c`);
   // The second night: the crew's tune, first heard here, rising in as the camp comes up (the story thread's cueing under Ladi's ruling, 30 Nov: nowhere before the second night).
   if (p.kind === "walk" && p.camp === "night2") return sceneMusic("camp", { rise: NIGHT2.tune.rise, hum: true }), connectStory(playerName(), "night2c");
@@ -4230,6 +4236,9 @@ function castOf(): Map<number, string> | undefined {
   }
   // The arrival at the city: the Fixer and Fen's mother, once their figures are in.
   if (room.story.street) for (const p of room.players) if (p.name === "The porter" || p.name === "The porter's son" || p.name === "Zohra") m.set(p.id, cityCast(p.name === "Zohra" ? "zohra" : p.name === "The porter" ? "porter" : "porterson"));
+  // The hub's last night (Ladi, 6 Dec: "Hob, Zohra, Porter and Carrier do not have their 3d models when you beat run 9 in the hub"): Zohra and the
+  // porter in their own figures. Hob and the carrier have none yet (asked of the cast thread): the carrier stands in the porter's, Hob in a figure the game has.
+  if (room.story.hub) for (const p of room.players) if (p.name === "Zohra" || p.name === "The porter" || p.name === "A carrier" || p.name === "Hob") m.set(p.id, p.name === "Hob" ? "crew-lamp" : cityCast(p.name === "Zohra" ? "zohra" : "porter"));
   if (room.story.arrival || room.story.hub || room.story.street) for (const p of room.players) if (p.name === "The Fixer" || p.name === "Fen's mother") m.set(p.id, arrivalCast(p.name === "The Fixer" ? "fixer" : "fenmom"));
   // The wreck city: the porter, in a figure the game already has.
   if (room.story.city?.porter !== undefined) m.set(room.story.city.porter, cityCast("porter"));

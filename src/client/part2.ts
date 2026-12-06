@@ -91,7 +91,8 @@ export const PART2: Piece[] = [
   // A run card until the run is built (Ladi, 1 Dec, 7:44 AM: "apply the workflow to the rest of part 2"). Every number is the gameplay thread's placeholder. the gameplay thread's part2-runs5-9-build-brief.md (1 Dec).
   { id: "8", name: "Run 8, the lamp line", kind: "run", city: 8 },
   // Section 6 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec).
-  { id: "8e", name: "The shuttered lantern", kind: "card", card: { heading: "The shuttered lantern", summary: "The shard's light shows between his fingers and people look at his hand. Zohra: \"You're leaking light all down my street.\" She lines a plain shuttered lantern with hood cloth and holds it out open: \"Take this one, it's a second, the hinge sticks.\" He can't take it for a beat, then puts the shard in himself; she shuts it, and the street goes a shade darker. Rook: \"What do I owe you?\" Zohra: \"Keep it shut on my street and we're even.\"", ruled: "Ruled: Ladi's (\"I like this also\"). No pictures yet; not voiced yet." } },
+  // Played on run 8's street (engine/city8.ts LANTERN; Ladi, 6 Dec: "Can we build out Part 2, 8E?"); it was a text card. Her four lines are Ladi's ruled ones ("I like this also").
+  { id: "8e", name: "The shuttered lantern", kind: "walk", city: 8, lantern: true },
   { id: "h3", name: "The hub: after the lamp line", kind: "walk", hub: 3 },
   // Run 9 (server/city9.ts): the gameplay thread's part2-runs5-9-gameplay-v3.md (1 Dec) on the maps thread's wreck city. Every number is a placeholder dial (?p2=, and the debug menu).
   { id: "9", name: "Run 9, the shuttered lantern", kind: "run", city: 9 },

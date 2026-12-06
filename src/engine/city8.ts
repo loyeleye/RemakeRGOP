@@ -86,6 +86,30 @@ export const RUN8_LINES = {
   zohra: { who: "Zohra", text: "You're leaking light all down my street." },
 };
 
+/**
+ * Part 2's piece 8e, the shuttered lantern (Ladi, 6 Dec: "Can we build out Part 2, 8E?"): played on run 8's own street,
+ * every lamp lit, him by the last and Zohra at her door. The lines are the story thread's, word for word (section 6 of
+ * part2-after-run4-beats.md; Ladi: "I like this also"), so no draft mark; not voiced yet. The times are the build's:
+ * the first line `first` seconds in; a line holds `base` seconds and `perChar` more a letter; after `shutAfter` lines he
+ * can't take it for `beat` seconds, then the shard is in the lantern and shut (`shut` seconds, the street a shade
+ * darker: the shard's light is gone from his hand); the picture holds `hold` seconds after the last line.
+ */
+export const LANTERN = {
+  title: "The shuttered lantern",
+  lines: [
+    { who: "Zohra", text: "You're leaking light all down my street." },
+    { who: "Zohra", text: "Take this one, it's a second, the hinge sticks." },
+    { who: "Rook", text: "What do I owe you?" },
+    { who: "Zohra", text: "Keep it shut on my street and we're even." },
+  ],
+  first: 1.8,
+  read: { base: 1.3, perChar: 0.055 },
+  shutAfter: 2,
+  beat: 2.2,
+  shut: 1.6,
+  hold: 3,
+};
+
 const P8 = CITY_PLACE.run8;
 /** A way onto the street for its people: an east alley's far end (two tiles, off the board into the city) or a doorway that is not a shop. */
 export interface Run8Port {
@@ -145,5 +169,7 @@ export interface Run8View {
   /** The game's retry prompt is up (from this tick), with its words. */
   retry?: { at: number; text: string };
   /** The end: when it began, whether every lamp was lit (Zohra at her door, board tiles), and his fist leaking light. */
-  end?: { at: number; zohra?: { x: number; y: number }; leak: true };
+  end?: { at: number; zohra?: { x: number; y: number }; leak?: true };
+  /** Piece 8e, the lantern scene (LANTERN): no clock, no row of lamps, nothing to press. */
+  scene?: true;
 }

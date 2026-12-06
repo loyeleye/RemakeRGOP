@@ -16,10 +16,10 @@
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { voiced } from "../engine/voiced.js";
 import { DIRS, Mover, pt, type Board, type Pt } from "../engine/board.js";
-import type { Game } from "../engine/game.js";
+import { TICK_MS, type Game } from "../engine/game.js";
 import type { ClientMsg, ServerMsg, StoryLine } from "../engine/protocol.js";
 import { CITY_PLACE, cityAt, cityTile, type CityView } from "../engine/city.js";
-import { RUN8, RUN8_LINES, RUN8_PORTS, type Run8Lamp, type Run8Person, type Run8View } from "../engine/city8.js";
+import { LANTERN, RUN8, RUN8_LINES, RUN8_PORTS, type Run8Lamp, type Run8Person, type Run8View } from "../engine/city8.js";
 import { CityRoom, ROOK_ID, pullLeg, walkField, type CityBotCmd, type CityFigure, type Pool } from "./city.js";
 import { replay, type RunRecording } from "./recorder.js";
 
@@ -189,6 +189,11 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
   /** How it was won: every lamp lit, or the glass run out with enough of them. */
   private won: "all" | "night" | null = null;
   private lineSaid = false;
+  /** Piece 8e (engine/city8.ts LANTERN): the room opens on the run already won, and its end is Zohra's lantern. */
+  scene = false;
+  /** The scene's lines said so far, and whether the shard is shut in the lantern. */
+  private sceneSaid = 0;
+  private shut = false;
   /** Each way in's steps from everywhere (the board is the same every round). */
   private fields = new Map<string, Int32Array>();
   private out: ((m: ServerMsg) => void) | null = null;
@@ -226,7 +231,7 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
   }
 
   protected start(): { rook: typeof P8.start.rook; others: CityFigure[]; spots: typeof P8.wisps } {
-    return { rook: P8.start.rook, others: [], spots: P8.wisps };
+    return { rook: this.scene ? P8.end.rook : P8.start.rook, others: [], spots: P8.wisps };
   }
 
   protected begin() {
@@ -247,6 +252,8 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
     this.asked = false;
     this.won = null;
     this.lineSaid = false;
+    this.sceneSaid = 0;
+    this.shut = false;
     this.rook().run = true;
   }
 
@@ -520,6 +527,14 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
   // ------------------------------------------------------------------ the round
 
   protected play() {
+    // The lantern scene: the street as the run left it, every lamp lit, nobody else about and nothing in the dark.
+    if (this.scene) {
+      for (const l of this.lamps) (l.lit = true), (l.left = RUN8.lamp.burn), (l.banks = 0), (l.out = false);
+      this.people = this.people.filter((p) => p.kind === "keeper");
+      for (const s of this.shades) s.gone = true;
+      this.shard = true;
+      return this.finish("all");
+    }
     if (this.taken) return this.afterTheft();
     this.burnAndBank();
     if (RUN8.lamp.all > 0 && this.lamps.every((l) => l.lit)) return this.finish("all");
@@ -540,10 +555,27 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
 
   protected ending() {
     const E = RUN8.end, n = this.end ? this.game.tick - this.end.at : 0;
+    if (this.scene) return this.lantern(n);
     if (this.won !== "all") return n >= E.nightHold;
     // Her line is the story thread's draft: marked; voiced where it has a clip.
     if (E.line > 0 && !this.lineSaid && n >= E.lineAt) (this.lineSaid = true), this.say({ ...RUN8_LINES.zohra, ...(voiced(RUN8_LINES.zohra.who, RUN8_LINES.zohra.text) ? {} : { quiet: true }), draft: true });
     return n >= E.hold;
+  }
+
+  /** The lantern scene, `n` ticks in: each line at its time, the shard shut away after the second, then the hold. True once it is over. */
+  private lantern(n: number) {
+    const S = LANTERN, ticks = (sec: number) => Math.ceil((sec * 1000) / TICK_MS);
+    let at = S.first, shutAt = -1;
+    S.lines.forEach((l, i) => {
+      if (i === S.shutAfter) (shutAt = at + S.beat), (at = shutAt + S.shut);
+      if (i === this.sceneSaid && n >= ticks(at)) {
+        this.sceneSaid++;
+        this.say({ ...l, ...(l.who === "Rook" ? { player: ROOK_ID } : {}), ...(voiced(l.who, l.text) ? {} : { quiet: true as const }) });
+      }
+      at += Math.max(S.read.base + l.text.length * S.read.perChar, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) + 0.5);
+    });
+    if (shutAt >= 0 && !this.shut && n >= ticks(shutAt)) (this.shut = true), (this.shard = false);
+    return n >= ticks(at + S.hold);
   }
 
   /** At the end with every lamp lit, the picture is on her door and him. */
@@ -581,7 +613,8 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
       people: this.people.map((p) => ({ ...this.personView(p), ...(this.dbg.see && p.kind === "thief" ? { thief: true as const } : {}) })),
       ...(t ? { taken: { tick: t.at, by: t.by, thrown: { from: t.from, to: t.to, tick: t.at, ticks: Math.max(1, Math.round(R.knock.down)) } } } : {}),
       ...(this.prompting() ? { retry: { at: t!.prompt, text: RUN8_LINES.retry } } : {}),
-      ...(e ? { end: { at: e.at, ...(this.won === "all" ? { zohra: cityAt(P8.end.zohra) } : {}), leak: true as const } } : {}),
+      ...(e ? { end: { at: e.at, ...(this.won === "all" ? { zohra: cityAt(P8.end.zohra) } : {}), ...(this.shut ? {} : { leak: true as const }) } } : {}),
+      ...(this.scene ? { scene: true as const } : {}),
     };
   }
 
@@ -595,7 +628,7 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
       // The bell repeats only while the night would be lost: with enough lamps lit there is no emergency.
       ...(this.litCount() >= Math.round(R.lamp.enough) ? { bell: { last: 0, every: R.bell.every } } : {}),
       // The shard is gone from his hand while a thief has it; at the end his fist leaks light whether or not it is open.
-      ...(this.taken ? { shard: { shown: false, glow: 0, of: 1 } } : e ? { shard: { shown: true, glow: this.shard ? 1 : 0.4, of: 1 } } : {}),
+      ...(this.taken || this.shut ? { shard: { shown: false, glow: 0, of: 1 } } : e ? { shard: { shown: true, glow: this.shard ? 1 : 0.4, of: 1 } } : {}),
       // The end's picture (the page eases to `look`, less its own offset north): on her door and him, or on him.
       ...(e ? { end: { at: e.at, part: "hold" as const, look: { x: eye.x, y: eye.y + 2.5 } } } : {}),
       run8: this.run8View(),
@@ -687,7 +720,7 @@ export class Run8Room extends CityRoom<typeof RUN8, Run8BotView> {
 
   /** For tests and bots. */
   get state() {
-    return { ...this.base, lamps: this.lamps, people: this.people, taken: this.taken, thefts: this.thefts, won: this.won, prompting: this.prompting(), spots: this.spotOf, lit: this.litCount() };
+    return { ...this.base, lamps: this.lamps, people: this.people, taken: this.taken, thefts: this.thefts, won: this.won, shut: this.shut, prompting: this.prompting(), spots: this.spotOf, lit: this.litCount() };
   }
 }
 

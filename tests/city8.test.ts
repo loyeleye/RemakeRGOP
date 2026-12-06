@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Mover, type Pt } from "../src/engine/board.js";
 import { CITY, CITY_PLACE, cityAt, cityBoard, cityChar, cityTile, cityXY, type XY } from "../src/engine/city.js";
-import { RUN8, RUN8_LINES, RUN8_PORTS } from "../src/engine/city8.js";
+import { LANTERN, RUN8, RUN8_LINES, RUN8_PORTS } from "../src/engine/city8.js";
 import { shrineById } from "../src/engine/maps.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { ROOK_ID, walkField } from "../src/server/city.js";
@@ -760,4 +760,52 @@ describe("run 8 on the page", () => {
       const th = r.state.people.find((p) => p.has)!;
       expect(r.pools()).toContainEqual({ x: th.x, y: th.y, r: RUN8.shard.pool * 0.6 });
     }));
+});
+
+describe("Part 2's piece 8e: the shuttered lantern, on run 8's street", () => {
+  function scene() {
+    const r = new Run8Room({ every: () => () => {} }, () => 7), sent: ServerMsg[] = [];
+    r.scene = true;
+    r.connect((m) => sent.push(m)).message(JSON.stringify({ t: "hello" }));
+    return { r, sent, heard: () => sent.flatMap((m) => (m.t === "say" ? m.lines : [])) };
+  }
+  const city = (sent: ServerMsg[]) => sent.flatMap((m) => (m.t === "room" && m.room.story?.city ? [m.room.story.city] : [])).at(-1)!;
+
+  it("opens on the lit street with him by the last lamp and her at her door, and nothing is asked of the player", () => {
+    const { r, sent } = scene();
+    run(r, () => !!r.state.end, 400);
+    expect(r.state.won).toBe("all");
+    expect(r.state.lit).toBe(r.state.lamps.length);
+    expect(r.state.game.players.find((p) => p.id === ROOK_ID)!.pos).toEqual(cityTile(P8.end.rook));
+    expect(city(sent).run8!.end!.zohra).toEqual(cityAt(P8.end.zohra));
+    expect(city(sent).shard).toMatchObject({ shown: true });
+    expect(r.state.shades.every((s) => s.gone)).toBe(true);
+  });
+
+  it("says her four lines in order, one at a time, with the shard shut away between the second and his question", () => {
+    const { r, sent, heard } = scene();
+    run(r, () => !!r.state.end, 400);
+    const at: number[] = [];
+    let shutAt = -1;
+    run(r, () => {
+      while (at.length < heard().length) at.push(r.state.game.tick);
+      if (shutAt < 0 && r.state.shut) shutAt = r.state.game.tick;
+      return !!r.state.end?.done;
+    }, 400);
+    expect(heard().map((l) => `${l.who}: ${l.text}`)).toEqual(LANTERN.lines.map((l) => `${l.who}: ${l.text}`));
+    expect(heard().some((l) => l.draft)).toBe(false);
+    expect(new Set(at).size).toBe(4);
+    expect(shutAt).toBeGreaterThan(at[1]!);
+    expect(shutAt).toBeLessThan(at[2]!);
+    expect(city(sent).shard).toMatchObject({ shown: false, glow: 0 });
+    expect(city(sent).run8!.end!.leak).toBeUndefined();
+    expect(r.state.end!.done).toBe(true);
+  });
+
+  it("is a piece of the chain between run 8 and the third hub visit", () => {
+    const i = PART2.findIndex((p) => p.id === "8e");
+    expect(PART2[i]).toMatchObject({ kind: "walk", city: 8, lantern: true });
+    expect(PART2[i - 1]!.id).toBe("8");
+    expect(PART2[i + 1]!.id).toBe("h3");
+  });
 });
