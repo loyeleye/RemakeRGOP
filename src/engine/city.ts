@@ -335,8 +335,12 @@ export const RUN7 = {
   dim: 3,
   respawnPause: 6,
   out: 0,
-  /** `fill`: every number is this build's first guess, not played or tuned (0.6 s a tick: 36 s of light, 10 s to fill from nothing). With them the stand-in bot, covering it beside the porter, reaches the gate at tick 186 of 220; at 40 and 24 it ran out of night. */
-  shard: { pool: 4, reach: 6, open: 1, fill: { full: 60, back: 16, least: 0.25, small: 0.5, thought: 0.5 } },
+  /**
+   * `fill`: 8 seconds uncovered and 10 to fill from nothing are Ladi's (5 Dec, 6:15 PM: "You could get halfway through on 36 seconds. Make
+   * it 8 seconds uncovered, 10 seconds to fully recover."), as ticks of 0.6 s; `least`, `small` and `thought` are this build's guesses. The
+   * stand-in bot cannot reach the gate inside the glass at these (it could at 25 and 8 ticks, barely): not yet played by a person.
+   */
+  shard: { pool: 4, reach: 6, open: 1, fill: { full: 13, back: 17, least: 0.25, small: 0.5, thought: 0.5 } },
   warmth: 3,
   /** The nightshades stand in the dark gaps and alleys, never on lit ground, and never within `off` tiles of the cart or the porter; run 1's hold numbers. Dark, he draws those within `reach` steps of him through the dark. */
   shades: { count: 6, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, reach: 20, off: 2.5 },

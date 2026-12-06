@@ -13,6 +13,16 @@ const P = CITY_PLACE, P7 = P.run7;
 const board = () => shrineById(CITY.shrine).board;
 const walk = (xy: XY, b = board()) => b.passable(cityTile(xy), Mover.Walker);
 
+/** The stand-in bot's whole-run tests play with a shard that runs down slowly (the bot cannot win at Ladi's 8 and 10 seconds): they test the run's end, the nightshades' places and the recording, not the tuning. */
+function slowShard<T>(fn: () => T): T {
+  const F = RUN7.shard.fill, was = { ...F };
+  Object.assign(F, { full: 60, back: 16 });
+  try {
+    return fn();
+  } finally {
+    Object.assign(F, was);
+  }
+}
 function room(seed = 1) {
   const r = new Run7Room({ every: () => () => {} }, () => seed);
   r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
@@ -176,7 +186,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(board().tile(cityTile([14, 0]))).toBe(Tile.Floor);
   });
 
-  it("the porter walks while it is lit, stops at the light's edge, and goes on when a light is left in the gap", () => {
+  it("the porter walks while it is lit, stops at the light's edge, and goes on when a light is left in the gap", () => slowShard(() => {
     const r = room(2), g = r.state.game;
     const lit = (p: { x: number; y: number }) => r.botView().pools.some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= q.r);
     // The start is lit (the Fixer's doorway, then the first lamp): he sets off at once, half a tile a tick.
@@ -212,7 +222,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     w.pos = w.prev = { ...r.state.spots[0]! };
     for (let i = 0; i < 5; i++) r.onTick();
     expect(r.state.at).toBeLessThanOrEqual(now + 1e-9);
-  });
+  }));
 
   it("porter.rook 1: Rook's own pool is lit ground for him (the dial)", () => {
     const r = room(2), g = r.state.game, was = RUN7.porter.rook;
@@ -248,7 +258,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(r.state.game.tick).toBe(Math.ceil(51.5 / RUN7.cart.speed));
   });
 
-  it("the shard: open he pulls a light out of an alley and leaves it lit; covered he is dark and can't pull", () => {
+  it("the shard: open he pulls a light out of an alley and leaves it lit; covered he is dark and can't pull", () => slowShard(() => {
     const r = room(4), g = r.state.game, me = g.players[0]!, w = g.wisps[1]!;
     expect(cityXY(w.pos)).toEqual([0, -9]);
     const link = r.connect(() => {});
@@ -274,7 +284,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(me.action.kind).not.toBe("staff");
     expect(r.cityView().shard.shown).toBe(false);
     expect(r.duskView().pools.some((p) => p.x === me.pos.x && p.y === me.pos.y)).toBe(false);
-  });
+  }));
 
   it("her light away from her: uncovered the shard runs down and its pool shrinks, run right down it covers itself and gives no pool, covered it fills, and it can't be shown until it has filled a little", () => {
     const F = RUN7.shard.fill, said: { who: string; text: string; thought?: boolean; quiet?: boolean }[] = [];
@@ -315,7 +325,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect("fill" in RUN8.shard || "fill" in RUN9.shard).toBe(false);
   });
 
-  it("the stand-in bot gets the cart to the gate inside the glass, and the end plays: a crack, the crates in, shut, the picture held", () => {
+  it("the stand-in bot gets the cart to the gate inside the glass, and the end plays: a crack, the crates in, shut, the picture held", () => slowShard(() => {
     const r = room(5);
     r.auto = true;
     let rounds = 0;
@@ -359,7 +369,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     r.onTick();
     expect(r.state.game.tick).toBe(tick);
     expect(rounds).toBe(0);
-  });
+  }));
 
   it("curfew: the gate's lamps dim as the glass runs, one warning, the bell's stretch, and it shuts before the cart is in: the round again", () => {
     const r = room(6), lamps: number[] = [];
@@ -396,7 +406,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(r.run1View().tries).toBe(1);
   });
 
-  it("the nightshades stand in the dark gaps, never in light, and with the shard open nothing reaches him all night", () => {
+  it("the nightshades stand in the dark gaps, never in light, and with the shard open nothing reaches him all night", () => slowShard(() => {
     const r = room(7);
     r.auto = true;
     const lit = (p: { x: number; y: number }) => r.pools().some((q) => Math.hypot(q.x - p.x, q.y - p.y) <= q.r);
@@ -414,7 +424,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
       expect(r.run1View().dark).toBe(false);
     }
     expect(r.state.warmth).toBe(RUN7.warmth);
-  });
+  }));
 
   it("covered in a dark gap, they come for him and take his warmth: the round again", () => {
     const r = room(8), g = r.state.game, me = g.players[0]!;
@@ -535,7 +545,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     }
   });
 
-  it("a whole run by the stand-in, recorded, replays to the same end", () => {
+  it("a whole run by the stand-in, recorded, replays to the same end", () => slowShard(() => {
     const r = new Run7Room({ every: () => () => {} }, () => 99);
     r.auto = true;
     r.record();
@@ -547,7 +557,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(again.state.end?.done).toBe(true);
     expect(again.state.game.tick).toBe(r.state.game.tick);
     expect(again.state.at).toBe(51.5);
-  });
+  }));
 
   it("nothing a player can read says he lost or sank", () => {
     const files = [...readdirSync("src/client").filter((f) => f.startsWith("city")).map((f) => `src/client/${f}`), "src/engine/city.ts", "src/server/city.ts"];
