@@ -883,6 +883,8 @@ describe("the camps on the map after runs 5 and 6", () => {
     const g = (r as unknown as { game: { board: { center: { x: number; y: number } }; players: { pos: { x: number; y: number } }[] } }).game, c = g.board.center;
     const at = g.players.map((p) => [p.pos.x - c.x, p.pos.y - c.y]);
     for (const k of ["rook", "her", "fen"] as const) expect(at).toContainEqual([Math.round(CAMPS.seats[k][0]), Math.round(CAMPS.seats[k][1])]);
+    // All three sit at the fire through it (Ladi, 6 Dec: she sits too).
+    expect(r.storyView().wayside!.acts!.filter((a) => a.act === "sit")).toHaveLength(3);
   });
 
   it("camp 2: Fen says the creed wrong, Rook thinks of Lumi, Fen gives his own name and then hers, in that order", () => {
@@ -898,6 +900,8 @@ describe("the camps on the map after runs 5 and 6", () => {
     expect(at(/That's Solenne/)).toBeGreaterThan(at(/^Rook\.$/));
     // Her name is in nothing before Fen's line.
     expect(texts.slice(0, at(/That's Solenne/)).some((t) => /Solenne/.test(t))).toBe(false);
+    // She has got up for her step nearer the fire; the other two still sit.
+    expect(r.storyView().wayside!.acts!.filter((a) => a.act === "sit")).toHaveLength(2);
     expect(said[at(/That's Solenne/)]!.draft).toBe(true);
     expect(names.filter((n) => n)).toEqual(["fen", "fen+her"]);
   });

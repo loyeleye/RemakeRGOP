@@ -5265,9 +5265,12 @@ export class World {
         // Run 6, v5: her walk with the boy by the shoulder plays while she moves, where the cast has it.
         if (actClip && (!moving || act === "lead") && p.beam === null) anim.set(actClip as CastMove);
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
-        this.stepSeat(rig, !!st.wayside && (act === "sit" || !!rig.seat?.visible) && st.wayside.saved === undefined);
+        // The stone stays under whoever is on it or getting on or off it, and is gone once they have walked away.
+        this.stepSeat(rig, !!st.wayside && (act === "sit" || (!!rig.seat?.visible && !moving && act !== undefined)) && st.wayside.saved === undefined);
         anim.update(time);
-        rig.root.position.set(wx, sitLift, wz);
+        // A wayside fire's stone is a little higher than a sitting figure's own seat.
+        const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
+        rig.root.position.set(wx, sitLift + stoneLift, wz);
         this.stepSnack(rig, anim.at("snack"));
         if (rig.cast === "rook" && rig.body) this.stepFist(rig.body, st);
         if (rig.cast?.startsWith("outrider") && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);

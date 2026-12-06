@@ -1140,6 +1140,9 @@ export class WaysideRoom {
   /** What the two at the fire are doing, for their clips (the view falls back to idle where the cast has none). */
   private acts(): { id: number; act: string }[] {
     const g = this.game, v = this.v5, S = RUN6.sun, out: { id: number; act: string }[] = [];
+    // The camp after the run: the three sit at the fire once they are at their places (Ladi, 6 Dec: that she never sits was a misunderstanding
+    // of an earlier note of theirs; she sits with them while Rook says the creed). In camp 2 she gets up for her one step nearer the fire.
+    if (this.camp && this.camp.i >= 0) return [ROOK_ID, FEN_ID, ...(this.camp.up ? [] : [SOLENNE_ID])].map((id) => ({ id, act: "sit" }));
     // Run 5: she stands on watch (no act: she idles on her feet); he stirs the pot (his pointing, until the cast's clip is in).
     if (this.run === 5) return [{ id: FEN_ID, act: "stir" }];
     const t = g.tick;
@@ -1626,13 +1629,13 @@ export class WaysideRoom {
 
   // ------------------------------------------------------------------ the camp
 
-  private camp: { i: number; until: number; from: number; looks: Map<number, "fire" | "rook" | "her" | "fen" | "away">; fen: boolean; her: boolean } | null = null;
+  private camp: { i: number; until: number; from: number; looks: Map<number, "fire" | "rook" | "her" | "fen" | "away">; fen: boolean; her: boolean; /** She has got up for her step nearer the fire (camp 2). */ up: boolean } | null = null;
   /** One tick of the camp after the run (CAMPS): Rook to his place by the fire, then its steps in order. True once it is over. */
   private campStep() {
     const g = this.game, R = this.R, c = g.board.center, steps = this.run === 5 ? CAMPS.camp1 : CAMPS.camp2;
     const ids = { rook: ROOK_ID, her: SOLENNE_ID, fen: FEN_ID };
     if (!this.camp) {
-      this.camp = { i: -1, until: -1, from: g.tick, looks: new Map(), fen: false, her: false };
+      this.camp = { i: -1, until: -1, from: g.tick, looks: new Map(), fen: false, her: false, up: false };
       // Everyone to their seat by the fire (CAMPS.seats).
       for (const k of ["rook", "her", "fen"] as const) g.command(ids[k], { action: { kind: "walk", to: pt(c.x + Math.round(CAMPS.seats[k][0]), c.y + Math.round(CAMPS.seats[k][1])) } });
     }
@@ -1650,6 +1653,7 @@ export class WaysideRoom {
     if (st.name === "fen") C.fen = true;
     if (st.name === "her") C.her = true;
     if (st.step) {
+      C.up = true;
       // Her one step nearer the fire.
       const sol = this.player(SOLENNE_ID), a = this.stepOn(sol.pos, pt(c.x, c.y));
       sol.prev = sol.pos;

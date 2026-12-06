@@ -4299,6 +4299,9 @@ function castOf(): Map<number, string> | undefined {
   if (room.story.wayside?.run === 6) for (const [id, n] of m) if (n === "solenne" || n === "fen") m.set(id, run6Cast(n));
   // Run 5: the boy at his pot, once that figure is in.
   if (room.story.wayside?.run === 5) for (const [id, n] of m) if (n === "fen") m.set(id, run5Cast(n));
+  // The camp after runs 5 and 6: seated, Rook and the boy are in their sitting figures and she in her usual one, which has the sitting clip
+  // (her run 6 figure and the boy's run 5 and run 6 ones have none).
+  for (const a of room.story.wayside?.acts ?? []) if (a.act === "sit" && room.story.wayside?.camp) { const n = m.get(a.id); if (n) m.set(a.id, n.startsWith("solenne") ? "solenne" : sitCast(n.startsWith("fen") ? "fen" : n)); }
   // The walk: his hood snags and comes off in run 2's ending, and stays down through the fight (runs 3 and 4).
   if (RUN2.end.yard.gate.on === 1) {
     const end = room.story.run2?.scene?.end;
