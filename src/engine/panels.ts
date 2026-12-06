@@ -109,7 +109,7 @@ export const PANELS = {
     always: true,
     shaped: true,
     panels: [
-      { slot: "p2-home-1-v3", hold: 3, shape: [1, 1, 0.96], ph: "She is on her knees in the street, holding him." },
+      { slot: "p2-home-1-v4", hold: 3, shape: [1, 1, 0.96], ph: "She is on her knees in the street, holding him." },
       { slot: "p2-home-2-v2", hold: 2.5, shape: [1, 1, 0.96], ph: "Rook, watching the two of them." },
       { slot: "p2-home-2b-v1", hold: 1.2, cut: true, shape: [1, 1, 0.96], ph: "The same, a beat later: his eyes closed." },
       { slot: "p2-home-3-v3", hold: 2, shape: [824, 512, 0.44], ph: "His left fist, closed at the empty ring on his belt, light leaking between the fingers." },
