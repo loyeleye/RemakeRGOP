@@ -25,6 +25,8 @@ export const RUN5 = {
   respawnPause: 6,
   /** The shard in his fist: open, a lit pool of this radius and pulls of this reach; covered, dark and no pulls. Open at the start. */
   shard: { pool: 4, reach: 6, open: 1 },
+  /** Heavy lights (engine/heavy.ts): `all` 1, every light here is one (Ladi, 5 Dec); `firstRoundCovered` 1, the first round starts with the shard covered, so his first pull fails and teaches it. */
+  heavy: { all: 1, firstRoundCovered: 1 },
   /** As run 1: a push aimed within this many degrees of the fire goes on into it. */
   pushHome: 40,
   homeBend: 3,
@@ -158,6 +160,8 @@ export const RUN6 = {
   least: 4,
   respawnPause: 6,
   shard: { pool: 4, reach: 6, open: 1 },
+  /** Heavy lights: `all` 1, every light here is one, the far-bank cluster and the boy's too (her sweep and his hands still move them). */
+  heavy: { all: 1, firstRoundCovered: 0 },
   pushHome: 40,
   homeBend: 3,
   glow: 1.5,

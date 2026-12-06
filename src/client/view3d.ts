@@ -35,6 +35,7 @@ import { STREAM_U, dressWaysideStream } from "./wayside-stream.js";
 import { dressWaysideGround, waysideStoneMap } from "./wayside-ground.js";
 import { RUN5, RUN6 } from "../engine/wayside.js";
 import { CITY } from "../engine/city.js";
+import { HEAVY } from "../engine/heavy.js";
 import { CityFx } from "./city-dress.js";
 import { city8Step } from "./city8-dress.js";
 import { dressCulvertGround } from "./culvert-ground.js";
@@ -1067,6 +1068,8 @@ const TMP_COLOR = new THREE.Color();
 // ------------------------------------------------------------------ scene
 
 interface PlayerRig {
+  /** His left hand's bone, looked up once (a heavy light leans toward it). */
+  fistL?: THREE.Object3D | null;
   root: THREE.Group;
   body: THREE.Object3D | null;
   bodyKind: string | null;
@@ -1107,6 +1110,8 @@ interface WispRig {
   earth?: THREE.Mesh;
   /** Run 7: when her helping line was last on it. */
   heldLit?: number;
+  /** A heavy light's dress: its knot of light (two coils turning), its still pool, how far it has lifted and leant (0 to 1). */
+  heavy?: { knot: THREE.Group; coil: THREE.Mesh; inner: THREE.Mesh; pool: THREE.Mesh; seal: THREE.Group; ink: THREE.MeshBasicMaterial; up: number; lean: number };
   /** Run 8: its shadow on the chalk, soft and hard. */
   shade?: [THREE.Mesh, THREE.Mesh];
   /** Run 8: the wisp's glow on pale chalk, a soft warm stain round it (an added glow would vanish on white). */
@@ -4575,6 +4580,74 @@ export class World {
     rig.root.add(body);
   }
 
+  /**
+   * A heavy light's look and manner. A knot of light with a slow turn inside and a small hard point at its heart, in place of the plain
+   * soft ball; it sits low and does not bob, over a still pool. With the shard shown and him in reach it brightens and lifts a little;
+   * pulled, it lifts and its sparks trail. At a covered pull it leans toward his left fist, where her light is, and settles back.
+   */
+  private stepHeavy(rig: WispRig, w: { id: number; holder: number | null }, hv: { heavy?: number[]; stir?: { wisp: number; left: number; of: number }; shard: { shown: boolean }; reach: number }, st: DrawState, time: number, lit: number) {
+    if (!rig.heavy) {
+      const col = (rig.core.material as THREE.MeshBasicMaterial).color;
+      const knot = new THREE.Group();
+      const coil = new THREE.Mesh(new THREE.TorusKnotGeometry(0.2, 0.026, this.low ? 48 : 96, 6, 2, 3), new THREE.MeshBasicMaterial({ color: col.clone(), transparent: true }));
+      const inner = new THREE.Mesh(new THREE.TorusKnotGeometry(0.1, 0.018, this.low ? 32 : 64, 5, 3, 2), new THREE.MeshBasicMaterial({ color: col.clone(), transparent: true }));
+      const point = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+      knot.add(coil, inner, point);
+      rig.root.add(knot);
+      const pool = new THREE.Mesh(SHADE_GEO, new THREE.MeshBasicMaterial({ map: GLOW, color: col.clone().multiplyScalar(0.35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      rig.root.add(pool);
+      // Seen from above the knot is small: a fine ring of light lies on the ground round it, two bands and six short strokes, turning slowly.
+      const seal = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: col.clone(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      seal.add(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.54, 40).rotateX(-Math.PI / 2), ink), new THREE.Mesh(new THREE.RingGeometry(0.36, 0.38, 32).rotateX(-Math.PI / 2), ink));
+      for (let i = 0; i < 6; i++) {
+        const stroke = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.16).rotateX(-Math.PI / 2), ink);
+        stroke.position.set(Math.sin((i * Math.PI) / 3) * 0.45, 0, Math.cos((i * Math.PI) / 3) * 0.45);
+        stroke.rotation.y = (i * Math.PI) / 3;
+        seal.add(stroke);
+      }
+      pool.add(seal);
+      rig.heavy = { knot, coil, inner, pool, seal, ink, up: 0, lean: 0 };
+    }
+    const H = rig.heavy, me = this.players.get(st.me), root = rig.root.position;
+    H.knot.visible = H.pool.visible = true;
+    rig.core.visible = false;
+    const near = !!me && Math.max(Math.abs(me.root.position.x - root.x), Math.abs(me.root.position.z - root.z)) <= hv.reach + 0.5;
+    const moving = w.holder !== null, ready = hv.shard.shown && near;
+    H.up += ((moving ? 1 : ready ? 0.45 : 0) - H.up) * 0.12;
+    // The stir: toward his left fist and back, over its ticks.
+    const stir = hv.stir?.wisp === w.id ? Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - (hv.stir.left - Math.min(1, st.t)) / hv.stir.of))) : 0;
+    H.lean += (stir - H.lean) * 0.35;
+    const y = 0.3 + 0.28 * H.up;
+    root.y = y;
+    if (H.lean > 0.005 && me) {
+      if (me.fistL === undefined) me.fistL = me.body?.getObjectByName("hand_L") ?? null;
+      const to = me.fistL ? me.fistL.getWorldPosition(new THREE.Vector3()) : me.root.position.clone().setY(1);
+      const d = to.sub(root), n = Math.hypot(d.x, d.z) || 1;
+      root.x += (d.x / n) * 0.42 * H.lean;
+      root.z += (d.z / n) * 0.42 * H.lean;
+      root.y += 0.12 * H.lean;
+    }
+    // The slow turn inside: the two coils go round against each other.
+    H.coil.rotation.set(0.5, time * 0.35 + w.id, 0);
+    H.inner.rotation.set(time * 0.5 + w.id * 1.3, -time * 0.6, 0.3);
+    const bright = 0.75 + 0.5 * H.up + 0.4 * H.lean;
+    (H.coil.material as THREE.MeshBasicMaterial).opacity = Math.min(1, 0.9 * lit * bright);
+    (H.inner.material as THREE.MeshBasicMaterial).opacity = Math.min(1, lit * bright);
+    H.pool.position.y = 0.04 - root.y;
+    H.pool.scale.setScalar(HEAVY.glow * 2);
+    // The seal keeps its own size inside the pool's, and turns.
+    H.seal.scale.setScalar(1 / (HEAVY.glow * 2));
+    H.seal.position.y = 0.01;
+    H.seal.rotation.y = time * 0.25 + w.id;
+    H.ink.opacity = Math.min(1, 0.85 * lit * (0.7 + 0.3 * H.up));
+    (H.pool.material as THREE.MeshBasicMaterial).opacity = Math.min(1, 0.5 * lit * (0.8 + 0.4 * H.up));
+    // Its own glow is kept down, so the knot shows through it; it opens up as it lifts.
+    rig.halo.material.opacity *= 0.18 + 0.6 * H.up;
+    rig.halo.scale.setScalar(1.0 + 0.5 * H.up);
+    rig.light.intensity *= 0.8 + 0.5 * H.up;
+    rig.trail.visible = moving;
+  }
+
   private makeWisp(guild: Guild): WispRig {
     const col = GUILD_COLORS[guild]!;
     const root = new THREE.Group();
@@ -4894,6 +4967,10 @@ export class World {
         rig.halo.position.copy(rig.base[1]).add(new THREE.Vector3((dx / dl) * 0.55, -0.1, (dz / dl) * 0.55).multiplyScalar(rig.lean * wob));
       }
       rig.trail.visible = stone < 0.5;
+      // A heavy light (engine/heavy.ts): the same size, but light wound on itself, low and still over its own pool.
+      const hv = st.wayside ?? st.city;
+      if (hv?.heavy?.includes(w.id) && !w.away) this.stepHeavy(rig, w, hv, st, time, s * dim * low);
+      else if (rig.heavy) (rig.heavy.knot.visible = rig.heavy.pool.visible = false), (rig.core.visible = true);
       if (w.rim > 0) rimPulse = Math.max(rimPulse, 1);
       const hide = !!st.dying?.blind;
       if (hide !== !!rig.root.userData.blind) (rig.root.visible = !hide), (rig.root.userData.blind = hide);

@@ -1,5 +1,6 @@
 import { PANELS } from "../src/engine/panels.js";
 import { describe, expect, it } from "vitest";
+import { HEAVY } from "../src/engine/heavy.js";
 import { Mover, Tile } from "../src/engine/board.js";
 import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
 import { Run5Room, Run6Room, farSide, overWater, replayWayside, type WaysideRecording } from "../src/server/wayside.js";
@@ -10,9 +11,11 @@ RUN5.lineSec = 0;
 // The camps after each run have their own tests; everywhere else the run is done when its ending is.
 (CAMPS as { on: number }).on = 0;
 
-function room(seed: number) {
+/** A run 5 room with the shard open, as these tests were written (the first round now starts covered, which has its own test: `covered`). */
+function room(seed: number, covered = false) {
   const r = new Run5Room({ every: () => () => {} }, () => seed);
   r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+  if (!covered && !r.state.shard) r.turnKey();
   return r;
 }
 
@@ -70,6 +73,50 @@ describe("Part 2, run 5, the first wayside fire", () => {
     r.turnKey();
     expect(r.state.shard).toBe(false);
     expect(g.inReach(me, w)).toBe(false);
+  });
+
+  it("heavy lights: every light is one; the first round starts covered and a pull only stirs it, with his thought once; shown, it comes; a retry starts shown", () => {
+    const said: { who: string; text: string; thought?: boolean; draft?: boolean }[] = [];
+    const r = new Run5Room({ every: () => () => {} }, () => 5);
+    const link = r.connect((m) => m.t === "say" && said.push(...m.lines));
+    const send = (m: object) => link.message(JSON.stringify(m));
+    send({ t: "hello" });
+    const g = r.state.game, me = g.players[0]!, w = g.wisps[0]!;
+    expect(r.state.shard).toBe(false);
+    r.onTick();
+    // Out from the brazier, so it does not bank where it lies.
+    const at = { x: me.pos.x + (me.pos.x < g.board.center.x ? -4 : 4), y: me.pos.y };
+    w.pos = w.prev = { ...at };
+    w.target = null;
+    expect(r.view().story!.wayside!.heavy!.length).toBe(g.wisps.length);
+    send({ t: "act", action: { kind: "staff", wisp: w.id } });
+    expect(me.action.kind).not.toBe("staff");
+    expect(r.view().story!.wayside!.stir).toEqual({ wisp: w.id, left: HEAVY.stir, of: HEAVY.stir });
+    r.onTick();
+    r.onTick();
+    expect(w.pos).toEqual(at);
+    const thought = said.filter((l) => l.text === HEAVY.thought.text);
+    expect(thought.length).toBe(1);
+    expect(thought[0]).toMatchObject({ who: "Rook", thought: true, draft: true });
+    // Again: it stirs, and he does not think it twice.
+    for (let i = 0; i < HEAVY.stir; i++) r.onTick();
+    send({ t: "act", action: { kind: "staff", wisp: w.id } });
+    r.onTick();
+    expect(said.filter((l) => l.text === HEAVY.thought.text).length).toBe(1);
+    // Shown, it comes.
+    send({ t: "fight", shard: true });
+    expect(r.state.shard).toBe(true);
+    send({ t: "act", action: { kind: "staff", wisp: w.id } });
+    r.onTick();
+    expect(me.action.kind).toBe("staff");
+    r.onTick();
+    expect(w.pos).not.toEqual(at);
+    // Covered mid-pull: let go.
+    send({ t: "fight", shard: true });
+    expect(me.action.kind).toBe("idle");
+    // A retry starts with the shard shown, as before.
+    r.debug("restart");
+    expect(r.state.shard).toBe(true);
   });
 
   it("covered and out past the light, the nightshades come for him and take his warmth", () => {

@@ -20,6 +20,7 @@ import { Game, TICK_MS, flingOffset, slideStep, type Command, type GameSnapshot,
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryView } from "../engine/protocol.js";
 import { CITY_PLACE, RUN7, SHARD_DIMS, cityAt, cityBoard, cityTile, pathAt, pathLength, type CityDials, type CityRun, type CityView, type XY } from "../engine/city.js";
+import { HEAVY, stirView, type Stir } from "../engine/heavy.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
@@ -200,7 +201,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
         if (msg.toggleRun || msg.toggleMode) this.game.command(ROOK_ID, { toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
         const action = cleanAction(msg.action, this.game);
         if (!action) return;
-        if (action.kind === "staff" && !this.canTouch(action.wisp)) return;
+        if (action.kind === "staff" && !this.canTouch(action.wisp)) return void this.stirIt(action.wisp);
         this.game.command(ROOK_ID, { action });
         return;
       }
@@ -224,7 +225,12 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     if (F && !this.shard && this.light < F.least) return;
     this.shard = !this.shard;
     const me = this.rook();
-    if (this.pullsNeedShard && !this.shard && me.action.kind === "staff") me.action = { kind: "idle" };
+    if (!this.shard && me.action.kind === "staff" && (this.pullsNeedShard || this.heavy.has(me.action.wisp))) {
+      // A heavy light let go settles where it is.
+      const w = this.game.wisps[me.action.wisp];
+      if (w && this.heavy.has(w.id)) w.target = null;
+      me.action = { kind: "idle" };
+    }
   }
 
   /**
@@ -236,7 +242,20 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
 
   /** Only a light that is there (and, where the run says so, only with the shard open; a run may forbid more). */
   protected canTouch(wisp: number) {
-    return (this.shard || !this.pullsNeedShard) && !this.game.away.has(wisp);
+    return (this.shard || !(this.pullsNeedShard || this.heavy.has(wisp))) && !this.game.away.has(wisp);
+  }
+
+  /** The heavy lights (engine/heavy.ts), by id: a light keeps its spot, so the lights of the spots nearest the run's line (a run names it). */
+  protected heavy = new Set<number>();
+  protected stir: Stir | null = null;
+
+  /** A refused pull on a heavy light in his reach, the shard covered: it stirs (leans toward him, settles back). */
+  protected stirIt(wisp: number) {
+    const g = this.game, w = g.wisps[wisp], me = this.rook();
+    if (this.shard || !w || !this.heavy.has(wisp) || g.away.has(wisp)) return;
+    if (Math.max(Math.abs(me.pos.x - w.pos.x), Math.abs(me.pos.y - w.pos.y)) > this.R.shard.reach || !g.board.canSee(me.pos, w.pos)) return;
+    if (this.stir && g.tick < this.stir.until) return;
+    this.stir = { wisp, until: g.tick + HEAVY.stir };
   }
 
   /** A round from the start: the glass full, his warmth whole, the lights at their spots. */
@@ -246,6 +265,8 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     const spots = st.spots.map(cityTile).filter((q) => board.passable(q, Mover.Wisp));
     const n = Math.max(0, Math.min(Math.round(R.wisps), spots.length));
     this.spotOf = spots.slice(0, n);
+    this.heavy = new Set();
+    this.stir = null;
     this.game = new Game(
       { ...shrine, board, spawnField: spots.length ? spots : shrine.spawnField, farField: [], farShare: 0 },
       [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...st.others.map((o) => ({ id: o.id, guild: 0 as Guild, name: o.name }))],
@@ -349,7 +370,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     const cmd = play(this.botView());
     if (cmd?.shard) this.turnKey();
     if (cmd && (cmd.action || cmd.toggleRun || cmd.toggleMode)) {
-      if (cmd.action?.kind === "staff" && !this.canTouch(cmd.action.wisp)) return;
+      if (cmd.action?.kind === "staff" && !this.canTouch(cmd.action.wisp)) return void this.stirIt(cmd.action.wisp);
       this.game.command(ROOK_ID, cmd);
     }
   }
@@ -597,6 +618,8 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
       run: this.run,
       left: Math.max(0, R.glass - g.tick),
       of: R.glass,
+      ...(this.heavy.size ? { heavy: [...this.heavy] } : {}),
+      ...(stirView(this.stir, this.game.tick) ? { stir: stirView(this.stir, this.game.tick)! } : {}),
       shard: { shown: this.shard, glow: this.shard ? 1 : 0, of: 1, ...(R.shard.fill ? { fill: this.light, ...(!this.shard && this.light < R.shard.fill.least ? { low: true as const } : {}) } : {}) },
       pool: this.shardPool(),
       reach: R.shard.reach,
@@ -698,7 +721,7 @@ export interface Run7BotView {
   /** How far along the cart's line the porter's way first goes dark (null: lit to the gate), and his place there. */
   dark: { at: number; x: number; y: number } | null;
   /** Each light: where it is, whether it is still at its own spot, and whether he holds it. */
-  wisps: { id: number; x: number; y: number; home: boolean; held: boolean; dim: boolean }[];
+  wisps: { id: number; x: number; y: number; home: boolean; held: boolean; dim: boolean; /** A heavy light: it comes only with the shard shown. */ heavy?: true }[];
   shades: { x: number; y: number; on: boolean }[];
   /** The porter's place when the cart is `at` along its line (for planning). */
   porterAt(at: number): { x: number; y: number };
@@ -719,8 +742,11 @@ export const standIn7: Run7Bot = (v) => {
   const F = RUN7.shard.fill;
   if (F) {
     const lit = v.pools.some((q) => !(v.shard && q.x === me.pos.x && q.y === me.pos.y) && Math.hypot(q.x - me.pos.x, q.y - me.pos.y) <= q.r);
-    const want = !lit && v.shades.some((q) => Math.hypot(q.x - me.pos.x, q.y - me.pos.y) <= 5);
+    // A heavy light comes only with the shard shown: it shows it at the stand for that pull, and waits there while the shard is too dim.
+    const j = jobs.get(g), hv = !!j && !!v.wisps.find((q) => q.id === j.wisp)?.heavy && !!j.stand && me.pos.x === j.stand.x && me.pos.y === j.stand.y;
+    const want = hv || (!lit && v.shades.some((q) => Math.hypot(q.x - me.pos.x, q.y - me.pos.y) <= 5));
     if (want !== v.shard && (!want || v.light >= F.least)) return { shard: true };
+    if (hv && !v.shard) return null;
   } else if (!v.shard) return { shard: true };
   let job = jobs.get(g) ?? null;
   // A job is done once its light lies still on its tile, or is gone.
@@ -791,6 +817,14 @@ export class Run7Room extends CityRoom<typeof RUN7, Run7BotView> {
     this.rook().run = true;
     this.player(PORTER_ID).run = false;
     this.standPorter();
+    // The heavy lights: those of the spots nearest the porter's line.
+    const near = (q: Pt) => {
+      let d = Infinity;
+      for (let at = 0; at <= this.len; at += 0.5) d = Math.min(d, Math.hypot(this.porterAt(at).x - q.x, this.porterAt(at).y - q.y));
+      return d;
+    };
+    const order = this.spotOf.map((q, id) => ({ id, d: near(q) })).sort((x, y) => x.d - y.d || x.id - y.id);
+    for (const o of order.slice(0, Math.max(0, Math.round(RUN7.heavy.near)))) this.heavy.add(o.id);
   }
 
   /** The gate's lamps: full at the start, down to `low` of that as the glass runs, out once it has shut. */
@@ -980,7 +1014,7 @@ export class Run7Room extends CityRoom<typeof RUN7, Run7BotView> {
       porter: { x: p.x, y: p.y, waiting: !this.stepped && this.at < this.len },
       pools,
       dark,
-      wisps: this.live().map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, home: this.atSpot(w.id), held: w.holder !== null, dim: this.dimOf(w.id) > 0 })),
+      wisps: this.live().map((w) => ({ id: w.id, x: w.pos.x, y: w.pos.y, home: this.atSpot(w.id), held: w.holder !== null, dim: this.dimOf(w.id) > 0, ...(this.heavy.has(w.id) ? { heavy: true as const } : {}) })),
       shades: this.shades.filter((s) => !s.gone).map((s) => ({ x: s.x, y: s.y, on: s.on })),
       porterAt: (at) => this.porterAt(at),
       game: g,

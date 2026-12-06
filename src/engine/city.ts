@@ -6,6 +6,7 @@
 
 import { Board, Tile, pt, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
+import type { HeavyView } from "./heavy.js";
 
 /** A city tile, or a point between tiles (the cart's line runs down the middle of a 4-wide lane, at x.5). */
 export type XY = readonly [number, number];
@@ -266,6 +267,8 @@ export interface CityDials {
   wisps: number;
   respawnPause: number;
   /** The shard in his fist: open, a lit pool of this radius and pulls of this reach; covered, dark (he still pulls: Ladi, 5 Dec; only run 9's lantern needs to be open to draw a light). `open` 1: open at the start. */
+  /** Heavy lights: how many of the spots nearest the run's line hold them (run 7). */
+  heavy?: { near: number };
   shard: {
     pool: number;
     reach: number;
@@ -300,7 +303,7 @@ export interface CityDials {
  * build's pick is marked "the build's pick".
  */
 /** Rook's thought the first time the shard runs down (the story thread's draft, 5 Dec; not seen by Ladi). Unvoiced. */
-export const SHARD_DIMS = { who: "Rook", text: "It was brighter when she was near.", thought: true as const, draft: true as const };
+export const SHARD_DIMS = { who: "Rook", text: "It is going dim. It never did that on the road.", thought: true as const, draft: true as const };
 
 export const RUN7 = {
   shrine: CITY.shrine,
@@ -341,6 +344,8 @@ export const RUN7 = {
    * pulls no longer needing the shard, the stand-in bot reaches the gate at about tick 158 of 220 on most seeds, down to one warmth: not yet played by a person.
    */
   shard: { pool: 4, reach: 6, open: 1, fill: { full: 13, back: 17, least: 0.25, small: 0.5, thought: 0.5 } },
+  /** Heavy lights (engine/heavy.ts): the `near` spots nearest the porter's line hold heavy ones, so the quick lights cost him shard and the free ones lie farther out in the dark. */
+  heavy: { near: 4 },
   warmth: 3,
   /** The nightshades stand in the dark gaps and alleys, never on lit ground, and never within `off` tiles of the cart or the porter; run 1's hold numbers. Dark, he draws those within `reach` steps of him through the dark. */
   shades: { count: 6, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, reach: 20, off: 2.5 },
@@ -365,7 +370,7 @@ RUN7 satisfies CityDials;
  * What a city run shows (StoryView.city, beside `run1` for the nightshades and his warmth, and `dusk` for the dark and
  * its pools). Board tiles throughout. The first block is every city run's; the rest is run 7's.
  */
-export interface CityView {
+export interface CityView extends HeavyView {
   run: CityRun;
   /** The glass: ticks left of how many. */
   left: number;

@@ -153,6 +153,8 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   private readyAt = 0;
   private first: { tick: number; x: number; y: number } | null = null;
   /** The tick of the last light banked, and the tick the bell came with the brazier unlit. */
+  /** Ticks he has stood by the lit brazier toward his next mark of warmth (RUN9.mend). */
+  private mending = 0;
   private fed = -1;
   private rung = -1;
   private readonly brazier = cityTile(P9.brazier);
@@ -168,6 +170,7 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
     this.first = null;
     this.fed = -1;
     this.rung = -1;
+    this.mending = 0;
     // The warehouse brazier is the bank: the round has its own copy of the board (CityRoom.round), so only its bank moves.
     g.moveBank(this.brazier);
     g.waterLight = null;
@@ -351,6 +354,11 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
       this.fed = g.tick;
       this.warmth = Math.min(R.warmth, this.warmth + R.warmthBack * g.banks.length);
     }
+    // By the brazier with a light in it, his warmth comes back a mark at a time.
+    const M = R.mend, by = Math.hypot(me.pos.x - this.brazier.x, me.pos.y - this.brazier.y);
+    if (M.ticks > 0 && this.banks() >= 1 && this.warmth < R.warmth && by <= Math.max(M.near, this.brazierPool())) {
+      if (++this.mending >= M.ticks) (this.mending = 0), (this.warmth = Math.min(R.warmth, this.warmth + 1));
+    } else this.mending = 0;
     // The spots fill again together (refill): a banked light stays away until the last of them is in.
     if (R.refill > 0 && g.away.size < g.wisps.length) for (const id of g.away.keys()) g.away.set(id, g.tick + Math.max(1, R.respawnPause) + 1);
     if (this.banks() >= R.need) {

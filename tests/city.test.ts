@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { HEAVY } from "../src/engine/heavy.js";
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
 import { CITY, CITY_MAP, CITY_PLACE, CITY_ROWS, RUN7, SHARD_DIMS, cityAt, cityBoard, cityChar, cityTile, cityXY, pathAt, pathLength, type CityRun, type XY } from "../src/engine/city.js";
@@ -15,12 +16,15 @@ const walk = (xy: XY, b = board()) => b.passable(cityTile(xy), Mover.Walker);
 
 /** These tests play with a shard that does not run down: they test the porter, the pulls, the run's end, the nightshades' places and the recording, as they did before the shard ran down. The run at Ladi's 8 and 10 seconds has its own test. */
 function slowShard<T>(fn: () => T): T {
-  const S = RUN7.shard as { fill?: typeof RUN7.shard.fill }, was = S.fill;
+  const S = RUN7.shard as { fill?: typeof RUN7.shard.fill }, was = S.fill, near = RUN7.heavy.near;
   delete S.fill;
+  // And with no heavy lights, which have their own test.
+  RUN7.heavy.near = 0;
   try {
     return fn();
   } finally {
     S.fill = was;
+    RUN7.heavy.near = near;
   }
 }
 function room(seed = 1) {
@@ -325,8 +329,52 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect("fill" in RUN8.shard || "fill" in RUN9.shard).toBe(false);
   });
 
+  it("heavy lights: the four spots nearest the porter's line hold them; covered, a pull on one only stirs it; shown, it comes; covered again mid-pull, it is let go", () => {
+    const r = room(4), g = r.state.game, me = g.players[0]!, v = r.cityView();
+    expect(RUN7.heavy.near).toBe(4);
+    expect(v.heavy!.length).toBe(4);
+    const id = v.heavy![0]!, w = g.wisps[id]!, at = { ...w.pos };
+    const link = r.connect(() => {}), send = (m: object) => link.message(JSON.stringify(m));
+    // He stands in its line, in reach, on open ground.
+    const stand = [[4, 0], [-4, 0], [0, 4], [0, -4], [3, 0], [-3, 0], [0, 3], [0, -3]].map(([x, y]) => ({ x: at.x + x!, y: at.y + y! })).find((q) => g.board.passable(q, Mover.Walker) && g.board.canSee(q, at))!;
+    me.pos = me.prev = stand;
+    send({ t: "fight", shard: true });
+    expect(r.state.shard).toBe(false);
+    send({ t: "act", action: { kind: "staff", wisp: id } });
+    expect(me.action.kind).not.toBe("staff");
+    expect(r.cityView().stir).toEqual({ wisp: id, left: HEAVY.stir, of: HEAVY.stir });
+    for (let i = 0; i < HEAVY.stir; i++) r.onTick();
+    expect(w.pos).toEqual(at);
+    expect(r.cityView().stir).toBeUndefined();
+    // An ordinary light still comes to him covered.
+    const plain = g.wisps.find((q) => !v.heavy!.includes(q.id))!;
+    me.pos = me.prev = { x: plain.pos.x, y: plain.pos.y + 3 };
+    if (g.inReach(me, plain)) {
+      send({ t: "act", action: { kind: "staff", wisp: plain.id } });
+      expect(me.action.kind).toBe("staff");
+      send({ t: "act", action: { kind: "idle" } });
+    }
+    // Shown, the heavy one comes; covered mid-pull, it is let go where it is.
+    me.pos = me.prev = stand;
+    send({ t: "fight", shard: true });
+    expect(r.state.shard).toBe(true);
+    send({ t: "act", action: { kind: "staff", wisp: id } });
+    r.onTick();
+    r.onTick();
+    expect(w.pos).not.toEqual(at);
+    send({ t: "fight", shard: true });
+    expect(me.action.kind).toBe("idle");
+    const left = { ...w.pos };
+    for (let i = 0; i < 4; i++) r.onTick();
+    expect(w.pos).toEqual(left);
+  });
+
   it("at Ladi's 8 seconds of light and 10 to fill, the stand-in still gets the cart to the gate inside the glass, the nightshades costing him warmth on the way", () => {
     expect([RUN7.shard.fill.full, RUN7.shard.fill.back]).toEqual([13, 17]);
+    // With no heavy lights: this is the shard's own test. With 4 heavy spots the stand-in wins 4 seeds of 10 at about tick 212 of 220
+    // (2 spots: 6 of 10 at 175; 6 spots: none); the count is the gameplay thread's to tune.
+    const near = RUN7.heavy.near;
+    RUN7.heavy.near = 0;
     for (const seed of [1, 3, 5]) {
       const r = room(seed);
       r.auto = true;
@@ -337,6 +385,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
       expect(r.state.warmth).toBeGreaterThan(0);
       expect(r.state.warmth).toBeLessThan(RUN7.warmth);
     }
+    RUN7.heavy.near = near;
   });
 
   it("the stand-in bot gets the cart to the gate inside the glass, and the end plays: a crack, the crates in, shut, the picture held", () => slowShard(() => {

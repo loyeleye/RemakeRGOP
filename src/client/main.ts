@@ -2242,12 +2242,12 @@ function renderPad(s: GameSnapshot | null) {
   $("shard").hidden = !sh;
   if (sh) {
     // The key on the button, on a keyboard (Space; H as well).
-    // Where the shard runs down (run 7): the button fills as it does, and reads "Shard filling" while it is too far down to show.
+    // Where the shard runs down (run 7): the button fills as it does, and reads "Shard brightening" while it is too far down to show.
     const { fill, low = false } = sh as { fill?: number; low?: boolean };
     $("shard").classList.toggle("meter", fill !== undefined);
     $("shard").classList.toggle("low", low);
     if (fill !== undefined) $("shard").style.setProperty("--fill", `${Math.round(fill * 100)}%`);
-    const label = city9Key(room?.story?.city, sh.shown) ?? (low ? "Shard filling" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") ? "" : "Space";
+    const label = city9Key(room?.story?.city, sh.shown) ?? (low ? "Shard brightening" : sh.shown ? "Hide shard" : "Show shard"), key = document.body.classList.contains("touch") ? "" : "Space";
     if ($("shard").dataset.label !== label + key) {
       $("shard").dataset.label = label + key;
       $("shard").innerHTML = key ? `${label}<small class="key">${key}</small>` : label;

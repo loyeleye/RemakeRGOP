@@ -28,6 +28,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { voiced } from "../engine/voiced.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
+import { HEAVY, stirView, type Stir } from "../engine/heavy.js";
 import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
@@ -329,6 +330,9 @@ export class WaysideRoom {
   private shades: Shade[] = [];
   private warmth = 3;
   private shard = true;
+  /** The heavy light stirring at a covered pull, and whether Rook has had his thought about it (once a run). */
+  private stir: Stir | null = null;
+  private heavySaid = false;
   private field: Pt[] = [];
   private asleep = new Set<number>();
   private rest = new Map<number, number>();
@@ -446,7 +450,7 @@ export class WaysideRoom {
         if (msg.toggleRun || msg.toggleMode) this.game.command(ROOK_ID, { toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
         const action = cleanAction(msg.action, this.game);
         if (!action) return;
-        if (action.kind === "staff" && !this.canTouch(action.wisp)) return;
+        if (action.kind === "staff" && !this.canTouch(action.wisp)) return void this.stirIt(action.wisp);
         this.game.command(ROOK_ID, { action });
         return;
       }
@@ -457,18 +461,46 @@ export class WaysideRoom {
     return !this.end && this.closing < 0 && this.saved < 0;
   }
 
-  /** Open or cover the shard. Covered, any pull lets go. Run 6: opened behind it, a strike. */
+  /** Open or cover the shard. Covered, a pull of a heavy light lets go (an ordinary one carries on). Run 6: opened behind it, a strike. */
   turnKey() {
     this.shard = !this.shard;
     const me = this.rook();
-    if (!this.shard && me.action.kind === "staff") me.action = { kind: "idle" };
+    if (!this.shard && me.action.kind === "staff" && this.isHeavy(me.action.wisp)) {
+      // A heavy light let go settles where it is.
+      const w = this.game.wisps[me.action.wisp];
+      if (w) w.target = null;
+      me.action = { kind: "idle" };
+    }
     if (!this.shard) this.v5.struck = false;
     else if (this.run === 6) this.strike();
   }
 
-  /** Only with the shard open, and never a sleeping light or the one the boy carries. */
+  /** A heavy light (engine/heavy.ts): here, every light while the run's `heavy.all` is on. */
+  private isHeavy(_wisp: number) {
+    return this.R.heavy.all > 0;
+  }
+
+  /**
+   * A pull that was refused: if it was a heavy light within his reach and only the covered shard stopped it, it stirs (leans toward
+   * him, settles back). Run 5, the first time: his thought.
+   */
+  private stirIt(wisp: number) {
+    const g = this.game, w = g.wisps[wisp], me = this.rook();
+    if (this.shard || !w || !this.isHeavy(wisp) || !this.free(wisp)) return;
+    if (Math.max(Math.abs(me.pos.x - w.pos.x), Math.abs(me.pos.y - w.pos.y)) > this.R.shard.reach || !g.board.canSee(me.pos, w.pos)) return;
+    if (this.stir && g.tick < this.stir.until) return;
+    this.stir = { wisp, until: g.tick + HEAVY.stir };
+    if (this.run === 5 && !this.heavySaid) (this.heavySaid = true), this.lines.push({ who: HEAVY.thought.who, text: HEAVY.thought.text, player: ROOK_ID, thought: true, quiet: true, draft: true });
+  }
+
+  /** Only an ordinary light, or a heavy one with the shard open; and never a sleeping light or the one the boy carries. */
   private canTouch(wisp: number) {
-    return this.shard && !this.asleep.has(wisp) && !this.game.away.has(wisp) && wisp !== this.carry && !this.inFlight(wisp) && !(this.v5.fenWant === wisp && this.v5.hid < 0);
+    return (this.shard || !this.isHeavy(wisp)) && this.free(wisp);
+  }
+
+  /** A light nothing else has a claim on: not asleep, away, carried, in her pull, or the one the boy is going for. */
+  private free(wisp: number) {
+    return !this.asleep.has(wisp) && !this.game.away.has(wisp) && wisp !== this.carry && !this.inFlight(wisp) && !(this.v5.fenWant === wisp && this.v5.hid < 0);
   }
 
   /** A light she is pulling over the water, until it is on the rim. */
@@ -525,7 +557,8 @@ export class WaysideRoom {
       if (q) (w.pos = w.prev = { ...q } as never), taken.add(`${q.x},${q.y}`);
     });
     this.warmth = R.warmth;
-    this.shard = R.shard.open > 0;
+    this.shard = R.shard.open > 0 && !(R.heavy.all > 0 && R.heavy.firstRoundCovered > 0 && this.tries === 0);
+    this.stir = null;
     this.asleep.clear();
     this.rest.clear();
     this.flown.clear();
@@ -646,7 +679,7 @@ export class WaysideRoom {
     const cmd = play(this.botView());
     if (cmd?.shard) this.turnKey();
     if (cmd && (cmd.action || cmd.toggleRun || cmd.toggleMode)) {
-      if (cmd.action?.kind === "staff" && !this.canTouch(cmd.action.wisp)) return;
+      if (cmd.action?.kind === "staff" && !this.canTouch(cmd.action.wisp)) return void this.stirIt(cmd.action.wisp);
       g.command(ROOK_ID, cmd);
     }
   }
@@ -1690,6 +1723,8 @@ export class WaysideRoom {
       rim: RUN5.dusk.rim,
       ...(this.run === 6 ? { zones: RUN6_PLACE.zones.map((z) => [...z] as [number, number, number, number]) } : {}),
       shard: { shown: this.shard, glow: this.shard ? 1 : 0, of: 1 },
+      ...(R.heavy.all > 0 ? { heavy: g.wisps.map((w) => w.id) } : {}),
+      ...(stirView(this.stir, g.tick) ? { stir: stirView(this.stir, g.tick)! } : {}),
       pool: R.shard.pool,
       reach: R.shard.reach,
       fire: this.end && this.run === 5 ? R.fire.full : run5Fire(g.scores[0]!, R),

@@ -42,8 +42,8 @@ export const RUN9 = {
    * along the beam, 1 to 2 (the engine's pull is 1; at 2 the beam's 8 tiles take as long as the old pool's 4).
    */
   beam: { width: 1, hold: 2, feet: 1, pull: 2 },
-  /** Aiming is facing, done standing. `open` 0: he turns with the lantern shut (a turn shuts it); 1: he may turn with it open. */
-  aim: { open: 0, tap: 1 },
+  /** Aiming is facing, done standing. `open` 1: he turns with the lantern open (Ladi, 5 Dec: shutting it on a turn "seems like an arbitrary rule"); 0: a turn shuts it. */
+  aim: { open: 1, tap: 1 },
   /** The way he faces at the start (the build's pick: north, at the brazier). */
   face: { x: 0, y: -1 },
   /**
@@ -53,8 +53,8 @@ export const RUN9 = {
   water: { hold: 6, recharge: 20 },
   /** A loose light's own pool (tiles). */
   glow: 2.5,
-  /** The warehouse brazier's pool: `low` with nothing in it, growing evenly to `pool` when it is lit; it flares `flare` ticks at each light banked. */
-  brazier: { low: 0, pool: 6, flare: 3 },
+  /** The warehouse brazier's pool: `low` with nothing in it (3, was 0. Ladi, 5 Dec: "The dimly lit brazier should also emit a glow to let the 2-3 square radius around it be safe to walk in", and he starts inside it), growing evenly to `pool` when it is lit; it flares `flare` ticks at each light banked. */
+  brazier: { low: 3, pool: 6, flare: 3 },
   /** The warehouse's doorway stands open with light in it (the build's pick; 0: shut and dark). */
   door: { pool: 4 },
   /** A tile this many steps into the yard from each route's mouth, by the brazier: where he stands to draw a light in (the build's). */
@@ -62,6 +62,8 @@ export const RUN9 = {
   /** Run 1's warmth marks, and how many come back at each light banked (the brief: one). */
   warmth: 3,
   warmthBack: 1,
+  /** By the brazier, once it has a light in it, his warmth comes back (Ladi, 5 Dec: "Rook should be able to heal after moving to the dimly lit brazier after he scores at least one wisp"): a mark every `ticks` he stands within `near` tiles of it or in its pool. The build's guesses. */
+  mend: { ticks: 5, near: 2 },
   /**
    * The nightshades stand in the alleys' dark and never in light; run 1's hold numbers. His beam lights only what is
    * ahead of him, so beside it and behind it he is dark, and they come for him from within `reach` steps through the

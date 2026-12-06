@@ -207,7 +207,7 @@ describe("Part 2, run 9, the shuttered lantern", () => {
       banks: 0,
       need: RUN9.need,
       flare: RUN9.brazier.flare,
-      brazier: { ...cityTile(P9.brazier), r: 0, lit: 0 },
+      brazier: { ...cityTile(P9.brazier), r: RUN9.brazier.low, lit: 0 },
       water: { state: "ready", left: 0, of: RUN9.water.hold },
       tower: cityTile(P9.bellTower),
     });
@@ -317,6 +317,7 @@ describe("Part 2, run 9, the shuttered lantern", () => {
 
   it("aiming: a tap on a light that is not in the beam turns him to it where he stands, which shuts the lantern (aim.open 0); he opens it and pulls. Not while he walks", () => {
     quiet();
+    RUN9.aim.open = 0;
     const { r, send, pull, key } = room(5), me = rook(r);
     stand(r, [-42, -28], E);
     expect(r.state.shard).toBe(true);
@@ -363,6 +364,26 @@ describe("Part 2, run 9, the shuttered lantern", () => {
     expect(me2.action).toEqual({ kind: "staff", wisp: 1 });
     run(b.r, () => me2.action.kind !== "staff", 12);
     expect(at(b.r, 1)).toEqual([-42, -28]);
+  });
+
+  it("by the brazier with a light in it his warmth comes back a mark at a time; with none in it, it does not; and a turn leaves the lantern open", () => {
+    quiet();
+    const { r, send } = room(5), g = r.state.game, me = rook(r);
+    expect(RUN9.aim.open).toBe(1);
+    send({ t: "aim", turn: 1 });
+    expect(r.state.shard).toBe(true);
+    const by = { x: Math.round(r.state.brazier.x) + 1, y: Math.round(r.state.brazier.y) };
+    me.pos = me.prev = by;
+    (r as unknown as { warmth: number }).warmth = 1;
+    ticks(r, RUN9.mend.ticks * 2);
+    expect(r.state.warmth).toBe(1);
+    g.scores[0] = 1;
+    ticks(r, RUN9.mend.ticks);
+    expect(r.state.warmth).toBe(2);
+    ticks(r, RUN9.mend.ticks);
+    expect(r.state.warmth).toBe(3);
+    ticks(r, RUN9.mend.ticks * 2);
+    expect(r.state.warmth).toBe(RUN9.warmth);
   });
 
   it("the beam's dials: hold 1 draws one light at a time, feet 0 stops it a tile short of him, pull 1 is the engine's own speed", () => {
@@ -516,7 +537,7 @@ describe("Part 2, run 9, the shuttered lantern", () => {
     const { r, pull } = room(11), g = game(r), me = rook(r);
     r.debug("dark");
     expect(r.state.warmth).toBe(1);
-    expect(r.state.brazierPool).toBe(0);
+    expect(r.state.brazierPool).toBe(RUN9.brazier.low);
     lay(r, 6, P9.routes.north[0]!);
     stand(r, cityXY(yardStand("north")), N);
     pull(6);
@@ -527,8 +548,8 @@ describe("Part 2, run 9, the shuttered lantern", () => {
     expect(r.state.warmth).toBe(1 + RUN9.warmthBack);
     expect(me.action.kind).toBe("idle");
     const L = r.cityView().lantern!;
-    expect(L).toMatchObject({ banks: 1, need: RUN9.need, fed: g.tick, brazier: { lit: 1 / RUN9.need, r: +(RUN9.brazier.pool / RUN9.need).toFixed(2) } });
-    expect(r.state.brazierPool).toBeCloseTo(RUN9.brazier.pool / RUN9.need);
+    expect(L).toMatchObject({ banks: 1, need: RUN9.need, fed: g.tick, brazier: { lit: 1 / RUN9.need, r: +(RUN9.brazier.low + (RUN9.brazier.pool - RUN9.brazier.low) / RUN9.need).toFixed(2) } });
+    expect(r.state.brazierPool).toBeCloseTo(RUN9.brazier.low + (RUN9.brazier.pool - RUN9.brazier.low) / RUN9.need);
     expect(r.pools()).toContainEqual({ ...r.state.brazier, r: r.state.brazierPool });
     // Warmth never goes over its marks.
     lay(r, 7, P9.routes.north[0]!);
@@ -736,8 +757,8 @@ describe("Part 2, run 9, the shuttered lantern", () => {
 
   it("the dark's pools: the doorway and each loose light, the beam's tiles while it is open, never his own tile; 16 at most go to the page", () => {
     const { r, key } = room(17), me = rook(r);
-    // The brazier is cold (no pool): the doorway, ten lights, seven tiles of beam.
-    expect(r.pools().length).toBe(1 + 10 + 7);
+    // The brazier, cold, with its low glow; the doorway, ten lights, seven tiles of beam.
+    expect(r.pools().length).toBe(1 + 1 + 10 + 7);
     const d = r.duskView();
     expect(d.pools.length).toBe(16);
     expect(d.sky).toBe(RUN9.sky);
@@ -745,11 +766,11 @@ describe("Part 2, run 9, the shuttered lantern", () => {
     expect(d.pools.some((p) => p.r === RUN9.door.pool)).toBe(true);
     expect(d.pools.some((p) => p.x === me.pos.x && p.y === me.pos.y)).toBe(false);
     key();
-    expect(r.pools().length).toBe(11);
-    expect(r.pools().every((p) => p.r === RUN9.glow || p.r === RUN9.door.pool)).toBe(true);
+    expect(r.pools().length).toBe(12);
+    expect(r.pools().every((p) => p.r === RUN9.glow || p.r === RUN9.door.pool || p.r === RUN9.brazier.low)).toBe(true);
     expect(r.storyView().dusk).toEqual(r.duskView());
     RUN9.door.pool = 0;
-    expect(r.pools().length).toBe(10);
+    expect(r.pools().length).toBe(11);
     expect(r.cityView().doors![0]!.r).toBe(0);
   });
 
@@ -785,6 +806,7 @@ describe("Part 2, run 9, the shuttered lantern", () => {
 
   it("turning where he stands: a tap on the next tile turns him first and walks the second time, a key turns him one way round, and aim faces a way; none of it steps", () => {
     quiet();
+    RUN9.aim.open = 0;
     const { r, send } = room();
     const me = rook(r), here = { ...me.pos };
     stand(r, cityXY(here), pt(0, -1));
