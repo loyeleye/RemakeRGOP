@@ -173,3 +173,7 @@ agree. My "plain" worry is withdrawn and the bible now points at the art. Hush's
 elbow; in the still the green sleeve covers the forearm. One note sent back [mine]: in c6-b the panes are clear
 with one blue pane, and in the teaser still every pane is blue.
 
+Added 12:44 AM: the cutscene thread reports that Ladi locked the teaser still as drawn
+(`teaser-glove-lifts-lantern-v1`). I have not seen Ladi's own words for it. The pane-colour match is offered to
+Ladi there as an option; the locked still is not to be touched unless Ladi says so.
+
