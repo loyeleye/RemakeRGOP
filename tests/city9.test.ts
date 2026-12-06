@@ -420,7 +420,7 @@ describe("Part 2, run 9, the shuttered lantern", () => {
     expect(said.filter((l) => l.text === RUN9_WATER_THOUGHT.text)).toEqual([expect.objectContaining({ who: "Rook", thought: true, quiet: true })]);
     send({ t: "act", action: { kind: "staff", wisp: W.id } });
     expect(said.filter((l) => l.text === RUN9_WATER_THOUGHT.text).length).toBe(1);
-    expect(RUN9_WATER_THOUGHT.text).toBe("It's across the water... maybe I could use Solenne's light to help me reach it");
+    expect(RUN9_WATER_THOUGHT.text).toBe("It's across the water... her light is shut in the lantern.");
   });
 
   it("the beam's dials: hold 1 draws one light at a time, feet 0 stops it a tile short of him, pull 1 is the engine's own speed", () => {

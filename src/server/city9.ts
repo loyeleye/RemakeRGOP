@@ -274,7 +274,7 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
         if (!this.shard) {
           if (RUN9.shut.reach > 0 && this.wet(w) && this.game.tick - this.waterSaid >= RUN9.shut.again) {
             this.waterSaid = this.game.tick;
-            this.send?.({ t: "say", lines: [{ who: RUN9_WATER_THOUGHT.who, text: RUN9_WATER_THOUGHT.text, thought: true, quiet: true, draft: true, player: ROOK_ID }] });
+            this.send?.({ t: "say", lines: [{ who: RUN9_WATER_THOUGHT.who, text: RUN9_WATER_THOUGHT.text, thought: true, quiet: true, player: ROOK_ID }] });
           }
           return;
         }
