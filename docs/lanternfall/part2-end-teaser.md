@@ -153,3 +153,17 @@ in two places; fixed. The build had it right.
 Sent back to the build [D, mine]: the still goes after the black and before the card; Outrider turns last;
 match the order of card and teaser to whatever Part 1 does with Hesta's teaser, since Ladi set this one "in
 the same vein".
+
+## The still, first draw (12:42 AM, cutscene thread's report; I looked at it)
+`/mnt/project-files/sogni/lanternfall/production/story/part2/teaser/teaser-glove-lifts-lantern-v1.webp` (and an
+`-alt`). Rendered at 0 Spark by the cutscene thread's account of the Unlimited plan; with Ladi for review there.
+What it shows: a worn, stained white glove with a green sleeve lifting a brass globe-cage lantern with blue
+glass off the camp dirt beside a dead fire; a hole broken through one pane. No face, name or mark.
+My notes to the cutscene thread [mine, not Ladi's]: it reads as "taken"; the lantern is fancier than the
+bible's "plain, one pane missing" [L] and "brass cage lantern" is Rook's Arc 2 lantern in the carries table,
+so check it against earlier approved stills of Lumi's lantern and either keep it for continuity or draw it
+plainer; the glove's cuff is short where the bible says "long pale gloves".
+Build thread, same minute: Part 1's chain ends on its end card and has no Hesta teaser built, so there is no
+order to copy. The build keeps camp, black, still, black, then the "End of Part 2" card. Whether the card
+should come before the teaser is open; Ladi will see it in the preview.
+
