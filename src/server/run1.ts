@@ -346,7 +346,7 @@ export class Run1Room {
       else if (e.met !== undefined && e.said === undefined && sec(e.met) >= E.beatSec) (e.said = g.tick), say(0);
       else if (e.said !== undefined && e.still === undefined && sec(e.said) >= E.lineSec[0]!) (e.still = g.tick), (this.panels = { id: "run1-b2", n: ++this.panelsN, ticks: 0 });
       else if (e.still !== undefined && e.turned === undefined) (e.turned = g.tick), this.lines.push({ who: out.who.name, text: E.ask.text, player: out.who.id });
-      else if (e.turned !== undefined && e.fell === undefined && sec(e.turned) >= E.ask.sec) (e.fell = g.tick), this.lines.push({ who: "Rook", text: E.fell.text, player: ROOK_ID, draft: true });
+      else if (e.turned !== undefined && e.fell === undefined && sec(e.turned) >= E.ask.sec) (e.fell = g.tick), this.lines.push({ who: "Rook", text: E.fell.text, player: ROOK_ID });
       else if (e.fell !== undefined && e.far === undefined && sec(e.fell) >= E.fell.sec) (e.far = g.tick), this.lines.push({ who: out.who.name, text: E.far.text, player: out.who.id });
       else if (e.far !== undefined && e.grin === undefined && sec(e.far) >= E.far.sec) (e.grin = g.tick), say(1);
       else if (e.grin !== undefined && sec(e.grin) >= E.lineSec[1]! + E.holdSec) {
