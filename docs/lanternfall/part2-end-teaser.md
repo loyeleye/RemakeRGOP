@@ -38,6 +38,8 @@ Spark, so its cost goes to Ladi before any render; voice takes need Ladi's go to
   followed by shadows or something, just like something closing in on them... At the end of the scene, you
   can just see the lantern drop to the floor and a glove pick it up or something. Or you don't even need the
   glove picking it up. You just know the crew was disposed of."
+- 12:36 AM: "A white glove should still pick up the lantern though". Passed by id to the cutscene and build
+  threads at 12:37 AM. "Worn white gloves" is Ladi's own cast pick for Hush (22 Nov); my "bone-pale" is dropped.
 
 ## Where it sits
 Part 2 ends on her mouth and "How much?" [L], then black. The teaser comes after the end, as Hesta's does
@@ -55,8 +57,9 @@ Played on the camp's map, with one still at the end.
 5. The lamp hand, turning: "I filled those. They shouldn't..."
 6. Outrider stops tossing the lantern and holds it. He says nothing.
 7. The last border lamp goes. The fire goes out. Black.
-8. A still: the lantern on its side on the ground, the missing pane up. A long pale glove comes into the
-   picture toward it. Black before it is lifted.
+8. A still [L, 12:36 AM: "A white glove should still pick up the lantern though"]: a worn white glove on a
+   big hand, dark green sleeve above it, picks the lantern up off the ground. Hand, wrist and a little sleeve
+   only. Then black. (Before 12:36 AM my draft stopped the picture before the lift; that is withdrawn.)
 No name, no face, no mark, no caption.
 
 ## What it tells the player, and what it does not
@@ -93,8 +96,9 @@ woman Ladi has ruled ("never petty"; "You *like* to dislike her"). What I did ab
 - Hush, Forbids: "Not on screen in Arc 1." A glove would be on screen.
 - Outrider, Forbids: "The crew survive Part 2; Hush kills them later [L]". They would be taken at the end of
   Part 2, in the teaser.
-- Carries, Hush [L, 1 Dec]: "He never carries Rook's lost lantern". The still stops before he lifts it, so
-  it is never shown on him.
+- Carries, Hush [L, 1 Dec]: "He hands it to the order as soon as he retrieves it." As of 12:36 AM the still
+  shows the glove picking it up [L]. My reading: that picture is the retrieving, and no other still or sprite
+  shows the lantern on him, so the 1 Dec rule holds.
 - Hush's whispers [L]: "hushed whispers that thin the music; they stop once, in the drained district". I have
   NOT used them here. The music thinning to nothing as the lamps go would be enough. Using his whispers here
   would make this their first hearing, which is Ladi's call.

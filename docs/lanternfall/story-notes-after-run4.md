@@ -1727,3 +1727,11 @@ Solenne already reads as "very brutal behind the scenes", so a brutal act the pl
 break her; pettiness would, and taking something Rook wants is purpose, not pettiness [the last clause is my
 reading]. Still mine to watch later, not ruled: Arc 2 Part 1 should not need the player to trust her, and the
 Arc 2 Part 2 reveal should be plain.
+
+## 6 Dec 2026, 12:37 AM: the glove picks the lantern up [L]
+Ladi, 12:36 AM: "A white glove should still pick up the lantern though". The teaser's last still now shows a
+worn white glove lifting Lumi's lantern, then black. My draft had stopped before the lift to keep the 1 Dec
+carries rule; I read the pick-up as the "retrieves" in Ladi's own sentence, so the rule holds [my reading,
+told to Ladi]. Lesson: I narrowed Ladi's 28 Nov picture ("a glove pick it up") to protect a rule Ladi wrote
+for a different moment, and did not ask. When my draft is smaller than Ladi's own words, say so and ask.
+
