@@ -1390,7 +1390,7 @@ Blind read, `workflow/run9-water-thought-blind.md`, Ladi's line unmarked among s
 a tool", "the most calculating", "the game talking"; her first name reads as familiar). First: "It's across
 the water... her light is shut in the lantern." (him noticing; reader's next move was to open the shutter).
 Second: "It's across the water... she pulled over water at the culvert." (least "using"; oblique).
-My answer to the build thread, 7:02 PM [mine]: Ladi's instinct is right, but the fault is the planning voice
+My answer to the build thread, 7:01 PM [mine]: Ladi's instinct is right, but the fault is the planning voice
 ("maybe I could use ... to help me") and her name, not the act of using a tool she gave him. Replacement [D]:
 "It's across the water... her light is shut in the lantern." Spare and a smallest-change version offered.
 In his thoughts she is "her", never "Solenne" (all existing thoughts; not a Ladi ruling).
