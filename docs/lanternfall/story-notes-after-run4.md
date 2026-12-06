@@ -1318,7 +1318,7 @@ TO DO if Ladi keeps it: put the thought through the lanternfall-lines steps; add
 ## 5 Dec 2026, 6:12 PM: acting note for Fen's "That's his blood, mom." [Ladi's ask; my note, D]
 Ladi (gameplay thread): "Fen should probably say \"That's his blood, mom\" using Gemini. Sogni isn't emphasizing
 the \"his\" in the sentence enough." / "Don't make it over the top though" / "Ask story thread for guidance".
-Sent 6:14 PM: a plain, immediate correction of his mother's "You're bleeding...", pointing at Rook; quick,
+Sent 6:13 PM: a plain, immediate correction of his mother's "You're bleeding...", pointing at Rook; quick,
 matter-of-fact, ordinary voice; a small lift in pitch on "his" (as in "that's HIS coat"), made by pitch and
 not by slowing, loudness or a pause; "mom" soft and thrown away. He is home and being exact (his sheet: takes
 words exactly, sincere, never funny on purpose) and does not know the line tells her what Rook did. Avoid:
