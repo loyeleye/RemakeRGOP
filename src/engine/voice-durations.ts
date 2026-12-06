@@ -705,6 +705,9 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Rook|Cold, Fen.": 0.96,
   "Fen's mother|That cut on your head needs washing.": 1.85,
   "Fen's mother|A minute, Fen. Then in.": 2.19,
+  "Zohra|Take this one, it's a second, the hinge sticks.": 3.15,
+  "Rook|What do I owe you?": 0.92,
+  "Zohra|Keep it shut on my street and we're even.": 2,
   "The porter|Away in, son.": 1.22,
   "The porter|Wheel never touched a dark stone. I'll say that for you.": 3.5,
 };
