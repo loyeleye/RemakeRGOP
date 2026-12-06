@@ -66,7 +66,7 @@ where the feeling is, as with "Go inside and wash." [her L line], this time to R
 Fen, which lets her stay careful with the stranger.
 Known overlap, left in on purpose and Ladi's to cut: Fen's second line and her first both name the cut. A boy
 notices, his mother deals with it. If it reads as the same thing twice, drop Fen's second line.
-The line steps (5 Dec, 11:04 to 11:11 PM; `workflow/street-followups-blind.md` and `-blind-2.md`; one bible
+The line steps (5 Dec, 11:02 to 11:06 PM; `workflow/street-followups-blind.md` and `-blind-2.md`; one bible
 check, two blind reads, then stop):
 - Thrown out, round 1: everything about a step ("I'm not allowed past the step...", "Not past the step, Fen.").
   The bible check: it makes a boy of 13 who picked the wreck field sound like a small child, it hints that
