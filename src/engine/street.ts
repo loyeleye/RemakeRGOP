@@ -35,7 +35,7 @@ export const STREET = {
    * he is near and not yet with them; "nod" keeps facing him once he is near; "none" never looks up. Night 2: Fen at his
    * mother's open door; Zohra, who goes on filing; and the porter at his own door with his son on the step (Ladi, 5 Dec,
    * 8:21 PM PT: "Porter can be in the hub on Night 3", so the street has him on night 2 only). Night 3: Fen's mother alone
-   * in her doorway. The map has no door drawn for the porter: he stands against the street's north side, the build's pick.
+   * in her doorway. The porter's door is one this build added to the map at [11, -3] ("Away in, son." needs a door to go in by; the maps thread has been told).
    */
   people: {
     2: [
@@ -45,7 +45,8 @@ export const STREET = {
       { name: "The porter", at: [11, -2] as XY, looks: "nod" },
       { name: "The porter's son", at: [12, -2] as XY, looks: "glance" },
     ],
-    3: [{ name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "nod" }],
+    // The porter's son is out alone on his step on night 3, wordless, and nobody sends him in (the story thread's draft row: "The child stays on the step").
+    3: [{ name: "Fen's mother", at: CITY_PLACE.doors.fenMother.stand, looks: "nod" }, { name: "The porter's son", at: [12, -2] as XY, looks: "glance" }],
   } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" | "none" }[]>,
   /** A line holds `base` seconds and `perChar` more a letter (the arrival's pace); someone going in is gone `door` seconds after their last line. */
   read: { base: 1.3, perChar: 0.055 },

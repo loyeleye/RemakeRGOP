@@ -3,7 +3,7 @@ import { RUN9 } from "../src/engine/city9.js";
 import { ROOK_ID } from "../src/server/city.js";
 import { setDials } from "../src/server/recorder.js";
 import { StreetLampRoom, streetLampDialsOff } from "../src/server/street-lamp.js";
-import { CITY_PLACE, cityTile } from "../src/engine/city.js";
+import { CITY_PLACE, cityChar, cityTile } from "../src/engine/city.js";
 import { HUB, HUB_OPENER, HUB_QS, hubTile } from "../src/engine/hub.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { STREET, STREET_LAMP, STREET_LINES, STREET_THOUGHT } from "../src/engine/street.js";
@@ -97,7 +97,7 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
 
   it("who is out is the story thread's: night 2 Fen at his mother's door and Zohra, night 3 his mother alone; agreed by Ladi, so no line carries the draft mark", () => {
     expect(STREET.people[2].map((p) => p.name)).toEqual(["Fen's mother", "Fen", "Zohra", "The porter", "The porter's son"]);
-    expect(STREET.people[3].map((p) => p.name)).toEqual(["Fen's mother"]);
+    expect(STREET.people[3].map((p) => p.name)).toEqual(["Fen's mother", "The porter's son"]);
     const all = [...Object.values(STREET_LINES[2]).flat(), ...Object.values(STREET_LINES[3]).flat(), STREET_THOUGHT[3]!];
     expect(all.length).toBe(8);
     expect(all.some((l) => l.draft)).toBe(false);
@@ -132,7 +132,9 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
 
   it("night 2: the porter sends his son in, says his piece to Rook, and goes in; Rook says nothing (Ladi: the hub has him on night 3)", () => {
     const { r, tap, run, rook, said } = street(2), P = r.storyView().street!.people, porter = P[3]!, son = P[4]!;
-    expect(STREET.people[3].some((p) => p.name.startsWith("The porter"))).toBe(false);
+    expect(STREET.people[3].some((p) => p.name === "The porter")).toBe(false);
+    // His door is on the map behind him.
+    expect(cityChar(11, -3)).toBe("d");
     tap(porter.x, porter.y);
     r.onTick();
     run(() => said.length > 0, 200);

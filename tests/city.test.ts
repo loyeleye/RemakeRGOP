@@ -60,7 +60,8 @@ describe("the wreck city's board (Part 2, runs 7 to 9)", () => {
       expect(b.tile({ x, y }), `${ch} at ${cityXY({ x, y })}`).toBe(want[ch] ?? Tile.Wall);
     }));
     // The maps thread's counts.
-    expect(count).toEqual({ H: 4074, ".": 1019, "#": 564, ":": 303, W: 176, w: 39, d: 15, B: 9, G: 8, L: 6, P: 6, "@": 5, "~": 3, K: 2, n: 1, T: 1 });
+    // One door more than the maps thread drew (and one building tile fewer): the porter's, at [11, -3] on the Fixer's street (engine/street.ts).
+    expect(count).toEqual({ H: 4073, ".": 1019, "#": 564, ":": 303, W: 176, w: 39, d: 16, B: 9, G: 8, L: 6, P: 6, "@": 5, "~": 3, K: 2, n: 1, T: 1 });
     // No letter of the engine's rows is one of its props: the city draws itself.
     expect(new Set(CITY_ROWS.join(""))).toEqual(new Set([".", "#", "~", "@", "B"]));
     expect(shrineById(CITY.shrine).props ?? []).toEqual([]);
