@@ -4237,8 +4237,8 @@ function castOf(): Map<number, string> | undefined {
   // The arrival at the city: the Fixer and Fen's mother, once their figures are in.
   if (room.story.street) for (const p of room.players) if (p.name === "The porter" || p.name === "The porter's son" || p.name === "Zohra") m.set(p.id, cityCast(p.name === "Zohra" ? "zohra" : p.name === "The porter" ? "porter" : "porterson"));
   // The hub's last night (Ladi, 6 Dec: "Hob, Zohra, Porter and Carrier do not have their 3d models when you beat run 9 in the hub"): Zohra and the
-  // porter in their own figures; the carrier is the Fixer's young man (Ladi's pick on the cast thread's card, 6 Dec). Hob has none yet (the cast thread is building his): a figure the game has.
-  if (room.story.hub) for (const p of room.players) if (p.name === "Zohra" || p.name === "The porter" || p.name === "A carrier" || p.name === "Hob") m.set(p.id, p.name === "Hob" ? "crew-lamp" : cityCast(p.name === "Zohra" ? "zohra" : p.name === "A carrier" ? "cityyoung" : "porter"));
+  // porter in their own figures; the carrier is the Fixer's young man (Ladi's pick on the cast thread's card, 6 Dec); Hob in the figure the cast thread built that night.
+  if (room.story.hub) for (const p of room.players) if (p.name === "Zohra" || p.name === "The porter" || p.name === "A carrier" || p.name === "Hob") m.set(p.id, cityCast(p.name === "Hob" ? "hob" : p.name === "Zohra" ? "zohra" : p.name === "A carrier" ? "cityyoung" : "porter"));
   if (room.story.arrival || room.story.hub || room.story.street) for (const p of room.players) if (p.name === "The Fixer" || p.name === "Fen's mother") m.set(p.id, arrivalCast(p.name === "The Fixer" ? "fixer" : "fenmom"));
   // The wreck city: the porter, in a figure the game already has.
   // The lantern scene on run 8's street: Zohra at her door and her niece behind her.

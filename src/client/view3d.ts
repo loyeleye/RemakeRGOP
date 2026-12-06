@@ -396,10 +396,12 @@ export function arrivalCast(name: "fixer" | "fenmom") {
   if (!arrivalCastAsked) (arrivalCastAsked = true), loadFigure("fixer"), loadFigure("fenmom");
   return models[name] ? name : name === "fixer" ? "crew-gate" : "crew-lamp";
 }
+/** Zohra's shut lantern on Rook's left hip (the cast thread's numbers, production/props/README.md, 6 Dec): where its ring hangs, and its height, in his body's units. */
+export const HIP_LANTERN = { at: [0.11, 0.47, 0.02] as const, size: 0.12 };
 /** The city's own people (the cast thread's porter-rigged, porterson-rigged and zohra-rigged, 1 Dec; Ladi, 5 Dec: "Zohra and the Porter's son are missing 3d models"): asked for when the street or a city run opens; until they are in, a crew figure stands. */
 let cityCastAsked = false;
-export function cityCast(name: "porter" | "porterson" | "zohra" | "niece" | "cityyoung") {
-  if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra"), loadFigure("niece"), loadFigure("cityyoung");
+export function cityCast(name: "porter" | "porterson" | "zohra" | "niece" | "cityyoung" | "hob") {
+  if (!cityCastAsked) (cityCastAsked = true), loadFigure("porter"), loadFigure("porterson"), loadFigure("zohra"), loadFigure("niece"), loadFigure("cityyoung"), loadFigure("hob"), loadFigure("lantern-shut");
   return models[name] ? name : name === "porter" ? "crew-gate" : name === "zohra" ? "crew-cook" : "crew-lamp";
 }
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
@@ -3645,6 +3647,16 @@ export class World {
       u.hand!.getWorldPosition(g.position);
       g.scale.setScalar(0.45 + 0.12 * Math.sin(performance.now() / 260));
     }
+    // Zohra's shuttered lantern on his left hip, once the shard is shut in it (piece 8e): the cast thread's prop, hung by its ring
+    // at the place and size its README gives (his body's own units: feet at 0, a height of 1, his left +x).
+    const hip = !!st.city?.run8?.scene && !st.city.run8.end?.leak && !!st.city.run8.end, w = body.userData as { hipLantern?: THREE.Object3D };
+    if (hip && !w.hipLantern && models["lantern-shut"]) {
+      const l = models["lantern-shut"]!.clone(), H = HIP_LANTERN;
+      l.scale.multiplyScalar(H.size);
+      l.position.set(H.at[0], H.at[1] - H.size, H.at[2]);
+      (w.hipLantern = l), body.add(l);
+    }
+    if (w.hipLantern) w.hipLantern.visible = hip;
   }
 
   /**
