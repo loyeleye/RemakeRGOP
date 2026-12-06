@@ -1378,3 +1378,19 @@ Ladi (gameplay thread), told of the "running out" link: "I think it's okay to ke
 the cooldown disappear when Solenne comes back in Part 3". In the bible's shard entry and as item 26 in
 `workflow/a1p3-open-questions.md`. Gameplay designs the Part 3 moment; a line for it, if any, is mine. My lean:
 none from her; at most one thought of Rook's that only notices, with no cause and no gladness in it.
+
+## 5 Dec 2026, 6:59 PM: run 9, the thought at the water [Ladi's draft, asked; my view and a replacement D]
+Ladi (build thread): "For run 9, make it so that the player can't pull the orb over the water unless the
+lantern is on. If they try to click the orb, a thought bubble will show \"It's across the water... maybe I
+could use Solenne's light to help me reach it\"" / "What does the story thread think of this line? Does it seem
+too \"using\" and not like Rook?"
+(So run 9 keeps the pull over water with the lantern open; the bible's "in question" line can be settled once
+gameplay confirms.)
+Blind read, `workflow/run9-water-thought-blind.md`, Ladi's line unmarked among six: it came last ("sounds like
+a tool", "the most calculating", "the game talking"; her first name reads as familiar). First: "It's across
+the water... her light is shut in the lantern." (him noticing; reader's next move was to open the shutter).
+Second: "It's across the water... she pulled over water at the culvert." (least "using"; oblique).
+My answer to the build thread, 7:02 PM [mine]: Ladi's instinct is right, but the fault is the planning voice
+("maybe I could use ... to help me") and her name, not the act of using a tool she gave him. Replacement [D]:
+"It's across the water... her light is shut in the lantern." Spare and a smallest-change version offered.
+In his thoughts she is "her", never "Solenne" (all existing thoughts; not a Ladi ruling).
