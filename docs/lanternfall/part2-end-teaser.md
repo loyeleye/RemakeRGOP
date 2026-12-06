@@ -177,3 +177,6 @@ Added 12:44 AM: the cutscene thread reports that Ladi locked the teaser still as
 (`teaser-glove-lifts-lantern-v1`). I have not seen Ladi's own words for it. The pane-colour match is offered to
 Ladi there as an option; the locked still is not to be touched unless Ladi says so.
 
+Added 12:45 AM: Ladi, cutscene thread, 12:44 AM, on my pane-colour note: "It reads as Lumi's lantern
+already". The still stays as locked [L]. My note is withdrawn.
+
