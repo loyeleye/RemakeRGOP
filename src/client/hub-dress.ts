@@ -312,8 +312,23 @@ export class HubFx {
       this.lamp(C.x1 - 0.4, C.y0 + 0.5, top, lit ? 1 : 0.55, world);
     }
     // shelves on the back wall either side of the window: two boards, boxes and jars on them
+    // (Ladi, 5 Dec: "The hub puts a shelf where the passageway leading to the room behind the main room is." A shelf
+    // runs only along wall: it stops a little short of any opening in the back wall and takes up again past it.)
+    const solid = (x: number) => ((c) => c === "#" || c === "J" || c === "D")(at(x, midRow));
+    const runs: [number, number][] = [];
     if (v)
-      for (const [s0, s1] of [[1, v.x0 - 0.6], [v.x1 + 0.6, W - 1]] as const) {
+      for (const [a0, a1] of [[1, v.x0 - 0.6], [v.x1 + 0.6, W - 1]] as const)
+        for (let x = Math.floor(a0), from = -1; x <= Math.ceil(a1); x++) {
+          const ok = x < Math.ceil(a1) && solid(x);
+          if (ok && from < 0) from = x;
+          if (!ok && from >= 0) {
+            // a cut end (at an opening) stands 0.2 back from it; the ends at the window and the corners stay where they were
+            runs.push([from === Math.floor(a0) ? a0 : from + 0.2, x === Math.ceil(a1) ? a1 : x - 0.2]);
+            from = -1;
+          }
+        }
+    if (v)
+      for (const [s0, s1] of runs) {
         if (s1 - s0 < 1) continue;
         const y = midRow + 1;
         for (const sh of [1.1, 1.65]) {
