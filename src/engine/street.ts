@@ -4,7 +4,7 @@
 // mother's door, on the city's board; open from the second hub visit; only people the game already has, at their own
 // doors; the street changes over the nights (night 2 glances, night 3 a nod and a word); nothing the story needs, no
 // danger, and the Fixer's door takes him back in. server/street.ts plays it. The lines and who is out are the story
-// thread's draft (docs/lanternfall/part2-city-walk.md on main, 5 Dec; not yet ruled by Ladi, so every line is marked draft).
+// thread's (docs/lanternfall/part2-city-walk.md on main, 5 Dec), agreed by Ladi the same night.
 // Not built yet from that draft: the shutters closing ahead of him on night 2, Zohra's stall as a thing (she stands in
 // the street, the draft's fallback, since her own door is far from here), the light under the shut door, and the view of
 // the wall and the lift's column at the street's end.
@@ -52,11 +52,11 @@ export const STREET = {
 };
 
 type Line = { who: string; text: string; thought?: true; draft?: true };
-const D = (who: string, text: string): Line => ({ who, text, draft: true });
+const D = (who: string, text: string): Line => ({ who, text });
 
 /**
- * What is said when he first stands with someone, by visit and name: the story thread's draft, word for word, every line
- * marked. Rook's question to Zohra is his own line from the hub's list (HUB_QS "girl"), word for word.
+ * What is said when he first stands with someone, by visit and name: the story thread's lines, word for word, agreed by
+ * Ladi (5 Dec, 8:06 PM PT: "The rest of the draft lines look good to me"), so no draft mark. Rook's question to Zohra is his own line from the hub's list (HUB_QS "girl"), word for word.
  */
 export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
   2: {
@@ -66,5 +66,5 @@ export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
   3: { "Fen's mother": [D("Fen's mother", "He asked if you'd come by. I told him to sleep.")] },
 };
 
-/** Rook's thought as he walks the row (unvoiced), by visit: the story thread's draft. */
-export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "Rook", text: "Not one shutter moved.", thought: true, draft: true } };
+/** Rook's thought as he walks the row (unvoiced), by visit: the story thread's, agreed by Ladi with the rest. */
+export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "Rook", text: "Not one shutter moved.", thought: true } };

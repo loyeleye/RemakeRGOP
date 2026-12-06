@@ -91,12 +91,12 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     expect(r.storyView().street!.done).toBe(true);
   });
 
-  it("who is out is the story thread's draft: night 2 Fen at his mother's door and Zohra, night 3 his mother alone; every line is marked draft", () => {
+  it("who is out is the story thread's: night 2 Fen at his mother's door and Zohra, night 3 his mother alone; agreed by Ladi, so no line carries the draft mark", () => {
     expect(STREET.people[2].map((p) => p.name)).toEqual(["Fen's mother", "Fen", "Zohra"]);
     expect(STREET.people[3].map((p) => p.name)).toEqual(["Fen's mother"]);
     const all = [...Object.values(STREET_LINES[2]).flat(), ...Object.values(STREET_LINES[3]).flat(), STREET_THOUGHT[3]!];
     expect(all.length).toBe(6);
-    expect(all.every((l) => l.draft)).toBe(true);
+    expect(all.some((l) => l.draft)).toBe(false);
     // Rook's question is his own from the hub's list, word for word; nobody on the street says a name not yet known or anything of the Fixer's.
     expect(STREET_LINES[2].Zohra![0]!.text).toBe(HUB_QS.find((q) => q.id === "girl")!.ask);
     expect(STREET_LINES[2].Zohra![1]!.text).toBe("...");
@@ -109,7 +109,6 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     run(() => rook().action.kind !== "walk", 200);
     r.onTick();
     expect(said.map((l) => [l.who, l.text])).toEqual(STREET_LINES[2].Zohra!.map((l) => [l.who, l.text]));
-    expect(said.every((l) => l.draft)).toBe(true);
     const zl = r.storyView().street!.looks.find((q) => q.id === zohra.id)!;
     expect(zl.x === rook().pos.x && zl.y === rook().pos.y).toBe(false);
     said.length = 0;
