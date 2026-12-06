@@ -1796,3 +1796,31 @@ them"); both.
 Lesson: a fact that lives only in my notes is not in the game. For each thing a character knows, ask where on
 screen they learned it.
 
+## 6 Dec 2026, 1:05 PM: how the crew know he fell: they saw something fall, then "I fell." [L shape; wording D]
+Ladi chose on the card, 1:02 PM: "Outrider asks at the net; 'I fell.'". Then Ladi, 1:03 PM, in words: "Actually,
+I like both. I like the crew saying that they saw something fall and then Rook saying I fell." So the shape is
+[L]: the crew say they saw something fall; Rook answers "I fell." ([A] in the bible: 'if asked, "I fell."').
+The exchange as it now stands, at the end of run 1:
+- Outrider, up at the net: "That's new rope. That's not ours." (as built)
+- Outrider, to Rook: "We watched something fall out of the cloud. I said a crate. Was I wrong?" [D]
+- Rook: "I fell." [A]
+- Outrider, the grin: "You lit that? On your own? Come and eat, friend." (as built)
+Line steps, two rounds, stopped there.
+Round 1 (`workflow/net-question-blind.md`, before Ladi's change; six questions about the net): the blind reader
+put "Things come down, and we hang nets for them..." first and my favourite "A net's for what the sky lets go
+of. Did it let go of you?" third ("a line the writer is proud of"). Both readers caught that "we hang nets"
+contradicts "That's not ours". All six are dropped; none is used.
+Round 2 (`workflow/net-question-blind-2.md`, six "we saw something fall" lines, four Outrider's, two the lamp
+hand's): the blind reader put the chosen line first ("short, in character"; "I fell." "undercuts the crate
+guess") and said the leader should say it, straight on to "You lit that?" with no line between. The bible check
+put "We saw a thing come down and went looking. A crate, I'd hoped. Did you see it land?" first for voice; the
+blind reader found its question "odd ... to ask a man lying in a net" (he is standing at the brazier by then,
+my blind file was loose on that, but the question is still the weaker one). The lamp hand's "He said a crate.
+It's not a crate." was thrown out by both ("planted for the player"; a quotable last line).
+What the chosen line does not do, to tell Ladi: it does not say why they reach him only now (the next line,
+"You lit that?", carries it); "crate" is my invention (nothing in the bible says cargo falls; nothing
+contradicts it). Version without it: "We watched something fall out of the cloud. Was that you?"
+I withdraw my objection to the crew having seen the fall: seeing it and losing it in the wrecks is compatible
+with his light being what brings them.
+Needs: one Outrider take, one Rook take ("I fell.", his first words below). Takes are Ladi's to approve.
+
