@@ -1698,3 +1698,9 @@ player to accept her deal with Rook while some think she killed the crew. Decisi
 teaser open as drafted [my pick] or have Outrider whisper "It's her. Down, lads. Down, and not a word."
 Lesson: a wrong guess by the player is only a fault if the story never pays it off. Ask where it is cleared
 before calling it a risk.
+
+## 6 Dec 2026, 12:30 AM: nothing in the teaser names Solenne [L]
+Ladi: "Like you said, we don't want the crew themselves to name Solenne or anything in the scene to name
+Solenne but if the player believes it is her then that's not an issue." The card is closed on "leave it open,
+as drafted" (12:31 AM). Still Ladi's to say: whether the teaser is in at all, and whether Outrider's second line
+(his terms) stays.
