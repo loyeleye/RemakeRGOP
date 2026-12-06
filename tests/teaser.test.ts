@@ -24,20 +24,27 @@ describe("Part 2's teaser after the end: the crew's camp", () => {
     expect(order).toHaveLength(CAMP_LIGHTS.filter((l) => !l.fire).length);
     const far = (i: number) => Math.hypot(CAMP_LIGHTS[i]!.at[0] - TEASER.fire[0], CAMP_LIGHTS[i]!.at[1] - TEASER.fire[1]);
     for (let i = 1; i < order.length; i++) expect(far(order[i]!)).toBeLessThanOrEqual(far(order[i - 1]!));
-    let fireAt = -1, blackAt = -1, lastLampAt = -1;
+    let fireAt = -1, blackAt = -1, lastLampAt = -1, stillFrom = -1, stillTo = -1, ticks = 0;
     for (let n = 0; n < 600 && !r.state.done; n++) {
       r.onTick();
+      ticks = n;
       const t = camp().teaser!;
       if (!seen.length || seen.at(-1)!.length !== t.out.length) seen.push([...t.out]);
       if (lastLampAt < 0 && t.out.length === order.length) lastLampAt = n;
       if (fireAt < 0 && t.fire) fireAt = n;
       if (blackAt < 0 && t.black) blackAt = n;
+      if (t.still) (stillFrom = stillFrom < 0 ? n : stillFrom), (stillTo = n);
     }
     expect(r.state.done).toBe(true);
     expect(seen.map((s) => s.length)).toEqual(Array.from({ length: order.length + 1 }, (_, i) => i));
     expect(seen.at(-1)).toEqual(order);
     expect(fireAt).toBeGreaterThan(lastLampAt);
     expect(blackAt).toBeGreaterThan(fireAt);
+    // The last picture: up over the black a moment after it, down again before the end, black after it.
+    expect(stillFrom).toBeGreaterThan(blackAt);
+    expect((stillTo - stillFrom + 1) * TEASER.beatMs).toBeGreaterThanOrEqual(TEASER.still.up * 1000 - TEASER.beatMs);
+    expect((ticks - stillTo) * TEASER.beatMs).toBeGreaterThanOrEqual(TEASER.hold * 1000 - TEASER.beatMs);
+    expect(camp().teaser!.still).toBeUndefined();
     expect(camp().done).toBe(true);
   });
 

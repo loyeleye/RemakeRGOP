@@ -708,6 +708,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Zohra|Take this one, it's a second, the hinge sticks.": 3.15,
   "Rook|What do I owe you?": 0.92,
   "Zohra|Keep it shut on my street and we're even.": 2,
+  "The lamp hand|I filled those. They shouldn't...": 1.88,
   "The porter|Away in, son.": 1.22,
   "The porter|Wheel never touched a dark stone. I'll say that for you.": 3.5,
 };

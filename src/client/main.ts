@@ -29,6 +29,7 @@ import { WALK_BOARDS } from "../engine/daywalk-boards.js";
 import { ArrivalRoom } from "../server/arrival.js";
 import { StreetRoom } from "../server/street.js";
 import { TeaserRoom } from "../server/teaser.js";
+import { teaserOrder } from "../engine/teaser.js";
 import { StreetLampRoom, streetLampDialsOff } from "../server/street-lamp.js";
 import { STREET, STREET_LAMP } from "../engine/street.js";
 import { LANTERN } from "../engine/city8.js";
@@ -56,7 +57,7 @@ import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { p2Bed, p2CurfewBell, p2RoadWarn } from "./part2-beds.js";
 import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, p2YardFire, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, heldLow, run2Music, sceneDuck, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
+import { campMusic, heldLow, run2Music, sceneDuck, sceneLevel, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -577,6 +578,37 @@ function noteOpt() {
 }
 
 /** A story run runs in the page too, like Practice: run 1 (the Grand Kindling), run 2 (Lumi's lesson) or run 3 (Granny's game). */
+/**
+ * The teaser's sound (the gameplay thread's cue, 6 Dec; nobody has heard it): the crew's tune at `tune` of its level under the fire while
+ * Outrider talks; from the first lamp out it steps down a lamp at a time and is gone by the last; then only the fire's crackle, which
+ * stops with the fire. No sting. Hush's whispers are not used (the story thread: Ladi has not placed them).
+ */
+/** The teaser's last picture, over the black: the cutscene thread's still (a worn white glove lifts Lumi's lantern), faded in and cut out (its times, 6 Dec). */
+function teaserStill(on: boolean) {
+  let el = document.getElementById("teaser-still") as HTMLImageElement | null;
+  if (!on) return void el?.remove();
+  if (el) return;
+  el = document.createElement("img");
+  el.id = "teaser-still";
+  el.alt = "";
+  el.src = "stills/p2-teaser-glove.webp";
+  document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el!.classList.add("on")));
+}
+
+const TEASER_SOUND = { tune: 0.5, step: 0.5 };
+let teaserHeard: { out: number; fire: boolean } | null = null;
+function teaserSound(t: { out: number[]; fire?: true; black?: true; still?: true } | undefined) {
+  if (!t) {
+    if (teaserHeard) (teaserHeard = null), p2Fire(false), sceneStop();
+    return;
+  }
+  const n = teaserOrder().length;
+  if (!teaserHeard) (teaserHeard = { out: -1, fire: false }), p2Fire(true);
+  if (t.out.length !== teaserHeard.out) (teaserHeard.out = t.out.length), sceneLevel(TEASER_SOUND.tune * (1 - t.out.length / Math.max(1, n)), TEASER_SOUND.step);
+  if (t.fire && !teaserHeard.fire) (teaserHeard.fire = true), p2Fire(false);
+}
+
 /** Part 2's teaser after the end, on the crew's camp (engine/teaser.ts). */
 function teaserRoom() {
   const r = new TeaserRoom();
@@ -2275,6 +2307,8 @@ function renderPad(s: GameSnapshot | null) {
   document.body.classList.toggle("hub", !!room?.story?.hub);
   // The teaser after the end: the picture goes black with the fire.
   document.body.classList.toggle("teaser-black", !!room?.story?.camp?.teaser?.black);
+  teaserSound(room?.story?.camp?.teaser);
+  teaserStill(!!room?.story?.camp?.teaser?.still);
   document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city) || !!room?.story?.city?.run8?.scene);
   // Part 2, run 4: the one show/hide button for the shard.
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard;
@@ -2906,8 +2940,8 @@ function playPiece(i: number) {
   if (p.kind === "walk" && p.hub) return connectStory(playerName(), `hub${p.hub}c`);
   // The shuttered lantern: a scene on run 8's street.
   if (p.kind === "walk" && p.lantern) return connectStory(playerName(), "run8l");
-  // The teaser after the end: no tune of its own yet.
-  if (p.kind === "walk" && p.teaser) return connectStory(playerName(), "teaserc");
+  // The teaser after the end: the crew's tune, low, thinning as the lamps go (teaserSound).
+  if (p.kind === "walk" && p.teaser) return sceneMusic("camp", { rise: 1.5 }), connectStory(playerName(), "teaserc");
   if (p.kind === "walk" && p.daywalk) return connectStory(playerName(), `dw${p.daywalk}c`);
   // The second night: the crew's tune, first heard here, rising in as the camp comes up (the story thread's cueing under Ladi's ruling, 30 Nov: nowhere before the second night).
   if (p.kind === "walk" && p.camp === "night2") return sceneMusic("camp", { rise: NIGHT2.tune.rise, hum: true }), connectStory(playerName(), "night2c");

@@ -741,6 +741,7 @@ export const VOICE_LINES: Record<string, string> = {
   "Zohra|Take this one, it's a second, the hinge sticks.": "voice/p2/8e/zohra-take-this-one-its.mp3",
   "Rook|What do I owe you?": "voice/p2/8e/rook-what-do-i-owe-you.mp3",
   "Zohra|Keep it shut on my street and we're even.": "voice/p2/8e/zohra-keep-it-shut-on.mp3",
+  "The lamp hand|I filled those. They shouldn't...": "voice/p2/teaser/the-lamp-hand-i-filled-those.mp3",
   "The porter|Away in, son.": "voice/p2/street/the-porter-away-in-son.mp3",
   "The porter|Wheel never touched a dark stone. I'll say that for you.": "voice/p2/street/the-porter-wheel-never-touched.mp3",
   "The Fixer|It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid.": "voice/p2/h3/the-fixer-its-my-warehouse.mp3",

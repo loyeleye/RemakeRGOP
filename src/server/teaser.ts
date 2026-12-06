@@ -27,6 +27,7 @@ export class TeaserRoom {
   private out = 0;
   private fireOut = false;
   private black = false;
+  private still = false;
   private done = false;
   private order = teaserOrder();
 
@@ -66,7 +67,7 @@ export class TeaserRoom {
       q.run = false;
     }
     this.said = this.out = 0;
-    this.handSaid = this.fireOut = this.black = this.done = false;
+    this.handSaid = this.fireOut = this.black = this.still = this.done = false;
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -95,7 +96,9 @@ export class TeaserRoom {
     const last = first + (n - 1) * T.lamps.every;
     if (this.out >= n && now >= last + T.fireAfter) this.fireOut = true;
     if (this.fireOut && now >= last + T.fireAfter + T.blackAfter) this.black = true;
-    if (this.black && now >= last + T.fireAfter + T.blackAfter + T.hold) this.done = true;
+    const b = last + T.fireAfter + T.blackAfter, pic = T.still.up > 0;
+    this.still = this.black && pic && now >= b + T.still.after && now < b + T.still.after + T.still.up;
+    if (this.black && now >= b + (pic ? T.still.after + T.still.up : 0) + T.hold) (this.done = true), (this.still = false);
     this.broadcast();
   }
 
@@ -142,7 +145,7 @@ export class TeaserRoom {
         taps: [],
         shades: CAMP.shades.map(([x, y]) => ({ x: c.x + x, y: c.y + y, near: false })),
         looks: this.looks(),
-        teaser: { out: this.order.slice(0, this.out), ...(this.fireOut ? { fire: true as const } : {}), ...(this.black ? { black: true as const } : {}) },
+        teaser: { out: this.order.slice(0, this.out), ...(this.fireOut ? { fire: true as const } : {}), ...(this.black ? { black: true as const } : {}), ...(this.still ? { still: true as const } : {}) },
       },
     };
   }
@@ -162,7 +165,7 @@ export class TeaserRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, out: this.order.slice(0, this.out), fireOut: this.fireOut, black: this.black, done: this.done, ids: ID };
+    return { game: this.game, out: this.order.slice(0, this.out), fireOut: this.fireOut, black: this.black, still: this.still, done: this.done, ids: ID };
   }
 }
 

@@ -337,6 +337,16 @@ export function entranceDuck(on: boolean, ...more: { g: GainNode; level: number 
   }
 }
 
+/** The scene's tune to `k` of its level over `sec` seconds, and held there (the teaser after the end: the tune thins as the camp's lamps go out). */
+export function sceneLevel(k: number, sec = 0.5) {
+  const s = scene;
+  if (!s) return;
+  const t = s.c.currentTime;
+  s.g.gain.cancelScheduledValues(t);
+  s.g.gain.setValueAtTime(s.g.gain.value, t);
+  s.g.gain.linearRampToValueAtTime(s.gain * Math.max(0, k), t + sec);
+}
+
 /** Fade the scene's tune out over `sec` seconds, now. */
 export function sceneStop(sec = 0.6) {
   sceneGen++;
