@@ -257,6 +257,27 @@ Nothing here is as strong as his two shouts in the yard.
   gentler than he is with adults, with some warmth on "Fen". Think of him telling his own daughter how to get
   a stain out. Light and matter of fact to the end.
 
+## The net, end of run 1 (added 6 Dec, 2:43 PM; Ladi's go for takes: "You are good to go to voice these lines.", 2:43 PM)
+**27. "I fell."** Strength 1.
+- Scene: he has just lit a dead brazier alone in a wreck. Five strangers with lamps have walked up to his
+  fire. Their leader has said, in a friendly way, "We watched something fall out of the cloud. I said a crate.
+  Was I wrong?" These are the first words he says on the low grounds.
+- Direction: he answers the question he was asked, at once, in his ordinary speaking voice, the way he would
+  give his name to a stranger. Two words, the weight on "I", and he is finished.
+- (For people, not the prompt: he gives the fact and nothing of how or why; that is his rule until Part 3. The
+  feeling is in how little he says, so the take should add none.)
+
+Outrider's two new lines either side of it are not Rook's and are not for this prompt. For whoever voices
+him, match his two existing takes at the net ("That's new rope. That's not ours." and "You lit that? On your
+own? Come and eat, friend."), since these sit between them:
+- "We watched something fall out of the cloud. I said a crate. Was I wrong?" He is friendly and curious with
+  a stranger. "I said a crate" is a small joke at his own expense, said with a smile. "Was I wrong?" is a real
+  question, asked lightly.
+- "That's quite a long way, isn't it?" Pleasant and light, as a man remarks on a long walk. He means it
+  kindly, and he is already moving on to his next thought.
+- (For people, not the prompt: Ladi's rule is that he must pass as a man who might be decent. He has a tin ear
+  for feelings; he is being polite as he understands it.)
+
 ## Changed from my earlier notes (for people; none of this goes into a style prompt)
 - "One of what?" My note of 5 Dec, 11:30 AM in `voice-direction-runs2-4.md` read "Guarded, quiet, flat,
   unhurried". That wording is withdrawn for this remake. Those are the words that produced the sound Ladi
