@@ -600,13 +600,12 @@ const TEASER_SOUND = { tune: 0.5, step: 0.5 };
 let teaserHeard: { out: number; fire: boolean } | null = null;
 function teaserSound(t: { out: number[]; fire?: true; black?: true; still?: true } | undefined) {
   if (!t) {
-    if (teaserHeard) (teaserHeard = null), p2Fire(false), sceneStop();
+    if (teaserHeard) (teaserHeard = null), sceneStop();
     return;
   }
   const n = teaserOrder().length;
-  if (!teaserHeard) (teaserHeard = { out: -1, fire: false }), p2Fire(true);
+  if (!teaserHeard) teaserHeard = { out: -1, fire: false };
   if (t.out.length !== teaserHeard.out) (teaserHeard.out = t.out.length), sceneLevel(TEASER_SOUND.tune * (1 - t.out.length / Math.max(1, n)), TEASER_SOUND.step);
-  if (t.fire && !teaserHeard.fire) (teaserHeard.fire = true), p2Fire(false);
 }
 
 /** Part 2's teaser after the end, on the crew's camp (engine/teaser.ts). */
@@ -1716,7 +1715,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.ship) shipSound(st.ship);
   else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"), slipWatch(st.fight));
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
-  else if (st.camp) campSfx(st.camp), st.camp.day || st.camp.night2 ? void 0 : campMusic(st.camp), campStill(st.camp.still), night2Watch(st.camp.night2);
+  else if (st.camp) campSfx(st.camp), st.camp.day || st.camp.night2 || st.camp.teaser ? void 0 : campMusic(st.camp), campStill(st.camp.still), night2Watch(st.camp.night2);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.

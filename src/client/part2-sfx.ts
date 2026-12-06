@@ -48,6 +48,8 @@ export const PART2_SFX = {
   yardFire: 0.2,
   /** Under the lamp hand's squeezebox, the wary loop at this share for its length (the story thread's 0.6 for 5 s). */
   squeezeDuck: { to: 0.6, sec: 5 },
+  /** The teaser after the end: the fire's level; the hush with all `lampsFull` lamps out, with the fire dead, and in the black. */
+  teaser: { fire: 1, hushLamps: 0.35, lampsFull: 11, hushFire: 0.7, hushBlack: 1 },
   /** How fast a loop follows him (s). */
   follow: 0.25,
 };
@@ -133,6 +135,9 @@ class CampSfx {
     l.g.gain.setValueAtTime(0, this.c.currentTime);
   }
   squeeze = -1;
+  /** The teaser: how many lamps were out at the last look (-1: not looked yet), and whether the fire has died. */
+  lampsOut = -1;
+  fireDead = false;
   step(c: Camp) {
     const S = PART2_SFX, h = c.hear;
     // The lamp hand's squeezebox (a second tap on her), the wary loop dipping under it.
@@ -140,6 +145,19 @@ class CampSfx {
       const first = this.squeeze < 0 && c.squeeze >= 0;
       this.squeeze = c.squeeze;
       if (first) this.once("lamphand-squeeze"), sceneDuckTo(S.squeezeDuck.to, S.squeezeDuck.sec);
+    }
+    // The teaser after the end (Ladi, 6 Dec: "needs some ambient noise, include both of the fire and of the lights going out ... Maybe the
+    // hissing noise from nightshades when it is completely dark"): the fire until it dies, a snuff as each lamp goes, and the
+    // nightshades' hush coming up as the lamps run out, full in the black. The levels are the build's guesses; nobody has heard them.
+    const t = c.teaser;
+    if (t) {
+      const T = S.teaser;
+      if (t.out.length > this.lampsOut && this.lampsOut >= 0) this.once("snuff");
+      this.lampsOut = t.out.length;
+      if (t.fire && !this.fireDead) (this.fireDead = true), this.once("dark-close");
+      this.hold("camp-fire", t.fire ? 0 : T.fire);
+      this.hold("shade-hush", t.black ? T.hushBlack : t.fire ? T.hushFire : T.hushLamps * Math.min(1, t.out.length / T.lampsFull));
+      return;
     }
     if (!h) return;
     this.hold("camp-fire", closeness(h.fire, S.fire));
