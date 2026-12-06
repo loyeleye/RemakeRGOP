@@ -144,6 +144,7 @@ export function replayRun9(rec: Run9Recording, each?: (r: Run9Room, at: number) 
 
 export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   readonly run = 9 as const;
+  protected override pullsNeedShard = true;
   get R() {
     return RUN9;
   }

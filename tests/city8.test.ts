@@ -176,7 +176,7 @@ describe("Part 2, run 8, the lamp line", () => {
       expect(r.state.warmth).toBe(RUN8.warmth);
     }));
 
-  it("he pulls a light out of a cross alley with the shard open, and with it near the post it goes in; covered he can't pull", () =>
+  it("he pulls a light out of a cross alley with the shard open, and with it near the post it goes in; covered he still pulls", () =>
     dials(QUIET, () => {
       const r = room(4), g = r.state.game, me = g.players[0]!;
       // The second lamp is at (30,-14); the alley west of the street there holds two lights.
@@ -189,14 +189,19 @@ describe("Part 2, run 8, the lamp line", () => {
       expect(g.away.has(w.id)).toBe(true);
       expect(r.state.lamps[1]!.banks).toBe(1);
       expect(me.action.kind).toBe("idle");
-      // Covered: no pull.
+      // Covered: he still pulls (Ladi, 5 Dec: the shard is his glow, not his pull).
       r.tell({ t: "fight", shard: true });
       expect(r.state.shard).toBe(false);
-      const w2 = g.wisps[0]!;
-      expect(g.inReach(me, w2)).toBe(false);
+      const w2 = g.wisps.find((w) => !g.away.has(w.id))!;
+      for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        if (g.inReach(me, w2)) break;
+        const q = { x: w2.pos.x + dx, y: w2.pos.y + dy };
+        if (g.board.passable(q, Mover.Walker)) me.pos = me.prev = q;
+      }
+      expect(g.inReach(me, w2)).toBe(true);
       r.tell({ t: "act", action: { kind: "staff", wisp: w2.id } });
       r.onTick();
-      expect(me.action.kind).not.toBe("staff");
+      expect(me.action.kind).toBe("staff");
       expect(r.cityView().shard.shown).toBe(false);
     }));
 

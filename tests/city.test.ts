@@ -258,7 +258,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(r.state.game.tick).toBe(Math.ceil(51.5 / RUN7.cart.speed));
   });
 
-  it("the shard: open he pulls a light out of an alley and leaves it lit; covered he is dark and can't pull", () => slowShard(() => {
+  it("the shard: open he pulls a light out of an alley and leaves it lit; covered he is dark and still pulls", () => slowShard(() => {
     const r = room(4), g = r.state.game, me = g.players[0]!, w = g.wisps[1]!;
     expect(cityXY(w.pos)).toEqual([0, -9]);
     const link = r.connect(() => {});
@@ -273,15 +273,15 @@ describe("Part 2, run 7, the Fixer's job", () => {
     for (let i = 0; i < 40; i++) r.onTick();
     expect(cityXY(w.pos)).toEqual([4, -9]);
     expect(g.away.has(w.id)).toBe(false);
-    // Covered: no pull, and the dark has him unless a pool does.
+    // Covered: he still pulls (Ladi, 5 Dec: the shard is his glow, not his pull), and the dark has him unless a pool does.
     expect(r.state.shard).toBe(true);
     link.message(JSON.stringify({ t: "fight", shard: true }));
     expect(r.state.shard).toBe(false);
     me.pos = me.prev = cityTile([5, -12]);
-    expect(g.inReach(me, w)).toBe(false);
+    expect(g.inReach(me, w)).toBe(true);
     link.message(JSON.stringify({ t: "act", action: { kind: "staff", wisp: w.id } }));
     r.onTick();
-    expect(me.action.kind).not.toBe("staff");
+    expect(me.action.kind).toBe("staff");
     expect(r.cityView().shard.shown).toBe(false);
     expect(r.duskView().pools.some((p) => p.x === me.pos.x && p.y === me.pos.y)).toBe(false);
   }));

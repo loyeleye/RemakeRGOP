@@ -1,7 +1,7 @@
 // Arc 1 Part 2, the wreck city's runs (engine/city.ts has the board, the places and every dial).
 //
 // CityRoom is what runs 7, 8 and 9 share: the round on the one city board with that run's streets shut, the shard in
-// his fist (one key: open, a lit pool and pulls; covered, dark and no pulls), the night as pools of light (the room's
+// his fist (one key: open, a lit pool and pulls; covered, dark, and he still pulls), the night as pools of light (the room's
 // own pools, a glow round each loose light, his open pool), the nightshades that keep to the dark and come for him only
 // when he is dark (run 1's warmth marks), the glass with its one warning and its bell over the last stretch, a lost
 // round's close and retry, the end, the debug page's hooks, the bots' hooks and the recorder. A run adds its own places,
@@ -224,12 +224,19 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     if (F && !this.shard && this.light < F.least) return;
     this.shard = !this.shard;
     const me = this.rook();
-    if (!this.shard && me.action.kind === "staff") me.action = { kind: "idle" };
+    if (this.pullsNeedShard && !this.shard && me.action.kind === "staff") me.action = { kind: "idle" };
   }
 
-  /** Only with the shard open, and only a light that is there (a run may forbid more). */
+  /**
+   * Whether a pull needs the shard open. No (Ladi, 5 Dec, 6:28 PM: "We don't need to make the shard required to pull ... right now it's
+   * mostly to give rook a glow"): open, it is his light and keeps the nightshades off; covered, he is dark and still pulls. Run 9's
+   * lantern is the one that does: its beam is what draws a light.
+   */
+  protected pullsNeedShard = false;
+
+  /** Only a light that is there (and, where the run says so, only with the shard open; a run may forbid more). */
   protected canTouch(wisp: number) {
-    return this.shard && !this.game.away.has(wisp);
+    return (this.shard || !this.pullsNeedShard) && !this.game.away.has(wisp);
   }
 
   /** A round from the start: the glass full, his warmth whole, the lights at their spots. */
@@ -393,11 +400,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     if (!this.shard) return void (this.light = Math.min(1, this.light + 1 / Math.max(1, F.back)));
     this.light = Math.max(0, this.light - 1 / Math.max(1, F.full));
     if (this.light <= F.thought && !this.dimSaid) (this.dimSaid = true), this.send?.({ t: "say", lines: [{ who: SHARD_DIMS.who, text: SHARD_DIMS.text, thought: true, quiet: true, draft: true, player: ROOK_ID }] });
-    if (this.light <= 0) {
-      this.shard = false;
-      const me = this.rook();
-      if (me.action.kind === "staff") me.action = { kind: "idle" };
-    }
+    if (this.light <= 0) this.shard = false;
   }
 
   /** In the light: inside any pool (by `slack` tiles more). */

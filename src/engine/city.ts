@@ -265,7 +265,7 @@ export interface CityDials {
   /** Lights at a time, and the pause before one that went comes back at its spot. */
   wisps: number;
   respawnPause: number;
-  /** The shard in his fist: open, a lit pool of this radius and pulls of this reach; covered, dark and no pulls. `open` 1: open at the start. */
+  /** The shard in his fist: open, a lit pool of this radius and pulls of this reach; covered, dark (he still pulls: Ladi, 5 Dec; only run 9's lantern needs to be open to draw a light). `open` 1: open at the start. */
   shard: {
     pool: number;
     reach: number;
