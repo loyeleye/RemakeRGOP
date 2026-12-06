@@ -183,6 +183,7 @@ const DIALS5: DebugDial[] = [
   { path: "glass", label: "The glass", ticks: true },
   { path: "dusk.start", label: "Lit half-width at the start (tiles)" },
   { path: "dusk.end", label: "Lit half-width at the end (tiles)" },
+  { path: "shard.dim", label: "Covered, the shard's glow takes this long to go (ticks)" },
   { path: "heavy.all", label: "Every light is a heavy light (1 yes, 0 no)" },
   { path: "heavy.firstRoundCovered", label: "The first round starts with the shard covered (1 yes)" },
   { path: "shard.pool", label: "Open shard: pool radius (tiles)" },

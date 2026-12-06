@@ -60,6 +60,8 @@ export interface WaysideBotView {
   banks: number;
   of: number;
   shard: boolean;
+  /** Its glow, 1 open to 0 gone: covered in run 6 it takes RUN6.shard.dim ticks to go, and the offspring has him until it has. */
+  glow: number;
   warmth: number;
   half: number;
   rook: Pt;
@@ -333,6 +335,8 @@ export class WaysideRoom {
   /** The heavy light stirring at a covered pull, and whether Rook has had his thought about it (once a run). */
   private stir: Stir | null = null;
   private heavySaid = false;
+  /** Run 6: the tick a covered shard's glow is gone (-1: open, or long covered). */
+  private dimUntil = -1;
   private field: Pt[] = [];
   private asleep = new Set<number>();
   private rest = new Map<number, number>();
@@ -471,8 +475,24 @@ export class WaysideRoom {
       if (w) w.target = null;
       me.action = { kind: "idle" };
     }
+    // Covered, its glow takes a moment to go (run 6): the offspring still has him until it has.
+    this.dimUntil = !this.shard && this.run === 6 ? this.game.tick + Math.max(0, Math.round(RUN6.shard.dim)) : -1;
     if (!this.shard) this.v5.struck = false;
     else if (this.run === 6) this.strike();
+  }
+
+  /**
+   * What the offspring goes by: the shard open, or covered so lately that its glow has not gone (RUN6.shard.dim; Ladi, 5 Dec: "Run 6 has a
+   * cheese method because there is no cooldown for making the shard invisible again ... set the cooldown to 2-3 seconds like in run 4").
+   */
+  private seen() {
+    return this.shard || this.game.tick < this.dimUntil;
+  }
+
+  /** The shard's glow, 1 open to 0 gone. */
+  private glowNow() {
+    const dim = Math.max(1, Math.round(RUN6.shard.dim));
+    return this.shard ? 1 : Math.max(0, Math.min(1, (this.dimUntil - this.game.tick) / dim));
   }
 
   /** A heavy light (engine/heavy.ts): here, every light while the run's `heavy.all` is on. */
@@ -559,6 +579,7 @@ export class WaysideRoom {
     this.warmth = R.warmth;
     this.shard = R.shard.open > 0 && !(R.heavy.all > 0 && R.heavy.firstRoundCovered > 0 && this.tries === 0);
     this.stir = null;
+    this.dimUntil = -1;
     this.asleep.clear();
     this.rest.clear();
     this.flown.clear();
@@ -693,6 +714,7 @@ export class WaysideRoom {
       banks: g.scores[0]!,
       of: this.R.banks,
       shard: this.shard,
+      glow: this.glowNow(),
       warmth: this.warmth,
       half: this.run === 5 ? duskHalf(g.tick) : -1,
       rook: { ...this.rook().pos } as Pt,
@@ -1226,7 +1248,7 @@ export class WaysideRoom {
   /** What it can go for: him while the shard is open; else the nearest loose lit light, or the fire while it is big or just fed (drawn on by `draw`); else her, in the hide. */
   private choose(): { key: string; at: { x: number; y: number } } {
     const g = this.game, it = this.it!, me = this.rook().pos, c = g.board.center, O = RUN6.offspring;
-    if (this.shard) return { key: "rook", at: me };
+    if (this.seen()) return { key: "rook", at: me };
     const food: { key: string; at: { x: number; y: number } }[] = [];
     for (const w of this.live()) if (!this.asleep.has(w.id) && !this.inFlight(w.id)) food.push({ key: w.id === this.carry ? "fen" : String(w.id), at: w.pos });
     const banks = g.scores[0]!, big = banks >= O.big;
@@ -1288,7 +1310,7 @@ export class WaysideRoom {
     // Its eye on him (run 4's, harsher: RUN6.eye): it stands and stares; covering the shard lets him go.
     if (v.look > 0 || v.gaze > 0) {
       this.stare(it);
-      v.spin = v.eye >= 0 || !this.shard ? 0 : v.spin + 1;
+      v.spin = v.eye >= 0 || !this.seen() ? 0 : v.spin + 1;
       return this.spun(it);
     }
     // Three tears: back out the way it came, slowly; out, the win.
@@ -1306,7 +1328,7 @@ export class WaysideRoom {
     }
     if (g.tick - v.looked < V.look) return;
     // Eating: it stays where it is until it has finished; the shard opened turns it from its food.
-    if (it.eat >= 0 && this.shard) (it.eat = -1), (it.after = null);
+    if (it.eat >= 0 && this.seen()) (it.eat = -1), (it.after = null);
     if (it.eat >= 0) {
       if (g.tick < it.eat) return;
       it.eat = -1;
@@ -1360,7 +1382,7 @@ export class WaysideRoom {
    */
   private stare(it: It) {
     const g = this.game, E = RUN6.eye, v = this.v5, me = this.rook().pos, size = RUN6.offspring.size;
-    if (!this.shard) return void (v.look = v.gaze = 0);
+    if (!this.seen()) return void (v.look = v.gaze = 0);
     const tn = ((v.look > 0 ? E.track : E.sweep) * Math.PI) / 180;
     const turned = v.look > 0 ? --v.look === 0 : true;
     if (v.look === 0 && turned) {
@@ -1385,7 +1407,7 @@ export class WaysideRoom {
   /** Turning after him `leap.spin` ticks in a row: it stops, and gathers itself to leap (RUN6.leap). */
   private spun(it: It) {
     const v = this.v5;
-    if (!RUN6.leap.on || v.spin < RUN6.leap.spin || v.eye >= 0 || !this.shard) return;
+    if (!RUN6.leap.on || v.spin < RUN6.leap.spin || v.eye >= 0 || !this.seen()) return;
     v.spin = 0;
     v.look = v.gaze = 0;
     v.gather = this.game.tick + RUN6.leap.tell;
@@ -1395,7 +1417,7 @@ export class WaysideRoom {
   /** The leap's tell: facing him for `tell` ticks, then away, landing its edge `land` short of him on dry ground (not by the hide). */
   private gather(it: It) {
     const g = this.game, v = this.v5, L = RUN6.leap, O = RUN6.offspring, me = this.rook().pos, b = g.board, hide = this.hideAt();
-    if (!this.shard && !v.forced) return void ((v.gather = -1), (v.spin = 0));
+    if (!this.seen() && !v.forced) return void ((v.gather = -1), (v.spin = 0));
     this.turnIt(it, Math.atan2(me.y - it.y, me.x - it.x));
     if (g.tick < v.gather) return;
     v.gather = -1;
@@ -1422,7 +1444,7 @@ export class WaysideRoom {
     v.leap = null;
     it.face = Math.atan2(me.y - it.y, me.x - it.x);
     it.after = "rook";
-    if (this.shard) v.look = RUN6.eye.ticks;
+    if (this.seen()) v.look = RUN6.eye.ticks;
   }
 
   /** Where to strike, for the ring on its back: 0 none; 1 the shard is out and he is in reach but not behind it; 2 a strike would land now. */
@@ -1722,7 +1744,7 @@ export class WaysideRoom {
       road: { ...RUN5.road },
       rim: RUN5.dusk.rim,
       ...(this.run === 6 ? { zones: RUN6_PLACE.zones.map((z) => [...z] as [number, number, number, number]) } : {}),
-      shard: { shown: this.shard, glow: this.shard ? 1 : 0, of: 1 },
+      shard: { shown: this.shard, glow: +this.glowNow().toFixed(2), of: 1 },
       ...(R.heavy.all > 0 ? { heavy: g.wisps.map((w) => w.id) } : {}),
       ...(stirView(this.stir, g.tick) ? { stir: stirView(this.stir, g.tick)! } : {}),
       pool: R.shard.pool,

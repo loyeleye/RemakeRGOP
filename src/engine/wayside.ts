@@ -159,7 +159,8 @@ export const RUN6 = {
   wisps: 5,
   least: 4,
   respawnPause: 6,
-  shard: { pool: 4, reach: 6, open: 1 },
+  /** `dim`: covered, its glow takes this many ticks to go (4, 2.4 s: Ladi's "2-3 seconds like in run 4", whose own is 3), and the offspring still goes by it until it has. */
+  shard: { pool: 4, reach: 6, open: 1, dim: 4 },
   /** Heavy lights: `all` 1, every light here is one, the far-bank cluster and the boy's too (her sweep and his hands still move them). */
   heavy: { all: 1, firstRoundCovered: 0 },
   pushHome: 40,

@@ -3617,7 +3617,10 @@ export class World {
       this.scene.add(this.fistGlow);
     }
     const sh = st.wayside?.shard ?? st.city?.shard, g = this.fistGlow;
-    g.visible = fist && !!sh?.shown && !!u.hand;
+    // Covered in run 6 its glow takes a moment to go: it shows, fading, until it has.
+    const fade = sh && !sh.shown && st.wayside?.run === 6 ? sh.glow : 0;
+    g.visible = fist && (!!sh?.shown || fade > 0) && !!u.hand;
+    g.material.opacity = sh?.shown ? 0.95 : 0.95 * fade;
     if (g.visible) {
       u.hand!.getWorldPosition(g.position);
       g.scale.setScalar(0.45 + 0.12 * Math.sin(performance.now() / 260));

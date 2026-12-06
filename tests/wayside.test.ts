@@ -1,5 +1,5 @@
 import { PANELS } from "../src/engine/panels.js";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { HEAVY } from "../src/engine/heavy.js";
 import { Mover, Tile } from "../src/engine/board.js";
 import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf } from "../src/engine/wayside.js";
@@ -160,6 +160,32 @@ describe("Part 2, run 5, the first wayside fire", () => {
 });
 
 describe("Part 2, run 6, the second wayside fire", () => {
+  // These tests are of the fight as it was built, with a cover that takes at once; the glow that lingers has its own test below.
+  const DIM = RUN6.shard.dim;
+  beforeEach(() => void (RUN6.shard.dim = 0));
+  afterEach(() => void (RUN6.shard.dim = DIM));
+
+  it("covered, the shard's glow takes 4 ticks to go, and until it has the offspring still comes for him", () => {
+    RUN6.shard.dim = DIM;
+    expect(DIM).toBe(4);
+    const r = room6(6);
+    toIt(r);
+    if (!r.state.shard) r.turnKey();
+    r.onTick();
+    expect(r.botView().target).toBe("rook");
+    r.turnKey();
+    expect(r.state.shard).toBe(false);
+    expect(r.view().story!.wayside!.shard).toMatchObject({ shown: false, glow: 1 });
+    for (let i = 0; i < DIM - 1; i++) {
+      r.onTick();
+      expect(r.botView().target, `tick ${i}`).toBe("rook");
+    }
+    r.onTick();
+    r.onTick();
+    expect(r.botView().target).not.toBe("rook");
+    expect(r.view().story!.wayside!.shard.glow).toBe(0);
+  });
+
   const room6 = (seed: number) => {
     const r = new Run6Room({ every: () => () => {} }, () => seed);
     r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
