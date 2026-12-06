@@ -420,6 +420,7 @@ street and we're even."
 | Who | What matters | Voice | Mark |
 |---|---|---|---|
 | Maren | Order field hand who drops the cage keys, later defects. No mission of her own [L]. Rugged East Asian woman [Cast]. | No lines in Arc 1 | Bible |
+| Fen's mother | Mexican, about 38, grey shawl [Cast, not judged]. Paid the Fixer to find Fen [L]. | Short; says the practical thing where the feeling is ("Go inside and wash." [L]); thanks once and plainly; careful with strangers; never a speech, never asks Rook's business, never a word about Fen's hood. Sheet in `part2-city-walk.md` | lines L; sheet D |
 | Hob | Storyteller who tinkers; the tale in Arc 2 Part 3. Irish, fair [Cast]. | not written | Bible |
 | The courier | Main unit; watches third parties for Corvin; devout | "we", never "I"; "lamplighter"; never names Hesta | D |
 | The unit man | Runs the sale; tired; frightened of the main unit | never prices or counts aloud | D |
