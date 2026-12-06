@@ -3925,7 +3925,13 @@ function frame(now: number) {
   // The wreck city is far too big to show whole: close on him from the start (city-run.ts).
   cityZoom(cam, room.story?.city || room.story?.arrival ? storyRoom : null, !!room.story?.city?.lantern);
   // The arrival: wider than a run, so the door down the street is in the picture with the Fixer's.
-  if (room.story?.arrival && arrivalZoomed !== storyRoom) (arrivalZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? ARRIVAL.phoneSpan : ARRIVAL.viewSpan));
+  // The arrival is a scene, not play: the picture is the scene's own, on the three as they walk, at its own width, whatever the player
+  // drags, pinches or scrolls, until the scene is done and hands back (Ladi, 5 Dec: "basically take over the camera controls ... until you release control").
+  if (room.story?.arrival && !room.story.arrival.done) {
+    cam.follow = true;
+    cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? ARRIVAL.phoneSpan : ARRIVAL.viewSpan);
+    arrivalZoomed = storyRoom;
+  } else if (room.story?.arrival && arrivalZoomed !== storyRoom) (arrivalZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? ARRIVAL.phoneSpan : ARRIVAL.viewSpan));
   // The hub: close, the eye on him.
   if (room.story?.hub && hubZoomed !== storyRoom) (hubZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? HUB.phoneSpan : HUB.viewSpan));
   if (cam.scale === 0) {
@@ -3952,7 +3958,7 @@ function frame(now: number) {
   }
   boyEdge(room.story?.fight, snap.players.find((p) => p.id === FIGHT_BOY));
   if (cam.follow && mine) {
-    if (cam.compact || cam.zoomedIn) {
+    if (cam.compact || cam.zoomedIn || room.story?.arrival) {
       // Run 9: once the last lamp is full the eye goes to the boat in the slip, and stays on it.
       const boat = room.story?.rescue?.ending !== undefined ? shrine.board.center : null;
       const tx = (boat ? boat.x : mine.px + (mine.x - mine.px) * t) + 0.5 + stills.shove.x;
