@@ -620,6 +620,9 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #panels.wide.low { background: none; }
 #panels.wide.low .band { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; right: auto; width: min(96vw, 100vh); height: auto; aspect-ratio: 3 / 1; transform: translateX(-50%); border: 2px solid #f3e6d0d0; border-radius: 4px; box-shadow: 0 6px 30px #000c; }
 #panels.whole .band { left: 50%; right: auto; width: min(100vw, 240vh); height: auto; aspect-ratio: 3 / 1; transform: translate(-50%, -50%); }
+/* Stills shown whole, each in its own shape (the homecoming): as large as the screen allows, up to its share of the height. */
+#panels.shaped .band { inset: 0; top: 0; height: auto; transform: none; background: none; box-shadow: none; }
+#panels.shaped .pic { inset: auto; left: 50%; top: 50%; width: min(100vw, calc(var(--tall, 96vh) * var(--ar, 1))); aspect-ratio: var(--ar, 1); transform: translate(-50%, -50%); box-shadow: 0 0 40px #000c; }
 #panels .pic { position: absolute; inset: 0; background-size: cover; background-position: center; background-color: #2a2018; opacity: 0; transition: opacity var(--fade, 0.2s); display: flex; align-items: center; justify-content: center; }
 #panels .pic.on { opacity: 1; }
 #panels .pic .ph { color: #f3e6d0c0; font-style: normal; font-size: clamp(14px, 2.6vh, 22px); text-align: center; padding: 0 24px; }

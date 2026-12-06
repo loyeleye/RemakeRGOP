@@ -14,7 +14,7 @@ import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../en
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1, SOLENNE_ID = 2, FEN_ID = 3, FIXER_ID = 4, MOTHER_ID = 5;
-type Step = "wide" | "in" | "greet" | "call" | "hug" | "bleeding" | "blood" | "thought" | "wash" | "thanks" | "inside" | "coin" | "leave" | "thank" | "ask" | "answer" | "name" | "done";
+type Step = "wide" | "in" | "greet" | "call" | "hug" | "blood" | "thought" | "wash" | "thanks" | "inside" | "coin" | "leave" | "thank" | "ask" | "answer" | "name" | "done";
 
 export class ArrivalRoom {
   private send: ((m: ServerMsg) => void) | null = null;
@@ -94,6 +94,10 @@ export class ArrivalRoom {
     this.broadcast();
   }
 
+  private show(id: PanelsId) {
+    this.panels = { id, n: ++this.panelsN, ticks: 0 };
+  }
+
   onTick() {
     const g = this.game, A = ARRIVAL, L = A.lines, door = cityTile(CITY_PLACE.doors.fenMother.door);
     if (this.done) return;
@@ -151,23 +155,22 @@ export class ArrivalRoom {
         if (there(FEN_ID, this.player(MOTHER_ID).pos, 1) || since >= A.most) next("hug");
         break;
       case "hug":
-        if (since >= T(A.hold.hug)) say(L.bleeding, MOTHER_ID, "bleeding");
-        break;
-      case "bleeding":
-        if (since >= this.read) say(L.blood, FEN_ID, "blood");
+        // The homecoming's stills: the hug, Rook watching, his fist, and the blood with her line and the boy's on it.
+        if (since >= T(A.hold.hug)) this.show("home"), next("blood");
         break;
       case "blood":
-        if (since >= this.read) say(L.thought, ROOK_ID, "thought");
+        say(L.thought, ROOK_ID, "thought");
         break;
       case "thought":
         if (since >= this.read) (this.player(FEN_ID).run = false), goIn(FEN_ID), say(L.wash, MOTHER_ID, "wash");
         break;
       case "wash":
         if (since >= T(A.hold.door) && !this.gone.includes(FEN_ID)) this.gone.push(FEN_ID);
-        if (since >= Math.max(this.read, T(A.hold.door))) say(L.thanks, MOTHER_ID, "thanks");
+        // Her thanks is said on its still.
+        if (since >= Math.max(this.read, T(A.hold.door))) this.show("home-thanks"), next("thanks");
         break;
       case "thanks":
-        if (since >= this.read) goIn(MOTHER_ID), next("inside");
+        goIn(MOTHER_ID), next("inside");
         break;
       case "inside":
         if (since >= T(A.hold.door)) {
@@ -272,7 +275,7 @@ export class ArrivalRoom {
     if (s === "wide" || s === "in") return [to(FIXER_ID, SOLENNE_ID), to(MOTHER_ID, FEN_ID)];
     const all = (on: number, but: number[] = []) => [ROOK_ID, SOLENNE_ID, FIXER_ID].filter((id) => !but.includes(id)).map((id) => to(id, on));
     if (s === "greet") out.push(to(FIXER_ID, SOLENNE_ID), to(SOLENNE_ID, FIXER_ID), to(ROOK_ID, FIXER_ID), to(FEN_ID, FIXER_ID), to(MOTHER_ID, FEN_ID));
-    else if (s === "call" || s === "hug" || s === "bleeding") out.push(...all(FEN_ID), to(FEN_ID, MOTHER_ID), to(MOTHER_ID, FEN_ID));
+    else if (s === "call" || s === "hug") out.push(...all(FEN_ID), to(FEN_ID, MOTHER_ID), to(MOTHER_ID, FEN_ID));
     // "That's his blood, mom": the boy turns to him (there is no clip for pointing), and she looks where he does.
     else if (s === "blood" || s === "thought") out.push(...all(FEN_ID), to(FEN_ID, ROOK_ID), to(MOTHER_ID, ROOK_ID));
     else if (s === "wash") out.push(...all(MOTHER_ID), to(MOTHER_ID, FEN_ID));

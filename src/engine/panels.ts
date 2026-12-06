@@ -4,6 +4,7 @@
 // The room pauses while they show and goes on when the client says they are done, or after `panelTicks` at most.
 // The cutscene thread draws the frames (story/<slot>.webp); until each is in, a card says what it shows.
 
+import { ARRIVAL } from "./arrival.js";
 import { DAYWALK, DAYWALK_RISE } from "./daywalk.js";
 import { TICK_MS } from "./game.js";
 import { RUN1 } from "./run1.js";
@@ -25,6 +26,10 @@ export interface Panel {
    * against the picture's height; each tap in turn plays the next group of lines as captions. A tap anywhere else goes on.
    */
   spots?: { id: string; at: [number, number]; r: number; taps: { who: string; text: string; thought?: true; draft?: true }[][] }[];
+  /** The band's shape for this picture (a set marked `shaped`): the picture's own width and height, and how much of the screen's height it may take (0 to 1). */
+  shape?: [number, number, number];
+  /** Comes in at once over the one before it, with no fade (a blink: the same frame a beat later). */
+  cut?: true;
 }
 export interface PanelSet {
   fade: number;
@@ -36,6 +41,8 @@ export interface PanelSet {
   tap?: boolean;
   /** Shows every time it is asked for, not once a sitting (a beat of the scene itself, not an aside). */
   always?: boolean;
+  /** Each picture is shown whole in its own shape (`Panel.shape`), as large as the screen allows: full-screen stills and wide bands in one set. */
+  shaped?: boolean;
   /**
    * A comic strip: one picture (story/<slot>.webp, `size` px) holding stacked bands (`bands`: each band's top and bottom in px; `inset`: its
    * side margin), each band shown and hidden by itself at its own time. `steps`: at `at` seconds, bands in `on` come in and bands in `off`
@@ -72,6 +79,32 @@ export const PANELS = {
    * The sign scene's eight strips are the cutscene thread's (production/story/part2/dayw, 2 Dec), placed by the story thread's
    * table and the gameplay thread's timing; Ladi has not judged the pictures or their places.
    */
+  /**
+   * The homecoming at Fen's mother's door (the cutscene thread's stills and staging, 5 Dec; production/story/part2/arrival-home). Home 3 and
+   * Home 4 are locked by Ladi (5 Dec: "Home 4 looks good. Lock it in."); Home 1, 2, 2b and 5 are still in review and the holds are the
+   * cutscene thread's guesses. The hug; Rook watching, and his blink (the same frame, cut in); his fist at the empty ring, a wide band and
+   * no line; then the blood, held through her line and the boy's. The lines are the scene's own (ARRIVAL.lines), said here and not on the map.
+   */
+  "home": {
+    fade: 0.4,
+    always: true,
+    shaped: true,
+    panels: [
+      { slot: "p2-home-1-v1", hold: 3, shape: [1, 1, 0.96], ph: "She is on her knees in the street, holding him." },
+      { slot: "p2-home-2-v2", hold: 2.5, shape: [1, 1, 0.96], ph: "Rook, watching the two of them." },
+      { slot: "p2-home-2b-v1", hold: 1.2, cut: true, shape: [1, 1, 0.96], ph: "The same, a beat later: his eyes closed." },
+      { slot: "p2-home-3-v3", hold: 2, shape: [824, 512, 0.44], ph: "His left fist, closed at the empty ring on his belt, light leaking between the fingers." },
+      { slot: "p2-home-4-v16", hold: 2.3, shape: [3, 2, 0.96], ph: "The boy points back at Rook; his mother looks at the blood on his sleeve.", line: ARRIVAL.lines.bleeding },
+      { slot: "p2-home-4-v16", hold: 2.6, cut: true, shape: [3, 2, 0.96], ph: "The boy points back at Rook; his mother looks at the blood on his sleeve.", line: ARRIVAL.lines.blood },
+    ],
+  },
+  /** Home 5 (in review): his mother looks up at them from her door, the boy already inside, held through her thanks. */
+  "home-thanks": {
+    fade: 0.4,
+    always: true,
+    shaped: true,
+    panels: [{ slot: "p2-home-5-v3", hold: 4.2, shape: [1, 1, 0.96], ph: "His mother at her door, looking up at the three of them.", line: ARRIVAL.lines.thanks }],
+  },
   /** The arrival at the wreck city: the first wide sight of it. Not drawn yet (its card says what it shows). */
   /** The first wide sight of the city: the cutscene thread's picture (part2-city-arrival-v3, 4 Dec), locked by Ladi on 4 Dec ("v3 looks good"). It stays up until he taps, as the rise's far view does. */
   "city-wide": { fade: 0.5, whole: true, tap: true, panels: [{ slot: "city-wide", hold: 3.2, ph: "The first wide sight of the wreck city: streets of hulls and salvage under the order's wall, and beyond the wall the lift's lit column going up into the cloud." }] },
@@ -449,7 +482,7 @@ export type PanelsId = keyof typeof PANELS;
 export function panelSeconds(id: PanelsId) {
   const P = PANELS[id] as PanelSet;
   if (P.strip) return P.strip.out;
-  return P.panels.reduce((s, p) => s + p.hold, 0) + P.fade * (P.panels.length + 1);
+  return P.panels.reduce((s, p) => s + p.hold, 0) + P.fade * (P.panels.filter((p) => !p.cut).length + 1);
 }
 /** A set that waits for a tap: the longest the room waits for it (seconds), and when its "tap to go on" mark shows after the last picture. */
 export const TAP_WAIT = { most: 60, markSec: 1.5 };

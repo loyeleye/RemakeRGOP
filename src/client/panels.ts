@@ -24,6 +24,7 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
   el.id = "panels";
   if (P.square) el.className = "square";
   else if ((P as PanelSet).whole) el.className = "whole";
+  else if (P.shaped) el.className = "shaped";
   el.style.setProperty("--fade", `${P.fade}s`);
   const band = document.createElement("div");
   band.className = "band";
@@ -34,6 +35,9 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
     const img = new Image();
     img.onload = () => ((c.style.backgroundImage = `url(story/${q.slot}.webp)`), c.classList.add("real"));
     img.src = `story/${q.slot}.webp`;
+    // A shaped set: each picture keeps its own shape (so one fading out is never stretched to the next one's).
+    const shape = (q as Panel).shape;
+    if (shape) c.style.setProperty("--ar", `${shape[0] / shape[1]}`), c.style.setProperty("--tall", `${shape[2] * 100}vh`);
     const live = (q as Panel).live;
     if (live) {
       // A living still: its light layer over it, pulsing and turning about its source (found under the picture's cover crop).
@@ -63,17 +67,21 @@ export function panelsWatch(p: { id: PanelsId; n: number } | undefined, o: { don
   let t = P.fade;
   P.panels.forEach((q, i) => {
     window.setTimeout(() => {
+      // A cut: both pictures change at once, with no fade.
+      if (q.cut) for (const c of [pics[i - 1], pics[i]]) c && (c.style.transition = "none");
       pics[i - 1]?.classList.remove("on");
       pics[i]!.classList.add("on");
       const line = (q as { line?: { who: string; text: string; draft?: true } }).line;
       cap.classList.toggle("on", !!line);
+      // On a shaped set the caption sits on the picture's own lower edge.
+      if (P.shaped) cap.style.bottom = `${Math.max(10, window.innerHeight - pics[i]!.getBoundingClientRect().bottom + 10)}px`;
       if (line) {
         const face = o.face(line.who, line.text);
         cap.innerHTML = `${face ? `<img src="${face}" alt="">` : ""}<span><b>${(o.name ?? ((w: string) => w))(line.who)}</b> ${line.text}${line.draft ? ` <i class="draft-mark">draft</i>` : ""}</span>`;
         o.speak(line.who, line.text);
       }
     }, (i === 0 ? 0 : t) * 1000);
-    t += (i > 0 ? P.fade : 0) + q.hold;
+    t += (i > 0 && !q.cut ? P.fade : 0) + q.hold;
   });
   let over = false;
   const end = () => {
