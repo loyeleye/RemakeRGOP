@@ -1848,3 +1848,16 @@ Added 2:25 PM: Ladi, 2:25 PM: "Push back if you don't agree with my explanation"
 in his existing line: "I asked what it would cost and they laughed, and I've a good face for asking." The limit
 I proposed [mine, not ruled]: a tin ear for feelings, sharp about worth; never a fool.
 
+## 6 Dec 2026, 2:28 PM: Outrider, worth and cost
+Ladi, 2:27 PM: "I agree with your add about Outrider. Do you believe his new line or any proceeding actions
+lead to him going against those principles? Also, per the long way lines, do you suggest a reword for either
+line?"
+So the limit is agreed [A]: a tin ear for feelings, sharp about worth. My "never a fool" was too strong and I
+said so: Ladi's own words are "They are idiots" (calling the offspring down) and "his stupid plan" (the
+lantern). Restated [D, sent]: he is sharp about what a thing is worth and blind to what it costs. Worth read
+rightly each time: Rook's fire, the boy, the lantern to Rook. Cost never seen: Rook's feelings at the net, his
+crew in the yard, who else might come for the lantern.
+"A long way" twice: my advice is to leave both and listen; the cook's can play as her having overheard him.
+If it grates, change his (no take yet) and keep hers (has a take): "That's quite a drop, isn't it?" [D; "the
+drop" is the Fixer's word: "most of them don't make the drop"]. Not ruled.
+
