@@ -702,7 +702,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Fen|I'll do it cold, Mister.": 1.13,
   "Fen|I'll do it cold then set it to hot like you said... or was it the other way?": 5.48,
   "Fen|I'll do it hot then set it to cold like you said... or was it the other way?": 4.23,
-  "Rook|Cold, Fen.": 1.28,
+  "Rook|Cold, Fen.": 0.9,
   "Fen's mother|That cut on your head needs washing.": 1.85,
   "Fen's mother|A minute, Fen. Then in.": 2.19,
   "The porter|Away in, son.": 1.22,
