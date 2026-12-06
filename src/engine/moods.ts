@@ -40,6 +40,11 @@ export const MOODS: Record<string, readonly string[]> = {
   "Fen's mother": ["neutral", "calling", "worried", "warm"],
   // The Fixer (Part 2): the cast art thread's one face (24 Nov), brought in at Ladi's ask ("Fixer needs a face for his bark bubbles", 5 Dec).
   "The Fixer": ["neutral"],
+  // The porter (Ladi, 5 Dec: "The porter needs a faceset for his bark bubble"): one face, cut from the cast thread's persona picture.
+  "The porter": ["neutral"],
+  // And the rest of the street (Ladi: "Everyone on the street needs a faceset for their bark bubble"): Zohra, eyes down for her silence, and the porter's son.
+  Zohra: ["neutral", "down"],
+  "The porter's son": ["neutral"],
   /** One face for now: the cast art thread's hooded "cold" draft (24 Nov), at Ladi's ask (27 Nov 6:19 PM). */
   Solenne: ["cold"],
 };
@@ -102,6 +107,7 @@ const RULES: [who: string, match: RegExp, mood: string][] = [
   ["Fen", /^I can light them, I can light all of them/, "resolved"],
   ["Fen", /^I'm Fen, by the way/, "squint"],
   ["Fen", /^That's his blood, mom\./, "spent"],
+  ["Zohra", /^\.\.\.$/, "down"],
   ["Fen's mother", /^Fen!$/, "calling"],
   ["Fen's mother", /^(You're bleeding|Go inside and wash)/, "worried"],
   ["Fen's mother", /^I can't thank you all enough/, "warm"],
@@ -118,7 +124,7 @@ export const FACE_STANDIN: Record<string, string> = {};
 const SAME: Record<string, string> = { "The boy": "Fen" };
 
 /** Speakers whose portrait files go by a shorter name than the one over their lines. */
-const FACE_NAME: Record<string, string> = { "Sefa's grandmother": "grandmother", "Sefa's grandfather": "grandfather", "The lamp hand": "lamphand", "The cook": "cook", "The lantern man": "lanternman", "The gate one": "gateone", "The Fixer": "fixer", "Fen's mother": "fenmother" };
+const FACE_NAME: Record<string, string> = { "Sefa's grandmother": "grandmother", "Sefa's grandfather": "grandfather", "The lamp hand": "lamphand", "The cook": "cook", "The lantern man": "lanternman", "The gate one": "gateone", "The Fixer": "fixer", "Fen's mother": "fenmother", "The porter": "porter", "The porter's son": "porterson" };
 
 /** The portrait file's name for a line ("lumi-smug"), or null if the speaker has none. */
 export function faceOf(who: string, text: string, mood?: string): string | null {
