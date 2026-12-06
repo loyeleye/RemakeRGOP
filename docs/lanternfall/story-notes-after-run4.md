@@ -1252,3 +1252,22 @@ My answer to the cutscene thread, 4:03 PM [mine, not ruled]: no bare skin (not o
 her is the signal being saved for her light); the wrap is right but is binding, not a wound dressing, so call
 it a wrap in prompts (an injury would show a limit; bandages are Hesta's mark); same check for Yard 32 and
 the camp 1 fist panel; reaching with the near arm agreed. Added to her sheet in the bible as [D].
+
+## 5 Dec 2026, 4:06 PM: Yard 33, glove version against "still holding him" [Ladi asked for holes; my view]
+Ladi (cutscene thread): "The near reach doesn't read as her reaching to hold Rook so maybe reach across is
+necessary for that. I think the arm adjusting works though. What does the story thread think? Tell thread to
+poke holes and play devils advocate as well."
+Seen: `production/story/part2/yard/y33-v3-holding.png` (reach across), `y33-v4-glove.png`, `y33-v5-holding.png`
+(near arm).
+My answer, 4:08 PM [mine, not ruled]:
+- "Still holding him" was my idea and should be dropped: in a close-up the hand on him is out of frame, so it
+  cannot read; v3's reach across reads as effort (Ladi: "It reads as weaker"); a wider frame would repeat
+  Yard 32. LESSON: an idea that depends on something outside the frame is not in the picture.
+- The glove version: I now agree with Ladi and withdrew part of my 3:54 PM caution. It reads as a glove going
+  on; it is colder than doing nothing; it plants her gloves for when one comes off. Holes: the raised spread
+  hand is the biggest shape in the frame (lower it, turn it in); glove-tightening is also a before-a-blow
+  gesture (keep it idle); drop the stated reason "it nearly came off pulling Rook back" (a struggle shows
+  effort); a slight "wiping him off" reading that her level face saves; the wrap is stark white and thick like
+  a dressing (her sheet has it duller), gloves darker on the sheet.
+- Fallback already drawn: v5 is "hands down", the stillest.
+My pick: v4 with the hand lowered, no stated reason, wrap dulled. Ladi's choice.
