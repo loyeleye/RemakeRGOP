@@ -1545,3 +1545,11 @@ Ladi, in this thread, 10:21 PM: "Go ahead and make the 26 lines". Passed to the 
 message attached (recorded 10:22 PM); the coordinator passed it too. They are made with the v3 profile, the "A
 young father" style line and the notes in `voice-direction-rook-remake.md` as they stand, with lines 2, 8,
 18 and 23 reworded. Ladi judges the takes by ear; a go to make them is not a lock on any take.
+
+## 5 Dec 2026, 10:23 PM: Rook's voice profile is v2, "a working father" [L]
+Ladi (gameplay thread, 10:23 PM): "lets do the working father one" / "v2". So all 26 lines are made with "Rook,
+a 28-year-old African American man from Atlanta, a working father. A grown man's voice: feeling, but never
+childlike or whiny. He speaks with the natural voice, rhythm and accent of a Black man raised in Atlanta." and
+"A young working father" in the style line. The v3 "upper middle class businessman" profile was tried on three
+lines and set aside. The question of whether "businessman" was canon is moot. Correction to the entry above:
+the 26 are made with v2, not v3.
