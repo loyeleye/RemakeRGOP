@@ -93,7 +93,9 @@ wins, then the story bible, and this file gets fixed.
   right now it's mostly to give rook a glow"; "We can introduce elemental pulls using the shard later"]. In Part
   2 the shard is his borrowed glow: open, it keeps nightshades off; covered, he is dark and they come for him.
   IN QUESTION since that ruling: the older line here, "Cannot pull over water until the shard is in the lantern
-  (run 9)", which is an elemental pull by way of the shard. Asked the gameplay thread whether run 9 keeps it.
+  (run 9)", which is an elemental pull by way of the shard. Its source, per the gameplay thread: Ladi, 23 Nov, "runs 8 to
+  9 the shuttered lantern with her shard gives him the brief water hold" (built as RUN9.water). Gameplay has
+  asked Ladi on a card whether it stays; gameplay recommends keeping it. Not answered yet.
 - Later: Arc 2 takes the order's offer, lets the drain happen, turns the lift down. Arc 3 reaches Lumi and can't
   wake her. Arc 4 tells Lumi what he did; chooses to go after Solenne; the one push that matters [L finale].
 - Open: Ladi's standing concern about his logic and likeability from Part 2 on; Arc 2 may be rethought [L].
