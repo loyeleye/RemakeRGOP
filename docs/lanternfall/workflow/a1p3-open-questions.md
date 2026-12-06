@@ -80,3 +80,8 @@ Ladi asked me to log these while Ladi sleeps. Nothing below is decided. Files: `
     only call her "she" and Rook asks "Who's she?". Run 3's board already shows her name tag as "Solenne". My
     draft: tags are hidden in run 2's wordless ending; run 3 keeps "Solenne" until you say otherwise. If she is
     not named until later, the tag becomes "She". AWAITING.
+26. NOT a question, a beat to place (Ladi, 5 Dec 6:56 PM): in Part 3, once Solenne is back, the shard stops
+    dimming and the player sees it ("show the cooldown disappear when Solenne comes back in Part 3"). The
+    gameplay thread designs the moment; any line is the story thread's. My lean [D]: no line from her, ever;
+    at most one unvoiced thought of Rook's that only notices it, written through the line steps when Part 3's
+    runs are fixed. It must not say why, and must not read as him being glad she is back.

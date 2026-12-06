@@ -1372,3 +1372,9 @@ Ladi (gameplay thread), answering the question I flagged: "Yes Fen can carry a h
 light in him to do simple pulls of Heavy Light". In the bible under heavy lights and on Fen's sheet. Still his
 rules: hood up means hidden; no flare unless it drives the story [L]; silent in runs 5 and 6. My [D] line that
 he cannot pull with a staff until Rook shows him gives way where they differ. How his pull looks is not ruled.
+
+## 5 Dec 2026, 6:56 PM: the dimming shard stays, and stops dimming when she is back in Part 3 [L]
+Ladi (gameplay thread), told of the "running out" link: "I think it's okay to keep it. Especially if we show
+the cooldown disappear when Solenne comes back in Part 3". In the bible's shard entry and as item 26 in
+`workflow/a1p3-open-questions.md`. Gameplay designs the Part 3 moment; a line for it, if any, is mine. My lean:
+none from her; at most one thought of Rook's that only notices, with no cause and no gladness in it.
