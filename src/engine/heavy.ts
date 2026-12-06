@@ -7,6 +7,8 @@
 export const HEAVY = {
   /** The still pool of light under one, in tiles (the look only). */
   glow: 2,
+  /** Rings of white sparks turning round one, 0 to 2 (Ladi, 5 Dec: "two sparkle rings that orbit around them like planetary rings"). */
+  rings: 2,
   /** Ticks a covered pull makes one stir before it settles. */
   stir: 3,
   /** Rook's thought after his first covered pull fails in run 5 (unvoiced; the story thread's pick, still a draft). The light leans toward his left fist, where her light shows. */

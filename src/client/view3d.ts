@@ -1111,7 +1111,7 @@ interface WispRig {
   /** Run 7: when her helping line was last on it. */
   heldLit?: number;
   /** A heavy light's dress: its knot of light (two coils turning), its still pool, how far it has lifted and leant (0 to 1). */
-  heavy?: { knot: THREE.Group; coil: THREE.Mesh; inner: THREE.Mesh; pool: THREE.Mesh; seal: THREE.Group; ink: THREE.MeshBasicMaterial; up: number; lean: number };
+  heavy?: { knot: THREE.Group; coil: THREE.Mesh; inner: THREE.Mesh; pool: THREE.Mesh; seal: THREE.Group; ink: THREE.MeshBasicMaterial; rings: { spin: THREE.Group; sparks: THREE.Sprite[]; speed: number; turn: number }[]; last: number; up: number; lean: number };
   /** Run 8: its shadow on the chalk, soft and hard. */
   shade?: [THREE.Mesh, THREE.Mesh];
   /** Run 8: the wisp's glow on pale chalk, a soft warm stain round it (an added glow would vanish on white). */
@@ -4609,7 +4609,23 @@ export class World {
         seal.add(stroke);
       }
       pool.add(seal);
-      rig.heavy = { knot, coil, inner, pool, seal, ink, up: 0, lean: 0 };
+      // Two rings of white sparks turning round it, crossed, opposite ways, inside an ordinary light's glow (the gameplay thread's spec).
+      const rings = ([[0.5, this.low ? 5 : 8, 25, 0.9, "x"], [0.42, this.low ? 4 : 6, -55, -1.2, "z"]] as const).slice(0, HEAVY.rings).map(([r, n, tilt, speed, axis]) => {
+        const tip = new THREE.Group(), spin = new THREE.Group(), sparks: THREE.Sprite[] = [];
+        tip.rotation[axis] = (tilt * Math.PI) / 180;
+        for (let i = 0; i < n; i++) {
+          const sp = glowSprite("#e6ecf5", 0.17, 1);
+          sp.material.depthTest = false;
+          sp.renderOrder = 5;
+          sp.position.set(Math.cos((i / n) * Math.PI * 2) * r, 0, Math.sin((i / n) * Math.PI * 2) * r);
+          spin.add(sp);
+          sparks.push(sp);
+        }
+        tip.add(spin);
+        knot.add(tip);
+        return { spin, sparks, speed, turn: 0 };
+      });
+      rig.heavy = { knot, coil, inner, pool, seal, ink, rings, last: time, up: 0, lean: 0 };
     }
     const H = rig.heavy, me = this.players.get(st.me), root = rig.root.position;
     H.knot.visible = H.pool.visible = true;
@@ -4634,6 +4650,20 @@ export class World {
     H.coil.rotation.set(0.5, time * 0.35 + w.id, 0);
     H.inner.rotation.set(time * 0.5 + w.id * 1.3, -time * 0.6, 0.3);
     const bright = 0.75 + 0.5 * H.up + 0.4 * H.lean;
+    // The rings: each spark twinkles on its own, one now and then flares, and they turn faster while it is on its way.
+    const dt = Math.min(0.1, Math.max(0, time - H.last));
+    H.last = time;
+    H.rings.forEach((ring, k) => {
+      ring.turn += ring.speed * (moving ? 1.5 : 1) * dt;
+      ring.spin.rotation.y = ring.turn;
+      const flare = Math.floor(time / 1.7 + w.id * 0.37 + k * 0.5) % ring.sparks.length;
+      ring.sparks.forEach((sp, i) => {
+        const tw = 0.725 + 0.275 * Math.sin((time * Math.PI * 2) / 0.8 + i * 2.1 + k * 1.3 + w.id);
+        const fl = i === flare ? 1 + 0.9 * Math.max(0, Math.sin(((time / 1.7 + w.id * 0.37 + k * 0.5) % 1) * Math.PI)) : 1;
+        sp.material.opacity = Math.min(1, tw * fl * lit * (0.55 + 0.6 * H.up));
+        sp.scale.setScalar(0.17 * (i === flare ? fl : 1));
+      });
+    });
     (H.coil.material as THREE.MeshBasicMaterial).opacity = Math.min(1, 0.9 * lit * bright);
     (H.inner.material as THREE.MeshBasicMaterial).opacity = Math.min(1, lit * bright);
     H.pool.position.y = 0.04 - root.y;
@@ -4642,7 +4672,8 @@ export class World {
     H.seal.scale.setScalar(1 / (HEAVY.glow * 2));
     H.seal.position.y = 0.01;
     H.seal.rotation.y = time * 0.25 + w.id;
-    H.ink.opacity = Math.min(1, 0.85 * lit * (0.7 + 0.3 * H.up));
+    // Kept low now that the rings of sparks carry the look.
+    H.ink.opacity = Math.min(1, 0.3 * lit * (0.7 + 0.3 * H.up));
     (H.pool.material as THREE.MeshBasicMaterial).opacity = Math.min(1, 0.5 * lit * (0.8 + 0.4 * H.up));
     // Its own glow is kept down, so the knot shows through it; it opens up as it lifts.
     rig.halo.material.opacity *= 0.18 + 0.6 * H.up;
