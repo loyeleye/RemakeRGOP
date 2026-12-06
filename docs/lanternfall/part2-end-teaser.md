@@ -40,6 +40,9 @@ Spark, so its cost goes to Ladi before any render; voice takes need Ladi's go to
   glove picking it up. You just know the crew was disposed of."
 - 12:36 AM: "A white glove should still pick up the lantern though". Passed by id to the cutscene and build
   threads at 12:37 AM. "Worn white gloves" is Ladi's own cast pick for Hush (22 Nov); my "bone-pale" is dropped.
+- 12:37 AM, the reason: "My concern if nobody picks up the lantern is that they will think the lantern might be
+  lost again rather than taken." So the teaser must say TAKEN. The "no hand at all" fallback further down is
+  dead for the same reason.
 
 ## Where it sits
 Part 2 ends on her mouth and "How much?" [L], then black. The teaser comes after the end, as Hesta's does
@@ -63,7 +66,8 @@ Played on the camp's map, with one still at the end.
 No name, no face, no mark, no caption.
 
 ## What it tells the player, and what it does not
-- It tells them: the lantern is not lost; the crew are gone; someone else has the lantern now.
+- It tells them: the lantern is not lost, it is TAKEN [L, 12:37 AM]; the crew are gone; someone else has the
+  lantern now.
 - It does not tell them who, or why, or that the order is behind it [Ladi, 12:15 AM]. The tie comes in Arc 2,
   when the order hands Rook the lantern.
 
