@@ -88,7 +88,12 @@ wins, then the story bible, and this file gets fixed.
   retrieves it and hands it straight over [L, 1 Dec]).
 - Arc status: stripped of everything, wary, moving toward the lift.
 - Forbids: no villain arc; nothing makes him seem like Hesta; the Arc 2 drain is "one choice" [L]. Never passive
-  or carried by the plot [L]. Cannot pull over water until the shard is in the lantern (run 9). No element, no glow.
+  or carried by the plot [L]. No element, no glow.
+  He pulls without the shard, as in runs 1 to 3 [L, 5 Dec: "We don't need to make the shard required to pull...
+  right now it's mostly to give rook a glow"; "We can introduce elemental pulls using the shard later"]. In Part
+  2 the shard is his borrowed glow: open, it keeps nightshades off; covered, he is dark and they come for him.
+  IN QUESTION since that ruling: the older line here, "Cannot pull over water until the shard is in the lantern
+  (run 9)", which is an elemental pull by way of the shard. Asked the gameplay thread whether run 9 keeps it.
 - Later: Arc 2 takes the order's offer, lets the drain happen, turns the lift down. Arc 3 reaches Lumi and can't
   wake her. Arc 4 tells Lumi what he did; chooses to go after Solenne; the one push that matters [L finale].
 - Open: Ladi's standing concern about his logic and likeability from Part 2 on; Arc 2 may be rethought [L].
