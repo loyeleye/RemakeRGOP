@@ -253,6 +253,8 @@ function hubKeep(k: Partial<{ asked: string[]; sign: boolean }>) {
   }
 }
 let hubZoomed: object | null = null;
+/** The city run the eye was last put on him for (once a run). */
+let cityOpened: object | null = null;
 let hubAskedN = -1;
 /** The hub visit he stepped out of onto the street (engine/street.ts), so the hub he comes back into does not open over again; and when the page last hopped between the two. */
 let hubBack = 0;
@@ -3967,6 +3969,10 @@ function frame(now: number) {
   cam.board = shrine.board;
   // The wreck city is far too big to show whole: close on him from the start (city-run.ts).
   cityZoom(cam, room.story?.city || room.story?.arrival || room.story?.street ? storyRoom : null, !!room.story?.city?.lantern);
+  // A city run opens on him, wherever the eye was left in the hub before it (Ladi, 5 Dec: the "transition between the hub and run 7 ...
+  // needs to pan the camera to where rook is to start the run"): a drag or the arrow keys in the hub had let go of him, and the run
+  // then opened on the hub's spot of the city's board.
+  if (room.story?.city && cityOpened !== storyRoom) (cityOpened = storyRoom), (cam.follow = true);
   // The arrival: wider than a run, so the door down the street is in the picture with the Fixer's.
   // The arrival is a scene, not play: the picture is the scene's own, on the three as they walk, at its own width, whatever the player
   // drags, pinches or scrolls, until the scene is done and hands back (Ladi, 5 Dec: "basically take over the camera controls ... until you release control").
