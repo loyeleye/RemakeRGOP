@@ -1844,3 +1844,7 @@ To watch [mine]: "a long way" now comes twice within a minute (this line, then t
 long way for stew."). It may read as the cook picking up his phrase, or as a repeat. Ladi's ear decides.
 Sent to the build thread with Ladi's message attached.
 
+Added 2:25 PM: Ladi, 2:25 PM: "Push back if you don't agree with my explanation". I agree and said so. Support
+in his existing line: "I asked what it would cost and they laughed, and I've a good face for asking." The limit
+I proposed [mine, not ruled]: a tin ear for feelings, sharp about worth; never a fool.
+
