@@ -1532,3 +1532,10 @@ three (median 144, 140 and 152 Hz; the lantern line is 148) and is waiting for L
 his yard takes were made with, and those are the takes Ladi wants matched.
 Lesson: when the brief is "sound like the takes I liked", keep the whole prompt those takes were made with and
 change one thing at a time. Cutting "who says little" also cut the sentences after it.
+
+## 5 Dec 2026, 10:16 PM: Rook's voice profile v3 [L, as the gameplay thread reported it]
+Ladi, project chat, as reported: "Add that he is a African American upper middle class businessman from
+Atlanta". The voice profile now says so, and the style line opens "A young father". My reading: this tells the
+voice tool how he should sound; it is not a story fact, and he stays a lamplighter [Bible]. Written into
+`voice-direction-rook-remake.md` so nobody later takes the profile for canon. I took "tradesman" and "working
+man" out of four directions (lines 2, 8, 18, 23) so the notes do not pull against the profile in the prompt.

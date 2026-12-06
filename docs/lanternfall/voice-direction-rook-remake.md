@@ -42,6 +42,18 @@ dramatic takes. So the prompt should say what he is and leave out what he is not
   leaves out what he does not. A bullet that starts "(For people, not the prompt" stays out of the prompt.
 
 ## The whole prompt, as the gameplay thread will send it (their wrapper; my two changes marked)
+PROFILE AS OF 5 Dec, 10:16 PM (v3), after Ladi heard the first takes. Ladi, in the project chat, as the gameplay
+thread reported it to me: "Rook doesn't sound like an African American man in the last couple takes", then
+"Add that he is a African American upper middle class businessman from Atlanta". The profile now sent:
+"Rook, a 28-year-old African American upper middle class businessman from Atlanta, and a father. A grown man's
+voice: feeling, but never childlike or whiny. He speaks with the natural voice, rhythm and accent of a Black
+man raised in Atlanta." The style line now opens "A young father" (was "A young working father").
+MY READING, for anyone who finds this later: "upper middle class businessman" is Ladi's instruction to the
+voice tool about how he should SOUND. It is not a story fact. In the story Rook is a lamplighter who earned
+everything by work [Bible], and no line, caption or scene note should call him a businessman. So that my
+notes do not pull against the profile inside the prompt, four directions lost the words "tradesman" and
+"working man" at the same time (lines 2, 8, 18 and 23); their meaning is unchanged.
+The text below this point describes the first version of the wrapper and is kept as the record.
 Status, 5 Dec, 9:55 PM: the gameplay thread has taken both of my changes below, and its sample file now shows
 lines 11 and 26 exactly as they would be sent. Ladi's yes came at 9:59 PM.
 Sample for line 11: `gameplay/voice/final/part2-gemini/scripts/rook-remake-sample-prompt.txt`. Four parts:
@@ -81,7 +93,7 @@ Nothing here is as strong as his two shouts in the yard.
 **2. "That small one took more feeding than any of them, and it's the steadiest one on the road."** Strength 2, warm.
 - Scene: the end of the night's work. The last post has taken and the road is lit all the way back to the
   gate. The boy has just pointed out that even the small one is still going.
-- Direction: praise the way a tradesman gives it to an apprentice, by saying what the work did. Warm and
+- Direction: praise the way a good teacher gives it to a pupil, by saying what the work did. Warm and
   easy, with a little amusement on "more feeding than any of them", then plain on "the steadiest one on the
   road". Said in one run, to the boy, looking back up the road.
 
@@ -124,7 +136,7 @@ Nothing here is as strong as his two shouts in the yard.
 **8. "What about a sky skiff? Is there one down here?"** Strength 2.
 - Scene: the Fixer has said nobody has ever found another way.
 - Direction: a new idea, grabbed at. Brighter than the two before it, with a lift on "sky skiff". He is a
-  tradesman thinking of the tool that would do the job. Still hopeful. It is his last try.
+  practical man thinking of the tool that would do the job. Still hopeful. It is his last try.
 
 **9. "Have others fallen out of the sky?"** Strength 1 to 2, held back.
 - Scene: his own question from the list. He is working toward asking about his daughter and is not ready to.
@@ -182,8 +194,8 @@ Nothing here is as strong as his two shouts in the yard.
 - Scene: in the game this comes after line 23. Rook has asked for more work, and the Fixer has said the shops
   on the lamp line would pay to have their lamps lit through curfew.
 - Direction: a bargain from a man with nothing to bargain with. "I'll light your lamps." is quick and settled.
-  The second sentence is the firmest he is with the Fixer: steady, clear, said straight to him, one working
-  man to another. Same pitch as the first sentence, and the two run close together.
+  The second sentence is the firmest he is with the Fixer: steady, clear, said straight to him, man to
+  man. Same pitch as the first sentence, and the two run close together.
 - (For people, not the prompt: of the 26, this is the one to listen to hardest against his yard takes.)
 
 **19. "What is the order?"** Strength 1.
@@ -206,7 +218,7 @@ Nothing here is as strong as his two shouts in the yard.
 
 **23. "Is there more work?"** Strength 1. (The same take plays on the second and third nights.)
 - Scene: the last row of the list on both nights. Work is his reason to stay near the gate.
-- Direction: matter of fact, a working man asking for the next job. Quick and even.
+- Direction: matter of fact, a man asking for the next job. Quick and even.
 - (For people, not the prompt: the same take plays on the second and third nights, so nothing should be heard
   under it.)
 
