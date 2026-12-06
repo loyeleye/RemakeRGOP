@@ -1629,3 +1629,34 @@ exchange; Fen "Cold. Not hot. I'll do it again cold, then, that's three times." 
 Mister!" [L]; then Ladi's two muddles taking turns [L], each answered by Rook's "Cold, Fen." [A]. His mother's
 two lines are unchanged. Build commit d7287d3. Recorded 11:43 PM. Four new takes asked of the gameplay thread by the
 build; I sent acting notes [D]. "Cold, Fen." also goes into Rook's real lines in the bible.
+
+## 6 Dec 2026, 12:11 AM: "How much?" does not land as played; Ladi floats a new ending [L idea; my view sent; not ruled]
+Ladi, in this thread, 12:11 AM: "After run 9, the \"How much?\" doesn't land. Maybe it needs stills or comic
+strips. I was also thinking of another way to end Arc 1 Part 2 following the Not Much -- We cut back to the
+crew campsite and show the Hush scene with Lumi's lantern." And at 12:12 AM: "I am talking specifically how the
+game plays it out, not the writing". (I read "the Not Much" as "How much?"; not confirmed.)
+My answer (recorded 12:14 AM) [mine]:
+- The ending is a hand, three looks and her mouth, and a map shows none of them (taste 29). Draft staging: the
+  bell, the room emptying and her entrance stay on the map; one still of her gloved hand out with the Fixer's
+  news over it; one three-panel strip in silence (the Fixer's eyes on Rook, her eyes on Rook, Rook's hand
+  going to the lantern on his hip); a last still of her mouth and "How much?"; black, held, no card at once.
+- The new ending: yes, as a short scene after that black, so "How much?" still ends on her mouth [L]. The
+  crew's camp by lamplight, Outrider explaining why they kept the lantern, the lamps going out one by one,
+  the lantern on the ground, a pale glove; no face, no name. This is Ladi's own cut-away of 28 Nov ("a short
+  beat... of the Outrider explaining his stupid plan to them, followed by Hush taking them out... you can
+  just see the lantern drop to the floor and a glove pick it up"), moved from before Arc 2 Part 1 beat 3
+  (where I had put it) to the end of Arc 1 Part 2.
+- Costs I named: the bible's "Hush: not on screen in Arc 1" and "the crew survive Part 2; Hush kills them
+  later" [L] would both change; and Part 2's last picture becomes the lantern, not her mouth.
+- Needs if Ladi says yes: a few lines for Outrider through the line steps; stills for the lantern and glove.
+Not changed in the bible until Ladi rules.
+
+## 6 Dec 2026, 12:02 AM: run 8's win and piece 8e (build thread, cc from Ladi) [my view, not ruled]
+Ladi (build thread): "Is run 8 required to be won? Can we build out Part 2, 8E? cc: gameplay thread and story
+thread". The build has made 8e a played scene on run 8's street with Zohra's four lines word for word.
+My answer to the build [mine]: the story needs him to have worked her street with the shard showing, nobody
+to have taken the shard, and him paid; the build's rule (all lamps, or at least 4 at the end) gives that, so
+a short night can lead into 8e, with a retry below it; on a short night 8e opens at the last lamp he lit, not
+on "every lamp lit". Staging: the lantern is all hands, so one three-panel strip (her eyes from his fist to
+the empty hook; the open lantern in both her hands; his hand putting the shard in), the rest on the map. No
+thought for Rook.
