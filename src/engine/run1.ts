@@ -90,6 +90,12 @@ export const RUN1 = {
      */
     ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 4.6 },
     fell: { text: "I fell.", sec: 1.8 },
+    /**
+     * Outrider's answer to that, Ladi's own wording (6 Dec: "He should make some acknowledgement of what Rook said. Like 'That's quite a long
+     * way isn't it?' Then he goes straight to asking about the Brazier"; the story thread added the comma), so no draft mark. Said lightly;
+     * he does not wait for an answer and goes straight on. No take yet.
+     */
+    far: { text: "That's quite a long way, isn't it?", sec: 2.6 },
     /** The picture, B2: how long it holds and fades (s). */
     still: { hold: 2, fade: 0.7 },
     /** A beat after they stop, before he speaks; and after his last line, before the next piece (s). */
