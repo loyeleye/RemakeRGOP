@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { RUN9 } from "../src/engine/city9.js";
+import { ROOK_ID } from "../src/server/city.js";
+import { setDials } from "../src/server/recorder.js";
+import { StreetLampRoom, streetLampDialsOff } from "../src/server/street-lamp.js";
 import { CITY_PLACE, cityTile } from "../src/engine/city.js";
 import { HUB, HUB_OPENER, HUB_QS, hubTile } from "../src/engine/hub.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
-import { STREET, STREET_LINES, STREET_THOUGHT } from "../src/engine/street.js";
+import { STREET, STREET_LAMP, STREET_LINES, STREET_THOUGHT } from "../src/engine/street.js";
 import { HubRoom } from "../src/server/hub.js";
 import { StreetRoom } from "../src/server/street.js";
 
@@ -136,5 +140,83 @@ describe("Part 2, the Fixer's street: the walk out of the hub (Ladi, 5 Dec)", ()
     const l = r.storyView().street!.looks.find((q) => q.id === her.id)!;
     expect(l.x === rook().pos.x && l.y === rook().pos.y).toBe(true);
     expect(r.state.gone).toEqual([]);
+  });
+});
+
+describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 5 Dec)", () => {
+  const DIALS = JSON.stringify(RUN9);
+  afterEach(() => (streetLampDialsOff(), setDials(RUN9, JSON.parse(DIALS))));
+  function lamp() {
+    const r = new StreetLampRoom(clock, () => 5), said: StoryLine[] = [];
+    const link = r.connect((m: ServerMsg) => void (m.t === "say" && said.push(...m.lines)));
+    const send = (m: object) => link.message(JSON.stringify(m));
+    send({ t: "hello" });
+    const rook = () => r.state.game.players.find((p) => p.id === ROOK_ID)!;
+    const run = (until: () => boolean, max = 300) => {
+      for (let i = 0; i < max && !until(); i++) r.onTick();
+    };
+    return { r, said, send, rook, run, link };
+  }
+
+  it("he starts at the Fixer's door with the lantern shut, one light up the lane, the lamp dead; nothing is at stake and RUN9's dials come back when it closes", () => {
+    const { r, rook, link } = lamp(), v = r.storyView();
+    expect(rook().pos).toEqual(cityTile(CITY_PLACE.doors.fixer.stand));
+    expect(v.dusk).toBeUndefined();
+    expect(v.run1).toBeUndefined();
+    expect(v.title).toBe(STREET.title);
+    expect(v.city!.shard.shown).toBe(false);
+    expect(v.city!.lantern!.goal).toBeUndefined();
+    expect(v.city!.lamps).toEqual([{ ...cityTile(STREET_LAMP.lamp), r: 0 }]);
+    expect(v.street!.goal).toBe(STREET_LAMP.goal);
+    expect(r.state.game.wisps.map((w) => w.pos)).toEqual([cityTile(STREET_LAMP.light)]);
+    expect(r.state.shades).toEqual([]);
+    expect(RUN9.need).toBe(1);
+    for (let i = 0; i < 400; i++) r.onTick();
+    expect(r.state.tries).toBe(0);
+    expect(r.state.warmth).toBe(RUN9.warmth);
+    link.close();
+    expect(JSON.stringify(RUN9)).toBe(DIALS);
+  });
+
+  it("standing by the lamp with the lantern open up the lane, one pull draws the light down the beam and the lamp burns; then the door takes him back in", () => {
+    const { r, send, rook, run } = lamp(), light = cityTile(STREET_LAMP.light), g = r.state.game;
+    // By the lamp, in the lane, under the light.
+    send({ t: "act", action: { kind: "walk", to: { x: light.x, y: cityTile(STREET_LAMP.lamp).y } } });
+    r.onTick();
+    run(() => rook().action.kind !== "walk", 200);
+    expect(rook().pos).toEqual({ x: light.x, y: cityTile(STREET_LAMP.lamp).y });
+    // Shut, the light is out of reach: no pull takes.
+    send({ t: "act", action: { kind: "staff", wisp: 0 } });
+    r.onTick();
+    expect(rook().action.kind).not.toBe("staff");
+    // Face up the lane and open the lantern: the light is in the beam.
+    send({ t: "aim", x: 0, y: -1 });
+    r.onTick();
+    send({ t: "fight", shard: true });
+    r.onTick();
+    expect(r.storyView().city!.shard.shown).toBe(true);
+    expect(r.inBeam(g.wisps[0]!.pos)).toBe(true);
+    send({ t: "act", action: { kind: "staff", wisp: 0 } });
+    run(() => r.street.lit, 30);
+    expect(r.street.lit).toBe(true);
+    expect(r.storyView().city!.lamps![0]!.r).toBe(STREET_LAMP.pool);
+    expect(r.storyView().street!.goal).toBe(STREET.goal);
+    expect(r.state.end).toBeNull();
+    // Her line and his thought are the street's own.
+    const door = r.storyView().street!.door;
+    send({ t: "act", action: { kind: "walk", to: { x: door.x, y: door.y - 1 } } });
+    r.onTick();
+    run(() => r.street.out, 200);
+    expect(r.storyView().street!.done).toBe(true);
+  });
+
+  it("Fen's mother is at her door with her one line, and his thought comes as he walks the row", () => {
+    const { r, send, rook, run, said } = lamp(), her = r.storyView().street!.people[0]!;
+    send({ t: "act", action: { kind: "walk", to: { x: her.x, y: her.y } } });
+    r.onTick();
+    run(() => rook().action.kind !== "walk", 200);
+    r.onTick();
+    r.onTick();
+    expect(said.map((l) => [l.who, l.text, !!l.thought])).toEqual([["Rook", "Not one shutter moved.", true], ["Fen's mother", "He asked if you'd come by. I told him to sleep.", false]]);
   });
 });

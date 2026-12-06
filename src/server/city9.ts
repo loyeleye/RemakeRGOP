@@ -15,9 +15,9 @@
 import { Mover, pt, type Pt } from "../engine/board.js";
 import type { Game, Wisp } from "../engine/game.js";
 import type { ClientMsg, ServerMsg } from "../engine/protocol.js";
-import { CITY_MAP, CITY_PLACE, cityAt, cityTile, type CityView } from "../engine/city.js";
+import { CITY_MAP, CITY_PLACE, cityAt, cityTile, type CityView, type XY } from "../engine/city.js";
 import { RUN9, RUN9_START_THOUGHT, RUN9_WATER_THOUGHT, beamRadius, beamTiles, face8, nextStand, standOn, type LanternView } from "../engine/city9.js";
-import { CityRoom, ROOK_ID, walkField, type CityBotCmd, type Pool } from "./city.js";
+import { CityRoom, ROOK_ID, walkField, type CityBotCmd, type CityFigure, type Pool } from "./city.js";
 import { replay, type RunRecording } from "./recorder.js";
 
 /** The eight ways, clockwise on the board from north. */
@@ -150,7 +150,7 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   /** Open, pulls go along the beam; shut, he pulls as on the road, but never over water (canTouch). */
   protected override pullsNeedShard = false;
   private waterSaid = -1e9;
-  private startSaid = false;
+  protected startSaid = false;
   /** The first round's marks (RUN9.lesson.marks): the tile marked now, and how many he has stood on. */
   private standMark: Pt | null = null;
   private relays = 0;
@@ -168,9 +168,13 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   private mending = 0;
   private fed = -1;
   private rung = -1;
-  private readonly brazier = cityTile(P9.brazier);
+  private readonly brazier = this.bankTile();
+  /** The tile lights are brought to (the warehouse brazier; the street's lamp room has its own). */
+  protected bankTile(): Pt {
+    return cityTile(P9.brazier);
+  }
 
-  protected start() {
+  protected start(): { rook: XY; others: CityFigure[]; spots: readonly XY[]; extra?: readonly XY[] } {
     return { rook: P9.start.rook, others: [], spots: P9.lights.map((l) => l.at), extra: RUN9.lesson.light > 0 && this.tries === 0 ? [RUN9.lesson.at] : [] };
   }
 

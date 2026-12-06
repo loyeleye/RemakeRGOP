@@ -28,7 +28,8 @@ import { DAYWALK, inZone } from "../engine/daywalk.js";
 import { WALK_BOARDS } from "../engine/daywalk-boards.js";
 import { ArrivalRoom } from "../server/arrival.js";
 import { StreetRoom } from "../server/street.js";
-import { STREET } from "../engine/street.js";
+import { StreetLampRoom, streetLampDialsOff } from "../server/street-lamp.js";
+import { STREET, STREET_LAMP } from "../engine/street.js";
 import { ARRIVAL } from "../engine/arrival.js";
 import { HubRoom } from "../server/hub.js";
 import { HUB } from "../engine/hub.js";
@@ -200,7 +201,7 @@ function connectPractice(name: string) {
   link.send({ t: "bot", guild: 1, level: botLevel() });
 }
 
-let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | ArrivalRoom | HubRoom | StreetRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
+let storyRoom: LessonRoom | StoryRoom | GrannyRoom | PondRoom | CampRoom | DayRoom | DayWalkRoom | ArrivalRoom | HubRoom | StreetRoom | StreetLampRoom | Night2Room | JobRoom | RaceRoom | DyingRoom | SieveRoom | RescueRoom | ShipRoom | RematchRoom | CoveRoom | KiteRoom | TidepoolRoom | MossRoom | FightRoom | Run2Room | Run1Room | BorderRoom | WaysideRoom | TrialRoom | CityRunRoom | null = null;
 
 /** Part 2's camp walk: in the chain, its last tap goes on to the ask. */
 function campRoom() {
@@ -258,9 +259,10 @@ let hubBack = 0;
 let streetHop = -1e9;
 let streetZoomed: object | null = null;
 function streetRoom(n: 2 | 3) {
-  const r = new StreetRoom(n);
+  // Night 3 has Zohra's lantern and the dead lamp: run 9's own room on the street (server/street-lamp.ts).
+  const r = n === 3 && STREET_LAMP.on > 0 ? new StreetLampRoom() : new StreetRoom(n);
   r.chain = chainAt >= 0 && chainBack === null;
-  (window as unknown as { lfStreetRoom: StreetRoom }).lfStreetRoom = r;
+  (window as unknown as { lfStreetRoom: StreetRoom | StreetLampRoom }).lfStreetRoom = r;
   return r;
 }
 /** Part 2's hub, the Fixer's place: a visit between the city's jobs. */
@@ -583,6 +585,8 @@ function connectStory(name: string, run: 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | "p
   jumped = false;
   callMode = false;
   sound.preloadVoices();
+  // Run 9's dials are its own again, whatever the street's lamp room left on them (server/street-lamp.ts).
+  streetLampDialsOff();
   const r = run === "street2c" ? streetRoom(2) : run === "street3c" ? streetRoom(3) : run === "hub1c" ? hubRoom(1) : run === "hub2c" ? hubRoom(2) : run === "hub3c" ? hubRoom(3) : run === "hub4c" ? hubRoom(4) : run === "arrivalc" ? arrivalRoom() : run === "dw1c" ? dayWalkRoom(1) : run === "dw2c" ? dayWalkRoom(2) : run === "dw3c" ? dayWalkRoom(3) : run === "dw4c" ? dayWalkRoom(4) : run === "night2c" ? night2Room() : run === "dayc" ? dayRoom() : run === "borderc" || run === "borderw" ? borderRoom(run === "borderw") : run === "trialc" ? trialRoom() : run === "run1c" ? run1Room() : run === "run5c" ? waysideRoom(5) : run === "run6c" ? waysideRoom(6) : run === "run7c" ? cityRun(7) : run === "run8c" ? cityRun(8) : run === "run9c" ? cityRun(9) : run === "run2c" ? run2Room() : run === "camp" ? campRoom() : run === "p2fight" ? fightRoom() : run === "o3a" ? mossRoom() : run === "o3b" ? tidepoolRoom() : run === "o3c" ? kiteRoom() : run === "o2" ? coveRoom() : run === "o1" ? rematchRoom() : run === "pond" ? pondRoom(walk) : run === 10 ? shipRoom() : run === 9 ? rescueRoom() : run === 8 ? sieveRoom() : run === 6 ? dyingRoom() : run === 5 ? new RaceRoom() : run === 4 ? new JobRoom() : run === 3 ? new GrannyRoom() : run === 2 ? new LessonRoom() : new StoryRoom();
   // ?nostills: every run's reaction stills off (runs 8 to 10 also read it where they are built).
   if ("stillsOn" in r && new URLSearchParams(location.search).has("nostills")) r.stillsOn = false;
@@ -1553,7 +1557,7 @@ let waysideTorn = -1, waysideBolt = -1, waysideEye = -1, waysideStare = "";
  */
 function runTuneTick(st: StoryView) {
   const M = RUN_MUSIC, lost = st.run1?.closing !== undefined;
-  if (st.city) {
+  if (st.city && !st.street) {
     const c = st.city, key = c.lantern ? "run9" : c.run8 ? "run8" : "run7";
     return runMusic(key, !c.end && c.left > 0 && c.left <= c.bell.last ? M.bellDuck : 1, !!c.end || lost || c.left <= 0);
   }
@@ -2164,7 +2168,7 @@ function renderHud() {
       // Run 6 (v5) has none: the title, and the tears in its back once it is in.
       $("ticks").textContent = wy && wy.run === 5 ? `${story.title} · ${fmtTime((wy.left * tickMs) / 1000)}` : wy?.it && wy.v5 ? `${story.title} · ${"◆".repeat(wy.v5.tears)}${"◇".repeat(Math.max(0, wy.v5.of - wy.v5.tears))}` : story.title;
       // The wreck city: the curfew glass on the top line, and the cart's way to the gate as the row of pips.
-      if (story.city) $("ticks").textContent = cityHud(story.city, story.title, tickMs, story.run1);
+      if (story.city && !story.street) $("ticks").textContent = cityHud(story.city, story.title, tickMs, story.run1);
       return renderPad(s);
     }
     // The dying brazier: nothing to count and no clock.
@@ -2254,7 +2258,7 @@ function renderPad(s: GameSnapshot | null) {
   $("mode").style.display = room?.story?.opt?.noPush ? "none" : "";
   // Part 2's camp walk: nothing to pull, and he does not run (his slower, watchful walk): only the stick.
   document.body.classList.toggle("hub", !!room?.story?.hub);
-  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || !!room?.story?.street);
+  document.body.classList.toggle("camp-walk", !!room?.story?.camp || !!room?.story?.daywalk || !!room?.story?.arrival || !!room?.story?.hub || (!!room?.story?.street && !room.story.city));
   // Part 2, run 4: the one show/hide button for the shard.
   const sh = room?.story?.fight?.shard ?? room?.story?.wayside?.shard ?? room?.story?.city?.shard;
   $("shard").hidden = !sh;
@@ -3022,7 +3026,7 @@ function chainWatch() {
       streetHop = performance.now();
       const v = (st.hub?.visit ?? st.street!.visit) as 2 | 3, out = !!st.hub;
       if (!out) hubBack = v;
-      window.setTimeout(() => connectStory(playerName(), out ? `street${v}c` : `hub${v}c`), 250);
+      window.setTimeout(() => (link?.close(), connectStory(playerName(), out ? `street${v}c` : `hub${v}c`)), 250);
     }
     return;
   }
@@ -4072,7 +4076,7 @@ function frame(now: number) {
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
-  if (room?.story?.city?.lantern) st.looks = city9Looks(room.story.city, drawSnap, me);
+  if (room?.story?.city?.lantern) st.looks = [...city9Looks(room.story.city, drawSnap, me), ...(room.story.street?.looks.filter((l) => l.id !== me) ?? [])];
   world.render(st);
   chainCoverDrawn();
   drawOverlay(g, cam, st);

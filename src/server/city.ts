@@ -258,10 +258,15 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     this.stir = { wisp, until: g.tick + HEAVY.stir };
   }
 
+  /** This run's board: the shrine's, with the run's closed tiles solid (a room may cut its own). */
+  protected boardFor(base: Board): Board {
+    return cityBoard(base, this.run);
+  }
+
   /** A round from the start: the glass full, his warmth whole, the lights at their spots. */
   round() {
     const R = this.R, shrine = shrineById(R.shrine), st = this.start();
-    const board = cityBoard(shrine.board, this.run);
+    const board = this.boardFor(shrine.board);
     const spots = st.spots.map(cityTile).filter((q) => board.passable(q, Mover.Wisp));
     const n = Math.max(0, Math.min(Math.round(R.wisps), spots.length));
     // A run's own lights beyond its dial's count (run 9's first-round light in the yard).

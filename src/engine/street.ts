@@ -19,8 +19,8 @@ export const STREET = {
   beatMs: 400,
   /** The first hub visit it opens on (2; 0: the street door stays shut). */
   from: 2,
-  /** The stretch he can walk (city tiles): the street from a little west of the Fixer's door to a little east of her door. */
-  box: { x0: -6, y0: -5, x1: 22, y1: 7 },
+  /** The stretch he can walk (city tiles): the street from a little west of the Fixer's door to a little east of her door, and the wall lane north of his door as far as its first bend. */
+  box: { x0: -6, y0: -18, x1: 22, y1: 3 },
   /** How near someone he stands to be with them (tiles), and how near he comes before they look his way. */
   reach: 2,
   glance: 5,
@@ -68,3 +68,21 @@ export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
 
 /** Rook's thought as he walks the row (unvoiced), by visit: the story thread's, agreed by Ladi with the rest. */
 export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "Rook", text: "Not one shutter moved.", thought: true } };
+
+/**
+ * Night 3's one small thing (the gameplay thread's, agreed by Ladi; Ladi's card, 5 Dec: "Run 9's real lantern beam"): a
+ * dead lamp up the wall lane, and a light lying farther up it. He has Zohra's lantern by now: open, its beam draws the
+ * light down the lane, and at the lamp it goes in and the lamp burns. Run 9's own lantern, with nothing at stake: no
+ * glass, no nightshades, nothing lost. server/street-lamp.ts plays night 3 on run 9's room with these dials over RUN9's.
+ */
+export const STREET_LAMP = {
+  on: 1,
+  /** The lamp (the wall lane's first post, city tiles), the light's spot up the lane, and how wide the lamp's pool is once lit. */
+  lamp: [2, -8] as XY,
+  light: [4, -15] as XY,
+  pool: 4,
+  /** The goal line until it is lit (a plain label, the build's placeholder). */
+  goal: "A dead lamp stands up the lane",
+  /** RUN9's dials for the street: no glass to speak of, one light, no nightshades, the lantern shut at the start, no first-round lesson. */
+  dials: { glass: 1e7, need: 1, wisps: 1, respawnPause: 1e7, warn: 0, shard: { open: 0 }, shades: { count: 0 }, bell: { last: 0 }, brazier: { low: 0, pool: 0 }, door: { pool: 0 }, lesson: { goal: 0, light: 0, marks: 0 } },
+};
