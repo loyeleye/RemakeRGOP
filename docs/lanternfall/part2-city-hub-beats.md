@@ -380,8 +380,10 @@ mine, and Ladi may want to write him.
 *First visit.* What the player sees: the hub, bare and empty, a stove, benches stacked. She is already at the
 street window when Rook and the Fixer come in. She turns and holds out her gloved hand to Rook, palm up, no
 line [L: "The first night is fine that way"]. His fist stays shut a moment.
-- Fixer, to her: "It's yours, of course - but I've got crates that have to be at the order's gate tonight and
-  half the lamps on that street have gone out, so could it stay out with him for one more night?"
+- Fixer, to her: "Solenne, it's yours, of course - but I've got crates that have to be at the order's gate
+  tonight and half the lamps on that street have gone out, so could it stay out with him for one more night?"
+  (He now opens on her name: reported by the Part 2 thread on 5 Dec as Ladi's change of that day, and it is
+  the build's text. I have not seen Ladi's own words for it.)
 - Solenne lowers her hand: "I'll be back later." [Ladi's own phrase, 8:23 AM: "she says she'll be back
   later"]. She goes out by the street door. It shuts.
 - Fixer, to Rook: "That's a lamplighter's staff, isn't it? If you'd walk my crates to the gate tonight and keep
