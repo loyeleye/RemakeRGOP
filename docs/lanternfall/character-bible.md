@@ -202,7 +202,7 @@ wins, then the story bible, and this file gets fixed.
   with a dark metal clasp, olive tunic with a pale gold edge, crossed leather straps, dark gloves. She gloves her
   light; taking a glove off means she is about to use it.
   Arms, from her sheet pictures (lf-solenne-hooded, lf-solenne-body) [Cast]: olive sleeve, a pale cloth wrap from
-  elbow to wrist, the dark glove over it. No skin shows below her neck. The wrap is binding, part of her kit,
+  elbow to wrist, the dark glove over it. Her gloves are brown [L, 6 Dec, 12:27 AM: "Solenne's glove is brown"]. No skin shows below her neck. The wrap is binding, part of her kit,
   never a dressing on a wound (she never shows a limit [L]; bandages are Hesta's mark). In prompts call it a
   wrap, not a bandage. [D: my read of the sheet, 5 Dec; Ladi asked "the skin is showing on her arm. Is that
   allowed?" and has not ruled.]

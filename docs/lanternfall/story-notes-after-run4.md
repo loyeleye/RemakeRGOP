@@ -1684,3 +1684,8 @@ Lessons:
 1. The blind reader is the only one who sees a scene without the bible in their head. I would never have
    guessed Solenne; a player may.
 2. I again wrote scene facts from memory (road posts for border lamps; crew lines that are switched off).
+
+## 6 Dec 2026, 12:27 AM: Solenne's glove is brown [L]
+Ladi, on the teaser's risk that players take the glove for hers: "Solenne's glove is brown so that's not too
+much of an issue". Recorded in the bible (12:28 AM). The teaser's pale glove is therefore a clear tell in a still;
+the guard that stays is that no crew line says "It's her". Ladi has not yet said the teaser is in.
