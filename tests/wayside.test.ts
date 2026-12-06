@@ -900,8 +900,8 @@ describe("the camps on the map after runs 5 and 6", () => {
     expect(at(/That's Solenne/)).toBeGreaterThan(at(/^Rook\.$/));
     // Her name is in nothing before Fen's line.
     expect(texts.slice(0, at(/That's Solenne/)).some((t) => /Solenne/.test(t))).toBe(false);
-    // She has got up for her step nearer the fire; the other two still sit.
-    expect(r.storyView().wayside!.acts!.filter((a) => a.act === "sit")).toHaveLength(2);
+    // She got up for her step nearer the fire and has sat again there; all three sit at the end.
+    expect(r.storyView().wayside!.acts!.filter((a) => a.act === "sit")).toHaveLength(3);
     expect(said[at(/That's Solenne/)]!.draft).toBe(true);
     expect(names.filter((n) => n)).toEqual(["fen", "fen+her"]);
   });
