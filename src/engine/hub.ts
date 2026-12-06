@@ -74,7 +74,7 @@ export const HUB = {
   /** How near the Fixer he must stand for the list (tiles), and how near a tap on the Fixer must land. */
   reach: 2,
   /** Seconds: the coin counted into Rook's hand; her hand out before the Fixer speaks; a figure at the door before it is gone; Rook's look at the back window; the last night's bell before the first comes down, between two of them, the looks, and the hold on "How much?". */
-  hold: { coin: 2.6, hand: 2.2, /** The strip's three bands coming in before the Fixer speaks. */ strip: 3.8, door: 0.8, look: 2, bell: 1.6, file: 1.2, looks: 3, end: 2.5 },
+  hold: { coin: 2.6, hand: 2.2, /** The strip's three bands, one at a time, before the Fixer speaks. */ strip: 5.2, door: 0.8, look: 2, bell: 1.6, file: 1.2, looks: 3, end: 2.5 },
   /** The most beats to wait for a walk, or for the page to say a line has been read, before going on anyway. */
   most: 60,
   /** A line's longest wait (seconds): `base`, and `perChar` more a letter (the box types it, then holds it). */

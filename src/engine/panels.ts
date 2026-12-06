@@ -48,7 +48,7 @@ export interface PanelSet {
    * side margin), each band shown and hidden by itself at its own time. `steps`: at `at` seconds, bands in `on` come in and bands in `off`
    * go, over `fade`; `line` is a caption on band `band`, silent. At `out` the bands still up fade over `outFade`; the room goes on at `out`.
    */
-  strip?: { slot: string; size: [number, number]; inset: number; bands: [number, number][]; steps: { at: number; on?: number[]; off?: number[] }[]; line?: { band: number; who: string; text: string }; out: number; outFade: number; /** Stays up while the room's view carries it, over the scene as it plays on (the room does not wait, and the talk box shows above it); `out` is the longest it stays. */ held?: true };
+  strip?: { slot: string; size: [number, number]; inset: number; bands: [number, number][]; steps: { at: number; on?: number[]; off?: number[] }[]; line?: { band: number; who: string; text: string }; out: number; outFade: number; /** Stays up while the room's view carries it, over the scene as it plays on (the room does not wait, and the talk box shows above it); `out` is the longest it stays. */ held?: true; /** One band at a time, each at its own place in the strip (top, middle, bottom): as a band comes in, the one before it moves off (Ladi, 5 Dec: "show only 1 comic panel at a time. So when 1 appears the previous moves off the screen"; "It should still be top, middle bottom, but 1 at a time"). Its steps name the band going with `off`. */ one?: true };
   panels: Panel[];
 }
 
@@ -88,14 +88,14 @@ export const PANELS = {
   "hub-hand": {
     fade: 0.35,
     always: true,
-    strip: { slot: "part2-hub-light-strip-v3", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [0] }, { at: 1.2, on: [1] }, { at: 2.4, on: [2] }], out: 40, outFade: 0.8, held: true },
+    strip: { slot: "part2-hub-light-strip-v3", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [0] }, { at: 1.8, on: [1], off: [0] }, { at: 3.6, on: [2], off: [1] }], out: 40, outFade: 0.8, held: true, one: true },
     panels: [],
   },
   /** The last night: the open palm alone (the same strip's third band), as she holds her hand out again. */
   "hub-hand-again": {
     fade: 0.35,
     always: true,
-    strip: { slot: "part2-hub-light-strip-v3", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [2] }], out: 40, outFade: 0.8, held: true },
+    strip: { slot: "part2-hub-light-strip-v3", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [2] }], out: 40, outFade: 0.8, held: true, one: true },
     panels: [],
   },
   /**

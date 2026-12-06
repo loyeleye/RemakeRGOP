@@ -157,7 +157,7 @@ function stripShow(P: PanelSet, n: number, o: { done: (n: number, seen: boolean)
   const S = P.strip!, [W, H] = S.size;
   const el = document.createElement("div");
   el.id = "panels";
-  el.className = S.held ? "strip held" : "strip";
+  el.className = (S.held ? "strip held" : "strip") + (S.one ? " one" : "");
   el.style.setProperty("--fade", `${P.fade}s`);
   el.style.pointerEvents = "none";
   const page = document.createElement("div");
@@ -185,7 +185,7 @@ function stripShow(P: PanelSet, n: number, o: { done: (n: number, seen: boolean)
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
   for (const st of S.steps)
     window.setTimeout(() => {
-      for (const i of st.off ?? []) bands[i]?.classList.remove("on");
+      for (const i of st.off ?? []) bands[i]?.classList.remove("on"), S.one && bands[i]?.classList.add("gone");
       for (const i of st.on ?? []) bands[i]?.classList.add("on");
     }, (P.fade + st.at) * 1000);
   // The end: the bands still up go slowly, the dim with them, and the room goes on at once.
