@@ -1830,3 +1830,17 @@ rope line, the B2 picture (Outrider looking up at the net), then he turns to Roo
 4.6 s), "I fell." (1.8 s), and straight on into the grin line. The two new lines carry the draft mark and
 play as captions with no takes. I told the build the picture is in the right place.
 
+## 6 Dec 2026, 2:25 PM: Outrider acknowledges "I fell." [L]
+Ladi, 2:20 PM: "So him not asking more about Rook falling is by design? Why?" I gave my reasons (worth
+underneath, so the light interests him more than the fall; Rook has only "I fell." to give; the camp lines
+carry the curiosity) and the weakness (a real man would react; the blind reader called it "a little cold").
+Ladi, 2:24 PM: "It also reads as not socially savvy. Which I think that's also part of Outriders personality.
+He should make some acknowledgement of what Rook said. Like \"That's quite a long way isn't it?\" Then he goes
+straight to asking about the Brazier."
+So: [L] Outrider is not socially savvy; [L] he acknowledges the fall in one remark and goes straight on. The
+line is Ladi's own wording, "That's quite a long way, isn't it?" (comma mine). My sample "Fell. And got up
+again, did you? You did." is dropped; Ladi's is better because it is an understatement and asks nothing.
+To watch [mine]: "a long way" now comes twice within a minute (this line, then the cook's "Seconds? You fell a
+long way for stew."). It may read as the cook picking up his phrase, or as a repeat. Ladi's ear decides.
+Sent to the build thread with Ladi's message attached.
+
