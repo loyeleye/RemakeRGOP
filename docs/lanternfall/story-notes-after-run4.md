@@ -1394,3 +1394,28 @@ My answer to the build thread, 7:01 PM [mine]: Ladi's instinct is right, but the
 ("maybe I could use ... to help me") and her name, not the act of using a tool she gave him. Replacement [D]:
 "It's across the water... her light is shut in the lantern." Spare and a smallest-change version offered.
 In his thoughts she is "her", never "Solenne" (all existing thoughts; not a Ladi ruling).
+
+## 5 Dec 2026, 7:12 PM: run 9's objective is not clear [Ladi]; drafts sent [D]
+Ladi (build thread, cc story and gameplay): "It's hard to tell what the objective is of run 9. I had to have you
+explain it to me. I think the players would need a similar explanation." Also reported: Ladi picked my line
+for the water thought, "It's across the water... her light is shut in the lantern." [L pick, via the build
+thread], and run 9 keeps the pull over water with the lantern open.
+The run (build): bring the alleys' lights to the Fixer's warehouse brazier before the tower's bell; the open
+lantern throws a beam the way he faces and pulls go along it; shut, he pulls near lights but never over water.
+The gap: the Fixer's third offer names no job ("There is, across the water tomorrow night, if you want it."),
+unlike his first two.
+Line steps, one blind read (`workflow/run9-objective-blind.md`); bible check done by me against the Fixer's
+sheet (asked-for work only, no wink, kind, no neat last line) and Rook's (thoughts notice; no list shapes).
+Sent 7:25 PM:
+1. Fixer, after "I'll take it." [D]: "It's my warehouse on the far bank. The brazier in the yard has gone cold,
+   and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning
+   before then. There are lights loose all through the alleys round it, and one of those alleys is flooded,
+   I'm afraid." (In `part2-fixer-questions.md`.) The clipped version "Light the brazier at my warehouse before
+   the bell..." read as a quest log, not him.
+2. Rook, thought, run start [D]: "Every light this brazier needs is down those alleys." ("A cold brazier, ten
+   alleys and one bell." was called a writer's triad; a recap of the Fixer was called narration.)
+3. First lantern open: a plain hint, not a thought: "The open lantern throws a beam the way you face. Lights in
+   the beam come to you along it." A thought failed: he would recite a rule he cannot know.
+4. Named as the build's, not lines: the count as a goal, the bell as a visible clock, what happens at the bell;
+   label suggested "Light the brazier before the bell".
+Asked the build to check "one flooded alley" and "the tower's bell" against the board.
