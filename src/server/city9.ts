@@ -366,7 +366,7 @@ export class Run9Room extends CityRoom<typeof RUN9, Run9BotView> {
   protected play() {
     const g = this.game, R = RUN9, me = this.rook();
     // His thought as the first round starts.
-    if (!this.startSaid && this.send) (this.startSaid = true), this.send({ t: "say", lines: [{ who: RUN9_START_THOUGHT.who, text: RUN9_START_THOUGHT.text, thought: true, quiet: true, draft: true, player: ROOK_ID }] });
+    if (!this.startSaid && this.send) (this.startSaid = true), this.send({ t: "say", lines: [{ who: RUN9_START_THOUGHT.who, text: RUN9_START_THOUGHT.text, thought: true, quiet: true, player: ROOK_ID }] });
     this.stepMark();
     // The bell came first: a moment on the tower, then the black.
     if (this.rung >= 0) {

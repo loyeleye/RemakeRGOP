@@ -48,7 +48,7 @@ describe("Part 2, the hub", () => {
     // The agreed lines carry no draft mark; the first night's and the last night's all do.
     expect(HUB_QS.filter((q) => q.answer.some((l) => l.draft)).map((q) => q.id)).toEqual(["way", "other"]);
     expect(HUB_QS.find((q) => q.id === "skiff")!.answer[0]!.text).toBe("Well, we don't have those down here... You would need a lot of light to hold up a skiff and any light that bright would be sure to bring trouble.");
-    expect([...HUB_QS.filter((q) => q.id !== "way" && q.id !== "other").flatMap((q) => q.answer), ...Object.values(HUB_OPENER).flat(), ...Object.values(HUB_WORK).flatMap((w) => w.lines)].filter((l) => l.draft).map((l) => l.text.slice(0, 31))).toEqual(["It's my warehouse on the far ba"]);
+    expect([...HUB_QS.filter((q) => q.id !== "way" && q.id !== "other").flatMap((q) => q.answer), ...Object.values(HUB_OPENER).flat(), ...Object.values(HUB_WORK).flatMap((w) => w.lines)].some((l) => l.draft)).toBe(false);
     expect(Object.values(HUB_SCENE).every((l) => l.draft)).toBe(true);
   });
 
@@ -152,9 +152,10 @@ describe("Part 2, the hub", () => {
     expect(r.storyView().hub!.ask!.choices).toEqual(["Is there more work?"]);
     pick("Is there more work?");
     run(() => r.state.done);
-    // Rook takes it, and then the Fixer says what the job is (the story thread's draft, for Ladi's "It's hard to tell what the objective is of run 9").
+    // Rook takes it, and then the Fixer says what the job is (the story thread's, agreed by Ladi 5 Dec, for Ladi's "It's hard to tell what the objective is of run 9").
     expect(said[said.length - 2]!.text).toBe("I'll take it.");
-    expect(said[said.length - 1]!).toMatchObject({ who: "The Fixer", draft: true });
+    expect(said[said.length - 1]!).toMatchObject({ who: "The Fixer" });
+    expect(said[said.length - 1]!.draft).toBeFalsy();
     expect(said[said.length - 1]!.text).toMatch(/brazier in the yard has gone cold.*before then/);
   });
 

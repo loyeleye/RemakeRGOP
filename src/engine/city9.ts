@@ -223,5 +223,5 @@ export interface LanternView {
 /** Rook's thought at a tap on a light over water with the lantern shut (unvoiced). Ladi's opening and idea; the ending is the story thread's, picked by Ladi on 5 Dec over Ladi's own "maybe I could use Solenne's light to help me reach it". */
 export const RUN9_WATER_THOUGHT = { who: "Rook", text: "It's across the water... her light is shut in the lantern.", thought: true as const };
 
-/** Rook's thought as the run starts, by the cold brazier (unvoiced; the story thread's draft, 5 Dec). */
-export const RUN9_START_THOUGHT = { who: "Rook", text: "Every light this brazier needs is down those alleys.", thought: true as const, draft: true as const };
+/** Rook's thought as the run starts, by the cold brazier (unvoiced; the story thread's, 5 Dec, agreed by Ladi the same night: "Those draft lines look good"). */
+export const RUN9_START_THOUGHT = { who: "Rook", text: "Every light this brazier needs is down those alleys.", thought: true as const };
