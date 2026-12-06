@@ -184,6 +184,10 @@ body.touch .bark.chip { top: 58px; left: 12px; right: auto; }
 #shard small.key { display: block; font-size: 11px; font-weight: 600; opacity: 0.7; letter-spacing: 0.04em; margin-top: 3px; }
 body:not(.touch) #shard { width: 128px; }
 #shard.on { background: #bfefff; color: #0d2230; box-shadow: 0 0 14px #bfefffaa; }
+/* Run 7: the shard runs down away from her. The button itself is the measure: it is filled from the foot up as far as the shard is. */
+#shard.meter { background-image: linear-gradient(to top, #bfefff66 var(--fill, 100%), transparent var(--fill, 100%)); }
+#shard.meter.on { background-image: linear-gradient(to top, transparent var(--fill, 100%), #0d223066 var(--fill, 100%)); }
+#shard.low { opacity: 0.6; }
 /* Run 4: the run button as plain as the shard's (the gameplay thread: he has to run from its gaze). */
 body:not(.touch) #run.fight { width: 128px; font-size: 15px; font-weight: 700; line-height: 1.15; border: 2px solid #ffd36a; color: #fff3cf; box-shadow: 0 0 12px #ffd36a66; }
 body:not(.touch) #run.fight.walking { border-style: dashed; color: #ffe9b0; box-shadow: 0 0 8px #ffd36a44; }

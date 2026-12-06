@@ -19,7 +19,7 @@ import { DIRS, Mover, pt, type Board, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, flingOffset, slideStep, type Command, type GameSnapshot, type Guild, type Wisp } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryView } from "../engine/protocol.js";
-import { CITY_PLACE, RUN7, cityAt, cityBoard, cityTile, pathAt, pathLength, type CityDials, type CityRun, type CityView, type XY } from "../engine/city.js";
+import { CITY_PLACE, RUN7, SHARD_DIMS, cityAt, cityBoard, cityTile, pathAt, pathLength, type CityDials, type CityRun, type CityView, type XY } from "../engine/city.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
@@ -79,6 +79,10 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
   protected shades: Shade[] = [];
   protected warmth = 3;
   protected shard = true;
+  /** How full the shard is (0 to 1), where the run's dials let it run down (`shard.fill`). */
+  protected light = 1;
+  /** Rook has had his thought about it dimming (once a sitting). */
+  private dimSaid = false;
   protected marked = -1;
   protected warned = -1;
   protected closing = -1;
@@ -215,6 +219,9 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
 
   /** Open or cover the shard. Covered, any pull lets go. */
   turnKey() {
+    const F = this.R.shard.fill;
+    // Run too far down, it stays covered until it has filled a little.
+    if (F && !this.shard && this.light < F.least) return;
     this.shard = !this.shard;
     const me = this.rook();
     if (!this.shard && me.action.kind === "staff") me.action = { kind: "idle" };
@@ -253,6 +260,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     this.reachable = walkField(board, this.rook().pos);
     this.warmth = R.warmth;
     this.shard = R.shard.open > 0;
+    this.light = 1;
     this.marked = -1;
     this.warned = -1;
     this.closing = -1;
@@ -315,6 +323,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
       return this.broadcast();
     }
     this.drive();
+    this.shardFill();
     g.step();
     this.play();
     if (this.end || this.closing >= 0 || this.held()) return this.broadcast();
@@ -367,7 +376,28 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
   /** Every pool: the ground's, and his own while the shard is open. */
   pools(): Pool[] {
     const me = this.rook().pos;
-    return this.shard ? [...this.ground(), { x: me.x, y: me.y, r: this.R.shard.pool }] : this.ground();
+    return this.shard ? [...this.ground(), { x: me.x, y: me.y, r: this.shardPool() }] : this.ground();
+  }
+
+  /** His own pool now: the dial's, smaller as the shard runs down. */
+  protected shardPool() {
+    const S = this.R.shard, F = S.fill;
+    // To two places, as the dark's pools are sent, so the page can tell his pool from the others by its size.
+    return F ? Math.round(S.pool * (F.small + (1 - F.small) * this.light) * 100) / 100 : S.pool;
+  }
+
+  /** Her light away from her: uncovered it runs down, and run right down it covers itself; covered it fills. */
+  private shardFill() {
+    const F = this.R.shard.fill;
+    if (!F) return;
+    if (!this.shard) return void (this.light = Math.min(1, this.light + 1 / Math.max(1, F.back)));
+    this.light = Math.max(0, this.light - 1 / Math.max(1, F.full));
+    if (this.light <= F.thought && !this.dimSaid) (this.dimSaid = true), this.send?.({ t: "say", lines: [{ who: SHARD_DIMS.who, text: SHARD_DIMS.text, thought: true, quiet: true, draft: true, player: ROOK_ID }] });
+    if (this.light <= 0) {
+      this.shard = false;
+      const me = this.rook();
+      if (me.action.kind === "staff") me.action = { kind: "idle" };
+    }
   }
 
   /** In the light: inside any pool (by `slack` tiles more). */
@@ -564,8 +594,8 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
       run: this.run,
       left: Math.max(0, R.glass - g.tick),
       of: R.glass,
-      shard: { shown: this.shard, glow: this.shard ? 1 : 0, of: 1 },
-      pool: R.shard.pool,
+      shard: { shown: this.shard, glow: this.shard ? 1 : 0, of: 1, ...(R.shard.fill ? { fill: this.light, ...(!this.shard && this.light < R.shard.fill.least ? { low: true as const } : {}) } : {}) },
+      pool: this.shardPool(),
       reach: R.shard.reach,
       ...(this.warned >= 0 ? { warned: this.warned } : {}),
       bell: { ...R.bell },
@@ -653,6 +683,8 @@ export interface Run7BotView {
   /** Ticks left on the curfew glass. */
   left: number;
   shard: boolean;
+  /** How full the shard is (0 to 1): it runs down uncovered and fills covered, and cannot be uncovered below RUN7.shard.fill.least. */
+  light: number;
   warmth: number;
   rook: Pt;
   /** The cart: how far along its line of how far, where it is, and the porter (his place, and whether he is waiting at the dark's edge). */
@@ -678,8 +710,15 @@ export type Run7Bot = (v: Run7BotView) => CityBotCmd | null;
  */
 export const standIn7: Run7Bot = (v) => {
   const g = v.game, b = g.board, me = g.players.find((p) => p.id === ROOK_ID)!;
-  if (!v.shard) return { shard: true };
   const run = (to: Pt): CityBotCmd => (me.pos.x === to.x && me.pos.y === to.y ? {} : { action: { kind: "walk", to }, toggleRun: !me.run });
+  // The shard runs down: covered, it waits by the porter (who stands on lit ground) until it has filled; nearly run down, it drops
+  // what it holds, goes to him and covers it.
+  const F = RUN7.shard.fill, by = pt(Math.round(v.porter.x), Math.round(v.porter.y)), near = Math.max(Math.abs(me.pos.x - by.x), Math.abs(me.pos.y - by.y)) <= 1;
+  if (!v.shard) return !F || v.light >= 0.95 ? { shard: true } : near ? null : run(by);
+  if (F && v.light <= 0.3) {
+    jobs.delete(g);
+    return near ? { shard: true } : run(by);
+  }
   let job = jobs.get(g) ?? null;
   // A job is done once its light lies still on its tile, or is gone.
   if (job) {
@@ -931,6 +970,7 @@ export class Run7Room extends CityRoom<typeof RUN7, Run7BotView> {
       tick: g.tick,
       left: RUN7.glass - g.tick,
       shard: this.shard,
+      light: this.light,
       warmth: this.warmth,
       rook: { ...this.rook().pos },
       cart: { at: this.at, of: this.len, x: c.x, y: c.y },

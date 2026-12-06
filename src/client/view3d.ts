@@ -3590,7 +3590,8 @@ export class World {
     this.cityFx.step({ city: c, pools: st.dusk?.pools ?? [], rook: rook ? { x: rook.x, z: rook.z } : null, t: st.t, tick: st.snap.tick, time });
     const L = this.run1Fx?.rookLight, S = WAYSIDE_LOOK.shard;
     if (!L) return;
-    L.intensity = c.shard.shown && !c.end ? S.power : 0;
+    // Run down (run 7), it is dimmer in his fist, and never quite dark.
+    L.intensity = c.shard.shown && !c.end ? S.power * (c.shard.fill === undefined ? 1 : 0.35 + 0.65 * c.shard.fill) : 0;
     L.distance = c.pool + S.beyond;
     L.color.set(S.color);
   }

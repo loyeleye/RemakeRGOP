@@ -266,7 +266,19 @@ export interface CityDials {
   wisps: number;
   respawnPause: number;
   /** The shard in his fist: open, a lit pool of this radius and pulls of this reach; covered, dark and no pulls. `open` 1: open at the start. */
-  shard: { pool: number; reach: number; open: number };
+  shard: {
+    pool: number;
+    reach: number;
+    open: number;
+    /**
+     * Her light away from her (Ladi, 5 Dec: "have her shard have a limited power source because Solenne is away from it. After using it,
+     * it starts draining it's power and you have to hide it for it to charge back up"; the story thread's conditions the same day: only
+     * once she has walked off, never dead, shown and not explained). Uncovered it runs down over `full` ticks, its pool shrinking to `small`
+     * of its size; run right down it covers itself. Covered it fills again over `back` ticks, and cannot be uncovered below `least` of full.
+     * It is never dead: covered and run down it still glows in his fist. `thought` (0 to 1): the level at which Rook first notices.
+     */
+    fill?: { full: number; back: number; least: number; small: number; thought: number };
+  };
   /** The light round a loose light (tiles). */
   glow: number;
   /** Run 1's warmth marks: at none the round is lost. */
@@ -287,6 +299,9 @@ export interface CityDials {
  * every one here is the build's placeholder for the gameplay thread's bots to tune. Where the design is silent, the
  * build's pick is marked "the build's pick".
  */
+/** Rook's thought the first time the shard runs down (the story thread's draft, 5 Dec; not seen by Ladi). Unvoiced. */
+export const SHARD_DIMS = { who: "Rook", text: "It was brighter when she was near.", thought: true as const, draft: true as const };
+
 export const RUN7 = {
   shrine: CITY.shrine,
   title: "The Fixer's job",
@@ -320,7 +335,8 @@ export const RUN7 = {
   dim: 3,
   respawnPause: 6,
   out: 0,
-  shard: { pool: 4, reach: 6, open: 1 },
+  /** `fill`: every number is this build's first guess, not played or tuned (0.6 s a tick: 36 s of light, 10 s to fill from nothing). With them the stand-in bot, covering it beside the porter, reaches the gate at tick 186 of 220; at 40 and 24 it ran out of night. */
+  shard: { pool: 4, reach: 6, open: 1, fill: { full: 60, back: 16, least: 0.25, small: 0.5, thought: 0.5 } },
   warmth: 3,
   /** The nightshades stand in the dark gaps and alleys, never on lit ground, and never within `off` tiles of the cart or the porter; run 1's hold numbers. Dark, he draws those within `reach` steps of him through the dark. */
   shades: { count: 6, jump: [1, 2] as const, hold: [1, 3] as const, hold1: 1.05, again: 4, free: 1.3, reach: 20, off: 2.5 },
@@ -351,7 +367,7 @@ export interface CityView {
   left: number;
   of: number;
   /** The shard in his fist (the shape the fight and the wayside fires use), its pool and its reach. */
-  shard: { shown: boolean; glow: number; of: number };
+  shard: { shown: boolean; glow: number; of: number; /** Where the shard runs down (run 7): how full it is (0 to 1), and `low` while it is too far down to uncover. */ fill?: number; low?: true };
   pool: number;
   reach: number;
   /** The tick of the one warning bell; the bell that repeats over the last stretch. */

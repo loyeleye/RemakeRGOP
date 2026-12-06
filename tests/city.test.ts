@@ -1,11 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Mover, Tile } from "../src/engine/board.js";
-import { CITY, CITY_MAP, CITY_PLACE, CITY_ROWS, RUN7, cityAt, cityBoard, cityChar, cityTile, cityXY, pathAt, pathLength, type CityRun, type XY } from "../src/engine/city.js";
+import { CITY, CITY_MAP, CITY_PLACE, CITY_ROWS, RUN7, SHARD_DIMS, cityAt, cityBoard, cityChar, cityTile, cityXY, pathAt, pathLength, type CityRun, type XY } from "../src/engine/city.js";
 import { shrineById } from "../src/engine/maps.js";
 import { ROOK_ID, Run7Room, pullEnd, replayRun7, walkField, type Run7Recording } from "../src/server/city.js";
 import { CITY_VIEW, cityBell, cityCam, cityDusk, cityZoom } from "../src/client/city-run.js";
 import { PART2 } from "../src/client/part2.js";
+import { RUN8 } from "../src/engine/city8.js";
+import { RUN9 } from "../src/engine/city9.js";
 
 const P = CITY_PLACE, P7 = P.run7;
 const board = () => shrineById(CITY.shrine).board;
@@ -262,6 +264,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(cityXY(w.pos)).toEqual([4, -9]);
     expect(g.away.has(w.id)).toBe(false);
     // Covered: no pull, and the dark has him unless a pool does.
+    expect(r.state.shard).toBe(true);
     link.message(JSON.stringify({ t: "fight", shard: true }));
     expect(r.state.shard).toBe(false);
     me.pos = me.prev = cityTile([5, -12]);
@@ -271,6 +274,45 @@ describe("Part 2, run 7, the Fixer's job", () => {
     expect(me.action.kind).not.toBe("staff");
     expect(r.cityView().shard.shown).toBe(false);
     expect(r.duskView().pools.some((p) => p.x === me.pos.x && p.y === me.pos.y)).toBe(false);
+  });
+
+  it("her light away from her: uncovered the shard runs down and its pool shrinks, run right down it covers itself and gives no pool, covered it fills, and it can't be shown until it has filled a little", () => {
+    const F = RUN7.shard.fill, said: { who: string; text: string; thought?: boolean; quiet?: boolean }[] = [];
+    const r = new Run7Room({ every: () => () => {} }, () => 3);
+    r.connect((m) => void (m.t === "say" && said.push(...m.lines))).message(JSON.stringify({ t: "hello" }));
+    const me = r.state.game.players[0]!, mine = () => r.duskView().pools.find((p) => p.x === me.pos.x && p.y === me.pos.y && p.r === r.cityView().pool);
+    expect(r.cityView().shard).toMatchObject({ shown: true, fill: 1 });
+    expect(r.cityView().pool).toBe(RUN7.shard.pool);
+    for (let i = 0; i < F.full / 2 + 1; i++) r.onTick();
+    // Half down: a smaller pool, and his one thought about it (unvoiced, the story thread's draft).
+    expect(r.cityView().shard.fill).toBeLessThan(0.5);
+    expect(r.cityView().pool).toBeLessThan(RUN7.shard.pool);
+    expect(r.cityView().pool).toBeGreaterThanOrEqual(RUN7.shard.pool * F.small);
+    expect(mine()).toBeTruthy();
+    expect(said.map((l) => [l.who, l.text, !!l.thought, !!l.quiet])).toEqual([[SHARD_DIMS.who, SHARD_DIMS.text, true, true]]);
+    for (let i = 0; i < F.full / 2 + 1; i++) r.onTick();
+    // Run right down: covered by itself, no pool of his own, and it won't show.
+    expect(r.state.shard).toBe(false);
+    expect(r.cityView().shard).toMatchObject({ shown: false, low: true });
+    expect(r.duskView().pools.some((p) => p.x === me.pos.x && p.y === me.pos.y)).toBe(false);
+    r.turnKey();
+    expect(r.state.shard).toBe(false);
+    // Covered it fills: showable at `least`, full after `back`.
+    let showable = -1;
+    for (let i = 1; i <= F.back + 1; i++) {
+      r.onTick();
+      if (showable < 0 && !r.cityView().shard.low) showable = i;
+    }
+    expect(showable).toBeGreaterThan(0);
+    expect(showable).toBeLessThanOrEqual(Math.ceil(F.least * F.back));
+    expect(r.cityView().shard.fill).toBe(1);
+    r.turnKey();
+    expect(r.state.shard).toBe(true);
+    // The thought comes once.
+    for (let i = 0; i < F.full; i++) r.onTick();
+    expect(said.length).toBe(1);
+    // Only run 7's dials have it: in runs 8 and 9 the shard does not run down.
+    expect("fill" in RUN8.shard || "fill" in RUN9.shard).toBe(false);
   });
 
   it("the stand-in bot gets the cart to the gate inside the glass, and the end plays: a crack, the crates in, shut, the picture held", () => {
@@ -536,7 +578,7 @@ describe("the wreck city on the page (client/city-run.ts)", () => {
     expect(mine.px !== mine.x || mine.py !== mine.y).toBe(true);
     const half = cityDusk(dusk, snap, 0.5), was = dusk.pools.findIndex((p) => p.x === mine.x && p.y === mine.y);
     expect(was).toBeGreaterThanOrEqual(0);
-    expect(half.pools[was]).toEqual({ x: (mine.px + mine.x) / 2, y: (mine.py + mine.y) / 2, r: RUN7.shard.pool });
+    expect(half.pools[was]).toEqual({ x: (mine.px + mine.x) / 2, y: (mine.py + mine.y) / 2, r: r.cityView().pool });
     expect(cityDusk(dusk, snap, 1).pools).toEqual(dusk.pools);
     // Every other pool is where the room put it.
     half.pools.forEach((p, i) => i !== was && expect(p).toEqual(dusk.pools[i]));
