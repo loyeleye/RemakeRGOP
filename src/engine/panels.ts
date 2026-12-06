@@ -82,20 +82,20 @@ export const PANELS = {
   /**
    * The Fixer's hub, the first night: Solenne turns from the street window and holds out her gloved hand for her light (Ladi, 5 Dec:
    * "The Solenne turning from the window to reach for her light back should have a comic strip or a still"). The cutscene thread's
-   * strip (production/story/part2/hub-night1/strip-v2, 5 Dec), not yet judged by Ladi: her from behind at the window; the turn; the open
+   * strip (production/story/part2/hub-night1/strip-v3, 5 Dec), locked by Ladi in the cutscene thread as that thread reports: her from behind at the window; the turn; the open
    * palm by his fist. It stays up through the Fixer's ask and goes as she answers.
    */
   "hub-hand": {
     fade: 0.35,
     always: true,
-    strip: { slot: "part2-hub-light-strip-v2", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [0] }, { at: 1.2, on: [1] }, { at: 2.4, on: [2] }], out: 40, outFade: 0.8, held: true },
+    strip: { slot: "part2-hub-light-strip-v3", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [0] }, { at: 1.2, on: [1] }, { at: 2.4, on: [2] }], out: 40, outFade: 0.8, held: true },
     panels: [],
   },
   /** The last night: the open palm alone (the same strip's third band), as she holds her hand out again. */
   "hub-hand-again": {
     fade: 0.35,
     always: true,
-    strip: { slot: "part2-hub-light-strip-v2", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [2] }], out: 40, outFade: 0.8, held: true },
+    strip: { slot: "part2-hub-light-strip-v3", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [2] }], out: 40, outFade: 0.8, held: true },
     panels: [],
   },
   /**
@@ -109,7 +109,7 @@ export const PANELS = {
     always: true,
     shaped: true,
     panels: [
-      { slot: "p2-home-1-v2", hold: 3, shape: [1, 1, 0.96], ph: "She is on her knees in the street, holding him." },
+      { slot: "p2-home-1-v3", hold: 3, shape: [1, 1, 0.96], ph: "She is on her knees in the street, holding him." },
       { slot: "p2-home-2-v2", hold: 2.5, shape: [1, 1, 0.96], ph: "Rook, watching the two of them." },
       { slot: "p2-home-2b-v1", hold: 1.2, cut: true, shape: [1, 1, 0.96], ph: "The same, a beat later: his eyes closed." },
       { slot: "p2-home-3-v3", hold: 2, shape: [824, 512, 0.44], ph: "His left fist, closed at the empty ring on his belt, light leaking between the fingers." },
