@@ -1539,3 +1539,9 @@ Atlanta". The voice profile now says so, and the style line opens "A young fathe
 voice tool how he should sound; it is not a story fact, and he stays a lamplighter [Bible]. Written into
 `voice-direction-rook-remake.md` so nobody later takes the profile for canon. I took "tradesman" and "working
 man" out of four directions (lines 2, 8, 18, 23) so the notes do not pull against the profile in the prompt.
+
+## 5 Dec 2026, 10:21 PM: Ladi's go for all 26 of Rook's Gemini lines [L]
+Ladi, in this thread, 10:21 PM: "Go ahead and make the 26 lines". Passed to the gameplay thread with the
+message attached (recorded 10:22 PM); the coordinator passed it too. They are made with the v3 profile, the "A
+young father" style line and the notes in `voice-direction-rook-remake.md` as they stand, with lines 2, 8,
+18 and 23 reworded. Ladi judges the takes by ear; a go to make them is not a lock on any take.
