@@ -1919,3 +1919,12 @@ line that "sounds written"; the crate reader also named it as a reason to trust 
 suspicion"). Both noticed he shows no concern for a man who fell and finds the fire the remarkable part,
 which is intended.
 
+## 6 Dec 2026, 2:43 PM: the crate line [A]
+Ladi, 2:42 PM, after the cold read: "Let's do the crate. I like the crate, actually." Sent to the build thread.
+Run 1's ending as it stands: "That's new rope. That's not ours." / B2 picture / "We watched something fall out
+of the cloud. I said a crate. Was I wrong?" [A] / "I fell." [A] / "That's quite a long way, isn't it?" [L] / "You
+lit that? On your own? Come and eat, friend."
+With it, one world fact is now implied on screen and agreed by use: things like crates fall out of the cloud
+and scavengers go looking for them [A by this line; nothing more is ruled about what falls or why].
+Takes outstanding: Outrider 2, Rook 1. Agreed is not locked; Ladi locks after playing.
+
