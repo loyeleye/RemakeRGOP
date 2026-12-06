@@ -1704,3 +1704,10 @@ Ladi: "Like you said, we don't want the crew themselves to name Solenne or anyth
 Solenne but if the player believes it is her then that's not an issue." The card is closed on "leave it open,
 as drafted" (12:31 AM). Still Ladi's to say: whether the teaser is in at all, and whether Outrider's second line
 (his terms) stays.
+
+## 6 Dec 2026, 12:31 AM: Outrider's second line is good [A]; I take the teaser as in [my reading]
+Ladi: "Outrider's second line is good". So "One fire. That's all I'd ask him. One fire like the last, and he
+has it back with my thanks." is [A]. Ladi has now placed the teaser, ruled on the glove, the misdirection and
+this line, so I am treating the teaser as in and said so to Ladi (12:32 AM). The bible's Hush and Outrider entries
+carry the exception, marked as my reading. Passed to the build and cutscene threads to plan, with the "How
+much?" strip [D]; no still or take without Ladi's go.
