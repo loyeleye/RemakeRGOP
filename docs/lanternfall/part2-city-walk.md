@@ -9,6 +9,10 @@ playing. The porter's lines (Ladi asked for them at 8:06 PM) are in their own se
   the city to see people like Fen and the city folk?"
 - 7:54 PM, to the shape below: "The shape works".
 - 8:06 PM (build thread): "We could add the porter to the street. Does the story thread have any lines for him?"
+- 11:01 PM (build thread), after playing night 2: "Seeing both Fen and his mother disappear after that short
+  dialogue on Night 2 looks kind of weird. Especially since Fen's mother didn't talk for it. Maybe keep Fen and
+  his mother out that night and give them some basic dialogue after the initial one." So on the second visit
+  they stay in the doorway, and each has follow-up lines: see "Follow-ups on the second visit" below [D].
 - 8:06 PM (build thread), on the lines in the two tables below: "The rest of the draft lines look good to me."
   That covers the lines Ladi was shown: Fen's, Rook's answer, Rook's question and Zohra's "...", the mother's
   line and Rook's thought. Fen's mother's voice sheet and the things not built yet (shutters, stall, the view)
@@ -35,7 +39,7 @@ No stills (Ladi: "too many stills in sequence"), so no beat here depends on a gl
 |---|---|---|---|---|---|
 | 1 | The whole row, as he steps out | city folk at their doors and windows | The shutters close one after another ahead of him. People at doors go in. A child on a step is called inside. | none | sound and movement |
 | 2 | Zohra's stall (he has not met her yet) | Zohra at her bench, her hooded niece behind | Rows of small dark lanterns and tin hoods, none lit. She is filing a hinge. | Rook: "My daughter's nine. Has a girl come down these last few nights?" Then Zohra: "..." and she goes on filing. The niece: nothing. | aloud; his line is the one he already has for the Fixer [A], word for word |
-| 3 | Fen's mother's door | Fen in the doorway, hood up; his mother behind him | The only open door on the street, with lamplight in it. | Fen: "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood." Rook: "Cold water, Fen. Hot sets it." | aloud. Plays once. Afterwards the door is shut with light under it. |
+| 3 | Fen's mother's door | Fen in the doorway, hood up; his mother behind him | The only open door on the street, with lamplight in it. | Fen: "I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood." Rook: "Cold water, Fen. Hot sets it." | aloud. The exchange plays once. CHANGED 5 Dec, 11:01 PM [L]: they do not go in afterwards; both stay in the doorway and can be tapped for the follow-ups below. (Was: the door shuts with light under it.) |
 | 4 | The street's end | nobody | The order's wall and the lift's lit column, far off over the roofs. | none | no thought |
 
 ## Third hub visit (after run 8 and Zohra's lantern; the shard shut in the lantern on his hip)
@@ -45,6 +49,37 @@ No stills (Ladi: "too many stills in sequence"), so no beat here depends on a gl
 | 2 | Zohra's stall | nobody (she and the niece are in the hub) | Shut for the night, a hood over every lantern. | none | |
 | 3 | Fen's mother's door | his mother, alone in the doorway | The door open again. Fen is not there. | Mother: "He asked if you'd come by. I told him to sleep." Rook: nothing. | aloud. Plays once. |
 | 4 | The street's end | nobody | The same view. | none | no thought |
+
+## Follow-ups on the second visit [D] (asked for by Ladi, 11:01 PM; written 11:06 PM; Ladi has seen none)
+The build: talk on the street now starts when the player taps a person, lines go one at a time, each person
+holds a short list, taps walk down it and the last line repeats. Rook answers none of these.
+- Fen, 1: "Cold. Not hot. I'll do it again cold, then, that's three times."
+- Fen, 2: "You've still got the cut, Mister. It's stopped, though."
+- Fen, repeats: "I'll do it cold, Mister."
+- His mother, 1: "That cut on your head needs washing."
+- His mother, repeats: "A minute, Fen. Then in."
+Her third-visit line stands as it is: "He asked if you'd come by. I told him to sleep." It reads the same
+whether or not the player stood with them the night before.
+What they are for: Fen takes Rook's "Cold water" exactly and acts on it [his sheet, L: "Takes someone's words
+exactly and acts on them"]. His mother, who has thanked once and will not again, says the practical thing
+where the feeling is, as with "Go inside and wash." [her L line], this time to Rook. Her second line is to
+Fen, which lets her stay careful with the stranger.
+Known overlap, left in on purpose and Ladi's to cut: Fen's second line and her first both name the cut. A boy
+notices, his mother deals with it. If it reads as the same thing twice, drop Fen's second line.
+The line steps (5 Dec, 11:04 to 11:11 PM; `workflow/street-followups-blind.md` and `-blind-2.md`; one bible
+check, two blind reads, then stop):
+- Thrown out, round 1: everything about a step ("I'm not allowed past the step...", "Not past the step, Fen.").
+  The bible check: it makes a boy of 13 who picked the wreck field sound like a small child, it hints that
+  she is hiding him (too near the hood), this door has no step, and the porter's son already has the step.
+  Also out: "I'd ask you in. I don't have people in after dark." (she explains herself, and it gives the street
+  a reason nobody is meant to say); "There's bread... I'll bring it out to you." (a promise the map never
+  keeps); "He's talking again. That's how I know he's all right." (states the feeling; invents that he went
+  silent at home); "She might mind a bit." (a joke on purpose, which Fen never makes [L]); "Mind how you go."
+  and "wants washing" (British turns; her lines are plain English and the porter has that sound).
+- Thrown out, round 2, my own favourite: Fen's "Nobody's shut our door, Mister. She said leave it." The
+  reader: "the best idea in the set and the most writerly"; it explains the picture. Also "He's home now."
+  (sentimental, a mantra by the third tap) and "Night, Mister." (a goodbye that repeats reads as a bug).
+- The repeating lines were picked for how they sound on the third tap: a thing that stays true, not an event.
 
 ## Who is where, and figures
 - RULED 5 Dec, about 8:20 PM (project chat, as the build thread reported it to me at 8:25 PM; I have not

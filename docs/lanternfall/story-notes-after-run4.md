@@ -1587,3 +1587,18 @@ in a part that is already long; the beat is a gesture, and a gesture a scene tur
 (taste 29); the existing map shot keeps the two stills apart (taste 21). No new lines.
 Holes I named: the order's sleeves must match Part 3; if the stills feel passive in play, let the player walk
 Rook into the shut gate once on run 7's map. Renders need Ladi's own go.
+
+## 5 Dec 2026, 11:01 PM: Fen and his mother stay out on night 2, with follow-up lines [L change; lines D]
+Ladi (build thread, 11:01 PM, after playing): "Seeing both Fen and his mother disappear after that short
+dialogue on Night 2 looks kind of weird. Especially since Fen's mother didn't talk for it. Maybe keep Fen and
+his mother out that night and give them some basic dialogue after the initial one."
+Drafted 11:06 PM, all [D], in `part2-city-walk.md`: Fen: "Cold. Not hot. I'll do it again cold, then, that's three
+times." / "You've still got the cut, Mister. It's stopped, though." / repeats "I'll do it cold, Mister." His
+mother: "That cut on your head needs washing." / repeats "A minute, Fen. Then in." Her night 3 line stands.
+Lessons:
+1. My design fault, caught by Ladi in play: I had two people walk off after one bubble, and one of them had
+   not spoken. A person who stands in a scene and says nothing, then leaves, reads as a glitch on a map.
+2. A line that repeats on every tap must be a state, not an event: a goodbye, a joke or a time limit gets
+   worse each time.
+3. Fen is 13. Half my first candidates (the step rule) wrote him as about eight.
+4. My favourite lost again ("Nobody's shut our door, Mister. She said leave it."): it explained the picture.
