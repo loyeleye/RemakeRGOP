@@ -47,7 +47,10 @@ No name, no face, no mark, no caption.
 - It does not tell them who, or why, or that the order is behind it [Ladi, 12:15 AM]. The tie comes in Arc 2,
   when the order hands Rook the lantern.
 
-## THE MAIN RISK: the player may think it is Solenne
+## A RISK, mostly answered: the player may think it is Solenne
+Ladi, 6 Dec, 12:27 AM: "Solenne's glove is brown so that's not too much of an issue". Agreed: a long bone-pale
+glove against her brown one reads at a glance in a still. The guard that stays is the one below about no crew
+line naming her. The rest of this section is kept as the record of what the blind read found.
 The blind reader's first guess was Solenne, even with a pale glove described: the crew fear her, she has just
 said "How much?", and she pulls light. If players believe she went back and finished the crew, that is not the
 woman Ladi has ruled ("never petty"; "You *like* to dislike her"). What I did about it, and what is left:
