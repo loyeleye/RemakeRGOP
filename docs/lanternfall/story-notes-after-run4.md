@@ -1271,3 +1271,19 @@ My answer, 4:08 PM [mine, not ruled]:
   a dressing (her sheet has it duller), gloves darker on the sheet.
 - Fallback already drawn: v5 is "hands down", the stillest.
 My pick: v4 with the hand lowered, no stated reason, wrap dulled. Ladi's choice.
+
+## 5 Dec 2026, 5:32 PM: which of the Fixer's lines need feeling [Ladi's ask; my list, D, not ruled]
+Ladi (Part 2 thread): "For the fixer's dialogue, some of the lines need to have emotion. Can you confer with
+the story thread to figure out which ones should be remade with Gemini and run that list by me?" All 34 of his
+voiced lines are flat Sogni takes. The Part 2 thread proposed ten.
+My answer, 5:37 PM, in `voice-direction-fixer.md` (new; same file in `/mnt/project-files/story/`): remake
+eleven. Nine of the ten proposed, plus his first line "Ah, so you made it out." and "Ah, I must thank you for
+your help on this job." (it runs into the next line). Feelings changed on three: the nightshade line is
+concern for Rook, not "quiet dread"; the crew line is told evenly, not "uneasy"; the wall line is plain and
+careful, not a "low warning". One line at full strength only ("I'm sorry, I wish I had more for you.").
+Left flat on purpose: "If it ever sends for a man..." (dry tips into sly, which his sheet forbids), and the
+two allowed tells, his use of Rook's name and the skiff answer, which only work with no weight on them.
+Used today's lessons: no "low/slow/quiet" in the notes; a strength for each line so they are not one note;
+warned about two voice tools side by side in the arrival bubbles.
+Also noted: the hand-out line now opens "Solenne, it's yours, of course - but ..." (the Part 2 thread reports
+it as Ladi's change today; updated in `part2-city-hub-beats.md`, Ladi's own words not seen by me).
