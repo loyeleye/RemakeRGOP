@@ -193,6 +193,11 @@ wins, then the story bible, and this file gets fixed.
 - Tall, upright Filipina woman, warm brown skin, long straight sun-turned red-orange hair. Long black hooded cloak
   with a dark metal clasp, olive tunic with a pale gold edge, crossed leather straps, dark gloves. She gloves her
   light; taking a glove off means she is about to use it.
+  Arms, from her sheet pictures (lf-solenne-hooded, lf-solenne-body) [Cast]: olive sleeve, a pale cloth wrap from
+  elbow to wrist, the dark glove over it. No skin shows below her neck. The wrap is binding, part of her kit,
+  never a dressing on a wound (she never shows a limit [L]; bandages are Hesta's mark). In prompts call it a
+  wrap, not a bandage. [D: my read of the sheet, 5 Dec; Ladi asked "the skin is showing on her arm. Is that
+  allowed?" and has not ruled.]
 - Eyes: amber [L, 5 Dec 11:22 AM: "Amber", asked whether amber as on her sheet or red as said on 28 Nov]. Settled.
 - Sitting: NOT a rule. Ladi, 1 Dec 11:57 AM, about run 6: "She's always standing. We don't have sitting model
   sprites. I guess we could create them but it wouldn't show up as a model much." That was a fact about the

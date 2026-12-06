@@ -1240,3 +1240,15 @@ while holding on to him, and lets go on "Move. I'm not saying it again."; (2) on
 still; (3) the glove last, because her sheet says "taking a glove off means she is about to use it" and a
 still of her handling a glove can be read as it coming off, and because "wiping her hands of it" adds a sneer
 (she is never petty [L]). If the glove is used, it must plainly be going on. Ladi's choice.
+
+## 5 Dec 2026, 4:01 PM: Yard 33, her reach and the skin on her arm [Ladi's note and question; my answer]
+Ladi (cutscene thread): "Can you have Solenne not reach across her body to grab Rook? It reads as weaker. Also
+the skin is showing on her arm. Is that allowed? Question for the story thread."
+Checked: her sheet pictures (lf-solenne-hooded.png, lf-solenne-body.png in the personas' refs) show sleeve,
+a pale cloth wrap from elbow to wrist, and the glove, with no skin below the neck. The bible has "She gloves
+her light; taking a glove off means she is about to use it". No words of Ladi's about skin on her arm found
+in the bible or in `/mnt/project-files/story/`.
+My answer to the cutscene thread, 4:03 PM [mine, not ruled]: no bare skin (not on her sheet, and bare skin on
+her is the signal being saved for her light); the wrap is right but is binding, not a wound dressing, so call
+it a wrap in prompts (an injury would show a limit; bandages are Hesta's mark); same check for Yard 32 and
+the camp 1 fist panel; reaching with the near arm agreed. Added to her sheet in the bible as [D].
