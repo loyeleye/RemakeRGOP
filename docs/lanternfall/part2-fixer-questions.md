@@ -183,6 +183,10 @@ The list then holds whatever is still unasked.
 Last row, Rook: "Is there more work?"
 - Fixer: "There is, across the water tomorrow night, if you want it."
 - Rook: "I'll take it."
+- Fixer [D, 5 Dec 7:25 PM, not seen by Ladi; added because Ladi could not tell run 9's objective]: "It's my
+  warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell
+  who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through
+  the alleys round it, and one of those alleys is flooded, I'm afraid."
 
 ## For Ladi
 1. These are drafts of your character. Edit any of them, or write him yourself; I have kept your sentences
