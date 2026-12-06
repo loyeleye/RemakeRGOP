@@ -1366,3 +1366,9 @@ call; my view is keep the mechanic). Design suggestion: light wound on itself, n
 map size the low seat and stillness carry the difference, not the detail.
 LESSONS: (1) check a new mechanic against the "Hides" lines of every character it touches, not only the
 "never" lists; (2) my first thought again stated a rule and a self-judgement; his thoughts notice things.
+
+## 5 Dec 2026, 6:43 PM: Fen can move heavy lights [L]
+Ladi (gameplay thread), answering the question I flagged: "Yes Fen can carry a heavy light. Fen has enough
+light in him to do simple pulls of Heavy Light". In the bible under heavy lights and on Fen's sheet. Still his
+rules: hood up means hidden; no flare unless it drives the story [L]; silent in runs 5 and 6. My [D] line that
+he cannot pull with a staff until Rook shows him gives way where they differ. How his pull looks is not ruled.

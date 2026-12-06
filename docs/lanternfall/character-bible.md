@@ -309,6 +309,9 @@ hanging made a cold reader take her for a plant.
 - Home with his family in the city; his part in Arc 1 is done.
 - Power: fire, for puzzles not scoring [L]; small flames, lamps. Forbids: no flare unless it drives the story [L];
   he cannot pull over water; he cannot pull with a staff until Rook shows him (optional, camp 2) [D].
+  He can move heavy lights [L, 5 Dec 6:43 PM: "Yes Fen can carry a heavy light. Fen has enough light in him to
+  do simple pulls of Heavy Light"]. That is by his own light, with his hood up and no flare; how it looks is
+  not ruled. It overrides the [D] staff line above wherever the two differ.
 - Later: Arc 2 his district is drained; he stands up under his real name, "I know. I saw you." Arc 4 holds off
   nightshades with Lumi. Credits: grown, no scars.
 
@@ -537,8 +540,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   Ordinary lights pull with the shard covered [L: "We don't need to make the shard required to pull"].
   My drafts: people call them "heavy lights"; they sit on the ground and do not bob; light wound on itself, not
   faceted like the shard, no dark core; a covered pull makes one lean toward his fist and settle. Why they need
-  a strong light is shown and never explained. NOT ruled, do not build on: whether they are light that sank
-  from the islands; whether Fen's glow could move one.
+  a strong light is shown and never explained. Fen can move them [L, 5 Dec 6:43 PM: "Yes Fen can carry a heavy
+  light. Fen has enough light in him to do simple pulls of Heavy Light"]. NOT ruled, do not build on: whether
+  they are light that sank from the islands.
 - **The shard away from her [L idea, 5 Dec 6:01 PM, asked of me; conditions mine].** From the first hub night
   the shard dims while it is uncovered and brightens again covered, "because Solenne is away from it". It never
   dims while she is on the map. On screen only "dims" and "brightens": never "runs down", "running out", "fills"
