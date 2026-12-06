@@ -550,7 +550,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "The lamp hand|He doesn't even look at them. Did you see that?": 1.85,
   "The lamp hand|Is it meant to roar like that? Is that good?": 3,
   "Solenne|Keep that covered until you are behind it.": 1.8,
-  "Solenne|Run with that and I'll know where you are.": 1.92,
+  "Solenne|Run with that and I'll know where you are.": 2.52,
   "Solenne|You walk with us, you light the fires.": 2.59,
   "Solenne|It cannot see you. Go round it and strike its back.": 3.31,
   "Solenne|Tear the light out of it while the wound holds.": 2.71,
