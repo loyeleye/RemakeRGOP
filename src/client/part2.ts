@@ -99,6 +99,8 @@ export const PART2: Piece[] = [
   // Section 7 of the story thread's docs/lanternfall/part2-after-run4-beats.md (1 Dec); the end of Part 2.
   // The last night at the hub: the hook, played on the board (it was a text card).
   { id: "h4", name: "The hub: the last night", kind: "walk", hub: 4 },
+  // The teaser after "How much?" and the black (Ladi, 6 Dec: "The teaser is in, let's start building it"): the crew's camp, the lamps going out. Before the end card, which closes the chain.
+  { id: "teaser", name: "After the end: the camp", kind: "walk", teaser: true },
   { id: "end", name: "End of Part 2", kind: "card", card: { heading: "End of Part 2", summary: "\"How much?\" Part 2 ends on her answer to his test.", ruled: DRAFT, end: true } },
   // Past the end, so the chain never reaches them: the second night and the ask as picture cards, as they were before the camp board staged them (night2 above).
   // The second night (the shot list's 7 to 11): yard 7 to 11, locked by Ladi on 29 Nov. Lines are draft.

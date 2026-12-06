@@ -35,6 +35,8 @@ export interface Piece {
   border?: true | "walk";
   /** Part 2's wreck city, runs 7 to 9 (server/city.ts). */
   city?: 7 | 8 | 9;
+  /** Part 2's teaser after the end, on the crew's camp (engine/teaser.ts). */
+  teaser?: true;
   /** With `city: 8`: the lantern scene on run 8's street (engine/city8.ts LANTERN), not the run. */
   lantern?: true;
   /** Part 2's first flashback, its trial (server/trial.ts). */

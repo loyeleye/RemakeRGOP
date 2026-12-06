@@ -654,3 +654,7 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #panels.strip .strip-band img { position: absolute; height: auto; max-width: none; }
 #panels.strip .strip-band .cap { left: auto; right: 3%; bottom: 8%; transform: none; font-size: clamp(14px, 2.4vh, 20px); }
 #panels .cap img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+
+/* Part 2's teaser after the end: the last lamp, the fire, black. */
+#board, #overlay { transition: opacity 0.9s ease-in; }
+body.teaser-black #board, body.teaser-black #overlay, body.teaser-black .hud { opacity: 0; }

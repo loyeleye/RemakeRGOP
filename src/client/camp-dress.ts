@@ -239,6 +239,11 @@ export class CampFx {
         const want = l.fire ? (o.day.dusk === undefined ? DAY_LOOK.fireByDay : 1) : o.day.lit.includes(i) ? 1 : 0;
         l.k = first ? want : l.k + Math.sign(want - l.k) * Math.min(Math.abs(want - l.k), dt / DAY_LOOK.rise);
       }
+      // The teaser after the end: a lamp is put out and is dark in a moment; the fire dies a little slower.
+      if (o.c.teaser) {
+        const want = l.fire ? (o.c.teaser.fire ? 0 : 1) : o.c.teaser.out.includes(i) ? 0 : 1;
+        l.k = first ? want : l.k + Math.sign(want - l.k) * Math.min(Math.abs(want - l.k), dt / (l.fire ? 0.6 : 0.18));
+      }
       l.light.intensity = l.base * f * l.k;
       l.light.visible = l.k > 0.001;
       (l.halo.material as THREE.SpriteMaterial).opacity = l.haloK * l.k;

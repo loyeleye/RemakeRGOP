@@ -384,7 +384,9 @@ export interface StoryView {
      * The day passing into dusk (server/day.ts): by day until `dusk`, the tick the light began to drop; `lit` are the
      * camp's lamps lit so far (their places in CAMP_LIGHTS), `by` who lights them, and `spark` the newest one lit.
      */
-    day?: { dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } } };
+    day?: { dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } };
+    /** Part 2's teaser after the end (server/teaser.ts): which of the camp's lights are out (CAMP_LIGHTS' places), whether the fire is, and whether the picture has gone black. */
+    teaser?: { out: number[]; fire?: true; black?: true } };
   pond?: { lantern: { x: number; y: number }; leaving?: boolean; walk?: number; light?: "afternoon" | "morning" | "sunset" | "night" | "dusk"; looks?: { id: number; x: number; y: number }[]; kitchen?: number;
     /** Part 1's chain: the walk's last tap was made, and the page goes on. */
     done?: boolean;
