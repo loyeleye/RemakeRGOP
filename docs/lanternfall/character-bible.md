@@ -81,6 +81,8 @@ wins, then the story bible, and this file gets fixed.
   of character for him and he doesn't know these people and as far as he knows, they literally just saved him
   from wasting away in the darkness alone." His suspicion shows in his thoughts, not in his manners [D, my
   reading of that].
+  He lights their brazier as a trade for the road to the lift [A, Ladi's card, 6 Dec 8:51 PM: "A trade for
+  the road to the lift"]: one fire for an escort to the big town.
   He does not say "the lift" by day unless someone has said it to him first [L, 6 Dec 8:00 PM]: "Rook asking
   about the lift on day 1 when it's not 100% that anyone has talked about a lift to him yet is wrong."
 

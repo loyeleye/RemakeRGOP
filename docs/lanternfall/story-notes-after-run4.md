@@ -2046,3 +2046,15 @@ takes held.
 Lesson: a scene the player walks through is one piece. Patching taps one at a time, each to answer the last
 note, produced lines that each passed and a whole that fails. Start from what the character decides and what
 the player must believe to decide it with him.
+
+## 6 Dec 2026, 8:51 PM: why Rook lights the brazier [A, card]; the deep dive so far
+Ladi, 8:12 PM [L]: "If we can do a deep dive of the crew interactions between end of run 1 until end of run 4,
+we should be able to tease out careful dialogue and scenes that generate the right emotion and engagement
+from our audience". Ladi chose "A trade for the road to the lift" on my card (8:51 PM): one fire for an escort
+to the big town. Pages: `part2-crew-end-to-end.md` (as built, eleven findings), `part2-crew-sheets-draft.md`
+(the five, the lore order), `part2-crew-beats.md` (scene by scene, one cold read, round 1 changes).
+Still Ladi's to rule: the mistake sentence (he checks the people and never checks the fire); "the crew never
+lie to him"; whether he says "my daughter" at their fire; whether we learn who any of them lost.
+Lesson from the cold read: a clue needs an innocent job on screen or the reader takes it at face value (the
+hooks read as weapons at once because I never showed them hauling anything). And warnings stacked just before
+a choice make the choice look foolish; put a feeling between the warning and the yes.
