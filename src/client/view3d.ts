@@ -3944,7 +3944,7 @@ export class World {
     const r = st.run2;
     if (!r && this.run2Fx) (this.run2Fx.dispose(), (this.run2Fx = null));
     if (!r?.scene?.end && this.run2SceneFx) (this.run2SceneFx.dispose(), (this.run2SceneFx = null));
-    const c = st.camp ?? (r && { taps: [], shades: [] });
+    const c = st.camp ?? (r && { taps: [], shades: (r.shades ?? []).map((q) => ({ ...q, near: false })) });
     if (!c) {
       if (this.campFx) {
         this.campFx.dispose();
@@ -3976,7 +3976,7 @@ export class World {
     const b = st.shrine.board, half = { w: b.width / 2, h: b.height / 2 };
     const by = st.camp?.day ? this.players.get(st.camp.day.by)?.root.position : undefined;
     this.stepCampGate(!!c.gateWide);
-    this.campFx.step({ c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h }, ...(st.camp?.day ? { day: st.camp.day, ...(by ? { by } : {}) } : {}) });
+    this.campFx.step({ ...(r ? { turn: RUN2.shades.turn } : {}), ...(r?.shadesGo !== undefined && st.snap.tick >= r.shadesGo ? { leave: RUN2.shades.fadeSec } : {}), c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h }, ...(st.camp?.day ? { day: st.camp.day, ...(by ? { by } : {}) } : {}) });
     if (r && this.run2Yard) {
       if (!this.run2Fx) {
         this.run2Fx = new Run2Fx(glowSprite, this.run2Yard);

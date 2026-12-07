@@ -4305,7 +4305,8 @@ function castOf(): Map<number, string> | undefined {
   // The walk: his hood snags and comes off in run 2's ending, and stays down through the fight (runs 3 and 4).
   if (RUN2.end.yard.gate.on === 1) {
     const end = room.story.run2?.scene?.end;
-    if (end || room.story.fight) for (const [id, n] of m) if (n === "fen") m.set(id, hoodCast(end ? fenHoodFigure(end) : "fen-hood-down"));
+    // Through the walk in and the run he stands by the wagons with his hood up (RUN2.boy).
+    if (end || room.story.fight || room.story.run2) for (const [id, n] of m) if (n === "fen") m.set(id, hoodCast(end ? fenHoodFigure(end) : room.story.run2 ? "fen-snag" : "fen-hood-down"));
   }
   // The arrival at the city: the Fixer and Fen's mother, once their figures are in.
   if (room.story.street) for (const p of room.players) if (p.name === "The porter" || p.name === "The porter's son" || p.name === "Zohra") m.set(p.id, cityCast(p.name === "Zohra" ? "zohra" : p.name === "The porter" ? "porter" : "porterson"));

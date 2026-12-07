@@ -16,7 +16,8 @@ import { RUN2 } from "../engine/run2.js";
 import type { CampLine } from "../engine/camp.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { cleanAction } from "./granny.js";
-import { YardEnding, YardWalkIn } from "./run2-scene.js";
+import { YARD_BOY, YardEnding, YardWalkIn } from "./run2-scene.js";
+import { run3Starts } from "../engine/run2-scene.js";
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1;
@@ -54,6 +55,8 @@ export class Run2Room {
   /** A still up over the paused map (engine/panels.ts): the room waits for the page, or `panelTicks` at most. */
   private panels: { id: PanelsId; n: number; ticks: number } | null = null;
   private panelsN = 0;
+  /** The tick the nightshades past the walls leave (RUN2.shades), or -1. */
+  private shadesGo = -1;
 
   /** Played as part of Part 2's chain: the end hands on to the page. */
   chain = false;
@@ -110,6 +113,7 @@ export class Run2Room {
     const shrine = shrineById(RUN2.shrine);
     const roster = [{ id: ROOK_ID, guild: 0 as Guild, name: "Rook" }, ...RUN2.people.map((p) => ({ id: ID[p.key]!, guild: 0 as Guild, name: p.name }))];
     this.inn = this.yard = this.panels = null;
+    this.shadesGo = -1;
     if (RUN2.walkIn && !walked) {
       this.game = new Game(shrine, roster, this.seed(), [0, 0], 1e9);
       this.filled = this.fizzed = this.rookBanks = 0;
@@ -264,6 +268,8 @@ export class Run2Room {
         for (const l of this.yard?.said.splice(0) ?? []) {
           if (l.who === "Rook") this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.thought ? { thought: true as const, ...(voiced("Rook", l.text) ? { aloud: true as const } : {}) } : voiced("Rook", l.text) ? {} : { quiet: true }), ...(l.ruled ? {} : { draft: true as const }) });
           else this.say({ who: l.who, text: l.text });
+          // The shapes past the walls leave on his hooks line (RUN2.shades).
+          if (l.who === "Outrider" && l.text === E.yard.lines.lure[2]?.text && this.shadesGo < 0) this.shadesGo = g.tick + Math.max(0, Math.round((RUN2.shades.leaveSec * 1000) / this.beatMs));
         }
         if (this.yard?.panel) (this.panels = { id: this.yard.panel, n: ++this.panelsN, ticks: 0 }), (this.yard.panel = null);
         if (this.yard?.done) (e.done = true), this.endClock();
@@ -331,6 +337,8 @@ export class Run2Room {
     const snap = this.game.snapshot();
     // Solenne and the boy are the ending's own walkers, on the board only once they come in.
     if (this.yard) snap.players.push(...this.yard.figures(snap.players[0]!));
+    // Until then the boy stands by the wagons, where the ending has him (RUN2.boy).
+    else if (this.boyOn()) snap.players.push({ ...snap.players[0]!, id: YARD_BOY.id, name: YARD_BOY.name, ...this.boyAt(), px: this.boyAt().x, py: this.boyAt().y, run: false, beam: null, slipped: false, slid: false, walkTo: null });
     this.send?.({ t: "tick", snap, tickMs: this.beatMs });
   }
 
@@ -339,11 +347,22 @@ export class Run2Room {
     this.stop = null;
   }
 
+  /** The boy by the wagons before the ending takes him over: only where the ending starts him there too (the entrance prototypes). */
+  private boyOn() {
+    return !!RUN2.boy && !!RUN2.end.yard.gate.on && !RUN2.end.cage && !!RUN2.end.scene;
+  }
+  private boyAt() {
+    const c = this.game.board.center, at = run3Starts().boy;
+    return { x: c.x + at[0], y: c.y + at[1] };
+  }
+
   /** Outrider watches Rook from the rim; the cook stands by the cart. */
   private looks() {
     if (this.yard) return this.yard.looks();
     const rook = this.player(ROOK_ID).pos, cart = this.tile([-3, 8]);
     const out = [{ id: ID.outrider!, x: rook.x, y: rook.y }];
+    // The boy faces the brazier.
+    if (this.boyOn()) out.push({ id: YARD_BOY.id, x: this.game.board.center.x, y: this.game.board.center.y });
     if (!this.end?.lit) out.push({ id: ID.cook!, x: cart.x, y: cart.y });
     return out;
   }
@@ -357,6 +376,8 @@ export class Run2Room {
       warm: RUN2.warm,
       ...(this.fizz ? { fizz: this.fizz } : {}),
       looks: this.looks(),
+      shades: RUN2.shades.spots.map(([x, y]) => ({ x: this.game.board.center.x + x, y: this.game.board.center.y + y })),
+      ...(this.shadesGo >= 0 ? { shadesGo: this.shadesGo } : {}),
       ...(e ? { end: { at: e.at, ...(e.lines !== undefined ? { lines: e.lines } : {}), ...(e.lit !== undefined ? { lit: e.lit } : {}), ...(e.held !== undefined ? { held: e.held } : {}), ...(e.done ? { done: true as const } : {}) } } : {}),
       ...(this.inn ? { scene: { in: this.inn.view() } } : e && RUN2.end.scene && !RUN2.end.cage ? { scene: { end: this.yard?.view() ?? { tick: this.game.tick, beat: "cheer" as const, eye: { x: this.game.board.center.x, y: this.game.board.center.y, span: 0 } } } } : {}),
     };
@@ -373,7 +394,7 @@ export class Run2Room {
       host: ROOK_ID,
       shrine: RUN2.shrine,
       teams: 2,
-      players: [...this.game.players, ...(this.yard?.names() ?? [])].map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
+      players: [...this.game.players, ...(this.yard ? this.yard.names() : this.boyOn() ? [YARD_BOY] : [])].map((p) => ({ id: p.id, name: p.name, guild: 0 as Guild, flame: "amber" as const, connected: true, bot: p.id !== ROOK_ID })),
       countdown: 0,
       lastScores: null,
       roundTicks: this.game.roundTicks,
@@ -383,6 +404,6 @@ export class Run2Room {
 
   /** For tests. */
   get state() {
-    return { game: this.game, filled: this.filled, fizzed: this.fizzed, rookBanks: this.rookBanks, end: this.end, ids: ID, crew: this.crew, inn: this.inn, yard: this.yard, panels: this.panels };
+    return { game: this.game, filled: this.filled, fizzed: this.fizzed, rookBanks: this.rookBanks, end: this.end, ids: ID, crew: this.crew, inn: this.inn, yard: this.yard, panels: this.panels, shadesGo: this.shadesGo };
   }
 }

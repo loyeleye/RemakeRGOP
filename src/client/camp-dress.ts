@@ -23,7 +23,7 @@ type Camp = NonNullable<StoryView["camp"]>;
 export const CAMP_LOOK = {
   lamp: { power: 7, reach: 7.5 },
   fire: { power: 16, reach: 9, flicker: 0.3 },
-  shade: { height: 2.3, every: [4, 6] as const, along: 0.9, offCam: 5, sway: 0.15 },
+  shade: { height: 2.3, every: [4, 6] as const, along: 0.9, offCam: 5, sway: 0.15, /** Leaving, they draw back this many tiles. */ back: 2.5 },
 };
 
 /**
@@ -159,6 +159,8 @@ export class CampFx {
   private flash: THREE.Sprite | null = null;
   private lastSpark = -1;
   private shades: { root: THREE.Object3D; mixer: THREE.AnimationMixer | null; act: THREE.AnimationAction | null; home: THREE.Vector3; face: number; next: number; off: number; fallback: THREE.Mesh | null }[] = [];
+  /** How much of the nightshades is left as they leave (1: all there). */
+  private shadeK = 1;
   private last = 0;
   private disposed = false;
 
@@ -181,13 +183,15 @@ export class CampFx {
   private glow: (color: string, size: number, opacity?: number) => THREE.Sprite;
 
   /** The nightshades, placed as the view gives their spots (board tiles; `half` turns them into world units): all at once in the camp walk, one by one as the day goes to dusk. */
-  private placeShades(c: Camp, half: { w: number; h: number }) {
+  private placeShades(c: Camp, half: { w: number; h: number }, turn?: number) {
     const S = CAMP_LOOK.shade;
     for (const [i, s] of c.shades.entries()) {
       if (i < this.shades.length) continue;
       const at = new THREE.Vector3(s.x + 0.5 - half.w, 0, s.y + 0.5 - half.h);
       // Facing the light: toward the board's middle.
-      const face = Math.atan2(-at.x, -at.z);
+      let face = Math.atan2(-at.x, -at.z);
+      // Run 2: a flat cut-out is never more than `turn` off facing the eye (south) or straight away from it.
+      if (turn !== undefined) face = Math.abs(face) <= Math.PI / 2 ? Math.max(-turn, Math.min(turn, face)) : Math.sign(face) * Math.max(Math.PI - turn, Math.abs(face));
       // Until the model is in, a soft dark slab stands in.
       const slab = new THREE.Mesh(new THREE.PlaneGeometry(0.9, S.height), new THREE.MeshBasicMaterial({ color: "#05040a", transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
       slab.position.y = S.height / 2;
@@ -228,10 +232,10 @@ export class CampFx {
     }
   }
 
-  step(o: { c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number }; day?: NonNullable<Camp["day"]>; by?: THREE.Vector3 }) {
+  step(o: { /** Run 2: how far a nightshade may be turned from the eye (RUN2.shades.turn). */ turn?: number; /** The nightshades draw back from the light and are gone, over this many seconds (run 2). */ leave?: number; c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number }; day?: NonNullable<Camp["day"]>; by?: THREE.Vector3 }) {
     const L = CAMP_LOOK, dt = Math.min(0.1, Math.max(0, o.time - this.last)), first = this.last === 0;
     this.last = o.time;
-    if (o.c.shades.length > this.shades.length) this.placeShades(o.c, o.half);
+    if (o.c.shades.length > this.shades.length) this.placeShades(o.c, o.half, o.turn);
     // The cooking fire flickers; the lamps hold steady with a faint breath.
     for (const [i, l] of this.lamps.entries()) {
       const f = l.fire ? 1 + L.fire.flicker * (Math.sin(o.time * 13.1) * 0.5 + Math.sin(o.time * 7.3 + 1) * 0.3 + Math.sin(o.time * 23.7) * 0.2) : 1 + 0.03 * Math.sin(o.time * 1.7 + i);
@@ -253,8 +257,25 @@ export class CampFx {
     if (o.day) this.stepPole(o.day, o.time, o.by);
     if (o.c.night2 || this.bar) this.stepBar(o.c.night2, o.time, o.half);
     // A nightshade moves only while the camera is not on it: then it is somewhere a little different along the edge.
+    // Leaving (run 2): they fade and draw back from the light; back at once if the room starts over.
+    const k0 = this.shadeK;
+    this.shadeK = o.leave ? Math.max(0, this.shadeK - dt / Math.max(0.05, o.leave)) : 1;
+    if (this.shadeK !== k0 || this.shadeK < 1) {
+      for (const sh of this.shades) {
+        sh.root.visible = this.shadeK > 0;
+        const back = (1 - this.shadeK) * CAMP_LOOK.shade.back, out = Math.hypot(sh.home.x, sh.home.z) || 1;
+        sh.root.position.set(sh.home.x * (1 + back / out), 0, sh.home.z * (1 + back / out));
+        sh.root.traverse((q) => {
+          const m = (q as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+          if (!m || Array.isArray(m)) return;
+          m.userData.full ??= m.opacity;
+          m.opacity = (m.userData.full as number) * this.shadeK;
+        });
+      }
+    }
     for (const sh of this.shades) {
       sh.mixer?.update(dt * 0.25);
+      if (this.shadeK < 1) continue;
       const seen = Math.hypot(sh.root.position.x - o.camAt.x, sh.root.position.z - o.camAt.z) < L.shade.offCam;
       if (o.time < sh.next || seen) continue;
       sh.next = o.time + L.shade.every[0] + Math.random() * (L.shade.every[1] - L.shade.every[0]);

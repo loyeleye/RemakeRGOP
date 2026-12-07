@@ -431,3 +431,36 @@ describe("Run 2, its ending on the board", () => {
     set(RUN2.end, "cage", 1, () => expect(HELD2["2-3"]!.pictures.length).toBe(3));
   });
 });
+
+describe("Run 2, the shapes and the boy (Ladi, 7 Dec)", () => {
+  it("nightshades stand past the play ground from the walk in and leave after Outrider's hooks line, before it shows; the boy is by the wagons with his hood up all through", () => {
+    const o = open2(3), boyAt = [...run3Starts().boy];
+    const boy = () => o.msgs.filter((m): m is Extract<ServerMsg, { t: "tick" }> => m.t === "tick").at(-1)!.snap.players.find((p) => p.name === "The boy");
+    // The walk in: they are there, on ground nobody walks; so is he.
+    const v0 = o.room.run2View();
+    expect(v0.shades).toHaveLength(RUN2.shades.spots.length);
+    for (const [x, y] of RUN2.shades.spots) expect(open([Math.round(x), Math.round(y)])).toBe(false);
+    expect(v0.shadesGo).toBeUndefined();
+    expect(rel(boy()!)).toEqual(boyAt);
+    // The run, to the sixteenth bank: still there.
+    const f = toFull(3);
+    expect(f.room.run2View().shadesGo).toBeUndefined();
+    const boyF = () => f.msgs.filter((m): m is Extract<ServerMsg, { t: "tick" }> => m.t === "tick").at(-1)!.snap.players.filter((p) => p.name === "The boy");
+    expect(boyF()).toHaveLength(1);
+    expect(rel(boyF()[0]!)).toEqual(boyAt);
+    // The ending: they go a little after the hooks line starts, and before the offspring shows; he has not moved, and there is one of him.
+    let said = -1, go = -1, shown = -1;
+    for (let n = 0; n < 200 && shown < 0; n++) {
+      f.room.onTick();
+      const tick = f.room.state.game.tick;
+      if (said < 0 && f.lines.some((l) => l.text === Y.lines.lure[2]!.text)) said = tick;
+      if (go < 0 && f.room.run2View().shadesGo !== undefined) go = f.room.run2View().shadesGo!;
+      if (f.room.state.yard?.state.it) shown = tick;
+      if (shown < 0) (expect(boyF()).toHaveLength(1), expect(rel(boyF()[0]!)).toEqual(boyAt));
+    }
+    expect(said).toBeGreaterThan(0);
+    expect(go).toBeGreaterThan(said);
+    expect(shown).toBeGreaterThan(0);
+    expect(go).toBeLessThanOrEqual(shown);
+  });
+});
