@@ -237,8 +237,9 @@ export function wideSlot(who: string, text: string): string | null {
   if (is(RUN2.end.yard.gate.whisper)) return "p2-arrival-h-v1";
   // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his first line and Rook's thought (Ladi, 2 Dec); it is down before the lantern is thrown back, which is seen on the map.
   if (CAMP.says.lantern!.first.slice(0, 2).some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
-  if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";
-  if (NIGHT2.ask.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-ask-v1";
+  // The "she" strip (p2-wide-she-v2) is a night picture and the talk is the morning's now (the set of 7 Dec), so it rides nothing until it is redrawn by day or dropped (Ladi's call).
+  // The ask's strip rides Outrider's two bubbles; Rook's condition and the hand are on the clear map.
+  if (NIGHT2.ask.lines.slice(0, 2).some((l) => l.who === who && l.text === text)) return "p2-wide-ask-v1";
   return null;
 }
 

@@ -26,11 +26,12 @@ function night() {
   };
   const view = () => room.storyView().camp!;
   const picsDone = () => conn.message(JSON.stringify({ t: "panels", done: 1 }));
-  return { room, lines, g, c, ids, tick, until, tap, at, view, picsDone };
+  const answer = (yes: boolean) => conn.message(JSON.stringify({ t: "answer", yes }));
+  return { room, lines, g, c, ids, tick, until, tap, at, view, picsDone, answer };
 }
 
 describe("Part 2, the second night at the camp", () => {
-  it("the board: everyone on a seat round the fire, the boy on open ground by the lamp hand, his way to his seat and Outrider's way round the fire open", () => {
+  it("the board: everyone on a seat round the fire, the boy on open ground in the gap beside Rook's place, his way to his seat and Outrider's way round the fire open", () => {
     const n = night();
     const open = (x: number, y: number) => n.g.board.passable(pt(n.c.x + x, n.c.y + y), Mover.Walker);
     // The seats are the camp's own, solid: the figures are stood on them.
@@ -38,6 +39,8 @@ describe("Part 2, the second night at the camp", () => {
     const boy = NIGHT2.people.find((p) => p.key === "boy")!;
     expect(open(boy.at[0], boy.at[1])).toBe(true);
     expect(boy.act).toBe("sitground");
+    // Beside the keg that is Rook's seat.
+    expect(Math.max(Math.abs(boy.at[0] - NIGHT2.seat.at[0]), Math.abs(boy.at[1] - NIGHT2.seat.at[1]))).toBe(1);
     expect(open(...NIGHT2.rook)).toBe(true);
     expect(open(...NIGHT2.seat.stand)).toBe(true);
     for (const q of [NIGHT2.ask.up, NIGHT2.ask.via, NIGHT2.ask.to]) expect([q, open(q[0], q[1])]).toEqual([q, true]);
@@ -81,7 +84,7 @@ describe("Part 2, the second night at the camp", () => {
     expect(n.lines).toEqual([]);
   });
 
-  it("the night: his seat, the pictures, the tune stops, the talk of her, Outrider round the fire, the ask on a tap, the bar off, out by the gate", () => {
+  it("the night: his seat, the pictures, the tune stops and he asks her about it, a pause, Outrider round the fire and his ask, the choice; shake on it and the bar comes off", () => {
     const n = night();
     // A tap on the keg takes him to the tile at it.
     n.tap(NIGHT2.seat.at[0], NIGHT2.seat.at[1]);
@@ -100,39 +103,43 @@ describe("Part 2, the second night at the camp", () => {
     n.picsDone();
     expect(n.room.state.stage).toBe("she");
     expect(n.view().night2?.quiet).toBe(n.g.tick);
-    // The three lines in order, each a draft, Rook's said aloud and not as a thought.
+    // The three lines about the tune in order, none a draft, Rook's said aloud and not as thoughts; nothing of "she".
     n.until(() => n.room.state.stage === "round");
-    expect(n.lines.map((l) => l.text)).toEqual(NIGHT2.she.lines.map((l) => l.text));
-    expect(n.lines.every((l) => l.draft)).toBe(true);
-    const his = n.lines.find((l) => l.who === "Rook")!;
-    expect(his.player).toBe(1);
-    expect(his.thought).toBeUndefined();
-    // Outrider comes round the fire, never more than a tile a tick, and stands beside him.
+    expect(n.lines.map((l) => [l.who, l.text])).toEqual([["Rook", "Where did you learn that?"], ["The lamp hand", NIGHT2.she.lines[1]!.text], ["Rook", "My daughter hums that in the mornings."]]);
+    expect(n.lines.every((l) => !l.draft && !l.thought)).toBe(true);
+    // Outrider comes round the fire, never more than a tile a tick, and stands beside him; nothing is said on the way.
+    const before = n.lines.length;
     let last = n.at(n.ids.outrider!), far = 0;
     const steps = n.until(() => {
       const o = n.at(n.ids.outrider!);
       expect(Math.max(Math.abs(o.x - last.x), Math.abs(o.y - last.y))).toBeLessThanOrEqual(1);
       far = Math.max(far, o.x);
       last = o;
-      return n.room.state.stage === "ask";
+      if (n.room.state.stage === "round") expect(n.lines.length).toBe(before);
+      return n.room.state.stage === "asking";
     });
     expect(far).toBeGreaterThanOrEqual(NIGHT2.ask.via[0]);
     expect(n.at(n.ids.outrider!)).toEqual({ x: NIGHT2.ask.to[0], y: NIGHT2.ask.to[1] });
     expect((steps * n.room.beatMs) / 1000).toBeLessThan(12);
-    expect(n.view().goal).toBe(NIGHT2.goal.ask);
-    // A tap on anybody else is nothing; on him, the ask.
-    const before = n.lines.length;
-    const cook = n.at(n.ids.cook!);
-    n.tap(cook.x, cook.y);
-    n.tick(3);
-    expect(n.room.state.stage).toBe("ask");
-    n.tap(NIGHT2.ask.to[0], NIGHT2.ask.to[1]);
-    expect(n.room.state.stage).toBe("asked");
+    // He asks without a tap: his two bubbles, Rook's condition aloud, his hand. No buttons until it has been read.
+    expect(n.view().ask).toBeUndefined();
+    n.until(() => n.room.state.stage === "choice");
+    expect(n.lines.slice(before).map((l) => [l.who, l.text])).toEqual(NIGHT2.ask.lines.map((l) => [l.who, l.text]));
+    expect(n.lines.slice(before).every((l) => !l.draft && !l.thought)).toBe(true);
+    expect(n.view().ask).toEqual({ text: "", choices: ["Shake on it"], no: "Not yet." });
+    // The choice waits for the player: nothing answers for them, and a tap moves nothing.
+    n.tap(3, 3);
+    n.tick(200);
+    expect(n.room.state.stage).toBe("choice");
+    expect(n.at(1)).toEqual({ x: NIGHT2.seat.stand[0], y: NIGHT2.seat.stand[1] });
+    expect(n.view().night2?.bar).toBeDefined();
+    // Shake on it: Rook's line, and the bar is off.
+    n.answer(true);
+    expect(n.lines.at(-1)).toMatchObject({ who: "Rook", text: "Then I'll light it." });
+    expect(n.lines.at(-1)!.thought).toBeUndefined();
     n.until(() => n.room.state.stage === "out");
-    expect(n.lines.slice(before).map((l) => l.text)).toEqual(NIGHT2.ask.lines.map((l) => l.text));
-    expect(n.lines.slice(before).every((l) => l.who === "Outrider" && l.draft)).toBe(true);
-    // The bar is off, and he can walk out.
     const v = n.view();
+    expect(v.ask).toBeUndefined();
     expect(v.night2?.bar).toBeUndefined();
     expect(v.night2?.opened).toBe(n.room.state.openedAt);
     expect(v.goal).toBe(NIGHT2.goal.out);
@@ -144,17 +151,66 @@ describe("Part 2, the second night at the camp", () => {
     expect(n.view().done).toBe(true);
   });
 
-  it("left alone: the pictures time out and Outrider asks without a tap", () => {
+  it("not yet: Outrider takes no offence, Rook is back in the camp to walk round, the others have their second-tap lines, the gate stays barred, and a tap on Outrider brings the buttons again, as often as he likes", () => {
+    const n = night();
+    n.tap(NIGHT2.seat.stand[0], NIGHT2.seat.stand[1]);
+    n.until(() => n.room.state.stage === "pics");
+    n.picsDone();
+    n.until(() => n.room.state.stage === "choice");
+    for (let k = 1; k <= 2; k++) {
+      n.lines.length = 0;
+      n.answer(false);
+      expect(n.room.state.stage).toBe("free");
+      expect(n.room.state.declines).toBe(k);
+      expect(n.lines.map((l) => [l.who, l.text])).toEqual([["Outrider", NIGHT2.ask.declined.text]]);
+      expect(n.view().ask).toBeUndefined();
+      expect(n.view().goal).toBe(NIGHT2.goal.later);
+      expect(n.view().night2?.bar).toBeDefined();
+      // He can walk.
+      n.tap(3, 3);
+      n.tick(20);
+      expect(n.at(1)).toEqual({ x: 3, y: 3 });
+      // The gateway: barred, his thought, and he stays inside.
+      n.lines.length = 0;
+      n.tap(0, 5);
+      n.tick(12);
+      expect(n.at(1)).toEqual({ x: 3, y: 3 });
+      expect(n.lines.map((l) => [l.text, l.thought])).toEqual([["Past those lamps I would not last the night.", true]]);
+      // The cook: her second-tap line of the first night. The boy: the cook speaks for him.
+      n.lines.length = 0;
+      const cook = n.at(n.ids.cook!);
+      n.tap(cook.x, cook.y);
+      n.tick(40);
+      expect(n.lines.map((l) => [l.who, l.text])).toEqual([["The cook", CAMP.says.cook!.again![0]!.text]]);
+      n.lines.length = 0;
+      const boy = n.at(n.ids.boy!);
+      n.tap(boy.x, boy.y);
+      n.tick(40);
+      expect(n.lines.map((l) => [l.who, l.text])).toEqual([["The cook", CAMP.says.boy!.again![0]!.text]]);
+      // Outrider: his line (Ladi's words) and the two buttons again.
+      n.lines.length = 0;
+      const o = n.at(n.ids.outrider!);
+      n.tap(o.x, o.y);
+      n.until(() => n.room.state.stage === "choice", 200);
+      expect(n.lines.map((l) => [l.who, l.text])).toEqual([["Outrider", "We move out first light. Not a second later, friend."]]);
+      expect(n.view().ask).toEqual(NIGHT2.ask.choice);
+    }
+    // And yes still works after it.
+    n.answer(true);
+    n.until(() => n.room.state.stage === "out");
+    expect(n.view().night2?.opened).toBeGreaterThan(0);
+  });
+
+  it("left alone: the pictures time out, Outrider asks, and the choice waits", () => {
     const n = night();
     n.tap(NIGHT2.seat.stand[0], NIGHT2.seat.stand[1]);
     n.until(() => n.room.state.stage === "pics");
     const most = Math.ceil((NIGHT2.pics.most * 1000) / n.room.beatMs) + 2;
     expect(n.until(() => n.room.state.stage === "she", most + 5)).toBeGreaterThan(most - 5);
-    n.until(() => n.room.state.stage === "ask");
-    const wait = Math.ceil((NIGHT2.ask.wait * 1000) / n.room.beatMs) + 2;
-    n.until(() => n.room.state.stage === "asked", wait + 5);
-    expect(n.room.state.stage).toBe("asked");
-    n.until(() => n.room.state.stage === "out");
-    expect(n.view().night2?.opened).toBeGreaterThan(0);
+    n.until(() => n.room.state.stage === "choice");
+    expect(n.room.state.stage).toBe("choice");
+    n.tick(300);
+    expect(n.room.state.stage).toBe("choice");
+    expect(n.view().night2?.opened).toBeUndefined();
   });
 });

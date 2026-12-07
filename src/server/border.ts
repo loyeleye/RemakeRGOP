@@ -29,8 +29,8 @@ import { Recorder, replay, type RunRecording } from "./recorder.js";
 import { realClock, type Clock } from "./room.js";
 
 const ROOK_ID = 1, FEN_ID = 2, OUTRIDER_ID = 3, PACK_ID = 4, TEND_ID = 5, LANTERN_ID = 6, COOK_ID = 7;
-/** The walk's file behind him, in order: the boy last. */
-const FILE = [PACK_ID, TEND_ID, LANTERN_ID, COOK_ID, FEN_ID];
+/** The walk's file behind him, in order. The boy is not in it: he walks at Rook's side. */
+const FILE = [PACK_ID, TEND_ID, LANTERN_ID, COOK_ID];
 const CREW_IDS = { outrider: OUTRIDER_ID, pack: PACK_ID, tend: TEND_ID } as const;
 /** A post's rim: the game's own bank zone, so a light left on it goes in when the post catches. */
 const RIM = 2;
@@ -80,6 +80,8 @@ export class BorderRoom {
   /** The tick the boy's "Like that?" was said, or -1; the ticks the end's lines were said. */
   private smallAt = -1;
   private endAt: { steady?: number; dots?: number; done?: number } = {};
+  /** The walk's end at the yard: the ticks the cook's line and his thought were said. */
+  private walkSaid: { cook?: number; thought?: number } = {};
   private spark: { tick: number; x: number; y: number; post: number } | null = null;
   private crewAt = -1;
   private shades: Shade[] = [];
@@ -275,6 +277,9 @@ export class BorderRoom {
     for (let k = W.behind + FILE.length + 2; k >= 0; k--) this.trail.push(pt(start.x, start.y - Math.min(k, 2)));
     const out = this.player(OUTRIDER_ID);
     out.pos = out.prev = this.free(pt(start.x - 1, start.y), OUTRIDER_ID);
+    const boy = this.player(FEN_ID);
+    boy.pos = boy.prev = this.free(pt(start.x + 1, start.y), FEN_ID);
+    this.walkSaid = {};
     FILE.forEach((id, i) => {
       const p = this.player(id);
       p.pos = p.prev = this.free(this.tile(W.file[i] ?? W.rook), id);
@@ -297,7 +302,11 @@ export class BorderRoom {
     const g = this.game, W = BORDER.walk, me = this.rook();
     if (this.end) {
       g.step();
-      if ((g.tick - this.end.at) * TICK_MS >= W.endSec * 1000) (this.end.done = true), this.endClock();
+      // At the yard: the cook, to the boy; then his thought; then on.
+      const S = this.walkSaid, sec = (t: number) => ((g.tick - t) * TICK_MS) / 1000, read = (l: CampLine) => Math.max(2, l.text.length * 0.06, (voiced(l.who, l.text) ? VOICE_SECONDS[`${l.who}|${l.text}`]! : 0) + 0.4);
+      if (S.cook === undefined) (S.cook = g.tick), this.say(W.lines.cook);
+      else if (S.thought === undefined && sec(S.cook) >= read(W.lines.cook)) (S.thought = g.tick), this.say(W.lines.thought);
+      else if (S.thought !== undefined && sec(S.thought) >= read(W.lines.thought) + W.endSec) (this.end.done = true), this.endClock();
       return this.broadcast();
     }
     if (this.auto && me.action.kind !== "walk") {
@@ -313,10 +322,12 @@ export class BorderRoom {
     const go = (id: number, to: Pt) => {
       const p = this.player(id), t = this.free(to, id);
       // (Where a post or the fallen building's nose has put Outrider a step behind, he makes it up.)
-      p.run = id === OUTRIDER_ID && cheb(p.pos, t) > 1;
+      p.run = (id === OUTRIDER_ID || id === FEN_ID) && cheb(p.pos, t) > 1;
       if (p.pos.x !== t.x || p.pos.y !== t.y) g.command(id, { action: { kind: "walk", to: t } });
     };
     go(OUTRIDER_ID, pt(me.pos.x - 1, me.pos.y));
+    // The boy keeps at his other shoulder.
+    go(FEN_ID, pt(me.pos.x + 1, me.pos.y));
     FILE.forEach((id, i) => go(id, this.trail[Math.max(0, this.trail.length - 1 - W.behind - i)]!));
     g.step();
     if (me.pos.y - this.o.y >= W.apronRow) (this.end = { at: g.tick }), (me.action = { kind: "idle" });
@@ -983,8 +994,9 @@ export class BorderRoom {
   }
 
   private say(l: CampLine) {
-    const id = l.who === "Rook" ? ROOK_ID : l.who === BORDER.crew.outrider ? OUTRIDER_ID : FEN_ID;
-    // All of it is the story thread's draft; a line with a clip is voiced.
+    const id = l.who === "Rook" ? ROOK_ID : l.who === BORDER.crew.outrider ? OUTRIDER_ID : l.who === CREW.cook ? COOK_ID : FEN_ID;
+    // Rook's thoughts are silent bubbles; a spoken line with a clip is voiced.
+    if (l.who === "Rook" && !l.said) return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, ...(l.final ? {} : { draft: true }) });
     this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
   }
 
@@ -1008,8 +1020,8 @@ export class BorderRoom {
 
   /** Who faces where: Fen the post he is lighting (at the end, back up the road); Outrider Fen's hand as a post lights, Rook otherwise; the two crew the newest lamp. */
   private looks(): BorderView["looks"] {
-    // On the walk they look where they are going.
-    if (this.walk) return [];
+    // On the walk they look where they are going; at the yard the cook turns to the boy and he to her.
+    if (this.walk) return this.walkSaid.cook !== undefined ? [{ id: COOK_ID, ...this.player(FEN_ID).pos }, { id: FEN_ID, ...this.player(COOK_ID).pos }] : [];
     const out: BorderView["looks"] = [], rook = this.rook().pos, fen = this.player(FEN_ID).pos;
     const newest = this.at >= 0 ? this.post(this.at) : this.post(0);
     // At the end he looks back up the road, then turns to Rook with his "..."; waiting by a full lamp, he turns to Rook once Rook is back in its light.

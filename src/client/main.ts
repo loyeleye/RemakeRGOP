@@ -2182,6 +2182,8 @@ function renderWalkGoal(pond: NonNullable<RoomView["story"]>["pond"] | undefined
   if (!a || key === askShown) return void (askShown = key);
   askShown = key;
   box.querySelector("p")!.textContent = a.text;
+  // A choice with no question over it (the handshake): the buttons alone.
+  box.querySelector("p")!.hidden = !a.text;
   const btns = box.querySelector(".btns")!;
   btns.replaceChildren();
   a.choices.forEach((c, i) => {
@@ -2992,8 +2994,8 @@ const PASS = {
   inSec: 1.2,
   holdSec: 4.2,
   outSec: 1.4,
-  // The story thread (5 Dec, draft): only this, no narrator (Ladi's taste rule 20), the fire's sound coming up under the black.
-  border: { lines: ["The next night."], draft: true },
+  // Only this, no narrator (Ladi's taste rule 20), the fire's sound coming up under the black. In the story thread's set of 7 Dec, agreed by Ladi, so no draft mark.
+  border: { lines: ["The next night."] } as { lines: string[]; draft?: boolean },
 };
 function passOver(p: { lines: string[]; draft?: boolean }, then: () => void) {
   document.getElementById("pass-card")?.remove();

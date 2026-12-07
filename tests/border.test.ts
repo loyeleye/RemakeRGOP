@@ -410,14 +410,15 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
     expect(r.state.warmth).toBe(w0);
   });
 
-  it("the walk afterwards: the lamps he lit full (the straight way's if it is not told; a dead end's too if he lit them), no lights, no warmth rule; Outrider at his shoulder, the rest behind; the yard's apron ends it", () => {
+  it("the walk afterwards: the lamps he lit full (the straight way's if it is not told; a dead end's too if he lit them), no lights, no warmth rule; Outrider at one shoulder and the boy at the other, the rest behind; at the yard's apron the cook speaks to the boy, Rook thinks, and it ends", () => {
     for (const route of [[], BORDER_ROUTES.long, [...BORDER_ROUTES.straight, "A3", "A4"]]) {
       const r = new BorderRoom({ every: () => () => {} }, () => 9);
       r.walk = true;
       r.auto = true;
       r.route = route;
-      r.connect(() => {}).message(JSON.stringify({ t: "hello" }));
-      const g = r.state.game, o = r.state.origin, me = g.players[0]!, out = g.players.find((p) => p.name === BORDER.crew.outrider)!;
+      const said: { who: string; text: string; thought?: boolean; draft?: boolean }[] = [];
+      r.connect((m) => m.t === "say" && said.push(...m.lines)).message(JSON.stringify({ t: "hello" }));
+      const g = r.state.game, o = r.state.origin, me = g.players[0]!, out = g.players.find((p) => p.name === BORDER.crew.outrider)!, boy = g.players.find((p) => p.name === "The boy")!;
       const lit = route.length ? route : BORDER_ROUTES.straight;
       expect(g.wisps.length).toBe(0);
       expect(g.players.length).toBe(7);
@@ -425,9 +426,11 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
       expect(r.borderView().coins).toEqual([]);
       expect(r.borderView().lamps.map((l) => l.r)).toEqual(BORDER.posts.map((p) => (lit.includes(p.id) ? BORDER.lamp.full : 0)));
       expect(r.run1View().shades.length).toBeGreaterThan(5);
-      let far = 0, dark = 0;
+      let far = 0, dark = 0, boyFar = 0;
       const n = run(r, () => {
         if (g.tick > 6) far = Math.max(far, dist(me.pos, out.pos));
+        if (g.tick > 6 && !r.state.end) boyFar = Math.max(boyFar, dist(me.pos, boy.pos));
+        if (!r.state.end) expect(said).toEqual([]);
         for (const s of r.run1View().shades) for (const p of r.storyView().dusk!.pools) expect(dist(s, p)).toBeGreaterThan(p.r);
         if (r.run1View().dark) dark++;
         return !!r.state.end?.done;
@@ -438,6 +441,9 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
       expect(dark).toBe(0);
       expect(r.state.warmth).toBe(BORDER.warmth);
       expect(far).toBeLessThanOrEqual(4);
+      // The boy kept at his side the whole way, not at the back of the file.
+      expect(boyFar).toBeLessThanOrEqual(4);
+      expect(said.map((l) => [l.who, l.text, l.thought, l.draft])).toEqual([["The cook", BORDER.walk.lines.cook.text, undefined, undefined], ["Rook", "One fire, then three nights' walking.", true, undefined]]);
     }
   });
 

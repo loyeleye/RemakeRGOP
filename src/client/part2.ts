@@ -221,13 +221,14 @@ export const HELD2: Record<string, Held> = {
   // Ladi (5 Dec): the crew are not humming, they play it, so his thought says whose humming he means. The build's DRAFT wording; the old take ("Lumi hums that one.") no longer matches, so it is unvoiced until it is said again.
   night2: {
     tune: "under",
-    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); the line is draft",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.7,
     lead: 0,
     line: 3,
     gap: 0.4,
     pictures: [
-      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "That's the tune Lumi hums at home.", draft: true }] },
+      // His thought as the tune plays (the set of 7 Dec, T11): a caption, never voiced.
+      { slot: "part2-yard-09-v1", hold: 2, lines: [{ who: ["Rook"], text: "That's the tune Lumi hums at home." }] },
       { slot: "part2-yard-10-v1", hold: 3 },
     ],
   },

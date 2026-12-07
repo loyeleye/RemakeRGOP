@@ -103,17 +103,20 @@ export const BORDER = {
   /**
    * The walk to the ruin, afterwards (the maps thread's part2-story-spots, plan 4, approved by Ladi 1 Dec): the lamps
    * of the road he lit full, no lights and no warmth rule, the nightshades held at the light's edge. He starts at the
-   * camp's gate; Outrider walks a tile off his west shoulder, the others in a loose file this many tiles behind, a tile
-   * apart, the boy last; stepping onto the yard's apron (this row and south of it) ends it, after `endSec` (the build's).
+   * camp's gate; Outrider walks a tile off his west shoulder and the boy a tile off his east (the set of 7 Dec: at Rook's side, not
+   * with the crew), the others in a loose file this many tiles behind, a tile apart; stepping onto the yard's apron (this row and
+   * south of it) ends it: the cook's line to the boy, Rook's thought, and `endSec` more (the build's).
    * The posts lit are the ones he lit on the run (the page keeps them); told nothing, the straight way's (`route`).
    */
   walk: {
     rook: [0, -19] as const,
-    /** Where the file stands at the start, in its order (the gate one, the lamp hand, the lantern man, the cook, the boy): in the gateway and just outside it. */
+    /** Where the file stands at the start, in its order (the gate one, the lamp hand, the lantern man, the cook): in the gateway and just outside it. */
     file: [[1, -20], [-1, -20], [0, -21], [1, -21], [-1, -21]] as [number, number][],
     behind: 3,
     apronRow: 21,
     endSec: 1.2,
+    /** At the yard (the set's V76 and T12): the cook, to the boy, and then Rook's thought. */
+    lines: { cook: F(CREW.cook, "You stay by the wagons. You don't come down till I come and get you."), thought: F("Rook", "One fire, then three nights' walking.") },
     /** The posts lit on the walk when it is not told which he lit (the straight way). */
     route: BORDER_ROUTES.straight,
     /** Where the nightshades stand: this far past the lit posts' edge, round it at least this far apart (tiles; the build's, worked out from the lit branch; the maps thread has no spots for the road). */

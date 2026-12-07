@@ -5,6 +5,7 @@
 // ends the piece (the border road is next). Nothing is voiced that was not already.
 
 import { voiced } from "../engine/voiced.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, seatTop, sitActs, type CampLine } from "../engine/camp.js";
 import { NIGHT2 } from "../engine/night2.js";
@@ -20,7 +21,7 @@ const ROOK_ID = 1;
 const ID: Record<string, number> = Object.fromEntries(CAMP.people.map((p, i) => [p.key, 2 + i]));
 
 /** Where the night has got to. */
-type Stage = "in" | "sat" | "pics" | "she" | "round" | "ask" | "asked" | "out";
+type Stage = "in" | "sat" | "pics" | "she" | "round" | "asking" | "choice" | "free" | "yes" | "out";
 
 export class Night2Room {
   private send: ((m: ServerMsg) => void) | null = null;
@@ -42,6 +43,13 @@ export class Night2Room {
   private boyAt = -99;
   /** The tick he first stood in the gateway with the bar off, or -1. */
   private outAt = -1;
+  /** After a "Not yet.": who he is walking up to, and the tick the gateway's thought last showed. */
+  private going: string | null = null;
+  private gateSaid = -99;
+  /** The choice is up from this tick (the lines before it have been read), or -1. */
+  private choiceAt = -1;
+  /** How often he has said "Not yet.". */
+  private declines = 0;
   private done = false;
 
   /** The walkable map's beat, at NIGHT2.pace of it. */
@@ -82,6 +90,8 @@ export class Night2Room {
         return this.begin();
       case "act":
         return this.act(msg);
+      case "answer":
+        return this.answer(!!msg.yes);
       case "panels":
         // The page: the two pictures have been shown.
         if (this.stage === "pics") this.quiet();
@@ -106,6 +116,10 @@ export class Night2Room {
     this.picsAt = this.quietAt = this.openedAt = this.outAt = -1;
     this.leg = 0;
     this.boyAt = -99;
+    this.going = null;
+    this.gateSaid = -99;
+    this.choiceAt = -1;
+    this.declines = 0;
     this.later = [];
     this.done = false;
     this.endClock();
@@ -148,12 +162,23 @@ export class Night2Room {
       case "round":
         this.round();
         break;
-      case "ask":
-        // Not tapped: he asks anyway.
-        if (age >= N.ask.wait) this.ask();
+      case "asking":
+        // His lines read (or his one line, asked again): the choice, which waits for the player.
+        if (this.choiceAt >= 0 && g.tick >= this.choiceAt) this.to("choice");
         break;
-      case "asked":
-        if (!this.later.length && age >= this.secs(this.gap(N.ask.lines)) + N.gate.after) (this.openedAt = g.tick), this.to("out");
+      case "choice":
+        break;
+      case "free": {
+        // Back in the walkable camp: beside whoever he tapped, they answer.
+        const key = this.going;
+        if (key && rook.action.kind !== "walk") {
+          this.going = null;
+          if (near(rook.pos, this.player(ID[key]!).pos, 1)) this.tapped(key);
+        }
+        break;
+      }
+      case "yes":
+        if (!this.later.length && age >= this.secs(this.ticksFor(N.ask.yes)) + N.gate.after) (this.openedAt = g.tick), this.to("out");
         break;
       case "out": {
         const inGate = rook.pos.y - g.board.center.y >= N.gate.row;
@@ -191,16 +216,39 @@ export class Night2Room {
     const to = this.leg === 1 ? A.via : A.to;
     if (at(to)) {
       if (this.leg === 1) this.leg = 2;
-      else return void ((this.leg = 3), g.command(out.id, { action: { kind: "idle" } }), this.to("ask"));
+      else return void ((this.leg = 3), g.command(out.id, { action: { kind: "idle" } }), this.ask(NIGHT2.ask.lines));
     } else if (out.action.kind !== "walk") this.walk(out.id, this.tile(to));
     // Held up for long enough: he is put there.
-    if (this.secs(g.tick - this.since) > 20) (out.pos = out.prev = this.tile(A.to)), (this.leg = 3), this.to("ask");
+    if (this.secs(g.tick - this.since) > 20) (out.pos = out.prev = this.tile(A.to)), (this.leg = 3), this.ask(A.lines);
   }
 
-  private ask() {
-    if (this.stage !== "ask") return;
-    this.to("asked");
-    this.sayAll(NIGHT2.ask.lines);
+  /** He asks (the four lines, or after a "Not yet." his one), and when it has been read the two buttons come up. */
+  private ask(ls: CampLine[]) {
+    this.to("asking");
+    this.going = null;
+    this.game.command(ROOK_ID, { action: { kind: "idle" } });
+    this.sayAll(ls);
+    this.choiceAt = this.game.tick + this.gap(ls);
+  }
+
+  /** The choice: "Shake on it", and Rook says he will light it and the bar comes off; "Not yet.", and he is back in the camp to walk round, as often as he likes. */
+  private answer(yes: boolean) {
+    if (this.stage !== "choice" || this.done) return;
+    this.choiceAt = -1;
+    if (yes) return void (this.to("yes"), this.sayAll([NIGHT2.ask.yes]), this.due(), this.broadcast());
+    this.declines++;
+    this.to("free");
+    this.sayAll([NIGHT2.ask.declined]);
+    this.due();
+    this.broadcast();
+  }
+
+  /** After a "Not yet.", somebody tapped: Outrider asks again; the others have their second-tap lines of the first night (the lamp hand has none; for the boy the cook speaks). */
+  private tapped(key: string) {
+    if (key === "outrider") return this.ask([NIGHT2.ask.again]);
+    if (key === "boy") this.boyAt = this.game.tick;
+    this.later = [];
+    this.sayAll(CAMP.says[key]?.again ?? []);
   }
 
   // ------------------------------------------------------------------ taps
@@ -216,7 +264,16 @@ export class Night2Room {
     const to = action?.kind === "walk" ? action.to : null;
     if (!to) return;
     const who = g.players.find((p) => p.id !== ROOK_ID && p.pos.x === to.x && p.pos.y === to.y);
-    if (this.stage === "ask") return void (who?.id === ID.outrider && this.ask());
+    if (this.stage === "free") {
+      // The gate is still barred: his thought, and he stays inside.
+      if (to.y - g.board.center.y >= N.gate.row) {
+        if (g.tick - this.gateSaid >= CAMP.gateway.again) (this.gateSaid = g.tick), (this.later = []), this.sayAll(CAMP.taps.find((t) => t.id === "gateway")!.first);
+        return;
+      }
+      this.going = who ? (Object.keys(ID).find((k) => ID[k] === who.id) ?? null) : null;
+      if (who) return void this.walk(ROOK_ID, this.besideOpen(who.pos, this.player(ROOK_ID).pos));
+      return void g.command(ROOK_ID, { action });
+    }
     if (this.stage !== "in" && this.stage !== "out") return;
     if (this.stage === "in") {
       // The gate is barred: no walking into the gateway.
@@ -232,9 +289,10 @@ export class Night2Room {
 
   // ------------------------------------------------------------------ lines
 
-  /** Ticks a line stays up before the next one, read at the bubble's own pace (60 ms a letter, at least 2 s). */
+  /** Ticks a line stays up before the next one: read at the bubble's own pace (60 ms a letter, at least 2 s), or its take and a breath where that is longer. */
   private ticksFor(l: CampLine) {
-    return Math.ceil(Math.max(2000, l.text.length * 60) / this.beatMs) + 1;
+    const take = l.who === "Rook" && !l.said ? 0 : (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0);
+    return Math.ceil(Math.max(2000, l.text.length * 60, (take + CAMP.breath) * 1000) / this.beatMs) + 1;
   }
   private gap(ls: CampLine[]) {
     return ls.reduce((a, l) => a + this.ticksFor(l), 0);
@@ -256,8 +314,9 @@ export class Night2Room {
     for (const l of now) l.f();
   }
 
-  /** Spoken aloud, Rook's too (his "Who's she?" is said, not thought). */
+  /** Spoken aloud, Rook's too where the line is `said`; his others are thoughts, silent bubbles. */
   private say(l: CampLine) {
+    if (l.who === "Rook" && !l.said) return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, ...(l.final ? {} : { draft: true }) });
     const id = l.who === "Rook" ? ROOK_ID : (ID[CAMP.people.find((p) => p.name === l.who)?.key ?? ""] ?? -1);
     this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
   }
@@ -324,7 +383,7 @@ export class Night2Room {
     const lamp = this.player(ID.lamp!).pos, tapped = this.secs(this.game.tick - this.boyAt) < NIGHT2.boy.lookSec;
     out.push(tapped ? { id: ID.boy!, x: rook.x, y: rook.y } : { id: ID.boy!, x: lamp.x, y: lamp.y });
     if (this.leg === 3) out.push(this.stage === "out" ? { id: ID.outrider!, x: c.x + 0.5, y: c.y + NIGHT2.gate.row } : { id: ID.outrider!, x: rook.x, y: rook.y });
-    if (this.stage !== "in" && this.stage !== "out") out.push({ id: ROOK_ID, x: fire.x, y: fire.y });
+    if (this.stage !== "in" && this.stage !== "out" && this.stage !== "free") out.push({ id: ROOK_ID, x: fire.x, y: fire.y });
     return out;
   }
 
@@ -333,7 +392,7 @@ export class Night2Room {
     // The nightshades stand where the light stops, as on the first night; none can be walked up to.
     const shades = CAMP.shades.map(([x, y]) => ({ x: c.x + x, y: c.y + y, near: false }));
     const hush = Math.min(...shades.slice(0, CAMP.gateShades).map((s) => Math.hypot(s.x - rook.x, s.y - rook.y)));
-    const goal = this.stage === "in" ? (this.secs(g.tick) >= N.goal.after ? N.goal.seat : undefined) : this.stage === "ask" ? N.goal.ask : this.stage === "out" ? N.goal.out : undefined;
+    const goal = this.stage === "in" ? (this.secs(g.tick) >= N.goal.after ? N.goal.seat : undefined) : this.stage === "free" ? N.goal.later : this.stage === "out" ? N.goal.out : undefined;
     const taps = this.stage === "in" ? [{ ...this.tile(N.seat.stand), h: 0.3 }] : [];
     return {
       run: N.title,
@@ -347,6 +406,7 @@ export class Night2Room {
       camp: {
         ...(goal && !this.done ? { goal } : {}),
         ...(this.done ? { done: true as const } : {}),
+        ...(this.stage === "choice" ? { ask: N.ask.choice } : {}),
         taps,
         shades,
         looks: this.looks(),
@@ -355,7 +415,7 @@ export class Night2Room {
         acts: [
           ...N.people.filter((p) => p.act).map((p) => ({ id: ID[p.key]!, act: p.act! })),
           ...sitActs(g.players.filter((p) => p.id !== ROOK_ID), c),
-          ...(this.stage !== "in" && rook.x === c.x + N.seat.stand[0] && rook.y === c.y + N.seat.stand[1] ? [{ id: ROOK_ID, act: "sit", top: seatTop(N.seat.at) ?? 0, off: [N.seat.at[0] - N.seat.stand[0], N.seat.at[1] - N.seat.stand[1]] as [number, number] }] : []),
+          ...(this.stage !== "in" && this.stage !== "free" && this.stage !== "out" && rook.x === c.x + N.seat.stand[0] && rook.y === c.y + N.seat.stand[1] ? [{ id: ROOK_ID, act: "sit", top: seatTop(N.seat.at) ?? 0, off: [N.seat.at[0] - N.seat.stand[0], N.seat.at[1] - N.seat.stand[1]] as [number, number] }] : []),
         ],
         night2: {
           ...(this.picsAt >= 0 ? { pics: this.picsAt } : {}),
@@ -383,7 +443,7 @@ export class Night2Room {
 
   /** For tests. */
   get state() {
-    return { game: this.game, stage: this.stage, picsAt: this.picsAt, quietAt: this.quietAt, openedAt: this.openedAt, done: this.done, ids: ID };
+    return { game: this.game, stage: this.stage, picsAt: this.picsAt, quietAt: this.quietAt, openedAt: this.openedAt, done: this.done, ids: ID, declines: this.declines };
   }
 }
 
