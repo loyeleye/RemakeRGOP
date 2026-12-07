@@ -2535,3 +2535,8 @@ What follows from Ladi's reason [my reading, told to Ladi]: pictures of the lant
 Outrider's grab. The same thought may count against my strip of the two hands at the handshake, which I had
 argued for as a set-up for that grab. Left as a question for Ladi. The built strip of the lantern man with
 the lantern in his hand (C6 cropped) was not ruled on.
+
+## 7 Dec 2026, 11:31 AM: "I'd have held on." stays [L]
+Ladi, 11:31 AM: "Two small calls for your ear: It is cruel, the "..." addresses that though"
+The lamp hand's line is cruel and stays, because Rook's "..." bubble answers it. The other small call (the
+dots on "Let me take a look...") is not answered.

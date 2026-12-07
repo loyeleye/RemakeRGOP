@@ -235,8 +235,8 @@ Unchanged.
 6. **Rook mending her lamp by day.** No hand can be shown. As drafted his figure walks to a ring lamp and its
    light steadies. Is that right for a lamplighter who lights by pulling, and do the camp lamps burn oil on a
    wick so that "trimming" is the right word?
-7. **Two small calls for your ear:** the dots on "Let me take a look..."; whether "I'd have held on." is too
-   cruel.
+7. **One small call for your ear:** the dots on "Let me take a look...". ("I'd have held on." is answered,
+   11:31 AM: it is cruel, and Rook's "..." answers it. It stays.)
 8. **"Wait, I lit that fire for them."** Both whole readers called it his weakest line. You said it does not
    bother you. Leave it?
 9. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
