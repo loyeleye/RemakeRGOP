@@ -36,7 +36,8 @@ an arm's length away.
 - The lantern man: "I'm giving it back. I only wanted a look at how it's put together. Here."
 - He throws it back, and the player sees it on the map: the lantern flies from his figure to Rook's and then
   hangs on Rook's hip. (Not built. Ladi, 11:30 AM: no strip; the toss on the map; if that does not work, his
-  figure holding the lantern while they talk.)
+  figure holding the lantern while they talk. Ladi, 12:25 PM: a high arc, because the two figures stand close.
+  The build thread is trying it. The next two lines are held until it reports.)
 - Rook: "Please don't throw it."
 - The lantern man: "It's brass, what harm?"
 - Again, the lantern man: "If it ever needs mending, bring it to me. I'd like to see
