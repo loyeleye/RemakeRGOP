@@ -29,8 +29,10 @@ words, their place and their time, so nobody hears the book.
   whoever walks up to the pot. She stops talk that frightens people.
 - **The gate one: Puddleglum in The Silver Chair.** Expects the worst and says so in practical detail, flatly,
   and then does his job anyway. Played straight, not for laughs.
-- **The lamp hand: Scout in To Kill a Mockingbird.** Asks the blunt question nobody else would. Repeats what
-  other people have said. Gets hushed.
+- **The lamp hand: was Scout in To Kill a Mockingbird, who narrates her book. Changed at 1:28 AM to Pippin in The
+  Lord of the Rings,** the youngest of a company: he asks the cheeky question at the solemn moment, cares about
+  the next meal, and gets hushed. That is close to Ladi's own line for her. Only her "twice" line changed,
+  because readers had picked her other new lines. Not tested.
 - **Against Ladi's worry about one screen:** four of the five are plain-spoken working people from books
   written within twenty years of each other. The gate one is the far one.
 - **Rook and the boy** are as on the merged page.
@@ -79,8 +81,8 @@ arm's length away.
 **The lamp hand**, going from lamp to lamp with her oil can.
 - The lamp hand [L]: "Never met a sky man before. Is it true you lot eat every day?"
 - Rook [D]: "Every day, and twice when the work's heavy."
-- The lamp hand, over her shoulder to the others [D]: "He says twice! I told you they ate every day up there,
-  and you all said that was just a story."
+- The lamp hand [D, changed]: "Twice! We all thought that was only a story.
+  I'd put up with a lot of sky for two meals a day."
 - Second tap: a few chords on her squeezebox; she stops when she sees him looking (as built).
 
 **The boy**, apart, hood up. He looks up at Rook and draws breath to speak, then looks down again.
