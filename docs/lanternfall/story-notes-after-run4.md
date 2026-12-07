@@ -2766,3 +2766,11 @@ in the build, so the lamp Rook goes to is lit, not steadied. T13 is a timed bubb
 timed. The set is built from (committed, not yet published).
 The list: `part2-crew-final-set.md`, section A2. 25 lines; 15 Gemini (feeling that needs direction), 10 Sogni
 (plain) after Ladi's 1:14 PM message. V29, V34, V61 and V79 keep their takes. Sent to the voice thread.
+
+## 7 Dec 2026, 1:27 PM: the set is in preview 370 (build thread's word)
+V1 to V80 and T1 to T13 are in preview version 370 with the 69 takes and Rook's 25 retakes wired; checked by
+the build thread with tests and three frames, nothing heard. Differences from the set, as already recorded:
+T13 timed; the mended lamp is lit, not steadied; the "she" strip rides nothing by day; C6 shows a handover
+while the map shows a throw; arrival strip A shows a wide grin. The build asked for words for the goal line
+after "Not yet." (its placeholder: "Talk to the Outrider when you are ready"). My draft, sent 1:28 PM, not
+seen by Ladi: "Give the Outrider your answer when you are ready." Screen text, no take.
