@@ -2214,3 +2214,9 @@ The card on which page to carry forward is withdrawn, since Ladi is observing an
 Lessons: (1) Ladi's method beat both of mine: a borrowed person, not a device. (2) Borrow from SUPPORTING
 characters, not narrators; a narrator's voice takes the scene over. (3) Ladi named both risks (one screen,
 charm) before the readers did.
+
+## 7 Dec 2026, 1:28 AM: the lamp hand moved off a narrator model [D]
+Following the lesson above, the lamp hand's model changed from Scout (a narrator) to Pippin in The Lord of the
+Rings (the youngest of a company; cheeky questions, the next meal, gets hushed). One line changed on
+`part2-crew-lines-book-voices.md`: "Twice! We all thought that was only a story. I'd put up with a lot of sky
+for two meals a day." Not tested. Ladi has not judged any of the book-voice page.
