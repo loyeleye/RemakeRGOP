@@ -204,10 +204,10 @@ Unchanged.
 - From here as built.
 
 ## QUESTIONS FOR LADI (yes or no is enough)
-1. **The boy's three pictures.** On the lamp run, after the small lamp, he waits for Rook and walks to each
-   post at his side. On the road the next night the small lamp is still lit, and he slows at it. On the second
-   night he sits beside Rook's place. Keep them? The cupped hand and the rap on the post are cut, since neither
-   is something the run can show.
+1. **The boy, shown by what his figure does.** Two behaviours and one placement, none of them a still. In
+   the lamp run, after the small lamp, he waits for Rook and walks to each post at his side. On the road the
+   next night he walks beside Rook and slows at the small lamp, still lit. On the second night he sits beside
+   Rook's place. Do you want these, if gameplay says the two behaviours can be done?
 2. **Where the talk of "she" sits.** Both readers who read the whole stretch stopped going along there: they
    hear a warning, it is brushed off, and Outrider asks for the big fire the same evening. Shall I try the same
    words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would
