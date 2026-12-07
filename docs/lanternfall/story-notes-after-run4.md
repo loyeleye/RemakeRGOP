@@ -2197,3 +2197,20 @@ Told Ladi: he gets longer and so would have fewer lines; the throw reads worse, 
 him first [L]; the risk is that he is funnier and so harder to hate. Offered: a far-apart book voice for each
 of the other four, then one names-hidden test of all five. Waiting on Ladi for whether to go on and which
 books. The card on which page to carry forward is still open. Nothing in the build, no takes.
+
+## 7 Dec 2026, 1:19 AM to 1:33 AM: the book-voice try, tested; the lantern man's book voice withdrawn
+Ladi, 1:19 AM: "How about you propose 4. I think this runs the risk of very divergent personalities that can't fit on the same screen but let's see how it works out anyway."
+Proposed and written (`part2-crew-lines-book-voices.md`, [D]): Outrider on Mack (Cannery Row), the cook on Ma
+Joad (The Grapes of Wrath), the gate one on Puddleglum (The Silver Chair), the lamp hand on Scout (To Kill a
+Mockingbird), with the lantern man on the narrator of The Catcher in the Rye. Manner only; no famous words.
+Ladi, 1:24 AM [L, an observation]: "I think charm is a real risk. He outshines Rook and even Solenne with only a few lines."
+Ladi, 1:25 AM [L]: "Again keep going im just making observations not judging yet"
+Test (`workflow/crew-book-voices-test.md`): won the blind comparison with version 2 two of three; "five
+different people" three of three; names hidden 36 of 43 with the gate one 5 of 5, and the reader called three
+voices real. Lost "one world" three of three, as Ladi predicted, and all four readers named the lantern man as
+the one from another story. So his book voice is withdrawn and his agreed lines are back. Outrider's "I was
+working at nine" cut. Two of three readers were sorry for the gate one, against [L] not mourning the crew.
+The card on which page to carry forward is withdrawn, since Ladi is observing and not judging yet.
+Lessons: (1) Ladi's method beat both of mine: a borrowed person, not a device. (2) Borrow from SUPPORTING
+characters, not narrators; a narrator's voice takes the scene over. (3) Ladi named both risks (one screen,
+charm) before the readers did.
