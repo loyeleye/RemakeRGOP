@@ -2576,3 +2576,14 @@ thought near the bottom; a thought about Lumi's lantern gives away the grab. All
 thought about the boy unasked; in his words, "The boy is still up by the wagons." (not ranked).
 Told Ladi both, and that I have not checked whether the shapes leave the edge at that moment in the build;
 asked the build thread. Nothing is on the page until Ladi chooses.
+
+## 7 Dec 2026, 11:39 AM: the yard has no shapes and no boy on screen in run 2 [facts from the build]
+Build thread: run 2's yard draws no nightshades at all; only the first night's camp has them (seven). The boy
+has no figure in run 2 and first appears in the ending, after the lantern is thrown. So both thoughts I gave
+Ladi at 11:38 AM ("The shapes at the edge are gone." and "The boy is still up by the wagons.") look at things
+the player cannot see. Shapes at the yard edge that leave on a cue: two or three hours of build, no art, spots
+from the maps thread. Told Ladi at 11:40 AM, with a third option that needs nothing new: a thought that looks at
+Outrider's strip, "He keeps looking at the top of the wall." (untested; the strip's drawing not checked).
+A hole this shows [mine]: the cook says the shapes "come when we light the lamps", and the yard with the
+biggest fire in the story has none.
+Lesson, again: I ranked lines before asking what is on screen at that moment. Ask the build first.

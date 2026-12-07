@@ -37,5 +37,17 @@ seven options in shuffled order, ranked best to worst.
   ranked. Other offers from single readers: "Their hands are steady now. They weren't at supper." and "He said
   sorry without taking his eyes off the wall." (the second needs a face the figures do not have).
 
-## Not checked yet
-Whether the shapes leave the yard's edge at that moment in the build. Asked the build thread.
+## Checked with the build thread, 11:39 AM: neither thing is on screen today
+- "Run 2's yard has no nightshades at all, during the run or in its ending. The only nightshades the build
+  draws in this stretch are the seven round the crew's camp on the first night's walk." So the winning thought
+  "would point at something the player never saw there." Making it true: shapes drawn at the yard's light edge
+  from the start of run 2 (the camp's code reused, the spots for the maps thread to place), leaving on a cue;
+  "roughly two or three hours with frame checks. No art, no renders."
+- "The boy is not on the board at that moment. In run 2 he has no figure at all; he first appears in the
+  ending, after the lantern is thrown." So the thought about the boy also points at nothing on screen, and the
+  cook's "You stay by the wagons" is said of a place the player is not shown him in.
+- The line as built: "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our
+  hooks in its back while it feeds." The cut thought follows it and is voiced today.
+So the test ranked two thoughts the game cannot yet back. A third way, untested [D]: look at what is on screen
+at that line, which is Outrider's strip (asked for on 2 Dec as "eyes up at the wall"; how it was drawn is not
+checked): "He keeps looking at the top of the wall."
