@@ -54,7 +54,8 @@ wagon one of them has Lumi's lantern in his hands. The player walks Rook round. 
 arm's length away. (The picture of the lantern on a stranger's palm is held here, as built.)
 Ladi, 9:17 PM [L], on the version where Outrider lobbed it: "This might be too big of a clue to be honest. What do
 you think? Like I wouldn't trust Outrider after he does something like this at all." I agreed: the toss goes
-back to the lantern man and Outrider is the one who says to give it back. Proposed to Ladi 9:18 PM [D]:
+back to the lantern man and Outrider is the one who says to give it back. AGREED [A, Ladi, 9:19 PM]: "Yes, I think this way is better. Now your hate is misdirected towards the lantern man before you realize that Outrider himself is also a twat."
+The lines of this exchange are [A] as worded below (agreed, not locked):
 - The lantern man [D]: "Look at the cage on this. One piece, not a join in it. Who makes that?"
 - Rook, thought [L, kept 6 Dec 9:13 PM; the lantern is "the one thing he would be guarded about"]: "He weighed
   that like a man who means to sell it."
