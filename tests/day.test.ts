@@ -124,7 +124,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(sh.slice(-CAMP.gateShades).every((q) => q.y - c.y > 9)).toBe(true);
     expect(room.storyView().camp!.hear!.shade).toBeLessThan(10);
   });
-  it("talk by day: a tap on someone walks him over and they talk, the first talk once and the repeat after; the boy sleeps on; every line is a draft", () => {
+  it("talk by day: a tap on someone walks him over and they talk, the first talk once and the repeat after; the boy sleeps on; no line is a draft", () => {
     const d = day();
     const talkTo = (key: string) => {
       const at = DAY.people.find((p) => p.key === key)!.at;
@@ -136,7 +136,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     const W = DAY.talk.who;
     const name = (by: string) => (by === "rook" ? "Rook" : by === "cook" ? "The cook" : by === "lamp" ? "The lamp hand" : "");
     expect(talkTo("cook")).toEqual(W.cook!.first.map((l) => `${name(l.by)}|${l.text}`));
-    expect(d.lines.every((l) => l.draft)).toBe(true);
+    expect(d.lines.some((l) => l.draft)).toBe(false);
     expect(talkTo("cook")).toEqual(W.cook!.again.map((l) => `${name(l.by)}|${l.text}`));
     // The lamp hand's repeat has his thought with it the first time only.
     expect(talkTo("lamp")).toHaveLength(3);

@@ -264,7 +264,7 @@ export class DayRoom {
     while (this.queue.length && this.queue[0]!.at <= g.tick) {
       const { line } = this.queue.shift()!;
       const who = line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW];
-      this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, draft: true, ...(line.thought ? { thought: true as const } : voiced(who, line.text) ? {} : { quiet: true as const }) });
+      this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, ...(line.thought ? { thought: true as const } : voiced(who, line.text) ? {} : { quiet: true as const }) });
     }
   }
 

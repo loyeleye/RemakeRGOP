@@ -47,8 +47,8 @@ export const DAY = {
   /**
    * Talk by day (Ladi, 6 Dec: "you aren't able to interact with any of the crew or Fen. Can we ask the story thread to give them either
    * some stock lines or potentially natural dialogue"): a tap on someone walks Rook beside them and they talk, `first` the first time
-   * and `again` after; `once` is said with the first `again` only. Every line is the story thread's DRAFT (6 Dec, its second set, after Ladi found the first "a little too suspicious",
-   * docs/lanternfall/part2-day-passage-draft.md), unseen by Ladi and with no takes, so each shows with the draft mark and makes no
+   * and `again` after; `once` is said with the first `again` only. The lines are the story thread's second set (docs/lanternfall/part2-day-passage-draft.md), approved by Ladi
+   * (6 Dec: "The lines all look good. we can voice them and add them to the build"), so they carry no draft mark; a line with no take yet makes no
    * sound; his thoughts are silent as always. The boy stays asleep. A line holds `lineSec` and `perChar` more a letter.
    */
   talk: {
@@ -62,7 +62,6 @@ export const DAY = {
       lamp: {
         first: [T("lamp", "Is there dark up there? Proper dark, like this?"), T("rook", "There's dark. Who here has seen the lift?"), T("lamp", "Outrider. Only him, the rest of us never... ask him.")],
         again: [T("lamp", "Mind the hooks, I've only now put an edge on them.")],
-        // Ladi may cut this thought: delete this one line to switch it off.
         once: [T("rook", "Too heavy for lamp work.", true)],
       },
       gate: {
