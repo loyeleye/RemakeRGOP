@@ -38,7 +38,7 @@ wins, then the story bible, and this file gets fixed.
 - Arc 1 Part 2: the same coat torn and dusty, dust on one cheek, a small scratch on his forehead, clean shaven.
 - From Arc 2: short neat beard; long dark charcoal hooded coat, ash and mud on it.
 - The hook on his hip: Lumi's lantern hangs there at the crew's camp, until Outrider takes it from his hip
-  after run 2 [L]. How the lantern man's throw is shown [L, 7 Dec 11:30 AM]: "I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens." So pictures of the lantern being handled are saved for Outrider's grab. From then it is empty until Zohra's shuttered lantern (after run 8).
+  after run 2 [L]. How the lantern man's throw is shown [L, 7 Dec 11:30 AM]: "I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens." So pictures of the lantern being handled are saved for Outrider's grab. From then it is empty until Zohra's shuttered lantern (after run 8). A high arc [L, 7 Dec 12:25 PM, to the build thread]: "It probably has to be a high arcing throw since Rook and the lantern man are very close to each other on the map". Rook's "Please don't throw it." depends on the toss being seen [L, 12:23 PM: "That will influence whether that line should be changed or kept"]; held until the build reports.
 
 **3. Voice and dialogue rules**
 - Sentences: short; one plain sentence where possible. Says little aloud; thoughts are bubbles, UNVOICED [L, 5 Dec,

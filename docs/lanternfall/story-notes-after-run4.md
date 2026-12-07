@@ -2660,3 +2660,9 @@ Ladi: "Let's take this one. It tells us nothing about Solenne's reasonability or
 The line (my wording, Ladi's pick): "Somebody we'd sooner not meet again, friend, that's all she is. Don't you
 worry about it. We'll be gone before she comes round." On both pages. My pick (the grievance line) was not
 taken; a grievance still tells the player there was an order and a refusal.
+
+## 7 Dec 2026, 12:22 PM to 12:25 PM: the lantern toss goes to the build as a trial [L]
+Ladi, 12:22 PM: "Was the game able to simulate the lantern man toss". Not tried until now; sent to the build
+thread at 12:23 PM with Ladi's 11:30 AM and 12:22 PM messages attached, lines unchanged. Ladi, 12:23 PM: "That will influence whether that line should be changed or kept". My reading [D]: "that line" is Rook's "Please
+don't throw it." (and "It's brass, what harm?" with it); both held until the build reports. Told Ladi the reading.
+Ladi to the build thread, 12:25 PM, copied to me: "It probably has to be a high arcing throw since Rook and the lantern man are very close to each other on the map"

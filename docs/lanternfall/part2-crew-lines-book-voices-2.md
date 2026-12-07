@@ -106,7 +106,7 @@ an arm's length away.
 - Outrider, from his keg [D]: "Now, that's his. Give it back to the man."
 - The lantern man [D, new]: "I'm giving it back. I only wanted a look at how it's put together. Here."
 - He throws it back, and the player sees it on the map: the lantern flies from his figure to Rook's and then
-  hangs on Rook's hip. (Not built.) [L, 7 Dec 11:30 AM: "I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens."]
+  hangs on Rook's hip. (Not built; the build thread is trying it, 7 Dec 12:23 PM.) A high arc [L, 7 Dec 12:25 PM, to the build thread, copied to me: "It probably has to be a high arcing throw since Rook and the lantern man are very close to each other on the map"]. Rook's "Please don't throw it." and "It's brass, what harm?" are HELD until the build reports [L, 12:23 PM: "That will influence whether that line should be changed or kept"]. [L, 7 Dec 11:30 AM: "I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens."]
 - Rook [D, as agreed 6 Dec]: "Please don't throw it."
 - The lantern man [D, as agreed 6 Dec; back after the test; said without looking up, a voice direction]: "It's brass, what harm?"
 - Again, the lantern man [D, new]: "If it ever needs mending, bring it to me. I'd like to see
