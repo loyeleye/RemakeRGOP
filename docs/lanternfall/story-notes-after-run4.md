@@ -1076,11 +1076,11 @@ her real lines): the old lines came last and second to last ("can't" says inabil
 her something"). Top: "That was the only one you get, Salvage." and "I won't do that twice, Salvage.", both
 close in meaning to Ladi's line; then "You were told to stay behind it, Salvage."; then "I should have let it
 have you. Stay behind it." (strong, but she may not mean it, and she never lies).
-Sent to Ladi at 11:33 AM: my recommendation is that Ladi's own line becomes the only save line (one save a
+Sent to Ladi at 11:27 AM: my recommendation is that Ladi's own line becomes the only save line (one save a
 fight); three alternates offered if variety is wanted. Not picked.
 Asked of gameplay and build: do save lines play in run 3? Ladi's ruling is that she says nothing to Rook in
 run 3 and her first words to him are at the shard throw; if they do, run 3's save should be silent.
-- 11:33 AM, gameplay thread: in the build a save plays a line in any run (`src/server/offspring.ts`, caught()),
+- 11:27 AM, gameplay thread: in the build a save plays a line in any run (`src/server/offspring.ts`, caught()),
   so a catch in run 3 would have her speak to him before the shard throw, against Ladi's ruling. Asked the
   build thread at 11:35 AM to make run 3's save silent (it restores the ruling), and to hold the save list
   until Ladi picks; offered "only Ladi's line in run 4" as a safe interim.
@@ -1094,7 +1094,7 @@ lines stay out until Ladi picks.
 
 ## 5 Dec 2026, 11:36 AM: one save line only [L]
 Ladi (this thread): "I think we can just keep the one line like you recommend." That answers my
-recommendation of 11:33 AM that Ladi's own line becomes the only save line. So:
+recommendation of 11:27 AM that Ladi's own line becomes the only save line. So:
 - The only save line is "I saved you once. There won't be a next time." [L]. It is said in run 4 only, and
   she saves him once a fight, so the player hears it at most once a try.
 - "I can't do that twice, Salvage." and "That cost more than you're worth. Stay behind it." are retired and
@@ -1129,7 +1129,7 @@ caught() is reached only when the shard's glow is above zero or the shard is its
 shown only in run 4 (`this.run !== 4` returns before `msg.shard`). In run 3, if it lands on him he is thrown
 clear and "never hurt" (landedOn()). So no save can happen in run 3, and the guard the build added to
 caught() at my asking guards nothing.
-What was wrong: my 11:33 AM question ("do save lines play in run 3?") and the answer "a save plays a line in
+What was wrong: my 11:27 AM question ("do save lines play in run 3?") and the answer "a save plays a line in
 any run" were both about the code's shape, not about what can happen in play. I then told Ladi "in run 3 she
 now saves him in silence". Corrected with Ladi at 11:43 AM, and in `voice-direction-runs2-4.md` and
 `part2-demo-voice-list.md`. The entries above of 11:31 and 11:36 AM that speak of a silent run 3 save are
@@ -2198,7 +2198,7 @@ him first [L]; the risk is that he is funnier and so harder to hate. Offered: a 
 of the other four, then one names-hidden test of all five. Waiting on Ladi for whether to go on and which
 books. The card on which page to carry forward is still open. Nothing in the build, no takes.
 
-## 7 Dec 2026, 1:19 AM to 1:33 AM: the book-voice try, tested; the lantern man's book voice withdrawn
+## 7 Dec 2026, 1:19 AM to 1:27 AM: the book-voice try, tested; the lantern man's book voice withdrawn
 Ladi, 1:19 AM: "How about you propose 4. I think this runs the risk of very divergent personalities that can't fit on the same screen but let's see how it works out anyway."
 Proposed and written (`part2-crew-lines-book-voices.md`, [D]): Outrider on Mack (Cannery Row), the cook on Ma
 Joad (The Grapes of Wrath), the gate one on Puddleglum (The Silver Chair), the lamp hand on Scout (To Kill a

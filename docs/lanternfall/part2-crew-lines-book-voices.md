@@ -1,11 +1,11 @@
-# Part 2: the crew, lines, THE BOOK-VOICE TRY: each of the five modelled on a different book's speaker (story thread, 7 Dec 2026, 1:25 AM)
+# Part 2: the crew, lines, THE BOOK-VOICE TRY: each of the five modelled on a different book's speaker (story thread, 7 Dec 2026, about 1:22 AM)
 
 Status: AN EXPERIMENT [D] for Ladi, at Ladi's ask. Not in the build. No takes. The scenes and what each line has
 to do are the same as before. Ladi's own lines [L] are unchanged. Where an agreed line [A] did not fit the
 person's new voice, a line in the new voice stands in its place and is marked, and the agreed line is listed
 at the end. Nothing agreed is thrown away by this page.
 
-**CHANGED AFTER THE TEST (1:33 AM).** Record: `workflow/crew-book-voices-test.md`. The page won the blind
+**CHANGED AFTER THE TEST (1:27 AM).** Record: `workflow/crew-book-voices-test.md`. The page won the blind
 comparison with version 2, two readers of three, and all three said its five sound like five people. All four
 readers also said the lantern man sounded like he came from another story, and Ladi said at 1:24 AM that his
 charm is a risk: "He outshines Rook and even Solenne with only a few lines." So:
