@@ -52,7 +52,8 @@ arm's length away.
 - The lamp hand: "Never met a sky man before. Is it true you lot eat every day?"
 - Rook: "Every day, and twice when the work's heavy."
 - The lamp hand: "Twice. And you fell out of a place like that? I'd have held on."
-- Rook does not answer. He looks at the lamp she has just filled.
+- Rook, a bark bubble: "..."
+- He looks at the lamp she has just filled.
 - Second tap: a few chords on her squeezebox; she stops when she sees him looking.
 
 **The boy**, apart, hood up. He looks up at Rook and draws breath to speak, then looks down again.
