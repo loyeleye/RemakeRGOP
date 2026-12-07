@@ -2311,3 +2311,25 @@ Ladi, 10:14 AM: "Yes cut the tail. It doesn't bother me, I'm just trying to be c
    Rook line there is mine to audit and change, including the ones Ladi kept or added a word to. In the bible
    under Rook and on the audit page.
 3. The fire thought does not bother Ladi; it stays.
+
+## 7 Dec 2026, 10:16 AM to 10:22 AM: the audit agreed; the boy's three pictures; a whole read [L ask; D pictures; tested]
+Ladi, 10:16 AM: "Okay I read the audit and it looks good to me. What's next? The only other issue I have in my mental backlog is that we may have dialed back Fen a little too much. Do you think he reads as too quiet and plain? Or no?"
+Ladi, 10:17 AM: "I haven't seen the new scenes with new Rook and crew so I could be wrong."
+1. The Rook camp audit "looks good" to Ladi. That is agreement with the audit, not a lock on any line; all
+   camp lines are still drafts.
+2. My answer on Fen: quiet is right, plain is the fault, and the cure is things he does, with no new words
+   (bible: he does not talk to Rook before camp 2). Three pictures, all [D], not yet judged by Ladi: he cups
+   his hand round the flame as Rook does; he raps a post with his knuckles as Rook raps one with his staff;
+   on the second night he has moved to the gap beside Rook's place.
+   My fault: in chat I offered "Rook shifts his staff to his other hand" for the second picture without
+   checking the bible, which keeps a staff in the right hand. Changed to the rap on the post before it went
+   on the page; said so on the page and to Ladi.
+3. Test (`workflow/fen-pictures-test.md`): the pictures won three readers of three. Two asides cut after it.
+   All three said the boy never risks anything and Rook never notices him back. Open with Ladi.
+4. The whole read, two cold readers: the people can be told apart, but both said lighting the big fire was
+   not a choice they would have made, and both stopped going along at the talk of "she" on the second night,
+   because the warning and the big ask fall on the same evening. Proposed to Ladi, not done: try the same
+   words earlier, by day. Both also called "Wait, I lit that fire for them." his weakest line.
+5. `part2-crew-read-through.md` is the lines page with the marks off, for Ladi to read in one sitting, with
+   eight yes or no questions at the bottom. The lines page stays the working page.
+Lesson: check the carries table before I describe anything a hand does, in chat as well as on a page.

@@ -334,6 +334,9 @@ hanging made a cold reader take her for a plant.
   his warm-up for after run 6."; and 9:25 PM: "We can have him talk some where it's necessary but not show too much of his personality until later."]. So at the crew's camp and on the lamp run he says only
   what the player needs, in few plain words; camp 2, after run 6, is where his manner first shows, he is funny
   and he gives his name. No "Mister", no run-ons and no sincere-and-wrong before then.
+- At the crew's camp he is shown by what he does, not by words [D, 7 Dec 10:20 AM; won a blind test three of
+  three; not yet judged by Ladi]: he copies Rook's cupped hand at a lamp post, raps a post with his knuckles
+  as Rook raps one with his staff, and on the second night sits in the gap beside Rook's place.
 - Never says: a joke on purpose; wordplay; anything funny in a beat that should hurt [L]. One wrong line and a
   correction "isn't funny. It's just anal": if he's funny, he keeps going [L].
 - Real lines: "Mister?" (Arc 2 Part 2) [L]. Camp 2 [L "looks alright"]: "The sun gave light, and the light owes us."
