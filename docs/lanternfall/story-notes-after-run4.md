@@ -2818,3 +2818,20 @@ Wordless fades through black for the three changes where hours pass; at the gate
 cloud shadows racing then slowing as the grey light drops, nobody sped up, the crew walking to the evening
 places; the boy gets up at dusk and stands by the gate on the far side from Outrider's post. The build named
 the dawn idea (last ring lamp out, shapes thinning) and the sound lead to Ladi as left out. Not seen by me.
+
+## 7 Dec 2026, 3:52 PM: preview 373 has the dawn; and "no sun" was my draft, not a ruling [my fault]
+Build thread: preview 373 has everything that was left out. Dawn: the day opens dark with the view standing
+back, the gate-side ring lamp burning until about 7.5 s, all seven shapes thinning away from 6 s, the light up
+flat and grey, then the view comes in to Rook; the gate one's line starts about 3.6 s in. The lamp run holds
+2 s on the lit road before the card. Under each black the air is silent and returns a second before the
+picture. Not seen by me.
+The build also flagged: the camp's existing day look has a sun and a warm low-sun stage on the way to dusk
+(CAMP_DAY in themes.ts, older than today), which conflicts with what I told it.
+My mistake: at 3:35 PM I told Ladi and the build "No sun reaches the low grounds" as settled. Checked the
+bible and these notes: Ladi never ruled it. "Grey daylight with no sun in it" is my own wording on the day
+page, which Ladi read without comment; that is not a ruling. Ladi's own idea at 3:33 PM included "sun rays".
+What supports a sunless low ground is only inference: the Sun Eater, "The sun gave light" in the past tense,
+Solenne "to become the new sun", a world lit by lamps. Corrected to Ladi and to the build thread at 3:53 PM,
+and asked Ladi on a card: flat grey with no sun (my recommendation), keep the sun as built, or a sun above the
+cloud that shows only as grey below. Build told to leave CAMP_DAY and the new dawn as they are until Ladi
+answers. Lesson, again: a description on a page of mine is a draft until Ladi says it, however often I repeat it.
