@@ -2086,3 +2086,10 @@ From the same blind read (round 1 on batch 1 of the lines): "He's not theirs." b
 of them."; Outrider's reply to "my girl is on her own" read as leverage ("he is using the daughter as leverage
 within seconds") and is now a clumsy reassurance; "Yours is deeper" cut. The reader would light the road at 4
 of 5 and did not guess the fire.
+
+## 6 Dec 2026, 9:13 PM: both wary thoughts stay as approved [L]; "He sits apart from all of them." [A]
+Ladi, 9:13 PM: "Keep both of the original lines for lantern and hands, honestly. I like the phrasing of the watching their hands better than the other phrasing so I agree." And: "I like the change to "He sits apart from all of them.""
+So "I'll eat, and I'll watch their hands while I do." and "He weighed that like a man who means to sell it."
+stay word for word; my softened wordings are dropped. In the bible and `part2-crew-lines-v1.md`. Ladi has the
+whole first set (first night, day, first ask) to judge; "the crew never lie to him" is still unruled and
+batch 2 is being written on it as my assumption.

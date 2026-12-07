@@ -19,8 +19,7 @@ So: he is careful the way anyone would be, grateful, and in need. His thoughts k
 has seen. **The two older approved thoughts [L, 9:02 to 9:04 PM].** Ladi's card answer: "Soften both, I will reword"; then
 "Let's try softening them"; then "I think him being wary of someone touching his daughter's lantern is
 different because that's the one thing he would be guarded about." and "Though I am open to your thoughts
-here. If you have pushback or doubts, say so." So the hands thought is softened below [D], and the lantern
-thought stays guarded: kept as approved unless Ladi picks my softer wording. Both wordings are with Ladi.
+here. If you have pushback or doubts, say so." RULED [L, 9:13 PM]: "Keep both of the original lines for lantern and hands, honestly. I like the phrasing of the watching their hands better than the other phrasing so I agree." So both stay exactly as approved and my softer wordings are dropped.
 
 **How each one talks (the sheet, one line each).** Outrider: cheerful; asks a question and answers it himself.
 The cook: firm and plain; tells you the next thing to do; never jokes. The lantern man: talks about the thing
@@ -42,16 +41,14 @@ wagon one of them has Lumi's lantern in his hands. The player walks Rook round. 
 **The cook**, at the pot. She holds a bowl out before he has asked.
 - The cook [D]: "Here. Eat it while it's hot."
 - Rook [D]: "That's kind."
-- Rook, thought [D, softened at Ladi's ask; was "I'll eat, and I'll watch their hands while I do."]: "I'm in no
-  place to refuse this, and I'll keep my eyes open."
+- Rook, thought [L, kept 6 Dec 9:13 PM]: "I'll eat, and I'll watch their hands while I do."
 - Again, the cook [D]: "There's more when that's gone."
 
 **The lantern man**, at the back wagon, turning Lumi's lantern over in his hands. Outrider is on his keg an
 arm's length away. (The picture of the lantern on a stranger's palm is held here, as built.)
 - The lantern man [D]: "Look at the cage on this. One piece, not a join in it. Who makes that?"
-- Rook, thought (approved; kept, since the lantern is "the one thing he would be guarded about" [L]): "He
-  weighed that like a man who means to sell it." Softer alternative offered to Ladi [D]: "That is Lumi's. I
-  don't like it in another man's hands."
+- Rook, thought [L, kept 6 Dec 9:13 PM; the lantern is "the one thing he would be guarded about"]: "He weighed
+  that like a man who means to sell it."
 - Rook [D]: "They're made that way at home. I'd like it back."
 - The lantern man [D]: "Easy, I'm only looking."
 - Outrider reaches over, takes it out of the lantern man's hands and lobs it to Rook without looking [L, 28 Nov:
@@ -75,7 +72,7 @@ arm's length away. (The picture of the lantern on a stranger's palm is held here
 - Second tap: a few chords on her squeezebox; she stops when she sees him looking (as built).
 
 **The boy**, apart, hood up. He looks up at Rook and draws breath to speak, then looks down again.
-- Rook, thought [D; was "He's not theirs.", a guess stated as fact]: "He sits apart from all of them."
+- Rook, thought [A, 6 Dec 9:13 PM: "I like the change to "He sits apart from all of them.""; was "He's not theirs."]: "He sits apart from all of them."
 - Again, the cook, from the fire [D]: "Leave him be. He'll talk when he's ready."
 
 **The shapes at the edge of the light.**
