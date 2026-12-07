@@ -15,11 +15,14 @@ to the crew is told by the Fixer later, so the boy does not tell it here.
 ## 5. THE LAMP RUN WITH THE BOY
 **Ladi, 9:24 PM [L]:** "Fen is talking a lot here. I thought we were saving his warm-up for after run 6." Right: the notes have Fen silent until camp 2, after run 6, where he first
 talks and is funny. My first version of this run (and the lines in the build since 1 Dec, also mine) spent
-that early. REWRITTEN 9:25 PM [D]: the boy does not speak on the lamp run.
+that early. Then Ladi, 9:25 PM [L]: "We can have him talk some where it's necessary but not show too much of his personality until later."
+REWRITTEN 9:26 PM [D]: the boy has two short plain lines, where the player needs them, and nothing of his
+manner (no "Mister", no run-ons, no humour) until camp 2.
 **The player sees:** the dark road past the gate, a line of dead posts. The boy walks beside Rook, hood up.
-- At the first post the boy sparks it without a word and looks at Rook. It starts to die. Rook feeds it.
-- Rook [D, as built]: "Keep it small."
-- The boy makes the next one tiny. It is the smallest on the road.
+- At the first post the boy sparks it, and it starts to die.
+- The boy [D]: "I can start them. They don't stay."
+- Rook feeds it. Rook [D, as built]: "Keep it small."
+- The boy makes the next one tiny. The boy [D]: "Like that?"
 - Rook [D]: "That's it. Hold it there."
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook [D]: "That small one will still be going at dawn."
@@ -109,7 +112,7 @@ answer, then shown the reveal) and one bible check of batch 2. The lines above a
   here is done" from the day, and they shake on it. The yes is a handshake the player gives.
 - A beat between the tune and the ask (the cook collects the bowls).
 - The boy: I first gave him "Mister" and a sincere-and-wrong exchange. Ladi caught that this spends camp 2;
-  he is now silent on the lamp run (see section 5).
+  he now has two short plain lines on the lamp run and no more (see section 5).
 - Rook's line at the last post is short and about the flame. His question to Outrider about the boy is gone;
   the boy says why he is along.
 - "Whoever built that brazier knew the work." read as a warning, so his thought on the road is now about the
@@ -129,7 +132,7 @@ line in the bible was out of date: Ladi ruled on 5 Dec that nobody hums and the 
 ## THE COUNT
 New or changed spoken lines: 21. New or changed thoughts: 1.
 - A question the speaker answers himself: 4, all Outrider's (the road lit; crossed her; first light; the yard).
-- The boy: no lines.
+- The boy: two short plain lines.
 - Sayings: none. Counting: none.
 **My inventions, for Ladi to rule:** "my nan had it"; the cook sending the boy to the wagons; Rook pressing once more after Ladi's three
 lines about "she", and Outrider's answer; the handshake.

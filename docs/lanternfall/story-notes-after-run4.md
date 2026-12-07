@@ -2137,3 +2137,8 @@ build's lamp run lines for the boy should come out when the set is agreed.
 Lesson: a character's first real scene is a payoff someone is saving. Before giving anyone lines, find where
 they FIRST speak in the plan and check I am not ahead of it. The cold readers could not have caught this;
 they asked for more Fen, and I followed them over a ruling.
+
+## 6 Dec 2026, 9:25 PM: the boy may talk where necessary, without his personality yet [L]
+Ladi, 9:25 PM: "We can have him talk some where it's necessary but not show too much of his personality until later."
+Lamp run now [D]: the boy has two lines, "I can start them. They don't stay." and "Like that?". In the bible
+under Fen and in batch 2.

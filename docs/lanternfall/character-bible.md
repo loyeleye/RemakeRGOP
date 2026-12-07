@@ -317,8 +317,9 @@ hanging made a cold reader take her for a plant.
 - Tics: "Mister". Takes someone's words exactly and acts on them in the wrong context; sincere and wrong [L].
 - Under stress: goes silent (runs 5 and 6, after the yard).
 - He does not talk to Rook before camp 2 [L, 6 Dec 9:24 PM: "Fen is talking a lot here. I thought we were saving
-  his warm-up for after run 6."]. At the crew's camp and on the lamp run he says nothing; camp 2, after run 6,
-  is where he first talks, is funny and gives his name. No "Mister" and no sincere-and-wrong before then.
+  his warm-up for after run 6."; and 9:25 PM: "We can have him talk some where it's necessary but not show too much of his personality until later."]. So at the crew's camp and on the lamp run he says only
+  what the player needs, in few plain words; camp 2, after run 6, is where his manner first shows, he is funny
+  and he gives his name. No "Mister", no run-ons and no sincere-and-wrong before then.
 - Never says: a joke on purpose; wordplay; anything funny in a beat that should hurt [L]. One wrong line and a
   correction "isn't funny. It's just anal": if he's funny, he keeps going [L].
 - Real lines: "Mister?" (Arc 2 Part 2) [L]. Camp 2 [L "looks alright"]: "The sun gave light, and the light owes us."
