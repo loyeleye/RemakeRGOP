@@ -424,6 +424,8 @@ export function sitCast(name: string) {
   return models[`${name}-sit`] ? `${name}-sit` : name;
 }
 const SEAT_NORTH = -0.5;
+/** The camp's gateway: how far west of the tile's middle the open leaf's gap is, the gate's row from the board's middle (the pieces stand half a tile north of it), and the tiles either side over which a walker eases across. */
+const CAMP_GATE = { dx: -0.75, row: 4.5, over: 2.5 };
 /** Where the underside of a seated figure's thighs is, of its height (the cast thread's numbers): a seat higher than that lifts the figure onto it. */
 const SIT_CONTACT: Record<string, number> = { "fen-sit": 0.21 };
 /** Where the pot goes in the boy's own space (the cast thread's README), and the low stone it stands on. */
@@ -5234,7 +5236,11 @@ export class World {
       const moving = p.px !== p.x || p.py !== p.y;
       // The camp's seats: drawn on the seat beside the tile they stand on, where the room says so, and lifted onto a seat higher than their own.
       const seated = moving ? undefined : st.camp?.acts?.find((q) => q.id === p.id && q.top !== undefined);
-      const wx = this.worldX(b, x + (seated?.off?.[0] ?? 0));
+      // The camp's gate: its open leaf is the west one, so the way through is west of the gateway tile's middle (the gate measured in the scene,
+      // 6 Dec: the gap runs from 1.5 west to the middle, the east leaf shut; Ladi: "They walk through a closed door on the right side of the gate").
+      // Whoever passes the gateway is drawn that much west, eased in and out over the tiles either side.
+      const gateDx = st.camp && Math.abs(x - b.center.x) < 0.6 ? CAMP_GATE.dx * Math.max(0, 1 - Math.abs(y - b.center.y - CAMP_GATE.row) / CAMP_GATE.over) : 0;
+      const wx = this.worldX(b, x + (seated?.off?.[0] ?? 0)) + gateDx;
       // The camp's pieces stand half a tile north of the tile of the same number (measured in the scene, 6 Dec: Ladi, "it looks like they are
       // sitting on air. They should have the logs and stones to sit underneath"), so a seated figure is drawn that much north, on the seat itself.
       const wz = this.worldZ(b, y + (seated?.off?.[1] ?? 0) + (seated && rig.cast?.endsWith("-sit") ? SEAT_NORTH : 0));

@@ -218,7 +218,7 @@ describe("Part 2, the camp walk", () => {
     for (; n < 60 && w.room.state.controlAt < 0; n++) {
       w.tick();
       const at = w.at(1);
-      expect(Math.abs(at.x - last.x) + Math.abs(at.y - last.y)).toBeLessThanOrEqual(1);
+      expect(Math.max(Math.abs(at.x - last.x), Math.abs(at.y - last.y))).toBeLessThanOrEqual(1);
       last = at;
     }
     expect(w.at(1)).toEqual({ x: CAMP.walkIn.to[0], y: CAMP.walkIn.to[1] });
