@@ -453,7 +453,7 @@ street and we're even."
 | Hob | Storyteller who tinkers; the tale in Arc 2 Part 3. Irish, fair [Cast]. | not written | Bible |
 | The courier | Main unit; watches third parties for Corvin; devout | "we", never "I"; "lamplighter"; never names Hesta | D |
 | The unit man | Runs the sale; tired; frightened of the main unit | never prices or counts aloud | D |
-| The crew | Cook, lantern man, lamp hand, gate one | unfinished thoughts, food and work; "our lad" | D |
+| The crew | Cook, lantern man, lamp hand, gate one | unfinished thoughts, food and work; "our lad". At the camp they must give "reasons to be suspicious and reasons to think they are just regular people at the same time" [L, 6 Dec 5:47 PM]; not "the original bandits that would burn the boy" | voice D; the balance L |
 | Brin (trainee N1; Trainee Three on the board) | First flashback; places second, goes below. Earnest, anxious, not a rival | runs on in what-if chains and turns each worry back on himself; makes himself the joke without meaning to; no vows, no boasts, no wish to be watched (Hesta's). Not Fen: Brin is anxious and right about himself, Fen is sincere and wrong | D (brief given to a cold writer, 1 Dec) |
 | Odile (trainee N4; Trainee Six on the board) | First flashback; places third, goes below. Sees small things others miss | reports exactly what she sees in full plain sentences, then works slowly toward what it means and gets there late or not at all; not dry, not a wit, never deflates anyone; never counts aloud (Lumi's alone) | D (brief given to a cold writer, 1 Dec) |
 | Maudie | Kind neighbour; older Latina woman, green headscarf, gold hoops [Cast] | talks around the thing and says so | D |

@@ -5,7 +5,76 @@
 > as the record. Ladi opened this doc on 6 Dec, met that old table first and reasonably took it that I had
 > given the crew things to do and no lines. My fault: new work goes at the top of a doc, not the bottom.
 
-## THE TALK LINES FOR THE DAY (6 Dec; all my draft [D]; in the preview from version 360 with the draft mark)
+## THE TALK LINES FOR THE DAY, SECOND VERSION (6 Dec, 5:49 PM; all my draft [D])
+**Why a second version. Ladi, 5:47 PM [L]:** "This kind of makes them seem like the original bandits that would
+burn the boy if given the chance. It reads a little too suspicious. I thought we would try to toe the line a
+little bit more where they give you reasons to be suspicious and reasons to think they are just regular people
+at the same time. One thought: should we treat this almost like a mystery minigame in deducing their
+intentions? I think that might be going too far potentially and adding more content than the player would be
+able to keep up with."
+**The rule this gives [L]:** at the camp the player gets reasons to be suspicious AND reasons to think they are
+just regular people, at the same time. In the first version four of the five had a shadow and nobody was simply
+likeable.
+
+**The cook**, at the fire. She speaks first.
+- The cook: "Sit. It's the same pot as last night and there's plenty."
+- Rook: "Where are the boy's people?"
+- The cook: "He's not said. He came in out of the dark one night and sat down by the pot, so he gets fed. Same as
+  you. Sit."
+- Repeat, the cook: "Sit and eat."
+
+**The lamp hand**, mending the long hooked poles. She speaks first.
+- The lamp hand: "Is there dark up there? Proper dark, like this?"
+- Rook: "There's dark. Who here has seen the lift?"
+- The lamp hand: "Outrider. Only him, the rest of us never... ask him."
+- Repeat, the lamp hand: "Mind the hooks, I've only now put an edge on them."
+- After the repeat, Rook, thought: "Too heavy for lamp work." (THE DIAL: this is the one planted doubt. With
+  it a cold reader came out "55%" trusting, "tilts to suspicion, mildly". Cut it and the camp tilts to trust.)
+
+**The gate one**, inside the gate, looking down the road.
+- Rook: "Where does that road go?"
+- The gate one: "The yard. Old walls. There's posts the whole way, if anybody'd light them."
+- Repeat, the gate one: "Fine by day as far as the first post. After that, I'd not."
+
+**The lantern man**, at the back wagon. He holds up a small brass part and speaks first.
+- The lantern man: "What's this off, do you know? A year I've had it and nobody can tell me."
+- Rook: "It's a shutter catch. Off a lamp."
+- The lantern man: "A shutter catch. A year, and it's a shutter catch."
+- Repeat, the lantern man: "A shutter catch. I'd never have got that."
+
+**Outrider**, by the back wagon.
+- Rook: "Can a man walk to the big town?"
+- Outrider: "Three nights, friend, and not a lamp on the road. Can a man walk that alone with no light in him? He
+  cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you onto
+  it ourselves."
+- Repeat, Outrider: "Are you short of anything, friend? You are not, you've only to ask."
+
+**The boy**, asleep sitting against the west cart, hood up. He does not wake and has no line.
+- Rook, thought: "He sleeps sound, with all of them walking past."
+- Repeat: nothing.
+
+**What pulls each way now.** Regular people: the cook feeds whoever walks in; the boy sleeps sound among them;
+the lamp hand is curious about the sky; the lantern man and Rook talk hardware; Outrider will not let a guest
+walk into the dark. Reasons for doubt: nobody has asked where the boy belongs; hooks too heavy for lamp work;
+Outrider answers "can I leave" with "stay". The same facts serve both readings, which is the point.
+
+**No minigame [my view, in line with Ladi's own doubt].** No clue list, no deduction step, nothing to solve. The
+taps are optional, each gives one small true thing, and Rook's thoughts notice without concluding. The answer
+comes two scenes later whatever the player has worked out.
+
+**Second cold read (`workflow/camp-day-blind-2.md`, one reader, this version less three fixes made after it).**
+"about 55% they are decent scavengers who are hiding something, 45% a predator crew using a lure"; the cook's
+line "reads as real hospitality"; best exchange "the lantern man and the shutter catch ... small, human and
+funny"; "The balance tilts to suspicion, mildly", mostly from the hooks ("look like they are for catching
+people") and Outrider's smoothness. Fixed after it: "Him. Only him" was unclear, now "Outrider. Only him";
+the gate one's joke about burning the stew read as "a joke set up for the reader", so his first repeat is back;
+Rook's question to the lamp hand is now about the lift, because he "barely sounds like a man desperate to get
+home". Not fixed: the reader found Outrider's two self-answered questions "too neat"; that is his voice.
+New inventions here, for Ladi: the cook's account of the boy ("He came in out of the dark one night and sat
+down by the pot"; the bible has "followed the nearest fire, which was the crew's. They kept him", and the
+Fixer still tells Rook whose boy he is [L]); the shutter catch; the lantern man a year with the crew or more.
+
+### The first version of 6 Dec, 5:11 PM (superseded; kept as the record)
 **The cook**, at the fire. She speaks first.
 - The cook: "Sit. It's the same pot as last night and there's plenty."
 - Rook: "Where are the boy's people?"
@@ -44,6 +113,7 @@ Why he stays asleep: the crew say "Don't mind our lad. He doesn't talk much.", a
 first post that night. If Ladi wants him awake in the morning, that changes both.
 
 Nobody refuses to answer. The cook closes her subject; that is as near as it comes.
+
 
 The reasons, the checks and what is my invention are in the section "ADDED 6 Dec 2026" near the end.
 
