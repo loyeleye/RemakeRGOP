@@ -148,8 +148,8 @@ against a cart.
 - Rook feeds it: he pulls wisps into the boy's flame until it holds. Rook: "Keep it small."
 - The boy makes the next one tiny. The boy: "Like that?"
 - Rook: "That's it, hold it right there."
-- When a post holds, Rook raps it once with the heel of his staff and walks on. Two posts later the boy raps
-  his with his knuckles and walks on after him. Rook is ahead with his back to it.
+- On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
+  he waits by the full lamp until Rook comes back in from the dark, and walks to the next post at his side.
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook: "That small one will still be going in the morning."
 - The boy looks at it, and then at him, and says nothing.
@@ -185,6 +185,8 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 
 ## 7. THE ROAD TO THE YARD
 - The posts he lit, all the way down. The gate one walks last and keeps looking behind them.
+- The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
+  it and looks up at it, then at Rook, and walks on.
 - At the yard, the cook, to the boy: "You stay by the wagons. You don't come down till I come and get you."
 - Rook, thought: "One fire, then three nights' walking."
 
@@ -202,9 +204,10 @@ Unchanged.
 - From here as built.
 
 ## QUESTIONS FOR LADI (yes or no is enough)
-1. **The boy's two pictures** (the rap on the post, his new seat by Rook). Keep them? The cupped hand is cut
-   by your word, since the run is played by pulling. I am checking with gameplay whether the rap on the post
-   fits how the run plays.
+1. **The boy's three pictures.** On the lamp run, after the small lamp, he waits for Rook and walks to each
+   post at his side. On the road the next night the small lamp is still lit, and he slows at it. On the second
+   night he sits beside Rook's place. Keep them? The cupped hand and the rap on the post are cut, since neither
+   is something the run can show.
 2. **Where the talk of "she" sits.** Both readers who read the whole stretch stopped going along there: they
    hear a warning, it is brushed off, and Outrider asks for the big fire the same evening. Shall I try the same
    words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would

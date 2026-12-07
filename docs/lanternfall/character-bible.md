@@ -343,9 +343,10 @@ hanging made a cold reader take her for a plant.
   his warm-up for after run 6."; and 9:25 PM: "We can have him talk some where it's necessary but not show too much of his personality until later."]. So at the crew's camp and on the lamp run he says only
   what the player needs, in few plain words; camp 2, after run 6, is where his manner first shows, he is funny
   and he gives his name. No "Mister", no run-ons and no sincere-and-wrong before then.
-- At the crew's camp he is shown by what he does, not by words [D, 7 Dec 10:20 AM; not yet judged by Ladi]:
-  on the second night he sits in the gap beside Rook's place; on the lamp run he raps a lit post with his
-  knuckles as Rook raps one with his staff (not yet checked against how the run plays).
+- At the crew's camp he is shown by what he does, not by words [D, 7 Dec; not yet judged by Ladi]: on the
+  lamp run, after the small lamp, he stops walking on ahead and goes to each post at Rook's side; on the road
+  the next night he walks beside Rook and slows at the small lamp, still lit; on the second night he sits in
+  the gap beside Rook's place.
   CUT [L, 7 Dec 10:43 AM]: Rook cupping a flame and the boy copying. "I don't see how this fits with the gameplay. It's a nice story moment but Rook doesn't cup his hands around a flame to light a fire. He pulls wisps to Fen's light to make it brighter." A picture inside a run has to be made of what the player does in that run.
 - Never says: a joke on purpose; wordplay; anything funny in a beat that should hurt [L]. One wrong line and a
   correction "isn't funny. It's just anal": if he's funny, he keeps going [L].
