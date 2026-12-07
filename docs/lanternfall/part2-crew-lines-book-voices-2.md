@@ -32,6 +32,9 @@ their famous words, place and time.
   and each one caring about one narrow thing.
 - Three of the five are now from one author (Outrider, the cook, the lantern man). Told to Ladi.
 
+**Rook's lines (8:18 AM):** five of his lines and one silence here come from `part2-rook-camp-audit.md`, which
+won its blind test three readers of three. They are drafts like everything else on the page.
+
 Marks: [L] Ladi's own or kept by Ladi. [D] mine. [D, new] mine, new on this page. [D, as agreed 6 Dec] mine,
 agreed by Ladi on 6 Dec and now a draft like the rest.
 
@@ -48,7 +51,7 @@ order.
 
 **The cook**, at the pot. She holds a bowl out before he has asked.
 - The cook [D]: "Eat that while it's hot."
-- Rook [D]: "That's kind of you."
+- Rook [D, from the Rook audit]: "I'll work for it."
 - Rook, thought [L]: "I'll eat, and I'll watch their hands while I do."
 - Again, the cook [D]: "There's more when that's gone. I don't send anybody to bed hungry."
 
@@ -77,6 +80,7 @@ arm's length away.
 - The lamp hand [L]: "Never met a sky man before. Is it true you lot eat every day?"
 - Rook [D]: "Every day, and twice when the work's heavy."
 - The lamp hand [D, changed after the test]: "Twice. And you fell out of a place like that? I'd have held on."
+- Rook does not answer. He looks at the lamp she has just filled. [D, from the Rook audit]
 - Second tap: a few chords on her squeezebox; she stops when she sees him looking (as built).
 
 **The boy**, apart, hood up. He looks up at Rook and draws breath to speak, then looks down again.
@@ -88,7 +92,7 @@ arm's length away.
   You'll get used to them."
 - The cook [D]: "They want anybody that's got no light in him. You come away from that edge and finish your
   supper."
-- Again, Rook, thought [D]: "They don't step past the last lamp."
+- Again, Rook, thought [D, from the Rook audit]: "They stop at the last lamp, and that lamp is trimmed wrong."
 
 **Things.**
 - The fire. Rook, thought (approved): "Five of them, and the boy makes six."
@@ -128,7 +132,7 @@ Same as you. Sit." / Again: "Sit and eat."
 - After that, Rook, thought [D, as agreed 6 Dec]: "Too heavy for lamp work."
 
 **The gate one.**
-- Rook [D, as agreed 6 Dec]: "Where does that road go?"
+- Rook [D, from the Rook audit]: "None of the posts down that road are lit."
 - The gate one [D, new]: "Down to the old yard. I've been down it once by day. I wouldn't go twice, and I
   wouldn't go at all by night, not if you paid me."
 - Again [D, new]: "You'd be all right as far as the first post. Past that, don't expect me to come and fetch
@@ -136,7 +140,7 @@ Same as you. Sit." / Again: "Sit and eat."
 
 **The lantern man.**
 - The lantern man [D, new]: "You'd know this. What's it off? I've had it a year and nobody here can tell me."
-- Rook [D]: "It's a shutter catch. Off a lamp."
+- Rook [D, from the Rook audit]: "That's the shutter catch off a lamp."
 - The lantern man [D, new]: "A shutter catch. Well, it's no use to me then. You want it?"
 - Again [D, new]: "It's yours if you want it. I've no lamp it fits."
 

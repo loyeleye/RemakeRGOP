@@ -2277,3 +2277,18 @@ cut of "Granny fed me too.", the trade, he tells them of his daughter, how wary 
 thoughts kept).
 Lesson: Ladi adding words to a draft is Ladi drafting, not Ladi locking. Do not raise a mark because Ladi
 touched the line.
+
+## 7 Dec 2026, 8:14 AM to 8:18 AM: the audit of Rook's camp lines [L ask; D proposals; tested]
+Ladi, 8:14 AM: "You can do the audit of Rook and his camp lines now"
+`part2-rook-camp-audit.md`: 42 lines (27 spoken, 15 thoughts). 11 of the 27 spoken were setup (9 questions, 2
+thanks); the 10 about his own life or trade were the ones readers had liked. The fault was not his voice: the
+lamplighter never looked at a lamp until the second day. Proposed six line changes and one silence; none of
+Ladi's own lines touched.
+Test (`workflow/rook-camp-audit-test.md`): readers were given ten of his settled lines from elsewhere, then the
+camp before and after. After won three of three overall, on sounding like the same man, and on "lighting the
+fire felt like my own choice". After the test: "I'll work for it." (no "Thank you."; one reader of three
+against the line as servile); "None of the posts down that road are lit."; "How many days to the big town on
+foot?" WITHDRAWN, three of three against. All three flagged the trailing dots on Ladi's "Let me take a
+look..."; reported to Ladi, not changed. The changes are on `part2-crew-lines-book-voices-2.md` as drafts.
+Lesson: give the test readers the character's settled lines from elsewhere. It is the only way a cold reader
+can say "this is a different man", which was Ladi's worry.
