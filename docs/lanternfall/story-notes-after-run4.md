@@ -2774,3 +2774,20 @@ T13 timed; the mended lamp is lit, not steadied; the "she" strip rides nothing b
 while the map shows a throw; arrival strip A shows a wide grin. The build asked for words for the goal line
 after "Not yet." (its placeholder: "Talk to the Outrider when you are ready"). My draft, sent 1:28 PM, not
 seen by Ladi: "Give the Outrider your answer when you are ready." Screen text, no take.
+
+## 7 Dec 2026, 3:27 PM: Ladi on the day and night changes at the crew's camp; my view sent to the build thread [L ask; D view]
+Ladi, in the build thread, to the story, gameplay and build threads: "the transitions between day and night and day for the crew camp runs from run 1 until run 4 are too abrupt. It almost seems like the most you see is either like a tint change with the same people standing in the same location, or it just switches instantly to the next day." Ladi offered: a tint change with people moving at about 10x speed; a fade in and out; a fade with a card such as "next day" or "the next night"; "Tell me your ideas and yeah, come up with a fix if you have a strong idea."
+My view, sent to the build thread at 3:29 PM so one plan goes to Ladi [D, not ruled]:
+- One rule: when the light comes back three things have changed (where people are, lamps lit or out, shapes at
+  the edge or gone), and the next scene's sound leads its picture by a second. A card only when a whole day is
+  skipped.
+- First night to morning: hold the still after "There is a way up.", fade to black, the fire dies in the sound;
+  come up on grey light with the camp in its day places, the last lamp going out and the last shapes thinning
+  away (the cook: they "stand there till morning"); Rook's figure walks to the pot and the gate one's line
+  starts. No card. Seeing the shapes go at dawn makes their going in the yard at night read as wrong.
+- Day to dusk: a tint over four or five seconds while the ring lamps come on one after another and the shapes
+  arrive as they light (the cook: "They come when we light the lamps"); the lamp hand walks the ring if cheap.
+- Lamp run to the second night: keep black and "The next night."; before it hold two seconds on the lit road;
+  her tune starts under the card.
+- Second night to the road: the bar's sound, a short fade, the walk.
+- Against fast-forwarding the figures: sped-up walking reads as comedy.
