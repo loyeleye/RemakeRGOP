@@ -2637,3 +2637,20 @@ morning three of three; the first night hurts the daughter scene and she is forg
 Moved to the morning on both pages as a draft: "As Rook comes to the pot, the crew are already talking." Ladi's
 words unchanged. Not built there. Still true in every place: the brush-off reads as hiding something, and
 nothing brings her back near the handshake.
+
+## 7 Dec 2026, 12:03 PM to 12:07 PM: Outrider's answer about the woman rejected and reworded [L; tested]
+Ladi, 12:03 PM, on "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing for you
+to worry about. We'll be gone before she gets here.": "This phrasing makes Solenne look like the good guy too early. And I don't believe Outrider or his crew is sensible enough to say this. Can we reword this?"
+Record: `workflow/outrider-she-answer-test.md`. Two rounds, three blind readers each. The rejected line: she is
+in the right and he is honest and self-aware, six of six (Ladi's read confirmed); also the line all six trusted
+most. On the page as a try: "She's somebody who told us to pack up and go, friend, like we answer to her. Don't
+you worry about it. We'll be gone before she comes round." (tested with "go home"; "home" dropped, untested).
+Second candidate with Ladi: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry
+about it. We'll be gone before she comes round." Not ruled yet.
+
+## 7 Dec 2026, 12:05 PM: the shapes and the boy are in run 2 (build thread, preview 366)
+Build thread's word: eleven nightshades at the foot of the yard's walls from the walk in, faint until the
+brazier has a few banks; they start to go 7 seconds after the hooks line starts and are gone in 1.5 seconds;
+the boy by the wagons, hood up, facing the brazier, through the walk in, the run and the confession. No line
+changed. Not built: a sound for the shapes; the cook's "You stay by the wagons" line. Frame:
+`/mnt/project-files/part2-build/run2-yard-shapes-and-boy.jpg`.

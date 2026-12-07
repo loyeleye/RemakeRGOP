@@ -167,8 +167,12 @@ second night. Moved to the morning as a try [L, 7 Dec 11:53 AM: "Let's try movin
 - Rook [L]: "Who's she?"
 - The cook [L]: "Trust me, you don't wanna know"
 - Rook [D]: "If she's coming here, I need to know."
-- Outrider [D]: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
-  for you to worry about. We'll be gone before she gets here."
+- Outrider [D, a try, 7 Dec 12:07 PM; the old line REJECTED by Ladi, 12:03 PM: "This phrasing makes Solenne look like the good guy too early. And I don't believe Outrider or his crew is sensible enough to say this. Can we reword this?"; "home" dropped after the test, so this exact wording is untested; record in `workflow/outrider-she-answer-test.md`]: "She's somebody who told us to pack up and go, friend, like we answer to her. Don't you worry
+  about it. We'll be gone before she comes round."
+  (Old line, rejected: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing for
+  you to worry about. We'll be gone before she gets here." The other candidate still with Ladi: "Somebody we'd
+  sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be gone before she comes
+  round.")
 - Then taps in any order.
 
 **The cook.**
@@ -294,8 +298,11 @@ shapes stand at the edge of the yard's light from the start of the run, and the 
 - Rook [D, as built]: "One of what?"
 - Outrider [D]: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
-- The shapes at the edge of the light go. The boy is by the wagons, on screen. (NOT BUILT: today the yard draws no
-  shapes and the boy has no figure in run 2. TO BE BUILT [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]. Passed to the build thread with Ladi's message.)
+- The shapes at the edge of the light go. The boy is by the wagons, on screen. (BUILT in preview 366, build thread's word, 7 Dec 12:05 PM [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]: eleven shapes
+  stand at the foot of the yard's walls from the walk in, small and faint until the brazier has a few banks in
+  it; they start to go 7 seconds after the hooks line starts, as the strip clears and Rook's thought shows, and
+  are gone in 1.5 seconds. The boy stands by the wagons, hood up, facing the brazier, through the walk in, the run
+  and the confession. No sound for the shapes. The cook's "You stay by the wagons" line is not built.)
 - Rook, thought [Ladi's own wording, 7 Dec 11:46 AM; KEPT by Ladi, 11:50 AM: "Okay let's keep the first thought and remove the second right before the offspring comes"]: "The shadows have all disappeared..."
 - It comes over the wall.
 - (REMOVED by Ladi, 11:50 AM: the second tap, "Why does it feel like something worse is coming?")

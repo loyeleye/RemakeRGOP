@@ -97,8 +97,10 @@ built here.)
 - Rook: "Who's she?"
 - The cook: "Trust me, you don't wanna know"
 - Rook: "If she's coming here, I need to know."
-- Outrider: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
-  for you to worry about. We'll be gone before she gets here."
+- Outrider (a try, reworded at 12:07 PM after Ladi rejected the old line): "She's somebody who told us to pack up and go, friend, like we answer to her. Don't you worry
+  about it. We'll be gone before she comes round."
+  (The other candidate: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about
+  it. We'll be gone before she comes round.")
 - Then taps in any order.
 
 **The cook.**
@@ -219,8 +221,9 @@ the edge of the yard's light from the start of the run, and the boy's figure is 
 - Rook: "One of what?"
 - Outrider: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
-- The shapes at the edge of the light go. The boy is by the wagons, on screen. (Not built. Ladi, 11:50 AM: to be
-  built.)
+- The shapes at the edge of the light go. The boy is by the wagons, on screen. (Built in preview 366, the build thread
+  says: eleven shapes at the foot of the yard's walls from the walk in, gone as Rook's thought shows; the boy
+  by the wagons, hood up, through the run. No line changed.)
 - Rook, thought (Ladi's line): "The shadows have all disappeared..."
 - It comes over the wall.
 - From here as built.
