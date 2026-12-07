@@ -2495,3 +2495,16 @@ strip is new art and needs Ladi's go with the set. Ladi has not yet said yes to 
   strip. Way 1 is the cheapest fallback.
 My view, told to Ladi: way 2. It also puts the lantern on his hip through the camp, which the story needs for
 Outrider taking it from his hip after run 2. Ladi has not chosen.
+
+## 7 Dec 2026, 11:24 AM: the handshake needs a way to decline [L; D draft of what a decline does]
+Ladi, 11:24 AM: "The one button tap comes with the caveat that there should be an option to decline. If he declines then what happens? Are you put back into the walkable scene and able to ask him again by clicking him again?"
+Ruling [L]: the choice has an option to decline.
+Draft [D], told to Ladi and on both pages: two buttons, "Take his hand." and "Not yet." On the decline Outrider
+lowers his hand: "Then we're all here another night, friend. There's no harm in it. My hand's still good when
+you want it." Back to the walkable second night; second-tap lines; the gateway thought; tapping Outrider
+again gives "Still good, friend." and the buttons. No limit, no punishment, the crew stay warm (turning cold
+would warn the player off). "Not yet." and not "Refuse" because the game cannot honour a refusal; offered
+Ladi a plain no if wanted. A second button is not something the build has today.
+Why: Ladi's aim that the player "make the same decisions and mistakes that he makes". A doubting player acts
+on the doubt and then finds what Rook finds: no road out but theirs.
+Also passed to Ladi: the build thread's ways to show the lantern throw; my view is on the figures.
