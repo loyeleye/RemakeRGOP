@@ -39,6 +39,10 @@ sleep warm." goes, because it is the one false promise.
   work." Rook, a lamplighter, is the one person who would notice, and he reads it as a poor crew, not a plan.
 
 ## THE FIVE
+**After the cold read of the beats (8:55 PM):** the reader could not tell the cook from Outrider or the lantern
+man from the lamp hand. So manner is now part of each sheet: Outrider is the only cheerful one; the cook is
+firm and plain, kind in what she does and short in what she says; the lantern man looks at things and hardly
+at people; the gate one says little and all of it useful; the lamp hand is the only one eager about people.
 Each has: what they want this week; what they will not say; how they are with Rook; how they are with the boy;
 the fair clue they carry; where they are when it comes.
 
