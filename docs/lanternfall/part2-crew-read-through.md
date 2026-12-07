@@ -185,11 +185,11 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - Rook: "At first light, whether the work's done or not."
 - Outrider: "First light. Here's my hand on it, friend." (A comic strip, built, rides his ask. I have not
   checked whether it shows his hand held out.)
-- The player's choice, two buttons: "Take his hand." and "Not yet." (NOT BUILT. Today there is no choice here,
+- The player's choice, two buttons: "Shake on it" and "Not yet." (NOT BUILT. Today there is no choice here,
   and the build has one-button choices only.)
 - On "Not yet.", Outrider lowers his hand: "Then we're all here another night, friend. There's no harm in it. My
-  hand's still good when you want it." The player is back in the walkable camp. Tapping Outrider again: "Still
-  good, friend." and the two buttons return.
+  hand's still good when you want it." The player is back in the walkable camp. Tapping Outrider again: "We move
+  out first light. Not a second later, friend." and the two buttons return.
 - After the tap, a comic strip: the two hands clasped in the firelight. (NOT BUILT; new art from the cutscene
   thread.) Rook: "Then I'll light it."
 - The bar is gone from the gateway, with its sound (built).
@@ -227,7 +227,7 @@ Unchanged.
    not change.
 3. **The salvage lie** ("Salvage, friend, same as ever. There's good iron under those old walls.") and Rook's
    "Now where's this iron of yours?" Keep?
-4. **The handshake.** As drafted: two buttons, "Take his hand." and "Not yet." A decline puts the player back
+4. **The handshake.** As drafted: two buttons, "Shake on it" (yours) and "Not yet." A decline puts the player back
    in the camp with the offer open. On the yes, a strip of the two hands clasped, under "Then I'll light it."
    Is the decline right as drafted, is "Not yet." the right wording, and do you want the strip?
 5. **The lantern thrown back.** You said it is to be shown. The build thread can do it on the figures in about

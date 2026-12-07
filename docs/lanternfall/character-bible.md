@@ -477,6 +477,9 @@ survive Part 2; Hush kills them later; no Arc 2 role for him [L]. As of 6 Dec "l
 end of Part 2: their border lamps go out one by one and they are not seen again (`part2-end-teaser.md`) [L, 6 Dec, 12:32 AM: "The teaser is in, let's start building it"]. Real lines for that teaser: "One fire. That's all I'd ask him. One fire like the
 last, and he has it back with my thanks." [A, 6 Dec]; "Did you see him go looking for it, with her hand on
 his collar? He'll be back for this, lads." [D]. No approved lines as worded.
+- At the handshake [L, 7 Dec 11:27 AM, Ladi's own]: the button is "Shake on it"; if the player has declined and
+  taps him again he says "We move out first light. Not a second later, friend." The choice can be declined [L,
+  11:24 AM: "there should be an option to decline"].
 
 ## The sister (unnamed)
 **1. Identity.** Hesta's older sister, about 20 [D age]; a chosen bright, a prodigy, a main member of the
