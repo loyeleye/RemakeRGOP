@@ -120,7 +120,7 @@ Same as you. Sit." / Again: "Sit and eat."
 - Rook [D]: "There is, every night. Lighting the lamps against it was my work."
 - The lamp hand [D]: "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and
   I'm sick of getting the blame."
-- Rook [L, 7 Dec 8:12 AM]: "Let me take a look..."
+- Rook [Ladi's wording, 7 Dec 8:12 AM; a DRAFT by Ladi's word at 8:13 AM]: "Let me take a look..."
 - He takes the lamp, pinches the wick down and hands it back.
 - Rook [D, proposed 7 Dec 8:11 AM, not yet judged as worded]: "You're trimming them too long. That one will last
   till morning."
