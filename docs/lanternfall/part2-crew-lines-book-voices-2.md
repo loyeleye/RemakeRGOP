@@ -282,20 +282,19 @@ PLACEMENT of his figure in the camp, not a still; D, new]
 Unchanged [D, as built].
 
 ## 9. AFTER THE FIRE
-- The fire roars. The crew cheer, then go quiet. The shapes at the edge of the light are gone. (NOT BUILT: the
-  yard draws no shapes today. Needs them at its light edge from the start of run 2, leaving on a cue; the build
-  thread says two or three hours, no art.)
-- Rook, thought, two taps [Ladi's own wording, 7 Dec 11:46 AM, offered as "something like this"; two taps by
-  Ladi's word at 11:47 AM: "We would do that line in two taps"; a draft]: "The shadows have all disappeared..." /
-  "Why does it feel like something worse is coming?" [Its place here, before the iron, is my suggestion, D; Ladi
-  has not ruled on the place.]
+- The fire roars. The crew cheer, then go quiet.
 - Rook [D]: "Now where's this iron of yours?"
 - Outrider [D; said pleased, a voice direction] (the arrival strips, built, ride these lines): "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of
   them down, and that's what we wanted it for."
 - Rook [D, as built]: "One of what?"
 - Outrider [D]: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
-- (CUT, 7 Dec 11:31 AM: Rook's thought "Wait, I lit that fire for them." Ladi: "sounds kind of dumb considering the sequence of events going on. It's an obvious plain thought that adds nothing." Nothing stands in its place.)
+- The shapes at the edge of the light go. (NOT BUILT: the yard draws no shapes today. Needs them at its light
+  edge from the start of run 2, leaving on this cue; the build thread says two or three hours, no art.)
+- Rook, thought, two taps [Ladi's own wording, 7 Dec 11:46 AM, offered as "something like this"; two taps by
+  Ladi's word at 11:47 AM: "We would do that line in two taps"; a draft. Its place is after Outrider's line: Ladi, 11:47 AM, of my earlier placing, "I think that placement is too early for that line"]: "The shadows have all disappeared..." /
+  "Why does it feel like something worse is coming?"
+- (CUT, 7 Dec 11:31 AM: Rook's thought "Wait, I lit that fire for them." Ladi: "sounds kind of dumb considering the sequence of events going on. It's an obvious plain thought that adds nothing.")
 - From here as built.
 
 ## THE COUNT AND FLAGS
