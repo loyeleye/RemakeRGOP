@@ -198,3 +198,7 @@ One cold reader and one cold bible check read the first wording. What changed be
   left in the scene and it pays off two scenes on; marked optional.
 Not re-read after the changes.
 
+Added 5:17 PM (build thread's report; I have not played it): the talk lines are in the preview (version 360,
+its commit c2e9ca4), a first talk and a repeat for each of the five and Rook's thought at the sleeping boy, all
+with the draft mark and unvoiced. Sent to Ladi at 5:13 PM with the answer on the way-up question; not ruled.
+
