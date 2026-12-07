@@ -2626,3 +2626,14 @@ Ladi, 11:50 AM: "Okay let's keep the first thought and remove the second right b
 Ruled: Rook's thought right before the offspring comes is "The shadows have all disappeared..." (Ladi's own
 words). The second tap is removed. On both pages and in the bible under Rook. It depends on the shapes in the
 yard, which Ladi ruled in the same minute.
+
+## 7 Dec 2026, 11:53 AM to 11:57 AM: the talk about the woman tried in four places; the morning wins [L ask; tested]
+Ladi, 11:53 AM: "Let's try moving the she sits talk to the day." / "However, that runs the same risk since Outrider asks a favor then too."
+Ladi, 11:54 AM: "A fourth test: The first night"
+Record: `workflow/she-talk-placement-test.md`. Round 1 (night as it was, morning, dusk): morning first with
+three readers of three; trust at the handshake about 6 of 10 against 4 (night) and 5 (dusk). Ladi's worry was
+right about dusk: right before the small favour it reads as a lever. Round 2 (first night against morning):
+morning three of three; the first night hurts the daughter scene and she is forgotten by the handshake.
+Moved to the morning on both pages as a draft: "As Rook comes to the pot, the crew are already talking." Ladi's
+words unchanged. Not built there. Still true in every place: the brush-off reads as hiding something, and
+nothing brings her back near the handshake.
