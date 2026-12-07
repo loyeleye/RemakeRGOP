@@ -83,6 +83,9 @@ wins, then the story bible, and this file gets fixed.
   from wasting away in the darkness alone." His suspicion shows in his thoughts, not in his manners [D, my
   reading of that].
   How wary he is with them [L, 6 Dec 9:00 PM; this limits the 27 Nov camp feeling]: "Sure he can check the people -- I don't think being overly suspicious is warranted because that would just seem odd to the audience. If the audience doesn't have a reason to suspect them than Rook shouldn't deviate too much from their belief. Also, put yourself in his shoes. He was just pushed out of the sky by someone he trusted his whole life. Even if he is suspicious, he's also a bit desperate and not in any position to refuse help."
+  Both first-night thoughts stay as approved [L, 6 Dec 9:13 PM]: "Keep both of the original lines for lantern and hands, honestly. I like the phrasing of the watching their hands better than the other phrasing so I agree." That is "I'll eat, and I'll watch
+  their hands while I do." and "He weighed that like a man who means to sell it." At the boy [A, same message]:
+  "He sits apart from all of them." (was my draft "He's not theirs.").
   The lantern is the exception [L, 6 Dec 9:03 PM]: "I think him being wary of someone touching his daughter's
   lantern is different because that's the one thing he would be guarded about."
   He tells them he has a daughter and has to get back home [L, 6 Dec 8:57 PM: "Yes he can tell them he has a daughter and that he needs to get back home"].
