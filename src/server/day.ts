@@ -441,7 +441,7 @@ export class DayRoom {
       rival: null,
       note: "",
       camp: {
-        ...(this.goalAt >= 0 && this.duskAt < 0 ? { goal: DAY.goal.text } : {}),
+        ...(this.goalAt >= 0 && this.duskAt < 0 && !this.opening ? { goal: DAY.goal.text } : {}),
         ...(this.done ? { done: true as const } : {}),
         taps: [],
         shades,
