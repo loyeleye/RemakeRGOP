@@ -2567,3 +2567,12 @@ real thing in front of him and the player draws the conclusion. The cut thought 
 looked at nothing.
 Candidates, not on the page, not tested: "Those hooks were never for iron." (my pick; pays off "Too heavy for
 lamp work.") and "They had the poles down here before I lit it." My lean is still no thought there.
+
+## 7 Dec 2026, 11:36 AM to 11:39 AM: a thought for the yard, tested [L ask; D options]
+Ladi, 11:36 AM: "I don't know about either of those. I feel like he should think something though..."
+Record: `workflow/rook-yard-thought-test.md`. Seven options ranked blind by three readers. "The shapes at the
+edge are gone." was first with all three. No bubble second or third; the cut fire thought and the hooks
+thought near the bottom; a thought about Lumi's lantern gives away the grab. All three readers offered a
+thought about the boy unasked; in his words, "The boy is still up by the wagons." (not ranked).
+Told Ladi both, and that I have not checked whether the shapes leave the edge at that moment in the build;
+asked the build thread. Nothing is on the page until Ladi chooses.
