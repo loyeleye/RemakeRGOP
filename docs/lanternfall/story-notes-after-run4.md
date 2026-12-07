@@ -2142,3 +2142,10 @@ they asked for more Fen, and I followed them over a ruling.
 Ladi, 9:25 PM: "We can have him talk some where it's necessary but not show too much of his personality until later."
 Lamp run now [D]: the boy has two lines, "I can start them. They don't stay." and "Like that?". In the bible
 under Fen and in batch 2.
+
+## 6 Dec 2026, 9:25 PM: silent or a few lines is left to my judgment [L]
+Ladi, 9:25 PM: "Unless you think it's better for him to be silent. Use your judgment". My call, told to Ladi: the
+two short lines stay. He goes silent after the yard (runs 5 and 6) and that silence must show what the yard
+did to him; if he never spoke before it, the change cannot be seen. Guarded, then silent, then open at camp 2.
+The first line also tells the player the flame will not hold without Rook. This is my judgment [D], not Ladi's
+ruling on the wording.
