@@ -2058,3 +2058,7 @@ lie to him"; whether he says "my daughter" at their fire; whether we learn who a
 Lesson from the cold read: a clue needs an innocent job on screen or the reader takes it at face value (the
 hooks read as weapons at once because I never showed them hauling anything). And warnings stacked just before
 a choice make the choice look foolish; put a feeling between the warning and the yes.
+
+## 6 Dec 2026, 8:57 PM: Rook tells the crew he has a daughter [L]
+Ladi, 8:57 PM: "Yes he can tell them he has a daughter and that he needs to get back home". In the bible under Rook and the crew, and in the beats (scene 3) and sheets. Still
+unruled: the mistake sentence and "the crew never lie to him".
