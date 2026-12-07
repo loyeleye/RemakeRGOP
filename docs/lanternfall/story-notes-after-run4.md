@@ -2113,3 +2113,8 @@ Ladi, 9:19 PM: "Yes, I think this way is better. Now your hate is misdirected to
 In the bible under Outrider and in `part2-crew-lines-v1.md`. The player's dislike goes to the lantern man first,
 by design. Still waiting on: "Granny fed me too." at the bowl; the rest of the first set; batch 2; whether the
 crew ever lie; the dialect question; the lamp hand being mournable.
+
+## 6 Dec 2026, 9:20 PM: Ladi on the direction of the crew (a comment, not a lock)
+Ladi, 9:20 PM: "It's getting closer to the crew we had designed originally but without the burning of the kid which I think is a good thing. The level of deception with this iteration of the crew has more potential to immerse the player and not be a complete cliche."
+Not a ruling on any line. I told Ladi I am keeping "the crew never say a false thing to him" as the working
+rule that holds the deception at this level, unless Ladi says otherwise. It stays [D].

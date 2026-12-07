@@ -21,6 +21,8 @@ only fret, and they will have it dead before it comes near anyone. So every clue
 differently the second time, and "selfish idiots" [L] is exactly what they are. Under this rule "Then you
 sleep warm." goes, because it is the one false promise.
 
+**Ladi on the direction, 6 Dec 9:20 PM [L, a comment, not a lock]:** "It's getting closer to the crew we had designed originally but without the burning of the kid which I think is a good thing. The level of deception with this iteration of the crew has more potential to immerse the player and not be a complete cliche."
+
 ## WHAT ALL FIVE SHARE
 - [L] Scavengers. They mean to call an offspring down and kill it, for revenge. Offspring have hurt their
   families. They are tired of being threatened by the dark and want to be the ones who did something.
