@@ -1971,3 +1971,15 @@ played it.
 Lesson: Ladi said "the wake part" and the build and I both took it for piece 0. When a place name could mean
 two scenes, ask which before writing timings for both.
 
+## 6 Dec 2026, 4:41 PM: the pause goes after "a long way" [L]
+Ladi, build thread, 4:40 PM, after playing run 1's ending: "I think the pause should be between long way and
+you lit that? It doesn't read well when you're seeing it in the game. Because it doesn't give the player time
+to process the first thought. I get what the story thread is trying to do but it's not delivering the way
+you'd expect it to."
+Built: "That's quite a long way, isn't it?" holds 1.2 s past its take before the grin line. My "no pause, he
+goes straight on" is withdrawn. The other pauses stand for now (0.6 s as he turns; 0.9 s before "I fell.";
+0.8 s after it).
+Lesson: I staged his tin ear as speed, and on screen speed only stopped the player reading the line. The tin
+ear is in the words; the player still needs time to take a line in before the next. A caption is not a stage
+line: pace for the reader first.
+

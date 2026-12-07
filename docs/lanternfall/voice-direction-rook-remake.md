@@ -277,6 +277,9 @@ own? Come and eat, friend."), since these sit between them:
   kindly, and he is already moving on to his next thought.
 - (For people, not the prompt: Ladi's rule is that he must pass as a man who might be decent. He has a tin ear
   for feelings; he is being polite as he understands it.)
+- (For people, staging, added 6 Dec 4:41 PM: after "That's quite a long way, isn't it?" the game holds 1.2 s before
+  "You lit that?" [L, Ladi after playing it: the player needs time "to process the first thought"]. My "straight
+  on" is withdrawn.)
 
 ## Changed from my earlier notes (for people; none of this goes into a style prompt)
 - "One of what?" My note of 5 Dec, 11:30 AM in `voice-direction-runs2-4.md` read "Guarded, quiet, flat,
