@@ -52,14 +52,14 @@ order.
 **The cook**, at the pot. She holds a bowl out before he has asked.
 - The cook [D]: "Eat that while it's hot."
 - Rook [D, from the Rook audit]: "I'll work for it."
-- Rook, thought [L]: "I'll eat, and I'll watch their hands while I do."
+- Rook, thought [D, mine; kept by Ladi 6 Dec]: "I'll eat, and I'll watch their hands while I do."
 - Again, the cook [D]: "There's more when that's gone. I don't send anybody to bed hungry."
 
 **The lantern man**, at the back wagon, turning Lumi's lantern over in his hands. Outrider is on his keg an
 arm's length away.
 - The lantern man [D, new]: "This is good work. The cage is all one piece, I can't find a join in it anywhere.
   Who makes these?"
-- Rook, thought [L]: "He weighed that like a man who means to sell it."
+- Rook, thought [D, mine; kept by Ladi 6 Dec]: "He weighed that like a man who means to sell it."
 - Rook [D, as agreed 6 Dec]: "They're made that way at home. I'd like it back."
 - Outrider, from his keg [D]: "Now, that's his. Give it back to the man."
 - The lantern man [D, new]: "I'm giving it back. I only wanted a look at how it's put together. Here."
@@ -219,8 +219,8 @@ Unchanged [D, as built].
   them down, and that's what we wanted it for."
 - Rook [D, as built]: "One of what?"
 - Outrider [D]: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
-  our hooks in its back while it's eating, and you're the one who made it possible."
-- Rook, thought [L]: "Wait, I lit that fire for them."
+  our hooks in its back while it's eating."
+- Rook, thought [D, mine; Ladi added "Wait," 5 Dec]: "Wait, I lit that fire for them."
 - From here as built.
 
 ## THE COUNT AND FLAGS

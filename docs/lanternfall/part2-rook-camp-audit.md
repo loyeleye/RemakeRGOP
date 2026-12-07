@@ -3,6 +3,9 @@
 Status: MY DRAFT [D] for Ladi. Not in the build. No takes. Asked for by Ladi at 8:14 AM: "You can do the audit of
 Rook and his camp lines now". Every camp line is a draft [L, 1:41 AM and 8:13 AM]. Ladi's own lines for Rook
 are not touched here.
+**Correction, 10:13 AM. Ladi, 10:12 AM [L]:** "\"Wait, I lit that fire for them.\" *is yours to touch. You wrote it.*" I had
+marked three thoughts as Ladi's that I wrote (rows 3, 4 and 43). A line I wrote is mine to audit even where
+Ladi added a word to it or ruled to keep it. Only "Who's she?" (row 33) is Ladi's own here.
 
 **Why.** Four cold readers in a row said, unasked, that Rook is the plainest speaker in the camp ("a flat, polite
 straight man", "mostly the setup for others' jokes"), so anyone with a turn of phrase takes the scene from him.
@@ -36,8 +39,8 @@ S is spoken, T is a thought. "Ladi" is Ladi's own line. "6 Dec" was agreed by La
 | 0 | The net | S "I fell." | 6 Dec | Keep. |
 | 1 | Gate, first night | S "Thank you. I wouldn't have seen morning out there." | mine | Keep. It says what they saved him from. |
 | 2 | The cook's bowl | S "That's kind of you." | mine | **TOUCH.** Anyone would say it. |
-| 3 | The cook's bowl | T "I'll eat, and I'll watch their hands while I do." | Ladi | Not mine to touch. |
-| 4 | The lantern | T "He weighed that like a man who means to sell it." | Ladi | Not mine to touch. |
+| 3 | The cook's bowl | T "I'll eat, and I'll watch their hands while I do." | mine; kept by Ladi 6 Dec | Keep. Ladi kept it in words the night before. |
+| 4 | The lantern | T "He weighed that like a man who means to sell it." | mine; kept by Ladi 6 Dec | Keep. Same. |
 | 5 | The lantern | S "They're made that way at home. I'd like it back." | 6 Dec | Keep. |
 | 6 | The lantern | S "Please don't throw it." | 6 Dec | Keep. |
 | 7 | The gate one | S "Do those shapes ever come inside the lamps?" | mine | Keep. It is the question a man with no light would ask. |
@@ -76,7 +79,7 @@ S is spoken, T is a thought. "Ladi" is Ladi's own line. "6 Dec" was agreed by La
 | 40 | The road | T "One fire, then three nights' walking." | mine | Keep. He is counting. |
 | 41 | After the fire | S "Now where's this iron of yours?" | mine | Keep. |
 | 42 | After the fire | S "One of what?" | mine, as built | Keep. |
-| 43 | After the fire | T "Wait, I lit that fire for them." | Ladi | Not mine to touch. |
+| 43 | After the fire | T "Wait, I lit that fire for them." | mine; Ladi added "Wait," 5 Dec | Keep. Audited 10:13 AM after Ladi's correction. The fault was the tail I had added to Outrider's line before it; that tail is cut. |
 
 ## THE CHANGES (six lines and one silence) [D]
 1. **The cook's bowl.** She holds the bowl out before he asks: "Eat that while it's hot."
