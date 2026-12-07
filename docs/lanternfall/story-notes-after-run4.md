@@ -2033,3 +2033,16 @@ and suggested "Thank you." Not built.
 Lesson: at this point in the story Rook owes these people his life as far as he knows, and he is courteous by
 nature. When a crew member speaks first, his reply must answer THEM before it serves him. Rightful suspicion
 shows in his thoughts, not in bad manners.
+
+## 6 Dec 2026, 8:10 PM: the camp walk lines fail two goals; rethink from the ground [L]
+Ladi, 8:10 PM: "I think the whole walkable lines for the camp nights need to be more deeply thought about
+because it fails to accomplish two goals: it doesn't allow you to become immersed in the story via believable
+and consistent emotions, characters, lore and dialogue and from there it doesn't make you can be in Rooks
+position and make the same decisions and mistakes that he makes."
+I agree. Diagnosis and a proposed method (no new lines yet) are in `part2-camp-walks-rethink.md`. Cause: I wrote
+the three walks at three times under three ideas of the crew and never read them as one sitting. The first
+night's thoughts are still from the slaver camp. Card put to Ladi: why Rook lights the brazier. All camp walk
+takes held.
+Lesson: a scene the player walks through is one piece. Patching taps one at a time, each to answer the last
+note, produced lines that each passed and a whole that fails. Start from what the character decides and what
+the player must believe to decide it with him.
