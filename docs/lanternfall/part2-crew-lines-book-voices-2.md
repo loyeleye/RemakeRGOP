@@ -200,7 +200,7 @@ dragged off the cart and the sharpening of hooks were mine and are not shown; cu
 - Outrider [D]: "Three nights, friend, and it's a bad road. There isn't a lamp on it. But me and the others are
   going that way ourselves as soon as we're done here, and I was thinking you might as well walk with us."
 - Rook [D]: "Yes. Thank you. What's the work?"
-- Outrider [D; his one flat lie, proposed 6 Dec 9:22 PM, not yet judged]: "Salvage, friend, same as ever. There's
+- Outrider [D; his one flat lie, proposed 6 Dec 9:22 PM; KEPT by Ladi, 7 Dec 11:29 AM: "The salvage lie -- keep"]: "Salvage, friend, same as ever. There's
   good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road
   and we've got nothing lit."
 - Rook [D]: "Every night I'm here, my girl is on her own."
