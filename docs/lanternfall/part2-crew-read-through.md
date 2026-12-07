@@ -34,8 +34,8 @@ an arm's length away.
 - Rook: "They're made that way at home. I'd like it back."
 - Outrider, from his keg: "Now, that's his. Give it back to the man."
 - The lantern man: "I'm giving it back. I only wanted a look at how it's put together. Here."
-- He throws it back, and the player sees it. (Not built. Ladi, 11:20 AM: to be shown. How it is shown is for the
-  build thread to say.)
+- He throws it back, and the player sees it. (Not built. Ladi, 11:20 AM: to be shown. The build thread's pick: on
+  the figures, the lantern flying from him to Rook and then hanging on Rook's hip.)
 - Rook: "Please don't throw it."
 - The lantern man: "It's brass, what harm?"
 - Again, the lantern man: "If it ever needs mending, bring it to me. I'd like to see
@@ -228,7 +228,9 @@ Unchanged.
 4. **The handshake.** As drafted: a one-button tap, "Take his hand.", then a strip of the two hands clasped,
    under "Then I'll light it." You suggested a strip, still or wide portrait after the tap if the visual is
    needed; I think a strip of the hands is worth it. Do you want the tap, and the strip?
-5. **The lantern thrown back.** ANSWERED 11:20 AM: it is to be shown, with extra work from the build thread.
+5. **The lantern thrown back.** You said it is to be shown. The build thread can do it on the figures in about
+   half a day with no renders: the lantern flies from him to Rook and then hangs on Rook's hip for the rest of
+   the camp. The other way is a second strip, which is new art. On the figures?
 6. **Rook mending her lamp by day.** No hand can be shown. As drafted his figure walks to a ring lamp and its
    light steadies. Is that right for a lamplighter who lights by pulling, and do the camp lamps burn oil on a
    wick so that "trimming" is the right word?
