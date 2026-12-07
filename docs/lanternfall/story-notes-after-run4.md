@@ -2179,3 +2179,21 @@ the build and no takes are asked for.
 Lessons: (1) test a direction before recommending it on a card. (2) Do not build a claim about Ladi's lines
 from two of them. (3) Lively and trustworthy pulled in opposite directions here; Outrider needs plain, the
 others need flavour.
+
+## 7 Dec 2026, 1:13 AM: Ladi's idea: model each voice on a different book's way of writing [L idea, not a ruling]
+Ladi, 1:13 AM: "What if you take inspiration from different books' writing styles? Like, for example, if you have the Lantern Man speak in a similar fashion to the protagonist or the main character of Catcher in the Rye, what would his lines sound like, for example?"
+My answer: a better idea than either of my rounds, because a book voice is a whole person (what he notices,
+how he judges, how he exaggerates) and it is a model that is not me. Samples sent for the lantern man [D, for
+the ear only, agreed lines unchanged], taking the manner and leaving out that narrator's famous words:
+- First night: "I've been round this cage about fifty times and I can't find a join in it. Not one. I'm not
+  kidding. Somebody made the whole thing in one piece and didn't even bother to show off about it. Who does
+  that?" / "Relax, I was only looking at it. Nobody was going to eat it or anything. Here, catch." / "It's
+  brass. You could drop it off a wagon and it'd be fine. People get so touchy about their stuff, they really do."
+- The day: "Do you know what this is off? I've had it about a year and I've asked everybody. The cook told me it
+  was a spoon handle, which it obviously isn't, and she knows it isn't. She just wanted me to go away." / "A
+  shutter catch. That's sort of depressing, to tell you the truth. You carry a thing around for a year thinking
+  it might be something."
+Told Ladi: he gets longer and so would have fewer lines; the throw reads worse, which suits the hate landing on
+him first [L]; the risk is that he is funnier and so harder to hate. Offered: a far-apart book voice for each
+of the other four, then one names-hidden test of all five. Waiting on Ladi for whether to go on and which
+books. The card on which page to carry forward is still open. Nothing in the build, no takes.
