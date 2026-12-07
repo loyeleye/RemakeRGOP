@@ -2791,3 +2791,12 @@ My view, sent to the build thread at 3:29 PM so one plan goes to Ladi [D, not ru
   her tune starts under the card.
 - Second night to the road: the bar's sound, a short fade, the walk.
 - Against fast-forwarding the figures: sped-up walking reads as comedy.
+
+## 7 Dec 2026, 3:33 PM: Ladi's idea of a sped-up background for time passing; my view [L idea; D view]
+Ladi, in the build thread, copied to me: "Do time passing without having the people speed up, you'd probably need to add parallax background, like or parallax like clouds or something else that can speed up to show the passage of time. Like how the gameplay said clouds will be moving faster, or you have like sun rays showing as parallax background. I don't know how well that would look in a 3D setting, but something worth considering."
+Sent to the build thread, 3:35 PM [D]: yes to the cloud (the low grounds lie under the cloud lid; show its
+shadow sliding fast over the ground while the light goes from black to grey or back); no to sun rays (no sun
+reaches the low grounds: "grey daylight with no sun in it", "the black where the sky should be"; a ray would
+promise a sun the story saves for later); the cloud is the clock and the camp's own changes are the proof
+(lamps, shapes, people in new places); at night the sky is black, so the cloud only shows once there is grey,
+which suits dawn and dusk and not the skip to "The next night.".
