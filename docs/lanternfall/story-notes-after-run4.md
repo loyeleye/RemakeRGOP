@@ -2333,3 +2333,16 @@ Ladi, 10:17 AM: "I haven't seen the new scenes with new Rook and crew so I could
 5. `part2-crew-read-through.md` is the lines page with the marks off, for Ladi to read in one sitting, with
    eight yes or no questions at the bottom. The lines page stays the working page.
 Lesson: check the carries table before I describe anything a hand does, in chat as well as on a page.
+
+## 7 Dec 2026, 10:33 AM to 10:36 AM: Rook's camp lines did not match his Part 1 voice [L; D changes, tested]
+Ladi, 10:33 AM, of "I'd be glad of that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in the first arc."
+Ladi is right, and it was more than the one line. Checked all his spoken camp lines against his Part 1 lines
+(`workflow/rook-part1-voice-test.md`): three readers, eleven pairs. The plainer version won three of three on
+ten pairs and lost on one ("That's the shutter catch off a lamp." stays). Twelve lines changed on the lines page
+and the read-through page, all drafts: among them "Yes. Thank you. What's the work?", "Every day.", "Every
+night. I'm a lamplighter.", "At first light. Done or not.", "So where's the iron?", and "my girl" is now "my
+daughter" or "she".
+Cause: I wrote the crew in the manner of old books and Rook's replies took on their sound.
+Lesson: when a hero's lines are tested, put his lines from the part the player has ALREADY played beside each
+new line and ask line by line. "Is he the same man" is too loose a question. And for Rook, when in doubt, the
+shorter line.

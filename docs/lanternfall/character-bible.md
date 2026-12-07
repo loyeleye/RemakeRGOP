@@ -53,6 +53,12 @@ wins, then the story bible, and this file gets fixed.
   So in the camp stretch (the net to after the fire) every other Rook line, spoken or thought, is mine to touch.
   Outrider's tail "and you're the one who made it possible" is cut [L, same message: "Yes cut the tail."].
 - Vocabulary: a working man's words: tools, rope, distance, time.
+- His Part 1 voice is the measure for every later line [L, 7 Dec 10:33 AM, of my camp line "I'd be glad of
+  that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in the first arc."]. Part 1: "Go on." / "Just a dream." / "She's my daughter." / "Then me. Put me
+  out there." / "They'll listen to you. Stop it. Granny, she's nine." So [D, my reading, tested 7 Dec]: mostly
+  under six words, fragments and contractions; "daughter", "Lumi" or "she", not "my girl"; no courtesy
+  hedges ("I'd be glad of", "I'd like to know, if"); no folksy turn ("this iron of yours"); no second clause
+  that explains. He does not pick up the sound of whoever he is talking to.
 - Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
 - Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
 - Never says: Hesta's name or how he fell before Arc 1 Part 3 beat 7 (if asked, "I fell.") [A]; a joke about his
