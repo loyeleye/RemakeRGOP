@@ -1,6 +1,6 @@
-# The book-voice try: names-hidden test and blind comparison with version 2 (story thread, 7 Dec 2026, 1:33 AM)
+# The book-voice try: names-hidden test and blind comparison with version 2 (story thread, 7 Dec 2026, 1:27 AM)
 
-The page tested is `part2-crew-lines-book-voices.md` as first written at 1:25 AM, with the lantern man modelled
+The page tested is `part2-crew-lines-book-voices.md` as first written at about 1:22 AM, with the lantern man modelled
 on the narrator of The Catcher in the Rye, Outrider on Mack (Cannery Row), the cook on Ma Joad (The Grapes of
 Wrath), the gate one on Puddleglum (The Silver Chair) and the lamp hand on Scout (To Kill a Mockingbird). The
 readers were not told about any book.
