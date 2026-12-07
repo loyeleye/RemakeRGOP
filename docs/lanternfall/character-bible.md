@@ -49,6 +49,9 @@ wins, then the story bible, and this file gets fixed.
   Whose it is [L, 7 Dec 10:12 AM]: "\"Wait, I lit that fire for them.\" *is yours to touch. You wrote it.*" The line is
   mine with Ladi's "Wait,". A line I wrote stays mine to audit and revise even where Ladi added a word to it or
   kept it; a mark must say who WROTE the line, and separately what Ladi ruled about it.
+  Which of his camp lines are Ladi's own [L, 7 Dec 10:14 AM]: "Yes cut the tail. It doesn't bother me, I'm just trying to be clear that these lines are yours to touch because you wrote them. The only ones I truly wrote were "Let me take a look..." and "Who's she?""
+  So in the camp stretch (the net to after the fire) every other Rook line, spoken or thought, is mine to touch.
+  Outrider's tail "and you're the one who made it possible" is cut [L, same message: "Yes cut the tail."].
 - Vocabulary: a working man's words: tools, rope, distance, time.
 - Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
 - Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
