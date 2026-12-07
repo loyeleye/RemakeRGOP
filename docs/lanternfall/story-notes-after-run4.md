@@ -2107,3 +2107,9 @@ own. Give it him back." [D]. Waiting on Ladi.
 Batch 2 (lamp run, second night, road, after the fire) written and checked once: `part2-crew-lines-v1-batch2.md`.
 Lesson: a wary thought with no cause on screen makes him two-faced. Show the wound first, then the wariness.
 And when an old outline and a new rule disagree, the new rule wins before I write, not after Ladi catches it.
+
+## 6 Dec 2026, 9:19 PM: the lantern man lobs the lantern; Outrider says to give it back [A]
+Ladi, 9:19 PM: "Yes, I think this way is better. Now your hate is misdirected towards the lantern man before you realize that Outrider himself is also a twat."
+In the bible under Outrider and in `part2-crew-lines-v1.md`. The player's dislike goes to the lantern man first,
+by design. Still waiting on: "Granny fed me too." at the bowl; the rest of the first set; batch 2; whether the
+crew ever lie; the dialect question; the lamp hand being mournable.

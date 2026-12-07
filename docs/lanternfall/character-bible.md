@@ -427,6 +427,9 @@ The limit [A, 6 Dec, 2:27 PM: "I agree with your add about Outrider"]: a tin ear
 worth. Restated by me after that [D]: sharp about what a thing is worth, blind to what it costs (the crew are
 "idiots" [L] about danger, never about value).
 **4. Stakes.** Fears Solenne. Sees Rook and the boy as worth something.
+The lantern on the first night [A, 6 Dec 9:19 PM; this replaces the 28 Nov outline where he tossed it back]: the
+lantern man is the careless one and lobs it; Outrider says "That's the man's own. Give it him back." Ladi: "Yes, I think this way is better. Now your hate is misdirected towards the lantern man before you realize that Outrider himself is also a twat."
+His own carelessness with it comes after the fire, when he takes it from Rook's hip and throws it [L].
 **5. Forbids.** Not a child trader; not a grinning boss who prices things aloud (Ladi's cliche list). The crew
 survive Part 2; Hush kills them later; no Arc 2 role for him [L]. As of 6 Dec "later" is the teaser after the
 end of Part 2: their border lamps go out one by one and they are not seen again (`part2-end-teaser.md`) [L, 6 Dec, 12:32 AM: "The teaser is in, let's start building it"]. Real lines for that teaser: "One fire. That's all I'd ask him. One fire like the
