@@ -2430,3 +2430,11 @@ Ladi, 11:06 AM: "After the lamp hand says "I'd have held on", Rook's silence sho
 On both pages: Rook, a bark bubble, "...", then he looks at the lamp she has just filled (the look is mine,
 kept; offered Ladi the bubble alone). In the bible under Rook. Part 1 has the same device (Kes: "Race you home,
 then." / Rook: "...").
+
+## 7 Dec 2026, 11:07 AM: the look at her lamp is cut [L question; my cut]
+Ladi, 11:07 AM: "How would you have him look at her lamp? Through a still, a comic strip?"
+Neither: I had written the look without naming what kind of thing it was. On the camp walk it could only be
+his small figure turning, which is too slight to see, and it is not worth a still. Cut on both pages. The
+exchange ends on Ladi's "..." bubble. The lamplighter noticing her lamp on the first night is carried by his
+thought at the shapes: "They stop at the last lamp, and that lamp is trimmed wrong."
+Same lesson as 10:59 AM, broken eight minutes after I wrote it: name the kind of thing first.
