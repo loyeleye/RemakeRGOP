@@ -279,7 +279,8 @@ PLACEMENT of his figure in the camp, not a still; D, new]
 - Rook, thought [D]: "One fire, then three nights' walking."
 
 ## 8. RUN 2
-Unchanged [D, as built].
+The play is unchanged [D, as built]. Two things are added to what the player sees [L, 7 Dec 11:50 AM; not built]:
+shapes stand at the edge of the yard's light from the start of the run, and the boy's figure is by the wagons.
 
 ## 9. AFTER THE FIRE
 - The fire roars. The crew cheer, then go quiet.
@@ -289,8 +290,8 @@ Unchanged [D, as built].
 - Rook [D, as built]: "One of what?"
 - Outrider [D]: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
-- The shapes at the edge of the light go. (NOT BUILT: the yard draws no shapes today. Needs them at its light
-  edge from the start of run 2, leaving on this cue; the build thread says two or three hours, no art.)
+- The shapes at the edge of the light go. The boy is by the wagons, on screen. (NOT BUILT: today the yard draws no
+  shapes and the boy has no figure in run 2. TO BE BUILT [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]. Passed to the build thread with Ladi's message.)
 - Rook, thought, two taps [Ladi's own wording, 7 Dec 11:46 AM, offered as "something like this"; two taps by
   Ladi's word at 11:47 AM: "We would do that line in two taps"; a draft. Its place is after Outrider's line: Ladi, 11:47 AM, of my earlier placing, "I think that placement is too early for that line"]: "The shadows have all disappeared..." /
   "Why does it feel like something worse is coming?"

@@ -2612,3 +2612,11 @@ feeling, which none of his settled thoughts do. (3) The thing comes over the wal
 that job better. My pick: stop after "The shadows have all disappeared...". If a second tap is wanted: "Why
 would they leave?" [D, untested]. In fairness: Ladi's version makes him the most worried person in the yard
 (Ladi's own direction of 2 Dec) and is far better than what it replaced. The page is left as Ladi wrote it.
+
+## 7 Dec 2026, 11:50 AM: shapes in the yard, and the boy by the wagon [L]
+Ladi, 11:50 AM: "1. Lets put the shapes in the yard and the boy by the wagon"
+Ruled. Passed to the build thread with Ladi's message attached: shapes at the yard's light edge from the start
+of run 2, leaving on Outrider's hooks line; the boy's figure by the wagons, on screen, through the run and the
+confession, still there for "Get the kid away from it!". Told the build to change no lines from it; the lines
+come later as one set; when it is built is the build's and Ladi's to settle. On both pages and in the bible's
+world facts. The "1." answers my option 1 of 11:40 AM (put the shapes at the yard).

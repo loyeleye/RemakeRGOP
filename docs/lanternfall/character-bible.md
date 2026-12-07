@@ -611,6 +611,9 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 | The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D] |
 
 ## World facts the lines must respect (started 2 Dec)
+- The yard in run 2 [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]: nightshades stand at the edge of the yard's light, as at the camp, and leave before the
+  offspring comes; the boy's figure is by the wagons through the run and Outrider's confession. Not built as
+  of 7 Dec (build thread: the yard drew no shapes and the boy had no figure in run 2).
 - **Nightshades [L, 2 Dec 2:53 PM].** What is left of a person whose light was taken: a blurred human outline.
   They want a body with no light in it, and the cold Rook feels is one trying to get in. Light snuffs them, which
   removes what is left of that person; "they are already dead" [L]. They never snuff light, they stop at a light's
