@@ -2603,3 +2603,12 @@ Ladi, 11:47 AM: "I think that placement is too early for that line"
 Moved back on both pages: Outrider's hooks line; the shapes go; Rook's two taps, "The shadows have all
 disappeared..." / "Why does it feel like something worse is coming?"; then it comes over the wall. My earlier
 placing is withdrawn. The shapes leave on Outrider's line, so the thought has something to notice.
+
+## 7 Dec 2026, 11:49 AM: my honest view of the yard thought [L ask; my opinion]
+Ladi, 11:49 AM: "Hmm... what do you think of this? HONESTLY"
+Told Ladi: the first tap is right; the second weakens it. (1) Outrider has just told him a big one is coming,
+so the question asks about what he was told, close to the fault of the cut fire thought. (2) It names the
+feeling, which none of his settled thoughts do. (3) The thing comes over the wall two seconds later and does
+that job better. My pick: stop after "The shadows have all disappeared...". If a second tap is wanted: "Why
+would they leave?" [D, untested]. In fairness: Ladi's version makes him the most worried person in the yard
+(Ladi's own direction of 2 Dec) and is far better than what it replaced. The page is left as Ladi wrote it.
