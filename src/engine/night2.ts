@@ -41,7 +41,7 @@ export const NIGHT2 = {
    * The goals' words, and the seconds before the first shows. The first two are the story thread's DRAFTS (1 Dec: everyone
    * stands, so no "seat"; "back" because it is his second night; Outrider is the one asking); the last is the build's.
    */
-  goal: { after: 2, seat: "Go back to your place by the fire", ask: "Hear the Outrider out", out: "Go out by the gate", /** After a "Not yet.": the build's PLACEHOLDER words. */ later: "Talk to the Outrider when you are ready" },
+  goal: { after: 2, seat: "Go back to your place by the fire", ask: "Hear the Outrider out", out: "Go out by the gate", /** After a "Not yet.": the story thread's DRAFT (7 Dec; Ladi has not seen it). */ later: "Give the Outrider your answer when you are ready." },
   /**
    * A tap on the boy (the story thread's DRAFT, 1 Dec): no sound and no line. He turns to face Rook for this long (s),
    * then turns back to the lamp hand.
