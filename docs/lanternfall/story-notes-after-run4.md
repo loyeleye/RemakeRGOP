@@ -2267,3 +2267,13 @@ tonight. Half of them are out by midnight and I'm sick of getting the blame." / 
 look..." / he takes the lamp, pinches the wick down, hands it back / Rook [D] "You're trimming them too long.
 That one will last till morning." In the bible under Rook. Ladi adding to the trimming line is not a ruling on
 its wording or on the other two Rook proposals of 8:11 AM; those still wait. Not in the build.
+
+## 7 Dec 2026, 8:13 AM: "These are all drafts still" [L]
+Ladi, 8:13 AM: "These are all drafts still"
+I had marked "Let me take a look..." as [L] and told Ladi it was marked as theirs. Corrected on the page and
+in the bible: it is Ladi's wording and a draft, like every crew line and every Rook camp proposal of this
+morning. Nothing from 6 to 7 Dec in the camp stretch is settled except what Ladi ruled in plain words (the
+cut of "Granny fed me too.", the trade, he tells them of his daughter, how wary he is, the two first-night
+thoughts kept).
+Lesson: Ladi adding words to a draft is Ladi drafting, not Ladi locking. Do not raise a mark because Ladi
+touched the line.

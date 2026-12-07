@@ -118,7 +118,7 @@ wins, then the story bible, and this file gets fixed.
   wake her. Arc 4 tells Lumi what he did; chooses to go after Solenne; the one push that matters [L finale].
 - Open: Ladi's standing concern about his logic and likeability from Part 2 on; Arc 2 may be rethought [L].
 
-With the lamp hand by day [L wording, 7 Dec 8:12 AM]: before he fixes her lamp he says "Let me take a look..."
+With the lamp hand by day [Ladi's wording, 7 Dec 8:12 AM; A DRAFT, NOT SETTLED: Ladi, 8:13 AM, "These are all drafts still"]: before he fixes her lamp he says "Let me take a look..."
 Ladi: "For the you're trimming line. You should preface it with him saying \"Let me take a look...\"" The line
 after it is mine [D]: "You're trimming them too long. That one will last till morning."
 Rejected at the cook's bowl [L, 7 Dec 1:42 AM]: Rook, thought, "Granny fed me too." (mine, proposed 6 Dec 9:17 PM).
