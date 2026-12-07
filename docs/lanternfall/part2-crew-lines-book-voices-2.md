@@ -44,6 +44,11 @@ not answered here.
 picture of hands for a run that is played by pulling. The lamp run is back to what it was there: the boy
 sparks a post, Rook pulls wisps into it. Picture 2 (the rap on the post) may fail the same check and is
 marked so. Picture 3 (his seat on the second night) is not in a run and stands.
+**The rap on the post is CUT too (10:49 AM) [D, on gameplay's facts].** Gameplay, 10:48 AM: Rook's figure is
+wherever the player walks him and "there is no touch action: staff on post does nothing." In its place are two
+pictures made from the run itself (how it plays is in the notes, 7 Dec 10:48 AM): the boy waits and walks at
+Rook's side after the small lamp, and on the road the next night the small lamp is still lit as they pass it.
+Neither is tested.
 
 **Rook's Part 1 voice (10:36 AM) [L ask; D changes, tested, not yet judged by Ladi]:** Ladi, 10:33 AM, of "I'd be glad
 of that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in
@@ -199,9 +204,9 @@ against a cart.
 - Rook feeds it: he pulls wisps into the boy's flame until it holds. Rook [D, as built]: "Keep it small."
 - The boy makes the next one tiny. The boy [D]: "Like that?"
 - Rook [D]: "That's it, hold it right there."
-- When a post holds, Rook raps it once with the heel of his staff and walks on. Two posts later the boy raps
-  his with his knuckles and walks on after him. Rook is ahead with his back to it. [the boy, picture 2; D, new;
-  NOT YET CHECKED against how the run plays: asked gameplay whether Rook is ever at a post]
+- On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
+  he waits by the full lamp until Rook comes back in from the dark, and walks to the next post at his side.
+  [the boy, picture 2; D, new; made from how the run plays; needs gameplay's word that it does not slow play]
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook [D]: "That small one will still be going in the morning."
 - The boy looks at it, and then at him, and says nothing.
@@ -238,6 +243,8 @@ picture 3; D, new]
 
 ## 7. THE ROAD TO THE YARD
 - The posts he lit, all the way down. The gate one walks last and keeps looking behind them.
+- The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
+  it and looks up at it, then at Rook, and walks on. [the boy, picture 4; D, new]
 - At the yard, the cook, to the boy [D]: "You stay by the wagons. You don't come down till I come and get you."
 - Rook, thought [D]: "One fire, then three nights' walking."
 

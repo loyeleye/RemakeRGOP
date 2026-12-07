@@ -2381,3 +2381,24 @@ My fault: Ladi's priority is Emotion, then Gameplay, then Story, and "pulling is
 flame because it made a nice picture and never asked what the player does in that run.
 Lesson: before I write what a body does inside a run, write down what the player does in that run, and make
 the picture out of that.
+
+## 7 Dec 2026, 10:48 AM: how the lamp run plays (from gameplay), and the boy's pictures remade from it [D]
+Gameplay's facts, the lamp run as built (`src/engine/border.ts` on the build's branch):
+- Rook is wherever the player walks him. He pulls a light from up to 4 tiles off and pushes it into the post's
+  rim (2 tiles). The lights lie 5 to 11 tiles from the newest post, so he keeps going out to the dark edge and
+  coming back.
+- Fen waits on the street about 3 tiles short of the next post and sparks it from there: an orange glow round
+  him, a stream of motes along an arc from his hands, a flash on the post. The lamp settles to a small circle
+  that grows with each light Rook banks.
+- It is a small maze of 17 posts from the camp gate to the yard. When a lamp is full Fen walks on to the next
+  post; Rook picks the branch at forks (some are dead ends). The crew follow one lamp behind. A loss sends
+  both back to the gate.
+- The small lamp is real play: the first time the second post is lit it starts at half the usual circle and
+  needs one bank more.
+- "There is no touch action: staff on post does nothing."
+- After the last lamp fills Fen looks back (1.5 s), then the lines, and the board holds about 15 s. A short
+  walk follows: the whole party down the lit road to the yard.
+So the rap on the post is cut as well as the cupped hand. In their place, both [D], untested, not judged by
+Ladi: after the small lamp the boy waits for Rook and walks to each post at his side; on the road the next
+night the small lamp is still lit and he slows at it. The second builds on the cook's "You stay by the
+wagons", which every reader said nothing built on. The first needs gameplay's word that it does not slow play.
