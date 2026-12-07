@@ -2149,3 +2149,17 @@ two short lines stay. He goes silent after the yard (runs 5 and 6) and that sile
 did to him; if he never spoke before it, the change cannot be seen. Guarded, then silent, then open at camp 2.
 The first line also tells the player the flame will not hold without Rook. This is my judgment [D], not Ladi's
 ruling on the wording.
+
+## 7 Dec 2026, 12:05 AM: Ladi asks if the lines sound like my single voice again; yes [L question, my fault]
+Ladi, 12:05 AM: "So do you think the writing is starting to sound like your single voice again?"
+My answer: yes. Counted over about 75 lines of version 1: a short fact then a second short sentence on about
+27 lines from all seven speakers; words said back on about 11; Outrider answering himself on 9 of 14; one
+dialect. My scene checks had counted kickers and sayings and missed these.
+Version 2 (`part2-crew-lines-v2.md`, [D]) gave each of the five a way of talking. Names-hidden test, two cold
+readers, 12:13 AM (`workflow/crew-v2-who-speaks-result.md`): 35 and 36 of 43 speakers right, but both said
+most of that came from the scene or from one device per person, and both said it is still mostly one writer.
+Both put Ladi's two "she" lines on the wrong speaker and said they sound like none of the five.
+Lessons: (1) when I remove a shared shape, count what replaced it; the sameness moves. (2) One device per
+character is still one writer. (3) Ladi's lines and mine are in two different ways of talking, and I have
+been writing around Ladi's lines in my own dialect instead of toward them. Which way the crew talks is
+Ladi's call; asked by card.
