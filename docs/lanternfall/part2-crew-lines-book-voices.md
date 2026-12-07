@@ -37,6 +37,9 @@ words, their place and their time, so nobody hears the book.
   written within twenty years of each other. The gate one is the far one.
 - **Rook and the boy** are as on the merged page.
 
+**Ladi, 7 Dec 1:42 AM [L]:** "As far as I'm concerned all of the crews lines at this point are drafts." So every [A] mark on a crew line on this page means "agreed on 6 Dec" and
+nothing more; none of them is fixed. Also cut at Ladi's word: Rook's thought "Granny fed me too."
+
 Marks: [L] Ladi's own or kept by Ladi. [A] agreed by Ladi on 6 Dec, unchanged here. [D] mine, new in this try.
 [D, in place of an agreed line] mine, standing where an agreed line was.
 
@@ -54,7 +57,6 @@ order.
 **The cook**, at the pot. She holds a bowl out before he has asked.
 - The cook [D]: "Eat that while it's hot."
 - Rook [D]: "That's kind of you."
-- Rook, thought [D, proposed 6 Dec 9:17 PM, not yet judged]: "Granny fed me too."
 - Rook, thought [L]: "I'll eat, and I'll watch their hands while I do."
 - Again, the cook [D]: "There's more when that's gone. I don't send anybody to bed hungry."
 
