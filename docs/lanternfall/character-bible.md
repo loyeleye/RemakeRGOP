@@ -48,7 +48,7 @@ wins, then the story bible, and this file gets fixed.
   on"] and is now "Wait, I lit that fire for them." [L added "Wait,", 5 Dec].
   CUT [L, 7 Dec 11:31 AM]: ""Wait, I lit that fire for them." sounds kind of dumb considering the sequence of events going on. It's an obvious plain thought that adds nothing." The thought is out of the yard scene; nothing stands
   in its place. His puzzlement there is "One of what?". Do not bring the thought back.
-  In the yard now [Ladi's own wording, 7 Dec 11:46 AM, "something like this"; a draft]: "The shadows have all disappeared... Why does it feel like something worse is coming?", shown in two taps [L, 11:47 AM: "We would do that line in two taps"]. It needs shapes at the yard's edge, which the build does not draw today.
+  In the yard now [L, Ladi's own wording, 7 Dec 11:46 AM; kept at 11:50 AM: "Okay let's keep the first thought and remove the second right before the offspring comes"]: "The shadows have all disappeared...", right before the offspring comes over the wall. The second tap ("Why does it feel like something worse is coming?") is removed by Ladi.
   Whose it is [L, 7 Dec 10:12 AM]: "\"Wait, I lit that fire for them.\" *is yours to touch. You wrote it.*" The line is
   mine with Ladi's "Wait,". A line I wrote stays mine to audit and revise even where Ladi added a word to it or
   kept it; a mark must say who WROTE the line, and separately what Ladi ruled about it.

@@ -2620,3 +2620,9 @@ of run 2, leaving on Outrider's hooks line; the boy's figure by the wagons, on s
 confession, still there for "Get the kid away from it!". Told the build to change no lines from it; the lines
 come later as one set; when it is built is the build's and Ladi's to settle. On both pages and in the bible's
 world facts. The "1." answers my option 1 of 11:40 AM (put the shapes at the yard).
+
+## 7 Dec 2026, 11:50 AM: the yard thought is "The shadows have all disappeared..." [L]
+Ladi, 11:50 AM: "Okay let's keep the first thought and remove the second right before the offspring comes"
+Ruled: Rook's thought right before the offspring comes is "The shadows have all disappeared..." (Ladi's own
+words). The second tap is removed. On both pages and in the bible under Rook. It depends on the shapes in the
+yard, which Ladi ruled in the same minute.

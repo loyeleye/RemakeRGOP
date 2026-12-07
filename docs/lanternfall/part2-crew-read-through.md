@@ -217,8 +217,8 @@ the edge of the yard's light from the start of the run, and the boy's figure is 
   our hooks in its back while it's eating."
 - The shapes at the edge of the light go. The boy is by the wagons, on screen. (Not built. Ladi, 11:50 AM: to be
   built.)
-- Rook, thought, two taps (Ladi's line): "The shadows have all disappeared..." / "Why does it feel like
-  something worse is coming?"
+- Rook, thought (Ladi's line): "The shadows have all disappeared..."
+- It comes over the wall.
 - From here as built.
 
 ## QUESTIONS FOR LADI (yes or no is enough)
@@ -242,7 +242,7 @@ the edge of the yard's light from the start of the run, and the boy's figure is 
    wick so that "trimming" is the right word?
 7. **One small call for your ear:** the dots on "Let me take a look...". ("I'd have held on." is answered,
    11:31 AM: it is cruel, and Rook's "..." answers it. It stays.)
-8. **Rook's thought at the yard.** ANSWERED: "Wait, I lit that fire for them." is cut. Your line stands after
-   Outrider's last line, in two taps. It needs shapes drawn at the yard, which is two or three hours of build.
+8. **Rook's thought at the yard.** ANSWERED 11:50 AM: "The shadows have all disappeared...", right before the
+   offspring comes. Shapes in the yard and the boy by the wagons are to be built.
 9. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
    the yard. Do you want one moment of that here, or is that for after the yard as planned?
