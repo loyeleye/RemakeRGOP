@@ -1,7 +1,8 @@
 # Part 2: the crew, lines, batch 2: the lamp run, the second night, the road, after the fire (story thread, 6 Dec 2026, 9:15 PM)
 
-Status: MY DRAFT [D] for Ladi. Not in the build. No takes. Written on the ASSUMPTION, not ruled, that the crew
-never say a false thing to Rook. Batch 1 (the first night, the day, the first ask) is `part2-crew-lines-v1.md`.
+Status: MY DRAFT [D] for Ladi. Not in the build. No takes. Written when "the crew never say a false thing" was
+my assumption. Ladi ruled at 9:21 PM that it is a guideline, not a rule; Outrider's one lie (salvage) was
+proposed at 9:22 PM and is in section 9 below. It has not been read cold. Batch 1 (the first night, the day, the first ask) is `part2-crew-lines-v1.md`.
 
 **Rulings this rests on.** [A, card] the trade: one fire for the road to the big town. [L, FINAL wording] the
 three lines about "she". [L] the tune is a common one that Lumi hums at home, and Rook is surprised it is known
@@ -77,10 +78,10 @@ Unchanged [D, as built]. Outrider: "Oh, that's lovely. Do that again." / "A week
 ## 9. AFTER THE FIRE
 **The player sees:** the brazier roaring. The cheer stops. The shapes that stand at the edge of the light every
 night are gone. The crew pick up their poles, and none of them looks surprised.
-- Rook [D]: "It's lit. Where is the thing you came for?"
+- Rook [D, proposed 9:22 PM with the salvage lie]: "It's lit. Where's your iron?"
 - Outrider, pleased [D; was "Who lights a fire that size to keep warm, friend? You light it to bring one of them
-  down."]: "Coming, friend. Did you think it was lying in the yard? It is not. A fire that size brings one of
-  them down."
+  down."]: "Iron? Would we spend a week on iron, friend? We would not. A fire that size brings one of them
+  down."
 - Rook [D, as built]: "One of what?"
 - Outrider [D, as built]: "The kind that eats every light it finds. We owe one of them, friend. Tonight we put
   our hooks in its back while it feeds."

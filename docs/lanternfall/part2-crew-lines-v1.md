@@ -143,8 +143,12 @@ points him to the lift; he learned of it last night.
 - Outrider: "Three nights, friend, and not a lamp on the road. Can a man walk that with no light in him? He
   cannot. But we're going there ourselves the day our work here is done, and you'd walk with us."
 - Rook: "I'd be glad of that. What's the work?"
-- Outrider: "The old yard, down that road. There's a thing we've been after a good while, and the yard is where
-  we'll have it. A week we've been at it and we can't get the road lit, never mind the fire."
+- Outrider [D, proposed 9:22 PM after Ladi's ruling that never lying is a guideline; his one flat lie]: "Salvage,
+  friend. There's good iron under those old walls and no light to lift it by. A week we've been at it and we
+  can't get the road lit, never mind the fire."
+  (Was: "The old yard, down that road. There's a thing we've been after a good while, and the yard is where
+  we'll have it..." The cold reader guessed the creature at about 50 percent; a careful true answer sounds
+  like a riddle.)
 - Rook: "Every night I'm here, my girl is on her own."
 - Outrider: "She'll have people about her, friend. Will a town let a girl of nine go hungry? It will not."
 - Again [A]: "Are you short of anything, friend? You are not, you've only to ask."
