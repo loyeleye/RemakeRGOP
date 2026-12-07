@@ -207,6 +207,10 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 Unchanged.
 
 ## 9. AFTER THE FIRE
+- The fire roars. The crew cheer, then go quiet. The shapes at the edge of the light are gone. (NOT BUILT: the
+  yard draws no shapes today.)
+- Rook, thought, two taps (Ladi's line): "The shadows have all disappeared..." / "Why does it feel like
+  something worse is coming?"
 - Rook: "Now where's this iron of yours?"
 - Outrider (the arrival strips, built, ride these lines): "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of
   them down, and that's what we wanted it for."
@@ -236,6 +240,9 @@ Unchanged.
    wick so that "trimming" is the right word?
 7. **One small call for your ear:** the dots on "Let me take a look...". ("I'd have held on." is answered,
    11:31 AM: it is cruel, and Rook's "..." answers it. It stays.)
-8. **"Wait, I lit that fire for them."** ANSWERED 11:31 AM: cut. Nothing stands in its place.
+8. **Rook's thought at the yard.** "Wait, I lit that fire for them." is cut. Your line stands in two taps: "The
+   shadows have all disappeared..." / "Why does it feel like something worse is coming?" I have placed it before
+   he asks about the iron, so Outrider confirms his unease. Is that the right place, or should it follow
+   Outrider's last line?
 9. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
    the yard. Do you want one moment of that here, or is that for after the yard as planned?
