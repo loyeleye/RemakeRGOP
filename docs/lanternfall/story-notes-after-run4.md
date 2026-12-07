@@ -2470,3 +2470,12 @@ Recorded on both pages: the throw is seen by the player; how (a strip, or a clip
 thread's to say. My reading, told to Ladi: this says the throw is wanted, and it goes to the build with the
 rest of the stretch as one set; it is not a go to build it today. Asked the build thread what the ways and
 costs are.
+
+## 7 Dec 2026, 11:21 AM: where the handshake plays, and how it could be shown [L suggestion; D pick]
+Ladi, 11:21 AM: "There is no handshake choice today. Where is the handshake played out? It could be a comic strip or still or wide portrait after the one button tap if the visual handshake is needed."
+Answered: end of the second night, after the tune and Outrider's ask. Drafted on both pages: Outrider's
+"Here's my hand on it, friend."; one button, "Take his hand."; after the tap a strip of the two hands clasped
+in the firelight under Rook's "Then I'll light it."; the bar gone from the gate.
+My pick [D]: a strip of the hands, not a wide portrait, because Outrider's hand comes back when he takes the
+lantern off Rook's hip after run 2 [L, bible]. The tap matters more than the strip. Neither is built; the
+strip is new art and needs Ladi's go with the set. Ladi has not yet said yes to the tap or the strip.

@@ -257,9 +257,12 @@ PLACEMENT of his figure in the camp, not a still; D, new]
 - Rook [D]: "At first light, whether the work's done or not."
 - Outrider [D]: "First light. Here's my hand on it, friend." (A comic strip, built, rides his ask. I have not
   checked whether it shows his hand held out.)
-- The player's choice, one button: take his hand. (NOT BUILT. Today there is no choice here: a tap on Outrider
+- The player's choice, one button: "Take his hand." (NOT BUILT. Today there is no choice here: a tap on Outrider
   starts the ask, and after 12 seconds he asks anyway. The build has one-button choices, as at "Sit down and
-  eat?".) Rook [D]: "Then I'll light it."
+  eat?".)
+- After the tap, a comic strip: the two hands clasped in the firelight. (NOT BUILT; new art from the cutscene
+  thread.) [L, 7 Dec 11:21 AM: "It could be a comic strip or still or wide portrait after the one button tap if the visual handshake is needed." A strip of the hands is my pick, D: the same hand takes the lantern off his hip after run 2.]
+  Rook [D]: "Then I'll light it."
 - The bar is gone from the gateway, with its sound (built).
 
 ## 7. THE ROAD TO THE YARD
