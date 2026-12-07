@@ -135,6 +135,8 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     };
     const W = DAY.talk.who;
     const name = (by: string) => (by === "rook" ? "Rook" : by === "cook" ? "The cook" : by === "lamp" ? "The lamp hand" : "");
+    // Before the lamp hand has named the lift, Outrider gives only his repeat.
+    expect(talkTo("outrider")).toEqual([`Outrider|${W.outrider!.again[0]!.text}`]);
     expect(talkTo("cook")).toEqual(W.cook!.first.map((l) => `${name(l.by)}|${l.text}`));
     expect(d.lines.some((l) => l.draft)).toBe(false);
     expect(talkTo("cook")).toEqual(W.cook!.again.map((l) => `${name(l.by)}|${l.text}`));
@@ -143,6 +145,12 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(talkTo("lamp")).toHaveLength(2);
     expect(d.lines[1]!.thought).toBe(true);
     expect(talkTo("lamp")).toHaveLength(1);
+    // After her, his first talk, then the repeat.
+    expect(talkTo("outrider")).toEqual([`Rook|${W.outrider!.first[0]!.text}`, `Outrider|${W.outrider!.first[1]!.text}`]);
+    expect(d.lines.every((l) => l.draft)).toBe(true);
+    expect(talkTo("outrider")).toHaveLength(1);
+    // The changed exchange is a draft; the rest are not.
+    expect(W.lamp!.first.filter((l) => l.draft)).toHaveLength(2);
     // The boy: one thought, then nothing; he says nothing.
     expect(talkTo("boy")).toEqual([`Rook|${W.boy!.first[0]!.text}`]);
     expect(talkTo("boy")).toEqual([]);

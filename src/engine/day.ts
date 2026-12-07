@@ -17,8 +17,12 @@ export interface DayLine {
   by: string;
   text: string;
   thought?: true;
+  /** Wording not yet agreed by Ladi: shown with the draft mark. */
+  draft?: true;
 }
 const T = (by: string, text: string, thought?: true): DayLine => ({ by, text, ...(thought ? { thought } : {}) });
+/** A line whose wording Ladi has not agreed yet. */
+const D = (by: string, text: string): DayLine => ({ by, text, draft: true });
 
 export const DAY = {
   title: "A day at the camp",
@@ -61,7 +65,7 @@ export const DAY = {
         again: [T("cook", "Sit and eat.")],
       },
       lamp: {
-        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), T("rook", "There's dark. Who here has seen the lift?"), T("lamp", "Outrider. Only him, the rest of us never... ask him.")],
+        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), D("rook", "There's dark. Who here knows the way back up?"), D("lamp", "The lift? Outrider. He's the only one of us has seen it, the rest never... ask him.")],
         again: [T("lamp", "Mind the hooks, I've only now put an edge on them.")],
         once: [T("rook", "Too heavy for lamp work.", true)],
       },
@@ -73,10 +77,14 @@ export const DAY = {
         first: [T("lantern", "What's this off, do you know? A year I've had it and nobody can tell me."), T("rook", "It's a shutter catch. Off a lamp."), T("lantern", "A shutter catch. A year, and it's a shutter catch.")],
         again: [T("lantern", "A shutter catch. I'd never have got that.")],
       },
+      // Nobody has named the lift to him by day until the lamp hand does (Ladi, 6 Dec: "Rook asking about the lift on day 1 when it's not
+      // 100% that anyone has talked about a lift to him yet is wrong"), so until her first talk a tap on Outrider gives his repeat only.
+      // The two changed exchanges are the story thread's DRAFT wording, not yet agreed, and have no takes.
       outrider: {
+        after: "lamp",
         first: [
-          T("rook", "Can a man walk to the big town?"),
-          T("outrider", "Three nights, friend, and not a lamp on the road. Can a man walk that alone with no light in him? He cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you onto it ourselves."),
+          D("rook", "How far is the lift?"),
+          D("outrider", "Three nights, friend, to the big town, and not a lamp on the road. Can a man walk that alone with no light in him? He cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you onto it ourselves."),
         ],
         again: [T("outrider", "Are you short of anything, friend? You are not, you've only to ask.")],
       },
@@ -84,7 +92,7 @@ export const DAY = {
         first: [T("rook", "He sleeps sound, with all of them walking past.", true)],
         again: [],
       },
-    } as Record<string, { first: DayLine[]; again: DayLine[]; once?: DayLine[] }>,
+    } as Record<string, { first: DayLine[]; again: DayLine[]; once?: DayLine[]; after?: string }>,
   },
   /** Where to go shows after this many seconds. Its words are a build PLACEHOLDER, for the story thread to rule. */
   goal: { seconds: 8, text: "Walk to the gate when you are ready" },

@@ -252,8 +252,10 @@ export class DayRoom {
       if (rook.action.kind !== "walk" && Math.max(Math.abs(rook.pos.x - them.x), Math.abs(rook.pos.y - them.y)) <= 1) {
         this.going = null;
         const W = DAY.talk.who[key], n = this.talked.get(key) ?? 0;
-        this.talked.set(key, n + 1);
-        const lines = !W ? [] : n === 0 ? W.first : [...W.again, ...(n === 1 ? (W.once ?? []) : [])];
+        // Someone whose first talk waits on another's (`after`) gives only the repeat until then.
+        const held = !!W?.after && !this.talked.get(W.after);
+        if (!held) this.talked.set(key, n + 1);
+        const lines = !W ? [] : held ? W.again : n === 0 ? W.first : [...W.again, ...(n === 1 ? (W.once ?? []) : [])];
         let at = g.tick;
         for (const line of lines) {
           this.queue.push({ at, line });
@@ -267,7 +269,7 @@ export class DayRoom {
     while (this.queue.length && this.queue[0]!.at <= g.tick) {
       const { line } = this.queue.shift()!;
       const who = line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW];
-      this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, ...(line.thought ? { thought: true as const } : voiced(who, line.text) ? {} : { quiet: true as const }) });
+      this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, ...(line.draft ? { draft: true as const } : {}), ...(line.thought ? { thought: true as const } : voiced(who, line.text) ? {} : { quiet: true as const }) });
     }
   }
 
