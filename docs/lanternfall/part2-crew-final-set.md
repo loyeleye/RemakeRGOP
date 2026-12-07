@@ -22,6 +22,10 @@ people: as far as he knows they saved his life. With the boy he is gentler and a
 nine-year-old and it shows. Strength: 1 plain, 2 pressing, 3 the feeling shows (one line only, V26).
 
 ### How each of the crew sounds (match each one's existing takes)
+(Gameplay thread, 12:56 PM: the crew's Sogni clones and Outrider's usual model read the words only and cannot
+take a note. So the crew notes below are for people and for judging takes. The one line where the note
+matters enough to ask for Outrider's acting model is V78, "said pleased"; that is my suggestion and Ladi's
+ear and Ladi's cost card decide.)
 Ladi's rule of 6 Dec: the camp gives reasons to think they are regular people as well as reasons to doubt them.
 So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **Outrider.** Cheerful, generous, a good host. Says "friend". He must pass as a man who might be decent
@@ -47,7 +51,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **The cook, at the pot**
 - **V4 The cook:** "Eat that while it's hot." Brisk and kind. An order that is a welcome.
 - **V5 Rook:** "I'll work for it." Strength 1.
-  Scene: she has put food in front of him. Direction: an offer made at once, the way a working man settles what
+  Scene: she has put food in front of him. Direction: an offer made at once, the way a man settles what
   he owes. The weight is on "work".
 - T1 Rook, thought: "I'll eat, and I'll watch their hands while I do."
 - **V6 The cook (second tap):** "There's more when that's gone. I don't send anybody to bed hungry." Steady. She
@@ -124,7 +128,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V26 Rook:** "My daughter's up there. She's nine, and I have to get home to her." Strength 3, the only one.
   Scene: he has just been told the lift is not for people like him, and then asked who he has up there.
   Direction: the one line in this stretch where the feeling shows. He says it plainly and a little hurried,
-  almost pleading on "I have to get home to her". The voice does not break.
+  almost pleading on "I have to get home to her".
 - **V27 Outrider:** "Nine. That's a good age, friend. Did you get enough to eat?"
   Kind and light. He means it nicely, and he has already moved on to the next thing.
 - T8 Rook, thought: "There is a way up."
@@ -139,7 +143,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V30 The cook (Ladi's words):** "Trust me, you don't wanna know" Dry and short. She is shutting the subject.
 - **V31 Rook:** "If she's coming here, I need to know." Strength 2.
   Scene: he has just been brushed off. Direction: firm and polite, to people who took him in. A father
-  reckoning a danger. The weight is on "need". He is not angry.
+  reckoning a danger. The weight is on "need".
 - **V32 Outrider:** "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be gone before she comes round."
   [wording mine; picked by Ladi, 12:21 PM] Easy and reassuring, a host smoothing a thing over. A little rueful
   on "sooner not meet again". It must tell nothing about her or about what passed between them.
@@ -161,7 +165,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V39 The lamp hand:** "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and I'm sick of getting the blame."
   Pleased for herself. The second sentence is a grumble.
 - **V40 Rook (Ladi's words, dots kept):** "Let me take a look..." Strength 1, warm.
-  Scene: she has just complained about her lamps. Direction: a tradesman offering, easy and friendly, already
+  Scene: she has just complained about her lamps. Direction: a man who knows lamps, offering, easy and friendly, already
   turning toward the nearest lamp. It trails off as he goes.
 - (His figure walks to the nearest ring lamp and turns to it, and its light steadies.)
 - **V41 Rook:** "You're trimming them too long. That one will last till morning now." Strength 1, warm.
@@ -250,7 +254,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V67 The lamp hand:** "That old thing? Everybody knows it down here. My gran taught me. Why, do you like it?"
   Careless, pleased to be asked. "Why, do you like it?" is fishing for a compliment.
 - **V68 Rook:** "My daughter hums that in the mornings." Strength 2, warm. [kept by Ladi, 10:41 AM]
-  Direction: simple and warm, said to her. He is seeing his daughter as he says it. The voice does not catch.
+  Direction: simple and warm, said to her. He is seeing his daughter as he says it.
 - (A pause with no bubbles. Outrider's figure gets up and walks round the fire.)
 - **V69 Outrider:** "There's one more thing, friend, and I've been trying to think how to ask it. There's a big fire down in that yard. We never once got it past warm."
   Hesitant for him; he has been working up to it. "We never once got it past warm" is rueful.
