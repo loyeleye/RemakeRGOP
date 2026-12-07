@@ -60,7 +60,7 @@ sharp about worth [A]).
 - Wants: it done. Until then, everybody fed.
 - Will not say: who she lost. She is the surest of the five after Outrider, and the least excited.
 - With Rook: feeds him before anything else and asks him the one question a person would ask (who is waiting
-  for him). This is where Lumi can be spoken of at the fire. [OPEN: what he answers.]
+  for him). This is where Lumi is spoken of at the fire: he says he has a daughter and has to get home [L].
 - With the boy: a hand on his hood as she passes.
 - Clue: she closes any subject that comes near the yard. Ladi's line is already hers: "Trust me, you don't
   wanna know".
@@ -117,5 +117,5 @@ piece that changes what he does next.
 1. The mistake sentence above, or the earlier one, or Ladi's own.
 2. "The crew never lie to him": yes or no.
 3. Do we ever learn who any of them lost? My lean: only that the cook will not say.
-4. Does the cook ask who is waiting for him, and does he say "my daughter" to people he is still watching?
+4. RULED [L, 6 Dec 8:57 PM]: "Yes he can tell them he has a daughter and that he needs to get back home". Who asks him is still my draft (the cook).
 5. Why he says yes to the brazier (the card).

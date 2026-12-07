@@ -88,7 +88,8 @@ duped and determination to not be duped again."
 **3. First night, at his place, looking up at the black (one picture).**
 - Wants: said aloud for the first time. He asks how a man gets back up.
 - Learns [L content]: there is a lift, in the big town; it is the order's; nobody can buy a place on it.
-- The turn: someone asks him who is up there. [OPEN, Ladi's: whether he says "my daughter".] Outrider's reply
+- The turn: someone asks him who is up there. He tells them he has a daughter and has to get back home
+  [L, 6 Dec 8:57 PM: "Yes he can tell them he has a daughter and that he needs to get back home"]. Outrider's reply
   to whatever he says is kind and clumsy and moves on, as at the net.
 - Decides: the lift is where he is going, whoever owns it.
 
@@ -173,6 +174,5 @@ it, which is why he follows the stranger afterwards.
   yes if Rook's reason is strong enough to go anyway, but it is the weak point.
 - "Something in the yard" must be said lightly once. Said twice it becomes a riddle and the player will solve
   it.
-- Whether a wary man tells strangers he has a daughter.
 - Run 2 has the boy at the yard. Under "they will have it dead before it comes near him" that is the crew
   being fools, but a line may need to say why he is brought.
