@@ -98,7 +98,9 @@ export const RUN1 = {
      * he does not wait for an answer and goes straight on. Ladi's own wording, kept over the story
      * thread's "drop" line after trying it the same day ("Actually keep long way").
      */
-    far: { text: "That's quite a long way, isn't it?", sec: 1.7 },
+    // Held 1.2 s past its take (Ladi, 6 Dec, having played it: "the pause should be between long way and you lit that ... it doesn't give
+    // the player time to process the first thought"), in place of the story thread's going straight on.
+    far: { text: "That's quite a long way, isn't it?", sec: 2.7 },
     /** The picture, B2: how long it holds and fades (s). */
     still: { hold: 2, fade: 0.7 },
     /** A beat after they stop, before he speaks; and after his last line, before the next piece (s). */
