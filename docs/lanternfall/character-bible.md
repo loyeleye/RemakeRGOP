@@ -37,7 +37,8 @@ wins, then the story bible, and this file gets fixed.
   boots; a rough wooden lodestone staff with a pale stone and a strip of blue cloth (Lumi's wrap).
 - Arc 1 Part 2: the same coat torn and dusty, dust on one cheek, a small scratch on his forehead, clean shaven.
 - From Arc 2: short neat beard; long dark charcoal hooded coat, ash and mud on it.
-- The hook on his hip where Lumi's lantern hung: empty in Part 2 until Zohra's shuttered lantern (after run 8).
+- The hook on his hip: Lumi's lantern hangs there at the crew's camp, until Outrider takes it from his hip
+  after run 2 [L]. From then it is empty until Zohra's shuttered lantern (after run 8).
 
 **3. Voice and dialogue rules**
 - Sentences: short; one plain sentence where possible. Says little aloud; thoughts are bubbles, UNVOICED [L, 5 Dec,
