@@ -2548,3 +2548,13 @@ asked for on 5 Dec, and Outrider's answer says the rest. Offered Ladi a "..." bu
 seen; my view is none, so he gets no time to stand and think before the thing arrives.
 Note: both cold readers at 10:21 AM called it his weakest line, and at 10:13 AM I had audited it and kept it.
 My audit was wrong; I judged it against the tail I had added to Outrider, not on its own.
+
+## 7 Dec 2026, 11:32 AM: what I meant by "the boy and danger" [L question; my answer D]
+Ladi, 11:32 AM: "The boy and danger -- what do you mean by this?"
+My shorthand again. Explained: readers said that before the yard the boy is never at risk, wants nothing, and
+Rook only teaches him, so they felt little pull to go back for him; the cook's "You stay by the wagons" is
+the one line that points at danger. My answer to my own question: add nothing. Ladi ruled the boy's warmth
+comes after run 6; Rook already notices him (asks the cook where his people are; two thoughts); a father
+needs no built-up reason to pull a child from a monster, so "Get the kid away from it!" [L] lands on its own.
+Offered to take the question off the page if Ladi agrees.
+Lesson, third time today: do not put my own labels in front of Ladi. Write the question out in full.
