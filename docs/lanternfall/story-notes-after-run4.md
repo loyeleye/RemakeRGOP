@@ -2011,3 +2011,25 @@ cook 3, the lamp hand 3, the gate one 2, the lantern man 3, Outrider 2. Acting n
 by id to the gameplay thread for takes and the build thread to clear the draft marks. Agreed is not locked.
 Lesson: do not coin shorthand ("the dial") in a reply to Ladi; say the plain thing.
 
+## 6 Dec 2026, 8:00 PM: Rook cannot ask about "the lift" by day unless someone has said it [L; my fault]
+Ladi, 8:00 PM: "Rook asking about the lift on day 1 when it's not 100% that anyone has talked about a lift to
+him yet is wrong." The agreed day lines had him say "the lift" and "the big town". I had leaned on the first
+night's lift lines (build piece 1-2a), which are my unruled draft placeholders. Fix sent as [D] captions: he
+asks "Who here knows the way back up?", the lamp hand is the one who says "The lift?", and "How far is the
+lift?" to Outrider can only be heard after her. In preview version 364, silent, draft mark on. The build thread
+says 1-2a always plays before the day and cannot be tapped past; the day no longer needs it either way.
+Lesson (again): a fact that lives only in my drafts is not in the game. Before a character names a thing, find
+the line on screen where he heard the name, and check that line is ruled.
+
+## 6 Dec 2026, 8:03 PM: Rook does not brush off a friendly question [L; my fault]
+Ladi, 8:03 PM: "I don't really like him dismissing her question or answering it so dismissively like her
+inquiries aren't important. That's out of character for him and he doesn't know these people and as far as he
+knows, they literally just saved him from wasting away in the darkness alone." My "There's dark." was a step
+to his own question. Redrafted [D]: he answers her properly ("Every night. I lit the lamps against it, that was
+my work. Yours is deeper, from the one night I've had of it."), she gets a line back ("A lamp man! And here's me
+asking a lamp man about the dark."), then he asks. At the top of `part2-day-passage-draft.md`. Sent to the build
+as silent draft captions; no takes until Ladi's go. I also flagged the cook's exchange (no word for her offer)
+and suggested "Thank you." Not built.
+Lesson: at this point in the story Rook owes these people his life as far as he knows, and he is courteous by
+nature. When a crew member speaks first, his reply must answer THEM before it serves him. Rightful suspicion
+shows in his thoughts, not in bad manners.

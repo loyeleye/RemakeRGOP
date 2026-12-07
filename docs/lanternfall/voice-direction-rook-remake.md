@@ -283,17 +283,30 @@ own? Come and eat, friend."), since these sit between them:
 
 ## The day at the crew's camp (added 6 Dec, 6:09 PM; Ladi's go: "The lines all look good. we can voice them and add them to the build", 6:09 PM)
 Daylight, the morning after his first night at the crew's fire. He walks round the camp and talks to them one
-at a time. He already knows there is a lift in the big town. He is finding out whether he can reach it.
+at a time. He wants the way home. Until the lamp hand says "the lift" he has no word for it.
+
+> **DRAFT CHANGE, 6 Dec 8:10 PM. NO TAKES for 29a, 29b, 32, the lamp hand's two new lines or Outrider's new
+> first line until Ladi's go arrives by id.** Ladi, 8:00 PM: "Rook asking about the lift on day 1 when it's not
+> 100% that anyone has talked about a lift to him yet is wrong." Ladi, 8:03 PM: "I don't really like him
+> dismissing her question or answering it so dismissively like her inquiries aren't important. That's out of
+> character for him and he doesn't know these people and as far as he knows, they literally just saved him
+> from wasting away in the darkness alone." The lines below are my draft [D] answering both.
 
 **28. "Where are the boy's people?"** Strength 2.
 - Scene: the cook, at her pot, has told him to sit. A hooded boy of about thirteen is asleep against a cart.
 - Direction: a father asking a plain question about a child. Direct, at his ordinary pitch, a little gentler on
   "the boy". He wants the answer.
 
-**29. "There's dark. Who here has seen the lift?"** Strength 1.
-- Scene: a woman mending poles has just asked him, out of curiosity, whether there is dark in the sky.
-- Direction: he answers her in two brisk, polite words, then asks what he came over to ask, with the weight on
-  "seen".
+**29a. "Every night. I lit the lamps against it, that was my work. Yours is deeper, from the one night I've had of it."** Strength 1, warm. [D, replaces the old 29]
+- Scene: a woman mending poles has just asked him, out of real curiosity, whether there is dark in the sky.
+  These people took him in last night.
+- Direction: he gives her question a proper answer, glad to be asked about his work. "Every night" comes
+  first and sure. A little pride on "that was my work". The last sentence is offered to her as one worker to
+  another, with the weight on "deeper".
+
+**29b. "Who here knows the way back up?"** Strength 2. [D]
+- Scene: she has just laughed at herself for asking a lamplighter about the dark. Now he asks his own question.
+- Direction: friendly and direct, to someone he has just shared a word with. The weight is on "back up".
 
 **30. "Where does that road go?"** Strength 1.
 - Scene: to the man on watch at the camp gate, both of them looking down a road lined with lamp posts.
@@ -305,11 +318,12 @@ at a time. He already knows there is a lift in the big town. He is finding out w
 - Direction: he names a part he has handled all his working life. Easy and sure, with a little warmth at being
   asked about lamps.
 
-**32. "Can a man walk to the big town?"** Strength 2.
-- Scene: to Outrider, the crew's leader, who has been a generous host.
-- Direction: polite and direct, as he is with the Fixer. He needs a yes or a no. The weight is on "walk".
+**32. "How far is the lift?"** Strength 2. [D, replaces "Can a man walk to the big town?"]
+- Scene: to Outrider, the crew's leader, who has been a generous host. The lamp hand has just told him that
+  Outrider is the only one of them who has seen the lift.
+- Direction: polite and direct, as he is with the Fixer. He needs a plain answer. The weight is on "far".
 - (For people, not the prompt: this is the father working out how to get home. It should be the most pointed of
-  the five.)
+  the day's lines. In the build it can only be heard after the lamp hand's first talk.)
 
 ### The crew's lines in the same scene (not Rook's, not for his prompt; for whoever voices them)
 Match each one's existing takes. (For people: Ladi's rule of 6 Dec is that the camp gives reasons to think they
@@ -320,8 +334,11 @@ are regular people as well as reasons to doubt them, so every line here is playe
   as you. Sit.": matter-of-fact and fond of the boy. "Same as you" is warm. The last "Sit." ends the subject.
 - The cook, "Sit and eat.": the same, shorter.
 - The lamp hand, "Is there dark up there? Proper dark, like this?": eager; she really wants to know.
-- The lamp hand, "Outrider. Only him, the rest of us never... ask him.": quick and helpful. She starts to
-  explain and cheerfully gives it up.
+- The lamp hand, "A lamp man! And here's me asking a lamp man about the dark." [D, new]: delighted, laughing
+  at herself. She has met someone of her own trade.
+- The lamp hand, "The lift? Outrider. He's the only one of us has seen it, the rest never... ask him." [D,
+  replaces "Outrider. Only him, the rest of us never... ask him."]: "The lift?" is her checking she has
+  understood him. Then quick and helpful. She starts to explain and cheerfully gives it up.
 - The lamp hand, "Mind the hooks, I've only now put an edge on them.": a friendly warning from someone busy
   with her work.
 - The gate one, "The yard. Old walls. There's posts the whole way, if anybody'd light them.": offhand, a man on
@@ -331,10 +348,10 @@ are regular people as well as reasons to doubt them, so every line here is playe
   collector with a puzzle.
 - The lantern man, "A shutter catch. A year, and it's a shutter catch.": delighted, laughing at himself.
 - The lantern man, "A shutter catch. I'd never have got that.": pleased, still turning it over in his hand.
-- Outrider, "Three nights, friend, and not a lamp on the road. Can a man walk that alone with no light in him?
+- Outrider, "Three nights, friend, to the big town, and not a lamp on the road. Can a man walk that alone with no light in him?
   He cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you
   onto it ourselves.": warm and sensible, a host looking after a guest. He asks his question and answers it
-  himself in the same breath.
+  himself in the same breath. [D: "to the big town" added 6 Dec 8:02 PM, so it needs a new take.]
 - Outrider, "Are you short of anything, friend? You are not, you've only to ask.": generous and easy.
 
 ## Changed from my earlier notes (for people; none of this goes into a style prompt)
