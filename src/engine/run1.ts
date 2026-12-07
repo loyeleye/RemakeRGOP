@@ -88,6 +88,8 @@ export const RUN1 = {
      * Outrider's wording is the story thread's, chosen by Ladi over a plainer one after trying both (6 Dec: "Let's do the crate. I like the
      * crate, actually."), so it has no draft mark: a man joking at his own expense, friendly. "I fell." is Ladi's own ask, so it has none either. Each is held `sec` seconds: its take and the story thread's pause after it (6 Dec, a draft: 0.9 s of nothing before "I fell.", 0.8 s after it, and none after his remark); Outrider goes straight on after Rook's.
      */
+    /** After the picture he turns from the net to Rook, and asks this long after (s). */
+    turnSec: 0.6,
     ask: { text: "We watched something fall out of the cloud. I said a crate. Was I wrong?", sec: 5.7 },
     fell: { text: "I fell.", sec: 1.4 },
     /**

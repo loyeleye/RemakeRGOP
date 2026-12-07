@@ -115,22 +115,19 @@ export const PART2: Piece[] = [
 const A = OFFSPRING.afterLines;
 
 export const HELD2: Record<string, Held> = {
-  // The wake's timing is the story thread's draft (6 Dec, at Ladi's ask: "timing is kind of important between the lines in the wake part ... I think
-  // there should be pauses in some places"): nothing hurries, each thought has silence after it, and the second breaks in two because he does not
-  // want to finish it; the longest silence is after "Not like that." Ladi has not seen it.
+  // The wake keeps its first timing (Ladi, 6 Dec: "the wake was fine and the pauses might make it worse").
   "0": {
     tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.8,
-    lead: 0,
+    lead: 1.2,
     line: 3,
     gap: 0.6,
     pictures: [
-      // Black for 2.5 s with its fade.
-      { slot: "", hold: 1.7 },
-      { slot: "part2-a2-v2", hold: 4.5 },
-      { slot: "part2-a3-v1", hold: 2, lines: [{ who: ["Rook"], text: "She sent me the long way.", before: 2.5, sec: 3.5 }] },
-      { slot: "part2-a4-v2", hold: 2.5, lines: [{ who: ["Rook"], text: "Ground doesn't just go.", before: 1.8, sec: 2.2 }, { who: ["Rook"], text: "Not like that.", before: 1.2, sec: 2.5 }] },
-      { slot: "part2-a5-v2", hold: 4 },
+      { slot: "", hold: 1.5 },
+      { slot: "part2-a2-v2", hold: 3.5 },
+      { slot: "part2-a3-v1", hold: 1.2, lines: [{ who: ["Rook"], text: "She sent me the long way." }] },
+      { slot: "part2-a4-v2", hold: 1.2, lines: [{ who: ["Rook"], text: "Ground doesn't just go. Not like that." }] },
+      { slot: "part2-a5-v2", hold: 3.5 },
     ],
   },
   "1e": {

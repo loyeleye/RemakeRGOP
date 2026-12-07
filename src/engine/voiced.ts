@@ -14,8 +14,6 @@ export const THOUGHTS = { aloud: 0 };
 const SCENE_THOUGHTS = new Set([
   "She sent me the long way.",
   "Ground doesn't just go. Not like that.",
-  "Ground doesn't just go.",
-  "Not like that.",
   "There is a way up, and somebody owns it.",
   "Lumi hums that one.",
   "That's the tune Lumi hums at home.",
