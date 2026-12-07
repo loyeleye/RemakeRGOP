@@ -39,7 +39,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     }
   });
 
-  it("by day nothing is lit but the cook's fire, nobody speaks, and the day lasts until he goes to the gate", () => {
+  it("by day nothing is lit but the cook's fire, nobody speaks unasked, and the day lasts until he goes to the gate", () => {
     const { room, lines, tick, tap, at, ids } = day();
     tick(120);
     expect(room.state.duskAt).toBe(-1);
@@ -50,13 +50,14 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     // No nightshade by day.
     expect(v.shades).toEqual([]);
     expect(v.goal).toBe(DAY.goal.text);
-    // The boy sleeps where he was put, and a tap on him only walks Rook up to him.
+    // The boy sleeps where he was put, and a tap on him walks Rook up to him.
     expect(v.acts).toEqual([{ id: ids.boy, act: "sit" }]);
     tap(-10, -2);
     tick(30);
     expect(Math.max(Math.abs(at(1).x + 10), Math.abs(at(1).y + 2))).toBe(1);
     expect(at(ids.boy!)).toEqual({ x: -10, y: -2 });
-    expect(lines).toEqual([]);
+    // He sleeps on: the one line is Rook's thought.
+    expect(lines.map((l) => [l.who, l.thought])).toEqual([["Rook", true]]);
     expect(room.state.duskAt).toBe(-1);
   });
 
@@ -122,5 +123,30 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     // The road's three came last, and are the ones heard at the gate.
     expect(sh.slice(-CAMP.gateShades).every((q) => q.y - c.y > 9)).toBe(true);
     expect(room.storyView().camp!.hear!.shade).toBeLessThan(10);
+  });
+  it("talk by day: a tap on someone walks him over and they talk, the first talk once and the repeat after; the boy sleeps on; every line is a draft", () => {
+    const d = day();
+    const talkTo = (key: string) => {
+      const at = DAY.people.find((p) => p.key === key)!.at;
+      d.lines.length = 0;
+      d.tap(at[0], at[1]);
+      d.tick(80);
+      return d.lines.map((l) => `${l.who}|${l.text}`);
+    };
+    const W = DAY.talk.who;
+    const name = (by: string) => (by === "rook" ? "Rook" : by === "cook" ? "The cook" : by === "lamp" ? "The lamp hand" : "");
+    expect(talkTo("cook")).toEqual(W.cook!.first.map((l) => `${name(l.by)}|${l.text}`));
+    expect(d.lines.every((l) => l.draft)).toBe(true);
+    expect(talkTo("cook")).toEqual(W.cook!.again.map((l) => `${name(l.by)}|${l.text}`));
+    // The lamp hand's repeat has his thought with it the first time only.
+    expect(talkTo("lamp")).toHaveLength(3);
+    expect(talkTo("lamp")).toHaveLength(2);
+    expect(d.lines[1]!.thought).toBe(true);
+    expect(talkTo("lamp")).toHaveLength(1);
+    // The boy: one thought, then nothing; he says nothing.
+    expect(talkTo("boy")).toEqual([`Rook|${W.boy!.first[0]!.text}`]);
+    expect(talkTo("boy")).toEqual([]);
+    // The dusk has not started from any of it.
+    expect(d.room.state.duskAt).toBe(-1);
   });
 });

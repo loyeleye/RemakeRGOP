@@ -1,14 +1,14 @@
 // Arc 1 Part 2, the day passing into dusk at the crew's camp (engine/day.ts has the shape and whose it is). Rook
 // walks the camp by daylight: the cook at the fire, the lamp hand at her stump with the long poles, the gate one at
 // the gate post, the lantern man and Outrider sorting goods at the back cart, the boy asleep against the west cart.
-// Nothing answers a tap. When he comes near the gate Outrider leaves the cart for it; when he reaches it the light
+// A tap on someone is a talk with them (DAY.talk). When he comes near the gate Outrider leaves the cart for it; when he reaches it the light
 // drops, the lamp hand walks the edge lighting the lamps one by one, the boy gets up and goes to the gate, and
 // Outrider gives the ask at his shoulder. Then the piece ends (the border run is next, once the order is ruled).
 
 import { voiced } from "../engine/voiced.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
-import { CAMP, CAMP_LIGHTS, type CampLine } from "../engine/camp.js";
-import { DAY, DAY_LAMPS, DAY_SHADE_LAMP } from "../engine/day.js";
+import { CAMP, CAMP_LIGHTS, CREW, type CampLine } from "../engine/camp.js";
+import { DAY, DAY_LAMPS, DAY_SHADE_LAMP, type DayLine } from "../engine/day.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
@@ -49,6 +49,11 @@ export class DayRoom {
   private askAt = -1;
   private setAt = -1;
   private done = false;
+  /** Talk by day (DAY.talk): who he is walking over to, how often each has been talked to, the lines still to come and when, and who is talking with him now. */
+  private going: string | null = null;
+  private talked = new Map<string, number>();
+  private queue: { at: number; line: DayLine }[] = [];
+  private with: string | null = null;
 
   /** The walkable map's beat, at DAY.pace of it. */
   beatMs = TICK_MS / (POND_WALK_SPEED * DAY.pace);
@@ -114,6 +119,7 @@ export class DayRoom {
     g.step();
     const rook = this.player(ROOK_ID).pos, c = g.board.center, G = DAY.gate;
     const toGate = Math.hypot(c.x + G.x - rook.x, c.y + G.y - rook.y);
+    this.talk();
     if (this.duskAt < 0) {
       if (this.goalAt < 0 && this.secs(g.tick) >= DAY.goal.seconds) this.goalAt = g.tick;
       // Near the gate: Outrider leaves the cart and goes to wait by it.
@@ -222,11 +228,45 @@ export class DayRoom {
     const action = cleanAction(msg.action, g);
     const to = action?.kind === "walk" ? action.to : null;
     const who = to && g.players.find((p) => p.id !== ROOK_ID && p.pos.x === to.x && p.pos.y === to.y);
-    if (who) return void g.command(ROOK_ID, { action: { kind: "walk", to: this.besideOpen(who.pos, this.player(ROOK_ID).pos) } });
+    // Mid talk, he stays for it.
+    if (this.queue.length) return;
+    this.going = null;
+    this.with = null;
+    if (who) {
+      // By day a tap on someone is a talk with them, once he is beside them (DAY.talk).
+      if (this.duskAt < 0) this.going = Object.keys(ID).find((k) => ID[k] === who.id) ?? null;
+      return void g.command(ROOK_ID, { action: { kind: "walk", to: this.besideOpen(who.pos, this.player(ROOK_ID).pos) } });
+    }
     g.command(ROOK_ID, { action });
   }
 
   // ------------------------------------------------------------------ lines
+
+  /** The day's talk: beside whoever he tapped, their lines start; then each in its turn. */
+  private talk() {
+    const g = this.game;
+    if (this.duskAt >= 0) return void ((this.going = null), (this.queue = []), (this.with = null));
+    if (this.going) {
+      const key = this.going, rook = this.player(ROOK_ID), them = this.player(ID[key]!).pos;
+      if (rook.action.kind !== "walk" && Math.max(Math.abs(rook.pos.x - them.x), Math.abs(rook.pos.y - them.y)) <= 1) {
+        this.going = null;
+        const W = DAY.talk.who[key], n = this.talked.get(key) ?? 0;
+        this.talked.set(key, n + 1);
+        const lines = !W ? [] : n === 0 ? W.first : [...W.again, ...(n === 1 ? (W.once ?? []) : [])];
+        let at = g.tick;
+        for (const line of lines) {
+          this.queue.push({ at, line });
+          at += Math.max(1, Math.ceil(((DAY.talk.lineSec + line.text.length * DAY.talk.perChar) * 1000) / this.beatMs));
+        }
+        if (lines.length && key !== "boy") this.with = key;
+      } else if (rook.action.kind !== "walk") this.going = null;
+    }
+    while (this.queue.length && this.queue[0]!.at <= g.tick) {
+      const { line } = this.queue.shift()!;
+      const who = line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW];
+      this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, draft: true, ...(line.thought ? { thought: true as const } : voiced(who, line.text) ? {} : { quiet: true as const }) });
+    }
+  }
 
   private say(l: CampLine) {
     const id = ID[CAMP.people.find((p) => p.name === l.who)?.key ?? ""] ?? -1;
@@ -295,6 +335,7 @@ export class DayRoom {
       .map((p) => {
         const id = ID[p.key]!;
         if (p.key === "boy" && this.boyUp) return { id, ...road };
+        if (p.key === this.with) return { id, x: rook.x, y: rook.y };
         if (p.key === "outrider" && this.called) return this.askAt >= 0 ? { id, x: rook.x, y: rook.y } : { id, ...road };
         return { id, x: c.x + p.looks[0], y: c.y + p.looks[1] };
       });

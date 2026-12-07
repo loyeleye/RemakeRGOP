@@ -12,6 +12,14 @@
 import { BORDER } from "./border.js";
 import { CAMP, CAMP_LIGHTS } from "./camp.js";
 
+/** A line of the day's talk: whose (a CAMP.people key, or "rook"), and whether it is one of Rook's thoughts. */
+export interface DayLine {
+  by: string;
+  text: string;
+  thought?: true;
+}
+const T = (by: string, text: string, thought?: true): DayLine => ({ by, text, ...(thought ? { thought } : {}) });
+
 export const DAY = {
   title: "A day at the camp",
   /** His walk, as a share of the home island's: night 1's was 0.85, wary; by day he walks as he does at home (the build's). Read when the piece starts. */
@@ -36,6 +44,47 @@ export const DAY = {
     { at: [-7.4, 0.5], yaw: 20 },
     { at: [-7.6, 1.0], yaw: 8 },
   ] as { at: [number, number]; yaw: number }[],
+  /**
+   * Talk by day (Ladi, 6 Dec: "you aren't able to interact with any of the crew or Fen. Can we ask the story thread to give them either
+   * some stock lines or potentially natural dialogue"): a tap on someone walks Rook beside them and they talk, `first` the first time
+   * and `again` after; `once` is said with the first `again` only. Every line is the story thread's DRAFT (6 Dec,
+   * docs/lanternfall/part2-day-passage-draft.md), unseen by Ladi and with no takes, so each shows with the draft mark and makes no
+   * sound; his thoughts are silent as always. The boy stays asleep. A line holds `lineSec` and `perChar` more a letter.
+   */
+  talk: {
+    lineSec: 1.3,
+    perChar: 0.05,
+    who: {
+      cook: {
+        first: [T("cook", "Sit. It's the same pot as last night and there's plenty."), T("rook", "Where are the boy's people?"), T("cook", "We're his people. Let him sleep.")],
+        again: [T("cook", "Sit and eat.")],
+      },
+      lamp: {
+        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), T("rook", "There's dark. Who here has been to the big town?"), T("lamp", "Him. Only him, the rest of us never... ask him.")],
+        again: [T("lamp", "These? They're only poles. The hooks want an edge on them.")],
+        once: [T("rook", "Too heavy for lamp work.", true)],
+      },
+      gate: {
+        first: [T("rook", "Where does that road go?"), T("gate", "The yard. Old walls. There's posts the whole way, if anybody'd light them.")],
+        again: [T("gate", "Fine by day as far as the first post. After that, I'd not.")],
+      },
+      lantern: {
+        first: [T("lantern", "You'd not have anything else on you from up there? A buckle, a button. I'm only asking."), T("rook", "No.")],
+        again: [T("lantern", "Timber and rope, that's what comes down. A buckle would be something.")],
+      },
+      outrider: {
+        first: [
+          T("rook", "Can a man walk to the big town?"),
+          T("outrider", "Three nights, friend, and not a lamp on the road. Can a man walk that alone with no light in him? He cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you onto it ourselves."),
+        ],
+        again: [T("outrider", "Are you short of anything, friend? You are not, you've only to ask.")],
+      },
+      boy: {
+        first: [T("rook", "A boy that age should not have to sleep sitting up.", true)],
+        again: [],
+      },
+    } as Record<string, { first: DayLine[]; again: DayLine[]; once?: DayLine[] }>,
+  },
   /** Where to go shows after this many seconds. Its words are a build PLACEHOLDER, for the story thread to rule. */
   goal: { seconds: 8, text: "Walk to the gate when you are ready" },
   /** The gate: its mouth, how near he comes before Outrider leaves the cart for it, and how near starts the dusk (tiles). */
