@@ -1983,3 +1983,11 @@ Lesson: I staged his tin ear as speed, and on screen speed only stopped the play
 ear is in the words; the player still needs time to take a line in before the next. A caption is not a stage
 line: pace for the reader first.
 
+## 6 Dec 2026, 5:43 PM: Ladi could not find the day lines [my fault]
+Ladi, 5:43 PM: "Uh... this doesn't address what I asked which is that they don't have lines during the day. You
+gave them stuff to do but still no lines." I had linked `part2-day-passage-draft.md`, whose top is my 1 Dec
+table saying "no line" for everyone; the new lines were appended at the bottom. Sent Ladi all the lines in
+the thread and moved them to the top of the doc under a READ THIS FIRST note.
+Lesson: when I link a doc as the answer, the answer must be the first thing in it. Append records; put the
+current state at the top. And when the answer is lines, put the lines in the reply, not a taste of them.
+
