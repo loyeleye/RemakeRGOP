@@ -6,6 +6,7 @@
 // Outrider gives the ask at his shoulder. Then the piece ends (the border run is next, once the order is ruled).
 
 import { voiced } from "../engine/voiced.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, CAMP_LIGHTS, CREW, type CampLine } from "../engine/camp.js";
 import { DAY, DAY_LAMPS, DAY_SHADE_LAMP, type DayLine } from "../engine/day.js";
@@ -256,7 +257,9 @@ export class DayRoom {
         let at = g.tick;
         for (const line of lines) {
           this.queue.push({ at, line });
-          at += Math.max(1, Math.ceil(((DAY.talk.lineSec + line.text.length * DAY.talk.perChar) * 1000) / this.beatMs));
+          // A voiced line is given its take's length and a breath, where that is longer than its reading time.
+          const take = line.thought ? 0 : (VOICE_SECONDS[`${line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW]}|${line.text}`] ?? 0);
+          at += Math.max(1, Math.ceil((Math.max(DAY.talk.lineSec + line.text.length * DAY.talk.perChar, take + DAY.talk.breath) * 1000) / this.beatMs));
         }
         if (lines.length && key !== "boy") this.with = key;
       } else if (rook.action.kind !== "walk") this.going = null;

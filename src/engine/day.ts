@@ -48,12 +48,13 @@ export const DAY = {
    * Talk by day (Ladi, 6 Dec: "you aren't able to interact with any of the crew or Fen. Can we ask the story thread to give them either
    * some stock lines or potentially natural dialogue"): a tap on someone walks Rook beside them and they talk, `first` the first time
    * and `again` after; `once` is said with the first `again` only. The lines are the story thread's second set (docs/lanternfall/part2-day-passage-draft.md), approved by Ladi
-   * (6 Dec: "The lines all look good. we can voice them and add them to the build"), so they carry no draft mark; a line with no take yet makes no
-   * sound; his thoughts are silent as always. The boy stays asleep. A line holds `lineSec` and `perChar` more a letter.
+   * (6 Dec: "The lines all look good. we can voice them and add them to the build"), so they carry no draft mark. Their takes are the gameplay thread's (6 Dec, drafts nobody has heard); his thoughts are silent as always. The boy stays asleep. A line holds `lineSec` and `perChar` more a letter.
    */
   talk: {
     lineSec: 1.3,
     perChar: 0.05,
+    /** After a voiced line's take, this long before the next line (seconds; the build's). */
+    breath: 0.4,
     who: {
       cook: {
         first: [T("cook", "Sit. It's the same pot as last night and there's plenty."), T("rook", "Where are the boy's people?"), T("cook", "He's not said. He came in out of the dark one night and sat down by the pot, so he gets fed. Same as you. Sit.")],
