@@ -100,3 +100,101 @@ Sent to Ladi at 10:58 AM [all D]:
   back to the gate from here."). Offered instead: "That's all of them, and the small one's still going, which I
   didn't think it would."
 Gameplay is holding both lines out of the voicing until Ladi picks.
+
+## ADDED 6 Dec 2026, 5:11 PM: talk lines for the day at the camp [all D unless marked]
+**Ladi, build thread, 5:06 PM [L]:** "The morning after walk 1e, you aren't able to interact with any of the crew
+or Fen. Can we ask the story thread to give them either some stock lines or potentially natural dialogue where
+Rook might ask them about the lowgrounds or where they are or if there is a city nearby, etc.? Is it a problem
+if Rook asks how he can get back up?"
+
+**Is it a problem if Rook asks how to get back up? No.** He already asks on the first night, over the picture
+of him looking up at the black (placeholder drafts in the build): Rook: "How does a man get back up there?" /
+the lamp hand: "Up? There's the lift. In the big town. I've never seen it, mind, I've seen the smoke off it." /
+the cook: "That's the order's, that is. You don't ride it. Nobody rides it, it's for what they send." /
+Outrider: "Can a man buy a place on it, friend? He cannot. I asked what it would cost and they laughed, and
+I've a good face for asking." / Rook, thought: "There is a way up, and somebody owns it." That the crew tell him
+and that the lift cannot be paid for is [L]. It is the want every later job hangs on, and he asks the Fixer
+the same on the first hub night. So the morning does not repeat the question; it is the next step: a man who
+knows where the lift is, working out how to reach it, and who the boy belongs to.
+
+**What the player should feel:** an ordinary day among people who are easy to be with, and a man quietly
+finding out whether he can leave. Each answer gives one true thing. Nobody explains the country.
+**What it must not give away:** what the fire is for; who "she" is (night 2, Ladi's lines); the boy's glow or
+why he is hooded; how the boy came to the crew (the Fixer tells Rook at his door [L]); anything of Lumi.
+**Outrider must pass as a man who might be decent [L, 6 Dec].**
+
+### The lines (first talk, then the repeat on later talks)
+**The cook**, at the fire. She speaks first.
+- The cook: "Sit. It's the same pot as last night and there's plenty."
+- Rook: "Where are the boy's people?"
+- The cook: "We're his people. Let him sleep."
+- Repeat, the cook: "Sit and eat."
+
+**The lamp hand**, mending the long hooked poles. She speaks first.
+- The lamp hand: "Is there dark up there? Proper dark, like this?"
+- Rook: "There's dark. Who here has been to the big town?"
+- The lamp hand: "Him. Only him, the rest of us never... ask him."
+- Repeat, the lamp hand: "These? They're only poles. The hooks want an edge on them."
+- After the repeat, Rook, thought: "Too heavy for lamp work." (He is a lamplighter and knows a lamp pole. The
+  payoff is the yard, where the crew "pick up poles and hooks". Optional: cut it if it tips the camp too soon.)
+
+**The gate one**, inside the gate, looking down the road.
+- Rook: "Where does that road go?"
+- The gate one: "The yard. Old walls. There's posts the whole way, if anybody'd light them."
+- Repeat, the gate one: "Fine by day as far as the first post. After that, I'd not."
+
+**The lantern man**, at the back wagon. He speaks first.
+- The lantern man: "You'd not have anything else on you from up there? A buckle, a button. I'm only asking."
+- Rook: "No."
+- Repeat, the lantern man: "Timber and rope, that's what comes down. A buckle would be something."
+
+**Outrider**, by the back wagon.
+- Rook: "Can a man walk to the big town?"
+- Outrider: "Three nights, friend, and not a lamp on the road. Can a man walk that alone with no light in him? He
+  cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you onto
+  it ourselves."
+- Repeat, Outrider: "Are you short of anything, friend? You are not, you've only to ask."
+
+**The boy**, asleep sitting against the west cart, hood up. He does not wake and has no line.
+- Rook, thought: "A boy that age should not have to sleep sitting up."
+- Repeat: nothing.
+Why he stays asleep: the crew say "Don't mind our lad. He doesn't talk much.", and his first words are at the
+first post that night. If Ladi wants him awake in the morning, that changes both.
+
+Nobody refuses to answer. The cook closes her subject; that is as near as it comes.
+
+### Takes these would need (none approved; captions with the draft mark until Ladi says)
+Rook 5 spoken ("Where are the boy's people?", "There's dark. Who here has been to the big town?", "Where does
+that road go?", "No.", "Can a man walk to the big town?"); the cook 3; the lamp hand 3; the gate one 2; the
+lantern man 2; Outrider 2. Rook's two thoughts are silent.
+
+### Things in these lines that are my invention, for Ladi to rule
+- "Three nights" to the big town and "not a lamp on the road" (it matches the journey Rook later makes: the
+  road, camp 1, camp 2, arrival by day; no ruling says how far or whether the road is lit).
+- Only Outrider has been to the big town (his night 1 line has him asking the price of the lift there; the
+  lamp hand's has her never seeing it).
+- "Timber and rope, that's what comes down" (the same world fact as Outrider's crate line).
+- "We're his people." The bible has "They kept him." The cook does not say how.
+
+### Line steps (one round; `workflow/camp-day-blind.md` holds the FIRST wording, not this one)
+One cold reader and one cold bible check read the first wording. What changed because of them:
+- Rook's questions read as "tour-guide" prompts: "What do you call this country?" was the weakest ("it exists
+  to feed the player a name") and "Does much come down?" second; "nothing carries" the father who wants to get
+  home. Both are gone. Every question he asks now is about reaching the lift or about the boy.
+- The cook and the lamp hand were "nearly interchangeable" and three of the four trailed off. Now only the lamp
+  hand trails off; the cook finishes her sentences and closes the subject, as in her night 1 line.
+- Thrown out as written: "you'd see the smoke off it before you saw a wall"; "This side of it there's nothing
+  with a roof, there's us, and the yard, and..." ("She is mapping the area for me"); the cook's "it's what's
+  under the..." (one word short of "fallen sky", which is held until Arc 2).
+- Outrider tipped too soon. The reader: "the text pushes me to doubt him more than I otherwise would"; the
+  bible check: "when we go in to sell, you ride in with us" is "close to pricing a person". Cut: that clause,
+  and Rook's thought "He has not said what the day or two is for." His wariness is already in the built night
+  1 thoughts ("I'll eat, and I'll watch their hands while I do.").
+- The boy: the reader wanted the exchange in ("good and chilling") but trimmed; "he's up all the night" was "a
+  clue the player hasn't earned". Now two lines. "Whose is the boy?" became "Where are the boy's people?" (the
+  bible check: "Whose is..." treats the child as owned). The thought "He sleeps sitting up, with his hood on."
+  had no feeling in it; now it has a father's.
+- Kept against a note: "Too heavy for lamp work." (the reader: "a plot clue shoved at me"). It is the only clue
+  left in the scene and it pays off two scenes on; marked optional.
+Not re-read after the changes.
+
