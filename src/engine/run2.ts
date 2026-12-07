@@ -40,11 +40,11 @@ export const RUN2 = {
    * Nightshades stand past the yard's walls from the walk in, as they do round the camp on the first night, and leave on Outrider's
    * "Tonight we put our hooks in its back while it feeds.": `leaveSec` after that line starts (its take runs 6.43 s, and its strip
    * covers the map until then, so they go as the map comes back and Rook's thought shows) they draw back and are gone in `fadeSec`,
-   * before the offspring shows. They are black cut-outs and nothing past the walls is lit, so out there they cannot be seen: they stand at the foot of the walls,
-   * on the ground nobody can walk, where they show against the lit stone. The spots are the build's DRAFT (tiles from the board's middle), for the maps thread to place.
+   * before the offspring shows. They are black cut-outs and nothing past the walls is lit, so out there they cannot be seen: they stand against the walls, outside the lights' band (RUN2.band),
+   * where they show against the lit stone. The spots are the maps thread's (7 Dec, brazier-run.json "shadeSpots"; tiles from the board's middle): each where the eye sees lit stone behind it.
    * `boy` 1: his figure stands by the wagons, hood up, through the walk in and the run, where the ending and run 3 have him; he does nothing.
    */
-  shades: { spots: [[-9, -10.6], [-5.5, -10.8], [6, -10.7], [9.5, -10.6], [-13, -1.5], [-13, 6.5], [13, 6.5], [13, 9.5], [-8, 13], [-1, 13.2], [7, 13]] as [number, number][], leaveSec: 7, fadeSec: 1.5, /** The side ones are turned so the eye never sees a flat cut-out more than this far edge on (radians). */ turn: 0.8 },
+  shades: { spots: [[-9, -10.6], [-5.5, -10.8], [6, -10.7], [9.5, -10.6], [-13, -1.5], [12.6, -8.4], [-11.2, 11.75], [-5.8, 11.8], [1.8, 11.75], [7.4, 11.8], [11.6, 11.75]]] as [number, number][], leaveSec: 7, fadeSec: 1.5, /** The side ones are turned so the eye never sees a flat cut-out more than this far edge on (radians). */ turn: 0.8 },
   boy: 1,
   /** Where everyone starts (the maps thread's run2 people; Rook on the yard's north rim, the gameplay thread's move, 30 Nov). The lantern man is its "weigher". The boy is not one of the game's players: his figure is added by the room (`boy`, above). */
   rook: [0, -4] as const,

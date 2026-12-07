@@ -436,10 +436,10 @@ describe("Run 2, the shapes and the boy (Ladi, 7 Dec)", () => {
   it("nightshades stand past the play ground from the walk in and leave after Outrider's hooks line, before it shows; the boy is by the wagons with his hood up all through", () => {
     const o = open2(3), boyAt = [...run3Starts().boy];
     const boy = () => o.msgs.filter((m): m is Extract<ServerMsg, { t: "tick" }> => m.t === "tick").at(-1)!.snap.players.find((p) => p.name === "The boy");
-    // The walk in: they are there, on ground nobody walks; so is he.
+    // The walk in: they are there, well outside the band the lights appear in; so is he.
     const v0 = o.room.run2View();
     expect(v0.shades).toHaveLength(RUN2.shades.spots.length);
-    for (const [x, y] of RUN2.shades.spots) expect(open([Math.round(x), Math.round(y)])).toBe(false);
+    for (const [x, y] of RUN2.shades.spots) expect(Math.hypot(x, y)).toBeGreaterThan(RUN2.band[1] + 1);
     expect(v0.shadesGo).toBeUndefined();
     expect(rel(boy()!)).toEqual(boyAt);
     // The run, to the sixteenth bank: still there.
