@@ -47,7 +47,7 @@ export const DAY = {
   /**
    * Talk by day (Ladi, 6 Dec: "you aren't able to interact with any of the crew or Fen. Can we ask the story thread to give them either
    * some stock lines or potentially natural dialogue"): a tap on someone walks Rook beside them and they talk, `first` the first time
-   * and `again` after; `once` is said with the first `again` only. Every line is the story thread's DRAFT (6 Dec,
+   * and `again` after; `once` is said with the first `again` only. Every line is the story thread's DRAFT (6 Dec, its second set, after Ladi found the first "a little too suspicious",
    * docs/lanternfall/part2-day-passage-draft.md), unseen by Ladi and with no takes, so each shows with the draft mark and makes no
    * sound; his thoughts are silent as always. The boy stays asleep. A line holds `lineSec` and `perChar` more a letter.
    */
@@ -56,12 +56,13 @@ export const DAY = {
     perChar: 0.05,
     who: {
       cook: {
-        first: [T("cook", "Sit. It's the same pot as last night and there's plenty."), T("rook", "Where are the boy's people?"), T("cook", "We're his people. Let him sleep.")],
+        first: [T("cook", "Sit. It's the same pot as last night and there's plenty."), T("rook", "Where are the boy's people?"), T("cook", "He's not said. He came in out of the dark one night and sat down by the pot, so he gets fed. Same as you. Sit.")],
         again: [T("cook", "Sit and eat.")],
       },
       lamp: {
-        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), T("rook", "There's dark. Who here has been to the big town?"), T("lamp", "Him. Only him, the rest of us never... ask him.")],
-        again: [T("lamp", "These? They're only poles. The hooks want an edge on them.")],
+        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), T("rook", "There's dark. Who here has seen the lift?"), T("lamp", "Outrider. Only him, the rest of us never... ask him.")],
+        again: [T("lamp", "Mind the hooks, I've only now put an edge on them.")],
+        // Ladi may cut this thought: delete this one line to switch it off.
         once: [T("rook", "Too heavy for lamp work.", true)],
       },
       gate: {
@@ -69,8 +70,8 @@ export const DAY = {
         again: [T("gate", "Fine by day as far as the first post. After that, I'd not.")],
       },
       lantern: {
-        first: [T("lantern", "You'd not have anything else on you from up there? A buckle, a button. I'm only asking."), T("rook", "No.")],
-        again: [T("lantern", "Timber and rope, that's what comes down. A buckle would be something.")],
+        first: [T("lantern", "What's this off, do you know? A year I've had it and nobody can tell me."), T("rook", "It's a shutter catch. Off a lamp."), T("lantern", "A shutter catch. A year, and it's a shutter catch.")],
+        again: [T("lantern", "A shutter catch. I'd never have got that.")],
       },
       outrider: {
         first: [
@@ -80,7 +81,7 @@ export const DAY = {
         again: [T("outrider", "Are you short of anything, friend? You are not, you've only to ask.")],
       },
       boy: {
-        first: [T("rook", "A boy that age should not have to sleep sitting up.", true)],
+        first: [T("rook", "He sleeps sound, with all of them walking past.", true)],
         again: [],
       },
     } as Record<string, { first: DayLine[]; again: DayLine[]; once?: DayLine[] }>,
