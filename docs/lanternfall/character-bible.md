@@ -81,6 +81,9 @@ wins, then the story bible, and this file gets fixed.
   of character for him and he doesn't know these people and as far as he knows, they literally just saved him
   from wasting away in the darkness alone." His suspicion shows in his thoughts, not in his manners [D, my
   reading of that].
+  How wary he is with them [L, 6 Dec 9:00 PM; this limits the 27 Nov camp feeling]: "Sure he can check the people -- I don't think being overly suspicious is warranted because that would just seem odd to the audience. If the audience doesn't have a reason to suspect them than Rook shouldn't deviate too much from their belief. Also, put yourself in his shoes. He was just pushed out of the sky by someone he trusted his whole life. Even if he is suspicious, he's also a bit desperate and not in any position to refuse help."
+  The lantern is the exception [L, 6 Dec 9:03 PM]: "I think him being wary of someone touching his daughter's
+  lantern is different because that's the one thing he would be guarded about."
   He tells them he has a daughter and has to get back home [L, 6 Dec 8:57 PM: "Yes he can tell them he has a daughter and that he needs to get back home"].
   He lights their brazier as a trade for the road to the lift [A, Ladi's card, 6 Dec 8:51 PM: "A trade for
   the road to the lift"]: one fire for an escort to the big town.
