@@ -160,6 +160,17 @@ built. He cannot be seen to draw breath, so that is cut.)
 the ground in front of her. The boy sits against the west cart and does not move. (Figures, built. The rib
 dragged off the cart and the sharpening of hooks were mine and are not shown; cut.)
 
+**As Rook comes to the pot, the crew are already talking.** (Not built here: today this exchange opens the
+second night. Moved to the morning as a try [L, 7 Dec 11:53 AM: "Let's try moving the she sits talk to the day."]; the morning won every blind comparison, see `workflow/she-talk-placement-test.md`. Ladi's words are unchanged.)
+- The gate one, to the cook [L]: "We need to get a move on before she hunts us down. You remember what she did to the other
+  group that disobeyed her..."
+- Rook [L]: "Who's she?"
+- The cook [L]: "Trust me, you don't wanna know"
+- Rook [D]: "If she's coming here, I need to know."
+- Outrider [D]: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
+  for you to worry about. We'll be gone before she gets here."
+- Then taps in any order.
+
 **The cook.**
 - The cook [D, as agreed 6 Dec]: "Sit. It's the same pot as last night and there's plenty."
 - Rook [D, as agreed 6 Dec]: "Where are the boy's people?"
@@ -238,13 +249,6 @@ dragged off the cart and the sharpening of hooks were mine and are not shown; cu
 **The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy has moved
 since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. [the boy,
 PLACEMENT of his figure in the camp, not a still; D, new]
-- The gate one [L]: "We need to get a move on before she hunts us down. You remember what she did to the other
-  group that disobeyed her..."
-- Rook [L]: "Who's she?"
-- The cook [L]: "Trust me, you don't wanna know"
-- Rook [D]: "If she's coming here, I need to know."
-- Outrider [D]: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
-  for you to worry about. We'll be gone before she gets here."
 - The lamp hand's tune plays. Two stills, built, held over the camp: his face, then his boot.
 - Rook, thought [D, as built]: "That's the tune Lumi hums at home."
 - When it ends, Rook [D]: "Where did you learn that?"

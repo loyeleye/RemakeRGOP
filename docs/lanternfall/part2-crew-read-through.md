@@ -90,6 +90,17 @@ built. He cannot be seen to draw breath, so that is cut.)
 the ground in front of her. The boy sits against the west cart and does not move. (Figures, built. The rib
 dragged off the cart and the sharpening of hooks were mine and are not shown; cut.)
 
+**As Rook comes to the pot, the crew are already talking.** (Moved here from the second night as a try. Not
+built here.)
+- The gate one, to the cook: "We need to get a move on before she hunts us down. You remember what she did to the other
+  group that disobeyed her..."
+- Rook: "Who's she?"
+- The cook: "Trust me, you don't wanna know"
+- Rook: "If she's coming here, I need to know."
+- Outrider: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
+  for you to worry about. We'll be gone before she gets here."
+- Then taps in any order.
+
 **The cook.**
 - The cook: "Sit. It's the same pot as last night and there's plenty."
 - Rook: "Where are the boy's people?"
@@ -166,13 +177,6 @@ dragged off the cart and the sharpening of hooks were mine and are not shown; cu
 ## 6. THE SECOND NIGHT
 **The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy has moved
 since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. (His figure's place; not built.)
-- The gate one: "We need to get a move on before she hunts us down. You remember what she did to the other
-  group that disobeyed her..."
-- Rook: "Who's she?"
-- The cook: "Trust me, you don't wanna know"
-- Rook: "If she's coming here, I need to know."
-- Outrider: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
-  for you to worry about. We'll be gone before she gets here."
 - The lamp hand's tune plays. Two stills, built, held over the camp: his face, then his boot.
 - Rook, thought: "That's the tune Lumi hums at home."
 - When it ends, Rook: "Where did you learn that?"
@@ -227,10 +231,9 @@ the edge of the yard's light from the start of the run, and the boy's figure is 
    On the second night he sits beside Rook's place. At the end of the lamp run he turns to Rook with a "..."
    bubble. Gameplay says the wait is a small job and holds nobody up; the slowing at the small lamp is a
    moderate job and may be too small to see. Do you want them?
-2. **Where the talk of "she" sits.** Both readers who read the whole stretch stopped going along there: they
-   hear a warning, it is brushed off, and Outrider asks for the big fire the same evening. Shall I try the same
-   words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would
-   not change.
+2. **The talk about the woman.** TRIED, at your word: it now opens the morning of the day, with your words
+   unchanged. Readers compared it blind with the second night, dusk and the first night, and the morning won
+   every time. Keep it in the morning?
 3. **The salvage lie.** ANSWERED 11:29 AM: keep.
 4. **The handshake.** As drafted: two buttons, "Shake on it" (yours) and "Not yet." A decline puts the player back
    in the camp with the offer open. On the yes, a strip of the two hands clasped, under "Then I'll light it."
