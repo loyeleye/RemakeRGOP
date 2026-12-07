@@ -484,8 +484,7 @@ his collar? He'll be back for this, lads." [D]. No approved lines as worded.
   the old walls. The words are mine and a draft; that he tells this lie is ruled.
 - What he may say of Solenne before she appears [L, 7 Dec 12:03 PM, on my line "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing for you to worry about. We'll be gone before she gets here."]: "This phrasing makes Solenne look like the good guy too early. And I don't believe Outrider or his crew is sensible enough to say this. Can we reword this?" So, my reading [D]: no crew line before the yard
   may put her in the right or have the crew own a fault of judgement (he may own a small harmless failing, as
-  with the lamps). Six blind readers of six agreed with Ladi about that line. The reworded line is a draft and
-  not yet ruled (`workflow/outrider-she-answer-test.md`).
+  with the lamps). Six blind readers of six agreed with Ladi about that line. The line Ladi picked [L pick, D wording, 7 Dec 12:21 PM]: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be gone before she comes round." Ladi: "Let's take this one. It tells us nothing about Solenne's reasonability or their exchange and still serves as an answer." So the test for any crew line about her before the yard, in Ladi's words: it tells nothing about her "reasonability or their exchange" and still serves as an answer. Record: `workflow/outrider-she-answer-test.md`.
 - At the handshake [L, 7 Dec 11:27 AM, Ladi's own]: the button is "Shake on it"; if the player has declined and
   taps him again he says "We move out first light. Not a second later, friend." The choice can be declined [L,
   11:24 AM: "there should be an option to decline"].

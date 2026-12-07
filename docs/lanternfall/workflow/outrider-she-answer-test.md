@@ -53,3 +53,8 @@ Every reader in both rounds: "don't worry" beside "hunts us down" costs trust in
   wording is untested. Stopped after two rounds. Not ruled by Ladi yet.
 - The bible's habit for him ("asks questions and answers them himself") read as written when it was made a
   debating move (GROUND). Kept in mind for later lines; not changed in the bible.
+
+## Ladi's ruling (12:21 PM)
+Ladi took SOONER: "Let's take this one. It tells us nothing about Solenne's reasonability or their exchange and still serves as an answer." My pick (PACK without "home") was not taken. What I got wrong: I weighed "he reads
+sensible" against it; Ladi's measure was that the line say nothing of her reasonableness or of what passed
+between them, and a grievance still tells the player there was an order and a refusal.
