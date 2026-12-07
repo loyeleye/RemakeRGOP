@@ -2003,3 +2003,11 @@ Lesson: I had Ladi's rule from that same afternoon (Outrider must pass as possib
 Outrider only. It is a rule about the camp. Also "Rook is rightfully suspicious" [L] is about Rook's eye, not
 about making the people sinister; his suspicion works best when the evidence is fair to them.
 
+## 6 Dec 2026, 6:09 PM: the day lines are agreed and go to voice [A]
+Ladi, 6:08 PM: "what dial?" (my shorthand; I explained it is the one thought, "Too heavy for lamp work.", kept
+or cut). Ladi, 6:09 PM: "The lines all look good. we can voice them and add them to the build". The second
+version of the day lines is [A], the hook thought included. Takes: Rook 5 (lines 28 to 32 of his notes), the
+cook 3, the lamp hand 3, the gate one 2, the lantern man 3, Outrider 2. Acting notes written; Ladi's go passed
+by id to the gameplay thread for takes and the build thread to clear the draft marks. Agreed is not locked.
+Lesson: do not coin shorthand ("the dial") in a reply to Ladi; say the plain thing.
+

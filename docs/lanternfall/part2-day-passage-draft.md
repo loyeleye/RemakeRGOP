@@ -6,6 +6,9 @@
 > given the crew things to do and no lines. My fault: new work goes at the top of a doc, not the bottom.
 
 ## THE TALK LINES FOR THE DAY, SECOND VERSION (6 Dec, 5:49 PM; all my draft [D])
+**AGREED by Ladi, 6:09 PM, 6 Dec [A]:** "The lines all look good. we can voice them and add them to the build". So
+this whole set is [A] (agreed, not locked), the hook thought stays in, and the takes have Ladi's go. Acting
+notes: `voice-direction-rook-remake.md`, "The day at the crew's camp".
 **Why a second version. Ladi, 5:47 PM [L]:** "This kind of makes them seem like the original bandits that would
 burn the boy if given the chance. It reads a little too suspicious. I thought we would try to toe the line a
 little bit more where they give you reasons to be suspicious and reasons to think they are just regular people

@@ -281,6 +281,62 @@ own? Come and eat, friend."), since these sit between them:
   "You lit that?" [L, Ladi after playing it: the player needs time "to process the first thought"]. My "straight
   on" is withdrawn.)
 
+## The day at the crew's camp (added 6 Dec, 6:09 PM; Ladi's go: "The lines all look good. we can voice them and add them to the build", 6:09 PM)
+Daylight, the morning after his first night at the crew's fire. He walks round the camp and talks to them one
+at a time. He already knows there is a lift in the big town. He is finding out whether he can reach it.
+
+**28. "Where are the boy's people?"** Strength 2.
+- Scene: the cook, at her pot, has told him to sit. A hooded boy of about thirteen is asleep against a cart.
+- Direction: a father asking a plain question about a child. Direct, at his ordinary pitch, a little gentler on
+  "the boy". He wants the answer.
+
+**29. "There's dark. Who here has seen the lift?"** Strength 1.
+- Scene: a woman mending poles has just asked him, out of curiosity, whether there is dark in the sky.
+- Direction: he answers her in two brisk, polite words, then asks what he came over to ask, with the weight on
+  "seen".
+
+**30. "Where does that road go?"** Strength 1.
+- Scene: to the man on watch at the camp gate, both of them looking down a road lined with lamp posts.
+- Direction: practical, one man asking another the way. Ordinary to quick pace.
+
+**31. "It's a shutter catch. Off a lamp."** Strength 1, warm.
+- Scene: one of the crew has held up a small brass part and asked what it is; nobody has been able to tell him
+  for a year.
+- Direction: he names a part he has handled all his working life. Easy and sure, with a little warmth at being
+  asked about lamps.
+
+**32. "Can a man walk to the big town?"** Strength 2.
+- Scene: to Outrider, the crew's leader, who has been a generous host.
+- Direction: polite and direct, as he is with the Fixer. He needs a yes or a no. The weight is on "walk".
+- (For people, not the prompt: this is the father working out how to get home. It should be the most pointed of
+  the five.)
+
+### The crew's lines in the same scene (not Rook's, not for his prompt; for whoever voices them)
+Match each one's existing takes. (For people: Ladi's rule of 6 Dec is that the camp gives reasons to think they
+are regular people as well as reasons to doubt them, so every line here is played straight and friendly.)
+- The cook, "Sit. It's the same pot as last night and there's plenty.": brisk and kind, an order that is a
+  welcome.
+- The cook, "He's not said. He came in out of the dark one night and sat down by the pot, so he gets fed. Same
+  as you. Sit.": matter-of-fact and fond of the boy. "Same as you" is warm. The last "Sit." ends the subject.
+- The cook, "Sit and eat.": the same, shorter.
+- The lamp hand, "Is there dark up there? Proper dark, like this?": eager; she really wants to know.
+- The lamp hand, "Outrider. Only him, the rest of us never... ask him.": quick and helpful. She starts to
+  explain and cheerfully gives it up.
+- The lamp hand, "Mind the hooks, I've only now put an edge on them.": a friendly warning from someone busy
+  with her work.
+- The gate one, "The yard. Old walls. There's posts the whole way, if anybody'd light them.": offhand, a man on
+  a long watch glad of a word.
+- The gate one, "Fine by day as far as the first post. After that, I'd not.": easy, practical advice.
+- The lantern man, "What's this off, do you know? A year I've had it and nobody can tell me.": keen, a
+  collector with a puzzle.
+- The lantern man, "A shutter catch. A year, and it's a shutter catch.": delighted, laughing at himself.
+- The lantern man, "A shutter catch. I'd never have got that.": pleased, still turning it over in his hand.
+- Outrider, "Three nights, friend, and not a lamp on the road. Can a man walk that alone with no light in him?
+  He cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you
+  onto it ourselves.": warm and sensible, a host looking after a guest. He asks his question and answers it
+  himself in the same breath.
+- Outrider, "Are you short of anything, friend? You are not, you've only to ask.": generous and easy.
+
 ## Changed from my earlier notes (for people; none of this goes into a style prompt)
 - "One of what?" My note of 5 Dec, 11:30 AM in `voice-direction-runs2-4.md` read "Guarded, quiet, flat,
   unhurried". That wording is withdrawn for this remake. Those are the words that produced the sound Ladi
