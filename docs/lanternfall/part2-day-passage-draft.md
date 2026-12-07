@@ -1,9 +1,58 @@
-# Part 2: the day passing into dusk at the crew's camp (story thread, 1 Dec 2026, DRAFT)
+# Part 2: the day passing into dusk at the crew's camp (story thread; first written 1 Dec 2026, DRAFT)
 
-For the build thread. Everything here is my draft [D]; Ladi has seen none of it. Ladi's own words (maps thread,
+> **READ THIS FIRST (5:43 PM, 6 Dec).** The crew DO have talk lines by day. They were added on 6 Dec and are just
+> below. The table further down that says "no line" for everyone is the first draft of 1 Dec and is kept only
+> as the record. Ladi opened this doc on 6 Dec, met that old table first and reasonably took it that I had
+> given the crew things to do and no lines. My fault: new work goes at the top of a doc, not the bottom.
+
+## THE TALK LINES FOR THE DAY (6 Dec; all my draft [D]; in the preview from version 360 with the draft mark)
+**The cook**, at the fire. She speaks first.
+- The cook: "Sit. It's the same pot as last night and there's plenty."
+- Rook: "Where are the boy's people?"
+- The cook: "We're his people. Let him sleep."
+- Repeat, the cook: "Sit and eat."
+
+**The lamp hand**, mending the long hooked poles. She speaks first.
+- The lamp hand: "Is there dark up there? Proper dark, like this?"
+- Rook: "There's dark. Who here has been to the big town?"
+- The lamp hand: "Him. Only him, the rest of us never... ask him."
+- Repeat, the lamp hand: "These? They're only poles. The hooks want an edge on them."
+- After the repeat, Rook, thought: "Too heavy for lamp work." (He is a lamplighter and knows a lamp pole. The
+  payoff is the yard, where the crew "pick up poles and hooks". Optional: cut it if it tips the camp too soon.)
+
+**The gate one**, inside the gate, looking down the road.
+- Rook: "Where does that road go?"
+- The gate one: "The yard. Old walls. There's posts the whole way, if anybody'd light them."
+- Repeat, the gate one: "Fine by day as far as the first post. After that, I'd not."
+
+**The lantern man**, at the back wagon. He speaks first.
+- The lantern man: "You'd not have anything else on you from up there? A buckle, a button. I'm only asking."
+- Rook: "No."
+- Repeat, the lantern man: "Timber and rope, that's what comes down. A buckle would be something."
+
+**Outrider**, by the back wagon.
+- Rook: "Can a man walk to the big town?"
+- Outrider: "Three nights, friend, and not a lamp on the road. Can a man walk that alone with no light in him? He
+  cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you onto
+  it ourselves."
+- Repeat, Outrider: "Are you short of anything, friend? You are not, you've only to ask."
+
+**The boy**, asleep sitting against the west cart, hood up. He does not wake and has no line.
+- Rook, thought: "A boy that age should not have to sleep sitting up."
+- Repeat: nothing.
+Why he stays asleep: the crew say "Don't mind our lad. He doesn't talk much.", and his first words are at the
+first post that night. If Ladi wants him awake in the morning, that changes both.
+
+Nobody refuses to answer. The cook closes her subject; that is as near as it comes.
+
+The reasons, the checks and what is my invention are in the section "ADDED 6 Dec 2026" near the end.
+
+---
+
+## The first draft of 1 Dec (superseded where it says "no line")
+For the build thread. Everything here is my draft [D]. Ladi's own words (maps thread, 1 Dec,
 3:13 PM): "you should have a day-night sequence after walk one ... because the transition there kind of seems abrupt",
 and the order "run one, a walk, the lamplighter run with Fen, another walk, and then run two".
-No line or thought here is FINAL. The only line is Outrider's ask, and it is a draft.
 
 ## What it is for
 The player feels a whole ordinary day go by among these people before the lamp run, and sees the rule that the
@@ -16,7 +65,7 @@ camp's border is lit [L, 28 Nov] by watching it being lit.
 - No stills. If one is wanted: the road past the gate at dusk, dark, with the first post unlit.
 
 ## Who is where, by day
-| Who | Where | Doing | If tapped |
+| Who | Where | Doing | If tapped (OLD, 1 Dec; see the talk lines at the top) |
 |---|---|---|---|
 | The cook | at the fire | cooking | nothing, or a bowl held out (no line) |
 | The lamp hand | the stump seat | mending the long hooked poles | no line |
