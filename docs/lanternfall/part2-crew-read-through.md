@@ -185,9 +185,11 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - Rook: "At first light, whether the work's done or not."
 - Outrider: "First light. Here's my hand on it, friend." (A comic strip, built, rides his ask. I have not
   checked whether it shows his hand held out.)
-- The player's choice, one button: take his hand. (NOT BUILT. Today there is no choice here: a tap on Outrider
+- The player's choice, one button: "Take his hand." (NOT BUILT. Today there is no choice here: a tap on Outrider
   starts the ask, and after 12 seconds he asks anyway. The build has one-button choices, as at "Sit down and
-  eat?".) Rook: "Then I'll light it."
+  eat?".)
+- After the tap, a comic strip: the two hands clasped in the firelight. (NOT BUILT; new art from the cutscene
+  thread.) Rook: "Then I'll light it."
 - The bar is gone from the gateway, with its sound (built).
 
 ## 7. THE ROAD TO THE YARD
@@ -223,8 +225,9 @@ Unchanged.
    not change.
 3. **The salvage lie** ("Salvage, friend, same as ever. There's good iron under those old walls.") and Rook's
    "Now where's this iron of yours?" Keep?
-4. **The handshake as the player's own tap.** Today there is no choice there: Outrider asks and it goes on. Do
-   you want a one-button choice, like "Sit down and eat?", before "Then I'll light it."?
+4. **The handshake.** As drafted: a one-button tap, "Take his hand.", then a strip of the two hands clasped,
+   under "Then I'll light it." You suggested a strip, still or wide portrait after the tap if the visual is
+   needed; I think a strip of the hands is worth it. Do you want the tap, and the strip?
 5. **The lantern thrown back.** ANSWERED 11:20 AM: it is to be shown, with extra work from the build thread.
 6. **Rook mending her lamp by day.** No hand can be shown. As drafted his figure walks to a ring lamp and its
    light steadies. Is that right for a lamplighter who lights by pulling, and do the camp lamps burn oil on a
