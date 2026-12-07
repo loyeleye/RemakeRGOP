@@ -2056,12 +2056,14 @@ let dyingFramed = false;
 let dayZoomFrom = 0;
 const dayEye = { k: 0, x: 0, y: 0 };
 function dayZoom(d: NonNullable<NonNullable<StoryView["camp"]>["day"]> | undefined) {
-  if (!d || d.dusk === undefined) return void (dayZoomFrom = dayEye.k = 0);
+  if (!d || (d.dusk === undefined && d.lapse === undefined)) return void (dayZoomFrom = dayEye.k = 0);
   const round = d.lit.length < DAY_LAMPS.length, to = round ? DAY.eye : DAY.road;
   if (!dayZoomFrom) (dayZoomFrom = cam.scale), (dayEye.x = to.x), (dayEye.y = to.y);
   const want = round ? Math.min(dayZoomFrom, cam.w / DAY.eye.w, cam.h / DAY.eye.h) : dayZoomFrom;
-  cam.scale += (want - cam.scale) * 0.03;
-  dayEye.k += (1 - dayEye.k) * 0.03;
+  // Quicker while the afternoon goes by, so the camp is in view while the cloud's shadows cross it.
+  const ease = d.dusk === undefined ? 0.07 : 0.03;
+  cam.scale += (want - cam.scale) * ease;
+  dayEye.k += (1 - dayEye.k) * ease;
   dayEye.x += (to.x - dayEye.x) * 0.03;
   dayEye.y += (to.y - dayEye.y) * 0.03;
 }
@@ -2990,14 +2992,23 @@ function chainOn() {
  * Time passing between two pieces: the screen goes to black, the words come up, the next piece loads under the black,
  * and it clears. The words are the build's DRAFTS (marked), for the story thread to replace.
  */
-const PASS = {
+const PASS_ = {
   inSec: 1.2,
   holdSec: 4.2,
   outSec: 1.4,
   // Only this, no narrator (Ladi's taste rule 20), the fire's sound coming up under the black. In the story thread's set of 7 Dec, agreed by Ladi, so no draft mark.
   border: { lines: ["The next night."] } as { lines: string[]; draft?: boolean },
+  /**
+   * Hours going by with no day skipped, so no words (Ladi, 7 Dec: the changes between night and day at the camp were "too abrupt",
+   * "it just switches instantly to the next day"; "You could also do a fade in, fade out"): night 1 into the morning, the dusk
+   * into the lamp run, and night 2 out onto the road. To black, a hold while the next piece opens under it, and up again.
+   */
+  morning: { lines: [], inSec: 1.4, holdSec: 2.4, outSec: 1.8 } as PassCard,
+  out: { lines: [], inSec: 1, holdSec: 1.6, outSec: 1.2 } as PassCard,
 };
-function passOver(p: { lines: string[]; draft?: boolean }, then: () => void) {
+type PassCard = { lines: string[]; draft?: boolean; inSec?: number; holdSec?: number; outSec?: number };
+function passOver(p: PassCard, then: () => void) {
+  const PASS = { inSec: p.inSec ?? PASS_.inSec, holdSec: p.holdSec ?? PASS_.holdSec, outSec: p.outSec ?? PASS_.outSec };
   document.getElementById("pass-card")?.remove();
   const el = document.createElement("div");
   el.id = "pass-card";
@@ -3058,7 +3069,13 @@ function chainWatch() {
   }
   // Part 2's camp walk: its last tap (Outrider at the cold brazier) goes on to the ask.
   if (st.camp) {
-    if (st.camp.done && !chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 1200);
+    // The day's dusk goes to black and the lamp run comes up under it; night 2 the same, onto the road. (Night 1's walk goes on to its picture as before.)
+    if (st.camp.done && !chainDone) {
+      chainDone = true;
+      const on = () => chainAt >= 0 && chainOn(), c = chain[chainAt]?.camp;
+      if (c === "day" || c === "night2") window.setTimeout(() => passOver(PASS_.out, on), 600);
+      else window.setTimeout(on, 1200);
+    }
     return;
   }
   // Part 2's border run: no results screen; once Fen has looked back up the lit road, on.
@@ -3072,7 +3089,7 @@ function chainWatch() {
   }
   if (st.border?.end?.done) {
     // The lamp run goes to black with a line of time passing, and the fire comes up under it (Ladi, 5 Dec: the cut was too abrupt). The walk afterwards goes straight on.
-    if (!chainDone) (chainDone = true), st.border.walk ? window.setTimeout(() => chainAt >= 0 && chainOn(), 300) : passOver(PASS.border, () => chainAt >= 0 && chainOn());
+    if (!chainDone) (chainDone = true), st.border.walk ? window.setTimeout(() => chainAt >= 0 && chainOn(), 300) : passOver(PASS_.border, () => chainAt >= 0 && chainOn());
     return;
   }
   if (st.border) return;
@@ -3550,6 +3567,8 @@ function heldScene(p: Piece, over?: { H: Held; done: () => void }) {
     }
     // A night going by after it (7-8b): the next piece opens under the night.
     if (H.night) return nightPass(() => (chainOn(), el.remove()));
+    // Night 1 at the fire into the morning: to black off the last picture, and the day comes up under it.
+    if (p.id === "1-2a") return passOver(PASS_.morning, () => (chainOn(), el.remove()));
     chainOn();
     window.setTimeout(() => (el.classList.remove("on"), window.setTimeout(() => el.remove(), 700)), 100);
   });

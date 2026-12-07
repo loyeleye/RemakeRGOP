@@ -32,6 +32,8 @@ export class DayRoom {
   private called = false;
   /** The tick the light began to drop, or -1 while it is day. */
   private duskAt = -1;
+  /** The afternoon going by (DAY.lapse): the tick it began. */
+  private lapseAt = -1;
   /** The lamps lit so far, in the order they were lit; the tick of the last one; the newest. */
   private lit: number[] = [];
   private litAt = -99;
@@ -135,12 +137,31 @@ export class DayRoom {
       if (this.goalAt < 0 && this.secs(g.tick) >= DAY.goal.seconds) this.goalAt = g.tick;
       // Near the gate: Outrider leaves the cart and goes to wait by it.
       if (!this.called && toGate <= G.near) (this.called = true), this.walk(ID.outrider!, this.tile(DAY.post));
-      if (toGate <= G.reach) this.duskAt = g.tick;
+      if (this.lapseAt >= 0) this.lapse();
+      else if (toGate <= G.reach) this.startLapse();
     } else this.dusk();
     this.broadcast();
   }
 
-  // ------------------------------------------------------------------ the dusk
+  // ------------------------------------------------------------------ the afternoon going by, and the dusk
+
+  /** At the gate: he stands while the afternoon goes by (DAY.lapse). */
+  private startLapse() {
+    const g = this.game;
+    this.lapseAt = g.tick;
+    this.going = this.with = null;
+    this.queue = [];
+    g.command(ROOK_ID, { action: { kind: "idle" } });
+  }
+
+  private lapse() {
+    const g = this.game, L = DAY.lapse;
+    if (this.secs(g.tick - this.lapseAt) < L.sec) return;
+    // The evening: each to their place, at their own pace.
+    this.called = true;
+    for (const [key, to] of Object.entries(L.ends)) this.walk(ID[key]!, this.freeNear(this.tile(to), ID[key]!));
+    this.duskAt = g.tick;
+  }
 
   private secs(ticks: number) {
     return (ticks * this.beatMs) / 1000;
@@ -246,8 +267,8 @@ export class DayRoom {
     const action = cleanAction(msg.action, g);
     const to = action?.kind === "walk" ? action.to : null;
     const who = to && g.players.find((p) => p.id !== ROOK_ID && p.pos.x === to.x && p.pos.y === to.y);
-    // Mid talk, he stays for it.
-    if (this.queue.length || this.opening) return;
+    // Mid talk, he stays for it; and while the afternoon goes by.
+    if (this.queue.length || this.opening || (this.lapseAt >= 0 && this.duskAt < 0)) return;
     this.going = null;
     this.with = null;
     if (who) {
@@ -263,7 +284,7 @@ export class DayRoom {
   /** The day's talk: beside whoever he tapped, their lines start; then each in its turn. */
   private talk() {
     const g = this.game;
-    if (this.duskAt >= 0) return void ((this.going = null), (this.queue = []), (this.with = null));
+    if (this.duskAt >= 0 || this.lapseAt >= 0) return void ((this.going = null), (this.queue = []), (this.with = null));
     if (this.going) {
       const key = this.going, rook = this.player(ROOK_ID), them = this.player(ID[key]!).pos;
       if (rook.action.kind !== "walk" && Math.max(Math.abs(rook.pos.x - them.x), Math.abs(rook.pos.y - them.y)) <= 1) {
@@ -402,6 +423,7 @@ export class DayRoom {
   /** Who faces where while they stand: by day what each is at; in the dusk Outrider and the boy look down the dark road. */
   private looks() {
     const c = this.game.board.center, road = { x: c.x + 0.5, y: c.y + 12 }, rook = this.player(ROOK_ID).pos;
+    const fireAt = CAMP.taps.find((t) => t.id === "fire")!.at;
     const cook = this.player(ID.cook!).pos, lampAt = this.fix && CAMP_LIGHTS[this.fix.lamp]!.at;
     return [
       // At her lamp, he faces it.
@@ -419,8 +441,11 @@ export class DayRoom {
         if (p.key === "boy" && this.boyUp) return { id, ...road };
         if (p.key === this.with) return { id, x: rook.x, y: rook.y };
         if (p.key === "outrider" && this.called) return this.askAt >= 0 ? { id, x: rook.x, y: rook.y } : { id, ...road };
+        // The afternoon gone by, they are at their evening places: walking, they look where they go; standing, at the fire.
+        if (this.duskAt >= 0 && DAY.lapse.ends[p.key] && p.key !== "outrider" && p.key !== "lamp") return this.player(id).action.kind === "walk" ? null : { id, x: c.x + fireAt[0], y: c.y + fireAt[1] };
         return { id, x: c.x + p.looks[0], y: c.y + p.looks[1] };
-      }),
+      })
+      .filter((l): l is { id: number; x: number; y: number } => !!l),
     ];
   }
 
@@ -441,14 +466,14 @@ export class DayRoom {
       rival: null,
       note: "",
       camp: {
-        ...(this.goalAt >= 0 && this.duskAt < 0 && !this.opening ? { goal: DAY.goal.text } : {}),
+        ...(this.goalAt >= 0 && this.duskAt < 0 && this.lapseAt < 0 && !this.opening ? { goal: DAY.goal.text } : {}),
         ...(this.done ? { done: true as const } : {}),
         taps: [],
         shades,
         looks: this.looks(),
         hear: { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: hush },
         acts,
-        day: { ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
+        day: { ...(this.lapseAt >= 0 ? { lapse: this.lapseAt } : {}), ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
       },
     };
   }
@@ -470,7 +495,7 @@ export class DayRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, goalAt: this.goalAt, called: this.called, duskAt: this.duskAt, lit: this.lit, askAt: this.askAt, boyUp: this.boyUp, done: this.done, ids: ID, opening: this.opening, fix: this.fix };
+    return { game: this.game, goalAt: this.goalAt, called: this.called, duskAt: this.duskAt, lapseAt: this.lapseAt, lit: this.lit, askAt: this.askAt, boyUp: this.boyUp, done: this.done, ids: ID, opening: this.opening, fix: this.fix };
   }
 }
 

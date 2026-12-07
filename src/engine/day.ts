@@ -127,6 +127,20 @@ export const DAY = {
   gate: { x: 0.5, y: 4.5, near: 4, reach: 1.6 },
   /** Outrider waits here, just inside the gate, until the light has dropped. */
   post: [1, 3] as const,
+  /**
+   * The afternoon going by (Ladi, 7 Dec: the change to dusk was "too abrupt", "a tint change with the same people standing in the
+   * same location"; and, the same day: "Do time passing without having the people speed up", with something behind them that can,
+   * "parallax like clouds"). When he comes to the gate he stands for `sec` seconds: the eye draws back over the camp, the cloud's
+   * shadows race across the ground and slow (there is no sun down here, so no rays: the story and gameplay threads), and the
+   * grey light goes down under them. Nobody is sped up. As the dusk starts the crew walk, at their own pace, to where the
+   * evening has them (`ends`, from the board's middle). The places and numbers are the build's.
+   */
+  lapse: {
+    sec: 3.6,
+    ends: { cook: [-5, -2], gate: [2, 4], lantern: [-5, -3], lamp: [-6, 0], outrider: [1, 3] } as Record<string, [number, number]>,
+    /** The cloud's shadows on the ground: how dark at most, how fast they cross at first (tiles a second) and at the end, and how long they take to go once the dusk has started (s). */
+    cloud: { dark: 0.55, fast: 30, slow: 1.2, goSec: 5 },
+  },
   /** The dusk: the sun goes down over this many seconds (long shadows at the half, then dusk); from there the night deepens as the lamps are lit, no faster than `deepen` of the way a second. */
   dusk: { sec: 7, deepen: 0.08 },
   /**

@@ -4007,6 +4007,45 @@ export class World {
    * down to dusk over DAY.dusk.sec on the clock, and on down to the camp's own night as the lamps are lit (themes.ts
    * campDusk), a little each frame.
    */
+  /** The cloud's shadows over the camp ground (DAY.lapse.cloud): one flat sheet a hand above the ground, soft dark patches that slide west to east. */
+  private cloudMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
+  private cloudShade(dark: number, speed: number, dt: number) {
+    if (dark <= 0.002) return void (this.cloudMesh && (this.cloudMesh.visible = false));
+    const SIZE = 96, REPEAT = 2;
+    if (!this.cloudMesh) {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = 256;
+      const g = cv.getContext("2d")!;
+      g.fillStyle = "#000";
+      g.fillRect(0, 0, 256, 256);
+      // Soft patches, each drawn nine times over so the sheet repeats with no seam.
+      const blobs: [number, number, number, number][] = [[50, 60, 62, 1], [190, 110, 70, 1], [95, 200, 52, 0.9], [230, 235, 34, 0.8]];
+      for (const [x, y, r, a] of blobs)
+        for (const ox of [-256, 0, 256])
+          for (const oy of [-256, 0, 256]) {
+            const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+            gr.addColorStop(0, `rgba(255,255,255,${a})`);
+            gr.addColorStop(1, "rgba(255,255,255,0)");
+            g.fillStyle = gr;
+            g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+          }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(REPEAT, REPEAT);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x05070a, alphaMap: tex, transparent: true, depthWrite: false, opacity: 0, fog: false });
+      this.cloudMesh = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), mat);
+      this.cloudMesh.rotation.x = -Math.PI / 2;
+      this.cloudMesh.position.y = 0.06;
+      this.cloudMesh.renderOrder = 3;
+      this.scene.add(this.cloudMesh);
+    }
+    const m = this.cloudMesh;
+    m.visible = true;
+    m.material.opacity = dark;
+    // Tiles a second into the sheet's own measure; a little across as well, so it is not seen to run on a rail.
+    m.material.alphaMap!.offset.x -= (speed * dt * REPEAT) / SIZE;
+    m.material.alphaMap!.offset.y += (speed * dt * REPEAT * 0.18) / SIZE;
+  }
   private dayT0 = -1;
   private dayK = -1;
   private dayDeep = 0;
@@ -4022,13 +4061,20 @@ export class World {
     }
     const dt = Math.min(0.1, Math.max(0, time - this.dayLast));
     this.dayLast = time;
-    if (day.dusk === undefined) this.dayT0 = -1;
+    // The afternoon going by (DAY.lapse): the sun goes down across it, and the dusk starts with it down.
+    if (day.dusk === undefined && day.lapse === undefined) this.dayT0 = -1;
     else if (this.dayT0 < 0) this.dayT0 = time;
     const D = DAY.dusk, at = CAMP_DAY.duskAt;
-    const down = this.dayT0 < 0 ? 0 : Math.min(1, (time - this.dayT0) / Math.max(0.1, D.sec));
+    const down = this.dayT0 < 0 ? 0 : Math.min(1, (time - this.dayT0) / Math.max(0.1, day.lapse !== undefined ? DAY.lapse.sec : D.sec));
     // Deeper with each lamp lit, eased so it is never seen to step.
     const want = down < 1 ? 0 : day.lit.length / Math.max(1, DAY_LAMPS.length);
     this.dayDeep = fresh || this.dayT0 < 0 ? 0 : this.dayDeep + Math.sign(want - this.dayDeep) * Math.min(Math.abs(want - this.dayDeep), dt * D.deepen);
+    // The cloud's shadows: racing while the afternoon goes by, slowing as the light drops, and gone a few seconds into the dusk.
+    if (day.lapse !== undefined && this.dayT0 >= 0) {
+      const C = DAY.lapse.cloud, since = time - this.dayT0, over = Math.max(0, since - DAY.lapse.sec);
+      const speed = C.slow + (C.fast - C.slow) * Math.pow(1 - down, 1.6);
+      this.cloudShade(C.dark * Math.min(1, since / 0.5) * (1 - 0.45 * down) * Math.max(0, 1 - over / C.goSec), speed, dt);
+    } else this.cloudShade(0, 0, 0);
     const k = at * down + (1 - at) * this.dayDeep;
     if (k === this.dayK || (Math.abs(k - this.dayK) < 0.003 && k < 1)) return;
     this.dayK = k;
@@ -5328,6 +5374,7 @@ export class World {
     // The walks' time of day, over the island's own look.
     const lk = `${st.shrine.id}~${st.light ?? ""}`;
     // The day passing into dusk at the camp runs its own light (stepDay).
+    if (!st.camp?.day) this.cloudShade(0, 0, 0);
     if (st.camp?.day) this.stepDay(st.camp.day, time, st.shrine.id);
     else if (lk !== this.lightKey) {
       this.lightKey = lk;
