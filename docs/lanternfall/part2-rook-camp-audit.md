@@ -5,7 +5,8 @@ Rook and his camp lines now". Every camp line is a draft [L, 1:41 AM and 8:13 AM
 are not touched here.
 **Correction, 10:13 AM. Ladi, 10:12 AM [L]:** "\"Wait, I lit that fire for them.\" *is yours to touch. You wrote it.*" I had
 marked three thoughts as Ladi's that I wrote (rows 3, 4 and 43). A line I wrote is mine to audit even where
-Ladi added a word to it or ruled to keep it. Only "Who's she?" (row 33) is Ladi's own here.
+Ladi added a word to it or ruled to keep it. **Ladi, 10:14 AM [L]:** "Yes cut the tail. It doesn't bother me, I'm just trying to be clear that these lines are yours to touch because you wrote them. The only ones I truly wrote were "Let me take a look..." and "Who's she?"" So of
+Rook's camp lines only rows 20 and 33 are Ladi's own. Every other row is mine to audit and change.
 
 **Why.** Four cold readers in a row said, unasked, that Rook is the plainest speaker in the camp ("a flat, polite
 straight man", "mostly the setup for others' jokes"), so anyone with a turn of phrase takes the scene from him.

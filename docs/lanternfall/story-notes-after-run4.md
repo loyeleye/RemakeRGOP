@@ -2303,3 +2303,11 @@ you're the one who made it possible"), which said the thought a second early. Ta
 what they hear in the line if it bothers them for another reason.
 Lesson: a mark has two parts, who wrote the line and what Ladi ruled. I had let "Ladi ruled on it" stand in
 for "Ladi wrote it", and so exempted my own lines from my own audit.
+
+## 7 Dec 2026, 10:14 AM: which Rook camp lines are Ladi's own; the tail is cut [L]
+Ladi, 10:14 AM: "Yes cut the tail. It doesn't bother me, I'm just trying to be clear that these lines are yours to touch because you wrote them. The only ones I truly wrote were "Let me take a look..." and "Who's she?""
+1. Outrider's tail before the fire thought ("and you're the one who made it possible") is cut by Ladi's word.
+2. In the camp stretch only "Let me take a look..." and "Who's she?" are Ladi's own Rook lines. Every other
+   Rook line there is mine to audit and change, including the ones Ladi kept or added a word to. In the bible
+   under Rook and on the audit page.
+3. The fire thought does not bother Ladi; it stays.
