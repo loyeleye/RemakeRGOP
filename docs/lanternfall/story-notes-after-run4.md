@@ -2163,3 +2163,19 @@ Lessons: (1) when I remove a shared shape, count what replaced it; the sameness 
 character is still one writer. (3) Ladi's lines and mine are in two different ways of talking, and I have
 been writing around Ladi's lines in my own dialect instead of toward them. Which way the crew talks is
 Ladi's call; asked by card.
+
+## 7 Dec 2026, 12:19 AM: the plain version lost its test; my card recommendation was wrong [my fault]
+At 12:14 AM I told Ladi the fix was to move the crew to the plain way Ladi's lines talk, and put it on a card
+as my recommendation, before testing it. Then I wrote it (`part2-crew-lines-v3.md`) and tested it
+(`workflow/crew-v3-test-and-ranking.md`): 33 of 43 in the names-hidden test against 36 for version 2, and it
+lost a blind comparison 0 to 3 overall ("a dead camp"). It did win on trust and on willingness to light the
+fire with two of three readers, because Outrider stopped sounding like a salesman. All three said to cut his
+asking and answering himself, which is in his agreed sheet [A], so that is Ladi's call.
+I had also over-read the first test: Ladi's lamp hand line was placed right by every reader; only the two "she"
+lines stood apart, and they did so in both versions, to five readers.
+Card withdrawn. Two rounds done, so I stopped rewriting. `part2-crew-lines-merged.md` puts the tested lines on
+one page (version 2, plain Outrider, the version 3 lines readers picked). Not tested as a whole. Nothing is in
+the build and no takes are asked for.
+Lessons: (1) test a direction before recommending it on a card. (2) Do not build a claim about Ladi's lines
+from two of them. (3) Lively and trustworthy pulled in opposite directions here; Outrider needs plain, the
+others need flavour.
