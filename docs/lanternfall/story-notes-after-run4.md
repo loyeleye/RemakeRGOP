@@ -2742,3 +2742,15 @@ fault ("still polite") and is changed to alarmed, quick, an earnest plea; Ladi h
 Lesson: every Rook note names what he feels first. "Polite" is how he says it, never what the line is.
 To check in the rest of the set: any note of his that leads with "polite" or "easy" where he has something at
 stake (V31, V50, V71 lead with firm, direct, firm; V8 and V11 were the two that did not).
+
+## 7 Dec 2026, 1:13 PM to 1:17 PM: "A lot of his lines were made coached wrong" [L, in the gameplay thread]
+Ladi, 1:13 PM: "A lot of his lines were made coached wrong" / "I think gameplay / build / story need to sync to get the correct emotions for each of his lines". Ladi, 1:14 PM: "Not all Rooks lines need to be made in Gemini either. If they are low strength / not much emotion they can be done in Sogni."
+The fault is my notes in `part2-crew-final-set.md`: "warm", "easy", "glad", "a small smile", "a little
+cheerful", "friendly", "polite" on line after line, written for a man who fell out of his life the night
+before. I rewrote all of Rook's new notes so each names what he feels first (worried, earnest, serious,
+pressing; gentle with the boy), and added his state for the whole stretch at the top of part A. Not yet sent
+to the voice thread: first asked the build thread what is on screen at each of his 29 lines, as the
+coordinator passed on from Ladi. Each line will be marked Sogni (plain) or Gemini (needs direction). The voice
+thread is holding the current takes.
+Lesson: a note written to keep him from sounding deep and grave went too far the other way. Courtesy is his
+manner in this camp; it is never the feeling of a line.

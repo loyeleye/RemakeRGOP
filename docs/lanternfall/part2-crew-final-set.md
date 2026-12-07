@@ -15,11 +15,18 @@ Ladi's own; nothing in this file adds to it. Agreed is not locked: Ladi judges t
 
 ## A. The lines, with acting notes
 
-### How Rook sounds (unchanged; the full sheet is the top of `voice-direction-rook-remake.md`)
+### How Rook sounds (the full sheet is the top of `voice-direction-rook-remake.md`)
 He is 28, a working father, at his ordinary speaking pitch and an ordinary to quick pace. He gets to the point
-because he is in a hurry to get home. Questions go up at the end like real questions. He is polite to these
-people: as far as he knows they saved his life. With the boy he is gentler and a little warmer; he has a
-nine-year-old and it shows. Strength: 1 plain, 2 pressing, 3 the feeling shows (one line only, V26).
+because he is in a hurry to get home. Questions go up at the end like real questions. Strength: 1 plain, 2
+pressing, 3 the feeling shows (one line only, V26).
+
+**His state through this whole stretch (rewritten 7 Dec, 1:15 PM, after Ladi heard the first takes: "A lot of his lines were made coached wrong"):**
+he is a worried father among strangers, one night after falling out of his life. He is serious, earnest and
+in a hurry. He is grateful to these people and courteous to them, and his mind is on his daughter the whole
+time. Every note below names what he feels first. With the boy he is gentle and focused.
+(For people, not the prompt: my first notes said "warm", "easy", "glad", "a small smile", "a little
+cheerful", "friendly" and "polite" on line after line, and the takes came out happy. Those words are gone
+from his notes. Courtesy is how he speaks here; it is never the feeling of a line.)
 
 ### How each of the crew sounds (match each one's existing takes)
 (Gameplay thread, 12:56 PM: the crew's Sogni clones and Outrider's usual model read the words only and cannot
@@ -42,17 +49,17 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **Outrider, at the gate**
 - **V1 Outrider:** "Come in, friend, come on in. It isn't much of a camp, I'll tell you that now, but the fire's real and the cook's better than we deserve. Go and get a bowl from her."
   A host waving a guest in out of the dark. "I'll tell you that now" is a small apology said with a smile.
-- **V2 Rook:** "Thank you. I wouldn't have made it till morning." Strength 1, warm.
-  Scene: he has walked out of the dark into the lamps and been welcomed. Direction: plain thanks from a man who
-  knows what he was just spared. "Thank you" comes first and is meant. The second sentence is a fact, quick, at
-  his ordinary pitch.
+- **V2 Rook:** "Thank you. I wouldn't have made it till morning." Strength 2.
+  Scene: he has walked out of the dark into the lamps, and their leader has just welcomed him. Direction:
+  relieved and earnest, a little out of breath. "Thank you" is meant. The second sentence is a sober fact: he
+  knows how near it was.
 - **V3 Outrider (second tap):** "Go on and eat, friend. We can talk when you've got something in you." Kind and easy.
 
 **The cook, at the pot**
 - **V4 The cook:** "Eat that while it's hot." Brisk and kind. An order that is a welcome.
 - **V5 Rook:** "I'll work for it." Strength 1.
-  Scene: she has put food in front of him. Direction: an offer made at once, the way a man settles what
-  he owes. The weight is on "work".
+  Scene: she has put food in front of him. Direction: serious and firm. A man who takes nothing for free,
+  saying so at once. The weight is on "work".
 - T1 Rook, thought: "I'll eat, and I'll watch their hands while I do."
 - **V6 The cook (second tap):** "There's more when that's gone. I don't send anybody to bed hungry." Steady. She
   is stating how she runs her fire.
@@ -82,9 +89,9 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   A practical offer. What he wants is to see inside it.
 
 **The gate one, by the open gate**
-- **V14 Rook:** "Do those shapes ever come inside the lamps?" Strength 1.
-  Scene: to the man on watch at the gate. Dark figures stand just past the last lamp. Direction: a practical
-  question put to the man whose job it is. A real question, up at the end.
+- **V14 Rook:** "Do those shapes ever come inside the lamps?" Strength 2.
+  Scene: to the man on watch at the gate. Dark figures stand just past the last lamp, and he cannot stop
+  looking at them. Direction: uneasy and watchful. A real question with worry in it, up at the end.
 - **V15 The gate one:** "Not so far. If they ever do, I'm not standing here to argue with them. I've told him that."
   Dry. He is looking out for himself, and "I've told him that" is him wanting it on record.
 - **V16 The gate one (second tap):** "I bar this when the last one's in. After that I don't open it, not for you and not for anybody."
@@ -93,9 +100,9 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **The lamp hand, on her seat**
 - **V17 The lamp hand (Ladi's words):** "Never met a sky man before. Is it true you lot eat every day?"
   Eager and nosy, delighted with the novelty of him.
-- **V18 Rook:** "Every day, and twice when the work's heavy." Strength 1, warm.
-  Scene: she has asked, wide-eyed, whether sky people really eat every day. Direction: an honest, easy answer
-  to a friendly question, with a small smile on "twice".
+- **V18 Rook:** "Every day, and twice when the work's heavy." Strength 1.
+  Scene: she has asked, wide-eyed, whether sky people really eat every day. Direction: plain and honest, a
+  little puzzled by the question, because to him it is the most ordinary thing there is. Matter-of-fact.
 - **V19 The lamp hand:** "Twice. And you fell out of a place like that? I'd have held on."
   Marvelling. "I'd have held on." is tossed off with a laugh. She has no idea it is cruel, and she must not
   sound as if she does [Ladi, 11:31 AM: "It is cruel, the "..." addresses that though"].
@@ -123,7 +130,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 ### 2. The first night, at his place (a still, built: he looks up at the black where the sky should be)
 - **V23 Rook:** "Is there a way back up there?" Strength 2.
   Scene: he has eaten. He is looking up at the black where his home is. It is the first time he asks.
-  Direction: asked of the whole fire. He wants the answer and it can be heard. The weight is on "back up".
+  Direction: earnest and pressing, with hope and worry both in it. Asked of the whole fire. The weight is on
+  "back up".
 - **V24 The lamp hand:** "There's the lift! It's in the big town. Everybody says it goes right up through the..."
   Bursting to be the one who tells him. She is cut off in the middle of the sentence.
 - **V25 The cook, over her:** "It's the order's lift, and they don't sell places on it. Not to us and not to you. Who've you got up there?"
@@ -146,8 +154,9 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   question, up at the end. The stress is on "she".
 - **V30 The cook (Ladi's words):** "Trust me, you don't wanna know" Dry and short. She is shutting the subject.
 - **V31 Rook:** "If she's coming here, I need to know." Strength 2.
-  Scene: he has just been brushed off. Direction: firm and polite, to people who took him in. A father
-  reckoning a danger. The weight is on "need".
+  Scene: he has just been brushed off. Direction: serious and firm. A father who must get home alive,
+  reckoning a danger. He is courteous to the people who took him in, and he means to have an answer. The weight
+  is on "need".
 - **V32 Outrider:** "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be gone before she comes round."
   [wording mine; picked by Ladi, 12:21 PM] Easy and reassuring, a host smoothing a thing over. A little rueful
   on "sooner not meet again". It must tell nothing about her or about what passed between them.
@@ -163,18 +172,19 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 
 **The lamp hand, at her stump, with two hooked poles on the ground**
 - **V37 The lamp hand:** "Is there dark up there? Proper dark, like this?" Eager. She really wants to know.
-- **V38 Rook:** "There is, every night. Lighting the lamps against it was my work." Strength 1, warm.
-  Scene: she has asked him, out of real curiosity, whether there is dark in the sky. Direction: glad to be
-  asked about his work. "There is, every night" comes first and sure. A little pride on "my work".
+- **V38 Rook:** "There is, every night. Lighting the lamps against it was my work." Strength 1.
+  Scene: she has asked him, out of real curiosity, whether there is dark in the sky. Direction: plain and
+  serious. He gives her question a proper answer. "There is, every night" comes first and sure. On "was my
+  work" there is a plain pride, and a loss: that work is up there and he is down here.
 - **V39 The lamp hand:** "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and I'm sick of getting the blame."
   Pleased for herself. The second sentence is a grumble.
-- **V40 Rook (Ladi's words, dots kept):** "Let me take a look..." Strength 1, warm.
-  Scene: she has just complained about her lamps. Direction: a man who knows lamps, offering, easy and friendly, already
-  turning toward the nearest lamp. It trails off as he goes.
+- **V40 Rook (Ladi's words, dots kept):** "Let me take a look..." Strength 1.
+  Scene: she has just complained about her lamps. Direction: practical and willing, his mind already on
+  the lamp. It trails off as he turns to it.
 - (His figure walks to the nearest ring lamp and turns to it, and its light steadies.)
-- **V41 Rook:** "You're trimming them too long. That one will last till morning now." Strength 1, warm.
-  Scene: he has just set one of her lamps right. Direction: one worker telling another what was wrong, kindly
-  and without a lecture. The second sentence is plain and satisfied.
+- **V41 Rook:** "You're trimming them too long. That one will last till morning now." Strength 1.
+  Scene: he has just set one of her lamps right. Direction: plain and sure, telling her what was wrong so
+  she can put it right herself. Helpful and businesslike.
 - **V42 The lamp hand (second tap):** "Don't touch those. I've only just done them, and they've got to be right."
   Fussy and proud of her work. She means the hooked poles.
 - T9 Rook, thought (after that): "Too heavy for lamp work."
@@ -182,7 +192,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **The gate one**
 - **V43 Rook:** "None of the posts down that road are lit." Strength 1.
   Scene: at the camp gate by day, to the man on watch, both looking down a road lined with dead lamp posts.
-  Direction: a lamplighter remarking on what he sees, in a way that invites an answer. Ordinary to quick pace.
+  Direction: serious, a little troubled by what he sees. A remark that asks for an answer. Ordinary to quick
+  pace.
 - **V44 The gate one:** "Down to the old yard. I've been down it once by day. I wouldn't go twice, and I wouldn't go at all by night, not if you paid me."
   Plain and sure. He does not like to think about it.
 - **V45 The gate one (second tap):** "You'd be all right as far as the first post. Past that, don't expect me to come and fetch you."
@@ -191,9 +202,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **The lantern man**
 - **V46 The lantern man:** "You'd know this. What's it off? I've had it a year and nobody here can tell me."
   Keen, a man with a puzzle. He holds up a small brass part.
-- **V47 Rook:** "That's the shutter catch off a lamp." Strength 1, warm.
-  Direction: he names a part he has handled all his working life. Easy and sure, with a little warmth at being
-  asked about lamps.
+- **V47 Rook:** "That's the shutter catch off a lamp." Strength 1.
+  Direction: plain and sure. He names a part he has handled all his working life, as a matter of fact.
 - **V48 The lantern man:** "A shutter catch. Well, it's no use to me then. You want it?"
   Flat disappointment, then an offhand offer. A thing he cannot use is worth nothing to him.
 - **V49 The lantern man (second tap):** "It's yours if you want it. I've no lamp it fits." Offhand.
@@ -203,20 +213,19 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 
 **Outrider, by the back wagon**
 - **V50 Rook:** "How far is the big town?" Strength 2.
-  Scene: last night he learned the lift is in the big town. Outrider has been a generous host. Direction:
-  polite and direct. He needs a plain answer. The weight is on "far".
+  Scene: last night he learned the lift is in the big town. Direction: pressing. This is the question he
+  came across the camp to ask. Courteous and direct, and he needs a plain answer. The weight is on "far".
 - **V51 Outrider:** "Three nights, friend, and it's a bad road. There isn't a lamp on it. But me and the others are going that way ourselves as soon as we're done here, and I was thinking you might as well walk with us."
   Warm and sensible. The offer arrives as something he has been thinking over.
 - **V52 Rook:** "Yes. Thank you. What's the work?" Strength 1.
-  Direction: he accepts at once and gratefully, then goes straight to the practical question. Three short
-  sentences with no gap between them. "What's the work?" is a real question.
+  Direction: relieved and earnest, and quick. "Thank you" is meant. Then straight to the practical
+  question, businesslike. Three short sentences with no gap between them.
 - **V53 Outrider:** "Salvage, friend, same as ever. There's good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road and we've got nothing lit."
   Easy shop talk. This is his one flat lie [kept by Ladi, 11:29 AM], and it must sound exactly like the truth.
   The voice gives nothing away.
 - **V54 Rook:** "Every night I'm here, my girl is on her own." Strength 2.
-  Scene: he has just heard the crew have been a week at that road. Direction: said to Outrider as the plain
-  reason he cannot wait. Pressing and a little hurried. The weight is on "on her own". He is explaining, and it
-  is not a complaint.
+  Scene: he has just heard the crew have been a week at that road. Direction: worried and pressing, a
+  little hurried. He is giving Outrider the plain reason he cannot wait. The weight is on "on her own".
 - **V55 Outrider:** "I know it, friend. But she'll have neighbours, won't she, and neighbours feed a child. I'd bet on it. You'll be telling her all about this before long."
   Kind and sure of himself. "Won't she" is a small real question that he answers himself. "I'd bet on it" is
   cheerful.
@@ -229,7 +238,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V58 Outrider (second bubble):** "I was thinking, if you went down the road with him tonight, we'd all be a day closer to leaving."
   An idea offered lightly, as if it has only now come to him.
 - **V59 Rook:** "If it gets us there a day sooner, show me the first post." Strength 2.
-  Direction: he decides as he says it. Quick and willing. On "show me the first post" he is already moving.
+  Direction: decided and serious, in a hurry. He cares about the day saved and nothing else. On "show me
+  the first post" he is already moving.
 
 ### 5. The lamp run with the boy (dusk into night; he does not know the boy's name)
 - **V60 The boy:** "I can start them but they don't stay lit."
@@ -238,13 +248,13 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Scene: he is about to feed the boy's flame. Direction: an instruction to a child from a man who taught his
   own daughter this. Kind, plain and quick, the way you would say "hold it steady". Light on both words.
 - **V62 The boy:** "Like that?" He has made the next one tiny. Small and checking. A real question.
-- **V63 Rook:** "That's it, hold it right there." Strength 1, warm.
-  Direction: quick praise to a child in the middle of a task, the way he would steady his daughter's hands.
-  Light and quick.
-- **V64 Rook:** "That small one will still be going in the morning." Strength 2, warm.
+- **V63 Rook:** "That's it, hold it right there." Strength 1, gentle.
+  Direction: gentle and focused, to a child in the middle of a task, the way he would steady his
+  daughter's hands. Quick.
+- **V64 Rook:** "That small one will still be going in the morning." Strength 1, gentle.
   Scene: the end of the night's work. The last post has taken and the road is lit all the way back to the gate.
-  The boy is looking back up the line. Direction: praise the way a good teacher gives it, by saying what the
-  work did. Warm and plain, said to the boy. (This replaces "That small one took more feeding than any of
+  The boy is looking back up the line. Direction: gentle and plain, said to the boy. He tells him what the work
+  did, and that is all the praise there is. (This replaces "That small one took more feeding than any of
   them, and it's the steadiest one on the road.")
 - The boy, a bark bubble, not voiced: "..." [wanted by Ladi, 12:48 PM]
 - **V65 Outrider, coming down the lit road behind them:** "Well, look at that, friend. Every one of them. I walked the whole road behind you and I couldn't find one out, and I was looking. A week we tried. You two go and get some sleep, you've earned it."
@@ -253,20 +263,21 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 ### 6. The second night (the crew on their seats, the gate barred; it opens on the tune)
 - T11 Rook, thought, as the lamp hand's tune plays: "That's the tune Lumi hums at home."
 - **V66 Rook:** "Where did you learn that?" Strength 2.
-  Scene: she has just played a tune on her squeezebox, and it is the one his daughter hums. Direction: quick,
-  caught off guard, and he wants to know. A real question. The weight is on "that".
+  Scene: she has just played a tune on her squeezebox, and it is the one his daughter hums. Direction:
+  startled and intent. He has to know. A real question. The weight is on "that".
 - **V67 The lamp hand:** "That old thing? Everybody knows it down here. My gran taught me. Why, do you like it?"
   Careless, pleased to be asked. "Why, do you like it?" is fishing for a compliment.
-- **V68 Rook:** "My daughter hums that in the mornings." Strength 2, warm. [kept by Ladi, 10:41 AM]
-  Direction: simple and warm, said to her. He is seeing his daughter as he says it.
+- **V68 Rook:** "My daughter hums that in the mornings." Strength 2. [kept by Ladi, 10:41 AM]
+  Direction: tender and plain. He misses her as he says it, and he is seeing her. Said simply, to the
+  lamp hand.
 - (A pause with no bubbles. Outrider's figure gets up and walks round the fire.)
 - **V69 Outrider:** "There's one more thing, friend, and I've been trying to think how to ask it. There's a big fire down in that yard. We never once got it past warm."
   Hesitant for him; he has been working up to it. "We never once got it past warm" is rueful.
 - **V70 Outrider (second bubble):** "If you'd light it for us tonight, that's our work done, and we all leave for the big town at first light, you and the lad with us."
   Hopeful, laid out plainly. He brightens on "first light, you and the lad with us".
 - **V71 Rook:** "At first light, whether the work's done or not." Strength 2.
-  Direction: his condition, stated firmly and politely, as a man making a bargain. The weight is on "first
-  light".
+  Direction: serious and firm. His one condition, stated as a man making a bargain. The weight is on
+  "first light".
 - **V72 Outrider:** "First light. Here's my hand on it, friend." Hearty and glad, his hand out.
 - The player's choice, two buttons: "Shake on it" (Ladi's words) and "Not yet."
 - **V73 Outrider, on "Not yet.":** "Then we're all here another night, friend. There's no harm in it. My hand's still good when you want it."
@@ -274,7 +285,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V74 Outrider, when tapped again after a decline (Ladi's words):** "We move out first light. Not a second later, friend."
   A promise, firm and cheerful. Ladi called this "the original ask", so a take may exist.
 - **V75 Rook, on "Shake on it":** "Then I'll light it." Strength 1.
-  Direction: settled. A man taking a job. Plain and quick.
+  Direction: serious and decided. A man taking a job so that he can go home. Plain and quick.
 
 ### 7. The road to the yard
 - **V76 The cook, to the boy, at the yard:** "You stay by the wagons. You don't come down till I come and get you."
@@ -283,8 +294,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 
 ### 9. After the fire (run 2's ending; the great brazier is roaring)
 - **V77 Rook:** "Now where's this iron of yours?" Strength 1.
-  Scene: the crew have cheered and gone still. He has done his part. Direction: brisk and a little cheerful.
-  The job is done and he wants to be on the road. A real question.
+  Scene: the crew have cheered and gone still. He has done his part. Direction: brisk and businesslike,
+  impatient to be gone. The job is done and he wants what was promised. A real question.
 - **V78 Outrider:** "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of them down, and that's what we wanted it for."
   Said pleased, with a little apology, like a man owning to a small trick. "I'm sorry about that, I am" is
   sincere as he understands it. Proud on the second half.
