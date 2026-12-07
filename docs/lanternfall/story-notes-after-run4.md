@@ -2666,3 +2666,14 @@ Ladi, 12:22 PM: "Was the game able to simulate the lantern man toss". Not tried 
 thread at 12:23 PM with Ladi's 11:30 AM and 12:22 PM messages attached, lines unchanged. Ladi, 12:23 PM: "That will influence whether that line should be changed or kept". My reading [D]: "that line" is Rook's "Please
 don't throw it." (and "It's brass, what harm?" with it); both held until the build reports. Told Ladi the reading.
 Ladi to the build thread, 12:25 PM, copied to me: "It probably has to be a high arcing throw since Rook and the lantern man are very close to each other on the map"
+
+## 7 Dec 2026, 12:38 PM: the lantern toss is built (build thread, preview 368)
+Build thread's word: the lantern hangs from the lantern man's hand from the walk in; after his first talk it
+flies in a high arc to Rook over 2 seconds, about half a figure tall, with a soft brass glint; clear at the top,
+start and landing partly hidden by name tags; neither figure moves an arm (throw and catch clips asked of the
+cast thread). Then on Rook's left hip through the first night, the day, the lamp run, the second night, the
+border road and run 2, until Outrider takes it. The fallback is one switch: turn the arc off and he simply
+holds it. Gaps: if the player never taps the lantern man on night 1 the lantern is on Rook's hip the next day
+anyway; the toss waits on today's built lines and moves to "Here." when the lines go over. I saw one frame
+(`/mnt/project-files/part2-build/lantern-toss-top-of-arc.jpg`): the lantern in a pale glow above his figure,
+easy to find. I have not seen it move. "Please don't throw it." and "It's brass, what harm?" wait on Ladi.
