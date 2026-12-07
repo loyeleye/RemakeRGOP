@@ -118,6 +118,9 @@ wins, then the story bible, and this file gets fixed.
   wake her. Arc 4 tells Lumi what he did; chooses to go after Solenne; the one push that matters [L finale].
 - Open: Ladi's standing concern about his logic and likeability from Part 2 on; Arc 2 may be rethought [L].
 
+With the lamp hand by day [L wording, 7 Dec 8:12 AM]: before he fixes her lamp he says "Let me take a look..."
+Ladi: "For the you're trimming line. You should preface it with him saying \"Let me take a look...\"" The line
+after it is mine [D]: "You're trimming them too long. That one will last till morning."
 Rejected at the cook's bowl [L, 7 Dec 1:42 AM]: Rook, thought, "Granny fed me too." (mine, proposed 6 Dec 9:17 PM).
 Ladi: "I don't like the Granny fed me too line. It comes a across as a man grieving the loss of his granny or someone who is still trying to hold onto his positive memories of Granny Hesta." Do not bring it back. Nothing stands in its place; "I'll eat, and I'll watch their hands while I
 do." [L] follows "That's kind of you." directly. My reading [D]: a thought of his about Hesta must not read as
