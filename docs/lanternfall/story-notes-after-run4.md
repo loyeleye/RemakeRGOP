@@ -2654,3 +2654,9 @@ brazier has a few banks; they start to go 7 seconds after the hooks line starts 
 the boy by the wagons, hood up, facing the brazier, through the walk in, the run and the confession. No line
 changed. Not built: a sound for the shapes; the cook's "You stay by the wagons" line. Frame:
 `/mnt/project-files/part2-build/run2-yard-shapes-and-boy.jpg`.
+
+## 7 Dec 2026, 12:21 PM: Outrider's answer about the woman is picked [L]
+Ladi: "Let's take this one. It tells us nothing about Solenne's reasonability or their exchange and still serves as an answer."
+The line (my wording, Ladi's pick): "Somebody we'd sooner not meet again, friend, that's all she is. Don't you
+worry about it. We'll be gone before she comes round." On both pages. My pick (the grievance line) was not
+taken; a grievance still tells the player there was an order and a refusal.

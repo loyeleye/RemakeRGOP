@@ -97,10 +97,8 @@ built here.)
 - Rook: "Who's she?"
 - The cook: "Trust me, you don't wanna know"
 - Rook: "If she's coming here, I need to know."
-- Outrider (a try, reworded at 12:07 PM after Ladi rejected the old line): "She's somebody who told us to pack up and go, friend, like we answer to her. Don't you worry
-  about it. We'll be gone before she comes round."
-  (The other candidate: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about
-  it. We'll be gone before she comes round.")
+- Outrider (picked by Ladi, 12:21 PM): "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be
+  gone before she comes round."
 - Then taps in any order.
 
 **The cook.**

@@ -167,12 +167,11 @@ second night. Moved to the morning as a try [L, 7 Dec 11:53 AM: "Let's try movin
 - Rook [L]: "Who's she?"
 - The cook [L]: "Trust me, you don't wanna know"
 - Rook [D]: "If she's coming here, I need to know."
-- Outrider [D, a try, 7 Dec 12:07 PM; the old line REJECTED by Ladi, 12:03 PM: "This phrasing makes Solenne look like the good guy too early. And I don't believe Outrider or his crew is sensible enough to say this. Can we reword this?"; "home" dropped after the test, so this exact wording is untested; record in `workflow/outrider-she-answer-test.md`]: "She's somebody who told us to pack up and go, friend, like we answer to her. Don't you worry
-  about it. We'll be gone before she comes round."
-  (Old line, rejected: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing for
-  you to worry about. We'll be gone before she gets here." The other candidate still with Ladi: "Somebody we'd
-  sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be gone before she comes
-  round.")
+- Outrider [D wording; PICKED by Ladi, 7 Dec 12:21 PM: "Let's take this one. It tells us nothing about Solenne's reasonability or their exchange and still serves as an answer."]: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be
+  gone before she comes round."
+  (Rejected by Ladi, 12:03 PM: "She's somebody who warned us off a job, friend, and we didn't listen. It's
+  nothing for you to worry about. We'll be gone before she gets here." Not taken: "She's somebody who told us to
+  pack up and go, friend, like we answer to her. ..." Record: `workflow/outrider-she-answer-test.md`.)
 - Then taps in any order.
 
 **The cook.**
