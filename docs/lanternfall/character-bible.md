@@ -482,6 +482,10 @@ last, and he has it back with my thanks." [A, 6 Dec]; "Did you see him go lookin
 his collar? He'll be back for this, lads." [D]. No approved lines as worded.
 - His one flat lie is kept [L, 7 Dec 11:29 AM: "The salvage lie -- keep"]: asked what the work is, he says it is salvage, good iron under
   the old walls. The words are mine and a draft; that he tells this lie is ruled.
+- What he may say of Solenne before she appears [L, 7 Dec 12:03 PM, on my line "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing for you to worry about. We'll be gone before she gets here."]: "This phrasing makes Solenne look like the good guy too early. And I don't believe Outrider or his crew is sensible enough to say this. Can we reword this?" So, my reading [D]: no crew line before the yard
+  may put her in the right or have the crew own a fault of judgement (he may own a small harmless failing, as
+  with the lamps). Six blind readers of six agreed with Ladi about that line. The reworded line is a draft and
+  not yet ruled (`workflow/outrider-she-answer-test.md`).
 - At the handshake [L, 7 Dec 11:27 AM, Ladi's own]: the button is "Shake on it"; if the player has declined and
   taps him again he says "We move out first light. Not a second later, friend." The choice can be declined [L,
   11:24 AM: "there should be an option to decline"].
@@ -612,8 +616,12 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 
 ## World facts the lines must respect (started 2 Dec)
 - The yard in run 2 [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]: nightshades stand at the edge of the yard's light, as at the camp, and leave before the
-  offspring comes; the boy's figure is by the wagons through the run and Outrider's confession. Not built as
-  of 7 Dec (build thread: the yard drew no shapes and the boy had no figure in run 2).
+  offspring comes; the boy's figure is by the wagons through the run and Outrider's confession. Built in
+  preview 366 (build thread, 7 Dec 12:05 PM, its word, not checked by me): eleven shapes at the foot of the
+  walls, on ground nobody can walk, because nothing past the walls is lit and they could not be seen out there;
+  the places are the build's draft for the maps thread. They go as Rook's thought shows. The build also
+  corrected itself: in the ending as built the boy was already by the wagons from the end of the cheer; what
+  was added is the walk in and the run.
 - **Nightshades [L, 2 Dec 2:53 PM].** What is left of a person whose light was taken: a blurred human outline.
   They want a body with no light in it, and the cold Rook feels is one trying to get in. Light snuffs them, which
   removes what is left of that person; "they are already dead" [L]. They never snuff light, they stop at a light's
