@@ -1991,3 +1991,15 @@ the thread and moved them to the top of the doc under a READ THIS FIRST note.
 Lesson: when I link a doc as the answer, the answer must be the first thing in it. Append records; put the
 current state at the top. And when the answer is lines, put the lines in the reply, not a taste of them.
 
+## 6 Dec 2026, 5:49 PM: the camp must cut both ways [L]; day lines, second version
+Ladi, 5:47 PM: "This kind of makes them seem like the original bandits that would burn the boy if given the
+chance. It reads a little too suspicious. I thought we would try to toe the line a little bit more where they
+give you reasons to be suspicious and reasons to think they are just regular people at the same time. One
+thought: should we treat this almost like a mystery minigame in deducing their intentions? I think that might
+be going too far potentially and adding more content than the player would be able to keep up with."
+In the bible under the crew. Second version written, one cold read, at the top of
+`part2-day-passage-draft.md`. My view on the minigame: no, for Ladi's own reason.
+Lesson: I had Ladi's rule from that same afternoon (Outrider must pass as possibly decent) and applied it to
+Outrider only. It is a rule about the camp. Also "Rook is rightfully suspicious" [L] is about Rook's eye, not
+about making the people sinister; his suspicion works best when the evidence is fair to them.
+
