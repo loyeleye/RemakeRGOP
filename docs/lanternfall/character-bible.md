@@ -145,7 +145,7 @@ wins, then the story bible, and this file gets fixed.
 - Forbids: nothing in Arc 1 Part 2 hints she is alive [A]. Who taught her the tune is never named [L].
 - The tune: a common one she hums at home [L, 29 Nov]. In Part 1 the player hears her hum it once, on the picture
   of her unlit lantern on the kitchen table after the eye and the title [L, card, 5 Dec 10:52 AM]; nothing refers
-  to it and Rook does not hum along [D]. Fen hums it at the crew's fire on the second night [L, reported by gameplay].
+  to it and Rook does not hum along [D]. the crew PLAY it at their fire on the second night and nobody hums [L, 5 Dec: "they aren't humming actually"; the earlier report that Fen hums it is superseded].
 - Later: asleep with Hesta through Arc 3; woken by Solenne with part of her light in Arc 4; on the run to Solenne
   with Fen [L brainstorm]. Noted gap: asleep for three arcs.
 

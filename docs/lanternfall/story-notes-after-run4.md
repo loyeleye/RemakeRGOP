@@ -2093,3 +2093,17 @@ So "I'll eat, and I'll watch their hands while I do." and "He weighed that like 
 stay word for word; my softened wordings are dropped. In the bible and `part2-crew-lines-v1.md`. Ladi has the
 whole first set (first night, day, first ask) to judge; "the crew never lie to him" is still unruled and
 batch 2 is being written on it as my assumption.
+
+## 6 Dec 2026, 9:16 to 9:18 PM: two notes from Ladi on the first set
+Ladi, 9:16 PM, on my softened hands thought (already dropped at 9:13): "That's a weird statement to me. It seems
+like it comes out of left field a bit and also kind of seems paranoid - the difference between what he's
+saying and what he's thinking is a bit unlikeable unless you give him a reason to be that paranoid. You may
+need to elude to his suspicion in a different way." My answer: the point holds for the kept original too, so
+the reason goes at the bowl, before it: Rook, thought [D]: "Granny fed me too." Waiting on Ladi.
+Ladi, 9:17 PM, on Outrider lobbing the lantern: "This might be too big of a clue to be honest. What do you
+think? Like I wouldn't trust Outrider after he does something like this at all." My answer: agreed; today's
+"possibly decent" rule beats the 28 Nov outline; the lantern man lobs it and Outrider says "That's the man's
+own. Give it him back." [D]. Waiting on Ladi.
+Batch 2 (lamp run, second night, road, after the fire) written and checked once: `part2-crew-lines-v1-batch2.md`.
+Lesson: a wary thought with no cause on screen makes him two-faced. Show the wound first, then the wariness.
+And when an old outline and a new rule disagree, the new rule wins before I write, not after Ladi catches it.
