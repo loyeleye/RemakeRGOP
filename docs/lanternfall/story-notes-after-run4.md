@@ -2800,3 +2800,15 @@ reaches the low grounds: "grey daylight with no sun in it", "the black where the
 promise a sun the story saves for later); the cloud is the clock and the camp's own changes are the proof
 (lamps, shapes, people in new places); at night the sky is black, so the cloud only shows once there is grey,
 which suits dawn and dusk and not the skip to "The next night.".
+
+## 7 Dec 2026, 3:34 PM: what the build thread is building for the time changes; evening places confirmed
+Build thread: wordless fades through black for the first night to morning, dusk to the lamp run, and the
+second night to the road; "The next night." stays after the lamp run. Day to dusk: Rook held about 3.6 s at
+the gate, the view draws back, cloud shadows race over the ground and slow while the light drops, people at
+normal speed walk to evening places, then the lamp hand's round and the shapes arriving. Not in that build: the
+last ring lamp going out and the shapes thinning at dawn; the two-second hold on the lit road; sound leading
+the picture.
+Evening places confirmed by me [D]: cook at the pot, gate one at the gate, lantern man by the fire, lamp hand
+at her stump before her round, Outrider at the gate post. Added: the boy gets up from the west cart and stands
+near the gate, hood up, a few steps apart from Outrider and on the far side from him. Asked the build to name
+the dawn piece to Ladi as left out, since it sets up the yard thought.
