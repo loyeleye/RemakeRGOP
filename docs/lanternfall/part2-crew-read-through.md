@@ -37,7 +37,9 @@ an arm's length away.
 - He throws it back, and the player sees it on the map: the lantern flies from his figure to Rook's and then
   hangs on Rook's hip. (Not built. Ladi, 11:30 AM: no strip; the toss on the map; if that does not work, his
   figure holding the lantern while they talk. Ladi, 12:25 PM: a high arc, because the two figures stand close.
-  The build thread is trying it. The next two lines are held until it reports.)
+  Built in preview 368, the build thread says: a two second high arc with a brass glint, clear at the top, the
+  start and landing partly hidden by name tags, no arm moving yet; then on Rook's left hip until Outrider takes
+  it. The next two lines wait on Ladi seeing it.)
 - Rook: "Please don't throw it."
 - The lantern man: "It's brass, what harm?"
 - Again, the lantern man: "If it ever needs mending, bring it to me. I'd like to see
