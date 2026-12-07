@@ -2367,3 +2367,17 @@ for this line; it is "My daughter hums that in the mornings." again on both page
 night I'm here, my girl is on her own." So six lines went back, and six plainer ones stand, this one kept by
 Ladi and the other five as drafts.
 Lesson: when Ladi gives a list, change what is on the list and ask about the rest.
+
+## 7 Dec 2026, 10:43 AM: the cupped hand is cut; a picture in a run must be the run [L]
+Ladi, 10:43 AM, of the lamp run: "I don't see how this fits with the gameplay. It's a nice story moment but Rook doesn't cup his hands around a flame to light a fire. He pulls wisps to Fen's light to make it brighter."
+1. Picture 1 of the boy (Rook cups the flame, the boy copies) is cut on both pages. The lamp run is the boy's
+   spark and Rook's pulls, as it was (notes, 1 Dec: "the lamp run already pairs Fen's fire with Rook's pulls").
+2. Picture 2 (Rook raps a lit post with his staff, the boy raps one with his knuckles) has the same risk: I
+   do not know that Rook is ever at a post in the run. Marked unchecked; asked gameplay how the run looks.
+3. Picture 3 (the boy's seat on the second night) is not in a run and stands as a draft.
+4. The blind test that the pictures won three of three included picture 1; readers named the rap and the seat
+   as the strong ones, but the result is not proven for the two alone.
+My fault: Ladi's priority is Emotion, then Gameplay, then Story, and "pulling is central". I wrote hands on a
+flame because it made a nice picture and never asked what the player does in that run.
+Lesson: before I write what a body does inside a run, write down what the player does in that run, and make
+the picture out of that.

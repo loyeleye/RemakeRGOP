@@ -145,9 +145,8 @@ against a cart.
 ## 5. THE LAMP RUN WITH THE BOY
 - At the first post the boy sparks it, and it starts to die.
 - The boy: "I can start them but they don't stay lit."
-- Rook feeds it, his free hand cupped round the flame. Rook: "Keep it small."
-- The boy makes the next one tiny and cups his hand round it the same way.
-  The boy: "Like that?"
+- Rook feeds it: he pulls wisps into the boy's flame until it holds. Rook: "Keep it small."
+- The boy makes the next one tiny. The boy: "Like that?"
 - Rook: "That's it, hold it right there."
 - When a post holds, Rook raps it once with the heel of his staff and walks on. Two posts later the boy raps
   his with his knuckles and walks on after him. Rook is ahead with his back to it.
@@ -203,8 +202,9 @@ Unchanged.
 - From here as built.
 
 ## QUESTIONS FOR LADI (yes or no is enough)
-1. **The boy's three pictures** (the cupped hand, the rap on the post, his new seat by Rook). Keep them? They
-   won three readers of three on caring about him.
+1. **The boy's two pictures** (the rap on the post, his new seat by Rook). Keep them? The cupped hand is cut
+   by your word, since the run is played by pulling. I am checking with gameplay whether the rap on the post
+   fits how the run plays.
 2. **Where the talk of "she" sits.** Both readers who read the whole stretch stopped going along there: they
    hear a warning, it is brushed off, and Outrider asks for the big fire the same evening. Shall I try the same
    words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would
