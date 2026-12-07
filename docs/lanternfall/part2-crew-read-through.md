@@ -225,8 +225,7 @@ Unchanged.
    hear a warning, it is brushed off, and Outrider asks for the big fire the same evening. Shall I try the same
    words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would
    not change.
-3. **The salvage lie** ("Salvage, friend, same as ever. There's good iron under those old walls.") and Rook's
-   "Now where's this iron of yours?" Keep?
+3. **The salvage lie.** ANSWERED 11:29 AM: keep.
 4. **The handshake.** As drafted: two buttons, "Shake on it" (yours) and "Not yet." A decline puts the player back
    in the camp with the offer open. On the yes, a strip of the two hands clasped, under "Then I'll light it."
    Is the decline right as drafted, is "Not yet." the right wording, and do you want the strip?

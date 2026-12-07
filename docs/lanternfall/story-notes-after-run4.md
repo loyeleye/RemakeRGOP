@@ -2514,3 +2514,14 @@ Ladi, 11:27 AM: "Change "Take his hand" to "Shake on it"" and "Tapping Outrider 
 Both on the pages and in the bible under Outrider. The second-tap line is Ladi's own; my "Still good, friend."
 is gone. I did not change his first line before the buttons ("First light. Here's my hand on it, friend.");
 asked Ladi whether their line should stand there too.
+
+## 7 Dec 2026, 11:28 AM to 11:29 AM: what I meant by where the "she" talk sits; the salvage lie is kept [L]
+Ladi, 11:28 AM: "Where the talk of "she" sits. -- What do you mean by this?"
+My shorthand, and I should not have used it to Ladi. Explained with the lines: the exchange about the woman
+is at the start of the second night, and the big ask comes later the same scene; two cold readers stopped
+trusting the crew there. Told Ladi I am less sure than I sounded: Ladi's outline has it come out on the
+second night that a woman warned them; the readers were looking for a trap; "Not yet." now gives a doubting
+player something to do. I would move it only if Ladi feels what the readers did, and would test first.
+Ladi, 11:29 AM: "The salvage lie -- keep"
+Ruled: Outrider's salvage lie stays. On both pages and in the bible under Outrider. (Rook's "Now where's this
+iron of yours?" was restored by Ladi at 10:41 AM.)
