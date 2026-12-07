@@ -1959,3 +1959,15 @@ What I sent, word for word:
 > - no pause after that line: 0.2 s at most, then the grin line. Ladi's words: "Then he goes straight to asking about the Brazier."
 > When the takes arrive, keep the gaps and let the takes set the holds.
 
+## 6 Dec 2026, 4:29 PM: the wake's timing stays as it was [L]; the net pauses are built
+Ladi, build thread, 4:27 PM: "Actually the wake was fine and the pauses might make it worse... I was talking
+about when the crew arrives after you light the brazier". So my wake timing above (longer holds, the second
+thought split in two) is NOT used and the wake is back to its first timing, unsplit [L: "the wake was fine"].
+Do not propose it again.
+Run 1's ending, as built with my pauses (build thread's report): 0.6 s after the B2 picture as he turns; the
+crate line (take 4.75 s) then 0.9 s; "I fell." (take 0.62 s) then 0.8 s; "long way" (take 1.46 s) then about
+0.2 s; the grin line. So the three new takes exist. I have not heard them. The pauses are [D] until Ladi has
+played it.
+Lesson: Ladi said "the wake part" and the build and I both took it for piece 0. When a place name could mean
+two scenes, ask which before writing timings for both.
+
