@@ -2438,3 +2438,28 @@ his small figure turning, which is too slight to see, and it is not worth a stil
 exchange ends on Ladi's "..." bubble. The lamplighter noticing her lamp on the first night is carried by his
 thought at the shapes: "They stop at the last lamp, and that lamp is trimmed wrong."
 Same lesson as 10:59 AM, broken eight minutes after I wrote it: name the kind of thing first.
+
+## 7 Dec 2026, 11:11 AM to 11:13 AM: how every action on the page is shown [facts from the build; my cuts D]
+After Ladi's 11:07 AM question I asked the build thread how preview 365 shows each action on the page.
+What a camp figure can do today: turn to face Rook or a spot and turn back; walk somewhere; sit on a seat or
+on the ground (and Outrider's seated toss arm in the teaser). "No other gestures exist: no reach, hand-over,
+nod, shrug, look up or sleep." "There are no emotes, no facial expressions and no hand props on any figure. A
+new gesture needs a clip from the cast thread; a new prop needs a model." Also available: a comic strip over a
+line (wide, or low in the bottom third), a still held over the map, a one-off sound with the music dipping,
+a goal line, a one-button choice ("Sit down and eat?").
+As built: the lantern man has a strip (C6 cropped, the lantern in his hand); the throw back is not shown. The
+cook's bowl is not shown. The lamp hand sits facing the fire on night 1 (her round of the lamps is only at the
+day's dusk, with nothing in her hand); her second tap is a sound only. The boy's figure strolls near his place
+and steps away when Outrider comes close; no look, no breath. Rook looking up is a still (yard 5). By day the
+lamp hand stands at her stump facing two poles on the ground; the boy is in the sitting pose against the west
+cart. After the lamp run the boy's figure turns to look back. The tune is two stills (yard 9 his face, yard 10
+his boot). Outrider walks round the fire. The ask has a strip (p2-wide-ask) and NO choice: a tap starts it,
+and after 12 seconds he asks anyway. The bar is drawn across the gateway and gone 0.8 s after the ask, with a
+sound. On the border road Outrider is at Rook's west shoulder and the boy is last in the file; nobody looks
+behind. The yard lines ride the cutscene thread's arrival strips A to H.
+Done: every action on `part2-crew-lines-book-voices-2.md` now says how it is shown; eleven actions the game
+cannot show are cut; `part2-crew-read-through.md` is regenerated from it with nine questions. New [D]: the boy
+turns to Rook with a "..." bubble at the end of the lamp run (in place of looking at the lamp, then at him).
+Finding about my tests: this morning's cold readers praised "draws breath to speak" and the lantern thrown
+back. Neither would have reached a player. A blind read of a script tests the script, not the game.
+Lesson: a line page for this game carries, beside each action, how it is shown and whether that is built.

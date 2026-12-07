@@ -1,14 +1,13 @@
-# Part 2: the crew's camp, run 1 to run 4, to read in one sitting (story thread, 7 Dec 2026, 10:22 AM)
+# Part 2: the crew's camp, run 1 to run 4, to read in one sitting (story thread, 7 Dec 2026, 11:13 AM)
 
 This is `part2-crew-lines-book-voices-2.md` with every mark taken off, so it reads as the player would meet
 it. Every line here is a draft. Nothing is in the build and no takes are made. "Again" is what a person says
 if tapped a second time. "Rook, thought" is a thought bubble.
 
-The questions I need a yes or no on are at the bottom.
+Round brackets say how a thing is shown: a still or strip, a figure on the map, a sound, or play. "Built"
+means preview 365 already shows it. Anything the game cannot show has been taken out.
 
-Changed at 10:36 AM after Ladi's note that "I'd be glad of that. What's the work?" does not match his Part 1
-voice, and again at 10:41 AM after Ladi's "I think you overtuned": six of Rook's lines are plainer than they
-were this morning, and the rest are back as they were. The record is `workflow/rook-part1-voice-test.md`.
+The questions I need a yes or no on are at the bottom.
 
 ## 1. THE FIRST NIGHT: WALKING ROUND THE CAMP
 **The player sees:** a ring of lamps round a cook fire; five adults and a hooded boy who sits apart; long hooked
@@ -21,24 +20,25 @@ order.
 - Rook: "Thank you. I wouldn't have made it till morning."
 - Again, Outrider: "Go on and eat, friend. We can talk when you've got something in you."
 
-**The cook**, at the pot. She holds a bowl out before he has asked.
+**The cook**, at the pot. (No bowl is shown: figures have no props and cannot reach. Her line does it.)
 - The cook: "Eat that while it's hot."
 - Rook: "I'll work for it."
 - Rook, thought: "I'll eat, and I'll watch their hands while I do."
 - Again, the cook: "There's more when that's gone. I don't send anybody to bed hungry."
 
-**The lantern man**, at the back wagon, turning Lumi's lantern over in his hands. Outrider is on his keg an
-arm's length away.
+**The lantern man**, at the back wagon. A comic strip, built: Lumi's lantern in his hand. Outrider is on his keg
+an arm's length away.
 - The lantern man: "This is good work. The cage is all one piece, I can't find a join in it anywhere.
   Who makes these?"
 - Rook, thought: "He weighed that like a man who means to sell it."
 - Rook: "They're made that way at home. I'd like it back."
 - Outrider, from his keg: "Now, that's his. Give it back to the man."
 - The lantern man: "I'm giving it back. I only wanted a look at how it's put together. Here."
-- He lobs it. Rook catches it in both hands and hooks it on his hip.
+- He throws it back. (NOT SHOWN today: there is no strip of the throw, and figures have no such gesture. As
+  drafted here it is a toss and catch sound, and Rook's next line says what happened. A question for Ladi.)
 - Rook: "Please don't throw it."
-- The lantern man, already back at his tray: "It's brass, what harm?"
-- Again, the lantern man, not looking up: "If it ever needs mending, bring it to me. I'd like to see
+- The lantern man: "It's brass, what harm?"
+- Again, the lantern man: "If it ever needs mending, bring it to me. I'd like to see
   inside it."
 
 **The gate one**, by the open gate.
@@ -48,14 +48,16 @@ arm's length away.
 - Again, the gate one: "I bar this when the last one's in. After that I don't open it, not for you and
   not for anybody."
 
-**The lamp hand**, going from lamp to lamp with her oil can.
+**The lamp hand**, on her seat, facing the fire. (Her figure, built. On screen she has no can in her hand.)
 - The lamp hand: "Never met a sky man before. Is it true you lot eat every day?"
 - Rook: "Every day, and twice when the work's heavy."
 - The lamp hand: "Twice. And you fell out of a place like that? I'd have held on."
 - Rook, a bark bubble: "..."
-- Second tap: a few chords on her squeezebox; she stops when she sees him looking.
+- Second tap: a few chords on her squeezebox. (A sound only, built. Nothing shows on her figure.)
 
-**The boy**, apart, hood up. He looks up at Rook and draws breath to speak, then looks down again.
+**The boy**, apart, hood up. His figure wanders near his place and steps away when Outrider comes close (built).
+When tapped he turns to face Rook, then turns away again. (A turn is something figures can do; this one is not
+built. He cannot be seen to draw breath, so that is cut.)
 - Rook, thought: "He sits apart from all of them."
 - Again, the cook, from the fire: "Let him alone. He'll talk when he's got something to say."
 
@@ -72,7 +74,7 @@ arm's length away.
 - The gateway. Rook, thought: "Past those lamps I would not last the night."
 - His place by the fire. The choice: "Sit down and eat?"
 
-## 2. THE FIRST NIGHT: AT HIS PLACE (one picture: he looks up at the black where the sky should be)
+## 2. THE FIRST NIGHT: AT HIS PLACE (a still, built: he looks up at the black where the sky should be)
 - Rook: "Is there a way back up there?"
 - The lamp hand: "There's the lift! It's in the big town. Everybody says it goes
   right up through the..."
@@ -83,9 +85,9 @@ arm's length away.
 - Rook, thought: "There is a way up."
 
 ## 3. THE DAY
-**The player sees:** grey daylight with no sun in it. Two of the crew drag a bent iron rib off the west cart
-with the hooked poles and let it drop. The lamp hand is putting an edge on more hooks. The boy is asleep
-against a cart.
+**The player sees:** grey daylight with no sun in it. The lamp hand stands at her stump with two hooked poles on
+the ground in front of her. The boy sits against the west cart and does not move. (Figures, built. The rib
+dragged off the cart and the sharpening of hooks were mine and are not shown; cut.)
 
 **The cook.**
 - The cook: "Sit. It's the same pot as last night and there's plenty."
@@ -100,7 +102,8 @@ against a cart.
 - The lamp hand: "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and
   I'm sick of getting the blame."
 - Rook: "Let me take a look..."
-- He takes the lamp, pinches the wick down and hands it back.
+- Rook's figure walks to the nearest ring lamp and turns to it, and its light steadies. (A walk and a turn are
+  things figures can do. The lamp steadying needs the build's word. No hand is shown.)
 - Rook: "You're trimming them too long. That one will last
   till morning now."
 - Again: "Don't touch those. I've only just done them, and they've got to be right."
@@ -119,7 +122,7 @@ against a cart.
 - The lantern man: "A shutter catch. Well, it's no use to me then. You want it?"
 - Again: "It's yours if you want it. I've no lamp it fits."
 
-**The boy**, asleep against a cart.
+**The boy**, sitting against the west cart, not moving. (There is no sleeping pose; the thought says it.)
 - Rook, thought: "He sleeps sound, with all of them walking past."
 
 **Outrider**, by the back wagon.
@@ -145,14 +148,15 @@ against a cart.
 ## 5. THE LAMP RUN WITH THE BOY
 - At the first post the boy sparks it, and it starts to die.
 - The boy: "I can start them but they don't stay lit."
-- Rook feeds it: he pulls wisps into the boy's flame until it holds. Rook: "Keep it small."
+- Rook feeds it: he pulls wisps into the boy's flame until it holds (play). Rook: "Keep it small."
 - The boy makes the next one tiny. The boy: "Like that?"
 - Rook: "That's it, hold it right there."
 - On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
   he waits by the full lamp until Rook comes back in from the dark, turns to face him, and then walks on.
-- At the last post the boy turns and looks back up the line of lit posts.
+
+- At the last post the boy's figure turns and looks back up the line of lit posts (built).
 - Rook: "That small one will still be going in the morning."
-- The boy looks at it, and then at him, and says nothing.
+- The boy's figure turns to face Rook (a turn; not built). The boy, a bark bubble: "..."
 - Outrider, coming down the lit road behind them: "Well, look at that, friend. Every one of them. I walked
   the whole road behind you and I couldn't find one out, and I was looking. A week we tried. You two go and get
   some sleep, you've earned it."
@@ -168,23 +172,27 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - Rook: "If she's coming here, I need to know."
 - Outrider: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
   for you to worry about. We'll be gone before she gets here."
-- The lamp hand takes up the squeezebox. The two pictures.
+- The lamp hand's tune plays. Two stills, built, held over the camp: his face, then his boot.
 - Rook, thought: "That's the tune Lumi hums at home."
 - When it ends, Rook: "Where did you learn that?"
 - The lamp hand: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
-  it?" She sees his face.
+  it?"
 - Rook: "My daughter hums that in the mornings."
-- The cook collects the bowls. Nobody speaks for a moment. Outrider gets up and comes round the fire.
+- A pause with no bubbles. Outrider's figure gets up and walks round the fire (built).
 - Outrider: "There's one more thing, friend, and I've been trying to think how to ask it.
   There's a big fire down in that yard. We never once got it past warm." / "If you'd light it for us tonight,
   that's our work done, and we all leave for the big town at first light, you and the lad with us."
 - Rook: "At first light, whether the work's done or not."
-- Outrider, holding out his hand: "First light. Here's my hand on it, friend."
-- The player's choice: take his hand. Rook: "Then I'll light it."
-- The bar comes off the gate.
+- Outrider: "First light. Here's my hand on it, friend." (A comic strip, built, rides his ask. I have not
+  checked whether it shows his hand held out.)
+- The player's choice, one button: take his hand. (NOT BUILT. Today there is no choice here: a tap on Outrider
+  starts the ask, and after 12 seconds he asks anyway. The build has one-button choices, as at "Sit down and
+  eat?".) Rook: "Then I'll light it."
+- The bar is gone from the gateway, with its sound (built).
 
 ## 7. THE ROAD TO THE YARD
-- The posts he lit, all the way down. The gate one walks last and keeps looking behind them.
+- The walk down the posts he lit (play, built). Today Outrider walks at Rook's west shoulder and the rest follow
+  in a file, the boy last.
 - The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
   it and looks up at it, then at Rook, and walks on.
 - At the yard, the cook, to the boy: "You stay by the wagons. You don't come down till I come and get you."
@@ -195,7 +203,7 @@ Unchanged.
 
 ## 9. AFTER THE FIRE
 - Rook: "Now where's this iron of yours?"
-- Outrider, pleased: "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of
+- Outrider (the arrival strips, built, ride these lines): "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of
   them down, and that's what we wanted it for."
 - Rook: "One of what?"
 - Outrider: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
@@ -204,22 +212,27 @@ Unchanged.
 - From here as built.
 
 ## QUESTIONS FOR LADI (yes or no is enough)
-1. **The boy, shown by what his figure does.** Two behaviours and one placement, none of them a still. In
-   the lamp run, after the small lamp, he waits for Rook and turns to him before walking on. On the road the
-   next night he walks beside Rook and slows at the small lamp, still lit. On the second night he sits beside
-   Rook's place. Gameplay says the wait is a small job and holds nobody up; the look at the small lamp is a moderate job and may
-   be too small to see on the walk. Do you want them?
+1. **The boy, shown by what his figure does.** In the lamp run, after the small lamp, he waits for Rook and
+   turns to him before walking on. On the road the next night he walks beside Rook and slows at the small lamp.
+   On the second night he sits beside Rook's place. At the end of the lamp run he turns to Rook with a "..."
+   bubble. Gameplay says the wait is a small job and holds nobody up; the slowing at the small lamp is a
+   moderate job and may be too small to see. Do you want them?
 2. **Where the talk of "she" sits.** Both readers who read the whole stretch stopped going along there: they
    hear a warning, it is brushed off, and Outrider asks for the big fire the same evening. Shall I try the same
    words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would
    not change.
 3. **The salvage lie** ("Salvage, friend, same as ever. There's good iron under those old walls.") and Rook's
    "Now where's this iron of yours?" Keep?
-4. **The handshake** as the player's choice before "Then I'll light it." Keep?
-5. **Do the camp's ring lamps burn oil on a wick?** The trimming lines need that to be true.
-6. **Two small calls for your ear:** the dots on "Let me take a look..."; whether "I'd have held on." is too
+4. **The handshake as the player's own tap.** Today there is no choice there: Outrider asks and it goes on. Do
+   you want a one-button choice, like "Sit down and eat?", before "Then I'll light it."?
+5. **The lantern thrown back.** It is not shown today, and "Please don't throw it." / "It's brass, what harm?"
+   lean on it. A sound and the lines, or is it worth a new strip?
+6. **Rook mending her lamp by day.** No hand can be shown. As drafted his figure walks to a ring lamp and its
+   light steadies. Is that right for a lamplighter who lights by pulling, and do the camp lamps burn oil on a
+   wick so that "trimming" is the right word?
+7. **Two small calls for your ear:** the dots on "Let me take a look..."; whether "I'd have held on." is too
    cruel.
-7. **"Wait, I lit that fire for them."** Both whole readers called it his weakest line. You said it does not
+8. **"Wait, I lit that fire for them."** Both whole readers called it his weakest line. You said it does not
    bother you. Leave it?
-8. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
+9. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
    the yard. Do you want one moment of that here, or is that for after the yard as planned?
