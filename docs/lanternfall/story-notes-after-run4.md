@@ -2220,3 +2220,13 @@ Following the lesson above, the lamp hand's model changed from Scout (a narrator
 Rings (the youngest of a company; cheeky questions, the next meal, gets hushed). One line changed on
 `part2-crew-lines-book-voices.md`: "Twice! We all thought that was only a story. I'd put up with a lot of sky
 for two meals a day." Not tested. Ladi has not judged any of the book-voice page.
+
+## 7 Dec 2026, 1:42 AM: all the crew's lines are drafts; "Granny fed me too." is cut [L]
+Ladi, 1:42 AM: "As far as I'm concerned all of the crews lines at this point are drafts. I don't like the Granny fed me too line. It comes a across as a man grieving the loss of his granny or someone who is still trying to hold onto his positive memories of Granny Hesta."
+1. Every crew line, including those marked [A], is a draft and may be reworded. In the bible under Outrider.
+   My reading [D]: Ladi's own lines for them are still not reworded without asking. Told Ladi so.
+2. "Granny fed me too." (mine, 6 Dec 9:17 PM) is cut from the book-voice page and the merged page, and is in
+   the bible under Rook as rejected. I told Ladi I would put nothing in its place: the hands thought [L] comes
+   straight after "That's kind of you." and the player has just watched him fall. It was never in the build.
+Lesson: I wrote the line for its job (give the wary thought a cause) and did not hear its feeling. Said alone,
+"Granny fed me too" is fondness. Read a thought for what it feels like before what it explains.

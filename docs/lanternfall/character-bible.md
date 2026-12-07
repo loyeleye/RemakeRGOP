@@ -118,6 +118,11 @@ wins, then the story bible, and this file gets fixed.
   wake her. Arc 4 tells Lumi what he did; chooses to go after Solenne; the one push that matters [L finale].
 - Open: Ladi's standing concern about his logic and likeability from Part 2 on; Arc 2 may be rethought [L].
 
+Rejected at the cook's bowl [L, 7 Dec 1:42 AM]: Rook, thought, "Granny fed me too." (mine, proposed 6 Dec 9:17 PM).
+Ladi: "I don't like the Granny fed me too line. It comes a across as a man grieving the loss of his granny or someone who is still trying to hold onto his positive memories of Granny Hesta." Do not bring it back. Nothing stands in its place; "I'll eat, and I'll watch their hands while I
+do." [L] follows "That's kind of you." directly. My reading [D]: a thought of his about Hesta must not read as
+fondness or grief unless the scene is meant to show that.
+
 ## Lumi
 **1. Identity and role**
 - Lumi, 9 [L, locked]. Rook's daughter, unusually bright [Bible]. Kes calls her "Captain". The person the whole
@@ -438,6 +443,10 @@ work in the yard is "salvage").
 The lantern on the first night [A, 6 Dec 9:19 PM; this replaces the 28 Nov outline where he tossed it back]: the
 lantern man is the careless one and lobs it; Outrider says "That's the man's own. Give it him back." Ladi: "Yes, I think this way is better. Now your hate is misdirected towards the lantern man before you realize that Outrider himself is also a twat."
 His own carelessness with it comes after the fire, when he takes it from Rook's hip and throws it [L].
+All the crew's lines are drafts [L, 7 Dec 1:42 AM]: "As far as I'm concerned all of the crews lines at this point are drafts." This covers every crew line
+marked [A] in the Part 2 pages (the five adults at the camp, the net to run 4), so none of them is fixed and any
+may be reworded. My reading [D]: the lines Ladi wrote for them ("Never met a sky man before. Is it true you lot
+eat every day?", the three "she" lines) are still not reworded without asking.
 **5. Forbids.** Not a child trader; not a grinning boss who prices things aloud (Ladi's cliche list). The crew
 survive Part 2; Hush kills them later; no Arc 2 role for him [L]. As of 6 Dec "later" is the teaser after the
 end of Part 2: their border lamps go out one by one and they are not seen again (`part2-end-teaser.md`) [L, 6 Dec, 12:32 AM: "The teaser is in, let's start building it"]. Real lines for that teaser: "One fire. That's all I'd ask him. One fire like the
