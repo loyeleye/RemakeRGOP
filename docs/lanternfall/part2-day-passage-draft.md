@@ -5,6 +5,48 @@
 > as the record. Ladi opened this doc on 6 Dec, met that old table first and reasonably took it that I had
 > given the crew things to do and no lines. My fault: new work goes at the top of a doc, not the bottom.
 
+## THIRD VERSION OF TWO EXCHANGES (6 Dec, 8:10 PM; my draft [D], NOT ruled, no takes yet)
+Everything in the second version below stands as agreed [A] EXCEPT the lamp hand's first talk and Outrider's
+first talk, which are replaced by these.
+
+**Why. Ladi, 8:00 PM [L]:** "Rook asking about the lift on day 1 when it's not 100% that anyone has talked about
+a lift to him yet is wrong."
+**And Ladi, 8:03 PM [L]:** "I don't really like him dismissing her question or answering it so dismissively like
+her inquiries aren't important. That's out of character for him and he doesn't know these people and as far as
+he knows, they literally just saved him from wasting away in the darkness alone."
+**The rule these give:** Rook says "the lift" only after someone has said it to him in the same scene. And Rook
+answers a friendly question properly; he does not use a person's question as a step to his own.
+
+**The lamp hand**, mending the long hooked poles. She speaks first.
+- The lamp hand: "Is there dark up there? Proper dark, like this?"
+- Rook: "Every night. I lit the lamps against it, that was my work. Yours is deeper, from the one night I've had
+  of it."
+- The lamp hand: "A lamp man! And here's me asking a lamp man about the dark."
+- Rook: "Who here knows the way back up?"
+- The lamp hand: "The lift? Outrider. He's the only one of us has seen it, the rest never... ask him."
+- Repeat and Rook's thought after it: unchanged ("Mind the hooks, I've only now put an edge on them." / "Too
+  heavy for lamp work.").
+
+**Outrider**, by the back wagon. His first talk can only be heard after the lamp hand's first talk; before
+that a tap gives his repeat.
+- Rook: "How far is the lift?"
+- Outrider: "Three nights, friend, to the big town, and not a lamp on the road. Can a man walk that alone with
+  no light in him? He cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and
+  we'll see you onto it ourselves."
+- Repeat: unchanged.
+
+**My inventions here, for Ladi to rule:** "Yours is deeper" (nothing ruled says how the dark above compares
+with the dark below; the line works without that sentence); Rook telling the crew his trade (they already saw
+him light the brazier alone; it is what Outrider wants him for, and it makes "Too heavy for lamp work." the
+thought of a man who knows the work).
+**Suggested to Ladi, not built:** the cook's exchange has the same fault in a smaller way (she offers food, he
+asks about the boy with no word for the offer). I would start his line "Thank you. Where are the boy's people?"
+**In the build:** version 364 has the 8:02 PM lift fix as silent draft captions; the five-caption lamp hand
+exchange is in version 365, captions 2 to 5 silent with the draft mark (her first line keeps its take). The build thread confirms piece 1-2a (the first night's lift lines, still draft
+placeholders) always plays before the day in the chain and its lines cannot be tapped past, but the day no
+longer depends on it.
+**Not yet done:** no cold read of these lines.
+
 ## THE TALK LINES FOR THE DAY, SECOND VERSION (6 Dec, 5:49 PM; all my draft [D])
 **AGREED by Ladi, 6:09 PM, 6 Dec [A]:** "The lines all look good. we can voice them and add them to the build". So
 this whole set is [A] (agreed, not locked), the hook thought stays in, and the takes have Ladi's go. Acting

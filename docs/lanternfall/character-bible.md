@@ -76,6 +76,13 @@ wins, then the story bible, and this file gets fixed.
 - Fen: protects him; teaches him as he taught Lumi.
 - The Fixer: trusts his courtesy; is being steered by him without knowing [L].
 - The crew: stayed for light and direction, never trust [A]. Nothing lingers about them after the yard [L].
+  He is courteous to them and answers what they ask him properly [L, 6 Dec 8:03 PM]: "I don't really like
+  him dismissing her question or answering it so dismissively like her inquiries aren't important. That's out
+  of character for him and he doesn't know these people and as far as he knows, they literally just saved him
+  from wasting away in the darkness alone." His suspicion shows in his thoughts, not in his manners [D, my
+  reading of that].
+  He does not say "the lift" by day unless someone has said it to him first [L, 6 Dec 8:00 PM]: "Rook asking
+  about the lift on day 1 when it's not 100% that anyone has talked about a lift to him yet is wrong."
 
 **5. Continuity state: Canon and Forbids (end of Arc 1 Part 2)**
 - Body: scratch on the forehead, torn coat. No lasting injury.
