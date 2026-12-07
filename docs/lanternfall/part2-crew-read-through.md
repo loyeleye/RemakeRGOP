@@ -204,7 +204,8 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - Rook, thought: "One fire, then three nights' walking."
 
 ## 8. RUN 2
-Unchanged.
+The play is unchanged. Two things are added to what the player sees (Ladi, 11:50 AM; not built): shapes stand at
+the edge of the yard's light from the start of the run, and the boy's figure is by the wagons.
 
 ## 9. AFTER THE FIRE
 - The fire roars. The crew cheer, then go quiet.
@@ -214,7 +215,8 @@ Unchanged.
 - Rook: "One of what?"
 - Outrider: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
-- The shapes at the edge of the light go. (NOT BUILT: the yard draws no shapes today.)
+- The shapes at the edge of the light go. The boy is by the wagons, on screen. (Not built. Ladi, 11:50 AM: to be
+  built.)
 - Rook, thought, two taps (Ladi's line): "The shadows have all disappeared..." / "Why does it feel like
   something worse is coming?"
 - From here as built.
