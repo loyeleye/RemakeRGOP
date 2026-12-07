@@ -292,8 +292,7 @@ Unchanged [D, as built].
 - From here as built.
 
 ## THE COUNT AND FLAGS
-- The lamp hand's "I'd have held on." is said to a man who was pushed. It is meant to make the player wince.
-  It may be too cruel; Ladi's ear.
+- The lamp hand's "I'd have held on." is said to a man who was pushed. It stays [L, 7 Dec 11:31 AM: "It is cruel, the "..." addresses that though"].
 - The gate one says he has told Outrider on one line only, on purpose.
 - Every reader said Rook is the plainest speaker in these scenes, so anyone with a turn of phrase takes the
   scene from him. That is on Rook's lines as much as the crew's.
