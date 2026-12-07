@@ -1,4 +1,4 @@
-# Part 2: the crew's camp, run 1 to run 4, to read in one sitting (story thread, 7 Dec 2026, 10:24 AM)
+# Part 2: the crew's camp, run 1 to run 4, to read in one sitting (story thread, 7 Dec 2026, 10:22 AM)
 
 This is `part2-crew-lines-book-voices-2.md` with every mark taken off, so it reads as the player would meet
 it. Every line here is a draft. Nothing is in the build and no takes are made. "Again" is what a person says
