@@ -2731,3 +2731,14 @@ story fact from memory without checking it, which is the rule I am meant to keep
 The ruling stands (no moment of risk before the yard). My reason, corrected: danger finds the boy by accident
 and Rook is the one who chooses; a boy who had already walked into the dark for Rook would turn Rook's going
 back into a debt paid.
+
+## 7 Dec 2026, 1:12 PM: Rook's note at the lantern was wrong; the take came out happy [L, in the gameplay thread]
+Ladi, to the gameplay thread, copied to me: "Rook's acting direction in the lantern toss is not correct. He says "I'd like it back" happily."
+My note for V8 said he answers "politely and quickly" and that "I'd like it back" is "a clear, polite request
+that he expects to be met". It named his manners and left out his feeling: a stranger is weighing the only
+thing he has of Lumi's. New note: worried and earnest, eyes on the lantern, the first sentence got out of the
+way, "I'd like it back" serious and pressing, a little hurried. V11 "Please don't throw it." had the same
+fault ("still polite") and is changed to alarmed, quick, an earnest plea; Ladi has not judged that one.
+Lesson: every Rook note names what he feels first. "Polite" is how he says it, never what the line is.
+To check in the rest of the set: any note of his that leads with "polite" or "easy" where he has something at
+stake (V31, V50, V71 lead with firm, direct, firm; V8 and V11 were the two that did not).
