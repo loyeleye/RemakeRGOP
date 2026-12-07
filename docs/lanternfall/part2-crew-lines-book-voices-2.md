@@ -46,8 +46,8 @@ of that. What's the work?": "This doesn't really match his part1 voice. I don't 
 the first arc." Ladi is right, and it was not one line. I checked all his spoken camp lines against his Part 1
 lines (`workflow/rook-part1-voice-test.md`). Twelve were changed; each was shorter and plainer. Marks on
 those lines still show where the line first came from.
-**Ladi, 10:41 AM [L]:** "My girl is fine, and I think you overtuned. These are the ones that can probably change back to the "old" speak:" and six lines. So seven lines are back as they were (the six, and "My girl hums that
-in the mornings.", my reading of "My girl is fine"). Five changes stand as drafts: "Yes. Thank you. What's the
+**Ladi, 10:41 AM [L]:** "My girl is fine, and I think you overtuned. These are the ones that can probably change back to the "old" speak:" and six lines. So those six lines are back as they were.
+**Ladi, 10:41 AM, second message [L]:** "Keep "My daughter hums that in the mornings." it sounds slightly better". Six changes stand as drafts: "My daughter hums that in the mornings." (kept by Ladi), "Yes. Thank you. What's the
 work?", "Thank you. I wouldn't have made it till morning.", "If she's coming here, I need to know.", "in the
 morning" for "at dawn", and "now" on the trimming line.
 
@@ -222,7 +222,7 @@ picture 3; D, new]
 - When it ends, Rook [D]: "Where did you learn that?"
 - The lamp hand [D, new]: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
   it?" She sees his face.
-- Rook [D]: "My girl hums that in the mornings."
+- Rook [D]: "My daughter hums that in the mornings."
 - The cook collects the bowls. Nobody speaks for a moment. Outrider gets up and comes round the fire.
 - Outrider [D; two bubbles]: "There's one more thing, friend, and I've been trying to think how to ask it.
   There's a big fire down in that yard. We never once got it past warm." / "If you'd light it for us tonight,

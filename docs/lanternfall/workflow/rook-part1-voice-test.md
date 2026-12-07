@@ -58,8 +58,7 @@ and still be older-fashioned than he is. Ladi heard it in one line.
 against it was my work." / "Every night I'm here, my girl is on her own." / "If it gets us there a day sooner,
 show me the first post." / "At first light, whether the work's done or not." / "Now where's this iron of
 yours?"
-Those six are back as they were, and "My girl hums that in the mornings." with them (my reading of "My girl is
-fine"). Standing as drafts: "Yes. Thank you. What's the work?", "Thank you. I wouldn't have made it till
+Those six are back as they were. Ladi, 10:41 AM, a second message: "Keep "My daughter hums that in the mornings." it sounds slightly better". So that one stays changed, kept by Ladi. Standing as drafts: "Yes. Thank you. What's the work?", "Thank you. I wouldn't have made it till
 morning.", "If she's coming here, I need to know.", "in the morning" for "at dawn", "now" on the trimming line.
 
 Why the test overtuned: the readers had only his Part 1 lines to go on, and those are mostly a few words said

@@ -59,7 +59,7 @@ wins, then the story bible, and this file gets fixed.
   How far that goes [L, 7 Dec 10:41 AM, after I made twelve of his camp lines shorter and plainer]: "My girl is fine, and I think you overtuned. These are the ones that can probably change back to the "old" speak:" "Every day, and twice when the work's heavy." / "There is, every night. Lighting the lamps
   against it was my work." / "Every night I'm here, my girl is on her own." / "If it gets us there a day
   sooner, show me the first post." / "At first light, whether the work's done or not." / "Now where's this iron
-  of yours?" So those lines are in his range: he may say "my girl", turn a phrase, and finish a sentence. What
+  of yours?" And, a second message the same minute [L]: "Keep "My daughter hums that in the mornings." it sounds slightly better". So those lines are in his range: he may say "my girl" (though at the tune it is "My daughter hums that in the mornings."), turn a phrase, and finish a sentence. What
   Ladi heard as wrong was "I'd be glad of that." [D, my reading: the fault is a phrase from another period,
   not length, courtesy or colour.] Do not cut his lines down to fragments to match Part 1.
 - Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
