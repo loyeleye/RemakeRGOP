@@ -2402,3 +2402,12 @@ So the rap on the post is cut as well as the cupped hand. In their place, both [
 Ladi: after the small lamp the boy waits for Rook and walks to each post at his side; on the road the next
 night the small lamp is still lit and he slows at it. The second builds on the cook's "You stay by the
 wagons", which every reader said nothing built on. The first needs gameplay's word that it does not slow play.
+
+## 7 Dec 2026, 10:59 AM: the boy's "pictures" are behaviours, not stills [L]
+Ladi, 10:59 AM: "Pictures 1 & 2 can't really be pictures. They are behaviors which might be possible for the gameplay thread to execute but they won't be stills or comic strips as they are described now."
+Right. Relabelled on both pages and in the bible: a behaviour in play (he waits and walks at Rook's side), a
+behaviour on the walk (he slows at the small lamp), a placement (his seat on the second night). Asked
+gameplay whether the two behaviours can be done and at what cost; told Ladi nothing is built from the
+question. Offered Ladi one real still if wanted: the held moment after the last lamp.
+Lesson: name the kind of thing before describing it. In this game a thing is a still or strip, a line, a
+placement in a scene, or a behaviour in play, and each is made by a different thread at a different cost.

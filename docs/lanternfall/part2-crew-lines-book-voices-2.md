@@ -49,6 +49,9 @@ wherever the player walks him and "there is no touch action: staff on post does 
 pictures made from the run itself (how it plays is in the notes, 7 Dec 10:48 AM): the boy waits and walks at
 Rook's side after the small lamp, and on the road the next night the small lamp is still lit as they pass it.
 Neither is tested.
+**They are not pictures (10:59 AM) [L].** Ladi, 10:59 AM: "Pictures 1 & 2 can't really be pictures. They are behaviors which might be possible for the gameplay thread to execute but they won't be stills or comic strips as they are described now." Relabelled below: two behaviours of the
+boy's figure (in the run, on the walk) and one placement (his seat). None is a still. Gameplay asked whether
+the two behaviours can be done; nothing is to be built from that question.
 
 **Rook's Part 1 voice (10:36 AM) [L ask; D changes, tested, not yet judged by Ladi]:** Ladi, 10:33 AM, of "I'd be glad
 of that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in
@@ -206,7 +209,7 @@ against a cart.
 - Rook [D]: "That's it, hold it right there."
 - On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
   he waits by the full lamp until Rook comes back in from the dark, and walks to the next post at his side.
-  [the boy, picture 2; D, new; made from how the run plays; needs gameplay's word that it does not slow play]
+  [the boy, BEHAVIOUR IN PLAY, not a still; D, new; needs gameplay's word that it can be done and does not slow play]
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook [D]: "That small one will still be going in the morning."
 - The boy looks at it, and then at him, and says nothing.
@@ -218,7 +221,7 @@ against a cart.
 ## 6. THE SECOND NIGHT
 **The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy has moved
 since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. [the boy,
-picture 3; D, new]
+PLACEMENT of his figure in the camp, not a still; D, new]
 - The gate one [L]: "We need to get a move on before she hunts us down. You remember what she did to the other
   group that disobeyed her..."
 - Rook [L]: "Who's she?"
@@ -244,7 +247,7 @@ picture 3; D, new]
 ## 7. THE ROAD TO THE YARD
 - The posts he lit, all the way down. The gate one walks last and keeps looking behind them.
 - The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
-  it and looks up at it, then at Rook, and walks on. [the boy, picture 4; D, new]
+  it and looks up at it, then at Rook, and walks on. [the boy, BEHAVIOUR ON THE WALK, not a still; D, new; needs gameplay's word]
 - At the yard, the cook, to the boy [D]: "You stay by the wagons. You don't come down till I come and get you."
 - Rook, thought [D]: "One fire, then three nights' walking."
 
