@@ -55,7 +55,7 @@ import { RUN9_WORDS } from "../engine/city9.js";
 import { RUN1 } from "../engine/run1.js";
 import { RUN2 } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
-import { p2Bed, p2CurfewBell, p2RoadWarn } from "./part2-beds.js";
+import { p2Bed, p2CurfewBell, p2RoadWarn, p2Rush } from "./part2-beds.js";
 import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, p2YardFire, run1Sfx, run2Sfx } from "./part2-sfx.js";
 import { campMusic, heldLow, run2Music, sceneDuck, sceneLevel, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
@@ -1709,6 +1709,7 @@ function daywalkSound(s: GameSnapshot, w: NonNullable<StoryView["daywalk"]>, pau
   sound.walkWind(w.done ? (walkCarry ? S.wind.road : null) : w.held ? S.wind.scene : w.after ? S.wind.after : Math.min(1, (open ? S.wind.open : S.wind.road) + w.cold * S.wind.cold));
 }
 
+let bedQuietUntil = 0, lapseHeard = false;
 /** Per-tick story sounds: banks, Kes's island, and Rook's staff (catch, hum, slip). */
 function storyTickSound(s: GameSnapshot) {
   const st = room!.story!;
@@ -1728,7 +1729,12 @@ function storyTickSound(s: GameSnapshot) {
   else walkFeet.size && (walkFeet.clear(), sound.walkWind(null));
   panelsWatch(st.panels, { done: (n, seen) => link?.send({ t: "panels", done: n, ...(seen ? { seen } : {}) }), speak: (who, text) => (sound.speak(who, text), VOICE_SECONDS[`${who}|${text}`]), face: (who, text) => faceOf({ who, text }), name: nameNow });
   // Part 2's air after the wreck: the city, the wayside, the road and the camp each have their own (no creak past run 1).
-  p2Bed(st.city || st.arrival || st.hub || st.street ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
+  // Under a pass through black (passOver) the air is silent, and comes back a second before the picture does.
+  const hush = performance.now() < bedQuietUntil;
+  p2Bed(hush ? null : st.city || st.arrival || st.hub || st.street ? "city" : st.wayside ? "dusk" : st.border || st.camp ? "road" : null);
+  // The afternoon going by at the camp: one rush of air with the cloud's shadows.
+  if (st.camp?.day?.lapse !== undefined && st.camp.day.dusk === undefined) lapseHeard || ((lapseHeard = true), p2Rush(DAY.lapse.sec));
+  else if (!st.camp?.day) lapseHeard = false;
   runTuneTick(st);
   if (st.dying) dyingSound(st.dying, s);
   else if (st.sieve) void 0;
@@ -1736,7 +1742,7 @@ function storyTickSound(s: GameSnapshot) {
   else if (st.ship) shipSound(st.ship);
   else if (st.fight) (fightMusic(st.fight, room!.phase === "playing" && !st.fight.dying), offspringSfx(st.fight, room!.phase === "playing"), slipWatch(st.fight));
   // The camp walk: the yard tune, and the cook's fire and, at the light's edge, the nightshades' hush.
-  else if (st.camp) campSfx(st.camp), st.camp.day || st.camp.night2 || st.camp.teaser ? void 0 : campMusic(st.camp), campStill(st.camp.still), night2Watch(st.camp.night2);
+  else if (st.camp) campSfx(hush ? undefined : st.camp), st.camp.day || st.camp.night2 || st.camp.teaser ? void 0 : campMusic(st.camp), campStill(st.camp.still), night2Watch(st.camp.night2);
   // Run 2: the crew's work song, and its last phrase with the cheer.
   else if (st.run2) run2Sfx(st.run2), run2Music(st.run2);
   // The flashback's trial: its music (p2-fb-trial, started with the piece), and the examiners' bell when the sand runs out and she has her place.
@@ -2053,9 +2059,23 @@ let dyingFramed = false;
  * so each lamp is seen to light; once the last one is lit it comes in again and looks a little down the road
  * (DAY.road), at the gate, the nightshades at the light's edge and the dark past them.
  */
-let dayZoomFrom = 0;
+let dayZoomFrom = 0, dawnEye = false;
 const dayEye = { k: 0, x: 0, y: 0 };
 function dayZoom(d: NonNullable<NonNullable<StoryView["camp"]>["day"]> | undefined) {
+  // The dawn: the eye stands back at once (the black is still over it after night 1), and comes in to him when it is over.
+  if (d?.dawn) {
+    const E = DAY.dawn.eye;
+    if (!dayZoomFrom) (dayZoomFrom = cam.scale), (cam.scale = Math.min(dayZoomFrom, cam.w / E.w, cam.h / E.h));
+    (dayEye.x = E.x), (dayEye.y = E.y), (dayEye.k = 1), (dawnEye = true);
+    return;
+  }
+  if (dawnEye && d && d.dusk === undefined && d.lapse === undefined) {
+    cam.scale += (dayZoomFrom - cam.scale) * 0.03;
+    dayEye.k += (0 - dayEye.k) * 0.03;
+    if (dayEye.k < 0.01) (cam.scale = dayZoomFrom), (dawnEye = false), (dayZoomFrom = dayEye.k = 0);
+    return;
+  }
+  dawnEye = false;
   if (!d || (d.dusk === undefined && d.lapse === undefined)) return void (dayZoomFrom = dayEye.k = 0);
   const round = d.lit.length < DAY_LAMPS.length, to = round ? DAY.eye : DAY.road;
   if (!dayZoomFrom) (dayZoomFrom = cam.scale), (dayEye.x = to.x), (dayEye.y = to.y);
@@ -2993,6 +3013,8 @@ function chainOn() {
  * and it clears. The words are the build's DRAFTS (marked), for the story thread to replace.
  */
 const PASS_ = {
+  /** The lamp run's end: this long on the lit road he made before the black (the story thread, 7 Dec). */
+  roadHold: 2,
   inSec: 1.2,
   holdSec: 4.2,
   outSec: 1.4,
@@ -3010,6 +3032,8 @@ type PassCard = { lines: string[]; draft?: boolean; inSec?: number; holdSec?: nu
 function passOver(p: PassCard, then: () => void) {
   const PASS = { inSec: p.inSec ?? PASS_.inSec, holdSec: p.holdSec ?? PASS_.holdSec, outSec: p.outSec ?? PASS_.outSec };
   document.getElementById("pass-card")?.remove();
+  // The air goes out with the picture, is silent under the black, and the next piece's comes in a second before its picture (the gameplay and story threads, 7 Dec).
+  bedQuietUntil = performance.now() + (PASS.inSec + PASS.holdSec - 1) * 1000;
   const el = document.createElement("div");
   el.id = "pass-card";
   el.style.cssText = `position:fixed;inset:0;z-index:90;background:#000;opacity:0;transition:opacity ${PASS.inSec}s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#eadfc6;font:500 clamp(17px,2.6vw,24px)/1.4 Georgia,serif`;
@@ -3089,7 +3113,7 @@ function chainWatch() {
   }
   if (st.border?.end?.done) {
     // The lamp run goes to black with a line of time passing, and the fire comes up under it (Ladi, 5 Dec: the cut was too abrupt). The walk afterwards goes straight on.
-    if (!chainDone) (chainDone = true), st.border.walk ? window.setTimeout(() => chainAt >= 0 && chainOn(), 300) : passOver(PASS_.border, () => chainAt >= 0 && chainOn());
+    if (!chainDone) (chainDone = true), st.border.walk ? window.setTimeout(() => chainAt >= 0 && chainOn(), 300) : window.setTimeout(() => passOver(PASS_.border, () => chainAt >= 0 && chainOn()), PASS_.roadHold * 1000);
     return;
   }
   if (st.border) return;

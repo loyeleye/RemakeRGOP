@@ -49,7 +49,8 @@ export const DAY = {
    * The first three are Ladi's own words. It starts `after` ticks in.
    */
   opening: {
-    after: 2,
+    // Long enough that, coming up out of the black after night 1, the first line starts as the picture does.
+    after: 9,
     lines: [
       T("gate", "We need to get a move on before she hunts us down. You remember what she did to the other group that disobeyed her..."),
       T("rook", "Who's she?"),
@@ -128,6 +129,14 @@ export const DAY = {
   /** Outrider waits here, just inside the gate, until the light has dropped. */
   post: [1, 3] as const,
   /**
+   * The dawn the day opens on (the story thread's, 7 Dec; Ladi the same day: "add all of those recommendations"): the grey light
+   * comes up over `sec` seconds; the one ring lamp still burning (the nearest to his place) goes out at `lampOut`; and the
+   * nightshades at the light's edge (the `shades` nearest him) thin away from `thinAfter`, over `thinSec`. The cook has said
+   * they stand there till morning, so here they are seen to go with the dark: which is why their going at night, in the yard,
+   * reads as wrong. The numbers are the build's, set so that it is seen as the black lifts after night 1.
+   */
+  dawn: { sec: 14, lampOut: 7.5, shades: 7, thinAfter: 6, thinSec: 4.5, /** The eye stands back for it, so the light's edge past the walls is in view, and comes in to him after: its middle from the board's, and the ground across and down (tiles). */ eye: { x: 0, y: 0, w: 36, h: 29 } },
+  /**
    * The afternoon going by (Ladi, 7 Dec: the change to dusk was "too abrupt", "a tint change with the same people standing in the
    * same location"; and, the same day: "Do time passing without having the people speed up", with something behind them that can,
    * "parallax like clouds"). When he comes to the gate he stands for `sec` seconds: the eye draws back over the camp, the cloud's
@@ -140,6 +149,8 @@ export const DAY = {
     ends: { cook: [-5, -2], gate: [2, 4], lantern: [-5, -3], lamp: [-6, 0], outrider: [1, 3] } as Record<string, [number, number]>,
     /** The cloud's shadows on the ground: how dark at most, how fast they cross at first (tiles a second) and at the end, and how long they take to go once the dusk has started (s). */
     cloud: { dark: 0.55, fast: 30, slow: 1.2, goSec: 5 },
+    /** The grey light goes down in uneven steps as the cloud thickens (the gameplay thread): how far down it is at each step's end, the steps of equal length. */
+    steps: [0.1, 0.3, 0.42, 0.7, 0.84, 1],
   },
   /** The dusk: the sun goes down over this many seconds (long shadows at the half, then dusk); from there the night deepens as the lamps are lit, no faster than `deepen` of the way a second. */
   dusk: { sec: 7, deepen: 0.08 },

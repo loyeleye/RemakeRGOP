@@ -14,6 +14,12 @@ export const PART2_BEDS = {
   fade: 1.2,
   /** The camp and the border road: open night air, a low wind through ruins. `wind`: its level; `low`, `high`: the band it moves in (Hz); `gust`: how far it swells; `sec`: about how long a swell takes. */
   road: { wind: 0.5, low: 180, high: 420, gust: 0.45, sec: 9 },
+  /**
+   * The afternoon going by at the camp (DAY.lapse; the gameplay thread's recipe, 7 Dec, unheard): air rushing while the cloud's
+   * shadows race. Its level, the band it slides up into and back (Hz), how far it gusts and about how long a gust takes (s), and
+   * how far the bed under it is turned down meanwhile. It eases in over the first 30% and out over the last 30%.
+   */
+  rush: { gain: 0.5, low: 420, high: 900, gust: 0.8, sec: 0.5, duck: 0.5 },
   /** Runs 5 and 6: dusk wind over open ground, and a slow trickle of water. */
   dusk: { wind: 0.4, low: 260, high: 700, gust: 0.5, sec: 7, water: 0.1, waterHz: 3200 },
   /** Runs 7 to 9: a muffled city at night, with no wind. `room`: the low air between walls; `voices`: far voices behind shutters; `knock`: a shutter knocking, now and then, between `every[0]` and `every[1]` seconds apart (never evenly). */
@@ -244,4 +250,34 @@ export function p2RoadWarn(last: boolean) {
   osc.start(t);
   osc.stop(t + D.sec + 0.05);
   setTimeout(() => out.disconnect(), (D.sec + 0.5) * 1000);
+}
+
+/** The afternoon going by (PART2_BEDS.rush): one rush of air `sec` seconds long, the bed turned down under it. */
+export function p2Rush(sec: number) {
+  const o = audioOut();
+  if (!o) return;
+  const c = o.c as AudioContext, R = PART2_BEDS.rush, t = c.currentTime + 0.02, a = sec * 0.3;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), out = c.createGain();
+  s.buffer = noiseBuf(c);
+  s.loop = true;
+  f.type = "bandpass";
+  f.Q.value = 0.7;
+  f.frequency.setValueAtTime(R.low, t);
+  f.frequency.linearRampToValueAtTime(R.high, t + a);
+  f.frequency.setValueAtTime(R.high, t + sec - a);
+  f.frequency.linearRampToValueAtTime(R.low, t + sec);
+  g.gain.value = 1 - R.gust / 2;
+  out.gain.setValueAtTime(0, t);
+  out.gain.linearRampToValueAtTime(R.gain * PART2_BEDS.gain, t + a);
+  out.gain.setValueAtTime(R.gain * PART2_BEDS.gain, t + sec - a);
+  out.gain.linearRampToValueAtTime(0, t + sec + 0.4);
+  s.connect(f).connect(g).connect(out).connect(o.o as AudioNode);
+  const os = swell(c, g.gain, 1, R.gust, R.sec);
+  s.start(t, Math.random() * 5);
+  s.stop(t + sec + 0.6);
+  os.forEach((x) => x.stop(t + sec + 0.6));
+  setTimeout(() => out.disconnect(), (sec + 1) * 1000);
+  // The bed under it: down, and back as the rush goes (the next p2Bed call sets its level again).
+  if (live && live.out.context === c) live.out.gain.setTargetAtTime(PART2_BEDS.gain * R.duck * Math.max(0, lastLevel), t, 0.25);
+  setTimeout(() => (lastLevel = -1), Math.max(0, sec - a) * 1000);
 }

@@ -32,6 +32,9 @@ export class DayRoom {
   private called = false;
   /** The tick the light began to drop, or -1 while it is day. */
   private duskAt = -1;
+  /** The dawn (DAY.dawn): still on, the lamp left burning (-1 once it is out). */
+  private dawn = false;
+  private dawnLamp = -1;
   /** The afternoon going by (DAY.lapse): the tick it began. */
   private lapseAt = -1;
   /** The lamps lit so far, in the order they were lit; the tick of the last one; the newest. */
@@ -118,6 +121,12 @@ export class DayRoom {
     };
     put(ROOK_ID, DAY.rook);
     for (const p of DAY.people) put(ID[p.key]!, p.from ?? p.at);
+    // The dawn: one ring lamp still burning and the last nightshades at the light's edge, the nearest to his place.
+    const far = (at: readonly number[]) => Math.hypot(at[0]! - DAY.rook[0], at[1]! - DAY.rook[1]);
+    this.dawn = true;
+    this.dawnLamp = DAY_LAMPS.reduce((a, i) => (far(CAMP_LIGHTS[i]!.at) < far(CAMP_LIGHTS[a]!.at) ? i : a), DAY_LAMPS[0]!);
+    this.lit = [this.dawnLamp];
+    this.shades = CAMP.shades.map((s, i) => ({ i, d: far(s) })).sort((a, b) => a.d - b.d).slice(0, DAY.dawn.shades).map((s) => s.i);
     // The morning's talk at the pot, before anything can be tapped.
     this.opening = true;
     this.enqueue(DAY.opening.lines, DAY.opening.after);
@@ -132,13 +141,18 @@ export class DayRoom {
     g.step();
     const rook = this.player(ROOK_ID).pos, c = g.board.center, G = DAY.gate;
     const toGate = Math.hypot(c.x + G.x - rook.x, c.y + G.y - rook.y);
+    if (this.dawn) {
+      const D = DAY.dawn, s = this.secs(g.tick);
+      if (this.dawnLamp >= 0 && s >= D.lampOut) (this.lit = this.lit.filter((i) => i !== this.dawnLamp)), (this.dawnLamp = -1);
+      if (s >= D.sec) (this.dawn = false), (this.shades = []);
+    }
     this.talk();
     if (this.duskAt < 0) {
       if (this.goalAt < 0 && this.secs(g.tick) >= DAY.goal.seconds) this.goalAt = g.tick;
       // Near the gate: Outrider leaves the cart and goes to wait by it.
       if (!this.called && toGate <= G.near) (this.called = true), this.walk(ID.outrider!, this.tile(DAY.post));
       if (this.lapseAt >= 0) this.lapse();
-      else if (toGate <= G.reach) this.startLapse();
+      else if (toGate <= G.reach && !this.dawn) this.startLapse();
     } else this.dusk();
     this.broadcast();
   }
@@ -473,7 +487,7 @@ export class DayRoom {
         looks: this.looks(),
         hear: { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: hush },
         acts,
-        day: { ...(this.lapseAt >= 0 ? { lapse: this.lapseAt } : {}), ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
+        day: { ...(this.dawn ? { dawn: this.secs(g.tick) >= DAY.dawn.thinAfter ? { go: true as const } : {} } : {}), ...(this.lapseAt >= 0 ? { lapse: this.lapseAt } : {}), ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
       },
     };
   }
@@ -495,7 +509,7 @@ export class DayRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, goalAt: this.goalAt, called: this.called, duskAt: this.duskAt, lapseAt: this.lapseAt, lit: this.lit, askAt: this.askAt, boyUp: this.boyUp, done: this.done, ids: ID, opening: this.opening, fix: this.fix };
+    return { game: this.game, goalAt: this.goalAt, called: this.called, dawn: this.dawn, duskAt: this.duskAt, lapseAt: this.lapseAt, lit: this.lit, askAt: this.askAt, boyUp: this.boyUp, done: this.done, ids: ID, opening: this.opening, fix: this.fix };
   }
 }
 

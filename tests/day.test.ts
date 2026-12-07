@@ -66,6 +66,33 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(room.state.duskAt).toBe(-1);
   });
 
+  it("the dawn: it opens with one ring lamp still burning and the last nightshades at the light's edge; the lamp goes out, they thin away, and then nothing is lit and none stand there", () => {
+    const d = day({ stay: true });
+    const v0 = d.room.storyView().camp!;
+    expect(d.room.state.dawn).toBe(true);
+    expect(v0.day!.dawn).toEqual({});
+    expect(v0.day!.lit.length).toBe(1);
+    expect(DAY_LAMPS).toContain(v0.day!.lit[0]);
+    expect(v0.shades.length).toBe(DAY.dawn.shades);
+    let out = -1, go = -1, n = 0;
+    while (d.room.state.dawn && n++ < 200) {
+      d.tick();
+      const v = d.room.storyView().camp!;
+      if (out < 0 && !v.day!.lit.length) out = d.secs(d.g.tick);
+      if (go < 0 && v.day!.dawn?.go) go = d.secs(d.g.tick);
+      // The dusk cannot begin under it, and they stay until it is over.
+      if (d.room.state.dawn) expect(v.shades.length).toBe(DAY.dawn.shades);
+    }
+    expect(out).toBeGreaterThanOrEqual(DAY.dawn.lampOut);
+    expect(go).toBeGreaterThanOrEqual(DAY.dawn.thinAfter);
+    // They have faded before they are taken away.
+    expect(DAY.dawn.thinAfter + DAY.dawn.thinSec).toBeLessThan(DAY.dawn.sec);
+    const v = d.room.storyView().camp!;
+    expect(v.day!.dawn).toBeUndefined();
+    expect(v.day!.lit).toEqual([]);
+    expect(v.shades).toEqual([]);
+  });
+
   it("at the gate the afternoon goes by: he is held for DAY.lapse.sec with nobody sped up or moved, then the dusk starts and the crew walk to their evening places", () => {
     const { room, tick, tap, at, ids, secs } = day();
     const own = room.beatMs;
@@ -219,7 +246,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     for (const p of DAY.people) expect([p.key, d.at(d.ids[p.key]!)]).toEqual([p.key, { x: (p.from ?? p.at)[0], y: (p.from ?? p.at)[1] }]);
     const open = (p: readonly [number, number]) => d.g.board.passable(pt(d.c.x + p[0], d.c.y + p[1]), Mover.Walker);
     for (const p of DAY.people) if (p.from) expect([p.key, open(p.from)]).toEqual([p.key, true]);
-    d.tick(4);
+    d.tick(DAY.opening.after + 2);
     expect(d.lines[0]).toMatchObject({ who: "The gate one", text: DAY.opening.lines[0]!.text });
     // A tap does nothing while it is said.
     const r = d.at(1);

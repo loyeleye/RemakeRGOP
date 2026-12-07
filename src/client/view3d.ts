@@ -55,7 +55,7 @@ import { drawOptHud } from "./opt-hud.js";
 import { SHIP_LOOK, ShipFx } from "./ship-dress.js";
 import { SHIP, SHIP_DECK } from "../engine/shiphome.js";
 import { RESCUE } from "../engine/rescue.js";
-import { ambientParticles, CAMP_DAY, campDusk, LIGHTS, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
+import { ambientParticles, CAMP_DAY, campDusk, LIGHTS, mixLook, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
 import { DAY, DAY_LAMPS } from "../engine/day.js";
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
@@ -4046,6 +4046,7 @@ export class World {
     m.material.alphaMap!.offset.x -= (speed * dt * REPEAT) / SIZE;
     m.material.alphaMap!.offset.y += (speed * dt * REPEAT * 0.18) / SIZE;
   }
+  private dawnT0 = -1;
   private dayT0 = -1;
   private dayK = -1;
   private dayDeep = 0;
@@ -4054,18 +4055,37 @@ export class World {
     const night = themeFor(shrine), key = `day~${shrine}`, fresh = this.lightKey !== key;
     if (fresh) {
       this.lightKey = key;
-      this.dayT0 = this.dayK = -1;
+      this.dayT0 = this.dayK = this.dawnT0 = -1;
       // The whole theme once, by day, so the far islands and clouds are built in the day's colours.
       this.applyTheme({ ...night, ...CAMP_DAY.day });
       this.windowsOn = false;
     }
     const dt = Math.min(0.1, Math.max(0, time - this.dayLast));
     this.dayLast = time;
+    // The dawn (DAY.dawn): up from the dusk's grey to the day's, flat, with no warm colour and no sun.
+    if (day.dawn) {
+      if (this.dawnT0 < 0) this.dawnT0 = time;
+      // From the camp's night through the dusk's grey to the day's, never by way of the low warm sun.
+      const u = Math.min(1, (time - this.dawnT0) / DAY.dawn.sec), sm = (t: number) => t * t * (3 - 2 * t), half = 0.7;
+      this.cloudShade(0, 0, 0);
+      if (Math.abs(u - this.dayK) >= 0.004 || u === 1) {
+        this.dayK = u;
+        this.applyLight(u < half ? mixLook(campDusk(1, night), CAMP_DAY.dusk, sm(u / half)) : mixLook(CAMP_DAY.dusk, CAMP_DAY.day, sm((u - half) / (1 - half))), true);
+      }
+      return;
+    }
+    if (this.dawnT0 >= 0) (this.dawnT0 = -1), (this.dayK = -1);
     // The afternoon going by (DAY.lapse): the sun goes down across it, and the dusk starts with it down.
     if (day.dusk === undefined && day.lapse === undefined) this.dayT0 = -1;
     else if (this.dayT0 < 0) this.dayT0 = time;
     const D = DAY.dusk, at = CAMP_DAY.duskAt;
-    const down = this.dayT0 < 0 ? 0 : Math.min(1, (time - this.dayT0) / Math.max(0.1, day.lapse !== undefined ? DAY.lapse.sec : D.sec));
+    const lin = this.dayT0 < 0 ? 0 : Math.min(1, (time - this.dayT0) / Math.max(0.1, day.lapse !== undefined ? DAY.lapse.sec : D.sec));
+    // Under the racing cloud the light goes down in uneven steps: each holds, then drops as the next patch comes over.
+    let down = lin;
+    if (day.lapse !== undefined && lin < 1) {
+      const S = DAY.lapse.steps, n = S.length, i = Math.min(n - 1, Math.floor(lin * n)), u = Math.max(0, Math.min(1, (lin * n - i - 0.45) / 0.55));
+      down = (S[i - 1] ?? 0) + (S[i]! - (S[i - 1] ?? 0)) * u * u * (3 - 2 * u);
+    }
     // Deeper with each lamp lit, eased so it is never seen to step.
     const want = down < 1 ? 0 : day.lit.length / Math.max(1, DAY_LAMPS.length);
     this.dayDeep = fresh || this.dayT0 < 0 ? 0 : this.dayDeep + Math.sign(want - this.dayDeep) * Math.min(Math.abs(want - this.dayDeep), dt * D.deepen);
@@ -4123,7 +4143,7 @@ export class World {
     const b = st.shrine.board, half = { w: b.width / 2, h: b.height / 2 };
     const by = st.camp?.day ? this.players.get(st.camp.day.by)?.root.position : undefined;
     this.stepCampGate(!!c.gateWide);
-    this.campFx.step({ ...(r ? { turn: RUN2.shades.turn } : {}), ...(r?.shadesGo !== undefined && st.snap.tick >= r.shadesGo ? { leave: RUN2.shades.fadeSec } : {}), c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h }, ...(st.camp?.day ? { day: st.camp.day, ...(by ? { by } : {}) } : {}) });
+    this.campFx.step({ ...(r ? { turn: RUN2.shades.turn } : {}), ...(r?.shadesGo !== undefined && st.snap.tick >= r.shadesGo ? { leave: RUN2.shades.fadeSec } : {}), c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h }, ...(st.camp?.day ? { day: st.camp.day, ...(by ? { by } : {}) } : {}), ...(st.camp?.day?.dawn?.go ? { leave: DAY.dawn.thinSec } : {}) });
     if (r && this.run2Yard) {
       if (!this.run2Fx) {
         this.run2Fx = new Run2Fx(glowSprite, this.run2Yard);

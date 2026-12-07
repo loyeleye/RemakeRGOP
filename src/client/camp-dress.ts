@@ -235,6 +235,12 @@ export class CampFx {
   step(o: { /** Run 2: how far a nightshade may be turned from the eye (RUN2.shades.turn). */ turn?: number; /** The nightshades draw back from the light and are gone, over this many seconds (run 2). */ leave?: number; c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number }; day?: NonNullable<Camp["day"]>; by?: THREE.Vector3 }) {
     const L = CAMP_LOOK, dt = Math.min(0.1, Math.max(0, o.time - this.last)), first = this.last === 0;
     this.last = o.time;
+    // Fewer than stand here (the day's dawn is over and they have gone): cleared, so the dusk's come one by one to their own spots.
+    if (o.c.shades.length < this.shades.length) {
+      for (const sh of this.shades) sh.root.removeFromParent();
+      this.shades = [];
+      this.shadeK = 1;
+    }
     if (o.c.shades.length > this.shades.length) this.placeShades(o.c, o.half, o.turn);
     // The cooking fire flickers; the lamps hold steady with a faint breath.
     for (const [i, l] of this.lamps.entries()) {
