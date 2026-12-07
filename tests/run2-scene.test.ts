@@ -453,7 +453,7 @@ describe("Run 2, the shapes and the boy (Ladi, 7 Dec)", () => {
     for (let n = 0; n < 200 && shown < 0; n++) {
       f.room.onTick();
       const tick = f.room.state.game.tick;
-      if (said < 0 && f.lines.some((l) => l.text === Y.lines.lure[2]!.text)) said = tick;
+      if (said < 0 && f.lines.some((l) => l.text === Y.lines.lure[3]!.text)) said = tick;
       if (go < 0 && f.room.run2View().shadesGo !== undefined) go = f.room.run2View().shadesGo!;
       if (f.room.state.yard?.state.it) shown = tick;
       if (shown < 0) (expect(boyF()).toHaveLength(1), expect(rel(boyF()[0]!)).toEqual(boyAt));

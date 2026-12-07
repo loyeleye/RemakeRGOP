@@ -13,14 +13,22 @@ import { oyCoast, oyOutline } from "./offspring.js";
 
 export { oyCoast as campCoast, oyOutline as campOutline };
 
-/** A line as the story sheet has it: who says it (Rook's are thoughts), its words, and whether Ladi has approved them. */
+/**
+ * A line as the story sheet has it: who says it, its words, and whether Ladi has agreed them. A line of Rook's is a thought (a silent
+ * bubble) unless it is `said`: then he says it aloud, as the crew do (the story thread's set of 7 Dec, story/part2-crew-final-set.md,
+ * sent to be voiced and built on Ladi's go: "let's send these lines in to be voiced and built"). `toss`: the lantern man throws the
+ * lantern back as this line ends, and the next line waits for the catch.
+ */
 export interface CampLine {
   who: string;
   text: string;
   final?: true;
+  said?: true;
+  toss?: true;
 }
 const F = (who: string, text: string): CampLine => ({ who, text, final: true });
-const D = (who: string, text: string): CampLine => ({ who, text });
+/** Rook, aloud. */
+const R = (text: string): CampLine => ({ who: "Rook", text, final: true, said: true });
 
 /** The people, by the tags shown over them. Nobody says Rook's name; the crew go by what they do and the boy is "The boy". */
 /**
@@ -90,7 +98,7 @@ export const CAMP = {
    * The lantern man throws Lumi's lantern back, on the map (Ladi, 7 Dec, to the story thread: "Just show the toss on the map"; no strip
    * for it). He has it in his hand from the walk in; when his first talk has been read it flies from his figure to Rook's over `sec`,
    * `up` tiles high at the top (Ladi: "a high arcing throw since Rook and the lantern man are very close to each other on the map"), and from then on hangs on Rook's hip. The lines round it are still the old ones: the story thread's
-   * new ones ("Here." and after) come later as a set. `on` 0: no lantern is drawn in the camp, as before.
+   * new ones are in now (the set of 7 Dec): it leaves his hand as his "Here." line ends. `on` 0: no lantern is drawn in the camp, as before.
    */
   toss: { on: 1, sec: 2.3, up: 3.4,
     /** The cast thread's clips (7 Dec): his "throw" lets go of it this long in (s); Rook's "catch" starts so that it lands in his left hand `land` into the clip, and his hand is at his hip at `hip`. */
@@ -135,28 +143,49 @@ export const CAMP = {
    */
   taps: [
     { id: "fire", at: [-4, -2], stand: [-2, 0], first: [F("Rook", "Five of them, and the boy makes six.")] },
-    { id: "bar", at: [-3.2, 3.4], stand: [-3, 2], first: [D("Rook", "They bar this every night, and tonight it stands open for me.")] },
-    // Ladi's FINAL "Not without the kid." no longer fits the new yard (story/part2-lines-for-build.md, 29 Nov update); the story thread's DRAFT placeholder until Ladi rules.
-    { id: "gateway", at: [0, 5], stand: [1, 5], first: [D("Rook", "Past those lamps I would not last the night.")] },
+    { id: "bar", at: [-3.2, 3.4], stand: [-3, 2], first: [F("Rook", "A bar that thick is for keeping something out.")] },
+    { id: "gateway", at: [0, 5], stand: [1, 5], first: [F("Rook", "Past those lamps I would not last the night.")] },
   ] as { id: string; at: [number, number]; stand: [number, number]; first: CampLine[]; again?: CampLine[] }[],
   /**
-   * What the people say when tapped: the first tap, then later taps in turn. Where the story sheet ties one
-   * of Rook's approved thoughts to them (the cook's bowl, the lantern weighed in a hand), it follows their
-   * line on the first tap.
+   * As they come in at the gate (the set's V1 and V2): Outrider waves him in and Rook thanks him, before he has the controls.
+   */
+  welcome: [
+    F(CREW.outrider, "Come in, friend, come on in. It isn't much of a camp, I'll tell you that now, but the fire's real and the cook's better than we deserve. Go and get a bowl from her."),
+    R("Thank you. I wouldn't have made it till morning."),
+  ] as CampLine[],
+  /**
+   * What the people say when tapped: the first tap, then later taps (the set of 7 Dec, section 1; every line agreed by Ladi, so none
+   * carries the draft mark). While a talk of more than one line is being read he stays for it.
    */
   says: {
-    outrider: { first: [D(CREW.outrider, "Eat. Nobody down here eats alone twice.")] },
-    cook: { first: [D(CREW.cook, "Seconds? You fell a long way for stew."), F("Rook", "I'll eat, and I'll watch their hands while I do.")], again: [D(CREW.cook, "Seconds? You fell a long way for stew.")] },
-    lantern: { first: [D(CREW.lantern, "Nice work, this. Sky-made."), F("Rook", "He weighed that like a man who means to sell it.")], again: [D(CREW.lantern, "Easy. I'm only looking.")] },
-    gate: { first: [D(CREW.gate, "Gate's open if you fancy it. They don't come past the lamps. Mostly.")] },
-    // A second tap: her squeezebox, a few unresolved chords, once (client/part2-sfx.ts; the story thread's draft, Ladi's yes on
-    // the gameplay thread's card, 30 Nov 1:10 PM). She stops when she sees him looking. Not the crew's tune.
-    lamp: { first: [F(CREW.lamp, "Never met a sky man before. Is it true you lot eat every day?")] },
-    // The boy has no line; on a later tap one of the crew speaks for him.
-    boy: { first: [D("Rook", "He's not theirs.")], again: [D("crew", "Don't mind our lad. He doesn't talk much.")] },
+    outrider: { first: [F(CREW.outrider, "Go on and eat, friend. We can talk when you've got something in you.")] },
+    cook: { first: [F(CREW.cook, "Eat that while it's hot."), R("I'll work for it."), F("Rook", "I'll eat, and I'll watch their hands while I do.")], again: [F(CREW.cook, "There's more when that's gone. I don't send anybody to bed hungry.")] },
+    // Talking to him is optional (Ladi, 7 Dec: "Keep, should still be optional"). He throws the lantern back on "Here."; Rook's line is right on the catch.
+    lantern: {
+      first: [
+        F(CREW.lantern, "This is good work. The cage is all one piece, I can't find a join in it anywhere. Who makes these?"),
+        F("Rook", "He weighed that like a man who means to sell it."),
+        R("They're made that way at home. I'd like it back."),
+        F(CREW.outrider, "Now, that's his. Give it back to the man."),
+        { ...F(CREW.lantern, "I'm giving it back. I only wanted a look at how it's put together. Here."), toss: true },
+        R("Please don't throw it."),
+        F(CREW.lantern, "It's brass, what harm?"),
+      ],
+      again: [F(CREW.lantern, "If it ever needs mending, bring it to me. I'd like to see inside it.")],
+    },
+    gate: { first: [R("Do those shapes ever come inside the lamps?"), F(CREW.gate, "Not so far. If they ever do, I'm not standing here to argue with them. I've told him that.")], again: [F(CREW.gate, "I bar this when the last one's in. After that I don't open it, not for you and not for anybody.")] },
+    // A second tap: her squeezebox, a few unresolved chords, once (client/part2-sfx.ts; Ladi's yes on the gameplay thread's card, 30 Nov 1:10 PM).
+    // After that she has nothing more tonight. Rook's "..." is a bubble with no voice (Ladi, 7 Dec).
+    lamp: { first: [F(CREW.lamp, "Never met a sky man before. Is it true you lot eat every day?"), R("Every day, and twice when the work's heavy."), F(CREW.lamp, "Twice. And you fell out of a place like that? I'd have held on."), R("...")], again: [] },
+    // The boy has no line: he turns to Rook and away again (CAMP.boyTurn); on a later tap the cook speaks from the fire.
+    boy: { first: [F("Rook", "He sits apart from all of them.")], again: [F(CREW.cook, "Let him alone. He'll talk when he's got something to say.")] },
   } as Record<string, { first: CampLine[]; again?: CampLine[] }>,
+  /** Tapped the first time, the boy's figure turns to face Rook for `to` seconds, then away from him for `away` (the build's numbers). */
+  boyTurn: { to: 2.5, away: 3 },
+  /** After a voiced line's take, this long before the next line (seconds; the build's, as the day's). */
+  breath: 0.4,
   /** At the nightshades: the cook's two lines once, then Rook's thought on a later tap. */
-  shadesSay: { first: [D(CREW.cook, "Those? Nightshades. Been stood there since we lit up, same as every night."), D(CREW.cook, "They want whoever's got no light in him. Come away from the edge, your stew's going cold.")], again: [D("Rook", "They stop where the light stops.")] },
+  shadesSay: { first: [F(CREW.cook, "Those are nightshades. They come when we light the lamps and they stand there till morning. You'll get used to them."), F(CREW.cook, "They want anybody that's got no light in him. You come away from that edge and finish your supper.")], again: [F("Rook", "They stop at the last lamp, and that lamp is trimmed wrong.")] },
   /** Seven nightshades where the light stops (the maps thread's spots): three down the road past the gate, two past the north wall, one each past the east and west walls. */
   shades: [[-1, 12.7], [2.5, 12.5], [-4.5, 12.2], [-4, -12.6], [4, -12.8], [15.6, -2], [-15.6, 1]] as [number, number][],
   /** The ones past the gate, which can be walked up to (the first three). The hush is heard from these only, so the gate is where it is loudest. */

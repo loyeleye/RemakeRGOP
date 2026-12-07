@@ -11,6 +11,7 @@
 // and the walk ends when he sits at his place apart (CAMP.end), in place of Outrider at the gate.
 
 import { voiced } from "../engine/voiced.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, CREW, seatTop, sitActs, type CampLine } from "../engine/camp.js";
 import { Game, TICK_MS, type Guild } from "../engine/game.js";
@@ -57,6 +58,12 @@ export class CampRoom {
   private squeezeAt = -1;
   /** The tick the lantern man throws the lantern back (CAMP.toss), or -1. */
   private tossAt = -1;
+  /** A talk of more than one line is being read until this tick: he stays for it. */
+  private talkUntil = -1;
+  /** The welcome at the gate is read at this tick (he has the controls no sooner), or -1 with none. */
+  private welcomeUntil = -1;
+  /** The tick the boy was first tapped (he turns to Rook, then away), or -1. */
+  private boyAt = -1;
   /** The tick of the last tap that doesn't add up (the music's duck). */
   private wrongAt = -1;
   /** Outrider's way to the gate, by the boy (so the boy backs off in front of the player): the tick he may go on, -1 while on his way. */
@@ -133,6 +140,9 @@ export class CampRoom {
     this.controlAt = 0;
     this.still = null;
     this.tossAt = -1;
+    this.talkUntil = -1;
+    this.welcomeUntil = -1;
+    this.boyAt = -1;
     this.satAt = -1;
     if (CAMP.walkIn.on) {
       // Up the road and in at the gate: each starts on the road, bound for their place (or the tile beside their seat).
@@ -148,10 +158,11 @@ export class CampRoom {
         if (!W.waitSec) this.player(id).prev = pt(c.x + from[0], c.y + from[1] + 1);
         this.entering.set(id, { to: seat ? this.besideOpen(seat, this.tile([0, CAMP.gateway.row])) : place, ...(seat ? { seat } : {}) });
       }
-    } else {
-      // Outrider's line by the fire, unprompted, a moment in (the gameplay thread: otherwise only heard if he is one of the first two taps).
-      this.later.push({ at: CAMP.outriderSays, f: () => this.say(CAMP.says.outrider!.first[0]!) });
+      // Outrider waves him in as they come up to the gate, and Rook thanks him: he has the controls as his thanks begin.
+      this.welcomeUntil = CAMP.outriderSays + this.gap(CAMP.welcome.slice(0, -1)) + 1;
     }
+    let at = CAMP.outriderSays;
+    for (const l of CAMP.welcome) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -199,11 +210,12 @@ export class CampRoom {
         continue;
       }
       if (p.pos.x === e.to.x && p.pos.y === e.to.y) {
+        // At his spot inside the gate he waits for the welcome to be said.
+        if (id === ROOK_ID && g.tick < this.welcomeUntil) continue;
         if (e.seat) p.pos = e.seat;
         this.entering.delete(id);
         g.command(id, { action: { kind: "idle" } });
         if (id === ROOK_ID) (this.controlAt = g.tick), (this.wasOut = false);
-        if (id === ID.outrider) this.later.push({ at: g.tick + CAMP.outriderSays, f: () => this.say(CAMP.says.outrider!.first[0]!) });
         const w = this.wanderers.get(id);
         if (w) w.next = g.tick + CAMP.wander.every[0];
       } else if (p.action.kind !== "walk") this.walk(id, e.to);
@@ -216,7 +228,7 @@ export class CampRoom {
     for (const [id, w] of this.wanderers) {
       if (this.entering.has(id)) continue;
       const p = this.player(id);
-      if (near(rook.pos, p.pos, 2) || this.going?.key === this.keyOf(id)) {
+      if (near(rook.pos, p.pos, 2) || this.going?.key === this.keyOf(id) || (id === ID.boy && this.boyAt >= 0 && (g.tick - this.boyAt) * this.beatMs < (CAMP.boyTurn.to + CAMP.boyTurn.away) * 1000)) {
         if (p.action.kind === "walk") g.command(id, { action: { kind: "idle" } });
         w.next = Math.max(w.next, g.tick + W.every[0]);
         continue;
@@ -333,6 +345,8 @@ export class CampRoom {
 
   private act(msg: Extract<ClientMsg, { t: "act" }>) {
     if (this.done || this.controlAt < 0 || this.satAt >= 0) return;
+    // Mid talk, he stays for it.
+    if (this.game.tick < this.talkUntil) return;
     // Walking off, or a tap on anything else, is a no.
     this.asking = false;
     const g = this.game;
@@ -456,6 +470,8 @@ export class CampRoom {
     if (t.key === "lamp" && n === 1 && this.squeezeAt < 0) return void ((this.squeezeAt = this.game.tick), this.broadcast());
     const says = CAMP.says[t.key];
     if (!says) return;
+    // The boy, the first time: he turns to face Rook, then away again.
+    if (t.key === "boy" && n === 0) this.boyAt = this.game.tick;
     // The lantern in his hand: after the lantern man's line the picture is held, and Rook's thought follows it.
     const S = CAMP.still;
     if (S.on && t.key === S.tap && n === 0 && says.first.length > 1) {
@@ -465,8 +481,6 @@ export class CampRoom {
       for (const l of rest) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
       return this.due();
     }
-    // The lantern man, the first time: when his talk has been read he throws the lantern back (CAMP.toss).
-    if (t.key === "lantern" && n === 0 && this.tossAt < 0) this.tossAt = this.game.tick + this.gap(says.first.filter((l) => l.who !== "Rook" || !this.thought.has(l.text)));
     this.sayAll(n === 0 || !says.again ? says.first : says.again);
   }
 
@@ -486,9 +500,10 @@ export class CampRoom {
 
   // ------------------------------------------------------------------ lines
 
-  /** Ticks a line stays up before the next one, read at the bubble's own pace (60 ms a letter, at least 2 s). */
+  /** Ticks a line stays up before the next one: read at the bubble's own pace (60 ms a letter, at least 2 s), or its take and a breath where that is longer. */
   private ticksFor(l: CampLine) {
-    return Math.ceil(Math.max(2000, l.text.length * 60) / this.beatMs) + 1;
+    const take = l.who === "Rook" && !l.said ? 0 : (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0);
+    return Math.ceil(Math.max(2000, l.text.length * 60, (take + CAMP.breath) * 1000) / this.beatMs) + 1;
   }
   private gap(ls: CampLine[]) {
     return ls.reduce((a, l) => a + this.ticksFor(l), 0);
@@ -497,13 +512,17 @@ export class CampRoom {
   /** Lines one after another: the first now, each next when the last has been read. */
   private sayAll(ls: CampLine[]) {
     // Each of Rook's thoughts plays once in the night (Ladi, 2 Dec): one he has had is left out, with no wait for it.
-    ls = ls.filter((l) => l.who !== "Rook" || !this.thought.has(l.text));
+    ls = ls.filter((l) => l.who !== "Rook" || l.said || !this.thought.has(l.text));
     this.later = [];
     let at = this.game.tick;
+    const T = CAMP.toss, ticks = (sec: number) => Math.max(1, Math.round((sec * 1000) / this.beatMs));
     for (const l of ls) {
       this.later.push({ at, f: () => this.say(l) });
       at += this.ticksFor(l);
+      // The lantern leaves his hand as this line ends ("Here."), and the next line is on the catch.
+      if (l.toss && T.on && this.tossAt < 0) (this.tossAt = Math.max(this.game.tick, at - ticks(T.release + 0.4))), (at = this.tossAt + ticks(T.sec));
     }
+    if (ls.length > 1) this.talkUntil = at;
     this.due();
   }
 
@@ -516,6 +535,8 @@ export class CampRoom {
 
   private say(l: CampLine) {
     const draft = l.final ? {} : { draft: true };
+    // Rook aloud: a bubble over him as the crew's are, heard where it has a take ("..." never has).
+    if (l.who === "Rook" && l.said) return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(voiced("Rook", l.text) ? {} : { quiet: true }), ...draft });
     if (l.who === "Rook") {
       if (this.thought.has(l.text)) return;
       this.thought.add(l.text);
@@ -603,6 +624,12 @@ export class CampRoom {
     if (this.entering.has(ID.outrider!)) return out;
     if (this.goalAt < 0 || CAMP.end.seat) out.push({ id: ID.outrider!, x: fire.x, y: fire.y });
     else out.push({ id: ID.outrider!, ...this.tile(CAMP.postLooks) });
+    // The boy, tapped: he turns to Rook, then away from him.
+    if (this.boyAt >= 0) {
+      const sec = ((this.game.tick - this.boyAt) * this.beatMs) / 1000, B = CAMP.boyTurn, boy = this.player(ID.boy!).pos, rook = this.player(ROOK_ID).pos;
+      if (sec < B.to) out.push({ id: ID.boy!, x: rook.x, y: rook.y });
+      else if (sec < B.to + B.away) out.push({ id: ID.boy!, x: 2 * boy.x - rook.x, y: 2 * boy.y - rook.y });
+    }
     // Sat at his place, he faces the fire.
     if (this.satAt >= 0) out.push({ id: ROOK_ID, ...this.tile(CAMP.end.looks) });
     return out;

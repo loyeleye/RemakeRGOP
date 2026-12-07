@@ -11,6 +11,7 @@ import { OFFSPRING } from "../engine/offspring.js";
 import type { PanelsId } from "../engine/panels.js";
 import type { StoryLine } from "../engine/protocol.js";
 import { RUN2 } from "../engine/run2.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { run3Starts, type Run2SceneView, type YardBeat, type YardLine } from "../engine/run2-scene.js";
 
 const ROOK_ID = 1;
@@ -171,6 +172,12 @@ export class Walker {
  * a tick before the game steps, puts up `panel` when one is set, and is done when `done` is. All of it in the yard's own
  * frame (tiles from the brazier) until `view()`, which gives board tiles.
  */
+/** Ticks one of the ending's lines is up before the next: read at the bubble's pace (60 ms a letter, at least 2 s), or its take and a breath where that is longer. */
+export function yardLineTicks(l: YardLine, beatMs: number) {
+  const take = l.thought ? 0 : (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0);
+  return Math.ceil(Math.max(2000, l.text.length * 60, (take + 0.4) * 1000) / beatMs) + 1;
+}
+
 export class YardEnding {
   beat: YardBeat = "over";
   /** Scene ticks so far (the stills' pauses are not counted), and the one this beat began on. */
@@ -202,6 +209,7 @@ export class YardEnding {
   /** Lines still to say, one at a time (RUN2.end.yard.lines); ticks the one up has left; and those to say now (the room takes them). */
   private talk: YardLine[] = [];
   private talkLeft = 0;
+  private goneWaited = false;
   said: YardLine[] = [];
   /** Stills to put up one after another, after `panel`. */
   private panelQ: PanelsId[] = [];
@@ -271,10 +279,16 @@ export class YardEnding {
     if (!this.panel && this.panelQ.length) return void ((this.panel = this.panelQ.shift()!), this.people());
     // A line is being read: the scene holds (people already walking keep walking), then the next line, then on.
     if (this.talkLeft > 0 && --this.talkLeft > 0) return void this.people();
+    // A line that waits for the shapes past the walls to go: they leave once the line before it has been read, and it follows them.
+    if (this.talk[0]?.gone && !this.goneWaited) {
+      this.goneWaited = true;
+      this.talkLeft = this.T(RUN2.shades.leaveSec + RUN2.shades.fadeSec + 0.5);
+      return void this.people();
+    }
     const line = this.talk.shift();
     if (line) {
       this.said.push(line);
-      this.talkLeft = Math.ceil(Math.max(2000, line.text.length * 60) / this.beatMs) + 1;
+      this.talkLeft = yardLineTicks(line, this.beatMs);
       return void this.people();
     }
     const Y = RUN2.end.yard, g = this.game, vt = g.tick + 1, since = this.k - this.at, R3 = run3Starts();

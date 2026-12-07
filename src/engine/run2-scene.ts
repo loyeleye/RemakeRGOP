@@ -171,12 +171,16 @@ export const RUN2_YARD = {
    */
   talk: 1,
   lines: {
-    /** Before it shows: the fire was the lure. */
+    /**
+     * Before it shows: the fire was the lure (the story thread's set of 7 Dec, V77 to V80 and T13, agreed by Ladi, so ruled). The shapes
+     * past the walls go after Outrider's last line; then Rook's thought (Ladi's words), which waits for a tap, right before it comes over the wall.
+     */
     lure: [
-      { who: "Outrider", text: "Who lights a fire that size to keep warm, friend? You light it to bring one of them down." },
-      { who: "Rook", text: "One of what?" },
-      { who: "Outrider", text: "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our hooks in its back while it feeds." },
-      { who: "Rook", text: "Wait, I lit that fire for them.", thought: true },
+      { who: "Rook", text: "Now where's this iron of yours?", ruled: true },
+      { who: "Outrider", text: "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of them down, and that's what we wanted it for.", ruled: true },
+      { who: "Rook", text: "One of what?", ruled: true },
+      { who: "Outrider", text: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get our hooks in its back while it's eating.", ruled: true },
+      { who: "Rook", text: "The shadows have all disappeared...", thought: true, ruled: true, gone: true },
     ],
     /** After yard 15, as it lands. */
     seen: [
@@ -232,6 +236,8 @@ export interface YardLine {
   thought?: true;
   /** Ruled by Ladi: shown without the draft mark. */
   ruled?: true;
+  /** Said only once the shapes past the walls have gone (RUN2.shades). */
+  gone?: true;
 }
 
 export type YardBeat = "cheer" | "over" | "feed" | "strike" | "dark" | "lantern" | "chase" | "solenne" | "hold" | "done";

@@ -601,7 +601,6 @@ export const VOICE_SECONDS: Record<string, number> = {
   "The gate one|It's her. She's found us, she's, go, go!": 3.62,
   "The lamp hand|It's her. It's her, she's come, she's...": 3.92,
   "Rook|One of what?": 1.35,
-  "Rook|Wait, I lit that fire for them.": 2.38,
   "The lamp hand|That's an offspring, that is. They said big, they never said, look at the size of it.": 6.31,
   "Rook|Get the kid away from it!": 1.08,
   "Rook|It has not seen me yet.": 1.16,

@@ -225,7 +225,8 @@ export function wideSlot(who: string, text: string): string | null {
   // The offspring's arrival (run 2's ending on its board): the cutscene thread's seven strips, at the lines the story thread gave them
   // (docs/lanternfall/part2-offspring-arrival.md, 2 Dec). D, the calm eye, has no line of its own and rides Outrider's "Harder, then".
   const Y = RUN2.end.yard.lines, is = (l: { who: string; text: string } | undefined) => !!l && l.who === who && l.text === text;
-  if (Y.lure.slice(0, 3).some(is)) return "p2-arrival-a-v1";
+  // Strip A rides Outrider's two lines and Rook's question between them; Rook's first line and his last thought are on the clear map.
+  if (Y.lure.slice(1, 4).some(is)) return "p2-arrival-a-v1";
   if (Y.seen.slice(0, 2).some(is)) return "p2-arrival-b-v1";
   if (is(Y.fail[1])) return "p2-arrival-c-v1";
   if (is(Y.fail[2])) return "p2-arrival-d-v1";
@@ -234,8 +235,8 @@ export function wideSlot(who: string, text: string): string | null {
   if (is(Y.grab[0])) return "p2-arrival-f-v1";
   if (is(Y.grab[1])) return "p2-arrival-g-v1";
   if (is(RUN2.end.yard.gate.whisper)) return "p2-arrival-h-v1";
-  // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his line and Rook's thought (Ladi, 2 Dec).
-  if (CAMP.says.lantern!.first.some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
+  // The camp walk: Lumi's lantern in the lantern man's hand (C6, cropped to the strip), over his first line and Rook's thought (Ladi, 2 Dec); it is down before the lantern is thrown back, which is seen on the map.
+  if (CAMP.says.lantern!.first.slice(0, 2).some((l) => (l.who === "Rook" ? who === "Rook" : who === CREW.lantern) && l.text === text)) return "part2-c6-v1";
   if (NIGHT2.she.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-she-v2";
   if (NIGHT2.ask.lines.some((l) => l.who === who && l.text === text)) return "p2-wide-ask-v1";
   return null;

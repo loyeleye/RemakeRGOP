@@ -36,7 +36,7 @@ export const PART2: Piece[] = [
   { id: "1-2b", name: "The camp walk", kind: "walk", camp: true },
   // The first night at the fire (the shot list's 1 to 6, story/part2-yard-shot-list.md): camp C1, C2 (v2), C6, yard 4 and 5, camp C3, all locked by Ladi. The lines are draft, so none is shown.
   // After the camp walk now, with yard 5 alone (he looks up at the black and asks; the lift lines over it). The summary is the story thread's DRAFT (1 Dec).
-  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "At his place apart, Rook looks up at the black where the sky should be, and asks. Outrider answers.", ruled: "Part ruled: the boy in plain sight is Ladi's. The pictures are unlocked for a second review (Ladi, 30 Nov); the lines and this summary are draft." } },
+  { id: "1-2a", name: "The first night at the fire", kind: "card", scene: "held", card: { heading: "The first night at the fire", summary: "At his place apart, Rook looks up at the black where the sky should be, and asks if there is a way back up. The lamp hand names the lift; the cook says it is the order's and not for them, and asks who he has up there.", ruled: "The lines are the story thread's set, agreed by Ladi (7 Dec). The picture is unlocked for a second review (Ladi, 30 Nov); this summary is the build's." } },
   // Ladi's order (1 Dec, 4:29 PM, on the story thread's card: "Lamp run, then night 2, then run 2"): after night 1 a day passes into dusk
   // at the camp and Outrider gives the first ask at the gate (server/day.ts; the story thread's draft, lines marked); then the lamp run
   // with the boy down the border road (server/border.ts; the gameplay thread's design, lines draft); then back to camp for night 2.
@@ -162,7 +162,7 @@ export const HELD2: Record<string, Held> = {
     // low note very quiet.
     wary: "under",
     bed: "fire",
-    tag: "Pictures unlocked for a second review (Ladi, 30 Nov); the lines are draft",
+    tag: "Pictures unlocked for a second review (Ladi, 30 Nov)",
     fade: 0.7,
     lead: 0,
     line: 3,
@@ -177,12 +177,14 @@ export const HELD2: Record<string, Held> = {
         slot: "part2-yard-05-v1",
         hold: 2,
         lines: [
-          { who: ["Rook"], text: "How does a man get back up there?", draft: true },
-          { who: ["The lamp hand"], text: "Up? There's the lift. In the big town. I've never seen it, mind, I've seen the smoke off it.", draft: true },
-          { who: ["The cook"], text: "That's the order's, that is. You don't ride it. Nobody rides it, it's for what they send.", draft: true },
-          { who: ["Outrider"], text: "Can a man buy a place on it, friend? He cannot. I asked what it would cost and they laughed, and I've a good face for asking.", draft: true },
-          // His thought, voiced (Ladi, 30 Nov: Part 2's thoughts aloud, in his Part 1 voice).
-          { who: ["Rook"], text: "There is a way up, and somebody owns it.", draft: true },
+          // The set of 7 Dec (story/part2-crew-final-set.md, section 2), agreed by Ladi: no draft mark. The cook cuts across the lamp hand.
+          { who: ["Rook"], text: "Is there a way back up there?" },
+          { who: ["The lamp hand"], text: "There's the lift! It's in the big town. Everybody says it goes right up through the..." },
+          { who: ["The cook"], text: "It's the order's lift, and they don't sell places on it. Not to us and not to you. Who've you got up there?" },
+          { who: ["Rook"], text: "My daughter's up there. She's nine, and I have to get home to her." },
+          { who: ["Outrider"], text: "Nine. That's a good age, friend. Did you get enough to eat?" },
+          // His thought: a caption that is never voiced (engine/voiced.ts, SCENE_THOUGHTS).
+          { who: ["Rook"], text: "There is a way up." },
         ],
       },
     ],

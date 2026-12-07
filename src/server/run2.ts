@@ -16,7 +16,7 @@ import { RUN2 } from "../engine/run2.js";
 import type { CampLine } from "../engine/camp.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { cleanAction } from "./granny.js";
-import { YARD_BOY, YardEnding, YardWalkIn } from "./run2-scene.js";
+import { YARD_BOY, YardEnding, YardWalkIn, yardLineTicks } from "./run2-scene.js";
 import { run3Starts } from "../engine/run2-scene.js";
 import { realClock, type Clock } from "./room.js";
 
@@ -268,8 +268,8 @@ export class Run2Room {
         for (const l of this.yard?.said.splice(0) ?? []) {
           if (l.who === "Rook") this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.thought ? { thought: true as const, ...(voiced("Rook", l.text) ? { aloud: true as const } : {}) } : voiced("Rook", l.text) ? {} : { quiet: true }), ...(l.ruled ? {} : { draft: true as const }) });
           else this.say({ who: l.who, text: l.text });
-          // The shapes past the walls leave on his hooks line (RUN2.shades).
-          if (l.who === "Outrider" && l.text === E.yard.lines.lure[2]?.text && this.shadesGo < 0) this.shadesGo = g.tick + Math.max(0, Math.round((RUN2.shades.leaveSec * 1000) / this.beatMs));
+          // The shapes past the walls leave once his hooks line has been read and its strip is off the map (RUN2.shades).
+          if (l.who === "Outrider" && l.text === E.yard.lines.lure.filter((x) => x.who === "Outrider").at(-1)?.text && this.shadesGo < 0) this.shadesGo = g.tick + yardLineTicks(l, this.beatMs) + Math.max(0, Math.round((RUN2.shades.leaveSec * 1000) / this.beatMs));
         }
         if (this.yard?.panel) (this.panels = { id: this.yard.panel, n: ++this.panelsN, ticks: 0 }), (this.yard.panel = null);
         if (this.yard?.done) (e.done = true), this.endClock();
