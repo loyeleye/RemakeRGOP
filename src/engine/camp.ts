@@ -58,8 +58,11 @@ export const CAMP = {
    */
   walkIn: {
     on: 1,
-    /** They stand on the road this long before setting off, so the place is on screen first (s, the build's). */
-    waitSec: 1.2,
+    /**
+     * They stand on the road this long before setting off (s). 0: they are already walking when the camp comes up, each a step into
+     * their stride (Ladi, 6 Dec: "it should show everyone mid stride rather than them starting to walk when you start the walk").
+     */
+    waitSec: 0,
     from: { rook: [1, 10], outrider: [0, 10], lantern: [0, 8], lamp: [1, 8], gate: [0, 11] } as Record<string, readonly [number, number]>,
     to: [1, 3] as const,
   },

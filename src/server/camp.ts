@@ -141,6 +141,8 @@ export class CampRoom {
         const place = key === "rook" ? this.tile(W.to) : this.player(id).pos;
         const seat = CAMP.people.find((p) => p.key === key && "sits" in p) ? place : undefined;
         put(id, from);
+        // Mid stride from the first picture: the step that brought them here is still being taken.
+        if (!W.waitSec) this.player(id).prev = pt(c.x + from[0], c.y + from[1] + 1);
         this.entering.set(id, { to: seat ? this.besideOpen(seat, this.tile([0, CAMP.gateway.row])) : place, ...(seat ? { seat } : {}) });
       }
     } else {
