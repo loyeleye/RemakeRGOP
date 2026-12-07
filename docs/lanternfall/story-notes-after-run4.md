@@ -2677,3 +2677,25 @@ holds it. Gaps: if the player never taps the lantern man on night 1 the lantern 
 anyway; the toss waits on today's built lines and moves to "Here." when the lines go over. I saw one frame
 (`/mnt/project-files/part2-build/lantern-toss-top-of-arc.jpg`): the lantern in a pale glow above his figure,
 easy to find. I have not seen it move. "Please don't throw it." and "It's brass, what harm?" wait on Ladi.
+
+## 7 Dec 2026, 12:44 PM to 12:48 PM: the six open questions answered; the crew lines go to build and voice [L]
+Ladi, 12:44 PM: "Okay are there any open questions? Otherwise, let's send these lines in to be voiced and built."
+I listed six with a default each. Ladi, 12:48 PM, word for word:
+"1. Yes
+2. Yes, stills might need to be adjusted if they show as nighttime stills
+3. Yes
+4. Yes
+5. Keep, should still be optional -- why do you think it should be required?
+6. No moment of risk... what would the moment of risk be if you had to have one?"
+So: (1) the boy waits after the small lamp, walks beside Rook on the road, sits beside Rook's place, and has
+the "..." bubble; his slowing at the small lamp is dropped. (2) The talk about the woman stays in the morning;
+any still riding it must not show night. (3) Two buttons, "Shake on it" and "Not yet.", the decline line as
+drafted, no strip of the hands. (4) Rook's figure walks to a ring lamp and its light steadies; "Let me take a
+look..." keeps its dots. (5) "Please don't throw it." and "It's brass, what harm?" kept; the lantern man's talk
+stays optional (my "required" was only to close the gap where a player who skips him finds the lantern on
+Rook's hip next morning; I offered the toss at sit-down as a way to close it and did not send that). (6) No
+moment of risk before the yard. Asked what it would be, I said: in the lamp run a shape closes on Rook in the
+dark and the boy walks out past the light's edge with a spark held up; Rook: "Go back to the lamp." Not wanted,
+not on any page.
+Mistake: I told Ladi the lines would go to "the cast thread to be voiced". Takes are made by the gameplay
+thread (as on 6 Dec); the cast thread makes figures and clips. Corrected in my next reply.

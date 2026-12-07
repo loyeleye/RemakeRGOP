@@ -347,10 +347,13 @@ hanging made a cold reader take her for a plant.
   his warm-up for after run 6."; and 9:25 PM: "We can have him talk some where it's necessary but not show too much of his personality until later."]. So at the crew's camp and on the lamp run he says only
   what the player needs, in few plain words; camp 2, after run 6, is where his manner first shows, he is funny
   and he gives his name. No "Mister", no run-ons and no sincere-and-wrong before then.
-- At the crew's camp he is shown by what he does, not by words [D, 7 Dec; not yet judged by Ladi]: on the
-  lamp run, after the small lamp, he stops walking on ahead and goes to each post at Rook's side; on the road
-  the next night he walks beside Rook and slows at the small lamp, still lit; on the second night he sits in
-  the gap beside Rook's place. These are behaviours of his figure and a placement, not stills [L, 7 Dec
+- At the crew's camp he is shown by what he does, not by words [D idea; WANTED by Ladi, 7 Dec 12:48 PM: "1. Yes"]: on the
+  lamp run, after the small lamp, he stops walking on ahead and waits by each full lamp until Rook comes back in
+  from the dark, turns to face him, then walks on; at the end of the lamp run he turns to Rook with a bark
+  bubble "..."; on the road to the yard he walks beside Rook; on the second night he sits in the gap beside
+  Rook's place. Dropped with the same yes: his slowing at the small lamp on the road (may be too small to see).
+  No moment of risk for him before the yard [L, 7 Dec 12:48 PM: "No moment of risk"]; the yard is the first.
+  These are behaviours of his figure and a placement, not stills [L, 7 Dec
   10:59 AM: "Pictures 1 & 2 can't really be pictures. They are behaviors which might be possible for the gameplay thread to execute but they won't be stills or comic strips as they are described now."].
   CUT [L, 7 Dec 10:43 AM]: Rook cupping a flame and the boy copying. "I don't see how this fits with the gameplay. It's a nice story moment but Rook doesn't cup his hands around a flame to light a fire. He pulls wisps to Fen's light to make it brighter." A picture inside a run has to be made of what the player does in that run.
 - Never says: a joke on purpose; wordplay; anything funny in a beat that should hurt [L]. One wrong line and a
@@ -485,6 +488,8 @@ his collar? He'll be back for this, lads." [D]. No approved lines as worded.
 - What he may say of Solenne before she appears [L, 7 Dec 12:03 PM, on my line "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing for you to worry about. We'll be gone before she gets here."]: "This phrasing makes Solenne look like the good guy too early. And I don't believe Outrider or his crew is sensible enough to say this. Can we reword this?" So, my reading [D]: no crew line before the yard
   may put her in the right or have the crew own a fault of judgement (he may own a small harmless failing, as
   with the lamps). Six blind readers of six agreed with Ladi about that line. The line Ladi picked [L pick, D wording, 7 Dec 12:21 PM]: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be gone before she comes round." Ladi: "Let's take this one. It tells us nothing about Solenne's reasonability or their exchange and still serves as an answer." So the test for any crew line about her before the yard, in Ladi's words: it tells nothing about her "reasonability or their exchange" and still serves as an answer. Record: `workflow/outrider-she-answer-test.md`.
+- The handshake as agreed [L, 7 Dec 12:48 PM: "3. Yes"]: two buttons, "Shake on it" and "Not yet."; on "Not yet." he lowers his hand and says "Then we're all here another night, friend. There's no harm in it. My hand's still good when you want it." [D wording]; no strip of the hands.
+- The talk about the woman stays in the morning of the day [L, 7 Dec 12:48 PM: "Yes, stills might need to be adjusted if they show as nighttime stills"].
 - At the handshake [L, 7 Dec 11:27 AM, Ladi's own]: the button is "Shake on it"; if the player has declined and
   taps him again he says "We move out first light. Not a second later, friend." The choice can be declined [L,
   11:24 AM: "there should be an option to decline"].
