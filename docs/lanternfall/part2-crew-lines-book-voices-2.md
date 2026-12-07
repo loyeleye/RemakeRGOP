@@ -292,9 +292,9 @@ shapes stand at the edge of the yard's light from the start of the run, and the 
   our hooks in its back while it's eating."
 - The shapes at the edge of the light go. The boy is by the wagons, on screen. (NOT BUILT: today the yard draws no
   shapes and the boy has no figure in run 2. TO BE BUILT [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]. Passed to the build thread with Ladi's message.)
-- Rook, thought, two taps [Ladi's own wording, 7 Dec 11:46 AM, offered as "something like this"; two taps by
-  Ladi's word at 11:47 AM: "We would do that line in two taps"; a draft. Its place is after Outrider's line: Ladi, 11:47 AM, of my earlier placing, "I think that placement is too early for that line"]: "The shadows have all disappeared..." /
-  "Why does it feel like something worse is coming?"
+- Rook, thought [Ladi's own wording, 7 Dec 11:46 AM; KEPT by Ladi, 11:50 AM: "Okay let's keep the first thought and remove the second right before the offspring comes"]: "The shadows have all disappeared..."
+- It comes over the wall.
+- (REMOVED by Ladi, 11:50 AM: the second tap, "Why does it feel like something worse is coming?")
 - (CUT, 7 Dec 11:31 AM: Rook's thought "Wait, I lit that fire for them." Ladi: "sounds kind of dumb considering the sequence of events going on. It's an obvious plain thought that adds nothing.")
 - From here as built.
 
