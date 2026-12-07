@@ -133,6 +133,7 @@ wins, then the story bible, and this file gets fixed.
   wake her. Arc 4 tells Lumi what he did; chooses to go after Solenne; the one push that matters [L finale].
 - Open: Ladi's standing concern about his logic and likeability from Part 2 on; Arc 2 may be rethought [L].
 
+His silence is shown [L, 7 Dec 11:06 AM]: "After the lamp hand says "I'd have held on", Rook's silence should be visible. You can add a bark bubble with Rook only saying "..."" So where he does not answer, he gets a bark bubble "..." (as in Part 1, after Kes's "Race you home, then."). A silence that matters is not left to a stage direction.
 With the lamp hand by day [Ladi's wording, 7 Dec 8:12 AM; A DRAFT, NOT SETTLED: Ladi, 8:13 AM, "These are all drafts still"]: before he fixes her lamp he says "Let me take a look..."
 Ladi: "For the you're trimming line. You should preface it with him saying \"Let me take a look...\"" The line
 after it is mine [D]: "You're trimming them too long. That one will last till morning."

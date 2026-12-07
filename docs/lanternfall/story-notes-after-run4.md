@@ -2424,3 +2424,9 @@ placement in a scene, or a behaviour in play, and each is made by a different th
    look may not land without a held beat." The small lamp is on every route. The walk sits inside the stretch
    under rethink, so its placing may change.
 Pages changed to the softer form of the wait. Passed to Ladi at 11:00 AM.
+
+## 7 Dec 2026, 11:06 AM: Rook's silence after "I'd have held on." is a bark bubble "..." [L]
+Ladi, 11:06 AM: "After the lamp hand says "I'd have held on", Rook's silence should be visible. You can add a bark bubble with Rook only saying "...""
+On both pages: Rook, a bark bubble, "...", then he looks at the lamp she has just filled (the look is mine,
+kept; offered Ladi the bubble alone). In the bible under Rook. Part 1 has the same device (Kes: "Race you home,
+then." / Rook: "...").
