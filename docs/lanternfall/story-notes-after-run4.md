@@ -2292,3 +2292,14 @@ foot?" WITHDRAWN, three of three against. All three flagged the trailing dots on
 look..."; reported to Ladi, not changed. The changes are on `part2-crew-lines-book-voices-2.md` as drafts.
 Lesson: give the test readers the character's settled lines from elsewhere. It is the only way a cold reader
 can say "this is a different man", which was Ladi's worry.
+
+## 7 Dec 2026, 10:12 AM: "Wait, I lit that fire for them." is mine to touch [L; my marking fault]
+Ladi, 10:12 AM: "\"Wait, I lit that fire for them.\" *is yours to touch. You wrote it.*"
+In the audit I had marked three of my own thoughts as Ladi's and "not mine to touch": this one (Ladi added
+"Wait," on 5 Dec), and the hands and weighed-it thoughts (mine, kept by Ladi on 6 Dec). Marks corrected on the
+audit page and the current lines page; the rule is in the bible under Rook.
+Audited the fire thought at 10:13 AM: keep it. The fault was the tail I added to Outrider's line last night ("and
+you're the one who made it possible"), which said the thought a second early. Tail cut. Told Ladi, and asked
+what they hear in the line if it bothers them for another reason.
+Lesson: a mark has two parts, who wrote the line and what Ladi ruled. I had let "Ladi ruled on it" stand in
+for "Ladi wrote it", and so exempted my own lines from my own audit.

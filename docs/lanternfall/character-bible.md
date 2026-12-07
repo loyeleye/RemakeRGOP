@@ -46,6 +46,9 @@ wins, then the story bible, and this file gets fixed.
   that morning and reversed]. A thought has to read as its feeling on the page, since no actor will carry it:
   "I lit that fire for them." was meant as plain puzzlement [L: "it should just be puzzled, like what's going
   on"] and is now "Wait, I lit that fire for them." [L added "Wait,", 5 Dec].
+  Whose it is [L, 7 Dec 10:12 AM]: "\"Wait, I lit that fire for them.\" *is yours to touch. You wrote it.*" The line is
+  mine with Ladi's "Wait,". A line I wrote stays mine to audit and revise even where Ladi added a word to it or
+  kept it; a mark must say who WROTE the line, and separately what Ladi ruled about it.
 - Vocabulary: a working man's words: tools, rope, distance, time.
 - Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
 - Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
