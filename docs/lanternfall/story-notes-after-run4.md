@@ -2587,3 +2587,13 @@ Outrider's strip, "He keeps looking at the top of the wall." (untested; the stri
 A hole this shows [mine]: the cook says the shapes "come when we light the lamps", and the yard with the
 biggest fire in the story has none.
 Lesson, again: I ranked lines before asking what is on screen at that moment. Ask the build first.
+
+## 7 Dec 2026, 11:46 AM to 11:47 AM: Ladi's thought for the yard, in two taps [L wording; my placing D]
+Ladi, 11:46 AM: "How about something like this for Rook's thought: "The shadows have all disappeared... Why does it feel like something worse is coming?""
+Ladi, 11:47 AM: "We would do that line in two taps"
+On both pages and in the bible as Ladi's draft, two taps: "The shadows have all disappeared..." / "Why does it
+feel like something worse is coming?" I did not change a word. My view, told to Ladi: after Outrider's line
+the question reads slow, since he has just been told what is coming; placed before "Now where's this iron of
+yours?" his unease comes first and Outrider confirms it, and nothing stands between Outrider's last line and
+the arrival. It is on the pages in that earlier place; Ladi has not ruled on the place. It needs the shapes
+drawn at the yard (build: two or three hours, no art; maps to place them). Goes with the set.
