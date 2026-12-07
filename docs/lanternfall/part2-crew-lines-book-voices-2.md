@@ -32,6 +32,15 @@ their famous words, place and time.
   and each one caring about one narrow thing.
 - Three of the five are now from one author (Outrider, the cook, the lantern man). Told to Ladi.
 
+**The boy (10:20 AM) [D, new, not yet judged by Ladi]:** Ladi, 10:16 AM: "we may have dialed back Fen a little too
+much. Do you think he reads as too quiet and plain?" My answer: quiet is right, plain is the fault, and the
+cure is things he does, with no new words (bible: he does not talk to Rook before camp 2). Three pictures are
+added below, each marked "the boy, picture". The first night is unchanged.
+Tested 10:21 AM (`workflow/fen-pictures-test.md`): the page with the pictures won three readers of three on
+caring about the boy. After the test I cut two asides the readers called nudges ("who has no staff", "Rook
+does not see it"). All three also said the boy never risks anything and Rook never notices him back; that is
+not answered here.
+
 **Rook's lines (8:18 AM):** five of his lines and one silence here come from `part2-rook-camp-audit.md`, which
 won its blind test three readers of three. They are drafts like everything else on the page.
 
@@ -115,9 +124,12 @@ arm's length away.
 with the hooked poles and let it drop. The lamp hand is putting an edge on more hooks. The boy is asleep
 against a cart.
 
-**The cook** [D, as agreed 6 Dec]: "Sit. It's the same pot as last night and there's plenty." / Rook: "Where are the
-boy's people?" / "He's not said. He came in out of the dark one night and sat down by the pot, so he gets fed.
-Same as you. Sit." / Again: "Sit and eat."
+**The cook.**
+- The cook [D, as agreed 6 Dec]: "Sit. It's the same pot as last night and there's plenty."
+- Rook [D, as agreed 6 Dec]: "Where are the boy's people?"
+- The cook [D, as agreed 6 Dec]: "He's not said. He came in out of the dark one night and sat down by the pot,
+  so he gets fed. Same as you. Sit."
+- Again, the cook [D, as agreed 6 Dec]: "Sit and eat."
 
 **The lamp hand.**
 - The lamp hand [D, as agreed 6 Dec]: "Is there dark up there? Proper dark, like this?"
@@ -144,7 +156,8 @@ Same as you. Sit." / Again: "Sit and eat."
 - The lantern man [D, new]: "A shutter catch. Well, it's no use to me then. You want it?"
 - Again [D, new]: "It's yours if you want it. I've no lamp it fits."
 
-**The boy**, asleep [D, as agreed 6 Dec]. Rook, thought: "He sleeps sound, with all of them walking past."
+**The boy**, asleep against a cart.
+- Rook, thought [D, as agreed 6 Dec]: "He sleeps sound, with all of them walking past."
 
 **Outrider**, by the back wagon.
 - Rook [D]: "How far is the big town?"
@@ -169,9 +182,12 @@ Same as you. Sit." / Again: "Sit and eat."
 ## 5. THE LAMP RUN WITH THE BOY
 - At the first post the boy sparks it, and it starts to die.
 - The boy [D]: "I can start them but they don't stay lit."
-- Rook feeds it. Rook [D, as built]: "Keep it small."
-- The boy makes the next one tiny. The boy [D]: "Like that?"
+- Rook feeds it, his free hand cupped round the flame. Rook [D, as built]: "Keep it small."
+- The boy makes the next one tiny and cups his hand round it the same way. [the boy, picture 1; D, new]
+  The boy [D]: "Like that?"
 - Rook [D]: "That's it, hold it right there."
+- When a post holds, Rook raps it once with the heel of his staff and walks on. Two posts later the boy raps
+  his with his knuckles and walks on after him. Rook is ahead with his back to it. [the boy, picture 2; D, new]
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook [D]: "That small one will still be going at dawn."
 - The boy looks at it, and then at him, and says nothing.
@@ -181,8 +197,9 @@ Same as you. Sit." / Again: "Sit and eat."
 - Black. The words "The next night."
 
 ## 6. THE SECOND NIGHT
-**The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy sits on
-the ground by the lamp hand.
+**The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy has moved
+since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. [the boy,
+picture 3; D, new]
 - The gate one [L]: "We need to get a move on before she hunts us down. You remember what she did to the other
   group that disobeyed her..."
 - Rook [L]: "Who's she?"
@@ -230,5 +247,8 @@ Unchanged [D, as built].
 - Every reader said Rook is the plainest speaker in these scenes, so anyone with a turn of phrase takes the
   scene from him. That is on Rook's lines as much as the crew's.
 - The lantern man gives a practical reason on every line. That is him; it is also a pattern to watch.
+- The boy's three pictures are mine and new. In chat I told Ladi the second would be Rook shifting his staff to
+  his other hand and the boy shifting his empty hand; the bible keeps a staff in the right hand ("A staff or
+  pole is in the right hand."), so it is the rap on the post instead.
 - Outrider's line on the lantern, "Now, that's his. Give it back to the man.", stands where the 6 Dec agreed
   line "That's the man's own. Give it him back." was.
