@@ -62,16 +62,20 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Admiring the workmanship, turning it over. His interest is in the thing and not in the man in front of him.
 - T2 Rook, thought: "He weighed that like a man who means to sell it."
 - **V8 Rook:** "They're made that way at home. I'd like it back." Strength 2.
-  Scene: a stranger is turning his daughter's lantern over in his hands. Direction: he answers the question
-  politely and quickly, then asks for it. "I'd like it back" is a clear, polite request that he expects to be
-  met. The weight is on "back".
+  Scene: a stranger is weighing his daughter's lantern in his hands, and it is the only thing of hers he has.
+  Direction: worried and earnest. His eyes stay on the lantern. The first sentence is a short answer, got out of
+  the way. "I'd like it back" is the point of the line: serious and pressing, a little hurried, a father asking
+  for his child's lantern from the man who is holding it. The weight is on "back".
+  [Changed 7 Dec 1:13 PM. Ladi, to the gameplay thread, 1:12 PM: "Rook's acting direction in the lantern toss is not correct. He says "I'd like it back" happily." My first note said "politely" and "a polite request that he expects to be met", and it left out that he is worried.]
 - **V9 Outrider, from his keg:** "Now, that's his. Give it back to the man." Mild and fair, a leader keeping
   manners in his camp. No edge in it.
 - **V10 The lantern man:** "I'm giving it back. I only wanted a look at how it's put together. Here."
   Reasonable and a little put out at being told. "Here." is said as he throws it.
 - **V11 Rook:** "Please don't throw it." Strength 2.
-  Scene: the lantern has just come through the air to him and he has caught it. Direction: quick, right on the
-  catch, and still polite. A father's "careful with that". The weight is on "throw".
+  Scene: his daughter's lantern has just been thrown through the air at him and he has caught it. Direction:
+  alarmed, quick, right on the catch. An earnest plea from a father whose heart has just jumped. The weight is on
+  "throw".
+  [Changed 7 Dec 1:13 PM for the same reason as V8: my first note said "still polite" and gave him no alarm. Ladi has not judged this one.]
 - **V12 The lantern man:** "It's brass, what harm?" Said without looking up. He is honestly puzzled that anyone
   would mind.
 - **V13 The lantern man (second tap):** "If it ever needs mending, bring it to me. I'd like to see inside it."
