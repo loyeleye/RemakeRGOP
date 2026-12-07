@@ -7,8 +7,8 @@ if tapped a second time. "Rook, thought" is a thought bubble.
 The questions I need a yes or no on are at the bottom.
 
 Changed at 10:36 AM after Ladi's note that "I'd be glad of that. What's the work?" does not match his Part 1
-voice: twelve of Rook's spoken lines are now shorter and plainer. The record is
-`workflow/rook-part1-voice-test.md`.
+voice, and again at 10:41 AM after Ladi's "I think you overtuned": five of Rook's lines are plainer than they
+were this morning, and the rest are back as they were. The record is `workflow/rook-part1-voice-test.md`.
 
 ## 1. THE FIRST NIGHT: WALKING ROUND THE CAMP
 **The player sees:** a ring of lamps round a cook fire; five adults and a hooded boy who sits apart; long hooked
@@ -50,8 +50,8 @@ arm's length away.
 
 **The lamp hand**, going from lamp to lamp with her oil can.
 - The lamp hand: "Never met a sky man before. Is it true you lot eat every day?"
-- Rook: "Every day."
-- The lamp hand: "Every day. And you fell out of a place like that? I'd have held on."
+- Rook: "Every day, and twice when the work's heavy."
+- The lamp hand: "Twice. And you fell out of a place like that? I'd have held on."
 - Rook does not answer. He looks at the lamp she has just filled.
 - Second tap: a few chords on her squeezebox; she stops when she sees him looking.
 
@@ -96,7 +96,7 @@ against a cart.
 
 **The lamp hand.**
 - The lamp hand: "Is there dark up there? Proper dark, like this?"
-- Rook: "Every night. I'm a lamplighter."
+- Rook: "There is, every night. Lighting the lamps against it was my work."
 - The lamp hand: "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and
   I'm sick of getting the blame."
 - Rook: "Let me take a look..."
@@ -130,7 +130,7 @@ against a cart.
 - Outrider: "Salvage, friend, same as ever. There's
   good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road
   and we've got nothing lit."
-- Rook: "Every night I'm here, she's on her own."
+- Rook: "Every night I'm here, my girl is on her own."
 - Outrider: "I know it, friend. But she'll have neighbours, won't she, and neighbours feed a child. I'd bet
   on it. You'll be telling her all about this before long."
 - Again: "You need anything, friend, you say so. We haven't got much, but you
@@ -140,7 +140,7 @@ against a cart.
 - Outrider: "I'll be honest with you, friend, we're no good with lamps. You've seen
   them. Our lad can get a post started but he can't make it stay, and the rest of us can't do any better." /
   "I was thinking, if you went down the road with him tonight, we'd all be a day closer to leaving."
-- Rook: "A day sooner. All right. Show me the first post."
+- Rook: "If it gets us there a day sooner, show me the first post."
 
 ## 5. THE LAMP RUN WITH THE BOY
 - At the first post the boy sparks it, and it starts to die.
@@ -174,12 +174,12 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - When it ends, Rook: "Where did you learn that?"
 - The lamp hand: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
   it?" She sees his face.
-- Rook: "My daughter hums that in the mornings."
+- Rook: "My girl hums that in the mornings."
 - The cook collects the bowls. Nobody speaks for a moment. Outrider gets up and comes round the fire.
 - Outrider: "There's one more thing, friend, and I've been trying to think how to ask it.
   There's a big fire down in that yard. We never once got it past warm." / "If you'd light it for us tonight,
   that's our work done, and we all leave for the big town at first light, you and the lad with us."
-- Rook: "At first light. Done or not."
+- Rook: "At first light, whether the work's done or not."
 - Outrider, holding out his hand: "First light. Here's my hand on it, friend."
 - The player's choice: take his hand. Rook: "Then I'll light it."
 - The bar comes off the gate.
@@ -193,7 +193,7 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 Unchanged.
 
 ## 9. AFTER THE FIRE
-- Rook: "So where's the iron?"
+- Rook: "Now where's this iron of yours?"
 - Outrider, pleased: "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of
   them down, and that's what we wanted it for."
 - Rook: "One of what?"
@@ -210,14 +210,12 @@ Unchanged.
    words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would
    not change.
 3. **The salvage lie** ("Salvage, friend, same as ever. There's good iron under those old walls.") and Rook's
-   "So where's the iron?" Keep?
+   "Now where's this iron of yours?" Keep?
 4. **The handshake** as the player's choice before "Then I'll light it." Keep?
 5. **Do the camp's ring lamps burn oil on a wick?** The trimming lines need that to be true.
 6. **Two small calls for your ear:** the dots on "Let me take a look..."; whether "I'd have held on." is too
    cruel.
 7. **"Wait, I lit that fire for them."** Both whole readers called it his weakest line. You said it does not
    bother you. Leave it?
-8. **"my girl".** I changed it to "my daughter" and "she", since in Part 1 he says "She's my daughter." Say if
-   you want "my girl" back.
-9. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
+8. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
    the yard. Do you want one moment of that here, or is that for after the yard as planned?
