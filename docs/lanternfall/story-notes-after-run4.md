@@ -2508,3 +2508,9 @@ Ladi a plain no if wanted. A second button is not something the build has today.
 Why: Ladi's aim that the player "make the same decisions and mistakes that he makes". A doubting player acts
 on the doubt and then finds what Rook finds: no road out but theirs.
 Also passed to Ladi: the build thread's ways to show the lantern throw; my view is on the figures.
+
+## 7 Dec 2026, 11:27 AM: "Shake on it", and Outrider's line on the second tap [L]
+Ladi, 11:27 AM: "Change "Take his hand" to "Shake on it"" and "Tapping Outrider again: change this to the original ask = "We move out first light. Not a second later, friend.""
+Both on the pages and in the bible under Outrider. The second-tap line is Ladi's own; my "Still good, friend."
+is gone. I did not change his first line before the buttons ("First light. Here's my hand on it, friend.");
+asked Ladi whether their line should stand there too.

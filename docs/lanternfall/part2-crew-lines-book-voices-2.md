@@ -257,13 +257,13 @@ PLACEMENT of his figure in the camp, not a still; D, new]
 - Rook [D]: "At first light, whether the work's done or not."
 - Outrider [D]: "First light. Here's my hand on it, friend." (A comic strip, built, rides his ask. I have not
   checked whether it shows his hand held out.)
-- The player's choice, two buttons: "Take his hand." and "Not yet." (NOT BUILT. Today there is no choice here: a
+- The player's choice, two buttons: "Shake on it" [L, 7 Dec 11:27 AM: "Change "Take his hand" to "Shake on it""] and "Not yet." (NOT BUILT. Today there is no choice here: a
   tap on Outrider starts the ask, and after 12 seconds he asks anyway. The build has one-button choices only, as
   at "Sit down and eat?"; a second button needs the build's word.) [L, 7 Dec 11:24 AM: "The one button tap comes with the caveat that there should be an option to decline."]
 - On "Not yet.", Outrider lowers his hand [D, new]: "Then we're all here another night, friend. There's no harm
   in it. My hand's still good when you want it." The player is back in the walkable camp; everyone has their
-  second-tap lines; the gateway gives "Past those lamps I would not last the night." Tapping Outrider again [D,
-  new]: "Still good, friend." and the two buttons return. No limit on declines; nothing punishes one.
+  second-tap lines; the gateway gives "Past those lamps I would not last the night." Tapping Outrider again [L, 7 Dec
+  11:27 AM, Ladi's own line]: "We move out first light. Not a second later, friend." and the two buttons return. No limit on declines; nothing punishes one.
 - After the tap, a comic strip: the two hands clasped in the firelight. (NOT BUILT; new art from the cutscene
   thread.) [L, 7 Dec 11:21 AM: "It could be a comic strip or still or wide portrait after the one button tap if the visual handshake is needed." A strip of the hands is my pick, D: the same hand takes the lantern off his hip after run 2.]
   Rook [D]: "Then I'll light it."
