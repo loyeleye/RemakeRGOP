@@ -7,7 +7,7 @@ if tapped a second time. "Rook, thought" is a thought bubble.
 The questions I need a yes or no on are at the bottom.
 
 Changed at 10:36 AM after Ladi's note that "I'd be glad of that. What's the work?" does not match his Part 1
-voice, and again at 10:41 AM after Ladi's "I think you overtuned": five of Rook's lines are plainer than they
+voice, and again at 10:41 AM after Ladi's "I think you overtuned": six of Rook's lines are plainer than they
 were this morning, and the rest are back as they were. The record is `workflow/rook-part1-voice-test.md`.
 
 ## 1. THE FIRST NIGHT: WALKING ROUND THE CAMP
@@ -174,7 +174,7 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - When it ends, Rook: "Where did you learn that?"
 - The lamp hand: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
   it?" She sees his face.
-- Rook: "My girl hums that in the mornings."
+- Rook: "My daughter hums that in the mornings."
 - The cook collects the bowls. Nobody speaks for a moment. Outrider gets up and comes round the fire.
 - Outrider: "There's one more thing, friend, and I've been trying to think how to ask it.
   There's a big fire down in that yard. We never once got it past warm." / "If you'd light it for us tonight,
