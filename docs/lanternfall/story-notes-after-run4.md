@@ -2230,3 +2230,17 @@ Ladi, 1:42 AM: "As far as I'm concerned all of the crews lines at this point are
    straight after "That's kind of you." and the player has just watched him fall. It was never in the build.
 Lesson: I wrote the line for its job (give the wary thought a cause) and did not hear its feeling. Said alone,
 "Granny fed me too" is fondness. Read a thought for what it feels like before what it explains.
+
+## 7 Dec 2026, 1:42 AM to 1:48 AM: new references for three of the crew, tested [L ask; D lines]
+Ladi, 1:42 AM: "Lamp hand, gate one and lantern man need new book references"
+Proposed and written (`part2-crew-lines-book-voices-2.md`): lantern man on Carlson (Of Mice and Men), gate one
+on Sancho Panza (Don Quixote), lamp hand on Lydia Bennet (Pride and Prejudice). Told Ladi that three of five
+are now from one author. Test (`workflow/crew-book-voices-2-test.md`): beat the first book page two of three,
+narrowly; names hidden 34 of 43; the lantern man more disliked (wanted); the lamp hand took the scene from Rook
+and asked for pity (all four readers); the gate one still pitied (two of three). Both faults were my lines
+straying from the reference (I wrote her wistful and him put-upon). Lines changed after the test, not
+re-tested. All four readers also said Rook is the plainest speaker on screen, so anyone with a turn of phrase
+outshines him. Two rounds of book voices done; stopped rewriting. Ladi has judged none of it.
+Lessons: (1) a reference only helps while the line keeps to it; check each line against the model's FAULT, not
+its flavour. (2) Readers pity whoever shows fear or longing; for a crew nobody mourns, their wants must show as
+selfish or pleased. (3) "Outshines Rook" is partly Rook's lines.
