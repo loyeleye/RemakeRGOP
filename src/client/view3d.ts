@@ -1633,6 +1633,8 @@ export class World {
     this.low = cam.compact || (navigator.hardwareConcurrency ?? 8) <= 4;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.low, powerPreference: "high-performance" });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // For the camp gate's two halves (stepCampGate).
+    this.renderer.localClippingEnabled = true;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = !this.low;
@@ -3832,6 +3834,44 @@ export class World {
   }
 
   /** A low stone at the fire for whoever sits there (the wayside fires): round, so she can turn her head on it. */
+  /**
+   * The camp gate with both leaves open (Ladi, 6 Dec: "Could you just open the right gate for this night?"). The gate is one model with its
+   * west leaf swung open and its east leaf shut, so the wide gate is its west half twice: once as it stands and once mirrored, each cut
+   * off at the gate's middle. Built the first time a scene asks for it; the model as made shows otherwise.
+   */
+  private gate: { src: THREE.Object3D; wide: THREE.Group } | null = null;
+  private stepCampGate(wide: boolean) {
+    if (!this.gate || !this.gate.src.parent) {
+      this.gate = null;
+      if (!wide) return;
+      const src = this.scene.getObjectByName("yard-gate-open");
+      if (!src?.parent) return;
+      const half = (keepEast: boolean) => {
+        const o = src.clone();
+        const plane = new THREE.Plane(new THREE.Vector3(keepEast ? 1 : -1, 0, 0), 0);
+        o.traverse((m) => {
+          const mesh = m as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).map((q) => {
+            const c = q.clone();
+            c.clippingPlanes = [plane];
+            c.clipShadows = true;
+            return c;
+          });
+          mesh.material = Array.isArray(mesh.material) ? mats : mats[0]!;
+        });
+        return o;
+      };
+      const group = new THREE.Group(), east = new THREE.Group();
+      east.scale.x = -1;
+      east.add(half(true));
+      group.add(half(false), east);
+      src.parent.add(group);
+      this.gate = { src, wide: group };
+    }
+    this.gate.src.visible = !wide;
+    this.gate.wide.visible = wide;
+  }
   private stepSeat(rig: PlayerRig, on: boolean) {
     if (on && !rig.seat) {
       const S = WAYSIDE_LOOK.seat, h = S.h * (CAST_SCALE[rig.cast ?? ""] ?? 1);
@@ -3935,6 +3975,7 @@ export class World {
     for (const rig of this.players.values()) if (rig.cast?.startsWith("fen")) rig.lantern.visible = false;
     const b = st.shrine.board, half = { w: b.width / 2, h: b.height / 2 };
     const by = st.camp?.day ? this.players.get(st.camp.day.by)?.root.position : undefined;
+    this.stepCampGate(!!c.gateWide);
     this.campFx.step({ c, time, half, camAt: { x: (st.camAt?.x ?? half.w) - half.w, z: (st.camAt?.y ?? half.h) - half.h }, ...(st.camp?.day ? { day: st.camp.day, ...(by ? { by } : {}) } : {}) });
     if (r && this.run2Yard) {
       if (!this.run2Fx) {
@@ -5239,7 +5280,7 @@ export class World {
       // The camp's gate: its open leaf is the west one, so the way through is west of the gateway tile's middle (the gate measured in the scene,
       // 6 Dec: the gap runs from 1.5 west to the middle, the east leaf shut; Ladi: "They walk through a closed door on the right side of the gate").
       // Whoever passes the gateway is drawn that much west, eased in and out over the tiles either side.
-      const gateDx = st.camp && Math.abs(x - b.center.x) < 0.6 ? CAMP_GATE.dx * Math.max(0, 1 - Math.abs(y - b.center.y - CAMP_GATE.row) / CAMP_GATE.over) : 0;
+      const gateDx = st.camp && !st.camp.gateWide && Math.abs(x - b.center.x) < 0.6 ? CAMP_GATE.dx * Math.max(0, 1 - Math.abs(y - b.center.y - CAMP_GATE.row) / CAMP_GATE.over) : 0;
       const wx = this.worldX(b, x + (seated?.off?.[0] ?? 0)) + gateDx;
       // The camp's pieces stand half a tile north of the tile of the same number (measured in the scene, 6 Dec: Ladi, "it looks like they are
       // sitting on air. They should have the logs and stones to sit underneath"), so a seated figure is drawn that much north, on the seat itself.

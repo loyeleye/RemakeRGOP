@@ -621,7 +621,7 @@ export class CampRoom {
       kes: 0,
       rival: null,
       note: "",
-      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), acts: this.acts(), ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
+      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), acts: this.acts(), gateWide: true as const, ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
     };
   }
 

@@ -63,8 +63,8 @@ export const CAMP = {
      * their stride (Ladi, 6 Dec: "it should show everyone mid stride rather than them starting to walk when you start the walk").
      */
     waitSec: 0,
-    // One behind another up the open half of the gate (Ladi, 6 Dec: "They walk through a closed door on the right side of the gate").
-    from: { rook: [0, 10], outrider: [0, 9], lantern: [0, 7], lamp: [0, 8], gate: [0, 11] } as Record<string, readonly [number, number]>,
+    // Two abreast: both leaves of the gate stand open on this night (Ladi, 6 Dec: "Could you just open the right gate for this night?"; "Single file seems a little weird").
+    from: { rook: [1, 10], outrider: [0, 10], lantern: [0, 8], lamp: [1, 8], gate: [0, 11] } as Record<string, readonly [number, number]>,
     to: [1, 3] as const,
   },
   /** The goal shows after this many taps, or this many seconds (the brief). Its words are a gameplay PLACEHOLDER. */
