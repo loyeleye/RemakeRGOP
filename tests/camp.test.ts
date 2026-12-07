@@ -249,6 +249,26 @@ describe("Part 2, the camp walk", () => {
     expect(w.room.storyView().camp!.still).toBeUndefined();
   });
 
+  it("the lantern man throws Lumi's lantern back on the map (Ladi, 7 Dec): in his hand until his talk is read, then through the air to Rook, then on Rook's hip", () => {
+    const w = walk(), lan = () => w.room.storyView().camp!.lantern!;
+    expect(lan()).toEqual({ by: w.ids.lantern });
+    const l = w.at(w.ids.lantern!);
+    w.tap(l.x, l.y);
+    let flew = 0, n = 0;
+    for (; n < 80 && !lan().hip; n++) {
+      w.tick();
+      if (lan().to !== undefined) (flew++, expect(lan().to).toBe(1), expect(lan().by).toBe(w.ids.lantern));
+      // Not before both lines are out.
+      if (lan().to !== undefined || lan().hip) expect(w.lines.some((x) => x.text === "He weighed that like a man who means to sell it.")).toBe(true);
+    }
+    expect(flew).toBeGreaterThan(0);
+    expect(lan()).toEqual({ hip: true });
+    // A second tap does not throw it again.
+    w.tap(l.x, l.y);
+    w.tick(20);
+    expect(lan()).toEqual({ hip: true });
+  });
+
   it("the lantern man with the held picture on (CAMP.still.on 1): his line, then the lantern picture held over the walk, then Rook's thought; once", () => {
     CAMP.still.on = 1;
     const w = walk();

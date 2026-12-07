@@ -368,6 +368,8 @@ export interface StoryView {
     wrong?: number;
     /** The tick the lamp hand played her squeezebox (a second tap on her, once a night). */
     squeeze?: number;
+    /** Lumi's lantern on the first night (CAMP.toss): in somebody's hand (`by`), thrown from them to `to` from tick `t0` over `ticks`, or back on Rook's hip. */
+    lantern?: { by?: number; to?: number; t0?: number; ticks?: number; hip?: true };
     /** A pose somebody holds while they stand (the boy asleep by the cart: the cast's sitting clip). */
     /** What each is doing where they are. `top`: sitting, the top of the seat under them (engine/camp.ts SEAT_TOPS). `off`: drawn this many tiles from where they stand (Rook on the keg beside him). */
     acts?: { id: number; act: string; top?: number; off?: [number, number] }[];

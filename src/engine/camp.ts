@@ -86,6 +86,13 @@ export const CAMP = {
    * instead (client/panels.ts wideSlot).
    */
   still: { on: 0, tap: "lantern", slot: "part2-c6-v1", hold: 3 },
+  /**
+   * The lantern man throws Lumi's lantern back, on the map (Ladi, 7 Dec, to the story thread: "Just show the toss on the map"; no strip
+   * for it). He has it in his hand from the walk in; when his first talk has been read it flies from his figure to Rook's over `sec`,
+   * `up` tiles high at the top (Ladi: "a high arcing throw since Rook and the lantern man are very close to each other on the map"), and from then on hangs on Rook's hip. The lines round it are still the old ones: the story thread's
+   * new ones ("Here." and after) come later as a set. `on` 0: no lantern is drawn in the camp, as before.
+   */
+  toss: { on: 1, sec: 2, up: 3.4, /** Drawn far larger than life so it reads at the camp's wide view: its height in his hand and in the air (tiles), and how brightly its brass is lit. */ held: 0.6, air: 1.0, lit: 1.6, /** A soft brass glint goes with it through the air (size in tiles, opacity). */ glint: [1.3, 0.55] as const },
   /** When the goal shows, Outrider gets up and waits just inside the gate, two tiles in from the gateway, looking down the road (the gameplay thread, 29 Nov: so walking to him never takes Rook out). */
   post: [1, 3] as const,
   /** Where he looks from there: down the road. */

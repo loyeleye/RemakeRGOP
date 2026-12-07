@@ -55,6 +55,8 @@ export class CampRoom {
   private shadesWait = false;
   /** The tick the lamp hand played her squeezebox, once a night. */
   private squeezeAt = -1;
+  /** The tick the lantern man throws the lantern back (CAMP.toss), or -1. */
+  private tossAt = -1;
   /** The tick of the last tap that doesn't add up (the music's duck). */
   private wrongAt = -1;
   /** Outrider's way to the gate, by the boy (so the boy backs off in front of the player): the tick he may go on, -1 while on his way. */
@@ -130,6 +132,7 @@ export class CampRoom {
     this.entering.clear();
     this.controlAt = 0;
     this.still = null;
+    this.tossAt = -1;
     this.satAt = -1;
     if (CAMP.walkIn.on) {
       // Up the road and in at the gate: each starts on the road, bound for their place (or the tile beside their seat).
@@ -462,6 +465,8 @@ export class CampRoom {
       for (const l of rest) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
       return this.due();
     }
+    // The lantern man, the first time: when his talk has been read he throws the lantern back (CAMP.toss).
+    if (t.key === "lantern" && n === 0 && this.tossAt < 0) this.tossAt = this.game.tick + this.gap(says.first.filter((l) => l.who !== "Rook" || !this.thought.has(l.text)));
     this.sayAll(n === 0 || !says.again ? says.first : says.again);
   }
 
@@ -621,8 +626,15 @@ export class CampRoom {
       kes: 0,
       rival: null,
       note: "",
-      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), acts: this.acts(), gateWide: true as const, ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}) },
+      camp: { ...(this.goalAt >= 0 && !this.done ? { goal: CAMP.end.seat ? CAMP.end.text : CAMP.goal.text } : {}), ...(CAMP.end.seat && this.goalAt >= 0 && this.satAt < 0 && !this.done ? { seat: this.tile(CAMP.end.at) } : {}), ...(this.asking ? { ask: CAMP.end.ask } : {}), ...(this.controlAt < 0 ? { entering: true as const } : {}), ...(this.still ? { still: this.still } : {}), acts: this.acts(), gateWide: true as const, ...(this.done ? { done: true as const } : {}), taps, shades, looks: this.looks(), hear, ...(this.wrongAt >= 0 ? { wrong: this.wrongAt } : {}), ...(this.squeezeAt >= 0 ? { squeeze: this.squeezeAt } : {}), ...(CAMP.toss.on ? { lantern: this.lantern() } : {}) },
     };
+  }
+
+  /** Lumi's lantern: in the lantern man's hand, in the air to Rook, then on Rook's hip. */
+  private lantern() {
+    const by = ID.lantern!, ticks = Math.max(1, Math.round((CAMP.toss.sec * 1000) / this.beatMs)), g = this.game;
+    if (this.tossAt < 0 || g.tick < this.tossAt) return { by };
+    return g.tick < this.tossAt + ticks ? { by, to: ROOK_ID, t0: this.tossAt, ticks } : { hip: true as const };
   }
 
   view(): RoomView {

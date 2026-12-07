@@ -405,6 +405,15 @@ export const TOSS = {
 };
 /** Zohra's shut lantern on Rook's left hip (the cast thread's numbers, production/props/README.md, 6 Dec): where its ring hangs, and its height, in his body's units. */
 export const HIP_LANTERN = { at: [0.11, 0.47, 0.02] as const, size: 0.12 };
+/** Lumi's lantern on the same hip: this many times the shut lantern's size (the build's, so it can be seen at the camp's zoom). */
+export const HIP_LUMI = 1.6;
+/** Lumi's lantern hangs on Rook's hip (CAMP.toss): on the first night once it is thrown back, through the day, the lamp run, the second night and the road, and in run 2 until Outrider takes it. */
+export function lumiOnHip(st: { camp?: { teaser?: unknown; lantern?: { hip?: true }; day?: unknown; night2?: unknown }; border?: unknown; run2?: { scene?: { end?: { lantern?: unknown } } } }): boolean {
+  if (!CAMP.toss.on) return false;
+  if (st.camp) return !st.camp.teaser && (st.camp.lantern ? !!st.camp.lantern.hip : !!st.camp.day || !!st.camp.night2);
+  if (st.border) return true;
+  return !!st.run2 && !st.run2.scene?.end?.lantern;
+}
 /** The city's own people (the cast thread's porter-rigged, porterson-rigged and zohra-rigged, 1 Dec; Ladi, 5 Dec: "Zohra and the Porter's son are missing 3d models"): asked for when the street or a city run opens; until they are in, a crew figure stands. */
 let cityCastAsked = false;
 export function cityCast(name: "porter" | "porterson" | "zohra" | "niece" | "cityyoung" | "hob") {
@@ -3741,6 +3750,67 @@ export class World {
       (w.hipLantern = l), body.add(l);
     }
     if (w.hipLantern) w.hipLantern.visible = hip;
+    // Lumi's lantern on the same hip (CAMP.toss): from the lantern man's throw on the first night until Outrider takes it after run 2's fire.
+    const lumi = lumiOnHip(st), wl = body.userData as { hipLumi?: THREE.Object3D };
+    if (lumi && !wl.hipLumi) {
+      const m = models["lantern-lumi"];
+      if (!m) this.tossAsked || ((this.tossAsked = true), loadFigure("lantern-lumi"));
+      else {
+        const l = m.clone(), H = HIP_LANTERN;
+        l.scale.multiplyScalar(H.size * HIP_LUMI);
+        l.position.set(H.at[0], H.at[1] - H.size * HIP_LUMI, H.at[2]);
+        (wl.hipLumi = l), body.add(l);
+      }
+    }
+    if (wl.hipLumi) wl.hipLumi.visible = lumi;
+  }
+
+  /**
+   * The first night's lantern off his hip (CAMP.toss): hung from the lantern man's hand while he has it, then through the air to Rook's hip.
+   * Drawn larger than life, as the teaser's is (TOSS.size), so it reads at the game's zoom.
+   */
+  private campLantern: THREE.Object3D | null = null;
+  private campLanternFrom = new THREE.Vector3();
+  private campLanternUnit = 1;
+  private campGlint: THREE.Sprite | null = null;
+  private stepCampLantern(st: DrawState) {
+    const L = st.camp?.lantern, on = !!L && L.by !== undefined;
+    if (!on) return void (this.campLantern && (this.campLantern.visible = false));
+    if (!this.campLantern) {
+      const m = models["lantern-lumi"];
+      if (!m) return void (this.tossAsked || ((this.tossAsked = true), loadFigure("lantern-lumi")));
+      this.campLantern = m.clone();
+      this.campLanternUnit = this.campLantern.scale.y / Math.max(0.01, new THREE.Box3().setFromObject(this.campLantern).getSize(new THREE.Vector3()).y);
+      this.campGlint = glowSprite("#ffd58a", CAMP.toss.glint[0], CAMP.toss.glint[1]);
+      this.campGlint.visible = false;
+      this.scene.add(this.campGlint);
+      this.campLantern.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const c = (mesh.material as THREE.MeshStandardMaterial).clone();
+        if (c.map) (c.emissiveMap = c.map), (c.emissive = new THREE.Color("#ffffff")), (c.emissiveIntensity = CAMP.toss.lit);
+        mesh.material = c;
+      });
+      this.scene.add(this.campLantern);
+    }
+    const lan = this.campLantern, flying = L!.to !== undefined && L!.t0 !== undefined, h = flying ? CAMP.toss.air : CAMP.toss.held, by = this.players.get(L!.by!), to = L!.to !== undefined ? this.players.get(L!.to) : undefined;
+    lan.visible = !!by;
+    lan.scale.setScalar(h * this.campLanternUnit);
+    if (this.campGlint) this.campGlint.visible = !!by && flying;
+    if (!by) return;
+    const hand = by.body?.getObjectByName("prop_R") ?? by.body?.getObjectByName("hand_R");
+    const at = hand ? hand.getWorldPosition(new THREE.Vector3()) : by.root.position.clone().setY(by.root.position.y + 1);
+    if (!to || L!.t0 === undefined) {
+      // In his hand, hung by its hook.
+      this.campLanternFrom.copy(at);
+      lan.position.set(at.x, at.y - h, at.z);
+      return void lan.rotation.set(0, 0, 0);
+    }
+    const k = Math.max(0, Math.min(1, (st.snap.tick - 1 + st.t - L!.t0) / Math.max(1, L!.ticks ?? 1))), F = this.campLanternFrom;
+    const hip = to.root.position.clone().setY(to.root.position.y + HIP_LANTERN.at[1] * 1.8);
+    lan.position.set(F.x + (hip.x - F.x) * k, F.y - h + (hip.y - F.y) * k + Math.sin(Math.PI * k) * CAMP.toss.up, F.z + (hip.z - F.z) * k);
+    lan.rotation.set(0, 0, Math.sin(Math.PI * k) * 0.6);
+    this.campGlint?.position.set(lan.position.x, lan.position.y + h / 2, lan.position.z);
   }
 
   /**
@@ -5180,6 +5250,7 @@ export class World {
     this.stepShip(st, time);
     this.stepFight(st, time);
     this.stepCamp(st, time);
+    this.stepCampLantern(st);
     this.stepTrial(st);
     this.stepDaywalk(st, time);
     this.stepHub(st, time);
