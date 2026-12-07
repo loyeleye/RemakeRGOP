@@ -2479,3 +2479,19 @@ in the firelight under Rook's "Then I'll light it."; the bar gone from the gate.
 My pick [D]: a strip of the hands, not a wide portrait, because Outrider's hand comes back when he takes the
 lantern off Rook's hip after run 2 [L, bible]. The tap matters more than the strip. Neither is built; the
 strip is new art and needs Ladi's go with the set. Ladi has not yet said yes to the tap or the strip.
+
+## 7 Dec 2026, 11:23 AM: ways to show the lantern thrown back [facts and estimates from the build thread]
+- The lantern is NOT on Rook's hip in the camp today: "it is on nobody's figure, only in strips." The build can
+  hang a prop on his left hip (it does for the shut lantern after run 8) and a model of Lumi's lantern exists
+  (the teaser uses it). Small build work, no new art; the cast thread's numbers for the model need checking,
+  and the build needs a rule on when it leaves his hip (Outrider takes it at run 2's end [L, bible]).
+- Way 1, a second strip: minutes to wire; the art is the cutscene thread's and needs Ladi's yes for a render.
+- Way 2, on the figures as the teaser does: the lantern model in the lantern man's hand from his first line,
+  his arm flicks (bent in code, tuned by frames), the lantern flies in an arc to Rook and hangs on his hip;
+  Rook's arm raised in code, roughly. "About half a day of build with headless frame checks, no renders, no
+  Spark." The lantern is drawn larger than life to read. Reads without a strip.
+- Way 3, a sound alone: gameplay's to make; "alone it would not tell the player what happened."
+- The build thread's pick: way 2 with the hip lantern, plus the sound if Ladi wants it, keeping the first
+  strip. Way 1 is the cheapest fallback.
+My view, told to Ladi: way 2. It also puts the lantern on his hip through the camp, which the story needs for
+Outrider taking it from his hip after run 2. Ladi has not chosen.
