@@ -213,7 +213,6 @@ Unchanged.
 - Rook: "One of what?"
 - Outrider: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
-- Rook, thought: "Wait, I lit that fire for them."
 - From here as built.
 
 ## QUESTIONS FOR LADI (yes or no is enough)
@@ -237,7 +236,6 @@ Unchanged.
    wick so that "trimming" is the right word?
 7. **One small call for your ear:** the dots on "Let me take a look...". ("I'd have held on." is answered,
    11:31 AM: it is cruel, and Rook's "..." answers it. It stays.)
-8. **"Wait, I lit that fire for them."** Both whole readers called it his weakest line. You said it does not
-   bother you. Leave it?
+8. **"Wait, I lit that fire for them."** ANSWERED 11:31 AM: cut. Nothing stands in its place.
 9. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
    the yard. Do you want one moment of that here, or is that for after the yard as planned?
