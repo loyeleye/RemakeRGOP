@@ -2699,3 +2699,13 @@ dark and the boy walks out past the light's edge with a spark held up; Rook: "Go
 not on any page.
 Mistake: I told Ladi the lines would go to "the cast thread to be voiced". Takes are made by the gameplay
 thread (as on 6 Dec); the cast thread makes figures and clips. Corrected in my next reply.
+
+## 7 Dec 2026, 12:55 PM: the set sent to the build thread and the gameplay thread [L go passed by id]
+File: `part2-crew-final-set.md` (80 spoken lines V1 to V80 with acting notes, 29 of them Rook's; 13 thoughts,
+unvoiced; sixteen build items; the cut list). Checked by script against the read-through both ways: every V
+and T text is on the page and every quoted line on the page is in the set. Copied to
+`/mnt/project-files/story/` with the read-through and `voice-direction-rook-remake.md` (its 6 Dec day
+section marked superseded). Ladi's 12:44 PM and 12:48 PM messages attached to both notes. Build thread: all of
+part B, the stills question for the morning, asked to report anything the game cannot show. Gameplay thread:
+takes only where words are new or changed, the count before starting, the two behaviours in play. Not sent:
+the toss at sit-down. Waiting on both.
