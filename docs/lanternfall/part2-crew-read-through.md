@@ -1,13 +1,13 @@
 # Part 2: the crew's camp, run 1 to run 4, to read in one sitting (story thread, 7 Dec 2026, 11:13 AM)
 
 This is `part2-crew-lines-book-voices-2.md` with every mark taken off, so it reads as the player would meet
-it. Every line here is a draft. Nothing is in the build and no takes are made. "Again" is what a person says
-if tapped a second time. "Rook, thought" is a thought bubble.
+it. "Again" is what a person says if tapped a second time. "Rook, thought" is a thought bubble (never voiced).
+
+**RULED BY LADI, 7 Dec 2026, 12:48 PM, and sent to be built and voiced.** Ladi, 12:44 PM: "Okay are there any open questions? Otherwise, let's send these lines in to be voiced and built." The six open questions were answered at 12:48 PM (see the bottom). The set
+as sent is `part2-crew-final-set.md`. Agreed is not locked: Ladi judges the takes by ear and the build by eye.
 
 Round brackets say how a thing is shown: a still or strip, a figure on the map, a sound, or play. "Built"
-means preview 365 already shows it. Anything the game cannot show has been taken out.
-
-The questions I need a yes or no on are at the bottom.
+means a preview already shows it. Anything the game cannot show has been taken out.
 
 ## 1. THE FIRST NIGHT: WALKING ROUND THE CAMP
 **The player sees:** a ring of lamps round a cook fire; five adults and a hooded boy who sits apart; long hooked
@@ -39,7 +39,7 @@ an arm's length away.
   figure holding the lantern while they talk. Ladi, 12:25 PM: a high arc, because the two figures stand close.
   Built in preview 368, the build thread says: a two second high arc with a brass glint, clear at the top, the
   start and landing partly hidden by name tags, no arm moving yet; then on Rook's left hip until Outrider takes
-  it. The next two lines wait on Ladi seeing it.)
+  it. The next two lines are kept (Ladi, 12:48 PM), and talking to him stays optional.)
 - Rook: "Please don't throw it."
 - The lantern man: "It's brass, what harm?"
 - Again, the lantern man: "If it ever needs mending, bring it to me. I'd like to see
@@ -93,14 +93,14 @@ built. He cannot be seen to draw breath, so that is cut.)
 the ground in front of her. The boy sits against the west cart and does not move. (Figures, built. The rib
 dragged off the cart and the sharpening of hooks were mine and are not shown; cut.)
 
-**As Rook comes to the pot, the crew are already talking.** (Moved here from the second night as a try. Not
-built here.)
+**As Rook comes to the pot, the crew are already talking.** (Kept in the morning by Ladi, 12:48 PM. It plays
+before the free taps. Any still that rides it must not show night. Not built here.)
 - The gate one, to the cook: "We need to get a move on before she hunts us down. You remember what she did to the other
   group that disobeyed her..."
 - Rook: "Who's she?"
 - The cook: "Trust me, you don't wanna know"
 - Rook: "If she's coming here, I need to know."
-- Outrider (picked by Ladi, 12:21 PM): "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be
+- Outrider: "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be
   gone before she comes round."
 - Then taps in any order.
 
@@ -168,10 +168,10 @@ built here.)
 - Rook: "That's it, hold it right there."
 - On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
   he waits by the full lamp until Rook comes back in from the dark, turns to face him, and then walks on.
-  (A behaviour in play; not built.)
+  (A behaviour in play; not built. Wanted by Ladi, 12:48 PM.)
 - At the last post the boy's figure turns and looks back up the line of lit posts (built).
 - Rook: "That small one will still be going in the morning."
-- The boy's figure turns to face Rook (a turn; not built). The boy, a bark bubble: "..."
+- The boy's figure turns to face Rook (a turn; not built). The boy, a bark bubble: "..." (Wanted by Ladi.)
 - Outrider, coming down the lit road behind them: "Well, look at that, friend. Every one of them. I walked
   the whole road behind you and I couldn't find one out, and I was looking. A week we tried. You two go and get
   some sleep, you've earned it."
@@ -179,7 +179,7 @@ built here.)
 
 ## 6. THE SECOND NIGHT
 **The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy has moved
-since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. (His figure's place; not built.)
+since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. (His figure's place; not built. Wanted by Ladi.)
 - The lamp hand's tune plays. Two stills, built, held over the camp: his face, then his boot.
 - Rook, thought: "That's the tune Lumi hums at home."
 - When it ends, Rook: "Where did you learn that?"
@@ -193,20 +193,19 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - Rook: "At first light, whether the work's done or not."
 - Outrider: "First light. Here's my hand on it, friend." (A comic strip, built, rides his ask. I have not
   checked whether it shows his hand held out.)
-- The player's choice, two buttons: "Shake on it" and "Not yet." (NOT BUILT. Today there is no choice here,
-  and the build has one-button choices only.)
+- The player's choice, two buttons: "Shake on it" and "Not yet." (Agreed by Ladi, 12:48 PM. NOT BUILT. Today
+  there is no choice here, and the build has one-button choices only.)
 - On "Not yet.", Outrider lowers his hand: "Then we're all here another night, friend. There's no harm in it. My
   hand's still good when you want it." The player is back in the walkable camp. Tapping Outrider again: "We move
   out first light. Not a second later, friend." and the two buttons return.
-- After the tap, a comic strip: the two hands clasped in the firelight. (NOT BUILT; new art from the cutscene
-  thread.) Rook: "Then I'll light it."
+- On "Shake on it", Rook: "Then I'll light it." (No strip of the hands: Ladi, 12:48 PM.)
 - The bar is gone from the gateway, with its sound (built).
 
 ## 7. THE ROAD TO THE YARD
 - The walk down the posts he lit (play, built). Today Outrider walks at Rook's west shoulder and the rest follow
   in a file, the boy last.
-- The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
-  it and looks up at it, then at Rook, and walks on. (A behaviour on the walk; not built.)
+- The boy walks at Rook's side, not with the crew. (A behaviour on the walk; not built. Wanted by Ladi. His
+  slowing at the small lamp is cut.)
 - At the yard, the cook, to the boy: "You stay by the wagons. You don't come down till I come and get you."
 - Rook, thought: "One fire, then three nights' walking."
 
@@ -229,27 +228,17 @@ the edge of the yard's light from the start of the run, and the boy's figure is 
 - It comes over the wall.
 - From here as built.
 
-## QUESTIONS FOR LADI (yes or no is enough)
-1. **The boy, shown by what his figure does.** In the lamp run, after the small lamp, he waits for Rook and
-   turns to him before walking on. On the road the next night he walks beside Rook and slows at the small lamp.
-   On the second night he sits beside Rook's place. At the end of the lamp run he turns to Rook with a "..."
-   bubble. Gameplay says the wait is a small job and holds nobody up; the slowing at the small lamp is a
-   moderate job and may be too small to see. Do you want them?
-2. **The talk about the woman.** TRIED, at your word: it now opens the morning of the day, with your words
-   unchanged. Readers compared it blind with the second night, dusk and the first night, and the morning won
-   every time. Keep it in the morning?
-3. **The salvage lie.** ANSWERED 11:29 AM: keep.
-4. **The handshake.** As drafted: two buttons, "Shake on it" (yours) and "Not yet." A decline puts the player back
-   in the camp with the offer open. On the yes, a strip of the two hands clasped, under "Then I'll light it."
-   Is the decline right as drafted, is "Not yet." the right wording, and do you want the strip?
-5. **The lantern thrown back.** ANSWERED 11:30 AM: no strip. The toss is shown on the map; the fallback is his
-   figure holding the lantern while they talk.
-6. **Rook mending her lamp by day.** No hand can be shown. As drafted his figure walks to a ring lamp and its
-   light steadies. Is that right for a lamplighter who lights by pulling, and do the camp lamps burn oil on a
-   wick so that "trimming" is the right word?
-7. **One small call for your ear:** the dots on "Let me take a look...". ("I'd have held on." is answered,
-   11:31 AM: it is cruel, and Rook's "..." answers it. It stays.)
-8. **Rook's thought at the yard.** ANSWERED 11:50 AM: "The shadows have all disappeared...", right before the
-   offspring comes. Shapes in the yard and the boy by the wagons are to be built.
-9. **The boy and danger.** Every reader said he never risks anything and Rook never notices him back before
-   the yard. Do you want one moment of that here, or is that for after the yard as planned?
+## THE QUESTIONS, ALL ANSWERED BY LADI (7 Dec)
+1. **The boy, shown by what his figure does.** 12:48 PM: "1. Yes". He waits for Rook after the small lamp and
+   turns to him; he walks beside Rook on the road to the yard; he sits beside Rook's place on the second night;
+   he turns to Rook with a "..." bubble at the end of the lamp run. His slowing at the small lamp is dropped.
+2. **The talk about the woman.** 12:48 PM: "Yes, stills might need to be adjusted if they show as nighttime stills". It stays in the morning.
+3. **The salvage lie.** 11:29 AM: keep.
+4. **The handshake.** 12:48 PM: "3. Yes". Two buttons, "Shake on it" and "Not yet."; the decline as drafted; no
+   strip of the hands.
+5. **The lantern thrown back.** 11:30 AM: no strip, the toss on the map. Built in preview 368. 12:48 PM: "Keep, should still be optional". Both lines stay and talking to the lantern man stays optional.
+6. **Rook mending her lamp by day.** 12:48 PM: "4. Yes". His figure walks to a ring lamp and its light steadies;
+   "Let me take a look..." keeps its dots.
+7. **Rook's thought at the yard.** 11:50 AM: "The shadows have all disappeared...", right before the offspring
+   comes.
+8. **A moment of risk for the boy before the yard.** 12:48 PM: "No moment of risk". It stays for after the yard.

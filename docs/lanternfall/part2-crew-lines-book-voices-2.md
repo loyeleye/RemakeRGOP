@@ -107,8 +107,8 @@ an arm's length away.
 - The lantern man [D, new]: "I'm giving it back. I only wanted a look at how it's put together. Here."
 - He throws it back, and the player sees it on the map: the lantern flies from his figure to Rook's and then
   hangs on Rook's hip. (BUILT in preview 368, build thread's word, 7 Dec 12:38 PM: the lantern hangs from his hand from the walk in; after his first talk is read it flies in a high arc to Rook over 2 seconds, about half a figure tall with a brass glint; clear at the top of the arc, start and landing partly hidden by name tags; no arm moves, throw and catch clips asked of the cast thread; then it hangs on Rook's left hip until Outrider takes it in run 2's ending. Gap: if the lantern man is never tapped on night 1 it is on Rook's hip the next day anyway. The toss will hang on the "Here." line when the lines go over.) A high arc [L, 7 Dec 12:25 PM, to the build thread, copied to me: "It probably has to be a high arcing throw since Rook and the lantern man are very close to each other on the map"]. Rook's "Please don't throw it." and "It's brass, what harm?" are HELD until the build reports [L, 12:23 PM: "That will influence whether that line should be changed or kept"]. [L, 7 Dec 11:30 AM: "I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens."]
-- Rook [D, as agreed 6 Dec]: "Please don't throw it."
-- The lantern man [D, as agreed 6 Dec; back after the test; said without looking up, a voice direction]: "It's brass, what harm?"
+- Rook [D, as agreed 6 Dec; KEPT [L, 7 Dec 12:48 PM: "Keep, should still be optional"]: "Please don't throw it."
+- The lantern man [D, as agreed 6 Dec; back after the test; said without looking up, a voice direction; KEPT [L, 7 Dec 12:48 PM; his talk stays optional]: "It's brass, what harm?"
 - Again, the lantern man [D, new]: "If it ever needs mending, bring it to me. I'd like to see
   inside it."
 
@@ -160,8 +160,8 @@ built. He cannot be seen to draw breath, so that is cut.)
 the ground in front of her. The boy sits against the west cart and does not move. (Figures, built. The rib
 dragged off the cart and the sharpening of hooks were mine and are not shown; cut.)
 
-**As Rook comes to the pot, the crew are already talking.** (Not built here: today this exchange opens the
-second night. Moved to the morning as a try [L, 7 Dec 11:53 AM: "Let's try moving the she sits talk to the day."]; the morning won every blind comparison, see `workflow/she-talk-placement-test.md`. Ladi's words are unchanged.)
+**As Rook comes to the pot, the crew are already talking.** (KEPT in the morning [L, 7 Dec 12:48 PM: "Yes, stills might need to be adjusted if they show as nighttime stills"]. It plays before the free taps. Not built here: today this exchange opens the
+second night. Record of the four placements: `workflow/she-talk-placement-test.md`. Ladi's words are unchanged.)
 - The gate one, to the cook [L]: "We need to get a move on before she hunts us down. You remember what she did to the other
   group that disobeyed her..."
 - Rook [L]: "Who's she?"
@@ -238,11 +238,10 @@ second night. Moved to the morning as a try [L, 7 Dec 11:53 AM: "Let's try movin
 - Rook [D]: "That's it, hold it right there."
 - On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
   he waits by the full lamp until Rook comes back in from the dark, turns to face him, and then walks on.
-  [the boy, BEHAVIOUR IN PLAY, not a still; D, new; gameplay 11:00 AM: a few lines, holds nobody up]
+  [the boy, BEHAVIOUR IN PLAY, not a still; D; WANTED [L, 7 Dec 12:48 PM: "1. Yes"]; gameplay 11:00 AM: a few lines, holds nobody up]
 - At the last post the boy's figure turns and looks back up the line of lit posts (built).
 - Rook [D]: "That small one will still be going in the morning."
-- The boy's figure turns to face Rook (a turn; not built). The boy, a bark bubble [D, new; after Ladi's ruling
-  on Rook's silence]: "..."
+- The boy's figure turns to face Rook (a turn; not built). The boy, a bark bubble [D; WANTED [L, 7 Dec 12:48 PM: "1. Yes"]]: "..."
 - Outrider, coming down the lit road behind them [D]: "Well, look at that, friend. Every one of them. I walked
   the whole road behind you and I couldn't find one out, and I was looking. A week we tried. You two go and get
   some sleep, you've earned it."
@@ -251,7 +250,7 @@ second night. Moved to the morning as a try [L, 7 Dec 11:53 AM: "Let's try movin
 ## 6. THE SECOND NIGHT
 **The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy has moved
 since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. [the boy,
-PLACEMENT of his figure in the camp, not a still; D, new]
+PLACEMENT of his figure in the camp, not a still; D; WANTED [L, 7 Dec 12:48 PM: "1. Yes"]]
 - The lamp hand's tune plays. Two stills, built, held over the camp: his face, then his boot.
 - Rook, thought [D, as built]: "That's the tune Lumi hums at home."
 - When it ends, Rook [D]: "Where did you learn that?"
@@ -265,23 +264,20 @@ PLACEMENT of his figure in the camp, not a still; D, new]
 - Rook [D]: "At first light, whether the work's done or not."
 - Outrider [D]: "First light. Here's my hand on it, friend." (A comic strip, built, rides his ask. I have not
   checked whether it shows his hand held out.)
-- The player's choice, two buttons: "Shake on it" [L, 7 Dec 11:27 AM: "Change "Take his hand" to "Shake on it""] and "Not yet." (NOT BUILT. Today there is no choice here: a
+- The player's choice, two buttons: "Shake on it" [L, 7 Dec 11:27 AM: "Change "Take his hand" to "Shake on it""] and "Not yet." [D; the two buttons, the decline and its line AGREED [L, 7 Dec 12:48 PM: "3. Yes"]] (NOT BUILT. Today there is no choice here: a
   tap on Outrider starts the ask, and after 12 seconds he asks anyway. The build has one-button choices only, as
   at "Sit down and eat?"; a second button needs the build's word.) [L, 7 Dec 11:24 AM: "The one button tap comes with the caveat that there should be an option to decline."]
 - On "Not yet.", Outrider lowers his hand [D, new]: "Then we're all here another night, friend. There's no harm
   in it. My hand's still good when you want it." The player is back in the walkable camp; everyone has their
   second-tap lines; the gateway gives "Past those lamps I would not last the night." Tapping Outrider again [L, 7 Dec
   11:27 AM, Ladi's own line]: "We move out first light. Not a second later, friend." and the two buttons return. No limit on declines; nothing punishes one.
-- After the tap, a comic strip: the two hands clasped in the firelight. (NOT BUILT; new art from the cutscene
-  thread.) [L, 7 Dec 11:21 AM: "It could be a comic strip or still or wide portrait after the one button tap if the visual handshake is needed." A strip of the hands is my pick, D: the same hand takes the lantern off his hip after run 2.]
-  Rook [D]: "Then I'll light it."
+- On "Shake on it" there is NO strip of the hands [L, 7 Dec 12:48 PM: "3. Yes" to my default of no strip; the strip was my earlier pick and is withdrawn]. Rook [D]: "Then I'll light it."
 - The bar is gone from the gateway, with its sound (built).
 
 ## 7. THE ROAD TO THE YARD
 - The walk down the posts he lit (play, built). Today Outrider walks at Rook's west shoulder and the rest follow
   in a file, the boy last.
-- The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
-  it and looks up at it, then at Rook, and walks on. [the boy, BEHAVIOUR ON THE WALK, not a still; D, new; gameplay 11:00 AM: walking beside Rook is easy, the look is moderate work and may be too small to see]
+- The boy walks at Rook's side, not with the crew. [the boy, BEHAVIOUR ON THE WALK, not a still; D; WANTED [L, 7 Dec 12:48 PM: "1. Yes"]; gameplay: easy. CUT with Ladi's yes to my default: the boy slowing at the small lamp and looking up, which gameplay said may be too small to see.]
 - At the yard, the cook, to the boy [D]: "You stay by the wagons. You don't come down till I come and get you."
 - Rook, thought [D]: "One fire, then three nights' walking."
 

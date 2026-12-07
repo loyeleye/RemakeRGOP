@@ -281,7 +281,20 @@ own? Come and eat, friend."), since these sit between them:
   "You lit that?" [L, Ladi after playing it: the player needs time "to process the first thought"]. My "straight
   on" is withdrawn.)
 
-## The day at the crew's camp (added 6 Dec, 6:09 PM; Ladi's go: "The lines all look good. we can voice them and add them to the build", 6:09 PM)
+## The crew's camp, run 1 to run 4, as ruled 7 Dec (added 7 Dec, 12:48 PM; Ladi's go, 12:44 PM: "Okay are there any open questions? Otherwise, let's send these lines in to be voiced and built.")
+**The lines and acting notes for this whole stretch are now in `part2-crew-final-set.md`, part A**: 80 spoken
+lines numbered V1 to V80 (29 of them Rook's), from the first night at the camp to Outrider's confession after
+the fire. That file replaces, for this stretch: lines 1 and 2 above (the border road), line 3's neighbours in
+run 2, and the whole of "The day at the crew's camp" below (lines 28 to 32 and the crew's lines with them).
+- Unchanged words, so the existing takes stand if the manifest agrees: "Keep it small." (1), "One of what?"
+  (3), "Where are the boy's people?" (28).
+- Changed or new: everything else of Rook's in the stretch. Line 2 is now "That small one will still be going
+  in the morning."; 29a is now "There is, every night. Lighting the lamps against it was my work."; 29b and 30
+  are gone; 31 is now "That's the shutter catch off a lamp."; 32 is now "How far is the big town?".
+- Rook's thoughts are bubbles and are not voiced. The two "..." bubbles are not voiced.
+- How he sounds is unchanged: the sheet at the top of this file.
+
+## SUPERSEDED 7 Dec by the section above: The day at the crew's camp (added 6 Dec, 6:09 PM; Ladi's go: "The lines all look good. we can voice them and add them to the build", 6:09 PM)
 Daylight, the morning after his first night at the crew's fire. He walks round the camp and talks to them one
 at a time. He wants the way home. Until the lamp hand says "the lift" he has no word for it.
 
