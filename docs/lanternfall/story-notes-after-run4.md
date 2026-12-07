@@ -2558,3 +2558,12 @@ comes after run 6; Rook already notices him (asks the cook where his people are;
 needs no built-up reason to pull a child from a monster, so "Get the kid away from it!" [L] lands on its own.
 Offered to take the question off the page if Ladi agrees.
 Lesson, third time today: do not put my own labels in front of Ladi. Write the question out in full.
+
+## 7 Dec 2026, 11:32 AM: a thought for the yard, if there is one [L question; D candidates, untested]
+Ladi, 11:32 AM: "If you were to put a thought, what matches your current references?"
+My reading, told to Ladi: a thought for the yard in place of the cut one (and asked if Ladi meant the boy).
+His references are his own settled thoughts, since he has no book model. What they share: he looks at one
+real thing in front of him and the player draws the conclusion. The cut thought stated the conclusion and
+looked at nothing.
+Candidates, not on the page, not tested: "Those hooks were never for iron." (my pick; pays off "Too heavy for
+lamp work.") and "They had the poles down here before I lit it." My lean is still no thought there.
