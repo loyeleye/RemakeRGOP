@@ -2754,3 +2754,15 @@ coordinator passed on from Ladi. Each line will be marked Sogni (plain) or Gemin
 thread is holding the current takes.
 Lesson: a note written to keep him from sounding deep and grave went too far the other way. Courtesy is his
 manner in this camp; it is never the feeling of a line.
+
+## 7 Dec 2026, 1:16 PM to 1:19 PM: the build thread's word on what is on screen; the one corrected Rook list
+Build thread, 1:16 PM: 24 of Rook's 29 lines play on the map as a bubble over his small figure with no face
+readable. Pictures: V8, first 1.7 s under the old C6 strip fading (the lantern on the man's palm, Rook's hand
+reaching); V23 and V26 over still yard 5 (he sits with the bowl, head tipped up, searching, sober); V71, first
+1.7 s under the ask strip (Outrider smiling, hand out); V79 under arrival strip A (Outrider's wide grin). V66
+follows the two tune stills (his face sober, brows lifted). The "she" strip is a night picture and rides
+nothing in the morning (this answers Ladi's 12:48 PM note about night stills). By day the camp lamps are out
+in the build, so the lamp Rook goes to is lit, not steadied. T13 is a timed bubble, since run 2's ending is
+timed. The set is built from (committed, not yet published).
+The list: `part2-crew-final-set.md`, section A2. 25 lines; 15 Gemini (feeling that needs direction), 10 Sogni
+(plain) after Ladi's 1:14 PM message. V29, V34, V61 and V79 keep their takes. Sent to the voice thread.
