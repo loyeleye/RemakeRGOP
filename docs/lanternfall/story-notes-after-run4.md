@@ -2259,3 +2259,11 @@ till morning."; "How many days to the big town on foot?" in place of "How far is
 the camp is the one place so far where he is the expert, and being seen good at his trade holds a scene
 without making him louder. Offered to go through his camp lines and show only the ones I would touch. Waiting
 on Ladi. None of Ladi's own lines for him would change.
+
+## 7 Dec 2026, 8:12 AM: Rook says "Let me take a look..." before he fixes her lamp [L wording]
+Ladi, 8:12 AM: "For the you're trimming line. You should preface it with him saying \"Let me take a look...\""
+The beat on `part2-crew-lines-book-voices-2.md`: the lamp hand [D] "A lamplighter. Good, then you can do mine
+tonight. Half of them are out by midnight and I'm sick of getting the blame." / Rook [L] "Let me take a
+look..." / he takes the lamp, pinches the wick down, hands it back / Rook [D] "You're trimming them too long.
+That one will last till morning." In the bible under Rook. Ladi adding to the trimming line is not a ruling on
+its wording or on the other two Rook proposals of 8:11 AM; those still wait. Not in the build.

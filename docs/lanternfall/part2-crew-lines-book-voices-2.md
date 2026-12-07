@@ -118,8 +118,12 @@ Same as you. Sit." / Again: "Sit and eat."
 **The lamp hand.**
 - The lamp hand [D, as agreed 6 Dec]: "Is there dark up there? Proper dark, like this?"
 - Rook [D]: "There is, every night. Lighting the lamps against it was my work."
-- The lamp hand [D, changed after the test]: "A lamplighter. Good, then you can do mine tonight. I'm sick of
-  getting the blame for them."
+- The lamp hand [D]: "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and
+  I'm sick of getting the blame."
+- Rook [L, 7 Dec 8:12 AM]: "Let me take a look..."
+- He takes the lamp, pinches the wick down and hands it back.
+- Rook [D, proposed 7 Dec 8:11 AM, not yet judged as worded]: "You're trimming them too long. That one will last
+  till morning."
 - Again [D, changed after the test]: "Don't touch those. I've only just done them, and they've got to be right."
 - After that, Rook, thought [D, as agreed 6 Dec]: "Too heavy for lamp work."
 
