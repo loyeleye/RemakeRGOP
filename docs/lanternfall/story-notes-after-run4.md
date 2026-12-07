@@ -2597,3 +2597,9 @@ the question reads slow, since he has just been told what is coming; placed befo
 yours?" his unease comes first and Outrider confirms it, and nothing stands between Outrider's last line and
 the arrival. It is on the pages in that earlier place; Ladi has not ruled on the place. It needs the shapes
 drawn at the yard (build: two or three hours, no art; maps to place them). Goes with the set.
+
+## 7 Dec 2026, 11:47 AM: the yard thought goes after Outrider's line [L]
+Ladi, 11:47 AM: "I think that placement is too early for that line"
+Moved back on both pages: Outrider's hooks line; the shapes go; Rook's two taps, "The shadows have all
+disappeared..." / "Why does it feel like something worse is coming?"; then it comes over the wall. My earlier
+placing is withdrawn. The shapes leave on Outrider's line, so the thought has something to notice.
