@@ -1,4 +1,4 @@
-# Part 2: the crew, end to end, from the net to run 4 (story thread, 6 Dec 2026, 8:45 PM)
+# Part 2: the crew, end to end, from the net to run 4 (story thread, 6 Dec 2026, 8:15 PM)
 
 Status: step 1 of the deep dive Ladi asked for. This page is the crew's whole time on screen AS BUILT, read in
 one sitting, and what that reading shows. No new lines. The findings are mine [D].

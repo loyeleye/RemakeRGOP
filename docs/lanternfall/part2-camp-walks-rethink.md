@@ -1,4 +1,4 @@
-# Part 2: the camp walks, rethought from the ground (story thread, 6 Dec 2026, 8:25 PM)
+# Part 2: the camp walks, rethought from the ground (story thread, 6 Dec 2026, 8:12 PM)
 
 Status: DIAGNOSIS and PROPOSED METHOD, all my draft [D] except the quotes. No new lines yet, on purpose.
 Nothing here has had a cold read.
@@ -88,7 +88,7 @@ is checking, and what he decides it means.
 **G. Read all three walks through in one sitting, cold, before Ladi sees lines.**
 
 ## Calls that are Ladi's
-1. Why does Rook light the brazier? (Card sent 8:25 PM.) My lean: a trade for the road to the lift, with the
+1. Why does Rook light the brazier? (Card sent 8:13 PM.) My lean: a trade for the road to the lift, with the
    debt he feels as the warmth on it.
 2. Is my sentence for the mistake (A) the mistake Ladi means?
 3. What do the crew say the fire is for? As drafted: warmth and keeping the dark back.
