@@ -41,22 +41,29 @@ wagon one of them has Lumi's lantern in his hands. The player walks Rook round. 
 **The cook**, at the pot. She holds a bowl out before he has asked.
 - The cook [D]: "Here. Eat it while it's hot."
 - Rook [D]: "That's kind."
+- Rook, thought [D, proposed to Ladi 9:17 PM; replaces "Granny kept a warm fire too." at his seat]: "Granny fed
+  me too."
 - Rook, thought [L, kept 6 Dec 9:13 PM]: "I'll eat, and I'll watch their hands while I do."
+  (Why the first thought moved here. Ladi, 9:16 PM [L], on my softened line: "It seems like it comes out of left
+  field a bit and also kind of seems paranoid - the difference between what he's saying and what he's thinking
+  is a bit unlikeable unless you give him a reason to be that paranoid. You may need to elude to his suspicion
+  in a different way." So the reason is shown at the bowl, before the wary thought.)
 - Again, the cook [D]: "There's more when that's gone."
 
 **The lantern man**, at the back wagon, turning Lumi's lantern over in his hands. Outrider is on his keg an
 arm's length away. (The picture of the lantern on a stranger's palm is held here, as built.)
+Ladi, 9:17 PM [L], on the version where Outrider lobbed it: "This might be too big of a clue to be honest. What do
+you think? Like I wouldn't trust Outrider after he does something like this at all." I agreed: the toss goes
+back to the lantern man and Outrider is the one who says to give it back. Proposed to Ladi 9:18 PM [D]:
 - The lantern man [D]: "Look at the cage on this. One piece, not a join in it. Who makes that?"
 - Rook, thought [L, kept 6 Dec 9:13 PM; the lantern is "the one thing he would be guarded about"]: "He weighed
   that like a man who means to sell it."
 - Rook [D]: "They're made that way at home. I'd like it back."
-- The lantern man [D]: "Easy, I'm only looking."
-- Outrider reaches over, takes it out of the lantern man's hands and lobs it to Rook without looking [L, 28 Nov:
-  Outrider tosses it back; "the insult is the carelessness"].
-- Outrider [D]: "There you are, friend."
-- Rook catches it in both hands and hooks it on his hip.
+- Outrider, from his keg [D]: "That's the man's own. Give it him back."
+- The lantern man [D]: "Easy, I'm only looking. Here, catch."
+- He lobs it. Rook catches it in both hands and hooks it on his hip.
 - Rook [D]: "Please don't throw it."
-- Outrider [D]: "It's brass, friend. What harm?"
+- The lantern man, already back at his tray [D]: "It's brass, what harm?"
 - Again, the lantern man [D]: "One piece. I'd like to know how."
 
 **The gate one**, by the open gate.
@@ -85,8 +92,7 @@ arm's length away. (The picture of the lantern on a stranger's palm is held here
 - The fire. Rook, thought (approved): "Five of them, and the boy makes six."
 - The bar leaning by the gate. Rook, thought [D]: "A bar that thick is for keeping something out."
 - The gateway. Rook, thought [D, as built]: "Past those lamps I would not last the night."
-- His place by the fire. Rook, thought [D]: "Granny kept a warm fire too." Then the choice, as built: "Sit down
-  and eat?"
+- His place by the fire. The choice, as built: "Sit down and eat?" (The Granny thought moved to the cook's bowl.)
 
 ## 2. THE FIRST NIGHT: AT HIS PLACE (one picture, as built: he looks up at the black where the sky should be)
 - Rook [D]: "Is there a way back up there?"
@@ -134,7 +140,7 @@ points him to the lift; he learned of it last night.
 **Outrider**, by the back wagon [D; replaces both earlier versions of his first talk].
 - Rook: "How far is the big town?"
 - Outrider: "Three nights, friend, and not a lamp on the road. Can a man walk that with no light in him? He
-  cannot. But we're going there ourselves the day our work here is done, and you'd walk in the middle of us."
+  cannot. But we're going there ourselves the day our work here is done, and you'd walk with us."
 - Rook: "I'd be glad of that. What's the work?"
 - Outrider: "The old yard, down that road. There's a thing we've been after a good while, and the yard is where
   we'll have it. A week we've been at it and we can't get the road lit, never mind the fire."
