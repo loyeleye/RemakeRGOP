@@ -181,7 +181,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V40 Rook (Ladi's words, dots kept):** "Let me take a look..." Strength 1.
   Scene: she has just complained about her lamps. Direction: practical and willing, his mind already on
   the lamp. It trails off as he turns to it.
-- (His figure walks to the nearest ring lamp and turns to it, and its light steadies.)
+- (His figure walks about five tiles to the nearest ring lamp and turns to it. By day the camp lamps are out in the build, so that lamp is lit from then on; it does not "steady". V41 comes 1.2 s after he reaches it. Build thread, 1:16 PM.)
 - **V41 Rook:** "You're trimming them too long. That one will last till morning now." Strength 1.
   Scene: he has just set one of her lamps right. Direction: plain and sure, telling her what was wrong so
   she can put it right herself. Helpful and businesslike.
@@ -263,8 +263,10 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 ### 6. The second night (the crew on their seats, the gate barred; it opens on the tune)
 - T11 Rook, thought, as the lamp hand's tune plays: "That's the tune Lumi hums at home."
 - **V66 Rook:** "Where did you learn that?" Strength 2.
-  Scene: she has just played a tune on her squeezebox, and it is the one his daughter hums. Direction:
-  startled and intent. He has to know. A real question. The weight is on "that".
+  Scene: she has just played a tune on her squeezebox, and it is the one his daughter hums. The picture just
+  before is his face close: brows lifted, eyes aside, mouth shut, sober. The line comes 1.2 s after the tune
+  stops, in the hush. Direction: caught by it, sober and intent. He has to know. A real question. The weight is
+  on "that".
 - **V67 The lamp hand:** "That old thing? Everybody knows it down here. My gran taught me. Why, do you like it?"
   Careless, pleased to be asked. "Why, do you like it?" is fishing for a compliment.
 - **V68 Rook:** "My daughter hums that in the mornings." Strength 2. [kept by Ladi, 10:41 AM]
@@ -306,7 +308,48 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Eager, sure it is going to work. "We owe one, friend, all of us do" is the one place something harder shows.
   (This replaces "The kind that eats every light it finds. We owe one of them, friend. Tonight we put our hooks
   in its back while it feeds.")
-- T13 Rook, thought (Ladi's words; one tap, right before it comes over the wall): "The shadows have all disappeared..."
+- T13 Rook, thought (Ladi's words; one bubble, right before it comes over the wall; the build shows it on a timer, since run 2's ending is timed): "The shadows have all disappeared..."
+
+## A2. Rook: the one corrected list for retakes (7 Dec, 1:17 PM)
+Why: Ladi, in the gameplay thread, 1:12 to 1:14 PM: "Rook's acting direction in the lantern toss is not correct. He says "I'd like it back" happily." / "A lot of his lines were made coached wrong" / "I think gameplay / build / story need to sync to get the correct emotions for each of his lines" / "Not all Rooks lines need to be made in Gemini either. If they are low strength / not much emotion they can be done in Sogni."
+"On screen" is the build thread's word (1:16 PM). The full note for each Gemini line is in part A above, and
+each one names the feeling first. Sogni reads the words only, so a Sogni line gets no note.
+
+| Line | Words | On screen | Feeling | Model |
+|---|---|---|---|---|
+| V2 | "Thank you. I wouldn't have made it till morning." | map, bubble; just inside the gate, right after Outrider's welcome | relieved and earnest; the second sentence sober | Gemini |
+| V5 | "I'll work for it." | map, bubble | serious, firm | Sogni |
+| V8 | "They're made that way at home. I'd like it back." | for its first 1.7 s the old strip is fading: the lantern on the man's palm, Rook's hand reaching | worried, earnest; "I'd like it back" serious and pressing | Gemini |
+| V11 | "Please don't throw it." | map, bubble; as the lantern lands in his hand after a 2.3 s throw | alarmed, quick; an earnest plea | Gemini |
+| V14 | "Do those shapes ever come inside the lamps?" | map, bubble; at the gate, the shapes' hush at its loudest | uneasy, watchful | Gemini |
+| V18 | "Every day, and twice when the work's heavy." | map, bubble | plain, honest, a little puzzled | Sogni |
+| V23 | "Is there a way back up there?" | full-screen still: he sits with the bowl, head tipped up at the black, searching, sober | earnest, pressing; hope and worry both | Gemini |
+| V26 | "My daughter's up there. She's nine, and I have to get home to her." | the same still | the one line where the feeling shows; a little hurried, almost pleading | Gemini |
+| V31 | "If she's coming here, I need to know." | map, bubble; by day at the pot, no picture | serious, firm | Gemini |
+| V38 | "There is, every night. Lighting the lamps against it was my work." | map, bubble | plain, serious | Sogni |
+| V40 | "Let me take a look..." | map, bubble; then he walks to a lamp | practical, willing | Sogni |
+| V41 | "You're trimming them too long. That one will last till morning now." | map, bubble; 1.2 s after he reaches the lamp, which is now lit | plain, sure | Sogni |
+| V43 | "None of the posts down that road are lit." | map, bubble | serious, a little troubled | Sogni |
+| V47 | "That's the shutter catch off a lamp." | map, bubble | plain, sure | Sogni |
+| V50 | "How far is the big town?" | map, bubble | pressing; the question he came to ask | Gemini |
+| V52 | "Yes. Thank you. What's the work?" | map, bubble | relieved, quick, businesslike | Sogni |
+| V54 | "Every night I'm here, my girl is on her own." | map, bubble | worried, pressing, a little hurried | Gemini |
+| V59 | "If it gets us there a day sooner, show me the first post." | map, bubble | decided, serious, in a hurry | Gemini |
+| V63 | "That's it, hold it right there." | map, bubble; the lamp run | gentle, focused, to a child | Gemini |
+| V64 | "That small one will still be going in the morning." | map, bubble; last post, the boy looking back | gentle, plain, to the boy | Gemini |
+| V66 | "Where did you learn that?" | map, bubble; 1.2 s after the tune stops; his sober face just before | caught by it, sober, intent | Gemini |
+| V68 | "My daughter hums that in the mornings." | map, bubble | tender, plain; he misses her | Gemini |
+| V71 | "At first light, whether the work's done or not." | first 1.7 s under the ask strip fading: Outrider smiling, hand out | serious, firm; his one condition | Gemini |
+| V75 | "Then I'll light it." | map, bubble | serious, decided | Sogni |
+| V77 | "Now where's this iron of yours?" | map, bubble; the brazier roaring, after the cheer | brisk, businesslike, impatient to be gone | Sogni |
+
+15 Gemini, 10 Sogni. Kept as they are unless Ladi's ear says otherwise: V29 "Who's she?", V34 "Where are the
+boy's people?", V61 "Keep it small.", V79 "One of what?". If a Sogni line comes out with a smile in it or
+flat where he is worried, move that one line to Gemini with its note from part A.
+
+Three places where picture and line are worth Ladi's eye (told to Ladi, not changed by me): at V8 the old strip
+shows Rook's hand reaching for the lantern and then the map shows it thrown; by day the lamp Rook goes to is
+lit, not steadied; in arrival strip A Outrider's grin is broader than V78's "pleased, with a little apology".
 
 ## B. What the build has to show (beyond swapping the texts)
 What I believe is already built is marked. The build thread's word on its own build wins over mine.
@@ -325,9 +368,10 @@ What I believe is already built is marked. The build thread's word on its own bu
    opening of the second night.
 6. Ladi, 12:48 PM: "stills might need to be adjusted if they show as nighttime stills". If any still or strip
    rode these lines at night, please say which, so it can be dropped or redrawn by day. A new render needs
-   Ladi's own go.
-7. After V40, Rook's figure walks to the nearest ring lamp and turns to it, and that lamp's light steadies.
-   Then V41. No hand is shown.
+   Ladi's own go. ANSWERED by the build thread, 1:16 PM: the "she" strip is a night picture, so it rides nothing
+   now; V28 to V32 play on the map by day with no picture.
+7. After V40, Rook's figure walks to the nearest ring lamp and turns to it. As built (build thread, 1:16 PM): the
+   camp lamps are out by day, so that lamp is lit from then on. Then V41. No hand is shown.
 
 **The lamp run** (gameplay sized these on 7 Dec, 11:00 AM)
 8. On the first posts the boy walks on alone the moment a lamp is full, as now. After the small lamp he waits
@@ -351,7 +395,7 @@ What I believe is already built is marked. The build thread's word on its own bu
 15. At the yard, the cook's V76 to the boy, then T12.
 
 **After the fire**
-16. V77 to V80, then the shapes go (built in 366), then T13 as one tap, then it comes over the wall.
+16. V77 to V80, then the shapes go (built in 366), then T13 as one timed bubble, then it comes over the wall.
 
 ## C. Cut, or not in this set
 - CUT [Ladi, 11:31 AM]: Rook's thought "Wait, I lit that fire for them.", and its take if one is still wired.
