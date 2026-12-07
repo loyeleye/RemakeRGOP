@@ -34,8 +34,8 @@ an arm's length away.
 - Rook: "They're made that way at home. I'd like it back."
 - Outrider, from his keg: "Now, that's his. Give it back to the man."
 - The lantern man: "I'm giving it back. I only wanted a look at how it's put together. Here."
-- He throws it back. (NOT SHOWN today: there is no strip of the throw, and figures have no such gesture. As
-  drafted here it is a toss and catch sound, and Rook's next line says what happened. A question for Ladi.)
+- He throws it back, and the player sees it. (Not built. Ladi, 11:20 AM: to be shown. How it is shown is for the
+  build thread to say.)
 - Rook: "Please don't throw it."
 - The lantern man: "It's brass, what harm?"
 - Again, the lantern man: "If it ever needs mending, bring it to me. I'd like to see
@@ -225,8 +225,7 @@ Unchanged.
    "Now where's this iron of yours?" Keep?
 4. **The handshake as the player's own tap.** Today there is no choice there: Outrider asks and it goes on. Do
    you want a one-button choice, like "Sit down and eat?", before "Then I'll light it."?
-5. **The lantern thrown back.** It is not shown today, and "Please don't throw it." / "It's brass, what harm?"
-   lean on it. A sound and the lines, or is it worth a new strip?
+5. **The lantern thrown back.** ANSWERED 11:20 AM: it is to be shown, with extra work from the build thread.
 6. **Rook mending her lamp by day.** No hand can be shown. As drafted his figure walks to a ring lamp and its
    light steadies. Is that right for a lamplighter who lights by pulling, and do the camp lamps burn oil on a
    wick so that "trimming" is the right word?

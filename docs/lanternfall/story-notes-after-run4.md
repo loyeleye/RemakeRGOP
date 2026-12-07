@@ -2463,3 +2463,10 @@ turns to Rook with a "..." bubble at the end of the lamp run (in place of lookin
 Finding about my tests: this morning's cold readers praised "draws breath to speak" and the lantern thrown
 back. Neither would have reached a player. A blind read of a script tests the script, not the game.
 Lesson: a line page for this game carries, beside each action, how it is shown and whether that is built.
+
+## 7 Dec 2026, 11:20 AM: the lantern thrown back is to be shown [L]
+Ladi, 11:20 AM: "The lantern thrown back is not shown today: This can be done, but will require some extra work from the build thread. It is probably worth doing though"
+Recorded on both pages: the throw is seen by the player; how (a strip, or a clip on the figure) is the build
+thread's to say. My reading, told to Ladi: this says the throw is wanted, and it goes to the build with the
+rest of the stretch as one set; it is not a go to build it today. Asked the build thread what the ways and
+costs are.

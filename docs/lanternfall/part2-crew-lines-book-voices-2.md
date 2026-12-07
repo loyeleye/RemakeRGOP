@@ -105,8 +105,7 @@ an arm's length away.
 - Rook [D, as agreed 6 Dec]: "They're made that way at home. I'd like it back."
 - Outrider, from his keg [D]: "Now, that's his. Give it back to the man."
 - The lantern man [D, new]: "I'm giving it back. I only wanted a look at how it's put together. Here."
-- He throws it back. (NOT SHOWN today: there is no strip of the throw, and figures have no such gesture. As
-  drafted here it is a toss and catch sound, and Rook's next line says what happened. A question for Ladi.)
+- He throws it back, and the player sees it. (Not built. To be shown [L, 7 Dec 11:20 AM: "This can be done, but will require some extra work from the build thread. It is probably worth doing though"]. How it is shown is for the build thread to say.)
 - Rook [D, as agreed 6 Dec]: "Please don't throw it."
 - The lantern man [D, as agreed 6 Dec; back after the test; said without looking up, a voice direction]: "It's brass, what harm?"
 - Again, the lantern man [D, new]: "If it ever needs mending, bring it to me. I'd like to see
