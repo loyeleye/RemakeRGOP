@@ -1,0 +1,226 @@
+# Part 2: the crew, lines, THE BOOK-VOICE TRY, SECOND SET of references (story thread, 7 Dec 2026, 1:45 AM)
+
+Status: AN EXPERIMENT [D] for Ladi. Not in the build. No takes. Same scenes and jobs as before.
+
+**Ladi, 7 Dec 1:41 AM [L]:** "As far as I'm concerned all of the crews lines at this point are drafts." So no crew
+line on this page is fixed; lines Ladi agreed on 6 Dec are marked as such only so they can be found.
+**Ladi, 1:42 AM [L]:** "Lamp hand, gate one and lantern man need new book references". Outrider and the cook keep
+theirs. Ladi's own lines [L] are unchanged.
+
+**CHANGED AFTER THE TEST (1:48 AM).** Record: `workflow/crew-book-voices-2-test.md`. This page beat the first
+book-voice page two readers of three, and readers disliked the lantern man more here, which is wanted. But all
+four readers said the lamp hand took the scene from Rook and asked for pity, and two of three still pitied
+the gate one. Both faults were in my lines, not in the references: I gave her longing ("if they'd have me",
+"nobody ever takes me") where her model is thoughtless, and I gave him a grievance against Outrider where his
+model looks after himself. So her lines are now tactless and not wistful, his first line is now about saving
+his own skin, and the lantern man's "It's brass, what harm?" is back. These edits are not re-tested.
+
+**The five. All are supporting characters in their books.** I took how each thinks and talks, and left out
+their famous words, place and time.
+- **Outrider: Mack, who leads the men in Cannery Row.** Warm and earnest. Owns up to his crew's failings. His
+  asks arrive as something he has been thinking. He means well, and his plans wreck things. Says "friend".
+- **The cook: Ma Joad in The Grapes of Wrath.** Steady. Few words. She says what is going to be done and feeds
+  whoever walks up to the pot. She stops talk that frightens people.
+- **The lantern man: Carlson in Of Mice and Men** (new). The ranch hand who wants the old dog shot. Practical and
+  reasonable, and deaf to what a thing means to its owner. He judges a thing by its use.
+- **The gate one: Sancho Panza in Don Quixote** (new). He knows the plan is mad, worries about his own skin,
+  wants it remembered that he said so, and goes along anyway. His proverbs are left out, since sayings are
+  Outrider's (bible).
+- **The lamp hand: Lydia Bennet in Pride and Prejudice** (new). Young, excited, nosy and thoughtless. Everything
+  comes back to herself and the fun.
+- What I aimed at with the three: nobody likeable enough to outshine Rook, nobody the audience would mourn,
+  and each one caring about one narrow thing.
+- Three of the five are now from one author (Outrider, the cook, the lantern man). Told to Ladi.
+
+Marks: [L] Ladi's own or kept by Ladi. [D] mine. [D, new] mine, new on this page. [D, as agreed 6 Dec] mine,
+agreed by Ladi on 6 Dec and now a draft like the rest.
+
+## 1. THE FIRST NIGHT: WALKING ROUND THE CAMP
+**The player sees:** a ring of lamps round a cook fire; five adults and a hooded boy who sits apart; long hooked
+poles leaning on a cart, as they had at the net; dark shapes standing where the lamplight stops. Taps in any
+order.
+
+**Outrider**, at the gate.
+- Outrider [D]: "Come in, friend, come on in. It isn't much of a camp, I'll tell you that now, but the fire's
+  real and the cook's better than we deserve. Go and get a bowl from her."
+- Rook [D]: "Thank you. I wouldn't have seen morning out there."
+- Again, Outrider [D]: "Go on and eat, friend. We can talk when you've got something in you."
+
+**The cook**, at the pot. She holds a bowl out before he has asked.
+- The cook [D]: "Eat that while it's hot."
+- Rook [D]: "That's kind of you."
+- Rook, thought [L]: "I'll eat, and I'll watch their hands while I do."
+- Again, the cook [D]: "There's more when that's gone. I don't send anybody to bed hungry."
+
+**The lantern man**, at the back wagon, turning Lumi's lantern over in his hands. Outrider is on his keg an
+arm's length away.
+- The lantern man [D, new]: "This is good work. The cage is all one piece, I can't find a join in it anywhere.
+  Who makes these?"
+- Rook, thought [L]: "He weighed that like a man who means to sell it."
+- Rook [D, as agreed 6 Dec]: "They're made that way at home. I'd like it back."
+- Outrider, from his keg [D]: "Now, that's his. Give it back to the man."
+- The lantern man [D, new]: "I'm giving it back. I only wanted a look at how it's put together. Here."
+- He lobs it. Rook catches it in both hands and hooks it on his hip.
+- Rook [D, as agreed 6 Dec]: "Please don't throw it."
+- The lantern man, already back at his tray [D, as agreed 6 Dec; back after the test]: "It's brass, what harm?"
+- Again, the lantern man, not looking up [D, new]: "If it ever needs mending, bring it to me. I'd like to see
+  inside it."
+
+**The gate one**, by the open gate.
+- Rook [D]: "Do those shapes ever come inside the lamps?"
+- The gate one [D, changed after the test]: "Not so far. If they ever do, I'm not standing here to argue with
+  them. I've told him that."
+- Again, the gate one [D, new]: "I bar this when the last one's in. After that I don't open it, not for you and
+  not for anybody."
+
+**The lamp hand**, going from lamp to lamp with her oil can.
+- The lamp hand [L]: "Never met a sky man before. Is it true you lot eat every day?"
+- Rook [D]: "Every day, and twice when the work's heavy."
+- The lamp hand [D, changed after the test]: "Twice. And you fell out of a place like that? I'd have held on."
+- Second tap: a few chords on her squeezebox; she stops when she sees him looking (as built).
+
+**The boy**, apart, hood up. He looks up at Rook and draws breath to speak, then looks down again.
+- Rook, thought [D, as agreed 6 Dec]: "He sits apart from all of them."
+- Again, the cook, from the fire [D]: "Let him alone. He'll talk when he's got something to say."
+
+**The shapes at the edge of the light.**
+- The cook [D]: "Those are nightshades. They come when we light the lamps and they stand there till morning.
+  You'll get used to them."
+- The cook [D]: "They want anybody that's got no light in him. You come away from that edge and finish your
+  supper."
+- Again, Rook, thought [D]: "They don't step past the last lamp."
+
+**Things.**
+- The fire. Rook, thought (approved): "Five of them, and the boy makes six."
+- The bar leaning by the gate. Rook, thought [D]: "A bar that thick is for keeping something out."
+- The gateway. Rook, thought [D, as built]: "Past those lamps I would not last the night."
+- His place by the fire. The choice, as built: "Sit down and eat?"
+
+## 2. THE FIRST NIGHT: AT HIS PLACE (one picture, as built: he looks up at the black where the sky should be)
+- Rook [D]: "Is there a way back up there?"
+- The lamp hand [D, changed after the test]: "There's the lift! It's in the big town. Everybody says it goes
+  right up through the..."
+- The cook, over her [D]: "It's the order's lift, and they don't sell places on it. Not to us and not to you.
+  Who've you got up there?"
+- Rook [D; that he says it is L]: "My daughter's up there. She's nine, and I have to get home to her."
+- Outrider [D]: "Nine. That's a good age, friend. Did you get enough to eat?"
+- Rook, thought [D]: "There is a way up."
+
+## 3. THE DAY
+**The player sees:** grey daylight with no sun in it. Two of the crew drag a bent iron rib off the west cart
+with the hooked poles and let it drop. The lamp hand is putting an edge on more hooks. The boy is asleep
+against a cart.
+
+**The cook** [D, as agreed 6 Dec]: "Sit. It's the same pot as last night and there's plenty." / Rook: "Where are the
+boy's people?" / "He's not said. He came in out of the dark one night and sat down by the pot, so he gets fed.
+Same as you. Sit." / Again: "Sit and eat."
+
+**The lamp hand.**
+- The lamp hand [D, as agreed 6 Dec]: "Is there dark up there? Proper dark, like this?"
+- Rook [D]: "There is, every night. Lighting the lamps against it was my work."
+- The lamp hand [D, changed after the test]: "A lamplighter. Good, then you can do mine tonight. I'm sick of
+  getting the blame for them."
+- Again [D, changed after the test]: "Don't touch those. I've only just done them, and they've got to be right."
+- After that, Rook, thought [D, as agreed 6 Dec]: "Too heavy for lamp work."
+
+**The gate one.**
+- Rook [D, as agreed 6 Dec]: "Where does that road go?"
+- The gate one [D, new]: "Down to the old yard. I've been down it once by day. I wouldn't go twice, and I
+  wouldn't go at all by night, not if you paid me."
+- Again [D, new]: "You'd be all right as far as the first post. Past that, don't expect me to come and fetch
+  you."
+
+**The lantern man.**
+- The lantern man [D, new]: "You'd know this. What's it off? I've had it a year and nobody here can tell me."
+- Rook [D]: "It's a shutter catch. Off a lamp."
+- The lantern man [D, new]: "A shutter catch. Well, it's no use to me then. You want it?"
+- Again [D, new]: "It's yours if you want it. I've no lamp it fits."
+
+**The boy**, asleep [D, as agreed 6 Dec]. Rook, thought: "He sleeps sound, with all of them walking past."
+
+**Outrider**, by the back wagon.
+- Rook [D]: "How far is the big town?"
+- Outrider [D]: "Three nights, friend, and it's a bad road. There isn't a lamp on it. But me and the others are
+  going that way ourselves as soon as we're done here, and I was thinking you might as well walk with us."
+- Rook [D]: "I'd be glad of that. What's the work?"
+- Outrider [D; his one flat lie, proposed 6 Dec 9:22 PM, not yet judged]: "Salvage, friend, same as ever. There's
+  good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road
+  and we've got nothing lit."
+- Rook [D]: "Every night I'm here, my girl is on her own."
+- Outrider [D]: "I know it, friend. But she'll have neighbours, won't she, and neighbours feed a child. I'd bet
+  on it. You'll be telling her all about this before long."
+- Again [D]: "You need anything, friend, you say so. We haven't got much, but you
+  say so."
+
+## 4. DUSK: THE FIRST ASK, AT THE GATE
+- Outrider [D; "Our lad" A; two bubbles]: "I'll be honest with you, friend, we're no good with lamps. You've seen
+  them. Our lad can get a post started but he can't make it stay, and the rest of us can't do any better." /
+  "I was thinking, if you went down the road with him tonight, we'd all be a day closer to leaving."
+- Rook [D]: "If it gets us there a day sooner, show me the first post."
+
+## 5. THE LAMP RUN WITH THE BOY
+- At the first post the boy sparks it, and it starts to die.
+- The boy [D]: "I can start them but they don't stay lit."
+- Rook feeds it. Rook [D, as built]: "Keep it small."
+- The boy makes the next one tiny. The boy [D]: "Like that?"
+- Rook [D]: "That's it, hold it right there."
+- At the last post the boy turns and looks back up the line of lit posts.
+- Rook [D]: "That small one will still be going at dawn."
+- The boy looks at it, and then at him, and says nothing.
+- Outrider, coming down the lit road behind them [D]: "Well, look at that, friend. Every one of them. I walked
+  the whole road behind you and I couldn't find one out, and I was looking. A week we tried. You two go and get
+  some sleep, you've earned it."
+- Black. The words "The next night."
+
+## 6. THE SECOND NIGHT
+**The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy sits on
+the ground by the lamp hand.
+- The gate one [L]: "We need to get a move on before she hunts us down. You remember what she did to the other
+  group that disobeyed her..."
+- Rook [L]: "Who's she?"
+- The cook [L]: "Trust me, you don't wanna know"
+- Rook [D]: "I'd like to know, if she's coming here."
+- Outrider [D]: "She's somebody who warned us off a job, friend, and we didn't listen. It's nothing
+  for you to worry about. We'll be gone before she gets here."
+- The lamp hand takes up the squeezebox. The two pictures, as built.
+- Rook, thought [D, as built]: "That's the tune Lumi hums at home."
+- When it ends, Rook [D]: "Where did you learn that?"
+- The lamp hand [D, new]: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
+  it?" She sees his face.
+- Rook [D]: "My girl hums that in the mornings."
+- The cook collects the bowls. Nobody speaks for a moment. Outrider gets up and comes round the fire.
+- Outrider [D; two bubbles]: "There's one more thing, friend, and I've been trying to think how to ask it.
+  There's a big fire down in that yard. We never once got it past warm." / "If you'd light it for us tonight,
+  that's our work done, and we all leave for the big town at first light, you and the lad with us."
+- Rook [D]: "At first light, whether the work's done or not."
+- Outrider, holding out his hand [D]: "First light. Here's my hand on it, friend."
+- The player's choice: take his hand. Rook [D]: "Then I'll light it."
+- The bar comes off the gate.
+
+## 7. THE ROAD TO THE YARD
+- The posts he lit, all the way down. The gate one walks last and keeps looking behind them.
+- At the yard, the cook, to the boy [D]: "You stay by the wagons. You don't come down till I come and get you."
+- Rook, thought [D]: "One fire, then three nights' walking."
+
+## 8. RUN 2
+Unchanged [D, as built].
+
+## 9. AFTER THE FIRE
+- Rook [D]: "Now where's this iron of yours?"
+- Outrider, pleased [D]: "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of
+  them down, and that's what we wanted it for."
+- Rook [D, as built]: "One of what?"
+- Outrider [D]: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
+  our hooks in its back while it's eating, and you're the one who made it possible."
+- Rook, thought [L]: "Wait, I lit that fire for them."
+- From here as built.
+
+## THE COUNT AND FLAGS
+- The lamp hand's "I'd have held on." is said to a man who was pushed. It is meant to make the player wince.
+  It may be too cruel; Ladi's ear.
+- The gate one says he has told Outrider on one line only, on purpose.
+- Every reader said Rook is the plainest speaker in these scenes, so anyone with a turn of phrase takes the
+  scene from him. That is on Rook's lines as much as the crew's.
+- The lantern man gives a practical reason on every line. That is him; it is also a pattern to watch.
+- Outrider's line on the lantern, "Now, that's his. Give it back to the man.", stands where the 6 Dec agreed
+  line "That's the man's own. Give it him back." was.
