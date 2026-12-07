@@ -2244,3 +2244,18 @@ outshines him. Two rounds of book voices done; stopped rewriting. Ladi has judge
 Lessons: (1) a reference only helps while the line keeps to it; check each line against the model's FAULT, not
 its flavour. (2) Readers pity whoever shows fear or longing; for a crew nobody mourns, their wants must show as
 selfish or pleased. (3) "Outshines Rook" is partly Rook's lines.
+
+## 7 Dec 2026, 8:09 AM: Ladi on changing Rook; my answer (8:10 AM) [L caution; D proposal]
+Ladi, 8:09 AM: "Changing Rook can be dangerous because he's the personality that we will see all throughout the game. Is there is a book personality that closely fits his or did you have another idea in mind?"
+My answer: do not change who he is. The fault is what I gave him to do in the camp (thanks, and the questions
+that set up crew lines). Two book people fit the Rook already in the bible and would be used as a check on my
+lines, not as a new personality: the father in The Road (few plain practical words, wary of strangers at
+fires, a father crossing a dark land for his child) and the old man in The Old Man and the Sea for the
+thought bubbles (plain working words, counts what the job needs). The bible still says "Model: none assigned";
+nothing is assigned until Ladi says so.
+Proposed [D], not judged: at the bowl "Thank you. I'll work for it." in place of "That's kind of you."; with the
+lamp hand he takes her lamp, pinches the wick down and says "You're trimming them too long. That one will last
+till morning."; "How many days to the big town on foot?" in place of "How far is the big town?". Reason given:
+the camp is the one place so far where he is the expert, and being seen good at his trade holds a scene
+without making him louder. Offered to go through his camp lines and show only the ones I would touch. Waiting
+on Ladi. None of Ladi's own lines for him would change.
