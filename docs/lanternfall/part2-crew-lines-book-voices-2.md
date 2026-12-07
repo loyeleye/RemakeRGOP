@@ -288,7 +288,7 @@ Unchanged [D, as built].
 - Rook [D, as built]: "One of what?"
 - Outrider [D]: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
-- Rook, thought [D, mine; Ladi added "Wait," 5 Dec]: "Wait, I lit that fire for them."
+- (CUT, 7 Dec 11:31 AM: Rook's thought "Wait, I lit that fire for them." Ladi: "sounds kind of dumb considering the sequence of events going on. It's an obvious plain thought that adds nothing." Nothing stands in its place.)
 - From here as built.
 
 ## THE COUNT AND FLAGS

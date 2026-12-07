@@ -2540,3 +2540,11 @@ the lantern in his hand (C6 cropped) was not ruled on.
 Ladi, 11:31 AM: "Two small calls for your ear: It is cruel, the "..." addresses that though"
 The lamp hand's line is cruel and stays, because Rook's "..." bubble answers it. The other small call (the
 dots on "Let me take a look...") is not answered.
+
+## 7 Dec 2026, 11:31 AM: "Wait, I lit that fire for them." is cut [L]
+Ladi, 11:31 AM: ""Wait, I lit that fire for them." sounds kind of dumb considering the sequence of events going on. It's an obvious plain thought that adds nothing."
+Cut on both pages; in the bible under Rook. Nothing in its place: "One of what?" carries the puzzlement Ladi
+asked for on 5 Dec, and Outrider's answer says the rest. Offered Ladi a "..." bubble if his silence should be
+seen; my view is none, so he gets no time to stand and think before the thing arrives.
+Note: both cold readers at 10:21 AM called it his weakest line, and at 10:13 AM I had audited it and kept it.
+My audit was wrong; I judged it against the tail I had added to Outrider, not on its own.
