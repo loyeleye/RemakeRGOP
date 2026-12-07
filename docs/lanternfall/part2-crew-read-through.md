@@ -149,7 +149,7 @@ against a cart.
 - The boy makes the next one tiny. The boy: "Like that?"
 - Rook: "That's it, hold it right there."
 - On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
-  he waits by the full lamp until Rook comes back in from the dark, and walks to the next post at his side.
+  he waits by the full lamp until Rook comes back in from the dark, turns to face him, and then walks on.
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook: "That small one will still be going in the morning."
 - The boy looks at it, and then at him, and says nothing.
@@ -205,9 +205,10 @@ Unchanged.
 
 ## QUESTIONS FOR LADI (yes or no is enough)
 1. **The boy, shown by what his figure does.** Two behaviours and one placement, none of them a still. In
-   the lamp run, after the small lamp, he waits for Rook and walks to each post at his side. On the road the
+   the lamp run, after the small lamp, he waits for Rook and turns to him before walking on. On the road the
    next night he walks beside Rook and slows at the small lamp, still lit. On the second night he sits beside
-   Rook's place. Do you want these, if gameplay says the two behaviours can be done?
+   Rook's place. Gameplay says the wait is a small job and holds nobody up; the look at the small lamp is a moderate job and may
+   be too small to see on the walk. Do you want them?
 2. **Where the talk of "she" sits.** Both readers who read the whole stretch stopped going along there: they
    hear a warning, it is brushed off, and Outrider asks for the big fire the same evening. Shall I try the same
    words earlier, by day, so the lamp run and the tune come between the warning and the ask? Your words would
