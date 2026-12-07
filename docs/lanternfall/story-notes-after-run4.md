@@ -2118,3 +2118,11 @@ crew ever lie; the dialect question; the lamp hand being mournable.
 Ladi, 9:20 PM: "It's getting closer to the crew we had designed originally but without the burning of the kid which I think is a good thing. The level of deception with this iteration of the crew has more potential to immerse the player and not be a complete cliche."
 Not a ruling on any line. I told Ladi I am keeping "the crew never say a false thing to him" as the working
 rule that holds the deception at this level, unless Ladi says otherwise. It stays [D].
+
+## 6 Dec 2026, 9:21 PM: "the crew never lie" is a guideline, not a rule [L]
+Ladi, 9:21 PM: "I'd treat that more as a guideline than a rule. We have a lot of people that follow that rule which makes it less special if everyone does it."
+Never lying stays Solenne's. The crew mostly leave things out. Proposed to Ladi 9:22 PM [D]: Outrider tells
+one flat lie by day ("Salvage, friend. There's good iron under those old walls and no light to lift it by.")
+and after the fire Rook asks "Where's your iron?". Reason given: a careful true answer sounds like a riddle and
+the cold reader half solved it; a plain lie sounds like nothing. Not cold read. Waiting on Ladi.
+Lesson: before giving a group a rule, check who else in the cast already owns it.

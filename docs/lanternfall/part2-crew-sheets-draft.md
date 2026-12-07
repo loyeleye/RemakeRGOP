@@ -15,7 +15,11 @@ player's own habit, and nobody had to trick them into it.
 - It makes Outrider's line after the fire true and not a taunt: "Who lights a fire that size to keep warm,
   friend?"
 - It keeps [L] "rightfully suspicious": his suspicion is sound, and aimed at people. The danger was the work.
-**2. The crew never lie to him.** Every line they say is true and leaves out one thing. They keep the plan from
+**RULED on idea 2 [L, 6 Dec 9:21 PM]:** "I'd treat that more as a guideline than a rule. We have a lot of people that follow that rule which makes it less special if everyone does it." So it is a GUIDELINE: the crew mostly leave things out, and one
+of them may tell a plain lie. Never lying stays Solenne's. Proposed to Ladi 9:22 PM [D]: Outrider tells one
+flat lie by day, that the work in the yard is salvage.
+
+**2. The crew never lie to him.** (Now a guideline; see above.) Every line they say is true and leaves out one thing. They keep the plan from
 him as they keep it from the boy [L: "They didn't tell him their plan"], and for the same reason: he would
 only fret, and they will have it dead before it comes near anyone. So every clue is fair, the scenes read
 differently the second time, and "selfish idiots" [L] is exactly what they are. Under this rule "Then you
@@ -117,7 +121,7 @@ piece that changes what he does next.
 
 ## CALLS THAT ARE LADI'S
 1. The mistake sentence above, or the earlier one, or Ladi's own.
-2. "The crew never lie to him": yes or no.
+2. RULED [L, 9:21 PM]: a guideline, not a rule.
 3. Do we ever learn who any of them lost? My lean: only that the cook will not say.
 4. RULED [L, 6 Dec 8:57 PM]: "Yes he can tell them he has a daughter and that he needs to get back home". Who asks him is still my draft (the cook).
 5. Why he says yes to the brazier (the card).

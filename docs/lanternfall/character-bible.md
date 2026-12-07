@@ -427,6 +427,10 @@ The limit [A, 6 Dec, 2:27 PM: "I agree with your add about Outrider"]: a tin ear
 worth. Restated by me after that [D]: sharp about what a thing is worth, blind to what it costs (the crew are
 "idiots" [L] about danger, never about value).
 **4. Stakes.** Fears Solenne. Sees Rook and the boy as worth something.
+Lying [L, 6 Dec 9:21 PM]: that the crew never say a false thing to Rook is "more as a guideline than a rule. We
+have a lot of people that follow that rule which makes it less special if everyone does it." Never lying is
+Solenne's. The crew mostly leave things out; one plain lie from Outrider is allowed (his is proposed, [D]: the
+work in the yard is "salvage").
 The lantern on the first night [A, 6 Dec 9:19 PM; this replaces the 28 Nov outline where he tossed it back]: the
 lantern man is the careless one and lobs it; Outrider says "That's the man's own. Give it him back." Ladi: "Yes, I think this way is better. Now your hate is misdirected towards the lantern man before you realize that Outrider himself is also a twat."
 His own carelessness with it comes after the fire, when he takes it from Rook's hip and throws it [L].
