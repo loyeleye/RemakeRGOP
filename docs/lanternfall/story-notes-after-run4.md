@@ -2709,3 +2709,15 @@ section marked superseded). Ladi's 12:44 PM and 12:48 PM messages attached to bo
 part B, the stills question for the morning, asked to report anything the game cannot show. Gameplay thread:
 takes only where words are new or changed, the count before starting, the two behaviours in play. Not sent:
 the toss at sit-down. Waiting on both.
+
+## 7 Dec 2026, 12:56 PM: the gameplay thread's count and four corrections to my notes
+Gameplay thread: 11 of the 80 have takes with the same words (V17, V28, V29, V30, V33, V34, V35, V36, V37,
+V61, V79); V74 has none. 69 new takes: Rook 25 (Gemini), Outrider 19 (ElevenLabs, about 2,260 characters, a
+cost card goes to Ladi first), the cook 7, the lantern man 7, the lamp hand 5, the gate one 4 (Sogni clones,
+free), the boy 2 (Gemini). It started the free and Gemini ones.
+Its corrections, all accepted and fixed in `part2-crew-final-set.md`: "working man" (V5) and "tradesman" (V40)
+pulled Rook toward the sound Ladi disliked on 5 Dec, so they are out; negated sentences ("The voice does not
+break", "He is not angry", "The voice does not catch") still steer the model, so they are out. Lesson, again:
+a note for Rook's prompt says what he is and never what he is not, and trade words are on the list with the
+banned ones. The crew's clones cannot take notes; I flagged only V78 ("said pleased") as worth the acting
+model, as a suggestion. V24's cut-off is the build's timing.
