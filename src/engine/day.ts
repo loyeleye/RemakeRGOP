@@ -65,7 +65,7 @@ export const DAY = {
         again: [T("cook", "Sit and eat.")],
       },
       lamp: {
-        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), D("rook", "There's dark. Who here knows the way back up?"), D("lamp", "The lift? Outrider. He's the only one of us has seen it, the rest never... ask him.")],
+        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), D("rook", "Every night. I lit the lamps against it, that was my work. Yours is deeper, from the one night I've had of it."), D("lamp", "A lamp man! And here's me asking a lamp man about the dark."), D("rook", "Who here knows the way back up?"), D("lamp", "The lift? Outrider. He's the only one of us has seen it, the rest never... ask him.")],
         again: [T("lamp", "Mind the hooks, I've only now put an edge on them.")],
         once: [T("rook", "Too heavy for lamp work.", true)],
       },

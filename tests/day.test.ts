@@ -141,7 +141,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(d.lines.some((l) => l.draft)).toBe(false);
     expect(talkTo("cook")).toEqual(W.cook!.again.map((l) => `${name(l.by)}|${l.text}`));
     // The lamp hand's repeat has his thought with it the first time only.
-    expect(talkTo("lamp")).toHaveLength(3);
+    expect(talkTo("lamp")).toHaveLength(5);
     expect(talkTo("lamp")).toHaveLength(2);
     expect(d.lines[1]!.thought).toBe(true);
     expect(talkTo("lamp")).toHaveLength(1);
@@ -150,7 +150,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(d.lines.every((l) => l.draft)).toBe(true);
     expect(talkTo("outrider")).toHaveLength(1);
     // The changed exchange is a draft; the rest are not.
-    expect(W.lamp!.first.filter((l) => l.draft)).toHaveLength(2);
+    expect(W.lamp!.first.filter((l) => l.draft)).toHaveLength(4);
     // The boy: one thought, then nothing; he says nothing.
     expect(talkTo("boy")).toEqual([`Rook|${W.boy!.first[0]!.text}`]);
     expect(talkTo("boy")).toEqual([]);
