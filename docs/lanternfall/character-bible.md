@@ -55,10 +55,13 @@ wins, then the story bible, and this file gets fixed.
 - Vocabulary: a working man's words: tools, rope, distance, time.
 - His Part 1 voice is the measure for every later line [L, 7 Dec 10:33 AM, of my camp line "I'd be glad of
   that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in the first arc."]. Part 1: "Go on." / "Just a dream." / "She's my daughter." / "Then me. Put me
-  out there." / "They'll listen to you. Stop it. Granny, she's nine." So [D, my reading, tested 7 Dec]: mostly
-  under six words, fragments and contractions; "daughter", "Lumi" or "she", not "my girl"; no courtesy
-  hedges ("I'd be glad of", "I'd like to know, if"); no folksy turn ("this iron of yours"); no second clause
-  that explains. He does not pick up the sound of whoever he is talking to.
+  out there." / "They'll listen to you. Stop it. Granny, she's nine."
+  How far that goes [L, 7 Dec 10:41 AM, after I made twelve of his camp lines shorter and plainer]: "My girl is fine, and I think you overtuned. These are the ones that can probably change back to the "old" speak:" "Every day, and twice when the work's heavy." / "There is, every night. Lighting the lamps
+  against it was my work." / "Every night I'm here, my girl is on her own." / "If it gets us there a day
+  sooner, show me the first post." / "At first light, whether the work's done or not." / "Now where's this iron
+  of yours?" So those lines are in his range: he may say "my girl", turn a phrase, and finish a sentence. What
+  Ladi heard as wrong was "I'd be glad of that." [D, my reading: the fault is a phrase from another period,
+  not length, courtesy or colour.] Do not cut his lines down to fragments to match Part 1.
 - Tics: counts what a job needs. In Part 1 he calls Hesta "Granny".
 - Under stress: fewer words, then he acts. A fist, not a speech [A, the fist after the collar beat].
 - Never says: Hesta's name or how he fell before Arc 1 Part 3 beat 7 (if asked, "I fell.") [A]; a joke about his

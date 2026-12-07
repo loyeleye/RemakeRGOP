@@ -44,8 +44,12 @@ not answered here.
 **Rook's Part 1 voice (10:36 AM) [L ask; D changes, tested, not yet judged by Ladi]:** Ladi, 10:33 AM, of "I'd be glad
 of that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in
 the first arc." Ladi is right, and it was not one line. I checked all his spoken camp lines against his Part 1
-lines (`workflow/rook-part1-voice-test.md`). Twelve are changed below; each is shorter and plainer. Marks on
+lines (`workflow/rook-part1-voice-test.md`). Twelve were changed; each was shorter and plainer. Marks on
 those lines still show where the line first came from.
+**Ladi, 10:41 AM [L]:** "My girl is fine, and I think you overtuned. These are the ones that can probably change back to the "old" speak:" and six lines. So seven lines are back as they were (the six, and "My girl hums that
+in the mornings.", my reading of "My girl is fine"). Five changes stand as drafts: "Yes. Thank you. What's the
+work?", "Thank you. I wouldn't have made it till morning.", "If she's coming here, I need to know.", "in the
+morning" for "at dawn", and "now" on the trimming line.
 
 **Rook's lines (8:18 AM):** five of his lines and one silence here come from `part2-rook-camp-audit.md`, which
 won its blind test three readers of three. They are drafts like everything else on the page.
@@ -93,8 +97,8 @@ arm's length away.
 
 **The lamp hand**, going from lamp to lamp with her oil can.
 - The lamp hand [L]: "Never met a sky man before. Is it true you lot eat every day?"
-- Rook [D]: "Every day."
-- The lamp hand [D, changed after the test]: "Every day. And you fell out of a place like that? I'd have held on."
+- Rook [D]: "Every day, and twice when the work's heavy."
+- The lamp hand [D, changed after the test]: "Twice. And you fell out of a place like that? I'd have held on."
 - Rook does not answer. He looks at the lamp she has just filled. [D, from the Rook audit]
 - Second tap: a few chords on her squeezebox; she stops when she sees him looking (as built).
 
@@ -139,7 +143,7 @@ against a cart.
 
 **The lamp hand.**
 - The lamp hand [D, as agreed 6 Dec]: "Is there dark up there? Proper dark, like this?"
-- Rook [D]: "Every night. I'm a lamplighter."
+- Rook [D]: "There is, every night. Lighting the lamps against it was my work."
 - The lamp hand [D]: "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and
   I'm sick of getting the blame."
 - Rook [Ladi's wording, 7 Dec 8:12 AM; a DRAFT by Ladi's word at 8:13 AM]: "Let me take a look..."
@@ -173,7 +177,7 @@ against a cart.
 - Outrider [D; his one flat lie, proposed 6 Dec 9:22 PM, not yet judged]: "Salvage, friend, same as ever. There's
   good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road
   and we've got nothing lit."
-- Rook [D]: "Every night I'm here, she's on her own."
+- Rook [D]: "Every night I'm here, my girl is on her own."
 - Outrider [D]: "I know it, friend. But she'll have neighbours, won't she, and neighbours feed a child. I'd bet
   on it. You'll be telling her all about this before long."
 - Again [D]: "You need anything, friend, you say so. We haven't got much, but you
@@ -183,7 +187,7 @@ against a cart.
 - Outrider [D; "Our lad" A; two bubbles]: "I'll be honest with you, friend, we're no good with lamps. You've seen
   them. Our lad can get a post started but he can't make it stay, and the rest of us can't do any better." /
   "I was thinking, if you went down the road with him tonight, we'd all be a day closer to leaving."
-- Rook [D]: "A day sooner. All right. Show me the first post."
+- Rook [D]: "If it gets us there a day sooner, show me the first post."
 
 ## 5. THE LAMP RUN WITH THE BOY
 - At the first post the boy sparks it, and it starts to die.
@@ -218,12 +222,12 @@ picture 3; D, new]
 - When it ends, Rook [D]: "Where did you learn that?"
 - The lamp hand [D, new]: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
   it?" She sees his face.
-- Rook [D]: "My daughter hums that in the mornings."
+- Rook [D]: "My girl hums that in the mornings."
 - The cook collects the bowls. Nobody speaks for a moment. Outrider gets up and comes round the fire.
 - Outrider [D; two bubbles]: "There's one more thing, friend, and I've been trying to think how to ask it.
   There's a big fire down in that yard. We never once got it past warm." / "If you'd light it for us tonight,
   that's our work done, and we all leave for the big town at first light, you and the lad with us."
-- Rook [D]: "At first light. Done or not."
+- Rook [D]: "At first light, whether the work's done or not."
 - Outrider, holding out his hand [D]: "First light. Here's my hand on it, friend."
 - The player's choice: take his hand. Rook [D]: "Then I'll light it."
 - The bar comes off the gate.
@@ -237,7 +241,7 @@ picture 3; D, new]
 Unchanged [D, as built].
 
 ## 9. AFTER THE FIRE
-- Rook [D]: "So where's the iron?"
+- Rook [D]: "Now where's this iron of yours?"
 - Outrider, pleased [D]: "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of
   them down, and that's what we wanted it for."
 - Rook [D, as built]: "One of what?"
@@ -250,8 +254,6 @@ Unchanged [D, as built].
 - The lamp hand's "I'd have held on." is said to a man who was pushed. It is meant to make the player wince.
   It may be too cruel; Ladi's ear.
 - The gate one says he has told Outrider on one line only, on purpose.
-- "Every day, and twice when the work's heavy." is gone; he now says "Every day." and the lamp hand's reply
-  starts "Every day." in place of "Twice."
 - Every reader said Rook is the plainest speaker in these scenes, so anyone with a turn of phrase takes the
   scene from him. That is on Rook's lines as much as the crew's.
 - The lantern man gives a practical reason on every line. That is him; it is also a pattern to watch.

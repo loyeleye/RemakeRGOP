@@ -52,3 +52,16 @@ I had been writing the crew in the manner of old books, and Rook's replies took 
 audit test gave readers ten of his settled lines and asked whether the camp Rook was the same man; they said
 yes. It did not ask them to judge each line against his Part 1 lines, so a line could pass as "the same man"
 and still be older-fashioned than he is. Ladi heard it in one line.
+
+## Ladi's ruling on the result, 10:41 AM [L]
+"My girl is fine, and I think you overtuned. These are the ones that can probably change back to the "old" speak:" then "Every day, and twice when the work's heavy." / "There is, every night. Lighting the lamps
+against it was my work." / "Every night I'm here, my girl is on her own." / "If it gets us there a day sooner,
+show me the first post." / "At first light, whether the work's done or not." / "Now where's this iron of
+yours?"
+Those six are back as they were, and "My girl hums that in the mornings." with them (my reading of "My girl is
+fine"). Standing as drafts: "Yes. Thank you. What's the work?", "Thank you. I wouldn't have made it till
+morning.", "If she's coming here, I need to know.", "in the morning" for "at dawn", "now" on the trimming line.
+
+Why the test overtuned: the readers had only his Part 1 lines to go on, and those are mostly a few words said
+at home or in a crisis. Measured against them, any full sentence looked wrong, so the test rewarded cutting.
+Three readers agreeing on ten lines out of eleven should have made me doubt the test, not trust it.
