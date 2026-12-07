@@ -316,6 +316,9 @@ hanging made a cold reader take her for a plant.
 - Sentences: fast, a few too many words, run-ons. Vocabulary: a street kid's; creed words half understood.
 - Tics: "Mister". Takes someone's words exactly and acts on them in the wrong context; sincere and wrong [L].
 - Under stress: goes silent (runs 5 and 6, after the yard).
+- He does not talk to Rook before camp 2 [L, 6 Dec 9:24 PM: "Fen is talking a lot here. I thought we were saving
+  his warm-up for after run 6."]. At the crew's camp and on the lamp run he says nothing; camp 2, after run 6,
+  is where he first talks, is funny and gives his name. No "Mister" and no sincere-and-wrong before then.
 - Never says: a joke on purpose; wordplay; anything funny in a beat that should hurt [L]. One wrong line and a
   correction "isn't funny. It's just anal": if he's funny, he keeps going [L].
 - Real lines: "Mister?" (Arc 2 Part 2) [L]. Camp 2 [L "looks alright"]: "The sun gave light, and the light owes us."
