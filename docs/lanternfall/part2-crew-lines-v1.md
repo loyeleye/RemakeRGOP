@@ -150,7 +150,7 @@ points him to the lift; he learned of it last night.
   feed them, and we've a road to the yard by morning."
 - Rook [D]: "That's a night off the wait. Show me the first post."
 
-## THE CHECKS (9:15 PM)
+## THE CHECKS (9:06 PM)
 **The count.** New or changed spoken lines: 29. Rook's thoughts: 10.
 - A question the speaker answers himself: 3, all Outrider's (the welcome, the walk to the big town, the girl of
   nine going hungry), never twice running. A fourth is the first ask, as built.
