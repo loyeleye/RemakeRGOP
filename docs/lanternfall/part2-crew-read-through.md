@@ -153,7 +153,7 @@ dragged off the cart and the sharpening of hooks were mine and are not shown; cu
 - Rook: "That's it, hold it right there."
 - On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
   he waits by the full lamp until Rook comes back in from the dark, turns to face him, and then walks on.
-
+  (A behaviour in play; not built.)
 - At the last post the boy's figure turns and looks back up the line of lit posts (built).
 - Rook: "That small one will still be going in the morning."
 - The boy's figure turns to face Rook (a turn; not built). The boy, a bark bubble: "..."
@@ -164,7 +164,7 @@ dragged off the cart and the sharpening of hooks were mine and are not shown; cu
 
 ## 6. THE SECOND NIGHT
 **The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now. The boy has moved
-since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing.
+since last night: he sits on the ground in the gap beside Rook's place, hood up, saying nothing. (His figure's place; not built.)
 - The gate one: "We need to get a move on before she hunts us down. You remember what she did to the other
   group that disobeyed her..."
 - Rook: "Who's she?"
@@ -194,7 +194,7 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - The walk down the posts he lit (play, built). Today Outrider walks at Rook's west shoulder and the rest follow
   in a file, the boy last.
 - The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
-  it and looks up at it, then at Rook, and walks on.
+  it and looks up at it, then at Rook, and walks on. (A behaviour on the walk; not built.)
 - At the yard, the cook, to the boy: "You stay by the wagons. You don't come down till I come and get you."
 - Rook, thought: "One fire, then three nights' walking."
 
