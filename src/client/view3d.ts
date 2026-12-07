@@ -384,6 +384,12 @@ export function run5Cast(base: string) {
   return models[`${base}-run5`] ? `${base}-run5` : base;
 }
 /** The boy with his hood torn off, and the hooded figure that has the snag (the cast thread's fen-hood-down-rigged and fen-snag-rigged, 3 Dec): asked for when run 2's ending or the fight opens; until they are in, his usual figure stands. */
+/** Rook with the catch (the cast thread's rook-catch-rigged, 7 Dec: rook's own clips and "catch"): asked for when the camp walk opens, and worn from the lantern man's throw on. */
+let catchCastAsked = false;
+export function catchCast() {
+  if (!catchCastAsked) (catchCastAsked = true), loadFigure("rook-catch");
+  return models["rook-catch"] ? "rook-catch" : "rook";
+}
 let hoodCastAsked = false;
 export function hoodCast(name: "fen-snag" | "fen-hood-down") {
   if (!hoodCastAsked) (hoodCastAsked = true), loadFigure("fen-snag"), loadFigure("fen-hood-down");
@@ -3772,10 +3778,16 @@ export class World {
   private campLantern: THREE.Object3D | null = null;
   private campLanternFrom = new THREE.Vector3();
   private campLanternUnit = 1;
+  private campToss: { t0: number; threw: CastAnim | null; caught: CastAnim | null } = { t0: -1, threw: null, caught: null };
   private campGlint: THREE.Sprite | null = null;
   private stepCampLantern(st: DrawState) {
     const L = st.camp?.lantern, on = !!L && L.by !== undefined;
-    if (!on) return void (this.campLantern && (this.campLantern.visible = false));
+    if (!on) {
+      // It is on his hip (or there is no camp): the clips are let go, and the next move takes over.
+      if (this.campToss.threw || this.campToss.caught) this.campToss.threw?.release(), this.campToss.caught?.release(), (this.campToss = { t0: -1, threw: null, caught: null });
+      if (this.campGlint) this.campGlint.visible = false;
+      return void (this.campLantern && (this.campLantern.visible = false));
+    }
     if (!this.campLantern) {
       const m = models["lantern-lumi"];
       if (!m) return void (this.tossAsked || ((this.tossAsked = true), loadFigure("lantern-lumi")));
@@ -3793,23 +3805,42 @@ export class World {
       });
       this.scene.add(this.campLantern);
     }
-    const lan = this.campLantern, flying = L!.to !== undefined && L!.t0 !== undefined, h = flying ? CAMP.toss.air : CAMP.toss.held, by = this.players.get(L!.by!), to = L!.to !== undefined ? this.players.get(L!.to) : undefined;
+    const S = CAMP.toss, lan = this.campLantern, by = this.players.get(L!.by!), to = L!.to !== undefined ? this.players.get(L!.to) : undefined;
+    const thrown = !!to && L!.t0 !== undefined;
+    const k = thrown ? Math.max(0, Math.min(1, (st.snap.tick - 1 + st.t - L!.t0!) / Math.max(1, L!.ticks ?? 1))) : 0;
+    // The clips: he lets go `release` in; it reaches Rook's left hand `kL` of the way through, and his hand is at his hip as it ends.
+    const rel = S.release / S.sec, kL = 1 - (S.hip - S.land) / S.sec, kC = 1 - S.hip / S.sec, air = thrown && k >= rel && k < kL;
+    const h = air ? S.held + (S.air - S.held) * Math.sin(Math.PI * ((k - rel) / (kL - rel))) : S.held;
     lan.visible = !!by;
     lan.scale.setScalar(h * this.campLanternUnit);
-    if (this.campGlint) this.campGlint.visible = !!by && flying;
+    if (this.campGlint) this.campGlint.visible = !!by && air;
     if (!by) return;
     const hand = by.body?.getObjectByName("prop_R") ?? by.body?.getObjectByName("hand_R");
     const at = hand ? hand.getWorldPosition(new THREE.Vector3()) : by.root.position.clone().setY(by.root.position.y + 1);
-    if (!to || L!.t0 === undefined) {
+    const ba = by.body?.userData.anim as CastAnim | undefined, ta = to?.body?.userData.anim as CastAnim | undefined;
+    if (!thrown) {
       // In his hand, hung by its hook.
+      lan.position.set(at.x, at.y - h, at.z);
+      return void lan.rotation.set(0, 0, 0);
+    }
+    if (this.campToss.t0 !== L!.t0) this.campToss = { t0: L!.t0!, threw: null, caught: null };
+    const T = this.campToss;
+    if (!T.threw && ba?.has("throw")) ba.hold("throw"), (T.threw = ba);
+    if (!T.caught && k >= kC && ta?.has("catch")) ta.hold("catch"), (T.caught = ta);
+    if (k < rel) {
       this.campLanternFrom.copy(at);
       lan.position.set(at.x, at.y - h, at.z);
       return void lan.rotation.set(0, 0, 0);
     }
-    const k = Math.max(0, Math.min(1, (st.snap.tick - 1 + st.t - L!.t0) / Math.max(1, L!.ticks ?? 1))), F = this.campLanternFrom;
-    const hip = to.root.position.clone().setY(to.root.position.y + HIP_LANTERN.at[1] * 1.8);
-    lan.position.set(F.x + (hip.x - F.x) * k, F.y - h + (hip.y - F.y) * k + Math.sin(Math.PI * k) * CAMP.toss.up, F.z + (hip.z - F.z) * k);
-    lan.rotation.set(0, 0, Math.sin(Math.PI * k) * 0.6);
+    const left = to!.body?.getObjectByName("hand_L");
+    const end = left ? left.getWorldPosition(new THREE.Vector3()) : to!.root.position.clone().setY(to!.root.position.y + HIP_LANTERN.at[1] * 1.8);
+    if (k >= kL) {
+      lan.position.set(end.x, end.y - h, end.z);
+      return void lan.rotation.set(0, 0, 0);
+    }
+    const u = (k - rel) / (kL - rel), F = this.campLanternFrom;
+    lan.position.set(F.x + (end.x - F.x) * u, F.y - h + (end.y - F.y) * u + Math.sin(Math.PI * u) * S.up, F.z + (end.z - F.z) * u);
+    lan.rotation.set(0, 0, Math.sin(Math.PI * u) * 0.6);
     this.campGlint?.position.set(lan.position.x, lan.position.y + h / 2, lan.position.z);
   }
 
@@ -5390,7 +5421,7 @@ export class World {
         const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
         rig.root.position.set(wx, sitLift + stoneLift, wz);
         this.stepSnack(rig, anim.at("snack"));
-        if (rig.cast === "rook" && rig.body) this.stepFist(rig.body, st);
+        if ((rig.cast === "rook" || rig.cast === "rook-catch") && rig.body) this.stepFist(rig.body, st);
         if (rig.cast?.startsWith("outrider") && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);
       } else rig.root.position.set(wx, moving ? Math.abs(Math.sin(time * 9)) * 0.06 : Math.sin(time * 1.6 + p.id) * 0.03, wz);
       if (this.perch && p.x === this.perch.x && p.y === this.perch.y) rig.root.position.y += this.perch.h;

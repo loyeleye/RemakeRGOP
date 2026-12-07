@@ -90,7 +90,7 @@ import * as sound from "./sound.js";
 import { fightMusic, fightMusicDuck, fightOnce } from "./fight-music.js";
 import { offspringSfx, playFightSound } from "./offspring-sfx.js";
 import { initFightDebug } from "./fight-debug.js";
-import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, hoodCast, arrivalCast, cityCast, sitCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
+import { CAST_SCALE, Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, hoodCast, arrivalCast, catchCast, cityCast, sitCast, run5Cast, run6Cast, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -4295,6 +4295,11 @@ function castOf(): Map<number, string> | undefined {
   if (room.story.run === "The Grand Kindling") m.set(me, "rook");
   // The camp's seats: whoever is sitting is in their sitting figure (the cast thread's, 6 Dec).
   for (const a of room.story.camp?.acts ?? []) if (a.act === "sit" || a.act === "sitground") { const n = m.get(a.id); if (n) m.set(a.id, sitCast(n)); }
+  // The first night: from the lantern man's throw on, Rook is in the figure that has the catch (asked for as the walk opens), unless he is seated.
+  if (room.story.camp?.lantern) {
+    const c = catchCast(), L = room.story.camp.lantern;
+    if (L.to !== undefined || L.hip) for (const [id, n] of m) if (n === "rook") m.set(id, c);
+  }
   // Run 6 (v5): her and the boy's run 6 figures, standing only, once they are in.
   if (room.story.wayside?.run === 6) for (const [id, n] of m) if (n === "solenne" || n === "fen") m.set(id, run6Cast(n));
   // Run 5: the boy at his pot, once that figure is in.

@@ -92,7 +92,9 @@ export const CAMP = {
    * `up` tiles high at the top (Ladi: "a high arcing throw since Rook and the lantern man are very close to each other on the map"), and from then on hangs on Rook's hip. The lines round it are still the old ones: the story thread's
    * new ones ("Here." and after) come later as a set. `on` 0: no lantern is drawn in the camp, as before.
    */
-  toss: { on: 1, sec: 2, up: 3.4, /** Drawn far larger than life so it reads at the camp's wide view: its height in his hand and in the air (tiles), and how brightly its brass is lit. */ held: 0.6, air: 1.0, lit: 1.6, /** A soft brass glint goes with it through the air (size in tiles, opacity). */ glint: [1.3, 0.55] as const },
+  toss: { on: 1, sec: 2.3, up: 3.4,
+    /** The cast thread's clips (7 Dec): his "throw" lets go of it this long in (s); Rook's "catch" starts so that it lands in his left hand `land` into the clip, and his hand is at his hip at `hip`. */
+    release: 0.5, land: 0.3, hip: 0.6, /** Drawn far larger than life so it reads at the camp's wide view: its height in his hand and in the air (tiles), and how brightly its brass is lit. */ held: 0.6, air: 1.0, lit: 1.6, /** A soft brass glint goes with it through the air (size in tiles, opacity). */ glint: [1.3, 0.55] as const },
   /** When the goal shows, Outrider gets up and waits just inside the gate, two tiles in from the gateway, looking down the road (the gameplay thread, 29 Nov: so walking to him never takes Rook out). */
   post: [1, 3] as const,
   /** Where he looks from there: down the road. */
