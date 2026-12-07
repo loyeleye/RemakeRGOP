@@ -2812,3 +2812,9 @@ Evening places confirmed by me [D]: cook at the pot, gate one at the gate, lante
 at her stump before her round, Outrider at the gate post. Added: the boy gets up from the west cart and stands
 near the gate, hood up, a few steps apart from Outrider and on the far side from him. Asked the build to name
 the dawn piece to Ladi as left out, since it sets up the yard thought.
+
+## 7 Dec 2026, 3:40 PM: the time changes are in preview 372 (build thread's word)
+Wordless fades through black for the three changes where hours pass; at the gate by day a 3.6 s hold with
+cloud shadows racing then slowing as the grey light drops, nobody sped up, the crew walking to the evening
+places; the boy gets up at dusk and stands by the gate on the far side from Outrider's post. The build named
+the dawn idea (last ring lamp out, shapes thinning) and the sound lead to Ladi as left out. Not seen by me.
