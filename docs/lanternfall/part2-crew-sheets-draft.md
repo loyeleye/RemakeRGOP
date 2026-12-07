@@ -101,14 +101,14 @@ piece that changes what he does next.
 | The net | they watched him fall; they are friendly | Outrider | he goes with them |
 | First night, the walk | the camp is a ring of lamps; nightshades wait past it; they come for a man with no light in him | the cook, at the edge | he cannot leave tonight |
 | First night, his place | there is a lift; it is in the big town; it is the order's and no one can buy a place on it [L] | the fire | he has a way home and it is not open |
-| The day | the big town is three nights off with no lamp on the road; the road here goes to the old yard; the boy is headed to the big town too, where his people are [L] | Outrider, the gate one, the cook | the crew are his way there, and the boy's |
+| The day | the big town is three nights off with no lamp on the road; the road here goes to the old yard; the crew go to the big town themselves when their work is done; the boy walked in out of the dark and they kept him [L, in the bible under Fen] | Outrider, the gate one, the cook | the crew are his way there, and the boy's |
 | The first ask, the lamp run | the boy can spark a lamp and cannot keep it lit; Rook can | the boy | he and the boy are useful together |
 | Second night | a woman has warned them off something and they fear her; the big brazier in the yard has been cold a week | the gate one, the cook, Outrider | the second ask |
 | After the fire | what the fire was for; the word "offspring"; that a fire that size brings one | Outrider | everything |
 - The day no longer asks about the lift from nothing. On the first night he learns it exists. By day he learns
   how far it is. This also removes the lamp hand's "The lift?" patch of tonight.
-- [L] says the boy is travelling to the city where his people are. My day line for the cook ("He's not said. He
-  came in out of the dark one night") is wrong against that and goes.
+- CORRECTED 9:05 PM: the cook's agreed day line about the boy ("He's not said. He came in out of the dark one
+  night") is right against the bible's later ruling on how he came to them, and stays. I had it wrong.
 - To check before lines: whether Rook already knows from Part 1 that nightshades come for him because he has no
   glow; where the player first hears "offspring"; and "the big town" against the open question of one city or
   two.

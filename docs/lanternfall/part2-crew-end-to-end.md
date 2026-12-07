@@ -40,9 +40,11 @@ Rook's older thoughts Ladi approved.
    explains a motive the player never felt.
 8. **A father loses two nights and most of two days and never says so.** First night, the day, the lamp run
    all night, a day unseen, the second night. Nothing marks what the delay costs him or why he bears it.
-9. **The boy's story is told two ways.** [L]: he is a passenger, heading to the city where his people are. My
-   day line has the cook say "He's not said. He came in out of the dark one night". Mine is wrong against the
-   ruling unless the cook is hiding it, and nothing says she is.
+9. **WITHDRAWN (9:05 PM): the boy's story.** I said my day line for the cook ("He's not said. He came in out of the
+   dark one night") was wrong against a ruling. It is not. I had read the 28 Nov outline and missed the later
+   one in the bible [L, 28 Nov; the group A, 3 Dec 10:11 PM]: he is one of the city children who pick the wreck
+   field, was separated at dusk, "followed the nearest fire, which was the crew's. They kept him." The cook's
+   line agrees with that and stands as agreed. My fault for not checking the bible before calling it a fault.
 10. **They know he has no glow and nobody remarks on it.** The cook, first night: "They want whoever's got no
    light in him." Later Solenne treats it as the rarest thing about him.
 11. **What works and should be kept:** the net exchange; the nightshades at the lamps as the reason to stay the

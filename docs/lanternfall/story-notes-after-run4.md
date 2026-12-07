@@ -2062,3 +2062,27 @@ a choice make the choice look foolish; put a feeling between the warning and the
 ## 6 Dec 2026, 8:57 PM: Rook tells the crew he has a daughter [L]
 Ladi, 8:57 PM: "Yes he can tell them he has a daughter and that he needs to get back home". In the bible under Rook and the crew, and in the beats (scene 3) and sheets. Still
 unruled: the mistake sentence and "the crew never lie to him".
+
+## 6 Dec 2026, 9:00 PM: Rook is not overly suspicious of the crew; he is desperate and takes the help [L]
+Ladi, 9:00 PM: "Sure he can check the people -- I don't think being overly suspicious is warranted because that would just seem odd to the audience. If the audience doesn't have a reason to suspect them than Rook shouldn't deviate too much from their belief. Also, put yourself in his shoes. He was just pushed out of the sky by someone he trusted his whole life. Even if he is suspicious, he's also a bit desperate and not in any position to refuse help."
+This limits the 27 Nov camp feeling, which I was leaning on too hard. In the bible under Rook and the crew.
+Card to Ladi on the two approved first-night thoughts ("I'll eat, and I'll watch their hands while I do." and
+"He weighed that like a man who means to sell it."); my recommendation is keep the first, cut the second.
+Also corrected today: I called the cook's agreed line about the boy wrong against a ruling; it was right
+against the bible's later ruling (he followed the nearest fire and they kept him). I had not checked the bible.
+Lesson: a feeling ruled early ("suspicion") is a level, and later scenes and rulings move the level. Test each
+thought of Rook's by asking what the player has SEEN that would make them think it too.
+
+## 6 Dec 2026, 9:02 to 9:04 PM: soften the two wary thoughts; the lantern is the exception [L]
+Ladi's card answer: "Soften both, I will reword". Ladi, 9:02 PM: "Let's try softening them". 9:03 PM: "I think
+him being wary of someone touching his daughter's lantern is different because that's the one thing he would
+be guarded about." 9:04 PM: "Though I am open to your thoughts here. If you have pushback or doubts, say so."
+Sent to Ladi: the hands thought softened to "I'm in no place to refuse this, and I'll keep my eyes open." [D];
+the lantern thought kept as approved, with a softer alternative "That is Lumi's. I don't like it in another
+man's hands." [D]. I said I had been wrong to recommend cutting the lantern thought. My one pushback: a cold
+reader called his suspicion "about right, maybe slightly low" and ranked the original hands thought among
+the three strongest lines, so softening it is taste, not a fix. Waiting on Ladi's pick.
+From the same blind read (round 1 on batch 1 of the lines): "He's not theirs." became "He sits apart from all
+of them."; Outrider's reply to "my girl is on her own" read as leverage ("he is using the daughter as leverage
+within seconds") and is now a clumsy reassurance; "Yours is deeper" cut. The reader would light the road at 4
+of 5 and did not guess the fire.

@@ -45,6 +45,8 @@ tune he is surprised to hear [L].
   with the boy; the second night with the second ask; the border road; run 2.
 - **[L]** The crew are calling an offspring down to kill it; fools; warned by a woman; the boy is a passenger
   going to the city where his people are, and was not told.
+- **[L, 6 Dec 9:00 PM]** How wary he is: "Sure he can check the people -- I don't think being overly suspicious is warranted because that would just seem odd to the audience. If the audience doesn't have a reason to suspect them than Rook shouldn't deviate too much from their belief. Also, put yourself in his shoes. He was just pushed out of the sky by someone he trusted his whole life. Even if he is suspicious, he's also a bit desperate and not in any position to refuse help." So he is careful, grateful and in need; his thoughts keep level
+  with what the player has seen. Wherever a card below says he "checks" them, read it at that level.
 - **ASSUMED, not ruled (both are in the sheets page for Ladi):** the mistake is that he checks the people and
   never checks the fire; and the crew never lie to him, they leave one thing out.
 
@@ -96,7 +98,8 @@ duped and determination to not be duped again."
 **4. The day.**
 - Wants: to know how far, and how to get there.
 - The two things he was checking come back clean. Nobody has touched the lantern since. The cook tells him
-  plainly the boy is travelling with them to the big town, where his people are [L]. The lantern man talks
+  how the boy came to them (her agreed day line; it matches the bible [L]: he followed the nearest fire and
+  they kept him). The lantern man talks
   lamps with him as one working man to another.
 - Learns: the big town is three nights off with no lamp on the road, and a man with no light in him does not
   walk that alone. The crew are going there themselves when their work here is done. The work is the old yard
@@ -107,7 +110,7 @@ duped and determination to not be duped again."
   boy does it: "He sleeps sound, with all of them walking past."
 - Planted: the player SEES two of them haul a piece of wreck off a cart with the hooked poles (R1), so the
   hooks have honest work. "Too heavy for lamp work." then reads as a lamplighter noting scavengers' gear. The crew's lamp man cannot name a shutter catch. The gate one will not go past the first post.
-- Out: Outrider promising the escort for nothing. Out: the cook's "He's not said."
+- Out: Outrider promising the escort for nothing. (Corrected 9:05 PM: the cook's "He's not said." STAYS.)
 - What the delay costs is said here once, by him: every night here is a night she is alone.
 
 **5. Dusk, the first ask at the gate.**
@@ -117,7 +120,8 @@ duped and determination to not be duped again."
   so the yes is the player's own tap.
 
 **6. The lamp run with the boy.** Kept: it is the one stretch where a feeling already builds.
-- Adds: the boy says where he is going. They are bound for the same town.
+- Adds [D]: the boy says where home is. Like Rook he is waiting on the crew's work to get there. [To check
+  against the open question of one city or two.]
 - Ends: Outrider has walked the road behind them to be sure. What he gives is not a seat by the fire. It is the
   count: one night's work left.
 
@@ -166,7 +170,7 @@ it, which is why he follows the stranger afterwards.
 | 6. Nobody asks him anything | Someone asks who is up there |
 | 7. Their grief appears once | It shows as being fed up, from the first night; one of them will not say |
 | 8. The delay is never felt | He says it by day, and it is why he works |
-| 9. The boy's story told two ways | The cook says he is going to his people |
+| 9. The boy's story told two ways | Withdrawn: the cook's agreed line matches the bible |
 | 10. No glow, unremarked | [OPEN] to settle at the line stage |
 
 ## HOLES I CAN SEE
