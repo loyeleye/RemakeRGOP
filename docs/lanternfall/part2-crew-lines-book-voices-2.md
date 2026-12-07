@@ -40,6 +40,10 @@ Tested 10:21 AM (`workflow/fen-pictures-test.md`): the page with the pictures wo
 caring about the boy. After the test I cut two asides the readers called nudges ("who has no staff", "Rook
 does not see it"). All three also said the boy never risks anything and Rook never notices him back; that is
 not answered here.
+**Picture 1 is CUT (10:46 AM) [L].** Ladi, 10:43 AM: "I don't see how this fits with the gameplay. It's a nice story moment but Rook doesn't cup his hands around a flame to light a fire. He pulls wisps to Fen's light to make it brighter." I wrote a
+picture of hands for a run that is played by pulling. The lamp run is back to what it was there: the boy
+sparks a post, Rook pulls wisps into it. Picture 2 (the rap on the post) may fail the same check and is
+marked so. Picture 3 (his seat on the second night) is not in a run and stands.
 
 **Rook's Part 1 voice (10:36 AM) [L ask; D changes, tested, not yet judged by Ladi]:** Ladi, 10:33 AM, of "I'd be glad
 of that. What's the work?": "This doesn't really match his part1 voice. I don't think he speaks that old-sy in
@@ -192,12 +196,12 @@ against a cart.
 ## 5. THE LAMP RUN WITH THE BOY
 - At the first post the boy sparks it, and it starts to die.
 - The boy [D]: "I can start them but they don't stay lit."
-- Rook feeds it, his free hand cupped round the flame. Rook [D, as built]: "Keep it small."
-- The boy makes the next one tiny and cups his hand round it the same way. [the boy, picture 1; D, new]
-  The boy [D]: "Like that?"
+- Rook feeds it: he pulls wisps into the boy's flame until it holds. Rook [D, as built]: "Keep it small."
+- The boy makes the next one tiny. The boy [D]: "Like that?"
 - Rook [D]: "That's it, hold it right there."
 - When a post holds, Rook raps it once with the heel of his staff and walks on. Two posts later the boy raps
-  his with his knuckles and walks on after him. Rook is ahead with his back to it. [the boy, picture 2; D, new]
+  his with his knuckles and walks on after him. Rook is ahead with his back to it. [the boy, picture 2; D, new;
+  NOT YET CHECKED against how the run plays: asked gameplay whether Rook is ever at a post]
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook [D]: "That small one will still be going in the morning."
 - The boy looks at it, and then at him, and says nothing.
