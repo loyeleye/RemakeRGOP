@@ -112,7 +112,6 @@ arm's length away.
 - Rook [D]: "Every day, and twice when the work's heavy."
 - The lamp hand [D, changed after the test]: "Twice. And you fell out of a place like that? I'd have held on."
 - Rook, a bark bubble [L, 7 Dec 11:06 AM: "Rook's silence should be visible. You can add a bark bubble with Rook only saying "...""]: "..."
-- He looks at the lamp she has just filled. [D, from the Rook audit]
 - Second tap: a few chords on her squeezebox; she stops when she sees him looking (as built).
 
 **The boy**, apart, hood up. He looks up at Rook and draws breath to speak, then looks down again.
