@@ -105,7 +105,8 @@ an arm's length away.
 - Rook [D, as agreed 6 Dec]: "They're made that way at home. I'd like it back."
 - Outrider, from his keg [D]: "Now, that's his. Give it back to the man."
 - The lantern man [D, new]: "I'm giving it back. I only wanted a look at how it's put together. Here."
-- He throws it back, and the player sees it. (Not built. To be shown [L, 7 Dec 11:20 AM: "This can be done, but will require some extra work from the build thread. It is probably worth doing though"]. The build thread's pick, 11:23 AM: on the figures, as the teaser does its toss; the lantern model flies from him to Rook and then hangs on Rook's hip; about half a day, no renders. Ladi has not chosen the way.)
+- He throws it back, and the player sees it on the map: the lantern flies from his figure to Rook's and then
+  hangs on Rook's hip. (Not built.) [L, 7 Dec 11:30 AM: "I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens."]
 - Rook [D, as agreed 6 Dec]: "Please don't throw it."
 - The lantern man [D, as agreed 6 Dec; back after the test; said without looking up, a voice direction]: "It's brass, what harm?"
 - Again, the lantern man [D, new]: "If it ever needs mending, bring it to me. I'd like to see

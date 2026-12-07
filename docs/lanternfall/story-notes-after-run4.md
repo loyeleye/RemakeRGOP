@@ -2525,3 +2525,13 @@ player something to do. I would move it only if Ladi feels what the readers did,
 Ladi, 11:29 AM: "The salvage lie -- keep"
 Ruled: Outrider's salvage lie stays. On both pages and in the bible under Outrider. (Rook's "Now where's this
 iron of yours?" was restored by Ladi at 10:41 AM.)
+
+## 7 Dec 2026, 11:30 AM: the lantern throw is shown on the map, with no strip [L]
+Ladi, 11:30 AM: "The lantern thrown back. I wouldn't do a strip because it will cheapen the stills of outrider grabbing Lumi's lantern. Just show the toss on the map. If that doesn't work we can just show a map sprite of Lantern man holding the lamp while the dialogue happens."
+Ruled: no strip of the throw. The toss is shown on the map (the build thread's way 2, about half a day, no
+renders). Fallback: the lantern man's figure holds the lantern while the lines play. On both pages and in the
+bible under Rook's hip hook. It goes to the build with the set, not before.
+What follows from Ladi's reason [my reading, told to Ladi]: pictures of the lantern being handled are saved for
+Outrider's grab. The same thought may count against my strip of the two hands at the handshake, which I had
+argued for as a set-up for that grab. Left as a question for Ladi. The built strip of the lantern man with
+the lantern in his hand (C6 cropped) was not ruled on.
