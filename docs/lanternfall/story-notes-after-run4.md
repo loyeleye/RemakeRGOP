@@ -2721,3 +2721,13 @@ break", "He is not angry", "The voice does not catch") still steer the model, so
 a note for Rook's prompt says what he is and never what he is not, and trade words are on the list with the
 banned ones. The crew's clones cannot take notes; I flagged only V78 ("said pleased") as worth the acting
 model, as a suggestion. V24's cut-off is the build's timing.
+
+## 7 Dec 2026, 12:59 PM: I had the yard wrong; the boy does not put himself in danger for Rook [L correction]
+In my 12:49 PM reply I gave as my reason for no moment of risk: "The yard is the first time the boy puts
+himself in danger for Rook". Ladi: "The boy didn't put himself in danger for Rook, his hood snagged accidentally."
+Ladi is right and the record already said so (`part2-solenne-entrance-mocks.md`, step 4: he backs against a
+wheel, his hood snags on a spoke and pulls off, his light shows, and the offspring charges him). I stated a
+story fact from memory without checking it, which is the rule I am meant to keep. Fixed in the bible under Fen.
+The ruling stands (no moment of risk before the yard). My reason, corrected: danger finds the boy by accident
+and Rook is the one who chooses; a boy who had already walked into the dark for Rook would turn Rook's going
+back into a debt paid.

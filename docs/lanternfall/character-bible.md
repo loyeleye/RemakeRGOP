@@ -352,7 +352,7 @@ hanging made a cold reader take her for a plant.
   from the dark, turns to face him, then walks on; at the end of the lamp run he turns to Rook with a bark
   bubble "..."; on the road to the yard he walks beside Rook; on the second night he sits in the gap beside
   Rook's place. Dropped with the same yes: his slowing at the small lamp on the road (may be too small to see).
-  No moment of risk for him before the yard [L, 7 Dec 12:48 PM: "No moment of risk"]; the yard is the first.
+  No moment of risk for him before the yard [L, 7 Dec 12:48 PM: "No moment of risk"]. In the yard he does not choose danger either [L, 7 Dec 12:59 PM: "The boy didn't put himself in danger for Rook, his hood snagged accidentally."]: his hood snags and comes off, his light shows, and the offspring goes for him (`part2-solenne-entrance-mocks.md`). The one who chooses is Rook. Before camp 2 the boy never acts for Rook on purpose.
   These are behaviours of his figure and a placement, not stills [L, 7 Dec
   10:59 AM: "Pictures 1 & 2 can't really be pictures. They are behaviors which might be possible for the gameplay thread to execute but they won't be stills or comic strips as they are described now."].
   CUT [L, 7 Dec 10:43 AM]: Rook cupping a flame and the boy copying. "I don't see how this fits with the gameplay. It's a nice story moment but Rook doesn't cup his hands around a flame to light a fire. He pulls wisps to Fen's light to make it brighter." A picture inside a run has to be made of what the player does in that run.
