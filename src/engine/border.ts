@@ -30,9 +30,8 @@
 // yard's own): add 34 to its y. There is no brazier (the shrine's `noHearth`): the bank is the newest lamp's post.
 
 import { BORDER_MAP, BORDER_POSTS, BORDER_ROUTES } from "./border-board.js";
-import { CREW, type CampLine } from "./camp.js";
+import { CREW, F, R } from "./camp.js";
 
-const D = (who: string, text: string): CampLine => ({ who, text });
 
 export const BORDER = {
   shrine: "border-road",
@@ -82,7 +81,8 @@ export const BORDER = {
   closeSec: 2.2,
   /** The end: this long after the last lamp fills, Fen looks back up the road; this long after that, the next piece (s, the build's). */
   /** The end: Fen looks back after `lookSec` and says his line; Outrider's comes Rook's comes `steadySec` after and Outrider's `doneSec` after; the piece goes on `holdSec` after the look (s; the build's, long enough to read both). */
-  end: { lookSec: 1.5, steadySec: 4.2, doneSec: 8.4, holdSec: 15 },
+  /** Now: the boy looks back after `lookSec`; Rook's line `steadySec` after that; when it has been read the boy turns to him with "...", `dotsSec`; then Outrider's line, and the piece goes on when that has been read and `afterSec` more. */
+  end: { lookSec: 1.5, steadySec: 1.5, dotsSec: 2, afterSec: 1 },
   /** The camp's lit border (the board: lit from the gate to y -48): its two gate lamps' pools. */
   camp: [
     { x: -2.2, y: -20.4, r: 6.5 },
@@ -119,17 +119,29 @@ export const BORDER = {
     /** Where the nightshades stand: this far past the lit posts' edge, round it at least this far apart (tiles; the build's, worked out from the lit branch; the maps thread has no spots for the road). */
     shades: { past: 1.3, apart: 6.5 },
   },
-  /** The story thread's draft lines (1 Dec, not voiced): at the gate before play; as Fen lights L1; after L1 is full; as the small flame is lit. */
+  /**
+   * The lines (the story thread's set of 7 Dec, section 5, agreed by Ladi, so no draft mark; the boy says only what is needed, in few
+   * plain words): Outrider's ask at the gate, if the dusk before did not have it; as the boy lights the first post; after it is full;
+   * as the small flame is lit, and Rook's answer `holdSec` after; at the road's end Rook, the boy's "..." (a bubble with no voice, as
+   * his figure turns to Rook), then Outrider, who has come down the lit road behind them.
+   */
   lines: {
-    gate: D(CREW.outrider, "Can you light a post, friend? I'd say you can. Our lad sparks them, you feed them, and we've a road to the yard by morning."),
-    first: D(CREW.boy, "I can light them, I can light all of them, I just can't make them stay lit, that's the bit they want you for."),
-    full1: D("Rook", "Keep it small."),
-    small: D(CREW.boy, "You said keep it small, so I kept it small, that's the smallest one I've ever done."),
-    // The run's end (Ladi, 5 Dec: the run needs a mention of what was just done before the fire). The story thread's DRAFTS (5 Dec, not yet judged by Ladi): the boy as he looks back, Rook, then Outrider, who has come down the lit road behind them.
-    lit: D(CREW.boy, "That's all of them, even the small one, look, it's still going, you can see the whole way back to the gate from here."),
-    steady: D("Rook", "That small one took more feeding than any of them, and it's the steadiest one on the road."),
-    done: D(CREW.outrider, "Is that the whole road lit, and before morning? It is, friend, I walked it behind you to be sure. Get some sleep, the pair of you, and tomorrow night you'll sit nearest the fire."),
+    gate: F(CREW.outrider, "I was thinking, if you went down the road with him tonight, we'd all be a day closer to leaving."),
+    first: F(CREW.boy, "I can start them but they don't stay lit."),
+    full1: R("Keep it small."),
+    small: F(CREW.boy, "Like that?"),
+    hold: R("That's it, hold it right there."),
+    steady: R("That small one will still be going in the morning."),
+    dots: F(CREW.boy, "..."),
+    done: F(CREW.outrider, "Well, look at that, friend. Every one of them. I walked the whole road behind you and I couldn't find one out, and I was looking. A week we tried. You two go and get some sleep, you've earned it."),
   },
+  /** Rook's "That's it, hold it right there." comes this long after the boy's "Like that?" (s). */
+  holdSec: 2.2,
+  /**
+   * After the small lamp the boy waits by each full lamp until Rook is back in its light (the story thread's set, gameplay's sizing, 7 Dec),
+   * turns to face him for `faceSec`, and then walks on; if Rook is in the light already it is only the turn. He goes on regardless after `most` s.
+   */
+  waits: { on: 1, faceSec: 0.8, most: 20 },
 };
 
 /** The lamp's lit circle after `fed` banks of `of` (tiles). The small one's first bank only brings it up to Fen's usual flame. */

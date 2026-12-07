@@ -180,19 +180,51 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
     });
   });
 
-  it("the end is spoken: as he looks back the boy says the road is lit, Rook answers, then Outrider sends them to sleep, and only then does the piece go on", () => {
+  it("the end: the boy looks back and says nothing, Rook's line, the boy turns to him with a silent \"...\", then Outrider sends them to sleep, and only then does the piece go on", () => {
     calm(() => {
-      const r = new BorderRoom({ every: () => () => {} }, () => 7), said: string[] = [];
-      r.connect((m) => m.t === "say" && said.push(...m.lines.map((l) => l.text))).message(JSON.stringify({ t: "hello" }));
+      const r = new BorderRoom({ every: () => () => {} }, () => 7), said: { who: string; text: string; quiet?: boolean }[] = [];
+      r.connect((m) => m.t === "say" && said.push(...m.lines)).message(JSON.stringify({ t: "hello" }));
       r.debug("win");
       run(r, () => r.state.end?.look !== undefined, 200);
       r.onTick();
-      expect(said).toEqual([BORDER.lines.lit.text]);
-      const t0 = r.state.game.tick;
-      run(r, () => !!r.state.end?.done, 200);
-      expect(said).toEqual([BORDER.lines.lit.text, BORDER.lines.steady.text, BORDER.lines.done.text]);
-      // Long enough to read both.
-      expect((r.state.game.tick - t0) * 0.6).toBeGreaterThan(5);
+      expect(said.map((l) => l.text)).toEqual([]);
+      const t0 = r.state.game.tick, fen = () => r.borderView().looks.find((l) => l.id === 2)!, rook = () => r.state.game.players.find((p) => p.id === 1)!.pos;
+      run(r, () => said.some((l) => l.text === "..."), 200);
+      expect([fen().x, fen().y]).toEqual([rook().x, rook().y]);
+      run(r, () => !!r.state.end?.done, 400);
+      expect(said.map((l) => [l.who, l.text])).toEqual([["Rook", BORDER.lines.steady.text], ["The boy", "..."], ["Outrider", BORDER.lines.done.text]]);
+      expect(said[1]!.quiet).toBe(true);
+      // Long enough to read them.
+      expect((r.state.game.tick - t0) * 0.6).toBeGreaterThan(15);
+    });
+  });
+
+  it("after the small lamp the boy waits by a full lamp until Rook is back in its light, turns to him, and then walks on; Rook's answer follows the boy's \"Like that?\"", () => {
+    calm(() => {
+      const { r, said } = atFork(11), s = () => r.state, o = s().origin;
+      r.debug("pick");
+      const s3 = borderPost("S3"), s4 = borderPost("S4");
+      run(r, () => s().at === s3, 200);
+      expect(said).toContain(BORDER.lines.small.text);
+      expect(said).toContain(BORDER.lines.hold.text);
+      expect(said.indexOf(BORDER.lines.hold.text)).toBeGreaterThan(said.indexOf(BORDER.lines.small.text));
+      // Rook far off in the dark as S3 fills: the boy stays where he is and looks at the lamp, not at him.
+      const me = s().game.players[0]!, fen = s().game.players[1]!, P = BORDER.posts[s3]!;
+      me.pos = me.prev = { x: o.x + 1, y: o.y - 19 };
+      me.action = { kind: "idle" };
+      r.debug("lamp");
+      const was = { ...fen.pos };
+      for (let i = 0; i < 12; i++) r.onTick();
+      expect(fen.pos).toEqual(was);
+      expect(s().lamps[s4]!.lit).toBe(false);
+      const look = () => r.borderView().looks.find((l) => l.id === 2)!;
+      expect([look().x, look().y]).not.toEqual([me.pos.x, me.pos.y]);
+      // Back in its light: he turns to Rook, and a moment later goes on to spark the next.
+      me.pos = me.prev = { x: o.x + Math.round(P.pack[0]), y: o.y + Math.round(P.pack[1]) };
+      r.onTick();
+      expect([look().x, look().y]).toEqual([me.pos.x, me.pos.y]);
+      run(r, () => s().lamps[s4]!.lit, 200);
+      expect(s().lamps[s4]!.lit).toBe(true);
     });
   });
 

@@ -5,7 +5,8 @@ import { DAY, DAY_LAMPS } from "../src/engine/day.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { DayRoom } from "../src/server/day.js";
 
-function day() {
+/** The day. By default it returns once the morning's talk at the pot is said and everyone is at their day place, with those lines cleared. `stay`: from the first tick. */
+function day(o: { stay?: boolean } = {}) {
   const room = new DayRoom({ every: () => () => {} }, () => 12345);
   const lines: StoryLine[] = [];
   const conn = room.connect((m: ServerMsg) => m.t === "say" && lines.push(...m.lines));
@@ -20,6 +21,10 @@ function day() {
     return { x: p.x - c.x, y: p.y - c.y };
   };
   const secs = (ticks: number) => (ticks * room.beatMs) / 1000;
+  if (!o.stay) {
+    for (let i = 0; i < 200 && (room.state.opening || DAY.people.some((p) => at(ids[p.key]!).x !== p.at[0] || at(ids[p.key]!).y !== p.at[1])); i++) tick();
+    lines.length = 0;
+  }
   return { room, lines, g, c, ids, tick, tap, at, secs };
 }
 
@@ -46,7 +51,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(room.state.lit).toEqual([]);
     expect(lines).toEqual([]);
     const v = room.storyView().camp!;
-    expect(v.day).toEqual({ lit: [], by: ids.lamp });
+    expect(v.day).toMatchObject({ lit: [], by: ids.lamp });
     // No nightshade by day.
     expect(v.shades).toEqual([]);
     expect(v.goal).toBe(DAY.goal.text);
@@ -86,9 +91,9 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(order.every((i) => !CAMP_LIGHTS[i]!.fire)).toBe(true);
     // The whole dusk in well under a minute.
     expect(secs(room.state.game.tick - d0)).toBeLessThan(40);
-    // The ask: Outrider's, once, a draft, voiced since 5 Dec, said next to him and after the light has dropped.
+    // The ask: Outrider's two bubbles and Rook's answer aloud, once, no draft mark, said next to him and after the light has dropped.
     const said = lines.filter((l) => !l.talk);
-    expect(said.map((l) => [l.who, l.text, l.draft, l.quiet])).toEqual([["Outrider", DAY.ask.text, true, undefined]]);
+    expect(said.map((l) => [l.who, l.text, l.draft, l.thought])).toEqual(DAY.ask.map((l) => [l.who, l.text, undefined, undefined]));
     expect(secs(room.state.askAt - d0)).toBeGreaterThanOrEqual(DAY.askAfter);
     const o = at(ids.outrider!), r = at(1);
     expect(Math.max(Math.abs(o.x - r.x), Math.abs(o.y - r.y))).toBe(1);
@@ -130,31 +135,78 @@ describe("Part 2, the day passing into dusk at the camp", () => {
       const at = DAY.people.find((p) => p.key === key)!.at;
       d.lines.length = 0;
       d.tap(at[0], at[1]);
-      d.tick(80);
+      d.tick(200);
       return d.lines.map((l) => `${l.who}|${l.text}`);
     };
     const W = DAY.talk.who;
-    const name = (by: string) => (by === "rook" ? "Rook" : by === "cook" ? "The cook" : by === "lamp" ? "The lamp hand" : "");
-    // Before the lamp hand has named the lift, Outrider gives only his repeat.
+    const name = (by: string) => (by === "rook" ? "Rook" : by === "cook" ? "The cook" : by === "lamp" ? "The lamp hand" : by === "outrider" ? "Outrider" : "");
+    // Outrider's talk waits on nobody now: he heard of the big town on the first night.
+    expect(talkTo("outrider")).toEqual(W.outrider!.first.map((l) => `${name(l.by)}|${l.text}`));
     expect(talkTo("outrider")).toEqual([`Outrider|${W.outrider!.again[0]!.text}`]);
     expect(talkTo("cook")).toEqual(W.cook!.first.map((l) => `${name(l.by)}|${l.text}`));
-    expect(d.lines.some((l) => l.draft)).toBe(false);
     expect(talkTo("cook")).toEqual(W.cook!.again.map((l) => `${name(l.by)}|${l.text}`));
-    // The lamp hand's repeat has his thought with it the first time only.
-    expect(talkTo("lamp")).toHaveLength(5);
+    // The lamp hand: on "Let me take a look..." he walks to the ring lamp nearest her, it is lit, and then he says what was wrong.
+    expect(d.room.state.lit).toEqual([]);
+    d.lines.length = 0;
+    const hand = DAY.people.find((p) => p.key === "lamp")!.at;
+    d.tap(hand[0], hand[1]);
+    let litAt = -1, saidAt = -1;
+    for (let i = 0; i < 200 && saidAt < 0; i++) {
+      d.tick();
+      if (litAt < 0 && d.room.state.lit.length) {
+        litAt = d.g.tick;
+        // He is beside the lamp, and "Let me take a look..." was the last thing said.
+        const f = d.room.state.fix!, l = CAMP_LIGHTS[f.lamp]!, r = d.at(1);
+        expect(Math.hypot(r.x - l.at[0], r.y - l.at[1])).toBeLessThan(2.5);
+        expect(d.lines.at(-1)!.text).toBe("Let me take a look...");
+        // The ring lamp nearest her.
+        expect(DAY_LAMPS.filter((i) => !CAMP_LIGHTS[i]!.reach).every((i) => Math.hypot(CAMP_LIGHTS[i]!.at[0] - hand[0], CAMP_LIGHTS[i]!.at[1] - hand[1]) >= Math.hypot(l.at[0] - hand[0], l.at[1] - hand[1]))).toBe(true);
+      }
+      if (d.lines.some((l) => l.text.startsWith("You're trimming them too long."))) saidAt = d.g.tick;
+    }
+    expect(litAt).toBeGreaterThan(0);
+    expect(saidAt).toBeGreaterThan(litAt);
+    expect(d.lines.map((l) => `${l.who}|${l.text}`)).toEqual(W.lamp!.first.map((l) => `${name(l.by)}|${l.text}`));
+    expect(d.room.state.lit).toHaveLength(1);
+    // Her repeat has his thought with it the first time only.
     expect(talkTo("lamp")).toHaveLength(2);
     expect(d.lines[1]!.thought).toBe(true);
     expect(talkTo("lamp")).toHaveLength(1);
-    // After her, his first talk, then the repeat.
-    expect(talkTo("outrider")).toEqual([`Rook|${W.outrider!.first[0]!.text}`, `Outrider|${W.outrider!.first[1]!.text}`]);
-    expect(d.lines.every((l) => l.draft)).toBe(true);
-    expect(talkTo("outrider")).toHaveLength(1);
-    // The changed exchange is a draft; the rest are not.
-    expect(W.lamp!.first.filter((l) => l.draft)).toHaveLength(4);
+    expect(d.lines.some((l) => l.draft)).toBe(false);
     // The boy: one thought, then nothing; he says nothing.
     expect(talkTo("boy")).toEqual([`Rook|${W.boy!.first[0]!.text}`]);
     expect(talkTo("boy")).toEqual([]);
     // The dusk has not started from any of it.
     expect(d.room.state.duskAt).toBe(-1);
+  });
+
+  it("the morning's talk at the pot: the gate one and Outrider stand by it, the five lines play in order before anything can be tapped, then both go to their places", () => {
+    const d = day({ stay: true });
+    for (const p of DAY.people) expect([p.key, d.at(d.ids[p.key]!)]).toEqual([p.key, { x: (p.from ?? p.at)[0], y: (p.from ?? p.at)[1] }]);
+    const open = (p: readonly [number, number]) => d.g.board.passable(pt(d.c.x + p[0], d.c.y + p[1]), Mover.Walker);
+    for (const p of DAY.people) if (p.from) expect([p.key, open(p.from)]).toEqual([p.key, true]);
+    d.tick(4);
+    expect(d.lines[0]).toMatchObject({ who: "The gate one", text: DAY.opening.lines[0]!.text });
+    // A tap does nothing while it is said.
+    const r = d.at(1);
+    d.tap(5, 0);
+    d.tick(5);
+    expect(d.at(1)).toEqual(r);
+    let n = 0;
+    while (d.room.state.opening && n++ < 200) d.tick();
+    expect(d.lines.map((l) => [l.who, l.text])).toEqual([
+      ["The gate one", DAY.opening.lines[0]!.text],
+      ["Rook", "Who's she?"],
+      ["The cook", "Trust me, you don't wanna know"],
+      ["Rook", "If she's coming here, I need to know."],
+      ["Outrider", DAY.opening.lines[4]!.text],
+    ]);
+    expect(d.lines.every((l) => !l.draft && !l.thought)).toBe(true);
+    d.tick(60);
+    for (const p of DAY.people) expect([p.key, d.at(d.ids[p.key]!)]).toEqual([p.key, { x: p.at[0], y: p.at[1] }]);
+    // Now he can walk.
+    d.tap(5, 0);
+    d.tick(20);
+    expect(d.at(1)).toEqual({ x: 5, y: 0 });
   });
 });

@@ -75,6 +75,11 @@ export class BorderRoom {
   /** Fen: where he is walking to, the tick he may spark (once there), his spark in the air, and the tick the round began. */
   private fenTo: Pt | null = null;
   private fenWait = 0;
+  /** After the small lamp, the boy waits by a full lamp for Rook to come back into its light (BORDER.waits): where he goes next, since when he waits, and the tick he turned to Rook (-1 not yet). */
+  private fenHold: { i: number; to: Pt; since: number; faced: number } | null = null;
+  /** The tick the boy's "Like that?" was said, or -1; the ticks the end's lines were said. */
+  private smallAt = -1;
+  private endAt: { steady?: number; dots?: number; done?: number } = {};
   private spark: { tick: number; x: number; y: number; post: number } | null = null;
   private crewAt = -1;
   private shades: Shade[] = [];
@@ -245,6 +250,9 @@ export class BorderRoom {
     this.end = null;
     // The lines and the scripted small flame are played once: not again when the road is begun again after a loss (the brief).
     if (!again) (this.said.clear(), (this.smallDone = false));
+    this.fenHold = null;
+    this.smallAt = -1;
+    this.endAt = {};
     if (this.walk) return this.beginWalk();
     // No lamp to feed yet: the bank waits at the first post, and nothing banks until it is lit.
     this.aim(0);
@@ -560,6 +568,16 @@ export class BorderRoom {
   /** Fen: walks to his spot, sparks the next post, and the spark lands. */
   private fenStep() {
     const g = this.game, fen = this.player(FEN_ID), F = BORDER.fen;
+    // Rook's answer to "Like that?".
+    if (this.smallAt >= 0 && (g.tick - this.smallAt) * TICK_MS >= BORDER.holdSec * 1000) this.sayOnce("hold");
+    const h = this.fenHold;
+    if (h) {
+      const W = BORDER.waits, p = this.post(this.at), rook = this.rook().pos;
+      const back = Math.hypot(rook.x - p.x, rook.y - p.y) <= this.lit(this.at) + 0.5 || (g.tick - h.since) * TICK_MS >= W.most * 1000;
+      if (h.faced < 0 && back) h.faced = g.tick;
+      if (h.faced >= 0 && (g.tick - h.faced) * TICK_MS >= W.faceSec * 1000) (this.fenHold = null), this.fenGoes(h.i, h.to);
+      return;
+    }
     if (this.spark) {
       if (g.tick - this.spark.tick >= F.spark) this.catch(this.spark.post);
       return;
@@ -583,7 +601,7 @@ export class BorderRoom {
     // The scripted one: the first time this post is lit, a flame that nearly dies, one bank more to feed.
     l.small = S.post === i + 1 && !this.smallDone;
     l.of = BORDER.banks + (l.small ? 1 : 0);
-    if (l.small) (this.smallDone = true), this.sayOnce("small");
+    if (l.small) (this.smallDone = true), (this.smallAt = this.said.has("small") ? -1 : g.tick), this.sayOnce("small");
     if (i === 0) this.sayOnce("first");
     this.at = i;
     this.botBeen.clear();
@@ -616,6 +634,8 @@ export class BorderRoom {
     const dark = nx.filter((k) => !this.lamps[k]!.lit);
     if (nx.length === 1 && dark.length === 1) {
       this.aim(dark[0]!);
+      // After the small lamp he waits here for Rook to come back in from the dark, and turns to him, before he walks on.
+      if (BORDER.waits.on && this.smallDone && !this.auto) return void (this.fenHold = { i: dark[0]!, to: this.tile(P.fen), since: this.game.tick, faced: -1 });
       return this.fenGoes(dark[0]!, this.tile(P.fen));
     }
     this.wait(dark.length ? i : this.back(i));
@@ -849,10 +869,12 @@ export class BorderRoom {
     // Fen, at his spot past the last lamp, turns and looks back up the lit road.
     const there = !this.fenTo || (fen.pos.x === this.fenTo.x && fen.pos.y === this.fenTo.y);
     if (e.look === undefined && there && (g.tick - e.at) * TICK_MS >= E.lookSec * 1000) e.look = g.tick;
-    if (e.look !== undefined) this.sayOnce("lit");
-    if (e.look !== undefined && (g.tick - e.look) * TICK_MS >= E.steadySec * 1000) this.sayOnce("steady");
-    if (e.look !== undefined && (g.tick - e.look) * TICK_MS >= E.doneSec * 1000) this.sayOnce("done");
-    if (e.look !== undefined && (g.tick - e.look) * TICK_MS >= E.holdSec * 1000) {
+    // He looks back and says nothing. Rook's line; when it has been read the boy turns to him ("..."); then Outrider's; when that has been read, on.
+    const L = BORDER.lines, A = this.endAt, sec = (t: number) => ((g.tick - t) * TICK_MS) / 1000, read = (l: CampLine) => Math.max(2, l.text.length * 0.06, (voiced(l.who, l.text) ? VOICE_SECONDS[`${l.who}|${l.text}`]! : 0) + 0.4);
+    if (e.look !== undefined && A.steady === undefined && sec(e.look) >= E.steadySec) (A.steady = g.tick), this.sayOnce("steady");
+    if (A.steady !== undefined && A.dots === undefined && sec(A.steady) >= read(L.steady)) (A.dots = g.tick), this.sayOnce("dots");
+    if (A.dots !== undefined && A.done === undefined && sec(A.dots) >= E.dotsSec) (A.done = g.tick), this.sayOnce("done");
+    if (A.done !== undefined && sec(A.done) >= read(L.done) + E.afterSec) {
       e.done = true;
       this.endClock();
     }
@@ -990,7 +1012,8 @@ export class BorderRoom {
     if (this.walk) return [];
     const out: BorderView["looks"] = [], rook = this.rook().pos, fen = this.player(FEN_ID).pos;
     const newest = this.at >= 0 ? this.post(this.at) : this.post(0);
-    const fenAt = this.end?.look !== undefined ? this.at2(BORDER.rook) : this.next >= 0 ? this.post(this.next) : newest;
+    // At the end he looks back up the road, then turns to Rook with his "..."; waiting by a full lamp, he turns to Rook once Rook is back in its light.
+    const fenAt = this.endAt.dots !== undefined || (this.fenHold && this.fenHold.faced >= 0) ? rook : this.end?.look !== undefined ? this.at2(BORDER.rook) : this.next >= 0 ? this.post(this.next) : newest;
     out.push({ id: FEN_ID, ...fenAt });
     out.push({ id: OUTRIDER_ID, ...(this.spark || (this.fenTo && !this.end) ? fen : rook) });
     out.push({ id: PACK_ID, ...newest }, { id: TEND_ID, ...newest });

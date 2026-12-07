@@ -55,6 +55,13 @@ export class DayRoom {
   private talked = new Map<string, number>();
   private queue: { at: number; line: DayLine }[] = [];
   private with: string | null = null;
+  /** The morning's talk at the pot is still being said (DAY.opening). */
+  private opening = false;
+  /** Setting her lamp right (DAY.fix): the lamp (its place in CAMP_LIGHTS), where he stands for it, and the tick he got there (-1 on his way). */
+  private fix: { lamp: number; stand: Pt; at: number } | null = null;
+  /** The ask's lines still to come at the gate, and the tick the last has been read. */
+  private askQ: { at: number; line: CampLine }[] = [];
+  private askRead = -1;
 
   /** The walkable map's beat, at DAY.pace of it. */
   beatMs = TICK_MS / (POND_WALK_SPEED * DAY.pace);
@@ -108,7 +115,10 @@ export class DayRoom {
       p.run = false;
     };
     put(ROOK_ID, DAY.rook);
-    for (const p of DAY.people) put(ID[p.key]!, p.at);
+    for (const p of DAY.people) put(ID[p.key]!, p.from ?? p.at);
+    // The morning's talk at the pot, before anything can be tapped.
+    this.opening = true;
+    this.enqueue(DAY.opening.lines, DAY.opening.after);
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -146,11 +156,18 @@ export class DayRoom {
     // Outrider comes to Rook's shoulder once the light has dropped, and gives the ask there.
     const out = this.player(ID.outrider!), rook = this.player(ROOK_ID).pos;
     if (this.askAt < 0 && this.secs(since) >= DAY.askAfter && DAY_LAMPS.length - this.lit.length <= DAY.askLeft) {
-      if (near(out.pos, rook, 1)) (this.askAt = g.tick), g.command(out.id, { action: { kind: "idle" } }), this.say(DAY.ask);
+      if (near(out.pos, rook, 1)) {
+        this.askAt = g.tick;
+        g.command(out.id, { action: { kind: "idle" } });
+        let at = g.tick;
+        for (const line of DAY.ask) this.askQ.push({ at, line }), (at += this.ticksOf(line.who, line.text, !!line.said || line.who !== "Rook"));
+        this.askRead = at;
+      }
       else if (out.action.kind !== "walk" || since % 3 === 0) this.walk(out.id, this.besideOpen(rook, out.pos));
     }
     // Everything in its place: the ask read, every lamp lit, the nightshades at the light's edge, the boy at the gate. Then a breath, and on.
-    const read = this.askAt >= 0 && g.tick - this.askAt >= Math.ceil(Math.max(2000, DAY.ask.text.length * 60) / this.beatMs);
+    while (this.askQ.length && this.askQ[0]!.at <= g.tick) this.say(this.askQ.shift()!.line);
+    const read = this.askAt >= 0 && g.tick >= this.askRead;
     const boyThere = this.boyUp && near(this.player(ID.boy!).pos, this.tile(DAY.boy.gate), 1);
     if (this.setAt < 0 && read && this.lit.length >= DAY_LAMPS.length && this.shades.length >= CAMP.shades.length && boyThere) this.setAt = g.tick;
     if ((this.setAt >= 0 && this.secs(g.tick - this.setAt) >= DAY.end.holdSec) || this.secs(since) >= DAY.end.most) {
@@ -230,7 +247,7 @@ export class DayRoom {
     const to = action?.kind === "walk" ? action.to : null;
     const who = to && g.players.find((p) => p.id !== ROOK_ID && p.pos.x === to.x && p.pos.y === to.y);
     // Mid talk, he stays for it.
-    if (this.queue.length) return;
+    if (this.queue.length || this.opening) return;
     this.going = null;
     this.with = null;
     if (who) {
@@ -256,24 +273,74 @@ export class DayRoom {
         const held = !!W?.after && !this.talked.get(W.after);
         if (!held) this.talked.set(key, n + 1);
         const lines = !W ? [] : held ? W.again : n === 0 ? W.first : [...W.again, ...(n === 1 ? (W.once ?? []) : [])];
-        let at = g.tick;
-        for (const line of lines) {
-          this.queue.push({ at, line });
-          // A voiced line is given its take's length and a breath, where that is longer than its reading time.
-          const take = line.thought ? 0 : (VOICE_SECONDS[`${line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW]}|${line.text}`] ?? 0);
-          at += Math.max(1, Math.ceil((Math.max(DAY.talk.lineSec + line.text.length * DAY.talk.perChar, take + DAY.talk.breath) * 1000) / this.beatMs));
-        }
+        this.enqueue(lines, 0);
         if (lines.length && key !== "boy") this.with = key;
       } else if (rook.action.kind !== "walk") this.going = null;
     }
+    // The morning's talk said: the gate one and Outrider go to their places.
+    if (this.opening && !this.queue.length) {
+      this.opening = false;
+      for (const p of DAY.people) if (p.from) this.walk(ID[p.key]!, this.tile(p.at));
+    }
+    this.fixLamp();
     while (this.queue.length && this.queue[0]!.at <= g.tick) {
+      if (this.queue[0]!.line.lamp && this.fix && this.fix.at < 0) break;
       const { line } = this.queue.shift()!;
       const who = line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW];
       this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, ...(line.draft ? { draft: true as const } : {}), ...(line.thought ? { thought: true as const } : voiced(who, line.text) ? {} : { quiet: true as const }) });
     }
   }
 
+  /** Ticks a line is up before the next: its reading time, or its take and a breath where that is longer (a thought has no take). */
+  private ticksOf(who: string, text: string, aloud: boolean) {
+    const take = aloud ? (VOICE_SECONDS[`${who}|${text}`] ?? 0) : 0;
+    return Math.max(1, Math.ceil((Math.max(DAY.talk.lineSec + text.length * DAY.talk.perChar, take + DAY.talk.breath) * 1000) / this.beatMs));
+  }
+
+  /** Lines one after another, the first `after` ticks from now. A line that waits on the lamp (DAY.fix) sends him to it first. */
+  private enqueue(lines: DayLine[], after: number) {
+    let at = this.game.tick + after;
+    for (const line of lines) {
+      if (line.lamp) this.toLamp();
+      this.queue.push({ at, line });
+      at += this.ticksOf(line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW], line.text, !line.thought);
+    }
+  }
+
+  /** The ring lamp nearest the lamp hand, and the open tile beside it nearest him. */
+  private toLamp() {
+    const c = this.game.board.center, hand = this.player(ID.lamp!).pos, rook = this.player(ROOK_ID).pos;
+    const ring = DAY_LAMPS.filter((i) => !CAMP_LIGHTS[i]!.reach && !this.lit.includes(i));
+    if (!ring.length) return;
+    const far = (i: number, q: Pt) => Math.hypot(c.x + CAMP_LIGHTS[i]!.at[0] - q.x, c.y + CAMP_LIGHTS[i]!.at[1] - q.y);
+    const lamp = ring.reduce((a, i) => (far(i, hand) < far(a, hand) ? i : a));
+    let stand: Pt | null = null, bd = Infinity;
+    for (let dy = -2; dy <= 2; dy++)
+      for (let dx = -2; dx <= 2; dx++) {
+        const q = pt(Math.round(c.x + CAMP_LIGHTS[lamp]!.at[0]) + dx, Math.round(c.y + CAMP_LIGHTS[lamp]!.at[1]) + dy);
+        if (!this.open(q)) continue;
+        const d = far(lamp, q) + 0.01 * Math.hypot(q.x - rook.x, q.y - rook.y);
+        if (d < bd) (bd = d), (stand = q);
+      }
+    if (stand) this.fix = { lamp, stand, at: -1 };
+  }
+
+  /** He walks to her lamp once his "Let me take a look..." has been said; there, it is lit and steady a moment later, and his next line follows. */
+  private fixLamp() {
+    const f = this.fix, g = this.game, head = this.queue[0];
+    if (!f || f.at >= 0 || !head?.line.lamp || head.at > g.tick) return;
+    const rook = this.player(ROOK_ID);
+    if (rook.pos.x === f.stand.x && rook.pos.y === f.stand.y) {
+      f.at = g.tick;
+      const wait = Math.max(1, Math.round((DAY.fix.sec * 1000) / this.beatMs)), shift = g.tick + wait - head.at;
+      for (const q of this.queue) q.at += shift;
+      this.lit.push(f.lamp);
+      this.spark = { tick: g.tick, lamp: f.lamp };
+    } else if (rook.action.kind !== "walk") this.walk(ROOK_ID, f.stand);
+  }
+
   private say(l: CampLine) {
+    if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.said ? (voiced("Rook", l.text) ? {} : { quiet: true }) : { thought: true }), ...(l.final ? {} : { draft: true }) });
     const id = ID[CAMP.people.find((p) => p.name === l.who)?.key ?? ""] ?? -1;
     this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
   }
@@ -335,15 +402,26 @@ export class DayRoom {
   /** Who faces where while they stand: by day what each is at; in the dusk Outrider and the boy look down the dark road. */
   private looks() {
     const c = this.game.board.center, road = { x: c.x + 0.5, y: c.y + 12 }, rook = this.player(ROOK_ID).pos;
-    return DAY.people
+    const cook = this.player(ID.cook!).pos, lampAt = this.fix && CAMP_LIGHTS[this.fix.lamp]!.at;
+    return [
+      // At her lamp, he faces it.
+      ...(this.fix && this.fix.at >= 0 && this.queue.length && lampAt ? [{ id: ROOK_ID, x: c.x + lampAt[0], y: c.y + lampAt[1] }] : []),
+      ...DAY.people
       .filter((p) => !(p.key === "lamp" && this.leg >= 0))
+      // On their way from the pot to their place, they look where they walk.
+      .filter((p) => !p.from || this.opening || this.duskAt >= 0 || this.called || near(this.player(ID[p.key]!).pos, this.tile(p.at), 0))
       .map((p) => {
         const id = ID[p.key]!;
+        // The morning's talk: the gate one to the cook and she to him; Outrider to Rook.
+        if (this.opening && p.key === "gate") return { id, x: cook.x, y: cook.y };
+        if (this.opening && p.key === "cook") return { id, ...this.player(ID.gate!).pos };
+        if (this.opening && p.key === "outrider") return { id, x: rook.x, y: rook.y };
         if (p.key === "boy" && this.boyUp) return { id, ...road };
         if (p.key === this.with) return { id, x: rook.x, y: rook.y };
         if (p.key === "outrider" && this.called) return this.askAt >= 0 ? { id, x: rook.x, y: rook.y } : { id, ...road };
         return { id, x: c.x + p.looks[0], y: c.y + p.looks[1] };
-      });
+      }),
+    ];
   }
 
   storyView(): StoryView {
@@ -392,7 +470,7 @@ export class DayRoom {
 
   /** For tests. */
   get state() {
-    return { game: this.game, goalAt: this.goalAt, called: this.called, duskAt: this.duskAt, lit: this.lit, askAt: this.askAt, boyUp: this.boyUp, done: this.done, ids: ID };
+    return { game: this.game, goalAt: this.goalAt, called: this.called, duskAt: this.duskAt, lit: this.lit, askAt: this.askAt, boyUp: this.boyUp, done: this.done, ids: ID, opening: this.opening, fix: this.fix };
   }
 }
 

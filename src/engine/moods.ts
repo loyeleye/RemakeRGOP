@@ -97,14 +97,13 @@ const RULES: [who: string, match: RegExp, mood: string][] = [
   ["Maudie", /^Keep her close tonight/, "worried"],
   ["Garrick", /^(That's the old patch\. Good\.|That's the jar I owe her|That'll hold till spring|And this is Rosalind's girl)/, "pleased"],
   // The crew in run 2's ending (the gameplay thread's rules, 2 Dec). Outrider's whisper and his other lines are neutral.
-  ["Outrider", /^(Who lights a fire that size|The kind that eats every light)/, "grinning"],
+  ["Outrider", /^(There's no iron, friend|The big ones that eat every light)/, "grinning"],
   ["Outrider", /^Round the back of it, lads/, "talking"],
   ["Outrider", /^(Harder, then, lads|You want something bright\?)/, "shouting"],
   ["The lamp hand", /^(That's an offspring|It's had the fire)/, "scared"],
   ["The gate one", /^I hit it\./, "scared"],
   ["The lantern man", /^The hook's in\./, "scared"],
-  // Fen (the gameplay thread's draft, 5 Dec): sure of his sparks at the first post; the wry aside when he names himself; worn out at his mother's door.
-  ["Fen", /^I can light them, I can light all of them/, "resolved"],
+  // Fen (the gameplay thread's draft, 5 Dec): the wry aside when he names himself; worn out at his mother's door. On the lamp run he says only what is needed (the set of 7 Dec), with his plain face.
   ["Fen", /^I'm Fen, by the way/, "squint"],
   ["Fen", /^That's his blood, mom\./, "spent"],
   ["Zohra", /^\.\.\.$/, "down"],

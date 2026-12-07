@@ -9,8 +9,7 @@
 //
 // Board tiles as the camp's: x east, y south, from the board's middle.
 
-import { BORDER } from "./border.js";
-import { CAMP, CAMP_LIGHTS } from "./camp.js";
+import { CAMP, CAMP_LIGHTS, CREW, F, R, type CampLine } from "./camp.js";
 
 /** A line of the day's talk: whose (a CAMP.people key, or "rook"), and whether it is one of Rook's thoughts. */
 export interface DayLine {
@@ -19,10 +18,10 @@ export interface DayLine {
   thought?: true;
   /** Wording not yet agreed by Ladi: shown with the draft mark. */
   draft?: true;
+  /** Said once Rook has walked to the nearest ring lamp and set it right (DAY.fix). */
+  lamp?: true;
 }
 const T = (by: string, text: string, thought?: true): DayLine => ({ by, text, ...(thought ? { thought } : {}) });
-/** A line whose wording Ladi has not agreed yet. */
-const D = (by: string, text: string): DayLine => ({ by, text, draft: true });
 
 export const DAY = {
   title: "A day at the camp",
@@ -38,11 +37,32 @@ export const DAY = {
   people: [
     { key: "cook", at: [-5, -2], looks: [-4, -2] },
     { key: "lamp", at: [-6, 0], looks: [-7.5, 0.7] },
-    { key: "gate", at: [2, 4], looks: [0.5, 12] },
+    { key: "gate", at: [2, 4], looks: [0.5, 12], from: [-5, -3] },
     { key: "lantern", at: [4, -6], looks: [6, -7] },
-    { key: "outrider", at: [7, -5], looks: [6, -7] },
+    { key: "outrider", at: [7, -5], looks: [6, -7], from: [-3, -1] },
     { key: "boy", at: [-10, -2], looks: [-8, -2], act: "sit" },
-  ] as { key: string; at: [number, number]; looks: [number, number]; act?: string }[],
+  ] as { key: string; at: [number, number]; looks: [number, number]; act?: string; /** Where they stand for the morning's talk at the pot, before going to their place. */ from?: [number, number] }[],
+  /**
+   * The morning's talk at the pot (the set of 7 Dec, V28 to V32; Ladi, 7 Dec: it plays as Rook comes to the pot, before the free taps,
+   * and is gone from the second night): the gate one to the cook, overheard, Rook's two questions, and Outrider smoothing it over. The
+   * gate one and Outrider stand by the pot for it (`from` above) and go to their places when it has been said; Rook stays for it.
+   * The first three are Ladi's own words. It starts `after` ticks in.
+   */
+  opening: {
+    after: 2,
+    lines: [
+      T("gate", "We need to get a move on before she hunts us down. You remember what she did to the other group that disobeyed her..."),
+      T("rook", "Who's she?"),
+      T("cook", "Trust me, you don't wanna know"),
+      T("rook", "If she's coming here, I need to know."),
+      T("outrider", "Somebody we'd sooner not meet again, friend, that's all she is. Don't you worry about it. We'll be gone before she comes round."),
+    ] as DayLine[],
+  },
+  /**
+   * The lamp hand's lamps (the set's V40 and V41): on "Let me take a look..." Rook walks to the ring lamp nearest her and turns to it. By day
+   * the camp's lamps are out in the build, so what shows is that one lamp lit and burning steady from then on, `sec` after he reaches it; then his line. No hand is shown.
+   */
+  fix: { sec: 1.2 },
   /** The long hooked poles the lamp hand mends, lying by her stump (code-drawn): where, and which way they lie (degrees). */
   poles: [
     { at: [-7.4, 0.5], yaw: 20 },
@@ -51,8 +71,7 @@ export const DAY = {
   /**
    * Talk by day (Ladi, 6 Dec: "you aren't able to interact with any of the crew or Fen. Can we ask the story thread to give them either
    * some stock lines or potentially natural dialogue"): a tap on someone walks Rook beside them and they talk, `first` the first time
-   * and `again` after; `once` is said with the first `again` only. The lines are the story thread's second set (docs/lanternfall/part2-day-passage-draft.md), approved by Ladi
-   * (6 Dec: "The lines all look good. we can voice them and add them to the build"), so they carry no draft mark. Their takes are the gameplay thread's (6 Dec, drafts nobody has heard); his thoughts are silent as always. The boy stays asleep. A line holds `lineSec` and `perChar` more a letter.
+   * and `again` after; `once` is said with the first `again` only. The lines are the story thread's set of 7 Dec (story/part2-crew-final-set.md, section 3), agreed by Ladi, so they carry no draft mark. A line is heard where it has a take with the same words; his thoughts are silent as always. The boy stays asleep. A line holds `lineSec` and `perChar` more a letter.
    */
   talk: {
     lineSec: 1.3,
@@ -65,28 +84,36 @@ export const DAY = {
         again: [T("cook", "Sit and eat.")],
       },
       lamp: {
-        first: [T("lamp", "Is there dark up there? Proper dark, like this?"), D("rook", "Every night. I lit the lamps against it, that was my work. Yours is deeper, from the one night I've had of it."), D("lamp", "A lamp man! And here's me asking a lamp man about the dark."), D("rook", "Who here knows the way back up?"), D("lamp", "The lift? Outrider. He's the only one of us has seen it, the rest never... ask him.")],
-        again: [T("lamp", "Mind the hooks, I've only now put an edge on them.")],
+        first: [
+          T("lamp", "Is there dark up there? Proper dark, like this?"),
+          T("rook", "There is, every night. Lighting the lamps against it was my work."),
+          T("lamp", "A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and I'm sick of getting the blame."),
+          // Ladi's words, dots kept.
+          T("rook", "Let me take a look..."),
+          { ...T("rook", "You're trimming them too long. That one will last till morning now."), lamp: true },
+        ],
+        again: [T("lamp", "Don't touch those. I've only just done them, and they've got to be right.")],
         once: [T("rook", "Too heavy for lamp work.", true)],
       },
       gate: {
-        first: [T("rook", "Where does that road go?"), T("gate", "The yard. Old walls. There's posts the whole way, if anybody'd light them.")],
-        again: [T("gate", "Fine by day as far as the first post. After that, I'd not.")],
+        first: [T("rook", "None of the posts down that road are lit."), T("gate", "Down to the old yard. I've been down it once by day. I wouldn't go twice, and I wouldn't go at all by night, not if you paid me.")],
+        again: [T("gate", "You'd be all right as far as the first post. Past that, don't expect me to come and fetch you.")],
       },
       lantern: {
-        first: [T("lantern", "What's this off, do you know? A year I've had it and nobody can tell me."), T("rook", "It's a shutter catch. Off a lamp."), T("lantern", "A shutter catch. A year, and it's a shutter catch.")],
-        again: [T("lantern", "A shutter catch. I'd never have got that.")],
+        first: [T("lantern", "You'd know this. What's it off? I've had it a year and nobody here can tell me."), T("rook", "That's the shutter catch off a lamp."), T("lantern", "A shutter catch. Well, it's no use to me then. You want it?")],
+        again: [T("lantern", "It's yours if you want it. I've no lamp it fits.")],
       },
-      // Nobody has named the lift to him by day until the lamp hand does (Ladi, 6 Dec: "Rook asking about the lift on day 1 when it's not
-      // 100% that anyone has talked about a lift to him yet is wrong"), so until her first talk a tap on Outrider gives his repeat only.
-      // The two changed exchanges are the story thread's DRAFT wording, not yet agreed, and have no takes.
+      // He learned on the first night that the lift is in the big town (the lift still's lines), so this waits on nobody.
       outrider: {
-        after: "lamp",
         first: [
-          D("rook", "How far is the lift?"),
-          D("outrider", "Three nights, friend, to the big town, and not a lamp on the road. Can a man walk that alone with no light in him? He cannot, and I'd be a poor host to let you try. Stay till you've your legs under you, and we'll see you onto it ourselves."),
+          T("rook", "How far is the big town?"),
+          T("outrider", "Three nights, friend, and it's a bad road. There isn't a lamp on it. But me and the others are going that way ourselves as soon as we're done here, and I was thinking you might as well walk with us."),
+          T("rook", "Yes. Thank you. What's the work?"),
+          T("outrider", "Salvage, friend, same as ever. There's good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road and we've got nothing lit."),
+          T("rook", "Every night I'm here, my girl is on her own."),
+          T("outrider", "I know it, friend. But she'll have neighbours, won't she, and neighbours feed a child. I'd bet on it. You'll be telling her all about this before long."),
         ],
-        again: [T("outrider", "Are you short of anything, friend? You are not, you've only to ask.")],
+        again: [T("outrider", "You need anything, friend, you say so. We haven't got much, but you say so.")],
       },
       boy: {
         first: [T("rook", "He sleeps sound, with all of them walking past.", true)],
@@ -121,8 +148,12 @@ export const DAY = {
   /** Outrider's ask: said at Rook's shoulder once this few lamps are left to light (she is coming back to the gate), and not before this many seconds into the dusk. */
   askAfter: 6,
   askLeft: 5,
-  /** The ask itself: the border run's gate line (the story thread's DRAFT), said here when this piece comes before it. */
-  ask: BORDER.lines.gate,
+  /** The ask itself (the set's V57 to V59): Outrider's two bubbles and Rook's answer, one after the other. */
+  ask: [
+    F(CREW.outrider, "I'll be honest with you, friend, we're no good with lamps. You've seen them. Our lad can get a post started but he can't make it stay, and the rest of us can't do any better."),
+    F(CREW.outrider, "I was thinking, if you went down the road with him tonight, we'd all be a day closer to leaving."),
+    R("If it gets us there a day sooner, show me the first post."),
+  ] as CampLine[],
   /**
    * Nightshades gather as the dusk falls (the story thread, 1 Dec): in the dark just past the lit border and on the
    * road beyond the gate, at the light's edge, never across it and none inside the camp. They stand on the camp

@@ -26,9 +26,9 @@ export interface CampLine {
   said?: true;
   toss?: true;
 }
-const F = (who: string, text: string): CampLine => ({ who, text, final: true });
+export const F = (who: string, text: string): CampLine => ({ who, text, final: true });
 /** Rook, aloud. */
-const R = (text: string): CampLine => ({ who: "Rook", text, final: true, said: true });
+export const R = (text: string): CampLine => ({ who: "Rook", text, final: true, said: true });
 
 /** The people, by the tags shown over them. Nobody says Rook's name; the crew go by what they do and the boy is "The boy". */
 /**
