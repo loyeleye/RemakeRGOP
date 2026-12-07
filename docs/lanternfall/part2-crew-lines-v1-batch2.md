@@ -13,27 +13,24 @@ frightened. [L] "Wait, I lit that fire for them." and "Get the kid away from it!
 to the crew is told by the Fixer later, so the boy does not tell it here.
 
 ## 5. THE LAMP RUN WITH THE BOY
+**Ladi, 9:24 PM [L]:** "Fen is talking a lot here. I thought we were saving his warm-up for after run 6." Right: the notes have Fen silent until camp 2, after run 6, where he first
+talks and is funny. My first version of this run (and the lines in the build since 1 Dec, also mine) spent
+that early. REWRITTEN 9:25 PM [D]: the boy does not speak on the lamp run.
 **The player sees:** the dark road past the gate, a line of dead posts. The boy walks beside Rook, hood up.
-- The boy, once they are past the gate [D]: "Mister, they said leave you be, so I left you be. Is this still
-  leaving you be? We're walking the same way, I can't help that."
-- The boy, at the first post [D; my pick sent to Ladi on 5 Dec, not yet judged]: "He said I spark them and you
-  feed them, so that's it sparked, and it's going out already, so I think this is your bit."
+- At the first post the boy sparks it without a word and looks at Rook. It starts to die. Rook feeds it.
 - Rook [D, as built]: "Keep it small."
-- The boy, whispering [D; replaces "You said keep it small, so I kept it small..."]: "Like this, Mister? Is this
-  small enough?"
-- Rook [D]: "The flame. Keep the flame small."
-- The boy, still whispering [D]: "Oh. I'll keep them both small, then, to be safe."
-- The boy, partway, in his ordinary voice again [D]: "Are you coming when we go back, Mister? He says we all go
-  back when the work's done. He said it the day I came."
-- Rook [D]: "He told me the same."
-- The last post takes. The boy [D; sent to Ladi on 5 Dec, not yet judged]: "That's all of them, and the small
-  one's still going, which I didn't think it would."
-- Rook [D; was "That small one took more feeding than any of them, and it's the steadiest one on the road."]:
-  "That one will still be going at dawn."
+- The boy makes the next one tiny. It is the smallest on the road.
+- Rook [D]: "That's it. Hold it there."
+- At the last post the boy turns and looks back up the line of lit posts.
+- Rook [D]: "That small one will still be going at dawn."
+- The boy looks at it, and then at him. He says nothing.
 - Outrider, coming down the lit road behind them [D; the ending is new]: "Is that the whole road lit, and before
   morning? It is, friend, I walked it behind you to be sure. That's the road done and one fire left. Get some
   sleep, the pair of you."
 - Black. The words "The next night." The fire's sound comes up under it.
+- OUT, all of the boy's lines here: "I can light them, I can light all of them..."; "He said I spark them and you
+  feed them..."; "You said keep it small..."; "That's all of them, even the small one..."; and tonight's
+  "Mister, they said leave you be..."; the whisper exchange; "Are you coming when we go back, Mister?...".
 
 ## 6. THE SECOND NIGHT
 **The player sees:** the crew on the seats, the gate barred. Rook's place is in the ring now, nearest the fire.
@@ -67,7 +64,7 @@ time, and stopping.
 ## 7. THE ROAD TO THE YARD
 **The player sees:** the posts he lit, all the way down. The crew with their poles, as always. The boy along.
 The gate one walks last and keeps looking behind them.
-- If the player talks to the boy on the way [D]: "I'm coming too, Mister. He said I'm not to be left on my own."
+- At the yard, the cook, to the boy [D]: "By the wagons, lad, and stay there." (The boy no longer speaks here.)
 - At the yard, Rook, thought [D; replaces "That is a great deal of fire for six people."]: "One fire, then three
   nights' walking."
 
@@ -108,11 +105,11 @@ answer, then shown the reveal) and one bible check of batch 2. The lines above a
 - It preferred the two added lines after Ladi's three about "she" to ending on "Trust me, you don't wanna
   know". It also said "wanna" is "a jarringly American register next to the rest of the crew's idiom".
 **What I changed:**
-- Rook now bargains at the second ask. He pins Outrider to first light, using what the boy told him on the road
-  ("He said it the day I came"), and they shake on it. The yes is a handshake the player gives.
+- Rook now bargains at the second ask. He pins Outrider to first light against Outrider's own "the day our work
+  here is done" from the day, and they shake on it. The yes is a handshake the player gives.
 - A beat between the tune and the ask (the cook collects the bowls).
-- The boy: "Mister" is back; one exchange where he takes Rook's words exactly and gets it wrong and keeps going
-  (the whisper), which is Ladi's rule for him; his opening line no longer copies the shape of Ladi's own line.
+- The boy: I first gave him "Mister" and a sincere-and-wrong exchange. Ladi caught that this spends camp 2;
+  he is now silent on the lamp run (see section 5).
 - Rook's line at the last post is short and about the flame. His question to Outrider about the boy is gone;
   the boy says why he is along.
 - "Whoever built that brazier knew the work." read as a warning, so his thought on the road is now about the
@@ -132,11 +129,9 @@ line in the bible was out of date: Ladi ruled on 5 Dec that nobody hums and the 
 ## THE COUNT
 New or changed spoken lines: 21. New or changed thoughts: 1.
 - A question the speaker answers himself: 4, all Outrider's (the road lit; crossed her; first light; the yard).
-- The boy: one exchange of sincere-and-wrong; two run-on lines with an aside.
+- The boy: no lines.
 - Sayings: none. Counting: none.
-**My inventions, for Ladi to rule:** the boy was told to leave Rook be; "He said it the day I came"; "my nan had
-it"; that the boy is brought because he is not to be left alone; Rook pressing once more after Ladi's three
+**My inventions, for Ladi to rule:** "my nan had it"; the cook sending the boy to the wagons; Rook pressing once more after Ladi's three
 lines about "she", and Outrider's answer; the handshake.
 **Weakest, in my view:** "Did you think it was lying in the yard? It is not." (it has to carry the whole turn);
-"I'd like to know, if she's coming here." (it follows Ladi's three lines and may spoil their ending); the
-whisper exchange (it may be one beat too cute for the night road).
+"I'd like to know, if she's coming here." (it follows Ladi's three lines and may spoil their ending).

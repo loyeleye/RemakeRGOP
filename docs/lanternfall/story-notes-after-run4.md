@@ -2126,3 +2126,14 @@ one flat lie by day ("Salvage, friend. There's good iron under those old walls a
 and after the fire Rook asks "Where's your iron?". Reason given: a careful true answer sounds like a riddle and
 the cold reader half solved it; a plain lie sounds like nothing. Not cold read. Waiting on Ladi.
 Lesson: before giving a group a rule, check who else in the cast already owns it.
+
+## 6 Dec 2026, 9:24 PM: Fen does not talk before camp 2 [L; my fault]
+Ladi, 9:24 PM: "Fen is talking a lot here. I thought we were saving his warm-up for after run 6."
+My own notes (3 Dec) say camp 2 breaks his silence. I wrote him talking on the lamp run tonight, with "Mister"
+and a sincere-and-wrong exchange, and the lamp run lines in the build since 1 Dec (mine, [D]) have him talking
+too. Rewritten: he says nothing on the lamp run; Rook speaks to him as a father teaching ("Keep it small." /
+"That's it. Hold it there." / "That small one will still be going at dawn."). In the bible under Fen. The
+build's lamp run lines for the boy should come out when the set is agreed.
+Lesson: a character's first real scene is a payoff someone is saving. Before giving anyone lines, find where
+they FIRST speak in the plan and check I am not ahead of it. The cold readers could not have caught this;
+they asked for more Fen, and I followed them over a ruling.
