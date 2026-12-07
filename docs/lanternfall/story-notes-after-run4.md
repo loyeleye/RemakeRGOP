@@ -2411,3 +2411,16 @@ gameplay whether the two behaviours can be done and at what cost; told Ladi noth
 question. Offered Ladi one real still if wanted: the held moment after the last lamp.
 Lesson: name the kind of thing before describing it. In this game a thing is a still or strip, a line, a
 placement in a scene, or a behaviour in play, and each is made by a different thread at a different cost.
+
+## 7 Dec 2026, 11:00 AM: gameplay on the boy's two behaviours [facts from gameplay; nothing agreed by Ladi]
+1. The wait in the lamp run: "Yes, and small", a few lines and a bot test. It cannot really stall a player
+   (nothing to bank into until Fen sparks the next post; nightshades grow with banks, not time). Gameplay
+   prefers the softer form: he waits until Rook is within about 4 tiles or 4 seconds pass, turns to face him,
+   then walks on. Walking in step beside Rook is "more work than it's worth". From the small lamp on, Fen
+   already waits for Rook at every fork, so the new wait shows only on the single-way stretches.
+2. The walk to the yard: putting him at Rook's east shoulder is easy (today he is last in the file, and
+   Outrider is at Rook's west shoulder). The stop and look at the small lamp is moderate work, does not slow
+   the player, and "at the walk's camera distance a small figure turning for a second is easy to miss, so the
+   look may not land without a held beat." The small lamp is on every route. The walk sits inside the stretch
+   under rethink, so its placing may change.
+Pages changed to the softer form of the wait. Passed to Ladi at 11:00 AM.

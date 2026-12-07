@@ -208,8 +208,8 @@ against a cart.
 - The boy makes the next one tiny. The boy [D]: "Like that?"
 - Rook [D]: "That's it, hold it right there."
 - On the first posts the boy walks on alone the moment a lamp is full. After the small one he stops doing that:
-  he waits by the full lamp until Rook comes back in from the dark, and walks to the next post at his side.
-  [the boy, BEHAVIOUR IN PLAY, not a still; D, new; needs gameplay's word that it can be done and does not slow play]
+  he waits by the full lamp until Rook comes back in from the dark, turns to face him, and then walks on.
+  [the boy, BEHAVIOUR IN PLAY, not a still; D, new; gameplay 11:00 AM: a few lines, holds nobody up]
 - At the last post the boy turns and looks back up the line of lit posts.
 - Rook [D]: "That small one will still be going in the morning."
 - The boy looks at it, and then at him, and says nothing.
@@ -247,7 +247,7 @@ PLACEMENT of his figure in the camp, not a still; D, new]
 ## 7. THE ROAD TO THE YARD
 - The posts he lit, all the way down. The gate one walks last and keeps looking behind them.
 - The boy walks at Rook's side, not with the crew. The small lamp is still burning. The boy slows as they pass
-  it and looks up at it, then at Rook, and walks on. [the boy, BEHAVIOUR ON THE WALK, not a still; D, new; needs gameplay's word]
+  it and looks up at it, then at Rook, and walks on. [the boy, BEHAVIOUR ON THE WALK, not a still; D, new; gameplay 11:00 AM: walking beside Rook is easy, the look is moderate work and may be too small to see]
 - At the yard, the cook, to the boy [D]: "You stay by the wagons. You don't come down till I come and get you."
 - Rook, thought [D]: "One fire, then three nights' walking."
 
