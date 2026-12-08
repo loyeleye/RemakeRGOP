@@ -178,3 +178,9 @@ line"; my answer to leave it dropped; 12:11 "Okay thats fine"; my crossed reply 
 correction saying the cut stands; 12:12 "I think in the middle is good". One new Outrider take is needed, on
 ElevenLabs, which the gameplay thread prices for Ladi first. Told both threads with Ladi's message attached.
 
+## 8 Dec, 12:13 PM: V85 is settled by Ladi's tap
+
+Ladi tapped "Rewrite, one sentence for both" on the card. V85 is "A week, and we never got it warmer than this. The rest is on you, friend." The separate bank-8 line is gone. The
+middle version and the drop are not taken. Sent to the build thread (text) and the gameplay thread (one new
+ElevenLabs take, to be priced for Ladi first).
+

@@ -3123,3 +3123,9 @@ never got it warmer than this. The rest is on you, friend." (my draft; untested)
 third the drop. All three are on a card. Both threads are asked to hold V85: no price, no take, no text change
 until the pick. The bank-8 row goes under all three.
 
+## 8 Dec, 12:13 PM: V85 is settled by Ladi's tap
+
+Ladi tapped "Rewrite, one sentence for both" on the card. V85 is "A week, and we never got it warmer than this. The rest is on you, friend." The separate bank-8 line is gone. The
+middle version and the drop are not taken. Sent to the build thread (text) and the gameplay thread (one new
+ElevenLabs take, to be priced for Ladi first).
+
