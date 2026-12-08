@@ -3015,3 +3015,11 @@ by the wagons. You don't come down till I come and get you.", written by me and 
 the set and the cook's table carry the mark. The approval is of the words; the take is the gameplay
 thread's to make and Ladi's to pick.
 
+## 8 Dec, 4:40 AM: Ladi picks "Why? Do you like it?" for the lamp hand (V67)
+
+Ladi tapped the first option on the card "Change the end of the lamp hand's tune line so it cannot be
+misread?": "Why? Do you like it?". V67 is now "That old thing? Everybody knows it down here. My gran taught
+me. Why? Do you like it?" The comma version and "Do you like it?" alone are not taken. The set keeps one note,
+for the picked words. Told the build thread (text) and the gameplay thread (Gemini take, which Ladi asked
+for at 4:29 AM in the build thread).
+
