@@ -13,6 +13,7 @@ import { crewCommand, type CrewState } from "../engine/kindling.js";
 import { shrineById } from "../engine/maps.js";
 import type { ClientMsg, RoomView, ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { RUN2 } from "../engine/run2.js";
+import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import type { CampLine } from "../engine/camp.js";
 import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { cleanAction } from "./granny.js";
@@ -50,6 +51,8 @@ export class Run2Room {
   private ladUntil = -1;
   private idleBark = RUN2.bark.first;
   private lastLine = -99;
+  /** The tick the line now being said ends on. */
+  private lineEnd = -99;
   /** The ending: the tick it began, his steps since, when the lines ran and the bars lit, when both had him, and done. */
   private end: { at: number; steps: number; from: Pt; lines?: number; lit?: number; held?: number; done?: true } | null = null;
   /** Rook's banks, for tests. */
@@ -150,6 +153,7 @@ export class Run2Room {
     this.ladUntil = -1;
     this.idleBark = RUN2.bark.first;
     this.lastLine = -99;
+    this.lineEnd = -99;
     this.restartClock(TICK_MS);
     this.broadcast();
   }
@@ -268,20 +272,23 @@ export class Run2Room {
 
   /**
    * A crew bark, said because of something that just happened (Ladi, 8 Dec: prompted by what he does with the lights or by
-   * his scoring, never at random): `i` is its place in RUN2.barks. Not before `first`, not within `gap` ticks of the last
-   * bark or `quiet` of any line, never the same line twice running, and each only `chance` of the times it could be said.
+   * his scoring, never at random): `i` is its place in RUN2.barks. Not before `first`, not while a line is being said, not within the
+   * random wait after the last bark (`wait` seconds, or none `none` of the time), never the same line twice running, and each only `chance` of the times it could be said.
    */
   private bark(i: number, sure = false) {
     const g = this.game, B = RUN2.bark;
-    if (g.tick < B.first || g.tick < this.nextBark || g.tick - this.lastLine < B.quiet || i === this.lastBark) return;
+    if (g.tick < B.first || g.tick < this.nextBark || g.tick < this.lineEnd || i === this.lastBark) return;
     if (!sure && this.rand() >= B.chance[i]!) return;
     this.idleBark = g.tick + B.every[0] + Math.floor(this.rand() * (B.every[1] - B.every[0]));
     const id = ID[RUN2.people.find((p) => p.name === RUN2.barkBy[i])!.key]!;
     this.lastBark = i;
     this.lastBarker = id;
-    this.nextBark = g.tick + B.gap;
     if (i === B.lad) (this.ladSaid = true), (this.ladUntil = g.tick + B.ladLook);
     this.say({ who: this.player(id).name, text: RUN2.barks[i]! });
+    // The wait before the next (Ladi, 8 Dec: "a random number between 2 and 10 seconds and 20% chance that there is no
+    // cooldown"), counted from this line's end so that two voices never run over each other.
+    const wait = this.rand() < B.none ? 0 : B.wait[0] + this.rand() * (B.wait[1] - B.wait[0]);
+    this.nextBark = this.lineEnd + Math.round((wait * 1000) / TICK_MS);
   }
 
   // ------------------------------------------------------------------ how it ends
@@ -367,6 +374,9 @@ export class Run2Room {
     // Voiced where its clip is in (Part 2's batch, 30 Nov); otherwise a silent bubble.
     this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
     this.lastLine = this.game.tick;
+    // Where its clip ends (a line with none: the old `quiet`).
+    const sec = VOICE_SECONDS[`${l.who}|${l.text}`];
+    this.lineEnd = this.game.tick + (sec ? Math.ceil((sec * 1000) / TICK_MS) : RUN2.bark.quiet);
   }
 
   private flush() {
