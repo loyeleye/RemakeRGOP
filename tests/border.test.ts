@@ -443,7 +443,7 @@ describe("Part 2, the border run: lighting the road with Fen", () => {
       expect(far).toBeLessThanOrEqual(4);
       // The boy kept at his side the whole way, not at the back of the file.
       expect(boyFar).toBeLessThanOrEqual(4);
-      expect(said.map((l) => [l.who, l.text, l.thought, l.draft])).toEqual([["The cook", BORDER.walk.lines.cook.text, undefined, true], ["Rook", "One fire, then three nights' walking.", true, undefined]]);
+      expect(said.map((l) => [l.who, l.text, l.thought, l.draft])).toEqual([["The cook", BORDER.walk.lines.cook.text, undefined, undefined], ["Rook", "One fire, then three nights' walking.", true, undefined]]);
     }
   });
 

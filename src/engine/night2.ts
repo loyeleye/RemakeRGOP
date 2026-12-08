@@ -54,7 +54,7 @@ export const NIGHT2 = {
   /** The tune stops, and a beat later (s) he asks her about it (V66 to V68). */
   she: {
     after: 1.2,
-    lines: [R("Where did you learn that?"), F(CREW.lamp, "That old thing? Everybody knows it down here. My gran taught me. Why, do you like it?"), R("My daughter hums that in the mornings.")] as CampLine[],
+    lines: [R("Where did you learn that?"), F(CREW.lamp, "That old thing? Everybody knows it down here. My gran taught me. Why? Do you like it?"), R("My daughter hums that in the mornings.")] as CampLine[],
   },
   /**
    * The ask: after a pause with no bubbles (`after` s) Outrider gets up off his keg (`up`, the open tile beside it), comes round the
