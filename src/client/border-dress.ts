@@ -14,11 +14,15 @@ import { BORDER, BORDER_PIECES, BORDER_PLAN, borderTiles } from "../engine/borde
 import { BORDER_RUTS } from "../engine/border-board.js";
 import { TICK_MS } from "../engine/game.js";
 import type { StoryView } from "../engine/protocol.js";
+import { borderRuins } from "./border-ruins.js";
 import { dressed } from "./camp-dress.js";
 import { canvasTex, earthTex } from "./wayside-ground.js";
 import { parsePacked, yardPackFile } from "./yard-dress.js";
 
 type Border = NonNullable<StoryView["border"]>;
+
+/** The modelled ruins (1) or the plain stand-in blocks (0). */
+export const RUINS = { on: 1 };
 
 /** The look's numbers (the build's). */
 export const BORDER_LOOK = {
@@ -186,8 +190,12 @@ export function dressBorder(group: THREE.Group, tweak: (m: THREE.Material) => vo
       im.receiveShadow = true;
       group.add(im);
     };
-    blocks(borderTiles("B"), L.building.color, L.building.h);
-    blocks(borderTiles("X"), L.blockage.color, L.blockage.h, 0.92);
+    // The maps thread's ruins (border-ruins.ts) on the same tiles at the same heights; RUINS.on 0 brings the plain blocks back.
+    if (RUINS.on) group.add(borderRuins(borderTiles("B"), borderTiles("X"), tweak, low));
+    else {
+      blocks(borderTiles("B"), L.building.color, L.building.h);
+      blocks(borderTiles("X"), L.blockage.color, L.blockage.h, 0.92);
+    }
     // The dry well: a low ring of stone, black inside. The drop: black ground.
     const pit = new THREE.MeshBasicMaterial({ color: L.drop });
     const stone = new THREE.MeshStandardMaterial({ color: L.well.color, roughness: 1 });
