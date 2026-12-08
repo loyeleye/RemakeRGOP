@@ -122,7 +122,7 @@ export const OPTIONS: Opt[] = [
   { section: "kite", key: "kite", kind: "tune", of: KITE, label: "The run's numbers" },
 
   { section: "p2fight", key: "p2", kind: "choice", label: "Solenne's entrance at the end of run 2 (prototypes)", hint: "Start from the Part 2 piece 'Run 2' and play to its end. The new pictures are stand-in cards.", values: [["", "The old walk-in"], ["run2.end.yard.gate.on:5", "Two fingers"], ["run2.end.yard.gate.on:1", "The walk"], ["run2.end.yard.gate.on:3", "The footbridge"], ["run2.end.yard.gate.on:2", "Out of reach"]] },
-  { section: "p2fight", key: "run2lights", kind: "choice", label: "Run 2: lights the brazier needs (experiment)", hint: "Start from the Part 2 piece 'Run 2'. The warm half, the outrider's last line and the song's steps move with it.", values: [["", "16 (the run's own)"], ["24", "24"], ["32", "32"]] },
+  { section: "p2fight", key: "run2lights", kind: "choice", label: "Run 2: lights the brazier needs (experiment)", hint: "Start from the Part 2 piece 'Run 2'. The warm half, the outrider's last line and the song's steps move with it.", values: [["", "16 (the run's own)"], ["20", "20"], ["24", "24"], ["32", "32"]] },
   { section: "p2fight", key: "fight", kind: "tune", of: OFFSPRING, label: "The fight's numbers", hint: "it.size is how many tiles across it is (try 4). knockdown.on: 0 turns the knockdown off. One tick is 0.6 s." },
 
   { section: "other", key: "nostills", kind: "flag", label: "Leave the pictures out of runs 8, 9 and 10" },

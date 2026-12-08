@@ -2320,7 +2320,7 @@ function renderRun2Pips(r: { filled: number; of: number; warm: number } | undefi
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   el.setAttribute("aria-label", `The brazier: ${r.filled} of ${r.of}` + (run1 ? `. Warmth: ${run1.warmth} of ${run1.of3}` : ""));
-  el.classList.toggle("many", r.of > 20);
+  el.classList.toggle("many", r.of > 16);
   el.innerHTML = Array.from({ length: r.of }, (_, i) => `<i class="${i < r.filled ? "lit" : ""}${i === r.warm ? " warm" : ""}"></i>`).join("") + (run1 ? `<b class="warmth">${Array.from({ length: run1.of3 }, (_, i) => `<i class="${i < run1.warmth ? "on" : ""}"></i>`).join("")}</b>` : "");
 }
 
