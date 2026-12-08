@@ -119,3 +119,35 @@ play (lamp hand twice, lantern man twice).
 Weakest, in my view: the lantern man's "drawing" line, for the word. The cook's "Lad!" line is the quiet one.
 An untested variant that keeps the boy back and shares the joy: "Lad! Are you seeing this? You stay there!"
 
+## 8 Dec, 12:04 PM: Ladi asks whether the lines match the crew's reference personalities
+
+Ladi (story thread, 12:03 PM): "Are you matching their reference personalities? The gate one in particular
+doesn't sound like him."
+
+**My answer: not for him.** The references (`part2-crew-lines-book-voices-2.md`, 7 Dec): Outrider is Mack
+(Cannery Row); the cook is Ma Joad; the lantern man is Carlson (Of Mice and Men), "Practical and reasonable,
+and deaf to what a thing means to its owner. He judges a thing by its use."; the gate one is Sancho Panza,
+"He knows the plan is mad, worries about his own skin, wants it remembered that he said so, and goes along
+anyway."; the lamp hand is Lydia Bennet, "Young, excited, nosy and thoughtless. Everything comes back to
+herself and the fun."
+
+What went wrong: in round 3 I picked by the readers' votes and ran no bible check, and no reader was ever
+given the references. Readers reward the loudest line, and "Feel that! You can feel that from here!" is
+anybody's shout.
+
+Line by line against the references:
+- Gate one, "Feel that! You can feel that from here!": NO. Nothing of his own skin, nothing on record.
+  WITHDRAWN.
+- Cook, "Mind your eyebrows!": NEAR. Ma Joad is steady and says what is going to be done; this is a quip. It
+  is a practical warning and it sits beside her "Mind the pot!", but it is nearer a joke than she is.
+- Cook, "Lad! Are you seeing this? You stay there!": fits. Care, then an order.
+- Lamp hand, all three: fit. Herself and the fun.
+- Lantern man, "Take it, take it, it's doing nothing with me.": fits best of all, a thing judged by its use.
+  "It's drawing now..." and "How's he doing that from that far out?..." fit the practical man.
+
+**New drafts for the gate one, in his reference and in the run's mood, untested:**
+- "It's lit! I said it never would, and it's lit!" (he wants it remembered what he said, even when he was
+  wrong, and he is glad for his own sake)
+- Other try: "I'm warm! A week in that camp and this is the first I've been warm!" (his own skin)
+The second card is withdrawn; the gate one's line is asked in the thread.
+

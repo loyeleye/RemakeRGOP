@@ -3074,3 +3074,12 @@ replacement, and wrote ten happy timer candidates; a third round of three cold r
 old card is withdrawn. The bible's world facts now carry the run's mood with Ladi's quote. Lesson for me: I
 judged the first batch by unease, which was the wrong test for this run.
 
+## 8 Dec, 12:04 PM: the gate one's yard line does not sound like him
+
+Ladi (this thread, 12:03 PM): "Are you matching their reference personalities? The gate one in particular
+doesn't sound like him." Ladi is right. I picked the round 3 lines on reader votes with no bible check, and
+the readers never had the references (Sancho Panza for him). "Feel that! You can feel that from here!" is
+withdrawn; the check of all nine against the references and two new drafts for him are in
+`workflow/run2-barks-test.md`. Rule for me from now: a reader's vote never replaces the check against the
+reference, and every round gets that check.
+
