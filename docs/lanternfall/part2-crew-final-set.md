@@ -333,7 +333,11 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 
 ### 8. In the yard run (run 2)
 - **V85 Outrider, called across the yard, once:** "We can't get it any warmer than this. A week we couldn't get it past warm. The rest is on you, friend."
-  [CHANGED, Ladi, 8 Dec 12:12 PM: "I think in the middle is good". The middle sentence is the old bank-8 line,
+  [OPEN AGAIN, 12:12 PM. Ladi, after picking the middle: "Actually what do you think? In the middle or drop
+  it?" and "Or rewrite it?". On a card with three options: my rewrite, "A week, and we never got it warmer
+  than this. The rest is on you, friend." (recommended, not picked); the middle version shown above; or the
+  week dropped. No take on any of them until Ladi picks.]
+  [Ladi, 8 Dec 12:12 PM, earlier: "I think in the middle is good". The middle sentence is the old bank-8 line,
   moved here at Ladi's wish ("*Or append it to the end of the other line*", "it adds some flavor to the other
   line"); I suggested the middle so the bubble still ends on the handover. Was: "We can't get it any warmer than this. The rest is on you, friend." Needs one new take.
   Note addition: "A week we couldn't get it past warm." is rueful and quick, a shake of the head, and then he

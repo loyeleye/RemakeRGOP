@@ -3115,3 +3115,11 @@ line"; my answer to leave it dropped; 12:11 "Okay thats fine"; my crossed reply 
 correction saying the cut stands; 12:12 "I think in the middle is good". One new Outrider take is needed, on
 ElevenLabs, which the gameplay thread prices for Ladi first. Told both threads with Ladi's message attached.
 
+## 8 Dec, 12:13 PM: V85 is open again, on a card
+
+Ladi (12:12 PM, after picking the middle): "Actually what do you think? In the middle or drop it?" and "Or
+rewrite it?" My answer: rewrite, with one sentence carrying both the ceiling and the week: "A week, and we
+never got it warmer than this. The rest is on you, friend." (my draft; untested). Second choice the middle,
+third the drop. All three are on a card. Both threads are asked to hold V85: no price, no take, no text change
+until the pick. The bank-8 row goes under all three.
+
