@@ -286,7 +286,7 @@ PLACEMENT of his figure in the camp, not a still; D; WANTED [L, 7 Dec 12:48 PM: 
 - The walk down the posts he lit (play, built). Today Outrider walks at Rook's west shoulder and the rest follow
   in a file, the boy last.
 - The boy walks at Rook's side, not with the crew. [the boy, BEHAVIOUR ON THE WALK, not a still; D; WANTED [L, 7 Dec 12:48 PM: "1. Yes"]; gameplay: easy. CUT with Ladi's yes to my default: the boy slowing at the small lamp and looking up, which gameplay said may be too small to see.]
-- At the yard, the cook, to the boy [D]: "Lad. You stay by the wagons. You don't come down till I come and get you." (Draft of 8 Dec 4:33 AM: "Lad." added so the line itself says who she is talking to, after Ladi: "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line". Was: "You stay by the wagons. You don't come down till I come and get you.")
+- At the yard, the cook, to the boy [D]: "Lad. You stay by the wagons. You don't come down till I come and get you." (APPROVED by Ladi, 8 Dec 4:39 AM, build thread: "I approve the cooks new line". Written by me 8 Dec 4:33 AM: "Lad." added so the line itself says who she is talking to, after Ladi: "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line". Was: "You stay by the wagons. You don't come down till I come and get you.")
 - Rook, thought [D]: "One fire, then three nights' walking."
 
 ## 8. RUN 2

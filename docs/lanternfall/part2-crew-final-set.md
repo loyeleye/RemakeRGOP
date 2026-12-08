@@ -330,7 +330,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 
 ### 7. The road to the yard
 - **V76 The cook, to the boy, at the yard:** "Lad. You stay by the wagons. You don't come down till I come and get you."
-  [My draft of 8 Dec 4:33 AM, after Ladi, build thread: "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line". Was: "You stay by the wagons. You don't come down till I come and get you." "Lad" is the crew's word for him ("our lad"); she does not
+  [APPROVED by Ladi, 8 Dec 4:39 AM, build thread: "I approve the cooks new line". Written by me 8 Dec 4:33 AM, after Ladi, build thread: "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line". Was: "You stay by the wagons. You don't come down till I come and get you." "Lad" is the crew's word for him ("our lad"); she does not
   know his name ("He's not said.").]
   What the player sees: the cook's figure turns to the boy and "Lad." comes first; the boy stops and faces her.
   What she has just seen: they have reached the yard and the boy is walking on toward the fire with the rest.

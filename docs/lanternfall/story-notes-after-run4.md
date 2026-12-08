@@ -3008,3 +3008,10 @@ Ladi (build thread, 4:31 and 4:32 AM, copied by the server): "When cook tells th
   build thread (text). Not tested blind: one word added at Ladi's direction. It stays a draft until Ladi
   says it is right.
 
+## 8 Dec, 4:40 AM: Ladi approves the cook's wagons line
+
+Ladi (build thread, 4:39 AM, copied by the server): "I approve the cooks new line". So V76 is "Lad. You stay
+by the wagons. You don't come down till I come and get you.", written by me and approved by Ladi. The pages,
+the set and the cook's table carry the mark. The approval is of the words; the take is the gameplay
+thread's to make and Ladi's to pick.
+
