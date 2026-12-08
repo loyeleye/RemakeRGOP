@@ -3023,3 +3023,11 @@ me. Why? Do you like it?" The comma version and "Do you like it?" alone are not 
 for the picked words. Told the build thread (text) and the gameplay thread (Gemini take, which Ladi asked
 for at 4:29 AM in the build thread).
 
+## 8 Dec, 4:41 AM: the lamp hand's take may not need Gemini
+
+Ladi (this thread): "We might not need the gemini take honestly if you use this new line but im assuming
+you've already made it so that's okay". I had not made it; takes are the gameplay thread's. Passed Ladi's
+message to that thread by its id with my suggestion: the plain take on the new words first, Gemini only if
+"Why?" still comes out flat. In the set, V67's mark still quotes Ladi's earlier ask for Gemini; this entry
+is the later word.
+
