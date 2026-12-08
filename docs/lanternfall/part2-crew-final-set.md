@@ -329,8 +329,15 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Direction: serious and decided. A man taking a job so that he can go home. Plain and quick.
 
 ### 7. The road to the yard
-- **V76 The cook, to the boy, at the yard:** "You stay by the wagons. You don't come down till I come and get you."
-  Firm and close, for him alone. She means it.
+- **V76 The cook, to the boy, at the yard:** "Lad. You stay by the wagons. You don't come down till I come and get you."
+  [My draft of 8 Dec 4:33 AM, after Ladi, build thread: "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line". Was: "You stay by the wagons. You don't come down till I come and get you." "Lad" is the crew's word for him ("our lad"); she does not
+  know his name ("He's not said.").]
+  What the player sees: the cook's figure turns to the boy and "Lad." comes first; the boy stops and faces her.
+  What she has just seen: they have reached the yard and the boy is walking on toward the fire with the rest.
+  She knows what the fire is for and what it will bring. What she wants: him out of the way before it starts.
+  Note: Firm and close, for him alone. "Lad." is a call to stop him, short, and then a small beat while he
+  turns. The rest is an order from a woman who has raised children: level and sure, weight on "stay" and on
+  "I". She means every word. Her voice stays steady and ordinary from start to end.
 - T12 Rook, thought: "One fire, then three nights' walking."
 
 ### 9. After the fire (run 2's ending; the great brazier is roaring)

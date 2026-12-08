@@ -2995,3 +2995,16 @@ Rook would like the song. cc: Story thread"
   reading the bubble with no voice. No blind test was run for a change of one mark of punctuation.
 - Notes sent to the gameplay thread, which makes the takes. Nothing I sent approves a take.
 
+## 8 Dec, 4:33 AM: the cook's wagons line addresses the boy (V76)
+
+Ladi (build thread, 4:31 and 4:32 AM, copied by the server): "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line" "cc: gameplay story thread".
+
+- New words, my draft: "Lad. You stay by the wagons. You don't come down till I come and get you." Was: "You stay by the wagons. You don't come down till I come and get you."
+- Why "Lad": the bible has the crew say "our lad", and the cook does not know his name (V35, "He's not
+  said."). Put first and as its own sentence so the player knows who she means before the order, and so the
+  boy's figure can turn at the word.
+- Asked of the build: the cook's figure turns to the boy as the bubble opens and the boy stops and faces her.
+- The acting note is in the set at V76 and in the cook's table. Sent to the gameplay thread (takes) and the
+  build thread (text). Not tested blind: one word added at Ladi's direction. It stays a draft until Ladi
+  says it is right.
+
