@@ -938,3 +938,22 @@ to me so it has that in mind" (Ladi's edit a few seconds later; first sent with 
 still and level, no smile and no sneer; her eyes on the Fixer and not on Rook (in Strip B she looks at Rook,
 in Still D she has turned from him to ask the price); Rook not in the frame; the mouth alone is the fallback
 if a level face cannot be drawn, and that goes back to Ladi.
+
+**8 Dec, 1:54 PM: Ladi's notes on Stills C and D (cutscene thread, 1:52 PM).** Copied by the server: "For D I think
+it could be a dialogue text box with this still in it so we see her turn toward the Fixer. I would crop out the
+backdrop lamp and background since it doesn't actually fit what the map is showing at the time for D. C
+probably needs to look at where Rook is on the map and draw the backdrop accordingly." and "But I think the C
+backdrop is lowest priority so we can fix the rest and take a look at it after." Reported by the cutscene
+thread as Ladi's comment on Still C (from the stills site, not copied by the server): "His face doesn't read as
+guarded. Here's my idea for this still. Cut it into a top and bottom half. Have both haves come from opposite
+(left and right) sides of the screen and join together. When they join together have his pupils shift the
+other way to look at the other person. This would work better if we saw the backs of Fixer and Solenne to
+show he is looking at the Fixer first and Solenne second."
+So: Still C becomes two halves that slide in and join, his face between the backs of the Fixer and Solenne,
+his eyes on the Fixer first and then on her; the bottom half is his hand on the lantern. Still D becomes a
+dialogue box with her portrait, showing her turn toward the Fixer, with no room behind her.
+What I told the cutscene thread to watch: left and right must agree between C (seen from behind them) and D
+(the reverse view); the lantern is at his left hip in his left hand; his face is apprehension with no
+pleading; and the cut to black must come from the open box with her face held, because the ruling is "End
+on her." Told the build the same about the cut. Left for Ladi: whether Strip B still earns its place now that
+C shows their backs.
