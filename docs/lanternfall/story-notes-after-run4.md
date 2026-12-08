@@ -2884,3 +2884,14 @@ pointed and pressing, the point of the line; pitch level. Asked of the build: a 
 he is heard taking in "three nights". My honest view, told to Ladi: part of the eagerness is in my words, three
 short sentences with "Yes." first; if a sober take still sounds eager the words should change.
 Lesson: before a note for him, ask what the line before it just cost him.
+
+## 8 Dec 2026, 12:10 AM: the gameplay thread's check table for Rook's plain lines; three notes changed
+Ladi told the gameplay thread that notes must be right before any Gemini take. It drafted
+`/mnt/project-files/gameplay/voice/rook-notes-check-8dec.md`: for V52 and the nine lines still on Sogni, what
+he just heard, what he wants, my note, and a risk. It accepted my V52 note as written. Changes after its check
+[D]: V5 "serious and firm" to "serious and courteous" (firm alone could sound cold to the woman feeding him);
+V29 "quick and curious" to "alert and direct", a step under V31 so V31 has somewhere to go (the existing take
+is kept unless Ladi says otherwise; the gameplay thread proposed "sharp and wary", which I think is one step
+too far for his first question); V77 "brisk, businesslike, impatient to be gone" to "businesslike and a
+little puzzled that nobody has moved" (he has sensed nothing wrong yet, and brisk could come out bright).
+Nothing renders until Ladi approves the rows.
