@@ -2902,3 +2902,15 @@ V51 is 9.99 s, so V52 already started about 0.8 s after it. With my 0.8 s hold a
 after, in preview 380. A line can now carry a hold (engine/day.ts). I asked it to leave 1.4 s for Ladi's ear
 [D, a dial]. The exchange plays in the dialogue box under the day bed with no music, at ?part2=day after
 tapping Outrider, with the current (too eager) take still in place.
+
+## 8 Dec 2026, 1:03 AM: V54 "sounds wrong... trying to evoke sympathy" [L, in the build thread]; all 16 Gemini notes rechecked
+Ladi: ""Every night I'm here, my girl is on here own" sounds wrong. It's like he's trying to evoke sympathy instead of making a firm statement about his resolve cc: story thread"
+My note said "worried and pressing, a little hurried", weight on "on her own". After the 7 Dec correction
+(too happy) I swung every note to worried, and worried reads as asking for sympathy. Three faults now (V8
+happy, V52 eager, V54 pleading), one cause: I named a soft feeling where he is resolved.
+Rule added to part A of the set [D, from Ladi's words]: he states things; he never asks these people to feel
+for him; where his daughter comes into a line, the feeling is resolve. V54 new note: firm and resolved, a fact
+said to a man's face, level, weight on "every night". Rechecked all 16 Gemini notes with the gameplay thread's
+two questions and changed nine (V2, V8, V11, V14, V23, V26, V52, V54, V68). Table for Ladi:
+`rook-gemini-notes-check-8dec.md` (also in `/mnt/project-files/story/`). No take from any row until Ladi
+approves it. The words of V54 are on Ladi's restored list of 7 Dec 10:41 AM and are not changed.
