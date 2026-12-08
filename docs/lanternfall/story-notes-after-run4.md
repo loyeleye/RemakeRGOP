@@ -3030,4 +3030,6 @@ you've already made it so that's okay". I had not made it; takes are the gamepla
 message to that thread by its id with my suggestion: the plain take on the new words first, Gemini only if
 "Why?" still comes out flat. In the set, V67's mark still quotes Ladi's earlier ask for Gemini; this entry
 is the later word.
-
+- 4:42 AM, gameplay thread's word (a relay, not Ladi's): the Gemini take on the new words was already made
+  with the two-questions note before Ladi's card, and it is wired and with the build (6.70 s). No plain take
+  is planned unless Ladi hears "Why?" come out wrong. So Ladi's assumption at 4:41 AM was right.
