@@ -283,7 +283,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V67 The lamp hand:** "That old thing? Everybody knows it down here. My gran taught me. Why? Do you like it?"
   [Written by me; the ending PICKED BY LADI on a card, 8 Dec 4:40 AM: "Why? Do you like it?". Was: "...Why, do
   you like it?", which Ladi heard as her asking why Rook would like the song (build thread, 4:29 AM). A Gemini
-  take is wanted by Ladi: "should probably be be voiced in gemini".]
+  take was wanted by Ladi: "should probably be be voiced in gemini". Later, 4:41 AM, with the new words: "We
+  might not need the gemini take honestly if you use this new line". So: the plain take first, Gemini if it is flat.]
   What she has just heard: she has finished her tune by the fire, and the serious stranger, who has said
   little all day, asks "Where did you learn that?" and means it. What she wants: she is pleased that he
   noticed, and she wants to know what the tune is to him. She is the only one in the camp curious about him.
