@@ -2949,3 +2949,16 @@ lines. It asked for her notes in the Rook format. Written: `cook-notes-check-8de
 wants, the note, the model and the risk. Flagged for Gemini: V25 only (the one line with a turn in it). V30
 and the draft V81 are not in that manifest and are listed under the table. No ruling exists on where she is
 from; her words carry no dialect, so an accent is Ladi's and the cast's call. Nothing here approves a take.
+
+## 8 Dec, 1:22 AM: a correction on the cook, and the build's wiring after "Not yet."
+
+- **My mistake on the cook.** In `cook-notes-check-8dec.md` I wrote that the story has no ruling on where
+  the cook is from. The gameplay thread corrected me: `story/part2-cast-concepts.md`, "The cook's fixed bio"
+  (29 Nov), says "Vietnamese woman of about 50 [Ladi's pick, 27 Nov]". I had checked the crew sheet and the
+  bible and not the cast concepts page. The table and the bible's crew row now say it. No accent is ruled
+  for her voice; the gameplay thread is asking Ladi with the voice pick.
+- **Build thread's word (relay, not Ladi's approval):** the camp after "Not yet." is wired with my five
+  drafts (V81 to V84 and T14), draft-marked and silent, the same line on every tap; the lamp hand's goes in
+  the dialogue box by the long-lines rule; the cook's first-night line about the boy no longer plays there.
+  The day line "Don't touch the hooks..." is NOT swapped in; the voiced line stays until Ladi picks.
+

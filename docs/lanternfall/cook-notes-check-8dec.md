@@ -36,5 +36,8 @@ nine, and I have to get home to her."). V76 is the next most important and shoul
 - Any line of hers when the offspring appears is outside this table. Ladi's rule that emotional lines there
   go to Gemini applies, and I will write those notes when the lines are settled.
 
-**On an accent.** The story has no ruling on where she is from, and her words are written plain, with no
-dialect in them, so an accent neither helps nor fights the lines. That choice is Ladi's and the cast's.
+**On an accent (corrected 8 Dec, 1:21 AM).** I wrote here that the story has no ruling on where she is from.
+That was wrong, and the gameplay thread caught it. `story/part2-cast-concepts.md`, "The cook's fixed bio"
+(29 Nov), says: "Vietnamese woman of about 50 [Ladi's pick, 27 Nov], reading 50 and not older". So her
+background is Ladi's pick. Her words are written plain, with no dialect spelled into them, and no accent
+has been ruled for her voice. Whether her voice carries one is Ladi's call.
