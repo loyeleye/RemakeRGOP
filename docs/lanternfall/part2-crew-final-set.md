@@ -376,8 +376,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   NOT PICKED (left out of Ladi's list): the lantern man's "It's drawing now. Hear that? That's it drawing."
   WITHDRAWN earlier: the gate one's "Feel that! You can feel that from here!" (Ladi, 12:03 PM: "doesn't sound
   like him"); the three first timer lines (the shapes, "more hands", the supper).
-- My recommendation, not ruled: drop Outrider's bank-8 line "A week we couldn't get it past warm." now that
-  V85 lands at the same moment with the same idea.
+- CUT [Ladi, 8 Dec 12:10 PM: "Yes drop that line"]: Outrider's bank-8 line "A week we couldn't get it past
+  warm.", and its take if it is still wired. V85 now says it at the same moment.
 
 ### 9. After the fire (run 2's ending; the great brazier is roaring)
 - **V77 Rook:** "Now where's this iron of yours?" Strength 1.
@@ -495,5 +495,6 @@ What I believe is already built is marked. The build thread's word on its own bu
   the road; a moment of risk for the boy before the yard.
 - NOT WANTED [Ladi, 8 Dec 1:34 AM]: the gate one bringing up the woman after "Not yet." ("...every night we sit
   here, she's a night nearer..."). Ladi: "Should the gate one also bring the woman up there? There's no need. In Solenne's entrance, they specifically say "It's her" so there's no reason to need to drop more hints."
+- CUT [Ladi, 8 Dec 12:10 PM]: Outrider's "A week we couldn't get it past warm." in the yard run (V85 says it).
 - NOT SENT: playing the toss at "Sit down and eat?" for a player who skipped the lantern man. I offered it to
   Ladi and Ladi has not asked for it. Today such a player finds the lantern on Rook's hip the next morning.

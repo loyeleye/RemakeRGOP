@@ -162,3 +162,9 @@ Not in Ladi's list, so not in the run: the lantern man's "It's drawing now. Hear
 The nine are V86 to V94 in `part2-crew-final-set.md` with their notes. Still open: my recommendation to drop
 Outrider's bank-8 line.
 
+## 8 Dec, 12:10 PM: Outrider's bank-8 line is cut
+
+Ladi (story thread, 12:10 PM): "Yes drop that line", to my question "Drop Outrider's \"A week we couldn't get
+it past warm.\" from the yard run?" The line and its take leave the run; V85 carries the idea. Told the
+build thread with Ladi's message attached.
+
