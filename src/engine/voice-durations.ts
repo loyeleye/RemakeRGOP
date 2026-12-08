@@ -592,7 +592,6 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Outrider|One run, friend. You've the hands for it. Then you sleep warm.": 3.6,
   "Outrider|Oh, that's lovely. Do that again.": 2.02,
   "Outrider|We can't get it any warmer than this. The rest is on you, friend.": 3.26,
-  "Outrider|A week we couldn't get it past warm.": 1.85,
   "Outrider|Go on, friend. Finish it.": 1.46,
   "Trainee Four|Even the old one with the beard has come down, and he never comes down.": 3.38,
   "Rook|Keep it small.": 0.72,

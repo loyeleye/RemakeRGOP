@@ -46,6 +46,8 @@ export class Run2Room {
   private lastBarker = -1;
   private lastRookBank = -99;
   private fizzSay = false;
+  private ladSaid = false;
+  private ladUntil = -1;
   private idleBark = RUN2.bark.first;
   private lastLine = -99;
   /** The ending: the tick it began, his steps since, when the lines ran and the bars lit, when both had him, and done. */
@@ -144,6 +146,8 @@ export class Run2Room {
     this.lastBark = this.lastBarker = -1;
     this.lastRookBank = -99;
     this.fizzSay = false;
+    this.ladSaid = false;
+    this.ladUntil = -1;
     this.idleBark = RUN2.bark.first;
     this.lastLine = -99;
     this.restartClock(TICK_MS);
@@ -185,7 +189,9 @@ export class Run2Room {
     for (const p of g.players)
       if (p.action.kind === "staff") {
         // He takes up a light one of the crew had been bringing: the gate one's "Left one's yours, friend!".
-        if (!this.end && p.id === ROOK_ID && this.filled >= RUN2.warm && (this.lastPull.get(p.action.wisp) ?? ROOK_ID) !== ROOK_ID) this.bark(0);
+        // (From the lantern man, once Outrider has said why: his own "Take it, take it, it's doing nothing with me.".)
+        const from = this.lastPull.get(p.action.wisp) ?? ROOK_ID;
+        if (!this.end && p.id === ROOK_ID && this.filled >= RUN2.warm && from !== ROOK_ID) this.bark(from === ID.lantern && this.fizzed > 0 && !this.fizzSay ? 13 : 0);
         this.lastPull.set(p.action.wisp, p.id);
       }
     // He runs by the cook's pot: "Mind the pot!".
@@ -230,7 +236,8 @@ export class Run2Room {
         this.fizz = { tick: g.tick, ...(was.get(b.wisp) ?? g.board.center) };
         // The first one: Outrider says what it means (once, after any line just said). After that, the lantern man's "I've got it. I haven't got it.".
         if (this.fizzed === 1 && RUN2.firstFizz.on) this.fizzSay = true;
-        else this.bark(1);
+        // (The lamp hand's own: "Mine went out! It went right in and it went out.".)
+        else this.bark(who === ID.lamp ? 11 : 1);
         continue;
       }
       if (who === ROOK_ID) {
@@ -238,8 +245,10 @@ export class Run2Room {
         // His light goes in: two close together and the lantern man's "Slower, friend, you'll show us up."; else, now and then, the lamp hand's "He doesn't even look at them.".
         const quick = g.tick - this.lastRookBank <= RUN2.bark.quick;
         this.lastRookBank = g.tick;
-        scored = quick ? 4 : 3;
+        scored = quick ? 4 : this.rand() < 0.5 ? 3 : 12;
       }
+      // The lamp hand's own light goes in and counts (the first half): "That was mine! Did anybody see? That one was mine.".
+      else if (who === ID.lamp) scored = 10;
       this.filled++;
       for (const o of RUN2.outrider) if (o.at === this.filled) this.say(o.line);
       if (RUN2.lampHand.at === this.filled) this.say(RUN2.lampHand.line);
@@ -251,7 +260,8 @@ export class Run2Room {
     if (scored >= 0) this.bark(scored);
     // When it has been quiet a while, one of the three Ladi named for the timer (8 Dec: "It's too quiet, some of the lines don't have to be event driven", like "I've got it. I haven't got it", "Mind the pot!" and "Slower, friend"; that last only once he has banked a light).
     if (g.tick >= this.idleBark) {
-      const pool = RUN2.bark.idle.filter((i) => i !== this.lastBark && (i !== 0 || this.filled >= RUN2.warm) && (i !== 4 || this.rookBanks > 0));
+      const B = RUN2.bark, high = this.filled >= RUN2.warm;
+      const pool = [...B.idle, ...(high ? B.high : [])].filter((i) => i !== this.lastBark && (i !== 0 || high) && (i !== 4 || this.rookBanks > 0) && (i !== B.lad || !this.ladSaid));
       if (pool.length) this.bark(pool[Math.floor(this.rand() * pool.length)]!, true);
     }
   }
@@ -270,6 +280,7 @@ export class Run2Room {
     this.lastBark = i;
     this.lastBarker = id;
     this.nextBark = g.tick + B.gap;
+    if (i === B.lad) (this.ladSaid = true), (this.ladUntil = g.tick + B.ladLook);
     this.say({ who: this.player(id).name, text: RUN2.barks[i]! });
   }
 
@@ -397,7 +408,8 @@ export class Run2Room {
     const out = [{ id: ID.outrider!, x: rook.x, y: rook.y }];
     // The boy faces the brazier.
     if (this.boyOn()) out.push({ id: YARD_BOY.id, x: this.game.board.center.x, y: this.game.board.center.y });
-    if (!this.end?.lit) out.push({ id: ID.cook!, x: cart.x, y: cart.y });
+    // The cook faces her cart; the boy while she calls "Lad!" to him.
+    if (!this.end?.lit) out.push(this.game.tick < this.ladUntil && this.boyOn() ? { id: ID.cook!, ...this.boyAt() } : { id: ID.cook!, x: cart.x, y: cart.y });
     return out;
   }
 

@@ -46,7 +46,7 @@ describe("Part 2, run 2", () => {
     expect(room.state.end).toBeNull();
   });
 
-  it("Outrider's lines on the 1st, 8th and 15th banks, the lamp hand's on the 3rd; every line carries the draft mark", () => {
+  it("Outrider's lines on the 1st and 15th banks, the lamp hand's on the 3rd; every line carries the draft mark", () => {
     const { lines } = play(2, "hard");
     for (const o of RUN2.outrider) expect(lines.some((l) => l.text === o.line.text && l.who === "Outrider")).toBe(true);
     expect(lines.some((l) => l.text === RUN2.lampHand.line.text)).toBe(true);
@@ -77,12 +77,12 @@ describe("Part 2, run 2", () => {
       }
     }
     expect((said.get(RUN2.barks[3]!) ?? 0) + (said.get(RUN2.barks[4]!) ?? 0)).toBeGreaterThan(0);
-    // Outrider on the first crew light that gutters: once a run, after his line on the 8th bank, draft-marked.
+    // Outrider on the first crew light that gutters: once a run, after his first line, draft-marked.
     for (const seed of [1, 2, 3]) {
       const ls = play(seed, "medium").lines, at = ls.map((l) => l.text);
       const n = at.filter((t) => t === RUN2.firstFizz.line.text).length;
       expect(n).toBeLessThanOrEqual(1);
-      if (n) expect(at.indexOf(RUN2.firstFizz.line.text)).toBeGreaterThan(at.indexOf(RUN2.outrider[1]!.line.text));
+      if (n) expect(at.indexOf(RUN2.firstFizz.line.text)).toBeGreaterThan(at.indexOf(RUN2.outrider[0]!.line.text));
       if (n) expect(ls.find((l) => l.text === RUN2.firstFizz.line.text)!.draft).toBe(true);
     }
     const idle = play(3, "idle", 600).lines.map((l) => l.text);

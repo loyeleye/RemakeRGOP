@@ -56,10 +56,9 @@ export const RUN2 = {
     { key: "outrider", name: CREW.outrider, at: [0, -2.2] },
     { key: "cook", name: CREW.cook, at: [-0.9, 8] },
   ] as const,
-  /** Outrider's three lines land on the meter: the first bank, the 8th and the 15th (gameplay thread's). */
+  /** Outrider's lines land on the meter: the first bank and the 15th (gameplay thread's). His line on the 8th, "A week we couldn't get it past warm.", was cut by Ladi on 8 Dec ("Yes drop that line"): the first-fizz line carries it now. */
   outrider: [
     { at: 1, line: D(CREW.outrider, "Oh, that's lovely. Do that again.") },
-    { at: 8, line: D(CREW.outrider, "A week we couldn't get it past warm.") },
     { at: 15, line: D(CREW.outrider, "Go on, friend. Finish it.") },
   ],
   /** The lamp hand's own, on the third bank. */
@@ -71,7 +70,19 @@ export const RUN2 = {
    * when a crew light gutters at the rim; "Mind the pot!" when he runs by the cook; "He doesn't even look at them." when his
    * light goes in; "Slower, friend" when two of his go in close together.
    */
-  barks: ["Left one's yours, friend!", "I've got it. I haven't got it.", "Mind the pot!", "He doesn't even look at them. Did you see that?", "Slower, friend, you'll show us up."],
+  barks: [
+    "Left one's yours, friend!", "I've got it. I haven't got it.", "Mind the pot!", "He doesn't even look at them. Did you see that?", "Slower, friend, you'll show us up.",
+    // Ladi's nine of 8 Dec ("Here are the ones that are good"; the story thread's V86 to V94). 5 to 9 when the fire is high (past warm), on the timer; 10 to 13 only on their moments.
+    "It's lit! I said it never would, and it's lit!",
+    "I'm warm! A week in that camp and this is the first I've been warm!",
+    "Mind your eyebrows!",
+    "It's never been this high! Look at it, look at it!",
+    "Lad! Are you seeing this? You stay there!",
+    "That was mine! Did anybody see? That one was mine.",
+    "Mine went out! It went right in and it went out.",
+    "How's he doing that from that far out? I never saw that done.",
+    "Take it, take it, it's doing nothing with me.",
+  ],
   /**
    * The first time a crew light gutters at the rim uncounted, Outrider says what it means, once (Ladi, 8 Dec, to the gameplay
    * thread: Outrider should say "We can't get it any warmer than this. The rest is on you, friend." or something like that).
@@ -80,9 +91,9 @@ export const RUN2 = {
    */
   firstFizz: { on: 1, quiet: 8, line: D(CREW.outrider, "We can't get it any warmer than this. The rest is on you, friend.") },
   /** Who says each bark, as voiced (story/part2-demo-voice-list.md and the gameplay thread's batch, 30 Nov: "Slower" is the lantern man's). */
-  barkBy: [CREW.gate, CREW.lantern, CREW.cook, CREW.lamp, CREW.lantern] as string[],
+  barkBy: [CREW.gate, CREW.lantern, CREW.cook, CREW.lamp, CREW.lantern, CREW.gate, CREW.gate, CREW.cook, CREW.lamp, CREW.cook, CREW.lamp, CREW.lamp, CREW.lantern, CREW.lantern] as string[],
   /** No bark sooner than `first`, within `gap` ticks of the last, or within `quiet` ticks of another line; `chance` is how often each is said when its moment comes (in RUN2.barks' order); two of his banks within `quick` ticks are "close together"; `potNear` how near the cook he runs (tiles). The three in `idle` are also said on a timer, as all five were before: one when no bark has been said for `every` ticks (Ladi, 8 Dec: "It's too quiet, some of the lines don't have to be event driven", naming "I've got it. I haven't got it", "Mind the pot!" and "Slower, friend"). The build's numbers. */
-  bark: { first: 25, gap: 12, quiet: 8, chance: [0.9, 0.8, 0.9, 0.8, 1] as number[], quick: 14, potNear: 1, idle: [1, 2, 4] as number[], every: [20, 32] as const },
+  bark: { first: 25, gap: 12, quiet: 8, chance: [0.9, 0.8, 0.9, 0.8, 1, 1, 1, 1, 1, 1, 0.9, 0.9, 0.8, 0.9] as number[], quick: 14, potNear: 1, idle: [1, 2, 4] as number[], /** On the timer only when the fire is high (past warm); the cook's "Lad!" (`lad`) once a run, her figure turned to the boy for `ladLook` ticks. */ high: [5, 6, 7, 8, 9] as number[], lad: 9, ladLook: 8, every: [20, 32] as const },
   /** How it ends (the brief; the cageLit spots): he walks for the cart at 1.3 times his walk, never running; on his second step the lines run from the brazier's rim to the cart's door over `linesSec`; then the bars light; two of the crew take his arms and the picture holds. */
   end: {
     /**
