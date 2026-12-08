@@ -3232,3 +3232,8 @@ of the Fixer if that is what you were suggesting". It was: the portrait is her a
 thread with Ladi's message attached: her face square to us and fully seen, level, no Fixer, no room; no head
 turn that hides any of her face. Kept from Ladi's 1:10 PM yes, as mine to drop if it muddies the face: her
 eyes go to the Fixer's side while her head stays square. Her figure on the map does the turning.
+
+**8 Dec, 2:02 PM: her body turns to the Fixer, to be judged by eye [L, story thread].** Ladi, of my "eyes to
+the Fixer's side, head square": "I'd rather her body turn to the Fixer. It's more noticeable. But we can see how
+it looks before making that call." Sent to the cutscene thread with the message attached: body turned to the
+Fixer, face still fully seen; not final until Ladi has looked.
