@@ -56,7 +56,7 @@ describe("Part 2, run 2", () => {
     for (let i = 1; i < barks.length; i++) expect(barks[i]).not.toBe(barks[i - 1]);
   });
 
-  it("the crew's barks follow what happens (Ladi, 8 Dec): the two about his play only as one of his lights goes in, the lantern man's fumble only as a crew light gutters, and an idle Rook hears neither of the two about his play", () => {
+  it("the crew's barks follow what happens (Ladi, 8 Dec): \"He doesn't even look at them\" only as one of his lights goes in; three also come on a timer, and an idle Rook hears neither line about his play nor \"Left one's yours\"", () => {
     const said = new Map<string, number>();
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const room = new Run2Room({ every: () => () => {} }, () => seed);
@@ -67,13 +67,12 @@ describe("Part 2, run 2", () => {
       for (let t = 0; !room.state.end && t < 1500; t++) {
         const cmd = botCommand(room.state.game, 1, BOT_HARD, rand);
         if (cmd) room.state.game.command(1, cmd);
-        const n = lines.length, banks = room.state.rookBanks, fizzed = room.state.fizzed;
+        const n = lines.length, banks = room.state.rookBanks;
         room.onTick();
         for (const l of lines.slice(n)) {
           if (!RUN2.barks.includes(l.text)) continue;
           said.set(l.text, (said.get(l.text) ?? 0) + 1);
-          if (l.text === RUN2.barks[3] || l.text === RUN2.barks[4]) expect(room.state.rookBanks).toBeGreaterThan(banks);
-          if (l.text === RUN2.barks[1]) expect(room.state.fizzed).toBeGreaterThan(fizzed);
+          if (l.text === RUN2.barks[3]) expect(room.state.rookBanks).toBeGreaterThan(banks);
         }
       }
     }
@@ -89,6 +88,7 @@ describe("Part 2, run 2", () => {
     const idle = play(3, "idle", 600).lines.map((l) => l.text);
     expect(idle).not.toContain(RUN2.barks[3]);
     expect(idle).not.toContain(RUN2.barks[4]);
+    expect(idle.some((t) => t === RUN2.barks[1] || t === RUN2.barks[2])).toBe(true);
     expect(idle).not.toContain(RUN2.barks[0]);
   });
 

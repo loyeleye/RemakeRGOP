@@ -81,8 +81,8 @@ export const RUN2 = {
   firstFizz: { on: 1, quiet: 8, line: D(CREW.outrider, "We can't get it any warmer than this. The rest is on you, friend.") },
   /** Who says each bark, as voiced (story/part2-demo-voice-list.md and the gameplay thread's batch, 30 Nov: "Slower" is the lantern man's). */
   barkBy: [CREW.gate, CREW.lantern, CREW.cook, CREW.lamp, CREW.lantern] as string[],
-  /** No bark sooner than `first`, within `gap` ticks of the last, or within `quiet` ticks of another line; `chance` is how often each is said when its moment comes (in RUN2.barks' order); two of his banks within `quick` ticks are "close together"; `potNear` how near the cook he runs (tiles). The build's numbers. */
-  bark: { first: 25, gap: 16, quiet: 8, chance: [0.7, 0.6, 0.8, 0.5, 1] as number[], quick: 14, potNear: 1 },
+  /** No bark sooner than `first`, within `gap` ticks of the last, or within `quiet` ticks of another line; `chance` is how often each is said when its moment comes (in RUN2.barks' order); two of his banks within `quick` ticks are "close together"; `potNear` how near the cook he runs (tiles). The three in `idle` are also said on a timer, as all five were before: one when no bark has been said for `every` ticks (Ladi, 8 Dec: "It's too quiet, some of the lines don't have to be event driven", naming "I've got it. I haven't got it", "Mind the pot!" and "Slower, friend"). The build's numbers. */
+  bark: { first: 25, gap: 12, quiet: 8, chance: [0.9, 0.8, 0.9, 0.8, 1] as number[], quick: 14, potNear: 1, idle: [1, 2, 4] as number[], every: [20, 32] as const },
   /** How it ends (the brief; the cageLit spots): he walks for the cart at 1.3 times his walk, never running; on his second step the lines run from the brazier's rim to the cart's door over `linesSec`; then the bars light; two of the crew take his arms and the picture holds. */
   end: {
     /**

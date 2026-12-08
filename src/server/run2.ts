@@ -46,6 +46,7 @@ export class Run2Room {
   private lastBarker = -1;
   private lastRookBank = -99;
   private fizzSay = false;
+  private idleBark = RUN2.bark.first;
   private lastLine = -99;
   /** The ending: the tick it began, his steps since, when the lines ran and the bars lit, when both had him, and done. */
   private end: { at: number; steps: number; from: Pt; lines?: number; lit?: number; held?: number; done?: true } | null = null;
@@ -143,6 +144,7 @@ export class Run2Room {
     this.lastBark = this.lastBarker = -1;
     this.lastRookBank = -99;
     this.fizzSay = false;
+    this.idleBark = RUN2.bark.first;
     this.lastLine = -99;
     this.restartClock(TICK_MS);
     this.broadcast();
@@ -247,6 +249,11 @@ export class Run2Room {
     if (this.fizzSay && g.tick - this.lastLine >= RUN2.firstFizz.quiet) (this.fizzSay = false), (this.nextBark = g.tick + RUN2.bark.gap), this.say(RUN2.firstFizz.line);
     // (After the meter's own lines, which come first.)
     if (scored >= 0) this.bark(scored);
+    // When it has been quiet a while, one of the three Ladi named for the timer (8 Dec: "It's too quiet, some of the lines don't have to be event driven", like "I've got it. I haven't got it", "Mind the pot!" and "Slower, friend"; that last only once he has banked a light).
+    if (g.tick >= this.idleBark) {
+      const pool = RUN2.bark.idle.filter((i) => i !== this.lastBark && (i !== 0 || this.filled >= RUN2.warm) && (i !== 4 || this.rookBanks > 0));
+      if (pool.length) this.bark(pool[Math.floor(this.rand() * pool.length)]!, true);
+    }
   }
 
   /**
@@ -254,10 +261,11 @@ export class Run2Room {
    * his scoring, never at random): `i` is its place in RUN2.barks. Not before `first`, not within `gap` ticks of the last
    * bark or `quiet` of any line, never the same line twice running, and each only `chance` of the times it could be said.
    */
-  private bark(i: number) {
+  private bark(i: number, sure = false) {
     const g = this.game, B = RUN2.bark;
     if (g.tick < B.first || g.tick < this.nextBark || g.tick - this.lastLine < B.quiet || i === this.lastBark) return;
-    if (this.rand() >= B.chance[i]!) return;
+    if (!sure && this.rand() >= B.chance[i]!) return;
+    this.idleBark = g.tick + B.every[0] + Math.floor(this.rand() * (B.every[1] - B.every[0]));
     const id = ID[RUN2.people.find((p) => p.name === RUN2.barkBy[i])!.key]!;
     this.lastBark = i;
     this.lastBarker = id;
