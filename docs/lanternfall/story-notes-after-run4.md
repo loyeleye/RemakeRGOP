@@ -3211,3 +3211,11 @@ What I told the cutscene thread to watch: left and right must agree between C (s
 pleading; and the cut to black must come from the open box with her face held, because the ruling is "End
 on her." Told the build the same about the cut. Left for Ladi: whether Strip B still earns its place now that
 C shows their backs.
+
+**8 Dec, 1:59 PM: B stays; D may go [Ladi, cutscene thread, 1:58 PM].** "I think B is still relevant because it is
+the closeup of their faces. I think D is the one that could be cut since her words carry the weight as well as
+her turn to the Fixer. Pushback if you disagree." The cutscene thread's geometry (the Fixer at [4,-8], her at
+about [3,-4], Rook at [-1,-6]; C looks west, D looks east) checks out from the story side. My answer to Ladi,
+the same as the cutscene thread's: drop D as a full still, keep her portrait in the talk box turned to the
+Fixer. Reasons: a figure's turn on the map is easy to miss; this line on the map is what did not land on 6
+Dec; the portrait is a crop of art that exists; and it keeps "End on her." Not ruled yet.
