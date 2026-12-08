@@ -24,13 +24,15 @@ describe("the crew's camp, run 1 to run 4: the set of 7 Dec", () => {
     ...RUN2.end.yard.lines.lure.map((l) => ({ who: l.who, text: l.text, spoken: !l.thought, final: !!l.ruled })),
   ];
 
-  it("no line of it carries the draft mark", () => {
-    expect(all.filter((l) => !l.final).map((l) => l.text)).toEqual([]);
+  // V76 is the one open draft: the story thread's "Lad." of 8 Dec, after Ladi's note that it was not clear who the cook meant; silent until ruled and voiced.
+  const V76 = "Lad. You stay by the wagons. You don't come down till I come and get you.";
+  it("no line of it carries the draft mark, but the cook's reworded wagons line", () => {
+    expect(all.filter((l) => !l.final).map((l) => l.text)).toEqual([V76]);
   });
 
   it("every spoken line has a take with exactly its words, except the two \"...\" bubbles; the lift still's five are among them", () => {
     const spoken = all.filter((l) => l.spoken && l.text !== "...");
-    expect(spoken.filter((l) => !voiced(l.who, l.text)).map((l) => `${l.who}|${l.text}`)).toEqual([]);
+    expect(spoken.filter((l) => !voiced(l.who, l.text)).map((l) => `${l.who}|${l.text}`)).toEqual([`The cook|${V76}`]);
     // 80 lines less the five over the lift still (client/part2.ts), which are checked by their words here. The gate's ask on the lamp run is V58 again.
     expect(new Set(spoken.map((l) => `${l.who}|${l.text}`)).size).toBe(75);
     for (const [who, text] of [
