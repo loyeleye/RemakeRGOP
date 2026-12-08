@@ -2914,3 +2914,11 @@ said to a man's face, level, weight on "every night". Rechecked all 16 Gemini no
 two questions and changed nine (V2, V8, V11, V14, V23, V26, V52, V54, V68). Table for Ladi:
 `rook-gemini-notes-check-8dec.md` (also in `/mnt/project-files/story/`). No take from any row until Ladi
 approves it. The words of V54 are on Ladi's restored list of 7 Dec 10:41 AM and are not changed.
+
+## 8 Dec 2026, 1:05 AM: three word changes from the gameplay thread to Rook's notes; all accepted
+"Sober" is out (the model hears "sob" inside it): now "serious" or "steady" (V2, V52, V66, and the picture
+descriptions). V26: "On 'She's nine' he stays steady, and it costs him." in place of "his voice is only just
+steady" (acted as a wobble). V63: "at an ordinary pace" in place of "Quick" (rushed on short lines). The scene
+paragraph the gameplay thread adds to every camp take loses "worried" and "grateful"; part A's state paragraph
+now uses its wording. Words to add to the list kept out of his prompts: sober, worried, relieved, grateful,
+polite, plea, and "quick" on a line of four words or fewer.
