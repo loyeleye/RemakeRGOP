@@ -214,7 +214,7 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
   in a file, the boy last.
 - The boy walks at Rook's side, not with the crew. (A behaviour on the walk; not built. Wanted by Ladi. His
   slowing at the small lamp is cut.)
-- At the yard, the cook, to the boy: "You stay by the wagons. You don't come down till I come and get you."
+- At the yard, the cook, to the boy: "Lad. You stay by the wagons. You don't come down till I come and get you." (Draft of 8 Dec 4:33 AM: "Lad." added so the line itself says who she is talking to, after Ladi: "When cook tells the boy to stay by the wagons it's not clear who she is talking to" and "I think she should address the boy via the line". Was: "You stay by the wagons. You don't come down till I come and get you.")
 - Rook, thought: "One fire, then three nights' walking."
 
 ## 8. RUN 2
