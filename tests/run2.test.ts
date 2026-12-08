@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOT_HARD, BOT_MEDIUM, botCommand } from "../src/engine/bot.js";
 import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
-import { RUN2 } from "../src/engine/run2.js";
+import { RUN2, run2Lights } from "../src/engine/run2.js";
 import { Run2Room } from "../src/server/run2.js";
 
 function play(seed: number, rook: "medium" | "hard" | "idle", max = 1500) {
@@ -129,5 +129,14 @@ describe("Part 2, run 2", () => {
     } finally {
       RUN2.end.cage = 0;
     }
+  });
+});
+
+describe("run 2's experiment count of lights", () => {
+  it("moves the warm half and the outrider's last line with it, and sixteen puts it back", () => {
+    expect(run2Lights(24)).toBe(24);
+    expect([RUN2.banks, RUN2.warm, RUN2.outrider[1]!.at]).toEqual([24, 12, 23]);
+    expect(run2Lights(Number.NaN)).toBe(16);
+    expect([RUN2.banks, RUN2.warm, RUN2.outrider[1]!.at]).toEqual([16, 8, 15]);
   });
 });

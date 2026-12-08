@@ -529,6 +529,8 @@ body.camp-walk #run, body.camp-walk #run2, body.camp-walk #mode, body.camp-walk 
 #run2-pips i.lit { background: #ffc36b; box-shadow: 0 0 6px #ff9a3c; }
 #run2-pips i.warm { margin-left: 7px; }
 @media (max-width: 420px) { #run2-pips { gap: 3px; padding: 5px 8px; } #run2-pips i { width: 8px; height: 8px; } }
+#run2-pips.many { gap: 3px; } #run2-pips.many i { width: 7px; height: 7px; }
+@media (max-width: 420px) { #run2-pips.many { gap: 2px; } #run2-pips.many i { width: 5px; height: 5px; } }
 
 /* Part 2's run 1: his three marks of warmth beside the brazier's pips; frost from the edge as they go; the dark closing at none. */
 #run2-pips .warmth { display: flex; gap: 4px; margin-left: 12px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.18); }

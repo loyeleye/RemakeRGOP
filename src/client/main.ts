@@ -53,11 +53,11 @@ import { CITY_CAST, cityBell, cityCam, cityDusk, cityHud, cityRoom, cityZoom, ty
 import { city9Key, city9Looks } from "./city9-run.js";
 import { RUN9_WORDS } from "../engine/city9.js";
 import { RUN1 } from "../engine/run1.js";
-import { RUN2 } from "../engine/run2.js";
+import { RUN2, run2Lights } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
 import { p2Bed, p2CurfewBell, p2RoadWarn, p2Rush } from "./part2-beds.js";
 import { campSfx, p2Air, p2Fire, p2Once, p2SfxLoad, p2YardFire, run1Sfx, run2Sfx } from "./part2-sfx.js";
-import { campMusic, heldLow, run2Music, sceneDuck, sceneLevel, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
+import { PART2_MUSIC, campMusic, heldLow, run2Music, sceneDuck, sceneLevel, sceneMusic, scenePreload, sceneRelease, sceneStop, RUN_MUSIC, runMusic } from "./part2-music.js";
 import { fbBed, fbBedOff, fbDuck, fbOnce, fbSfxLoad } from "./fb-sfx.js";
 import { JobRoom } from "../server/job.js";
 import { WALKS } from "../engine/walks.js";
@@ -409,6 +409,9 @@ function recButton(r: DebugRoom, done: () => boolean) {
 
 /** Part 2's run 2: in the chain, its end goes on to the cage lights. */
 function run2Room() {
+  // The experiment's count of lights (?run2lights=24), and the song's steps kept at the same shares of it.
+  const of = run2Lights(Number(new URLSearchParams(location.search).get("run2lights") ?? 16));
+  PART2_MUSIC.run2.at = [0, Math.round((of * 5) / 16), Math.round((of * 11) / 16)];
   const r = new Run2Room();
   // Its dials, the walk in's and the ending's with them (?p2=walkIn:0,end.scene:0,end.yard.<key>:<n>; auto:1 plays him).
   for (const [k, v] of applyP2("2", RUN2)) if (k === "auto") r.auto = v === "1";
@@ -2317,6 +2320,7 @@ function renderRun2Pips(r: { filled: number; of: number; warm: number } | undefi
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   el.setAttribute("aria-label", `The brazier: ${r.filled} of ${r.of}` + (run1 ? `. Warmth: ${run1.warmth} of ${run1.of3}` : ""));
+  el.classList.toggle("many", r.of > 20);
   el.innerHTML = Array.from({ length: r.of }, (_, i) => `<i class="${i < r.filled ? "lit" : ""}${i === r.warm ? " warm" : ""}"></i>`).join("") + (run1 ? `<b class="warmth">${Array.from({ length: run1.of3 }, (_, i) => `<i class="${i < run1.warmth ? "on" : ""}"></i>`).join("")}</b>` : "");
 }
 

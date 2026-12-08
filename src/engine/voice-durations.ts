@@ -608,7 +608,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "The gate one|I'm warm! A week in that camp and this is the first I've been warm!": 5.04,
   "The cook|Mind your eyebrows!": 1.37,
   "The lamp hand|It's never been this high! Look at it, look at it!": 3.43,
-  "The cook|Lad! Are you seeing this? You stay there!": 3.34,
+  "The cook|Lad! Are you seeing this? You stay there!": 3.26,
   "The lamp hand|That was mine! Did anybody see? That one was mine.": 4.37,
   "The lamp hand|Mine went out! It went right in and it went out.": 3.62,
   "The lantern man|How's he doing that from that far out? I never saw that done.": 3.84,

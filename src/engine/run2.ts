@@ -202,3 +202,15 @@ export const RUN2_PIECES: readonly { m: string; at: [number, number]; yaw?: numb
 ];
 /** No lamp posts in the yard (brazier-run.json "light"): the crew's own lamps and the brazier are its light. */
 export const RUN2_LIGHTS: readonly { at: [number, number]; h: number; c: string }[] = [];
+
+/**
+ * An experiment (Ladi, 8 Dec: "doubling the required wisps to bank for run 2 ... or maybe give it 24"): the run's count of
+ * lights, with what hangs off it (the warm half, and the outrider's last word one light from the end). Sixteen is the run's own.
+ */
+export function run2Lights(n: number) {
+  const of = Number.isFinite(n) && n >= 4 ? Math.round(n) : 16;
+  RUN2.banks = of;
+  RUN2.warm = Math.round(of / 2);
+  RUN2.outrider[RUN2.outrider.length - 1]!.at = of - 1;
+  return of;
+}
