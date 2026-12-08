@@ -3225,3 +3225,10 @@ pushback was the cutscene thread's: drop D as a full still and keep her talk-box
 Fixer, so her face is the last thing before black. The ending's pictures are now: the Hub 1 hand band (A,
 reused); Strip B, their two faces close; Still C, Rook, in two halves that join, his eyes on the Fixer and
 then on her; "How much?" in a talk box with her portrait turning to the Fixer; black.
+
+**8 Dec, 2:01 PM: her face comes before the turn [L, story thread].** Ladi: "I think the turn to the Fixer won't
+matter as much as seeing her face clearly so I'd rather use the text box art to fully show her face and none
+of the Fixer if that is what you were suggesting". It was: the portrait is her alone. Sent to the cutscene
+thread with Ladi's message attached: her face square to us and fully seen, level, no Fixer, no room; no head
+turn that hides any of her face. Kept from Ladi's 1:10 PM yes, as mine to drop if it muddies the face: her
+eyes go to the Fixer's side while her head stays square. Her figure on the map does the turning.
