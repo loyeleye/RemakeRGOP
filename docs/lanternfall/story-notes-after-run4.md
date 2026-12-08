@@ -3128,4 +3128,9 @@ until the pick. The bank-8 row goes under all three.
 Ladi tapped "Rewrite, one sentence for both" on the card. V85 is "A week, and we never got it warmer than this. The rest is on you, friend." The separate bank-8 line is gone. The
 middle version and the drop are not taken. Sent to the build thread (text) and the gameplay thread (one new
 ElevenLabs take, to be priced for Ladi first).
+- 12:13 PM, gameplay thread's word (a relay): the middle version costs nothing; it spliced it from two
+  existing takes (`gameplay/voice/final/part2-outrider/run2/alt/outrider-cant-get-it-any-warmer-middle-splice.mp3`,
+  5.45 s). My card had told Ladi the middle needed a new take. That was wrong, and I told Ladi so at once:
+  the rewrite Ladi picked is the only one of the three that costs. Asked Ladi whether to keep the rewrite.
+  Until Ladi answers, the pick stands and nothing is rendered.
 
