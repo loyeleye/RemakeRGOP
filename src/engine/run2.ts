@@ -72,6 +72,13 @@ export const RUN2 = {
    * light goes in; "Slower, friend" when two of his go in close together.
    */
   barks: ["Left one's yours, friend!", "I've got it. I haven't got it.", "Mind the pot!", "He doesn't even look at them. Did you see that?", "Slower, friend, you'll show us up."],
+  /**
+   * The first time a crew light gutters at the rim uncounted, Outrider says what it means, once (Ladi, 8 Dec, to the gameplay
+   * thread: Outrider should say "We can't get it any warmer than this. The rest is on you, friend." or something like that).
+   * The words here are Ladi's own example, DRAFT until the story thread's final words are ruled and voiced; it waits `quiet`
+   * ticks after any line before it (his own on the 8th bank comes first).
+   */
+  firstFizz: { on: 1, quiet: 8, line: D(CREW.outrider, "We can't get it any warmer than this. The rest is on you, friend.") },
   /** Who says each bark, as voiced (story/part2-demo-voice-list.md and the gameplay thread's batch, 30 Nov: "Slower" is the lantern man's). */
   barkBy: [CREW.gate, CREW.lantern, CREW.cook, CREW.lamp, CREW.lantern] as string[],
   /** No bark sooner than `first`, within `gap` ticks of the last, or within `quiet` ticks of another line; `chance` is how often each is said when its moment comes (in RUN2.barks' order); two of his banks within `quick` ticks are "close together"; `potNear` how near the cook he runs (tiles). The build's numbers. */

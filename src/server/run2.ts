@@ -45,6 +45,7 @@ export class Run2Room {
   private lastBark = -1;
   private lastBarker = -1;
   private lastRookBank = -99;
+  private fizzSay = false;
   private lastLine = -99;
   /** The ending: the tick it began, his steps since, when the lines ran and the bars lit, when both had him, and done. */
   private end: { at: number; steps: number; from: Pt; lines?: number; lit?: number; held?: number; done?: true } | null = null;
@@ -141,6 +142,7 @@ export class Run2Room {
     this.nextBark = RUN2.bark.first;
     this.lastBark = this.lastBarker = -1;
     this.lastRookBank = -99;
+    this.fizzSay = false;
     this.lastLine = -99;
     this.restartClock(TICK_MS);
     this.broadcast();
@@ -224,8 +226,9 @@ export class Run2Room {
       if (who !== ROOK_ID && this.filled >= RUN2.warm) {
         this.fizzed++;
         this.fizz = { tick: g.tick, ...(was.get(b.wisp) ?? g.board.center) };
-        // A crew light gutters at the rim: the lantern man's "I've got it. I haven't got it.".
-        this.bark(1);
+        // The first one: Outrider says what it means (once, after any line just said). After that, the lantern man's "I've got it. I haven't got it.".
+        if (this.fizzed === 1 && RUN2.firstFizz.on) this.fizzSay = true;
+        else this.bark(1);
         continue;
       }
       if (who === ROOK_ID) {
@@ -240,6 +243,8 @@ export class Run2Room {
       if (RUN2.lampHand.at === this.filled) this.say(RUN2.lampHand.line);
       if (this.filled >= RUN2.banks) return this.full();
     }
+    // Outrider on the first fizz, once the line before it has had `quiet` ticks.
+    if (this.fizzSay && g.tick - this.lastLine >= RUN2.firstFizz.quiet) (this.fizzSay = false), (this.nextBark = g.tick + RUN2.bark.gap), this.say(RUN2.firstFizz.line);
     // (After the meter's own lines, which come first.)
     if (scored >= 0) this.bark(scored);
   }
