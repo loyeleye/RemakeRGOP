@@ -44,6 +44,7 @@ export class Run2Room {
   private nextBark = RUN2.bark.first;
   private lastBark = -1;
   private lastBarker = -1;
+  private lastRookBank = -99;
   private lastLine = -99;
   /** The ending: the tick it began, his steps since, when the lines ran and the bars lit, when both had him, and done. */
   private end: { at: number; steps: number; from: Pt; lines?: number; lit?: number; held?: number; done?: true } | null = null;
@@ -139,6 +140,7 @@ export class Run2Room {
     this.crew = new Map(PULLERS.map((id) => [id, { wisp: null, fed: null, drop: null, skip: new Map() }]));
     this.nextBark = RUN2.bark.first;
     this.lastBark = this.lastBarker = -1;
+    this.lastRookBank = -99;
     this.lastLine = -99;
     this.restartClock(TICK_MS);
     this.broadcast();
@@ -176,7 +178,17 @@ export class Run2Room {
     }
     const was = new Map(g.wisps.map((w) => [w.id, { x: w.pos.x, y: w.pos.y }]));
     g.step();
-    for (const p of g.players) if (p.action.kind === "staff") this.lastPull.set(p.action.wisp, p.id);
+    for (const p of g.players)
+      if (p.action.kind === "staff") {
+        // He takes up a light one of the crew had been bringing: the gate one's "Left one's yours, friend!".
+        if (!this.end && p.id === ROOK_ID && this.filled >= RUN2.warm && (this.lastPull.get(p.action.wisp) ?? ROOK_ID) !== ROOK_ID) this.bark(0);
+        this.lastPull.set(p.action.wisp, p.id);
+      }
+    // He runs by the cook's pot: "Mind the pot!".
+    if (!this.end) {
+      const me = this.player(ROOK_ID), cook = this.player(ID.cook!);
+      if (me.action.kind === "walk" && Math.max(Math.abs(me.pos.x - cook.pos.x), Math.abs(me.pos.y - cook.pos.y)) <= RUN2.bark.potNear) this.bark(2);
+    }
     if (!this.end) this.count(was);
     this.broadcast();
   }
@@ -204,6 +216,7 @@ export class Run2Room {
 
   private count(was: Map<number, { x: number; y: number }>) {
     const g = this.game;
+    let scored = -1;
     for (const b of g.banks) {
       const who = this.lastPull.get(b.wisp) ?? 0;
       this.lastPull.delete(b.wisp);
@@ -211,31 +224,39 @@ export class Run2Room {
       if (who !== ROOK_ID && this.filled >= RUN2.warm) {
         this.fizzed++;
         this.fizz = { tick: g.tick, ...(was.get(b.wisp) ?? g.board.center) };
+        // A crew light gutters at the rim: the lantern man's "I've got it. I haven't got it.".
+        this.bark(1);
         continue;
       }
-      if (who === ROOK_ID) this.rookBanks++;
+      if (who === ROOK_ID) {
+        this.rookBanks++;
+        // His light goes in: two close together and the lantern man's "Slower, friend, you'll show us up."; else, now and then, the lamp hand's "He doesn't even look at them.".
+        const quick = g.tick - this.lastRookBank <= RUN2.bark.quick;
+        this.lastRookBank = g.tick;
+        scored = quick ? 4 : 3;
+      }
       this.filled++;
       for (const o of RUN2.outrider) if (o.at === this.filled) this.say(o.line);
       if (RUN2.lampHand.at === this.filled) this.say(RUN2.lampHand.line);
       if (this.filled >= RUN2.banks) return this.full();
     }
-    this.barks();
+    // (After the meter's own lines, which come first.)
+    if (scored >= 0) this.bark(scored);
   }
 
-  /** A crew bark now and then, from one of the three pulling, never the same line twice running. */
-  private barks() {
+  /**
+   * A crew bark, said because of something that just happened (Ladi, 8 Dec: prompted by what he does with the lights or by
+   * his scoring, never at random): `i` is its place in RUN2.barks. Not before `first`, not within `gap` ticks of the last
+   * bark or `quiet` of any line, never the same line twice running, and each only `chance` of the times it could be said.
+   */
+  private bark(i: number) {
     const g = this.game, B = RUN2.bark;
-    if (g.tick < this.nextBark || g.tick - this.lastLine < B.quiet) return;
-    const warm = this.filled >= RUN2.warm;
-    // Each bark is its own speaker's (their voices); not the same line, nor the same voice, twice running where it can be helped.
-    const idOf = (i: number) => ID[RUN2.people.find((p) => p.name === RUN2.barkBy[i])!.key]!;
-    const fresh = RUN2.barks.map((_, i) => i).filter((i) => i !== this.lastBark && (warm || i !== 0));
-    const pool = fresh.filter((i) => idOf(i) !== this.lastBarker).length ? fresh.filter((i) => idOf(i) !== this.lastBarker) : fresh;
-    const i = pool[Math.floor(this.rand() * pool.length)]!;
-    const id = idOf(i);
+    if (g.tick < B.first || g.tick < this.nextBark || g.tick - this.lastLine < B.quiet || i === this.lastBark) return;
+    if (this.rand() >= B.chance[i]!) return;
+    const id = ID[RUN2.people.find((p) => p.name === RUN2.barkBy[i])!.key]!;
     this.lastBark = i;
     this.lastBarker = id;
-    this.nextBark = g.tick + B.every[0] + Math.floor(this.rand() * (B.every[1] - B.every[0]));
+    this.nextBark = g.tick + B.gap;
     this.say({ who: this.player(id).name, text: RUN2.barks[i]! });
   }
 

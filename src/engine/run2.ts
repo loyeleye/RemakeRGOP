@@ -42,9 +42,10 @@ export const RUN2 = {
    * covers the map until then, so they go as the map comes back) they draw back and are gone in `fadeSec`; then Rook's thought
    * "The shadows have all disappeared..." shows, before the offspring does. They are black cut-outs and nothing past the walls is lit, so out there they cannot be seen: they stand against the walls, outside the lights' band (RUN2.band),
    * where they show against the lit stone. The spots are the maps thread's (7 Dec, brazier-run.json "shadeSpots"; tiles from the board's middle): each where the eye sees lit stone behind it.
+   * Ladi, 8 Dec: the four at the top stand outside the north wall (they were against its inner face), and the two at the sides a tile further out.
    * `boy` 1: his figure stands by the wagons, hood up, through the walk in and the run, where the ending and run 3 have him; he does nothing.
    */
-  shades: { spots: [[-9, -10.6], [-5.5, -10.8], [6, -10.7], [9.5, -10.6], [-13, -1.5], [12.6, -8.4], [-11.2, 11.75], [-5.8, 11.8], [1.8, 11.75], [7.4, 11.8], [11.6, 11.75]] as [number, number][], leaveSec: 2, fadeSec: 1.5, /** The side ones are turned so the eye never sees a flat cut-out more than this far edge on (radians). */ turn: 0.8 },
+  shades: { spots: [[-9, -12.4], [-5.5, -12.6], [6, -12.5], [9.5, -12.4], [-14, -1.5], [13.6, -8.4], [-11.2, 11.75], [-5.8, 11.8], [1.8, 11.75], [7.4, 11.8], [11.6, 11.75]] as [number, number][], leaveSec: 2, fadeSec: 1.5, /** The side ones are turned so the eye never sees a flat cut-out more than this far edge on (radians). */ turn: 0.8 },
   boy: 1,
   /** Where everyone starts (the maps thread's run2 people; Rook on the yard's north rim, the gameplay thread's move, 30 Nov). The lantern man is its "weigher". The boy is not one of the game's players: his figure is added by the room (`boy`, above). */
   rook: [0, -4] as const,
@@ -63,12 +64,18 @@ export const RUN2 = {
   ],
   /** The lamp hand's own, on the third bank. */
   lampHand: { at: 3, line: D(CREW.lamp, "Is it meant to roar like that? Is that good?") },
-  /** The crew's barks, any order, never two the same in a row; the first only once they are bringing him lights (past warm). */
+  /**
+   * The crew's barks, each said because of what just happened (Ladi, 8 Dec: "prompted by you controlling the orbs or scoring
+   * when they are talking about your performance rather than just saying it randomly"), never two the same in a row:
+   * "Left one's yours" when, past warm, he takes up a light one of them had been bringing; "I've got it. I haven't got it."
+   * when a crew light gutters at the rim; "Mind the pot!" when he runs by the cook; "He doesn't even look at them." when his
+   * light goes in; "Slower, friend" when two of his go in close together.
+   */
   barks: ["Left one's yours, friend!", "I've got it. I haven't got it.", "Mind the pot!", "He doesn't even look at them. Did you see that?", "Slower, friend, you'll show us up."],
   /** Who says each bark, as voiced (story/part2-demo-voice-list.md and the gameplay thread's batch, 30 Nov: "Slower" is the lantern man's). */
   barkBy: [CREW.gate, CREW.lantern, CREW.cook, CREW.lamp, CREW.lantern] as string[],
-  /** The first bark no sooner than this, then one every so many ticks, none within `quiet` ticks of another line (build). */
-  bark: { first: 25, every: [28, 48] as const, quiet: 8 },
+  /** No bark sooner than `first`, within `gap` ticks of the last, or within `quiet` ticks of another line; `chance` is how often each is said when its moment comes (in RUN2.barks' order); two of his banks within `quick` ticks are "close together"; `potNear` how near the cook he runs (tiles). The build's numbers. */
+  bark: { first: 25, gap: 16, quiet: 8, chance: [0.7, 0.6, 0.8, 0.5, 1] as number[], quick: 14, potNear: 1 },
   /** How it ends (the brief; the cageLit spots): he walks for the cart at 1.3 times his walk, never running; on his second step the lines run from the brazier's rim to the cart's door over `linesSec`; then the bars light; two of the crew take his arms and the picture holds. */
   end: {
     /**
