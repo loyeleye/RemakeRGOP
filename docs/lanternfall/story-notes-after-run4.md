@@ -2835,3 +2835,12 @@ Solenne "to become the new sun", a world lit by lamps. Corrected to Ladi and to 
 and asked Ladi on a card: flat grey with no sun (my recommendation), keep the sun as built, or a sun above the
 cloud that shows only as grey below. Build told to leave CAMP_DAY and the new dawn as they are until Ladi
 answers. Lesson, again: a description on a page of mine is a draft until Ladi says it, however often I repeat it.
+
+## 7 Dec 2026, 5:10 PM: the sun question waits on how it looks [L]
+Ladi: "I think it depends what grey light looks like. I think the aesthetic matters most here. If it doesn't look great than its better to adjust the story slightly to accommodate the aesthetic. Can you ask the cutscene / map / game thread to show a couple screenshots or some other way to compare the different options?"
+So the look decides and the story bends to it. Card withdrawn. Sent to the build thread at 5:11 PM with Ladi's
+message attached: the same view of the camp at dawn, midday and the last stage before dusk, in three looks (as
+built with its sun and warm low sun; flat grey; a middle look with a cool brighter patch), plus one frame of
+Ladi's sun rays if cheap; from the game itself, no paid render without Ladi's yes; to be posted to Ladi in the
+build thread. Whichever wins, I change the day page and the set to match. Standing rule from this: on a
+question of look against lore, Ladi's order is look first.
