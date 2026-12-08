@@ -367,6 +367,9 @@ function loadHesta16() {
   loadFigure("hesta16s");
 }
 
+/** Run 2's end, her entrance: a small pale light of her own on her figure. `k` its strength at her full light (0 is off), its reach (tiles) and falloff, and where it hangs from her feet (toward the eye and above her, so her face and front catch it). The build's numbers. */
+export const HER_LAMP = { k: 14, color: "#e4ecff", reach: 4.5, decay: 1.6, at: [0, 2.3, 1.1] as const };
+
 /**
  * Run 6, v5: Solenne and the boy standing only, with her face, lead, hide and hold and his hood and hide (the cast
  * thread's solenne-run6 and fen-run6, 1 Dec): asked for when run 6 opens; until they are in, the usual figures stand.
@@ -4303,6 +4306,7 @@ export class World {
   private run2Yard: THREE.Group | null = null;
   /** Run 2's ending on its board (run2-scene.ts): the offspring over the wall, the lantern thrown, the west cart smashed. */
   private run2SceneFx: Run2SceneFx | null = null;
+  private herLamp: THREE.PointLight | null = null;
   private stepCamp(st: DrawState, time: number) {
     const r = st.run2;
     if (!r && this.run2Fx) (this.run2Fx.dispose(), (this.run2Fx = null));
@@ -5811,6 +5815,15 @@ export class World {
     }
     for (const [id, rig] of this.players)
       if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), rig.beam2 && this.scene.remove(rig.beam2), rig.sunBeams?.forEach((m) => this.scene.remove(m)), this.players.delete(id));
+    // Her entrance at the end of run 2: her own light falls on her, so her figure has form in the dark yard (Ladi, 8 Dec: she read as low detail there).
+    {
+      const her = st.run2?.scene?.end?.her, hr = her ? this.players.get(her.id) : undefined;
+      if (her && hr && HER_LAMP.k > 0) {
+        if (!this.herLamp) (this.herLamp = new THREE.PointLight(HER_LAMP.color, 0, HER_LAMP.reach, HER_LAMP.decay)), this.scene.add(this.herLamp);
+        this.herLamp.position.set(hr.root.position.x + HER_LAMP.at[0], HER_LAMP.at[1], hr.root.position.z + HER_LAMP.at[2]);
+        this.herLamp.intensity = HER_LAMP.k * Math.min(1, her.light / Math.max(1, her.full));
+      } else if (this.herLamp) this.herLamp.intensity = 0;
+    }
     // Run 2's hand-off into run 3: Rook down from her flash and getting up, the same way.
     if (st.run2?.scene?.end && this.run2SceneFx) {
       const b2 = st.shrine.board, rig = this.players.get(st.me);

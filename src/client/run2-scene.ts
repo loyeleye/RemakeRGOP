@@ -243,7 +243,8 @@ export class Run2SceneFx {
     }
 
     // Her, in the entrance prototypes: she faces the way she walks; her head turns to `look` and stays there.
-    const hf = s.her?.fig ? s.her : null;
+    // Her stand-in shows only while her own model is not in (Ladi, 8 Dec: the stand-in was drawn over her model all through the entrance).
+    const hf = s.her?.fig && !o.anim?.(s.her.id) ? s.her : null;
     this.fig.root.visible = !!hf;
     if (hf) {
       if (!this.preloaded) (this.preloaded = true), ["her", "lantern", "miss", "fingers", "stop", "walk", "down", "bridge", "thehand", "under"].forEach((n) => (new Image().src = `story/p2-entrance-${n}.webp`)), (new Image().src = "story/p2-arrival-k-v2.webp"), ["hood", "leap", "corner", "corner-rays"].forEach((n) => (new Image().src = `story/p2-ending-${n}.webp`));
