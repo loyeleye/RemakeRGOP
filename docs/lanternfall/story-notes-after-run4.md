@@ -3064,3 +3064,13 @@ Ladi's three notes in the build thread (5:26, 5:41 and 5:42 AM) and the build th
   and cannot be seen. So the gate one's line is true if he looks at the south wall, and I asked the build
   for that. The bank-8 line and V85 can play about 3 s apart today; the build removes the bank-8 line if
   Ladi drops it.
+
+## 8 Dec, 11:40 AM: Ladi on the yard run's timer lines: "It doesn't match the runs vibe"
+
+Ladi (this thread, 11:38 AM): "I think 1 is kind of weak too. What do you think?" then "It doesn't match the
+runs vibe". Line 1 was the gate one counting the shapes. I agreed, withdrew lines 1, 2 and 3 and my worried
+replacement, and wrote ten happy timer candidates; a third round of three cold readers is in
+`workflow/run2-barks-test.md`. Four timer lines and the five kept lines are put to Ladi on a new card; the
+old card is withdrawn. The bible's world facts now carry the run's mood with Ladi's quote. Lesson for me: I
+judged the first batch by unease, which was the wrong test for this run.
+
