@@ -1477,11 +1477,17 @@ const WAYSIDE_ACTS: Record<string, string[]> = { stir: ["stir", "idle"], sit: ["
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
 /**
- * The cloud over the camp walks (the build's, for Ladi's eye): how high the sheet hangs (world units; the eye is well above it),
- * how wide it is and how often its patches repeat across it, how fast it drifts (tiles a second) and how much of the shadows'
- * racing it takes in the afternoon lapse, and its colour and strength by day and by night.
+ * The clouds over the camp walks (the build's, for Ladi's eye): how high they hang (world units; the eye is well above them),
+ * how fast they drift (tiles a second) and how much of the shadows' racing they take in the afternoon lapse, their colour by
+ * night, and how solid they are by day and by night.
  */
-export const CAMP_CLOUD = { h: 5.5, size: 150, repeat: 3, drift: 0.9, race: 0.8, day: "#d6dae2", dayK: 0.2, night: "#0b0d12", nightK: 0.3 };
+export const CAMP_CLOUD = {
+  h: 4, drift: 1.1, race: 0.8, night: "#07090d", dayK: 0.82, nightK: 0.7,
+  /** How far they travel before coming round again (tiles), and the shadow under each: how far off to the side it falls, and how dark. */
+  span: 68, shadow: { dx: 1.5, dz: 2, k: 0.3 },
+  /** Each cloud: where it starts (x across, z up and down the camp, from its middle), how wide it is (tiles), and how fast against the rest. */
+  puffs: [[-30, -9, 13, 1], [-18, 5, 9, 1.25], [-5, -3, 15, 0.85], [8, 9, 10, 1.15], [19, -10, 12, 0.95], [28, 3, 8, 1.3]] as [number, number, number, number][],
+};
 
 /** One mixer per character: crossfades between its looping clips; push plays once, then back to idle. */
 class CastAnim {
@@ -4072,12 +4078,75 @@ export class World {
   private cloudRace = 0;
   private cloudNight = 1;
   private cloudLast = 0;
+  /**
+   * The clouds themselves (Ladi, 7 Dec: "I was thinking of legit clouds moving across the screen. This looks like fog."): a
+   * few separate puffy clouds, each a flat picture hung between the eye and the camp, crossing west to east and coming round
+   * again, each with its shadow on the ground under it. White with grey undersides by day, near black by night.
+   */
+  private puffs: { top: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; x: number; z: number; w: number; k: number }[] = [];
+  private puffTex(seed: number): THREE.CanvasTexture {
+    const cv = document.createElement("canvas");
+    cv.width = 512;
+    cv.height = 320;
+    const g = cv.getContext("2d")!;
+    let r0 = seed * 9301 + 49297;
+    const rnd = () => ((r0 = (r0 * 9301 + 49297) % 233280), r0 / 233280);
+    // A cloud is a heap of round lobes: a flat-bottomed row, with taller ones piled toward the middle.
+    const lobes: [number, number, number][] = [];
+    const n = 9 + Math.floor(rnd() * 4);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, mid = 1 - Math.abs(u - 0.5) * 2;
+      lobes.push([70 + u * 372 + (rnd() - 0.5) * 30, 200 - mid * (30 + rnd() * 60) - rnd() * 16, 34 + mid * 44 + rnd() * 16]);
+    }
+    const body = (dx: number, dy: number, grow: number, col: string) => {
+      g.fillStyle = col;
+      g.beginPath();
+      for (const [x, y, r] of lobes) (g.moveTo(x + dx + r + grow, y + dy), g.arc(x + dx, y + dy, r + grow, 0, Math.PI * 2));
+      g.fill();
+    };
+    // Soft at the very edge only: the shape stays a shape.
+    g.filter = "blur(3px)";
+    body(0, 0, 0, "#9aa2b0");
+    g.filter = "blur(6px)";
+    g.globalCompositeOperation = "source-atop";
+    // Lit from above: the tops white, the underside left grey.
+    body(-6, -22, -8, "#eef1f6");
+    body(-10, -40, -20, "#ffffff");
+    g.globalCompositeOperation = "source-over";
+    g.filter = "none";
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
   private cloudOver(on: boolean, time: number) {
     const C = CAMP_CLOUD, dt = Math.min(0.1, Math.max(0, time - this.cloudLast));
     this.cloudLast = time;
-    if (!on) return this.cloudSheet("over", { opacity: 0, speed: 0, dt, y: C.h, color: C.day, size: C.size, repeat: C.repeat });
-    const n = Math.max(0, Math.min(1, this.cloudNight));
-    this.cloudSheet("over", { opacity: C.dayK + (C.nightK - C.dayK) * n, speed: Math.max(C.drift, this.cloudRace * C.race), dt, y: C.h, color: new THREE.Color(C.day).lerp(new THREE.Color(C.night), n), size: C.size, repeat: C.repeat });
+    if (!on) return void this.puffs.forEach((p) => (p.top.visible = p.shadow.visible = false));
+    if (!this.puffs.length) {
+      const tex = [1, 2, 3].map((s) => this.puffTex(s));
+      for (const [i, P] of C.puffs.entries()) {
+        const map = tex[i % tex.length]!, w = P[2], h = (w * 320) / 512;
+        const top = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, depthTest: false, fog: false }));
+        const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, color: 0x000000, transparent: true, depthWrite: false, fog: false }));
+        for (const m of [top, shadow]) (m.rotation.x = -Math.PI / 2), this.scene.add(m);
+        top.renderOrder = 40;
+        shadow.renderOrder = 4;
+        this.puffs.push({ top, shadow, x: P[0], z: P[1], w, k: P[3] });
+      }
+    }
+    const n = Math.max(0, Math.min(1, this.cloudNight)), col = new THREE.Color("#dfe3ea").lerp(new THREE.Color(C.night), n);
+    const speed = Math.max(C.drift, this.cloudRace * C.race), half = C.span / 2;
+    for (const p of this.puffs) {
+      p.x += speed * p.k * dt;
+      if (p.x > half) p.x -= C.span;
+      p.top.visible = p.shadow.visible = true;
+      p.top.position.set(p.x, C.h, p.z);
+      // The shadow falls a little off to one side, under it.
+      p.shadow.position.set(p.x + C.shadow.dx, 0.07, p.z + C.shadow.dz);
+      p.top.material.color.copy(col);
+      p.top.material.opacity = C.dayK + (C.nightK - C.dayK) * n;
+      p.shadow.material.opacity = C.shadow.k * (1 - n);
+    }
   }
   private dawnT0 = -1;
   private dayT0 = -1;
