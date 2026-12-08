@@ -256,6 +256,8 @@ PLACEMENT of his figure in the camp, not a still; D; WANTED [L, 7 Dec 12:48 PM: 
 - When it ends, Rook [D]: "Where did you learn that?"
 - The lamp hand [D, new]: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
   it?"
+  (A try at the end, put to Ladi on a card 8 Dec 4:30 AM, not picked: "...My gran taught me. Why? Do you
+  like it?" Ladi heard the take as her asking why Rook would like the song, and asked for a Gemini take.)
 - Rook [D]: "My daughter hums that in the mornings."
 - A pause with no bubbles. Outrider's figure gets up and walks round the fire (built).
 - Outrider [D; two bubbles]: "There's one more thing, friend, and I've been trying to think how to ask it.

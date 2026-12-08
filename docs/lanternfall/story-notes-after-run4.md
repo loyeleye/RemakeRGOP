@@ -2979,3 +2979,19 @@ another night, friend..."), Ladi (project chat, copied by the server): "No, Outr
 V73 is unchanged and marked so in the set. Open on that camp now: only Ladi's picks on the five drafts
 (V81 to V84 and T14).
 
+## 8 Dec, 4:30 AM: the lamp hand's "Why, do you like it?" (V67)
+
+Ladi (build thread, 4:29 AM, copied by the server): "\"My gran taught me. Why do you like it?\" said by the
+lamp hand should probably be be voiced in gemini. She doesn't change tone so it sounds like she is asking why
+Rook would like the song. cc: Story thread"
+
+- The cause is partly mine. The line's meaning hangs on a comma, and my note ("Careless, pleased to be
+  asked... fishing for a compliment") never said where the turn was. The Sogni clone reads words only.
+- The set now holds what she has just heard, what she wants, and two notes: one for a try at the words
+  ("Why? Do you like it?", two short questions, which Rook's next line answers) and one for the words as
+  they are, taken from the gameplay thread's draft with its closing negated sentence replaced ("She hopes
+  he will say yes."), since negated sentences have steered Gemini wrongly before.
+- The try is NOT picked. It is on a card to Ladi. The build thread raised the same worry about a player
+  reading the bubble with no voice. No blind test was run for a change of one mark of punctuation.
+- Notes sent to the gameplay thread, which makes the takes. Nothing I sent approves a take.
+
