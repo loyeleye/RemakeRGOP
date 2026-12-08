@@ -18,6 +18,8 @@ export interface DayLine {
   thought?: true;
   /** Wording not yet agreed by Ladi: shown with the draft mark. */
   draft?: true;
+  /** A hold before it is said, past the usual breath (seconds): he is heard taking in what was just said. */
+  hold?: number;
   /** Said once Rook has walked to the nearest ring lamp and set it right (DAY.fix). */
   lamp?: true;
 }
@@ -109,7 +111,8 @@ export const DAY = {
         first: [
           T("rook", "How far is the big town?"),
           T("outrider", "Three nights, friend, and it's a bad road. There isn't a lamp on it. But me and the others are going that way ourselves as soon as we're done here, and I was thinking you might as well walk with us."),
-          T("rook", "Yes. Thank you. What's the work?"),
+          // The story thread's draft dial (8 Dec), for Ladi's ear: he takes in "three nights" before he answers, so the line is sober, not keen.
+          { ...T("rook", "Yes. Thank you. What's the work?"), hold: 0.8 },
           T("outrider", "Salvage, friend, same as ever. There's good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road and we've got nothing lit."),
           T("rook", "Every night I'm here, my girl is on her own."),
           T("outrider", "I know it, friend. But she'll have neighbours, won't she, and neighbours feed a child. I'd bet on it. You'll be telling her all about this before long."),

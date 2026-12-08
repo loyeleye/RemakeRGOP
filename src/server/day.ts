@@ -338,6 +338,7 @@ export class DayRoom {
     let at = this.game.tick + after;
     for (const line of boxGroup(lines)) {
       if (line.lamp) this.toLamp();
+      if (line.hold) at += Math.round((line.hold * 1000) / this.beatMs);
       this.queue.push({ at, line });
       at += this.ticksOf(line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW], line.text, !line.thought);
     }
