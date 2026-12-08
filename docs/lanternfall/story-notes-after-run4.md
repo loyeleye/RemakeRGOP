@@ -3171,8 +3171,8 @@ daylight: my own staging passed off as settled. Marks corrected on `part2-city-h
 eyes on the Fixer; the mouth as the fallback. Still D is on hold in the cutscene thread.
 
 **8 Dec, 1:11 PM: Still D is her whole face [L].** I asked: "Shall I tell the cutscene thread to draw her whole
-face, eyes on the Fixer?" Ladi (story thread, 1:10 PM): "yes and include your details that you have mentioned
-to me so it has that in mind". Sent to the cutscene thread with Ladi's message attached: her whole face,
+face, eyes on the Fixer?" Ladi (story thread, 1:10 PM): "yes and include your risks that you have mentioned
+to me so it has that in mind" (Ladi's edit a few seconds later; first sent with "details"). Sent to the cutscene thread with Ladi's message attached: her whole face,
 still and level, no smile and no sneer; her eyes on the Fixer and not on Rook (in Strip B she looks at Rook,
 in Still D she has turned from him to ask the price); Rook not in the frame; the mouth alone is the fallback
 if a level face cannot be drawn, and that goes back to Ladi.
