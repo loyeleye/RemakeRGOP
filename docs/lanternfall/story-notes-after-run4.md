@@ -2962,3 +2962,13 @@ from; her words carry no dialect, so an accent is Ladi's and the cast's call. No
   the dialogue box by the long-lines rule; the cook's first-night line about the boy no longer plays there.
   The day line "Don't touch the hooks..." is NOT swapped in; the voiced line stays until Ladi picks.
 
+## 8 Dec, 1:34 AM: Ladi rules out the gate one's line with the woman
+
+Ladi (project chat, copied to me by the server): "Should the gate one also bring the woman up there? There's no need. In Solenne's entrance, they specifically say "It's her" so there's no reason to need to drop more hints."
+
+So the gate one keeps the draft "I've barred that gate two nights now with that fire cold. I'd as soon not
+bar it a third." and the candidate with the woman is marked NOT WANTED on the lines page, in the set's
+Part C and in the bible's crew row. The build already has the line without the woman, so nothing changes
+there. Still open with Ladi: whether the "plain and doesn't match" note also covered Outrider's own line on
+the decline, and the picks on the five drafts themselves.
+

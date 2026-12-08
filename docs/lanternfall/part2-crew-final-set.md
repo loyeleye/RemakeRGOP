@@ -427,5 +427,7 @@ What I believe is already built is marked. The build thread's word on its own bu
   bowl, the rib off the cart, the sharpening of hooks, and every action the figures cannot do.
 - NOT WANTED [Ladi, 12:48 PM]: a strip of the two hands at the handshake; the boy slowing at the small lamp on
   the road; a moment of risk for the boy before the yard.
+- NOT WANTED [Ladi, 8 Dec 1:34 AM]: the gate one bringing up the woman after "Not yet." ("...every night we sit
+  here, she's a night nearer..."). Ladi: "Should the gate one also bring the woman up there? There's no need. In Solenne's entrance, they specifically say "It's her" so there's no reason to need to drop more hints."
 - NOT SENT: playing the toss at "Sit down and eat?" for a player who skipped the lantern man. I offered it to
   Ladi and Ladi has not asked for it. Today such a player finds the lantern on Rook's hip the next morning.
