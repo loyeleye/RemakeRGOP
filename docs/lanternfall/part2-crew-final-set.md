@@ -351,7 +351,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   On the timer, in the second half when the fire is high:
   - **V86 The gate one:** "It's lit! I said it never would, and it's lit!"
   - **V87 The gate one:** "I'm warm! A week in that camp and this is the first I've been warm!"
-    [Ladi: "either one, randomly picked".] He has just seen the fire come up after a week of failing. He
+    [Ladi: "Gate one, when the fire's high: either one, randomly picked".] He has just seen the fire come up after a week of failing. He
     wants it remembered what he said, even though he was wrong, and he is glad for his own sake. Note: loud,
     astonished and glad, a big slow-spoken man shouting for once. In V86 "I said it never would" is half a
     laugh at himself. In V87 the weight is on "warm".
