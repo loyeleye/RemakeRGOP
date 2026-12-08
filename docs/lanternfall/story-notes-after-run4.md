@@ -3133,4 +3133,9 @@ ElevenLabs take, to be priced for Ladi first).
   5.45 s). My card had told Ladi the middle needed a new take. That was wrong, and I told Ladi so at once:
   the rewrite Ladi picked is the only one of the three that costs. Asked Ladi whether to keep the rewrite.
   Until Ladi answers, the pick stands and nothing is rendered.
+- 12:14 PM, build thread's word (a relay): the bank-8 row is removed and published; the nine barks V86 to V94
+  are wired as text and published; V85 stays on its old words and take until the final take arrives, then
+  text and take swap together. The rewrite is 73 characters and stays a bubble; the middle version is 108
+  and would go to the dialogue box mid-run (the long-lines rule is 102). Told Ladi, since it bears on the
+  open question of keeping the rewrite.
 
