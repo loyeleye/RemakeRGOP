@@ -28,7 +28,7 @@ export const PART2_SFX = {
    * (the crackles carry it); nobody has heard it in play.
    */
   run2Tone: 0.5,
-  gains: { "lamphand-squeeze": 0.9, "wreck-air": 1, "brazier-fire": 2, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.2, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
+  gains: { "lamphand-squeeze": 0.9, "wreck-air": 1, "brazier-fire": 2, snuff: 0.7, "ember-catch": 0.8, "lamps-come": 0.8, hold: 0.8, mark: 0.8, "dark-close": 0.9, "camp-fire": 0.55, "shade-hush": 0.5, fizz: 0.7, "fizz-2": 0.7, cheer: 0.8, "gate-bar": 0.8, "cart-latch": 0.8, "light-lines": 0.9, "cage-light": 0.9, hands: 0.8 } as Record<string, number>,
   /** Run 2's cheer has voices in it (a small crowd, no words found): Ladi's to allow or drop. Off, the music's last phrase carries the end. */
   cheer: true,
   /** The fire is full within `full` tiles and gone past `gone` (build). */
@@ -54,7 +54,7 @@ export const PART2_SFX = {
   follow: 0.25,
 };
 
-const NAMES = ["lamphand-squeeze", "wreck-air", "shade-hush", "snuff", "ember-catch", "brazier-fire", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
+const NAMES = ["lamphand-squeeze", "wreck-air", "shade-hush", "snuff", "ember-catch", "brazier-fire", "lamps-come", "camp-fire", "gate-bar", "cart-latch", "fizz", "fizz-2", "cheer", "light-lines", "cage-light", "hands", "hold", "mark", "dark-close"] as const;
 type Name = (typeof NAMES)[number];
 
 let buffers: Partial<Record<Name, AudioBuffer>> | null = null;
@@ -259,6 +259,8 @@ function hush(on: boolean) {
 
 const FIZZ_GAP = 2;
 let lastFizz = -99;
+/** The two soft fizzes turn about (Ladi, 8 Dec, by the gameplay thread's report). */
+let fizzB = false;
 /** Each tick of run 2: a crew light fizzing past warm; at full the cheer, the lines of light, the cage taking it, the hands on him. */
 export function run2Sfx(r: Run2 | undefined) {
   const o = audioOut();
@@ -284,8 +286,8 @@ export function run2Sfx(r: Run2 | undefined) {
     if (!was) step = false;
     else if ((was.x !== her.x || was.y !== her.y) && Math.max(Math.abs(was.x - her.x), Math.abs(was.y - her.y)) <= 1) footfall((step = !step), Math.max(-0.6, Math.min(0.6, (her.x - 18) / 30)));
   }
-  // The fizz: quiet, and at most one every FIZZ_GAP s (the gameplay thread's stopgap, 8 Dec, after Ladi: it "sounds like strong static that hurts my ears"; a softer sound is being picked).
-  if (r.fizz && r.fizz.tick !== p.fizz?.tick && o.c.currentTime - lastFizz >= FIZZ_GAP) (lastFizz = o.c.currentTime), s.once("fizz");
+  // The fizz: quiet, and at most one every FIZZ_GAP s (8 Dec, after Ladi: the old one "sounds like strong static that hurts my ears"; the sound is now the gameplay thread's soft "pfft", Ladi's pick).
+  if (r.fizz && r.fizz.tick !== p.fizz?.tick && o.c.currentTime - lastFizz >= FIZZ_GAP) (lastFizz = o.c.currentTime), s.once((fizzB = !fizzB) ? "fizz" : "fizz-2");
   if (e && !pe && PART2_SFX.cheer) s.once("cheer");
   if (e?.lines !== undefined && pe?.lines === undefined) s.once("light-lines");
   if (e?.lit !== undefined && pe?.lit === undefined) s.once("cage-light");
