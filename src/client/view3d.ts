@@ -1476,6 +1476,13 @@ const WAYSIDE_ACTS: Record<string, string[]> = { stir: ["stir", "idle"], sit: ["
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
+/**
+ * The cloud over the camp walks (the build's, for Ladi's eye): how high the sheet hangs (world units; the eye is well above it),
+ * how wide it is and how often its patches repeat across it, how fast it drifts (tiles a second) and how much of the shadows'
+ * racing it takes in the afternoon lapse, and its colour and strength by day and by night.
+ */
+export const CAMP_CLOUD = { h: 5.5, size: 150, repeat: 3, drift: 0.9, race: 0.8, day: "#d6dae2", dayK: 0.2, night: "#0b0d12", nightK: 0.3 };
+
 /** One mixer per character: crossfades between its looping clips; push plays once, then back to idle. */
 class CastAnim {
   private mixer: THREE.AnimationMixer;
@@ -4007,44 +4014,70 @@ export class World {
    * down to dusk over DAY.dusk.sec on the clock, and on down to the camp's own night as the lamps are lit (themes.ts
    * campDusk), a little each frame.
    */
-  /** The cloud's shadows over the camp ground (DAY.lapse.cloud): one flat sheet a hand above the ground, soft dark patches that slide west to east. */
-  private cloudMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
-  private cloudShade(dark: number, speed: number, dt: number) {
-    if (dark <= 0.002) return void (this.cloudMesh && (this.cloudMesh.visible = false));
-    const SIZE = 96, REPEAT = 2;
-    if (!this.cloudMesh) {
+  /**
+   * The cloud over the camp, as two flat sheets of soft patches that slide west to east. "shade": its shadows, a hand above
+   * the ground, dark, only while the afternoon goes by (DAY.lapse.cloud). "over": the cloud itself, drifting between the eye
+   * and the camp on every camp walk (Ladi, 7 Dec: "can you also include overhead clouds for the camp walks?"), pale by day and
+   * dark by night, nearer the eye so it crosses faster than the ground under it; it races with the shadows in the lapse.
+   */
+  private cloudSheets = new Map<string, THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>();
+  private cloudSheet(key: "shade" | "over", o: { opacity: number; speed: number; dt: number; y: number; color: THREE.ColorRepresentation; size: number; repeat: number }) {
+    let m = this.cloudSheets.get(key);
+    if (o.opacity <= 0.002) return void (m && (m.visible = false));
+    if (!m) {
       const cv = document.createElement("canvas");
       cv.width = cv.height = 256;
       const g = cv.getContext("2d")!;
       g.fillStyle = "#000";
       g.fillRect(0, 0, 256, 256);
-      // Soft patches, each drawn nine times over so the sheet repeats with no seam.
-      const blobs: [number, number, number, number][] = [[50, 60, 62, 1], [190, 110, 70, 1], [95, 200, 52, 0.9], [230, 235, 34, 0.8]];
+      // Soft patches, each drawn nine times over so the sheet repeats with no seam. The cloud's own sheet has more, smaller and thinner.
+      const blobs: [number, number, number, number][] =
+        key === "shade"
+          ? [[50, 60, 62, 1], [190, 110, 70, 1], [95, 200, 52, 0.9], [230, 235, 34, 0.8]]
+          : [[30, 40, 46, 0.8], [120, 70, 58, 0.9], [215, 50, 40, 0.6], [70, 150, 50, 0.7], [170, 170, 64, 0.9], [240, 215, 36, 0.6], [110, 235, 42, 0.7], [150, 120, 30, 0.5]];
       for (const [x, y, r, a] of blobs)
         for (const ox of [-256, 0, 256])
           for (const oy of [-256, 0, 256]) {
             const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
             gr.addColorStop(0, `rgba(255,255,255,${a})`);
+            gr.addColorStop(0.55, `rgba(255,255,255,${a * 0.45})`);
             gr.addColorStop(1, "rgba(255,255,255,0)");
             g.fillStyle = gr;
             g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
           }
       const tex = new THREE.CanvasTexture(cv);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(REPEAT, REPEAT);
-      const mat = new THREE.MeshBasicMaterial({ color: 0x05070a, alphaMap: tex, transparent: true, depthWrite: false, opacity: 0, fog: false });
-      this.cloudMesh = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), mat);
-      this.cloudMesh.rotation.x = -Math.PI / 2;
-      this.cloudMesh.position.y = 0.06;
-      this.cloudMesh.renderOrder = 3;
-      this.scene.add(this.cloudMesh);
+      tex.repeat.set(o.repeat, o.repeat);
+      if (key === "over") tex.offset.set(0.37, 0.61);
+      const mat = new THREE.MeshBasicMaterial({ color: o.color, alphaMap: tex, transparent: true, depthWrite: false, opacity: 0, fog: false });
+      m = new THREE.Mesh(new THREE.PlaneGeometry(o.size, o.size), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = o.y;
+      m.renderOrder = key === "over" ? 40 : 3;
+      this.scene.add(m);
+      this.cloudSheets.set(key, m);
     }
-    const m = this.cloudMesh;
     m.visible = true;
-    m.material.opacity = dark;
+    m.material.opacity = o.opacity;
+    m.material.color.set(o.color);
     // Tiles a second into the sheet's own measure; a little across as well, so it is not seen to run on a rail.
-    m.material.alphaMap!.offset.x -= (speed * dt * REPEAT) / SIZE;
-    m.material.alphaMap!.offset.y += (speed * dt * REPEAT * 0.18) / SIZE;
+    m.material.alphaMap!.offset.x -= (o.speed * o.dt * o.repeat) / o.size;
+    m.material.alphaMap!.offset.y += (o.speed * o.dt * o.repeat * 0.18) / o.size;
+  }
+  private cloudShade(dark: number, speed: number, dt: number) {
+    this.cloudRace = dark > 0.002 ? speed : 0;
+    this.cloudSheet("shade", { opacity: dark, speed, dt, y: 0.06, color: 0x05070a, size: 96, repeat: 2 });
+  }
+  /** How fast the shadows are racing (0: not), and how far into the night the camp's light is (0 day, 1 night): for the cloud overhead. */
+  private cloudRace = 0;
+  private cloudNight = 1;
+  private cloudLast = 0;
+  private cloudOver(on: boolean, time: number) {
+    const C = CAMP_CLOUD, dt = Math.min(0.1, Math.max(0, time - this.cloudLast));
+    this.cloudLast = time;
+    if (!on) return this.cloudSheet("over", { opacity: 0, speed: 0, dt, y: C.h, color: C.day, size: C.size, repeat: C.repeat });
+    const n = Math.max(0, Math.min(1, this.cloudNight));
+    this.cloudSheet("over", { opacity: C.dayK + (C.nightK - C.dayK) * n, speed: Math.max(C.drift, this.cloudRace * C.race), dt, y: C.h, color: new THREE.Color(C.day).lerp(new THREE.Color(C.night), n), size: C.size, repeat: C.repeat });
   }
   private dawnT0 = -1;
   private dayT0 = -1;
@@ -4068,6 +4101,7 @@ export class World {
       // From the camp's night through the dusk's grey to the day's, never by way of the low warm sun.
       const u = Math.min(1, (time - this.dawnT0) / DAY.dawn.sec), sm = (t: number) => t * t * (3 - 2 * t), half = 0.7;
       this.cloudShade(0, 0, 0);
+      this.cloudNight = 1 - Math.min(1, u / half);
       if (Math.abs(u - this.dayK) >= 0.004 || u === 1) {
         this.dayK = u;
         this.applyLight(u < half ? mixLook(campDusk(1, night), CAMP_DAY.dusk, sm(u / half)) : mixLook(CAMP_DAY.dusk, CAMP_DAY.day, sm((u - half) / (1 - half))), true);
@@ -4096,6 +4130,7 @@ export class World {
       this.cloudShade(C.dark * Math.min(1, since / 0.5) * (1 - 0.45 * down) * Math.max(0, 1 - over / C.goSec), speed, dt);
     } else this.cloudShade(0, 0, 0);
     const k = at * down + (1 - at) * this.dayDeep;
+    this.cloudNight = Math.max(0, (k - at / 2) / (1 - at / 2));
     if (k === this.dayK || (Math.abs(k - this.dayK) < 0.003 && k < 1)) return;
     this.dayK = k;
     this.applyLight(campDusk(k, night), true);
@@ -4112,6 +4147,9 @@ export class World {
     if (!r && this.run2Fx) (this.run2Fx.dispose(), (this.run2Fx = null));
     if (!r?.scene?.end && this.run2SceneFx) (this.run2SceneFx.dispose(), (this.run2SceneFx = null));
     const c = st.camp ?? (r && { taps: [], shades: (r.shades ?? []).map((q) => ({ ...q, near: false })) });
+    // The cloud overhead: on the camp walks (night 1, the day, night 2), not in run 2.
+    if (!st.camp?.day) this.cloudNight = 1;
+    this.cloudOver(!!st.camp, time);
     if (!c) {
       if (this.campFx) {
         this.campFx.dispose();
