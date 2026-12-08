@@ -2940,3 +2940,12 @@ cook "Think on it, then. He'll keep till you've eaten. There's still some in the
 Put to Ladi as a choice: the gate one's other line, which brings the woman back ("Take all the time you want. It's only that every night we sit here, she's a night nearer. I've told him that as well."); two readers of three
 said it reads as fear used to push, which was Ladi's worry at dusk. Outrider's own line on the decline is
 unchanged (agreed 7 Dec 12:48 PM); asked Ladi whether the note covered it too.
+
+## 8 Dec 2026, 1:19 AM: the cook's notes table, for her new older voice (gameplay thread's ask)
+Gameplay thread: Ladi wants the cook in an older voice (she is 50), is choosing between two older Gemini
+voices, and is deciding whether she has a Vietnamese accent; the pick becomes the Sogni reference for her ten
+lines. It asked for her notes in the Rook format. Written: `cook-notes-check-8dec.md` (also in
+`/mnt/project-files/story/`): ten rows from the manifest, each with what she just heard or saw, what she
+wants, the note, the model and the risk. Flagged for Gemini: V25 only (the one line with a turn in it). V30
+and the draft V81 are not in that manifest and are listed under the table. No ruling exists on where she is
+from; her words carry no dialect, so an accent is Ladi's and the cast's call. Nothing here approves a take.
