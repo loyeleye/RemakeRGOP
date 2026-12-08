@@ -24,6 +24,10 @@ pressing, 3 the feeling shows (one line only, V26).
 he is a worried father among strangers, one night after falling out of his life. He is serious, earnest and
 in a hurry. He is grateful to these people and courteous to them, and his mind is on his daughter the whole
 time. Every note below names what he feels first. With the boy he is gentle and focused.
+**Added 8 Dec, 1:05 AM, from Ladi's note on V54 ("It's like he's trying to evoke sympathy instead of making a firm statement about his resolve"):**
+he states things; he never asks these people to feel for him. Where his daughter comes into a line, the feeling
+is resolve. Before each note, two questions (the gameplay thread's): what has he just heard or seen, and what
+does he want right then.
 (For people, not the prompt: my first notes said "warm", "easy", "glad", "a small smile", "a little
 cheerful", "friendly" and "polite" on line after line, and the takes came out happy. Those words are gone
 from his notes. Courtesy is how he speaks here; it is never the feeling of a line.)
@@ -49,10 +53,10 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **Outrider, at the gate**
 - **V1 Outrider:** "Come in, friend, come on in. It isn't much of a camp, I'll tell you that now, but the fire's real and the cook's better than we deserve. Go and get a bowl from her."
   A host waving a guest in out of the dark. "I'll tell you that now" is a small apology said with a smile.
-- **V2 Rook:** "Thank you. I wouldn't have made it till morning." Strength 2.
+- **V2 Rook:** "Thank you. I wouldn't have made it till morning." Strength 1.
   Scene: he has walked out of the dark into the lamps, and their leader has just welcomed him. Direction:
-  relieved and earnest, a little out of breath. "Thank you" is meant. The second sentence is a sober fact: he
-  knows how near it was.
+  sober and plain. He is saying what he owes them. "Thank you" is meant and brief. The second sentence is a
+  fact, stated level.
 - **V3 Outrider (second tap):** "Go on and eat, friend. We can talk when you've got something in you." Kind and easy.
 
 **The cook, at the pot**
@@ -72,19 +76,16 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - T2 Rook, thought: "He weighed that like a man who means to sell it."
 - **V8 Rook:** "They're made that way at home. I'd like it back." Strength 2.
   Scene: a stranger is weighing his daughter's lantern in his hands, and it is the only thing of hers he has.
-  Direction: worried and earnest. His eyes stay on the lantern. The first sentence is a short answer, got out of
-  the way. "I'd like it back" is the point of the line: serious and pressing, a little hurried, a father asking
-  for his child's lantern from the man who is holding it. The weight is on "back".
-  [Changed 7 Dec 1:13 PM. Ladi, to the gameplay thread, 1:12 PM: "Rook's acting direction in the lantern toss is not correct. He says "I'd like it back" happily." My first note said "politely" and "a polite request that he expects to be met", and it left out that he is worried.]
+  Direction: serious and firm, and courteous. The first sentence is a short answer, got out of the way. "I'd
+  like it back" is the point of the line: he means to have it. The weight is on "back".
+  [8 Dec: third version. First "politely" (came out happy; Ladi, 7 Dec 1:12 PM). Then "worried and earnest", which risks a plea.]
 - **V9 Outrider, from his keg:** "Now, that's his. Give it back to the man." Mild and fair, a leader keeping
   manners in his camp. No edge in it.
 - **V10 The lantern man:** "I'm giving it back. I only wanted a look at how it's put together. Here."
   Reasonable and a little put out at being told. "Here." is said as he throws it.
 - **V11 Rook:** "Please don't throw it." Strength 2.
   Scene: his daughter's lantern has just been thrown through the air at him and he has caught it. Direction:
-  alarmed, quick, right on the catch. An earnest plea from a father whose heart has just jumped. The weight is on
-  "throw".
-  [Changed 7 Dec 1:13 PM for the same reason as V8: my first note said "still polite" and gave him no alarm. Ladi has not judged this one.]
+  startled and firm, right on the catch. A warning, said courteously. The weight is on "throw".
 - **V12 The lantern man:** "It's brass, what harm?" Said without looking up. He is honestly puzzled that anyone
   would mind.
 - **V13 The lantern man (second tap):** "If it ever needs mending, bring it to me. I'd like to see inside it."
@@ -92,8 +93,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 
 **The gate one, by the open gate**
 - **V14 Rook:** "Do those shapes ever come inside the lamps?" Strength 2.
-  Scene: to the man on watch at the gate. Dark figures stand just past the last lamp, and he cannot stop
-  looking at them. Direction: uneasy and watchful. A real question with worry in it, up at the end.
+  Scene: to the man on watch at the gate. Dark figures stand just past the last lamp. Direction: watchful
+  and direct. He is measuring the danger. A real question, up at the end.
 - **V15 The gate one:** "Not so far. If they ever do, I'm not standing here to argue with them. I've told him that."
   Dry. He is looking out for himself, and "I've told him that" is him wanting it on record.
 - **V16 The gate one (second tap):** "I bar this when the last one's in. After that I don't open it, not for you and not for anybody."
@@ -132,8 +133,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 ### 2. The first night, at his place (a still, built: he looks up at the black where the sky should be)
 - **V23 Rook:** "Is there a way back up there?" Strength 2.
   Scene: he has eaten. He is looking up at the black where his home is. It is the first time he asks.
-  Direction: earnest and pressing, with hope and worry both in it. Asked of the whole fire. The weight is on
-  "back up".
+  Direction: earnest and direct. The question he has carried all night, asked plainly of the whole fire. The
+  weight is on "back up".
 - **V24 The lamp hand:** "There's the lift! It's in the big town. Everybody says it goes right up through the..."
   Bursting to be the one who tells him. She is cut off in the middle of the sentence.
 - **V25 The cook, over her:** "It's the order's lift, and they don't sell places on it. Not to us and not to you. Who've you got up there?"
@@ -141,8 +142,9 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   there?" is gentler, and a real question.
 - **V26 Rook:** "My daughter's up there. She's nine, and I have to get home to her." Strength 3, the only one.
   Scene: he has just been told the lift is not for people like him, and then asked who he has up there.
-  Direction: the one line in this stretch where the feeling shows. He says it plainly and a little hurried,
-  almost pleading on "I have to get home to her".
+  Direction: the one line in this stretch where the feeling shows, and the feeling is resolve. "My daughter's up
+  there." is plain. On "She's nine" his voice is only just steady. "I have to get home to her" is firm: it is
+  what he is going to do.
 - **V27 Outrider:** "Nine. That's a good age, friend. Did you get enough to eat?"
   Kind and light. He means it nicely, and he has already moved on to the next thing.
 - T8 Rook, thought: "There is a way up."
@@ -232,8 +234,10 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Easy shop talk. This is his one flat lie [kept by Ladi, 11:29 AM], and it must sound exactly like the truth.
   The voice gives nothing away.
 - **V54 Rook:** "Every night I'm here, my girl is on her own." Strength 2.
-  Scene: he has just heard the crew have been a week at that road. Direction: worried and pressing, a
-  little hurried. He is giving Outrider the plain reason he cannot wait. The weight is on "on her own".
+  Scene: Outrider has just said the crew have been a week at that road with nothing lit. Direction: firm and
+  resolved. He is telling Outrider where he stands: he has no week to give. A fact said to a man's face, level,
+  at his ordinary pitch. The weight is on "every night".
+  [Changed 8 Dec 1:05 AM; not yet agreed by Ladi. Ladi, in the build thread, 1:03 AM: ""Every night I'm here, my girl is on here own" sounds wrong. It's like he's trying to evoke sympathy instead of making a firm statement about his resolve". My note said "worried and pressing, a little hurried" with the weight on "on her own".]
 - **V55 Outrider:** "I know it, friend. But she'll have neighbours, won't she, and neighbours feed a child. I'd bet on it. You'll be telling her all about this before long."
   Kind and sure of himself. "Won't she" is a small real question that he answers himself. "I'd bet on it" is
   cheerful.
@@ -277,9 +281,9 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   on "that".
 - **V67 The lamp hand:** "That old thing? Everybody knows it down here. My gran taught me. Why, do you like it?"
   Careless, pleased to be asked. "Why, do you like it?" is fishing for a compliment.
-- **V68 Rook:** "My daughter hums that in the mornings." Strength 2. [kept by Ladi, 10:41 AM]
-  Direction: tender and plain. He misses her as he says it, and he is seeing her. Said simply, to the
-  lamp hand.
+- **V68 Rook:** "My daughter hums that in the mornings." Strength 2. [kept by Ladi, 7 Dec 10:41 AM]
+  Direction: plain and tender. A fact about his daughter, said to the lamp hand. He is seeing her as he
+  says it.
 - (A pause with no bubbles. Outrider's figure gets up and walks round the fire.)
 - **V69 Outrider:** "There's one more thing, friend, and I've been trying to think how to ask it. There's a big fire down in that yard. We never once got it past warm."
   Hesitant for him; he has been working up to it. "We never once got it past warm" is rueful.
@@ -327,14 +331,14 @@ each one names the feeling first. Sogni reads the words only, so a Sogni line ge
 
 | Line | Words | On screen | Feeling | Model |
 |---|---|---|---|---|
-| V2 | "Thank you. I wouldn't have made it till morning." | map, bubble; just inside the gate, right after Outrider's welcome | relieved and earnest; the second sentence sober | Gemini |
+| V2 | "Thank you. I wouldn't have made it till morning." | map, bubble; just inside the gate, right after Outrider's welcome | sober, plain; a fact stated level | Gemini |
 | V5 | "I'll work for it." | map, bubble | serious, courteous | Sogni |
-| V8 | "They're made that way at home. I'd like it back." | for its first 1.7 s the old strip is fading: the lantern on the man's palm, Rook's hand reaching | worried, earnest; "I'd like it back" serious and pressing | Gemini |
-| V11 | "Please don't throw it." | map, bubble; as the lantern lands in his hand after a 2.3 s throw | alarmed, quick; an earnest plea | Gemini |
-| V14 | "Do those shapes ever come inside the lamps?" | map, bubble; at the gate, the shapes' hush at its loudest | uneasy, watchful | Gemini |
+| V8 | "They're made that way at home. I'd like it back." | for its first 1.7 s the old strip is fading: the lantern on the man's palm, Rook's hand reaching | serious, firm, courteous; he means to have it | Gemini |
+| V11 | "Please don't throw it." | map, bubble; as the lantern lands in his hand after a 2.3 s throw | startled, firm; a warning said courteously | Gemini |
+| V14 | "Do those shapes ever come inside the lamps?" | map, bubble; at the gate, the shapes' hush at its loudest | watchful, direct; measuring the danger | Gemini |
 | V18 | "Every day, and twice when the work's heavy." | map, bubble | plain, honest, a little puzzled | Sogni |
-| V23 | "Is there a way back up there?" | full-screen still: he sits with the bowl, head tipped up at the black, searching, sober | earnest, pressing; hope and worry both | Gemini |
-| V26 | "My daughter's up there. She's nine, and I have to get home to her." | the same still | the one line where the feeling shows; a little hurried, almost pleading | Gemini |
+| V23 | "Is there a way back up there?" | full-screen still: he sits with the bowl, head tipped up at the black, searching, sober | earnest, direct; asked plainly | Gemini |
+| V26 | "My daughter's up there. She's nine, and I have to get home to her." | the same still | the feeling shows, and it is resolve; firm on the last clause | Gemini |
 | V31 | "If she's coming here, I need to know." | map, bubble; by day at the pot, no picture | serious, firm | Gemini |
 | V38 | "There is, every night. Lighting the lamps against it was my work." | map, bubble | plain, serious | Sogni |
 | V40 | "Let me take a look..." | map, bubble; then he walks to a lamp | practical, willing | Sogni |
@@ -343,12 +347,12 @@ each one names the feeling first. Sogni reads the words only, so a Sogni line ge
 | V47 | "That's the shutter catch off a lamp." | map, bubble | plain, sure | Sogni |
 | V50 | "How far is the big town?" | map, bubble | pressing; the question he came to ask | Gemini |
 | V52 | "Yes. Thank you. What's the work?" | map, bubble; right after Outrider's long offer | sober, decided; "What's the work?" pointed and pressing (changed 8 Dec, waits on Ladi) | Gemini |
-| V54 | "Every night I'm here, my girl is on her own." | map, bubble | worried, pressing, a little hurried | Gemini |
+| V54 | "Every night I'm here, my girl is on her own." | map, bubble | firm, resolved; a fact said to his face; weight on "every night" | Gemini |
 | V59 | "If it gets us there a day sooner, show me the first post." | map, bubble | decided, serious, in a hurry | Gemini |
 | V63 | "That's it, hold it right there." | map, bubble; the lamp run | gentle, focused, to a child | Gemini |
 | V64 | "That small one will still be going in the morning." | map, bubble; last post, the boy looking back | gentle, plain, to the boy | Gemini |
 | V66 | "Where did you learn that?" | map, bubble; 1.2 s after the tune stops; his sober face just before | caught by it, sober, intent | Gemini |
-| V68 | "My daughter hums that in the mornings." | map, bubble | tender, plain; he misses her | Gemini |
+| V68 | "My daughter hums that in the mornings." | map, bubble | plain, tender; a fact about her | Gemini |
 | V71 | "At first light, whether the work's done or not." | first 1.7 s under the ask strip fading: Outrider smiling, hand out | serious, firm; his one condition | Gemini |
 | V75 | "Then I'll light it." | map, bubble | serious, decided | Sogni |
 | V77 | "Now where's this iron of yours?" | map, bubble; the brazier roaring, after the cheer | businesslike, a little puzzled that nobody has moved | Sogni |
