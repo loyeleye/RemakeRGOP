@@ -2922,3 +2922,12 @@ steady" (acted as a wobble). V63: "at an ordinary pace" in place of "Quick" (rus
 paragraph the gameplay thread adds to every camp take loses "worried" and "grateful"; part A's state paragraph
 now uses its wording. Words to add to the list kept out of his prompts: sober, worried, relieved, grateful,
 polite, plea, and "quick" on a line of four words or fewer.
+
+## 8 Dec 2026, 1:01 AM: the lamp hand's "Don't touch those..." is unclear [L, in the build thread]
+Ladi: "When the lamp hand says "Don't touch those..." it's not clear she's talking about the poles on the ground since we were just talking about lamps."
+The line is mine. In reworking her voice I dropped the noun that the 6 Dec agreed line had ("Mind the hooks,
+I've only now put an edge on them."). The build thread did its half without changing a word: as she says it
+she turns to the poles at her stump and they glint. On the pages as a try, not picked, no take: "Don't touch the hooks. I've only just put an edge on them, and they've got to be right."
+The other option put to Ladi: the 6 Dec line as it was, which has a take. Rook's thought after it, "Too heavy
+for lamp work.", is unchanged. Lesson: when a line points at a thing, name the thing; the player was just
+talking about something else.

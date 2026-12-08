@@ -121,7 +121,7 @@ before the free taps. Any still that rides it must not show night. Not built her
   things figures can do. The lamp steadying needs the build's word. No hand is shown.)
 - Rook: "You're trimming them too long. That one will last
   till morning now."
-- Again: "Don't touch those. I've only just done them, and they've got to be right."
+- Again: "Don't touch the hooks. I've only just put an edge on them, and they've got to be right." (a try, 8 Dec 1:15 AM, after Ladi's note that "those" read as the lamps; not picked yet; the old words: "Don't touch those. I've only just done them, and they've got to be right.")
 - After that, Rook, thought: "Too heavy for lamp work."
 
 **The gate one.**
