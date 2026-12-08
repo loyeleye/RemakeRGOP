@@ -79,3 +79,43 @@ player clearly sees, against three on the busiest side of the camp, so it is tru
 **Also found.** Outrider's bank-8 line "A week we couldn't get it past warm." now lands at the same moment
 as V85 "We can't get it any warmer than this..." and says the same thing as V69 "We never once got it past
 warm." I recommend dropping the bank-8 line. It has a take, so it is Ladi's to drop.
+
+## 8 Dec, 11:40 AM: Ladi on the timer lines, and a third round
+
+Ladi (story thread, 11:38 AM): "I think 1 is kind of weak too. What do you think?" and "It doesn't match the
+runs vibe".
+
+**What I got wrong.** I wrote the timer lines to seed unease (the shapes, the gate one's grumble) and judged
+them by whether readers grew uneasy. The run is the crew at their happiest: the fire they could not get past
+warm for a week is coming up, and the old voice list calls its barks "Rowdy, overlapping". The unease belongs
+after the fire roars, when they go quiet. My first replacement ("That'll be seen for miles. I'm only
+saying.") was the same worry again and is withdrawn. Lines 1, 2 and 3 of the eight are withdrawn.
+
+**Round 3: ten happy timer candidates, three new cold readers, told the mood.**
+| | Line | Kept in a best five (of 3) | Notes |
+|---|---|---|---|
+| T1 gate one | "I never thought it'd take. I'll say that now." | 0 | off the mood, 3 of 3; a speech |
+| T2 gate one | "Feel that! You can feel that from the gate!" | 3 | top for him, 3 of 3 |
+| T3 gate one | "That's the first time I've been warm since we got here." | 1 | quiet; fits, but soft |
+| T4 cook | "Mind your eyebrows!" | 3 | top for her, 3 of 3; survives repeats |
+| T5 cook | "That's a proper fire now. Keep it coming." | 2 | generic; "it" unclear to two |
+| T6 cook | "There's supper kept warm for after." | 0 | off the mood, 3 of 3 (the old line 3) |
+| T7 lamp hand | "It's never been this high! Look at it, look at it!" | 2 | top for her, 2 of 3 |
+| T8 lamp hand | "I can't look straight at it! Can you look straight at it?" | 1 | her question shape again |
+| T9 lantern man | "It's drawing now. Hear that? That's it drawing." | 2 | top for him, 2 of 3; "drawing" unclear to two |
+| T10 lantern man | "A week of blowing on it, and look. Just look at that." | 1 | a speech, 2 of 3 |
+One reader of three named the cook's "Lad! You're all right there. Stay there." as the line that least fits
+the mood; another called it gentle but fine.
+
+**Put to Ladi now (all my drafts, no takes).**
+On the timer, the crew enjoying the fire (second half, when it is high):
+- The gate one: "Feel that! You can feel that from here!" (trimmed after the test from "from the gate": he is
+  not at the gate when he pulls)
+- The cook: "Mind your eyebrows!"
+- The lamp hand: "It's never been this high! Look at it, look at it!"
+- The lantern man: "It's drawing now. Hear that? That's it drawing."
+Kept from the first eight: the cook's "Lad! You're all right there. Stay there." and the four lines about the
+play (lamp hand twice, lantern man twice).
+Weakest, in my view: the lantern man's "drawing" line, for the word. The cook's "Lad!" line is the quiet one.
+An untested variant that keeps the boy back and shares the joy: "Lad! Are you seeing this? You stay there!"
+

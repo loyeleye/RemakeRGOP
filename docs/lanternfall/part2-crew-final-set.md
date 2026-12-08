@@ -344,16 +344,19 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Note: Frank and hearty, called over the noise of the fire. He is telling Rook a plain fact about his own
   crew and handing the job over. The weight is on "you". Short, because it plays in the middle of the run.
 
-- **More crew lines for the run, DRAFTS put to Ladi 8 Dec 5:52 AM, not picked, no takes** (record:
-  `workflow/run2-barks-test.md`; two rounds of cold readers and a bible check). On the timer, not about him:
-  the gate one, looking at the walls, "There's more of them along that wall than there was last night." / the
-  gate one, "I said we'd want more hands for this. I said so at the start." / the cook, "There's supper kept
-  warm for after." / the cook, toward the wagons, "Lad! You're all right there. Stay there." Only when it
-  happens: the lamp hand, when one of her own goes in (first half), "That was mine! Did anybody see? That one
-  was mine." / the lamp hand, when one of hers dies in the fire (after V85), "Mine went out! It went right in
-  and it went out." / the lantern man, when one of Rook's goes in, "How's he doing that from that far out? I
-  never saw that done." / the lantern man, when Rook takes up a light he was bringing (after V85), "Take it,
-  take it, it's doing nothing with me."
+- **More crew lines for the run, DRAFTS put to Ladi 8 Dec 11:40 AM, not picked, no takes** (record:
+  `workflow/run2-barks-test.md`). Ladi, 11:38 AM, on my first timer lines: "It doesn't match the runs vibe".
+  The run is the crew at their happiest, so the timer lines are the crew enjoying the fire (second half,
+  when it is high): the gate one, "Feel that! You can feel that from here!" / the cook, "Mind your
+  eyebrows!" / the lamp hand, "It's never been this high! Look at it, look at it!" / the lantern man, "It's
+  drawing now. Hear that? That's it drawing." Also on the timer: the cook, toward the wagons, "Lad! You're
+  all right there. Stay there." Only when it happens: the lamp hand, when one of her own goes in (first
+  half), "That was mine! Did anybody see? That one was mine." / the lamp hand, when one of hers dies in the
+  fire (after V85), "Mine went out! It went right in and it went out." / the lantern man, when one of Rook's
+  goes in, "How's he doing that from that far out? I never saw that done." / the lantern man, when Rook
+  takes up a light he was bringing (after V85), "Take it, take it, it's doing nothing with me."
+  WITHDRAWN after Ladi's note: "There's more of them along that wall than there was last night." / "I said
+  we'd want more hands for this. I said so at the start." / "There's supper kept warm for after."
 - My recommendation, not ruled: drop Outrider's bank-8 line "A week we couldn't get it past warm." now that
   V85 lands at the same moment with the same idea.
 
