@@ -1472,12 +1472,15 @@ function makeSteps(): THREE.Group {
 /** What a cast member is doing, for their animation. */
 export type CastMove = "idle" | "walk" | "run" | "pull" | "push" | "snack";
 /** The wayside fires' acts (StoryView.wayside.acts), and the clips that stand in for each until the cast's own are in. */
-const WAYSIDE_ACTS: Record<string, string[]> = { stir: ["stir", "idle"], sit: ["sit", "idle"], sitground: ["sitground", "sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
+const WAYSIDE_ACTS: Record<string, string[]> = { holdbowl: ["holdbowl", "sit", "idle"], sitlap: ["sitlap", "sit", "idle"], stir: ["stir", "idle"], sit: ["sit", "idle"], sitground: ["sitground", "sit", "idle"], standup: ["standup", "idle"], gloveoff: ["gloveoff", "idle"], sunpull: ["sunpull", "pull"], gloveon: ["gloveon", "idle"], sitdown: ["sitdown", "sit", "idle"], stare: ["idle"], reach: ["reach", "pull"], sitreach: ["sitreach", "sit"], face: ["face", "idle"], lead: ["lead"], hide: ["hide", "crouch", "idle"], hold: ["hold", "idle"], hood: ["hood", "idle"] };
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
-/** The bowl in the hands of the crew sat at dinner (the build's stopgap, for Ladi's eye): its size, colours, how far under the hands it sits, and its steam. */
-export const CAMP_BOWL = { on: 1, r: 0.12, color: "#7a5a3c", stew: "#b0803e", drop: -0.06, steam: { sec: 2.4, rise: 0.32, size: 0.16, k: 0.5 } };
+/**
+ * The bowl held by the crew sat at dinner (the cast thread's camp-bowl.glb and "holdbowl" clip, 8 Dec, drafts): its size as a share of the
+ * figure's height, where its middle sits from the bowl hand's wrist (shares of the height: his left, up, forward), and the build's steam.
+ */
+export const CAMP_BOWL = { on: 1, size: 0.09, off: [-0.055, 0.03, 0.01] as const, steam: { sec: 2.4, rise: 0.26, size: 0.1, k: 0.3 } };
 /**
  * The clouds over the camp walks (the build's, for Ladi's eye): how high they hang (world units; the eye is well above them),
  * how fast they drift (tiles a second) and how much of the shadows' racing they take in the afternoon lapse, their colour by
@@ -3798,10 +3801,11 @@ export class World {
   /**
    * The crew's dinners (Ladi, 8 Dec: "The rig with the 3d models sitting with their hands out doing nothing is kind of weird ... For the
    * crew dinners, you can have them holding a steaming bowl"): a steaming bowl in the hands of everyone sat at the fire on the two nights,
-   * until the cast thread's resting and eating clips are in. Not whoever has the lantern in hand, and not the lamp hand while she plays.
+   * with the cast thread's bowl and "holdbowl" pose. Not whoever has the lantern in hand, and not the lamp hand while she plays.
    */
   private campBowls = new Map<number, { g: THREE.Group; steam: THREE.Sprite[] }>();
   private bowlSteamTex: THREE.CanvasTexture | null = null;
+  private bowlAsked = false;
   private stepCampBowls(st: DrawState, time: number) {
     const c = st.camp, B = CAMP_BOWL, want = new Set<number>();
     if (c && !c.day && B.on) {
@@ -3811,18 +3815,21 @@ export class World {
         const rig = this.players.get(a.id);
         if (!rig?.body || !rig.cast?.endsWith("-sit") || !rig.root.visible) continue;
         if (c.night2 && rig.cast === "crew-lamp-sit") continue;
-        const L = rig.body.getObjectByName("hand_L"), R = rig.body.getObjectByName("hand_R");
-        if (!L || !R) continue;
+        const L = rig.body.getObjectByName("hand_L");
+        if (!L || !(rig.body.userData.anim as CastAnim | undefined)?.has("holdbowl")) continue;
+        const figH = 1.8 * (CAST_SCALE[rig.cast] ?? 1);
         want.add(a.id);
         let b = this.campBowls.get(a.id);
         if (!b) {
-          const g = new THREE.Group();
-          const bowl = new THREE.Mesh(new THREE.SphereGeometry(B.r, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: B.color, roughness: 0.9, side: THREE.DoubleSide }));
-          bowl.position.y = B.r * 0.75;
-          const stew = new THREE.Mesh(new THREE.CircleGeometry(B.r * 0.9, 12), new THREE.MeshStandardMaterial({ color: B.stew, roughness: 0.7 }));
-          stew.rotation.x = -Math.PI / 2;
-          stew.position.y = B.r * 0.6;
-          g.add(bowl, stew);
+          const m = models["camp-bowl"];
+          if (!m) {
+            if (!this.bowlAsked) (this.bowlAsked = true), loadFigure("camp-bowl");
+            continue;
+          }
+          const g = new THREE.Group(), bowl = m.clone();
+          // The file's rim is 1 across: scaled to its share of the figure's height.
+          bowl.scale.setScalar(B.size * figH);
+          g.add(bowl);
           if (!this.bowlSteamTex) {
             const cv = document.createElement("canvas");
             cv.width = cv.height = 32;
@@ -3839,13 +3846,16 @@ export class World {
           b = { g, steam };
           this.campBowls.set(a.id, b);
         }
-        const l = L.getWorldPosition(new THREE.Vector3()), r = R.getWorldPosition(new THREE.Vector3());
-        b.g.position.copy(l).lerp(r, 0.5);
-        b.g.position.y += B.drop;
+        // The cast thread's place for it: the bowl hand's wrist plus a little, in the figure's own frame (+x his left, +z forward), kept upright.
+        const f = rig.facing, o = B.off;
+        b.g.position.copy(L.getWorldPosition(new THREE.Vector3()));
+        b.g.position.x += (o[0] * Math.cos(f) + o[2] * Math.sin(f)) * figH;
+        b.g.position.y += o[1] * figH;
+        b.g.position.z += (-o[0] * Math.sin(f) + o[2] * Math.cos(f)) * figH;
         b.g.visible = true;
         b.steam.forEach((sp, i) => {
           const u = (time / B.steam.sec + i / b!.steam.length + a.id * 0.37) % 1;
-          sp.position.set(Math.sin((u + i) * 5) * 0.03, B.r * 0.7 + u * B.steam.rise, 0);
+          sp.position.set(Math.sin((u + i) * 5) * 0.03, 0.04 + u * B.steam.rise, 0);
           sp.scale.setScalar(B.steam.size * (0.5 + u));
           sp.material.opacity = B.steam.k * Math.sin(Math.PI * u);
         });
@@ -5663,7 +5673,11 @@ export class World {
         // Waving the people aboard: her staff up toward them, the pull pose with no wisp on it.
         const wave = !!look?.wave && !moving;
         // The wayside fires: sitting at the fire, and her one pull over the water (the cast's clips where it has them).
-        const act = (st.wayside?.acts ?? st.camp?.acts)?.find((q) => q.id === p.id)?.act, actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
+        let act = (st.wayside?.acts ?? st.camp?.acts)?.find((q) => q.id === p.id)?.act;
+        // The camp's dinners: whoever has a bowl holds it (the cast thread's "holdbowl", with its sip); the lamp hand with her squeezebox on the second night keeps her hands in her lap.
+        if (act === "sit" && this.campBowls.has(p.id)) act = "holdbowl";
+        else if (act === "sit" && st.camp?.night2 && rig.cast === "crew-lamp-sit") act = "sitlap";
+        const actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
         // Run 6, v5: her walk with the boy by the shoulder plays while she moves, where the cast has it.
         if (actClip && (!moving || act === "lead") && p.beam === null) anim.set(actClip as CastMove);
         else anim.set(p.beam !== null || wave ? (p.mode === "push" ? "push" : "pull") : moving ? (p.run ? "run" : "walk") : snack ? "snack" : "idle");
