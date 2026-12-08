@@ -2852,3 +2852,12 @@ The build's read to Ladi: A has the most shape and sense of time; B and C are ha
 red ground and read dull at dawn and late; C at midday is the better grey. No sun-ray frame (needs new work).
 Ladi has not picked. If A wins, the day page's "grey daylight with no sun in it" goes, and the story takes a
 sun over the low grounds.
+
+## 7 Dec 2026, 5:43 PM: C is now a cool silver sun; overhead clouds on the camp walks (build thread, preview 374) [L asks, in the build thread]
+Build thread: Ladi said B and C looked almost the same, so C is now a strong cool silver sun with clear
+slanting shadows (comparison page refreshed). Ladi then asked for parallax clouds and "overhead clouds for the
+camp walks": built in preview 374. A cloud sheet drifts between the view and the camp on the first night, the
+day and the second night, pale by day and dark by night, and it races with its ground shadows in the
+afternoon lapse. Ladi has not picked A, B or C.
+My "the night sky is black with nothing in it" was my own wording; withdrawn. The black over the camp at night
+is the cloud lid, so dark patches of it fit. Told the build there is no clash.
