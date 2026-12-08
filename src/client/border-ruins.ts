@@ -28,7 +28,7 @@ export const RUIN_LOOK = {
   /** The blockage heap: this many blocks, up to the stand-in's height. */
   heap: { blocks: [9, 14] as [number, number], h: [0.9, 1.7] as [number, number] },
   /** The stone: its tint over the coursed texture, the rubble's over its rough one, and how much darker a wall's foot is. */
-  stone: "#8f877b",
+  stone: "#7c7a76",
   rough: "#7d766b",
   foot: 0.62,
 };
@@ -42,13 +42,13 @@ const hash = (x: number, y: number) => {
 /** Coursed rubble stone: rows of blocks of uneven length, dark mortar, each block its own grey-brown, grime and lichen. One tile is one repeat. */
 function stoneTex() {
   return canvasTex(512, (g, r) => {
-    g.fillStyle = "#2c2824";
+    g.fillStyle = "#4a4540";
     g.fillRect(0, 0, 512, 512);
     const rows = 5, rh = 512 / rows;
     for (let i = 0; i < rows; i++) {
       let x = -r() * 60;
       while (x < 512) {
-        const w = 70 + r() * 90, l = 92 + r() * 52, warm = r() * 14;
+        const w = 70 + r() * 90, l = 100 + r() * 30, warm = r() * 8;
         g.fillStyle = `rgb(${l + warm},${l + warm * 0.5 - 4},${l - 10 - warm * 0.4})`;
         const j = 2 + r() * 2;
         g.beginPath();
@@ -246,7 +246,7 @@ export function borderRuins(B: readonly [number, number][], X: readonly [number,
       const seed = along ? 13 + z * 2 + dz : 71 + x * 2 + dx, w0 = along ? x0 : z0;
       // The broken top: smooth noise along the wall's line (so it carries on round a tile's edge), with deep bites, never over the stand-in's height.
       const top = (u: number) => {
-        const t = w0 + u, k = 0.65 * noise1(t * 1.3, seed) + 0.35 * noise1(t * 4.1, seed + 5), bite = noise1(t * 2.2, seed + 9) < 0.22 ? 0.55 : 1;
+        const t = w0 + u, k = 0.85 * noise1(t * 0.7, seed) + 0.15 * noise1(t * 3, seed + 5), bite = noise1(t * 1.1, seed + 9) < 0.18 ? 0.6 : 1;
         return Math.max(0.35, cap * (low + (1 - low) * k) * bite);
       };
       const wins = outer && hash(x * 9.7 + dx, z * 8.3 + dz) < L.window.odds && top(0.5) > L.window.min ? [0.5 + ext] : [];
