@@ -298,6 +298,7 @@ shapes stand at the edge of the yard's light from the start of the run, and the 
 - Rook [D, as built]: "One of what?"
 - Outrider [D]: "The big ones that eat every light they find. We owe one, friend, all of us do. Tonight we get
   our hooks in its back while it's eating."
+- In the run, past the half mark, the first time a crew member's wisp dies in the brazier, Outrider [Ladi's own words, 8 Dec 5:34 AM; no take yet]: "We can't get it any warmer than this. The rest is on you, friend."
 - The shapes at the edge of the light go. The boy is by the wagons, on screen. (BUILT in preview 366, build thread's word, 7 Dec 12:05 PM [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]: eleven shapes
   stand at the foot of the yard's walls from the walk in, small and faint until the brazier has a few banks in
   it; they start to go 7 seconds after the hooks line starts, as the strip clears and Rook's thought shows, and
