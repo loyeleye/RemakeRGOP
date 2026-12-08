@@ -332,26 +332,19 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - T12 Rook, thought: "One fire, then three nights' walking."
 
 ### 8. In the yard run (run 2)
-- **V85 Outrider, called across the yard, once:** "We can't get it any warmer than this. A week we couldn't get it past warm. The rest is on you, friend."
-  [OPEN AGAIN, 12:12 PM. Ladi, after picking the middle: "Actually what do you think? In the middle or drop
-  it?" and "Or rewrite it?". On a card with three options: my rewrite, "A week, and we never got it warmer
-  than this. The rest is on you, friend." (recommended, not picked); the middle version shown above; or the
-  week dropped. No take on any of them until Ladi picks.]
-  [Ladi, 8 Dec 12:12 PM, earlier: "I think in the middle is good". The middle sentence is the old bank-8 line,
-  moved here at Ladi's wish ("*Or append it to the end of the other line*", "it adds some flavor to the other
-  line"); I suggested the middle so the bubble still ends on the handover. Was: "We can't get it any warmer than this. The rest is on you, friend." Needs one new take.
-  Note addition: "A week we couldn't get it past warm." is rueful and quick, a shake of the head, and then he
-  hands it over.]
-  [LADI'S OWN WORDS, 8 Dec 5:34 AM, gameplay thread: "Outrider should say \"We can't get it any warmer than
-  this. The rest is on you, friend.\" or something like that. cc: Story thread what the line should be". My
-  answer 5:35 AM: these words, unchanged. No take yet.]
+- **V85 Outrider, called across the yard, once:** "A week, and we never got it warmer than this. The rest is on you, friend."
+  [Written by me; PICKED BY LADI on a card, 8 Dec 12:13 PM ("Rewrite, one sentence for both"). It joins Ladi's
+  first words for this moment ("We can't get it any warmer than this. The rest is on you, friend.", 5:34 AM)
+  with the old bank-8 line ("A week we couldn't get it past warm."), which Ladi wanted kept for its flavour.
+  Not taken: the week as a middle sentence; the week dropped. Needs one new take.]
   What the player sees: past the half mark a crew member's wisp reaches the great brazier and dies in it with
   a puff; it does not count. The first time that happens, Outrider says this. From then on only Rook's wisps
   feed the fire.
   What he has just seen: the first of his people's wisps go out in the brazier, at the point where they have
   always stalled ("We never once got it past warm.", V69). What he wants: Rook to carry the rest.
-  Note: Frank and hearty, called over the noise of the fire. He is telling Rook a plain fact about his own
-  crew and handing the job over. The weight is on "you". Short, because it plays in the middle of the run.
+  Note: Frank and hearty, called over the noise of the fire. "A week, and we never got it warmer than this."
+  is rueful and quick, a shake of the head at his own crew. Then he hands the job over, and the weight is on
+  "you".
 
 - **V86 to V94, the crew's new lines for the run. Written by me; PICKED BY LADI, 8 Dec 12:08 PM** ("Here are
   the ones that are good"). No takes yet. Record: `workflow/run2-barks-test.md`. The mood [Ladi, 11:38 AM, of
@@ -385,8 +378,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   NOT PICKED (left out of Ladi's list): the lantern man's "It's drawing now. Hear that? That's it drawing."
   WITHDRAWN earlier: the gate one's "Feel that! You can feel that from here!" (Ladi, 12:03 PM: "doesn't sound
   like him"); the three first timer lines (the shapes, "more hands", the supper).
-- MOVED [Ladi, 8 Dec 12:10 to 12:12 PM]: Outrider's bank-8 line "A week we couldn't get it past warm." no longer
-  plays on its own at bank 8. It is now the middle sentence of V85.
+- CUT as a line of its own [Ladi, 8 Dec 12:10 PM]: Outrider's bank-8 line "A week we couldn't get it past warm."
+  The week now lives in V85 [Ladi's pick, 12:13 PM].
 
 ### 9. After the fire (run 2's ending; the great brazier is roaring)
 - **V77 Rook:** "Now where's this iron of yours?" Strength 1.
