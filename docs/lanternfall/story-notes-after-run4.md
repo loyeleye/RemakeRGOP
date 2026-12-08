@@ -3098,3 +3098,10 @@ build thread with Ladi's message attached.
 - 12:10 PM, Ladi's next message: "*Or append it to the end of the other line*". My answer: leave it dropped.
   Appended to V85 it says one thing twice, makes a mid-run bubble of about 22 words, and ends on the weaker
   sentence; V69 already carries the week. The cut stands unless Ladi says to append.
+- 12:11 PM: Ladi, "it adds some flavor to the other line" (sent before my answer above reached them), then,
+  after that answer, "Okay thats fine". My second reply, offering the week at the end or in the middle,
+  crossed with it. Read by the order of the messages (the coordinator checked the same): Ladi accepts
+  leaving it dropped. The cut stands and V85 is unchanged. I corrected my crossed reply and told the build
+  the hold was over. Not ruled out: Ladi may still ask for the week back; the two placements are in that
+  reply.
+
