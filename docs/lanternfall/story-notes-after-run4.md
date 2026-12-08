@@ -3139,3 +3139,12 @@ ElevenLabs take, to be priced for Ladi first).
   and would go to the dialogue box mid-run (the long-lines rule is 102). Told Ladi, since it bears on the
   open question of keeping the rewrite.
 
+## 8 Dec, 12:22 PM: V85 is final and voiced
+
+Ladi (this thread, 12:22 PM): "Keep the rewrite if you haven't done so already". V85 is "A week, and we never
+got it warmer than this. The rest is on you, friend." Gameplay thread's word (a relay): Ladi tapped its price
+card at 12:14 PM ("Yes, cap 200"), two takes cost 130 credits, and the build has the new text and take live
+in preview v402 (`part2-outrider/run2/outrider-a-week-never-warmer`, 4.49 s). Nothing is left open on the
+yard run's lines from me: V85 final and voiced; V86 to V94 picked by Ladi and wired as text, takes with the
+gameplay thread; the bank-8 line cut.
+
