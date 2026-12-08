@@ -32,6 +32,8 @@ type Fight = NonNullable<StoryView["fight"]>;
 export const FIGHT_LOOK = {
   body: "#2b2630",
   leg: "#1d1a22",
+  /** A turn in place of more than this (radians in a tick) steps its legs. */
+  turnStep: 0.05,
   eye: "#f4f1e8",
   /** Yellow-green (Ladi, 29 Nov: "Let's make the monster have a yellow-green eye then"; about RGB 167, 168, 113, from the locked eye picture). */
   iris: "#a7a871",
@@ -462,7 +464,9 @@ export class OffspringFx {
     this.it.position.set(wx(x), up, wz(y));
     this.it.rotation.y = -face;
     // The legs and body move; the eye stays level and still.
-    const moving = up === 0 && Math.hypot(this.to.x - this.from.x, this.to.y - this.from.y) > 0.05;
+    // A turn in place steps too (Ladi, 8 Dec: "make its legs move always when it turns in place like that").
+    const turning = up === 0 && Math.abs(df) > L.turnStep;
+    const moving = (up === 0 && Math.hypot(this.to.x - this.from.x, this.to.y - this.from.y) > 0.05) || turning;
     if (moving) this.walk += dt * 9;
     this.legs.forEach((leg, i) => (leg.rotation.z = moving ? Math.sin(this.walk + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.35 : leg.rotation.z * 0.8));
     // In the air its legs hang spread.
@@ -548,7 +552,7 @@ export class OffspringFx {
     em.metalness = ey ? 0.6 * turned : 0;
     this.glint.material.opacity = ey ? 0.25 + 0.7 * turned * (0.75 + 0.25 * Math.sin(o.time * 20)) : 0;
     this.glint.scale.setScalar(S * (0.5 + 0.9 * turned));
-    if (this.model) this.stepModel(f, o, dt, moving, up, turned);
+    if (this.model) this.stepModel(f, o, dt, moving, up, turned, turning);
     if (this.model && f.after) this.model.root.visible = false;
     // Run 4's hand-off: the shard in the air from her hand to his, a pale mote on a low arc.
     if (f.toss) {
@@ -773,7 +777,7 @@ export class OffspringFx {
   }
 
   /** The model's tick: which clip, the back's stage, the wound, the eye going to a mirror, the ink turning, and what shows in the dark. */
-  private stepModel(f: Fight, o: { time: number }, dt: number, moving: boolean, up: number, turned: number) {
+  private stepModel(f: Fight, o: { time: number }, dt: number, moving: boolean, up: number, turned: number, turning = false) {
     const M = this.model!, L = FIGHT_LOOK.model, it = f.it;
     // The clip: a one-shot (struck, a leap) plays out; else held, feeding, crawling, walking, or still.
     if (it.wound > 0 && this.struck === 0) M.once = { name: "stagger", until: o.time + 0.8 };
@@ -789,7 +793,7 @@ export class OffspringFx {
     // Her save: its recoil as her beam lands, then stunshut for as long as it is dazed.
     const SV = FIGHT_LOOK.save, ss = this.saveSec - SV.hit, dazed = !!f.save && ss >= 0 && this.saveSec < (f.save.until - f.save.tick + 1) * 0.6;
     const saved = dazed && M.acts.has("recoil") ? (ss < SV.recoil ? "recoil" : M.acts.has("stunshut") ? "stunshut" : "stunned") : null;
-    const want = f.dying && M.acts.has("die") ? "die" : f.drain && M.acts.has("feed") ? "feed" : saved ?? M.once?.name ?? (it.held ? "stunned" : it.eating ? "feed" : moving && it.crawl ? "crawl" : moving || up > 0.05 ? "walk" : "idle");
+    const want = f.dying && M.acts.has("die") ? "die" : f.drain && M.acts.has("feed") ? "feed" : saved ?? M.once?.name ?? (it.held ? "stunned" : it.eating && !turning ? "feed" : moving && it.crawl ? "crawl" : moving || up > 0.05 ? "walk" : "idle");
     if (want !== M.now && M.acts.has(want)) {
       const from = M.acts.get(M.now), to = M.acts.get(want)!;
       to.reset().play();
