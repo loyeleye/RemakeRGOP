@@ -110,7 +110,7 @@ No bill on the wall [L: the Fixer relays word of mouth; the order pays for his w
    glow, who fell out of the sky." [D wording]
 2. The Fixer looks at Rook. Solenne looks at Rook.
 3. The Rook still [L]: apprehension; he is testing "can I really trust you guys". Hand to the lantern on his hip.
-4. Solenne, to the Fixer: "How much?" [Bible] Her answer to his test. End on her mouth. End of Part 2.
+4. Solenne, to the Fixer: "How much?" [Bible] Her answer to his test. End on her mouth. End of Part 2. (CORRECTED 8 Dec: Ladi's ruling is "End on her." [L, 1 Dec 3:40 AM]. "Her mouth" was my staging, not Ladi's.)
 
 ## Retired
 "Is there a way back up?" on the road, replaced by "The lift. Do you know it?" [L, 30 Nov 11:00 PM]; the bill on the

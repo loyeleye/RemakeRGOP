@@ -45,7 +45,7 @@ Spark, so its cost goes to Ladi before any render; voice takes need Ladi's go to
   dead for the same reason.
 
 ## Where it sits
-Part 2 ends on her mouth and "How much?" [L], then black. The teaser comes after the end, as Hesta's does
+Part 2 ends on her and "How much?" [L: "End on her."; "her mouth" was my staging, corrected 8 Dec], then black. The teaser comes after the end, as Hesta's does
 after the fall in Part 1. About half a minute.
 
 ## What the player sees, then the lines

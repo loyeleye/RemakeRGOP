@@ -3160,3 +3160,13 @@ cutscene thread and answered to Ladi here.
 copied to me by the server): Ladi picked "Reuse Hub 1 band 3 as A". So Still A is the locked hand band from
 the first hub visit, not new art, which suits the beat: her hand goes out "as on the first night". The
 cutscene thread is drawing Strip B (the two looks), Still C (the Rook still) and Still D (her mouth).
+
+## 8 Dec, 1:10 PM: "her mouth" was mine, not Ladi's
+
+Ladi (this thread, 1:09 PM): "5) Why just her mouth and not her whole face?" The source, 1 Dec 3:40 AM [L]: "End
+on her." I had written "end on her mouth" in my own summary of that ruling the same minute and carried it as
+[L] ever since, onto the beats pages, the teaser page and today's plan. That is the same fault as the grey
+daylight: my own staging passed off as settled. Marks corrected on `part2-city-hub-beats.md`,
+`part2-end-teaser.md` and `part2-after-run4-beats.md`. Recommended to Ladi, not ruled: her whole face, level,
+eyes on the Fixer; the mouth as the fallback. Still D is on hold in the cutscene thread.
+
