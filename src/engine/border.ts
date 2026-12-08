@@ -30,7 +30,7 @@
 // yard's own): add 34 to its y. There is no brazier (the shrine's `noHearth`): the bank is the newest lamp's post.
 
 import { BORDER_MAP, BORDER_POSTS, BORDER_ROUTES } from "./border-board.js";
-import { CREW, F, R } from "./camp.js";
+import { CREW, F, R, type CampLine } from "./camp.js";
 
 
 export const BORDER = {
@@ -117,8 +117,8 @@ export const BORDER = {
     endSec: 1.2,
     /** At the yard the cook walks up to the boy before her line; she says it from where she is after this long (s; the build's). */
     cookSec: 5,
-    /** At the yard (the set's V76 and T12): the cook, to the boy, and then Rook's thought. */
-    lines: { cook: F(CREW.cook, "You stay by the wagons. You don't come down till I come and get you."), thought: F("Rook", "One fire, then three nights' walking.") },
+    /** At the yard (the set's V76 and T12): the cook, to the boy, and then Rook's thought. Her line is the story thread's 8 Dec draft ("Lad." added after Ladi's note that it was not clear who she meant): draft-marked and silent until Ladi rules and it is voiced. */
+    lines: { cook: { who: CREW.cook, text: "Lad. You stay by the wagons. You don't come down till I come and get you." } as CampLine, thought: F("Rook", "One fire, then three nights' walking.") },
     /** The posts lit on the walk when it is not told which he lit (the straight way). */
     route: BORDER_ROUTES.straight,
     /** Where the nightshades stand: this far past the lit posts' edge, round it at least this far apart (tiles; the build's, worked out from the lit branch; the maps thread has no spots for the road). */
