@@ -422,7 +422,7 @@ She holds out her gloved hand to him, palm up, as on the first night.
   man has got to, one with no glow, who fell out of the sky."
 - The Fixer looks at Rook. She looks at Rook. Her hand is still out. [the looks L]
 - The Rook still [L]. His hand goes to the lantern on his hip.
-- Solenne, to the Fixer: "How much?" [L] End on her mouth.
+- Solenne, to the Fixer: "How much?" [L] End on her mouth. (CORRECTED 8 Dec: Ladi's ruling is "End on her." [L, 1 Dec 3:40 AM]. "Her mouth" was my staging, not Ladi's.)
 
 *What this version gives up.* Her on night 2 and night 3 (Ladi's 3 Dec rulings, which Ladi's 4 Dec idea
 replaces); "Keep me out of this." unless the option above is taken; her look at the lantern after run 8 (mine;
@@ -651,7 +651,7 @@ counter, her at the window, Rook by the stove.
 - The Fixer looks at Rook. Solenne looks at Rook. [L]
 - The Rook still [L]: apprehension; he is testing whether he can trust them. His hand goes to the lantern on
   his hip.
-- Solenne, to the Fixer: "How much?" [Bible; L] End on her mouth. End of Part 2.
+- Solenne, to the Fixer: "How much?" [Bible; L] End on her mouth. End of Part 2. (CORRECTED 8 Dec: Ladi's ruling is "End on her." [L, 1 Dec 3:40 AM]. "Her mouth" was my staging, not Ladi's.)
 - What is new is only what comes before it: she told the Fixer once to leave her out, and then spent a night
   waiting in the room without a word. Now she asks the price. It stays unreadable [L]: selling him, or learning who hunts him.
 
@@ -906,7 +906,7 @@ the Rook still is its own full picture.
 4. STILL C, the Rook still [L]: his face, guarded, looking between the two of them; his left hand closed on
    the shuttered lantern at his left hip (Zohra's, bible). Held in silence. He is weighing them. He is not
    pleading and not afraid for show (Ladi, 8 Dec, of his voice: a firm man, no asking for sympathy).
-5. STILL D [L: ends on her mouth]: her mouth, close. "How much?" is said. The mouth is level: no smile, no
+5. STILL D [L: "End on her."; the framing is mine and is OPEN, see the correction below]: her mouth, close. "How much?" is said. The mouth is level: no smile, no
    sneer, because the line "stays unreadable [L]: selling him, or learning who hunts him".
 6. Black, held, no card at once. Then the teaser at the crew's camp [L, 6 Dec].
 
@@ -921,3 +921,14 @@ and her mouth are the part that the map cannot show.
 copied to me by the server):** Ladi picked "Reuse Hub 1 band 3 as A". So Still A is the locked hand band from
 the first hub visit, not new art, which suits the beat: her hand goes out "as on the first night". The
 cutscene thread is drawing Strip B (the two looks), Still C (the Rook still) and Still D (her mouth).
+
+**8 Dec, 1:10 PM: Still D's framing, a correction and a new recommendation.** Ladi (story thread, 1:09 PM): "5) Why
+just her mouth and not her whole face?" I checked the source. Ladi's ruling is "End on her. The Rook still is
+more apprehension and he's testing \"can I really trust you guys\" and Solennes response is the answer. End
+scene." It says "her", not her mouth. The mouth was my staging, and I marked it as Ladi's on several pages;
+those marks are corrected. My reason for the mouth was that her eyes might give away which way she means the
+line. My recommendation now, put to Ladi and not ruled: her whole face, still and level, eyes on the Fixer and
+not on Rook. In Strip B she looks at Rook; in Still D she has turned from him to ask the price, which carries
+both readings. Fallback if the drawn face reads one way: the mouth. The coordinator has asked the cutscene
+thread to hold Still D until this is settled.
+
