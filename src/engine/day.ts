@@ -140,7 +140,7 @@ export const DAY = {
    * The afternoon going by (Ladi, 7 Dec: the change to dusk was "too abrupt", "a tint change with the same people standing in the
    * same location"; and, the same day: "Do time passing without having the people speed up", with something behind them that can,
    * "parallax like clouds"). When he comes to the gate he stands for `sec` seconds: the eye draws back over the camp, the cloud's
-   * shadows race across the ground and slow (there is no sun down here, so no rays: the story and gameplay threads), and the
+   * shadows race across the ground and slow (no rays: the sun is a silver one above the cloud, look C), and the
    * grey light goes down under them. Nobody is sped up. As the dusk starts the crew walk, at their own pace, to where the
    * evening has them (`ends`, from the board's middle). The places and numbers are the build's.
    */

@@ -1457,23 +1457,25 @@ export const LIGHTS: Record<string, Partial<Theme>> = {
 export type Look = Pick<Theme, "sky" | "fog" | "clouds" | "hemi" | "sun" | "exposure"> & { sunAt: [number, number, number] };
 
 /**
- * The crew's camp by day, with the sun low, and at dusk (the build's): the low country's grey daylight; a low sun in
- * the west throwing long shadows east; then the sun gone and a dusk sky that still shows the ground. The night it
- * ends in is the camp's own theme ("warm-camp"). `duskAt`: how far through the whole change the dusk look comes
- * (the sun's going down gets there on the clock; the rest deepens as the lamps are lit).
+ * The crew's camp by day, with the sun low, and at dusk: look C, the silver sun (Ladi, 7 Dec: "Go with C", of the three
+ * the build showed). A sun above the cloud: a strong cool silver light with clear slanting shadows and darker shade, and no
+ * warm colour anywhere, so the fire and the lamps are the only warm things in the camp. A low silver sun in the west throwing
+ * long shadows east; then the sun gone and a cool dusk sky that still shows the ground. The night it ends in is the camp's
+ * own theme ("warm-camp"). `duskAt`: how far through the whole change the dusk look comes (the sun's going down gets there
+ * on the clock; the rest deepens as the lamps are lit).
  */
 export const CAMP_DAY: { day: Look; low: Look; dusk: Look; duskAt: number } = {
   day: {
-    sky: { zenith: "#4a5a80", sky: "#93a2c0", haze: "#d6d0cc", below: "#b9c0d0", stars: 0 },
-    fog: "#aab4c8", clouds: "#dfe4ee", hemi: ["#cfd6e8", "#7a6f60", 1.15], sun: ["#ffe6c4", 1.9], exposure: 1.02, sunAt: [-12, 30, -14],
+    sky: { zenith: "#566078", sky: "#98a4ba", haze: "#d2dae8", below: "#a4acbc", stars: 0 },
+    fog: "#a4aec0", clouds: "#e2e8f2", hemi: ["#c4d0e4", "#5c5a58", 0.6], sun: ["#eaf2ff", 4.2], exposure: 1.04, sunAt: [-14, 30, -12],
   },
   low: {
-    sky: { zenith: "#2a3358", sky: "#6c6488", haze: "#e0a070", below: "#3a3450", stars: 0.1 },
-    fog: "#8a7080", clouds: "#d8a888", hemi: ["#f0c8a8", "#5a4a3a", 0.75], sun: ["#ffa860", 3.2], exposure: 0.95, sunAt: [-40, 15, 8],
+    sky: { zenith: "#2c3448", sky: "#5e6a84", haze: "#98a6c0", below: "#444c5e", stars: 0 },
+    fog: "#667088", clouds: "#a2aec4", hemi: ["#a0aeca", "#444242", 0.45], sun: ["#c8dcff", 3.8], exposure: 1.0, sunAt: [-40, 14, 8],
   },
   dusk: {
-    sky: { zenith: "#1a2040", sky: "#3c3c60", haze: "#7a5a5e", below: "#22263a", stars: 0.3 },
-    fog: "#3c3a4e", clouds: "#6a6478", hemi: ["#a2a0c4", "#4a3a2e", 1.05], sun: ["#ffa860", 0], exposure: 1.12, sunAt: [-40, 15, 8],
+    sky: { zenith: "#1a2040", sky: "#3a4060", haze: "#5c6680", below: "#22263a", stars: 0.3 },
+    fog: "#3a3e50", clouds: "#646a7c", hemi: ["#a2a8c4", "#3e3c3c", 1.05], sun: ["#c8dcff", 0], exposure: 1.12, sunAt: [-40, 14, 8],
   },
   duskAt: 0.6,
 };

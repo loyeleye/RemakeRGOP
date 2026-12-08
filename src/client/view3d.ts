@@ -4176,13 +4176,14 @@ export class World {
     }
     const dt = Math.min(0.1, Math.max(0, time - this.dayLast));
     this.dayLast = time;
-    // The dawn (DAY.dawn): up from the dusk's grey to the day's, flat, with no warm colour and no sun.
+    // The dawn (DAY.dawn): up from the cool dusk to the silver day (look C), with no warm colour.
     if (day.dawn) {
       if (this.dawnT0 < 0) this.dawnT0 = time;
       // From the camp's night through the dusk's grey to the day's, never by way of the low warm sun.
       const u = Math.min(1, (time - this.dawnT0) / DAY.dawn.sec), sm = (t: number) => t * t * (3 - 2 * t), half = 0.7;
       this.cloudShade(0, 0, 0);
-      this.cloudNight = 1 - Math.min(1, u / half);
+      // The clouds stay dark shapes through the dusk half and whiten only as the day comes up.
+      this.cloudNight = u < half ? 1 - 0.25 * (u / half) : 0.75 * (1 - sm((u - half) / (1 - half)));
       if (Math.abs(u - this.dayK) >= 0.004 || u === 1) {
         this.dayK = u;
         this.applyLight(u < half ? mixLook(campDusk(1, night), CAMP_DAY.dusk, sm(u / half)) : mixLook(CAMP_DAY.dusk, CAMP_DAY.day, sm((u - half) / (1 - half))), true);
