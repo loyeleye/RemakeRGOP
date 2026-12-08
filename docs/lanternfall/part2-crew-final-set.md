@@ -280,28 +280,18 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   before is his face close: brows lifted, eyes aside, mouth shut, serious. The line comes 1.2 s after the tune
   stops, in the hush. Direction: caught by it, steady and intent. He has to know. A real question. The weight is
   on "that".
-- **V67 The lamp hand:** "That old thing? Everybody knows it down here. My gran taught me. Why, do you like it?"
-  TO BE RETAKEN ON GEMINI [Ladi, 8 Dec 4:29 AM, build thread]: "should probably be be voiced in gemini. She
-  doesn't change tone so it sounds like she is asking why Rook would like the song."
-  **A try at the words, put to Ladi on a card, not picked:** "That old thing? Everybody knows it down here.
-  My gran taught me. Why? Do you like it?" The comma is the trouble: said flat or read in the bubble with the
-  sound off, "Why, do you like it?" turns into "Why do you like it?". Two short questions cannot be read
-  that way, and Rook's next line answers her "Why?".
+- **V67 The lamp hand:** "That old thing? Everybody knows it down here. My gran taught me. Why? Do you like it?"
+  [Written by me; the ending PICKED BY LADI on a card, 8 Dec 4:40 AM: "Why? Do you like it?". Was: "...Why, do
+  you like it?", which Ladi heard as her asking why Rook would like the song (build thread, 4:29 AM). A Gemini
+  take is wanted by Ladi: "should probably be be voiced in gemini".]
   What she has just heard: she has finished her tune by the fire, and the serious stranger, who has said
   little all day, asks "Where did you learn that?" and means it. What she wants: she is pleased that he
   noticed, and she wants to know what the tune is to him. She is the only one in the camp curious about him.
-  Note for the try ("Why? Do you like it?"): Pleased and curious. She is about 20, the newest in the camp.
-  "That old thing?" is light, a little surprised anyone cares. "Everybody knows it down here." is offhand.
-  "My gran taught me." is plain and a little fond, and the thought closes there with the pitch coming down.
-  A small beat. Then she turns to him. "Why?" is a real question, short, pitch rising: she has noticed that
-  he asked and wants to know what it is to him. "Do you like it?" follows at once, brighter and hopeful,
-  rising, with the weight on "like".
-  Note if the comma stays ("Why, do you like it?"; the gameplay thread's wording, one sentence changed):
-  Careless, and pleased to be asked. "That old thing?" is light, a little surprised anyone cares.
-  "Everybody knows it down here." is offhand. "My gran taught me." is plain and a little fond. Then she turns
-  it back on him, bright and pleased: "Why," is a light exclamation, like "oh", with a small beat after it,
-  and "do you like it?" rises as a real yes-or-no question. She hopes he will say yes.
-  (My old note, "Careless, pleased to be asked... fishing for a compliment", did not say where the turn was.)
+  Note: Pleased and curious. She is about 20, the newest in the camp. "That old thing?" is light, a little
+  surprised anyone cares. "Everybody knows it down here." is offhand. "My gran taught me." is plain and a
+  little fond, and the thought closes there with the pitch coming down. A small beat. Then she turns to him.
+  "Why?" is a real question, short, pitch rising: she has noticed that he asked and wants to know what it is
+  to him. "Do you like it?" follows at once, brighter and hopeful, rising, with the weight on "like".
 - **V68 Rook:** "My daughter hums that in the mornings." Strength 2. [kept by Ladi, 7 Dec 10:41 AM]
   Direction: plain and tender. A fact about his daughter, said to the lamp hand. He is seeing her as he
   says it.

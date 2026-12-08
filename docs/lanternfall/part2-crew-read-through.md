@@ -183,10 +183,7 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - The lamp hand's tune plays. Two stills, built, held over the camp: his face, then his boot.
 - Rook, thought: "That's the tune Lumi hums at home."
 - When it ends, Rook: "Where did you learn that?"
-- The lamp hand: "That old thing? Everybody knows it down here. My gran taught me. Why, do you like
-  it?"
-  (A try at the end, put to Ladi on a card 8 Dec 4:30 AM, not picked: "...My gran taught me. Why? Do you
-  like it?" Ladi heard the take as her asking why Rook would like the song, and asked for a Gemini take.)
+- The lamp hand: "That old thing? Everybody knows it down here. My gran taught me. Why? Do you like it?" (Was: "...Why, do you like it?", heard by Ladi as her asking why Rook would like the song.)
 - Rook: "My daughter hums that in the mornings."
 - A pause with no bubbles. Outrider's figure gets up and walks round the fire (built).
 - Outrider: "There's one more thing, friend, and I've been trying to think how to ask it.
