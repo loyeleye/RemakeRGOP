@@ -23,7 +23,7 @@ type Camp = NonNullable<StoryView["camp"]>;
 export const CAMP_LOOK = {
   lamp: { power: 7, reach: 7.5 },
   fire: { power: 16, reach: 9, flicker: 0.3 },
-  shade: { height: 2.3, every: [4, 6] as const, along: 0.9, offCam: 5, sway: 0.15, /** Leaving, they draw back this many tiles. */ back: 2.5 },
+  shade: { height: 2.3, every: [4, 6] as const, along: 0.9, offCam: 5, sway: 0.15 },
 };
 
 /**
@@ -279,14 +279,13 @@ export class CampFx {
     if (o.day) this.stepPole(o.day, o.time, o.by);
     if (o.c.night2 || this.bar) this.stepBar(o.c.night2, o.time, o.half);
     // A nightshade moves only while the camera is not on it: then it is somewhere a little different along the edge.
-    // Leaving (run 2): they fade and draw back from the light; back at once if the room starts over.
+    // Leaving (run 2): they fade where they stand; back at once if the room starts over.
     const k0 = this.shadeK;
     this.shadeK = o.leave ? Math.max(0, this.shadeK - dt / Math.max(0.05, o.leave)) : 1;
     if (this.shadeK !== k0 || this.shadeK < 1) {
       for (const sh of this.shades) {
         sh.root.visible = this.shadeK > 0;
-        const back = (1 - this.shadeK) * CAMP_LOOK.shade.back, out = Math.hypot(sh.home.x, sh.home.z) || 1;
-        sh.root.position.set(sh.home.x * (1 + back / out), 0, sh.home.z * (1 + back / out));
+        // In place: a nightshade never slides (Ladi, 8 Dec: "Make them fade in place").
         sh.root.traverse((q) => {
           const m = (q as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
           if (!m || Array.isArray(m)) return;
