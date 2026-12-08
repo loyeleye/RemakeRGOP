@@ -965,3 +965,9 @@ about [3,-4], Rook at [-1,-6]; C looks west, D looks east) checks out from the s
 the same as the cutscene thread's: drop D as a full still, keep her portrait in the talk box turned to the
 Fixer. Reasons: a figure's turn on the map is easy to miss; this line on the map is what did not land on 6
 Dec; the portrait is a crop of art that exists; and it keeps "End on her." Not ruled yet.
+
+**8 Dec, 1:59 PM: RULED [Ladi, cutscene thread, copied by the server]: "Yes I agree with the pushback".** The
+pushback was the cutscene thread's: drop D as a full still and keep her talk-box portrait turned to the
+Fixer, so her face is the last thing before black. The ending's pictures are now: the Hub 1 hand band (A,
+reused); Strip B, their two faces close; Still C, Rook, in two halves that join, his eyes on the Fixer and
+then on her; "How much?" in a talk box with her portrait turning to the Fixer; black.
