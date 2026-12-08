@@ -3176,3 +3176,13 @@ to me so it has that in mind" (Ladi's edit a few seconds later; first sent with 
 still and level, no smile and no sneer; her eyes on the Fixer and not on Rook (in Strip B she looks at Rook,
 in Still D she has turned from him to ask the price); Rook not in the frame; the mouth alone is the fallback
 if a level face cannot be drawn, and that goes back to Ladi.
+
+## 8 Dec, 1:42 PM: run 5's heavy-light clue is not clear enough [Ladi]; new drafts put to Ladi
+
+Ladi (build thread, 1:40 PM): "\"It leaned toward my fist not the staff\" isn't a good enough clue that the
+heavy wisps dont work without shard on on run 5". Record: `workflow/heavy-light-clue-test-8dec.md`. Drafts,
+not picked: first covered pull, "It won't come to the staff. It leaned toward the shard."; third failed
+covered pull, "The staff alone won't do it. I need to show the shard." The explicit choice is also on the
+card. The build adds a beating "Show shard" button. Teaching the mechanic outranks his voice here (Ladi's
+order: emotion, then gameplay, then story).
+
