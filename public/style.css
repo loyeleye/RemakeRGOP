@@ -188,6 +188,9 @@ body:not(.touch) #shard { width: 128px; }
 #shard.meter { background-image: linear-gradient(to top, #bfefff66 var(--fill, 100%), transparent var(--fill, 100%)); }
 #shard.meter.on { background-image: linear-gradient(to top, transparent var(--fill, 100%), #0d223066 var(--fill, 100%)); }
 #shard.low { opacity: 0.6; }
+/* A covered pull on a heavy light: the button beats, pale as the shard. */
+#shard.nudge { animation: shard-nudge 0.8s ease-in-out infinite; }
+@keyframes shard-nudge { 0%, 100% { box-shadow: 0 0 0 0 #bfefff00; } 50% { box-shadow: 0 0 0 4px #bfefffcc, 0 0 22px #bfefff; background-color: #bfefff33; } }
 /* Run 4: the run button as plain as the shard's (the gameplay thread: he has to run from its gaze). */
 body:not(.touch) #run.fight { width: 128px; font-size: 15px; font-weight: 700; line-height: 1.15; border: 2px solid #ffd36a; color: #fff3cf; box-shadow: 0 0 12px #ffd36a66; }
 body:not(.touch) #run.fight.walking { border-style: dashed; color: #ffe9b0; box-shadow: 0 0 8px #ffd36a44; }

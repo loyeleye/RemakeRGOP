@@ -2387,6 +2387,10 @@ function renderPad(s: GameSnapshot | null) {
       $("shard").innerHTML = key ? `${label}<small class="key">${key}</small>` : label;
     }
     $("shard").classList.toggle("on", sh.shown);
+    // A covered pull on a heavy light (it stirs and settles): the shard's button beats for a few seconds, so the
+    // way through is on the screen (Ladi, 8 Dec: his thought alone "isn't a good enough clue").
+    if ((room?.story?.wayside?.stir ?? room?.story?.city?.stir) && !sh.shown) shardNudge = performance.now() + 4000;
+    $("shard").classList.toggle("nudge", !sh.shown && performance.now() < shardNudge);
   }
 }
 
@@ -2713,6 +2717,8 @@ window.addEventListener("keydown", (e) => {
 });
 
 $("mode").onclick = () => act({ toggleMode: true });
+/** Until when the shard's button beats after a covered pull on a heavy light (ms). */
+let shardNudge = 0;
 /** Part 2, run 4: show or hide the shard (the button, Space, or H; S still stops). */
 function shardToggle() {
   if (room?.phase !== "playing" || !(room.story?.fight?.shard || room.story?.wayside || room.story?.city)) return;
