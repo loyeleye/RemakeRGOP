@@ -3049,3 +3049,13 @@ have nothing better. In the set as V85 with the two questions and a note; on the
 read-through. Sent to the gameplay thread (ElevenLabs, which it prices for Ladi first) and the build
 thread. No take is approved by anything I sent.
 
+## 8 Dec, 5:52 AM: more crew lines for the yard run, put to Ladi
+
+Ladi's three notes in the build thread (5:26, 5:41 and 5:42 AM) and the build thread's ask are quoted in
+`workflow/run2-barks-test.md`, with both rounds of the test. Eight drafts are put to Ladi; none is picked.
+- Rejected by the bible check as a break: an Outrider line pricing Rook's hands. The bible forbids him
+  pricing a person aloud. No new Outrider line is proposed.
+- Dropped for Ladi's 8 Dec ruling on hints about the woman: the gate one asking someone to watch the gate.
+- Recommended and not ruled: drop Outrider's bank-8 line now that V85 says the same thing at the same moment.
+- Asked of the build: whether the yard has more shapes than the camp, so the gate one's line is true.
+

@@ -344,6 +344,19 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Note: Frank and hearty, called over the noise of the fire. He is telling Rook a plain fact about his own
   crew and handing the job over. The weight is on "you". Short, because it plays in the middle of the run.
 
+- **More crew lines for the run, DRAFTS put to Ladi 8 Dec 5:52 AM, not picked, no takes** (record:
+  `workflow/run2-barks-test.md`; two rounds of cold readers and a bible check). On the timer, not about him:
+  the gate one, looking at the walls, "There's more of them along that wall than there was last night." / the
+  gate one, "I said we'd want more hands for this. I said so at the start." / the cook, "There's supper kept
+  warm for after." / the cook, toward the wagons, "Lad! You're all right there. Stay there." Only when it
+  happens: the lamp hand, when one of her own goes in (first half), "That was mine! Did anybody see? That one
+  was mine." / the lamp hand, when one of hers dies in the fire (after V85), "Mine went out! It went right in
+  and it went out." / the lantern man, when one of Rook's goes in, "How's he doing that from that far out? I
+  never saw that done." / the lantern man, when Rook takes up a light he was bringing (after V85), "Take it,
+  take it, it's doing nothing with me."
+- My recommendation, not ruled: drop Outrider's bank-8 line "A week we couldn't get it past warm." now that
+  V85 lands at the same moment with the same idea.
+
 ### 9. After the fire (run 2's ending; the great brazier is roaring)
 - **V77 Rook:** "Now where's this iron of yours?" Strength 1.
   Scene: the great brazier is roaring. The crew cheered and have gone still, and nobody is moving toward any
