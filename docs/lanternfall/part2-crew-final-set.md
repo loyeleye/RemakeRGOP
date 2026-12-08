@@ -344,19 +344,38 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Note: Frank and hearty, called over the noise of the fire. He is telling Rook a plain fact about his own
   crew and handing the job over. The weight is on "you". Short, because it plays in the middle of the run.
 
-- **More crew lines for the run, DRAFTS put to Ladi 8 Dec 11:40 AM, not picked, no takes** (record:
-  `workflow/run2-barks-test.md`). Ladi, 11:38 AM, on my first timer lines: "It doesn't match the runs vibe".
-  The run is the crew at their happiest, so the timer lines are the crew enjoying the fire (second half,
-  when it is high): the gate one, "It's lit! I said it never would, and it's lit!" (untested; replaces "Feel that! You can feel that from here!", which Ladi said does not sound like him, 8 Dec 12:03 PM) / the cook, "Mind your
-  eyebrows!" / the lamp hand, "It's never been this high! Look at it, look at it!" / the lantern man, "It's
-  drawing now. Hear that? That's it drawing." Also on the timer: the cook, toward the wagons, "Lad! You're
-  all right there. Stay there." Only when it happens: the lamp hand, when one of her own goes in (first
-  half), "That was mine! Did anybody see? That one was mine." / the lamp hand, when one of hers dies in the
-  fire (after V85), "Mine went out! It went right in and it went out." / the lantern man, when one of Rook's
-  goes in, "How's he doing that from that far out? I never saw that done." / the lantern man, when Rook
-  takes up a light he was bringing (after V85), "Take it, take it, it's doing nothing with me."
-  WITHDRAWN after Ladi's note: "There's more of them along that wall than there was last night." / "I said
-  we'd want more hands for this. I said so at the start." / "There's supper kept warm for after."
+- **V86 to V94, the crew's new lines for the run. Written by me; PICKED BY LADI, 8 Dec 12:08 PM** ("Here are
+  the ones that are good"). No takes yet. Record: `workflow/run2-barks-test.md`. The mood [Ladi, 11:38 AM, of
+  a worried line: "It doesn't match the runs vibe"]: the crew are at their happiest, rowdy, shouting over
+  the fire. Every note below is in that mood.
+  On the timer, in the second half when the fire is high:
+  - **V86 The gate one:** "It's lit! I said it never would, and it's lit!"
+  - **V87 The gate one:** "I'm warm! A week in that camp and this is the first I've been warm!"
+    [Ladi: "either one, randomly picked".] He has just seen the fire come up after a week of failing. He
+    wants it remembered what he said, even though he was wrong, and he is glad for his own sake. Note: loud,
+    astonished and glad, a big slow-spoken man shouting for once. In V86 "I said it never would" is half a
+    laugh at himself. In V87 the weight is on "warm".
+  - **V88 The cook, called toward the wagons:** "Lad! Are you seeing this? You stay there!"
+    She has just seen the fire come up and the boy standing where she put him. She wants him to see it and to
+    stay back. Note: glad, called across the yard. "Are you seeing this?" is her sharing it with him. "You
+    stay there!" is firm and fond.
+  - **V89 The cook** [Ladi: "when the fire's high"]: "Mind your eyebrows!"
+    The others are working close to a fire that is now high. Note: a sharp, good-humoured bark, the same
+    voice as "Mind the pot!".
+  - **V90 The lamp hand:** "It's never been this high! Look at it, look at it!"
+    Note: thrilled, shouting, the words tumbling out.
+  Only when it happens:
+  - **V91 The lamp hand, when one of her own lights goes in (first half):** "That was mine! Did anybody see? That one was mine."
+    Note: crowing. She wants the credit and wants it noticed.
+  - **V92 The lamp hand, when one of hers dies in the fire (after V85):** "Mine went out! It went right in and it went out."
+    Note: indignant and surprised, still enjoying herself.
+  - **V93 The lantern man, when one of Rook's goes in:** "How's he doing that from that far out? I never saw that done."
+    Note: impressed, a practical man working out how it is done, loud over the fire, to whoever is nearest.
+  - **V94 The lantern man, when Rook takes up a light he was bringing (after V85):** "Take it, take it, it's doing nothing with me."
+    Note: quick and cheerful. He hands it over without a thought, because it is no use where it is.
+  NOT PICKED (left out of Ladi's list): the lantern man's "It's drawing now. Hear that? That's it drawing."
+  WITHDRAWN earlier: the gate one's "Feel that! You can feel that from here!" (Ladi, 12:03 PM: "doesn't sound
+  like him"); the three first timer lines (the shapes, "more hands", the supper).
 - My recommendation, not ruled: drop Outrider's bank-8 line "A week we couldn't get it past warm." now that
   V85 lands at the same moment with the same idea.
 
