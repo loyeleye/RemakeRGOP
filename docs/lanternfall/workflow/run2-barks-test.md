@@ -73,7 +73,8 @@ About the play, each only when it happens:
 No kickers, no sayings. Exclamation marks: lamp hand 2, cook 2, gate one 1.
 
 **Weakest, in my view.** Line 2 (two readers found it a trait on show) and line 3 (trimmed and untested).
-Line 1 needs the picture to be true: more shapes at the yard walls than at the camp.
+Line 1 needs the picture to be true. Build thread, 5:53 AM: the yard has five shapes along the south wall that a
+player clearly sees, against three on the busiest side of the camp, so it is true if he faces the south wall.
 
 **Also found.** Outrider's bank-8 line "A week we couldn't get it past warm." now lands at the same moment
 as V85 "We can't get it any warmer than this..." and says the same thing as V69 "We never once got it past
