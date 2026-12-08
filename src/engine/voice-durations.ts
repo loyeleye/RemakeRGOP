@@ -546,7 +546,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "The cook|Trust me, you don't wanna know": 1.51,
   "The gate one|Left one's yours, friend!": 1.49,
   "The lantern man|I've got it. I haven't got it.": 1.61,
-  "The cook|Mind the pot!": 0.98,
+  "The cook|Mind the pot!": 0.79,
   "The lamp hand|He doesn't even look at them. Did you see that?": 1.85,
   "The lamp hand|Is it meant to roar like that? Is that good?": 3,
   "Solenne|Keep that covered until you are behind it.": 1.8,
