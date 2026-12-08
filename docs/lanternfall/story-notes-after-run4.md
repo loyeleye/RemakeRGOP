@@ -3090,3 +3090,9 @@ lines are in, one at random. The lantern man's "drawing" line was not in the lis
 lines page and the read-through carry the nine with Ladi's mark; the set has a note for each, written in the
 run's mood. Sent to the build thread (wiring) and the gameplay thread (takes) with Ladi's message attached.
 
+## 8 Dec, 12:10 PM: Outrider's bank-8 line is cut
+
+Ladi (story thread, 12:10 PM): "Yes drop that line", to my question "Drop Outrider's \"A week we couldn't get
+it past warm.\" from the yard run?" The line and its take leave the run; V85 carries the idea. Told the
+build thread with Ladi's message attached.
+
