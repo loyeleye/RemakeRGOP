@@ -667,7 +667,7 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
   ideally"; "shouldn't read as bigger in size, maybe just a different more detailed / intricate design".
   Ordinary lights pull with the shard covered [L: "We don't need to make the shard required to pull"].
   My drafts: people call them "heavy lights"; they sit on the ground and do not bob; light wound on itself, not
-  faceted like the shard, no dark core; a covered pull makes one lean toward his fist and settle. Why they need
+  faceted like the shard, no dark core; a covered pull makes one lean toward his fist and settle. The teaching thoughts in run 5 [written by me; picked by Ladi on a card, 8 Dec 1:44 PM, "Two steps"]: on the first covered pull, "It won't come to the staff. It leaned toward the shard."; on the third failed covered pull, "The staff alone won't do it. I need to show the shard." (Ladi, of the old line: "isn't a good enough clue".) Why they need
   a strong light is shown and never explained. Fen can move them [L, 5 Dec 6:43 PM: "Yes Fen can carry a heavy
   light. Fen has enough light in him to do simple pulls of Heavy Light"]. NOT ruled, do not build on: whether
   they are light that sank from the islands.
