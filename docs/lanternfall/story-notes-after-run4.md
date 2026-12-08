@@ -2844,3 +2844,11 @@ built with its sun and warm low sun; flat grey; a middle look with a cool bright
 Ladi's sun rays if cheap; from the game itself, no paid render without Ladi's yes; to be posted to Ladi in the
 build thread. Whichever wins, I change the day page and the set to match. Standing rule from this: on a
 question of look against lore, Ladi's order is look first.
+
+## 7 Dec 2026, 5:19 PM: the daylight comparison is with Ladi (build thread)
+Nine frames from the game, same camp view: A the sun as built, B flat grey, C a sun above the cloud, each at
+dawn, midday and before dusk. Light settings only, no renders. Frames at `/mnt/project-files/build/camp-light/`.
+The build's read to Ladi: A has the most shape and sense of time; B and C are hard to tell apart on the dark
+red ground and read dull at dawn and late; C at midday is the better grey. No sun-ray frame (needs new work).
+Ladi has not picked. If A wins, the day page's "grey daylight with no sun in it" goes, and the story takes a
+sun over the low grounds.
