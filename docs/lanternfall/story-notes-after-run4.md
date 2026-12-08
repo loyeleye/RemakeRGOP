@@ -3095,4 +3095,6 @@ run's mood. Sent to the build thread (wiring) and the gameplay thread (takes) wi
 Ladi (story thread, 12:10 PM): "Yes drop that line", to my question "Drop Outrider's \"A week we couldn't get
 it past warm.\" from the yard run?" The line and its take leave the run; V85 carries the idea. Told the
 build thread with Ladi's message attached.
-
+- 12:10 PM, Ladi's next message: "*Or append it to the end of the other line*". My answer: leave it dropped.
+  Appended to V85 it says one thing twice, makes a mid-run bubble of about 22 words, and ends on the weaker
+  sentence; V69 already carries the week. The cut stands unless Ladi says to append.
