@@ -332,7 +332,12 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - T12 Rook, thought: "One fire, then three nights' walking."
 
 ### 8. In the yard run (run 2)
-- **V85 Outrider, called across the yard, once:** "We can't get it any warmer than this. The rest is on you, friend."
+- **V85 Outrider, called across the yard, once:** "We can't get it any warmer than this. A week we couldn't get it past warm. The rest is on you, friend."
+  [CHANGED, Ladi, 8 Dec 12:12 PM: "I think in the middle is good". The middle sentence is the old bank-8 line,
+  moved here at Ladi's wish ("*Or append it to the end of the other line*", "it adds some flavor to the other
+  line"); I suggested the middle so the bubble still ends on the handover. Was: "We can't get it any warmer than this. The rest is on you, friend." Needs one new take.
+  Note addition: "A week we couldn't get it past warm." is rueful and quick, a shake of the head, and then he
+  hands it over.]
   [LADI'S OWN WORDS, 8 Dec 5:34 AM, gameplay thread: "Outrider should say \"We can't get it any warmer than
   this. The rest is on you, friend.\" or something like that. cc: Story thread what the line should be". My
   answer 5:35 AM: these words, unchanged. No take yet.]
@@ -376,8 +381,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   NOT PICKED (left out of Ladi's list): the lantern man's "It's drawing now. Hear that? That's it drawing."
   WITHDRAWN earlier: the gate one's "Feel that! You can feel that from here!" (Ladi, 12:03 PM: "doesn't sound
   like him"); the three first timer lines (the shapes, "more hands", the supper).
-- CUT [Ladi, 8 Dec 12:10 PM: "Yes drop that line"]: Outrider's bank-8 line "A week we couldn't get it past
-  warm.", and its take if it is still wired. V85 now says it at the same moment.
+- MOVED [Ladi, 8 Dec 12:10 to 12:12 PM]: Outrider's bank-8 line "A week we couldn't get it past warm." no longer
+  plays on its own at bank 8. It is now the middle sentence of V85.
 
 ### 9. After the fire (run 2's ending; the great brazier is roaring)
 - **V77 Rook:** "Now where's this iron of yours?" Strength 1.
@@ -495,6 +500,6 @@ What I believe is already built is marked. The build thread's word on its own bu
   the road; a moment of risk for the boy before the yard.
 - NOT WANTED [Ladi, 8 Dec 1:34 AM]: the gate one bringing up the woman after "Not yet." ("...every night we sit
   here, she's a night nearer..."). Ladi: "Should the gate one also bring the woman up there? There's no need. In Solenne's entrance, they specifically say "It's her" so there's no reason to need to drop more hints."
-- CUT [Ladi, 8 Dec 12:10 PM]: Outrider's "A week we couldn't get it past warm." in the yard run (V85 says it).
+- CUT as a line of its own [Ladi, 8 Dec 12:10 PM]: Outrider's "A week we couldn't get it past warm." at bank 8. Its words are now inside V85 [Ladi, 12:12 PM].
 - NOT SENT: playing the toss at "Sit down and eat?" for a player who skipped the lantern man. I offered it to
   Ladi and Ladi has not asked for it. Today such a player finds the lantern on Rook's hip the next morning.

@@ -3105,3 +3105,13 @@ build thread with Ladi's message attached.
   the hold was over. Not ruled out: Ladi may still ask for the week back; the two placements are in that
   reply.
 
+## 8 Dec, 12:12 PM: the week goes into the middle of V85
+
+Ladi (story thread, 12:12 PM): "I think in the middle is good". This answers my question of 12:11 PM (the week
+at the end or in the middle) and is later than "Okay thats fine", so it is the ruling. V85 is now
+"We can't get it any warmer than this. A week we couldn't get it past warm. The rest is on you, friend." The line no longer plays on its own at bank 8. The order of the messages, for the record: 12:10 "Yes drop
+that line"; 12:10 "*Or append it to the end of the other line*"; 12:11 "it adds some flavor to the other
+line"; my answer to leave it dropped; 12:11 "Okay thats fine"; my crossed reply offering end or middle; my
+correction saying the cut stands; 12:12 "I think in the middle is good". One new Outrider take is needed, on
+ElevenLabs, which the gameplay thread prices for Ladi first. Told both threads with Ladi's message attached.
+
