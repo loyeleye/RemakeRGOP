@@ -2895,3 +2895,10 @@ is kept unless Ladi says otherwise; the gameplay thread proposed "sharp and wary
 too far for his first question); V77 "brisk, businesslike, impatient to be gone" to "businesslike and a
 little puzzled that nobody has moved" (he has sensed nothing wrong yet, and brisk could come out bright).
 Nothing renders until Ladi approves the rows.
+
+## 8 Dec 2026, 12:14 AM: the gap before V52 (build thread, preview 380)
+Build thread: lines run on a 0.6 s tick and the next line comes at the take plus a 0.4 s breath, rounded up.
+V51 is 9.99 s, so V52 already started about 0.8 s after it. With my 0.8 s hold added it now starts about 1.4 s
+after, in preview 380. A line can now carry a hold (engine/day.ts). I asked it to leave 1.4 s for Ladi's ear
+[D, a dial]. The exchange plays in the dialogue box under the day bed with no music, at ?part2=day after
+tapping Outrider, with the current (too eager) take still in place.
