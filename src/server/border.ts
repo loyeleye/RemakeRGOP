@@ -17,6 +17,7 @@
 // on an open street. Coin lies past two dead ends; walking onto it picks it up, and it is kept after a loss.
 
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
+import { boxMark } from "../engine/boxed.js";
 import { voiced } from "../engine/voiced.js";
 import { Board, Mover, Tile, cheb, pt, type Pt } from "../engine/board.js";
 import { BORDER, borderDown, borderLit, borderOpen, borderPath, borderPost } from "../engine/border.js";
@@ -997,7 +998,7 @@ export class BorderRoom {
     const id = l.who === "Rook" ? ROOK_ID : l.who === BORDER.crew.outrider ? OUTRIDER_ID : l.who === CREW.cook ? COOK_ID : FEN_ID;
     // Rook's thoughts are silent bubbles; a spoken line with a clip is voiced.
     if (l.who === "Rook" && !l.said) return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, ...(l.final ? {} : { draft: true }) });
-    this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
+    this.lines.push({ who: l.who, text: l.text, player: id, ...boxMark(l), ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
   }
 
   private flush() {

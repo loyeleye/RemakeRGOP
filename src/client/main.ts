@@ -928,8 +928,13 @@ function placeBarks(now: number) {
   }
 }
 
+/** During play the box stays up this long after a line for the next of its conversation (ms), so it does not blink between them. */
+const TALK_LINGER = 900;
+let talkLingered = false;
 function talk(l: StoryLine) {
   talkQueue.push(l);
+  // The line it was staying up for has come.
+  if (talkLingered) return nextTalk();
   if (!talkTimer && !typing) nextTalk();
 }
 
@@ -943,6 +948,13 @@ function nextTalk() {
   }
   const el = $("dialog");
   const l = talkQueue.shift();
+  if (!l && !el.hidden && !talkLingered && room?.phase === "playing" && !room.story?.hub) {
+    // A conversation in the box during play (engine/boxed.ts): its next line is on its way from the room, so the box stays up for it.
+    talkLingered = true;
+    talkTimer = window.setTimeout(nextTalk, TALK_LINGER);
+    return;
+  }
+  talkLingered = false;
   if (!l) {
     // The hub: the room waits for the box to empty before the list comes back or a scene goes on.
     if (!el.hidden && room?.story?.hub) link?.send({ t: "on" });

@@ -6,6 +6,7 @@
 // Outrider gives the ask at his shoulder. Then the piece ends (the border run is next, once the order is ruled).
 
 import { voiced } from "../engine/voiced.js";
+import { boxGroup, boxMark } from "../engine/boxed.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, CAMP_LIGHTS, CREW, type CampLine } from "../engine/camp.js";
@@ -195,7 +196,7 @@ export class DayRoom {
         this.askAt = g.tick;
         g.command(out.id, { action: { kind: "idle" } });
         let at = g.tick;
-        for (const line of DAY.ask) this.askQ.push({ at, line }), (at += this.ticksOf(line.who, line.text, !!line.said || line.who !== "Rook"));
+        for (const line of boxGroup(DAY.ask)) this.askQ.push({ at, line }), (at += this.ticksOf(line.who, line.text, !!line.said || line.who !== "Rook"));
         this.askRead = at;
       }
       else if (out.action.kind !== "walk" || since % 3 === 0) this.walk(out.id, this.besideOpen(rook, out.pos));
@@ -322,7 +323,7 @@ export class DayRoom {
       if (this.queue[0]!.line.lamp && this.fix && this.fix.at < 0) break;
       const { line } = this.queue.shift()!;
       const who = line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW];
-      this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, ...(line.draft ? { draft: true as const } : {}), ...(line.thought ? { thought: true as const } : voiced(who, line.text) ? {} : { quiet: true as const }) });
+      this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, ...(line.draft ? { draft: true as const } : {}), ...(line.thought ? { thought: true as const } : { ...boxMark(line), ...(voiced(who, line.text) ? {} : { quiet: true as const }) }) });
     }
   }
 
@@ -335,7 +336,7 @@ export class DayRoom {
   /** Lines one after another, the first `after` ticks from now. A line that waits on the lamp (DAY.fix) sends him to it first. */
   private enqueue(lines: DayLine[], after: number) {
     let at = this.game.tick + after;
-    for (const line of lines) {
+    for (const line of boxGroup(lines)) {
       if (line.lamp) this.toLamp();
       this.queue.push({ at, line });
       at += this.ticksOf(line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW], line.text, !line.thought);
@@ -375,9 +376,9 @@ export class DayRoom {
   }
 
   private say(l: CampLine) {
-    if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.said ? (voiced("Rook", l.text) ? {} : { quiet: true }) : { thought: true }), ...(l.final ? {} : { draft: true }) });
+    if (l.who === "Rook") return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(l.said ? { ...boxMark(l), ...(voiced("Rook", l.text) ? {} : { quiet: true }) } : { thought: true }), ...(l.final ? {} : { draft: true }) });
     const id = ID[CAMP.people.find((p) => p.name === l.who)?.key ?? ""] ?? -1;
-    this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
+    this.lines.push({ who: l.who, text: l.text, player: id, ...boxMark(l), ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
   }
 
   // ------------------------------------------------------------------ board

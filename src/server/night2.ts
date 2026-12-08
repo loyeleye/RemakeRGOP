@@ -5,6 +5,7 @@
 // ends the piece (the border road is next). Nothing is voiced that was not already.
 
 import { voiced } from "../engine/voiced.js";
+import { boxGroup, boxMark } from "../engine/boxed.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, seatTop, sitActs, type CampLine } from "../engine/camp.js";
@@ -301,7 +302,7 @@ export class Night2Room {
   /** Lines one after another, the first after `wait` ticks. */
   private sayAll(ls: CampLine[], wait = 0) {
     let at = this.game.tick + wait;
-    for (const l of ls) {
+    for (const l of boxGroup(ls)) {
       this.later.push({ at, f: () => this.say(l) });
       at += this.ticksFor(l);
     }
@@ -318,7 +319,7 @@ export class Night2Room {
   private say(l: CampLine) {
     if (l.who === "Rook" && !l.said) return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, thought: true, ...(l.final ? {} : { draft: true }) });
     const id = l.who === "Rook" ? ROOK_ID : (ID[CAMP.people.find((p) => p.name === l.who)?.key ?? ""] ?? -1);
-    this.lines.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
+    this.lines.push({ who: l.who, text: l.text, player: id, ...boxMark(l), ...(voiced(l.who, l.text) ? {} : { quiet: true }), ...(l.final ? {} : { draft: true }) });
   }
 
   // ------------------------------------------------------------------ board

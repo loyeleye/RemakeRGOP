@@ -11,6 +11,7 @@
 // and the walk ends when he sits at his place apart (CAMP.end), in place of Outrider at the gate.
 
 import { voiced } from "../engine/voiced.js";
+import { boxGroup, boxMark } from "../engine/boxed.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { Mover, pt, type Pt } from "../engine/board.js";
 import { CAMP, CREW, seatTop, sitActs, type CampLine } from "../engine/camp.js";
@@ -162,7 +163,7 @@ export class CampRoom {
       this.welcomeUntil = CAMP.outriderSays + this.gap(CAMP.welcome.slice(0, -1)) + 1;
     }
     let at = CAMP.outriderSays;
-    for (const l of CAMP.welcome) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
+    for (const l of boxGroup(CAMP.welcome)) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
     this.endClock();
     this.stop = this.clock.every(this.beatMs, () => this.onTick());
     this.broadcast();
@@ -475,7 +476,7 @@ export class CampRoom {
     // The lantern in his hand: after the lantern man's line the picture is held, and Rook's thought follows it.
     const S = CAMP.still;
     if (S.on && t.key === S.tap && n === 0 && says.first.length > 1) {
-      const [line, ...rest] = says.first, up = this.game.tick + this.ticksFor(line!), down = up + Math.ceil((S.hold * 1000) / this.beatMs);
+      const [line, ...rest] = boxGroup(says.first), up = this.game.tick + this.ticksFor(line!), down = up + Math.ceil((S.hold * 1000) / this.beatMs);
       this.later = [{ at: this.game.tick, f: () => this.say(line!) }, { at: up, f: () => (this.still = { slot: S.slot, tick: up, hold: S.hold }) }];
       let at = down;
       for (const l of rest) this.later.push({ at, f: () => this.say(l) }), (at += this.ticksFor(l));
@@ -514,6 +515,7 @@ export class CampRoom {
     // Each of Rook's thoughts plays once in the night (Ladi, 2 Dec): one he has had is left out, with no wait for it.
     ls = ls.filter((l) => l.who !== "Rook" || l.said || !this.thought.has(l.text));
     this.later = [];
+    boxGroup(ls);
     let at = this.game.tick;
     const T = CAMP.toss, ticks = (sec: number) => Math.max(1, Math.round((sec * 1000) / this.beatMs));
     for (const l of ls) {
@@ -536,7 +538,7 @@ export class CampRoom {
   private say(l: CampLine) {
     const draft = l.final ? {} : { draft: true };
     // Rook aloud: a bubble over him as the crew's are, heard where it has a take ("..." never has).
-    if (l.who === "Rook" && l.said) return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...(voiced("Rook", l.text) ? {} : { quiet: true }), ...draft });
+    if (l.who === "Rook" && l.said) return void this.lines.push({ who: "Rook", text: l.text, player: ROOK_ID, ...boxMark(l), ...(voiced("Rook", l.text) ? {} : { quiet: true }), ...draft });
     if (l.who === "Rook") {
       if (this.thought.has(l.text)) return;
       this.thought.add(l.text);
@@ -551,7 +553,7 @@ export class CampRoom {
       id = near.find((n) => voiced(this.game.players.find((p) => p.id === n)?.name ?? "", l.text)) ?? near[0]!;
     }
     const who = this.game.players.find((p) => p.id === id)?.name ?? l.who;
-    this.lines.push({ who, text: l.text, player: id, ...(voiced(who, l.text) ? {} : { quiet: true }), ...draft });
+    this.lines.push({ who, text: l.text, player: id, ...boxMark(l), ...(voiced(who, l.text) ? {} : { quiet: true }), ...draft });
   }
 
   // ------------------------------------------------------------------ board

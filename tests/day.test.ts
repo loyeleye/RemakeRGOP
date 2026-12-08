@@ -153,7 +153,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     // The whole dusk in well under a minute.
     expect(secs(room.state.game.tick - d0)).toBeLessThan(40);
     // The ask: Outrider's two bubbles and Rook's answer aloud, once, no draft mark, said next to him and after the light has dropped.
-    const said = lines.filter((l) => !l.talk);
+    const said = lines.filter((l) => l.who);
     expect(said.map((l) => [l.who, l.text, l.draft, l.thought])).toEqual(DAY.ask.map((l) => [l.who, l.text, undefined, undefined]));
     expect(secs(room.state.askAt - d0)).toBeGreaterThanOrEqual(DAY.askAfter);
     const o = at(ids.outrider!), r = at(1);
