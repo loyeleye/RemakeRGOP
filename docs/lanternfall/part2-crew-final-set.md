@@ -295,7 +295,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   "first light".
 - **V72 Outrider:** "First light. Here's my hand on it, friend." Hearty and glad, his hand out.
 - The player's choice, two buttons: "Shake on it" (Ladi's words) and "Not yet."
-- **V73 Outrider, on "Not yet.":** "Then we're all here another night, friend. There's no harm in it. My hand's still good when you want it."
+- **V73 Outrider, on "Not yet.":** "Then we're all here another night, friend. There's no harm in it. My hand's still good when you want it." [Ladi, 8 Dec 1:35 AM: "No, Outrider's response is good."]
   Easy and patient. He takes no offence, and "My hand's still good" is friendly.
 - **V74 Outrider, when tapped again after a decline (Ladi's words):** "We move out first light. Not a second later, friend."
   A promise, firm and cheerful. Ladi called this "the original ask", so a take may exist.

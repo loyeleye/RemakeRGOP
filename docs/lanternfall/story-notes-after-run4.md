@@ -2972,3 +2972,10 @@ Part C and in the bible's crew row. The build already has the line without the w
 there. Still open with Ladi: whether the "plain and doesn't match" note also covered Outrider's own line on
 the decline, and the picks on the five drafts themselves.
 
+## 8 Dec, 1:35 AM: Outrider's line on "Not yet." stays
+
+Asked whether the "plain and doesn't match" note also covered Outrider's own line ("Then we're all here
+another night, friend..."), Ladi (project chat, copied by the server): "No, Outrider's response is good."
+V73 is unchanged and marked so in the set. Open on that camp now: only Ladi's picks on the five drafts
+(V81 to V84 and T14).
+
