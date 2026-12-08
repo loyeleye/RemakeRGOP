@@ -145,7 +145,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Kind and light. He means it nicely, and he has already moved on to the next thing.
 - T8 Rook, thought: "There is a way up."
 
-### 3. The day (grey daylight with no sun in it)
+### 3. The day (cold silver daylight from a sun behind the cloud; no warm colour; Ladi, 7 Dec 11:52 PM: "Go with C")
 **As Rook comes to the pot, the crew are already talking.** This plays before the free taps [Ladi, 12:48 PM].
 - **V28 The gate one, to the cook (Ladi's words):** "We need to get a move on before she hunts us down. You remember what she did to the other group that disobeyed her..."
   Uneasy and pressing, said to the cook and not meant for Rook's ears.

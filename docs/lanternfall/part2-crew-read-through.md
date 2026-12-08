@@ -89,7 +89,7 @@ built. He cannot be seen to draw breath, so that is cut.)
 - Rook, thought: "There is a way up."
 
 ## 3. THE DAY
-**The player sees:** grey daylight with no sun in it. The lamp hand stands at her stump with two hooked poles on
+**The player sees:** cold silver daylight from a sun behind the cloud, with clear slanting shadows and no warm colour; the fire and the lamps are the only warm things in the camp (Ladi, 7 Dec 11:52 PM, in the build thread: "Go with C"; this replaces my "grey daylight with no sun in it", which Ladi never ruled). The lamp hand stands at her stump with two hooked poles on
 the ground in front of her. The boy sits against the west cart and does not move. (Figures, built. The rib
 dragged off the cart and the sharpening of hooks were mine and are not shown; cut.)
 
