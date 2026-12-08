@@ -1476,6 +1476,8 @@ const WAYSIDE_ACTS: Record<string, string[]> = { stir: ["stir", "idle"], sit: ["
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
+/** The bowl in the hands of the crew sat at dinner (the build's stopgap, for Ladi's eye): its size, colours, how far under the hands it sits, and its steam. */
+export const CAMP_BOWL = { on: 1, r: 0.12, color: "#7a5a3c", stew: "#b0803e", drop: -0.06, steam: { sec: 2.4, rise: 0.32, size: 0.16, k: 0.5 } };
 /**
  * The clouds over the camp walks (the build's, for Ladi's eye): how high they hang (world units; the eye is well above them),
  * how fast they drift (tiles a second) and how much of the shadows' racing they take in the afternoon lapse, their colour by
@@ -3793,6 +3795,64 @@ export class World {
   private campLantern: THREE.Object3D | null = null;
   private campLanternFrom = new THREE.Vector3();
   private campLanternUnit = 1;
+  /**
+   * The crew's dinners (Ladi, 8 Dec: "The rig with the 3d models sitting with their hands out doing nothing is kind of weird ... For the
+   * crew dinners, you can have them holding a steaming bowl"): a steaming bowl in the hands of everyone sat at the fire on the two nights,
+   * until the cast thread's resting and eating clips are in. Not whoever has the lantern in hand, and not the lamp hand while she plays.
+   */
+  private campBowls = new Map<number, { g: THREE.Group; steam: THREE.Sprite[] }>();
+  private bowlSteamTex: THREE.CanvasTexture | null = null;
+  private stepCampBowls(st: DrawState, time: number) {
+    const c = st.camp, B = CAMP_BOWL, want = new Set<number>();
+    if (c && !c.day && B.on) {
+      for (const a of c.acts ?? []) {
+        if (a.act !== "sit" || a.top === undefined) continue;
+        if (a.id === c.lantern?.by || a.id === c.lantern?.to) continue;
+        const rig = this.players.get(a.id);
+        if (!rig?.body || !rig.cast?.endsWith("-sit") || !rig.root.visible) continue;
+        if (c.night2 && rig.cast === "crew-lamp-sit") continue;
+        const L = rig.body.getObjectByName("hand_L"), R = rig.body.getObjectByName("hand_R");
+        if (!L || !R) continue;
+        want.add(a.id);
+        let b = this.campBowls.get(a.id);
+        if (!b) {
+          const g = new THREE.Group();
+          const bowl = new THREE.Mesh(new THREE.SphereGeometry(B.r, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: B.color, roughness: 0.9, side: THREE.DoubleSide }));
+          bowl.position.y = B.r * 0.75;
+          const stew = new THREE.Mesh(new THREE.CircleGeometry(B.r * 0.9, 12), new THREE.MeshStandardMaterial({ color: B.stew, roughness: 0.7 }));
+          stew.rotation.x = -Math.PI / 2;
+          stew.position.y = B.r * 0.6;
+          g.add(bowl, stew);
+          if (!this.bowlSteamTex) {
+            const cv = document.createElement("canvas");
+            cv.width = cv.height = 32;
+            const q = cv.getContext("2d")!, gr = q.createRadialGradient(16, 16, 0, 16, 16, 16);
+            gr.addColorStop(0, "rgba(255,255,255,0.9)");
+            gr.addColorStop(1, "rgba(255,255,255,0)");
+            q.fillStyle = gr;
+            q.fillRect(0, 0, 32, 32);
+            this.bowlSteamTex = new THREE.CanvasTexture(cv);
+          }
+          const steam = [0, 1, 2].map(() => new THREE.Sprite(new THREE.SpriteMaterial({ map: this.bowlSteamTex, transparent: true, depthWrite: false, opacity: 0 })));
+          steam.forEach((sp) => g.add(sp));
+          this.scene.add(g);
+          b = { g, steam };
+          this.campBowls.set(a.id, b);
+        }
+        const l = L.getWorldPosition(new THREE.Vector3()), r = R.getWorldPosition(new THREE.Vector3());
+        b.g.position.copy(l).lerp(r, 0.5);
+        b.g.position.y += B.drop;
+        b.g.visible = true;
+        b.steam.forEach((sp, i) => {
+          const u = (time / B.steam.sec + i / b!.steam.length + a.id * 0.37) % 1;
+          sp.position.set(Math.sin((u + i) * 5) * 0.03, B.r * 0.7 + u * B.steam.rise, 0);
+          sp.scale.setScalar(B.steam.size * (0.5 + u));
+          sp.material.opacity = B.steam.k * Math.sin(Math.PI * u);
+        });
+      }
+    }
+    for (const [id, b] of this.campBowls) if (!want.has(id)) (this.scene.remove(b.g), this.campBowls.delete(id));
+  }
   private campToss: { t0: number; threw: CastAnim | null; caught: CastAnim | null } = { t0: -1, threw: null, caught: null };
   private campGlint: THREE.Sprite | null = null;
   private stepCampLantern(st: DrawState) {
@@ -5473,6 +5533,7 @@ export class World {
     this.stepFight(st, time);
     this.stepCamp(st, time);
     this.stepCampLantern(st);
+    this.stepCampBowls(st, time);
     this.stepTrial(st);
     this.stepDaywalk(st, time);
     this.stepHub(st, time);

@@ -176,17 +176,17 @@ describe("Part 2, the second night at the camp", () => {
       n.tick(12);
       expect(n.at(1)).toEqual({ x: 3, y: 3 });
       expect(n.lines.map((l) => [l.text, l.thought])).toEqual([["Past those lamps I would not last the night.", true]]);
-      // The cook: her second-tap line of the first night. The boy: the cook speaks for him.
+      // The cook: her line about his "Not yet." (a draft). The boy: he says nothing, and Rook has a thought.
       n.lines.length = 0;
       const cook = n.at(n.ids.cook!);
       n.tap(cook.x, cook.y);
       n.tick(40);
-      expect(n.lines.map((l) => [l.who, l.text])).toEqual([["The cook", CAMP.says.cook!.again![0]!.text]]);
+      expect(n.lines.map((l) => [l.who, l.text, l.draft])).toEqual([["The cook", NIGHT2.ask.afterNo.cook!.text, true]]);
       n.lines.length = 0;
       const boy = n.at(n.ids.boy!);
       n.tap(boy.x, boy.y);
       n.tick(40);
-      expect(n.lines.map((l) => [l.who, l.text])).toEqual([["The cook", CAMP.says.boy!.again![0]!.text]]);
+      expect(n.lines.map((l) => [l.who, l.text, l.thought, l.draft])).toEqual([["Rook", NIGHT2.ask.afterNo.boy!.text, true, true]]);
       // Outrider: his line (Ladi's words) and the two buttons again.
       n.lines.length = 0;
       const o = n.at(n.ids.outrider!);

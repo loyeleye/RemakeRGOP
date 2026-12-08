@@ -247,12 +247,13 @@ export class Night2Room {
     this.broadcast();
   }
 
-  /** After a "Not yet.", somebody tapped: Outrider asks again; the others have their second-tap lines of the first night (the lamp hand has none; for the boy the cook speaks). */
+  /** After a "Not yet.", somebody tapped: Outrider asks again; each of the others has a line about his "Not yet." (NIGHT2.ask.afterNo); the boy turns to him and Rook has a thought. */
   private tapped(key: string) {
     if (key === "outrider") return this.ask([NIGHT2.ask.again]);
     if (key === "boy") this.boyAt = this.game.tick;
     this.later = [];
-    this.sayAll(CAMP.says[key]?.again ?? []);
+    const l = NIGHT2.ask.afterNo[key];
+    this.sayAll(l ? [l] : (CAMP.says[key]?.again ?? []));
   }
 
   // ------------------------------------------------------------------ taps

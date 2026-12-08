@@ -76,6 +76,18 @@ export const NIGHT2 = {
     /** On "Not yet.": his line, and Rook is back in the walkable camp (everyone has their second-tap lines of the first night, and the gateway its thought). A tap on him then: `again` (Ladi's words) and the buttons again. No limit, and nothing punishes it. */
     declined: F(CREW.outrider, "Then we're all here another night, friend. There's no harm in it. My hand's still good when you want it."),
     again: F(CREW.outrider, "We move out first light. Not a second later, friend."),
+    /**
+     * After "Not yet.", a tap on one of the others: one line each that knows he has just said no (Ladi, 8 Dec: "The dialogue from the crew if
+     * you say 'Not yet' is plain and doesn't match"). The story thread's DRAFTS of 8 Dec (its set file part A: V81 to V84 and T14), not yet seen
+     * by Ladi and with no takes: silent bubbles with the draft mark. The boy says nothing: he turns to Rook, and Rook's thought shows.
+     */
+    afterNo: {
+      cook: { who: CREW.cook, text: "Think on it, then. He'll keep till you've eaten. There's still some in the pot." },
+      lamp: { who: CREW.lamp, text: "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month." },
+      gate: { who: CREW.gate, text: "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third." },
+      lantern: { who: CREW.lantern, text: "It's a fire and you light fires. I don't see what there is to think over." },
+      boy: { who: "Rook", text: "He heard all of it. He hasn't moved." },
+    } as Record<string, CampLine>,
     /** On "Shake on it": Rook, and then the bar comes off. */
     yes: R("Then I'll light it."),
   },
