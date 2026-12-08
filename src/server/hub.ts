@@ -251,6 +251,10 @@ export class HubRoom {
         face(ROOK_ID, SOLENNE_ID),
         outside([last]),
         this.now(() => void (this.gone.includes(last) || this.gone.push(last))),
+        // She crosses to her place east of Rook, and stands turned to him.
+        this.now(() => this.walk(SOLENNE_ID, this.tile(S.solenneLast))),
+        (since) => ((at) => (this.player(SOLENNE_ID).pos.x === at.x && this.player(SOLENNE_ID).pos.y === at.y) || since >= HUB.most)(this.tile(S.solenneLast)),
+        face(SOLENNE_ID, ROOK_ID),
         this.now(() => this.show("hub-hand-again")),
         this.say(X.handAgain),
         this.wait(H.hand),

@@ -63,6 +63,8 @@ export const HUB = {
     doorWest: [-1, -1] as XY,
     doorEast: [0, -1] as XY,
     rookStove: [-1, -6] as XY,
+    /** Where she stands on the last night once she is in (the cutscene thread's ask, 8 Dec, for its picture of the looks; Ladi: "we can ask the build thread to reposition them"): east of Rook, south-west of the Fixer. */
+    solenneLast: [3, -4] as XY,
     fixer: [4, -8] as XY,
     rookAtCounter: [4, -7] as XY,
     stairFoot: [-3, -1] as XY,
