@@ -58,8 +58,10 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **The cook, at the pot**
 - **V4 The cook:** "Eat that while it's hot." Brisk and kind. An order that is a welcome.
 - **V5 Rook:** "I'll work for it." Strength 1.
-  Scene: she has put food in front of him. Direction: serious and firm. A man who takes nothing for free,
-  saying so at once. The weight is on "work".
+  Scene: he has come in out of the dark an hour ago, and a woman he does not know has put hot food in front
+  of him. Direction: serious and courteous. An offer made at once, so that it is understood he pays his way.
+  The weight is on "work". [8 Dec: "firm" changed to "courteous" after the gameplay thread's check; firm alone
+  could sound cold to a woman who is feeding him.]
 - T1 Rook, thought: "I'll eat, and I'll watch their hands while I do."
 - **V6 The cook (second tap):** "There's more when that's gone. I don't send anybody to bed hungry." Steady. She
   is stating how she runs her fire.
@@ -149,9 +151,11 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 **As Rook comes to the pot, the crew are already talking.** This plays before the free taps [Ladi, 12:48 PM].
 - **V28 The gate one, to the cook (Ladi's words):** "We need to get a move on before she hunts us down. You remember what she did to the other group that disobeyed her..."
   Uneasy and pressing, said to the cook and not meant for Rook's ears.
-- **V29 Rook (Ladi's words):** "Who's she?" Strength 2.
-  Scene: walking up to the pot in the morning, he overhears that. Direction: quick and curious, a real
-  question, up at the end. The stress is on "she".
+- **V29 Rook (Ladi's words):** "Who's she?" Strength 2. (A take exists and is kept unless Ladi's ear says otherwise.)
+  Scene: walking up to the pot in the morning, he overhears "before she hunts us down". Direction: alert and
+  direct. He has caught the word "hunts". Quick, a real question, up at the end, the stress on "she". It sits a
+  step under V31, which is where he presses. [8 Dec: "curious" changed to "alert" after the gameplay thread's
+  check. Kept below "sharp and wary" so that V31 has somewhere to go.]
 - **V30 The cook (Ladi's words):** "Trust me, you don't wanna know" Dry and short. She is shutting the subject.
 - **V31 Rook:** "If she's coming here, I need to know." Strength 2.
   Scene: he has just been brushed off. Direction: serious and firm. A father who must get home alive,
@@ -300,8 +304,10 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 
 ### 9. After the fire (run 2's ending; the great brazier is roaring)
 - **V77 Rook:** "Now where's this iron of yours?" Strength 1.
-  Scene: the crew have cheered and gone still. He has done his part. Direction: brisk and businesslike,
-  impatient to be gone. The job is done and he wants what was promised. A real question.
+  Scene: the great brazier is roaring. The crew cheered and have gone still, and nobody is moving toward any
+  iron. He has done his part and has sensed nothing wrong yet. Direction: businesslike and a little puzzled
+  that nobody has moved. He wants the work finished so they can leave. A real question. [8 Dec: "brisk" and
+  "impatient to be gone" taken out; they could come out bright.]
 - **V78 Outrider:** "There's no iron, friend. I'm sorry about that, I am. But a fire that big brings one of them down, and that's what we wanted it for."
   Said pleased, with a little apology, like a man owning to a small trick. "I'm sorry about that, I am" is
   sincere as he understands it. Proud on the second half.
@@ -322,7 +328,7 @@ each one names the feeling first. Sogni reads the words only, so a Sogni line ge
 | Line | Words | On screen | Feeling | Model |
 |---|---|---|---|---|
 | V2 | "Thank you. I wouldn't have made it till morning." | map, bubble; just inside the gate, right after Outrider's welcome | relieved and earnest; the second sentence sober | Gemini |
-| V5 | "I'll work for it." | map, bubble | serious, firm | Sogni |
+| V5 | "I'll work for it." | map, bubble | serious, courteous | Sogni |
 | V8 | "They're made that way at home. I'd like it back." | for its first 1.7 s the old strip is fading: the lantern on the man's palm, Rook's hand reaching | worried, earnest; "I'd like it back" serious and pressing | Gemini |
 | V11 | "Please don't throw it." | map, bubble; as the lantern lands in his hand after a 2.3 s throw | alarmed, quick; an earnest plea | Gemini |
 | V14 | "Do those shapes ever come inside the lamps?" | map, bubble; at the gate, the shapes' hush at its loudest | uneasy, watchful | Gemini |
@@ -345,7 +351,7 @@ each one names the feeling first. Sogni reads the words only, so a Sogni line ge
 | V68 | "My daughter hums that in the mornings." | map, bubble | tender, plain; he misses her | Gemini |
 | V71 | "At first light, whether the work's done or not." | first 1.7 s under the ask strip fading: Outrider smiling, hand out | serious, firm; his one condition | Gemini |
 | V75 | "Then I'll light it." | map, bubble | serious, decided | Sogni |
-| V77 | "Now where's this iron of yours?" | map, bubble; the brazier roaring, after the cheer | brisk, businesslike, impatient to be gone | Sogni |
+| V77 | "Now where's this iron of yours?" | map, bubble; the brazier roaring, after the cheer | businesslike, a little puzzled that nobody has moved | Sogni |
 
 16 Gemini, 9 Sogni (V52 moved to Gemini on 8 Dec). Kept as they are unless Ladi's ear says otherwise: V29 "Who's she?", V34 "Where are the
 boy's people?", V61 "Keep it small.", V79 "One of what?". If a Sogni line comes out with a smile in it or
