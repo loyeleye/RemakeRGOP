@@ -731,41 +731,6 @@ interface Bark {
   /** A line about nothing in particular, over its speaker's model (Lumi or Hesta on the rim, or a player). */
   speaker?: string;
   last?: { x: number; y: number };
-  /** A long line said one bubble after another (barkParts): what is still to come, and when each comes up. */
-  rest?: { html: string; at: number }[];
-}
-/**
- * A bubble never runs past this many lines (Ladi, 7 Dec: "The giant bark bubbles with the 3+ lines of text that the crew says
- * need to be broken into multiple bark bubbles"): a longer line comes as one bubble after another, cut between sentences (or
- * at a comma, for one long sentence), with no word changed. `gap`: the least a part stays up when the line has no voice (ms).
- */
-export const BARK_PARTS = { lines: 2, gap: 1600 };
-/** The line cut into bubbles of at most BARK_PARTS.lines lines, measured in the bubble itself. `html(text, first, last)` writes one part. */
-function barkParts(span: HTMLElement, text: string, html: (t: string, first: boolean, last: boolean) => string): string[] {
-  const lines = (t: string) => {
-    span.innerHTML = html(t, true, true);
-    const lh = parseFloat(getComputedStyle(span).lineHeight) || 18;
-    return Math.round(span.getBoundingClientRect().height / lh);
-  };
-  if (lines(text) <= BARK_PARTS.lines) return [text];
-  // Sentences first; a sentence still too long is cut at its commas.
-  const cut = (t: string, re: RegExp) => t.split(re).map((q) => q.trim()).filter(Boolean);
-  let bits = cut(text, /(?<=[.!?…]["'”’)]?)\s+(?=\S)/);
-  bits = bits.flatMap((b) => (lines(b) > BARK_PARTS.lines ? cut(b, /(?<=[,;:—])\s+/) : [b]));
-  // A clause with no comma in it that is still too long: halved at the space nearest its middle, until it fits.
-  const halve = (b: string): string[] => {
-    if (lines(b) <= BARK_PARTS.lines) return [b];
-    const mid = b.length / 2, sp = [...b.matchAll(/\s+/g)].map((m) => m.index!).sort((x, y) => Math.abs(x - mid) - Math.abs(y - mid))[0];
-    return sp === undefined ? [b] : [...halve(b.slice(0, sp).trim()), ...halve(b.slice(sp).trim())];
-  };
-  bits = bits.flatMap(halve);
-  const out: string[] = [];
-  for (const b of bits) {
-    const joined = out.length ? `${out[out.length - 1]} ${b}` : b;
-    if (out.length && lines(joined) <= BARK_PARTS.lines) out[out.length - 1] = joined;
-    else out.push(b);
-  }
-  return out;
 }
 const barks: Record<"bark" | "chip", Bark | null> = { bark: null, chip: null };
 
@@ -850,31 +815,13 @@ function sayLine(l: StoryLine, released = false) {
   const face = faceOf(l);
   if (face) img.src = face;
   img.hidden = !face;
+  el.querySelector("span")!.innerHTML = (face ? "" : `<b>${esc(nameNow(l.who))}</b> `) + lineHtml(l.text) + (l.draft ? ` <i class="draft-mark">draft</i>` : "");
   el.hidden = false;
-  const span = el.querySelector("span")!;
-  // Emphasis marks are kept whole only within a part; the name leads each part, and the draft mark closes the last.
-  const partHtml = (t: string, _first: boolean, last: boolean) => (face ? "" : `<b>${esc(nameNow(l.who))}</b> `) + lineHtml(t) + (l.draft && last ? ` <i class="draft-mark">draft</i>` : "");
-  const parts = barkParts(span, l.text, partHtml);
-  span.innerHTML = partHtml(parts[0]!, true, parts.length === 1);
   // Restart the fade-in.
   el.style.animation = "none";
   void el.offsetWidth;
   el.style.animation = "";
-  const now0 = performance.now(), voiceMs = (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) * 1000;
-  let until = now0 + Math.max(2000, l.text.length * 60, voiceMs + 400);
-  let rest: Bark["rest"];
-  if (parts.length > 1) {
-    // Each part stays up for its share of the voice, by its length; with no voice, long enough to read.
-    const total = parts.reduce((n, q) => n + q.length, 0);
-    let at = now0;
-    rest = [];
-    for (const [i, q] of parts.entries()) {
-      if (i) rest.push({ html: partHtml(q, false, i === parts.length - 1), at });
-      at += voiceMs ? (voiceMs * q.length) / total : Math.max(BARK_PARTS.gap, q.length * 60);
-    }
-    until = Math.max(at + 400, voiceMs ? 0 : now0 + 2000);
-  }
-  barks[anchored ? "bark" : "chip"] = { el, until, rest, wisp: l.wisp, ring: l.ring, player: l.player, speaker: speaker || undefined, who: l.who, text: l.text };
+  barks[anchored ? "bark" : "chip"] = { el, until: performance.now() + Math.max(2000, l.text.length * 60, (VOICE_SECONDS[`${l.who}|${l.text}`] ?? 0) * 1000 + 400), wisp: l.wisp, ring: l.ring, player: l.player, speaker: speaker || undefined, who: l.who, text: l.text };
   // Hesta's "Now" is a cue to act: late is worse than none, so it cuts in over whoever is talking.
   const cue = l.who === "Hesta" && l.wisp != null;
   if (cue && !l.quiet && sound.hasClip(l.who, l.text)) sound.dropVoices();
@@ -945,13 +892,6 @@ function placeBarks(now: number) {
       if (b.who && b.text && room?.phase === "playing" && !staticResumed) sound.speak(b.who, b.text);
     }
     if (!dark) b.darkAt = undefined;
-    // A long line's next bubble.
-    if (b.rest?.length && now >= b.rest[0]!.at) {
-      b.el.querySelector("span")!.innerHTML = b.rest.shift()!.html;
-      b.el.style.animation = "none";
-      void b.el.offsetWidth;
-      b.el.style.animation = "";
-    }
     if (now > b.until) {
       b.el.classList.add("fade");
       if (now > b.until + 350) {
