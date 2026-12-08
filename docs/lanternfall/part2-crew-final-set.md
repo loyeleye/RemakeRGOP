@@ -191,8 +191,9 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **V41 Rook:** "You're trimming them too long. That one will last till morning now." Strength 1.
   Scene: he has just set one of her lamps right. Direction: plain and sure, telling her what was wrong so
   she can put it right herself. Helpful and businesslike.
-- **V42 The lamp hand (second tap):** "Don't touch those. I've only just done them, and they've got to be right."
-  Fussy and proud of her work. She means the hooked poles.
+- **V42 The lamp hand (second tap):** "Don't touch the hooks. I've only just put an edge on them, and they've got to be right."
+  Fussy and proud of her work. As she says it her figure turns to the hooked poles at her stump and they glint
+  (built). [A TRY, 8 Dec 1:15 AM, not picked by Ladi and NO TAKE yet. Ladi, in the build thread, 1:01 AM: "When the lamp hand says "Don't touch those..." it's not clear she's talking about the poles on the ground since we were just talking about lamps." The old words were "Don't touch those. I've only just done them, and they've got to be right." The line agreed on 6 Dec, which has a take, was "Mind the hooks, I've only now put an edge on them."]
 - T9 Rook, thought (after that): "Too heavy for lamp work."
 
 **The gate one**
