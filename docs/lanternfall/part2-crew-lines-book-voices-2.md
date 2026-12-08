@@ -271,6 +271,12 @@ PLACEMENT of his figure in the camp, not a still; D; WANTED [L, 7 Dec 12:48 PM: 
   in it. My hand's still good when you want it." The player is back in the walkable camp; everyone has their
   second-tap lines; the gateway gives "Past those lamps I would not last the night." Tapping Outrider again [L, 7 Dec
   11:27 AM, Ladi's own line]: "We move out first light. Not a second later, friend." and the two buttons return. No limit on declines; nothing punishes one.
+- In the camp after "Not yet." [all D, new, 8 Dec 1:20 AM; NOT picked by Ladi; no takes. Ladi, in the build thread, 1:14 AM: "The dialogue from the crew if you say "Not yet" is plain and doesn't match". Before this the build reused each person's first-night second-tap line. Record: `workflow/not-yet-camp-lines-test.md`]:
+  - The cook [D; merged after the test, this wording untested]: "Think on it, then. He'll keep till you've eaten. There's still some in the pot."
+  - The lamp hand [D; 3 readers of 3]: "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month."
+  - The gate one [D; 2 of 3, trimmed after the test]: "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third." (Other candidate, with the woman, 1 of 3: "Take all the time you want. It's only that every night we sit here, she's a night nearer. I've told him that as well.")
+  - The lantern man [D; 2 of 3]: "It's a fire and you light fires. I don't see what there is to think over."
+  - The boy, when tapped: his figure turns to face Rook, then away. Rook, thought [D; 3 of 3]: "He heard all of it. He hasn't moved."
 - On "Shake on it" there is NO strip of the hands [L, 7 Dec 12:48 PM: "3. Yes" to my default of no strip; the strip was my earlier pick and is withdrawn]. Rook [D]: "Then I'll light it."
 - The bar is gone from the gateway, with its sound (built).
 

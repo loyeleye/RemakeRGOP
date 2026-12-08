@@ -198,6 +198,12 @@ since last night: he sits on the ground in the gap beside Rook's place, hood up,
 - On "Not yet.", Outrider lowers his hand: "Then we're all here another night, friend. There's no harm in it. My
   hand's still good when you want it." The player is back in the walkable camp. Tapping Outrider again: "We move
   out first light. Not a second later, friend." and the two buttons return.
+- In the camp after "Not yet." (drafts, 8 Dec 1:20 AM, after Ladi's note that the reused first-night lines were plain and did not match; not picked by Ladi, no takes):
+  - The cook: "Think on it, then. He'll keep till you've eaten. There's still some in the pot."
+  - The lamp hand: "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month."
+  - The gate one: "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third."
+  - The lantern man: "It's a fire and you light fires. I don't see what there is to think over."
+  - The boy, when tapped: his figure turns to face Rook, then away. Rook, thought: "He heard all of it. He hasn't moved."
 - On "Shake on it", Rook: "Then I'll light it." (No strip of the hands: Ladi, 12:48 PM.)
 - The bar is gone from the gateway, with its sound (built).
 

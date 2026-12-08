@@ -2931,3 +2931,12 @@ she turns to the poles at her stump and they glint. On the pages as a try, not p
 The other option put to Ladi: the 6 Dec line as it was, which has a take. Rook's thought after it, "Too heavy
 for lamp work.", is unchanged. Lesson: when a line points at a thing, name the thing; the player was just
 talking about something else.
+
+## 8 Dec 2026, 1:14 AM to 1:22 AM: new lines for the camp after "Not yet." [L ask, in the build thread; D lines, tested once]
+Ladi: "The dialogue from the crew if you say "Not yet" is plain and doesn't match" cc: Story thread. Build thread: after a decline a tap reused each person's first-night
+second-tap line, the lamp hand said nothing, and the boy gave the cook's first-night line.
+Drafts on the pages, not picked, no takes (record `workflow/not-yet-camp-lines-test.md`):
+cook "Think on it, then. He'll keep till you've eaten. There's still some in the pot." / lamp hand "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month." / gate one "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third." / lantern man "It's a fire and you light fires. I don't see what there is to think over." / at the boy, Rook's thought "He heard all of it. He hasn't moved."
+Put to Ladi as a choice: the gate one's other line, which brings the woman back ("Take all the time you want. It's only that every night we sit here, she's a night nearer. I've told him that as well."); two readers of three
+said it reads as fear used to push, which was Ladi's worry at dusk. Outrider's own line on the decline is
+unchanged (agreed 7 Dec 12:48 PM); asked Ladi whether the note covered it too.
