@@ -2872,3 +2872,15 @@ Also from the build thread, Ladi's ruling of 7 Dec on long crew lines: bubbles f
 lines; a conversation with a longer line (past about 102 letters) is said whole in the dialogue box; no words
 changed. Recorded in the bible. No line of this stretch needs to stay a bubble for story reasons: the two
 "..." bubbles are short.
+
+## 8 Dec 2026, 12:09 AM: V52 "Yes. Thank you. What's the work?" sounds too eager [L, in the gameplay thread]
+Ladi: "I don't think the yes, thank you, what's the work, Gemini redo has the right acting notes. Though I'm wondering how it sounds in game. It sounds a little too eager. What does the story thread think? I think it might require the story thread, gameplay thread, and build thread collaborating on the correct sound or correct acting notes."
+The take followed my note exactly ("relieved and earnest, and quick"), so the note is the fault, the third of
+its kind. The gameplay thread's read, which I agree with: he has just heard three nights on a bad road with no
+lamps; walking with the crew is the best of poor options and not a rescue. The beat, as I see it: he takes the
+only way there is and goes straight at the catch in the offer, "as soon as we're done here". New note [D, not
+agreed]: sober and decided; "Yes." settled and plain; "Thank you." courteous and brief; "What's the work?"
+pointed and pressing, the point of the line; pitch level. Asked of the build: a short hold before the line so
+he is heard taking in "three nights". My honest view, told to Ladi: part of the eagerness is in my words, three
+short sentences with "Yes." first; if a sober take still sounds eager the words should change.
+Lesson: before a note for him, ask what the line before it just cost him.
