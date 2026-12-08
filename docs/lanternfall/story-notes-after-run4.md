@@ -3083,3 +3083,10 @@ withdrawn; the check of all nine against the references and two new drafts for h
 `workflow/run2-barks-test.md`. Rule for me from now: a reader's vote never replaces the check against the
 reference, and every round gets that check.
 
+## 8 Dec, 12:08 PM: Ladi picks nine new crew lines for the yard run (V86 to V94)
+
+Ladi's list is quoted in `workflow/run2-barks-test.md` ("Here are the ones that are good"). Both gate one
+lines are in, one at random. The lantern man's "drawing" line was not in the list and is out. The set, the
+lines page and the read-through carry the nine with Ladi's mark; the set has a note for each, written in the
+run's mood. Sent to the build thread (wiring) and the gameplay thread (takes) with Ladi's message attached.
+

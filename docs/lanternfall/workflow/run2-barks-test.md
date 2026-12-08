@@ -151,3 +151,14 @@ Line by line against the references:
 - Other try: "I'm warm! A week in that camp and this is the first I've been warm!" (his own skin)
 The second card is withdrawn; the gate one's line is asked in the thread.
 
+## 8 Dec, 12:08 PM: RULED BY LADI
+
+Ladi (story thread, 12:08 PM): "Here are the ones that are good", then: the gate one, "either one, randomly
+picked", "It's lit! I said it never would, and it's lit!" and "I'm warm! A week in that camp and this is the
+first I've been warm!"; the cook, "Lad! Are you seeing this? You stay there!"; the lamp hand, "It's never
+been this high! Look at it, look at it!"; the cook, "when the fire's high", "Mind your eyebrows!"; the lamp
+hand's two lines and the lantern man's two lines about the play, as drafted.
+Not in Ladi's list, so not in the run: the lantern man's "It's drawing now. Hear that? That's it drawing."
+The nine are V86 to V94 in `part2-crew-final-set.md` with their notes. Still open: my recommendation to drop
+Outrider's bank-8 line.
+
