@@ -883,3 +883,36 @@ fist; her head turning at "Rook"; the room emptying at the bell. Plans of the hu
 - The risk on "How much?" named in the cold read.
 - My leans, which I am working to unless told otherwise: she stops asking for the shard after night 1; the
    ending stays among the three and the bell empties the room; who fills the hub; the mother's line names him.
+
+## 8 Dec 2026, 1:06 PM: the "How much?" ending, the plan for its pictures [D, for Ladi to rule; nothing drawn]
+
+Ladi (cutscene thread, 1:01 PM): "I think we still need stills for the \"How much?\" scene? What is the story
+thread's plan for that?" The cutscene thread gave Ladi my 6 Dec draft (the hand, a three-panel strip, her
+mouth). The plan below is that draft with one change.
+
+**The one change.** On 6 Dec the strip's third panel was Rook's hand going to the lantern. But the Rook still
+is Ladi's [L] and it is about his face: "apprehension; he is testing whether he can trust them. His hand goes
+to the lantern on his hip." A strip panel of a hand loses the face. So the strip is the two looks only, and
+the Rook still is its own full picture.
+
+**What the player sees, in order.**
+1. On the map, as built: the bell; the room empties; she comes in against the people leaving. [D]
+2. STILL A [D]: her hand held out toward Rook, palm up, as on the first night. The glove is brown [L, 6 Dec].
+   Nothing else in the picture. The Fixer's news is said over it: "They are saying at the wall that the order
+   will pay well to know where a man has got to, one with no glow, who fell out of the sky." [D wording]
+   (The first time the Fixer stopped her hand with business. This time he stops it with a price.)
+3. STRIP B, two panels, silent [the looks are L; the strip is D]: the Fixer's eyes, turned to Rook. Her eyes,
+   turned to Rook.
+4. STILL C, the Rook still [L]: his face, guarded, looking between the two of them; his left hand closed on
+   the shuttered lantern at his left hip (Zohra's, bible). Held in silence. He is weighing them. He is not
+   pleading and not afraid for show (Ladi, 8 Dec, of his voice: a firm man, no asking for sympathy).
+5. STILL D [L: ends on her mouth]: her mouth, close. "How much?" is said. The mouth is level: no smile, no
+   sneer, because the line "stays unreadable [L]: selling him, or learning who hunts him".
+6. Black, held, no card at once. Then the teaser at the crew's camp [L, 6 Dec].
+
+**Count.** Three stills and one two-panel strip. Stills spend Spark, so the cutscene thread prices them for
+Ladi before any render.
+**If Ladi wants fewer pictures:** drop Still A and say the Fixer's news on the map; the looks, the Rook still
+and her mouth are the part that the map cannot show.
+**Not settled, and it changes Still D only slightly:** whether she had already heard of the price at the wall
+(6 Dec, not ruled). With a level mouth the picture works either way.

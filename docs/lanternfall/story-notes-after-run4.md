@@ -3148,3 +3148,11 @@ in preview v402 (`part2-outrider/run2/outrider-a-week-never-warmer`, 4.49 s). No
 yard run's lines from me: V85 final and voiced; V86 to V94 picked by Ladi and wired as text, takes with the
 gameplay thread; the bank-8 line cut.
 
+## 8 Dec, 1:06 PM: the plan for the "How much?" pictures, restated with one change
+
+Ladi (cutscene thread, 1:01 PM): "I think we still need stills for the \"How much?\" scene? What is the story
+thread's plan for that?" The plan is at the end of `part2-city-hub-beats.md`. It is my 6 Dec draft with one
+change: the Rook still [L] becomes its own full picture with his face, and the strip is the two looks only.
+Three stills and a two-panel strip; nothing drawn; the cutscene thread prices it for Ladi. Sent to the
+cutscene thread and answered to Ladi here.
+
