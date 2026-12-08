@@ -115,6 +115,8 @@ export const BORDER = {
     behind: 3,
     apronRow: 21,
     endSec: 1.2,
+    /** At the yard the cook walks up to the boy before her line; she says it from where she is after this long (s; the build's). */
+    cookSec: 5,
     /** At the yard (the set's V76 and T12): the cook, to the boy, and then Rook's thought. */
     lines: { cook: F(CREW.cook, "You stay by the wagons. You don't come down till I come and get you."), thought: F("Rook", "One fire, then three nights' walking.") },
     /** The posts lit on the walk when it is not told which he lit (the straight way). */

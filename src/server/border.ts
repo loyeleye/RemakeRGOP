@@ -305,7 +305,13 @@ export class BorderRoom {
       g.step();
       // At the yard: the cook, to the boy; then his thought; then on.
       const S = this.walkSaid, sec = (t: number) => ((g.tick - t) * TICK_MS) / 1000, read = (l: CampLine) => Math.max(2, l.text.length * 0.06, (voiced(l.who, l.text) ? VOICE_SECONDS[`${l.who}|${l.text}`]! : 0) + 0.4);
-      if (S.cook === undefined) (S.cook = g.tick), this.say(W.lines.cook);
+      // She comes up to the boy first, so it is plain who she means (Ladi, 8 Dec): to his far shoulder from Rook, or `W.cookSec` at most.
+      if (S.cook === undefined) {
+        const cook = this.player(COOK_ID), boy = this.player(FEN_ID), to = this.free(pt(boy.pos.x + 1, boy.pos.y), COOK_ID);
+        if (cheb(cook.pos, boy.pos) > 1 && sec(this.end.at) < W.cookSec) {
+          if (cook.action.kind !== "walk") g.command(COOK_ID, { action: { kind: "walk", to } });
+        } else (cook.action = { kind: "idle" }), (S.cook = g.tick), this.say(W.lines.cook);
+      }
       else if (S.thought === undefined && sec(S.cook) >= read(W.lines.cook)) (S.thought = g.tick), this.say(W.lines.thought);
       else if (S.thought !== undefined && sec(S.thought) >= read(W.lines.thought) + W.endSec) (this.end.done = true), this.endClock();
       return this.broadcast();
