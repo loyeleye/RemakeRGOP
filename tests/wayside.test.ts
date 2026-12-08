@@ -103,6 +103,12 @@ describe("Part 2, run 5, the first wayside fire", () => {
     send({ t: "act", action: { kind: "staff", wisp: w.id } });
     r.onTick();
     expect(said.filter((l) => l.text === HEAVY.thought.text).length).toBe(1);
+    // The third failed pull, the shard never shown: the plainer thought, once.
+    expect(said.filter((l) => l.text === HEAVY.again.text).length).toBe(0);
+    for (let i = 0; i < HEAVY.stir; i++) r.onTick();
+    send({ t: "act", action: { kind: "staff", wisp: w.id } });
+    r.onTick();
+    expect(said.filter((l) => l.text === HEAVY.again.text)).toMatchObject([{ who: "Rook", thought: true, draft: true }]);
     // Shown, it comes.
     send({ t: "fight", shard: true });
     expect(r.state.shard).toBe(true);

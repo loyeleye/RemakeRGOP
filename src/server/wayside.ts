@@ -337,7 +337,9 @@ export class WaysideRoom {
   private shard = true;
   /** The heavy light stirring at a covered pull, and whether Rook has had his thought about it (once a run). */
   private stir: Stir | null = null;
-  private heavySaid = false;
+  /** Run 5: his covered pulls at a heavy light that have failed, and whether he has ever shown the shard since. */
+  private heavyFails = 0;
+  private shardShown = false;
   /** Run 6: the tick a covered shard's glow is gone (-1: open, or long covered). */
   private dimUntil = -1;
   private field: Pt[] = [];
@@ -471,6 +473,7 @@ export class WaysideRoom {
   /** Open or cover the shard. Covered, a pull of a heavy light lets go (an ordinary one carries on). Run 6: opened behind it, a strike. */
   turnKey() {
     this.shard = !this.shard;
+    if (this.shard) this.shardShown = true;
     const me = this.rook();
     if (!this.shard && me.action.kind === "staff" && this.isHeavy(me.action.wisp)) {
       // A heavy light let go settles where it is.
@@ -513,7 +516,9 @@ export class WaysideRoom {
     if (Math.max(Math.abs(me.pos.x - w.pos.x), Math.abs(me.pos.y - w.pos.y)) > this.R.shard.reach || !g.board.canSee(me.pos, w.pos)) return;
     if (this.stir && g.tick < this.stir.until) return;
     this.stir = { wisp, until: g.tick + HEAVY.stir };
-    if (this.run === 5 && !this.heavySaid) (this.heavySaid = true), this.lines.push({ who: HEAVY.thought.who, text: HEAVY.thought.text, player: ROOK_ID, thought: true, quiet: true, draft: true });
+    if (this.run !== 5 || this.shardShown) return;
+    const n = ++this.heavyFails, l = n === 1 ? HEAVY.thought : n === HEAVY.againAt ? HEAVY.again : null;
+    if (l) this.lines.push({ who: l.who, text: l.text, player: ROOK_ID, thought: true, quiet: true, draft: true });
   }
 
   /** Only an ordinary light, or a heavy one with the shard open; and never a sleeping light or the one the boy carries. */

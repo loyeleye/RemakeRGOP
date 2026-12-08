@@ -11,8 +11,14 @@ export const HEAVY = {
   rings: 2,
   /** Ticks a covered pull makes one stir before it settles. */
   stir: 3,
-  /** Rook's thought after his first covered pull fails in run 5 (unvoiced; the story thread's pick, still a draft). The light leans toward his left fist, where her light shows. */
-  thought: { who: "Rook", text: "It leaned toward my fist, not the staff.", thought: true, draft: true },
+  /**
+   * Rook's thoughts when a covered pull fails in run 5 (unvoiced; the story thread's drafts of 8 Dec, on a card to Ladi and not
+   * picked, after Ladi: the old "It leaned toward my fist, not the staff." "isn't a good enough clue that the heavy wisps dont
+   * work without shard on"). `thought` on the first; `again` on the `againAt`th, once, if he has still never shown the shard.
+   */
+  thought: { who: "Rook", text: "It won't come to the staff. It leaned toward the shard.", thought: true, draft: true },
+  again: { who: "Rook", text: "The staff alone won't do it. I need to show the shard.", thought: true, draft: true },
+  againAt: 3,
 } as const;
 
 /** What a run's view says of its heavy lights: which they are, and the one stirring (ticks left of `of`). */
