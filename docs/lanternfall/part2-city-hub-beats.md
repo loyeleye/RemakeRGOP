@@ -916,3 +916,8 @@ Ladi before any render.
 and her mouth are the part that the map cannot show.
 **Not settled, and it changes Still D only slightly:** whether she had already heard of the price at the wall
 (6 Dec, not ruled). With a level mouth the picture works either way.
+
+**8 Dec, 1:08 PM, the cutscene thread's report of Ladi's ruling (a relay; the card was in its thread, not
+copied to me by the server):** Ladi picked "Reuse Hub 1 band 3 as A". So Still A is the locked hand band from
+the first hub visit, not new art, which suits the beat: her hand goes out "as on the first night". The
+cutscene thread is drawing Strip B (the two looks), Still C (the Rook still) and Still D (her mouth).

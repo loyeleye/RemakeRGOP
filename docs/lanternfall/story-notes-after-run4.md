@@ -3156,3 +3156,7 @@ change: the Rook still [L] becomes its own full picture with his face, and the s
 Three stills and a two-panel strip; nothing drawn; the cutscene thread prices it for Ladi. Sent to the
 cutscene thread and answered to Ladi here.
 
+- 8 Dec, 1:08 PM, the cutscene thread's report of Ladi's ruling (a relay; the card was in its thread, not
+copied to me by the server): Ladi picked "Reuse Hub 1 band 3 as A". So Still A is the locked hand band from
+the first hub visit, not new art, which suits the beat: her hand goes out "as on the first night". The
+cutscene thread is drawing Strip B (the two looks), Still C (the Rook still) and Still D (her mouth).
