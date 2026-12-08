@@ -336,7 +336,8 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   [Written by me; PICKED BY LADI on a card, 8 Dec 12:13 PM ("Rewrite, one sentence for both"). It joins Ladi's
   first words for this moment ("We can't get it any warmer than this. The rest is on you, friend.", 5:34 AM)
   with the old bank-8 line ("A week we couldn't get it past warm."), which Ladi wanted kept for its flavour.
-  Not taken: the week as a middle sentence; the week dropped. Needs one new take.]
+  Not taken: the week as a middle sentence; the week dropped. Kept by Ladi again at 12:22 PM. Voiced and in
+  the build, preview v402 (gameplay thread's word).]
   What the player sees: past the half mark a crew member's wisp reaches the great brazier and dies in it with
   a puff; it does not count. The first time that happens, Outrider says this. From then on only Rook's wisps
   feed the fire.
