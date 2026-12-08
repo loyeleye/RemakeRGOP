@@ -1485,6 +1485,8 @@ export const CAMP_CLOUD = {
   h: 4, drift: 1.1, race: 0.8, night: "#07090d", dayK: 0.82, nightK: 0.7,
   /** How far they travel before coming round again (tiles), and the shadow under each: how far off to the side it falls, and how dark. */
   span: 68, shadow: { dx: 1.5, dz: 2, k: 0.3 },
+  /** Over Rook a cloud goes see-through (Ladi, 7 Dec): how solid it stays there, how far past its edge it starts to thin (tiles), and how fast it changes (a second). */
+  overRook: { k: 0.22, edge: 2.5, rate: 3 },
   /** Each cloud: where it starts (x across, z up and down the camp, from its middle), how wide it is (tiles), and how fast against the rest. */
   puffs: [[-30, -9, 13, 1], [-18, 5, 9, 1.25], [-5, -3, 15, 0.85], [8, 9, 10, 1.15], [19, -10, 12, 0.95], [28, 3, 8, 1.3]] as [number, number, number, number][],
 };
@@ -4083,7 +4085,7 @@ export class World {
    * few separate puffy clouds, each a flat picture hung between the eye and the camp, crossing west to east and coming round
    * again, each with its shadow on the ground under it. White with grey undersides by day, near black by night.
    */
-  private puffs: { top: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; x: number; z: number; w: number; k: number }[] = [];
+  private puffs: { top: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; x: number; z: number; w: number; k: number; see: number }[] = [];
   private puffTex(seed: number): THREE.CanvasTexture {
     const cv = document.createElement("canvas");
     cv.width = 512;
@@ -4118,7 +4120,7 @@ export class World {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }
-  private cloudOver(on: boolean, time: number) {
+  private cloudOver(on: boolean, time: number, rook: THREE.Vector3 | null = null) {
     const C = CAMP_CLOUD, dt = Math.min(0.1, Math.max(0, time - this.cloudLast));
     this.cloudLast = time;
     if (!on) return void this.puffs.forEach((p) => (p.top.visible = p.shadow.visible = false));
@@ -4131,20 +4133,30 @@ export class World {
         for (const m of [top, shadow]) (m.rotation.x = -Math.PI / 2), this.scene.add(m);
         top.renderOrder = 40;
         shadow.renderOrder = 4;
-        this.puffs.push({ top, shadow, x: P[0], z: P[1], w, k: P[3] });
+        this.puffs.push({ top, shadow, x: P[0], z: P[1], w, k: P[3], see: 1 });
       }
     }
     const n = Math.max(0, Math.min(1, this.cloudNight)), col = new THREE.Color("#dfe3ea").lerp(new THREE.Color(C.night), n);
     const speed = Math.max(C.drift, this.cloudRace * C.race), half = C.span / 2;
+    // Where the eye's line to Rook crosses the clouds' height: a cloud there is the one hiding him.
+    let at: THREE.Vector3 | null = null;
+    if (rook) {
+      const eye = this.cam.three.position, to = new THREE.Vector3(rook.x, rook.y + 0.8, rook.z), f = (eye.y - C.h) / Math.max(0.01, eye.y - to.y);
+      if (f > 0 && f < 1) at = eye.clone().lerp(to, f);
+    }
     for (const p of this.puffs) {
       p.x += speed * p.k * dt;
+      const hw = p.w / 2, hh = (p.w * 320) / 512 / 2, O = C.overRook;
+      const far = at ? Math.max(Math.abs(at.x - p.x) - hw, Math.abs(at.z - p.z) - hh) : 99;
+      const want = O.k + (1 - O.k) * Math.max(0, Math.min(1, far / O.edge + 1));
+      p.see += (want - p.see) * Math.min(1, O.rate * dt);
       if (p.x > half) p.x -= C.span;
       p.top.visible = p.shadow.visible = true;
       p.top.position.set(p.x, C.h, p.z);
       // The shadow falls a little off to one side, under it.
       p.shadow.position.set(p.x + C.shadow.dx, 0.07, p.z + C.shadow.dz);
       p.top.material.color.copy(col);
-      p.top.material.opacity = C.dayK + (C.nightK - C.dayK) * n;
+      p.top.material.opacity = (C.dayK + (C.nightK - C.dayK) * n) * p.see;
       p.shadow.material.opacity = C.shadow.k * (1 - n);
     }
   }
@@ -4218,7 +4230,7 @@ export class World {
     const c = st.camp ?? (r && { taps: [], shades: (r.shades ?? []).map((q) => ({ ...q, near: false })) });
     // The cloud overhead: on the camp walks (night 1, the day, night 2), not in run 2.
     if (!st.camp?.day) this.cloudNight = 1;
-    this.cloudOver(!!st.camp, time);
+    this.cloudOver(!!st.camp, time, this.players.get(st.me)?.root.position ?? null);
     if (!c) {
       if (this.campFx) {
         this.campFx.dispose();
