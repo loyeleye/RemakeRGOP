@@ -35,3 +35,10 @@ in place of "out", to match the button.
   Every reader was certain what to do and every reader heard the game talking.
 - The build is also adding a clue with no words: the "Show shard" button beats for a few seconds after a
   covered pull.
+
+**RULED, 8 Dec 1:44 PM.** Ladi tapped "Two steps" on the card "Pick the clue for heavy lights in run 5". So, both
+written by me, picked by Ladi, unvoiced, each shown once:
+- First covered pull at a heavy light: "It won't come to the staff. It leaned toward the shard."
+- Third failed covered pull, if the shard has still not been shown: "The staff alone won't do it. I need to
+  show the shard."
+"It leaned toward my fist, not the staff." leaves the build. The explicit single line is not taken.
