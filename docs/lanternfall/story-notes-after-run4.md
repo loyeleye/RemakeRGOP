@@ -2861,3 +2861,14 @@ day and the second night, pale by day and dark by night, and it races with its g
 afternoon lapse. Ladi has not picked A, B or C.
 My "the night sky is black with nothing in it" was my own wording; withdrawn. The black over the camp at night
 is the cloud lid, so dark patches of it fit. Told the build there is no clash.
+
+## 7 Dec 2026, 11:52 PM: the camp's daylight is look C, a cold silver sun behind cloud [L, in the build thread]
+Ladi: "Go with C". The build's description: a sun above the cloud, a strong cool silver light with clear
+slanting shadows and darker shade, no warm colour anywhere, so the fire and lamps are the only warm things in
+camp; the low sun before dusk is silver, in the west, and the dusk is cool. Built on the build's PR #5
+(CAMP_DAY). Changed to match: the day's scene line on the read-through, the lines page and the set; a world
+fact in the bible. "No sun" is gone from every page of mine. No spoken line or thought depended on it.
+Also from the build thread, Ladi's ruling of 7 Dec on long crew lines: bubbles for lines up to three bubble
+lines; a conversation with a longer line (past about 102 letters) is said whole in the dialogue box; no words
+changed. Recorded in the bible. No line of this stretch needs to stay a bubble for story reasons: the two
+"..." bubbles are short.

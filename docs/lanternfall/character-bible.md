@@ -619,6 +619,17 @@ So: an exchange ends on someone moving, interrupting or changing the subject; at
 | The low grounds are fallen sky | everyone below | Arc 2 (the brazier's markings) | readable sky work in Part 2 [D] |
 
 ## World facts the lines must respect (started 2 Dec)
+- **Daylight on the low grounds [L, 7 Dec 11:52 PM, in the build thread: "Go with C"].** There is a sun above the cloud. Below, the day is a
+  strong cool silver light with clear slanting shadows and darker shade, and no warm colour anywhere, so fire
+  and lamps are the only warm things. The low sun before dusk is silver too, in the west; there is no warm
+  sunrise or sunset. Built in CAMP_DAY (build thread). Ladi chose it from frames, on the rule Ladi gave at
+  5:10 PM: "the aesthetic matters most here. If it doesn't look great than its better to adjust the story slightly to accommodate the aesthetic." My earlier "no sun reaches the low grounds" was never
+  a ruling and is withdrawn. So no line may say there is no sun below; what the low grounds lack is warmth
+  and brightness, not a sun. A cloud sheet drifts over the camp by day and by night [L ask, build thread,
+  preview 374].
+- **Long lines [L, 7 Dec, in the build thread; the build's words].** Bubbles stay for lines of up to three
+  bubble lines. Any conversation with a longer line (past about 102 letters) is said whole in the dialogue
+  box. No words change because of it.
 - The yard in run 2 [L, 7 Dec 11:50 AM: "Lets put the shapes in the yard and the boy by the wagon"]: nightshades stand at the edge of the yard's light, as at the camp, and leave before the
   offspring comes; the boy's figure is by the wagons through the run and Outrider's confession. Built in
   preview 366 (build thread, 7 Dec 12:05 PM, its word, not checked by me): eleven shapes at the foot of the
