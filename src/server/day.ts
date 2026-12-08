@@ -297,6 +297,9 @@ export class DayRoom {
   // ------------------------------------------------------------------ lines
 
   /** The day's talk: beside whoever he tapped, their lines start; then each in its turn. */
+  /** Who Rook is turned to (a player id), from reaching them until he next walks; and until which tick the lamp hand looks at her poles. */
+  private faces = -1;
+  private polesUntil = -1;
   private talk() {
     const g = this.game;
     if (this.duskAt >= 0 || this.lapseAt >= 0) return void ((this.going = null), (this.queue = []), (this.with = null));
@@ -304,6 +307,8 @@ export class DayRoom {
       const key = this.going, rook = this.player(ROOK_ID), them = this.player(ID[key]!).pos;
       if (rook.action.kind !== "walk" && Math.max(Math.abs(rook.pos.x - them.x), Math.abs(rook.pos.y - them.y)) <= 1) {
         this.going = null;
+        // He turns to whoever he walked up to (Ladi, 8 Dec: "Rook turns away from people when you click on them to interact").
+        this.faces = ID[key]!;
         const W = DAY.talk.who[key], n = this.talked.get(key) ?? 0;
         // Someone whose first talk waits on another's (`after`) gives only the repeat until then.
         const held = !!W?.after && !this.talked.get(W.after);
@@ -318,10 +323,13 @@ export class DayRoom {
       this.opening = false;
       for (const p of DAY.people) if (p.from) this.walk(ID[p.key]!, this.tile(p.at));
     }
+    if (this.player(ROOK_ID).action.kind === "walk") this.faces = -1;
     this.fixLamp();
     while (this.queue.length && this.queue[0]!.at <= g.tick) {
       if (this.queue[0]!.line.lamp && this.fix && this.fix.at < 0) break;
       const { line } = this.queue.shift()!;
+      // "Don't touch those.": she turns to the poles at her stump as she says it, so "those" are the poles (Ladi, 8 Dec).
+      if (line.poles) this.polesUntil = g.tick + this.ticksOf(CREW.lamp, line.text, true);
       const who = line.by === "rook" ? "Rook" : CREW[line.by as keyof typeof CREW];
       this.lines.push({ who, text: line.text, player: line.by === "rook" ? ROOK_ID : ID[line.by]!, ...(line.draft ? { draft: true as const } : {}), ...(line.thought ? { thought: true as const } : { ...boxMark(line), ...(voiced(who, line.text) ? {} : { quiet: true as const }) }) });
     }
@@ -441,9 +449,12 @@ export class DayRoom {
     const c = this.game.board.center, road = { x: c.x + 0.5, y: c.y + 12 }, rook = this.player(ROOK_ID).pos;
     const fireAt = CAMP.taps.find((t) => t.id === "fire")!.at;
     const cook = this.player(ID.cook!).pos, lampAt = this.fix && CAMP_LIGHTS[this.fix.lamp]!.at;
+    const poles = this.game.tick < this.polesUntil, P = DAY.poles[0]!.at, faced = this.faces >= 0 && this.player(ROOK_ID).action.kind !== "walk" ? this.player(this.faces).pos : null;
     return [
       // At her lamp, he faces it.
       ...(this.fix && this.fix.at >= 0 && this.queue.length && lampAt ? [{ id: ROOK_ID, x: c.x + lampAt[0], y: c.y + lampAt[1] }] : []),
+      // Beside whoever he walked up to, he faces them.
+      ...(faced ? [{ id: ROOK_ID, x: faced.x, y: faced.y }] : []),
       ...DAY.people
       .filter((p) => !(p.key === "lamp" && this.leg >= 0))
       // On their way from the pot to their place, they look where they walk.
@@ -455,6 +466,7 @@ export class DayRoom {
         if (this.opening && p.key === "cook") return { id, ...this.player(ID.gate!).pos };
         if (this.opening && p.key === "outrider") return { id, x: rook.x, y: rook.y };
         if (p.key === "boy" && this.boyUp) return { id, ...road };
+        if (p.key === "lamp" && poles) return { id, x: c.x + P[0], y: c.y + P[1] };
         if (p.key === this.with) return { id, x: rook.x, y: rook.y };
         if (p.key === "outrider" && this.called) return this.askAt >= 0 ? { id, x: rook.x, y: rook.y } : { id, ...road };
         // The afternoon gone by, they are at their evening places: walking, they look where they go; standing, at the fire.
@@ -489,7 +501,7 @@ export class DayRoom {
         looks: this.looks(),
         hear: { fire: Math.hypot(c.x + fire[0] - rook.x, c.y + fire[1] - rook.y), shade: hush },
         acts,
-        day: { ...(this.dawn ? { dawn: this.secs(g.tick) >= DAY.dawn.thinAfter ? { go: true as const } : {} } : {}), ...(this.lapseAt >= 0 ? { lapse: this.lapseAt } : {}), ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
+        day: { ...(this.dawn ? { dawn: this.secs(g.tick) >= DAY.dawn.thinAfter ? { go: true as const } : {} } : {}), ...(this.lapseAt >= 0 ? { lapse: this.lapseAt } : {}), ...(g.tick < this.polesUntil ? { poles: true as const } : {}), ...(this.duskAt >= 0 ? { dusk: this.duskAt } : {}), lit: this.lit.slice(), by: ID.lamp!, ...(this.spark ? { spark: this.spark } : {}) },
       },
     };
   }

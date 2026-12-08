@@ -60,12 +60,28 @@ function makePole(len: number) {
   return g;
 }
 
+/** The poles' glint while she says "Don't touch those." (the build's, for Ladi's eye): its colour, how strong, and how fast it beats (a second). */
+export const POLE_GLINT = { color: "#ffd9a0", k: 0.9, rate: 2.2, ease: 6 };
+/** `k` 0 to 1: how far the poles show up. */
+export function glintPoles(root: THREE.Object3D, k: number, time: number) {
+  root.traverse((o) => {
+    if (o.name !== "day-pole") return;
+    o.traverse((m) => {
+      const mat = (m as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (!mat?.emissive) return;
+      mat.emissive.set(POLE_GLINT.color);
+      mat.emissiveIntensity = k * POLE_GLINT.k * (0.65 + 0.35 * Math.sin(time * Math.PI * 2 * POLE_GLINT.rate));
+    });
+  });
+}
+
 /** The lamp hand's long hooked poles lying by her stump (DAY.poles). */
 export function dressDayPoles(group: THREE.Group) {
   for (const p of DAY.poles) {
     const o = makePole(DAY_LOOK.pole.len);
     o.position.set(p.at[0], 0.05, p.at[1]);
     o.rotation.y = (p.yaw * Math.PI) / 180;
+    o.name = "day-pole";
     group.add(o);
   }
 }

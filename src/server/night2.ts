@@ -46,6 +46,8 @@ export class Night2Room {
   private outAt = -1;
   /** After a "Not yet.": who he is walking up to, and the tick the gateway's thought last showed. */
   private going: string | null = null;
+  /** Who he is turned to (a player id), from reaching them until he next walks. */
+  private faces = -1;
   private gateSaid = -99;
   /** The choice is up from this tick (the lines before it have been read), or -1. */
   private choiceAt = -1;
@@ -172,9 +174,10 @@ export class Night2Room {
       case "free": {
         // Back in the walkable camp: beside whoever he tapped, they answer.
         const key = this.going;
+        if (rook.action.kind === "walk") this.faces = -1;
         if (key && rook.action.kind !== "walk") {
           this.going = null;
-          if (near(rook.pos, this.player(ID[key]!).pos, 1)) this.tapped(key);
+          if (near(rook.pos, this.player(ID[key]!).pos, 1)) (this.faces = ID[key]!), this.tapped(key);
         }
         break;
       }
@@ -385,6 +388,8 @@ export class Night2Room {
     out.push(tapped ? { id: ID.boy!, x: rook.x, y: rook.y } : { id: ID.boy!, x: lamp.x, y: lamp.y });
     if (this.leg === 3) out.push(this.stage === "out" ? { id: ID.outrider!, x: c.x + 0.5, y: c.y + NIGHT2.gate.row } : { id: ID.outrider!, x: rook.x, y: rook.y });
     if (this.stage !== "in" && this.stage !== "out" && this.stage !== "free") out.push({ id: ROOK_ID, x: fire.x, y: fire.y });
+    // Beside whoever he walked up to, he faces them (Ladi, 8 Dec).
+    else if (this.stage === "free" && this.faces >= 0 && this.player(ROOK_ID).action.kind !== "walk") out.push({ id: ROOK_ID, ...this.player(this.faces).pos });
     return out;
   }
 

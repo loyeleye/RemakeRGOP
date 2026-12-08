@@ -56,7 +56,7 @@ describe("Part 2, the day passing into dusk at the camp", () => {
     expect(v.shades).toEqual([]);
     expect(v.goal).toBe(DAY.goal.text);
     // The boy sleeps where he was put, and a tap on him walks Rook up to him.
-    expect(v.acts).toEqual([{ id: ids.boy, act: "sit" }]);
+    expect(v.acts).toEqual([{ id: ids.boy, act: "sitground" }]);
     tap(-10, -2);
     tick(30);
     expect(Math.max(Math.abs(at(1).x + 10), Math.abs(at(1).y + 2))).toBe(1);

@@ -387,7 +387,7 @@ export interface StoryView {
      * The day passing into dusk (server/day.ts): by day until `dusk`, the tick the light began to drop; `lit` are the
      * camp's lamps lit so far (their places in CAMP_LIGHTS), `by` who lights them, and `spark` the newest one lit.
      */
-    day?: { /** The dawn it opens on (DAY.dawn); `go` once the last nightshades are thinning away. */ dawn?: { go?: true }; /** The afternoon going by (DAY.lapse): the tick it began. */ lapse?: number; dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } };
+    day?: { /** The dawn it opens on (DAY.dawn); `go` once the last nightshades are thinning away. */ dawn?: { go?: true }; /** The afternoon going by (DAY.lapse): the tick it began. */ lapse?: number; /** The lamp hand means her poles (DayLine.poles): they show up while she says it. */ poles?: true; dusk?: number; lit: number[]; by: number; spark?: { tick: number; lamp: number } };
     /** Part 2's teaser after the end (server/teaser.ts): which of the camp's lights are out (CAMP_LIGHTS' places), whether the fire is, and whether the picture has gone black. */
     /** Both leaves of the gate stand open (night 1: they come in two abreast). Left out, only the west one does. */
     gateWide?: true;

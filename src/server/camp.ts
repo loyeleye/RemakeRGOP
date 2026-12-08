@@ -35,6 +35,8 @@ export class CampRoom {
   private lines: StoryLine[] = [];
   /** What Rook is walking up to, after a tap from afar. */
   private going: Thing | null = null;
+  /** What he is turned to, from reaching it until he next walks. */
+  private faces: Thing | null = null;
   /** Lines due on a later tick. */
   private later: { at: number; f: () => void }[] = [];
   /** Taps so far on each thing or person (by key). */
@@ -411,10 +413,13 @@ export class CampRoom {
   /** Rook reached what he was walking up to: it answers. */
   private arrive() {
     const t = this.going, rook = this.player(ROOK_ID);
+    if (rook.action.kind === "walk") this.faces = null;
     if (!t) return;
     if (near(rook.pos, t.stand(), 0) || near(rook.pos, t.at(), reachOf(t))) {
       this.going = null;
       this.game.command(ROOK_ID, { action: { kind: "idle" } });
+      // He turns to whoever or whatever he walked up to (Ladi, 8 Dec: "Rook turns away from people when you click on them to interact").
+      this.faces = t;
       this.answer(t);
     } else if (this.game.players.some((p) => p.id !== ROOK_ID && p.pos.x === t.at().x && p.pos.y === t.at().y) && rook.action.kind === "idle") {
       // A person who moved: after them again.
@@ -634,6 +639,7 @@ export class CampRoom {
     }
     // Sat at his place, he faces the fire.
     if (this.satAt >= 0) out.push({ id: ROOK_ID, ...this.tile(CAMP.end.looks) });
+    else if (this.faces && this.player(ROOK_ID).action.kind !== "walk") out.push({ id: ROOK_ID, ...this.faces.at() });
     return out;
   }
 

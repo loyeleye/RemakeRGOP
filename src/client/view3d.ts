@@ -23,7 +23,7 @@ import { RESCUE_LOOK, RescueFx, type VillagerRig } from "./rescue-dress.js";
 import { OffspringFx } from "./offspring-dress.js";
 import { dressField } from "./field-dress.js";
 import { dressYard } from "./yard-dress.js";
-import { CampFx, Run2Fx, dressCamp, dressDayPoles } from "./camp-dress.js";
+import { CampFx, Run2Fx, POLE_GLINT, dressCamp, dressDayPoles, glintPoles } from "./camp-dress.js";
 import { Run2SceneFx } from "./run2-scene.js";
 import { RUN2, RUN2_LIGHTS, RUN2_PIECES } from "../engine/run2.js";
 import { TRIAL } from "../engine/trial.js";
@@ -4160,6 +4160,7 @@ export class World {
       p.shadow.material.opacity = C.shadow.k * (1 - n);
     }
   }
+  private poleK = 0;
   private dawnT0 = -1;
   private dayT0 = -1;
   private dayK = -1;
@@ -4176,6 +4177,10 @@ export class World {
     }
     const dt = Math.min(0.1, Math.max(0, time - this.dayLast));
     this.dayLast = time;
+    // "Don't touch those.": her poles show up while she says it.
+    const pk = this.poleK + ((day.poles ? 1 : 0) - this.poleK) * Math.min(1, POLE_GLINT.ease * dt);
+    if (pk > 0.003 || this.poleK > 0.003) glintPoles(this.scene, pk, time);
+    this.poleK = pk;
     // The dawn (DAY.dawn): up from the cool dusk to the silver day (look C), with no warm colour.
     if (day.dawn) {
       if (this.dawnT0 < 0) this.dawnT0 = time;

@@ -18,6 +18,8 @@ export interface DayLine {
   thought?: true;
   /** Wording not yet agreed by Ladi: shown with the draft mark. */
   draft?: true;
+  /** She means the poles at her stump: she turns to them as she says it, and they show up (client: the poles' glint). */
+  poles?: true;
   /** A hold before it is said, past the usual breath (seconds): he is heard taking in what was just said. */
   hold?: number;
   /** Said once Rook has walked to the nearest ring lamp and set it right (DAY.fix). */
@@ -42,7 +44,7 @@ export const DAY = {
     { key: "gate", at: [2, 4], looks: [0.5, 12], from: [-5, -3] },
     { key: "lantern", at: [4, -6], looks: [6, -7] },
     { key: "outrider", at: [7, -5], looks: [6, -7], from: [-3, -1] },
-    { key: "boy", at: [-10, -2], looks: [-8, -2], act: "sit" },
+    { key: "boy", at: [-10, -2], looks: [-8, -2], act: "sitground" },
   ] as { key: string; at: [number, number]; looks: [number, number]; act?: string; /** Where they stand for the morning's talk at the pot, before going to their place. */ from?: [number, number] }[],
   /**
    * The morning's talk at the pot (the set of 7 Dec, V28 to V32; Ladi, 7 Dec: it plays as Rook comes to the pot, before the free taps,
@@ -95,7 +97,7 @@ export const DAY = {
           T("rook", "Let me take a look..."),
           { ...T("rook", "You're trimming them too long. That one will last till morning now."), lamp: true },
         ],
-        again: [T("lamp", "Don't touch those. I've only just done them, and they've got to be right.")],
+        again: [{ ...T("lamp", "Don't touch those. I've only just done them, and they've got to be right."), poles: true }],
         once: [T("rook", "Too heavy for lamp work.", true)],
       },
       gate: {
