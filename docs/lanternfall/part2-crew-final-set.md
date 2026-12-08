@@ -347,7 +347,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
 - **More crew lines for the run, DRAFTS put to Ladi 8 Dec 11:40 AM, not picked, no takes** (record:
   `workflow/run2-barks-test.md`). Ladi, 11:38 AM, on my first timer lines: "It doesn't match the runs vibe".
   The run is the crew at their happiest, so the timer lines are the crew enjoying the fire (second half,
-  when it is high): the gate one, "Feel that! You can feel that from here!" / the cook, "Mind your
+  when it is high): the gate one, "It's lit! I said it never would, and it's lit!" (untested; replaces "Feel that! You can feel that from here!", which Ladi said does not sound like him, 8 Dec 12:03 PM) / the cook, "Mind your
   eyebrows!" / the lamp hand, "It's never been this high! Look at it, look at it!" / the lantern man, "It's
   drawing now. Hear that? That's it drawing." Also on the timer: the cook, toward the wagons, "Lad! You're
   all right there. Stay there." Only when it happens: the lamp hand, when one of her own goes in (first
