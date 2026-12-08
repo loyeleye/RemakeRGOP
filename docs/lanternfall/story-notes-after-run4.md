@@ -3058,4 +3058,9 @@ Ladi's three notes in the build thread (5:26, 5:41 and 5:42 AM) and the build th
 - Dropped for Ladi's 8 Dec ruling on hints about the woman: the gate one asking someone to watch the gate.
 - Recommended and not ruled: drop Outrider's bank-8 line now that V85 says the same thing at the same moment.
 - Asked of the build: whether the yard has more shapes than the camp, so the gate one's line is true.
-
+- 5:53 AM, build thread's word (a relay, not Ladi's): nothing is wired. The count holds: the camp has seven
+  shapes (three down the road, two north, one east, one west) and the yard eleven, of which the five along
+  the south wall are the ones a player clearly sees; the north four were moved outside the wall at Ladi's ask
+  and cannot be seen. So the gate one's line is true if he looks at the south wall, and I asked the build
+  for that. The bank-8 line and V85 can play about 3 s apart today; the build removes the bank-8 line if
+  Ladi drops it.
