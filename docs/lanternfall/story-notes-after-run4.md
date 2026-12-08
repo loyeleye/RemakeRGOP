@@ -3033,3 +3033,19 @@ is the later word.
 - 4:42 AM, gameplay thread's word (a relay, not Ladi's): the Gemini take on the new words was already made
   with the two-questions note before Ladi's card, and it is wired and with the build (6.70 s). No plain take
   is planned unless Ladi hears "Why?" come out wrong. So Ladi's assumption at 4:41 AM was right.
+
+## 8 Dec, 5:35 AM: Outrider's line when the crew's wisps stop counting (V85, run 2)
+
+Ladi (gameplay thread, 5:34 AM, copied by the server): "Outrider should say \"We can't get it any warmer than
+this. The rest is on you, friend.\" or something like that. cc: Story thread what the line should be"
+
+Gameplay thread's word: from the half mark (8 of 16 banks) a crew member's wisp at the brazier fizzles and
+does not count; Ladi could not tell what the fizz meant, so Outrider says it the first time it happens.
+
+My answer: Ladi's words, unchanged. Reasons: it says the mechanic in his own terms (they cannot, Rook
+can); it pays off his line at the ask, "We never once got it past warm." (V69); it has his "friend"; and it
+is short enough for the middle of a run. I did not write alternatives, because the words are Ladi's and I
+have nothing better. In the set as V85 with the two questions and a note; on the lines page and the
+read-through. Sent to the gameplay thread (ElevenLabs, which it prices for Ladi first) and the build
+thread. No take is approved by anything I sent.
+

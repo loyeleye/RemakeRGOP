@@ -331,6 +331,19 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   "I". She means every word. Her voice stays steady and ordinary from start to end.
 - T12 Rook, thought: "One fire, then three nights' walking."
 
+### 8. In the yard run (run 2)
+- **V85 Outrider, called across the yard, once:** "We can't get it any warmer than this. The rest is on you, friend."
+  [LADI'S OWN WORDS, 8 Dec 5:34 AM, gameplay thread: "Outrider should say \"We can't get it any warmer than
+  this. The rest is on you, friend.\" or something like that. cc: Story thread what the line should be". My
+  answer 5:35 AM: these words, unchanged. No take yet.]
+  What the player sees: past the half mark a crew member's wisp reaches the great brazier and dies in it with
+  a puff; it does not count. The first time that happens, Outrider says this. From then on only Rook's wisps
+  feed the fire.
+  What he has just seen: the first of his people's wisps go out in the brazier, at the point where they have
+  always stalled ("We never once got it past warm.", V69). What he wants: Rook to carry the rest.
+  Note: Frank and hearty, called over the noise of the fire. He is telling Rook a plain fact about his own
+  crew and handing the job over. The weight is on "you". Short, because it plays in the middle of the run.
+
 ### 9. After the fire (run 2's ending; the great brazier is roaring)
 - **V77 Rook:** "Now where's this iron of yours?" Strength 1.
   Scene: the great brazier is roaring. The crew cheered and have gone still, and nobody is moving toward any
