@@ -432,7 +432,7 @@ export class Run2Room {
       warm: RUN2.warm,
       ...(this.fizz ? { fizz: this.fizz } : {}),
       looks: this.looks(),
-      shades: RUN2.shades.spots.map(([x, y]) => ({ x: this.game.board.center.x + x, y: this.game.board.center.y + y })),
+      shades: (this.filled < RUN2.warm ? RUN2.shades.inside : RUN2.shades.spots).map(([x, y]) => ({ x: this.game.board.center.x + x, y: this.game.board.center.y + y })),
       ...(this.shadesGo >= 0 ? { shadesGo: this.shadesGo } : {}),
       ...(e ? { end: { at: e.at, ...(e.lines !== undefined ? { lines: e.lines } : {}), ...(e.lit !== undefined ? { lit: e.lit } : {}), ...(e.held !== undefined ? { held: e.held } : {}), ...(e.done ? { done: true as const } : {}) } } : {}),
       ...(this.inn ? { scene: { in: this.inn.view() } } : e && RUN2.end.scene && !RUN2.end.cage ? { scene: { end: this.yard?.view() ?? { tick: this.game.tick, beat: "cheer" as const, eye: { x: this.game.board.center.x, y: this.game.board.center.y, span: 0 } } } } : {}),

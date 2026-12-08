@@ -140,3 +140,17 @@ describe("run 2's experiment count of lights", () => {
     expect([RUN2.banks, RUN2.warm, RUN2.outrider[1]!.at]).toEqual([16, 8, 15]);
   });
 });
+
+describe("run 2's shapes", () => {
+  it("stand inside the walls until the fire is warm, then are given their spots past them", () => {
+    const { room } = (() => {
+      const room = new Run2Room({ every: () => () => {} }, () => 0.5);
+      room.connect(() => {}).message(JSON.stringify({ t: "hello" }));
+      return { room };
+    })();
+    const c = room.state.game.board.center, ys = () => room.view().story!.run2!.shades!.slice(0, 4).map((s) => s.y - c.y);
+    expect(ys()).toEqual(RUN2.shades.inside.slice(0, 4).map((s) => s[1]));
+    (room as unknown as { filled: number }).filled = RUN2.warm;
+    expect(ys()).toEqual(RUN2.shades.spots.slice(0, 4).map((s) => s[1]));
+  });
+});

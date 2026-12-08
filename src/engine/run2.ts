@@ -45,7 +45,7 @@ export const RUN2 = {
    * Ladi, 8 Dec: the four at the top stand outside the north wall (they were against its inner face), and the two at the sides a tile further out.
    * `boy` 1: his figure stands by the wagons, hood up, through the walk in and the run, where the ending and run 3 have him; he does nothing.
    */
-  shades: { spots: [[-9, -12.4], [-5.5, -12.6], [6, -12.5], [9.5, -12.4], [-14, -1.5], [13.6, -8.4], [-11.2, 11.75], [-5.8, 11.8], [1.8, 11.75], [7.4, 11.8], [11.6, 11.75]] as [number, number][], leaveSec: 2, fadeSec: 1.5, /** The side ones are turned so the eye never sees a flat cut-out more than this far edge on (radians). */ turn: 0.8 },
+  shades: { /** Ladi, 8 Dec, later: "have the shadows appear inside the walls like you had before but halfway they move back to their current positions": until the fire is warm (RUN2.warm) they stand at `inside`, then draw back to `spots` at `glide` tiles a second. */ inside: [[-9, -10.6], [-5.5, -10.8], [6, -10.7], [9.5, -10.6], [-13, -1.5], [12.6, -8.4], [-11.2, 11.75], [-5.8, 11.8], [1.8, 11.75], [7.4, 11.8], [11.6, 11.75]] as [number, number][], glide: 0.7, spots: [[-9, -12.4], [-5.5, -12.6], [6, -12.5], [9.5, -12.4], [-14, -1.5], [13.6, -8.4], [-11.2, 11.75], [-5.8, 11.8], [1.8, 11.75], [7.4, 11.8], [11.6, 11.75]] as [number, number][], leaveSec: 2, fadeSec: 1.5, /** The side ones are turned so the eye never sees a flat cut-out more than this far edge on (radians). */ turn: 0.8 },
   boy: 1,
   /** Where everyone starts (the maps thread's run2 people; Rook on the yard's north rim, the gameplay thread's move, 30 Nov). The lantern man is its "weigher". The boy is not one of the game's players: his figure is added by the room (`boy`, above). */
   rook: [0, -4] as const,

@@ -248,7 +248,7 @@ export class CampFx {
     }
   }
 
-  step(o: { /** Run 2: how far a nightshade may be turned from the eye (RUN2.shades.turn). */ turn?: number; /** The nightshades draw back from the light and are gone, over this many seconds (run 2). */ leave?: number; c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number }; day?: NonNullable<Camp["day"]>; by?: THREE.Vector3 }) {
+  step(o: { /** Run 2: how far a nightshade may be turned from the eye (RUN2.shades.turn). */ turn?: number; /** The nightshades draw back from the light and are gone, over this many seconds (run 2). */ leave?: number; /** Run 2: a nightshade whose spot has moved glides to it at this many tiles a second. */ glide?: number; c: Camp; time: number; half: { w: number; h: number }; camAt: { x: number; z: number }; day?: NonNullable<Camp["day"]>; by?: THREE.Vector3 }) {
     const L = CAMP_LOOK, dt = Math.min(0.1, Math.max(0, o.time - this.last)), first = this.last === 0;
     this.last = o.time;
     // Fewer than stand here (the day's dawn is over and they have gone): cleared, so the dusk's come one by one to their own spots.
@@ -295,9 +295,18 @@ export class CampFx {
         });
       }
     }
-    for (const sh of this.shades) {
+    for (const [i, sh] of this.shades.entries()) {
       sh.mixer?.update(dt * 0.25);
       if (this.shadeK < 1) continue;
+      // Its spot has moved (run 2, the fire warm: they draw back past the walls): it glides there, in plain sight.
+      const to = o.c.shades[i], dx = to ? to.x + 0.5 - o.half.w - sh.home.x : 0, dz = to ? to.y + 0.5 - o.half.h - sh.home.z : 0, far = Math.hypot(dx, dz);
+      if (far > 0.01 && o.glide) {
+        const k = Math.min(1, (o.glide * dt) / far);
+        sh.home.x += dx * k;
+        sh.home.z += dz * k;
+        sh.root.position.set(sh.home.x + Math.cos(sh.face) * sh.off, 0, sh.home.z - Math.sin(sh.face) * sh.off);
+        continue;
+      }
       const seen = Math.hypot(sh.root.position.x - o.camAt.x, sh.root.position.z - o.camAt.z) < L.shade.offCam;
       if (o.time < sh.next || seen) continue;
       sh.next = o.time + L.shade.every[0] + Math.random() * (L.shade.every[1] - L.shade.every[0]);
