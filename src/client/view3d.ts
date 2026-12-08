@@ -1476,6 +1476,8 @@ const WAYSIDE_ACTS: Record<string, string[]> = { holdbowl: ["holdbowl", "sit", "
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
+/** How long Rook's "staffdown" runs before the bowl is in his hands (seconds; the cast thread's clip is 1.6). */
+const ROOK_STAFF_DOWN = 1.6;
 /**
  * The bowl held by the crew sat at dinner (the cast thread's camp-bowl.glb and "holdbowl" clip, 8 Dec, drafts): its size as a share of the
  * figure's height, where its middle sits from the bowl hand's wrist (shares of the height: his left, up, forward), and the build's steam.
@@ -3852,7 +3854,9 @@ export class World {
         b.g.position.x += (o[0] * Math.cos(f) + o[2] * Math.sin(f)) * figH;
         b.g.position.y += o[1] * figH;
         b.g.position.z += (-o[0] * Math.sin(f) + o[2] * Math.cos(f)) * figH;
-        b.g.visible = true;
+        // His bowl is in his hands once the staff is down.
+        const sT = (rig.body.userData as { staffT?: number }).staffT;
+        b.g.visible = !(rig.body.userData.anim as CastAnim).has("staffdown") || (sT !== undefined && time - sT >= ROOK_STAFF_DOWN);
         b.steam.forEach((sp, i) => {
           const u = (time / B.steam.sec + i / b!.steam.length + a.id * 0.37) % 1;
           sp.position.set(Math.sin((u + i) * 5) * 0.03, 0.04 + u * B.steam.rise, 0);
@@ -5677,6 +5681,12 @@ export class World {
         // The camp's dinners: whoever has a bowl holds it (the cast thread's "holdbowl", with its sip); the lamp hand with her squeezebox on the second night keeps her hands in her lap.
         if (act === "sit" && this.campBowls.has(p.id)) act = "holdbowl";
         else if (act === "sit" && st.camp?.night2 && rig.cast === "crew-lamp-sit") act = "sitlap";
+        // Rook lays his staff down before he takes his bowl (the cast thread's "staffdown", a one-shot that ends where "holdbowl" begins).
+        const U = rig.body!.userData as { staffT?: number };
+        if (act === "holdbowl" && anim.has("staffdown")) {
+          if (U.staffT === undefined) (U.staffT = time), anim.hold("staffdown");
+          else if (time - U.staffT >= ROOK_STAFF_DOWN) anim.release();
+        } else if (U.staffT !== undefined) (U.staffT = undefined), anim.release();
         const actClip = act ? (WAYSIDE_ACTS[act] ?? [act]).find((n) => anim.has(n)) : undefined;
         // Run 6, v5: her walk with the boy by the shoulder plays while she moves, where the cast has it.
         if (actClip && (!moving || act === "lead") && p.beam === null) anim.set(actClip as CastMove);
