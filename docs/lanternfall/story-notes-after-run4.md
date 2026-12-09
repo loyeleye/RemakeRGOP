@@ -3665,3 +3665,13 @@ Ladi then edited the first option to "Let's play again." (full stop) and added, 
 prompt Fen to start explaining and Dounia correcting Fen." Both are in the script page.
 Ladi, 3:45 AM: "She doesn't have to say anything to start "How do I play?" Fen can jump in and start
 explaining." So my reuse of "Fen does the talking." there is out; Fen answers the option himself.
+
+**9 Dec, 3:45 AM: the ball game's script accepted as a whole [L, story thread].** Ladi: "Yes let's do it", in
+answer to my "is the game's script ready to go to the build?" Accepted with it: the routine (Fen "You go in the
+middle, Mister, and whatever you do, don't let it touch you." / Dounia "He catches it, Fen. If he misses one he
+has to leave." / "Now I bend it." / Fen "She's bending it, Mister, so you have to bend too." / Dounia "He
+doesn't bend, Fen. He watches my foot, not the ball." / Rook "Which foot?" / Dounia "Ready, Fen?"), Fen's game
+lines ("That was luck, Mister! It didn't look like luck, though." / "Good catch, Mister!" / "I'll get it!" /
+nothing at the win), the rules heard once, and Ladi's three options ("Let's play again." / "How do I play?" /
+"Never mind."). CUT: Dounia's "Miss one and we're done with you." Page: `part2-ball-game-script.md`. Sent to
+the build and to the gameplay and voice thread with Ladi's messages attached. Takes still need Ladi's go there.

@@ -25,3 +25,13 @@ does not laugh out loud. The pleasure is under the words and she is hiding it.
 | 8 | "Fen, he hasn't had enough." | He has asked to play again after a miss. | To play again and not say so. | Pleased and hiding it. Dry, to Fen, a little mock-weary. |
 | 9 | "Fine, he can catch. Stop grinning at him, Fen." | He has caught every ball of three rounds. | To give as little as she can, and for Fen not to show how pleased they both are. | Grudging, beaten and secretly glad. "Fine" is short. The second sentence is sharper, to cover the first. |
 | 10 | "Are you playing again? Fen wants to know." | The game is over, the lamp is lit and the man is still there. | Another game, and not to be caught wanting it. | The only line said straight to him. The question comes out quicker and more open than she means, a girl of 15 for a moment. Then the cover, cooler, with her eyes off him. |
+
+## Changed with the routine (accepted by Ladi with the whole script, 9 Dec 3:45 AM)
+Line 3 ("Miss one and we're done with you.") is CUT. Line 5 is split in two. New lines of hers:
+| # | Line | What she has just heard or seen | What she wants | Note (the feeling first) |
+|---|---|---|---|---|
+| 3 | "He catches it, Fen. If he misses one he has to leave." | Fen has just told the man not to let the ball touch him. | To put Fen right, and to make the rule up as she goes. | Patient and superior, a big sister to Fen. She does not look at the man. "He has to leave" is a rule she has just invented and is pleased with; light, not cold. |
+| 5a | "Now I bend it." | He got through the first round. | To show what she can do. | Cool and sure, showing off. Said to nobody in particular. |
+| 5b | "He doesn't bend, Fen. He watches my foot, not the ball." | Fen has told the man he has to bend too. | To put Fen right again without laughing. | Dry and flat, the patience wearing a little. Still about the man, never to him. |
+| 5c | "Ready, Fen?" | The man has asked her "Which foot?" | To go on as if he had not spoken. | Unbothered. Not a snub she works at: she simply does not hear him. Brisk, eyes on Fen. |
+Fen's game lines and Rook's "Which foot?" have no notes here yet; ask if they are to be directed takes.
