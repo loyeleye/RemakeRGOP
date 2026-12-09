@@ -52,7 +52,7 @@ describe("monkey in the middle: a game", () => {
       const [from, to] = s.kicker === "fen" ? [s.fenTo, s.nieceTo] : [s.nieceTo, s.fenTo];
       const want = crossing(s.kicker, from, to, s.kick, cols)[0]!;
       const fen = s.fen, niece = s.niece, phase = s.phase;
-      monkeyStep(s, good ? Math.sign(want - s.rook) : 0, rand);
+      monkeyStep(s, good ? want - s.rook : 0, rand);
       if (phase === "glide") {
         for (const [was, now, dest] of [[fen, s.fen, s.fenTo], [niece, s.niece, s.nieceTo]] as const) {
           const step = Math.abs(now - was);

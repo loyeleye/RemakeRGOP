@@ -28,10 +28,14 @@ export const MONKEY = {
    * curves; a drawn curve is still straight when the two end in one column, so round 3's 0.08 comes to about one kick in
    * five (Ladi, 9 Dec 11:47 AM PT: "Let's try to move the third round's distribution to be between 15-25% straight").
    */
+  // `rook`: the squares he may go in a tick, toward the column asked for. Ladi, 9 Dec 12:29 PM PT, which replaces the running
+  // rule above: "He should be able to run every round and so should the kids, starting on round 2 they run the whole time." So he
+  // goes two a tick in every round; the two always run in rounds 2 and 3, to their last square (noRun 0); in round 1 they
+  // sometimes run and walk the last 2 ticks (this build's reading of "able to": DRAFT).
   rounds: [
-    { cols: 5, straight: 1, run: 0, noRun: 2 },
-    { cols: 5, straight: 1 / 3, run: 0.4, noRun: 2 },
-    { cols: 7, straight: 0.08, run: 1, noRun: 2 },
+    { cols: 5, straight: 1, run: 0.4, noRun: 2, rook: 2 },
+    { cols: 5, straight: 1 / 3, run: 1, noRun: 0, rook: 2 },
+    { cols: 7, straight: 0.08, run: 1, noRun: 0, rook: 2 },
   ],
   /** Catches that win a round. Three since 9 Dec (Ladi: "let's do 3 per round so the round 2 explanation makes sense (since Dounia says she is the one who is kicking on that round)"): the two take turns, so round 1 is Fen, Dounia, Fen, and round 2 opens on her kick. It was two, one from each. */
   catches: 3,
@@ -128,7 +132,7 @@ function glide(at: number, to: number, runs: boolean, noRun: number) {
 export function monkeyStep(s: MonkeyState, move: number, rand: () => number) {
   if (s.phase === "won" || s.phase === "missed") return;
   const R = MONKEY.rounds[s.round]!;
-  if (s.phase === "glide" || s.phase === "settle") s.rook = Math.max(0, Math.min(R.cols - 1, s.rook + Math.sign(move)));
+  if (s.phase === "glide" || s.phase === "settle") s.rook = Math.max(0, Math.min(R.cols - 1, s.rook + Math.sign(move) * Math.min(Math.abs(move), R.rook)));
   if (s.phase === "glide") {
     s.fen = glide(s.fen, s.fenTo, s.fenRuns, R.noRun);
     s.niece = glide(s.niece, s.nieceTo, s.nieceRuns, R.noRun);

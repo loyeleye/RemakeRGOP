@@ -323,7 +323,7 @@ export class StreetLampRoom extends Run9Room {
     // Her words at the game's start or a round's are read before the next kick.
     if (g.tick < this.holdUntil) return this.putGame();
     const round = m.round, was = m.phase, hers = m.kicker === "niece", D = STREET_NIGHT3.dounia, F = STREET_NIGHT3.fen;
-    monkeyStep(m, Math.sign(this.want - m.rook), this.roll);
+    monkeyStep(m, this.want - m.rook, this.roll);
     // The whole width for the last round: the columns count from further west (engine/monkey.ts), and so does the one he asked for.
     if (m.round !== round) this.want += (MONKEY.rounds[m.round]!.cols - MONKEY.rounds[round]!.cols) / 2;
     this.putGame();

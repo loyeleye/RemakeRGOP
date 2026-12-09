@@ -38,7 +38,7 @@ export const CITY_LOOK = {
   /** The Fixer's door from the street (the way back into the hub): the ring on the ground before it, its slow pulse (a second), and the light the open door throws. */
   streetDoor: { ring: "#ffd98a", r: 0.55, pulse: 2.4, power: 14, reach: 6 },
   /** The third night's ball (a stitched leather ball, drawn in code: nothing to credit) and the marks of its game: his row's squares, the square it crossed on, and the kicker's arrow. `feet`/`side`: where it lies from whoever has it; `hop`: how high a kick lifts. */
-  ball: { r: 0.24, glow: 0.35, color: "#8a6a48", feet: 0.38, side: 0.12, hop: 0.45, square: "#ffe9b0", squareA: 0.16, cross: "#ffd98a", crossA: 0.55, arrow: 1.5, arrowColor: "#fff3cf", arrowAhead: 1.5 },
+  ball: { r: 0.17, glow: 0.35, color: "#8a6a48", feet: 0.38, side: 0.12, hop: 0.45, square: "#ffe9b0", squareA: 0.16, cross: "#ffd98a", crossA: 0.55, arrow: 1.5, arrowColor: "#fff3cf", arrowAhead: 1.5 },
   /** The lift's lit column beyond the gate, and the two far beacons. */
   column: { r: 0.7, h: 70, color: "#dcecff", glow: 9 },
   beacon: { h: 26, size: 22, color: "#fff2d0" },

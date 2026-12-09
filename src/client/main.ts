@@ -4242,7 +4242,11 @@ function frame(now: number) {
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
-  if (room?.story?.city?.lantern) st.looks = [...city9Looks(room.story.city, drawSnap, me), ...(room.story.street?.looks.filter((l) => l.id !== me) ?? [])];
+  // The lantern's aim turns him (city9Looks), but not in the street's ball game: there the room turns him to whoever is kicking.
+  if (room?.story?.city?.lantern) {
+    const mine = room.story.street?.game ? room.story.street.looks.find((l) => l.id === me) : undefined;
+    st.looks = mine ? room.story.street!.looks : [...city9Looks(room.story.city, drawSnap, me), ...(room.story.street?.looks.filter((l) => l.id !== me) ?? [])];
+  }
   world.render(st);
   chainCoverDrawn();
   drawOverlay(g, cam, st);
