@@ -8,6 +8,9 @@ voice take.
 - 10:17 PM: "Fen's district as of now is the same place as Fixer's hub. Does the draining account for that?"
   and "If not, we need to move Fen or the hub elsewhere". It did not: the Arc 2 drain beat (22 Nov) reads "he
   pulls a district's light for the tribute, knowing. People die. Fen's family lives there."
+  (That 22 Nov wording is out of date on one point. Ladi, 28 Nov: "She was going to drain that district
+  anyway; Rook coming up with the shipment is a bonus" and "he knew it was coming and did nothing to help the
+  people evacuate". The order drains it; Rook knows and stays silent.)
 - 10:21 PM: "Moving him has very little resource cost honestly. You can still see Fen hanging out on Fixer's
   street during the day and give them an excuse that they are visiting someone. Hell, you can just say that she
   was camped at one of the diners / shops near Fixer's hub waiting for any news of Fen. And then have them visit
