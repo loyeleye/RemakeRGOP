@@ -144,7 +144,10 @@ export const STREET_LAMP = {
  * The third night at the lamp (the story thread's lines, accepted by Ladi on 9 Dec: "Okay lamp scene lines are good"; its
  * record is docs/lanternfall/part2-fen-inn-beats.md on main). Fen, tapped while the lamp is dark, asks for it (each tap);
  * once it burns the two play in its light, and a tap on him is his talk about Solenne, once: the ball comes back to his
- * feet and he says no more. His mother at her door: one exchange a tap, the last repeating. Dounia is wordless.
+ * feet and he says no more. His mother at her door: one exchange a tap, the last repeating.
+ * Dounia's ten are the story thread's too, accepted by Ladi on 9 Dec, 3:28 AM PT ("Your new 10 works and so do 1-9"; the
+ * record is docs/lanternfall/workflow/dounia-lines-test.md on main; Ladi before that: "Dounia needs some lines."). She does
+ * not talk to strangers: she talks to Fen about Rook, and to Rook himself only in the last. She has no voice yet (text only).
  */
 export const STREET_NIGHT3 = {
   fenAsk: D("Fen", "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."),
@@ -154,6 +157,25 @@ export const STREET_NIGHT3 = {
     [D("Fen's mother", "He talks about people at a fire. Who were they?"), D("Rook", "Salvagers. Their cook fed him, the same as she fed me.")],
     [D("Fen's mother", "We go home in the morning. It's too far to cross before the bell.")],
   ],
+  /**
+   * Dounia's (word for word): `dark` tapped while the lamp is dark; `play` at the tap that starts the first game and
+   * `rule` after it, before the first kick; `luck` the first time he catches a kick of hers in round 1; `round2` and
+   * `round3` as those rounds start; `missed` at a miss; `again` at the tap that starts another after a miss; `won` at
+   * the third round's end; `after` at a tap after a win (Ladi: "she can just ask Rook if he wants to play again and play it
+   * off as Fen asking maybe"): each tap asks it again until a game is on, and the tap after she has asked is his yes.
+   */
+  dounia: {
+    dark: D("Dounia", "Fen does the talking."),
+    play: D("Dounia", "Fen. He wants to play."),
+    rule: D("Dounia", "Miss one and we're done with you."),
+    luck: D("Dounia", "That was luck. Fen, tell him that was luck."),
+    round2: D("Dounia", "Now I bend it. Watch my foot, not the ball."),
+    round3: D("Dounia", "Go back, Fen, further than that. We're using the whole street."),
+    missed: D("Dounia", "That's past you. The one in the middle fetches it."),
+    again: D("Dounia", "Fen, he hasn't had enough."),
+    won: D("Dounia", "Fine, he can catch. Stop grinning at him, Fen."),
+    after: D("Dounia", "Are you playing again? Fen wants to know."),
+  },
   /** Where the two play once it burns (city tiles): Fen at the lane's north end and Dounia 10 tiles south of him down its middle, and the ball's ticks in the air and between kicks. */
   play: { fen: [-26, 3] as XY, dounia: [-26, 13] as XY, fly: 4, rest: 4, step: 0.35 },
   /**

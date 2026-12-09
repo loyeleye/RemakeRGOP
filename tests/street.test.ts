@@ -305,9 +305,10 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     tapOn(k, "Fen");
     tapOn(k, "Fen");
     expect(words()).toEqual(Array(2).fill("Fen: Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."));
-    // Dounia has nothing to say, and there is no game in the dark.
+    // Dounia leaves the talking to Fen, and there is no game in the dark.
     tapOn(k, "Dounia");
     expect(k.r.street.monkey).toBeNull();
+    expect(words().at(-1)).toBe("Dounia: Fen does the talking.");
     said.length = 0;
     for (let i = 0; i < 4; i++) tapOn(k, "Fen's mother");
     expect(words()).toEqual([
@@ -395,6 +396,9 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     // Free again, and she will start another.
     tapOn(k, "Dounia");
     expect(r.street.monkey).not.toBeNull();
+    // Her words (the story thread's, accepted by Ladi): to Fen about him, at the start, the miss, and the tap for another.
+    expect(k.said.filter((l) => l.who === "Dounia").map((l) => l.text)).toEqual(["Fen. He wants to play.", "Miss one and we're done with you.", "That's past you. The one in the middle fetches it.", "Fen, he hasn't had enough."]);
+    expect(k.said.filter((l) => l.who === "Dounia").every((l) => l.quiet)).toBe(true);
   });
 
   it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
@@ -420,5 +424,28 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect([...seen]).toEqual([5, 7]);
     expect(r.storyView().street!.ended).toBe("won");
     expect(r.storyView().street!.coin).toBe(true);
+    // Her words through a won game, each once and in order; then a tap has her ask (to Rook himself, this once), and the tap after that is his yes.
+    const hers = () => k.said.filter((l) => l.who === "Dounia").map((l) => l.text), D = STREET_NIGHT3.dounia;
+    expect(hers().filter((t) => t !== D.luck.text)).toEqual([D.play, D.rule, D.round2, D.round3, D.won].map((l) => l.text));
+    expect(hers().filter((t) => t === D.luck.text).length).toBeLessThanOrEqual(1);
+    k.said.length = 0;
+    tapOn(k, "Dounia");
+    expect(r.street.monkey).toBeNull();
+    expect(hers()).toEqual(["Are you playing again? Fen wants to know."]);
+    tapOn(k, "Dounia");
+    expect(r.street.monkey).not.toBeNull();
+    expect(hers()).toEqual(["Are you playing again? Fen wants to know.", "Fen. He wants to play."]);
+    expect(Object.values(D).map((l) => l.text)).toEqual([
+      "Fen does the talking.",
+      "Fen. He wants to play.",
+      "Miss one and we're done with you.",
+      "That was luck. Fen, tell him that was luck.",
+      "Now I bend it. Watch my foot, not the ball.",
+      "Go back, Fen, further than that. We're using the whole street.",
+      "That's past you. The one in the middle fetches it.",
+      "Fen, he hasn't had enough.",
+      "Fine, he can catch. Stop grinning at him, Fen.",
+      "Are you playing again? Fen wants to know.",
+    ]);
   });
 });

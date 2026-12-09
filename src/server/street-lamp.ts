@@ -8,6 +8,7 @@ import { Board, Mover, Tile, pt, type Pt } from "../engine/board.js";
 import { CITY_PLACE, cityTile, type CityView, type XY } from "../engine/city.js";
 import { RUN9, type LanternView } from "../engine/city9.js";
 import type { ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
+import { TICK_MS } from "../engine/game.js";
 import { MONKEY, monkeyStart, monkeyStep, type MonkeyState } from "../engine/monkey.js";
 import { STREET, STREET_LAMP, STREET_NIGHT3, STREET_THOUGHT } from "../engine/street.js";
 import { voiced } from "../engine/voiced.js";
@@ -51,6 +52,12 @@ export class StreetLampRoom extends Run9Room {
   private want = 0;
   private ended: { won: boolean; until: number } | null = null;
   private coin = false;
+  /** Dounia's lines (STREET_NIGHT3.dounia): what waits to be said this tick; the game held until this tick while her words at its start or a round's are read; how the last game ended; whether she has asked him to play again since a win; her "luck" said this game. */
+  private says: StoryLine[] = [];
+  private holdUntil = 0;
+  private last: "won" | "missed" | null = null;
+  private asked = false;
+  private luck = false;
   private roll: () => number;
 
   constructor(clock: Clock = realClock, seed: () => number = () => Math.floor(Math.random() * 2 ** 31)) {
@@ -172,10 +179,20 @@ export class StreetLampRoom extends Run9Room {
       if (name === "Fen" && !this.lampLit()) say([N.fenAsk]);
       else if (name === "Fen" && !this.fenTalked && !this.monkey) (this.fenTalked = true), say(N.fenLit);
       else if (name === "Fen's mother") say(N.mother[Math.min(this.motherSaid++, N.mother.length - 1)]!);
-      else if (name === "Dounia" && this.lampLit() && !this.monkey) this.startGame();
+      else if (name === "Dounia" && !this.lampLit()) say([N.dounia.dark]);
+      else if (name === "Dounia" && !this.monkey) {
+        // After a win she asks first (each tap, until the tap after she has asked: his yes).
+        if (this.last === "won" && !this.asked) (this.asked = true), say([N.dounia.after]);
+        else {
+          const first = this.last === null;
+          this.startGame();
+          this.dounia(...(first ? [N.dounia.play, N.dounia.rule] : this.last === "missed" ? [N.dounia.again] : [N.dounia.play]));
+        }
+      }
     }
     this.kickabout();
     this.stepGame();
+    lines.push(...this.says.splice(0));
     if (lines.length) this.send?.({ t: "say", lines });
     void g;
   }
@@ -219,11 +236,21 @@ export class StreetLampRoom extends Run9Room {
     return { fen: cityTile([0, G.fen]).y, rook: cityTile([0, G.rook]).y, dounia: cityTile([0, G.dounia]).y, x0: cityTile([G.west + (G.wide - cols) / 2, 0]).x };
   }
 
+  /** Dounia says these (text only: she has no voice yet), and the game waits while they are read. */
+  private dounia(...ls: { who: string; text: string }[]) {
+    const id = this.id("Dounia");
+    let sec = 0;
+    for (const l of ls) this.says.push({ who: l.who, text: l.text, player: id, ...(voiced(l.who, l.text) ? {} : { quiet: true as const }) }), (sec += STREET.read.base + STREET.read.perChar * l.text.length);
+    if (this.monkey) this.holdUntil = this.game.tick + Math.ceil((sec * 1000) / TICK_MS);
+  }
+
   private startGame() {
     this.monkey = monkeyStart(this.roll);
     this.want = this.monkey.rook;
     this.ball = null;
     this.ended = null;
+    this.luck = false;
+    this.asked = false;
     // The lantern shut for the game: its beam would lie over his row.
     if (this.shard) (this as unknown as { turnKey(): void }).turnKey();
     this.putGame();
@@ -240,7 +267,9 @@ export class StreetLampRoom extends Run9Room {
   private stepGame() {
     const m = this.monkey, g = this.game;
     if (!m) return;
-    const round = m.round, was = m.phase;
+    // Her words at the game's start or a round's are read before the next kick.
+    if (g.tick < this.holdUntil) return this.putGame();
+    const round = m.round, was = m.phase, hers = m.kicker === "niece", D = STREET_NIGHT3.dounia, say: { who: string; text: string }[] = [];
     monkeyStep(m, Math.sign(this.want - m.rook), this.roll);
     // The whole width for the last round: the columns count from further west (engine/monkey.ts), and so does the one he asked for.
     if (m.round !== round) this.want += (MONKEY.rounds[m.round]!.cols - MONKEY.rounds[round]!.cols) / 2;
@@ -252,7 +281,14 @@ export class StreetLampRoom extends Run9Room {
     }
     // Caught: it stops with him. Missed: it runs on to the other one.
     if (was === "fly" && m.phase === "pause") this.ball = null;
+    if (was === "fly" && m.phase !== "missed" && hers && round === 0 && !this.luck) (this.luck = true), say.push(D.luck);
+    if (m.phase === "won") say.push(D.won);
+    else if (m.phase === "missed") say.push(D.missed);
+    else if (m.round !== round) say.push(m.round === 1 ? D.round2 : D.round3);
+    if (say.length) this.dounia(...say);
     if (m.phase === "won" || m.phase === "missed") {
+      this.last = m.phase;
+      this.holdUntil = 0;
       if (m.phase === "won") this.coin = true;
       this.ended = { won: m.phase === "won", until: g.tick + 16 };
       this.monkey = null;
