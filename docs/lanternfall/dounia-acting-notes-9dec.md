@@ -35,3 +35,18 @@ Line 3 ("Miss one and we're done with you.") is CUT. Line 5 is split in two. New
 | 5b | "He doesn't bend, Fen. He watches my foot, not the ball." | Fen has told the man he has to bend too. | To put Fen right again without laughing. | Dry and flat, the patience wearing a little. Still about the man, never to him. |
 | 5c | "Ready, Fen?" | The man has asked her "Which foot?" | To go on as if he had not spoken. | Unbothered. Not a snub she works at: she simply does not hear him. Brisk, eyes on Fen. |
 Fen's game lines and Rook's "Which foot?" have no notes here yet; ask if they are to be directed takes.
+
+## Fen's five new game lines and Rook's one (asked for by the voice thread, 9 Dec 3:46 AM) [D notes]
+Fen in the game: 13, eager, proud to be the one explaining. He is sincere in every line and never knows he is
+funny. Nothing is played for a laugh.
+| Speaker | Line | What he has just heard or seen | What he wants | Note (the feeling first) |
+|---|---|---|---|---|
+| Fen | "You go in the middle, Mister, and whatever you do, don't let it touch you." | Dounia: "Fen. He wants to play." | To be the one who tells Mister how it goes, and to keep him safe. | Eager and proud, in a rush. "Whatever you do" is an earnest warning. He believes every word. |
+| Fen | "She's bending it, Mister, so you have to bend too." | Dounia: "Now I bend it." | To help Mister keep up. | Helpful and urgent, a little anxious for him, as if passing on something he must know. Weight on "bend too". |
+| Fen | "That was luck, Mister! It didn't look like luck, though." | Dounia has told him to tell the man it was luck; he has just seen a clean catch. | To do as he is told, and then to be honest. | First sentence dutiful and bright, called out. Second sentence quieter, puzzled and impressed, thinking aloud. He does not know he is undoing her. |
+| Fen | "Good catch, Mister!" | The man has caught Fen's own kick. | To cheer him. | Delighted and wholehearted. He has forgotten which side he is on. Short, shouted. |
+| Fen | "I'll get it!" | Dounia: "The one in the middle fetches it." The ball is rolling away. | To help. | Eager and kind, already running. Called over his shoulder. |
+| Rook | "Which foot?" | The girl has just told the boy, about him: "He watches my foot, not the ball." | To know which foot, because he means to play the children's game properly. | Plain and practical. A father taking a child's rule seriously. A real question, asked level to the girl at an ordinary pace. No smile in the voice. Weight on "Which". |
+For "Which foot?" I would use the Sogni clone at low strength, not Gemini: it is two plain words with nothing
+to direct, and it should sit flat so that her not answering is the whole joke. The voice thread adds Rook's
+profile and ACCENT note as usual.
