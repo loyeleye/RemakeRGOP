@@ -130,3 +130,11 @@ kicks the ball down the lane to him. Asked the build what its figures actually d
 ACCEPTED by Ladi, 9 Dec 4:31 AM ("But Fen's line works for this"): at the moment the lamp lights, FEN "It's
 on! Thank you, Mister! You can see all the way to the end!" [A]. What the two figures do around it is still to
 be settled with the build (no "look up" on the map).
+
+9 Dec, 4:34 AM, the build's word on the lamp-lit beat: the eye looks down on the lane from the south; a figure
+can only turn on the spot, walk, or play a clip it has. As built: the lamp's head glows and a pool of light
+comes up on the lane; both children turn to face the lamp post on the east wall; Fen's line shows in his
+bubble; Fen turns back toward Dounia about a second before she does; both walk to their ends of the lane and
+her kick is the first. A hop or cheer for Fen would need a new clip from the cast thread; my view is that it
+is not needed, since his line carries the cheer. Also built: the first tap on Dounia as ruled, and Fen's two
+later taps.
