@@ -3647,3 +3647,8 @@ and 5 (flagged to Ladi) and gives Rook a new voiced line. Record: `workflow/doun
 we're done with him.": "a little too Solenne-ish." Offered: "He catches it, Fen. If he misses one, he has to
 ask again." (it is also the game's real rule). Told Ladi that the built line 3, "Miss one and we're done with
 you.", has the same ring. Rule for her from this: proud, never cold; a verdict on a person is Solenne's.
+
+**9 Dec, 3:38 AM: the miss rule in Ladi's words [L wording, story thread].** Ladi: "If he misses one he has to
+leave <-- maybe this". The correction is now Dounia: "He catches it, Fen. If he misses one he has to leave."
+(first sentence mine, second Ladi's). My "he has to ask again" is dropped. The rest of the routine is still
+waiting on Ladi's word.

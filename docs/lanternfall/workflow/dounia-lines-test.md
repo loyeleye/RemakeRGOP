@@ -194,3 +194,8 @@ Ladi, 9 Dec 3:37 AM, of "If he misses one we're done with him.": "a little too S
 conclusion is Solenne's row in the bible's table; the accepted line 3, "Miss one and we're done with you.",
 has the same ring and is already built). Offered in its place [Draft]: "He catches it, Fen. If he misses one,
 he has to ask again." Other wording: "He catches it, Fen. One miss and it's our ball."
+
+Ladi, 9 Dec 3:38 AM [L wording, "maybe"]: "If he misses one he has to leave <-- maybe this". It crossed with my
+offer ("he has to ask again"). Taken as the line, with Ladi's words unchanged:
+- DOUNIA: "He catches it, Fen. If he misses one he has to leave."
+It makes her later "Fen, he hasn't had enough." land harder, since he was meant to go and asks again instead.
