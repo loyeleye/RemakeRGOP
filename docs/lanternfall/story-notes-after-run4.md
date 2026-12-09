@@ -3417,7 +3417,7 @@ Fixer's street overnight." Recorded in the bible (Fen's continuity, and the Arc 
 sentence at the arrival that tells the player she does not live on this street; who tells Rook where home is;
 the new lines for nights 2 and 3 (being drafted now under the standing go-ahead for the line steps).
 
-**9 Dec, 12:25 to 12:45 AM: lines for Fen and his mother at the lodging door, drafted and tested [Draft, mine].**
+**9 Dec, 12:22 to 12:28 AM: lines for Fen and his mother at the lodging door, drafted and tested [Draft, mine].**
 Record: `workflow/fen-inn-lines-test.md`. One bible check, one blind read, then a blind ranking with three
 readers; two rounds, stopped. The scenes as built came last with all three readers; the new set won two of
 three. The set: Fen "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their

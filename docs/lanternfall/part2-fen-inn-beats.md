@@ -90,7 +90,7 @@ inn's doorway.
    with strangers; never asks Rook's business; never a word about Fen's hood). Her question about the crew
    has to be squared with "never asks Rook's business": it is her son's business she is asking about.
 
-## The lines for these beats [all Draft; tested 9 Dec 12:25 to 12:45 AM; record in `workflow/fen-inn-lines-test.md`]
+## The lines for these beats [all Draft; tested 9 Dec 12:22 to 12:28 AM; record in `workflow/fen-inn-lines-test.md`]
 Night 2, after the built exchange. Fen looks past Rook, up the street and down it.
 - Fen: "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their face." [Draft]
 - Rook: "She went out last night, Fen. She said she'd be back later." [Draft; "I'll be back later" is Ladi's
