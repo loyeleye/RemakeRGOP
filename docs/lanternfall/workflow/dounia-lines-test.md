@@ -153,3 +153,39 @@ Offered to Ladi [all Draft]:
 - Rook wins: no line. He is grinning; Dounia's "Stop grinning at him, Fen." carries it.
 Weakest in my view: "Good catch, Mister!" (any boy could say it) and "Mister's in the middle!" (it still tells
 the player the set-up).
+
+## The routine for the round openings (9 Dec, 3:34 to 3:36 AM) [L idea; D lines]
+Ladi, 3:34 AM: "You need a schtick - Fen can explain it wrong and Dounia corrects it while talking to Fen. You
+can make it funnier by having in the second round when Dounia corrects Fen on curves, Rook asks a question or
+confirming question and Dounia ignores him."
+Three versions (`game-openings-blind-a/b/c.md`, key in `game-openings-blind-key.md`): A, Fen explains first
+each round and Dounia corrects; B, Dounia announces, Fen takes her words wrongly, she corrects; L, the last
+version with no routine.
+| Reader | 1st | 2nd | 3rd |
+|---|---|---|---|
+| a | B | A | L |
+| b | A | B | L |
+| c | B | A | L |
+The version with no routine was last for all three. B first for two. Best single lines named: "so you have to
+bend too" (two readers) and "don't let it touch you" (one). Rook's "Which foot?" and her not looking at him
+landed for all three ("the best beat in the file"). All three said the routine is too much a third time and
+would let round 3 be Dounia alone. Two warned that the foot must be plainly visible, since she never answers.
+
+Offered to Ladi [Draft unless marked]:
+Game starts.
+- DOUNIA: "Fen. He wants to play." [A]
+- FEN: "You go in the middle, Mister, and whatever you do, don't let it touch you."
+- DOUNIA: "He catches it, Fen. If he misses one we're done with him." (in place of her accepted line 3, "Miss
+  one and we're done with you.")
+Round 2 starts.
+- DOUNIA: "Now I bend it." (the first half of her accepted line 5)
+- FEN: "She's bending it, Mister, so you have to bend too."
+- DOUNIA: "He doesn't bend, Fen. He watches my foot, not the ball." (the second half of line 5, turned to Fen)
+- ROOK: "Which foot?"
+- DOUNIA, not looking at him: "Ready, Fen?"
+Round 3 starts.
+- DOUNIA: "Go wide, Fen, wider than that. We're using the whole street." [A, unchanged; no routine here]
+  Kept in reserve if Ladi wants the routine a third time: FEN "The whole street, Mister, so you can stand
+  anywhere you like." / DOUNIA "He stays in the middle, Fen."
+The other game lines are as offered at 3:36 AM (the "luck" exchange, "Good catch, Mister!", "I'll get it!",
+no line at the win).

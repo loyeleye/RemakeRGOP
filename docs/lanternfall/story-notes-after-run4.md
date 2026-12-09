@@ -3632,3 +3632,13 @@ didn't look like luck, though." and chose no line at the win. Offered to Ladi at
 the middle!" / "That was luck, Mister! It didn't look like luck, though." / "Good catch, Mister!" / "I'll get
 it!" (he runs for the ball) / nothing at the win. Record: `workflow/dounia-lines-test.md`, last section.
 Lesson: a game bark reacts; when a line tells the player the rule or the feeling, cut it to what he would shout.
+
+**9 Dec, 3:34 AM: the routine for the ball game [L idea, story thread].** Ladi: "You need a schtick - Fen can
+explain it wrong and Dounia corrects it while talking to Fen. You can make it funnier by having in the second
+round when Dounia corrects Fen on curves, Rook asks a question or confirming question and Dounia ignores him."
+Written two ways and ranked blind against the version with no routine, which came last for all three readers.
+Offered to Ladi at 3:36 AM: Fen "…whatever you do, don't let it touch you." / Dounia "He catches it, Fen. If he
+misses one we're done with him."; round 2 Dounia "Now I bend it." / Fen "She's bending it, Mister, so you have
+to bend too." / Dounia "He doesn't bend, Fen. He watches my foot, not the ball." / Rook "Which foot?" /
+Dounia, not looking at him, "Ready, Fen?"; round 3 her accepted line alone. This rewords her accepted lines 3
+and 5 (flagged to Ladi) and gives Rook a new voiced line. Record: `workflow/dounia-lines-test.md`.
