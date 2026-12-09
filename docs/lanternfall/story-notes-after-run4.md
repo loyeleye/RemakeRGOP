@@ -3291,3 +3291,11 @@ in `part2-city-walk.md` and the bible row: "Away in, son." and "Wheel never touc
 for you." His voice sheet stays my draft and he has no voice; a new voice is Ladi's go. Ladi said nothing here
 about the hub lines or the city question, so those stay open.
 
+**8 Dec, 5:59 PM: the porter is already voiced; I was wrong a second time today about takes.** I told Ladi "He
+still has no voice." The voice thread: both lines have takes with these exact words, made 6 Dec in his Sogni
+designed voice D (the livelier remake after Ladi said voice A was "too drab"), files
+`part2b/street/the-porter-away-in-son.mp3` and `the-porter-wheel-never-touched.mp3`, wired in preview 309. I
+corrected my message to Ladi and the pages. Lesson, now twice in one evening (the yard lines, then this): my
+pages do not track takes. Before telling Ladi a line has no take or no voice, ask the voice thread or read its
+manifest.
+
