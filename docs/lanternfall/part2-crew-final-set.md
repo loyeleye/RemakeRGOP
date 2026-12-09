@@ -475,7 +475,7 @@ What I believe is already built is marked. The build thread's word on its own bu
 11. After V72, a choice with two buttons: "Shake on it" and "Not yet." [Ladi, 11:24 AM: "there should be an
     option to decline"]. The choice waits for the player; nothing answers for them.
 12. On "Not yet.": Outrider says V73 and the player is back in the walkable camp. Each person has one line for this moment (V81 to V84, and T14 at the boy; accepted by Ladi 8 Dec 5:33 PM), in
-    place of the reused first-night lines, and the gateway gives T7. The goal line on screen then reads [my draft, 1:28 PM; screen text, no take; HELD OUT of the 5:33 PM acceptance because Ladi asked at 5:33 PM "What do you mean Give the outrider your answer?"; I offered "Talk to the Outrider when you are ready to shake on it." and wait for Ladi's pick]: "Give the Outrider your answer when you are ready." Tapping Outrider gives V74 and the two buttons again. No limit on declines
+    place of the reused first-night lines, and the gateway gives T7. The goal line on screen then reads [ACCEPTED by Ladi, 8 Dec 5:34 PM, project chat: "That goal line works for me, you can remove the "when you're ready" part"; written by me as "Give the Outrider your answer when you are ready."; screen text, no take; I read "that goal line" as the first wording and not my offered "Talk to the Outrider when you are ready to shake on it."]: "Give the Outrider your answer." Tapping Outrider gives V74 and the two buttons again. No limit on declines
     and nothing punishes one.
 13. On "Shake on it": V75, then the bar is gone from the gateway with its sound (built). No strip of the two
     hands [Ladi, 12:48 PM].
