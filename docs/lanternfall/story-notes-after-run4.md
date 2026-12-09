@@ -3322,7 +3322,7 @@ names a second city in Arc 2, and Arc 2 "may be rethought" [L]. The card is stil
 
 **8 Dec, 10:17 PM: the Arc 2 drain and the hub street are the same place [Ladi's catch; OPEN, for the Arc 2
 rethink].** Ladi: "Fen's district as of now is the same place as Fixer's hub. Does the draining account for
-that?" and "If not, we need to move or the hub elsewhere". It does not. The spine's beat (Arc 2 Part 2 beat 4,
+that?" and "If not, we need to move Fen or the hub elsewhere" (as Ladi edited it; first sent without "Fen"). It does not. The spine's beat (Arc 2 Part 2 beat 4,
 22 Nov, mine, agreed in shape) reads: "The drain: he pulls a district's light for the tribute, knowing. People
 die. Fen's family lives there. His hood drops. "Mister?"" The hub came on 3 Dec, and Fen's mother's door is on
 the Fixer's street (`part2-city-walk.md`: "One street, between the Fixer's door and Fen's mother's door").
