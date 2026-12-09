@@ -199,8 +199,23 @@ export const STREET_NIGHT3 = {
    * the look is a turn to face the lamp post (Ladi: "I don't think you can do a \"look up\" on the map"); what the figures do around the line is still open.
    */
   lit: D("Fen", "It's on! Thank you, Mister! You can see all the way to the end!"),
-  /** Every tap on Dounia after the first game: the three to pick from (Ladi's wording, 9 Dec 3:43 AM PT). The first starts a game, the second has the rules told again (the first game's exchange, and round 2's if he has reached it), the last is no line. */
+  /** Every tap on Dounia after the first game: the three to pick from (Ladi's wording, 9 Dec 3:43 AM PT). The first starts a game, the second has the rules told (`how`), the last is no line. */
   menu: { choices: ["Let's play again.", "How do I play?"], no: "Never mind." },
+  /**
+   * "How do I play?", said with nobody playing, always whole, and then the three options again. The story thread's, accepted by
+   * Ladi (9 Dec, 11:53 AM PT: "This version works"), after Ladi's "The \"How do I play\" lines need to be reworked since they
+   * sound like they are playing right now"; before it the button replayed the first game's lines. No child says "round" (Ladi:
+   * "Don't call them rounds though"). Rook's "Which foot?" is the game's own line.
+   */
+  how: [
+    D("Fen", "You go in the middle, Mister, and whatever you do, don't let it touch you."),
+    D("Dounia", "He catches it, Fen. Three catches, then we make it harder. If he misses one he has to leave."),
+    D("Fen", "That's when she bends it, Mister, so you have to bend too."),
+    D("Dounia", "He doesn't bend, Fen. He watches my foot, not the ball."),
+    D("Rook", "Which foot?"),
+    D("Dounia", "Tell him what's after that, Fen."),
+    D("Fen", "After that it's the whole street, Mister, so there's loads of room."),
+  ],
   /**
    * The first tap on her once the lamp burns (Ladi, 9 Dec 4:20 AM PT: "There was no prompt from Dounia asking whether you want
    * to play soccer or anything when you click on her the first time? It takes you to the game with no warning"): the two say

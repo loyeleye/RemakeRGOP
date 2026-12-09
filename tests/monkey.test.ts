@@ -57,7 +57,7 @@ describe("monkey in the middle: a game", () => {
         for (const [was, now, dest] of [[fen, s.fen, s.fenTo], [niece, s.niece, s.nieceTo]] as const) {
           const step = Math.abs(now - was);
           expect(step).toBeLessThanOrEqual(MONKEY.rounds[s.round]!.run ? 2 : 1);
-          if (step === 2) (ran = true), (lateRun ||= Math.abs(dest - now) < MONKEY.noRun);
+          if (step === 2) (ran = true), (lateRun ||= Math.abs(dest - now) < MONKEY.rounds[s.round]!.noRun);
         }
       }
       if (phase === "settle" && s.phase === "fly") kicks.push(`${s.round}${s.kicker}${s.kick}`);
@@ -65,15 +65,16 @@ describe("monkey in the middle: a game", () => {
     return { s, ticks, ran, lateRun, kicks };
   };
 
-  it("caught every time, it is won in three rounds of two catches, the two taking turns", () => {
+  it("caught every time, it is won in three rounds of three catches, the two taking turns", () => {
     let ran = false;
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const g = play(seed, true);
       expect(g.s.phase).toBe("won");
       expect(g.kicks.length).toBe(MONKEY.rounds.length * MONKEY.catches);
-      expect(g.kicks.map((k) => k.slice(1, 4))).toEqual(["fen", "nie", "fen", "nie", "fen", "nie"]);
+      // Three a round, the two taking turns all through: round 1 is Fen, the niece, Fen, and round 2 opens on her kick.
+      expect(g.kicks.map((k) => k.slice(0, 4))).toEqual(["0fen", "0nie", "0fen", "1nie", "1fen", "1nie", "2fen", "2nie", "2fen"]);
       // Round 1 is straight kicks only.
-      expect(g.kicks.slice(0, 2).every((k) => k.endsWith("straight"))).toBe(true);
+      expect(g.kicks.slice(0, 3).every((k) => k.endsWith("straight"))).toBe(true);
       expect(g.lateRun).toBe(false);
       ran ||= g.ran;
     }

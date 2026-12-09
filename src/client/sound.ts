@@ -429,9 +429,11 @@ let babbling: { who: string; g: GainNode } | null = null;
 /** The speaker whose voice the shadow has cut off, while it has. */
 let cutWho: string | null = null;
 /** Someone's clip is playing (or held under the static). */
-export const voiceBusy = () => voicing != null && !voicing.ended && (!voicing.paused || cutWho === voicingWho);
+/** The clip in `voicing` has been asked for and has not started yet: a reused element still reads paused (or ended, from its last clip) until it does, and the line must count as being said so the next one waits (seen 9 Dec: Rook's answer to Fen's mother took her question's voice). */
+let voicePending = false;
+export const voiceBusy = () => voicing != null && (voicePending || (!voicing.ended && (!voicing.paused || cutWho === voicingWho)));
 /** Someone's clip is being heard now (not one held silent under run 9's static). */
-export const voiceTalking = () => voicing != null && !voicing.ended && cutWho !== voicingWho;
+export const voiceTalking = () => voicing != null && (voicePending || !voicing.ended) && cutWho !== voicingWho;
 
 /**
  * Lines that came while a clip played: each is said when the one before it ends, unless it has
@@ -601,6 +603,7 @@ export function speak(who: string, text: string, now = false, together = false, 
     a.muted = muted;
     voicing = a;
     voicingWho = who;
+    voicePending = true;
     if (own) logVoice(who, text, "say");
     const done = () => {
       if (voicing !== a || sig.signal.aborted) return;
@@ -611,7 +614,7 @@ export function speak(who: string, text: string, now = false, together = false, 
     a.addEventListener("error", done, sig);
     // A clip that has not started after a while (a slow or failed load) is given up, so the lines behind it are not kept waiting.
     let started = false;
-    a.addEventListener("playing", () => ((started = true), own && logVoice(who, text, "heard")), { once: true, ...sig });
+    a.addEventListener("playing", () => ((started = true), (voicePending = false), own && logVoice(who, text, "heard")), { once: true, ...sig });
     window.setTimeout(() => {
       if (!started && voicing === a && !sig.signal.aborted && cutWho !== who) (a.pause(), done());
     }, SOUND.voiceStartMs);

@@ -2,7 +2,7 @@
 // /mnt/project-files/gameplay/minigame/monkey-in-the-middle.md): hub visit 3, on the street, after Rook lights the dead
 // lamp for Fen and Zohra's niece. Three rows across the street: Fen in the top row, the niece in the bottom, Rook in the
 // middle. Each turn the two glide along their rows to new columns, stop, and two ticks later the one with the ball kicks
-// it across; Rook catches it if he stands on the square where it crosses his row. Two catches win a round, one miss ends
+// it across; Rook catches it if he stands on the square where it crosses his row. Three catches win a round, one miss ends
 // the game, three rounds win it. The rules only: no board, no figures. Items marked DRAFT are the gameplay thread's
 // filler where Ladi has not ruled.
 
@@ -19,20 +19,24 @@ export type Kick = "straight" | "late" | "early";
 export type Kicker = "fen" | "niece";
 
 export const MONKEY = {
-  /** The rounds: columns across the street, whether the kicks curve, whether the two sometimes run (2 squares a tick). */
+  /**
+   * The rounds: columns across the street, whether the kicks curve, how often a glide is a run (2 squares a tick; 0 never,
+   * 1 always), and the last ticks before they stop in which they never run. Ladi, 9 Dec 11:35 AM PT: "The rounds are too easy.
+   * They don't run at all. For the third round make them run until the last 2 ticks". They did not run because a run had to
+   * leave the last 3 ticks walked, which 5 columns never allow; so round 2's "sometimes" (DRAFT, as it was) also keeps the last
+   * 2 now, and round 3 always runs. `straight` is the chance a kick is drawn straight, the rest shared evenly by the two
+   * curves; a drawn curve is still straight when the two end in one column, so round 3's 0.08 comes to about one kick in
+   * five (Ladi, 9 Dec 11:47 AM PT: "Let's try to move the third round's distribution to be between 15-25% straight").
+   */
   rounds: [
-    { cols: 5, curves: false, run: false },
-    { cols: 5, curves: true, run: true },
-    { cols: 7, curves: true, run: true },
+    { cols: 5, straight: 1, run: 0, noRun: 2 },
+    { cols: 5, straight: 1 / 3, run: 0.4, noRun: 2 },
+    { cols: 7, straight: 0.08, run: 1, noRun: 2 },
   ],
-  /** Catches that win a round: one kick from each of them. */
-  catches: 2,
+  /** Catches that win a round. Three since 9 Dec (Ladi: "let's do 3 per round so the round 2 explanation makes sense (since Dounia says she is the one who is kicking on that round)"): the two take turns, so round 1 is Fen, Dounia, Fen, and round 2 opens on her kick. It was two, one from each. */
+  catches: 3,
   /** Ticks Rook still has once both have stopped, before the kick. */
   settle: 2,
-  /** They never run in the last this-many ticks before they stop. */
-  noRun: 3,
-  /** DRAFT: how often a glide is a run, where the round allows it. */
-  runChance: 0.4,
   /** The ball's ticks in the air, and the pause after a catch before the next turn (the build's). */
   fly: 3,
   pause: 3,
@@ -85,15 +89,16 @@ export interface MonkeyState {
 
 const pick = <T>(list: readonly T[], rand: () => number) => list[Math.min(list.length - 1, Math.floor(rand() * list.length))]!;
 
-/** A new turn: each picks a column at random, and at least one of them moves (DRAFT); the kick's kind is drawn (each equally likely where the round has curves: DRAFT). */
+/** A new turn: each picks a column at random, and at least one of them moves (DRAFT); the kick's kind is drawn by the round's `straight`. */
 function turn(s: MonkeyState, rand: () => number) {
   const R = MONKEY.rounds[s.round]!, cols = [...Array(R.cols).keys()];
   s.fenTo = pick(cols, rand);
   s.nieceTo = pick(cols, rand);
   if (s.fenTo === s.fen && s.nieceTo === s.niece) s.nieceTo = pick(cols.filter((c) => c !== s.niece), rand);
-  s.kick = R.curves ? pick(["straight", "late", "early"] as const, rand) : "straight";
-  s.fenRuns = R.run && rand() < MONKEY.runChance;
-  s.nieceRuns = R.run && rand() < MONKEY.runChance;
+  const k = rand();
+  s.kick = k < R.straight ? "straight" : k < R.straight + (1 - R.straight) / 2 ? "late" : "early";
+  s.fenRuns = rand() < R.run;
+  s.nieceRuns = rand() < R.run;
   s.phase = "glide";
   s.left = 0;
   s.cross = [];
@@ -108,11 +113,11 @@ export function monkeyStart(rand: () => number): MonkeyState {
 }
 
 /** One square toward `to`, or two on a run that is more than `noRun` ticks from stopping. */
-function glide(at: number, to: number, runs: boolean) {
+function glide(at: number, to: number, runs: boolean, noRun: number) {
   const far = Math.abs(to - at);
   if (!far) return at;
   // Running, the ticks still to go at a walk's pace after this step would be `far - 2`: a run only while that leaves the last `noRun` ticks walked.
-  const step = runs && far - 2 >= MONKEY.noRun ? 2 : 1;
+  const step = runs && far - 2 >= noRun ? 2 : 1;
   return at + Math.sign(to - at) * step;
 }
 
@@ -125,8 +130,8 @@ export function monkeyStep(s: MonkeyState, move: number, rand: () => number) {
   const R = MONKEY.rounds[s.round]!;
   if (s.phase === "glide" || s.phase === "settle") s.rook = Math.max(0, Math.min(R.cols - 1, s.rook + Math.sign(move)));
   if (s.phase === "glide") {
-    s.fen = glide(s.fen, s.fenTo, s.fenRuns);
-    s.niece = glide(s.niece, s.nieceTo, s.nieceRuns);
+    s.fen = glide(s.fen, s.fenTo, s.fenRuns, R.noRun);
+    s.niece = glide(s.niece, s.nieceTo, s.nieceRuns, R.noRun);
     if (s.fen === s.fenTo && s.niece === s.nieceTo) (s.phase = "settle"), (s.left = MONKEY.settle);
     return;
   }

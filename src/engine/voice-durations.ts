@@ -722,7 +722,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Dounia|That's past you. The one in the middle fetches it.": 2.59,
   "Dounia|Fen, he hasn't had enough.": 1.13,
   "Dounia|Fine, he can catch. Stop grinning at him, Fen.": 2.87,
-  "Dounia|Are you playing again? Fen wants to know.": 3.14,
+  "Dounia|Are you playing again? Fen wants to know.": 2.57,
   "Fen|It's on! Thank you, Mister! You can see all the way to the end!": 3.31,
   "Fen|We need one for the middle, Mister!": 1.26,
   "Fen|You go in the middle, Mister, and whatever you do, don't let it touch you.": 3.09,

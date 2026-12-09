@@ -409,7 +409,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     firstKick(k);
     askToPlay(k);
     const g = r.storyView().street!.game!, P = () => r.storyView().street!.people;
-    expect(g).toMatchObject({ round: 1, rounds: 3, caught: 0, of: 2, cols: 5, south: true });
+    expect(g).toMatchObject({ round: 1, rounds: 3, caught: 0, of: 3, cols: 5, south: true });
     // The two are 10 tiles apart along the lane, he is midway beside the lamp, and a 5-wide round is the middle five of the seven columns.
     expect([P()[2]!.y, g.y, P()[3]!.y]).toEqual([G.fen, G.rook, G.dounia].map((y) => cityTile([0, y]).y));
     expect(G.dounia - G.fen).toBe(10);
@@ -438,12 +438,12 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(ask()).toEqual({ text: "", choices: ["Let's play again.", "How do I play?"], no: "Never mind." });
     send({ t: "answer", yes: false });
     expect(ask()).toBeUndefined();
-    // "How do I play?": Fen jumps in and she corrects him (round 2's exchange is left out: he has not reached it); then the options again.
+    // "How do I play?": the rules told whole with nobody playing (Ladi, 9 Dec: "This version works"); then the options again.
     tapOn(k, "Dounia");
     send({ t: "answer", yes: true, pick: 1 });
     r.onTick();
     expect(ask()).toBeUndefined();
-    for (let i = 0; i < 60 && !ask(); i++) r.onTick();
+    for (let i = 0; i < 600 && !ask(); i++) r.onTick();
     expect(ask()).toBeDefined();
     // "Let's play again." after a miss: her line, and the game.
     send({ t: "answer", yes: true, pick: 0 });
@@ -456,12 +456,11 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
       "Dounia: He catches it, Fen. If he misses one he has to leave.",
       "Dounia: That's past you. The one in the middle fetches it.",
       "Fen: I'll get it!",
-      "Fen: You go in the middle, Mister, and whatever you do, don't let it touch you.",
-      "Dounia: He catches it, Fen. If he misses one he has to leave.",
+      ...STREET_NIGHT3.how.map((l) => `${l.who}: ${l.text}`),
       "Dounia: Fen, he hasn't had enough.",
     ]);
-    // Every line of the game has its draft take.
-    expect(k.said.filter((l) => !l.thought).some((l) => l.quiet)).toBe(false);
+    // Every line of the game has its take; of "How do I play?" only the three the game also says (the other four are new on 9 Dec: no takes yet).
+    expect(k.said.filter((l) => !l.thought && l.quiet).map((l) => l.text)).toEqual([STREET_NIGHT3.how[1]!.text, STREET_NIGHT3.how[2]!.text, STREET_NIGHT3.how[5]!.text, STREET_NIGHT3.how[6]!.text]);
   });
 
   it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
@@ -497,7 +496,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(all().filter((w) => w === good).length).toBe(1);
     expect(all().filter((w) => luck.includes(w)).length % 2).toBe(0);
     expect(all().join("|")).not.toMatch(/Miss one and we're done/);
-    // After a win a tap has her ask, with the three options; "How do I play?" tells it all again, round 2's too now, and then the options again.
+    // After a win a tap has her ask, with the three options; "How do I play?" tells the rules, and then the options again.
     k.said.length = 0;
     tapOn(k, "Dounia");
     expect(r.street.monkey).toBeNull();
@@ -505,8 +504,9 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(ask()!.choices).toEqual(["Let's play again.", "How do I play?"]);
     send({ t: "answer", yes: true, pick: 1 });
     r.onTick();
-    expect(all().slice(1)).toEqual([...start, ...round2]);
-    for (let i = 0; i < 80 && !ask(); i++) r.onTick();
+    expect(all().slice(1)).toEqual(STREET_NIGHT3.how.map((l) => `${l.who}: ${l.text}`));
+    expect(all().join(" ")).not.toMatch(/round/i);
+    for (let i = 0; i < 600 && !ask(); i++) r.onTick();
     // "Let's play again." after a win: no further line; and round 2 then opens on "Now I bend it." alone.
     k.said.length = 0;
     send({ t: "answer", yes: true, pick: 0 });

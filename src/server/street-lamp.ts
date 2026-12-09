@@ -125,8 +125,8 @@ export class StreetLampRoom extends Run9Room {
             // The first time: his ask, and the first game with the rules told once, Fen's way and then hers.
             if (!this.games) return void (this.startGame(), this.talk([N.dounia.play, N.fen.start, N.dounia.catches], true));
             if (Number(a.pick) === 1) {
-              // Fen jumps in with his wrong explanation and she corrects him; round 2's exchange if he has been there; then the options again.
-              const sec = this.talk([N.fen.start, N.dounia.catches, ...(this.reached2 ? [N.dounia.bend, N.fen.bend, N.dounia.noBend, N.rook.foot, N.dounia.ready] : [])]);
+              // The rules, told with nobody playing (STREET_NIGHT3.how); then the options again.
+              const sec = this.talk(N.how);
               this.menuAt = this.game.tick + Math.ceil((sec * 1000) / TICK_MS);
             } else {
               const missed = this.last === "missed";
@@ -385,6 +385,11 @@ export class StreetLampRoom extends Run9Room {
       const idle = up ?? other ?? (p.watch ? cityTile(p.watch) : pt(at.x, at.y - 3));
       out.push(onHim && !other ? { id: FIRST_ID + i, x: me.x, y: me.y } : { id: FIRST_ID + i, x: idle.x, y: idle.y });
     });
+    // In the game he faces whoever's kick it is (Ladi, 9 Dec 11:49 AM PT: "Can you have Rook face the person who is kicking?").
+    if (this.monkey) {
+      const k = this.player(this.id(this.monkey.kicker === "fen" ? "Fen" : "Dounia")).pos;
+      out.push({ id: ROOK_ID, x: k.x, y: k.y });
+    }
     return out;
   }
 
