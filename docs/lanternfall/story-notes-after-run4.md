@@ -3485,3 +3485,15 @@ lighting that lamp can be; lines after that.
   to Fen's mother [L idea] is true in the story and unsaid. Nothing is sent to the build as lines until Ladi
   picks.
 
+**9 Dec, 12:44 AM: Ladi's minigame idea for the lamp [L idea, story thread; not ruled, not designed].** Ladi:
+"Also, I have an idea for a minigame they can play with Rook after he lights the lamp for them. Rook would be
+able to trigger it by talking to Zohra and winning it could earn a story coin." and "(The minigame is basically
+monkey in the middle)". My view, sent: for it (the one time in Arc 1 that Rook plays, and with children, his
+own out of reach; warmth before the ending turns cold). Three points raised: Zohra must be on the street that
+night (my lounge placement is D and can move); her line with the lantern is "Keep it shut on my street and
+we're even." and lighting the lamp opens it, so if the lane reads as her street she is the right person to
+talk to next and can let it pass (asked the build where the lane is); and what coin buys is still parked from
+4 Dec. Passed to the build and gameplay threads with Ladi's two messages attached; nothing to be built. The
+lamp scene's lines were shown to Ladi in the same reply, with two flags: Rook's "She didn't say when." and the
+open question of the name "Solenne".
+
