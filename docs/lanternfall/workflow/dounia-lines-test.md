@@ -119,3 +119,11 @@ My wording throughout; line 10 on Ladi's idea. Mark all ten [A].
 10. Tapped after the win (repeats): "Are you playing again? Fen wants to know."
 NOT judged: the model (the young Estella, proposed); Fen's four game lines; "the whole street" now that the
 game is in a lane (accepted as written; asked Ladi); a voice for her.
+
+## Line 6 is wrong for the board (Ladi, 9 Dec 3:31 AM)
+Ladi: "A side lane is still a street. The part that's wrong is Fen move back though since they are just moving
+larger horizontal widths though right?" Right: round 3 goes from 5 columns to 7 and the kids stay in their own
+rows, so nobody moves back. I wrote "Go back, Fen, further than that." from "round 3 uses the whole street"
+without checking the board on the gameplay page. "Street" stays [L].
+Offered [Draft, not yet judged]: "Go wide, Fen, wider than that. We're using the whole street."
+Other wording: "Wall to wall now, Fen. We're using the whole street."

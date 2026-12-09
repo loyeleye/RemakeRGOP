@@ -3613,3 +3613,10 @@ offered after a win, which the gameplay page had left open. No take is made with
 notes, maybe?" Wrote notes for her ten lines in the voice thread's table (what she has just heard or seen,
 what she wants, the note with the feeling first): `dounia-acting-notes-9dec.md` [D]. Sent to the voice thread
 at 3:29 AM. No take without Ladi's go; she still has no voice chosen.
+
+**9 Dec, 3:31 AM: Dounia's line 6 does not match the game [L, story thread].** Ladi: "A side lane is still a
+street. The part that's wrong is Fen move back though since they are just moving larger horizontal widths
+though right?" Correct: round 3 widens the board from 5 columns to 7; the kids do not move back. My error: I
+did not check the line against the board. "Street" stays. Offered in place of "Go back, Fen, further than
+that.": "Go wide, Fen, wider than that. We're using the whole street." [D]. Told the build and the voice
+thread to hold line 6 until Ladi rules.
