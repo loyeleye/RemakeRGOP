@@ -3620,3 +3620,7 @@ though right?" Correct: round 3 widens the board from 5 columns to 7; the kids d
 did not check the line against the board. "Street" stays. Offered in place of "Go back, Fen, further than
 that.": "Go wide, Fen, wider than that. We're using the whole street." [D]. Told the build and the voice
 thread to hold line 6 until Ladi rules.
+
+**9 Dec, 3:33 AM: Dounia's line 6 settled [L, story thread].** Ladi: "Yes that's fine". Line 6 is "Go wide, Fen,
+wider than that. We're using the whole street." [A]. All ten of her lines are now accepted. Sent to the build
+and the voice thread. Still with Ladi: Fen's four game lines.

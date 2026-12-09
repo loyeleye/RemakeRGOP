@@ -112,7 +112,7 @@ My wording throughout; line 10 on Ladi's idea. Mark all ten [A].
 3. The rule: "Miss one and we're done with you."
 4. Round 1, Rook catches her kick: "That was luck. Fen, tell him that was luck."
 5. Round 2 starts: "Now I bend it. Watch my foot, not the ball."
-6. Round 3 starts: "Go back, Fen, further than that. We're using the whole street."
+6. Round 3 starts: "Go wide, Fen, wider than that. We're using the whole street." [CHANGED and ACCEPTED 9 Dec 3:33 AM, Ladi: "Yes that's fine"; was "Go back, Fen, further than that.", wrong for the board]
 7. Rook misses: "That's past you. The one in the middle fetches it."
 8. Rook asks to play again: "Fen, he hasn't had enough."
 9. Rook wins all three rounds: "Fine, he can catch. Stop grinning at him, Fen."
@@ -127,3 +127,4 @@ rows, so nobody moves back. I wrote "Go back, Fen, further than that." from "rou
 without checking the board on the gameplay page. "Street" stays [L].
 Offered [Draft, not yet judged]: "Go wide, Fen, wider than that. We're using the whole street."
 Other wording: "Wall to wall now, Fen. We're using the whole street."
+ACCEPTED by Ladi, 9 Dec 3:33 AM ("Yes that's fine"): line 6 is "Go wide, Fen, wider than that. We're using the whole street."
