@@ -422,7 +422,8 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
       "Dounia: He catches it, Fen. If he misses one he has to leave.",
       "Dounia: Fen, he hasn't had enough.",
     ]);
-    expect(k.said.filter((l) => !l.thought).every((l) => l.quiet)).toBe(true);
+    // Dounia's lines have their draft takes; Fen's game lines have none yet (text only).
+    expect(k.said.filter((l) => !l.thought).every((l) => !!l.quiet === (l.who !== "Dounia"))).toBe(true);
   });
 
   it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
