@@ -135,7 +135,7 @@ check, two blind reads, then stop):
   gets "...", and the door shuts. (The build used this: Zohra stands in the street.)
 
 ## The porter on the street (Ladi asked for his lines, 8:06 PM)
-**AGREED by Ladi, 8 Dec 5:58 PM, story thread: "Porters lines are good".** The two second-visit lines below are [A]: "Away in, son." and "Wheel never touched a dark stone. I'll say that for you." Written by me. The voice sheet is still my draft; he has no voice yet, and a new voice needs Ladi's go.
+**AGREED by Ladi, 8 Dec 5:58 PM, story thread: "Porters lines are good".** The two second-visit lines below are [A]: "Away in, son." and "Wheel never touched a dark stone. I'll say that for you." Written by me. The voice sheet is still my draft. VOICED: both lines have takes, made 6 Dec in his Sogni designed voice D (the livelier remake after Ladi called voice A "too drab"), wired in preview 309 [the voice thread's word, 8 Dec 5:59 PM]. (I had written here that he had no voice; that was out of date.)
 [Status as first written:] Status, 5 Dec, 8:26 PM: Ladi was shown the lines below in the build thread and answered with where he stands
 on the third night ("Porter can be in the hub on Night 3"). The build reads that as Ladi picking the
 second-visit lines and has wired them with no draft mark (preview v306). I have no words of Ladi's about the
@@ -211,7 +211,7 @@ File: `workflow/porter-street-blind.md`. One cold bible check, one blind read; o
   background for the reader and is not in any line.
 
 ### Voice
-New voice takes if wanted: the porter 2 (a new voice to cast). Ladi's go. The hub's lounge loses the porter on
+New voice takes if wanted: the porter 2 (a new voice to cast). Ladi's go. [DONE: VOICED: both lines have takes, made 6 Dec in his Sogni designed voice D (the livelier remake after Ladi called voice A "too drab"), wired in preview 309 [the voice thread's word, 8 Dec 5:59 PM].] The hub's lounge loses the porter on
 the second visit only.
 
 ## Fen's mother: voice sheet [D] (she had none; her four lines are Ladi's)
