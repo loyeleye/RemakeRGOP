@@ -334,9 +334,12 @@ export class StreetLampRoom extends Run9Room {
     }
     // Caught: it stops with him. Missed: it runs on to the other one.
     if (was === "fly" && m.phase === "pause") this.ball = null;
+    // Only once the ball has reached him and he has it: while it is still in the air nothing is said (Ladi, 9 Dec 12:44 PM PT: "They say Good catch
+    // and that was luck even when you miss before saying the miss lines").
+    const caught = was === "fly" && m.phase !== "fly" && m.phase !== "missed";
     // A catch: her "luck" once a game in round 1, with Fen's echo; Fen's own kick caught, his "Good catch" (the first of a game).
-    if (was === "fly" && m.phase !== "missed" && hers && round === 0 && !this.luck) (this.luck = true), this.talk([D.luck, F.luck]);
-    if (was === "fly" && m.phase !== "missed" && !hers && !this.good) (this.good = true), this.talk([F.catch]);
+    if (caught && hers && round === 0 && !this.luck) (this.luck = true), this.talk([D.luck, F.luck]);
+    if (caught && !hers && !this.good) (this.good = true), this.talk([F.catch]);
     if (m.phase === "won") this.talk([D.won]);
     else if (m.phase === "missed") this.talk([D.missed, F.get]);
     else if (m.round !== round && m.round === 1) this.talk(this.reached2 ? [D.bend] : [D.bend, F.bend, D.noBend, STREET_NIGHT3.rook.foot, D.ready], true), (this.reached2 = true);
