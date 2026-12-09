@@ -3267,3 +3267,11 @@ the build thread.
 entry above: "Hmm actually I think when you're ready is fine". The goal text after "Not yet." is, as first
 written: "Give the Outrider your answer when you are ready." Accepted. The short form "Give the Outrider your
 answer." is withdrawn. Sent to the build thread.
+
+**8 Dec, 5:36 PM: the acting notes in use are approved [L, project chat].** Ladi: "Acting notes: I think the
+latest ones we've used for the latest takes work". This closes three things I had listed as open: Rook's
+Gemini table (`rook-gemini-notes-check-8dec.md`), the cook's table (`cook-notes-check-8dec.md`) and the V52
+retake. The rule as I read it: the note that made the take now in use is the final note for that line, and no
+retake is owed because a table of mine says something else. It is not a blanket approval of rows that never
+made a take. Both pages and V52 in the set are marked. Asked the voice thread to name any line whose take in
+use came from a note different from the pages, so the pages can be made to match the takes.

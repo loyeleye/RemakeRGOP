@@ -1,6 +1,8 @@
 # The cook's ten lines: acting notes to check (story thread, 8 Dec 2026, 1:22 AM)
 
-DRAFT for Ladi, asked for by the gameplay thread before her new voice is used. Same format as Rook's tables:
+**RULED by Ladi, 8 Dec 5:36 PM, project chat: "Acting notes: I think the latest ones we've used for the latest takes work".** So for every line the note that made the take now in use is the final note, and no retake is owed on account of this table. Where a row below differs from the note that made the take in use, the take's note wins and the row is only a record. I have asked the voice thread which rows those are.
+
+[As first written:] DRAFT for Ladi, asked for by the gameplay thread before her new voice is used. Same format as Rook's tables:
 what she has just heard or seen, what she wants right then, the note with the feeling first. The ten are her
 keys in `gameplay/voice/final/part2b/manifest.json`. A Sogni clone takes no note, so for those rows the note
 is for judging the take; it steers the model only where a line goes to Gemini.
