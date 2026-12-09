@@ -230,7 +230,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   taking the only way there is. "Yes." is settled and plain. "Thank you." is courteous and brief. "What's the
   work?" is the point of the line: pointed and pressing, a father asking what stands between him and the road.
   His pitch stays level through all three. The weight is on "work".
-  [Changed 8 Dec 12:10 AM; NOT YET AGREED by Ladi. Ladi, in the gameplay thread, 12:09 AM: "I don't think the yes, thank you, what's the work, Gemini redo has the right acting notes... It sounds a little too eager." My note said "relieved and earnest, and quick", and those words made the eagerness. The gameplay thread's read, which I agree with: three nights is bad news for him, and walking with the crew is the best of poor options.]
+  [RULED by Ladi, 8 Dec 5:36 PM, project chat: "Acting notes: I think the latest ones we've used for the latest takes work". The take in use and its note stand; no retake is owed.] [Changed 8 Dec 12:10 AM. Ladi, in the gameplay thread, 12:09 AM: "I don't think the yes, thank you, what's the work, Gemini redo has the right acting notes... It sounds a little too eager." My note said "relieved and earnest, and quick", and those words made the eagerness. The gameplay thread's read, which I agree with: three nights is bad news for him, and walking with the crew is the best of poor options.]
 - **V53 Outrider:** "Salvage, friend, same as ever. There's good iron under those old walls. The trouble is we can't see to get it out. A week we've been at that road and we've got nothing lit."
   Easy shop talk. This is his one flat lie [kept by Ladi, 11:29 AM], and it must sound exactly like the truth.
   The voice gives nothing away.
@@ -422,7 +422,7 @@ each one names the feeling first. Sogni reads the words only, so a Sogni line ge
 | V43 | "None of the posts down that road are lit." | map, bubble | serious, a little troubled | Sogni |
 | V47 | "That's the shutter catch off a lamp." | map, bubble | plain, sure | Sogni |
 | V50 | "How far is the big town?" | map, bubble | pressing; the question he came to ask | Gemini |
-| V52 | "Yes. Thank you. What's the work?" | map, bubble; right after Outrider's long offer | serious, decided; "What's the work?" pointed and pressing (changed 8 Dec, waits on Ladi) | Gemini |
+| V52 | "Yes. Thank you. What's the work?" | map, bubble; right after Outrider's long offer | serious, decided; "What's the work?" pointed and pressing (changed 8 Dec; Ladi 5:36 PM: the notes used for the latest takes work) | Gemini |
 | V54 | "Every night I'm here, my girl is on her own." | map, bubble | firm, resolved; a fact said to his face; weight on "every night" | Gemini |
 | V59 | "If it gets us there a day sooner, show me the first post." | map, bubble | decided, serious, in a hurry | Gemini |
 | V63 | "That's it, hold it right there." | map, bubble; the lamp run | gentle, focused, to a child | Gemini |

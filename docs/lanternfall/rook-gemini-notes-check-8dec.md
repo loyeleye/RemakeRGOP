@@ -1,6 +1,8 @@
 # Rook's 16 Gemini lines at the crew's camp: acting notes to check (story thread, 8 Dec 2026, 1:05 AM)
 
-DRAFT for Ladi. No take is made from any row until Ladi approves it or fixes it. This is the partner of the
+**RULED by Ladi, 8 Dec 5:36 PM, project chat: "Acting notes: I think the latest ones we've used for the latest takes work".** So for every line the note that made the take now in use is the final note, and no retake is owed on account of this table. Where a row below differs from the note that made the take in use, the take's note wins and the row is only a record. I have asked the voice thread which rows those are.
+
+[As first written:] DRAFT for Ladi. No take is made from any row until Ladi approves it or fixes it. This is the partner of the
 gameplay thread's table for his plain lines (`/mnt/project-files/gameplay/voice/rook-notes-check-8dec.md`), and
 uses its two questions: what has he just heard or seen, and what does he want right then.
 
