@@ -3275,3 +3275,19 @@ retake. The rule as I read it: the note that made the take now in use is the fin
 retake is owed because a table of mine says something else. It is not a blanket approval of rows that never
 made a take. Both pages and V52 in the set are marked. Asked the voice thread to name any line whose take in
 use came from a note different from the pages, so the pages can be made to match the takes.
+
+**8 Dec, 5:38 PM: Ladi asked what three parked items are; my answer.** "what is the one city or two question?
+what are the hub lines? what about the porter?" I answered: (1) one city or two: Ladi's 28 Nov ruling "Several
+cities in the low grounds; the largest is the order's" against a Part 2 city that already shows the order's
+wall, gate and lift column; the Part 3 outline assumes one city (it opens in the Fixer's back room and goes
+"inside the walls"); my pick is one city; not ruled. (2) the hub lines: my lines for the visits in the Fixer's
+room (the gate question and its answer, the job offers, Rook's bargain, "Has that gate sent for anything?" /
+"Nothing yet...", and the wording of the Fixer's last speech), with the cold reader's two faults; not ruled.
+(3) the porter's two street lines and his missing voice. I asked whether "accept all" covered the hub lines and
+the porter's lines.
+
+**8 Dec, 5:58 PM: the porter's lines are agreed [L, story thread].** Ladi: "Porters lines are good". Marked [A]
+in `part2-city-walk.md` and the bible row: "Away in, son." and "Wheel never touched a dark stone. I'll say that
+for you." His voice sheet stays my draft and he has no voice; a new voice is Ladi's go. Ladi said nothing here
+about the hub lines or the city question, so those stay open.
+

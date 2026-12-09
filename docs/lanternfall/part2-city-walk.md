@@ -135,7 +135,8 @@ check, two blind reads, then stop):
   gets "...", and the door shuts. (The build used this: Zohra stands in the street.)
 
 ## The porter on the street (Ladi asked for his lines, 8:06 PM)
-Status, 5 Dec, 8:26 PM: Ladi was shown the lines below in the build thread and answered with where he stands
+**AGREED by Ladi, 8 Dec 5:58 PM, story thread: "Porters lines are good".** The two second-visit lines below are [A]: "Away in, son." and "Wheel never touched a dark stone. I'll say that for you." Written by me. The voice sheet is still my draft; he has no voice yet, and a new voice needs Ladi's go.
+[Status as first written:] Status, 5 Dec, 8:26 PM: Ladi was shown the lines below in the build thread and answered with where he stands
 on the third night ("Porter can be in the hub on Night 3"). The build reads that as Ladi picking the
 second-visit lines and has wired them with no draft mark (preview v306). I have no words of Ladi's about the
 two lines themselves, so here they are marked [D, shown to Ladi, wired]; they become [A] when Ladi says so or
@@ -169,8 +170,8 @@ What the player sees: the shutters are closing down the row. The porter is at hi
 step. As Rook comes near, the son's head is turned to Rook's fist (the build's glance; the scene does not
 depend on it). The porter sends him in, gives Rook one sentence about the job, goes in himself, and his door
 shuts like the rest. He is the one man who gives Rook a word, and he still shuts his door.
-- Porter, to his son, aloud: "Away in, son." The son goes in.
-- Porter, to Rook, aloud: "Wheel never touched a dark stone. I'll say that for you."
+- Porter, to his son, aloud: "Away in, son." The son goes in. [A, Ladi 8 Dec 5:58 PM]
+- Porter, to Rook, aloud: "Wheel never touched a dark stone. I'll say that for you." [A, Ladi 8 Dec 5:58 PM]
 - Rook: nothing. No line. The porter goes in and the door shuts.
 This is row 1's "A child on a step is called inside", now with who calls him and one line. For a player who
 goes on to run 8, it also shows them the boy's face beside his father's before he comes for the shard. Nothing
