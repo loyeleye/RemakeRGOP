@@ -1,0 +1,54 @@
+# The ball game at the lamp: the script as it stands (story thread, 9 Dec 2026, 3:43 AM)
+
+Status: for Ladi to rule. [A] accepted by Ladi; [L] Ladi's own wording or design; [D] my draft.
+History and tests: `workflow/dounia-lines-test.md`. Rules of play: the gameplay thread's page,
+`/mnt/project-files/gameplay/minigame/monkey-in-the-middle.md`.
+
+## Ladi's design words (9 Dec, story thread)
+- 3:34 AM: "You need a schtick - Fen can explain it wrong and Dounia corrects it while talking to Fen. You can
+  make it funnier by having in the second round when Dounia corrects Fen on curves, Rook asks a question or
+  confirming question and Dounia ignores him."
+- 3:41 AM: "them explaining the rules every time would get old ... people might need to hear the rules again if
+  they missed or forgot them but after the first time hearing them should be optional."
+- 3:43 AM: "He can't tap them in the middle of the game, so we'd have to have Dounia have two (three) options for
+  dialogue: "Let's play again!", "How do I play?"  and "Never mind.""
+
+## Before the lamp is lit
+- Tap Dounia: "Fen does the talking." [A]
+
+## The first game (the rules are heard once, in full)
+Tap Dounia after the lamp is lit.
+- DOUNIA: "Fen. He wants to play." [A]
+- FEN: "You go in the middle, Mister, and whatever you do, don't let it touch you." [D]
+- DOUNIA: "He catches it, Fen. If he misses one he has to leave." [first sentence D; second L, 3:38 AM]
+  (This takes the place of "Miss one and we're done with you.", which goes: Ladi, 3:40 AM, "Do we still need
+  this line?")
+Round 2, the first time the player reaches it.
+- DOUNIA: "Now I bend it." [A, first half of her old line 5]
+- FEN: "She's bending it, Mister, so you have to bend too." [D]
+- DOUNIA: "He doesn't bend, Fen. He watches my foot, not the ball." [D, from her old line 5]
+- ROOK: "Which foot?" [D]
+- DOUNIA, not looking at him: "Ready, Fen?" [D]
+Round 3.
+- DOUNIA: "Go wide, Fen, wider than that. We're using the whole street." [A]
+
+## During any game
+- Rook catches her kick (once a game, round 1): DOUNIA "That was luck. Fen, tell him that was luck." [A] /
+  FEN "That was luck, Mister! It didn't look like luck, though." [D]
+- Rook catches Fen's kick: FEN "Good catch, Mister!" [D]
+- Rook misses: DOUNIA "That's past you. The one in the middle fetches it." [A] / FEN "I'll get it!" and he runs
+  for the ball himself [D]
+- Rook wins all three rounds: DOUNIA "Fine, he can catch. Stop grinning at him, Fen." [A]; Fen says nothing,
+  he is grinning [D]
+
+## Every tap on Dounia after the first game [L design, 3:43 AM; the mapping is D]
+After a win she speaks first: "Are you playing again? Fen wants to know." [A]. Then, and after a miss at once,
+the player picks one of Ladi's three:
+- "Let's play again!" [L] -> after a miss DOUNIA "Fen, he hasn't had enough." [A]; after a win no further line.
+  The game starts. Round 2 opens on "Now I bend it." alone and round 3 on her round 3 line; the routines do
+  not play again.
+- "How do I play?" [L] -> DOUNIA "Fen does the talking." [A, reused], then the first game's routine again (Fen
+  wrong, Dounia correcting), and the round 2 routine too if the player has reached round 2 before. Then the
+  three options again.
+- "Never mind." [L] -> no line. She looks back to Fen.
+No new line is needed for the menu.
