@@ -381,6 +381,7 @@ hanging made a cold reader take her for a plant.
   He can move heavy lights [L, 5 Dec 6:43 PM: "Yes Fen can carry a heavy light. Fen has enough light in him to
   do simple pulls of Heavy Light"]. That is by his own light, with his hood up and no flare; how it looks is
   not ruled. It overrides the [D] staff line above wherever the two differ.
+- Owed in Part 3 [from an accepted line, 9 Dec 4:28 AM]: on the third night Fen asks Rook to thank Miss Solenne for him ("If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She might not know which one."); Rook passes it on, or pointedly does not.
 - Later: Arc 2 his district is drained; it is not the Fixer's street [L, 9 Dec 12:22 AM: "Okay this works then"] (Ladi's catch, 8 Dec 10:17 PM, that as built the two were the same place); he stands up under his real name, "I know. I saw you." Arc 4 holds off
   nightshades with Lumi. Credits: grown, no scars.
 
