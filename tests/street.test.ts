@@ -459,8 +459,8 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
       ...STREET_NIGHT3.how.map((l) => `${l.who}: ${l.text}`),
       "Dounia: Fen, he hasn't had enough.",
     ]);
-    // Every line of the game has its take; of "How do I play?" only the three the game also says (the other four are new on 9 Dec: no takes yet).
-    expect(k.said.filter((l) => !l.thought && l.quiet).map((l) => l.text)).toEqual([STREET_NIGHT3.how[1]!.text, STREET_NIGHT3.how[2]!.text, STREET_NIGHT3.how[5]!.text, STREET_NIGHT3.how[6]!.text]);
+    // Every line of the game and of "How do I play?" has its take.
+    expect(k.said.filter((l) => !l.thought).some((l) => l.quiet)).toBe(false);
   });
 
   it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
