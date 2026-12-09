@@ -163,3 +163,15 @@ three missed the count) and replaced the flat last line "And the last round is t
 handing the last round to Fen. Those two changes have not been back to readers.
 If Ladi allows two misses: the rule sentence becomes a count of two and the miss that ends the game needs a
 line of its own; nothing is written for that yet.
+
+Ladi, 9 Dec 11:51 AM, of the recap: "Don't call them rounds though". The children do not say "round". Recap
+redrafted without the word [D, not yet judged]:
+- FEN: "You go in the middle, Mister, and whatever you do, don't let it touch you." [A, reused]
+- DOUNIA: "He catches it, Fen. Three catches, then we make it harder. If he misses one he has to leave."
+- FEN: "That's when she bends it, Mister, so you have to bend too."
+- DOUNIA: "He doesn't bend, Fen. He watches my foot, not the ball." [A, reused]
+- ROOK: "Which foot?" [A, reused]
+- DOUNIA, not looking at him: "Tell him what's after that, Fen."
+- FEN: "After that it's the whole street, Mister, so there's loads of room."
+Rule for their lines from now on: no "round" in a child's mouth [L]. (My page headings still say "Round 2"
+and "Round 3" as labels for us; nobody speaks them.)
