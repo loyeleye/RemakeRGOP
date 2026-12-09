@@ -3391,3 +3391,21 @@ nights of knowing; a place for the talk with Hush). My view: the second town doe
 road would earn its place. The spine's beat 4 wording should be brought into line with the 28 Nov rulings when
 Arc 2 is next worked.
 
+**8 Dec, 10:31 to 10:45 PM: the check Ladi asked for; a town three nights off breaks the story; my "hole" is
+withdrawn [L ask; my findings].** Ladi: "Let's make sure making the town three nights off doesn't break
+anything" "in the story". It does. Full list in `part2-fen-inn-beats.md`. The main ones: Ladi's 28 Nov ruling
+that Fen "had lost his group and followed the crew home" and that "Solenne was tracking him" (he followed the
+crew out from the big town, where she had warned them); the Fixer's [L] lines "The neighborhood kids went
+scavenging in the outskirts ... They came back without Fen. So his mother called me" and "jobs that far out";
+the crew keeping "our lad" a week; Solenne walking him three days from a home next door; and the built road,
+which has no town on it.
+WITHDRAWN: at 10:36 PM I told Ladi there was a distance hole (lost "at dusk", camp "Three nights" off) that a
+second town would mend, and that it changed my view on the cities. Ladi's 28 Nov ruling already explains the
+distance. I had read my own agreed summary ("followed the nearest fire") and not the ruling under it. Also
+corrected: I quoted "Go inside and shower."; the scene of record has "Go inside and wash." [A, 4 Dec 9:04 AM].
+What breaks nothing: Fen's home in another district of the same city (Ladi's first form of the idea), with
+the curfew bell as the reason she stays on the Fixer's street overnight. The city card is back to where it
+was: my pick is one city for Arc 1, with a second city left for Arc 2 Part 1 if Ladi wants it.
+Lessons, again: quote the ruling, not my summary of it; and check before telling Ladi something "changes my
+view".
+
