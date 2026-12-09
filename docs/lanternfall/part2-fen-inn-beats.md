@@ -113,6 +113,8 @@ Ladi, 12:40 AM: "They could be playing soccer or something. Maybe she offered to
    (no longer true); then her question about the people at the fire, Rook's answer, and "We go home in the
    morning."
 
+PLACE, 9 Dec 3:27 AM (build thread, on Ladi's word there): the lamp and the game are in the lane south off the west end of the Fixer's street (x -29 to -23, y 3 to 14); his mother stands at the lane's mouth, not in her doorway. Lines unchanged.
+
 ## The lines for the third night at the lamp [ACCEPTED by Ladi, 9 Dec 1:20 AM: "Okay lamp scene lines are good". My drafts, with Ladi's edits to Fen's second line; tested 9 Dec 12:41 to 12:46 AM; record in `workflow/fen-lamp-lines-test.md`]
 - Fen (tapped, lamp dark): "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."
 - (the player lights the lamp; the two play)

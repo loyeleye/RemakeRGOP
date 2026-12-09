@@ -3589,3 +3589,15 @@ check found that set truer to its model; proposed her as the model [D]. Line 10 
 "Are you playing again? Fen wants to know." [D wording]. Record: `workflow/dounia-lines-test.md`, round 2.
 Lesson: a line that states what the scene is for is my voice, not hers; two readers liked it and it was still
 wrong. Sent to Ladi at 3:27 AM.
+
+**9 Dec, 3:27 AM: the lamp and the ball game moved to a side lane (build thread's report of Ladi's word).** The
+build quotes Ladi in its thread: "I'd rather have either of these streets widened" and "Pick one of them that
+doesn't have a story use". So the lamp is no longer on the Fixer's street itself (Ladi's 2:31 AM "Let the lamp
+stand on Fixer's street" is overtaken by this later word, as the build reports it). It is in the lane running
+south off the street's west end (city x -29 to -23, y 3 to 14), about 25 tiles west of the Fixer's door, used
+by no run or scene. The lamp is on the lane's east wall; the children wait under it; Fen's mother stands at
+the lane's mouth, not in her doorway. No accepted line changed and the goal is still "Light the lamp for
+Dounia and Fen". Checked the lines against the place: "I can see him from here." holds from the lane's mouth;
+"we keep kicking the wall" suits a lane; the page's "at the door" for his mother is now "at the lane's mouth".
+Dounia's draft line 6 says "the whole street"; in a lane that may want to be "the whole lane" (my draft, to
+settle when Ladi judges her lines).
