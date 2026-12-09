@@ -20,15 +20,19 @@ describe("monkey in the middle: where the ball crosses his row", () => {
     expect(crossing("niece", 3, 0, "early", 5)).toEqual([1]);
     expect(crossing("fen", 0, 6, "late", 7)).toEqual([2]);
     expect(crossing("fen", 0, 6, "early", 7)).toEqual([4]);
-    expect(crossing("fen", 2, 3, "late", 5)).toEqual([2]);
-    expect(crossing("fen", 2, 3, "early", 5)).toEqual([3]);
+    // Between two squares, either catches it (Ladi, 9 Dec).
+    expect(crossing("fen", 2, 3, "late", 5)).toEqual([2, 3]);
+    expect(crossing("fen", 2, 3, "early", 5)).toEqual([2, 3]);
+    expect(crossing("niece", 0, 4, "late", 5)).toEqual([1, 2]);
+    expect(crossing("niece", 4, 0, "early", 5)).toEqual([1, 2]);
     // In one column there is nowhere to bend to.
     expect(crossing("fen", 2, 2, "late", 5)).toEqual([2]);
     // Always between the two, so never off the lane.
     for (let a = 0; a < 7; a++) for (let b = 0; b < 7; b++) for (const k of ["late", "early"] as const) {
-      const [c] = crossing("fen", a, b, k, 7);
-      expect(c).toBeGreaterThanOrEqual(Math.min(a, b));
-      expect(c).toBeLessThanOrEqual(Math.max(a, b));
+      for (const c of crossing("fen", a, b, k, 7)) {
+        expect(c).toBeGreaterThanOrEqual(Math.min(a, b));
+        expect(c).toBeLessThanOrEqual(Math.max(a, b));
+      }
     }
   });
   it("the four curves: each kind to the kicker's own left or right, by the way the kicker faces", () => {

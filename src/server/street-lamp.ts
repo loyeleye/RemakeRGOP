@@ -445,8 +445,8 @@ export class StreetLampRoom extends Run9Room {
     if (m) {
       const A = this.gameAt(MONKEY.rounds[m.round]!.cols), kicker = m.kicker === "fen" ? fen : this.id("Dounia"), other = m.kicker === "fen" ? this.id("Dounia") : fen;
       if (m.phase === "fly" && this.ball) {
-        // To the square it crosses his line on (the one he stands on, where either of two would catch it), and on to the other if he is not there.
-        const cross = m.cross.includes(m.rook) ? m.rook : m.cross[0]!;
+        // To the square it crosses his line on (the one he stands on, where either of two would catch it), and on to the other if he is not there (then between the two, where it really crosses).
+        const cross = m.cross.includes(m.rook) ? m.rook : m.cross.reduce((x, c) => x + c, 0) / m.cross.length;
         return { from: at(kicker), to: at(other), via: { x: A.x0 + cross, y: A.rook }, t0: this.ball.t0, t1: this.ball.t1, ...(m.cross.includes(m.rook) ? { stop: true as const } : {}) };
       }
       // Caught: at his feet. Otherwise at the kicker's.

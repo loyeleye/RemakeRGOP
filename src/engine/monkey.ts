@@ -52,13 +52,14 @@ export const ACROSS: Record<Kick, number> = { straight: 1 / 2, late: 1 / 3, earl
 /**
  * The squares (columns, 0 at the screen's left) on which the ball crosses Rook's row. A straight kick crosses midway
  * between the two; an odd distance apart, midway falls between two squares and either catches it. A curve crosses a third
- * of the way across (late) or two thirds (early), on the nearest square: always one square. The two in the same column,
+ * of the way across (late) or two thirds (early), and where that falls between two squares either catches it too (Ladi, 9 Dec 1:03 PM PT: "For bends that are in between squares, let both squares work to catch"; before, only the nearer one did). The two in the same column,
  * every kind is straight down it.
  */
 export function crossing(_kicker: Kicker, from: number, to: number, kick: Kick, _cols: number): number[] {
   const m = (from + to) / 2;
   if (kick === "straight") return m === Math.floor(m) ? [m] : [Math.floor(m), Math.ceil(m)];
-  return [Math.round(from + (to - from) * ACROSS[kick])];
+  const p = from + (to - from) * ACROSS[kick], near = Math.round(p);
+  return Math.abs(p - near) < 1e-9 ? [near] : [Math.floor(p), Math.ceil(p)];
 }
 
 /** The side a kick bends to as its kicker sees it (the side the other one stands on), or null when they are in one column. Fen faces down the screen, so his right is the screen's left; the niece faces up, so hers is the screen's right. */
