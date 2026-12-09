@@ -9,6 +9,7 @@ import type { ServerMsg, StoryLine } from "../src/engine/protocol.js";
 import { STREET, STREET_AGAIN, STREET_AGAIN_TURNS, STREET_LAMP, STREET_LINES, STREET_NIGHT3, STREET_THOUGHT, streetAgainAt } from "../src/engine/street.js";
 import { HubRoom } from "../src/server/hub.js";
 import { MONKEY, crossing } from "../src/engine/monkey.js";
+import { Mover } from "../src/engine/board.js";
 import { StreetRoom } from "../src/server/street.js";
 
 const clock = { every: () => () => {} };
@@ -255,16 +256,16 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(JSON.stringify(RUN9)).toBe(DIALS);
   });
 
-  /** Lights the lamp: beside it on the street's middle row, facing the light, the lantern open, one pull. */
+  /** Lights the lamp: under it in the wider place, facing the light across the street, the lantern open, one pull. */
   function light(k: ReturnType<typeof lamp>) {
     const { r, send, rook, run } = k, L = cityTile(STREET_LAMP.light);
     // A tap on the tile beside him turns him to it first (run 9's rule), so the tap is made again.
     for (let i = 0; i < 2; i++) {
-      send({ t: "act", action: { kind: "walk", to: { x: cityTile(STREET_LAMP.lamp).x - 1, y: L.y } } });
+      send({ t: "act", action: { kind: "walk", to: { x: L.x, y: cityTile(STREET_LAMP.lamp).y + 2 } } });
       r.onTick();
       run(() => rook().action.kind !== "walk", 200);
     }
-    send({ t: "aim", x: -1, y: 0 });
+    send({ t: "aim", x: 0, y: 1 });
     r.onTick();
     send({ t: "fight", shard: true });
     r.onTick();
@@ -325,42 +326,62 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     for (const l of [STREET_NIGHT3.fenAsk, ...STREET_NIGHT3.fenLit, ...STREET_NIGHT3.mother.flat()]) expect(l.text).not.toMatch(/\b(stop|enough)\b/i);
   });
 
-  it("the lamp lit, the two go to their sides of the street and the ball goes back and forth between them", () => {
+  it("the lamp lit, the two go 10 tiles apart along the street and the ball goes back and forth between them", () => {
     const k = lamp(), { r } = k, P = STREET_NIGHT3.play;
     // In the dark it lies at Fen's feet.
     const fen0 = r.storyView().street!.people[2]!;
-    expect(r.storyView().street!.ball).toEqual({ at: { x: fen0.x, y: fen0.y } });
+    expect(r.storyView().street!.ball).toEqual({ at: { x: fen0.x, y: fen0.y }, toward: 0 });
     light(k);
     const flights: string[] = [];
     for (let i = 0; i < 80; i++) {
       r.onTick();
       const b = r.storyView().street!.ball!;
-      if (b.from && b.to) flights.push(`${b.from.y}>${b.to.y}`);
+      if (b.from && b.to) flights.push(`${b.from.x}>${b.to.x}`);
     }
-    const f = cityTile(P.fen).y, d = cityTile(P.dounia).y;
+    const f = cityTile(P.fen).x, d = cityTile(P.dounia).x;
+    expect(d - f).toBe(10);
     expect(new Set(flights)).toEqual(new Set([`${f}>${d}`, `${d}>${f}`]));
     const ppl = r.storyView().street!.people;
-    expect(ppl[2]!.y).toBe(f);
-    expect(ppl[3]!.y).toBe(d);
+    expect(ppl[2]!.x).toBe(f);
+    expect(ppl[3]!.x).toBe(d);
     expect(r.storyView().street!.game).toBeUndefined();
+    // Each kick is told ahead (whose, and the tick the ball leaves), so the kick clip can meet it; the two face each other.
+    let told = 0;
+    for (let i = 0; i < 40; i++) {
+      const k = r.storyView().street!.kick, tick = r.state.game.tick;
+      r.onTick();
+      const b = r.storyView().street!.ball!;
+      if (k && k.at === tick + 1 && b.from) (told++, expect(r.storyView().street!.people.find((q) => q.id === k.by)).toMatchObject(b.from));
+    }
+    expect(told).toBeGreaterThan(2);
+    const L = r.storyView().street!.looks, at = r.storyView().street!.people;
+    expect(L.find((l) => l.id === at[2]!.id)).toMatchObject({ x: at[3]!.x, y: at[3]!.y });
+    expect(L.find((l) => l.id === at[3]!.id)).toMatchObject({ x: at[2]!.x, y: at[2]!.y });
+    // His mother stands at the west end of the play, outside it, her eyes on it.
+    expect(at[0]).toMatchObject(cityTile([12, 1]));
+    expect(L.find((l) => l.id === at[0]!.id)).toMatchObject(cityTile([18, -1]));
   });
 
-  it("monkey in the middle: a tap on Dounia starts it, he steps only along his row, and a miss ends it with the two back at their kickabout", () => {
-    const k = lamp(), { r, send } = k;
+  it("monkey in the middle: a tap on Dounia starts it along the street, he steps only along his line across it, and a miss ends it with the two back at their kickabout", () => {
+    const k = lamp(), { r, send } = k, G = STREET_NIGHT3.game;
     light(k);
     tapOn(k, "Dounia");
-    const g = r.storyView().street!.game!;
-    expect(g).toMatchObject({ round: 1, rounds: 3, caught: 0, of: 2, cols: 5 });
-    expect(g.x0).toBe(cityTile([STREET_NIGHT3.game.mid - 2, 0]).x);
-    expect(k.rook().pos).toEqual({ x: g.x0 + r.street.monkey!.rook, y: g.rows[1] });
-    // A walk tap elsewhere only picks a column; he never leaves the row.
-    send({ t: "act", action: { kind: "walk", to: { x: g.x0, y: g.rows[0] - 4 } } });
-    for (let i = 0; i < 4 && r.street.monkey; i++) r.onTick(), expect(k.rook().pos.y).toBe(g.rows[1]);
+    const g = r.storyView().street!.game!, P = () => r.storyView().street!.people;
+    expect(g).toMatchObject({ round: 1, rounds: 3, caught: 0, of: 2, cols: 5, east: true });
+    // The two are 10 tiles apart along the street, he is midway under the lamp, and a 5-wide round is the middle five of the seven rows.
+    expect([P()[2]!.x, g.x, P()[3]!.x]).toEqual([G.fen, G.rook, G.dounia].map((x) => cityTile([x, 0]).x));
+    expect(G.dounia - G.fen).toBe(10);
+    expect(g.y0).toBe(cityTile([0, G.south - 1]).y);
+    expect(k.rook().pos).toEqual({ x: g.x, y: g.y0 - r.street.monkey!.rook });
+    for (let c = 0; c < 7; c++) for (const x of [G.fen, G.rook, G.dounia]) expect(r.state.game.board.passable(cityTile([x, G.south - c]), Mover.Walker)).toBe(true);
+    // A walk tap elsewhere only picks a square of his line; he never leaves it.
+    send({ t: "act", action: { kind: "walk", to: { x: g.x - 4, y: g.y0 } } });
+    for (let i = 0; i < 4 && r.street.monkey; i++) r.onTick(), expect(k.rook().pos.x).toBe(g.x);
     // Stand off the ball every time: the first kick is missed.
     for (let i = 0; i < 200 && r.street.monkey; i++) {
       const m = r.street.monkey!, [from, to] = m.kicker === "fen" ? [m.fen, m.niece] : [m.niece, m.fen];
       const hit = crossing(m.kicker, from, to, m.kick, 5), away = [0, 4].find((c) => !hit.includes(c))!;
-      send({ t: "act", action: { kind: "walk", to: { x: g.x0 + away, y: g.rows[1] } } });
+      send({ t: "act", action: { kind: "walk", to: { x: g.x, y: g.y0 - away } } });
       r.onTick();
     }
     expect(r.street.monkey).toBeNull();
@@ -373,22 +394,24 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(r.street.monkey).not.toBeNull();
   });
 
-  it("monkey in the middle: standing where each kick crosses wins three rounds, the last on a wider street, and the coin", () => {
-    const k = lamp(), { r, send } = k;
+  it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
+    const k = lamp(), { r, send } = k, G = STREET_NIGHT3.game;
     light(k);
     tapOn(k, "Dounia");
     const seen = new Set<number>();
     for (let i = 0; i < 1500 && r.street.monkey; i++) {
       const m = r.street.monkey!, v = r.storyView().street!.game!, cols = MONKEY.rounds[m.round]!.cols;
       seen.add(v.cols);
-      expect(v.x0).toBe(cityTile([STREET_NIGHT3.game.mid - (cols - 1) / 2, 0]).x);
+      expect(v.y0).toBe(cityTile([0, G.south - (G.wide - cols) / 2]).y);
+      expect(v.east).toBe(m.kicker === "fen");
       // Where it will cross, were they to stop where they are heading.
       const [from, to] = m.kicker === "fen" ? [m.fenTo, m.nieceTo] : [m.nieceTo, m.fenTo];
       const hit = crossing(m.kicker, from, to, m.kick, cols)[0]!;
-      send({ t: "aim", turn: Math.sign(hit - m.rook) });
+      // A (turn -1) is a square north, D a square south; the engine's columns count north.
+      send({ t: "aim", turn: -Math.sign(hit - m.rook) });
       r.onTick();
-      const P = r.storyView().street!.people;
-      if (r.street.monkey) expect([P[2]!.y, k.rook().pos.y, P[3]!.y]).toEqual(v.rows);
+      const P = r.storyView().street!.people, n = r.street.monkey;
+      if (n) expect([P[2]!.y, k.rook().pos.y, P[3]!.y]).toEqual([n.fen, n.rook, n.niece].map((c) => r.storyView().street!.game!.y0 - c));
     }
     expect(r.street.monkey).toBeNull();
     expect([...seen]).toEqual([5, 7]);

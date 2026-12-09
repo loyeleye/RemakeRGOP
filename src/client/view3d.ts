@@ -132,6 +132,8 @@ export interface DrawState {
   streetDoor?: { x: number; y: number };
   /** The street's third night: the ball and its game (CityFx.stepBall). */
   street?: import("../engine/protocol.js").StoryView["street"];
+  /** A tick's length now (ms). */
+  tickMs?: number;
 }
 
 // ------------------------------------------------------------------ camera
@@ -1481,6 +1483,8 @@ const WAYSIDE_ACTS: Record<string, string[]> = { holdbowl: ["holdbowl", "sit", "
 /** The cast's one-shots: played once and held on their last frame until the next act (the cast thread's sequence, 1 Dec). */
 const ONE_SHOTS = new Set(["standup", "gloveoff", "gloveon", "sitdown", "reach", "sitreach", "hood"]);
 
+/** The street game's "kick" clip (seconds): when the foot meets the ball, and how long it runs. */
+const STREET_KICK = { foot: 0.28, sec: 0.6 };
 /** How long Rook's "staffdown" runs before the bowl is in his hands (seconds; the cast thread's clip is 1.6). */
 const ROOK_STAFF_DOWN = 1.6;
 /**
@@ -3677,11 +3681,27 @@ export class World {
   private borderFx: BorderFx | null = null;
   /** The wreck city (runs 7 to 9): city-dress.ts steps the place with the run's view; his glow goes by the shard, as on the road. */
   private cityFx: CityFx | null = null;
+  /**
+   * The street's ball game: whoever kicks next plays their "kick" clip (the cast thread's, 9 Dec: 0.6 s, the foot on the ball
+   * at 0.28 s) so the foot meets the ball as it leaves, and is let back to their own moves when it is done.
+   */
+  private kicked = { key: "", until: 0, id: -1 };
+  private stepKick(st: DrawState, time: number) {
+    const K = this.kicked, anim = (id: number) => this.players.get(id)?.body?.userData.anim as CastAnim | undefined;
+    if (K.id >= 0 && time >= K.until) (anim(K.id)?.release(), (K.id = -1));
+    const k = st.street?.kick;
+    if (!k) return;
+    const left = ((k.at - (st.snap.tick + st.t)) * (st.tickMs ?? 600)) / 1000, key = `${k.by}:${k.at}`;
+    if (key === K.key || left > STREET_KICK.foot || left < -0.1) return;
+    K.key = key;
+    if (anim(k.by)?.hold("kick")) (K.id = k.by), (K.until = time + STREET_KICK.sec);
+  }
   private stepCity(st: DrawState, time: number) {
     const c = st.city;
     // The Fixer's street: his door stands lit and marked, on a night with a run's view of the city or without one.
     this.cityFx?.markDoor(st.streetDoor ?? null, time);
     this.cityFx?.stepBall(st.street ?? null, st.snap.tick + st.t, time, (id) => this.players.get(id)?.root.position ?? null);
+    this.stepKick(st, time);
     if (!c || !this.cityFx) return;
     const rook = this.players.get(st.me)?.root.position;
     this.cityFx.step({ city: c, pools: st.dusk?.pools ?? [], rook: rook ? { x: rook.x, z: rook.z } : null, t: st.t, tick: st.snap.tick, time });

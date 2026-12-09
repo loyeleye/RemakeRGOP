@@ -91,12 +91,13 @@ export class StreetLampRoom extends Run9Room {
         let to: Pt | null = null;
         try {
           const m = JSON.parse(raw) as { t?: string; action?: { kind?: string; to?: { x?: number; y?: number } } };
-          // Monkey in the middle: he only steps along his row (a tap's column, or A and D a square at a time).
+          // Monkey in the middle: he only steps along his line across the street (a tap's row; A or W a square north, D or S one south).
           if (this.monkey) {
-            const G = STREET_NIGHT3.game, cols = MONKEY.rounds[this.monkey.round]!.cols, x0 = cityTile([G.mid - (cols - 1) / 2, 0]).x;
-            const t = m as { t?: string; turn?: number; action?: { kind?: string; to?: { x?: number } } };
-            if (t.t === "aim" && t.turn) this.want = Math.max(0, Math.min(cols - 1, this.monkey.rook + Math.sign(Number(t.turn))));
-            if (t.t === "act" && t.action?.kind === "walk" && t.action.to) this.want = Math.max(0, Math.min(cols - 1, Math.round(Number(t.action.to.x)) - x0));
+            const cols = MONKEY.rounds[this.monkey.round]!.cols, y0 = this.gameAt(cols).y0, clamp = (c: number) => Math.max(0, Math.min(cols - 1, c));
+            const t = m as { t?: string; turn?: number; y?: number; action?: { kind?: string; to?: { y?: number } } };
+            if (t.t === "aim" && t.turn) this.want = clamp(this.monkey.rook - Math.sign(Number(t.turn)));
+            else if (t.t === "aim" && t.y) this.want = clamp(this.monkey.rook - Math.sign(Number(t.y)));
+            if (t.t === "act" && t.action?.kind === "walk" && t.action.to) this.want = clamp(y0 - Math.round(Number(t.action.to.y)));
             return;
           }
           if (m.t === "act") {
@@ -174,7 +175,7 @@ export class StreetLampRoom extends Run9Room {
     p.action = { kind: "idle" };
   }
 
-  /** The lamp lit, and no game on: the two kick the ball back and forth across the street, one of them taking a step now and then. */
+  /** The lamp lit, and no game on: the two kick the ball back and forth along the street, one of them taking a step now and then. */
   private kickabout() {
     const g = this.game, P = STREET_NIGHT3.play;
     if (!this.lampLit() || this.monkey) return;
@@ -192,15 +193,15 @@ export class StreetLampRoom extends Run9Room {
     this.nextKick = g.tick + P.fly + P.rest;
     // The one who has just kicked sometimes shifts a square along their side.
     if (this.roll() < P.step) {
-      const home = cityTile(from === fen ? P.fen : P.dounia), at = this.player(from).pos, x = at.x === home.x ? home.x + (this.roll() < 0.5 ? -1 : 1) : home.x;
-      g.command(from, { action: { kind: "walk", to: pt(x, home.y) } });
+      const home = cityTile(from === fen ? P.fen : P.dounia), at = this.player(from).pos, y = at.y === home.y ? home.y + (this.roll() < 0.5 ? -1 : 1) : home.y;
+      g.command(from, { action: { kind: "walk", to: pt(home.x, y) } });
     }
   }
 
-  /** The squares the game is on, for a round's columns: the left column's board x, and the three rows' board y. */
+  /** The squares the game is on (board tiles), for a round's columns: each one's line across the street, and the row of the engine's column 0 (the south end of the middle `cols`; columns count north). */
   private gameAt(cols: number) {
-    const G = STREET_NIGHT3.game, a = cityTile([G.mid - (cols - 1) / 2, G.rows[0]]);
-    return { x0: a.x, fen: a.y, rook: cityTile([0, G.rows[1]]).y, dounia: cityTile([0, G.rows[2]]).y };
+    const G = STREET_NIGHT3.game;
+    return { fen: cityTile([G.fen, 0]).x, rook: cityTile([G.rook, 0]).x, dounia: cityTile([G.dounia, 0]).x, y0: cityTile([0, G.south - (G.wide - cols) / 2]).y };
   }
 
   private startGame() {
@@ -215,9 +216,9 @@ export class StreetLampRoom extends Run9Room {
 
   private putGame() {
     const m = this.monkey!, at = this.gameAt(MONKEY.rounds[m.round]!.cols);
-    this.set(this.id("Fen"), at.x0 + m.fen, at.fen);
-    this.set(this.id("Dounia"), at.x0 + m.niece, at.dounia);
-    this.set(ROOK_ID, at.x0 + m.rook, at.rook);
+    this.set(this.id("Fen"), at.fen, at.y0 - m.fen);
+    this.set(this.id("Dounia"), at.dounia, at.y0 - m.niece);
+    this.set(ROOK_ID, at.rook, at.y0 - m.rook);
   }
 
   /** One tick of the game: his step toward the column he asked for, theirs, the kick; at its end the two go back to their kickabout. */
@@ -226,7 +227,7 @@ export class StreetLampRoom extends Run9Room {
     if (!m) return;
     const round = m.round, was = m.phase;
     monkeyStep(m, Math.sign(this.want - m.rook), this.roll);
-    // A wider street for the last round: the columns count from further left (engine/monkey.ts), and so does the one he asked for.
+    // The whole width for the last round: the columns count from further south (engine/monkey.ts), and so does the one he asked for.
     if (m.round !== round) this.want += (MONKEY.rounds[m.round]!.cols - MONKEY.rounds[round]!.cols) / 2;
     this.putGame();
     const fen = this.id("Fen"), dounia = this.id("Dounia");
@@ -265,7 +266,10 @@ export class StreetLampRoom extends Run9Room {
     this.people.forEach((p, i) => {
       const at = this.player(FIRST_ID + i).pos, d = cheb(at, me);
       const onHim = p.looks === "none" ? false : p.looks === "nod" ? d <= STREET.glance : d <= STREET.glance && d > STREET.reach;
-      out.push(onHim ? { id: FIRST_ID + i, x: me.x, y: me.y } : { id: FIRST_ID + i, x: at.x, y: at.y - 3 });
+      // At play the two face each other along the street; his mother watches them.
+      const other = this.lampLit() && (p.name === "Fen" || p.name === "Dounia") ? this.player(this.id(p.name === "Fen" ? "Dounia" : "Fen")).pos : null;
+      const idle = other ?? (p.watch ? cityTile(p.watch) : pt(at.x, at.y - 3));
+      out.push(onHim && !other ? { id: FIRST_ID + i, x: me.x, y: me.y } : { id: FIRST_ID + i, x: idle.x, y: idle.y });
     });
     return out;
   }
@@ -288,10 +292,20 @@ export class StreetLampRoom extends Run9Room {
         ...(this.ballView() ? { ball: this.ballView()! } : {}),
         ...(this.gameView() ? { game: this.gameView()! } : {}),
         ...(this.ended && this.game.tick < this.ended.until ? { ended: this.ended.won ? ("won" as const) : ("missed" as const) } : {}),
+        ...(this.kickView() ? { kick: this.kickView()! } : {}),
         ...(this.coin ? { coin: true as const } : {}),
         ...(this.out ? { done: true as const } : {}),
       },
     };
+  }
+
+  /** The kick that is coming: in the game once both have stopped; at their kickabout, whoever has the ball, when the wait is up. */
+  private kickView(): { by: number; at: number } | undefined {
+    const g = this.game, m = this.monkey, fen = this.id("Fen"), dounia = this.id("Dounia");
+    if (m) return m.phase === "settle" ? { by: m.kicker === "fen" ? fen : dounia, at: g.tick + m.left } : undefined;
+    if (!this.lampLit() || this.nextKick <= g.tick) return undefined;
+    if (this.ball && g.tick < this.ball.t1) return undefined;
+    return { by: this.ball?.to === dounia ? dounia : fen, at: this.nextKick };
   }
 
   private goalLine() {
@@ -308,22 +322,24 @@ export class StreetLampRoom extends Run9Room {
     if (m) {
       const A = this.gameAt(MONKEY.rounds[m.round]!.cols), kicker = m.kicker === "fen" ? fen : this.id("Dounia"), other = m.kicker === "fen" ? this.id("Dounia") : fen;
       if (m.phase === "fly" && this.ball) {
-        // To the square it crosses his row on (the one he stands on, where either of two would catch it), and on to the other if he is not there.
+        // To the square it crosses his line on (the one he stands on, where either of two would catch it), and on to the other if he is not there.
         const cross = m.cross.includes(m.rook) ? m.rook : m.cross[0]!;
-        return { from: at(kicker), to: at(other), via: { x: A.x0 + cross, y: A.rook }, t0: this.ball.t0, t1: this.ball.t1, ...(m.cross.includes(m.rook) ? { stop: true as const } : {}) };
+        return { from: at(kicker), to: at(other), via: { x: A.rook, y: A.y0 - cross }, t0: this.ball.t0, t1: this.ball.t1, ...(m.cross.includes(m.rook) ? { stop: true as const } : {}) };
       }
       // Caught: at his feet. Otherwise at the kicker's.
-      return { at: m.phase === "pause" ? at(ROOK_ID) : at(kicker) };
+      return { at: m.phase === "pause" ? at(ROOK_ID) : at(kicker), toward: m.phase === "pause" ? 0 : m.kicker === "fen" ? 1 : -1 };
     }
     if (this.ball && g.tick < this.ball.t1) return { from: at(this.ball.from), to: at(this.ball.to), t0: this.ball.t0, t1: this.ball.t1 };
-    return { at: at(this.ball ? this.ball.to : fen) };
+    const has = this.ball ? this.ball.to : fen;
+    // In the dark it lies at Fen's feet under the lamp; at play, on the side of whoever has it that faces the other.
+    return { at: at(has), toward: !this.lampLit() ? 0 : has === fen ? 1 : -1 };
   }
 
   private gameView(): NonNullable<StoryView["street"]>["game"] | undefined {
     const m = this.monkey;
     if (!m) return undefined;
     const cols = MONKEY.rounds[m.round]!.cols, A = this.gameAt(cols);
-    return { round: m.round + 1, rounds: MONKEY.rounds.length, caught: m.caught, of: MONKEY.catches, x0: A.x0, cols, rows: [A.fen, A.rook, A.dounia], kicker: m.kicker === "fen" ? this.id("Fen") : this.id("Dounia"), kick: m.kick, down: m.kicker === "fen", ...(m.phase === "settle" ? { soon: m.left } : {}), ...(m.phase === "fly" || m.phase === "pause" ? { cross: m.cross } : {}) };
+    return { round: m.round + 1, rounds: MONKEY.rounds.length, caught: m.caught, of: MONKEY.catches, x: A.rook, y0: A.y0, cols, kicker: m.kicker === "fen" ? this.id("Fen") : this.id("Dounia"), kick: m.kick, east: m.kicker === "fen", ...(m.phase === "settle" ? { soon: m.left } : {}), ...(m.phase === "fly" || m.phase === "pause" ? { cross: m.cross } : {}) };
   }
 
   /** For tests. */

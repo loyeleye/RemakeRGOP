@@ -8,6 +8,7 @@
 // The dark and its pools are the seam's (StoryView.dusk, wayside-dress.ts): everything that stands above the ground takes
 // that dark on its own material (duskify), so a front is lit where a lamp's pool reaches its foot.
 
+import { parsePacked } from "./yard-dress.js";
 import * as THREE from "three";
 import { CITY, CITY_MAP, CITY_PLACE, cityChar, type CityRun, type CityView } from "../engine/city.js";
 import { City9Fx } from "./city9-dress.js";
@@ -525,7 +526,7 @@ export class CityFx {
    * hooked to their own left or right), and the square the ball crossed on, lit. `s`: the street's view, in board tiles.
    */
   private ball: { ball: THREE.Mesh; row: THREE.Mesh[]; arrow: THREE.Mesh; arrows: Record<string, THREE.Texture> } | null = null;
-  stepBall(s: { ball?: { at?: { x: number; y: number }; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x0: number; cols: number; rows: [number, number, number]; kicker: number; kick: "straight" | "left" | "right"; down: boolean; soon?: number; cross?: number[] }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
+  stepBall(s: { ball?: { at?: { x: number; y: number }; toward?: number; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x: number; y0: number; cols: number; kicker: number; kick: "straight" | "left" | "right"; east: boolean; soon?: number; cross?: number[] }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
     if (!s?.ball) {
       if (this.ball) (this.ball.ball.visible = this.ball.arrow.visible = false), this.ball.row.forEach((m) => (m.visible = false));
       return;
@@ -556,6 +557,19 @@ export class CityFx {
       this.all.add(ball, arrow);
       this.mats.push(ball.material as THREE.Material, arrow.material as THREE.Material);
       this.ball = { ball, row: [], arrow, arrows };
+      // The cast thread's ball (models/wreck.pack.json "street-ball": diameter 1, its middle at its origin) takes the plain sphere's place once it is in.
+      fetch("models/wreck.pack.json")
+        .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : Promise.reject(new Error(String(r.status)))))
+        .then((p) => (p["street-ball"] ? parsePacked(p["street-ball"]) : Promise.reject(new Error("no ball"))))
+        .then((gl) => {
+          const m = gl.scene;
+          m.scale.setScalar(B.r * 2);
+          ball.add(m);
+          (ball.material as THREE.Material).visible = false;
+        })
+        .catch(() => {
+          /* the plain sphere stays */
+        });
     }
     const K = this.ball, b = s.ball;
     K.ball.visible = true;
@@ -570,9 +584,9 @@ export class CityFx {
       K.ball.position.set(bx(x), B.r + B.hop * Math.sin(Math.PI * u), bz(y));
       K.ball.rotation.x = time * 9;
     } else if (b.at) {
-      // At someone's feet: a little toward the street's middle from where they stand (their own drawn place, so it glides with them).
-      const who = s.people.find((q) => q.x === b.at!.x && q.y === b.at!.y), w = who ? at(who.id) : null, mid = s.game ? s.game.rows[1] : b.at.y + 1;
-      K.ball.position.set((w ? w.x : bx(b.at.x)) + B.side, B.r, (w ? w.z : bz(b.at.y)) + Math.sign(mid - b.at.y) * B.feet);
+      // At someone's feet: a little toward the other one along the street (their own drawn place, so it glides with them); in the dark, just in front of Fen.
+      const who = s.people.find((q) => q.x === b.at!.x && q.y === b.at!.y), w = who ? at(who.id) : null, to = b.toward ?? 0;
+      K.ball.position.set((w ? w.x : bx(b.at.x)) + (to ? to * B.feet : B.side), B.r, (w ? w.z : bz(b.at.y)) + (to ? B.side : B.feet));
     }
     const G = s.game;
     while (G && K.row.length < G.cols) {
@@ -584,7 +598,7 @@ export class CityFx {
     K.row.forEach((m, i) => {
       m.visible = !!G && i < G.cols;
       if (!G || i >= G.cols) return;
-      m.position.set(bx(G.x0 + i), 0.04, bz(G.rows[1]));
+      m.position.set(bx(G.x), 0.04, bz(G.y0 - i));
       const hit = G.cross?.includes(i);
       (m.material as THREE.MeshBasicMaterial).color.set(hit ? B.cross : B.square);
       (m.material as THREE.MeshBasicMaterial).opacity = hit ? B.crossA : B.squareA;
@@ -594,9 +608,9 @@ export class CityFx {
     if (G && kicker && !G.cross) {
       const w = at(kicker.id), mat = K.arrow.material as THREE.MeshBasicMaterial, tex = K.arrows[G.kick === "straight" ? "straight" : "right"]!;
       if (mat.map !== tex) (mat.map = tex), (mat.needsUpdate = true);
-      // Hooked to the kicker's left: the right-hand picture, mirrored. Facing down the screen, the picture is turned about.
+      // Hooked to the kicker's left: the right-hand picture, mirrored. The picture's top is turned the way the kicker faces, east or west along the street.
       K.arrow.scale.set(G.kick === "left" ? -1 : 1, 1, 1);
-      K.arrow.rotation.y = G.down ? Math.PI : 0;
+      K.arrow.rotation.y = G.east ? -Math.PI / 2 : Math.PI / 2;
       // Lying flat in the air over the kicker's head: on the ground the next row's figures stand in front of it.
       K.arrow.position.set(w ? w.x : bx(kicker.x), B.arrowUp, w ? w.z : bz(kicker.y));
       // The kick is near: the arrow beats.
