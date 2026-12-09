@@ -99,6 +99,20 @@ a lamp the player lights, and the lines below are to be rewritten for that shape
 what the street has. Also open [Ladi, 12:31 AM]: "Why is Fen calling Solenne by her name and calling Rook
 mister?"
 
+## The third night, reshaped: beats [L ideas, 9 Dec 12:36 and 12:40 AM; details D; no lines yet]
+Ladi, 12:40 AM: "They could be playing soccer or something. Maybe she offered to play with him to Fen's mom."
+1. Sees: no shutter closes. Down the row, Fen and Zohra's niece, both hooded, with a ball under a dark lamp
+   post. His mother is in the lodging doorway where she can see them. The niece is wordless [D].
+2. Fen asks Rook to light the lamp so they can see the ball. (Unsaid: Fen has fire and could light it, but he
+   cannot show his light on a city street.)
+3. The player lights it. Light on the stones; the ball goes back and forth. What lighting it is (a tap or a
+   small pull) is the build's to say.
+4. Fen, tapped again: he asks whether she is coming; he never said thank you. Rook tells him what he knows.
+   The ball comes back to Fen's feet and he is off. It ends on the game, not on a line of his.
+5. His mother, at the door: a new first line in place of "He asked if you'd come by. I told him to sleep."
+   (no longer true); then her question about the people at the fire, Rook's answer, and "We go home in the
+   morning."
+
 ## The lines for these beats [all Draft; tested 9 Dec 12:22 to 12:28 AM; record in `workflow/fen-inn-lines-test.md`]
 Night 2, after the built exchange. Fen looks past Rook, up the street and down it.
 - Fen: "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their face." [Draft]
