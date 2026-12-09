@@ -116,7 +116,7 @@ Ladi, 12:40 AM: "They could be playing soccer or something. Maybe she offered to
 ## The lines for the third night at the lamp [all Draft; tested 9 Dec 12:41 to 12:46 AM; record in `workflow/fen-lamp-lines-test.md`]
 - Fen (tapped, lamp dark): "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."
 - (the player lights the lamp; the two play)
-- Fen (tapped again): "Is Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow."
+- Fen (tapped again): "Is Miss Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow." [changed 12:48 AM: Ladi, "it comes off wrong for him to call a man mister and a woman who is closer to Rook in age than to him "Solenne""; was bare "Solenne"]
 - Rook: "She said she'd be back, Fen. She didn't say when." (the ball comes back to Fen's feet; he goes)
 - His mother, at the door: "I can see him from here." / "He talks about people at a fire. Who were they?"
 - Rook: "Salvagers. Their cook fed him, the same as she fed me."

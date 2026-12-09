@@ -3510,3 +3510,10 @@ one, three figures and the code-drawn ball; the children pass across a gap with 
 the line and taps or pulls to catch; three catches wins, misses cost nothing; a medium piece; the gameplay
 thread to set the timing; a story coin needs the coin count to take one more source. Told Ladi.
 
+**9 Dec, 12:47 AM: Fen does not call her bare "Solenne" [L, story thread].** Ladi: "I just think it comes off
+wrong for him to call a man mister and a woman who is closer to Rook in age than to him "Solenne"". Changed the
+draft line to "Is Miss Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow."
+and offered "Is the lady coming tonight, Mister?" as the no-name form. Rule added to the bible (Fen, voice).
+The cold reader had preferred bare "Solenne"; Ladi's ear wins over a reader. Asked Ladi whether the built
+camp 2 line "That's Solenne. She won't tell you..." stands, since there he reports a name he overheard.
+

@@ -66,7 +66,11 @@ What the player sees: no shutter closes. Up the lane the lamp post is dark. Fen 
 hooded, wait under it with a ball. His mother stands in the lodging doorway, where she can see them.
 1. Fen (tapped): "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."
    The player lights the lamp as built. The two start to play in its light.
-2. Fen (tapped again): "Is Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow."
+2. Fen (tapped again): "Is Miss Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow."
+   [CHANGED 9 Dec 12:48 AM, after the tests, on Ladi's word: "I just think it comes off wrong for him to call a
+   man mister and a woman who is closer to Rook in age than to him "Solenne"". The tested wording had bare
+   "Solenne"; the blind reader had preferred that and called "Miss Solenne" off his voice. Ladi's ear wins.
+   The other form offered: "Is the lady coming tonight, Mister?"]
 3. Rook: "She said she'd be back, Fen. She didn't say when."
    The ball comes back to Fen's feet and he goes after it. No further line.
 His mother, at the door (before or after the lamp):
