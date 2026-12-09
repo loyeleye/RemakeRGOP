@@ -20,7 +20,7 @@ export const STREET = {
   /** The first hub visit it opens on (2; 0: the street door stays shut). */
   from: 2,
   /** The stretch he can walk (city tiles): the street from a little west of the Fixer's door to a little east of her door, and the wall lane north of his door as far as its first bend. */
-  box: { x0: -6, y0: -18, x1: 24, y1: 3 },
+  box: { x0: -6, y0: -18, x1: 22, y1: 3 },
   /** How near someone he stands to be with them (tiles), and how near he comes before they look his way. */
   reach: 2,
   glance: 5,
@@ -47,13 +47,14 @@ export const STREET = {
       { name: "The porter's son", at: [12, -2] as XY, looks: "glance" },
     ],
     // The porter's son is out alone on his step on night 3, wordless, and nobody sends him in (the story thread's draft row: "The child stays on the step").
-    // Ladi, 9 Dec: Fen is out on the third night with another child (Zohra's niece, Dounia: Ladi's name for her), waiting with a ball under the dead lamp, his mother in her doorway where she can see him.
+    // Ladi, 9 Dec: Fen is out on the third night with another child (Zohra's niece, Dounia: Ladi's name for her), waiting with a ball under the dead lamp
+    // in the lane south off the street's west end (STREET_LAMP), his mother where she can see him.
     3: [
-      // Ladi, 9 Dec: "We could just move Fen's mom. So she is closer and \"watching them play\"": out of her doorway, at the west end of the play, her eyes on it.
-      { name: "Fen's mother", at: [12, 1] as XY, looks: "nod", watch: [18, -1] as XY },
+      // Ladi, 9 Dec: "We could just move Fen's mom. So she is closer and \"watching them play\"": out of her doorway, at the lane's mouth, her eyes on the play.
+      { name: "Fen's mother", at: [-21, 2] as XY, looks: "nod", watch: [-26, 8] as XY },
       { name: "The porter's son", at: [12, -2] as XY, looks: "glance" },
-      { name: "Fen", at: [17, -4] as XY, looks: "nod" },
-      { name: "Dounia", at: [19, -4] as XY, looks: "glance" },
+      { name: "Fen", at: [-24, 7] as XY, looks: "nod" },
+      { name: "Dounia", at: [-24, 9] as XY, looks: "glance" },
     ],
   } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" | "none"; /** What they watch while he is not near (city tile). */ watch?: XY }[]>,
   /** A line holds `base` seconds and `perChar` more a letter (the arrival's pace); someone going in is gone `door` seconds after their last line. */
@@ -116,18 +117,23 @@ export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "R
 
 /**
  * Night 3's one small thing (the gameplay thread's, agreed by Ladi; Ladi's card, 5 Dec: "Run 9's real lantern beam"): a
- * dead lamp, and a light lying along the street. Since 9 Dec the lamp is on the Fixer's own street across from Fen's
- * mother's door, where she can see the two children under it (it was up the wall lane at [2, -8]; Ladi, 9 Dec: "Let the
- * lamp stand on Fixer's street"), and the goal's words are Ladi's ("Light the lamp for Dounia and Fen": Dounia first, the older). He has Zohra's lantern by now: open, its beam draws the
- * light down the lane, and at the lamp it goes in and the lamp burns. Run 9's own lantern, with nothing at stake: no
+ * dead lamp, and a light lying on the street. Since 9 Dec the lamp is on the east wall of the lane that runs south off
+ * the street's west end, which no run uses, where the two children wait under it (it was up the wall lane at [2, -8], then
+ * for a day on the street itself over a place cut into its north side; Ladi, 9 Dec: "I think the current street
+ * modification looks weird. I'd rather have either of these streets widened", "Pick one of them that doesn't have a
+ * story use"), and the goal's words are Ladi's ("Light the lamp for Dounia and Fen": Dounia first, the older). He has Zohra's lantern by now: open, its beam draws the
+ * light down the lane from its mouth, and at the lamp it goes in and the lamp burns. Run 9's own lantern, with nothing at stake: no
  * glass, no nightshades, nothing lost. server/street-lamp.ts plays night 3 on run 9's room with these dials over RUN9's.
  */
 export const STREET_LAMP = {
   on: 1,
-  /** The lamp (the wall lane's first post, city tiles), the light's spot up the lane, and how wide the lamp's pool is once lit. */
-  lamp: [18, -5] as XY,
-  light: [19, 2] as XY,
-  pool: 5,
+  /** The lamp (a post on the lane's east wall, city tiles), the light's spot at the lane's mouth, where he stands under the lamp to draw it down, and how wide the lamp's pool is once lit. */
+  lamp: [-22, 8] as XY,
+  light: [-23, 1] as XY,
+  stand: [-23, 8] as XY,
+  pool: 6,
+  /** What this night opens besides the street's own stretch (STREET.box): the street west of it and the lane, 7 wide (city tiles; engine/city.ts). */
+  west: { x0: -30, y0: -2, x1: -6, y1: 14 },
   /** The goal line until it is lit (Ladi's words, 9 Dec). */
   goal: "Light the lamp for Dounia and Fen",
   /** RUN9's dials for the street: no glass to speak of, one light, no nightshades, the lantern shut at the start, no first-round lesson. */
@@ -148,18 +154,18 @@ export const STREET_NIGHT3 = {
     [D("Fen's mother", "He talks about people at a fire. Who were they?"), D("Rook", "Salvagers. Their cook fed him, the same as she fed me.")],
     [D("Fen's mother", "We go home in the morning. It's too far to cross before the bell.")],
   ],
-  /** Where the two play once it burns (city tiles): Fen west of the lamp and Dounia east of it, 10 tiles apart along the street, and the ball's ticks in the air and between kicks. */
-  play: { fen: [13, -1] as XY, dounia: [23, -1] as XY, fly: 4, rest: 4, step: 0.35 },
+  /** Where the two play once it burns (city tiles): Fen at the lane's north end and Dounia 10 tiles south of him down its middle, and the ball's ticks in the air and between kicks. */
+  play: { fen: [-26, 3] as XY, dounia: [-26, 13] as XY, fly: 4, rest: 4, step: 0.35 },
   /**
    * Monkey in the middle (engine/monkey.ts), started by a tap on Dounia once the lamp burns. Ladi, 9 Dec: "I wanted it to
    * be played along a longer street ... They should probably be at least 7 tiles apart, or 10 ideally so their kicks make
-   * sense." So it lies along the street: Fen at its west end (city x `fen`) facing east, Dounia 10 tiles east of him
-   * facing west, each sliding across the street; Rook on the line across the middle (`rook`, under the lamp). The street
-   * is 5 wide, and all three rounds could not be ("No that won't work, all 3 rounds can't be 5 wide. Can you make one of
-   * the streets wider"): the city's rows are cut two tiles north here (engine/city.ts), 7 wide from city y -4 to `south`.
-   * The engine's column 0 is the south side, so each one's own left and right come out true; a 5-wide round is the middle five.
+   * sense." So it lies along the lane, as the gameplay thread's rules page has it: Fen at its north end (city y `fen`)
+   * facing south, Dounia 10 tiles south of him facing north, each sliding across the lane; Rook on the row across the
+   * middle (`rook`, beside the lamp). The lane was 4 wide and all three rounds could not be 5 ("No that won't work, all
+   * 3 rounds can't be 5 wide. Can you make one of the streets wider"): it is 7 wide now from city x `west` (engine/city.ts).
+   * The engine's column 0 is the west side, so each one's own left and right come out true; a 5-wide round is the middle five.
    */
-  game: { fen: 13, rook: 18, dounia: 23, south: 2, wide: 7, /** Tiles across the view while it is played. */ span: 14 },
+  game: { fen: 3, rook: 8, dounia: 13, west: -29, wide: 7, /** Tiles across the view while it is played. */ span: 14 },
   /** The goal line's words while it is played and at its end (the build's plain labels, not the story thread's; never "you lost"). */
   words: {
     round: (round: number, rounds: number, caught: number, of: number) => `Round ${round} of ${rounds}. Caught ${caught} of ${of}. Stand where the ball will cross.`,

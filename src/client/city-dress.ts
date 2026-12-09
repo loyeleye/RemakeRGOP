@@ -38,7 +38,7 @@ export const CITY_LOOK = {
   /** The Fixer's door from the street (the way back into the hub): the ring on the ground before it, its slow pulse (a second), and the light the open door throws. */
   streetDoor: { ring: "#ffd98a", r: 0.55, pulse: 2.4, power: 14, reach: 6 },
   /** The third night's ball (a stitched leather ball, drawn in code: nothing to credit) and the marks of its game: his row's squares, the square it crossed on, and the kicker's arrow. `feet`/`side`: where it lies from whoever has it; `hop`: how high a kick lifts. */
-  ball: { r: 0.16, color: "#8a6a48", feet: 0.38, side: 0.12, hop: 0.45, square: "#ffe9b0", squareA: 0.16, cross: "#ffd98a", crossA: 0.55, arrow: 1.1, arrowColor: "#fff3cf", arrowUp: 2.3 },
+  ball: { r: 0.16, color: "#8a6a48", feet: 0.38, side: 0.12, hop: 0.45, square: "#ffe9b0", squareA: 0.16, cross: "#ffd98a", crossA: 0.55, arrow: 1.5, arrowColor: "#fff3cf", arrowAhead: 1.5 },
   /** The lift's lit column beyond the gate, and the two far beacons. */
   column: { r: 0.7, h: 70, color: "#dcecff", glow: 9 },
   beacon: { h: 26, size: 22, color: "#fff2d0" },
@@ -522,11 +522,11 @@ export class CityFx {
   /**
    * The third night's ball and its game (server/street-lamp.ts; the look is CITY_LOOK.ball): a small leather ball at
    * someone's feet or in the air between the two; and while monkey in the middle is played, his row's squares marked on
-   * the ground, an arrow lying flat over the head of whoever kicks next, drawn the way the kicker sees it (straight ahead, or
+   * the ground, an arrow lying on the ground in front of whoever kicks next, drawn the way the kicker sees it (straight ahead, or
    * hooked to their own left or right), and the square the ball crossed on, lit. `s`: the street's view, in board tiles.
    */
   private ball: { ball: THREE.Mesh; row: THREE.Mesh[]; arrow: THREE.Mesh; arrows: Record<string, THREE.Texture> } | null = null;
-  stepBall(s: { ball?: { at?: { x: number; y: number }; toward?: number; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x: number; y0: number; cols: number; kicker: number; kick: "straight" | "left" | "right"; east: boolean; soon?: number; cross?: number[] }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
+  stepBall(s: { ball?: { at?: { x: number; y: number }; toward?: number; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x0: number; y: number; cols: number; kicker: number; kick: "straight" | "left" | "right"; south: boolean; soon?: number; cross?: number[] }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
     if (!s?.ball) {
       if (this.ball) (this.ball.ball.visible = this.ball.arrow.visible = false), this.ball.row.forEach((m) => (m.visible = false));
       return;
@@ -584,9 +584,9 @@ export class CityFx {
       K.ball.position.set(bx(x), B.r + B.hop * Math.sin(Math.PI * u), bz(y));
       K.ball.rotation.x = time * 9;
     } else if (b.at) {
-      // At someone's feet: a little toward the other one along the street (their own drawn place, so it glides with them); in the dark, just in front of Fen.
+      // At someone's feet: a little toward the other one along the lane (their own drawn place, so it glides with them); in the dark, just in front of Fen.
       const who = s.people.find((q) => q.x === b.at!.x && q.y === b.at!.y), w = who ? at(who.id) : null, to = b.toward ?? 0;
-      K.ball.position.set((w ? w.x : bx(b.at.x)) + (to ? to * B.feet : B.side), B.r, (w ? w.z : bz(b.at.y)) + (to ? B.side : B.feet));
+      K.ball.position.set((w ? w.x : bx(b.at.x)) + B.side, B.r, (w ? w.z : bz(b.at.y)) + (to || 1) * B.feet);
     }
     const G = s.game;
     while (G && K.row.length < G.cols) {
@@ -598,7 +598,7 @@ export class CityFx {
     K.row.forEach((m, i) => {
       m.visible = !!G && i < G.cols;
       if (!G || i >= G.cols) return;
-      m.position.set(bx(G.x), 0.04, bz(G.y0 - i));
+      m.position.set(bx(G.x0 + i), 0.04, bz(G.y));
       const hit = G.cross?.includes(i);
       (m.material as THREE.MeshBasicMaterial).color.set(hit ? B.cross : B.square);
       (m.material as THREE.MeshBasicMaterial).opacity = hit ? B.crossA : B.squareA;
@@ -608,11 +608,11 @@ export class CityFx {
     if (G && kicker && !G.cross) {
       const w = at(kicker.id), mat = K.arrow.material as THREE.MeshBasicMaterial, tex = K.arrows[G.kick === "straight" ? "straight" : "right"]!;
       if (mat.map !== tex) (mat.map = tex), (mat.needsUpdate = true);
-      // Hooked to the kicker's left: the right-hand picture, mirrored. The picture's top is turned the way the kicker faces, east or west along the street.
+      // Hooked to the kicker's left: the right-hand picture, mirrored. The picture's top is turned the way the kicker faces, south or north along the lane.
       K.arrow.scale.set(G.kick === "left" ? -1 : 1, 1, 1);
-      K.arrow.rotation.y = G.east ? -Math.PI / 2 : Math.PI / 2;
-      // Lying flat in the air over the kicker's head: on the ground the next row's figures stand in front of it.
-      K.arrow.position.set(w ? w.x : bx(kicker.x), B.arrowUp, w ? w.z : bz(kicker.y));
+      K.arrow.rotation.y = G.south ? Math.PI : 0;
+      // On the ground in front of the kicker, down the lane: nobody stands between them and his row.
+      K.arrow.position.set(w ? w.x : bx(kicker.x), 0.06, (w ? w.z : bz(kicker.y)) + (G.south ? 1 : -1) * B.arrowAhead);
       // The kick is near: the arrow beats.
       mat.opacity = G.soon ? 0.6 + 0.4 * Math.sin(time * 14) : 0.9;
     }

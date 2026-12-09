@@ -61,9 +61,9 @@ describe("the wreck city's board (Part 2, runs 7 to 9)", () => {
     }));
     // The maps thread's counts.
     // One door more than the maps thread drew (and one building tile fewer): the porter's, at [11, -3] on the Fixer's street (engine/street.ts).
-    // And a wider place cut into the Fixer's street for the third night's ball game (Ladi, 9 Dec: "Can you make one of the streets wider"): 26 building tiles are street, x 12 to 24, y -4 and -3; and one lamp post more over it at [18, -5] (engine/street.ts).
-    expect(cityChar(18, -5)).toBe("P");
-    expect(count).toEqual({ H: 4046, ".": 1045, "#": 564, ":": 303, W: 176, w: 39, d: 16, B: 9, G: 8, L: 6, P: 7, "@": 5, "~": 3, K: 2, n: 1, T: 1 });
+    // And the lane south off the west of the Fixer's street, which no run uses, is 7 wide for the third night's ball game (Ladi, 9 Dec: "I'd rather have either of these streets widened", "Pick one of them that doesn't have a story use"): 36 building tiles are street, x -29 and x -25 to -23, y 3 to 14; and one lamp post more on its east wall at [-22, 8] (engine/street.ts).
+    expect(cityChar(-22, 8)).toBe("P");
+    expect(count).toEqual({ H: 4036, ".": 1055, "#": 564, ":": 303, W: 176, w: 39, d: 16, B: 9, G: 8, L: 6, P: 7, "@": 5, "~": 3, K: 2, n: 1, T: 1 });
     // No letter of the engine's rows is one of its props: the city draws itself.
     expect(new Set(CITY_ROWS.join(""))).toEqual(new Set([".", "#", "~", "@", "B"]));
     expect(shrineById(CITY.shrine).props ?? []).toEqual([]);
@@ -162,7 +162,7 @@ describe("the wreck city's board (Part 2, runs 7 to 9)", () => {
       expect(diff).toBe(P.closed[run].filter((xy) => base.tile(cityTile(xy)) !== Tile.Wall).length);
     }
     // The shrine's own board is left open: one board for all three.
-    expect(P.closed[7].filter((xy) => walk(xy, base)).length).toBe(12);
+    expect(P.closed[7].filter((xy) => walk(xy, base)).length).toBe(10);
     expect(P.closed[8].every((xy) => walk(xy, base))).toBe(true);
     expect(P.closed[9].every((xy) => walk(xy, base))).toBe(true);
     // Run 7's ground: the lane to the gate's apron, every alley's lights, the Fixer's door; not the lamp line or the yard.

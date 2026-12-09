@@ -21,7 +21,7 @@ export const CITY = { shrine: "city", name: "The wreck city", x0: -46, x1: 46, y
 
 /**
  * The maps thread's rows, as drawn: "." a street, ":" an alley (walkable, dark), "w" a wisp's spot (walkable), "H" a
- * building, "W" the order's wall, "G" the small gate, "#" not on this board, "P" a street lamp on the wall lane (run 7; and one at [18,-5] over the wider place cut into the Fixer's street, x 12 to 24 and two rows north, for the third night's ball game: Ladi, 9 Dec, "Can you make one of the streets wider"; dead until that night),
+ * building, "W" the order's wall, "G" the small gate, "#" not on this board, "P" a street lamp on the wall lane (run 7; and one at [-22,8] on the lane south off the west of the Fixer's street, which no run uses and which is 7 wide, x -29 to -23, since 9 Dec for the third night's ball game: Ladi, "I'd rather have either of these streets widened", "Pick one of them that doesn't have a story use"; dead until that night),
  * "K" one of the gate's two plain lamps, "~" water (a flooded drain, run 9), "@" a low crate barricade (run 9: the
  * engine's well tile, so nobody walks past it but wisps, sight and reach pass), "T" the warehouse's bell tower (run 9),
  * "L" a lamp on the lamp line (run 8), "B" the Fixer's warehouse brazier (run 9), "d" a door, "n" Zohra's shutter window.
@@ -75,26 +75,26 @@ export const CITY_MAP: readonly string[] = [
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHH::::::P....HHHHHHHHHHHHHHHHHHH....:::::::HHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHL....HHHHHHHHHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....dHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHPHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHH.............H....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHd....HHHHd.............H....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHd....HHHHdHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
   "HHHHHH.................................................................................HHHHHH",
   "HHHHHH.................................................................................HHHHHH",
   "HHHHHH.................................................................................HHHHHH",
   "HHHHHH.................................................................................HHHHHH",
   "HHHHHH.................................................................................HHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHdHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHdHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......PHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHH.......HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
 ];
 
 /** The legend letter at a city tile ("#" off the board). */
@@ -204,10 +204,10 @@ export const CITY_PLACE = {
     beam: { reach: 8, pool: 4 },
     end: { cutTo: [2, -2] as XY },
   },
-  /** What each run shuts (shutters, carts, the Fixer's people): solid for that run only, so no run's ground reaches another's. Runs 7 and 8 each shut the Fixer's street two tiles further north since 9 Dec, across the wider place cut there for the street's ball game. */
+  /** What each run shuts (shutters, carts, the Fixer's people): solid for that run only, so no run's ground reaches another's. */
   closed: {
-    7: [[-5, -2], [-5, -1], [-5, 0], [-5, 1], [-5, 2], [14, -4], [14, -3], [14, -2], [14, -1], [14, 0], [14, 1], [14, 2], [-3, -44], [-3, -43], [-3, -42], [-3, -41], [11, -44], [11, -43], [11, -42], [11, -41]],
-    8: [[19, -4], [19, -3], [19, -2], [19, -1], [19, 0], [19, 1], [19, 2], [36, -2], [36, -1], [36, 0], [36, 1], [36, 2]],
+    7: [[-5, -2], [-5, -1], [-5, 0], [-5, 1], [-5, 2], [14, -2], [14, -1], [14, 0], [14, 1], [14, 2], [-3, -44], [-3, -43], [-3, -42], [-3, -41], [11, -44], [11, -43], [11, -42], [11, -41]],
+    8: [[19, -2], [19, -1], [19, 0], [19, 1], [19, 2], [36, -2], [36, -1], [36, 0], [36, 1], [36, 2]],
     9: [[-23, -2], [-22, -2], [-21, -2]],
   } as Record<7 | 8 | 9, XY[]>,
 };
