@@ -3795,3 +3795,10 @@ eye. Offered a "..." bubble on tap; Ladi: "Yes a "..." bubble works. I didn't no
 looked like they were all unpolished renders. Was swapping him in a recent change?" Sent the bubble to the
 build and asked it which figures run 8's thieves use; until it answers I do not know whether he appears in
 run 8 at all.
+
+**9 Dec, 1:19 PM: run 8's thieves are not the porter's son (build thread's word, from the code).** Everyone on
+run 8's street, thieves included, is a plain hooded figure made in code (src/client/city8-dress.ts, one commit,
+2 Dec: "plain hooded figures until the cast has its own"). His own figure is used only on the Fixer's street,
+nights 2 and 3. Nothing was ever swapped. So the story's "his son is one of run 8's thieves" is not on screen,
+and his silence on night 3 has no visible cause. The "..." bubble is built (preview 434). Put to Ladi: give one
+run 8 thief his figure, or let it stand.
