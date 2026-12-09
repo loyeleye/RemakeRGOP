@@ -126,3 +126,7 @@ figures are seen from above and have no head tilt. I wrote the direction as for 
 7 Dec, "A picture inside a run has to be made of what the player does in that run"). In map terms the beat is:
 both children turn to face the lamp post; Fen says his line; Dounia stays facing it a little longer, then
 kicks the ball down the lane to him. Asked the build what its figures actually do there.
+
+ACCEPTED by Ladi, 9 Dec 4:31 AM ("But Fen's line works for this"): at the moment the lamp lights, FEN "It's
+on! Thank you, Mister! You can see all the way to the end!" [A]. What the two figures do around it is still to
+be settled with the build (no "look up" on the map).
