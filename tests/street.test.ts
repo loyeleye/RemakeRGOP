@@ -328,6 +328,11 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(k.r.street.monkey).toBeNull();
     expect(words().at(-1)).toBe("Dounia: Fen does the talking.");
     said.length = 0;
+    // The porter's son: a "..." bubble, no words and no voice (Ladi, 9 Dec).
+    tapOn(k, "The porter's son");
+    expect(words().at(-1)).toBe("The porter's son: ...");
+    expect(said.at(-1)!.quiet).toBe(true);
+    said.length = 0;
     for (let i = 0; i < 4; i++) tapOn(k, "Fen's mother");
     expect(words()).toEqual([
       "Fen's mother: I can see him from here.",
