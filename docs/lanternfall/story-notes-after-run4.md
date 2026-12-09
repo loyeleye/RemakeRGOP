@@ -3467,3 +3467,21 @@ to Fen's feet, which ends it on the game; (5) his mother: a new first line in pl
 her question about the crew, Rook's answer, "We go home in the morning." Waiting on the build thread for what
 lighting that lamp can be; lines after that.
 
+**9 Dec, 12:40 to 12:47 AM: the lamp is built; the ball; lines for the third night at the lamp [Draft, mine].**
+- The build thread: the dead lamp on hub visit 3 is already built (Ladi had remembered it; my pages were
+  behind): Rook opens Zohra's lantern and its beam draws a light down the lane into the lamp. The niece's
+  figure is free. No ball clips.
+- Ladi, 12:42 AM: "I would just make the ball, it's not that much work and making the ball prop is free on
+  Sogni." Passed to the build thread with Ladi's messages attached. The build's answer: it can draw and roll a
+  ball in code, with no render and no new file (the preview is at its file limit); a modelled prop would be the
+  cast thread's under the Spark rule. It will start with the code-drawn ball unless Ladi wants the model.
+- Lines written and tested, record `workflow/fen-lamp-lines-test.md`: one bible check, one blind read, a blind
+  ranking with three readers; two rounds, stopped. The lamp version won two of three against the door version.
+  The set: Fen "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall." / (lamp lit) /
+  Fen "Is Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow." / Rook "She
+  said she'd be back, Fen. She didn't say when." / the ball comes back to his feet / his mother "I can see him
+  from here." / "He talks about people at a fire. Who were they?" / Rook "Salvagers. Their cook fed him, the
+  same as she fed me." / "We go home in the morning. It's too far to cross before the bell." The niece's offer
+  to Fen's mother [L idea] is true in the story and unsaid. Nothing is sent to the build as lines until Ladi
+  picks.
+
