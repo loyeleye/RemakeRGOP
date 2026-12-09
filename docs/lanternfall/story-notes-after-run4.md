@@ -3311,3 +3311,12 @@ pros and cons". A lean, not a ruling. I put a card with three options and gave p
 3. The wreck city and the order's city as two places under one wall: a few lines; the map is no bigger.
 The card is open. Until Ladi picks, nobody says where the order sits.
 
+**8 Dec, 10:14 PM: which arc would go to the other city [Ladi's question; my answer, not ruled].** Ladi: "Which
+arc would go to the other city though?" I had written "a later arc can go there" without checking. Checked
+against `story-spine.md`: Arc 3 is the sky, Arc 4 the sky and the abyss, so only Arc 2 ("the low grounds") can.
+The fit is Arc 2 Part 1, the hunt (Hush "kills whoever sheltered them"; a hunt moves); Parts 2 and 3 return to
+the order's city (the offer, the drain of Fen's district, the lift refused, the uprising). Told Ladi two things
+that follow: a second city gives "the low grounds unite" something to unite; and if Arc 2 Part 1 does not go
+there, the second city is only talked about for the whole game, which counts against my pick. Nothing written
+names a second city in Arc 2, and Arc 2 "may be rethought" [L]. The card is still open.
+
