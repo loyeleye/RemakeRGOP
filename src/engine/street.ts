@@ -116,8 +116,8 @@ export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "R
 /**
  * Night 3's one small thing (the gameplay thread's, agreed by Ladi; Ladi's card, 5 Dec: "Run 9's real lantern beam"): a
  * dead lamp, and a light lying along the street. Since 9 Dec the lamp is on the Fixer's own street across from Fen's
- * mother's door, where she can see the two children under it (it was up the wall lane at [2, -8]; the story thread's
- * suggestion, not ruled by Ladi), and the goal's words are the story thread's draft. He has Zohra's lantern by now: open, its beam draws the
+ * mother's door, where she can see the two children under it (it was up the wall lane at [2, -8]; Ladi, 9 Dec: "Let the
+ * lamp stand on Fixer's street"), and the goal's words are Ladi's ("Light the lamp for Dounia and Fen": Dounia first, the older). He has Zohra's lantern by now: open, its beam draws the
  * light down the lane, and at the lamp it goes in and the lamp burns. Run 9's own lantern, with nothing at stake: no
  * glass, no nightshades, nothing lost. server/street-lamp.ts plays night 3 on run 9's room with these dials over RUN9's.
  */
@@ -127,8 +127,8 @@ export const STREET_LAMP = {
   lamp: [18, -3] as XY,
   light: [9, -1] as XY,
   pool: 4,
-  /** The goal line until it is lit (a plain label, the build's placeholder). */
-  goal: "Light the lamp for Fen.",
+  /** The goal line until it is lit (Ladi's words, 9 Dec). */
+  goal: "Light the lamp for Dounia and Fen",
   /** RUN9's dials for the street: no glass to speak of, one light, no nightshades, the lantern shut at the start, no first-round lesson. */
   dials: { glass: 1e7, need: 1, wisps: 1, respawnPause: 1e7, warn: 0, shard: { open: 0 }, shades: { count: 0 }, bell: { last: 0 }, brazier: { low: 0, pool: 0 }, door: { pool: 0 }, lesson: { goal: 0, light: 0, marks: 0 } },
 };
