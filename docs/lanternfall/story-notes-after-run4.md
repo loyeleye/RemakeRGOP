@@ -3550,3 +3550,13 @@ second line; mark them [A]. Her built night-3 line "He asked if you'd come by. I
 replaced. NOT covered: the goal text "Light the lamp for Fen." (still my draft), where the lamp stands, and
 the beats' details (Dounia wordless, the unsaid offer). Sent to the build thread with Ladi's messages attached,
 and the list of seven lines to the voice thread; no take is made until Ladi gives the go there.
+
+**9 Dec, 1:50 AM: the lamp scene is built (build thread's word, preview v416).** The seven accepted lines are in
+word for word. Fen's ask repeats on each tap while the lamp is dark; his Solenne line and Rook's reply play
+once after it burns; his mother's three exchanges go one a tap, the last repeating; Dounia is wordless and a
+tap on her starts the ball game (Ladi, gameplay thread, 1:17 AM: "you ask Zohra's niece to play not Zohra",
+which replaces the 12:44 AM idea of starting it at Zohra). The old night-3 line "He asked if you'd come by. I
+told him to sleep." is gone with its take. Built as my drafts, NOT ruled by Ladi: the goal "Light the lamp for
+Fen." and the lamp's place at [18,-3] on the Fixer's street (it was at [2,-8] up the wall lane); its light now
+lies on the street at [9,-1]. Rook's thought "Not one shutter moved." still plays as he steps out; I told the
+build to keep it, since it is still true and the people out of doors are what it is about (my reading).
