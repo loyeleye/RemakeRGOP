@@ -108,3 +108,8 @@ the middle, Mister!"" So the first tap on Dounia plays:
 - FEN: "We need one for the middle, Mister!" [A]
 - Buttons: "Can I play?" / "Never mind." (the buttons were in both versions I offered; Ladi changed neither)
 - On "Can I play?": DOUNIA "Fen. He wants to play." and the rules exchange, as accepted.
+
+Ladi, 9 Dec 4:28 AM, of my caution that "She might not know which one." is a neat closer: "that's not an issue
+for this line". Caution (3) on Fen's optional later-tap line is withdrawn. Still unruled: whether the optional
+line is kept at all. If it is, Part 3 owes a beat where Rook passes Fen's thanks to Solenne, or drops it on
+purpose.
