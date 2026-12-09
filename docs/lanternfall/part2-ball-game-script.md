@@ -175,3 +175,7 @@ redrafted without the word [D, not yet judged]:
 - FEN: "After that it's the whole street, Mister, so there's loads of room."
 Rule for their lines from now on: no "round" in a child's mouth [L]. (My page headings still say "Round 2"
 and "Round 3" as labels for us; nobody speaks them.)
+
+Ladi, 9 Dec 11:52 AM, on my offer "Fen. The last bit." in place of "Tell him what's after that, Fen.": "No
+Tell him what's after sounds better". Read as: keep "Tell him what's after that, Fen." (asked Ladi whether
+"that" should go). The no-round recap is the version going forward; not yet sent to the build.
