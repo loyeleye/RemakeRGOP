@@ -3675,3 +3675,12 @@ lines ("That was luck, Mister! It didn't look like luck, though." / "Good catch,
 nothing at the win), the rules heard once, and Ladi's three options ("Let's play again." / "How do I play?" /
 "Never mind."). CUT: Dounia's "Miss one and we're done with you." Page: `part2-ball-game-script.md`. Sent to
 the build and to the gameplay and voice thread with Ladi's messages attached. Takes still need Ladi's go there.
+
+**9 Dec, 3:52 AM: the ball game's script is built (build thread's word), text only.** Word for word from
+`part2-ball-game-script.md`; "Miss one and we're done with you." is gone. The build's choices where the script
+left room: "Good catch, Mister!" once a game (the first of Fen's kicks caught); on a miss Fen says "I'll get
+it!" whichever kick went past (he runs down the lane when it was his own); "How do I play?" shows the options
+again after its lines; walking away closes the options; the game waits while the opening exchanges are read.
+The bend is shown by the kick arrow on the ground in front of the kicker; her foot itself shows no side. I
+told the build these are right as I meant them and that "He watches my foot" holds as long as the arrow sits
+at her feet.
