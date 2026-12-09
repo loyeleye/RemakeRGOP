@@ -3560,3 +3560,11 @@ told him to sleep." is gone with its take. Built as my drafts, NOT ruled by Ladi
 Fen." and the lamp's place at [18,-3] on the Fixer's street (it was at [2,-8] up the wall lane); its light now
 lies on the street at [9,-1]. Rook's thought "Not one shutter moved." still plays as he steps out; I told the
 build to keep it, since it is still true and the people out of doors are what it is about (my reading).
+
+**9 Dec, 2:31 AM: the lamp's place and the goal text are ruled [L, story thread].** Ladi: "Let the lamp stand
+on Fixer's street. You can change the Goal text to say "Light the lamp for Dounia and Fen". Dounia is older and
+her name comes before Fen alphabetically which is why I opted to put her first." So: the lamp stands on the
+Fixer's street [L] (built at [18,-3], light at [9,-1]); the goal text is "Light the lamp for Dounia and Fen"
+[L], Dounia first, and my "Light the lamp for Fen." is out. The goal text is now the first place the player
+reads her name, since she is wordless and no accepted line names her. Not answered: whether Dounia stays
+wordless (still my draft). Passed to the build with Ladi's message attached.

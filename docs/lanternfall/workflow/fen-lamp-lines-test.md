@@ -83,6 +83,7 @@ REPLACED (it follows from the accepted lamp lines, 9 Dec 1:20 AM; passed to the 
 which is no longer true with Fen out on the street.
 Goal text for the lamp, offered [Draft]: "Light the lamp for Fen." in place of the build's placeholder "A dead
 lamp stands up the lane".
+RULED 9 Dec 2:31 AM [L]: "Let the lamp stand on Fixer's street. You can change the Goal text to say "Light the lamp for Dounia and Fen". Dounia is older and her name comes before Fen alphabetically which is why I opted to put her first." So the goal text is "Light the lamp for Dounia and Fen" [L] (my draft "Light the lamp for Fen." is out), and the lamp stands on the Fixer's street [L] (built at [18,-3], its light at [9,-1]). Still my draft: Dounia wordless.
 
 ## Count
 Seven new lines: Fen 2, Rook 2, his mother 3. Shapes: one negated turn (line 3). No kicker, saying, callback
