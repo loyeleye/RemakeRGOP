@@ -86,3 +86,18 @@ My own cautions on the optional line, which the readers could not know: (1) Sole
 she does know which one he is; the line only works as Fen being sincere and wrong. (2) It hands Rook a
 thank-you to carry, which Part 3 would then have to pay off or drop on purpose. (3) Its last sentence is a
 neat closer, and longing written into a child is my known fault.
+
+## The first tap on Dounia: a prompt and a choice [L note, 9 Dec 4:20 AM, build thread; D wording, 4:25 AM; not yet judged]
+Ladi: "There was no prompt from Dounia asking whether you want to play soccer or anything when you click on her
+the first time? It takes you to the game with no warning or description of what they are doing." The build
+now shows a choice on that tap and starts nothing by itself: its placeholder button "Can I play?" and "Never
+mind." It asked for the button's wording and whether a child speaks first.
+Offered:
+- FEN, jumping in when Dounia is tapped: "We need one for the middle, Mister!" [D]
+- Buttons: "Can I play?" [the build's placeholder, kept] / "Never mind." [L]
+- Then the accepted exchange: DOUNIA "Fen. He wants to play." and on.
+Other version: DOUNIA "Fen. He's still here." with the same buttons.
+Test (`workflow/first-ask-blind.md`, three readers, four versions): Fen's prompt first for two (the offer is
+plain before the player chooses); Dounia's "Fen. He's still here." first for the third (best in her voice, but
+the offer is only implied); no line at all was last for all three. "Can I play?" was the preferred button for
+two ("the quiet father's wording"); one preferred "I'll go in the middle."
