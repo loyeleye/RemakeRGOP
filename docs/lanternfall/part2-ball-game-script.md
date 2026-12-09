@@ -1,6 +1,6 @@
 # The ball game at the lamp: the script as it stands (story thread, 9 Dec 2026, 3:43 AM)
 
-Status: for Ladi to rule. [A] accepted by Ladi; [L] Ladi's own wording or design; [D] my draft.
+Status: ACCEPTED AS A WHOLE by Ladi, 9 Dec 3:45 AM ("Yes let's do it", in answer to "is the game's script ready to go to the build?"). Sent to the build and the gameplay and voice thread. The marks below show where each line came from: [A] accepted earlier; [L] Ladi's own wording or design; [D] my wording, now accepted with the whole.
 History and tests: `workflow/dounia-lines-test.md`. Rules of play: the gameplay thread's page,
 `/mnt/project-files/gameplay/minigame/monkey-in-the-middle.md`.
 
