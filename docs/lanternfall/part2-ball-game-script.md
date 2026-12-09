@@ -101,3 +101,10 @@ Test (`workflow/first-ask-blind.md`, three readers, four versions): Fen's prompt
 plain before the player chooses); Dounia's "Fen. He's still here." first for the third (best in her voice, but
 the offer is only implied); no line at all was last for all three. "Can I play?" was the preferred button for
 two ("the quiet father's wording"); one preferred "I'll go in the middle."
+
+RULED by Ladi, 9 Dec 4:26 AM: "Let's combine them. / Dounia: "Fen. He's still here." / Fen: "We need one for
+the middle, Mister!"" So the first tap on Dounia plays:
+- DOUNIA: "Fen. He's still here." [A]
+- FEN: "We need one for the middle, Mister!" [A]
+- Buttons: "Can I play?" / "Never mind." (the buttons were in both versions I offered; Ladi changed neither)
+- On "Can I play?": DOUNIA "Fen. He wants to play." and the rules exchange, as accepted.
