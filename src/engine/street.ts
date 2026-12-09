@@ -145,9 +145,8 @@ export const STREET_LAMP = {
  * record is docs/lanternfall/part2-fen-inn-beats.md on main). Fen, tapped while the lamp is dark, asks for it (each tap);
  * once it burns the two play in its light, and a tap on him is his talk about Solenne, once: the ball comes back to his
  * feet and he says no more. His mother at her door: one exchange a tap, the last repeating.
- * Dounia's ten are the story thread's too, accepted by Ladi on 9 Dec, 3:28 AM PT ("Your new 10 works and so do 1-9"; the
- * record is docs/lanternfall/workflow/dounia-lines-test.md on main; Ladi before that: "Dounia needs some lines."). She does
- * not talk to strangers: she talks to Fen about Rook, and to Rook himself only in the last. She has no voice yet (text only).
+ * Dounia's lines and the game's exchanges are `dounia`, `fen` and `rook` below (Ladi: "Dounia needs some lines."). She does
+ * not talk to strangers: she talks to Fen about Rook, and to Rook himself only after a win. She has no voice yet (text only).
  */
 export const STREET_NIGHT3 = {
   fenAsk: D("Fen", "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."),
@@ -158,25 +157,41 @@ export const STREET_NIGHT3 = {
     [D("Fen's mother", "We go home in the morning. It's too far to cross before the bell.")],
   ],
   /**
-   * Dounia's (word for word): `dark` tapped while the lamp is dark; `play` at the tap that starts the first game and
-   * `rule` after it, before the first kick; `luck` the first time he catches a kick of hers in round 1; `round2` and
-   * `round3` as those rounds start; `missed` at a miss; `again` at the tap that starts another after a miss; `won` at
-   * the third round's end; `after` at a tap after a win (Ladi: "she can just ask Rook if he wants to play again and play it
-   * off as Fen asking maybe"): each tap asks it again until a game is on, and the tap after she has asked is his yes.
+   * The ball game's script (the story thread's, accepted as a whole by Ladi on 9 Dec, 3:45 AM PT: "Yes let's do it"; the
+   * record is docs/lanternfall/part2-ball-game-script.md on main; the design is Ladi's: "Fen can explain it wrong and Dounia
+   * corrects it while talking to Fen ... in the second round when Dounia corrects Fen on curves, Rook asks a question or
+   * confirming question and Dounia ignores him"). Word for word. Dounia: `dark` tapped while the lamp is dark; `play` and
+   * `catches` round Fen's `start` at the first game's start; `bend` as round 2 starts, with Fen's `bend`, her `noBend`,
+   * Rook's `foot` and her `ready` the first time it is reached; `round3` as round 3 starts; `luck` (and Fen's) the first
+   * time he catches a kick of hers in round 1; Fen's `catch` when he catches a kick of Fen's (this build: the first of a
+   * game); `missed` at a miss, and Fen's `get` as he runs for the ball; `won` at the third round's end; `after` at a tap
+   * after a win; `again` when he picks another game after a miss. Text only until there are takes.
    */
   dounia: {
     dark: D("Dounia", "Fen does the talking."),
     play: D("Dounia", "Fen. He wants to play."),
-    rule: D("Dounia", "Miss one and we're done with you."),
+    catches: D("Dounia", "He catches it, Fen. If he misses one he has to leave."),
     luck: D("Dounia", "That was luck. Fen, tell him that was luck."),
-    round2: D("Dounia", "Now I bend it. Watch my foot, not the ball."),
-    // Round 3's was "Go back, Fen, further than that." until Ladi, 9 Dec 3:31 AM PT: nobody moves back in round 3, the board only gets wider ("A side lane is still a street", so "street" stays). This wording is the story thread's, accepted by Ladi at 3:33 AM ("Yes that's fine").
+    bend: D("Dounia", "Now I bend it."),
+    noBend: D("Dounia", "He doesn't bend, Fen. He watches my foot, not the ball."),
+    ready: D("Dounia", "Ready, Fen?"),
+    // It was "Go back, Fen, further than that." until Ladi, 9 Dec 3:31 AM PT: nobody moves back in round 3, the board only gets wider ("A side lane is still a street", so "street" stays); this wording accepted at 3:33 AM ("Yes that's fine").
     round3: D("Dounia", "Go wide, Fen, wider than that. We're using the whole street."),
     missed: D("Dounia", "That's past you. The one in the middle fetches it."),
     again: D("Dounia", "Fen, he hasn't had enough."),
     won: D("Dounia", "Fine, he can catch. Stop grinning at him, Fen."),
     after: D("Dounia", "Are you playing again? Fen wants to know."),
   },
+  fen: {
+    start: D("Fen", "You go in the middle, Mister, and whatever you do, don't let it touch you."),
+    bend: D("Fen", "She's bending it, Mister, so you have to bend too."),
+    luck: D("Fen", "That was luck, Mister! It didn't look like luck, though."),
+    catch: D("Fen", "Good catch, Mister!"),
+    get: D("Fen", "I'll get it!"),
+  },
+  rook: { foot: D("Rook", "Which foot?") },
+  /** Every tap on Dounia after the first game: the three to pick from (Ladi's wording, 9 Dec 3:43 AM PT). The first starts a game, the second has the rules told again (the first game's exchange, and round 2's if he has reached it), the last is no line. */
+  menu: { choices: ["Let's play again.", "How do I play?"], no: "Never mind." },
   /** Where the two play once it burns (city tiles): Fen at the lane's north end and Dounia 10 tiles south of him down its middle, and the ball's ticks in the air and between kicks. */
   play: { fen: [-26, 3] as XY, dounia: [-26, 13] as XY, fly: 4, rest: 4, step: 0.35 },
   /**
