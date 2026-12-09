@@ -138,3 +138,28 @@ bubble; Fen turns back toward Dounia about a second before she does; both walk t
 her kick is the first. A hop or cheer for Fen would need a new clip from the cast thread; my view is that it
 is not needed, since his line carries the cheer. Also built: the first tap on Dounia as ruled, and Fen's two
 later taps.
+
+## "How do I play?" reworked as a recap [L ask, 9 Dec 11:32 AM, build thread; D lines, 11:34 AM; not yet judged]
+Ladi: "The "How do I play" lines need to be reworked since they sound like they are playing right now cc: Story
+thread". Also from Ladi there, 11:32 AM: "For the game, let's do 3 per round so the round 2 explanation makes
+sense (since Dounia says she is the one who is kicking on that round)" and "Maybe we have 2 misses total
+allowed as well - though that might require new lines?"
+The fault: the recap replayed the first game's lines, and "Now I bend it.", "She's bending it, Mister" and
+"Ready, Fen?" are all said as if a kick were coming.
+Offered, said with nobody playing (the first game's own lines are unchanged):
+- FEN: "You go in the middle, Mister, and whatever you do, don't let it touch you." [A, reused]
+- DOUNIA: "He catches it, Fen. Three in a round, three rounds. If he misses one he has to leave." [D; the last
+  sentence is Ladi's wording]
+- FEN: "And in the second round she bends it, Mister, so you have to bend too." [D, his accepted line in recap tense]
+- DOUNIA: "He doesn't bend, Fen. He watches my foot, not the ball." [A, reused]
+- ROOK: "Which foot?" [A, reused]
+- DOUNIA, not looking at him: "Tell him the last round, Fen." [D]
+- FEN: "The last round's the whole street, Mister, so there's loads of room." [D] Then the buttons come back.
+Test (`workflow/recap-blind-a/b/c.md`): the recap as built, a recap-tense version, and a fresh rewrite. All
+three readers said the built one sounds like live play ("Now I bend it." and "Ready, Fen?"); none found a live
+line in the recap-tense version. On liking alone two readers still put the built lines first and one the
+recap-tense version; the fresh rewrite was last for all three. After the test I added "three rounds" (all
+three missed the count) and replaced the flat last line "And the last round is the whole street." with her
+handing the last round to Fen. Those two changes have not been back to readers.
+If Ladi allows two misses: the rule sentence becomes a count of two and the miss that ends the game needs a
+line of its own; nothing is written for that yet.
