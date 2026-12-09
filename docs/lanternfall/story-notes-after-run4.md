@@ -3538,3 +3538,15 @@ Checked first: no clash with the cast's names and not used in Ladi's other repos
 age, her being a hooded bright and her being wordless are still my drafts. The game's rules are the gameplay
 thread's, at /mnt/project-files/gameplay/minigame/monkey-in-the-middle.md; short lines for the game (start,
 catch, miss, win) are wanted later, when Ladi is ready.
+
+**9 Dec, 1:20 AM: the lamp scene's lines are accepted [L, story thread].** Ladi: "Okay lamp scene lines are
+good". That covers the seven lines of the third night at the lamp: Fen "Mister, can you do that lamp? We can't
+see the ball, we keep kicking the wall." / Fen "Is Miss Solenne coming tonight, Mister? I was going to say
+thank you and then she looked at me, so I didn't, and we're going home tomorrow." / Rook "She said she'd be
+back, Fen. She didn't say when." / his mother "I can see him from here." / "He talks about people at a fire.
+Who were they?" / Rook "Salvagers. Their cook fed him, the same as she fed me." / his mother (repeats) "We go
+home in the morning. It's too far to cross before the bell." They are my drafts with Ladi's edits to Fen's
+second line; mark them [A]. Her built night-3 line "He asked if you'd come by. I told him to sleep." is
+replaced. NOT covered: the goal text "Light the lamp for Fen." (still my draft), where the lamp stands, and
+the beats' details (Dounia wordless, the unsaid offer). Sent to the build thread with Ladi's messages attached,
+and the list of seven lines to the voice thread; no take is made until Ladi gives the go there.
