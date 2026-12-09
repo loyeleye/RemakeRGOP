@@ -50,8 +50,9 @@ the player picks one of Ladi's three:
 - "Let's play again." [L] -> after a miss DOUNIA "Fen, he hasn't had enough." [A]; after a win no further line.
   The game starts. Round 2 opens on "Now I bend it." alone and round 3 on her round 3 line; the routines do
   not play again.
-- "How do I play?" [L] -> DOUNIA "Fen does the talking." [A, reused], then the first game's routine again (Fen
-  wrong, Dounia correcting), and the round 2 routine too if the player has reached round 2 before. Then the
-  three options again.
+- "How do I play?" [L] -> Fen jumps in at once with his wrong explanation and Dounia corrects him (the first
+  game's routine again); the round 2 routine follows if the player has reached round 2 before. Then the three
+  options again. Dounia says nothing first [L, 3:45 AM: "She doesn't have to say anything to start "How do I
+  play?" Fen can jump in and start explaining."].
 - "Never mind." [L] -> no line. She looks back to Fen.
 No new line is needed for the menu.
