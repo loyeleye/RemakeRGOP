@@ -527,7 +527,7 @@ wordless].** Older than Fen ([L] "Dounia is older") and in charge of him. She do
 talks to Fen about them, and Rook is "he". With a ball she is bossy and plays to win. She speaks to Rook
 himself only after he has won. Short lines that end on an order to Fen or on the game moving. Calls Zohra
 "Auntie". Never says: thank you or please; a name or title for Rook; anything about her hood or her light; a
-joke at Fen that hurts. Draft lines and the test: `workflow/dounia-lines-test.md`. Nothing here is ruled yet.
+joke at Fen that hurts. Draft lines and the test: `workflow/dounia-lines-test.md`. Model proposed [D, 9 Dec, after Ladi asked for a book reference]: the young Estella, Great Expectations; temperament only, none of her words. (Lydia Bennet is the lamp hand's; a Lydia Dounia read as "Fen with a girl's name" to two readers of three.) REJECTED [L, 9 Dec 3:23 AM]: "Leave it lit when you go. Auntie will shut it, but leave it." ("No 10 doesn't land. It sounds like you."): she is never wistful and never asks for the light. Her last line instead [L idea, 3:26 AM]: "she can just ask Rook if he wants to play again and play it off as Fen asking maybe". Nothing else here is ruled yet.
 
 ## Short entries
 | Who | What matters | Voice | Mark |
