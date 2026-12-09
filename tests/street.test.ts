@@ -337,11 +337,14 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     said.length = 0;
     light(k);
     tapOn(k, "Fen");
-    tapOn(k, "Fen");
     expect(words()).toEqual([
       "Fen: Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow.",
       "Rook: She said she'd be back, Fen. She didn't say when.",
     ]);
+    // His later taps: one more ask, once, that Rook does not answer aloud; then he sends him to Dounia, every time.
+    said.length = 0;
+    for (let i = 0; i < 3; i++) tapOn(k, "Fen");
+    expect(words()).toEqual(["Fen: If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She might not know which one.", "Fen: Ask Dounia, Mister. She says who plays.", "Fen: Ask Dounia, Mister. She says who plays."]);
     // Nobody on the street says her name but the boy, and nothing judges her.
     for (const l of [STREET_NIGHT3.fenAsk, ...STREET_NIGHT3.fenLit, ...STREET_NIGHT3.mother.flat()]) expect(l.text).not.toMatch(/\b(stop|enough)\b/i);
   });

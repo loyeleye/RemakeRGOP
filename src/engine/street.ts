@@ -151,6 +151,8 @@ export const STREET_LAMP = {
 export const STREET_NIGHT3 = {
   fenAsk: D("Fen", "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."),
   fenLit: [D("Fen", "Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow."), D("Rook", "She said she'd be back, Fen. She didn't say when.")],
+  /** Fen's later taps, after that talk (the story thread's, ruled by Ladi on 9 Dec, 4:28 AM PT: "Sure"; Ladi before: "After you tell Fen about Miss Solene, he doesn't have any other dialogue?"): the first once, Rook not answering aloud; the second at every tap after. */
+  fenLater: [D("Fen", "If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She might not know which one."), D("Fen", "Ask Dounia, Mister. She says who plays.")],
   mother: [
     [D("Fen's mother", "I can see him from here.")],
     [D("Fen's mother", "He talks about people at a fire. Who were they?"), D("Rook", "Salvagers. Their cook fed him, the same as she fed me.")],

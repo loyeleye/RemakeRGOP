@@ -43,6 +43,7 @@ export class StreetLampRoom extends Run9Room {
   private targetAt: Pt | null = null;
   /** The third night at the lamp: Fen's talk about Solenne said; his mother's exchanges so far. */
   private fenTalked = false;
+  private fenLater = 0;
   private motherSaid = 0;
   /** The two at play once the lamp burns: the ball's flight (who kicked, the ticks it left and lands) and the next kick's tick. */
   private ball: { from: number; to: number; t0: number; t1: number } | null = null;
@@ -209,6 +210,7 @@ export class StreetLampRoom extends Run9Room {
       if (!this.met.includes(id)) this.met.push(id);
       if (name === "Fen" && !this.lampLit()) say([N.fenAsk]);
       else if (name === "Fen" && !this.fenTalked && !this.monkey) (this.fenTalked = true), say(N.fenLit);
+      else if (name === "Fen" && !this.monkey) say([N.fenLater[Math.min(this.fenLater++, N.fenLater.length - 1)]!]);
       else if (name === "Fen's mother") say(N.mother[Math.min(this.motherSaid++, N.mother.length - 1)]!);
       else if (name === "Dounia" && !this.lampLit()) say([N.dounia.dark]);
       else if (name === "Dounia" && !this.monkey) {
