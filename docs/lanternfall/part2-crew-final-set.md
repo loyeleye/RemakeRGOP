@@ -193,7 +193,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   she can put it right herself. Helpful and businesslike.
 - **V42 The lamp hand (second tap):** "Don't touch the hooks. I've only just put an edge on them, and they've got to be right."
   Fussy and proud of her work. As she says it her figure turns to the hooked poles at her stump and they glint
-  (built). [A TRY, 8 Dec 1:15 AM, not picked by Ladi and NO TAKE yet. Ladi, in the build thread, 1:01 AM: "When the lamp hand says "Don't touch those..." it's not clear she's talking about the poles on the ground since we were just talking about lamps." The old words were "Don't touch those. I've only just done them, and they've got to be right." The line agreed on 6 Dec, which has a take, was "Mind the hooks, I've only now put an edge on them."]
+  (built). [ACCEPTED by Ladi, 8 Dec 5:33 PM, project chat: "Mark all the part 2 drafts as accepted". Written by me.] [Written 8 Dec 1:15 AM; NO TAKE yet. Ladi, in the build thread, 1:01 AM: "When the lamp hand says "Don't touch those..." it's not clear she's talking about the poles on the ground since we were just talking about lamps." The old words were "Don't touch those. I've only just done them, and they've got to be right." The line agreed on 6 Dec, which has a take, was "Mind the hooks, I've only now put an edge on them."]
 - T9 Rook, thought (after that): "Too heavy for lamp work."
 
 **The gate one**
@@ -310,7 +310,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   Easy and patient. He takes no offence, and "My hand's still good" is friendly.
 - **V74 Outrider, when tapped again after a decline (Ladi's words):** "We move out first light. Not a second later, friend."
   A promise, firm and cheerful. Ladi called this "the original ask", so a take may exist.
-- In the camp after "Not yet." **DRAFTS, 8 Dec 1:20 AM. Not picked by Ladi. NO TAKES until Ladi's go.** (Ladi, in the build thread, 1:14 AM: "The dialogue from the crew if you say "Not yet" is plain and doesn't match")
+- In the camp after "Not yet." **ACCEPTED by Ladi, 8 Dec 5:33 PM, project chat: "Mark all the part 2 drafts as accepted".** Written by me 8 Dec 1:20 AM. No takes yet. (Ladi, in the build thread, 1:14 AM: "The dialogue from the crew if you say "Not yet" is plain and doesn't match")
   - **V81 The cook:** "Think on it, then. He'll keep till you've eaten. There's still some in the pot." Steady and kind. "He'll keep" means Outrider can wait. She is the one voice in the camp that does not push.
   - **V82 The lamp hand:** "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month." Blunt and gleeful, all about herself. The same voice as "I'd have held on."
   - **V83 The gate one:** "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third." Fed up and plain. He wants it on record.
@@ -474,9 +474,8 @@ What I believe is already built is marked. The build thread's word on its own bu
 10. It opens on the tune. The boy's figure sits on the ground in the gap beside Rook's place, hood up.
 11. After V72, a choice with two buttons: "Shake on it" and "Not yet." [Ladi, 11:24 AM: "there should be an
     option to decline"]. The choice waits for the player; nothing answers for them.
-12. On "Not yet.": Outrider says V73 and the player is back in the walkable camp. Each person has one line for this moment (V81 to V84, and T14 at the boy; drafts, 8 Dec), in
-    place of the reused first-night lines, and the gateway gives T7. The goal line on screen then reads [my draft, 1:28 PM; not seen by
-    Ladi; screen text, no take]: "Give the Outrider your answer when you are ready." Tapping Outrider gives V74 and the two buttons again. No limit on declines
+12. On "Not yet.": Outrider says V73 and the player is back in the walkable camp. Each person has one line for this moment (V81 to V84, and T14 at the boy; accepted by Ladi 8 Dec 5:33 PM), in
+    place of the reused first-night lines, and the gateway gives T7. The goal line on screen then reads [my draft, 1:28 PM; screen text, no take; HELD OUT of the 5:33 PM acceptance because Ladi asked at 5:33 PM "What do you mean Give the outrider your answer?"; I offered "Talk to the Outrider when you are ready to shake on it." and wait for Ladi's pick]: "Give the Outrider your answer when you are ready." Tapping Outrider gives V74 and the two buttons again. No limit on declines
     and nothing punishes one.
 13. On "Shake on it": V75, then the bar is gone from the gateway with its sound (built). No strip of the two
     hands [Ladi, 12:48 PM].
