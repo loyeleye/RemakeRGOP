@@ -11,7 +11,10 @@ History and tests: `workflow/dounia-lines-test.md`. Rules of play: the gameplay 
 - 3:41 AM: "them explaining the rules every time would get old ... people might need to hear the rules again if
   they missed or forgot them but after the first time hearing them should be optional."
 - 3:43 AM: "He can't tap them in the middle of the game, so we'd have to have Dounia have two (three) options for
-  dialogue: "Let's play again!", "How do I play?"  and "Never mind.""
+  dialogue: "Let's play again.", "How do I play?"  and "Never mind.""
+
+  (Ladi edited the message a few seconds later: the first option is "Let's play again." with a full stop.)
+- 3:43 AM: "How do I play would prompt Fen to start explaining and Dounia correcting Fen."
 
 ## Before the lamp is lit
 - Tap Dounia: "Fen does the talking." [A]
@@ -44,7 +47,7 @@ Round 3.
 ## Every tap on Dounia after the first game [L design, 3:43 AM; the mapping is D]
 After a win she speaks first: "Are you playing again? Fen wants to know." [A]. Then, and after a miss at once,
 the player picks one of Ladi's three:
-- "Let's play again!" [L] -> after a miss DOUNIA "Fen, he hasn't had enough." [A]; after a win no further line.
+- "Let's play again." [L] -> after a miss DOUNIA "Fen, he hasn't had enough." [A]; after a win no further line.
   The game starts. Round 2 opens on "Now I bend it." alone and round 3 on her round 3 line; the routines do
   not play again.
 - "How do I play?" [L] -> DOUNIA "Fen does the talking." [A, reused], then the first game's routine again (Fen
