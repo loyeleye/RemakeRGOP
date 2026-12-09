@@ -3428,3 +3428,23 @@ the bell." One taste call for Ladi, on a card: Fen's "It's later now..." was the
 also the line all three called neatest, and it uses his misreading where it hurts; my pick is to cut it and
 end on his look up the street. Not sent to the build or the voice thread; nothing is wired.
 
+**9 Dec, 12:29 to 12:40 AM: Ladi on the lodging-door lines [L, story thread].**
+- 12:29 AM: "What were the criteria the blind readers were ranking on?" Answered: "which you would most want to
+  play and hear", plus four side questions; and two limits (the built version had no new lines so it was always
+  likely to lose; two to one between the new sets is thin).
+- 12:31 AM: "Why is Fen calling Solenne by her name and calling Rook mister?" I had not weighed it. "Mister" is
+  his bible habit and Ladi's own lines; "Solenne" is from camp 2 ("That's Solenne. She won't tell you...").
+  Offered: keep (her name is something he found out), "Miss", or no name ("Is she coming, Mister?", my pick).
+  NOT ANSWERED yet.
+- 12:36 AM, Ladi's reshaping [L idea]: "My take: put Fen out in the third night and have him look for Solenne
+  then since they are leaving the next night. We can have Fen playing with another kid on the street so his mom
+  isn't next to him but she can see him. I think the third night is where you need to light the lamps right? We
+  can have Fen and his friend want to play but they need the lamp to be lit so they ask you to do that first.
+  Then once you do you can access his Solenne dialogue."
+  My view, sent: better than mine (a pull in the scene; the question on the right night; his mother free to ask
+  about the crew out of his hearing; and Fen, who has fire, cannot show it on a city street, so he asks the
+  lamplighter). Costs: the built night-3 line "He asked if you'd come by. I told him to sleep." [A] stops being
+  true; the friend needs a figure (my suggestion: Zohra's hooded niece); the six draft lines need rewriting.
+  The card on Fen's "It's later now..." is WITHDRAWN. My pages have no lamp to light on the street walk; asked
+  the build thread what is there, what lighting it would cost, and whether a child figure is free.
+

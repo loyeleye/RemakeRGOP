@@ -90,6 +90,15 @@ inn's doorway.
    with strangers; never asks Rook's business; never a word about Fen's hood). Her question about the crew
    has to be squared with "never asks Rook's business": it is her son's business she is asking about.
 
+## SUPERSEDED IN PART, 9 Dec 12:36 AM [L idea]
+Ladi: "put Fen out in the third night and have him look for Solenne then since they are leaving the next night.
+We can have Fen playing with another kid on the street so his mom isn't next to him but she can see him ... We
+can have Fen and his friend want to play but they need the lamp to be lit so they ask you to do that first.
+Then once you do you can access his Solenne dialogue." So Fen's question moves from night 2 to night 3, behind
+a lamp the player lights, and the lines below are to be rewritten for that shape once the build thread says
+what the street has. Also open [Ladi, 12:31 AM]: "Why is Fen calling Solenne by her name and calling Rook
+mister?"
+
 ## The lines for these beats [all Draft; tested 9 Dec 12:22 to 12:28 AM; record in `workflow/fen-inn-lines-test.md`]
 Night 2, after the built exchange. Fen looks past Rook, up the street and down it.
 - Fen: "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their face." [Draft]
