@@ -165,8 +165,9 @@ function stripShow(P: PanelSet, n: number, o: { done: (n: number, seen: boolean)
   page.style.aspectRatio = `${W} / ${H}`;
   const bands = S.bands.map(([y0, y1], i) => {
     const b = document.createElement("div"), img = new Image(), w = W - S.inset * 2;
-    b.className = "strip-band";
-    b.style.cssText = `left:${(S.inset / W) * 100}%;width:${(w / W) * 100}%;top:${(y0 / H) * 100}%;height:${((y1 - y0) / H) * 100}%`;
+    const [s0, s1] = S.show?.[i] ?? [y0, y1], side = S.slide?.[i] ?? 0;
+    b.className = "strip-band" + (side < 0 ? " from-left" : side > 0 ? " from-right" : "");
+    b.style.cssText = `left:${(S.inset / W) * 100}%;width:${(w / W) * 100}%;top:${(s0 / H) * 100}%;height:${((s1 - s0) / H) * 100}%`;
     img.alt = "";
     img.src = `story/${S.slot}.webp`;
     img.style.cssText = `width:${(W / w) * 100}%;left:${(-S.inset / w) * 100}%;top:${(-y0 / (y1 - y0)) * 100}%`;

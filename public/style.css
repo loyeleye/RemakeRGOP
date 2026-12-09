@@ -652,6 +652,10 @@ body.past-run #board { filter: sepia(0.5) saturate(0.6) contrast(1.08); }
 #panels.strip .page { position: absolute; left: 50%; top: 50%; width: min(96vw, 138vh); transform: translate(-50%, -50%); }
 #panels.strip .strip-band { position: absolute; overflow: hidden; opacity: 0; transition: opacity var(--fade, 0.3s); box-shadow: 0 0 0 2px #0b0a10, 0 6px 26px #000c; }
 #panels.strip .strip-band.on { opacity: 1; }
+/* A band that slides in from a side as it comes (the end of Part 2: Rook's two halves, from opposite sides). */
+#panels.strip .strip-band.from-left { transform: translateX(-70%); transition: opacity var(--fade, 0.3s), transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#panels.strip .strip-band.from-right { transform: translateX(70%); transition: opacity var(--fade, 0.3s), transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#panels.strip .strip-band.from-left.on, #panels.strip .strip-band.from-right.on { transform: none; }
 /* One band at a time, each at its own place in the strip: it comes up into place, and goes off upward as the next comes. */
 #panels.strip.one .strip-band { transform: translateY(40%); transition: opacity var(--fade, 0.3s), transform 0.55s ease; }
 #panels.strip.one .strip-band.on { transform: none; }

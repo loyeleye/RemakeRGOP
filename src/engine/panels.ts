@@ -48,7 +48,7 @@ export interface PanelSet {
    * side margin), each band shown and hidden by itself at its own time. `steps`: at `at` seconds, bands in `on` come in and bands in `off`
    * go, over `fade`; `line` is a caption on band `band`, silent. At `out` the bands still up fade over `outFade`; the room goes on at `out`.
    */
-  strip?: { slot: string; size: [number, number]; inset: number; bands: [number, number][]; steps: { at: number; on?: number[]; off?: number[] }[]; line?: { band: number; who: string; text: string }; out: number; outFade: number; /** Stays up while the room's view carries it, over the scene as it plays on (the room does not wait, and the talk box shows above it); `out` is the longest it stays. */ held?: true; /** One band at a time, each at its own place in the strip (top, middle, bottom): as a band comes in, the one before it moves off (Ladi, 5 Dec: "show only 1 comic panel at a time. So when 1 appears the previous moves off the screen"; "It should still be top, middle bottom, but 1 at a time"). Its steps name the band going with `off`. */ one?: true };
+  strip?: { slot: string; size: [number, number]; inset: number; bands: [number, number][]; steps: { at: number; on?: number[]; off?: number[] }[]; /** Where band i is shown on the page (its top and bottom in the page's px), when not where it lies in the picture: two takes of one band kept in one file, shown in the same place. */ show?: [number, number][]; /** Band i comes in from the left (-1) or the right (1) as it fades in. */ slide?: number[]; line?: { band: number; who: string; text: string }; out: number; outFade: number; /** Stays up while the room's view carries it, over the scene as it plays on (the room does not wait, and the talk box shows above it); `out` is the longest it stays. */ held?: true; /** One band at a time, each at its own place in the strip (top, middle, bottom): as a band comes in, the one before it moves off (Ladi, 5 Dec: "show only 1 comic panel at a time. So when 1 appears the previous moves off the screen"; "It should still be top, middle bottom, but 1 at a time"). Its steps name the band going with `off`. */ one?: true };
   panels: Panel[];
 }
 
@@ -96,6 +96,24 @@ export const PANELS = {
     fade: 0.35,
     always: true,
     strip: { slot: "part2-hub-light-strip-v3", size: [1536, 1024], inset: 12, bands: [[12, 308], [320, 704], [716, 1012]], steps: [{ at: 0, on: [2] }], out: 40, outFade: 0.8, held: true, one: true },
+    panels: [],
+  },
+  /**
+   * The end of Part 2, the looks before "How much?" (the cutscene thread's pictures, production/story/part2/how-much; Ladi, 8 Dec, there:
+   * "ship all the stills"). One file holds them all: the two looks (the Fixer's eyes go to Rook, then hers, 1.2 s later), and Rook with his
+   * hand on the shuttered lantern in two halves that slide in from opposite sides, his eyes on the Fixer and then, 0.8 s after the halves
+   * meet, on her (the same half again, only the pupils moved). Silent, over the scene; the room times them (HUB.hold).
+   */
+  "how-much-looks": {
+    fade: 0.5,
+    always: true,
+    strip: { slot: "part2-how-much-v1", size: [1536, 1024], inset: 12, bands: [[12, 506], [518, 1012]], steps: [{ at: 0, on: [0] }, { at: 1.2, on: [1] }], out: 40, outFade: 0.5, held: true },
+    panels: [],
+  },
+  "how-much-weighs": {
+    fade: 0.5,
+    always: true,
+    strip: { slot: "part2-how-much-v1", size: [1536, 1024], inset: 12, bands: [[1036, 1530], [1542, 2036], [2048, 2542]], show: [[12, 506], [518, 1012], [12, 506]], slide: [-1, 1, 0], steps: [{ at: 0, on: [0, 1] }, { at: 1.5, on: [2] }], out: 40, outFade: 0.5, held: true },
     panels: [],
   },
   /**

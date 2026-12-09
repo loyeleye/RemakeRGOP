@@ -46,10 +46,12 @@ export const MOODS: Record<string, readonly string[]> = {
   Zohra: ["neutral", "down"],
   "The porter's son": ["neutral"],
   /** One face for now: the cast art thread's hooded "cold" draft (24 Nov), at Ladi's ask (27 Nov 6:19 PM). */
-  Solenne: ["cold"],
+  Solenne: ["cold", "turned"],
 };
 
 const RULES: [who: string, match: RegExp, mood: string][] = [
+  // The end of Part 2: her turn toward the Fixer (the cutscene thread's portrait, Ladi's pick of 8 Dec).
+  ["Solenne", /^How much\?$/, "turned"],
   ["Hesta", /^(That's it\.|Clean\.|Good\.|That's the way\.|That's the where|Good\. You heard)/, "approving"],
   ["Hesta", /^(Hold still|Back to your square|Stay there)/, "firm"],
   ["Lumi", /^(\.\.\.)?Fine\. (That one|I suppose)/, "grudging"],

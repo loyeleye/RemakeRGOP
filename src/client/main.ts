@@ -1019,6 +1019,8 @@ function typeOn() {
   // Long enough to read, and for its voice to finish (a clip that started late, or waited for the one
   // before it, is heard out: up to a few seconds more, then the dialog goes on regardless).
   const until = performance.now() + 6000;
+  // The end of Part 2: her "How much?" stays in its box until the black comes over it (the hub's last night ends on her).
+  if (room?.story?.hub?.visit === 4 && t.l.who === "Solenne") return;
   const after = () => (sound.voiceBusy() && performance.now() < until ? (talkTimer = window.setTimeout(after, 120)) : nextTalk());
   talkTimer = window.setTimeout(after, Math.max(1800, t.l.text.length * 45, (VOICE_SECONDS[`${t.l.who}|${t.l.text}`] ?? 0) * 1000 + 250));
 }
@@ -2945,6 +2947,8 @@ let chainOptN = 0;
  * Straight on from one piece into a run: black over the page until the new board has been drawn a few times, then a short
  * fade up. The first frame of a board has its floor and lights but not yet its walls and props (run 3 after run 2's ending).
  */
+/** The end of Part 2: how long the black holds over "How much?" before the teaser (ms). */
+const END_BLACK_MS = 2200;
 let chainCover: { el: HTMLElement; drawn: number } | null = null;
 const COVER = { frames: 4, mostMs: 6000 };
 function chainCoverUp() {
@@ -3172,6 +3176,16 @@ function chainWatch() {
     return;
   }
   if (st.hub?.done) {
+    // The last night ends on her: straight to black over her "How much?" while its box is still open, held, then on.
+    if (!chainDone && st.hub.visit === 4) {
+      chainDone = true;
+      const f = document.createElement("div");
+      f.className = "fade-black quick";
+      f.style.zIndex = "90";
+      document.body.appendChild(f);
+      requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add("on")));
+      window.setTimeout(() => (clearCaptions(), ($("dialog").hidden = true), chainAt >= 0 && chainOn(), window.setTimeout(() => f.remove(), 1200)), END_BLACK_MS);
+    }
     if (!chainDone) (chainDone = true), window.setTimeout(() => chainAt >= 0 && chainOn(), 600);
     return;
   }

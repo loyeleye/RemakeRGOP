@@ -258,15 +258,23 @@ export class HubRoom {
         this.now(() => this.show("hub-hand-again")),
         this.say(X.handAgain),
         this.wait(H.hand),
-        this.now(() => void (this.strip = null)),
+        // Her hand stays out while the Fixer's news is said (the story thread's plan for the end, 8 Dec).
         this.say(X.news),
         face(FIXER_ID, ROOK_ID),
         face(SOLENNE_ID, ROOK_ID),
         face(ROOK_ID, FIXER_ID),
-        this.wait(H.looks),
+        // The looks, silent: the Fixer's eyes to Rook, then hers; Rook, his hand on the shuttered lantern.
+        this.now(() => this.show("how-much-looks")),
+        this.wait(H.twoLooks),
+        this.now(() => this.show("how-much-weighs")),
+        this.wait(H.weighs),
+        this.now(() => void (this.strip = null)),
+        this.wait(H.breath),
+        // She turns to the Fixer as she says it. The room does not wait for its box to close: it ends on her (Ladi's ruling
+        // for the end of Part 2, "End on her."), the black coming while the box is still open.
         face(SOLENNE_ID, FIXER_ID),
-        this.say(X.price),
-        this.wait(H.end),
+        this.now(() => void this.lines.push({ who: X.price.who, text: X.price.text, talk: true, ...(voiced(X.price.who, X.price.text) ? {} : { quiet: true }), draft: true })),
+        this.wait(H.price),
       ],
       () => void (this.done = true),
     );
