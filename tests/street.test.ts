@@ -289,10 +289,13 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     tapOn(k, "Dounia");
     expect(k.r.street.monkey).toBeNull();
     expect(k.r.storyView().street!.ask).toEqual({ text: "", choices: ["Can I play?"], no: "Never mind." });
+    // The two speak first (Ladi's words), and nothing of the game's has been said.
+    expect(k.said.filter((l) => !l.thought && !l.draft).slice(-2).map((l) => `${l.who}: ${l.text}`)).toEqual(["Dounia: Fen. He's still here.", "Fen: We need one for the middle, Mister!"]);
     k.send({ t: "answer", yes: false });
     expect(k.r.storyView().street!.ask).toBeUndefined();
     expect(k.r.street.monkey).toBeNull();
     tapOn(k, "Dounia");
+    k.said.length = 0;
     k.send({ t: "answer", yes: true, pick: 0 });
     k.r.onTick();
   };

@@ -38,6 +38,9 @@ export const MOODS: Record<string, readonly string[]> = {
   // Fen's mother (the wreck city): the cast art thread's four faces (5 Dec), drafts Ladi has not judged, at Ladi's ask ("Fen's mother
   // needs a face image for her bark bubble", 5 Dec). Which face goes with which line is that thread's mapping.
   "Fen's mother": ["neutral", "calling", "worried", "warm"],
+  // Dounia (the street's third night): the cast art thread's faces (9 Dec), drafts Ladi has not judged, at Ladi's ask ("Dounia needs a
+  // face sprite", 9 Dec). Which face goes with which line is this build's draft; that thread's fourth, looking up at the lamp, has no line yet and is not in.
+  Dounia: ["neutral", "unimpressed", "grudging"],
   // The Fixer (Part 2): the cast art thread's one face (24 Nov), brought in at Ladi's ask ("Fixer needs a face for his bark bubbles", 5 Dec).
   "The Fixer": ["neutral"],
   // The porter (Ladi, 5 Dec: "The porter needs a faceset for his bark bubble"): one face, cut from the cast thread's persona picture.
@@ -109,6 +112,8 @@ const RULES: [who: string, match: RegExp, mood: string][] = [
   ["Fen", /^I'm Fen, by the way/, "squint"],
   ["Fen", /^That's his blood, mom\./, "spent"],
   ["Zohra", /^\.\.\.$/, "down"],
+  ["Dounia", /^Fine, he can catch\./, "grudging"],
+  ["Dounia", /^(Fen does the talking\.|That was luck\.|That's past you\.|Fen, he hasn't had enough\.|He doesn't bend, Fen\.)/, "unimpressed"],
   ["Fen's mother", /^Fen!$/, "calling"],
   ["Fen's mother", /^(You're bleeding|Go inside and wash)/, "worried"],
   ["Fen's mother", /^I can't thank you all enough/, "warm"],

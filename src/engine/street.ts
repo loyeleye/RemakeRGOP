@@ -200,11 +200,12 @@ export const STREET_NIGHT3 = {
   menu: { choices: ["Let's play again.", "How do I play?"], no: "Never mind." },
   /**
    * The first tap on her once the lamp burns (Ladi, 9 Dec 4:20 AM PT: "There was no prompt from Dounia asking whether you want
-   * to play soccer or anything when you click on her the first time? It takes you to the game with no warning"): he asks or
-   * he does not, and only his ask starts the first game. The ask's wording is this build's placeholder (the story thread
-   * has been asked for it); "Never mind." is Ladi's.
+   * to play soccer or anything when you click on her the first time? It takes you to the game with no warning"): the two say
+   * `says` (Ladi's own words, 4:26 AM: "Let's combine them. Dounia: \"Fen. He's still here.\" Fen: \"We need one for the middle,
+   * Mister!\""), then he asks or he does not, and only his ask starts the first game. The ask's wording was this build's
+   * and stands (the story thread put it to Ladi, who changed neither button); "Never mind." is Ladi's.
    */
-  first: { choices: ["Can I play?"], no: "Never mind." },
+  first: { says: [D("Dounia", "Fen. He's still here."), D("Fen", "We need one for the middle, Mister!")], choices: ["Can I play?"], no: "Never mind." },
   /** Where the two play once it burns (city tiles): Fen at the lane's north end and Dounia 10 tiles south of him down its middle, and the ball's ticks in the air and between kicks. */
   play: { fen: [-26, 3] as XY, dounia: [-26, 13] as XY, fly: 4, rest: 4, step: 0.35 },
   /**

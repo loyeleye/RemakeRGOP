@@ -213,6 +213,7 @@ export class StreetLampRoom extends Run9Room {
       else if (name === "Dounia" && !this.lampLit()) say([N.dounia.dark]);
       else if (name === "Dounia" && !this.monkey) {
         // A tap never starts a game by itself: the first time he may ask to play or not; after the first game, the three options (after a win she asks first).
+        if (!this.games) this.talk(N.first.says);
         if (this.games && this.last === "won") say([N.dounia.after]);
         this.menuAt = g.tick;
       }
