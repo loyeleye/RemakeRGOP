@@ -3765,3 +3765,15 @@ and "Round 3" as labels for us; nobody speaks them.)
 Ladi, 9 Dec 11:52 AM, on my offer "Fen. The last bit." in place of "Tell him what's after that, Fen.": "No
 Tell him what's after sounds better". Read as: keep "Tell him what's after that, Fen." (asked Ladi whether
 "that" should go). The no-round recap is the version going forward; not yet sent to the build.
+
+ACCEPTED by Ladi, 9 Dec 11:53 AM: "This version works". The "How do I play?" recap, said with nobody playing,
+replaces the replay of the first game's lines:
+- FEN: "You go in the middle, Mister, and whatever you do, don't let it touch you."
+- DOUNIA: "He catches it, Fen. Three catches, then we make it harder. If he misses one he has to leave."
+- FEN: "That's when she bends it, Mister, so you have to bend too."
+- DOUNIA: "He doesn't bend, Fen. He watches my foot, not the ball."
+- ROOK: "Which foot?"
+- DOUNIA, not looking at him: "Tell him what's after that, Fen."
+- FEN: "After that it's the whole street, Mister, so there's loads of room."
+Then the three buttons come back. The first game's own lines are unchanged. No child says "round" [L].
+Open: two misses allowed (Ladi's "maybe"); if so the miss rule sentence and a line for the ending miss change.
