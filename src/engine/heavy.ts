@@ -12,12 +12,12 @@ export const HEAVY = {
   /** Ticks a covered pull makes one stir before it settles. */
   stir: 3,
   /**
-   * Rook's thoughts when a covered pull fails in run 5 (unvoiced; the story thread's drafts of 8 Dec, on a card to Ladi and not
-   * picked, after Ladi: the old "It leaned toward my fist, not the staff." "isn't a good enough clue that the heavy wisps dont
+   * Rook's thoughts when a covered pull fails in run 5 (unvoiced; Ladi picked "Two steps" on the story thread's card on 8 Dec, by its report, and
+   * accepted Part 2's drafts that day in the project chat; written after Ladi: the old "It leaned toward my fist, not the staff." "isn't a good enough clue that the heavy wisps dont
    * work without shard on"). `thought` on the first; `again` on the `againAt`th, once, if he has still never shown the shard.
    */
-  thought: { who: "Rook", text: "It won't come to the staff. It leaned toward the shard.", thought: true, draft: true },
-  again: { who: "Rook", text: "The staff alone won't do it. I need to show the shard.", thought: true, draft: true },
+  thought: { who: "Rook", text: "It won't come to the staff. It leaned toward the shard.", thought: true },
+  again: { who: "Rook", text: "The staff alone won't do it. I need to show the shard.", thought: true },
   againAt: 3,
 } as const;
 

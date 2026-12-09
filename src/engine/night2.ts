@@ -41,7 +41,7 @@ export const NIGHT2 = {
    * The goals' words, and the seconds before the first shows. The first two are the story thread's DRAFTS (1 Dec: everyone
    * stands, so no "seat"; "back" because it is his second night; Outrider is the one asking); the last is the build's.
    */
-  goal: { after: 2, seat: "Go back to your place by the fire", ask: "Hear the Outrider out", out: "Go out by the gate", /** After a "Not yet.": the story thread's DRAFT (7 Dec; Ladi has not seen it). */ later: "Give the Outrider your answer when you are ready." },
+  goal: { after: 2, seat: "Go back to your place by the fire", ask: "Hear the Outrider out", out: "Go out by the gate", /** After a "Not yet." (the story thread's words; Ladi, 8 Dec, in the project chat: "I think when you're ready is fine"). */ later: "Give the Outrider your answer when you are ready." },
   /**
    * A tap on the boy (the story thread's DRAFT, 1 Dec): no sound and no line. He turns to face Rook for this long (s),
    * then turns back to the lamp hand.
@@ -78,15 +78,15 @@ export const NIGHT2 = {
     again: F(CREW.outrider, "We move out first light. Not a second later, friend."),
     /**
      * After "Not yet.", a tap on one of the others: one line each that knows he has just said no (Ladi, 8 Dec: "The dialogue from the crew if
-     * you say 'Not yet' is plain and doesn't match"). The story thread's DRAFTS of 8 Dec (its set file part A: V81 to V84 and T14), not yet seen
-     * by Ladi and with no takes: silent bubbles with the draft mark. The boy says nothing: he turns to Rook, and Rook's thought shows.
+     * you say 'Not yet' is plain and doesn't match"). The story thread's lines of 8 Dec (its set file part A: V81 to V84 and T14), accepted by Ladi
+     * that day in the project chat ("Mark all the part 2 drafts as accepted"); no takes yet, so silent bubbles. The boy says nothing: he turns to Rook, and Rook's thought shows.
      */
     afterNo: {
-      cook: { who: CREW.cook, text: "Think on it, then. He'll keep till you've eaten. There's still some in the pot." },
-      lamp: { who: CREW.lamp, text: "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month." },
-      gate: { who: CREW.gate, text: "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third." },
-      lantern: { who: CREW.lantern, text: "It's a fire and you light fires. I don't see what there is to think over." },
-      boy: { who: "Rook", text: "He heard all of it. He hasn't moved." },
+      cook: { who: CREW.cook, text: "Think on it, then. He'll keep till you've eaten. There's still some in the pot.", final: true },
+      lamp: { who: CREW.lamp, text: "Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month.", final: true },
+      gate: { who: CREW.gate, text: "I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third.", final: true },
+      lantern: { who: CREW.lantern, text: "It's a fire and you light fires. I don't see what there is to think over.", final: true },
+      boy: { who: "Rook", text: "He heard all of it. He hasn't moved.", final: true },
     } as Record<string, CampLine>,
     /** On "Shake on it": Rook, and then the bar comes off. */
     yes: R("Then I'll light it."),

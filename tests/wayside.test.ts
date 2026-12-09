@@ -97,7 +97,8 @@ describe("Part 2, run 5, the first wayside fire", () => {
     expect(w.pos).toEqual(at);
     const thought = said.filter((l) => l.text === HEAVY.thought.text);
     expect(thought.length).toBe(1);
-    expect(thought[0]).toMatchObject({ who: "Rook", thought: true, draft: true });
+    expect(thought[0]).toMatchObject({ who: "Rook", thought: true });
+    expect(thought[0]!.draft).toBeUndefined();
     // Again: it stirs, and he does not think it twice.
     for (let i = 0; i < HEAVY.stir; i++) r.onTick();
     send({ t: "act", action: { kind: "staff", wisp: w.id } });
@@ -108,7 +109,7 @@ describe("Part 2, run 5, the first wayside fire", () => {
     for (let i = 0; i < HEAVY.stir; i++) r.onTick();
     send({ t: "act", action: { kind: "staff", wisp: w.id } });
     r.onTick();
-    expect(said.filter((l) => l.text === HEAVY.again.text)).toMatchObject([{ who: "Rook", thought: true, draft: true }]);
+    expect(said.filter((l) => l.text === HEAVY.again.text)).toMatchObject([{ who: "Rook", thought: true }]);
     // Shown, it comes.
     send({ t: "fight", shard: true });
     expect(r.state.shard).toBe(true);

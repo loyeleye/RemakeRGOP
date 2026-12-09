@@ -518,7 +518,7 @@ export class WaysideRoom {
     this.stir = { wisp, until: g.tick + HEAVY.stir };
     if (this.run !== 5 || this.shardShown) return;
     const n = ++this.heavyFails, l = n === 1 ? HEAVY.thought : n === HEAVY.againAt ? HEAVY.again : null;
-    if (l) this.lines.push({ who: l.who, text: l.text, player: ROOK_ID, thought: true, quiet: true, draft: true });
+    if (l) this.lines.push({ who: l.who, text: l.text, player: ROOK_ID, thought: true, quiet: true });
   }
 
   /** Only an ordinary light, or a heavy one with the shard open; and never a sleeping light or the one the boy carries. */
