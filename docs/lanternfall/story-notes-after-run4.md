@@ -3741,3 +3741,11 @@ bubble; Fen turns back toward Dounia about a second before she does; both walk t
 her kick is the first. A hop or cheer for Fen would need a new clip from the cast thread; my view is that it
 is not needed, since his line carries the cheer. Also built: the first tap on Dounia as ruled, and Fen's two
 later taps.
+
+**9 Dec, 11:32 AM: "How do I play?" has to be a recap [L ask, build thread, passed on by the coordinator].**
+Ladi: "The "How do I play" lines need to be reworked since they sound like they are playing right now cc: Story
+thread". Also: "let's do 3 per round" and "Maybe we have 2 misses total allowed as well - though that might
+require new lines?" Since last night the build also has four kinds of curve (late and early), the game in a
+widened lane, and eleven takes Ladi approved (the build's word; I have not checked which). Offered at 11:34 AM: a
+recap-tense version that reuses three accepted lines and adds four; in `part2-ball-game-script.md`. Tested with
+three readers. Waiting on Ladi; nothing sent to the build.
