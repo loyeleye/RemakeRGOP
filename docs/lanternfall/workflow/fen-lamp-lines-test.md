@@ -61,7 +61,7 @@ Two rounds done; stopped.
   offer [L idea] is true in the story and is not said aloud.
 - Nothing on the forbidden list. No "I counted" line. No neat last line.
 
-## The lines as they would play [all Draft]
+## The lines as they would play [ACCEPTED by Ladi, 9 Dec 1:20 AM: "Okay lamp scene lines are good". My drafts, with Ladi's edits to Fen's second line. The goal text is not covered and stays Draft]
 What the player sees: no shutter closes. Up the lane the lamp post is dark. Fen and Zohra's niece, both
 hooded, wait under it with a ball. His mother stands in the lodging doorway, where she can see them.
 1. Fen (tapped): "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."
@@ -79,7 +79,7 @@ His mother, at the door (before or after the lamp):
 5. "He talks about people at a fire. Who were they?"
 6. Rook: "Salvagers. Their cook fed him, the same as she fed me."
 7. "We go home in the morning. It's too far to cross before the bell." (repeats)
-REPLACED if Ladi agrees: her built third-night line "He asked if you'd come by. I told him to sleep." [A],
+REPLACED (it follows from the accepted lamp lines, 9 Dec 1:20 AM; passed to the build): her built third-night line "He asked if you'd come by. I told him to sleep." [A],
 which is no longer true with Fen out on the street.
 Goal text for the lamp, offered [Draft]: "Light the lamp for Fen." in place of the build's placeholder "A dead
 lamp stands up the lane".

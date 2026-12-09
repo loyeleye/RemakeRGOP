@@ -113,7 +113,7 @@ Ladi, 12:40 AM: "They could be playing soccer or something. Maybe she offered to
    (no longer true); then her question about the people at the fire, Rook's answer, and "We go home in the
    morning."
 
-## The lines for the third night at the lamp [all Draft; tested 9 Dec 12:41 to 12:46 AM; record in `workflow/fen-lamp-lines-test.md`]
+## The lines for the third night at the lamp [ACCEPTED by Ladi, 9 Dec 1:20 AM: "Okay lamp scene lines are good". My drafts, with Ladi's edits to Fen's second line; tested 9 Dec 12:41 to 12:46 AM; record in `workflow/fen-lamp-lines-test.md`]
 - Fen (tapped, lamp dark): "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."
 - (the player lights the lamp; the two play)
 - Fen (tapped again): "Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow." [CHANGED 9 Dec 12:52 AM, my draft with Ladi's edit. Ladi on the old second half ("I never said the thank you, and we go home tomorrow"): "this doesn't sound like him in my opinion though". I offered "I was going to say thank you on the road and then she looked at me, so I didn't, and we're going home tomorrow." Ladi, 12:51 AM: "from the first one, replace "on the road" with "before""; then 12:52 AM: "or just remove "on the road"". Recorded with "on the road" removed; the other form Ladi named is "...say thank you before and then she looked at me...". Not read by blind readers in this wording.] [changed 12:48 AM: Ladi, "it comes off wrong for him to call a man mister and a woman who is closer to Rook in age than to him "Solenne""; was bare "Solenne"]
@@ -122,6 +122,7 @@ Ladi, 12:40 AM: "They could be playing soccer or something. Maybe she offered to
 - Rook: "Salvagers. Their cook fed him, the same as she fed me."
 - His mother (repeats): "We go home in the morning. It's too far to cross before the bell."
 Three readers: this set won two of three against the older door version below.
+These lines replace his mother's built third-night line "He asked if you'd come by. I told him to sleep." [A], which is no longer true with Fen out on the street (it follows from the accepted lamp lines; passed to the build 9 Dec 1:22 AM). The goal text "Light the lamp for Fen." is not covered by the acceptance and stays [Draft].
 
 ## OLDER: the door version of the lines [Draft; superseded by the lamp version above]
 ### The lines for these beats [all Draft; tested 9 Dec 12:22 to 12:28 AM; record in `workflow/fen-inn-lines-test.md`]
