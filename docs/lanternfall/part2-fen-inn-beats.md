@@ -113,7 +113,18 @@ Ladi, 12:40 AM: "They could be playing soccer or something. Maybe she offered to
    (no longer true); then her question about the people at the fire, Rook's answer, and "We go home in the
    morning."
 
-## The lines for these beats [all Draft; tested 9 Dec 12:22 to 12:28 AM; record in `workflow/fen-inn-lines-test.md`]
+## The lines for the third night at the lamp [all Draft; tested 9 Dec 12:41 to 12:46 AM; record in `workflow/fen-lamp-lines-test.md`]
+- Fen (tapped, lamp dark): "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."
+- (the player lights the lamp; the two play)
+- Fen (tapped again): "Is Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow."
+- Rook: "She said she'd be back, Fen. She didn't say when." (the ball comes back to Fen's feet; he goes)
+- His mother, at the door: "I can see him from here." / "He talks about people at a fire. Who were they?"
+- Rook: "Salvagers. Their cook fed him, the same as she fed me."
+- His mother (repeats): "We go home in the morning. It's too far to cross before the bell."
+Three readers: this set won two of three against the older door version below.
+
+## OLDER: the door version of the lines [Draft; superseded by the lamp version above]
+### The lines for these beats [all Draft; tested 9 Dec 12:22 to 12:28 AM; record in `workflow/fen-inn-lines-test.md`]
 Night 2, after the built exchange. Fen looks past Rook, up the street and down it.
 - Fen: "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their face." [Draft]
 - Rook: "She went out last night, Fen. She said she'd be back later." [Draft; "I'll be back later" is Ladi's
