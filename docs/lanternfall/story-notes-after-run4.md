@@ -3577,3 +3577,15 @@ near-silent take was second for all three; the careful rule-keeper was called a 
 made from the notes; the fixed lines have not been back to readers. Voice sheet [D] in the bible under Zohra;
 record in `workflow/dounia-lines-test.md`. Sent to Ladi at 2:36 AM as drafts with one taste call (her last line,
 "Leave it lit when you go. Auntie will shut it, but leave it."). Nothing sent to the build or voice threads.
+
+**9 Dec, 3:23 and 3:26 AM: Dounia's last line rejected; a book model asked for [L, story thread].** Ladi: "No 10
+doesn't land. It sounds like you. Do you have a supporting character book reference to draw from? Maybe the
+woman from Pride and Prejudice?" Then: "Actually for 10, she can just ask Rook if he wants to play again and
+play it off as Fen asking maybe." The rejected line was "Leave it lit when you go. Auntie will shut it, but
+leave it." My fault: longing written into a character again (as with the lamp hand, 7 Dec). Lydia Bennet is
+already the lamp hand's model; a Lydia Dounia was tried and came last for two readers of three (she runs on
+like Fen). The lines as sent already behave like the young Estella of Great Expectations, and a reference
+check found that set truer to its model; proposed her as the model [D]. Line 10 redrafted on Ladi's idea:
+"Are you playing again? Fen wants to know." [D wording]. Record: `workflow/dounia-lines-test.md`, round 2.
+Lesson: a line that states what the scene is for is my voice, not hers; two readers liked it and it was still
+wrong. Sent to Ladi at 3:27 AM.

@@ -56,7 +56,7 @@ her light or why she is kept in; a joke at Fen that hurts.
 7. Rook misses: "That's past you. The one in the middle fetches it."
 8. Rook asks to play again: "Fen, he hasn't had enough."
 9. Rook wins all three rounds: "Fine, he can catch. Stop grinning at him, Fen."
-10. Tapped after the win, to Rook (repeats): "Leave it lit when you go. Auntie will shut it, but leave it."
+10. Tapped after the win, to Rook (repeats): "Leave it lit when you go. Auntie will shut it, but leave it." [REJECTED by Ladi, 9 Dec 3:23 AM: "No 10 doesn't land. It sounds like you." See round 2 below.]
 
 Fen's game lines [Draft, written so the scene could be read; not asked for by Ladi]:
 - Start: "You have to stand in the middle, Mister, and we kick it past you, and if you get it then you got it and we go again."
@@ -70,3 +70,37 @@ one turn at the end of a line (10, "but leave it"). No saying, no count, no thre
 view: 3 (it only carries the rule) and 7 (it could be Zohra's). Open: who kicks first; whether "Auntie" or
 another word; a voice for her (cast and voice threads, Ladi's go).
 Recorded 2:36 AM.
+
+## Round 2 (9 Dec, 3:23 to 3:27 AM): a book model, and line 10
+Ladi, 3:23 AM: "No 10 doesn't land. It sounds like you. Do you have a supporting character book reference to
+draw from? Maybe the woman from Pride and Prejudice?" Ladi, 3:26 AM: "Actually for 10, she can just ask Rook if
+he wants to play again and play it off as Fen asking maybe."
+My fault in line 10 ("Leave it lit when you go. Auntie will shut it, but leave it."): I gave her longing, the
+same fault as the lamp hand on 7 Dec ("I gave her longing ... where her model is thoughtless"). One reader of
+round 2 said it plainly: "a writer making a point".
+
+The woman from Pride and Prejudice already on our list is Lydia Bennet, the lamp hand's model since 7 Dec.
+Tried anyway. Three versions, same ten moments (`dounia2-blind-a/b/c.md`, key in `dounia2-blind-key.md`):
+- P: the version sent to Ladi at 2:36 AM.
+- E: P with lines 7 and 10 redrawn from the young Estella in Great Expectations (7 "Look at him, Fen. Hands
+  like shovels and he can't hold a ball." / 10 "You can play again tomorrow, if you like.").
+- L: all ten drawn from Lydia Bennet.
+| Reader | 1st | 2nd | 3rd |
+|---|---|---|---|
+| a | L | E | P |
+| b | P | E | L |
+| c | P | E | L |
+P first for two of three; L last for two of three ("mostly Fen with a girl's name": she runs on as he does).
+On line 10 alone two readers kept P's and one kept L's; nobody kept E's ("generic"). Ladi's ear overrules the
+two readers on line 10.
+Reference check (`dounia2-reference-check.md`, one checker from its own knowledge of the novels): the E set is
+"truer to its model" than the L set; the lines Ladi was sent already behave like the young Estella (talks
+about a stranger in front of him to someone else, plays to beat him, never thanks). Off the model: "Watch my
+foot, not the ball" (a coach's tip; she would show off), "Fine, he can catch" (she would not concede aloud),
+"if you like" (too warm). "Hands like shovels" is too close to the book's own insult and must not be used.
+
+## Line 10 now [Ladi's idea, 3:26 AM; my wording, Draft]
+Tapped after the win (repeats): "Are you playing again? Fen wants to know."
+Other wordings: "Fen wants to know if you're playing again." / "Fen says you can have another go."
+Lines 1 to 9 are unchanged from the 2:36 AM set and unjudged except that Ladi named only line 10.
+Model proposed [D]: the young Estella, Great Expectations; temperament only, none of her words.
