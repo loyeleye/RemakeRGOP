@@ -3344,3 +3344,17 @@ Fixer's door and Fen's mother's door". So moving Fen is a real option and cheape
 walk moves with him and the arrival is placed in his district. My view stands that the drain beat is settled
 first. Lesson: when I say "your own lines", open the page and read the lines.
 
+**8 Dec, 10:21 PM: Ladi's fix: Fen's home is elsewhere and they are only staying near the hub [L proposal, story
+thread; I agree; not yet confirmed as a ruling].** Ladi: "Moving him has very little resource cost honestly.
+You can still see Fen hanging out on Fixer's street during the day and give them an excuse that they are
+visiting someone. Hell, you can just say that she was camped at one of the diners / shops near Fixer's hub
+waiting for any news of Fen. And then have them visit the next couple of days because Fen wanted to see Rook
+and Solenne or because Fen's mom wanted to ask about who the crew was that Fen is talking about and what
+happened during the time he was gone."
+My answer: agreed, and better than my two fixes. The mother asking who the crew were is the stronger reason
+(Fen was the hooded boy at their fire; Rook is the one who can tell her). Three things I raised: (1) Ladi's
+arrival line "Go inside and shower." does not fit a diner; if she took a room over a shop on the Fixer's
+street the line stays word for word and the walk keeps her door; (2) Solenne is away on nights two and three,
+so the visits are to Rook alone; (3) mine, offered: before they go home she tells Rook where home is, so the
+player knows whose district it is before the Arc 2 drain. Asked Ladi whether to write it up that way.
+
