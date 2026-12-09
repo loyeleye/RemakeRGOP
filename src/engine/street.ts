@@ -198,6 +198,13 @@ export const STREET_NIGHT3 = {
   lit: { ...D("Fen", "It's on! Thank you, Mister! You can see all the way to the end!"), draft: true as const },
   /** Every tap on Dounia after the first game: the three to pick from (Ladi's wording, 9 Dec 3:43 AM PT). The first starts a game, the second has the rules told again (the first game's exchange, and round 2's if he has reached it), the last is no line. */
   menu: { choices: ["Let's play again.", "How do I play?"], no: "Never mind." },
+  /**
+   * The first tap on her once the lamp burns (Ladi, 9 Dec 4:20 AM PT: "There was no prompt from Dounia asking whether you want
+   * to play soccer or anything when you click on her the first time? It takes you to the game with no warning"): he asks or
+   * he does not, and only his ask starts the first game. The ask's wording is this build's placeholder (the story thread
+   * has been asked for it); "Never mind." is Ladi's.
+   */
+  first: { choices: ["Can I play?"], no: "Never mind." },
   /** Where the two play once it burns (city tiles): Fen at the lane's north end and Dounia 10 tiles south of him down its middle, and the ball's ticks in the air and between kicks. */
   play: { fen: [-26, 3] as XY, dounia: [-26, 13] as XY, fly: 4, rest: 4, step: 0.35 },
   /**

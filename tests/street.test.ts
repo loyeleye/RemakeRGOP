@@ -284,6 +284,19 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     }
   };
 
+  /** The first game: a tap on her offers the ask (no game yet), "Never mind." leaves it, and his ask starts it. */
+  const askToPlay = (k: ReturnType<typeof lamp>) => {
+    tapOn(k, "Dounia");
+    expect(k.r.street.monkey).toBeNull();
+    expect(k.r.storyView().street!.ask).toEqual({ text: "", choices: ["Can I play?"], no: "Never mind." });
+    k.send({ t: "answer", yes: false });
+    expect(k.r.storyView().street!.ask).toBeUndefined();
+    expect(k.r.street.monkey).toBeNull();
+    tapOn(k, "Dounia");
+    k.send({ t: "answer", yes: true, pick: 0 });
+    k.r.onTick();
+  };
+
   it("beside the lamp with the lantern open toward the light, one pull draws it down the beam and the lamp burns; then the door takes him back in", () => {
     const k = lamp(), { r, send, run } = k;
     expect(r.inBeam(r.state.game.wisps[0]!.pos)).toBe(false);
@@ -377,7 +390,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
   it("monkey in the middle: a tap on Dounia starts it along the lane, he steps only along his row across it, and a miss ends it with the two back at their kickabout", () => {
     const k = lamp(), { r, send } = k, G = STREET_NIGHT3.game;
     light(k);
-    tapOn(k, "Dounia");
+    askToPlay(k);
     const g = r.storyView().street!.game!, P = () => r.storyView().street!.people;
     expect(g).toMatchObject({ round: 1, rounds: 3, caught: 0, of: 2, cols: 5, south: true });
     // The two are 10 tiles apart along the lane, he is midway beside the lamp, and a 5-wide round is the middle five of the seven columns.
@@ -437,7 +450,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
   it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
     const k = lamp(), { r, send } = k, G = STREET_NIGHT3.game;
     light(k);
-    tapOn(k, "Dounia");
+    askToPlay(k);
     const seen = new Set<number>();
     for (let i = 0; i < 1500 && r.street.monkey; i++) {
       const m = r.street.monkey!, v = r.storyView().street!.game!, cols = MONKEY.rounds[m.round]!.cols;

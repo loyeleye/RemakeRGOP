@@ -118,6 +118,8 @@ export class StreetLampRoom extends Run9Room {
             if (this.game.tick < this.menuAt) return;
             this.menuAt = null;
             if (!a.yes) return;
+            // The first time: his ask, and the first game with the rules told once, Fen's way and then hers.
+            if (!this.games) return void (this.startGame(), this.talk([N.dounia.play, N.fen.start, N.dounia.catches], true));
             if (Number(a.pick) === 1) {
               // Fen jumps in with his wrong explanation and she corrects him; round 2's exchange if he has been there; then the options again.
               const sec = this.talk([N.fen.start, N.dounia.catches, ...(this.reached2 ? [N.dounia.bend, N.fen.bend, N.dounia.noBend, N.rook.foot, N.dounia.ready] : [])]);
@@ -210,12 +212,9 @@ export class StreetLampRoom extends Run9Room {
       else if (name === "Fen's mother") say(N.mother[Math.min(this.motherSaid++, N.mother.length - 1)]!);
       else if (name === "Dounia" && !this.lampLit()) say([N.dounia.dark]);
       else if (name === "Dounia" && !this.monkey) {
-        // The first game: the rules, once, Fen's way and then hers. After it, every tap is the three options (after a win she asks first).
-        if (!this.games) this.startGame(), this.talk([N.dounia.play, N.fen.start, N.dounia.catches], true);
-        else {
-          if (this.last === "won") say([N.dounia.after]);
-          this.menuAt = g.tick;
-        }
+        // A tap never starts a game by itself: the first time he may ask to play or not; after the first game, the three options (after a win she asks first).
+        if (this.games && this.last === "won") say([N.dounia.after]);
+        this.menuAt = g.tick;
       }
     }
     this.kickabout();
@@ -399,7 +398,7 @@ export class StreetLampRoom extends Run9Room {
         ...(this.ended && this.game.tick < this.ended.until ? { ended: this.ended.won ? ("won" as const) : ("missed" as const) } : {}),
         ...(this.kickView() ? { kick: this.kickView()! } : {}),
         ...(this.coin ? { coin: true as const } : {}),
-        ...(this.menuAt !== null && !this.monkey && this.game.tick >= this.menuAt ? { ask: { text: "", choices: [...STREET_NIGHT3.menu.choices], no: STREET_NIGHT3.menu.no } } : {}),
+        ...(this.menuAt !== null && !this.monkey && this.game.tick >= this.menuAt ? { ask: { text: "", choices: [...(this.games ? STREET_NIGHT3.menu : STREET_NIGHT3.first).choices], no: (this.games ? STREET_NIGHT3.menu : STREET_NIGHT3.first).no } } : {}),
         ...(this.out ? { done: true as const } : {}),
       },
     };
