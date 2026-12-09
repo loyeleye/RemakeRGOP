@@ -426,7 +426,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(r.storyView().street!.coin).toBe(true);
     // Her words through a won game, each once and in order; then a tap has her ask (to Rook himself, this once), and the tap after that is his yes.
     const hers = () => k.said.filter((l) => l.who === "Dounia").map((l) => l.text), D = STREET_NIGHT3.dounia;
-    expect(hers().filter((t) => t !== D.luck.text)).toEqual([D.play, D.rule, D.round2, D.won].map((l) => l.text));
+    expect(hers().filter((t) => t !== D.luck.text)).toEqual([D.play, D.rule, D.round2, D.round3, D.won].map((l) => l.text));
     expect(hers().filter((t) => t === D.luck.text).length).toBeLessThanOrEqual(1);
     k.said.length = 0;
     tapOn(k, "Dounia");
@@ -441,6 +441,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
       "Miss one and we're done with you.",
       "That was luck. Fen, tell him that was luck.",
       "Now I bend it. Watch my foot, not the ball.",
+      "Go wide, Fen, wider than that. We're using the whole street.",
       "That's past you. The one in the middle fetches it.",
       "Fen, he hasn't had enough.",
       "Fine, he can catch. Stop grinning at him, Fen.",

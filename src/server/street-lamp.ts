@@ -284,7 +284,7 @@ export class StreetLampRoom extends Run9Room {
     if (was === "fly" && m.phase !== "missed" && hers && round === 0 && !this.luck) (this.luck = true), say.push(D.luck);
     if (m.phase === "won") say.push(D.won);
     else if (m.phase === "missed") say.push(D.missed);
-    else if (m.round !== round && m.round === 1) say.push(D.round2);
+    else if (m.round !== round) say.push(m.round === 1 ? D.round2 : D.round3);
     if (say.length) this.dounia(...say);
     if (m.phase === "won" || m.phase === "missed") {
       this.last = m.phase;

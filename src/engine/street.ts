@@ -159,8 +159,8 @@ export const STREET_NIGHT3 = {
   ],
   /**
    * Dounia's (word for word): `dark` tapped while the lamp is dark; `play` at the tap that starts the first game and
-   * `rule` after it, before the first kick; `luck` the first time he catches a kick of hers in round 1; `round2` as
-   * that round starts (round 3's is held, below); `missed` at a miss; `again` at the tap that starts another after a miss; `won` at
+   * `rule` after it, before the first kick; `luck` the first time he catches a kick of hers in round 1; `round2` and
+   * `round3` as those rounds start; `missed` at a miss; `again` at the tap that starts another after a miss; `won` at
    * the third round's end; `after` at a tap after a win (Ladi: "she can just ask Rook if he wants to play again and play it
    * off as Fen asking maybe"): each tap asks it again until a game is on, and the tap after she has asked is his yes.
    */
@@ -170,7 +170,8 @@ export const STREET_NIGHT3 = {
     rule: D("Dounia", "Miss one and we're done with you."),
     luck: D("Dounia", "That was luck. Fen, tell him that was luck."),
     round2: D("Dounia", "Now I bend it. Watch my foot, not the ball."),
-    // Round 3's line is held: Ladi, 9 Dec 3:31 AM PT, on its "Go back, Fen": nobody moves back in round 3, the board only gets wider. The story thread will send the ruled wording; until then she says nothing there.
+    // Round 3's was "Go back, Fen, further than that." until Ladi, 9 Dec 3:31 AM PT: nobody moves back in round 3, the board only gets wider ("A side lane is still a street", so "street" stays). This wording is the story thread's, accepted by Ladi at 3:33 AM ("Yes that's fine").
+    round3: D("Dounia", "Go wide, Fen, wider than that. We're using the whole street."),
     missed: D("Dounia", "That's past you. The one in the middle fetches it."),
     again: D("Dounia", "Fen, he hasn't had enough."),
     won: D("Dounia", "Fine, he can catch. Stop grinning at him, Fen."),
