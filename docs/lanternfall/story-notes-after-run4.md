@@ -3448,3 +3448,22 @@ end on his look up the street. Not sent to the build or the voice thread; nothin
   The card on Fen's "It's later now..." is WITHDRAWN. My pages have no lamp to light on the street walk; asked
   the build thread what is there, what lighting it would cost, and whether a child figure is free.
 
+**9 Dec, 12:38 to 12:42 AM: the third night, the niece and the ball [L ideas and questions, story thread].**
+- Ladi, 12:38 AM: "Just to confirm, does Rook have the shuttered lantern by the third night and is run 9 the
+  next run?" Yes to both by the pages (third visit is after run 8 and Zohra's street; the Fixer then starts run
+  9); I said I had not re-checked the preview.
+- Ladi, 12:38 AM: "And what's the situation with Zohra's niece on the third night?" Told: about 15, hooded and
+  bright, name ready (Dounia), all my draft and not ruled; rigged, with a pane of glass and a cloth; no lines;
+  on the street on the second night, on Zohra's street after run 8, in the lounge on the third night by my
+  layout [D]. I said her age makes her less a playmate than a minder.
+- Ladi, 12:40 AM [L idea]: "They could be playing soccer or something. Maybe she offered to play with him to
+  Fen's mom."
+My answer: a ball suits both ages, reads from above and gives the reason for the lamp; her offer fits and
+carries something unsaid (Zohra's house knows what a hooded child is). She stays wordless [mine], so Fen asks
+for both. Beats sent to Ladi, no lines: (1) Fen and the niece with a ball under a dark lamp post, his mother
+in the lodging doorway; (2) Fen asks Rook to light it; (3) the player lights it and the ball goes back and
+forth; (4) tapped again, Fen asks whether she is coming, Rook tells him what he knows, and the ball comes back
+to Fen's feet, which ends it on the game; (5) his mother: a new first line in place of "I told him to sleep.",
+her question about the crew, Rook's answer, "We go home in the morning." Waiting on the build thread for what
+lighting that lamp can be; lines after that.
+
