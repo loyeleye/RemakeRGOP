@@ -120,3 +120,9 @@ about Miss Solenne:
   might not know which one." Rook does not answer aloud. [A]
 - Every later tap: FEN "Ask Dounia, Mister. She says who plays." [A]
 OWED in Part 3: a beat where Rook passes Fen's thanks to Solenne, or pointedly does not.
+
+Ladi, 9 Dec 4:31 AM, of the lamp-lit beat: "I don't think you can do a "look up" on the map". Right: the
+figures are seen from above and have no head tilt. I wrote the direction as for a picture (the same fault as
+7 Dec, "A picture inside a run has to be made of what the player does in that run"). In map terms the beat is:
+both children turn to face the lamp post; Fen says his line; Dounia stays facing it a little longer, then
+kicks the ball down the lane to him. Asked the build what its figures actually do there.
