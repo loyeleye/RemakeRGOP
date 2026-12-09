@@ -104,3 +104,18 @@ Tapped after the win (repeats): "Are you playing again? Fen wants to know."
 Other wordings: "Fen wants to know if you're playing again." / "Fen says you can have another go."
 Lines 1 to 9 are unchanged from the 2:36 AM set and unjudged except that Ladi named only line 10.
 Model proposed [D]: the young Estella, Great Expectations; temperament only, none of her words.
+
+## ACCEPTED by Ladi, 9 Dec 3:28 AM: "Your new 10 works and so do 1-9"
+My wording throughout; line 10 on Ladi's idea. Mark all ten [A].
+1. Tapped while the lamp is dark: "Fen does the talking."
+2. Lamp lit, Rook asks to play: "Fen. He wants to play."
+3. The rule: "Miss one and we're done with you."
+4. Round 1, Rook catches her kick: "That was luck. Fen, tell him that was luck."
+5. Round 2 starts: "Now I bend it. Watch my foot, not the ball."
+6. Round 3 starts: "Go back, Fen, further than that. We're using the whole street."
+7. Rook misses: "That's past you. The one in the middle fetches it."
+8. Rook asks to play again: "Fen, he hasn't had enough."
+9. Rook wins all three rounds: "Fine, he can catch. Stop grinning at him, Fen."
+10. Tapped after the win (repeats): "Are you playing again? Fen wants to know."
+NOT judged: the model (the young Estella, proposed); Fen's four game lines; "the whole street" now that the
+game is in a lane (accepted as written; asked Ladi); a voice for her.

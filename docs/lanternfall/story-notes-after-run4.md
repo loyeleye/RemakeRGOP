@@ -3601,3 +3601,10 @@ Dounia and Fen". Checked the lines against the place: "I can see him from here."
 "we keep kicking the wall" suits a lane; the page's "at the door" for his mother is now "at the lane's mouth".
 Dounia's draft line 6 says "the whole street"; in a lane that may want to be "the whole lane" (my draft, to
 settle when Ladi judges her lines).
+
+**9 Dec, 3:28 AM: Dounia's ten lines accepted [L, story thread].** Ladi: "Your new 10 works and so do 1-9". The
+ten (my wording, line 10 on Ladi's idea) are listed at the end of `workflow/dounia-lines-test.md` and marked
+[A]; line 10 is "Are you playing again? Fen wants to know." Not judged: the model (young Estella, proposed),
+Fen's four game lines, "the whole street" in line 6 now that the game is in a lane, and her voice. Sent to the
+build thread and to the gameplay and voice thread with Ladi's messages attached; line 10 means a replay is
+offered after a win, which the gameplay page had left open. No take is made without Ladi's go.
