@@ -3373,3 +3373,21 @@ Also found while writing, not ruled: Fen was lost "at dusk" near his city yet th
 from the big town. A second, smaller town as Fen's home mends that and gives the second city a family the
 player knows. Told Ladi this moves my view on the city card.
 
+**8 Dec, 10:30 PM: how Rook gets to the drained district [Ladi's question; my answer, not ruled]; and a
+correction of what the drain is.** Ladi, of Fen's home as a second town: "That depends... how does the story
+show Rook traveling to a district to drain it?" It does not show it; Arc 2 is outline lines only.
+CORRECTION: tonight I quoted the spine's 22 Nov beat, "he pulls a district's light for the tribute, knowing".
+Ladi's rulings of 28 Nov in `story-spine.md` came later and win: (4:05 PM) "the lift needs a power source and
+Hesta needs one. She drains low-grounds districts to power her high-ground utopia and her greater-good goal of
+killing the Sun Eater from afar. She was going to drain that district anyway; Rook coming up with the shipment
+is a bonus"; (4:06 PM) "he knew it was coming and did nothing to help the people evacuate. Warning them risked
+the order not bringing him up with the shipment". The bible's Rook row agrees ("lets the drain happen"). So
+Rook does not drain it. The order does; the light is the shipment; his part is knowing and silence. He is
+present: his hood drops, "Mister?" [L], Hush's whispers stop "in the drained district" [L]; my outline has him
+"out with Hush's crew".
+Two versions put to Ladi: a street below the wall (a walk, no travel shown), or Fen's town three nights off
+(the order's crew rides out and back with the shipment, Rook with them; one road sequence in Arc 2; three
+nights of knowing; a place for the talk with Hush). My view: the second town does not break the drain and the
+road would earn its place. The spine's beat 4 wording should be brought into line with the 28 Nov rulings when
+Arc 2 is next worked.
+
