@@ -341,6 +341,7 @@ hanging made a cold reader take her for a plant.
 
 **3. Voice and dialogue rules**
 - Sentences: fast, a few too many words, run-ons. Vocabulary: a street kid's; creed words half understood.
+- He does not use Solenne's bare name while he calls Rook "Mister" [L, 9 Dec 12:47 AM: "it comes off wrong for him to call a man mister and a woman who is closer to Rook in age than to him "Solenne""]; in new lines she is "Miss Solenne" [D wording]. The built camp 2 line "That's Solenne. She won't tell you..." reports a name he overheard; asked Ladi whether it stands.
 - Tics: "Mister". Takes someone's words exactly and acts on them in the wrong context; sincere and wrong [L].
 - Under stress: goes silent (runs 5 and 6, after the yard).
 - He does not talk to Rook before camp 2 [L, 6 Dec 9:24 PM: "Fen is talking a lot here. I thought we were saving
