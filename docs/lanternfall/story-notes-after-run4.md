@@ -3497,3 +3497,16 @@ talk to next and can let it pass (asked the build where the lane is); and what c
 lamp scene's lines were shown to Ladi in the same reply, with two flags: Rook's "She didn't say when." and the
 open question of the name "Solenne".
 
+**9 Dec, 12:46 AM: the map for the lamp scene [the build thread's word].** City tiles, x east, y south. The
+Fixer's door [2,-3]; his street runs east-west along y 0 to 3. The dead lamp is at [2,-8], up the wall lane
+north of his door, its light at [4,-15]. Fen's mother's door is at [16,3], fourteen tiles east, so she cannot
+see the lamp today. Zohra's own door is at [40,-41] on the lamp line, where she gives the lantern after run 8,
+so "Keep it shut on my street and we're even." means the lamp line and opening the lantern at the dead lamp is
+not on her street: my flag to Ladi is withdrawn. On visit 3 today Zohra is nowhere and the street has only
+Fen's mother and the porter's son; the lounge crowd exists only on visit 4 (my pages had some of them on visit
+3). Cheap moves offered by the build: a lamp post on the Fixer's street near [12,1] in place of the lane one;
+Zohra back at [8,3] on visit 3. Monkey in the middle, the build's rough size: a small room like the street-lamp
+one, three figures and the code-drawn ball; the children pass across a gap with a short tell; Rook steps along
+the line and taps or pulls to catch; three catches wins, misses cost nothing; a medium piece; the gameplay
+thread to set the timing; a story coin needs the coin count to take one more source. Told Ladi.
+
