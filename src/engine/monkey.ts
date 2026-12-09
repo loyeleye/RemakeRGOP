@@ -6,7 +6,15 @@
 // the game, three rounds win it. The rules only: no board, no figures. Items marked DRAFT are the gameplay thread's
 // filler where Ladi has not ruled.
 
-export type Kick = "straight" | "left" | "right";
+/**
+ * A kick's kind. The two curves are Ladi's (9 Dec, 11:15 AM PT, with a sketch: "I think I messed up the curveball logic. There
+ * should be 4 types of curves. The ball travels in the shape of the curve."; the sketch's four are "1x -> 2x left", "1x -> 2x
+ * right", "2x -> 1x right", "2x -> 1x left"): the ball always goes from the kicker to the other one, so which side it bends to
+ * is the side the other one stands on, and the two kinds are how it gets there. "late" (1x then 2x) leaves nearly straight
+ * and bends at the end: a third of the way across by his row. "early" (2x then 1x) bends at once and comes in nearly straight:
+ * two thirds across by his row. This build's reading of the sketch's "1x" and "2x": the sideways pace of each half.
+ */
+export type Kick = "straight" | "late" | "early";
 /** Who kicks: Fen (top row, facing down the screen) or the niece (bottom row, facing up it). */
 export type Kicker = "fen" | "niece";
 
@@ -30,18 +38,25 @@ export const MONKEY = {
   pause: 3,
 } as const;
 
+/** How far across from the kicker's column to the other's the ball is as it crosses Rook's row, by kind. */
+export const ACROSS: Record<Kick, number> = { straight: 1 / 2, late: 1 / 3, early: 2 / 3 };
+
 /**
  * The squares (columns, 0 at the screen's left) on which the ball crosses Rook's row. A straight kick crosses midway
- * between the two; an odd distance apart, midway falls between two squares and either catches it. A curve turns to the
- * kicker's own left or right: Fen faces down the screen, so his right is the screen's left; the niece faces up, so hers is
- * the screen's right. Past the street's edge the ball comes off the wall and crosses at the edge square.
+ * between the two; an odd distance apart, midway falls between two squares and either catches it. A curve crosses a third
+ * of the way across (late) or two thirds (early), on the nearest square: always one square. The two in the same column,
+ * every kind is straight down it.
  */
-export function crossing(kicker: Kicker, from: number, to: number, kick: Kick, cols: number): number[] {
+export function crossing(_kicker: Kicker, from: number, to: number, kick: Kick, _cols: number): number[] {
   const m = (from + to) / 2;
   if (kick === "straight") return m === Math.floor(m) ? [m] : [Math.floor(m), Math.ceil(m)];
-  const screenRight = (kick === "right") === (kicker === "niece");
-  const at = screenRight ? Math.floor(m) + 1 : Math.ceil(m) - 1;
-  return [Math.max(0, Math.min(cols - 1, at))];
+  return [Math.round(from + (to - from) * ACROSS[kick])];
+}
+
+/** The side a kick bends to as its kicker sees it (the side the other one stands on), or null when they are in one column. Fen faces down the screen, so his right is the screen's left; the niece faces up, so hers is the screen's right. */
+export function kickSide(kicker: Kicker, from: number, to: number): "left" | "right" | null {
+  if (from === to) return null;
+  return to > from === (kicker === "niece") ? "right" : "left";
 }
 
 export interface MonkeyState {
@@ -76,7 +91,7 @@ function turn(s: MonkeyState, rand: () => number) {
   s.fenTo = pick(cols, rand);
   s.nieceTo = pick(cols, rand);
   if (s.fenTo === s.fen && s.nieceTo === s.niece) s.nieceTo = pick(cols.filter((c) => c !== s.niece), rand);
-  s.kick = R.curves ? pick(["straight", "left", "right"] as const, rand) : "straight";
+  s.kick = R.curves ? pick(["straight", "late", "early"] as const, rand) : "straight";
   s.fenRuns = R.run && rand() < MONKEY.runChance;
   s.nieceRuns = R.run && rand() < MONKEY.runChance;
   s.phase = "glide";

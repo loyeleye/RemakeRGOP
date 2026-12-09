@@ -526,7 +526,7 @@ export class CityFx {
    * hooked to their own left or right), and the square the ball crossed on, lit. `s`: the street's view, in board tiles.
    */
   private ball: { ball: THREE.Mesh; row: THREE.Mesh[]; arrow: THREE.Mesh; arrows: Record<string, THREE.Texture> } | null = null;
-  stepBall(s: { ball?: { at?: { x: number; y: number }; toward?: number; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x0: number; y: number; cols: number; kicker: number; kick: "straight" | "left" | "right"; south: boolean; soon?: number; cross?: number[] }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
+  stepBall(s: { ball?: { at?: { x: number; y: number }; toward?: number; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x0: number; y: number; cols: number; kicker: number; kick: "straight" | "late" | "early"; side?: "left" | "right"; south: boolean; soon?: number; cross?: number[] }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
     if (!s?.ball) {
       if (this.ball) (this.ball.ball.visible = this.ball.arrow.visible = false), this.ball.row.forEach((m) => (m.visible = false));
       return;
@@ -535,7 +535,7 @@ export class CityFx {
     if (!this.ball) {
       const ball = new THREE.Mesh(new THREE.SphereGeometry(B.r, 12, 8), new THREE.MeshStandardMaterial({ color: B.color, roughness: 0.9 }));
       const arrows: Record<string, THREE.Texture> = {};
-      for (const kind of ["straight", "right"] as const) {
+      for (const kind of ["straight", "late", "early"] as const) {
         const c = document.createElement("canvas");
         c.width = c.height = 128;
         const g = c.getContext("2d")!;
@@ -544,12 +544,15 @@ export class CityFx {
         g.lineCap = g.lineJoin = "round";
         g.beginPath();
         // Up the picture is the way the kicker faces.
+        // Ladi's sketch (9 Dec), drawn bending to the right: "late" goes up and hooks over at its head; "early" comes in from the side at its foot and then goes straight up.
         if (kind === "straight") g.moveTo(64, 112), g.lineTo(64, 40);
-        else g.moveTo(40, 112), g.quadraticCurveTo(40, 52, 84, 44);
+        else if (kind === "late") g.moveTo(36, 114), g.bezierCurveTo(36, 44, 44, 34, 86, 34);
+        else g.moveTo(14, 104), g.bezierCurveTo(70, 104, 82, 96, 82, 42);
         g.stroke();
         g.beginPath();
         if (kind === "straight") g.moveTo(64, 10), g.lineTo(38, 46), g.lineTo(90, 46);
-        else g.moveTo(118, 38), g.lineTo(80, 16), g.lineTo(80, 70);
+        else if (kind === "late") g.moveTo(120, 34), g.lineTo(84, 8), g.lineTo(84, 60);
+        else g.moveTo(82, 10), g.lineTo(56, 46), g.lineTo(108, 46);
         g.fill();
         arrows[kind] = new THREE.CanvasTexture(c);
       }
@@ -577,9 +580,12 @@ export class CityFx {
       const u = Math.max(0, Math.min(1, (tick - b.t0) / Math.max(1, b.t1 - b.t0)));
       let x: number, y: number;
       if (b.via) {
-        // By way of his row: the first half to where it crosses, and (not caught) the second on to the other one.
-        const h = b.stop ? Math.min(1, u * 2) : u * 2, [p, q, k] = h <= 1 ? [b.from, b.via, h] : [b.via, b.to, h - 1];
-        (x = p.x + (q.x - p.x) * k), (y = p.y + (q.y - p.y) * k);
+        // By way of his row, in the curve's own shape (Ladi: "The ball travels in the shape of the curve"): steadily down the lane, and across it
+        // slowly then fast or fast then slow, by how far across it is at his row (a third, a half or two thirds). Caught, it stops with him there.
+        const d = b.to.x - b.from.x, f = d ? Math.max(0.2, Math.min(0.8, (b.via.x - b.from.x) / d)) : 0.5, p = Math.log(f) / Math.log(0.5);
+        const v = b.stop ? Math.min(0.5, u) : u, fix = b.via.x - (b.from.x + d * f);
+        x = b.from.x + d * Math.pow(v, p) + fix * (1 - Math.abs(2 * v - 1));
+        y = b.from.y + (b.to.y - b.from.y) * v;
       } else (x = b.from.x + (b.to.x - b.from.x) * u), (y = b.from.y + (b.to.y - b.from.y) * u);
       K.ball.position.set(bx(x), B.r + B.hop * Math.sin(Math.PI * u), bz(y));
       K.ball.rotation.x = time * 9;
@@ -606,10 +612,10 @@ export class CityFx {
     const kicker = G ? s.people.find((q) => q.id === G.kicker) : undefined;
     K.arrow.visible = !!G && !!kicker && !G.cross;
     if (G && kicker && !G.cross) {
-      const w = at(kicker.id), mat = K.arrow.material as THREE.MeshBasicMaterial, tex = K.arrows[G.kick === "straight" ? "straight" : "right"]!;
+      const w = at(kicker.id), mat = K.arrow.material as THREE.MeshBasicMaterial, tex = K.arrows[G.kick]!;
       if (mat.map !== tex) (mat.map = tex), (mat.needsUpdate = true);
       // Hooked to the kicker's left: the right-hand picture, mirrored. The picture's top is turned the way the kicker faces, south or north along the lane.
-      K.arrow.scale.set(G.kick === "left" ? -1 : 1, 1, 1);
+      K.arrow.scale.set(G.side === "left" ? -1 : 1, 1, 1);
       K.arrow.rotation.y = G.south ? Math.PI : 0;
       // On the ground in front of the kicker, down the lane: nobody stands between them and his row.
       K.arrow.position.set(w ? w.x : bx(kicker.x), 0.06, (w ? w.z : bz(kicker.y)) + (G.south ? 1 : -1) * B.arrowAhead);

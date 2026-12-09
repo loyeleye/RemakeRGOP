@@ -273,6 +273,8 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     send({ t: "act", action: { kind: "staff", wisp: 0 } });
     run(() => r.street.lit, 40);
   }
+  /** After the lamp catches: on to the two's first kick (until then a tap on either says nothing). */
+  const firstKick = (k: ReturnType<typeof lamp>) => k.run(() => k.r.street.kicked, 200);
   const tapOn = (k: ReturnType<typeof lamp>, name: string) => {
     const i = STREET.people[3].findIndex((p) => p.name === name), p = k.r.storyView().street!.people[i]!;
     k.send({ t: "act", action: { kind: "walk", to: { x: p.x, y: p.y } } });
@@ -336,6 +338,13 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     ]);
     said.length = 0;
     light(k);
+    // While his thanks shows and until their first kick, a tap on him or on her says nothing (Ladi, 9 Dec: "that conversation should be locked until they start kicking the soccer ball").
+    tapOn(k, "Fen");
+    tapOn(k, "Dounia");
+    expect(k.r.street.kicked).toBe(false);
+    expect(words()).toEqual([]);
+    expect(k.r.storyView().street!.ask).toBeUndefined();
+    firstKick(k);
     tapOn(k, "Fen");
     expect(words()).toEqual([
       "Fen: Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow.",
@@ -397,6 +406,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
   it("monkey in the middle: a tap on Dounia starts it along the lane, he steps only along his row across it, and a miss ends it with the two back at their kickabout", () => {
     const k = lamp(), { r, send } = k, G = STREET_NIGHT3.game;
     light(k);
+    firstKick(k);
     askToPlay(k);
     const g = r.storyView().street!.game!, P = () => r.storyView().street!.people;
     expect(g).toMatchObject({ round: 1, rounds: 3, caught: 0, of: 2, cols: 5, south: true });
@@ -450,13 +460,14 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
       "Dounia: He catches it, Fen. If he misses one he has to leave.",
       "Dounia: Fen, he hasn't had enough.",
     ]);
-    // Dounia's lines have their draft takes; Fen's game lines have none yet (text only).
-    expect(k.said.filter((l) => !l.thought && l.text !== STREET_NIGHT3.lit.text).every((l) => !!l.quiet === (l.who !== "Dounia"))).toBe(true);
+    // Every line of the game has its draft take.
+    expect(k.said.filter((l) => !l.thought).some((l) => l.quiet)).toBe(false);
   });
 
   it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
     const k = lamp(), { r, send } = k, G = STREET_NIGHT3.game;
     light(k);
+    firstKick(k);
     askToPlay(k);
     const seen = new Set<number>();
     for (let i = 0; i < 1500 && r.street.monkey; i++) {

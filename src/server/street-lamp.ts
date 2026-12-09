@@ -9,6 +9,7 @@ import { CITY_PLACE, cityTile, type CityView, type XY } from "../engine/city.js"
 import { RUN9, type LanternView } from "../engine/city9.js";
 import type { ServerMsg, StoryLine, StoryView } from "../engine/protocol.js";
 import { TICK_MS } from "../engine/game.js";
+import { kickSide } from "../engine/monkey.js";
 import { MONKEY, monkeyStart, monkeyStep, type MonkeyState } from "../engine/monkey.js";
 import { STREET, STREET_LAMP, STREET_NIGHT3, STREET_THOUGHT } from "../engine/street.js";
 import { voiced } from "../engine/voiced.js";
@@ -70,6 +71,8 @@ export class StreetLampRoom extends Run9Room {
   private fetching = false;
   /** The moment the lamp is lit: the two look up at it until this tick (Fen a little less long), and only then go to their places. */
   private cheerUntil = -1;
+  /** Their first kick made (Ladi, 9 Dec: a tap on Fen while his thanks showed spoke over it: "that conversation should be locked until they start kicking the soccer ball"). */
+  private kicked = false;
   private roll: () => number;
 
   constructor(clock: Clock = realClock, seed: () => number = () => Math.floor(Math.random() * 2 ** 31)) {
@@ -204,11 +207,14 @@ export class StreetLampRoom extends Run9Room {
     if (me.action.kind !== "walk" && this.target != null && cheb(this.player(this.target).pos, me.pos) <= STREET.reach) {
       const id = this.target, name = this.people[id - FIRST_ID]!.name, N = STREET_NIGHT3;
       this.target = null;
+      // The lamp has only just caught: the two say nothing more until their first kick.
+      const locked = this.lampLit() && !this.kicked && (name === "Fen" || name === "Dounia");
       const say = (ls: { who: string; text: string }[]) => {
         for (const l of ls) lines.push({ who: l.who, text: l.text, player: l.who === "Rook" ? ROOK_ID : id, ...(voiced(l.who, l.text) ? {} : { quiet: true as const }) });
       };
       if (!this.met.includes(id)) this.met.push(id);
-      if (name === "Fen" && !this.lampLit()) say([N.fenAsk]);
+      if (locked) void 0;
+      else if (name === "Fen" && !this.lampLit()) say([N.fenAsk]);
       else if (name === "Fen" && !this.fenTalked && !this.monkey) (this.fenTalked = true), say(N.fenLit);
       else if (name === "Fen" && !this.monkey) say([N.fenLater[Math.min(this.fenLater++, N.fenLater.length - 1)]!]);
       else if (name === "Fen's mother") say(N.mother[Math.min(this.motherSaid++, N.mother.length - 1)]!);
@@ -266,6 +272,7 @@ export class StreetLampRoom extends Run9Room {
     if (g.tick < this.nextKick || this.player(fen).action.kind === "walk" || this.player(dounia).action.kind === "walk") return;
     const from = this.ball?.to === dounia ? dounia : fen, to = from === fen ? dounia : fen;
     this.ball = { from, to, t0: g.tick, t1: g.tick + P.fly };
+    this.kicked = true;
     this.nextKick = g.tick + P.fly + P.rest;
     // The one who has just kicked sometimes shifts a square along their side.
     if (this.roll() < P.step) {
@@ -447,11 +454,17 @@ export class StreetLampRoom extends Run9Room {
     const m = this.monkey;
     if (!m) return undefined;
     const cols = MONKEY.rounds[m.round]!.cols, A = this.gameAt(cols);
-    return { round: m.round + 1, rounds: MONKEY.rounds.length, caught: m.caught, of: MONKEY.catches, x0: A.x0, y: A.rook, cols, kicker: m.kicker === "fen" ? this.id("Fen") : this.id("Dounia"), kick: m.kick, south: m.kicker === "fen", ...(m.phase === "settle" ? { soon: m.left } : {}), ...(m.phase === "fly" || m.phase === "pause" ? { cross: m.cross } : {}) };
+    return { round: m.round + 1, rounds: MONKEY.rounds.length, caught: m.caught, of: MONKEY.catches, x0: A.x0, y: A.rook, cols, kicker: m.kicker === "fen" ? this.id("Fen") : this.id("Dounia"), ...this.kickKind(m), south: m.kicker === "fen", ...(m.phase === "settle" ? { soon: m.left } : {}), ...(m.phase === "fly" || m.phase === "pause" ? { cross: m.cross } : {}) };
+  }
+
+  /** The kick as the arrow shows it, from the start of the turn (by where the two are going): a curve and its side, or straight when they will be in one column. */
+  private kickKind(m: MonkeyState): { kick: "straight" | "late" | "early"; side?: "left" | "right" } {
+    const [from, to] = m.kicker === "fen" ? [m.fenTo, m.nieceTo] : [m.nieceTo, m.fenTo], side = kickSide(m.kicker, from, to);
+    return side && m.kick !== "straight" ? { kick: m.kick, side } : { kick: "straight" };
   }
 
   /** For tests. */
   get street() {
-    return { out: this.out, met: this.met, lit: this.lampLit(), ids: { rook: ROOK_ID, first: FIRST_ID }, monkey: this.monkey, coin: this.coin, ball: this.ball };
+    return { out: this.out, met: this.met, lit: this.lampLit(), ids: { rook: ROOK_ID, first: FIRST_ID }, monkey: this.monkey, coin: this.coin, ball: this.ball, kicked: this.kicked };
   }
 }

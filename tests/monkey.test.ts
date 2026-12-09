@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MONKEY, crossing, monkeyStart, monkeyStep } from "../src/engine/monkey.js";
+import { MONKEY, crossing, kickSide, monkeyStart, monkeyStep } from "../src/engine/monkey.js";
 
 const rng = (seed: number) => {
   let s = seed * 7919 + 13;
@@ -7,22 +7,37 @@ const rng = (seed: number) => {
 };
 
 describe("monkey in the middle: where the ball crosses his row", () => {
-  // Ladi's examples (the rules page's table), columns counted from 1 there and from 0 here. "Screen right" is Fen's left and the niece's right.
-  it("Ladi's examples", () => {
+  // Columns counted from 0. A straight kick crosses midway (Ladi's first examples); a curve a third or two thirds of the way across (Ladi's four curves, 9 Dec).
+  it("a straight kick crosses midway; an odd distance apart, either middle square", () => {
     expect(crossing("niece", 0, 4, "straight", 5)).toEqual([2]);
-    expect(crossing("niece", 0, 4, "right", 5)).toEqual([3]);
-    expect(crossing("niece", 0, 4, "left", 5)).toEqual([1]);
     expect(crossing("niece", 0, 3, "straight", 5)).toEqual([1, 2]);
-    expect(crossing("niece", 0, 3, "right", 5)).toEqual([2]);
-    expect(crossing("niece", 0, 3, "left", 5)).toEqual([1]);
-    // Off the edge: it comes off the wall and crosses at the edge square.
-    expect(crossing("niece", 4, 4, "right", 5)).toEqual([4]);
-    expect(crossing("niece", 4, 4, "left", 5)).toEqual([3]);
+    expect(crossing("fen", 4, 4, "straight", 5)).toEqual([4]);
   });
-  it("a curve turns by the way the kicker faces: Fen's right is the screen's left", () => {
-    expect(crossing("fen", 0, 4, "right", 5)).toEqual([1]);
-    expect(crossing("fen", 0, 4, "left", 5)).toEqual([3]);
-    expect(crossing("fen", 0, 0, "right", 5)).toEqual([0]);
+  it("a late curve crosses near the kicker's column, an early one near the other's, to whichever side the other one stands", () => {
+    expect(crossing("niece", 0, 3, "late", 5)).toEqual([1]);
+    expect(crossing("niece", 0, 3, "early", 5)).toEqual([2]);
+    expect(crossing("niece", 3, 0, "late", 5)).toEqual([2]);
+    expect(crossing("niece", 3, 0, "early", 5)).toEqual([1]);
+    expect(crossing("fen", 0, 6, "late", 7)).toEqual([2]);
+    expect(crossing("fen", 0, 6, "early", 7)).toEqual([4]);
+    expect(crossing("fen", 2, 3, "late", 5)).toEqual([2]);
+    expect(crossing("fen", 2, 3, "early", 5)).toEqual([3]);
+    // In one column there is nowhere to bend to.
+    expect(crossing("fen", 2, 2, "late", 5)).toEqual([2]);
+    // Always between the two, so never off the lane.
+    for (let a = 0; a < 7; a++) for (let b = 0; b < 7; b++) for (const k of ["late", "early"] as const) {
+      const [c] = crossing("fen", a, b, k, 7);
+      expect(c).toBeGreaterThanOrEqual(Math.min(a, b));
+      expect(c).toBeLessThanOrEqual(Math.max(a, b));
+    }
+  });
+  it("the four curves: each kind to the kicker's own left or right, by the way the kicker faces", () => {
+    // The niece faces up the screen: the screen's right is her right. Fen faces down it: the screen's right is his left.
+    expect(kickSide("niece", 0, 4)).toBe("right");
+    expect(kickSide("niece", 4, 0)).toBe("left");
+    expect(kickSide("fen", 0, 4)).toBe("left");
+    expect(kickSide("fen", 4, 0)).toBe("right");
+    expect(kickSide("fen", 2, 2)).toBeNull();
   });
 });
 
