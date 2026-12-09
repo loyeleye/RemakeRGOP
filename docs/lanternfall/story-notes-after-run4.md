@@ -3299,3 +3299,15 @@ corrected my message to Ladi and the pages. Lesson, now twice in one evening (th
 pages do not track takes. Before telling Ladi a line has no take or no voice, ask the voice thread or read its
 manifest.
 
+**8 Dec, 10:13 PM: one city or two; Ladi leans to two, not ruled [L lean, story thread].** Ladi: "That's a good
+question... I kind of prefer 2 cities only because it makes the world seem bigger." and "But we can discuss
+pros and cons". A lean, not a ruling. I put a card with three options and gave pros and cons:
+1. The second city is talked about now and visited later (my pick): Rook's city stays the order's city with the
+   lift; the boy, the crew and the Fixer name other cities; a later arc can go there. Nothing built changes.
+2. Part 3 moves to a second city: seen bigness and a real arrival, against Rook's reason for staying in Part 2
+   (the gate and lift are right there), the crew's promise of "the big town" with the lift, Solenne's three
+   nights at the order's wall, run 7's gate, the column in the pictures, "They are saying at the wall", and a
+   journey to open Part 3.
+3. The wreck city and the order's city as two places under one wall: a few lines; the map is no bigger.
+The card is open. Until Ladi picks, nobody says where the order sits.
+
