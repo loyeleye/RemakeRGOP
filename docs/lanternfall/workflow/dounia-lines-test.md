@@ -189,3 +189,8 @@ Round 3 starts.
   anywhere you like." / DOUNIA "He stays in the middle, Fen."
 The other game lines are as offered at 3:36 AM (the "luck" exchange, "Good catch, Mister!", "I'll get it!",
 no line at the win).
+
+Ladi, 9 Dec 3:37 AM, of "If he misses one we're done with him.": "a little too Solenne-ish." (a cold
+conclusion is Solenne's row in the bible's table; the accepted line 3, "Miss one and we're done with you.",
+has the same ring and is already built). Offered in its place [Draft]: "He catches it, Fen. If he misses one,
+he has to ask again." Other wording: "He catches it, Fen. One miss and it's our ball."

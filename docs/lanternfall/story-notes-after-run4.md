@@ -3642,3 +3642,8 @@ misses one we're done with him."; round 2 Dounia "Now I bend it." / Fen "She's b
 to bend too." / Dounia "He doesn't bend, Fen. He watches my foot, not the ball." / Rook "Which foot?" /
 Dounia, not looking at him, "Ready, Fen?"; round 3 her accepted line alone. This rewords her accepted lines 3
 and 5 (flagged to Ladi) and gives Rook a new voiced line. Record: `workflow/dounia-lines-test.md`.
+
+**9 Dec, 3:37 AM: "we're done with him" is too like Solenne [L, story thread].** Ladi, of "If he misses one
+we're done with him.": "a little too Solenne-ish." Offered: "He catches it, Fen. If he misses one, he has to
+ask again." (it is also the game's real rule). Told Ladi that the built line 3, "Miss one and we're done with
+you.", has the same ring. Rule for her from this: proud, never cold; a verdict on a person is Solenne's.
