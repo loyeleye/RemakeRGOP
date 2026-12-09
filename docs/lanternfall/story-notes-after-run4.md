@@ -3256,3 +3256,9 @@ V94 had no takes "as far as I know". Ladi: "I thought the voices were already ma
 lines". The coordinator confirmed all nine were voiced on 8 Dec and are in preview v403, and the voice thread
 shows Ladi picking take 1 of the calmer "Lad! Are you seeing this? You stay there!" (V88) at 12:24 PM. The set
 is corrected. Lesson: read the voice thread before telling Ladi what has no take.
+
+**8 Dec, 5:34 PM: the goal line is accepted, shortened [L, project chat].** Ladi: "That goal line works for me,
+you can remove the "when you're ready" part". The goal text after "Not yet." is now "Give the Outrider your
+answer." I read "that goal line" as the first wording, since the part Ladi names sits at its end; my offered
+"Talk to the Outrider when you are ready to shake on it." is dropped. Told Ladi which reading I took. Sent to
+the build thread.
