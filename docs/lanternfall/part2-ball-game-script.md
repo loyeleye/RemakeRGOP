@@ -196,3 +196,9 @@ RULED by Ladi, 9 Dec 11:54 AM: "I think we can keep it at no misses for now." On
 Ladi asked out of curiosity what the two-miss lines would be; offered for the record only [D, not for the build]:
 rule "He catches it, Fen. He gets one miss. Two and he has to leave."; first miss DOUNIA "That's one, Fen." /
 FEN "That's all right, Mister, you've got another one."; second miss DOUNIA "That's two. He has to leave, Fen."
+
+9 Dec, 11:56 AM (build thread's word): Ladi there, "Let's remove the two misses allowed"; one miss ends the game.
+The accepted recap is built, seven lines in order, always whole; three reuse existing takes ("You go in the
+middle...", "He doesn't bend, Fen...", "Which foot?"), four have no take yet. Rules changed today by the build
+with Ladi: three catches win each stretch; in the last stretch the two always run until the last 2 ticks, and
+about one kick in five is straight there.
