@@ -1,0 +1,72 @@
+# Dounia: personality and first lines, test record (9 Dec)
+
+Ladi, story thread, 9 Dec 2:31 AM: "Dounia needs some lines." and "And a personality I guess." So she is no
+longer wordless [L]. Everything below is my draft unless marked.
+
+## What was gathered first
+- Bible, Zohra: "Niece of about 15, hooded bright, named Dounia" (name [L]; age and bright [D]). Forbid [D]:
+  "The niece is never caged or hurt in Arc 1". She carries a pane of glass and a cloth (Cast, approved).
+- `story/lantern-giver.md` (25 Nov, unjudged): she works the stall; she is why Zohra makes shutters "and nobody
+  ever says so"; she calls Zohra "Auntie" (or "Khalti", unchecked); she unhoods at the rally (later arc).
+- Ladi, 9 Dec 12:40 AM: "Maybe she offered to play with him to Fen's mom." 2:31 AM: "Dounia is older".
+- The ball game (gameplay thread's page, Ladi's design): Rook asks Dounia to play; he stands in the middle;
+  one catch from each kid per round; three rounds; one miss ends it and he has to ask again.
+
+## Three takes on her, same ten moments
+- X: she talks to Fen about Rook, bosses Fen, plays to win; speaks to Rook himself only after he has won.
+- Y: the careful one who keeps the rules exactly and fairly.
+- Z: nearly silent, one or two words, warms at the end.
+Blind files: `dounia-blind-a.md`, `-b.md`, `-c.md` (key in `dounia-blind-key.md`).
+
+## Three cold readers (which Dounia would you most want to hear)
+| Reader | 1st | 2nd | 3rd |
+|---|---|---|---|
+| a | Y | Z | X |
+| b | X | Z | Y |
+| c | X | Z | Y |
+X is first for two of three. Reader a put it last ("relies on 'Fen' as a verbal crutch and leans on the aunt's
+register"). All three put Z second. Y was called "a rules narrator" and "a game tutorial" by b and c.
+Notes used: X3 (the rule) was the weakest for both readers who chose X ("flat rules-exposition", and "out"
+does not match a game he can ask for again); X4 "You told him, Fen..." was unclear; X8 nearly repeated X2;
+X10 "Auntie will shut it, but leave it." was called "lovely" by one and "a bit neat" by another.
+
+## Bible check (one checker, the bible and the lines only)
+Hard breaks: none found. Near: X10 gives Zohra a habit the bible does not rule (shutting a street lamp) and
+has a hidden bright ask aloud for a light to stay lit; Y10 puts a bell on everyone; three comebacks in X (the
+scene rule allows two); X3 and Y3 count, which is Lumi's. On Fen's game lines: "I don't have another good one"
+and "if you get it you get it" end on a neat button, and his lines should keep going.
+What I did: X3 rewritten without the count; X4 rewritten (also removes one comeback); X8 changed; Fen's two
+lines made to run on. X10 kept and flagged to Ladi as a taste call: the girl under the hood wanting the lamp
+left lit is the feeling the scene is for (my reading).
+
+## Voice sheet [Draft]
+Dounia, about 15. Older than Fen and in charge of him. She does not talk to strangers: she talks to Fen about
+them ("Fen. He wants to play."), and Rook is "he". With a ball she is bossy and plays to win. She speaks to
+Rook himself only after he has won. Lines are short and end on an order to Fen or on the game moving. She
+calls Zohra "Auntie". Never says: thank you or please; a name or a title for Rook; anything about her hood,
+her light or why she is kept in; a joke at Fen that hurts.
+
+## The lines after one round of fixes [all Draft; the fixes have not been back to readers]
+1. Tapped while the lamp is dark: "Fen does the talking."
+2. Lamp lit, Rook asks to play: "Fen. He wants to play."
+3. The rule: "Miss one and we're done with you."
+4. Round 1, Rook catches her kick: "That was luck. Fen, tell him that was luck."
+5. Round 2 starts: "Now I bend it. Watch my foot, not the ball."
+6. Round 3 starts: "Go back, Fen, further than that. We're using the whole street."
+7. Rook misses: "That's past you. The one in the middle fetches it."
+8. Rook asks to play again: "Fen, he hasn't had enough."
+9. Rook wins all three rounds: "Fine, he can catch. Stop grinning at him, Fen."
+10. Tapped after the win, to Rook (repeats): "Leave it lit when you go. Auntie will shut it, but leave it."
+
+Fen's game lines [Draft, written so the scene could be read; not asked for by Ladi]:
+- Start: "You have to stand in the middle, Mister, and we kick it past you, and if you get it then you got it and we go again."
+- Rook catches his kick: "That was my good one, Mister, I only have the one good one and you caught it, so now I have to do a bad one."
+- Rook misses: "It's all right, Mister, it goes past me all the time and I'm not even in the middle."
+- Rook wins: "He got all of them, Dounia, even the bent one, and I was trying, I was really trying."
+
+## Count
+Dounia 10 lines, Fen 4. Dounia: six lines are said to Fen (her habit, on purpose); two comebacks (4 and 9);
+one turn at the end of a line (10, "but leave it"). No saying, no count, no three-beat line. Weakest in my
+view: 3 (it only carries the rule) and 7 (it could be Zohra's). Open: who kicks first; whether "Auntie" or
+another word; a voice for her (cast and voice threads, Ladi's go).
+Recorded 2:36 AM.

@@ -3568,3 +3568,12 @@ Fixer's street [L] (built at [18,-3], light at [9,-1]); the goal text is "Light 
 [L], Dounia first, and my "Light the lamp for Fen." is out. The goal text is now the first place the player
 reads her name, since she is wordless and no accepted line names her. Not answered: whether Dounia stays
 wordless (still my draft). Passed to the build with Ladi's message attached.
+
+**9 Dec, 2:31 AM: Dounia speaks and needs a personality [L, story thread].** Ladi: "Dounia needs some lines."
+and "And a personality I guess." So "wordless" is out. Wrote three takes on her over the same ten moments (the
+lamp and the ball game), had the bible checked (no hard break) and three cold readers rank them: the take
+where she talks to Fen about Rook and only speaks to Rook after he wins was first for two of three; the
+near-silent take was second for all three; the careful rule-keeper was called a tutorial. One round of fixes
+made from the notes; the fixed lines have not been back to readers. Voice sheet [D] in the bible under Zohra;
+record in `workflow/dounia-lines-test.md`. Sent to Ladi at 2:36 AM as drafts with one taste call (her last line,
+"Leave it lit when you go. Auntie will shut it, but leave it."). Nothing sent to the build or voice threads.
