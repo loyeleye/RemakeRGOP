@@ -194,10 +194,11 @@ export const STREET_NIGHT3 = {
   rook: { foot: D("Rook", "Which foot?") },
   /**
    * The moment the lamp is lit (Ladi, 9 Dec 4:17 AM PT: "When you light the lamp, they should celebrate or thank you before
-   * going to play soccer."): both look up at it, Fen says this, Dounia says nothing and looks a moment longer, then she kicks
-   * the ball down the lane to him and they play. Once, by itself. The story thread's DRAFT wording: Ladi has not judged it.
+   * going to play soccer."): both turn to it, Fen says this, Dounia says nothing and stays turned a moment longer, then she kicks
+   * the ball down the lane to him and they play. Once, by itself. The story thread's wording, accepted by Ladi at 4:31 AM ("But Fen's line works for this"). On the map
+   * the look is a turn to face the lamp post (Ladi: "I don't think you can do a \"look up\" on the map"); what the figures do around the line is still open.
    */
-  lit: { ...D("Fen", "It's on! Thank you, Mister! You can see all the way to the end!"), draft: true as const },
+  lit: D("Fen", "It's on! Thank you, Mister! You can see all the way to the end!"),
   /** Every tap on Dounia after the first game: the three to pick from (Ladi's wording, 9 Dec 3:43 AM PT). The first starts a game, the second has the rules told again (the first game's exchange, and round 2's if he has reached it), the last is no line. */
   menu: { choices: ["Let's play again.", "How do I play?"], no: "Never mind." },
   /**

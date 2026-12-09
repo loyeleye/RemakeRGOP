@@ -251,7 +251,7 @@ export class StreetLampRoom extends Run9Room {
     if (this.cheerUntil < 0) {
       // It has just caught: Fen's thanks, and the ball is hers to kick down the lane first.
       const L = STREET_NIGHT3.lit;
-      this.says.push({ who: L.who, text: L.text, player: fen, draft: true, ...(voiced(L.who, L.text) ? {} : { quiet: true as const }) });
+      this.says.push({ who: L.who, text: L.text, player: fen, ...(voiced(L.who, L.text) ? {} : { quiet: true as const }) });
       this.cheerUntil = g.tick + Math.ceil(((STREET.read.base + STREET.read.perChar * L.text.length) * 1000) / TICK_MS);
       this.ball = { from: fen, to: dounia, t0: g.tick, t1: g.tick };
     }
