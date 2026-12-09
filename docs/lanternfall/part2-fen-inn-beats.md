@@ -29,9 +29,11 @@ more sense"]. No lobby is built for now [D, mine: the door is enough; a lobby ca
 city to walk into].
 
 ## What stays word for word
-- Ladi's arrival [L, 4 Dec]: "Mom: Fen!", the hug, "You're bleeding...", "That's his blood, mom", "Go inside and
-  shower.", her thanks to all three, the bag of coin, Solenne heading to the hub, Rook's question and the
-  Fixer's answer. "Go inside and shower." now sends him into the inn.
+- The arrival, scene of record of 4 Dec 11:44 PM (`part2-city-hub-beats.md`): "Fen!", the hug, "You're
+  bleeding...", "That's his blood, mom.", Rook's thought, "Go inside and wash." and "I can't thank you all
+  enough for bringing him back.", the bag of coin, Solenne heading for the hub, and the Fixer's three speeches
+  word for word. "Go inside and wash." now sends him into the inn. (CORRECTED 10:45 PM: I first quoted "Go
+  inside and shower." here and to Ladi; that is the 8:54 AM draft, and "wash" was agreed at 9:04 AM.)
 - The street walk's lines at her door [A and L]: the blood and the washing on night 2 with the follow-ups, and
   on night 3 "He asked if you'd come by. I told him to sleep."
 
@@ -42,8 +44,10 @@ placement top down facing north. A really astute user could tilt the camera to s
 really out of their way to do that." and "Also I don't think an inn sign would show well at that size". (My
 first draft had a sign and a lamp over the door and no line. Withdrawn.)
 So it has to be said, and at the arrival, because the street walk is optional and a player who skips it must
-still know Fen does not live here. Offered to Ladi, not written into the scene: one added sentence at the end
-of the Fixer's answer, which is Ladi's own line and stays as it is: "She has been staying down the row ever
+still know Fen does not live here. Offered to Ladi, not written into the scene: one added sentence after
+"So his mother called me - and I called Solenne." and before "...I should say, people around here call me the
+Fixer", all of which is Ladi's own and stays as it is [Ladi, 4 Dec: "Don't rephrase my wording here without
+asking."]: "She has been staying down the row ever
 since, waiting." [D, an offer]. Or Ladi writes it.
 
 **Night 2, after run 7 (the shard bare in his fist; the shutters close down the row).** Sees: the inn's is the
@@ -77,14 +81,38 @@ inn's doorway.
 2. Why they stay two more nights. My draft: Fen will not go until he has seen her, and his mother has her own
    question for Rook. Ladi's words give both reasons.
 3. New lines this needs, when the beats are agreed: Fen 1 or 2, Rook 1 or 2, his mother 2 or 3. His mother
-   needs a full voice sheet first; her one-line sheet [D] is out of date since Ladi's arrival draft.
+   has a sheet in `part2-city-walk.md` [D] (short; says the practical thing where the feeling is; careful
+   with strangers; never asks Rook's business; never a word about Fen's hood). Her question about the crew
+   has to be squared with "never asks Rook's business": it is her son's business she is asking about.
 
-## A hole this touches, noticed while writing (not ruled)
-The bible has Fen as "one of the city children who pick the wreck field past the last lamp", who lost the
-others at dusk and "followed the nearest fire, which was the crew's". But Outrider says the big town is "Three
-nights, friend, and it's a bad road." A child lost at dusk does not end up three nights' road from his city.
-If Fen's home is a second, smaller town near that wreck field, and his mother travelled to the big town because
-the Fixer is the one who finds people, then: the distance makes sense; her waiting at an inn makes sense; the
-world has its second city with a family the player knows in it [Ladi's lean, 10:13 PM: "I kind of prefer 2
-cities"]; Arc 2 Part 1's hunt has somewhere to run to; and the drained "district" is that town. The order's
-wall, gate and lift stay in the big town, so nothing built moves. This is my reading, put to Ladi; not ruled.
+## The "hole" I reported at 10:36 PM: WITHDRAWN (10:45 PM). And the check Ladi asked for.
+I told Ladi that Fen "lost at dusk" near his city could not be at a camp "Three nights" away, and that a second
+town as his home would mend it. That was wrong. Ladi's own ruling explains the distance [L, 28 Nov 9:35 PM]:
+he "had lost his group and followed the crew home", and "Solenne was tracking him and found him with the crew
+she had warned". The crew set out from the big town ("She blinded the other group in town, before they left";
+"The town in the "other group" story is the Part 3 city" [L, 28 Nov]). So he followed them out from his own
+city. The Fixer says as much: "Usually jobs that far out, the children we search for don't make it back..."
+[L]. The blur was in my agreed summary ("followed the nearest fire, which was the crew's").
+
+Ladi, 10:31 PM: "Let's make sure making the town three nights off doesn't break anything" "in the story".
+It does. With Fen's home in a town three nights from the big town:
+1. BREAKS [L, 28 Nov]: he "followed the crew home" from the city where Solenne had warned them. From a town
+   near the yard there is no three-night trail to follow, and Solenne is not tracking him from the Fixer's door.
+2. BREAKS [L line]: "The neighborhood kids went scavenging in the outskirts ... They came back without Fen. So
+   his mother called me - and I called Solenne." The children come back to where his mother is, and she
+   reaches the Fixer at once. From a far town she must first cross three nights of road with "not a lamp on
+   it" (V51).
+3. BREAKS [L line]: "jobs that far out". Far out from the Fixer is next door to a town by the yard.
+4. BENDS: the crew keep "our lad" a week and mean to take him to the big town (V70 "you and the lad with us").
+   Natural if the nearest people are three days off; odd beside a town.
+5. BENDS: Solenne walks him three days to the city past or away from his own home.
+6. BENDS: the yard as the middle of nowhere (V2 "I wouldn't have made it till morning.") and the need for the
+   crew's escort.
+7. BREAKS as built: the road from the yard to the city has no town on it (wreck field, meres, waystation,
+   post, rise, an empty hamlet, the fork, the culvert, the wall).
+8. Out of date either way: bible "a street kid from the wreck city"; spine "Fen's family is in the city, so
+   the passenger is going home".
+What breaks nothing: Ladi's first form of the idea, 10:21 PM. Home is another district of the same city, far
+enough across it that the curfew bell keeps her on the Fixer's street overnight. "The neighborhood kids" are
+his district's children; "called me" stands; the arrival and the walk stand; the drain falls on his district
+and not on the hub; Rook reaches it with the order's crew across the city, with the lift in sight.
