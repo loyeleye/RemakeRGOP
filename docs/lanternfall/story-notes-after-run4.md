@@ -3658,6 +3658,8 @@ thread].** Ladi, 3:40 AM: "Miss one and we're done with you. <-- Do we still nee
 to have to leave too": answered no, the correction to Fen does its job. Ladi, 3:41 AM: "them explaining the
 rules every time would get old ... after the first time hearing them should be optional." I offered a tap on
 Fen for the rules; Ladi, 3:43 AM: "He can't tap them in the middle of the game, so we'd have to have Dounia
-have two (three) options for dialogue: "Let's play again!", "How do I play?"  and "Never mind."" Adopted. The
+have two (three) options for dialogue: "Let's play again.", "How do I play?"  and "Never mind."" Adopted. The
 whole script as it stands, with what each option does and no new line needed, is in
 `part2-ball-game-script.md` (3:43 AM). Not yet sent to the build; waiting for Ladi's word on the whole.
+Ladi then edited the first option to "Let's play again." (full stop) and added, 3:43 AM: "How do I play would
+prompt Fen to start explaining and Dounia correcting Fen." Both are in the script page.
