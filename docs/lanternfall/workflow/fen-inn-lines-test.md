@@ -1,6 +1,6 @@
 # Test record: the new lines at the lodging door (Fen, night 2; his mother, night 3)
 
-Story thread, 9 Dec 2026, 12:25 to 12:45 AM PT. Under Ladi's standing go-ahead for the line steps. Nothing here
+Story thread, 9 Dec 2026, 12:22 to 12:28 AM PT. Under Ladi's standing go-ahead for the line steps. Nothing here
 approves a build or a voice take. All new lines are [Draft], mine, unjudged by Ladi.
 
 ## What was tested
