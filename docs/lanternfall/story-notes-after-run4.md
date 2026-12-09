@@ -3691,3 +3691,10 @@ three versions and ranked them blind; the one where Fen thanks him and Dounia sa
 three readers. Offered at 4:18 AM [D]: Fen "It's on! Thank you, Mister! You can see all the way to the end!";
 Dounia looks up at the lamp a moment longer than he does, then kicks the ball down the lit lane to him. In
 `part2-ball-game-script.md`. Sent to the build as a draft to show Ladi, marked as not judged.
+
+**9 Dec, 4:18 AM: Fen has nothing on later taps [L question, build thread, passed on].** Ladi: "After you tell
+Fen about Miss Solene, he doesn't have any other dialogue? (Story thread)". True as built. Offered at 4:20 AM: a
+repeating line, "Ask Dounia, Mister. She says who plays." (first for all three cold readers), and an optional
+one-time line before it, "If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She
+might not know which one.", with three cautions of my own. In `part2-ball-game-script.md`. Not sent to the
+build; it asked for Ladi's word first.

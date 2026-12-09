@@ -68,3 +68,21 @@ the player picks one of Ladi's three:
   play?" Fen can jump in and start explaining."].
 - "Never mind." [L] -> no line. She looks back to Fen.
 No new line is needed for the menu.
+
+## Fen on later taps, after his talk about Miss Solenne [L question, 9 Dec 4:18 AM, build thread; D lines, 4:20 AM; not yet judged]
+Ladi: "After you tell Fen about Miss Solene, he doesn't have any other dialogue? (Story thread)". As built he
+has none: my scene note said "No further line", and the build confirms every later tap is silent.
+Offered:
+- Repeats on every later tap: FEN "Ask Dounia, Mister. She says who plays." [D]
+  (She sent Rook to Fen with "Fen does the talking."; Fen sends him back. It also tells the player where the
+  game starts.)
+- Optional, once, on the first tap after the Solenne exchange, before the repeating line: FEN "If she comes
+  after we've gone, Mister, will you say it for me? Say it's from Fen. She might not know which one." Rook
+  does not answer aloud. [D]
+Test (`workflow/fen-after-solenne-blind.md`, three readers, one told to be hard to please): "Ask Dounia,
+Mister. She says who plays." first for all three over two others ("I can't talk, Mister, I'm playing." read as
+a joke made on purpose; the long one grated on repeat). All three would keep the optional line.
+My own cautions on the optional line, which the readers could not know: (1) Solenne was sent to find Fen, so
+she does know which one he is; the line only works as Fen being sincere and wrong. (2) It hands Rook a
+thank-you to carry, which Part 3 would then have to pay off or drop on purpose. (3) Its last sentence is a
+neat closer, and longing written into a child is my known fault.
