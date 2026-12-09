@@ -515,7 +515,7 @@ never uses fire or any element but earth [L].
 
 ## Zohra
 **1. Identity.** Shutter-maker on the lamp line, about 42; gives Rook the shuttered lantern [A]. Niece of about 15,
-hooded bright (name ready: Dounia) [D, the niece is not ruled].
+hooded bright, named Dounia, said DOO-nya [L, 9 Dec 1:19 AM, picked on a card: "Name Zohra's niece for the ball game at the lamp"]. The rest of the niece (her age, that she is a hooded bright, that she is wordless) is still [D, not ruled].
 **2. Visual anchors** [Cast]. North African woman from a Moroccan family, sturdy, heavy straight brows, dark wavy
 hair with one grey streak tied back with undyed cloth; a faded charcoal quilted work jacket with cut-off sleeves.
 **3. Voice.** Blunt, short, practical; kindness said as a complaint. Real lines [L "I like this also"]: "You're

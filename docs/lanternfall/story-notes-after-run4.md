@@ -3530,3 +3530,11 @@ with "on the road" removed: Fen "Is Miss Solenne coming tonight, Mister? I was g
 she looked at me, so I didn't, and we're going home tomorrow." The other form Ladi named: "...say thank you
 before and then she looked at me...". This wording has not been through blind readers. Nothing has gone to the
 build; the question whether the rest of the lamp scene goes as it stands is still with Ladi.
+
+**9 Dec, 1:19 AM: Zohra's niece is named Dounia [L, story thread, picked on a card].** Ladi, in the gameplay
+thread at 1:08 AM, of the ball game: "Zohra's niece (who needs a name, probably)", and at 1:15 AM "cc: story
+thread". I put three Moroccan names on a card (Dounia, Kenza, Imane) with Dounia as my pick; Ladi chose Dounia.
+Checked first: no clash with the cast's names and not used in Ladi's other repos. Only the name is ruled. Her
+age, her being a hooded bright and her being wordless are still my drafts. The game's rules are the gameplay
+thread's, at /mnt/project-files/gameplay/minigame/monkey-in-the-middle.md; short lines for the game (start,
+catch, miss, win) are wanted later, when Ladi is ready.
