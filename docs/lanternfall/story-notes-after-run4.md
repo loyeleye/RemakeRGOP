@@ -3608,3 +3608,8 @@ ten (my wording, line 10 on Ladi's idea) are listed at the end of `workflow/doun
 Fen's four game lines, "the whole street" in line 6 now that the game is in a lane, and her voice. Sent to the
 build thread and to the gameplay and voice thread with Ladi's messages attached; line 10 means a replay is
 offered after a win, which the gameplay page had left open. No take is made without Ladi's go.
+
+**9 Dec, 3:28 AM: Estella for Dounia's acting notes [L, story thread].** Ladi: "You can use Estella for acting
+notes, maybe?" Wrote notes for her ten lines in the voice thread's table (what she has just heard or seen,
+what she wants, the note with the feeling first): `dounia-acting-notes-9dec.md` [D]. Sent to the voice thread
+at 3:29 AM. No take without Ladi's go; she still has no voice chosen.
