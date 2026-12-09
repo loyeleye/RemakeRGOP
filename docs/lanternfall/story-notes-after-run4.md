@@ -3663,3 +3663,5 @@ whole script as it stands, with what each option does and no new line needed, is
 `part2-ball-game-script.md` (3:43 AM). Not yet sent to the build; waiting for Ladi's word on the whole.
 Ladi then edited the first option to "Let's play again." (full stop) and added, 3:43 AM: "How do I play would
 prompt Fen to start explaining and Dounia correcting Fen." Both are in the script page.
+Ladi, 3:45 AM: "She doesn't have to say anything to start "How do I play?" Fen can jump in and start
+explaining." So my reuse of "Fen does the talking." there is out; Fen answers the option himself.
