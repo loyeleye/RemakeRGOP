@@ -380,7 +380,7 @@ hanging made a cold reader take her for a plant.
   He can move heavy lights [L, 5 Dec 6:43 PM: "Yes Fen can carry a heavy light. Fen has enough light in him to
   do simple pulls of Heavy Light"]. That is by his own light, with his hood up and no flare; how it looks is
   not ruled. It overrides the [D] staff line above wherever the two differ.
-- Later: Arc 2 his district is drained; he stands up under his real name, "I know. I saw you." Arc 4 holds off
+- Later: Arc 2 his district is drained [OPEN, Ladi 8 Dec 10:17 PM: as built his district is the Fixer's hub street, and the drain beat does not account for that; see the story notes]; he stands up under his real name, "I know. I saw you." Arc 4 holds off
   nightshades with Lumi. Credits: grown, no scars.
 
 ## The Fixer (Tobias)
