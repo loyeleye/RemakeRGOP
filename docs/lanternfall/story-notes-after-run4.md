@@ -3334,3 +3334,13 @@ Fixer, Hob, Zohra and Fen are needed later; and it presses on Ladi's standing wo
 (2) it hits another district and Fen's family is there because the Arc 2 Part 1 hunt drove them out (safer,
 weaker). My lean is (1). Not ruled. Nothing in Part 2 changes unless Ladi says so.
 
+**8 Dec, 10:18 PM: I quoted my old arrival line as Ladi's [corrected].** In the answer above I wrote that moving
+Fen's home "breaks your own arrival scene" and quoted "Fixer! He's whole. Look at him, he's whole." Ladi: those
+"are the old lines btw". They are mine, from take 2 of 3 Dec; Ladi's arrival draft of 4 Dec 8:54 AM replaced
+them ("Mom: Fen!", the hug, "You're bleeding...", "That's his blood, mom", her thanks to all three). In Ladi's
+draft Solenne "heads to the hub", so the hub is somewhere she walks to and nothing in Ladi's words puts Fen's
+door on the Fixer's street. What ties them is the street walk (mine, agreed 5 Dec): "One street, between the
+Fixer's door and Fen's mother's door". So moving Fen is a real option and cheaper than I said: his stop on the
+walk moves with him and the arrival is placed in his district. My view stands that the drain beat is settled
+first. Lesson: when I say "your own lines", open the page and read the lines.
+
