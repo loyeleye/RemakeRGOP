@@ -43,3 +43,10 @@ That was wrong, and the gameplay thread caught it. `story/part2-cast-concepts.md
 (29 Nov), says: "Vietnamese woman of about 50 [Ladi's pick, 27 Nov], reading 50 and not older". So her
 background is Ladi's pick. Her words are written plain, with no dialect spelled into them, and no accent
 has been ruled for her voice. Whether her voice carries one is Ladi's call.
+
+## Notes that made the takes in use (the voice thread's word, 8 Dec 5:40 PM)
+Ladi, 5:36 PM: "Acting notes: I think the latest ones we've used for the latest takes work". The voice thread:
+all of the cook's rows match. Only V25 and V88 are Gemini takes; the rest are clone takes, which take no note.
+- V25: the row above, plus "She never raises her voice".
+- V88 "Lad! Are you seeing this? You stay there!": "Pleased, called across the yard to the boy, but she stays her steady, unexcitable self: a small, warm pleasure, not thrilled. 'Are you seeing this?' is her sharing it with him. 'You stay there!' is firm and fond." plus "She does not raise her voice much." [take 1, picked by Ladi 8 Dec 12:24 PM]
+

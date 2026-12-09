@@ -39,3 +39,14 @@ said "Quick" (quick on a short line came out rushed). The "Changed?" column is f
 to the model. The scene paragraph the gameplay thread adds to every camp take now reads: "He is a father among
 strangers, one night after falling out of his life: serious, decided and in a hurry to get home, courteous to
 these people, and his mind is on his daughter the whole time."
+
+## Notes that made the takes in use, where they differ from the rows (the voice thread's word, 8 Dec 5:40 PM)
+Ladi, 5:36 PM: "Acting notes: I think the latest ones we've used for the latest takes work". So these are the
+final notes for these lines. The voice thread says every other Rook row above matches the note that made its
+take.
+- V18: "Plain and honest, a little puzzled by the question, because to him it is the most ordinary thing there is. Matter-of-fact. One sentence, said straight through."
+- V38: "...a plain pride and a small sense of loss, kept small: he is only answering her question." (the voice thread quoted only the end of this note)
+- V41: the set's note, plus "Two sentences said straight through."
+- V75: "Serious and decided. A man taking a job so that he can go home. Plain, at an ordinary speaking pace, with a small beat after 'Then'."
+- Those nine Rook takes (made 8 Dec 12:16 AM) used the old scene paragraph ("a worried father... grateful to these people"), from before it was changed. By Ladi's ruling the takes stand; the changed paragraph is for any later take.
+
