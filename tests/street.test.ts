@@ -300,7 +300,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
   });
 
   it("the third night's lines, word for word: Fen asks for the lamp while it is dark, speaks of her once it burns, and his mother's three exchanges", () => {
-    const k = lamp(), { said } = k, words = () => said.filter((l) => !l.thought).map((l) => `${l.who}: ${l.text}`);
+    const k = lamp(), { said } = k, words = () => said.filter((l) => !l.thought && !l.draft).map((l) => `${l.who}: ${l.text}`);
     expect(STREET.people[3].map((p) => p.name)).toEqual(["Fen's mother", "The porter's son", "Fen", "Dounia"]);
     tapOn(k, "Fen");
     tapOn(k, "Fen");
@@ -336,6 +336,13 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     const fen0 = r.storyView().street!.people[2]!;
     expect(r.storyView().street!.ball).toEqual({ at: { x: fen0.x, y: fen0.y }, toward: 0 });
     light(k);
+    // The moment it catches (Ladi: "they should celebrate or thank you before going to play soccer"): Fen's thanks, a draft line, and the two look up at the lamp before they move; then the ball is hers to kick first.
+    r.onTick();
+    expect(k.said.filter((l) => l.draft).map((l) => `${l.who}: ${l.text}`)).toEqual(["Fen: It's on! Thank you, Mister! You can see all the way to the end!"]);
+    const up = r.storyView().street!, lampAt = cityTile(STREET_LAMP.lamp);
+    for (const i of [2, 3]) expect(up.looks.find((l) => l.id === up.people[i]!.id)).toMatchObject(lampAt);
+    expect(up.people[2]).toMatchObject(fen0);
+    expect(up.ball).toEqual({ at: { x: up.people[3]!.x, y: up.people[3]!.y }, toward: -1 });
     const flights: string[] = [];
     for (let i = 0; i < 80; i++) {
       r.onTick();
@@ -344,6 +351,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     }
     const f = cityTile(P.fen).y, d = cityTile(P.dounia).y;
     expect(d - f).toBe(10);
+    expect(flights[0]).toBe(`${cityTile(P.dounia).y}>${cityTile(P.fen).y}`);
     expect(new Set(flights)).toEqual(new Set([`${f}>${d}`, `${d}>${f}`]));
     const ppl = r.storyView().street!.people;
     expect(ppl[2]!.y).toBe(f);
@@ -394,7 +402,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     for (let i = 0; i < 20; i++) r.onTick();
     expect(r.storyView().street!.ended).toBeUndefined();
     // Free again: a tap on her is the three options now (Ladi's wording). "Never mind." is no line.
-    const all = () => k.said.filter((l) => !l.thought).map((l) => `${l.who}: ${l.text}`), ask = () => r.storyView().street!.ask;
+    const all = () => k.said.filter((l) => !l.thought && !l.draft).map((l) => `${l.who}: ${l.text}`), ask = () => r.storyView().street!.ask;
     tapOn(k, "Dounia");
     expect(r.street.monkey).toBeNull();
     expect(ask()).toEqual({ text: "", choices: ["Let's play again.", "How do I play?"], no: "Never mind." });
@@ -423,7 +431,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
       "Dounia: Fen, he hasn't had enough.",
     ]);
     // Dounia's lines have their draft takes; Fen's game lines have none yet (text only).
-    expect(k.said.filter((l) => !l.thought).every((l) => !!l.quiet === (l.who !== "Dounia"))).toBe(true);
+    expect(k.said.filter((l) => !l.thought && !l.draft).every((l) => !!l.quiet === (l.who !== "Dounia"))).toBe(true);
   });
 
   it("monkey in the middle: standing where each kick crosses wins three rounds, the last the whole 7 wide, and the coin", () => {
@@ -450,7 +458,7 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(r.storyView().street!.ended).toBe("won");
     expect(r.storyView().street!.coin).toBe(true);
     // The script through a first, won game: the rules once at its start, round 2's exchange with Rook's question she does not answer, round 3's line, the win.
-    const all = () => k.said.filter((l) => !l.thought).map((l) => `${l.who}: ${l.text}`), ask = () => r.storyView().street!.ask;
+    const all = () => k.said.filter((l) => !l.thought && !l.draft).map((l) => `${l.who}: ${l.text}`), ask = () => r.storyView().street!.ask;
     const luck = ["Dounia: That was luck. Fen, tell him that was luck.", "Fen: That was luck, Mister! It didn't look like luck, though."], good = "Fen: Good catch, Mister!";
     const round2 = ["Dounia: Now I bend it.", "Fen: She's bending it, Mister, so you have to bend too.", "Dounia: He doesn't bend, Fen. He watches my foot, not the ball.", "Rook: Which foot?", "Dounia: Ready, Fen?"];
     const start = ["Fen: You go in the middle, Mister, and whatever you do, don't let it touch you.", "Dounia: He catches it, Fen. If he misses one he has to leave."];

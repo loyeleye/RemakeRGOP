@@ -190,6 +190,12 @@ export const STREET_NIGHT3 = {
     get: D("Fen", "I'll get it!"),
   },
   rook: { foot: D("Rook", "Which foot?") },
+  /**
+   * The moment the lamp is lit (Ladi, 9 Dec 4:17 AM PT: "When you light the lamp, they should celebrate or thank you before
+   * going to play soccer."): both look up at it, Fen says this, Dounia says nothing and looks a moment longer, then she kicks
+   * the ball down the lane to him and they play. Once, by itself. The story thread's DRAFT wording: Ladi has not judged it.
+   */
+  lit: { ...D("Fen", "It's on! Thank you, Mister! You can see all the way to the end!"), draft: true as const },
   /** Every tap on Dounia after the first game: the three to pick from (Ladi's wording, 9 Dec 3:43 AM PT). The first starts a game, the second has the rules told again (the first game's exchange, and round 2's if he has reached it), the last is no line. */
   menu: { choices: ["Let's play again.", "How do I play?"], no: "Never mind." },
   /** Where the two play once it burns (city tiles): Fen at the lane's north end and Dounia 10 tiles south of him down its middle, and the ball's ticks in the air and between kicks. */

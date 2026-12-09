@@ -67,6 +67,8 @@ export class StreetLampRoom extends Run9Room {
   private good = false;
   private menuAt: number | null = null;
   private fetching = false;
+  /** The moment the lamp is lit: the two look up at it until this tick (Fen a little less long), and only then go to their places. */
+  private cheerUntil = -1;
   private roll: () => number;
 
   constructor(clock: Clock = realClock, seed: () => number = () => Math.floor(Math.random() * 2 ** 31)) {
@@ -244,8 +246,16 @@ export class StreetLampRoom extends Run9Room {
       this.fetching = false;
       if (this.ball) this.ball = { ...this.ball, to: fen };
     }
+    if (this.cheerUntil < 0) {
+      // It has just caught: Fen's thanks, and the ball is hers to kick down the lane first.
+      const L = STREET_NIGHT3.lit;
+      this.says.push({ who: L.who, text: L.text, player: fen, draft: true, ...(voiced(L.who, L.text) ? {} : { quiet: true as const }) });
+      this.cheerUntil = g.tick + Math.ceil(((STREET.read.base + STREET.read.perChar * L.text.length) * 1000) / TICK_MS);
+      this.ball = { from: fen, to: dounia, t0: g.tick, t1: g.tick };
+    }
+    if (g.tick < this.cheerUntil) return;
     if (this.nextKick < 0) {
-      // To their places as it comes alight.
+      // To their places once they have looked.
       g.command(fen, { action: { kind: "walk", to: cityTile(P.fen) } });
       g.command(dounia, { action: { kind: "walk", to: cityTile(P.dounia) } });
       this.nextKick = g.tick + 6;
@@ -361,7 +371,9 @@ export class StreetLampRoom extends Run9Room {
       const onHim = p.looks === "none" ? false : p.looks === "nod" ? d <= STREET.glance : d <= STREET.glance && d > STREET.reach;
       // At play the two face each other along the lane; his mother watches them.
       const other = this.lampLit() && (p.name === "Fen" || p.name === "Dounia") ? this.player(this.id(p.name === "Fen" ? "Dounia" : "Fen")).pos : null;
-      const idle = other ?? (p.watch ? cityTile(p.watch) : pt(at.x, at.y - 3));
+      // The lamp has just caught: the two look up at it, Dounia a moment longer than Fen.
+      const up = other && this.cheerUntil >= 0 && this.game.tick < this.cheerUntil - (p.name === "Fen" ? 2 : 0) ? cityTile(STREET_LAMP.lamp) : null;
+      const idle = up ?? other ?? (p.watch ? cityTile(p.watch) : pt(at.x, at.y - 3));
       out.push(onHim && !other ? { id: FIRST_ID + i, x: me.x, y: me.y } : { id: FIRST_ID + i, x: idle.x, y: idle.y });
     });
     return out;
