@@ -191,3 +191,8 @@ replaces the replay of the first game's lines:
 - FEN: "After that it's the whole street, Mister, so there's loads of room."
 Then the three buttons come back. The first game's own lines are unchanged. No child says "round" [L].
 Open: two misses allowed (Ladi's "maybe"); if so the miss rule sentence and a line for the ending miss change.
+
+RULED by Ladi, 9 Dec 11:54 AM: "I think we can keep it at no misses for now." One miss still ends the game.
+Ladi asked out of curiosity what the two-miss lines would be; offered for the record only [D, not for the build]:
+rule "He catches it, Fen. He gets one miss. Two and he has to leave."; first miss DOUNIA "That's one, Fen." /
+FEN "That's all right, Mister, you've got another one."; second miss DOUNIA "That's two. He has to leave, Fen."
