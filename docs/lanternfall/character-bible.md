@@ -515,13 +515,19 @@ never uses fire or any element but earth [L].
 
 ## Zohra
 **1. Identity.** Shutter-maker on the lamp line, about 42; gives Rook the shuttered lantern [A]. Niece of about 15,
-hooded bright, named Dounia, said DOO-nya [L, 9 Dec 1:19 AM, picked on a card: "Name Zohra's niece for the ball game at the lamp"]. The rest of the niece (her age, that she is a hooded bright, that she is wordless) is still [D, not ruled].
+hooded bright, named Dounia, said DOO-nya [L, 9 Dec 1:19 AM, picked on a card: "Name Zohra's niece for the ball game at the lamp"]. The rest of the niece (her age, that she is a hooded bright) is still [D, not ruled]. She speaks [L, 9 Dec 2:31 AM: "Dounia needs some lines."].
 **2. Visual anchors** [Cast]. North African woman from a Moroccan family, sturdy, heavy straight brows, dark wavy
 hair with one grey streak tied back with undyed cloth; a faded charcoal quilted work jacket with cut-off sleeves.
 **3. Voice.** Blunt, short, practical; kindness said as a complaint. Real lines [L "I like this also"]: "You're
 leaking light all down my street." / "Take this one, it's a second, the hinge sticks." / "Keep it shut on my
 street and we're even."
 **5. Forbids.** The niece is never caged or hurt in Arc 1 [D].
+**Dounia's voice [D, 9 Dec; Ladi 2:31 AM: "Dounia needs some lines." "And a personality I guess." so she is not
+wordless].** Older than Fen ([L] "Dounia is older") and in charge of him. She does not talk to strangers: she
+talks to Fen about them, and Rook is "he". With a ball she is bossy and plays to win. She speaks to Rook
+himself only after he has won. Short lines that end on an order to Fen or on the game moving. Calls Zohra
+"Auntie". Never says: thank you or please; a name or title for Rook; anything about her hood or her light; a
+joke at Fen that hurts. Draft lines and the test: `workflow/dounia-lines-test.md`. Nothing here is ruled yet.
 
 ## Short entries
 | Who | What matters | Voice | Mark |
