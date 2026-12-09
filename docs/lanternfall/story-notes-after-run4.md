@@ -3320,3 +3320,17 @@ that follow: a second city gives "the low grounds unite" something to unite; and
 there, the second city is only talked about for the whole game, which counts against my pick. Nothing written
 names a second city in Arc 2, and Arc 2 "may be rethought" [L]. The card is still open.
 
+**8 Dec, 10:17 PM: the Arc 2 drain and the hub street are the same place [Ladi's catch; OPEN, for the Arc 2
+rethink].** Ladi: "Fen's district as of now is the same place as Fixer's hub. Does the draining account for
+that?" and "If not, we need to move or the hub elsewhere". It does not. The spine's beat (Arc 2 Part 2 beat 4,
+22 Nov, mine, agreed in shape) reads: "The drain: he pulls a district's light for the tribute, knowing. People
+die. Fen's family lives there. His hood drops. "Mister?"" The hub came on 3 Dec, and Fen's mother's door is on
+the Fixer's street (`part2-city-walk.md`: "One street, between the Fixer's door and Fen's mother's door").
+So as written the drain takes the hub street: Zohra, Hob, the porter and his son, Fen's mother.
+My answer: move neither now. Moving Fen's home breaks Ladi's own arrival lines and the street walk; moving the
+hub breaks the city board (run 7 starts at the Fixer's door); the drain beat is the cheaper thing to change.
+Two fixes inside Arc 2: (1) the drain hits the hub street on purpose (felt, but who lives must be settled: the
+Fixer, Hob, Zohra and Fen are needed later; and it presses on Ladi's standing worry about Rook's likeability);
+(2) it hits another district and Fen's family is there because the Arc 2 Part 1 hunt drove them out (safer,
+weaker). My lean is (1). Not ruled. Nothing in Part 2 changes unless Ladi says so.
+
