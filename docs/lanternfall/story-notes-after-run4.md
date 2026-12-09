@@ -3358,3 +3358,18 @@ street the line stays word for word and the walk keeps her door; (2) Solenne is 
 so the visits are to Rook alone; (3) mine, offered: before they go home she tells Rook where home is, so the
 player knows whose district it is before the Arc 2 drain. Asked Ladi whether to write it up that way.
 
+**8 Dec, 10:24 to 10:36 PM: the inn; where Rook sleeps; Fen does not know she is gone; no sign [L, story
+thread].** Ladi, 10:24 PM: "If she's taken a room: We'd have to explain that. And it would basically be an inn
+that she is camping out in. We could make that a place the player can enter and see the lobby of. Maybe that's
+also where Rook stays? Though Fixer letting him stay at his place makes more sense." and "Solenne is away: Fen
+doesn't know that the second night though." Ladi, 10:26 PM: "We can't show an inn sign because the map has
+their door placement top down facing north. A really astute user could tilt the camera to see it but they'd
+have to go really out of their way to do that." and "Also I don't think an inn sign would show well at that
+size". My sign-and-no-line idea is withdrawn. Beats written, no lines: `part2-fen-inn-beats.md`. In it: Rook
+sleeps at the Fixer's; no lobby for now (mine); Fen asks after her on night 2; his mother asks about the crew
+on night 3 and says they go home in the morning; that Fen does not live here has to be SAID at the arrival,
+since the walk is optional (I offered one added sentence after the Fixer's answer; the line is Ladi's).
+Also found while writing, not ruled: Fen was lost "at dusk" near his city yet the crew's camp is "Three nights"
+from the big town. A second, smaller town as Fen's home mends that and gives the second city a family the
+player knows. Told Ladi this moves my view on the city card.
+
