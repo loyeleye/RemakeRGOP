@@ -3684,3 +3684,10 @@ again after its lines; walking away closes the options; the game waits while the
 The bend is shown by the kick arrow on the ground in front of the kicker; her foot itself shows no side. I
 told the build these are right as I meant them and that "He watches my foot" holds as long as the arrow sits
 at her feet.
+
+**9 Dec, 4:17 AM: a beat when the lamp is lit [L ask, build thread, passed on by the coordinator].** Ladi: "For
+story thread: When you light the lamp, they should celebrate or thank you before going to play soccer." Wrote
+three versions and ranked them blind; the one where Fen thanks him and Dounia says nothing was first for all
+three readers. Offered at 4:18 AM [D]: Fen "It's on! Thank you, Mister! You can see all the way to the end!";
+Dounia looks up at the lamp a moment longer than he does, then kicks the ball down the lit lane to him. In
+`part2-ball-game-script.md`. Sent to the build as a draft to show Ladi, marked as not judged.

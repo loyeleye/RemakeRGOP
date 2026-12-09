@@ -19,6 +19,18 @@ History and tests: `workflow/dounia-lines-test.md`. Rules of play: the gameplay 
 ## Before the lamp is lit
 - Tap Dounia: "Fen does the talking." [A]
 
+## The moment the lamp is lit [L ask, 9 Dec 4:17 AM, build thread; D lines, 4:18 AM; not yet judged]
+Ladi: "For story thread: When you light the lamp, they should celebrate or thank you before going to play
+soccer."
+Sees: the lamp catches and light falls down the lane. Both children look up at it.
+- FEN: "It's on! Thank you, Mister! You can see all the way to the end!" [D]
+- Dounia says nothing. She looks up at the lamp a moment longer than Fen does, then kicks the ball down the lit
+  lane to him, and they play. [D]
+Test (`workflow/lamp-lit-blind-a/b/c.md`): three versions; this one (Fen alone, Dounia wordless) was first for
+all three readers. A version where Dounia says "Fen. Say thank you." was second for all three ("a parent's
+line", "thanking by proxy"); one where Fen adds "She says thank you too." was last for all three. After the
+test Fen's line was trimmed (it said "it's on" twice) and given the one thing he can now see.
+
 ## The first game (the rules are heard once, in full)
 Tap Dounia after the lamp is lit.
 - DOUNIA: "Fen. He wants to play." [A]
