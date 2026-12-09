@@ -731,7 +731,7 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Fen|Good catch, Mister!": 0.79,
   "Fen|I'll get it!": 0.41,
   "Fen|If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She might not know which one.": 7.42,
-  "Fen|Ask Dounia, Mister. She says who plays.": 2.37,
+  "Fen|Ask Dounia, Mister. She says who plays.": 2.92,
   "Dounia|Fen. He's still here.": 1.54,
   "Rook|Which foot?": 0.49,
   "Dounia|He catches it, Fen. Three catches, then we make it harder. If he misses one he has to leave.": 4.42,
