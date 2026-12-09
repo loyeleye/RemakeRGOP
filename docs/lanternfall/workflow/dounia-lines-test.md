@@ -128,3 +128,28 @@ without checking the board on the gameplay page. "Street" stays [L].
 Offered [Draft, not yet judged]: "Go wide, Fen, wider than that. We're using the whole street."
 Other wording: "Wall to wall now, Fen. We're using the whole street."
 ACCEPTED by Ladi, 9 Dec 3:33 AM ("Yes that's fine"): line 6 is "Go wide, Fen, wider than that. We're using the whole street."
+
+## Fen's game lines, redone (9 Dec, 3:33 to 3:34 AM)
+Ladi, 3:33 AM, of my four: "Fen's lines are a bit off" and "Too explanatory and on the nose". The bible checker
+had said the same of two of them in round 1 and I only roughened them. Reread his real lines in the bible
+("I'll do it cold, Mister!"; "takes someone's words exactly and acts on them in the wrong context"; "if he's
+funny, he keeps going"). His real lines react; they do not explain the game or his feelings.
+Three versions (`fen-game-blind-a/b/c.md`, key in `fen-game-blind-key.md`): O the old four; N short barks;
+P = N with a longer line after Dounia's "tell him that was luck" and a line at the win.
+| Reader | 1st | 2nd | 3rd |
+|---|---|---|---|
+| a | O | P | N |
+| b | P | N | O |
+| c | P | N | O |
+P first for two of three; the old four last for two ("every line is a speech"). Reader a preferred the old four
+and found the short ones "interchangeable 'Mister!' cheering". All three kept P's line at B and all three
+chose silence at the win over "I'm not grinning." (it reads as a joke made on purpose, which the bible forbids).
+
+Offered to Ladi [all Draft]:
+- After Dounia's "Fen. He wants to play.": "Mister's in the middle!"
+- After Dounia's "That was luck. Fen, tell him that was luck.": "That was luck, Mister! It didn't look like luck, though."
+- Rook catches Fen's kick: "Good catch, Mister!"
+- After Dounia's "The one in the middle fetches it.": "I'll get it!" (he runs for the ball himself)
+- Rook wins: no line. He is grinning; Dounia's "Stop grinning at him, Fen." carries it.
+Weakest in my view: "Good catch, Mister!" (any boy could say it) and "Mister's in the middle!" (it still tells
+the player the set-up).
