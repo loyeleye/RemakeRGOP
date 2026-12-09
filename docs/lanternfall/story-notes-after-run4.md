@@ -3716,3 +3716,10 @@ Ladi, 9 Dec 4:28 AM, of my caution that "She might not know which one." is a nea
 for this line". Caution (3) on Fen's optional later-tap line is withdrawn. Still unruled: whether the optional
 line is kept at all. If it is, Part 3 owes a beat where Rook passes Fen's thanks to Solenne, or drops it on
 purpose.
+
+**9 Dec, 4:28 AM: Fen's later-tap lines accepted [L, story thread].** Ladi: "Sure", in answer to "Shall I send
+both to the build?" Once, on the next tap after the Solenne exchange: "If she comes after we've gone, Mister,
+will you say it for me? Say it's from Fen. She might not know which one." (Rook does not answer aloud.) Then on
+every later tap: "Ask Dounia, Mister. She says who plays." Sent to the build and the voice thread. OWED in
+Part 3: Rook passes Fen's thanks to Solenne, or pointedly does not. Still open with Ladi: the lamp-lit beat
+(built as a draft).
