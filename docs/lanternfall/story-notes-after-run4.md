@@ -3788,3 +3788,10 @@ The accepted recap is built, seven lines in order, always whole; three reuse exi
 middle...", "He doesn't bend, Fen...", "Which foot?"), four have no take yet. Rules changed today by the build
 with Ladi: three catches win each stretch; in the last stretch the two always run until the last 2 ticks, and
 about one kick in five is straight there.
+
+**9 Dec, 1:11 to 1:15 PM: the porter's son on night 3 [L, story thread].** Ladi: "Porter's son doesn't talk on
+Night 3. Is that on purpose?" Yes, my unruled choice: he is one of run 8's thieves, so he does not meet Rook's
+eye. Offered a "..." bubble on tap; Ladi: "Yes a "..." bubble works. I didn't notice him in run 8 though it
+looked like they were all unpolished renders. Was swapping him in a recent change?" Sent the bubble to the
+build and asked it which figures run 8's thieves use; until it answers I do not know whether he appears in
+run 8 at all.
