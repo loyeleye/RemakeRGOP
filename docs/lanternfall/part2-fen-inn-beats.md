@@ -123,6 +123,7 @@ Ladi, 12:40 AM: "They could be playing soccer or something. Maybe she offered to
 - His mother (repeats): "We go home in the morning. It's too far to cross before the bell."
 Three readers: this set won two of three against the older door version below.
 These lines replace his mother's built third-night line "He asked if you'd come by. I told him to sleep." [A], which is no longer true with Fen out on the street (it follows from the accepted lamp lines; passed to the build 9 Dec 1:22 AM). The goal text "Light the lamp for Fen." is not covered by the acceptance and stays [Draft].
+RULED 9 Dec 2:31 AM [L]: "Let the lamp stand on Fixer's street. You can change the Goal text to say "Light the lamp for Dounia and Fen". Dounia is older and her name comes before Fen alphabetically which is why I opted to put her first." So the goal text is "Light the lamp for Dounia and Fen" [L] (my draft "Light the lamp for Fen." is out), and the lamp stands on the Fixer's street [L] (built at [18,-3], its light at [9,-1]). Still my draft: Dounia wordless.
 
 ## OLDER: the door version of the lines [Draft; superseded by the lamp version above]
 ### The lines for these beats [all Draft; tested 9 Dec 12:22 to 12:28 AM; record in `workflow/fen-inn-lines-test.md`]
