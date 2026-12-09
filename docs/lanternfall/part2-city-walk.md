@@ -161,7 +161,7 @@ As built (v307, 5 Dec, 8:30 PM): the build added a doorway at [11, -3]; he stand
 with his son at [12, -2], so "Away in, son." has a door to go in by. The son's tag is "The porter's son" and
 he has a stand-in figure for now. On the third visit the son is out alone at the same spot, wordless: he
 glances at Rook as he comes near and looks away once Rook stands with him, and nothing is said [D, mine, as
-built]. As first written: at his own door on the street, with a step, between the Fixer's door and Fen's mother's door and past the
+built]. A tap on him shows a "..." bubble and no words [L, 9 Dec 1:15 PM: "Yes a "..." bubble works."; Ladi had asked "Porter's son doesn't talk on Night 3. Is that on purpose?"]. As first written: at his own door on the street, with a step, between the Fixer's door and Fen's mother's door and past the
 point where the third visit's thought comes (6 tiles from the Fixer's door). Not at the cart: the cart is in
 the Fixer's yard behind the hub.
 
