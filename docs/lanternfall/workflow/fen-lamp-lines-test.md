@@ -66,7 +66,8 @@ What the player sees: no shutter closes. Up the lane the lamp post is dark. Fen 
 hooded, wait under it with a ball. His mother stands in the lodging doorway, where she can see them.
 1. Fen (tapped): "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."
    The player lights the lamp as built. The two start to play in its light.
-2. Fen (tapped again): "Is Miss Solenne coming tonight, Mister? I never said the thank you, and we go home tomorrow."
+2. Fen (tapped again): "Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow."
+   [CHANGED 9 Dec 12:52 AM, my draft with Ladi's edit. Ladi on the old second half ("I never said the thank you, and we go home tomorrow"): "this doesn't sound like him in my opinion though". I offered "I was going to say thank you on the road and then she looked at me, so I didn't, and we're going home tomorrow." Ladi, 12:51 AM: "from the first one, replace "on the road" with "before""; then 12:52 AM: "or just remove "on the road"". Recorded with "on the road" removed; the other form Ladi named is "...say thank you before and then she looked at me...". Not read by blind readers in this wording.]
    [CHANGED 9 Dec 12:48 AM, after the tests, on Ladi's word: "I just think it comes off wrong for him to call a
    man mister and a woman who is closer to Rook in age than to him "Solenne"". The tested wording had bare
    "Solenne"; the blind reader had preferred that and called "Miss Solenne" off his voice. Ladi's ear wins.
