@@ -762,7 +762,6 @@ export const VOICE_LINES: Record<string, string> = {
   "The cook|He's not said. He came in out of the dark one night and sat down by the pot, so he gets fed. Same as you. Sit.": "voice/p2/day/cook-hes-not-said.mp3",
   "The cook|Sit and eat.": "voice/p2/day/cook-sit-and-eat.mp3",
   "The lamp hand|Is there dark up there? Proper dark, like this?": "voice/p2/day/lamp-hand-is-there-dark.mp3",
-  "The lamp hand|Mind the hooks, I've only now put an edge on them.": "voice/p2/day/lamp-hand-mind-the-hooks.mp3",
   "The gate one|The yard. Old walls. There's posts the whole way, if anybody'd light them.": "voice/p2/day/gate-one-the-yard-old-walls.mp3",
   "The gate one|Fine by day as far as the first post. After that, I'd not.": "voice/p2/day/gate-one-fine-by-day.mp3",
   "The lantern man|What's this off, do you know? A year I've had it and nobody can tell me.": "voice/p2/day/lantern-man-whats-this-off.mp3",
@@ -805,7 +804,6 @@ export const VOICE_LINES: Record<string, string> = {
   "The lamp hand|A lamplighter. Good, then you can do mine tonight. Half of them are out by midnight and I'm sick of getting the blame.": "voice/p2/day/lamp-hand-a-lamplighter-good-then-you.mp3",
   "Rook|Let me take a look...": "voice/p2/day/rook-let-me-take-a-look.mp3",
   "Rook|You're trimming them too long. That one will last till morning now.": "voice/p2/day/rook-youre-trimming-them-too-long.mp3",
-  "The lamp hand|Don't touch those. I've only just done them, and they've got to be right.": "voice/p2/day/lamp-hand-dont-touch-those-ive-only.mp3",
   "Rook|None of the posts down that road are lit.": "voice/p2/day/rook-none-of-the-posts-down.mp3",
   "The gate one|Down to the old yard. I've been down it once by day. I wouldn't go twice, and I wouldn't go at all by night, not if you paid me.": "voice/p2/day/gate-one-down-to-the-old-yard.mp3",
   "The gate one|You'd be all right as far as the first post. Past that, don't expect me to come and fetch you.": "voice/p2/day/gate-one-youd-be-all-right-as.mp3",
@@ -845,6 +843,11 @@ export const VOICE_LINES: Record<string, string> = {
   "The porter|Away in, son.": "voice/p2/street/the-porter-away-in-son.mp3",
   "The porter|Wheel never touched a dark stone. I'll say that for you.": "voice/p2/street/the-porter-wheel-never-touched.mp3",
   "The Fixer|It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid.": "voice/p2/h3/the-fixer-its-my-warehouse.mp3",
+  "The lamp hand|Don't touch the hooks. I've only just put an edge on them, and they've got to be right.": "voice/p2/day/lamp-hand-dont-touch-the-hooks.mp3",
+  "The cook|Think on it, then. He'll keep till you've eaten. There's still some in the pot.": "voice/p2/night2/after-not-yet.mp3#t=0,4.30",
+  "The lamp hand|Not yet? I'd have shaken before he'd finished asking. One fire and we're on the road to the big town, and I've not seen a shop in a month.": "voice/p2/night2/after-not-yet.mp3#t=5.50,13.75",
+  "The gate one|I've barred that gate two nights now with that fire cold. I'd as soon not bar it a third.": "voice/p2/night2/after-not-yet.mp3#t=14.50,19.70",
+  "The lantern man|It's a fire and you light fires. I don't see what there is to think over.": "voice/p2/night2/after-not-yet.mp3#t=20.50,24.15",
 };
 
 /**

@@ -97,7 +97,7 @@ export const DAY = {
           T("rook", "Let me take a look..."),
           { ...T("rook", "You're trimming them too long. That one will last till morning now."), lamp: true },
         ],
-        again: [{ ...T("lamp", "Don't touch those. I've only just done them, and they've got to be right."), poles: true }],
+        again: [{ ...T("lamp", "Don't touch the hooks. I've only just put an edge on them, and they've got to be right."), poles: true }],
         once: [T("rook", "Too heavy for lamp work.", true)],
       },
       gate: {
