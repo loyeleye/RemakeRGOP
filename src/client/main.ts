@@ -2442,6 +2442,17 @@ function act(m: Omit<Extract<ClientMsg, { t: "act" }>, "t">) {
 /** What a tap at this spot does; `tap` is false for a hover, which only asks. */
 function targetAt(sx: number, sy: number, tap = false): { action: Action; wisp: number | null } | null {
   if (!snap || !room) return null;
+  // The ball game: a tap anywhere picks the square of his row it is nearest to left or right, so a finger need not land on the
+  // square itself (Ladi, 9 Dec: "Can we make the clicks mobile friendly"); past either end it is the end square. First of all, so that nothing else near the row (the lamp's light) takes the tap.
+  if (room.story?.street?.game) {
+    const G = room.story.street.game;
+    let best = 0, bd = Infinity;
+    for (let c = 0; c < G.cols; c++) {
+      const d = Math.abs(cam.toScreen(G.x0 + c + 0.5, G.y + 0.5, 0).x - sx);
+      if (d < bd) (bd = d), (best = c);
+    }
+    return { action: { kind: "walk", to: { x: G.x0 + best, y: G.y } }, wisp: null };
+  }
   const t = cam.toTile(sx, sy);
   const p = snap.players.find((q) => q.id === me);
   const radius = cam.compact ? 1.3 : 0.9;

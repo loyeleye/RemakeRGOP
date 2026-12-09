@@ -38,7 +38,7 @@ export const CITY_LOOK = {
   /** The Fixer's door from the street (the way back into the hub): the ring on the ground before it, its slow pulse (a second), and the light the open door throws. */
   streetDoor: { ring: "#ffd98a", r: 0.55, pulse: 2.4, power: 14, reach: 6 },
   /** The third night's ball (a stitched leather ball, drawn in code: nothing to credit) and the marks of its game: his row's squares, the square it crossed on, and the kicker's arrow. `feet`/`side`: where it lies from whoever has it; `hop`: how high a kick lifts. */
-  ball: { r: 0.17, glow: 0.35, color: "#8a6a48", feet: 0.38, side: 0.12, hop: 0.45, square: "#ffe9b0", squareA: 0.16, cross: "#ffd98a", crossA: 0.55, arrow: 1.5, arrowColor: "#fff3cf", arrowAhead: 1.5 },
+  ball: { r: 0.17, glow: 0.35, color: "#8a6a48", feet: 0.38, side: 0.12, hop: 0.45, square: "#ffe9b0", squareA: 0.16, wantA: 0.4, cross: "#ffd98a", crossA: 0.55, arrow: 1.5, arrowColor: "#fff3cf", arrowAhead: 1.5 },
   /** The lift's lit column beyond the gate, and the two far beacons. */
   column: { r: 0.7, h: 70, color: "#dcecff", glow: 9 },
   beacon: { h: 26, size: 22, color: "#fff2d0" },
@@ -526,7 +526,7 @@ export class CityFx {
    * hooked to their own left or right), and the square the ball crossed on, lit. `s`: the street's view, in board tiles.
    */
   private ball: { ball: THREE.Mesh; row: THREE.Mesh[]; arrow: THREE.Mesh; arrows: Record<string, THREE.Texture> } | null = null;
-  stepBall(s: { ball?: { at?: { x: number; y: number }; toward?: number; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x0: number; y: number; cols: number; kicker: number; kick: "straight" | "late" | "early"; side?: "left" | "right"; south: boolean; soon?: number; cross?: number[] }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
+  stepBall(s: { ball?: { at?: { x: number; y: number }; toward?: number; from?: { x: number; y: number }; to?: { x: number; y: number }; via?: { x: number; y: number }; t0?: number; t1?: number; stop?: true }; game?: { x0: number; y: number; cols: number; kicker: number; kick: "straight" | "late" | "early"; side?: "left" | "right"; south: boolean; soon?: number; cross?: number[]; want?: number }; people: { id: number; x: number; y: number }[] } | null, tick: number, time: number, at: (id: number) => { x: number; z: number } | null) {
     if (!s?.ball) {
       if (this.ball) (this.ball.ball.visible = this.ball.arrow.visible = false), this.ball.row.forEach((m) => (m.visible = false));
       return;
@@ -612,7 +612,8 @@ export class CityFx {
       m.position.set(bx(G.x0 + i), 0.04, bz(G.y));
       const hit = G.cross?.includes(i);
       (m.material as THREE.MeshBasicMaterial).color.set(hit ? B.cross : B.square);
-      (m.material as THREE.MeshBasicMaterial).opacity = hit ? B.crossA : B.squareA;
+      // The square he was sent to is lit until he stands on it, so a tap is seen to have landed.
+      (m.material as THREE.MeshBasicMaterial).opacity = hit ? B.crossA : G.want === i ? B.wantA : B.squareA;
     });
     const kicker = G ? s.people.find((q) => q.id === G.kicker) : undefined;
     K.arrow.visible = !!G && !!kicker && !G.cross;

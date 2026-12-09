@@ -459,7 +459,7 @@ export class StreetLampRoom extends Run9Room {
     const m = this.monkey;
     if (!m) return undefined;
     const cols = MONKEY.rounds[m.round]!.cols, A = this.gameAt(cols);
-    return { round: m.round + 1, rounds: MONKEY.rounds.length, caught: m.caught, of: MONKEY.catches, x0: A.x0, y: A.rook, cols, kicker: m.kicker === "fen" ? this.id("Fen") : this.id("Dounia"), ...this.kickKind(m), south: m.kicker === "fen", ...(m.phase === "settle" ? { soon: m.left } : {}), ...(m.phase === "fly" || m.phase === "pause" ? { cross: m.cross } : {}) };
+    return { round: m.round + 1, rounds: MONKEY.rounds.length, caught: m.caught, of: MONKEY.catches, x0: A.x0, y: A.rook, cols, kicker: m.kicker === "fen" ? this.id("Fen") : this.id("Dounia"), ...this.kickKind(m), south: m.kicker === "fen", ...(this.want !== m.rook && (m.phase === "glide" || m.phase === "settle") ? { want: this.want } : {}), ...(m.phase === "settle" ? { soon: m.left } : {}), ...(m.phase === "fly" || m.phase === "pause" ? { cross: m.cross } : {}) };
   }
 
   /** The kick as the arrow shows it, from the start of the turn (by where the two are going): a curve and its side, or straight when they will be in one column. */
