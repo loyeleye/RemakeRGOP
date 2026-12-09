@@ -3698,3 +3698,11 @@ repeating line, "Ask Dounia, Mister. She says who plays." (first for all three c
 one-time line before it, "If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She
 might not know which one.", with three cautions of my own. In `part2-ball-game-script.md`. Not sent to the
 build; it asked for Ladi's word first.
+
+**9 Dec, 4:20 AM: the first tap on Dounia needs a prompt [L note, build thread, passed on by the build].** Ladi:
+"There was no prompt from Dounia asking whether you want to play soccer or anything when you click on her the
+first time? It takes you to the game with no warning or description of what they are doing." The build added
+a choice ("Can I play?" as its placeholder, and "Never mind.") and built the lamp-lit beat as a draft (both
+look up, Dounia two ticks longer, she kicks first). Offered at 4:25 AM: Fen jumps in with "We need one for the
+middle, Mister!", then the buttons "Can I play?" / "Never mind."; the other version is Dounia's "Fen. He's
+still here." Tested with three readers. Waiting on Ladi; not sent to the build.
