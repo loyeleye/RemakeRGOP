@@ -3250,3 +3250,9 @@ parked questions (run 9 water pull, one city or two, hub lines, porter), which I
 mean Give the outrider your answer?" So the goal line "Give the Outrider your answer when you are ready." is
 not marked accepted. I explained it (screen text after "Not yet.", pointing the player back to Outrider and the
 two buttons) and offered "Talk to the Outrider when you are ready to shake on it." Waiting for Ladi's pick.
+
+**8 Dec, 5:34 PM: the nine yard lines are voiced; my list was wrong.** I told Ladi the yard-run lines V86 to
+V94 had no takes "as far as I know". Ladi: "I thought the voices were already made for the nine yard run
+lines". The coordinator confirmed all nine were voiced on 8 Dec and are in preview v403, and the voice thread
+shows Ladi picking take 1 of the calmer "Lad! Are you seeing this? You stay there!" (V88) at 12:24 PM. The set
+is corrected. Lesson: read the voice thread before telling Ladi what has no take.

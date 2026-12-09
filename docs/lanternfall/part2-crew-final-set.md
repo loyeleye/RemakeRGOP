@@ -348,7 +348,7 @@ So every crew line is played straight. Nobody sounds sinister, and nobody winks.
   "you".
 
 - **V86 to V94, the crew's new lines for the run. Written by me; PICKED BY LADI, 8 Dec 12:08 PM** ("Here are
-  the ones that are good"). No takes yet. Record: `workflow/run2-barks-test.md`. The mood [Ladi, 11:38 AM, of
+  the ones that are good"). ALL NINE VOICED on 8 Dec and in preview v403 [the coordinator's word, 8 Dec 5:34 PM; I had wrongly told Ladi at 5:31 PM that they had no takes]. V88 is the calmer Gemini take 1 [Ladi, voice thread, 12:24 PM: "take 1"]. Record: `workflow/run2-barks-test.md`. The mood [Ladi, 11:38 AM, of
   a worried line: "It doesn't match the runs vibe"]: the crew are at their happiest, rowdy, shouting over
   the fire. Every note below is in that mood.
   On the timer, in the second half when the fire is high:
