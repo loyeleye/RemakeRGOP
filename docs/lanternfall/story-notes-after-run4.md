@@ -3517,3 +3517,8 @@ and offered "Is the lady coming tonight, Mister?" as the no-name form. Rule adde
 The cold reader had preferred bare "Solenne"; Ladi's ear wins over a reader. Asked Ladi whether the built
 camp 2 line "That's Solenne. She won't tell you..." stands, since there he reports a name he overheard.
 
+**9 Dec, 12:49 AM: "Miss Solenne" agreed; the camp 2 line stands [L, story thread].** Ladi: "I think that's
+acceptable and saying the Miss here helps redeem it rather than making it worse". So Fen's built "That's
+Solenne. She won't tell you..." stays as it is, and his lamp line keeps "Miss Solenne". The bible is updated.
+The rest of the lamp scene's lines are still drafts; asked Ladi whether they go to the build as they stand.
+
