@@ -3522,3 +3522,11 @@ acceptable and saying the Miss here helps redeem it rather than making it worse"
 Solenne. She won't tell you..." stays as it is, and his lamp line keeps "Miss Solenne". The bible is updated.
 The rest of the lamp scene's lines are still drafts; asked Ladi whether they go to the build as they stand.
 
+**9 Dec, 12:52 AM: Fen's lamp line reworded [my draft, Ladi's edit, story thread].** Ladi on "I never said the
+thank you, and we go home tomorrow": "this doesn't sound like him in my opinion though". A blind reader had said
+the same of that half and I let it through. I offered two tries; Ladi took the first and edited it: "from the
+first one, replace "on the road" with "before"", then "or just remove "on the road"". The line as recorded,
+with "on the road" removed: Fen "Is Miss Solenne coming tonight, Mister? I was going to say thank you and then
+she looked at me, so I didn't, and we're going home tomorrow." The other form Ladi named: "...say thank you
+before and then she looked at me...". This wording has not been through blind readers. Nothing has gone to the
+build; the question whether the rest of the lamp scene goes as it stands is still with Ladi.
