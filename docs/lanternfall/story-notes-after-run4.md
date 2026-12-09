@@ -3706,3 +3706,8 @@ a choice ("Can I play?" as its placeholder, and "Never mind.") and built the lam
 look up, Dounia two ticks longer, she kicks first). Offered at 4:25 AM: Fen jumps in with "We need one for the
 middle, Mister!", then the buttons "Can I play?" / "Never mind."; the other version is Dounia's "Fen. He's
 still here." Tested with three readers. Waiting on Ladi; not sent to the build.
+
+**9 Dec, 4:26 AM: the first tap on Dounia is ruled [L, story thread].** Ladi: "Let's combine them. / Dounia:
+"Fen. He's still here." / Fen: "We need one for the middle, Mister!"" Then the buttons "Can I play?" / "Never
+mind." and the accepted exchange. Sent to the build with Ladi's message. Still open with Ladi: the lamp-lit
+beat (built as a draft) and Fen's later-tap lines.
