@@ -3237,3 +3237,16 @@ eyes go to the Fixer's side while her head stays square. Her figure on the map d
 the Fixer's side, head square": "I'd rather her body turn to the Fixer. It's more noticeable. But we can see how
 it looks before making that call." Sent to the cutscene thread with the message attached: body turned to the
 Fixer, face still fully seen; not final until Ladi has looked.
+
+**8 Dec, 5:33 PM: the Part 2 drafts are accepted [L, project chat].** I had listed for Ladi what was left in
+Part 2, and under story: the hooks line (V42), the five drafts for after "Not yet." (V81 to V84 and T14) and the
+goal line. Ladi: "Mark all the part 2 drafts as accepted". Marked accepted in the final set: V42 "Don't touch
+the hooks. I've only just put an edge on them, and they've got to be right."; V81 the cook; V82 the lamp hand;
+V83 the gate one; V84 the lantern man; T14 Rook's thought at the boy (unvoiced). All written by me; the ruling is
+Ladi's. My reading of "drafts" is those lines. It does not cover the acting-note tables, the V52 retake or the
+parked questions (run 9 water pull, one city or two, hub lines, porter), which I listed apart from the drafts.
+
+**8 Dec, 5:33 PM: the goal line is held out [question from Ladi].** Eight seconds later Ladi asked: "What do you
+mean Give the outrider your answer?" So the goal line "Give the Outrider your answer when you are ready." is
+not marked accepted. I explained it (screen text after "Not yet.", pointing the player back to Outrider and the
+two buttons) and offered "Talk to the Outrider when you are ready to shake on it." Waiting for Ladi's pick.
