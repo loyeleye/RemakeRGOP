@@ -374,13 +374,13 @@ hanging made a cold reader take her for a plant.
 - Rook: the man who came back for him. Solenne: obeys her. His mother: runs to her [L]. At her door he says "That's his blood, mom." and points at Rook [L, 4 Dec draft; this replaces "without looking back"].
 
 **5. Continuity state (end of Arc 1 Part 2)**
-- Home with his family in the city; his part in Arc 1 is done.
+- Home with his family in the city; his part in Arc 1 is done. His home is in another district of the same city, not on the Fixer's street; his mother stayed on the Fixer's street while she waited for news, and the curfew bell keeps her there overnight [L, 9 Dec 12:22 AM: "Okay this works then"]. Beats: `part2-fen-inn-beats.md`.
 - Power: fire, for puzzles not scoring [L]; small flames, lamps. Forbids: no flare unless it drives the story [L];
   he cannot pull over water; he cannot pull with a staff until Rook shows him (optional, camp 2) [D].
   He can move heavy lights [L, 5 Dec 6:43 PM: "Yes Fen can carry a heavy light. Fen has enough light in him to
   do simple pulls of Heavy Light"]. That is by his own light, with his hood up and no flare; how it looks is
   not ruled. It overrides the [D] staff line above wherever the two differ.
-- Later: Arc 2 his district is drained [OPEN, Ladi 8 Dec 10:17 PM: as built his district is the Fixer's hub street, and the drain beat does not account for that; see the story notes]; he stands up under his real name, "I know. I saw you." Arc 4 holds off
+- Later: Arc 2 his district is drained; it is not the Fixer's street [L, 9 Dec 12:22 AM: "Okay this works then"] (Ladi's catch, 8 Dec 10:17 PM, that as built the two were the same place); he stands up under his real name, "I know. I saw you." Arc 4 holds off
   nightshades with Lumi. Credits: grown, no scars.
 
 ## The Fixer (Tobias)

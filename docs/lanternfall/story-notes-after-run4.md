@@ -3409,3 +3409,22 @@ was: my pick is one city for Arc 1, with a second city left for Arc 2 Part 1 if 
 Lessons, again: quote the ruling, not my summary of it; and check before telling Ladi something "changes my
 view".
 
+**9 Dec, 12:22 AM: Fen's home is another district of the same city [L, story thread].** Ladi: "Okay this works
+then", in answer to my report that a town three nights off breaks the story and that what breaks nothing is
+"Home is another district of the same city, far enough across it that the curfew bell keeps his mother on the
+Fixer's street overnight." Recorded in the bible (Fen's continuity, and the Arc 2 drain note) and on
+`part2-fen-inn-beats.md`. Nothing built moves. Still open: the city card (a second city at all); the one
+sentence at the arrival that tells the player she does not live on this street; who tells Rook where home is;
+the new lines for nights 2 and 3 (being drafted now under the standing go-ahead for the line steps).
+
+**9 Dec, 12:25 to 12:45 AM: lines for Fen and his mother at the lodging door, drafted and tested [Draft, mine].**
+Record: `workflow/fen-inn-lines-test.md`. One bible check, one blind read, then a blind ranking with three
+readers; two rounds, stopped. The scenes as built came last with all three readers; the new set won two of
+three. The set: Fen "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their
+face." / Rook "She went out last night, Fen. She said she'd be back later." / Fen "It's later now, Mister. I'll
+wait here till she comes." / his mother "Those people at the fire. Who were they?" / Rook "Salvagers. Their
+cook fed him, the same as she fed me." / his mother "We go home in the morning. It's too far to cross before
+the bell." One taste call for Ladi, on a card: Fen's "It's later now..." was the readers' favourite beat and
+also the line all three called neatest, and it uses his misreading where it hurts; my pick is to cut it and
+end on his look up the street. Not sent to the build or the voice thread; nothing is wired.
+

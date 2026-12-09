@@ -1,5 +1,10 @@
 # Arc 1 Part 2: Fen's home is elsewhere; the inn door on the Fixer's street (beats only, DRAFT)
 
+**RULED by Ladi, 9 Dec 12:22 AM: "Okay this works then"**, in answer to: "Home is another district of the same
+city, far enough across it that the curfew bell keeps his mother on the Fixer's street overnight." That placement
+is [L]. The beats for nights 2 and 3 below were shown to Ladi at 10:36 PM and drew no objection; they stay [D]
+until Ladi judges the lines. A town three nights off is OUT (see the check at the end).
+
 Story thread, 8 Dec 2026, 10:35 PM PT. For Ladi. Marks: [L] Ladi's wording or ruling. [A] my draft Ladi agreed
 to. [D] my draft, not judged. No new line is written here. Nothing here approves a build, a render, Spark or a
 voice take.
@@ -84,6 +89,19 @@ inn's doorway.
    has a sheet in `part2-city-walk.md` [D] (short; says the practical thing where the feeling is; careful
    with strangers; never asks Rook's business; never a word about Fen's hood). Her question about the crew
    has to be squared with "never asks Rook's business": it is her son's business she is asking about.
+
+## The lines for these beats [all Draft; tested 9 Dec 12:25 to 12:45 AM; record in `workflow/fen-inn-lines-test.md`]
+Night 2, after the built exchange. Fen looks past Rook, up the street and down it.
+- Fen: "Is Solenne coming, Mister? I never said the thank you, Mom says you say it to their face." [Draft]
+- Rook: "She went out last night, Fen. She said she'd be back later." [Draft; "I'll be back later" is Ladi's
+  phrase for her exit]
+- Fen: "It's later now, Mister. I'll wait here till she comes." [Draft; the one taste call: all three readers
+  called it the neatest line, and it is his misreading in a beat that hurts. My pick is no line here.]
+Night 3, after the built "He asked if you'd come by. I told him to sleep."
+- His mother: "Those people at the fire. Who were they?" [Draft]
+- Rook: "Salvagers. Their cook fed him, the same as she fed me." [Draft]
+- His mother: "We go home in the morning. It's too far to cross before the bell." [Draft]
+Three blind readers ranked the scenes as built last, every time. This set won two of three.
 
 ## The "hole" I reported at 10:36 PM: WITHDRAWN (10:45 PM). And the check Ladi asked for.
 I told Ladi that Fen "lost at dusk" near his city could not be at a camp "Three nights" away, and that a second
