@@ -31,7 +31,7 @@ import { StreetRoom } from "../server/street.js";
 import { TeaserRoom } from "../server/teaser.js";
 import { TEASER, teaserOrder } from "../engine/teaser.js";
 import { StreetLampRoom, streetLampDialsOff } from "../server/street-lamp.js";
-import { STREET, STREET_LAMP } from "../engine/street.js";
+import { STREET, STREET_LAMP, STREET_NIGHT3 } from "../engine/street.js";
 import { LANTERN } from "../engine/city8.js";
 import { ARRIVAL } from "../engine/arrival.js";
 import { HubRoom } from "../server/hub.js";
@@ -263,6 +263,7 @@ let hubAskedN = -1;
 let hubBack = 0;
 let streetHop = -1e9;
 let streetZoomed: object | null = null;
+let streetGame = false;
 function streetRoom(n: 2 | 3) {
   // Night 3 has Zohra's lantern and the dead lamp: run 9's own room on the street (server/street-lamp.ts).
   const r = n === 3 && STREET_LAMP.on > 0 ? new StreetLampRoom() : new StreetRoom(n);
@@ -270,6 +271,8 @@ function streetRoom(n: 2 | 3) {
   (window as unknown as { lfStreetRoom: StreetRoom | StreetLampRoom }).lfStreetRoom = r;
   return r;
 }
+/** For the build's own checks: straight onto the street's night. */
+(window as unknown as { lfStreet: (n: 2 | 3) => void }).lfStreet = (n) => (link?.close(), connectStory(playerName(), n === 2 ? "street2c" : "street3c"));
 /** Part 2's hub, the Fixer's place: a visit between the city's jobs. */
 function hubRoom(n: 1 | 2 | 3 | 4) {
   // The first night starts the list over.
@@ -4137,6 +4140,8 @@ function frame(now: number) {
     arrivalZoomed = storyRoom;
   } else if (room.story?.arrival && arrivalZoomed !== storyRoom) (arrivalZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? ARRIVAL.phoneSpan : ARRIVAL.viewSpan));
   if (room.story?.street && streetZoomed !== storyRoom) (streetZoomed = storyRoom), (cam.follow = true), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? STREET.phoneSpan : STREET.viewSpan));
+  // The ball game: closer, so its three rows read apart; back out when it ends.
+  if (room.story?.street && !!room.story.street.game !== streetGame) (streetGame = !!room.story.street.game), (cam.scale = Math.min(cam.w, cam.h) / (streetGame ? STREET_NIGHT3.game.span : cam.compact ? STREET.phoneSpan : STREET.viewSpan));
   // The hub: close, the eye on him.
   if (room.story?.hub && hubZoomed !== storyRoom) (hubZoomed = storyRoom), (cam.scale = Math.min(cam.w, cam.h) / (cam.compact ? HUB.phoneSpan : HUB.viewSpan));
   if (cam.scale === 0) {
@@ -4233,7 +4238,7 @@ function frame(now: number) {
     });
     drawSnap = drawPrev = { ...snap, wisps };
   }
-  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
+  const st: DrawState = { shrine, prev: drawPrev, snap: drawSnap, t, me, flames, cast: castOf(), hoverWisp: lit, now, watchers: (lastWatchers = watchersFor(shrine.board)), staticOn: staticCut && now < staticCut.until ? staticCut.player : undefined, steps: stepsFor(shrine.board), lantern: room?.story?.pond?.lantern ?? room?.story?.fight?.after?.lantern, light: room?.story?.pond?.light, dying: room?.story?.dying, sieve: room?.story?.sieve, rescue: room?.story?.rescue, opt: room?.story?.opt, ship: room?.story?.ship, fight: room?.story?.fight, walk: room?.story?.pond?.walk, looks: room?.story?.pond?.looks ?? room?.story?.camp?.looks ?? room?.story?.run2?.looks ?? room?.story?.run1?.end?.looks ?? room?.story?.wayside?.looks ?? room?.story?.daywalk?.looks ?? room?.story?.arrival?.looks ?? room?.story?.street?.looks ?? room?.story?.hub?.looks ?? room?.story?.border?.looks, camp: room?.story?.camp, run2: room?.story?.run2, trial: room?.story?.trial, daywalk: room?.story?.daywalk, unsaid: namesUnsaid(), /* The street's people who have gone in are hidden the arrival's way. */ streetDoor: room?.story?.street?.door, street: room?.story?.street, arrival: room?.story?.arrival ?? (room?.story?.street?.gone ? { looks: [], gone: room.story.street.gone } : undefined), hub: room?.story?.hub, fixerUnsaid: fixerUnsaid(), run1: room?.story?.run1, wayside: room?.story?.wayside, dusk: room?.story?.dusk, border: room?.story?.border, camAt: { x: cam.cx, y: cam.cy } };
   // The wreck city: the run's view for its dress, and its pools going with him and with a moving light between ticks.
   if (room?.story?.city) (st.city = room.story.city), st.dusk && (st.dusk = cityDusk(st.dusk, drawSnap, t));
   // Run 9: his figure stands turned the way the lantern points.
@@ -4395,7 +4400,7 @@ function castOf(): Map<number, string> | undefined {
     if (end || room.story.fight || room.story.run2) for (const [id, n] of m) if (n === "fen") m.set(id, hoodCast(end ? fenHoodFigure(end) : room.story.run2 ? "fen-snag" : "fen-hood-down"));
   }
   // The arrival at the city: the Fixer and Fen's mother, once their figures are in.
-  if (room.story.street) for (const p of room.players) if (p.name === "The porter" || p.name === "The porter's son" || p.name === "Zohra") m.set(p.id, cityCast(p.name === "Zohra" ? "zohra" : p.name === "The porter" ? "porter" : "porterson"));
+  if (room.story.street) for (const p of room.players) if (p.name === "The porter" || p.name === "The porter's son" || p.name === "Zohra" || p.name === "Dounia") m.set(p.id, cityCast(p.name === "Zohra" ? "zohra" : p.name === "Dounia" ? "niece" : p.name === "The porter" ? "porter" : "porterson"));
   // The hub's last night (Ladi, 6 Dec: "Hob, Zohra, Porter and Carrier do not have their 3d models when you beat run 9 in the hub"): Zohra and the
   // porter in their own figures; the carrier is the Fixer's young man (Ladi's pick on the cast thread's card, 6 Dec); Hob in the figure the cast thread built that night.
   if (room.story.hub) for (const p of room.players) if (p.name === "Zohra" || p.name === "The porter" || p.name === "A carrier" || p.name === "Hob") m.set(p.id, cityCast(p.name === "Hob" ? "hob" : p.name === "Zohra" ? "zohra" : p.name === "A carrier" ? "cityyoung" : "porter"));

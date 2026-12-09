@@ -21,7 +21,7 @@ export const CITY = { shrine: "city", name: "The wreck city", x0: -46, x1: 46, y
 
 /**
  * The maps thread's rows, as drawn: "." a street, ":" an alley (walkable, dark), "w" a wisp's spot (walkable), "H" a
- * building, "W" the order's wall, "G" the small gate, "#" not on this board, "P" a street lamp on the wall lane (run 7),
+ * building, "W" the order's wall, "G" the small gate, "#" not on this board, "P" a street lamp on the wall lane (run 7; and one on the Fixer's street at [18,-3], dead until the street's third night),
  * "K" one of the gate's two plain lamps, "~" water (a flooded drain, run 9), "@" a low crate barricade (run 9: the
  * engine's well tile, so nobody walks past it but wisps, sight and reach pass), "T" the warehouse's bell tower (run 9),
  * "L" a lamp on the lamp line (run 8), "B" the Fixer's warehouse brazier (run 9), "d" a door, "n" Zohra's shutter window.
@@ -77,7 +77,7 @@ export const CITY_MAP: readonly string[] = [
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....dHHHHHHHHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
   "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
-  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHd....HHHHdHHHHHHHHHHHHHH....HHHHHHHHHHHHHHHHH",
+  "HHHHHHHHHHHHHHHHHHHHHHH...HHHHHHHHHHHHHHHHHHHHHHd....HHHHdHHHHHHPHHHHHHH....HHHHHHHHHHHHHHHHH",
   "HHHHHH.................................................................................HHHHHH",
   "HHHHHH.................................................................................HHHHHH",
   "HHHHHH.................................................................................HHHHHH",

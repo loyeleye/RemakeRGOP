@@ -130,6 +130,8 @@ export interface DrawState {
   camAt?: { x: number; y: number };
   /** The Fixer's street: the tile in front of his door (board tiles), the way back in. */
   streetDoor?: { x: number; y: number };
+  /** The street's third night: the ball and its game (CityFx.stepBall). */
+  street?: import("../engine/protocol.js").StoryView["street"];
 }
 
 // ------------------------------------------------------------------ camera
@@ -3679,6 +3681,7 @@ export class World {
     const c = st.city;
     // The Fixer's street: his door stands lit and marked, on a night with a run's view of the city or without one.
     this.cityFx?.markDoor(st.streetDoor ?? null, time);
+    this.cityFx?.stepBall(st.street ?? null, st.snap.tick + st.t, time, (id) => this.players.get(id)?.root.position ?? null);
     if (!c || !this.cityFx) return;
     const rook = this.players.get(st.me)?.root.position;
     this.cityFx.step({ city: c, pools: st.dusk?.pools ?? [], rook: rook ? { x: rook.x, z: rook.z } : null, t: st.t, tick: st.snap.tick, time });

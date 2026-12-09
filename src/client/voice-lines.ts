@@ -738,7 +738,14 @@ export const VOICE_LINES: Record<string, string> = {
   // The Fixer's street and run 9's job line (Sogni takes by the gameplay thread, 6 Dec UTC; drafts, not yet heard by Ladi).
   "Fen|I washed, Mister. She said wash and I washed, twice, and it's still on the cloak, your blood.": "voice/p2/street/fen-i-washed-mister.mp3",
   "Rook|Cold water, Fen. Hot sets it.": "voice/p2/street/rook-cold-water-fen.mp3",
-  "Fen's mother|He asked if you'd come by. I told him to sleep.": "voice/p2/street/fens-mother-he-asked-if.mp3",
+  // Hub visit 3 at the lamp (9 Dec): the gameplay thread's seven Sogni takes, DRAFT until Ladi hears them, put end to end in one file.
+  "Fen|Mister, can you do that lamp? We can't see the ball, we keep kicking the wall.": "voice/p2/street/lamp-night3.mp3#t=0.00,4.67",
+  "Fen|Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow.": "voice/p2/street/lamp-night3.mp3#t=5.32,11.33",
+  "Rook|She said she'd be back, Fen. She didn't say when.": "voice/p2/street/lamp-night3.mp3#t=11.98,14.97",
+  "Fen's mother|I can see him from here.": "voice/p2/street/lamp-night3.mp3#t=15.62,16.79",
+  "Fen's mother|He talks about people at a fire. Who were they?": "voice/p2/street/lamp-night3.mp3#t=17.44,20.09",
+  "Rook|Salvagers. Their cook fed him, the same as she fed me.": "voice/p2/street/lamp-night3.mp3#t=20.74,24.08",
+  "Fen's mother|We go home in the morning. It's too far to cross before the bell.": "voice/p2/street/lamp-night3.mp3#t=24.73,28.12",
   "Fen|Cold. Not hot. I'll do it again cold, then, that's three times.": "voice/p2/street/fen-cold-not-hot.mp3",
   "Fen|I'll do it cold, Mister.": "voice/p2/street/fen-ill-do-it-cold.mp3",
   "Fen|I'll do it cold then set it to hot like you said... or was it the other way?": "voice/p2/street/fen-cold-then-hot-other-way.mp3",

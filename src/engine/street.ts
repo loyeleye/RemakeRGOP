@@ -47,7 +47,13 @@ export const STREET = {
       { name: "The porter's son", at: [12, -2] as XY, looks: "glance" },
     ],
     // The porter's son is out alone on his step on night 3, wordless, and nobody sends him in (the story thread's draft row: "The child stays on the step").
-    3: [{ name: "Fen's mother", at: [CITY_PLACE.doors.fenMother.stand[0], CITY_PLACE.doors.fenMother.stand[1] - 1] as XY, looks: "nod" }, { name: "The porter's son", at: [12, -2] as XY, looks: "glance" }],
+    // Ladi, 9 Dec: Fen is out on the third night with another child (Zohra's niece, Dounia: Ladi's name for her), waiting with a ball under the dead lamp, his mother in her doorway where she can see him.
+    3: [
+      { name: "Fen's mother", at: [CITY_PLACE.doors.fenMother.stand[0], CITY_PLACE.doors.fenMother.stand[1] - 1] as XY, looks: "nod" },
+      { name: "The porter's son", at: [12, -2] as XY, looks: "glance" },
+      { name: "Fen", at: [17, -2] as XY, looks: "nod" },
+      { name: "Dounia", at: [19, -2] as XY, looks: "glance" },
+    ],
   } as Record<StreetVisit, { name: string; at: XY; looks: "glance" | "nod" | "none" }[]>,
   /** A line holds `base` seconds and `perChar` more a letter (the arrival's pace); someone going in is gone `door` seconds after their last line. */
   read: { base: 1.3, perChar: 0.055 },
@@ -71,7 +77,8 @@ export const STREET_LINES: Record<StreetVisit, Record<string, Line[]>> = {
     // The porter's two (the story thread's; Ladi chose the street on night 2 only for him): his son is sent in, then he says his piece and goes in. Rook says nothing.
     "The porter": [{ ...D("The porter", "Away in, son."), in: ["The porter's son"] }, { ...D("The porter", "Wheel never touched a dark stone. I'll say that for you."), in: ["The porter"] }],
   },
-  3: { "Fen's mother": [D("Fen's mother", "He asked if you'd come by. I told him to sleep.")] },
+  // Night 3's are STREET_NIGHT3's: who says what there depends on the lamp.
+  3: {},
 };
 
 /**
@@ -108,18 +115,49 @@ export const STREET_THOUGHT: Partial<Record<StreetVisit, Line>> = { 3: { who: "R
 
 /**
  * Night 3's one small thing (the gameplay thread's, agreed by Ladi; Ladi's card, 5 Dec: "Run 9's real lantern beam"): a
- * dead lamp up the wall lane, and a light lying farther up it. He has Zohra's lantern by now: open, its beam draws the
+ * dead lamp, and a light lying along the street. Since 9 Dec the lamp is on the Fixer's own street across from Fen's
+ * mother's door, where she can see the two children under it (it was up the wall lane at [2, -8]; the story thread's
+ * suggestion, not ruled by Ladi), and the goal's words are the story thread's draft. He has Zohra's lantern by now: open, its beam draws the
  * light down the lane, and at the lamp it goes in and the lamp burns. Run 9's own lantern, with nothing at stake: no
  * glass, no nightshades, nothing lost. server/street-lamp.ts plays night 3 on run 9's room with these dials over RUN9's.
  */
 export const STREET_LAMP = {
   on: 1,
   /** The lamp (the wall lane's first post, city tiles), the light's spot up the lane, and how wide the lamp's pool is once lit. */
-  lamp: [2, -8] as XY,
-  light: [4, -15] as XY,
+  lamp: [18, -3] as XY,
+  light: [9, -1] as XY,
   pool: 4,
   /** The goal line until it is lit (a plain label, the build's placeholder). */
-  goal: "A dead lamp stands up the lane",
+  goal: "Light the lamp for Fen.",
   /** RUN9's dials for the street: no glass to speak of, one light, no nightshades, the lantern shut at the start, no first-round lesson. */
   dials: { glass: 1e7, need: 1, wisps: 1, respawnPause: 1e7, warn: 0, shard: { open: 0 }, shades: { count: 0 }, bell: { last: 0 }, brazier: { low: 0, pool: 0 }, door: { pool: 0 }, lesson: { goal: 0, light: 0, marks: 0 } },
+};
+
+/**
+ * The third night at the lamp (the story thread's lines, accepted by Ladi on 9 Dec: "Okay lamp scene lines are good"; its
+ * record is docs/lanternfall/part2-fen-inn-beats.md on main). Fen, tapped while the lamp is dark, asks for it (each tap);
+ * once it burns the two play in its light, and a tap on him is his talk about Solenne, once: the ball comes back to his
+ * feet and he says no more. His mother at her door: one exchange a tap, the last repeating. Dounia is wordless.
+ */
+export const STREET_NIGHT3 = {
+  fenAsk: D("Fen", "Mister, can you do that lamp? We can't see the ball, we keep kicking the wall."),
+  fenLit: [D("Fen", "Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow."), D("Rook", "She said she'd be back, Fen. She didn't say when.")],
+  mother: [
+    [D("Fen's mother", "I can see him from here.")],
+    [D("Fen's mother", "He talks about people at a fire. Who were they?"), D("Rook", "Salvagers. Their cook fed him, the same as she fed me.")],
+    [D("Fen's mother", "We go home in the morning. It's too far to cross before the bell.")],
+  ],
+  /** Where the two play once it burns (city tiles): Fen on the street's north side, Dounia three rows south of him, and the ball's ticks in the air and between kicks. */
+  play: { fen: [17, -2] as XY, dounia: [19, 0] as XY, fly: 3, rest: 4, step: 0.35 },
+  /**
+   * Monkey in the middle (engine/monkey.ts), started by a tap on Dounia once the lamp burns: the street's squares it is
+   * played on. Rows (city y): Fen's, Rook's, Dounia's; `mid`: the middle column (city x), the columns counted out from it.
+   */
+  game: { rows: [-2, -1, 0] as [number, number, number], mid: 18, /** Tiles across the view while it is played. */ span: 9 },
+  /** The goal line's words while it is played and at its end (the build's plain labels, not the story thread's; never "you lost"). */
+  words: {
+    round: (round: number, rounds: number, caught: number, of: number) => `Round ${round} of ${rounds}. Caught ${caught} of ${of}. Stand where the ball will cross.`,
+    won: "You caught every one.",
+    missed: "It got past you. Dounia will start another.",
+  },
 };

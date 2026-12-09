@@ -136,9 +136,13 @@ export function monkeyStep(s: MonkeyState, move: number, rand: () => number) {
   s.kicker = s.kicker === "fen" ? "niece" : "fen";
   if (s.caught >= MONKEY.catches) {
     if (s.round + 1 >= MONKEY.rounds.length) return void (s.phase = "won");
+    // A wider street: its new columns open on both sides, so everyone's column counts from further left and nobody moves.
+    const grow = (MONKEY.rounds[s.round + 1]!.cols - MONKEY.rounds[s.round]!.cols) / 2;
     s.round++;
     s.caught = 0;
-    // A wider street: everyone keeps their place from its left.
+    s.fen += grow;
+    s.niece += grow;
+    s.rook += grow;
   }
   turn(s, rand);
 }
