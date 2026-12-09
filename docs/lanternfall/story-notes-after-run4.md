@@ -3262,3 +3262,8 @@ you can remove the "when you're ready" part". The goal text after "Not yet." is 
 answer." I read "that goal line" as the first wording, since the part Ladi names sits at its end; my offered
 "Talk to the Outrider when you are ready to shake on it." is dropped. Told Ladi which reading I took. Sent to
 the build thread.
+
+**8 Dec, 5:35 PM: the goal line keeps "when you are ready" [L, project chat].** Ladi, a half minute after the
+entry above: "Hmm actually I think when you're ready is fine". The goal text after "Not yet." is, as first
+written: "Give the Outrider your answer when you are ready." Accepted. The short form "Give the Outrider your
+answer." is withdrawn. Sent to the build thread.
