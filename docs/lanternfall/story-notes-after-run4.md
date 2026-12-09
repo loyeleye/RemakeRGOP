@@ -3711,3 +3711,8 @@ still here." Tested with three readers. Waiting on Ladi; not sent to the build.
 "Fen. He's still here." / Fen: "We need one for the middle, Mister!"" Then the buttons "Can I play?" / "Never
 mind." and the accepted exchange. Sent to the build with Ladi's message. Still open with Ladi: the lamp-lit
 beat (built as a draft) and Fen's later-tap lines.
+
+Ladi, 9 Dec 4:28 AM, of my caution that "She might not know which one." is a neat closer: "that's not an issue
+for this line". Caution (3) on Fen's optional later-tap line is withdrawn. Still unruled: whether the optional
+line is kept at all. If it is, Part 3 owes a beat where Rook passes Fen's thanks to Solenne, or drops it on
+purpose.
