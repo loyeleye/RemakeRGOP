@@ -3624,3 +3624,11 @@ thread to hold line 6 until Ladi rules.
 **9 Dec, 3:33 AM: Dounia's line 6 settled [L, story thread].** Ladi: "Yes that's fine". Line 6 is "Go wide, Fen,
 wider than that. We're using the whole street." [A]. All ten of her lines are now accepted. Sent to the build
 and the voice thread. Still with Ladi: Fen's four game lines.
+
+**9 Dec, 3:33 AM: Fen's four game lines rejected as written [L, story thread].** Ladi: "Fen's lines are a bit
+off" and "Too explanatory and on the nose". Rewritten short, from his real lines in the bible, and ranked
+blind against the old four: the new set won two of three; all three readers kept "That was luck, Mister! It
+didn't look like luck, though." and chose no line at the win. Offered to Ladi at 3:34 AM as drafts: "Mister's in
+the middle!" / "That was luck, Mister! It didn't look like luck, though." / "Good catch, Mister!" / "I'll get
+it!" (he runs for the ball) / nothing at the win. Record: `workflow/dounia-lines-test.md`, last section.
+Lesson: a game bark reacts; when a line tells the player the rule or the feeling, cut it to what he would shout.
