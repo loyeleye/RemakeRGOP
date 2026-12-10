@@ -3808,3 +3808,8 @@ The alternative is to give him lines. I think Option 1 is difficult because you 
 walk down the street so seeing multiple instances of the Porter's son would look less realistic. I think that
 we give him lines." Offered at 4:07 PM, tested with three readers: SON "That was me, at the lamp. You'll not tell
 my da." then "..." on later taps; Rook says nothing. Record in `part2-city-walk.md`.
+
+**9 Dec, 4:31 PM: I misread Ladi's 4:06 PM message.** Ladi: "Well the idea here is that Porter's son is no
+longer the thief. Should we list the pros & cons of having him as the thief?" So "give him lines" meant lines
+for a boy who is not a thief, and my "That was me, at the lamp." went the wrong way. Pros and cons sent; the
+thief link (Ladi's card "Two teens from two families") is open until Ladi rules.
