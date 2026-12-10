@@ -283,3 +283,10 @@ Test: three readers, three versions; this one first for all three ("the warmest"
 freedom"). A version where he asked about the light and said "Da said I wasn't to ask." read as slightly sly;
 one where he said "Da says they'll not last" of the lamps was a downer. After the test "You've still got it"
 became "Still got it" (one reader called "You've" stiff).
+
+Ladi, 9 Dec 7:26 PM: "He could also mention where Fen and Dounia are since they are a bit of a ways out." The
+lane is south off the west end of the street; the son is at [12,-2]. Offered [D, not tested]:
+- First tap: SON "Da's in at the Fixer's. First night he's let me sit out." (unchanged)
+- Later taps (repeats): SON "Dounia's down the lane at the far end, with that new lad. They've a ball."
+  (He knows Dounia from the street; Fen is not from here, so he is "that new lad".)
+- "Still got it, then. In the box." would be cut, so the repeating line is the useful one. Asked Ladi.
