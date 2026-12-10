@@ -3832,3 +3832,8 @@ signpost); then "Down the lane doesn't really describe where they are well. They
 Fixer's hub on the street westward". Repeating line now offered [D]:
 SON "If it's the new lad you're after, he's along past the Fixer's with Dounia."
 (The son is east of the Fixer's door, so "past the Fixer's" points west; the mother is at the lane's mouth.)
+ACCEPTED by Ladi, 9 Dec 7:29 PM: "Let's go west end". The porter's son on night 3:
+- First tap: SON "Da's in at the Fixer's. First night he's let me sit out." Rook says nothing. [D: shown to
+  Ladi at 5:45 PM and kept through Ladi's notes, but not said yes to on its own]
+- Every later tap: SON "If it's the new lad you're after, he's down the west end with Dounia." [A]
+These replace the "..." bubble. Sent to the build (first-tap line marked as a draft) and to the voice thread's list.
