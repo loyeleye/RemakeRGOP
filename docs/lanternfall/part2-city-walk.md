@@ -290,3 +290,5 @@ lane is south off the west end of the street; the son is at [12,-2]. Offered [D,
 - Later taps (repeats): SON "Dounia's down the lane at the far end, with that new lad. They've a ball."
   (He knows Dounia from the street; Fen is not from here, so he is "that new lad".)
 - "Still got it, then. In the box." would be cut, so the repeating line is the useful one. Asked Ladi.
+Ladi, 7:26 PM: "and/or Fen's mom". Fen's mother stands at the lane's mouth. Repeating line now offered [D]:
+SON "Dounia's down the lane at the far end, with that new lad. His mam's at the top of it, watching."
