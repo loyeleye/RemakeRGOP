@@ -3818,3 +3818,10 @@ thief link (Ladi's card "Two teens from two families") is open until Ladi rules.
 drop the old idea." The card "Two teens from two families" is replaced; run 8's thieves stay faceless; bible
 and street page updated. Night 3 lines offered [D], first for all three readers: first tap "Da's in at the
 Fixer's. First night he's let me sit out." (Rook silent); later taps "Still got it, then. In the box."
+
+Ladi, 9 Dec 7:26 PM: "He could also mention where Fen and Dounia are since they are a bit of a ways out." The
+lane is south off the west end of the street; the son is at [12,-2]. Offered [D, not tested]:
+- First tap: SON "Da's in at the Fixer's. First night he's let me sit out." (unchanged)
+- Later taps (repeats): SON "Dounia's down the lane at the far end, with that new lad. They've a ball."
+  (He knows Dounia from the street; Fen is not from here, so he is "that new lad".)
+- "Still got it, then. In the box." would be cut, so the repeating line is the useful one. Asked Ladi.
