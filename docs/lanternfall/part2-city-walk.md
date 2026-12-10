@@ -253,3 +253,20 @@ Files: `workflow/city-walk-blind.md`, `workflow/city-walk-blind-2.md`. One cold 
 - Whether Zohra, who has not met him, should be the one he asks. It adds to her lantern scene the next night
   (she has seen a father asking for his girl) without that scene needing it.
 - New voice takes if kept: Fen 1, Rook 1, the mother 1. Ladi's go.
+
+### The porter's son on the third visit: lines [L ask, 9 Dec 4:06 PM; D lines, 4:07 PM; not yet judged]
+Ladi: "Option 2 does not work. The alternative is to give him lines. I think Option 1 is difficult because you
+see multiple different thieves walk down the street so seeing multiple instances of the Porter's son would look
+less realistic. I think that we give him lines." (Option 1 was his figure as a run 8 thief; option 2 was
+leaving his silence unexplained.) Run 8's thieves are plain hooded figures, so his line must tell the player.
+Voice sheet [D]: about 17, the porter's son, Scottish with a light touch ("da", "you'll not"). Says the least he
+can. Scared of his father, not of Rook. Never: an excuse, a reason, a plea, an apology said outright.
+Offered, first tap only; later taps "..." [L]:
+- SON: "That was me, at the lamp. You'll not tell my da." [D, my pick]
+- Rook: nothing. He stands a moment and walks on. [D]
+Other version: SON, eyes on the lantern at Rook's hip: "You'll not tell my da." (most natural; the readers said
+the guess it asks for is loose: he may only have wanted the shard).
+Test (`workflow/porter-son-blind.md`, three readers): "That was me, at the lamp..." first for two ("the only
+version where the player is sure"; one called "at the lamp" a little like a plot label); "I'd only have sold it.
+You'll not tell my da." first for one, last for two ("an excuse", "asks for sympathy"). All three said Rook
+should say nothing; "Go in to him." read as a lesson.
