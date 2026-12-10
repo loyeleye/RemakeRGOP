@@ -3827,3 +3827,8 @@ lane is south off the west end of the street; the son is at [12,-2]. Offered [D,
 - "Still got it, then. In the box." would be cut, so the repeating line is the useful one. Asked Ladi.
 Ladi, 7:26 PM: "and/or Fen's mom". Fen's mother stands at the lane's mouth. Repeating line now offered [D]:
 SON "Dounia's down the lane at the far end, with that new lad. His mam's at the top of it, watching."
+Ladi, 7:27 to 7:28 PM: asked whether the line sounds like the porter's son (my answer: partly; too long, a
+signpost); then "Down the lane doesn't really describe where they are well. They are to the left past the
+Fixer's hub on the street westward". Repeating line now offered [D]:
+SON "If it's the new lad you're after, he's along past the Fixer's with Dounia."
+(The son is east of the Fixer's door, so "past the Fixer's" points west; the mother is at the lane's mouth.)
