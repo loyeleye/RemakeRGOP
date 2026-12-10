@@ -3837,3 +3837,5 @@ ACCEPTED by Ladi, 9 Dec 7:29 PM: "Let's go west end". The porter's son on night 
   Ladi at 5:45 PM and kept through Ladi's notes, but not said yes to on its own]
 - Every later tap: SON "If it's the new lad you're after, he's down the west end with Dounia." [A]
 These replace the "..." bubble. Sent to the build (first-tap line marked as a draft) and to the voice thread's list.
+ACCEPTED by Ladi, 9 Dec 7:30 PM: "Both lines are good". The first-tap line "Da's in at the Fixer's. First
+night he's let me sit out." is now [A] as well. Draft mark removed at the build.
