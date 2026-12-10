@@ -738,6 +738,8 @@ export const VOICE_SECONDS: Record<string, number> = {
   "Fen|That's when she bends it, Mister, so you have to bend too.": 2.73,
   "Dounia|Tell him what's after that, Fen.": 1.22,
   "Fen|After that it's the whole street, Mister, so there's loads of room.": 2.85,
+  "The porter's son|Da's in at the Fixer's. First night he's let me sit out.": 2.66,
+  "The porter's son|If it's the new lad you're after, he's down the west end with Dounia.": 2.41,
   "The Fixer|It's my warehouse on the far bank. The brazier in the yard has gone cold, and I've buyers coming at the tower's bell who won't stand about in a dark yard, so I'd want it burning before then. There are lights loose all through the alleys round it, and one of those alleys is flooded, I'm afraid.": 14.92,
   "Fen|Cold. Not hot. I'll do it again cold, then, that's three times.": 4.2,
   "Fen|I'll do it cold, Mister.": 1.13,

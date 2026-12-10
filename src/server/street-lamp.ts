@@ -46,6 +46,8 @@ export class StreetLampRoom extends Run9Room {
   private fenTalked = false;
   private fenLater = 0;
   private motherSaid = 0;
+  /** The porter's son's lines said so far. */
+  private sonSaid = 0;
   /** The two at play once the lamp burns: the ball's flight (who kicked, the ticks it left and lands) and the next kick's tick. */
   private ball: { from: number; to: number; t0: number; t1: number } | null = null;
   private nextKick = -1;
@@ -217,8 +219,8 @@ export class StreetLampRoom extends Run9Room {
       else if (name === "Fen" && !this.lampLit()) say([N.fenAsk]);
       else if (name === "Fen" && !this.fenTalked && !this.monkey) (this.fenTalked = true), say(N.fenLit);
       else if (name === "Fen" && !this.monkey) say([N.fenLater[Math.min(this.fenLater++, N.fenLater.length - 1)]!]);
-      // The porter's son on his step: a bubble and no words (Ladi, 9 Dec 1:15 PM PT, to the story thread: "Yes a \"...\" bubble works.").
-      else if (name === "The porter's son") say([{ who: name, text: "..." }]);
+      // The porter's son on his step: his first line once, then the second at every later tap (STREET_NIGHT3.porterSon).
+      else if (name === "The porter's son") say([N.porterSon[Math.min(this.sonSaid++, N.porterSon.length - 1)]!]);
       else if (name === "Fen's mother") say(N.mother[Math.min(this.motherSaid++, N.mother.length - 1)]!);
       else if (name === "Dounia" && !this.lampLit()) say([N.dounia.dark]);
       else if (name === "Dounia" && !this.monkey) {

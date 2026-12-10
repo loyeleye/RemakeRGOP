@@ -328,10 +328,10 @@ describe("night 3's dead lamp: run 9's real lantern on the street (Ladi's card, 
     expect(k.r.street.monkey).toBeNull();
     expect(words().at(-1)).toBe("Dounia: Fen does the talking.");
     said.length = 0;
-    // The porter's son: a "..." bubble, no words and no voice (Ladi, 9 Dec).
-    tapOn(k, "The porter's son");
-    expect(words().at(-1)).toBe("The porter's son: ...");
-    expect(said.at(-1)!.quiet).toBe(true);
+    // The porter's son: his first line once, then his second at every later tap; Rook says nothing (Ladi, 9 Dec).
+    for (let i = 0; i < 3; i++) tapOn(k, "The porter's son");
+    expect(words()).toEqual([...STREET_NIGHT3.porterSon, STREET_NIGHT3.porterSon[1]!].map((l) => `${l.who}: ${l.text}`));
+    expect(said.some((l) => l.quiet || l.draft)).toBe(false);
     said.length = 0;
     for (let i = 0; i < 4; i++) tapOn(k, "Fen's mother");
     expect(words()).toEqual([

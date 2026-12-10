@@ -153,6 +153,12 @@ export const STREET_NIGHT3 = {
   fenLit: [D("Fen", "Is Miss Solenne coming tonight, Mister? I was going to say thank you and then she looked at me, so I didn't, and we're going home tomorrow."), D("Rook", "She said she'd be back, Fen. She didn't say when.")],
   /** Fen's later taps, after that talk (the story thread's, ruled by Ladi on 9 Dec, 4:28 AM PT: "Sure"; Ladi before: "After you tell Fen about Miss Solene, he doesn't have any other dialogue?"): the first once, Rook not answering aloud; the second at every tap after. */
   fenLater: [D("Fen", "If she comes after we've gone, Mister, will you say it for me? Say it's from Fen. She might not know which one."), D("Fen", "Ask Dounia, Mister. She says who plays.")],
+  /**
+   * The porter's son on his step: the first tap, then every later one (the story thread's; Ladi, 9 Dec 7:30 PM PT: "Both lines
+   * are good", and of the second, 7:29 PM: "Let's go west end"). Rook says nothing. Before them a tap showed "..." (Ladi had
+   * dropped the idea that he is one of run 8's thieves, and with it the reason for his silence).
+   */
+  porterSon: [D("The porter's son", "Da's in at the Fixer's. First night he's let me sit out."), D("The porter's son", "If it's the new lad you're after, he's down the west end with Dounia.")],
   mother: [
     [D("Fen's mother", "I can see him from here.")],
     [D("Fen's mother", "He talks about people at a fire. Who were they?"), D("Rook", "Salvagers. Their cook fed him, the same as she fed me.")],

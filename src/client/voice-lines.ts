@@ -775,6 +775,8 @@ export const VOICE_LINES: Record<string, string> = {
   "Fen|That's when she bends it, Mister, so you have to bend too.": "voice/p2/street/lamp-night3.mp3#t=103.02,105.80",
   "Dounia|Tell him what's after that, Fen.": "voice/p2/street/lamp-night3.mp3#t=106.40,107.67",
   "Fen|After that it's the whole street, Mister, so there's loads of room.": "voice/p2/street/lamp-night3.mp3#t=108.27,111.15",
+  "The porter's son|Da's in at the Fixer's. First night he's let me sit out.": "voice/p2/street/lamp-night3.mp3#t=111.77,114.42",
+  "The porter's son|If it's the new lad you're after, he's down the west end with Dounia.": "voice/p2/street/lamp-night3.mp3#t=115.07,117.48",
   "Fen|Cold. Not hot. I'll do it again cold, then, that's three times.": "voice/p2/street/fen-cold-not-hot.mp3",
   "Fen|I'll do it cold, Mister.": "voice/p2/street/fen-ill-do-it-cold.mp3",
   "Fen|I'll do it cold then set it to hot like you said... or was it the other way?": "voice/p2/street/fen-cold-then-hot-other-way.mp3",
