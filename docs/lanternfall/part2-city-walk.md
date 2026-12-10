@@ -146,7 +146,7 @@ he is]. The voice sheet is [D].
 - The Fixer's porter. He pulled the cart in run 7. He walks only where the ground is lit, and at the dark's
   edge he stops and waits without a word [run 7 as built and played].
 - About 45, a father; his son is about 17 [Cast, lf-city-porter and lf-city-porter-son; Scottish; not judged
-  by Ladi]. His son is one of run 8's two thieves [L card: "Two teens from two families"]. No name: he is
+  by Ladi]. [DROPPED, Ladi 9 Dec 5:40 PM: "Let's drop the old idea."] ~~His son is one of run 8's two thieves~~ (the card "Two teens from two families" is replaced; run 8's thieves stay faceless). No name: he is
   "the porter".
 - Few words. He talks about the thing in front of him: the wheel, the road, the hour. He gives credit the way
   a working man does, once and grudging, about the work and never about the man.
@@ -270,3 +270,16 @@ Test (`workflow/porter-son-blind.md`, three readers): "That was me, at the lamp.
 version where the player is sure"; one called "at the lamp" a little like a plot label); "I'd only have sold it.
 You'll not tell my da." first for one, last for two ("an excuse", "asks for sympathy"). All three said Rook
 should say nothing; "Go in to him." read as a lesson.
+
+DROPPED (Ladi, 9 Dec 4:31 and 5:40 PM): "the idea here is that Porter's son is no longer the thief" and "Yes
+write the new lines. Let's drop the old idea." So "That was me, at the lamp." is out. The "..." bubble ruled
+at 1:15 PM is replaced by lines.
+Voice sheet for the son [D]: about 17, Scottish lightly ("Da", "in at"). Curious about Rook and a bit awkward
+with a stranger; says the least he can; never sly, never asks for the light.
+Third visit, his lines [D, tested 9 Dec ~5:45 PM, `workflow/porter-son2-blind.md`; not yet judged]:
+- First tap: SON "Da's in at the Fixer's. First night he's let me sit out." Rook says nothing.
+- Later taps (repeats): SON "Still got it, then. In the box."
+Test: three readers, three versions; this one first for all three ("the warmest", "a lad enjoying a small
+freedom"). A version where he asked about the light and said "Da said I wasn't to ask." read as slightly sly;
+one where he said "Da says they'll not last" of the lamps was a downer. After the test "You've still got it"
+became "Still got it" (one reader called "You've" stiff).

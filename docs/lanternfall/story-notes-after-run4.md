@@ -3813,3 +3813,8 @@ my da." then "..." on later taps; Rook says nothing. Record in `part2-city-walk.
 longer the thief. Should we list the pros & cons of having him as the thief?" So "give him lines" meant lines
 for a boy who is not a thief, and my "That was me, at the lamp." went the wrong way. Pros and cons sent; the
 thief link (Ladi's card "Two teens from two families") is open until Ladi rules.
+
+**9 Dec, 5:40 PM: the porter's son is not a thief [L, story thread].** Ladi: "Yes write the new lines. Let's
+drop the old idea." The card "Two teens from two families" is replaced; run 8's thieves stay faceless; bible
+and street page updated. Night 3 lines offered [D], first for all three readers: first tap "Da's in at the
+Fixer's. First night he's let me sit out." (Rook silent); later taps "Still got it, then. In the box."
