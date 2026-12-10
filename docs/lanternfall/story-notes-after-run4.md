@@ -3841,3 +3841,5 @@ ACCEPTED by Ladi, 9 Dec 7:30 PM: "Both lines are good". The first-tap line "Da's
 night he's let me sit out." is now [A] as well. Draft mark removed at the build.
 Built (build thread's word, 9 Dec 7:59 PM): preview 435. First line once, second on every later tap; Rook
 silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8's thieves untouched.
+
+**10 Dec, 2:05 PM: sizes sent to the stills thread for the Ending 2 redraw.** Told it: Fen is 13 [L], not "about ten", walk figure 0.84 of Rook. Offspring concept A [L, 27 Nov]: one eye (yellow-green), four human arms with hands flat, lit back; "at least 3 by 3 tiles, maybe 4 by 4"; built 3 tiles wide, body about 1.8 tiles high. The lit back (wound ringed by lit lumps) is canon, so Ladi's Yard 18 ask (light from its back, no fire) fits. Placement: boy at the covered wagon's wheel, thing closing from the right in v3, flipped to the east side per Ladi (2 Dec). Distance between them is NOT ruled; the tile-to-Rook ratio is unconfirmed.
