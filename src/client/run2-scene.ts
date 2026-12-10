@@ -46,6 +46,13 @@ export const RUN2_SCENE_LOOK = {
   dust: { color: "#6f675d", n: 6, size: 1.6, spread: 1.6, rise: 1.2 },
   /** The entrance prototypes: how low it is drawn curled and flat (of its height), how fast it gets there. */
   pose: { curl: 0.45, flat: 0.14, ease: 0.2 },
+  /**
+   * The walk's ring of light (End.ring), as the stop still has it: an upright hoop a hand in front of her palm, facing it.
+   * `ahead`: tiles from her toward it; `y`: its middle off the ground; `r`, `tube`: the hoop; `glow`: a wider, fainter hoop
+   * round it; `inSec`: it opens from a point; `pulse`: its breathing; waves: every `everySec` a copy leaves it and runs to
+   * it, `grow` times as wide by then, fading (the push); `outSec`: it fades once it is over the wall.
+   */
+  ring: { color: "#f4f8ff", ahead: 0.9, y: 1.15, r: 0.5, tube: 0.045, glow: 0.16, glowA: 0.28, opacity: 0.95, inSec: 0.25, pulse: 0.06, everySec: 0.55, waveSec: 0.5, grow: 2.2, waves: 3, outSec: 0.4 },
   /** Her bar of light in The walk's ending: its colour, width (tiles), height off the ground and strength. */
   bar: { color: "#eaf2ff", width: 0.9, y: 0.9, opacity: 0.95 },
   /** Her on the map in the entrance prototypes: a plain hooded stand-in until the cast has her figure. Its height (tiles), its colours, and how fast body and head turn. */
@@ -163,6 +170,13 @@ export class Run2SceneFx {
     this.barMesh.renderOrder = 9;
     this.barMesh.visible = false;
     this.all.add(this.barMesh);
+    // The walk's ring of light at her palm, and the copies of it that run to it (RUN2_SCENE_LOOK.ring).
+    const R = RUN2_SCENE_LOOK.ring, hoop = (tube: number, a: number) => new THREE.Mesh(new THREE.TorusGeometry(R.r, tube, 10, 48), new THREE.MeshBasicMaterial({ color: R.color, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.ringFx.add(hoop(R.tube, R.opacity), hoop(R.glow, R.glowA));
+    for (let i = 0; i < R.waves; i++) this.ringWaves.push(hoop(R.tube * 1.4, 0));
+    this.ringFx.visible = false;
+    this.all.add(this.ringFx);
+    for (const w of this.ringWaves) (w.visible = false), this.all.add(w);
     this.fig.root.visible = false;
     this.all.add(this.fig.root);
     scene.add(this.all);
@@ -178,8 +192,38 @@ export class Run2SceneFx {
 
   private drank = false;
   private barMesh: THREE.Mesh;
+  private ringFx = new THREE.Group();
+  private ringWaves: THREE.Mesh[] = [];
   private sound(n: string) {
     if (RUN2.end.yard.sounds) playFightSound(n);
+  }
+
+  /** The walk's ring of light (End.ring): between her palm and it, opening, breathing, and sending its copies to it. */
+  private stepRing(s: End, t: number, hx: number, hy: number, wx: (x: number) => number, wz: (y: number) => number) {
+    const R = RUN2_SCENE_LOOK.ring, g = s.ring, it = s.it;
+    const age = g ? ((s.tick - g.tick + t) * TICK_MS) / 1000 : -1, gone = g?.until !== undefined ? ((s.tick - g.until + t) * TICK_MS) / 1000 : -1;
+    const k = !g || !it || age < 0 ? 0 : Math.min(1, age / R.inSec) * (gone < 0 ? 1 : Math.max(0, 1 - gone / R.outSec));
+    this.ringFx.visible = k > 0;
+    for (const w of this.ringWaves) w.visible = false;
+    if (!k || !it) return;
+    const ax = wx(hx), az = wz(hy), bx = wx(it.x), bz = wz(it.y), d = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / d, uz = (bz - az) / d;
+    const face = Math.atan2(ux, uz), at = Math.min(R.ahead, d * 0.4);
+    this.ringFx.position.set(ax + ux * at, R.y, az + uz * at);
+    this.ringFx.rotation.set(0, face, 0);
+    this.ringFx.scale.setScalar(k * (1 + R.pulse * Math.sin(age * 9)));
+    this.ringFx.children.forEach((m, i) => (((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = (i ? R.glowA : R.opacity) * k));
+    // The push: each copy leaves the ring and runs to it, wider and fainter as it goes; none once it is over the wall.
+    if (gone >= 0) return;
+    this.ringWaves.forEach((w, i) => {
+      const u = (age - R.inSec - i * R.everySec) / R.waveSec, j = u - Math.floor(u / (R.everySec * R.waves / R.waveSec)) * ((R.everySec * R.waves) / R.waveSec);
+      if (u < 0 || j > 1) return;
+      const reach = at + (d - at - 0.6) * j;
+      w.visible = true;
+      w.position.set(ax + ux * reach, R.y, az + uz * reach);
+      w.rotation.set(0, face, 0);
+      w.scale.setScalar(1 + (R.grow - 1) * j);
+      (w.material as THREE.MeshBasicMaterial).opacity = R.opacity * 0.7 * (1 - j);
+    });
   }
 
   step(o: { s: End; t: number; time: number; half: { w: number; h: number }; at: (id: number) => THREE.Vector3 | undefined; anim?: (id: number) => Swing | undefined }) {
@@ -228,6 +272,7 @@ export class Run2SceneFx {
         this.barMesh.rotation.z = -Math.atan2(bz - az, bx - ax);
         (this.barMesh.material as THREE.MeshBasicMaterial).opacity = B.opacity * bk;
       }
+      this.stepRing(s, t, f.her.x, f.her.y, wx, wz);
       // Its drink loop, for as long as its face is in the fire (the fight's own sound).
       if (RUN2.end.yard.sounds && !!s.drink !== this.drank) fightDrink((this.drank = !!s.drink));
       this.off.herSoft = s.her?.fig ? K.her.soft : 0;

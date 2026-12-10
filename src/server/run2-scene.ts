@@ -547,13 +547,14 @@ export class YardEnding {
       const W = G.one;
       if (e === 3) (this.herLight = OFFSPRING.her.full), this.show("run2-rook");
       // It comes at a step past where she will be next tick, so the halt leaves `stop` tiles between them; from then on it is always `lead` steps ahead of her.
-      if (e >= 3 && E.stop < 0 && this.come(ahead(2), W.speed, W.stop)) (E.stop = e), this.show("run2-stop");
+      if (e >= 3 && E.stop < 0 && this.come(ahead(2), W.speed, W.stop)) (E.stop = e), this.show("run2-stop"), (this.ring = { tick: vt });
       if (E.stop >= 0 && E.out < 0 && e > E.stop) {
         const q = ahead(W.lead);
         if ((q[0] !== it.x || q[1] !== it.y) && this.furrows.length < W.furrows && e > E.stop) this.furrows.push([it.x, it.y]);
         (it.x = q[0]), (it.y = q[1]), (it.face = Math.atan2(her.y - it.y, her.x - it.x));
         if (idx + W.lead > iIt) {
           E.out = e;
+          if (this.ring) this.ring.until = vt;
           (it.leap = { from: [it.x, it.y], to: W.out, t0: vt - 1, ticks: this.T(W.outSec) }), (it.x = W.out[0]), (it.y = W.out[1]);
         }
       }
@@ -603,6 +604,8 @@ export class YardEnding {
   private boyLit = true;
   private herLook: Spot | null = null;
   private bar: { from: Spot; to: Spot; tick: number } | null = null;
+  /** The walk's ring of light at her palm (End.ring). */
+  private ring: { tick: number; until?: number } | null = null;
   private after(vt: number, b: number) {
     const Y = RUN2.end.yard, G = Y.gate, A = G.after, S = this.aft, it = this.it!, g = this.game, R3 = run3Starts();
     if (b === 1) {
@@ -822,6 +825,7 @@ export class YardEnding {
       ...(w?.in ? { her: { id: w.who.id, ...this.b([w.x, w.y]), px: this.b([w.px, w.py]).x, py: this.b([w.px, w.py]).y, light: this.herLight >= 0 ? this.herLight : Y.solenne.light, full: OFFSPRING.her.full, ...(Y.gate.on ? { fig: true as const } : {}), ...(this.herLook ? { look: this.b(this.herLook) } : this.herEast ? { look: this.b(run3Starts().boy) } : {}) } } : {}),
       ...(b?.in ? { boy: { id: b.who.id, ...this.b([b.x, b.y]), px: this.b([b.px, b.py]).x, py: this.b([b.px, b.py]).y, ...(this.boyLit ? {} : { lit: false as const }) } } : {}),
       ...(this.shove >= 0 ? { shove: this.shove } : {}),
+      ...(this.ring ? { ring: { ...this.ring } } : {}),
       ...(this.bar ? { bar: { from: this.b(this.bar.from), to: this.b(this.bar.to), tick: this.bar.tick } } : {}),
       ...(this.aft.white >= 0 && this.aft.lids < 0 ? { white: this.aft.white } : {}),
       ...(this.aft.lids >= 0 ? { lids: this.aft.lids } : {}),

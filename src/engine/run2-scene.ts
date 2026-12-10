@@ -278,6 +278,12 @@ export interface Run2SceneView {
     boy?: { id: number; x: number; y: number; px: number; py: number; lit?: false };
     /** The tick she shoved it. */
     shove?: number;
+    /**
+     * The walk: the ring of light at her open palm that holds it off and pushes it back (Ladi, 10 Dec 9:30 AM PT: "When
+     * p2-entrance-stop plays or right after, can we add a ring of light animation like the still that pushes the offspring
+     * backwards?"). Up from `tick` (the stop), between her hand and it; gone after `until` (it is over the wall).
+     */
+    ring?: { tick: number; until?: number };
     /** Her bar of light across the yard, from her to it, from this tick (The walk's ending). */
     bar?: { from: { x: number; y: number }; to: { x: number; y: number }; tick: number };
     /** The screen goes white from this tick (her blast blinds him), and stays white until `lids`. */
