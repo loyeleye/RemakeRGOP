@@ -3839,3 +3839,5 @@ ACCEPTED by Ladi, 9 Dec 7:29 PM: "Let's go west end". The porter's son on night 
 These replace the "..." bubble. Sent to the build (first-tap line marked as a draft) and to the voice thread's list.
 ACCEPTED by Ladi, 9 Dec 7:30 PM: "Both lines are good". The first-tap line "Da's in at the Fixer's. First
 night he's let me sit out." is now [A] as well. Draft mark removed at the build.
+Built (build thread's word, 9 Dec 7:59 PM): preview 435. First line once, second on every later tap; Rook
+silent; no draft marks; both voiced with the gameplay thread's Puck takes. Run 8's thieves untouched.
