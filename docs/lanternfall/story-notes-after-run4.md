@@ -3802,3 +3802,9 @@ run 8's street, thieves included, is a plain hooded figure made in code (src/cli
 nights 2 and 3. Nothing was ever swapped. So the story's "his son is one of run 8's thieves" is not on screen,
 and his silence on night 3 has no visible cause. The "..." bubble is built (preview 434). Put to Ladi: give one
 run 8 thief his figure, or let it stand.
+
+**9 Dec, 4:06 PM: the porter's son gets a line on night 3 [L, story thread].** Ladi: "Option 2 does not work.
+The alternative is to give him lines. I think Option 1 is difficult because you see multiple different thieves
+walk down the street so seeing multiple instances of the Porter's son would look less realistic. I think that
+we give him lines." Offered at 4:07 PM, tested with three readers: SON "That was me, at the lamp. You'll not tell
+my da." then "..." on later taps; Rook says nothing. Record in `part2-city-walk.md`.
