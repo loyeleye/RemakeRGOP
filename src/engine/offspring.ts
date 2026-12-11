@@ -174,12 +174,13 @@ export const OFFSPRING = {
       ticks: 3,
       up: 2.4,
       say: [
-        "That is a piece of my light. Uncovered, it opens that thing's back, and it brings the thing straight to you.",
-        "Keep it covered until you are behind it.",
+        // The run 4 trim (the story thread, ruled by Ladi 11 Dec 11:20 PM PT, "That works, yes"): the rest of the first line and
+        // "Keep it covered until you are behind it." are out, the hints teach that. Its take is the old one cut at "light.".
+        "That is a piece of my light.",
         "Run with that and I'll know where you are.",
       ],
       /** How many of `say` are drafts, from the first. */
-      drafts: 2,
+      drafts: 0,
       /** Each line stays up this long before the next: `lineSec` and `perChar` a letter (seconds). */
       lineSec: 1.2,
       perChar: 0.045,

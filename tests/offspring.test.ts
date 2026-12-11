@@ -84,8 +84,9 @@ describe("story panels: run 4's shard throw", () => {
       const hers = said.filter((l) => T.say.includes(l.text));
       expect(fist).toBe(true);
       expect(hers.map((l) => l.text)).toEqual(T.say);
-      expect(hers.map((l) => !!l.draft)).toEqual([true, true, false]);
-      expect(hers.map((l) => !!l.quiet)).toEqual([false, false, false]);
+      // Both ruled (the run 4 trim, 11 Dec), and both voiced: the first by its old take cut at "light.".
+      expect(hers.map((l) => !!l.draft)).toEqual([false, false]);
+      expect(hers.map((l) => !!l.quiet)).toEqual([false, false]);
     }
   });
 });
