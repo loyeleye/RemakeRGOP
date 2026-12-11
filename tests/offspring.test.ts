@@ -501,9 +501,9 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     p.tick();
     expect(f().teach?.hint).toBe("strike");
     expect(f().it.strike).toBe(2);
-    expect(said()).not.toContain(T.say.strike);
+    // Her "strike" order is cut (the run 4 trim, 11 Dec): the hint teaches it, and nothing empty is said.
     p.tick(T.wait);
-    expect(said()).toContain(T.say.strike);
+    expect(said()).not.toContain("");
     p.send({ t: "fight", hit: true });
     p.tick();
     expect(f().teach?.hint).toBe("pull");
@@ -717,7 +717,8 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
     expect(p.x.her.doing).toBe("rest");
     expect(p.x.wound.open).toBe(true);
     expect(p.room.storyView().fight!.teach?.hint).toBe("loose");
-    expect(p.lines.some((l) => l.text === OFFSPRING.teach.say.loose)).toBe(true);
+    // Her loose-wound line is cut (the run 4 trim, 11 Dec): the hint alone.
+    expect(p.lines.some((l) => l.who === "Solenne" && !l.text)).toBe(false);
     // It crawls at wound.crawl while loose.
     const a = { x: p.x.it.x, y: p.x.it.y };
     p.tick();
@@ -789,14 +790,13 @@ describe("Part 2, runs 3 and 4: the offspring fight", () => {
       OFFSPRING.hop.on = hop;
     });
 
-    it("her four hunt lines (Ladi's pick), each once, the first time its hint shows", () => {
+    it("her hunt lines: the strike, pull and home ones are cut (the run 4 trim, 11 Dec), so the strike hint shows with no line from her", () => {
       const p = play(4), H = OFFSPRING.teach.huntSay;
-      for (let i = 0; i < 12; i++) p.tick();
+      expect([H.strike, H.pull, H.home]).toEqual(["", "", ""]);
+      expect(H.eye).toBeTruthy();
+      for (let i = 0; i < 18; i++) p.tick();
       expect(p.room.storyView().fight!.teach?.hint).toBe("strike");
-      expect(p.lines.filter((l) => l.text === H.strike).length).toBe(1);
-      expect(p.lines.some((l) => l.text === OFFSPRING.teach.say.strike)).toBe(false);
-      for (let i = 0; i < 6; i++) p.tick();
-      expect(p.lines.filter((l) => l.text === H.strike).length).toBe(1);
+      expect(p.lines.some((l) => l.who === "Solenne" && !l.text)).toBe(false);
     });
 
     it("strikes from behind whenever it isn't looking, held or not, and each pull flings a light that lies loose and lit, to be pulled to the fire", () => {

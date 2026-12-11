@@ -225,17 +225,18 @@ export const OFFSPRING = {
       /** Round 1's hold starts, the shard thrown. Always. */
       show: "Get behind it and uncover the shard, Salvage.",
       /** Behind it with the shard out: only if he waits `wait` ticks. */
-      strike: "Strike its back.",
+      // Out (the run 4 trim, 11 Dec): the hints carry these. "" is not said.
+      strike: "",
       /** The wound open: only if he waits `wait` ticks. */
-      pull: "Pull its light out and bank it.",
+      pull: "",
       /** Round 1's hold nearly spent. Always. */
       cover: "Cover the shard. I am letting go.",
       /** Round 1's dazed gap: he uncovers the shard and its eye snaps to him though it can't move. */
       sees: "With that uncovered you are the brightest thing it can see.",
       /** Round 2, as it starts eating from the brazier. Always. */
-      lure: "Draw it off the brazier with the shard, and hide it before it reaches you.",
+      lure: "",
       /** The first loose wound, as she lets go: the story thread's draft 1, picked by Ladi (27 Nov 3:35 PM). Text only, no voice. */
-      loose: "It is still open, and it is coming for the shard. Pull while it walks, and cover before it reaches you.",
+      loose: "",
     },
     /**
      * Her lines in the hunt, in place of the strike and pull above: the story thread's four, approved by Ladi as
@@ -243,9 +244,10 @@ export const OFFSPRING = {
      * voice take needs Ladi's own yes.
      */
     huntSay: {
-      strike: "It cannot see you. Go round it and strike its back.",
-      pull: "Tear the light out of it while the wound holds.",
-      home: "Pull what falls to the fire before it eats it again.",
+      // Out (the run 4 trim, 11 Dec), the hints carry them: "" is not said.
+      strike: "",
+      pull: "",
+      home: "",
       eye: "Its eye is on you. Move, or cover the shard.",
     },
     /** The hint bubbles: PLACEHOLDER WORDING, the gameplay thread's to word. */

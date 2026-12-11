@@ -1285,6 +1285,8 @@ export class FightRoom {
     const T = OFFSPRING.teach, hunt = OFFSPRING.hunt.on && this.run === 4 && key in T.huntSay;
     // Over her, as her other lines are; text only, no voice yet.
     const text = hunt ? T.huntSay[key as keyof typeof T.huntSay] : T.say[key as keyof typeof T.say];
+    // A line cut from the script (empty) is not said; its hint still shows.
+    if (!text) return;
     const line = { who: SOLENNE, text, player: SOL_ID, ...(voiced(SOLENNE, text) ? {} : { quiet: true }) };
     // During run 4's hand-off her teaching waits for her three lines about the shard.
     if (this.hand) this.afterHand.push(line);
