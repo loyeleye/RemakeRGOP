@@ -100,6 +100,7 @@ Rook looks past him at the column. No thought.
 - The other option: cut 7e, since the map already says it.
 - **RULED [L, 11 Dec 12:48 AM, card: "One still, no lines"].** Ladi asked at 12:47 AM "What's the point of having Rooks hands?"; I answered (contrast: clean hands, his split ones; the crate goes in, he stays out) and offered the still without it. The card as tapped includes his hand, so it stays unless Ladi says otherwise. Sent to the build.
 - 12:48 AM, Ladi: "Can we emphasize that contrast to the cutscene thread". Brief sent straight to the stills thread: the two pairs of hands almost touching across the edge of the light, theirs clean and lit, his split and in the dim; no faces.
+- 12:49 AM, Ladi: "We've several dozen stills of Rooks hand specifically for the shard so I don't want to overdo that look". Revised and sent: medium shot from behind Rook; the gate's clean hands take the last crate in the strip of light; Rook full figure just outside it, the light's edge stopping at his boots; the porter at the shafts. No close-up of his hand.
 
 ## 6. After run 8: the shuttered lantern [L "I like this also"]
 The shard's light shows between his fingers; people look at his hand. Zohra looks at his fist, then the empty
