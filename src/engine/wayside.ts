@@ -222,6 +222,8 @@ export const RUN6 = {
   // which is what Ladi's line says ("if he's hit").
   // Ladi, 5 Dec, 7:47 PM PT: "The run 6 offspring should have a 50% chance to do a very far jump to basically the other side of the map":
   // `wide` is that chance for each far leap (0: never), to the dry ground farthest from him; it is `wideTicks` longer in the air.
+  /** Under its body Rook is thrown clear, as in run 3 (OFFSPRING.knockdown's aside and down; Ladi, 11 Dec). 0: off. */
+  under: 1,
   strike: { near: 2, behind: 110, tears: 5, bolt: 0.6, leapEvery: 1, again: 6, far: 9, away: 4, wide: 0.5, wideTicks: 2 },
   /**
    * Its leap (Ladi, 1 Dec 2:35 PM: "It's a bit too easy to juke around the offspring by spinning around him still. He needs

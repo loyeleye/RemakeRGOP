@@ -29,6 +29,7 @@ import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { voiced } from "../engine/voiced.js";
 import { VOICE_SECONDS } from "../engine/voice-durations.js";
 import { HEAVY, stirView, type Stir } from "../engine/heavy.js";
+import { OFFSPRING } from "../engine/offspring.js";
 import { CAMPS, RUN5, RUN5_BRIDGE, RUN5_SPOTS, RUN6, RUN6_PLACE, duskDist, duskHalf, inZone, run5Fire } from "../engine/wayside.js";
 import { cleanAction } from "./granny.js";
 import { Recorder, replay, type RunRecording } from "./recorder.js";
@@ -455,7 +456,7 @@ export class WaysideRoom {
         if (this.panels && msg.done === this.panels.n) (this.panels = null), this.broadcast();
         return;
       case "act": {
-        if (!this.playing()) return;
+        if (!this.playing() || this.down > 0) return;
         if (msg.toggleRun || msg.toggleMode) this.game.command(ROOK_ID, { toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
         const action = cleanAction(msg.action, this.game);
         if (!action) return;
@@ -538,6 +539,7 @@ export class WaysideRoom {
 
   /** A round from the start: the brazier dead, the glass full, his warmth whole, the shard open. */
   round() {
+    (this.thrown = null), (this.down = 0);
     const R = this.R, shrine = shrineById(R.shrine);
     this.v5 = freshV5();
     this.panels = null;
@@ -689,6 +691,7 @@ export class WaysideRoom {
       this.fen();
       this.tellStep();
       this.offspring();
+      this.underIt();
       if (this.end || this.closing >= 0) return this.broadcast();
     }
     if (this.run === 5 || this.v5.tellAt < 0 || g.tick < this.v5.tellAt) this.hunt();
@@ -707,6 +710,7 @@ export class WaysideRoom {
     if (!play) return;
     const cmd = play(this.botView());
     if (cmd?.shard) this.turnKey();
+    if (this.down > 0) return;
     if (cmd && (cmd.action || cmd.toggleRun || cmd.toggleMode)) {
       if (cmd.action?.kind === "staff" && !this.canTouch(cmd.action.wisp)) return void this.stirIt(cmd.action.wisp);
       g.command(ROOK_ID, cmd);
@@ -741,6 +745,35 @@ export class WaysideRoom {
   private rand() {
     this.s = (this.s * 48271) % 2147483647;
     return this.s / 2147483647;
+  }
+
+  /** Run 6: thrown clear and down this many ticks more (underIt). */
+  private down = 0;
+  private thrown: { from: { x: number; y: number }; to: { x: number; y: number }; tick: number; ticks: number } | null = null;
+  /**
+   * Run 6: under its body (he walked in under it, or it came over him), he is thrown clear and lies down a moment, as in
+   * run 3 (OFFSPRING.knockdown; Ladi, 11 Dec). Not while it leaps or its eye has him: those have their own ends.
+   */
+  private underIt() {
+    const g = this.game, it = this.it, v = this.v5, K = OFFSPRING.knockdown;
+    if (this.down > 0) return void this.down--;
+    if (!RUN6.under || !K.on || !it || v.leap || v.eye >= 0 || !this.playing()) return;
+    const me = this.player(ROOK_ID), px = me.pos.x, py = me.pos.y, size = RUN6.offspring.size;
+    const d = Math.hypot(px - it.x, py - it.y);
+    if (d >= size / 2) return;
+    const c = g.board.center, a = d > 0.01 ? Math.atan2(py - it.y, px - it.x) : Math.atan2(c.y - it.y, c.x - it.x);
+    for (let k = Math.ceil(size / 2) + K.aside; k >= 1; k--) {
+      const to = pt(Math.round(it.x + Math.cos(a) * k), Math.round(it.y + Math.sin(a) * k));
+      if (g.board.inside(to) && g.board.passable(to, Mover.Walker) && !g.players.some((p) => p !== me && p.pos.x === to.x && p.pos.y === to.y)) {
+        me.pos = me.prev = to;
+        break;
+      }
+    }
+    this.thrown = { from: { x: px, y: py }, to: { x: me.pos.x, y: me.pos.y }, tick: g.tick, ticks: K.down };
+    me.path = [];
+    me.pathGoal = null;
+    g.command(ROOK_ID, { action: { kind: "idle" } });
+    this.down = K.down;
   }
 
   private player(id: number) {
@@ -1817,6 +1850,7 @@ export class WaysideRoom {
       ...(this.dbg.see ? { see: true as const } : {}),
       me: { x: me.x, y: me.y },
       ...(this.run === 6 && v.heardAt >= 0 ? { heard: { tick: v.heardAt, x: exit.x, y: exit.y } } : {}),
+      ...(this.thrown ? { thrown: this.thrown } : {}),
       ...(it ? { it: { x: it.x, y: it.y, face: it.face, size: O.size, after: it.after, ...(it.eat >= 0 ? { eating: true as const } : {}) } } : {}),
       ...(this.carry !== null ? { carry: this.carry } : {}),
       ...(this.saved >= 0 ? { saved: this.saved } : {}),

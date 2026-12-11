@@ -39,6 +39,7 @@ import { CITY } from "../engine/city.js";
 import { HEAVY } from "../engine/heavy.js";
 import { CityFx } from "./city-dress.js";
 import { city8Step } from "./city8-dress.js";
+import { KnockFx } from "./knock.js";
 import { dressCulvertGround } from "./culvert-ground.js";
 import { Run1Fx, WRECK_LOOK, dressWreck } from "./wreck-dress.js";
 import { BorderFx, dressBorder } from "./border-dress.js";
@@ -3771,6 +3772,8 @@ export class World {
 
   /** The shard's light in his fist (the wayside fires). */
   private fistGlow: THREE.Sprite | null = null;
+  /** Run 6's throw from under the offspring (knock.ts). */
+  private wayKnock: KnockFx | null = null;
   /**
    * Part 2's wayside fires (runs 5 and 6): he has no lantern now (not until Zohra's, in run 9), only the shard in his
    * fist: the staff and lantern on his model's prop bone are folded away, and the shard glows in his right hand while
@@ -5874,6 +5877,12 @@ export class World {
     if (st.city && this.cityFx) {
       const rig = this.players.get(st.me);
       city8Step(this.cityFx.all, { city: st.city, t: st.t, tick: st.snap.tick, time, rook: rig ? { root: rig.root, body: rig.body ?? null, anim: (rig.body?.userData.anim as CastAnim | undefined) ?? null, face: (a) => (rig.facing = a) } : null });
+    }
+    // Run 6: Rook thrown clear from under the offspring (knock.ts, as run 3's), over where his figure was just put.
+    if (st.wayside?.thrown || this.wayKnock) {
+      const rig = this.players.get(st.me), bw = st.shrine.board.width / 2, bh = st.shrine.board.height / 2;
+      this.wayKnock ??= new KnockFx();
+      this.wayKnock.step(st.wayside?.thrown ?? null, { t: st.t, tick: st.snap.tick, time, parent: this.scene, bx: (x) => x + 0.5 - bw, bz: (y) => y + 0.5 - bh, rook: rig ? { root: rig.root, body: rig.body ?? null, anim: (rig.body?.userData.anim as CastAnim | undefined) ?? null, face: (a) => (rig.facing = a) } : null });
     }
 
     // My reach square and walk marker.

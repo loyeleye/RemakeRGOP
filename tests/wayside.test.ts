@@ -1,3 +1,4 @@
+import { OFFSPRING } from "../src/engine/offspring.js";
 import { PANELS } from "../src/engine/panels.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { HEAVY } from "../src/engine/heavy.js";
@@ -622,6 +623,36 @@ describe("Part 2, run 6, the second wayside fire", () => {
       frames.push(JSON.stringify([q.state.tries, q.state.game.tick, me.x, me.y, q.state.shard, it ? [+it.x.toFixed(3), +it.y.toFixed(3), +it.face.toFixed(4)] : null]));
     });
     expect(frames).toEqual(rec.frames.map((f) => JSON.stringify([f.round, f.tick, f.rook[0], f.rook[1], f.shard, f.it])));
+  });
+
+  it("walking in under it throws him clear, as in run 3: he lies down a moment and his orders wait (Ladi, 11 Dec)", () => {
+    const r = room6(8);
+    toIt(r);
+    if (r.state.shard) r.turnKey();
+    const g = r.state.game, me = g.players[0]!, K = OFFSPRING.knockdown;
+    for (const w of g.wisps) g.away.set(w.id, 1e9);
+    for (let i = 0; i < 200 && r.state.it!.eat < 0; i++) r.onTick();
+    const it = r.state.it!;
+    // Right under its middle.
+    me.pos = me.prev = { x: Math.round(it.x), y: Math.round(it.y) };
+    r.onTick();
+    const th = r.storyView().wayside!.thrown!;
+    expect(th).toBeDefined();
+    expect(th.ticks).toBe(K.down);
+    expect(Math.hypot(me.pos.x - r.state.it!.x, me.pos.y - r.state.it!.y)).toBeGreaterThanOrEqual(RUN6.offspring.size / 2);
+    // Down: a walk order is let drop.
+    const at = { ...me.pos };
+    r.connect(() => {}).message(JSON.stringify({ t: "act", action: { kind: "walk", to: { x: at.x + 3, y: at.y } } }));
+    r.onTick();
+    r.onTick();
+    expect(me.pos).toEqual(at);
+    // Up again after his ticks down, and he can walk.
+    for (let i = 0; i < K.down && (r as unknown as { down: number }).down > 0; i++) r.onTick();
+    const to = [1, -1].flatMap((sx) => [{ x: at.x + 3 * sx, y: at.y }, { x: at.x, y: at.y - 3 * sx }]).find((q) => g.board.passable(q, Mover.Walker))!;
+    r.connect(() => {}).message(JSON.stringify({ t: "act", action: { kind: "walk", to } }));
+    r.onTick();
+    r.onTick();
+    expect(me.pos).not.toEqual(at);
   });
 
   it("v5: the ring on its back shows with the shard out and him in reach, and a tap behind it strikes", () => {
