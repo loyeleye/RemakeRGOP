@@ -1,0 +1,11 @@
+# Rook at the day walk's sign: acting notes for the Gemini revoice (story thread, 11 Dec 2026)
+
+For the voice thread's revoice, which Ladi asked for in the build thread on 11 Dec at 12:34 AM. The words are locked [L/A, 3 Dec]. These notes are my drafts.
+
+**The scene.** Dusk on the day walk. Rook has stepped off the road down a short path to a sign: "PATH AHEAD HAS NO LAMPS. BEWARE OF NIGHTSHADES." Solenne has come to stand at his side, and the boy, Fen, is a few steps behind her. On the dark ground past the sign stand three nightshades, shadows in the shape of people. The third one is no taller than the boy. They draw back as she comes near. Rook speaks to Solenne only, close and hushed, because the boy is right there.
+
+| Line | What he has just heard or seen | What he wants | Note (feeling first) |
+|---|---|---|---|
+| "One of them looks like a child." | Solenne: "If you want to get killed on your own, Salvage, that's your problem.", said while she looks at the boy. He has been staring at the smallest shape. | To make her look at the small one. He is not arguing with her. | Unsettled, then a father's reflex. He has a nine-year-old at home, and the small shape is her size. Close and hushed, for her ear alone, so the boy does not hear. A plain statement, not a question, with no drama in it. |
+| "I go cold when one of their shadows touches me." | Solenne: "Every one of them was a person until the light was taken out." | To know what is happening to him. He reports it the way a working man describes a fault in a machine. | Disturbed, and holding it in. He takes her fact and answers with one of his own, the thing his body has been telling him all evening. Practical and level, a little tight in the throat. He does not sound afraid for himself. |
+| "I thought I was only clearing the dark." | Solenne: "It is feeling for a way in, and you have no light to keep it out." It lands that the light he pulled every night was what was left of people. | For her to tell him he is wrong. | Shaken, then emptied out. The picture he had of his own work has just come apart. The weight is on "only". Said under his breath, more to himself than to her, trailing off at "dark" instead of finishing hard. No tears. Her answer cuts in after it. |
