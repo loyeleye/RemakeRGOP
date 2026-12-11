@@ -213,7 +213,7 @@ export const PANELS = {
    */
   "run7-crack": {
     fade: 0.4,
-    panels: [{ slot: "p2-gate-crack", hold: 4, ph: "Night, close, from Rook's side. The order's small gate open a hand's width; clean white light across wet cobbles. Through the crack, two clean, pale hands in good cuffs lift a crate off the cart. Rook's split-knuckled hand is still on the next crate." }],
+    panels: [{ slot: "p2-gate-crack", hold: 4, ph: "Night, close, from Rook's side. The order's great double gate, in its alcove, open a hand's width; clean white light across wet cobbles. Through the crack, a clean, pale hand takes the crate the porter lifts off the cart. Rook watches from the lane." }],
   },
   /** Run 1's end on its board (RUN1.end.scene): the one picture kept, as Outrider looks up at the net. No lines on it: his are said on the board. */
   "run1-b2": {
