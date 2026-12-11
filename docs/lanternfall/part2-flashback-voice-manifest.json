@@ -1,0 +1,706 @@
+{
+ "The sister|Hold still. You've a crowd to face.": {
+  "file": "f1/sister-hold-still.mp3",
+  "piece": "f1",
+  "seconds": 2.33,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Kore (unpicked Mabry tryout)",
+  "made": "2026-11-30"
+ },
+ "An examiner|Trainee Eight.": {
+  "file": "f1/examiner-trainee-eight.mp3",
+  "piece": "f1",
+  "seconds": 0.74,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Schedar (unpicked fixer tryout), kept apart from the officer's Orus",
+  "made": "2026-11-30"
+ },
+ "The sister|Down there nothing gives you a second pull.": {
+  "file": "f1b/sister-second-pull.mp3",
+  "piece": "f1b",
+  "seconds": 2.62,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Kore (unpicked Mabry tryout)",
+  "made": "2026-11-30"
+ },
+ "The officer|Hesta.": {
+  "file": "f1b/officer-hesta.mp3",
+  "piece": "f1b",
+  "seconds": 0.53,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Orus (unpicked Garrick tryout), lowered 1",
+  "made": "2026-11-30"
+ },
+ "The girl|Here!": {
+  "file": "f1b/girl-here.mp3",
+  "piece": "f1b",
+  "seconds": 0.36,
+  "status": "FINAL",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "Trainee|She's not going to.": {
+  "file": "f1/n1-not-going-to.mp3",
+  "piece": "f1",
+  "seconds": 1.03,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Puck (unpicked Fen tryout)",
+  "made": "2026-11-30"
+ },
+ "Trainee Four|She's going to.": {
+  "file": "f1/n4-going-to.mp3",
+  "piece": "f1",
+  "seconds": 0.84,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Leda (unpicked Lumi tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|Clear the water!": {
+  "file": "f1/girl-clear-the-water.mp3",
+  "piece": "f1",
+  "seconds": 0.84,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "Trainee|Off the top! Off the top one! Did everybody see?": {
+  "file": "f1/n1-off-the-top.mp3",
+  "piece": "f1",
+  "seconds": 3.12,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Puck (unpicked Fen tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|Did I clear the steps? Tell me I cleared the steps.": {
+  "file": "f1/girl-cleared-the-steps.mp3",
+  "piece": "f1",
+  "seconds": 2.62,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "Trainee Four|You cleared the steps. You soaked the whole bank.": {
+  "file": "f1/n4-soaked-the-bank.mp3",
+  "piece": "f1",
+  "seconds": 2.35,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Leda (unpicked Lumi tryout)",
+  "made": "2026-11-30"
+ },
+ "A third friend|My shoes were on the dry bit. I put them on the dry bit, and now look at them.": {
+  "file": "f1/friend3-shoes.mp3",
+  "piece": "f1",
+  "seconds": 4.63,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Iapetus (unpicked Rook tryout), raised 2",
+  "made": "2026-11-30"
+ },
+ "The girl|Come in, then, they can't get any wetter.": {
+  "file": "f1/girl-come-in.mp3",
+  "piece": "f1",
+  "seconds": 2.23,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The girl|They're saying it's this year. That Dawn's going below.": {
+  "file": "f1/girl-this-year-dawn.mp3",
+  "piece": "f1",
+  "seconds": 2.52,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The friend|They say that every year.": {
+  "file": "f1/friend-every-year.mp3",
+  "piece": "f1",
+  "seconds": 1.3,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Despina (unpicked Tilda tryout, a child's reading), raised 2; recast 30 Nov after Ladi heard Solenne in the first pick",
+  "made": "2026-11-30"
+ },
+ "The girl|My sister says it's true this time.": {
+  "file": "f1/girl-sister-says.mp3",
+  "piece": "f1",
+  "seconds": 1.63,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The friend|Then you had better learn to trim a wick. Yours is smoking.": {
+  "file": "f1/friend-trim-a-wick.mp3",
+  "piece": "f1",
+  "seconds": 3.43,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Despina (unpicked Tilda tryout, a child's reading), raised 2; recast 30 Nov after Ladi heard Solenne in the first pick",
+  "made": "2026-11-30"
+ },
+ "The girl|It's smoking because you gave me the bad shears.": {
+  "file": "f1/girl-bad-shears.mp3",
+  "piece": "f1",
+  "seconds": 2.57,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "An elder of Dawn|Our elders have felt it stir. Dawn goes below before the new moon, to find the light that will end it. Its brightest will go, and three of this year's trainees with them.": {
+  "file": "f1/elder-call.mp3",
+  "piece": "f1",
+  "seconds": 9.34,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Enceladus (unpicked ferryman tryout), lowered 1",
+  "made": "2026-11-30"
+ },
+ "The girl|This year. It's this year.": {
+  "file": "f1/girl-its-this-year.mp3",
+  "piece": "f1",
+  "seconds": 1.7,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "A woman in the crowd|Your sister will be going, then.": {
+  "file": "f1/woman-your-sister.mp3",
+  "piece": "f1",
+  "seconds": 1.9,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Pulcherrima (unpicked Maudie tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|She'll be leading half of them.": {
+  "file": "f1/girl-leading-half.mp3",
+  "piece": "f1",
+  "seconds": 1.27,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The girl|I am still.": {
+  "file": "f1/girl-i-am-still.mp3",
+  "piece": "f1",
+  "seconds": 0.77,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The sister|You've been bouncing since breakfast.": {
+  "file": "f1/sister-bouncing.mp3",
+  "piece": "f1",
+  "seconds": 2.16,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Kore (unpicked Mabry tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|Wave if I'm doing well?": {
+  "file": "f1/girl-wave.mp3",
+  "piece": "f1",
+  "seconds": 1.46,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The sister|I'm sitting with the examiners. I won't be waving at anybody.": {
+  "file": "f1/sister-wont-be-waving.mp3",
+  "piece": "f1",
+  "seconds": 3.53,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Kore (unpicked Mabry tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|You'll wave.": {
+  "file": "f1/girl-youll-wave.mp3",
+  "piece": "f1",
+  "seconds": 0.65,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "Trainee|Is it true they've all come down for this one?": {
+  "file": "f1/n1-all-come-down.mp3",
+  "piece": "f1",
+  "seconds": 1.8,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Puck (unpicked Fen tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|They've come for all of us.": {
+  "file": "f1/girl-come-for-all.mp3",
+  "piece": "f1",
+  "seconds": 1.25,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "Trainee|They haven't come for me. I was sick on the court.": {
+  "file": "f1/n1-sick-on-the-court.mp3",
+  "piece": "f1",
+  "seconds": 2.57,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Puck (unpicked Fen tryout)",
+  "made": "2026-11-30"
+ },
+ "First elder|Is this the younger one?": {
+  "file": "f1/elder1-younger-one.mp3",
+  "piece": "f1",
+  "seconds": 0.91,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Enceladus (unpicked ferryman tryout), lowered 1",
+  "made": "2026-11-30"
+ },
+ "Second elder|It is. Watch her hands.": {
+  "file": "f1/elder2-watch-her-hands.mp3",
+  "piece": "f1",
+  "seconds": 1.63,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Erinome (unpicked grandmother tryout)",
+  "made": "2026-11-30"
+ },
+ "An examiner|Turn the glass.": {
+  "file": "f1/examiner-turn-the-glass.mp3",
+  "piece": "f1",
+  "seconds": 0.84,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Schedar (unpicked fixer tryout), kept apart from the officer's Orus",
+  "made": "2026-11-30"
+ },
+ "An examiner|Glass is out. First, Trainee Eight. Second, Trainee Three. Third, Trainee Six.": {
+  "file": "f1b/examiner-scores.mp3",
+  "piece": "f1b",
+  "seconds": 5.71,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Schedar (unpicked fixer tryout), kept apart from the officer's Orus",
+  "made": "2026-11-30"
+ },
+ "The girl|Did you see?": {
+  "file": "f1b/girl-did-you-see.mp3",
+  "piece": "f1b",
+  "seconds": 0.7,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The sister|I saw.": {
+  "file": "f1b/sister-i-saw.mp3",
+  "piece": "f1b",
+  "seconds": 0.82,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Kore (unpicked Mabry tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|I know.": {
+  "file": "f1b/girl-i-know.mp3",
+  "piece": "f1b",
+  "seconds": 0.7,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The sister|Nobody knows till they've been. You stay where I can see you.": {
+  "file": "f1b/sister-stay-where-i-can-see.mp3",
+  "piece": "f1b",
+  "seconds": 3.14,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Kore (unpicked Mabry tryout)",
+  "made": "2026-11-30"
+ },
+ "The girl|I'll stay close to you. I promise.": {
+  "file": "f1b/girl-stay-close.mp3",
+  "piece": "f1b",
+  "seconds": 1.66,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Zephyr (unpicked Nell tryout), kept apart from adult Hesta's Gacrux",
+  "made": "2026-11-30"
+ },
+ "The friend|I'll keep your lamps trimmed till you're back.": {
+  "file": "f1b/friend-keep-your-lamps.mp3",
+  "piece": "f1b",
+  "seconds": 2.04,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Despina (unpicked Tilda tryout, a child's reading), raised 2; recast 30 Nov after Ladi heard Solenne in the first pick",
+  "made": "2026-11-30"
+ },
+ "The officer|Answer when you're called.": {
+  "file": "f1b/officer-answer-when-called.mp3",
+  "piece": "f1b",
+  "seconds": 1.18,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Orus (unpicked Garrick tryout), lowered 1",
+  "made": "2026-11-30"
+ },
+ "The officer|Brin.": {
+  "file": "f1b/officer-brin.mp3",
+  "piece": "f1b",
+  "seconds": 0.62,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Orus (unpicked Garrick tryout), lowered 1",
+  "made": "2026-11-30"
+ },
+ "Trainee|Here.": {
+  "file": "f1b/n1-here.mp3",
+  "piece": "f1b",
+  "seconds": 0.34,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Puck (unpicked Fen tryout)",
+  "made": "2026-11-30"
+ },
+ "The officer|Odile.": {
+  "file": "f1b/officer-odile.mp3",
+  "piece": "f1b",
+  "seconds": 0.62,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Orus (unpicked Garrick tryout), lowered 1",
+  "made": "2026-11-30"
+ },
+ "Trainee Four|Here.": {
+  "file": "f1b/n4-here.mp3",
+  "piece": "f1b",
+  "seconds": 0.5,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Leda (unpicked Lumi tryout)",
+  "made": "2026-11-30"
+ },
+ "Trainee Four|The whole bench is full. Even the old one with the stick, and he never comes down.": {
+  "file": "f1/n4-whole-bench.mp3",
+  "piece": "f1",
+  "seconds": 4.2,
+  "status": "DRAFT",
+  "source": "sogni-copy",
+  "voice": "placeholder: Leda (unpicked Lumi tryout)",
+  "made": "2026-11-30"
+ },
+ "Trainee|If she goes off the top one, do we all have to?": {
+  "file": "f1/n1-top-one.mp3",
+  "piece": "f1",
+  "seconds": 2.38,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Puck copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "Trainee Four|She's taken her shoes off.": {
+  "file": "f1/n4-shoes-off.mp3",
+  "piece": "f1",
+  "seconds": 1.32,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Leda copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|It's deep! Probably!": {
+  "file": "f1/girl-deep-probably.mp3",
+  "piece": "f1",
+  "seconds": 1.44,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "Trainee Four|You've got weed in your hair.": {
+  "file": "f1/n4-weed.mp3",
+  "piece": "f1",
+  "seconds": 1.39,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Leda copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|Did everybody see how far out I got?": {
+  "file": "f1/girl-how-far-out.mp3",
+  "piece": "f1",
+  "seconds": 1.9,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "Trainee|Do I have to do the top one now?": {
+  "file": "f1/n1-top-one-now.mp3",
+  "piece": "f1",
+  "seconds": 1.54,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Puck copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|So get in! Race you to the far side!": {
+  "file": "f1/girl-race-you.mp3",
+  "piece": "f1",
+  "seconds": 2.52,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|If they call it this year, I'm going below.": {
+  "file": "f1/girl-going-below.mp3",
+  "piece": "f1",
+  "seconds": 1.87,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The friend|Careful, that one's still hot from...": {
+  "file": "f1/friend-still-hot.mp3",
+  "piece": "f1",
+  "seconds": 1.46,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Despina copy raised 2, cloned from the 30 Nov flashback takes; never grown Solenne's voice",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|Ow!": {
+  "file": "f1/girl-ow.mp3",
+  "piece": "f1",
+  "seconds": 0.62,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The caller|Dawn goes below before the new moon! Three of this year's trainees go with them!": {
+  "file": "f1/caller-dawn-goes-below.mp3",
+  "piece": "f1",
+  "seconds": 4.15,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Enceladus copy lowered 1, cloned from the 30 Nov elder's call",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|At the front! And I'm going right behind her. Where do I put my name?": {
+  "file": "f1/girl-at-the-front.mp3",
+  "piece": "f1",
+  "seconds": 4.1,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The sister|Hold still.": {
+  "file": "f1/sister-hold-still-e.mp3",
+  "piece": "f1",
+  "seconds": 0.77,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Kore copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|I can't. What if I miss the first one?": {
+  "file": "f1/girl-miss-the-first.mp3",
+  "piece": "f1",
+  "seconds": 2.26,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The sister|Then you pull again. That's all the court is, a thing you can do twice. Elbows in when you turn.": {
+  "file": "f1/sister-pull-again.mp3",
+  "piece": "f1",
+  "seconds": 5.98,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Kore copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|Will you wave?": {
+  "file": "f1/girl-will-you-wave.mp3",
+  "piece": "f1",
+  "seconds": 0.84,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The sister|I sit with the examiners today. I'm not allowed. Look for the one sitting on her hands.": {
+  "file": "f1/sister-on-her-hands.mp3",
+  "piece": "f1",
+  "seconds": 6.07,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Kore copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|Is my collar straight?": {
+  "file": "f1/girl-collar-straight.mp3",
+  "piece": "f1",
+  "seconds": 1.03,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "Trainee Four|Even the old one with the stick has come down, and he never comes down.": {
+  "file": "f1/n4-old-one-stick.mp3",
+  "piece": "f1",
+  "seconds": 3.6,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Leda copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "Trainee|I was sick on the court. Do they take marks off for that?": {
+  "file": "f1/n1-marks-off.mp3",
+  "piece": "f1",
+  "seconds": 2.74,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Puck copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "Second elder|That's her.": {
+  "file": "f1/elder2-thats-her.mp3",
+  "piece": "f1",
+  "seconds": 0.53,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Erinome copy, cloned from the 30 Nov flashback take",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|You're not allowed!": {
+  "file": "f1b/girl-not-allowed.mp3",
+  "piece": "f1b",
+  "seconds": 0.96,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The sister|I know.": {
+  "file": "f1b/sister-i-know.mp3",
+  "piece": "f1b",
+  "seconds": 0.7,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Kore copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|I'll be fine.": {
+  "file": "f1b/girl-ill-be-fine.mp3",
+  "piece": "f1b",
+  "seconds": 0.84,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The sister|You stay where I can see you.": {
+  "file": "f1b/sister-where-i-can-see.mp3",
+  "piece": "f1b",
+  "seconds": 1.68,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Kore copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|Right beside you, the whole way down.": {
+  "file": "f1b/girl-right-beside-you.mp3",
+  "piece": "f1b",
+  "seconds": 1.82,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The girl|Trim my lamps while I'm gone? Badly, so they miss me!": {
+  "file": "f1b/girl-trim-my-lamps.mp3",
+  "piece": "f1b",
+  "seconds": 3.14,
+  "status": "DRAFT",
+  "source": "sogni-clone",
+  "voice": "placeholder: Zephyr copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The friend|Worse than you? That'll be difficult.": {
+  "file": "f1b/friend-worse-than-you.mp3",
+  "piece": "f1b",
+  "seconds": 1.9,
+  "status": "LADI'S WORDING",
+  "source": "sogni-clone",
+  "voice": "placeholder: Despina copy raised 2, cloned from the 30 Nov flashback takes; never grown Solenne's voice",
+  "made": "2026-12-01",
+  "take": "E"
+ },
+ "The sister|Coat on top where you can reach it, Trainee Eight. We're called before light.": {
+  "file": "f1b/sister-coat-on-top.mp3",
+  "piece": "f1b",
+  "seconds": 4.58,
+  "status": "LADI'S WORDING",
+  "source": "sogni-clone",
+  "voice": "placeholder: Kore copy, cloned from the 30 Nov flashback takes",
+  "made": "2026-12-01",
+  "take": "E"
+ }
+}
