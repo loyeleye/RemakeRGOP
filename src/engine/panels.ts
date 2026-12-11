@@ -207,6 +207,14 @@ export const PANELS = {
       { slot: "p2-panel-run6-road", hold: 1.8, ph: "The yard's glow; the other offspring turn toward the road." },
     ],
   },
+  /**
+   * 7e, the gate, in run 7's end as the crates start in (the story thread's beat, ruled by Ladi 11 Dec 12:48 AM PT: "One still, no
+   * lines"). The picture is the stills thread's to draw; until it is, its card shows. Then the gate shuts on the map, as built.
+   */
+  "run7-crack": {
+    fade: 0.4,
+    panels: [{ slot: "p2-gate-crack", hold: 4, ph: "Night, close, from Rook's side. The order's small gate open a hand's width; clean white light across wet cobbles. Through the crack, two clean, pale hands in good cuffs lift a crate off the cart. Rook's split-knuckled hand is still on the next crate." }],
+  },
   /** Run 1's end on its board (RUN1.end.scene): the one picture kept, as Outrider looks up at the net. No lines on it: his are said on the board. */
   "run1-b2": {
     get fade() {

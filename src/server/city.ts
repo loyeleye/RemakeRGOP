@@ -15,6 +15,7 @@
 // Won: the cart at the gate; it opens a crack, the crates go in, it shuts with him outside, and the picture holds on
 // the shut gate and the lift's lit column. Nothing here is ruled; every number is a dial.
 
+import { panelTicks, type PanelsId } from "../engine/panels.js";
 import { DIRS, Mover, pt, type Board, type Pt } from "../engine/board.js";
 import { Game, TICK_MS, flingOffset, slideStep, type Command, type GameSnapshot, type Guild, type Wisp } from "../engine/game.js";
 import { shrineById } from "../engine/maps.js";
@@ -196,6 +197,9 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
       case "fight":
         if (msg.shard && this.playing()) this.turnKey();
         return;
+      case "panels":
+        if (this.panels && msg.done === this.panels.n) (this.panels = null), this.broadcast();
+        return;
       case "act": {
         if (!this.playing()) return;
         if (msg.toggleRun || msg.toggleMode) this.game.command(ROOK_ID, { toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
@@ -327,6 +331,14 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
     p.action = { kind: "idle" };
   }
 
+  /** A still over the run's end (engine/panels.ts), raised by a run on the tick it is due. */
+  protected panels: { id: PanelsId; n: number; ticks: number } | null = null;
+  private panelsN = 0;
+  /** The still due on this tick of the end, if any. */
+  protected endPanels(): PanelsId | null {
+    return null;
+  }
+
   onTick() {
     if (this.end?.done || this.dbg.paused) return;
     this.recorder?.tick(this.R, this.auto);
@@ -348,7 +360,14 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
       return this.broadcast();
     }
     if (this.end) {
+      // A still over the end (endPanels): everything waits for it, or for panelTicks if the page never answers.
+      if (this.panels) {
+        if (++this.panels.ticks <= panelTicks(this.panels.id)) return this.broadcast();
+        this.panels = null;
+      }
       g.step();
+      const due = this.endPanels();
+      if (due) this.panels = { id: due, n: ++this.panelsN, ticks: 0 };
       if (this.ending()) (this.end.done = true), this.endClock();
       return this.broadcast();
     }
@@ -640,7 +659,7 @@ export abstract class CityRoom<D extends CityDials = CityDials, V = unknown> {
 
   storyView(): StoryView {
     const R = this.R;
-    return { run: R.title, movement: 0, title: R.title, ring: null, mark: null, kes: 0, rival: null, note: "", run1: this.run1View(), dusk: this.duskView(), city: this.cityView() };
+    return { run: R.title, movement: 0, title: R.title, ...(this.panels ? { panels: { id: this.panels.id, n: this.panels.n } } : {}), ring: null, mark: null, kes: 0, rival: null, note: "", run1: this.run1View(), dusk: this.duskView(), city: this.cityView() };
   }
 
   view(): RoomView {
@@ -967,6 +986,14 @@ export class Run7Room extends CityRoom<typeof RUN7, Run7BotView> {
   }
 
   /** Which part of the end is playing, by the ticks since the cart came in. */
+  /** 7e, the gate (the story thread's beat, ruled by Ladi 11 Dec: "One still, no lines"): as the crates start in, the crack in the gate. */
+  private crackAt = -1;
+  protected endPanels(): PanelsId | null {
+    if (!RUN7.crack || !this.end || this.crackAt === this.end.at || this.endPart() !== "crates") return null;
+    this.crackAt = this.end.at;
+    return "run7-crack";
+  }
+
   private endPart(): "open" | "crates" | "shut" | "hold" | "done" {
     const E = RUN7.end, n = this.end ? this.game.tick - this.end.at : 0;
     return n < E.open ? "open" : n < E.open + E.crates ? "crates" : n < E.open + E.crates + E.shut ? "shut" : n < E.open + E.crates + E.shut + E.hold ? "hold" : "done";

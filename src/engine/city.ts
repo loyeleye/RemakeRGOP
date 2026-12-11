@@ -361,6 +361,8 @@ export const RUN7 = {
    * picture holds on the shut gate and the lit column for `hold` before the page moves on.
    */
   end: { open: 3, crates: 6, shut: 3, hold: 7 },
+  /** 7e: the still of the crack in the gate as the crates go in (PANELS["run7-crack"]). 0: none. */
+  crack: 1,
   /** A lost round at curfew: the gate's lamps go out and it stays shut this long before the black (ticks). */
   shutTicks: 3,
 };

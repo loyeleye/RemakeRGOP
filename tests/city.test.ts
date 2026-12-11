@@ -1,3 +1,4 @@
+import { panelTicks } from "../src/engine/panels.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { HEAVY } from "../src/engine/heavy.js";
 import { describe, expect, it } from "vitest";
@@ -410,7 +411,11 @@ describe("Part 2, run 7, the Fixer's job", () => {
     const lampsAtWin = r.cityView().gate!.lamps;
     expect(lampsAtWin).toBeGreaterThan(RUN7.gate.low);
     let ticks = 0;
+    // 7e (Ladi, 11 Dec): the crack in the gate, once, as the crates start in; answered at once here, so the ticks are as before.
+    const stills: string[] = [];
     while (!r.state.end!.done && ticks < 60) {
+      const pn = r.storyView().panels;
+      if (pn) stills.push(`${pn.id}@${r.cityView().end!.part}`), r.connect(() => {}).message(JSON.stringify({ t: "panels", done: pn.n }));
       const v = r.cityView();
       parts.push(v.end!.part), open.push(v.gate!.open), crates.push(v.cart!.crates);
       expect(v.end!.look).toEqual({ x: cityAt([4.5, -45.5]).x, y: cityAt([4.5, -45.5]).y });
@@ -419,6 +424,7 @@ describe("Part 2, run 7, the Fixer's job", () => {
       ticks++;
     }
     expect(ticks).toBe(E.open + E.crates + E.shut + E.hold);
+    expect(stills).toEqual(["run7-crack@crates"]);
     expect(parts.filter((p) => p === "open").length).toBe(E.open);
     expect(parts.filter((p) => p === "crates").length).toBe(E.crates);
     expect(parts.filter((p) => p === "shut").length).toBe(E.shut);
@@ -435,6 +441,24 @@ describe("Part 2, run 7, the Fixer's job", () => {
     r.onTick();
     expect(r.state.game.tick).toBe(tick);
     expect(rounds).toBe(0);
+  }));
+
+  it("7e: the crack in the gate holds the end until the page has shown it, or panelTicks pass", () => slowShard(() => {
+    const r = room(5);
+    r.auto = true;
+    run(r, () => !!r.state.end, RUN7.glass + 5);
+    for (let i = 0; i < 30 && !r.storyView().panels; i++) r.onTick();
+    const pn = r.storyView().panels!;
+    expect(pn.id).toBe("run7-crack");
+    const tick = r.state.game.tick;
+    r.onTick();
+    r.onTick();
+    expect(r.state.game.tick).toBe(tick);
+    expect(r.storyView().panels).toBeDefined();
+    for (let i = 0; i <= panelTicks("run7-crack"); i++) r.onTick();
+    expect(r.storyView().panels).toBeUndefined();
+    r.onTick();
+    expect(r.state.game.tick).toBeGreaterThan(tick);
   }));
 
   it("curfew: the gate's lamps dim as the glass runs, one warning, the bell's stretch, and it shuts before the cart is in: the round again", () => {
