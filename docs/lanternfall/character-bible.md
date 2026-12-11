@@ -1,5 +1,8 @@
 # Lanternfall character bible, v2 (story thread, 1 Dec 2026, DRAFT for Ladi)
 
+
+**Arc names [L, 10 Dec 10:50 PM]:** Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Part names stay Kindling (1), Blaze (2), Ash (3).
+
 Ladi, 1 Dec 4:57 PM: "we should have our own character bible: Store core traits, motivations, secrets, speech
 quirks, and character arcs in a structured reference file so the AI doesn't blend voices together." The five
 sections of every entry are Ladi's (4:57 PM): Identity and role; Physical and visual anchors; Voice and dialogue
