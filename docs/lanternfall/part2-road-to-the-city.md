@@ -61,7 +61,7 @@ disappeared"]. No relief yet. The stills should be quiet where the yard was loud
  (run 4)          (hulks, no road)  (water, a bank)  (run 5)                                                    (run 6)                  and the lift
  |<------------------- they walk SOUTH -------------------------->|<-- the road turns EAST during the day walk ----------------------------->|
 ```
-1. **The yard.** A ruin with carts in its gaps [L]. They go out through the breach in the wall.
+1. **The yard.** A ruin with carts in its gaps [L]. ~~They go out through the breach in the wall.~~ **Superseded [L, 10 Dec ~4 PM, decision card in the stills thread]:** they leave by the yard's NORTH gate onto the border road (maps plan: border-road-fork-plan-3.png), a stone street through ruin stubs and rubble with the lamp posts. This conflicts with the strip below (depths to the north, walking south). OPEN with Ladi: the road turns south after the border road, or the depths and the water flip move.
 2. **The wreck field.** The land he fell into: rusted hulks and tilted slabs, grass between, no road. No hulk
    carries anything readable; what the low grounds are is not told before Arc 2.
 3. **The meres.** Low ground with standing black water and hulks half sunk in it. A raised bank runs through and
