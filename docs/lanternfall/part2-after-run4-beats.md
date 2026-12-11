@@ -93,6 +93,12 @@ take the crates; it shuts with Rook outside. At the Fixer's door, coin into Rook
 - Fixer: "If it ever sends for a man, I expect I would hear of it before he did." [L keep]
 Rook looks past him at the column. No thought.
 
+**11 Dec, 12:50 AM: what 7e ("The gate") is now [D, for Ladi].** Build asked for the scene (Ladi: "Yes, ask the story thread about 7e"). Checked against the build (wwbusf): run 7's end already plays the gate on the map (the crates go in one at a time, the gate opens a crack and shuts on him, its two lamps go out). The coin is already in the hub (hub.ts hold.coin), as moved to the first night [L, 4 Dec]. The gate questions are at the hub's second visit. So 7e has no lines and no coin. What the map cannot show is the hands. My proposal: one held still and no lines.
+- Still, "the crack": night, close and from Rook's side. The order's small gate in a dark stone wall, open a hand's width. A strip of clean white light falls out across wet cobbles. Through the crack two clean, pale hands in good cuffs take a crate off the cart; no face, nobody looks at him. Rook's hand, the knuckles split, is still on the next crate. Above the wall, the lift's lit column. [D]
+- Then the gate shuts on the map (as built), Rook stands a beat facing it, and h2 begins. No thought [as before].
+- Why the hands matter: Part 3's way in is a seller walking goods through this gate [A]. The player should remember that the gate opens for goods.
+- The other option: cut 7e, since the map already says it.
+
 ## 6. After run 8: the shuttered lantern [L "I like this also"]
 The shard's light shows between his fingers; people look at his hand. Zohra looks at his fist, then the empty
 hook on his hip. She lines a plain shuttered lantern with hood cloth and holds it out open in both hands. He
