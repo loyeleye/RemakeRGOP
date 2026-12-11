@@ -78,6 +78,8 @@ export const MOSS_MAX = 64;
 export const TIDE_AGAINST = 3;
 /** Pushing reaches less far than pulling. */
 export const PUSH_REACH = 8;
+/** A light sent home by a push (pushHome) goes on this many ticks once nobody holds it, as far as a plain push carries it, then stops (Ladi, 11 Dec: "pushes should stop moving after 2 ticks if you aren't holding onto the orb"). */
+export const PUSH_FREE = 2;
 export const WISPS_PER_GUILD = 3;
 /** Ticks a wisp sits on the rim before it's banked. */
 export const BANK_TICKS = 2;
@@ -407,7 +409,7 @@ export class Game {
   /** A light sent home bends from the push's heading onto the brazier over about this many tiles, an arc, not a turn at a wall. */
   homeBend = 3;
   /** The lights a push has sent home (pushHome), on their way to the brazier: the push's heading, and tiles gone since. */
-  private homing = new Map<number, { h: Pt; n: number; flow?: true }>();
+  private homing = new Map<number, { h: Pt; n: number; flow?: true; free?: number }>();
   /** The board's way to the rim from every tile (Board.bankFlow), worked out the first time a light pushed home needs it. */
   private flowCache: Int32Array | null = null;
   /**
@@ -834,6 +836,15 @@ export class Game {
     const held = w.touched;
     w.touched = false;
     w.prev = w.pos;
+    // Sent home by a push and let go: it goes on as far as a plain push would, then stops.
+    const hm = this.homing.get(w.id);
+    if (hm) {
+      hm.free = held ? 0 : (hm.free ?? 0) + 1;
+      if (hm.free >= PUSH_FREE) {
+        this.homing.delete(w.id);
+        if (w.target && samePt(w.target, this.board.center)) w.target = null;
+      }
+    }
     if (this.rooted.has(w.id)) {
       w.target = null;
       return;

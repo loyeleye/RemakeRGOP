@@ -59,8 +59,9 @@ describe("Part 2, run 1, the dark run", () => {
     brushed = undefined;
     push(4, 4, 5, 5);
     expect(brushed).toEqual({ x: 3, y: 3 });
-    // Let go after a tap, it still goes in, bending onto the fire.
-    expect(push(3, 8, 3, 9, 1)).toBe(1);
+    // Let go after a tap, it goes as far as a plain push and stops short (Ladi, 11 Dec); held, it goes in.
+    expect(push(3, 8, 3, 9, 1)).toBe(0);
+    expect(push(3, 8, 3, 9)).toBe(1);
     // Side on to the fire: it goes along its line as ever, past the fire.
     expect(push(-4, 5, -6, 5)).toBe(0);
   });
