@@ -3776,7 +3776,7 @@ export class World {
    * fist: the staff and lantern on his model's prop bone are folded away, and the shard glows in his right hand while
    * it is open. Elsewhere the staff is his as before.
    */
-  private stepFist(body: THREE.Object3D, st: DrawState) {
+  private stepFist(body: THREE.Object3D, st: DrawState, glowOnly = false) {
     const u = body.userData as { prop?: THREE.Object3D | null; hand?: THREE.Object3D | null };
     if (u.prop === undefined) (u.prop = body.getObjectByName("prop_R") ?? null), (u.hand = body.getObjectByName("hand_R") ?? null);
     const fist = !!st.wayside || (!!st.city && !st.city.lantern);
@@ -3794,6 +3794,8 @@ export class World {
       u.hand!.getWorldPosition(g.position);
       g.scale.setScalar(0.45 + 0.12 * Math.sin(performance.now() / 260));
     }
+    // Seated (the camp fire), only the glow: the hip lanterns are placed for him standing.
+    if (glowOnly) return;
     // Zohra's shuttered lantern on his left hip, once the shard is shut in it (piece 8e): the cast thread's prop, hung by its ring
     // at the place and size its README gives (his body's own units: feet at 0, a height of 1, his left +x).
     const hip = !!st.city?.run8?.scene && !st.city.run8.end?.leak && !!st.city.run8.end, w = body.userData as { hipLantern?: THREE.Object3D };
@@ -5650,6 +5652,9 @@ export class World {
 
     // Lamplighters.
     const seenP = new Set<number>();
+    // The shard's glow is put in his hand below each frame; a frame that does not (he sits at the camp fire, a cutscene's
+    // board, another piece) leaves it hidden, not hanging where the run ended (Ladi, 11 Dec).
+    if (this.fistGlow) this.fistGlow.visible = false;
     for (const p of st.snap.players) {
       seenP.add(p.id);
       const flame = FLAME_COLORS[st.flames.get(p.id) ?? "amber"];
@@ -5725,7 +5730,7 @@ export class World {
         const stoneLift = st.wayside && act === "sit" && !moving && rig.cast?.endsWith("-sit") ? Math.max(0, (WAYSIDE_LOOK.seat.h - (SIT_CONTACT[rig.cast] ?? 0.245) * 1.8) * (CAST_SCALE[rig.cast] ?? 1)) : 0;
         rig.root.position.set(wx, sitLift + stoneLift, wz);
         this.stepSnack(rig, anim.at("snack"));
-        if ((rig.cast === "rook" || rig.cast === "rook-catch") && rig.body) this.stepFist(rig.body, st);
+        if ((rig.cast === "rook" || rig.cast === "rook-catch" || rig.cast === "rook-sit") && rig.body) this.stepFist(rig.body, st, rig.cast === "rook-sit");
         if (rig.cast?.startsWith("outrider") && rig.body && (st.camp?.teaser || this.tossed)) this.stepToss(rig.body, st, time);
       } else rig.root.position.set(wx, moving ? Math.abs(Math.sin(time * 9)) * 0.06 : Math.sin(time * 1.6 + p.id) * 0.03, wz);
       if (this.perch && p.x === this.perch.x && p.y === this.perch.y) rig.root.position.y += this.perch.h;
