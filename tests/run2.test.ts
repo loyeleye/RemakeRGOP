@@ -51,9 +51,12 @@ describe("Part 2, run 2", () => {
     for (const o of RUN2.outrider) expect(lines.some((l) => l.text === o.line.text && l.who === "Outrider")).toBe(true);
     expect(lines.some((l) => l.text === RUN2.lampHand.line.text)).toBe(true);
     expect(lines.every((l) => l.draft)).toBe(true);
-    // Barks never twice in a row.
-    const barks = lines.filter((l) => RUN2.barks.includes(l.text)).map((l) => l.text);
-    for (let i = 1; i < barks.length; i++) expect(barks[i]).not.toBe(barks[i - 1]);
+    // Each bark at most once a run (Ladi, 13 Dec).
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const barks = play(seed, "medium").lines.filter((l) => RUN2.barks.includes(l.text)).map((l) => l.text);
+      expect(barks.length).toBeGreaterThan(2);
+      expect(new Set(barks).size).toBe(barks.length);
+    }
   });
 
   it("the crew's barks follow what happens (Ladi, 8 Dec): \"He doesn't even look at them\" only as one of his lights goes in; three also come on a timer, and an idle Rook hears neither line about his play nor \"Left one's yours\"", () => {

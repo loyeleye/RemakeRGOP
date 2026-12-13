@@ -44,6 +44,8 @@ export class Run2Room {
   /** Barks: the next tick one is due, the last said and by whom, and the tick of the last line of any kind. */
   private nextBark = RUN2.bark.first;
   private lastBark = -1;
+  /** The barks already said this run: each is said once at most (Ladi, 13 Dec: "make the people not repeat their lines"). */
+  private barked = new Set<number>();
   private lastBarker = -1;
   private lastRookBank = -99;
   private fizzSay = false;
@@ -147,6 +149,7 @@ export class Run2Room {
     this.crew = new Map(PULLERS.map((id) => [id, { wisp: null, fed: null, drop: null, skip: new Map() }]));
     this.nextBark = RUN2.bark.first;
     this.lastBark = this.lastBarker = -1;
+    this.barked.clear();
     this.lastRookBank = -99;
     this.fizzSay = false;
     this.ladSaid = false;
@@ -265,7 +268,7 @@ export class Run2Room {
     // When it has been quiet a while, one of the three Ladi named for the timer (8 Dec: "It's too quiet, some of the lines don't have to be event driven", like "I've got it. I haven't got it", "Mind the pot!" and "Slower, friend"; that last only once he has banked a light).
     if (g.tick >= this.idleBark) {
       const B = RUN2.bark, high = this.filled >= RUN2.warm;
-      const pool = [...B.idle, ...(high ? B.high : [])].filter((i) => i !== this.lastBark && (i !== 0 || high) && (i !== 4 || this.rookBanks > 0) && (i !== B.lad || !this.ladSaid));
+      const pool = [...B.idle, ...(high ? B.high : [])].filter((i) => !this.barked.has(i) && (i !== 0 || high) && (i !== 4 || this.rookBanks > 0) && (i !== B.lad || !this.ladSaid));
       if (pool.length) this.bark(pool[Math.floor(this.rand() * pool.length)]!, true);
     }
   }
@@ -273,15 +276,16 @@ export class Run2Room {
   /**
    * A crew bark, said because of something that just happened (Ladi, 8 Dec: prompted by what he does with the lights or by
    * his scoring, never at random): `i` is its place in RUN2.barks. Not before `first`, not while a line is being said, not within the
-   * random wait after the last bark (`wait` seconds, or none `none` of the time), never the same line twice running, and each only `chance` of the times it could be said.
+   * random wait after the last bark (`wait` seconds, or none `none` of the time), never a line already said this run, and each only `chance` of the times it could be said.
    */
   private bark(i: number, sure = false) {
     const g = this.game, B = RUN2.bark;
-    if (g.tick < B.first || g.tick < this.nextBark || g.tick < this.lineEnd || i === this.lastBark) return;
+    if (g.tick < B.first || g.tick < this.nextBark || g.tick < this.lineEnd || this.barked.has(i)) return;
     if (!sure && this.rand() >= B.chance[i]!) return;
     this.idleBark = g.tick + B.every[0] + Math.floor(this.rand() * (B.every[1] - B.every[0]));
     const id = ID[RUN2.people.find((p) => p.name === RUN2.barkBy[i])!.key]!;
     this.lastBark = i;
+    this.barked.add(i);
     this.lastBarker = id;
     if (i === B.lad) (this.ladSaid = true), (this.ladUntil = g.tick + B.ladLook);
     this.say({ who: this.player(id).name, text: RUN2.barks[i]! });
