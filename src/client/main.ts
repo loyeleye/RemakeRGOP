@@ -291,7 +291,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
   for (const e of snap?.power?.eyes ?? []) {
     if (e.wake > 0) fx.push(`${GUILD_NAMES[e.guild]}'s offspring wakes in ${secs(e.wake)}`);
-    else if (e.warn === me) fx.push(`The offspring has seen you: run! ${secs(e.warnLeft)}`);
+    else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
   }
   const tide = snap?.power?.tide.findIndex((v, g) => v > 0 && g !== p?.guild) ?? -1;
   if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your orbs are slow on water ${secs(snap!.power!.tide[tide]!)}`);
@@ -311,6 +311,16 @@ function useItem() {
     return renderHud();
   }
   act({ use: {} });
+}
+
+/** Am I inside this offspring's cone right now? */
+function mineInCone(e: { x: number; y: number; face: number }) {
+  const p = snap?.players.find((q) => q.id === me);
+  if (!p) return false;
+  const dx = p.x - e.x, dy = p.y - e.y;
+  if (Math.hypot(dx, dy) > POWER.eyeSight + 0.5) return false;
+  const a = Math.atan2(dy, dx) - e.face;
+  return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) <= POWER.eyeCone / 2;
 }
 
 /** The lamplighter nearest a point on the map, within reach of you (for Inertia). */

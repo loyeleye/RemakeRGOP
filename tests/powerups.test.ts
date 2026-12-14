@@ -329,39 +329,71 @@ describe("power-ups", () => {
     expect(g.scores[0]).toBe(2);
   });
 
-  it("Evil Eye: wakes after 15 s, eats rival orbs, warns then catches rivals, and goes after 20 s", () => {
+  it("Evil Eye: wakes after 15 s and eats any orb, the summoner's included", () => {
     const g = game();
-    const theirs = g.wisps.find((w) => w.guild === 1)!;
     const mine = g.wisps.find((w) => w.guild === 0)!;
-    theirs.pos = theirs.prev = pt(20, 20);
-    mine.pos = mine.prev = pt(21, 21);
+    const theirs = g.wisps.find((w) => w.guild === 1)!;
+    mine.pos = mine.prev = pt(20, 20);
+    theirs.pos = theirs.prev = pt(3, 3);
     give(g, 1, "eye");
     g.command(1, { use: { at: pt(17, 20) } });
     g.step();
     expect(g.eyes.length).toBe(1);
+    // Lamplighters far away, so nobody is in sight.
+    player(g, 1).pos = pt(2, 24);
+    player(g, 2).pos = pt(24, 2);
     for (let i = 0; i < POWER.eyeWake - 1; i++) g.step();
     expect(g.eyes[0]!.pos).toEqual(pt(17, 20));
-    const b = player(g, 2);
-    b.pos = pt(23, 3);
-    const spot = { ...theirs.pos };
-    for (let i = 0; i < 4 && samePos(theirs.pos, spot); i++) g.step();
-    // It ate Dusk's orb (moved elsewhere, no score) and left Dawn's alone.
-    expect(samePos(theirs.pos, spot)).toBe(false);
-    expect(mine.pos).toEqual(pt(21, 21));
-    // Now Dusk's lamplighter walks up: a 3 s warning first, then it catches them for 5 points.
-    g.scores[1] = 7;
-    theirs.pos = theirs.prev = pt(3, 3);
-    b.pos = pt(g.eyes[0]!.pos.x + 4, g.eyes[0]!.pos.y);
-    g.step();
-    expect(g.eyes[0]!.warn).toBe(2);
-    const held = { ...g.eyes[0]!.pos };
-    for (let i = 0; i < POWER.eyeWarn - 1; i++) g.step();
-    expect(g.eyes[0]!.pos).toEqual(held);
-    for (let i = 0; i < 4 && g.scores[1] === 7; i++) g.step();
-    expect(g.scores[1]).toBe(2);
-    expect(player(g, 2).spareUntil).toBeGreaterThan(g.tick);
+    const spot = { ...mine.pos };
+    for (let i = 0; i < 4 && samePos(mine.pos, spot); i++) g.step();
+    expect(samePos(mine.pos, spot)).toBe(false);
+    expect(g.scores[0]).toBe(0);
     for (let i = 0; i < POWER.eyeLife; i++) g.step();
     expect(g.eyes).toEqual([]);
+  });
+
+  it("Evil Eye: stares at a lamplighter in sight, and after 3 s catches whoever is in its cone", () => {
+    const g = game();
+    for (const w of g.wisps) w.pos = w.prev = pt(13, 3);
+    g.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) } as never);
+    const a = player(g, 1), b = player(g, 2);
+    a.pos = pt(17, 20);
+    b.pos = pt(2, 2);
+    g.scores[0] = 7;
+    g.step();
+    // It faces Dawn's lamplighter (its own summoner's guild) and charges.
+    expect(g.eyes[0]!.warn).toBe(1);
+    const at = { ...g.eyes[0]!.pos };
+    for (let i = 0; i < POWER.eyeWarn - 1; i++) g.step();
+    expect(g.eyes[0]!.pos).toEqual(at);
+    g.step();
+    expect(g.scores[0]).toBe(2);
+    expect(a.spareUntil).toBeGreaterThan(g.tick);
+    // Step out of the cone in time and you're safe.
+    const h = game();
+    h.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) } as never);
+    player(h, 1).pos = pt(17, 20);
+    player(h, 2).pos = pt(2, 2);
+    h.scores[0] = 7;
+    h.step();
+    player(h, 1).pos = pt(13, 24);
+    for (let i = 0; i < POWER.eyeWarn; i++) h.step();
+    expect(h.scores[0]).toBe(7);
+  });
+
+  it("Evil Eye: with nothing in sight it jumps toward the nearest target, and walks between jumps", () => {
+    const g = game();
+    for (const w of g.wisps) w.pos = w.prev = pt(24, 24);
+    player(g, 1).pos = pt(24, 23);
+    player(g, 2).pos = pt(23, 24);
+    g.eyes.push({ id: 0, guild: 0, pos: pt(2, 2), prev: pt(2, 2), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) } as never);
+    g.step();
+    const after1 = g.eyes[0]!.pos;
+    expect(Math.max(after1.x, after1.y) - 2).toBeGreaterThanOrEqual(6);
+    g.step();
+    const after2 = g.eyes[0]!.pos;
+    // Next tick, on cooldown: it walks (2 tiles).
+    expect(Math.max(Math.abs(after2.x - after1.x), Math.abs(after2.y - after1.y))).toBe(2);
   });
 
   it("Darkness: falls after 10 s for everyone; out of the light, warmth runs out and costs a point", () => {

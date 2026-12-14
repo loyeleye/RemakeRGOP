@@ -196,6 +196,8 @@ interface Offspring {
   warn: number | null;
   warnUntil: number;
   nextJump: number;
+  /** The way it faces (where its eye's cone points). */
+  face: Pt;
 }
 
 export interface BankEvent {
@@ -1086,7 +1088,7 @@ export class Game {
         break;
       case "eye":
         if (!at || !spotOk("eye", this.board, p.pos, at)) break;
-        this.eyes.push({ id: this.eyeIds++, guild: p.guild, pos: at, prev: at, wakeAt: this.tick + POWER.eyeWake, until: this.tick + POWER.eyeWake + POWER.eyeLife, warn: null, warnUntil: 0, nextJump: 0 });
+        this.eyes.push({ id: this.eyeIds++, guild: p.guild, pos: at, prev: at, wakeAt: this.tick + POWER.eyeWake, until: this.tick + POWER.eyeWake + POWER.eyeLife, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) });
         used = true;
         break;
       case "dark":
@@ -1380,74 +1382,86 @@ export class Game {
     }
   }
 
-  /** Evil Eye: each offspring wakes, hunts, eats orbs and catches lamplighters, then goes. */
+  /**
+   * Evil Eye: each offspring wakes, then hunts everyone, the summoner's guild included. A
+   * lamplighter within 6 tiles makes it stop and stare: its eye charges for 3 s, then catches
+   * whoever is in its cone (the run 4 eye). Otherwise it walks at the nearest orb or
+   * lamplighter and eats orbs it reaches, and with nothing within 6 tiles it jumps up to 10
+   * tiles toward the nearest target every 3 s.
+   */
   private stepEyes() {
     this.eyes = this.eyes.filter((e) => e.until > this.tick);
     for (const e of this.eyes) {
       e.prev = e.pos;
       if (this.tick < e.wakeAt) continue;
-      const near = (q: Pt) => cheb(q, e.pos) <= POWER.eyeSight;
-      const prey = this.wisps.filter((w) => w.guild !== e.guild && !this.board.inBankZone(w.pos));
-      const people = this.players.filter((p) => p.guild !== e.guild && p.spareUntil <= this.tick);
-      // The lamplighter it's warned keeps its attention while they're in sight.
-      let target: { pos: Pt; wisp?: Wisp; person?: Lamplighter } | null = null;
-      const warned = people.find((p) => p.id === e.warn && near(p.pos));
-      if (!warned) e.warn = null;
-      const options = [...prey.filter((w) => near(w.pos)).map((w) => ({ pos: w.pos, wisp: w })), ...people.filter((p) => near(p.pos)).map((p) => ({ pos: p.pos, person: p }))];
-      if (warned) target = { pos: warned.pos, person: warned };
-      else if (options.length) target = options.sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0]!;
-      if (!target) {
-        // Nothing in sight: a jump toward the nearest target anywhere, every 3 s.
-        if (this.tick < e.nextJump) continue;
-        const all = [...prey.map((w) => w.pos), ...people.map((p) => p.pos)].sort((a, b) => cheb(a, e.pos) - cheb(b, e.pos));
-        const to = all[0];
-        if (!to) continue;
-        const d = Math.min(POWER.eyeJump, Math.max(0, cheb(to, e.pos) - 1));
-        const len = Math.hypot(to.x - e.pos.x, to.y - e.pos.y) || 1;
-        const aim = pt(Math.round(e.pos.x + ((to.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((to.y - e.pos.y) / len) * d));
-        e.pos = this.landing(aim) ?? e.pos;
-        e.nextJump = this.tick + POWER.eyeJumpEvery;
+      const people = this.players.filter((p) => p.spareUntil <= this.tick);
+      // Staring: when the eye has charged, everyone in its cone is caught.
+      if (e.warn !== null) {
+        if (this.tick < e.warnUntil) continue;
+        for (const p of people) {
+          if (!this.inCone(e, p.pos)) continue;
+          this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - POWER.eyeCost);
+          p.spareUntil = this.tick + POWER.eyeSpare;
+        }
+        e.warn = null;
         continue;
       }
-      // A lamplighter gets 3 s of warning before it comes for them.
-      if (target.person) {
-        if (e.warn !== target.person.id) {
-          e.warn = target.person.id;
-          e.warnUntil = this.tick + POWER.eyeWarn;
+      const seen = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
+      if (seen) {
+        e.face = pt(seen.pos.x - e.pos.x, seen.pos.y - e.pos.y);
+        e.warn = seen.id;
+        e.warnUntil = this.tick + POWER.eyeWarn;
+        continue;
+      }
+      const prey = this.wisps.filter((w) => !this.board.inBankZone(w.pos));
+      const targets = [...prey.map((w) => ({ pos: w.pos, wisp: w as Wisp | undefined })), ...people.map((p) => ({ pos: p.pos, wisp: undefined }))].sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos));
+      const target = targets[0];
+      if (!target) continue;
+      if (cheb(target.pos, e.pos) > POWER.eyeSight && this.tick >= e.nextJump) {
+        // Nothing within 6 tiles: a jump toward the nearest target.
+        const d = Math.min(POWER.eyeJump, Math.max(0, cheb(target.pos, e.pos) - 1));
+        const len = Math.hypot(target.pos.x - e.pos.x, target.pos.y - e.pos.y) || 1;
+        const aim = pt(Math.round(e.pos.x + ((target.pos.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((target.pos.y - e.pos.y) / len) * d));
+        e.pos = this.landing(aim) ?? e.pos;
+        e.nextJump = this.tick + POWER.eyeJumpEvery;
+      } else {
+        for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, target.pos) > 1; k++) {
+          const path = this.board.walkPath(e.pos, target.pos, true);
+          if (!path.length) break;
+          e.pos = path[0]!;
         }
-        if (this.tick < e.warnUntil) continue;
       }
-      for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, target.pos) > 1; k++) {
-        const path = this.board.walkPath(e.pos, target.pos, true);
-        if (!path.length) break;
-        e.pos = path[0]!;
-      }
-      if (cheb(e.pos, target.pos) > 1) continue;
-      if (target.wisp) {
-        const w = target.wisp;
-        const full = w.solar > this.tick;
-        this.unlink(w);
-        for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
-        this.letGo(w);
-        w.drift = false;
-        w.coastBy = null;
-        w.frozen = 0;
-        w.solar = 0;
-        w.skate = null;
-        w.glide = 0;
-        w.relay = 0;
-        this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
-        w.prev = w.pos;
-        // A solar charged orb fills it up: it's gone.
-        if (full) e.until = this.tick;
-      } else if (target.person) {
-        const p = target.person;
-        this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - POWER.eyeCost);
-        p.spareUntil = this.tick + POWER.eyeSpare;
-        e.warn = null;
-      }
+      if (!samePt(e.pos, e.prev)) e.face = pt(e.pos.x - e.prev.x, e.pos.y - e.prev.y);
+      // It eats any orb it reaches.
+      const w = target.wisp;
+      if (!w || cheb(e.pos, w.pos) > 1) continue;
+      const full = w.solar > this.tick;
+      this.unlink(w);
+      for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+      this.letGo(w);
+      w.drift = false;
+      w.coastBy = null;
+      w.frozen = 0;
+      w.solar = 0;
+      w.skate = null;
+      w.glide = 0;
+      w.relay = 0;
+      this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+      w.prev = w.pos;
+      // A solar charged orb fills it up: it's gone.
+      if (full) e.until = this.tick;
     }
     this.eyes = this.eyes.filter((e) => e.until > this.tick);
+  }
+
+  /** Is this spot in an offspring's cone: within 6 tiles, inside 45 degrees of where it faces? */
+  inCone(e: { pos: Pt; face: Pt }, at: Pt) {
+    const dx = at.x - e.pos.x, dy = at.y - e.pos.y;
+    if (Math.hypot(dx, dy) > POWER.eyeSight + 0.5) return false;
+    if (!dx && !dy) return true;
+    const a = Math.atan2(dy, dx) - Math.atan2(e.face.y, e.face.x);
+    const d = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+    return d <= POWER.eyeCone / 2;
   }
 
   /** The nearest tile to `at` an offspring could stand on. */
@@ -1541,7 +1555,8 @@ export class Game {
               wake: Math.max(0, e.wakeAt - this.tick),
               left: e.until - this.tick,
               warn: e.warn,
-              warnLeft: Math.max(0, e.warnUntil - this.tick),
+              warnLeft: e.warn === null ? 0 : Math.max(0, e.warnUntil - this.tick),
+              face: Math.atan2(e.face.y, e.face.x),
             })),
             dark: this.darkUntil > this.tick ? { in: Math.max(0, this.darkAt - this.tick), left: this.darkUntil - Math.max(this.tick, this.darkAt) } : null,
           }

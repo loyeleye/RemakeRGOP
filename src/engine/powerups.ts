@@ -49,7 +49,7 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   chain: "Your orbs that pass through each other link up; score one and the rest drift in.",
   freeze: "Click a spot: rival orbs within 8 tiles freeze.",
   tide: "Rival orbs on water move at half speed.",
-  eye: "Click a spot: an offspring wakes there in 15 s and hunts your rivals and their orbs.",
+  eye: "Click a spot: an offspring wakes there in 15 s and hunts everyone. Keep out of its eye's cone.",
   dark: "In 10 s the whole map goes dark, for everyone. Stay near light to keep warm.",
   wall: "Click a tile to raise a wall nobody can pass.",
   jump: "Click anywhere you could stand to jump there.",
@@ -108,10 +108,14 @@ export const POWER = {
   /** Evil Eye: the offspring wakes 15 s after it's placed and lives 20 s. */
   eyeWake: s(15),
   eyeLife: s(20),
-  /** It moves 2 tiles a tick (twice the story's), hunts within 6 tiles, warns a lamplighter for 3 s first. */
+  /**
+   * It moves 2 tiles a tick (twice the story's). A lamplighter within 6 tiles makes it stop and
+   * face them; its eye charges for 3 s, then catches anyone in its 45 degree cone (as in run 4).
+   */
   eyeSpeed: 2,
   eyeSight: 6,
   eyeWarn: s(3),
+  eyeCone: Math.PI / 4,
   /** With nothing in sight it jumps up to 10 tiles toward the nearest target, every 3 s. */
   eyeJump: 10,
   eyeJumpEvery: s(3),
@@ -185,7 +189,7 @@ export interface PowerSnapshot {
   /** Orbs coasting under Inertia, by id. */
   coast: number[];
   /** Offspring from Evil Eyes: asleep (wakes in `wake` ticks) or hunting (`left` ticks to live). */
-  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number }[];
+  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number; face: number }[];
   /** Darkness: ticks until it falls, and ticks of dark left. */
   dark: { in: number; left: number } | null;
 }

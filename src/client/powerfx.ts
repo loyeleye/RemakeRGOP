@@ -211,10 +211,9 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
     g.arc(s.x, s.y, r, 0, Math.PI * 2);
     g.fill();
     g.stroke();
-    // The eye: white, a red iris that looks at its target.
-    const tgt = e.warn !== null ? snap.players.find((p) => p.id === e.warn) : null;
-    const look = tgt ? Math.atan2(cam.toScreen(tgt.x + 0.5, tgt.y + 0.5, 1).y - s.y, cam.toScreen(tgt.x + 0.5, tgt.y + 0.5, 1).x - s.x) : now / 600;
-    g.fillStyle = "#f4ecd8";
+    // The eye: white, a red iris that looks the way it faces.
+    const look = e.face;
+    g.fillStyle = e.warnLeft > 0 ? `rgba(255,${Math.round(120 + 120 * (e.warnLeft / 5))},${Math.round(120 + 120 * (e.warnLeft / 5))},1)` : "#f4ecd8";
     g.beginPath();
     g.ellipse(s.x, s.y, r * 0.62, r * 0.42, 0, 0, Math.PI * 2);
     g.fill();
@@ -222,11 +221,23 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
     g.beginPath();
     g.arc(s.x + Math.cos(look) * r * 0.22, s.y + Math.sin(look) * r * 0.15, r * 0.24, 0, Math.PI * 2);
     g.fill();
-    // The run 4 warning: a ring on the lamplighter it's about to go for, and its 6-tile reach.
-    if (e.warnLeft > 0 && tgt) {
-      ground(g, cam, x, y, 6.5, "rgba(194,24,91,0.6)", 2, null);
-      const k = e.warnLeft / 5;
-      ground(g, cam, tgt.x + 0.5, tgt.y + 0.5, 0.6 + k, "#ff3b6b", 3, "rgba(255,59,107,0.18)");
+    // Staring: its cone, brighter as the eye charges (the run 4 eye).
+    if (e.warn !== null) {
+      const k = 1 - e.warnLeft / 5;
+      g.beginPath();
+      const o = cam.toScreen(x, y, 0.05);
+      g.moveTo(o.x, o.y);
+      for (let i = 0; i <= 12; i++) {
+        const a = e.face - POWER.eyeCone / 2 + (i / 12) * POWER.eyeCone;
+        const q = cam.toScreen(x + Math.cos(a) * (POWER.eyeSight + 0.5), y + Math.sin(a) * (POWER.eyeSight + 0.5), 0.05);
+        g.lineTo(q.x, q.y);
+      }
+      g.closePath();
+      g.fillStyle = `rgba(255,${Math.round(220 - 160 * k)},${Math.round(200 - 160 * k)},${0.15 + 0.35 * k})`;
+      g.fill();
+      g.strokeStyle = "rgba(255,59,107,0.8)";
+      g.lineWidth = 2;
+      g.stroke();
     }
   }
 
