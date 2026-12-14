@@ -384,6 +384,48 @@ describe("power-ups", () => {
     expect(h.scores[0]).toBe(7);
   });
 
+  it("Evil Eye: an Earth Wall between you and its eye blocks the gaze", () => {
+    const g = game();
+    for (const w of g.wisps) w.pos = w.prev = pt(13, 3);
+    g.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: 0 } as never);
+    const a = player(g, 1);
+    a.pos = pt(17, 20);
+    player(g, 2).pos = pt(2, 2);
+    g.scores[0] = 7;
+    for (let i = 0; i < 4 && g.eyes[0]!.warn === null; i++) g.step();
+    expect(g.eyes[0]!.warn).toBe(1);
+    // Duck behind a wall raised next to it.
+    give(g, 1, "wall");
+    g.command(1, { use: { at: pt(14, 20) } });
+    g.step();
+    for (let i = 0; i < POWER.eyeWarn + POWER.eyeHold; i++) g.step();
+    expect(g.scores[0]).toBe(7);
+  });
+
+  it("Evil Eye: behind cover, it jumps to a spot that can see you, or walks around when the jump is cooling", () => {
+    for (const ready of [true, false]) {
+      const g = game();
+      for (const w of g.wisps) w.pos = w.prev = pt(13, 3);
+      const a = player(g, 1);
+      a.pos = pt(16, 20);
+      player(g, 2).pos = pt(2, 2);
+      give(g, 1, "wall");
+      g.command(1, { use: { at: pt(14, 20) } });
+      g.step();
+      g.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: ready ? 0 : g.tick + 50, face: 0 } as never);
+      expect(g.board.canSee(pt(13, 20), a.pos)).toBe(false);
+      g.step();
+      const e = g.eyes[0]!;
+      expect(samePos(e.pos, pt(13, 20))).toBe(false);
+      expect(g.board.canSee(e.pos, a.pos)).toBe(true);
+      // Ready jumps don't walk: they use the cooldown.
+      expect(e.nextJump > g.tick).toBe(true);
+      g.scores[0] = 7;
+      for (let i = 0; i < 14; i++) g.step();
+      expect(g.scores[0]).toBe(2);
+    }
+  });
+
   it("Evil Eye: with nothing in sight it jumps toward the nearest target, and walks between jumps", () => {
     const g = game();
     for (const w of g.wisps) w.pos = w.prev = pt(24, 24);

@@ -1410,12 +1410,31 @@ export class Game {
         if (this.tick >= e.warnUntil + POWER.eyeHold || !tgt || tgt.spareUntil > this.tick) e.warn = null;
         continue;
       }
-      const seen = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
+      const seen = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight && this.board.canSee(e.pos, p.pos)).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
       if (seen) {
         // It turns to face them first (quickly), then the eye starts to charge.
         if (!this.turnEye(e, seen.pos, POWER.eyeTurn, POWER.eyeAim)) continue;
         e.warn = seen.id;
         e.warnUntil = this.tick + POWER.eyeWarn;
+        continue;
+      }
+      // Someone near but behind cover: it knows it can't hit them from here. If its jump is ready it
+      // leaps to the nearest spot that can see them; otherwise it walks around the cover after them.
+      const hidden = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
+      if (hidden) {
+        const spot = this.tick >= e.nextJump ? this.vantage(e.pos, hidden.pos) : null;
+        if (spot) {
+          e.pos = spot;
+          e.nextJump = this.tick + POWER.eyeJumpEvery;
+        } else {
+          for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, hidden.pos) > 1; k++) {
+            const path = this.board.walkPath(e.pos, hidden.pos, true);
+            if (!path.length) break;
+            e.pos = path[0]!;
+            if (this.board.canSee(e.pos, hidden.pos)) break;
+          }
+        }
+        if (!samePt(e.pos, e.prev)) e.face = Math.atan2(hidden.pos.y - e.pos.y, hidden.pos.x - e.pos.x);
         continue;
       }
       const prey = this.wisps.filter((w) => !this.board.inBankZone(w.pos));
@@ -1459,12 +1478,13 @@ export class Game {
     this.eyes = this.eyes.filter((e) => e.until > this.tick);
   }
 
-  /** Is this spot in an offspring's cone: within 6 tiles, and within 35 degrees either side of where it faces? */
+  /** Is this spot in an offspring's cone: within 6 tiles, within 35 degrees either side of where it faces, and in its sight? */
   inCone(e: { pos: Pt; face: number }, at: Pt) {
     const dx = at.x - e.pos.x, dy = at.y - e.pos.y;
     if (Math.hypot(dx, dy) > POWER.eyeSight + 0.5) return false;
     if (!dx && !dy) return true;
-    return Math.abs(angleTo(e.face, Math.atan2(dy, dx))) <= POWER.eyeCone / 2;
+    // Walls, pillars and Earth Walls block its gaze (boulders and pools don't).
+    return Math.abs(angleTo(e.face, Math.atan2(dy, dx))) <= POWER.eyeCone / 2 && this.board.canSee(e.pos, at);
   }
 
   /** Turn an offspring toward a spot by at most `step` radians; true once it faces it within `within`. */
@@ -1473,6 +1493,20 @@ export class Game {
     const d = angleTo(e.face, want);
     e.face += Math.max(-step, Math.min(step, d));
     return Math.abs(angleTo(e.face, want)) <= within + 1e-9;
+  }
+
+  /** The closest tile (within a jump) an offspring could stand on and see `at` from, within its sight. */
+  private vantage(from: Pt, at: Pt): Pt | null {
+    let best: Pt | null = null, bestD = Infinity;
+    for (let dy = -POWER.eyeJump; dy <= POWER.eyeJump; dy++)
+      for (let dx = -POWER.eyeJump; dx <= POWER.eyeJump; dx++) {
+        const q = pt(from.x + dx, from.y + dy);
+        if (!this.board.inside(q) || !this.board.passable(q, Mover.Walker) || samePt(q, at)) continue;
+        if (cheb(q, at) > POWER.eyeSight - 1 || !this.board.canSee(q, at)) continue;
+        const d = Math.hypot(dx, dy) + cheb(q, at) * 0.01;
+        if (d < bestD) { bestD = d; best = q; }
+      }
+    return best;
   }
 
   /** The nearest tile to `at` an offspring could stand on. */
