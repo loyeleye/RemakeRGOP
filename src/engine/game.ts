@@ -131,6 +131,14 @@ export interface Wisp {
   relay: number;
   /** Power-ups: frozen until this tick (0 when not frozen). */
   frozen: number;
+  /** Static chain: the wisp this one follows, one tile behind (null when not linked). */
+  lead: number | null;
+  /** Static chain: a chain-mate scored, so this one drifts to the brazier on its own. */
+  drift: boolean;
+  /** Solar charged until this tick (0 when not). */
+  solar: number;
+  /** Inertia: the lamplighter whose pull or push it is coasting on (null when none). */
+  coastBy: number | null;
 }
 
 export interface Lamplighter {
@@ -165,6 +173,11 @@ export interface Lamplighter {
   beam2: number | null;
   /** Power-ups: muddied by a rival, so can't run, until this tick. */
   mudUntil: number;
+  /** Static chain, Inertia and Solar run until these ticks; Solar has this many charges left. */
+  chainUntil: number;
+  inertiaUntil: number;
+  solarUntil: number;
+  solarLeft: number;
 }
 
 export interface BankEvent {
@@ -196,10 +209,14 @@ export interface GameSnapshot {
     slid: boolean;
     walkTo: Pt | null;
     /** Power-ups: the item held and ticks left on it, and effects on this lamplighter (ticks left). */
-    item?: { kind: PowerKind; left: number };
+    item?: { kind: PowerKind; left: number; active?: boolean };
     double?: number;
     mud?: number;
     beam2?: number | null;
+    chain?: number;
+    inertia?: number;
+    solar?: number;
+    solarLeft?: number;
   }[];
   banks: BankEvent[];
   /** Power-ups on the field, when they're on. */
@@ -316,6 +333,11 @@ export class Game {
   private tokenIds = 0;
   private lastKind: PowerKind | null = null;
   private pulses: PowerSnapshot["pulses"] = [];
+  /** Each guild's Tide runs until this tick (rival orbs on water go at half speed). */
+  tideUntil = [0, 0, 0, 0];
+  flares: { x: number; y: number; guild: Guild; lit: number; until: number }[] = [];
+  /** The way to the brazier from every tile, for chain-mates drifting in (rebuilt when walls change). */
+  private drain: { version: number; d: Int32Array } | null = null;
 
   constructor(
     readonly shrine: Shrine,
@@ -362,6 +384,10 @@ export class Game {
           pullers: [],
           relay: 0,
           frozen: 0,
+          lead: null,
+          drift: false,
+          solar: 0,
+          coastBy: null,
         };
         this.placeWisp(w, used);
         this.wisps.push(w);
@@ -397,6 +423,10 @@ export class Game {
         second: null,
         beam2: null,
         mudUntil: 0,
+        chainUntil: 0,
+        inertiaUntil: 0,
+        solarUntil: 0,
+        solarLeft: 0,
       });
     });
     if (opts.powerups) this.tokenSpots = this.fairSpots();
@@ -450,6 +480,10 @@ export class Game {
       }
     }
     for (const w of this.wisps) this.stepWisp(w);
+    if (this.opts.powerups) {
+      this.chainPass();
+      this.burnInFlares();
+    }
     for (const p of this.players) this.stepPlayer(p);
     for (const w of this.wisps) {
       if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
@@ -472,8 +506,9 @@ export class Game {
       // Nobody can keep tugging a wisp that's already on the rim.
       if (w.rimTicks >= 1) this.letGo(w);
       if (w.rimTicks >= BANK_TICKS) {
-        this.scores[w.guild]!++;
+        this.scores[w.guild]! += this.opts.powerups && w.solar > this.tick ? 2 : 1;
         this.banks.push({ tick: this.tick, wisp: w.id, guild: w.guild });
+        if (this.opts.powerups) this.chainScored(w);
         this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
         w.prev = w.pos;
       }
@@ -499,6 +534,23 @@ export class Game {
         if (this.board.inBankZone(w.pos)) w.relay = 0;
       }
       return;
+    }
+    if (this.opts.powerups) {
+      // Linked in a static chain: it moves with the wisp ahead (see chainPass).
+      if (w.lead !== null && !held) return;
+      // A chain-mate scored: it drifts in a tile a tick.
+      if (w.drift && !held && !w.target) {
+        const next = this.drainStep(w);
+        if (next) {
+          const from = w.pos;
+          w.pos = next;
+          this.afterStep(w, from);
+        } else w.drift = false;
+        return;
+      }
+      // A rival's Tide: on water it only moves every other tick.
+      if (this.tideSlows(w) && this.tick % 2 === 1) return;
+      if (w.solar > this.tick) this.shatterAhead(w);
     }
     this.moveWisp(w, held);
     // Petal beds hurry a moving wisp: a second step this tick.
@@ -734,6 +786,7 @@ export class Game {
       else if (now.kind !== "staff") p.second = null;
       p.action = now;
       p.slipped = false;
+      if (now.kind === "staff" && this.opts.powerups) this.solarCharge(p, this.wisps[now.wisp]);
     }
     if (p.doubleUntil <= this.tick) p.second = null;
     p.beam = null;
@@ -817,7 +870,10 @@ export class Game {
   inReach(p: Lamplighter, w: Wisp) {
     if (samePt(p.pos, w.pos)) return false;
     const reach = p.mode === "pull" ? PULL_REACH : PUSH_REACH;
-    return cheb(p.pos, w.pos) <= reach && this.board.canSee(p.pos, w.pos);
+    if (cheb(p.pos, w.pos) > reach) return false;
+    // A solar charged orb can be pulled from behind an Earth Wall.
+    if (this.opts.powerups && w.solar > this.tick && this.walls.length) return this.withoutWalls(() => this.board.canSee(p.pos, w.pos));
+    return this.board.canSee(p.pos, w.pos);
   }
 
   private touch(p: Lamplighter, w: Wisp, fresh: boolean) {
@@ -845,6 +901,7 @@ export class Game {
     const off = flingOffset(p.pos, w.pos, p.mode);
     // Already right in front of the puller: the touch holds it but it doesn't move.
     w.target = off.x === 0 && off.y === 0 ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
+    if (this.opts.powerups) this.powerTouch(p, w, off);
     w.holder = p.id;
     w.grip = Grip.Held;
     w.touched = true;
@@ -869,7 +926,14 @@ export class Game {
   /** Start of a tick: items, walls and tokens run out, queued items are used, a token may appear. */
   private powerTick() {
     this.pulses = [];
-    for (const p of this.players) if (p.item && p.item.until <= this.tick) p.item = null;
+    for (const p of this.players) {
+      if (p.item && p.item.until <= this.tick) p.item = null;
+      if (p.inertiaUntil && p.inertiaUntil <= this.tick) this.endInertia(p);
+      if (p.solarUntil <= this.tick) p.solarLeft = 0;
+    }
+    // A static chain ends when its guild's Static chain does (wisps already drifting keep going).
+    for (const w of this.wisps) if (w.lead !== null && !this.chainOn(w.guild)) w.lead = null;
+    this.flares = this.flares.filter((f) => f.until > this.tick);
     const W = this.board.width;
     this.walls = this.walls.filter((w) => {
       if (w.until > this.tick) return true;
@@ -977,6 +1041,39 @@ export class Game {
         for (const q of this.players) if (q.guild !== p.guild) q.mudUntil = this.tick + POWER.mud;
         used = true;
         break;
+      case "chain":
+        p.chainUntil = this.tick + POWER.chain;
+        used = true;
+        break;
+      case "tide":
+        this.tideUntil[p.guild] = this.tick + POWER.tide;
+        used = true;
+        break;
+      case "solar":
+        p.solarUntil = this.tick + POWER.solar;
+        p.solarLeft = POWER.solarOrbs;
+        used = true;
+        break;
+      case "flare":
+        if (!at || !spotOk("flare", this.board, p.pos, at)) break;
+        this.flares.push({ x: at.x, y: at.y, guild: p.guild, lit: this.tick + POWER.flareGlow, until: this.tick + POWER.flareGlow + POWER.flare });
+        used = true;
+        break;
+      case "inertia": {
+        // A second click ends it early; the item stays in the inventory until then.
+        if (p.item.gaveTo !== undefined) {
+          const q = this.players.find((o) => o.id === p.item!.gaveTo);
+          if (q) this.endInertia(q);
+          used = true;
+          break;
+        }
+        const q = this.players.find((o) => o.id === use.player);
+        if (!q || cheb(p.pos, q.pos) > POWER.inertiaReach) break;
+        q.inertiaUntil = this.tick + (q === p ? POWER.inertiaSelf : POWER.inertiaOther);
+        p.item.gaveTo = q.id;
+        p.item.until = q.inertiaUntil;
+        return;
+      }
       case "jump":
         if (at && spotOk("jump", this.board, p.pos, at)) {
           p.pos = at;
@@ -1003,9 +1100,12 @@ export class Game {
       case "freeze": {
         if (!at || !spotOk("freeze", this.board, p.pos, at)) break;
         for (const w of this.wisps) {
-          if (w.guild === p.guild || this.board.inBankZone(w.pos)) continue;
+          if (w.guild === p.guild || this.board.inBankZone(w.pos) || w.solar > this.tick) continue;
           if (Math.hypot(w.pos.x - at.x, w.pos.y - at.y) > POWER.freezeRadius) continue;
           w.frozen = this.tick + POWER.freeze;
+          w.coastBy = null;
+          w.drift = false;
+          this.unlink(w);
           w.target = null;
           w.skate = null;
           w.glide = 0;
@@ -1021,6 +1121,193 @@ export class Game {
       }
     }
     if (used) p.item = null;
+  }
+
+  /** A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way. */
+  private powerTouch(p: Lamplighter, w: Wisp, off: Pt) {
+    this.unlink(w);
+    w.drift = false;
+    w.coastBy = null;
+    if (p.inertiaUntil <= this.tick || w.solar > this.tick || (off.x === 0 && off.y === 0)) return;
+    const sx = sign(off.x), sy = sign(off.y);
+    if (p.mode === "pull") {
+      // All the way in: to the tile in front of the puller on the wisp's side.
+      w.target = pt(p.pos.x + sign(w.pos.x - p.pos.x), p.pos.y + sign(w.pos.y - p.pos.y));
+      if (samePt(w.target, w.pos)) w.target = null;
+    } else {
+      // On and on, the way it was pushed, until it sticks.
+      const far = 4 * Math.max(this.board.width, this.board.height);
+      w.target = pt(w.pos.x + off.x * far, w.pos.y + off.y * far);
+      if (!sx && !sy) w.target = null;
+    }
+    if (w.target) w.coastBy = p.id;
+  }
+
+  private endInertia(q: Lamplighter) {
+    q.inertiaUntil = 0;
+    // Its orbs stop the moment it ends.
+    for (const w of this.wisps)
+      if (w.coastBy === q.id) {
+        w.coastBy = null;
+        w.target = null;
+      }
+    for (const o of this.players) if (o.item?.gaveTo === q.id) o.item = null;
+  }
+
+  /** Solar: a click on one of your orbs while charging charges it. */
+  private solarCharge(p: Lamplighter, w: Wisp | undefined) {
+    if (!w || p.solarUntil <= this.tick || p.solarLeft <= 0 || w.guild !== p.guild || w.solar > this.tick) return;
+    w.solar = this.tick + POWER.solarCharge;
+    w.frozen = 0;
+    p.solarLeft--;
+  }
+
+  /** A solar charged orb heading into an Earth Wall shatters it. */
+  private shatterAhead(w: Wisp) {
+    const d = w.target ? pt(sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y)) : w.skate;
+    if (!d || (!d.x && !d.y)) return;
+    for (const q of [pt(w.pos.x + d.x, w.pos.y + d.y), pt(w.pos.x + d.x, w.pos.y), pt(w.pos.x, w.pos.y + d.y)]) {
+      const i = this.walls.findIndex((x) => x.x === q.x && x.y === q.y);
+      if (i < 0) continue;
+      const [wall] = this.walls.splice(i, 1);
+      this.board.tiles[wall!.y * this.board.width + wall!.x] = wall!.under;
+      this.board.version++;
+    }
+  }
+
+  /** Run f with the Earth Walls lifted (for what a solar orb can be seen through). */
+  private withoutWalls<T>(f: () => T): T {
+    const W = this.board.width;
+    for (const w of this.walls) this.board.tiles[w.y * W + w.x] = w.under;
+    try {
+      return f();
+    } finally {
+      for (const w of this.walls) this.board.tiles[w.y * W + w.x] = Tile.Wall;
+    }
+  }
+
+  /** Is a rival's Tide slowing this wisp (on water, not solar charged)? */
+  private tideSlows(w: Wisp) {
+    if (this.board.tile(w.pos) !== Tile.Water || w.solar > this.tick) return false;
+    return this.tideUntil.some((u, g) => g !== w.guild && u > this.tick);
+  }
+
+  private chainOn(g: Guild) {
+    return this.players.some((p) => p.guild === g && p.chainUntil > this.tick);
+  }
+
+  /** Take w out of its chain, and everything behind it with it. Touching a chain's head changes nothing. */
+  private unlink(w: Wisp) {
+    if (w.lead === null) return;
+    w.lead = null;
+    for (let cur = w; ; ) {
+      const f = this.wisps.find((o) => o.lead === cur.id);
+      if (!f) break;
+      f.lead = null;
+      cur = f;
+    }
+  }
+
+  /** The wisps in w's chain, w included. */
+  private chainOf(w: Wisp): Wisp[] {
+    let head = w;
+    for (let i = 0; head.lead !== null && i < this.wisps.length; i++) head = this.wisps[head.lead]!;
+    const out = [head];
+    for (let cur: Wisp | undefined = head; cur; ) {
+      cur = this.wisps.find((o) => o.lead === cur!.id);
+      if (cur && !out.includes(cur)) out.push(cur);
+      else break;
+    }
+    return out;
+  }
+
+  /** A chain-mate scored: the rest of the chain drifts to the brazier. */
+  private chainScored(w: Wisp) {
+    const mates = this.chainOf(w).filter((o) => o !== w);
+    for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+    w.lead = null;
+    for (const o of mates) {
+      o.lead = null;
+      o.drift = true;
+      o.target = null;
+      o.skate = null;
+    }
+  }
+
+  /**
+   * Static chain, after wisps move: followers step into the tile the wisp ahead just left, then
+   * any of a guild's wisps that passed through another of its wisps picks it up at its tail.
+   */
+  private chainPass() {
+    const heads = this.wisps.filter((w) => w.lead === null && this.wisps.some((o) => o.lead === w.id));
+    for (const h of heads) {
+      let ahead = h;
+      for (let f = this.wisps.find((o) => o.lead === ahead.id); f; f = this.wisps.find((o) => o.lead === ahead.id)) {
+        if (!samePt(ahead.pos, ahead.prev) && !samePt(f.pos, ahead.prev) && !this.board.inBankZone(f.pos)) {
+          const from = f.pos;
+          f.prev = f.pos;
+          f.pos = ahead.prev;
+          f.target = null;
+          f.skate = null;
+          this.afterStep(f, from);
+        }
+        ahead = f;
+      }
+    }
+    for (const a of this.wisps) {
+      if (samePt(a.pos, a.prev) || !this.chainOn(a.guild) || this.board.inBankZone(a.pos) || a.drift) continue;
+      for (const b of this.wisps) {
+        if (b === a || b.guild !== a.guild || !samePt(b.pos, a.pos) || b.frozen > this.tick || b.drift) continue;
+        const chain = this.chainOf(a);
+        if (chain.includes(b)) continue;
+        // b (and anything behind it) joins the end of a's chain.
+        this.unlinkFrom(b);
+        b.lead = chain[chain.length - 1]!.id;
+        b.target = null;
+        b.skate = null;
+        this.letGo(b);
+      }
+    }
+  }
+
+  /** Cut b loose from whatever it follows, keeping what follows it. */
+  private unlinkFrom(b: Wisp) {
+    b.lead = null;
+  }
+
+  /** A tile nearer the brazier for a drifting wisp, or null if it can't get any nearer. */
+  private drainStep(w: Wisp): Pt | null {
+    if (!this.drain || this.drain.version !== this.board.version) this.drain = { version: this.board.version, d: this.board.bankFlow() };
+    const f = this.drain.d, W = this.board.width;
+    const d = f[w.pos.y * W + w.pos.x]!;
+    if (d <= 0) return null;
+    for (const dir of DIRS) {
+      const n = pt(w.pos.x + dir.x, w.pos.y + dir.y);
+      if (this.board.inside(n) && f[n.y * W + n.x] === d - 1 && this.board.canStep(w.pos, dir.x, dir.y, Mover.Wisp)) return n;
+    }
+    return null;
+  }
+
+  /** Flares: a rival orb that moves into a burning flare dissipates and appears somewhere else. */
+  private burnInFlares() {
+    for (const f of this.flares) {
+      if (f.lit > this.tick) continue;
+      for (const w of this.wisps) {
+        if (w.guild === f.guild || samePt(w.pos, w.prev) || w.solar > this.tick || this.board.inBankZone(w.pos)) continue;
+        if (Math.hypot(w.pos.x - f.x, w.pos.y - f.y) > POWER.flareRadius) continue;
+        this.unlink(w);
+        for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+        this.letGo(w);
+        w.drift = false;
+        w.coastBy = null;
+        w.frozen = 0;
+        w.skate = null;
+        w.glide = 0;
+        w.relay = 0;
+        this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+        w.prev = w.pos;
+      }
+    }
   }
 
   /** Double pull: the staff also pulls the second wisp it holds, if it's in reach. It never walks for it. */
@@ -1066,10 +1353,14 @@ export class Game {
         walkTo: p.action.kind === "walk" ? p.action.to : null,
         ...(this.opts.powerups
           ? {
-              item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick } : undefined,
+              item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick, active: p.item.gaveTo !== undefined || undefined } : undefined,
               double: Math.max(0, p.doubleUntil - this.tick) || undefined,
               mud: Math.max(0, p.mudUntil - this.tick) || undefined,
               beam2: p.beam2,
+              chain: Math.max(0, p.chainUntil - this.tick) || undefined,
+              inertia: Math.max(0, p.inertiaUntil - this.tick) || undefined,
+              solar: Math.max(0, p.solarUntil - this.tick) || undefined,
+              solarLeft: p.solarUntil > this.tick ? p.solarLeft : undefined,
             }
           : {}),
       })),
@@ -1081,6 +1372,12 @@ export class Game {
             walls: this.walls.map((w) => ({ x: w.x, y: w.y, left: w.until - this.tick })),
             frozen: this.wisps.filter((w) => w.frozen > this.tick).map((w) => [w.id, w.frozen - this.tick] as [number, number]),
             pulses: this.pulses,
+            solar: this.wisps.filter((w) => w.solar > this.tick).map((w) => [w.id, w.solar - this.tick] as [number, number]),
+            chain: this.wisps.filter((w) => w.lead !== null).map((w) => [w.id, w.lead!] as [number, number]),
+            drift: this.wisps.filter((w) => w.drift).map((w) => w.id),
+            flares: this.flares.map((f) => ({ x: f.x, y: f.y, r: POWER.flareRadius, guild: f.guild, lit: Math.max(0, f.lit - this.tick), left: f.until - this.tick })),
+            tide: this.tideUntil.slice(0, this.teams).map((u) => Math.max(0, u - this.tick)),
+            coast: this.wisps.filter((w) => w.coastBy !== null).map((w) => w.id),
           }
         : undefined,
     };

@@ -5,7 +5,7 @@ import { PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER_NAMES, POWER_NEEDS_SPOT, spotOk } from "../engine/powerups.js";
+import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, spotOk } from "../engine/powerups.js";
 import { drawPower, type Aim } from "./powerfx.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
 
@@ -96,9 +96,11 @@ function connectOnline(code: string, name: string) {
 }
 
 /** Solo practice runs the same Room in the page, with no server at all. */
+let practiceRoom: Room | null = null;
 function connectPractice(name: string) {
   practice = true;
   const r = new Room("SOLO");
+  practiceRoom = r;
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
   link.send({ t: "hello", name });
@@ -274,13 +276,18 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   const item = p?.item;
   if (aim && item?.kind !== aim.kind) aim = null;
   const key = document.body.classList.contains("touch") ? "" : "E: ";
-  btn.textContent = item ? `${key}${POWER_NAMES[item.kind]} ${secs(item.left)}` : "No item";
+  btn.textContent = item ? `${key}${item.active ? "End " : ""}${POWER_NAMES[item.kind]} ${secs(item.left)}` : "No item";
   btn.classList.toggle("empty", !item);
   btn.classList.toggle("aiming", !!aim);
   btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
   const fx: string[] = [];
   if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
+  if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
+  if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
+  if (p?.solar) fx.push(`Solar ${secs(p.solar)}: click your orbs (${p.solarLeft ?? 0} left)`);
+  const tide = snap?.power?.tide.findIndex((v, g) => v > 0 && g !== p?.guild) ?? -1;
+  if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your orbs are slow on water ${secs(snap!.power!.tide[tide]!)}`);
   if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
   $("effects").textContent = fx.join(" · ");
 }
@@ -292,11 +299,22 @@ function useItem() {
     aim = null;
     return renderHud();
   }
-  if (POWER_NEEDS_SPOT[p.item.kind]) {
+  if (POWER_TARGET[p.item.kind] && !p.item.active) {
     aim = { kind: p.item.kind, hover: null };
     return renderHud();
   }
   act({ use: {} });
+}
+
+/** The lamplighter nearest a point on the map, within reach of you (for Inertia). */
+function aimPlayer(x: number, y: number, mine: { x: number; y: number }): number | null {
+  let best: { id: number; d: number } | null = null;
+  for (const q of snap?.players ?? []) {
+    if (Math.max(Math.abs(q.x - mine.x), Math.abs(q.y - mine.y)) > POWER.inertiaReach) continue;
+    const d = Math.hypot(q.x + 0.5 - x, q.y + 0.5 - y);
+    if (d <= 1.6 && (!best || d < best.d)) best = { id: q.id, d };
+  }
+  return best?.id ?? null;
 }
 
 /** Tell everyone when a token appears. */
@@ -462,6 +480,13 @@ const endPointer = (e: PointerEvent) => {
     const tt = cam.toTile(x, y);
     const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
     const mine = snap?.players.find((q) => q.id === me);
+    if (POWER_TARGET[aim.kind] === "player") {
+      const who = mine && aimPlayer(tt.x, tt.y, mine);
+      if (!who) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
+      act({ use: { player: who } });
+      aim = null;
+      return;
+    }
     if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
     act({ use: { at } });
     aim = null;
@@ -768,8 +793,8 @@ function frame(now: number) {
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };
   world.render(st);
   drawOverlay(g, cam, st);
-  if (aim?.hover && mine) aim.ok = spotOk(aim.kind, shrine.board, mine, aim.hover);
-  drawPower(g, cam, snap, prevSnap, t, me, now, aim);
+  if (aim?.hover && mine) aim.ok = POWER_TARGET[aim.kind] === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
+  drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
   if (lw) {
@@ -899,4 +924,4 @@ function debugTick(s: GameSnapshot, bots: BotDebug[]) {
 }
 
 // For the browser smoke tests (?test in the URL): read the latest snapshot and the camera.
-if (new URLSearchParams(location.search).has("test")) (globalThis as Record<string, unknown>).__lanternfall = { snap: () => snap, me: () => me, cam };
+if (new URLSearchParams(location.search).has("test")) (globalThis as Record<string, unknown>).__lanternfall = { snap: () => snap, me: () => me, cam, room: () => practiceRoom };

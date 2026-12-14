@@ -173,4 +173,159 @@ describe("power-ups", () => {
     h.step();
     expect(b1!.pos).toEqual(still);
   });
+
+  it("Static chain: your orb passing through another of yours tows it; score one and the rest drift in", () => {
+    const g = game(2);
+    const [a1, a2] = g.wisps.filter((w) => w.guild === 0);
+    // a1 sits in a2's way, on the line toward the brazier (13, 13).
+    a1!.pos = a1!.prev = pt(13, 7);
+    a2!.pos = a2!.prev = pt(13, 5);
+    give(g, 1, "chain");
+    g.command(1, { use: {} });
+    g.step();
+    const me = player(g, 1);
+    me.pos = pt(13, 11);
+    // Pull a2 down through a1.
+    g.command(1, { action: { kind: "staff", wisp: a2!.id } });
+    for (let i = 0; i < 4 && a1!.lead === null; i++) g.step();
+    expect(a1!.lead).toBe(a2!.id);
+    // Now a1 follows one tile behind a2.
+    me.pos = pt(13, 17);
+    let banked = false;
+    for (let i = 0; i < 30 && !banked; i++) {
+      g.command(1, { action: { kind: "staff", wisp: a2!.id } });
+      g.step();
+      banked = g.banks.some((b) => b.wisp === a2!.id);
+      if (!banked && a1!.lead !== null) expect(Math.max(Math.abs(a1!.pos.x - a2!.pos.x), Math.abs(a1!.pos.y - a2!.pos.y))).toBeLessThanOrEqual(1);
+    }
+    expect(banked).toBe(true);
+    // a1 drifts in by itself and scores too.
+    me.pos = pt(3, 13);
+    g.command(1, { action: { kind: "idle" } });
+    let second = false;
+    for (let i = 0; i < 20 && !second; i++) {
+      g.step();
+      second = g.banks.some((b) => b.wisp === a1!.id);
+    }
+    expect(second).toBe(true);
+    expect(g.scores[0]).toBe(2);
+  });
+
+  it("Static chain: a rival's push knocks a linked orb out of the chain", () => {
+    const g = game(2);
+    const [a1, a2] = g.wisps.filter((w) => w.guild === 0);
+    a1!.pos = a1!.prev = pt(5, 5);
+    a2!.pos = a2!.prev = pt(5, 6);
+    player(g, 1).chainUntil = 100;
+    a1!.lead = a2!.id;
+    const b = player(g, 2);
+    b.pos = pt(8, 5);
+    g.command(2, { action: { kind: "staff", wisp: a1!.id }, toggleMode: true });
+    g.step();
+    g.step();
+    expect(a1!.lead).toBeNull();
+  });
+
+  it("Tide: rival orbs on water move every other tick; your own and solar ones don't slow", () => {
+    const shrine = openShrine();
+    for (let x = 5; x <= 12; x++) shrine.board.tiles[5 * shrine.board.width + x] = Tile.Water;
+    const g = new Game(shrine, duo, 7, 1, { powerups: true });
+    const theirs = g.wisps.find((w) => w.guild === 1)!;
+    theirs.pos = theirs.prev = pt(12, 5);
+    give(g, 1, "tide");
+    g.command(1, { use: {} });
+    g.step();
+    const b = player(g, 2);
+    b.pos = pt(3, 5);
+    const xs: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      g.command(2, { action: { kind: "staff", wisp: theirs.id } });
+      g.step();
+      xs.push(theirs.pos.x);
+    }
+    // Pulled along the water toward b: it only moves on even ticks.
+    const moves = xs.slice(1).filter((x, i) => x !== xs[i]).length;
+    expect(moves).toBeLessThanOrEqual(3);
+    expect(xs[xs.length - 1]).toBeLessThan(12);
+    for (let i = 0; i < POWER.tide; i++) g.step();
+    expect(g.snapshot().power!.tide[0]).toBe(0);
+  });
+
+  it("Flare: after its glow, a rival orb moving into it vanishes and appears elsewhere", () => {
+    const g = game();
+    const theirs = g.wisps.find((w) => w.guild === 1)!;
+    theirs.pos = theirs.prev = pt(9, 13);
+    give(g, 1, "flare");
+    g.command(1, { use: { at: pt(6, 13) } });
+    g.step();
+    expect(g.flares.length).toBe(1);
+    for (let i = 0; i < POWER.flareGlow; i++) g.step();
+    // Dusk pulls its orb west, into the flare.
+    const b = player(g, 2);
+    b.pos = pt(2, 13);
+    let gone = false;
+    for (let i = 0; i < 4 && !gone; i++) {
+      g.command(2, { action: { kind: "staff", wisp: theirs.id } });
+      g.step();
+      gone = theirs.pos.y !== 13;
+    }
+    expect(gone).toBe(true);
+    expect(g.scores[1]).toBe(0);
+  });
+
+  it("Inertia: a pull runs all the way in; it ends when the item is clicked again", () => {
+    const g = game();
+    const mine = g.wisps.find((w) => w.guild === 0)!;
+    mine.pos = mine.prev = pt(3, 3);
+    give(g, 1, "inertia");
+    g.command(1, { use: { player: 1 } });
+    g.step();
+    expect(player(g, 1).inertiaUntil).toBeGreaterThan(g.tick);
+    expect(player(g, 1).item?.kind).toBe("inertia");
+    g.command(1, { action: { kind: "staff", wisp: mine.id } });
+    g.step();
+    g.command(1, { action: { kind: "idle" } });
+    for (let i = 0; i < 12; i++) g.step();
+    // Nobody touched it after the first pull, and it still came all the way to the tile in front.
+    expect(mine.pos).toEqual(pt(3, 12));
+    // Out of reach of a second player: Inertia can't be given.
+    const h = game();
+    give(h, 1, "inertia");
+    h.command(1, { use: { player: 2 } });
+    h.step();
+    expect(player(h, 2).inertiaUntil).toBe(0);
+    // A second click ends it early.
+    g.command(1, { use: {} });
+    g.step();
+    expect(player(g, 1).inertiaUntil).toBe(0);
+    expect(player(g, 1).item).toBeNull();
+  });
+
+  it("Solar: clicked orbs are charged, score 2, can't be frozen and break walls", () => {
+    const g = game();
+    const mine = g.wisps.find((w) => w.guild === 0)!;
+    mine.pos = mine.prev = pt(13, 7);
+    give(g, 1, "solar");
+    g.command(1, { use: {} });
+    g.step();
+    const me = player(g, 1);
+    me.pos = pt(13, 13 + 3);
+    g.command(1, { action: { kind: "staff", wisp: mine.id } });
+    g.step();
+    expect(mine.solar).toBeGreaterThan(g.tick);
+    // Dusk can't freeze it.
+    give(g, 2, "freeze");
+    player(g, 2).pos = pt(16, 9);
+    g.command(2, { use: { at: pt(13, 8) } });
+    g.step();
+    expect(mine.frozen).toBe(0);
+    let banked = false;
+    for (let i = 0; i < 20 && !banked; i++) {
+      g.command(1, { action: { kind: "staff", wisp: mine.id } });
+      g.step();
+      banked = g.banks.some((b) => b.wisp === mine.id);
+    }
+    expect(banked).toBe(true);
+    expect(g.scores[0]).toBe(2);
+  });
 });

@@ -8,43 +8,63 @@ import { Mover, Tile, cheb, type Board, type Pt } from "./board.js";
 /** Seconds to ticks on the 600 ms clock, rounded down (20 s is 33 ticks). */
 const s = (sec: number) => Math.floor(sec / 0.6);
 
-export type PowerKind = "double" | "mud" | "jump" | "wall" | "freeze";
+export type PowerKind = "double" | "chain" | "freeze" | "tide" | "wall" | "jump" | "inertia" | "mud" | "flare" | "solar";
 
 /** The power-ups built so far, in the order of the design doc. */
-export const POWER_KINDS: readonly PowerKind[] = ["double", "freeze", "wall", "jump", "mud"];
+export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "wall", "jump", "inertia", "mud", "flare", "solar"];
 
-/** Which ones need a spot on the map picked when they're used. */
-export const POWER_NEEDS_SPOT: Record<PowerKind, boolean> = {
-  double: false,
-  mud: false,
-  jump: true,
-  wall: true,
-  freeze: true,
+/** What each one asks for when it's used: a spot on the map, a lamplighter, or nothing. */
+export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
+  double: null,
+  chain: null,
+  freeze: "spot",
+  tide: null,
+  wall: "spot",
+  jump: "spot",
+  inertia: "player",
+  mud: null,
+  flare: "spot",
+  solar: null,
 };
 
 export const POWER_NAMES: Record<PowerKind, string> = {
   double: "Double pull",
-  mud: "Mud",
-  jump: "Solar Jump",
-  wall: "Earth Wall",
+  chain: "Static chain",
   freeze: "Freeze",
+  tide: "Tide",
+  wall: "Earth Wall",
+  jump: "Solar Jump",
+  inertia: "Inertia",
+  mud: "Mud",
+  flare: "Flare",
+  solar: "Solar",
 };
 
 export const POWER_BLURBS: Record<PowerKind, string> = {
   double: "Pull two of your orbs at once: click one, then another.",
-  mud: "Every opposing lamplighter can't run.",
-  jump: "Click anywhere you could stand to jump there.",
-  wall: "Click a tile to raise a wall nobody can pass.",
+  chain: "Your orbs that pass through each other link up; score one and the rest drift in.",
   freeze: "Click a spot: rival orbs within 8 tiles freeze.",
+  tide: "Rival orbs on water move at half speed.",
+  wall: "Click a tile to raise a wall nobody can pass.",
+  jump: "Click anywhere you could stand to jump there.",
+  inertia: "Click a lamplighter within 10 tiles (or yourself): their pulls and pushes keep going.",
+  mud: "Every opposing lamplighter can't run.",
+  flare: "Click a spot: after 5 s, rival orbs that move through it vanish.",
+  solar: "Orbs you click are solar charged: worth 2, and nothing stops them.",
 };
 
 /** Colour of each power-up's token and effects (code-drawn, no art). */
 export const POWER_COLORS: Record<PowerKind, string> = {
   double: "#ffe08a",
-  mud: "#9a7448",
-  jump: "#fff3b0",
-  wall: "#a6c84a",
+  chain: "#a98bff",
   freeze: "#d6f1ff",
+  tide: "#2ec4c7",
+  wall: "#a6c84a",
+  jump: "#fff3b0",
+  inertia: "#ff9ad5",
+  mud: "#9a7448",
+  flare: "#ff5a2e",
+  solar: "#ffd23a",
 };
 
 export const POWER = {
@@ -59,8 +79,24 @@ export const POWER = {
   /** Freeze: rival orbs within this many tiles of the pulse stop for 8 s. */
   freezeRadius: 8,
   freeze: s(8),
-  /** How far from yourself you can place a wall or set off a freeze. */
+  /** How far from yourself you can place a wall, set off a freeze or light a flare. */
   placeReach: 10,
+  /** Static chain: 20 s. */
+  chain: s(20),
+  /** Tide: rival orbs on water at half speed for 12 s. */
+  tide: s(12),
+  /** Inertia: 20 s on yourself, 10 s on someone else, given to anyone within 10 tiles. */
+  inertiaSelf: s(20),
+  inertiaOther: s(10),
+  inertiaReach: 10,
+  /** Flare: a 2-tile glow for 5 s, then a flare for 12 s. */
+  flareRadius: 2,
+  flareGlow: s(5),
+  flare: s(12),
+  /** Solar: 8 s of charging, up to 5 orbs, each charged for 20 s and worth 2. */
+  solar: s(8),
+  solarOrbs: 5,
+  solarCharge: s(20),
   /** Tokens: first one at tick 20, the next 15 ticks after one is taken or fades, gone after 30. */
   firstToken: 20,
   tokenGap: 15,
@@ -80,6 +116,8 @@ export interface HeldItem {
   kind: PowerKind;
   /** Tick it expires on. */
   until: number;
+  /** Inertia stays in the inventory once given: who has it, so a second click can end it early. */
+  gaveTo?: number;
 }
 
 export interface PlacedWall {
@@ -93,6 +131,8 @@ export interface PlacedWall {
 /** What a client sends to use its item: a spot for the ones that need one. */
 export interface UseItem {
   at?: { x: number; y: number };
+  /** Inertia: the lamplighter to give it to. */
+  player?: number;
 }
 
 /** The power-up state the clients draw. Only present when power-ups are on. */
@@ -103,6 +143,17 @@ export interface PowerSnapshot {
   frozen: [number, number][];
   /** Freeze pulses set off this tick. */
   pulses: { x: number; y: number; r: number; guild: number }[];
+  /** Solar charged orbs as [wisp id, ticks left]. */
+  solar: [number, number][];
+  /** Static chain links as [wisp id, the wisp it follows]; drifting orbs by id. */
+  chain: [number, number][];
+  drift: number[];
+  /** Flares: glowing until `lit` ticks from now, then burning for `left`. */
+  flares: { x: number; y: number; r: number; guild: number; lit: number; left: number }[];
+  /** Ticks left of each guild's Tide (0 when none). */
+  tide: number[];
+  /** Orbs coasting under Inertia, by id. */
+  coast: number[];
 }
 
 /** Tiles an Earth Wall can stand on: open ground (never moss, pools, plates or anything special). */
@@ -120,6 +171,7 @@ export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean
     case "wall":
       return cheb(from, at) <= POWER.placeReach && !board.inBankZone(at) && WALL_GROUND.includes(board.tile(at));
     case "freeze":
+    case "flare":
       return cheb(from, at) <= POWER.placeReach;
     default:
       return true;
