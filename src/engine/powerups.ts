@@ -126,6 +126,8 @@ export const POWER = {
   eyeCone: (70 * Math.PI) / 180,
   /** With nothing in sight it jumps up to 10 tiles toward the nearest target, every 3 s. */
   eyeJump: 10,
+  /** With two or more players this close and its jump ready, it jumps after the farthest. */
+  eyeRoam: 15,
   eyeJumpEvery: s(3),
   /** Catching a lamplighter costs their guild 5 and leaves them alone for 5 s. */
   eyeCost: 5,

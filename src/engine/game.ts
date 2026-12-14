@@ -1410,6 +1410,21 @@ export class Game {
         if (this.tick >= e.warnUntil + POWER.eyeHold || !tgt || tgt.spareUntil > this.tick) e.warn = null;
         continue;
       }
+      // With two or more players within 15 tiles and its jump ready, it jumps after the farthest one,
+      // so it doesn't stick to one player all the time.
+      const around = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeRoam);
+      if (around.length >= 2 && this.tick >= e.nextJump) {
+        const far = around.reduce((a, b) => (cheb(b.pos, e.pos) > cheb(a.pos, e.pos) ? b : a));
+        const d = Math.min(POWER.eyeJump, Math.max(0, cheb(far.pos, e.pos) - 1));
+        if (d > 0) {
+          const len = Math.hypot(far.pos.x - e.pos.x, far.pos.y - e.pos.y) || 1;
+          const aim = pt(Math.round(e.pos.x + ((far.pos.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((far.pos.y - e.pos.y) / len) * d));
+          e.pos = this.landing(aim) ?? e.pos;
+          e.nextJump = this.tick + POWER.eyeJumpEvery;
+          e.face = Math.atan2(far.pos.y - e.pos.y, far.pos.x - e.pos.x);
+          continue;
+        }
+      }
       const seen = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight && this.board.canSee(e.pos, p.pos)).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
       if (seen) {
         // It turns to face them first (quickly), then the eye starts to charge.

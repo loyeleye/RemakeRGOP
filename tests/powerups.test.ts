@@ -426,6 +426,18 @@ describe("power-ups", () => {
     }
   });
 
+  it("Evil Eye: with two players within 15 tiles and its jump ready, it jumps after the farthest", () => {
+    const g = game();
+    for (const w of g.wisps) w.pos = w.prev = pt(13, 3);
+    player(g, 1).pos = pt(13, 16);
+    player(g, 2).pos = pt(24, 20);
+    g.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: 0 } as never);
+    g.step();
+    const e = g.eyes[0]!;
+    expect(e.pos.x).toBeGreaterThanOrEqual(20);
+    expect(e.nextJump > g.tick).toBe(true);
+  });
+
   it("Evil Eye: with nothing in sight it jumps toward the nearest target, and walks between jumps", () => {
     const g = game();
     for (const w of g.wisps) w.pos = w.prev = pt(24, 24);
