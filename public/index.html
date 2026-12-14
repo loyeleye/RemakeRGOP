@@ -69,6 +69,7 @@
     <div class="field">Lantern flame <div id="flames" class="flames"></div></div>
     <label class="field">Guilds <select id="teams"><option value="2">2 guilds</option><option value="3">3 guilds</option><option value="4">4 guilds</option></select></label>
     <label class="field">Shrine <select id="shrine"></select></label>
+    <label class="field check"><input type="checkbox" id="powerups"> Power-ups (demo): tokens on the field you pick up and use</label>
     <label class="field host-only">New bots <select id="bot-level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
     <p id="shrine-blurb" class="blurb"></p>
     <button id="start" class="big">Light the shrine</button>
@@ -87,11 +88,13 @@
       <span class="score dusk" id="score-1">0</span>
       <button id="recenter" class="ghost small" aria-label="Centre on me">◎</button>
     </header>
+    <p id="effects" class="effects" hidden></p>
     <div class="thumbs">
       <div id="stick" class="stick touch-only" aria-label="Walk"><div class="knob"></div></div>
       <button id="run" class="thumb desk-only">Run</button>
       <div class="pad">
         <button id="run2" class="thumb touch-only">Run</button>
+        <button id="use" class="thumb use" hidden>No item</button>
         <button id="mode" class="thumb">Pull</button>
         <button id="next" class="thumb touch-only" aria-label="Next wisp">Next</button>
         <button id="staff" class="thumb staff touch-only">Staff</button>

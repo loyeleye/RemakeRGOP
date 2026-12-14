@@ -117,3 +117,12 @@ h1 { margin: 0; text-align: center; font-size: 40px; letter-spacing: 0.02em; bac
 .guild li .bot-coop input { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; }
 .guild li .bot-coop { display: inline-flex; gap: 4px; white-space: nowrap; align-items: center; cursor: pointer; }
 .guild li .bot-coop.off { opacity: 0.45; cursor: not-allowed; }
+
+/* Power-ups (demo). */
+.field.check { display: flex; gap: 8px; align-items: center; }
+.thumb.use { border-color: var(--item, #ffffff44); color: var(--item, var(--ink)); font-size: 13px; line-height: 1.1; }
+.thumb.use.empty { opacity: 0.5; }
+.thumb.use.aiming { box-shadow: 0 0 0 3px var(--item), 0 0 18px var(--item); }
+.touch .thumb.use { background: #221f2ecc; border: 2px solid var(--item, #ffffff44); font-size: 11px; }
+.effects { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 12px; border-radius: 10px; background: #000a; font-size: 13px; pointer-events: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.effects:empty { display: none; }

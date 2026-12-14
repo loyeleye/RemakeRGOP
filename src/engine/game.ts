@@ -11,6 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
+import { POWER, POWER_KINDS, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
 export const ROUND_TICKS = 200;
@@ -92,6 +93,13 @@ export interface Command {
   action?: Action;
   toggleRun?: boolean;
   toggleMode?: boolean;
+  /** Power-ups: use the item in the inventory (with a spot, for the ones that need one). */
+  use?: UseItem;
+}
+
+export interface GameOptions {
+  /** Power-ups on the field (the multiplayer demo). Off unless the room turns them on. */
+  powerups?: boolean;
 }
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
@@ -121,6 +129,8 @@ export interface Wisp {
   pullers: number[];
   /** Tiles left of a sun glyph's relay toward the brazier (0 when it isn't being relayed). */
   relay: number;
+  /** Power-ups: frozen until this tick (0 when not frozen). */
+  frozen: number;
 }
 
 export interface Lamplighter {
@@ -146,6 +156,15 @@ export interface Lamplighter {
   beam: number | null;
   /** Lost a tie for the current wisp: the staff does nothing until a fresh click. */
   slipped: boolean;
+  /** Power-ups: the one item in this lamplighter's inventory. */
+  item: HeldItem | null;
+  /** Power-ups: Double pull lasts until this tick; the second wisp the staff holds. */
+  doubleUntil: number;
+  second: number | null;
+  /** The second wisp's beam this tick, for drawing. */
+  beam2: number | null;
+  /** Power-ups: muddied by a rival, so can't run, until this tick. */
+  mudUntil: number;
 }
 
 export interface BankEvent {
@@ -176,8 +195,15 @@ export interface GameSnapshot {
     /** Sliding on ice this tick. */
     slid: boolean;
     walkTo: Pt | null;
+    /** Power-ups: the item held and ticks left on it, and effects on this lamplighter (ticks left). */
+    item?: { kind: PowerKind; left: number };
+    double?: number;
+    mud?: number;
+    beam2?: number | null;
   }[];
   banks: BankEvent[];
+  /** Power-ups on the field, when they're on. */
+  power?: PowerSnapshot;
 }
 
 /** Small seeded PRNG (mulberry32): wisp respawns must be the same on every replay. */
@@ -282,18 +308,28 @@ export class Game {
   banks: BankEvent[] = [];
   private rng: Rng;
   private queued = new Map<number, Command>();
+  // Power-ups (only used when opts.powerups is on).
+  tokens: Token[] = [];
+  walls: PlacedWall[] = [];
+  private tokenSpots: Pt[] = [];
+  private nextToken: number = POWER.firstToken;
+  private tokenIds = 0;
+  private lastKind: PowerKind | null = null;
+  private pulses: PowerSnapshot["pulses"] = [];
 
   constructor(
     readonly shrine: Shrine,
     roster: JoinSpec[],
     seed: number,
     wispsPerGuild = WISPS_PER_GUILD,
+    readonly opts: GameOptions = {},
   ) {
     const gm = shrine.gimmicks ?? {};
     const gp = gm.portcullis || gm.plates;
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
-    this.board = gp || gm.mist || moss ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    // Earth walls do too.
+    this.board = gp || gm.mist || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
@@ -325,6 +361,7 @@ export class Game {
           glide: 0,
           pullers: [],
           relay: 0,
+          frozen: 0,
         };
         this.placeWisp(w, used);
         this.wisps.push(w);
@@ -355,8 +392,14 @@ export class Game {
         slid: false,
         beam: null,
         slipped: false,
+        item: null,
+        doubleUntil: 0,
+        second: null,
+        beam2: null,
+        mudUntil: 0,
       });
     });
+    if (opts.powerups) this.tokenSpots = this.fairSpots();
   }
 
   /** Teams in this round: as many as the shrine has spawn sets (2 or, on a four-way island, up to 4). */
@@ -375,6 +418,7 @@ export class Game {
       action: cmd.action ?? prev.action,
       toggleRun: !!prev.toggleRun !== !!cmd.toggleRun,
       toggleMode: !!prev.toggleMode !== !!cmd.toggleMode,
+      use: cmd.use ?? prev.use,
     });
   }
 
@@ -388,6 +432,7 @@ export class Game {
     this.tick++;
     this.banks = [];
     for (const w of this.wisps) w.pullers = [];
+    if (this.opts.powerups) this.powerTick();
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
     if (g?.mist) this.setMist();
@@ -409,6 +454,7 @@ export class Game {
     for (const w of this.wisps) {
       if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
     }
+    if (this.opts.powerups) this.pickUpTokens();
   }
 
   // ---------------------------------------------------------------- wisps
@@ -418,6 +464,8 @@ export class Game {
     const held = w.touched;
     w.touched = false;
     w.prev = w.pos;
+    // Frozen: it doesn't move, and no staff can touch it (see canAffect).
+    if (w.frozen > this.tick && !this.board.inBankZone(w.pos)) return;
     if (this.board.inBankZone(w.pos)) {
       w.target = null;
       w.rimTicks++;
@@ -679,10 +727,17 @@ export class Game {
     let fresh = false;
     if (cmd?.action) {
       fresh = true;
-      p.action = cmd.action;
+      // Double pull: a click on a second wisp of yours keeps the first one in the staff too.
+      const was = p.action;
+      const now = cmd.action;
+      if (p.doubleUntil > this.tick && now.kind === "staff" && was.kind === "staff" && was.wisp !== now.wisp) p.second = was.wisp;
+      else if (now.kind !== "staff") p.second = null;
+      p.action = now;
       p.slipped = false;
     }
+    if (p.doubleUntil <= this.tick) p.second = null;
     p.beam = null;
+    p.beam2 = null;
 
     // Ice: start a tick on it and you slide a tile the way you're going, and that's your tick:
     // you've lost your footing. Like a wisp, you glance off what you hit and slide on until
@@ -727,6 +782,7 @@ export class Game {
           p.path = [];
           p.pathGoal = null;
           this.touch(p, w, fresh);
+          this.touchSecond(p, w);
         } else {
           // Out of reach or out of sight: walk toward the wisp, re-aiming as it drifts. The
           // staff can't be used on a tick spent walking, so it takes hold next tick.
@@ -740,12 +796,13 @@ export class Game {
   }
 
   private walk(p: Lamplighter) {
-    const steps = p.run ? 2 : 1;
+    const steps = p.run && p.mudUntil <= this.tick ? 2 : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       const next = p.path.shift()!;
       p.facing = pt(sign(next.x - p.pos.x), sign(next.y - p.pos.y));
       p.pos = next;
       p.moved = true;
+      if (this.opts.powerups) this.takeToken(p, next);
       // Stepping onto ice ends the step: the slide takes over next tick.
       if (this.board.tile(next) === Tile.Ice) break;
     }
@@ -753,6 +810,7 @@ export class Game {
 
   /** Pull works on your own guild's wisps; push works on any wisp. */
   canAffect(p: Lamplighter, w: Wisp) {
+    if (w.frozen > this.tick) return false;
     return p.mode === "push" || w.guild === p.guild;
   }
 
@@ -806,6 +864,178 @@ export class Game {
     return p.order > holder.order;
   }
 
+  // ---------------------------------------------------------------- power-ups
+
+  /** Start of a tick: items, walls and tokens run out, queued items are used, a token may appear. */
+  private powerTick() {
+    this.pulses = [];
+    for (const p of this.players) if (p.item && p.item.until <= this.tick) p.item = null;
+    const W = this.board.width;
+    this.walls = this.walls.filter((w) => {
+      if (w.until > this.tick) return true;
+      const i = w.y * W + w.x;
+      if (this.board.tiles[i] === Tile.Wall) this.board.tiles[i] = w.under;
+      this.board.version++;
+      return false;
+    });
+    this.tokens = this.tokens.filter((t) => {
+      if (t.until > this.tick) return true;
+      this.nextToken = Math.max(this.nextToken, this.tick + POWER.tokenGap);
+      return false;
+    });
+    for (const p of this.players) {
+      const q = this.queued.get(p.id);
+      if (!q?.use) continue;
+      const use = q.use;
+      delete q.use;
+      this.useItem(p, use);
+    }
+    const most = this.teams > 2 ? 2 : 1;
+    if (this.tokens.length < most && this.tick >= this.nextToken) {
+      this.spawnToken();
+      this.nextToken = this.tick + POWER.tokenGap;
+    }
+  }
+
+  private spawnToken() {
+    const kinds = POWER_KINDS.filter((k) => k !== this.lastKind);
+    const kind = kinds[this.rng.int(kinds.length)]!;
+    const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
+    const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
+    if (spots.length === 0) return;
+    const at = spots[this.rng.int(spots.length)]!;
+    this.lastKind = kind;
+    this.tokens.push({ id: this.tokenIds++, kind, x: at.x, y: at.y, until: this.tick + POWER.tokenLife });
+  }
+
+  /** Step onto a token with an empty inventory and it's yours. */
+  private takeToken(p: Lamplighter, at: Pt) {
+    if (p.item) return;
+    const i = this.tokens.findIndex((t) => t.x === at.x && t.y === at.y);
+    if (i < 0) return;
+    const [t] = this.tokens.splice(i, 1);
+    p.item = { kind: t!.kind, until: this.tick + POWER.hold };
+    this.nextToken = Math.max(this.nextToken, this.tick + POWER.tokenGap);
+  }
+
+  private pickUpTokens() {
+    for (const p of this.players) this.takeToken(p, p.pos);
+  }
+
+  /**
+   * Where tokens may appear: spawn-field tiles about the same walk from every guild's start, so
+   * no side is favoured. Falls back to the whole spawn field.
+   */
+  private fairSpots(): Pt[] {
+    const field = this.shrine.spawnField.length ? this.shrine.spawnField : this.shrine.wispSpawns.flat();
+    const dists: Int32Array[] = [];
+    for (let g = 0; g < this.teams; g++) {
+      const start = this.shrine.starts[g]?.[0];
+      if (start) dists.push(this.walkDistances(start));
+    }
+    const W = this.board.width;
+    const spread = field.map((q) => {
+      if (this.board.inBankZone(q)) return Infinity;
+      const d = dists.map((a) => a[q.y * W + q.x]!);
+      return d.some((v) => v < 0) ? Infinity : Math.max(...d) - Math.min(...d);
+    });
+    const best = Math.min(...spread);
+    if (!Number.isFinite(best)) return field.slice();
+    return field.filter((_, i) => spread[i]! <= best + 2);
+  }
+
+  /** Walking steps from one tile to every other (-1 where you can't walk). */
+  private walkDistances(from: Pt): Int32Array {
+    const W = this.board.width;
+    const d = new Int32Array(W * this.board.height).fill(-1);
+    d[from.y * W + from.x] = 0;
+    const q: Pt[] = [from];
+    for (let i = 0; i < q.length; i++) {
+      const c = q[i]!;
+      for (const dir of DIRS) {
+        if (!this.board.canStep(c, dir.x, dir.y, Mover.Walker)) continue;
+        const n = pt(c.x + dir.x, c.y + dir.y);
+        if (d[n.y * W + n.x] !== -1) continue;
+        d[n.y * W + n.x] = d[c.y * W + c.x]! + 1;
+        q.push(n);
+      }
+    }
+    return d;
+  }
+
+  /** Use the item in p's inventory. A use that can't happen (a bad spot) keeps the item. */
+  private useItem(p: Lamplighter, use: UseItem) {
+    if (!p.item) return;
+    const at = use.at && Number.isInteger(use.at.x) && Number.isInteger(use.at.y) ? pt(use.at.x, use.at.y) : null;
+    let used = false;
+    switch (p.item.kind) {
+      case "double":
+        p.doubleUntil = this.tick + POWER.double;
+        used = true;
+        break;
+      case "mud":
+        for (const q of this.players) if (q.guild !== p.guild) q.mudUntil = this.tick + POWER.mud;
+        used = true;
+        break;
+      case "jump":
+        if (at && spotOk("jump", this.board, p.pos, at)) {
+          p.pos = at;
+          p.prev = at;
+          p.path = [];
+          p.pathGoal = null;
+          p.facing = pt(0, 0);
+          if (p.action.kind === "walk") p.action = { kind: "idle" };
+          used = true;
+        }
+        break;
+      case "wall": {
+        if (!at || !spotOk("wall", this.board, p.pos, at)) break;
+        const i = at.y * this.board.width + at.x;
+        const under = this.board.tiles[i]!;
+        const taken = this.wisps.some((w) => samePt(w.pos, at)) || this.players.some((q) => samePt(q.pos, at)) || this.tokens.some((t) => samePt(t, at));
+        if (taken) break;
+        this.board.tiles[i] = Tile.Wall;
+        this.board.version++;
+        this.walls.push({ x: at.x, y: at.y, until: this.tick + POWER.wall, under });
+        used = true;
+        break;
+      }
+      case "freeze": {
+        if (!at || !spotOk("freeze", this.board, p.pos, at)) break;
+        for (const w of this.wisps) {
+          if (w.guild === p.guild || this.board.inBankZone(w.pos)) continue;
+          if (Math.hypot(w.pos.x - at.x, w.pos.y - at.y) > POWER.freezeRadius) continue;
+          w.frozen = this.tick + POWER.freeze;
+          w.target = null;
+          w.skate = null;
+          w.glide = 0;
+          w.relay = 0;
+          w.touched = false;
+          w.holder = null;
+          w.grip = Grip.Free;
+          this.letGo(w);
+        }
+        this.pulses.push({ x: at.x, y: at.y, r: POWER.freezeRadius, guild: p.guild });
+        used = true;
+        break;
+      }
+    }
+    if (used) p.item = null;
+  }
+
+  /** Double pull: the staff also pulls the second wisp it holds, if it's in reach. It never walks for it. */
+  private touchSecond(p: Lamplighter, first: Wisp) {
+    if (p.second === null || p.doubleUntil <= this.tick || p.mode !== "pull") return;
+    const w = this.wisps[p.second];
+    if (!w || w === first || !this.canAffect(p, w) || !this.inReach(p, w)) return;
+    const beam = p.beam, slipped = p.slipped;
+    p.slipped = false;
+    this.touch(p, w, false);
+    p.beam2 = p.slipped ? null : w.id;
+    p.beam = beam;
+    p.slipped = slipped;
+  }
+
   snapshot(): GameSnapshot {
     return {
       tick: this.tick,
@@ -834,9 +1064,25 @@ export class Game {
         slipped: p.slipped,
         slid: p.slid,
         walkTo: p.action.kind === "walk" ? p.action.to : null,
+        ...(this.opts.powerups
+          ? {
+              item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick } : undefined,
+              double: Math.max(0, p.doubleUntil - this.tick) || undefined,
+              mud: Math.max(0, p.mudUntil - this.tick) || undefined,
+              beam2: p.beam2,
+            }
+          : {}),
       })),
       banks: this.banks,
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
+      power: this.opts.powerups
+        ? {
+            tokens: this.tokens.map((t) => ({ ...t })),
+            walls: this.walls.map((w) => ({ x: w.x, y: w.y, left: w.until - this.tick })),
+            frozen: this.wisps.filter((w) => w.frozen > this.tick).map((w) => [w.id, w.frozen - this.tick] as [number, number]),
+            pulses: this.pulses,
+          }
+        : undefined,
     };
   }
 

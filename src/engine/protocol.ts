@@ -1,6 +1,7 @@
 // Messages between the browser and a room. JSON over one WebSocket per player.
 
 import type { Action, GameSnapshot, Guild } from "./game.js";
+import type { UseItem } from "./powerups.js";
 
 export const FLAMES = ["amber", "rose", "jade", "frost", "ember", "pearl"] as const;
 export type Flame = (typeof FLAMES)[number];
@@ -36,6 +37,8 @@ export interface RoomView {
   shrine: string;
   /** Teams this round: 2, 3 or 4. With 3 or 4 the round is played on the four-way island. */
   teams: number;
+  /** Power-ups on the field (the multiplayer demo). */
+  powerups: boolean;
   players: LobbyPlayer[];
   countdown: number;
   lastScores: number[] | null;
@@ -47,10 +50,11 @@ export type ClientMsg =
   | { t: "flame"; flame: Flame }
   | { t: "shrine"; shrine: string }
   | { t: "teams"; teams: number }
+  | { t: "powerups"; on: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }
-  | { t: "act"; action?: Action; toggleRun?: boolean; toggleMode?: boolean }
+  | { t: "act"; action?: Action; toggleRun?: boolean; toggleMode?: boolean; use?: UseItem }
   | { t: "lobby" }
   | { t: "ping"; at: number };
 

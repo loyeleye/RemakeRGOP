@@ -5,6 +5,8 @@ import { PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
+import { POWER_BLURBS, POWER_COLORS, POWER_NAMES, POWER_NEEDS_SPOT, spotOk } from "../engine/powerups.js";
+import { drawPower, type Aim } from "./powerfx.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -49,6 +51,7 @@ function onServer(m: ServerMsg) {
       break;
     }
     case "tick":
+      noteTokens(snap, m.snap);
       prevSnap = snap && snap.tick === m.snap.tick - 1 ? snap : null;
       snap = m.snap;
       debugTick(m.snap, m.bots ?? []);
@@ -201,6 +204,9 @@ function renderLobby() {
   );
   const teams = $<HTMLSelectElement>("teams");
   teams.disabled = !host;
+  const pu = $<HTMLInputElement>("powerups");
+  pu.disabled = !host;
+  pu.checked = !!room.powerups;
   teams.value = String(room.teams);
   const sel = $<HTMLSelectElement>("shrine");
   sel.disabled = !host;
@@ -249,6 +255,54 @@ function renderHud() {
   staff.classList.toggle("push", p?.mode === "push");
   $("mode").textContent = p?.mode === "push" ? "→ Pull" : "→ Push";
   if (!document.body.classList.contains("touch")) $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
+  renderPowerHud(p);
+}
+
+// ------------------------------------------------------------------ power-ups
+
+/** The item being aimed (it needs a spot on the map), if any. */
+let aim: Aim | null = null;
+
+const secs = (ticks: number) => `${Math.ceil((ticks * tickMs) / 1000)}s`;
+
+function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
+  const on = !!room?.powerups;
+  const btn = $("use");
+  btn.hidden = !on;
+  $("effects").hidden = !on;
+  if (!on) return;
+  const item = p?.item;
+  if (aim && item?.kind !== aim.kind) aim = null;
+  const key = document.body.classList.contains("touch") ? "" : "E: ";
+  btn.textContent = item ? `${key}${POWER_NAMES[item.kind]} ${secs(item.left)}` : "No item";
+  btn.classList.toggle("empty", !item);
+  btn.classList.toggle("aiming", !!aim);
+  btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
+  const fx: string[] = [];
+  if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
+  if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
+  if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
+  $("effects").textContent = fx.join(" · ");
+}
+
+function useItem() {
+  const p = snap?.players.find((q) => q.id === me);
+  if (!p?.item) return;
+  if (aim) {
+    aim = null;
+    return renderHud();
+  }
+  if (POWER_NEEDS_SPOT[p.item.kind]) {
+    aim = { kind: p.item.kind, hover: null };
+    return renderHud();
+  }
+  act({ use: {} });
+}
+
+/** Tell everyone when a token appears. */
+function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
+  const seen = new Set(was?.power?.tokens.map((t) => t.id) ?? []);
+  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id)) toast(`A ${POWER_NAMES[t.kind]} token appeared`);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -358,6 +412,10 @@ canvas.addEventListener("pointermove", (e) => {
   const p = pointers.get(e.pointerId);
   if (!p) {
     if (e.pointerType === "mouse") hoverWisp = targetAt(e.clientX, e.clientY)?.wisp ?? null;
+    if (aim) {
+      const tt = cam.toTile(e.clientX, e.clientY);
+      aim.hover = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
+    }
     return;
   }
   const dx = e.clientX - p.x;
@@ -399,6 +457,16 @@ const endPointer = (e: PointerEvent) => {
     cam.phoneZoom();
   }
   lastTap = now;
+  if (aim) {
+    // Aiming an item: this tap is its spot.
+    const tt = cam.toTile(x, y);
+    const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
+    const mine = snap?.players.find((q) => q.id === me);
+    if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
+    act({ use: { at } });
+    aim = null;
+    return;
+  }
   const t = targetAt(x, y);
   if (t) act({ action: t.action });
 };
@@ -425,6 +493,11 @@ window.addEventListener("keydown", (e) => {
     bigTaps = !bigTaps;
     toast(bigTaps ? "Big taps on: every wisp has a larger target. O to turn off" : "Big taps off");
   } else if (k === "q") act({ toggleMode: true });
+  else if (k === "e" && room?.powerups) useItem();
+  else if (k === "escape" && aim) {
+    aim = null;
+    renderHud();
+  }
   else if (k === "r") act({ toggleRun: true });
   else if (k === " " || k === "s") act({ action: { kind: "idle" } });
   else if (k === "c") cam.follow = true;
@@ -441,6 +514,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 $("mode").onclick = () => act({ toggleMode: true });
+$("use").onclick = () => useItem();
 $("run").onclick = () => act({ toggleRun: true });
 $("run2").onclick = () => act({ toggleRun: true });
 
@@ -600,6 +674,7 @@ $("join-form").onsubmit = (e) => {
 };
 $("practice").onclick = () => connectPractice(playerName());
 $("start").onclick = () => link?.send({ t: "start" });
+$<HTMLInputElement>("powerups").onchange = (e) => link?.send({ t: "powerups", on: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);
   link?.send({ t: "teams", teams: n });
@@ -693,6 +768,8 @@ function frame(now: number) {
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };
   world.render(st);
   drawOverlay(g, cam, st);
+  if (aim?.hover && mine) aim.ok = spotOk(aim.kind, shrine.board, mine, aim.hover);
+  drawPower(g, cam, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
   if (lw) {
@@ -820,3 +897,6 @@ function debugTick(s: GameSnapshot, bots: BotDebug[]) {
   l.textContent = debugLog.join("\n");
   if (atEnd) l.scrollTop = l.scrollHeight;
 }
+
+// For the browser smoke tests (?test in the URL): read the latest snapshot and the camera.
+if (new URLSearchParams(location.search).has("test")) (globalThis as Record<string, unknown>).__lanternfall = { snap: () => snap, me: () => me, cam };

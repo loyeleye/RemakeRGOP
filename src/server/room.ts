@@ -5,6 +5,7 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINES, shrineById, shrineFor } from "../engine/maps.js";
+import type { UseItem } from "../engine/powerups.js";
 import { FLAMES, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
@@ -44,6 +45,8 @@ export class Room {
   private game: Game | null = null;
   private stop: (() => void) | null = null;
   private teams = 2;
+  /** Power-ups on the field (the multiplayer demo), off by default. */
+  private powerups = false;
   private lastScores: number[] | null = null;
 
   constructor(
@@ -157,6 +160,10 @@ export class Room {
         }
         return this.broadcastRoom();
       }
+      case "powerups":
+        if (seat.id !== this.host || this.phase !== "lobby") return;
+        this.powerups = !!msg.on;
+        return this.broadcastRoom();
       case "bot": {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         if (!this.validGuild(msg.guild)) return;
@@ -196,7 +203,8 @@ export class Room {
       case "act": {
         if (!this.game || this.phase !== "playing") return;
         const action = cleanAction(msg.action, this.game.wisps.length, this.game.board.width, this.game.board.height);
-        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
+        const use = cleanUse(msg.use, this.game.board.width, this.game.board.height);
+        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use });
         return;
       }
     }
@@ -231,6 +239,8 @@ export class Room {
       shrineFor(this.shrine, this.teams),
       connected.map((s) => ({ id: s.id, guild: s.guild, name: s.name })),
       this.seed(),
+      undefined,
+      { powerups: this.powerups },
     );
     this.phase = "countdown";
     this.countdown = COUNTDOWN_TICKS;
@@ -286,6 +296,7 @@ export class Room {
       host: this.host,
       shrine: this.shrine,
       teams: this.teams,
+      powerups: this.powerups,
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,
@@ -337,6 +348,15 @@ function cleanAction(raw: unknown, wisps: number, w: number, h: number): Action 
       return { kind: "walk", to: { x: x as number, y: y as number } };
   }
   return undefined;
+}
+
+function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const at = (raw as Record<string, unknown>).at;
+  if (!at || typeof at !== "object") return {};
+  const { x, y } = at as Record<string, unknown>;
+  if (Number.isInteger(x) && Number.isInteger(y) && (x as number) >= 0 && (y as number) >= 0 && (x as number) < w && (y as number) < h) return { at: { x: x as number, y: y as number } };
+  return {};
 }
 
 /** Room codes: 4 letters, no vowels-that-spell-things, no lookalikes. */
