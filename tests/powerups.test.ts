@@ -352,32 +352,35 @@ describe("power-ups", () => {
     expect(g.eyes).toEqual([]);
   });
 
-  it("Evil Eye: stares at a lamplighter in sight, and after 3 s catches whoever is in its cone", () => {
+  it("Evil Eye: turns to a lamplighter in sight, tracks them while its eye charges, then catches whoever is in its cone", () => {
     const g = game();
     for (const w of g.wisps) w.pos = w.prev = pt(13, 3);
-    g.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) } as never);
+    g.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: Math.PI / 2 } as never);
     const a = player(g, 1), b = player(g, 2);
     a.pos = pt(17, 20);
     b.pos = pt(2, 2);
     g.scores[0] = 7;
-    g.step();
-    // It faces Dawn's lamplighter (its own summoner's guild) and charges.
+    // It turns to face Dawn's lamplighter (its own summoner's guild) and starts to charge.
+    for (let i = 0; i < 4 && g.eyes[0]!.warn === null; i++) g.step();
     expect(g.eyes[0]!.warn).toBe(1);
     const at = { ...g.eyes[0]!.pos };
-    for (let i = 0; i < POWER.eyeWarn - 1; i++) g.step();
+    // Sidestepping a little doesn't help: it tracks you.
+    a.pos = pt(17, 18);
+    for (let i = 0; i < POWER.eyeWarn; i++) g.step();
     expect(g.eyes[0]!.pos).toEqual(at);
-    g.step();
+    for (let i = 0; i < 3 && g.scores[0] === 7; i++) g.step();
     expect(g.scores[0]).toBe(2);
     expect(a.spareUntil).toBeGreaterThan(g.tick);
-    // Step out of the cone in time and you're safe.
+    // Get out of its range in time and you're safe.
     const h = game();
-    h.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) } as never);
+    for (const w of h.wisps) w.pos = w.prev = pt(13, 3);
+    h.eyes.push({ id: 0, guild: 0, pos: pt(13, 20), prev: pt(13, 20), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: Math.PI / 2 } as never);
     player(h, 1).pos = pt(17, 20);
     player(h, 2).pos = pt(2, 2);
     h.scores[0] = 7;
-    h.step();
-    player(h, 1).pos = pt(13, 24);
-    for (let i = 0; i < POWER.eyeWarn; i++) h.step();
+    for (let i = 0; i < 4 && h.eyes[0]!.warn === null; i++) h.step();
+    player(h, 1).pos = pt(24, 24);
+    for (let i = 0; i < POWER.eyeWarn + POWER.eyeHold; i++) h.step();
     expect(h.scores[0]).toBe(7);
   });
 
@@ -386,7 +389,7 @@ describe("power-ups", () => {
     for (const w of g.wisps) w.pos = w.prev = pt(24, 24);
     player(g, 1).pos = pt(24, 23);
     player(g, 2).pos = pt(23, 24);
-    g.eyes.push({ id: 0, guild: 0, pos: pt(2, 2), prev: pt(2, 2), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) } as never);
+    g.eyes.push({ id: 0, guild: 0, pos: pt(2, 2), prev: pt(2, 2), wakeAt: 0, until: 100, warn: null, warnUntil: 0, nextJump: 0, face: Math.PI / 2 } as never);
     g.step();
     const after1 = g.eyes[0]!.pos;
     expect(Math.max(after1.x, after1.y) - 2).toBeGreaterThanOrEqual(6);

@@ -196,8 +196,8 @@ interface Offspring {
   warn: number | null;
   warnUntil: number;
   nextJump: number;
-  /** The way it faces (where its eye's cone points). */
-  face: Pt;
+  /** The way it faces, in radians (where its eye's cone points). */
+  face: number;
 }
 
 export interface BankEvent {
@@ -1088,7 +1088,7 @@ export class Game {
         break;
       case "eye":
         if (!at || !spotOk("eye", this.board, p.pos, at)) break;
-        this.eyes.push({ id: this.eyeIds++, guild: p.guild, pos: at, prev: at, wakeAt: this.tick + POWER.eyeWake, until: this.tick + POWER.eyeWake + POWER.eyeLife, warn: null, warnUntil: 0, nextJump: 0, face: pt(0, 1) });
+        this.eyes.push({ id: this.eyeIds++, guild: p.guild, pos: at, prev: at, wakeAt: this.tick + POWER.eyeWake, until: this.tick + POWER.eyeWake + POWER.eyeLife, warn: null, warnUntil: 0, nextJump: 0, face: Math.PI / 2 });
         used = true;
         break;
       case "dark":
@@ -1395,20 +1395,25 @@ export class Game {
       e.prev = e.pos;
       if (this.tick < e.wakeAt) continue;
       const people = this.players.filter((p) => p.spareUntil <= this.tick);
-      // Staring: when the eye has charged, everyone in its cone is caught.
+      // Staring, as run 4's eye: it stands and turns after its target while the eye charges,
+      // then its gaze holds a few ticks, sweeping after them, and catches everyone in its cone.
       if (e.warn !== null) {
-        if (this.tick < e.warnUntil) continue;
+        const tgt = this.players.find((p) => p.id === e.warn);
+        const gazing = this.tick >= e.warnUntil;
+        if (tgt) this.turnEye(e, tgt.pos, gazing ? POWER.eyeSweep : POWER.eyeTrack);
+        if (!gazing) continue;
         for (const p of people) {
           if (!this.inCone(e, p.pos)) continue;
           this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - POWER.eyeCost);
           p.spareUntil = this.tick + POWER.eyeSpare;
         }
-        e.warn = null;
+        if (this.tick >= e.warnUntil + POWER.eyeHold || !tgt || tgt.spareUntil > this.tick) e.warn = null;
         continue;
       }
       const seen = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
       if (seen) {
-        e.face = pt(seen.pos.x - e.pos.x, seen.pos.y - e.pos.y);
+        // It turns to face them first (quickly), then the eye starts to charge.
+        if (!this.turnEye(e, seen.pos, POWER.eyeTurn, POWER.eyeAim)) continue;
         e.warn = seen.id;
         e.warnUntil = this.tick + POWER.eyeWarn;
         continue;
@@ -1431,7 +1436,7 @@ export class Game {
           e.pos = path[0]!;
         }
       }
-      if (!samePt(e.pos, e.prev)) e.face = pt(e.pos.x - e.prev.x, e.pos.y - e.prev.y);
+      if (!samePt(e.pos, e.prev)) e.face = Math.atan2(e.pos.y - e.prev.y, e.pos.x - e.prev.x);
       // It eats any orb it reaches.
       const w = target.wisp;
       if (!w || cheb(e.pos, w.pos) > 1) continue;
@@ -1454,14 +1459,20 @@ export class Game {
     this.eyes = this.eyes.filter((e) => e.until > this.tick);
   }
 
-  /** Is this spot in an offspring's cone: within 6 tiles, inside 45 degrees of where it faces? */
-  inCone(e: { pos: Pt; face: Pt }, at: Pt) {
+  /** Is this spot in an offspring's cone: within 6 tiles, and within 35 degrees either side of where it faces? */
+  inCone(e: { pos: Pt; face: number }, at: Pt) {
     const dx = at.x - e.pos.x, dy = at.y - e.pos.y;
     if (Math.hypot(dx, dy) > POWER.eyeSight + 0.5) return false;
     if (!dx && !dy) return true;
-    const a = Math.atan2(dy, dx) - Math.atan2(e.face.y, e.face.x);
-    const d = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
-    return d <= POWER.eyeCone / 2;
+    return Math.abs(angleTo(e.face, Math.atan2(dy, dx))) <= POWER.eyeCone / 2;
+  }
+
+  /** Turn an offspring toward a spot by at most `step` radians; true once it faces it within `within`. */
+  private turnEye(e: Offspring, at: Pt, step: number, within = 0) {
+    const want = Math.atan2(at.y - e.pos.y, at.x - e.pos.x);
+    const d = angleTo(e.face, want);
+    e.face += Math.max(-step, Math.min(step, d));
+    return Math.abs(angleTo(e.face, want)) <= within + 1e-9;
   }
 
   /** The nearest tile to `at` an offspring could stand on. */
@@ -1556,7 +1567,7 @@ export class Game {
               left: e.until - this.tick,
               warn: e.warn,
               warnLeft: e.warn === null ? 0 : Math.max(0, e.warnUntil - this.tick),
-              face: Math.atan2(e.face.y, e.face.x),
+              face: e.face,
             })),
             dark: this.darkUntil > this.tick ? { in: Math.max(0, this.darkAt - this.tick), left: this.darkUntil - Math.max(this.tick, this.darkAt) } : null,
           }
@@ -1579,3 +1590,6 @@ export class Game {
 }
 
 const key = (p: Pt) => `${p.x},${p.y}`;
+
+/** The signed turn from angle a to angle b, in (-pi, pi]. */
+const angleTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));

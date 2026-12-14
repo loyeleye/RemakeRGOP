@@ -110,12 +110,20 @@ export const POWER = {
   eyeLife: s(20),
   /**
    * It moves 2 tiles a tick (twice the story's). A lamplighter within 6 tiles makes it stop and
-   * face them; its eye charges for 3 s, then catches anyone in its 45 degree cone (as in run 4).
+   * face them; its eye charges for 3 s while it tracks them, then catches anyone in its cone.
    */
   eyeSpeed: 2,
   eyeSight: 6,
   eyeWarn: s(3),
-  eyeCone: Math.PI / 4,
+  /** Run 4's eye (src/engine/offspring.ts on the story branch): turns 45 degrees a tick to face you
+   * (within 15), tracks you 8 degrees a tick while the eye charges, then its gaze holds 5 ticks,
+   * sweeping 15 degrees a tick; its cone is 35 degrees either side. */
+  eyeTurn: (45 * Math.PI) / 180,
+  eyeAim: (15 * Math.PI) / 180,
+  eyeTrack: (8 * Math.PI) / 180,
+  eyeHold: 5,
+  eyeSweep: (15 * Math.PI) / 180,
+  eyeCone: (70 * Math.PI) / 180,
   /** With nothing in sight it jumps up to 10 tiles toward the nearest target, every 3 s. */
   eyeJump: 10,
   eyeJumpEvery: s(3),
