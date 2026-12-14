@@ -8,10 +8,10 @@ import { Mover, Tile, cheb, type Board, type Pt } from "./board.js";
 /** Seconds to ticks on the 600 ms clock, rounded down (20 s is 33 ticks). */
 const s = (sec: number) => Math.floor(sec / 0.6);
 
-export type PowerKind = "double" | "chain" | "freeze" | "tide" | "wall" | "jump" | "inertia" | "mud" | "flare" | "solar";
+export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar";
 
 /** The power-ups built so far, in the order of the design doc. */
-export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "wall", "jump", "inertia", "mud", "flare", "solar"];
+export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "eye", "wall", "dark", "jump", "inertia", "mud", "flare", "solar"];
 
 /** What each one asks for when it's used: a spot on the map, a lamplighter, or nothing. */
 export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
@@ -19,7 +19,9 @@ export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
   chain: null,
   freeze: "spot",
   tide: null,
+  eye: "spot",
   wall: "spot",
+  dark: null,
   jump: "spot",
   inertia: "player",
   mud: null,
@@ -32,7 +34,9 @@ export const POWER_NAMES: Record<PowerKind, string> = {
   chain: "Static chain",
   freeze: "Freeze",
   tide: "Tide",
+  eye: "Evil Eye",
   wall: "Earth Wall",
+  dark: "Darkness",
   jump: "Solar Jump",
   inertia: "Inertia",
   mud: "Mud",
@@ -45,6 +49,8 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   chain: "Your orbs that pass through each other link up; score one and the rest drift in.",
   freeze: "Click a spot: rival orbs within 8 tiles freeze.",
   tide: "Rival orbs on water move at half speed.",
+  eye: "Click a spot: an offspring wakes there in 15 s and hunts your rivals and their orbs.",
+  dark: "In 10 s the whole map goes dark, for everyone. Stay near light to keep warm.",
   wall: "Click a tile to raise a wall nobody can pass.",
   jump: "Click anywhere you could stand to jump there.",
   inertia: "Click a lamplighter within 10 tiles (or yourself): their pulls and pushes keep going.",
@@ -59,7 +65,9 @@ export const POWER_COLORS: Record<PowerKind, string> = {
   chain: "#a98bff",
   freeze: "#d6f1ff",
   tide: "#2ec4c7",
+  eye: "#c2185b",
   wall: "#a6c84a",
+  dark: "#5b4b8a",
   jump: "#fff3b0",
   inertia: "#ff9ad5",
   mud: "#9a7448",
@@ -97,6 +105,28 @@ export const POWER = {
   solar: s(8),
   solarOrbs: 5,
   solarCharge: s(20),
+  /** Evil Eye: the offspring wakes 15 s after it's placed and lives 20 s. */
+  eyeWake: s(15),
+  eyeLife: s(20),
+  /** It moves 2 tiles a tick (twice the story's), hunts within 6 tiles, warns a lamplighter for 3 s first. */
+  eyeSpeed: 2,
+  eyeSight: 6,
+  eyeWarn: s(3),
+  /** With nothing in sight it jumps up to 10 tiles toward the nearest target, every 3 s. */
+  eyeJump: 10,
+  eyeJumpEvery: s(3),
+  /** Catching a lamplighter costs their guild 5 and leaves them alone for 5 s. */
+  eyeCost: 5,
+  eyeSpare: s(5),
+  /** Darkness: a 10 s countdown on every screen, then 20 s of dark. */
+  darkCountdown: s(10),
+  dark: s(20),
+  /** What gives light in the dark, in tiles: the brazier, any orb, a solar charged orb. */
+  lightBrazier: 8,
+  lightOrb: 5,
+  lightSolar: 8,
+  /** Warmth drains 25% a second out of the light (100% lasts 4 s, 50% lasts 2 s). */
+  warmthDrain: 15,
   /** Tokens: first one at tick 20, the next 15 ticks after one is taken or fades, gone after 30. */
   firstToken: 20,
   tokenGap: 15,
@@ -154,6 +184,10 @@ export interface PowerSnapshot {
   tide: number[];
   /** Orbs coasting under Inertia, by id. */
   coast: number[];
+  /** Offspring from Evil Eyes: asleep (wakes in `wake` ticks) or hunting (`left` ticks to live). */
+  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number }[];
+  /** Darkness: ticks until it falls, and ticks of dark left. */
+  dark: { in: number; left: number } | null;
 }
 
 /** Tiles an Earth Wall can stand on: open ground (never moss, pools, plates or anything special). */
@@ -167,6 +201,7 @@ export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean
   if (!board.inside(at)) return false;
   switch (kind) {
     case "jump":
+    case "eye":
       return board.passable(at, Mover.Walker);
     case "wall":
       return cheb(from, at) <= POWER.placeReach && !board.inBankZone(at) && WALL_GROUND.includes(board.tile(at));

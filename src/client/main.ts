@@ -286,6 +286,13 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
   if (p?.solar) fx.push(`Solar ${secs(p.solar)}: click your orbs (${p.solarLeft ?? 0} left)`);
+  const dk = snap?.power?.dark;
+  if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}` : `Dark for ${secs(dk.left)}`);
+  if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
+  for (const e of snap?.power?.eyes ?? []) {
+    if (e.wake > 0) fx.push(`${GUILD_NAMES[e.guild]}'s offspring wakes in ${secs(e.wake)}`);
+    else if (e.warn === me) fx.push(`The offspring has seen you: run! ${secs(e.warnLeft)}`);
+  }
   const tide = snap?.power?.tide.findIndex((v, g) => v > 0 && g !== p?.guild) ?? -1;
   if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your orbs are slow on water ${secs(snap!.power!.tide[tide]!)}`);
   if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
@@ -812,7 +819,8 @@ function frame(now: number) {
     g.restore();
   }
   if (bigTaps) drawBigTaps(g, mine?.mode === "push", mine?.guild, lit, t, now);
-  if (cam.compact) {
+  // The mini-map would give the dark away.
+  if (cam.compact && !(snap.power?.dark && snap.power.dark.in === 0)) {
     const w = Math.min(120, cam.w * 0.3);
     minimapRect = { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);

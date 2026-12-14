@@ -181,6 +181,55 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
     g.globalAlpha = 1;
   }
 
+  // Offspring: asleep, a closed eye with its wake-up countdown; awake, a dark body with one eye.
+  for (const e of pw.eyes) {
+    const x = lerp(e.px, e.x) + 0.5, y = lerp(e.py, e.y) + 0.5;
+    const s = cam.toScreen(x, y, 1.1);
+    const r = Math.max(14, cam.scale * 0.9);
+    if (e.wake > 0) {
+      ground(g, cam, x, y, 1.2, POWER_COLORS.eye, 2, "rgba(40,0,20,0.35)");
+      g.strokeStyle = POWER_COLORS.eye;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.ellipse(s.x, s.y, r * 0.7, r * 0.12, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = "#fff";
+      g.font = `700 ${Math.max(12, r * 0.6)}px system-ui, sans-serif`;
+      g.textAlign = "center";
+      g.fillText(String(Math.ceil((e.wake * 600) / 1000)), s.x, s.y - r * 0.5);
+      continue;
+    }
+    const base = cam.toScreen(x, y, 0);
+    g.fillStyle = "rgba(0,0,0,0.45)";
+    g.beginPath();
+    g.ellipse(base.x, base.y, r, r * 0.4, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#14070f";
+    g.strokeStyle = POWER_COLORS.eye;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(s.x, s.y, r, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    // The eye: white, a red iris that looks at its target.
+    const tgt = e.warn !== null ? snap.players.find((p) => p.id === e.warn) : null;
+    const look = tgt ? Math.atan2(cam.toScreen(tgt.x + 0.5, tgt.y + 0.5, 1).y - s.y, cam.toScreen(tgt.x + 0.5, tgt.y + 0.5, 1).x - s.x) : now / 600;
+    g.fillStyle = "#f4ecd8";
+    g.beginPath();
+    g.ellipse(s.x, s.y, r * 0.62, r * 0.42, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = POWER_COLORS.eye;
+    g.beginPath();
+    g.arc(s.x + Math.cos(look) * r * 0.22, s.y + Math.sin(look) * r * 0.15, r * 0.24, 0, Math.PI * 2);
+    g.fill();
+    // The run 4 warning: a ring on the lamplighter it's about to go for, and its 6-tile reach.
+    if (e.warnLeft > 0 && tgt) {
+      ground(g, cam, x, y, 6.5, "rgba(194,24,91,0.6)", 2, null);
+      const k = e.warnLeft / 5;
+      ground(g, cam, tgt.x + 0.5, tgt.y + 0.5, 0.6 + k, "#ff3b6b", 3, "rgba(255,59,107,0.18)");
+    }
+  }
+
   // Lamplighters: Double pull's gold ring and second beam, Mud's brown ring.
   for (const pl of snap.players) {
     const x = lerp(pl.px, pl.x) + 0.5, y = lerp(pl.py, pl.y) + 0.5;
@@ -206,6 +255,9 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
       g.setLineDash([]);
     }
   }
+
+  // Darkness: everything goes black but the light round your own orbs and the brazier.
+  if (pw.dark && pw.dark.in === 0) darkness(g, cam, board, snap, at, me, now);
 
   // Aiming: where it can go, and what it will cover.
   const mine = snap.players.find((p) => p.id === me);
@@ -308,4 +360,90 @@ function zap(g: CanvasRenderingContext2D, a: { x: number; y: number }, b: { x: n
   g.lineTo(b.x, b.y);
   g.stroke();
   g.shadowBlur = 0;
+}
+
+let mask: HTMLCanvasElement | null = null;
+
+function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: GameSnapshot, at: Map<number, { x: number; y: number }>, me: number, now: number) {
+  const pw = snap.power!;
+  const mine = snap.players.find((p) => p.id === me);
+  const dpr = g.getTransform().a || 1;
+  mask ??= document.createElement("canvas");
+  if (mask.width !== Math.round(cam.w * dpr) || mask.height !== Math.round(cam.h * dpr)) {
+    mask.width = Math.round(cam.w * dpr);
+    mask.height = Math.round(cam.h * dpr);
+  }
+  const m = mask.getContext("2d")!;
+  m.setTransform(dpr, 0, 0, dpr, 0, 0);
+  m.globalCompositeOperation = "source-over";
+  m.clearRect(0, 0, cam.w, cam.h);
+  m.fillStyle = "rgba(4,3,10,0.95)";
+  m.fillRect(0, 0, cam.w, cam.h);
+  m.globalCompositeOperation = "destination-out";
+  const hole = (x: number, y: number, r: number) => {
+    // Soft edges: a few rings, the inner ones fully clear.
+    for (let k = 0; k < 4; k++) {
+      const rr = r * (1 - k * 0.07);
+      m.fillStyle = `rgba(0,0,0,${0.35 + k * 0.2})`;
+      m.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const p = cam.toScreen(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 0);
+        if (i === 0) m.moveTo(p.x, p.y);
+        else m.lineTo(p.x, p.y);
+      }
+      m.fill();
+    }
+  };
+  hole(board.center.x + 0.5, board.center.y + 0.5, POWER.lightBrazier);
+  const solar = new Set(pw.solar.map(([id]) => id));
+  for (const w of snap.wisps) {
+    const c = at.get(w.id)!;
+    if (solar.has(w.id)) hole(c.x, c.y, POWER.lightSolar);
+    else if (w.guild === mine?.guild) hole(c.x, c.y, POWER.lightOrb);
+  }
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(mask, 0, 0);
+  g.restore();
+  if (!mine) return;
+  // Yourself, faintly, so you know where you are.
+  const s = cam.toScreen(mine.x + 0.5, mine.y + 0.5, 1);
+  g.fillStyle = "rgba(255,240,200,0.5)";
+  g.beginPath();
+  g.arc(s.x, s.y, 4, 0, Math.PI * 2);
+  g.fill();
+  // Nightshades: at half warmth or less, out of the light, they stand by you, jumping tile to tile each tick.
+  if ((mine.warmth ?? 100) <= 50) {
+    for (let i = 0; i < 3; i++) {
+      const h = Math.sin((snap.tick + 1) * 91.7 + i * 37.1) * 43758.5;
+      const f = h - Math.floor(h);
+      const a = f * Math.PI * 2;
+      const d = 1 + ((f * 7) % 1) * 1.5;
+      shade(g, cam, mine.x + 0.5 + Math.cos(a) * d, mine.y + 0.5 + Math.sin(a) * d, now);
+    }
+  }
+}
+
+/** A nightshade: a blurred dark human outline. */
+function shade(g: CanvasRenderingContext2D, cam: Camera, x: number, y: number, now: number) {
+  const base = cam.toScreen(x, y, 0);
+  const top = cam.toScreen(x, y, 1.8);
+  const h = base.y - top.y;
+  g.save();
+  g.filter = "blur(1px)";
+  g.fillStyle = `rgba(20,16,32,${0.75 + 0.1 * Math.sin(now / 90)})`;
+  g.strokeStyle = "rgba(180,170,230,0.75)";
+  g.lineWidth = 2;
+  g.beginPath();
+  g.ellipse(top.x, top.y + h * 0.12, h * 0.12, h * 0.13, 0, 0, Math.PI * 2);
+  g.fill();
+  g.beginPath();
+  g.moveTo(top.x - h * 0.2, base.y);
+  g.quadraticCurveTo(top.x - h * 0.25, top.y + h * 0.3, top.x, top.y + h * 0.27);
+  g.quadraticCurveTo(top.x + h * 0.25, top.y + h * 0.3, top.x + h * 0.2, base.y);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.restore();
 }

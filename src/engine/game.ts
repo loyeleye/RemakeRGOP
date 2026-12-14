@@ -178,6 +178,24 @@ export interface Lamplighter {
   inertiaUntil: number;
   solarUntil: number;
   solarLeft: number;
+  /** Darkness: warmth, 0 to 100. */
+  warmth: number;
+  /** Evil Eye: an offspring leaves this lamplighter alone until this tick. */
+  spareUntil: number;
+}
+
+/** An offspring from an Evil Eye. */
+interface Offspring {
+  id: number;
+  guild: Guild;
+  pos: Pt;
+  prev: Pt;
+  wakeAt: number;
+  until: number;
+  /** The lamplighter it has its eye on, and the tick it may go for them (the 3 s warning). */
+  warn: number | null;
+  warnUntil: number;
+  nextJump: number;
 }
 
 export interface BankEvent {
@@ -217,6 +235,7 @@ export interface GameSnapshot {
     inertia?: number;
     solar?: number;
     solarLeft?: number;
+    warmth?: number;
   }[];
   banks: BankEvent[];
   /** Power-ups on the field, when they're on. */
@@ -338,6 +357,11 @@ export class Game {
   flares: { x: number; y: number; guild: Guild; lit: number; until: number }[] = [];
   /** The way to the brazier from every tile, for chain-mates drifting in (rebuilt when walls change). */
   private drain: { version: number; d: Int32Array } | null = null;
+  eyes: Offspring[] = [];
+  private eyeIds = 0;
+  /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
+  darkAt = 0;
+  darkUntil = 0;
 
   constructor(
     readonly shrine: Shrine,
@@ -427,6 +451,8 @@ export class Game {
         inertiaUntil: 0,
         solarUntil: 0,
         solarLeft: 0,
+        warmth: 100,
+        spareUntil: 0,
       });
     });
     if (opts.powerups) this.tokenSpots = this.fairSpots();
@@ -488,7 +514,11 @@ export class Game {
     for (const w of this.wisps) {
       if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
     }
-    if (this.opts.powerups) this.pickUpTokens();
+    if (this.opts.powerups) {
+      this.pickUpTokens();
+      this.stepEyes();
+      this.warmUp();
+    }
   }
 
   // ---------------------------------------------------------------- wisps
@@ -1054,6 +1084,20 @@ export class Game {
         p.solarLeft = POWER.solarOrbs;
         used = true;
         break;
+      case "eye":
+        if (!at || !spotOk("eye", this.board, p.pos, at)) break;
+        this.eyes.push({ id: this.eyeIds++, guild: p.guild, pos: at, prev: at, wakeAt: this.tick + POWER.eyeWake, until: this.tick + POWER.eyeWake + POWER.eyeLife, warn: null, warnUntil: 0, nextJump: 0 });
+        used = true;
+        break;
+      case "dark":
+        // A second Darkness while one is coming or falling just makes it last longer.
+        if (this.darkUntil > this.tick) this.darkUntil += POWER.dark;
+        else {
+          this.darkAt = this.tick + POWER.darkCountdown;
+          this.darkUntil = this.darkAt + POWER.dark;
+        }
+        used = true;
+        break;
       case "flare":
         if (!at || !spotOk("flare", this.board, p.pos, at)) break;
         this.flares.push({ x: at.x, y: at.y, guild: p.guild, lit: this.tick + POWER.flareGlow, until: this.tick + POWER.flareGlow + POWER.flare });
@@ -1310,6 +1354,114 @@ export class Game {
     }
   }
 
+  isDark() {
+    return this.darkUntil > this.tick && this.tick >= this.darkAt;
+  }
+
+  /** Is this spot lit: near the brazier, any orb, or a solar charged orb? */
+  lit(at: Pt) {
+    const c = this.board.center;
+    if (Math.hypot(at.x - c.x, at.y - c.y) <= POWER.lightBrazier) return true;
+    return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : POWER.lightOrb));
+  }
+
+  /** Darkness: out of the light your warmth drains; when it's gone your guild loses a point. */
+  private warmUp() {
+    for (const p of this.players) {
+      if (!this.isDark() || this.lit(p.pos)) {
+        p.warmth = 100;
+        continue;
+      }
+      p.warmth = Math.max(0, p.warmth - POWER.warmthDrain);
+      if (p.warmth === 0) {
+        this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - 1);
+        p.warmth = 50;
+      }
+    }
+  }
+
+  /** Evil Eye: each offspring wakes, hunts, eats orbs and catches lamplighters, then goes. */
+  private stepEyes() {
+    this.eyes = this.eyes.filter((e) => e.until > this.tick);
+    for (const e of this.eyes) {
+      e.prev = e.pos;
+      if (this.tick < e.wakeAt) continue;
+      const near = (q: Pt) => cheb(q, e.pos) <= POWER.eyeSight;
+      const prey = this.wisps.filter((w) => w.guild !== e.guild && !this.board.inBankZone(w.pos));
+      const people = this.players.filter((p) => p.guild !== e.guild && p.spareUntil <= this.tick);
+      // The lamplighter it's warned keeps its attention while they're in sight.
+      let target: { pos: Pt; wisp?: Wisp; person?: Lamplighter } | null = null;
+      const warned = people.find((p) => p.id === e.warn && near(p.pos));
+      if (!warned) e.warn = null;
+      const options = [...prey.filter((w) => near(w.pos)).map((w) => ({ pos: w.pos, wisp: w })), ...people.filter((p) => near(p.pos)).map((p) => ({ pos: p.pos, person: p }))];
+      if (warned) target = { pos: warned.pos, person: warned };
+      else if (options.length) target = options.sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0]!;
+      if (!target) {
+        // Nothing in sight: a jump toward the nearest target anywhere, every 3 s.
+        if (this.tick < e.nextJump) continue;
+        const all = [...prey.map((w) => w.pos), ...people.map((p) => p.pos)].sort((a, b) => cheb(a, e.pos) - cheb(b, e.pos));
+        const to = all[0];
+        if (!to) continue;
+        const d = Math.min(POWER.eyeJump, Math.max(0, cheb(to, e.pos) - 1));
+        const len = Math.hypot(to.x - e.pos.x, to.y - e.pos.y) || 1;
+        const aim = pt(Math.round(e.pos.x + ((to.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((to.y - e.pos.y) / len) * d));
+        e.pos = this.landing(aim) ?? e.pos;
+        e.nextJump = this.tick + POWER.eyeJumpEvery;
+        continue;
+      }
+      // A lamplighter gets 3 s of warning before it comes for them.
+      if (target.person) {
+        if (e.warn !== target.person.id) {
+          e.warn = target.person.id;
+          e.warnUntil = this.tick + POWER.eyeWarn;
+        }
+        if (this.tick < e.warnUntil) continue;
+      }
+      for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, target.pos) > 1; k++) {
+        const path = this.board.walkPath(e.pos, target.pos, true);
+        if (!path.length) break;
+        e.pos = path[0]!;
+      }
+      if (cheb(e.pos, target.pos) > 1) continue;
+      if (target.wisp) {
+        const w = target.wisp;
+        const full = w.solar > this.tick;
+        this.unlink(w);
+        for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+        this.letGo(w);
+        w.drift = false;
+        w.coastBy = null;
+        w.frozen = 0;
+        w.solar = 0;
+        w.skate = null;
+        w.glide = 0;
+        w.relay = 0;
+        this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+        w.prev = w.pos;
+        // A solar charged orb fills it up: it's gone.
+        if (full) e.until = this.tick;
+      } else if (target.person) {
+        const p = target.person;
+        this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - POWER.eyeCost);
+        p.spareUntil = this.tick + POWER.eyeSpare;
+        e.warn = null;
+      }
+    }
+    this.eyes = this.eyes.filter((e) => e.until > this.tick);
+  }
+
+  /** The nearest tile to `at` an offspring could stand on. */
+  private landing(at: Pt): Pt | null {
+    for (let r = 0; r <= 4; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const q = pt(at.x + dx, at.y + dy);
+          if (this.board.inside(q) && this.board.passable(q, Mover.Walker)) return q;
+        }
+    return null;
+  }
+
   /** Double pull: the staff also pulls the second wisp it holds, if it's in reach. It never walks for it. */
   private touchSecond(p: Lamplighter, first: Wisp) {
     if (p.second === null || p.doubleUntil <= this.tick || p.mode !== "pull") return;
@@ -1361,6 +1513,7 @@ export class Game {
               inertia: Math.max(0, p.inertiaUntil - this.tick) || undefined,
               solar: Math.max(0, p.solarUntil - this.tick) || undefined,
               solarLeft: p.solarUntil > this.tick ? p.solarLeft : undefined,
+              warmth: this.isDark() ? p.warmth : undefined,
             }
           : {}),
       })),
@@ -1378,6 +1531,19 @@ export class Game {
             flares: this.flares.map((f) => ({ x: f.x, y: f.y, r: POWER.flareRadius, guild: f.guild, lit: Math.max(0, f.lit - this.tick), left: f.until - this.tick })),
             tide: this.tideUntil.slice(0, this.teams).map((u) => Math.max(0, u - this.tick)),
             coast: this.wisps.filter((w) => w.coastBy !== null).map((w) => w.id),
+            eyes: this.eyes.map((e) => ({
+              id: e.id,
+              guild: e.guild,
+              x: e.pos.x,
+              y: e.pos.y,
+              px: e.prev.x,
+              py: e.prev.y,
+              wake: Math.max(0, e.wakeAt - this.tick),
+              left: e.until - this.tick,
+              warn: e.warn,
+              warnLeft: Math.max(0, e.warnUntil - this.tick),
+            })),
+            dark: this.darkUntil > this.tick ? { in: Math.max(0, this.darkAt - this.tick), left: this.darkUntil - Math.max(this.tick, this.darkAt) } : null,
           }
         : undefined,
     };

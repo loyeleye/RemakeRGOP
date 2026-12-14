@@ -328,4 +328,72 @@ describe("power-ups", () => {
     expect(banked).toBe(true);
     expect(g.scores[0]).toBe(2);
   });
+
+  it("Evil Eye: wakes after 15 s, eats rival orbs, warns then catches rivals, and goes after 20 s", () => {
+    const g = game();
+    const theirs = g.wisps.find((w) => w.guild === 1)!;
+    const mine = g.wisps.find((w) => w.guild === 0)!;
+    theirs.pos = theirs.prev = pt(20, 20);
+    mine.pos = mine.prev = pt(21, 21);
+    give(g, 1, "eye");
+    g.command(1, { use: { at: pt(17, 20) } });
+    g.step();
+    expect(g.eyes.length).toBe(1);
+    for (let i = 0; i < POWER.eyeWake - 1; i++) g.step();
+    expect(g.eyes[0]!.pos).toEqual(pt(17, 20));
+    const b = player(g, 2);
+    b.pos = pt(23, 3);
+    const spot = { ...theirs.pos };
+    for (let i = 0; i < 4 && samePos(theirs.pos, spot); i++) g.step();
+    // It ate Dusk's orb (moved elsewhere, no score) and left Dawn's alone.
+    expect(samePos(theirs.pos, spot)).toBe(false);
+    expect(mine.pos).toEqual(pt(21, 21));
+    // Now Dusk's lamplighter walks up: a 3 s warning first, then it catches them for 5 points.
+    g.scores[1] = 7;
+    theirs.pos = theirs.prev = pt(3, 3);
+    b.pos = pt(g.eyes[0]!.pos.x + 4, g.eyes[0]!.pos.y);
+    g.step();
+    expect(g.eyes[0]!.warn).toBe(2);
+    const held = { ...g.eyes[0]!.pos };
+    for (let i = 0; i < POWER.eyeWarn - 1; i++) g.step();
+    expect(g.eyes[0]!.pos).toEqual(held);
+    for (let i = 0; i < 4 && g.scores[1] === 7; i++) g.step();
+    expect(g.scores[1]).toBe(2);
+    expect(player(g, 2).spareUntil).toBeGreaterThan(g.tick);
+    for (let i = 0; i < POWER.eyeLife; i++) g.step();
+    expect(g.eyes).toEqual([]);
+  });
+
+  it("Darkness: falls after 10 s for everyone; out of the light, warmth runs out and costs a point", () => {
+    const g = game();
+    give(g, 1, "dark");
+    g.command(1, { use: {} });
+    g.step();
+    expect(g.isDark()).toBe(false);
+    for (let i = 0; i < POWER.darkCountdown; i++) g.step();
+    expect(g.isDark()).toBe(true);
+    g.scores[0] = 3;
+    // Far from the brazier and the orbs: dark.
+    for (const w of g.wisps) w.pos = w.prev = pt(13, 3);
+    const a = player(g, 1);
+    a.pos = pt(2, 24);
+    a.warmth = 100;
+    expect(g.lit(a.pos)).toBe(false);
+    g.step();
+    expect(a.warmth).toBe(100 - POWER.warmthDrain);
+    // 100% lasts about 4 s (7 ticks), then 50% about 2 s.
+    for (let i = 0; i < 6; i++) g.step();
+    expect(g.scores[0]).toBe(2);
+    expect(a.warmth).toBe(50);
+    for (let i = 0; i < 4; i++) g.step();
+    expect(g.scores[0]).toBe(1);
+    // Into the light: warm again.
+    a.pos = pt(13, 7);
+    g.step();
+    expect(a.warmth).toBe(100);
+    for (let i = 0; i < POWER.dark; i++) g.step();
+    expect(g.isDark()).toBe(false);
+  });
 });
+
+const samePos = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x === b.x && a.y === b.y;
