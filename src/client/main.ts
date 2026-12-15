@@ -7,6 +7,7 @@ import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlaye
 import { Room } from "../server/room.js";
 import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, spotOk } from "../engine/powerups.js";
 import { drawPower, type Aim } from "./powerfx.js";
+import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -701,7 +702,35 @@ const playerName = () => {
   return n;
 };
 
+/** On the shareable page there's no server: this tab hosts the room, or joins one hosted here. */
+async function connectShared(code: string, name: string, host: boolean) {
+  practice = false;
+  currentCode = code;
+  toast(host ? "Opening a room…" : `Looking for room ${code}…`);
+  const l = host
+    ? await hostRoom(code, onServer)
+    : await joinRoom(code, onServer, () => {
+        toast("The host left, so the room closed.");
+        leave();
+      });
+  if (!l) {
+    toast(host ? "Couldn't open a room on this page." : `Nobody is hosting room ${code} on this page right now.`);
+    return;
+  }
+  link = l;
+  link.send({ t: "hello", name });
+  try {
+    history.replaceState(null, "", `#room-${code.toLowerCase()}`);
+  } catch {
+    /* the page host may not allow it */
+  }
+}
+
 $("create").onclick = async () => {
+  if (onSharedPage()) {
+    const code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+    return connectShared(code, playerName(), true);
+  }
   try {
     const r = await fetch("/api/rooms", { method: "POST" });
     const { code } = (await r.json()) as { code: string };
@@ -714,6 +743,7 @@ $("join-form").onsubmit = (e) => {
   e.preventDefault();
   const code = $<HTMLInputElement>("code").value.toUpperCase().replace(/[^A-Z]/g, "");
   if (code.length !== 4) return toast("Room codes are 4 letters.");
+  if (onSharedPage()) return connectShared(code, playerName(), false);
   connectOnline(code, playerName());
 };
 $("practice").onclick = () => connectPractice(playerName());
@@ -735,6 +765,16 @@ $("leave").onclick = leave;
 $("leave2").onclick = leave;
 $("leave3").onclick = leave;
 $("share").onclick = async () => {
+  if (onSharedPage()) {
+    // Others open this same page and join with the code.
+    try {
+      await navigator.clipboard.writeText(`Join my Lanternfall room: ${room?.code}`);
+      toast(`Copied. Friends open this page and join room ${room?.code}.`);
+    } catch {
+      toast(`Friends open this page and join room ${room?.code}.`);
+    }
+    return;
+  }
   const url = `${location.origin}${location.pathname}?room=${room?.code}`;
   try {
     if (navigator.share) await navigator.share({ title: "Lanternfall", text: `Join my Lanternfall room ${room?.code}`, url });
@@ -865,10 +905,10 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
 loadModels();
 render();
 
-const urlCode = new URLSearchParams(location.search).get("room");
+const urlCode = new URLSearchParams(location.search).get("room") ?? /^#room-([a-z]{4})$/i.exec(location.hash)?.[1] ?? null;
 if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   $<HTMLInputElement>("code").value = urlCode.toUpperCase();
-  if (nameInput.value) connectOnline(urlCode.toUpperCase(), playerName());
+  if (nameInput.value && !onSharedPage()) connectOnline(urlCode.toUpperCase(), playerName());
 }
 
 // Read-only hook for the browser smoke test (tools/smoke.cjs).
