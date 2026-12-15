@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Board, Mover, Tile, pt } from "../src/engine/board.js";
 import { Game, ROUND_TICKS, flingOffset, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
-import { SHRINES, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
 function openShrine(dawnSpawns = [pt(13, 3)], duskSpawns = [pt(13, 23)]): Shrine {
@@ -39,7 +39,7 @@ describe("shrines", () => {
   });
 
   it("let every start reach every spawn's neighbourhood", () => {
-    for (const s of SHRINES) {
+    for (const s of allShrines()) {
       for (const start of s.starts.flat()) {
         for (const spawn of s.wispSpawns.flat()) {
           // Walk it as a lamplighter would: re-planning after every slide across ice.
@@ -60,7 +60,7 @@ describe("shrines", () => {
   });
 
   it("are islands: open sky round the edge, the same coastline for both guilds", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const b = s.board;
       expect(b.tile(pt(0, 0)), s.id).toBe(Tile.Edge);
       for (let y = 0; y < b.height; y++)
@@ -70,7 +70,7 @@ describe("shrines", () => {
   });
 
   it("play point-symmetric too, after scaling up and adding the archways", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const b = s.board;
       for (let y = 0; y < b.height; y++)
         for (let x = 0; x < b.width; x++) expect(b.tile(pt(x, y)), `${s.id} (${x},${y})`).toBe(b.tile(pt(b.width - 1 - x, b.height - 1 - y)));
@@ -80,7 +80,7 @@ describe("shrines", () => {
   });
 
   it("have four-way versions that are the same from all four sides", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -104,7 +104,7 @@ describe("shrines", () => {
   });
 
   it("ring the brazier with archways: pillars where the style says, walkable gaps between", () => {
-    for (const s of [...SHRINES, ...SHRINES.map((x) => shrineFor(x.id, 4))]) {
+    for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
       expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
@@ -130,7 +130,7 @@ describe("shrines", () => {
   });
 
   it("spawn wisps from a shared field that's the same turned 180 degrees", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const b = s.board;
       expect(s.spawnField.length, s.id).toBeGreaterThan(20);
       const set = new Set(s.spawnField.map((p) => `${p.x},${p.y}`));
@@ -139,7 +139,7 @@ describe("shrines", () => {
   });
 
   it("tentacle islands keep every arm joined to the core", () => {
-    for (const s of SHRINES.filter((x) => x.arms)) {
+    for (const s of allShrines().filter((x) => x.arms)) {
       const b = s.board;
       const land = b.tiles.filter((t) => t !== Tile.Edge).length;
       expect(land, s.id).toBeGreaterThan(3000);
@@ -168,7 +168,7 @@ describe("shrines", () => {
   });
 
   it("have a 3x3 brazier at the centre", () => {
-    for (const s of SHRINES) {
+    for (const s of allShrines()) {
       expect(s.board.tile(s.board.center)).toBe(Tile.Brazier);
       expect(s.board.tile(pt(s.board.center.x + 1, s.board.center.y + 1))).toBe(Tile.Brazier);
     }
@@ -427,7 +427,7 @@ describe("game", () => {
     expect(g.board.tile(pt(c.x + 5, c.y))).toBe(Tile.Wall);
     expect(g.board.tile(pt(c.x, c.y + 5))).toBe(Tile.Gate);
     // The shared shrine board is never touched.
-    expect(SHRINES.find((s) => s.id === "castle-rise")!.board.tile(pt(c.x, c.y + 5))).toBe(Tile.Gate);
+    expect(allShrines().find((s) => s.id === "castle-rise")!.board.tile(pt(c.x, c.y + 5))).toBe(Tile.Gate);
   });
 
   it("an erupting vent flings a wisp on it toward the brazier", () => {
@@ -566,7 +566,7 @@ describe("game", () => {
 
   it("is deterministic and ends after the round", () => {
     const run = () => {
-      const g = new Game(SHRINES[1]!, duo, 42);
+      const g = new Game(allShrines()[1]!, duo, 42);
       for (let t = 0; t < ROUND_TICKS + 5; t++) {
         if (t % 7 === 0) g.command(1, { action: { kind: "staff", wisp: t % 2 } });
         if (t % 5 === 0) g.command(2, { action: { kind: "staff", wisp: 2 + (t % 2) } });

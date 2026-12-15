@@ -2,7 +2,7 @@
 
 import type { Pt } from "../engine/board.js";
 import { Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
-import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
+import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
@@ -346,9 +346,9 @@ function renderRail(myVote: string | null) {
   if (!room) return;
   const rail = $("rail");
   const leading = room.shrine;
-  let cards = rail.children.length === SHRINES.length ? ([...rail.children] as HTMLElement[]) : null;
+  let cards = rail.children.length === allShrines().length ? ([...rail.children] as HTMLElement[]) : null;
   if (!cards) {
-    cards = SHRINES.map((s) => {
+    cards = allShrines().map((s) => {
       const b = document.createElement("button");
       b.className = "card";
       b.dataset.id = s.id;

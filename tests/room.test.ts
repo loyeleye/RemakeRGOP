@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS } from "../src/engine/game.js";
-import { SHRINES, shrineFor } from "../src/engine/maps.js";
+import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
@@ -173,7 +173,7 @@ const BIG = ["old-bastion", "sunwell-terrace"];
 describe("the bot banks wisps on every shrine", () => {
   const solo = { pushy: 0, sloppiness: 0 };
   it("a tapping bot juggles wisps: scores at least 15 on Blossom Garden alone", () => {
-    const g = new Game(SHRINES.find((s) => s.id === "blossom-garden")!, [{ id: 1, guild: 0, name: "A" }], 3);
+    const g = new Game(allShrines().find((s) => s.id === "blossom-garden")!, [{ id: 1, guild: 0, name: "A" }], 3);
     for (let t = 0; t < ROUND_TICKS; t++) {
       const cmd = botCommand(g, 1, { ...solo, taps: true });
       if (cmd) g.command(1, cmd);
@@ -181,7 +181,7 @@ describe("the bot banks wisps on every shrine", () => {
     }
     expect(g.scores[0]).toBeGreaterThanOrEqual(15);
   });
-  for (const shrine of SHRINES) {
+  for (const shrine of allShrines()) {
     it(`${shrine.name}: banks alone round the archways, but not too fast`, () => {
       const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3);
       for (let t = 0; t < ROUND_TICKS; t++) {

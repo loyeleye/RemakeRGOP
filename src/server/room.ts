@@ -4,7 +4,7 @@
 
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
-import { SHRINES, shrineById, shrineFor } from "../engine/maps.js";
+import { SHRINE_DEFS, shrineById, shrineFor } from "../engine/maps.js";
 import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
 import { FLAMES, MATCH_MODES, MATCH_SECONDS, MATCH_TARGET, SCORE_CAP_SECONDS, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
@@ -40,7 +40,7 @@ export class Room {
   private nextId = 1;
   private phase: Phase = "lobby";
   private host: number | null = null;
-  private shrine = SHRINES[0]!.id;
+  private shrine = SHRINE_DEFS[0]!.id;
   private countdown = 0;
   private game: Game | null = null;
   private stop: (() => void) | null = null;

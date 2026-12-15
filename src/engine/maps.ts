@@ -1181,17 +1181,29 @@ function carveFolded(rows: string[], depth: (dx: number, dy: number) => number, 
   return g.slice(c - e - 1, c + e + 2).map((r) => r.slice(c - e - 1, c + e + 2).join(""));
 }
 
-export const SHRINES: Shrine[] = SHRINE_DEFS.map((d) => {
-  try {
-    return buildShrine(d);
-  } catch (e) {
-    throw new Error(`${d.id}: ${(e as Error).message}`);
-  }
-});
+// Islands are built on first use, not at import. Building all of them takes over a second
+// (sunwell-terrace alone is most of it), and Cloudflare rejects a Worker whose startup runs
+// that long, so the server only pays for the islands a room actually plays.
+const BUILT = new Map<string, Shrine>();
 const FOUR_WAY = new Map<string, Shrine>();
 
 export function shrineById(id: string): Shrine {
-  return SHRINES.find((s) => s.id === id) ?? SHRINES[0]!;
+  const def = SHRINE_DEFS.find((d) => d.id === id) ?? SHRINE_DEFS[0]!;
+  let s = BUILT.get(def.id);
+  if (!s) {
+    try {
+      s = buildShrine(def);
+    } catch (e) {
+      throw new Error(`${def.id}: ${(e as Error).message}`);
+    }
+    BUILT.set(def.id, s);
+  }
+  return s;
+}
+
+/** Every island, in menu order. Builds any not built yet. */
+export function allShrines(): Shrine[] {
+  return SHRINE_DEFS.map((d) => shrineById(d.id));
 }
 
 /**
