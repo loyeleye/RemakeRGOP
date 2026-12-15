@@ -7,6 +7,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { BugBurst, spawnBugBurst } from "./bugBurst.js";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Tile, type Board } from "../engine/board.js";
@@ -142,6 +143,12 @@ const models: Partial<Record<ModelName, THREE.Object3D>> = {};
 const modelWaiters: (() => void)[] = [];
 /** The lantern bug's wing-beat and sparkle loop. */
 let bugClip: THREE.AnimationClip | null = null;
+/** Its "burst" clip, played once as it breaks or scores. */
+let bugBurstClip: THREE.AnimationClip | null = null;
+function setBugClips(clips: THREE.AnimationClip[]) {
+  bugClip = clips.find((c) => c.name === "flutter") ?? clips[0] ?? null;
+  bugBurstClip = clips.find((c) => c.name === "burst") ?? null;
+}
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const texLoader = new THREE.TextureLoader();
@@ -160,7 +167,7 @@ export function loadModels() {
     loader.load(
       `models/${n}.glb`,
       (g: GLTF) => {
-        if (n === "lantern-bug") bugClip = g.animations[0] ?? null;
+        if (n === "lantern-bug") setBugClips(g.animations);
         models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
         modelWaiters.forEach((f) => f());
       },
@@ -172,7 +179,7 @@ export function loadModels() {
           .then((b64) => {
             const bin = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
             plainLoader.parse(bin.buffer, "", (g: GLTF) => {
-              if (n === "lantern-bug") bugClip = g.animations[0] ?? null;
+              if (n === "lantern-bug") setBugClips(g.animations);
               models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
               modelWaiters.forEach((f) => f());
             });
@@ -734,8 +741,11 @@ export class World {
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
-  private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number }>();
+  private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
+  /** Bugs playing their burst clip, and the sparkle bursts they left. */
+  private dyingBugs: { root: THREE.Group; mixer: THREE.AnimationMixer | null; left: number }[] = [];
+  private bursts: BugBurst[] = [];
   private brazierLight = new THREE.PointLight("#ff9a4a", 60, 30, 1.6);
   private rim: THREE.LineSegments | null = null;
   private reach: THREE.LineLoop;
@@ -931,6 +941,10 @@ export class World {
     this.wisps.clear();
     for (const r of this.bugs.values()) this.scene.remove(r.root);
     this.bugs.clear();
+    for (const d of this.dyingBugs) this.scene.remove(d.root);
+    this.dyingBugs = [];
+    for (const bu of this.bursts) bu.dispose();
+    this.bursts = [];
     const b = shrine.board;
     const W = b.width;
     const H = b.height;
@@ -1626,7 +1640,7 @@ export class World {
         const light = new THREE.PointLight("#ffb347", 3, 3.5, 2);
         root.add(light);
         this.scene.add(root);
-        rig = { root, body: null, mixer: null, light, core: new THREE.Vector3(0, 0.35, 0), hang: new THREE.Vector3(0, -0.2, 0), face: 0 };
+        rig = { root, body: null, mixer: null, light, core: new THREE.Vector3(0, 0.35, 0), hang: new THREE.Vector3(0, -0.2, 0), face: 0, guild: bg.guild, carrying: false };
         this.bugs.set(bg.id, rig);
       }
       const model = models["lantern-bug"];
@@ -1660,6 +1674,7 @@ export class World {
       rig.root.rotation.set(dx || dz ? 0.2 : 0, rig.face, Math.sin(time * 40 + bg.id) * 0.03);
       rig.light.position.copy(rig.core);
       rig.light.visible = !bg.carrying;
+      rig.carrying = bg.carrying;
       if (bg.carrying) {
         const wr = this.wisps.get(bg.wisp);
         if (wr) {
@@ -1670,7 +1685,34 @@ export class World {
         }
       }
     }
-    for (const [id, rig] of this.bugs) if (!seenB.has(id)) (this.scene.remove(rig.root), this.bugs.delete(id));
+    for (const [id, rig] of this.bugs) {
+      if (seenB.has(id)) continue;
+      // Gone (broken, faded or home at the brazier): it bursts into sparkles.
+      this.bugs.delete(id);
+      rig.root.updateMatrixWorld(true);
+      this.bursts.push(spawnBugBurst(this.scene, rig.root.localToWorld(rig.core.clone()), 1.1, rig.carrying ? GUILD_COLORS[rig.guild] : undefined));
+      rig.light.visible = false;
+      if (rig.mixer && bugBurstClip) {
+        rig.mixer.stopAllAction();
+        const a = rig.mixer.clipAction(bugBurstClip);
+        a.setLoop(THREE.LoopOnce, 1);
+        a.clampWhenFinished = true;
+        a.play();
+        this.dyingBugs.push({ root: rig.root, mixer: rig.mixer, left: bugBurstClip.duration });
+      } else this.scene.remove(rig.root);
+    }
+    this.dyingBugs = this.dyingBugs.filter((d) => {
+      d.mixer?.update(bugDt);
+      d.left -= bugDt;
+      if (d.left > 0) return true;
+      this.scene.remove(d.root);
+      return false;
+    });
+    this.bursts = this.bursts.filter((bu) => {
+      if (bu.update(bugDt)) return true;
+      bu.dispose();
+      return false;
+    });
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
 
     // Lamplighters.
