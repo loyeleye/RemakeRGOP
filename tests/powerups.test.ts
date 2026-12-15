@@ -55,14 +55,13 @@ describe("power-ups", () => {
     expect(a.item).toBeNull();
   });
 
-  it("let a token fade after 30 ticks and bring the next 15 ticks later", () => {
-    const g = game();
+  it("a token fades after 30 ticks; the next is a different power-up", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true, tokenGap: 60 });
     for (let i = 0; i < POWER.firstToken; i++) g.step();
     const first = g.tokens[0]!;
     for (let i = 0; i < POWER.tokenLife; i++) g.step();
-    expect(g.tokens).toEqual([]);
-    for (let i = 0; i < POWER.tokenGap; i++) g.step();
-    expect(g.tokens.length).toBe(1);
+    expect(g.tokens.find((t) => t.id === first.id)).toBeUndefined();
+    while (!g.tokens.length && g.tick < 150) g.step();
     expect(g.tokens[0]!.kind).not.toBe(first.kind);
   });
 
@@ -609,21 +608,33 @@ describe("power-ups", () => {
     expect(g.isDark()).toBe(false);
   });
 
-  it("tokens: a slower rate waits longer after one fades before the next appears", () => {
-    // Ticks from the first token fading to the next one appearing, with nobody picking it up.
-    const wait = (gap?: number) => {
+  it("tokens: appear on a timer, the rate's interval give or take a quarter, whatever happened to the last", () => {
+    // The ticks on which new tokens appear, with each one picked up at once (or left to fade).
+    const spawns = (gap: number, take: boolean) => {
       const g = new Game(openShrine(), duo, 7, 1, { powerups: true, tokenGap: gap });
-      let faded = -1;
-      for (let i = 0; i < 400; i++) {
-        const had = g.tokens.length;
+      const at: number[] = [];
+      let seen = -1;
+      for (let i = 0; i < 199; i++) {
         g.step();
-        if (had && !g.tokens.length && faded < 0) faded = g.tick;
-        if (faded >= 0 && g.tokens.length) return g.tick - faded;
+        const newest = g.tokens.at(-1);
+        if (newest && newest.id !== seen) {
+          seen = newest.id;
+          at.push(g.tick);
+          if (take) g.tokens = [];
+        }
       }
-      return -1;
+      return at.slice(1).map((t, i) => t - at[i]!);
     };
-    expect(wait()).toBe(POWER.tokenGap);
-    expect(wait(50)).toBe(50);
+    for (const take of [false, true]) {
+      const gaps = spawns(20, take);
+      expect(gaps.length).toBeGreaterThan(5);
+      for (const d of gaps) {
+        expect(d).toBeGreaterThanOrEqual(15);
+        expect(d).toBeLessThanOrEqual(25);
+      }
+      // Not all the same: there's some variance.
+      expect(new Set(gaps).size).toBeGreaterThan(2);
+    }
   });
 });
 

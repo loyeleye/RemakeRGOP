@@ -149,22 +149,23 @@ export const POWER = {
   lightSolar: 8,
   /** Warmth drains 25% a second out of the light (100% lasts 4 s, 50% lasts 2 s). */
   warmthDrain: 15,
-  /** Tokens: first one at tick 20, the next 15 ticks after one is taken or fades, gone after 30. */
+  /** Tokens: first one at tick 20, then one every 14 s on average (see TOKEN_RATES), each gone after 30 ticks. */
   firstToken: 20,
-  tokenGap: 15,
+  tokenGap: s(14),
   tokenLife: 30,
 } as const;
 
 /**
- * How often tokens appear, picked in the lobby. The wait is the gap after a token is taken or
- * fades before the next one. "Very often" is the original rate (15 ticks, 9 s); Never turns power-ups off.
+ * How often tokens appear, picked in the lobby: a new one every `gap` ticks on average, give or
+ * take a quarter, whether or not the last was picked up. A token lasts 18 s, so "Very often"
+ * keeps one or two on the field, about as busy as the old rate. Never turns power-ups off.
  */
 export const TOKEN_RATES: readonly { name: string; gap: number }[] = [
   { name: "Never", gap: 0 },
-  { name: "Rarely", gap: s(30) },
-  { name: "Sometimes", gap: s(20) },
-  { name: "Often", gap: s(13) },
-  { name: "Very often", gap: POWER.tokenGap },
+  { name: "Rarely", gap: s(40) },
+  { name: "Sometimes", gap: s(28) },
+  { name: "Often", gap: s(20) },
+  { name: "Very often", gap: s(14) },
 ];
 
 export interface Token {

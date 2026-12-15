@@ -1007,9 +1007,7 @@ export class Game {
       return false;
     });
     this.tokens = this.tokens.filter((t) => {
-      if (t.until > this.tick) return true;
-      this.nextToken = Math.max(this.nextToken, this.tick + this.tokenGap());
-      return false;
+      return t.until > this.tick;
     });
     for (const p of this.players) {
       const q = this.queued.get(p.id);
@@ -1018,10 +1016,12 @@ export class Game {
       delete q.use;
       this.useItem(p, use);
     }
-    const most = this.teams > 2 ? 2 : 1;
-    if (this.tokens.length < most && this.tick >= this.nextToken) {
-      this.spawnToken();
-      this.nextToken = this.tick + this.tokenGap();
+    // Tokens come on a timer, whatever happened to the last one: the rate's interval, give or
+    // take a quarter. A full field (or no free spot) just waits for the next tick.
+    const most = this.teams > 2 ? 4 : 3;
+    if (this.tokens.length < most && this.tick >= this.nextToken && this.spawnToken()) {
+      const gap = this.tokenGap();
+      this.nextToken = this.tick + Math.max(1, Math.round(gap * (0.75 + this.rng.next() * 0.5)));
     }
   }
 
@@ -1029,15 +1029,16 @@ export class Game {
     return this.opts.tokenGap ?? POWER.tokenGap;
   }
 
-  private spawnToken() {
+  private spawnToken(): boolean {
     const kinds = POWER_KINDS.filter((k) => k !== this.lastKind);
     const kind = kinds[this.rng.int(kinds.length)]!;
     const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
     const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
-    if (spots.length === 0) return;
+    if (spots.length === 0) return false;
     const at = spots[this.rng.int(spots.length)]!;
     this.lastKind = kind;
     this.tokens.push({ id: this.tokenIds++, kind, x: at.x, y: at.y, until: this.tick + POWER.tokenLife });
+    return true;
   }
 
   /** Step onto a token with an empty inventory and it's yours. */
@@ -1047,7 +1048,6 @@ export class Game {
     if (i < 0) return;
     const [t] = this.tokens.splice(i, 1);
     p.item = { kind: t!.kind, until: this.tick + POWER.hold };
-    this.nextToken = Math.max(this.nextToken, this.tick + this.tokenGap());
   }
 
   private pickUpTokens() {
