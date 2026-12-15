@@ -111,6 +111,8 @@ export const POWER = {
   solarCharge: s(20),
   /** Fetcher: lantern bugs summoned, each after its own orb. */
   fetchBugs: 2,
+  /** A lantern bug fades after this long, wherever it is. */
+  fetchLife: s(45),
   /** Evil Eye: the offspring wakes 15 s after it's placed and lives 20 s. */
   eyeWake: s(15),
   eyeLife: s(20),

@@ -118,6 +118,10 @@ export interface Bug {
   prev: Pt;
   wisp: number;
   carrying: boolean;
+  /** Where its orb was last tick (a big jump means it was eaten, scored or burnt: pick another). */
+  seen: Pt;
+  /** It fades at this tick. */
+  until: number;
 }
 
 export interface Wisp {
@@ -533,6 +537,9 @@ export class Game {
       this.pickUpTokens();
       this.stepBugs();
       this.stepEyes();
+      // An offspring that moved next to a lantern bug breaks it too.
+      const awake = this.eyes.filter((e) => this.tick >= e.wakeAt);
+      if (awake.length) this.bugs = this.bugs.filter((b) => !awake.some((e) => cheb(e.pos, b.pos) <= 1));
       this.warmUp();
     }
   }
@@ -1099,14 +1106,12 @@ export class Game {
         break;
       case "fetch": {
         // Two lantern bugs, each after a different one of your orbs, picked at random.
-        const taken = new Set(this.bugs.map((b) => b.wisp));
-        const pool = this.wisps.filter((w) => w.guild === p.guild && !taken.has(w.id) && !this.board.inBankZone(w.pos) && w.frozen <= this.tick);
-        if (!pool.length || this.isDark()) break;
-        for (let k = 0; k < POWER.fetchBugs && pool.length; k++) {
-          const w = pool.splice(this.rng.int(pool.length), 1)[0]!;
-          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false });
+        for (let k = 0; k < POWER.fetchBugs; k++) {
+          const w = this.bugPick(p.guild);
+          if (!w) break;
+          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false, seen: w.pos, until: this.tick + POWER.fetchLife });
+          used = true;
         }
-        used = true;
         break;
       }
       case "solar":
@@ -1199,8 +1204,8 @@ export class Game {
 
   /** A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way. */
   private powerTouch(p: Lamplighter, w: Wisp, off: Pt) {
-    // Any staff on a lantern bug's orb breaks the bug (it drops the orb).
-    this.bugs = this.bugs.filter((b) => b.wisp !== w.id);
+    // Any staff on the orb a lantern bug carries breaks the bug (it drops the orb).
+    this.bugs = this.bugs.filter((b) => !(b.carrying && b.wisp === w.id));
     this.unlink(w);
     w.drift = false;
     w.coastBy = null;
@@ -1535,11 +1540,23 @@ export class Game {
     const keep: Bug[] = [];
     for (const b of this.bugs) {
       b.prev = b.pos;
-      const w = this.wisps[b.wisp];
+      if (this.tick >= b.until) continue;
+      let w = this.wisps[b.wisp];
       if (!w) continue;
-      // Something else moved the orb it carries (a flare, a respawn): it's lost it.
-      if (b.carrying && !samePt(w.pos, b.pos)) continue;
-      if (!b.carrying && this.isDark()) continue;
+      if (b.carrying) {
+        // Something else moved the orb it carries (a flare, a respawn): it's lost it.
+        if (!samePt(w.pos, b.pos)) continue;
+        // Frozen in its grip: the bug breaks.
+        if (w.frozen > this.tick) continue;
+      } else if (w.frozen > this.tick || cheb(w.pos, b.seen) > 3 || this.board.inBankZone(w.pos)) {
+        // Its orb was frozen, eaten, scored or burnt away: it picks another at random.
+        const next = this.bugPick(b.guild, b.wisp);
+        if (!next) continue;
+        b.wisp = next.id;
+        w = next;
+      }
+      // The dark breaks a bug out of the light, unless it carries its orb.
+      if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
       if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
       const goal = b.carrying ? c : w.pos;
       if (!samePt(b.pos, goal)) {
@@ -1549,11 +1566,11 @@ export class Game {
         if (!next) next = this.board.walkPath(b.pos, goal, true)[0] ?? null;
         if (next) b.pos = next;
       }
-      if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) {
-        if (b.carrying) w.prev = w.pos;
-        continue;
-      }
-      if (!b.carrying && cheb(b.pos, w.pos) <= 0) {
+      if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
+      if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
+      if (!b.carrying && samePt(b.pos, w.pos)) {
+        // An orb in someone's staff as it arrives breaks it.
+        if (w.touched || w.holder !== null) continue;
         b.carrying = true;
         this.unlink(w);
         this.letGo(w);
@@ -1564,6 +1581,7 @@ export class Game {
         w.glide = 0;
         w.relay = 0;
       }
+      b.seen = w.pos;
       if (b.carrying) {
         w.prev = w.pos;
         w.pos = b.pos;
@@ -1576,10 +1594,24 @@ export class Game {
           w.prev = w.pos;
           continue;
         }
+        // Flying into a static chain of its guild: the bug breaks and the orb joins the chain's tail.
+        const link = this.wisps.find((o) => o !== w && o.guild === w!.guild && samePt(o.pos, b.pos) && (o.lead !== null || this.wisps.some((x) => x.lead === o.id)));
+        if (link) {
+          const chain = this.chainOf(link);
+          w.lead = chain[chain.length - 1]!.id;
+          continue;
+        }
       }
       keep.push(b);
     }
     this.bugs = keep;
+  }
+
+  /** A random orb of this guild for a lantern bug: not frozen, not on the rim, not another bug's. */
+  private bugPick(guild: Guild, not = -1): Wisp | null {
+    const taken = new Set(this.bugs.map((b) => b.wisp));
+    const pool = this.wisps.filter((w) => w.guild === guild && w.id !== not && !taken.has(w.id) && !this.board.inBankZone(w.pos) && w.frozen <= this.tick);
+    return pool.length ? pool[this.rng.int(pool.length)]! : null;
   }
 
   /** Is this spot in an offspring's cone: within 6 tiles, within 35 degrees either side of where it faces, and in its sight? */

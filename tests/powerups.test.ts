@@ -475,26 +475,90 @@ describe("power-ups", () => {
     expect(g.bugs.length).toBe(1);
   });
 
-  it("Fetcher: the dark breaks bugs that aren't carrying yet, and an offspring breaks any", () => {
+  const bug = (g: Game, at: ReturnType<typeof pt>, wisp: number, carrying = false) => {
+    const b = { id: g.bugs.length + 10, guild: 0, pos: at, prev: at, wisp, carrying, seen: g.wisps[wisp]!.pos, until: g.tick + POWER.fetchLife };
+    g.bugs.push(b as never);
+    return b;
+  };
+
+  it("Fetcher: the dark breaks a bug out of the light, unless it carries its orb", () => {
+    const g = game(3);
+    const [a, b, c] = g.wisps.filter((w) => w.guild === 0);
+    a!.pos = a!.prev = pt(24, 24);
+    b!.pos = b!.prev = pt(2, 2);
+    c!.pos = c!.prev = pt(24, 2);
+    g.darkAt = g.tick;
+    g.darkUntil = g.tick + 50;
+    const lost = bug(g, pt(2, 24), a!.id);
+    const home = bug(g, pt(2, 2), b!.id, true);
+    const lit = bug(g, pt(13, 19), c!.id);
+    g.step();
+    expect(g.bugs.includes(lost as never)).toBe(false);
+    expect(g.bugs.includes(home as never)).toBe(true);
+    expect(g.bugs.includes(lit as never)).toBe(true);
+  });
+
+  it("Fetcher: works in the dark, and an offspring breaks any bug", () => {
     const g = game(2);
-    const mine = g.wisps.filter((w) => w.guild === 0);
-    mine[0]!.pos = mine[0]!.prev = pt(4, 13);
-    mine[1]!.pos = mine[1]!.prev = pt(22, 22);
+    g.darkAt = g.tick;
+    g.darkUntil = g.tick + 50;
     give(g, 1, "fetch");
     g.command(1, { use: {} });
     g.step();
-    g.step();
-    const near = g.bugs.find((x) => x.wisp === mine[0]!.id)!;
-    expect(near.carrying).toBe(true);
-    g.darkAt = g.tick + 1;
-    g.darkUntil = g.tick + 50;
-    g.step();
-    g.step();
-    expect(g.bugs.map((x) => x.wisp)).toEqual([mine[0]!.id]);
-    const b = g.bugs[0]!;
-    g.eyes.push({ id: 0, guild: 1, pos: pt(b.pos.x + 2, b.pos.y), prev: pt(b.pos.x + 2, b.pos.y), wakeAt: 0, until: g.tick + 100, warn: null, warnUntil: 0, nextJump: g.tick + 99, face: 0 } as never);
+    expect(player(g, 1).item).toBeNull();
+    g.bugs = [];
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    w.pos = w.prev = pt(13, 20);
+    bug(g, pt(13, 20), w.id, true);
+    g.eyes.push({ id: 0, guild: 1, pos: pt(15, 18), prev: pt(15, 18), wakeAt: 0, until: g.tick + 100, warn: null, warnUntil: 0, nextJump: g.tick + 99, face: 0 } as never);
     g.step();
     expect(g.bugs).toEqual([]);
+  });
+
+  it("Fetcher: a staff on its orb before it arrives is fine, but an orb in a staff as it arrives breaks it", () => {
+    const g = game(1);
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    w.pos = w.prev = pt(8, 13);
+    const me = player(g, 1);
+    me.pos = pt(3, 13);
+    const b = bug(g, pt(12, 13), w.id);
+    g.command(1, { action: { kind: "staff", wisp: w.id } });
+    g.step();
+    expect(g.bugs.length).toBe(1);
+    for (let i = 0; i < 10; i++) g.step();
+    expect(g.bugs.includes(b as never)).toBe(false);
+  });
+
+  it("Fetcher: when its orb is eaten it picks another; it fades after 45 s", () => {
+    const g = game(3);
+    const [a, b] = g.wisps.filter((w) => w.guild === 0);
+    a!.pos = a!.prev = pt(20, 20);
+    b!.pos = b!.prev = pt(5, 20);
+    const x = bug(g, pt(22, 22), a!.id);
+    // Eaten: it respawns far away.
+    a!.pos = a!.prev = pt(13, 3);
+    g.step();
+    expect(x.wisp).not.toBe(a!.id);
+    x.until = g.tick + 1;
+    g.step();
+    expect(g.bugs.includes(x as never)).toBe(false);
+  });
+
+  it("Fetcher: a bug that flies into your static chain breaks, and its orb joins the chain", () => {
+    const g = game(4);
+    const [a, b, c] = g.wisps.filter((w) => w.guild === 0);
+    a!.pos = a!.prev = pt(10, 5);
+    b!.pos = b!.prev = pt(9, 5);
+    b!.lead = a!.id;
+    player(g, 1).chainUntil = g.tick + 50;
+    c!.pos = c!.prev = pt(8, 7);
+    const x = bug(g, pt(8, 7), c!.id, true);
+    // Its flight to the brazier (13,13) goes through (9,8)... so put the chain's tail in its way.
+    b!.pos = b!.prev = pt(9, 8);
+    a!.pos = a!.prev = pt(9, 9);
+    g.step();
+    expect(g.bugs.includes(x as never)).toBe(false);
+    expect(c!.lead).toBe(b!.id);
   });
 
   it("Evil Eye: with nothing in sight it jumps toward the nearest target, and walks between jumps", () => {
