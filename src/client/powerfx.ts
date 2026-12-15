@@ -496,3 +496,79 @@ function shade(g: CanvasRenderingContext2D, cam: Camera, x: number, y: number, n
   g.stroke();
   g.restore();
 }
+
+/** When each guild's bonfire score was last seen, so the ring can flash in their colour. */
+let fireFlash: { guild: number; at: number } | null = null;
+let lastFireTick = -1;
+
+/**
+ * Match-type marks that don't need power-ups: the Bonfire ring (and where it goes next), and a
+ * gold crown of sparks on the golden wisp.
+ */
+export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSnapshot, prev: GameSnapshot | null, t: number, now: number) {
+  const fire = snap.bonfire;
+  if (fire) {
+    if (fire.scored !== null && snap.tick !== lastFireTick) fireFlash = { guild: fire.scored, at: now };
+    lastFireTick = snap.tick;
+    const cx = fire.x + 0.5;
+    const cy = fire.y + 0.5;
+    const flash = fireFlash && now - fireFlash.at < 700 ? 1 - (now - fireFlash.at) / 700 : 0;
+    const flicker = 0.75 + 0.25 * Math.sin(now / 90) * Math.sin(now / 37);
+    ground(g, cam, cx, cy, fire.r, `rgba(255, 150, 50, ${0.7 + 0.3 * flicker})`, 5, `rgba(255, 120, 30, ${0.2 + 0.08 * flicker})`);
+    ground(g, cam, cx, cy, fire.r - 0.35, "rgba(255, 220, 120, 0.5)", 2, null);
+    if (flash > 0) ground(g, cam, cx, cy, fire.r + 0.3 * (1 - flash), hexA(GUILD_COLORS[fireFlash!.guild] ?? "#ffffff", flash), 5, null);
+    // Flames licking up around the rim.
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + now / 2400;
+      const h = 0.45 + 0.45 * Math.abs(Math.sin(now / 160 + i * 1.7));
+      const b = cam.toScreen(cx + Math.cos(a) * fire.r, cy + Math.sin(a) * fire.r, 0.05);
+      const top = cam.toScreen(cx + Math.cos(a) * fire.r, cy + Math.sin(a) * fire.r, 0.05 + h);
+      g.strokeStyle = i % 2 ? "rgba(255, 210, 90, 0.8)" : "rgba(255, 110, 30, 0.8)";
+      g.lineWidth = 4;
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(b.x, b.y);
+      g.lineTo(top.x, top.y);
+      g.stroke();
+    }
+    // Where it goes next, in its last few ticks: a dashed, blinking ring.
+    if (fire.next && fire.moveIn <= 8) {
+      g.setLineDash([6, 6]);
+      g.globalAlpha = Math.floor(now / 250) % 2 ? 0.9 : 0.45;
+      ground(g, cam, fire.next.x + 0.5, fire.next.y + 0.5, fire.r, "rgba(255, 190, 90, 1)", 2, null);
+      g.setLineDash([]);
+      g.globalAlpha = 1;
+    }
+  }
+  const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, t);
+  for (const w of snap.wisps) {
+    if (!w.gold) continue;
+    const pv = prev?.wisps.find((q) => q.id === w.id);
+    const x = (pv ? lerp(pv.x, w.x) : w.x) + 0.5;
+    const y = (pv ? lerp(pv.y, w.y) : w.y) + 0.5;
+    const s = cam.toScreen(x, y, 0.75);
+    const r = Math.max(13, cam.scale * 0.7);
+    const glow = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 1.6);
+    glow.addColorStop(0, "rgba(255, 225, 120, 0.55)");
+    glow.addColorStop(1, "rgba(255, 200, 60, 0)");
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(s.x, s.y, r * 1.6, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#ffd75a";
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.arc(s.x, s.y, r, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = "#fff6c8";
+    for (let i = 0; i < 6; i++) {
+      const a = now / 500 + (i / 6) * Math.PI * 2;
+      const d = r + 3 + 3 * Math.sin(now / 200 + i);
+      g.fillRect(s.x + Math.cos(a) * d - 1.5, s.y + Math.sin(a) * d - 1.5, 3, 3);
+    }
+    g.font = "bold 12px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.fillStyle = "#ffe48a";
+    g.fillText("×5", s.x, s.y - r - 6);
+  }
+}

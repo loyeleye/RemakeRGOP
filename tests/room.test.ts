@@ -60,7 +60,7 @@ describe("room", () => {
     b.send({ t: "hello", name: "Bo" });
     expect(a.last("room")!.room).toMatchObject({ tokenRate: 0, powerups: false });
     b.send({ t: "tokenRate", rate: 4 }); // not host: ignored
-    a.send({ t: "tokenRate", rate: 9 }); // out of range: ignored
+    a.send({ t: "tokenRate", rate: 99 }); // out of range: ignored
     expect(a.last("room")!.room.tokenRate).toBe(0);
     a.send({ t: "tokenRate", rate: 1 });
     expect(b.last("room")!.room).toMatchObject({ tokenRate: 1, powerups: true });
@@ -74,7 +74,7 @@ describe("room", () => {
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
-    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20 });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: false });
     a.send({ t: "match", seconds: 301 }); // off the steps: ignored
     a.send({ t: "match", seconds: 60 });
     expect(a.last("room")!.room.match.seconds).toBe(60);
@@ -85,6 +85,23 @@ describe("room", () => {
     a.send({ t: "lobby" });
     a.send({ t: "match", mode: "score", target: 5 });
     expect(a.last("room")!.room.match).toMatchObject({ mode: "score", target: 5 });
+    a.send({ t: "match", mode: "nope" as never }); // not a type: ignored
+    a.send({ t: "match", golden: true });
+    expect(a.last("room")!.room.match).toMatchObject({ mode: "score", golden: true });
+    a.send({ t: "match", mode: "lastlight" });
+    a.send({ t: "start" });
+    clock.fire();
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    expect(a.last("tick")!.snap.flames?.length).toBe(2);
+    for (let i = 0; i < 120; i++) clock.fire(); // nobody banks, so every flame goes out
+    expect(a.last("room")!.room.phase).toBe("results");
+    a.send({ t: "lobby" });
+    a.send({ t: "match", mode: "bonfire", seconds: 90 });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 150; i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe("results");
+    expect(a.last("tick")!.snap.bonfire).toBeDefined();
+    expect(a.last("tick")!.snap.tick).toBe(150); // 90 s
   });
 
   it("lets a player reconnect with their token mid-round", () => {

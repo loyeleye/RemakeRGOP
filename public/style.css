@@ -343,10 +343,14 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 .host-note { font-size: 11px; letter-spacing: 0.04em; text-transform: none; color: var(--muted); font-weight: 400; }
 .opts .opt-k { min-width: 7.5em; }
 .opts .opt[hidden] { display: none; }
-.summary { margin: 4px 0 0; font-size: 14px; color: var(--muted); text-align: center; text-shadow: 0 2px 8px #000; }
+.summary { margin: 6px 0 0; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; color: #ffe3b0; text-align: center; text-shadow: 0 0 16px rgba(255, 160, 60, 0.55), 0 2px 8px #000; }
 .opts .opt { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 4px 10px; }
 .opts .opt-k { min-width: 0; }
-.opts .choice { flex-wrap: nowrap; }
+.opts .choice { flex-wrap: wrap; }
+.opt-hint { margin: -2px 0 2px 6.6em; padding-left: 10px; font-size: 13px; line-height: 1.35; color: var(--muted); text-shadow: 0 2px 8px #000; }
+.opt-hint:empty { display: none; }
+.score.out { opacity: 0.35; text-decoration: line-through; text-shadow: none; }
+@media (max-width: 520px) { .opt-hint { margin-left: 0; padding-left: 0; } }
 .opts .choice button { font-size: 16px; padding: 4px 8px 10px; }
 .opts .rate { min-width: 0; gap: 10px; }
 .opts .rate-label { min-width: 5.4em; font-size: 15px; white-space: nowrap; }

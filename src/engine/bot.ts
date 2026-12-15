@@ -97,6 +97,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (!me) return null;
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
   if (style.wait) return waited(game, id, style, rand);
+  if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
   // solo ones. With a person on the team it always plays along, so they can count on it.
   const team = style.coop ? coopTeam(game, me) : null;
@@ -167,6 +168,53 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
     return { action: { kind: "walk", to: spot }, toggleMode: fixMode || undefined };
   }
   return { action: { kind: "staff", wisp: target.id }, toggleMode: fixMode || undefined };
+}
+
+/**
+ * Bonfire: stand in the ring, shove rival wisps out of it, and pull your own in (a pull brings a
+ * wisp to you, so from inside the ring it lands in the ring).
+ */
+function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle, rand: () => number): Command | null {
+  const ring = game.bonfireAt;
+  const inRing = (p: Pt) => game.inBonfire(p);
+  const near = (a: Wisp, b: Wisp) => cheb(a.pos, me.pos) - cheb(b.pos, me.pos);
+  if (rand() < style.sloppiness) return null;
+  // Keep hold of a wisp already on its way.
+  if (me.action.kind === "staff") {
+    const w = game.wisps[me.action.wisp];
+    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) : inRing(w.pos))) return null;
+  }
+  if (style.pushy > 0) {
+    const rival = game.wisps.filter((w) => w.guild !== me.guild && inRing(w.pos) && game.inReach({ ...me, mode: "push" }, w)).sort(near)[0];
+    if (rival) {
+      note(game, me.id, { intent: `bonfire: push rival wisp ${rival.id} out of the ring` });
+      return { action: { kind: "staff", wisp: rival.id }, toggleMode: me.mode !== "push" || undefined };
+    }
+  }
+  const fixMode = me.mode !== "pull" || undefined;
+  if (!inRing(me.pos)) {
+    // The nearest walkable tile in the ring.
+    let best: Pt | null = null;
+    for (let dy = -2; dy <= 2; dy++)
+      for (let dx = -2; dx <= 2; dx++) {
+        const q = pt(ring.x + dx, ring.y + dy);
+        if (!game.board.inside(q) || !inRing(q) || !game.board.passable(q, Mover.Walker)) continue;
+        if (!best || cheb(q, me.pos) < cheb(best, me.pos)) best = q;
+      }
+    if (best) {
+      note(game, me.id, { intent: `bonfire: walk into the ring at ${off(game, best)}` });
+      if (me.action.kind === "walk" && samePt(me.action.to, best)) return fixMode ? { toggleMode: true } : null;
+      return { action: { kind: "walk", to: best }, toggleMode: fixMode };
+    }
+  }
+  const mine = game.wisps.filter((w) => w.guild === me.guild && !inRing(w.pos)).sort(near);
+  const pull = mine.find((w) => game.inReach({ ...me, mode: "pull" }, w));
+  if (pull) {
+    note(game, me.id, { intent: `bonfire: pull wisp ${pull.id} into the ring` });
+    return { action: { kind: "staff", wisp: pull.id }, toggleMode: fixMode };
+  }
+  note(game, me.id, { intent: "bonfire: hold the ring" });
+  return fixMode ? { toggleMode: true, action: { kind: "idle" } } : null;
 }
 
 /** Per game, each slow bot's tick to act on (and the move it's thinking about). */

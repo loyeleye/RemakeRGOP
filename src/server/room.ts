@@ -6,7 +6,7 @@ import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINES, shrineById, shrineFor } from "../engine/maps.js";
 import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
-import { FLAMES, MATCH_SECONDS, MATCH_TARGET, SCORE_CAP_SECONDS, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, MATCH_MODES, MATCH_SECONDS, MATCH_TARGET, SCORE_CAP_SECONDS, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -49,11 +49,12 @@ export class Room {
   /** How often power-up tokens appear (index into TOKEN_RATES); 0, Never, means power-ups are off. */
   private tokenRate = 0;
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
-  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20 };
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: false };
   private get powerups() {
     return this.tokenRate > 0;
   }
   private lastScores: number[] | null = null;
+  private lastWinner: number | null = null;
 
   constructor(
     readonly code: string,
@@ -181,7 +182,8 @@ export class Room {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         const steps = (v: unknown, r: { min: number; max: number; step: number }) =>
           typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
-        if (msg.mode === "timed" || msg.mode === "score") this.match.mode = msg.mode;
+        if (msg.mode && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
+        if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
         if (steps(msg.seconds, MATCH_SECONDS)) this.match.seconds = msg.seconds!;
         if (steps(msg.target, MATCH_TARGET)) this.match.target = msg.target!;
         return this.broadcastRoom();
@@ -286,8 +288,11 @@ export class Room {
       {
         powerups: this.powerups,
         tokenGap: TOKEN_RATES[this.tokenRate]!.gap,
-        roundTicks: Math.round(((this.match.mode === "timed" ? this.match.seconds : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.match.seconds : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
         target: this.match.mode === "score" ? this.match.target : undefined,
+        bonfire: this.match.mode === "bonfire",
+        lastLight: this.match.mode === "lastlight",
+        golden: this.match.golden,
       },
     );
     this.phase = "countdown";
@@ -317,6 +322,7 @@ export class Room {
     if (this.game.finished) {
       this.phase = "results";
       this.lastScores = [...this.game.scores];
+      this.lastWinner = this.game.winner();
       this.endClock();
       this.broadcastRoom();
     }
@@ -350,6 +356,7 @@ export class Room {
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,
+      lastWinner: this.lastWinner,
     };
   }
 

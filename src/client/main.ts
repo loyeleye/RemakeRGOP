@@ -1,12 +1,12 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { Game, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
-import { drawPower, type Aim } from "./powerfx.js";
+import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadTokenModels, type DrawState } from "./view3d.js";
 
@@ -273,14 +273,18 @@ function renderLobby() {
   teams.value = String(room.teams);
   const rate = $<HTMLInputElement>("token-rate");
   rate.disabled = !host;
-  if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? (room.powerups ? 4 : 0));
+  if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? 0);
   showRate();
   // Match: how it's won, and the one slider that goes with it.
-  const m = room.match ?? { mode: "timed", seconds: 120, target: 20 };
+  const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: false };
   const mode = $<HTMLSelectElement>("match-mode");
   mode.disabled = !host;
   mode.value = m.mode;
-  $("opt-len").hidden = m.mode !== "timed";
+  $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire";
+  $("mode-hint").textContent = MODE_HINTS[m.mode];
+  const gold = $<HTMLInputElement>("golden");
+  gold.disabled = !host;
+  gold.checked = !!m.golden;
   $("opt-target").hidden = m.mode !== "score";
   for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target]] as const) {
     const el = $<HTMLInputElement>(id);
@@ -290,9 +294,7 @@ function renderLobby() {
   }
   $("host-note").hidden = host;
   // One line that sums up the round, for everyone (most useful to guests, who can't change it).
-  const rules = m.mode === "timed" ? `Most light in ${fmtTime(m.seconds)}` : `First to ${m.target} points`;
-  const pw = room.powerups ? `power-ups ${TOKEN_RATES[room.tokenRate ?? 4]!.name.toLowerCase()}` : "no power-ups";
-  $("match-summary").textContent = `${rules} · ${room.teams} guilds · ${pw} · ${shrineById(room.shrine).name}`;
+  $("match-summary").textContent = matchCall(m);
   renderRail(mine?.vote ?? null);
   const picked = shrineById(room.shrine);
   $("shrine-name").textContent = picked.name;
@@ -391,17 +393,41 @@ function renderRail(myVote: string | null) {
 }
 let lastLeading = "";
 
+/** One short line under the match type, saying how a round is won. */
+const MODE_HINTS: Record<MatchMode, string> = {
+  timed: "Bank the most wisps before the clock runs out.",
+  score: "First guild to the target wins.",
+  bonfire: "The brazier doesn't score. Hold more wisps than anyone in the moving bonfire.",
+  lastlight: "Your guild's flame burns down. Bank wisps to feed it. Go dark and you're out.",
+};
+
+/** The summary above the start button: just the match type and its length or target, said as a challenge. */
+function matchCall(m: { mode: MatchMode; seconds: number; target: number }) {
+  switch (m.mode) {
+    case "timed": return `Outscore every guild in ${fmtTime(m.seconds)}`;
+    case "score": return `First guild to ${m.target} wins`;
+    case "bonfire": return `Hold the bonfire for ${fmtTime(m.seconds)}`;
+    case "lastlight": return "Last flame burning wins";
+  }
+}
+
 function renderResults() {
   if (!room?.lastScores) return;
   const scores = room.lastScores;
   const mine = room.players.find((p) => p.id === me)?.guild;
   const top = Math.max(...scores);
   const leaders = scores.flatMap((s, g) => (s === top ? [g] : []));
-  const winner = leaders.length === 1 ? leaders[0]! : null;
+  const mode = room.match?.mode;
+  const winner = mode === "lastlight" ? (room.lastWinner ?? null) : leaders.length === 1 ? leaders[0]! : null;
+  const won = (g: number) =>
+    mode === "score" && scores[g]! >= room!.match.target ? `${GUILD_NAMES[g]} reaches ${room!.match.target} first`
+    : mode === "lastlight" ? `${GUILD_NAMES[g]} is the last light`
+    : mode === "bonfire" ? `${GUILD_NAMES[g]} rules the bonfire`
+    : `${GUILD_NAMES[g]} wins`;
   $("result-title").textContent =
     winner === null
-      ? scores.length === 2 ? "A tie at the brazier" : `A tie: ${leaders.map((g) => GUILD_NAMES[g]).join(" and ")}`
-      : (room.match?.mode === "score" && scores[winner]! >= room.match.target ? `${GUILD_NAMES[winner]} reaches ${room.match.target} first` : `${GUILD_NAMES[winner]} wins`) +
+      ? mode === "lastlight" ? "Every flame went out together" : scores.length === 2 ? "A tie at the brazier" : `A tie: ${leaders.map((g) => GUILD_NAMES[g]).join(" and ")}`
+      : won(winner) +
         (practice ? "" : mine === winner ? " — well lit!" : "");
   $("result-score").innerHTML = scores.map((s, g) => `<b style="color:${GUILD_COLORS[g]}">${s}</b>`).join(" – ");
   $("again").hidden = room.host !== me;
@@ -413,10 +439,22 @@ function renderHud() {
   for (let g = 0; g < 4; g++) {
     const el = $(`score-${g}`);
     el.hidden = g >= room.teams;
-    el.textContent = String(s?.scores[g] ?? 0);
+    const flame = s?.flames?.[g];
+    if (room.match?.mode === "lastlight") {
+      const f = flame ?? LAST_LIGHT.full;
+      el.textContent = f > 0 ? `🔥${Math.ceil((f * tickMs) / 1000)}s` : "out";
+      el.classList.toggle("out", f <= 0);
+      el.title = "Flame left";
+    } else {
+      el.textContent = String(s?.scores[g] ?? 0);
+      el.classList.remove("out");
+      el.title = "";
+    }
   }
   const m = room.match;
-  const total = m?.mode === "timed" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
+  const total = m?.mode === "timed" || m?.mode === "bonfire" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
+  const fire = s?.bonfire;
+  const fireNote = fire && room.phase !== "countdown" ? ` · bonfire moves in ${Math.max(0, Math.ceil((fire.moveIn * tickMs) / 1000))}s` : "";
   const left = s ? total - s.tick : total;
   const tide = shrineFor(room.shrine, room.teams).gimmicks.tide;
   const tideNote = tide && s && room.phase !== "countdown" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
@@ -425,7 +463,9 @@ function renderHud() {
       ? `Starts in ${room.countdown}`
       : m?.mode === "score"
         ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
-        : `${left} ticks · ${fmtTime((left * tickMs) / 1000)}${tideNote}`;
+        : m?.mode === "lastlight"
+          ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
+          : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}`;
   const p = s?.players.find((q) => q.id === me);
   $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").classList.toggle("push", p?.mode === "push");
@@ -970,6 +1010,7 @@ for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () 
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);
@@ -1039,7 +1080,7 @@ const BEATS: { line: string; shrine: string }[] = [
   { line: "Hold a wisp on the glowing rim for two heartbeats, and it's yours for good.", shrine: "moss-hollow" },
   { line: "Run to cut them off. A wisp in flight belongs to whoever flung it.", shrine: "cascade-falls" },
   { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade" },
-  { line: "Two minutes on the clock. Most light wins. Gather your guild.", shrine: "glacier" },
+  { line: "Race the clock, chase a score, or be the last flame burning. Gather your guild.", shrine: "glacier" },
 ];
 const BEAT_MS = 7000;
 let beat = -1;
@@ -1143,6 +1184,7 @@ function frame(now: number) {
   world.render(st);
   drawOverlay(g, cam, st);
   if (aim?.hover && mine) aim.ok = POWER_TARGET[aim.kind] === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
+  drawMatch(g, cam, snap, prevSnap, t, now);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;

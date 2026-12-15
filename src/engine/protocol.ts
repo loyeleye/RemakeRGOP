@@ -41,22 +41,28 @@ export interface RoomView {
   teams: number;
   /** Power-ups on the field (the multiplayer demo): on whenever tokenRate isn't Never. */
   powerups: boolean;
-  /** How often tokens appear: an index into TOKEN_RATES, 0 (Never) to 4 (Very often). */
+  /** How often tokens appear: an index into TOKEN_RATES, 0 (Never) up to the last, a token every 5 s. */
   tokenRate: number;
   /** Match type: a timed round (most light when time runs out) or a race to a score. */
   match: MatchSettings;
   players: LobbyPlayer[];
   countdown: number;
   lastScores: number[] | null;
+  /** The guild that won the last round (Last light: the last one lit), or null for a tie. */
+  lastWinner: number | null;
 }
 
-export type MatchMode = "timed" | "score";
+/** timed: most points when time runs out. score: first to a target. bonfire: hold the moving ring. lastlight: keep your flame burning. */
+export type MatchMode = "timed" | "score" | "bonfire" | "lastlight";
+export const MATCH_MODES: readonly MatchMode[] = ["timed", "score", "bonfire", "lastlight"];
 export interface MatchSettings {
   mode: MatchMode;
   /** Timed: the round's length, 60 to 300 seconds in steps of 30. */
   seconds: number;
   /** Score: first guild to this many points, 5 to 50 in steps of 5. */
   target: number;
+  /** Golden wisp: now and then a golden wisp worth 5 appears. Works with every type. */
+  golden: boolean;
 }
 export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
 export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
@@ -73,7 +79,7 @@ export type ClientMsg =
   | { t: "teams"; teams: number }
   | { t: "powerups"; on: boolean }
   | { t: "tokenRate"; rate: number }
-  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number }
+  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }

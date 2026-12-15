@@ -688,4 +688,83 @@ describe("match types", () => {
     expect(new Game(openShrine(), players, 7, 1).finished).toBe(false);
     expect(ROUND_TICKS).toBe(200);
   });
+
+  const two: JoinSpec[] = [
+    { id: 1, guild: 0, name: "A" },
+    { id: 2, guild: 1, name: "B" },
+  ];
+
+  it("Bonfire: the guild holding the most wisps in the ring scores them; the brazier doesn't score", () => {
+    const g = new Game(openShrine(), two, 7, 3, { bonfire: true, roundTicks: 1000 });
+    g.step();
+    const at = g.bonfireAt;
+    const [a, b, c] = g.wisps;
+    for (const w of [a!, b!]) { w.guild = 0; w.pos = pt(at.x, at.y); w.prev = w.pos; }
+    c!.guild = 1; c!.pos = pt(at.x + 1, at.y); c!.prev = c!.pos;
+    let scored = false;
+    for (let i = 0; i < 5 && !scored; i++) {
+      for (const w of [a!, b!]) w.pos = pt(at.x, at.y);
+      c!.pos = pt(at.x + 1, at.y);
+      g.step();
+      scored = g.bonfireScored !== null;
+    }
+    expect(g.bonfireScored).toBe(0);
+    expect(g.scores).toEqual([2, 0]);
+    expect(g.snapshot().bonfire?.r).toBeGreaterThan(2);
+    expect(g.winner()).toBe(0);
+  });
+
+  it("Bonfire: a tie in the ring scores nobody", () => {
+    const g = new Game(openShrine(), two, 7, 2, { bonfire: true, roundTicks: 1000 });
+    for (let i = 0; i < 12; i++) {
+      const at = g.bonfireAt;
+      g.wisps[0]!.guild = 0; g.wisps[0]!.pos = pt(at.x, at.y);
+      g.wisps[1]!.guild = 1; g.wisps[1]!.pos = pt(at.x, at.y + 1);
+      for (const w of g.wisps.slice(2)) w.pos = pt(at.x + 9, at.y + 9);
+      const tie = g.scores.join();
+      g.step();
+      // Only count ticks where the ring stayed put (when it moves, it scores at the new spot).
+      if (g.bonfireAt.x === at.x && g.bonfireAt.y === at.y) {
+        expect(g.bonfireScored).toBe(null);
+        expect(g.scores.join()).toBe(tie);
+      }
+    }
+  });
+
+  it("Last light: flames burn down, a dark guild is out, and the last one lit wins", () => {
+    const g = new Game(openShrine(), two, 7, 1, { lastLight: true, roundTicks: 10000 });
+    expect(g.snapshot().flames).toEqual([100, 100]);
+    g.step();
+    expect(g.flames[0]).toBeLessThan(100);
+    g.flames[1] = 1;
+    g.step();
+    expect(g.flames[1]).toBe(0);
+    expect(g.finished).toBe(true);
+    expect(g.winner()).toBe(0);
+  });
+
+  it("Last light: banking a wisp feeds the flame, up to full", () => {
+    const g = new Game(openShrine(), two, 7, 1, { lastLight: true, roundTicks: 10000 });
+    g.flames[0] = 30;
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(g.wisps.find((w) => w.guild === 0)!);
+    expect(g.flames[0]).toBe(55);
+    g.flames[0] = 95;
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(g.wisps.find((w) => w.guild === 0)!);
+    expect(g.flames[0]).toBe(100);
+  });
+
+  it("Golden wisp: one wisp turns gold now and then, and banking it is worth 5", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    for (let i = 0; i < 60 && !g.wisps.some((w) => w.golden); i++) g.step();
+    const gold = g.wisps.filter((w) => w.golden);
+    expect(gold.length).toBe(1);
+    expect(g.snapshot().wisps.find((w) => w.id === gold[0]!.id)?.gold).toBe(true);
+    const before = g.scores[gold[0]!.guild]!;
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(gold[0]!);
+    expect(g.scores[gold[0]!.guild]).toBe(before + 5);
+    expect(gold[0]!.golden).toBe(false);
+    const plain = new Game(openShrine(), two, 7, 2, { roundTicks: 1000 });
+    for (let i = 0; i < 60; i++) plain.step();
+    expect(plain.wisps.some((w) => w.golden)).toBe(false);
+  });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Tile, pt } from "../src/engine/board.js";
 import { Game, type JoinSpec } from "../src/engine/game.js";
 import { buildShrine, type Shrine } from "../src/engine/maps.js";
-import { POWER, type PowerKind } from "../src/engine/powerups.js";
+import { POWER, TOKEN_RATES, type PowerKind } from "../src/engine/powerups.js";
 
 /** An empty 27x27 shrine: the brazier in the middle, Dawn starts west, Dusk east. */
 function openShrine(): Shrine {
@@ -608,33 +608,38 @@ describe("power-ups", () => {
     expect(g.isDark()).toBe(false);
   });
 
-  it("tokens: appear on a timer, the rate's interval give or take a quarter, whatever happened to the last", () => {
-    // The ticks on which new tokens appear, with each one picked up at once (or left to fade).
-    const spawns = (gap: number, take: boolean) => {
-      const g = new Game(openShrine(), duo, 7, 1, { powerups: true, tokenGap: gap });
-      const at: number[] = [];
-      let seen = -1;
-      for (let i = 0; i < 199; i++) {
-        g.step();
-        const newest = g.tokens.at(-1);
-        if (newest && newest.id !== seen) {
-          seen = newest.id;
-          at.push(g.tick);
-          if (take) g.tokens = [];
-        }
+  it("tokens: arrive at random around the slider's average (short gaps most common), 2 ticks to 3x apart", () => {
+    // The gaps between new tokens, with each one picked up at once so the field never fills.
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true, tokenGap: 20, roundTicks: 5000 });
+    const at: number[] = [];
+    let seen = -1;
+    for (let i = 0; i < 4000; i++) {
+      g.step();
+      const newest = g.tokens.at(-1);
+      if (newest && newest.id !== seen) {
+        seen = newest.id;
+        at.push(g.tick);
+        g.tokens = [];
       }
-      return at.slice(1).map((t, i) => t - at[i]!);
-    };
-    for (const take of [false, true]) {
-      const gaps = spawns(20, take);
-      expect(gaps.length).toBeGreaterThan(5);
-      for (const d of gaps) {
-        expect(d).toBeGreaterThanOrEqual(15);
-        expect(d).toBeLessThanOrEqual(25);
-      }
-      // Not all the same: there's some variance.
-      expect(new Set(gaps).size).toBeGreaterThan(2);
     }
+    const gaps = at.slice(1).map((t, i) => t - at[i]!);
+    expect(gaps.length).toBeGreaterThan(120);
+    for (const d of gaps) {
+      expect(d).toBeGreaterThanOrEqual(2);
+      expect(d).toBeLessThanOrEqual(60);
+    }
+    const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    expect(mean).toBeGreaterThan(15);
+    expect(mean).toBeLessThan(23);
+    // Exponential, not a bell curve: more gaps under half the average than between 1x and 1.5x.
+    expect(gaps.filter((d) => d < 10).length).toBeGreaterThan(gaps.filter((d) => d >= 20 && d < 30).length);
+  });
+
+  it("tokens: the field holds more at once as the slider speeds up", () => {
+    const cap = (gap: number) => new Game(openShrine(), duo, 7, 1, { powerups: true, tokenGap: gap }).tokenCap();
+    expect(cap(TOKEN_RATES[1]!.gap)).toBe(2); // every 60 s
+    expect(cap(TOKEN_RATES.at(-1)!.gap)).toBe(5); // every 5 s
+    expect(TOKEN_RATES.at(-1)!.seconds).toBe(5);
   });
 });
 

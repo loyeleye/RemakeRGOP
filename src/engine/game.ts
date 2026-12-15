@@ -106,7 +106,20 @@ export interface GameOptions {
   roundTicks?: number;
   /** Score match: the first guild to this many points wins. The round still ends at roundTicks as a cap. */
   target?: number;
+  /** Bonfire: the brazier doesn't score; a ring of fire that moves around the shrine scores the wisps held in it. */
+  bonfire?: boolean;
+  /** Last light: each guild's flame burns down and banking feeds it; a guild whose flame goes out is out. */
+  lastLight?: boolean;
+  /** Golden wisp: every 30 s one wisp turns golden and is worth 5. */
+  golden?: boolean;
 }
+
+/** Bonfire: the ring's reach (tiles from its centre), how often it moves, and how often it scores. */
+export const BONFIRE = { radius: 2.5, move: 33, every: 5, golden: 3 } as const;
+/** Last light: a full flame (60 s), and what a banked wisp gives back (15 s). */
+export const LAST_LIGHT = { full: 100, bank: 25 } as const;
+/** Golden wisp: how often one appears (30 s) and what it's worth when banked. */
+export const GOLDEN = { every: 50, value: 5 } as const;
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
 export enum Grip {
@@ -159,6 +172,8 @@ export interface Wisp {
   solar: number;
   /** Inertia: the lamplighter whose pull or push it is coasting on (null when none). */
   coastBy: number | null;
+  /** Golden wisp: worth GOLDEN.value when banked. */
+  golden?: boolean;
 }
 
 export interface Lamplighter {
@@ -235,7 +250,11 @@ export interface GameSnapshot {
   moss?: number[];
   /** One score per team in the round. */
   scores: number[];
-  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null }[];
+  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean }[];
+  /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
+  bonfire?: { x: number; y: number; r: number; moveIn: number; next: { x: number; y: number } | null; scored: Guild | null };
+  /** Last light: each guild's flame in ticks (0 = out). */
+  flames?: number[];
   players: {
     id: number;
     guild: Guild;
@@ -488,6 +507,14 @@ export class Game {
       });
     });
     if (opts.powerups) this.tokenSpots = this.fairSpots();
+    if (opts.bonfire) {
+      // Open ground away from the brazier that's fair to every guild's start.
+      this.bonfireSpots = this.fairSpots().filter((q) => cheb(q, this.board.center) >= 3 && this.board.passable(q, Mover.Walker));
+      this.bonfireAt = this.pickBonfire(null);
+      this.bonfireMoves = BONFIRE.move;
+      this.bonfireNext = this.pickBonfire(this.bonfireAt);
+    }
+    if (opts.lastLight) this.flames = new Array(this.teams).fill(LAST_LIGHT.full);
   }
 
   /** Teams in this round: as many as the shrine has spawn sets (2 or, on a four-way island, up to 4). */
@@ -497,6 +524,7 @@ export class Game {
 
   get finished() {
     if (this.opts.target && this.scores.some((s) => s >= this.opts.target!)) return true;
+    if (this.opts.lastLight && this.teams > 1 && this.flames.filter((f) => f > 0).length <= 1) return true;
     return this.tick >= (this.opts.roundTicks ?? ROUND_TICKS);
   }
 
@@ -522,6 +550,7 @@ export class Game {
     this.banks = [];
     for (const w of this.wisps) w.pullers = [];
     if (this.opts.powerups) this.powerTick();
+    if (this.opts.golden) this.goldTick();
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
     if (g?.mist) this.setMist();
@@ -539,6 +568,8 @@ export class Game {
       }
     }
     for (const w of this.wisps) this.stepWisp(w);
+    if (this.opts.bonfire) this.bonfireTick();
+    if (this.opts.lastLight) this.burnFlames();
     if (this.opts.powerups) {
       this.chainPass();
       this.burnInFlares();
@@ -567,14 +598,13 @@ export class Game {
     w.prev = w.pos;
     // Frozen: it doesn't move, and no staff can touch it (see canAffect).
     if (w.frozen > this.tick && !this.board.inBankZone(w.pos)) return;
-    if (this.board.inBankZone(w.pos)) {
+    if (this.board.inBankZone(w.pos) && !this.opts.bonfire) {
       w.target = null;
       w.rimTicks++;
       // Nobody can keep tugging a wisp that's already on the rim.
       if (w.rimTicks >= 1) this.letGo(w);
       if (w.rimTicks >= BANK_TICKS) {
-        this.scores[w.guild]! += this.opts.powerups && w.solar > this.tick ? 2 : 1;
-        this.banks.push({ tick: this.tick, wisp: w.id, guild: w.guild });
+        this.bankWisp(w);
         if (this.opts.powerups) this.chainScored(w);
         this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
         w.prev = w.pos;
@@ -836,6 +866,14 @@ export class Game {
   private stepPlayer(p: Lamplighter) {
     const cmd = this.queued.get(p.id);
     this.queued.delete(p.id);
+    // Last light: a guild whose flame is out stands snuffed for the rest of the round.
+    if (this.opts.lastLight && this.flames[p.guild] === 0) {
+      p.prev = p.pos;
+      p.moved = false;
+      p.action = { kind: "idle" };
+      p.beam = null;
+      return;
+    }
     p.prev = p.pos;
     p.moved = false;
     p.slid = false;
@@ -1021,13 +1059,27 @@ export class Game {
       delete q.use;
       this.useItem(p, use);
     }
-    // Tokens come on a timer, whatever happened to the last one: the rate's interval, give or
-    // take a quarter. A full field (or no free spot) just waits for the next tick.
-    const most = this.teams > 2 ? 4 : 3;
-    if (this.tokens.length < most && this.tick >= this.nextToken && this.spawnToken()) {
-      const gap = this.tokenGap();
-      this.nextToken = this.tick + Math.max(1, Math.round(gap * (0.75 + this.rng.next() * 0.5)));
+    // Tokens arrive at random, whatever happened to the last one: every tick has the same small
+    // chance, so gaps follow an exponential spread around the slider's average. Short gaps are the
+    // most common (doubles happen), with quiet spells between. A gap is never under 2 ticks (1.2 s)
+    // or over 3x the average. If the field is full when one is due, that one is skipped.
+    if (this.tick >= this.nextToken) {
+      if (this.tokens.length < this.tokenCap()) this.spawnToken();
+      this.nextToken = this.tick + this.drawTokenGap();
     }
+  }
+
+  /** One random gap: exponential with the slider's mean, kept between 2 ticks and 3x the mean. */
+  private drawTokenGap() {
+    const mean = this.tokenGap();
+    const raw = -mean * Math.log(1 - this.rng.next());
+    return Math.max(2, Math.min(3 * mean, Math.round(raw)));
+  }
+
+  /** How many tokens the field holds at once: more as the slider speeds up (2 at the slowest, up to 5; one more with 3+ guilds). */
+  tokenCap() {
+    const cap = Math.max(2, Math.min(5, Math.round(POWER.tokenLife / this.tokenGap()) + 1));
+    return cap + (this.teams > 2 ? 1 : 0);
   }
 
   private tokenGap() {
@@ -1063,6 +1115,86 @@ export class Game {
    * Where tokens may appear: spawn-field tiles about the same walk from every guild's start, so
    * no side is favoured. Falls back to the whole spawn field.
    */
+  /** A wisp reaches the brazier: its guild scores (and in Last light, its flame is fed). */
+  private bankWisp(w: Wisp) {
+    const value = w.golden ? GOLDEN.value : this.opts.powerups && w.solar > this.tick ? 2 : 1;
+    w.golden = false;
+    if (this.opts.lastLight) {
+      if (this.flames[w.guild] === 0) return;
+      this.flames[w.guild] = Math.min(LAST_LIGHT.full, this.flames[w.guild]! + LAST_LIGHT.bank * value);
+    }
+    this.scores[w.guild]! += value;
+    this.banks.push({ tick: this.tick, wisp: w.id, guild: w.guild });
+  }
+
+  // ---------------------------------------------------------------- match types
+
+  /** Bonfire: where the ring is, when it moves next and where to, and who scored on this tick. */
+  bonfireAt: Pt = pt(0, 0);
+  bonfireNext: Pt | null = null;
+  private bonfireMoves = 0;
+  private bonfireSpots: Pt[] = [];
+  bonfireScored: Guild | null = null;
+
+  /** Is this tile inside the bonfire ring? */
+  inBonfire(p: Pt) {
+    return Math.hypot(p.x - this.bonfireAt.x, p.y - this.bonfireAt.y) <= BONFIRE.radius;
+  }
+
+  private pickBonfire(not: Pt | null): Pt {
+    const far = this.bonfireSpots.filter((q) => !not || Math.hypot(q.x - not.x, q.y - not.y) >= 5);
+    const pool = far.length ? far : this.bonfireSpots;
+    return pool[this.rng.int(pool.length)] ?? this.board.center;
+  }
+
+  private bonfireTick() {
+    if (this.tick >= this.bonfireMoves) {
+      this.bonfireAt = this.bonfireNext ?? this.pickBonfire(this.bonfireAt);
+      this.bonfireNext = this.pickBonfire(this.bonfireAt);
+      this.bonfireMoves = this.tick + BONFIRE.move;
+    }
+    this.bonfireScored = null;
+    if (this.tick % BONFIRE.every !== 0) return;
+    // The guild with the most wisps in the ring scores them (a golden one counts 3); a tie scores nobody.
+    const held = new Array<number>(this.teams).fill(0);
+    for (const w of this.wisps) if (this.inBonfire(w.pos)) held[w.guild]! += w.golden ? BONFIRE.golden : 1;
+    const top = Math.max(...held);
+    if (top === 0 || held.filter((h) => h === top).length > 1) return;
+    const g = held.indexOf(top) as Guild;
+    this.scores[g]! += top;
+    this.bonfireScored = g;
+  }
+
+  /** Last light: each guild's flame, in ticks; 0 is out. */
+  flames: number[] = [];
+
+  private burnFlames() {
+    for (let g = 0; g < this.teams; g++) if (this.flames[g]! > 0) this.flames[g]!--;
+  }
+
+  /** Who won: the last guild alight in Last light, otherwise the highest score; null for a tie. */
+  winner(): Guild | null {
+    if (this.opts.lastLight) {
+      const lit = this.flames.flatMap((f, g) => (f > 0 ? [g] : []));
+      if (lit.length === 1) return lit[0] as Guild;
+      if (lit.length > 1) {
+        const top = Math.max(...lit.map((g) => this.flames[g]!));
+        const best = lit.filter((g) => this.flames[g] === top);
+        return best.length === 1 ? (best[0] as Guild) : null;
+      }
+      return null;
+    }
+    const top = Math.max(...this.scores);
+    const best = this.scores.flatMap((s, g) => (s === top ? [g] : []));
+    return best.length === 1 ? (best[0] as Guild) : null;
+  }
+
+  private goldTick() {
+    if (this.tick % GOLDEN.every !== 0 || this.wisps.some((w) => w.golden)) return;
+    const pool = this.wisps.filter((w) => !this.board.inBankZone(w.pos) && w.frozen <= this.tick && (!this.opts.lastLight || this.flames[w.guild] !== 0));
+    if (pool.length) pool[this.rng.int(pool.length)]!.golden = true;
+  }
+
   private fairSpots(): Pt[] {
     const field = this.shrine.spawnField.length ? this.shrine.spawnField : this.shrine.wispSpawns.flat();
     const dists: Int32Array[] = [];
@@ -1609,8 +1741,7 @@ export class Game {
         w.pos = b.pos;
         if (this.board.inBankZone(w.pos)) {
           // Home: it scores as the bug vanishes.
-          this.scores[w.guild]! += w.solar > this.tick ? 2 : 1;
-          this.banks.push({ tick: this.tick, wisp: w.id, guild: w.guild });
+          this.bankWisp(w);
           this.chainScored(w);
           this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
           w.prev = w.pos;
@@ -1705,6 +1836,7 @@ export class Game {
         py: w.prev.y,
         rim: w.rimTicks,
         holder: w.holder,
+        ...(w.golden ? { gold: true } : {}),
       })),
       players: this.players.map((p) => ({
         id: p.id,
@@ -1736,6 +1868,19 @@ export class Game {
           : {}),
       })),
       banks: this.banks,
+      ...(this.opts.bonfire
+        ? {
+            bonfire: {
+              x: this.bonfireAt.x,
+              y: this.bonfireAt.y,
+              r: BONFIRE.radius,
+              moveIn: Math.max(0, this.bonfireMoves - this.tick),
+              next: this.bonfireNext ? { x: this.bonfireNext.x, y: this.bonfireNext.y } : null,
+              scored: this.bonfireScored,
+            },
+          }
+        : {}),
+      ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       power: this.opts.powerups
         ? {

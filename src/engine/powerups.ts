@@ -156,16 +156,14 @@ export const POWER = {
 } as const;
 
 /**
- * How often tokens appear, picked in the lobby: a new one every `gap` ticks on average, give or
- * take a quarter, whether or not the last was picked up. A token lasts 18 s, so "Very often"
- * keeps one or two on the field, about as busy as the old rate. Never turns power-ups off.
+ * How often tokens appear, picked on the lobby slider: Never (power-ups off), then a new token
+ * every `seconds` on average, give or take a quarter, from once a minute up to every 5 s, whether
+ * or not the last was picked up. A token lasts 18 s, and the field holds at most 3 (4 with 3+ guilds).
  */
-export const TOKEN_RATES: readonly { name: string; gap: number }[] = [
-  { name: "Never", gap: 0 },
-  { name: "Rarely", gap: s(40) },
-  { name: "Sometimes", gap: s(28) },
-  { name: "Often", gap: s(20) },
-  { name: "Very often", gap: s(14) },
+export const TOKEN_SECONDS = [60, 50, 40, 30, 25, 20, 15, 12, 10, 8, 6, 5] as const;
+export const TOKEN_RATES: readonly { name: string; seconds: number; gap: number }[] = [
+  { name: "Never", seconds: 0, gap: 0 },
+  ...TOKEN_SECONDS.map((sec) => ({ name: `Every ${sec} s`, seconds: sec, gap: Math.round(sec / 0.6) })),
 ];
 
 export interface Token {
