@@ -8,6 +8,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { BugBurst, spawnBugBurst } from "./bugBurst.js";
+import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EMISSIVE } from "./playerfx.js";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Tile, type Board } from "../engine/board.js";
@@ -712,6 +713,145 @@ interface PlayerRig {
   beam: THREE.Mesh;
   facing: number;
   guild: Guild;
+  /** Procedural animation: stride phase and blends, smoothed each frame. */
+  anim: PoseState;
+  /** Power-up effects the lamplighter is wearing (Solar's aura and the rest). */
+  worn: WornFx;
+}
+
+/**
+ * The lamplighter models are single meshes with no skeleton, so they're animated in the vertex
+ * shader: the robe's hem strides left and right, the staff side swings about the hand, and the
+ * whole figure leans and bobs. Hurt flashes the robe and knocks the figure back.
+ */
+interface PoseState {
+  last: number;
+  phase: number;
+  stride: number;
+  run: number;
+  pull: number;
+  push: number;
+  hurt: number;
+  hurtAt: number;
+  hurtCol: THREE.Color;
+  /** In the body's own space: the top of the staff (where the lantern glows) and the hand it pivots on. */
+  staffTop: THREE.Vector3 | null;
+  hand: THREE.Vector3 | null;
+  u: {
+    uPhase: { value: number };
+    uStride: { value: number };
+    uArm: { value: number };
+    uHurt: { value: number };
+    uHurtCol: { value: THREE.Color };
+    uSolar: { value: number };
+    uMud: { value: number };
+    uTime: { value: number };
+  };
+}
+
+function newPose(): PoseState {
+  const hurtCol = new THREE.Color("#ff3030");
+  return {
+    last: -1, phase: 0, stride: 0, run: 0, pull: 0, push: 0, hurt: 0, hurtAt: -99, hurtCol, staffTop: null, hand: null,
+    u: {
+      uPhase: { value: 0 },
+      uStride: { value: 0 },
+      uArm: { value: 0 },
+      uHurt: { value: 0 },
+      uHurtCol: { value: hurtCol },
+      uSolar: { value: 0 },
+      uMud: { value: 0 },
+      uTime: { value: 0 },
+    },
+  };
+}
+
+/** Give each of a body's meshes its own material that bends with the pose (see PoseState). */
+function rigBody(body: THREE.Object3D, pose: PoseState) {
+  body.updateMatrixWorld(true);
+  const toBody = body.matrixWorld.clone().invert();
+  const box = new THREE.Box3();
+  const meshes: THREE.Mesh[] = [];
+  body.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    meshes.push(m);
+    const g = m.geometry.clone().applyMatrix4(toBody.clone().multiply(m.matrixWorld));
+    g.computeBoundingBox();
+    box.union(g.boundingBox!);
+    g.dispose();
+  });
+  if (box.isEmpty()) return;
+  const size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  // The staff: the highest point well out on the -x side.
+  let top: THREE.Vector3 | null = null;
+  const v = new THREE.Vector3();
+  for (const m of meshes) {
+    const pos = m.geometry.getAttribute("position");
+    const mm = toBody.clone().multiply(m.matrixWorld);
+    for (let i = 0; i < pos.count; i += 3) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mm);
+      if ((v.x - c.x) / (size.x / 2) < -0.6 && (!top || v.y > top.y)) top = v.clone();
+    }
+  }
+  pose.staffTop = top;
+  pose.hand = new THREE.Vector3(c.x - (size.x / 2) * 0.45, box.min.y + size.y * 0.55, c.z);
+  for (const m of meshes) {
+    const meshToBody = toBody.clone().multiply(m.matrixWorld);
+    const bodyToMesh = meshToBody.clone().invert();
+    const mats = (Array.isArray(m.material) ? m.material : [m.material]).map((mt) => {
+      const mat = mt.clone() as THREE.MeshStandardMaterial;
+      mat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, pose.u, {
+          uToBody: { value: meshToBody },
+          uToMesh: { value: bodyToMesh },
+          uBox: { value: new THREE.Vector4(c.x, box.min.y, c.z, size.y) },
+          uHalf: { value: new THREE.Vector2(size.x / 2, size.z / 2) },
+        });
+        sh.vertexShader = sh.vertexShader
+          .replace(
+            "#include <common>",
+            `#include <common>
+uniform float uPhase, uStride, uArm;
+uniform mat4 uToBody, uToMesh;
+uniform vec4 uBox;
+uniform vec2 uHalf;
+varying float vH;
+vec3 rotX(vec3 p, vec3 o, float a) { p -= o; float c = cos(a), s = sin(a); return o + vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }`,
+          )
+          .replace(
+            "#include <begin_vertex>",
+            `#include <begin_vertex>
+{
+  vec3 p = (uToBody * vec4(transformed, 1.0)).xyz;
+  float h = (p.y - uBox.y) / uBox.w;
+  float sx = (p.x - uBox.x) / uHalf.x;
+  vH = h;
+  // Hem: the two halves of the robe stride opposite ways, most at the ground.
+  float leg = 1.0 - smoothstep(0.0, 0.4, h);
+  float side = clamp(sx * 2.5, -1.0, 1.0);
+  p.z += leg * side * sin(uPhase) * uStride * uBox.w * 0.11;
+  p.y += leg * max(0.0, side * cos(uPhase)) * uStride * uBox.w * 0.025;
+  // Staff side (-x) swings about the hand.
+  float arm = smoothstep(-0.25, -0.6, sx);
+  p = mix(p, rotX(p, vec3(uBox.x - uHalf.x * 0.45, uBox.y + uBox.w * 0.55, uBox.z), uArm), arm);
+  transformed = (uToMesh * vec4(p, 1.0)).xyz;
+}`,
+          );
+        sh.fragmentShader = sh.fragmentShader
+          .replace("#include <common>", `#include <common>\nuniform float uHurt;\nuniform vec3 uHurtCol;\n${WORN_FRAG_COMMON}`)
+          .replace(
+            "#include <color_fragment>",
+            `#include <color_fragment>\n${WORN_FRAG_COLOR}\ndiffuseColor.rgb = mix(diffuseColor.rgb, uHurtCol, uHurt * 0.75);`,
+          )
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHurtCol * uHurt;\n${WORN_FRAG_EMISSIVE}`);
+      };
+      mat.customProgramCacheKey = () => "lamplighter-pose";
+      return mat;
+    });
+    m.material = Array.isArray(m.material) ? mats : mats[0]!;
+  }
 }
 
 interface WispRig {
@@ -1437,9 +1577,62 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx() };
+    root.add(rig.worn.group);
     this.dressPlayer(rig);
     return rig;
+  }
+
+  /**
+   * This frame's pose: stride and bob from walking or running, the staff raised to pull or thrust
+   * to push, and a flinch when an offspring's gaze or the nightshades hurt them.
+   */
+  private pose(
+    rig: PlayerRig,
+    p: { id: number; run: boolean; beam: number | null; mode: "pull" | "push"; hurt?: { by: "eye" | "shade"; at: number } } & WornState,
+    moving: boolean,
+    time: number,
+    tick: number,
+  ) {
+    const s = rig.anim;
+    const dt = s.last < 0 ? 0 : Math.min(0.1, Math.max(0, time - s.last));
+    s.last = time;
+    const running = moving && p.run;
+    // Steps a second: walking is a tile a tick (0.6 s), running two.
+    s.phase += dt * Math.PI * 2 * (running ? 2.4 : moving ? 1.5 : 0);
+    s.stride = approach(s.stride, moving ? (running ? 1.35 : 1) : 0, 10, dt);
+    s.run = approach(s.run, running ? 1 : 0, 8, dt);
+    const reaching = p.beam !== null;
+    s.pull = approach(s.pull, reaching && p.mode === "pull" ? 1 : 0, 9, dt);
+    s.push = approach(s.push, reaching && p.mode === "push" ? 1 : 0, 9, dt);
+    if (p.hurt && p.hurt.at !== s.hurtAt && tick - p.hurt.at < 3) {
+      s.hurtAt = p.hurt.at;
+      s.hurt = 1;
+      s.hurtCol.set(p.hurt.by === "eye" ? "#ff4a2a" : "#8a5cff");
+    }
+    s.hurt = Math.max(0, s.hurt - dt * 1.0);
+    const hit = s.hurt;
+    // A sharp knock back that eases out, with a shiver on top.
+    const knock = Math.sin(Math.min(1, (1 - hit) * 4) * Math.PI) * hit;
+    const tug = Math.sin(time * 9 + p.id) * 0.06;
+    s.u.uPhase.value = s.phase;
+    s.u.uStride.value = s.stride;
+    // Pull: staff raised toward the wisp, tugging. Push: staff thrust forward. Walking: a slight swing.
+    s.u.uArm.value = s.pull * (0.4 + tug) + s.push * (0.62 + tug * 0.5) - Math.sin(s.phase) * 0.12 * s.stride * (1 - s.pull - s.push) - hit * 0.4;
+    s.u.uHurt.value = Math.pow(hit, 1.5) * (0.6 + 0.4 * Math.sin(time * 40));
+    const px = (this.renderer.domElement.height / 2) * this.cam.three.projectionMatrix.elements[5]!;
+    rig.worn.update(p, time, dt, this.cam.three.quaternion, px);
+    s.u.uSolar.value = rig.worn.solar;
+    s.u.uMud.value = rig.worn.mud;
+    s.u.uTime.value = time;
+    const bobAmp = 0.04 + s.run * 0.04;
+    return {
+      bob: s.stride > 0.05 ? Math.abs(Math.sin(s.phase)) * bobAmp * Math.min(1, s.stride) : Math.sin(time * 1.6 + p.id) * 0.03,
+      lean: s.run * 0.22 + s.stride * 0.05 - s.pull * 0.12 + s.push * 0.1 - knock * 0.45,
+      shake: hit > 0 ? Math.sin(time * 55) * 0.06 * hit : Math.sin(s.phase) * 0.03 * s.stride,
+      squash: 1 - knock * 0.1,
+      arm: s.u.uArm.value,
+    };
   }
 
   private dressPlayer(rig: PlayerRig) {
@@ -1481,6 +1674,8 @@ export class World {
       for (const m of [robe, hood]) m.castShadow = true;
       body.add(robe, hood);
     }
+    body.rotation.order = "YXZ";
+    if (body.userData.real) rigBody(body, rig.anim);
     rig.body = body;
     rig.bodyKind = kind;
     rig.root.add(body);
@@ -1743,10 +1938,27 @@ export class World {
         face = Math.atan2(t.x - wx, t.z - wz);
       } else if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
       rig.facing = lerpAngle(rig.facing, face, 0.18);
-      rig.root.position.set(wx, moving ? Math.abs(Math.sin(time * 9)) * 0.06 : Math.sin(time * 1.6 + p.id) * 0.03, wz);
-      if (rig.body) rig.body.rotation.y = rig.facing;
-      // Lantern sits up and to the side of the figure, where the staff head is.
-      const side = new THREE.Vector3(-0.38, 1.74, 0.07).applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing);
+      const a = this.pose(rig, p, moving, time, st.snap.tick);
+      rig.root.position.set(wx, a.bob, wz);
+      if (rig.body) {
+        rig.body.rotation.y = rig.facing;
+        rig.body.rotation.x = a.lean;
+        rig.body.rotation.z = a.shake;
+        rig.body.scale.y = rig.body.scale.x * a.squash;
+      }
+      // Lantern sits up and to the side of the figure, where the staff head is; it swings with the staff.
+      let side: THREE.Vector3;
+      if (rig.body && rig.anim.staffTop && rig.anim.hand) {
+        const sc = rig.body.scale;
+        side = rig.anim.staffTop
+          .clone()
+          .sub(rig.anim.hand)
+          .applyAxisAngle(new THREE.Vector3(1, 0, 0), a.arm)
+          .add(rig.anim.hand)
+          .multiply(sc)
+          .applyAxisAngle(new THREE.Vector3(1, 0, 0), a.lean)
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing);
+      } else side = new THREE.Vector3(-0.38, 1.74, 0.07).applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing);
       rig.lantern.position.copy(side);
       rig.lantern.scale.setScalar(0.9 + Math.sin(time * 7 + p.id) * 0.06);
 
@@ -1879,6 +2091,10 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
 
 function fract(n: number) {
   return n - Math.floor(n);
+}
+
+function approach(v: number, to: number, rate: number, dt: number) {
+  return v + (to - v) * (1 - Math.exp(-rate * dt));
 }
 
 function lerpAngle(a: number, b: number, t: number) {

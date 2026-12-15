@@ -597,6 +597,8 @@ describe("power-ups", () => {
     for (let i = 0; i < 6; i++) g.step();
     expect(g.scores[0]).toBe(2);
     expect(a.warmth).toBe(50);
+    // The nightshades' strike shows in the snapshot, so the client can play the flinch.
+    expect(g.snapshot().players.find((q) => q.id === 1)!.hurt).toMatchObject({ by: "shade" });
     for (let i = 0; i < 4; i++) g.step();
     expect(g.scores[0]).toBe(1);
     // Into the light: warm again.

@@ -196,6 +196,9 @@ export interface Lamplighter {
   warmth: number;
   /** Evil Eye: an offspring leaves this lamplighter alone until this tick. */
   spareUntil: number;
+  /** The last tick an offspring's gaze or the nightshades hurt this lamplighter (for the flinch), and which. */
+  hurtAt: number;
+  hurtBy: "eye" | "shade" | null;
 }
 
 /** An offspring from an Evil Eye. */
@@ -252,6 +255,8 @@ export interface GameSnapshot {
     solar?: number;
     solarLeft?: number;
     warmth?: number;
+    /** Hurt within the last few ticks: by which, and on what tick (the client flinches once per tick). */
+    hurt?: { by: "eye" | "shade"; at: number };
   }[];
   banks: BankEvent[];
   /** Power-ups on the field, when they're on. */
@@ -472,6 +477,8 @@ export class Game {
         solarLeft: 0,
         warmth: 100,
         spareUntil: 0,
+        hurtAt: -99,
+        hurtBy: null,
       });
     });
     if (opts.powerups) this.tokenSpots = this.fairSpots();
@@ -1413,6 +1420,8 @@ export class Game {
       if (p.warmth === 0) {
         this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - 1);
         p.warmth = 50;
+        p.hurtAt = this.tick;
+        p.hurtBy = "shade";
       }
     }
   }
@@ -1441,6 +1450,8 @@ export class Game {
           if (!this.inCone(e, p.pos)) continue;
           this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - POWER.eyeCost);
           p.spareUntil = this.tick + POWER.eyeSpare;
+          p.hurtAt = this.tick;
+          p.hurtBy = "eye";
         }
         if (this.tick >= e.warnUntil + POWER.eyeHold || !tgt || tgt.spareUntil > this.tick) e.warn = null;
         continue;
@@ -1709,6 +1720,7 @@ export class Game {
               solar: Math.max(0, p.solarUntil - this.tick) || undefined,
               solarLeft: p.solarUntil > this.tick ? p.solarLeft : undefined,
               warmth: this.isDark() ? p.warmth : undefined,
+              hurt: p.hurtBy && this.tick - p.hurtAt < 4 ? { by: p.hurtBy, at: p.hurtAt } : undefined,
             }
           : {}),
       })),
