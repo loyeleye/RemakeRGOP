@@ -8,6 +8,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { BugBurst, spawnBugBurst } from "./bugBurst.js";
+import { POWER_COLORS, POWER_KINDS, type PowerKind } from "../engine/powerups.js";
 import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EMISSIVE } from "./playerfx.js";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -194,6 +195,40 @@ export function loadModels() {
       },
     );
   }
+}
+
+/** The power-up token models (one per kind), once loaded. */
+const tokenModels: Partial<Record<PowerKind, THREE.Object3D>> = {};
+
+/** Is this token's model in? Until then the overlay draws a diamond. */
+export function tokenModelReady(k: PowerKind) {
+  return !!tokenModels[k];
+}
+
+/** A .glb, or on hosts that won't serve one, its base64 copy with meshopt undone (models/…glb.txt). */
+function loadGlb(path: string, done: (g: GLTF) => void) {
+  loader.load(path, done, undefined, () => {
+    fetch(`${path}.txt`)
+      .then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then((b64) => {
+        const bin = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
+        plainLoader.parse(bin.buffer, "", done);
+      })
+      .catch(() => {
+        /* missing model: the overlay's stand-in stays */
+      });
+  });
+}
+
+export function loadTokenModels() {
+  for (const k of POWER_KINDS)
+    loadGlb(`models/powerups/${k}.glb`, (g) => {
+      g.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) m.castShadow = true;
+      });
+      tokenModels[k] = g.scene;
+    });
 }
 
 /**
@@ -884,6 +919,7 @@ export class World {
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
+  private tokens = new Map<number, { root: THREE.Group; spin: THREE.Object3D | null; kind: PowerKind; glow: THREE.Sprite }>();
   private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
   /** Bugs playing their burst clip, and the sparkle bursts they left. */
@@ -1824,6 +1860,37 @@ export class World {
       wispPos.set(w.id, rig.root.position.clone());
     }
     for (const [id, rig] of this.wisps) if (!seenW.has(id)) (this.scene.remove(rig.root), this.wisps.delete(id));
+
+    // Power-up tokens: the kind's model, floating, bobbing and turning over a glow in its colour.
+    const seenT = new Set<number>();
+    for (const tk of st.snap.power?.tokens ?? []) {
+      seenT.add(tk.id);
+      let r = this.tokens.get(tk.id);
+      if (!r) {
+        const root = new THREE.Group();
+        const glow = glowSprite(POWER_COLORS[tk.kind], 1.3, 0.75);
+        glow.position.y = 0.9;
+        root.add(glow);
+        this.scene.add(root);
+        r = { root, spin: null, kind: tk.kind, glow };
+        this.tokens.set(tk.id, r);
+      }
+      if (!r.spin && tokenModels[tk.kind]) {
+        r.spin = tokenModels[tk.kind]!.clone();
+        r.spin.scale.setScalar(1.15);
+        r.root.add(r.spin);
+      }
+      r.root.position.set(this.worldX(b, tk.x), 0, this.worldZ(b, tk.y));
+      const fading = tk.until - st.snap.tick <= 6 && Math.floor(time * 5) % 2 === 0;
+      r.root.visible = !fading;
+      if (r.spin) {
+        r.spin.position.y = 0.9 + Math.sin(time * 3.3 + tk.id) * 0.12;
+        r.spin.rotation.y = time * 1.6 + tk.id;
+      }
+      r.glow.position.y = 0.9 + Math.sin(time * 3.3 + tk.id) * 0.12;
+      r.glow.scale.setScalar(1.3 + Math.sin(time * 4 + tk.id) * 0.1);
+    }
+    for (const [id, r] of this.tokens) if (!seenT.has(id)) (this.scene.remove(r.root), this.tokens.delete(id));
 
     // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp hangs
     // under its lantern, full size and full light. A bug is at most half a lamplighter, wings included.

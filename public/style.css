@@ -299,3 +299,7 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 .gcol.mine { background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 16%, transparent), transparent), radial-gradient(closest-side, rgba(8, 6, 14, 0.62), rgba(8, 6, 14, 0.3) 70%, transparent); }
 .dock { background: none; }
 .lineup-lobby::after { content: ""; position: fixed; inset: auto 0 0; height: 60vh; pointer-events: none; z-index: -1; background: linear-gradient(180deg, transparent, rgba(8, 6, 14, 0.86) 50%); }
+/* Power-up icons, rendered from the token models. */
+.picon { width: 24px; height: 24px; object-fit: contain; display: block; margin: 0 auto 2px; filter: drop-shadow(0 0 6px var(--item, #fff8)); pointer-events: none; }
+#toast .picon { display: inline-block; width: 26px; height: 26px; vertical-align: middle; margin: -4px 8px -4px 0; filter: drop-shadow(0 0 4px #000); }
+.thumb.use:has(.picon) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; padding-top: 2px; padding-bottom: 2px; }

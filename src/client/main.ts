@@ -5,10 +5,10 @@ import { Game, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, spotOk } from "../engine/powerups.js";
+import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawPower, type Aim } from "./powerfx.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
+import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadTokenModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -428,7 +428,13 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   const item = p?.item;
   if (aim && item?.kind !== aim.kind) aim = null;
   const key = document.body.classList.contains("touch") ? "" : "E: ";
-  btn.textContent = item ? `${key}${item.active ? "End " : ""}${POWER_NAMES[item.kind]} ${secs(item.left)}` : "No item";
+  const label = item ? `${key}${item.active ? "End " : ""}${POWER_NAMES[item.kind]} ${secs(item.left)}` : "No item";
+  // The item's icon (rendered from its token model) above its name; only rebuilt when it changes.
+  const want = (item?.kind ?? "") + "|" + label;
+  if (btn.dataset.shown !== want) {
+    btn.dataset.shown = want;
+    btn.replaceChildren(...(item ? [powerIcon(item.kind)] : []), document.createTextNode(label));
+  }
   btn.classList.toggle("empty", !item);
   btn.classList.toggle("aiming", !!aim);
   btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
@@ -491,7 +497,7 @@ function aimPlayer(x: number, y: number, mine: { x: number; y: number }): number
 /** Tell everyone when a token appears. */
 function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
   const seen = new Set(was?.power?.tokens.map((t) => t.id) ?? []);
-  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id)) toast(`A ${POWER_NAMES[t.kind]} token appeared`);
+  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id)) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -504,9 +510,18 @@ function bankFlash(g: Guild) {
 }
 
 let toastTimer = 0;
-function toast(msg: string) {
+/** A power-up's icon, drawn from its token model. */
+function powerIcon(kind: PowerKind) {
+  const img = document.createElement("img");
+  img.className = "picon";
+  img.src = `icons/powerups/${kind}.png`;
+  img.alt = "";
+  return img;
+}
+
+function toast(msg: string, icon?: PowerKind) {
   const t = $("toast");
-  t.textContent = msg;
+  t.replaceChildren(...(icon ? [powerIcon(icon)] : []), document.createTextNode(msg));
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => (t.hidden = true), 3500);
@@ -1122,6 +1137,7 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
 }
 
 loadModels();
+loadTokenModels();
 render();
 
 const urlCode = new URLSearchParams(location.search).get("room") ?? /^#room-([a-z]{4})$/i.exec(location.hash)?.[1] ?? null;

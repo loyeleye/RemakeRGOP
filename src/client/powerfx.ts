@@ -5,7 +5,7 @@ import { Tile, type Board } from "../engine/board.js";
 import type { GameSnapshot } from "../engine/game.js";
 import { POWER, POWER_COLORS, type PowerKind } from "../engine/powerups.js";
 import type { Camera } from "./view3d.js";
-import { GUILD_COLORS, bugModelReady } from "./view3d.js";
+import { GUILD_COLORS, bugModelReady, tokenModelReady } from "./view3d.js";
 
 export interface Aim {
   kind: PowerKind;
@@ -153,6 +153,7 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
 
   // Tokens: a spinning, bobbing diamond in the power-up's colour.
   for (const tk of pw.tokens) {
+    if (tokenModelReady(tk.kind)) continue;
     const bob = Math.sin(now / 300 + tk.id) * 0.15;
     const c = cam.toScreen(tk.x + 0.5, tk.y + 0.5, 0.9 + bob);
     const base = cam.toScreen(tk.x + 0.5, tk.y + 0.5, 0);
