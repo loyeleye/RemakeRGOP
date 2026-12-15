@@ -734,7 +734,7 @@ export class World {
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
-  private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; face: number }>();
+  private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number }>();
   private bugClock = 0;
   private brazierLight = new THREE.PointLight("#ff9a4a", 60, 30, 1.6);
   private rim: THREE.LineSegments | null = null;
@@ -1613,8 +1613,8 @@ export class World {
     }
     for (const [id, rig] of this.wisps) if (!seenW.has(id)) (this.scene.remove(rig.root), this.wisps.delete(id));
 
-    // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp shines
-    // inside the lantern at a third of its size.
+    // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp hangs
+    // under its lantern, full size and full light. A bug is at most half a lamplighter, wings included.
     const seenB = new Set<number>();
     const bugDt = this.bugClock ? Math.min(0.1, Math.max(0, time - this.bugClock)) : 0;
     this.bugClock = time;
@@ -1626,13 +1626,13 @@ export class World {
         const light = new THREE.PointLight("#ffb347", 3, 3.5, 2);
         root.add(light);
         this.scene.add(root);
-        rig = { root, body: null, mixer: null, light, core: new THREE.Vector3(0, 0.35, 0), face: 0 };
+        rig = { root, body: null, mixer: null, light, core: new THREE.Vector3(0, 0.35, 0), hang: new THREE.Vector3(0, -0.2, 0), face: 0 };
         this.bugs.set(bg.id, rig);
       }
       const model = models["lantern-bug"];
       if (!rig.body && model) {
         const body = model.clone();
-        body.scale.multiplyScalar(0.9);
+        body.scale.multiplyScalar(0.6);
         rig.root.add(body);
         rig.body = body;
         if (bugClip) {
@@ -1647,11 +1647,14 @@ export class World {
           rig.root.updateMatrixWorld(true);
           rig.core = rig.root.worldToLocal(node.getWorldPosition(new THREE.Vector3()));
         }
+        const hang = body.getObjectByName("wisp_hang");
+        if (hang) rig.hang = rig.root.worldToLocal(hang.getWorldPosition(new THREE.Vector3()));
       }
       rig.mixer?.update(bugDt);
       const x = lerp(bg.px, bg.x), y = lerp(bg.py, bg.y);
       const bob = Math.sin(time * 6 + bg.id * 2.1) * 0.08;
-      rig.root.position.set(this.worldX(b, x), 0.9 + bob, this.worldZ(b, y));
+      // Half a lamplighter at most; it flies with its hang point at a wisp's usual height.
+      rig.root.position.set(this.worldX(b, x), 0.75 - rig.hang.y + 0.15 + bob, this.worldZ(b, y));
       const dx = bg.x - bg.px, dz = bg.y - bg.py;
       if (dx || dz) rig.face = Math.atan2(dx, dz);
       rig.root.rotation.set(dx || dz ? 0.2 : 0, rig.face, Math.sin(time * 40 + bg.id) * 0.03);
@@ -1661,10 +1664,8 @@ export class World {
         const wr = this.wisps.get(bg.wisp);
         if (wr) {
           rig.root.updateMatrixWorld(true);
-          wr.root.position.copy(rig.root.localToWorld(rig.core.clone()));
-          wr.core.scale.setScalar(0.33);
-          wr.halo.material.opacity = 0.5;
-          wr.light.intensity = 3;
+          // The wisp hangs, full size and full light, under its lantern.
+          wr.root.position.copy(rig.root.localToWorld(rig.hang.clone())).y -= 0.25;
           wispPos.set(bg.wisp, wr.root.position.clone());
         }
       }
