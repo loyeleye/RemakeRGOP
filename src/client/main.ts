@@ -154,20 +154,24 @@ function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement
     box.textContent = `${BOT_LEVEL_LABELS[level]}${p.coop && !alone ? " · co-op" : ""}`;
     return box;
   }
-  const sel = document.createElement("select");
-  sel.setAttribute("aria-label", `${p.name} level`);
-  for (const l of Object.keys(BOT_LEVEL_LABELS) as BotLevelName[]) sel.add(new Option(BOT_LEVEL_LABELS[l], l, false, l === level));
-  sel.onchange = () => link?.send({ t: "botset", id: p.id, level: sel.value as BotLevelName });
-  const lab = document.createElement("label");
-  lab.className = "bot-coop" + (alone ? " off" : "");
-  lab.title = alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
-  const cb = document.createElement("input");
-  cb.type = "checkbox";
-  cb.checked = !!p.coop;
-  cb.disabled = alone;
-  cb.onchange = () => link?.send({ t: "botset", id: p.id, coop: cb.checked });
-  lab.append(cb, " co-op");
-  box.append(sel, lab);
+  // Tap the level to cycle it; tap co-op to switch it. Plain lit text, no form fields.
+  const levels = Object.keys(BOT_LEVEL_LABELS) as BotLevelName[];
+  const lv = document.createElement("button");
+  lv.type = "button";
+  lv.className = "cyc";
+  lv.textContent = BOT_LEVEL_LABELS[level];
+  lv.title = "Tap to change level";
+  lv.setAttribute("aria-label", `${p.name} level: ${BOT_LEVEL_LABELS[level]}. Tap to change.`);
+  lv.onclick = () => link?.send({ t: "botset", id: p.id, level: levels[(levels.indexOf(level) + 1) % levels.length]! });
+  const co = document.createElement("button");
+  co.type = "button";
+  co.className = "tog";
+  co.textContent = "co-op";
+  co.title = alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
+  co.setAttribute("aria-pressed", String(!!p.coop && !alone));
+  co.disabled = alone;
+  co.onclick = () => link?.send({ t: "botset", id: p.id, coop: !p.coop });
+  box.append(lv, co);
   return box;
 }
 
@@ -277,7 +281,41 @@ function renderLobby() {
   $("start").hidden = !host;
   document.querySelectorAll<HTMLElement>(".host-only").forEach((el) => (el.hidden = !host));
   $("wait-host").hidden = host;
+  syncChoices();
 }
+
+/**
+ * Lobby settings drawn as a row of lit words instead of form fields. Each `.choice` mirrors a hidden
+ * select or checkbox (named by data-for), so the rest of the code keeps reading and listening to those.
+ */
+function syncChoices() {
+  document.querySelectorAll<HTMLElement>(".choice[data-for]").forEach((box) => {
+    const el = $<HTMLSelectElement | HTMLInputElement>(box.dataset.for!);
+    const opts: [string, string][] =
+      el instanceof HTMLSelectElement ? [...el.options].map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
+    const cur = el instanceof HTMLSelectElement ? el.value : el.checked ? "on" : "off";
+    box.classList.toggle("locked", el.disabled);
+    box.setAttribute("role", "group");
+    box.replaceChildren(
+      ...opts.map(([v, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        b.setAttribute("aria-pressed", String(v === cur));
+        b.disabled = el.disabled;
+        b.onclick = () => {
+          if (v === cur) return;
+          if (el instanceof HTMLSelectElement) el.value = v;
+          else el.checked = v === "on";
+          el.dispatchEvent(new Event("change"));
+          syncChoices();
+        };
+        return b;
+      }),
+    );
+  });
+}
+syncChoices();
 
 /**
  * The shrine vote: a card per shrine. Tap one to vote for it; everyone's flames gather on the
@@ -925,11 +963,12 @@ resize();
  * until the story has lines for it.
  */
 const BEATS: { line: string; shrine: string }[] = [
-  { line: "Long ago the sun broke over the cloud sea, and its sparks scattered as wisps.", shrine: "sunwell-terrace" },
-  { line: "The islands went dark. Four guilds took up lodestone staffs to call the sparks home.", shrine: "moss-hollow" },
-  { line: "Every shrine holds a brazier. Feed it, and the island remembers the light.", shrine: "old-bastion" },
-  { line: "But something beyond the Sunwell's arms is drinking the light.", shrine: "night-glade" },
-  { line: "Gather your guild. The next shrine is waiting.", shrine: "glacier" },
+  { line: "Tap a wisp and your staff reels it home. Every spark you bank lights the brazier.", shrine: "sunwell-terrace" },
+  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry" },
+  { line: "Hold a wisp on the glowing rim for two heartbeats, and it's yours for good.", shrine: "moss-hollow" },
+  { line: "Run to cut them off. A wisp in flight belongs to whoever flung it.", shrine: "cascade-falls" },
+  { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade" },
+  { line: "Two minutes on the clock. Most light wins. Gather your guild.", shrine: "glacier" },
 ];
 const BEAT_MS = 7000;
 let beat = -1;

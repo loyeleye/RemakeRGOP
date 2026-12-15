@@ -18,11 +18,12 @@
       <div class="pips" id="pips" aria-hidden="true"></div>
     </div>
     <div class="menu">
-      <label class="field">Your name <input id="name" maxlength="16" autocomplete="nickname" placeholder="Lamplighter" /></label>
+      <input id="name" class="namefield" maxlength="16" autocomplete="nickname" placeholder="Name your lamplighter" aria-label="Your name" />
       <button id="create" class="big">Create a room</button>
-      <form id="join-form" class="row">
-        <input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code" />
-        <button type="submit">Join</button>
+      <form id="join-form" class="joinrow">
+        <span class="lead">or join room</span>
+        <input id="code" class="codefield" maxlength="4" placeholder="····" autocapitalize="characters" autocomplete="off" aria-label="Room code" />
+        <button type="submit" class="ghost">Join</button>
       </form>
       <button id="practice" class="ghost">Practice alone</button>
       <details class="how">
@@ -75,12 +76,12 @@
         <p id="shrine-blurb" class="blurb"></p>
       </div>
       <div class="opts">
-        <div class="field">Lantern flame <div id="flames" class="flames"></div></div>
-        <div class="row wrap">
-          <label class="field">Guilds <select id="teams"><option value="2">2 guilds</option><option value="3">3 guilds</option><option value="4">4 guilds</option></select></label>
-          <label class="field host-only">New bots <select id="bot-level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
-        </div>
-        <label class="field check"><input type="checkbox" id="powerups"> Power-ups (demo)</label>
+        <div class="opt"><span class="opt-k">Lantern flame</span><div id="flames" class="flames"></div></div>
+        <div class="opt"><span class="opt-k">Guilds</span><div class="choice" data-for="teams"></div>
+          <select id="teams" hidden><option value="2">Two</option><option value="3">Three</option><option value="4">Four</option></select></div>
+        <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
+          <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+        <div class="opt"><span class="opt-k">Power-ups</span><div class="choice" data-for="powerups"></div><input type="checkbox" id="powerups" hidden /></div>
         <button id="start" class="big">Light the shrine</button>
         <p id="wait-host" class="blurb">Waiting for the host (★) to start…</p>
       </div>
