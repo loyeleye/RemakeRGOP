@@ -51,6 +51,24 @@ describe("room", () => {
     expect(b.last("room")!.room.phase).toBe("lobby");
   });
 
+  it("power-up tokens: the host picks how often they appear, from Never (off) to Very often", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    expect(a.last("room")!.room).toMatchObject({ tokenRate: 0, powerups: false });
+    b.send({ t: "tokenRate", rate: 4 }); // not host: ignored
+    a.send({ t: "tokenRate", rate: 9 }); // out of range: ignored
+    expect(a.last("room")!.room.tokenRate).toBe(0);
+    a.send({ t: "tokenRate", rate: 1 });
+    expect(b.last("room")!.room).toMatchObject({ tokenRate: 1, powerups: true });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 1; i++) clock.fire();
+    expect(a.last("tick")!.snap.power).toBeDefined();
+  });
+
   it("lets a player reconnect with their token mid-round", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);

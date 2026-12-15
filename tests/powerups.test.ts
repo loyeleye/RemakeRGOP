@@ -608,6 +608,23 @@ describe("power-ups", () => {
     for (let i = 0; i < POWER.dark; i++) g.step();
     expect(g.isDark()).toBe(false);
   });
+
+  it("tokens: a slower rate waits longer after one fades before the next appears", () => {
+    // Ticks from the first token fading to the next one appearing, with nobody picking it up.
+    const wait = (gap?: number) => {
+      const g = new Game(openShrine(), duo, 7, 1, { powerups: true, tokenGap: gap });
+      let faded = -1;
+      for (let i = 0; i < 400; i++) {
+        const had = g.tokens.length;
+        g.step();
+        if (had && !g.tokens.length && faded < 0) faded = g.tick;
+        if (faded >= 0 && g.tokens.length) return g.tick - faded;
+      }
+      return -1;
+    };
+    expect(wait()).toBe(POWER.tokenGap);
+    expect(wait(50)).toBe(50);
+  });
 });
 
 const samePos = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x === b.x && a.y === b.y;

@@ -81,7 +81,9 @@
           <select id="teams" hidden><option value="2">Two</option><option value="3">Three</option><option value="4">Four</option></select></div>
         <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
           <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
-        <div class="opt"><span class="opt-k">Power-ups</span><div class="choice" data-for="powerups"></div><input type="checkbox" id="powerups" hidden /></div>
+        <div class="opt"><label class="opt-k" for="token-rate">Power-ups</label>
+          <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="4" step="1" value="0" aria-describedby="token-rate-label" />
+          <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
         <button id="start" class="big">Light the shrine</button>
         <p id="wait-host" class="blurb">Waiting for the host (★) to start…</p>
       </div>
@@ -106,7 +108,7 @@
       <button id="run" class="thumb desk-only">Run</button>
       <div class="pad">
         <button id="run2" class="thumb touch-only">Run</button>
-        <button id="use" class="thumb use" hidden>No item</button>
+        <button id="use" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">E</kbd><span class="secs" aria-hidden="true"></span></button>
         <button id="mode" class="thumb">Pull</button>
         <button id="next" class="thumb touch-only" aria-label="Next wisp">Next</button>
         <button id="staff" class="thumb staff touch-only">Staff</button>

@@ -100,6 +100,8 @@ export interface Command {
 export interface GameOptions {
   /** Power-ups on the field (the multiplayer demo). Off unless the room turns them on. */
   powerups?: boolean;
+  /** Ticks after a token is taken or fades before the next appears (default POWER.tokenGap). */
+  tokenGap?: number;
 }
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
@@ -1006,7 +1008,7 @@ export class Game {
     });
     this.tokens = this.tokens.filter((t) => {
       if (t.until > this.tick) return true;
-      this.nextToken = Math.max(this.nextToken, this.tick + POWER.tokenGap);
+      this.nextToken = Math.max(this.nextToken, this.tick + this.tokenGap());
       return false;
     });
     for (const p of this.players) {
@@ -1019,8 +1021,12 @@ export class Game {
     const most = this.teams > 2 ? 2 : 1;
     if (this.tokens.length < most && this.tick >= this.nextToken) {
       this.spawnToken();
-      this.nextToken = this.tick + POWER.tokenGap;
+      this.nextToken = this.tick + this.tokenGap();
     }
+  }
+
+  private tokenGap() {
+    return this.opts.tokenGap ?? POWER.tokenGap;
   }
 
   private spawnToken() {
@@ -1041,7 +1047,7 @@ export class Game {
     if (i < 0) return;
     const [t] = this.tokens.splice(i, 1);
     p.item = { kind: t!.kind, until: this.tick + POWER.hold };
-    this.nextToken = Math.max(this.nextToken, this.tick + POWER.tokenGap);
+    this.nextToken = Math.max(this.nextToken, this.tick + this.tokenGap());
   }
 
   private pickUpTokens() {

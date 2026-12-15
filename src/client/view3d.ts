@@ -11,6 +11,7 @@ import { BugBurst, spawnBugBurst } from "./bugBurst.js";
 import { POWER_COLORS, POWER_KINDS, type PowerKind } from "../engine/powerups.js";
 import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EMISSIVE } from "./playerfx.js";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Tile, type Board } from "../engine/board.js";
 import { PULL_REACH, PUSH_REACH, gateOpen, mistBanks, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
@@ -146,6 +147,8 @@ export class Camera {
 type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder" | "lantern-bug";
 const models: Partial<Record<ModelName, THREE.Object3D>> = {};
 const modelWaiters: (() => void)[] = [];
+/** The lamplighters' animation clips (idle, walk, run, pull, push, hurt, celebrate), when the rigged models are in. */
+const modelClips: Partial<Record<ModelName, THREE.AnimationClip[]>> = {};
 /** The lantern bug's wing-beat and sparkle loop. */
 let bugClip: THREE.AnimationClip | null = null;
 /** Its "burst" clip, played once as it breaks or scores. */
@@ -173,6 +176,7 @@ export function loadModels() {
       `models/${n}.glb`,
       (g: GLTF) => {
         if (n === "lantern-bug") setBugClips(g.animations);
+        if (n === "dawn" || n === "dusk") modelClips[n] = g.animations;
         models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
         modelWaiters.forEach((f) => f());
       },
@@ -185,6 +189,7 @@ export function loadModels() {
             const bin = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
             plainLoader.parse(bin.buffer, "", (g: GLTF) => {
               if (n === "lantern-bug") setBugClips(g.animations);
+              if (n === "dawn" || n === "dusk") modelClips[n] = g.animations;
               models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
               modelWaiters.forEach((f) => f());
             });
@@ -772,6 +777,15 @@ interface PoseState {
   /** In the body's own space: the top of the staff (where the lantern glows) and the hand it pivots on. */
   staffTop: THREE.Vector3 | null;
   hand: THREE.Vector3 | null;
+  /** Rigged models: their mixer and clips, the clip playing, the staff bone and its length to the lantern. */
+  mixer: THREE.AnimationMixer | null;
+  actions: Map<string, THREE.AnimationAction>;
+  clip: string;
+  oneShotUntil: number;
+  cheerUntil: number;
+  staffBone: THREE.Object3D | null;
+  /** Where the lantern sits in the staff bone's own space. */
+  lanternOnBone: THREE.Vector3;
   u: {
     uPhase: { value: number };
     uStride: { value: number };
@@ -788,6 +802,7 @@ function newPose(): PoseState {
   const hurtCol = new THREE.Color("#ff3030");
   return {
     last: -1, phase: 0, stride: 0, run: 0, pull: 0, push: 0, hurt: 0, hurtAt: -99, hurtCol, staffTop: null, hand: null,
+    mixer: null, actions: new Map(), clip: "", oneShotUntil: 0, cheerUntil: 0, staffBone: null, lanternOnBone: new THREE.Vector3(),
     u: {
       uPhase: { value: 0 },
       uStride: { value: 0 },
@@ -811,10 +826,11 @@ function rigBody(body: THREE.Object3D, pose: PoseState) {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     meshes.push(m);
-    const g = m.geometry.clone().applyMatrix4(toBody.clone().multiply(m.matrixWorld));
-    g.computeBoundingBox();
-    box.union(g.boundingBox!);
-    g.dispose();
+    // getVertexPosition applies the skin too, so a rigged model is measured as it's drawn at rest.
+    const mm = toBody.clone().multiply(m.matrixWorld);
+    const v = new THREE.Vector3();
+    const n = m.geometry.getAttribute("position").count;
+    for (let i = 0; i < n; i += 2) box.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(mm));
   });
   if (box.isEmpty()) return;
   const size = box.getSize(new THREE.Vector3());
@@ -823,10 +839,10 @@ function rigBody(body: THREE.Object3D, pose: PoseState) {
   let top: THREE.Vector3 | null = null;
   const v = new THREE.Vector3();
   for (const m of meshes) {
-    const pos = m.geometry.getAttribute("position");
+    const count = m.geometry.getAttribute("position").count;
     const mm = toBody.clone().multiply(m.matrixWorld);
-    for (let i = 0; i < pos.count; i += 3) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(mm);
+    for (let i = 0; i < count; i += 3) {
+      m.getVertexPosition(i, v).applyMatrix4(mm);
       if ((v.x - c.x) / (size.x / 2) < -0.6 && (!top || v.y > top.y)) top = v.clone();
     }
   }
@@ -1651,6 +1667,29 @@ export class World {
     // A sharp knock back that eases out, with a shiver on top.
     const knock = Math.sin(Math.min(1, (1 - hit) * 4) * Math.PI) * hit;
     const tug = Math.sin(time * 9 + p.id) * 0.06;
+    if (s.mixer) {
+      // Rigged: clips do the moving. One-shots (push, hurt) play out; loops follow what the player is doing.
+      const pushing = reaching && p.mode === "push";
+      if (hit > 0.97 && s.clip !== "hurt") {
+        this.playClip(s, "hurt");
+        s.oneShotUntil = time + 0.6;
+      } else if (pushing && s.clip !== "push" && time >= s.oneShotUntil) {
+        this.playClip(s, "push");
+        s.oneShotUntil = time + 0.8;
+      } else if (time >= s.oneShotUntil) {
+        const want = reaching && p.mode === "pull" ? "pull" : pushing ? s.clip : running ? "run" : moving ? "walk" : time < s.cheerUntil ? "celebrate" : "idle";
+        this.playClip(s, want);
+      }
+      s.mixer.update(dt);
+      s.u.uStride.value = 0;
+      s.u.uArm.value = 0;
+      s.u.uHurt.value = Math.pow(hit, 1.5) * (0.6 + 0.4 * Math.sin(time * 40));
+      rig.worn.update(p, time, dt, this.cam.three.quaternion, (this.renderer.domElement.height / 2) * this.cam.three.projectionMatrix.elements[5]!);
+      s.u.uSolar.value = rig.worn.solar;
+      s.u.uMud.value = rig.worn.mud;
+      s.u.uTime.value = time;
+      return { bob: 0, lean: 0, shake: 0, squash: 1, arm: 0 };
+    }
     s.u.uPhase.value = s.phase;
     s.u.uStride.value = s.stride;
     // Pull: staff raised toward the wisp, tugging. Push: staff thrust forward. Walking: a slight swing.
@@ -1671,6 +1710,45 @@ export class World {
     };
   }
 
+  /** A rigged lamplighter: a mixer with every clip ready, and the staff bone for the lantern glow. */
+  private rigClips(body: THREE.Object3D, s: PoseState, clips: THREE.AnimationClip[]) {
+    s.mixer?.stopAllAction();
+    s.mixer = null;
+    s.actions.clear();
+    s.clip = "";
+    s.staffBone = null;
+    if (!clips.length) return;
+    body.traverse((o) => {
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
+    });
+    s.mixer = new THREE.AnimationMixer(body);
+    for (const c of clips) {
+      const a = s.mixer.clipAction(c);
+      if (c.name === "push" || c.name === "hurt") {
+        a.setLoop(THREE.LoopOnce, 1);
+        a.clampWhenFinished = true;
+      }
+      s.actions.set(c.name, a);
+    }
+    // The lantern rides on the staff bone: note where it sits in the bone's space, at rest.
+    const bone = body.getObjectByName("staff");
+    if (bone && s.staffTop) {
+      body.updateMatrixWorld(true);
+      s.staffBone = bone;
+      s.lanternOnBone = bone.worldToLocal(s.staffTop.clone().applyMatrix4(body.matrixWorld));
+    }
+    this.playClip(s, "idle");
+  }
+
+  private playClip(s: PoseState, name: string) {
+    if (s.clip === name || !s.actions.has(name)) return;
+    const next = s.actions.get(name)!;
+    const prev = s.actions.get(s.clip);
+    next.reset().setEffectiveWeight(1).play();
+    if (prev) prev.crossFadeTo(next, 0.15, false);
+    s.clip = name;
+  }
+
   private dressPlayer(rig: PlayerRig) {
     // Tide wears Dusk's robe and Grove wears Dawn's, recoloured below.
     const kind: ModelName = rig.guild === 0 || rig.guild === 3 ? "dawn" : "dusk";
@@ -1679,7 +1757,8 @@ export class World {
     const model = models[kind];
     let body: THREE.Object3D;
     if (model) {
-      body = model.clone();
+      // SkeletonUtils gives a rigged model its own bones; a plain clone would share them.
+      body = skeletonClone(model);
       body.scale.multiplyScalar(1.8);
       body.userData.real = true;
       if (rig.guild >= 2) {
@@ -1711,7 +1790,10 @@ export class World {
       body.add(robe, hood);
     }
     body.rotation.order = "YXZ";
-    if (body.userData.real) rigBody(body, rig.anim);
+    if (body.userData.real) {
+      rigBody(body, rig.anim);
+      this.rigClips(body, rig.anim, modelClips[kind] ?? []);
+    }
     rig.body = body;
     rig.bodyKind = kind;
     rig.root.add(body);
@@ -2005,6 +2087,8 @@ export class World {
         face = Math.atan2(t.x - wx, t.z - wz);
       } else if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
       rig.facing = lerpAngle(rig.facing, face, 0.18);
+      // Their guild just banked a wisp: a little celebration once they're standing still.
+      if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       const a = this.pose(rig, p, moving, time, st.snap.tick);
       rig.root.position.set(wx, a.bob, wz);
       if (rig.body) {
@@ -2015,7 +2099,10 @@ export class World {
       }
       // Lantern sits up and to the side of the figure, where the staff head is; it swings with the staff.
       let side: THREE.Vector3;
-      if (rig.body && rig.anim.staffTop && rig.anim.hand) {
+      if (rig.body && rig.anim.staffBone) {
+        rig.root.updateMatrixWorld(true);
+        side = rig.anim.staffBone.localToWorld(rig.anim.lanternOnBone.clone()).sub(rig.root.position);
+      } else if (rig.body && rig.anim.staffTop && rig.anim.hand) {
         const sc = rig.body.scale;
         side = rig.anim.staffTop
           .clone()

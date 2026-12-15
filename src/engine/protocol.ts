@@ -39,8 +39,10 @@ export interface RoomView {
   shrine: string;
   /** Teams this round: 2, 3 or 4. With 3 or 4 the round is played on the four-way island. */
   teams: number;
-  /** Power-ups on the field (the multiplayer demo). */
+  /** Power-ups on the field (the multiplayer demo): on whenever tokenRate isn't Never. */
   powerups: boolean;
+  /** How often tokens appear: an index into TOKEN_RATES, 0 (Never) to 4 (Very often). */
+  tokenRate: number;
   players: LobbyPlayer[];
   countdown: number;
   lastScores: number[] | null;
@@ -55,6 +57,7 @@ export type ClientMsg =
   | { t: "vote"; shrine: string }
   | { t: "teams"; teams: number }
   | { t: "powerups"; on: boolean }
+  | { t: "tokenRate"; rate: number }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }

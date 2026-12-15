@@ -5,7 +5,7 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINES, shrineById, shrineFor } from "../engine/maps.js";
-import type { UseItem } from "../engine/powerups.js";
+import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
 import { FLAMES, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
@@ -46,7 +46,11 @@ export class Room {
   private stop: (() => void) | null = null;
   private teams = 2;
   /** Power-ups on the field (the multiplayer demo), off by default. */
-  private powerups = false;
+  /** How often power-up tokens appear (index into TOKEN_RATES); 0, Never, means power-ups are off. */
+  private tokenRate = 0;
+  private get powerups() {
+    return this.tokenRate > 0;
+  }
   private lastScores: number[] | null = null;
 
   constructor(
@@ -169,7 +173,12 @@ export class Room {
       }
       case "powerups":
         if (seat.id !== this.host || this.phase !== "lobby") return;
-        this.powerups = !!msg.on;
+        this.tokenRate = msg.on ? TOKEN_RATES.length - 1 : 0;
+        return this.broadcastRoom();
+      case "tokenRate":
+        if (seat.id !== this.host || this.phase !== "lobby") return;
+        if (!Number.isInteger(msg.rate) || msg.rate < 0 || msg.rate >= TOKEN_RATES.length) return;
+        this.tokenRate = msg.rate;
         return this.broadcastRoom();
       case "bot": {
         if (seat.id !== this.host || this.phase !== "lobby") return;
@@ -263,7 +272,7 @@ export class Room {
       connected.map((s) => ({ id: s.id, guild: s.guild, name: s.name })),
       this.seed(),
       undefined,
-      { powerups: this.powerups },
+      { powerups: this.powerups, tokenGap: TOKEN_RATES[this.tokenRate]!.gap },
     );
     this.phase = "countdown";
     this.countdown = COUNTDOWN_TICKS;
@@ -320,6 +329,7 @@ export class Room {
       shrine: this.leading(),
       teams: this.teams,
       powerups: this.powerups,
+      tokenRate: this.tokenRate,
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,

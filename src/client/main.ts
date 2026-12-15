@@ -5,7 +5,7 @@ import { Game, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, spotOk, type PowerKind } from "../engine/powerups.js";
+import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawPower, type Aim } from "./powerfx.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadTokenModels, type DrawState } from "./view3d.js";
@@ -271,9 +271,10 @@ function renderLobby() {
   const teams = $<HTMLSelectElement>("teams");
   teams.disabled = !host;
   teams.value = String(room.teams);
-  const pu = $<HTMLInputElement>("powerups");
-  pu.disabled = !host;
-  pu.checked = !!room.powerups;
+  const rate = $<HTMLInputElement>("token-rate");
+  rate.disabled = !host;
+  if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? (room.powerups ? 4 : 0));
+  showRate();
   renderRail(mine?.vote ?? null);
   const picked = shrineById(room.shrine);
   $("shrine-name").textContent = picked.name;
@@ -428,13 +429,22 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   const item = p?.item;
   if (aim && item?.kind !== aim.kind) aim = null;
   const key = document.body.classList.contains("touch") ? "" : "E: ";
-  const label = item ? `${key}${item.active ? "End " : ""}${POWER_NAMES[item.kind]} ${secs(item.left)}` : "No item";
-  // The item's icon (rendered from its token model) above its name; only rebuilt when it changes.
-  const want = (item?.kind ?? "") + "|" + label;
-  if (btn.dataset.shown !== want) {
-    btn.dataset.shown = want;
-    btn.replaceChildren(...(item ? [powerIcon(item.kind)] : []), document.createTextNode(label));
+  // Icon, hotkey and time left; the name is in the tooltip and the accessible label. A ring
+  // around the button empties as the item's time runs out.
+  const s = item ? Math.ceil((item.left * tickMs) / 1000) : 0;
+  const name = item ? POWER_NAMES[item.kind] : "";
+  btn.setAttribute("aria-label", item ? `${item.active ? "End " : "Use "}${name}, ${s} seconds left${key ? ". Key E" : ""}` : "No item");
+  btn.title = item ? `${item.active ? "End " : ""}${name}` : "No item: walk onto a token to pick one up";
+  btn.classList.toggle("active", !!item?.active);
+  btn.classList.toggle("low", !!item && s <= 5);
+  btn.style.setProperty("--left", String(item ? Math.max(0, Math.min(1, item.left / POWER.hold)) : 0));
+  const slot = btn.querySelector<HTMLElement>(".slot")!;
+  if (slot.dataset.kind !== (item?.kind ?? "")) {
+    slot.dataset.kind = item?.kind ?? "";
+    slot.replaceChildren(...(item ? [powerIcon(item.kind)] : []));
   }
+  btn.querySelector(".secs")!.textContent = item ? `${s}` : "";
+  btn.querySelector<HTMLElement>(".key")!.hidden = !key || !item;
   btn.classList.toggle("empty", !item);
   btn.classList.toggle("aiming", !!aim);
   btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
@@ -914,7 +924,16 @@ $("join-form").onsubmit = (e) => {
 };
 $("practice").onclick = () => connectPractice(playerName());
 $("start").onclick = () => link?.send({ t: "start" });
-$<HTMLInputElement>("powerups").onchange = (e) => link?.send({ t: "powerups", on: (e.target as HTMLInputElement).checked });
+/** The power-up slider's word for its value, and how full its track is lit. */
+function showRate() {
+  const el = $<HTMLInputElement>("token-rate");
+  const v = Number(el.value);
+  $("token-rate-label").textContent = TOKEN_RATES[v]?.name ?? "";
+  el.setAttribute("aria-valuetext", TOKEN_RATES[v]?.name ?? "");
+  el.style.setProperty("--fill", `${(v / (TOKEN_RATES.length - 1)) * 100}%`);
+}
+$<HTMLInputElement>("token-rate").oninput = showRate;
+$<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);
   link?.send({ t: "teams", teams: n });

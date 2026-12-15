@@ -155,6 +155,18 @@ export const POWER = {
   tokenLife: 30,
 } as const;
 
+/**
+ * How often tokens appear, picked in the lobby. The wait is the gap after a token is taken or
+ * fades before the next one. "Very often" is the original rate (15 ticks, 9 s); Never turns power-ups off.
+ */
+export const TOKEN_RATES: readonly { name: string; gap: number }[] = [
+  { name: "Never", gap: 0 },
+  { name: "Rarely", gap: s(30) },
+  { name: "Sometimes", gap: s(20) },
+  { name: "Often", gap: s(13) },
+  { name: "Very often", gap: POWER.tokenGap },
+];
+
 export interface Token {
   id: number;
   kind: PowerKind;
