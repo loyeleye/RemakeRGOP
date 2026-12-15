@@ -180,7 +180,7 @@ float noise(vec2 p) {
 }
 void main() {
   float h = vUv.y;
-  float fade = pow(1.0 - h, 1.6);
+  float fade = pow(1.0 - h, 1.1);
   float streak = noise(vec2(vUv.x * 60.0, h * 3.0 - uTime * 1.2)) * 0.7 + noise(vec2(vUv.x * 140.0 + uTime * 0.3, h * 6.0 - uTime * 2.0)) * 0.3;
   float a = fade * (0.35 + 0.65 * streak) * uStrength;
   vec3 col = mix(uFire, uHot, fade * streak);
@@ -188,7 +188,7 @@ void main() {
 }`;
 
 /** The wall's height (tiles) and how bright it is when burning, moving, and at a pulse's flare. */
-export const BONFIRE_WALL = { height: 3.4, flareOut: 0.9, burning: 1.6, moving: 0.8, flare: 1.0 };
+export const BONFIRE_WALL = { height: 7, flareOut: 1.2, burning: 1.6, moving: 0.8, flare: 1.0 };
 
 function wallMesh(r: number) {
   const mat = new THREE.ShaderMaterial({
