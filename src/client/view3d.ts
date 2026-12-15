@@ -43,6 +43,8 @@ export interface DrawState {
  */
 export class Camera {
   scale = 30;
+  /** Radians round the shrine; 0 looks north, as in play. */
+  yaw = 0;
   cx = 13;
   cy = 13;
   follow = true;
@@ -104,7 +106,8 @@ export class Camera {
     const cam = this.three;
     cam.aspect = this.w / this.h;
     const pitch = this.pitch;
-    cam.position.set(target.x, Math.sin(pitch) * d, target.z + Math.cos(pitch) * d);
+    // yaw turns the camera round the shrine (the splash and lobby backdrop); play keeps it at 0.
+    cam.position.set(target.x + Math.sin(this.yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, target.z + Math.cos(this.yaw) * Math.cos(pitch) * d);
     cam.lookAt(target);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();

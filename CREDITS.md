@@ -10,7 +10,10 @@ subscription-only billing so no Spark was spent. Sources are in the project file
 | models/lantern-bug.glb | Body from z_image_turbo_bf16 then pixal3d_int8_i23d, wing from z_image_turbo_bf16 cut out with birefnet, assembled with gltf-transform (build-lantern-bug-v2.mjs), 2026-12-15, Unlimited plan, 0 Spark. |
 | textures/floor-*.webp (one per island, plus floor-volcano for Ember Quarry; floor-fairy-ring added later the same day) | krea2_turbo_fp8_scaled (seamless floor textures), resized with `tools/textures.py` |
 | sprites/wall.png | krea2_turbo_fp8_scaled (seamless stone) |
+| sprites/lamplighter-dawn.webp, lamplighter-dusk.webp (lobby figures) | z_image_turbo_bf16, background cut out (the 2026-11-19 dawn/dusk-lamplighter-cut.png), resized to 360 px |
 | ui/*.webp (phone stick and buttons) | z_image_turbo_bf16, cropped to a circle with an alpha mask |
 | sprites/brazier.png, sprites/wisp-dawn.png (logo and favicon) | z_image_turbo_bf16, background removed with birefnet_image_background_removal_fp16 |
 
 The sky, cloud sea, fire, embers, light pillar, water and wisps are drawn in code with shaders.
+
+The splash and lobby use Marcellus SC, Alegreya and Alegreya Sans from Google Fonts (SIL Open Font License).

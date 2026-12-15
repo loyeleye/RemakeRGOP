@@ -144,6 +144,13 @@ export class Room {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         this.shrine = shrineById(String(msg.shrine)).id;
         return this.broadcastRoom();
+      case "vote": {
+        if (this.phase !== "lobby") return;
+        const s = shrineById(String(msg.shrine));
+        if (s.id !== msg.shrine) return;
+        seat.vote = s.id;
+        return this.broadcastRoom();
+      }
       case "teams": {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         const n = Number(msg.teams);
@@ -232,11 +239,27 @@ export class Room {
     });
   }
 
+  /**
+   * The shrine the room will play: the one with the most votes from people here. A tie goes to
+   * the host's vote, then to the shrine already picked; with no votes, the host's pick stands.
+   */
+  private leading(): string {
+    const count = new Map<string, number>();
+    for (const s of this.seats) if (s.vote && s.connected && !s.bot) count.set(s.vote, (count.get(s.vote) ?? 0) + 1);
+    if (!count.size) return this.shrine;
+    const top = Math.max(...count.values());
+    const tied = [...count].filter(([, n]) => n === top).map(([id]) => id);
+    const hostVote = this.seats.find((s) => s.id === this.host)?.vote;
+    if (hostVote && tied.includes(hostVote)) return hostVote;
+    if (tied.includes(this.shrine)) return this.shrine;
+    return tied[0]!;
+  }
+
   private startCountdown() {
     const connected = this.seats.filter((s) => s.connected);
     if (connected.length === 0) return;
     this.game = new Game(
-      shrineFor(this.shrine, this.teams),
+      shrineFor((this.shrine = this.leading()), this.teams),
       connected.map((s) => ({ id: s.id, guild: s.guild, name: s.name })),
       this.seed(),
       undefined,
@@ -294,10 +317,10 @@ export class Room {
       code: this.code,
       phase: this.phase,
       host: this.host,
-      shrine: this.shrine,
+      shrine: this.leading(),
       teams: this.teams,
       powerups: this.powerups,
-      players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}) })),
+      players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,
     };

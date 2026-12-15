@@ -24,6 +24,8 @@ export interface LobbyPlayer {
   /** For a bot: its level, and whether it plays as a team with its guild. */
   botLevel?: BotLevelName;
   coop?: boolean;
+  /** The shrine this player votes for in the lobby (people only). */
+  vote?: string;
 }
 
 export type BotLevelName = "easy" | "medium" | "hard";
@@ -49,6 +51,8 @@ export type ClientMsg =
   | { t: "guild"; guild: Guild }
   | { t: "flame"; flame: Flame }
   | { t: "shrine"; shrine: string }
+  /** Anyone in the lobby votes for a shrine; the round is played on the one with the most votes. */
+  | { t: "vote"; shrine: string }
   | { t: "teams"; teams: number }
   | { t: "powerups"; on: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }

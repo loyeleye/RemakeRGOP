@@ -1,7 +1,7 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { Game, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
@@ -133,7 +133,9 @@ function render() {
   const phase = room?.phase;
   $("home").hidden = !!room;
   $("lobby").hidden = phase !== "lobby";
-  $("play").hidden = !room || phase === "lobby";
+  // Out of a round the board canvas stays up as the live shrine backdrop behind the menus.
+  $("play").hidden = false;
+  document.body.classList.toggle("backdrop", !room || phase === "lobby");
   $("results").hidden = phase !== "results";
   if (!room) return;
   if (phase === "lobby") renderLobby();
@@ -169,30 +171,87 @@ function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement
   return box;
 }
 
+/** Each shrine's card colours in the vote rail (from its floor and sky). */
+const SHRINE_TINTS: Record<string, [string, string]> = {
+  "moss-hollow": ["#4f8a3a", "#1c2e18"],
+  "tidepool-steps": ["#1d6f8f", "#0f2e4a"],
+  "ember-quarry": ["#a3401c", "#3a1410"],
+  "crystal-spire": ["#8a5bd6", "#2a1850"],
+  "cascade-falls": ["#3c8fb0", "#183a4a"],
+  "misty-stones": ["#6f7f8f", "#272f3a"],
+  "blossom-garden": ["#d76a9c", "#4a1f3a"],
+  "fairy-ring": ["#b0569a", "#2e1a3a"],
+  "castle-rise": ["#9a7a4a", "#3a2a18"],
+  "night-glade": ["#2c4a8a", "#0e1630"],
+  glacier: ["#8fd0e8", "#1f3a52"],
+  "old-bastion": ["#8a7a6a", "#2a2420"],
+  "sunwell-terrace": ["#e0a040", "#4a2a10"],
+};
+
+/** A lamplighter figure for the lineup: Tide and Grove wear the borrowed robes, re-dyed. */
+function figure(g: Guild): HTMLImageElement {
+  const img = document.createElement("img");
+  img.className = "fig";
+  img.alt = "";
+  img.src = g === 1 ? "sprites/lamplighter-dusk.webp" : "sprites/lamplighter-dawn.webp";
+  if (g === 2) img.style.filter = "hue-rotate(160deg) saturate(1.3)";
+  if (g === 3) img.style.filter = "hue-rotate(75deg) saturate(1.2)";
+  return img;
+}
+
 function renderLobby() {
   if (!room) return;
   const mine = room.players.find((p) => p.id === me);
   const host = room.host === me;
   $("room-code").textContent = practice ? "Practice" : room.code;
   $("share").hidden = practice;
+  // The lineup: each guild's players stand as figures, lit by their flame; empty spots are ghosts
+  // the host taps to add a bot.
   for (const g of [0, 1, 2, 3] as Guild[]) {
-    document.getElementById(`team-${g}`)?.toggleAttribute("hidden", g >= room.teams);
-    const ul = $(`guild-${g}`);
-    ul.replaceChildren(
-      ...room.players
-        .filter((p) => p.guild === g)
-        .map((p) => {
-          const li = document.createElement("li");
-          const dot = document.createElement("span");
-          dot.className = "flame-dot";
-          dot.style.background = FLAME_COLORS[p.flame];
-          li.append(dot, p.name + (p.id === me ? " (you)" : "") + (p.id === room!.host ? " ★" : ""));
-          if (!p.connected) li.classList.add("away");
-          if (p.bot) li.append(botControls(p, host, room!.players.filter((q) => q.guild === g).length < 2));
-          return li;
-        }),
-    );
-    $(`join-${g}`).toggleAttribute("disabled", mine?.guild === g);
+    $(`team-${g}`).toggleAttribute("hidden", g >= room.teams);
+    $(`team-${g}`).classList.toggle("mine", mine?.guild === g);
+    const ps = room.players.filter((p) => p.guild === g);
+    $(`count-${g}`).textContent = `${ps.length}/4`;
+    const slots: HTMLElement[] = [];
+    for (let k = 0; k < 4; k++) {
+      const p = ps[k];
+      const li = document.createElement("li");
+      li.className = "slot";
+      const body = document.createElement("div");
+      body.className = "body";
+      body.append(figure(g));
+      const nm = document.createElement("span");
+      nm.className = "nm";
+      if (!p) {
+        li.classList.add("empty");
+        nm.textContent = host ? "+ Bot" : "Open";
+        if (host) {
+          li.tabIndex = 0;
+          li.setAttribute("role", "button");
+          li.setAttribute("aria-label", "Add a bot");
+          li.onclick = () => link?.send({ t: "bot", guild: g, level: botLevel() });
+        }
+        li.append(body, nm);
+      } else {
+        if (p.id === me) li.classList.add("me");
+        if (!p.connected) li.classList.add("away");
+        li.style.setProperty("--fc", FLAME_COLORS[p.flame]);
+        nm.textContent = p.name + (p.id === me ? " (you)" : "");
+        if (p.id === room.host) {
+          const st = document.createElement("b");
+          st.className = "st";
+          st.textContent = " ★";
+          nm.append(st);
+        }
+        li.append(body, nm);
+        if (p.bot) li.append(botControls(p, host, ps.length < 2));
+      }
+      slots.push(li);
+    }
+    $(`guild-${g}`).replaceChildren(...slots);
+    const join = $(`join-${g}`);
+    join.toggleAttribute("disabled", mine?.guild === g);
+    join.textContent = mine?.guild === g ? "Your guild" : `Join ${GUILD_NAMES[g]}`;
   }
   $("flames").replaceChildren(
     ...FLAMES.map((f) => {
@@ -207,19 +266,73 @@ function renderLobby() {
   );
   const teams = $<HTMLSelectElement>("teams");
   teams.disabled = !host;
+  teams.value = String(room.teams);
   const pu = $<HTMLInputElement>("powerups");
   pu.disabled = !host;
   pu.checked = !!room.powerups;
-  teams.value = String(room.teams);
-  const sel = $<HTMLSelectElement>("shrine");
-  sel.disabled = !host;
-  sel.value = room.shrine;
+  renderRail(mine?.vote ?? null);
   const picked = shrineById(room.shrine);
+  $("shrine-name").textContent = picked.name;
   $("shrine-blurb").textContent = `${picked.blurb} ${ringNote(picked.rings)}`;
   $("start").hidden = !host;
   document.querySelectorAll<HTMLElement>(".host-only").forEach((el) => (el.hidden = !host));
   $("wait-host").hidden = host;
 }
+
+/**
+ * The shrine vote: a card per shrine. Tap one to vote for it; everyone's flames gather on the
+ * cards they voted for, and the round is played on the leading one (shown live behind the lobby).
+ */
+function renderRail(myVote: string | null) {
+  if (!room) return;
+  const rail = $("rail");
+  const leading = room.shrine;
+  let cards = rail.children.length === SHRINES.length ? ([...rail.children] as HTMLElement[]) : null;
+  if (!cards) {
+    cards = SHRINES.map((s) => {
+      const b = document.createElement("button");
+      b.className = "card";
+      b.dataset.id = s.id;
+      const [a1, a2] = SHRINE_TINTS[s.id] ?? ["#555", "#222"];
+      b.style.setProperty("--a1", a1);
+      b.style.setProperty("--a2", a2);
+      const art = document.createElement("div");
+      art.className = "art";
+      const nm = document.createElement("strong");
+      nm.textContent = s.name;
+      art.append(nm);
+      const votes = document.createElement("div");
+      votes.className = "votes";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Leading";
+      b.append(art, votes, tag);
+      b.onclick = () => link?.send({ t: "vote", shrine: s.id });
+      return b;
+    });
+    rail.replaceChildren(...cards);
+  }
+  for (const c of cards) {
+    const id = c.dataset.id!;
+    c.setAttribute("aria-pressed", String(myVote === id));
+    c.classList.toggle("leading", id === leading);
+    const voters = room.players.filter((p) => p.vote === id);
+    c.querySelector(".votes")!.replaceChildren(
+      ...voters.map((p) => {
+        const i = document.createElement("i");
+        i.style.setProperty("--pc", FLAME_COLORS[p.flame]);
+        i.title = p.name;
+        return i;
+      }),
+    );
+    c.setAttribute("aria-label", `${shrineById(id).name}: ${voters.length} vote${voters.length === 1 ? "" : "s"}${id === leading ? ", leading" : ""}`);
+  }
+  if (leading !== lastLeading) {
+    lastLeading = leading;
+    cards.find((c) => c.dataset.id === leading)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+}
+let lastLeading = "";
 
 function renderResults() {
   if (!room?.lastScores) return;
@@ -786,16 +899,7 @@ $("share").onclick = async () => {
     /* cancelled */
   }
 };
-const shrineSel = $<HTMLSelectElement>("shrine");
-shrineSel.replaceChildren(
-  ...SHRINES.map((s) => {
-    const o = document.createElement("option");
-    o.value = s.id;
-    o.textContent = s.name;
-    return o;
-  }),
-);
-shrineSel.onchange = () => link?.send({ t: "shrine", shrine: shrineSel.value });
+
 
 // ------------------------------------------------------------------ frame loop
 
@@ -814,9 +918,85 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+// ------------------------------------------------------------------ splash and lobby backdrop
+
+/**
+ * The Myth Reel: story lines over slow fly-overs of the shrines. The narration is placeholder
+ * until the story has lines for it.
+ */
+const BEATS: { line: string; shrine: string }[] = [
+  { line: "Long ago the sun broke over the cloud sea, and its sparks scattered as wisps.", shrine: "sunwell-terrace" },
+  { line: "The islands went dark. Four guilds took up lodestone staffs to call the sparks home.", shrine: "moss-hollow" },
+  { line: "Every shrine holds a brazier. Feed it, and the island remembers the light.", shrine: "old-bastion" },
+  { line: "But something beyond the Sunwell's arms is drinking the light.", shrine: "night-glade" },
+  { line: "Gather your guild. The next shrine is waiting.", shrine: "glacier" },
+];
+const BEAT_MS = 7000;
+let beat = -1;
+let beatAt = 0;
+let backdropShrine = "";
+const emptySnaps = new Map<string, GameSnapshot>();
+
+function setBeat(i: number, now: number) {
+  beat = i;
+  beatAt = now;
+  const cap = $("caption");
+  cap.classList.remove("on");
+  void cap.offsetWidth;
+  cap.textContent = BEATS[i]!.line;
+  cap.classList.add("on");
+  $("pips").replaceChildren(
+    ...BEATS.map((_, k) => {
+      const pip = document.createElement("i");
+      if (k < i) pip.className = "done";
+      if (k === i) pip.className = "on";
+      return pip;
+    }),
+  );
+}
+
+/** Home and lobby: the shrine drawn live, empty but for a few wisps, the camera circling slowly. */
+function drawBackdrop(now: number) {
+  let id: string;
+  if (!room) {
+    if (beat < 0 || now - beatAt > BEAT_MS) setBeat((beat + 1) % BEATS.length, now);
+    id = BEATS[beat]!.shrine;
+  } else id = room.shrine;
+  const teams = room?.teams ?? 2;
+  const shrine = shrineFor(id, teams);
+  if (!world) {
+    world = new World(canvas, cam);
+    world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
+  }
+  const key = id + "~" + teams;
+  let empty = emptySnaps.get(key);
+  if (!empty) {
+    empty = new Game(shrine, [], 1, 2).snapshot();
+    emptySnaps.set(key, empty);
+  }
+  if (key !== backdropShrine) {
+    backdropShrine = key;
+    cam.scale = 0;
+  }
+  cam.board = shrine.board;
+  if (cam.scale === 0) cam.fitBoard(shrine.board);
+  cam.cx = shrine.board.width / 2;
+  cam.cy = shrine.board.height / 2;
+  cam.yaw = now / 1000 * 0.06;
+  world.render({ shrine, prev: null, snap: empty, t: 1, me: -1, flames: new Map(), hoverWisp: null, now });
+  g.clearRect(0, 0, cam.w, cam.h);
+}
+
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (!room || room.phase === "lobby" || !snap) return;
+  if (!room || room.phase === "lobby") return drawBackdrop(now);
+  if (backdropShrine) {
+    // Into the round: back to the fixed play camera.
+    backdropShrine = "";
+    cam.yaw = 0;
+    cam.scale = 0;
+  }
+  if (!snap) return;
   const shrine = shrineFor(room.shrine, room.teams);
   if (!world) {
     world = new World(canvas, cam);
