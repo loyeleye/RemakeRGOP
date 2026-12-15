@@ -7,7 +7,7 @@ subscription-only billing so no Spark was spent. Sources are in the project file
 | File | Model |
 |---|---|
 | models/dawn.glb, dusk.glb, brazier.glb, monolith.glb, boulder.glb | Concept art from z_image_turbo_bf16, then pixal3d_int8_i23d (image to 3D). Shrunk with `tools/models.sh` (512px WebP textures, meshopt). |
-| models/lantern-bug.glb | Concept from z_image_turbo_bf16, then pixal3d_int8_i23d (image to 3D), 2026-12-15, Unlimited plan, 0 Spark. Shrunk with gltf-transform (512px WebP, meshopt, simplified). |
+| models/lantern-bug.glb | Body from z_image_turbo_bf16 then pixal3d_int8_i23d, wing from z_image_turbo_bf16 cut out with birefnet, assembled with gltf-transform (build-lantern-bug-v2.mjs), 2026-12-15, Unlimited plan, 0 Spark. |
 | textures/floor-*.webp (one per island, plus floor-volcano for Ember Quarry; floor-fairy-ring added later the same day) | krea2_turbo_fp8_scaled (seamless floor textures), resized with `tools/textures.py` |
 | sprites/wall.png | krea2_turbo_fp8_scaled (seamless stone) |
 | ui/*.webp (phone stick and buttons) | z_image_turbo_bf16, cropped to a circle with an alpha mask |

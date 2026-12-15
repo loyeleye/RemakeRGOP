@@ -140,6 +140,8 @@ export class Camera {
 type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder" | "lantern-bug";
 const models: Partial<Record<ModelName, THREE.Object3D>> = {};
 const modelWaiters: (() => void)[] = [];
+/** The lantern bug's wing-beat and sparkle loop. */
+let bugClip: THREE.AnimationClip | null = null;
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const texLoader = new THREE.TextureLoader();
@@ -158,7 +160,8 @@ export function loadModels() {
     loader.load(
       `models/${n}.glb`,
       (g: GLTF) => {
-        models[n] = normalize(g.scene, n === "monolith");
+        if (n === "lantern-bug") bugClip = g.animations[0] ?? null;
+        models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
         modelWaiters.forEach((f) => f());
       },
       undefined,
@@ -169,7 +172,8 @@ export function loadModels() {
           .then((b64) => {
             const bin = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
             plainLoader.parse(bin.buffer, "", (g: GLTF) => {
-              models[n] = normalize(g.scene, n === "monolith");
+              if (n === "lantern-bug") bugClip = g.animations[0] ?? null;
+              models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
               modelWaiters.forEach((f) => f());
             });
           })
@@ -234,6 +238,32 @@ function normalize(o: THREE.Object3D, upright = false) {
 /** Is the Fetcher lantern bug model in? Until then the overlay draws a placeholder bug. */
 export function bugModelReady() {
   return !!models["lantern-bug"];
+}
+
+/**
+ * The lantern bug: sized from its body alone (the wings move), centred on it, 1 unit tall.
+ * Only the body gets the matte override; the wings are two-sided and see-through, and neither
+ * they nor the sparkles cast shadows.
+ */
+function normalizeBug(o: THREE.Object3D) {
+  o.updateMatrixWorld(true);
+  const body = o.getObjectByName("body") ?? o;
+  const box = new THREE.Box3().setFromObject(body);
+  const size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  const wrap = new THREE.Group();
+  o.position.set(-c.x, -c.y, -c.z);
+  wrap.add(o);
+  wrap.scale.setScalar(1 / size.y);
+  body.traverse((m) => {
+    const mesh = m as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.castShadow = true;
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    mat.metalness = 0;
+    mat.roughness = 0.8;
+  });
+  return wrap;
 }
 
 function tex(path: string, repeat: number, fallback?: string) {
@@ -704,7 +734,8 @@ export class World {
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
-  private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; light: THREE.PointLight; core: THREE.Vector3; face: number }>();
+  private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; face: number }>();
+  private bugClock = 0;
   private brazierLight = new THREE.PointLight("#ff9a4a", 60, 30, 1.6);
   private rim: THREE.LineSegments | null = null;
   private reach: THREE.LineLoop;
@@ -1585,6 +1616,8 @@ export class World {
     // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp shines
     // inside the lantern at a third of its size.
     const seenB = new Set<number>();
+    const bugDt = this.bugClock ? Math.min(0.1, Math.max(0, time - this.bugClock)) : 0;
+    this.bugClock = time;
     for (const bg of st.snap.power?.bugs ?? []) {
       seenB.add(bg.id);
       let rig = this.bugs.get(bg.id);
@@ -1593,15 +1626,21 @@ export class World {
         const light = new THREE.PointLight("#ffb347", 3, 3.5, 2);
         root.add(light);
         this.scene.add(root);
-        rig = { root, body: null, light, core: new THREE.Vector3(0, 0.35, 0), face: 0 };
+        rig = { root, body: null, mixer: null, light, core: new THREE.Vector3(0, 0.35, 0), face: 0 };
         this.bugs.set(bg.id, rig);
       }
       const model = models["lantern-bug"];
       if (!rig.body && model) {
         const body = model.clone();
-        body.scale.multiplyScalar(1.0);
+        body.scale.multiplyScalar(0.9);
         rig.root.add(body);
         rig.body = body;
+        if (bugClip) {
+          // Each bug its own flutter, started at a different point so they don't beat in step.
+          rig.mixer = new THREE.AnimationMixer(body);
+          rig.mixer.clipAction(bugClip).play();
+          rig.mixer.setTime((bg.id * 0.37) % bugClip.duration);
+        }
         body.updateMatrixWorld(true);
         const node = body.getObjectByName("lantern_core");
         if (node) {
@@ -1609,6 +1648,7 @@ export class World {
           rig.core = rig.root.worldToLocal(node.getWorldPosition(new THREE.Vector3()));
         }
       }
+      rig.mixer?.update(bugDt);
       const x = lerp(bg.px, bg.x), y = lerp(bg.py, bg.y);
       const bob = Math.sin(time * 6 + bg.id * 2.1) * 0.08;
       rig.root.position.set(this.worldX(b, x), 0.9 + bob, this.worldZ(b, y));
