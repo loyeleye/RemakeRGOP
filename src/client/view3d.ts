@@ -137,7 +137,7 @@ export class Camera {
 
 // ------------------------------------------------------------------ assets
 
-type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder";
+type ModelName = "dawn" | "dusk" | "brazier" | "monolith" | "boulder" | "lantern-bug";
 const models: Partial<Record<ModelName, THREE.Object3D>> = {};
 const modelWaiters: (() => void)[] = [];
 const loader = new GLTFLoader();
@@ -154,7 +154,7 @@ const plainLoader = new GLTFLoader().register((parser) => {
 });
 
 export function loadModels() {
-  for (const n of ["dawn", "dusk", "brazier", "monolith", "boulder"] as ModelName[]) {
+  for (const n of ["dawn", "dusk", "brazier", "monolith", "boulder", "lantern-bug"] as ModelName[]) {
     loader.load(
       `models/${n}.glb`,
       (g: GLTF) => {
@@ -229,6 +229,11 @@ function normalize(o: THREE.Object3D, upright = false) {
   });
   wrap.userData.aspect = { w: size.x / size.y, d: size.z / size.y };
   return wrap;
+}
+
+/** Is the Fetcher lantern bug model in? Until then the overlay draws a placeholder bug. */
+export function bugModelReady() {
+  return !!models["lantern-bug"];
 }
 
 function tex(path: string, repeat: number, fallback?: string) {
@@ -698,6 +703,8 @@ export class World {
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
+  /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
+  private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; light: THREE.PointLight; core: THREE.Vector3; face: number }>();
   private brazierLight = new THREE.PointLight("#ff9a4a", 60, 30, 1.6);
   private rim: THREE.LineSegments | null = null;
   private reach: THREE.LineLoop;
@@ -891,6 +898,8 @@ export class World {
     this.players.clear();
     for (const r of this.wisps.values()) this.scene.remove(r.root);
     this.wisps.clear();
+    for (const r of this.bugs.values()) this.scene.remove(r.root);
+    this.bugs.clear();
     const b = shrine.board;
     const W = b.width;
     const H = b.height;
@@ -1572,6 +1581,55 @@ export class World {
       wispPos.set(w.id, rig.root.position.clone());
     }
     for (const [id, rig] of this.wisps) if (!seenW.has(id)) (this.scene.remove(rig.root), this.wisps.delete(id));
+
+    // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp shines
+    // inside the lantern at a third of its size.
+    const seenB = new Set<number>();
+    for (const bg of st.snap.power?.bugs ?? []) {
+      seenB.add(bg.id);
+      let rig = this.bugs.get(bg.id);
+      if (!rig) {
+        const root = new THREE.Group();
+        const light = new THREE.PointLight("#ffb347", 3, 3.5, 2);
+        root.add(light);
+        this.scene.add(root);
+        rig = { root, body: null, light, core: new THREE.Vector3(0, 0.35, 0), face: 0 };
+        this.bugs.set(bg.id, rig);
+      }
+      const model = models["lantern-bug"];
+      if (!rig.body && model) {
+        const body = model.clone();
+        body.scale.multiplyScalar(1.0);
+        rig.root.add(body);
+        rig.body = body;
+        body.updateMatrixWorld(true);
+        const node = body.getObjectByName("lantern_core");
+        if (node) {
+          rig.root.updateMatrixWorld(true);
+          rig.core = rig.root.worldToLocal(node.getWorldPosition(new THREE.Vector3()));
+        }
+      }
+      const x = lerp(bg.px, bg.x), y = lerp(bg.py, bg.y);
+      const bob = Math.sin(time * 6 + bg.id * 2.1) * 0.08;
+      rig.root.position.set(this.worldX(b, x), 0.9 + bob, this.worldZ(b, y));
+      const dx = bg.x - bg.px, dz = bg.y - bg.py;
+      if (dx || dz) rig.face = Math.atan2(dx, dz);
+      rig.root.rotation.set(dx || dz ? 0.2 : 0, rig.face, Math.sin(time * 40 + bg.id) * 0.03);
+      rig.light.position.copy(rig.core);
+      rig.light.visible = !bg.carrying;
+      if (bg.carrying) {
+        const wr = this.wisps.get(bg.wisp);
+        if (wr) {
+          rig.root.updateMatrixWorld(true);
+          wr.root.position.copy(rig.root.localToWorld(rig.core.clone()));
+          wr.core.scale.setScalar(0.33);
+          wr.halo.material.opacity = 0.5;
+          wr.light.intensity = 3;
+          wispPos.set(bg.wisp, wr.root.position.clone());
+        }
+      }
+    }
+    for (const [id, rig] of this.bugs) if (!seenB.has(id)) (this.scene.remove(rig.root), this.bugs.delete(id));
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
 
     // Lamplighters.

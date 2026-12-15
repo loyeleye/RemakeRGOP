@@ -944,4 +944,4 @@ function debugTick(s: GameSnapshot, bots: BotDebug[]) {
 }
 
 // For the browser smoke tests (?test in the URL): read the latest snapshot and the camera.
-if (new URLSearchParams(location.search).has("test")) (globalThis as Record<string, unknown>).__lanternfall = { snap: () => snap, me: () => me, cam, room: () => practiceRoom };
+if (new URLSearchParams(location.search).has("test")) (globalThis as Record<string, unknown>).__lanternfall = { snap: () => snap, me: () => me, cam, room: () => practiceRoom, world: () => world };

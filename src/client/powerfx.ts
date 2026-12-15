@@ -5,7 +5,7 @@ import { Tile, type Board } from "../engine/board.js";
 import type { GameSnapshot } from "../engine/game.js";
 import { POWER, POWER_COLORS, type PowerKind } from "../engine/powerups.js";
 import type { Camera } from "./view3d.js";
-import { GUILD_COLORS } from "./view3d.js";
+import { GUILD_COLORS, bugModelReady } from "./view3d.js";
 
 export interface Aim {
   kind: PowerKind;
@@ -201,6 +201,7 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
         g.setLineDash([]);
       }
     }
+    if (bugModelReady()) continue;
     const flap = Math.abs(Math.sin(now * 0.03 + b.id));
     g.fillStyle = "rgba(255,240,210,0.6)";
     for (const side of [-1, 1]) {
