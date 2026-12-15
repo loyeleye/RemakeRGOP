@@ -3,6 +3,7 @@
 // file only draws them.
 
 import * as THREE from "three";
+import { TokenFx } from "./tokenFx.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -935,7 +936,8 @@ export class World {
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
-  private tokens = new Map<number, { root: THREE.Group; spin: THREE.Object3D | null; kind: PowerKind; glow: THREE.Sprite }>();
+  private tokens = new Map<number, { root: THREE.Group; spin: THREE.Object3D | null; kind: PowerKind; glow: THREE.Sprite; fx: TokenFx }>();
+  private lastTokenTime = 0;
   private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
   /** Bugs playing their burst clip, and the sparkle bursts they left. */
@@ -1945,16 +1947,21 @@ export class World {
 
     // Power-up tokens: the kind's model, floating, bobbing and turning over a glow in its colour.
     const seenT = new Set<number>();
+    const tokenDt = Math.min(0.1, Math.max(0, time - this.lastTokenTime));
+    this.lastTokenTime = time;
     for (const tk of st.snap.power?.tokens ?? []) {
       seenT.add(tk.id);
       let r = this.tokens.get(tk.id);
       if (!r) {
         const root = new THREE.Group();
-        const glow = glowSprite(POWER_COLORS[tk.kind], 1.3, 0.75);
+        // A soft glow, faint enough that the kind's own animation reads over it.
+        const glow = glowSprite(POWER_COLORS[tk.kind], 1.3, 0.35);
         glow.position.y = 0.9;
         root.add(glow);
+        const fx = new TokenFx(tk.kind, 0.63, tk.id);
+        root.add(fx.root);
         this.scene.add(root);
-        r = { root, spin: null, kind: tk.kind, glow };
+        r = { root, spin: null, kind: tk.kind, glow, fx };
         this.tokens.set(tk.id, r);
       }
       if (!r.spin && tokenModels[tk.kind]) {
@@ -1970,9 +1977,10 @@ export class World {
         r.spin.rotation.y = time * 1.6 + tk.id;
       }
       r.glow.position.y = 0.9 + Math.sin(time * 3.3 + tk.id) * 0.12;
+      r.fx.update(time, tokenDt, r.glow.position.y);
       r.glow.scale.setScalar(1.3 + Math.sin(time * 4 + tk.id) * 0.1);
     }
-    for (const [id, r] of this.tokens) if (!seenT.has(id)) (this.scene.remove(r.root), this.tokens.delete(id));
+    for (const [id, r] of this.tokens) if (!seenT.has(id)) (r.fx.dispose(), this.scene.remove(r.root), this.tokens.delete(id));
 
     // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp hangs
     // under its lantern, full size and full light. A bug is at most half a lamplighter, wings included.
