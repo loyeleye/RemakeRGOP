@@ -76,14 +76,29 @@
         <p id="shrine-blurb" class="blurb"></p>
       </div>
       <div class="opts">
-        <div class="opt"><span class="opt-k">Lantern flame</span><div id="flames" class="flames"></div></div>
-        <div class="opt"><span class="opt-k">Guilds</span><div class="choice" data-for="teams"></div>
-          <select id="teams" hidden><option value="2">Two</option><option value="3">Three</option><option value="4">Four</option></select></div>
-        <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
-          <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
-        <div class="opt"><label class="opt-k" for="token-rate">Power-ups</label>
-          <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="4" step="1" value="0" aria-describedby="token-rate-label" />
-          <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+        <section class="og" aria-labelledby="og-you">
+          <h3 id="og-you">Your lantern</h3>
+          <div id="flames" class="flames" role="group" aria-label="Lantern flame"></div>
+        </section>
+        <section class="og" aria-labelledby="og-match">
+          <h3 id="og-match">Match <small id="host-note" class="host-note" hidden>set by the host</small></h3>
+          <div class="opt"><span class="opt-k">Type</span><div class="choice" data-for="match-mode"></div>
+            <select id="match-mode" hidden><option value="timed">Timed</option><option value="score">Score</option></select></div>
+          <div class="opt" id="opt-len"><label class="opt-k" for="match-len">Length</label>
+            <div class="rate"><input type="range" id="match-len" class="lit-range" min="60" max="300" step="30" value="120" aria-describedby="match-len-label" />
+            <span id="match-len-label" class="rate-label" aria-live="polite">2:00</span></div></div>
+          <div class="opt" id="opt-target" hidden><label class="opt-k" for="match-target">Target</label>
+            <div class="rate"><input type="range" id="match-target" class="lit-range" min="5" max="50" step="5" value="20" aria-describedby="match-target-label" />
+            <span id="match-target-label" class="rate-label" aria-live="polite">20 points</span></div></div>
+          <div class="opt"><span class="opt-k">Guilds</span><div class="choice" data-for="teams"></div>
+            <select id="teams" hidden><option value="2">Two</option><option value="3">Three</option><option value="4">Four</option></select></div>
+          <div class="opt"><label class="opt-k" for="token-rate">Power-ups</label>
+            <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="4" step="1" value="0" aria-describedby="token-rate-label" />
+            <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+          <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
+            <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+        </section>
+        <p id="match-summary" class="summary" aria-live="polite"></p>
         <button id="start" class="big">Light the shrine</button>
         <p id="wait-host" class="blurb">Waiting for the host (★) to start…</p>
       </div>

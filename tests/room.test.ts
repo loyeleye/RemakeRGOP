@@ -69,6 +69,24 @@ describe("room", () => {
     expect(a.last("tick")!.snap.power).toBeDefined();
   });
 
+  it("match settings: a timed round of the chosen length, or a race to a score", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20 });
+    a.send({ t: "match", seconds: 301 }); // off the steps: ignored
+    a.send({ t: "match", seconds: 60 });
+    expect(a.last("room")!.room.match.seconds).toBe(60);
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 100; i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe("results");
+    expect(a.last("tick")!.snap.tick).toBe(100); // 60 s of 0.6 s ticks
+    a.send({ t: "lobby" });
+    a.send({ t: "match", mode: "score", target: 5 });
+    expect(a.last("room")!.room.match).toMatchObject({ mode: "score", target: 5 });
+  });
+
   it("lets a player reconnect with their token mid-round", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);

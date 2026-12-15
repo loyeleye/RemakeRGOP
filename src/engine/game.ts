@@ -102,6 +102,10 @@ export interface GameOptions {
   powerups?: boolean;
   /** Ticks after a token is taken or fades before the next appears (default POWER.tokenGap). */
   tokenGap?: number;
+  /** Timed match: the round's length in ticks (default ROUND_TICKS). */
+  roundTicks?: number;
+  /** Score match: the first guild to this many points wins. The round still ends at roundTicks as a cap. */
+  target?: number;
 }
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
@@ -492,7 +496,8 @@ export class Game {
   }
 
   get finished() {
-    return this.tick >= ROUND_TICKS;
+    if (this.opts.target && this.scores.some((s) => s >= this.opts.target!)) return true;
+    return this.tick >= (this.opts.roundTicks ?? ROUND_TICKS);
   }
 
   /** Queue a command for the next tick. A later command in the same tick replaces the action. */

@@ -3,7 +3,7 @@
 import type { Pt } from "../engine/board.js";
 import { Game, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
-import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawPower, type Aim } from "./powerfx.js";
@@ -275,6 +275,24 @@ function renderLobby() {
   rate.disabled = !host;
   if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? (room.powerups ? 4 : 0));
   showRate();
+  // Match: how it's won, and the one slider that goes with it.
+  const m = room.match ?? { mode: "timed", seconds: 120, target: 20 };
+  const mode = $<HTMLSelectElement>("match-mode");
+  mode.disabled = !host;
+  mode.value = m.mode;
+  $("opt-len").hidden = m.mode !== "timed";
+  $("opt-target").hidden = m.mode !== "score";
+  for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target]] as const) {
+    const el = $<HTMLInputElement>(id);
+    el.disabled = !host;
+    if (document.activeElement !== el) el.value = String(v);
+    showSlider(id);
+  }
+  $("host-note").hidden = host;
+  // One line that sums up the round, for everyone (most useful to guests, who can't change it).
+  const rules = m.mode === "timed" ? `Most light in ${fmtTime(m.seconds)}` : `First to ${m.target} points`;
+  const pw = room.powerups ? `power-ups ${TOKEN_RATES[room.tokenRate ?? 4]!.name.toLowerCase()}` : "no power-ups";
+  $("match-summary").textContent = `${rules} · ${room.teams} guilds · ${pw} · ${shrineById(room.shrine).name}`;
   renderRail(mine?.vote ?? null);
   const picked = shrineById(room.shrine);
   $("shrine-name").textContent = picked.name;
@@ -383,7 +401,8 @@ function renderResults() {
   $("result-title").textContent =
     winner === null
       ? scores.length === 2 ? "A tie at the brazier" : `A tie: ${leaders.map((g) => GUILD_NAMES[g]).join(" and ")}`
-      : `${GUILD_NAMES[winner]} wins` + (practice ? "" : mine === winner ? " — well lit!" : "");
+      : (room.match?.mode === "score" && scores[winner]! >= room.match.target ? `${GUILD_NAMES[winner]} reaches ${room.match.target} first` : `${GUILD_NAMES[winner]} wins`) +
+        (practice ? "" : mine === winner ? " — well lit!" : "");
   $("result-score").innerHTML = scores.map((s, g) => `<b style="color:${GUILD_COLORS[g]}">${s}</b>`).join(" – ");
   $("again").hidden = room.host !== me;
 }
@@ -396,10 +415,17 @@ function renderHud() {
     el.hidden = g >= room.teams;
     el.textContent = String(s?.scores[g] ?? 0);
   }
-  const left = s ? ROUND_TICKS - s.tick : ROUND_TICKS;
+  const m = room.match;
+  const total = m?.mode === "timed" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
+  const left = s ? total - s.tick : total;
   const tide = shrineFor(room.shrine, room.teams).gimmicks.tide;
   const tideNote = tide && s && room.phase !== "countdown" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
-  $("ticks").textContent = room.phase === "countdown" ? `Starts in ${room.countdown}` : `${left} ticks · ${fmtTime((left * tickMs) / 1000)}${tideNote}`;
+  $("ticks").textContent =
+    room.phase === "countdown"
+      ? `Starts in ${room.countdown}`
+      : m?.mode === "score"
+        ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
+        : `${left} ticks · ${fmtTime((left * tickMs) / 1000)}${tideNote}`;
   const p = s?.players.find((q) => q.id === me);
   $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").classList.toggle("push", p?.mode === "push");
@@ -925,15 +951,26 @@ $("join-form").onsubmit = (e) => {
 $("practice").onclick = () => connectPractice(playerName());
 $("start").onclick = () => link?.send({ t: "start" });
 /** The power-up slider's word for its value, and how full its track is lit. */
-function showRate() {
-  const el = $<HTMLInputElement>("token-rate");
+/** Each lobby slider's word for its value; the value also lights the track up to the handle. */
+const SLIDER_TEXT: Record<string, (v: number) => string> = {
+  "token-rate": (v) => TOKEN_RATES[v]?.name ?? "",
+  "match-len": (v) => fmtTime(v),
+  "match-target": (v) => `${v} points`,
+};
+function showSlider(id: string) {
+  const el = $<HTMLInputElement>(id);
   const v = Number(el.value);
-  $("token-rate-label").textContent = TOKEN_RATES[v]?.name ?? "";
-  el.setAttribute("aria-valuetext", TOKEN_RATES[v]?.name ?? "");
-  el.style.setProperty("--fill", `${(v / (TOKEN_RATES.length - 1)) * 100}%`);
+  const text = SLIDER_TEXT[id]!(v);
+  $(`${id}-label`).textContent = text;
+  el.setAttribute("aria-valuetext", text);
+  el.style.setProperty("--fill", `${((v - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100}%`);
 }
-$<HTMLInputElement>("token-rate").oninput = showRate;
+const showRate = () => showSlider("token-rate");
+for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () => showSlider(id);
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
+$<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);
   link?.send({ t: "teams", teams: n });

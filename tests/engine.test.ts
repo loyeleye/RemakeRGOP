@@ -668,3 +668,24 @@ describe("co-op hard bots", () => {
     expect(score(true)).toBeGreaterThan(score(false) * 1.15);
   });
 });
+
+describe("match types", () => {
+  it("a score race ends as soon as a guild reaches the target; a timed round runs its length", () => {
+    const players: JoinSpec[] = [
+      { id: 1, guild: 0, name: "A" },
+      { id: 2, guild: 1, name: "B" },
+    ];
+    const race = new Game(openShrine(), players, 7, 1, { target: 3, roundTicks: 1000 });
+    race.step();
+    expect(race.finished).toBe(false);
+    race.scores[1] = 3;
+    expect(race.finished).toBe(true);
+    const timed = new Game(openShrine(), players, 7, 1, { roundTicks: 50 });
+    for (let i = 0; i < 49; i++) timed.step();
+    expect(timed.finished).toBe(false);
+    timed.step();
+    expect(timed.finished).toBe(true);
+    expect(new Game(openShrine(), players, 7, 1).finished).toBe(false);
+    expect(ROUND_TICKS).toBe(200);
+  });
+});

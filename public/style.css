@@ -335,3 +335,18 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 .lit-range:focus-visible { outline: none; }
 .lit-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #fff3dc, 0 0 16px var(--accent); }
 .rate-label { min-width: 6.2em; font-family: var(--f-display); font-size: 17px; letter-spacing: 0.06em; color: #fff3dc; text-shadow: 0 0 12px rgba(255, 170, 70, 0.8), 0 2px 8px #000; }
+
+/* Lobby settings in labelled groups: yourself first, then the match. */
+.opts .og { display: flex; flex-direction: column; gap: 2px; padding: 0 0 6px; }
+.opts .og + .og { border-top: 1px solid rgba(255, 220, 170, 0.12); padding-top: 10px; }
+.opts .og h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #e9d9bd; text-shadow: 0 2px 8px #000; display: flex; gap: 8px; align-items: baseline; }
+.host-note { font-size: 11px; letter-spacing: 0.04em; text-transform: none; color: var(--muted); font-weight: 400; }
+.opts .opt-k { min-width: 7.5em; }
+.opts .opt[hidden] { display: none; }
+.summary { margin: 4px 0 0; font-size: 14px; color: var(--muted); text-align: center; text-shadow: 0 2px 8px #000; }
+.opts .opt { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 4px 10px; }
+.opts .opt-k { min-width: 0; }
+.opts .choice { flex-wrap: nowrap; }
+.opts .choice button { font-size: 16px; padding: 4px 8px 10px; }
+.opts .rate { min-width: 0; gap: 10px; }
+.opts .rate-label { min-width: 5.4em; font-size: 15px; white-space: nowrap; }

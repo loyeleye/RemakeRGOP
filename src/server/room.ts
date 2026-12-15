@@ -6,7 +6,7 @@ import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINES, shrineById, shrineFor } from "../engine/maps.js";
 import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
-import { FLAMES, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, MATCH_SECONDS, MATCH_TARGET, SCORE_CAP_SECONDS, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -48,6 +48,8 @@ export class Room {
   /** Power-ups on the field (the multiplayer demo), off by default. */
   /** How often power-up tokens appear (index into TOKEN_RATES); 0, Never, means power-ups are off. */
   private tokenRate = 0;
+  /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20 };
   private get powerups() {
     return this.tokenRate > 0;
   }
@@ -175,6 +177,15 @@ export class Room {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         this.tokenRate = msg.on ? TOKEN_RATES.length - 1 : 0;
         return this.broadcastRoom();
+      case "match": {
+        if (seat.id !== this.host || this.phase !== "lobby") return;
+        const steps = (v: unknown, r: { min: number; max: number; step: number }) =>
+          typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
+        if (msg.mode === "timed" || msg.mode === "score") this.match.mode = msg.mode;
+        if (steps(msg.seconds, MATCH_SECONDS)) this.match.seconds = msg.seconds!;
+        if (steps(msg.target, MATCH_TARGET)) this.match.target = msg.target!;
+        return this.broadcastRoom();
+      }
       case "tokenRate":
         if (seat.id !== this.host || this.phase !== "lobby") return;
         if (!Number.isInteger(msg.rate) || msg.rate < 0 || msg.rate >= TOKEN_RATES.length) return;
@@ -272,7 +283,12 @@ export class Room {
       connected.map((s) => ({ id: s.id, guild: s.guild, name: s.name })),
       this.seed(),
       undefined,
-      { powerups: this.powerups, tokenGap: TOKEN_RATES[this.tokenRate]!.gap },
+      {
+        powerups: this.powerups,
+        tokenGap: TOKEN_RATES[this.tokenRate]!.gap,
+        roundTicks: Math.round(((this.match.mode === "timed" ? this.match.seconds : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        target: this.match.mode === "score" ? this.match.target : undefined,
+      },
     );
     this.phase = "countdown";
     this.countdown = COUNTDOWN_TICKS;
@@ -330,6 +346,7 @@ export class Room {
       teams: this.teams,
       powerups: this.powerups,
       tokenRate: this.tokenRate,
+      match: { ...this.match },
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,

@@ -43,10 +43,25 @@ export interface RoomView {
   powerups: boolean;
   /** How often tokens appear: an index into TOKEN_RATES, 0 (Never) to 4 (Very often). */
   tokenRate: number;
+  /** Match type: a timed round (most light when time runs out) or a race to a score. */
+  match: MatchSettings;
   players: LobbyPlayer[];
   countdown: number;
   lastScores: number[] | null;
 }
+
+export type MatchMode = "timed" | "score";
+export interface MatchSettings {
+  mode: MatchMode;
+  /** Timed: the round's length, 60 to 300 seconds in steps of 30. */
+  seconds: number;
+  /** Score: first guild to this many points, 5 to 50 in steps of 5. */
+  target: number;
+}
+export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
+export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
+/** A race to a score still stops at this many seconds, and the highest score wins. */
+export const SCORE_CAP_SECONDS = 600;
 
 export type ClientMsg =
   | { t: "hello"; name: string; token?: string }
@@ -58,6 +73,7 @@ export type ClientMsg =
   | { t: "teams"; teams: number }
   | { t: "powerups"; on: boolean }
   | { t: "tokenRate"; rate: number }
+  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }
