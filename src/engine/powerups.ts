@@ -8,10 +8,10 @@ import { Mover, Tile, cheb, type Board, type Pt } from "./board.js";
 /** Seconds to ticks on the 600 ms clock, rounded down (20 s is 33 ticks). */
 const s = (sec: number) => Math.floor(sec / 0.6);
 
-export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar";
+export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar" | "fetch";
 
 /** The power-ups built so far, in the order of the design doc. */
-export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "eye", "wall", "dark", "jump", "inertia", "mud", "flare", "solar"];
+export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "eye", "wall", "dark", "jump", "inertia", "mud", "flare", "solar", "fetch"];
 
 /** What each one asks for when it's used: a spot on the map, a lamplighter, or nothing. */
 export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
@@ -27,6 +27,7 @@ export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
   mud: null,
   flare: "spot",
   solar: null,
+  fetch: null,
 };
 
 export const POWER_NAMES: Record<PowerKind, string> = {
@@ -42,6 +43,7 @@ export const POWER_NAMES: Record<PowerKind, string> = {
   mud: "Mud",
   flare: "Flare",
   solar: "Solar",
+  fetch: "Fetcher",
 };
 
 export const POWER_BLURBS: Record<PowerKind, string> = {
@@ -57,6 +59,7 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   mud: "Every opposing lamplighter can't run.",
   flare: "Click a spot: after 5 s, rival orbs that move through it vanish.",
   solar: "Orbs you click are solar charged: worth 2, and nothing stops them.",
+  fetch: "Two lantern bugs each carry one of your orbs to the brazier. Any pull or push breaks them.",
 };
 
 /** Colour of each power-up's token and effects (code-drawn, no art). */
@@ -73,6 +76,7 @@ export const POWER_COLORS: Record<PowerKind, string> = {
   mud: "#9a7448",
   flare: "#ff5a2e",
   solar: "#ffd23a",
+  fetch: "#ffb347",
 };
 
 export const POWER = {
@@ -105,6 +109,8 @@ export const POWER = {
   solar: s(8),
   solarOrbs: 5,
   solarCharge: s(20),
+  /** Fetcher: lantern bugs summoned, each after its own orb. */
+  fetchBugs: 2,
   /** Evil Eye: the offspring wakes 15 s after it's placed and lives 20 s. */
   eyeWake: s(15),
   eyeLife: s(20),
@@ -200,6 +206,8 @@ export interface PowerSnapshot {
   coast: number[];
   /** Offspring from Evil Eyes: asleep (wakes in `wake` ticks) or hunting (`left` ticks to live). */
   eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number; face: number }[];
+  /** Fetcher lantern bugs: where they are, the orb they are after, and whether they carry it. */
+  bugs: { id: number; guild: number; x: number; y: number; px: number; py: number; wisp: number; carrying: boolean }[];
   /** Darkness: ticks until it falls, and ticks of dark left. */
   dark: { in: number; left: number } | null;
 }

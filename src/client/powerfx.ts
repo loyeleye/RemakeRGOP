@@ -181,6 +181,42 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
     g.globalAlpha = 1;
   }
 
+  // Fetcher lantern bugs (placeholder until the model exists): a glowing body with two flapping
+  // wings, a thin line to the orb they're after, and the orb held under them once they carry it.
+  for (const b of pw.bugs ?? []) {
+    const x = lerp(b.px, b.x) + 0.5, y = lerp(b.py, b.y) + 0.5;
+    const s = cam.toScreen(x, y, b.carrying ? 1.6 : 1.0);
+    const r = Math.max(9, cam.scale * 0.4);
+    if (!b.carrying) {
+      const w = snap.wisps.find((o) => o.id === b.wisp);
+      if (w) {
+        const ws = cam.toScreen(w.x + 0.5, w.y + 0.5, 0.5);
+        g.strokeStyle = "rgba(255,179,71,0.45)";
+        g.setLineDash([3, 5]);
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(s.x, s.y);
+        g.lineTo(ws.x, ws.y);
+        g.stroke();
+        g.setLineDash([]);
+      }
+    }
+    const flap = Math.abs(Math.sin(now * 0.03 + b.id));
+    g.fillStyle = "rgba(255,240,210,0.6)";
+    for (const side of [-1, 1]) {
+      g.beginPath();
+      g.ellipse(s.x + side * r * 0.9, s.y - r * 0.4, r * 0.8, r * (0.25 + 0.35 * flap), side * 0.5, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.shadowColor = POWER_COLORS.fetch;
+    g.shadowBlur = 14;
+    g.fillStyle = POWER_COLORS.fetch;
+    g.beginPath();
+    g.arc(s.x, s.y, r * 0.55, 0, Math.PI * 2);
+    g.fill();
+    g.shadowBlur = 0;
+  }
+
   // Offspring: asleep, a closed eye with its wake-up countdown; awake, a dark body with one eye.
   for (const e of pw.eyes) {
     const x = lerp(e.px, e.x) + 0.5, y = lerp(e.py, e.y) + 0.5;

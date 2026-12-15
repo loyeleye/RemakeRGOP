@@ -285,6 +285,8 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
   if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
+  const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
+  if (myBugs) fx.push(`${myBugs} lantern bug${myBugs > 1 ? "s" : ""} fetching`);
   if (p?.solar) fx.push(`Solar ${secs(p.solar)}: click your orbs (${p.solarLeft ?? 0} left)`);
   const dk = snap?.power?.dark;
   if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}` : `Dark for ${secs(dk.left)}`);

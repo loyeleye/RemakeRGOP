@@ -110,6 +110,16 @@ export enum Grip {
   Loose = 3,
 }
 
+/** A Fetcher lantern bug: it flies at walk speed to its orb, then carries it straight to the brazier. */
+export interface Bug {
+  id: number;
+  guild: Guild;
+  pos: Pt;
+  prev: Pt;
+  wisp: number;
+  carrying: boolean;
+}
+
 export interface Wisp {
   id: number;
   guild: Guild;
@@ -360,6 +370,9 @@ export class Game {
   /** The way to the brazier from every tile, for chain-mates drifting in (rebuilt when walls change). */
   private drain: { version: number; d: Int32Array } | null = null;
   eyes: Offspring[] = [];
+  /** Fetcher lantern bugs. */
+  bugs: Bug[] = [];
+  private bugIds = 0;
   private eyeIds = 0;
   /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
   darkAt = 0;
@@ -518,6 +531,7 @@ export class Game {
     }
     if (this.opts.powerups) {
       this.pickUpTokens();
+      this.stepBugs();
       this.stepEyes();
       this.warmUp();
     }
@@ -570,6 +584,8 @@ export class Game {
     if (this.opts.powerups) {
       // Linked in a static chain: it moves with the wisp ahead (see chainPass).
       if (w.lead !== null && !held) return;
+      // Carried by a lantern bug: it goes where the bug goes (see stepBugs).
+      if (!held && this.bugs.some((b) => b.carrying && b.wisp === w.id)) return;
       // A chain-mate scored: it drifts in a tile a tick.
       if (w.drift && !held && !w.target) {
         const next = this.drainStep(w);
@@ -1081,6 +1097,18 @@ export class Game {
         this.tideUntil[p.guild] = this.tick + POWER.tide;
         used = true;
         break;
+      case "fetch": {
+        // Two lantern bugs, each after a different one of your orbs, picked at random.
+        const taken = new Set(this.bugs.map((b) => b.wisp));
+        const pool = this.wisps.filter((w) => w.guild === p.guild && !taken.has(w.id) && !this.board.inBankZone(w.pos) && w.frozen <= this.tick);
+        if (!pool.length || this.isDark()) break;
+        for (let k = 0; k < POWER.fetchBugs && pool.length; k++) {
+          const w = pool.splice(this.rng.int(pool.length), 1)[0]!;
+          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false });
+        }
+        used = true;
+        break;
+      }
       case "solar":
         p.solarUntil = this.tick + POWER.solar;
         p.solarLeft = POWER.solarOrbs;
@@ -1171,6 +1199,8 @@ export class Game {
 
   /** A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way. */
   private powerTouch(p: Lamplighter, w: Wisp, off: Pt) {
+    // Any staff on a lantern bug's orb breaks the bug (it drops the orb).
+    this.bugs = this.bugs.filter((b) => b.wisp !== w.id);
     this.unlink(w);
     w.drift = false;
     w.coastBy = null;
@@ -1493,6 +1523,65 @@ export class Game {
     this.eyes = this.eyes.filter((e) => e.until > this.tick);
   }
 
+  /**
+   * Fetcher lantern bugs fly a tile a tick (diagonals too) straight at their orb, pick it up,
+   * then carry it straight to the brazier, where it scores as they vanish. They're fragile: a
+   * staff on their orb (see powerTouch), an awake offspring next to them, or the dark (unless
+   * they already carry their orb) breaks them, and they drop what they carry.
+   */
+  private stepBugs() {
+    const c = this.board.center;
+    const awake = this.eyes.filter((e) => this.tick >= e.wakeAt);
+    const keep: Bug[] = [];
+    for (const b of this.bugs) {
+      b.prev = b.pos;
+      const w = this.wisps[b.wisp];
+      if (!w) continue;
+      // Something else moved the orb it carries (a flare, a respawn): it's lost it.
+      if (b.carrying && !samePt(w.pos, b.pos)) continue;
+      if (!b.carrying && this.isDark()) continue;
+      if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
+      const goal = b.carrying ? c : w.pos;
+      if (!samePt(b.pos, goal)) {
+        const straight = pt(b.pos.x + sign(goal.x - b.pos.x), b.pos.y + sign(goal.y - b.pos.y));
+        const ok = (q: Pt) => this.board.inside(q) && this.board.passable(q, Mover.Walker);
+        let next: Pt | null = ok(straight) ? straight : null;
+        if (!next) next = this.board.walkPath(b.pos, goal, true)[0] ?? null;
+        if (next) b.pos = next;
+      }
+      if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) {
+        if (b.carrying) w.prev = w.pos;
+        continue;
+      }
+      if (!b.carrying && cheb(b.pos, w.pos) <= 0) {
+        b.carrying = true;
+        this.unlink(w);
+        this.letGo(w);
+        w.target = null;
+        w.drift = false;
+        w.coastBy = null;
+        w.skate = null;
+        w.glide = 0;
+        w.relay = 0;
+      }
+      if (b.carrying) {
+        w.prev = w.pos;
+        w.pos = b.pos;
+        if (this.board.inBankZone(w.pos)) {
+          // Home: it scores as the bug vanishes.
+          this.scores[w.guild]! += w.solar > this.tick ? 2 : 1;
+          this.banks.push({ tick: this.tick, wisp: w.id, guild: w.guild });
+          this.chainScored(w);
+          this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+          w.prev = w.pos;
+          continue;
+        }
+      }
+      keep.push(b);
+    }
+    this.bugs = keep;
+  }
+
   /** Is this spot in an offspring's cone: within 6 tiles, within 35 degrees either side of where it faces, and in its sight? */
   inCone(e: { pos: Pt; face: number }, at: Pt) {
     const dx = at.x - e.pos.x, dy = at.y - e.pos.y;
@@ -1618,6 +1707,7 @@ export class Game {
               warnLeft: e.warn === null ? 0 : Math.max(0, e.warnUntil - this.tick),
               face: e.face,
             })),
+            bugs: this.bugs.map((b) => ({ id: b.id, guild: b.guild, x: b.pos.x, y: b.pos.y, px: b.prev.x, py: b.prev.y, wisp: b.wisp, carrying: b.carrying })),
             dark: this.darkUntil > this.tick ? { in: Math.max(0, this.darkAt - this.tick), left: this.darkUntil - Math.max(this.tick, this.darkAt) } : null,
           }
         : undefined,

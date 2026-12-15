@@ -438,6 +438,65 @@ describe("power-ups", () => {
     expect(e.nextJump > g.tick).toBe(true);
   });
 
+  it("Fetcher: two bugs each fetch a different one of your orbs to the brazier and score it", () => {
+    const g = game(3);
+    const mine = g.wisps.filter((w) => w.guild === 0);
+    mine.forEach((w, i) => (w.pos = w.prev = pt(4 + i * 3, 4)));
+    give(g, 1, "fetch");
+    g.command(1, { use: {} });
+    g.step();
+    expect(g.bugs.length).toBe(2);
+    expect(new Set(g.bugs.map((b) => b.wisp)).size).toBe(2);
+    expect(g.bugs.every((b) => g.wisps[b.wisp]!.guild === 0)).toBe(true);
+    const start = g.scores[0]!;
+    for (let i = 0; i < 40 && g.bugs.length; i++) g.step();
+    expect(g.bugs).toEqual([]);
+    expect(g.scores[0]).toBe(start + 2);
+  });
+
+  it("Fetcher: any pull or push breaks the bug and the orb drops where it is", () => {
+    const g = game(2);
+    const mine = g.wisps.filter((w) => w.guild === 0);
+    mine[0]!.pos = mine[0]!.prev = pt(3, 16);
+    mine[1]!.pos = mine[1]!.prev = pt(3, 10);
+    give(g, 1, "fetch");
+    g.command(1, { use: {} });
+    g.step();
+    // Let them reach their orbs (3 tiles away) and pick them up.
+    for (let i = 0; i < 4; i++) g.step();
+    const b = g.bugs.find((x) => x.wisp === mine[0]!.id)!;
+    expect(b.carrying).toBe(true);
+    const rival = player(g, 2);
+    rival.pos = pt(b.pos.x + 3, b.pos.y);
+    rival.mode = "push";
+    g.command(2, { action: { kind: "staff", wisp: mine[0]!.id } });
+    g.step();
+    expect(g.bugs.some((x) => x.wisp === mine[0]!.id)).toBe(false);
+    expect(g.bugs.length).toBe(1);
+  });
+
+  it("Fetcher: the dark breaks bugs that aren't carrying yet, and an offspring breaks any", () => {
+    const g = game(2);
+    const mine = g.wisps.filter((w) => w.guild === 0);
+    mine[0]!.pos = mine[0]!.prev = pt(4, 13);
+    mine[1]!.pos = mine[1]!.prev = pt(22, 22);
+    give(g, 1, "fetch");
+    g.command(1, { use: {} });
+    g.step();
+    g.step();
+    const near = g.bugs.find((x) => x.wisp === mine[0]!.id)!;
+    expect(near.carrying).toBe(true);
+    g.darkAt = g.tick + 1;
+    g.darkUntil = g.tick + 50;
+    g.step();
+    g.step();
+    expect(g.bugs.map((x) => x.wisp)).toEqual([mine[0]!.id]);
+    const b = g.bugs[0]!;
+    g.eyes.push({ id: 0, guild: 1, pos: pt(b.pos.x + 2, b.pos.y), prev: pt(b.pos.x + 2, b.pos.y), wakeAt: 0, until: g.tick + 100, warn: null, warnUntil: 0, nextJump: g.tick + 99, face: 0 } as never);
+    g.step();
+    expect(g.bugs).toEqual([]);
+  });
+
   it("Evil Eye: with nothing in sight it jumps toward the nearest target, and walks between jumps", () => {
     const g = game();
     for (const w of g.wisps) w.pos = w.prev = pt(24, 24);
