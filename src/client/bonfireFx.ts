@@ -156,6 +156,61 @@ function ringMesh(r: number) {
   return m;
 }
 
+// ---------------------------------------------------------------- the glow wall
+
+// A tall, see-through curtain of light standing on the rim: brightest at the ground, fading out
+// toward the top, with soft streaks of heat rising up it.
+const WALL_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const WALL_FRAG = /* glsl */ `
+uniform float uTime;
+uniform float uStrength;
+uniform vec3 uFire;
+uniform vec3 uHot;
+varying vec2 vUv;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+void main() {
+  float h = vUv.y;
+  float fade = pow(1.0 - h, 1.6);
+  float streak = noise(vec2(vUv.x * 60.0, h * 3.0 - uTime * 1.2)) * 0.7 + noise(vec2(vUv.x * 140.0 + uTime * 0.3, h * 6.0 - uTime * 2.0)) * 0.3;
+  float a = fade * (0.35 + 0.65 * streak) * uStrength;
+  vec3 col = mix(uFire, uHot, fade * streak);
+  gl_FragColor = vec4(col * a, a);
+}`;
+
+/** The wall's height (tiles) and how bright it is when burning, moving, and at a pulse's flare. */
+export const BONFIRE_WALL = { height: 3.4, flareOut: 0.9, burning: 1.6, moving: 0.8, flare: 1.0 };
+
+function wallMesh(r: number) {
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: WALL_VERT,
+    fragmentShader: WALL_FRAG,
+    uniforms: {
+      uTime: { value: 0 },
+      uStrength: { value: BONFIRE_WALL.burning },
+      uFire: { value: new THREE.Color(BONFIRE_LOOK.fire) },
+      uHot: { value: new THREE.Color(BONFIRE_LOOK.hot) },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r + BONFIRE_WALL.flareOut, r, BONFIRE_WALL.height, 96, 1, true), mat);
+  m.position.y = BONFIRE_WALL.height / 2 + 0.02;
+  m.renderOrder = 3;
+  return m;
+}
+
 // ---------------------------------------------------------------- the bonfire
 
 interface Ember {
@@ -188,6 +243,8 @@ export class BonfireFx {
   private ring: THREE.Mesh;
   private ghost: THREE.Mesh;
   private ghostRoot = new THREE.Group();
+  private wall: THREE.Mesh;
+  private ghostWall: THREE.Mesh;
   private flames: THREE.Sprite[] = [];
   private embers: Ember[] = [];
   private trail: Ember[] = [];
@@ -204,6 +261,10 @@ export class BonfireFx {
     this.root.add(this.ring);
     this.ghost = ringMesh(r);
     this.ghostRoot.add(this.ghost);
+    this.wall = wallMesh(r);
+    this.root.add(this.wall);
+    this.ghostWall = wallMesh(r);
+    this.ghostRoot.add(this.ghostWall);
     const flameMat = new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     for (let i = 0; i < BONFIRE_LOOK.flames; i++) {
       const s = new THREE.Sprite(flameMat.clone());
@@ -338,6 +399,9 @@ export class BonfireFx {
     }
 
     this.light.intensity = (moving ? 3 : 6) + this.flare * 10 + Math.sin(time * 9) * 0.8;
+    const wu = (this.wall.material as THREE.ShaderMaterial).uniforms;
+    wu.uTime!.value = time;
+    wu.uStrength!.value = (moving ? BONFIRE_WALL.moving : BONFIRE_WALL.burning) + this.flare * BONFIRE_WALL.flare;
 
     // The next spot's ghost: turning dashes, breathing.
     this.ghostRoot.visible = !!v.next && v.showNext && !moving;
@@ -348,6 +412,9 @@ export class BonfireFx {
       g.uniforms.uDash!.value = 1;
       g.uniforms.uStrength!.value = 1.1 + 0.4 * Math.sin(time * 5);
       g.uniforms.uCharge!.value = 0;
+      const gw = (this.ghostWall.material as THREE.ShaderMaterial).uniforms;
+      gw.uTime!.value = time;
+      gw.uStrength!.value = 0.3 + 0.12 * Math.sin(time * 5);
     }
   }
 
@@ -359,5 +426,7 @@ export class BonfireFx {
     for (const e of this.trail) this.world.remove(e.s);
     this.ring.geometry.dispose();
     this.ghost.geometry.dispose();
+    this.wall.geometry.dispose();
+    this.ghostWall.geometry.dispose();
   }
 }
