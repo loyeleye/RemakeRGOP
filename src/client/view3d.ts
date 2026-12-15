@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import { TokenFx } from "./tokenFx.js";
+import { BonfireFx } from "./bonfireFx.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
@@ -223,6 +224,31 @@ function loadGlb(path: string, done: (g: GLTF) => void) {
       .catch(() => {
         /* missing model: the overlay's stand-in stays */
       });
+  });
+}
+
+/** The run 4 offspring (rigged, clips idle, walk, crawl, feed, stagger, stunned, recoil, stunshut, leap, die), once loaded. */
+let offspringModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number } | null = null;
+
+/** Is the offspring model in? Until then the overlay draws the plain eye. */
+export function offspringModelReady() {
+  return !!offspringModel;
+}
+
+/** How the offspring is drawn: its width in tiles (measured from the model: hands at y 0, facing +Z), and the eye's charge colour. */
+export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
+
+export function loadOffspringModel() {
+  loadGlb("models/offspring.glb", (g) => {
+    g.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true;
+      // The lights it has eaten and its wound belong to the story fight; here it starts empty.
+      if (/^light_\d$|^wound$/.test(m.name)) m.visible = false;
+    });
+    const size = new THREE.Box3().setFromObject(g.scene, true).getSize(new THREE.Vector3());
+    offspringModel = { scene: g.scene, clips: g.animations, width: Math.max(size.x, size.z) || 3.38 };
   });
 }
 
@@ -938,6 +964,12 @@ export class World {
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
   private tokens = new Map<number, { root: THREE.Group; spin: THREE.Object3D | null; kind: PowerKind; glow: THREE.Sprite; fx: TokenFx }>();
   private lastTokenTime = 0;
+  private bonfire: BonfireFx | null = null;
+  /** The brazier's own fire, put out in Bonfire (where it doesn't score). */
+  private brazierFlames: THREE.Object3D[] = [];
+  private bonfireTick = -1;
+  /** Evil Eye offspring: the model, its mixer and clip, its eye's material, and where it was last tick. */
+  private offspring = new Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; eye: THREE.MeshStandardMaterial | null; face: number; leapUntil: number; lastTick: number }>();
   private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
   /** Bugs playing their burst clip, and the sparkle bursts they left. */
@@ -1382,6 +1414,7 @@ export class World {
     const fireGlow = glowSprite("#ff7a20", 2.6, 0.3);
     fireGlow.position.set(cx, 3.0, cz);
     g.add(fireGlow);
+    this.brazierFlames = [fire, embers, fireGlow];
     const pillarU = { value: 0 };
     this.timeUniforms.push(pillarU);
     const pillar = new THREE.Mesh(
@@ -1830,7 +1863,9 @@ export class World {
     const time = st.now / 1000;
     for (const u of this.timeUniforms) u.value = time;
     for (const f of this.floaters) f.obj.position.y = f.y + Math.sin(time * 0.25 * f.drift + f.phase) * 0.8;
-    this.brazierLight.intensity = 18 + Math.sin(time * 9) * 3 + Math.sin(time * 23) * 2;
+    const cold = !!st.snap.bonfire;
+    for (const f of this.brazierFlames) f.visible = !cold;
+    this.brazierLight.intensity = cold ? 4 : 18 + Math.sin(time * 9) * 3 + Math.sin(time * 23) * 2;
     const { vents, portcullis } = this.gimmicks;
     if (vents) {
       // The plume flares on the eruption tick and fades over the next one; the core glows hotter as it nears.
@@ -1981,6 +2016,95 @@ export class World {
       r.glow.scale.setScalar(1.3 + Math.sin(time * 4 + tk.id) * 0.1);
     }
     for (const [id, r] of this.tokens) if (!seenT.has(id)) (r.fx.dispose(), this.scene.remove(r.root), this.tokens.delete(id));
+
+    // Bonfire: the ring of fire (active, the next spot, or gliding there) and its 3 s scoring pulse.
+    const fire = st.snap.bonfire;
+    if (fire) {
+      this.bonfire ??= new BonfireFx(this.scene, fire.r);
+      const ease = (k: number) => k * k * (3 - 2 * k);
+      let ax = fire.x, ay = fire.y;
+      let heading: { x: number; z: number } | null = null;
+      if (fire.state === "moving" && fire.from) {
+        const k = ease(Math.min(1, (fire.travel + Math.min(1, st.t)) / fire.travelOf));
+        ax = fire.from.x + (fire.x - fire.from.x) * k;
+        ay = fire.from.y + (fire.y - fire.from.y) * k;
+        const len = Math.hypot(fire.x - fire.from.x, fire.y - fire.from.y) || 1;
+        heading = { x: (fire.x - fire.from.x) / len, z: (fire.y - fire.from.y) / len };
+      }
+      const fresh = st.snap.tick !== this.bonfireTick;
+      this.bonfireTick = st.snap.tick;
+      const pulsed = fresh && fire.state === "active" && fire.pulseIn === 0;
+      const every = 5;
+      this.bonfire.update(time, tokenDt, {
+        at: { x: this.worldX(b, ax), z: this.worldZ(b, ay) },
+        next: fire.next ? { x: this.worldX(b, fire.next.x), z: this.worldZ(b, fire.next.y) } : null,
+        r: fire.r,
+        state: fire.state,
+        showNext: fire.moveIn <= 8,
+        charge: fire.state === "active" ? Math.min(1, (((every - fire.pulseIn) % every) + Math.min(1, st.t)) / every) : 0,
+        pulse: pulsed ? { color: fire.scored !== null ? GUILD_COLORS[fire.scored]! : null, points: fire.points } : null,
+        heading,
+      });
+    } else if (this.bonfire) {
+      this.bonfire.dispose();
+      this.bonfire = null;
+    }
+
+    // Evil Eye offspring: the run 4 model. Asleep it lies stunned; awake it walks after its target,
+    // leaps on a jump, and stands still to stare while its eye charges, the eye glowing hotter.
+    const seenO = new Set<number>();
+    if (offspringModel) {
+      for (const e of st.snap.power?.eyes ?? []) {
+        seenO.add(e.id);
+        let r = this.offspring.get(e.id);
+        if (!r) {
+          const body = skeletonClone(offspringModel.scene);
+          body.scale.setScalar(OFFSPRING_LOOK.wide / offspringModel.width);
+          let eye: THREE.MeshStandardMaterial | null = null;
+          body.traverse((o) => {
+            const m = o as THREE.Mesh;
+            if (m.isMesh && m.name === "eye" && !eye) {
+              eye = (m.material as THREE.MeshStandardMaterial).clone();
+              m.material = eye;
+            }
+          });
+          const root = new THREE.Group();
+          root.add(body);
+          this.scene.add(root);
+          const mixer = new THREE.AnimationMixer(body);
+          const actions: Record<string, THREE.AnimationAction> = {};
+          for (const c of offspringModel.clips) actions[c.name] = mixer.clipAction(c);
+          for (const n of ["leap", "recoil"]) if (actions[n]) (actions[n]!.setLoop(THREE.LoopOnce, 1), (actions[n]!.clampWhenFinished = true));
+          r = { root, mixer, actions, clip: "", eye, face: e.face, leapUntil: 0, lastTick: st.snap.tick };
+          this.offspring.set(e.id, r);
+        }
+        const x = st.prev ? e.px + (e.x - e.px) * Math.min(1, st.t) : e.x;
+        const y = st.prev ? e.py + (e.y - e.py) * Math.min(1, st.t) : e.y;
+        r.root.position.set(this.worldX(b, x), 0, this.worldZ(b, y));
+        // Turn smoothly to the way it faces (the engine's angle is on the grid, y down = world +Z).
+        const want = Math.atan2(Math.cos(e.face), Math.sin(e.face));
+        r.face = lerpAngle(r.face, want, Math.min(1, tokenDt * 8));
+        r.root.rotation.y = r.face;
+        const moved = Math.hypot(e.x - e.px, e.y - e.py);
+        if (moved > 1.5 && st.snap.tick !== r.lastTick) r.leapUntil = time + 0.9;
+        r.lastTick = st.snap.tick;
+        const clip = e.wake > 0 ? "stunned" : time < r.leapUntil ? "leap" : e.warn !== null ? "idle" : moved > 0 ? "walk" : "idle";
+        if (clip !== r.clip && r.actions[clip]) {
+          const next = r.actions[clip]!;
+          next.reset().play();
+          const prev = r.actions[r.clip];
+          if (prev) next.crossFadeFrom(prev, 0.15, false);
+          r.clip = clip;
+        }
+        r.mixer.update(tokenDt);
+        if (r.eye) {
+          const k = e.warn !== null ? 1 - e.warnLeft / 5 : 0;
+          r.eye.emissive = new THREE.Color(OFFSPRING_LOOK.charge);
+          r.eye.emissiveIntensity = e.wake > 0 ? 0 : k * 2.5;
+        }
+      }
+    }
+    for (const [id, r] of this.offspring) if (!seenO.has(id)) (this.scene.remove(r.root), this.offspring.delete(id));
 
     // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp hangs
     // under its lantern, full size and full light. A bug is at most half a lamplighter, wings included.

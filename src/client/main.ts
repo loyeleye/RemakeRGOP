@@ -7,8 +7,9 @@ import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlaye
 import { Room } from "../server/room.js";
 import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
+import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadTokenModels, type DrawState } from "./view3d.js";
+import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -55,6 +56,10 @@ function onServer(m: ServerMsg) {
       noteTokens(snap, m.snap);
       prevSnap = snap && snap.tick === m.snap.tick - 1 ? snap : null;
       snap = m.snap;
+      {
+        const mine = m.snap.players.find((p) => p.id === me);
+        if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
+      }
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
@@ -393,11 +398,50 @@ function renderRail(myVote: string | null) {
 }
 let lastLeading = "";
 
+/**
+ * The line under the HUD: the rules, big, during the countdown and the first seconds of a round;
+ * in Bonfire, then, what the bonfire is doing (who holds it, when it pulses, when it moves).
+ */
+function renderMatchNote(mode: MatchMode | undefined, s: GameSnapshot | null) {
+  const el = $("match-note");
+  if (!room || !mode || (room.phase !== "countdown" && room.phase !== "playing")) return void (el.hidden = true);
+  const secs = (ticks: number) => Math.max(0, Math.ceil((ticks * tickMs) / 1000));
+  const early = room.phase === "countdown" || (s?.tick ?? 0) < 7;
+  el.classList.toggle("rules", early);
+  el.classList.remove("moving");
+  if (early) {
+    el.hidden = false;
+    el.innerHTML = `<b>${matchCall(room.match)}</b><br>${MODE_HINTS[mode]}`;
+    return;
+  }
+  const fire = s?.bonfire;
+  if (mode !== "bonfire" || !fire) return void (el.hidden = true);
+  el.hidden = false;
+  if (fire.state === "moving") {
+    el.classList.add("moving");
+    el.textContent = "The bonfire is moving. Follow it!";
+    return;
+  }
+  const held = fire.held;
+  const top = Math.max(...held);
+  const leaders = held.flatMap((h, g) => (h === top ? [g] : []));
+  const pulse = `pulse in ${secs(fire.pulseIn || 5)}s`;
+  const soon = fire.moveIn <= 8 ? ` · moves in ${secs(fire.moveIn)}s` : "";
+  const name = (g: number) => `<b style="color:${GUILD_COLORS[g]}">${GUILD_NAMES[g]}</b>`;
+  const tally = held.slice(0, room.teams).join("–");
+  el.innerHTML =
+    top === 0
+      ? `Pull your wisps into the bonfire · ${pulse}${soon}`
+      : leaders.length > 1
+        ? `Tied in the bonfire ${tally}: nobody scores · ${pulse}${soon}`
+        : `${name(leaders[0]!)} holds the bonfire ${tally} · +${top} in ${secs(fire.pulseIn || 5)}s${soon}`;
+}
+
 /** One short line under the match type, saying how a round is won. */
 const MODE_HINTS: Record<MatchMode, string> = {
   timed: "Bank the most wisps before the clock runs out.",
   score: "First guild to the target wins.",
-  bonfire: "The brazier doesn't score. Hold more wisps than anyone in the moving bonfire.",
+  bonfire: "The brazier doesn't score. Every 3 s, the guild with the most wisps inside the ring of fire scores that many. The ring moves every 20 s.",
   lastlight: "Your guild's flame burns down. Bank wisps to feed it. Go dark and you're out.",
 };
 
@@ -454,7 +498,8 @@ function renderHud() {
   const m = room.match;
   const total = m?.mode === "timed" || m?.mode === "bonfire" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
   const fire = s?.bonfire;
-  const fireNote = fire && room.phase !== "countdown" ? ` · bonfire moves in ${Math.max(0, Math.ceil((fire.moveIn * tickMs) / 1000))}s` : "";
+  const fireNote = "";
+  renderMatchNote(m?.mode, s);
   const left = s ? total - s.tick : total;
   const tide = shrineFor(room.shrine, room.teams).gimmicks.tide;
   const tideNote = tide && s && room.phase !== "countdown" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
@@ -1236,6 +1281,8 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
 
 loadModels();
 loadTokenModels();
+loadOffspringModel();
+armOffspringSfx();
 render();
 
 const urlCode = new URLSearchParams(location.search).get("room") ?? /^#room-([a-z]{4})$/i.exec(location.hash)?.[1] ?? null;

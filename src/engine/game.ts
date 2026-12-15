@@ -115,7 +115,12 @@ export interface GameOptions {
 }
 
 /** Bonfire: the ring's reach (tiles from its centre), how often it moves, and how often it scores. */
-export const BONFIRE = { radius: 2.5, move: 33, every: 5, golden: 3 } as const;
+/**
+ * Bonfire: the ring's radius (tiles); how long it burns in one spot (ticks, 17 s), then how long it
+ * takes to glide to the next (5 ticks, 3 s, no scoring on the way); a scoring pulse every `every`
+ * ticks (3 s) while it burns; a golden wisp counts `golden`; and the next spot shows for its last `warn` ticks.
+ */
+export const BONFIRE = { radius: 2.5, hold: 28, travel: 5, every: 5, golden: 3, warn: 8 } as const;
 /** Last light: a full flame (60 s), and what a banked wisp gives back (15 s). */
 export const LAST_LIGHT = { full: 100, bank: 25 } as const;
 /** Golden wisp: how often one appears (30 s) and what it's worth when banked. */
@@ -252,7 +257,21 @@ export interface GameSnapshot {
   scores: number[];
   wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean }[];
   /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
-  bonfire?: { x: number; y: number; r: number; moveIn: number; next: { x: number; y: number } | null; scored: Guild | null };
+  /**
+   * Bonfire: where it burns (or, while moving, where it's going), its radius, and its state.
+   * active: burning at (x, y); it starts moving in `moveIn` ticks, to `next`, and pulses (scores) in `pulseIn`.
+   * moving: gliding from `from` to (x, y), `travel` ticks into `travelOf`; nothing scores.
+   * `held`: each guild's count inside the ring now (golden counts 3); `scored`: who scored on this tick and how much.
+   */
+  bonfire?: {
+    x: number; y: number; r: number;
+    state: "active" | "moving";
+    moveIn: number; pulseIn: number;
+    next: { x: number; y: number } | null;
+    from: { x: number; y: number } | null; travel: number; travelOf: number;
+    held: number[];
+    scored: Guild | null; points: number;
+  };
   /** Last light: each guild's flame in ticks (0 = out). */
   flames?: number[];
   players: {
@@ -509,9 +528,24 @@ export class Game {
     if (opts.powerups) this.tokenSpots = this.fairSpots();
     if (opts.bonfire) {
       // Open ground away from the brazier that's fair to every guild's start.
-      this.bonfireSpots = this.fairSpots().filter((q) => cheb(q, this.board.center) >= 3 && this.board.passable(q, Mover.Walker));
+      // Spots fair to every guild, off the brazier, with the whole ring on open, dry ground.
+      const open = (q: Pt) => {
+        let n = 0, ok = 0;
+        for (let dy = -3; dy <= 3; dy++)
+          for (let dx = -3; dx <= 3; dx++) {
+            if (Math.hypot(dx, dy) > BONFIRE.radius) continue;
+            const p = pt(q.x + dx, q.y + dy);
+            n++;
+            if (this.board.tile(p) === Tile.Water) return false;
+            if (this.board.passable(p, Mover.Walker)) ok++;
+          }
+        return ok / n >= 0.85;
+      };
+      const fair = this.fairSpots().filter((q) => cheb(q, this.board.center) >= 3 && this.board.passable(q, Mover.Walker));
+      const clear = fair.filter(open);
+      this.bonfireSpots = clear.length >= 2 ? clear : fair;
       this.bonfireAt = this.pickBonfire(null);
-      this.bonfireMoves = BONFIRE.move;
+      this.bonfireMoves = BONFIRE.hold;
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
     }
     if (opts.lastLight) this.flames = new Array(this.teams).fill(LAST_LIGHT.full);
@@ -1133,12 +1167,28 @@ export class Game {
   bonfireAt: Pt = pt(0, 0);
   bonfireNext: Pt | null = null;
   private bonfireMoves = 0;
+  /** While it glides: where from, and the tick it arrives (it burns again from then). */
+  bonfireFrom: Pt | null = null;
+  private bonfireArrives = 0;
+  bonfirePoints = 0;
   private bonfireSpots: Pt[] = [];
   bonfireScored: Guild | null = null;
 
   /** Is this tile inside the bonfire ring? */
   inBonfire(p: Pt) {
-    return Math.hypot(p.x - this.bonfireAt.x, p.y - this.bonfireAt.y) <= BONFIRE.radius;
+    return !this.bonfireMoving() && Math.hypot(p.x - this.bonfireAt.x, p.y - this.bonfireAt.y) <= BONFIRE.radius;
+  }
+
+  /** Is the bonfire gliding to its next spot? */
+  bonfireMoving() {
+    return this.tick < this.bonfireArrives;
+  }
+
+  /** Each guild's hold on the ring right now (a golden wisp counts 3). */
+  bonfireHeld() {
+    const held = new Array<number>(this.teams).fill(0);
+    for (const w of this.wisps) if (this.inBonfire(w.pos)) held[w.guild]! += w.golden ? BONFIRE.golden : 1;
+    return held;
   }
 
   private pickBonfire(not: Pt | null): Pt {
@@ -1148,21 +1198,31 @@ export class Game {
   }
 
   private bonfireTick() {
+    // Time to go: glide to the next spot (announced for the last few ticks), then burn there.
     if (this.tick >= this.bonfireMoves) {
+      this.bonfireFrom = this.bonfireAt;
       this.bonfireAt = this.bonfireNext ?? this.pickBonfire(this.bonfireAt);
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
-      this.bonfireMoves = this.tick + BONFIRE.move;
+      this.bonfireArrives = this.tick + BONFIRE.travel;
+      this.bonfireMoves = this.bonfireArrives + BONFIRE.hold;
     }
     this.bonfireScored = null;
-    if (this.tick % BONFIRE.every !== 0) return;
-    // The guild with the most wisps in the ring scores them (a golden one counts 3); a tie scores nobody.
-    const held = new Array<number>(this.teams).fill(0);
-    for (const w of this.wisps) if (this.inBonfire(w.pos)) held[w.guild]! += w.golden ? BONFIRE.golden : 1;
+    this.bonfirePoints = 0;
+    if (this.bonfireMoving() || this.bonfirePulseIn() !== 0) return;
+    // The pulse: the guild with the most wisps in the ring scores them (a golden one counts 3); a tie scores nobody.
+    const held = this.bonfireHeld();
     const top = Math.max(...held);
     if (top === 0 || held.filter((h) => h === top).length > 1) return;
     const g = held.indexOf(top) as Guild;
     this.scores[g]! += top;
     this.bonfireScored = g;
+    this.bonfirePoints = top;
+  }
+
+  /** Ticks to the next scoring pulse: every BONFIRE.every ticks after it starts burning in a spot. */
+  private bonfirePulseIn() {
+    const since = this.tick - this.bonfireArrives;
+    return since <= 0 ? BONFIRE.every : (BONFIRE.every - (since % BONFIRE.every)) % BONFIRE.every;
   }
 
   /** Last light: each guild's flame, in ticks; 0 is out. */
@@ -1874,9 +1934,16 @@ export class Game {
               x: this.bonfireAt.x,
               y: this.bonfireAt.y,
               r: BONFIRE.radius,
+              state: this.bonfireMoving() ? ("moving" as const) : ("active" as const),
               moveIn: Math.max(0, this.bonfireMoves - this.tick),
+              pulseIn: this.bonfireMoving() ? BONFIRE.every : this.bonfirePulseIn(),
               next: this.bonfireNext ? { x: this.bonfireNext.x, y: this.bonfireNext.y } : null,
+              from: this.bonfireMoving() && this.bonfireFrom ? { x: this.bonfireFrom.x, y: this.bonfireFrom.y } : null,
+              travel: this.bonfireMoving() ? BONFIRE.travel - (this.bonfireArrives - this.tick) : 0,
+              travelOf: BONFIRE.travel,
+              held: this.bonfireHeld(),
               scored: this.bonfireScored,
+              points: this.bonfirePoints,
             },
           }
         : {}),

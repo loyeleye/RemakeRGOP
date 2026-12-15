@@ -5,7 +5,7 @@ import { Tile, type Board } from "../engine/board.js";
 import type { GameSnapshot } from "../engine/game.js";
 import { POWER, POWER_COLORS, type PowerKind } from "../engine/powerups.js";
 import type { Camera } from "./view3d.js";
-import { GUILD_COLORS, bugModelReady, tokenModelReady } from "./view3d.js";
+import { GUILD_COLORS, bugModelReady, offspringModelReady, tokenModelReady } from "./view3d.js";
 
 export interface Aim {
   kind: PowerKind;
@@ -224,13 +224,16 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
     const x = lerp(e.px, e.x) + 0.5, y = lerp(e.py, e.y) + 0.5;
     const s = cam.toScreen(x, y, 1.1);
     const r = Math.max(14, cam.scale * 0.9);
+    const model = offspringModelReady();
     if (e.wake > 0) {
       ground(g, cam, x, y, 1.2, POWER_COLORS.eye, 2, "rgba(40,0,20,0.35)");
-      g.strokeStyle = POWER_COLORS.eye;
-      g.lineWidth = 3;
-      g.beginPath();
-      g.ellipse(s.x, s.y, r * 0.7, r * 0.12, 0, 0, Math.PI * 2);
-      g.stroke();
+      if (!model) {
+        g.strokeStyle = POWER_COLORS.eye;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.ellipse(s.x, s.y, r * 0.7, r * 0.12, 0, 0, Math.PI * 2);
+        g.stroke();
+      }
       g.fillStyle = "#fff";
       g.font = `700 ${Math.max(12, r * 0.6)}px system-ui, sans-serif`;
       g.textAlign = "center";
@@ -238,6 +241,7 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
       continue;
     }
     const base = cam.toScreen(x, y, 0);
+    if (!model) {
     g.fillStyle = "rgba(0,0,0,0.45)";
     g.beginPath();
     g.ellipse(base.x, base.y, r, r * 0.4, 0, 0, Math.PI * 2);
@@ -259,6 +263,8 @@ export function drawPower(g: CanvasRenderingContext2D, cam: Camera, board: Board
     g.beginPath();
     g.arc(s.x + Math.cos(look) * r * 0.22, s.y + Math.sin(look) * r * 0.15, r * 0.24, 0, Math.PI * 2);
     g.fill();
+    }
+    void base;
     // Staring: its cone, brighter as the eye charges (the run 4 eye).
     if (e.warn !== null) {
       const k = 1 - e.warnLeft / 5;
@@ -497,49 +503,11 @@ function shade(g: CanvasRenderingContext2D, cam: Camera, x: number, y: number, n
   g.restore();
 }
 
-/** When each guild's bonfire score was last seen, so the ring can flash in their colour. */
-let fireFlash: { guild: number; at: number } | null = null;
-let lastFireTick = -1;
-
 /**
- * Match-type marks that don't need power-ups: the Bonfire ring (and where it goes next), and a
- * gold crown of sparks on the golden wisp.
+ * Match-type marks that don't need power-ups: a gold crown of sparks on the golden wisp.
  */
 export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSnapshot, prev: GameSnapshot | null, t: number, now: number) {
-  const fire = snap.bonfire;
-  if (fire) {
-    if (fire.scored !== null && snap.tick !== lastFireTick) fireFlash = { guild: fire.scored, at: now };
-    lastFireTick = snap.tick;
-    const cx = fire.x + 0.5;
-    const cy = fire.y + 0.5;
-    const flash = fireFlash && now - fireFlash.at < 700 ? 1 - (now - fireFlash.at) / 700 : 0;
-    const flicker = 0.75 + 0.25 * Math.sin(now / 90) * Math.sin(now / 37);
-    ground(g, cam, cx, cy, fire.r, `rgba(255, 150, 50, ${0.7 + 0.3 * flicker})`, 5, `rgba(255, 120, 30, ${0.2 + 0.08 * flicker})`);
-    ground(g, cam, cx, cy, fire.r - 0.35, "rgba(255, 220, 120, 0.5)", 2, null);
-    if (flash > 0) ground(g, cam, cx, cy, fire.r + 0.3 * (1 - flash), hexA(GUILD_COLORS[fireFlash!.guild] ?? "#ffffff", flash), 5, null);
-    // Flames licking up around the rim.
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * Math.PI * 2 + now / 2400;
-      const h = 0.45 + 0.45 * Math.abs(Math.sin(now / 160 + i * 1.7));
-      const b = cam.toScreen(cx + Math.cos(a) * fire.r, cy + Math.sin(a) * fire.r, 0.05);
-      const top = cam.toScreen(cx + Math.cos(a) * fire.r, cy + Math.sin(a) * fire.r, 0.05 + h);
-      g.strokeStyle = i % 2 ? "rgba(255, 210, 90, 0.8)" : "rgba(255, 110, 30, 0.8)";
-      g.lineWidth = 4;
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(b.x, b.y);
-      g.lineTo(top.x, top.y);
-      g.stroke();
-    }
-    // Where it goes next, in its last few ticks: a dashed, blinking ring.
-    if (fire.next && fire.moveIn <= 8) {
-      g.setLineDash([6, 6]);
-      g.globalAlpha = Math.floor(now / 250) % 2 ? 0.9 : 0.45;
-      ground(g, cam, fire.next.x + 0.5, fire.next.y + 0.5, fire.r, "rgba(255, 190, 90, 1)", 2, null);
-      g.setLineDash([]);
-      g.globalAlpha = 1;
-    }
-  }
+  // (The Bonfire ring itself is drawn in 3D: bonfireFx.ts.)
   const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, t);
   for (const w of snap.wisps) {
     if (!w.gold) continue;

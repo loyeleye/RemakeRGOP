@@ -714,6 +714,32 @@ describe("match types", () => {
     expect(g.winner()).toBe(0);
   });
 
+  it("Bonfire: it burns in a spot, then glides to the next over 5 ticks without scoring, then burns there", () => {
+    const g = new Game(openShrine(), two, 7, 2, { bonfire: true, roundTicks: 1000 });
+    g.step();
+    let s = g.snapshot().bonfire!;
+    expect(s.state).toBe("active");
+    const next = s.next!;
+    while (g.snapshot().bonfire!.state === "active") g.step();
+    s = g.snapshot().bonfire!;
+    expect(s.state).toBe("moving");
+    expect(s).toMatchObject({ x: next.x, y: next.y, travelOf: 5 });
+    expect(s.from).not.toBeNull();
+    let moving = 0;
+    while (g.snapshot().bonfire!.state === "moving") {
+      // Nothing scores on the way, however many wisps sit where it's going.
+      for (const w of g.wisps) w.pos = pt(next.x, next.y);
+      const before = g.scores.join();
+      g.step();
+      if (g.snapshot().bonfire!.state === "moving") expect(g.scores.join()).toBe(before);
+      moving++;
+    }
+    expect(moving).toBeGreaterThanOrEqual(4);
+    expect(moving).toBeLessThanOrEqual(5);
+    // Burning again: the first pulse comes 5 ticks after it lands.
+    expect(g.snapshot().bonfire!.pulseIn).toBe(5);
+  });
+
   it("Bonfire: a tie in the ring scores nobody", () => {
     const g = new Game(openShrine(), two, 7, 2, { bonfire: true, roundTicks: 1000 });
     for (let i = 0; i < 12; i++) {
