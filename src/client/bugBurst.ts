@@ -40,26 +40,30 @@ export class BugBurst {
    * @param scale the bug's size in world units (its body height); 0.6 for the demo
    * @param tint  optional wisp colour mixed into some sparkles (e.g. when it was carrying)
    */
-  constructor(pos: THREE.Vector3, scale = 0.6, tint?: THREE.ColorRepresentation, count = 40) {
+  constructor(pos: THREE.Vector3, scale = 0.6, tint?: THREE.ColorRepresentation, count = 64) {
     this.root.position.copy(pos);
     const tex = starTexture();
     const palette = [new THREE.Color("#fff4d6"), new THREE.Color("#ffd27a"), new THREE.Color("#ffe9b0"), new THREE.Color("#ffffff")];
     if (tint) palette.push(new THREE.Color(tint), new THREE.Color(tint));
     for (let i = 0; i < count; i++) {
-      const col = palette[i % palette.length]!.clone().multiplyScalar(2.2);
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      // Every other star is solid in the team colour (normal blending), so the burst still reads on
+      // light stone, where glowing white-gold alone washes out.
+      const solid = i % 2 === 1;
+      const col = solid ? new THREE.Color(tint ?? "#ff9a00") : palette[i % palette.length]!.clone().multiplyScalar(2.2);
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, transparent: true, depthWrite: false, depthTest: false, blending: solid ? THREE.NormalBlending : THREE.AdditiveBlending }));
+      s.renderOrder = 10;
       // Outward on a sphere, a bit more up than down, like the lantern breathing out.
       const dir = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 1.6 - 0.5, Math.random() * 2 - 1).normalize();
       const speed = scale * (1.8 + Math.random() * 2.6);
-      const size = scale * (0.08 + Math.random() * 0.14);
+      const size = scale * (0.16 + Math.random() * 0.22);
       s.scale.setScalar(size);
       this.root.add(s);
-      this.bits.push({ s, v: dir.multiplyScalar(speed), life: 0.55 + Math.random() * 0.65, age: -Math.random() * 0.08, size, spin: (Math.random() - 0.5) * 8 });
+      this.bits.push({ s, v: dir.multiplyScalar(speed), life: 0.9 + Math.random() * 0.8, age: -Math.random() * 0.08, size, spin: (Math.random() - 0.5) * 8 });
     }
     this.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color("#fff1c9").multiplyScalar(3), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.flash.scale.setScalar(0.001);
     this.root.add(this.flash);
-    this.flashSize = scale * 1.6;
+    this.flashSize = scale * 2.6;
   }
   private flashSize: number;
 
@@ -82,7 +86,7 @@ export class BugBurst {
       b.v.y += 0.35 * dt;                      // a gentle lift, like embers
       b.s.position.addScaledVector(b.v, dt);
       const twinkle = 0.65 + 0.35 * Math.sin(b.age * 38 + b.spin * 10);
-      b.s.material.opacity = (1 - t) ** 1.5 * twinkle;
+      b.s.material.opacity = (1 - t) ** 0.8 * twinkle;
       b.s.scale.setScalar(b.size * (t < 0.15 ? t / 0.15 : 1 - 0.5 * t));
       b.s.material.rotation += b.spin * dt;
     }

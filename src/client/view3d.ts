@@ -1690,7 +1690,7 @@ export class World {
       // Gone (broken, faded or home at the brazier): it bursts into sparkles.
       this.bugs.delete(id);
       rig.root.updateMatrixWorld(true);
-      this.bursts.push(spawnBugBurst(this.scene, rig.root.localToWorld(rig.core.clone()), 1.1, rig.carrying ? GUILD_COLORS[rig.guild] : undefined));
+      this.bursts.push(spawnBugBurst(this.scene, rig.root.localToWorld(rig.core.clone()), 1.6, GUILD_COLORS[rig.guild]));
       rig.light.visible = false;
       if (rig.mixer && bugBurstClip) {
         rig.mixer.stopAllAction();
