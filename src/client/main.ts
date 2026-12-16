@@ -8,6 +8,7 @@ import { Room } from "../server/room.js";
 import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
+import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
 
@@ -49,6 +50,7 @@ function onServer(m: ServerMsg) {
         snap = prevSnap = null;
       }
       if (room.phase === "countdown" && was !== "countdown") cam.follow = true;
+      setMusic(room.phase === "countdown" || room.phase === "playing" ? room.shrine : null);
       render();
       break;
     }
@@ -119,6 +121,7 @@ function botLevel(): "easy" | "medium" | "hard" {
 }
 
 function leave() {
+  setMusic(null);
   const l = link;
   link = null;
   l?.close();
@@ -1283,6 +1286,7 @@ loadModels();
 loadTokenModels();
 loadOffspringModel();
 armOffspringSfx();
+armMusic(document.getElementById("music") as HTMLButtonElement | null);
 render();
 
 const urlCode = new URLSearchParams(location.search).get("room") ?? /^#room-([a-z]{4})$/i.exec(location.hash)?.[1] ?? null;
