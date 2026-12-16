@@ -124,7 +124,8 @@ export const BONFIRE = { radius: 2.5, hold: 28, travel: 5, every: 5, golden: 3, 
 /** Last light: a full flame (60 s), and what a banked wisp gives back (15 s). */
 export const LAST_LIGHT = { full: 100, bank: 25 } as const;
 /** Golden wisp: how often one appears (30 s) and what it's worth when banked. */
-export const GOLDEN = { every: 50, value: 5 } as const;
+/** Golden wisp: worth `value`, or `solar` if it was also solar charged; any guild can pull it, and a touch makes it theirs. */
+export const GOLDEN = { every: 50, value: 5, solar: 6 } as const;
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
 export enum Grip {
@@ -177,8 +178,10 @@ export interface Wisp {
   solar: number;
   /** Inertia: the lamplighter whose pull or push it is coasting on (null when none). */
   coastBy: number | null;
-  /** Golden wisp: worth GOLDEN.value when banked. */
+  /** Golden wisp: worth GOLDEN.value when banked. Anyone can pull it, and a touch claims it. */
   golden?: boolean;
+  /** A claimed golden wisp's own guild, which it goes back to once it's banked. */
+  home?: Guild;
 }
 
 export interface Lamplighter {
@@ -1005,7 +1008,14 @@ export class Game {
   /** Pull works on your own guild's wisps; push works on any wisp. */
   canAffect(p: Lamplighter, w: Wisp) {
     if (w.frozen > this.tick) return false;
-    return p.mode === "push" || w.guild === p.guild;
+    return p.mode === "push" || w.guild === p.guild || !!w.golden;
+  }
+
+  /** A golden wisp belongs to whoever touched it last. */
+  private claimGold(p: Lamplighter, w: Wisp) {
+    if (!w.golden || w.guild === p.guild) return;
+    w.home ??= w.guild;
+    w.guild = p.guild;
   }
 
   inReach(p: Lamplighter, w: Wisp) {
@@ -1019,6 +1029,7 @@ export class Game {
 
   private touch(p: Lamplighter, w: Wisp, fresh: boolean) {
     if (fresh) p.slipped = false;
+    this.claimGold(p, w);
     if (fresh && this.mossHp.size) this.chipMoss(p, w);
     // Pulling together: a teammate already pulled this wisp this tick, so it heads for the
     // point between all of them instead.
@@ -1151,14 +1162,21 @@ export class Game {
    */
   /** A wisp reaches the brazier: its guild scores (and in Last light, its flame is fed). */
   private bankWisp(w: Wisp) {
-    const value = w.golden ? GOLDEN.value : this.opts.powerups && w.solar > this.tick ? 2 : 1;
+    const solar = this.opts.powerups && w.solar > this.tick;
+    const value = w.golden ? (solar ? GOLDEN.solar : GOLDEN.value) : solar ? 2 : 1;
     w.golden = false;
-    if (this.opts.lastLight) {
-      if (this.flames[w.guild] === 0) return;
-      this.flames[w.guild] = Math.min(LAST_LIGHT.full, this.flames[w.guild]! + LAST_LIGHT.bank * value);
+    // The guild that banked it scores; a claimed golden wisp then goes back to its own guild.
+    const g = w.guild;
+    if (w.home !== undefined) {
+      w.guild = w.home;
+      w.home = undefined;
     }
-    this.scores[w.guild]! += value;
-    this.banks.push({ tick: this.tick, wisp: w.id, guild: w.guild });
+    if (this.opts.lastLight) {
+      if (this.flames[g] === 0) return;
+      this.flames[g] = Math.min(LAST_LIGHT.full, this.flames[g]! + LAST_LIGHT.bank * value);
+    }
+    this.scores[g]! += value;
+    this.banks.push({ tick: this.tick, wisp: w.id, guild: g });
   }
 
   // ---------------------------------------------------------------- match types
@@ -1452,7 +1470,8 @@ export class Game {
 
   /** Solar: a click on one of your orbs while charging charges it. */
   private solarCharge(p: Lamplighter, w: Wisp | undefined) {
-    if (!w || p.solarUntil <= this.tick || p.solarLeft <= 0 || w.guild !== p.guild || w.solar > this.tick) return;
+    if (!w || p.solarUntil <= this.tick || p.solarLeft <= 0 || (w.guild !== p.guild && !w.golden) || w.solar > this.tick) return;
+    this.claimGold(p, w);
     w.solar = this.tick + POWER.solarCharge;
     w.frozen = 0;
     p.solarLeft--;

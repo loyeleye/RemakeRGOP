@@ -49,3 +49,29 @@ describe("bots in each match type", () => {
     expect(g.winner()).toBe(0);
   });
 });
+
+describe("golden wisp", () => {
+  it("anyone can pull it, a touch claims it, and it goes home after banking", () => {
+    const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6, { golden: true });
+    const w = g.wisps.find((q) => q.guild === 1)!;
+    w.golden = true;
+    const p = g.players[0]!;
+    expect(g.canAffect({ ...p, mode: "pull" }, w)).toBe(true);
+    (g as unknown as { claimGold(p: unknown, w: unknown): void }).claimGold(p, w);
+    expect(w.guild).toBe(0);
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(w);
+    expect(g.scores[0]).toBe(5);
+    expect(w.guild).toBe(1);
+    expect(w.golden).toBe(false);
+  });
+
+  it("is worth 6 if it was solar charged, for whichever guild banks it", () => {
+    const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6, { golden: true, powerups: true });
+    const w = g.wisps.find((q) => q.guild === 0)!;
+    w.golden = true;
+    w.solar = g.tick + 50;
+    (g as unknown as { claimGold(p: unknown, w: unknown): void }).claimGold(g.players[1]!, w);
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(w);
+    expect(g.scores[1]).toBe(6);
+  });
+});

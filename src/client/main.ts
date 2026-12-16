@@ -697,7 +697,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
     for (const w of snap.wisps) {
       const c = cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
       const d = Math.hypot(c.x - sx, c.y - sy);
-      const usable = p && (p.mode === "push" || w.guild === p.guild);
+      const usable = p && (p.mode === "push" || w.guild === p.guild || !!w.gold);
       const score = d - (usable ? 6 : 0);
       if (d <= bigTapRadius() && (!near || score < near.d)) near = { id: w.id, d: score };
     }
@@ -707,7 +707,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   for (const w of snap.wisps) {
     const d = Math.hypot(w.x + 0.5 - t.x, w.y + 0.5 - t.y);
     // Prefer wisps your staff can affect right now.
-    const usable = p && (p.mode === "push" || w.guild === p.guild);
+    const usable = p && (p.mode === "push" || w.guild === p.guild || !!w.gold);
     const score = d - (usable ? 0.4 : 0);
     if (d <= radius && (!best || score < best.d)) best = { id: w.id, d: score };
   }
@@ -878,7 +878,7 @@ function padChoices() {
   if (!snap || !p) return [];
   const rivals = snap.wisps.some((w) => w.guild !== p.guild);
   return snap.wisps
-    .filter((w) => w.rim === 0 && (p.mode === "push" ? !rivals || w.guild !== p.guild : w.guild === p.guild))
+    .filter((w) => w.rim === 0 && (p.mode === "push" ? !rivals || w.guild !== p.guild : w.guild === p.guild || !!w.gold))
     .map((w) => ({ id: w.id, d: Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) }))
     .sort((a, b) => a.d - b.d);
 }

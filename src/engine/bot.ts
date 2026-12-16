@@ -171,7 +171,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   const dist = bankDistances(game.board);
   const W = game.board.width;
   const target = game.wisps
-    .filter((w) => w.guild === me.guild && live(w))
+    .filter((w) => (w.guild === me.guild || w.golden) && live(w))
     // Nearest to banking first, but a golden wisp (worth 5) is worth a detour.
     .sort((a, b) => (dist[a.pos.y * W + a.pos.x] ?? 0) - (a.golden ? 8 : 0) - ((dist[b.pos.y * W + b.pos.x] ?? 0) - (b.golden ? 8 : 0)))[0];
   if (!target) return fixMode ? { toggleMode: true, action: { kind: "idle" } } : null;
@@ -217,7 +217,7 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     if (me.action.kind === "walk" && samePt(me.action.to, to)) return fixMode ? { toggleMode: true } : null;
     return { action: { kind: "walk", to }, toggleMode: fixMode };
   };
-  const mine = game.wisps.filter((w) => w.guild === me.guild && !inRing(w.pos) && !game.board.inBankZone(w.pos)).sort(near);
+  const mine = game.wisps.filter((w) => (w.guild === me.guild || w.golden) && !inRing(w.pos) && !game.board.inBankZone(w.pos)).sort(near);
   const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w)) : undefined;
   if (pull) {
     note(game, me.id, { intent: `bonfire: pull wisp ${pull.id} into the ring` });
