@@ -125,6 +125,13 @@ export const BONFIRE = { radius: 2.5, hold: 28, travel: 5, every: 5, golden: 3, 
 export const LAST_LIGHT = { full: 100, bank: 25 } as const;
 /** Golden wisp: how often one appears (30 s) and what it's worth when banked. */
 /** Golden wisp: worth `value`, or `solar` if it was also solar charged; any guild can pull it, and a touch makes it theirs. */
+/**
+ * Rival orbs cost energy: each tick your staff is on another guild's orb uses `cost`, and each
+ * tick it isn't refills `refill`, up to `full`. So 8 ticks on rival orbs empties it, and it takes
+ * 10 ticks to fill again. Below `cost` you can't touch a rival orb.
+ */
+export const FOE_ENERGY = { full: 80, cost: 10, refill: 8 } as const;
+
 export const GOLDEN = { every: 50, value: 5, solar: 6 } as const;
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
@@ -186,6 +193,9 @@ export interface Wisp {
 
 export interface Lamplighter {
   id: number;
+  /** Energy for touching rival orbs (see FOE_ENERGY), and whether the staff was on one this tick. */
+  energy: number;
+  foeTouch: boolean;
   /** Join order inside the round: lower goes first and wins standing-wisp ties. */
   order: number;
   guild: Guild;
@@ -292,6 +302,8 @@ export interface GameSnapshot {
     /** Sliding on ice this tick. */
     slid: boolean;
     walkTo: Pt | null;
+    /** Energy for rival orbs, 0 to FOE_ENERGY.full (left out when full). */
+    energy?: number;
     /** Power-ups: the item held and ticks left on it, and effects on this lamplighter (ticks left). */
     item?: { kind: PowerKind; left: number; active?: boolean };
     double?: number;
@@ -498,6 +510,8 @@ export class Game {
       seen[r.guild]!++;
       this.players.push({
         id: r.id,
+        energy: FOE_ENERGY.full,
+        foeTouch: false,
         order,
         guild: r.guild,
         name: r.name,
@@ -903,6 +917,9 @@ export class Game {
   private stepPlayer(p: Lamplighter) {
     const cmd = this.queued.get(p.id);
     this.queued.delete(p.id);
+    // Energy for rival orbs: last tick's touch on one uses it, a tick off refills it.
+    p.energy = p.foeTouch ? Math.max(0, p.energy - FOE_ENERGY.cost) : Math.min(FOE_ENERGY.full, p.energy + FOE_ENERGY.refill);
+    p.foeTouch = false;
     // Last light: a guild whose flame is out stands snuffed for the rest of the round.
     if (this.opts.lastLight && this.flames[p.guild] === 0) {
       p.prev = p.pos;
@@ -978,6 +995,14 @@ export class Game {
         if (this.inReach(p, w)) {
           p.path = [];
           p.pathGoal = null;
+          // Another guild's orb takes energy; out of it, the staff lets go.
+          if (w.guild !== p.guild) {
+            if (p.energy < FOE_ENERGY.cost) {
+              p.action = { kind: "idle" };
+              break;
+            }
+            p.foeTouch = true;
+          }
           this.touch(p, w, fresh);
           this.touchSecond(p, w);
         } else {
@@ -1029,7 +1054,6 @@ export class Game {
 
   private touch(p: Lamplighter, w: Wisp, fresh: boolean) {
     if (fresh) p.slipped = false;
-    this.claimGold(p, w);
     if (fresh && this.mossHp.size) this.chipMoss(p, w);
     // Pulling together: a teammate already pulled this wisp this tick, so it heads for the
     // point between all of them instead.
@@ -1050,6 +1074,7 @@ export class Game {
     if (!p.slipped && this.loses(p, w)) p.slipped = true;
     p.beam = w.id;
     if (p.slipped) return;
+    this.claimGold(p, w);
     const off = flingOffset(p.pos, w.pos, p.mode);
     // Already right in front of the puller: the touch holds it but it doesn't move.
     w.target = off.x === 0 && off.y === 0 ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
@@ -1068,6 +1093,10 @@ export class Game {
     if (w.holder === null || w.holder === p.id || w.grip === Grip.Free) return false;
     const holder = this.players.find((q) => q.id === w.holder);
     if (!holder) return false;
+    // Your own guild's orb: you always win it back from a rival, and a rival never takes it from you.
+    const mine = (q: Lamplighter) => q.guild === w.guild;
+    if (mine(p) && !mine(holder)) return false;
+    if (!mine(p) && mine(holder)) return true;
     if (w.target) return true;
     if (w.grip === Grip.Loose) return false;
     return p.order > holder.order;
@@ -1936,6 +1965,7 @@ export class Game {
         slipped: p.slipped,
         slid: p.slid,
         walkTo: p.action.kind === "walk" ? p.action.to : null,
+        energy: p.energy < FOE_ENERGY.full ? p.energy : undefined,
         ...(this.opts.powerups
           ? {
               item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick, active: p.item.gaveTo !== undefined || undefined } : undefined,

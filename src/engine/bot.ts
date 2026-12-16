@@ -7,7 +7,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
+import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
 import { POWER, spotOk, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -136,7 +136,7 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
       .filter((w) => w.guild !== me.guild && live(w) && cheb(w.pos, c) <= 2 + style.pushy + ll + (w.golden ? 3 : 0) && w.target)
       .filter((w) => !game.opts.lastLight || (game.flames[w.guild] ?? 0) > 0)
       .sort((a, b) => cheb(a.pos, c) - cheb(b.pos, c))[0];
-    if (threat && game.inReach({ ...me, mode: "push" }, threat)) {
+    if (threat && me.energy >= FOE_ENERGY.cost && game.inReach({ ...me, mode: "push" }, threat)) {
       note(game, id, { intent: `push rival wisp ${threat.id} away from the rim` });
       if (me.action.kind === "staff" && me.action.wisp === threat.id && me.mode === "push") return null;
       return { action: { kind: "staff", wisp: threat.id }, toggleMode: me.mode !== "push" };
@@ -204,7 +204,7 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     const w = game.wisps[me.action.wisp];
     if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) : inRing(w.pos))) return null;
   }
-  if (style.pushy > 0 && !soon && !game.bonfireMoving()) {
+  if (style.pushy > 0 && !soon && !game.bonfireMoving() && me.energy >= FOE_ENERGY.cost) {
     const rival = game.wisps.filter((w) => w.guild !== me.guild && inRing(w.pos) && game.inReach({ ...me, mode: "push" }, w)).sort(near)[0];
     if (rival) {
       note(game, me.id, { intent: `bonfire: push rival wisp ${rival.id} out of the ring` });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BONFIRE, Game, ROUND_TICKS, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, FOE_ENERGY, Game, ROUND_TICKS, type JoinSpec } from "../src/engine/game.js";
 import { shrineFor } from "../src/engine/maps.js";
 import { BOT_HARD, BOT_MEDIUM, botCommand } from "../src/engine/bot.js";
 
@@ -73,5 +73,50 @@ describe("golden wisp", () => {
     (g as unknown as { claimGold(p: unknown, w: unknown): void }).claimGold(g.players[1]!, w);
     (g as unknown as { bankWisp(w: unknown): void }).bankWisp(w);
     expect(g.scores[1]).toBe(6);
+  });
+});
+
+describe("rival orbs", () => {
+  it("the owner's staff wins its own orb back from a rival's push", () => {
+    const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6);
+    const w = g.wisps.find((q) => q.guild === 0)!;
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    // Put both next to the orb, the rival first in order so it touches first each tick.
+    b.order = -1;
+    const free = (dx: number) => ({ x: w.pos.x + dx, y: w.pos.y });
+    a.pos = a.prev = free(-2) as never;
+    b.pos = b.prev = free(2) as never;
+    b.mode = "push";
+    g.command(2, { action: { kind: "staff", wisp: w.id } });
+    g.step();
+    g.command(1, { action: { kind: "staff", wisp: w.id } });
+    g.step();
+    expect(a.beam).toBe(w.id);
+    expect(a.slipped).toBe(false);
+    expect(w.holder).toBe(a.id);
+  });
+
+  it("touching rival orbs drains energy in 8 ticks and it refills in 10", () => {
+    const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6);
+    const p = g.players[1]!;
+    const w = g.wisps.find((q) => q.guild === 0)!;
+    p.mode = "push";
+    let touched = 0;
+    for (let i = 0; i < 30 && touched < 20; i++) {
+      p.pos = p.prev = { x: w.pos.x + 1, y: w.pos.y } as never;
+      if (!g.board.passable(p.pos, 0 as never)) break;
+      g.command(p.id, { action: { kind: "staff", wisp: w.id } });
+      g.step();
+      if (p.foeTouch) touched++;
+      else break;
+    }
+    expect(touched).toBe(8);
+    let ticks = 0;
+    while (p.energy < FOE_ENERGY.full && ticks < 30) {
+      g.command(p.id, { action: { kind: "idle" } });
+      g.step();
+      ticks++;
+    }
+    expect(ticks).toBe(10);
   });
 });

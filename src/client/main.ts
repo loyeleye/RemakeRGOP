@@ -1,7 +1,7 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
@@ -530,6 +530,13 @@ function renderHud() {
   staff.classList.toggle("push", p?.mode === "push");
   $("mode").textContent = p?.mode === "push" ? "→ Pull" : "→ Push";
   if (!document.body.classList.contains("touch")) $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
+  // Energy for rival orbs: a ring round the staff button that drains and refills; hidden when full.
+  const energy = p?.energy ?? FOE_ENERGY.full;
+  for (const b of [$("mode"), staff]) {
+    b.style.setProperty("--e", String(energy / FOE_ENERGY.full));
+    b.classList.toggle("spent", energy < FOE_ENERGY.full);
+    b.classList.toggle("drained", energy < FOE_ENERGY.cost);
+  }
   renderPowerHud(p);
 }
 

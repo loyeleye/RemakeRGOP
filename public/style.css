@@ -414,3 +414,22 @@ body.backdrop .menu-music { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) { .rite, .rite-flame i { animation: none; } }
 /* The round's controls step aside while the results show. */
 :has(> #results:not([hidden])) :is(.thumb, #use) { visibility: hidden; }
+/* Energy for rival orbs: a ring round the Pull/Push button that drains clockwise while your staff
+   is on another guild's orb and fills back up; it only shows while it isn't full, and turns red
+   when there's too little left to touch a rival orb. */
+#mode, #staff { position: relative; }
+#mode::after, #staff::after {
+  content: ""; position: absolute; inset: -6px; border-radius: inherit; pointer-events: none; padding: 4px;
+  background: conic-gradient(from 0deg, #ffc46b calc(var(--e, 1) * 360deg), rgba(255, 255, 255, 0.14) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity 0.25s; filter: drop-shadow(0 0 4px rgba(255, 170, 70, 0.7));
+}
+#mode.spent::after, #staff.spent::after { opacity: 1; }
+#mode.drained::after, #staff.drained::after {
+  background: conic-gradient(from 0deg, #ff5a4a calc(var(--e, 0) * 360deg), rgba(255, 90, 74, 0.25) 0);
+  filter: drop-shadow(0 0 5px rgba(255, 70, 60, 0.8)); animation: energy-low 0.6s ease-in-out infinite alternate;
+}
+@keyframes energy-low { from { opacity: 0.55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #mode.drained::after, #staff.drained::after { animation: none; } }
+.touch #mode::after { display: none; }
