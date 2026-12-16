@@ -13,11 +13,11 @@
 import * as THREE from "three";
 import type { PowerSnapshot } from "../engine/powerups.js";
 import { POWER_COLORS } from "../engine/powerups.js";
-import { dotTexture, flameTexture, ringMesh } from "./bonfireFx.js";
+import { dotTexture, flameTexture } from "./bonfireFx.js";
 
 export const MAP_FX = {
   /** Flare: flames round the rim when it burns. */
-  flareFlames: 16,
+  flareFlames: 26,
   /** Freeze shockwave: how long it rolls out (s). */
   freezeSec: 0.7,
   ice: "#cfefff",
@@ -40,7 +40,8 @@ function hexTint(col: string, k: number) {
 class FlareFx {
   root = new THREE.Group();
   private glow: THREE.Mesh;
-  private ring: THREE.Mesh;
+  private pit: THREE.Mesh;
+  private lava: THREE.Mesh;
   private fill: THREE.Mesh;
   private flames: THREE.Sprite[] = [];
   private sparks: { s: THREE.Sprite; born: number; life: number; a: number; d: number }[] = [];
@@ -71,9 +72,60 @@ class FlareFx {
     this.fill.rotation.x = -Math.PI / 2;
     this.fill.position.y = 0.05;
     this.root.add(this.fill);
-    this.ring = ringMesh(r + 0.5, POWER_COLORS.flare, col);
-    this.ring.visible = false;
-    this.root.add(this.ring);
+    // Lit, it's a low pit of see-through fire across the whole circle (the Bonfire is a tall ring
+    // with a wall of light; this stays near the ground): a dark scorched hollow with rolling flame
+    // in it, and short flames licking up all over.
+    this.pit = new THREE.Mesh(
+      new THREE.CircleGeometry(r + 0.5, 48),
+      new THREE.ShaderMaterial({
+        vertexShader: `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `varying vec2 vP; void main() {
+          float d = length(vP) / ${(r + 0.5).toFixed(2)};
+          // A scorched hollow: darkest in the middle, a soft edge.
+          gl_FragColor = vec4(vec3(0.06, 0.015, 0.005), 0.85 * smoothstep(1.0, 0.65, d));
+        }`,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    this.pit.rotation.x = -Math.PI / 2;
+    this.pit.position.y = 0.12;
+    this.pit.renderOrder = 20;
+    this.pit.visible = false;
+    this.root.add(this.pit);
+    this.lava = new THREE.Mesh(
+      new THREE.CircleGeometry(r + 0.45, 64),
+      new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uA: { value: new THREE.Color(col) }, uB: { value: new THREE.Color(POWER_COLORS.flare) }, uStrength: { value: 1 } },
+        vertexShader: `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform float uStrength; varying vec2 vP;
+          float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+          float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { s += a * n(p); p *= 2.1; a *= 0.5; } return s; }
+          void main() {
+            float d = length(vP) / ${(r + 0.45).toFixed(2)};
+            vec2 q = vP * 1.6;
+            float f = fbm(q + vec2(uTime * 0.6, -uTime * 0.9)) * 0.6 + fbm(q * 1.7 - vec2(uTime * 0.4, uTime * 1.3)) * 0.4;
+            // Fire licking over a dark pit: deep red, then orange, the guild's colour at the hot tips, white-gold at the hottest.
+            vec3 col = mix(vec3(0.55, 0.06, 0.0), vec3(1.0, 0.36, 0.05), smoothstep(0.35, 0.6, f));
+            col = mix(col, uA, smoothstep(0.62, 0.76, f));
+            col = mix(col, vec3(1.0, 0.95, 0.7), smoothstep(0.8, 0.92, f));
+            float edge = smoothstep(1.0, 0.8, d);
+            float a = 0.9 * smoothstep(0.36, 0.66, f) * edge * uStrength;
+            gl_FragColor = vec4(col * 1.6, a);
+          }`,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.NormalBlending,
+      }),
+    );
+    this.lava.rotation.x = -Math.PI / 2;
+    this.lava.position.y = 0.14;
+    this.lava.renderOrder = 21;
+    this.lava.visible = false;
+    this.root.add(this.lava);
     const fm = additive("#ffffff", 0.85, flameTexture());
     for (let i = 0; i < MAP_FX.flareFlames; i++) {
       const s = new THREE.Sprite(fm.clone());
@@ -104,19 +156,24 @@ class FlareFx {
       this.fill.geometry.dispose();
       this.fill.geometry = new THREE.RingGeometry(this.r + 0.35, this.r + 0.5, 64, 1, Math.PI / 2, -k * Math.PI * 2);
     }
-    this.ring.visible = burning;
+    this.pit.visible = this.lava.visible = burning;
+    this.glow.visible = !burning;
+    const fading = left <= MAP_FX.flickerAt && Math.floor(time * 6) % 2 === 1;
     if (burning) {
-      const u = (this.ring.material as THREE.ShaderMaterial).uniforms;
+      const u = (this.lava.material as THREE.ShaderMaterial).uniforms;
       u.uTime!.value = time;
-      u.uStrength!.value = left <= MAP_FX.flickerAt && Math.floor(time * 6) % 2 ? 0.5 : 1;
+      u.uStrength!.value = fading ? 0.45 : 1;
     }
     this.flames.forEach((s, i) => {
       s.visible = burning;
       if (!burning) return;
-      const a = (i / this.flames.length) * Math.PI * 2 + time * 0.3;
-      const flick = 0.55 + 0.45 * Math.abs(Math.sin(time * (6 + (i % 4)) + i * 1.9));
-      s.position.set(Math.cos(a) * (this.r + 0.5), 0.02, Math.sin(a) * (this.r + 0.5));
-      s.scale.set(0.3 + 0.1 * flick, 0.55 * flick + 0.2, 1);
+      // Spread over the whole pit (a sunflower spiral), short and see-through.
+      const a = i * 2.39996 + time * 0.15;
+      const rr = Math.sqrt((i + 0.5) / this.flames.length) * (this.r + 0.2);
+      const flick = 0.5 + 0.5 * Math.abs(Math.sin(time * (5 + (i % 5)) + i * 1.9));
+      s.position.set(Math.cos(a) * rr, 0.03, Math.sin(a) * rr);
+      s.scale.set(0.36 + 0.12 * flick, 0.45 * flick + 0.22, 1);
+      s.material.opacity = (fading ? 0.35 : 0.7) * (0.6 + 0.4 * flick);
     });
     for (const p of this.sparks) {
       let age = time - p.born;
@@ -128,11 +185,11 @@ class FlareFx {
         age = 0;
       }
       const k = age / p.life;
-      p.s.position.set(Math.cos(p.a) * p.d, 0.1 + k * (burning ? 1.6 : 0.9), Math.sin(p.a) * p.d);
+      p.s.position.set(Math.cos(p.a) * p.d, 0.1 + k * (burning ? 0.9 : 0.9), Math.sin(p.a) * p.d);
       p.s.scale.setScalar(0.14 * (1 - k) + 0.03);
       p.s.material.opacity = (burning ? 0.9 : 0.5) * Math.sin(Math.PI * k);
     }
-    this.light.intensity = burning ? 5 + Math.sin(time * 11) * 1 : 1.5 + Math.sin(time * 5) * 0.6;
+    this.light.intensity = burning ? 2 + Math.sin(time * 11) * 0.6 : 1.5 + Math.sin(time * 5) * 0.6;
     void dt;
   }
 
