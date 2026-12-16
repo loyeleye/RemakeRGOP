@@ -5,12 +5,13 @@
 import * as THREE from "three";
 import { TokenFx } from "./tokenFx.js";
 import { BonfireFx } from "./bonfireFx.js";
+import { MapFx } from "./mapFx.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { BugBurst, spawnBugBurst } from "./bugBurst.js";
-import { POWER_COLORS, POWER_KINDS, type PowerKind } from "../engine/powerups.js";
+import { POWER, POWER_COLORS, POWER_KINDS, type PowerKind } from "../engine/powerups.js";
 import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EMISSIVE } from "./playerfx.js";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -961,10 +962,14 @@ export class World {
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
+  /** Power-up effects on the map in 3D: flares, freeze, frozen orbs, solar, chain, tide, inertia. */
+  private mapFx: MapFx | null = null;
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
   private tokens = new Map<number, { root: THREE.Group; spin: THREE.Object3D | null; kind: PowerKind; glow: THREE.Sprite; fx: TokenFx }>();
   private lastTokenTime = 0;
   private bonfire: BonfireFx | null = null;
+  /** Earth Wall boulders, by tile: when each rose, and when it started sinking (once gone). */
+  private earthWalls = new Map<string, { root: THREE.Group; rock: THREE.Object3D; dust: THREE.Sprite; born: number; gone: number | null; seed: number }>();
   /** The brazier's own fire, put out in Bonfire (where it doesn't score). */
   private brazierFlames: THREE.Object3D[] = [];
   private bonfireTick = -1;
@@ -2050,6 +2055,96 @@ export class World {
       this.bonfire = null;
     }
 
+    // Earth Wall: a one-tile boulder that bursts up out of the ground, shakes in its last
+    // seconds, and sinks back down when it ends.
+    const seenWall = new Set<string>();
+    for (const w of st.snap.power?.walls ?? []) {
+      const key = `${w.x},${w.y}`;
+      seenWall.add(key);
+      let r = this.earthWalls.get(key);
+      if (!r || r.gone !== null) {
+        if (r) this.scene.remove(r.root);
+        const seed = (w.x * 73856093) ^ (w.y * 19349663);
+        const root = new THREE.Group();
+        let rock: THREE.Object3D;
+        const model = models.boulder;
+        if (model) {
+          rock = model.clone();
+          const a = model.userData.aspect as { w: number; d: number };
+          // One tile across, a little under a tile tall.
+          rock.scale.multiplyScalar(Math.min(0.95, 1.05 / Math.max(a.w, a.d, 0.01)));
+          rock.traverse((o) => {
+            const m = o as THREE.Mesh;
+            if (!m.isMesh) return;
+            const mat = (m.material as THREE.MeshStandardMaterial).clone();
+            mat.color.multiply(new THREE.Color("#b58a5a"));
+            m.material = mat;
+          });
+        } else {
+          const geo = new THREE.DodecahedronGeometry(0.5, 1);
+          geo.scale(1, 0.85, 1);
+          rock = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: "#7a5b3a", roughness: 1, flatShading: true }));
+          rock.position.y = 0.42;
+          rock.traverse((o) => ((o as THREE.Mesh).castShadow = (o as THREE.Mesh).receiveShadow = true));
+        }
+        rock.rotation.y = ((seed >>> 0) % 628) / 100;
+        const holder = new THREE.Group();
+        holder.add(rock);
+        root.add(holder);
+        const dust = glowSprite("#c9a77a", 1.8, 0);
+        dust.position.y = 0.2;
+        root.add(dust);
+        root.position.set(this.worldX(b, w.x), 0, this.worldZ(b, w.y));
+        this.scene.add(root);
+        r = { root, rock: holder, dust, born: time, gone: null, seed };
+        this.earthWalls.set(key, r);
+      }
+      const age = time - r.born;
+      const rise = Math.min(1, age / 0.3);
+      const pop = 1 - Math.pow(1 - rise, 3);
+      r.rock.position.y = -1 + pop + (rise < 1 ? 0 : Math.max(0, 0.08 * Math.sin(Math.min(1, (age - 0.3) / 0.2) * Math.PI)));
+      // Last seconds: it trembles.
+      const ending = w.left <= 5;
+      r.rock.position.x = ending ? Math.sin(time * 40 + r.seed) * 0.04 : 0;
+      r.rock.position.z = ending ? Math.cos(time * 37 + r.seed) * 0.04 : 0;
+      r.dust.material.opacity = Math.max(0, 0.6 * (1 - age / 0.8));
+      r.dust.scale.setScalar(1.2 + age * 1.5);
+    }
+    for (const [key, r] of this.earthWalls) {
+      if (seenWall.has(key)) continue;
+      r.gone ??= time;
+      const k = (time - r.gone) / 0.45;
+      r.rock.position.y = -k;
+      r.dust.material.opacity = Math.max(0, 0.45 * (1 - k));
+      r.dust.scale.setScalar(1.4 + k);
+      if (k >= 1) (this.scene.remove(r.root), this.earthWalls.delete(key));
+    }
+
+    // Power-up effects on the map.
+    {
+      const pw = st.snap.power;
+      this.mapFx ??= new MapFx(this.scene, GUILD_COLORS);
+      const slowed = pw
+        ? st.snap.wisps
+            .filter((w) => pw.tide.some((v, gd) => v > 0 && gd !== w.guild) && b.tile({ x: w.x, y: w.y }) === Tile.Water && !pw.solar.some(([id]) => id === w.id))
+            .map((w) => w.id)
+        : [];
+      this.mapFx.update(
+        time,
+        tokenDt,
+        st.snap.tick,
+        pw,
+        (x, y) => ({ x: this.worldX(b, x), z: this.worldZ(b, y) }),
+        (id) => this.wisps.get(id)?.core.getWorldPosition(new THREE.Vector3()) ?? null,
+        slowed,
+        (id) => {
+          const w = st.snap.wisps.find((q) => q.id === id);
+          return w ? { x: w.x - w.px, z: w.y - w.py } : null;
+        },
+        POWER.flareGlow,
+      );
+    }
+
     // Evil Eye offspring: the run 4 model. Asleep it lies stunned; awake it walks after its target,
     // leaps on a jump, and stands still to stare while its eye charges, the eye glowing hotter.
     const seenO = new Set<number>();
@@ -2324,7 +2419,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     g.fillStyle = "rgba(10,6,18,0.55)";
     roundRect(g, p.x - tw / 2, p.y - fs - 4, tw, fs + 8, 6);
     g.fill();
-    g.fillStyle = GUILD_COLORS[pl.guild]!;
+    // Your own name is white, so you can find yourself at a glance; everyone else's is in their guild's colour.
+    g.fillStyle = pl.id === st.me ? "#ffffff" : GUILD_COLORS[pl.guild]!;
     g.fillText(label, p.x, p.y);
   }
 }

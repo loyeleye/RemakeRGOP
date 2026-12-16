@@ -28,7 +28,7 @@ export const BONFIRE_LOOK = {
 // ---------------------------------------------------------------- textures
 
 let flameTex: THREE.Texture | null = null;
-function flameTexture() {
+export function flameTexture() {
   if (flameTex) return flameTex;
   const c = document.createElement("canvas");
   c.width = 32;
@@ -50,7 +50,7 @@ function flameTexture() {
 }
 
 let dotTex: THREE.Texture | null = null;
-function dotTexture() {
+export function dotTexture() {
   if (dotTex) return dotTex;
   const c = document.createElement("canvas");
   c.width = c.height = 32;
@@ -132,7 +132,7 @@ void main() {
   gl_FragColor = vec4(col * uStrength, alpha);
 }`;
 
-function ringMesh(r: number) {
+export function ringMesh(r: number, fire: string = BONFIRE_LOOK.fire, hot: string = BONFIRE_LOOK.hot) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: RING_VERT,
     fragmentShader: RING_FRAG,
@@ -142,8 +142,8 @@ function ringMesh(r: number) {
       uStrength: { value: 1 },
       uCharge: { value: 0 },
       uDash: { value: 0 },
-      uFire: { value: new THREE.Color(BONFIRE_LOOK.fire) },
-      uHot: { value: new THREE.Color(BONFIRE_LOOK.hot) },
+      uFire: { value: new THREE.Color(fire) },
+      uHot: { value: new THREE.Color(hot) },
     },
     transparent: true,
     depthWrite: false,
