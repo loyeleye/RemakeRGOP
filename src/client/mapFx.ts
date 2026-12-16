@@ -37,15 +37,15 @@ function hexTint(col: string, k: number) {
 
 // ---------------------------------------------------------------- flare
 
-/** How a lit Flare looks. Pick one with ?flare=haze|lanterns|ward in the page's address. */
+/** How a lit Flare looks: the rune ward (Ladi's pick). The others stay reachable with ?flare=haze|lanterns. */
 export type FlareLook = "haze" | "lanterns" | "ward";
 const FLARE_LOOKS: FlareLook[] = ["haze", "lanterns", "ward"];
 export const flareLook: FlareLook = (() => {
   try {
     const q = new URLSearchParams(location.search).get("flare") as FlareLook | null;
-    return q && FLARE_LOOKS.includes(q) ? q : "haze";
+    return q && FLARE_LOOKS.includes(q) ? q : "ward";
   } catch {
-    return "haze";
+    return "ward";
   }
 })();
 
