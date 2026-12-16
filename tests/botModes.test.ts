@@ -65,6 +65,22 @@ describe("golden wisp", () => {
     expect(w.golden).toBe(false);
   });
 
+  it("claiming one costs 5 ticks of energy, and needs that much", () => {
+    const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6, { golden: true });
+    const w = g.wisps.find((q) => q.guild === 1)!;
+    w.golden = true;
+    const p = g.players[0]!;
+    const claim = (g as unknown as { claimGold(p: unknown, w: unknown): void }).claimGold.bind(g);
+    p.energy = FOE_ENERGY.claim - 1;
+    claim(p, w);
+    expect(w.guild).toBe(1);
+    p.energy = FOE_ENERGY.full;
+    claim(p, w);
+    expect(w.guild).toBe(0);
+    g.step();
+    expect(p.energy).toBe(FOE_ENERGY.full - FOE_ENERGY.claim);
+  });
+
   it("is worth 6 if it was solar charged, for whichever guild banks it", () => {
     const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6, { golden: true, powerups: true });
     const w = g.wisps.find((q) => q.guild === 0)!;

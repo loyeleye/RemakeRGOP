@@ -128,9 +128,10 @@ export const LAST_LIGHT = { full: 100, bank: 25 } as const;
 /**
  * Rival orbs cost energy: each tick your staff is on another guild's orb uses `cost`, and each
  * tick it isn't refills `refill`, up to `full`. So 8 ticks on rival orbs empties it, and it takes
- * 10 ticks to fill again. Below `cost` you can't touch a rival orb.
+ * 10 ticks to fill again. Below `cost` you can't touch a rival orb. Claiming a rival's golden
+ * wisp costs `claim` (5 ticks' worth) at once, and you need that much to try.
  */
-export const FOE_ENERGY = { full: 80, cost: 10, refill: 8 } as const;
+export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50 } as const;
 
 export const GOLDEN = { every: 50, value: 5, solar: 6 } as const;
 
@@ -997,11 +998,12 @@ export class Game {
           p.pathGoal = null;
           // Another guild's orb takes energy; out of it, the staff lets go.
           if (w.guild !== p.guild) {
-            if (p.energy < FOE_ENERGY.cost) {
+            if (p.energy < (w.golden ? FOE_ENERGY.claim : FOE_ENERGY.cost)) {
               p.action = { kind: "idle" };
               break;
             }
-            p.foeTouch = true;
+            // A golden wisp's cost is paid when it's claimed (claimGold).
+            if (!w.golden) p.foeTouch = true;
           }
           this.touch(p, w, fresh);
           this.touchSecond(p, w);
@@ -1039,6 +1041,10 @@ export class Game {
   /** A golden wisp belongs to whoever touched it last. */
   private claimGold(p: Lamplighter, w: Wisp) {
     if (!w.golden || w.guild === p.guild) return;
+    if (p.energy < FOE_ENERGY.claim) return;
+    // Claiming costs 5 ticks of energy: 4 now, and this tick counts as a touch (no refill, 1 more).
+    p.energy -= FOE_ENERGY.claim - FOE_ENERGY.cost;
+    p.foeTouch = true;
     w.home ??= w.guild;
     w.guild = p.guild;
   }
