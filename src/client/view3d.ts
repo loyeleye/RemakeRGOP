@@ -1169,7 +1169,7 @@ export class World {
     this.mossBits = [];
     this.gates = [];
     this.gimmicks = shrine.gimmicks ?? {};
-    for (const r of this.players.values()) this.scene.remove(r.root);
+    for (const r of this.players.values()) (this.scene.remove(r.root), this.scene.remove(r.beam));
     this.players.clear();
     for (const r of this.wisps.values()) this.scene.remove(r.root);
     this.wisps.clear();

@@ -11,6 +11,7 @@ import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
+import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -1123,9 +1124,9 @@ resize();
  * The Myth Reel: story lines over slow fly-overs of the shrines. The narration is placeholder
  * until the story has lines for it.
  */
-const BEATS: { line: string; shrine: string; life?: ReelLifeKind }[] = [
+const BEATS: { line: string; shrine: string; life?: ReelLifeKind; also?: string[] }[] = [
   { line: "Tap a wisp and your staff reels it home. Every spark you bank lights the brazier.", shrine: "sunwell-terrace" },
-  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play" },
+  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play", also: ["crystal-spire", "blossom-garden"] },
   { line: "Hold a wisp on the glowing rim for two heartbeats, and it's yours for good.", shrine: "moss-hollow" },
   { line: "Run to cut them off. A wisp in flight belongs to whoever flung it.", shrine: "cascade-falls" },
   { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade", life: "offspring" },
@@ -1163,8 +1164,8 @@ function setBeat(i: number, now: number) {
 function drawBackdrop(now: number) {
   let id: string;
   if (!room) {
-    if (beat < 0 || now - beatAt > BEAT_MS) setBeat((beat + 1) % BEATS.length, now);
-    id = BEATS[beat]!.shrine;
+    if (!reelCapture && (beat < 0 || now - beatAt > BEAT_MS)) setBeat((beat + 1) % BEATS.length, now);
+    id = captureShrine ?? BEATS[beat]!.shrine;
   } else id = room.shrine;
   const teams = room?.teams ?? 2;
   const shrine = shrineFor(id, teams);
@@ -1214,9 +1215,44 @@ function drawBackdrop(now: number) {
   g.clearRect(0, 0, cam.w, cam.h);
 }
 
+/**
+ * The splash plays the reel as recorded clips (public/reel/, made by tools/reel-capture.cjs
+ * with ?reelcapture), so it needn't load the 3D shrines first. The live backdrop above is what
+ * those clips are recorded from, and it still draws the lobby.
+ */
+const reelCapture = new URLSearchParams(location.search).has("reelcapture");
+/** ?reelcapture: record this beat on another shrine (the mock game's other maps). */
+let captureShrine: string | null = null;
+let modelsAsked = false;
+function askModels() {
+  if (modelsAsked) return;
+  modelsAsked = true;
+  loadModels();
+  loadTokenModels();
+  loadOffspringModel();
+}
+const reel = reelVideo(
+  $("play"),
+  BEATS.length,
+  // The mock game has a clip on each of a few maps: a different one, at random, each time round.
+  (i) => {
+    const b = BEATS[i]!;
+    const all = [b.shrine, ...(b.also ?? [])];
+    return `reel/${all[Math.floor(Math.random() * all.length)]}.mp4`;
+  },
+  BEAT_MS,
+  (i) => setBeat(i, performance.now()),
+  // The splash is moving: now fetch the 3D models in the background, ready for a room.
+  () => setTimeout(askModels, 4000),
+);
+setTimeout(askModels, 8000);
+
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (!room || room.phase === "lobby") return drawBackdrop(now);
+  if (reelCapture) return;
+  if (!room) return reel.start();
+  reel.stop();
+  if (room.phase === "lobby") return drawBackdrop(now);
   if (backdropShrine) {
     // Into the round: back to the fixed play camera.
     backdropShrine = "";
@@ -1310,9 +1346,7 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
   g.restore();
 }
 
-loadModels();
-loadTokenModels();
-loadOffspringModel();
+if (reelCapture) askModels();
 armOffspringSfx();
 armMusic([...document.querySelectorAll<HTMLButtonElement>(".music-toggle")]);
 render();
@@ -1325,6 +1359,13 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
 
 // Read-only hook for the browser smoke test (tools/smoke.cjs).
 (window as unknown as { lanternfall: object }).lanternfall = {
+  /** ?reelcapture only: draw reel beat `i` at `ms` on the clock (tools/reel-capture.cjs). */
+  reelFrame: (i: number, ms: number, shrine?: string) => {
+    if (!reelCapture) return;
+    beat = i;
+    captureShrine = shrine ?? null;
+    drawBackdrop(ms);
+  },
   snap: () => snap,
   room: () => room,
   me: () => me,
