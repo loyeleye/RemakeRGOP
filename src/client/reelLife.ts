@@ -1,11 +1,11 @@
 // Life on the Myth Reel: the home splash flies over empty shrines, so a few of its shots get
 // something happening in them. Offspring prowl the night glade, lantern bugs drift over the fairy
-// ring, and on one shot a dawn and a dusk lamplighter (two practice bots) play a real round,
+// ring, and on one shot a dawn and a dusk lamplighter (a Hard bot and a perfect one) play a real round,
 // pulling their orbs in to the brazier. Everything here only feeds the renderer: nothing is sent
 // anywhere, and it stops the moment a room opens.
 
 import { Mover, Tile, pt, type Pt } from "../engine/board.js";
-import { botCommand, type BotStyle } from "../engine/bot.js";
+import { BOT_HARD, botCommand, type BotStyle } from "../engine/bot.js";
 import { Game, TICK_MS, type GameSnapshot } from "../engine/game.js";
 import type { Shrine } from "../engine/maps.js";
 import type { PowerSnapshot } from "../engine/powerups.js";
@@ -21,8 +21,15 @@ export interface ReelFrame {
   zoom: number;
 }
 
-/** Practice bots that pull and never shove, so the shot reads as the basic game. */
-const REEL_BOT: BotStyle = { pushy: 0, sloppiness: 0.08 };
+/**
+ * The gameplay shot: a Hard bot (dawn) against a perfect one (dusk). The perfect bot is Hard
+ * with every slip taken out (never dawdles, never lapses into Medium play, never forgets the
+ * team) and the tap-juggling trick that good players use.
+ */
+const REEL_BOTS: Record<number, BotStyle> = {
+  1: BOT_HARD,
+  2: { pushy: 3, sloppiness: 0, lapse: 0, coop: true, coopLapse: 0, taps: true },
+};
 
 const noPower = (): PowerSnapshot => ({
   tokens: [], walls: [], frozen: [], pulses: [], solar: [], chain: [], drift: [], flares: [], tide: [], coast: [], eyes: [], bugs: [], dark: null,
@@ -44,6 +51,8 @@ interface Prowler {
 const PROWL_SPEED = 1.1; // tiles a second: the walk clip's pace at 2.6 tiles wide
 const BUG_COUNT = 10;
 const PROWLERS = 3;
+/** A reel shot's length in ticks (7 s), with one to spare. */
+const SHOT_TICKS = 13;
 
 function along(path: Pt[], d: number): { x: number; y: number; dx: number; dy: number } {
   let left = Math.max(0, d);
@@ -71,10 +80,10 @@ export class ReelLife {
   private walkable: Pt[] = [];
   private prowlers: Prowler[] = [];
   private bugSeeds: { r: number; speed: number; phase: number; wobble: number; drift: number }[] = [];
-  private game: Game | null = null;
-  private prevSnap: GameSnapshot | null = null;
-  private snap: GameSnapshot | null = null;
-  private stepAt = 0;
+  /** The gameplay shot's round, tick by tick, and the tick its shot starts at. */
+  private round: GameSnapshot[] = [];
+  private from = 4;
+  private origin = 0;
   private last = 0;
 
   constructor(readonly kind: ReelLifeKind, readonly shrine: Shrine, empty: GameSnapshot) {
@@ -176,41 +185,44 @@ export class ReelLife {
     if (s.dx || s.dy) p.face = Math.atan2(s.dy, s.dx);
   }
 
-  /** The gameplay shot: a real round between two pulling bots, stepped on the game's own clock. */
+  /**
+   * The gameplay shot: a real round between the two bots. The whole round is played out first,
+   * then the shot shows the stretch of it where the most orbs go in.
+   */
   private play(now: number): ReelFrame {
-    if (!this.game || this.game.finished) {
-      this.game = new Game(this.shrine, [
+    if (!this.round.length) {
+      const g = new Game(this.shrine, [
         { id: 1, guild: 0, name: "Dawn" },
         { id: 2, guild: 1, name: "Dusk" },
       ], (Math.random() * 1e9) | 0);
-      // A few ticks in, so they're already on their way when the shot opens.
-      for (let i = 0; i < 4; i++) this.tick();
-      this.stepAt = now;
+      this.round.push(g.snapshot());
+      while (!g.finished) {
+        for (const p of g.players) {
+          const cmd = botCommand(g, p.id, REEL_BOTS[p.id]!);
+          if (cmd) g.command(p.id, cmd);
+        }
+        g.step();
+        this.round.push(g.snapshot());
+      }
+      const total = (k: number) => this.round[k]!.scores.reduce((a, b) => a + b, 0);
+      let best = 0;
+      for (let w = 4; w + SHOT_TICKS < this.round.length; w++) {
+        // Banks in the shot, not in its first or last second.
+        const n = total(w + SHOT_TICKS - 2) - total(w + 2);
+        if (n > best) (best = n), (this.from = w);
+      }
+      this.origin = now;
     }
-    // Back after the rest of the reel: carry on from here, without racing to catch up.
-    if (now - this.stepAt > TICK_MS * 3) this.stepAt = now - TICK_MS;
-    while (now - this.stepAt >= TICK_MS) {
-      this.tick();
-      this.stepAt += TICK_MS;
-    }
-    const t = Math.min(1, (now - this.stepAt) / TICK_MS);
-    const snap = this.snap!;
+    const k = (now - this.origin) / TICK_MS;
+    const i = Math.min(this.round.length - 1, this.from + 1 + Math.floor(k));
+    const t = k - Math.floor(k);
+    const snap = this.round[i]!;
+    const prev = this.round[i - 1]!;
     const ps = snap.players;
     const c = this.shrine.board.center;
     const focus = ps.length
       ? { x: ps.reduce((n, p) => n + p.px + (p.x - p.px) * t, 0) / ps.length + 0.5, y: ps.reduce((n, p) => n + p.py + (p.y - p.py) * t, 0) / ps.length + 0.5 }
       : { x: c.x + 0.5, y: c.y + 0.5 };
-    return { prev: this.prevSnap, snap, t, focus, zoom: 2.5 };
-  }
-
-  private tick() {
-    const g = this.game!;
-    for (const p of g.players) {
-      const cmd = botCommand(g, p.id, REEL_BOT);
-      if (cmd) g.command(p.id, cmd);
-    }
-    g.step();
-    this.prevSnap = this.snap;
-    this.snap = g.snapshot();
+    return { prev, snap, t, focus, zoom: 2.5 };
   }
 }

@@ -134,7 +134,12 @@ h1 { margin: 0; text-align: center; font-size: 40px; letter-spacing: 0.02em; bac
 /* ---------------------------------------------------------------- splash and lobby
    The board canvas stays up out of a round as a live backdrop: the shrine, circling slowly. */
 :root { --f-display: "Marcellus SC", Georgia, serif; --f-story: "Alegreya", Georgia, serif; --f-ui: "Alegreya Sans", system-ui, sans-serif; }
-body.backdrop #play > :not(#board) { display: none !important; }
+body.backdrop #play > :not(#board):not(.reelclip) { display: none !important; }
+/* The splash plays the Myth Reel as recorded clips (src/client/reelVideo.ts); the canvas waits for the lobby. */
+#play > video.reelclip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; background: #14121c; }
+#play > video.reelclip.on { opacity: 1; }
+body:not(.reelvid) #play > video.reelclip { display: none !important; }
+body.reelvid #board, body.reelvid #overlay { visibility: hidden; }
 body.backdrop #board { pointer-events: none; }
 body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(8, 6, 14, 0.65) 100%), linear-gradient(180deg, rgba(8, 6, 14, 0.55), transparent 22%, transparent 45%, rgba(8, 6, 14, 0.92) 85%); }
