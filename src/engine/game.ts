@@ -1179,6 +1179,11 @@ export class Game {
     return !this.bonfireMoving() && Math.hypot(p.x - this.bonfireAt.x, p.y - this.bonfireAt.y) <= BONFIRE.radius;
   }
 
+  /** Ticks until the bonfire next sets off (0 or less once it has). */
+  bonfireMoveIn() {
+    return this.bonfireMoves - this.tick;
+  }
+
   /** Is the bonfire gliding to its next spot? */
   bonfireMoving() {
     return this.tick < this.bonfireArrives;
