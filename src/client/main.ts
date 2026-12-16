@@ -10,6 +10,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
+import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -1122,12 +1123,13 @@ resize();
  * The Myth Reel: story lines over slow fly-overs of the shrines. The narration is placeholder
  * until the story has lines for it.
  */
-const BEATS: { line: string; shrine: string }[] = [
+const BEATS: { line: string; shrine: string; life?: ReelLifeKind }[] = [
   { line: "Tap a wisp and your staff reels it home. Every spark you bank lights the brazier.", shrine: "sunwell-terrace" },
-  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry" },
+  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play" },
   { line: "Hold a wisp on the glowing rim for two heartbeats, and it's yours for good.", shrine: "moss-hollow" },
   { line: "Run to cut them off. A wisp in flight belongs to whoever flung it.", shrine: "cascade-falls" },
-  { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade" },
+  { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade", life: "offspring" },
+  { line: "Light a Fetcher, and lantern bugs fly your orbs home. One pull or push scatters them.", shrine: "fairy-ring", life: "bugs" },
   { line: "Race the clock, chase a score, or be the last flame burning. Gather your guild.", shrine: "glacier" },
 ];
 const BEAT_MS = 7000;
@@ -1135,6 +1137,9 @@ let beat = -1;
 let beatAt = 0;
 let backdropShrine = "";
 const emptySnaps = new Map<string, GameSnapshot>();
+/** What's going on in each reel shot that has something going on (kept, so a round in progress carries on next loop). */
+const reelLives = new Map<string, ReelLife>();
+const REEL_FLAMES = new Map<number, Flame>([[1, "amber"], [2, "frost"]]);
 
 function setBeat(i: number, now: number) {
   beat = i;
@@ -1177,12 +1182,35 @@ function drawBackdrop(now: number) {
     backdropShrine = key;
     cam.scale = 0;
   }
+  const kind = !room ? BEATS[beat]!.life : undefined;
+  let life: ReelLife | undefined;
+  if (kind) {
+    life = reelLives.get(key);
+    if (!life) reelLives.set(key, (life = new ReelLife(kind, shrine, empty)));
+  }
+  const f = life?.frame(now);
   cam.board = shrine.board;
-  if (cam.scale === 0) cam.fitBoard(shrine.board);
-  cam.cx = shrine.board.width / 2;
-  cam.cy = shrine.board.height / 2;
+  const jump = cam.scale === 0;
+  if (jump) {
+    cam.fitBoard(shrine.board);
+    // Shots with something going on come in closer, on whoever it's about.
+    if (f) cam.scale *= f.zoom;
+  }
   cam.yaw = now / 1000 * 0.06;
-  world.render({ shrine, prev: null, snap: empty, t: 1, me: -1, flames: new Map(), hoverWisp: null, now });
+  if (f?.focus) {
+    // Look a little short of them, toward the camera, so they play in the clear band above the
+    // caption and the menu rather than behind them.
+    const lift = (cam.h * 0.3) / cam.scale;
+    const tx = f.focus.x + Math.sin(cam.yaw) * lift;
+    const ty = f.focus.y + Math.cos(cam.yaw) * lift;
+    if (jump) (cam.cx = tx), (cam.cy = ty);
+    cam.cx += (tx - cam.cx) * 0.04;
+    cam.cy += (ty - cam.cy) * 0.04;
+  } else {
+    cam.cx = shrine.board.width / 2;
+    cam.cy = shrine.board.height / 2;
+  }
+  world.render({ shrine, prev: f?.prev ?? null, snap: f?.snap ?? empty, t: f?.t ?? 1, me: -1, flames: f ? REEL_FLAMES : new Map(), hoverWisp: null, now });
   g.clearRect(0, 0, cam.w, cam.h);
 }
 
