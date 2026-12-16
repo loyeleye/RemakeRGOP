@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { pt } from "../src/engine/board.js";
+import { Game, type JoinSpec } from "../src/engine/game.js";
+import { buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { POWER, type PowerKind } from "../src/engine/powerups.js";
+import { BOT_EASY, BOT_HARD, BOT_MEDIUM, botCommand, powerCommand } from "../src/engine/bot.js";
+
+/** An empty 27x27 shrine: the brazier in the middle, Dawn starts west, Dusk east. */
+function openShrine(): Shrine {
+  const rows = Array.from({ length: 27 }, (_, y) => (y === 0 || y === 26 ? "#".repeat(27) : "#" + ".".repeat(25) + "#"));
+  const shrine = buildShrine({ id: "t", name: "t", blurb: "", rows: rows.slice(0, 14), scale: 1, rings: [] });
+  shrine.wispSpawns = [[pt(13, 3)], [pt(13, 23)]];
+  shrine.spawnField = [pt(13, 3), pt(13, 23), pt(13, 5), pt(13, 21)];
+  shrine.starts = [[pt(3, 13)], [pt(23, 13)]];
+  return shrine;
+}
+const duo: JoinSpec[] = [
+  { id: 1, guild: 0, name: "A" },
+  { id: 2, guild: 1, name: "B" },
+];
+const give = (g: Game, id: number, kind: PowerKind) => {
+  g.players.find((p) => p.id === id)!.item = { kind, until: g.tick + POWER.hold };
+};
+const always = () => 0;
+
+describe("bots and power-ups", () => {
+  it("walk to a token that's close", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    const me = g.players[0]!;
+    g.tokens.push({ id: 99, kind: "mud", x: me.pos.x + 3, y: me.pos.y, until: g.tick + 50 } as never);
+    const cmd = powerCommand(g, me, BOT_HARD, always);
+    expect(cmd?.action).toEqual({ kind: "walk", to: { x: me.pos.x + 3, y: me.pos.y } });
+  });
+
+  it("leave a token that's too far for their level", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    const me = g.players[0]!;
+    g.tokens.push({ id: 99, kind: "mud", x: me.pos.x + 7, y: me.pos.y, until: g.tick + 50 } as never);
+    expect(powerCommand(g, me, BOT_MEDIUM, always)).toBeUndefined();
+    expect(powerCommand(g, me, BOT_HARD, always)?.action?.kind).toBe("walk");
+  });
+
+  it("use Mud straight away, and Freeze on a rival wisp near the brazier", () => {
+    const g = new Game(openShrine(), duo, 7, 2, { powerups: true });
+    const me = g.players[0]!;
+    give(g, 1, "mud");
+    expect(powerCommand(g, me, BOT_HARD, always)).toEqual({ use: {} });
+    give(g, 1, "freeze");
+    const rival = g.wisps.find((w) => w.guild === 1)!;
+    rival.pos = pt(g.board.center.x + 3, g.board.center.y);
+    me.pos = pt(g.board.center.x - 2, g.board.center.y);
+    expect(powerCommand(g, me, BOT_HARD, always)).toEqual({ use: { at: { x: rival.pos.x, y: rival.pos.y } } });
+  });
+
+  it("hold Darkness while behind", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    give(g, 1, "dark");
+    g.scores[1] = 3;
+    expect(powerCommand(g, g.players[0]!, BOT_HARD, always)).toBeUndefined();
+    g.scores[0] = 5;
+    expect(powerCommand(g, g.players[0]!, BOT_HARD, always)).toEqual({ use: {} });
+  });
+
+  it("step out of an awake Evil Eye's cone", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    const me = g.players[0]!;
+    me.pos = pt(8, 13);
+    g.eyes.push({ id: 1, guild: 1, pos: pt(12, 13), prev: pt(12, 13), wakeAt: 0, until: 999, warn: null, warnUntil: 0, nextJump: 0, face: Math.PI } as never);
+    const cmd = powerCommand(g, me, BOT_HARD, always);
+    expect(cmd?.action?.kind).toBe("walk");
+    const to = (cmd!.action as { to: { x: number; y: number } }).to;
+    expect(g.inCone(g.eyes[0]!, to as never)).toBe(false);
+  });
+
+  it("pick up and use items through a whole bot round on a real shrine", () => {
+    for (const style of [BOT_EASY, BOT_MEDIUM, BOT_HARD]) {
+      const g = new Game(shrineFor("ember-quarry", 2), duo, 3, 6, { powerups: true, tokenGap: 8 });
+      const used = new Set<string>();
+      for (let i = 0; i < 400 && !g.finished; i++) {
+        for (const p of g.players) {
+          const before = p.item?.kind;
+          const cmd = botCommand(g, p.id, style);
+          if (cmd) g.command(p.id, cmd);
+          if (before && cmd?.use) used.add(before);
+        }
+        g.step();
+      }
+      console.log(style === BOT_EASY ? "easy" : style === BOT_MEDIUM ? "medium" : "hard", [...used].join(","));
+      expect(used.size).toBeGreaterThan(0);
+    }
+  });
+});
