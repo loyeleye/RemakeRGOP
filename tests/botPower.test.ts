@@ -76,16 +76,17 @@ describe("bots and power-ups", () => {
     for (const style of [BOT_EASY, BOT_MEDIUM, BOT_HARD]) {
       const g = new Game(shrineFor("ember-quarry", 2), duo, 3, 6, { powerups: true, tokenGap: 8 });
       const used = new Set<string>();
+      let seed = 12345;
+      const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
       for (let i = 0; i < 400 && !g.finished; i++) {
         for (const p of g.players) {
           const before = p.item?.kind;
-          const cmd = botCommand(g, p.id, style);
+          const cmd = botCommand(g, p.id, style, rand);
           if (cmd) g.command(p.id, cmd);
           if (before && cmd?.use) used.add(before);
         }
         g.step();
       }
-      console.log(style === BOT_EASY ? "easy" : style === BOT_MEDIUM ? "medium" : "hard", [...used].join(","));
       expect(used.size).toBeGreaterThan(0);
     }
   });
