@@ -129,9 +129,10 @@ export const LAST_LIGHT = { full: 100, bank: 25 } as const;
  * Rival orbs cost energy: each tick your staff is on another guild's orb uses `cost`, and each
  * tick it isn't refills `refill`, up to `full`. So 8 ticks on rival orbs empties it, and it takes
  * 10 ticks to fill again. Below `cost` you can't touch a rival orb. Claiming a rival's golden
- * wisp costs `claim` (5 ticks' worth) at once, and you need that much to try.
+ * wisp costs `claim` (5 ticks' worth) at once, and you need that much to try. After a tick that
+ * cost energy, nothing refills for `rest` ticks, so it never refills while you're draining it.
  */
-export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50 } as const;
+export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50, rest: 2 } as const;
 
 export const GOLDEN = { every: 50, value: 5, solar: 6 } as const;
 
@@ -199,6 +200,8 @@ export interface Lamplighter {
   foeTouch: boolean;
   /** The last tick the staff was refused a rival orb for want of energy. */
   tiredAt: number;
+  /** The last tick that cost energy (refilling waits FOE_ENERGY.rest ticks after it). */
+  spentAt: number;
   /** Join order inside the round: lower goes first and wins standing-wisp ties. */
   order: number;
   guild: Guild;
@@ -518,6 +521,7 @@ export class Game {
         energy: FOE_ENERGY.full,
         foeTouch: false,
         tiredAt: -1,
+        spentAt: -99,
         order,
         guild: r.guild,
         name: r.name,
@@ -924,7 +928,10 @@ export class Game {
     const cmd = this.queued.get(p.id);
     this.queued.delete(p.id);
     // Energy for rival orbs: last tick's touch on one uses it, a tick off refills it.
-    p.energy = p.foeTouch ? Math.max(0, p.energy - FOE_ENERGY.cost) : Math.min(FOE_ENERGY.full, p.energy + FOE_ENERGY.refill);
+    if (p.foeTouch) {
+      p.energy = Math.max(0, p.energy - FOE_ENERGY.cost);
+      p.spentAt = this.tick;
+    } else if (this.tick - p.spentAt >= FOE_ENERGY.rest) p.energy = Math.min(FOE_ENERGY.full, p.energy + FOE_ENERGY.refill);
     p.foeTouch = false;
     // Last light: a guild whose flame is out stands snuffed for the rest of the round.
     if (this.opts.lastLight && this.flames[p.guild] === 0) {

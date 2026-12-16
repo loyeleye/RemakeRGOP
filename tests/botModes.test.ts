@@ -112,7 +112,7 @@ describe("rival orbs", () => {
     expect(w.holder).toBe(a.id);
   });
 
-  it("touching rival orbs drains energy in 8 ticks and it refills in 10", () => {
+  it("touching rival orbs drains energy in 8 ticks; it waits 2 ticks, then refills in 10", () => {
     const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6);
     const p = g.players[1]!;
     const w = g.wisps.find((q) => q.guild === 0)!;
@@ -133,6 +133,7 @@ describe("rival orbs", () => {
       g.step();
       ticks++;
     }
-    expect(ticks).toBe(10);
+    // The tick that refused the 9th touch already paid for the 8th, which is the first of the 2 resting ticks.
+    expect(ticks).toBe(FOE_ENERGY.rest - 1 + 10);
   });
 });
