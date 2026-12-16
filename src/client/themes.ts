@@ -8,7 +8,7 @@ import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall";
 
 export interface Theme {
   name: string;
@@ -460,6 +460,34 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  "lantern-market": {
+    name: "Lantern Market",
+    floor: "castle-rise",
+    grass: "#6a8a48",
+    soil: "#7a5238",
+    rock: "#8a7060",
+    sky: { zenith: "#141a48", sky: "#5a3a78", haze: "#e08a5a", below: "#2a2050", stars: 1 },
+    fog: "#6a4a70",
+    clouds: "#c89aa8",
+    hemi: ["#ffd8b0", "#3a3048", 0.85],
+    sun: ["#ffb070", 2.1],
+    exposure: 1.15,
+    wall: "house",
+    boulder: "stall",
+    particles: "fireflies",
+    scatter: (size, seed) => (seed % 3 ? makeHouse(seed, size * 0.6) : makeTower(size * 0.3, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        const p = d.ring(a, 1.2 + (i % 3) * 0.5);
+        if (i % 4 === 1) add(d.group, makeTower(0.9 + (i % 2) * 0.3, i), p.x, 0, p.z);
+        else add(d.group, makeHouse(i + 60, 1.6 + (i % 2) * 0.4), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 3; k++) add(t.group, makeHouse(i * 7 + k, 1.3), Math.cos(k * 2.1 + i) * t.r * 0.45, 0, Math.sin(k * 2.1 + i) * t.r * 0.4);
+      });
+    },
+  },
 };
 
 export function themeFor(id: string): Theme {
@@ -491,6 +519,10 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeColumn(height, seed);
     case "hydrangea":
       return makeHydrangea(0.9, seed);
+    case "house":
+      return makeHouse(seed);
+    case "stall":
+      return makeStall(seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {
@@ -588,6 +620,75 @@ function makeRampart(seed: number) {
     g.add(merlon);
   }
   return shadows(g);
+}
+
+const plasters = ["#e8d6b8", "#d8b898", "#c8a8a0", "#e0c8a0", "#b8a890"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }));
+const roofs = ["#8a3a2a", "#6a3a48", "#4a5a6a", "#7a4a2a"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+const timber = new THREE.MeshStandardMaterial({ color: "#4a3020", roughness: 0.9 });
+const windowGlow = new THREE.MeshStandardMaterial({ color: "#ffc870", emissive: "#ffa040", emissiveIntensity: 1.6 });
+const awnings = ["#c84a3a", "#3a7ac8", "#d8a83a", "#7a3ac8"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide }));
+
+const gableGeo = (() => {
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.56, 0);
+  sh.lineTo(0.56, 0);
+  sh.lineTo(0, 0.6);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.04, bevelEnabled: false });
+  geo.translate(0, 0, -0.52);
+  // Ridge along x: turn the gable end to face east and west.
+  geo.rotateY(Math.PI / 2);
+  return geo;
+})();
+
+/** A narrow town house filling one tile: plaster walls, a timber band, a steep roof and, often, a lit window. */
+function makeHouse(seed: number, scale = 1) {
+  const g = new THREE.Group();
+  const h = (1.6 + rnd(seed, 1) * 0.5) * scale;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.98 * scale, h, 0.98 * scale), plasters[Math.floor(rnd(seed, 2) * plasters.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(1.0 * scale, 0.08 * scale, 1.0 * scale), timber);
+  band.position.y = h * 0.55;
+  g.add(band);
+  // A gable roof running east-west, so a row of houses shares one long ridge.
+  const roof = new THREE.Mesh(gableGeo, roofs[Math.floor(rnd(seed, 3) * roofs.length)]!);
+  roof.scale.setScalar(scale);
+  roof.position.y = h;
+  g.add(roof);
+  if (rnd(seed, 4) > 0.35) {
+    const side = Math.floor(rnd(seed, 5) * 4);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.26 * scale, 0.3 * scale), windowGlow);
+    const a = (side * Math.PI) / 2;
+    w.position.set(Math.sin(a) * 0.5 * scale, h * 0.75, Math.cos(a) * 0.5 * scale);
+    w.rotation.y = a;
+    g.add(w);
+  }
+  shadows(g);
+  return g;
+}
+
+/** A market stall: a low counter under a striped awning on four posts, with a little lantern. */
+function makeStall(seed: number) {
+  const g = new THREE.Group();
+  const counter = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.5, 0.6, 2, 0.04), timber);
+  counter.position.y = 0.25;
+  g.add(counter);
+  for (const [x, z] of [[-0.42, -0.28], [0.42, -0.28], [-0.42, 0.28], [0.42, 0.28]] as const) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), timber);
+    post.position.set(x, 0.55, z);
+    g.add(post);
+  }
+  const awn = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.75), awnings[Math.floor(rnd(seed, 1) * awnings.length)]!);
+  awn.rotation.x = -Math.PI / 2 + 0.25;
+  awn.position.y = 1.12;
+  g.add(awn);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), windowGlow);
+  lamp.position.set(0.3, 0.95, 0.32);
+  g.add(lamp);
+  g.rotation.y = Math.floor(rnd(seed, 2) * 4) * (Math.PI / 2);
+  shadows(g);
+  return g;
 }
 
 function makeTower(scale: number, seed: number) {
