@@ -433,3 +433,12 @@ body.backdrop .menu-music { display: inline-flex; }
 @keyframes energy-low { from { opacity: 0.55; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #mode.drained::after, #staff.drained::after { animation: none; } }
 .touch #mode::after { display: none; }
+/* Tried to touch a rival orb without the energy for it: the ring flashes red and the button shakes. */
+#mode.refused::after, #staff.refused::after {
+  opacity: 1; background: conic-gradient(from 0deg, #ff5a4a calc(var(--e, 0) * 360deg), rgba(255, 90, 74, 0.45) 0);
+  animation: energy-refused 0.6s ease-out both;
+}
+#mode.refused, #staff.refused { animation: energy-shake 0.35s ease-in-out; }
+@keyframes energy-refused { 0%, 40% { filter: drop-shadow(0 0 10px #ff3b2f) brightness(1.6); } 20%, 60% { filter: drop-shadow(0 0 2px #ff3b2f); } 100% { filter: drop-shadow(0 0 5px rgba(255, 70, 60, 0.8)); } }
+@keyframes energy-shake { 0%, 100% { translate: 0; } 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+@media (prefers-reduced-motion: reduce) { #mode.refused, #staff.refused { animation: none; } }

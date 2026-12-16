@@ -197,6 +197,8 @@ export interface Lamplighter {
   /** Energy for touching rival orbs (see FOE_ENERGY), and whether the staff was on one this tick. */
   energy: number;
   foeTouch: boolean;
+  /** The last tick the staff was refused a rival orb for want of energy. */
+  tiredAt: number;
   /** Join order inside the round: lower goes first and wins standing-wisp ties. */
   order: number;
   guild: Guild;
@@ -305,6 +307,8 @@ export interface GameSnapshot {
     walkTo: Pt | null;
     /** Energy for rival orbs, 0 to FOE_ENERGY.full (left out when full). */
     energy?: number;
+    /** Set on the tick the staff was refused a rival orb for want of energy. */
+    tired?: boolean;
     /** Power-ups: the item held and ticks left on it, and effects on this lamplighter (ticks left). */
     item?: { kind: PowerKind; left: number; active?: boolean };
     double?: number;
@@ -513,6 +517,7 @@ export class Game {
         id: r.id,
         energy: FOE_ENERGY.full,
         foeTouch: false,
+        tiredAt: -1,
         order,
         guild: r.guild,
         name: r.name,
@@ -999,6 +1004,7 @@ export class Game {
           // Another guild's orb takes energy; out of it, the staff lets go.
           if (w.guild !== p.guild) {
             if (p.energy < (w.golden ? FOE_ENERGY.claim : FOE_ENERGY.cost)) {
+              p.tiredAt = this.tick;
               p.action = { kind: "idle" };
               break;
             }
@@ -1972,6 +1978,7 @@ export class Game {
         slid: p.slid,
         walkTo: p.action.kind === "walk" ? p.action.to : null,
         energy: p.energy < FOE_ENERGY.full ? p.energy : undefined,
+        tired: p.tiredAt === this.tick || undefined,
         ...(this.opts.powerups
           ? {
               item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick, active: p.item.gaveTo !== undefined || undefined } : undefined,

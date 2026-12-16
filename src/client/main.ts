@@ -536,6 +536,13 @@ function renderHud() {
     b.style.setProperty("--e", String(energy / FOE_ENERGY.full));
     b.classList.toggle("spent", energy < FOE_ENERGY.full);
     b.classList.toggle("drained", energy < FOE_ENERGY.cost);
+    // Refused a rival orb for want of energy: the ring flashes red and the button shakes.
+    if (p?.tired && s && b.dataset.tired !== String(s.tick)) {
+      b.dataset.tired = String(s.tick);
+      b.classList.remove("refused");
+      void b.offsetWidth;
+      b.classList.add("refused");
+    }
   }
   renderPowerHud(p);
 }
