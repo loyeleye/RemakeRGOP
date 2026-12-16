@@ -794,7 +794,7 @@ const endPointer = (e: PointerEvent) => {
     const mine = snap?.players.find((q) => q.id === me);
     if (POWER_TARGET[aim.kind] === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
-      if (!who) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
+      if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
       act({ use: { player: who } });
       aim = null;
       return;

@@ -409,6 +409,9 @@ function cleanAction(raw: unknown, wisps: number, w: number, h: number): Action 
 
 function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
   if (!raw || typeof raw !== "object") return undefined;
+  // Inertia targets a lamplighter by id rather than a spot.
+  const player = (raw as Record<string, unknown>).player;
+  if (Number.isInteger(player) && (player as number) >= 0) return { player: player as number };
   const at = (raw as Record<string, unknown>).at;
   if (!at || typeof at !== "object") return {};
   const { x, y } = at as Record<string, unknown>;

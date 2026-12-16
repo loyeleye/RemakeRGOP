@@ -27,6 +27,26 @@ function client(room: Room) {
 }
 
 describe("room", () => {
+  it("passes an Inertia target (a player id) through to the game", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "tokenRate", rate: 1 });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players[0]!;
+    const bo = game.players[1]!;
+    bo.pos = { x: ada.pos.x + 1, y: ada.pos.y } as never;
+    ada.item = { kind: "inertia", until: game.tick + 50 } as never;
+    a.send({ t: "act", use: { player: bo.id } });
+    clock.fire();
+    expect((bo as unknown as { inertiaUntil: number }).inertiaUntil).toBeGreaterThan(game.tick);
+  });
+
   it("runs lobby -> countdown -> round -> results", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
