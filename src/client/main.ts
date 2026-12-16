@@ -50,7 +50,6 @@ function onServer(m: ServerMsg) {
         snap = prevSnap = null;
       }
       if (room.phase === "countdown" && was !== "countdown") cam.follow = true;
-      setMusic(room.phase === "countdown" || room.phase === "playing" ? room.shrine : null);
       render();
       break;
     }
@@ -121,7 +120,6 @@ function botLevel(): "easy" | "medium" | "hard" {
 }
 
 function leave() {
-  setMusic(null);
   const l = link;
   link = null;
   l?.close();
@@ -145,6 +143,8 @@ function render() {
   $("play").hidden = false;
   document.body.classList.toggle("backdrop", !room || phase === "lobby");
   $("results").hidden = phase !== "results";
+  // Music: the home theme on the splash, the lobby's between rounds, the shrine's own in a round.
+  setMusic(!room ? "home" : phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
   if (!room) return;
   if (phase === "lobby") renderLobby();
   if (phase === "results") renderResults();
@@ -1286,7 +1286,7 @@ loadModels();
 loadTokenModels();
 loadOffspringModel();
 armOffspringSfx();
-armMusic(document.getElementById("music") as HTMLButtonElement | null);
+armMusic([...document.querySelectorAll<HTMLButtonElement>(".music-toggle")]);
 render();
 
 const urlCode = new URLSearchParams(location.search).get("room") ?? /^#room-([a-z]{4})$/i.exec(location.hash)?.[1] ?? null;

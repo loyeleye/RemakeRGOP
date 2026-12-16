@@ -358,3 +358,7 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 .opts .choice button { font-size: 16px; padding: 4px 8px 10px; }
 .opts .rate { min-width: 0; gap: 10px; }
 .opts .rate-label { min-width: 5.4em; font-size: 15px; white-space: nowrap; }
+
+/* The music toggle on the splash and in the lobby (the HUD has its own in a round). */
+.menu-music { position: fixed; right: 14px; bottom: 14px; z-index: 30; display: none; }
+body.backdrop .menu-music { display: inline-flex; }

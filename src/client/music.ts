@@ -1,6 +1,7 @@
-// Map music: one looping track per shrine (audio/music-<shrine id>.mp3, Sogni MiniMax Music 3
-// drafts), played from the countdown to the end of a round, under the sound effects. Only the
-// current shrine's file is fetched. Looped with WebAudio so the seam has no gap; it starts after
+// Music: the home theme on the splash (audio/music-home.mp3), the lobby's between rounds
+// (music-lobby.mp3), and one looping track per shrine (music-<shrine id>.mp3) from the countdown to
+// the end of a round, crossfading about a second at each switch, under the sound effects (Mureka,
+// Ladi's Gold plan). Only the track needed now is fetched. Looped with WebAudio so the seam has no gap; it starts after
 // the first tap or key (browsers keep audio off until then). The ♪ button (or M) mutes it, and
 // that choice is remembered.
 
@@ -8,8 +9,8 @@ export const MUSIC = {
   /** Level under the effects (the tracks are levelled to about -16 dB RMS). */
   gain: 0.35,
   /** Fade in and out (s). */
-  fadeIn: 1.5,
-  fadeOut: 1.2,
+  fadeIn: 1,
+  fadeOut: 1,
 };
 
 const MUTE_KEY = "lanternfall.music.muted";
@@ -68,7 +69,7 @@ function sync() {
 }
 
 /** Start audio after the first tap or key; wire the mute button. */
-export function armMusic(button: HTMLButtonElement | null) {
+export function armMusic(buttons: HTMLButtonElement[]) {
   const go = () => {
     if (!ctx) {
       ctx = new AudioContext();
@@ -82,11 +83,12 @@ export function armMusic(button: HTMLButtonElement | null) {
   window.addEventListener("pointerdown", go, { passive: true });
   window.addEventListener("keydown", go);
   const show = () => {
-    if (!button) return;
-    button.textContent = muted ? "♪̸" : "♪";
-    button.setAttribute("aria-pressed", String(!muted));
-    button.setAttribute("aria-label", muted ? "Music off" : "Music on");
-    button.title = muted ? "Music off (M)" : "Music on (M)";
+    for (const button of buttons) {
+      button.textContent = muted ? "♪̸" : "♪";
+      button.setAttribute("aria-pressed", String(!muted));
+      button.setAttribute("aria-label", muted ? "Music off" : "Music on");
+      button.title = muted ? "Music off (M)" : "Music on (M)";
+    }
   };
   const toggle = () => {
     muted = !muted;
@@ -94,7 +96,7 @@ export function armMusic(button: HTMLButtonElement | null) {
     show();
     sync();
   };
-  button?.addEventListener("click", toggle);
+  for (const button of buttons) button.addEventListener("click", toggle);
   window.addEventListener("keydown", (e) => {
     if (e.key.toLowerCase() === "m" && !(e.target instanceof HTMLInputElement)) toggle();
   });
