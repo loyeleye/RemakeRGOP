@@ -478,7 +478,11 @@ function renderResults() {
       ? mode === "lastlight" ? "Every flame went out together" : scores.length === 2 ? "A tie at the brazier" : `A tie: ${leaders.map((g) => GUILD_NAMES[g]).join(" and ")}`
       : won(winner) +
         (practice ? "" : mine === winner ? " — well lit!" : "");
-  $("result-score").innerHTML = scores.map((s, g) => `<b style="color:${GUILD_COLORS[g]}">${s}</b>`).join(" – ");
+  $("result-score").innerHTML = scores
+    .map((s, g) => `<span class="rite-side${winner === g ? " won" : ""}" style="--g:${GUILD_COLORS[g]}"><b>${s}</b><small>${GUILD_NAMES[g]}</small></span>`)
+    .join('<span class="rite-sep">✦</span>');
+  // The flame above the title burns in the winner's colour (pale gold for a tie).
+  $("results").style.setProperty("--win", winner === null ? "#f6e7c8" : GUILD_COLORS[winner]!);
   $("again").hidden = room.host !== me;
 }
 
