@@ -37,17 +37,43 @@ function hexTint(col: string, k: number) {
 
 // ---------------------------------------------------------------- flare
 
+/** How a lit Flare looks. Pick one with ?flare=haze|lanterns|ward in the page's address. */
+export type FlareLook = "haze" | "lanterns" | "ward";
+const FLARE_LOOKS: FlareLook[] = ["haze", "lanterns", "ward"];
+export const flareLook: FlareLook = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get("flare") as FlareLook | null;
+    return q && FLARE_LOOKS.includes(q) ? q : "haze";
+  } catch {
+    return "haze";
+  }
+})();
+
+const FLAT_VERT = `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const NOISE = `
+  float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+  float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { s += a * n(p); p *= 2.1; a *= 0.5; } return s; }`;
+
+/**
+ * A Flare only stops rival orbs: walking through it is harmless, so it should look like a ward,
+ * not a fire. Warming up it's a soft glow with a ring that fills; lit, it's a glowing ring in the
+ * guild's colour with one of three insides (see FlareLook).
+ */
 class FlareFx {
   root = new THREE.Group();
   private glow: THREE.Mesh;
-  private pit: THREE.Mesh;
-  private lava: THREE.Mesh;
   private fill: THREE.Mesh;
+  private rim: THREE.Mesh;
+  private mist: THREE.Mesh;
+  private runes: THREE.Mesh | null = null;
   private flames: THREE.Sprite[] = [];
+  private lanterns: THREE.Sprite[] = [];
   private sparks: { s: THREE.Sprite; born: number; life: number; a: number; d: number }[] = [];
   private light: THREE.PointLight;
 
-  constructor(private r: number, private col: string) {
+  constructor(private r: number, private col: string, private look: FlareLook = flareLook) {
     const g = document.createElement("canvas");
     g.width = g.height = 64;
     const c = g.getContext("2d")!;
@@ -72,124 +98,165 @@ class FlareFx {
     this.fill.rotation.x = -Math.PI / 2;
     this.fill.position.y = 0.05;
     this.root.add(this.fill);
-    // Lit, it's a low pit of see-through fire across the whole circle (the Bonfire is a tall ring
-    // with a wall of light; this stays near the ground): a dark scorched hollow with rolling flame
-    // in it, and short flames licking up all over.
-    this.pit = new THREE.Mesh(
-      new THREE.CircleGeometry(r + 0.5, 48),
+
+    const R = r + 0.5;
+    // The rim: a soft glowing band in the guild's colour, brightest on its line.
+    this.rim = new THREE.Mesh(
+      new THREE.RingGeometry(R - 0.35, R + 0.35, 96),
       new THREE.ShaderMaterial({
-        vertexShader: `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `varying vec2 vP; void main() {
-          float d = length(vP) / ${(r + 0.5).toFixed(2)};
-          // A scorched hollow: darkest in the middle, a soft edge.
-          gl_FragColor = vec4(vec3(0.06, 0.015, 0.005), 0.85 * smoothstep(1.0, 0.65, d));
-        }`,
-        transparent: true,
-        depthWrite: false,
-      }),
-    );
-    this.pit.rotation.x = -Math.PI / 2;
-    this.pit.position.y = 0.12;
-    this.pit.renderOrder = 20;
-    this.pit.visible = false;
-    this.root.add(this.pit);
-    this.lava = new THREE.Mesh(
-      new THREE.CircleGeometry(r + 0.45, 64),
-      new THREE.ShaderMaterial({
-        uniforms: { uTime: { value: 0 }, uA: { value: new THREE.Color(col) }, uB: { value: new THREE.Color(POWER_COLORS.flare) }, uStrength: { value: 1 } },
-        vertexShader: `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: `
-          uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform float uStrength; varying vec2 vP;
-          float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-          float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-            return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-          float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { s += a * n(p); p *= 2.1; a *= 0.5; } return s; }
+        uniforms: { uTime: { value: 0 }, uCol: { value: new THREE.Color(col) }, uStrength: { value: 1 } },
+        vertexShader: FLAT_VERT,
+        fragmentShader: `uniform float uTime; uniform vec3 uCol; uniform float uStrength; varying vec2 vP;
           void main() {
-            float d = length(vP) / ${(r + 0.45).toFixed(2)};
-            vec2 q = vP * 1.6;
-            float f = fbm(q + vec2(uTime * 0.6, -uTime * 0.9)) * 0.6 + fbm(q * 1.7 - vec2(uTime * 0.4, uTime * 1.3)) * 0.4;
-            // Fire licking over a dark pit: deep red, then orange, the guild's colour at the hot tips, white-gold at the hottest.
-            vec3 col = mix(vec3(0.55, 0.06, 0.0), vec3(1.0, 0.36, 0.05), smoothstep(0.35, 0.6, f));
-            col = mix(col, uA, smoothstep(0.62, 0.76, f));
-            col = mix(col, vec3(1.0, 0.95, 0.7), smoothstep(0.8, 0.92, f));
-            float edge = smoothstep(1.0, 0.8, d);
-            float a = 0.9 * smoothstep(0.36, 0.66, f) * edge * uStrength;
-            gl_FragColor = vec4(col * 1.6, a);
+            float d = abs(length(vP) - ${R.toFixed(2)}) / 0.35;
+            float core = exp(-d * d * 18.0), halo = exp(-d * d * 3.0);
+            float a = (core * 0.95 + halo * 0.35) * (0.85 + 0.15 * sin(uTime * 2.2)) * uStrength;
+            gl_FragColor = vec4(mix(uCol * 1.6, vec3(1.0), core * 0.35), a);
           }`,
         transparent: true,
         depthWrite: false,
-        blending: THREE.NormalBlending,
+        blending: THREE.AdditiveBlending,
       }),
     );
-    this.lava.rotation.x = -Math.PI / 2;
-    this.lava.position.y = 0.14;
-    this.lava.renderOrder = 21;
-    this.lava.visible = false;
-    this.root.add(this.lava);
-    const fm = additive("#ffffff", 0.85, flameTexture());
-    for (let i = 0; i < MAP_FX.flareFlames; i++) {
-      const s = new THREE.Sprite(fm.clone());
-      s.material.color = i % 2 ? new THREE.Color(POWER_COLORS.flare) : hexTint(col, 1.3);
-      s.center.set(0.5, 0);
-      s.visible = false;
-      this.flames.push(s);
-      this.root.add(s);
+    this.rim.rotation.x = -Math.PI / 2;
+    this.rim.position.y = 0.08;
+    this.rim.renderOrder = 22;
+    this.root.add(this.rim);
+
+    // Inside: a drifting misty haze. White for "haze" and "ward", tinted for "lanterns".
+    const mistCol = look === "lanterns" ? new THREE.Color(col).lerp(new THREE.Color("#ffffff"), 0.5) : new THREE.Color("#ffffff");
+    const mistA = look === "haze" ? 0.5 : look === "lanterns" ? 0.42 : 0.18;
+    this.mist = new THREE.Mesh(
+      new THREE.CircleGeometry(R, 64),
+      new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uCol: { value: mistCol }, uStrength: { value: 1 } },
+        vertexShader: FLAT_VERT,
+        fragmentShader: `uniform float uTime; uniform vec3 uCol; uniform float uStrength; varying vec2 vP; ${NOISE}
+          void main() {
+            float d = length(vP) / ${R.toFixed(2)};
+            vec2 q = vP * 0.9;
+            float f = fbm(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + fbm(q * 1.8 - vec2(uTime * 0.09, -uTime * 0.15)) * 0.4;
+            float a = ${mistA.toFixed(2)} * smoothstep(0.3, 0.75, f) * smoothstep(1.0, 0.7, d) * uStrength;
+            gl_FragColor = vec4(uCol, a);
+          }`,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    this.mist.rotation.x = -Math.PI / 2;
+    this.mist.position.y = 0.1;
+    this.mist.renderOrder = 21;
+    this.root.add(this.mist);
+
+    if (look === "ward") {
+      // A turning circle of rune marks inside the rim, like a ward drawn on the ground.
+      this.runes = new THREE.Mesh(
+        new THREE.RingGeometry(R - 0.75, R - 0.45, 96),
+        new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 }, uCol: { value: new THREE.Color(col) }, uStrength: { value: 1 } },
+          vertexShader: FLAT_VERT,
+          fragmentShader: `uniform float uTime; uniform vec3 uCol; uniform float uStrength; varying vec2 vP;
+            void main() {
+              float ang = atan(vP.y, vP.x) + uTime * 0.25;
+              float seg = fract(ang / 6.2831853 * 18.0);
+              float mark = step(0.18, seg) * step(seg, 0.62) * (0.6 + 0.4 * step(0.36, seg) * step(seg, 0.44));
+              float rr = (length(vP) - ${(R - 0.75).toFixed(2)}) / 0.3;
+              float band = smoothstep(0.0, 0.2, rr) * smoothstep(1.0, 0.8, rr);
+              gl_FragColor = vec4(mix(uCol * 1.5, vec3(1.0), 0.3), mark * band * 0.85 * uStrength);
+            }`,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      this.runes.rotation.x = -Math.PI / 2;
+      this.runes.position.y = 0.09;
+      this.runes.renderOrder = 22;
+      this.root.add(this.runes);
     }
+
+    if (look === "haze") {
+      // Soft white flames, low and see-through, drifting over the haze.
+      const fm = additive("#ffffff", 0.35, flameTexture());
+      for (let i = 0; i < MAP_FX.flareFlames; i++) {
+        const s = new THREE.Sprite(fm.clone());
+        s.material.color = new THREE.Color("#fffaf0");
+        s.center.set(0.5, 0);
+        this.flames.push(s);
+        this.root.add(s);
+      }
+    }
+    if (look === "lanterns") {
+      // Little lights in the guild's colour floating round the rim.
+      for (let i = 0; i < 8; i++) {
+        const s = new THREE.Sprite(additive(hexTint(col, 1.6), 0.95));
+        this.lanterns.push(s);
+        this.root.add(s);
+      }
+    }
+    // Motes drifting up: white and slow when lit, the guild's colour while warming.
     for (let i = 0; i < 14; i++) {
-      const s = new THREE.Sprite(additive(i % 2 ? POWER_COLORS.flare : col, 0));
+      const s = new THREE.Sprite(additive(i % 2 ? "#ffffff" : col, 0));
       this.root.add(s);
       this.sparks.push({ s, born: -Math.random() * 2, life: 1 + Math.random(), a: 0, d: 0 });
     }
-    this.light = new THREE.PointLight(col, 2, (r + 1) * 3, 2);
+    this.light = new THREE.PointLight(col, 1.5, (r + 1) * 3, 2);
     this.light.position.y = 1;
     this.root.add(this.light);
   }
 
   update(time: number, dt: number, lit: number, left: number, warm: number) {
     const burning = lit <= 0;
-    // Warming: a breathing glow, a ring filling as it nears, sparks rising slowly.
     const m = this.glow.material as THREE.MeshBasicMaterial;
-    m.opacity = burning ? 0.35 + 0.1 * Math.sin(time * 13) : 0.2 + 0.12 * Math.sin(time * 6);
+    m.opacity = 0.2 + 0.12 * Math.sin(time * 6);
+    this.glow.visible = !burning;
     this.fill.visible = !burning;
     if (!burning) {
       const k = Math.max(0.001, 1 - lit / Math.max(1, warm));
       this.fill.geometry.dispose();
       this.fill.geometry = new THREE.RingGeometry(this.r + 0.35, this.r + 0.5, 64, 1, Math.PI / 2, -k * Math.PI * 2);
     }
-    this.pit.visible = this.lava.visible = burning;
-    this.glow.visible = !burning;
     const fading = left <= MAP_FX.flickerAt && Math.floor(time * 6) % 2 === 1;
-    if (burning) {
-      const u = (this.lava.material as THREE.ShaderMaterial).uniforms;
+    for (const mesh of [this.rim, this.mist, this.runes]) {
+      if (!mesh) continue;
+      mesh.visible = burning;
+      const u = (mesh.material as THREE.ShaderMaterial).uniforms;
       u.uTime!.value = time;
       u.uStrength!.value = fading ? 0.45 : 1;
     }
     this.flames.forEach((s, i) => {
       s.visible = burning;
       if (!burning) return;
-      // Spread over the whole pit (a sunflower spiral), short and see-through.
-      const a = i * 2.39996 + time * 0.15;
-      const rr = Math.sqrt((i + 0.5) / this.flames.length) * (this.r + 0.2);
-      const flick = 0.5 + 0.5 * Math.abs(Math.sin(time * (5 + (i % 5)) + i * 1.9));
-      s.position.set(Math.cos(a) * rr, 0.03, Math.sin(a) * rr);
-      s.scale.set(0.36 + 0.12 * flick, 0.45 * flick + 0.22, 1);
-      s.material.opacity = (fading ? 0.35 : 0.7) * (0.6 + 0.4 * flick);
+      const a = i * 2.39996 + time * 0.12;
+      const rr = Math.sqrt((i + 0.5) / this.flames.length) * this.r;
+      const sway = 0.5 + 0.5 * Math.sin(time * (1.6 + (i % 3) * 0.4) + i * 1.7);
+      s.position.set(Math.cos(a) * rr, 0.05, Math.sin(a) * rr);
+      s.scale.set(0.4 + 0.1 * sway, 0.4 + 0.25 * sway, 1);
+      s.material.opacity = (fading ? 0.12 : 0.28) * (0.5 + 0.5 * sway);
+    });
+    this.lanterns.forEach((s, i) => {
+      s.visible = burning;
+      if (!burning) return;
+      const a = (i / this.lanterns.length) * Math.PI * 2 + time * 0.35;
+      s.position.set(Math.cos(a) * (this.r + 0.5), 0.55 + 0.12 * Math.sin(time * 2 + i * 1.3), Math.sin(a) * (this.r + 0.5));
+      s.scale.setScalar(0.6 + 0.08 * Math.sin(time * 3 + i));
+      s.material.opacity = fading ? 0.4 : 0.95;
     });
     for (const p of this.sparks) {
       let age = time - p.born;
       if (age > p.life || age < 0) {
         p.born = time;
-        p.life = burning ? 0.6 + Math.random() * 0.6 : 1.2 + Math.random();
+        p.life = burning ? 1.6 + Math.random() * 1.2 : 1.2 + Math.random();
         p.a = Math.random() * Math.PI * 2;
         p.d = Math.sqrt(Math.random()) * (this.r + 0.4);
         age = 0;
       }
       const k = age / p.life;
-      p.s.position.set(Math.cos(p.a) * p.d, 0.1 + k * (burning ? 0.9 : 0.9), Math.sin(p.a) * p.d);
-      p.s.scale.setScalar(0.14 * (1 - k) + 0.03);
-      p.s.material.opacity = (burning ? 0.9 : 0.5) * Math.sin(Math.PI * k);
+      p.s.position.set(Math.cos(p.a) * p.d, 0.1 + k * (burning ? 1.2 : 0.9), Math.sin(p.a) * p.d);
+      p.s.scale.setScalar(0.1 * (1 - k) + 0.03);
+      p.s.material.opacity = (burning ? 0.6 : 0.5) * Math.sin(Math.PI * k);
     }
-    this.light.intensity = burning ? 2 + Math.sin(time * 11) * 0.6 : 1.5 + Math.sin(time * 5) * 0.6;
+    this.light.intensity = burning ? 1.6 + Math.sin(time * 2) * 0.3 : 1.5 + Math.sin(time * 5) * 0.6;
     void dt;
   }
 
