@@ -288,8 +288,21 @@ export function offspringModelReady() {
 /** How the offspring is drawn: its width in tiles (measured from the model: hands at y 0, facing +Z), and the eye's charge colour. */
 export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 
+/** Thornwood Maze's offspring: the Sogni offspring, a drop-in for the original (same joints, clips and nodes). */
+let roamerModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number } | null = null;
+let roamerAsked = false;
+function loadRoamerModel() {
+  if (roamerAsked) return;
+  roamerAsked = true;
+  loadOffspringInto("models/thornwood-maze/roamer.glb", (m) => (roamerModel = m));
+}
+
 export function loadOffspringModel() {
-  loadGlb("models/offspring.glb", (g) => {
+  loadOffspringInto("models/offspring.glb", (m) => (offspringModel = m));
+}
+
+function loadOffspringInto(url: string, done: (m: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number }) => void) {
+  loadGlb(url, (g) => {
     g.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -298,7 +311,7 @@ export function loadOffspringModel() {
       if (/^light_\d$|^wound$/.test(m.name)) m.visible = false;
     });
     const size = new THREE.Box3().setFromObject(g.scene, true).getSize(new THREE.Vector3());
-    offspringModel = { scene: g.scene, clips: g.animations, width: Math.max(size.x, size.z) || 3.38 };
+    done({ scene: g.scene, clips: g.animations, width: Math.max(size.x, size.z) || 3.38 });
   });
 }
 
@@ -1736,6 +1749,7 @@ export class World {
         stones.push(glow);
       }
     this.maze = { hedges, stones, fists: new Map() };
+    loadRoamerModel();
   }
 
   /**
@@ -4147,9 +4161,12 @@ export class World {
       for (const e of st.snap.power?.eyes ?? []) {
         seenO.add(e.id);
         let r = this.offspring.get(e.id);
+        // Every offspring in Thornwood Maze wears the Sogni offspring; it isn't drawn until that has loaded.
+        const model = this.maze ? roamerModel : offspringModel;
         if (!r) {
-          const body = skeletonClone(offspringModel.scene);
-          body.scale.setScalar(OFFSPRING_LOOK.wide / offspringModel.width);
+          if (!model) continue;
+          const body = skeletonClone(model.scene);
+          body.scale.setScalar(OFFSPRING_LOOK.wide / model.width);
           let eye: THREE.MeshStandardMaterial | null = null;
           body.traverse((o) => {
             const m = o as THREE.Mesh;
@@ -4163,7 +4180,7 @@ export class World {
           this.scene.add(root);
           const mixer = new THREE.AnimationMixer(body);
           const actions: Record<string, THREE.AnimationAction> = {};
-          for (const c of offspringModel.clips) actions[c.name] = mixer.clipAction(c);
+          for (const c of model.clips) actions[c.name] = mixer.clipAction(c);
           for (const n of ["leap", "recoil"]) if (actions[n]) (actions[n]!.setLoop(THREE.LoopOnce, 1), (actions[n]!.clampWhenFinished = true));
           r = { root, mixer, actions, clip: "", eye, face: e.face, leapUntil: 0, lastTick: st.snap.tick };
           this.offspring.set(e.id, r);
