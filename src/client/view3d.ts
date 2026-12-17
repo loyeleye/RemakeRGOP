@@ -2176,6 +2176,8 @@ export class World {
       const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
       return s - Math.floor(s);
     };
+    const pool = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.Water ? 1 : 0);
+    const glow = new THREE.Color("#7a2408");
     const dark = new THREE.Color(forge ? "#3a2a22" : "#5c5546"), mid = new THREE.Color(forge ? "#6a4e3c" : "#8a8068");
     type V = { x: number; z: number; cross: boolean };
     for (let cy = 0; cy < H * R; cy++)
@@ -2207,12 +2209,24 @@ export class World {
           const mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2;
           const inside = (x: number, z: number) => f((x - wx0) * R, (z - wz0) * R);
           if (inside(mx + nx * 0.3, mz + nz * 0.3) > inside(mx - nx * 0.3, mz - nz * 0.3)) { nx = -nx; nz = -nz; }
-          const lean = 0.2, yTop = HIGH_Y;
+          const yTop = HIGH_Y;
           const quad = (a: number[], c: number[], d: number[], e: number[], into: number[]) => into.push(...a, ...c, ...d, ...c, ...e, ...d);
-          quad([p.x, yTop, p.z], [q.x, yTop, q.z], [p.x + nx * lean, 0, p.z + nz * lean], [q.x + nx * lean, 0, q.z + nz * lean], wall);
+          // Beside a pool the wall is the pool's own bank: it spreads into a buttress that runs down into
+          // the channel, so the terrace stands in the lava instead of lying across its shore.
+          const wet = (x: number, z: number) => {
+            const tx = x - wx0 - 0.5 + nx * 0.7, tz = z - wz0 - 0.5 + nz * 0.7;
+            const x0 = Math.floor(tx), y0 = Math.floor(tz), fx = tx - x0, fy = tz - y0;
+            return (pool(x0, y0) * (1 - fx) + pool(x0 + 1, y0) * fx) * (1 - fy) + (pool(x0, y0 + 1) * (1 - fx) + pool(x0 + 1, y0 + 1) * fx) * fy;
+          };
+          const wp = Math.min(1, wet(p.x, p.z) * 1.6), wq = Math.min(1, wet(q.x, q.z) * 1.6);
+          const lp = 0.2 + wp * 0.75, lq = 0.2 + wq * 0.75;
+          quad([p.x, yTop, p.z], [q.x, yTop, q.z], [p.x + nx * lp, wp * 0.04, p.z + nz * lp], [q.x + nx * lq, wq * 0.04, q.z + nz * lq], wall);
           const n = hash(Math.round(mx * 2), Math.round(mz * 2));
           for (let k = 0; k < 6; k++) {
-            const c = (k === 0 || k === 1 || k === 3 ? mid : dark).clone().multiplyScalar(0.85 + n * 0.3);
+            const up = k === 0 || k === 1 || k === 3;
+            const c = (up ? mid : dark).clone().multiplyScalar(0.85 + n * 0.3);
+            // The foot of a buttress is scorched and lit from below.
+            if (!up && forge) c.lerp(glow, (k === 2 ? wp : k === 4 ? wq : (wp + wq) / 2) * 0.55);
             wallCol.push(c.r, c.g, c.b);
           }
           quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x - nx * 0.3, yTop + 0.05, p.z - nz * 0.3], [q.x - nx * 0.3, yTop + 0.05, q.z - nz * 0.3], cap);
