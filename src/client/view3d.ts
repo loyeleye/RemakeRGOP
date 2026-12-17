@@ -2792,7 +2792,7 @@ export class World {
       const c = b.center, tileAt = (dx: number, dy: number) => b.tiles[(c.y + dy) * W + c.x + dx];
       let r0 = 0, r1 = 0, r2 = 0;
       for (let r = 1; r < 20 && !r2; r++) {
-        const t = tileAt(r, 1), wet = t === Tile.Water || t === Tile.Bridge || t === Tile.Glow;
+        const t = tileAt(r, 2), wet = t === Tile.Water || t === Tile.Bridge || t === Tile.Glow;
         if (!r0 && wet) r0 = r - 0.35;
         else if (r0 && !r1 && !wet) r1 = r - 0.5;
         else if (r1 && wet) r2 = r - 0.45;
@@ -2808,14 +2808,31 @@ export class World {
           g.add(m);
           return m;
         };
-        ring(r0 - 0.45, r0 + 0.2, 0.05, kerb);
-        ring(r1 - 0.2, r1 + 0.45, 0.05, kerb);
+        ring(r0 - 0.75, r0 + 0.25, 0.05, kerb);
+        ring(r1 - 0.25, r1 + 1.0, 0.05, kerb);
         ring(r2 - 0.75, r2 + 0.55, 0.045, kerb);
-        const glow = ring(r0 + 0.2, r1 - 0.2, 0.03, new THREE.MeshBasicMaterial({ color: "#c9f1ff", transparent: true, opacity: 0.5, depthWrite: false }));
+        const glow = ring(r0 - 0.5, r1 + 0.8, 0.03, new THREE.MeshBasicMaterial({ color: "#f3efd9", transparent: true, opacity: 0.8, depthWrite: false }));
         glow.receiveShadow = false;
         glow.renderOrder = 3;
+        // Four causeways cross the basin where the floor runs through it, each edged with its own kerb.
+        const way = new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-cobbles.webp", 2), color: "#d6d1c6", roughness: 0.95 });
+        for (let k = 0; k < 4; k++) {
+          const dx = [1, 0, -1, 0][k]!, dy = [0, 1, 0, -1][k]!;
+          if (tileAt(dx * Math.round((r0 + r1) / 2), dy * Math.round((r0 + r1) / 2)) === Tile.Water) continue;
+          const len = r1 - r0 + 1.7, mid = (r0 + r1) / 2;
+          const deck = new THREE.Mesh(new THREE.BoxGeometry(dx ? len : 3, 0.03, dx ? 3 : len), way);
+          deck.position.set(X(dx * mid), 0.05, Z(dy * mid));
+          deck.receiveShadow = true;
+          g.add(deck);
+          for (const side of [-1, 1]) {
+            const edge = new THREE.Mesh(new THREE.BoxGeometry(dx ? len : 0.3, 0.22, dx ? 0.3 : len), kerb);
+            edge.position.set(X(dx * mid + (dx ? 0 : side * 1.5)), 0.11, Z(dy * mid + (dx ? side * 1.5 : 0)));
+            edge.castShadow = edge.receiveShadow = true;
+            g.add(edge);
+          }
+        }
         // The dais: two low steps of stone up to the hearth.
-        for (const [rad, h] of [[r0 - 0.45, 0.05], [r0 - 1.1, 0.1]] as const) {
+        for (const [rad, h] of [[r0 - 0.75, 0.05], [r0 - 1.3, 0.1]] as const) {
           const step = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad + 0.05, h, 64), new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-cobbles.webp", 3), color: h > 0.06 ? "#e6e2da" : "#cfcabf", roughness: 0.95 }));
           step.position.set(X(0), h / 2 + 0.015, Z(0));
           step.receiveShadow = true;
