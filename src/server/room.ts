@@ -54,8 +54,14 @@ export class Room {
   private lengthSet = false;
 
   /** The round's length as it will be played: the host's pick, kept inside what the match type allows, or the shrine's own Bonfire length. */
+  private range() {
+    // A shrine can set its own Bonfire lengths (Thornwood Maze runs 6 to 12 minutes).
+    const own = this.match.mode === "bonfire" ? shrineById(this.leading()).bonfireRange : undefined;
+    return own ? { min: own[0], max: own[1], step: 30 } : secondsRange(this.match.mode);
+  }
+
   private seconds(): number {
-    const r = secondsRange(this.match.mode);
+    const r = this.range();
     const own = this.match.mode === "bonfire" && !this.lengthSet ? shrineById(this.leading()).bonfireSeconds : undefined;
     return Math.min(r.max, Math.max(r.min, own ?? this.match.seconds));
   }
@@ -193,7 +199,7 @@ export class Room {
           typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
         if (msg.mode && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
-        if (steps(msg.seconds, secondsRange(this.match.mode))) {
+        if (steps(msg.seconds, this.range())) {
           this.match.seconds = msg.seconds!;
           this.lengthSet = true;
         }

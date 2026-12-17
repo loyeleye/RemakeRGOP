@@ -78,6 +78,8 @@ export interface ShrineDef {
    * the routes match in length, but the land about them need not. `rows` is then unused.
    */
   fullRows?: string[];
+  /** A shrine with its own Bonfire lengths: the shortest and longest round, in seconds (default 3 to 10 minutes). */
+  bonfireRange?: [number, number];
   /** A big Bonfire shrine: how long the fire burns in one place, in ticks (default BONFIRE.hold), since the walk between hearths is long. */
   bonfireHold?: number;
   /** And how long it takes to move on, in ticks (default BONFIRE.travel). 92 + 8 is one minute a hearth. */
@@ -130,6 +132,12 @@ export interface Gimmicks {
    * other guilds' vents are these turned round.
    */
   steam?: { period: number; on: number; r: number; at: [number, number][]; at4?: [number, number][] };
+  /** A hedge maze: its walls are hedges, and (on screen) you see only what you have a clear line to. */
+  maze?: boolean;
+  /** Teleport stones (`O`), in pairs: [x, y, x, y] in board tiles. Whoever or whatever comes to rest on one is at the other. */
+  stones?: number[][];
+  /** Groves: [fist x, fist y, prize x, prize y] in tiles from the centre. A fist guards each grove's timed power-up. */
+  groves?: number[][];
   /**
    * Day and night: the round alternates `day` ticks of daylight and `night` ticks of dark, starting in
    * daylight. At night only the hearths and a guild's own lamp posts are lit ground.
@@ -462,6 +470,8 @@ export interface Shrine {
   modes: MatchMode[];
   /** The length a Bonfire round here runs unless the host picks one. */
   bonfireSeconds?: number;
+  /** This shrine's own shortest and longest Bonfire round, in seconds, if it has them. */
+  bonfireRange?: [number, number];
   /** How long the bonfire burns in one place here, in ticks (0: the usual time). */
   bonfireHold: number;
   bonfireTravel: number;
@@ -1674,32 +1684,105 @@ export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "thornwood-maze",
     name: "Thornwood Maze",
-    blurb: "Built for Bonfire. A hedge maze with four hearths in clearings. Every clearing has three ways in: a short open path from the middle, a covered lane between two hedges, and an ice chute that slides you in fast. The fire goes round them clockwise.",
-    isle: { radius: 13.6, squareness: 2.3, coves: 0.04, heads: 0.04, seed: 67 },
+    blurb: "Built for Bonfire. A great hedge maze, and you see only what the hedges let you. Thin hedges can be cut and grow back, slides take you down off the high corners, and teleport stones in the blind alleys cross the whole maze. A fist guards the Solar Jump in each grove. Rounds here run six minutes or more.",
+    // Drawn whole at play size: lanes three wide, old hedge (#), thin hedge (m), high ground (U), stairs (S), slides (E Q Z Y), stones (O).
+    scale: 1,
     rings: [],
+    gimmicks: { maze: true, stones: [[6, 16, 106, 66], [6, 66, 106, 16], [41, 26, 71, 56], [46, 56, 66, 26]], groves: [[0, 0, 0, 3], [0, -36, 0, -34], [0, 36, 0, 34]] },
     hearths: "clockwise",
     modes: ["bonfire"],
-    spawnBand: [3, 18],
-    rows: [
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "               .......               ",
-      "            .............            ",
-      "           **...........**           ",
-      "         ..**...o...o...**..         ",
-      "        ...**...........**...        ",
-      "        ###**##..a.b..##**###        ",
-      "       .#...................#.       ",
-      "      ..#....a.........b....#..      ",
-      "      .....H.............H.....      ",
-      "      .........###.###.........      ",
-      "     #a.#......#.....#......#.b#     ",
-      "     #..#......#.....#......#..#     ",
-      "     #..###1.o.........o.2###..#     ",
-      "     ..............",
+    bonfireSeconds: 360,
+    bonfireRange: [360, 720],
+    bonfireHold: 142,
+    bonfireTravel: 8,
+    wisps: 15,
+    gateWisps: 2,
+    spawnBand: [4, 70],
+    rows: [],
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXX###########################################################################################################XXX",
+      "XXX###########################################################################################################XXX",
+      "XXX##UUUUUUUUUUUUUSS.....................................................##........##.............QQUUUUUUUU##XXX",
+      "XXX##UUUUUUUUUUUUUSS.....................................................##........##.............QQUUUUUUUU##XXX",
+      "XXX##UUUUUUUUUUUUUSS.....................................................##........##.............QQUUUUUUUU##XXX",
+      "XXX##UUU#######UUU#####################################...##...#######...##...##...##...#######...#######UUU##XXX",
+      "XXX##UUU#######UUU#####################################...##...#######...##...##...##...#######...#######UUU##XXX",
+      "XXX##UUUUUUUU##UUU##........mm........##.............##...##...##.............##..................##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##UUU##........mm........##.............##...##...##.............##..................##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##UUU##........mm........##.............##...##...##.............##..................##UUUUUUUU##XXX",
+      "XXX#######SSS##SSS##...#######...##...##...##...#######...##...##...################################UUU#######XXX",
+      "XXX#######SSS##SSS##...#######...##...##...##...#######...##...##...################################UUU#######XXX",
+      "XXX##...mm...##...##.............##........##..................##...##..................##........##UUU##UUU##XXX",
+      "XXX##.O.mm...##...##.............##........##..................##...##..................##........##UUU##UOU##XXX",
+      "XXX##...mm...##...##.............##........##..................##...##..................##........##UUU##UUU##XXX",
+      "XXX##...##...##...##...##...H....#################...##...##...#######...#######........##...##...##SSS##SSS##XXX",
+      "XXX##...##...##...##...##........#################...##...##...#######...#######....H...##...##...##SSS##SSS##XXX",
+      "XXX##...##...##...##...##........##.............##........##.............##..................##.............##XXX",
+      "XXX##...##...##...##...##........##.............##........##.............##..................##.............##XXX",
+      "XXX##...##...##...##...##........##.............##........##.............##..................##.............##XXX",
+      "XXX##...##...##...##...############...##...##...############...############...##...#######...#################XXX",
+      "XXX##...##...##...##...############...##...##...############...############...##...#######...#################XXX",
+      "XXX##...##...##...##..................##...##..................##.............##........##...##.............##XXX",
+      "XXX##...##...##...##..................##.O.##..................##.O...........##........##...##.............##XXX",
+      "XXX##...##...##...##..................##...##..................##.............##........##...##.............##XXX",
+      "XXX##...##...##...#################...##mmm##...#######...##...#######...#################...##...#######...##XXX",
+      "XXX##...##...##...#################...##mmm##...#######...##...#######...#################...##...#######...##XXX",
+      "XXX##........##........##........mm........##........##...##...##........##.............##...##........##...##XXX",
+      "XXX##........##........##........mm........##........##...##...##........##.............##...##........##...##XXX",
+      "XXX##........##........##........mm........##........##...##...##........##.............##...##........##...##XXX",
+      "XXX##SSS############...##...############...##...#######...##...##...#######...#######...##...#######...##SSS##XXX",
+      "XXX##SSS############...##...############...##...#######...##...##...#######...#######...##...#######...##SSS##XXX",
+      "XXX##UUU##.............##.......................##..................##........##.............##........##UUU##XXX",
+      "XXX##UUU##.............##.......................##..................##........##.............##........##UUU##XXX",
+      "XXX##UUU##.............##.......................##..................##........##.............##........##UUU##XXX",
+      "XXX##UUU##SSS############...######################.............##...##...#################...##...#######UUU##XXX",
+      "XXX##UUU##SSS############...######################.............##...##...#################...##...#######UUU##XXX",
+      "XXX##UUUUUUUUSS...##...##..................##.......................##..................##...##...SSUUUUUUUU##XXX",
+      "XXX##1UUUUUUUSS...##...##..................##.......................##..................##...##...SSUUUUUUU2##XXX",
+      "XXX##UUUUUUUUSS...##...##..................##.......................##..................##...##...SSUUUUUUUU##XXX",
+      "XXX##UUU#######...##...#################...##...##.............######################...############SSS##UUU##XXX",
+      "XXX##UUU#######...##...#################...##...##.............######################...############SSS##UUU##XXX",
+      "XXX##UUU##........##.............##........##..................##.......................##.............##UUU##XXX",
+      "XXX##UUU##........##.............##........##..................##.......................##.............##UUU##XXX",
+      "XXX##UUU##........##.............##........##..................##.......................##.............##UUU##XXX",
+      "XXX##SSS##...#######...##...#######...#######...##...##...#######...##...############...##...############SSS##XXX",
+      "XXX##SSS##...#######...##...#######...#######...##...##...#######...##...############...##...############SSS##XXX",
+      "XXX##...##........##...##.............##........##...##...##........##........mm........##........##........##XXX",
+      "XXX##...##........##...##.............##........##...##...##........##........mm........##........##........##XXX",
+      "XXX##...##........##...##.............##........##...##...##........##........mm........##........##........##XXX",
+      "XXX##...#######...##...#################...#######...##...#######...##mmm##...#################...##...##...##XXX",
+      "XXX##...#######...##...#################...#######...##...#######...##mmm##...#################...##...##...##XXX",
+      "XXX##.............##...##........##.............##..................##...##..................##...##...##...##XXX",
+      "XXX##.............##...##........##...........O.##..................##.O.##..................##...##...##...##XXX",
+      "XXX##.............##...##........##.............##..................##...##..................##...##...##...##XXX",
+      "XXX#################...#######...##...############...############...##...##...############...##...##...##...##XXX",
+      "XXX#################...#######...##...############...############...##...##...############...##...##...##...##XXX",
+      "XXX##.............##..................##.............##........##.............##........##...##...##...##...##XXX",
+      "XXX##.............##..................##.............##........##.............##........##...##...##...##...##XXX",
+      "XXX##.............##..................##.............##........##.............##........##...##...##...##...##XXX",
+      "XXX##SSS##SSS##...##...##...H....#######...#######...##...##...#################........##...##...##...##...##XXX",
+      "XXX##SSS##SSS##...##...##........#######...#######...##...##...#################....H...##...##...##...##...##XXX",
+      "XXX##UUU##UUU##........##..................##...##..................##........##.............##...##...mm...##XXX",
+      "XXX##UOU##UUU##........##..................##...##..................##........##.............##...##...mm.O.##XXX",
+      "XXX##UUU##UUU##........##..................##...##..................##........##.............##...##...mm...##XXX",
+      "XXX#######UUU################################...##...##...#######...##...##...##...#######...##SSS##SSS#######XXX",
+      "XXX#######UUU################################...##...##...#######...##...##...##...#######...##SSS##SSS#######XXX",
+      "XXX##UUUUUUUU##..................##.............##...##...##.............##........mm........##UUU##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##..................##.............##...##...##.............##........mm........##UUU##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##..................##.............##...##...##.............##........mm........##UUU##UUUUUUUU##XXX",
+      "XXX##UUU#######...#######...##...##...##...#######...##...#####################################UUU#######UUU##XXX",
+      "XXX##UUU#######...#######...##...##...##...#######...##...#####################################UUU#######UUU##XXX",
+      "XXX##UUUUUUUUEE.............##........##.....................................................SSUUUUUUUUUUUUU##XXX",
+      "XXX##UUUUUUUUEE.............##........##.....................................................SSUUUUUUUUUUUUU##XXX",
+      "XXX##UUUUUUUUEE.............##........##.....................................................SSUUUUUUUUUUUUU##XXX",
+      "XXX###########################################################################################################XXX",
+      "XXX###########################################################################################################XXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
   },
 ];
@@ -1751,6 +1834,14 @@ const TILE_OF: Record<string, Tile> = {
   W: Tile.Wall,
   // A walled field: a wall in the rules, open ground to look at.
   F: Tile.Wall,
+  // Slides, by the way they run down: east, west (Q), south (Z), north (Y).
+  E: Tile.SlideE,
+  Q: Tile.SlideW,
+  Z: Tile.SlideS,
+  Y: Tile.SlideN,
+  // A thin hedge, and a teleport stone.
+  m: Tile.Hedge,
+  O: Tile.Stone,
 };
 
 const SWAP: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
@@ -1809,25 +1900,26 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
     });
   });
   // A spawn or start drawn inside a terrace stands on the terrace, not in a pit: a small patch of
-  // floor walled in on every side by raised ground is lifted to match.
+  // floor shut in on every side by raised ground (or by that and a wall) is lifted to match.
   const raised = (i: number) => tiles[i] === Tile.High || tiles[i] === Tile.Stair;
   const seenPit = new Set<number>();
   tiles.forEach((t, start) => {
     if (t !== Tile.Floor || seenPit.has(start)) return;
     const patch = [start];
-    let pit = true;
+    let pit = true, high = false;
     seenPit.add(start);
     for (let k = 0; k < patch.length; k++) {
       const i = patch[k]!, x = i % width;
       for (const n of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
-        if (n < 0 || n >= tiles.length || (tiles[n] !== Tile.Floor && !raised(n))) pit = false;
+        if (n >= 0 && n < tiles.length && raised(n)) high = true;
+        if (n < 0 || n >= tiles.length || (tiles[n] !== Tile.Floor && tiles[n] !== Tile.Wall && !raised(n))) pit = false;
         else if (tiles[n] === Tile.Floor && !seenPit.has(n)) {
           seenPit.add(n);
           patch.push(n);
         }
       }
     }
-    if (pit && patch.length <= 6) for (const i of patch) tiles[i] = Tile.High;
+    if (pit && high && patch.length <= 6) for (const i of patch) tiles[i] = Tile.High;
   });
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);
@@ -1850,7 +1942,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds, wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: !!def.fullRows && teams === 2, maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds, bonfireRange: def.bonfireRange, wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: !!def.fullRows && teams === 2, maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */

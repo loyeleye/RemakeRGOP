@@ -227,7 +227,7 @@ export interface PowerSnapshot {
   /** Orbs coasting under Inertia, by id. */
   coast: number[];
   /** Offspring from Evil Eyes: asleep (wakes in `wake` ticks) or hunting (`left` ticks to live). */
-  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number; face: number }[];
+  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number; face: number; roam?: boolean }[];
   /** Fetcher lantern bugs: where they are, the orb they are after, and whether they carry it. */
   bugs: { id: number; guild: number; x: number; y: number; px: number; py: number; wisp: number; carrying: boolean }[];
   /** Darkness: ticks until it falls, and ticks of dark left. */

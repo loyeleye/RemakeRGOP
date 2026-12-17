@@ -99,6 +99,39 @@ export const LANTERN_BURN = 20;
  * `beat` ticks. One that reaches someone takes hold for `grip` ticks and costs their guild a point.
  * `dusk`: the last ticks of daylight, when the warning shows.
  */
+/**
+ * Thornwood Maze. `cut`: ticks stood beside a thin hedge to cut it; `regrow`: ticks until it grows back;
+ * `grove`: ticks after a grove's Solar Jump is taken before the next; the fist sees `fistSight` tiles,
+ * charges `fistCharge` ticks, blasts `fistBlast` tiles, sleeps `fistSleep` ticks when a wisp is in the
+ * blast and rests `fistRest` after any other; roamers charge `roamCharge` ticks (4 s) and give up on
+ * anyone more than `leash` tiles from where they were roaming.
+ */
+export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8 } as const;
+
+/** A fist's blast: a cone `MAZE.fistBlast` tiles long the way it faces, 4 tiles wide at the far end. */
+export function inBlast(f: { pos: Pt; face: number }, at: Pt) {
+  const dx = at.x - f.pos.x, dy = at.y - f.pos.y;
+  const along = dx * Math.cos(f.face) + dy * Math.sin(f.face);
+  const off = Math.abs(-dx * Math.sin(f.face) + dy * Math.cos(f.face));
+  return along > 0 && along <= MAZE.fistBlast + 0.5 && off <= 0.6 + along * 0.19;
+}
+
+export interface Fist {
+  id: number;
+  pos: Pt;
+  /** Where its Solar Jump appears. */
+  prize: Pt;
+  face: number;
+  /** float: closed and watching; charge: open, eye lit, turning after its target; asleep: closed on the ground; rest: closed after a blast. */
+  state: "float" | "charge" | "asleep" | "rest";
+  until: number;
+  target: number | null;
+  /** The tick it last fired on. */
+  firedAt: number;
+  nextPrize: number;
+  had: boolean;
+}
+
 export const NIGHT = { hearth: 6, wisp: 2.5, standers: 6, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3 } as const;
 
 /** Is it night on this tick, and how many ticks until that changes? The round opens in daylight. */
@@ -343,6 +376,8 @@ export interface Bug {
 }
 
 export interface Wisp {
+  /** The tick it last went through a teleport stone. */
+  ported?: number;
   /** Halfway up a ledge to this tile: it spent last tick on the climb and steps up on this one. */
   climb?: Pt | null;
   id: number;
@@ -431,6 +466,8 @@ export interface Lamplighter {
   /** Darkness: warmth, 0 to 100. */
   warmth: number;
   /** Nightfall: a stander has hold of this lamplighter until this tick. */
+  /** The tick they last went through a teleport stone. */
+  ported: number;
   heldUntil: number;
   /** Evil Eye: an offspring leaves this lamplighter alone until this tick. */
   spareUntil: number;
@@ -453,6 +490,8 @@ interface Offspring {
   nextJump: number;
   /** The way it faces, in radians (where its eye's cone points). */
   face: number;
+  /** Thornwood's roamers: where it was last roaming, and the way it is walking now. It never jumps and eats no wisps. */
+  roam?: { anchor: Pt; path: Pt[] };
 }
 
 export interface BankEvent {
@@ -477,6 +516,10 @@ export interface GameSnapshot {
   standers?: { id: number; x: number; y: number; px: number; py: number }[];
   /** Ember gusts: the next lane to blow, in how many ticks, and the lane that blew on this tick (-1: none). */
   gust?: { i: number; in: number; fired: number };
+  /** Thornwood Maze: each thin hedge in board order: ticks of cutting so far, or minus the ticks until it grows back. */
+  hedges?: number[];
+  /** Thornwood Maze: the fists over the groves. `left`: ticks until it fires, wakes or may open again. */
+  fists?: { id: number; x: number; y: number; face: number; state: Fist["state"]; left: number; fired: boolean }[];
   /** One score per team in the round. */
   scores: number[];
   wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
@@ -512,6 +555,8 @@ export interface GameSnapshot {
     slipped: boolean;
     /** Sliding on ice this tick. */
     slid: boolean;
+    /** Went through a teleport stone on this tick (so it isn't drawn as a walk). */
+    port?: boolean;
     walkTo: Pt | null;
     /** Energy for rival orbs, 0 to FOE_ENERGY.full (left out when full). */
     energy?: number;
@@ -672,6 +717,13 @@ export class Game {
   bugs: Bug[] = [];
   private bugIds = 0;
   private eyeIds = 0;
+  /** Random power-ups, as the room set them. A map's own power-ups appear whatever this says. */
+  private randomTokens = true;
+  /** Thornwood Maze: thin hedges (their tiles, what they stand on, the cut so far, and the tick a cut one grows back). */
+  hedges: { tiles: number[]; under: Tile; cut: number; downUntil: number }[] = [];
+  /** Teleport stones: tile index to its partner's. */
+  private stones = new Map<number, number>();
+  fists: Fist[] = [];
   /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
   darkAt = 0;
   darkUntil = 0;
@@ -684,12 +736,17 @@ export class Game {
     readonly opts: GameOptions = {},
   ) {
     const gm = shrine.gimmicks ?? {};
+    if (gm.groves) {
+      // A map's own power-ups are part of the map: the room's switch only decides the random ones.
+      this.randomTokens = !!opts.powerups;
+      (this as { opts: GameOptions }).opts = { ...opts, powerups: true };
+    }
     const gp = gm.portcullis || gm.plates;
     const moving = gm.drawbridges || gm.turntable;
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
     if (gm.lanterns) {
@@ -791,12 +848,14 @@ export class Game {
         solarLeft: 0,
         warmth: 100,
         heldUntil: 0,
+        ported: -1,
         spareUntil: 0,
         hurtAt: -99,
         hurtBy: null,
       });
     });
-    if (opts.powerups) this.tokenSpots = this.fairSpots();
+    if (this.opts.powerups) this.tokenSpots = this.fairSpots();
+    if (gm.maze) this.growMaze();
     if (opts.bonfire) {
       // Open ground away from the brazier that's fair to every guild's start.
       // Spots fair to every guild, off the brazier, with the whole ring on open, dry ground.
@@ -891,6 +950,9 @@ export class Game {
     if (g?.gusts && this.lanes.length) this.gustTick();
     if (g?.nightfall) this.nightTick();
     if (g?.thinIce) this.iceTick();
+    if (this.stones.size) this.stoneTick();
+    if (this.hedges.length) this.hedgeTick();
+    if (this.fists.length) this.fistTick();
     if (this.lanterns.length) this.lanternTick();
     for (const w of this.wisps) {
       if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
@@ -999,6 +1061,15 @@ export class Game {
   /** Shrine tricks that act when a wisp lands on a tile. */
   private afterStep(w: Wisp, from: Pt) {
     const g = this.shrine.gimmicks;
+    if (this.stones.size && !samePt(w.pos, from)) {
+      // Onto a teleport stone: it is at the stone's partner, still in whatever staff has it.
+      const W = this.board.width, to = this.stones.get(w.pos.y * W + w.pos.x);
+      if (to !== undefined) {
+        w.pos = pt(to % W, Math.floor(to / W));
+        w.target = null;
+        w.ported = this.tick;
+      }
+    }
     if (g.ponds && this.board.tile(w.pos) === Tile.Water && this.board.tile(from) !== Tile.Water) {
       // Into a moon pond: out of its twin across the brazier, flying on the same way.
       const c = this.board.center;
@@ -1208,6 +1279,160 @@ export class Game {
       changed = true;
     }
     if (changed) b.version++;
+  }
+
+  /** Thornwood Maze: find the thin hedges, pair the stones, and set out the fists and roamers. */
+  private growMaze() {
+    const b = this.board, W = b.width, gm = this.shrine.gimmicks;
+    const seen = new Set<number>();
+    b.tiles.forEach((t, i) => {
+      if (t !== Tile.Hedge || seen.has(i)) return;
+      const tiles: number[] = [];
+      const open = [i];
+      seen.add(i);
+      let high = false;
+      while (open.length) {
+        const k = open.pop()!;
+        tiles.push(k);
+        for (const d of [1, -1, W, -W]) {
+          const n = k + d;
+          if (n < 0 || n >= b.tiles.length || (Math.abs(d) === 1 && Math.floor(n / W) !== Math.floor(k / W))) continue;
+          if (b.tiles[n] === Tile.High) high = true;
+          if (b.tiles[n] === Tile.Hedge && !seen.has(n)) {
+            seen.add(n);
+            open.push(n);
+          }
+        }
+      }
+      this.hedges.push({ tiles: tiles.sort((x, y) => x - y), under: high ? Tile.High : Tile.Floor, cut: 0, downUntil: 0 });
+    });
+    for (const [ax, ay, bx, by] of gm.stones ?? []) {
+      this.stones.set(ay! * W + ax!, by! * W + bx!);
+      this.stones.set(by! * W + bx!, ay! * W + ax!);
+    }
+    const c = b.center;
+    (gm.groves ?? []).forEach(([fx, fy, px, py], i) => {
+      const prize = pt(c.x + px!, c.y + py!);
+      this.fists.push({ id: i, pos: pt(c.x + fx!, c.y + fy!), prize, face: Math.atan2(py! - fy!, px! - fx!), state: "float", until: 0, target: null, firedAt: -99, nextPrize: MAZE.grove, had: false });
+    });
+    // The roamers: one out in each half of the maze, a half turn apart.
+    for (let i = 0; i < MAZE.roamers; i++) {
+      const s = i % 2 ? -1 : 1, far = 12 + 10 * Math.floor(i / 2);
+      const at = this.nearestFree(pt(c.x + s * far, c.y + s * far), 0);
+      this.eyes.push({ id: this.eyeIds++, guild: 0, pos: at, prev: at, wakeAt: 0, until: 1e9, warn: null, warnUntil: 0, nextJump: 1e9, face: 0, roam: { anchor: at, path: [] } });
+    }
+  }
+
+  /** A roamer with nobody to stare at: it walks the lanes to somewhere picked at random, then somewhere else. */
+  private roamStep(e: Offspring) {
+    const b = this.board, r = e.roam!;
+    for (let tries = 0; tries < 2; tries++) {
+      const next = r.path[0];
+      if (next && b.canStep(e.pos, next.x - e.pos.x, next.y - e.pos.y, Mover.Walker)) {
+        r.path.shift();
+        e.face = Math.atan2(next.y - e.pos.y, next.x - e.pos.x);
+        e.pos = next;
+        r.anchor = next;
+        return;
+      }
+      // Nowhere to go, or a hedge grew back across the way: somewhere new, up to 30 tiles off.
+      for (let k = 0; k < 12; k++) {
+        const q = pt(e.pos.x + this.rng.int(61) - 30, e.pos.y + this.rng.int(61) - 30);
+        if (!b.inside(q) || b.tile(q) !== Tile.Floor) continue;
+        r.path = b.walkPath(e.pos, q);
+        if (r.path.length) break;
+      }
+    }
+  }
+
+  /** Arrive on a teleport stone on foot and you are at its partner; step off and on again to go back. */
+  private stoneTick() {
+    const W = this.board.width;
+    for (const p of this.players) {
+      if (!p.moved || samePt(p.pos, p.prev)) continue;
+      const to = this.stones.get(p.pos.y * W + p.pos.x);
+      if (to === undefined) continue;
+      p.pos = pt(to % W, Math.floor(to / W));
+      p.path = [];
+      p.pathGoal = null;
+      if (p.action.kind === "walk") p.action = { kind: "idle" };
+      p.ported = this.tick;
+    }
+  }
+
+  /** Stand still beside a thin hedge and you cut it through; it grows back once nothing stands in the gap. */
+  private hedgeTick() {
+    const b = this.board, W = b.width;
+    let changed = false;
+    for (const h of this.hedges) {
+      if (h.downUntil) {
+        if (this.tick < h.downUntil) continue;
+        const on = (q: Pt) => h.tiles.includes(q.y * W + q.x);
+        if (this.players.some((p) => on(p.pos)) || this.wisps.some((w) => on(w.pos)) || this.eyes.some((e) => on(e.pos))) continue;
+        for (const i of h.tiles) b.tiles[i] = Tile.Hedge;
+        h.downUntil = 0;
+        h.cut = 0;
+        changed = true;
+        continue;
+      }
+      const beside = this.players.some((p) => !p.moved && p.heldUntil <= this.tick && h.tiles.some((i) => Math.abs((i % W) - p.pos.x) + Math.abs(Math.floor(i / W) - p.pos.y) === 1));
+      h.cut = beside ? h.cut + 1 : 0;
+      if (h.cut < MAZE.cut) continue;
+      for (const i of h.tiles) b.tiles[i] = h.under;
+      h.downUntil = this.tick + MAZE.regrow;
+      changed = true;
+    }
+    if (changed) b.version++;
+  }
+
+  /**
+   * The fists that guard the groves. Each floats closed over its grove until it sees someone, then
+   * opens and charges, turning after them. Its blast catches everyone in it as a roamer's gaze would,
+   * unless a wisp is in the blast: then nobody is caught and the fist drops asleep.
+   */
+  private fistTick() {
+    for (const f of this.fists) {
+      // Its grove's Solar Jump: always the same power-up, and always there again a while after it is taken.
+      const has = this.tokens.some((t) => t.x === f.prize.x && t.y === f.prize.y);
+      if (f.had && !has) f.nextPrize = this.tick + MAZE.grove;
+      if (!has && this.tick >= f.nextPrize) this.tokens.push({ id: this.tokenIds++, kind: "jump", x: f.prize.x, y: f.prize.y, until: 1e9 });
+      f.had = has || this.tick >= f.nextPrize;
+      const people = this.players.filter((p) => p.spareUntil <= this.tick);
+      const sees = (q: Pt) => Math.hypot(q.x - f.pos.x, q.y - f.pos.y) <= MAZE.fistSight + 0.5 && this.board.canSee(f.pos, q);
+      if (f.state === "asleep" || f.state === "rest") {
+        if (this.tick < f.until) continue;
+        f.state = "float";
+      }
+      if (f.state === "float") {
+        const seen = people.filter((p) => sees(p.pos)).sort((a, b) => Math.hypot(a.pos.x - f.pos.x, a.pos.y - f.pos.y) - Math.hypot(b.pos.x - f.pos.x, b.pos.y - f.pos.y))[0];
+        if (!seen) continue;
+        f.state = "charge";
+        f.target = seen.id;
+        f.until = this.tick + MAZE.fistCharge;
+        f.face = Math.atan2(seen.pos.y - f.pos.y, seen.pos.x - f.pos.x);
+        continue;
+      }
+      const tgt = this.players.find((p) => p.id === f.target);
+      if (tgt && sees(tgt.pos)) this.turnEye(f as unknown as Offspring, tgt.pos, POWER.eyeTrack);
+      if (this.tick < f.until) continue;
+      f.firedAt = this.tick;
+      f.target = null;
+      const hit = (q: Pt) => inBlast(f, q) && this.board.canSee(f.pos, q);
+      if (this.wisps.some((w) => hit(w.pos))) {
+        f.state = "asleep";
+        f.until = this.tick + MAZE.fistSleep;
+        continue;
+      }
+      for (const p of people) {
+        if (!hit(p.pos)) continue;
+        this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - POWER.eyeCost);
+        p.spareUntil = this.tick + POWER.eyeSpare;
+        p.hurtAt = this.tick;
+        p.hurtBy = "eye";
+      }
+      f.state = "rest";
+      f.until = this.tick + MAZE.fistRest;
+    }
   }
 
   /** A Freeze power-up freezes the broken thin ice inside its blast back at once. */
@@ -1642,8 +1867,8 @@ export class Game {
     // chance, so gaps follow an exponential spread around the slider's average. Short gaps are the
     // most common (doubles happen), with quiet spells between. A gap is never under 2 ticks (1.2 s)
     // or over 3x the average. If the field is full when one is due, that one is skipped.
-    if (this.tick >= this.nextToken) {
-      if (this.tokens.length < this.tokenCap()) this.spawnToken();
+    if (this.randomTokens && this.tick >= this.nextToken) {
+      if (this.tokens.filter((t) => t.until < 1e8).length < this.tokenCap()) this.spawnToken();
       this.nextToken = this.tick + this.drawTokenGap();
     }
   }
@@ -2455,13 +2680,15 @@ export class Game {
         // It turns to face them first (quickly), then the eye starts to charge.
         if (!this.turnEye(e, seen.pos, POWER.eyeTurn, POWER.eyeAim)) continue;
         e.warn = seen.id;
-        e.warnUntil = this.tick + POWER.eyeWarn;
+        e.warnUntil = this.tick + (e.roam ? MAZE.roamCharge : POWER.eyeWarn);
         continue;
       }
       // Someone near but behind cover: it knows it can't hit them from here. If its jump is ready it
       // leaps to the nearest spot that can see them; otherwise it walks around the cover after them.
-      const hidden = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
+      // A roamer gives up on anyone who has got more than its leash from where it was roaming.
+      const hidden = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight && (!e.roam || cheb(p.pos, e.roam.anchor) <= MAZE.leash)).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
       if (hidden) {
+        if (e.roam) e.roam.path = [];
         const spot = this.tick >= e.nextJump ? this.vantage(e.pos, hidden.pos) : null;
         if (spot) {
           e.pos = spot;
@@ -2475,6 +2702,10 @@ export class Game {
           }
         }
         if (!samePt(e.pos, e.prev)) e.face = Math.atan2(hidden.pos.y - e.pos.y, hidden.pos.x - e.pos.x);
+        continue;
+      }
+      if (e.roam) {
+        this.roamStep(e);
         continue;
       }
       const prey = this.wisps.filter((w) => !this.board.inBankZone(w.pos));
@@ -2676,6 +2907,7 @@ export class Game {
         y: w.pos.y,
         px: w.prev.x,
         py: w.prev.y,
+        port: w.ported === this.tick || undefined,
         rim: w.rimTicks,
         holder: w.holder,
         ...(w.golden ? { gold: true } : {}),
@@ -2694,6 +2926,7 @@ export class Game {
         beam: p.beam,
         slipped: p.slipped,
         slid: p.slid,
+        port: p.ported === this.tick || undefined,
         walkTo: p.action.kind === "walk" ? p.action.to : null,
         energy: p.energy < FOE_ENERGY.full ? p.energy : undefined,
         tired: p.tiredAt === this.tick || undefined,
@@ -2743,6 +2976,8 @@ export class Game {
       night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,
       posts: this.posts.length ? this.posts.map((l) => [l.owner, l.taking, l.held] as [number, number, number]) : undefined,
       standers: this.standers.length ? this.standers.filter((s) => !s.out).map((s) => ({ id: s.id, x: s.pos.x, y: s.pos.y, px: s.prev.x, py: s.prev.y })) : undefined,
+      hedges: this.hedges.length ? this.hedges.map((h) => (h.downUntil ? -Math.max(1, h.downUntil - this.tick) : h.cut)) : undefined,
+      fists: this.fists.length ? this.fists.map((f) => ({ id: f.id, x: f.pos.x, y: f.pos.y, face: f.face, state: f.state, left: Math.max(0, f.until - this.tick), fired: f.firedAt === this.tick })) : undefined,
       gust: this.lanes.length ? { ...gustAt(this.tick, this.shrine.gimmicks.gusts!.every, this.lanes.length), fired: this.gusted } : undefined,
       power: this.opts.powerups
         ? {
@@ -2768,6 +3003,7 @@ export class Game {
               warn: e.warn,
               warnLeft: e.warn === null ? 0 : Math.max(0, e.warnUntil - this.tick),
               face: e.face,
+              roam: e.roam ? true : undefined,
             })),
             bugs: this.bugs.map((b) => ({ id: b.id, guild: b.guild, x: b.pos.x, y: b.pos.y, px: b.prev.x, py: b.prev.y, wisp: b.wisp, carrying: b.carrying })),
             dark: this.darkUntil > this.tick ? { in: Math.max(0, this.darkAt - this.tick), left: this.darkUntil - Math.max(this.tick, this.darkAt) } : null,

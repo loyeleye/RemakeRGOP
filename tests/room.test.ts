@@ -106,6 +106,16 @@ describe("room", () => {
     expect(a.last("room")!.room.match.seconds).toBe(240);
     a.send({ t: "shrine", shrine: "ember-road" });
     expect(a.last("room")!.room.match.seconds).toBe(240);
+    // Thornwood Maze is long to cross: it runs 6 to 12 minutes, and opens at 6.
+    a.send({ t: "shrine", shrine: "thornwood-maze" });
+    expect(a.last("room")!.room.match.seconds).toBe(360);
+    a.send({ t: "match", seconds: 720 });
+    expect(a.last("room")!.room.match.seconds).toBe(720);
+    a.send({ t: "match", seconds: 300 }); // under the maze's six minutes: ignored
+    expect(a.last("room")!.room.match.seconds).toBe(720);
+    a.send({ t: "shrine", shrine: "ember-road" });
+    expect(a.last("room")!.room.match.seconds).toBe(600);
+    a.send({ t: "match", seconds: 240 });
     a.send({ t: "match", seconds: 60 }); // under Bonfire's three minutes: ignored
     expect(a.last("room")!.room.match.seconds).toBe(240);
     a.send({ t: "match", seconds: 600 });

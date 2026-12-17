@@ -78,6 +78,14 @@ export interface BotTrace {
   team?: string;
   /** What it decided this tick, in words. */
   intent: string;
+  /** Bonfire: the wisp it last set out to fetch. */
+  fetch?: number;
+  /** Bonfire: the ring that fetch was for. */
+  fetchRing?: string;
+  /** Bonfire: wisps given up on for this ring, and the wisp and tile it is pulling now and for how many ticks it hasn't moved. */
+  snagged?: number[];
+  dragAt?: string;
+  dragFor?: number;
 }
 
 const traces = new WeakMap<Game, Map<number, BotTrace>>();
@@ -213,7 +221,15 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
   // Keep hold of a wisp already on its way.
   if (me.action.kind === "staff") {
     const w = game.wisps[me.action.wisp];
-    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && clearPull(game, w.pos, me.pos) : inRing(w.pos))) return null;
+    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && clearPull(game, w.pos, me.pos) : inRing(w.pos))) {
+      // Unless it has stopped coming (snagged on a corner): then it is left for this ring.
+      const tr = botTraces(game).get(me.id);
+      const spot = `${w.id}:${w.pos.x},${w.pos.y}`;
+      const stuck = tr?.dragAt === spot ? (tr.dragFor ?? 0) + 1 : 0;
+      note(game, me.id, { dragAt: spot, dragFor: stuck });
+      if (stuck < 4) return null;
+      note(game, me.id, { snagged: [...(tr?.snagged ?? []), w.id], fetch: undefined, dragFor: 0 });
+    }
   }
   if (style.pushy > 0 && !soon && !game.bonfireMoving() && me.energy >= FOE_ENERGY.cost) {
     const rival = game.wisps.filter((w) => w.guild !== me.guild && inRing(w.pos) && game.inReach({ ...me, mode: "push" }, w)).sort(near)[0];
@@ -296,25 +312,68 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     return p;
   };
   const myWay = at(me.pos);
-  // The wisp to fetch: the one with the shortest trip, me to it and on to the ring.
-  const trips = mine
-    .map((w) => ({ w, g: ground(w.pos) }))
-    .filter((t): t is { w: Wisp; g: Pt } => t.g !== null)
-    .map((t) => ({ ...t, cost: Math.abs(at(t.g) - (myWay < 0 ? 0 : myWay)) + at(t.g) - (t.w.golden ? 8 : 0) }))
-    .sort((x, y) => x.cost - y.cost);
-  const trip = trips[0];
-  if (!trip) return walk(mine[0]!.pos, `bonfire: go to wisp ${mine[0]!.id}`);
-  const w = trip.w;
-  const reach = game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos);
-  if (reach && myWay >= 0 && myWay < at(trip.g)) {
-    // It has come all the way to me: walk on a few steps, then pull again.
-    if (cheb(me.pos, w.pos) <= 1) return walk(downhill(me.pos, PULL_REACH - 2), `bonfire: lead wisp ${w.id} on toward the ring`);
-    note(game, me.id, { intent: `bonfire: drag wisp ${w.id} toward the ring` });
-    return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+  // The wisp to fetch: the one with the shortest trip, me to it and on to the ring, by the walk both
+  // ways (on winding roads the crow's flight says little). Once picked it is kept until it is in the
+  // ring or the ring moves on, so a long walk round isn't given up halfway for another.
+  const ringKey = `${ring.x},${ring.y}`;
+  const tr = botTraces(game).get(me.id);
+  const groundedAll = mine.map((w) => ({ w, g: ground(w.pos) })).filter((t): t is { w: Wisp; g: Pt } => t.g !== null);
+  // A wisp that wouldn't budge (snagged on a corner) is left for this ring.
+  const snagged = tr?.fetchRing === ringKey ? (tr.snagged ?? []) : [];
+  const grounded = groundedAll.filter((t) => !snagged.includes(t.w.id) || groundedAll.every((o) => snagged.includes(o.w.id)));
+  let trip = tr?.fetchRing === ringKey ? grounded.find((t) => t.w.id === tr.fetch) : undefined;
+  if (!trip) {
+    const fromMe = new Int32Array(b.width * b.height).fill(-1);
+    fromMe[me.pos.y * b.width + me.pos.x] = 0;
+    const queue: Pt[] = [me.pos];
+    for (let n = 0; n < queue.length; n++) {
+      const p = queue[n]!;
+      for (const { x: dx, y: dy } of DIRS) {
+        const q = pt(p.x + dx, p.y + dy);
+        if (!b.inside(q) || fromMe[q.y * b.width + q.x]! >= 0 || !b.canStep(p, dx, dy, Mover.Walker)) continue;
+        fromMe[q.y * b.width + q.x] = fromMe[p.y * b.width + p.x]! + 1;
+        queue.push(q);
+      }
+    }
+    const walkTo = (p: Pt) => fromMe[p.y * b.width + p.x]!;
+    trip = grounded
+      .map((t) => ({ ...t, cost: (walkTo(t.g) < 0 ? 999 : walkTo(t.g)) + at(t.g) - (t.w.golden ? 8 : 0) }))
+      .sort((x, y) => x.cost - y.cost)[0];
   }
-  for (let k = PULL_REACH - 1; k >= 1; k--) {
-    const q = downhill(trip.g, k);
-    if (!samePt(q, w.pos) && game.inReach({ ...me, pos: q, mode: "pull" }, w) && clearPull(game, w.pos, q)) return walk(q, `bonfire: fetch wisp ${w.id} from ${off(game, q)}`);
+  if (!trip) return walk(mine[0]!.pos, `bonfire: go to wisp ${mine[0]!.id}`);
+  note(game, me.id, { fetchRing: ringKey, snagged });
+  const w = trip.w;
+  note(game, me.id, { fetch: w.id });
+  // Where to pull it from: of the tiles that can see it down a clear line, the one nearest the ring by
+  // the walk there. On a straight road that is as far ahead as the staff reaches; at a corner it is the
+  // corner, and the next pull takes it on from there.
+  const wAt = at(trip.g);
+  let best: Pt | null = null;
+  for (let dy = -PULL_REACH; dy <= PULL_REACH; dy++)
+    for (let dx = -PULL_REACH; dx <= PULL_REACH; dx++) {
+      const q = pt(w.pos.x + dx, w.pos.y + dy);
+      if ((!dx && !dy) || !b.inside(q)) continue;
+      const a = at(q);
+      if (a < 0 || a >= wAt || (best && (a > at(best) || (a === at(best) && cheb(q, me.pos) >= cheb(best, me.pos))))) continue;
+      if (!game.inReach({ ...me, pos: q, mode: "pull" }, w) || !clearPull(game, w.pos, q)) continue;
+      best = q;
+    }
+  if (best) {
+    // Close enough to the best spot already, and the wisp still has ground to cover: pull from here.
+    const here = game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos) && myWay >= 0 && myWay < wAt && cheb(me.pos, w.pos) > 1;
+    if (samePt(best, me.pos) || (here && myWay <= at(best) + 2)) {
+      note(game, me.id, { intent: `bonfire: drag wisp ${w.id} toward the ring` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
+    // Can't get to that spot (it is up a ledge from here): after a few ticks going nowhere, leave this wisp.
+    const spot = `walk:${w.id}:${me.pos.x},${me.pos.y}`;
+    const stuck = tr?.dragAt === spot ? (tr.dragFor ?? 0) + 1 : 0;
+    note(game, me.id, { dragAt: spot, dragFor: stuck });
+    if (stuck >= 4) {
+      note(game, me.id, { snagged: [...snagged, w.id], fetch: undefined, dragFor: 0 });
+      return null;
+    }
+    return walk(best, `bonfire: fetch wisp ${w.id} from ${off(game, best)}`);
   }
   return walk(trip.g, `bonfire: go to wisp ${w.id}`);
 }
@@ -1054,7 +1113,8 @@ export function powerCommand(game: Game, me: Me, style: BotStyle, rand: () => nu
   // Walk to a token if one is close and will still be there.
   const tok = game.tokens
     .map((t) => ({ t, d: cheb(me.pos, t) }))
-    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1)
+    // (A grove's own token never fades, and a fist guards it: bots leave those alone for now.)
+    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1 && t.until < 1e8)
     .sort((a, b) => a.d - b.d)[0];
   if (!tok) return undefined;
   const to = pt(tok.t.x, tok.t.y);
@@ -1170,7 +1230,11 @@ function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem 
     }
     case "jump": {
       // Jump next to its own wisp that's farthest out, when that's a long walk away.
-      const w = mine.filter((w) => cheb(w.pos, me.pos) >= 8).sort((x, y) => toBank(y) - toBank(x))[0];
+      // (In Bonfire, next to the wisp it has set out to fetch.)
+      const fetching = game.opts.bonfire ? botTraces(game).get(me.id)?.fetch : undefined;
+      const w = game.opts.bonfire
+        ? mine.find((w) => w.id === fetching && cheb(w.pos, me.pos) >= 8)
+        : mine.filter((w) => cheb(w.pos, me.pos) >= 8).sort((x, y) => toBank(y) - toBank(x))[0];
       if (!w) return null;
       for (const d of DIRS) {
         const at = pt(w.pos.x + d.x, w.pos.y + d.y);
