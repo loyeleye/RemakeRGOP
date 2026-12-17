@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
@@ -750,6 +750,29 @@ describe("match types", () => {
     expect(g.scores).toEqual([2, 0]);
     expect(g.snapshot().bonfire?.r).toBeGreaterThan(2);
     expect(g.winner()).toBe(0);
+  });
+
+  it("Bonfire: a wisp someone moved and then left alone for 30 s goes back to a spawn, unless it sits in the burning ring", () => {
+    const g = new Game(openShrine(), two, 7, 3, { bonfire: true, roundTicks: 1000 });
+    g.step();
+    const at = g.bonfireAt;
+    const [parked, inRing, fresh] = g.wisps;
+    const far = pt(at.x + 6, at.y);
+    parked!.pos = far; parked!.stirred = true;
+    inRing!.pos = pt(at.x, at.y); inRing!.stirred = true;
+    const home = { ...fresh!.pos };
+    let went = 0;
+    for (let i = 1; i <= 200 && !went; i++) {
+      const burning = !g.bonfireMoving() && g.bonfireAt.x === at.x && g.bonfireAt.y === at.y;
+      g.step();
+      // While the fire burns on it, the wisp in the ring isn't counted as left alone.
+      if (burning && !g.bonfireMoving()) expect(inRing!.idle ?? 0).toBe(0);
+      if (!parked!.stirred) went = i;
+    }
+    expect(went).toBeGreaterThanOrEqual(BONFIRE.idle);
+    expect(parked!.pos).not.toEqual(far);
+    // A wisp nobody has moved stays where it spawned.
+    expect(fresh!.pos).toEqual(home);
   });
 
   it("Bonfire: it burns in a spot, then glides to the next over 5 ticks without scoring, then burns there", () => {

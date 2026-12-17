@@ -469,6 +469,28 @@ describe("power-ups", () => {
     expect(g.scores[0]).toBe(start + 2);
   });
 
+  it("Fetcher in Bonfire: the bugs carry your orbs to the fire and set them down in the ring; nothing is banked", () => {
+    const g = new Game(openShrine(), duo, 7, 3, { powerups: true, bonfire: true, roundTicks: 1000 });
+    g.step();
+    const at = g.bonfireAt;
+    const mine = g.wisps.filter((w) => w.guild === 0);
+    // The fire burns at one of the four spots on the middle column; start well off to the side of it.
+    mine.forEach((w, i) => (w.pos = w.prev = pt(4 + i, 13)));
+    for (const w of g.wisps.filter((w) => w.guild !== 0)) w.pos = w.prev = pt(1, 1);
+    player(g, 1).pos = pt(4, 14);
+    give(g, 1, "fetch");
+    g.command(1, { use: {} });
+    g.step();
+    expect(g.bugs.length).toBe(2);
+    const carried = g.bugs.map((b) => g.wisps[b.wisp]!);
+    let i = 0;
+    for (; i < 25 && g.bugs.length && !g.bonfireMoving(); i++) g.step();
+    expect(g.bugs).toEqual([]);
+    for (const w of carried) expect(Math.hypot(w.pos.x - at.x, w.pos.y - at.y)).toBeLessThanOrEqual(2.5);
+    // Only the ring's own pulses score in Bonfire; a bug banks nothing at the middle.
+    expect(carried.every((w) => w.stirred)).toBe(true);
+  });
+
   it("Fetcher: any pull or push breaks the bug and the orb drops where it is", () => {
     const g = game(2);
     const mine = g.wisps.filter((w) => w.guild === 0);

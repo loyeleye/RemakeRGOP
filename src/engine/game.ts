@@ -257,7 +257,8 @@ export interface GameOptions {
  * takes to glide to the next (5 ticks, 3 s, no scoring on the way); a scoring pulse every `every`
  * ticks (3 s) while it burns; a golden wisp counts `golden`; and the next spot shows for its last `warn` ticks.
  */
-export const BONFIRE = { radius: 2.5, hold: 28, travel: 5, every: 5, golden: 3, warn: 8 } as const;
+/** `idle`: a wisp someone has moved goes back to a spawn after this many ticks (30 s) with no staff on it, unless it sits in the burning ring. */
+export const BONFIRE = { radius: 2.5, hold: 28, travel: 5, every: 5, golden: 3, warn: 8, idle: 50 } as const;
 /** Last light: a full flame (60 s), and what a banked wisp gives back (15 s). */
 export const LAST_LIGHT = { full: 100, bank: 25 } as const;
 /** Golden wisp: how often one appears (30 s) and what it's worth when banked. */
@@ -308,6 +309,9 @@ export interface Wisp {
   holder: number | null;
   grip: Grip;
   touched: boolean;
+  /** Bonfire: someone has moved it since it last spawned, and the ticks since a staff was last on it. */
+  stirred?: boolean;
+  idle?: number;
   /** Skating across ice: the way it keeps sliding each tick. No staff can grip it meanwhile. */
   skate: Pt | null;
   /** Ticks left of a crystal's straight flight (it flies on whatever the ground until it runs out). */
@@ -834,6 +838,22 @@ export class Game {
     const held = w.touched;
     w.touched = false;
     w.prev = w.pos;
+    if (this.opts.bonfire) {
+      // A wisp parked and left alone drifts home, so nobody can stock every hearth ahead of the fire.
+      if (held || w.holder !== null) {
+        w.stirred = true;
+        w.idle = 0;
+      } else if (w.stirred && !(this.inBonfire(w.pos) && !this.bonfireMoving())) {
+        w.idle = (w.idle ?? 0) + 1;
+        if (w.idle >= BONFIRE.idle) {
+          this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+          w.prev = w.pos;
+          w.stirred = false;
+          w.idle = 0;
+          return;
+        }
+      }
+    }
     // Frozen: it doesn't move, and no staff can touch it (see canAffect).
     if (w.frozen > this.tick && !this.board.inBankZone(w.pos)) return;
     if (this.board.inBankZone(w.pos) && !this.opts.bonfire) {
@@ -1041,6 +1061,8 @@ export class Game {
       p.pathGoal = null;
     }
     for (const w of this.wisps) w.pos = ride(w.pos);
+    // An Evil Eye's offspring standing on a spoke rides round too, so the turn never leaves it over the pit.
+    for (const e of this.eyes) e.pos = ride(e.pos);
   }
 
   /** Lay this tick's steam: a cloud over every vent that's puffing. It hides what's inside, but walkers and wisps go through. */
@@ -2263,7 +2285,7 @@ export class Game {
         if (!samePt(w.pos, b.pos)) continue;
         // Frozen in its grip: the bug breaks.
         if (w.frozen > this.tick) continue;
-      } else if (w.frozen > this.tick || cheb(w.pos, b.seen) > 3 || this.board.inBankZone(w.pos)) {
+      } else if (w.frozen > this.tick || cheb(w.pos, b.seen) > 3 || (!this.opts.bonfire && this.board.inBankZone(w.pos))) {
         // Its orb was frozen, eaten, scored or burnt away: it picks another at random.
         const next = this.bugPick(b.guild, b.wisp);
         if (!next) continue;
@@ -2273,7 +2295,8 @@ export class Game {
       // The dark breaks a bug out of the light, unless it carries its orb.
       if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
       if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
-      const goal = b.carrying ? c : w.pos;
+      // In Bonfire there is nothing to bank: the bug carries its orb to the fire (or to where the fire is heading).
+      const goal = b.carrying ? (this.opts.bonfire ? this.bonfireAt : c) : w.pos;
       if (!samePt(b.pos, goal)) {
         const straight = pt(b.pos.x + sign(goal.x - b.pos.x), b.pos.y + sign(goal.y - b.pos.y));
         const ok = (q: Pt) => this.board.inside(q) && this.board.passable(q, Mover.Walker);
@@ -2300,7 +2323,12 @@ export class Game {
       if (b.carrying) {
         w.prev = w.pos;
         w.pos = b.pos;
-        if (this.board.inBankZone(w.pos)) {
+        if (this.opts.bonfire) {
+          // Set down inside the ring, the bug vanishes; the orb then counts like any other someone has moved.
+          w.stirred = true;
+          w.idle = 0;
+          if (this.inBonfire(w.pos) || samePt(w.pos, this.bonfireAt)) continue;
+        } else if (this.board.inBankZone(w.pos)) {
           // Home: it scores as the bug vanishes.
           this.bankWisp(w);
           this.chainScored(w);
@@ -2324,7 +2352,7 @@ export class Game {
   /** A random orb of this guild for a lantern bug: not frozen, not on the rim, not another bug's. */
   private bugPick(guild: Guild, not = -1): Wisp | null {
     const taken = new Set(this.bugs.map((b) => b.wisp));
-    const pool = this.wisps.filter((w) => w.guild === guild && w.id !== not && !taken.has(w.id) && !this.board.inBankZone(w.pos) && w.frozen <= this.tick);
+    const pool = this.wisps.filter((w) => w.guild === guild && w.id !== not && !taken.has(w.id) && (this.opts.bonfire ? !this.inBonfire(w.pos) : !this.board.inBankZone(w.pos)) && w.frozen <= this.tick);
     return pool.length ? pool[this.rng.int(pool.length)]! : null;
   }
 
