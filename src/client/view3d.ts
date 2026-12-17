@@ -2456,7 +2456,8 @@ export class World {
       if (snow) {
         // Deep snow: a soft bank a little above the street, with drifts.
         const up = Math.min(1, Math.max(0, d / 1.4));
-        const y = d <= 0.05 ? 0 : 0.12 + 0.3 * up * up * (3 - 2 * up) + 0.35 * noise(cx * 0.3, cy * 0.3) * up;
+        // It rises from nothing at its edge: the rounded outline is the snow lying on the ground beneath (below).
+        const y = d <= 0.05 ? 0.012 : 0.03 + 0.4 * up * up * (3 - 2 * up) + 0.35 * noise(cx * 0.3, cy * 0.3) * up;
         return [this.worldX(b, 0) - 0.5 + cx / R, y, this.worldZ(b, 0) - 0.5 + cy / R];
       }
       const foot = Math.min(1, Math.max(0, (d - 0.2) / 0.7));
@@ -2491,6 +2492,32 @@ export class World {
         }
     }
     if (snow) {
+      // The bank's outline: snow lying on the ground a little past the tiles, with every corner rounded off,
+      // so the edge is a soft curve and not the tiles' squares.
+      const PX = 8, cv = document.createElement("canvas");
+      cv.width = W * PX;
+      cv.height = H * PX;
+      const cg = cv.getContext("2d")!;
+      cg.fillStyle = "#000";
+      cg.fillRect(0, 0, cv.width, cv.height);
+      cg.filter = "blur(2.5px)";
+      cg.fillStyle = "#fff";
+      for (const k of crags) {
+        const x = k % W, y = (k - x) / W;
+        cg.beginPath();
+        cg.arc((x + 0.5) * PX, (y + 0.5) * PX, PX * 0.74, 0, Math.PI * 2);
+        cg.fill();
+      }
+      const mask = new THREE.CanvasTexture(cv);
+      const lie = new THREE.Mesh(
+        new THREE.PlaneGeometry(W, H, Math.ceil(W / 16), Math.ceil(H / 16)).rotateX(-Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: base.clone().lerp(top, 0.05), alphaMap: mask, alphaTest: 0.5, transparent: false, roughness: 1 }),
+      );
+      lie.position.set(this.worldX(b, 0) - 0.5 + W / 2, 0.022, this.worldZ(b, 0) - 0.5 + H / 2);
+      lie.receiveShadow = true;
+      g.add(lie);
+    }
+    if (snow) {
       // Where the bank steps round a corner of street, the snow spills across it, so the edge runs
       // on a slant and not in tile-sized stairs.
       for (let y = 1; y < H - 1; y++)
@@ -2500,7 +2527,7 @@ export class World {
           for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
             if (!crags.has(k + dx) || !crags.has(k + dy * W) || crags.has(k - dx) || crags.has(k - dy * W)) continue;
             const cx = (x + (dx > 0 ? 1 : 0)) * R, cy = (y + (dy > 0 ? 1 : 0)) * R;
-            const lift = (p: [number, number, number]): [number, number, number] => [p[0], Math.max(p[1], 0.05), p[2]];
+            const lift = (p: [number, number, number]): [number, number, number] => [p[0], Math.max(p[1], 0.03), p[2]];
             const c0 = lift(point(cx, cy)), c1 = lift(point(cx - dx * R, cy)), c2 = lift(point(cx, cy - dy * R));
             tri(dx * dy > 0 ? [c0, c1, c2] : [c0, c2, c1]);
           }
