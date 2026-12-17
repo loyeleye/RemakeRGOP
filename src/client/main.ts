@@ -1209,7 +1209,13 @@ function drawBackdrop(now: number) {
   const key = id + "~" + teams;
   let empty = emptySnaps.get(key);
   if (!empty) {
-    empty = new Game(shrine, [], 1, 2).snapshot();
+    const still = new Game(shrine, [], 1, 2);
+    // For screenshots: ?nightshot shows a nightfall shrine a few seconds into its first night, lamp posts taken.
+    if (location.search.includes("nightshot") && shrine.gimmicks.nightfall) {
+      still.posts.forEach((l, i) => (l.owner = i % 2));
+      while (still.tick < shrine.gimmicks.nightfall.day + 6) still.step();
+    }
+    empty = still.snapshot();
     emptySnaps.set(key, empty);
   }
   if (key !== backdropShrine) {

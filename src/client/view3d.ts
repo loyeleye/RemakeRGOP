@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1090,6 +1090,47 @@ function poolMask(b: Board, kind: Tile, underBridges = false): THREE.Texture | n
   return t;
 }
 
+/** A steady pseudo-random number in 0..1 from two whole numbers. */
+function hash(a: number, b: number) {
+  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+/** A stander: a blurred human outline, darker than the dark. Drawn once. */
+let STANDER: THREE.CanvasTexture | null = null;
+function standerTexture() {
+  if (STANDER) return STANDER;
+  const cv = document.createElement("canvas");
+  cv.width = 96;
+  cv.height = 160;
+  const c = cv.getContext("2d")!;
+  c.filter = "blur(5px)";
+  c.fillStyle = "#0a0612";
+  c.beginPath();
+  c.ellipse(48, 28, 13, 15, 0, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.moveTo(30, 48);
+  c.quadraticCurveTo(48, 38, 66, 48);
+  c.lineTo(72, 104);
+  c.lineTo(62, 104);
+  c.lineTo(60, 150);
+  c.lineTo(50, 150);
+  c.lineTo(48, 108);
+  c.lineTo(46, 150);
+  c.lineTo(36, 150);
+  c.lineTo(34, 104);
+  c.lineTo(24, 104);
+  c.closePath();
+  c.fill();
+  c.filter = "blur(9px)";
+  c.fillStyle = "rgba(40,20,70,0.5)";
+  c.fillRect(20, 20, 56, 130);
+  STANDER = new THREE.CanvasTexture(cv);
+  STANDER.colorSpace = THREE.SRGBColorSpace;
+  return STANDER;
+}
+
 function glowSprite(color: string, size: number, opacity = 1) {
   const s = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(color).multiplyScalar(2), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }),
@@ -1344,6 +1385,14 @@ export class World {
     uStars: { value: 0 },
   };
   private cloudTint = { value: new THREE.Color("#ffffff") };
+  /** Nightfall (the hill village): what is drawn for it, and how far into night the light has gone (0 day, 1 night). */
+  private village: {
+    pools: { mesh: THREE.Mesh; post: number }[];
+    gusts: { mesh: THREE.Mesh; flash: number }[];
+    standers: Map<number, THREE.Sprite>;
+    day: { hemi: number; sun: number; exposure: number };
+  } | null = null;
+  private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
   private distant = new THREE.Group();
@@ -1504,6 +1553,182 @@ export class World {
     this.bloom.resolution.set(w * (this.low ? 0.5 : 1), h * (this.low ? 0.5 : 1));
   }
 
+  /**
+   * A hill village (Six Hearths): the ground painted as lanes and a patchwork of walled fields, one
+   * drystone wall along every lane, a pool of light for each hearth and lamp post, and the ember lanes.
+   */
+  private addVillage(b: Board, shrine: Shrine, g: THREE.Group, fields: Set<number>, th: Theme) {
+    const W = b.width, H = b.height, K = 8;
+    const cv = document.createElement("canvas");
+    cv.width = W * K;
+    cv.height = H * K;
+    const c = cv.getContext("2d")!;
+    // Each walled field is one colour: meadow, heather, stubble, turned earth.
+    const FIELD = ["#5f7a3a", "#6c8440", "#7a7a3c", "#566e36", "#7d6a4a", "#64704a", "#70803a"];
+    const patch = new Int32Array(W * H).fill(-1);
+    let n = 0;
+    for (const start of fields) {
+      if (patch[start] !== -1) continue;
+      const q = [start];
+      patch[start] = n;
+      for (let k = 0; k < q.length; k++) {
+        const i = q[k]!, x = i % W;
+        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
+          if (j >= 0 && j < W * H && fields.has(j) && patch[j] === -1) {
+            patch[j] = n;
+            q.push(j);
+          }
+      }
+      n++;
+    }
+    const paint = (blur: number, pick: (t: Tile, i: number) => string | null) => {
+      c.filter = blur ? `blur(${blur}px)` : "none";
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const col = pick(b.tiles[y * W + x]!, y * W + x);
+          if (!col) continue;
+          c.fillStyle = col;
+          c.fillRect(x * K - 1, y * K - 1, K + 2, K + 2);
+        }
+    };
+    // Grass under everything, then the fields, then the lanes worn into it with soft edges.
+    paint(0, (t) => (t === Tile.Edge ? null : "#5c6e3c"));
+    paint(3, (t, i) => (fields.has(i) ? FIELD[(patch[i]! * 7 + 3) % FIELD.length]! : null));
+    paint(2.5, (t) => (t === Tile.Floor || t === Tile.Lamp || t === Tile.Stair ? "#8a7458" : t === Tile.High ? "#9a8a70" : null));
+    c.filter = "none";
+    // Wear and stones in the lanes, tufts in the fields.
+    for (let k = 0; k < W * H * 3; k++) {
+      const x = hash(k, 31) * W * K, y = hash(k, 47) * H * K;
+      const t = b.tiles[Math.floor(y / K) * W + Math.floor(x / K)];
+      if (t === Tile.Edge) continue;
+      const lane = t === Tile.Floor || t === Tile.High || t === Tile.Stair;
+      c.fillStyle = lane ? (hash(k, 5) > 0.5 ? "rgba(60,46,34,0.35)" : "rgba(190,170,140,0.3)") : hash(k, 5) > 0.5 ? "rgba(40,60,24,0.3)" : "rgba(150,170,90,0.25)";
+      c.fillRect(x, y, 1 + hash(k, 9) * 2.5, 1 + hash(k, 13) * 2.5);
+    }
+    const map = new THREE.CanvasTexture(cv);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map, roughness: 1, transparent: true, alphaTest: 0.5 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, 0.016, 0);
+    ground.receiveShadow = true;
+    g.add(ground);
+
+    // The drystone wall: every wall tile beside a lane is a length of it, so it runs unbroken.
+    const stones: number[] = [];
+    b.tiles.forEach((t, i) => t === Tile.Wall && !fields.has(i) && stones.push(i));
+    const wall = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1.02, 1, 1.02),
+      new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-wall.webp", 1), color: "#a39a8c", roughness: 0.95 }),
+      stones.length,
+    );
+    const m = new THREE.Matrix4(), col = new THREE.Color();
+    stones.forEach((i, k) => {
+      const h = 0.5 + hash(i, 3) * 0.22;
+      m.makeScale(1, h, 1).setPosition(this.worldX(b, i % W), h / 2, this.worldZ(b, Math.floor(i / W)));
+      wall.setMatrixAt(k, m);
+      wall.setColorAt(k, col.setScalar(0.82 + hash(i, 7) * 0.3));
+    });
+    wall.castShadow = wall.receiveShadow = true;
+    g.add(wall);
+
+    // Pools of light, shown at night: every hearth for everyone, a lamp post for the guild that holds it.
+    const disc = (x: number, z: number, r: number, colour: string) => {
+      const mesh = new THREE.Mesh(
+        new THREE.CircleGeometry(r, 40),
+        new THREE.MeshBasicMaterial({ map: GLOW, color: colour, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(x, 0.05, z);
+      mesh.visible = false;
+      g.add(mesh);
+      return mesh;
+    };
+    const pools: { mesh: THREE.Mesh; post: number }[] = [];
+    for (const h of shrine.hearths) pools.push({ mesh: disc(this.worldX(b, h.x), this.worldZ(b, h.y), NIGHT.hearth * 1.5, "#ffb060"), post: -1 });
+    const r = shrine.gimmicks.lampPosts?.r ?? 0;
+    lanternLayout(b).forEach((l, k) => pools.push({ mesh: disc(this.worldX(b, l.lamp % W), this.worldZ(b, Math.floor(l.lamp / W)), r * 1.5, "#ffe9a0"), post: k }));
+
+    // The ember lanes: a strip of glow over each, dark until its hearth is about to blow.
+    const gusts = shrine.gimmicks.gusts && shrine.hearths.length
+      ? gustLanes(b, shrine.hearths, shrine.gimmicks.gusts).map((lane) => {
+          const pos: number[] = [];
+          for (const i of lane.at.keys()) {
+            const x = this.worldX(b, i % W), z = this.worldZ(b, Math.floor(i / W));
+            pos.push(x - 0.5, 0.06, z - 0.5, x - 0.5, 0.06, z + 0.5, x + 0.5, 0.06, z + 0.5, x - 0.5, 0.06, z - 0.5, x + 0.5, 0.06, z + 0.5, x + 0.5, 0.06, z - 0.5);
+          }
+          const geo = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#ff7a20", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+          mesh.visible = false;
+          g.add(mesh);
+          return { mesh, flash: 0 };
+        })
+      : [];
+    this.village = { pools, gusts, standers: new Map(), day: { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure } };
+  }
+
+  /** The village each frame: dusk and night, the lamp posts and their light, the standers, the ember lanes. */
+  private drawVillage(st: DrawState, time: number) {
+    const vil = this.village!;
+    const b = st.shrine.board;
+    const snap = st.snap;
+    const mine = snap.players.find((p) => p.id === st.me)?.guild ?? -1;
+    const nt = snap.night;
+    const goal = !nt ? 0 : nt.night ? (nt.left <= 3 ? nt.left / 3 : 1) : nt.left <= NIGHT.dusk ? 0.45 * (1 - nt.left / NIGHT.dusk) : 0;
+    this.nightK += (goal - this.nightK) * 0.04;
+    const k = this.nightK;
+    this.hemi.intensity = vil.day.hemi * (1 - 0.7 * k);
+    this.sun.intensity = vil.day.sun * (1 - 0.88 * k);
+    this.renderer.toneMappingExposure = vil.day.exposure * (1 - 0.25 * k);
+    const posts = snap.posts ?? [];
+    this.lamps.forEach((lamp, i) => {
+      const [owner, taking, held] = posts[i] ?? [-1, -1, 0];
+      const shown = taking >= 0 && Math.sin(time * 10) > 0 ? taking : owner;
+      lamp.glass.emissive.set(shown >= 0 ? GUILD_COLORS[shown]! : "#ffb040");
+      const glow = shown >= 0 ? 1.6 + (taking >= 0 ? held * 0.3 : 0) : 0;
+      lamp.glass.emissiveIntensity += (glow - lamp.glass.emissiveIntensity) * 0.25;
+      // The halo is the lamp's light, and only its own guild sees that (a watcher sees them all).
+      lamp.halo.material.color.set(owner >= 0 ? GUILD_COLORS[owner]! : "#ffc060");
+      lamp.halo.material.opacity = owner >= 0 ? (mine < 0 || owner === mine ? 0.35 + 0.55 * k : 0.2 * (1 - k)) : 0;
+    });
+    for (const p of vil.pools) {
+      const lit = p.post < 0 || ((posts[p.post]?.[0] ?? -1) >= 0 && (mine < 0 || posts[p.post]![0] === mine));
+      const mat = p.mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = lit ? 0.34 * k : 0;
+      p.mesh.visible = mat.opacity > 0.01;
+    }
+    const gu = snap.gust;
+    vil.gusts.forEach((ln, i) => {
+      if (gu && gu.fired === i && st.t < 0.2) ln.flash = 1;
+      ln.flash = Math.max(0, ln.flash - 0.03);
+      const warn = gu && gu.i === i && gu.in > 0 && gu.in <= 4 ? 0.1 + 0.08 * (4 - gu.in) + 0.06 * Math.sin(time * 16) : 0;
+      const mat = ln.mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = Math.max(warn, ln.flash * 0.85);
+      ln.mesh.visible = mat.opacity > 0.01;
+    });
+    // Standers: where they are, then where they are next, with nothing in between.
+    const seen = new Set<number>();
+    for (const s of snap.standers ?? []) {
+      seen.add(s.id);
+      let sp = vil.standers.get(s.id);
+      if (!sp) {
+        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: standerTexture(), transparent: true, opacity: 0, depthWrite: false }));
+        sp.scale.set(1.5, 2.6, 1);
+        this.scene.add(sp);
+        vil.standers.set(s.id, sp);
+      }
+      sp.position.set(this.worldX(b, s.x), 1.3 + this.groundY(b, s.x, s.y), this.worldZ(b, s.y));
+      sp.material.opacity = Math.min(0.92, sp.material.opacity + 0.05);
+      // A blur that never quite holds still.
+      sp.scale.x = 1.5 + 0.12 * Math.sin(time * 7 + s.id);
+    }
+    for (const [id, sp] of vil.standers)
+      if (!seen.has(id)) {
+        this.scene.remove(sp);
+        vil.standers.delete(id);
+      }
+  }
+
   private worldX(b: Board, x: number) {
     return x - b.width / 2 + 0.5;
   }
@@ -1559,6 +1784,9 @@ export class World {
     this.bridgeLay = null;
     this.lamps = [];
     this.lampLay = [];
+    if (this.village) for (const s of this.village.standers.values()) this.scene.remove(s);
+    this.village = null;
+    this.nightK = 0;
     this.glowSpans = [];
     this.poolMats.clear();
     this.cracks.clear();
@@ -1860,6 +2088,7 @@ export class World {
     if (cragSet.size) this.addCrags(b, cragSet, th, g);
     const snowSet = new Set(shrine.snow);
     const rampartSet = new Set(shrine.rampart);
+    const fieldSet = new Set(shrine.fields);
     const town = snowSet.size > 0 ? shrine.id : null;
     if (town) this.addTown(b, shrine, g, snowSet);
     if (snowSet.size) this.addCrags(b, snowSet, th, g, true);
@@ -1960,7 +2189,9 @@ export class World {
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
-        if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x))) continue;
+        // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
+        if (t === Tile.Wall && fieldSet.size) continue;
+        if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x) || fieldSet.has(y * W + x))) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
@@ -2041,6 +2272,7 @@ export class World {
         }
       }
     this.boardSize.set(W, H);
+    if (fieldSet.size) this.addVillage(b, shrine, g, fieldSet, th);
     if (this.bridges.length) this.bridgeLay = bridgeLayout(b);
     if (this.lamps.length) this.lampLay = lanternLayout(b);
     if (town) {
@@ -3020,7 +3252,7 @@ export class World {
     if (p.hurt && p.hurt.at !== s.hurtAt && tick - p.hurt.at < 3) {
       s.hurtAt = p.hurt.at;
       s.hurt = 1;
-      s.hurtCol.set(p.hurt.by === "eye" ? "#ff4a2a" : "#8a5cff");
+      s.hurtCol.set(p.hurt.by === "eye" ? "#ff4a2a" : p.hurt.by === "gust" ? "#ff9a30" : "#8a5cff");
     }
     s.hurt = Math.max(0, s.hurt - dt * 1.0);
     const hit = s.hurt;
@@ -3193,6 +3425,7 @@ export class World {
       this.poolShift.value.set((d.x * k) / this.boardSize.x, (-d.z * k) / this.boardSize.y);
     }
     for (const f of this.floaters) f.obj.position.y = f.y + Math.sin(time * 0.25 * f.drift + f.phase) * 0.8;
+    if (this.village) this.drawVillage(st, time);
     const cold = !!st.snap.bonfire;
     for (const f of this.brazierFlames) f.visible = !cold;
     this.brazierLight.intensity = cold ? 4 : 18 + Math.sin(time * 9) * 3 + Math.sin(time * 23) * 2;
