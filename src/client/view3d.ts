@@ -1427,13 +1427,15 @@ export class World {
   /** Nightfall (the hill village): what is drawn for it, and how far into night the light has gone (0 day, 1 night). */
   /** Thornwood Maze: its thin hedges (in board order), teleport stones' glows, and the fists' rigs. */
   private maze: {
-    hedges: { group: THREE.Group; k: number }[];
+    hedges: { group: THREE.Group; k: number; cells: number[] }[];
     stones: THREE.Sprite[];
     fists: Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; light: THREE.PointLight; face: number; until: number; state: string; then: string; reachAt: number; stillUntil: number }>;
   } | null = null;
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
   private mazeTime = 0;
+  /** Thornwood's blocked sight: a dark sheet over what you can't see, and what it hid. */
+  private shroud: { mesh: THREE.Mesh; tex: THREE.DataTexture; known: Uint8Array; now: Uint8Array; key: string; hid: THREE.Object3D[] } | null = null;
   private village: {
     pools: { mesh: THREE.Mesh; post: number }[];
     gusts: { mesh: THREE.Mesh; flash: number }[];
@@ -1676,17 +1678,19 @@ export class World {
 
     // Thin hedges, in the engine's order (board order of each one's first tile): paler, lower, in flower.
     const seen = new Set<number>();
-    const hedges: { group: THREE.Group; k: number }[] = [];
+    const hedges: { group: THREE.Group; k: number; cells: number[] }[] = [];
     const thinMat = new THREE.MeshStandardMaterial({ map: leaf, color: "#c8f08a", roughness: 1 });
     const bloom = new THREE.MeshStandardMaterial({ color: "#fff2b8", emissive: "#ffe9a0", emissiveIntensity: 0.6 });
     b.tiles.forEach((t, i) => {
       if (t !== Tile.Hedge || seen.has(i)) return;
       const group = new THREE.Group();
+      const cells: number[] = [];
       const open = [i];
       seen.add(i);
       while (open.length) {
         const k = open.pop()!;
         const x = k % W, y = Math.floor(k / W);
+        cells.push(k);
         const bush = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.35, 0.96), thinMat);
         bush.position.set(this.worldX(b, x), 0.675, this.worldZ(b, y));
         bush.castShadow = true;
@@ -1703,7 +1707,7 @@ export class World {
         }
       }
       g.add(group);
-      hedges.push({ group, k: 1 });
+      hedges.push({ group, k: 1, cells });
     });
 
     // Teleport stones: a ring of small standing stones round a pool of light.
@@ -1732,6 +1736,88 @@ export class World {
         stones.push(glow);
       }
     this.maze = { hedges, stones, fists: new Map() };
+  }
+
+  /**
+   * Blocked sight in the maze. You see what a clear line reaches within SIGHT tiles; hedges
+   * and walls stop the line. From high ground you see over the hedges and farther. Your own
+   * guild's wisps and people, and the lit fire, always show. Ground you've seen stays, dimmed.
+   * Drawn on this client only: the rules don't change.
+   */
+  private drawShroud(st: DrawState) {
+    const b = st.shrine.board, W = b.width, H = b.height;
+    const me = st.snap.players.find((p) => p.id === st.me);
+    let sh = this.shroud;
+    if (!me) {
+      if (sh) sh.mesh.visible = false;
+      return;
+    }
+    if (!sh) {
+      const data = new Uint8Array(W * H * 4);
+      const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+      tex.magFilter = tex.minFilter = THREE.LinearFilter;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = 0.7;
+      mesh.renderOrder = 60;
+      this.scene.add(mesh);
+      sh = this.shroud = { mesh, tex, known: new Uint8Array(W * H), now: new Uint8Array(W * H), key: "", hid: [] };
+    }
+    sh.mesh.visible = true;
+    for (const o of sh.hid) o.visible = true;
+    sh.hid = [];
+    const key = `${st.snap.tick}`;
+    if (key !== sh.key) {
+      sh.key = key;
+      const now = sh.now.fill(0);
+      const cut = new Set<number>();
+      // Cut hedges let the eye through.
+      (st.snap.hedges ?? []).forEach((hv, i) => {
+        if (hv < 0) for (const c of this.maze?.hedges[i]?.cells ?? []) cut.add(c);
+      });
+      const high = b.tiles[me.y * W + me.x] === Tile.High;
+      const R = high ? 16 : 9;
+      const solid = (x: number, y: number) => {
+        const t = b.tiles[y * W + x];
+        return t === Tile.Wall || (t === Tile.Hedge && !cut.has(y * W + x));
+      };
+      const mark = (cx: number, cy: number, r: number) => {
+        for (let y = Math.max(0, cy - r); y <= Math.min(H - 1, cy + r); y++)
+          for (let x = Math.max(0, cx - r); x <= Math.min(W - 1, cx + r); x++) now[y * W + x] = 1;
+      };
+      for (let ty = Math.max(0, me.y - R); ty <= Math.min(H - 1, me.y + R); ty++)
+        for (let tx = Math.max(0, me.x - R); tx <= Math.min(W - 1, me.x + R); tx++) {
+          const dx = tx - me.x, dy = ty - me.y;
+          if (dx * dx + dy * dy > R * R + R) continue;
+          let clear = true;
+          if (!high) {
+            const n = Math.max(Math.abs(dx), Math.abs(dy));
+            for (let k = 1; k < n && clear; k++) if (solid(Math.round(me.x + (dx * k) / n), Math.round(me.y + (dy * k) / n))) clear = false;
+          }
+          if (clear) now[ty * W + tx] = 1;
+        }
+      const mine = me.guild;
+      for (const p of st.snap.players) if (p.guild === mine) mark(p.x, p.y, 1);
+      for (const w of st.snap.wisps) if (w.guild === mine) mark(w.x, w.y, 1);
+      const fire = st.snap.bonfire;
+      if (fire) mark(Math.round(fire.x), Math.round(fire.y), Math.ceil(fire.r) + 1);
+      const data = sh.tex.image.data as Uint8Array;
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x, o = ((H - 1 - y) * W + x) * 4;
+          if (now[i]) sh.known[i] = 1;
+          data[o] = 6; data[o + 1] = 12; data[o + 2] = 10;
+          data[o + 3] = now[i] ? 0 : sh.known[i] ? 165 : 236;
+        }
+      sh.tex.needsUpdate = true;
+    }
+    const seen = (x: number, y: number) => sh!.now[Math.round(y) * W + Math.round(x)] === 1;
+    const hide = (o: THREE.Object3D | undefined) => {
+      if (o && o.visible) (o.visible = false, sh!.hid.push(o));
+    };
+    for (const p of st.snap.players) if (p.guild !== me.guild && !seen(p.x, p.y)) hide(this.players.get(p.id)?.root);
+    for (const w of st.snap.wisps) if (w.guild !== me.guild && !seen(w.x, w.y)) hide(this.wisps.get(w.id)?.root);
+    for (const f of st.snap.fists ?? []) if (!seen(f.x, f.y)) hide(this.maze?.fists.get(f.id)?.root);
   }
 
   private drawMaze(st: DrawState, time: number) {
@@ -2057,6 +2143,8 @@ export class World {
     this.village = null;
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
     this.maze = null;
+    if (this.shroud) (this.scene.remove(this.shroud.mesh), this.shroud.tex.dispose());
+    this.shroud = null;
     this.slideY.clear();
     this.nightK = 0;
     this.glowSpans = [];
@@ -4338,6 +4426,7 @@ export class World {
       this.walkMark.visible = false;
     }
 
+    if (this.maze) this.drawShroud(st);
     this.composer.render();
   }
 }

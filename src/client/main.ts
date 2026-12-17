@@ -1210,7 +1210,8 @@ function drawBackdrop(now: number) {
   const key = id + "~" + teams;
   let empty = emptySnaps.get(key);
   if (!empty) {
-    const still = new Game(shrine, [], 1, 2);
+    // For screenshots: ?sightshot stands one lamplighter at the first gate, to show what they can see.
+    const still = new Game(shrine, location.search.includes("sightshot") ? [{ id: 1, guild: 0, name: "A" }] : [], 1, 2);
     // For screenshots: ?nightshot shows a nightfall shrine a few seconds into its first night, lamp posts taken.
     if (location.search.includes("nightshot") && shrine.gimmicks.nightfall) {
       still.posts.forEach((l, i) => (l.owner = i % 2));
@@ -1258,7 +1259,7 @@ function drawBackdrop(now: number) {
     cam.cx = shrine.board.width / 2;
     cam.cy = shrine.board.height / 2;
   }
-  world.render({ shrine, prev: f?.prev ?? null, snap: f?.snap ?? empty, t: f?.t ?? 1, me: -1, flames: f ? REEL_FLAMES : new Map(), hoverWisp: null, now });
+  world.render({ shrine, prev: f?.prev ?? null, snap: f?.snap ?? empty, t: f?.t ?? 1, me: location.search.includes("sightshot") ? 1 : -1, flames: f ? REEL_FLAMES : new Map(), hoverWisp: null, now });
   g.clearRect(0, 0, cam.w, cam.h);
 }
 
