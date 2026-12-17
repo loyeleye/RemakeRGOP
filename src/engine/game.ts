@@ -9,7 +9,7 @@
 // So a staff touch shows up as wisp movement on the *next* tick, and a lamplighter who walks
 // into reach on one tick only touches the wisp on the tick after.
 
-import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
+import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, levelOf, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
 import { POWER, POWER_KINDS, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
@@ -32,6 +32,33 @@ export const VENT_FLIGHT = 6;
 export function gateOpen(tick: number, period: number, dx: number, dy: number) {
   const eastWest = Math.abs(dx) >= Math.abs(dy);
   return (Math.floor(tick / period) % 2 === 0) === eastWest;
+}
+
+/** Where a sundial's shadows lie, from SUNDIAL_FROM tiles out to the edge of the board. */
+export const SUNDIAL_FROM = 7;
+
+/** Which of the sundial's eight positions it's in on this tick. */
+export function sundialStep(tick: number, period: number) {
+  return Math.floor(tick / period) % 8;
+}
+
+/** The tiles of the two opposite shadows at position k (0 points east, then an eighth of a turn clockwise each). */
+export function sundialTiles(board: Board, k: number): Pt[] {
+  const c = board.center;
+  const out: Pt[] = [];
+  const seen = new Set<number>();
+  for (const a of [(k * Math.PI) / 4, (k * Math.PI) / 4 + Math.PI]) {
+    const reach = Math.hypot(board.width, board.height);
+    for (let d = SUNDIAL_FROM; d <= reach; d += 0.25) {
+      const p = pt(Math.round(c.x + Math.cos(a) * d), Math.round(c.y + Math.sin(a) * d));
+      if (!board.inside(p)) break;
+      const i = p.y * board.width + p.x;
+      if (seen.has(i)) continue;
+      seen.add(i);
+      if (board.tile(p) !== Tile.Edge) out.push(p);
+    }
+  }
+  return out;
 }
 
 /** Does a vent erupt on this tick? */
@@ -58,6 +85,94 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
   const out = new Set<string>();
   for (const p of players) if (board.tile(p.pos) === Tile.Plate) out.add(quarterOf(p.pos.x - c.x, p.pos.y - c.y));
   return out;
+}
+
+/** Thin ice: steps an ice tile takes before it breaks, and how many ticks broken ice stays water. */
+export const THIN_ICE = { steps: 3, refreeze: 20 };
+/** Lanterns: how long one burns after a wisp passes beside it. */
+export const LANTERN_BURN = 20;
+
+/** Lantern-lit bridges: each lantern's tile and the bridge tiles it holds up. */
+export function lanternLayout(board: Board): { lamp: number; tiles: number[] }[] {
+  const W = board.width;
+  const out: { lamp: number; tiles: number[] }[] = [];
+  board.tiles.forEach((t, i) => t === Tile.Lamp && out.push({ lamp: i, tiles: [] }));
+  board.tiles.forEach((t, i) => {
+    if (t !== Tile.Glow || !out.length) return;
+    let best = out[0]!, bd = Infinity;
+    for (const l of out) {
+      const d = Math.hypot((l.lamp % W) - (i % W), Math.floor(l.lamp / W) - Math.floor(i / W));
+      if (d < bd) [bd, best] = [d, l];
+    }
+    best.tiles.push(i);
+  });
+  return out;
+}
+
+/** Ember Road's moving bridges: drawbridge spans, each with the pressure plate nearest it, and turntable spokes. */
+export interface BridgeLayout {
+  spans: { tiles: number[]; plates: number[] }[];
+  spokes: { i: number; k: number }[];
+}
+
+/** Find the drawbridge spans and turntable spokes on a shrine's board (as drawn, everything down). */
+export function bridgeLayout(board: Board): BridgeLayout {
+  const W = board.width;
+  const c = board.center;
+  const plates: number[] = [];
+  const seen = new Set<number>();
+  const spans: BridgeLayout["spans"] = [];
+  const spokes: BridgeLayout["spokes"] = [];
+  board.tiles.forEach((t, i) => t === Tile.Plate && plates.push(i));
+  board.tiles.forEach((t, i) => {
+    const x = i % W, y = Math.floor(i / W);
+    if (t === Tile.Spoke) {
+      const k = Math.round(Math.atan2(y - c.y, x - c.x) / (Math.PI / 4));
+      spokes.push({ i, k: ((k % 4) + 4) % 4 });
+    }
+    if (t !== Tile.Bridge || seen.has(i)) return;
+    const tiles = [i];
+    seen.add(i);
+    for (let n = 0; n < tiles.length; n++) {
+      const q = tiles[n]!;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = (q % W) + dx, ny = Math.floor(q / W) + dy;
+          const j = ny * W + nx;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= board.height || seen.has(j) || board.tiles[j] !== Tile.Bridge) continue;
+          seen.add(j);
+          tiles.push(j);
+        }
+    }
+    const mx = tiles.reduce((s, q) => s + (q % W), 0) / tiles.length;
+    const my = tiles.reduce((s, q) => s + Math.floor(q / W), 0) / tiles.length;
+    let plate = -1, best = Infinity;
+    for (const p of plates) {
+      const d = Math.hypot((p % W) - mx, Math.floor(p / W) - my);
+      if (d < best) [best, plate] = [d, p];
+    }
+    // A drawn plate scales up to a little block of tiles: any of them works it.
+    const block = plate < 0 ? [] : plates.filter((p) => Math.abs((p % W) - (plate % W)) <= 2 && Math.abs(Math.floor(p / W) - Math.floor(plate / W)) <= 2);
+    spans.push({ tiles, plates: block });
+  });
+  return { spans, spokes };
+}
+
+/** Which way the turntable points on this tick (0 east-west, then an eighth of a turn each step). */
+export function turntableStep(tick: number, period: number) {
+  return Math.floor(tick / period) % 4;
+}
+
+/** The moving-bridge tiles that are down on this tick: spans whose plate nobody holds, and the spokes the turntable points out. */
+export function bridgesDown(layout: BridgeLayout, width: number, tick: number, period: number | undefined, players: readonly { pos: Pt }[]): Set<number> {
+  const held = new Set(players.map((p) => p.pos.y * width + p.pos.x));
+  const down = new Set<number>();
+  for (const s of layout.spans) if (!s.plates.some((p) => held.has(p))) s.tiles.forEach((i) => down.add(i));
+  if (period) {
+    const k = turntableStep(tick, period);
+    for (const s of layout.spokes) if (s.k === k) down.add(s.i);
+  }
+  return down;
 }
 
 /** Is the tide coming in on this tick (it turns every `period` ticks, starting in)? */
@@ -159,6 +274,8 @@ export interface Bug {
 }
 
 export interface Wisp {
+  /** Halfway up a ledge to this tile: it spent last tick on the climb and steps up on this one. */
+  climb?: Pt | null;
   id: number;
   guild: Guild;
   pos: Pt;
@@ -274,9 +391,13 @@ export interface GameSnapshot {
   tick: number;
   /** Moss tufts as flat [tile index, taps left] pairs, on shrines that have moss. */
   moss?: number[];
+  /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
+  ice?: number[];
+  /** Ticks each lantern has left to burn, in lanternLayout order. */
+  lamps?: number[];
   /** One score per team in the round. */
   scores: number[];
-  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean }[];
+  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
   /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
   /**
    * Bonfire: where it burns (or, while moving, where it's going), its radius, and its state.
@@ -425,6 +546,12 @@ export class Game {
   readonly board: Board;
   /** The portcullis tiles, if any, as offsets from the centre too. */
   private gates: { p: Pt; dx: number; dy: number }[] = [];
+  private bridges: BridgeLayout | null = null;
+  /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
+  private iceSteps = new Map<number, number>();
+  private iceBroken = new Map<number, number>();
+  private stoodOn = new Map<number, number>();
+  private lanterns: { lamp: number; tiles: number[]; until: number }[] = [];
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
@@ -467,11 +594,21 @@ export class Game {
   ) {
     const gm = shrine.gimmicks ?? {};
     const gp = gm.portcullis || gm.plates;
+    const moving = gm.drawbridges || gm.turntable;
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || gm.mist || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     if (gm.glyphs) this.flow = this.board.bankFlow();
+    if (gm.sundial) this.setShade();
+    if (gm.lanterns) {
+      // Every lantern starts lit, so the first crossing is there to be seen.
+      this.lanterns = lanternLayout(shrine.board).map((l) => ({ ...l, until: LANTERN_BURN }));
+    }
+    if (moving) {
+      this.bridges = bridgeLayout(shrine.board);
+      this.setBridges();
+    }
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gp) {
@@ -568,14 +705,17 @@ export class Game {
             if (Math.hypot(dx, dy) > BONFIRE.radius) continue;
             const p = pt(q.x + dx, q.y + dy);
             n++;
-            if (this.board.tile(p) === Tile.Water) return false;
+            if (this.board.tile(p) === Tile.Water || this.board.tile(p) === Tile.Rift) return false;
             if (this.board.passable(p, Mover.Walker)) ok++;
           }
         return ok / n >= 0.85;
       };
       const fair = this.fairSpots().filter((q) => cheb(q, this.board.center) >= 3 && this.board.passable(q, Mover.Walker));
       const clear = fair.filter(open);
-      this.bonfireSpots = clear.length >= 2 ? clear : fair;
+      const hearths = this.shrine.hearths;
+      // A road always has a middle hearth: on a four-guild cross it's the old brazier itself.
+      const mid = this.shrine.hearthRoute === "road" && !hearths.some((q) => cheb(q, this.board.center) <= 1) ? [this.board.center] : [];
+      this.bonfireSpots = hearths.length >= 2 ? [...mid, ...hearths] : clear.length >= 2 ? clear : fair;
       this.bonfireAt = this.pickBonfire(null);
       this.bonfireMoves = BONFIRE.hold;
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
@@ -620,6 +760,8 @@ export class Game {
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
     if (g?.mist) this.setMist();
+    if (this.bridges) this.setBridges();
+    if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
       const c = this.board.center;
@@ -641,6 +783,8 @@ export class Game {
       this.burnInFlares();
     }
     for (const p of this.players) this.stepPlayer(p);
+    if (g?.thinIce) this.iceTick();
+    if (this.lanterns.length) this.lanternTick();
     for (const w of this.wisps) {
       if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
     }
@@ -800,7 +944,18 @@ export class Game {
       return;
     }
     const [dx, dy] = mv.step;
+    // Gravity: the tile that climbs a ledge takes two ticks, and a wisp coming down one runs a tile further.
+    const rise = levelOf(this.board.tile(pt(w.pos.x + dx, w.pos.y + dy))) - levelOf(this.board.tile(w.pos));
+    if (rise > 0 && !(w.climb && w.climb.x === w.pos.x + dx && w.climb.y === w.pos.y + dy)) {
+      w.climb = pt(w.pos.x + dx, w.pos.y + dy);
+      return;
+    }
+    w.climb = null;
     w.pos = pt(w.pos.x + dx, w.pos.y + dy);
+    if (rise < 0 && !samePt(w.pos, w.target)) {
+      const on = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
+      if (on && !on.bounce && levelOf(this.board.tile(pt(w.pos.x + on.step[0], w.pos.y + on.step[1]))) === levelOf(this.board.tile(w.pos))) w.pos = pt(w.pos.x + on.step[0], w.pos.y + on.step[1]);
+    }
     if (samePt(w.pos, w.target)) w.target = null;
     // On ice it keeps its way: the moment nobody is pulling it, it skates on.
     if (isSlick(this.board.tile(w.pos)) && !this.board.inBankZone(w.pos)) w.skate = pt(dx, dy);
@@ -825,6 +980,103 @@ export class Game {
       }
     }
     if (changed) this.board.version++;
+  }
+
+  /**
+   * Raise and lower Ember Road's bridges for this tick. Up, a bridge is lava (wisps float over, nobody
+   * walks), but it never rises under a lamplighter standing on it.
+   */
+  private setBridges() {
+    const lay = this.bridges!;
+    const b = this.board;
+    const down = bridgesDown(lay, b.width, this.tick, this.shrine.gimmicks.turntable, this.players);
+    const on = new Set(this.players.map((p) => p.pos.y * b.width + p.pos.x));
+    let changed = false;
+    const set = (i: number, kind: Tile) => {
+      const t = down.has(i) || on.has(i) ? kind : Tile.Water;
+      if (b.tiles[i] !== t) {
+        b.tiles[i] = t;
+        changed = true;
+      }
+    };
+    for (const s of lay.spans) for (const i of s.tiles) set(i, Tile.Bridge);
+    for (const s of lay.spokes) set(s.i, Tile.Spoke);
+    if (changed) b.version++;
+  }
+
+  /**
+   * Thin ice. Stepping onto an ice tile cracks it a little; once it has taken THIN_ICE.steps it breaks
+   * to water the moment nobody is standing on it, and freezes back THIN_ICE.refreeze ticks later.
+   */
+  private iceTick() {
+    const b = this.board;
+    let changed = false;
+    const on = new Set<number>();
+    for (const p of this.players) {
+      const i = p.pos.y * b.width + p.pos.x;
+      on.add(i);
+      if (this.stoodOn.get(p.id) !== i) {
+        this.stoodOn.set(p.id, i);
+        if (b.tiles[i] === Tile.Ice) this.iceSteps.set(i, (this.iceSteps.get(i) ?? 0) + 1);
+      }
+    }
+    for (const [i, n] of this.iceSteps) {
+      if (n < THIN_ICE.steps || on.has(i)) continue;
+      b.tiles[i] = Tile.Water;
+      this.iceSteps.delete(i);
+      this.iceBroken.set(i, this.tick + THIN_ICE.refreeze);
+      changed = true;
+    }
+    for (const [i, at] of this.iceBroken) {
+      if (this.tick < at) continue;
+      b.tiles[i] = Tile.Ice;
+      this.iceBroken.delete(i);
+      changed = true;
+    }
+    if (changed) b.version++;
+  }
+
+  /** A Freeze power-up freezes the broken thin ice inside its blast back at once. */
+  private refreezeIce(at: Pt, r: number) {
+    const W = this.board.width;
+    let changed = false;
+    for (const i of [...this.iceBroken.keys()]) {
+      if (Math.hypot((i % W) - at.x, Math.floor(i / W) - at.y) > r) continue;
+      this.board.tiles[i] = Tile.Ice;
+      this.iceBroken.delete(i);
+      changed = true;
+    }
+    if (changed) this.board.version++;
+  }
+
+  /** Lanterns catch from any wisp passing beside them, and their bridges are only there while they burn. */
+  private lanternTick() {
+    const b = this.board;
+    const W = b.width;
+    const on = new Set(this.players.map((p) => p.pos.y * W + p.pos.x));
+    let changed = false;
+    for (const l of this.lanterns) {
+      const lx = l.lamp % W, ly = Math.floor(l.lamp / W);
+      if (this.wisps.some((w) => Math.abs(w.pos.x - lx) <= 1 && Math.abs(w.pos.y - ly) <= 1)) l.until = this.tick + LANTERN_BURN;
+      const lit = this.tick < l.until;
+      for (const i of l.tiles) {
+        const t = lit || on.has(i) ? Tile.Glow : Tile.Water;
+        if (b.tiles[i] !== t) {
+          b.tiles[i] = t;
+          changed = true;
+        }
+      }
+    }
+    if (changed) b.version++;
+  }
+
+  /** Lay the sundial's shadows where they fall on this tick. */
+  private setShade() {
+    const b = this.board;
+    const shade = b.shade ?? (b.shade = new Uint8Array(b.width * b.height));
+    shade.fill(0);
+    for (const p of sundialTiles(b, sundialStep(this.tick, this.shrine.gimmicks.sundial!))) shade[p.y * b.width + p.x] = 1;
+    b.version++;
   }
 
   /** Lay this tick's mist: it hides what's behind it, but walkers and wisps go through. */
@@ -1273,9 +1525,54 @@ export class Game {
   }
 
   private pickBonfire(not: Pt | null): Pt {
+    const route = this.shrine.hearths.length >= 2 ? this.shrine.hearthRoute : null;
+    if (route) return this.nextHearth(route, not);
     const far = this.bonfireSpots.filter((q) => !not || Math.hypot(q.x - not.x, q.y - not.y) >= 5);
     const pool = far.length ? far : this.bonfireSpots;
     return pool[this.rng.int(pool.length)] ?? this.board.center;
+  }
+
+  /**
+   * The next hearth on a Bonfire shrine's route. Clockwise: round the island in turn. Road: one
+   * hearth along the arms, toward the end of the guild with the lowest score (a tie picks at random).
+   */
+  private nextHearth(route: "clockwise" | "road", from: Pt | null): Pt {
+    const c = this.board.center;
+    const spots = this.bonfireSpots;
+    const ang = (p: Pt) => Math.atan2(p.y - c.y, p.x - c.x);
+    const dist = (p: Pt) => Math.hypot(p.x - c.x, p.y - c.y);
+    if (route === "clockwise") {
+      const ring = [...spots].sort((a, b) => ang(a) - ang(b));
+      if (!from) return ring[this.rng.int(ring.length)]!;
+      const i = ring.findIndex((p) => samePt(p, from));
+      return ring[(i + 1) % ring.length]!;
+    }
+    // Road: arms run out from the middle hearth, one per guild's end.
+    const mid = spots.reduce((b, p) => (dist(p) < dist(b) ? p : b));
+    if (!from) return mid;
+    const armOf = (p: Pt) => Math.round(ang(p) / (Math.PI / 2));
+    const homeArm = (g: number) => {
+      const st = this.shrine.starts[g] ?? [];
+      const sx = st.reduce((s, p) => s + p.x, 0) / (st.length || 1), sy = st.reduce((s, p) => s + p.y, 0) / (st.length || 1);
+      // The arm whose direction is nearest the guild's starts.
+      let best: Pt | null = null;
+      for (const p of spots) {
+        if (samePt(p, mid)) continue;
+        const d = Math.abs(Math.atan2(Math.sin(ang(p) - Math.atan2(sy - c.y, sx - c.x)), Math.cos(ang(p) - Math.atan2(sy - c.y, sx - c.x))));
+        if (!best || d < Math.abs(Math.atan2(Math.sin(ang(best) - Math.atan2(sy - c.y, sx - c.x)), Math.cos(ang(best) - Math.atan2(sy - c.y, sx - c.x))))) best = p;
+      }
+      return best ? armOf(best) : 0;
+    };
+    const low = Math.min(...this.scores);
+    const lows = this.scores.flatMap((s, g) => (s === low ? [g] : []));
+    const target = homeArm(lows[this.rng.int(lows.length)]!);
+    const onArm = (a: number) => spots.filter((p) => !samePt(p, mid) && armOf(p) === a).sort((p, q) => dist(p) - dist(q));
+    if (samePt(from, mid)) return onArm(target)[0] ?? mid;
+    const arm = onArm(armOf(from));
+    const i = arm.findIndex((p) => samePt(p, from));
+    const inward = i > 0 ? arm[i - 1]! : mid;
+    if (armOf(from) !== target) return inward;
+    return arm[i + 1] ?? inward;
   }
 
   private bonfireTick() {
@@ -1489,6 +1786,7 @@ export class Game {
           w.grip = Grip.Free;
           this.letGo(w);
         }
+        this.refreezeIce(at, POWER.freezeRadius);
         this.pulses.push({ x: at.x, y: at.y, r: POWER.freezeRadius, guild: p.guild });
         used = true;
         break;
@@ -1983,6 +2281,7 @@ export class Game {
         rim: w.rimTicks,
         holder: w.holder,
         ...(w.golden ? { gold: true } : {}),
+        ...(w.climb ? { up: [w.climb.x, w.climb.y] as [number, number] } : {}),
       })),
       players: this.players.map((p) => ({
         id: p.id,
@@ -2038,6 +2337,8 @@ export class Game {
         : {}),
       ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
+      ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
+      lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
       power: this.opts.powerups
         ? {
             tokens: this.tokens.map((t) => ({ ...t })),
