@@ -2448,7 +2448,7 @@ export class World {
     };
     const dAt = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : dist[y * W + x]!);
     // One point per tile corner, two per tile each way: a corner that touches a road stays on the ground.
-    const R = 2;
+    const R = snow ? 3 : 2;
     const point = (cx: number, cy: number): [number, number, number] => {
       const gx = cx / R - 0.5, gy = cy / R - 0.5;
       const x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
@@ -2457,7 +2457,7 @@ export class World {
         // Deep snow: a soft bank a little above the street, with drifts.
         const up = Math.min(1, Math.max(0, d / 1.4));
         // It rises from nothing at its edge: the rounded outline is the snow lying on the ground beneath (below).
-        const y = d <= 0.05 ? 0.012 : 0.03 + 0.4 * up * up * (3 - 2 * up) + 0.35 * noise(cx * 0.3, cy * 0.3) * up;
+        const y = d <= 0.05 ? 0.012 : 0.03 + 0.34 * up * up * (3 - 2 * up) + (0.42 * noise(cx * 0.21, cy * 0.21) + 0.14 * noise(cx * 0.9, cy * 0.9)) * up;
         return [this.worldX(b, 0) - 0.5 + cx / R, y, this.worldZ(b, 0) - 0.5 + cy / R];
       }
       const foot = Math.min(1, Math.max(0, (d - 0.2) / 0.7));
@@ -2467,16 +2467,20 @@ export class World {
       const j = d > 0.6 ? 0.22 : 0;
       return [this.worldX(b, 0) - 0.5 + cx / R + (hash(cx + 9, cy) - 0.5) * j, rise, this.worldZ(b, 0) - 0.5 + cy / R + (hash(cx, cy + 9) - 0.5) * j];
     };
-    const base = snow ? new THREE.Color("#c9d6ee") : new THREE.Color(th.rock).multiplyScalar(0.5), top = snow ? new THREE.Color("#ffffff") : new THREE.Color(th.rock).multiplyScalar(1.05), glow = new THREE.Color("#c4541c");
+    const base = snow ? new THREE.Color("#d3def2") : new THREE.Color(th.rock).multiplyScalar(0.5), top = snow ? new THREE.Color("#ffffff") : new THREE.Color(th.rock).multiplyScalar(1.05), glow = new THREE.Color("#c4541c");
     const pos: number[] = [], col: number[] = [];
     const tri = (p: [number, number, number][]) => {
+      // Snow always faces up, whichever way round its corners were given.
+      if (snow && (p[1]![2] - p[0]![2]) * (p[2]![0] - p[0]![0]) - (p[1]![0] - p[0]![0]) * (p[2]![2] - p[0]![2]) < 0) p = [p[0]!, p[2]!, p[1]!];
       const y = (p[0]![1] + p[1]![1] + p[2]![1]) / 3, n = hash(p[0]![0] * 3 + p[1]![0], p[0]![2] * 5 + p[2]![2]);
       // Dark at the foot with a seam of heat here and there, paler up the ridges.
       const c = snow ? base.clone().lerp(top, Math.min(1, y / 0.6)).multiplyScalar(0.96 + n * 0.06) : base.clone().lerp(top, Math.min(1, y / 5)).multiplyScalar(0.8 + n * 0.4);
       if (!snow && y < 0.5 && n > 0.95) c.lerp(glow, 0.35);
       for (const q of p) {
         pos.push(q[0], q[1], q[2]);
-        col.push(c.r, c.g, c.b);
+        // Snow is shaded by each point's own height, so a drift is one smooth surface and not facets.
+        const cq = snow ? base.clone().lerp(top, Math.min(1, q[1] / 0.45)) : c;
+        col.push(cq.r, cq.g, cq.b);
       }
     };
     let peak = { d: 0, x: 0, y: 0 };
@@ -2505,13 +2509,13 @@ export class World {
       for (const k of crags) {
         const x = k % W, y = (k - x) / W;
         cg.beginPath();
-        cg.arc((x + 0.5) * PX, (y + 0.5) * PX, PX * 0.74, 0, Math.PI * 2);
+        cg.arc((x + 0.5 + (hash(x, y + 40) - 0.5) * 0.3) * PX, (y + 0.5 + (hash(x + 40, y) - 0.5) * 0.3) * PX, PX * (0.66 + hash(x + 7, y + 3) * 0.22), 0, Math.PI * 2);
         cg.fill();
       }
       const mask = new THREE.CanvasTexture(cv);
       const lie = new THREE.Mesh(
         new THREE.PlaneGeometry(W, H, Math.ceil(W / 16), Math.ceil(H / 16)).rotateX(-Math.PI / 2),
-        new THREE.MeshStandardMaterial({ color: base.clone().lerp(top, 0.05), alphaMap: mask, alphaTest: 0.5, transparent: false, roughness: 1 }),
+        new THREE.MeshStandardMaterial({ color: base.clone().lerp(top, 0.05), map: tex("textures/aqueduct-snow.webp", Math.max(W, H) / 4), alphaMap: mask, alphaTest: 0.5, transparent: false, roughness: 0.85 }),
       );
       lie.position.set(this.worldX(b, 0) - 0.5 + W / 2, 0.022, this.worldZ(b, 0) - 0.5 + H / 2);
       lie.receiveShadow = true;
@@ -2537,7 +2541,25 @@ export class World {
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !snow, roughness: 1, side: snow ? THREE.DoubleSide : THREE.FrontSide }));
+    const snowTex = snow ? tex("textures/aqueduct-snow.webp", 1) : null;
+    if (snow) {
+      // Points shared between triangles share one normal, so light rolls over the drifts; and the snow
+      // texture lies across them at one repeat every four tiles.
+      const nor = geo.attributes.normal!, sum = new Map<string, [number, number, number]>(), uv: number[] = [];
+      const keyOf = (i: number) => `${Math.round(pos[i * 3]! * 100)},${Math.round(pos[i * 3 + 2]! * 100)}`;
+      for (let i = 0; i < pos.length / 3; i++) {
+        const s = sum.get(keyOf(i)) ?? [0, 0, 0];
+        s[0] += nor.getX(i); s[1] += Math.abs(nor.getY(i)); s[2] += nor.getZ(i);
+        sum.set(keyOf(i), s);
+        uv.push(pos[i * 3]! / 4, pos[i * 3 + 2]! / 4);
+      }
+      for (let i = 0; i < pos.length / 3; i++) {
+        const s = sum.get(keyOf(i))!, l = Math.hypot(s[0], s[1], s[2]) || 1;
+        nor.setXYZ(i, s[0] / l, s[1] / l, s[2] / l);
+      }
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    }
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !snow, roughness: snow ? 0.85 : 1, map: snowTex, side: snow ? THREE.DoubleSide : THREE.FrontSide }));
     mesh.castShadow = !snow;
     mesh.receiveShadow = true;
     g.add(mesh);
