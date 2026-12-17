@@ -1887,7 +1887,7 @@ export class World {
               const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
               o.position.set(hx, 0, hz);
               o.rotation.y = turn * (Math.PI / 2);
-              const sx = (across * 0.96) / (size.x || mw), sz = (deep * 0.96) / (size.z || md);
+              const sx = (across * 1.0) / (size.x || mw), sz = (deep * 0.98) / (size.z || md);
               o.scale.set(sx, ((sx + sz) / 2) * (0.9 + ((seed * 7) % 10) * 0.025), sz);
               into.remove(house);
               into.add(o);
@@ -2591,6 +2591,23 @@ export class World {
     }
     // Yards: a lantern tree here and there, and drifts against the houses.
     const hash = (k: number, s: number) => { const q = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return q - Math.floor(q); };
+    // Street lamps stand at the kerb in front of the houses, a few doors apart.
+    const plot = new Set<number>();
+    for (const [px, py, pw, pd] of shrine.plots) for (let yy = py!; yy < py! + pd!; yy++) for (let xx = px!; xx < px! + pw!; xx++) plot.add(yy * W + xx);
+    const lit: number[][] = [];
+    for (let y = 1; y < b.height - 1; y++)
+      for (let x = 1; x < W - 1; x++) {
+        const t = b.tiles[y * W + x];
+        if (t !== Tile.Floor && t !== Tile.High) continue;
+        const side = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).find(([dx, dy]) => plot.has((y + dy) * W + x + dx));
+        if (!side || hash(y * W + x, 5) > 0.16 || lit.some(([lx, ly]) => Math.hypot(lx! - x, ly! - y) < 6)) continue;
+        lit.push([x, y]);
+        const up = t === Tile.High ? HIGH_Y : 0;
+        withModel(`${id}/street-lamp`, (o) => {
+          o.position.set(this.worldX(b, x) + side[0] * 0.38, up, this.worldZ(b, y) + side[1] * 0.38);
+          g.add(o);
+        });
+      }
     for (const k of snow) {
       const x = k % W, y = (k - x) / W;
       const deep = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].every(([dx, dy]) => snow.has((y + dy!) * W + x + dx!));
