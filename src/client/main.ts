@@ -716,7 +716,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   if (document.body.classList.contains("touch")) {
     const f = padFocus ? snap.wisps.find((w) => w.id === padWisp) : undefined;
     if (f) {
-      const c = cam.toScreen(f.x + 0.5, f.y + 0.5, 0.75);
+      const c = world?.wispScreen(f.id) ?? cam.toScreen(f.x + 0.5, f.y + 0.5, 0.75);
       if (Math.hypot(c.x - sx, c.y - sy) <= FOCUS_TAP_PX) return { action: { kind: "staff", wisp: f.id }, wisp: f.id };
     }
   }
@@ -724,7 +724,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   if (bigTaps) {
     let near: { id: number; d: number } | null = null;
     for (const w of snap.wisps) {
-      const c = cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
+      const c = world?.wispScreen(w.id) ?? cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
       const d = Math.hypot(c.x - sx, c.y - sy);
       const usable = p && (p.mode === "push" || w.guild === p.guild || !!w.gold);
       const score = d - (usable ? 6 : 0);
@@ -1343,7 +1343,7 @@ function frame(now: number) {
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
   if (lw) {
     const x = lw.px + (lw.x - lw.px) * t + 0.5, y = lw.py + (lw.y - lw.py) * t + 0.5;
-    const c = cam.toScreen(x, y, 0.75);
+    const c = world?.wispScreen(lw.id) ?? cam.toScreen(x, y, 0.75);
     const r = Math.max(16, cam.scale * 0.8);
     g.save();
     g.strokeStyle = mine?.mode === "push" ? "#ff8a8a" : "#ffffffcc";
@@ -1373,7 +1373,7 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
   g.lineWidth = 2;
   for (const w of snap.wisps) {
     const x = w.px + (w.x - w.px) * t + 0.5, y = w.py + (w.y - w.py) * t + 0.5;
-    const c = cam.toScreen(x, y, 0.75);
+    const c = world?.wispScreen(w.id) ?? cam.toScreen(x, y, 0.75);
     const usable = push || w.guild === guild;
     const on = w.id === hover;
     g.strokeStyle = push ? (usable ? "#ff8a8ad0" : "#ff8a8a50") : usable ? "#ffffffe0" : "#ffffff55";

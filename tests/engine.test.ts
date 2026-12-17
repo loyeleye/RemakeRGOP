@@ -1038,7 +1038,7 @@ describe("high ground", () => {
   });
 
   it("takes a wisp two ticks over the tile that climbs, and runs it a tile further when it drops", () => {
-    const s = shrineFor("ledge-test", 2);
+    const s = shrineFor("moss-hollow", 2);
     const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 5, 1);
     const b = g.board;
     // Take eight clear floor tiles in a line and raise the third, fourth and fifth.

@@ -1349,6 +1349,15 @@ export class World {
   private distant = new THREE.Group();
   private theme: Theme = themeFor("");
 
+  /** Where each wisp was last drawn, in tiles and height: on high ground and mid-climb it is not where a plain lerp puts it. */
+  private wispDrawn = new Map<number, { x: number; y: number; h: number }>();
+
+  /** The screen point of a wisp as drawn, for rings and tap targets laid over it. */
+  wispScreen(id: number) {
+    const w = this.wispDrawn.get(id);
+    return w ? this.cam.toScreen(w.x + 0.5, w.y + 0.5, w.h) : null;
+  }
+
   constructor(readonly canvas: HTMLCanvasElement, readonly cam: Camera) {
     this.low = cam.compact || (navigator.hardwareConcurrency ?? 8) <= 4;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.low, powerPreference: "high-performance" });
@@ -2777,6 +2786,43 @@ export class World {
       lay(court, tex("textures/aqueduct-cobbles.webp", Math.max(W, H) / 5), "#ffffff", 0.014);
       lay(lane, tex("textures/aqueduct-snow.webp", Math.max(W, H) / 3), "#cfd3dc", 0.016);
     }
+    // A hearth that stands in a basin is the town's fountain: round stone kerbs hide the tiles' stepped
+    // edges, the basin's water glows pale, the platform is a low dais, and the square's own quay is one clean circle.
+    {
+      const c = b.center, tileAt = (dx: number, dy: number) => b.tiles[(c.y + dy) * W + c.x + dx];
+      let r0 = 0, r1 = 0, r2 = 0;
+      for (let r = 1; r < 20 && !r2; r++) {
+        const t = tileAt(r, 1), wet = t === Tile.Water || t === Tile.Bridge || t === Tile.Glow;
+        if (!r0 && wet) r0 = r - 0.35;
+        else if (r0 && !r1 && !wet) r1 = r - 0.5;
+        else if (r1 && wet) r2 = r - 0.45;
+      }
+      if (shrine.hearths.some((h) => h.x === c.x && h.y === c.y) && r0 && r1 && r2 && r0 < 6) {
+        const kerb = new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-wall.webp", 6), color: "#b4b6c2", roughness: 0.9 });
+        const ring = (inner: number, outer: number, y: number, mat: THREE.Material) => {
+          const geo = new THREE.RingGeometry(inner, outer, 96);
+          geo.rotateX(-Math.PI / 2);
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(X(0), y, Z(0));
+          m.receiveShadow = true;
+          g.add(m);
+          return m;
+        };
+        ring(r0 - 0.45, r0 + 0.2, 0.05, kerb);
+        ring(r1 - 0.2, r1 + 0.45, 0.05, kerb);
+        ring(r2 - 0.75, r2 + 0.55, 0.045, kerb);
+        const glow = ring(r0 + 0.2, r1 - 0.2, 0.03, new THREE.MeshBasicMaterial({ color: "#c9f1ff", transparent: true, opacity: 0.5, depthWrite: false }));
+        glow.receiveShadow = false;
+        glow.renderOrder = 3;
+        // The dais: two low steps of stone up to the hearth.
+        for (const [rad, h] of [[r0 - 0.45, 0.05], [r0 - 1.1, 0.1]] as const) {
+          const step = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad + 0.05, h, 64), new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-cobbles.webp", 3), color: h > 0.06 ? "#e6e2da" : "#cfcabf", roughness: 0.95 }));
+          step.position.set(X(0), h / 2 + 0.015, Z(0));
+          step.receiveShadow = true;
+          g.add(step);
+        }
+      }
+    }
     // The quays are in use: a rowing boat tied up here and there with its mooring post on the bank,
     // and barrels and crates stacked in the yards beside the street.
     const boats: number[][] = [];
@@ -3259,11 +3305,11 @@ export class World {
           });
       }
       if (period && this.wheel) {
-        // It stands still between bells, draws back a touch as a warning, then swings to the next landings in one tick.
+        // It stands still between bells, creeps a touch the way it will turn as a warning, then swings to the next landings in one tick.
         const step = Math.floor(st.snap.tick / period), into = st.snap.tick % period, left = period - into;
         const ease = (v: number) => v * v * (3 - 2 * v);
         const turn = into === 0 && step > 0 ? step - 1 + ease(Math.min(1, st.t)) : step;
-        const back = left <= 4 ? -0.05 * ease(Math.min(1, (4 - left + Math.min(1, st.t)) / 4)) : 0;
+        const back = left <= 4 ? 0.05 * ease(Math.min(1, (4 - left + Math.min(1, st.t)) / 4)) : 0;
         this.wheel.rotation.y = -(turn * Math.PI) / 4 - back;
       }
       for (const br of this.bridges) {
@@ -3378,6 +3424,7 @@ export class World {
     // Wisps.
     const seenW = new Set<number>();
     const wispPos = new Map<number, THREE.Vector3>();
+    this.wispDrawn.clear();
     let rimPulse = 0;
     for (const w of st.snap.wisps) {
       seenW.add(w.id);
@@ -3402,6 +3449,7 @@ export class World {
       rig.light.intensity = 6 * s;
       if (w.rim > 0) rimPulse = Math.max(rimPulse, 1);
       wispPos.set(w.id, rig.root.position.clone());
+      this.wispDrawn.set(w.id, { x, y, h: 0.75 + this.groundY(b, x, y) });
     }
     for (const [id, rig] of this.wisps) if (!seenW.has(id)) (this.scene.remove(rig.root), this.wisps.delete(id));
 
