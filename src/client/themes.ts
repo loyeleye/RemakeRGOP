@@ -25,6 +25,8 @@ export interface Theme {
   wall: PropKind;
   boulder: PropKind;
   particles: Particles;
+  /** Pools are lava (glowing, crusted) instead of water. */
+  lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
   tint?: string;
   /** What deflector stones inside the archways look like, if not the island's boulders. */
@@ -574,7 +576,7 @@ export const THEMES: Record<string, Theme> = {
   },
   "ember-road": {
     name: "Ember Road",
-    floor: "volcano",
+    floor: "misty-stones",
     grass: "#5a4a30",
     soil: "#5a2a18",
     rock: "#4a3a3a",
@@ -584,7 +586,8 @@ export const THEMES: Record<string, Theme> = {
     hemi: ["#ffc890", "#2a1818", 0.95],
     sun: ["#ffa060", 2.6],
     exposure: 1.05,
-    wall: "rampart",
+    lava: true,
+    wall: "monolith",
     boulder: "boulder",
     tint: "#9a7a6a",
     particles: "embers",

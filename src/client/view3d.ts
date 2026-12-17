@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Tile, type Board } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, gateOpen, mistBanks, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, type BridgeLayout, gateOpen, mistBanks, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { armSamples, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -442,6 +442,19 @@ void main() {
   float body = smoothstep(0.46, 0.52, m);
   if (shore < 0.01) discard;
   vec3 col;
+  if (uIce > 2.5) {
+    // Lava: a dark crust broken by slow glowing cracks, hottest in the middle of the flow.
+    vec2 q = t * 0.9;
+    float flow = noise(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + noise(q * 2.7 - uTime * 0.09) * 0.4;
+    float crack = 1.0 - smoothstep(0.012, 0.045, abs(flow - 0.5));
+    float heat = smoothstep(0.42, 0.85, m);
+    col = mix(vec3(0.07, 0.02, 0.015), vec3(0.55, 0.12, 0.02), heat * 0.35);
+    col = mix(col, vec3(0.95, 0.38, 0.06), crack * (0.4 + heat * 0.5));
+    float rim = shore * (1.0 - smoothstep(0.40, 0.48, m));
+    col = mix(col, vec3(0.12, 0.08, 0.07), rim * 0.85);
+    gl_FragColor = vec4(col, shore);
+    return;
+  }
   if (uIce > 1.5) {
     // A rift: a drop into the dark sky far below, a thin crumbled lip, and faint mist rising.
     float lip = shore * (1.0 - smoothstep(0.38, 0.44, m));
@@ -693,6 +706,44 @@ function makePlate(x: number, z: number): { g: THREE.Group; glow: THREE.MeshStan
   return { g, glow };
 }
 
+/**
+ * A moving bridge slab: a basalt deck with glowing seams (bronze for the turntable's spokes). A raised
+ * drawbridge stands on end; a spoke sinks and leaves a faint mark on the lava.
+ */
+const SLAB_GEO = new THREE.BoxGeometry(0.98, 0.16, 0.98);
+const SLAB_MAT = new THREE.MeshStandardMaterial({ color: "#3a302c", roughness: 0.85 });
+const SPOKE_MAT = new THREE.MeshStandardMaterial({ color: "#a07a48", roughness: 0.7 });
+const GHOST_GEO = new THREE.RingGeometry(0.3, 0.42, 4, 1, Math.PI / 4);
+const SEAM_MAT = new THREE.MeshStandardMaterial({ color: "#ffb060", emissive: "#ff7a20", emissiveIntensity: 1.4 });
+const SEAM_GEO = new THREE.BoxGeometry(0.9, 0.02, 0.06);
+function makeBridgeSlab(x: number, z: number, spoke: boolean, seed: number): { g: THREE.Group; slab: THREE.Group; ghost: THREE.MeshBasicMaterial | null } {
+  const root = new THREE.Group();
+  root.position.set(x, 0, z);
+  const g = new THREE.Group();
+  root.add(g);
+  // A sunk spoke leaves a faint square on the lava, so you can see where the bridge will rise.
+  let ghost: THREE.MeshBasicMaterial | null = null;
+  if (spoke) {
+    ghost = new THREE.MeshBasicMaterial({ color: "#ffd9a0", transparent: true, opacity: 0, depthWrite: false });
+    const mark = new THREE.Mesh(GHOST_GEO, ghost);
+    mark.rotation.x = -Math.PI / 2;
+    mark.position.y = 0.05;
+    mark.renderOrder = 5;
+    root.add(mark);
+  }
+  const deck = new THREE.Mesh(SLAB_GEO, spoke ? SPOKE_MAT : SLAB_MAT);
+  deck.position.y = 0.06;
+  deck.rotation.y = ((seed % 7) - 3) * 0.01;
+  g.add(deck);
+  for (const s of [-0.25, 0.25]) {
+    const seam = new THREE.Mesh(SEAM_GEO, SEAM_MAT);
+    seam.position.set(0, 0.15, s);
+    if (seed % 2) seam.rotation.y = Math.PI / 2;
+    g.add(seam);
+  }
+  return { g: root, slab: g, ghost };
+}
+
 /** A sun glyph: a gold rune set flat in the floor. */
 const GLYPH_GEO = new THREE.RingGeometry(0.12, 0.44, 8);
 const GLYPH_MAT = new THREE.MeshStandardMaterial({ color: "#ffd36a", emissive: "#ffb830", emissiveIntensity: 0.9, transparent: true, opacity: 0.95 });
@@ -745,7 +796,7 @@ const shadeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const shadeMat = new THREE.MeshBasicMaterial({ color: "#120c24", transparent: true, opacity: 0.72, depthWrite: false });
 const shadeNextMat = new THREE.MeshBasicMaterial({ color: "#2a2050", transparent: true, opacity: 0.25, depthWrite: false });
 
-function poolMask(b: Board, kind: Tile): THREE.Texture | null {
+function poolMask(b: Board, kind: Tile, underBridges = false): THREE.Texture | null {
   const PX = 16;
   const c = document.createElement("canvas");
   c.width = b.width * PX;
@@ -758,7 +809,7 @@ function poolMask(b: Board, kind: Tile): THREE.Texture | null {
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
       // Rime paints as ice.
-      const same = (t: Tile | undefined) => t === kind || (kind === Tile.Ice && t === Tile.Rime);
+      const same = (t: Tile | undefined) => t === kind || (kind === Tile.Ice && t === Tile.Rime) || (underBridges && kind === Tile.Water && (t === Tile.Bridge || t === Tile.Spoke));
       if (!same(b.tiles[y * b.width + x])) continue;
       any = true;
       g.beginPath();
@@ -993,7 +1044,10 @@ export class World {
   private vents: { plume: THREE.Mesh; core: THREE.MeshStandardMaterial }[] = [];
   private gates: { grille: THREE.Group; dx: number; dy: number; lift: number }[] = [];
   private gimmicks: Shrine["gimmicks"] = {};
-  private plates: { glow: THREE.MeshStandardMaterial; q: string }[] = [];
+  private plates: { glow: THREE.MeshStandardMaterial; q: string; i: number }[] = [];
+  /** Ember Road's drawbridges and turntable spokes: each slab eases toward up or down. */
+  private bridges: { slab: THREE.Object3D; ghost: THREE.MeshBasicMaterial | null; i: number; spoke: boolean; lift: number }[] = [];
+  private bridgeLay: BridgeLayout | null = null;
   private mists: THREE.Group[] = [];
   /** Sundial shadows: what's drawn now (position and whether the next one shows) and its meshes. */
   private shade: { key: string; group: THREE.Group } | null = null;
@@ -1238,6 +1292,8 @@ export class World {
     this.propSlots = [];
     this.vents = [];
     this.plates = [];
+    this.bridges = [];
+    this.bridgeLay = null;
     this.mists = [];
     this.shade = null;
     this.mossRigs.clear();
@@ -1437,7 +1493,11 @@ export class World {
         } else if (t === Tile.Plate) {
           const pl = makePlate(wx, wz);
           this.shrineGroup.add(pl.g);
-          this.plates.push({ glow: pl.glow, q: quarterOf(x - b.center.x, y - b.center.y) });
+          this.plates.push({ glow: pl.glow, q: quarterOf(x - b.center.x, y - b.center.y), i: y * W + x });
+        } else if (t === Tile.Bridge || t === Tile.Spoke) {
+          const br = makeBridgeSlab(wx, wz, t === Tile.Spoke, seed);
+          this.shrineGroup.add(br.g);
+          this.bridges.push({ slab: br.slab, ghost: br.ghost, i: y * W + x, spoke: t === Tile.Spoke, lift: NaN });
         } else if (t === Tile.Glyph) this.shrineGroup.add(makeGlyph(wx, wz));
         else if (t === Tile.Gate) {
           const dx = x - b.center.x, dy = y - b.center.y;
@@ -1446,8 +1506,11 @@ export class World {
           this.gates.push({ grille: gt.grille, dx, dy, lift: 0 });
         }
       }
-    for (const [kind, ice] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
-      const mask = poolMask(b, kind);
+    if (this.bridges.length) this.bridgeLay = bridgeLayout(b);
+    for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
+      // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
+      const ice = kind === Tile.Water && th.lava ? 3 : ice0;
+      const mask = poolMask(b, kind, th.lava);
       if (!mask) continue;
       const plane = new THREE.PlaneGeometry(W, H);
       plane.rotateX(-Math.PI / 2);
@@ -1461,7 +1524,7 @@ export class World {
           depthWrite: false,
         }),
       );
-      m.position.y = 0.025 + Math.min(ice, 1) * 0.005;
+      m.position.y = 0.025 + Math.min(ice0, 1) * 0.005;
       g.add(m);
     }
 
@@ -2001,6 +2064,29 @@ export class World {
         gt.lift += (goal - gt.lift) * 0.15;
         gt.grille.position.y = gt.lift;
       }
+    if (this.bridgeLay) {
+      const players = st.snap.players.map((p) => ({ pos: { x: p.x, y: p.y } }));
+      const down = bridgesDown(this.bridgeLay, b.width, st.snap.tick, this.gimmicks.turntable, players);
+      const on = new Set(players.map((p) => p.pos.y * b.width + p.pos.x));
+      // In the last few ticks before the turntable turns, the pair that's about to drop leans halfway down as a warning.
+      const period = this.gimmicks.turntable;
+      const soon = period && period - (st.snap.tick % period) <= 4 ? bridgesDown(this.bridgeLay, b.width, st.snap.tick + 4, period, players) : null;
+      for (const br of this.bridges) {
+        const goal = down.has(br.i) || on.has(br.i) ? 0 : br.spoke && soon?.has(br.i) ? 0.55 : 1;
+        // The first frame on a shrine shows them where they are instead of swinging there.
+        br.lift = Number.isNaN(br.lift) ? goal : br.lift + (goal - br.lift) * 0.12;
+        if (br.ghost) {
+          // A spoke sinks under the lava and leaves its mark; the mark brightens as it's about to rise.
+          br.slab.position.y = -0.45 * Math.min(1, br.lift * 1.6);
+          br.ghost.opacity = br.lift <= 0.05 ? 0 : br.lift < 0.9 ? 0.9 : 0.4;
+        } else {
+          // A raised drawbridge stands on end clear of the lava.
+          br.slab.position.y = br.lift * 0.9;
+          br.slab.rotation.x = br.lift * 1.2;
+        }
+      }
+      for (const pl of this.plates) pl.glow.emissiveIntensity += ((on.has(pl.i) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
+    }
     if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick);
     if (this.gimmicks.mist) {
       // The banks drift smoothly between ticks.
@@ -2547,7 +2633,7 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     for (let x = 0; x < b.width; x++) {
       const t = b.tiles[y * b.width + x];
       if (t === Tile.Edge) continue;
-      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Rift ? "#101430" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
+      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Rift ? "#101430" : t === Tile.Bridge || t === Tile.Spoke ? "#5a4038" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));
     }
   for (const w of st.snap.wisps) {

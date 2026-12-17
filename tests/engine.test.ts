@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, ROUND_TICKS, flingOffset, type JoinSpec } from "../src/engine/game.js";
+import { Game, ROUND_TICKS, bridgeLayout, bridgesDown, flingOffset, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
@@ -804,4 +804,28 @@ describe("bonfire maps", () => {
       expect(s.modes, s.name).toEqual(["bonfire"]);
     }
   });
+});
+
+describe("Ember Road's moving bridges", () => {
+  for (const guilds of [2, 4] as const) {
+    it(`raise a drawbridge while its plate is held, and turn the spokes (${guilds} guilds)`, () => {
+      const s = shrineFor("ember-road", guilds);
+      const lay = bridgeLayout(s.board);
+      const W = s.board.width;
+      expect(lay.spans.length).toBeGreaterThan(0);
+      expect(new Set(lay.spokes.map((k) => k.k))).toEqual(new Set([0, 1, 2, 3]));
+      for (const span of lay.spans) {
+        expect(span.plates.length).toBeGreaterThan(0);
+        const free = bridgesDown(lay, W, 1, 15, []);
+        expect(span.tiles.every((i) => free.has(i))).toBe(true);
+        for (const p of span.plates) {
+          const held = bridgesDown(lay, W, 1, 15, [{ pos: { x: p % W, y: Math.floor(p / W) } }]);
+          expect(span.tiles.some((i) => held.has(i))).toBe(false);
+        }
+      }
+      const at = (tick: number) => lay.spokes.filter((k) => bridgesDown(lay, W, tick, 15, []).has(k.i)).map((k) => k.k);
+      expect(new Set(at(0))).toEqual(new Set([0]));
+      expect(new Set(at(15))).toEqual(new Set([1]));
+    });
+  }
 });

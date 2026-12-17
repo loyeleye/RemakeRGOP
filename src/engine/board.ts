@@ -47,6 +47,10 @@ export enum Tile {
   Glyph = 15,
   /** Rift: a crack of open sky through the island. Wisps float over it and sight carries; nobody can cross on foot. */
   Rift = 16,
+  /** Drawbridge: a span across lava that's down (floor) unless someone holds its pressure plate; up, it's lava. */
+  Bridge = 17,
+  /** Turntable spoke: a bridge off the middle island that's only down while the turntable points it out. */
+  Spoke = 18,
 }
 
 /** In mist you can still make out anything this close (Chebyshev tiles). */

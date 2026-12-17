@@ -87,6 +87,72 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
   return out;
 }
 
+/** Ember Road's moving bridges: drawbridge spans, each with the pressure plate nearest it, and turntable spokes. */
+export interface BridgeLayout {
+  spans: { tiles: number[]; plates: number[] }[];
+  spokes: { i: number; k: number }[];
+}
+
+/** Find the drawbridge spans and turntable spokes on a shrine's board (as drawn, everything down). */
+export function bridgeLayout(board: Board): BridgeLayout {
+  const W = board.width;
+  const c = board.center;
+  const plates: number[] = [];
+  const seen = new Set<number>();
+  const spans: BridgeLayout["spans"] = [];
+  const spokes: BridgeLayout["spokes"] = [];
+  board.tiles.forEach((t, i) => t === Tile.Plate && plates.push(i));
+  board.tiles.forEach((t, i) => {
+    const x = i % W, y = Math.floor(i / W);
+    if (t === Tile.Spoke) {
+      const k = Math.round(Math.atan2(y - c.y, x - c.x) / (Math.PI / 4));
+      spokes.push({ i, k: ((k % 4) + 4) % 4 });
+    }
+    if (t !== Tile.Bridge || seen.has(i)) return;
+    const tiles = [i];
+    seen.add(i);
+    for (let n = 0; n < tiles.length; n++) {
+      const q = tiles[n]!;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = (q % W) + dx, ny = Math.floor(q / W) + dy;
+          const j = ny * W + nx;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= board.height || seen.has(j) || board.tiles[j] !== Tile.Bridge) continue;
+          seen.add(j);
+          tiles.push(j);
+        }
+    }
+    const mx = tiles.reduce((s, q) => s + (q % W), 0) / tiles.length;
+    const my = tiles.reduce((s, q) => s + Math.floor(q / W), 0) / tiles.length;
+    let plate = -1, best = Infinity;
+    for (const p of plates) {
+      const d = Math.hypot((p % W) - mx, Math.floor(p / W) - my);
+      if (d < best) [best, plate] = [d, p];
+    }
+    // A drawn plate scales up to a little block of tiles: any of them works it.
+    const block = plate < 0 ? [] : plates.filter((p) => Math.abs((p % W) - (plate % W)) <= 2 && Math.abs(Math.floor(p / W) - Math.floor(plate / W)) <= 2);
+    spans.push({ tiles, plates: block });
+  });
+  return { spans, spokes };
+}
+
+/** Which way the turntable points on this tick (0 east-west, then an eighth of a turn each step). */
+export function turntableStep(tick: number, period: number) {
+  return Math.floor(tick / period) % 4;
+}
+
+/** The moving-bridge tiles that are down on this tick: spans whose plate nobody holds, and the spokes the turntable points out. */
+export function bridgesDown(layout: BridgeLayout, width: number, tick: number, period: number | undefined, players: readonly { pos: Pt }[]): Set<number> {
+  const held = new Set(players.map((p) => p.pos.y * width + p.pos.x));
+  const down = new Set<number>();
+  for (const s of layout.spans) if (!s.plates.some((p) => held.has(p))) s.tiles.forEach((i) => down.add(i));
+  if (period) {
+    const k = turntableStep(tick, period);
+    for (const s of layout.spokes) if (s.k === k) down.add(s.i);
+  }
+  return down;
+}
+
 /** Is the tide coming in on this tick (it turns every `period` ticks, starting in)? */
 export function tideIn(tick: number, period: number) {
   return Math.floor(tick / period) % 2 === 0;
@@ -448,6 +514,7 @@ export class Game {
   readonly board: Board;
   /** The portcullis tiles, if any, as offsets from the centre too. */
   private gates: { p: Pt; dx: number; dy: number }[] = [];
+  private bridges: BridgeLayout | null = null;
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
@@ -490,12 +557,17 @@ export class Game {
   ) {
     const gm = shrine.gimmicks ?? {};
     const gp = gm.portcullis || gm.plates;
+    const moving = gm.drawbridges || gm.turntable;
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
+    if (moving) {
+      this.bridges = bridgeLayout(shrine.board);
+      this.setBridges();
+    }
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gp) {
@@ -646,6 +718,7 @@ export class Game {
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
     if (g?.mist) this.setMist();
+    if (this.bridges) this.setBridges();
     if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
@@ -852,6 +925,28 @@ export class Game {
       }
     }
     if (changed) this.board.version++;
+  }
+
+  /**
+   * Raise and lower Ember Road's bridges for this tick. Up, a bridge is lava (wisps float over, nobody
+   * walks), but it never rises under a lamplighter standing on it.
+   */
+  private setBridges() {
+    const lay = this.bridges!;
+    const b = this.board;
+    const down = bridgesDown(lay, b.width, this.tick, this.shrine.gimmicks.turntable, this.players);
+    const on = new Set(this.players.map((p) => p.pos.y * b.width + p.pos.x));
+    let changed = false;
+    const set = (i: number, kind: Tile) => {
+      const t = down.has(i) || on.has(i) ? kind : Tile.Water;
+      if (b.tiles[i] !== t) {
+        b.tiles[i] = t;
+        changed = true;
+      }
+    };
+    for (const s of lay.spans) for (const i of s.tiles) set(i, Tile.Bridge);
+    for (const s of lay.spokes) set(s.i, Tile.Spoke);
+    if (changed) b.version++;
   }
 
   /** Lay the sundial's shadows where they fall on this tick. */

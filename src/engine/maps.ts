@@ -7,6 +7,7 @@
 //   B  brazier      a  Dawn wisp spawn b  Dusk wisp spawn
 //   H  Bonfire hearth (floor)
 //   1  Dawn start   2  Dusk start   :  rift (open sky: wisps float over, nobody walks)
+//   D  drawbridge (down unless its nearest pressure plate _ is held)   T  turntable spoke
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
@@ -64,6 +65,10 @@ export interface Gimmicks {
   mist?: boolean;
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
+  /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
+  drawbridges?: boolean;
+  /** Turntable spokes (`T`): two opposite spokes are down at a time, an eighth of a turn on every this many ticks. */
+  turntable?: number;
   /**
    * A sundial: two shadows, opposite each other, run from the archways to the coast and swing an
    * eighth of a turn every this many ticks. A wisp can't be pulled into a shadow; walkers cross freely.
@@ -935,32 +940,34 @@ export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "ember-road",
     name: "Ember Road",
-    blurb: "Built for Bonfire. A long ridge from Dawn's end to Dusk's with five hearths along the road, and walled flank paths either side with doorways down to it, so there's always another way in. Each move takes the fire one hearth toward the end of the guild that's behind, so the fight rolls up and down the road. With four guilds the road becomes a cross.",
-    isle: { radius: 17.6, squareness: 2.6, coves: 0.04, heads: 0.04, seed: 59, stretch: [1, 0.54] },
+    blurb: "Built for Bonfire. A causeway across a lava field: each hearth stands on its own island, and wisps float over lava that you have to walk round. The quick way along the spine is by drawbridge, and anyone standing on a hearth's pressure plate raises the one beside it. The middle island is a turntable: its bridges swing round every 15 seconds, so the way in keeps changing. Each move takes the fire one hearth toward the guild that's behind. With four guilds the road becomes a cross.",
+    isle: { radius: 17.6, squareness: 2.6, coves: 0.03, heads: 0.03, seed: 59, stretch: [1, 0.6] },
+    scale: 1.8,
     rings: [],
+    gimmicks: { drawbridges: true, turntable: 15 },
     hearths: "road",
     modes: ["bonfire"],
-    spawnBand: [2, 14],
+    spawnBand: [2, 18],
     rows: [
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "             ...........             ",
-      "         .......o...........         ",
-      "       .......a.......b.......       ",
-      "     ....#..#####...#####..#....     ",
-      "    o...................o......o.    ",
-      "   .......a...............b.......   ",
-      "  ..###..####..#######..####..###..  ",
-      " ................................... ",
-      " 1..a....o.....o................b..2 ",
-      " .....H.....H.....H",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~.....~~.#.................##...~~~",
+      "~~~..##....#..a..###..b.......#...~~~",
+      "........a....o..........##..b.....~~~",
+      "...........................o......~~~",
+      "..~~~~.~~~~~.~~T~~T~~T~~.~~~~~.~~~~~~",
+      "..~~~~.~~~~_.~~TT...TT~~.~~~~~.~~~~..",
+      "..~~_...~~a...~~.....~~...~~~...~~~..",
+      ".1DD..H..D..H..T...",
     ],
   },
   {
@@ -1043,6 +1050,8 @@ const TILE_OF: Record<string, Tile> = {
   "/": Tile.CrystalA,
   "\\": Tile.CrystalB,
   ":": Tile.Rift,
+  D: Tile.Bridge,
+  T: Tile.Spoke,
 };
 
 const SWAP: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
