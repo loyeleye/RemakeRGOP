@@ -2457,7 +2457,9 @@ export class World {
         // Deep snow: a soft bank a little above the street, with drifts.
         const up = Math.min(1, Math.max(0, d / 1.4));
         // It rises from nothing at its edge: the rounded outline is the snow lying on the ground beneath (below).
-        const y = d <= 0.05 ? 0.012 : 0.03 + 0.34 * up * up * (3 - 2 * up) + (0.42 * noise(cx * 0.21, cy * 0.21) + 0.14 * noise(cx * 0.9, cy * 0.9)) * up;
+        // Wide open snow piles up: the farther from any street, the taller the mound, and no two alike.
+        const deep = d <= 1.6 ? 0 : (1 - Math.exp(-(d - 1.6) / 1.8)) * (0.35 + 1.5 * noise(cx * 0.13 + 31, cy * 0.13 + 17));
+        const y = d <= 0.05 ? 0.012 : 0.03 + 0.34 * up * up * (3 - 2 * up) + (0.42 * noise(cx * 0.21, cy * 0.21) + 0.14 * noise(cx * 0.9, cy * 0.9)) * up + deep;
         return [this.worldX(b, 0) - 0.5 + cx / R, y, this.worldZ(b, 0) - 0.5 + cy / R];
       }
       const foot = Math.min(1, Math.max(0, (d - 0.2) / 0.7));
@@ -2479,7 +2481,7 @@ export class World {
       for (const q of p) {
         pos.push(q[0], q[1], q[2]);
         // Snow is shaded by each point's own height, so a drift is one smooth surface and not facets.
-        const cq = snow ? base.clone().lerp(top, Math.min(1, q[1] / 0.45)) : c;
+        const cq = snow ? base.clone().lerp(top, Math.min(1, q[1] / 0.45)).multiplyScalar(q[1] > 0.9 ? 1 : 0.97 + 0.03 * Math.min(1, q[1] / 0.9)) : c;
         col.push(cq.r, cq.g, cq.b);
       }
     };
@@ -2665,6 +2667,44 @@ export class World {
     }
     // Yards: a lantern tree here and there, and drifts against the houses.
     const hash = (k: number, s: number) => { const q = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return q - Math.floor(q); };
+    // The quays are in use: a rowing boat tied up here and there with its mooring post on the bank,
+    // and barrels and crates stacked in the yards beside the street.
+    const boats: number[][] = [];
+    for (let y = 2; y < b.height - 2; y++)
+      for (let x = 2; x < W - 2; x++) {
+        if (b.tiles[y * W + x] !== Tile.Water) continue;
+        const bank = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).find(([dx, dy]) => { const t = b.tiles[(y + dy) * W + x + dx]; return t === Tile.Floor || t === Tile.High; });
+        // Room to lie along the bank, clear of bridges.
+        if (!bank || hash(y * W + x, 11) > 0.2) continue;
+        const [ax, ay] = [bank[1], bank[0]];
+        if (![-1, 1].every((s) => b.tiles[(y + ay * s) * W + x + ax * s] === Tile.Water)) continue;
+        if (boats.some(([bx, by]) => Math.hypot(bx! - x, by! - y) < 11)) continue;
+        boats.push([x, y]);
+        withModel(`${id}/rowing-boat`, (o) => {
+          o.position.set(this.worldX(b, x) + bank[0] * 0.12, -0.16, this.worldZ(b, y) + bank[1] * 0.12);
+          o.rotation.y = ax ? Math.PI / 2 : 0;
+          o.scale.setScalar(0.8);
+          g.add(o);
+        });
+        withModel(`${id}/mooring-post`, (o) => {
+          o.position.set(this.worldX(b, x) + bank[0] * 0.62, 0, this.worldZ(b, y) + bank[1] * 0.62);
+          o.scale.setScalar(0.8);
+          g.add(o);
+        });
+      }
+    const stacks: number[][] = [];
+    for (const k of snow) {
+      const x = k % W, y = (k - x) / W;
+      const street = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => { const t = b.tiles[k + dy * W + dx]; return t === Tile.Floor || t === Tile.High; });
+      if (!street || hash(k, 13) > 0.1 || stacks.some(([sx, sy]) => Math.hypot(sx! - x, sy! - y) < 9)) continue;
+      stacks.push([x, y]);
+      withModel(`${id}/barrels-crates`, (o) => {
+        o.position.set(this.worldX(b, x), 0.05, this.worldZ(b, y));
+        o.rotation.y = hash(k, 14) * 6.28;
+        o.scale.setScalar(0.6);
+        g.add(o);
+      });
+    }
     // Street lamps stand at the kerb in front of the houses, a few doors apart.
     const plot = new Set<number>();
     for (const [px, py, pw, pd] of shrine.plots) for (let yy = py!; yy < py! + pd!; yy++) for (let xx = px!; xx < px! + pw!; xx++) plot.add(yy * W + xx);
