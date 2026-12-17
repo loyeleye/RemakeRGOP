@@ -803,6 +803,36 @@ function makeGatehouse(x: number, z: number, angle: number): THREE.Group {
   return g;
 }
 
+/**
+ * A bridge doesn't rest on the paving: at each end a dressed-stone landing is set into the quay, wider than
+ * the deck, with a snow-capped pier at each corner. `o` is the placed bridge; the feet go where its ends are.
+ */
+function addBridgeFeet(o: THREE.Object3D, into: THREE.Object3D) {
+  o.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+  const alongX = size.x > size.z, wide = alongX ? size.z : size.x, half = (alongX ? size.x : size.z) / 2;
+  const stone = new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-wall.webp", 1), color: "#a9abb8", roughness: 0.95 });
+  const cap = new THREE.MeshStandardMaterial({ color: "#f2f6ff", roughness: 1 });
+  const feet = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const at = (along: number, across: number, y: number) => (alongX ? new THREE.Vector3(mid.x + s * along, y, mid.z + across) : new THREE.Vector3(mid.x + across, y, mid.z + s * along));
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(alongX ? 1.0 : wide + 0.7, 0.07, alongX ? wide + 0.7 : 1.0), stone);
+    slab.position.copy(at(half - 0.2, 0, 0.035));
+    slab.receiveShadow = true;
+    feet.add(slab);
+    for (const side of [-1, 1]) {
+      const pw = Math.min(0.34, wide * 0.16), ph = pw * 1.8;
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, pw), stone);
+      pier.position.copy(at(half + 0.05, side * (wide / 2 + pw * 0.35), ph / 2));
+      pier.castShadow = pier.receiveShadow = true;
+      const snow = new THREE.Mesh(new THREE.BoxGeometry(pw * 1.15, 0.07, pw * 1.15), cap);
+      snow.position.copy(pier.position).setY(ph + 0.035);
+      feet.add(pier, snow);
+    }
+  }
+  into.add(feet);
+}
+
 function makeGate(x: number, z: number, eastWest: boolean): { g: THREE.Group; grille: THREE.Group } {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -2019,17 +2049,25 @@ export class World {
         const xs = tiles.map((k) => k % W), ys = tiles.map((k) => Math.floor(k / W));
         const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
         // It runs the way you walk it: toward the ground at its ends, not the water at its sides.
-        const ground = (x: number, y: number) => { const t = b.tiles[y * W + x]; return t === Tile.Floor || t === Tile.High || t === Tile.Lamp; };
+        const ground = (x: number, y: number) => { const t = b.tiles[y * W + x]; return t === Tile.Floor || t === Tile.High || t === Tile.Lamp || t === Tile.Stair; };
         const my = (y0 + y1) >> 1, mx = (x0 + x1) >> 1;
-        const alongX = ground(x0 - 1, my) || ground(x1 + 1, my) ? true : ground(mx, y0 - 1) || ground(mx, y1 + 1) ? false : x1 - x0 >= y1 - y0, long = (alongX ? x1 - x0 : y1 - y0) + 1.6, wide = (alongX ? y1 - y0 : x1 - x0) + 1;
+        const alongX = ground(x0 - 1, my) || ground(x1 + 1, my) ? true : ground(mx, y0 - 1) || ground(mx, y1 + 1) ? false : x1 - x0 >= y1 - y0;
         const slabs = this.bridges.filter((br) => tiles.includes(br.i));
         const spans = this.glowSpans, into = this.shrineGroup;
+        // The walk is the span of its tiles; the model keeps its own proportions (one scale all round), is
+        // centred on that span, and stands with its feet on the quays, so both ends meet the banks at street level.
+        const walk = (alongX ? x1 - x0 : y1 - y0) + 1, across = (alongX ? y1 - y0 : x1 - x0) + 1;
         withModel(`${town}/lantern-bridge`, (o) => {
-          const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
-          o.position.set((this.worldX(b, x0) + this.worldX(b, x1)) / 2, 0, (this.worldZ(b, y0) + this.worldZ(b, y1)) / 2);
+          const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3());
+          const k = Math.min((walk + 1.2) / (size.z || 5), (across + 0.5) / (size.x || 3));
+          o.scale.multiplyScalar(k);
           o.rotation.y = alongX ? Math.PI / 2 : 0;
-          o.scale.set(wide / (size.x || 3), Math.min(1.2, wide / (size.x || 3)), long / (size.z || 5));
+          const mid = box.getCenter(new THREE.Vector3()).multiplyScalar(k);
+          if (alongX) mid.set(mid.z, mid.y, -mid.x);
+          o.position.set((this.worldX(b, x0) + this.worldX(b, x1)) / 2 - mid.x, -box.min.y * k, (this.worldZ(b, y0) + this.worldZ(b, y1)) / 2 - mid.z);
+          o.userData.baseY = o.position.y;
           into.add(o);
+          addBridgeFeet(o, into);
           for (const br of slabs) if (br.slab.parent) br.slab.parent.visible = false;
           spans.push({ obj: o, tiles, lift: NaN });
         });
@@ -2640,6 +2678,7 @@ export class World {
         o.rotation.y = -(d.turn ?? 0) * (Math.PI / 2);
         o.scale.setScalar(d.scale ?? 1);
         g.add(o);
+        if (d.kit === "plain-bridge") addBridgeFeet(o, g);
       });
     const wall = shrine.gimmicks.townWall;
     if (wall) {
@@ -2746,10 +2785,14 @@ export class World {
         if (b.tiles[y * W + x] !== Tile.Water) continue;
         const bank = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).find(([dx, dy]) => { const t = b.tiles[(y + dy) * W + x + dx]; return t === Tile.Floor || t === Tile.High; });
         // Room to lie along the bank, clear of bridges.
-        if (!bank || hash(y * W + x, 11) > 0.2) continue;
+        if (!bank || hash(y * W + x, 11) > 0.2 || Math.hypot(x - b.center.x, y - b.center.y) < 7) continue; // none in the fountain's basin
         const [ax, ay] = [bank[1], bank[0]];
         if (![-1, 1].every((s) => b.tiles[(y + ay * s) * W + x + ax * s] === Tile.Water)) continue;
         if (boats.some(([bx, by]) => Math.hypot(bx! - x, by! - y) < 11)) continue;
+        let nearBridge = false;
+        for (let dy = -3; dy <= 3 && !nearBridge; dy++)
+          for (let dx = -3; dx <= 3; dx++) { const t = b.tiles[(y + dy) * W + x + dx]; if (t === Tile.Glow || t === Tile.Bridge) { nearBridge = true; break; } }
+        if (nearBridge) continue;
         boats.push([x, y]);
         withModel(`${id}/rowing-boat`, (o) => {
           o.position.set(this.worldX(b, x) + bank[0] * 0.12, -0.16, this.worldZ(b, y) + bank[1] * 0.12);
@@ -3183,7 +3226,7 @@ export class World {
       for (const sp of this.glowSpans) {
         const goal = sp.tiles.some((i) => down.has(i)) ? 0 : 1;
         sp.lift = Number.isNaN(sp.lift) ? goal : sp.lift + (goal - sp.lift) * 0.12;
-        sp.obj.position.y = -2.2 * sp.lift;
+        sp.obj.position.y = (sp.obj.userData.baseY ?? 0) - 2.2 * sp.lift;
         sp.obj.visible = sp.lift < 0.97;
       }
       // In the last few ticks before the turntable turns, the pair that's about to drop leans halfway down as a warning.
