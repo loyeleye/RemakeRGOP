@@ -1688,7 +1688,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // Drawn whole at play size: lanes three wide, old hedge (#), thin hedge (m), high ground (U), stairs (S), slides (E Q Z Y), stones (O).
     scale: 1,
     rings: [],
-    gimmicks: { maze: true, stones: [[6, 16, 106, 66], [6, 66, 106, 16], [41, 26, 71, 56], [46, 56, 66, 26]], groves: [[0, 0, 0, 3], [0, -36, 0, -34], [0, 36, 0, 34]] },
+    gimmicks: { maze: true, stones: [[6, 16, 106, 66], [6, 66, 106, 16], [41, 26, 71, 56], [46, 56, 66, 26]], groves: [[0, -3, 0, 3], [0, -36, 0, -34], [0, 36, 0, 34]] },
     hearths: "clockwise",
     modes: ["bonfire"],
     bonfireSeconds: 360,

@@ -16,8 +16,8 @@ import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EM
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { Board, Mover, Tile, pt } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
+import { TICK_MS, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -300,6 +300,45 @@ export function loadOffspringModel() {
     const size = new THREE.Box3().setFromObject(g.scene, true).getSize(new THREE.Vector3());
     offspringModel = { scene: g.scene, clips: g.animations, width: Math.max(size.x, size.z) || 3.38 };
   });
+}
+
+/** Thornwood Maze's fist (models/thornwood-maze/fist.glb): pivot on the ground, palm at y 1.6, facing +Z. Loaded the first time the maze is drawn. */
+let fistModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[] } | null = null;
+let fistAsked = false;
+function loadFist() {
+  if (fistAsked) return;
+  fistAsked = true;
+  loadGlb("models/thornwood-maze/fist.glb", (g) => {
+    g.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.castShadow = true;
+    });
+    fistModel = { scene: g.scene, clips: g.animations };
+  });
+}
+
+/** A tiling patch of clipped leaves for the maze's hedges. */
+function hedgeTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d")!;
+  x.fillStyle = "#2c5a2a";
+  x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 520; i++) {
+    const px = hash(i, 3) * 128, py = hash(i, 7) * 128, r = 3 + hash(i, 11) * 5, k = hash(i, 13);
+    x.fillStyle = k < 0.3 ? "#1d4420" : k < 0.75 ? "#35702f" : "#4f8f3a";
+    // Drawn again across each edge so the patch tiles.
+    for (const ox of [-128, 0, 128])
+      for (const oy of [-128, 0, 128]) {
+        x.beginPath();
+        x.ellipse(px + ox, py + oy, r, r * 0.55, hash(i, 17) * Math.PI, 0, Math.PI * 2);
+        x.fill();
+      }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 export function loadTokenModels() {
@@ -1386,6 +1425,15 @@ export class World {
   };
   private cloudTint = { value: new THREE.Color("#ffffff") };
   /** Nightfall (the hill village): what is drawn for it, and how far into night the light has gone (0 day, 1 night). */
+  /** Thornwood Maze: its thin hedges (in board order), teleport stones' glows, and the fists' rigs. */
+  private maze: {
+    hedges: { group: THREE.Group; k: number }[];
+    stones: THREE.Sprite[];
+    fists: Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; light: THREE.PointLight; face: number; until: number; state: string; then: string; reachAt: number; stillUntil: number }>;
+  } | null = null;
+  /** Slides: how high the ground stands at each slide tile. */
+  private slideY = new Map<number, number>();
+  private mazeTime = 0;
   private village: {
     pools: { mesh: THREE.Mesh; post: number }[];
     gusts: { mesh: THREE.Mesh; flash: number }[];
@@ -1557,6 +1605,227 @@ export class World {
    * A hill village (Six Hearths): the ground painted as lanes and a patchwork of walled fields, one
    * drystone wall along every lane, a pool of light for each hearth and lamp post, and the ember lanes.
    */
+  /**
+   * Thornwood Maze: the old hedges as one clipped wall with a bushy top, the thin hedges that can be
+   * cut, slides as steep bare ground, and the teleport stones.
+   */
+  private addMaze(b: Board, shrine: Shrine, g: THREE.Group) {
+    const W = b.width;
+    loadFist();
+    const leaf = hedgeTexture();
+    const TALL = 1.9;
+    const walls: number[] = [];
+    b.tiles.forEach((t, i) => {
+      if (t !== Tile.Wall) return;
+      // Only hedge within two tiles of somewhere to walk: the board's rim stays thin.
+      const x = i % W, y = Math.floor(i / W);
+      let near = false;
+      for (let dy = -2; dy <= 2 && !near; dy++)
+        for (let dx = -2; dx <= 2 && !near; dx++) if (b.inside(pt(x + dx, y + dy)) && b.passable(pt(x + dx, y + dy), Mover.Walker)) near = true;
+      if (near) walls.push(i);
+    });
+    const box = new THREE.BoxGeometry(1, TALL, 1);
+    box.translate(0, TALL / 2, 0);
+    const body = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ map: leaf, roughness: 1 }), walls.length);
+    const tuft = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ map: leaf, roughness: 1, flatShading: true }), walls.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
+    walls.forEach((i, n) => {
+      const x = i % W, y = Math.floor(i / W), wx = this.worldX(b, x), wz = this.worldZ(b, y);
+      m.makeTranslation(wx, 0, wz);
+      body.setMatrixAt(n, m);
+      const shade = 0.78 + hash(i, 5) * 0.34;
+      body.setColorAt(n, col.setRGB(shade, shade, shade * 0.95));
+      q.setFromEuler(new THREE.Euler(hash(i, 1) * 3, hash(i, 2) * 3, hash(i, 3) * 3));
+      p.set(wx + (hash(i, 4) - 0.5) * 0.3, TALL - 0.08 + hash(i, 6) * 0.14, wz + (hash(i, 8) - 0.5) * 0.3);
+      m.compose(p, q, s.set(1, 0.5 + hash(i, 9) * 0.25, 1));
+      tuft.setMatrixAt(n, m);
+      tuft.setColorAt(n, col.setRGB(shade * 1.08, shade * 1.12, shade));
+    });
+    body.castShadow = body.receiveShadow = tuft.castShadow = true;
+    g.add(body, tuft);
+
+    // Slides first, so everything after stands at the right height: steep bare ground from the height down to the lane, two tiles long.
+    const scree = new THREE.MeshStandardMaterial({ color: "#8a7350", roughness: 1, side: THREE.DoubleSide });
+    const rut = new THREE.MeshStandardMaterial({ color: "#5d4a30", roughness: 1 });
+    b.tiles.forEach((t, i) => {
+      const d = slideDir(t);
+      if (!d) return;
+      const x = i % W, y = Math.floor(i / W);
+      const k = slideDir(b.tile(pt(x - d[0], y - d[1]))) ? 1 : 0;
+      const top = HIGH_Y * (1 - k / 2), foot = HIGH_Y * (1 - (k + 1) / 2);
+      this.slideY.set(i, (top + foot) / 2);
+      const wx = this.worldX(b, x), wz = this.worldZ(b, y);
+      // The tile's four corners, the uphill pair at `top` and the downhill pair at `foot`.
+      const c = (ax: number, az: number) => [wx + ax * 0.5, (ax * d[0] + az * d[1] < 0 ? top : foot) + 0.02, wz + az * 0.5];
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute([...c(-1, -1), ...c(1, -1), ...c(1, 1), ...c(-1, 1)], 3));
+      geo.setIndex([0, 2, 1, 0, 3, 2]);
+      geo.computeVertexNormals();
+      const ramp = new THREE.Mesh(geo, scree);
+      ramp.receiveShadow = true;
+      g.add(ramp);
+      // A couple of loose stones, so it reads as ground that has slipped.
+      for (let r = 0; r < 2; r++) {
+        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.1 + hash(i, 40 + r) * 0.08, 0), rut);
+        const ox = hash(i, 50 + r) - 0.5, oz = hash(i, 60 + r) - 0.5;
+        const along = ox * d[0] + oz * d[1];
+        stone.position.set(wx + ox * 0.8, (top + foot) / 2 - along * (top - foot) + 0.06, wz + oz * 0.8);
+        g.add(stone);
+      }
+    });
+
+    // Thin hedges, in the engine's order (board order of each one's first tile): paler, lower, in flower.
+    const seen = new Set<number>();
+    const hedges: { group: THREE.Group; k: number }[] = [];
+    const thinMat = new THREE.MeshStandardMaterial({ map: leaf, color: "#c8f08a", roughness: 1 });
+    const bloom = new THREE.MeshStandardMaterial({ color: "#fff2b8", emissive: "#ffe9a0", emissiveIntensity: 0.6 });
+    b.tiles.forEach((t, i) => {
+      if (t !== Tile.Hedge || seen.has(i)) return;
+      const group = new THREE.Group();
+      const open = [i];
+      seen.add(i);
+      while (open.length) {
+        const k = open.pop()!;
+        const x = k % W, y = Math.floor(k / W);
+        const bush = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.35, 0.96), thinMat);
+        bush.position.set(this.worldX(b, x), 0.675, this.worldZ(b, y));
+        bush.castShadow = true;
+        group.add(bush);
+        for (let f = 0; f < 2; f++) {
+          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), bloom);
+          fl.position.set(bush.position.x + (hash(k, 20 + f) - 0.5) * 0.8, 1.38, bush.position.z + (hash(k, 30 + f) - 0.5) * 0.8);
+          group.add(fl);
+        }
+        for (const d of [1, -1, W, -W]) {
+          const n = k + d;
+          if (n < 0 || n >= b.tiles.length || (Math.abs(d) === 1 && Math.floor(n / W) !== y)) continue;
+          if (b.tiles[n] === Tile.Hedge && !seen.has(n)) (seen.add(n), open.push(n));
+        }
+      }
+      g.add(group);
+      hedges.push({ group, k: 1 });
+    });
+
+    // Teleport stones: a ring of small standing stones round a pool of light.
+    const stones: THREE.Sprite[] = [];
+    const rock = new THREE.MeshStandardMaterial({ color: "#7f8f8a", roughness: 0.9 });
+    for (const [ax, ay, bx, by] of shrine.gimmicks.stones ?? [])
+      for (const [x, y] of [[ax!, ay!], [bx!, by!]]) {
+        const up = (dx: number, dy: number) => (b.tile(pt(x! + dx, y! + dy)) === Tile.High ? HIGH_Y : 0);
+        const wx = this.worldX(b, x!), wz = this.worldZ(b, y!), gy = Math.max(up(1, 0), up(-1, 0), up(0, 1), up(0, -1));
+        this.slideY.set(y! * W + x!, gy);
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2 + 0.3;
+          const st = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5 + hash(x! * 31 + y!, k) * 0.3, 0.12), rock);
+          st.position.set(wx + Math.cos(a) * 0.62, gy + 0.3, wz + Math.sin(a) * 0.62);
+          st.rotation.y = -a;
+          st.castShadow = true;
+          g.add(st);
+        }
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.5, 24), new THREE.MeshBasicMaterial({ color: "#58ffd0", transparent: true, opacity: 0.55 }));
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.set(wx, gy + 0.03, wz);
+        g.add(disc);
+        const glow = glowSprite("#58ffd0", 1.8, 0.7);
+        glow.position.set(wx, gy + 0.5, wz);
+        g.add(glow);
+        stones.push(glow);
+      }
+    this.maze = { hedges, stones, fists: new Map() };
+  }
+
+  private drawMaze(st: DrawState, time: number) {
+    const mz = this.maze!, b = st.shrine.board;
+    const dt = Math.min(0.1, Math.max(0, time - (this.mazeTime || time)));
+    this.mazeTime = time;
+    // A cut hedge is stubs; one being cut shakes.
+    (st.snap.hedges ?? []).forEach((v, i) => {
+      const h = mz.hedges[i];
+      if (!h) return;
+      const want = v < 0 ? 0.1 : 1;
+      h.k += (want - h.k) * Math.min(1, dt * 6);
+      h.group.scale.y = h.k;
+      h.group.position.x = v > 0 ? Math.sin(time * 40) * 0.03 * v : 0;
+    });
+    mz.stones.forEach((s, i) => (s.material.opacity = 0.5 + 0.25 * Math.sin(time * 2 + i)));
+    const seen = new Set<number>();
+    if (fistModel)
+      for (const f of st.snap.fists ?? []) {
+        seen.add(f.id);
+        let r = mz.fists.get(f.id);
+        if (!r) {
+          const body = skeletonClone(fistModel.scene);
+          body.scale.setScalar(1.2);
+          const root = new THREE.Group();
+          root.add(body);
+          const light = new THREE.PointLight("#d8ff6a", 0, 7, 2);
+          light.position.set(0, 1.9, 0.6);
+          root.add(light);
+          this.scene.add(root);
+          const mixer = new THREE.AnimationMixer(body);
+          const actions: Record<string, THREE.AnimationAction> = {};
+          for (const c of fistModel.clips) actions[c.name] = mixer.clipAction(c);
+          for (const n of ["open", "fire", "sleep", "wake", "countdown", "reach", "blink"]) if (actions[n]) (actions[n]!.setLoop(THREE.LoopOnce, 1), (actions[n]!.clampWhenFinished = true));
+          r = { root, mixer, actions, clip: "", light, face: Math.atan2(Math.cos(f.face), Math.sin(f.face)), until: 0, state: f.state, then: "", reachAt: 0, stillUntil: 0 };
+          mz.fists.set(f.id, r);
+        }
+        const rig = r;
+        rig.root.position.set(this.worldX(b, f.x), this.groundY(b, f.x, f.y), this.worldZ(b, f.y));
+        // Awake and idle it turns after whoever is nearest, hedge or no hedge, about a quarter turn a second.
+        // Counting down it faces the way the engine has aimed its blast.
+        const near = st.snap.players.map((p) => ({ p, d: Math.hypot(p.x - f.x, p.y - f.y), v: Math.hypot(p.x - p.px, p.y - p.py) / (TICK_MS / 1000) })).sort((a, c) => a.d - c.d)[0];
+        const awake = f.state !== "asleep";
+        const want = f.state === "charge" || !near ? Math.atan2(Math.cos(f.face), Math.sin(f.face)) : Math.atan2(near.p.x - f.x, near.p.y - f.y);
+        if (awake) {
+          const turn = Math.atan2(Math.sin(want - rig.face), Math.cos(want - rig.face));
+          const most = (f.state === "charge" ? 8 : Math.PI / 2) * dt;
+          rig.face += Math.max(-most, Math.min(most, turn));
+        }
+        rig.root.rotation.y = rig.face;
+        // One-shot clips play through before whatever follows them: wake then blink then idle, fire then idle.
+        const has = (n: string) => !!rig.actions[n];
+        const once = (name: string, then = "") => ((rig.until = time + (rig.actions[name]?.getClip().duration ?? 0)), (rig.then = then), name);
+        let clip = rig.clip;
+        if (f.fired) clip = once("fire");
+        else if (f.state !== rig.state && f.state === "charge") {
+          // The count: its fingers fold one by one over the whole charge.
+          clip = has("countdown") ? "countdown" : once("open");
+          rig.until = has("countdown") ? Infinity : rig.until;
+          if (rig.actions.countdown) rig.actions.countdown.timeScale = rig.actions.countdown.getClip().duration / ((MAZE.fistCharge * TICK_MS) / 1000);
+        } else if (f.state !== rig.state && f.state === "asleep") clip = once("sleep");
+        else if (f.state !== rig.state && rig.state === "asleep") clip = once("wake", has("blink") ? "blink" : "");
+        else if (rig.until !== Infinity && time >= rig.until) {
+          if (rig.then) clip = once(rig.then);
+          else clip = f.state === "charge" ? "charge" : f.state === "asleep" ? "asleep" : has("idle") ? "idle" : "float";
+        }
+        if (f.state !== "charge" && rig.until === Infinity) rig.until = 0;
+        rig.state = f.state;
+        // A runner passing close makes it lunge, at most once every 4 seconds.
+        if (clip === "idle" && near && near.d <= 2.5 && near.v > 3 && time >= rig.reachAt && has("reach")) {
+          clip = once("reach");
+          rig.reachAt = time + 4;
+        }
+        if (clip !== rig.clip && rig.actions[clip]) {
+          const next = rig.actions[clip]!;
+          next.reset().play();
+          const prev = rig.actions[rig.clip];
+          if (prev) next.crossFadeFrom(prev, 0.12, false);
+          rig.clip = clip;
+        }
+        // Watched from close by someone standing still, it stops moving its fingers. It starts again a moment after they move.
+        if (rig.actions.idle) {
+          const watched = !!near && near.d <= 3 && near.v < 0.3;
+          if (watched) rig.stillUntil = time + 0.4;
+          rig.actions.idle.timeScale = time < rig.stillUntil ? 0 : 1;
+        }
+        rig.mixer.update(dt);
+        // Its eye is painted on, so the charge is a light that builds in front of the palm.
+        const k = f.state === "charge" ? 1 - f.left / MAZE.fistCharge : 0;
+        rig.light.intensity += ((f.fired ? 9 : k * 5) - rig.light.intensity) * Math.min(1, dt * 10);
+      }
+    for (const [id, r] of mz.fists) if (!seen.has(id)) (this.scene.remove(r.root), mz.fists.delete(id));
+  }
+
   private addVillage(b: Board, shrine: Shrine, g: THREE.Group, fields: Set<number>, th: Theme) {
     const W = b.width, H = b.height, K = 8;
     const cv = document.createElement("canvas");
@@ -1786,6 +2055,9 @@ export class World {
     this.lampLay = [];
     if (this.village) for (const s of this.village.standers.values()) this.scene.remove(s);
     this.village = null;
+    if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
+    this.maze = null;
+    this.slideY.clear();
     this.nightK = 0;
     this.glowSpans = [];
     this.poolMats.clear();
@@ -2078,7 +2350,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge);
+    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     // In a town, each block of wall is one building under one roof, not a house a tile.
     const built = new Set<number>();
@@ -2191,6 +2463,8 @@ export class World {
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
         if (t === Tile.Wall && fieldSet.size) continue;
+        // A hedge maze's walls are one clipped hedge (addMaze).
+        if (t === Tile.Wall && shrine.gimmicks.maze) continue;
         if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x) || fieldSet.has(y * W + x))) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
@@ -2273,6 +2547,7 @@ export class World {
       }
     this.boardSize.set(W, H);
     if (fieldSet.size) this.addVillage(b, shrine, g, fieldSet, th);
+    if (shrine.gimmicks.maze) this.addMaze(b, shrine, g);
     if (this.bridges.length) this.bridgeLay = bridgeLayout(b);
     if (this.lamps.length) this.lampLay = lanternLayout(b);
     if (town) {
@@ -2590,7 +2865,7 @@ export class World {
   private groundY(b: Board, x: number, y: number) {
     const h = (tx: number, ty: number) => {
       const t = b.tiles[ty * b.width + tx];
-      return t === Tile.High ? HIGH_Y : t === Tile.Stair ? HIGH_Y / 2 : 0;
+      return t === Tile.High ? HIGH_Y : t === Tile.Stair ? HIGH_Y / 2 : (this.slideY.get(ty * b.width + tx) ?? 0);
     };
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
     return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy;
@@ -2601,7 +2876,7 @@ export class World {
    * retaining wall down to the floor, and a band of paler capstones round the lip, so it reads as
    * built up from the ground and not as stacked blocks.
    */
-  private addTerraces(b: Board, g: THREE.Group, forge: boolean) {
+  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false) {
     const W = b.width, H = b.height, R = 2;
     const isHigh = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.High ? 1 : 0);
     // Stairs count as high where they touch it, so the slab runs up to the top tread without a gap.
@@ -2715,7 +2990,7 @@ export class World {
       g.add(m);
     };
     const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : null;
-    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffffff" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffffff" : grassy ? "#93a866" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
     mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide }), undefined, wallCol);
     if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
     if (seam.length) {
@@ -3426,6 +3701,7 @@ export class World {
     }
     for (const f of this.floaters) f.obj.position.y = f.y + Math.sin(time * 0.25 * f.drift + f.phase) * 0.8;
     if (this.village) this.drawVillage(st, time);
+    if (this.maze) this.drawMaze(st, time);
     const cold = !!st.snap.bonfire;
     for (const f of this.brazierFlames) f.visible = !cold;
     this.brazierLight.intensity = cold ? 4 : 18 + Math.sin(time * 9) * 3 + Math.sin(time * 23) * 2;
