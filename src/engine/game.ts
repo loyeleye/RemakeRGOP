@@ -108,7 +108,7 @@ export const LANTERN_BURN = 20;
  * blast and rests `fistRest` after any other; roamers charge `roamCharge` ticks (4 s) and give up on
  * anyone more than `leash` tiles from where they were roaming.
  */
-export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8, speedEvery: 33, speedLife: 100, speedSets: 2, speedClear: 7 } as const;
+export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8, speedEvery: 33, speedLife: 67, speedSets: 2, speedClear: 7 } as const;
 
 /** Thornwood's blocked sight: how far you see on the ground and from high ground. */
 export const SIGHT = { low: 9, high: 16 } as const;
