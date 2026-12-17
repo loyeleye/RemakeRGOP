@@ -564,46 +564,21 @@ export class TokenFx {
           if (beat.hit(t)) for (let i = 0; i < 10; i++) puff.emit(V(0, 0, 0), V(rnd(-1, 1), rnd(0.2, 1.2), rnd(-1, 1)).normalize().multiplyScalar(S * 1.2), { life: rnd(0.7, 1.1), size0: S * 0.14, size1: 0, drag: 1.5, twinkle: 16 });
         };
       }
-      // Moonbeam (reach): a moon glows in the crystal and silver motes drift up; every 4 s a
-      // beam of moonlight shoots out sideways, twice as far as you'd expect, and two rings
-      // spread on the ground, the second at double the first's reach.
+      // Moonbeam (reach): a moon glows in the crystal and silver motes drift up; every 4 s the
+      // moon brightens and two rings spread on the ground, the second to twice the first's reach.
       case "reach": {
         const beat = new Beat(4, off);
         const moon = overModel(sprite("dot", "#e8f0ff", 2.2));
-        const tip = sprite("star", "#f2f6ff", 2.6);
-        this.float.add(moon, tip);
-        const N = 36;
-        const beads = Array.from({ length: N }, () => {
-          const b = sprite("dot", col, 2);
-          this.float.add(b);
-          return b;
-        });
+        this.float.add(moon);
         const rings = [0, 1].map(() => {
           const r = groundDecal("ring", col, 1.7);
           this.root.add(r);
           return r;
         });
         const motes = this.pool("star", "#eef3ff", 2.2);
-        let dir = rnd(0, Math.PI * 2);
         return (t, dt) => {
-          if (beat.hit(t)) dir = rnd(0, Math.PI * 2);
-          const b = beat.at(t);
-          const grow = Math.min(1, b / 0.45), fade = b < 1 ? 1 : Math.max(0, 1 - (b - 1) / 0.4);
-          const on = fade > 0;
-          const L = S * 3.6 * (1 - Math.pow(1 - grow, 3));
-          const d = V(Math.cos(dir), 0.08, Math.sin(dir));
-          beads.forEach((s, i) => {
-            const u = i / (N - 1);
-            s.visible = on;
-            s.position.copy(d).multiplyScalar(S * 0.25 + L * u);
-            s.scale.setScalar(S * (0.26 - 0.16 * u) * fade * (0.85 + 0.15 * Math.sin(t * 20 + i)));
-            s.material.opacity = 0.75 * (1 - 0.5 * u);
-          });
-          tip.visible = on;
-          tip.position.copy(d).multiplyScalar(S * 0.25 + L);
-          tip.scale.setScalar(S * 0.4 * fade);
-          tip.material.rotation = t * 2;
-          moon.scale.setScalar(S * (0.45 + 0.25 * (on ? fade * (1 - grow * 0.5) : 0) + 0.05 * Math.sin(t * 3)));
+          const b = beat.at(t), g = b < 0.9 ? Math.sin((b / 0.9) * Math.PI) : 0;
+          moon.scale.setScalar(S * (0.45 + 0.3 * g + 0.05 * Math.sin(t * 3)));
           rings.forEach((r, i) => {
             const u = (b - 0.2 - i * 0.3) / 1.1;
             r.visible = u > 0 && u < 1;
