@@ -1266,6 +1266,8 @@ export class World {
   private boardSize = new THREE.Vector2(1, 1);
   private lamps: { glass: THREE.MeshStandardMaterial; halo: THREE.Sprite }[] = [];
   private lampLay: { lamp: number; tiles: number[] }[] = [];
+  /** A town's modelled lantern bridges: each stands over its tiles while its lantern burns, and sinks away when it goes out. */
+  private glowSpans: { obj: THREE.Object3D; tiles: number[]; lift: number }[] = [];
   private poolMats = new Map<Tile, THREE.ShaderMaterial>();
   private cracks = new Map<number, THREE.LineSegments>();
   private iceKey = "";
@@ -1518,6 +1520,7 @@ export class World {
     this.bridgeLay = null;
     this.lamps = [];
     this.lampLay = [];
+    this.glowSpans = [];
     this.poolMats.clear();
     this.cracks.clear();
     this.iceKey = "";
@@ -2001,6 +2004,37 @@ export class World {
     this.boardSize.set(W, H);
     if (this.bridges.length) this.bridgeLay = bridgeLayout(b);
     if (this.lamps.length) this.lampLay = lanternLayout(b);
+    if (town) {
+      // Each patch of lantern-bridge tiles is one modelled bridge, in place of its slabs once it has loaded.
+      const seen = new Set<number>();
+      for (let i = 0; i < b.tiles.length; i++) {
+        if (b.tiles[i] !== Tile.Glow || seen.has(i)) continue;
+        const tiles: number[] = [], stack = [i];
+        seen.add(i);
+        while (stack.length) {
+          const k = stack.pop()!;
+          tiles.push(k);
+          for (const n of [k + 1, k - 1, k + W, k - W]) if (b.tiles[n] === Tile.Glow && !seen.has(n)) { seen.add(n); stack.push(n); }
+        }
+        const xs = tiles.map((k) => k % W), ys = tiles.map((k) => Math.floor(k / W));
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        // It runs the way you walk it: toward the ground at its ends, not the water at its sides.
+        const ground = (x: number, y: number) => { const t = b.tiles[y * W + x]; return t === Tile.Floor || t === Tile.High || t === Tile.Lamp; };
+        const my = (y0 + y1) >> 1, mx = (x0 + x1) >> 1;
+        const alongX = ground(x0 - 1, my) || ground(x1 + 1, my) ? true : ground(mx, y0 - 1) || ground(mx, y1 + 1) ? false : x1 - x0 >= y1 - y0, long = (alongX ? x1 - x0 : y1 - y0) + 1.6, wide = (alongX ? y1 - y0 : x1 - x0) + 1;
+        const slabs = this.bridges.filter((br) => tiles.includes(br.i));
+        const spans = this.glowSpans, into = this.shrineGroup;
+        withModel(`${town}/lantern-bridge`, (o) => {
+          const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+          o.position.set((this.worldX(b, x0) + this.worldX(b, x1)) / 2, 0, (this.worldZ(b, y0) + this.worldZ(b, y1)) / 2);
+          o.rotation.y = alongX ? Math.PI / 2 : 0;
+          o.scale.set(wide / (size.x || 3), Math.min(1.2, wide / (size.x || 3)), long / (size.z || 5));
+          into.add(o);
+          for (const br of slabs) if (br.slab.parent) br.slab.parent.visible = false;
+          spans.push({ obj: o, tiles, lift: NaN });
+        });
+      }
+    }
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
       if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
@@ -3109,6 +3143,12 @@ export class World {
         lamp.glass.emissiveIntensity += (glow * 2.4 - lamp.glass.emissiveIntensity) * 0.25;
         lamp.halo.material.opacity = 0.8 * glow;
       });
+      for (const sp of this.glowSpans) {
+        const goal = sp.tiles.some((i) => down.has(i)) ? 0 : 1;
+        sp.lift = Number.isNaN(sp.lift) ? goal : sp.lift + (goal - sp.lift) * 0.12;
+        sp.obj.position.y = -2.2 * sp.lift;
+        sp.obj.visible = sp.lift < 0.97;
+      }
       // In the last few ticks before the turntable turns, the pair that's about to drop leans halfway down as a warning.
       const period = this.gimmicks.turntable;
       const soon = period && period - (st.snap.tick % period) <= 4 ? bridgesDown(this.bridgeLay, b.width, st.snap.tick + 4, period, players) : null;
