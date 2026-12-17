@@ -193,6 +193,17 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
  * go and drag the nearest one closer. When the ring is about to move (or gliding), head for where
  * it's going instead. Golden wisps count 3, so they come first.
  */
+/** Can a wisp at `from` come straight to `to`? A pulled wisp heads straight for you and stops against a house, a wall or open sky. */
+function clearPull(game: Game, from: Pt, to: Pt): boolean {
+  const b = game.board;
+  const n = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y));
+  for (let k = 1; k < n; k++) {
+    const q = pt(Math.round(from.x + ((to.x - from.x) * k) / n), Math.round(from.y + ((to.y - from.y) * k) / n));
+    if (!b.passable(q, Mover.Wisp)) return false;
+  }
+  return true;
+}
+
 function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle, rand: () => number): Command | null {
   const soon = !game.bonfireMoving() && game.bonfireNext !== null && game.bonfireMoveIn() <= BONFIRE.warn;
   const ring = soon ? game.bonfireNext! : game.bonfireAt;
@@ -202,7 +213,7 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
   // Keep hold of a wisp already on its way.
   if (me.action.kind === "staff") {
     const w = game.wisps[me.action.wisp];
-    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) : inRing(w.pos))) return null;
+    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && clearPull(game, w.pos, me.pos) : inRing(w.pos))) return null;
   }
   if (style.pushy > 0 && !soon && !game.bonfireMoving() && me.energy >= FOE_ENERGY.cost) {
     const rival = game.wisps.filter((w) => w.guild !== me.guild && inRing(w.pos) && game.inReach({ ...me, mode: "push" }, w)).sort(near)[0];
@@ -218,7 +229,19 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     return { action: { kind: "walk", to }, toggleMode: fixMode };
   };
   const mine = game.wisps.filter((w) => (w.guild === me.guild || (w.golden && me.energy >= FOE_ENERGY.claim)) && !inRing(w.pos) && !game.board.inBankZone(w.pos)).sort(near);
-  const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+  const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos)) : undefined;
+  if (pull && cheb(pull.pos, me.pos) <= 1) {
+    // It has come right up to me and is still outside: I'm on the ring's near edge. Step across the
+    // ring, away from it, so the next pull brings it in.
+    let far: Pt | null = null;
+    for (let dy = -3; dy <= 3; dy++)
+      for (let dx = -3; dx <= 3; dx++) {
+        const q = pt(ring.x + dx, ring.y + dy);
+        if (!game.board.inside(q) || !inRing(q) || !game.board.passable(q, Mover.Walker)) continue;
+        if (!far || Math.hypot(q.x - pull.pos.x, q.y - pull.pos.y) > Math.hypot(far.x - pull.pos.x, far.y - pull.pos.y)) far = q;
+      }
+    if (far && !samePt(far, me.pos)) return walk(far, `bonfire: step across the ring so wisp ${pull.id} follows me in`);
+  }
   if (pull) {
     note(game, me.id, { intent: `bonfire: pull wisp ${pull.id} into the ring` });
     return { action: { kind: "staff", wisp: pull.id }, toggleMode: fixMode };
@@ -282,7 +305,7 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
   const trip = trips[0];
   if (!trip) return walk(mine[0]!.pos, `bonfire: go to wisp ${mine[0]!.id}`);
   const w = trip.w;
-  const reach = game.inReach({ ...me, mode: "pull" }, w);
+  const reach = game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos);
   if (reach && myWay >= 0 && myWay < at(trip.g)) {
     // It has come all the way to me: walk on a few steps, then pull again.
     if (cheb(me.pos, w.pos) <= 1) return walk(downhill(me.pos, PULL_REACH - 2), `bonfire: lead wisp ${w.id} on toward the ring`);
@@ -291,7 +314,7 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
   }
   for (let k = PULL_REACH - 1; k >= 1; k--) {
     const q = downhill(trip.g, k);
-    if (!samePt(q, w.pos) && game.inReach({ ...me, pos: q, mode: "pull" }, w)) return walk(q, `bonfire: fetch wisp ${w.id} from ${off(game, q)}`);
+    if (!samePt(q, w.pos) && game.inReach({ ...me, pos: q, mode: "pull" }, w) && clearPull(game, w.pos, q)) return walk(q, `bonfire: fetch wisp ${w.id} from ${off(game, q)}`);
   }
   return walk(trip.g, `bonfire: go to wisp ${w.id}`);
 }
