@@ -293,7 +293,7 @@ function renderLobby() {
   if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? 0);
   showRate();
   // Match: how it's won, and the one slider that goes with it.
-  const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: false };
+  const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: true };
   const mode = $<HTMLSelectElement>("match-mode");
   mode.disabled = !host;
   mode.value = m.mode;

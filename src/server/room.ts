@@ -45,11 +45,11 @@ export class Room {
   private game: Game | null = null;
   private stop: (() => void) | null = null;
   private teams = 2;
-  /** Power-ups on the field (the multiplayer demo), off by default. */
+  /** Power-ups on the field: on by default, a token every 20 s, and golden wisps with them. */
   /** How often power-up tokens appear (index into TOKEN_RATES); 0, Never, means power-ups are off. */
-  private tokenRate = 0;
+  private tokenRate = TOKEN_RATES.findIndex((r) => r.seconds === 20);
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
-  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: false };
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true };
   /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
   private lengthSet = false;
 

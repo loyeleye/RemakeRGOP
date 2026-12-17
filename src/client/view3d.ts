@@ -3001,7 +3001,7 @@ export class World {
    */
   private pose(
     rig: PlayerRig,
-    p: { id: number; run: boolean; beam: number | null; mode: "pull" | "push"; hurt?: { by: "eye" | "shade"; at: number } } & WornState,
+    p: { id: number; run: boolean; beam: number | null; mode: "pull" | "push"; hurt?: { by: "eye" | "shade" | "gust"; at: number } } & WornState,
     moving: boolean,
     time: number,
     tick: number,

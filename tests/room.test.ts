@@ -1,3 +1,4 @@
+import { TOKEN_RATES } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
@@ -78,10 +79,14 @@ describe("room", () => {
     const b = client(room);
     a.send({ t: "hello", name: "Ada" });
     b.send({ t: "hello", name: "Bo" });
-    expect(a.last("room")!.room).toMatchObject({ tokenRate: 0, powerups: false });
+    // A new room has power-ups on, a token every 20 s.
+    const every20 = TOKEN_RATES.findIndex((r) => r.seconds === 20);
+    expect(a.last("room")!.room).toMatchObject({ tokenRate: every20, powerups: true });
     b.send({ t: "tokenRate", rate: 4 }); // not host: ignored
     a.send({ t: "tokenRate", rate: 99 }); // out of range: ignored
-    expect(a.last("room")!.room.tokenRate).toBe(0);
+    expect(a.last("room")!.room.tokenRate).toBe(every20);
+    a.send({ t: "tokenRate", rate: 0 });
+    expect(b.last("room")!.room).toMatchObject({ tokenRate: 0, powerups: false });
     a.send({ t: "tokenRate", rate: 1 });
     expect(b.last("room")!.room).toMatchObject({ tokenRate: 1, powerups: true });
     a.send({ t: "start" });
@@ -95,8 +100,10 @@ describe("room", () => {
     a.send({ t: "hello", name: "Ada" });
     a.send({ t: "match", mode: "bonfire" });
     // The timed default of 2:00 is under Bonfire's range, so a shrine with no length of its own plays at 3:00.
-    a.send({ t: "shrine", shrine: "six-hearths" });
+    a.send({ t: "shrine", shrine: "moss-hollow" });
     expect(a.last("room")!.room.match.seconds).toBe(180);
+    a.send({ t: "shrine", shrine: "six-hearths" });
+    expect(a.last("room")!.room.match.seconds).toBe(240);
     a.send({ t: "shrine", shrine: "ember-road" });
     expect(a.last("room")!.room.match.seconds).toBe(240);
     a.send({ t: "match", seconds: 60 }); // under Bonfire's three minutes: ignored
@@ -113,7 +120,7 @@ describe("room", () => {
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
-    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: false });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true });
     a.send({ t: "match", seconds: 301 }); // off the steps: ignored
     a.send({ t: "match", seconds: 60 });
     expect(a.last("room")!.room.match.seconds).toBe(60);

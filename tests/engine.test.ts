@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Board, DIRS, Mover, Tile, pt } from "../src/engine/board.js";
-import { BONFIRE, Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { Board, DIRS, Mover, Tile, cheb, pt, type Pt } from "../src/engine/board.js";
+import { BONFIRE, Game, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
@@ -1060,5 +1060,169 @@ describe("high ground", () => {
     }
     // 1 (flat), 1 (the climb's first tick), 2 (up), 3, 4, then 6 (down and a tile on), 7.
     expect(xs).toEqual([1, 1, 2, 3, 4, 6, 7]);
+  });
+});
+
+describe("Six Hearths nightfall", () => {
+  const shrine = () => shrineFor("six-hearths", 2);
+  const village = (opts = {}) => new Game(shrine(), duo, 3, 4, opts);
+  const nf = shrine().gimmicks.nightfall!;
+  /** Run to the given tick with everyone and every wisp pinned where they are. */
+  const runTo = (g: Game, tick: number) => {
+    const where = g.players.map((p) => pt(p.pos.x, p.pos.y));
+    const wisps = g.wisps.map((w) => pt(w.pos.x, w.pos.y));
+    while (g.tick < tick) {
+      g.step();
+      g.players.forEach((p, i) => p.heldUntil <= g.tick && (p.pos = where[i]!));
+      g.wisps.forEach((w, i) => w.holder === null && !w.golden && (w.pos = wisps[i]!));
+    }
+  };
+
+  it("opens in daylight and turns to night and back on the clock", () => {
+    expect(nightAt(1, nf)).toEqual({ night: false, left: nf.day });
+    expect(nightAt(nf.day, nf)).toEqual({ night: false, left: 1 });
+    expect(nightAt(nf.day + 1, nf)).toEqual({ night: true, left: nf.night });
+    expect(nightAt(nf.day + nf.night + 1, nf).night).toBe(false);
+  });
+
+  it("is the same for both guilds: hearths, lamp posts, standers and gates turn half round onto each other", () => {
+    const g = village();
+    const c = g.board.center;
+    const turned = (ps: Pt[]) => ps.map((p) => `${2 * c.x - p.x},${2 * c.y - p.y}`).sort();
+    const flat = (ps: Pt[]) => ps.map((p) => `${p.x},${p.y}`).sort();
+    expect(flat(shrine().hearths)).toEqual(turned(shrine().hearths));
+    expect(g.posts.length).toBe(8);
+    expect(flat(g.posts.map((l) => l.pos))).toEqual(turned(g.posts.map((l) => l.pos)));
+    expect(g.standers.length).toBe(NIGHT.standers);
+    expect(flat(g.standers.map((s) => s.home))).toEqual(turned(g.standers.map((s) => s.home)));
+    expect(flat(shrine().starts[0]!)).toEqual(turned(shrine().starts[1]!));
+  });
+
+  it("gives a lamp post to a guild that stands alone beside it by day, and to nobody at night", () => {
+    const g = village();
+    const hold = shrine().gimmicks.lampPosts!.hold;
+    // A post no ember gust reaches, so nobody is blown off it mid-count.
+    const lanes = gustLanes(shrine().board, shrine().hearths, shrine().gimmicks.gusts!);
+    const post = g.posts.find((l) => lanes.every((ln) => [...ln.at.keys()].every((i) => cheb(pt(i % g.board.width, Math.floor(i / g.board.width)), l.pos) > 1)))!;
+    const first = g.posts.indexOf(post);
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    a.pos = pt(post.pos.x, post.pos.y);
+    runTo(g, hold - 1);
+    expect(post.owner).toBe(-1);
+    runTo(g, hold);
+    expect(post.owner).toBe(0);
+    expect(g.snapshot().posts![first]![0]).toBe(0);
+    // Both guilds there: nobody gains on it. The rival alone takes it back.
+    b.pos = pt(post.pos.x, post.pos.y);
+    runTo(g, g.tick + hold + 2);
+    expect(post.owner).toBe(0);
+    a.pos = pt(shrine().starts[0]![0]!.x, shrine().starts[0]![0]!.y);
+    runTo(g, g.tick + hold);
+    expect(post.owner).toBe(1);
+    // At night a post can't be taken.
+    b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    runTo(g, nf.day + 1);
+    a.pos = pt(post.pos.x, post.pos.y);
+    for (const w of g.wisps) w.pos = pt(post.pos.x, post.pos.y);
+    runTo(g, nf.day + hold + 3);
+    expect(g.isNight()).toBe(true);
+    expect(post.owner).toBe(1);
+  });
+
+  it("lights a lamp post's ground at night for the guild that holds it and not for the other", () => {
+    const g = village();
+    const post = g.posts.find((l) => shrine().hearths.every((h) => Math.hypot(h.x - l.pos.x, h.y - l.pos.y) > NIGHT.hearth + 2))!;
+    for (const w of g.wisps) w.pos = pt(shrine().starts[0]![0]!.x, shrine().starts[0]![0]!.y);
+    post.owner = 0;
+    expect(g.nightLit(post.pos, 0)).toBe(true);
+    expect(g.nightLit(post.pos, 1)).toBe(false);
+    // A hearth is lit for everyone.
+    expect(g.nightLit(shrine().hearths[0]!, 1)).toBe(true);
+  });
+
+  it("sends a stander after someone in the dark: it takes hold, costs a point, and is spent", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    const st = g.standers[0]!;
+    const path = g.board.walkPath(st.home, shrine().starts[0]![0]!, true);
+    // Everyone's wisps far away at Dusk's gate, Dusk's lamplighter with them (lit by the wisps), Dawn's out on the lane.
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = path[7]!;
+    g.scores[0] = 3;
+    runTo(g, nf.day);
+    expect(g.snapshot().standers).toEqual([]);
+    runTo(g, nf.day + 1);
+    expect(g.snapshot().standers!.length).toBe(NIGHT.standers);
+    expect(g.nightLit(a.pos, 0)).toBe(false);
+    runTo(g, nf.day + 12);
+    expect(g.scores[0]).toBe(2);
+    expect(st.out).toBe(true);
+    expect(a.hurtBy).toBe("shade");
+    // Held: a walk order does nothing until it lets go.
+    const stuck = pt(a.pos.x, a.pos.y);
+    expect(a.heldUntil).toBeGreaterThan(nf.day);
+    // By day they are gone.
+    runTo(g, nf.day + nf.night + 1);
+    expect(g.snapshot().standers).toEqual([]);
+    expect(stuck).toEqual(path[7]);
+  });
+
+  it("stops a stander at the edge of a light, and a wisp on a staff snuffs it", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    const st = g.standers[0]!;
+    const path = g.board.walkPath(st.home, shrine().starts[0]![0]!, true);
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = path[8]!;
+    // A wisp resting beside Dawn's lamplighter: a small circle the stander won't enter.
+    const w = g.wisps.find((x) => x.guild === 0)!;
+    w.pos = pt(a.pos.x, a.pos.y);
+    g.scores[0] = 3;
+    runTo(g, nf.day + 14);
+    expect(g.scores[0]).toBe(3);
+    expect(st.out).toBe(false);
+    // The same wisp on a staff, brought against it, snuffs it.
+    w.pos = pt(st.pos.x, st.pos.y);
+    w.holder = a.id;
+    g.step();
+    expect(st.out).toBe(true);
+  });
+
+  it("blows each hearth's lane in turn on the beat, knocking whoever stands in it down the lane", () => {
+    const g = village();
+    const gu = shrine().gimmicks.gusts!;
+    const lanes = gustLanes(shrine().board, shrine().hearths, gu);
+    expect(lanes.every((l) => l.spine.length === gu.len)).toBe(true);
+    expect(gustAt(gu.every, gu.every, 6)).toEqual({ i: 1, in: 0 });
+    expect(gustAt(gu.every + 1, gu.every, 6)).toEqual({ i: 2, in: gu.every - 1 });
+    const a = g.players[0]!;
+    const lane = lanes[1]!;
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = lane.spine[2]!;
+    runTo(g, gu.every - 1);
+    expect(g.snapshot().gust).toMatchObject({ i: 1, in: 1, fired: -1 });
+    g.step();
+    expect(a.pos).toEqual(lane.spine[2 + NIGHT.knock]);
+    expect(g.snapshot().gust!.fired).toBe(1);
+    expect(a.hurtBy).toBe("gust");
+    // Off the lane, nothing happens.
+    a.pos = pt(shrine().starts[0]![0]!.x, shrine().starts[0]![0]!.y);
+    runTo(g, gu.every * 7);
+    expect(a.pos).toEqual(shrine().starts[0]![0]);
+  });
+
+  it("puts a golden wisp by the well at nightfall when golden wisps are on, and none when they are off", () => {
+    const on = village({ golden: true, roundTicks: 1000 });
+    for (const w of on.wisps) w.golden = false;
+    while (on.tick < nf.day) { on.step(); for (const w of on.wisps) w.golden = false; }
+    on.step();
+    const gold = on.wisps.filter((w) => w.golden);
+    expect(gold.length).toBe(1);
+    expect(cheb(gold[0]!.pos, on.board.center)).toBeLessThanOrEqual(3);
+    const off = village({ roundTicks: 1000 });
+    while (off.tick <= nf.day) off.step();
+    expect(off.wisps.some((w) => w.golden)).toBe(false);
   });
 });

@@ -92,6 +92,50 @@ export const THIN_ICE = { steps: 3, refreeze: 20 };
 /** Lanterns: how long one burns after a wisp passes beside it. */
 export const LANTERN_BURN = 20;
 
+/**
+ * Nightfall (Six Hearths). At night a hearth lights `hearth` tiles round it for everyone and a wisp
+ * `wisp` tiles; a guild's own lamp posts light their own radius. Standers stand in the dark: `standers`
+ * of them, which see an unlit lamplighter within `sight` tiles and step `stride` tiles toward them every
+ * `beat` ticks. One that reaches someone takes hold for `grip` ticks and costs their guild a point.
+ * `dusk`: the last ticks of daylight, when the warning shows.
+ */
+export const NIGHT = { hearth: 6, wisp: 2.5, standers: 6, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3 } as const;
+
+/** Is it night on this tick, and how many ticks until that changes? The round opens in daylight. */
+export function nightAt(tick: number, nf: { day: number; night: number }): { night: boolean; left: number } {
+  const span = nf.day + nf.night;
+  const t = (((tick - 1) % span) + span) % span;
+  return t >= nf.day ? { night: true, left: span - t } : { night: false, left: nf.day - t };
+}
+
+/**
+ * Ember gusts: each hearth's lane, as the way a walker takes from it to the middle, from `from` steps
+ * out for `len` steps, with the open ground beside each step. `spine` is the middle of the lane in
+ * order; `at` maps every lane tile to its step along the spine.
+ */
+export function gustLanes(board: Board, hearths: Pt[], g: { from: number; len: number }): { spine: Pt[]; at: Map<number, number> }[] {
+  const W = board.width;
+  return hearths.map((h) => {
+    const path = board.walkPath(h, board.center, true);
+    const spine = path.slice(g.from, g.from + g.len);
+    const at = new Map<number, number>();
+    spine.forEach((p, k) => at.set(p.y * W + p.x, k));
+    spine.forEach((p, k) => {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const q = pt(p.x + dx, p.y + dy), i = q.y * W + q.x;
+        if (!at.has(i) && board.tile(q) === Tile.Floor) at.set(i, k);
+      }
+    });
+    return { spine, at };
+  });
+}
+
+/** Which hearth's lane gusts next, and in how many ticks (0: on this tick). */
+export function gustAt(tick: number, every: number, hearths: number): { i: number; in: number } {
+  const left = (every - (tick % every)) % every;
+  return { i: Math.floor((tick + left) / every) % hearths, in: left };
+}
+
 /** Lantern-lit bridges: each lantern's tile and the bridge tiles it holds up. */
 export function lanternLayout(board: Board): { lamp: number; tiles: number[] }[] {
   const W = board.width;
@@ -386,11 +430,13 @@ export interface Lamplighter {
   solarLeft: number;
   /** Darkness: warmth, 0 to 100. */
   warmth: number;
+  /** Nightfall: a stander has hold of this lamplighter until this tick. */
+  heldUntil: number;
   /** Evil Eye: an offspring leaves this lamplighter alone until this tick. */
   spareUntil: number;
   /** The last tick an offspring's gaze or the nightshades hurt this lamplighter (for the flinch), and which. */
   hurtAt: number;
-  hurtBy: "eye" | "shade" | null;
+  hurtBy: "eye" | "shade" | "gust" | null;
 }
 
 /** An offspring from an Evil Eye. */
@@ -423,6 +469,14 @@ export interface GameSnapshot {
   ice?: number[];
   /** Ticks each lantern has left to burn, in lanternLayout order. */
   lamps?: number[];
+  /** Nightfall: is it night, and how many ticks until that changes. */
+  night?: { night: boolean; left: number };
+  /** Nightfall: each lamp post in lanternLayout order as [owner, guild taking it, ticks held]; -1 is nobody. */
+  posts?: [number, number, number][];
+  /** Nightfall: the standers out tonight. */
+  standers?: { id: number; x: number; y: number; px: number; py: number }[];
+  /** Ember gusts: the next lane to blow, in how many ticks, and the lane that blew on this tick (-1: none). */
+  gust?: { i: number; in: number; fired: number };
   /** One score per team in the round. */
   scores: number[];
   wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
@@ -476,7 +530,9 @@ export interface GameSnapshot {
     solarLeft?: number;
     warmth?: number;
     /** Hurt within the last few ticks: by which, and on what tick (the client flinches once per tick). */
-    hurt?: { by: "eye" | "shade"; at: number };
+    hurt?: { by: "eye" | "shade" | "gust"; at: number };
+    /** Nightfall: a stander has hold of them for this many more ticks. */
+    held?: number;
   }[];
   banks: BankEvent[];
   /** Power-ups on the field, when they're on. */
@@ -580,6 +636,13 @@ export class Game {
   private iceBroken = new Map<number, number>();
   private stoodOn = new Map<number, number>();
   private lanterns: { lamp: number; tiles: number[]; until: number }[] = [];
+  /** Nightfall: the lamp posts, who holds each (-1: nobody) and who is taking it. */
+  posts: { pos: Pt; owner: number; taking: number; held: number }[] = [];
+  /** Nightfall: the standers. `out`: snuffed or spent for this night. */
+  standers: { id: number; home: Pt; pos: Pt; prev: Pt; out: boolean }[] = [];
+  private lanes: { spine: Pt[]; at: Map<number, number> }[] = [];
+  /** The lane that gusted on this tick (for drawing), or -1. */
+  private gusted = -1;
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
@@ -633,6 +696,12 @@ export class Game {
       // Every lantern starts lit, so the first crossing is there to be seen.
       this.lanterns = lanternLayout(shrine.board).map((l) => ({ ...l, until: LANTERN_BURN }));
     }
+    if (gm.lampPosts) {
+      const W = shrine.board.width;
+      this.posts = lanternLayout(shrine.board).map((l) => ({ pos: pt(l.lamp % W, Math.floor(l.lamp / W)), owner: -1, taking: -1, held: 0 }));
+    }
+    if (gm.gusts && shrine.hearths.length) this.lanes = gustLanes(shrine.board, shrine.hearths, gm.gusts);
+    if (gm.nightfall) this.standers = this.standerHomes().map((home, id) => ({ id, home, pos: home, prev: home, out: true }));
     if (moving) {
       this.bridges = bridgeLayout(shrine.board);
       this.setBridges();
@@ -721,6 +790,7 @@ export class Game {
         solarUntil: 0,
         solarLeft: 0,
         warmth: 100,
+        heldUntil: 0,
         spareUntil: 0,
         hurtAt: -99,
         hurtBy: null,
@@ -817,6 +887,9 @@ export class Game {
       this.burnInFlares();
     }
     for (const p of this.players) this.stepPlayer(p);
+    if (g?.lampPosts) this.postTick();
+    if (g?.gusts && this.lanes.length) this.gustTick();
+    if (g?.nightfall) this.nightTick();
     if (g?.thinIce) this.iceTick();
     if (this.lanterns.length) this.lanternTick();
     for (const w of this.wisps) {
@@ -1337,6 +1410,16 @@ export class Game {
       p.moved = false;
       p.action = { kind: "idle" };
       p.beam = null;
+      return;
+    }
+    // Nightfall: a stander has hold of them. They stand where they are and the staff does nothing.
+    if (p.heldUntil > this.tick) {
+      p.prev = p.pos;
+      p.moved = false;
+      p.action = { kind: "idle" };
+      p.beam = null;
+      p.path = [];
+      p.pathGoal = null;
       return;
     }
     p.prev = p.pos;
@@ -2139,6 +2222,171 @@ export class Game {
     return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : POWER.lightOrb));
   }
 
+  // ---------------------------------------------------------------- nightfall
+
+  /** Is it night (a nightfall shrine only)? */
+  isNight() {
+    const nf = this.shrine.gimmicks.nightfall;
+    return !!nf && nightAt(this.tick, nf).night;
+  }
+
+  /** At night, is this spot lit for this guild: by a hearth, a wisp, or one of the guild's own lamp posts? */
+  nightLit(at: Pt, guild: number) {
+    if (this.shrine.hearths.some((h) => Math.hypot(at.x - h.x, at.y - h.y) <= NIGHT.hearth)) return true;
+    const r = this.shrine.gimmicks.lampPosts?.r ?? 0;
+    if (this.posts.some((l) => l.owner === guild && Math.hypot(at.x - l.pos.x, at.y - l.pos.y) <= r)) return true;
+    return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : NIGHT.wisp));
+  }
+
+  /** Where the standers stand at nightfall: out on the lanes, far from every hearth, lamp post and gate, the same for both sides. */
+  private standerHomes(): Pt[] {
+    const b = this.shrine.board, c = b.center;
+    const far = (p: Pt) =>
+      this.shrine.hearths.every((h) => Math.hypot(p.x - h.x, p.y - h.y) > NIGHT.hearth + 3) &&
+      this.shrine.starts.flat().every((s) => Math.hypot(p.x - s.x, p.y - s.y) > 12) &&
+      Math.hypot(p.x - c.x, p.y - c.y) > 6;
+    // One side's ground: left of the middle, and the middle column above it.
+    const side = this.shrine.spawnField.filter((p) => (p.x < c.x || (p.x === c.x && p.y < c.y)) && b.tile(p) === Tile.Floor && far(p));
+    const picked: Pt[] = [];
+    const each = Math.floor(NIGHT.standers / 2);
+    // Spread them: each next one is the spot farthest from those already picked (the first, the one nearest the middle).
+    while (picked.length < each && side.length) {
+      let best = side[0]!, bd = -Infinity;
+      for (const p of side) {
+        const d = picked.length ? Math.min(...picked.map((q) => Math.hypot(p.x - q.x, p.y - q.y))) : -Math.hypot(p.x - c.x, p.y - c.y);
+        if (d > bd) [bd, best] = [d, p];
+      }
+      picked.push(best);
+    }
+    return [...picked, ...picked.map((p) => pt(2 * c.x - p.x, 2 * c.y - p.y))];
+  }
+
+  /** Lamp posts: by day, a guild standing alone beside one for long enough takes it. */
+  private postTick() {
+    const hold = this.shrine.gimmicks.lampPosts!.hold;
+    const night = this.isNight();
+    for (const l of this.posts) {
+      const by = night ? [] : [...new Set(this.players.filter((p) => cheb(p.pos, l.pos) <= 1).map((p) => p.guild as number))];
+      if (by.length !== 1 || by[0] === l.owner) {
+        l.taking = -1;
+        l.held = 0;
+        continue;
+      }
+      l.held = l.taking === by[0] ? l.held + 1 : 1;
+      l.taking = by[0]!;
+      if (l.held >= hold) {
+        l.owner = l.taking;
+        l.taking = -1;
+        l.held = 0;
+      }
+    }
+  }
+
+  /** Ember gusts: on the beat, the next hearth blows down its lane, knocking lamplighters and loose wisps down it. */
+  private gustTick() {
+    const g = this.shrine.gimmicks.gusts!;
+    this.gusted = -1;
+    const next = gustAt(this.tick, g.every, this.lanes.length);
+    if (next.in !== 0) return;
+    const lane = this.lanes[next.i]!;
+    if (!lane.spine.length) return;
+    this.gusted = next.i;
+    const W = this.board.width;
+    const blown = (pos: Pt): Pt | null => {
+      const k = lane.at.get(pos.y * W + pos.x);
+      return k === undefined ? null : lane.spine[Math.min(lane.spine.length - 1, k + NIGHT.knock)]!;
+    };
+    for (const p of this.players) {
+      const to = blown(p.pos);
+      if (!to || samePt(to, p.pos)) continue;
+      p.pos = to;
+      p.path = [];
+      p.pathGoal = null;
+      p.action = { kind: "idle" };
+      p.beam = null;
+      p.hurtAt = this.tick;
+      p.hurtBy = "gust";
+    }
+    const taken = new Set(this.wisps.map((w) => key(w.pos)));
+    for (const w of this.wisps) {
+      const to = blown(w.pos);
+      if (!to || taken.has(key(to))) continue;
+      taken.add(key(to));
+      w.pos = to;
+      w.target = null;
+      this.letGo(w);
+    }
+  }
+
+  /** Night: the standers come out at dusk, step toward whoever is unlit, take hold of anyone they reach, and go at dawn. */
+  private nightTick() {
+    const nf = this.shrine.gimmicks.nightfall!;
+    const now = nightAt(this.tick, nf);
+    if (!now.night) {
+      for (const s of this.standers) s.out = true;
+      return;
+    }
+    const first = now.left === nf.night;
+    if (first) {
+      for (const s of this.standers) {
+        s.out = false;
+        s.pos = s.prev = s.home;
+      }
+      // The night prize: a golden wisp by the well in the middle, if golden wisps are on and none is about.
+      if (this.opts.golden && !this.wisps.some((w) => w.golden)) this.nightPrize();
+    }
+    for (const s of this.standers) {
+      if (s.out) continue;
+      s.prev = s.pos;
+      // A wisp on a staff that passes through it snuffs it for the night.
+      if (this.wisps.some((w) => (w.holder !== null || w.touched) && cheb(w.pos, s.pos) <= 1)) {
+        s.out = true;
+        continue;
+      }
+      const prey = this.players
+        .filter((p) => p.heldUntil <= this.tick && cheb(p.pos, s.pos) <= NIGHT.sight && !this.nightLit(p.pos, p.guild))
+        .sort((a, b) => cheb(a.pos, s.pos) - cheb(b.pos, s.pos) || a.id - b.id)[0];
+      if (!prey) continue;
+      if (this.tick % NIGHT.beat === 0) {
+        // No in-between: it is where it was, then it is two steps closer. It stops where the light for its prey begins.
+        const path = this.board.walkPath(s.pos, prey.pos, true);
+        for (let k = 0; k < NIGHT.stride && k < path.length; k++) {
+          if (this.nightLit(path[k]!, prey.guild) || cheb(s.pos, prey.pos) <= 1) break;
+          s.pos = path[k]!;
+        }
+      }
+      if (cheb(s.pos, prey.pos) <= 1) {
+        // It takes hold: they are stuck, their guild loses a point, and the stander is spent.
+        prey.heldUntil = this.tick + NIGHT.grip;
+        prey.hurtAt = this.tick;
+        prey.hurtBy = "shade";
+        this.scores[prey.guild] = Math.max(0, this.scores[prey.guild]! - 1);
+        for (const w of this.wisps) if (w.holder === prey.id) w.holder = null;
+        s.out = true;
+      }
+    }
+  }
+
+  /** The night prize: one loose wisp turns golden and appears beside the well in the middle. */
+  private nightPrize() {
+    const c = this.board.center;
+    const taken = new Set(this.wisps.map((w) => key(w.pos)));
+    const spots: Pt[] = [];
+    for (let y = c.y - 3; y <= c.y + 3; y++)
+      for (let x = c.x - 3; x <= c.x + 3; x++) {
+        const p = pt(x, y);
+        if (this.board.tile(p) === Tile.Floor && !taken.has(key(p))) spots.push(p);
+      }
+    const pool = this.wisps.filter((w) => w.holder === null && !w.touched && !(this.opts.bonfire && this.inBonfire(w.pos)) && w.frozen <= this.tick && w.lead === null);
+    if (!spots.length || !pool.length) return;
+    const w = pool[this.rng.int(pool.length)]!;
+    w.pos = w.prev = spots[this.rng.int(spots.length)]!;
+    w.target = null;
+    w.golden = true;
+    w.stirred = false;
+    w.idle = 0;
+  }
+
   /** Darkness: out of the light your warmth drains; when it's gone your guild loses a point. */
   private warmUp() {
     for (const p of this.players) {
@@ -2463,6 +2711,9 @@ export class Game {
               hurt: p.hurtBy && this.tick - p.hurtAt < 4 ? { by: p.hurtBy, at: p.hurtAt } : undefined,
             }
           : {}),
+        ...(this.shrine.gimmicks.nightfall || this.lanes.length
+          ? { hurt: p.hurtBy && this.tick - p.hurtAt < 4 ? { by: p.hurtBy, at: p.hurtAt } : undefined, held: Math.max(0, p.heldUntil - this.tick) || undefined }
+          : {}),
       })),
       banks: this.banks,
       ...(this.opts.bonfire
@@ -2488,6 +2739,10 @@ export class Game {
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
+      night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,
+      posts: this.posts.length ? this.posts.map((l) => [l.owner, l.taking, l.held] as [number, number, number]) : undefined,
+      standers: this.standers.length ? this.standers.filter((s) => !s.out).map((s) => ({ id: s.id, x: s.pos.x, y: s.pos.y, px: s.prev.x, py: s.prev.y })) : undefined,
+      gust: this.lanes.length ? { ...gustAt(this.tick, this.shrine.gimmicks.gusts!.every, this.lanes.length), fired: this.gusted } : undefined,
       power: this.opts.powerups
         ? {
             tokens: this.tokens.map((t) => ({ ...t })),
