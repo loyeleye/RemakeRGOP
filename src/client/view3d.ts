@@ -16,7 +16,7 @@ import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EM
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { Board, Tile } from "../engine/board.js";
+import { Board, Mover, Tile, pt } from "../engine/board.js";
 import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
@@ -257,6 +257,24 @@ function withKit(name: KitName, use: (o: THREE.Object3D) => void) {
   const have = kit[name];
   if (have) use(have.clone());
   else (kitWaiters[name] ??= []).push(use);
+}
+
+/** Any other shrine's modelled kit (models/<shrine>/<name>.glb), loaded the first time a piece is asked for. */
+const kitModels = new Map<string, THREE.Object3D | ((o: THREE.Object3D) => void)[]>();
+function withModel(path: string, use: (o: THREE.Object3D) => void) {
+  const have = kitModels.get(path);
+  if (have && !Array.isArray(have)) return use(have.clone());
+  if (Array.isArray(have)) return void have.push(use);
+  kitModels.set(path, [use]);
+  loadGlb(`models/${path}.glb`, (g) => {
+    g.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.castShadow = m.receiveShadow = true;
+    });
+    const waiting = kitModels.get(path) as ((o: THREE.Object3D) => void)[];
+    kitModels.set(path, g.scene);
+    waiting.forEach((f) => f(g.scene.clone()));
+  });
 }
 
 /** The run 4 offspring (rigged, clips idle, walk, crawl, feed, stagger, stunned, recoil, stunshut, leap, die), once loaded. */
@@ -1751,6 +1769,9 @@ export class World {
     const cragSet = new Set(shrine.crags);
     if (cragSet.size) this.addCrags(b, cragSet, th, g);
     const snowSet = new Set(shrine.snow);
+    const rampartSet = new Set(shrine.rampart);
+    const town = snowSet.size > 0 ? shrine.id : null;
+    if (town) this.addTown(b, shrine, g, snowSet);
     if (snowSet.size) this.addCrags(b, snowSet, th, g, true);
     if (shrine.gimmicks.gatehouses)
       for (const gh of gatehouses(b.center, shrine.gimmicks.gatehouses)) {
@@ -1797,7 +1818,7 @@ export class World {
       });
     }
     if (th.wall === "house") {
-      const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !snowSet.has(y * W + x) && !cragSet.has(y * W + x) && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
+      const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !snowSet.has(y * W + x) && !rampartSet.has(y * W + x) && !cragSet.has(y * W + x) && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
       for (let y = 1; y < H - 1; y++)
         for (let x = 1; x < W - 1; x++) {
           if (!wall(x, y)) continue;
@@ -1807,8 +1828,33 @@ export class World {
           while (d < 5 && rowFull(y + d)) d++;
           for (let yy = y; yy < y + d; yy++) for (let xx = x; xx < x + w; xx++) built.add(yy * W + xx);
           const house = makeBuilding(w, d, y * W + x);
-          house.position.set((this.worldX(b, x) + this.worldX(b, x + w - 1)) / 2, 0, (this.worldZ(b, y) + this.worldZ(b, y + d - 1)) / 2);
+          const hx = (this.worldX(b, x) + this.worldX(b, x + w - 1)) / 2, hz = (this.worldZ(b, y) + this.worldZ(b, y + d - 1)) / 2;
+          house.position.set(hx, 0, hz);
           this.shrineGroup.add(house);
+          if (town) {
+            // A modelled house, turned to face whichever side has the most street along it.
+            const walk = (xx: number, yy: number) => (b.passable(pt(xx, yy), Mover.Walker) ? 1 : 0);
+            let s = 0, n = 0, e = 0, wst = 0;
+            for (let k = 0; k < w; k++) { s += walk(x + k, y + d); n += walk(x + k, y - 1); }
+            for (let k = 0; k < d; k++) { e += walk(x + w, y + k); wst += walk(x - 1, y + k); }
+            const best = Math.max(s, n, e, wst);
+            const turn = best === s ? 0 : best === e ? 1 : best === n ? 2 : 3;
+            const seed = y * W + x, into = this.shrineGroup;
+            const name = Math.min(w, d) <= 2 ? "shop" : (["house-a", "house-b", "house-c", "house-corner"] as const)[seed % 4]!;
+            // The model's own footprint, front to back and side to side, before it is turned.
+            const mw = 3, md = name === "shop" ? 2 : 3;
+            const across = turn % 2 ? d : w, deep = turn % 2 ? w : d;
+            withModel(`${town}/${name}`, (o) => {
+              // Fit the model's real bounds (measured before it is turned) to the plot, a little inside it.
+              const size = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+              o.position.set(hx, 0, hz);
+              o.rotation.y = turn * (Math.PI / 2);
+              const sx = (across * 0.96) / (size.x || mw), sz = (deep * 0.96) / (size.z || md);
+              o.scale.set(sx, ((sx + sz) / 2) * (0.9 + ((seed * 7) % 10) * 0.025), sz);
+              into.remove(house);
+              into.add(o);
+            });
+          }
         }
     }
     for (let y = 1; y < H - 1; y++)
@@ -1819,7 +1865,7 @@ export class World {
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
-        if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x))) continue;
+        if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x))) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
@@ -2420,6 +2466,57 @@ export class World {
         vol.position.set(this.worldX(b, x), 1.5, this.worldZ(b, y));
         g.add(vol);
       }
+    }
+  }
+
+  /** A town's set pieces: its wall and turrets, the pieces the shrine lists, and trees and drifts in the yards. */
+  private addTown(b: Board, shrine: Shrine, g: THREE.Group, snow: Set<number>) {
+    const id = shrine.id, W = b.width;
+    const X = (x: number) => this.worldX(b, 0) + b.center.x + x, Z = (y: number) => this.worldZ(b, 0) + b.center.y + y;
+    for (const d of shrine.dress)
+      withModel(`${id}/${d.kit}`, (o) => {
+        o.position.set(X(d.x), 0, Z(d.y));
+        o.rotation.y = -(d.turn ?? 0) * (Math.PI / 2);
+        o.scale.setScalar(d.scale ?? 1);
+        g.add(o);
+      });
+    const wall = shrine.gimmicks.townWall;
+    if (wall) {
+      wall.forEach(([x0, y0], i) => {
+        const [x1, y1] = wall[(i + 1) % wall.length]!;
+        const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round((len - 3) / 2)), ang = Math.atan2(y1 - y0, x1 - x0);
+        withModel(`${id}/wall-turret`, (o) => {
+          o.position.set(X(x0), 0, Z(y0));
+          o.scale.setScalar(1.25);
+          g.add(o);
+        });
+        for (let k = 0; k < n; k++) {
+          const t = (1.5 + (k + 0.5) * ((len - 3) / n)) / len;
+          // The aqueduct comes in over the wall at the top point: leave its gap.
+          const px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t;
+          if (Math.abs(px) < 3 && py < -55) continue;
+          withModel(`${id}/town-wall`, (o) => {
+            o.position.set(X(px), 0, Z(py));
+            o.rotation.y = -ang;
+            o.scale.set((len - 3) / n / 2, 1, 1);
+            g.add(o);
+          });
+        }
+      });
+    }
+    // Yards: a lantern tree here and there, and drifts against the houses.
+    const hash = (k: number, s: number) => { const q = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return q - Math.floor(q); };
+    for (const k of snow) {
+      const x = k % W, y = (k - x) / W;
+      const deep = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].every(([dx, dy]) => snow.has((y + dy!) * W + x + dx!));
+      const h = hash(k, 1);
+      if (!deep || h > 0.045) continue;
+      withModel(`${id}/${h < 0.02 ? "tree-lanterns" : "snow-drift"}`, (o) => {
+        o.position.set(this.worldX(b, x), 0.1, this.worldZ(b, y));
+        o.rotation.y = hash(k, 2) * 6.28;
+        o.scale.setScalar(0.8 + hash(k, 3) * 0.3);
+        g.add(o);
+      });
     }
   }
 

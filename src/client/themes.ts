@@ -602,7 +602,7 @@ export const THEMES: Record<string, Theme> = {
   },
   "aqueduct-courts": {
     name: "Aqueduct Courts",
-    floor: "tidepool-steps",
+    floor: "aqueduct-courts",
     grass: "#e6edf8",
     soil: "#8a8794",
     rock: "#b9bdc9",
