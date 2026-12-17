@@ -1693,7 +1693,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     modes: ["bonfire"],
     bonfireSeconds: 360,
     bonfireRange: [360, 720],
-    bonfireHold: 142,
+    bonfireHold: 150,
     bonfireTravel: 8,
     wisps: 15,
     gateWisps: 2,

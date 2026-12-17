@@ -125,6 +125,26 @@ describe("room", () => {
     expect(a.last("room")!.room.match.seconds).toBe(300);
   });
 
+  it("Thornwood Maze sends each player only what they can see", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "match", mode: "bonfire" });
+    a.send({ t: "shrine", shrine: "thornwood-maze" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const sa = a.last("tick")!.snap, sb = b.last("tick")!.snap;
+    const ga = sa.players[0]!.guild, gb = sb.players[0]!.guild;
+    expect(ga).not.toBe(gb);
+    // Each sees their own guild only: the rival's gate is across the maze.
+    expect(sa.players.every((p) => p.guild === ga)).toBe(true);
+    expect(sb.players.every((p) => p.guild === gb)).toBe(true);
+    expect(sa.wisps.some((w) => w.guild === ga)).toBe(true);
+    expect(sa.wisps.length).toBeLessThan(30);
+  });
+
   it("match settings: a timed round of the chosen length, or a race to a score", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);

@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, sightOf, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1739,10 +1739,8 @@ export class World {
   }
 
   /**
-   * Blocked sight in the maze. You see what a clear line reaches within SIGHT tiles; hedges
-   * and walls stop the line. From high ground you see over the hedges and farther. Your own
-   * guild's wisps and people, and the lit fire, always show. Ground you've seen stays, dimmed.
-   * Drawn on this client only: the rules don't change.
+   * Blocked sight in the maze (the rule is `sightOf`; the server sends only what's in it).
+   * This darkens what's out of sight; ground you've seen stays, dimmed.
    */
   private drawShroud(st: DrawState) {
     const b = st.shrine.board, W = b.width, H = b.height;
@@ -1769,38 +1767,7 @@ export class World {
     const key = `${st.snap.tick}`;
     if (key !== sh.key) {
       sh.key = key;
-      const now = sh.now.fill(0);
-      const cut = new Set<number>();
-      // Cut hedges let the eye through.
-      (st.snap.hedges ?? []).forEach((hv, i) => {
-        if (hv < 0) for (const c of this.maze?.hedges[i]?.cells ?? []) cut.add(c);
-      });
-      const high = b.tiles[me.y * W + me.x] === Tile.High;
-      const R = high ? 16 : 9;
-      const solid = (x: number, y: number) => {
-        const t = b.tiles[y * W + x];
-        return t === Tile.Wall || (t === Tile.Hedge && !cut.has(y * W + x));
-      };
-      const mark = (cx: number, cy: number, r: number) => {
-        for (let y = Math.max(0, cy - r); y <= Math.min(H - 1, cy + r); y++)
-          for (let x = Math.max(0, cx - r); x <= Math.min(W - 1, cx + r); x++) now[y * W + x] = 1;
-      };
-      for (let ty = Math.max(0, me.y - R); ty <= Math.min(H - 1, me.y + R); ty++)
-        for (let tx = Math.max(0, me.x - R); tx <= Math.min(W - 1, me.x + R); tx++) {
-          const dx = tx - me.x, dy = ty - me.y;
-          if (dx * dx + dy * dy > R * R + R) continue;
-          let clear = true;
-          if (!high) {
-            const n = Math.max(Math.abs(dx), Math.abs(dy));
-            for (let k = 1; k < n && clear; k++) if (solid(Math.round(me.x + (dx * k) / n), Math.round(me.y + (dy * k) / n))) clear = false;
-          }
-          if (clear) now[ty * W + tx] = 1;
-        }
-      const mine = me.guild;
-      for (const p of st.snap.players) if (p.guild === mine) mark(p.x, p.y, 1);
-      for (const w of st.snap.wisps) if (w.guild === mine) mark(w.x, w.y, 1);
-      const fire = st.snap.bonfire;
-      if (fire) mark(Math.round(fire.x), Math.round(fire.y), Math.ceil(fire.r) + 1);
+      const now = (sh.now = sightOf(b, st.snap, (this.maze?.hedges ?? []).map((h) => h.cells), st.me) ?? sh.now);
       const data = sh.tex.image.data as Uint8Array;
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {

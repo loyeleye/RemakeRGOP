@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, Game, MAZE, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, Game, MAZE, SIGHT, mazeSight, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
@@ -1436,5 +1436,35 @@ describe("Thornwood Maze", () => {
     }
     expect(ticks).toBeGreaterThanOrEqual(MAZE.roamCharge);
     expect(ticks).toBeLessThan(40);
+  });
+
+  it("each player is sent only what they can see", () => {
+    const s = shrineFor("thornwood-maze", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3);
+    const whole = g.snapshot();
+    const mine = g.snapshotFor(1, whole);
+    const a = whole.players.find((p) => p.id === 1)!;
+    // The rival starts across the maze: not sent. My own wisps all are; far rival wisps aren't.
+    expect(mine.players.map((p) => p.id)).toEqual([1]);
+    expect(mine.wisps.filter((w) => w.guild === 0).length).toBe(whole.wisps.filter((w) => w.guild === 0).length);
+    expect(mine.wisps.length).toBeLessThan(whole.wisps.length);
+    expect(mine.fists!.length).toBeLessThan(whole.fists!.length);
+    const fire = whole.bonfire!;
+    for (const w of mine.wisps) if (w.guild !== 0) expect(Math.min(Math.hypot(w.x - a.x, w.y - a.y) - SIGHT.high, cheb(pt(w.x, w.y), pt(fire.x, fire.y)) - Math.ceil(fire.r))).toBeLessThanOrEqual(1);
+    // Standing next to each other, they see one another.
+    g.players[1]!.pos = pt(a.x + 1, a.y);
+    expect(g.snapshotFor(1).players.length).toBe(2);
+    // Other maps send everything.
+    const e = new Game(shrineFor("ember-road", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3);
+    expect(e.snapshotFor(1).players.length).toBe(2);
+  });
+
+  it("a hedge blocks sight on the ground until it's cut", () => {
+    const rows = ["XXXXXXX", "X.....X", "X..m..X", "X.....X", "XXXXXXX"];
+    const b = new Board(7, 5, rows.flatMap((r) => [...r].map((c) => (c === "X" ? Tile.Wall : c === "m" ? Tile.Hedge : Tile.Floor))));
+    const k = 2 * 7 + 3;
+    expect(mazeSight(b, new Set(), pt(1, 2), [])[2 * 7 + 5]).toBe(0);
+    expect(mazeSight(b, new Set([k]), pt(1, 2), [])[2 * 7 + 5]).toBe(1);
+    expect(mazeSight(b, new Set(), pt(1, 2), [{ x: 5, y: 2, r: 0 }])[2 * 7 + 5]).toBe(1);
   });
 });

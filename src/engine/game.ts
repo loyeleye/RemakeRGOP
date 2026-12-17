@@ -108,6 +108,57 @@ export const LANTERN_BURN = 20;
  */
 export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8 } as const;
 
+/** Thornwood's blocked sight: how far you see on the ground and from high ground. */
+export const SIGHT = { low: 9, high: 16 } as const;
+
+/**
+ * What one lamplighter can see in the maze, a 1 per tile. A clear line reaches `SIGHT.low`
+ * tiles and stops at walls and standing hedges (`cut` holds the tiles of hedges cut down);
+ * from high ground you see over them and farther. `also` are things always shown, each with
+ * a margin of tiles around it: your guild's wisps and people, and the lit fire.
+ */
+export function mazeSight(b: Board, cut: ReadonlySet<number>, me: Pt, also: { x: number; y: number; r: number }[]): Uint8Array {
+  const W = b.width, H = b.height, now = new Uint8Array(W * H);
+  const high = b.tiles[me.y * W + me.x] === Tile.High;
+  const R = high ? SIGHT.high : SIGHT.low;
+  const solid = (x: number, y: number) => {
+    const t = b.tiles[y * W + x];
+    return t === Tile.Wall || (t === Tile.Hedge && !cut.has(y * W + x));
+  };
+  for (let ty = Math.max(0, me.y - R); ty <= Math.min(H - 1, me.y + R); ty++)
+    for (let tx = Math.max(0, me.x - R); tx <= Math.min(W - 1, me.x + R); tx++) {
+      const dx = tx - me.x, dy = ty - me.y;
+      if (dx * dx + dy * dy > R * R + R) continue;
+      let clear = true;
+      if (!high) {
+        const n = Math.max(Math.abs(dx), Math.abs(dy));
+        for (let k = 1; k < n && clear; k++) if (solid(Math.round(me.x + (dx * k) / n), Math.round(me.y + (dy * k) / n))) clear = false;
+      }
+      if (clear) now[ty * W + tx] = 1;
+    }
+  for (const a of also) {
+    const cx = Math.round(a.x), cy = Math.round(a.y);
+    for (let y = Math.max(0, cy - a.r); y <= Math.min(H - 1, cy + a.r); y++)
+      for (let x = Math.max(0, cx - a.r); x <= Math.min(W - 1, cx + a.r); x++) now[y * W + x] = 1;
+  }
+  return now;
+}
+
+/** `mazeSight` for one player of a snapshot. `hedgeTiles` are each thin hedge's tiles, in the snapshot's hedge order. */
+export function sightOf(b: Board, snap: GameSnapshot, hedgeTiles: number[][], id: number): Uint8Array | null {
+  const me = snap.players.find((p) => p.id === id);
+  if (!me) return null;
+  const cut = new Set<number>();
+  (snap.hedges ?? []).forEach((v, i) => {
+    if (v < 0) for (const t of hedgeTiles[i] ?? []) cut.add(t);
+  });
+  const also: { x: number; y: number; r: number }[] = [];
+  for (const p of snap.players) if (p.guild === me.guild) also.push({ x: p.x, y: p.y, r: 1 });
+  for (const w of snap.wisps) if (w.guild === me.guild) also.push({ x: w.x, y: w.y, r: 1 });
+  if (snap.bonfire) also.push({ x: snap.bonfire.x, y: snap.bonfire.y, r: Math.ceil(snap.bonfire.r) + 1 });
+  return mazeSight(b, cut, pt(me.x, me.y), also);
+}
+
 /** A fist's blast: a cone `MAZE.fistBlast` tiles long the way it faces, 4 tiles wide at the far end. */
 export function inBlast(f: { pos: Pt; face: number }, at: Pt) {
   const dx = at.x - f.pos.x, dy = at.y - f.pos.y;
@@ -2894,6 +2945,40 @@ export class Game {
     p.beam2 = p.slipped ? null : w.id;
     p.beam = beam;
     p.slipped = slipped;
+  }
+
+  /**
+   * The snapshot one player is sent. In the maze it leaves out what they can't see: rival
+   * lamplighters, wisps that aren't their guild's, roaming offspring and fists. Elsewhere,
+   * and for someone not playing, it's the whole snapshot.
+   */
+  snapshotFor(id: number, whole: GameSnapshot = this.snapshot()): GameSnapshot {
+    if (!this.shrine.gimmicks.maze) return whole;
+    const W = this.board.width;
+    const seen = sightOf(this.board, whole, this.hedges.map((h) => h.tiles), id);
+    if (!seen) return whole;
+    const guild = whole.players.find((p) => p.id === id)!.guild;
+    const at = (x: number, y: number) => seen[Math.round(y) * W + Math.round(x)] === 1;
+    const wisps = whole.wisps.filter((w) => w.guild === guild || at(w.x, w.y));
+    const shown = new Set(wisps.map((w) => w.id));
+    const pairs = <T extends [number, ...unknown[]]>(l: T[] | undefined) => l?.filter((e) => shown.has(e[0]));
+    const pw = whole.power;
+    return {
+      ...whole,
+      wisps,
+      players: whole.players.filter((p) => p.guild === guild || at(p.x, p.y)),
+      fists: whole.fists?.filter((f) => at(f.x, f.y)),
+      power: pw && {
+        ...pw,
+        // A roamer shows in sight, and whenever it's charging its gaze.
+        eyes: pw.eyes.filter((e) => at(e.x, e.y) || e.warn !== null),
+        frozen: pairs(pw.frozen)!,
+        solar: pairs(pw.solar)!,
+        chain: pairs(pw.chain)!,
+        drift: pw.drift.filter((w) => shown.has(w)),
+        coast: pw.coast.filter((w) => shown.has(w)),
+      },
+    };
   }
 
   snapshot(): GameSnapshot {

@@ -147,7 +147,7 @@ export class Room {
     this.fixHost();
     send({ t: "welcome", you: seat.id, token: seat.token });
     this.broadcastRoom();
-    if (this.game) send({ t: "tick", snap: this.game.snapshot(), tickMs: TICK_MS });
+    if (this.game) send({ t: "tick", snap: this.game.snapshotFor(seat.id), tickMs: TICK_MS });
     return seat;
   }
 
@@ -360,8 +360,14 @@ export class Room {
     const bots = this.seats
       .filter((s) => s.bot)
       .map((s) => ({ id: s.id, name: s.name, guild: s.guild, level: `${s.botLevel ?? "custom"}${s.bot!.coop ? ", co-op on" : ", co-op off"}`, role: "solo", intent: "", ...traces.get(s.id) }));
-    const m: ServerMsg = { t: "tick", snap: this.game.snapshot(), tickMs: TICK_MS, bots };
-    for (const s of this.seats) s.send?.(m);
+    const snap = this.game.snapshot();
+    if (!this.game.shrine.gimmicks.maze) {
+      const m: ServerMsg = { t: "tick", snap, tickMs: TICK_MS, bots };
+      for (const s of this.seats) s.send?.(m);
+      return;
+    }
+    // Blocked sight: each player is sent only what they can see, and no bot notes (they'd give places away).
+    for (const s of this.seats) s.send?.({ t: "tick", snap: this.game.snapshotFor(s.id, snap), tickMs: TICK_MS });
   }
 
   view(): RoomView {
