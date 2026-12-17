@@ -1797,7 +1797,7 @@ export class World {
       });
     }
     if (th.wall === "house") {
-      const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
+      const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !snowSet.has(y * W + x) && !cragSet.has(y * W + x) && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
       for (let y = 1; y < H - 1; y++)
         for (let x = 1; x < W - 1; x++) {
           if (!wall(x, y)) continue;
