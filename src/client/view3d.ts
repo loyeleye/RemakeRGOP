@@ -492,6 +492,50 @@ void main() {
   float body = smoothstep(0.46, 0.52, m);
   if (shore < 0.01) discard;
   vec3 col;
+  if (uIce > 3.5) {
+    // A town canal: the water lies a quay's depth below the street. Looking down at a slant you see the
+    // far quay wall first (dressed stone under a cap of snow) and the water beyond it.
+    float seen = 1.0;
+    for (int k = 1; k <= 10; k++) {
+      vec2 q2 = vUv + uShift * (float(k) / 10.0);
+      float mk = texture2D(uMask, q2).r;
+      if (mk < 0.42) { seen = float(k - 1) / 10.0; break; }
+    }
+    float edge = smoothstep(0.40, 0.46, texture2D(uMask, vUv).r);
+    if (edge < 0.01) discard;
+    // A coping of dressed stone runs round the whole canal, so every bank reads as a built quay.
+    float cope = 1.0;
+    for (int k = 0; k < 8; k++) {
+      float an = float(k) * 0.7854;
+      cope = min(cope, texture2D(uMask, vUv + vec2(cos(an), sin(an)) * 0.34 / uSize).r);
+    }
+    if (cope < 0.5) {
+      float along = fract((t.x + t.y) * 0.9) ;
+      col = vec3(0.66, 0.66, 0.70) * (0.88 + 0.2 * noise(t * 5.0));
+      col = mix(col, vec3(0.30, 0.30, 0.34), step(0.9, along) * 0.5);
+      gl_FragColor = vec4(col, edge);
+      return;
+    }
+    if (seen < 1.0) {
+      float course = floor(seen * 5.0);
+      float joint = step(0.9, fract(seen * 5.0)) + step(0.94, fract(t.x * 1.4 + course * 0.5));
+      col = mix(vec3(0.62, 0.60, 0.57), vec3(0.42, 0.41, 0.42), seen * 0.8) * (0.9 + 0.2 * noise(t * 6.0));
+      col = mix(col, vec3(0.25, 0.25, 0.28), min(1.0, joint) * 0.55);
+      // Snow lies along the top of the wall, and the stone is dark and wet at the waterline.
+      col = mix(vec3(0.95, 0.97, 1.0), col, smoothstep(0.06, 0.14, seen));
+      col = mix(col, vec3(0.10, 0.14, 0.18), smoothstep(0.82, 1.0, seen) * 0.8);
+      gl_FragColor = vec4(col, edge);
+      return;
+    }
+    vec2 p = (vUv + uShift) * uSize * 1.6;
+    float w = sin(p.x * 1.3 + uTime * 1.1) * sin(p.y * 1.1 - uTime * 0.9) + sin((p.x + p.y) * 0.7 + uTime * 0.8);
+    col = mix(vec3(0.03, 0.13, 0.22), vec3(0.10, 0.34, 0.48), smoothstep(0.4, 1.9, w) * 0.6);
+    // The near quay shades the water at its foot.
+    float nearEdge = 1.0 - smoothstep(0.42, 0.60, texture2D(uMask, vUv + uShift * 1.6).r);
+    col *= 1.0 - 0.55 * nearEdge;
+    gl_FragColor = vec4(col, edge);
+    return;
+  }
   if (uIce > 2.5) {
     // Lava lies in a channel below the floor. Looking down into it at a slant you see the far bank's rock
     // face first and the lava beyond it, so shift the view by the channel's depth along the line of sight.
@@ -1951,7 +1995,7 @@ export class World {
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
       if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
-      const ice = kind === Tile.Water && th.lava ? 3 : ice0;
+      const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : ice0;
       const mask = poolMask(b, kind, true);
       if (!mask) continue;
       const plane = new THREE.PlaneGeometry(W, H);
