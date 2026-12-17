@@ -237,7 +237,8 @@ describe("the bot banks wisps on every shrine", () => {
       // The big islands are the low-scoring ones. (Bonfire has no banking to pace.)
       if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : 30);
     });
-    it(`${shrine.name}: every guild scores in a four-guild round`, () => {
+    // A shrine drawn whole for two guilds has no four-guild board to play.
+    it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {
       const four = shrineFor(shrine.id, 4);
       const roster = [0, 1, 2, 3].map((g) => ({ id: g + 1, guild: g as 0 | 1 | 2 | 3, name: `B${g}` }));
       const g = new Game(four, roster, 3, undefined, opts);

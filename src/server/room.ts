@@ -279,7 +279,7 @@ export class Room {
    */
   private leading(): string {
     // Only shrines built for this match type count; a Bonfire-only shrine isn't offered for Timed.
-    const fits = (id: string) => shrineById(id).modes.includes(this.match.mode);
+    const fits = (id: string) => shrineById(id).modes.includes(this.match.mode) && shrineById(id).maxGuilds >= this.teams;
     const fallback = fits(this.shrine) ? this.shrine : (SHRINE_DEFS.find((d) => fits(d.id))?.id ?? this.shrine);
     const count = new Map<string, number>();
     for (const s of this.seats) if (s.vote && fits(s.vote) && s.connected && !s.bot) count.set(s.vote, (count.get(s.vote) ?? 0) + 1);

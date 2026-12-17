@@ -1500,7 +1500,8 @@ export class World {
     // Tentacle islands: trace the edge from the rules' own coast field instead of a radius.
     // Roads over open sky (Ember Road): the board draws its own sky, so the edge is traced from the tiles.
     const drawnSky = !shrine.outline && b.tiles.includes(Tile.Edge);
-    HIGH_Y = drawnSky ? 1.5 : 0.7;
+    const forge = drawnSky && !!th.lava;
+    HIGH_Y = forge ? 1.5 : 0.7;
     const land = (wx: number, wy: number) => {
       const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
@@ -1739,9 +1740,9 @@ export class World {
     const ringSet = new Set(shrine.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
     // Plain pale stone on top and a dark face below, so a terrace reads as raised from straight above.
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
-    const highSide = new THREE.MeshStandardMaterial({ color: drawnSky ? "#3d2c22" : "#5c5546", roughness: 0.95 });
-    const stairTop = new THREE.MeshStandardMaterial({ color: drawnSky ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, drawnSky);
+    const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
+    const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
+    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     // In a town, each block of wall is one building under one roof, not a house a tile.
     const built = new Set<number>();
@@ -1749,6 +1750,8 @@ export class World {
     const gateTiles = new Set<number>();
     const cragSet = new Set(shrine.crags);
     if (cragSet.size) this.addCrags(b, cragSet, th, g);
+    const snowSet = new Set(shrine.snow);
+    if (snowSet.size) this.addCrags(b, snowSet, th, g, true);
     if (shrine.gimmicks.gatehouses)
       for (const gh of gatehouses(b.center, shrine.gimmicks.gatehouses)) {
         for (const t of gh.towers)
@@ -1816,7 +1819,7 @@ export class World {
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
-        if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x))) continue;
+        if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x))) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
@@ -1844,7 +1847,7 @@ export class World {
         } else if (t === Tile.Stair) {
           // Stairs are two treads up to the high ground, which is drawn as one slab (addTerraces).
           const top = HIGH_Y / 2;
-          if (drawnSky) {
+          if (forge) {
             // On the forge the way up is a scramble: boulders against the cliff, each a little higher than the last.
             let dx = 0, dy = 0;
             for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (b.tiles[(y + ey) * W + x + ex] === Tile.High) { dx = ex; dy = ey; break; }
@@ -2308,7 +2311,7 @@ export class World {
    * Crags: the impassable rock between roads, drawn as one rugged mountain mesh that rises with its
    * distance from the nearest road. The biggest field carries a volcano.
    */
-  private addCrags(b: Board, crags: Set<number>, th: Theme, g: THREE.Group) {
+  private addCrags(b: Board, crags: Set<number>, th: Theme, g: THREE.Group, snow = false) {
     const W = b.width, H = b.height;
     const dist = new Float32Array(W * H);
     const queue: number[] = [];
@@ -2344,6 +2347,12 @@ export class World {
       const gx = cx / R - 0.5, gy = cy / R - 0.5;
       const x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
       const d = (dAt(x0, y0) * (1 - fx) + dAt(x0 + 1, y0) * fx) * (1 - fy) + (dAt(x0, y0 + 1) * (1 - fx) + dAt(x0 + 1, y0 + 1) * fx) * fy;
+      if (snow) {
+        // Deep snow: a soft bank a little above the street, with drifts.
+        const up = Math.min(1, Math.max(0, d / 1.4));
+        const y = d <= 0.05 ? 0 : 0.12 + 0.3 * up * up * (3 - 2 * up) + 0.35 * noise(cx * 0.3, cy * 0.3) * up;
+        return [this.worldX(b, 0) - 0.5 + cx / R, y, this.worldZ(b, 0) - 0.5 + cy / R];
+      }
       const foot = Math.min(1, Math.max(0, (d - 0.2) / 0.7));
       const raw = d <= 0.2 ? 0 : 1.3 * foot * foot * (3 - 2 * foot) + (d <= 0.5 ? 0 : 4.6 * (1 - Math.exp(-(d - 0.5) / 2.6)) * (0.45 + 1.0 * noise(cx * 0.21, cy * 0.21)) + (hash(cx, cy) - 0.5) * 0.4 * Math.min(1, d - 0.5));
       // Ledges: the rock climbs in benches, like bedded basalt, and not as one even slope.
@@ -2351,13 +2360,13 @@ export class World {
       const j = d > 0.6 ? 0.22 : 0;
       return [this.worldX(b, 0) - 0.5 + cx / R + (hash(cx + 9, cy) - 0.5) * j, rise, this.worldZ(b, 0) - 0.5 + cy / R + (hash(cx, cy + 9) - 0.5) * j];
     };
-    const base = new THREE.Color(th.rock).multiplyScalar(0.5), top = new THREE.Color(th.rock).multiplyScalar(1.05), glow = new THREE.Color("#c4541c");
+    const base = snow ? new THREE.Color("#c9d6ee") : new THREE.Color(th.rock).multiplyScalar(0.5), top = snow ? new THREE.Color("#ffffff") : new THREE.Color(th.rock).multiplyScalar(1.05), glow = new THREE.Color("#c4541c");
     const pos: number[] = [], col: number[] = [];
     const tri = (p: [number, number, number][]) => {
       const y = (p[0]![1] + p[1]![1] + p[2]![1]) / 3, n = hash(p[0]![0] * 3 + p[1]![0], p[0]![2] * 5 + p[2]![2]);
       // Dark at the foot with a seam of heat here and there, paler up the ridges.
-      const c = base.clone().lerp(top, Math.min(1, y / 5)).multiplyScalar(0.8 + n * 0.4);
-      if (y < 0.5 && n > 0.95) c.lerp(glow, 0.35);
+      const c = snow ? base.clone().lerp(top, Math.min(1, y / 0.6)).multiplyScalar(0.96 + n * 0.06) : base.clone().lerp(top, Math.min(1, y / 5)).multiplyScalar(0.8 + n * 0.4);
+      if (!snow && y < 0.5 && n > 0.95) c.lerp(glow, 0.35);
       for (const q of p) {
         pos.push(q[0], q[1], q[2]);
         col.push(c.r, c.g, c.b);
@@ -2379,9 +2388,11 @@ export class World {
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
-    mesh.castShadow = mesh.receiveShadow = true;
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !snow, roughness: 1 }));
+    mesh.castShadow = !snow;
+    mesh.receiveShadow = true;
     g.add(mesh);
+    if (snow) return;
     // Scree: fallen rock along the foot, so the mountain grows out of the ground and doesn't sit on it.
     const scree: number[][] = [];
     for (const k of crags) {

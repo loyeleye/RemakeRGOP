@@ -80,7 +80,7 @@ describe("shrines", () => {
   });
 
   it("have four-way versions that are the same from all four sides", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -158,9 +158,8 @@ describe("shrines", () => {
             q.push(n);
           }
         }
-        // Steps to stand beside each hearth, own end first.
-        const hs = t === 0 ? s.hearths : [...s.hearths].reverse();
-        return hs.map((h) => {
+        // Steps to stand beside each hearth, nearest first: each guild has as near a hearth as the other, and so on out.
+        return s.hearths.map((h) => {
           let best = Infinity;
           for (let dy = -3; dy <= 3; dy++)
             for (let dx = -3; dx <= 3; dx++) {
@@ -168,7 +167,7 @@ describe("shrines", () => {
               if (v >= 0 && v < best) best = v;
             }
           return best;
-        });
+        }).sort((x, y) => x - y);
       });
       walks[0]!.forEach((steps, i) => expect(Math.abs(steps - walks[1]![i]!), `${s.id} hearth ${i}`).toBeLessThanOrEqual(3));
       expect(Math.abs(s.wispSpawns[0]!.length - s.wispSpawns[1]!.length), s.id).toBeLessThanOrEqual(1);

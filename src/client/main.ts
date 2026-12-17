@@ -396,7 +396,7 @@ function renderRail(myVote: string | null) {
   for (const c of cards) {
     const id = c.dataset.id!;
     // Only the shrines built for this match type are on offer.
-    c.hidden = !shrineById(id).modes.includes(mode);
+    c.hidden = !shrineById(id).modes.includes(mode) || shrineById(id).maxGuilds < (room.teams ?? 2);
     c.setAttribute("aria-pressed", String(myVote === id));
     c.classList.toggle("leading", id === leading);
     const voters = room.players.filter((p) => p.vote === id);
