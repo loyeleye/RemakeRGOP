@@ -94,7 +94,9 @@ export const LANTERN_BURN = 20;
 
 /**
  * Nightfall (Six Hearths). At night a hearth lights `hearth` tiles round it for everyone and a wisp
- * `wisp` tiles; a guild's own lamp posts light their own radius. Standers stand in the dark: `standers`
+ * `wisp` tiles; a guild's own lamp posts light their own radius. Few standers come out at dusk; one that
+ * sees someone doubles, once, while its quarter of the map has had fewer than `cap` tonight; someone just let
+ * go is left alone for `spare` ticks. Standers stand in the dark: `standers`
  * of them, which see an unlit lamplighter within `sight` tiles and step `stride` tiles toward them every
  * `beat` ticks. One that reaches someone takes hold for `grip` ticks and costs their guild a point.
  * `dusk`: the last ticks of daylight, when the warning shows.
@@ -183,7 +185,7 @@ export interface Fist {
   had: boolean;
 }
 
-export const NIGHT = { hearth: 6, wisp: 2.5, standers: 6, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3 } as const;
+export const NIGHT = { hearth: 6, wisp: 2.5, standers: 4, cap: 3, spare: 8, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3 } as const;
 
 /** Is it night on this tick, and how many ticks until that changes? The round opens in daylight. */
 export function nightAt(tick: number, nf: { day: number; night: number }): { night: boolean; left: number } {
@@ -735,7 +737,8 @@ export class Game {
   /** Nightfall: the lamp posts, who holds each (-1: nobody) and who is taking it. */
   posts: { pos: Pt; owner: number; taking: number; held: number }[] = [];
   /** Nightfall: the standers. `out`: snuffed or spent for this night. */
-  standers: { id: number; home: Pt; pos: Pt; prev: Pt; out: boolean }[] = [];
+  standers: { id: number; home: Pt; pos: Pt; prev: Pt; out: boolean; /** Has doubled tonight. */ split?: boolean; /** A double: gone for good at dawn. */ extra?: boolean }[] = [];
+  private standerIds = 0;
   private lanes: { spine: Pt[]; at: Map<number, number> }[] = [];
   /** The lane that gusted on this tick (for drawing), or -1. */
   private gusted = -1;
@@ -809,7 +812,7 @@ export class Game {
       this.posts = lanternLayout(shrine.board).map((l) => ({ pos: pt(l.lamp % W, Math.floor(l.lamp / W)), owner: -1, taking: -1, held: 0 }));
     }
     if (gm.gusts && shrine.hearths.length) this.lanes = gustLanes(shrine.board, shrine.hearths, gm.gusts);
-    if (gm.nightfall) this.standers = this.standerHomes().map((home, id) => ({ id, home, pos: home, prev: home, out: true }));
+    if (gm.nightfall) this.standers = this.standerHomes().map((home) => ({ id: this.standerIds++, home, pos: home, prev: home, out: true }));
     if (moving) {
       this.bridges = bridgeLayout(shrine.board);
       this.setBridges();
@@ -2599,20 +2602,26 @@ export class Game {
     const nf = this.shrine.gimmicks.nightfall!;
     const now = nightAt(this.tick, nf);
     if (!now.night) {
+      // Dawn: the doubles are gone for good, the rest wait for dusk.
+      if (this.standers.some((s) => s.extra)) this.standers = this.standers.filter((s) => !s.extra);
       for (const s of this.standers) s.out = true;
       return;
     }
     const first = now.left === nf.night;
+    const c0 = this.board.center;
+    const quarter = (p: Pt) => (p.x < c0.x ? 0 : 1) + (p.y < c0.y ? 0 : 2);
     if (first) {
+      this.standers = this.standers.filter((s) => !s.extra);
       for (const s of this.standers) {
         s.out = false;
+        s.split = false;
         s.pos = s.prev = s.home;
       }
       // The night prize: a golden wisp by the well in the middle. It is part of the map, so it comes whether
       // or not the lobby's golden wisp setting (the random ones) is on.
       if (!this.wisps.some((w) => w.golden)) this.nightPrize();
     }
-    for (const s of this.standers) {
+    for (const s of [...this.standers]) {
       if (s.out) continue;
       s.prev = s.pos;
       // A wisp on a staff that passes through it snuffs it for the night.
@@ -2621,9 +2630,21 @@ export class Game {
         continue;
       }
       const prey = this.players
-        .filter((p) => p.heldUntil <= this.tick && cheb(p.pos, s.pos) <= NIGHT.sight && !this.nightLit(p.pos, p.guild))
+        .filter((p) => p.heldUntil + NIGHT.spare <= this.tick && cheb(p.pos, s.pos) <= NIGHT.sight && !this.nightLit(p.pos, p.guild))
         .sort((a, b) => cheb(a.pos, s.pos) - cheb(b.pos, s.pos) || a.id - b.id)[0];
       if (!prey) continue;
+      // It has seen someone: it doubles, once, unless its quarter of the map has had its fill tonight.
+      if (!s.split) {
+        s.split = true;
+        const q = quarter(s.pos);
+        if (this.standers.filter((o) => quarter(o.home) === q).length < NIGHT.cap) {
+          const taken = new Set(this.standers.filter((o) => !o.out).map((o) => key(o.pos)));
+          const spot = DIRS.map((d) => pt(s.pos.x + d.x, s.pos.y + d.y)).find(
+            (p) => this.board.passable(p, Mover.Walker) && !taken.has(key(p)) && !this.players.some((pl) => samePt(pl.pos, p) || this.nightLit(p, pl.guild)),
+          );
+          if (spot) this.standers.push({ id: this.standerIds++, home: spot, pos: spot, prev: s.pos, out: false, extra: true });
+        }
+      }
       if (this.tick % NIGHT.beat === 0) {
         // No in-between: it is where it was, then it is two steps closer. It stops where the light for its prey begins.
         const path = this.board.walkPath(s.pos, prey.pos, true);

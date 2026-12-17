@@ -1153,7 +1153,10 @@ describe("Six Hearths nightfall", () => {
     runTo(g, nf.day);
     expect(g.snapshot().standers).toEqual([]);
     runTo(g, nf.day + 1);
-    expect(g.snapshot().standers!.length).toBe(NIGHT.standers);
+    // The few that come out at dusk, and a double for each that already sees Dawn's lamplighter.
+    const out = g.snapshot().standers!.length;
+    expect(out).toBeGreaterThan(NIGHT.standers);
+    expect(out).toBeLessThanOrEqual(NIGHT.standers * 2);
     expect(g.nightLit(a.pos, 0)).toBe(false);
     runTo(g, nf.day + 12);
     expect(g.scores[0]).toBe(2);
@@ -1166,6 +1169,32 @@ describe("Six Hearths nightfall", () => {
     runTo(g, nf.day + nf.night + 1);
     expect(g.snapshot().standers).toEqual([]);
     expect(stuck).toEqual(path[7]);
+  });
+
+  it("standers double when they see someone, up to a cap in each quarter, and start over each night", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    const c = g.board.center;
+    const quarter = (p: Pt) => (p.x < c.x ? 0 : 1) + (p.y < c.y ? 0 : 2);
+    // Nobody in the dark: only the few come out.
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    runTo(g, nf.day + 3);
+    expect(g.standers.filter((s) => !s.out).length).toBe(NIGHT.standers);
+    // Dawn's lamplighter walks out into the dark beside one: it doubles, and so in time may its double.
+    const st = g.standers[0]!;
+    a.pos = g.board.walkPath(st.home, shrine().starts[0]![0]!, true)[9]!;
+    g.step();
+    expect(g.standers.length).toBeGreaterThan(NIGHT.standers);
+    expect(g.standers.some((s) => s.extra)).toBe(true);
+    for (let i = 0; i < 40; i++) {
+      g.step();
+      for (const q of [0, 1, 2, 3]) expect(g.standers.filter((s) => quarter(s.home) === q).length).toBeLessThanOrEqual(NIGHT.cap);
+    }
+    // By day the doubles are gone for good: only the few are left to come out at the next dusk.
+    runTo(g, nf.day + nf.night + 1);
+    expect(g.standers.length).toBe(NIGHT.standers);
+    expect(g.standers.every((s) => s.out && !s.extra)).toBe(true);
   });
 
   it("stops a stander at the edge of a light, and a wisp on a staff snuffs it", () => {
