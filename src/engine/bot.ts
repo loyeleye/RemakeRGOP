@@ -223,9 +223,9 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     note(game, me.id, { intent: `bonfire: pull wisp ${pull.id} into the ring` });
     return { action: { kind: "staff", wisp: pull.id }, toggleMode: fixMode };
   }
-  // Out of the ring with a wisp of ours in reach and the ring far: drag it along on the way.
-  const far = !inRing(me.pos) && cheb(me.pos, ring) > BONFIRE.radius + 3;
-  if (!far || soon || mine.length === 0) {
+  // With nothing to fetch, or the fire about to move, the ring is the place to be. Otherwise fetch,
+  // even from just outside the ring: stepping back in first only sends me out again next tick.
+  if (soon || mine.length === 0) {
     if (!inRing(me.pos)) {
       // The nearest walkable tile in the ring.
       let best: Pt | null = null;

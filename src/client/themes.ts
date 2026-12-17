@@ -1399,7 +1399,7 @@ function makeCliffFall(h: number, time: (u: { value: number }) => void) {
 }
 
 /** A cone volcano with a glowing crater, lava runs and a plume of smoke. */
-function makeVolcano(r: number, h: number, time: (u: { value: number }) => void) {
+export function makeVolcano(r: number, h: number, time: (u: { value: number }) => void) {
   const g = new THREE.Group();
   const pts: THREE.Vector2[] = [];
   for (let i = 0; i <= 24; i++) {

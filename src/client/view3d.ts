@@ -22,7 +22,7 @@ import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shri
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
-import { ambientParticles, makeBuilding, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
+import { ambientParticles, makeBuilding, makeTileProp, makeVolcano, themeFor, type PropKind, type Theme } from "./themes.js";
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
 export const GUILD_NAMES: readonly string[] = ["Dawn", "Dusk", "Tide", "Grove"];
@@ -1471,7 +1471,8 @@ export class World {
     const land = (wx: number, wy: number) => {
       const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
-      const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H || b.tiles[y * W + x] === Tile.Edge ? 0 : 1);
+      // On a drawn-sky shrine a rift is air too: the strip off a road's edge where only wisps go.
+      const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H || b.tiles[y * W + x] === Tile.Edge || (drawnSky && b.tiles[y * W + x] === Tile.Rift) ? 0 : 1);
       return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
     };
     const coastField = shrine.arms && shrine.coast ? shrine.coast : drawnSky ? (x: number, y: number) => (land(x, y) - 0.4) * 2 + 0.4 : null;
@@ -1516,7 +1517,7 @@ export class World {
       // further it is from an edge, so a road has a shallow keel and a yard a deep root.
       const dist = new Float32Array(W * H).fill(-1);
       const queue: number[] = [];
-      for (let k = 0; k < W * H; k++) if (b.tiles[k] === Tile.Edge) { dist[k] = 0; queue.push(k); }
+      for (let k = 0; k < W * H; k++) if (b.tiles[k] === Tile.Edge || b.tiles[k] === Tile.Rift) { dist[k] = 0; queue.push(k); }
       for (let q = 0; q < queue.length; q++) {
         const k = queue[q]!, x = k % W, y = (k - x) / W;
         for (const [dx, dy, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4], [1, -1, 1.4], [-1, 1, 1.4], [-1, -1, 1.4]] as const) {
@@ -1714,6 +1715,8 @@ export class World {
     const built = new Set<number>();
     // Gatehouses round the Great Wheel: their tower tiles are drawn as one building each, not as wall props.
     const gateTiles = new Set<number>();
+    const cragSet = new Set(shrine.crags);
+    if (cragSet.size) this.addCrags(b, cragSet, th, g);
     if (shrine.gimmicks.gatehouses)
       for (const gh of gatehouses(b.center, shrine.gimmicks.gatehouses)) {
         for (const t of gh.towers)
@@ -1743,7 +1746,7 @@ export class World {
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
-        if (t === Tile.Wall && gateTiles.has(y * W + x)) continue;
+        if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x))) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
@@ -1800,6 +1803,7 @@ export class World {
     if (this.bridges.length) this.bridgeLay = bridgeLayout(b);
     if (this.lamps.length) this.lampLay = lanternLayout(b);
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
+      if (kind === Tile.Rift && drawnSky) continue;
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
       const ice = kind === Tile.Water && th.lava ? 3 : ice0;
       const mask = poolMask(b, kind, true);
@@ -2073,6 +2077,93 @@ export class World {
     };
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
     return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy;
+  }
+
+  /**
+   * Crags: the impassable rock between roads, drawn as one rugged mountain mesh that rises with its
+   * distance from the nearest road. The biggest field carries a volcano.
+   */
+  private addCrags(b: Board, crags: Set<number>, th: Theme, g: THREE.Group) {
+    const W = b.width, H = b.height;
+    const dist = new Float32Array(W * H);
+    const queue: number[] = [];
+    for (let k = 0; k < W * H; k++) {
+      if (crags.has(k)) dist[k] = -1;
+      else queue.push(k);
+    }
+    for (let q = 0; q < queue.length; q++) {
+      const k = queue[q]!, x = k % W, y = (k - x) / W;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const n = ny * W + nx;
+        if (dist[n] !== -1) continue;
+        dist[n] = dist[k]! + 1;
+        queue.push(n);
+      }
+    }
+    const hash = (x: number, y: number) => {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    // Smooth noise a few tiles across, so there are ridges and saddles and not one even dome.
+    const noise = (x: number, y: number) => {
+      const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      return (hash(x0, y0) * (1 - sx) + hash(x0 + 1, y0) * sx) * (1 - sy) + (hash(x0, y0 + 1) * (1 - sx) + hash(x0 + 1, y0 + 1) * sx) * sy;
+    };
+    const dAt = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : dist[y * W + x]!);
+    // One point per tile corner, two per tile each way: a corner that touches a road stays on the ground.
+    const R = 2;
+    const point = (cx: number, cy: number): [number, number, number] => {
+      const gx = cx / R - 0.5, gy = cy / R - 0.5;
+      const x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+      const d = (dAt(x0, y0) * (1 - fx) + dAt(x0 + 1, y0) * fx) * (1 - fy) + (dAt(x0, y0 + 1) * (1 - fx) + dAt(x0 + 1, y0 + 1) * fx) * fy;
+      const rise = d <= 0.5 ? 0 : 0.5 + 4.6 * (1 - Math.exp(-(d - 0.5) / 2.6)) * (0.45 + 1.0 * noise(cx * 0.21, cy * 0.21)) + (hash(cx, cy) - 0.5) * 0.9 * Math.min(1, d - 0.5);
+      const j = d > 0.6 ? 0.22 : 0;
+      return [this.worldX(b, 0) - 0.5 + cx / R + (hash(cx + 9, cy) - 0.5) * j, rise, this.worldZ(b, 0) - 0.5 + cy / R + (hash(cx, cy + 9) - 0.5) * j];
+    };
+    const base = new THREE.Color(th.rock).multiplyScalar(0.5), top = new THREE.Color(th.rock).multiplyScalar(1.05), glow = new THREE.Color("#c4541c");
+    const pos: number[] = [], col: number[] = [];
+    const tri = (p: [number, number, number][]) => {
+      const y = (p[0]![1] + p[1]![1] + p[2]![1]) / 3, n = hash(p[0]![0] * 3 + p[1]![0], p[0]![2] * 5 + p[2]![2]);
+      // Dark at the foot with a seam of heat here and there, paler up the ridges.
+      const c = base.clone().lerp(top, Math.min(1, y / 5)).multiplyScalar(0.8 + n * 0.4);
+      if (y < 1.1 && n > 0.86) c.lerp(glow, 0.7);
+      for (const q of p) {
+        pos.push(q[0], q[1], q[2]);
+        col.push(c.r, c.g, c.b);
+      }
+    };
+    let peak = { d: 0, x: 0, y: 0 };
+    for (const k of crags) {
+      const x = k % W, y = (k - x) / W;
+      if (dist[k]! > peak.d) peak = { d: dist[k]!, x, y };
+      for (let sy = 0; sy < R; sy++)
+        for (let sx = 0; sx < R; sx++) {
+          const cx = x * R + sx, cy = y * R + sy;
+          const a = point(cx, cy), c = point(cx + 1, cy), d = point(cx, cy + 1), e = point(cx + 1, cy + 1);
+          if ((cx + cy) % 2) { tri([a, d, c]); tri([c, d, e]); }
+          else { tri([a, d, e]); tri([a, e, c]); }
+        }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
+    if (peak.d >= 6) {
+      // A volcano on the deepest ground of the biggest field (and its twin on the far side, if the map is turned).
+      for (const k of crags) {
+        if (dist[k] !== peak.d) continue;
+        const x = k % W, y = (k - x) / W;
+        const vol = makeVolcano(peak.d * 0.8, peak.d * 1.1, (u) => this.timeUniforms.push(u));
+        vol.position.set(this.worldX(b, x), 1.5, this.worldZ(b, y));
+        g.add(vol);
+      }
+    }
   }
 
   private addProp(kind: PropKind, x: number, z: number, height: number, footprint: number, seed: number) {

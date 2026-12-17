@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Board, Mover, Tile, pt } from "../src/engine/board.js";
+import { Board, DIRS, Mover, Tile, pt } from "../src/engine/board.js";
 import { Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
@@ -23,7 +23,7 @@ const duo: JoinSpec[] = [
 
 describe("shrines", () => {
   it("are point-symmetric with guilds swapped", () => {
-    for (const def of SHRINE_DEFS) {
+    for (const def of SHRINE_DEFS.filter((d) => !d.fullRows)) {
       const rows = mirrorRows(def.rows);
       const swap: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
       const H = rows.length;
@@ -60,7 +60,7 @@ describe("shrines", () => {
   });
 
   it("are islands: open sky round the edge, the same coastline for both guilds", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && !x.lopsided)) {
       const b = s.board;
       expect(b.tile(pt(0, 0)), s.id).toBe(Tile.Edge);
       for (let y = 0; y < b.height; y++)
@@ -70,7 +70,7 @@ describe("shrines", () => {
   });
 
   it("play point-symmetric too, after scaling up and adding the archways", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && !x.lopsided)) {
       const b = s.board;
       for (let y = 0; y < b.height; y++)
         for (let x = 0; x < b.width; x++) expect(b.tile(pt(x, y)), `${s.id} (${x},${y})`).toBe(b.tile(pt(b.width - 1 - x, b.height - 1 - y)));
@@ -131,11 +131,49 @@ describe("shrines", () => {
   });
 
   it("spawn wisps from a shared field that's the same turned 180 degrees", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && !x.lopsided)) {
       const b = s.board;
       expect(s.spawnField.length, s.id).toBeGreaterThan(20);
       const set = new Set(s.spawnField.map((p) => `${p.x},${p.y}`));
       for (const p of s.spawnField) expect(set.has(`${b.width - 1 - p.x},${b.height - 1 - p.y}`), s.id).toBe(true);
+    }
+  });
+
+  it("a shrine drawn whole is fair without being the same turned round: equal walks, near-equal wisps", () => {
+    const lop = allShrines().filter((x) => x.lopsided);
+    expect(lop.map((s) => s.id)).toContain("ember-road");
+    for (const s of lop) {
+      const b = s.board, W = b.width;
+      const walks = [0, 1].map((t) => {
+        const st = s.starts[t]![0]!;
+        const d = new Int32Array(W * b.height).fill(-1);
+        d[st.y * W + st.x] = 0;
+        const q = [st];
+        for (let i = 0; i < q.length; i++) {
+          const p = q[i]!;
+          for (const dir of DIRS) {
+            const n = pt(p.x + dir.x, p.y + dir.y);
+            if (!b.inside(n) || d[n.y * W + n.x] !== -1 || !b.passable(n, Mover.Walker) || !b.canStep(p, dir.x, dir.y, Mover.Walker)) continue;
+            d[n.y * W + n.x] = d[p.y * W + p.x]! + 1;
+            q.push(n);
+          }
+        }
+        // Steps to stand beside each hearth, own end first.
+        const hs = t === 0 ? s.hearths : [...s.hearths].reverse();
+        return hs.map((h) => {
+          let best = Infinity;
+          for (let dy = -3; dy <= 3; dy++)
+            for (let dx = -3; dx <= 3; dx++) {
+              const v = d[(h.y + dy) * W + h.x + dx]!;
+              if (v >= 0 && v < best) best = v;
+            }
+          return best;
+        });
+      });
+      walks[0]!.forEach((steps, i) => expect(Math.abs(steps - walks[1]![i]!), `${s.id} hearth ${i}`).toBeLessThanOrEqual(3));
+      expect(Math.abs(s.wispSpawns[0]!.length - s.wispSpawns[1]!.length), s.id).toBeLessThanOrEqual(1);
+      const half = (t: number) => s.spawnField.filter((p) => (t === 0 ? p.x < b.center.x : p.x > b.center.x)).length;
+      expect(Math.abs(half(0) - half(1)) / s.spawnField.length, s.id).toBeLessThan(0.03);
     }
   });
 
