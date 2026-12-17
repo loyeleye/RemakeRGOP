@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, ROUND_TICKS, bridgeLayout, bridgesDown, flingOffset, type JoinSpec } from "../src/engine/game.js";
+import { Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, bridgeLayout, bridgesDown, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
@@ -828,4 +828,67 @@ describe("Ember Road's moving bridges", () => {
       expect(new Set(at(15))).toEqual(new Set([1]));
     });
   }
+});
+
+describe("Aqueduct Courts", () => {
+  const town = () => new Game(shrineFor("aqueduct-courts", 2), [{ id: 1, guild: 0, name: "A" }], 3, 1);
+  const at = (g: Game, i: number) => pt(i % g.board.width, Math.floor(i / g.board.width));
+
+  it("cracks thin ice a step at a time, breaks it once you step off, and freezes it back", () => {
+    const g = town();
+    const b = g.board;
+    const ice = b.tiles.findIndex((t) => t === Tile.Ice);
+    const p = g.players[0]!;
+    const home = pt(p.pos.x, p.pos.y);
+    // Step on and off: the third time on is one too many, but it holds while you stand there.
+    for (let n = 1; n <= THIN_ICE.steps; n++) {
+      p.pos = at(g, ice);
+      g.step();
+      p.pos = at(g, ice);
+      expect(b.tiles[ice], `step ${n}, standing on it`).toBe(Tile.Ice);
+      p.pos = home;
+      g.step();
+      p.pos = home;
+      expect(b.tiles[ice], `step ${n}, stepped off`).toBe(n < THIN_ICE.steps ? Tile.Ice : Tile.Water);
+    }
+    expect(g.snapshot().ice).toContain(-1);
+    for (let k = 0; k < THIN_ICE.refreeze; k++) {
+      p.pos = home;
+      g.step();
+    }
+    expect(b.tiles[ice]).toBe(Tile.Ice);
+  });
+
+  it("keeps a lantern's bridge only while it burns, relights it from a passing wisp, and never drops it under you", () => {
+    const g = town();
+    const b = g.board;
+    const lay = lanternLayout(shrineFor("aqueduct-courts", 2).board);
+    const l = lay.find((x) => x.tiles.length > 0)!;
+    const p = g.players[0]!;
+    const home = pt(p.pos.x, p.pos.y);
+    const far = pt(home.x, home.y);
+    for (const w of g.wisps) w.pos = far;
+    const run = (n: number) => {
+      for (let k = 0; k < n; k++) {
+        for (const w of g.wisps) { w.pos = pt(far.x, far.y); w.target = null; }
+        g.step();
+      }
+    };
+    run(2);
+    expect(l.tiles.every((i) => b.tiles[i] === Tile.Glow)).toBe(true);
+    run(LANTERN_BURN);
+    expect(l.tiles.every((i) => b.tiles[i] === Tile.Water)).toBe(true);
+    // A wisp beside the lantern lights it again.
+    g.wisps[0]!.pos = at(g, l.lamp);
+    g.step();
+    expect(l.tiles.every((i) => b.tiles[i] === Tile.Glow)).toBe(true);
+    // Standing on the bridge holds your own tile up after the lantern goes out.
+    for (let k = 0; k < LANTERN_BURN + 2; k++) {
+      for (const w of g.wisps) { w.pos = pt(far.x, far.y); w.target = null; }
+      p.pos = at(g, l.tiles[0]!);
+      g.step();
+    }
+    p.pos = at(g, l.tiles[0]!);
+    expect(b.tiles[l.tiles[0]!]).toBe(Tile.Glow);
+  });
 });
