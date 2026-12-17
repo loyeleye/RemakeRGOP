@@ -9,7 +9,7 @@
 // So a staff touch shows up as wisp movement on the *next* tick, and a lamplighter who walks
 // into reach on one tick only touches the wisp on the tick after.
 
-import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
+import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, levelOf, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
 import { POWER, POWER_KINDS, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
@@ -274,6 +274,8 @@ export interface Bug {
 }
 
 export interface Wisp {
+  /** Halfway up a ledge to this tile: it spent last tick on the climb and steps up on this one. */
+  climb?: Pt | null;
   id: number;
   guild: Guild;
   pos: Pt;
@@ -393,7 +395,7 @@ export interface GameSnapshot {
   lamps?: number[];
   /** One score per team in the round. */
   scores: number[];
-  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean }[];
+  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
   /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
   /**
    * Bonfire: where it burns (or, while moving, where it's going), its radius, and its state.
@@ -937,7 +939,18 @@ export class Game {
       return;
     }
     const [dx, dy] = mv.step;
+    // Gravity: the tile that climbs a ledge takes two ticks, and a wisp coming down one runs a tile further.
+    const rise = levelOf(this.board.tile(pt(w.pos.x + dx, w.pos.y + dy))) - levelOf(this.board.tile(w.pos));
+    if (rise > 0 && !(w.climb && w.climb.x === w.pos.x + dx && w.climb.y === w.pos.y + dy)) {
+      w.climb = pt(w.pos.x + dx, w.pos.y + dy);
+      return;
+    }
+    w.climb = null;
     w.pos = pt(w.pos.x + dx, w.pos.y + dy);
+    if (rise < 0 && !samePt(w.pos, w.target)) {
+      const on = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
+      if (on && !on.bounce && levelOf(this.board.tile(pt(w.pos.x + on.step[0], w.pos.y + on.step[1]))) === levelOf(this.board.tile(w.pos))) w.pos = pt(w.pos.x + on.step[0], w.pos.y + on.step[1]);
+    }
     if (samePt(w.pos, w.target)) w.target = null;
     // On ice it keeps its way: the moment nobody is pulling it, it skates on.
     if (isSlick(this.board.tile(w.pos)) && !this.board.inBankZone(w.pos)) w.skate = pt(dx, dy);
@@ -2254,6 +2267,7 @@ export class Game {
         rim: w.rimTicks,
         holder: w.holder,
         ...(w.golden ? { gold: true } : {}),
+        ...(w.climb ? { up: [w.climb.x, w.climb.y] as [number, number] } : {}),
       })),
       players: this.players.map((p) => ({
         id: p.id,

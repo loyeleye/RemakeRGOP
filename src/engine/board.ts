@@ -55,7 +55,14 @@ export enum Tile {
   Lamp = 19,
   /** Lantern-lit bridge: there (floor) only while its nearest lantern is lit; otherwise water. */
   Glow = 20,
+  /** High ground: open floor one level up. Lamplighters reach it only by stairs; wisps cross its edge anywhere, slower up and quicker down. */
+  High = 21,
+  /** Stairs: open floor that joins high ground and low. */
+  Stair = 22,
 }
+
+/** A tile's height: 1 on high ground, 0 everywhere else (stairs count as low for a wisp). */
+export const levelOf = (t: Tile) => (t === Tile.High ? 1 : 0);
 
 /** In mist you can still make out anything this close (Chebyshev tiles). */
 export const MIST_CLEAR = 2;
@@ -168,6 +175,11 @@ export class Board {
     if ((dx === 0 && dy === 0) || Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
     const to = pt(p.x + dx, p.y + dy);
     if (!this.inside(to) || !this.passable(to, who)) return false;
+    if (who === Mover.Walker) {
+      // A ledge: on foot you change level only by the stairs.
+      const a = this.tile(p), z = this.tile(to);
+      if (levelOf(a) !== levelOf(z) && a !== Tile.Stair && z !== Tile.Stair) return false;
+    }
     if (dx !== 0 && dy !== 0) {
       return this.passable(pt(p.x + dx, p.y), who) && this.passable(pt(p.x, p.y + dy), who);
     }

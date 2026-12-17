@@ -7,6 +7,7 @@
 //   B  brazier      a  Dawn wisp spawn b  Dusk wisp spawn
 //   H  Bonfire hearth (floor)
 //   1  Dawn start   2  Dusk start   :  rift (open sky: wisps float over, nobody walks)
+//   U  high ground (one level up)   S  stairs between high ground and low
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
 
@@ -1071,6 +1072,34 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "     ..............",
     ],
   },
+  {
+    id: "ledge-test",
+    name: "Ledge Test",
+    blurb: "A plain test island for high ground. Three raised terraces with stairs: on foot you go up and down by the stairs only, while a wisp crosses a ledge anywhere, taking two seconds over the tile that climbs and running a tile further when it drops.",
+    isle: { radius: 17.2, squareness: 2.6, coves: 0.06, heads: 0.05, seed: 71 },
+    spawnBand: [4, 14],
+    rows: [
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      "...........................b.........",
+      "..............UUUUUUUUU..............",
+      ".............SUUaUUUbUU..............",
+      "..............UUUUUUUUU..............",
+      ".....a........UUUUUUUUU..............",
+      "..................SS.................",
+      ".........SS...................b......",
+      ".......UUUUUU..........o.............",
+      ".......UUUUUU..o.....................",
+      ".......UUaUUU........................",
+      "....a..UUUUUUS.......................",
+      ".......UUUaUUS.......................",
+      "...1...UUUUUU......",
+    ],
+  },
 ];
 
 const TILE_OF: Record<string, Tile> = {
@@ -1092,6 +1121,8 @@ const TILE_OF: Record<string, Tile> = {
   D: Tile.Bridge,
   T: Tile.Spoke,
   L: Tile.Lamp,
+  U: Tile.High,
+  S: Tile.Stair,
   G: Tile.Glow,
 };
 
@@ -1141,6 +1172,27 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
       if (sp !== undefined && sp < teams) wispSpawns[sp]!.push(pt(x, y));
       if (st !== undefined && st < teams) starts[st]!.push(pt(x, y));
     });
+  });
+  // A spawn or start drawn inside a terrace stands on the terrace, not in a pit: a small patch of
+  // floor walled in on every side by raised ground is lifted to match.
+  const raised = (i: number) => tiles[i] === Tile.High || tiles[i] === Tile.Stair;
+  const seenPit = new Set<number>();
+  tiles.forEach((t, start) => {
+    if (t !== Tile.Floor || seenPit.has(start)) return;
+    const patch = [start];
+    let pit = true;
+    seenPit.add(start);
+    for (let k = 0; k < patch.length; k++) {
+      const i = patch[k]!, x = i % width;
+      for (const n of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+        if (n < 0 || n >= tiles.length || (tiles[n] !== Tile.Floor && !raised(n))) pit = false;
+        else if (tiles[n] === Tile.Floor && !seenPit.has(n)) {
+          seenPit.add(n);
+          patch.push(n);
+        }
+      }
+    }
+    if (pit && patch.length <= 6) for (const i of patch) tiles[i] = Tile.High;
   });
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);

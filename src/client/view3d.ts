@@ -808,6 +808,9 @@ function makeBridgeSlab(x: number, z: number, spoke: boolean, seed: number, ston
   return { g: root, slab: g, ghost };
 }
 
+/** How far high ground stands above the floor. */
+const HIGH_Y = 0.7;
+
 /** A sun glyph: a gold rune set flat in the floor. */
 const GLYPH_GEO = new THREE.RingGeometry(0.12, 0.44, 8);
 const GLYPH_MAT = new THREE.MeshStandardMaterial({ color: "#ffd36a", emissive: "#ffb830", emissiveIntensity: 0.9, transparent: true, opacity: 0.95 });
@@ -1549,6 +1552,12 @@ export class World {
     this.timeUniforms.push(waterU);
     let seed = 1;
     const ringSet = new Set(shrine.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
+    // Plain pale stone on top and a dark face below, so a terrace reads as raised from straight above.
+    const highTop = new THREE.MeshStandardMaterial({ color: "#d9cfb4", roughness: 0.85 });
+    const highSide = new THREE.MeshStandardMaterial({ color: "#5c5546", roughness: 0.95 });
+    const stairTop = new THREE.MeshStandardMaterial({ color: "#c9a35c", roughness: 0.85 });
+    const highMat = [highSide, highSide, highTop, highSide, highSide, highSide];
+    const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     // In a town, each block of wall is one building under one roof, not a house a tile.
     const built = new Set<number>();
     if (th.wall === "house") {
@@ -1589,6 +1598,24 @@ export class World {
           const pl = makePlate(wx, wz);
           this.shrineGroup.add(pl.g);
           this.plates.push({ glow: pl.glow, q: quarterOf(x - b.center.x, y - b.center.y), i: y * W + x });
+        } else if (t === Tile.High || t === Tile.Stair) {
+          // High ground: a paved block a step above the floor; stairs are two treads up to it.
+          const top = t === Tile.High ? HIGH_Y : HIGH_Y / 2;
+          const blk = new THREE.Mesh(new THREE.BoxGeometry(1, top, 1), t === Tile.High ? highMat : stairMat);
+          blk.position.set(wx, top / 2, wz);
+          blk.castShadow = blk.receiveShadow = true;
+          this.shrineGroup.add(blk);
+          if (t === Tile.Stair) {
+            // The upper tread sits against whichever side the high ground is on.
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+              if (b.tiles[(y + dy) * W + x + dx] !== Tile.High) continue;
+              const tread = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.5 : 1, HIGH_Y / 2, dy ? 0.5 : 1), stairMat);
+              tread.position.set(wx + dx * 0.25, HIGH_Y * 0.75, wz + dy * 0.25);
+              tread.castShadow = tread.receiveShadow = true;
+              this.shrineGroup.add(tread);
+              break;
+            }
+          }
         } else if (t === Tile.Lamp) {
           const l = makeLamp(wx, wz);
           this.shrineGroup.add(l.g);
@@ -1875,6 +1902,16 @@ export class World {
         mat.uniforms.uMask!.value = mask;
       }
     }
+  }
+
+  /** How high the ground stands at a (fractional) tile position: high ground is a step up, stairs half of one. */
+  private groundY(b: Board, x: number, y: number) {
+    const h = (tx: number, ty: number) => {
+      const t = b.tiles[ty * b.width + tx];
+      return t === Tile.High ? HIGH_Y : t === Tile.Stair ? HIGH_Y / 2 : 0;
+    };
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy;
   }
 
   private addProp(kind: PropKind, x: number, z: number, height: number, footprint: number, seed: number) {
@@ -2334,9 +2371,12 @@ export class World {
       }
       const pw = st.prev?.wisps.find((q) => q.id === w.id);
       const jump = !pw || Math.abs(pw.x - w.x) > 2 || Math.abs(pw.y - w.y) > 2;
-      const x = jump ? w.x : lerp(w.px, w.x);
-      const y = jump ? w.y : lerp(w.py, w.y);
-      const bob = Math.sin(time * 2.2 + w.id * 1.7) * 0.12;
+      // A climb takes two ticks: the first half of the way on the first, the rest on the second.
+      const tt = Math.min(1, st.t);
+      const climbed = !!pw?.up && pw.up[0] === w.x && pw.up[1] === w.y;
+      const x = jump ? w.x : w.up ? w.x + (w.up[0] - w.x) * tt * 0.5 : climbed ? w.px + (w.x - w.px) * (0.5 + tt * 0.5) : lerp(w.px, w.x);
+      const y = jump ? w.y : w.up ? w.y + (w.up[1] - w.y) * tt * 0.5 : climbed ? w.py + (w.y - w.py) * (0.5 + tt * 0.5) : lerp(w.py, w.y);
+      const bob = Math.sin(time * 2.2 + w.id * 1.7) * 0.12 + this.groundY(b, x, y);
       const sink = w.rim > 0 ? Math.min(1, w.rim * 0.5 + st.t * 0.5) : 0;
       rig.root.position.set(this.worldX(b, x), 0.75 + bob + sink * 1.4, this.worldZ(b, y));
       const s = 1 - sink * 0.6;
@@ -2680,7 +2720,7 @@ export class World {
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       const a = this.pose(rig, p, moving, time, st.snap.tick);
-      rig.root.position.set(wx, a.bob, wz);
+      rig.root.position.set(wx, a.bob + this.groundY(b, x, y), wz);
       if (rig.body) {
         rig.body.rotation.y = rig.facing;
         rig.body.rotation.x = a.lean;

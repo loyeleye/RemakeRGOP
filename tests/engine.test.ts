@@ -892,3 +892,47 @@ describe("Aqueduct Courts", () => {
     expect(b.tiles[l.tiles[0]!]).toBe(Tile.Glow);
   });
 });
+
+describe("high ground", () => {
+  // A strip of floor with a terrace in the middle: x 0..3 low, 4..7 high, 8..11 low, stairs nowhere.
+  const strip = () => {
+    const b = new Board(14, 5, Array<Tile>(70).fill(Tile.Floor));
+    for (let x = 4; x <= 7; x++) for (let y = 0; y < 5; y++) b.tiles[y * 14 + x] = Tile.High;
+    return b;
+  };
+
+  it("lets a lamplighter change level only by the stairs", () => {
+    const b = strip();
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Walker)).toBe(false);
+    expect(b.canStep(pt(4, 2), -1, 0, Mover.Walker)).toBe(false);
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Wisp)).toBe(true);
+    b.tiles[2 * 14 + 3] = Tile.Stair;
+    expect(b.canStep(pt(2, 2), 1, 0, Mover.Walker)).toBe(true);
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Walker)).toBe(true);
+  });
+
+  it("takes a wisp two ticks over the tile that climbs, and runs it a tile further when it drops", () => {
+    const s = shrineFor("ledge-test", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 5, 1);
+    const b = g.board;
+    // Take eight clear floor tiles in a line and raise the third, fourth and fifth.
+    const lv = (x: number, y: number) => b.tile(pt(x, y));
+    let at: { x: number; y: number } | null = null;
+    for (let y = 1; y < b.height - 1 && !at; y++)
+      for (let x = 2; x < b.width - 8 && !at; x++)
+        if ([0, 1, 2, 3, 4, 5, 6, 7].every((k) => lv(x + k, y) === Tile.Floor)) at = { x, y };
+    if (at) for (const k of [2, 3, 4]) b.tiles[at.y * b.width + at.x + k] = Tile.High;
+    expect(at).not.toBeNull();
+    const w = g.wisps[0]!;
+    g.players[0]!.pos = pt(1, 1);
+    w.pos = pt(at!.x, at!.y);
+    w.target = pt(at!.x + 7, at!.y);
+    const xs: number[] = [];
+    for (let k = 0; k < 7; k++) {
+      (g as unknown as { moveWisp(w: unknown, held: boolean): void }).moveWisp(w, true);
+      xs.push(w.pos.x - at!.x);
+    }
+    // 1 (flat), 1 (the climb's first tick), 2 (up), 3, 4, then 6 (down and a tile on), 7.
+    expect(xs).toEqual([1, 1, 2, 3, 4, 6, 7]);
+  });
+});
