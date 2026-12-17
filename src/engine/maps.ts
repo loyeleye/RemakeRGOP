@@ -47,6 +47,8 @@ export interface ShrineDef {
   hearths?: "clockwise" | "road";
   /** Match types this shrine is offered for (default: all of them). */
   modes?: MatchMode[];
+  /** A big Bonfire shrine: the length a Bonfire round here runs unless the host picks one. */
+  bonfireSeconds?: number;
 }
 
 export interface Gimmicks {
@@ -390,6 +392,8 @@ export interface Shrine {
   hearths: Pt[];
   hearthRoute: "clockwise" | "road" | null;
   modes: MatchMode[];
+  /** The length a Bonfire round here runs unless the host picks one. */
+  bonfireSeconds?: number;
 }
 
 /**
@@ -954,6 +958,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     gimmicks: { drawbridges: true, turntable: 15 },
     hearths: "road",
     modes: ["bonfire"],
+    bonfireSeconds: 240,
     spawnBand: [4, 32],
     rows: [
       "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -1003,6 +1008,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     gimmicks: { thinIce: true, lanterns: true },
     hearths: "road",
     modes: ["bonfire"],
+    bonfireSeconds: 240,
     spawnBand: [4, 32],
     rows: [
       "...................................................................",
@@ -1075,7 +1081,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "ledge-test",
     name: "Ledge Test",
-    blurb: "A plain test island for high ground. Three raised terraces with stairs: on foot you go up and down by the stairs only, while a wisp crosses a ledge anywhere, taking two seconds over the tile that climbs and running a tile further when it drops.",
+    blurb: "A plain test island for high ground. Four raised terraces with stairs: on foot you go up and down by the stairs only, while a wisp crosses a ledge anywhere, taking two seconds over the tile that climbs and running a tile further when it drops.",
     isle: { radius: 17.2, squareness: 2.6, coves: 0.06, heads: 0.05, seed: 71 },
     spawnBand: [4, 14],
     rows: [
@@ -1204,7 +1210,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
     const d = board.bankFlow();
     for (let i = 0; i < tiles.length; i++) if (tiles[i] === Tile.Floor && d[i]! >= 2 * every && d[i]! % every === 0) tiles[i] = Tile.Glyph;
   }
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES] };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */

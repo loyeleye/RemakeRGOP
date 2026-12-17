@@ -57,7 +57,7 @@ export type MatchMode = "timed" | "score" | "bonfire" | "lastlight";
 export const MATCH_MODES: readonly MatchMode[] = ["timed", "score", "bonfire", "lastlight"];
 export interface MatchSettings {
   mode: MatchMode;
-  /** Timed: the round's length, 60 to 300 seconds in steps of 30. */
+  /** Timed: the round's length, 60 to 300 seconds in steps of 30. Bonfire: 120 to 480. */
   seconds: number;
   /** Score: first guild to this many points, 5 to 50 in steps of 5. */
   target: number;
@@ -65,6 +65,10 @@ export interface MatchSettings {
   golden: boolean;
 }
 export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
+/** Bonfire runs longer: 2 to 8 minutes. */
+export const BONFIRE_SECONDS = { min: 120, max: 480, step: 30 } as const;
+/** The lengths a match type can be set to. */
+export const secondsRange = (mode: MatchMode) => (mode === "bonfire" ? BONFIRE_SECONDS : MATCH_SECONDS);
 export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
 /** A race to a score still stops at this many seconds, and the highest score wins. */
 export const SCORE_CAP_SECONDS = 600;

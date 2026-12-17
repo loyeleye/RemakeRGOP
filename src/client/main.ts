@@ -3,7 +3,7 @@
 import type { Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
-import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
 import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
@@ -303,6 +303,10 @@ function renderLobby() {
   gold.disabled = !host;
   gold.checked = !!m.golden;
   $("opt-target").hidden = m.mode !== "score";
+  // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
+  const len = secondsRange(m.mode);
+  $<HTMLInputElement>("match-len").min = String(len.min);
+  $<HTMLInputElement>("match-len").max = String(len.max);
   for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target]] as const) {
     const el = $<HTMLInputElement>(id);
     el.disabled = !host;

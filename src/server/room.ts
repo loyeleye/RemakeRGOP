@@ -6,7 +6,7 @@ import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, shrineById, shrineFor } from "../engine/maps.js";
 import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
-import { FLAMES, MATCH_MODES, MATCH_SECONDS, MATCH_TARGET, SCORE_CAP_SECONDS, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -50,6 +50,15 @@ export class Room {
   private tokenRate = 0;
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
   private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: false };
+  /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
+  private lengthSet = false;
+
+  /** The round's length as it will be played: the host's pick, kept inside what the match type allows, or the shrine's own Bonfire length. */
+  private seconds(): number {
+    const r = secondsRange(this.match.mode);
+    const own = this.match.mode === "bonfire" && !this.lengthSet ? shrineById(this.leading()).bonfireSeconds : undefined;
+    return Math.min(r.max, Math.max(r.min, own ?? this.match.seconds));
+  }
   private get powerups() {
     return this.tokenRate > 0;
   }
@@ -184,7 +193,10 @@ export class Room {
           typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
         if (msg.mode && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
-        if (steps(msg.seconds, MATCH_SECONDS)) this.match.seconds = msg.seconds!;
+        if (steps(msg.seconds, secondsRange(this.match.mode))) {
+          this.match.seconds = msg.seconds!;
+          this.lengthSet = true;
+        }
         if (steps(msg.target, MATCH_TARGET)) this.match.target = msg.target!;
         return this.broadcastRoom();
       }
@@ -291,7 +303,7 @@ export class Room {
       {
         powerups: this.powerups,
         tokenGap: TOKEN_RATES[this.tokenRate]!.gap,
-        roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.match.seconds : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
         target: this.match.mode === "score" ? this.match.target : undefined,
         bonfire: this.match.mode === "bonfire",
         lastLight: this.match.mode === "lastlight",
@@ -355,7 +367,7 @@ export class Room {
       teams: this.teams,
       powerups: this.powerups,
       tokenRate: this.tokenRate,
-      match: { ...this.match },
+      match: { ...this.match, seconds: this.seconds() },
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,

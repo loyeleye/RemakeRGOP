@@ -89,6 +89,25 @@ describe("room", () => {
     expect(a.last("tick")!.snap.power).toBeDefined();
   });
 
+  it("bonfire runs 2 to 8 minutes, and a big bonfire shrine sets 4 minutes until the host picks", () => {
+    const room = new Room("ABCD", manualClock(), () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "match", mode: "bonfire" });
+    // The timed default of 2:00 is inside Bonfire's range, on a shrine with no length of its own.
+    a.send({ t: "shrine", shrine: "six-hearths" });
+    expect(a.last("room")!.room.match.seconds).toBe(120);
+    a.send({ t: "shrine", shrine: "ember-road" });
+    expect(a.last("room")!.room.match.seconds).toBe(240);
+    a.send({ t: "match", seconds: 60 }); // under Bonfire's two minutes: ignored
+    expect(a.last("room")!.room.match.seconds).toBe(240);
+    a.send({ t: "match", seconds: 480 });
+    expect(a.last("room")!.room.match.seconds).toBe(480);
+    // Back on a timed round, eight minutes is over the top, so it plays at five.
+    a.send({ t: "match", mode: "timed" });
+    expect(a.last("room")!.room.match.seconds).toBe(300);
+  });
+
   it("match settings: a timed round of the chosen length, or a race to a score", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
@@ -116,12 +135,12 @@ describe("room", () => {
     for (let i = 0; i < 120; i++) clock.fire(); // nobody banks, so every flame goes out
     expect(a.last("room")!.room.phase).toBe("results");
     a.send({ t: "lobby" });
-    a.send({ t: "match", mode: "bonfire", seconds: 90 });
+    a.send({ t: "match", mode: "bonfire", seconds: 150 });
     a.send({ t: "start" });
-    for (let i = 0; i < COUNTDOWN_TICKS + 150; i++) clock.fire();
+    for (let i = 0; i < COUNTDOWN_TICKS + 250; i++) clock.fire();
     expect(a.last("room")!.room.phase).toBe("results");
     expect(a.last("tick")!.snap.bonfire).toBeDefined();
-    expect(a.last("tick")!.snap.tick).toBe(150); // 90 s
+    expect(a.last("tick")!.snap.tick).toBe(250); // 150 s
   });
 
   it("lets a player reconnect with their token mid-round", () => {
