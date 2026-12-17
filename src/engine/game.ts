@@ -294,6 +294,8 @@ export interface Bug {
   seen: Pt;
   /** It fades at this tick. */
   until: number;
+  /** Bonfire: the tile its player chose; it sets its orb down there. */
+  to?: Pt;
 }
 
 export interface Wisp {
@@ -1836,11 +1838,13 @@ export class Game {
         used = true;
         break;
       case "fetch": {
+        // In Bonfire you choose where they bring your orbs: a tile within your pull's reach.
+        if (this.opts.bonfire && (!at || !spotOk("fetch", this.board, p.pos, at))) break;
         // Two lantern bugs, each after a different one of your orbs, picked at random.
         for (let k = 0; k < POWER.fetchBugs; k++) {
           const w = this.bugPick(p.guild);
           if (!w) break;
-          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false, seen: w.pos, until: this.tick + POWER.fetchLife });
+          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false, seen: w.pos, until: this.tick + POWER.fetchLife, ...(this.opts.bonfire && at ? { to: at } : {}) });
           used = true;
         }
         break;
@@ -2295,8 +2299,8 @@ export class Game {
       // The dark breaks a bug out of the light, unless it carries its orb.
       if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
       if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
-      // In Bonfire there is nothing to bank: the bug carries its orb to the fire (or to where the fire is heading).
-      const goal = b.carrying ? (this.opts.bonfire ? this.bonfireAt : c) : w.pos;
+      // In Bonfire there is nothing to bank: the bug carries its orb to the tile its player chose.
+      const goal = b.carrying ? (this.opts.bonfire ? b.to ?? this.bonfireAt : c) : w.pos;
       if (!samePt(b.pos, goal)) {
         const straight = pt(b.pos.x + sign(goal.x - b.pos.x), b.pos.y + sign(goal.y - b.pos.y));
         const ok = (q: Pt) => this.board.inside(q) && this.board.passable(q, Mover.Walker);
@@ -2327,7 +2331,7 @@ export class Game {
           // Set down inside the ring, the bug vanishes; the orb then counts like any other someone has moved.
           w.stirred = true;
           w.idle = 0;
-          if (this.inBonfire(w.pos) || samePt(w.pos, this.bonfireAt)) continue;
+          if (samePt(w.pos, b.to ?? this.bonfireAt)) continue;
         } else if (this.board.inBankZone(w.pos)) {
           // Home: it scores as the bug vanishes.
           this.bankWisp(w);

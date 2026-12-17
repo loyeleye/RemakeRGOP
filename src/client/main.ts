@@ -5,7 +5,7 @@ import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
+import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, TOKEN_RATES, powerTarget, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
@@ -625,7 +625,7 @@ function useItem() {
     aim = null;
     return renderHud();
   }
-  if (POWER_TARGET[p.item.kind] && !p.item.active) {
+  if (powerTarget(p.item.kind, !!snap?.bonfire) && !p.item.active) {
     aim = { kind: p.item.kind, hover: null };
     return renderHud();
   }
@@ -825,7 +825,7 @@ const endPointer = (e: PointerEvent) => {
     const tt = cam.toTile(x, y);
     const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
     const mine = snap?.players.find((q) => q.id === me);
-    if (POWER_TARGET[aim.kind] === "player") {
+    if (powerTarget(aim.kind, !!snap?.bonfire) === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
       if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
       act({ use: { player: who } });
@@ -1336,7 +1336,7 @@ function frame(now: number) {
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };
   world.render(st);
   drawOverlay(g, cam, st);
-  if (aim?.hover && mine) aim.ok = POWER_TARGET[aim.kind] === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
+  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
   drawMatch(g, cam, snap, prevSnap, t, now);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.

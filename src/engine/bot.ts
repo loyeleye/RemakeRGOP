@@ -1105,9 +1105,16 @@ function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem 
   const threats = rivals.filter((w) => toBank(w) <= 8).sort((x, y) => toBank(x) - toBank(y));
   const inReach = (p: Pt) => cheb(me.pos, p) <= POWER.placeReach;
   switch (item.kind) {
+    case "fetch":
+      if (game.opts.bonfire) {
+        // Bonfire: have them brought into the fire if it burns within reach; with the item about to go, to its own feet.
+        const f = game.bonfireAt;
+        if (mine.length >= 1 && !game.bonfireMoving() && spotOk("fetch", b, me.pos, f)) return { at: { x: f.x, y: f.y } };
+        return expiring ? { at: { x: me.pos.x, y: me.pos.y } } : null;
+      }
+    // falls through
     case "double":
     case "chain":
-    case "fetch":
       return mine.length >= (item.kind === "fetch" ? 1 : 2) || expiring || fumble ? {} : null;
     case "solar":
       // Charge orbs by touching them: worth it when it has some of its own in play.

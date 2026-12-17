@@ -118,6 +118,8 @@ export const POWER = {
   solarCharge: s(20),
   /** Fetcher: lantern bugs summoned, each after its own orb. */
   fetchBugs: 2,
+  /** Bonfire: the Fetcher's drop tile must be this near you (your pull's reach). */
+  fetchReach: 10,
   /** A lantern bug fades after this long, wherever it is. */
   fetchLife: s(45),
   /** Evil Eye: the offspring wakes 15 s after it's placed and lives 20 s. */
@@ -239,6 +241,11 @@ export const WALL_GROUND: readonly Tile[] = [Tile.Floor, Tile.Bloom, Tile.Glyph]
  * Can this item go on this spot, as far as the ground goes? The engine also checks nothing is
  * standing there; the client uses this to show a bad spot before you click.
  */
+/** How an item is aimed. In Bonfire the Fetcher needs a tile to bring your orbs to; elsewhere it flies them to the brazier. */
+export function powerTarget(kind: PowerKind, bonfire: boolean): "spot" | "player" | null {
+  return kind === "fetch" && bonfire ? "spot" : POWER_TARGET[kind];
+}
+
 export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean {
   if (!board.inside(at)) return false;
   switch (kind) {
@@ -250,6 +257,8 @@ export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean
     case "freeze":
     case "flare":
       return cheb(from, at) <= POWER.placeReach;
+    case "fetch":
+      return cheb(from, at) <= POWER.fetchReach && board.passable(at, Mover.Walker);
     default:
       return true;
   }

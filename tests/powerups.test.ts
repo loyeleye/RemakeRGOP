@@ -469,26 +469,33 @@ describe("power-ups", () => {
     expect(g.scores[0]).toBe(start + 2);
   });
 
-  it("Fetcher in Bonfire: the bugs carry your orbs to the fire and set them down in the ring; nothing is banked", () => {
+  it("Fetcher in Bonfire: you pick a tile within your pull's reach, and the bugs set your orbs down there; nothing is banked", () => {
     const g = new Game(openShrine(), duo, 7, 3, { powerups: true, bonfire: true, roundTicks: 1000 });
     g.step();
-    const at = g.bonfireAt;
     const mine = g.wisps.filter((w) => w.guild === 0);
-    // The fire burns at one of the four spots on the middle column; start well off to the side of it.
-    mine.forEach((w, i) => (w.pos = w.prev = pt(4 + i, 13)));
+    mine.forEach((w, i) => (w.pos = w.prev = pt(4 + i, 5)));
     for (const w of g.wisps.filter((w) => w.guild !== 0)) w.pos = w.prev = pt(1, 1);
     player(g, 1).pos = pt(4, 14);
     give(g, 1, "fetch");
+    // No tile, or one out of reach: nothing happens and the item is kept.
     g.command(1, { use: {} });
+    g.step();
+    g.command(1, { use: { at: { x: 4 + POWER.fetchReach + 1, y: 14 } } });
+    g.step();
+    expect(g.bugs).toEqual([]);
+    expect(player(g, 1).item?.kind).toBe("fetch");
+    const at = { x: 10, y: 16 };
+    g.command(1, { use: { at } });
     g.step();
     expect(g.bugs.length).toBe(2);
     const carried = g.bugs.map((b) => g.wisps[b.wisp]!);
-    let i = 0;
-    for (; i < 25 && g.bugs.length && !g.bonfireMoving(); i++) g.step();
+    const before = g.scores[0]!;
+    for (let i = 0; i < 30 && g.bugs.length; i++) g.step();
     expect(g.bugs).toEqual([]);
-    for (const w of carried) expect(Math.hypot(w.pos.x - at.x, w.pos.y - at.y)).toBeLessThanOrEqual(2.5);
-    // Only the ring's own pulses score in Bonfire; a bug banks nothing at the middle.
+    for (const w of carried) expect(w.pos).toEqual(at);
     expect(carried.every((w) => w.stirred)).toBe(true);
+    // The drop is well away from the fire's four spots on the middle column, so nothing scored.
+    expect(g.scores[0]).toBe(before);
   });
 
   it("Fetcher: any pull or push breaks the bug and the orb drops where it is", () => {
