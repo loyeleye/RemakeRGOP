@@ -1509,20 +1509,93 @@ export class World {
     island.position.y = -0.03;
     if (!drawnSky) g.add(island);
     else {
-      // No one slab: a rock shelf under every stretch of road, so the roads hang in the sky on their own.
-      const every = this.low ? 7 : 5;
-      let n = 0;
-      for (let y = 2; y < H; y += every)
-        for (let x = 2; x < W; x += every) {
-          if (b.tiles[y * W + x] === Tile.Edge) continue;
-          const r = every * 0.62 + ((x * 7 + y * 13) % 5) * 0.2;
-          const lobe = makeIsland({
-            rx: r, rz: r, depth: 7 + r * 2.2 + ((x + y) % 4) * 2, squareness: 2, seed: x * 31 + y * 17, ledge: 0,
-            spires: (x + y) % 3 === 0 ? 1 : 0, grass: th.soil, soil: th.soil, rock: th.rock, segments: 28, rings: 12,
-          });
-          lobe.position.set(this.worldX(b, x), -0.05 - (n++ % 7) * 0.003, this.worldZ(b, y));
-          g.add(lobe);
+      // No one slab and no lumps: one continuous cliff under every road. The rock hangs deeper the
+      // further it is from an edge, so a road has a shallow keel and a yard a deep root.
+      const dist = new Float32Array(W * H).fill(-1);
+      const queue: number[] = [];
+      for (let k = 0; k < W * H; k++) if (b.tiles[k] === Tile.Edge) { dist[k] = 0; queue.push(k); }
+      for (let q = 0; q < queue.length; q++) {
+        const k = queue[q]!, x = k % W, y = (k - x) / W;
+        for (const [dx, dy, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4], [1, -1, 1.4], [-1, 1, 1.4], [-1, -1, 1.4]] as const) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          const n = ny * W + nx;
+          if (dist[n]! >= 0 && dist[n]! <= dist[k]! + c) continue;
+          dist[n] = dist[k]! + c;
+          queue.push(n);
         }
+      }
+      const hash = (x: number, y: number) => {
+        const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+        return v - Math.floor(v);
+      };
+      const rockC = new THREE.Color(th.rock), soilC = new THREE.Color(th.soil), deepC = new THREE.Color(th.rock).multiplyScalar(0.45);
+      const pos: number[] = [], col: number[] = [];
+      const tint = (y: number, n: number) => {
+        const c = y > -1.2 ? soilC.clone().lerp(rockC, -y / 1.2) : rockC.clone().lerp(deepC, Math.min(1, (-y - 1.2) / 12));
+        return c.multiplyScalar(0.86 + n * 0.28);
+      };
+      const tri = (p: [number, number, number][]) => {
+        const n = hash(p[0]![0] + p[1]![0] * 3, p[0]![2] + p[2]![2] * 5);
+        for (const v of p) {
+          pos.push(v[0], v[1], v[2]);
+          const c = tint((p[0]![1] + p[1]![1] + p[2]![1]) / 3, n);
+          col.push(c.r, c.g, c.b);
+        }
+      };
+      // The root: a sheet under the land, one point a tile, hanging by its distance from the edge.
+      const under = (x: number, y: number): [number, number, number] | null => {
+        const d = dist[y * W + x]!;
+        if (d < 1) return null;
+        const n = hash(x, y), spike = hash(x * 3 + 1, y * 7 + 2) > 0.9 ? 2.5 + d : 0;
+        return [this.worldX(b, x) + (n - 0.5) * 0.5, -(1.1 + Math.pow(d - 1, 0.95) * (2.0 + n * 1.6) + spike), this.worldZ(b, y) + (hash(y, x) - 0.5) * 0.5];
+      };
+      for (let y = 0; y < H - 1; y++)
+        for (let x = 0; x < W - 1; x++) {
+          const a = under(x, y), c = under(x + 1, y), d = under(x, y + 1), e = under(x + 1, y + 1);
+          if (a && c && d) tri([a, c, d]);
+          if (c && e && d) tri([c, e, d]);
+          if (a && c && e && !d) tri([a, c, e]);
+          if (a && e && d && !c) tri([a, e, d]);
+        }
+      // The cliff face: a band that drops from the floor's own traced edge and leans in to meet the root.
+      const grad = (x: number, y: number) => {
+        const gx = coastField!(x + 0.3, y) - coastField!(x - 0.3, y), gy = coastField!(x, y + 0.3) - coastField!(x, y - 0.3);
+        const l = Math.hypot(gx, gy) || 1;
+        return [gx / l, gy / l] as const;
+      };
+      const bands: [number, number][] = [[0.02, -0.12], [-0.45, 0.1], [-1.2, 0.75], [-2.6, 1.3]];
+      for (const loop of traced(0.35)) {
+        const ringAt = (p: { x: number; y: number }, k: number): [number, number, number] => {
+          const [gx, gy] = grad(p.x, p.y), [yy, inn] = bands[k]!;
+          const o = k === 0 ? inn : inn + (hash(Math.round(p.x * 2), Math.round(p.y * 2) + k) - 0.5) * 0.35;
+          return [p.x + gx * o, yy - (k === 3 ? hash(Math.round(p.x), Math.round(p.y)) * 1.5 : 0), p.y + gy * o];
+        };
+        for (let i = 0; i < loop.length; i++) {
+          const p = loop[i]!, q = loop[(i + 1) % loop.length]!;
+          for (let k = 0; k < bands.length - 1; k++) {
+            const a = ringAt(p, k), c = ringAt(q, k), d = ringAt(p, k + 1), e = ringAt(q, k + 1);
+            tri([a, c, d]);
+            tri([c, e, d]);
+          }
+        }
+      }
+      const cliffGeo = new THREE.BufferGeometry();
+      cliffGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      cliffGeo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      cliffGeo.computeVertexNormals();
+      const cliff = new THREE.Mesh(cliffGeo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide }));
+      cliff.receiveShadow = true;
+      g.add(cliff);
+      // A dark kerb of basalt along every edge, so a road reads as built and its drop is clear.
+      const kerbMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(th.rock).multiplyScalar(0.6), roughness: 0.8 });
+      for (const loop of traced(0.4)) {
+        const pts = loop.filter((_, i) => i % 2 === 0).map((p) => new THREE.Vector3(p.x, 0.06, p.y));
+        if (pts.length < 4) continue;
+        const kerb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), pts.length * 2, 0.16, 6, true), kerbMat);
+        kerb.castShadow = true;
+        g.add(kerb);
+      }
     }
     // Each arm is a chain of overlapping plateaus that shrink toward the tip.
     if (shrine.isle?.arms?.length) {
@@ -1628,9 +1701,10 @@ export class World {
     let seed = 1;
     const ringSet = new Set(shrine.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
     // Plain pale stone on top and a dark face below, so a terrace reads as raised from straight above.
-    const highTop = new THREE.MeshStandardMaterial({ color: "#d9cfb4", roughness: 0.85 });
-    const highSide = new THREE.MeshStandardMaterial({ color: "#5c5546", roughness: 0.95 });
-    const stairTop = new THREE.MeshStandardMaterial({ color: "#c9a35c", roughness: 0.85 });
+    // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
+    const highTop = new THREE.MeshStandardMaterial({ color: drawnSky ? "#9c8468" : "#d9cfb4", roughness: 0.85 });
+    const highSide = new THREE.MeshStandardMaterial({ color: drawnSky ? "#3d2c22" : "#5c5546", roughness: 0.95 });
+    const stairTop = new THREE.MeshStandardMaterial({ color: drawnSky ? "#b98a52" : "#c9a35c", roughness: 0.85 });
     const highMat = [highSide, highSide, highTop, highSide, highSide, highSide];
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     // In a town, each block of wall is one building under one roof, not a house a tile.
