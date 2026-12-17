@@ -1737,10 +1737,9 @@ export class World {
     const ringSet = new Set(shrine.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
     // Plain pale stone on top and a dark face below, so a terrace reads as raised from straight above.
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
-    const highTop = new THREE.MeshStandardMaterial({ color: drawnSky ? "#9c8468" : "#d9cfb4", roughness: 0.85 });
     const highSide = new THREE.MeshStandardMaterial({ color: drawnSky ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: drawnSky ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    const highMat = [highSide, highSide, highTop, highSide, highSide, highSide];
+    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, drawnSky);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     // In a town, each block of wall is one building under one roof, not a house a tile.
     const built = new Set<number>();
@@ -1840,10 +1839,10 @@ export class World {
           const pl = makePlate(wx, wz);
           this.shrineGroup.add(pl.g);
           this.plates.push({ glow: pl.glow, q: quarterOf(x - b.center.x, y - b.center.y), i: y * W + x });
-        } else if (t === Tile.High || t === Tile.Stair) {
-          // High ground: a paved block a step above the floor; stairs are two treads up to it.
-          const top = t === Tile.High ? HIGH_Y : HIGH_Y / 2;
-          const blk = new THREE.Mesh(new THREE.BoxGeometry(1, top, 1), t === Tile.High ? highMat : stairMat);
+        } else if (t === Tile.Stair) {
+          // Stairs are two treads up to the high ground, which is drawn as one slab (addTerraces).
+          const top = HIGH_Y / 2;
+          const blk = new THREE.Mesh(new THREE.BoxGeometry(1, top, 1), stairMat);
           blk.position.set(wx, top / 2, wz);
           blk.castShadow = blk.receiveShadow = true;
           this.shrineGroup.add(blk);
@@ -2155,6 +2154,85 @@ export class World {
     };
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
     return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy;
+  }
+
+  /**
+   * High ground as one piece: a slab whose edge is traced smoothly through the tiles, a battered
+   * retaining wall down to the floor, and a band of paler capstones round the lip, so it reads as
+   * built up from the ground and not as stacked blocks.
+   */
+  private addTerraces(b: Board, g: THREE.Group, forge: boolean) {
+    const W = b.width, H = b.height, R = 2;
+    const isHigh = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.High ? 1 : 0);
+    // Stairs count as high where they touch it, so the slab runs up to the top tread without a gap.
+    const f = (gx: number, gy: number) => {
+      const tx = gx / R - 0.5, ty = gy / R - 0.5;
+      const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
+      return (isHigh(x0, y0) * (1 - fx) + isHigh(x0 + 1, y0) * fx) * (1 - fy) + (isHigh(x0, y0 + 1) * (1 - fx) + isHigh(x0 + 1, y0 + 1) * fx) * fy - 0.5;
+    };
+    const wx0 = this.worldX(b, 0) - 0.5, wz0 = this.worldZ(b, 0) - 0.5;
+    const top: number[] = [], topUv: number[] = [], wall: number[] = [], wallCol: number[] = [], cap: number[] = [];
+    const hash = (x: number, y: number) => {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const dark = new THREE.Color(forge ? "#3a2a22" : "#5c5546"), mid = new THREE.Color(forge ? "#6a4e3c" : "#8a8068");
+    type V = { x: number; z: number; cross: boolean };
+    for (let cy = 0; cy < H * R; cy++)
+      for (let cx = 0; cx < W * R; cx++) {
+        const cs = [[cx, cy], [cx + 1, cy], [cx + 1, cy + 1], [cx, cy + 1]] as const;
+        const val = cs.map(([x, y]) => f(x, y));
+        if (val.every((q) => q < 0)) continue;
+        const poly: V[] = [];
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4, a = val[i]!, c = val[j]!;
+          if (a >= 0) poly.push({ x: wx0 + cs[i]![0] / R, z: wz0 + cs[i]![1] / R, cross: false });
+          if (a >= 0 !== c >= 0) {
+            const t = a / (a - c);
+            poly.push({ x: wx0 + (cs[i]![0] + (cs[j]![0] - cs[i]![0]) * t) / R, z: wz0 + (cs[i]![1] + (cs[j]![1] - cs[i]![1]) * t) / R, cross: true });
+          }
+        }
+        for (let i = 1; i + 1 < poly.length; i++)
+          for (const p of [poly[0]!, poly[i]!, poly[i + 1]!]) {
+            top.push(p.x, HIGH_Y, p.z);
+            topUv.push(p.x * 0.25, p.z * 0.25);
+          }
+        for (let i = 0; i < poly.length; i++) {
+          const p = poly[i]!, q = poly[(i + 1) % poly.length]!;
+          if (!p.cross || !q.cross) continue;
+          // The lip between two crossings: a wall below it, leaning out, and capstones just inside it.
+          let nx = q.z - p.z, nz = -(q.x - p.x);
+          const l = Math.hypot(nx, nz) || 1;
+          nx /= l; nz /= l;
+          const mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2;
+          const inside = (x: number, z: number) => f((x - wx0) * R, (z - wz0) * R);
+          if (inside(mx + nx * 0.3, mz + nz * 0.3) > inside(mx - nx * 0.3, mz - nz * 0.3)) { nx = -nx; nz = -nz; }
+          const lean = 0.2, yTop = HIGH_Y;
+          const quad = (a: number[], c: number[], d: number[], e: number[], into: number[]) => into.push(...a, ...c, ...d, ...c, ...e, ...d);
+          quad([p.x, yTop, p.z], [q.x, yTop, q.z], [p.x + nx * lean, 0, p.z + nz * lean], [q.x + nx * lean, 0, q.z + nz * lean], wall);
+          const n = hash(Math.round(mx * 2), Math.round(mz * 2));
+          for (let k = 0; k < 6; k++) {
+            const c = (k === 0 || k === 1 || k === 3 ? mid : dark).clone().multiplyScalar(0.85 + n * 0.3);
+            wallCol.push(c.r, c.g, c.b);
+          }
+          quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x - nx * 0.3, yTop + 0.05, p.z - nz * 0.3], [q.x - nx * 0.3, yTop + 0.05, q.z - nz * 0.3], cap);
+          quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x + nx * 0.06, yTop - 0.12, p.z + nz * 0.06], [q.x + nx * 0.06, yTop - 0.12, q.z + nz * 0.06], cap);
+        }
+      }
+    const mesh = (pos: number[], mat: THREE.Material, uv?: number[], col?: number[]) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      if (uv) geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      if (col) geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+    };
+    const slag = forge ? tex("textures/ember-road-slag.webp", 1) : null;
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffe9d2" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide }), undefined, wallCol);
+    mesh(cap, new THREE.MeshStandardMaterial({ color: forge ? "#b89a7c" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
   }
 
   /**
