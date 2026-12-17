@@ -200,6 +200,13 @@ const SHRINE_TINTS: Record<string, [string, string]> = {
   glacier: ["#8fd0e8", "#1f3a52"],
   "old-bastion": ["#8a7a6a", "#2a2420"],
   "sunwell-terrace": ["#e0a040", "#4a2a10"],
+  "lantern-market": ["#d08a40", "#3a2030"],
+  "shattered-moon": ["#7a84c8", "#12163a"],
+  "sundial-court": ["#e0c890", "#5a4a30"],
+  "six-hearths": ["#e07030", "#3a1a10"],
+  "ember-road": ["#c85020", "#301008"],
+  "aqueduct-courts": ["#5aa0b8", "#2a3a40"],
+  "thornwood-maze": ["#4a8a3a", "#162a14"],
 };
 
 /** A lamplighter figure for the lineup: Tide and Grove wear the borrowed robes, re-dyed. */
@@ -381,8 +388,11 @@ function renderRail(myVote: string | null) {
     });
     rail.replaceChildren(...cards);
   }
+  const mode = room.match?.mode ?? "timed";
   for (const c of cards) {
     const id = c.dataset.id!;
+    // Only the shrines built for this match type are on offer.
+    c.hidden = !shrineById(id).modes.includes(mode);
     c.setAttribute("aria-pressed", String(myVote === id));
     c.classList.toggle("leading", id === leading);
     const voters = room.players.filter((p) => p.vote === id);

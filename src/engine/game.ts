@@ -598,7 +598,10 @@ export class Game {
       };
       const fair = this.fairSpots().filter((q) => cheb(q, this.board.center) >= 3 && this.board.passable(q, Mover.Walker));
       const clear = fair.filter(open);
-      this.bonfireSpots = clear.length >= 2 ? clear : fair;
+      const hearths = this.shrine.hearths;
+      // A road always has a middle hearth: on a four-guild cross it's the old brazier itself.
+      const mid = this.shrine.hearthRoute === "road" && !hearths.some((q) => cheb(q, this.board.center) <= 1) ? [this.board.center] : [];
+      this.bonfireSpots = hearths.length >= 2 ? [...mid, ...hearths] : clear.length >= 2 ? clear : fair;
       this.bonfireAt = this.pickBonfire(null);
       this.bonfireMoves = BONFIRE.hold;
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
@@ -1301,9 +1304,54 @@ export class Game {
   }
 
   private pickBonfire(not: Pt | null): Pt {
+    const route = this.shrine.hearths.length >= 2 ? this.shrine.hearthRoute : null;
+    if (route) return this.nextHearth(route, not);
     const far = this.bonfireSpots.filter((q) => !not || Math.hypot(q.x - not.x, q.y - not.y) >= 5);
     const pool = far.length ? far : this.bonfireSpots;
     return pool[this.rng.int(pool.length)] ?? this.board.center;
+  }
+
+  /**
+   * The next hearth on a Bonfire shrine's route. Clockwise: round the island in turn. Road: one
+   * hearth along the arms, toward the end of the guild with the lowest score (a tie picks at random).
+   */
+  private nextHearth(route: "clockwise" | "road", from: Pt | null): Pt {
+    const c = this.board.center;
+    const spots = this.bonfireSpots;
+    const ang = (p: Pt) => Math.atan2(p.y - c.y, p.x - c.x);
+    const dist = (p: Pt) => Math.hypot(p.x - c.x, p.y - c.y);
+    if (route === "clockwise") {
+      const ring = [...spots].sort((a, b) => ang(a) - ang(b));
+      if (!from) return ring[this.rng.int(ring.length)]!;
+      const i = ring.findIndex((p) => samePt(p, from));
+      return ring[(i + 1) % ring.length]!;
+    }
+    // Road: arms run out from the middle hearth, one per guild's end.
+    const mid = spots.reduce((b, p) => (dist(p) < dist(b) ? p : b));
+    if (!from) return mid;
+    const armOf = (p: Pt) => Math.round(ang(p) / (Math.PI / 2));
+    const homeArm = (g: number) => {
+      const st = this.shrine.starts[g] ?? [];
+      const sx = st.reduce((s, p) => s + p.x, 0) / (st.length || 1), sy = st.reduce((s, p) => s + p.y, 0) / (st.length || 1);
+      // The arm whose direction is nearest the guild's starts.
+      let best: Pt | null = null;
+      for (const p of spots) {
+        if (samePt(p, mid)) continue;
+        const d = Math.abs(Math.atan2(Math.sin(ang(p) - Math.atan2(sy - c.y, sx - c.x)), Math.cos(ang(p) - Math.atan2(sy - c.y, sx - c.x))));
+        if (!best || d < Math.abs(Math.atan2(Math.sin(ang(best) - Math.atan2(sy - c.y, sx - c.x)), Math.cos(ang(best) - Math.atan2(sy - c.y, sx - c.x))))) best = p;
+      }
+      return best ? armOf(best) : 0;
+    };
+    const low = Math.min(...this.scores);
+    const lows = this.scores.flatMap((s, g) => (s === low ? [g] : []));
+    const target = homeArm(lows[this.rng.int(lows.length)]!);
+    const onArm = (a: number) => spots.filter((p) => !samePt(p, mid) && armOf(p) === a).sort((p, q) => dist(p) - dist(q));
+    if (samePt(from, mid)) return onArm(target)[0] ?? mid;
+    const arm = onArm(armOf(from));
+    const i = arm.findIndex((p) => samePt(p, from));
+    const inward = i > 0 ? arm[i - 1]! : mid;
+    if (armOf(from) !== target) return inward;
+    return arm[i + 1] ?? inward;
   }
 
   private bonfireTick() {

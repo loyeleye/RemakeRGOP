@@ -1466,6 +1466,28 @@ export class World {
     }
 
     for (const r of shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
+    if (shrine.hearths.length) {
+      // Bonfire hearths: a low round dais of stone with a ring of kerb stones and a bed of cold ash.
+      const stone = new THREE.MeshStandardMaterial({ map: floorTex, color: "#b0a49a", roughness: 0.85 });
+      const ash = new THREE.MeshStandardMaterial({ color: "#3a2a24", emissive: "#5a1a08", emissiveIntensity: 0.6, roughness: 1 });
+      shrine.hearths.forEach((p, i) => {
+        const x = this.worldX(b, p.x), z = this.worldZ(b, p.y);
+        const dais = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, 0.12, 48), stone);
+        dais.position.set(x, 0.06, z);
+        dais.receiveShadow = true;
+        g.add(dais);
+        const bed = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.8, 0.16, 24), ash);
+        bed.position.set(x, 0.1, z);
+        g.add(bed);
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2 + i;
+          const kerb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), stone);
+          kerb.position.set(x + Math.cos(a) * 0.95, 0.16, z + Math.sin(a) * 0.95);
+          kerb.castShadow = true;
+          g.add(kerb);
+        }
+      });
+    }
     if (shrine.gimmicks?.sundial) {
       // The dial's hour marks: a bronze peg where each of the eight shadow lines begins.
       const bronze = new THREE.MeshStandardMaterial({ color: "#b8863a", metalness: 0.6, roughness: 0.35, emissive: "#3a2008" });

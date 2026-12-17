@@ -5,9 +5,11 @@
 //   .  floor        #  shrine wall     o  boulder       ~  pool     (space) open sky
 //   *  ice (slides you the way you face)
 //   B  brazier      a  Dawn wisp spawn b  Dusk wisp spawn
+//   H  Bonfire hearth (floor)
 //   1  Dawn start   2  Dusk start   :  rift (open sky: wisps float over, nobody walks)
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
+import { MATCH_MODES, type MatchMode } from "./protocol.js";
 
 export interface ShrineDef {
   id: string;
@@ -34,6 +36,14 @@ export interface ShrineDef {
   farSpawns?: { band: [number, number]; share: number };
   /** A share of wisps appear on pools in this band instead (of those not sent far out). */
   poolSpawns?: { band: [number, number]; share: number };
+  /**
+   * Built for Bonfire: the fire burns only on the hearths drawn as `H`, in this order.
+   * "clockwise" visits them round the island; "road" steps one hearth at a time along the
+   * arms, toward the guild with the lowest score.
+   */
+  hearths?: "clockwise" | "road";
+  /** Match types this shrine is offered for (default: all of them). */
+  modes?: MatchMode[];
 }
 
 export interface Gimmicks {
@@ -365,6 +375,10 @@ export interface Shrine {
   gimmicks: Gimmicks;
   /** The island's shape in played tiles (scaled), or null. */
   isle: IsleShape | null;
+  /** Bonfire hearths (drawn `H`), and how the fire moves between them; empty for random spots. */
+  hearths: Pt[];
+  hearthRoute: "clockwise" | "road" | null;
+  modes: MatchMode[];
 }
 
 /**
@@ -887,6 +901,130 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "     ..............",
     ],
   },
+  {
+    id: "six-hearths",
+    name: "Six Hearths",
+    blurb: "Built for Bonfire. Six raised hearths ring a dry well, each with its own way in: one on a sheet of ice, one in a colonnade, one in a walled garden with a pool beside it. The fire visits them clockwise, so you always know where it goes next.",
+    isle: { radius: 13.2, squareness: 2.1, coves: 0.05, heads: 0.04, seed: 53 },
+    rings: [],
+    hearths: "clockwise",
+    modes: ["bonfire"],
+    spawnBand: [4, 18],
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                .....                ",
+      "             .o.......o.             ",
+      "           ......***......           ",
+      "          ......*****......          ",
+      "         .......**H**.......         ",
+      "        .a.#....*****.###.#b#        ",
+      "       ..#...#.a.***.b......#.       ",
+      "       ..............~~.....#.       ",
+      "      ..#..H..#......~~..H..#..      ",
+      "      ............o..~~.....#..      ",
+      "      oa.#...#.......~~......bo      ",
+      "     ......#....................     ",
+      "     .1.......................2.     ",
+      "     ..............",
+    ],
+  },
+  {
+    id: "ember-road",
+    name: "Ember Road",
+    blurb: "Built for Bonfire. A long ridge from Dawn's end to Dusk's with five hearths along the road, and walled flank paths either side with doorways down to it, so there's always another way in. Each move takes the fire one hearth toward the end of the guild that's behind, so the fight rolls up and down the road. With four guilds the road becomes a cross.",
+    isle: { radius: 17.6, squareness: 2.6, coves: 0.04, heads: 0.04, seed: 59, stretch: [1, 0.54] },
+    rings: [],
+    hearths: "road",
+    modes: ["bonfire"],
+    spawnBand: [2, 14],
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "             ...........             ",
+      "         .......o...........         ",
+      "       .......a.......b.......       ",
+      "     ....#..#####...#####..#....     ",
+      "    o...................o......o.    ",
+      "   .......a...............b.......   ",
+      "  ..###..####..#######..####..###..  ",
+      " ................................... ",
+      " 1..a....o.....o................b..2 ",
+      " .....H.....H.....H",
+    ],
+  },
+  {
+    id: "aqueduct-courts",
+    name: "Aqueduct Courts",
+    blurb: "Built for Bonfire. Three courtyards on an old aqueduct, each with a hearth, joined three ways: a wide open avenue, a narrow covered colonnade, and a canal you can't walk but can pull wisps across from its far bank.",
+    isle: { radius: 17.4, squareness: 2.8, coves: 0.04, heads: 0.03, seed: 61, stretch: [1, 0.62] },
+    rings: [],
+    hearths: "road",
+    modes: ["bonfire"],
+    spawnBand: [2, 16],
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "             ........###             ",
+      "          ...........#.....          ",
+      "       ..............#........       ",
+      "      ....o.o.o......#...b.....      ",
+      "    .....######......#...........    ",
+      "   ....a..............~~~~~~......   ",
+      "  .#.#.....a....o...o.~~~~~~.b.....  ",
+      "  .#.#...######.......~~~~~~.......  ",
+      " ................................... ",
+      " .1..........a.........b..........2. ",
+      " .....H...........H",
+    ],
+  },
+  {
+    id: "thornwood-maze",
+    name: "Thornwood Maze",
+    blurb: "Built for Bonfire. A hedge maze with four hearths in clearings. Every clearing has three ways in: a short open path from the middle, a covered lane between two hedges, and an ice chute that slides you in fast. The fire goes round them clockwise.",
+    isle: { radius: 13.6, squareness: 2.3, coves: 0.04, heads: 0.04, seed: 67 },
+    rings: [],
+    hearths: "clockwise",
+    modes: ["bonfire"],
+    spawnBand: [3, 18],
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "               .......               ",
+      "            .............            ",
+      "           **...........**           ",
+      "         ..**...o...o...**..         ",
+      "        ...**...........**...        ",
+      "        ###**##..a.b..##**###        ",
+      "       .#...................#.       ",
+      "      ..#....a.........b....#..      ",
+      "      .....H.............H.....      ",
+      "      .........###.###.........      ",
+      "     #a.#......#.....#......#.b#     ",
+      "     #..#......#.....#......#..#     ",
+      "     #..###1.o.........o.2###..#     ",
+      "     ..............",
+    ],
+  },
 ];
 
 const TILE_OF: Record<string, Tile> = {
@@ -943,10 +1081,12 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   const tiles: Tile[] = [];
   const wispSpawns: Pt[][] = Array.from({ length: teams }, () => []);
   const starts: Pt[][] = Array.from({ length: teams }, () => []);
+  const hearthTiles: Pt[] = [];
   rows.forEach((row, y) => {
     if (row.length !== width) throw new Error(`${def.id}: row ${y} is ${row.length} wide, expected ${width}`);
     [...row].forEach((ch, x) => {
       tiles.push(TILE_OF[ch] ?? Tile.Floor);
+      if (ch === "H") hearthTiles.push(pt(x, y));
       const sp = SPAWN_TEAM[ch], st = START_TEAM[ch];
       if (sp !== undefined && sp < teams) wispSpawns[sp]!.push(pt(x, y));
       if (st !== undefined && st < teams) starts[st]!.push(pt(x, y));
@@ -962,7 +1102,30 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
     const d = board.bankFlow();
     for (let i = 0; i < tiles.length; i++) if (tiles[i] === Tile.Floor && d[i]! >= 2 * every && d[i]! % every === 0) tiles[i] = Tile.Glyph;
   }
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES] };
+}
+
+/** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */
+function clusterCentres(tiles: Pt[]): Pt[] {
+  const left = new Set(tiles.map((p) => `${p.x},${p.y}`));
+  const out: Pt[] = [];
+  for (const p of tiles) {
+    if (!left.has(`${p.x},${p.y}`)) continue;
+    const group: Pt[] = [];
+    const stack = [p];
+    left.delete(`${p.x},${p.y}`);
+    while (stack.length) {
+      const q = stack.pop()!;
+      group.push(q);
+      for (const d of DIRS) {
+        const k = `${q.x + d.x},${q.y + d.y}`;
+        if (left.has(k)) (left.delete(k), stack.push(pt(q.x + d.x, q.y + d.y)));
+      }
+    }
+    const mx = group.reduce((s, q) => s + q.x, 0) / group.length, my = group.reduce((s, q) => s + q.y, 0) / group.length;
+    out.push(group.reduce((b, q) => (Math.hypot(q.x - mx, q.y - my) < Math.hypot(b.x - mx, b.y - my) ? q : b)));
+  }
+  return out;
 }
 
 /**

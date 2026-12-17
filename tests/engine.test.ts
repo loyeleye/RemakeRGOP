@@ -106,7 +106,8 @@ describe("shrines", () => {
   it("ring the brazier with archways: pillars where the style says, walkable gaps between", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
-      expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways.
+      if (!s.hearthRoute) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -792,5 +793,15 @@ describe("match types", () => {
     const plain = new Game(openShrine(), two, 7, 2, { roundTicks: 1000 });
     for (let i = 0; i < 60; i++) plain.step();
     expect(plain.wisps.some((w) => w.golden)).toBe(false);
+  });
+});
+
+describe("bonfire maps", () => {
+  it("give every hearth-route shrine at least three hearths in both sizes, and only offer it for Bonfire", () => {
+    for (const s of allShrines().filter((s) => s.hearthRoute)) {
+      expect(s.hearths.length, s.name).toBeGreaterThanOrEqual(3);
+      expect(shrineFor(s.id, 4).hearths.length, s.name).toBeGreaterThanOrEqual(3);
+      expect(s.modes, s.name).toEqual(["bonfire"]);
+    }
   });
 });

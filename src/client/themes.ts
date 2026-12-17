@@ -8,7 +8,7 @@ import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge";
 
 export interface Theme {
   name: string;
@@ -547,6 +547,110 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  "six-hearths": {
+    name: "Six Hearths",
+    floor: "ember-quarry",
+    grass: "#7a6a3a",
+    soil: "#6a3a28",
+    rock: "#7a5a4a",
+    sky: { zenith: "#1a1640", sky: "#6a3050", haze: "#f08a4a", below: "#3a1a30", stars: 1 },
+    fog: "#7a3a40",
+    clouds: "#e0a080",
+    hemi: ["#ffd0a0", "#3a2028", 0.9],
+    sun: ["#ff9a50", 2.4],
+    exposure: 1.1,
+    wall: "rampart",
+    boulder: "boulder",
+    tint: "#c8a890",
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      for (let i = 0; i < 10; i++) {
+        const p = d.ring(Math.PI * (1.04 + (i / 9) * 0.92), 1.4);
+        add(d.group, i % 2 ? makeColumn(2.4, i) : makeStoneBlock(1.2, i), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => add(t.group, makeStoneBlock(1.1, i + 3), t.r * 0.3, 0, 0));
+    },
+  },
+  "ember-road": {
+    name: "Ember Road",
+    floor: "volcano",
+    grass: "#5a4a30",
+    soil: "#5a2a18",
+    rock: "#4a3a3a",
+    sky: { zenith: "#2a1a3a", sky: "#8a3a30", haze: "#f0904a", below: "#3a1a20", stars: 0 },
+    fog: "#8a4a3a",
+    clouds: "#d08a6a",
+    hemi: ["#ffc890", "#2a1818", 0.95],
+    sun: ["#ffa060", 2.6],
+    exposure: 1.05,
+    wall: "rampart",
+    boulder: "boulder",
+    tint: "#9a7a6a",
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      for (let i = 0; i < 8; i++) {
+        const p = d.ring(Math.PI * (1.06 + (i / 7) * 0.88), 1.3);
+        add(d.group, makeStoneBlock(1 + (i % 3) * 0.4, i + 11), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => add(t.group, makeStoneBlock(1, i + 5), 0, 0, 0));
+    },
+  },
+  "aqueduct-courts": {
+    name: "Aqueduct Courts",
+    floor: "tidepool-steps",
+    grass: "#8ab050",
+    soil: "#b08050",
+    rock: "#d0b890",
+    sky: DAY_SKY,
+    fog: "#b8d0f0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a6a50", 1.2],
+    sun: ["#fff0d0", 3.1],
+    exposure: 1,
+    wall: "rampart",
+    boulder: "boulder",
+    tint: "#f0e0c8",
+    particles: null,
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const p = d.ring(Math.PI * (1.02 + (i / 11) * 0.96), 1.2);
+        add(d.group, makeColumn(3 + (i % 2) * 0.6, i), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        pond(t.group, t.r * 0.45, "#4fb0d8");
+        add(t.group, makeColumn(2.2, i + 4), t.r * 0.35, 0, 0);
+      });
+    },
+  },
+  "thornwood-maze": {
+    name: "Thornwood Maze",
+    floor: "moss-hollow",
+    grass: "#3a7a30",
+    soil: "#5a4030",
+    rock: "#6a6a58",
+    sky: { zenith: "#1a3a7a", sky: "#6aa0d8", haze: "#c8e0c0", below: "#3a6a8a", stars: 0 },
+    fog: "#a0c0b0",
+    clouds: "#ffffff",
+    hemi: ["#e8f8e0", "#30402a", 1.1],
+    sun: ["#fff4d8", 2.8],
+    exposure: 1,
+    wall: "hedge",
+    boulder: "mushrooms",
+    particles: "pollen",
+    scatter: (size, seed) => makeTree(size, seed),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const p = d.ring(Math.PI * (1.02 + (i / 11) * 0.96), 1.3 + (i % 2) * 0.6);
+        add(d.group, makeTree(1.8 + (i % 3) * 0.4, i + 70), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 3; k++) add(t.group, makeTree(1.4 + k * 0.3, i * 6 + k), Math.cos(k * 2.1) * t.r * 0.4, 0, Math.sin(k * 2.1) * t.r * 0.35);
+      });
+    },
+  },
 };
 
 export function themeFor(id: string): Theme {
@@ -582,6 +686,8 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeHouse(seed);
     case "stall":
       return makeStall(seed);
+    case "hedge":
+      return makeHedge(seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {
@@ -722,6 +828,30 @@ function makeHouse(seed: number, scale = 1) {
     w.position.set(Math.sin(a) * 0.5 * scale, h * 0.75, Math.cos(a) * 0.5 * scale);
     w.rotation.y = a;
     g.add(w);
+  }
+  shadows(g);
+  return g;
+}
+
+const hedgeMats = ["#2f6a2a", "#2a5e2a", "#357430"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
+const thornMat = new THREE.MeshStandardMaterial({ color: "#d86a8a", emissive: "#401020", roughness: 0.8 });
+
+/** A clipped hedge block filling one tile, a little lumpy on top, now and then with a flower. */
+function makeHedge(seed: number) {
+  const g = new THREE.Group();
+  const h = 1.5 + rnd(seed, 1) * 0.3;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.02, h, 1.02, 3, 0.18), hedgeMats[Math.floor(rnd(seed, 2) * hedgeMats.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  for (let k = 0; k < 2; k++) {
+    const lump = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), body.material);
+    lump.position.set((rnd(seed, 3 + k) - 0.5) * 0.5, h - 0.05, (rnd(seed, 5 + k) - 0.5) * 0.5);
+    g.add(lump);
+  }
+  if (rnd(seed, 7) > 0.6) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), thornMat);
+    f.position.set(0.52, h * 0.6, (rnd(seed, 8) - 0.5) * 0.6);
+    g.add(f);
   }
   shadows(g);
   return g;
