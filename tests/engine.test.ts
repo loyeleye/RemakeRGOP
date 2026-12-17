@@ -1213,16 +1213,14 @@ describe("Six Hearths nightfall", () => {
     expect(a.pos).toEqual(shrine().starts[0]![0]);
   });
 
-  it("puts a golden wisp by the well at nightfall when golden wisps are on, and none when they are off", () => {
-    const on = village({ golden: true, roundTicks: 1000 });
-    for (const w of on.wisps) w.golden = false;
-    while (on.tick < nf.day) { on.step(); for (const w of on.wisps) w.golden = false; }
-    on.step();
-    const gold = on.wisps.filter((w) => w.golden);
-    expect(gold.length).toBe(1);
-    expect(cheb(gold[0]!.pos, on.board.center)).toBeLessThanOrEqual(3);
-    const off = village({ roundTicks: 1000 });
-    while (off.tick <= nf.day) off.step();
-    expect(off.wisps.some((w) => w.golden)).toBe(false);
+  it("puts a golden wisp by the well at every nightfall, whether or not random golden wisps are on", () => {
+    for (const opts of [{ golden: true, roundTicks: 1000 }, { roundTicks: 1000 }]) {
+      const g = village(opts);
+      while (g.tick < nf.day) { g.step(); for (const w of g.wisps) w.golden = false; }
+      g.step();
+      const gold = g.wisps.filter((w) => w.golden);
+      expect(gold.length).toBe(1);
+      expect(cheb(gold[0]!.pos, g.board.center)).toBeLessThanOrEqual(3);
+    }
   });
 });

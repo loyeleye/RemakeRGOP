@@ -2332,8 +2332,9 @@ export class Game {
         s.out = false;
         s.pos = s.prev = s.home;
       }
-      // The night prize: a golden wisp by the well in the middle, if golden wisps are on and none is about.
-      if (this.opts.golden && !this.wisps.some((w) => w.golden)) this.nightPrize();
+      // The night prize: a golden wisp by the well in the middle. It is part of the map, so it comes whether
+      // or not the lobby's golden wisp setting (the random ones) is on.
+      if (!this.wisps.some((w) => w.golden)) this.nightPrize();
     }
     for (const s of this.standers) {
       if (s.out) continue;
