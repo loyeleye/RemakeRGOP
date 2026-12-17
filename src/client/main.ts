@@ -304,7 +304,7 @@ function renderLobby() {
   gold.checked = !!m.golden;
   $("opt-target").hidden = m.mode !== "score";
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
-  const ownLen = m.mode === "bonfire" ? shrineById(room.shrine).bonfireRange : undefined;
+  const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams).bonfireRange : undefined;
   const len = ownLen ? { min: ownLen[0], max: ownLen[1] } : secondsRange(m.mode);
   $<HTMLInputElement>("match-len").min = String(len.min);
   $<HTMLInputElement>("match-len").max = String(len.max);

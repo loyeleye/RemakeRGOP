@@ -89,9 +89,10 @@ describe("shrines", () => {
       const turn = (p: { x: number; y: number }) => `${N - p.y},${p.x}`;
       for (let y = 0; y <= N; y++)
         for (let x = 0; x <= N; x++) {
-          // A crystal mirror turned a quarter lies along the other diagonal.
+          // A crystal mirror turned a quarter lies along the other diagonal, and a slide's way down turns with it.
           const t = b.tile(pt(x, y));
-          const turned = t === Tile.CrystalA ? Tile.CrystalB : t === Tile.CrystalB ? Tile.CrystalA : t;
+          const slid: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
+          const turned = t === Tile.CrystalA ? Tile.CrystalB : t === Tile.CrystalB ? Tile.CrystalA : slid[t] ?? t;
           expect(b.tile(pt(N - y, x)), `${s.id} (${x},${y})`).toBe(turned);
         }
       for (let k = 0; k < 4; k++) {
@@ -1303,6 +1304,55 @@ describe("Thornwood Maze", () => {
         expect(seen.size).toBe(all);
       }
     }
+  });
+
+  it("four guilds: its own map, the same from all four gates, slides turned with it, nowhere cut off", () => {
+    const s = shrineFor("thornwood-maze", 4), b = s.board, N = b.width;
+    expect(b.height).toBe(N);
+    expect(s.starts.length).toBe(4);
+    expect(s.hearths.length).toBe(8);
+    expect(s.gimmicks.groves!.length).toBe(5);
+    expect(s.bonfireRange).toEqual([360, 1080]);
+    expect(shrine().bonfireRange).toEqual([360, 720]);
+    // A quarter turn clockwise: (x, y) -> (N-1-y, x); a slide's way down turns with it.
+    const turn: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
+    let odd = 0, slides = 0;
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const here = b.tiles[y * N + x]!;
+        if (slideDir(here)) slides++;
+        if ((turn[here] ?? here) !== b.tiles[x * N + (N - 1 - y)]) odd++;
+      }
+    expect(odd).toBe(0);
+    expect(slides).toBeGreaterThan(0);
+    const p = (i: number) => pt(i % N, Math.floor(i / N));
+    const walk = (i: number) => b.passable(p(i), Mover.Walker);
+    const out = new Map<number, number[]>(), back = new Map<number, number[]>();
+    b.tiles.forEach((_, i) => {
+      if (!walk(i)) return;
+      for (const d of DIRS) {
+        if (!b.canStep(p(i), d.x, d.y, Mover.Walker)) continue;
+        const k = i + d.y * N + d.x;
+        (out.get(i) ?? out.set(i, []).get(i)!).push(k);
+        (back.get(k) ?? back.set(k, []).get(k)!).push(i);
+      }
+    });
+    const all = b.tiles.filter((_, i) => walk(i)).length;
+    expect(all).toBeGreaterThan(6500);
+    for (const st of s.starts)
+      for (const g of [out, back]) {
+        const from = st[0]!.y * N + st[0]!.x;
+        const seen = new Set([from]);
+        const open = [from];
+        while (open.length) for (const n of g.get(open.pop()!) ?? []) if (!seen.has(n)) (seen.add(n), open.push(n));
+        expect(seen.size).toBe(all);
+      }
+    // It plays: five fists, a Solar Jump in every grove, a teleport stone at each end of four pairs.
+    const g = new Game(s, [0, 1, 2, 3].map((k) => ({ id: k + 1, guild: k as 0, name: "P" + k })), 3, 4, { bonfire: true });
+    for (let k = 0; k < MAZE.grove + 3; k++) g.step();
+    expect(g.fists.length).toBe(5);
+    expect(g.tokens.length).toBe(5);
+    expect(new Set(g.tokens.map((tk) => tk.kind)).size).toBe(1);
   });
 
   it("lets you down a slide on foot but not back up it, and a wisp across it both ways", () => {

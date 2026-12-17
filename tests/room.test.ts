@@ -113,6 +113,12 @@ describe("room", () => {
     expect(a.last("room")!.room.match.seconds).toBe(720);
     a.send({ t: "match", seconds: 300 }); // under the maze's six minutes: ignored
     expect(a.last("room")!.room.match.seconds).toBe(720);
+    // With four guilds it is a bigger maze, and may run to 18 minutes.
+    a.send({ t: "teams", teams: 4 });
+    a.send({ t: "match", seconds: 1080 });
+    expect(a.last("room")!.room.match.seconds).toBe(1080);
+    a.send({ t: "teams", teams: 2 });
+    expect(a.last("room")!.room.match.seconds).toBe(720);
     a.send({ t: "shrine", shrine: "ember-road" });
     expect(a.last("room")!.room.match.seconds).toBe(600);
     a.send({ t: "match", seconds: 240 });
