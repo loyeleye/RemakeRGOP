@@ -884,7 +884,8 @@ function makeBridgeSlab(x: number, z: number, spoke: boolean, seed: number, ston
 }
 
 /** How far high ground stands above the floor. */
-const HIGH_Y = 0.7;
+/** How far high ground stands above the floor. A forge mesa is a real cliff; a garden terrace is a step. */
+let HIGH_Y = 0.7;
 
 /** A sun glyph: a gold rune set flat in the floor. */
 const GLYPH_GEO = new THREE.RingGeometry(0.12, 0.44, 8);
@@ -1499,6 +1500,7 @@ export class World {
     // Tentacle islands: trace the edge from the rules' own coast field instead of a radius.
     // Roads over open sky (Ember Road): the board draws its own sky, so the edge is traced from the tiles.
     const drawnSky = !shrine.outline && b.tiles.includes(Tile.Edge);
+    HIGH_Y = drawnSky ? 1.5 : 0.7;
     const land = (wx: number, wy: number) => {
       const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
@@ -1848,10 +1850,10 @@ export class World {
             for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (b.tiles[(y + ey) * W + x + ex] === Tile.High) { dx = ex; dy = ey; break; }
             const h = (k: number) => { const s = Math.sin((x * 12.9898 + y * 78.233 + k * 37.7) ) * 43758.5453; return s - Math.floor(s); };
             const rocks: number[][] = [];
-            const steps = [[-0.42, 0.2, 0.7], [-0.04, 0.4, 0.8], [0.34, 0.6, 0.86]] as const;
+            const steps = [[-0.46, HIGH_Y * 0.24, 0.72], [-0.2, HIGH_Y * 0.45, 0.8], [0.08, HIGH_Y * 0.66, 0.86], [0.36, HIGH_Y * 0.86, 0.9]] as const;
             steps.forEach(([along, topY, size], k) => {
               const side = (h(k) - 0.5) * 0.3;
-              rocks.push([wx + dx * along - dy * side, topY - size * 0.36, wz + dy * along + dx * side, size, 0.72, 0.25 + h(k + 5) * 0.5]);
+              rocks.push([wx + dx * along - dy * side, topY - size * 0.5, wz + dy * along + dx * side, size, 1.0, 0.25 + h(k + 5) * 0.5]);
               // Smaller rocks wedged either side, so it reads as a tumble and not a ladder.
               for (const s of [-1, 1]) rocks.push([wx + dx * (along + (h(k + 9 * s) - 0.5) * 0.2) - dy * s * (0.34 + h(k + s) * 0.14), topY * 0.6 - 0.12, wz + dy * (along + (h(k + 9 * s) - 0.5) * 0.2) + dx * s * (0.34 + h(k + s) * 0.14), 0.3 + h(k + 3 * s) * 0.2, 0.8, h(k + 7 * s) * 0.6]);
             });
@@ -2342,7 +2344,10 @@ export class World {
       const gx = cx / R - 0.5, gy = cy / R - 0.5;
       const x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
       const d = (dAt(x0, y0) * (1 - fx) + dAt(x0 + 1, y0) * fx) * (1 - fy) + (dAt(x0, y0 + 1) * (1 - fx) + dAt(x0 + 1, y0 + 1) * fx) * fy;
-      const rise = d <= 0.5 ? 0 : 0.5 + 4.6 * (1 - Math.exp(-(d - 0.5) / 2.6)) * (0.45 + 1.0 * noise(cx * 0.21, cy * 0.21)) + (hash(cx, cy) - 0.5) * 0.9 * Math.min(1, d - 0.5);
+      const foot = Math.min(1, Math.max(0, (d - 0.2) / 0.7));
+      const raw = d <= 0.2 ? 0 : 1.3 * foot * foot * (3 - 2 * foot) + (d <= 0.5 ? 0 : 4.6 * (1 - Math.exp(-(d - 0.5) / 2.6)) * (0.45 + 1.0 * noise(cx * 0.21, cy * 0.21)) + (hash(cx, cy) - 0.5) * 0.4 * Math.min(1, d - 0.5));
+      // Ledges: the rock climbs in benches, like bedded basalt, and not as one even slope.
+      const bench = 1.15, rise = raw < 1.3 ? raw : raw * 0.35 + (Math.round(raw / bench) * bench) * 0.65;
       const j = d > 0.6 ? 0.22 : 0;
       return [this.worldX(b, 0) - 0.5 + cx / R + (hash(cx + 9, cy) - 0.5) * j, rise, this.worldZ(b, 0) - 0.5 + cy / R + (hash(cx, cy + 9) - 0.5) * j];
     };
@@ -2352,7 +2357,7 @@ export class World {
       const y = (p[0]![1] + p[1]![1] + p[2]![1]) / 3, n = hash(p[0]![0] * 3 + p[1]![0], p[0]![2] * 5 + p[2]![2]);
       // Dark at the foot with a seam of heat here and there, paler up the ridges.
       const c = base.clone().lerp(top, Math.min(1, y / 5)).multiplyScalar(0.8 + n * 0.4);
-      if (y < 1.1 && n > 0.86) c.lerp(glow, 0.7);
+      if (y < 0.5 && n > 0.95) c.lerp(glow, 0.35);
       for (const q of p) {
         pos.push(q[0], q[1], q[2]);
         col.push(c.r, c.g, c.b);
