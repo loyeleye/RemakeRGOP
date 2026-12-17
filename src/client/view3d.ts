@@ -2481,11 +2481,27 @@ export class World {
           else { tri([a, d, e]); tri([a, e, c]); }
         }
     }
+    if (snow) {
+      // Where the bank steps round a corner of street, the snow spills across it, so the edge runs
+      // on a slant and not in tile-sized stairs.
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x < W - 1; x++) {
+          const k = y * W + x, t = b.tiles[k];
+          if (crags.has(k) || (t !== Tile.Floor && t !== Tile.High)) continue;
+          for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+            if (!crags.has(k + dx) || !crags.has(k + dy * W) || crags.has(k - dx) || crags.has(k - dy * W)) continue;
+            const cx = (x + (dx > 0 ? 1 : 0)) * R, cy = (y + (dy > 0 ? 1 : 0)) * R;
+            const lift = (p: [number, number, number]): [number, number, number] => [p[0], Math.max(p[1], 0.05), p[2]];
+            const c0 = lift(point(cx, cy)), c1 = lift(point(cx - dx * R, cy)), c2 = lift(point(cx, cy - dy * R));
+            tri(dx * dy > 0 ? [c0, c1, c2] : [c0, c2, c1]);
+          }
+        }
+    }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !snow, roughness: 1 }));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !snow, roughness: 1, side: snow ? THREE.DoubleSide : THREE.FrontSide }));
     mesh.castShadow = !snow;
     mesh.receiveShadow = true;
     g.add(mesh);
