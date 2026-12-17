@@ -45,6 +45,8 @@ export enum Tile {
   Plate = 14,
   /** Sun glyph: a wisp left resting on one is relayed along the way toward the brazier. */
   Glyph = 15,
+  /** Rift: a crack of open sky through the island. Wisps float over it and sight carries; nobody can cross on foot. */
+  Rift = 16,
 }
 
 /** In mist you can still make out anything this close (Chebyshev tiles). */
@@ -135,6 +137,7 @@ export class Board {
       case Tile.CrystalB:
         return who === Mover.Sight;
       case Tile.Water:
+      case Tile.Rift:
       case Tile.Brazier:
         return who !== Mover.Walker;
       case Tile.Moss:

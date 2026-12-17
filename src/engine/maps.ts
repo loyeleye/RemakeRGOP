@@ -5,7 +5,7 @@
 //   .  floor        #  shrine wall     o  boulder       ~  pool     (space) open sky
 //   *  ice (slides you the way you face)
 //   B  brazier      a  Dawn wisp spawn b  Dusk wisp spawn
-//   1  Dawn start   2  Dusk start
+//   1  Dawn start   2  Dusk start   :  rift (open sky: wisps float over, nobody walks)
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 
@@ -820,6 +820,39 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "     ..............",
     ],
   },
+  {
+    id: "shattered-moon",
+    name: "Shattered Moon",
+    blurb: "An island broken into eight shards round the brazier rock. Wisps float across the rifts; you can't, except on four narrow bridges. Pass wisps shard to shard, and hold the bridges.",
+    isle: { radius: 20, squareness: 2, coves: 0.05, heads: 0.04, seed: 17 },
+    // Drawn at play size: the rifts must stay unbroken, so no scaling.
+    scale: 1,
+    rings: [{ radius: 5, style: "gates" }],
+    spawnBand: [12, 19],
+    rows: [
+      "                .........                ",
+      "             ::............:             ",
+      "           ..::............::.           ",
+      "         ....::............::...         ",
+      "        .....::............::....        ",
+      "       ....o..:...........::......       ",
+      "      ........::....o..............      ",
+      "     .........::a.......b.:.........     ",
+      "    ..........::.........::.o........    ",
+      "   ..........o:::........::...........   ",
+      "   ...........::::::.::::::...........   ",
+      "  ::....a.....::::::.::::::.....b......  ",
+      "  ::::.......:::::.....:::::...........  ",
+      " ..:::..:...::::.........::::.......:::: ",
+      " ......::::::::...........:::..::::::::: ",
+      " ......o.:::::.............:::::::::.... ",
+      "..........:::...............::::.........",
+      ".....1....:::...............:::....2.....",
+      "..........::.................::..........",
+      "..........::.................::..........",
+      ".....................",
+    ],
+  },
 ];
 
 const TILE_OF: Record<string, Tile> = {
@@ -837,6 +870,7 @@ const TILE_OF: Record<string, Tile> = {
   _: Tile.Plate,
   "/": Tile.CrystalA,
   "\\": Tile.CrystalB,
+  ":": Tile.Rift,
 };
 
 const SWAP: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };

@@ -563,7 +563,7 @@ export class Game {
             if (Math.hypot(dx, dy) > BONFIRE.radius) continue;
             const p = pt(q.x + dx, q.y + dy);
             n++;
-            if (this.board.tile(p) === Tile.Water) return false;
+            if (this.board.tile(p) === Tile.Water || this.board.tile(p) === Tile.Rift) return false;
             if (this.board.passable(p, Mover.Walker)) ok++;
           }
         return ok / n >= 0.85;

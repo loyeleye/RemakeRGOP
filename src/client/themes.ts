@@ -488,6 +488,35 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  "shattered-moon": {
+    name: "Shattered Moon",
+    floor: "misty-stones",
+    grass: "#6a7898",
+    soil: "#4a4a68",
+    rock: "#8a8aa8",
+    sky: { zenith: "#060820", sky: "#1c2458", haze: "#5a6aa8", below: "#101848", stars: 1 },
+    fog: "#2a3468",
+    clouds: "#7a88c8",
+    hemi: ["#b8c8ff", "#2a2840", 0.8],
+    sun: ["#dce6ff", 1.9],
+    exposure: 1.25,
+    wall: "standing",
+    boulder: "standing",
+    tint: "#c8ccec",
+    particles: "sparkles",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      // Broken-off pieces of the moon hang in the air round the island.
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + 0.3;
+        const p = d.ring(a, 2.5 + (i % 4) * 1.6);
+        add(d.group, makeStoneBlock(0.8 + (i % 3) * 0.5, i + 80), p.x, 0.6 + (i % 5) * 0.7 - (i % 2) * 2.5, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, makeStoneBlock(0.9 + k * 0.4, i * 5 + k), Math.cos(k * 2.6 + i) * t.r * 0.35, 0, Math.sin(k * 2.6 + i) * t.r * 0.35);
+      });
+    },
+  },
 };
 
 export function themeFor(id: string): Theme {

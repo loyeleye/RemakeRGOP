@@ -442,6 +442,18 @@ void main() {
   float body = smoothstep(0.46, 0.52, m);
   if (shore < 0.01) discard;
   vec3 col;
+  if (uIce > 1.5) {
+    // A rift: a drop into the dark sky far below, a thin crumbled lip, and faint mist rising.
+    float lip = shore * (1.0 - smoothstep(0.38, 0.44, m));
+    vec2 q = t * 0.7;
+    float drift = noise(vec2(q.x * 1.3, q.y * 1.3 - uTime * 0.35)) * 0.6 + noise(q * 3.1 + uTime * 0.2) * 0.4;
+    float deep = smoothstep(0.42, 0.75, m);
+    col = mix(vec3(0.10, 0.11, 0.20), vec3(0.005, 0.008, 0.03), deep);
+    col += vec3(0.30, 0.36, 0.60) * smoothstep(0.62, 0.95, drift) * 0.18 * deep;
+    col = mix(col, vec3(0.30, 0.28, 0.34), lip * 0.9);
+    gl_FragColor = vec4(col, shore);
+    return;
+  }
   if (uIce > 0.5) {
     float streak = noise(vec2(t.x * 0.6 + t.y * 0.9, t.y * 3.0));
     vec3 deep = vec3(0.30, 0.66, 0.90);
@@ -749,6 +761,26 @@ function poolMask(b: Board, kind: Tile): THREE.Texture | null {
       // Join to the right and below so pools are one body, not beads.
       if (same(b.tiles[y * b.width + x + 1]) && x + 1 < b.width) g.fillRect((x + 0.5) * PX, (y + 0.5) * PX - PX * 0.45, PX, PX * 0.9);
       if (y + 1 < b.height && same(b.tiles[(y + 1) * b.width + x])) g.fillRect((x + 0.5) * PX - PX * 0.45, (y + 0.5) * PX, PX * 0.9, PX);
+      if (kind !== Tile.Rift) continue;
+      // Rifts are cracks: join diagonal steps into one line, and run them out past the coast
+      // so the crack visibly splits the island instead of stopping short of the edge.
+      g.lineWidth = PX * 0.9;
+      g.strokeStyle = "#fff";
+      for (const [dx, dy] of [[1, 1], [-1, 1]] as const) {
+        if (!same(b.tiles[(y + dy) * b.width + x + dx]) || x + dx < 0 || x + dx >= b.width || y + dy >= b.height) continue;
+        g.beginPath();
+        g.moveTo((x + 0.5) * PX, (y + 0.5) * PX);
+        g.lineTo((x + dx + 0.5) * PX, (y + dy + 0.5) * PX);
+        g.stroke();
+      }
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= b.width || ny >= b.height || b.tiles[ny * b.width + nx] !== Tile.Edge) continue;
+          g.beginPath();
+          g.arc((nx + 0.5) * PX, (ny + 0.5) * PX, PX * 0.75, 0, Math.PI * 2);
+          g.fill();
+        }
     }
   if (!any) return null;
   const out = document.createElement("canvas");
@@ -1370,7 +1402,7 @@ export class World {
           this.gates.push({ grille: gt.grille, dx, dy, lift: 0 });
         }
       }
-    for (const [kind, ice] of [[Tile.Water, 0], [Tile.Ice, 1]] as const) {
+    for (const [kind, ice] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
       const mask = poolMask(b, kind);
       if (!mask) continue;
       const plane = new THREE.PlaneGeometry(W, H);
@@ -1385,7 +1417,7 @@ export class World {
           depthWrite: false,
         }),
       );
-      m.position.y = 0.025 + ice * 0.005;
+      m.position.y = 0.025 + Math.min(ice, 1) * 0.005;
       g.add(m);
     }
 
@@ -2437,7 +2469,7 @@ export function drawMinimap(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     for (let x = 0; x < b.width; x++) {
       const t = b.tiles[y * b.width + x];
       if (t === Tile.Edge) continue;
-      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
+      g.fillStyle = t === Tile.Wall ? "#4a4a55" : t === Tile.Water ? "#3f9fa8" : t === Tile.Rift ? "#101430" : t === Tile.Rock ? "#888" : t === Tile.CrystalA || t === Tile.CrystalB ? "#e6c8ff" : t === Tile.Rime ? "#cfe8f4" : t === Tile.Moss ? "#4f8a3a" : t === Tile.Glyph ? "#c9a24a" : t === Tile.Brazier ? "#ff9a3a" : "#3b3346";
       g.fillRect(rect.x + x * k, rect.y + y * k, Math.ceil(k), Math.ceil(k));
     }
   for (const w of st.snap.wisps) {

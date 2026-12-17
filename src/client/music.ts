@@ -22,7 +22,7 @@ let playing: { id: string; src: AudioBufferSourceNode; g: GainNode } | null = nu
 const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
-const STAND_IN: Record<string, string> = { "lantern-market": "old-bastion" };
+const STAND_IN: Record<string, string> = { "lantern-market": "old-bastion", "shattered-moon": "night-glade" };
 
 function buffer(id: string) {
   id = STAND_IN[id] ?? id;
