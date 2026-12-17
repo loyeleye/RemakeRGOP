@@ -493,11 +493,15 @@ void main() {
   if (shore < 0.01) discard;
   vec3 col;
   if (uIce > 3.5) {
+    // A quay is shallow next to a lava channel, and however low the camera looks the far wall never
+    // takes more than about a tile of the canal, so the water always shows.
+    vec2 sh = uShift * 0.45;
+    sh *= min(1.0, 1.1 / max(0.001, length(sh * uSize)));
     // A town canal: the water lies a quay's depth below the street. Looking down at a slant you see the
     // far quay wall first (dressed stone under a cap of snow) and the water beyond it.
     float seen = 1.0;
     for (int k = 1; k <= 10; k++) {
-      vec2 q2 = vUv + uShift * (float(k) / 10.0);
+      vec2 q2 = vUv + sh * (float(k) / 10.0);
       float mk = texture2D(uMask, q2).r;
       if (mk < 0.42) { seen = float(k - 1) / 10.0; break; }
     }
@@ -527,11 +531,11 @@ void main() {
       gl_FragColor = vec4(col, edge);
       return;
     }
-    vec2 p = (vUv + uShift) * uSize * 1.6;
+    vec2 p = (vUv + sh) * uSize * 1.6;
     float w = sin(p.x * 1.3 + uTime * 1.1) * sin(p.y * 1.1 - uTime * 0.9) + sin((p.x + p.y) * 0.7 + uTime * 0.8);
     col = mix(vec3(0.03, 0.13, 0.22), vec3(0.10, 0.34, 0.48), smoothstep(0.4, 1.9, w) * 0.6);
     // The near quay shades the water at its foot.
-    float nearEdge = 1.0 - smoothstep(0.42, 0.60, texture2D(uMask, vUv + uShift * 1.6).r);
+    float nearEdge = 1.0 - smoothstep(0.42, 0.60, texture2D(uMask, vUv + sh * 1.6).r);
     col *= 1.0 - 0.55 * nearEdge;
     gl_FragColor = vec4(col, edge);
     return;
@@ -2003,7 +2007,8 @@ export class World {
       const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : ice0;
       const mask = poolMask(b, kind, true);
       if (!mask) continue;
-      const plane = new THREE.PlaneGeometry(W, H);
+      // Cut into a grid: one pair of board-sized triangles can be dropped whole by a renderer when the camera is close.
+      const plane = new THREE.PlaneGeometry(W, H, Math.ceil(W / 16), Math.ceil(H / 16));
       plane.rotateX(-Math.PI / 2);
       const m = new THREE.Mesh(
         plane,
@@ -2013,6 +2018,10 @@ export class World {
           uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice }, uShift: this.poolShift },
           transparent: true,
           depthWrite: false,
+          // On a big board the camera stands far back and the pool, a hair above the floor, can lose the depth test to it.
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -8,
         }),
       );
       m.position.y = 0.025 + Math.min(ice0, 1) * 0.005;
