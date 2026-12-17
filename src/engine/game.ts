@@ -9,8 +9,9 @@
 // So a staff touch shows up as wisp movement on the *next* tick, and a lamplighter who walks
 // into reach on one tick only touches the wisp on the tick after.
 
-import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
+import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, levelOf, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
+import { POWER, POWER_KINDS, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
 export const ROUND_TICKS = 200;
@@ -31,6 +32,33 @@ export const VENT_FLIGHT = 6;
 export function gateOpen(tick: number, period: number, dx: number, dy: number) {
   const eastWest = Math.abs(dx) >= Math.abs(dy);
   return (Math.floor(tick / period) % 2 === 0) === eastWest;
+}
+
+/** Where a sundial's shadows lie, from SUNDIAL_FROM tiles out to the edge of the board. */
+export const SUNDIAL_FROM = 7;
+
+/** Which of the sundial's eight positions it's in on this tick. */
+export function sundialStep(tick: number, period: number) {
+  return Math.floor(tick / period) % 8;
+}
+
+/** The tiles of the two opposite shadows at position k (0 points east, then an eighth of a turn clockwise each). */
+export function sundialTiles(board: Board, k: number): Pt[] {
+  const c = board.center;
+  const out: Pt[] = [];
+  const seen = new Set<number>();
+  for (const a of [(k * Math.PI) / 4, (k * Math.PI) / 4 + Math.PI]) {
+    const reach = Math.hypot(board.width, board.height);
+    for (let d = SUNDIAL_FROM; d <= reach; d += 0.25) {
+      const p = pt(Math.round(c.x + Math.cos(a) * d), Math.round(c.y + Math.sin(a) * d));
+      if (!board.inside(p)) break;
+      const i = p.y * board.width + p.x;
+      if (seen.has(i)) continue;
+      seen.add(i);
+      if (board.tile(p) !== Tile.Edge) out.push(p);
+    }
+  }
+  return out;
 }
 
 /** Does a vent erupt on this tick? */
@@ -57,6 +85,94 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
   const out = new Set<string>();
   for (const p of players) if (board.tile(p.pos) === Tile.Plate) out.add(quarterOf(p.pos.x - c.x, p.pos.y - c.y));
   return out;
+}
+
+/** Thin ice: steps an ice tile takes before it breaks, and how many ticks broken ice stays water. */
+export const THIN_ICE = { steps: 3, refreeze: 20 };
+/** Lanterns: how long one burns after a wisp passes beside it. */
+export const LANTERN_BURN = 20;
+
+/** Lantern-lit bridges: each lantern's tile and the bridge tiles it holds up. */
+export function lanternLayout(board: Board): { lamp: number; tiles: number[] }[] {
+  const W = board.width;
+  const out: { lamp: number; tiles: number[] }[] = [];
+  board.tiles.forEach((t, i) => t === Tile.Lamp && out.push({ lamp: i, tiles: [] }));
+  board.tiles.forEach((t, i) => {
+    if (t !== Tile.Glow || !out.length) return;
+    let best = out[0]!, bd = Infinity;
+    for (const l of out) {
+      const d = Math.hypot((l.lamp % W) - (i % W), Math.floor(l.lamp / W) - Math.floor(i / W));
+      if (d < bd) [bd, best] = [d, l];
+    }
+    best.tiles.push(i);
+  });
+  return out;
+}
+
+/** Ember Road's moving bridges: drawbridge spans, each with the pressure plate nearest it, and turntable spokes. */
+export interface BridgeLayout {
+  spans: { tiles: number[]; plates: number[] }[];
+  spokes: { i: number; k: number }[];
+}
+
+/** Find the drawbridge spans and turntable spokes on a shrine's board (as drawn, everything down). */
+export function bridgeLayout(board: Board): BridgeLayout {
+  const W = board.width;
+  const c = board.center;
+  const plates: number[] = [];
+  const seen = new Set<number>();
+  const spans: BridgeLayout["spans"] = [];
+  const spokes: BridgeLayout["spokes"] = [];
+  board.tiles.forEach((t, i) => t === Tile.Plate && plates.push(i));
+  board.tiles.forEach((t, i) => {
+    const x = i % W, y = Math.floor(i / W);
+    if (t === Tile.Spoke) {
+      const k = Math.round(Math.atan2(y - c.y, x - c.x) / (Math.PI / 4));
+      spokes.push({ i, k: ((k % 4) + 4) % 4 });
+    }
+    if (t !== Tile.Bridge || seen.has(i)) return;
+    const tiles = [i];
+    seen.add(i);
+    for (let n = 0; n < tiles.length; n++) {
+      const q = tiles[n]!;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = (q % W) + dx, ny = Math.floor(q / W) + dy;
+          const j = ny * W + nx;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= board.height || seen.has(j) || board.tiles[j] !== Tile.Bridge) continue;
+          seen.add(j);
+          tiles.push(j);
+        }
+    }
+    const mx = tiles.reduce((s, q) => s + (q % W), 0) / tiles.length;
+    const my = tiles.reduce((s, q) => s + Math.floor(q / W), 0) / tiles.length;
+    let plate = -1, best = Infinity;
+    for (const p of plates) {
+      const d = Math.hypot((p % W) - mx, Math.floor(p / W) - my);
+      if (d < best) [best, plate] = [d, p];
+    }
+    // A drawn plate scales up to a little block of tiles: any of them works it.
+    const block = plate < 0 ? [] : plates.filter((p) => Math.abs((p % W) - (plate % W)) <= 2 && Math.abs(Math.floor(p / W) - Math.floor(plate / W)) <= 2);
+    spans.push({ tiles, plates: block });
+  });
+  return { spans, spokes };
+}
+
+/** Which way the turntable points on this tick (0 east-west, then an eighth of a turn each step). */
+export function turntableStep(tick: number, period: number) {
+  return Math.floor(tick / period) % 4;
+}
+
+/** The moving-bridge tiles that are down on this tick: spans whose plate nobody holds, and the spokes the turntable points out. */
+export function bridgesDown(layout: BridgeLayout, width: number, tick: number, period: number | undefined, players: readonly { pos: Pt }[]): Set<number> {
+  const held = new Set(players.map((p) => p.pos.y * width + p.pos.x));
+  const down = new Set<number>();
+  for (const s of layout.spans) if (!s.plates.some((p) => held.has(p))) s.tiles.forEach((i) => down.add(i));
+  if (period) {
+    const k = turntableStep(tick, period);
+    for (const s of layout.spokes) if (s.k === k) down.add(s.i);
+  }
+  return down;
 }
 
 /** Is the tide coming in on this tick (it turns every `period` ticks, starting in)? */
@@ -92,7 +208,48 @@ export interface Command {
   action?: Action;
   toggleRun?: boolean;
   toggleMode?: boolean;
+  /** Power-ups: use the item in the inventory (with a spot, for the ones that need one). */
+  use?: UseItem;
 }
+
+export interface GameOptions {
+  /** Power-ups on the field (the multiplayer demo). Off unless the room turns them on. */
+  powerups?: boolean;
+  /** Ticks after a token is taken or fades before the next appears (default POWER.tokenGap). */
+  tokenGap?: number;
+  /** Timed match: the round's length in ticks (default ROUND_TICKS). */
+  roundTicks?: number;
+  /** Score match: the first guild to this many points wins. The round still ends at roundTicks as a cap. */
+  target?: number;
+  /** Bonfire: the brazier doesn't score; a ring of fire that moves around the shrine scores the wisps held in it. */
+  bonfire?: boolean;
+  /** Last light: each guild's flame burns down and banking feeds it; a guild whose flame goes out is out. */
+  lastLight?: boolean;
+  /** Golden wisp: every 30 s one wisp turns golden and is worth 5. */
+  golden?: boolean;
+}
+
+/** Bonfire: the ring's reach (tiles from its centre), how often it moves, and how often it scores. */
+/**
+ * Bonfire: the ring's radius (tiles); how long it burns in one spot (ticks, 17 s), then how long it
+ * takes to glide to the next (5 ticks, 3 s, no scoring on the way); a scoring pulse every `every`
+ * ticks (3 s) while it burns; a golden wisp counts `golden`; and the next spot shows for its last `warn` ticks.
+ */
+export const BONFIRE = { radius: 2.5, hold: 28, travel: 5, every: 5, golden: 3, warn: 8 } as const;
+/** Last light: a full flame (60 s), and what a banked wisp gives back (15 s). */
+export const LAST_LIGHT = { full: 100, bank: 25 } as const;
+/** Golden wisp: how often one appears (30 s) and what it's worth when banked. */
+/** Golden wisp: worth `value`, or `solar` if it was also solar charged; any guild can pull it, and a touch makes it theirs. */
+/**
+ * Rival orbs cost energy: each tick your staff is on another guild's orb uses `cost`, and each
+ * tick it isn't refills `refill`, up to `full`. So 8 ticks on rival orbs empties it, and it takes
+ * 10 ticks to fill again. Below `cost` you can't touch a rival orb. Claiming a rival's golden
+ * wisp costs `claim` (5 ticks' worth) at once, and you need that much to try. After a tick that
+ * cost energy, nothing refills for `rest` ticks, so it never refills while you're draining it.
+ */
+export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50, rest: 2 } as const;
+
+export const GOLDEN = { every: 50, value: 5, solar: 6 } as const;
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
 export enum Grip {
@@ -102,7 +259,23 @@ export enum Grip {
   Loose = 3,
 }
 
+/** A Fetcher lantern bug: it flies at walk speed to its orb, then carries it straight to the brazier. */
+export interface Bug {
+  id: number;
+  guild: Guild;
+  pos: Pt;
+  prev: Pt;
+  wisp: number;
+  carrying: boolean;
+  /** Where its orb was last tick (a big jump means it was eaten, scored or burnt: pick another). */
+  seen: Pt;
+  /** It fades at this tick. */
+  until: number;
+}
+
 export interface Wisp {
+  /** Halfway up a ledge to this tile: it spent last tick on the climb and steps up on this one. */
+  climb?: Pt | null;
   id: number;
   guild: Guild;
   pos: Pt;
@@ -121,10 +294,31 @@ export interface Wisp {
   pullers: number[];
   /** Tiles left of a sun glyph's relay toward the brazier (0 when it isn't being relayed). */
   relay: number;
+  /** Power-ups: frozen until this tick (0 when not frozen). */
+  frozen: number;
+  /** Static chain: the wisp this one follows, one tile behind (null when not linked). */
+  lead: number | null;
+  /** Static chain: a chain-mate scored, so this one drifts to the brazier on its own. */
+  drift: boolean;
+  /** Solar charged until this tick (0 when not). */
+  solar: number;
+  /** Inertia: the lamplighter whose pull or push it is coasting on (null when none). */
+  coastBy: number | null;
+  /** Golden wisp: worth GOLDEN.value when banked. Anyone can pull it, and a touch claims it. */
+  golden?: boolean;
+  /** A claimed golden wisp's own guild, which it goes back to once it's banked. */
+  home?: Guild;
 }
 
 export interface Lamplighter {
   id: number;
+  /** Energy for touching rival orbs (see FOE_ENERGY), and whether the staff was on one this tick. */
+  energy: number;
+  foeTouch: boolean;
+  /** The last tick the staff was refused a rival orb for want of energy. */
+  tiredAt: number;
+  /** The last tick that cost energy (refilling waits FOE_ENERGY.rest ticks after it). */
+  spentAt: number;
   /** Join order inside the round: lower goes first and wins standing-wisp ties. */
   order: number;
   guild: Guild;
@@ -146,6 +340,45 @@ export interface Lamplighter {
   beam: number | null;
   /** Lost a tie for the current wisp: the staff does nothing until a fresh click. */
   slipped: boolean;
+  /** Power-ups: the one item in this lamplighter's inventory. */
+  item: HeldItem | null;
+  /** Power-ups: Double pull lasts until this tick; the second wisp the staff holds. */
+  doubleUntil: number;
+  second: number | null;
+  /** The second wisp's beam this tick, for drawing. */
+  beam2: number | null;
+  /** Power-ups: muddied by a rival, so can't run, until this tick. */
+  mudUntil: number;
+  /** Power-ups: Moonbeam, pulls and pushes reach twice as far, until this tick. */
+  reachUntil: number;
+  /** Static chain, Inertia and Solar run until these ticks; Solar has this many charges left. */
+  chainUntil: number;
+  inertiaUntil: number;
+  solarUntil: number;
+  solarLeft: number;
+  /** Darkness: warmth, 0 to 100. */
+  warmth: number;
+  /** Evil Eye: an offspring leaves this lamplighter alone until this tick. */
+  spareUntil: number;
+  /** The last tick an offspring's gaze or the nightshades hurt this lamplighter (for the flinch), and which. */
+  hurtAt: number;
+  hurtBy: "eye" | "shade" | null;
+}
+
+/** An offspring from an Evil Eye. */
+interface Offspring {
+  id: number;
+  guild: Guild;
+  pos: Pt;
+  prev: Pt;
+  wakeAt: number;
+  until: number;
+  /** The lamplighter it has its eye on, and the tick it may go for them (the 3 s warning). */
+  warn: number | null;
+  warnUntil: number;
+  nextJump: number;
+  /** The way it faces, in radians (where its eye's cone points). */
+  face: number;
 }
 
 export interface BankEvent {
@@ -158,9 +391,31 @@ export interface GameSnapshot {
   tick: number;
   /** Moss tufts as flat [tile index, taps left] pairs, on shrines that have moss. */
   moss?: number[];
+  /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
+  ice?: number[];
+  /** Ticks each lantern has left to burn, in lanternLayout order. */
+  lamps?: number[];
   /** One score per team in the round. */
   scores: number[];
-  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null }[];
+  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
+  /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
+  /**
+   * Bonfire: where it burns (or, while moving, where it's going), its radius, and its state.
+   * active: burning at (x, y); it starts moving in `moveIn` ticks, to `next`, and pulses (scores) in `pulseIn`.
+   * moving: gliding from `from` to (x, y), `travel` ticks into `travelOf`; nothing scores.
+   * `held`: each guild's count inside the ring now (golden counts 3); `scored`: who scored on this tick and how much.
+   */
+  bonfire?: {
+    x: number; y: number; r: number;
+    state: "active" | "moving";
+    moveIn: number; pulseIn: number;
+    next: { x: number; y: number } | null;
+    from: { x: number; y: number } | null; travel: number; travelOf: number;
+    held: number[];
+    scored: Guild | null; points: number;
+  };
+  /** Last light: each guild's flame in ticks (0 = out). */
+  flames?: number[];
   players: {
     id: number;
     guild: Guild;
@@ -176,8 +431,28 @@ export interface GameSnapshot {
     /** Sliding on ice this tick. */
     slid: boolean;
     walkTo: Pt | null;
+    /** Energy for rival orbs, 0 to FOE_ENERGY.full (left out when full). */
+    energy?: number;
+    /** Set on the tick the staff was refused a rival orb for want of energy. */
+    tired?: boolean;
+    /** Power-ups: the item held and ticks left on it, and effects on this lamplighter (ticks left). */
+    item?: { kind: PowerKind; left: number; active?: boolean };
+    double?: number;
+    mud?: number;
+    /** Moonbeam: ticks left with the staff reaching twice as far. */
+    reach?: number;
+    beam2?: number | null;
+    chain?: number;
+    inertia?: number;
+    solar?: number;
+    solarLeft?: number;
+    warmth?: number;
+    /** Hurt within the last few ticks: by which, and on what tick (the client flinches once per tick). */
+    hurt?: { by: "eye" | "shade"; at: number };
   }[];
   banks: BankEvent[];
+  /** Power-ups on the field, when they're on. */
+  power?: PowerSnapshot;
 }
 
 /** Small seeded PRNG (mulberry32): wisp respawns must be the same on every replay. */
@@ -271,6 +546,12 @@ export class Game {
   readonly board: Board;
   /** The portcullis tiles, if any, as offsets from the centre too. */
   private gates: { p: Pt; dx: number; dy: number }[] = [];
+  private bridges: BridgeLayout | null = null;
+  /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
+  private iceSteps = new Map<number, number>();
+  private iceBroken = new Map<number, number>();
+  private stoodOn = new Map<number, number>();
+  private lanterns: { lamp: number; tiles: number[]; until: number }[] = [];
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
@@ -282,19 +563,52 @@ export class Game {
   banks: BankEvent[] = [];
   private rng: Rng;
   private queued = new Map<number, Command>();
+  // Power-ups (only used when opts.powerups is on).
+  tokens: Token[] = [];
+  walls: PlacedWall[] = [];
+  private tokenSpots: Pt[] = [];
+  private nextToken: number = POWER.firstToken;
+  private tokenIds = 0;
+  private lastKind: PowerKind | null = null;
+  private pulses: PowerSnapshot["pulses"] = [];
+  /** Each guild's Tide runs until this tick (rival orbs on water go at half speed). */
+  tideUntil = [0, 0, 0, 0];
+  flares: { x: number; y: number; guild: Guild; lit: number; until: number }[] = [];
+  /** The way to the brazier from every tile, for chain-mates drifting in (rebuilt when walls change). */
+  private drain: { version: number; d: Int32Array } | null = null;
+  eyes: Offspring[] = [];
+  /** Fetcher lantern bugs. */
+  bugs: Bug[] = [];
+  private bugIds = 0;
+  private eyeIds = 0;
+  /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
+  darkAt = 0;
+  darkUntil = 0;
 
   constructor(
     readonly shrine: Shrine,
     roster: JoinSpec[],
     seed: number,
     wispsPerGuild = WISPS_PER_GUILD,
+    readonly opts: GameOptions = {},
   ) {
     const gm = shrine.gimmicks ?? {};
     const gp = gm.portcullis || gm.plates;
+    const moving = gm.drawbridges || gm.turntable;
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
-    this.board = gp || gm.mist || moss ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    // Earth walls do too.
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     if (gm.glyphs) this.flow = this.board.bankFlow();
+    if (gm.sundial) this.setShade();
+    if (gm.lanterns) {
+      // Every lantern starts lit, so the first crossing is there to be seen.
+      this.lanterns = lanternLayout(shrine.board).map((l) => ({ ...l, until: LANTERN_BURN }));
+    }
+    if (moving) {
+      this.bridges = bridgeLayout(shrine.board);
+      this.setBridges();
+    }
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gp) {
@@ -325,6 +639,11 @@ export class Game {
           glide: 0,
           pullers: [],
           relay: 0,
+          frozen: 0,
+          lead: null,
+          drift: false,
+          solar: 0,
+          coastBy: null,
         };
         this.placeWisp(w, used);
         this.wisps.push(w);
@@ -340,6 +659,10 @@ export class Game {
       seen[r.guild]!++;
       this.players.push({
         id: r.id,
+        energy: FOE_ENERGY.full,
+        foeTouch: false,
+        tiredAt: -1,
+        spentAt: -99,
         order,
         guild: r.guild,
         name: r.name,
@@ -355,8 +678,49 @@ export class Game {
         slid: false,
         beam: null,
         slipped: false,
+        item: null,
+        doubleUntil: 0,
+        second: null,
+        beam2: null,
+        mudUntil: 0,
+        reachUntil: 0,
+        chainUntil: 0,
+        inertiaUntil: 0,
+        solarUntil: 0,
+        solarLeft: 0,
+        warmth: 100,
+        spareUntil: 0,
+        hurtAt: -99,
+        hurtBy: null,
       });
     });
+    if (opts.powerups) this.tokenSpots = this.fairSpots();
+    if (opts.bonfire) {
+      // Open ground away from the brazier that's fair to every guild's start.
+      // Spots fair to every guild, off the brazier, with the whole ring on open, dry ground.
+      const open = (q: Pt) => {
+        let n = 0, ok = 0;
+        for (let dy = -3; dy <= 3; dy++)
+          for (let dx = -3; dx <= 3; dx++) {
+            if (Math.hypot(dx, dy) > BONFIRE.radius) continue;
+            const p = pt(q.x + dx, q.y + dy);
+            n++;
+            if (this.board.tile(p) === Tile.Water || this.board.tile(p) === Tile.Rift) return false;
+            if (this.board.passable(p, Mover.Walker)) ok++;
+          }
+        return ok / n >= 0.85;
+      };
+      const fair = this.fairSpots().filter((q) => cheb(q, this.board.center) >= 3 && this.board.passable(q, Mover.Walker));
+      const clear = fair.filter(open);
+      const hearths = this.shrine.hearths;
+      // A road always has a middle hearth: on a four-guild cross it's the old brazier itself.
+      const mid = this.shrine.hearthRoute === "road" && !hearths.some((q) => cheb(q, this.board.center) <= 1) ? [this.board.center] : [];
+      this.bonfireSpots = hearths.length >= 2 ? [...mid, ...hearths] : clear.length >= 2 ? clear : fair;
+      this.bonfireAt = this.pickBonfire(null);
+      this.bonfireMoves = BONFIRE.hold;
+      this.bonfireNext = this.pickBonfire(this.bonfireAt);
+    }
+    if (opts.lastLight) this.flames = new Array(this.teams).fill(LAST_LIGHT.full);
   }
 
   /** Teams in this round: as many as the shrine has spawn sets (2 or, on a four-way island, up to 4). */
@@ -365,7 +729,9 @@ export class Game {
   }
 
   get finished() {
-    return this.tick >= ROUND_TICKS;
+    if (this.opts.target && this.scores.some((s) => s >= this.opts.target!)) return true;
+    if (this.opts.lastLight && this.teams > 1 && this.flames.filter((f) => f > 0).length <= 1) return true;
+    return this.tick >= (this.opts.roundTicks ?? ROUND_TICKS);
   }
 
   /** Queue a command for the next tick. A later command in the same tick replaces the action. */
@@ -375,6 +741,7 @@ export class Game {
       action: cmd.action ?? prev.action,
       toggleRun: !!prev.toggleRun !== !!cmd.toggleRun,
       toggleMode: !!prev.toggleMode !== !!cmd.toggleMode,
+      use: cmd.use ?? prev.use,
     });
   }
 
@@ -388,9 +755,13 @@ export class Game {
     this.tick++;
     this.banks = [];
     for (const w of this.wisps) w.pullers = [];
+    if (this.opts.powerups) this.powerTick();
+    if (this.opts.golden) this.goldTick();
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
     if (g?.mist) this.setMist();
+    if (this.bridges) this.setBridges();
+    if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
       const c = this.board.center;
@@ -405,9 +776,26 @@ export class Game {
       }
     }
     for (const w of this.wisps) this.stepWisp(w);
+    if (this.opts.bonfire) this.bonfireTick();
+    if (this.opts.lastLight) this.burnFlames();
+    if (this.opts.powerups) {
+      this.chainPass();
+      this.burnInFlares();
+    }
     for (const p of this.players) this.stepPlayer(p);
+    if (g?.thinIce) this.iceTick();
+    if (this.lanterns.length) this.lanternTick();
     for (const w of this.wisps) {
       if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
+    }
+    if (this.opts.powerups) {
+      this.pickUpTokens();
+      this.stepBugs();
+      this.stepEyes();
+      // An offspring that moved next to a lantern bug breaks it too.
+      const awake = this.eyes.filter((e) => this.tick >= e.wakeAt);
+      if (awake.length) this.bugs = this.bugs.filter((b) => !awake.some((e) => cheb(e.pos, b.pos) <= 1));
+      this.warmUp();
     }
   }
 
@@ -418,14 +806,16 @@ export class Game {
     const held = w.touched;
     w.touched = false;
     w.prev = w.pos;
-    if (this.board.inBankZone(w.pos)) {
+    // Frozen: it doesn't move, and no staff can touch it (see canAffect).
+    if (w.frozen > this.tick && !this.board.inBankZone(w.pos)) return;
+    if (this.board.inBankZone(w.pos) && !this.opts.bonfire) {
       w.target = null;
       w.rimTicks++;
       // Nobody can keep tugging a wisp that's already on the rim.
       if (w.rimTicks >= 1) this.letGo(w);
       if (w.rimTicks >= BANK_TICKS) {
-        this.scores[w.guild]!++;
-        this.banks.push({ tick: this.tick, wisp: w.id, guild: w.guild });
+        this.bankWisp(w);
+        if (this.opts.powerups) this.chainScored(w);
         this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
         w.prev = w.pos;
       }
@@ -451,6 +841,25 @@ export class Game {
         if (this.board.inBankZone(w.pos)) w.relay = 0;
       }
       return;
+    }
+    if (this.opts.powerups) {
+      // Linked in a static chain: it moves with the wisp ahead (see chainPass).
+      if (w.lead !== null && !held) return;
+      // Carried by a lantern bug: it goes where the bug goes (see stepBugs).
+      if (!held && this.bugs.some((b) => b.carrying && b.wisp === w.id)) return;
+      // A chain-mate scored: it drifts in a tile a tick.
+      if (w.drift && !held && !w.target) {
+        const next = this.drainStep(w);
+        if (next) {
+          const from = w.pos;
+          w.pos = next;
+          this.afterStep(w, from);
+        } else w.drift = false;
+        return;
+      }
+      // A rival's Tide: on water it only moves every other tick.
+      if (this.tideSlows(w) && this.tick % 2 === 1) return;
+      if (w.solar > this.tick) this.shatterAhead(w);
     }
     this.moveWisp(w, held);
     // Petal beds hurry a moving wisp: a second step this tick.
@@ -535,7 +944,18 @@ export class Game {
       return;
     }
     const [dx, dy] = mv.step;
+    // Gravity: the tile that climbs a ledge takes two ticks, and a wisp coming down one runs a tile further.
+    const rise = levelOf(this.board.tile(pt(w.pos.x + dx, w.pos.y + dy))) - levelOf(this.board.tile(w.pos));
+    if (rise > 0 && !(w.climb && w.climb.x === w.pos.x + dx && w.climb.y === w.pos.y + dy)) {
+      w.climb = pt(w.pos.x + dx, w.pos.y + dy);
+      return;
+    }
+    w.climb = null;
     w.pos = pt(w.pos.x + dx, w.pos.y + dy);
+    if (rise < 0 && !samePt(w.pos, w.target)) {
+      const on = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
+      if (on && !on.bounce && levelOf(this.board.tile(pt(w.pos.x + on.step[0], w.pos.y + on.step[1]))) === levelOf(this.board.tile(w.pos))) w.pos = pt(w.pos.x + on.step[0], w.pos.y + on.step[1]);
+    }
     if (samePt(w.pos, w.target)) w.target = null;
     // On ice it keeps its way: the moment nobody is pulling it, it skates on.
     if (isSlick(this.board.tile(w.pos)) && !this.board.inBankZone(w.pos)) w.skate = pt(dx, dy);
@@ -560,6 +980,103 @@ export class Game {
       }
     }
     if (changed) this.board.version++;
+  }
+
+  /**
+   * Raise and lower Ember Road's bridges for this tick. Up, a bridge is lava (wisps float over, nobody
+   * walks), but it never rises under a lamplighter standing on it.
+   */
+  private setBridges() {
+    const lay = this.bridges!;
+    const b = this.board;
+    const down = bridgesDown(lay, b.width, this.tick, this.shrine.gimmicks.turntable, this.players);
+    const on = new Set(this.players.map((p) => p.pos.y * b.width + p.pos.x));
+    let changed = false;
+    const set = (i: number, kind: Tile) => {
+      const t = down.has(i) || on.has(i) ? kind : Tile.Water;
+      if (b.tiles[i] !== t) {
+        b.tiles[i] = t;
+        changed = true;
+      }
+    };
+    for (const s of lay.spans) for (const i of s.tiles) set(i, Tile.Bridge);
+    for (const s of lay.spokes) set(s.i, Tile.Spoke);
+    if (changed) b.version++;
+  }
+
+  /**
+   * Thin ice. Stepping onto an ice tile cracks it a little; once it has taken THIN_ICE.steps it breaks
+   * to water the moment nobody is standing on it, and freezes back THIN_ICE.refreeze ticks later.
+   */
+  private iceTick() {
+    const b = this.board;
+    let changed = false;
+    const on = new Set<number>();
+    for (const p of this.players) {
+      const i = p.pos.y * b.width + p.pos.x;
+      on.add(i);
+      if (this.stoodOn.get(p.id) !== i) {
+        this.stoodOn.set(p.id, i);
+        if (b.tiles[i] === Tile.Ice) this.iceSteps.set(i, (this.iceSteps.get(i) ?? 0) + 1);
+      }
+    }
+    for (const [i, n] of this.iceSteps) {
+      if (n < THIN_ICE.steps || on.has(i)) continue;
+      b.tiles[i] = Tile.Water;
+      this.iceSteps.delete(i);
+      this.iceBroken.set(i, this.tick + THIN_ICE.refreeze);
+      changed = true;
+    }
+    for (const [i, at] of this.iceBroken) {
+      if (this.tick < at) continue;
+      b.tiles[i] = Tile.Ice;
+      this.iceBroken.delete(i);
+      changed = true;
+    }
+    if (changed) b.version++;
+  }
+
+  /** A Freeze power-up freezes the broken thin ice inside its blast back at once. */
+  private refreezeIce(at: Pt, r: number) {
+    const W = this.board.width;
+    let changed = false;
+    for (const i of [...this.iceBroken.keys()]) {
+      if (Math.hypot((i % W) - at.x, Math.floor(i / W) - at.y) > r) continue;
+      this.board.tiles[i] = Tile.Ice;
+      this.iceBroken.delete(i);
+      changed = true;
+    }
+    if (changed) this.board.version++;
+  }
+
+  /** Lanterns catch from any wisp passing beside them, and their bridges are only there while they burn. */
+  private lanternTick() {
+    const b = this.board;
+    const W = b.width;
+    const on = new Set(this.players.map((p) => p.pos.y * W + p.pos.x));
+    let changed = false;
+    for (const l of this.lanterns) {
+      const lx = l.lamp % W, ly = Math.floor(l.lamp / W);
+      if (this.wisps.some((w) => Math.abs(w.pos.x - lx) <= 1 && Math.abs(w.pos.y - ly) <= 1)) l.until = this.tick + LANTERN_BURN;
+      const lit = this.tick < l.until;
+      for (const i of l.tiles) {
+        const t = lit || on.has(i) ? Tile.Glow : Tile.Water;
+        if (b.tiles[i] !== t) {
+          b.tiles[i] = t;
+          changed = true;
+        }
+      }
+    }
+    if (changed) b.version++;
+  }
+
+  /** Lay the sundial's shadows where they fall on this tick. */
+  private setShade() {
+    const b = this.board;
+    const shade = b.shade ?? (b.shade = new Uint8Array(b.width * b.height));
+    shade.fill(0);
+    for (const p of sundialTiles(b, sundialStep(this.tick, this.shrine.gimmicks.sundial!))) shade[p.y * b.width + p.x] = 1;
+    b.version++;
   }
 
   /** Lay this tick's mist: it hides what's behind it, but walkers and wisps go through. */
@@ -667,6 +1184,20 @@ export class Game {
   private stepPlayer(p: Lamplighter) {
     const cmd = this.queued.get(p.id);
     this.queued.delete(p.id);
+    // Energy for rival orbs: last tick's touch on one uses it, a tick off refills it.
+    if (p.foeTouch) {
+      p.energy = Math.max(0, p.energy - FOE_ENERGY.cost);
+      p.spentAt = this.tick;
+    } else if (this.tick - p.spentAt >= FOE_ENERGY.rest) p.energy = Math.min(FOE_ENERGY.full, p.energy + FOE_ENERGY.refill);
+    p.foeTouch = false;
+    // Last light: a guild whose flame is out stands snuffed for the rest of the round.
+    if (this.opts.lastLight && this.flames[p.guild] === 0) {
+      p.prev = p.pos;
+      p.moved = false;
+      p.action = { kind: "idle" };
+      p.beam = null;
+      return;
+    }
     p.prev = p.pos;
     p.moved = false;
     p.slid = false;
@@ -679,10 +1210,18 @@ export class Game {
     let fresh = false;
     if (cmd?.action) {
       fresh = true;
-      p.action = cmd.action;
+      // Double pull: a click on a second wisp of yours keeps the first one in the staff too.
+      const was = p.action;
+      const now = cmd.action;
+      if (p.doubleUntil > this.tick && now.kind === "staff" && was.kind === "staff" && was.wisp !== now.wisp) p.second = was.wisp;
+      else if (now.kind !== "staff") p.second = null;
+      p.action = now;
       p.slipped = false;
+      if (now.kind === "staff" && this.opts.powerups) this.solarCharge(p, this.wisps[now.wisp]);
     }
+    if (p.doubleUntil <= this.tick) p.second = null;
     p.beam = null;
+    p.beam2 = null;
 
     // Ice: start a tick on it and you slide a tile the way you're going, and that's your tick:
     // you've lost your footing. Like a wisp, you glance off what you hit and slide on until
@@ -726,7 +1265,18 @@ export class Game {
         if (this.inReach(p, w)) {
           p.path = [];
           p.pathGoal = null;
+          // Another guild's orb takes energy; out of it, the staff lets go.
+          if (w.guild !== p.guild) {
+            if (p.energy < (w.golden ? FOE_ENERGY.claim : FOE_ENERGY.cost)) {
+              p.tiredAt = this.tick;
+              p.action = { kind: "idle" };
+              break;
+            }
+            // A golden wisp's cost is paid when it's claimed (claimGold).
+            if (!w.golden) p.foeTouch = true;
+          }
           this.touch(p, w, fresh);
+          this.touchSecond(p, w);
         } else {
           // Out of reach or out of sight: walk toward the wisp, re-aiming as it drifts. The
           // staff can't be used on a tick spent walking, so it takes hold next tick.
@@ -740,12 +1290,13 @@ export class Game {
   }
 
   private walk(p: Lamplighter) {
-    const steps = p.run ? 2 : 1;
+    const steps = p.run && p.mudUntil <= this.tick ? 2 : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       const next = p.path.shift()!;
       p.facing = pt(sign(next.x - p.pos.x), sign(next.y - p.pos.y));
       p.pos = next;
       p.moved = true;
+      if (this.opts.powerups) this.takeToken(p, next);
       // Stepping onto ice ends the step: the slide takes over next tick.
       if (this.board.tile(next) === Tile.Ice) break;
     }
@@ -753,13 +1304,33 @@ export class Game {
 
   /** Pull works on your own guild's wisps; push works on any wisp. */
   canAffect(p: Lamplighter, w: Wisp) {
-    return p.mode === "push" || w.guild === p.guild;
+    if (w.frozen > this.tick) return false;
+    return p.mode === "push" || w.guild === p.guild || !!w.golden;
+  }
+
+  /** A golden wisp belongs to whoever touched it last. */
+  private claimGold(p: Lamplighter, w: Wisp) {
+    if (!w.golden || w.guild === p.guild) return;
+    if (p.energy < FOE_ENERGY.claim) return;
+    // Claiming costs 5 ticks of energy: 4 now, and this tick counts as a touch (no refill, 1 more).
+    p.energy -= FOE_ENERGY.claim - FOE_ENERGY.cost;
+    p.foeTouch = true;
+    w.home ??= w.guild;
+    w.guild = p.guild;
+  }
+
+  /** How far this lamplighter's staff reaches right now, in its current mode. */
+  reachOf(p: Lamplighter) {
+    const base = p.mode === "pull" ? PULL_REACH : PUSH_REACH;
+    return this.opts.powerups && p.reachUntil > this.tick ? base * POWER.reachTimes : base;
   }
 
   inReach(p: Lamplighter, w: Wisp) {
     if (samePt(p.pos, w.pos)) return false;
-    const reach = p.mode === "pull" ? PULL_REACH : PUSH_REACH;
-    return cheb(p.pos, w.pos) <= reach && this.board.canSee(p.pos, w.pos);
+    if (cheb(p.pos, w.pos) > this.reachOf(p)) return false;
+    // A solar charged orb can be pulled from behind an Earth Wall.
+    if (this.opts.powerups && w.solar > this.tick && this.walls.length) return this.withoutWalls(() => this.board.canSee(p.pos, w.pos));
+    return this.board.canSee(p.pos, w.pos);
   }
 
   private touch(p: Lamplighter, w: Wisp, fresh: boolean) {
@@ -784,9 +1355,11 @@ export class Game {
     if (!p.slipped && this.loses(p, w)) p.slipped = true;
     p.beam = w.id;
     if (p.slipped) return;
+    this.claimGold(p, w);
     const off = flingOffset(p.pos, w.pos, p.mode);
     // Already right in front of the puller: the touch holds it but it doesn't move.
     w.target = off.x === 0 && off.y === 0 ? null : pt(w.pos.x + off.x, w.pos.y + off.y);
+    if (this.opts.powerups) this.powerTouch(p, w, off);
     w.holder = p.id;
     w.grip = Grip.Held;
     w.touched = true;
@@ -801,9 +1374,897 @@ export class Game {
     if (w.holder === null || w.holder === p.id || w.grip === Grip.Free) return false;
     const holder = this.players.find((q) => q.id === w.holder);
     if (!holder) return false;
+    // Your own guild's orb: you always win it back from a rival, and a rival never takes it from you.
+    const mine = (q: Lamplighter) => q.guild === w.guild;
+    if (mine(p) && !mine(holder)) return false;
+    if (!mine(p) && mine(holder)) return true;
     if (w.target) return true;
     if (w.grip === Grip.Loose) return false;
     return p.order > holder.order;
+  }
+
+  // ---------------------------------------------------------------- power-ups
+
+  /** Start of a tick: items, walls and tokens run out, queued items are used, a token may appear. */
+  private powerTick() {
+    this.pulses = [];
+    for (const p of this.players) {
+      if (p.item && p.item.until <= this.tick) p.item = null;
+      if (p.inertiaUntil && p.inertiaUntil <= this.tick) this.endInertia(p);
+      if (p.solarUntil <= this.tick) p.solarLeft = 0;
+    }
+    // A static chain ends when its guild's Static chain does (wisps already drifting keep going).
+    for (const w of this.wisps) if (w.lead !== null && !this.chainOn(w.guild)) w.lead = null;
+    this.flares = this.flares.filter((f) => f.until > this.tick);
+    const W = this.board.width;
+    this.walls = this.walls.filter((w) => {
+      if (w.until > this.tick) return true;
+      const i = w.y * W + w.x;
+      if (this.board.tiles[i] === Tile.Wall) this.board.tiles[i] = w.under;
+      this.board.version++;
+      return false;
+    });
+    this.tokens = this.tokens.filter((t) => {
+      return t.until > this.tick;
+    });
+    for (const p of this.players) {
+      const q = this.queued.get(p.id);
+      if (!q?.use) continue;
+      const use = q.use;
+      delete q.use;
+      this.useItem(p, use);
+    }
+    // Tokens arrive at random, whatever happened to the last one: every tick has the same small
+    // chance, so gaps follow an exponential spread around the slider's average. Short gaps are the
+    // most common (doubles happen), with quiet spells between. A gap is never under 2 ticks (1.2 s)
+    // or over 3x the average. If the field is full when one is due, that one is skipped.
+    if (this.tick >= this.nextToken) {
+      if (this.tokens.length < this.tokenCap()) this.spawnToken();
+      this.nextToken = this.tick + this.drawTokenGap();
+    }
+  }
+
+  /** One random gap: exponential with the slider's mean, kept between 2 ticks and 3x the mean. */
+  private drawTokenGap() {
+    const mean = this.tokenGap();
+    const raw = -mean * Math.log(1 - this.rng.next());
+    return Math.max(2, Math.min(3 * mean, Math.round(raw)));
+  }
+
+  /** How many tokens the field holds at once: more as the slider speeds up (2 at the slowest, up to 5; one more with 3+ guilds). */
+  tokenCap() {
+    const cap = Math.max(2, Math.min(5, Math.round(POWER.tokenLife / this.tokenGap()) + 1));
+    return cap + (this.teams > 2 ? 1 : 0);
+  }
+
+  private tokenGap() {
+    return this.opts.tokenGap ?? POWER.tokenGap;
+  }
+
+  private spawnToken(): boolean {
+    const kinds = POWER_KINDS.filter((k) => k !== this.lastKind);
+    const kind = kinds[this.rng.int(kinds.length)]!;
+    const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
+    const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
+    if (spots.length === 0) return false;
+    const at = spots[this.rng.int(spots.length)]!;
+    this.lastKind = kind;
+    this.tokens.push({ id: this.tokenIds++, kind, x: at.x, y: at.y, until: this.tick + POWER.tokenLife });
+    return true;
+  }
+
+  /** Step onto a token with an empty inventory and it's yours. */
+  private takeToken(p: Lamplighter, at: Pt) {
+    if (p.item) return;
+    const i = this.tokens.findIndex((t) => t.x === at.x && t.y === at.y);
+    if (i < 0) return;
+    const [t] = this.tokens.splice(i, 1);
+    p.item = { kind: t!.kind, until: this.tick + POWER.hold };
+  }
+
+  private pickUpTokens() {
+    for (const p of this.players) this.takeToken(p, p.pos);
+  }
+
+  /**
+   * Where tokens may appear: spawn-field tiles about the same walk from every guild's start, so
+   * no side is favoured. Falls back to the whole spawn field.
+   */
+  /** A wisp reaches the brazier: its guild scores (and in Last light, its flame is fed). */
+  private bankWisp(w: Wisp) {
+    const solar = this.opts.powerups && w.solar > this.tick;
+    const value = w.golden ? (solar ? GOLDEN.solar : GOLDEN.value) : solar ? 2 : 1;
+    w.golden = false;
+    // The guild that banked it scores; a claimed golden wisp then goes back to its own guild.
+    const g = w.guild;
+    if (w.home !== undefined) {
+      w.guild = w.home;
+      w.home = undefined;
+    }
+    if (this.opts.lastLight) {
+      if (this.flames[g] === 0) return;
+      this.flames[g] = Math.min(LAST_LIGHT.full, this.flames[g]! + LAST_LIGHT.bank * value);
+    }
+    this.scores[g]! += value;
+    this.banks.push({ tick: this.tick, wisp: w.id, guild: g });
+  }
+
+  // ---------------------------------------------------------------- match types
+
+  /** Bonfire: where the ring is, when it moves next and where to, and who scored on this tick. */
+  bonfireAt: Pt = pt(0, 0);
+  bonfireNext: Pt | null = null;
+  private bonfireMoves = 0;
+  /** While it glides: where from, and the tick it arrives (it burns again from then). */
+  bonfireFrom: Pt | null = null;
+  private bonfireArrives = 0;
+  bonfirePoints = 0;
+  private bonfireSpots: Pt[] = [];
+  bonfireScored: Guild | null = null;
+
+  /** Is this tile inside the bonfire ring? */
+  inBonfire(p: Pt) {
+    return !this.bonfireMoving() && Math.hypot(p.x - this.bonfireAt.x, p.y - this.bonfireAt.y) <= BONFIRE.radius;
+  }
+
+  /** Ticks until the bonfire next sets off (0 or less once it has). */
+  bonfireMoveIn() {
+    return this.bonfireMoves - this.tick;
+  }
+
+  /** Is the bonfire gliding to its next spot? */
+  bonfireMoving() {
+    return this.tick < this.bonfireArrives;
+  }
+
+  /** Each guild's hold on the ring right now (a golden wisp counts 3). */
+  bonfireHeld() {
+    const held = new Array<number>(this.teams).fill(0);
+    for (const w of this.wisps) if (this.inBonfire(w.pos)) held[w.guild]! += w.golden ? BONFIRE.golden : 1;
+    return held;
+  }
+
+  private pickBonfire(not: Pt | null): Pt {
+    const route = this.shrine.hearths.length >= 2 ? this.shrine.hearthRoute : null;
+    if (route) return this.nextHearth(route, not);
+    const far = this.bonfireSpots.filter((q) => !not || Math.hypot(q.x - not.x, q.y - not.y) >= 5);
+    const pool = far.length ? far : this.bonfireSpots;
+    return pool[this.rng.int(pool.length)] ?? this.board.center;
+  }
+
+  /**
+   * The next hearth on a Bonfire shrine's route. Clockwise: round the island in turn. Road: one
+   * hearth along the arms, toward the end of the guild with the lowest score (a tie picks at random).
+   */
+  private nextHearth(route: "clockwise" | "road", from: Pt | null): Pt {
+    const c = this.board.center;
+    const spots = this.bonfireSpots;
+    const ang = (p: Pt) => Math.atan2(p.y - c.y, p.x - c.x);
+    const dist = (p: Pt) => Math.hypot(p.x - c.x, p.y - c.y);
+    if (route === "clockwise") {
+      const ring = [...spots].sort((a, b) => ang(a) - ang(b));
+      if (!from) return ring[this.rng.int(ring.length)]!;
+      const i = ring.findIndex((p) => samePt(p, from));
+      return ring[(i + 1) % ring.length]!;
+    }
+    // Road: arms run out from the middle hearth, one per guild's end.
+    const mid = spots.reduce((b, p) => (dist(p) < dist(b) ? p : b));
+    if (!from) return mid;
+    const armOf = (p: Pt) => Math.round(ang(p) / (Math.PI / 2));
+    const homeArm = (g: number) => {
+      const st = this.shrine.starts[g] ?? [];
+      const sx = st.reduce((s, p) => s + p.x, 0) / (st.length || 1), sy = st.reduce((s, p) => s + p.y, 0) / (st.length || 1);
+      // The arm whose direction is nearest the guild's starts.
+      let best: Pt | null = null;
+      for (const p of spots) {
+        if (samePt(p, mid)) continue;
+        const d = Math.abs(Math.atan2(Math.sin(ang(p) - Math.atan2(sy - c.y, sx - c.x)), Math.cos(ang(p) - Math.atan2(sy - c.y, sx - c.x))));
+        if (!best || d < Math.abs(Math.atan2(Math.sin(ang(best) - Math.atan2(sy - c.y, sx - c.x)), Math.cos(ang(best) - Math.atan2(sy - c.y, sx - c.x))))) best = p;
+      }
+      return best ? armOf(best) : 0;
+    };
+    const low = Math.min(...this.scores);
+    const lows = this.scores.flatMap((s, g) => (s === low ? [g] : []));
+    const target = homeArm(lows[this.rng.int(lows.length)]!);
+    const onArm = (a: number) => spots.filter((p) => !samePt(p, mid) && armOf(p) === a).sort((p, q) => dist(p) - dist(q));
+    if (samePt(from, mid)) return onArm(target)[0] ?? mid;
+    const arm = onArm(armOf(from));
+    const i = arm.findIndex((p) => samePt(p, from));
+    const inward = i > 0 ? arm[i - 1]! : mid;
+    if (armOf(from) !== target) return inward;
+    return arm[i + 1] ?? inward;
+  }
+
+  private bonfireTick() {
+    // Time to go: glide to the next spot (announced for the last few ticks), then burn there.
+    if (this.tick >= this.bonfireMoves) {
+      this.bonfireFrom = this.bonfireAt;
+      this.bonfireAt = this.bonfireNext ?? this.pickBonfire(this.bonfireAt);
+      this.bonfireNext = this.pickBonfire(this.bonfireAt);
+      this.bonfireArrives = this.tick + BONFIRE.travel;
+      this.bonfireMoves = this.bonfireArrives + BONFIRE.hold;
+    }
+    this.bonfireScored = null;
+    this.bonfirePoints = 0;
+    if (this.bonfireMoving() || this.bonfirePulseIn() !== 0) return;
+    // The pulse: the guild with the most wisps in the ring scores them (a golden one counts 3); a tie scores nobody.
+    const held = this.bonfireHeld();
+    const top = Math.max(...held);
+    if (top === 0 || held.filter((h) => h === top).length > 1) return;
+    const g = held.indexOf(top) as Guild;
+    this.scores[g]! += top;
+    this.bonfireScored = g;
+    this.bonfirePoints = top;
+  }
+
+  /** Ticks to the next scoring pulse: every BONFIRE.every ticks after it starts burning in a spot. */
+  private bonfirePulseIn() {
+    const since = this.tick - this.bonfireArrives;
+    return since <= 0 ? BONFIRE.every : (BONFIRE.every - (since % BONFIRE.every)) % BONFIRE.every;
+  }
+
+  /** Last light: each guild's flame, in ticks; 0 is out. */
+  flames: number[] = [];
+
+  private burnFlames() {
+    for (let g = 0; g < this.teams; g++) if (this.flames[g]! > 0) this.flames[g]!--;
+  }
+
+  /** Who won: the last guild alight in Last light, otherwise the highest score; null for a tie. */
+  winner(): Guild | null {
+    if (this.opts.lastLight) {
+      const lit = this.flames.flatMap((f, g) => (f > 0 ? [g] : []));
+      if (lit.length === 1) return lit[0] as Guild;
+      if (lit.length > 1) {
+        const top = Math.max(...lit.map((g) => this.flames[g]!));
+        const best = lit.filter((g) => this.flames[g] === top);
+        return best.length === 1 ? (best[0] as Guild) : null;
+      }
+      return null;
+    }
+    const top = Math.max(...this.scores);
+    const best = this.scores.flatMap((s, g) => (s === top ? [g] : []));
+    return best.length === 1 ? (best[0] as Guild) : null;
+  }
+
+  private goldTick() {
+    if (this.tick % GOLDEN.every !== 0 || this.wisps.some((w) => w.golden)) return;
+    const pool = this.wisps.filter((w) => !this.board.inBankZone(w.pos) && w.frozen <= this.tick && (!this.opts.lastLight || this.flames[w.guild] !== 0));
+    if (pool.length) pool[this.rng.int(pool.length)]!.golden = true;
+  }
+
+  private fairSpots(): Pt[] {
+    const field = this.shrine.spawnField.length ? this.shrine.spawnField : this.shrine.wispSpawns.flat();
+    const dists: Int32Array[] = [];
+    for (let g = 0; g < this.teams; g++) {
+      const start = this.shrine.starts[g]?.[0];
+      if (start) dists.push(this.walkDistances(start));
+    }
+    const W = this.board.width;
+    const spread = field.map((q) => {
+      if (this.board.inBankZone(q)) return Infinity;
+      const d = dists.map((a) => a[q.y * W + q.x]!);
+      return d.some((v) => v < 0) ? Infinity : Math.max(...d) - Math.min(...d);
+    });
+    const best = Math.min(...spread);
+    if (!Number.isFinite(best)) return field.slice();
+    return field.filter((_, i) => spread[i]! <= best + 2);
+  }
+
+  /** Walking steps from one tile to every other (-1 where you can't walk). */
+  private walkDistances(from: Pt): Int32Array {
+    const W = this.board.width;
+    const d = new Int32Array(W * this.board.height).fill(-1);
+    d[from.y * W + from.x] = 0;
+    const q: Pt[] = [from];
+    for (let i = 0; i < q.length; i++) {
+      const c = q[i]!;
+      for (const dir of DIRS) {
+        if (!this.board.canStep(c, dir.x, dir.y, Mover.Walker)) continue;
+        const n = pt(c.x + dir.x, c.y + dir.y);
+        if (d[n.y * W + n.x] !== -1) continue;
+        d[n.y * W + n.x] = d[c.y * W + c.x]! + 1;
+        q.push(n);
+      }
+    }
+    return d;
+  }
+
+  /** Use the item in p's inventory. A use that can't happen (a bad spot) keeps the item. */
+  private useItem(p: Lamplighter, use: UseItem) {
+    if (!p.item) return;
+    const at = use.at && Number.isInteger(use.at.x) && Number.isInteger(use.at.y) ? pt(use.at.x, use.at.y) : null;
+    let used = false;
+    switch (p.item.kind) {
+      case "double":
+        p.doubleUntil = this.tick + POWER.double;
+        used = true;
+        break;
+      case "reach":
+        p.reachUntil = this.tick + POWER.reach;
+        used = true;
+        break;
+      case "mud":
+        for (const q of this.players) if (q.guild !== p.guild) q.mudUntil = this.tick + POWER.mud;
+        used = true;
+        break;
+      case "chain":
+        p.chainUntil = this.tick + POWER.chain;
+        used = true;
+        break;
+      case "tide":
+        this.tideUntil[p.guild] = this.tick + POWER.tide;
+        used = true;
+        break;
+      case "fetch": {
+        // Two lantern bugs, each after a different one of your orbs, picked at random.
+        for (let k = 0; k < POWER.fetchBugs; k++) {
+          const w = this.bugPick(p.guild);
+          if (!w) break;
+          this.bugs.push({ id: this.bugIds++, guild: p.guild, pos: p.pos, prev: p.pos, wisp: w.id, carrying: false, seen: w.pos, until: this.tick + POWER.fetchLife });
+          used = true;
+        }
+        break;
+      }
+      case "solar":
+        p.solarUntil = this.tick + POWER.solar;
+        p.solarLeft = POWER.solarOrbs;
+        used = true;
+        break;
+      case "eye":
+        if (!at || !spotOk("eye", this.board, p.pos, at)) break;
+        this.eyes.push({ id: this.eyeIds++, guild: p.guild, pos: at, prev: at, wakeAt: this.tick + POWER.eyeWake, until: this.tick + POWER.eyeWake + POWER.eyeLife, warn: null, warnUntil: 0, nextJump: 0, face: Math.PI / 2 });
+        used = true;
+        break;
+      case "dark":
+        // A second Darkness while one is coming or falling just makes it last longer.
+        if (this.darkUntil > this.tick) this.darkUntil += POWER.dark;
+        else {
+          this.darkAt = this.tick + POWER.darkCountdown;
+          this.darkUntil = this.darkAt + POWER.dark;
+        }
+        used = true;
+        break;
+      case "flare":
+        if (!at || !spotOk("flare", this.board, p.pos, at)) break;
+        this.flares.push({ x: at.x, y: at.y, guild: p.guild, lit: this.tick + POWER.flareGlow, until: this.tick + POWER.flareGlow + POWER.flare });
+        used = true;
+        break;
+      case "inertia": {
+        // A second click ends it early; the item stays in the inventory until then.
+        if (p.item.gaveTo !== undefined) {
+          const q = this.players.find((o) => o.id === p.item!.gaveTo);
+          if (q) this.endInertia(q);
+          used = true;
+          break;
+        }
+        const q = this.players.find((o) => o.id === use.player);
+        if (!q || cheb(p.pos, q.pos) > POWER.inertiaReach) break;
+        q.inertiaUntil = this.tick + (q === p ? POWER.inertiaSelf : POWER.inertiaOther);
+        p.item.gaveTo = q.id;
+        p.item.until = q.inertiaUntil;
+        return;
+      }
+      case "jump":
+        if (at && spotOk("jump", this.board, p.pos, at)) {
+          p.pos = at;
+          p.prev = at;
+          p.path = [];
+          p.pathGoal = null;
+          p.facing = pt(0, 0);
+          if (p.action.kind === "walk") p.action = { kind: "idle" };
+          used = true;
+        }
+        break;
+      case "wall": {
+        if (!at || !spotOk("wall", this.board, p.pos, at)) break;
+        const i = at.y * this.board.width + at.x;
+        const under = this.board.tiles[i]!;
+        const taken = this.wisps.some((w) => samePt(w.pos, at)) || this.players.some((q) => samePt(q.pos, at)) || this.tokens.some((t) => samePt(t, at));
+        if (taken) break;
+        this.board.tiles[i] = Tile.Wall;
+        this.board.version++;
+        this.walls.push({ x: at.x, y: at.y, until: this.tick + POWER.wall, under });
+        used = true;
+        break;
+      }
+      case "freeze": {
+        if (!at || !spotOk("freeze", this.board, p.pos, at)) break;
+        for (const w of this.wisps) {
+          if (w.guild === p.guild || this.board.inBankZone(w.pos) || w.solar > this.tick) continue;
+          if (Math.hypot(w.pos.x - at.x, w.pos.y - at.y) > POWER.freezeRadius) continue;
+          w.frozen = this.tick + POWER.freeze;
+          w.coastBy = null;
+          w.drift = false;
+          this.unlink(w);
+          w.target = null;
+          w.skate = null;
+          w.glide = 0;
+          w.relay = 0;
+          w.touched = false;
+          w.holder = null;
+          w.grip = Grip.Free;
+          this.letGo(w);
+        }
+        this.refreezeIce(at, POWER.freezeRadius);
+        this.pulses.push({ x: at.x, y: at.y, r: POWER.freezeRadius, guild: p.guild });
+        used = true;
+        break;
+      }
+    }
+    if (used) p.item = null;
+  }
+
+  /** A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way. */
+  private powerTouch(p: Lamplighter, w: Wisp, off: Pt) {
+    // Any staff on the orb a lantern bug carries breaks the bug (it drops the orb).
+    this.bugs = this.bugs.filter((b) => !(b.carrying && b.wisp === w.id));
+    this.unlink(w);
+    w.drift = false;
+    w.coastBy = null;
+    if (p.inertiaUntil <= this.tick || w.solar > this.tick || (off.x === 0 && off.y === 0)) return;
+    const sx = sign(off.x), sy = sign(off.y);
+    if (p.mode === "pull") {
+      // All the way in: to the tile in front of the puller on the wisp's side.
+      w.target = pt(p.pos.x + sign(w.pos.x - p.pos.x), p.pos.y + sign(w.pos.y - p.pos.y));
+      if (samePt(w.target, w.pos)) w.target = null;
+    } else {
+      // On and on, the way it was pushed, until it sticks.
+      const far = 4 * Math.max(this.board.width, this.board.height);
+      w.target = pt(w.pos.x + off.x * far, w.pos.y + off.y * far);
+      if (!sx && !sy) w.target = null;
+    }
+    if (w.target) w.coastBy = p.id;
+  }
+
+  private endInertia(q: Lamplighter) {
+    q.inertiaUntil = 0;
+    // Its orbs stop the moment it ends.
+    for (const w of this.wisps)
+      if (w.coastBy === q.id) {
+        w.coastBy = null;
+        w.target = null;
+      }
+    for (const o of this.players) if (o.item?.gaveTo === q.id) o.item = null;
+  }
+
+  /** Solar: a click on one of your orbs while charging charges it. */
+  private solarCharge(p: Lamplighter, w: Wisp | undefined) {
+    if (!w || p.solarUntil <= this.tick || p.solarLeft <= 0 || (w.guild !== p.guild && !w.golden) || w.solar > this.tick) return;
+    this.claimGold(p, w);
+    w.solar = this.tick + POWER.solarCharge;
+    w.frozen = 0;
+    p.solarLeft--;
+  }
+
+  /** A solar charged orb heading into an Earth Wall shatters it. */
+  private shatterAhead(w: Wisp) {
+    const d = w.target ? pt(sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y)) : w.skate;
+    if (!d || (!d.x && !d.y)) return;
+    for (const q of [pt(w.pos.x + d.x, w.pos.y + d.y), pt(w.pos.x + d.x, w.pos.y), pt(w.pos.x, w.pos.y + d.y)]) {
+      const i = this.walls.findIndex((x) => x.x === q.x && x.y === q.y);
+      if (i < 0) continue;
+      const [wall] = this.walls.splice(i, 1);
+      this.board.tiles[wall!.y * this.board.width + wall!.x] = wall!.under;
+      this.board.version++;
+    }
+  }
+
+  /** Run f with the Earth Walls lifted (for what a solar orb can be seen through). */
+  private withoutWalls<T>(f: () => T): T {
+    const W = this.board.width;
+    for (const w of this.walls) this.board.tiles[w.y * W + w.x] = w.under;
+    try {
+      return f();
+    } finally {
+      for (const w of this.walls) this.board.tiles[w.y * W + w.x] = Tile.Wall;
+    }
+  }
+
+  /** Is a rival's Tide slowing this wisp (on water, not solar charged)? */
+  private tideSlows(w: Wisp) {
+    if (this.board.tile(w.pos) !== Tile.Water || w.solar > this.tick) return false;
+    return this.tideUntil.some((u, g) => g !== w.guild && u > this.tick);
+  }
+
+  private chainOn(g: Guild) {
+    return this.players.some((p) => p.guild === g && p.chainUntil > this.tick);
+  }
+
+  /** Take w out of its chain, and everything behind it with it. Touching a chain's head changes nothing. */
+  private unlink(w: Wisp) {
+    if (w.lead === null) return;
+    w.lead = null;
+    for (let cur = w; ; ) {
+      const f = this.wisps.find((o) => o.lead === cur.id);
+      if (!f) break;
+      f.lead = null;
+      cur = f;
+    }
+  }
+
+  /** The wisps in w's chain, w included. */
+  private chainOf(w: Wisp): Wisp[] {
+    let head = w;
+    for (let i = 0; head.lead !== null && i < this.wisps.length; i++) head = this.wisps[head.lead]!;
+    const out = [head];
+    for (let cur: Wisp | undefined = head; cur; ) {
+      cur = this.wisps.find((o) => o.lead === cur!.id);
+      if (cur && !out.includes(cur)) out.push(cur);
+      else break;
+    }
+    return out;
+  }
+
+  /** A chain-mate scored: the rest of the chain drifts to the brazier. */
+  private chainScored(w: Wisp) {
+    const mates = this.chainOf(w).filter((o) => o !== w);
+    for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+    w.lead = null;
+    for (const o of mates) {
+      o.lead = null;
+      o.drift = true;
+      o.target = null;
+      o.skate = null;
+    }
+  }
+
+  /**
+   * Static chain, after wisps move: followers step into the tile the wisp ahead just left, then
+   * any of a guild's wisps that passed through another of its wisps picks it up at its tail.
+   */
+  private chainPass() {
+    const heads = this.wisps.filter((w) => w.lead === null && this.wisps.some((o) => o.lead === w.id));
+    for (const h of heads) {
+      let ahead = h;
+      for (let f = this.wisps.find((o) => o.lead === ahead.id); f; f = this.wisps.find((o) => o.lead === ahead.id)) {
+        if (!samePt(ahead.pos, ahead.prev) && !samePt(f.pos, ahead.prev) && !this.board.inBankZone(f.pos)) {
+          const from = f.pos;
+          f.prev = f.pos;
+          f.pos = ahead.prev;
+          f.target = null;
+          f.skate = null;
+          this.afterStep(f, from);
+        }
+        ahead = f;
+      }
+    }
+    for (const a of this.wisps) {
+      if (samePt(a.pos, a.prev) || !this.chainOn(a.guild) || this.board.inBankZone(a.pos) || a.drift) continue;
+      for (const b of this.wisps) {
+        if (b === a || b.guild !== a.guild || !samePt(b.pos, a.pos) || b.frozen > this.tick || b.drift) continue;
+        const chain = this.chainOf(a);
+        if (chain.includes(b)) continue;
+        // b (and anything behind it) joins the end of a's chain.
+        this.unlinkFrom(b);
+        b.lead = chain[chain.length - 1]!.id;
+        b.target = null;
+        b.skate = null;
+        this.letGo(b);
+      }
+    }
+  }
+
+  /** Cut b loose from whatever it follows, keeping what follows it. */
+  private unlinkFrom(b: Wisp) {
+    b.lead = null;
+  }
+
+  /** A tile nearer the brazier for a drifting wisp, or null if it can't get any nearer. */
+  private drainStep(w: Wisp): Pt | null {
+    if (!this.drain || this.drain.version !== this.board.version) this.drain = { version: this.board.version, d: this.board.bankFlow() };
+    const f = this.drain.d, W = this.board.width;
+    const d = f[w.pos.y * W + w.pos.x]!;
+    if (d <= 0) return null;
+    for (const dir of DIRS) {
+      const n = pt(w.pos.x + dir.x, w.pos.y + dir.y);
+      if (this.board.inside(n) && f[n.y * W + n.x] === d - 1 && this.board.canStep(w.pos, dir.x, dir.y, Mover.Wisp)) return n;
+    }
+    return null;
+  }
+
+  /** Flares: a rival orb that moves into a burning flare dissipates and appears somewhere else. */
+  private burnInFlares() {
+    for (const f of this.flares) {
+      if (f.lit > this.tick) continue;
+      for (const w of this.wisps) {
+        if (w.guild === f.guild || samePt(w.pos, w.prev) || w.solar > this.tick || this.board.inBankZone(w.pos)) continue;
+        if (Math.hypot(w.pos.x - f.x, w.pos.y - f.y) > POWER.flareRadius) continue;
+        this.unlink(w);
+        for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+        this.letGo(w);
+        w.drift = false;
+        w.coastBy = null;
+        w.frozen = 0;
+        w.skate = null;
+        w.glide = 0;
+        w.relay = 0;
+        this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+        w.prev = w.pos;
+      }
+    }
+  }
+
+  isDark() {
+    return this.darkUntil > this.tick && this.tick >= this.darkAt;
+  }
+
+  /** Is this spot lit: near the brazier, any orb, or a solar charged orb? */
+  lit(at: Pt) {
+    const c = this.board.center;
+    if (Math.hypot(at.x - c.x, at.y - c.y) <= POWER.lightBrazier) return true;
+    return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : POWER.lightOrb));
+  }
+
+  /** Darkness: out of the light your warmth drains; when it's gone your guild loses a point. */
+  private warmUp() {
+    for (const p of this.players) {
+      if (!this.isDark() || this.lit(p.pos)) {
+        p.warmth = 100;
+        continue;
+      }
+      p.warmth = Math.max(0, p.warmth - POWER.warmthDrain);
+      if (p.warmth === 0) {
+        this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - 1);
+        p.warmth = 50;
+        p.hurtAt = this.tick;
+        p.hurtBy = "shade";
+      }
+    }
+  }
+
+  /**
+   * Evil Eye: each offspring wakes, then hunts everyone, the summoner's guild included. A
+   * lamplighter within 6 tiles makes it stop and stare: its eye charges for 3 s, then catches
+   * whoever is in its cone (the run 4 eye). Otherwise it walks at the nearest orb or
+   * lamplighter and eats orbs it reaches, and with nothing within 6 tiles it jumps up to 10
+   * tiles toward the nearest target every 3 s.
+   */
+  private stepEyes() {
+    this.eyes = this.eyes.filter((e) => e.until > this.tick);
+    for (const e of this.eyes) {
+      e.prev = e.pos;
+      if (this.tick < e.wakeAt) continue;
+      const people = this.players.filter((p) => p.spareUntil <= this.tick);
+      // Staring, as run 4's eye: it stands and turns after its target while the eye charges,
+      // then its gaze holds a few ticks, sweeping after them, and catches everyone in its cone.
+      if (e.warn !== null) {
+        const tgt = this.players.find((p) => p.id === e.warn);
+        const gazing = this.tick >= e.warnUntil;
+        if (tgt) this.turnEye(e, tgt.pos, gazing ? POWER.eyeSweep : POWER.eyeTrack);
+        if (!gazing) continue;
+        for (const p of people) {
+          if (!this.inCone(e, p.pos)) continue;
+          this.scores[p.guild] = Math.max(0, this.scores[p.guild]! - POWER.eyeCost);
+          p.spareUntil = this.tick + POWER.eyeSpare;
+          p.hurtAt = this.tick;
+          p.hurtBy = "eye";
+        }
+        if (this.tick >= e.warnUntil + POWER.eyeHold || !tgt || tgt.spareUntil > this.tick) e.warn = null;
+        continue;
+      }
+      // With two or more players within 15 tiles and its jump ready, it jumps after the farthest one,
+      // so it doesn't stick to one player all the time.
+      const around = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeRoam);
+      if (around.length >= 2 && this.tick >= e.nextJump) {
+        const far = around.reduce((a, b) => (cheb(b.pos, e.pos) > cheb(a.pos, e.pos) ? b : a));
+        const d = Math.min(POWER.eyeJump, Math.max(0, cheb(far.pos, e.pos) - 1));
+        if (d > 0) {
+          const len = Math.hypot(far.pos.x - e.pos.x, far.pos.y - e.pos.y) || 1;
+          const aim = pt(Math.round(e.pos.x + ((far.pos.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((far.pos.y - e.pos.y) / len) * d));
+          e.pos = this.landing(aim) ?? e.pos;
+          e.nextJump = this.tick + POWER.eyeJumpEvery;
+          e.face = Math.atan2(far.pos.y - e.pos.y, far.pos.x - e.pos.x);
+          continue;
+        }
+      }
+      const seen = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight && this.board.canSee(e.pos, p.pos)).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
+      if (seen) {
+        // It turns to face them first (quickly), then the eye starts to charge.
+        if (!this.turnEye(e, seen.pos, POWER.eyeTurn, POWER.eyeAim)) continue;
+        e.warn = seen.id;
+        e.warnUntil = this.tick + POWER.eyeWarn;
+        continue;
+      }
+      // Someone near but behind cover: it knows it can't hit them from here. If its jump is ready it
+      // leaps to the nearest spot that can see them; otherwise it walks around the cover after them.
+      const hidden = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
+      if (hidden) {
+        const spot = this.tick >= e.nextJump ? this.vantage(e.pos, hidden.pos) : null;
+        if (spot) {
+          e.pos = spot;
+          e.nextJump = this.tick + POWER.eyeJumpEvery;
+        } else {
+          for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, hidden.pos) > 1; k++) {
+            const path = this.board.walkPath(e.pos, hidden.pos, true);
+            if (!path.length) break;
+            e.pos = path[0]!;
+            if (this.board.canSee(e.pos, hidden.pos)) break;
+          }
+        }
+        if (!samePt(e.pos, e.prev)) e.face = Math.atan2(hidden.pos.y - e.pos.y, hidden.pos.x - e.pos.x);
+        continue;
+      }
+      const prey = this.wisps.filter((w) => !this.board.inBankZone(w.pos));
+      const targets = [...prey.map((w) => ({ pos: w.pos, wisp: w as Wisp | undefined })), ...people.map((p) => ({ pos: p.pos, wisp: undefined }))].sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos));
+      const target = targets[0];
+      if (!target) continue;
+      if (cheb(target.pos, e.pos) > POWER.eyeSight && this.tick >= e.nextJump) {
+        // Nothing within 6 tiles: a jump toward the nearest target.
+        const d = Math.min(POWER.eyeJump, Math.max(0, cheb(target.pos, e.pos) - 1));
+        const len = Math.hypot(target.pos.x - e.pos.x, target.pos.y - e.pos.y) || 1;
+        const aim = pt(Math.round(e.pos.x + ((target.pos.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((target.pos.y - e.pos.y) / len) * d));
+        e.pos = this.landing(aim) ?? e.pos;
+        e.nextJump = this.tick + POWER.eyeJumpEvery;
+      } else {
+        for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, target.pos) > 1; k++) {
+          const path = this.board.walkPath(e.pos, target.pos, true);
+          if (!path.length) break;
+          e.pos = path[0]!;
+        }
+      }
+      if (!samePt(e.pos, e.prev)) e.face = Math.atan2(e.pos.y - e.prev.y, e.pos.x - e.prev.x);
+      // It eats any orb it reaches.
+      const w = target.wisp;
+      if (!w || cheb(e.pos, w.pos) > 1) continue;
+      const full = w.solar > this.tick;
+      this.unlink(w);
+      for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+      this.letGo(w);
+      w.drift = false;
+      w.coastBy = null;
+      w.frozen = 0;
+      w.solar = 0;
+      w.skate = null;
+      w.glide = 0;
+      w.relay = 0;
+      this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+      w.prev = w.pos;
+      // A solar charged orb fills it up: it's gone.
+      if (full) e.until = this.tick;
+    }
+    this.eyes = this.eyes.filter((e) => e.until > this.tick);
+  }
+
+  /**
+   * Fetcher lantern bugs fly a tile a tick (diagonals too) straight at their orb, pick it up,
+   * then carry it straight to the brazier, where it scores as they vanish. They're fragile: a
+   * staff on their orb (see powerTouch), an awake offspring next to them, or the dark (unless
+   * they already carry their orb) breaks them, and they drop what they carry.
+   */
+  private stepBugs() {
+    const c = this.board.center;
+    const awake = this.eyes.filter((e) => this.tick >= e.wakeAt);
+    const keep: Bug[] = [];
+    for (const b of this.bugs) {
+      b.prev = b.pos;
+      if (this.tick >= b.until) continue;
+      let w = this.wisps[b.wisp];
+      if (!w) continue;
+      if (b.carrying) {
+        // Something else moved the orb it carries (a flare, a respawn): it's lost it.
+        if (!samePt(w.pos, b.pos)) continue;
+        // Frozen in its grip: the bug breaks.
+        if (w.frozen > this.tick) continue;
+      } else if (w.frozen > this.tick || cheb(w.pos, b.seen) > 3 || this.board.inBankZone(w.pos)) {
+        // Its orb was frozen, eaten, scored or burnt away: it picks another at random.
+        const next = this.bugPick(b.guild, b.wisp);
+        if (!next) continue;
+        b.wisp = next.id;
+        w = next;
+      }
+      // The dark breaks a bug out of the light, unless it carries its orb.
+      if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
+      if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
+      const goal = b.carrying ? c : w.pos;
+      if (!samePt(b.pos, goal)) {
+        const straight = pt(b.pos.x + sign(goal.x - b.pos.x), b.pos.y + sign(goal.y - b.pos.y));
+        const ok = (q: Pt) => this.board.inside(q) && this.board.passable(q, Mover.Walker);
+        let next: Pt | null = ok(straight) ? straight : null;
+        if (!next) next = this.board.walkPath(b.pos, goal, true)[0] ?? null;
+        if (next) b.pos = next;
+      }
+      if (awake.some((e) => cheb(e.pos, b.pos) <= 1)) continue;
+      if (!b.carrying && this.isDark() && !this.lit(b.pos)) continue;
+      if (!b.carrying && samePt(b.pos, w.pos)) {
+        // An orb in someone's staff as it arrives breaks it.
+        if (w.touched || w.holder !== null) continue;
+        b.carrying = true;
+        this.unlink(w);
+        this.letGo(w);
+        w.target = null;
+        w.drift = false;
+        w.coastBy = null;
+        w.skate = null;
+        w.glide = 0;
+        w.relay = 0;
+      }
+      b.seen = w.pos;
+      if (b.carrying) {
+        w.prev = w.pos;
+        w.pos = b.pos;
+        if (this.board.inBankZone(w.pos)) {
+          // Home: it scores as the bug vanishes.
+          this.bankWisp(w);
+          this.chainScored(w);
+          this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+          w.prev = w.pos;
+          continue;
+        }
+        // Flying into a static chain of its guild: the bug breaks and the orb joins the chain's tail.
+        const link = this.wisps.find((o) => o !== w && o.guild === w!.guild && samePt(o.pos, b.pos) && (o.lead !== null || this.wisps.some((x) => x.lead === o.id)));
+        if (link) {
+          const chain = this.chainOf(link);
+          w.lead = chain[chain.length - 1]!.id;
+          continue;
+        }
+      }
+      keep.push(b);
+    }
+    this.bugs = keep;
+  }
+
+  /** A random orb of this guild for a lantern bug: not frozen, not on the rim, not another bug's. */
+  private bugPick(guild: Guild, not = -1): Wisp | null {
+    const taken = new Set(this.bugs.map((b) => b.wisp));
+    const pool = this.wisps.filter((w) => w.guild === guild && w.id !== not && !taken.has(w.id) && !this.board.inBankZone(w.pos) && w.frozen <= this.tick);
+    return pool.length ? pool[this.rng.int(pool.length)]! : null;
+  }
+
+  /** Is this spot in an offspring's cone: within 6 tiles, within 35 degrees either side of where it faces, and in its sight? */
+  inCone(e: { pos: Pt; face: number }, at: Pt) {
+    const dx = at.x - e.pos.x, dy = at.y - e.pos.y;
+    if (Math.hypot(dx, dy) > POWER.eyeSight + 0.5) return false;
+    if (!dx && !dy) return true;
+    // Walls, pillars and Earth Walls block its gaze (boulders and pools don't).
+    return Math.abs(angleTo(e.face, Math.atan2(dy, dx))) <= POWER.eyeCone / 2 && this.board.canSee(e.pos, at);
+  }
+
+  /** Turn an offspring toward a spot by at most `step` radians; true once it faces it within `within`. */
+  private turnEye(e: Offspring, at: Pt, step: number, within = 0) {
+    const want = Math.atan2(at.y - e.pos.y, at.x - e.pos.x);
+    const d = angleTo(e.face, want);
+    e.face += Math.max(-step, Math.min(step, d));
+    return Math.abs(angleTo(e.face, want)) <= within + 1e-9;
+  }
+
+  /** The closest tile (within a jump) an offspring could stand on and see `at` from, within its sight. */
+  private vantage(from: Pt, at: Pt): Pt | null {
+    let best: Pt | null = null, bestD = Infinity;
+    for (let dy = -POWER.eyeJump; dy <= POWER.eyeJump; dy++)
+      for (let dx = -POWER.eyeJump; dx <= POWER.eyeJump; dx++) {
+        const q = pt(from.x + dx, from.y + dy);
+        if (!this.board.inside(q) || !this.board.passable(q, Mover.Walker) || samePt(q, at)) continue;
+        if (cheb(q, at) > POWER.eyeSight - 1 || !this.board.canSee(q, at)) continue;
+        const d = Math.hypot(dx, dy) + cheb(q, at) * 0.01;
+        if (d < bestD) { bestD = d; best = q; }
+      }
+    return best;
+  }
+
+  /** The nearest tile to `at` an offspring could stand on. */
+  private landing(at: Pt): Pt | null {
+    for (let r = 0; r <= 4; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const q = pt(at.x + dx, at.y + dy);
+          if (this.board.inside(q) && this.board.passable(q, Mover.Walker)) return q;
+        }
+    return null;
+  }
+
+  /** Double pull: the staff also pulls the second wisp it holds, if it's in reach. It never walks for it. */
+  private touchSecond(p: Lamplighter, first: Wisp) {
+    if (p.second === null || p.doubleUntil <= this.tick || p.mode !== "pull") return;
+    const w = this.wisps[p.second];
+    if (!w || w === first || !this.canAffect(p, w) || !this.inReach(p, w)) return;
+    const beam = p.beam, slipped = p.slipped;
+    p.slipped = false;
+    this.touch(p, w, false);
+    p.beam2 = p.slipped ? null : w.id;
+    p.beam = beam;
+    p.slipped = slipped;
   }
 
   snapshot(): GameSnapshot {
@@ -819,6 +2280,8 @@ export class Game {
         py: w.prev.y,
         rim: w.rimTicks,
         holder: w.holder,
+        ...(w.golden ? { gold: true } : {}),
+        ...(w.climb ? { up: [w.climb.x, w.climb.y] as [number, number] } : {}),
       })),
       players: this.players.map((p) => ({
         id: p.id,
@@ -834,9 +2297,77 @@ export class Game {
         slipped: p.slipped,
         slid: p.slid,
         walkTo: p.action.kind === "walk" ? p.action.to : null,
+        energy: p.energy < FOE_ENERGY.full ? p.energy : undefined,
+        tired: p.tiredAt === this.tick || undefined,
+        ...(this.opts.powerups
+          ? {
+              item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick, active: p.item.gaveTo !== undefined || undefined } : undefined,
+              double: Math.max(0, p.doubleUntil - this.tick) || undefined,
+              mud: Math.max(0, p.mudUntil - this.tick) || undefined,
+              reach: Math.max(0, p.reachUntil - this.tick) || undefined,
+              beam2: p.beam2,
+              chain: Math.max(0, p.chainUntil - this.tick) || undefined,
+              inertia: Math.max(0, p.inertiaUntil - this.tick) || undefined,
+              solar: Math.max(0, p.solarUntil - this.tick) || undefined,
+              solarLeft: p.solarUntil > this.tick ? p.solarLeft : undefined,
+              warmth: this.isDark() ? p.warmth : undefined,
+              hurt: p.hurtBy && this.tick - p.hurtAt < 4 ? { by: p.hurtBy, at: p.hurtAt } : undefined,
+            }
+          : {}),
       })),
       banks: this.banks,
+      ...(this.opts.bonfire
+        ? {
+            bonfire: {
+              x: this.bonfireAt.x,
+              y: this.bonfireAt.y,
+              r: BONFIRE.radius,
+              state: this.bonfireMoving() ? ("moving" as const) : ("active" as const),
+              moveIn: Math.max(0, this.bonfireMoves - this.tick),
+              pulseIn: this.bonfireMoving() ? BONFIRE.every : this.bonfirePulseIn(),
+              next: this.bonfireNext ? { x: this.bonfireNext.x, y: this.bonfireNext.y } : null,
+              from: this.bonfireMoving() && this.bonfireFrom ? { x: this.bonfireFrom.x, y: this.bonfireFrom.y } : null,
+              travel: this.bonfireMoving() ? BONFIRE.travel - (this.bonfireArrives - this.tick) : 0,
+              travelOf: BONFIRE.travel,
+              held: this.bonfireHeld(),
+              scored: this.bonfireScored,
+              points: this.bonfirePoints,
+            },
+          }
+        : {}),
+      ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
+      ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
+      lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
+      power: this.opts.powerups
+        ? {
+            tokens: this.tokens.map((t) => ({ ...t })),
+            walls: this.walls.map((w) => ({ x: w.x, y: w.y, left: w.until - this.tick })),
+            frozen: this.wisps.filter((w) => w.frozen > this.tick).map((w) => [w.id, w.frozen - this.tick] as [number, number]),
+            pulses: this.pulses,
+            solar: this.wisps.filter((w) => w.solar > this.tick).map((w) => [w.id, w.solar - this.tick] as [number, number]),
+            chain: this.wisps.filter((w) => w.lead !== null).map((w) => [w.id, w.lead!] as [number, number]),
+            drift: this.wisps.filter((w) => w.drift).map((w) => w.id),
+            flares: this.flares.map((f) => ({ x: f.x, y: f.y, r: POWER.flareRadius, guild: f.guild, lit: Math.max(0, f.lit - this.tick), left: f.until - this.tick })),
+            tide: this.tideUntil.slice(0, this.teams).map((u) => Math.max(0, u - this.tick)),
+            coast: this.wisps.filter((w) => w.coastBy !== null).map((w) => w.id),
+            eyes: this.eyes.map((e) => ({
+              id: e.id,
+              guild: e.guild,
+              x: e.pos.x,
+              y: e.pos.y,
+              px: e.prev.x,
+              py: e.prev.y,
+              wake: Math.max(0, e.wakeAt - this.tick),
+              left: e.until - this.tick,
+              warn: e.warn,
+              warnLeft: e.warn === null ? 0 : Math.max(0, e.warnUntil - this.tick),
+              face: e.face,
+            })),
+            bugs: this.bugs.map((b) => ({ id: b.id, guild: b.guild, x: b.pos.x, y: b.pos.y, px: b.prev.x, py: b.prev.y, wisp: b.wisp, carrying: b.carrying })),
+            dark: this.darkUntil > this.tick ? { in: Math.max(0, this.darkAt - this.tick), left: this.darkUntil - Math.max(this.tick, this.darkAt) } : null,
+          }
+        : undefined,
     };
   }
 
@@ -855,3 +2386,6 @@ export class Game {
 }
 
 const key = (p: Pt) => `${p.x},${p.y}`;
+
+/** The signed turn from angle a to angle b, in (-pi, pi]. */
+const angleTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));

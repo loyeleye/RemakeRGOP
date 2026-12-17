@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS } from "../src/engine/game.js";
-import { SHRINES, shrineFor } from "../src/engine/maps.js";
+import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
@@ -27,6 +27,26 @@ function client(room: Room) {
 }
 
 describe("room", () => {
+  it("passes an Inertia target (a player id) through to the game", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "tokenRate", rate: 1 });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players[0]!;
+    const bo = game.players[1]!;
+    bo.pos = { x: ada.pos.x + 1, y: ada.pos.y } as never;
+    ada.item = { kind: "inertia", until: game.tick + 50 } as never;
+    a.send({ t: "act", use: { player: bo.id } });
+    clock.fire();
+    expect((bo as unknown as { inertiaUntil: number }).inertiaUntil).toBeGreaterThan(game.tick);
+  });
+
   it("runs lobby -> countdown -> round -> results", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
@@ -49,6 +69,59 @@ describe("room", () => {
     expect(a.last("room")!.room.phase).toBe("results");
     a.send({ t: "lobby" });
     expect(b.last("room")!.room.phase).toBe("lobby");
+  });
+
+  it("power-up tokens: the host picks how often they appear, from Never (off) to Very often", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    expect(a.last("room")!.room).toMatchObject({ tokenRate: 0, powerups: false });
+    b.send({ t: "tokenRate", rate: 4 }); // not host: ignored
+    a.send({ t: "tokenRate", rate: 99 }); // out of range: ignored
+    expect(a.last("room")!.room.tokenRate).toBe(0);
+    a.send({ t: "tokenRate", rate: 1 });
+    expect(b.last("room")!.room).toMatchObject({ tokenRate: 1, powerups: true });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 1; i++) clock.fire();
+    expect(a.last("tick")!.snap.power).toBeDefined();
+  });
+
+  it("match settings: a timed round of the chosen length, or a race to a score", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: false });
+    a.send({ t: "match", seconds: 301 }); // off the steps: ignored
+    a.send({ t: "match", seconds: 60 });
+    expect(a.last("room")!.room.match.seconds).toBe(60);
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 100; i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe("results");
+    expect(a.last("tick")!.snap.tick).toBe(100); // 60 s of 0.6 s ticks
+    a.send({ t: "lobby" });
+    a.send({ t: "match", mode: "score", target: 5 });
+    expect(a.last("room")!.room.match).toMatchObject({ mode: "score", target: 5 });
+    a.send({ t: "match", mode: "nope" as never }); // not a type: ignored
+    a.send({ t: "match", golden: true });
+    expect(a.last("room")!.room.match).toMatchObject({ mode: "score", golden: true });
+    a.send({ t: "match", mode: "lastlight" });
+    a.send({ t: "start" });
+    clock.fire();
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    expect(a.last("tick")!.snap.flames?.length).toBe(2);
+    for (let i = 0; i < 120; i++) clock.fire(); // nobody banks, so every flame goes out
+    expect(a.last("room")!.room.phase).toBe("results");
+    a.send({ t: "lobby" });
+    a.send({ t: "match", mode: "bonfire", seconds: 90 });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 150; i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe("results");
+    expect(a.last("tick")!.snap.bonfire).toBeDefined();
+    expect(a.last("tick")!.snap.tick).toBe(150); // 90 s
   });
 
   it("lets a player reconnect with their token mid-round", () => {
@@ -120,7 +193,7 @@ const BIG = ["old-bastion", "sunwell-terrace"];
 describe("the bot banks wisps on every shrine", () => {
   const solo = { pushy: 0, sloppiness: 0 };
   it("a tapping bot juggles wisps: scores at least 15 on Blossom Garden alone", () => {
-    const g = new Game(SHRINES.find((s) => s.id === "blossom-garden")!, [{ id: 1, guild: 0, name: "A" }], 3);
+    const g = new Game(allShrines().find((s) => s.id === "blossom-garden")!, [{ id: 1, guild: 0, name: "A" }], 3);
     for (let t = 0; t < ROUND_TICKS; t++) {
       const cmd = botCommand(g, 1, { ...solo, taps: true });
       if (cmd) g.command(1, cmd);
@@ -128,7 +201,7 @@ describe("the bot banks wisps on every shrine", () => {
     }
     expect(g.scores[0]).toBeGreaterThanOrEqual(15);
   });
-  for (const shrine of SHRINES) {
+  for (const shrine of allShrines()) {
     it(`${shrine.name}: banks alone round the archways, but not too fast`, () => {
       const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3);
       for (let t = 0; t < ROUND_TICKS; t++) {

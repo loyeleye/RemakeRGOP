@@ -1,6 +1,7 @@
 // Messages between the browser and a room. JSON over one WebSocket per player.
 
 import type { Action, GameSnapshot, Guild } from "./game.js";
+import type { UseItem } from "./powerups.js";
 
 export const FLAMES = ["amber", "rose", "jade", "frost", "ember", "pearl"] as const;
 export type Flame = (typeof FLAMES)[number];
@@ -23,6 +24,8 @@ export interface LobbyPlayer {
   /** For a bot: its level, and whether it plays as a team with its guild. */
   botLevel?: BotLevelName;
   coop?: boolean;
+  /** The shrine this player votes for in the lobby (people only). */
+  vote?: string;
 }
 
 export type BotLevelName = "easy" | "medium" | "hard";
@@ -36,21 +39,51 @@ export interface RoomView {
   shrine: string;
   /** Teams this round: 2, 3 or 4. With 3 or 4 the round is played on the four-way island. */
   teams: number;
+  /** Power-ups on the field (the multiplayer demo): on whenever tokenRate isn't Never. */
+  powerups: boolean;
+  /** How often tokens appear: an index into TOKEN_RATES, 0 (Never) up to the last, a token every 5 s. */
+  tokenRate: number;
+  /** Match type: a timed round (most light when time runs out) or a race to a score. */
+  match: MatchSettings;
   players: LobbyPlayer[];
   countdown: number;
   lastScores: number[] | null;
+  /** The guild that won the last round (Last light: the last one lit), or null for a tie. */
+  lastWinner: number | null;
 }
+
+/** timed: most points when time runs out. score: first to a target. bonfire: hold the moving ring. lastlight: keep your flame burning. */
+export type MatchMode = "timed" | "score" | "bonfire" | "lastlight";
+export const MATCH_MODES: readonly MatchMode[] = ["timed", "score", "bonfire", "lastlight"];
+export interface MatchSettings {
+  mode: MatchMode;
+  /** Timed: the round's length, 60 to 300 seconds in steps of 30. */
+  seconds: number;
+  /** Score: first guild to this many points, 5 to 50 in steps of 5. */
+  target: number;
+  /** Golden wisp: now and then a golden wisp worth 5 appears. Works with every type. */
+  golden: boolean;
+}
+export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
+export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
+/** A race to a score still stops at this many seconds, and the highest score wins. */
+export const SCORE_CAP_SECONDS = 600;
 
 export type ClientMsg =
   | { t: "hello"; name: string; token?: string }
   | { t: "guild"; guild: Guild }
   | { t: "flame"; flame: Flame }
   | { t: "shrine"; shrine: string }
+  /** Anyone in the lobby votes for a shrine; the round is played on the one with the most votes. */
+  | { t: "vote"; shrine: string }
   | { t: "teams"; teams: number }
+  | { t: "powerups"; on: boolean }
+  | { t: "tokenRate"; rate: number }
+  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }
-  | { t: "act"; action?: Action; toggleRun?: boolean; toggleMode?: boolean }
+  | { t: "act"; action?: Action; toggleRun?: boolean; toggleMode?: boolean; use?: UseItem }
   | { t: "lobby" }
   | { t: "ping"; at: number };
 

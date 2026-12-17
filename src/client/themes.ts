@@ -8,7 +8,7 @@ import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge";
 
 export interface Theme {
   name: string;
@@ -25,6 +25,8 @@ export interface Theme {
   wall: PropKind;
   boulder: PropKind;
   particles: Particles;
+  /** Pools are lava (glowing, crusted) instead of water. */
+  lava?: boolean;
   /** Tint for the plain wall/boulder models, if the island wants them darker or paler. */
   tint?: string;
   /** What deflector stones inside the archways look like, if not the island's boulders. */
@@ -460,6 +462,198 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  "lantern-market": {
+    name: "Lantern Market",
+    floor: "castle-rise",
+    grass: "#6a8a48",
+    soil: "#7a5238",
+    rock: "#8a7060",
+    sky: { zenith: "#141a48", sky: "#5a3a78", haze: "#e08a5a", below: "#2a2050", stars: 1 },
+    fog: "#6a4a70",
+    clouds: "#c89aa8",
+    hemi: ["#ffd8b0", "#3a3048", 0.85],
+    sun: ["#ffb070", 2.1],
+    exposure: 1.15,
+    wall: "house",
+    boulder: "stall",
+    particles: "fireflies",
+    scatter: (size, seed) => (seed % 3 ? makeHouse(seed, size * 0.6) : makeTower(size * 0.3, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        const p = d.ring(a, 1.2 + (i % 3) * 0.5);
+        if (i % 4 === 1) add(d.group, makeTower(0.9 + (i % 2) * 0.3, i), p.x, 0, p.z);
+        else add(d.group, makeHouse(i + 60, 1.6 + (i % 2) * 0.4), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 3; k++) add(t.group, makeHouse(i * 7 + k, 1.3), Math.cos(k * 2.1 + i) * t.r * 0.45, 0, Math.sin(k * 2.1 + i) * t.r * 0.4);
+      });
+    },
+  },
+  "shattered-moon": {
+    name: "Shattered Moon",
+    floor: "misty-stones",
+    grass: "#6a7898",
+    soil: "#4a4a68",
+    rock: "#8a8aa8",
+    sky: { zenith: "#060820", sky: "#1c2458", haze: "#5a6aa8", below: "#101848", stars: 1 },
+    fog: "#2a3468",
+    clouds: "#7a88c8",
+    hemi: ["#b8c8ff", "#2a2840", 0.8],
+    sun: ["#dce6ff", 1.9],
+    exposure: 1.25,
+    wall: "standing",
+    boulder: "standing",
+    tint: "#c8ccec",
+    particles: "sparkles",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      // Broken-off pieces of the moon hang in the air round the island.
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + 0.3;
+        const p = d.ring(a, 2.5 + (i % 4) * 1.6);
+        add(d.group, makeStoneBlock(0.8 + (i % 3) * 0.5, i + 80), p.x, 0.6 + (i % 5) * 0.7 - (i % 2) * 2.5, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 2; k++) add(t.group, makeStoneBlock(0.9 + k * 0.4, i * 5 + k), Math.cos(k * 2.6 + i) * t.r * 0.35, 0, Math.sin(k * 2.6 + i) * t.r * 0.35);
+      });
+    },
+  },
+  "sundial-court": {
+    name: "Sundial Court",
+    floor: "tidepool-steps",
+    grass: "#7aa850",
+    soil: "#a07848",
+    rock: "#e0d4c0",
+    sky: { ...DAY_SKY, haze: "#f2e0c0" },
+    fog: "#c8dcf0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a7058", 1.2],
+    sun: ["#fff2d8", 3.2],
+    exposure: 1.02,
+    wall: "column",
+    boulder: "hydrangea",
+    tint: "#f4ece0",
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        const p = d.ring(a, 1.3);
+        if (i % 2) add(d.group, makeColumn(2.6, i), p.x, 0, p.z);
+        else add(d.group, makeTree(1.6 + (i % 3) * 0.3, i + 30), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeColumn(2, i + 5), t.r * 0.3, 0, 0);
+        add(t.group, makeTree(1.5, i * 4 + 2), -t.r * 0.35, 0, t.r * 0.2);
+      });
+    },
+  },
+  "six-hearths": {
+    name: "Six Hearths",
+    floor: "ember-quarry",
+    grass: "#7a6a3a",
+    soil: "#6a3a28",
+    rock: "#7a5a4a",
+    sky: { zenith: "#1a1640", sky: "#6a3050", haze: "#f08a4a", below: "#3a1a30", stars: 1 },
+    fog: "#7a3a40",
+    clouds: "#e0a080",
+    hemi: ["#ffd0a0", "#3a2028", 0.9],
+    sun: ["#ff9a50", 2.4],
+    exposure: 1.1,
+    wall: "rampart",
+    boulder: "boulder",
+    tint: "#c8a890",
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      for (let i = 0; i < 10; i++) {
+        const p = d.ring(Math.PI * (1.04 + (i / 9) * 0.92), 1.4);
+        add(d.group, i % 2 ? makeColumn(2.4, i) : makeStoneBlock(1.2, i), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => add(t.group, makeStoneBlock(1.1, i + 3), t.r * 0.3, 0, 0));
+    },
+  },
+  "ember-road": {
+    name: "Ember Road",
+    floor: "misty-stones",
+    grass: "#5a4a30",
+    soil: "#5a2a18",
+    rock: "#4a3a3a",
+    sky: { zenith: "#2a1a3a", sky: "#8a3a30", haze: "#f0904a", below: "#3a1a20", stars: 0 },
+    fog: "#8a4a3a",
+    clouds: "#d08a6a",
+    hemi: ["#ffc890", "#2a1818", 0.95],
+    sun: ["#ffa060", 2.6],
+    exposure: 1.05,
+    lava: true,
+    wall: "monolith",
+    boulder: "boulder",
+    tint: "#9a7a6a",
+    particles: "embers",
+    scatter: (size, seed) => makeStoneBlock(size * 0.6, seed),
+    decorate(d) {
+      for (let i = 0; i < 8; i++) {
+        const p = d.ring(Math.PI * (1.06 + (i / 7) * 0.88), 1.3);
+        add(d.group, makeStoneBlock(1 + (i % 3) * 0.4, i + 11), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => add(t.group, makeStoneBlock(1, i + 5), 0, 0, 0));
+    },
+  },
+  "aqueduct-courts": {
+    name: "Aqueduct Courts",
+    floor: "tidepool-steps",
+    grass: "#8ab050",
+    soil: "#b08050",
+    rock: "#d0b890",
+    sky: DAY_SKY,
+    fog: "#b8d0f0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a6a50", 1.2],
+    sun: ["#fff0d0", 3.1],
+    exposure: 1,
+    wall: "house",
+    boulder: "boulder",
+    tint: "#f0e0c8",
+    particles: null,
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const p = d.ring(Math.PI * (1.02 + (i / 11) * 0.96), 1.2);
+        add(d.group, makeColumn(3 + (i % 2) * 0.6, i), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        pond(t.group, t.r * 0.45, "#4fb0d8");
+        add(t.group, makeColumn(2.2, i + 4), t.r * 0.35, 0, 0);
+      });
+    },
+  },
+  "thornwood-maze": {
+    name: "Thornwood Maze",
+    floor: "moss-hollow",
+    grass: "#3a7a30",
+    soil: "#5a4030",
+    rock: "#6a6a58",
+    sky: { zenith: "#1a3a7a", sky: "#6aa0d8", haze: "#c8e0c0", below: "#3a6a8a", stars: 0 },
+    fog: "#a0c0b0",
+    clouds: "#ffffff",
+    hemi: ["#e8f8e0", "#30402a", 1.1],
+    sun: ["#fff4d8", 2.8],
+    exposure: 1,
+    wall: "hedge",
+    boulder: "mushrooms",
+    particles: "pollen",
+    scatter: (size, seed) => makeTree(size, seed),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const p = d.ring(Math.PI * (1.02 + (i / 11) * 0.96), 1.3 + (i % 2) * 0.6);
+        add(d.group, makeTree(1.8 + (i % 3) * 0.4, i + 70), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        for (let k = 0; k < 3; k++) add(t.group, makeTree(1.4 + k * 0.3, i * 6 + k), Math.cos(k * 2.1) * t.r * 0.4, 0, Math.sin(k * 2.1) * t.r * 0.35);
+      });
+    },
+  },
 };
 
 export function themeFor(id: string): Theme {
@@ -491,6 +685,12 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeColumn(height, seed);
     case "hydrangea":
       return makeHydrangea(0.9, seed);
+    case "house":
+      return makeHouse(seed);
+    case "stall":
+      return makeStall(seed);
+    case "hedge":
+      return makeHedge(seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {
@@ -588,6 +788,154 @@ function makeRampart(seed: number) {
     g.add(merlon);
   }
   return shadows(g);
+}
+
+const plasters = ["#e8d6b8", "#d8b898", "#c8a8a0", "#e0c8a0", "#b8a890"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92 }));
+const roofs = ["#8a3a2a", "#6a3a48", "#4a5a6a", "#7a4a2a"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+const timber = new THREE.MeshStandardMaterial({ color: "#4a3020", roughness: 0.9 });
+const windowGlow = new THREE.MeshStandardMaterial({ color: "#ffc870", emissive: "#ffa040", emissiveIntensity: 1.6 });
+const awnings = ["#c84a3a", "#3a7ac8", "#d8a83a", "#7a3ac8"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide }));
+
+const gableGeo = (() => {
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.56, 0);
+  sh.lineTo(0.56, 0);
+  sh.lineTo(0, 0.6);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 1.04, bevelEnabled: false });
+  geo.translate(0, 0, -0.52);
+  // Ridge along x: turn the gable end to face east and west.
+  geo.rotateY(Math.PI / 2);
+  return geo;
+})();
+
+/** A narrow town house filling one tile: plaster walls, a timber band, a steep roof and, often, a lit window. */
+function makeHouse(seed: number, scale = 1) {
+  const g = new THREE.Group();
+  const h = (1.6 + rnd(seed, 1) * 0.5) * scale;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.98 * scale, h, 0.98 * scale), plasters[Math.floor(rnd(seed, 2) * plasters.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(1.0 * scale, 0.08 * scale, 1.0 * scale), timber);
+  band.position.y = h * 0.55;
+  g.add(band);
+  // A gable roof running east-west, so a row of houses shares one long ridge.
+  const roof = new THREE.Mesh(gableGeo, roofs[Math.floor(rnd(seed, 3) * roofs.length)]!);
+  roof.scale.setScalar(scale);
+  roof.position.y = h;
+  g.add(roof);
+  if (rnd(seed, 4) > 0.35) {
+    const side = Math.floor(rnd(seed, 5) * 4);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.26 * scale, 0.3 * scale), windowGlow);
+    const a = (side * Math.PI) / 2;
+    w.position.set(Math.sin(a) * 0.5 * scale, h * 0.75, Math.cos(a) * 0.5 * scale);
+    w.rotation.y = a;
+    g.add(w);
+  }
+  shadows(g);
+  return g;
+}
+
+/**
+ * One town building filling a block of w by d tiles: plaster walls on a stone footing, timber framing,
+ * a single gable roof along its long side, lit windows, a door and a chimney.
+ */
+const footing = new THREE.MeshStandardMaterial({ color: "#8a8478", roughness: 0.95 });
+const doorMat = new THREE.MeshStandardMaterial({ color: "#3a2618", roughness: 0.85 });
+export function makeBuilding(w: number, d: number, seed: number) {
+  const g = new THREE.Group();
+  const h = 1.5 + rnd(seed, 1) * 0.5 + Math.min(w, d) * 0.15;
+  const W = w - 0.06, D = d - 0.06;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.06, 0.3, D + 0.06), footing);
+  base.position.y = 0.15;
+  g.add(base);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, h, D), plasters[Math.floor(rnd(seed, 2) * plasters.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  // Timber: a band under the eaves, one at the floor line, and corner posts.
+  for (const y of [h * 0.5, h - 0.05]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.08, D + 0.04), timber);
+    band.position.y = y;
+    g.add(band);
+  }
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.09), timber);
+    post.position.set((sx * W) / 2, h / 2, (sz * D) / 2);
+    g.add(post);
+  }
+  const along = w >= d;
+  const roof = new THREE.Mesh(gableGeo, roofs[Math.floor(rnd(seed, 3) * roofs.length)]!);
+  const span = along ? d : w, run = along ? w : d;
+  roof.scale.set(run, 0.7 + span * 0.45, span);
+  if (!along) roof.rotation.y = Math.PI / 2;
+  roof.position.y = h;
+  g.add(roof);
+  // Windows along the two long sides, a door on one.
+  const n = Math.max(1, Math.round(run));
+  for (const side of [1, -1])
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) / n - 0.5;
+      const door = side === 1 && k === Math.floor(rnd(seed, 6) * n);
+      if (!door && rnd(seed, 10 + k + side) < 0.25) continue;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(door ? 0.34 : 0.26, door ? 0.62 : 0.3), door ? doorMat : windowGlow);
+      const off = (span / 2) * side + 0.012 * side;
+      m.position.set(along ? u * run : off, door ? 0.61 : h * 0.74, along ? off : u * run);
+      m.rotation.y = along ? (side === 1 ? 0 : Math.PI) : side === 1 ? Math.PI / 2 : -Math.PI / 2;
+      g.add(m);
+    }
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), footing);
+  const cu = (rnd(seed, 8) - 0.5) * run * 0.6;
+  chim.position.set(along ? cu : span * 0.2, h + 0.55, along ? span * 0.2 : cu);
+  g.add(chim);
+  shadows(g);
+  return g;
+}
+
+const hedgeMats = ["#2f6a2a", "#2a5e2a", "#357430"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
+const thornMat = new THREE.MeshStandardMaterial({ color: "#d86a8a", emissive: "#401020", roughness: 0.8 });
+
+/** A clipped hedge block filling one tile, a little lumpy on top, now and then with a flower. */
+function makeHedge(seed: number) {
+  const g = new THREE.Group();
+  const h = 1.5 + rnd(seed, 1) * 0.3;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.02, h, 1.02, 3, 0.18), hedgeMats[Math.floor(rnd(seed, 2) * hedgeMats.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  for (let k = 0; k < 2; k++) {
+    const lump = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), body.material);
+    lump.position.set((rnd(seed, 3 + k) - 0.5) * 0.5, h - 0.05, (rnd(seed, 5 + k) - 0.5) * 0.5);
+    g.add(lump);
+  }
+  if (rnd(seed, 7) > 0.6) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), thornMat);
+    f.position.set(0.52, h * 0.6, (rnd(seed, 8) - 0.5) * 0.6);
+    g.add(f);
+  }
+  shadows(g);
+  return g;
+}
+
+/** A market stall: a low counter under a striped awning on four posts, with a little lantern. */
+function makeStall(seed: number) {
+  const g = new THREE.Group();
+  const counter = new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.5, 0.6, 2, 0.04), timber);
+  counter.position.y = 0.25;
+  g.add(counter);
+  for (const [x, z] of [[-0.42, -0.28], [0.42, -0.28], [-0.42, 0.28], [0.42, 0.28]] as const) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6), timber);
+    post.position.set(x, 0.55, z);
+    g.add(post);
+  }
+  const awn = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.75), awnings[Math.floor(rnd(seed, 1) * awnings.length)]!);
+  awn.rotation.x = -Math.PI / 2 + 0.25;
+  awn.position.y = 1.12;
+  g.add(awn);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), windowGlow);
+  lamp.position.set(0.3, 0.95, 0.32);
+  g.add(lamp);
+  g.rotation.y = Math.floor(rnd(seed, 2) * 4) * (Math.PI / 2);
+  shadows(g);
+  return g;
 }
 
 function makeTower(scale: number, seed: number) {

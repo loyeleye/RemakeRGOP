@@ -1,11 +1,18 @@
 // Lanternfall client: home screen, lobby, and the round itself.
 
 import type { Pt } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
-import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
-import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
+import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
+import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
+import { drawMatch, drawPower, type Aim } from "./powerfx.js";
+import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
+import { armMusic, setMusic } from "./music.js";
+import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
+import { ReelLife, type ReelLifeKind } from "./reelLife.js";
+import { reelVideo } from "./reelVideo.js";
+import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -49,8 +56,13 @@ function onServer(m: ServerMsg) {
       break;
     }
     case "tick":
+      noteTokens(snap, m.snap);
       prevSnap = snap && snap.tick === m.snap.tick - 1 ? snap : null;
       snap = m.snap;
+      {
+        const mine = m.snap.players.find((p) => p.id === me);
+        if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
+      }
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
@@ -93,9 +105,11 @@ function connectOnline(code: string, name: string) {
 }
 
 /** Solo practice runs the same Room in the page, with no server at all. */
+let practiceRoom: Room | null = null;
 function connectPractice(name: string) {
   practice = true;
   const r = new Room("SOLO");
+  practiceRoom = r;
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
   link.send({ t: "hello", name });
@@ -127,8 +141,12 @@ function render() {
   const phase = room?.phase;
   $("home").hidden = !!room;
   $("lobby").hidden = phase !== "lobby";
-  $("play").hidden = !room || phase === "lobby";
+  // Out of a round the board canvas stays up as the live shrine backdrop behind the menus.
+  $("play").hidden = false;
+  document.body.classList.toggle("backdrop", !room || phase === "lobby");
   $("results").hidden = phase !== "results";
+  // Music: the home theme on the splash, the lobby's between rounds, the shrine's own in a round.
+  setMusic(!room ? "home" : phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
   if (!room) return;
   if (phase === "lobby") renderLobby();
   if (phase === "results") renderResults();
@@ -146,21 +164,60 @@ function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement
     box.textContent = `${BOT_LEVEL_LABELS[level]}${p.coop && !alone ? " · co-op" : ""}`;
     return box;
   }
-  const sel = document.createElement("select");
-  sel.setAttribute("aria-label", `${p.name} level`);
-  for (const l of Object.keys(BOT_LEVEL_LABELS) as BotLevelName[]) sel.add(new Option(BOT_LEVEL_LABELS[l], l, false, l === level));
-  sel.onchange = () => link?.send({ t: "botset", id: p.id, level: sel.value as BotLevelName });
-  const lab = document.createElement("label");
-  lab.className = "bot-coop" + (alone ? " off" : "");
-  lab.title = alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
-  const cb = document.createElement("input");
-  cb.type = "checkbox";
-  cb.checked = !!p.coop;
-  cb.disabled = alone;
-  cb.onchange = () => link?.send({ t: "botset", id: p.id, coop: cb.checked });
-  lab.append(cb, " co-op");
-  box.append(sel, lab);
+  // Tap the level to cycle it; tap co-op to switch it. Plain lit text, no form fields.
+  const levels = Object.keys(BOT_LEVEL_LABELS) as BotLevelName[];
+  const lv = document.createElement("button");
+  lv.type = "button";
+  lv.className = "cyc";
+  lv.textContent = BOT_LEVEL_LABELS[level];
+  lv.title = "Tap to change level";
+  lv.setAttribute("aria-label", `${p.name} level: ${BOT_LEVEL_LABELS[level]}. Tap to change.`);
+  lv.onclick = () => link?.send({ t: "botset", id: p.id, level: levels[(levels.indexOf(level) + 1) % levels.length]! });
+  const co = document.createElement("button");
+  co.type = "button";
+  co.className = "tog";
+  co.textContent = "co-op";
+  co.title = alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
+  co.setAttribute("aria-pressed", String(!!p.coop && !alone));
+  co.disabled = alone;
+  co.onclick = () => link?.send({ t: "botset", id: p.id, coop: !p.coop });
+  box.append(lv, co);
   return box;
+}
+
+/** Each shrine's card colours in the vote rail (from its floor and sky). */
+const SHRINE_TINTS: Record<string, [string, string]> = {
+  "moss-hollow": ["#4f8a3a", "#1c2e18"],
+  "tidepool-steps": ["#1d6f8f", "#0f2e4a"],
+  "ember-quarry": ["#a3401c", "#3a1410"],
+  "crystal-spire": ["#8a5bd6", "#2a1850"],
+  "cascade-falls": ["#3c8fb0", "#183a4a"],
+  "misty-stones": ["#6f7f8f", "#272f3a"],
+  "blossom-garden": ["#d76a9c", "#4a1f3a"],
+  "fairy-ring": ["#b0569a", "#2e1a3a"],
+  "castle-rise": ["#9a7a4a", "#3a2a18"],
+  "night-glade": ["#2c4a8a", "#0e1630"],
+  glacier: ["#8fd0e8", "#1f3a52"],
+  "old-bastion": ["#8a7a6a", "#2a2420"],
+  "sunwell-terrace": ["#e0a040", "#4a2a10"],
+  "lantern-market": ["#d08a40", "#3a2030"],
+  "shattered-moon": ["#7a84c8", "#12163a"],
+  "sundial-court": ["#e0c890", "#5a4a30"],
+  "six-hearths": ["#e07030", "#3a1a10"],
+  "ember-road": ["#c85020", "#301008"],
+  "aqueduct-courts": ["#5aa0b8", "#2a3a40"],
+  "thornwood-maze": ["#4a8a3a", "#162a14"],
+};
+
+/** A lamplighter figure for the lineup: Tide and Grove wear the borrowed robes, re-dyed. */
+function figure(g: Guild): HTMLImageElement {
+  const img = document.createElement("img");
+  img.className = "fig";
+  img.alt = "";
+  img.src = g === 1 ? "sprites/lamplighter-dusk.webp" : "sprites/lamplighter-dawn.webp";
+  if (g === 2) img.style.filter = "hue-rotate(160deg) saturate(1.3)";
+  if (g === 3) img.style.filter = "hue-rotate(75deg) saturate(1.2)";
+  return img;
 }
 
 function renderLobby() {
@@ -169,24 +226,53 @@ function renderLobby() {
   const host = room.host === me;
   $("room-code").textContent = practice ? "Practice" : room.code;
   $("share").hidden = practice;
+  // The lineup: each guild's players stand as figures, lit by their flame; empty spots are ghosts
+  // the host taps to add a bot.
   for (const g of [0, 1, 2, 3] as Guild[]) {
-    document.getElementById(`team-${g}`)?.toggleAttribute("hidden", g >= room.teams);
-    const ul = $(`guild-${g}`);
-    ul.replaceChildren(
-      ...room.players
-        .filter((p) => p.guild === g)
-        .map((p) => {
-          const li = document.createElement("li");
-          const dot = document.createElement("span");
-          dot.className = "flame-dot";
-          dot.style.background = FLAME_COLORS[p.flame];
-          li.append(dot, p.name + (p.id === me ? " (you)" : "") + (p.id === room!.host ? " ★" : ""));
-          if (!p.connected) li.classList.add("away");
-          if (p.bot) li.append(botControls(p, host, room!.players.filter((q) => q.guild === g).length < 2));
-          return li;
-        }),
-    );
-    $(`join-${g}`).toggleAttribute("disabled", mine?.guild === g);
+    $(`team-${g}`).toggleAttribute("hidden", g >= room.teams);
+    $(`team-${g}`).classList.toggle("mine", mine?.guild === g);
+    const ps = room.players.filter((p) => p.guild === g);
+    $(`count-${g}`).textContent = `${ps.length}/4`;
+    const slots: HTMLElement[] = [];
+    for (let k = 0; k < 4; k++) {
+      const p = ps[k];
+      const li = document.createElement("li");
+      li.className = "slot";
+      const body = document.createElement("div");
+      body.className = "body";
+      body.append(figure(g));
+      const nm = document.createElement("span");
+      nm.className = "nm";
+      if (!p) {
+        li.classList.add("empty");
+        nm.textContent = host ? "+ Bot" : "Open";
+        if (host) {
+          li.tabIndex = 0;
+          li.setAttribute("role", "button");
+          li.setAttribute("aria-label", "Add a bot");
+          li.onclick = () => link?.send({ t: "bot", guild: g, level: botLevel() });
+        }
+        li.append(body, nm);
+      } else {
+        if (p.id === me) li.classList.add("me");
+        if (!p.connected) li.classList.add("away");
+        li.style.setProperty("--fc", FLAME_COLORS[p.flame]);
+        nm.textContent = p.name + (p.id === me ? " (you)" : "");
+        if (p.id === room.host) {
+          const st = document.createElement("b");
+          st.className = "st";
+          st.textContent = " ★";
+          nm.append(st);
+        }
+        li.append(body, nm);
+        if (p.bot) li.append(botControls(p, host, ps.length < 2));
+      }
+      slots.push(li);
+    }
+    $(`guild-${g}`).replaceChildren(...slots);
+    const join = $(`join-${g}`);
+    join.toggleAttribute("disabled", mine?.guild === g);
+    join.textContent = mine?.guild === g ? "Your guild" : `Join ${GUILD_NAMES[g]}`;
   }
   $("flames").replaceChildren(
     ...FLAMES.map((f) => {
@@ -202,14 +288,186 @@ function renderLobby() {
   const teams = $<HTMLSelectElement>("teams");
   teams.disabled = !host;
   teams.value = String(room.teams);
-  const sel = $<HTMLSelectElement>("shrine");
-  sel.disabled = !host;
-  sel.value = room.shrine;
+  const rate = $<HTMLInputElement>("token-rate");
+  rate.disabled = !host;
+  if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? 0);
+  showRate();
+  // Match: how it's won, and the one slider that goes with it.
+  const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: false };
+  const mode = $<HTMLSelectElement>("match-mode");
+  mode.disabled = !host;
+  mode.value = m.mode;
+  $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire";
+  $("mode-hint").textContent = MODE_HINTS[m.mode];
+  const gold = $<HTMLInputElement>("golden");
+  gold.disabled = !host;
+  gold.checked = !!m.golden;
+  $("opt-target").hidden = m.mode !== "score";
+  for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target]] as const) {
+    const el = $<HTMLInputElement>(id);
+    el.disabled = !host;
+    if (document.activeElement !== el) el.value = String(v);
+    showSlider(id);
+  }
+  $("host-note").hidden = host;
+  // One line that sums up the round, for everyone (most useful to guests, who can't change it).
+  $("match-summary").textContent = matchCall(m);
+  renderRail(mine?.vote ?? null);
   const picked = shrineById(room.shrine);
+  $("shrine-name").textContent = picked.name;
   $("shrine-blurb").textContent = `${picked.blurb} ${ringNote(picked.rings)}`;
   $("start").hidden = !host;
   document.querySelectorAll<HTMLElement>(".host-only").forEach((el) => (el.hidden = !host));
   $("wait-host").hidden = host;
+  syncChoices();
+}
+
+/**
+ * Lobby settings drawn as a row of lit words instead of form fields. Each `.choice` mirrors a hidden
+ * select or checkbox (named by data-for), so the rest of the code keeps reading and listening to those.
+ */
+function syncChoices() {
+  document.querySelectorAll<HTMLElement>(".choice[data-for]").forEach((box) => {
+    const el = $<HTMLSelectElement | HTMLInputElement>(box.dataset.for!);
+    const opts: [string, string][] =
+      el instanceof HTMLSelectElement ? [...el.options].map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
+    const cur = el instanceof HTMLSelectElement ? el.value : el.checked ? "on" : "off";
+    box.classList.toggle("locked", el.disabled);
+    box.setAttribute("role", "group");
+    box.replaceChildren(
+      ...opts.map(([v, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        b.setAttribute("aria-pressed", String(v === cur));
+        b.disabled = el.disabled;
+        b.onclick = () => {
+          if (v === cur) return;
+          if (el instanceof HTMLSelectElement) el.value = v;
+          else el.checked = v === "on";
+          el.dispatchEvent(new Event("change"));
+          syncChoices();
+        };
+        return b;
+      }),
+    );
+  });
+}
+syncChoices();
+
+/**
+ * The shrine vote: a card per shrine. Tap one to vote for it; everyone's flames gather on the
+ * cards they voted for, and the round is played on the leading one (shown live behind the lobby).
+ */
+function renderRail(myVote: string | null) {
+  if (!room) return;
+  const rail = $("rail");
+  const leading = room.shrine;
+  let cards = rail.children.length === allShrines().length ? ([...rail.children] as HTMLElement[]) : null;
+  if (!cards) {
+    cards = allShrines().map((s) => {
+      const b = document.createElement("button");
+      b.className = "card";
+      b.dataset.id = s.id;
+      const [a1, a2] = SHRINE_TINTS[s.id] ?? ["#555", "#222"];
+      b.style.setProperty("--a1", a1);
+      b.style.setProperty("--a2", a2);
+      const art = document.createElement("div");
+      art.className = "art";
+      const nm = document.createElement("strong");
+      nm.textContent = s.name;
+      art.append(nm);
+      const votes = document.createElement("div");
+      votes.className = "votes";
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Leading";
+      b.append(art, votes, tag);
+      b.onclick = () => link?.send({ t: "vote", shrine: s.id });
+      return b;
+    });
+    rail.replaceChildren(...cards);
+  }
+  const mode = room.match?.mode ?? "timed";
+  for (const c of cards) {
+    const id = c.dataset.id!;
+    // Only the shrines built for this match type are on offer.
+    c.hidden = !shrineById(id).modes.includes(mode);
+    c.setAttribute("aria-pressed", String(myVote === id));
+    c.classList.toggle("leading", id === leading);
+    const voters = room.players.filter((p) => p.vote === id);
+    c.querySelector(".votes")!.replaceChildren(
+      ...voters.map((p) => {
+        const i = document.createElement("i");
+        i.style.setProperty("--pc", FLAME_COLORS[p.flame]);
+        i.title = p.name;
+        return i;
+      }),
+    );
+    c.setAttribute("aria-label", `${shrineById(id).name}: ${voters.length} vote${voters.length === 1 ? "" : "s"}${id === leading ? ", leading" : ""}`);
+  }
+  if (leading !== lastLeading) {
+    lastLeading = leading;
+    cards.find((c) => c.dataset.id === leading)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+}
+let lastLeading = "";
+
+/**
+ * The line under the HUD: the rules, big, during the countdown and the first seconds of a round;
+ * in Bonfire, then, what the bonfire is doing (who holds it, when it pulses, when it moves).
+ */
+function renderMatchNote(mode: MatchMode | undefined, s: GameSnapshot | null) {
+  const el = $("match-note");
+  if (!room || !mode || (room.phase !== "countdown" && room.phase !== "playing")) return void (el.hidden = true);
+  const secs = (ticks: number) => Math.max(0, Math.ceil((ticks * tickMs) / 1000));
+  const early = room.phase === "countdown" || (s?.tick ?? 0) < 7;
+  el.classList.toggle("rules", early);
+  el.classList.remove("moving");
+  if (early) {
+    el.hidden = false;
+    el.innerHTML = `<b>${matchCall(room.match)}</b><br>${MODE_HINTS[mode]}`;
+    return;
+  }
+  const fire = s?.bonfire;
+  if (mode !== "bonfire" || !fire) return void (el.hidden = true);
+  el.hidden = false;
+  if (fire.state === "moving") {
+    el.classList.add("moving");
+    el.textContent = "The bonfire is moving. Follow it!";
+    return;
+  }
+  const held = fire.held;
+  const top = Math.max(...held);
+  const leaders = held.flatMap((h, g) => (h === top ? [g] : []));
+  const pulse = `pulse in ${secs(fire.pulseIn || 5)}s`;
+  const soon = fire.moveIn <= 8 ? ` · moves in ${secs(fire.moveIn)}s` : "";
+  const name = (g: number) => `<b style="color:${GUILD_COLORS[g]}">${GUILD_NAMES[g]}</b>`;
+  const tally = held.slice(0, room.teams).join("–");
+  el.innerHTML =
+    top === 0
+      ? `Pull your wisps into the bonfire · ${pulse}${soon}`
+      : leaders.length > 1
+        ? `Tied in the bonfire ${tally}: nobody scores · ${pulse}${soon}`
+        : `${name(leaders[0]!)} holds the bonfire ${tally} · +${top} in ${secs(fire.pulseIn || 5)}s${soon}`;
+}
+
+/** One short line under the match type, saying how a round is won. */
+const MODE_HINTS: Record<MatchMode, string> = {
+  timed: "Bank the most wisps before the clock runs out.",
+  score: "First guild to the target wins.",
+  bonfire: "The brazier doesn't score. Every 3 s, the guild with the most wisps inside the ring of fire scores that many. The ring moves every 20 s.",
+  lastlight: "Your guild's flame burns down. Bank wisps to feed it. Go dark and you're out.",
+};
+
+/** The summary above the start button: just the match type and its length or target, said as a challenge. */
+function matchCall(m: { mode: MatchMode; seconds: number; target: number }) {
+  switch (m.mode) {
+    case "timed": return `Outscore every guild in ${fmtTime(m.seconds)}`;
+    case "score": return `First guild to ${m.target} wins`;
+    case "bonfire": return `Hold the bonfire for ${fmtTime(m.seconds)}`;
+    case "lastlight": return "Last flame burning wins";
+  }
 }
 
 function renderResults() {
@@ -218,12 +476,23 @@ function renderResults() {
   const mine = room.players.find((p) => p.id === me)?.guild;
   const top = Math.max(...scores);
   const leaders = scores.flatMap((s, g) => (s === top ? [g] : []));
-  const winner = leaders.length === 1 ? leaders[0]! : null;
+  const mode = room.match?.mode;
+  const winner = mode === "lastlight" ? (room.lastWinner ?? null) : leaders.length === 1 ? leaders[0]! : null;
+  const won = (g: number) =>
+    mode === "score" && scores[g]! >= room!.match.target ? `${GUILD_NAMES[g]} reaches ${room!.match.target} first`
+    : mode === "lastlight" ? `${GUILD_NAMES[g]} is the last light`
+    : mode === "bonfire" ? `${GUILD_NAMES[g]} rules the bonfire`
+    : `${GUILD_NAMES[g]} wins`;
   $("result-title").textContent =
     winner === null
-      ? scores.length === 2 ? "A tie at the brazier" : `A tie: ${leaders.map((g) => GUILD_NAMES[g]).join(" and ")}`
-      : `${GUILD_NAMES[winner]} wins` + (practice ? "" : mine === winner ? " — well lit!" : "");
-  $("result-score").innerHTML = scores.map((s, g) => `<b style="color:${GUILD_COLORS[g]}">${s}</b>`).join(" – ");
+      ? mode === "lastlight" ? "Every flame went out together" : scores.length === 2 ? "A tie at the brazier" : `A tie: ${leaders.map((g) => GUILD_NAMES[g]).join(" and ")}`
+      : won(winner) +
+        (practice ? "" : mine === winner ? " — well lit!" : "");
+  $("result-score").innerHTML = scores
+    .map((s, g) => `<span class="rite-side${winner === g ? " won" : ""}" style="--g:${GUILD_COLORS[g]}"><b>${s}</b><small>${GUILD_NAMES[g]}</small></span>`)
+    .join('<span class="rite-sep">✦</span>');
+  // The flame above the title burns in the winner's colour (pale gold for a tie).
+  $("results").style.setProperty("--win", winner === null ? "#f6e7c8" : GUILD_COLORS[winner]!);
   $("again").hidden = room.host !== me;
 }
 
@@ -233,12 +502,34 @@ function renderHud() {
   for (let g = 0; g < 4; g++) {
     const el = $(`score-${g}`);
     el.hidden = g >= room.teams;
-    el.textContent = String(s?.scores[g] ?? 0);
+    const flame = s?.flames?.[g];
+    if (room.match?.mode === "lastlight") {
+      const f = flame ?? LAST_LIGHT.full;
+      el.textContent = f > 0 ? `🔥${Math.ceil((f * tickMs) / 1000)}s` : "out";
+      el.classList.toggle("out", f <= 0);
+      el.title = "Flame left";
+    } else {
+      el.textContent = String(s?.scores[g] ?? 0);
+      el.classList.remove("out");
+      el.title = "";
+    }
   }
-  const left = s ? ROUND_TICKS - s.tick : ROUND_TICKS;
+  const m = room.match;
+  const total = m?.mode === "timed" || m?.mode === "bonfire" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
+  const fire = s?.bonfire;
+  const fireNote = "";
+  renderMatchNote(m?.mode, s);
+  const left = s ? total - s.tick : total;
   const tide = shrineFor(room.shrine, room.teams).gimmicks.tide;
   const tideNote = tide && s && room.phase !== "countdown" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
-  $("ticks").textContent = room.phase === "countdown" ? `Starts in ${room.countdown}` : `${left} ticks · ${fmtTime((left * tickMs) / 1000)}${tideNote}`;
+  $("ticks").textContent =
+    room.phase === "countdown"
+      ? `Starts in ${room.countdown}`
+      : m?.mode === "score"
+        ? `First to ${m.target} · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
+        : m?.mode === "lastlight"
+          ? `Last light · ${fmtTime(((s?.tick ?? 0) * tickMs) / 1000)}${tideNote}`
+          : `${fmtTime((left * tickMs) / 1000)}${fireNote}${tideNote}`;
   const p = s?.players.find((q) => q.id === me);
   $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
   $("mode").classList.toggle("push", p?.mode === "push");
@@ -249,6 +540,119 @@ function renderHud() {
   staff.classList.toggle("push", p?.mode === "push");
   $("mode").textContent = p?.mode === "push" ? "→ Pull" : "→ Push";
   if (!document.body.classList.contains("touch")) $("mode").textContent = p?.mode === "push" ? "Push" : "Pull";
+  // Energy for rival orbs: a ring round the staff button that drains and refills; hidden when full.
+  const energy = p?.energy ?? FOE_ENERGY.full;
+  for (const b of [$("mode"), staff]) {
+    b.style.setProperty("--e", String(energy / FOE_ENERGY.full));
+    b.classList.toggle("spent", energy < FOE_ENERGY.full);
+    b.classList.toggle("drained", energy < FOE_ENERGY.cost);
+    // Refused a rival orb for want of energy: the ring flashes red and the button shakes.
+    if (p?.tired && s && b.dataset.tired !== String(s.tick)) {
+      b.dataset.tired = String(s.tick);
+      b.classList.remove("refused");
+      void b.offsetWidth;
+      b.classList.add("refused");
+    }
+  }
+  renderPowerHud(p);
+}
+
+// ------------------------------------------------------------------ power-ups
+
+/** The item being aimed (it needs a spot on the map), if any. */
+let aim: Aim | null = null;
+
+const secs = (ticks: number) => `${Math.ceil((ticks * tickMs) / 1000)}s`;
+
+function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
+  const on = !!room?.powerups;
+  const btn = $("use");
+  btn.hidden = !on;
+  $("effects").hidden = !on;
+  if (!on) return;
+  const item = p?.item;
+  if (aim && item?.kind !== aim.kind) aim = null;
+  const key = document.body.classList.contains("touch") ? "" : "E: ";
+  // Icon, hotkey and time left; the name is in the tooltip and the accessible label. A ring
+  // around the button empties as the item's time runs out.
+  const s = item ? Math.ceil((item.left * tickMs) / 1000) : 0;
+  const name = item ? POWER_NAMES[item.kind] : "";
+  btn.setAttribute("aria-label", item ? `${item.active ? "End " : "Use "}${name}, ${s} seconds left${key ? ". Key E" : ""}` : "No item");
+  btn.title = item ? `${item.active ? "End " : ""}${name}` : "No item: walk onto a token to pick one up";
+  btn.classList.toggle("active", !!item?.active);
+  btn.classList.toggle("low", !!item && s <= 5);
+  btn.style.setProperty("--left", String(item ? Math.max(0, Math.min(1, item.left / POWER.hold)) : 0));
+  const slot = btn.querySelector<HTMLElement>(".slot")!;
+  if (slot.dataset.kind !== (item?.kind ?? "")) {
+    slot.dataset.kind = item?.kind ?? "";
+    slot.replaceChildren(...(item ? [powerIcon(item.kind)] : []));
+  }
+  btn.querySelector(".secs")!.textContent = item ? `${s}` : "";
+  btn.querySelector<HTMLElement>(".key")!.hidden = !key || !item;
+  btn.classList.toggle("empty", !item);
+  btn.classList.toggle("aiming", !!aim);
+  btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
+  const fx: string[] = [];
+  if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
+  if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
+  if (p?.reach) fx.push(`Moonbeam ${secs(p.reach)}: twice the reach`);
+  if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
+  if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
+  const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
+  if (myBugs) fx.push(`${myBugs} lantern bug${myBugs > 1 ? "s" : ""} fetching`);
+  if (p?.solar) fx.push(`Solar ${secs(p.solar)}: click your orbs (${p.solarLeft ?? 0} left)`);
+  const dk = snap?.power?.dark;
+  if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}` : `Dark for ${secs(dk.left)}`);
+  if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
+  for (const e of snap?.power?.eyes ?? []) {
+    if (e.wake > 0) fx.push(`${GUILD_NAMES[e.guild]}'s offspring wakes in ${secs(e.wake)}`);
+    else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
+  }
+  const tide = snap?.power?.tide.findIndex((v, g) => v > 0 && g !== p?.guild) ?? -1;
+  if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your orbs are slow on water ${secs(snap!.power!.tide[tide]!)}`);
+  if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
+  $("effects").textContent = fx.join(" · ");
+}
+
+function useItem() {
+  const p = snap?.players.find((q) => q.id === me);
+  if (!p?.item) return;
+  if (aim) {
+    aim = null;
+    return renderHud();
+  }
+  if (POWER_TARGET[p.item.kind] && !p.item.active) {
+    aim = { kind: p.item.kind, hover: null };
+    return renderHud();
+  }
+  act({ use: {} });
+}
+
+/** Am I inside this offspring's cone right now? */
+function mineInCone(e: { x: number; y: number; face: number }) {
+  const p = snap?.players.find((q) => q.id === me);
+  if (!p) return false;
+  const dx = p.x - e.x, dy = p.y - e.y;
+  if (Math.hypot(dx, dy) > POWER.eyeSight + 0.5) return false;
+  const a = Math.atan2(dy, dx) - e.face;
+  return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) <= POWER.eyeCone / 2;
+}
+
+/** The lamplighter nearest a point on the map, within reach of you (for Inertia). */
+function aimPlayer(x: number, y: number, mine: { x: number; y: number }): number | null {
+  let best: { id: number; d: number } | null = null;
+  for (const q of snap?.players ?? []) {
+    if (Math.max(Math.abs(q.x - mine.x), Math.abs(q.y - mine.y)) > POWER.inertiaReach) continue;
+    const d = Math.hypot(q.x + 0.5 - x, q.y + 0.5 - y);
+    if (d <= 1.6 && (!best || d < best.d)) best = { id: q.id, d };
+  }
+  return best?.id ?? null;
+}
+
+/** Tell everyone when a token appears. */
+function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
+  const seen = new Set(was?.power?.tokens.map((t) => t.id) ?? []);
+  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id)) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -261,9 +665,18 @@ function bankFlash(g: Guild) {
 }
 
 let toastTimer = 0;
-function toast(msg: string) {
+/** A power-up's icon, drawn from its token model. */
+function powerIcon(kind: PowerKind) {
+  const img = document.createElement("img");
+  img.className = "picon";
+  img.src = `icons/powerups/${kind}.png`;
+  img.alt = "";
+  return img;
+}
+
+function toast(msg: string, icon?: PowerKind) {
   const t = $("toast");
-  t.textContent = msg;
+  t.replaceChildren(...(icon ? [powerIcon(icon)] : []), document.createTextNode(msg));
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => (t.hidden = true), 3500);
@@ -309,7 +722,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
     for (const w of snap.wisps) {
       const c = cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
       const d = Math.hypot(c.x - sx, c.y - sy);
-      const usable = p && (p.mode === "push" || w.guild === p.guild);
+      const usable = p && (p.mode === "push" || w.guild === p.guild || !!w.gold);
       const score = d - (usable ? 6 : 0);
       if (d <= bigTapRadius() && (!near || score < near.d)) near = { id: w.id, d: score };
     }
@@ -319,7 +732,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   for (const w of snap.wisps) {
     const d = Math.hypot(w.x + 0.5 - t.x, w.y + 0.5 - t.y);
     // Prefer wisps your staff can affect right now.
-    const usable = p && (p.mode === "push" || w.guild === p.guild);
+    const usable = p && (p.mode === "push" || w.guild === p.guild || !!w.gold);
     const score = d - (usable ? 0.4 : 0);
     if (d <= radius && (!best || score < best.d)) best = { id: w.id, d: score };
   }
@@ -358,6 +771,10 @@ canvas.addEventListener("pointermove", (e) => {
   const p = pointers.get(e.pointerId);
   if (!p) {
     if (e.pointerType === "mouse") hoverWisp = targetAt(e.clientX, e.clientY)?.wisp ?? null;
+    if (aim) {
+      const tt = cam.toTile(e.clientX, e.clientY);
+      aim.hover = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
+    }
     return;
   }
   const dx = e.clientX - p.x;
@@ -399,6 +816,23 @@ const endPointer = (e: PointerEvent) => {
     cam.phoneZoom();
   }
   lastTap = now;
+  if (aim) {
+    // Aiming an item: this tap is its spot.
+    const tt = cam.toTile(x, y);
+    const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
+    const mine = snap?.players.find((q) => q.id === me);
+    if (POWER_TARGET[aim.kind] === "player") {
+      const who = mine && aimPlayer(tt.x, tt.y, mine);
+      if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
+      act({ use: { player: who } });
+      aim = null;
+      return;
+    }
+    if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
+    act({ use: { at } });
+    aim = null;
+    return;
+  }
   const t = targetAt(x, y);
   if (t) act({ action: t.action });
 };
@@ -425,6 +859,11 @@ window.addEventListener("keydown", (e) => {
     bigTaps = !bigTaps;
     toast(bigTaps ? "Big taps on: every wisp has a larger target. O to turn off" : "Big taps off");
   } else if (k === "q") act({ toggleMode: true });
+  else if (k === "e" && room?.powerups) useItem();
+  else if (k === "escape" && aim) {
+    aim = null;
+    renderHud();
+  }
   else if (k === "r") act({ toggleRun: true });
   else if (k === " " || k === "s") act({ action: { kind: "idle" } });
   else if (k === "c") cam.follow = true;
@@ -441,6 +880,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 $("mode").onclick = () => act({ toggleMode: true });
+$("use").onclick = () => useItem();
 $("run").onclick = () => act({ toggleRun: true });
 $("run2").onclick = () => act({ toggleRun: true });
 
@@ -463,7 +903,7 @@ function padChoices() {
   if (!snap || !p) return [];
   const rivals = snap.wisps.some((w) => w.guild !== p.guild);
   return snap.wisps
-    .filter((w) => w.rim === 0 && (p.mode === "push" ? !rivals || w.guild !== p.guild : w.guild === p.guild))
+    .filter((w) => w.rim === 0 && (p.mode === "push" ? !rivals || w.guild !== p.guild : w.guild === p.guild || !!w.gold))
     .map((w) => ({ id: w.id, d: Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) }))
     .sort((a, b) => a.d - b.d);
 }
@@ -583,7 +1023,35 @@ const playerName = () => {
   return n;
 };
 
+/** On the shareable page there's no server: this tab hosts the room, or joins one hosted here. */
+async function connectShared(code: string, name: string, host: boolean) {
+  practice = false;
+  currentCode = code;
+  toast(host ? "Opening a room…" : `Looking for room ${code}…`);
+  const l = host
+    ? await hostRoom(code, onServer)
+    : await joinRoom(code, onServer, () => {
+        toast("The host left, so the room closed.");
+        leave();
+      });
+  if (!l) {
+    toast(host ? "Couldn't open a room on this page." : `Nobody is hosting room ${code} on this page right now.`);
+    return;
+  }
+  link = l;
+  link.send({ t: "hello", name });
+  try {
+    history.replaceState(null, "", `#room-${code.toLowerCase()}`);
+  } catch {
+    /* the page host may not allow it */
+  }
+}
+
 $("create").onclick = async () => {
+  if (onSharedPage()) {
+    const code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+    return connectShared(code, playerName(), true);
+  }
   try {
     const r = await fetch("/api/rooms", { method: "POST" });
     const { code } = (await r.json()) as { code: string };
@@ -596,10 +1064,33 @@ $("join-form").onsubmit = (e) => {
   e.preventDefault();
   const code = $<HTMLInputElement>("code").value.toUpperCase().replace(/[^A-Z]/g, "");
   if (code.length !== 4) return toast("Room codes are 4 letters.");
+  if (onSharedPage()) return connectShared(code, playerName(), false);
   connectOnline(code, playerName());
 };
 $("practice").onclick = () => connectPractice(playerName());
 $("start").onclick = () => link?.send({ t: "start" });
+/** The power-up slider's word for its value, and how full its track is lit. */
+/** Each lobby slider's word for its value; the value also lights the track up to the handle. */
+const SLIDER_TEXT: Record<string, (v: number) => string> = {
+  "token-rate": (v) => TOKEN_RATES[v]?.name ?? "",
+  "match-len": (v) => fmtTime(v),
+  "match-target": (v) => `${v} points`,
+};
+function showSlider(id: string) {
+  const el = $<HTMLInputElement>(id);
+  const v = Number(el.value);
+  const text = SLIDER_TEXT[id]!(v);
+  $(`${id}-label`).textContent = text;
+  el.setAttribute("aria-valuetext", text);
+  el.style.setProperty("--fill", `${((v - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100}%`);
+}
+const showRate = () => showSlider("token-rate");
+for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () => showSlider(id);
+$<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
+$<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
+$<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);
   link?.send({ t: "teams", teams: n });
@@ -616,6 +1107,16 @@ $("leave").onclick = leave;
 $("leave2").onclick = leave;
 $("leave3").onclick = leave;
 $("share").onclick = async () => {
+  if (onSharedPage()) {
+    // Others open this same page and join with the code.
+    try {
+      await navigator.clipboard.writeText(`Join my Lanternfall room: ${room?.code}`);
+      toast(`Copied. Friends open this page and join room ${room?.code}.`);
+    } catch {
+      toast(`Friends open this page and join room ${room?.code}.`);
+    }
+    return;
+  }
   const url = `${location.origin}${location.pathname}?room=${room?.code}`;
   try {
     if (navigator.share) await navigator.share({ title: "Lanternfall", text: `Join my Lanternfall room ${room?.code}`, url });
@@ -627,16 +1128,7 @@ $("share").onclick = async () => {
     /* cancelled */
   }
 };
-const shrineSel = $<HTMLSelectElement>("shrine");
-shrineSel.replaceChildren(
-  ...SHRINES.map((s) => {
-    const o = document.createElement("option");
-    o.value = s.id;
-    o.textContent = s.name;
-    return o;
-  }),
-);
-shrineSel.onchange = () => link?.send({ t: "shrine", shrine: shrineSel.value });
+
 
 // ------------------------------------------------------------------ frame loop
 
@@ -655,9 +1147,148 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+// ------------------------------------------------------------------ splash and lobby backdrop
+
+/**
+ * The Myth Reel: story lines over slow fly-overs of the shrines. The narration is placeholder
+ * until the story has lines for it.
+ */
+const BEATS: { line: string; shrine: string; life?: ReelLifeKind; also?: string[] }[] = [
+  { line: "Tap a wisp and your staff reels it home. Every spark you bank lights the brazier.", shrine: "sunwell-terrace" },
+  { line: "Only your guild's wisps answer your pull. Theirs? Push them off the rim.", shrine: "ember-quarry", life: "play", also: ["crystal-spire", "blossom-garden"] },
+  { line: "Hold a wisp on the glowing rim for two heartbeats, and it's yours for good.", shrine: "moss-hollow" },
+  { line: "Run to cut them off. A wisp in flight belongs to whoever flung it.", shrine: "cascade-falls" },
+  { line: "Light the power-ups: freeze their wisps, call down the dark, or wake the Evil Eye.", shrine: "night-glade", life: "offspring" },
+  { line: "Light a Fetcher, and lantern bugs fly your orbs home. One pull or push scatters them.", shrine: "fairy-ring", life: "bugs" },
+  { line: "Race the clock, chase a score, or be the last flame burning. Gather your guild.", shrine: "glacier" },
+];
+const BEAT_MS = 7000;
+let beat = -1;
+let beatAt = 0;
+let backdropShrine = "";
+const emptySnaps = new Map<string, GameSnapshot>();
+/** What's going on in each reel shot that has something going on (kept, so a round in progress carries on next loop). */
+const reelLives = new Map<string, ReelLife>();
+const REEL_FLAMES = new Map<number, Flame>([[1, "amber"], [2, "frost"]]);
+
+function setBeat(i: number, now: number) {
+  beat = i;
+  beatAt = now;
+  const cap = $("caption");
+  cap.classList.remove("on");
+  void cap.offsetWidth;
+  cap.textContent = BEATS[i]!.line;
+  cap.classList.add("on");
+  $("pips").replaceChildren(
+    ...BEATS.map((_, k) => {
+      const pip = document.createElement("i");
+      if (k < i) pip.className = "done";
+      if (k === i) pip.className = "on";
+      return pip;
+    }),
+  );
+}
+
+/** Home and lobby: the shrine drawn live, empty but for a few wisps, the camera circling slowly. */
+function drawBackdrop(now: number) {
+  let id: string;
+  if (!room) {
+    if (!reelCapture && (beat < 0 || now - beatAt > BEAT_MS)) setBeat((beat + 1) % BEATS.length, now);
+    id = captureShrine ?? BEATS[beat]!.shrine;
+  } else id = room.shrine;
+  const teams = room?.teams ?? 2;
+  const shrine = shrineFor(id, teams);
+  if (!world) {
+    world = new World(canvas, cam);
+    world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
+  }
+  const key = id + "~" + teams;
+  let empty = emptySnaps.get(key);
+  if (!empty) {
+    empty = new Game(shrine, [], 1, 2).snapshot();
+    emptySnaps.set(key, empty);
+  }
+  if (key !== backdropShrine) {
+    backdropShrine = key;
+    cam.scale = 0;
+  }
+  const kind = !room ? BEATS[beat]!.life : undefined;
+  let life: ReelLife | undefined;
+  if (kind) {
+    life = reelLives.get(key);
+    if (!life) reelLives.set(key, (life = new ReelLife(kind, shrine, empty)));
+  }
+  const f = life?.frame(now);
+  cam.board = shrine.board;
+  const jump = cam.scale === 0;
+  if (jump) {
+    cam.fitBoard(shrine.board);
+    // Shots with something going on come in closer, on whoever it's about.
+    if (f) cam.scale *= f.zoom;
+  }
+  cam.yaw = now / 1000 * 0.06;
+  if (f?.focus) {
+    // Look a little short of them, toward the camera, so they play in the clear band above the
+    // caption and the menu rather than behind them.
+    const lift = (cam.h * 0.3) / cam.scale;
+    const tx = f.focus.x + Math.sin(cam.yaw) * lift;
+    const ty = f.focus.y + Math.cos(cam.yaw) * lift;
+    if (jump) (cam.cx = tx), (cam.cy = ty);
+    cam.cx += (tx - cam.cx) * 0.04;
+    cam.cy += (ty - cam.cy) * 0.04;
+  } else {
+    cam.cx = shrine.board.width / 2;
+    cam.cy = shrine.board.height / 2;
+  }
+  world.render({ shrine, prev: f?.prev ?? null, snap: f?.snap ?? empty, t: f?.t ?? 1, me: -1, flames: f ? REEL_FLAMES : new Map(), hoverWisp: null, now });
+  g.clearRect(0, 0, cam.w, cam.h);
+}
+
+/**
+ * The splash plays the reel as recorded clips (public/reel/, made by tools/reel-capture.cjs
+ * with ?reelcapture), so it needn't load the 3D shrines first. The live backdrop above is what
+ * those clips are recorded from, and it still draws the lobby.
+ */
+const reelCapture = new URLSearchParams(location.search).has("reelcapture");
+/** ?reelcapture: record this beat on another shrine (the mock game's other maps). */
+let captureShrine: string | null = null;
+let modelsAsked = false;
+function askModels() {
+  if (modelsAsked) return;
+  modelsAsked = true;
+  loadModels();
+  loadTokenModels();
+  loadOffspringModel();
+}
+const reel = reelVideo(
+  $("play"),
+  BEATS.length,
+  // The mock game has a clip on each of a few maps: a different one, at random, each time round.
+  (i) => {
+    const b = BEATS[i]!;
+    const all = [b.shrine, ...(b.also ?? [])];
+    return `reel/${all[Math.floor(Math.random() * all.length)]}.mp4`;
+  },
+  BEAT_MS,
+  (i) => setBeat(i, performance.now()),
+  // The splash is moving: now fetch the 3D models in the background, ready for a room.
+  () => setTimeout(askModels, 4000),
+);
+setTimeout(askModels, 8000);
+
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (!room || room.phase === "lobby" || !snap) return;
+  if (reelCapture) return;
+  if (!room) return reel.start();
+  reel.stop();
+  if (room.phase === "lobby") return drawBackdrop(now);
+  if (backdropShrine) {
+    // Into the round: back to the fixed play camera.
+    backdropShrine = "";
+    cam.yaw = 0;
+    cam.scale = 0;
+  }
+  if (!snap) return;
   const shrine = shrineFor(room.shrine, room.teams);
   if (!world) {
     world = new World(canvas, cam);
@@ -687,12 +1318,15 @@ function frame(now: number) {
   if (document.body.classList.contains("touch")) {
     const p = snap.players.find((q) => q.id === me);
     const w = snap.wisps.find((q) => q.id === lit);
-    const reach = p?.mode === "push" ? PUSH_REACH : PULL_REACH;
+    const reach = (p?.mode === "push" ? PUSH_REACH : PULL_REACH) * (p?.reach ? POWER.reachTimes : 1);
     $("staff").classList.toggle("far", !p || !w || Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) > reach);
   }
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };
   world.render(st);
   drawOverlay(g, cam, st);
+  if (aim?.hover && mine) aim.ok = POWER_TARGET[aim.kind] === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
+  drawMatch(g, cam, snap, prevSnap, t, now);
+  drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
   if (lw) {
@@ -710,7 +1344,8 @@ function frame(now: number) {
     g.restore();
   }
   if (bigTaps) drawBigTaps(g, mine?.mode === "push", mine?.guild, lit, t, now);
-  if (cam.compact) {
+  // The mini-map would give the dark away.
+  if (cam.compact && !(snap.power?.dark && snap.power.dark.in === 0)) {
     const w = Math.min(120, cam.w * 0.3);
     minimapRect = { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
@@ -740,17 +1375,26 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
   g.restore();
 }
 
-loadModels();
+if (reelCapture) askModels();
+armOffspringSfx();
+armMusic([...document.querySelectorAll<HTMLButtonElement>(".music-toggle")]);
 render();
 
-const urlCode = new URLSearchParams(location.search).get("room");
+const urlCode = new URLSearchParams(location.search).get("room") ?? /^#room-([a-z]{4})$/i.exec(location.hash)?.[1] ?? null;
 if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   $<HTMLInputElement>("code").value = urlCode.toUpperCase();
-  if (nameInput.value) connectOnline(urlCode.toUpperCase(), playerName());
+  if (nameInput.value && !onSharedPage()) connectOnline(urlCode.toUpperCase(), playerName());
 }
 
 // Read-only hook for the browser smoke test (tools/smoke.cjs).
 (window as unknown as { lanternfall: object }).lanternfall = {
+  /** ?reelcapture only: draw reel beat `i` at `ms` on the clock (tools/reel-capture.cjs). */
+  reelFrame: (i: number, ms: number, shrine?: string) => {
+    if (!reelCapture) return;
+    beat = i;
+    captureShrine = shrine ?? null;
+    drawBackdrop(ms);
+  },
   snap: () => snap,
   room: () => room,
   me: () => me,
@@ -820,3 +1464,6 @@ function debugTick(s: GameSnapshot, bots: BotDebug[]) {
   l.textContent = debugLog.join("\n");
   if (atEnd) l.scrollTop = l.scrollHeight;
 }
+
+// For the browser smoke tests (?test in the URL): read the latest snapshot and the camera.
+if (new URLSearchParams(location.search).has("test")) (globalThis as Record<string, unknown>).__lanternfall = { snap: () => snap, me: () => me, cam, room: () => practiceRoom, world: () => world };

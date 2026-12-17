@@ -7,7 +7,8 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
-import { CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
+import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, PUSH_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
+import { POWER, spotOk, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
   /** Push rival wisps within this many tiles of the brazier rim (0 = never). */
@@ -40,18 +41,26 @@ export interface BotStyle {
   coop?: boolean;
   /** Chance per decision to forget the team and play alone. */
   coopLapse?: number;
+  /** Power-ups: token detours and item use (defaults by level). */
+  items?: BotItems;
 }
 
+/** Power-ups by level: Easy rarely strays for a token and uses items late and loosely; Hard is sharp. */
+const ITEMS_EASY: BotItems = { reach: 3, use: 0.25, fumble: 0.4 };
+const ITEMS_MEDIUM: BotItems = { reach: 5, use: 0.5, fumble: 0.15 };
+const ITEMS_HARD: BotItems = { reach: 9, use: 0.9, fumble: 0 };
+const itemsFor = (style: BotStyle): BotItems => style.items ?? ITEMS_HARD;
+
 /** Easy: Medium's straight pulls, but it stops to think for 3 to 12 ticks before each new move. */
-export const BOT_EASY: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, wait: [3, 12] };
+export const BOT_EASY: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, wait: [3, 12], items: ITEMS_EASY };
 /** Medium: pulls only, along the 4 straight directions, and dawdles. Never pushes. */
-export const BOT_MEDIUM: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true };
+export const BOT_MEDIUM: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, items: ITEMS_MEDIUM };
 /**
  * Hard: walks to the best spot for its nearest wisp and holds it in, and pushes rivals about
  * to bank, but half its decisions are Medium ones. It never taps: juggling wisps with taps is
  * left as the trick a human can learn to beat it.
  */
-export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7 };
+export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7, items: ITEMS_HARD };
 export const BOT_LEVELS = { easy: BOT_EASY, medium: BOT_MEDIUM, hard: BOT_HARD } as const;
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Kept for older callers: the old "sharper bot". */
@@ -97,6 +106,11 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (!me) return null;
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
   if (style.wait) return waited(game, id, style, rand);
+  {
+    const pc = powerCommand(game, me, style, rand);
+    if (pc !== undefined) return pc;
+  }
+  if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
   // solo ones. With a person on the team it always plays along, so they can count on it.
   const team = style.coop ? coopTeam(game, me) : null;
@@ -114,12 +128,15 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   const c = game.board.center;
   const live = (w: Wisp) => !game.board.inBankZone(w.pos);
 
-  // Shove a rival wisp that's about to be banked.
+  // Shove a rival wisp that's about to be banked. In Last light every bank refuels a rival's
+  // flame, and a golden wisp is worth 5, so those get shoved from further out.
   if (style.pushy > 0) {
+    const ll = game.opts.lastLight ? 2 : 0;
     const threat = game.wisps
-      .filter((w) => w.guild !== me.guild && live(w) && cheb(w.pos, c) <= 2 + style.pushy && w.target)
+      .filter((w) => w.guild !== me.guild && live(w) && cheb(w.pos, c) <= 2 + style.pushy + ll + (w.golden ? 3 : 0) && w.target)
+      .filter((w) => !game.opts.lastLight || (game.flames[w.guild] ?? 0) > 0)
       .sort((a, b) => cheb(a.pos, c) - cheb(b.pos, c))[0];
-    if (threat && game.inReach({ ...me, mode: "push" }, threat)) {
+    if (threat && me.energy >= FOE_ENERGY.cost && game.inReach({ ...me, mode: "push" }, threat)) {
       note(game, id, { intent: `push rival wisp ${threat.id} away from the rim` });
       if (me.action.kind === "staff" && me.action.wisp === threat.id && me.mode === "push") return null;
       return { action: { kind: "staff", wisp: threat.id }, toggleMode: me.mode !== "push" };
@@ -154,8 +171,9 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   const dist = bankDistances(game.board);
   const W = game.board.width;
   const target = game.wisps
-    .filter((w) => w.guild === me.guild && live(w))
-    .sort((a, b) => (dist[a.pos.y * W + a.pos.x] ?? 0) - (dist[b.pos.y * W + b.pos.x] ?? 0))[0];
+    .filter((w) => (w.guild === me.guild || (w.golden && me.energy >= FOE_ENERGY.claim)) && live(w))
+    // Nearest to banking first, but a golden wisp (worth 5) is worth a detour.
+    .sort((a, b) => (dist[a.pos.y * W + a.pos.x] ?? 0) - (a.golden ? 8 : 0) - ((dist[b.pos.y * W + b.pos.x] ?? 0) - (b.golden ? 8 : 0)))[0];
   if (!target) return fixMode ? { toggleMode: true, action: { kind: "idle" } } : null;
 
   const spot = planSpot(game, me.id, me.pos, target, rank, !!style.straightOnly);
@@ -167,6 +185,75 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
     return { action: { kind: "walk", to: spot }, toggleMode: fixMode || undefined };
   }
   return { action: { kind: "staff", wisp: target.id }, toggleMode: fixMode || undefined };
+}
+
+/**
+ * Bonfire: stand in the ring, shove rival wisps out of it, and pull your own in (a pull brings a
+ * wisp to you, so from inside the ring it lands in the ring). When nothing of yours is in reach,
+ * go and drag the nearest one closer. When the ring is about to move (or gliding), head for where
+ * it's going instead. Golden wisps count 3, so they come first.
+ */
+function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle, rand: () => number): Command | null {
+  const soon = !game.bonfireMoving() && game.bonfireNext !== null && game.bonfireMoveIn() <= BONFIRE.warn;
+  const ring = soon ? game.bonfireNext! : game.bonfireAt;
+  const inRing = (p: Pt) => Math.hypot(p.x - ring.x, p.y - ring.y) <= BONFIRE.radius;
+  const near = (a: Wisp, b: Wisp) => cheb(a.pos, me.pos) - (a.golden ? 4 : 0) - (cheb(b.pos, me.pos) - (b.golden ? 4 : 0));
+  if (rand() < style.sloppiness) return null;
+  // Keep hold of a wisp already on its way.
+  if (me.action.kind === "staff") {
+    const w = game.wisps[me.action.wisp];
+    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) : inRing(w.pos))) return null;
+  }
+  if (style.pushy > 0 && !soon && !game.bonfireMoving() && me.energy >= FOE_ENERGY.cost) {
+    const rival = game.wisps.filter((w) => w.guild !== me.guild && inRing(w.pos) && game.inReach({ ...me, mode: "push" }, w)).sort(near)[0];
+    if (rival) {
+      note(game, me.id, { intent: `bonfire: push rival wisp ${rival.id} out of the ring` });
+      return { action: { kind: "staff", wisp: rival.id }, toggleMode: me.mode !== "push" || undefined };
+    }
+  }
+  const fixMode = me.mode !== "pull" || undefined;
+  const walk = (to: Pt, why: string): Command | null => {
+    note(game, me.id, { intent: why });
+    if (me.action.kind === "walk" && samePt(me.action.to, to)) return fixMode ? { toggleMode: true } : null;
+    return { action: { kind: "walk", to }, toggleMode: fixMode };
+  };
+  const mine = game.wisps.filter((w) => (w.guild === me.guild || (w.golden && me.energy >= FOE_ENERGY.claim)) && !inRing(w.pos) && !game.board.inBankZone(w.pos)).sort(near);
+  const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+  if (pull) {
+    note(game, me.id, { intent: `bonfire: pull wisp ${pull.id} into the ring` });
+    return { action: { kind: "staff", wisp: pull.id }, toggleMode: fixMode };
+  }
+  // Out of the ring with a wisp of ours in reach and the ring far: drag it along on the way.
+  const far = !inRing(me.pos) && cheb(me.pos, ring) > BONFIRE.radius + 3;
+  if (!far || soon || mine.length === 0) {
+    if (!inRing(me.pos)) {
+      // The nearest walkable tile in the ring.
+      let best: Pt | null = null;
+      for (let dy = -3; dy <= 3; dy++)
+        for (let dx = -3; dx <= 3; dx++) {
+          const q = pt(ring.x + dx, ring.y + dy);
+          if (!game.board.inside(q) || !inRing(q) || !game.board.passable(q, Mover.Walker)) continue;
+          if (!best || cheb(q, me.pos) < cheb(best, me.pos)) best = q;
+        }
+      if (best) return walk(best, soon ? `bonfire: get to the next spot at ${off(game, best)}` : `bonfire: walk into the ring at ${off(game, best)}`);
+    }
+    if (mine.length === 0 || soon) {
+      note(game, me.id, { intent: "bonfire: hold the ring" });
+      return fixMode ? { toggleMode: true, action: { kind: "idle" } } : null;
+    }
+  }
+  // Fetch: stand on the ring side of our nearest wisp, just in reach, and pull it toward the ring.
+  const w = mine[0]!;
+  if (game.inReach({ ...me, mode: "pull" }, w) && cheb(me.pos, ring) < cheb(w.pos, ring)) {
+    note(game, me.id, { intent: `bonfire: drag wisp ${w.id} toward the ring` });
+    return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+  }
+  const len = Math.hypot(ring.x - w.pos.x, ring.y - w.pos.y) || 1;
+  for (let k = PULL_REACH - 1; k >= 2; k--) {
+    const q = pt(Math.round(w.pos.x + ((ring.x - w.pos.x) / len) * k), Math.round(w.pos.y + ((ring.y - w.pos.y) / len) * k));
+    if (game.board.inside(q) && game.board.passable(q, Mover.Walker)) return walk(q, `bonfire: fetch wisp ${w.id} from ${off(game, q)}`);
+  }
+  return walk(w.pos, `bonfire: go to wisp ${w.id}`);
 }
 
 /** Per game, each slow bot's tick to act on (and the move it's thinking about). */
@@ -222,7 +309,7 @@ export function bankDistances(board: Board): Int16Array {
 }
 
 /** Where the wisp ends up if pulled from `from` until it stops, and how many ticks it takes. */
-export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, gimmicks: Gimmicks = {}): { end: Pt; ticks: number } {
+export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, gimmicks: Gimmicks = {}, reach = PULL_REACH): { end: Pt; ticks: number } {
   let w = start;
   // Once it's turned by a crystal or out of a moon pond, the staff has let go: it just flies.
   let skate: Pt | null = null;
@@ -232,7 +319,7 @@ export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, g
     if (board.inBankZone(w)) return { end: w, ticks: t };
     let target: Pt | null = null;
     if (!skate) {
-      if (cheb(from, w) > PULL_REACH || !board.canSee(from, w)) return { end: w, ticks: t };
+      if (cheb(from, w) > reach || !board.canSee(from, w)) return { end: w, ticks: t };
       const off = flingOffset(from, w, "pull");
       if (!off.x && !off.y) return { end: w, ticks: t };
       target = pt(w.x + off.x, w.y + off.y);
@@ -815,4 +902,180 @@ function bigShrine(game: Game): boolean {
 
 function mateNames(game: Game, me: Game["players"][number]): string {
   return game.players.filter((p) => p.guild === me.guild && p.id !== me.id).map((p) => p.name).join(", ");
+}
+
+// ---------------------------------------------------------------- power-ups
+
+/** How a bot handles power-ups: how far it detours for a token, and how sharp its item use is. */
+export interface BotItems {
+  /** Walks to a token at most this many tiles away (Chebyshev), if it'll get there before the token fades. */
+  reach: number;
+  /** Chance per decision that it thinks about its item at all (lower = slower and patchier use). */
+  use: number;
+  /** Chance a use is a plain guess (wrong moment, nearest spot) instead of the rule's pick. */
+  fumble: number;
+}
+type Me = Game["players"][number];
+
+/**
+ * Power-ups: use the item in hand when its moment comes, or walk to a nearby token. Returns
+ * undefined when there's nothing item-related to do, so the bot plays its normal game.
+ */
+export function powerCommand(game: Game, me: Me, style: BotStyle, rand: () => number = Math.random): Command | null | undefined {
+  if (!game.opts.powerups) return undefined;
+  const it = itemsFor(style);
+  // An awake Evil Eye looking this way: step out of its cone, sideways to its gaze.
+  if (rand() < it.use) {
+    const eye = game.eyes.find((e) => game.tick >= e.wakeAt && cheb(e.pos, me.pos) <= POWER.eyeSight + 1 && game.inCone(e, me.pos));
+    if (eye) {
+      const side = [pt(-Math.round(Math.sin(eye.face) * 4), Math.round(Math.cos(eye.face) * 4)), pt(Math.round(Math.sin(eye.face) * 4), -Math.round(Math.cos(eye.face) * 4))];
+      for (const d of side) {
+        const to = pt(me.pos.x + d.x, me.pos.y + d.y);
+        if (!game.board.inside(to) || !game.board.passable(to, Mover.Walker) || game.inCone(eye, to)) continue;
+        note(game, me.id, { intent: `dodge the Evil Eye to ${off(game, to)}` });
+        if (me.action.kind === "walk" && samePt(me.action.to, to)) return me.run ? null : { toggleRun: true };
+        return { action: { kind: "walk", to }, toggleRun: !me.run || undefined };
+      }
+    }
+  }
+  // Moonbeam running: work the orbs only it can reach.
+  if (me.reachUntil > game.tick) {
+    const far = longReachTarget(game, me);
+    if (far) {
+      note(game, me.id, { intent: `long ${far.mode} on wisp ${far.w.id}` });
+      if (me.action.kind === "staff" && me.action.wisp === far.w.id && me.mode === far.mode) return null;
+      return { action: { kind: "staff", wisp: far.w.id }, toggleMode: me.mode !== far.mode || undefined };
+    }
+  }
+  if (me.item) {
+    if (rand() >= it.use) return undefined;
+    const use = itemUse(game, me, it, rand);
+    if (use) {
+      note(game, me.id, { intent: `use ${me.item.kind}` });
+      return { use };
+    }
+    return undefined;
+  }
+  // Walk to a token if one is close and will still be there.
+  const tok = game.tokens
+    .map((t) => ({ t, d: cheb(me.pos, t) }))
+    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1)
+    .sort((a, b) => a.d - b.d)[0];
+  if (!tok) return undefined;
+  const to = pt(tok.t.x, tok.t.y);
+  note(game, me.id, { intent: `fetch the ${tok.t.kind} token at ${off(game, to)}` });
+  if (me.action.kind === "walk" && samePt(me.action.to, to)) return null;
+  return { action: { kind: "walk", to } };
+}
+
+/**
+ * With Moonbeam: an orb of its own that only the longer reach gets to and that a pull from here
+ * would bank, or failing that a rival orb close to the brazier that only the longer push reaches.
+ */
+function longReachTarget(game: Game, me: Me): { w: Wisp; mode: "pull" | "push" } | null {
+  const b = game.board;
+  const far = (w: Wisp, base: number) => {
+    const d = cheb(me.pos, w.pos);
+    return d > base && d <= base * POWER.reachTimes && b.canSee(me.pos, w.pos);
+  };
+  const live = (w: Wisp) => !b.inBankZone(w.pos);
+  const own = game.wisps
+    .filter((w) => live(w) && w.guild === me.guild && far(w, PULL_REACH))
+    .filter((w) => b.inBankZone(simulatePull(b, me.pos, w.pos, 40, game.shrine.gimmicks, PULL_REACH * POWER.reachTimes).end))
+    .sort((x, y) => cheb(me.pos, y.pos) - cheb(me.pos, x.pos))[0];
+  if (own) return { w: own, mode: "pull" };
+  if (me.energy < FOE_ENERGY.cost) return null;
+  const dist = bankDistances(b);
+  const toBank = (w: Wisp) => dist[w.pos.y * b.width + w.pos.x] ?? UNREACHABLE;
+  const threat = game.wisps
+    .filter((w) => live(w) && w.guild !== me.guild && !w.golden && toBank(w) <= 8 && far(w, PUSH_REACH))
+    .sort((x, y) => toBank(x) - toBank(y))[0];
+  return threat ? { w: threat, mode: "push" } : null;
+}
+
+/** The rules for each item: when it's worth using, and where. Null means hold on to it for now. */
+function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem | null {
+  const item = me.item!;
+  const b = game.board;
+  const c = b.center;
+  const live = (w: Wisp) => !b.inBankZone(w.pos);
+  const mine = game.wisps.filter((w) => w.guild === me.guild && live(w));
+  const rivals = game.wisps.filter((w) => w.guild !== me.guild && live(w));
+  const rivalPeople = game.players.filter((q) => q.guild !== me.guild);
+  const expiring = item.until - game.tick <= 3;
+  const fumble = rand() < it.fumble;
+  const dist = bankDistances(b);
+  const toBank = (w: Wisp) => dist[w.pos.y * b.width + w.pos.x] ?? UNREACHABLE;
+  // A rival wisp on its way in: moving, and close to the brazier.
+  const threats = rivals.filter((w) => toBank(w) <= 8).sort((x, y) => toBank(x) - toBank(y));
+  const inReach = (p: Pt) => cheb(me.pos, p) <= POWER.placeReach;
+  switch (item.kind) {
+    case "double":
+    case "chain":
+    case "fetch":
+      return mine.length >= (item.kind === "fetch" ? 1 : 2) || expiring || fumble ? {} : null;
+    case "solar":
+      // Charge orbs by touching them: worth it when it has some of its own in play.
+      return mine.length >= 1 || expiring ? {} : null;
+    case "mud":
+      return rivalPeople.length > 0 ? {} : null;
+    case "reach": {
+      // Worth it when the longer reach would bank an orb of its own, or push away a threat.
+      const pretend = { ...me, reachUntil: game.tick + POWER.reach };
+      return longReachTarget(game, pretend) || expiring || fumble ? {} : null;
+    }
+    case "tide": {
+      const wet = rivals.some((w) => b.tile(w.pos) === Tile.Water);
+      return wet || expiring || fumble ? {} : null;
+    }
+    case "dark": {
+      // Everyone suffers in the dark: only worth it when ahead.
+      const best = Math.max(0, ...game.scores.filter((_, g) => g !== me.guild));
+      return (game.scores[me.guild] ?? 0) > best || expiring ? {} : null;
+    }
+    case "inertia":
+      // On itself: its own pulls run all the way in. (A second use ends it, which a bot never needs.)
+      if (item.gaveTo !== undefined) return null;
+      return mine.length > 0 ? { player: me.id } : null;
+    case "freeze": {
+      const w = threats.find((w) => inReach(w.pos)) ?? (fumble ? rivals.find((w) => inReach(w.pos)) : undefined);
+      return w ? { at: { x: w.pos.x, y: w.pos.y } } : null;
+    }
+    case "flare": {
+      // Light it in the path of a rival wisp heading in (it lights after 5 s, so aim at the rim).
+      const w = threats.find((w) => inReach(w.pos));
+      if (!w) return null;
+      const step = pt(Math.sign(c.x - w.pos.x), Math.sign(c.y - w.pos.y));
+      const at = pt(w.pos.x + step.x * 2, w.pos.y + step.y * 2);
+      return spotOk("flare", b, me.pos, at) ? { at } : null;
+    }
+    case "wall": {
+      // Block the next tile of a rival wisp in flight toward the brazier.
+      for (const w of threats) {
+        if (!w.target) continue;
+        const at = pt(w.pos.x + Math.sign(w.target.x - w.pos.x), w.pos.y + Math.sign(w.target.y - w.pos.y));
+        if (samePt(at, w.pos)) continue;
+        if (spotOk("wall", b, me.pos, at) && !game.players.some((q) => samePt(q.pos, at)) && !game.wisps.some((o) => samePt(o.pos, at))) return { at };
+      }
+      return null;
+    }
+    case "eye": {
+      // Drop it among rivals, well away from itself.
+      const far = rivalPeople.filter((q) => cheb(q.pos, me.pos) >= 9);
+      const q = far[Math.floor(rand() * far.length)];
+      if (!q) return null;
+      return spotOk("eye", b, me.pos, q.pos) ? { at: { x: q.pos.x, y: q.pos.y } } : null;
+    }
+    case "jump": {
+      // Jump next to its own wisp that's farthest out, when that's a long walk away.
+      const w = mine.filter((w) => cheb(w.pos, me.pos) >= 8).sort((x, y) => toBank(y) - toBank(x))[0];
+      if (!w) return null;
+      for (const d of DIRS) {
+        const at = pt(w.pos.x + d.x, w.pos.y + d.y);
+        if (spotOk("jump", b, me.pos, at) && !game.players.some((q) => samePt(q.pos, at)) && !game.wisps.some((o) => samePt(o.pos, at))) return { at };
+      }
+      return null;
+    }
+  }
+  return null;
 }

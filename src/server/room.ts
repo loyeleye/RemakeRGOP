@@ -4,8 +4,9 @@
 
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
-import { SHRINES, shrineById, shrineFor } from "../engine/maps.js";
-import { FLAMES, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { SHRINE_DEFS, shrineById, shrineFor } from "../engine/maps.js";
+import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
+import { FLAMES, MATCH_MODES, MATCH_SECONDS, MATCH_TARGET, SCORE_CAP_SECONDS, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -39,12 +40,21 @@ export class Room {
   private nextId = 1;
   private phase: Phase = "lobby";
   private host: number | null = null;
-  private shrine = SHRINES[0]!.id;
+  private shrine = SHRINE_DEFS[0]!.id;
   private countdown = 0;
   private game: Game | null = null;
   private stop: (() => void) | null = null;
   private teams = 2;
+  /** Power-ups on the field (the multiplayer demo), off by default. */
+  /** How often power-up tokens appear (index into TOKEN_RATES); 0, Never, means power-ups are off. */
+  private tokenRate = 0;
+  /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: false };
+  private get powerups() {
+    return this.tokenRate > 0;
+  }
   private lastScores: number[] | null = null;
+  private lastWinner: number | null = null;
 
   constructor(
     readonly code: string,
@@ -141,6 +151,13 @@ export class Room {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         this.shrine = shrineById(String(msg.shrine)).id;
         return this.broadcastRoom();
+      case "vote": {
+        if (this.phase !== "lobby") return;
+        const s = shrineById(String(msg.shrine));
+        if (s.id !== msg.shrine) return;
+        seat.vote = s.id;
+        return this.broadcastRoom();
+      }
       case "teams": {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         const n = Number(msg.teams);
@@ -157,6 +174,25 @@ export class Room {
         }
         return this.broadcastRoom();
       }
+      case "powerups":
+        if (seat.id !== this.host || this.phase !== "lobby") return;
+        this.tokenRate = msg.on ? TOKEN_RATES.length - 1 : 0;
+        return this.broadcastRoom();
+      case "match": {
+        if (seat.id !== this.host || this.phase !== "lobby") return;
+        const steps = (v: unknown, r: { min: number; max: number; step: number }) =>
+          typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
+        if (msg.mode && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
+        if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
+        if (steps(msg.seconds, MATCH_SECONDS)) this.match.seconds = msg.seconds!;
+        if (steps(msg.target, MATCH_TARGET)) this.match.target = msg.target!;
+        return this.broadcastRoom();
+      }
+      case "tokenRate":
+        if (seat.id !== this.host || this.phase !== "lobby") return;
+        if (!Number.isInteger(msg.rate) || msg.rate < 0 || msg.rate >= TOKEN_RATES.length) return;
+        this.tokenRate = msg.rate;
+        return this.broadcastRoom();
       case "bot": {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         if (!this.validGuild(msg.guild)) return;
@@ -196,7 +232,8 @@ export class Room {
       case "act": {
         if (!this.game || this.phase !== "playing") return;
         const action = cleanAction(msg.action, this.game.wisps.length, this.game.board.width, this.game.board.height);
-        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode });
+        const use = cleanUse(msg.use, this.game.board.width, this.game.board.height);
+        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use });
         return;
       }
     }
@@ -224,13 +261,42 @@ export class Room {
     });
   }
 
+  /**
+   * The shrine the room will play: the one with the most votes from people here. A tie goes to
+   * the host's vote, then to the shrine already picked; with no votes, the host's pick stands.
+   */
+  private leading(): string {
+    // Only shrines built for this match type count; a Bonfire-only shrine isn't offered for Timed.
+    const fits = (id: string) => shrineById(id).modes.includes(this.match.mode);
+    const fallback = fits(this.shrine) ? this.shrine : (SHRINE_DEFS.find((d) => fits(d.id))?.id ?? this.shrine);
+    const count = new Map<string, number>();
+    for (const s of this.seats) if (s.vote && fits(s.vote) && s.connected && !s.bot) count.set(s.vote, (count.get(s.vote) ?? 0) + 1);
+    if (!count.size) return fallback;
+    const top = Math.max(...count.values());
+    const tied = [...count].filter(([, n]) => n === top).map(([id]) => id);
+    const hostVote = this.seats.find((s) => s.id === this.host)?.vote;
+    if (hostVote && tied.includes(hostVote)) return hostVote;
+    if (tied.includes(fallback)) return fallback;
+    return tied[0]!;
+  }
+
   private startCountdown() {
     const connected = this.seats.filter((s) => s.connected);
     if (connected.length === 0) return;
     this.game = new Game(
-      shrineFor(this.shrine, this.teams),
+      shrineFor((this.shrine = this.leading()), this.teams),
       connected.map((s) => ({ id: s.id, guild: s.guild, name: s.name })),
       this.seed(),
+      undefined,
+      {
+        powerups: this.powerups,
+        tokenGap: TOKEN_RATES[this.tokenRate]!.gap,
+        roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.match.seconds : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        target: this.match.mode === "score" ? this.match.target : undefined,
+        bonfire: this.match.mode === "bonfire",
+        lastLight: this.match.mode === "lastlight",
+        golden: this.match.golden,
+      },
     );
     this.phase = "countdown";
     this.countdown = COUNTDOWN_TICKS;
@@ -259,6 +325,7 @@ export class Room {
     if (this.game.finished) {
       this.phase = "results";
       this.lastScores = [...this.game.scores];
+      this.lastWinner = this.game.winner();
       this.endClock();
       this.broadcastRoom();
     }
@@ -284,11 +351,15 @@ export class Room {
       code: this.code,
       phase: this.phase,
       host: this.host,
-      shrine: this.shrine,
+      shrine: this.leading(),
       teams: this.teams,
-      players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}) })),
+      powerups: this.powerups,
+      tokenRate: this.tokenRate,
+      match: { ...this.match },
+      players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,
+      lastWinner: this.lastWinner,
     };
   }
 
@@ -337,6 +408,18 @@ function cleanAction(raw: unknown, wisps: number, w: number, h: number): Action 
       return { kind: "walk", to: { x: x as number, y: y as number } };
   }
   return undefined;
+}
+
+function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  // Inertia targets a lamplighter by id rather than a spot.
+  const player = (raw as Record<string, unknown>).player;
+  if (Number.isInteger(player) && (player as number) >= 0) return { player: player as number };
+  const at = (raw as Record<string, unknown>).at;
+  if (!at || typeof at !== "object") return {};
+  const { x, y } = at as Record<string, unknown>;
+  if (Number.isInteger(x) && Number.isInteger(y) && (x as number) >= 0 && (y as number) >= 0 && (x as number) < w && (y as number) < h) return { at: { x: x as number, y: y as number } };
+  return {};
 }
 
 /** Room codes: 4 letters, no vowels-that-spell-things, no lookalikes. */

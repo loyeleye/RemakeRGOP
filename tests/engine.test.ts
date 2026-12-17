@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Board, Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, ROUND_TICKS, flingOffset, type JoinSpec } from "../src/engine/game.js";
+import { Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, bridgeLayout, bridgesDown, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
-import { SHRINES, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
 function openShrine(dawnSpawns = [pt(13, 3)], duskSpawns = [pt(13, 23)]): Shrine {
@@ -39,7 +39,7 @@ describe("shrines", () => {
   });
 
   it("let every start reach every spawn's neighbourhood", () => {
-    for (const s of SHRINES) {
+    for (const s of allShrines()) {
       for (const start of s.starts.flat()) {
         for (const spawn of s.wispSpawns.flat()) {
           // Walk it as a lamplighter would: re-planning after every slide across ice.
@@ -60,7 +60,7 @@ describe("shrines", () => {
   });
 
   it("are islands: open sky round the edge, the same coastline for both guilds", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const b = s.board;
       expect(b.tile(pt(0, 0)), s.id).toBe(Tile.Edge);
       for (let y = 0; y < b.height; y++)
@@ -70,7 +70,7 @@ describe("shrines", () => {
   });
 
   it("play point-symmetric too, after scaling up and adding the archways", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const b = s.board;
       for (let y = 0; y < b.height; y++)
         for (let x = 0; x < b.width; x++) expect(b.tile(pt(x, y)), `${s.id} (${x},${y})`).toBe(b.tile(pt(b.width - 1 - x, b.height - 1 - y)));
@@ -80,7 +80,7 @@ describe("shrines", () => {
   });
 
   it("have four-way versions that are the same from all four sides", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -104,9 +104,10 @@ describe("shrines", () => {
   });
 
   it("ring the brazier with archways: pillars where the style says, walkable gaps between", () => {
-    for (const s of [...SHRINES, ...SHRINES.map((x) => shrineFor(x.id, 4))]) {
+    for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
-      expect(s.rings.length, s.id).toBeGreaterThan(0);
+      // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways.
+      if (!s.hearthRoute) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -130,7 +131,7 @@ describe("shrines", () => {
   });
 
   it("spawn wisps from a shared field that's the same turned 180 degrees", () => {
-    for (const s of SHRINES.filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms)) {
       const b = s.board;
       expect(s.spawnField.length, s.id).toBeGreaterThan(20);
       const set = new Set(s.spawnField.map((p) => `${p.x},${p.y}`));
@@ -139,7 +140,7 @@ describe("shrines", () => {
   });
 
   it("tentacle islands keep every arm joined to the core", () => {
-    for (const s of SHRINES.filter((x) => x.arms)) {
+    for (const s of allShrines().filter((x) => x.arms)) {
       const b = s.board;
       const land = b.tiles.filter((t) => t !== Tile.Edge).length;
       expect(land, s.id).toBeGreaterThan(3000);
@@ -168,7 +169,7 @@ describe("shrines", () => {
   });
 
   it("have a 3x3 brazier at the centre", () => {
-    for (const s of SHRINES) {
+    for (const s of allShrines()) {
       expect(s.board.tile(s.board.center)).toBe(Tile.Brazier);
       expect(s.board.tile(pt(s.board.center.x + 1, s.board.center.y + 1))).toBe(Tile.Brazier);
     }
@@ -427,7 +428,7 @@ describe("game", () => {
     expect(g.board.tile(pt(c.x + 5, c.y))).toBe(Tile.Wall);
     expect(g.board.tile(pt(c.x, c.y + 5))).toBe(Tile.Gate);
     // The shared shrine board is never touched.
-    expect(SHRINES.find((s) => s.id === "castle-rise")!.board.tile(pt(c.x, c.y + 5))).toBe(Tile.Gate);
+    expect(allShrines().find((s) => s.id === "castle-rise")!.board.tile(pt(c.x, c.y + 5))).toBe(Tile.Gate);
   });
 
   it("an erupting vent flings a wisp on it toward the brazier", () => {
@@ -566,7 +567,7 @@ describe("game", () => {
 
   it("is deterministic and ends after the round", () => {
     const run = () => {
-      const g = new Game(SHRINES[1]!, duo, 42);
+      const g = new Game(allShrines()[1]!, duo, 42);
       for (let t = 0; t < ROUND_TICKS + 5; t++) {
         if (t % 7 === 0) g.command(1, { action: { kind: "staff", wisp: t % 2 } });
         if (t % 5 === 0) g.command(2, { action: { kind: "staff", wisp: 2 + (t % 2) } });
@@ -666,5 +667,272 @@ describe("co-op hard bots", () => {
       return total;
     };
     expect(score(true)).toBeGreaterThan(score(false) * 1.15);
+  });
+});
+
+describe("match types", () => {
+  it("a score race ends as soon as a guild reaches the target; a timed round runs its length", () => {
+    const players: JoinSpec[] = [
+      { id: 1, guild: 0, name: "A" },
+      { id: 2, guild: 1, name: "B" },
+    ];
+    const race = new Game(openShrine(), players, 7, 1, { target: 3, roundTicks: 1000 });
+    race.step();
+    expect(race.finished).toBe(false);
+    race.scores[1] = 3;
+    expect(race.finished).toBe(true);
+    const timed = new Game(openShrine(), players, 7, 1, { roundTicks: 50 });
+    for (let i = 0; i < 49; i++) timed.step();
+    expect(timed.finished).toBe(false);
+    timed.step();
+    expect(timed.finished).toBe(true);
+    expect(new Game(openShrine(), players, 7, 1).finished).toBe(false);
+    expect(ROUND_TICKS).toBe(200);
+  });
+
+  const two: JoinSpec[] = [
+    { id: 1, guild: 0, name: "A" },
+    { id: 2, guild: 1, name: "B" },
+  ];
+
+  it("Bonfire: the guild holding the most wisps in the ring scores them; the brazier doesn't score", () => {
+    const g = new Game(openShrine(), two, 7, 3, { bonfire: true, roundTicks: 1000 });
+    g.step();
+    const at = g.bonfireAt;
+    const [a, b, c] = g.wisps;
+    for (const w of [a!, b!]) { w.guild = 0; w.pos = pt(at.x, at.y); w.prev = w.pos; }
+    c!.guild = 1; c!.pos = pt(at.x + 1, at.y); c!.prev = c!.pos;
+    let scored = false;
+    for (let i = 0; i < 5 && !scored; i++) {
+      for (const w of [a!, b!]) w.pos = pt(at.x, at.y);
+      c!.pos = pt(at.x + 1, at.y);
+      g.step();
+      scored = g.bonfireScored !== null;
+    }
+    expect(g.bonfireScored).toBe(0);
+    expect(g.scores).toEqual([2, 0]);
+    expect(g.snapshot().bonfire?.r).toBeGreaterThan(2);
+    expect(g.winner()).toBe(0);
+  });
+
+  it("Bonfire: it burns in a spot, then glides to the next over 5 ticks without scoring, then burns there", () => {
+    const g = new Game(openShrine(), two, 7, 2, { bonfire: true, roundTicks: 1000 });
+    g.step();
+    let s = g.snapshot().bonfire!;
+    expect(s.state).toBe("active");
+    const next = s.next!;
+    while (g.snapshot().bonfire!.state === "active") g.step();
+    s = g.snapshot().bonfire!;
+    expect(s.state).toBe("moving");
+    expect(s).toMatchObject({ x: next.x, y: next.y, travelOf: 5 });
+    expect(s.from).not.toBeNull();
+    let moving = 0;
+    while (g.snapshot().bonfire!.state === "moving") {
+      // Nothing scores on the way, however many wisps sit where it's going.
+      for (const w of g.wisps) w.pos = pt(next.x, next.y);
+      const before = g.scores.join();
+      g.step();
+      if (g.snapshot().bonfire!.state === "moving") expect(g.scores.join()).toBe(before);
+      moving++;
+    }
+    expect(moving).toBeGreaterThanOrEqual(4);
+    expect(moving).toBeLessThanOrEqual(5);
+    // Burning again: the first pulse comes 5 ticks after it lands.
+    expect(g.snapshot().bonfire!.pulseIn).toBe(5);
+  });
+
+  it("Bonfire: a tie in the ring scores nobody", () => {
+    const g = new Game(openShrine(), two, 7, 2, { bonfire: true, roundTicks: 1000 });
+    for (let i = 0; i < 12; i++) {
+      const at = g.bonfireAt;
+      g.wisps[0]!.guild = 0; g.wisps[0]!.pos = pt(at.x, at.y);
+      g.wisps[1]!.guild = 1; g.wisps[1]!.pos = pt(at.x, at.y + 1);
+      for (const w of g.wisps.slice(2)) w.pos = pt(at.x + 9, at.y + 9);
+      const tie = g.scores.join();
+      g.step();
+      // Only count ticks where the ring stayed put (when it moves, it scores at the new spot).
+      if (g.bonfireAt.x === at.x && g.bonfireAt.y === at.y) {
+        expect(g.bonfireScored).toBe(null);
+        expect(g.scores.join()).toBe(tie);
+      }
+    }
+  });
+
+  it("Last light: flames burn down, a dark guild is out, and the last one lit wins", () => {
+    const g = new Game(openShrine(), two, 7, 1, { lastLight: true, roundTicks: 10000 });
+    expect(g.snapshot().flames).toEqual([100, 100]);
+    g.step();
+    expect(g.flames[0]).toBeLessThan(100);
+    g.flames[1] = 1;
+    g.step();
+    expect(g.flames[1]).toBe(0);
+    expect(g.finished).toBe(true);
+    expect(g.winner()).toBe(0);
+  });
+
+  it("Last light: banking a wisp feeds the flame, up to full", () => {
+    const g = new Game(openShrine(), two, 7, 1, { lastLight: true, roundTicks: 10000 });
+    g.flames[0] = 30;
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(g.wisps.find((w) => w.guild === 0)!);
+    expect(g.flames[0]).toBe(55);
+    g.flames[0] = 95;
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(g.wisps.find((w) => w.guild === 0)!);
+    expect(g.flames[0]).toBe(100);
+  });
+
+  it("Golden wisp: one wisp turns gold now and then, and banking it is worth 5", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    for (let i = 0; i < 60 && !g.wisps.some((w) => w.golden); i++) g.step();
+    const gold = g.wisps.filter((w) => w.golden);
+    expect(gold.length).toBe(1);
+    expect(g.snapshot().wisps.find((w) => w.id === gold[0]!.id)?.gold).toBe(true);
+    const before = g.scores[gold[0]!.guild]!;
+    (g as unknown as { bankWisp(w: unknown): void }).bankWisp(gold[0]!);
+    expect(g.scores[gold[0]!.guild]).toBe(before + 5);
+    expect(gold[0]!.golden).toBe(false);
+    const plain = new Game(openShrine(), two, 7, 2, { roundTicks: 1000 });
+    for (let i = 0; i < 60; i++) plain.step();
+    expect(plain.wisps.some((w) => w.golden)).toBe(false);
+  });
+});
+
+describe("bonfire maps", () => {
+  it("give every hearth-route shrine at least three hearths in both sizes, and only offer it for Bonfire", () => {
+    for (const s of allShrines().filter((s) => s.hearthRoute)) {
+      expect(s.hearths.length, s.name).toBeGreaterThanOrEqual(3);
+      expect(shrineFor(s.id, 4).hearths.length, s.name).toBeGreaterThanOrEqual(3);
+      expect(s.modes, s.name).toEqual(["bonfire"]);
+    }
+  });
+});
+
+describe("Ember Road's moving bridges", () => {
+  for (const guilds of [2, 4] as const) {
+    it(`raise a drawbridge while its plate is held, and turn the spokes (${guilds} guilds)`, () => {
+      const s = shrineFor("ember-road", guilds);
+      const lay = bridgeLayout(s.board);
+      const W = s.board.width;
+      expect(lay.spans.length).toBeGreaterThan(0);
+      expect(new Set(lay.spokes.map((k) => k.k))).toEqual(new Set([0, 1, 2, 3]));
+      for (const span of lay.spans) {
+        expect(span.plates.length).toBeGreaterThan(0);
+        const free = bridgesDown(lay, W, 1, 15, []);
+        expect(span.tiles.every((i) => free.has(i))).toBe(true);
+        for (const p of span.plates) {
+          const held = bridgesDown(lay, W, 1, 15, [{ pos: { x: p % W, y: Math.floor(p / W) } }]);
+          expect(span.tiles.some((i) => held.has(i))).toBe(false);
+        }
+      }
+      const at = (tick: number) => lay.spokes.filter((k) => bridgesDown(lay, W, tick, 15, []).has(k.i)).map((k) => k.k);
+      expect(new Set(at(0))).toEqual(new Set([0]));
+      expect(new Set(at(15))).toEqual(new Set([1]));
+    });
+  }
+});
+
+describe("Aqueduct Courts", () => {
+  const town = () => new Game(shrineFor("aqueduct-courts", 2), [{ id: 1, guild: 0, name: "A" }], 3, 1);
+  const at = (g: Game, i: number) => pt(i % g.board.width, Math.floor(i / g.board.width));
+
+  it("cracks thin ice a step at a time, breaks it once you step off, and freezes it back", () => {
+    const g = town();
+    const b = g.board;
+    const ice = b.tiles.findIndex((t) => t === Tile.Ice);
+    const p = g.players[0]!;
+    const home = pt(p.pos.x, p.pos.y);
+    // Step on and off: the third time on is one too many, but it holds while you stand there.
+    for (let n = 1; n <= THIN_ICE.steps; n++) {
+      p.pos = at(g, ice);
+      g.step();
+      p.pos = at(g, ice);
+      expect(b.tiles[ice], `step ${n}, standing on it`).toBe(Tile.Ice);
+      p.pos = home;
+      g.step();
+      p.pos = home;
+      expect(b.tiles[ice], `step ${n}, stepped off`).toBe(n < THIN_ICE.steps ? Tile.Ice : Tile.Water);
+    }
+    expect(g.snapshot().ice).toContain(-1);
+    for (let k = 0; k < THIN_ICE.refreeze; k++) {
+      p.pos = home;
+      g.step();
+    }
+    expect(b.tiles[ice]).toBe(Tile.Ice);
+  });
+
+  it("keeps a lantern's bridge only while it burns, relights it from a passing wisp, and never drops it under you", () => {
+    const g = town();
+    const b = g.board;
+    const lay = lanternLayout(shrineFor("aqueduct-courts", 2).board);
+    const l = lay.find((x) => x.tiles.length > 0)!;
+    const p = g.players[0]!;
+    const home = pt(p.pos.x, p.pos.y);
+    const far = pt(home.x, home.y);
+    for (const w of g.wisps) w.pos = far;
+    const run = (n: number) => {
+      for (let k = 0; k < n; k++) {
+        for (const w of g.wisps) { w.pos = pt(far.x, far.y); w.target = null; }
+        g.step();
+      }
+    };
+    run(2);
+    expect(l.tiles.every((i) => b.tiles[i] === Tile.Glow)).toBe(true);
+    run(LANTERN_BURN);
+    expect(l.tiles.every((i) => b.tiles[i] === Tile.Water)).toBe(true);
+    // A wisp beside the lantern lights it again.
+    g.wisps[0]!.pos = at(g, l.lamp);
+    g.step();
+    expect(l.tiles.every((i) => b.tiles[i] === Tile.Glow)).toBe(true);
+    // Standing on the bridge holds your own tile up after the lantern goes out.
+    for (let k = 0; k < LANTERN_BURN + 2; k++) {
+      for (const w of g.wisps) { w.pos = pt(far.x, far.y); w.target = null; }
+      p.pos = at(g, l.tiles[0]!);
+      g.step();
+    }
+    p.pos = at(g, l.tiles[0]!);
+    expect(b.tiles[l.tiles[0]!]).toBe(Tile.Glow);
+  });
+});
+
+describe("high ground", () => {
+  // A strip of floor with a terrace in the middle: x 0..3 low, 4..7 high, 8..11 low, stairs nowhere.
+  const strip = () => {
+    const b = new Board(14, 5, Array<Tile>(70).fill(Tile.Floor));
+    for (let x = 4; x <= 7; x++) for (let y = 0; y < 5; y++) b.tiles[y * 14 + x] = Tile.High;
+    return b;
+  };
+
+  it("lets a lamplighter change level only by the stairs", () => {
+    const b = strip();
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Walker)).toBe(false);
+    expect(b.canStep(pt(4, 2), -1, 0, Mover.Walker)).toBe(false);
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Wisp)).toBe(true);
+    b.tiles[2 * 14 + 3] = Tile.Stair;
+    expect(b.canStep(pt(2, 2), 1, 0, Mover.Walker)).toBe(true);
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Walker)).toBe(true);
+  });
+
+  it("takes a wisp two ticks over the tile that climbs, and runs it a tile further when it drops", () => {
+    const s = shrineFor("ledge-test", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 5, 1);
+    const b = g.board;
+    // Take eight clear floor tiles in a line and raise the third, fourth and fifth.
+    const lv = (x: number, y: number) => b.tile(pt(x, y));
+    let at: { x: number; y: number } | null = null;
+    for (let y = 1; y < b.height - 1 && !at; y++)
+      for (let x = 2; x < b.width - 8 && !at; x++)
+        if ([0, 1, 2, 3, 4, 5, 6, 7].every((k) => lv(x + k, y) === Tile.Floor)) at = { x, y };
+    if (at) for (const k of [2, 3, 4]) b.tiles[at.y * b.width + at.x + k] = Tile.High;
+    expect(at).not.toBeNull();
+    const w = g.wisps[0]!;
+    g.players[0]!.pos = pt(1, 1);
+    w.pos = pt(at!.x, at!.y);
+    w.target = pt(at!.x + 7, at!.y);
+    const xs: number[] = [];
+    for (let k = 0; k < 7; k++) {
+      (g as unknown as { moveWisp(w: unknown, held: boolean): void }).moveWisp(w, true);
+      xs.push(w.pos.x - at!.x);
+    }
+    // 1 (flat), 1 (the climb's first tick), 2 (up), 3, 4, then 6 (down and a tile on), 7.
+    expect(xs).toEqual([1, 1, 2, 3, 4, 6, 7]);
   });
 });

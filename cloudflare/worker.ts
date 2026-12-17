@@ -20,9 +20,42 @@ export default {
       if (!code) return new Response("bad room code", { status: 400 });
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
     }
+    if (url.pathname.startsWith("/reel/") && url.pathname.endsWith(".mp4")) return reelClip(req, env);
     return env.ASSETS.fetch(req);
   },
 };
+
+/**
+ * The splash's video clips, with byte ranges: Safari only plays a <video> whose server answers
+ * a Range request with 206 Partial Content, and the assets binding isn't documented to. The
+ * clips are about a megabyte, so the whole file is read and sliced here.
+ */
+async function reelClip(req: Request, env: Env): Promise<Response> {
+  const plain = new Request(req.url, { method: "GET" });
+  const res = await env.ASSETS.fetch(plain);
+  if (!res.ok) return res;
+  const body = await res.arrayBuffer();
+  const size = body.byteLength;
+  const headers = new Headers(res.headers);
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Content-Type", "video/mp4");
+  headers.delete("Content-Length");
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") ?? "");
+  if (!m || (!m[1] && !m[2])) {
+    headers.set("Content-Length", String(size));
+    return new Response(req.method === "HEAD" ? null : body, { status: 200, headers });
+  }
+  // "bytes=a-b", "bytes=a-" or the last n bytes, "bytes=-n".
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start >= size || start > end) {
+    headers.set("Content-Range", `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(req.method === "HEAD" ? null : body.slice(start, end + 1), { status: 206, headers });
+}
 
 export class RoomObject implements DurableObject {
   private room: Room | null = null;

@@ -5,9 +5,14 @@
 //   .  floor        #  shrine wall     o  boulder       ~  pool     (space) open sky
 //   *  ice (slides you the way you face)
 //   B  brazier      a  Dawn wisp spawn b  Dusk wisp spawn
-//   1  Dawn start   2  Dusk start
+//   H  Bonfire hearth (floor)
+//   1  Dawn start   2  Dusk start   :  rift (open sky: wisps float over, nobody walks)
+//   U  high ground (one level up)   S  stairs between high ground and low
+//   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
+//   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
+import { MATCH_MODES, type MatchMode } from "./protocol.js";
 
 export interface ShrineDef {
   id: string;
@@ -34,6 +39,14 @@ export interface ShrineDef {
   farSpawns?: { band: [number, number]; share: number };
   /** A share of wisps appear on pools in this band instead (of those not sent far out). */
   poolSpawns?: { band: [number, number]; share: number };
+  /**
+   * Built for Bonfire: the fire burns only on the hearths drawn as `H`, in this order.
+   * "clockwise" visits them round the island; "road" steps one hearth at a time along the
+   * arms, toward the guild with the lowest score.
+   */
+  hearths?: "clockwise" | "road";
+  /** Match types this shrine is offered for (default: all of them). */
+  modes?: MatchMode[];
 }
 
 export interface Gimmicks {
@@ -54,6 +67,19 @@ export interface Gimmicks {
   mist?: boolean;
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
+  /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
+  drawbridges?: boolean;
+  /** Thin ice: every ice tile cracks a little each time someone steps onto it, breaks to water once they step off the last time, and freezes back later. */
+  thinIce?: boolean;
+  /** Lanterns (`L`) light when a wisp passes beside them; each lantern-lit bridge (`G`) is only there while its nearest lantern burns. */
+  lanterns?: boolean;
+  /** Turntable spokes (`T`): two opposite spokes are down at a time, an eighth of a turn on every this many ticks. */
+  turntable?: number;
+  /**
+   * A sundial: two shadows, opposite each other, run from the archways to the coast and swing an
+   * eighth of a turn every this many ticks. A wisp can't be pulled into a shadow; walkers cross freely.
+   */
+  sundial?: number;
   /** Sun glyph bands every this many wisp moves out along the way in; a wisp left on one is relayed this many tiles less 2. */
   glyphs?: number;
 }
@@ -360,6 +386,10 @@ export interface Shrine {
   gimmicks: Gimmicks;
   /** The island's shape in played tiles (scaled), or null. */
   isle: IsleShape | null;
+  /** Bonfire hearths (drawn `H`), and how the fire moves between them; empty for random spots. */
+  hearths: Pt[];
+  hearthRoute: "clockwise" | "road" | null;
+  modes: MatchMode[];
 }
 
 /**
@@ -791,6 +821,285 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "    ..............",
     ],
   },
+  {
+    id: "lantern-market",
+    name: "Lantern Market",
+    blurb: "A small city quarter, a dim light in the dark: two-pace alleys between houses and stalls, and a little square round the brazier. No open ground and short sight lines; a push down an alley is deadly.",
+    isle: { radius: 13.5, squareness: 5, coves: 0.04, heads: 0.03, seed: 31 },
+    rings: [{ radius: 5, style: "open" }],
+    spawnBand: [8, 14],
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                #####                ",
+      "     ###..####..#####..####..###     ",
+      "     ###..####.........####..###     ",
+      "     ..#.o.......###.......o.#..     ",
+      "     ..#...a...o.###.o...b...#..     ",
+      "     ..###..###.......###..###..     ",
+      "     ..###..###.......###..###..     ",
+      "     #...........o.o...........#     ",
+      "     #....##...a.....b...##....#     ",
+      "     ....#.................#....     ",
+      "     .###..##...........##..###.     ",
+      "     .###..##...........##..###.     ",
+      "     ..1.....................2..     ",
+      "     ##..o.................o..##     ",
+      "     ..............",
+    ],
+  },
+  {
+    id: "shattered-moon",
+    name: "Shattered Moon",
+    blurb: "An island broken into eight shards round the brazier rock. Wisps float across the rifts; you can't, except on four narrow bridges. Pass wisps shard to shard, and hold the bridges.",
+    isle: { radius: 20, squareness: 2, coves: 0.05, heads: 0.04, seed: 17 },
+    // Drawn at play size: the rifts must stay unbroken, so no scaling.
+    scale: 1,
+    rings: [{ radius: 5, style: "gates" }],
+    spawnBand: [12, 19],
+    rows: [
+      "                .........                ",
+      "             ::............:             ",
+      "           ..::............::.           ",
+      "         ....::............::...         ",
+      "        .....::............::....        ",
+      "       ....o..:...........::......       ",
+      "      ........::....o..............      ",
+      "     .........::a.......b.:.........     ",
+      "    ..........::.........::.o........    ",
+      "   ..........o:::........::...........   ",
+      "   ...........::::::.::::::...........   ",
+      "  ::....a.....::::::.::::::.....b......  ",
+      "  ::::.......:::::.....:::::...........  ",
+      " ..:::..:...::::.........::::.......:::: ",
+      " ......::::::::...........:::..::::::::: ",
+      " ......o.:::::.............:::::::::.... ",
+      "..........:::...............::::.........",
+      ".....1....:::...............:::....2.....",
+      "..........::.................::..........",
+      "..........::.................::..........",
+      ".....................",
+    ],
+  },
+  {
+    id: "sundial-court",
+    name: "Sundial Court",
+    blurb: "A round marble court with the brazier at the hub of a giant sundial. Two long shadows swing an eighth of a turn every 15 ticks; no wisp can be pulled across a shadow. Read the dial and time your shots.",
+    isle: { radius: 13.3, squareness: 2, coves: 0.03, heads: 0.03, seed: 41 },
+    rings: [{ radius: 5, style: "open", stones: 3 }],
+    gimmicks: { sundial: 15 },
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                .....                ",
+      "             ..o.....o..             ",
+      "          #...............#          ",
+      "          .................          ",
+      "         ..o..a.......b..o..         ",
+      "        .....................        ",
+      "      #..a.................b..#      ",
+      "       .......................       ",
+      "      ..o...................o..      ",
+      "      .........................      ",
+      "      ......o...........o......      ",
+      "     .1.......................2.     ",
+      "     ...........................     ",
+      "     ..............",
+    ],
+  },
+  {
+    id: "six-hearths",
+    name: "Six Hearths",
+    blurb: "Built for Bonfire. Six raised hearths ring a dry well, each with its own way in: one on a sheet of ice, one in a colonnade, one in a walled garden with a pool beside it. The fire visits them clockwise, so you always know where it goes next.",
+    isle: { radius: 13.2, squareness: 2.1, coves: 0.05, heads: 0.04, seed: 53 },
+    rings: [],
+    hearths: "clockwise",
+    modes: ["bonfire"],
+    spawnBand: [4, 18],
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                .....                ",
+      "             .o.......o.             ",
+      "           ......***......           ",
+      "          ......*****......          ",
+      "         .......**H**.......         ",
+      "        .a.#....*****.###.#b#        ",
+      "       ..#...#.a.***.b......#.       ",
+      "       ..............~~.....#.       ",
+      "      ..#..H..#......~~..H..#..      ",
+      "      ............o..~~.....#..      ",
+      "      oa.#...#.......~~......bo      ",
+      "     ......#....................     ",
+      "     .1.......................2.     ",
+      "     ..............",
+    ],
+  },
+  {
+    id: "ember-road",
+    name: "Ember Road",
+    blurb: "Built for Bonfire. A causeway across a lava field: each hearth stands on its own island, and wisps float over lava that you have to walk round. The quick way along the spine is by drawbridge, and anyone standing on a hearth's pressure plate raises the one beside it. The middle island is a turntable: its bridges swing round every 15 seconds, so the way in keeps changing. Each move takes the fire one hearth toward the guild that's behind. With four guilds the road becomes a cross.",
+    isle: { radius: 31.5, squareness: 2.7, coves: 0.08, heads: 0.05, seed: 59, stretch: [1, 0.68] },
+    // Drawn at play size, so the lava's banks can wander instead of running in blocks.
+    scale: 1,
+    rings: [],
+    gimmicks: { drawbridges: true, turntable: 15 },
+    hearths: "road",
+    modes: ["bonfire"],
+    spawnBand: [4, 32],
+    rows: [
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......~~",
+      "~~~~~~~~~~~................#~~~~~~~~~~~~~~~~~~.##.~~~~~~~~.......~~",
+      "~~~~~~~~~##............~~..#...~~~~~~~~~~~~~~....................~~",
+      "~~~~~~~~###.......................~~~~~~~~~......................~~",
+      "~~~~~~~~####.......................~~~~~~~.......................~~",
+      "~~~~~..###.........................~~~~~..............#...~......~~",
+      "~~.......#................~~~.......~~.#..............#.~~~......~~",
+      "~~....o.##.~...~~.#......~~~##...#.....##....b........#b.~~~~~~~~~~",
+      "~~.........~...~~~##.~....######..............#..~~~~~~...~~...~~~~",
+      "~~......a......~~~#..~....#~~##..........####~...~~~~~~.........~~~",
+      "~~.............~~~...~.....~~~~~T.T~.........~....~~~~~~........~~~",
+      "~~~~~....~~...~~~~...~....T~~~~~TTT~~~.......~~....~~~~~.......~~~~",
+      "~~~~~....~....~~~~...~~...TT~~~~TTT~~~~TT...~~~~...~~~~~~.....~~~~~",
+      "~~~~~....~~...~~~~...~~~~~TTT~~~TTT~~~TTT~~~~~~~.....~~~~...~~~~~~~",
+      "~~~~~...~~~.....~~.....~~~~TTT......~TTT~~~~~~~~......~~~....~~~~~~",
+      "~~~~~...~~~.a...D~~......~~~T.........T~~~~~~~~~~...~~~~~~...~~~~~~",
+      "~~~~~...~DD..H..DDD..__..~~~...........~~~~~~~~~~....~~~~~....~~~~~",
+      "~~~~....DDD..._.DDD.....~~~~...........~~~~~~~~~~~...~~~~~~....~~~~",
+      "~~~~.....DD..._.~DD..H..TTTT...........TTTTT.b~~~~...~~~~~.....~~~~",
+      "~~~~..1..D~~~.o..~~~....TTTT......",
+    ],
+  },
+  {
+    id: "aqueduct-courts",
+    name: "Aqueduct Courts",
+    blurb: "Built for Bonfire. A canal town: four hearth courts and a fountain plaza on the main street, a canal either side, and house-lined banks beyond. The iced stretches are the short cuts, but the ice is thin: it cracks a little with every step and breaks to water behind you, freezing back in time (or at once under a Freeze). Some bridges are only there while the lantern beside them burns, and a lantern catches from any wisp brought past it. Each move takes the fire one court toward the guild that's behind.",
+    isle: { radius: 31.5, squareness: 2.6, coves: 0.1, heads: 0.07, seed: 61, stretch: [1, 0.72] },
+    // Drawn at play size, so the canal can wind.
+    scale: 1,
+    rings: [],
+    gimmicks: { thinIce: true, lanterns: true },
+    hearths: "road",
+    modes: ["bonfire"],
+    spawnBand: [4, 32],
+    rows: [
+      "...................................................................",
+      "...................................................................",
+      "...................................................................",
+      "...................................................................",
+      "...................................................................",
+      "...................................................................",
+      "...................................................................",
+      "...................................................................",
+      "...................................................................",
+      ".........................~....................~....................",
+      "........................~~~..................~~~...................",
+      "........................~~~..................~~~...................",
+      ".....................o..~~~...o..............~~~~..................",
+      ".................###...~~~~..........###....b.~~~......~~~.........",
+      ".........##......###...~~~.a.........###......~~~...##.~~~.........",
+      ".........##....a.......~~~....................GGG...##.~~~b........",
+      ".........##..~......##.~~~....##.........o...GGGG......o...........",
+      "......o....~~~~.....##..~~~...##.............GGG.L.................",
+      "...........~~~~~........~~~.............b....~~~..............o....",
+      "...........~~~~~......a.~~~......o...........~~~...................",
+      "........a....~~.........GGG.........##........~~~..................",
+      "....###...........##...GGGG....a....##....##..~~~....~~~...........",
+      "....###...........##..LGGGGG........##....##..~~~....~~~~~~D.......",
+      "...........o..****...GGG~~~~~~................~~~...~~~~~~~DDD.....",
+      "...........~********~GGG~~~~~~~D..............~~~..G~~~~~~~DDD~~...",
+      "~~........~~********~GGG~...~~~DD........**~~~~~~GGG~~~~...DDD~~~~~",
+      "~~~.....D~~~********~G.......~~DDD~..******~~~~~~GGG~........D~~~~~",
+      "~~~~~~DDD~~~...**....L.........DDD~~*******~~~~~~GG............~~~~",
+      ".~~~~~DDD~......................DD~~******...~~~~........##........",
+      "...~~~DDD.......##......##..~.....~~****...........L.....##........",
+      "................##......##.~~~.......***##.........................",
+      "................##...H......~.........~.##...o.###...o.............",
+      ".........a.H.......a...........................###.................",
+      ".....1............................",
+    ],
+  },
+  {
+    id: "thornwood-maze",
+    name: "Thornwood Maze",
+    blurb: "Built for Bonfire. A hedge maze with four hearths in clearings. Every clearing has three ways in: a short open path from the middle, a covered lane between two hedges, and an ice chute that slides you in fast. The fire goes round them clockwise.",
+    isle: { radius: 13.6, squareness: 2.3, coves: 0.04, heads: 0.04, seed: 67 },
+    rings: [],
+    hearths: "clockwise",
+    modes: ["bonfire"],
+    spawnBand: [3, 18],
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "               .......               ",
+      "            .............            ",
+      "           **...........**           ",
+      "         ..**...o...o...**..         ",
+      "        ...**...........**...        ",
+      "        ###**##..a.b..##**###        ",
+      "       .#...................#.       ",
+      "      ..#....a.........b....#..      ",
+      "      .....H.............H.....      ",
+      "      .........###.###.........      ",
+      "     #a.#......#.....#......#.b#     ",
+      "     #..#......#.....#......#..#     ",
+      "     #..###1.o.........o.2###..#     ",
+      "     ..............",
+    ],
+  },
+  {
+    id: "ledge-test",
+    name: "Ledge Test",
+    blurb: "A plain test island for high ground. Three raised terraces with stairs: on foot you go up and down by the stairs only, while a wisp crosses a ledge anywhere, taking two seconds over the tile that climbs and running a tile further when it drops.",
+    isle: { radius: 17.2, squareness: 2.6, coves: 0.06, heads: 0.05, seed: 71 },
+    spawnBand: [4, 14],
+    rows: [
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      "...........................b.........",
+      "..............UUUUUUUUU..............",
+      ".............SUUaUUUbUU..............",
+      "..............UUUUUUUUU..............",
+      ".....a........UUUUUUUUU..............",
+      "..................SS.................",
+      ".........SS...................b......",
+      ".......UUUUUU..........o.............",
+      ".......UUUUUU..o.....................",
+      ".......UUaUUU........................",
+      "....a..UUUUUUS.......................",
+      ".......UUUaUUS.......................",
+      "...1...UUUUUU......",
+    ],
+  },
 ];
 
 const TILE_OF: Record<string, Tile> = {
@@ -808,6 +1117,13 @@ const TILE_OF: Record<string, Tile> = {
   _: Tile.Plate,
   "/": Tile.CrystalA,
   "\\": Tile.CrystalB,
+  ":": Tile.Rift,
+  D: Tile.Bridge,
+  T: Tile.Spoke,
+  L: Tile.Lamp,
+  U: Tile.High,
+  S: Tile.Stair,
+  G: Tile.Glow,
 };
 
 const SWAP: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
@@ -846,14 +1162,37 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   const tiles: Tile[] = [];
   const wispSpawns: Pt[][] = Array.from({ length: teams }, () => []);
   const starts: Pt[][] = Array.from({ length: teams }, () => []);
+  const hearthTiles: Pt[] = [];
   rows.forEach((row, y) => {
     if (row.length !== width) throw new Error(`${def.id}: row ${y} is ${row.length} wide, expected ${width}`);
     [...row].forEach((ch, x) => {
       tiles.push(TILE_OF[ch] ?? Tile.Floor);
+      if (ch === "H") hearthTiles.push(pt(x, y));
       const sp = SPAWN_TEAM[ch], st = START_TEAM[ch];
       if (sp !== undefined && sp < teams) wispSpawns[sp]!.push(pt(x, y));
       if (st !== undefined && st < teams) starts[st]!.push(pt(x, y));
     });
+  });
+  // A spawn or start drawn inside a terrace stands on the terrace, not in a pit: a small patch of
+  // floor walled in on every side by raised ground is lifted to match.
+  const raised = (i: number) => tiles[i] === Tile.High || tiles[i] === Tile.Stair;
+  const seenPit = new Set<number>();
+  tiles.forEach((t, start) => {
+    if (t !== Tile.Floor || seenPit.has(start)) return;
+    const patch = [start];
+    let pit = true;
+    seenPit.add(start);
+    for (let k = 0; k < patch.length; k++) {
+      const i = patch[k]!, x = i % width;
+      for (const n of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+        if (n < 0 || n >= tiles.length || (tiles[n] !== Tile.Floor && !raised(n))) pit = false;
+        else if (tiles[n] === Tile.Floor && !seenPit.has(n)) {
+          seenPit.add(n);
+          patch.push(n);
+        }
+      }
+    }
+    if (pit && patch.length <= 6) for (const i of patch) tiles[i] = Tile.High;
   });
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);
@@ -865,7 +1204,30 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
     const d = board.bankFlow();
     for (let i = 0; i < tiles.length; i++) if (tiles[i] === Tile.Floor && d[i]! >= 2 * every && d[i]! % every === 0) tiles[i] = Tile.Glyph;
   }
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES] };
+}
+
+/** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */
+function clusterCentres(tiles: Pt[]): Pt[] {
+  const left = new Set(tiles.map((p) => `${p.x},${p.y}`));
+  const out: Pt[] = [];
+  for (const p of tiles) {
+    if (!left.has(`${p.x},${p.y}`)) continue;
+    const group: Pt[] = [];
+    const stack = [p];
+    left.delete(`${p.x},${p.y}`);
+    while (stack.length) {
+      const q = stack.pop()!;
+      group.push(q);
+      for (const d of DIRS) {
+        const k = `${q.x + d.x},${q.y + d.y}`;
+        if (left.has(k)) (left.delete(k), stack.push(pt(q.x + d.x, q.y + d.y)));
+      }
+    }
+    const mx = group.reduce((s, q) => s + q.x, 0) / group.length, my = group.reduce((s, q) => s + q.y, 0) / group.length;
+    out.push(group.reduce((b, q) => (Math.hypot(q.x - mx, q.y - my) < Math.hypot(b.x - mx, b.y - my) ? q : b)));
+  }
+  return out;
 }
 
 /**
@@ -937,7 +1299,7 @@ export function scaleRows(rows: string[], f: number): string[] {
     for (let x = -hx; x <= hx; x++) {
       const sx = sround(x / f), sy = sround(y / f);
       const ch = rows[cy0 + sy]?.[cx0 + sx] ?? " ";
-      const point = "ab12o".includes(ch);
+      const point = "ab12oL".includes(ch);
       r += point ? (sround(sx * f) === x && sround(sy * f) === y ? ch : ".") : ch === "B" ? "." : ch;
     }
     out.push(r);
@@ -1181,17 +1543,29 @@ function carveFolded(rows: string[], depth: (dx: number, dy: number) => number, 
   return g.slice(c - e - 1, c + e + 2).map((r) => r.slice(c - e - 1, c + e + 2).join(""));
 }
 
-export const SHRINES: Shrine[] = SHRINE_DEFS.map((d) => {
-  try {
-    return buildShrine(d);
-  } catch (e) {
-    throw new Error(`${d.id}: ${(e as Error).message}`);
-  }
-});
+// Islands are built on first use, not at import. Building all of them takes over a second
+// (sunwell-terrace alone is most of it), and Cloudflare rejects a Worker whose startup runs
+// that long, so the server only pays for the islands a room actually plays.
+const BUILT = new Map<string, Shrine>();
 const FOUR_WAY = new Map<string, Shrine>();
 
 export function shrineById(id: string): Shrine {
-  return SHRINES.find((s) => s.id === id) ?? SHRINES[0]!;
+  const def = SHRINE_DEFS.find((d) => d.id === id) ?? SHRINE_DEFS[0]!;
+  let s = BUILT.get(def.id);
+  if (!s) {
+    try {
+      s = buildShrine(def);
+    } catch (e) {
+      throw new Error(`${def.id}: ${(e as Error).message}`);
+    }
+    BUILT.set(def.id, s);
+  }
+  return s;
+}
+
+/** Every island, in menu order. Builds any not built yet. */
+export function allShrines(): Shrine[] {
+  return SHRINE_DEFS.map((d) => shrineById(d.id));
 }
 
 /**

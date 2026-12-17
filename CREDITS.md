@@ -7,9 +7,18 @@ subscription-only billing so no Spark was spent. Sources are in the project file
 | File | Model |
 |---|---|
 | models/dawn.glb, dusk.glb, brazier.glb, monolith.glb, boulder.glb | Concept art from z_image_turbo_bf16, then pixal3d_int8_i23d (image to 3D). Shrunk with `tools/models.sh` (512px WebP textures, meshopt). |
+| models/lantern-bug.glb | Body from z_image_turbo_bf16 then pixal3d_int8_i23d, wing from z_image_turbo_bf16 cut out with birefnet, assembled with gltf-transform (build-lantern-bug-v2.mjs), 2026-12-15, Unlimited plan, 0 Spark. |
+| models/powerups/*.glb, icons/powerups/*.png | Concept art from z_image_turbo_bf16, then pixal3d_int8_i23d (image to 3D), 2026-12-15, Sogni Unlimited plan, 0 Spark. Shrunk with gltf-transform (256 px WebP, meshopt, simplified); icons rendered from the models with three.js. |
+| models/powerups/reach.glb, icons/powerups/reach.png (Moonbeam) | Same pipeline: z_image_turbo_bf16, then pixal3d_int8_i23d, 2026-12-17, Sogni Unlimited plan, 0 Spark. |
+| models/offspring.glb | The run 4 offspring (the "offspring" entry of models/crew-yard.pack.json on the story branch), made by hand in code for this game by the cast thread, 2026-11-28 (procedural geometry and drawn textures, glTF-Transform), own work, 0 Spark. Used here for the Evil Eye power-up's offspring; its wisp lights and wound are hidden. |
+| audio/offspring.pack.json | Eight of run 4's offspring sounds (step, wake, alert, eye-turn, gaze, catch, hop, land), copied from music/p2-fight.pack.json on the story branch: ElevenLabs sound effects made by the gameplay thread on 2026-11-27 on Ladi's paid Starter plan. ElevenLabs' terms allow them in a game only combined with other material, never as loose files, so they ship base64 inside this pack, played by the game. DRAFT: picked by measurement, not by ear. |
+| audio/music-*.mp3 (one per shrine) | Mureka, made by Ladi on the Gold plan, 2026-12-15, from prompts written for the shrines; Ladi holds Mureka's commercial licences for the takes (certificates kept out of the repo). Cut into whole-bar loops and levelled with a script. Takes picked by seam measurement, not yet by ear. |
 | textures/floor-*.webp (one per island, plus floor-volcano for Ember Quarry; floor-fairy-ring added later the same day) | krea2_turbo_fp8_scaled (seamless floor textures), resized with `tools/textures.py` |
 | sprites/wall.png | krea2_turbo_fp8_scaled (seamless stone) |
+| sprites/lamplighter-dawn.webp, lamplighter-dusk.webp (lobby figures) | z_image_turbo_bf16, background cut out (the 2026-11-19 dawn/dusk-lamplighter-cut.png), resized to 360 px |
 | ui/*.webp (phone stick and buttons) | z_image_turbo_bf16, cropped to a circle with an alpha mask |
 | sprites/brazier.png, sprites/wisp-dawn.png (logo and favicon) | z_image_turbo_bf16, background removed with birefnet_image_background_removal_fp16 |
 
 The sky, cloud sea, fire, embers, light pillar, water and wisps are drawn in code with shaders.
+
+The splash and lobby use Marcellus SC, Alegreya and Alegreya Sans from Google Fonts (SIL Open Font License).

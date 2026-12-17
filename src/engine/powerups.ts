@@ -1,0 +1,256 @@
+// Power-ups for the multiplayer demo (Ladi's design, Dec 2026): tokens appear on the field, a
+// lamplighter who steps on one keeps it in their one-slot inventory until they use it or it
+// expires, and using it starts an effect. Off unless the room turns power-ups on.
+// Design doc: https://claude.ai/artifact/B6FfS1H91A64b8ViUtsnzM
+
+import { Mover, Tile, cheb, type Board, type Pt } from "./board.js";
+
+/** Seconds to ticks on the 600 ms clock, rounded down (20 s is 33 ticks). */
+const s = (sec: number) => Math.floor(sec / 0.6);
+
+export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar" | "fetch" | "reach";
+
+/** The power-ups built so far, in the order of the design doc. */
+export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "eye", "wall", "dark", "jump", "inertia", "mud", "flare", "solar", "fetch", "reach"];
+
+/** What each one asks for when it's used: a spot on the map, a lamplighter, or nothing. */
+export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
+  double: null,
+  chain: null,
+  freeze: "spot",
+  tide: null,
+  eye: "spot",
+  wall: "spot",
+  dark: null,
+  jump: "spot",
+  inertia: "player",
+  mud: null,
+  flare: "spot",
+  solar: null,
+  fetch: null,
+  reach: null,
+};
+
+export const POWER_NAMES: Record<PowerKind, string> = {
+  double: "Double pull",
+  chain: "Static chain",
+  freeze: "Freeze",
+  tide: "Tide",
+  eye: "Evil Eye",
+  wall: "Earth Wall",
+  dark: "Darkness",
+  jump: "Solar Jump",
+  inertia: "Inertia",
+  mud: "Mud",
+  flare: "Flare",
+  solar: "Solar",
+  fetch: "Fetcher",
+  reach: "Moonbeam",
+};
+
+export const POWER_BLURBS: Record<PowerKind, string> = {
+  double: "Pull two of your orbs at once: click one, then another.",
+  chain: "Your orbs that pass through each other link up; score one and the rest drift in.",
+  freeze: "Click a spot: rival orbs within 8 tiles freeze.",
+  tide: "Rival orbs on water move at half speed.",
+  eye: "Click a spot: an offspring wakes there in 15 s and hunts everyone. Keep out of its eye's cone.",
+  dark: "In 10 s the whole map goes dark, for everyone. Stay near light to keep warm.",
+  wall: "Click a tile to raise a wall nobody can pass.",
+  jump: "Click anywhere you could stand to jump there.",
+  inertia: "Click a lamplighter within 10 tiles (or yourself): their pulls and pushes keep going.",
+  mud: "Every opposing lamplighter can't run.",
+  flare: "Click a spot: after 5 s, rival orbs that move through it vanish.",
+  solar: "Orbs you click are solar charged: worth 2, and nothing stops them.",
+  fetch: "Two lantern bugs each carry one of your orbs to the brazier. Any pull or push breaks them.",
+  reach: "For 5 s your pulls and pushes reach twice as far.",
+};
+
+/** Colour of each power-up's token and effects (code-drawn, no art). */
+export const POWER_COLORS: Record<PowerKind, string> = {
+  double: "#ffe08a",
+  chain: "#a98bff",
+  freeze: "#d6f1ff",
+  tide: "#2ec4c7",
+  eye: "#c2185b",
+  wall: "#a6c84a",
+  dark: "#5b4b8a",
+  jump: "#fff3b0",
+  inertia: "#ff9ad5",
+  mud: "#9a7448",
+  flare: "#ff5a2e",
+  solar: "#ffd23a",
+  fetch: "#ffb347",
+  reach: "#bcd4ff",
+};
+
+export const POWER = {
+  /** How long an item waits in the inventory before it expires (45 s for all of them). */
+  hold: s(45),
+  /** Double pull lasts 15 s. */
+  double: s(15),
+  /** Moonbeam: pulls and pushes reach twice as far for 5 s. */
+  reach: s(5),
+  reachTimes: 2,
+  /** Mud: 8 s without running. */
+  mud: s(8),
+  /** Earth Wall stands 15 s. */
+  wall: s(15),
+  /** Freeze: rival orbs within this many tiles of the pulse stop for 8 s. */
+  freezeRadius: 8,
+  freeze: s(8),
+  /** How far from yourself you can place a wall, set off a freeze or light a flare. */
+  placeReach: 10,
+  /** Static chain: 20 s. */
+  chain: s(20),
+  /** Tide: rival orbs on water at half speed for 12 s. */
+  tide: s(12),
+  /** Inertia: 20 s on yourself, 10 s on someone else, given to anyone within 10 tiles. */
+  inertiaSelf: s(20),
+  inertiaOther: s(10),
+  inertiaReach: 10,
+  /** Flare: a 2-tile glow for 5 s, then a flare for 12 s. */
+  flareRadius: 2,
+  flareGlow: s(5),
+  flare: s(12),
+  /** Solar: 8 s of charging, up to 5 orbs, each charged for 20 s and worth 2. */
+  solar: s(8),
+  solarOrbs: 5,
+  solarCharge: s(20),
+  /** Fetcher: lantern bugs summoned, each after its own orb. */
+  fetchBugs: 2,
+  /** A lantern bug fades after this long, wherever it is. */
+  fetchLife: s(45),
+  /** Evil Eye: the offspring wakes 15 s after it's placed and lives 20 s. */
+  eyeWake: s(15),
+  eyeLife: s(20),
+  /**
+   * It moves 2 tiles a tick (twice the story's). A lamplighter within 6 tiles makes it stop and
+   * face them; its eye charges for 3 s while it tracks them, then catches anyone in its cone.
+   */
+  eyeSpeed: 2,
+  eyeSight: 6,
+  eyeWarn: s(3),
+  /** Run 4's eye (src/engine/offspring.ts on the story branch): turns 45 degrees a tick to face you
+   * (within 15), tracks you 8 degrees a tick while the eye charges, then its gaze holds 5 ticks,
+   * sweeping 15 degrees a tick; its cone is 35 degrees either side. */
+  eyeTurn: (45 * Math.PI) / 180,
+  eyeAim: (15 * Math.PI) / 180,
+  eyeTrack: (8 * Math.PI) / 180,
+  eyeHold: 5,
+  eyeSweep: (15 * Math.PI) / 180,
+  eyeCone: (70 * Math.PI) / 180,
+  /** With nothing in sight it jumps up to 10 tiles toward the nearest target, every 3 s. */
+  eyeJump: 10,
+  /** With two or more players this close and its jump ready, it jumps after the farthest. */
+  eyeRoam: 15,
+  eyeJumpEvery: s(3),
+  /** Catching a lamplighter costs their guild 5 and leaves them alone for 5 s. */
+  eyeCost: 5,
+  eyeSpare: s(5),
+  /** Darkness: a 10 s countdown on every screen, then 20 s of dark. */
+  darkCountdown: s(10),
+  dark: s(20),
+  /** What gives light in the dark, in tiles: the brazier, any orb, a solar charged orb. */
+  lightBrazier: 8,
+  lightOrb: 5,
+  lightSolar: 8,
+  /** Warmth drains 25% a second out of the light (100% lasts 4 s, 50% lasts 2 s). */
+  warmthDrain: 15,
+  /** Tokens: first one at tick 20, then one every 14 s on average (see TOKEN_RATES), each gone after 30 ticks. */
+  firstToken: 20,
+  tokenGap: s(14),
+  tokenLife: 30,
+} as const;
+
+/**
+ * How often tokens appear, picked on the lobby slider: Never (power-ups off), then a new token
+ * every `seconds` on average, give or take a quarter, from once a minute up to every 5 s, whether
+ * or not the last was picked up. A token lasts 18 s, and the field holds at most 3 (4 with 3+ guilds).
+ */
+export const TOKEN_SECONDS = [60, 50, 40, 30, 25, 20, 15, 12, 10, 8, 6, 5] as const;
+export const TOKEN_RATES: readonly { name: string; seconds: number; gap: number }[] = [
+  { name: "Never", seconds: 0, gap: 0 },
+  ...TOKEN_SECONDS.map((sec) => ({ name: `Every ${sec} s`, seconds: sec, gap: Math.round(sec / 0.6) })),
+];
+
+export interface Token {
+  id: number;
+  kind: PowerKind;
+  x: number;
+  y: number;
+  /** Tick it fades on if nobody takes it. */
+  until: number;
+}
+
+export interface HeldItem {
+  kind: PowerKind;
+  /** Tick it expires on. */
+  until: number;
+  /** Inertia stays in the inventory once given: who has it, so a second click can end it early. */
+  gaveTo?: number;
+}
+
+export interface PlacedWall {
+  x: number;
+  y: number;
+  until: number;
+  /** The tile it stands on, put back when it crumbles. */
+  under: number;
+}
+
+/** What a client sends to use its item: a spot for the ones that need one. */
+export interface UseItem {
+  at?: { x: number; y: number };
+  /** Inertia: the lamplighter to give it to. */
+  player?: number;
+}
+
+/** The power-up state the clients draw. Only present when power-ups are on. */
+export interface PowerSnapshot {
+  tokens: Token[];
+  walls: { x: number; y: number; left: number }[];
+  /** Frozen orbs as [wisp id, ticks left]. */
+  frozen: [number, number][];
+  /** Freeze pulses set off this tick. */
+  pulses: { x: number; y: number; r: number; guild: number }[];
+  /** Solar charged orbs as [wisp id, ticks left]. */
+  solar: [number, number][];
+  /** Static chain links as [wisp id, the wisp it follows]; drifting orbs by id. */
+  chain: [number, number][];
+  drift: number[];
+  /** Flares: glowing until `lit` ticks from now, then burning for `left`. */
+  flares: { x: number; y: number; r: number; guild: number; lit: number; left: number }[];
+  /** Ticks left of each guild's Tide (0 when none). */
+  tide: number[];
+  /** Orbs coasting under Inertia, by id. */
+  coast: number[];
+  /** Offspring from Evil Eyes: asleep (wakes in `wake` ticks) or hunting (`left` ticks to live). */
+  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number; face: number }[];
+  /** Fetcher lantern bugs: where they are, the orb they are after, and whether they carry it. */
+  bugs: { id: number; guild: number; x: number; y: number; px: number; py: number; wisp: number; carrying: boolean }[];
+  /** Darkness: ticks until it falls, and ticks of dark left. */
+  dark: { in: number; left: number } | null;
+}
+
+/** Tiles an Earth Wall can stand on: open ground (never moss, pools, plates or anything special). */
+export const WALL_GROUND: readonly Tile[] = [Tile.Floor, Tile.Bloom, Tile.Glyph];
+
+/**
+ * Can this item go on this spot, as far as the ground goes? The engine also checks nothing is
+ * standing there; the client uses this to show a bad spot before you click.
+ */
+export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean {
+  if (!board.inside(at)) return false;
+  switch (kind) {
+    case "jump":
+    case "eye":
+      return board.passable(at, Mover.Walker);
+    case "wall":
+      return cheb(from, at) <= POWER.placeReach && !board.inBankZone(at) && WALL_GROUND.includes(board.tile(at));
+    case "freeze":
+    case "flare":
+      return cheb(from, at) <= POWER.placeReach;
+    default:
+      return true;
+  }
+}

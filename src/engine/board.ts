@@ -45,7 +45,24 @@ export enum Tile {
   Plate = 14,
   /** Sun glyph: a wisp left resting on one is relayed along the way toward the brazier. */
   Glyph = 15,
+  /** Rift: a crack of open sky through the island. Wisps float over it and sight carries; nobody can cross on foot. */
+  Rift = 16,
+  /** Drawbridge: a span across lava that's down (floor) unless someone holds its pressure plate; up, it's lava. */
+  Bridge = 17,
+  /** Turntable spoke: a bridge off the middle island that's only down while the turntable points it out. */
+  Spoke = 18,
+  /** Street lantern: lit for a while whenever a wisp passes beside it. Open ground. */
+  Lamp = 19,
+  /** Lantern-lit bridge: there (floor) only while its nearest lantern is lit; otherwise water. */
+  Glow = 20,
+  /** High ground: open floor one level up. Lamplighters reach it only by stairs; wisps cross its edge anywhere, slower up and quicker down. */
+  High = 21,
+  /** Stairs: open floor that joins high ground and low. */
+  Stair = 22,
 }
+
+/** A tile's height: 1 on high ground, 0 everywhere else (stairs count as low for a wisp). */
+export const levelOf = (t: Tile) => (t === Tile.High ? 1 : 0);
 
 /** In mist you can still make out anything this close (Chebyshev tiles). */
 export const MIST_CLEAR = 2;
@@ -85,6 +102,9 @@ export class Board {
 
   /** Mist: tiles that block sight (but not walking or wisps) this tick, or null for none. */
   fog: Uint8Array | null = null;
+
+  /** Sundial shadows: tiles a wisp can't enter this tick (walkers and sight pass), or null for none. */
+  shade: Uint8Array | null = null;
 
   /**
    * How many wisp moves each tile is from the bank zone (-1 where a wisp can't get there).
@@ -126,6 +146,7 @@ export class Board {
   passable(p: Pt, who: Mover): boolean {
     const t = this.tile(p);
     if (who === Mover.Sight && this.fog && this.inside(p) && this.fog[p.y * this.width + p.x]) return false;
+    if (who === Mover.Wisp && this.shade && this.inside(p) && this.shade[p.y * this.width + p.x]) return false;
     switch (t) {
       case Tile.Wall:
         return false;
@@ -135,6 +156,7 @@ export class Board {
       case Tile.CrystalB:
         return who === Mover.Sight;
       case Tile.Water:
+      case Tile.Rift:
       case Tile.Brazier:
         return who !== Mover.Walker;
       case Tile.Moss:
@@ -153,6 +175,11 @@ export class Board {
     if ((dx === 0 && dy === 0) || Math.abs(dx) > 1 || Math.abs(dy) > 1) return false;
     const to = pt(p.x + dx, p.y + dy);
     if (!this.inside(to) || !this.passable(to, who)) return false;
+    if (who === Mover.Walker) {
+      // A ledge: on foot you change level only by the stairs.
+      const a = this.tile(p), z = this.tile(to);
+      if (levelOf(a) !== levelOf(z) && a !== Tile.Stair && z !== Tile.Stair) return false;
+    }
     if (dx !== 0 && dy !== 0) {
       return this.passable(pt(p.x + dx, p.y), who) && this.passable(pt(p.x, p.y + dy), who);
     }
