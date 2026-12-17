@@ -666,9 +666,20 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+/** Dev builds only: a bug-note screenshot waiting for the next drawn frame. */
+let devFrame: ((ok: boolean) => void) | null = null;
+function devFrameDone(ok: boolean) {
+  const done = devFrame;
+  devFrame = null;
+  done?.(ok);
+}
+
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (!room || room.phase === "lobby" || !snap) return;
+  if (!room || room.phase === "lobby" || !snap) {
+    if (__DEV_NOTES__) devFrameDone(false);
+    return;
+  }
   const shrine = shrineFor(room.shrine, room.teams);
   if (!world) {
     world = new World(canvas, cam);
@@ -726,6 +737,7 @@ function frame(now: number) {
     minimapRect = { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
   }
+  if (__DEV_NOTES__) devFrameDone(true);
 }
 requestAnimationFrame(frame);
 
@@ -776,6 +788,8 @@ const DUMP_SKIP = new Set(["shrine", "send", "clock", "stop", "makeToken", "toke
 
 if (__DEV_NOTES__) {
   installDevNotes({
+    canvases: () => [canvas, overlay],
+    requestFrame: (done) => void (devFrame = done),
     state: () => {
       const you = snap?.players.find((p) => p.id === me);
       return {

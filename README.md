@@ -41,13 +41,18 @@ round in the page against a bot, with no server needed.
 npm run dev          # http://localhost:8787 with the F1 bug-note window
 ```
 
-Press **F1** anywhere in the game. It saves the game state at that moment and opens a small note
-window. Type what looks wrong and press **Enter** (Esc cancels; game keys are ignored while it is
-open). The dev server writes `.devnotes/<time>-<words>.json` with the note, the shrine, your
-position and mode, every player and wisp, the last ~12 s of tick snapshots, the camera and HUD
-text, the last bot-log lines, recent console errors and the commit. In a practice round it also
-saves the whole engine (grips, queued commands, gates, moss and the RNG state), so the moment can
-be rebuilt in a test. There is no screenshot. `.devnotes/` is gitignored.
+Press **F1** anywhere in the game. It saves the game state, grabs the frame, and opens a small
+note window with the picture. Type what looks wrong, or press **F1** again and say it (Chrome or
+Edge on `localhost`; Chrome sends the audio to Google to transcribe). Press **Enter** or say "send
+note" at the end to save; Esc cancels. Once you've spoken a note, the next F1 starts listening
+straight away. Game keys are ignored while the window is open.
+
+The dev server writes `.devnotes/<time>-<words>.json` and a `.png` beside it. The JSON has the
+note, the shrine, your position and mode, every player and wisp, the last ~12 s of tick
+snapshots, the camera and HUD text, the last bot-log lines, recent console errors and the commit.
+In a practice round it also saves the whole engine (grips, queued commands, gates, moss and the
+RNG state), so the moment can be rebuilt in a test. The HUD isn't in the picture; its text is in
+the JSON. `.devnotes/` is gitignored.
 
 To get them fixed, run `/process-devnotes` in Claude Code in this clone (or ask a project thread to
 run it through Remote Control). It fixes each new note, makes one commit per fix with the note in

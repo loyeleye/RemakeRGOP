@@ -8,8 +8,10 @@ Process the F1 bug notes in `.devnotes/` (they are gitignored, so they exist onl
 1. List `.devnotes/*.json` and keep the ones whose `status` is `"new"`, oldest first. If there are
    none, say so and stop.
 2. For each note, one at a time:
-   - Read the JSON. The note is Ladi's words; there is no screenshot, so rebuild the moment from
-     the state, saved when F1 was pressed.
+   - Read the JSON and look at the screenshot it names (`screenshot`, same folder; it can be null).
+     The note is Ladi's words, typed or spoken (speech-to-text can mishear game words: read it
+     against the state). The state, saved when F1 was pressed, is the main record; the picture
+     shows what was on screen, minus the HUD (scores, buttons), whose text is in `game.hud`.
    - Use the state to place the moment: `game.room.shrine` (map) and `teams`, `game.you` (tile
      position, mode, guild), `game.players` and `game.wisps`, `game.recentTicks` (the last ~12 s
      of snapshots, to see how things moved), `game.camera` and `game.hud` (what was on screen),
