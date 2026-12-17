@@ -243,17 +243,89 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     }
   }
   // Fetch: stand on the ring side of our nearest wisp, just in reach, and pull it toward the ring.
-  const w = mine[0]!;
-  if (game.inReach({ ...me, mode: "pull" }, w) && cheb(me.pos, ring) < cheb(w.pos, ring)) {
+  // "Ring side" is by the walk there, not the crow's flight: on winding roads the two differ.
+  const b = game.board;
+  const toRing = walkField(game, ring);
+  const at = (p: Pt) => toRing[p.y * b.width + p.x]!;
+  // A wisp may hang over lava: measure it from the nearest ground.
+  const ground = (p: Pt): Pt | null => {
+    let best: Pt | null = null;
+    for (let r = 0; r <= 3 && !best; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          const q = pt(p.x + dx, p.y + dy);
+          if (b.inside(q) && at(q) >= 0 && (!best || at(q) < at(best))) best = q;
+        }
+    return best;
+  };
+  // Step down the walk toward the ring.
+  const downhill = (from: Pt, steps: number): Pt => {
+    let p = from;
+    for (let k = 0; k < steps; k++) {
+      let next: Pt | null = null;
+      for (const { x: dx, y: dy } of DIRS) {
+        const q = pt(p.x + dx, p.y + dy);
+        if (b.inside(q) && at(q) >= 0 && at(q) < at(next ?? p) && b.canStep(p, dx, dy, Mover.Walker)) next = q;
+      }
+      if (!next) break;
+      p = next;
+    }
+    return p;
+  };
+  const myWay = at(me.pos);
+  // The wisp to fetch: the one with the shortest trip, me to it and on to the ring.
+  const trips = mine
+    .map((w) => ({ w, g: ground(w.pos) }))
+    .filter((t): t is { w: Wisp; g: Pt } => t.g !== null)
+    .map((t) => ({ ...t, cost: Math.abs(at(t.g) - (myWay < 0 ? 0 : myWay)) + at(t.g) - (t.w.golden ? 8 : 0) }))
+    .sort((x, y) => x.cost - y.cost);
+  const trip = trips[0];
+  if (!trip) return walk(mine[0]!.pos, `bonfire: go to wisp ${mine[0]!.id}`);
+  const w = trip.w;
+  const reach = game.inReach({ ...me, mode: "pull" }, w);
+  if (reach && myWay >= 0 && myWay < at(trip.g)) {
+    // It has come all the way to me: walk on a few steps, then pull again.
+    if (cheb(me.pos, w.pos) <= 1) return walk(downhill(me.pos, PULL_REACH - 2), `bonfire: lead wisp ${w.id} on toward the ring`);
     note(game, me.id, { intent: `bonfire: drag wisp ${w.id} toward the ring` });
     return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
   }
-  const len = Math.hypot(ring.x - w.pos.x, ring.y - w.pos.y) || 1;
-  for (let k = PULL_REACH - 1; k >= 2; k--) {
-    const q = pt(Math.round(w.pos.x + ((ring.x - w.pos.x) / len) * k), Math.round(w.pos.y + ((ring.y - w.pos.y) / len) * k));
-    if (game.board.inside(q) && game.board.passable(q, Mover.Walker)) return walk(q, `bonfire: fetch wisp ${w.id} from ${off(game, q)}`);
+  for (let k = PULL_REACH - 1; k >= 1; k--) {
+    const q = downhill(trip.g, k);
+    if (!samePt(q, w.pos) && game.inReach({ ...me, pos: q, mode: "pull" }, w)) return walk(q, `bonfire: fetch wisp ${w.id} from ${off(game, q)}`);
   }
-  return walk(w.pos, `bonfire: go to wisp ${w.id}`);
+  return walk(trip.g, `bonfire: go to wisp ${w.id}`);
+}
+
+/** Per game: steps on foot to the bonfire ring from every tile (-1 where you can't walk there), kept until the ring or the board changes. */
+const ringWalks = new WeakMap<Game, { key: string; field: Int32Array }>();
+
+function walkField(game: Game, ring: Pt): Int32Array {
+  const b = game.board;
+  const key = `${ring.x},${ring.y},${b.version}`;
+  const had = ringWalks.get(game);
+  if (had && had.key === key) return had.field;
+  const field = new Int32Array(b.width * b.height).fill(-1);
+  const queue: Pt[] = [];
+  for (let dy = -3; dy <= 3; dy++)
+    for (let dx = -3; dx <= 3; dx++) {
+      const q = pt(ring.x + dx, ring.y + dy);
+      if (b.inside(q) && Math.hypot(dx, dy) <= BONFIRE.radius && b.passable(q, Mover.Walker)) {
+        field[q.y * b.width + q.x] = 0;
+        queue.push(q);
+      }
+    }
+  for (let n = 0; n < queue.length; n++) {
+    const p = queue[n]!;
+    const d = field[p.y * b.width + p.x]!;
+    for (const { x: dx, y: dy } of DIRS) {
+      const q = pt(p.x + dx, p.y + dy);
+      if (!b.inside(q) || field[q.y * b.width + q.x]! >= 0 || !b.canStep(q, -dx, -dy, Mover.Walker)) continue;
+      field[q.y * b.width + q.x] = d + 1;
+      queue.push(q);
+    }
+  }
+  ringWalks.set(game, { key, field });
+  return field;
 }
 
 /** Per game, each slow bot's tick to act on (and the move it's thinking about). */

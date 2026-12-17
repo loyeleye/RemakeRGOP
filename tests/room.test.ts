@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Game, ROUND_TICKS, COUNTDOWN_TICKS } from "../src/engine/game.js";
+import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
@@ -221,29 +221,39 @@ describe("the bot banks wisps on every shrine", () => {
     expect(g.scores[0]).toBeGreaterThanOrEqual(15);
   });
   for (const shrine of allShrines()) {
-    it(`${shrine.name}: banks alone round the archways, but not too fast`, () => {
-      const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3);
-      for (let t = 0; t < ROUND_TICKS; t++) {
+    // A big Bonfire shrine is played as Bonfire, at its own length: it's only offered that way, and
+    // its brazier is too far from the gates for a two-minute timed round.
+    const bonfire = shrine.bonfireHold > 0;
+    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 120) * 1000) / TICK_MS) : ROUND_TICKS;
+    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : {};
+    it(`${shrine.name}: ${bonfire ? "holds the bonfire alone" : "banks alone round the archways, but not too fast"}`, () => {
+      const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3, undefined, opts);
+      for (let t = 0; t < ticks; t++) {
         const cmd = botCommand(g, 1, solo);
         if (cmd) g.command(1, cmd);
         g.step();
       }
       expect(g.scores[0]).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 3);
-      // The big islands are the low-scoring ones.
-      expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : 30);
+      // The big islands are the low-scoring ones. (Bonfire has no banking to pace.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : 30);
     });
     it(`${shrine.name}: every guild scores in a four-guild round`, () => {
       const four = shrineFor(shrine.id, 4);
       const roster = [0, 1, 2, 3].map((g) => ({ id: g + 1, guild: g as 0 | 1 | 2 | 3, name: `B${g}` }));
-      const g = new Game(four, roster, 3);
-      for (let t = 0; t < ROUND_TICKS; t++) {
+      const g = new Game(four, roster, 3, undefined, opts);
+      for (let t = 0; t < ticks; t++) {
         for (const r of roster) {
           const cmd = botCommand(g, r.id, solo);
           if (cmd) g.command(r.id, cmd);
         }
         g.step();
       }
-      for (const n of g.scores) expect(n).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 2);
+      if (bonfire) {
+        // Bonfire pays only the guild holding the ring, so not every guild need score: someone
+        // must, and nobody may be left standing at their gate.
+        expect(Math.max(...g.scores)).toBeGreaterThanOrEqual(1);
+        for (const p of g.players) expect(Math.hypot(p.pos.x - four.starts[p.guild]![0]!.x, p.pos.y - four.starts[p.guild]![0]!.y)).toBeGreaterThan(8);
+      } else for (const n of g.scores) expect(n).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 2);
     });
   }
 });

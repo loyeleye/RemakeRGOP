@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Tile } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { armSamples, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1112,6 +1112,8 @@ export class World {
   private gates: { grille: THREE.Group; dx: number; dy: number; lift: number }[] = [];
   private gimmicks: Shrine["gimmicks"] = {};
   private plates: { glow: THREE.MeshStandardMaterial; q: string; i: number }[] = [];
+  /** Ember Road's steam vents, in board tiles. */
+  private steamAt: { x: number; y: number }[] = [];
   /** Ember Road's drawbridges and turntable spokes: each slab eases toward up or down. */
   private bridges: { slab: THREE.Object3D; ghost: THREE.MeshBasicMaterial | null; i: number; spoke: boolean; lift: number }[] = [];
   private bridgeLay: BridgeLayout | null = null;
@@ -1375,6 +1377,7 @@ export class World {
     this.cracks.clear();
     this.iceKey = "";
     this.mists = [];
+    this.steamAt = [];
     this.shade = null;
     this.mossRigs.clear();
     this.mossHp.clear();
@@ -1416,7 +1419,15 @@ export class World {
     const floorTex = tex(`textures/floor-${th.floor}.webp`, 1 / 6, `textures/floor-${shrine.id}.webp`);
     const floorShape = new THREE.Shape();
     // Tentacle islands: trace the edge from the rules' own coast field instead of a radius.
-    const coastField = shrine.arms && shrine.coast ? shrine.coast : null;
+    // Roads over open sky (Ember Road): the board draws its own sky, so the edge is traced from the tiles.
+    const drawnSky = !shrine.outline && b.tiles.includes(Tile.Edge);
+    const land = (wx: number, wy: number) => {
+      const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
+      const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
+      const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H || b.tiles[y * W + x] === Tile.Edge ? 0 : 1);
+      return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+    };
+    const coastField = shrine.arms && shrine.coast ? shrine.coast : drawnSky ? (x: number, y: number) => (land(x, y) - 0.4) * 2 + 0.4 : null;
     const traced = (out: number) =>
       contourLoops((x, y) => coastField!(x, y) - out, -W / 2 - 3, -H / 2 - 3, W / 2 + 3, H / 2 + 3, 0.5);
     if (coastField) {
@@ -1452,7 +1463,23 @@ export class World {
       segments: this.low ? 128 : 220,
     });
     island.position.y = -0.03;
-    g.add(island);
+    if (!drawnSky) g.add(island);
+    else {
+      // No one slab: a rock shelf under every stretch of road, so the roads hang in the sky on their own.
+      const every = this.low ? 7 : 5;
+      let n = 0;
+      for (let y = 2; y < H; y += every)
+        for (let x = 2; x < W; x += every) {
+          if (b.tiles[y * W + x] === Tile.Edge) continue;
+          const r = every * 0.62 + ((x * 7 + y * 13) % 5) * 0.2;
+          const lobe = makeIsland({
+            rx: r, rz: r, depth: 7 + r * 2.2 + ((x + y) % 4) * 2, squareness: 2, seed: x * 31 + y * 17, ledge: 0,
+            spires: (x + y) % 3 === 0 ? 1 : 0, grass: th.soil, soil: th.soil, rock: th.rock, segments: 28, rings: 12,
+          });
+          lobe.position.set(this.worldX(b, x), -0.05 - (n++ % 7) * 0.003, this.worldZ(b, y));
+          g.add(lobe);
+        }
+    }
     // Each arm is a chain of overlapping plateaus that shrink toward the tip.
     if (shrine.isle?.arms?.length) {
       const pts = armSamples(shrine.isle);
@@ -1518,7 +1545,9 @@ export class World {
     // A low rounded parapet runs round the edge of the flagstones: the limit of play.
     const curbPts: THREE.Vector3[] = [];
     const curbMat = new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 });
-    if (coastField) {
+    if (drawnSky) {
+      // The lava's own lip is the edge here: no parapet.
+    } else if (coastField) {
       // One parapet per loop: round the outside and round each gap.
       const [outer, ...holes] = traced(0.45);
       (outer ?? []).forEach((p, i) => i % 2 === 0 && curbPts.push(new THREE.Vector3(p.x, 0.12, p.y)));
@@ -1534,14 +1563,16 @@ export class World {
         const p = ring((i / 240) * Math.PI * 2, 0.45);
         curbPts.push(new THREE.Vector3(p.x, 0.12, p.z));
       }
-    const curb = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
-      new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
-    );
-    curb.castShadow = curb.receiveShadow = true;
-    g.add(curb);
+    if (!drawnSky) {
+      const curb = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curbPts, true), Math.max(480, curbPts.length * 2), 0.26, 14, true),
+        new THREE.MeshStandardMaterial({ map: wallTex, color: "#c9bda8", roughness: 0.85 }),
+      );
+      curb.castShadow = curb.receiveShadow = true;
+      g.add(curb);
+    }
     // Four tall monoliths stand on the verge for scale.
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < (drawnSky ? 0 : 4); k++) {
       const p = ring(Math.PI / 4 + (k * Math.PI) / 2, 1.2);
       this.addProp(th.wall, p.x, p.z, 4.2, 1.3, k);
     }
@@ -2292,6 +2323,25 @@ export class World {
     }
     if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
     if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick);
+    const steam = this.gimmicks.steam;
+    if (steam) {
+      // A cloud over each vent: it swells when the vent puffs and thins away when it stops.
+      if (!this.steamAt.length) this.steamAt = steamVents(b.center, steam, st.shrine.teams);
+      this.steamAt.forEach((v, i) => {
+        let m = this.mists[i];
+        if (!m) {
+          m = makeMist(steam.r);
+          m.scale.setScalar(0.01);
+          this.shrineGroup.add(m);
+          this.mists.push(m);
+        }
+        const goal = steamOn(st.snap.tick, steam.period, steam.on, i) ? 1 : 0.01;
+        m.scale.setScalar(m.scale.x + (goal - m.scale.x) * 0.08);
+        m.visible = m.scale.x > 0.03;
+        m.position.set(this.worldX(b, v.x), Math.sin(time * 0.6 + i) * 0.15, this.worldZ(b, v.y));
+        m.rotation.y = time * 0.05 * (i % 2 ? 1 : -1);
+      });
+    }
     if (this.gimmicks.mist) {
       // The banks drift smoothly between ticks.
       const banks = mistBanks(st.snap.tick - 1 + Math.min(1, st.t), b.center);

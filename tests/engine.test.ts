@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, bridgeLayout, bridgesDown, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
@@ -813,21 +813,87 @@ describe("Ember Road's moving bridges", () => {
       const lay = bridgeLayout(s.board);
       const W = s.board.width;
       expect(lay.spans.length).toBeGreaterThan(0);
-      expect(new Set(lay.spokes.map((k) => k.k))).toEqual(new Set([0, 1, 2, 3]));
+      expect(new Set(lay.spokes.map((k) => k.k))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6, 7]));
       for (const span of lay.spans) {
         expect(span.plates.length).toBeGreaterThan(0);
-        const free = bridgesDown(lay, W, 1, 15, []);
+        const free = bridgesDown(lay, W, 1, 25, []);
         expect(span.tiles.every((i) => free.has(i))).toBe(true);
         for (const p of span.plates) {
-          const held = bridgesDown(lay, W, 1, 15, [{ pos: { x: p % W, y: Math.floor(p / W) } }]);
+          const held = bridgesDown(lay, W, 1, 25, [{ pos: { x: p % W, y: Math.floor(p / W) } }]);
           expect(span.tiles.some((i) => held.has(i))).toBe(false);
         }
       }
-      const at = (tick: number) => lay.spokes.filter((k) => bridgesDown(lay, W, tick, 15, []).has(k.i)).map((k) => k.k);
-      expect(new Set(at(0))).toEqual(new Set([0]));
-      expect(new Set(at(15))).toEqual(new Set([1]));
+      // The wheel's four spokes lie on the even points, then an eighth of a turn on, the odd.
+      const at = (tick: number) => lay.spokes.filter((k) => bridgesDown(lay, W, tick, 25, []).has(k.i)).map((k) => k.k);
+      expect(new Set(at(0))).toEqual(new Set([0, 2, 4, 6]));
+      expect(new Set(at(25))).toEqual(new Set([1, 3, 5, 7]));
     });
   }
+
+  it("the Great Wheel carries a lamplighter and a wisp an eighth of a turn, and never drops them", () => {
+    const s = shrineFor("ember-road", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3);
+    const b = g.board;
+    const lay = bridgeLayout(s.board);
+    const c = b.center;
+    // Stand halfway out along the west spoke, with a wisp beside the hub end of it.
+    const west = lay.spokes.filter((k) => k.k === 4).map((k) => pt(k.i % b.width, Math.floor(k.i / b.width))).filter((p) => p.y === c.y);
+    const mid = west.find((p) => c.x - p.x === 8)!;
+    const near = west.find((p) => c.x - p.x === 5)!;
+    const turn = s.gimmicks.turntable!;
+    for (let t = 1; t < turn; t++) g.step();
+    const p = g.players[0]!, w = g.wisps[0]!;
+    p.pos = mid;
+    w.pos = near;
+    w.target = null;
+    g.step();
+    expect(g.tick).toBe(turn);
+    // Both are now on the north-west spoke, the same distance out, standing on a spoke that is down.
+    for (const [was, now] of [[mid, p.pos], [near, w.pos]] as const) {
+      expect(now.x).toBeLessThan(c.x);
+      expect(now.y).toBeLessThan(c.y);
+      expect(Math.abs(Math.hypot(now.x - c.x, now.y - c.y) - (c.x - was.x))).toBeLessThan(1.5);
+      expect(b.tile(now)).toBe(Tile.Spoke);
+    }
+    // The spoke they left has swung away: lava now.
+    expect(b.tile(mid)).toBe(Tile.Water);
+  });
+
+  it("steam vents take turns to puff, and steam blocks sight", () => {
+    const s = shrineFor("ember-road", 2);
+    const st = s.gimmicks.steam!;
+    const vents = steamVents(s.board.center, st, 2);
+    expect(vents.length).toBe(st.at.length * 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3);
+    let puffed = 0, clear = 0;
+    for (let t = 0; t < st.period; t++) {
+      g.step();
+      const v = vents[0]!;
+      const fog = g.board.fog![v.y * g.board.width + v.x];
+      expect(!!fog).toBe(steamOn(g.tick, st.period, st.on, 0));
+      fog ? puffed++ : clear++;
+    }
+    expect(puffed).toBe(st.on);
+    expect(clear).toBe(st.period - st.on);
+  });
+
+  it("gives each guild 15 wisps, and keeps two of them by its own gate", () => {
+    const s = shrineFor("ember-road", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3);
+    const atGate = (guild: number) => {
+      const st = s.starts[guild]![0]!;
+      return g.wisps.filter((w) => w.guild === guild && Math.hypot(w.pos.x - st.x, w.pos.y - st.y) <= GATE_REACH);
+    };
+    for (const guild of [0, 1]) {
+      expect(g.wisps.filter((w) => w.guild === guild).length).toBe(15);
+      expect(atGate(guild).length).toBeGreaterThanOrEqual(2);
+    }
+    // Take a gate wisp away and respawn it: it comes back to the gate, because the gate is one short.
+    const w = atGate(0)[0]!;
+    w.pos = pt(s.board.center.x, s.board.center.y);
+    (g as unknown as { placeWisp(w: unknown, taken: Set<string>): void }).placeWisp(w, new Set());
+    expect(atGate(0).length).toBeGreaterThanOrEqual(2);
+  });
 });
 
 describe("Aqueduct Courts", () => {

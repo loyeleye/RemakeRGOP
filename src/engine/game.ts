@@ -128,7 +128,7 @@ export function bridgeLayout(board: Board): BridgeLayout {
     const x = i % W, y = Math.floor(i / W);
     if (t === Tile.Spoke) {
       const k = Math.round(Math.atan2(y - c.y, x - c.x) / (Math.PI / 4));
-      spokes.push({ i, k: ((k % 4) + 4) % 4 });
+      spokes.push({ i, k: ((k % 8) + 8) % 8 });
     }
     if (t !== Tile.Bridge || seen.has(i)) return;
     const tiles = [i];
@@ -158,9 +158,29 @@ export function bridgeLayout(board: Board): BridgeLayout {
   return { spans, spokes };
 }
 
-/** Which way the turntable points on this tick (0 east-west, then an eighth of a turn each step). */
+/** How many eighths of a turn the Great Wheel has made by this tick. Its four spokes lie on the even points, then the odd. */
 export function turntableStep(tick: number, period: number) {
-  return Math.floor(tick / period) % 4;
+  return Math.floor(tick / period) % 8;
+}
+
+/** Where each steam vent stands on a board: the drawn ones, and the same turned round for the other guilds. */
+export function steamVents(center: Pt, steam: { at: readonly [number, number][]; at4?: readonly [number, number][] }, teams: number): Pt[] {
+  const out: Pt[] = [];
+  const four = teams > 2;
+  for (const [dx, dy] of four ? (steam.at4 ?? steam.at) : steam.at) {
+    if (four) {
+      // The four-guild board is the same from all four sides: one guild's vents, turned round.
+      if (!steam.at4 && (dx > -1 || dy > 0)) continue;
+      let x = dx, y = dy;
+      for (let k = 0; k < 4; k++) (out.push(pt(center.x + x, center.y + y)), ([x, y] = [-y, x]));
+    } else out.push(pt(center.x + dx, center.y + dy), pt(center.x - dx, center.y - dy));
+  }
+  return out;
+}
+
+/** Is vent number `i` puffing on this tick? They take turns, so the steam moves round the map. */
+export function steamOn(tick: number, period: number, on: number, i: number) {
+  return (tick + i * 7) % period < on;
 }
 
 /** The moving-bridge tiles that are down on this tick: spans whose plate nobody holds, and the spokes the turntable points out. */
@@ -170,7 +190,7 @@ export function bridgesDown(layout: BridgeLayout, width: number, tick: number, p
   for (const s of layout.spans) if (!s.plates.some((p) => held.has(p))) s.tiles.forEach((i) => down.add(i));
   if (period) {
     const k = turntableStep(tick, period);
-    for (const s of layout.spokes) if (s.k === k) down.add(s.i);
+    for (const s of layout.spokes) if (s.k % 2 === k % 2) down.add(s.i);
   }
   return down;
 }
@@ -190,6 +210,8 @@ export const MOSS_MAX = 64;
 /** Pushing reaches less far than pulling. */
 export const PUSH_REACH = 8;
 export const WISPS_PER_GUILD = 3;
+/** On a shrine with gate wisps, how far from a guild's start still counts as its gate. */
+export const GATE_REACH = 7;
 /** Ticks a wisp sits on the rim before it's banked. */
 export const BANK_TICKS = 2;
 
@@ -589,7 +611,7 @@ export class Game {
     readonly shrine: Shrine,
     roster: JoinSpec[],
     seed: number,
-    wispsPerGuild = WISPS_PER_GUILD,
+    wispsPerGuild = shrine.wisps || WISPS_PER_GUILD,
     readonly opts: GameOptions = {},
   ) {
     const gm = shrine.gimmicks ?? {};
@@ -611,6 +633,10 @@ export class Game {
     }
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
+    if (gm.steam) {
+      this.steamAt = steamVents(this.board.center, gm.steam, shrine.teams);
+      this.setSteam();
+    }
     if (gp) {
       const c = this.board.center;
       this.board.tiles.forEach((t, i) => {
@@ -717,7 +743,7 @@ export class Game {
       const mid = this.shrine.hearthRoute === "road" && !hearths.some((q) => cheb(q, this.board.center) <= 1) ? [this.board.center] : [];
       this.bonfireSpots = hearths.length >= 2 ? [...mid, ...hearths] : clear.length >= 2 ? clear : fair;
       this.bonfireAt = this.pickBonfire(null);
-      this.bonfireMoves = BONFIRE.hold;
+      this.bonfireMoves = this.shrine.bonfireHold || BONFIRE.hold;
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
     }
     if (opts.lastLight) this.flames = new Array(this.teams).fill(LAST_LIGHT.full);
@@ -760,7 +786,9 @@ export class Game {
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
     if (g?.mist) this.setMist();
+    if (this.bridges && g?.turntable && this.tick % g.turntable === 0) this.turnWheel();
     if (this.bridges) this.setBridges();
+    if (g?.steam) this.setSteam();
     if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
@@ -983,9 +1011,58 @@ export class Game {
   }
 
   /**
+   * The Great Wheel swings an eighth of a turn: everyone standing on a spoke, and every wisp over
+   * one, rides round with it to the matching place on the next point of the rim.
+   */
+  private turnWheel() {
+    const lay = this.bridges!;
+    const b = this.board;
+    const c = b.center;
+    const arm = new Map(lay.spokes.map((s) => [s.i, s.k]));
+    const ride = (pos: Pt): Pt => {
+      const k = arm.get(pos.y * b.width + pos.x);
+      if (k === undefined || b.tile(pos) !== Tile.Spoke) return pos;
+      const dx = pos.x - c.x, dy = pos.y - c.y;
+      const tx = c.x + (dx - dy) * Math.SQRT1_2, ty = c.y + (dx + dy) * Math.SQRT1_2;
+      let best = pos, bd = Infinity;
+      for (const s of lay.spokes) {
+        if (s.k !== (k + 1) % 8) continue;
+        const d = Math.hypot((s.i % b.width) - tx, Math.floor(s.i / b.width) - ty);
+        if (d < bd) [bd, best] = [d, pt(s.i % b.width, Math.floor(s.i / b.width))];
+      }
+      return best;
+    };
+    for (const p of this.players) {
+      const to = ride(p.pos);
+      if (samePt(to, p.pos)) continue;
+      p.pos = to;
+      // The way it was walking no longer starts under its feet: find it again from here.
+      p.path = [];
+      p.pathGoal = null;
+    }
+    for (const w of this.wisps) w.pos = ride(w.pos);
+  }
+
+  /** Lay this tick's steam: a cloud over every vent that's puffing. It hides what's inside, but walkers and wisps go through. */
+  private setSteam() {
+    const st = this.shrine.gimmicks.steam!;
+    const b = this.board;
+    const fog = b.fog ?? (b.fog = new Uint8Array(b.width * b.height));
+    fog.fill(0);
+    this.steamAt.forEach((v, i) => {
+      if (!steamOn(this.tick, st.period, st.on, i)) return;
+      for (let y = Math.floor(v.y - st.r); y <= Math.ceil(v.y + st.r); y++)
+        for (let x = Math.floor(v.x - st.r); x <= Math.ceil(v.x + st.r); x++)
+          if (b.inside(pt(x, y)) && Math.hypot(x - v.x, y - v.y) <= st.r) fog[y * b.width + x] = 1;
+    });
+  }
+
+  /**
    * Raise and lower Ember Road's bridges for this tick. Up, a bridge is lava (wisps float over, nobody
    * walks), but it never rises under a lamplighter standing on it.
    */
+  private steamAt: Pt[] = [];
+
   private setBridges() {
     const lay = this.bridges!;
     const b = this.board;
@@ -1162,7 +1239,47 @@ export class Game {
     }
   }
 
+  /** The ground by each guild's gate, where its sure wisps wait (big shrines only). */
+  private gateField: Pt[][] | null = null;
+
+  /** Tiles a wisp can appear on within a few steps of each guild's start. */
+  private gateSpots(): Pt[][] {
+    if (this.gateField) return this.gateField;
+    const b = this.board;
+    return (this.gateField = this.shrine.starts.map((st) => {
+      const s = st[0];
+      const out: Pt[] = [];
+      if (!s) return out;
+      for (let y = s.y - GATE_REACH; y <= s.y + GATE_REACH; y++)
+        for (let x = s.x - GATE_REACH; x <= s.x + GATE_REACH; x++) {
+          const p = pt(x, y);
+          const t = b.inside(p) ? b.tile(p) : Tile.Edge;
+          if ((t === Tile.Floor || t === Tile.High) && Math.hypot(x - s.x, y - s.y) <= GATE_REACH && !samePt(p, s)) out.push(p);
+        }
+      return out;
+    }));
+  }
+
   private placeWisp(w: Wisp, taken: Set<string>) {
+    // A big shrine keeps a couple of each guild's wisps by its own gate: a sure place to go when you're behind.
+    const need = this.shrine.gateWisps;
+    const gate = need ? this.gateSpots()[w.guild] : undefined;
+    const st = this.shrine.starts[w.guild]?.[0];
+    if (gate?.length && st) {
+      const there = this.wisps.filter((o) => o !== w && o.guild === w.guild && Math.hypot(o.pos.x - st.x, o.pos.y - st.y) <= GATE_REACH).length;
+      if (there < need) {
+        const free = gate.filter((s) => !taken.has(key(s)));
+        const from = free.length > 0 ? free : gate;
+        w.pos = from[this.rng.int(from.length)]!;
+        w.prev = w.pos;
+        w.target = null;
+        w.rimTicks = 0;
+        w.holder = null;
+        w.grip = Grip.Free;
+        taken.add(key(w.pos));
+        return;
+      }
+    }
     // Some shrines send a share of wisps farther out.
     const far = this.shrine.farField?.length > 0 && this.rng.next() < this.shrine.farShare;
     // And some on pools, where the tide or the stream will take them.
@@ -1582,7 +1699,7 @@ export class Game {
       this.bonfireAt = this.bonfireNext ?? this.pickBonfire(this.bonfireAt);
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
       this.bonfireArrives = this.tick + BONFIRE.travel;
-      this.bonfireMoves = this.bonfireArrives + BONFIRE.hold;
+      this.bonfireMoves = this.bonfireArrives + (this.shrine.bonfireHold || BONFIRE.hold);
     }
     this.bonfireScored = null;
     this.bonfirePoints = 0;
