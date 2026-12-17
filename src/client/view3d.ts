@@ -1159,7 +1159,9 @@ export class World {
   /** Ember Road's steam vents, in board tiles. */
   private steamAt: { x: number; y: number }[] = [];
   /** Ember Road's drawbridges and turntable spokes: each slab eases toward up or down. */
-  private bridges: { slab: THREE.Object3D; ghost: THREE.MeshBasicMaterial | null; i: number; spoke: boolean; lift: number }[] = [];
+  private bridges: { slab: THREE.Object3D; ghost: THREE.MeshBasicMaterial | null; i: number; spoke: boolean; lift: number; wheel?: boolean }[] = [];
+  /** The Great Wheel: its four spokes as one piece that swings an eighth of a turn at a time. */
+  private wheel: THREE.Group | null = null;
   private bridgeLay: BridgeLayout | null = null;
   /** How far the view slides across a sunken pool's bed, in mask UV: its depth along the line of sight. */
   private poolShift = { value: new THREE.Vector2() };
@@ -1414,6 +1416,7 @@ export class World {
     this.vents = [];
     this.plates = [];
     this.bridges = [];
+    this.wheel = null;
     this.bridgeLay = null;
     this.lamps = [];
     this.lampLay = [];
@@ -2432,7 +2435,31 @@ export class World {
       // In the last few ticks before the turntable turns, the pair that's about to drop leans halfway down as a warning.
       const period = this.gimmicks.turntable;
       const soon = period && period - (st.snap.tick % period) <= 4 ? bridgesDown(this.bridgeLay, b.width, st.snap.tick + 4, period, players) : null;
+      if (period && !this.wheel && this.bridgeLay.spokes.length) {
+        // The cross that is down at the start is the wheel; the other four arms are only where it will stand next.
+        const arm = new Map(this.bridgeLay.spokes.map((sp) => [sp.i, sp.k]));
+        this.wheel = new THREE.Group();
+        this.wheel.position.set(this.worldX(b, b.center.x), 0, this.worldZ(b, b.center.y));
+        this.shrineGroup.add(this.wheel);
+        for (const br of this.bridges) {
+          const k = arm.get(br.i);
+          if (k === undefined) continue;
+          br.wheel = true;
+          if (br.ghost) br.ghost.opacity = 0;
+          if (k % 2 === 0 && br.slab.parent) this.wheel.attach(br.slab.parent);
+          else br.slab.visible = false;
+        }
+      }
+      if (period && this.wheel) {
+        // It stands still between bells, draws back a touch as a warning, then swings to the next landings in one tick.
+        const step = Math.floor(st.snap.tick / period), into = st.snap.tick % period, left = period - into;
+        const ease = (v: number) => v * v * (3 - 2 * v);
+        const turn = into === 0 && step > 0 ? step - 1 + ease(Math.min(1, st.t)) : step;
+        const back = left <= 4 ? -0.05 * ease(Math.min(1, (4 - left + Math.min(1, st.t)) / 4)) : 0;
+        this.wheel.rotation.y = -(turn * Math.PI) / 4 - back;
+      }
       for (const br of this.bridges) {
+        if (br.wheel) continue;
         const goal = down.has(br.i) || on.has(br.i) ? 0 : br.spoke && soon?.has(br.i) ? 0.55 : 1;
         // The first frame on a shrine shows them where they are instead of swinging there.
         br.lift = Number.isNaN(br.lift) ? goal : br.lift + (goal - br.lift) * 0.12;
