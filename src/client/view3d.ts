@@ -2701,6 +2701,43 @@ export class World {
     }
     // Yards: a lantern tree here and there, and drifts against the houses.
     const hash = (k: number, s: number) => { const q = Math.sin(k * 12.9898 + s * 78.233) * 43758.5453; return q - Math.floor(q); };
+    // Paving: the squares and courts are swept setts laid in fans, the back lanes are trodden snow, and the
+    // streets between keep their snowy cobbles, so you can tell where you are by what is underfoot.
+    {
+      const H = b.height, floorAt = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] !== Tile.Wall && b.tiles[y * W + x] !== Tile.Edge && b.tiles[y * W + x] !== Tile.Water && b.tiles[y * W + x] !== Tile.Ice && b.tiles[y * W + x] !== Tile.High && b.tiles[y * W + x] !== Tile.Stair;
+      const court = new Set<number>(), lane = new Set<number>();
+      for (const h of shrine.hearths) {
+        const middle = Math.hypot(h.x - b.center.x, h.y - b.center.y) < 3, r = middle ? 13 : 6.5;
+        for (let y = Math.floor(h.y - r); y <= h.y + r; y++)
+          for (let x = Math.floor(h.x - r); x <= h.x + r; x++) if (Math.hypot(x - h.x, y - h.y) <= r && floorAt(x, y)) court.add(y * W + x);
+      }
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x < W - 1; x++) {
+          if (!floorAt(x, y) || court.has(y * W + x)) continue;
+          const run = (dx: number, dy: number) => { let n = 1; for (const s of [-1, 1]) for (let k = 1; k <= 4 && floorAt(x + dx * s * k, y + dy * s * k); k++) n++; return n; };
+          if (Math.min(run(1, 0), run(0, 1)) <= 3) lane.add(y * W + x);
+        }
+      const lay = (tiles: Set<number>, map: THREE.Texture, color: string, y: number) => {
+        const PX = 8, cv = document.createElement("canvas");
+        cv.width = W * PX;
+        cv.height = H * PX;
+        const cg = cv.getContext("2d")!;
+        cg.fillStyle = "#000";
+        cg.fillRect(0, 0, cv.width, cv.height);
+        cg.filter = "blur(2px)";
+        cg.fillStyle = "#fff";
+        for (const k of tiles) cg.fillRect(((k % W) - 0.12) * PX, (Math.floor(k / W) - 0.12) * PX, PX * 1.24, PX * 1.24);
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(W, H, Math.ceil(W / 16), Math.ceil(H / 16)).rotateX(-Math.PI / 2),
+          new THREE.MeshStandardMaterial({ map, color, alphaMap: new THREE.CanvasTexture(cv), alphaTest: 0.5, roughness: 0.9 }),
+        );
+        m.position.set(this.worldX(b, 0) - 0.5 + W / 2, y, this.worldZ(b, 0) - 0.5 + H / 2);
+        m.receiveShadow = true;
+        g.add(m);
+      };
+      lay(court, tex("textures/aqueduct-cobbles.webp", Math.max(W, H) / 5), "#ffffff", 0.014);
+      lay(lane, tex("textures/aqueduct-snow.webp", Math.max(W, H) / 3), "#cfd3dc", 0.016);
+    }
     // The quays are in use: a rowing boat tied up here and there with its mooring post on the bank,
     // and barrels and crates stacked in the yards beside the street.
     const boats: number[][] = [];
