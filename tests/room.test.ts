@@ -89,21 +89,21 @@ describe("room", () => {
     expect(a.last("tick")!.snap.power).toBeDefined();
   });
 
-  it("bonfire runs 2 to 8 minutes, and a big bonfire shrine sets 4 minutes until the host picks", () => {
+  it("bonfire runs 3 to 10 minutes, and a big bonfire shrine sets 4 minutes until the host picks", () => {
     const room = new Room("ABCD", manualClock(), () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
     a.send({ t: "match", mode: "bonfire" });
-    // The timed default of 2:00 is inside Bonfire's range, on a shrine with no length of its own.
+    // The timed default of 2:00 is under Bonfire's range, so a shrine with no length of its own plays at 3:00.
     a.send({ t: "shrine", shrine: "six-hearths" });
-    expect(a.last("room")!.room.match.seconds).toBe(120);
+    expect(a.last("room")!.room.match.seconds).toBe(180);
     a.send({ t: "shrine", shrine: "ember-road" });
     expect(a.last("room")!.room.match.seconds).toBe(240);
-    a.send({ t: "match", seconds: 60 }); // under Bonfire's two minutes: ignored
+    a.send({ t: "match", seconds: 60 }); // under Bonfire's three minutes: ignored
     expect(a.last("room")!.room.match.seconds).toBe(240);
-    a.send({ t: "match", seconds: 480 });
-    expect(a.last("room")!.room.match.seconds).toBe(480);
-    // Back on a timed round, eight minutes is over the top, so it plays at five.
+    a.send({ t: "match", seconds: 600 });
+    expect(a.last("room")!.room.match.seconds).toBe(600);
+    // Back on a timed round, ten minutes is over the top, so it plays at five.
     a.send({ t: "match", mode: "timed" });
     expect(a.last("room")!.room.match.seconds).toBe(300);
   });
@@ -135,12 +135,12 @@ describe("room", () => {
     for (let i = 0; i < 120; i++) clock.fire(); // nobody banks, so every flame goes out
     expect(a.last("room")!.room.phase).toBe("results");
     a.send({ t: "lobby" });
-    a.send({ t: "match", mode: "bonfire", seconds: 150 });
+    a.send({ t: "match", mode: "bonfire", seconds: 180 });
     a.send({ t: "start" });
-    for (let i = 0; i < COUNTDOWN_TICKS + 250; i++) clock.fire();
+    for (let i = 0; i < COUNTDOWN_TICKS + 300; i++) clock.fire();
     expect(a.last("room")!.room.phase).toBe("results");
     expect(a.last("tick")!.snap.bonfire).toBeDefined();
-    expect(a.last("tick")!.snap.tick).toBe(250); // 150 s
+    expect(a.last("tick")!.snap.tick).toBe(300); // 180 s
   });
 
   it("lets a player reconnect with their token mid-round", () => {
@@ -224,7 +224,7 @@ describe("the bot banks wisps on every shrine", () => {
     // A big Bonfire shrine is played as Bonfire, at its own length: it's only offered that way, and
     // its brazier is too far from the gates for a two-minute timed round.
     const bonfire = shrine.bonfireHold > 0;
-    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 120) * 1000) / TICK_MS) : ROUND_TICKS;
+    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : ROUND_TICKS;
     const opts = bonfire ? { bonfire: true, roundTicks: ticks } : {};
     it(`${shrine.name}: ${bonfire ? "holds the bonfire alone" : "banks alone round the archways, but not too fast"}`, () => {
       const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3, undefined, opts);

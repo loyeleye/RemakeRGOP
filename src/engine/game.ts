@@ -1698,7 +1698,7 @@ export class Game {
       this.bonfireFrom = this.bonfireAt;
       this.bonfireAt = this.bonfireNext ?? this.pickBonfire(this.bonfireAt);
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
-      this.bonfireArrives = this.tick + BONFIRE.travel;
+      this.bonfireArrives = this.tick + (this.shrine.bonfireTravel || BONFIRE.travel);
       this.bonfireMoves = this.bonfireArrives + (this.shrine.bonfireHold || BONFIRE.hold);
     }
     this.bonfireScored = null;
@@ -2444,8 +2444,8 @@ export class Game {
               pulseIn: this.bonfireMoving() ? BONFIRE.every : this.bonfirePulseIn(),
               next: this.bonfireNext ? { x: this.bonfireNext.x, y: this.bonfireNext.y } : null,
               from: this.bonfireMoving() && this.bonfireFrom ? { x: this.bonfireFrom.x, y: this.bonfireFrom.y } : null,
-              travel: this.bonfireMoving() ? BONFIRE.travel - (this.bonfireArrives - this.tick) : 0,
-              travelOf: BONFIRE.travel,
+              travel: this.bonfireMoving() ? (this.shrine.bonfireTravel || BONFIRE.travel) - (this.bonfireArrives - this.tick) : 0,
+              travelOf: this.shrine.bonfireTravel || BONFIRE.travel,
               held: this.bonfireHeld(),
               scored: this.bonfireScored,
               points: this.bonfirePoints,

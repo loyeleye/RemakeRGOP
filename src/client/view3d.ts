@@ -18,7 +18,7 @@ import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.j
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Tile } from "../engine/board.js";
 import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
-import { armSamples, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
+import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
@@ -662,6 +662,50 @@ function makeVent(x: number, z: number): { g: THREE.Group; plume: THREE.Mesh; co
 }
 
 /** A portcullis: two posts and an iron grille that drops shut or lifts open. */
+const GATE_STONE = new THREE.MeshStandardMaterial({ color: "#3b3634", roughness: 0.95 });
+const GATE_DARK = new THREE.MeshStandardMaterial({ color: "#2a2625", roughness: 0.95 });
+const GATE_BRONZE = new THREE.MeshStandardMaterial({ color: "#8a5a2b", roughness: 0.5, metalness: 0.6 });
+const GATE_GLOW = new THREE.MeshStandardMaterial({ color: "#ffb35a", emissive: "#ff8a2a", emissiveIntensity: 2.2 });
+
+/**
+ * A forge gatehouse: two basalt towers with bronze caps and a lit arch between them. It stands
+ * where a spoke of the Great Wheel meets its road, facing out along `angle`; you walk through the arch.
+ */
+function makeGatehouse(x: number, z: number, angle: number): THREE.Group {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = -angle;
+  const add = (m: THREE.Mesh, px: number, py: number, pz: number) => {
+    m.position.set(px, py, pz);
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+    return m;
+  };
+  for (const side of [-1, 1]) {
+    const tz = side * GATEHOUSE_HALF;
+    add(new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.5, 2.9), GATE_DARK), 0, 0.25, tz);
+    add(new THREE.Mesh(new THREE.BoxGeometry(2.5, 4.2, 2.5), GATE_STONE), 0, 2.1, tz);
+    add(new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.3, 2.8), GATE_BRONZE), 0, 3.4, tz);
+    // Battlements, then a bronze cap.
+    for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.7), GATE_STONE), cx * 0.95, 4.5, tz + cz * 0.95);
+    const cap = add(new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.4, 4), GATE_BRONZE), 0, 4.9, tz);
+    cap.rotation.y = Math.PI / 4;
+    // A lit slit on the faces you see coming and going.
+    for (const face of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.1, 0.35), GATE_GLOW), face * 1.27, 2.4, tz);
+  }
+  // The arch: a beam across, a little pitched roof on it, and a lantern hung in the doorway.
+  const span = GATEHOUSE_HALF * 2 - 2.5;
+  add(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.7, span), GATE_STONE), 0, 3.55, 0);
+  add(new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.18, span), GATE_BRONZE), 0, 3.15, 0);
+  const roof = add(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, span, 3), GATE_DARK), 0, 4.15, 0);
+  roof.rotation.x = Math.PI / 2;
+  roof.rotation.y = Math.PI / 2;
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.08), GATE_BRONZE), 0, 2.85, 0);
+  const lamp = add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), GATE_GLOW), 0, 2.5, 0);
+  lamp.castShadow = false;
+  return g;
+}
+
 function makeGate(x: number, z: number, eastWest: boolean): { g: THREE.Group; grille: THREE.Group } {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -1591,6 +1635,14 @@ export class World {
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     // In a town, each block of wall is one building under one roof, not a house a tile.
     const built = new Set<number>();
+    // Gatehouses round the Great Wheel: their tower tiles are drawn as one building each, not as wall props.
+    const gateTiles = new Set<number>();
+    if (shrine.gimmicks.gatehouses)
+      for (const gh of gatehouses(b.center, shrine.gimmicks.gatehouses)) {
+        for (const t of gh.towers)
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) gateTiles.add((t.y + dy) * W + t.x + dx);
+        this.shrineGroup.add(makeGatehouse(this.worldX(b, gh.x), this.worldZ(b, gh.y), gh.angle));
+      }
     if (th.wall === "house") {
       const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
       for (let y = 1; y < H - 1; y++)
@@ -1614,6 +1666,7 @@ export class World {
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
         if (t === Tile.Wall && built.has(y * W + x)) continue;
+        if (t === Tile.Wall && gateTiles.has(y * W + x)) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
