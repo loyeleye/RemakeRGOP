@@ -56,7 +56,11 @@ the JSON. `.devnotes/` is gitignored.
 
 **On a phone or in a Claude artifact:** `npm run build:dev-artifact` builds the same window for a
 private Claude artifact, with a 🐞 button (top left) for screens without F1. Publish `dist/` as its
-own private artifact (never the shared demo) and declare its `db` capability. Notes then save to
+own private artifact (never the shared demo), with each model as a base64 `.glb.txt` from
+`tools/plain-models.mjs`, and declare `room`, `db` and `dictation`. Voice there uses the
+platform's dictation (the artifact frame blocks the browser mic): Chrome in a browser tab, not the
+Claude mobile app. The current one is
+[Lanternfall dev](https://claude.ai/artifact/UPxdjBxPcywL2B1WkgdgDT). Notes then save to
 the artifact's database (`devnotes/<name>`, with the screenshot as a JPEG in
 `devnoteShots/<name>`), where any Claude thread can read them with the artifact db tools.
 

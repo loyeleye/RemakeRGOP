@@ -6,8 +6,9 @@ Process Ladi's in-game bug notes. $ARGUMENTS
 
 Notes land in one of two places:
 
-- **The private Lanternfall dev artifact** (built with `npm run build:dev-artifact`). Read them with
-  the artifact db tools on that artifact's slug: `db_query` collection `devnotes` where
+- **The private Lanternfall dev artifact** (built with `npm run build:dev-artifact`; slug
+  `dddb6457-41f8-416b-adac-aa232c6fa57e`, https://claude.ai/artifact/UPxdjBxPcywL2B1WkgdgDT). Read
+  them with the artifact db tools on that slug: `db_query` collection `devnotes` where
   `status == "new"`, and `db_get devnoteShots/<name>` for the screenshot (a JPEG data URL in
   `jpeg`; decode it to a file to look at it). Update a note with `db_write` on `devnotes/<name>`.
 - **`.devnotes/`** in a local clone where `npm run dev` was played (gitignored): `<name>.json`, and
