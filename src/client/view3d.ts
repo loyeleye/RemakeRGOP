@@ -228,6 +228,37 @@ function loadGlb(path: string, done: (g: GLTF) => void) {
   });
 }
 
+/** Ember Road's modelled kit (models/ember-road): 1 unit a tile, base on y 0, front +Z. Loaded the first time the shrine is drawn. */
+const KIT = ["gatehouse", "crater-rim", "wheel-hub", "wheel-spoke", "vent-chimney", "crucible", "slag-heap-small", "rubble", "rim-bell"] as const;
+type KitName = (typeof KIT)[number];
+const kit: Partial<Record<KitName, THREE.Object3D>> = {};
+const kitWaiters: Partial<Record<KitName, ((o: THREE.Object3D) => void)[]>> = {};
+let kitAsked = false;
+/** Hand `use` a copy of a kit piece now, or as soon as it has loaded. Until then whatever stands in for it stays. */
+function withKit(name: KitName, use: (o: THREE.Object3D) => void) {
+  if (!kitAsked) {
+    kitAsked = true;
+    for (const n of KIT)
+      loadGlb(`models/ember-road/${n}.glb`, (g) => {
+        g.scene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          m.castShadow = m.receiveShadow = true;
+          // The pieces are dark basalt and soot; under this shrine's dusk they need lifting to read.
+          const mat = m.material as THREE.MeshStandardMaterial;
+          if (mat.color) mat.color.multiplyScalar(2.4);
+          if (mat.emissiveMap) mat.emissiveIntensity = 1.6;
+        });
+        kit[n] = g.scene;
+        (kitWaiters[n] ?? []).forEach((f) => f(g.scene.clone()));
+        delete kitWaiters[n];
+      });
+  }
+  const have = kit[name];
+  if (have) use(have.clone());
+  else (kitWaiters[name] ??= []).push(use);
+}
+
 /** The run 4 offspring (rigged, clips idle, walk, crawl, feed, stagger, stunned, recoil, stunshut, leap, die), once loaded. */
 let offspringModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number } | null = null;
 
@@ -1721,8 +1752,46 @@ export class World {
       for (const gh of gatehouses(b.center, shrine.gimmicks.gatehouses)) {
         for (const t of gh.towers)
           for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) gateTiles.add((t.y + dy) * W + t.x + dx);
-        this.shrineGroup.add(makeGatehouse(this.worldX(b, gh.x), this.worldZ(b, gh.y), gh.angle));
+        // The grey-box gatehouse stands until the modelled one is in.
+        const box = makeGatehouse(this.worldX(b, gh.x), this.worldZ(b, gh.y), gh.angle);
+        const into = this.shrineGroup;
+        into.add(box);
+        withKit("gatehouse", (o) => {
+          // The model's doorway runs along its z; here you walk it along the spoke.
+          o.position.set(this.worldX(b, gh.x), 0, this.worldZ(b, gh.y));
+          o.rotation.y = Math.PI / 2 - gh.angle;
+          into.remove(box);
+          into.add(o);
+        });
       }
+    if (shrine.gimmicks.turntable && drawnSky) {
+      // The pit's crater rim is one modelled ring, not wall props; the hub sits flush with the ground.
+      const cx = this.worldX(b, b.center.x), cz = this.worldZ(b, b.center.y), into = this.shrineGroup;
+      const rimTiles: number[] = [];
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const r = Math.hypot(x - b.center.x, y - b.center.y);
+          if (b.tiles[y * W + x] === Tile.Wall && r > 13 && r <= 16 && !gateTiles.has(y * W + x)) rimTiles.push(y * W + x);
+        }
+      rimTiles.forEach((i) => gateTiles.add(i));
+      for (let i = 0; i < 8; i++)
+        withKit("crater-rim", (o) => {
+          o.position.set(cx, -0.25, cz);
+          o.scale.set(14.4 / 13.5, 1, 14.4 / 13.5);
+          o.rotation.y = (i * Math.PI) / 4;
+          into.add(o);
+        });
+      withKit("wheel-hub", (o) => {
+        o.position.set(cx, -0.66, cz);
+        into.add(o);
+      });
+      withKit("rim-bell", (o) => {
+        const a = Math.PI * 1.625;
+        o.position.set(cx + Math.cos(a) * 14.4, 1.2, cz + Math.sin(a) * 14.4);
+        o.rotation.y = Math.PI / 2 - a;
+        into.add(o);
+      });
+    }
     if (th.wall === "house") {
       const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
       for (let y = 1; y < H - 1; y++)
@@ -1751,7 +1820,16 @@ export class World {
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
           const court = Math.max(Math.abs(x - b.center.x), Math.abs(y - b.center.y)) <= 4;
-          this.addProp(court && th.deflector ? th.deflector : th.boulder, wx, wz, court && th.deflector ? 1.3 : 0.9, 1.05, seed);
+          if (drawnSky && th.lava) {
+            // On the forge roads a boulder is a slag heap or a pile of rubble.
+            const into = this.shrineGroup, s = seed;
+            withKit(s % 2 ? "slag-heap-small" : "rubble", (o) => {
+              o.position.set(wx, 0, wz);
+              o.rotation.y = s * 1.7;
+              o.scale.setScalar(s % 2 ? 0.75 : 0.6);
+              into.add(o);
+            });
+          } else this.addProp(court && th.deflector ? th.deflector : th.boulder, wx, wz, court && th.deflector ? 1.3 : 0.9, 1.05, seed);
         } else if (t === Tile.Bloom) this.shrineGroup.add(makePetals(wx, wz, seed));
         else if (t === Tile.CrystalA || t === Tile.CrystalB) this.shrineGroup.add(makeMirror(wx, wz, t === Tile.CrystalA, th.crystal ?? "#e6c8ff"));
         else if (t === Tile.Vent) {
@@ -2540,6 +2618,17 @@ export class World {
           if (k % 2 === 0 && br.slab.parent) this.wheel.attach(br.slab.parent);
           else br.slab.visible = false;
         }
+        // Four modelled spokes take the place of the slab decks once they are in.
+        const wheel = this.wheel, decks = this.bridges.filter((br) => br.wheel);
+        for (let k = 0; k < 4; k++)
+          withKit("wheel-spoke", (o) => {
+            const a = (k * Math.PI) / 2;
+            o.position.set(Math.cos(a) * 8.2, -0.3, Math.sin(a) * 8.2);
+            o.rotation.y = Math.PI / 2 - a;
+            o.scale.set(1, 1, 9.6 / 9);
+            wheel.add(o);
+            decks.forEach((br) => (br.slab.visible = false));
+          });
       }
       if (period && this.wheel) {
         // It stands still between bells, draws back a touch as a warning, then swings to the next landings in one tick.
@@ -2578,6 +2667,11 @@ export class World {
           m = makeMist(steam.r);
           m.scale.setScalar(0.01);
           this.shrineGroup.add(m);
+          const into = this.shrineGroup;
+          withKit("vent-chimney", (o) => {
+            o.position.set(this.worldX(b, v.x), 0, this.worldZ(b, v.y));
+            into.add(o);
+          });
           this.mists.push(m);
         }
         const goal = steamOn(st.snap.tick, steam.period, steam.on, i) ? 1 : 0.01;

@@ -576,7 +576,7 @@ export const THEMES: Record<string, Theme> = {
   },
   "ember-road": {
     name: "Ember Road",
-    floor: "misty-stones",
+    floor: "ember-road",
     grass: "#5a4a30",
     soil: "#5a2a18",
     rock: "#4a3a3a",
