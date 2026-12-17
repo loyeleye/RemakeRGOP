@@ -1240,6 +1240,13 @@ function drawBackdrop(now: number) {
     if (jump) (cam.cx = tx), (cam.cy = ty);
     cam.cx += (tx - cam.cx) * 0.04;
     cam.cy += (ty - cam.cy) * 0.04;
+  } else if (captureClose) {
+    // A still for looking closely at one corner of a shrine (tools/reel-capture.cjs).
+    cam.fitBoard(shrine.board);
+    cam.scale *= captureClose.zoom;
+    cam.yaw = 0;
+    cam.cx = captureClose.x;
+    cam.cy = captureClose.y;
   } else {
     cam.cx = shrine.board.width / 2;
     cam.cy = shrine.board.height / 2;
@@ -1256,6 +1263,7 @@ function drawBackdrop(now: number) {
 const reelCapture = new URLSearchParams(location.search).has("reelcapture");
 /** ?reelcapture: record this beat on another shrine (the mock game's other maps). */
 let captureShrine: string | null = null;
+let captureClose: { x: number; y: number; zoom: number } | null = null;
 let modelsAsked = false;
 function askModels() {
   if (modelsAsked) return;
@@ -1393,10 +1401,11 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
 // Read-only hook for the browser smoke test (tools/smoke.cjs).
 (window as unknown as { lanternfall: object }).lanternfall = {
   /** ?reelcapture only: draw reel beat `i` at `ms` on the clock (tools/reel-capture.cjs). */
-  reelFrame: (i: number, ms: number, shrine?: string) => {
+  reelFrame: (i: number, ms: number, shrine?: string, close?: { x: number; y: number; zoom: number }) => {
     if (!reelCapture) return;
     beat = i;
     captureShrine = shrine ?? null;
+    captureClose = close ?? null;
     drawBackdrop(ms);
   },
   snap: () => snap,

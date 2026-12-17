@@ -1842,6 +1842,22 @@ export class World {
         } else if (t === Tile.Stair) {
           // Stairs are two treads up to the high ground, which is drawn as one slab (addTerraces).
           const top = HIGH_Y / 2;
+          if (drawnSky) {
+            // On the forge the way up is a scramble: boulders against the cliff, each a little higher than the last.
+            let dx = 0, dy = 0;
+            for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (b.tiles[(y + ey) * W + x + ex] === Tile.High) { dx = ex; dy = ey; break; }
+            const h = (k: number) => { const s = Math.sin((x * 12.9898 + y * 78.233 + k * 37.7) ) * 43758.5453; return s - Math.floor(s); };
+            const rocks: number[][] = [];
+            const steps = [[-0.42, 0.2, 0.7], [-0.04, 0.4, 0.8], [0.34, 0.6, 0.86]] as const;
+            steps.forEach(([along, topY, size], k) => {
+              const side = (h(k) - 0.5) * 0.3;
+              rocks.push([wx + dx * along - dy * side, topY - size * 0.36, wz + dy * along + dx * side, size, 0.72, 0.25 + h(k + 5) * 0.5]);
+              // Smaller rocks wedged either side, so it reads as a tumble and not a ladder.
+              for (const s of [-1, 1]) rocks.push([wx + dx * (along + (h(k + 9 * s) - 0.5) * 0.2) - dy * s * (0.34 + h(k + s) * 0.14), topY * 0.6 - 0.12, wz + dy * (along + (h(k + 9 * s) - 0.5) * 0.2) + dx * s * (0.34 + h(k + s) * 0.14), 0.3 + h(k + 3 * s) * 0.2, 0.8, h(k + 7 * s) * 0.6]);
+            });
+            this.addRocks(this.shrineGroup, rocks, new THREE.Color("#4a4446"), new THREE.Color("#9a9092"));
+            continue;
+          }
           const blk = new THREE.Mesh(new THREE.BoxGeometry(1, top, 1), stairMat);
           blk.position.set(wx, top / 2, wz);
           blk.castShadow = blk.receiveShadow = true;
@@ -2178,7 +2194,8 @@ export class World {
     };
     const pool = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.Water ? 1 : 0);
     const glow = new THREE.Color("#7a2408");
-    const dark = new THREE.Color(forge ? "#3a2a22" : "#5c5546"), mid = new THREE.Color(forge ? "#6a4e3c" : "#8a8068");
+    const seam: number[] = [], rocks: number[][] = [];
+    const dark = new THREE.Color(forge ? "#2a2526" : "#5c5546"), mid = new THREE.Color(forge ? "#8f888a" : "#8a8068");
     type V = { x: number; z: number; cross: boolean };
     for (let cy = 0; cy < H * R; cy++)
       for (let cx = 0; cx < W * R; cx++) {
@@ -2197,7 +2214,7 @@ export class World {
         for (let i = 1; i + 1 < poly.length; i++)
           for (const p of [poly[0]!, poly[i]!, poly[i + 1]!]) {
             top.push(p.x, HIGH_Y, p.z);
-            topUv.push(p.x * 0.25, p.z * 0.25);
+            topUv.push(p.x * 0.2, p.z * 0.2);
           }
         for (let i = 0; i < poly.length; i++) {
           const p = poly[i]!, q = poly[(i + 1) % poly.length]!;
@@ -2219,14 +2236,44 @@ export class World {
             return (pool(x0, y0) * (1 - fx) + pool(x0 + 1, y0) * fx) * (1 - fy) + (pool(x0, y0 + 1) * (1 - fx) + pool(x0 + 1, y0 + 1) * fx) * fy;
           };
           const wp = Math.min(1, wet(p.x, p.z) * 1.6), wq = Math.min(1, wet(q.x, q.z) * 1.6);
+          const n = hash(Math.round(mx * 2), Math.round(mz * 2)), n2 = hash(Math.round(mx * 2) + 31, Math.round(mz * 2) + 17);
+          if (forge) {
+            // A mesa: a cliff of basalt columns, each standing a little proud of the last and broken off
+            // at its own height, with a seam of heat and a crust of cooled rock where it stands in lava.
+            const shade = (k: number, f: number) => {
+              const c = dark.clone().lerp(mid, f).multiplyScalar(0.75 + k * 0.5);
+              return c;
+            };
+            const face = (a: number[], c: number[], d: number[], e: number[], top: THREE.Color, foot: THREE.Color) => {
+              quad(a, c, d, e, wall);
+              for (let k = 0; k < 6; k++) { const cc = k === 0 || k === 1 || k === 3 ? top : foot; wallCol.push(cc.r, cc.g, cc.b); }
+            };
+            const w = (wp + wq) / 2;
+            const foot = shade(n, 0.1).lerp(glow, w * 0.5);
+            face([p.x, yTop, p.z], [q.x, yTop, q.z], [p.x + nx * 0.05, 0, p.z + nz * 0.05], [q.x + nx * 0.05, 0, q.z + nz * 0.05], shade(n, 0.5), foot);
+            // The column in front of the cliff.
+            const o = 0.16 + n * 0.34, ht = yTop * (0.35 + n2 * 0.5);
+            const P = [p.x + nx * o, p.z + nz * o], Q = [q.x + nx * o, q.z + nz * o];
+            const cTop = shade(n2, 0.75), cFace = shade(n2, 0.35);
+            face([p.x, ht, p.z], [q.x, ht, q.z], [P[0]!, ht, P[1]!], [Q[0]!, ht, Q[1]!], cTop, cTop);
+            face([P[0]!, ht, P[1]!], [Q[0]!, ht, Q[1]!], [P[0]!, 0, P[1]!], [Q[0]!, 0, Q[1]!], cFace, foot);
+            face([p.x, ht, p.z], [P[0]!, ht, P[1]!], [p.x, 0, p.z], [P[0]!, 0, P[1]!], cFace, foot);
+            face([q.x, ht, q.z], [Q[0]!, ht, Q[1]!], [q.x, 0, q.z], [Q[0]!, 0, Q[1]!], cFace, foot);
+            if (w > 0.25) {
+              // The seam of heat at the lava line, and beyond it the black crust.
+              quad([P[0]!, 0.06, P[1]!], [Q[0]!, 0.06, Q[1]!], [P[0]! + nx * 0.34, 0.045, P[1]! + nz * 0.34], [Q[0]! + nx * 0.34, 0.045, Q[1]! + nz * 0.34], seam);
+              if (n > 0.3) rocks.push([mx + nx * (o + 0.42 + n2 * 0.25), 0.04, mz + nz * (o + 0.42 + n2 * 0.25), 0.3 + n * 0.32, 0.45, n2 * 0.25]);
+            } else if (n > 0.62) {
+              // On dry ground, fallen rock lies along the foot.
+              rocks.push([mx + nx * (o + 0.2 + n2 * 0.3), 0.05, mz + nz * (o + 0.2 + n2 * 0.3), 0.22 + n2 * 0.3, 0.7, 0.2 + n * 0.5]);
+            }
+            continue;
+          }
           const lp = 0.2 + wp * 0.75, lq = 0.2 + wq * 0.75;
           quad([p.x, yTop, p.z], [q.x, yTop, q.z], [p.x + nx * lp, wp * 0.04, p.z + nz * lp], [q.x + nx * lq, wq * 0.04, q.z + nz * lq], wall);
-          const n = hash(Math.round(mx * 2), Math.round(mz * 2));
           for (let k = 0; k < 6; k++) {
             const up = k === 0 || k === 1 || k === 3;
             const c = (up ? mid : dark).clone().multiplyScalar(0.85 + n * 0.3);
-            // The foot of a buttress is scorched and lit from below.
-            if (!up && forge) c.lerp(glow, (k === 2 ? wp : k === 4 ? wq : (wp + wq) / 2) * 0.55);
             wallCol.push(c.r, c.g, c.b);
           }
           quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x - nx * 0.3, yTop + 0.05, p.z - nz * 0.3], [q.x - nx * 0.3, yTop + 0.05, q.z - nz * 0.3], cap);
@@ -2243,10 +2290,16 @@ export class World {
       m.castShadow = m.receiveShadow = true;
       g.add(m);
     };
-    const slag = forge ? tex("textures/ember-road-slag.webp", 1) : null;
-    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffe9d2" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : null;
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffffff" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
     mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide }), undefined, wallCol);
-    mesh(cap, new THREE.MeshStandardMaterial({ color: forge ? "#b89a7c" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
+    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
+    if (seam.length) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(seam, 3));
+      g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#ffa028", side: THREE.DoubleSide })));
+    }
+    this.addRocks(g, rocks, new THREE.Color("#0c0a0a"), new THREE.Color("#5a463c"));
   }
 
   /**
@@ -2324,6 +2377,24 @@ export class World {
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }));
     mesh.castShadow = mesh.receiveShadow = true;
     g.add(mesh);
+    // Scree: fallen rock along the foot, so the mountain grows out of the ground and doesn't sit on it.
+    const scree: number[][] = [];
+    for (const k of crags) {
+      const x = k % W, y = (k - x) / W;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || crags.has(ny * W + nx)) continue;
+        const t = b.tiles[ny * W + nx];
+        if (t === Tile.Edge || t === Tile.Rift) continue;
+        for (let r = 0; r < 2; r++) {
+          const h1 = hash(x * 3 + dx + r * 7, y * 3 + dy), h2 = hash(x + r * 13, y * 5 + dx), h3 = hash(x * 7 + r, y + dy * 3);
+          if (h1 < 0.35) continue;
+          const out = 0.3 + h2 * 0.45, along = (h3 - 0.5) * 0.9, s = 0.28 + h1 * h2 * 0.6;
+          scree.push([this.worldX(b, x) + dx * out + dy * along, s * 0.18, this.worldZ(b, y) + dy * out + dx * along, s, 0.75, h3 * 0.7]);
+        }
+      }
+    }
+    this.addRocks(g, scree, base.clone().multiplyScalar(0.7), top.clone().multiplyScalar(1.1));
     if (peak.d >= 6) {
       // A volcano on the deepest ground of the biggest field (and its twin on the far side, if the map is turned).
       for (const k of crags) {
@@ -2334,6 +2405,22 @@ export class World {
         g.add(vol);
       }
     }
+  }
+
+  /** A scatter of flat-shaded rocks, drawn as one instanced mesh. Each: x, y (centre), z, size, squash, tint 0..1. */
+  private addRocks(g: THREE.Group, rocks: number[][], dark: THREE.Color, light: THREE.Color) {
+    if (!rocks.length) return;
+    const mesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }), rocks.length);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+    rocks.forEach((r, i) => {
+      e.set(r[5]! * 2.1, r[5]! * 6.3 + i, r[3]! * 3.7);
+      q.setFromEuler(e);
+      m.compose(new THREE.Vector3(r[0]!, r[1]!, r[2]!), q, new THREE.Vector3(r[3]!, r[3]! * r[4]!, r[3]!));
+      mesh.setMatrixAt(i, m);
+      mesh.setColorAt(i, c.copy(dark).lerp(light, r[5]!));
+    });
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
   }
 
   private addProp(kind: PropKind, x: number, z: number, height: number, footprint: number, seed: number) {
