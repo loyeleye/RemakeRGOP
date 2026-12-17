@@ -540,36 +540,6 @@ export class TokenFx {
         };
       }
 
-      // Moonbeam (no model yet): a bright core with two motes that shoot far out along a line
-      // and snap back, and every 3 s a wide ring stretches out across the ground.
-      case "reach": {
-        const beat = new Beat(3, off);
-        const core = overModel(sprite("dot", col, 2.6));
-        this.float.add(core);
-        const motes = [sprite("star", "#e9fff6", 2.6), sprite("star", "#e9fff6", 2.6)];
-        this.float.add(...motes);
-        const ring = groundDecal("ring", col, 1.8);
-        this.root.add(ring);
-        const trail = this.pool("dot", col, 1.8);
-        return (t, dt) => {
-          const b = beat.at(t);
-          core.scale.setScalar(S * (0.55 + 0.1 * Math.sin(t * 6)));
-          const out = b < 1.2 ? Math.sin((b / 1.2) * Math.PI) : 0;
-          motes.forEach((m, i) => {
-            const a = t * 0.8 + i * Math.PI;
-            m.position.copy(onRing(R * (0.6 + 2.2 * out), a, 0));
-            m.scale.setScalar(S * (0.16 + 0.1 * out));
-            m.material.rotation = t * 3;
-            if (out > 0.1 && Math.random() < dt * 30) trail.emit(m.position, V(), { life: 0.35, size0: S * 0.08, size1: 0, alpha: 0.7 });
-          });
-          const u = b / 1.4;
-          ring.visible = u < 1;
-          ring.position.y = 0.02;
-          ring.scale.setScalar(S * (0.6 + 4 * u));
-          (ring.material as THREE.MeshBasicMaterial).opacity = (1 - u) * 0.8;
-        };
-      }
-
       // Fetcher: two tiny glow-bugs loop round the lantern on wobbly paths, leaving faint
       // trails; every 4 s the lantern breathes brighter and lets out a little puff of sparkles.
       case "fetch": {
@@ -592,6 +562,56 @@ export class TokenFx {
           glow.scale.setScalar(S * (0.8 + 0.6 * g));
           glow.material.opacity = 0.35 + 0.45 * g;
           if (beat.hit(t)) for (let i = 0; i < 10; i++) puff.emit(V(0, 0, 0), V(rnd(-1, 1), rnd(0.2, 1.2), rnd(-1, 1)).normalize().multiplyScalar(S * 1.2), { life: rnd(0.7, 1.1), size0: S * 0.14, size1: 0, drag: 1.5, twinkle: 16 });
+        };
+      }
+      // Moonbeam (reach): a moon glows in the crystal and silver motes drift up; every 4 s a
+      // beam of moonlight shoots out sideways, twice as far as you'd expect, and two rings
+      // spread on the ground, the second at double the first's reach.
+      case "reach": {
+        const beat = new Beat(4, off);
+        const moon = overModel(sprite("dot", "#e8f0ff", 2.2));
+        const tip = sprite("star", "#f2f6ff", 2.6);
+        this.float.add(moon, tip);
+        const N = 36;
+        const beads = Array.from({ length: N }, () => {
+          const b = sprite("dot", col, 2);
+          this.float.add(b);
+          return b;
+        });
+        const rings = [0, 1].map(() => {
+          const r = groundDecal("ring", col, 1.7);
+          this.root.add(r);
+          return r;
+        });
+        const motes = this.pool("star", "#eef3ff", 2.2);
+        let dir = rnd(0, Math.PI * 2);
+        return (t, dt) => {
+          if (beat.hit(t)) dir = rnd(0, Math.PI * 2);
+          const b = beat.at(t);
+          const grow = Math.min(1, b / 0.45), fade = b < 1 ? 1 : Math.max(0, 1 - (b - 1) / 0.4);
+          const on = fade > 0;
+          const L = S * 3.6 * (1 - Math.pow(1 - grow, 3));
+          const d = V(Math.cos(dir), 0.08, Math.sin(dir));
+          beads.forEach((s, i) => {
+            const u = i / (N - 1);
+            s.visible = on;
+            s.position.copy(d).multiplyScalar(S * 0.25 + L * u);
+            s.scale.setScalar(S * (0.26 - 0.16 * u) * fade * (0.85 + 0.15 * Math.sin(t * 20 + i)));
+            s.material.opacity = 0.75 * (1 - 0.5 * u);
+          });
+          tip.visible = on;
+          tip.position.copy(d).multiplyScalar(S * 0.25 + L);
+          tip.scale.setScalar(S * 0.4 * fade);
+          tip.material.rotation = t * 2;
+          moon.scale.setScalar(S * (0.45 + 0.25 * (on ? fade * (1 - grow * 0.5) : 0) + 0.05 * Math.sin(t * 3)));
+          rings.forEach((r, i) => {
+            const u = (b - 0.2 - i * 0.3) / 1.1;
+            r.visible = u > 0 && u < 1;
+            r.position.y = 0.02;
+            r.scale.setScalar(S * (0.5 + (i ? 4.4 : 2.2) * u));
+            (r.material as THREE.MeshBasicMaterial).opacity = (1 - u) * 0.75;
+          });
+          if (Math.random() < dt * 3) motes.emit(V(rnd(-1, 1), rnd(-0.6, 0.2), rnd(-1, 1)).normalize().multiplyScalar(S * 0.35), V(0, S * 0.45, 0), { life: 1.3, size0: S * 0.1, size1: 0, twinkle: 10 });
         };
       }
     }

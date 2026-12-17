@@ -254,8 +254,7 @@ export function loadOffspringModel() {
 }
 
 export function loadTokenModels() {
-  // Moonbeam has no model yet: its token is drawn in code.
-  for (const k of POWER_KINDS.filter((k) => k !== "reach"))
+  for (const k of POWER_KINDS)
     loadGlb(`models/powerups/${k}.glb`, (g) => {
       g.scene.traverse((o) => {
         const m = o as THREE.Mesh;
