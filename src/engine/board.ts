@@ -88,6 +88,9 @@ export class Board {
   /** Mist: tiles that block sight (but not walking or wisps) this tick, or null for none. */
   fog: Uint8Array | null = null;
 
+  /** Sundial shadows: tiles a wisp can't enter this tick (walkers and sight pass), or null for none. */
+  shade: Uint8Array | null = null;
+
   /**
    * How many wisp moves each tile is from the bank zone (-1 where a wisp can't get there).
    * Used to lay sun glyphs and to send a relayed wisp the short way in.
@@ -128,6 +131,7 @@ export class Board {
   passable(p: Pt, who: Mover): boolean {
     const t = this.tile(p);
     if (who === Mover.Sight && this.fog && this.inside(p) && this.fog[p.y * this.width + p.x]) return false;
+    if (who === Mover.Wisp && this.shade && this.inside(p) && this.shade[p.y * this.width + p.x]) return false;
     switch (t) {
       case Tile.Wall:
         return false;

@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Tile, type Board } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, gateOpen, mistBanks, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, gateOpen, mistBanks, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { armSamples, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -739,6 +739,12 @@ function makePetals(x: number, z: number, seed: number): THREE.Group {
   return g;
 }
 
+/** Sundial: how many ticks before the shadows swing their next place shows. */
+const SUNDIAL_WARN = 5;
+const shadeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const shadeMat = new THREE.MeshBasicMaterial({ color: "#120c24", transparent: true, opacity: 0.72, depthWrite: false });
+const shadeNextMat = new THREE.MeshBasicMaterial({ color: "#2a2050", transparent: true, opacity: 0.25, depthWrite: false });
+
 function poolMask(b: Board, kind: Tile): THREE.Texture | null {
   const PX = 16;
   const c = document.createElement("canvas");
@@ -989,6 +995,8 @@ export class World {
   private gimmicks: Shrine["gimmicks"] = {};
   private plates: { glow: THREE.MeshStandardMaterial; q: string }[] = [];
   private mists: THREE.Group[] = [];
+  /** Sundial shadows: what's drawn now (position and whether the next one shows) and its meshes. */
+  private shade: { key: string; group: THREE.Group } | null = null;
   private mossRigs = new Map<number, THREE.Group>();
   private mossHp = new Map<number, { hp: number; hit: number }>();
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
@@ -1187,6 +1195,41 @@ export class World {
     return y - b.height / 2 + 0.5;
   }
 
+  /** The sundial's two shadows, and for the last few ticks a faint mark of where they fall next. */
+  private drawShade(b: Board, tick: number) {
+    const period = this.gimmicks.sundial!;
+    const k = sundialStep(tick, period);
+    const soon = period - (tick % period) <= SUNDIAL_WARN;
+    const key = `${k}${soon ? "+" : ""}`;
+    if (this.shade?.key === key) return;
+    if (this.shade) this.shrineGroup.remove(this.shade.group);
+    const group = new THREE.Group();
+    // Each shadow is one long band from the dial's mark to the far end of its tiles, so the
+    // see-through bands never overlap themselves.
+    const lay = (step: number, mat: THREE.Material, y: number) => {
+      const c = b.center;
+      for (const a of [(step * Math.PI) / 4, (step * Math.PI) / 4 + Math.PI]) {
+        const ux = Math.cos(a), uy = Math.sin(a);
+        let far = SUNDIAL_FROM;
+        for (const p of sundialTiles(b, step)) {
+          const along = (p.x - c.x) * ux + (p.y - c.y) * uy;
+          if (along > 0) far = Math.max(far, along);
+        }
+        const from = SUNDIAL_FROM - 0.5, len = far + 0.5 - from;
+        const m = new THREE.Mesh(shadeGeo, mat);
+        m.scale.set(len, 1, 1.25);
+        m.rotation.y = -a;
+        const mid = from + len / 2;
+        m.position.set(this.worldX(b, c.x) + ux * mid, y, this.worldZ(b, c.y) + uy * mid);
+        group.add(m);
+      }
+    };
+    lay(k, shadeMat, 0.04);
+    if (soon) lay((k + 1) % 8, shadeNextMat, 0.035);
+    this.shrineGroup.add(group);
+    this.shade = { key, group };
+  }
+
   // -------------------------------------------------------------- the static shrine
 
   private buildShrine(shrine: Shrine) {
@@ -1196,6 +1239,7 @@ export class World {
     this.vents = [];
     this.plates = [];
     this.mists = [];
+    this.shade = null;
     this.mossRigs.clear();
     this.mossHp.clear();
     this.mossBits = [];
@@ -1422,6 +1466,17 @@ export class World {
     }
 
     for (const r of shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
+    if (shrine.gimmicks?.sundial) {
+      // The dial's hour marks: a bronze peg where each of the eight shadow lines begins.
+      const bronze = new THREE.MeshStandardMaterial({ color: "#b8863a", metalness: 0.6, roughness: 0.35, emissive: "#3a2008" });
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.5, 12), bronze);
+        peg.position.set(this.worldX(b, b.center.x) + Math.cos(a) * (SUNDIAL_FROM - 0.8), 0.25, this.worldZ(b, b.center.y) + Math.sin(a) * (SUNDIAL_FROM - 0.8));
+        peg.castShadow = true;
+        g.add(peg);
+      }
+    }
 
     // The brazier dais: stepped stone circles, the brazier model, fire, a pillar of light.
     const c = b.center;
@@ -1924,6 +1979,7 @@ export class World {
         gt.lift += (goal - gt.lift) * 0.15;
         gt.grille.position.y = gt.lift;
       }
+    if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick);
     if (this.gimmicks.mist) {
       // The banks drift smoothly between ticks.
       const banks = mistBanks(st.snap.tick - 1 + Math.min(1, st.t), b.center);

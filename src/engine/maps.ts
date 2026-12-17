@@ -54,6 +54,11 @@ export interface Gimmicks {
   mist?: boolean;
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
   plates?: boolean;
+  /**
+   * A sundial: two shadows, opposite each other, run from the archways to the coast and swing an
+   * eighth of a turn every this many ticks. A wisp can't be pulled into a shadow; walkers cross freely.
+   */
+  sundial?: number;
   /** Sun glyph bands every this many wisp moves out along the way in; a wisp left on one is relayed this many tiles less 2. */
   glyphs?: number;
 }
@@ -851,6 +856,35 @@ export const SHRINE_DEFS: ShrineDef[] = [
       "..........::.................::..........",
       "..........::.................::..........",
       ".....................",
+    ],
+  },
+  {
+    id: "sundial-court",
+    name: "Sundial Court",
+    blurb: "A round marble court with the brazier at the hub of a giant sundial. Two long shadows swing an eighth of a turn every 15 ticks; no wisp can be pulled across a shadow. Read the dial and time your shots.",
+    isle: { radius: 13.3, squareness: 2, coves: 0.03, heads: 0.03, seed: 41 },
+    rings: [{ radius: 5, style: "open", stones: 3 }],
+    gimmicks: { sundial: 15 },
+    rows: [
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                                     ",
+      "                .....                ",
+      "             ..o.....o..             ",
+      "          #...............#          ",
+      "          .................          ",
+      "         ..o..a.......b..o..         ",
+      "        .....................        ",
+      "      #..a.................b..#      ",
+      "       .......................       ",
+      "      ..o...................o..      ",
+      "      .........................      ",
+      "      ......o...........o......      ",
+      "     .1.......................2.     ",
+      "     ...........................     ",
+      "     ..............",
     ],
   },
 ];

@@ -517,6 +517,36 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  "sundial-court": {
+    name: "Sundial Court",
+    floor: "tidepool-steps",
+    grass: "#7aa850",
+    soil: "#a07848",
+    rock: "#e0d4c0",
+    sky: { ...DAY_SKY, haze: "#f2e0c0" },
+    fog: "#c8dcf0",
+    clouds: "#ffffff",
+    hemi: ["#fff4e0", "#7a7058", 1.2],
+    sun: ["#fff2d8", 3.2],
+    exposure: 1.02,
+    wall: "column",
+    boulder: "hydrangea",
+    tint: "#f4ece0",
+    particles: "pollen",
+    scatter: (size, seed) => (seed % 2 ? makeColumn(size * 0.8, seed) : makeTree(size, seed)),
+    decorate(d) {
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * (1.02 + (i / 11) * 0.96);
+        const p = d.ring(a, 1.3);
+        if (i % 2) add(d.group, makeColumn(2.6, i), p.x, 0, p.z);
+        else add(d.group, makeTree(1.6 + (i % 3) * 0.3, i + 30), p.x, 0, p.z);
+      }
+      d.tiers.forEach((t, i) => {
+        add(t.group, makeColumn(2, i + 5), t.r * 0.3, 0, 0);
+        add(t.group, makeTree(1.5, i * 4 + 2), -t.r * 0.35, 0, t.r * 0.2);
+      });
+    },
+  },
 };
 
 export function themeFor(id: string): Theme {

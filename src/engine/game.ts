@@ -34,6 +34,33 @@ export function gateOpen(tick: number, period: number, dx: number, dy: number) {
   return (Math.floor(tick / period) % 2 === 0) === eastWest;
 }
 
+/** Where a sundial's shadows lie, from SUNDIAL_FROM tiles out to the edge of the board. */
+export const SUNDIAL_FROM = 7;
+
+/** Which of the sundial's eight positions it's in on this tick. */
+export function sundialStep(tick: number, period: number) {
+  return Math.floor(tick / period) % 8;
+}
+
+/** The tiles of the two opposite shadows at position k (0 points east, then an eighth of a turn clockwise each). */
+export function sundialTiles(board: Board, k: number): Pt[] {
+  const c = board.center;
+  const out: Pt[] = [];
+  const seen = new Set<number>();
+  for (const a of [(k * Math.PI) / 4, (k * Math.PI) / 4 + Math.PI]) {
+    const reach = Math.hypot(board.width, board.height);
+    for (let d = SUNDIAL_FROM; d <= reach; d += 0.25) {
+      const p = pt(Math.round(c.x + Math.cos(a) * d), Math.round(c.y + Math.sin(a) * d));
+      if (!board.inside(p)) break;
+      const i = p.y * board.width + p.x;
+      if (seen.has(i)) continue;
+      seen.add(i);
+      if (board.tile(p) !== Tile.Edge) out.push(p);
+    }
+  }
+  return out;
+}
+
 /** Does a vent erupt on this tick? */
 export function ventErupts(tick: number, period: number) {
   return tick % period === 0;
@@ -466,8 +493,9 @@ export class Game {
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || gm.mist || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     if (gm.glyphs) this.flow = this.board.bankFlow();
+    if (gm.sundial) this.setShade();
     if (moss) this.board.tiles.forEach((t, i) => t === Tile.Moss && this.mossHp.set(i, MOSS_HP));
     if (gm.mist) this.setMist();
     if (gp) {
@@ -615,6 +643,7 @@ export class Game {
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
     if (g?.mist) this.setMist();
+    if (g?.sundial && (this.tick === 1 || this.tick % g.sundial === 0)) this.setShade();
     if (this.mossHp.size && this.tick % MOSS_GROW === 0) this.growMoss();
     if (g?.vents && ventErupts(this.tick, g.vents)) {
       const c = this.board.center;
@@ -820,6 +849,15 @@ export class Game {
       }
     }
     if (changed) this.board.version++;
+  }
+
+  /** Lay the sundial's shadows where they fall on this tick. */
+  private setShade() {
+    const b = this.board;
+    const shade = b.shade ?? (b.shade = new Uint8Array(b.width * b.height));
+    shade.fill(0);
+    for (const p of sundialTiles(b, sundialStep(this.tick, this.shrine.gimmicks.sundial!))) shade[p.y * b.width + p.x] = 1;
+    b.version++;
   }
 
   /** Lay this tick's mist: it hides what's behind it, but walkers and wisps go through. */
