@@ -2528,6 +2528,9 @@ export class World {
       });
     const wall = shrine.gimmicks.townWall;
     if (wall) {
+      const wallMat = new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-wall.webp", 1), color: "#c9cbd6", roughness: 0.95 });
+      const copeMat = new THREE.MeshStandardMaterial({ color: "#8f909c", roughness: 0.9 });
+      const snowMat = new THREE.MeshStandardMaterial({ color: "#f2f6ff", roughness: 1 });
       wall.forEach(([x0, y0], i) => {
         const [x1, y1] = wall[(i + 1) % wall.length]!;
         const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round((len - 3) / 2)), ang = Math.atan2(y1 - y0, x1 - x0);
@@ -2536,18 +2539,49 @@ export class World {
           o.scale.setScalar(1.25);
           g.add(o);
         });
-        for (let k = 0; k < n; k++) {
-          const t = (1.5 + (k + 0.5) * ((len - 3) / n)) / len;
-          // The aqueduct comes in over the wall at the top point: leave its gap.
-          const px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t;
-          if (Math.abs(px) < 3 && py < -55) continue;
-          withModel(`${id}/town-wall`, (o) => {
-            o.position.set(X(px), 0, Z(py));
-            o.rotation.y = -ang;
-            o.scale.set((len - 3) / n / 2, 1, 1);
-            g.add(o);
-          });
+        // One joined curtain wall from turret to turret: coursed stone, a walk along the top with
+        // battlements, and snow lying on it. The aqueduct comes in over the top point, so the two
+        // walls that meet there stop short of it.
+        void n;
+        const gapA = Math.abs(x0) < 1 && y0 < -55 ? 3.5 : 0.6, gapB = Math.abs(x1) < 1 && y1 < -55 ? 3.5 : 0.6;
+        const run = len - gapA - gapB, mid = (gapA + run / 2) / len;
+        const cx = X(x0 + (x1 - x0) * mid), cz = Z(y0 + (y1 - y0) * mid);
+        const HGT = 2.7, THICK = 1.3;
+        const piece = (geo: THREE.BufferGeometry, mat: THREE.Material, along: number, y: number, out = 0) => {
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(cx + Math.cos(ang) * along - Math.sin(ang) * out, y, cz + Math.sin(ang) * along + Math.cos(ang) * out);
+          m.rotation.y = -ang;
+          m.castShadow = m.receiveShadow = true;
+          g.add(m);
+          return m;
+        };
+        const body = new THREE.BoxGeometry(run, HGT, THICK);
+        // Courses run level along the wall: one repeat of the stone every 3 units, on every face.
+        const uv = body.attributes.uv!, pos = body.attributes.position!, nor = body.attributes.normal!;
+        for (let q = 0; q < uv.count; q++) {
+          const side = Math.abs(nor.getX(q)) > 0.5 ? pos.getZ(q) : pos.getX(q);
+          uv.setXY(q, side / 3, Math.abs(nor.getY(q)) > 0.5 ? pos.getZ(q) / 3 : pos.getY(q) / 3);
         }
+        piece(body, wallMat, 0, HGT / 2);
+        piece(new THREE.BoxGeometry(run, 0.14, THICK + 0.3), copeMat, 0, HGT + 0.07);
+        piece(new THREE.BoxGeometry(run, 0.1, THICK - 0.5), snowMat, 0, HGT + 0.19);
+        const teeth = Math.max(2, Math.floor(run / 1.6));
+        const merlon = new THREE.BoxGeometry(0.8, 0.55, 0.32), cap = new THREE.BoxGeometry(0.86, 0.09, 0.4);
+        const im = new THREE.InstancedMesh(merlon, copeMat, teeth * 2), ic = new THREE.InstancedMesh(cap, snowMat, teeth * 2);
+        const d = new THREE.Object3D();
+        for (let k = 0; k < teeth; k++)
+          for (const s of [-1, 1]) {
+            const along = -run / 2 + (k + 0.5) * (run / teeth), out = s * (THICK / 2 - 0.02);
+            d.position.set(cx + Math.cos(ang) * along - Math.sin(ang) * out, HGT + 0.14 + 0.275, cz + Math.sin(ang) * along + Math.cos(ang) * out);
+            d.rotation.set(0, -ang, 0);
+            d.updateMatrix();
+            im.setMatrixAt(k * 2 + (s + 1) / 2, d.matrix);
+            d.position.y += 0.32;
+            d.updateMatrix();
+            ic.setMatrixAt(k * 2 + (s + 1) / 2, d.matrix);
+          }
+        im.castShadow = true;
+        g.add(im, ic);
       });
     }
     // Yards: a lantern tree here and there, and drifts against the houses.
