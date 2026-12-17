@@ -7,7 +7,8 @@
 //   B  brazier      a  Dawn wisp spawn b  Dusk wisp spawn
 //   H  Bonfire hearth (floor)
 //   1  Dawn start   2  Dusk start   :  rift (open sky: wisps float over, nobody walks)
-//   D  drawbridge (down unless its nearest pressure plate _ is held)   T  turntable spoke
+//   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
+//   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
@@ -67,6 +68,10 @@ export interface Gimmicks {
   plates?: boolean;
   /** Drawbridges (`D`): each span is raised (lava) while someone stands on its nearest pressure plate (`_`). */
   drawbridges?: boolean;
+  /** Thin ice: every ice tile cracks a little each time someone steps onto it, breaks to water once they step off the last time, and freezes back later. */
+  thinIce?: boolean;
+  /** Lanterns (`L`) light when a wisp passes beside them; each lantern-lit bridge (`G`) is only there while its nearest lantern burns. */
+  lanterns?: boolean;
   /** Turntable spokes (`T`): two opposite spokes are down at a time, an eighth of a turn on every this many ticks. */
   turntable?: number;
   /**
@@ -941,64 +946,82 @@ export const SHRINE_DEFS: ShrineDef[] = [
     id: "ember-road",
     name: "Ember Road",
     blurb: "Built for Bonfire. A causeway across a lava field: each hearth stands on its own island, and wisps float over lava that you have to walk round. The quick way along the spine is by drawbridge, and anyone standing on a hearth's pressure plate raises the one beside it. The middle island is a turntable: its bridges swing round every 15 seconds, so the way in keeps changing. Each move takes the fire one hearth toward the guild that's behind. With four guilds the road becomes a cross.",
-    isle: { radius: 17.6, squareness: 2.6, coves: 0.03, heads: 0.03, seed: 59, stretch: [1, 0.6] },
-    scale: 1.8,
+    isle: { radius: 31.5, squareness: 2.7, coves: 0.08, heads: 0.05, seed: 59, stretch: [1, 0.68] },
+    // Drawn at play size, so the lava's banks can wander instead of running in blocks.
+    scale: 1,
     rings: [],
     gimmicks: { drawbridges: true, turntable: 15 },
     hearths: "road",
     modes: ["bonfire"],
-    spawnBand: [2, 18],
+    spawnBand: [4, 32],
     rows: [
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~.....~~.#.................##...~~~",
-      "~~~..##....#..a..###..b.......#...~~~",
-      "........a....o..........##..b.....~~~",
-      "...........................o......~~~",
-      "..~~~~.~~~~~.~~T~~T~~T~~.~~~~~.~~~~~~",
-      "..~~~~.~~~~_.~~TT...TT~~.~~~~~.~~~~..",
-      "..~~_...~~a...~~.....~~...~~~...~~~..",
-      ".1DD..H..D..H..T...",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......~~",
+      "~~~~~~~~~~~................#~~~~~~~~~~~~~~~~~~.##.~~~~~~~~.......~~",
+      "~~~~~~~~~##............~~..#...~~~~~~~~~~~~~~....................~~",
+      "~~~~~~~~###.......................~~~~~~~~~......................~~",
+      "~~~~~~~~####.......................~~~~~~~.......................~~",
+      "~~~~~..###.........................~~~~~..............#...~......~~",
+      "~~.......#................~~~.......~~.#..............#.~~~......~~",
+      "~~....o.##.~...~~.#......~~~##...#.....##....b........#b.~~~~~~~~~~",
+      "~~.........~...~~~##.~....######..............#..~~~~~~...~~...~~~~",
+      "~~......a......~~~#..~....#~~##..........####~...~~~~~~.........~~~",
+      "~~.............~~~...~.....~~~~~T.T~.........~....~~~~~~........~~~",
+      "~~~~~....~~...~~~~...~....T~~~~~TTT~~~.......~~....~~~~~.......~~~~",
+      "~~~~~....~....~~~~...~~...TT~~~~TTT~~~~TT...~~~~...~~~~~~.....~~~~~",
+      "~~~~~....~~...~~~~...~~~~~TTT~~~TTT~~~TTT~~~~~~~.....~~~~...~~~~~~~",
+      "~~~~~...~~~.....~~.....~~~~TTT......~TTT~~~~~~~~......~~~....~~~~~~",
+      "~~~~~...~~~.a...D~~......~~~T.........T~~~~~~~~~~...~~~~~~...~~~~~~",
+      "~~~~~...~DD..H..DDD..__..~~~...........~~~~~~~~~~....~~~~~....~~~~~",
+      "~~~~....DDD..._.DDD.....~~~~...........~~~~~~~~~~~...~~~~~~....~~~~",
+      "~~~~.....DD..._.~DD..H..TTTT...........TTTTT.b~~~~...~~~~~.....~~~~",
+      "~~~~..1..D~~~.o..~~~....TTTT......",
     ],
   },
   {
     id: "aqueduct-courts",
     name: "Aqueduct Courts",
-    blurb: "Built for Bonfire. Three courtyards on an old aqueduct, each with a hearth, joined three ways: a wide open avenue, a narrow covered colonnade, and a canal you can't walk but can pull wisps across from its far bank.",
-    isle: { radius: 17.4, squareness: 2.8, coves: 0.04, heads: 0.03, seed: 61, stretch: [1, 0.62] },
+    blurb: "Built for Bonfire. A canal town: four hearth courts and a fountain plaza on the main street, a canal either side, and house-lined banks beyond. The iced stretches are the short cuts, but the ice is thin: it cracks a little with every step and breaks to water behind you, freezing back in time (or at once under a Freeze). Some bridges are only there while the lantern beside them burns, and a lantern catches from any wisp brought past it. Each move takes the fire one court toward the guild that's behind.",
+    isle: { radius: 18.2, squareness: 3, coves: 0.03, heads: 0.03, seed: 61, stretch: [1, 0.6] },
+    scale: 1.8,
     rings: [],
+    gimmicks: { thinIce: true, lanterns: true },
     hearths: "road",
     modes: ["bonfire"],
-    spawnBand: [2, 16],
+    spawnBand: [2, 20],
     rows: [
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "             ........###             ",
-      "          ...........#.....          ",
-      "       ..............#........       ",
-      "      ....o.o.o......#...b.....      ",
-      "    .....######......#...........    ",
-      "   ....a..............~~~~~~......   ",
-      "  .#.#.....a....o...o.~~~~~~.b.....  ",
-      "  .#.#...######.......~~~~~~.......  ",
-      " ................................... ",
-      " .1..........a.........b..........2. ",
-      " .....H...........H",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      ".....................................",
+      "..............~........~.............",
+      "..........##..~...##...~....o........",
+      "......o..a##..~.ao##bo.~b......##....",
+      "...##.......a.GL.......~..##...##....",
+      "...##..##.....~.##..##LG..##b........",
+      ".....a.##...o.~........~.b...##..o...",
+      "............L.~........~L............",
+      "~~~~~D*****G~~~~~DDD~~~~~G*****D~~~~~",
+      "........#.......~...~.......#........",
+      "...a......a...#.......#..............",
+      ".1...H.....H.......",
     ],
   },
   {
@@ -1052,6 +1075,8 @@ const TILE_OF: Record<string, Tile> = {
   ":": Tile.Rift,
   D: Tile.Bridge,
   T: Tile.Spoke,
+  L: Tile.Lamp,
+  G: Tile.Glow,
 };
 
 const SWAP: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
@@ -1206,7 +1231,7 @@ export function scaleRows(rows: string[], f: number): string[] {
     for (let x = -hx; x <= hx; x++) {
       const sx = sround(x / f), sy = sround(y / f);
       const ch = rows[cy0 + sy]?.[cx0 + sx] ?? " ";
-      const point = "ab12o".includes(ch);
+      const point = "ab12oL".includes(ch);
       r += point ? (sround(sx * f) === x && sround(sy * f) === y ? ch : ".") : ch === "B" ? "." : ch;
     }
     out.push(r);

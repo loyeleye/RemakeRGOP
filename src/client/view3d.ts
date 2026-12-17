@@ -16,13 +16,13 @@ import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EM
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { Tile, type Board } from "../engine/board.js";
-import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, type BridgeLayout, gateOpen, mistBanks, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { Board, Tile } from "../engine/board.js";
+import { PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { armSamples, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
-import { ambientParticles, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
+import { ambientParticles, makeBuilding, makeTileProp, themeFor, type PropKind, type Theme } from "./themes.js";
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
 export const GUILD_NAMES: readonly string[] = ["Dawn", "Dusk", "Tide", "Grove"];
@@ -427,6 +427,7 @@ uniform float uTime;
 uniform sampler2D uMask;
 uniform vec2 uSize;
 uniform float uIce;
+uniform vec2 uShift;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -443,16 +444,35 @@ void main() {
   if (shore < 0.01) discard;
   vec3 col;
   if (uIce > 2.5) {
-    // Lava: a dark crust broken by slow glowing cracks, hottest in the middle of the flow.
-    vec2 q = t * 0.9;
+    // Lava lies in a channel below the floor. Looking down into it at a slant you see the far bank's rock
+    // face first and the lava beyond it, so shift the view by the channel's depth along the line of sight.
+    float seen = 1.0;
+    for (int k = 1; k <= 10; k++) {
+      vec2 q2 = vUv + uShift * (float(k) / 10.0);
+      float mk = texture2D(uMask, q2 + warp * 0.7 / uSize).r + (noise(q2 * uSize * 1.7) - 0.5) * 0.14;
+      if (mk < 0.40) { seen = float(k - 1) / 10.0; break; }
+    }
+    if (seen < 1.0) {
+      // The bank: dark basalt in ledges, lit from below by the lava.
+      float strata = noise(vec2(t.x * 2.3, seen * 9.0)) * 0.5 + noise(t * 5.1) * 0.5;
+      col = mix(vec3(0.60, 0.17, 0.03), vec3(0.030, 0.022, 0.024), smoothstep(0.0, 0.6, seen + (strata - 0.5) * 0.3));
+      col *= 0.7 + 0.6 * strata;
+      col = mix(col, vec3(0.03, 0.025, 0.03), smoothstep(0.86, 1.0, seen) * 0.0);
+      gl_FragColor = vec4(col, shore);
+      return;
+    }
+    vec2 lt = (vUv + uShift) * uSize;
+    float lm = texture2D(uMask, vUv + uShift).r;
+    vec2 q = lt * 0.9;
     float flow = noise(q + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + noise(q * 2.7 - uTime * 0.09) * 0.4;
     float crack = 1.0 - smoothstep(0.012, 0.045, abs(flow - 0.5));
-    float heat = smoothstep(0.42, 0.85, m);
-    col = mix(vec3(0.07, 0.02, 0.015), vec3(0.55, 0.12, 0.02), heat * 0.35);
-    col = mix(col, vec3(0.95, 0.38, 0.06), crack * (0.4 + heat * 0.5));
-    float rim = shore * (1.0 - smoothstep(0.40, 0.48, m));
-    col = mix(col, vec3(0.12, 0.08, 0.07), rim * 0.85);
-    gl_FragColor = vec4(col, shore);
+    float heat = smoothstep(0.42, 0.85, lm);
+    col = mix(vec3(0.05, 0.012, 0.008), vec3(0.40, 0.075, 0.012), heat * 0.45);
+    col = mix(col, vec3(1.0, 0.45, 0.08), crack * (0.45 + heat * 0.5));
+    // The near bank throws a shadow onto the lava at its foot.
+    float nearEdge = 1.0 - smoothstep(0.40, 0.56, texture2D(uMask, vUv + uShift * 1.5).r);
+    col *= 1.0 - 0.6 * nearEdge;
+    gl_FragColor = vec4(col * 1.2, shore);
     return;
   }
   if (uIce > 1.5) {
@@ -713,23 +733,67 @@ function makePlate(x: number, z: number): { g: THREE.Group; glow: THREE.MeshStan
 const SLAB_GEO = new THREE.BoxGeometry(0.98, 0.16, 0.98);
 const SLAB_MAT = new THREE.MeshStandardMaterial({ color: "#3a302c", roughness: 0.85 });
 const SPOKE_MAT = new THREE.MeshStandardMaterial({ color: "#a07a48", roughness: 0.7 });
+const STONE_MAT = new THREE.MeshStandardMaterial({ color: "#d8ccb4", roughness: 0.9 });
+const GLOWDECK_MAT = new THREE.MeshStandardMaterial({ color: "#e8c98a", emissive: "#ffb040", emissiveIntensity: 0.35, roughness: 0.8 });
+/** A street lantern: an iron post with a glass lamp that glows while it burns. */
+function makeLamp(x: number, z: number): { g: THREE.Group; glass: THREE.MeshStandardMaterial; halo: THREE.Sprite } {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  const iron = new THREE.MeshStandardMaterial({ color: "#2e2a30", roughness: 0.6, metalness: 0.4 });
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.7, 8), iron);
+  post.position.y = 0.85;
+  g.add(post);
+  const glass = new THREE.MeshStandardMaterial({ color: "#6a5a40", emissive: "#ffb040", emissiveIntensity: 0 });
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.3), glass);
+  lamp.position.y = 1.85;
+  g.add(lamp);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.18, 4), iron);
+  cap.position.y = 2.12;
+  cap.rotation.y = Math.PI / 4;
+  g.add(cap);
+  const halo = glowSprite("#ffc060", 2.2, 0.8);
+  halo.position.y = 1.85;
+  g.add(halo);
+  return { g, glass, halo };
+}
+/** A crack across one thin-ice tile; it darkens as the tile takes more steps. */
+const CRACK_GEO = (() => {
+  const pts = [-0.45, -0.1, -0.1, 0.05, -0.1, 0.05, 0.1, -0.3, -0.1, 0.05, 0.05, 0.4, 0.05, 0.4, 0.42, 0.3, 0.1, -0.3, 0.4, -0.42];
+  const pos: number[] = [];
+  for (let k = 0; k < pts.length; k += 2) pos.push(pts[k]!, 0, pts[k + 1]!);
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+})();
+const RAIL_GEO = new THREE.BoxGeometry(1.0, 0.28, 0.1);
 const GHOST_GEO = new THREE.RingGeometry(0.3, 0.42, 4, 1, Math.PI / 4);
 const SEAM_MAT = new THREE.MeshStandardMaterial({ color: "#ffb060", emissive: "#ff7a20", emissiveIntensity: 1.4 });
 const SEAM_GEO = new THREE.BoxGeometry(0.9, 0.02, 0.06);
-function makeBridgeSlab(x: number, z: number, spoke: boolean, seed: number): { g: THREE.Group; slab: THREE.Group; ghost: THREE.MeshBasicMaterial | null } {
+function makeBridgeSlab(x: number, z: number, spoke: boolean, seed: number, stone: boolean, alongX: boolean, glow = false): { g: THREE.Group; slab: THREE.Group; ghost: THREE.MeshBasicMaterial | null } {
   const root = new THREE.Group();
   root.position.set(x, 0, z);
   const g = new THREE.Group();
   root.add(g);
   // A sunk spoke leaves a faint square on the lava, so you can see where the bridge will rise.
   let ghost: THREE.MeshBasicMaterial | null = null;
-  if (spoke) {
+  if (spoke || glow) {
     ghost = new THREE.MeshBasicMaterial({ color: "#ffd9a0", transparent: true, opacity: 0, depthWrite: false });
     const mark = new THREE.Mesh(GHOST_GEO, ghost);
     mark.rotation.x = -Math.PI / 2;
     mark.position.y = 0.05;
     mark.renderOrder = 5;
     root.add(mark);
+  }
+  if (stone) {
+    // A town footbridge: a pale stone deck, humped a little, with a low parapet either side.
+    const deck = new THREE.Mesh(SLAB_GEO, glow ? GLOWDECK_MAT : STONE_MAT);
+    deck.position.y = 0.1;
+    g.add(deck);
+    for (const s of [-0.46, 0.46]) {
+      const rail = new THREE.Mesh(RAIL_GEO, STONE_MAT);
+      rail.position.set(alongX ? 0 : s, 0.3, alongX ? s : 0);
+      if (!alongX) rail.rotation.y = Math.PI / 2;
+      g.add(rail);
+    }
+    return { g: root, slab: g, ghost };
   }
   const deck = new THREE.Mesh(SLAB_GEO, spoke ? SPOKE_MAT : SLAB_MAT);
   deck.position.y = 0.06;
@@ -809,7 +873,7 @@ function poolMask(b: Board, kind: Tile, underBridges = false): THREE.Texture | n
   for (let y = 0; y < b.height; y++)
     for (let x = 0; x < b.width; x++) {
       // Rime paints as ice.
-      const same = (t: Tile | undefined) => t === kind || (kind === Tile.Ice && t === Tile.Rime) || (underBridges && kind === Tile.Water && (t === Tile.Bridge || t === Tile.Spoke));
+      const same = (t: Tile | undefined) => t === kind || (kind === Tile.Ice && t === Tile.Rime) || (underBridges && kind === Tile.Water && (t === Tile.Bridge || t === Tile.Spoke || t === Tile.Glow));
       if (!same(b.tiles[y * b.width + x])) continue;
       any = true;
       g.beginPath();
@@ -1048,6 +1112,14 @@ export class World {
   /** Ember Road's drawbridges and turntable spokes: each slab eases toward up or down. */
   private bridges: { slab: THREE.Object3D; ghost: THREE.MeshBasicMaterial | null; i: number; spoke: boolean; lift: number }[] = [];
   private bridgeLay: BridgeLayout | null = null;
+  /** How far the view slides across a sunken pool's bed, in mask UV: its depth along the line of sight. */
+  private poolShift = { value: new THREE.Vector2() };
+  private boardSize = new THREE.Vector2(1, 1);
+  private lamps: { glass: THREE.MeshStandardMaterial; halo: THREE.Sprite }[] = [];
+  private lampLay: { lamp: number; tiles: number[] }[] = [];
+  private poolMats = new Map<Tile, THREE.ShaderMaterial>();
+  private cracks = new Map<number, THREE.LineSegments>();
+  private iceKey = "";
   private mists: THREE.Group[] = [];
   /** Sundial shadows: what's drawn now (position and whether the next one shows) and its meshes. */
   private shade: { key: string; group: THREE.Group } | null = null;
@@ -1294,6 +1366,11 @@ export class World {
     this.plates = [];
     this.bridges = [];
     this.bridgeLay = null;
+    this.lamps = [];
+    this.lampLay = [];
+    this.poolMats.clear();
+    this.cracks.clear();
+    this.iceKey = "";
     this.mists = [];
     this.shade = null;
     this.mossRigs.clear();
@@ -1472,6 +1549,23 @@ export class World {
     this.timeUniforms.push(waterU);
     let seed = 1;
     const ringSet = new Set(shrine.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
+    // In a town, each block of wall is one building under one roof, not a house a tile.
+    const built = new Set<number>();
+    if (th.wall === "house") {
+      const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x < W - 1; x++) {
+          if (!wall(x, y)) continue;
+          let w = 1, d = 1;
+          while (w < 5 && wall(x + w, y)) w++;
+          const rowFull = (yy: number) => Array.from({ length: w }, (_, k) => wall(x + k, yy)).every(Boolean);
+          while (d < 5 && rowFull(y + d)) d++;
+          for (let yy = y; yy < y + d; yy++) for (let xx = x; xx < x + w; xx++) built.add(yy * W + xx);
+          const house = makeBuilding(w, d, y * W + x);
+          house.position.set((this.worldX(b, x) + this.worldX(b, x + w - 1)) / 2, 0, (this.worldZ(b, y) + this.worldZ(b, y + d - 1)) / 2);
+          this.shrineGroup.add(house);
+        }
+    }
     for (let y = 1; y < H - 1; y++)
       for (let x = 1; x < W - 1; x++) {
         const t = b.tiles[y * W + x];
@@ -1479,6 +1573,7 @@ export class World {
         const wz = this.worldZ(b, y);
         seed++;
         if (t === Tile.Wall && ringSet.has(`${x - b.center.x},${y - b.center.y}`)) continue;
+        if (t === Tile.Wall && built.has(y * W + x)) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
           // Deflector stones inside the archways can have their own look.
@@ -1494,10 +1589,17 @@ export class World {
           const pl = makePlate(wx, wz);
           this.shrineGroup.add(pl.g);
           this.plates.push({ glow: pl.glow, q: quarterOf(x - b.center.x, y - b.center.y), i: y * W + x });
-        } else if (t === Tile.Bridge || t === Tile.Spoke) {
-          const br = makeBridgeSlab(wx, wz, t === Tile.Spoke, seed);
+        } else if (t === Tile.Lamp) {
+          const l = makeLamp(wx, wz);
+          this.shrineGroup.add(l.g);
+          this.lamps.push(l);
+        } else if (t === Tile.Bridge || t === Tile.Spoke || t === Tile.Glow) {
+          // A footbridge's parapets run the way you walk it: across the water, so along x when the water is above and below.
+          const wet = (xx: number, yy: number) => { const n = b.tiles[yy * W + xx]; return n === Tile.Water || n === Tile.Ice || n === Tile.Rime; };
+          const alongX = !(wet(x, y - 1) || wet(x, y + 1)) || wet(x - 1, y) || wet(x + 1, y) ? !(wet(x - 1, y) || wet(x + 1, y)) : false;
+          const br = makeBridgeSlab(wx, wz, t === Tile.Spoke, seed, !th.lava, alongX, t === Tile.Glow);
           this.shrineGroup.add(br.g);
-          this.bridges.push({ slab: br.slab, ghost: br.ghost, i: y * W + x, spoke: t === Tile.Spoke, lift: NaN });
+          this.bridges.push({ slab: br.slab, ghost: br.ghost, i: y * W + x, spoke: t !== Tile.Bridge, lift: NaN });
         } else if (t === Tile.Glyph) this.shrineGroup.add(makeGlyph(wx, wz));
         else if (t === Tile.Gate) {
           const dx = x - b.center.x, dy = y - b.center.y;
@@ -1506,11 +1608,13 @@ export class World {
           this.gates.push({ grille: gt.grille, dx, dy, lift: 0 });
         }
       }
+    this.boardSize.set(W, H);
     if (this.bridges.length) this.bridgeLay = bridgeLayout(b);
+    if (this.lamps.length) this.lampLay = lanternLayout(b);
     for (const [kind, ice0] of [[Tile.Water, 0], [Tile.Ice, 1], [Tile.Rift, 2]] as const) {
       // On a lava island the pools are lava, and run on under the bridges so a raised one leaves lava behind.
       const ice = kind === Tile.Water && th.lava ? 3 : ice0;
-      const mask = poolMask(b, kind, th.lava);
+      const mask = poolMask(b, kind, true);
       if (!mask) continue;
       const plane = new THREE.PlaneGeometry(W, H);
       plane.rotateX(-Math.PI / 2);
@@ -1519,12 +1623,13 @@ export class World {
         new THREE.ShaderMaterial({
           vertexShader: UV_VS,
           fragmentShader: WATER_FS,
-          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice } },
+          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice }, uShift: this.poolShift },
           transparent: true,
           depthWrite: false,
         }),
       );
       m.position.y = 0.025 + Math.min(ice0, 1) * 0.005;
+      this.poolMats.set(kind, m.material as THREE.ShaderMaterial);
       g.add(m);
     }
 
@@ -1725,6 +1830,51 @@ export class World {
       }
     }
     return g;
+  }
+
+  /** Thin ice: cracks on tiles that have been stepped on, and open water where a tile has broken. */
+  private drawThinIce(b: Board, ice: number[]) {
+    const key = ice.join(",");
+    if (key === this.iceKey) return;
+    const brokenKey = (s: number[]) => s.filter((_, k) => k % 2 === 0 && s[k + 1] === -1).join(",");
+    const remask = brokenKey(ice) !== brokenKey(this.iceKey ? this.iceKey.split(",").map(Number) : []);
+    this.iceKey = key;
+    const live = new Set<number>();
+    const tiles = remask ? b.tiles.slice() : null;
+    for (let k = 0; k < ice.length; k += 2) {
+      const i = ice[k]!, n = ice[k + 1]!;
+      if (n < 0) {
+        if (tiles) tiles[i] = Tile.Water;
+        continue;
+      }
+      live.add(i);
+      let c = this.cracks.get(i);
+      if (!c) {
+        c = new THREE.LineSegments(CRACK_GEO, new THREE.LineBasicMaterial({ color: "#1a4a78", transparent: true, depthWrite: false }));
+        c.position.set(this.worldX(b, i % b.width), 0.045, this.worldZ(b, Math.floor(i / b.width)));
+        c.rotation.y = (i % 4) * (Math.PI / 2);
+        c.renderOrder = 4;
+        this.shrineGroup.add(c);
+        this.cracks.set(i, c);
+      }
+      (c.material as THREE.LineBasicMaterial).opacity = Math.min(1, n / THIN_ICE.steps);
+      c.scale.setScalar(0.7 + 0.3 * Math.min(1, n / THIN_ICE.steps));
+    }
+    for (const [i, c] of this.cracks)
+      if (!live.has(i)) {
+        this.shrineGroup.remove(c);
+        this.cracks.delete(i);
+      }
+    if (tiles) {
+      const patched = new Board(b.width, b.height, tiles);
+      for (const kind of [Tile.Water, Tile.Ice]) {
+        const mat = this.poolMats.get(kind);
+        const mask = mat && poolMask(patched, kind, true);
+        if (!mat || !mask) continue;
+        (mat.uniforms.uMask!.value as THREE.Texture).dispose();
+        mat.uniforms.uMask!.value = mask;
+      }
+    }
   }
 
   private addProp(kind: PropKind, x: number, z: number, height: number, footprint: number, seed: number) {
@@ -2039,6 +2189,11 @@ export class World {
     this.cam.update();
     const time = st.now / 1000;
     for (const u of this.timeUniforms) u.value = time;
+    {
+      const d = this.cam.three.getWorldDirection(new THREE.Vector3());
+      const k = 1.5 / Math.max(0.25, -d.y);
+      this.poolShift.value.set((d.x * k) / this.boardSize.x, (-d.z * k) / this.boardSize.y);
+    }
     for (const f of this.floaters) f.obj.position.y = f.y + Math.sin(time * 0.25 * f.drift + f.phase) * 0.8;
     const cold = !!st.snap.bonfire;
     for (const f of this.brazierFlames) f.visible = !cold;
@@ -2068,6 +2223,17 @@ export class World {
       const players = st.snap.players.map((p) => ({ pos: { x: p.x, y: p.y } }));
       const down = bridgesDown(this.bridgeLay, b.width, st.snap.tick, this.gimmicks.turntable, players);
       const on = new Set(players.map((p) => p.pos.y * b.width + p.pos.x));
+      // Lantern-lit bridges are down while their lantern burns.
+      this.lampLay.forEach((l, k) => {
+        const left = st.snap.lamps?.[k] ?? 0;
+        if (left > 0) l.tiles.forEach((i) => down.add(i));
+        const lamp = this.lamps[k];
+        if (!lamp) return;
+        // A lantern gutters for its last few ticks.
+        const glow = left <= 0 ? 0 : left <= 4 ? 0.5 + 0.4 * Math.sin(time * 14) : 1;
+        lamp.glass.emissiveIntensity += (glow * 2.4 - lamp.glass.emissiveIntensity) * 0.25;
+        lamp.halo.material.opacity = 0.8 * glow;
+      });
       // In the last few ticks before the turntable turns, the pair that's about to drop leans halfway down as a warning.
       const period = this.gimmicks.turntable;
       const soon = period && period - (st.snap.tick % period) <= 4 ? bridgesDown(this.bridgeLay, b.width, st.snap.tick + 4, period, players) : null;
@@ -2087,6 +2253,7 @@ export class World {
       }
       for (const pl of this.plates) pl.glow.emissiveIntensity += ((on.has(pl.i) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     }
+    if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
     if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick);
     if (this.gimmicks.mist) {
       // The banks drift smoothly between ticks.

@@ -87,6 +87,28 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
   return out;
 }
 
+/** Thin ice: steps an ice tile takes before it breaks, and how many ticks broken ice stays water. */
+export const THIN_ICE = { steps: 3, refreeze: 20 };
+/** Lanterns: how long one burns after a wisp passes beside it. */
+export const LANTERN_BURN = 20;
+
+/** Lantern-lit bridges: each lantern's tile and the bridge tiles it holds up. */
+export function lanternLayout(board: Board): { lamp: number; tiles: number[] }[] {
+  const W = board.width;
+  const out: { lamp: number; tiles: number[] }[] = [];
+  board.tiles.forEach((t, i) => t === Tile.Lamp && out.push({ lamp: i, tiles: [] }));
+  board.tiles.forEach((t, i) => {
+    if (t !== Tile.Glow || !out.length) return;
+    let best = out[0]!, bd = Infinity;
+    for (const l of out) {
+      const d = Math.hypot((l.lamp % W) - (i % W), Math.floor(l.lamp / W) - Math.floor(i / W));
+      if (d < bd) [bd, best] = [d, l];
+    }
+    best.tiles.push(i);
+  });
+  return out;
+}
+
 /** Ember Road's moving bridges: drawbridge spans, each with the pressure plate nearest it, and turntable spokes. */
 export interface BridgeLayout {
   spans: { tiles: number[]; plates: number[] }[];
@@ -365,6 +387,10 @@ export interface GameSnapshot {
   tick: number;
   /** Moss tufts as flat [tile index, taps left] pairs, on shrines that have moss. */
   moss?: number[];
+  /** Thin ice as flat [tile index, steps taken] pairs; -1 steps means broken to water for now. */
+  ice?: number[];
+  /** Ticks each lantern has left to burn, in lanternLayout order. */
+  lamps?: number[];
   /** One score per team in the round. */
   scores: number[];
   wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean }[];
@@ -515,6 +541,11 @@ export class Game {
   /** The portcullis tiles, if any, as offsets from the centre too. */
   private gates: { p: Pt; dx: number; dy: number }[] = [];
   private bridges: BridgeLayout | null = null;
+  /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
+  private iceSteps = new Map<number, number>();
+  private iceBroken = new Map<number, number>();
+  private stoodOn = new Map<number, number>();
+  private lanterns: { lamp: number; tiles: number[]; until: number }[] = [];
   /** Moss tufts by tile index, and how many more taps each takes to break. */
   private mossHp = new Map<number, number>();
   /** Sun glyph relays: each tile's distance in wisp moves from the bank zone. */
@@ -561,9 +592,13 @@ export class Game {
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
-    this.board = gp || moving || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
+    if (gm.lanterns) {
+      // Every lantern starts lit, so the first crossing is there to be seen.
+      this.lanterns = lanternLayout(shrine.board).map((l) => ({ ...l, until: LANTERN_BURN }));
+    }
     if (moving) {
       this.bridges = bridgeLayout(shrine.board);
       this.setBridges();
@@ -741,6 +776,8 @@ export class Game {
       this.burnInFlares();
     }
     for (const p of this.players) this.stepPlayer(p);
+    if (g?.thinIce) this.iceTick();
+    if (this.lanterns.length) this.lanternTick();
     for (const w of this.wisps) {
       if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
     }
@@ -946,6 +983,72 @@ export class Game {
     };
     for (const s of lay.spans) for (const i of s.tiles) set(i, Tile.Bridge);
     for (const s of lay.spokes) set(s.i, Tile.Spoke);
+    if (changed) b.version++;
+  }
+
+  /**
+   * Thin ice. Stepping onto an ice tile cracks it a little; once it has taken THIN_ICE.steps it breaks
+   * to water the moment nobody is standing on it, and freezes back THIN_ICE.refreeze ticks later.
+   */
+  private iceTick() {
+    const b = this.board;
+    let changed = false;
+    const on = new Set<number>();
+    for (const p of this.players) {
+      const i = p.pos.y * b.width + p.pos.x;
+      on.add(i);
+      if (this.stoodOn.get(p.id) !== i) {
+        this.stoodOn.set(p.id, i);
+        if (b.tiles[i] === Tile.Ice) this.iceSteps.set(i, (this.iceSteps.get(i) ?? 0) + 1);
+      }
+    }
+    for (const [i, n] of this.iceSteps) {
+      if (n < THIN_ICE.steps || on.has(i)) continue;
+      b.tiles[i] = Tile.Water;
+      this.iceSteps.delete(i);
+      this.iceBroken.set(i, this.tick + THIN_ICE.refreeze);
+      changed = true;
+    }
+    for (const [i, at] of this.iceBroken) {
+      if (this.tick < at) continue;
+      b.tiles[i] = Tile.Ice;
+      this.iceBroken.delete(i);
+      changed = true;
+    }
+    if (changed) b.version++;
+  }
+
+  /** A Freeze power-up freezes the broken thin ice inside its blast back at once. */
+  private refreezeIce(at: Pt, r: number) {
+    const W = this.board.width;
+    let changed = false;
+    for (const i of [...this.iceBroken.keys()]) {
+      if (Math.hypot((i % W) - at.x, Math.floor(i / W) - at.y) > r) continue;
+      this.board.tiles[i] = Tile.Ice;
+      this.iceBroken.delete(i);
+      changed = true;
+    }
+    if (changed) this.board.version++;
+  }
+
+  /** Lanterns catch from any wisp passing beside them, and their bridges are only there while they burn. */
+  private lanternTick() {
+    const b = this.board;
+    const W = b.width;
+    const on = new Set(this.players.map((p) => p.pos.y * W + p.pos.x));
+    let changed = false;
+    for (const l of this.lanterns) {
+      const lx = l.lamp % W, ly = Math.floor(l.lamp / W);
+      if (this.wisps.some((w) => Math.abs(w.pos.x - lx) <= 1 && Math.abs(w.pos.y - ly) <= 1)) l.until = this.tick + LANTERN_BURN;
+      const lit = this.tick < l.until;
+      for (const i of l.tiles) {
+        const t = lit || on.has(i) ? Tile.Glow : Tile.Water;
+        if (b.tiles[i] !== t) {
+          b.tiles[i] = t;
+          changed = true;
+        }
+      }
+    }
     if (changed) b.version++;
   }
 
@@ -1656,6 +1759,7 @@ export class Game {
           w.grip = Grip.Free;
           this.letGo(w);
         }
+        this.refreezeIce(at, POWER.freezeRadius);
         this.pulses.push({ x: at.x, y: at.y, r: POWER.freezeRadius, guild: p.guild });
         used = true;
         break;
@@ -2204,6 +2308,8 @@ export class Game {
         : {}),
       ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
+      ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
+      lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
       power: this.opts.powerups
         ? {
             tokens: this.tokens.map((t) => ({ ...t })),

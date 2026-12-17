@@ -51,6 +51,10 @@ export enum Tile {
   Bridge = 17,
   /** Turntable spoke: a bridge off the middle island that's only down while the turntable points it out. */
   Spoke = 18,
+  /** Street lantern: lit for a while whenever a wisp passes beside it. Open ground. */
+  Lamp = 19,
+  /** Lantern-lit bridge: there (floor) only while its nearest lantern is lit; otherwise water. */
+  Glow = 20,
 }
 
 /** In mist you can still make out anything this close (Chebyshev tiles). */

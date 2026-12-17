@@ -612,7 +612,7 @@ export const THEMES: Record<string, Theme> = {
     hemi: ["#fff4e0", "#7a6a50", 1.2],
     sun: ["#fff0d0", 3.1],
     exposure: 1,
-    wall: "rampart",
+    wall: "house",
     boulder: "boulder",
     tint: "#f0e0c8",
     particles: null,
@@ -832,6 +832,61 @@ function makeHouse(seed: number, scale = 1) {
     w.rotation.y = a;
     g.add(w);
   }
+  shadows(g);
+  return g;
+}
+
+/**
+ * One town building filling a block of w by d tiles: plaster walls on a stone footing, timber framing,
+ * a single gable roof along its long side, lit windows, a door and a chimney.
+ */
+const footing = new THREE.MeshStandardMaterial({ color: "#8a8478", roughness: 0.95 });
+const doorMat = new THREE.MeshStandardMaterial({ color: "#3a2618", roughness: 0.85 });
+export function makeBuilding(w: number, d: number, seed: number) {
+  const g = new THREE.Group();
+  const h = 1.5 + rnd(seed, 1) * 0.5 + Math.min(w, d) * 0.15;
+  const W = w - 0.06, D = d - 0.06;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.06, 0.3, D + 0.06), footing);
+  base.position.y = 0.15;
+  g.add(base);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, h, D), plasters[Math.floor(rnd(seed, 2) * plasters.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  // Timber: a band under the eaves, one at the floor line, and corner posts.
+  for (const y of [h * 0.5, h - 0.05]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.08, D + 0.04), timber);
+    band.position.y = y;
+    g.add(band);
+  }
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.09), timber);
+    post.position.set((sx * W) / 2, h / 2, (sz * D) / 2);
+    g.add(post);
+  }
+  const along = w >= d;
+  const roof = new THREE.Mesh(gableGeo, roofs[Math.floor(rnd(seed, 3) * roofs.length)]!);
+  const span = along ? d : w, run = along ? w : d;
+  roof.scale.set(run, 0.7 + span * 0.45, span);
+  if (!along) roof.rotation.y = Math.PI / 2;
+  roof.position.y = h;
+  g.add(roof);
+  // Windows along the two long sides, a door on one.
+  const n = Math.max(1, Math.round(run));
+  for (const side of [1, -1])
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) / n - 0.5;
+      const door = side === 1 && k === Math.floor(rnd(seed, 6) * n);
+      if (!door && rnd(seed, 10 + k + side) < 0.25) continue;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(door ? 0.34 : 0.26, door ? 0.62 : 0.3), door ? doorMat : windowGlow);
+      const off = (span / 2) * side + 0.012 * side;
+      m.position.set(along ? u * run : off, door ? 0.61 : h * 0.74, along ? off : u * run);
+      m.rotation.y = along ? (side === 1 ? 0 : Math.PI) : side === 1 ? Math.PI / 2 : -Math.PI / 2;
+      g.add(m);
+    }
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), footing);
+  const cu = (rnd(seed, 8) - 0.5) * run * 0.6;
+  chim.position.set(along ? cu : span * 0.2, h + 0.55, along ? span * 0.2 : cu);
+  g.add(chim);
   shadows(g);
   return g;
 }
