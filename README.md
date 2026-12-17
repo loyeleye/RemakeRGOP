@@ -41,11 +41,13 @@ round in the page against a bot, with no server needed.
 npm run dev          # http://localhost:8787 with the F1 bug-note window
 ```
 
-Press **F1** anywhere in the game. It grabs the frame first, then opens a small note window with
-the picture. Type what looks wrong and press **Enter** (Esc cancels; game keys are ignored while it
-is open). The dev server writes `.devnotes/<time>-<words>.png` and a `.json` beside it with the note,
-the shrine, your position and mode, the camera, the tick and scores, the last bot-log lines, recent
-console errors and the commit. `.devnotes/` is gitignored.
+Press **F1** anywhere in the game. It saves the game state at that moment and opens a small note
+window. Type what looks wrong and press **Enter** (Esc cancels; game keys are ignored while it is
+open). The dev server writes `.devnotes/<time>-<words>.json` with the note, the shrine, your
+position and mode, every player and wisp, the last ~12 s of tick snapshots, the camera and HUD
+text, the last bot-log lines, recent console errors and the commit. In a practice round it also
+saves the whole engine (grips, queued commands, gates, moss and the RNG state), so the moment can
+be rebuilt in a test. There is no screenshot. `.devnotes/` is gitignored.
 
 To get them fixed, run `/process-devnotes` in Claude Code in this clone (or ask a project thread to
 run it through Remote Control). It fixes each new note, makes one commit per fix with the note in
@@ -71,7 +73,7 @@ setup locally.
 | `cloudflare/worker.ts` | Worker plus the `RoomObject` Durable Object. |
 | `src/client/view3d.ts` | The 3D renderer (Three.js): tilted camera, sky, cloud sea, floating plaza, firelight, bloom and the models. |
 | `src/client/main.ts` | Lobby, HUD, touch and mouse input, and the frame loop. |
-| `src/client/devnotes.ts`, `src/server/devnotes.ts` | The dev-only F1 bug-note window and the endpoint that saves notes to `.devnotes/`. |
+| `src/client/devnotes.ts`, `src/server/devnotes.ts` | The dev-only F1 bug-note window and the endpoint that saves notes and game state to `.devnotes/`. |
 | `public/models/`, `public/textures/` | 3D models and floor textures generated with Sogni (see [CREDITS.md](CREDITS.md)). `tools/models.sh` and `tools/textures.py` rebuild them from the raw renders. |
 | `tests/` | Vitest: engine rules, shrines, room flow, and bot rounds on every shrine. |
 | `tools/smoke.cjs` | Playwright smoke test: a desktop player and a phone player in one room. |

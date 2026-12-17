@@ -5,7 +5,7 @@ import { PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { installDevNotes } from "./devnotes.js";
+import { dump, installDevNotes } from "./devnotes.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -26,6 +26,9 @@ let snapAt = 0;
 let tickMs = TICK_MS;
 let practice = false;
 let currentCode = "";
+/** Dev builds only: the last 20 tick snapshots (about 12 s) and the in-page practice Room. */
+const devTicks: GameSnapshot[] = [];
+let devPracticeRoom: Room | null = null;
 
 function onServer(m: ServerMsg) {
   switch (m.t) {
@@ -52,6 +55,11 @@ function onServer(m: ServerMsg) {
     case "tick":
       prevSnap = snap && snap.tick === m.snap.tick - 1 ? snap : null;
       snap = m.snap;
+      if (__DEV_NOTES__) {
+        if (devTicks.length && devTicks[devTicks.length - 1]!.tick > m.snap.tick) devTicks.length = 0;
+        devTicks.push(m.snap);
+        if (devTicks.length > 20) devTicks.shift();
+      }
       debugTick(m.snap, m.bots ?? []);
       snapAt = performance.now();
       tickMs = m.tickMs;
@@ -68,6 +76,7 @@ function onServer(m: ServerMsg) {
 
 function connectOnline(code: string, name: string) {
   practice = false;
+  if (__DEV_NOTES__) devPracticeRoom = null;
   currentCode = code;
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/ws?room=${code}`);
@@ -97,6 +106,7 @@ function connectOnline(code: string, name: string) {
 function connectPractice(name: string) {
   practice = true;
   const r = new Room("SOLO");
+  if (__DEV_NOTES__) devPracticeRoom = r;
   const conn = r.connect((m) => queueMicrotask(() => onServer(m)));
   link = { send: (m) => conn.message(JSON.stringify(m)), close: () => conn.close() };
   link.send({ t: "hello", name });
@@ -656,20 +666,9 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-/** Dev builds only: a bug-note screenshot waiting for the next drawn frame. */
-let devFrame: ((ok: boolean) => void) | null = null;
-function devFrameDone(ok: boolean) {
-  const done = devFrame;
-  devFrame = null;
-  done?.(ok);
-}
-
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (!room || room.phase === "lobby" || !snap) {
-    if (__DEV_NOTES__) devFrameDone(false);
-    return;
-  }
+  if (!room || room.phase === "lobby" || !snap) return;
   const shrine = shrineFor(room.shrine, room.teams);
   if (!world) {
     world = new World(canvas, cam);
@@ -727,7 +726,6 @@ function frame(now: number) {
     minimapRect = { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
   }
-  if (__DEV_NOTES__) devFrameDone(true);
 }
 requestAnimationFrame(frame);
 
@@ -773,10 +771,11 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
 // ------------------------------------------------------------------ dev bug notes
 // F1 in `npm run dev` builds only; see src/client/devnotes.ts. Other builds drop all of this.
 
+/** Left out of the engine dump: the shrine's static layout (rebuilt from its id) and callbacks. */
+const DUMP_SKIP = new Set(["shrine", "send", "clock", "stop", "makeToken", "token"]);
+
 if (__DEV_NOTES__) {
   installDevNotes({
-    canvases: () => [canvas, overlay],
-    requestFrame: (done) => void (devFrame = done),
     state: () => {
       const you = snap?.players.find((p) => p.id === me);
       return {
@@ -801,7 +800,11 @@ if (__DEV_NOTES__) {
         touch: document.body.classList.contains("touch"),
         debugPanelOpen: !$("debug").hidden,
         botLog: debugLog.slice(-40),
-        seed: "not sent to the client (the server keeps it in Room)",
+        recentTicks: devTicks.slice(),
+        // Practice runs the whole Room in this page, so its engine can be saved in full: every
+        // wisp's grip and target, queued commands, gates and moss, and the RNG's state, which
+        // with the tick replays the rest of the round exactly. Online, the server holds these.
+        engine: devPracticeRoom ? dump(devPracticeRoom, DUMP_SKIP) : "online round: the server holds the engine; see players, wisps and recentTicks",
       };
     },
   });

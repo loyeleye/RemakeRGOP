@@ -1,18 +1,37 @@
-// Dev-only bug notes. Press F1 in the game: the next frame is grabbed from the 3D and overlay
-// canvases (before the note window exists, so it is never in the picture), then a small window
-// takes a note. Enter sends it to the local dev server, which writes a PNG and a JSON into
-// .devnotes/ for Claude to pick up (see .claude/commands/process-devnotes.md).
+// Dev-only bug notes. Press F1 in the game: the game state is saved at that moment, then a small
+// window takes a note. Enter sends both to the local dev server, which writes a JSON into
+// .devnotes/ for Claude to pick up (see .claude/commands/process-devnotes.md). No screenshot:
+// the state (and, in practice rounds, the whole engine) says more than a picture.
 //
 // Built in only by `npm run dev` (tools/build.ts --dev sets __DEV_NOTES__). Every other build
 // sees `if (__DEV_NOTES__)` as `if (false)`, so esbuild drops this whole module.
 
 export interface DevNotesHooks {
-  /** Canvases to stack into the screenshot, bottom first. */
-  canvases: () => HTMLCanvasElement[];
-  /** Ask the frame loop for one frame; it calls back right after drawing (ok=false if it drew nothing). */
-  requestFrame: (done: (ok: boolean) => void) => void;
-  /** The game state to save with the note. */
+  /** The game state to save with the note, read the moment F1 is pressed. */
   state: () => Record<string, unknown>;
+}
+
+/**
+ * A JSON-safe deep copy of anything, private fields included: Maps become objects (or arrays of
+ * pairs), typed arrays plain arrays. `skip` names keys to leave out (big, rebuildable things).
+ */
+export function dump(x: unknown, skip: ReadonlySet<string> = new Set(), seen = new WeakSet<object>()): unknown {
+  if (x === null || typeof x !== "object") return typeof x === "function" ? undefined : x;
+  // Only a true loop (an object inside itself) is cut; shared references are copied each time.
+  if (seen.has(x)) return "[circular]";
+  seen.add(x);
+  let out: unknown;
+  if (ArrayBuffer.isView(x)) out = Array.from(x as unknown as ArrayLike<number>);
+  else if (x instanceof Map) out = [...x].map(([k, v]) => [dump(k, skip, seen), dump(v, skip, seen)]);
+  else if (x instanceof Set) out = [...x].map((v) => dump(v, skip, seen));
+  else if (Array.isArray(x)) out = x.map((v) => dump(v, skip, seen));
+  else {
+    const o: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(x)) if (!skip.has(k)) o[k] = dump(v, skip, seen);
+    out = o;
+  }
+  seen.delete(x);
+  return out;
 }
 
 const MAX_ERRORS = 30;
@@ -40,7 +59,6 @@ export function installDevNotes(hooks: DevNotesHooks) {
 #devnote { width: min(460px, 100%); background: #14121cf2; color: #eee; border: 1px solid #ffffff33; border-radius: 10px; padding: 10px; font: 14px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; gap: 8px; }
 #devnote .head { display: flex; justify-content: space-between; font-weight: 700; }
 #devnote .head span { font-weight: 400; opacity: 0.6; font-size: 12px; }
-#devnote img { max-width: 100%; max-height: 160px; align-self: flex-start; border: 1px solid #ffffff33; border-radius: 4px; }
 #devnote .none { opacity: 0.6; font-size: 12px; }
 #devnote textarea { width: 100%; min-height: 60px; resize: vertical; background: #0b0a10; color: #eee; border: 1px solid #ffffff44; border-radius: 6px; padding: 6px; font: inherit; box-sizing: border-box; }
 #devnote .row { display: flex; gap: 8px; justify-content: flex-end; }
@@ -48,50 +66,28 @@ export function installDevNotes(hooks: DevNotesHooks) {
   document.head.append(style);
 
   let back: HTMLDivElement | null = null;
-  let shot: string | null = null;
   let stateAtPress: Record<string, unknown> = {};
   let sending = false;
 
   function close() {
     back?.remove();
     back = null;
-    shot = null;
   }
 
-  function grab(): Promise<string | null> {
-    return new Promise((resolve) =>
-      hooks.requestFrame((ok) => {
-        if (!ok) return resolve(null);
-        // Runs in the same task as the draw, so the WebGL buffer is still there to read.
-        const list = hooks.canvases().filter((c) => c.width > 0 && c.height > 0);
-        const base = list[0];
-        if (!base) return resolve(null);
-        const out = document.createElement("canvas");
-        out.width = base.width;
-        out.height = base.height;
-        const g = out.getContext("2d")!;
-        for (const c of list) g.drawImage(c, 0, 0, out.width, out.height);
-        try {
-          resolve(out.toDataURL("image/png"));
-        } catch (err) {
-          keep("devnotes", `screenshot failed: ${String(err)}`);
-          resolve(null);
-        }
-      }),
-    );
-  }
-
-  async function open() {
+  function open() {
     if (back) return;
-    stateAtPress = hooks.state();
-    shot = await grab();
+    try {
+      stateAtPress = hooks.state();
+    } catch (err) {
+      keep("devnotes", `state not read: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
+      stateAtPress = {};
+    }
     back = document.createElement("div");
     back.id = "devnote-back";
     back.innerHTML = `<form id="devnote"><div class="head">Bug note <span>Enter sends · Shift+Enter new line · Esc closes</span></div>
-${shot ? `<img alt="Screenshot" />` : `<div class="none">No screenshot (nothing drawn on screen yet). The note and state are still saved.</div>`}
+<div class="none">Game state taken at tick ${String(stateAtPress.tick ?? "-")}.</div>
 <textarea placeholder="What looks wrong?"></textarea>
 <div class="row"><span class="msg"></span><button type="button" class="ghost small" data-x>Cancel</button><button type="submit" class="small">Send</button></div></form>`;
-    if (shot) back.querySelector("img")!.src = shot;
     back.addEventListener("pointerdown", (e) => e.target === back && close());
     back.querySelector("[data-x]")!.addEventListener("click", close);
     back.querySelector("form")!.addEventListener("submit", (e) => {
@@ -115,7 +111,6 @@ ${shot ? `<img alt="Screenshot" />` : `<div class="none">No screenshot (nothing 
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           note: text,
-          png: shot,
           createdAt: new Date().toISOString(),
           clientCommit: __BUILD_COMMIT__,
           url: location.href,
@@ -143,7 +138,7 @@ ${shot ? `<img alt="Screenshot" />` : `<div class="none">No screenshot (nothing 
       if (e.key === "F1") {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (!back) void open();
+        if (!back) open();
         return;
       }
       if (!back) return;

@@ -1,4 +1,4 @@
-// Dev-only: saves an F1 bug note from the client as .devnotes/<stamp>-<slug>.png + .json.
+// Dev-only: saves an F1 bug note and its game state as .devnotes/<stamp>-<slug>.json.
 // Wired up by node.ts only when it runs with --devnotes (npm run dev). Never part of the
 // Cloudflare worker.
 
@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 const REPO = join(import.meta.dirname, "../..");
 export const NOTES_DIR = join(REPO, ".devnotes");
-const MAX_BYTES = 25 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
 
 function git(...args: string[]) {
   try {
@@ -35,8 +35,6 @@ export async function saveDevNote(req: IncomingMessage): Promise<string> {
   const body = JSON.parse(await readBody(req)) as Record<string, unknown>;
   const note = typeof body.note === "string" ? body.note.trim() : "";
   if (!note) throw new Error("empty note");
-  const png = typeof body.png === "string" ? body.png : null;
-  delete body.png;
 
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
@@ -45,16 +43,10 @@ export async function saveDevNote(req: IncomingMessage): Promise<string> {
   const name = `${stamp}-${slug}`;
 
   await mkdir(NOTES_DIR, { recursive: true });
-  let screenshot: string | null = null;
-  if (png?.startsWith("data:image/png;base64,")) {
-    screenshot = `${name}.png`;
-    await writeFile(join(NOTES_DIR, screenshot), Buffer.from(png.slice("data:image/png;base64,".length), "base64"));
-  }
   const dirty = git("status", "--porcelain");
   const record = {
     status: "new",
     note,
-    screenshot,
     ...body,
     git: {
       commit: git("rev-parse", "--short", "HEAD"),
