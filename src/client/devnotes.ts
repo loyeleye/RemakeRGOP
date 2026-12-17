@@ -43,6 +43,20 @@ export function dump(x: unknown, skip: ReadonlySet<string> = new Set(), seen = n
 
 const MAX_ERRORS = 30;
 
+/** Where a voice engine sends what it hears. */
+interface SpeechSink {
+  /** Settled words, to append. */
+  final(text: string): void;
+  /** The live guess for the words being spoken, replacing the last guess. */
+  partial(text: string): void;
+  /** Listening stopped; `problem` says why if it wasn't asked to. */
+  ended(problem?: string): void;
+}
+interface Voice {
+  start(): void;
+  stop(): void;
+}
+
 /** The bits of the Web Speech API used here (Chrome and Edge; Firefox has none). */
 interface Recognizer {
   lang: string;
@@ -53,9 +67,106 @@ interface Recognizer {
   onend: (() => void) | null;
   start(): void;
   stop(): void;
-  abort(): void;
 }
 type RecognizerClass = new () => Recognizer;
+
+function webSpeechVoice(sink: SpeechSink): Voice | null {
+  const w = window as unknown as { SpeechRecognition?: RecognizerClass; webkitSpeechRecognition?: RecognizerClass };
+  const Rec = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+  if (!Rec) return null;
+  let r: Recognizer | null = null;
+  return {
+    start() {
+      const me = new Rec();
+      r = me;
+      me.lang = navigator.language || "en-US";
+      me.continuous = true;
+      me.interimResults = true;
+      let problem: string | undefined;
+      me.onresult = (e) => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i]!;
+          if (res.isFinal) sink.final(" " + res[0].transcript);
+          else interim += res[0].transcript;
+        }
+        sink.partial(interim);
+      };
+      me.onerror = (e) => {
+        const why: Record<string, string> = {
+          "not-allowed": "Microphone blocked. Allow it for this page and press F1 again.",
+          "no-speech": "Didn't hear anything.",
+          network: "Speech service unreachable (Chrome sends audio to Google to transcribe).",
+          "audio-capture": "No microphone found.",
+        };
+        if (e.error !== "aborted") problem = why[e.error] ?? `Voice error: ${e.error}`;
+      };
+      me.onend = () => r === me && ((r = null), sink.ended(problem));
+      try {
+        me.start();
+      } catch (err) {
+        r = null;
+        sink.ended(`Voice didn't start: ${String(err)}`);
+      }
+    },
+    stop() {
+      r?.stop();
+    },
+  };
+}
+
+/** The parts of the artifact platform's dictation capability used here. */
+interface Dictation {
+  start(): Promise<void>;
+  stop(): Promise<void>;
+  onPartial(fn: (e: { text: string }) => void): unknown;
+  onFinal(fn: (e: { text: string }) => void): unknown;
+  onState(fn: (e: { state: string; reason?: string }) => void): unknown;
+}
+
+function dictationVoice(d: Dictation, sink: SpeechSink): Voice {
+  let on = false;
+  const why: Record<string, string> = {
+    not_granted: "Dictation was said no to, or the mic is blocked. Type the note instead.",
+    dismissed: "Dictation wasn't allowed yet. Tap 🎤 to be asked again.",
+    unavailable: "Dictation isn't offered here. Type the note instead.",
+    rate_limited: "Dictation is busy. Try again in a moment.",
+    hidden: "Stopped listening when the page was hidden.",
+    time_limit: "Stopped listening after an hour.",
+  };
+  d.onPartial(({ text }) => on && sink.partial(text));
+  d.onFinal(({ text }) => on && sink.final(text));
+  d.onState(({ state, reason }) => {
+    if (state !== "idle" || !on) return;
+    on = false;
+    sink.ended(reason && reason !== "stopped" && reason !== "viewer_stopped" ? (why[reason] ?? "Voice stopped: the mic or speech service failed.") : undefined);
+  });
+  return {
+    start() {
+      on = true;
+      // Called straight from the key press or click, with nothing awaited first.
+      d.start().catch((e: { code?: string }) => {
+        if (!on) return;
+        on = false;
+        sink.ended(why[e?.code ?? ""] ?? "Voice didn't start.");
+      });
+    },
+    stop() {
+      void d.stop();
+    },
+  };
+}
+
+/** A capability of the Claude artifact page, or null where there is none. */
+async function claudeUse<T>(name: string): Promise<T | null> {
+  for (let i = 0; i < 50; i++) {
+    const c = (window as unknown as { claude?: { use(n: string): Promise<unknown> } }).claude;
+    if (c?.use) return ((await c.use(name)) as T | null) ?? null;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return null;
+}
+
 const VOICE_PREF = "lf-devnotes-voice";
 /** Said at the end of a note, sends it. */
 const SEND_PHRASE = /[\s,.]*send (?:the )?note[.!]?\s*$/i;
@@ -101,12 +212,55 @@ export function installDevNotes(hooks: DevNotesHooks) {
   let opening = false;
 
   // ---- voice: F1 again (or the mic button) starts and stops dictation into the note.
-  const Rec = ((window as unknown as { SpeechRecognition?: RecognizerClass }).SpeechRecognition ??
-    (window as unknown as { webkitSpeechRecognition?: RecognizerClass }).webkitSpeechRecognition) as RecognizerClass | undefined;
-  let rec: Recognizer | null = null;
+  // `npm run dev` uses the browser's own speech recognition; the Claude artifact can't (its frame
+  // blocks the mic) and uses the platform's dictation capability instead.
+  let voice: Voice | null = null;
+  let listening = false;
   /** The note text before this dictation began; recognized speech goes after it. */
   let spokenBase = "";
+  let finals = "";
+  let partial = "";
   let sendWhenDone = false;
+
+  /** What the voice engine reports, whichever engine it is. */
+  const speech: SpeechSink = {
+    final(text) {
+      finals += text;
+      partial = "";
+      if (SEND_PHRASE.test(finals)) {
+        finals = finals.replace(SEND_PHRASE, "");
+        sendWhenDone = true;
+        voice?.stop();
+      }
+      showSpeech();
+    },
+    partial(text) {
+      partial = text;
+      showSpeech();
+    },
+    ended(problem) {
+      listening = false;
+      partial = "";
+      showSpeech();
+      setMic(false, problem);
+      if (problem && /blocked|not allowed|said no/i.test(problem)) voicePref(false);
+      if (sendWhenDone) {
+        sendWhenDone = false;
+        void send();
+      }
+    },
+  };
+
+  if (__DEV_NOTES_SINK__ === "artifact") {
+    void claudeUse<Dictation>("dictation").then((d) => {
+      if (d) voice = dictationVoice(d, speech);
+    });
+  } else voice = webSpeechVoice(speech);
+
+  function showSpeech() {
+    const area = back?.querySelector("textarea");
+    if (area) area.value = [spokenBase, (finals + " " + partial).replace(/\s+/g, " ").trim()].filter(Boolean).join(" ");
+  }
 
   function voicePref(on?: boolean) {
     try {
@@ -127,65 +281,23 @@ export function installDevNotes(hooks: DevNotesHooks) {
     if (text !== undefined) status(text);
   }
 
+  /** Must run straight from the key press or click: the artifact's dictation needs the gesture. */
   function startVoice() {
-    if (!back || rec) return;
-    if (!Rec) return status("Voice needs Chrome or Edge. Type the note instead.");
-    if (!isSecureContext) return status("Voice needs http://localhost (browsers block the mic on a plain LAN address).");
-    const area = back.querySelector("textarea")!;
-    spokenBase = area.value.trim();
-    const r = new Rec();
-    r.lang = navigator.language || "en-US";
-    r.continuous = true;
-    r.interimResults = true;
-    let finals = "";
-    r.onresult = (e) => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const res = e.results[i]!;
-        if (res.isFinal) finals += res[0].transcript;
-        else interim += res[0].transcript;
-      }
-      let said = (finals + interim).trim();
-      if (SEND_PHRASE.test(finals) && !interim.trim()) {
-        said = finals.replace(SEND_PHRASE, "").trim();
-        sendWhenDone = true;
-        r.stop();
-      }
-      area.value = [spokenBase, said].filter(Boolean).join(" ");
-    };
-    r.onerror = (e) => {
-      const why: Record<string, string> = {
-        "not-allowed": "Microphone blocked. Allow it for this page and press F1 again.",
-        "no-speech": "Didn't hear anything.",
-        network: "Speech service unreachable (Chrome sends audio to Google to transcribe).",
-        "audio-capture": "No microphone found.",
-      };
-      if (e.error !== "aborted") status(why[e.error] ?? `Voice error: ${e.error}`);
-      if (e.error === "not-allowed") voicePref(false);
-    };
-    r.onend = () => {
-      if (rec !== r) return;
-      rec = null;
-      setMic(false);
-      if (sendWhenDone) {
-        sendWhenDone = false;
-        void send();
-      }
-    };
-    try {
-      r.start();
-    } catch (err) {
-      return status(`Voice didn't start: ${String(err)}`);
-    }
-    rec = r;
+    if (listening) return;
+    if (!voice) return status(__DEV_NOTES_SINK__ === "artifact" ? "Voice isn't offered here (it needs Chrome in a browser tab, not the Claude app)." : "Voice needs Chrome or Edge. Type the note instead.");
+    if (__DEV_NOTES_SINK__ !== "artifact" && !isSecureContext) return status("Voice needs http://localhost (browsers block the mic on a plain LAN address).");
+    spokenBase = back?.querySelector("textarea")?.value.trim() ?? "";
+    finals = partial = "";
+    listening = true;
+    voice.start();
     voicePref(true);
-    setMic(true, "Listening… say \"send note\" at the end, or press Enter.");
+    setMic(true, 'Listening… say "send note" at the end, or press Enter.');
   }
 
   function stopVoice(remember = true) {
-    if (!rec) return;
+    if (!listening) return;
     if (remember) voicePref(false);
-    rec.stop();
+    voice?.stop();
   }
 
   function status(text: string) {
@@ -194,12 +306,8 @@ export function installDevNotes(hooks: DevNotesHooks) {
   }
 
   function close() {
-    if (rec) {
-      const r = rec;
-      rec = null;
-      r.abort();
-    }
     sendWhenDone = false;
+    if (listening) voice?.stop();
     back?.remove();
     back = null;
     shot = null;
@@ -245,9 +353,9 @@ export function installDevNotes(hooks: DevNotesHooks) {
     back.innerHTML = `<form id="devnote"><div class="head">Bug note <span>${touch ? "🎤 to speak" : "F1 voice · Enter sends · Esc closes"}</span></div>
 ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at tick ${String(stateAtPress.tick ?? "-")}${shot ? "" : " (no screenshot: nothing drawn yet)"}.</div>
 <textarea placeholder="What looks wrong?"></textarea>
-<div class="row"><span class="msg"></span>${Rec ? `<button type="button" class="ghost small mic">🎤</button>` : ""}<button type="button" class="ghost small" data-x>Cancel</button><button type="submit" class="small">Send</button></div></form>`;
+<div class="row"><span class="msg"></span>${voice ? `<button type="button" class="ghost small mic">🎤</button>` : ""}<button type="button" class="ghost small" data-x>Cancel</button><button type="submit" class="small">Send</button></div></form>`;
     if (shot) back.querySelector("img")!.src = shot;
-    back.querySelector(".mic")?.addEventListener("click", () => (rec ? stopVoice() : startVoice()));
+    back.querySelector(".mic")?.addEventListener("click", () => (listening ? stopVoice() : startVoice()));
     back.addEventListener("pointerdown", (e) => e.target === back && close());
     back.querySelector("[data-x]")!.addEventListener("click", close);
     back.querySelector("form")!.addEventListener("submit", (e) => {
@@ -256,15 +364,21 @@ ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at t
     });
     document.body.append(back);
     back.querySelector("textarea")!.focus();
-    setMic(false, Rec && !touch ? "F1 again to speak the note." : "");
-    // Last note was spoken: listen straight away.
-    if (Rec && voicePref()) startVoice();
+    setMic(listening, listening ? 'Listening… say "send note" at the end, or press Enter.' : voice && !touch ? "F1 again to speak the note." : "");
+    showSpeech();
+  }
+
+  /** F1 or the bug button: open the window, and if the last note was spoken, listen straight away. */
+  function begin() {
+    if (back || opening) return;
+    if (voice && voicePref()) startVoice();
+    void open();
   }
 
   async function send() {
     if (!back || sending) return;
-    if (rec) {
-      // Let the last words land, then send from onend.
+    if (listening) {
+      // Let the last words land, then send once listening ends.
       sendWhenDone = true;
       return stopVoice(false);
     }
@@ -313,7 +427,7 @@ ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at t
   bug.textContent = "🐞";
   bug.title = "Bug note (F1)";
   bug.setAttribute("aria-label", "Bug note");
-  bug.addEventListener("click", () => void open());
+  bug.addEventListener("click", begin);
   document.body.append(bug);
 
   // Capture phase on window runs before the game's own key handler, so nothing leaks through.
@@ -323,8 +437,8 @@ ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at t
       if (e.key === "F1") {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (!back) void open();
-        else if (rec) stopVoice();
+        if (!back) begin();
+        else if (listening) stopVoice();
         else startVoice();
         return;
       }
@@ -374,8 +488,7 @@ interface Db {
  * both with the artifact db tools; see .claude/commands/process-devnotes.md.
  */
 async function saveToArtifact(body: Record<string, unknown>, png: string | null) {
-  const host = (window as unknown as { claude?: { use(name: string): Promise<unknown> } }).claude;
-  const db = (await host?.use("db")) as Db | null | undefined;
+  const db = await claudeUse<Db>("db");
   if (!db) throw new Error("this page has no notes database (open it as the Claude artifact, signed in)");
   const name = noteName(String(body.note));
   let screenshot: string | null = null;
