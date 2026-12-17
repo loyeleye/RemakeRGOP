@@ -1351,8 +1351,53 @@ describe("Thornwood Maze", () => {
     const g = new Game(s, [0, 1, 2, 3].map((k) => ({ id: k + 1, guild: k as 0, name: "P" + k })), 3, 4, { bonfire: true });
     for (let k = 0; k < MAZE.grove + 3; k++) g.step();
     expect(g.fists.length).toBe(5);
-    expect(g.tokens.length).toBe(5);
-    expect(new Set(g.tokens.map((tk) => tk.kind)).size).toBe(1);
+    expect(g.tokens.filter((tk) => tk.kind === "jump").length).toBe(5);
+    // Tailwinds come four at a time, one a quarter turn round from the next.
+    const winds = g.tokens.filter((tk) => tk.kind === "speed");
+    expect(winds.length).toBe(4);
+    const c = b.center;
+    for (const w of winds) expect(winds.some((o) => o.x === c.x - (w.y - c.y) && o.y === c.y + (w.x - c.x))).toBe(true);
+  });
+
+  it("Tailwinds appear on their own clock, in fair pairs away from the groves, and make you run half as fast again", () => {
+    const g = maze({ bonfire: true });
+    noRoamers(g);
+    g.fists.forEach((f) => (f.state = "asleep", f.until = 1e9));
+    still(g, MAZE.speedEvery - 1);
+    expect(g.tokens.some((t) => t.kind === "speed")).toBe(false);
+    still(g, 1);
+    const winds = g.tokens.filter((t) => t.kind === "speed");
+    expect(winds.length).toBe(2);
+    const c = shrine().board.center;
+    expect(pt(2 * c.x - winds[0]!.x, 2 * c.y - winds[0]!.y)).toEqual(pt(winds[1]!.x, winds[1]!.y));
+    for (const w of winds) for (const f of g.fists) expect(cheb(pt(w.x, w.y), f.prize)).toBeGreaterThan(MAZE.speedClear);
+    // Never more than two pairs lying about, and an untaken one fades.
+    still(g, MAZE.speedEvery * 4);
+    expect(g.tokens.filter((t) => t.kind === "speed").length).toBeLessThanOrEqual(MAZE.speedSets * 2);
+    // Take one and use it: three tiles a tick at a run, not two, for its ten seconds.
+    const p = g.players[0]!;
+    const w = g.tokens.filter((t) => t.kind === "speed").sort((a, b) => b.until - a.until)[0]!;
+    p.item = null;
+    p.pos = pt(w.x, w.y);
+    g.step();
+    expect((p.item as { kind: string } | null)?.kind).toBe("speed");
+    const far = g.board.walkPath(p.pos, shrine().hearths[0]!, true);
+    expect(far.length).toBeGreaterThan(12);
+    const goal = far[far.length - 1]!;
+    const run = (n: number) => {
+      p.run = true;
+      g.command(p.id, { action: { kind: "walk", to: goal } });
+      g.step();
+      const left = () => g.board.walkPath(p.pos, goal, true).length;
+      const from = left();
+      for (let k = 0; k < n; k++) g.step();
+      return from - left();
+    };
+    expect(run(2)).toBe(4);
+    g.command(p.id, { use: {} });
+    g.step();
+    expect(p.speedUntil).toBeGreaterThan(g.tick);
+    expect(run(2)).toBe(6);
   });
 
   it("lets you down a slide on foot but not back up it, and a wisp across it both ways", () => {
@@ -1426,8 +1471,11 @@ describe("Thornwood Maze", () => {
     expect(g.fists.length).toBe(3);
     still(g, MAZE.grove);
     const snap = g.snapshot();
-    expect(snap.power!.tokens.map((t) => t.kind)).toEqual(["jump", "jump", "jump"]);
-    expect(snap.power!.tokens.map((t) => `${t.x},${t.y}`).sort()).toEqual(g.fists.map((f) => `${f.prize.x},${f.prize.y}`).sort());
+    const jumps = snap.power!.tokens.filter((t) => t.kind === "jump");
+    expect(jumps.length).toBe(3);
+    expect(jumps.map((t) => `${t.x},${t.y}`).sort()).toEqual(g.fists.map((f) => `${f.prize.x},${f.prize.y}`).sort());
+    // The only other tokens are the maze's own Tailwinds: nothing random.
+    expect(snap.power!.tokens.every((t) => t.kind === "jump" || t.kind === "speed")).toBe(true);
     // Take one: it is the player's, and the grove has another after its wait.
     const f = g.fists[0]!, p = g.players[0]!;
     p.pos = pt(f.prize.x, f.prize.y);
@@ -1438,7 +1486,7 @@ describe("Thornwood Maze", () => {
     expect(g.tokens.some((t) => t.x === f.prize.x && t.y === f.prize.y)).toBe(false);
     still(g, 2);
     expect(g.tokens.some((t) => t.x === f.prize.x && t.y === f.prize.y)).toBe(true);
-    expect(g.tokens.length).toBe(3);
+    expect(g.tokens.filter((t) => t.kind === "jump").length).toBe(3);
   });
 
   it("has a fist open on whoever comes near, catch them in its blast, and drop asleep if a wisp is in it", () => {

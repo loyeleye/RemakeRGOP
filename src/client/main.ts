@@ -601,6 +601,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
   if (p?.reach) fx.push(`Moonbeam ${secs(p.reach)}: twice the reach`);
+  if (p?.speed) fx.push(`Tailwind ${secs(p.speed)}: running faster`);
   if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
   const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
@@ -657,7 +658,8 @@ function aimPlayer(x: number, y: number, mine: { x: number; y: number }): number
 /** Tell everyone when a token appears. */
 function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
   const seen = new Set(was?.power?.tokens.map((t) => t.id) ?? []);
-  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id)) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
+  // A map's own power-ups (Thornwood's grove Solar Jumps and its Tailwinds) aren't announced: they just show up.
+  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id) && t.kind !== "speed" && t.until < 1e8) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;

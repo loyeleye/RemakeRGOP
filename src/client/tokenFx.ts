@@ -589,6 +589,16 @@ export class TokenFx {
           if (Math.random() < dt * 3) motes.emit(V(rnd(-1, 1), rnd(-0.6, 0.2), rnd(-1, 1)).normalize().multiplyScalar(S * 0.35), V(0, S * 0.45, 0), { life: 1.3, size0: S * 0.1, size1: 0, twinkle: 10 });
         };
       }
+      // Tailwind (speed): a bright mote with streaks of wind blowing past it, always the same way.
+      case "speed": {
+        const core = overModel(sprite("dot", col, 2.4));
+        this.float.add(core);
+        const wind = this.pool("star", col, 2);
+        return (t, dt) => {
+          core.scale.setScalar(S * (0.5 + 0.08 * Math.sin(t * 6)));
+          if (Math.random() < dt * 9) wind.emit(V(-S * 0.6, rnd(-0.35, 0.35) * S, rnd(-0.4, 0.4) * S), V(S * 2.2, 0, 0), { life: 0.55, size0: S * 0.12, size1: 0 });
+        };
+      }
     }
   }
 }

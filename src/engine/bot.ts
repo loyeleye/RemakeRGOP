@@ -1181,6 +1181,9 @@ function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem 
       return mine.length >= 1 || expiring ? {} : null;
     case "mud":
       return rivalPeople.length > 0 ? {} : null;
+    case "speed":
+      // Worth it with a way to go.
+      return (me.path.length >= 6 && me.run) || expiring || fumble ? {} : null;
     case "reach": {
       // Worth it when the longer reach would bank an orb of its own, or push away a threat.
       const pretend = { ...me, reachUntil: game.tick + POWER.reach };

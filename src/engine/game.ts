@@ -108,7 +108,7 @@ export const LANTERN_BURN = 20;
  * blast and rests `fistRest` after any other; roamers charge `roamCharge` ticks (4 s) and give up on
  * anyone more than `leash` tiles from where they were roaming.
  */
-export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8 } as const;
+export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8, speedEvery: 33, speedLife: 100, speedSets: 2, speedClear: 7 } as const;
 
 /** Thornwood's blocked sight: how far you see on the ground and from high ground. */
 export const SIGHT = { low: 9, high: 16 } as const;
@@ -511,6 +511,8 @@ export interface Lamplighter {
   mudUntil: number;
   /** Power-ups: Moonbeam, pulls and pushes reach twice as far, until this tick. */
   reachUntil: number;
+  /** Tailwind: runs half as fast again until this tick. */
+  speedUntil: number;
   /** Static chain, Inertia and Solar run until these ticks; Solar has this many charges left. */
   chainUntil: number;
   inertiaUntil: number;
@@ -624,6 +626,8 @@ export interface GameSnapshot {
     beam2?: number | null;
     chain?: number;
     inertia?: number;
+    /** Tailwind: ticks left of running half as fast again. */
+    speed?: number;
     solar?: number;
     solarLeft?: number;
     warmth?: number;
@@ -896,6 +900,7 @@ export class Game {
         beam2: null,
         mudUntil: 0,
         reachUntil: 0,
+        speedUntil: 0,
         chainUntil: 0,
         inertiaUntil: 0,
         solarUntil: 0,
@@ -1444,7 +1449,34 @@ export class Game {
    * opens and charges, turning after them. Its blast catches everyone in it as a roamer's gaze would,
    * unless a wisp is in the blast: then nobody is caught and the fist drops asleep.
    */
+  /**
+   * Thornwood's Tailwinds: on their own clock (nothing to do with the room's random power-ups),
+   * one appears on a lane away from the groves, with its twin the same walk from every other gate,
+   * so no guild is nearer. At most `speedSets` such sets lie about at once.
+   */
+  private tailwindTick() {
+    if (this.tick === 0 || this.tick % MAZE.speedEvery !== 0) return;
+    const turns = this.teams > 2 ? 4 : 2;
+    if (this.tokens.filter((t) => t.kind === "speed").length >= MAZE.speedSets * turns) return;
+    const b = this.board, c = b.center;
+    const images = (p: Pt) => {
+      const out = [p];
+      for (let k = 1; k < turns; k++) {
+        const q = out[k - 1]!, dx = q.x - c.x, dy = q.y - c.y;
+        out.push(turns === 2 ? pt(c.x - dx, c.y - dy) : pt(c.x - dy, c.y + dx));
+      }
+      return out;
+    };
+    const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
+    const ok = (q: Pt) =>
+      b.tile(q) === Tile.Floor && !busy.has(key(q)) && this.fists.every((f) => cheb(f.prize, q) > MAZE.speedClear && cheb(f.pos, q) > MAZE.speedClear) && cheb(q, c) > MAZE.speedClear;
+    const spots = this.shrine.spawnField.filter((q) => images(q).every(ok));
+    if (spots.length === 0) return;
+    for (const q of images(spots[this.rng.int(spots.length)]!)) this.tokens.push({ id: this.tokenIds++, kind: "speed", x: q.x, y: q.y, until: this.tick + MAZE.speedLife });
+  }
+
   private fistTick() {
+    this.tailwindTick();
     for (const f of this.fists) {
       // Its grove's Solar Jump: always the same power-up, and always there again a while after it is taken.
       const has = this.tokens.some((t) => t.x === f.prize.x && t.y === f.prize.y);
@@ -1793,7 +1825,7 @@ export class Game {
   }
 
   private walk(p: Lamplighter) {
-    const steps = p.run && p.mudUntil <= this.tick ? 2 : 1;
+    const steps = p.run && p.mudUntil <= this.tick ? (p.speedUntil > this.tick ? POWER.speedSteps : 2) : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       const next = p.path.shift()!;
       p.facing = pt(sign(next.x - p.pos.x), sign(next.y - p.pos.y));
@@ -1922,7 +1954,7 @@ export class Game {
     // most common (doubles happen), with quiet spells between. A gap is never under 2 ticks (1.2 s)
     // or over 3x the average. If the field is full when one is due, that one is skipped.
     if (this.randomTokens && this.tick >= this.nextToken) {
-      if (this.tokens.filter((t) => t.until < 1e8).length < this.tokenCap()) this.spawnToken();
+      if (this.tokens.filter((t) => t.until < 1e8 && t.kind !== "speed").length < this.tokenCap()) this.spawnToken();
       this.nextToken = this.tick + this.drawTokenGap();
     }
   }
@@ -2185,6 +2217,10 @@ export class Game {
         break;
       case "reach":
         p.reachUntil = this.tick + POWER.reach;
+        used = true;
+        break;
+      case "speed":
+        p.speedUntil = this.tick + POWER.speed;
         used = true;
         break;
       case "mud":
@@ -3042,6 +3078,7 @@ export class Game {
               double: Math.max(0, p.doubleUntil - this.tick) || undefined,
               mud: Math.max(0, p.mudUntil - this.tick) || undefined,
               reach: Math.max(0, p.reachUntil - this.tick) || undefined,
+              speed: Math.max(0, p.speedUntil - this.tick) || undefined,
               beam2: p.beam2,
               chain: Math.max(0, p.chainUntil - this.tick) || undefined,
               inertia: Math.max(0, p.inertiaUntil - this.tick) || undefined,
