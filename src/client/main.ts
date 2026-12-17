@@ -585,6 +585,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   const fx: string[] = [];
   if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
+  if (p?.reach) fx.push(`Moonbeam ${secs(p.reach)}: twice the reach`);
   if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
   const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
@@ -1307,7 +1308,7 @@ function frame(now: number) {
   if (document.body.classList.contains("touch")) {
     const p = snap.players.find((q) => q.id === me);
     const w = snap.wisps.find((q) => q.id === lit);
-    const reach = p?.mode === "push" ? PUSH_REACH : PULL_REACH;
+    const reach = (p?.mode === "push" ? PUSH_REACH : PULL_REACH) * (p?.reach ? POWER.reachTimes : 1);
     $("staff").classList.toggle("far", !p || !w || Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) > reach);
   }
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };

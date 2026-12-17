@@ -106,6 +106,22 @@ describe("power-ups", () => {
     expect(g.snapshot().power!.frozen).toEqual([]);
   });
 
+  it("Moonbeam: pulls and pushes reach twice as far for 5 s", () => {
+    const g = game();
+    const me = player(g, 1);
+    const w = g.wisps.find((q) => q.guild === me.guild)!;
+    const far = { ...w, pos: pt(me.pos.x + 15, me.pos.y) } as typeof w;
+    expect(g.inReach(me, far)).toBe(false);
+    give(g, 1, "reach");
+    g.command(1, { use: {} });
+    g.step();
+    expect(me.item).toBeNull();
+    expect(g.reachOf(me)).toBe(20);
+    expect(g.snapshot().players.find((p) => p.id === 1)!.reach).toBeGreaterThan(0);
+    for (let i = 0; i < POWER.reach; i++) g.step();
+    expect(g.reachOf(me)).toBe(10);
+  });
+
   it("Mud: rivals can't run for 8 s", () => {
     const g = game();
     give(g, 1, "mud");

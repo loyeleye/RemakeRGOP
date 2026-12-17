@@ -7,7 +7,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
+import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, PUSH_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
 import { POWER, spotOk, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -309,7 +309,7 @@ export function bankDistances(board: Board): Int16Array {
 }
 
 /** Where the wisp ends up if pulled from `from` until it stops, and how many ticks it takes. */
-export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, gimmicks: Gimmicks = {}): { end: Pt; ticks: number } {
+export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, gimmicks: Gimmicks = {}, reach = PULL_REACH): { end: Pt; ticks: number } {
   let w = start;
   // Once it's turned by a crystal or out of a moon pond, the staff has let go: it just flies.
   let skate: Pt | null = null;
@@ -319,7 +319,7 @@ export function simulatePull(board: Board, from: Pt, start: Pt, maxTicks = 30, g
     if (board.inBankZone(w)) return { end: w, ticks: t };
     let target: Pt | null = null;
     if (!skate) {
-      if (cheb(from, w) > PULL_REACH || !board.canSee(from, w)) return { end: w, ticks: t };
+      if (cheb(from, w) > reach || !board.canSee(from, w)) return { end: w, ticks: t };
       const off = flingOffset(from, w, "pull");
       if (!off.x && !off.y) return { end: w, ticks: t };
       target = pt(w.x + off.x, w.y + off.y);
@@ -938,6 +938,15 @@ export function powerCommand(game: Game, me: Me, style: BotStyle, rand: () => nu
       }
     }
   }
+  // Moonbeam running: work the orbs only it can reach.
+  if (me.reachUntil > game.tick) {
+    const far = longReachTarget(game, me);
+    if (far) {
+      note(game, me.id, { intent: `long ${far.mode} on wisp ${far.w.id}` });
+      if (me.action.kind === "staff" && me.action.wisp === far.w.id && me.mode === far.mode) return null;
+      return { action: { kind: "staff", wisp: far.w.id }, toggleMode: me.mode !== far.mode || undefined };
+    }
+  }
   if (me.item) {
     if (rand() >= it.use) return undefined;
     const use = itemUse(game, me, it, rand);
@@ -957,6 +966,31 @@ export function powerCommand(game: Game, me: Me, style: BotStyle, rand: () => nu
   note(game, me.id, { intent: `fetch the ${tok.t.kind} token at ${off(game, to)}` });
   if (me.action.kind === "walk" && samePt(me.action.to, to)) return null;
   return { action: { kind: "walk", to } };
+}
+
+/**
+ * With Moonbeam: an orb of its own that only the longer reach gets to and that a pull from here
+ * would bank, or failing that a rival orb close to the brazier that only the longer push reaches.
+ */
+function longReachTarget(game: Game, me: Me): { w: Wisp; mode: "pull" | "push" } | null {
+  const b = game.board;
+  const far = (w: Wisp, base: number) => {
+    const d = cheb(me.pos, w.pos);
+    return d > base && d <= base * POWER.reachTimes && b.canSee(me.pos, w.pos);
+  };
+  const live = (w: Wisp) => !b.inBankZone(w.pos);
+  const own = game.wisps
+    .filter((w) => live(w) && w.guild === me.guild && far(w, PULL_REACH))
+    .filter((w) => b.inBankZone(simulatePull(b, me.pos, w.pos, 40, game.shrine.gimmicks, PULL_REACH * POWER.reachTimes).end))
+    .sort((x, y) => cheb(me.pos, y.pos) - cheb(me.pos, x.pos))[0];
+  if (own) return { w: own, mode: "pull" };
+  if (me.energy < FOE_ENERGY.cost) return null;
+  const dist = bankDistances(b);
+  const toBank = (w: Wisp) => dist[w.pos.y * b.width + w.pos.x] ?? UNREACHABLE;
+  const threat = game.wisps
+    .filter((w) => live(w) && w.guild !== me.guild && !w.golden && toBank(w) <= 8 && far(w, PUSH_REACH))
+    .sort((x, y) => toBank(x) - toBank(y))[0];
+  return threat ? { w: threat, mode: "push" } : null;
 }
 
 /** The rules for each item: when it's worth using, and where. Null means hold on to it for now. */
@@ -985,6 +1019,11 @@ function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem 
       return mine.length >= 1 || expiring ? {} : null;
     case "mud":
       return rivalPeople.length > 0 ? {} : null;
+    case "reach": {
+      // Worth it when the longer reach would bank an orb of its own, or push away a threat.
+      const pretend = { ...me, reachUntil: game.tick + POWER.reach };
+      return longReachTarget(game, pretend) || expiring || fumble ? {} : null;
+    }
     case "tide": {
       const wet = rivals.some((w) => b.tile(w.pos) === Tile.Water);
       return wet || expiring || fumble ? {} : null;

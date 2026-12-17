@@ -126,6 +126,7 @@ export interface WornState {
   double?: number;
   inertia?: number;
   mud?: number;
+  reach?: number;
 }
 
 /** The effects one lamplighter can wear; add `group` to the player's root and call update each frame. */
@@ -139,6 +140,8 @@ export class WornFx {
   private doubleMotes = sparks(10, 1, { size: 0.22, h: 1.8, r: 0.5, color: POWER_COLORS.double });
   private inertiaMotes = sparks(16, 1, { size: 0.14, h: 1.2, r: 0.75, color: POWER_COLORS.inertia, star: 0.3 });
   private chainSparks = sparks(14, 1, { size: 0.18, h: 1.7, r: 0.42, color: POWER_COLORS.chain, star: 1 });
+  /** Moonbeam: a wide, low ring of motes, as far out as the staff now reaches. */
+  private reachMotes = sparks(20, 1, { size: 0.16, h: 0.7, r: 1.15, color: POWER_COLORS.reach, star: 0.6 });
   private mudDrips = sparks(14, 2, { size: 0.11, h: 1.8, r: 0.38, color: "#6e4a22", star: 0 });
   private bolts: THREE.LineSegments;
   private boltAt = 0;
@@ -168,7 +171,7 @@ export class WornFx {
     this.bolts.frustumCulled = false;
     this.bolts.visible = false;
     this.light.position.y = 1.1;
-    this.group.add(this.aura, this.solarSparks, this.doubleMotes, this.inertiaMotes, this.mudDrips, this.chainSparks, this.bolts, this.light);
+    this.group.add(this.aura, this.solarSparks, this.doubleMotes, this.inertiaMotes, this.reachMotes, this.mudDrips, this.chainSparks, this.bolts, this.light);
   }
 
   /** px: pixels per world unit at distance 1 (half the drawing height times the projection's y scale). */
@@ -190,6 +193,7 @@ export class WornFx {
       [this.doubleMotes, !!s.double],
       [this.inertiaMotes, !!s.inertia],
       [this.mudDrips, this.mud > 0.3],
+      [this.reachMotes, !!s.reach],
       [this.chainSparks, !!s.chain],
     ] as const) {
       pts.visible = on;

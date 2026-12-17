@@ -540,6 +540,36 @@ export class TokenFx {
         };
       }
 
+      // Moonbeam (no model yet): a bright core with two motes that shoot far out along a line
+      // and snap back, and every 3 s a wide ring stretches out across the ground.
+      case "reach": {
+        const beat = new Beat(3, off);
+        const core = overModel(sprite("dot", col, 2.6));
+        this.float.add(core);
+        const motes = [sprite("star", "#e9fff6", 2.6), sprite("star", "#e9fff6", 2.6)];
+        this.float.add(...motes);
+        const ring = groundDecal("ring", col, 1.8);
+        this.root.add(ring);
+        const trail = this.pool("dot", col, 1.8);
+        return (t, dt) => {
+          const b = beat.at(t);
+          core.scale.setScalar(S * (0.55 + 0.1 * Math.sin(t * 6)));
+          const out = b < 1.2 ? Math.sin((b / 1.2) * Math.PI) : 0;
+          motes.forEach((m, i) => {
+            const a = t * 0.8 + i * Math.PI;
+            m.position.copy(onRing(R * (0.6 + 2.2 * out), a, 0));
+            m.scale.setScalar(S * (0.16 + 0.1 * out));
+            m.material.rotation = t * 3;
+            if (out > 0.1 && Math.random() < dt * 30) trail.emit(m.position, V(), { life: 0.35, size0: S * 0.08, size1: 0, alpha: 0.7 });
+          });
+          const u = b / 1.4;
+          ring.visible = u < 1;
+          ring.position.y = 0.02;
+          ring.scale.setScalar(S * (0.6 + 4 * u));
+          (ring.material as THREE.MeshBasicMaterial).opacity = (1 - u) * 0.8;
+        };
+      }
+
       // Fetcher: two tiny glow-bugs loop round the lantern on wobbly paths, leaving faint
       // trails; every 4 s the lantern breathes brighter and lets out a little puff of sparkles.
       case "fetch": {

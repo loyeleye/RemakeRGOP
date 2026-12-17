@@ -232,6 +232,8 @@ export interface Lamplighter {
   beam2: number | null;
   /** Power-ups: muddied by a rival, so can't run, until this tick. */
   mudUntil: number;
+  /** Power-ups: Moonbeam, pulls and pushes reach twice as far, until this tick. */
+  reachUntil: number;
   /** Static chain, Inertia and Solar run until these ticks; Solar has this many charges left. */
   chainUntil: number;
   inertiaUntil: number;
@@ -316,6 +318,8 @@ export interface GameSnapshot {
     item?: { kind: PowerKind; left: number; active?: boolean };
     double?: number;
     mud?: number;
+    /** Moonbeam: ticks left with the staff reaching twice as far. */
+    reach?: number;
     beam2?: number | null;
     chain?: number;
     inertia?: number;
@@ -542,6 +546,7 @@ export class Game {
         second: null,
         beam2: null,
         mudUntil: 0,
+        reachUntil: 0,
         chainUntil: 0,
         inertiaUntil: 0,
         solarUntil: 0,
@@ -1062,10 +1067,15 @@ export class Game {
     w.guild = p.guild;
   }
 
+  /** How far this lamplighter's staff reaches right now, in its current mode. */
+  reachOf(p: Lamplighter) {
+    const base = p.mode === "pull" ? PULL_REACH : PUSH_REACH;
+    return this.opts.powerups && p.reachUntil > this.tick ? base * POWER.reachTimes : base;
+  }
+
   inReach(p: Lamplighter, w: Wisp) {
     if (samePt(p.pos, w.pos)) return false;
-    const reach = p.mode === "pull" ? PULL_REACH : PUSH_REACH;
-    if (cheb(p.pos, w.pos) > reach) return false;
+    if (cheb(p.pos, w.pos) > this.reachOf(p)) return false;
     // A solar charged orb can be pulled from behind an Earth Wall.
     if (this.opts.powerups && w.solar > this.tick && this.walls.length) return this.withoutWalls(() => this.board.canSee(p.pos, w.pos));
     return this.board.canSee(p.pos, w.pos);
@@ -1371,6 +1381,10 @@ export class Game {
     switch (p.item.kind) {
       case "double":
         p.doubleUntil = this.tick + POWER.double;
+        used = true;
+        break;
+      case "reach":
+        p.reachUntil = this.tick + POWER.reach;
         used = true;
         break;
       case "mud":
@@ -1991,6 +2005,7 @@ export class Game {
               item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick, active: p.item.gaveTo !== undefined || undefined } : undefined,
               double: Math.max(0, p.doubleUntil - this.tick) || undefined,
               mud: Math.max(0, p.mudUntil - this.tick) || undefined,
+              reach: Math.max(0, p.reachUntil - this.tick) || undefined,
               beam2: p.beam2,
               chain: Math.max(0, p.chainUntil - this.tick) || undefined,
               inertia: Math.max(0, p.inertiaUntil - this.tick) || undefined,

@@ -90,4 +90,25 @@ describe("bots and power-ups", () => {
       expect(used.size).toBeGreaterThan(0);
     }
   });
+  it("use Moonbeam on an orb only the longer reach gets to, then pull it", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    const me = g.players[0]!;
+    me.pos = pt(13, 13 - 2);
+    const w = g.wisps.find((q) => q.guild === me.guild)!;
+    w.pos = pt(13, 24);
+    give(g, 1, "reach");
+    expect(powerCommand(g, me, BOT_HARD, always)?.use).toEqual({});
+    g.command(1, { use: {} });
+    g.step();
+    const cmd = powerCommand(g, me, BOT_HARD, always);
+    expect(cmd?.action).toEqual({ kind: "staff", wisp: w.id });
+  });
+
+  it("hold Moonbeam when nothing is out of reach", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true });
+    const me = g.players[0]!;
+    for (const w of g.wisps) w.pos = pt(me.pos.x + 2, me.pos.y + 1);
+    give(g, 1, "reach");
+    expect(powerCommand(g, me, BOT_HARD, () => 0.5)).toBeUndefined();
+  });
 });

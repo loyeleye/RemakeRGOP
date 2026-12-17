@@ -254,7 +254,8 @@ export function loadOffspringModel() {
 }
 
 export function loadTokenModels() {
-  for (const k of POWER_KINDS)
+  // Moonbeam has no model yet: its token is drawn in code.
+  for (const k of POWER_KINDS.filter((k) => k !== "reach"))
     loadGlb(`models/powerups/${k}.glb`, (g) => {
       g.scene.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -2370,7 +2371,7 @@ export class World {
     // My reach square and walk marker.
     const me = st.snap.players.find((p) => p.id === st.me);
     if (me) {
-      const r = me.mode === "pull" ? PULL_REACH : PUSH_REACH;
+      const r = (me.mode === "pull" ? PULL_REACH : PUSH_REACH) * (me.reach ? POWER.reachTimes : 1);
       const mx = lerp(me.px, me.x);
       const my = lerp(me.py, me.y);
       const x0 = Math.max(1, mx - r);

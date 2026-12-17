@@ -8,10 +8,10 @@ import { Mover, Tile, cheb, type Board, type Pt } from "./board.js";
 /** Seconds to ticks on the 600 ms clock, rounded down (20 s is 33 ticks). */
 const s = (sec: number) => Math.floor(sec / 0.6);
 
-export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar" | "fetch";
+export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar" | "fetch" | "reach";
 
 /** The power-ups built so far, in the order of the design doc. */
-export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "eye", "wall", "dark", "jump", "inertia", "mud", "flare", "solar", "fetch"];
+export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "eye", "wall", "dark", "jump", "inertia", "mud", "flare", "solar", "fetch", "reach"];
 
 /** What each one asks for when it's used: a spot on the map, a lamplighter, or nothing. */
 export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
@@ -28,6 +28,7 @@ export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
   flare: "spot",
   solar: null,
   fetch: null,
+  reach: null,
 };
 
 export const POWER_NAMES: Record<PowerKind, string> = {
@@ -44,6 +45,7 @@ export const POWER_NAMES: Record<PowerKind, string> = {
   flare: "Flare",
   solar: "Solar",
   fetch: "Fetcher",
+  reach: "Moonbeam",
 };
 
 export const POWER_BLURBS: Record<PowerKind, string> = {
@@ -60,6 +62,7 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   flare: "Click a spot: after 5 s, rival orbs that move through it vanish.",
   solar: "Orbs you click are solar charged: worth 2, and nothing stops them.",
   fetch: "Two lantern bugs each carry one of your orbs to the brazier. Any pull or push breaks them.",
+  reach: "For 5 s your pulls and pushes reach twice as far.",
 };
 
 /** Colour of each power-up's token and effects (code-drawn, no art). */
@@ -77,6 +80,7 @@ export const POWER_COLORS: Record<PowerKind, string> = {
   flare: "#ff5a2e",
   solar: "#ffd23a",
   fetch: "#ffb347",
+  reach: "#bcd4ff",
 };
 
 export const POWER = {
@@ -84,6 +88,9 @@ export const POWER = {
   hold: s(45),
   /** Double pull lasts 15 s. */
   double: s(15),
+  /** Moonbeam: pulls and pushes reach twice as far for 5 s. */
+  reach: s(5),
+  reachTimes: 2,
   /** Mud: 8 s without running. */
   mud: s(8),
   /** Earth Wall stands 15 s. */
