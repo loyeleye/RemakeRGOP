@@ -94,7 +94,7 @@ export interface Gimmicks {
    */
   turntable?: number;
   /**
-   * Gatehouses round the Great Wheel: one where each of the eight spoke landings meets its road, this
+   * Gatehouses round the Great Wheel: one at each of the four main landings (west, east, north, south), this
    * many tiles from the centre. Each is two towers with a doorway between: you walk through, and the
    * towers block sight.
    */
@@ -1351,8 +1351,8 @@ export const GATEHOUSE_HALF = 4;
 export function gatehouses(center: Pt, radius: number): { x: number; y: number; angle: number; towers: [Pt, Pt] }[] {
   // Rounds the same on both sides of zero, so the ring stays the same turned round.
   const r = (v: number) => Math.sign(v) * Math.floor(Math.abs(v) + 0.5);
-  return Array.from({ length: 8 }, (_, k) => {
-    const a = (k * Math.PI) / 4;
+  return Array.from({ length: 4 }, (_, k) => {
+    const a = (k * Math.PI) / 2;
     const cx = Math.cos(a) * radius, cy = Math.sin(a) * radius;
     const tower = (side: number) => pt(center.x + r(cx - Math.sin(a) * GATEHOUSE_HALF * side), center.y + r(cy + Math.cos(a) * GATEHOUSE_HALF * side));
     return { x: center.x + cx, y: center.y + cy, angle: a, towers: [tower(1), tower(-1)] };
