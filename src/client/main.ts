@@ -5,6 +5,7 @@ import { PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type
 import { SHRINES, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type RoomView, type ServerMsg } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
+import { installDevNotes } from "./devnotes.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, type DrawState } from "./view3d.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -655,9 +656,20 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+/** Dev builds only: a bug-note screenshot waiting for the next drawn frame. */
+let devFrame: ((ok: boolean) => void) | null = null;
+function devFrameDone(ok: boolean) {
+  const done = devFrame;
+  devFrame = null;
+  done?.(ok);
+}
+
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (!room || room.phase === "lobby" || !snap) return;
+  if (!room || room.phase === "lobby" || !snap) {
+    if (__DEV_NOTES__) devFrameDone(false);
+    return;
+  }
   const shrine = shrineFor(room.shrine, room.teams);
   if (!world) {
     world = new World(canvas, cam);
@@ -715,6 +727,7 @@ function frame(now: number) {
     minimapRect = { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
   }
+  if (__DEV_NOTES__) devFrameDone(true);
 }
 requestAnimationFrame(frame);
 
@@ -756,6 +769,43 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   me: () => me,
   toScreen: (x: number, y: number) => cam.toScreen(x, y),
 };
+
+// ------------------------------------------------------------------ dev bug notes
+// F1 in `npm run dev` builds only; see src/client/devnotes.ts. Other builds drop all of this.
+
+if (__DEV_NOTES__) {
+  installDevNotes({
+    canvases: () => [canvas, overlay],
+    requestFrame: (done) => void (devFrame = done),
+    state: () => {
+      const you = snap?.players.find((p) => p.id === me);
+      return {
+        screen: !room ? "home" : room.phase,
+        practice,
+        room: room && {
+          code: practice ? "practice" : room.code,
+          phase: room.phase,
+          shrine: room.shrine,
+          teams: room.teams,
+          players: room.players,
+          lastScores: room.lastScores,
+        },
+        tick: snap?.tick ?? null,
+        scores: snap?.scores ?? null,
+        you: you ?? null,
+        players: snap?.players ?? null,
+        wisps: snap?.wisps ?? null,
+        camera: { cx: cam.cx, cy: cam.cy, scale: cam.scale, follow: cam.follow, w: cam.w, h: cam.h, compact: cam.compact },
+        hud: document.querySelector<HTMLElement>("#play:not([hidden]) .hud")?.innerText.replace(/\s+/g, " ").trim() ?? null,
+        bigTaps,
+        touch: document.body.classList.contains("touch"),
+        debugPanelOpen: !$("debug").hidden,
+        botLog: debugLog.slice(-40),
+        seed: "not sent to the client (the server keeps it in Room)",
+      };
+    },
+  });
+}
 
 // ------------------------------------------------------------------ debug overlay
 // Press ` during a round to see each bot's level, role, half or home square and what it's

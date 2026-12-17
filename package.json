@@ -10,7 +10,7 @@
   "scripts": {
     "build": "tsx tools/build.ts",
     "start": "npm run build && tsx src/server/node.ts",
-    "dev": "npm run build && tsx watch src/server/node.ts",
+    "dev": "tsx tools/build.ts --dev && tsx watch src/server/node.ts --devnotes",
     "typecheck": "tsc --noEmit && tsc --noEmit -p cloudflare",
     "test": "vitest run",
     "cf:dev": "npm run build && wrangler dev",

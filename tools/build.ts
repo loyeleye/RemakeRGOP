@@ -2,8 +2,17 @@
 import { build } from "esbuild";
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { execSync } from "node:child_process";
 
 const root = join(import.meta.dirname, "..");
+// --dev (npm run dev) builds in the F1 bug-note window. Every other build leaves it out entirely.
+const dev = process.argv.includes("--dev");
+let commit = "unknown";
+try {
+  commit = execSync("git rev-parse --short HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+} catch {
+  /* not a git checkout */
+}
 const dist = join(root, "dist");
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
@@ -16,5 +25,6 @@ await build({
   minify: true,
   sourcemap: true,
   outfile: join(dist, "app.js"),
+  define: { __DEV_NOTES__: String(dev), __BUILD_COMMIT__: JSON.stringify(commit) },
 });
-console.log("built dist/");
+console.log(dev ? "built dist/ (dev: F1 bug notes on)" : "built dist/");
