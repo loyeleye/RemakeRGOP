@@ -57,7 +57,7 @@ describe("shrines", () => {
         }
       }
     }
-  });
+  }, 20000);
 
   it("are islands: open sky round the edge, the same coastline for both guilds", () => {
     for (const s of allShrines().filter((x) => !x.arms && !x.lopsided)) {

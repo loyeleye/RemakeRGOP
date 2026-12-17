@@ -1863,13 +1863,7 @@ export class World {
     }
     if (th.wall === "house") {
       const wall = (x: number, y: number) => x > 0 && y > 0 && x < W - 1 && y < H - 1 && b.tiles[y * W + x] === Tile.Wall && !snowSet.has(y * W + x) && !rampartSet.has(y * W + x) && !cragSet.has(y * W + x) && !built.has(y * W + x) && !ringSet.has(`${x - b.center.x},${y - b.center.y}`);
-      for (let y = 1; y < H - 1; y++)
-        for (let x = 1; x < W - 1; x++) {
-          if (!wall(x, y)) continue;
-          let w = 1, d = 1;
-          while (w < 5 && wall(x + w, y)) w++;
-          const rowFull = (yy: number) => Array.from({ length: w }, (_, k) => wall(x + k, yy)).every(Boolean);
-          while (d < 5 && rowFull(y + d)) d++;
+      const raise = (x: number, y: number, w: number, d: number) => {
           for (let yy = y; yy < y + d; yy++) for (let xx = x; xx < x + w; xx++) built.add(yy * W + xx);
           const house = makeBuilding(w, d, y * W + x);
           const hx = (this.worldX(b, x) + this.worldX(b, x + w - 1)) / 2, hz = (this.worldZ(b, y) + this.worldZ(b, y + d - 1)) / 2;
@@ -1899,6 +1893,17 @@ export class World {
               into.add(o);
             });
           }
+      };
+      // A town lists its plots, so houses in a row stay separate houses; anything left over is merged.
+      for (const [x, y, w, d] of shrine.plots) if (wall(x!, y!)) raise(x!, y!, w!, d!);
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x < W - 1; x++) {
+          if (!wall(x, y)) continue;
+          let w = 1, d = 1;
+          while (w < 5 && wall(x + w, y)) w++;
+          const rowFull = (yy: number) => Array.from({ length: w }, (_, k) => wall(x + k, yy)).every(Boolean);
+          while (d < 5 && rowFull(y + d)) d++;
+          raise(x, y, w, d);
         }
     }
     for (let y = 1; y < H - 1; y++)
