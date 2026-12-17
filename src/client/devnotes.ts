@@ -7,6 +7,8 @@
 // Built in only by `npm run dev` (tools/build.ts --dev sets __DEV_NOTES__). Every other build
 // sees `if (__DEV_NOTES__)` as `if (false)`, so esbuild drops this whole module.
 
+import { noteName } from "./devnote-name.js";
+
 export interface DevNotesHooks {
   /** Canvases to stack into the screenshot, bottom first. */
   canvases: () => HTMLCanvasElement[];
@@ -87,6 +89,7 @@ export function installDevNotes(hooks: DevNotesHooks) {
 #devnote .row { display: flex; gap: 8px; justify-content: flex-end; }
 #devnote .msg { flex: 1; font-size: 12px; opacity: 0.8; align-self: center; }
 #devnote .mic { min-width: 40px; }
+#devnote-bug { position: fixed; left: 8px; top: calc(56px + env(safe-area-inset-top)); z-index: 30; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid #ffffff44; background: #0b0a10b0; font-size: 18px; line-height: 1; opacity: 0.75; }
 #devnote .mic.on { background: #c0392b; color: #fff; border-color: #ff8a8a; animation: devnote-pulse 1.2s ease-in-out infinite; }
 @keyframes devnote-pulse { 50% { opacity: 0.65; } }`;
   document.head.append(style);
@@ -227,6 +230,7 @@ export function installDevNotes(hooks: DevNotesHooks) {
 
   async function open() {
     if (back || opening) return;
+    const touch = matchMedia("(pointer: coarse)").matches;
     opening = true;
     try {
       stateAtPress = hooks.state();
@@ -238,7 +242,7 @@ export function installDevNotes(hooks: DevNotesHooks) {
     opening = false;
     back = document.createElement("div");
     back.id = "devnote-back";
-    back.innerHTML = `<form id="devnote"><div class="head">Bug note <span>F1 voice · Enter sends · Esc closes</span></div>
+    back.innerHTML = `<form id="devnote"><div class="head">Bug note <span>${touch ? "🎤 to speak" : "F1 voice · Enter sends · Esc closes"}</span></div>
 ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at tick ${String(stateAtPress.tick ?? "-")}${shot ? "" : " (no screenshot: nothing drawn yet)"}.</div>
 <textarea placeholder="What looks wrong?"></textarea>
 <div class="row"><span class="msg"></span>${Rec ? `<button type="button" class="ghost small mic">🎤</button>` : ""}<button type="button" class="ghost small" data-x>Cancel</button><button type="submit" class="small">Send</button></div></form>`;
@@ -252,7 +256,7 @@ ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at t
     });
     document.body.append(back);
     back.querySelector("textarea")!.focus();
-    setMic(false, Rec ? "F1 again to speak the note." : "");
+    setMic(false, Rec && !touch ? "F1 again to speak the note." : "");
     // Last note was spoken: listen straight away.
     if (Rec && voicePref()) startVoice();
   }
@@ -269,32 +273,48 @@ ${shot ? `<img alt="Screenshot" />` : ""}<div class="none">Game state taken at t
     if (!text) return void (msg.textContent = "Write a note first.");
     sending = true;
     msg.textContent = "Saving…";
+    const body = {
+      note: text,
+      createdAt: new Date().toISOString(),
+      clientCommit: __BUILD_COMMIT__,
+      url: location.href,
+      viewport: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio },
+      userAgent: navigator.userAgent,
+      game: stateAtPress,
+      recentErrors: errors.slice(),
+    };
     try {
-      const res = await fetch("/api/devnotes", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          note: text,
-          png: shot,
-          createdAt: new Date().toISOString(),
-          clientCommit: __BUILD_COMMIT__,
-          url: location.href,
-          viewport: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio },
-          userAgent: navigator.userAgent,
-          game: stateAtPress,
-          recentErrors: errors.slice(),
-        }),
-      });
-      if (!res.ok) throw new Error(res.status === 404 ? "the notes server is off (start the game with npm run dev)" : `HTTP ${res.status}`);
-      const { name } = (await res.json()) as { name: string };
-      close();
-      flash(`Note saved: .devnotes/${name}.json`);
+      if (__DEV_NOTES_SINK__ === "artifact") {
+        const name = await saveToArtifact(body, shot);
+        close();
+        flash(`Note saved: ${name}`);
+      } else {
+        const res = await fetch("/api/devnotes", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...body, png: shot }),
+        });
+        if (!res.ok) throw new Error(res.status === 404 ? "the notes server is off (start the game with npm run dev)" : `HTTP ${res.status}`);
+        const { name } = (await res.json()) as { name: string };
+        close();
+        flash(`Note saved: .devnotes/${name}.json`);
+      }
     } catch (err) {
       msg.textContent = `Not saved: ${err instanceof Error ? err.message : String(err)}`;
     } finally {
       sending = false;
     }
   }
+
+  // A button for phones and tablets, which have no F1. It is DOM, so never in the screenshot.
+  const bug = document.createElement("button");
+  bug.id = "devnote-bug";
+  bug.type = "button";
+  bug.textContent = "🐞";
+  bug.title = "Bug note (F1)";
+  bug.setAttribute("aria-label", "Bug note");
+  bug.addEventListener("click", () => void open());
+  document.body.append(bug);
 
   // Capture phase on window runs before the game's own key handler, so nothing leaks through.
   window.addEventListener(
@@ -339,4 +359,53 @@ function safeJson(x: unknown) {
   } catch {
     return String(x);
   }
+}
+
+interface DocRef {
+  set(data: unknown): Promise<unknown>;
+}
+interface Db {
+  doc(path: string): DocRef;
+}
+
+/**
+ * Saves a note into the Claude artifact's database: devnotes/<name> holds the note and state,
+ * devnoteShots/<name> a JPEG of the frame (kept apart so listing notes stays small). Threads read
+ * both with the artifact db tools; see .claude/commands/process-devnotes.md.
+ */
+async function saveToArtifact(body: Record<string, unknown>, png: string | null) {
+  const host = (window as unknown as { claude?: { use(name: string): Promise<unknown> } }).claude;
+  const db = (await host?.use("db")) as Db | null | undefined;
+  if (!db) throw new Error("this page has no notes database (open it as the Claude artifact, signed in)");
+  const name = noteName(String(body.note));
+  let screenshot: string | null = null;
+  if (png) {
+    try {
+      await db.doc(`devnoteShots/${name}`).set({ jpeg: await toJpeg(png, 1024, 0.7) });
+      screenshot = `devnoteShots/${name}`;
+    } catch (err) {
+      console.warn("devnotes: screenshot not saved", err);
+    }
+  }
+  // The db wants plain JSON values: no undefined, no NaN.
+  const record = JSON.parse(JSON.stringify({ status: "new", ...body, screenshot, fix: null }));
+  await db.doc(`devnotes/${name}`).set(record);
+  return name;
+}
+
+/** Shrinks a PNG data URL to a JPEG data URL at most `maxW` wide. */
+function toJpeg(png: string, maxW: number, quality: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, maxW / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => reject(new Error("screenshot could not be read"));
+    img.src = png;
+  });
 }

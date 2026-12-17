@@ -54,6 +54,12 @@ In a practice round it also saves the whole engine (grips, queued commands, gate
 RNG state), so the moment can be rebuilt in a test. The HUD isn't in the picture; its text is in
 the JSON. `.devnotes/` is gitignored.
 
+**On a phone or in a Claude artifact:** `npm run build:dev-artifact` builds the same window for a
+private Claude artifact, with a 🐞 button (top left) for screens without F1. Publish `dist/` as its
+own private artifact (never the shared demo) and declare its `db` capability. Notes then save to
+the artifact's database (`devnotes/<name>`, with the screenshot as a JPEG in
+`devnoteShots/<name>`), where any Claude thread can read them with the artifact db tools.
+
 To get them fixed, run `/process-devnotes` in Claude Code in this clone (or ask a project thread to
 run it through Remote Control). It fixes each new note, makes one commit per fix with the note in
 the message, and marks the note processed. See
