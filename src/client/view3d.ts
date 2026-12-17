@@ -1928,6 +1928,8 @@ export class World {
           const l = makeLamp(wx, wz);
           this.shrineGroup.add(l.g);
           this.lamps.push(l);
+        } else if (town && t === Tile.Bridge) {
+          // A town's fixed bridges are modelled set pieces (the shrine's dress), with the canal running on beneath.
         } else if (t === Tile.Bridge || t === Tile.Spoke || t === Tile.Glow) {
           // A footbridge's parapets run the way you walk it: across the water, so along x when the water is above and below.
           const wet = (xx: number, yy: number) => { const n = b.tiles[yy * W + xx]; return n === Tile.Water || n === Tile.Ice || n === Tile.Rime; };
