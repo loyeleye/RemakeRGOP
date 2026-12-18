@@ -3959,8 +3959,11 @@ export class World {
     const range = (x: number, z: number) => {
       const r = Math.hypot(x, z), off = Math.abs(Math.atan2(z, x) + Math.PI / 2);
       // The aqueduct's feeder runs up a cleft to the peak its water comes from.
-      const source = 16 * Math.exp(-(x * x + (z + 110) * (z + 110)) / 70);
-      const mask = (1 - ease(0.5, 1.0, off)) * ease(76, 97, r) * (z > -104 ? ease(4, 10, Math.abs(x)) : 1);
+      // The water's source is a meltwater tarn: a bowl high in the range, its rim broken on the town's
+      // side where the channel leaves it.
+      const tr = Math.hypot(x, z + 101), lip = z + 101 > 0 ? ease(3.5, 7, Math.abs(x)) : 1;
+      const source = 5 * (1 - ease(8, 24, tr)) + 10 * Math.exp(-((tr - 11) * (tr - 11)) / 10) * lip;
+      const mask = (1 - ease(0.5, 1.0, off)) * ease(76, 97, r) * (z > -104 ? ease(4, 10, Math.abs(x)) : 1) * ease(10, 17, tr);
       if (mask <= 0) return source;
       const ridge = 1 - Math.abs(2 * noise(x * 0.055 + 11, z * 0.055 + 4) - 1);
       return source + mask * (4 + 15 * ridge * ridge + 5 * (1 - Math.abs(2 * noise(x * 0.15 + 2, z * 0.15 + 9) - 1)) + 1.4 * noise(x * 0.5, z * 0.5));
@@ -4390,52 +4393,26 @@ export class World {
           // running into the mountains, and its water falling from the middle in one sheet as wide as
           // the canal it feeds.
           const HEAD = -8.4, DECK = 8.5, BAY = 5.5, BAYS = 7, LEN = BAY * BAYS, THICK = 2.4, FALL = 5;
-          const side = new THREE.Shape();
-          side.moveTo(-LEN / 2, -2);
-          side.lineTo(-LEN / 2, DECK);
-          side.lineTo(LEN / 2, DECK);
-          side.lineTo(LEN / 2, -2);
-          side.lineTo(-LEN / 2, -2);
-          for (let k = 0; k < BAYS; k++) {
-            const u = -LEN / 2 + BAY * (k + 0.5), hole = new THREE.Path(), r = BAY / 2 - 0.7, spring = DECK - 1.3 - r;
-            hole.moveTo(u - r, -2);
-            hole.lineTo(u - r, spring);
-            hole.absarc(u, spring, r, Math.PI, 0, true);
-            hole.lineTo(u + r, -2);
-            hole.lineTo(u - r, -2);
-            side.holes.push(hole);
-            // A ring of dressed stone round each arch, and a keystone.
-            for (let q = 0; q <= 8; q++) {
-              const t = (q / 8) * Math.PI, s = put(new THREE.BoxGeometry(0.4, 0.55, THICK + 0.16), copeMat, u + Math.cos(t) * (r + 0.2), spring + Math.sin(t) * (r + 0.2), HEAD - THICK / 2);
-              s.rotation.z = t - Math.PI / 2;
-              if (q === 4) s.scale.set(1.3, 1.6, 1.03);
-            }
-          }
-          const arcade = new THREE.ExtrudeGeometry(side, { depth: THICK, bevelEnabled: false });
-          const guv = arcade.attributes.uv!;
-          for (let q = 0; q < guv.count; q++) guv.setXY(q, guv.getX(q) / 3, guv.getY(q) / 3);
-          put(arcade, wallMat, 0, 0, HEAD - THICK);
-          // Pier faces stand a little proud, with a footing in the snow.
-          for (let k = 0; k <= BAYS; k++) {
-            const u = -LEN / 2 + BAY * k;
-            put(new THREE.BoxGeometry(1.0, DECK + 2, THICK + 0.3), wallMat, u, DECK / 2 - 1, HEAD - THICK / 2);
-            put(new THREE.BoxGeometry(1.5, 0.6, THICK + 0.8), copeMat, u, 0.3, HEAD - THICK / 2);
-            put(new THREE.BoxGeometry(1.3, 0.22, THICK + 0.6), copeMat, u, DECK - 1.2 - (BAY / 2 - 0.7), HEAD - THICK / 2);
-          }
-          // The channel along the top: a cornice, two low walls with snow on them, and the water between.
-          put(new THREE.BoxGeometry(LEN + 0.6, 0.3, THICK + 0.5), copeMat, 0, DECK + 0.15, HEAD - THICK / 2);
+          // The arcade is the kit's modelled bay, seven in a row with a buttress at each end: coursed
+          // blocks, a dressed ring and keystone to each arch, a cornice, and the channel along the top.
+          for (let k = 0; k < BAYS; k++)
+            withModel("aqueduct-courts/water-arcade/water-arcade", (o) => {
+              o.position.set(X(cx0 + (-LEN / 2 + BAY * (k + 0.5))), 0, Z(y0) + HEAD - THICK / 2);
+              g.add(o);
+            });
           for (const s of [-1, 1])
-            for (const e of [-1, 1]) {
-              // The front wall is open in the middle, where the water goes over.
-              const run = (LEN - FALL) / 2, at = (e || 1) * (FALL / 2 + run / 2);
-              put(new THREE.BoxGeometry(run, 0.9, 0.45), wallMat, at, DECK + 0.75, HEAD - THICK / 2 + s * (THICK / 2 - 0.22));
-              put(new THREE.BoxGeometry(run, 0.1, 0.38), snowMat, at, DECK + 1.25, HEAD - THICK / 2 + s * (THICK / 2 - 0.22));
-            }
+            withModel("aqueduct-courts/water-arcade/water-arcade-end", (o) => {
+              o.position.set(X(cx0 + s * (LEN / 2 + 0.9)), 0, Z(y0) + HEAD - THICK / 2);
+              g.add(o);
+            });
+          // Each pier runs on down into the snow, so none stands on air where the ground falls away.
+          for (let k = 0; k <= BAYS; k++) put(new THREE.BoxGeometry(1.4, 2.2, THICK + 0.1), wallMat, -LEN / 2 + BAY * k, -1.05, HEAD - THICK / 2);
           const water = new THREE.MeshStandardMaterial({ color: "#5fb4dc", roughness: 0.15, metalness: 0.1, emissive: "#15506e", emissiveIntensity: 0.35 });
           // The wings either side carry no water: snow lies in them. The water comes down a feeder channel
           // on its own arches, from the gap in the mountains to the middle of the arcade.
-          for (const s of [-1, 1]) put(new THREE.BoxGeometry((LEN - FALL) / 2 - 0.6, 0.16, THICK - 0.9), snowMat, s * (FALL / 2 + (LEN - FALL) / 4 + 0.3), DECK + 0.95, HEAD - THICK / 2);
-          const FAR = -44, RUN = HEAD - THICK - FAR, fmid = (HEAD - THICK + FAR) / 2;
+          for (const s of [-1, 1]) put(new THREE.BoxGeometry((LEN - FALL) / 2 - 0.6, 0.16, THICK - 0.9), snowMat, s * (FALL / 2 + (LEN - FALL) / 4 + 0.3), DECK + 0.4, HEAD - THICK / 2);
+          // The feeder stops at the tarn's near shore.
+          const FAR = Math.max(-44, -93 - Z(y0)), RUN = HEAD - THICK - FAR, fmid = (HEAD - THICK + FAR) / 2;
           const flank = new THREE.Shape();
           flank.moveTo(0, -2);
           flank.lineTo(0, DECK);
@@ -4460,12 +4437,22 @@ export class World {
             put(new THREE.BoxGeometry(0.42, 0.1, RUN), snowMat, s * (FALL / 2 + 0.3), DECK + 1.25, fmid);
           }
           put(new THREE.BoxGeometry(FALL + 1.4, 0.3, RUN), copeMat, 0, DECK + 0.15, fmid);
-          put(new THREE.BoxGeometry(FALL, 0.1, RUN + THICK), water, 0, DECK + 0.85, fmid - THICK / 2 + THICK).castShadow = false;
-          put(new THREE.BoxGeometry(FALL, 0.1, 0.6), water, 0, DECK + 0.85, HEAD - 0.25).castShadow = false;
+          put(new THREE.BoxGeometry(FALL, 0.1, RUN + THICK), water, 0, DECK + 0.64, fmid - THICK / 2 + THICK).castShadow = false;
+          put(new THREE.BoxGeometry(FALL, 0.1, 0.6), water, 0, DECK + 0.64, HEAD - 0.25).castShadow = false;
+          // The tarn itself: still meltwater lying in the bowl, with a few sheets of ice on it.
+          const tarnZ = -101 - Z(y0), tarn = put(new THREE.CircleGeometry(9.5, 40), water, 0, DECK + 0.62, tarnZ);
+          tarn.rotation.x = -Math.PI / 2;
+          tarn.castShadow = false;
+          for (const [fx, fz, fr] of [[-3.5, -2, 1.5], [2.5, -4.5, 1.1], [4.5, 1, 0.9], [-1, 3, 0.7], [-5.5, 2.5, 0.8]] as const) {
+            const floe = put(new THREE.CircleGeometry(fr, 7), snowMat, fx, DECK + 0.66, tarnZ + fz);
+            floe.rotation.x = -Math.PI / 2;
+            floe.rotation.z = fx;
+            floe.castShadow = false;
+          }
           const fallU = { value: 0 };
           this.timeUniforms.push(fallU);
-          const fall = makeWaterfall(FALL, DECK + 0.85, fallU);
-          fall.position.set(X(cx0), DECK + 0.9, Z(y0) + HEAD + 0.05);
+          const fall = makeWaterfall(FALL, DECK + 0.66, fallU);
+          fall.position.set(X(cx0), DECK + 0.69, Z(y0) + HEAD + 0.05);
           g.add(fall);
           const foam = put(new THREE.CircleGeometry(FALL / 2 + 0.4, 24), new THREE.MeshBasicMaterial({ color: "#f4fbff", transparent: true, opacity: 0.6, depthWrite: false }), 0, 0.07, HEAD + 2.6);
           foam.rotation.x = -Math.PI / 2;
