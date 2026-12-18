@@ -1442,7 +1442,9 @@ interface WispRig {
   root: THREE.Group;
   core: THREE.Mesh;
   halo: THREE.Sprite;
-  light: THREE.PointLight;
+  /** How brightly this wisp would light the ground; the nearest few to the view get a real light. */
+  glow: number;
+  guild: number;
   trail: THREE.Points;
   lastX: number;
   lastY: number;
@@ -1488,6 +1490,8 @@ export class World {
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
   private players = new Map<number, PlayerRig>();
   private wisps = new Map<number, WispRig>();
+  private wispLights: THREE.PointLight[] = [];
+  private wispMid = new THREE.Vector3();
   /** Power-up effects on the map in 3D: flares, freeze, frozen orbs, solar, chain, tide, inertia. */
   private mapFx: MapFx | null = null;
   /** Fetcher lantern bugs: the model, a weak warm light, and where its lantern glass is. */
@@ -1637,6 +1641,8 @@ export class World {
     this.walkMark.rotation.x = -Math.PI / 2;
     this.scene.add(this.walkMark);
 
+    // Counted across all of a frame's passes (drawStats), so reset by hand before each frame.
+    this.renderer.info.autoReset = false;
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, cam.three));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.9);
@@ -1722,6 +1728,13 @@ export class World {
     this.wildOn = p.wildlife;
     this.sun.castShadow = p.shadows && !this.baseLow;
     this.resize(w, h, dpr);
+  }
+
+  /** What the last frame cost to draw, for tools/ measurements. */
+  drawStats() {
+    let lights = 0;
+    this.scene.traverse((o) => { if ((o as THREE.PointLight).isPointLight && o.visible) lights++; });
+    return { triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, lights };
   }
 
   /** True once the shrine last asked for is built (its models may still be arriving). */
@@ -3458,6 +3471,9 @@ export class World {
             const best = Math.max(s, n, e, wst);
             const turn = best === s ? 0 : best === e ? 1 : best === n ? 2 : 3;
             const seed = y * W + x, into = this.shrineGroup;
+            // Built lean, only the houses that front a street are modelled: each model is some twenty
+            // thousand triangles, and a back-row house is mostly roof behind other roofs.
+            if (this.low && best === 0) return;
             const name = Math.min(w, d) <= 2 ? "shop" : (["house-a", "house-b", "house-c", "house-corner"] as const)[seed % 4]!;
             // The model's own footprint, front to back and side to side, before it is turned.
             const mw = 3, md = name === "shop" ? 2 : 3;
@@ -4854,7 +4870,7 @@ export class World {
       const x = k % W, y = (k - x) / W;
       const deep = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].every(([dx, dy]) => snow.has((y + dy!) * W + x + dx!));
       const h = hash(k, 1);
-      if (!deep || h > 0.045) continue;
+      if (!deep || h > 0.045 || this.low) continue;
       withModel(`${id}/${h < 0.02 ? "tree-lanterns" : "snow-drift"}`, (o) => {
         o.position.set(this.worldX(b, x), 0.1, this.worldZ(b, y));
         o.rotation.y = hash(k, 2) * 6.28;
@@ -5174,14 +5190,12 @@ export class World {
     root.add(core);
     const halo = glowSprite(col, 1.5, 0.8);
     root.add(halo);
-    const light = new THREE.PointLight(col, 6, 6, 1.5);
-    root.add(light);
     const trail = particles(this.low ? 24 : 48, col, "#ffffff", 0.32, 0.9, 0.15, 0.15);
     trail.position.y = -0.1;
     root.add(trail);
     this.timeUniforms.push((trail.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     this.scene.add(root);
-    return { root, core, halo, light, trail, lastX: NaN, lastY: NaN };
+    return { root, core, halo, glow: 0, guild, trail, lastX: NaN, lastY: NaN };
   }
 
   // -------------------------------------------------------------- frame
@@ -5418,12 +5432,36 @@ export class World {
       const s = 1 - sink * 0.6;
       rig.core.scale.setScalar(s * (st.hoverWisp === w.id ? 1.3 : 1));
       rig.halo.material.opacity = 0.85 * s;
-      rig.light.intensity = 6 * s;
+      rig.glow = 6 * s;
+      rig.guild = w.guild;
       if (w.rim > 0) rimPulse = Math.max(rimPulse, 1);
       wispPos.set(w.id, rig.root.position.clone());
       this.wispDrawn.set(w.id, { x, y, h: 0.75 + this.groundY(b, x, y) });
     }
     for (const [id, rig] of this.wisps) if (!seenW.has(id)) (this.scene.remove(rig.root), this.wisps.delete(id));
+    // A light for every wisp is the dearest thing on a big map (thirty wisps, thirty lights on every
+    // surface). A fixed handful of real lights goes to the wisps nearest the middle of the view; the
+    // rest keep their halo. The count never changes, so nothing is rebuilt as wisps come and go.
+    if (!this.wispLights.length) {
+      for (let i = 0; i < (this.low ? 4 : 8); i++) {
+        const l = new THREE.PointLight("#ffffff", 0, 6, 1.5);
+        this.wispLights.push(l);
+        this.scene.add(l);
+      }
+    }
+    const mid = this.wispMid.set(this.cam.cx - b.width / 2, 0.75, this.cam.cy - b.height / 2);
+    const near = [...this.wisps.values()].sort((a, c) => a.root.position.distanceToSquared(mid) - c.root.position.distanceToSquared(mid));
+    const next = near[this.wispLights.length];
+    this.wispLights.forEach((l, i) => {
+      const rig = near[i];
+      // Too far to matter: past the edge of any play view.
+      if (!rig || rig.root.position.distanceToSquared(mid) > 40 * 40) return void (l.intensity = 0);
+      l.position.copy(rig.root.position);
+      l.color.set(GUILD_COLORS[rig.guild]!);
+      // Fade toward the cut-off, so a light never pops as wisps trade places in the queue.
+      const d = rig.root.position.distanceTo(mid), edge = Math.min(40, next ? next.root.position.distanceTo(mid) : 40);
+      l.intensity = rig.glow * Math.min(1, Math.max(0, (edge - d) / (edge * 0.25 + 0.01)));
+    });
 
     // Power-up tokens: the kind's model, floating, bobbing and turning over a glow in its colour.
     const seenT = new Set<number>();
@@ -5855,6 +5893,7 @@ export class World {
 
     this.drawPorts(time);
     if (this.maze) this.drawShroud(st, time);
+    this.renderer.info.reset();
     this.composer.render();
   }
 }
