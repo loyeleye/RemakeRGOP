@@ -3521,19 +3521,23 @@ export class World {
         // The model is three wide and two deep, rising toward -Z. Each flight is set a little way into the
         // court and stands a touch proud of it, so the top tread lies over the court's snow lip.
         const IN = 0.34, LIFT = 1.09;
+        // Which way the flight climbs: toward the side with high ground along it. A stair with none is left bare.
+        const along = (xa: number, ya: number, xb: number, yb: number) => { for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (up(x, y)) return true; return false; };
+        const north = along(x0, y0 - 1, x1, y0 - 1), south = along(x0, y1 + 1, x1, y1 + 1), west = along(x0 - 1, y0, x0 - 1, y1), east = along(x1 + 1, y0, x1 + 1, y1);
+        if (!north && !south && !west && !east) continue;
         // A post at each cheek, on the corner of the high ground that flanks the flight.
-        if (up(x0, y0 - 1) || up(x0, y1 + 1)) {
-          const north = up(x0, y0 - 1), pz = north ? y1 + 0.5 : y0 - 0.5, hy = north ? y1 : y0;
+        if (north || south) {
+          const pz = north ? y1 + 0.5 : y0 - 0.5, hy = north ? y1 : y0;
           if (raisedBeside(x0 - 1, hy)) piece("court-pier", x0 - 0.5, pz, 0);
           if (raisedBeside(x1 + 1, hy)) piece("court-pier", x1 + 0.5, pz, 0);
         } else {
-          const west = up(x0 - 1, y0), px = west ? x1 + 0.5 : x0 - 0.5, hx = west ? x1 : x0;
+          const px = west ? x1 + 0.5 : x0 - 0.5, hx = west ? x1 : x0;
           if (raisedBeside(hx, y0 - 1)) piece("court-pier", px, y0 - 0.5, 0);
           if (raisedBeside(hx, y1 + 1)) piece("court-pier", px, y1 + 0.5, 0);
         }
-        if (up(x0, y0 - 1)) piece("court-stair", cx, cz - IN / 2, 0, w / 3, (d + IN) / 2, LIFT);
-        else if (up(x0, y1 + 1)) piece("court-stair", cx, cz + IN / 2, Math.PI, w / 3, (d + IN) / 2, LIFT);
-        else if (up(x0 - 1, y0)) piece("court-stair", cx - IN / 2, cz, Math.PI / 2, d / 3, (w + IN) / 2, LIFT);
+        if (north) piece("court-stair", cx, cz - IN / 2, 0, w / 3, (d + IN) / 2, LIFT);
+        else if (south) piece("court-stair", cx, cz + IN / 2, Math.PI, w / 3, (d + IN) / 2, LIFT);
+        else if (west) piece("court-stair", cx - IN / 2, cz, Math.PI / 2, d / 3, (w + IN) / 2, LIFT);
         else piece("court-stair", cx + IN / 2, cz, -Math.PI / 2, d / 3, (w + IN) / 2, LIFT);
       }
     }
@@ -4144,6 +4148,8 @@ export class World {
         const cs = [[cx, cy], [cx + 1, cy], [cx + 1, cy + 1], [cx, cy + 1]] as const;
         const val = cs.map(([x, y]) => f(x, y));
         if (val.every((q) => q < 0)) continue;
+        // The slab stops dead at a flight of steps: its rounded inner corners would lie over the treads.
+        if (snowy && at(Math.floor(cx / R), Math.floor(cy / R)) === Tile.Stair) continue;
         const poly: V[] = [];
         for (let i = 0; i < 4; i++) {
           const j = (i + 1) % 4, a = val[i]!, c = val[j]!;
