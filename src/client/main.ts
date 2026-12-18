@@ -2945,11 +2945,22 @@ let chainPart: 1 | 2 = 1;
 const chainIdx = (id: string) => chain.findIndex((p) => p.id === id);
 const chainSave = (i: number) => (chainPart === 2 ? savePlace2(i) : savePlace(i));
 /** A piece's held pictures, in its own part. */
+/**
+ * Part 2 shows no draft marks (Ladi, 17 Dec: "Take off all draft lines for Part 2"): every line in it counts as final. The
+ * marks are still in the data (Part 1 keeps showing its own); on the Part 2 page, or once a chain is in Part 2, a class on
+ * the page hides every one of them.
+ */
+function noDraftMarks() {
+  const p2 = chainPart === 2 || (window as { lfPart2?: boolean }).lfPart2 === true;
+  document.documentElement.classList.toggle("no-draft", p2);
+}
+noDraftMarks();
 const heldFor = (p: Piece): Held | undefined => (chainPart === 2 ? HELD2[p.id] : HELD[p.id]);
 /** Start playing a part through, at piece `i`. */
 function startChain(part: 1 | 2, i: number) {
   chain = part === 2 ? PART2 : PART1;
   chainPart = part;
+  noDraftMarks();
   playPiece(i);
 }
 /** An optional run opened from a walk or a walk's card: the piece to come back to. */
@@ -3078,7 +3089,7 @@ function passOver(p: PassCard, then: () => void) {
   const el = document.createElement("div");
   el.id = "pass-card";
   el.style.cssText = `position:fixed;inset:0;z-index:90;background:#000;opacity:0;transition:opacity ${PASS.inSec}s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#eadfc6;font:500 clamp(17px,2.6vw,24px)/1.4 Georgia,serif`;
-  el.innerHTML = p.lines.map((t) => `<div style="opacity:0;transition:opacity 1s ease">${esc(t)}</div>`).join("") + (p.draft ? `<div style="font:600 10px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffd98a;border:1px solid #ffd98a88;border-radius:6px;padding:1px 5px">draft</div>` : "");
+  el.innerHTML = p.lines.map((t) => `<div style="opacity:0;transition:opacity 1s ease">${esc(t)}</div>`).join("") + (p.draft ? `<div class="draft-mark" style="font:600 10px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffd98a;border:1px solid #ffd98a88;border-radius:6px;padding:1px 5px">draft</div>` : "");
   document.body.append(el);
   requestAnimationFrame(() => (el.style.opacity = "1"));
   const rows = [...el.children] as HTMLElement[];

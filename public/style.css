@@ -674,3 +674,6 @@ body.teaser-black #board, body.teaser-black #overlay, body.teaser-black .hud { o
 #teaser-strip i { display: block; height: min(42vh, 58vw); aspect-ratio: 3 / 4; background: url(stills/p2-teaser-toss-strip.webp) 1.527% 50% / 204.8% auto no-repeat; border: 3px solid #0c0a12; border-radius: 4px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 0.3s ease-out; }
 #teaser-strip i + i { background-position: 98.473% 50%; }
 #teaser-strip i.on { opacity: 1; }
+
+/* Part 2: no draft marks (Ladi, 17 Dec). */
+.no-draft .draft-mark { display: none !important; }
