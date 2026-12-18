@@ -9,7 +9,7 @@
 // So a staff touch shows up as wisp movement on the *next* tick, and a lamplighter who walks
 // into reach on one tick only touches the wisp on the tick after.
 
-import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, levelOf, pt, samePt, sign, type Pt } from "./board.js";
+import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
@@ -1416,7 +1416,7 @@ export class Game {
     }
     const [dx, dy] = mv.step;
     // Gravity: the tile that climbs a ledge takes two ticks, and a wisp coming down one runs a tile further.
-    const rise = levelOf(this.board.tile(pt(w.pos.x + dx, w.pos.y + dy))) - levelOf(this.board.tile(w.pos));
+    const rise = this.board.level(pt(w.pos.x + dx, w.pos.y + dy)) - this.board.level(w.pos);
     if (rise > 0 && !(w.climb && w.climb.x === w.pos.x + dx && w.climb.y === w.pos.y + dy)) {
       w.climb = pt(w.pos.x + dx, w.pos.y + dy);
       return;
@@ -1425,7 +1425,7 @@ export class Game {
     w.pos = pt(w.pos.x + dx, w.pos.y + dy);
     if (rise < 0 && !samePt(w.pos, w.target)) {
       const on = wispMove(this.board, w.pos, sign(w.target.x - w.pos.x), sign(w.target.y - w.pos.y), Math.abs(w.target.x - w.pos.x), Math.abs(w.target.y - w.pos.y));
-      if (on && !on.bounce && levelOf(this.board.tile(pt(w.pos.x + on.step[0], w.pos.y + on.step[1]))) === levelOf(this.board.tile(w.pos))) w.pos = pt(w.pos.x + on.step[0], w.pos.y + on.step[1]);
+      if (on && !on.bounce && this.board.level(pt(w.pos.x + on.step[0], w.pos.y + on.step[1])) === this.board.level(w.pos)) w.pos = pt(w.pos.x + on.step[0], w.pos.y + on.step[1]);
     }
     if (samePt(w.pos, w.target)) w.target = null;
     // On ice it keeps its way: the moment nobody is pulling it, it skates on.

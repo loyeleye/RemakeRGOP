@@ -3430,7 +3430,7 @@ export class World {
           // The set's snow is pure white, which glares under the lamps; bring it down to the street snow.
           o.traverse((n) => {
             const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-            if (!m?.color || m.userData.toned) return;
+            if (!m?.color || m.userData.toned || name === "court-stair") return;
             m.userData.toned = true;
             m.color.multiplyScalar(0.74);
           });
@@ -3445,7 +3445,8 @@ export class World {
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++)
           for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) {
-            if (!up(x, y) || raised(x + dx, y + dy) || tl(x + dx, y + dy) === Tile.Wall) continue;
+            // No wall against a house, or across the mouth of a bridge that lands on the court.
+            if (!up(x, y) || raised(x + dx, y + dy) || tl(x + dx, y + dy) === Tile.Wall || tl(x + dx, y + dy) === Tile.Glow) continue;
             const tx = -dy, tz = dx, cx = x + dx * 0.5, cz = y + dy * 0.5;
             edges.push({ ax: cx - tx * 0.5, az: cz - tz * 0.5, bx: cx + tx * 0.5, bz: cz + tz * 0.5, nx: dx, nz: dy });
           }
@@ -3798,7 +3799,10 @@ export class World {
           o.rotation.y = alongX ? Math.PI / 2 : 0;
           const mid = box.getCenter(new THREE.Vector3()).multiplyScalar(k);
           if (alongX) mid.set(mid.z, mid.y, -mid.x);
-          o.position.set((this.worldX(b, x0) + this.worldX(b, x1)) / 2 - mid.x, -box.min.y * k, (this.worldZ(b, y0) + this.worldZ(b, y1)) / 2 - mid.z);
+          // Between raised banks the whole bridge stands a level up, so its deck meets them with no step.
+          // (A model whose abutments run below its base stands on its base, not on their feet.)
+          const up = b.level({ x: x0, y: y0 }) ? HIGH_Y : 0;
+          o.position.set((this.worldX(b, x0) + this.worldX(b, x1)) / 2 - mid.x, (box.min.y < -0.3 ? 0 : -box.min.y * k) + up, (this.worldZ(b, y0) + this.worldZ(b, y1)) / 2 - mid.z);
           o.userData.baseY = o.position.y;
           into.add(o);
           addBridgeFeet(o, into);
@@ -4095,6 +4099,8 @@ export class World {
       const t = b.tiles[ty * b.width + tx];
       const own = this.slideY.get(ty * b.width + tx);
       if (own !== undefined) return own;
+      // A bridge deck that lands on high ground stands at its height.
+      if (t === Tile.Glow) return b.level({ x: tx, y: ty }) ? HIGH_Y : 0;
       return t === Tile.High ? HIGH_Y : t === Tile.Stair ? HIGH_Y / 2 : 0;
     };
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
@@ -4113,6 +4119,8 @@ export class World {
     // the court: the slab runs under it, square, instead of notching in round the house.
     const built = (x: number, y: number) => {
       if (!snowy || at(x, y) !== Tile.Wall) return false;
+      // (Not a quay wall: that stands in the canal's edge, below the court.)
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (at(x + dx, y + dy) === Tile.Water || at(x + dx, y + dy) === Tile.Glow) return false;
       let hi = 0, head = false;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
         if (at(x + dx, y + dy) === Tile.High) hi++;
@@ -4229,7 +4237,8 @@ export class World {
             wallCol.push(c.r, c.g, c.b);
           }
           // No snow lip where a flight of steps comes up: the top tread takes its place.
-          if (at(Math.floor(mx + nx * 0.5 - wx0), Math.floor(mz + nz * 0.5 - wz0)) !== Tile.Stair) {
+          const beyond = at(Math.floor(mx + nx * 0.5 - wx0), Math.floor(mz + nz * 0.5 - wz0));
+          if (beyond !== Tile.Stair && beyond !== Tile.Glow) {
             quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x - nx * 0.3, yTop + 0.05, p.z - nz * 0.3], [q.x - nx * 0.3, yTop + 0.05, q.z - nz * 0.3], cap);
             quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x + nx * 0.06, yTop - 0.12, p.z + nz * 0.06], [q.x + nx * 0.06, yTop - 0.12, q.z + nz * 0.06], cap);
           }

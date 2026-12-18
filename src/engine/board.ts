@@ -113,6 +113,37 @@ export class Board {
   /** Bumped whenever the tiles change during a round (portcullises), so caches know. */
   version = 0;
 
+  private deckHigh: Set<number> | null = null;
+  /**
+   * How high the ground stands at p: 1 on high ground, 0 elsewhere. A lantern-lit bridge that lands on
+   * high ground is a deck at that height, so nothing changes level stepping on or off it.
+   */
+  level(p: Pt): number {
+    const t = this.tile(p);
+    if (t === Tile.High) return 1;
+    if (t !== Tile.Glow) return 0;
+    if (!this.deckHigh) {
+      const set = new Set<number>(), seen = new Set<number>(), W = this.width;
+      this.tiles.forEach((q, i) => {
+        if (q !== Tile.Glow || seen.has(i)) return;
+        const patch = [i];
+        let high = false;
+        seen.add(i);
+        for (let k = 0; k < patch.length; k++) {
+          const j = patch[k]!, x = j % W;
+          for (const n of [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, j - W, j + W]) {
+            if (n < 0 || n >= this.tiles.length) continue;
+            if (this.tiles[n] === Tile.High) high = true;
+            else if (this.tiles[n] === Tile.Glow && !seen.has(n)) { seen.add(n); patch.push(n); }
+          }
+        }
+        if (high) for (const j of patch) set.add(j);
+      });
+      this.deckHigh = set;
+    }
+    return this.deckHigh.has(p.y * this.width + p.x) ? 1 : 0;
+  }
+
   /** Mist: tiles that block sight (but not walking or wisps) this tick, or null for none. */
   fog: Uint8Array | null = null;
 
@@ -195,7 +226,7 @@ export class Board {
       const sa = slideDir(a), sz = slideDir(z);
       // (A teleport stone lies on whatever ground is round it.)
       const joins = (t: Tile) => t === Tile.Stair || t === Tile.Stone;
-      if (levelOf(a) !== levelOf(z) && !joins(a) && !joins(z) && !sa && !sz) return false;
+      if (this.level(p) !== this.level(to) && !joins(a) && !joins(z) && !sa && !sz) return false;
       // A slide only goes down: you step onto it and along it the way it runs, never against it or across it.
       if (sz && dx * sz[0] + dy * sz[1] <= 0) return false;
       if (sa && dx * sa[0] + dy * sa[1] <= 0) return false;
