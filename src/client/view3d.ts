@@ -2467,6 +2467,8 @@ export class World {
     // Roads over open sky (Ember Road): the board draws its own sky, so the edge is traced from the tiles.
     const drawnSky = !shrine.outline && b.tiles.includes(Tile.Edge);
     const forge = drawnSky && !!th.lava;
+    const townIsle = drawnSky && !!shrine.gimmicks.townWall;
+    const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     HIGH_Y = forge ? 1.5 : 0.7;
     const land = (wx: number, wy: number) => {
       const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
@@ -2482,7 +2484,8 @@ export class World {
       // The longest loop is the outer edge; the rest are the gaps of sky between routes.
       const [outer, ...holes] = traced(0.35);
       (outer ?? []).forEach((p, i) => (i === 0 ? floorShape.moveTo(p.x, -p.y) : floorShape.lineTo(p.x, -p.y)));
-      for (const h of holes) {
+      // On a wide island the other loops are outcrops standing on the shoulder, not gaps of sky in the floor.
+      for (const h of wide ? [] : holes) {
         const path = new THREE.Path();
         h.forEach((p, i) => (i === 0 ? path.moveTo(p.x, -p.y) : path.lineTo(p.x, -p.y)));
         floorShape.holes.push(path);
@@ -2508,8 +2511,6 @@ export class World {
     // a broad grassy shoulder all the way round, and the maze sits well inside the cliff.
     // A walled town is the same: the city is the middle of a broad snowy island, with its
     // mountains standing on the shoulder instead of hanging in the sky.
-    const townIsle = drawnSky && !!shrine.gimmicks.townWall;
-    const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
     const SHOULDER = 10;
     const shoulder = (a: number) => {
       const wobble = 1 + 0.025 * Math.sin(a * 3 + 1.3) + 0.018 * Math.sin(a * 7 + 0.4);
@@ -2536,28 +2537,32 @@ export class World {
         const s = Math.sin(k * 91.7 + W * 13.1) * 43758.5453;
         return s - Math.floor(s);
       };
-      const spots: [number, number, number][] = [];
-      const want = (townIsle ? 520 : 70) * (this.low ? 0.5 : 1);
-      for (let k = 0; k < want * 6 && spots.length < want; k++) {
-        const a = rnd(k) * Math.PI * 2, far = shoulder(a) - 2.5;
+      // Round a town the shoulder is rolling snow, not a flat shelf: see addSnowfield.
+      const field = townIsle ? this.addSnowfield(b, new Set(shrine.crags), shoulder, g) : null;
+      const spots: [number, number, number, number][] = [];
+      const want = (townIsle ? 420 : 70) * (this.low ? 0.5 : 1);
+      for (let k = 0; k < want * 14 && spots.length < want; k++) {
+        const a = rnd(k) * Math.PI * 2, far = shoulder(a) - 3.5;
         const r = far * Math.sqrt(0.25 + rnd(k + 0.5) * 0.75);
         const x = Math.cos(a) * r, z = Math.sin(a) * r;
-        if (clear(x, z)) spots.push([x, z, rnd(k + 0.25)]);
+        // Trees stand in groves with open snow between them, thinning out at each grove's edge.
+        if (field && field.grove(x, z) < 0.5 + rnd(k + 0.75) * 0.22) continue;
+        if (field ? field.open(x, z) : clear(x, z)) spots.push([x, z, rnd(k + 0.25), field ? field.height(x, z) : 0]);
       }
       if (townIsle) {
-        const put = (geo: THREE.BufferGeometry, color: string, list: [number, number, number][], y: (s: number) => number, sc: (s: number) => [number, number, number]) => {
+        const put = (geo: THREE.BufferGeometry, color: string, list: [number, number, number, number][], y: (s: number) => number, sc: (s: number) => [number, number, number]) => {
           const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }), list.length);
           const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-          list.forEach(([x, z, s], i) => {
+          list.forEach(([x, z, s, y0], i) => {
             const [sx, sy, sz] = sc(s);
-            m.compose(new THREE.Vector3(x, y(s), z), q.setFromAxisAngle(up, s * 6.28), new THREE.Vector3(sx, sy, sz));
+            m.compose(new THREE.Vector3(x, y0 + y(s), z), q.setFromAxisAngle(up, s * 6.28), new THREE.Vector3(sx, sy, sz));
             im.setMatrixAt(i, m);
           });
           im.castShadow = true;
           im.receiveShadow = true;
           g.add(im);
         };
-        const shrubs = spots.filter((_, i) => i % 4 !== 0), firs = spots.filter((_, i) => i % 4 === 0);
+        const shrubs = spots.filter((_, i) => i % 5 >= 3), firs = spots.filter((_, i) => i % 5 < 3);
         const size = (s: number) => 0.55 + s * 0.75;
         // A shrub: a dark bush with a thick cap of snow slumped over it.
         const ball = new THREE.IcosahedronGeometry(1, 1);
@@ -2783,7 +2788,7 @@ export class World {
     // Gatehouses round the Great Wheel: their tower tiles are drawn as one building each, not as wall props.
     const gateTiles = new Set<number>();
     const cragSet = new Set(shrine.crags);
-    if (cragSet.size) this.addCrags(b, cragSet, th, g);
+    if (cragSet.size) this.addCrags(b, cragSet, th, g, false, townIsle);
     const snowSet = new Set(shrine.snow);
     const rampartSet = new Set(shrine.rampart);
     const fieldSet = new Set(shrine.fields);
@@ -3474,7 +3479,99 @@ export class World {
    * Crags: the impassable rock between roads, drawn as one rugged mountain mesh that rises with its
    * distance from the nearest road. The biggest field carries a volcano.
    */
-  private addCrags(b: Board, crags: Set<number>, th: Theme, g: THREE.Group, snow = false) {
+  /**
+   * The ground round a walled town: rolling snow from the foot of the wall to the island's edge. Swells a
+   * few tiles high, mounds of every size, and a deep bank heaped against each mountain so the rock stands
+   * in the snow and not on it. Returns the lie of the land for whatever is planted on it.
+   */
+  private addSnowfield(b: Board, crags: Set<number>, shoulder: (a: number) => number, g: THREE.Group) {
+    const W = b.width, H = b.height, MG = 18, EW = W + MG * 2, EH = H + MG * 2;
+    // How far every point is from the town, and from the nearest mountain.
+    const far = (from: (x: number, y: number) => boolean) => {
+      const d = new Float32Array(EW * EH).fill(1e6);
+      const queue: number[] = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (from(x, y)) { const k = (y + MG) * EW + x + MG; d[k] = 0; queue.push(k); }
+      for (let q = 0; q < queue.length; q++) {
+        const k = queue[q]!, x = k % EW, y = (k - x) / EW;
+        for (const [dx, dy, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]] as const) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= EW || ny >= EH) continue;
+          const n = ny * EW + nx;
+          if (d[n]! <= d[k]! + c) continue;
+          d[n] = d[k]! + c;
+          queue.push(n);
+        }
+      }
+      return (wx: number, wz: number) => {
+        const tx = Math.min(EW - 1.001, Math.max(0, wx - this.worldX(b, 0) + MG)), ty = Math.min(EH - 1.001, Math.max(0, wz - this.worldZ(b, 0) + MG));
+        const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
+        return (d[y0 * EW + x0]! * (1 - fx) + d[y0 * EW + x0 + 1]! * fx) * (1 - fy) + (d[(y0 + 1) * EW + x0]! * (1 - fx) + d[(y0 + 1) * EW + x0 + 1]! * fx) * fy;
+      };
+    };
+    const town = far((x, y) => b.tiles[y * W + x] !== Tile.Edge && !crags.has(y * W + x));
+    const crag = crags.size ? far((x, y) => crags.has(y * W + x)) : () => 1e6;
+    const hash = (x: number, y: number) => {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const noise = (x: number, y: number) => {
+      const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      return (hash(x0, y0) * (1 - sx) + hash(x0 + 1, y0) * sx) * (1 - sy) + (hash(x0, y0 + 1) * (1 - sx) + hash(x0 + 1, y0 + 1) * sx) * sy;
+    };
+    const ease = (lo: number, hi: number, t: number) => {
+      const u = Math.min(1, Math.max(0, (t - lo) / (hi - lo)));
+      return u * u * (3 - 2 * u);
+    };
+    const inside = (x: number, z: number) => shoulder(Math.atan2(z, x)) - Math.hypot(x, z);
+    const height = (x: number, z: number) => {
+      const rim = ease(1.5, 9, inside(x, z)), wall = ease(0.8, 8, town(x, z));
+      // Long swells, then mounds on the swells, then the wind's own ripples.
+      const swell = 0.2 + 2.3 * Math.pow(noise(x * 0.043 + 3, z * 0.043 + 8), 1.7) + 0.9 * noise(x * 0.11 + 7, z * 0.11 + 3) + 0.22 * noise(x * 0.4, z * 0.4);
+      const mound = Math.max(0, noise(x * 0.17 + 40, z * 0.17 + 11) - 0.6) * 6.5 + Math.max(0, noise(x * 0.33 + 5, z * 0.33 + 21) - 0.7) * 3;
+      // Snow lies deep against a mountain and thins out a few tiles from its foot.
+      const bank = 2.4 * (1 - ease(0, 7, crag(x, z)));
+      return wall * (rim * (swell + mound) + Math.min(1, rim + 0.25) * bank);
+    };
+    const R = Math.max(W, H) / 2 + 14, STEP = this.low ? 1.8 : 1.2, N = Math.ceil((R * 2) / STEP);
+    const pos = new Float32Array((N + 1) * (N + 1) * 3), uv = new Float32Array((N + 1) * (N + 1) * 2), col = new Float32Array((N + 1) * (N + 1) * 3);
+    const keep = new Uint8Array((N + 1) * (N + 1));
+    const low = new THREE.Color("#cfdaf0"), high = new THREE.Color("#ffffff");
+    for (let j = 0; j <= N; j++)
+      for (let i = 0; i <= N; i++) {
+        const k = j * (N + 1) + i, x = -R + i * STEP, z = -R + j * STEP, y = height(x, z);
+        pos.set([x, y + 0.02, z], k * 3);
+        uv.set([x / 7, z / 7], k * 2);
+        // Hollows lie in blue shadow; crests catch the light.
+        const c = low.clone().lerp(high, Math.min(1, 0.35 + y / 2.4));
+        col.set([c.r, c.g, c.b], k * 3);
+        keep[k] = inside(x, z) > 0.6 && town(x, z) > 0.45 ? 1 : 0;
+      }
+    const index: number[] = [];
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const a = j * (N + 1) + i, c = a + 1, d = a + N + 1, e = d + 1;
+        if (keep[a] && keep[c] && keep[d] && keep[e]) index.push(a, d, c, c, d, e);
+      }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-snow.webp", 1), vertexColors: true, roughness: 0.9 }));
+    mesh.receiveShadow = true;
+    g.add(mesh);
+    return {
+      height,
+      /** Big soft patches: where a grove stands. */
+      grove: (x: number, z: number) => noise(x * 0.055 + 13, z * 0.055 + 29),
+      /** Clear of the town, the mountains and the island's lip. */
+      open: (x: number, z: number) => town(x, z) > 3 && crag(x, z) > 1.5 && inside(x, z) > 3.5,
+    };
+  }
+
+  private addCrags(b: Board, crags: Set<number>, th: Theme, g: THREE.Group, snow = false, frost = false) {
     const W = b.width, H = b.height;
     const dist = new Float32Array(W * H);
     const queue: number[] = [];
@@ -3534,7 +3631,14 @@ export class World {
       const y = (p[0]![1] + p[1]![1] + p[2]![1]) / 3, n = hash(p[0]![0] * 3 + p[1]![0], p[0]![2] * 5 + p[2]![2]);
       // Dark at the foot with a seam of heat here and there, paler up the ridges.
       const c = snow ? base.clone().lerp(top, Math.min(1, y / 0.6)).multiplyScalar(0.96 + n * 0.06) : base.clone().lerp(top, Math.min(1, y / 5)).multiplyScalar(0.8 + n * 0.4);
-      if (!snow && y < 0.5 && n > 0.95) c.lerp(glow, 0.35);
+      if (!snow && !frost && y < 0.5 && n > 0.95) c.lerp(glow, 0.35);
+      if (frost) {
+        // Snow lies on every ledge and all over the tops; only the steep faces show rock.
+        const ux = p[1]![0] - p[0]![0], uy = p[1]![1] - p[0]![1], uz = p[1]![2] - p[0]![2], wx = p[2]![0] - p[0]![0], wy = p[2]![1] - p[0]![1], wz = p[2]![2] - p[0]![2];
+        const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+        const flat = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1);
+        c.lerp(new THREE.Color("#f6f9ff"), Math.min(1, Math.max(0, (flat - 0.55) / 0.25)) * (0.75 + 0.25 * Math.min(1, y / 4)));
+      }
       for (const q of p) {
         pos.push(q[0], q[1], q[2]);
         // Snow is shaded by each point's own height, so a drift is one smooth surface and not facets.
