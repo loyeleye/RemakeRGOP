@@ -19,17 +19,17 @@ const KINDS: Record<string, Kind> = {
   gecko: { speed: 1.8, gait: "wiggle", lift: 0, beat: 16, roam: 3, rest: [3, 9] },
   snake: { speed: 0, gait: "wiggle", lift: 0, beat: 2, roam: 0, rest: [9, 9] },
   verdin: { speed: 1.2, gait: "hop", lift: 0.08, beat: 14, roam: 3, rest: [1, 3] },
-  camel: { speed: 0.7, gait: "walk", lift: 0.05, beat: 4, roam: 7, rest: [5, 12], far: true },
+  camel: { speed: 0, gait: "walk", lift: 0, beat: 4, roam: 0, rest: [9, 9], far: true },
   "snowshoe-hare": { speed: 2.4, gait: "hop", lift: 0.24, beat: 9, roam: 6, rest: [2, 7] },
   ptarmigan: { speed: 1, gait: "hop", lift: 0.06, beat: 12, roam: 3, rest: [2, 5] },
   lemming: { speed: 1.6, gait: "hop", lift: 0.07, beat: 15, roam: 3, rest: [1, 4] },
-  reindeer: { speed: 0.8, gait: "walk", lift: 0.05, beat: 4.5, roam: 7, rest: [5, 12], far: true },
-  "dall-sheep": { speed: 0.7, gait: "walk", lift: 0.04, beat: 5, roam: 6, rest: [5, 12], far: true },
+  reindeer: { speed: 0, gait: "walk", lift: 0, beat: 4.5, roam: 0, rest: [9, 9], far: true },
+  "dall-sheep": { speed: 0, gait: "walk", lift: 0, beat: 5, roam: 0, rest: [9, 9], far: true },
 };
 
-/** What a map keeps: butterflies drawn in code, and how many of each modelled animal. */
+/** What a map keeps: butterflies drawn in code, and how many of each modelled animal. (No squirrels until their model is redone.) */
 export const WILDLIFE: Record<string, { butterflies?: number; animals?: Record<string, number> }> = {
-  "thornwood-maze": { butterflies: 26, animals: { squirrel: 7, chickadee: 9, "tree-frog": 6, "box-turtle": 4 } },
+  "thornwood-maze": { butterflies: 26, animals: { chickadee: 9, "tree-frog": 6, "box-turtle": 4 } },
   "ember-road": { animals: { "ash-moth": 14, salamander: 8 } },
   "six-hearths": { animals: { "kangaroo-rat": 8, gecko: 8, snake: 4, verdin: 9, camel: 4 } },
   "aqueduct-courts": { animals: { "snowshoe-hare": 8, ptarmigan: 8, lemming: 8, reindeer: 4, "dall-sheep": 4 } },
@@ -181,7 +181,8 @@ export class Wildlife {
       if (c.kind) {
         // A modelled animal: its whole body hops, bobs or wiggles; there are no legs to move.
         const k = c.kind, beat = time * k.beat + c.phase;
-        let up = 0, turn = 0, squash = 1 + Math.sin(time * 1.7 + c.phase) * 0.025;
+        // The big animals have no legs to move, so they only stand: sliding or bobbing a camel would look wrong.
+        let up = 0, turn = 0, squash = k.gait === "walk" ? 1 : 1 + Math.sin(time * 1.7 + c.phase) * 0.025;
         if (k.gait === "flutter") up = resting ? 0 : k.lift + Math.sin(beat) * 0.12;
         else if (k.gait === "wiggle") turn = (resting ? 0.04 : 0.22) * Math.sin(beat);
         else if (!resting) {
