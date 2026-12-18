@@ -1388,6 +1388,8 @@ export class World {
   private shrineGroup = new THREE.Group();
   private shrineId = "";
   private distantPush = 0;
+  /** How far out the sky's cloud puffs must keep so none lies on a wide island's ground. */
+  private cloudClear = 0;
   private timeUniforms: { value: number }[] = [];
   private vents: { plume: THREE.Mesh; core: THREE.MeshStandardMaterial }[] = [];
   private gates: { grille: THREE.Group; dx: number; dy: number; lift: number }[] = [];
@@ -1623,7 +1625,7 @@ export class World {
     // Soft cloud puffs drifting between the islands.
     for (let i = 0; i < (this.low ? 10 : 18); i++) {
       const a = (i / 18) * Math.PI * 2 + i;
-      const r = 30 + ((i * 41) % 60);
+      const r = Math.max(30, this.cloudClear) + ((i * 41) % 60);
       const c = makeCloud(16 + (i % 4) * 7, th.clouds, th.sky.stars ? 0.25 : 0.45);
       const y = -10 + ((i * 23) % 10);
       c.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
@@ -2471,6 +2473,7 @@ export class World {
     const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
     this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : 0);
+    this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : 0;
     this.applyTheme(th);
 
     // The coastline the rules use: tiles past it are open sky. Shrines without one are the
@@ -3965,7 +3968,7 @@ export class World {
         // wrong, so that corner is a water gate: a turret on each bank, an arch between them over the
         // canal, and a raised iron grille in the arch.
         const waterGate = Math.abs(x0) < 1 && y0 < -55;
-        for (const side of waterGate ? [-3.3, 3.3] : [0])
+        for (const side of waterGate ? [-4.7, 4.7] : [0])
           withModel(`${id}/wall-turret`, (o) => {
             o.position.set(X(x0 + side), 0, Z(y0));
             o.scale.setScalar(waterGate ? 1.05 : 1.25);
@@ -3979,17 +3982,17 @@ export class World {
             g.add(m);
             return m;
           };
-          const SPAN = 5.2, TOP = 2.7, SPRING = 1.25;
+          const SPAN = 7.2, TOP = 3.3, SPRING = 0.45, R = 2.5;
           // The arch: a wall across the canal with a round opening cut out of it.
           const face = new THREE.Shape();
-          face.moveTo(-SPAN / 2, SPRING - 1.25);
+          face.moveTo(-SPAN / 2, -0.8);
           face.lineTo(-SPAN / 2, TOP);
           face.lineTo(SPAN / 2, TOP);
-          face.lineTo(SPAN / 2, SPRING - 1.25);
-          face.lineTo(1.9, SPRING - 1.25);
-          face.lineTo(1.9, SPRING);
-          face.absarc(0, SPRING, 1.9, 0, Math.PI, false);
-          face.lineTo(-1.9, SPRING - 1.25);
+          face.lineTo(SPAN / 2, -0.8);
+          face.lineTo(R, -0.8);
+          face.lineTo(R, SPRING);
+          face.absarc(0, SPRING, R, 0, Math.PI, false);
+          face.lineTo(-R, -0.8);
           const arch = new THREE.ExtrudeGeometry(face, { depth: 1.3, bevelEnabled: false });
           arch.translate(0, 0, -0.65);
           const auv = arch.attributes.uv!;
@@ -3999,25 +4002,87 @@ export class World {
           put(new THREE.BoxGeometry(SPAN, 0.1, 0.8), snowMat, 0, TOP + 0.19);
           // Voussoirs round the opening, and a keystone.
           for (let k = 0; k <= 8; k++) {
-            const t = (k / 8) * Math.PI, s = put(new THREE.BoxGeometry(0.34, 0.5, 1.42), copeMat, Math.cos(t) * 2.05, SPRING + Math.sin(t) * 2.05);
+            const t = (k / 8) * Math.PI, s = put(new THREE.BoxGeometry(0.34, 0.5, 1.42), copeMat, Math.cos(t) * (R + 0.15), SPRING + Math.sin(t) * (R + 0.15));
             s.rotation.z = t - Math.PI / 2;
             if (k === 4) s.scale.set(1.3, 1.5, 1.04);
           }
           // The grille, drawn half up so the water runs under it.
           const iron = new THREE.MeshStandardMaterial({ color: "#2b2e36", roughness: 0.6, metalness: 0.6 });
-          for (let k = -3; k <= 3; k++) {
-            const hx = k * 0.5, top = SPRING + Math.sqrt(Math.max(0, 1.9 * 1.9 - hx * hx)), foot = 0.75;
+          for (let k = -4; k <= 4; k++) {
+            const hx = k * 0.55, top = SPRING + Math.sqrt(Math.max(0, R * R - hx * hx)), foot = 0.9;
             put(new THREE.CylinderGeometry(0.045, 0.045, top - foot, 6), iron, hx, (top + foot) / 2);
           }
-          for (const y of [1.1, 1.9]) put(new THREE.BoxGeometry(3.4, 0.07, 0.07), iron, 0, y);
-          // Stone footings where each turret meets the water.
-          for (const s of [-1, 1]) put(new THREE.CylinderGeometry(1.75, 2.0, 0.5, 14), copeMat, s * 3.3, 0.2);
+          for (const y of [1.2, 2.0]) put(new THREE.BoxGeometry(y > 1.5 ? 3.6 : 4.6, 0.07, 0.07), iron, 0, y);
+          // Each turret stands on the bank, on a stone footing clear of the water.
+          for (const s of [-1, 1]) put(new THREE.CylinderGeometry(1.95, 2.15, 0.4, 14), copeMat, s * 4.7, 0.15);
+          // The aqueduct stands facing the town: a tall arcade across the head of the canal, its ends
+          // running into the mountains, and its water falling from the middle in one sheet as wide as
+          // the canal it feeds.
+          const HEAD = -8.4, DECK = 8.5, BAY = 5.5, BAYS = 11, LEN = BAY * BAYS, THICK = 2.4, FALL = 5;
+          const side = new THREE.Shape();
+          side.moveTo(-LEN / 2, -2);
+          side.lineTo(-LEN / 2, DECK);
+          side.lineTo(LEN / 2, DECK);
+          side.lineTo(LEN / 2, -2);
+          side.lineTo(-LEN / 2, -2);
+          for (let k = 0; k < BAYS; k++) {
+            const u = -LEN / 2 + BAY * (k + 0.5), hole = new THREE.Path(), r = BAY / 2 - 0.7, spring = DECK - 1.3 - r;
+            hole.moveTo(u - r, -2);
+            hole.lineTo(u - r, spring);
+            hole.absarc(u, spring, r, Math.PI, 0, true);
+            hole.lineTo(u + r, -2);
+            hole.lineTo(u - r, -2);
+            side.holes.push(hole);
+            // A ring of dressed stone round each arch, and a keystone.
+            for (let q = 0; q <= 8; q++) {
+              const t = (q / 8) * Math.PI, s = put(new THREE.BoxGeometry(0.4, 0.55, THICK + 0.16), copeMat, u + Math.cos(t) * (r + 0.2), spring + Math.sin(t) * (r + 0.2), HEAD - THICK / 2);
+              s.rotation.z = t - Math.PI / 2;
+              if (q === 4) s.scale.set(1.3, 1.6, 1.03);
+            }
+          }
+          const arcade = new THREE.ExtrudeGeometry(side, { depth: THICK, bevelEnabled: false });
+          const guv = arcade.attributes.uv!;
+          for (let q = 0; q < guv.count; q++) guv.setXY(q, guv.getX(q) / 3, guv.getY(q) / 3);
+          put(arcade, wallMat, 0, 0, HEAD - THICK);
+          // Pier faces stand a little proud, with a footing in the snow.
+          for (let k = 0; k <= BAYS; k++) {
+            const u = -LEN / 2 + BAY * k;
+            put(new THREE.BoxGeometry(1.0, DECK + 2, THICK + 0.3), wallMat, u, DECK / 2 - 1, HEAD - THICK / 2);
+            put(new THREE.BoxGeometry(1.5, 0.6, THICK + 0.8), copeMat, u, 0.3, HEAD - THICK / 2);
+            put(new THREE.BoxGeometry(1.3, 0.22, THICK + 0.6), copeMat, u, DECK - 1.2 - (BAY / 2 - 0.7), HEAD - THICK / 2);
+          }
+          // The channel along the top: a cornice, two low walls with snow on them, and the water between.
+          put(new THREE.BoxGeometry(LEN + 0.6, 0.3, THICK + 0.5), copeMat, 0, DECK + 0.15, HEAD - THICK / 2);
+          for (const s of [-1, 1])
+            for (const e of s > 0 ? [-1, 1] : [0]) {
+              // The front wall is open in the middle, where the water goes over.
+              const run = e ? (LEN - FALL) / 2 : LEN, at = e ? e * (FALL / 2 + run / 2) : 0;
+              put(new THREE.BoxGeometry(run, 0.9, 0.45), wallMat, at, DECK + 0.75, HEAD - THICK / 2 + s * (THICK / 2 - 0.22));
+              put(new THREE.BoxGeometry(run, 0.1, 0.38), snowMat, at, DECK + 1.25, HEAD - THICK / 2 + s * (THICK / 2 - 0.22));
+            }
+          const water = new THREE.MeshStandardMaterial({ color: "#5fb4dc", roughness: 0.15, metalness: 0.1, emissive: "#15506e", emissiveIntensity: 0.35 });
+          put(new THREE.BoxGeometry(LEN, 0.1, THICK - 0.9), water, 0, DECK + 0.85, HEAD - THICK / 2).castShadow = false;
+          put(new THREE.BoxGeometry(FALL, 0.1, 0.6), water, 0, DECK + 0.85, HEAD - 0.25).castShadow = false;
+          const fallU = { value: 0 };
+          this.timeUniforms.push(fallU);
+          const fall = makeWaterfall(FALL, DECK + 0.85, fallU);
+          fall.position.set(X(x0), DECK + 0.9, Z(y0) + HEAD + 0.05);
+          g.add(fall);
+          const foam = put(new THREE.CircleGeometry(FALL / 2 + 0.4, 24), new THREE.MeshBasicMaterial({ color: "#f4fbff", transparent: true, opacity: 0.6, depthWrite: false }), 0, 0.07, HEAD + 2.6);
+          foam.rotation.x = -Math.PI / 2;
+          foam.scale.set(1, 0.55, 1);
+          foam.castShadow = foam.receiveShadow = false;
+          // Icicles hang from the cornice either side of the fall.
+          for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
+            const ic = put(new THREE.ConeGeometry(0.11, 0.9 + (k % 2) * 0.5, 5), snowMat, s * (FALL / 2 + 0.3 + k * 0.45), DECK - (0.9 + (k % 2) * 0.5) / 2, HEAD + 0.15);
+            ic.rotation.x = Math.PI;
+          }
         }
         // One joined curtain wall from turret to turret: coursed stone, a walk along the top with
         // battlements, and snow lying on it. The aqueduct comes in over the top point, so the two
         // walls that meet there stop short of it.
         void n;
-        const gapA = Math.abs(x0) < 1 && y0 < -55 ? 4.2 : 0.6, gapB = Math.abs(x1) < 1 && y1 < -55 ? 4.2 : 0.6;
+        const gapA = Math.abs(x0) < 1 && y0 < -55 ? 5.6 : 0.6, gapB = Math.abs(x1) < 1 && y1 < -55 ? 5.6 : 0.6;
         const run = len - gapA - gapB, mid = (gapA + run / 2) / len;
         const cx = X(x0 + (x1 - x0) * mid), cz = Z(y0 + (y1 - y0) * mid);
         const HGT = 2.7, THICK = 1.3;

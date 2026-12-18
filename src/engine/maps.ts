@@ -1494,7 +1494,6 @@ export const SHRINE_DEFS: ShrineDef[] = [
     dress: [
       { kit: "plain-bridge", x: -14.4, y: 0, turn: 1 }, { kit: "plain-bridge", x: 14.4, y: 0, turn: 1 },
       { kit: "plain-bridge", x: -20, y: 30, turn: 1 }, { kit: "plain-bridge", x: 20, y: 30, turn: 1 },
-      { kit: "aqueduct-end", x: 0, y: -65 },
       // Fountain Square, as modelled: the hearth's platform between four quarter basins, ringed paving,
       // snow banks open to the four streets, lamps, benches and barrels (placements from the kit's compact layout).
       { kit: "square-paving-compact", x: 0, y: 0, lift: 0.02 }, { kit: "fountain-hearth", x: 0, y: 0, lift: 0.024 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -1.1694 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -0.4014 },
@@ -1505,7 +1504,6 @@ export const SHRINE_DEFS: ShrineDef[] = [
       { kit: "street-lamp", x: -3.48, y: 8.41, yaw: 2.7489 }, { kit: "bench", x: -5.94, y: 5.94, yaw: 2.3562 }, { kit: "barrels-crates", x: -10.06, y: 6.54, yaw: 2.1468 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 3.543 },
       { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 4.311 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 3.927 }, { kit: "street-lamp", x: 3.48, y: 8.41, yaw: -2.7489 }, { kit: "street-lamp", x: 8.41, y: 3.48, yaw: -1.9635 },
       { kit: "bench", x: 5.94, y: 5.94, yaw: -2.3562 }, { kit: "barrels-crates", x: 6.54, y: 10.06, yaw: -2.5656 },
-      { kit: "aqueduct-span", x: 0, y: -68, turn: 1 }, { kit: "aqueduct-span", x: 0, y: -72, turn: 1 }, { kit: "aqueduct-span", x: 0, y: -76, turn: 1 }, { kit: "aqueduct-span", x: 0, y: -80, turn: 1 },
     ],
     hearths: "clockwise",
     modes: ["bonfire"],
