@@ -3961,16 +3961,63 @@ export class World {
       wall.forEach(([x0, y0], i) => {
         const [x1, y1] = wall[(i + 1) % wall.length]!;
         const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round((len - 3) / 2)), ang = Math.atan2(y1 - y0, x1 - x0);
-        withModel(`${id}/wall-turret`, (o) => {
-          o.position.set(X(x0), 0, Z(y0));
-          o.scale.setScalar(1.25);
-          g.add(o);
-        });
+        // The canal leaves the town under the top point. A turret standing in the water there looks
+        // wrong, so that corner is a water gate: a turret on each bank, an arch between them over the
+        // canal, and a raised iron grille in the arch.
+        const waterGate = Math.abs(x0) < 1 && y0 < -55;
+        for (const side of waterGate ? [-3.3, 3.3] : [0])
+          withModel(`${id}/wall-turret`, (o) => {
+            o.position.set(X(x0 + side), 0, Z(y0));
+            o.scale.setScalar(waterGate ? 1.05 : 1.25);
+            g.add(o);
+          });
+        if (waterGate) {
+          const put = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z = 0) => {
+            const m = new THREE.Mesh(geo, mat);
+            m.position.set(X(x0 + x), y, Z(y0) + z);
+            m.castShadow = m.receiveShadow = true;
+            g.add(m);
+            return m;
+          };
+          const SPAN = 5.2, TOP = 2.7, SPRING = 1.25;
+          // The arch: a wall across the canal with a round opening cut out of it.
+          const face = new THREE.Shape();
+          face.moveTo(-SPAN / 2, SPRING - 1.25);
+          face.lineTo(-SPAN / 2, TOP);
+          face.lineTo(SPAN / 2, TOP);
+          face.lineTo(SPAN / 2, SPRING - 1.25);
+          face.lineTo(1.9, SPRING - 1.25);
+          face.lineTo(1.9, SPRING);
+          face.absarc(0, SPRING, 1.9, 0, Math.PI, false);
+          face.lineTo(-1.9, SPRING - 1.25);
+          const arch = new THREE.ExtrudeGeometry(face, { depth: 1.3, bevelEnabled: false });
+          arch.translate(0, 0, -0.65);
+          const auv = arch.attributes.uv!;
+          for (let q = 0; q < auv.count; q++) auv.setXY(q, auv.getX(q) / 3, auv.getY(q) / 3);
+          put(arch, wallMat, 0, 0);
+          put(new THREE.BoxGeometry(SPAN, 0.14, 1.6), copeMat, 0, TOP + 0.07);
+          put(new THREE.BoxGeometry(SPAN, 0.1, 0.8), snowMat, 0, TOP + 0.19);
+          // Voussoirs round the opening, and a keystone.
+          for (let k = 0; k <= 8; k++) {
+            const t = (k / 8) * Math.PI, s = put(new THREE.BoxGeometry(0.34, 0.5, 1.42), copeMat, Math.cos(t) * 2.05, SPRING + Math.sin(t) * 2.05);
+            s.rotation.z = t - Math.PI / 2;
+            if (k === 4) s.scale.set(1.3, 1.5, 1.04);
+          }
+          // The grille, drawn half up so the water runs under it.
+          const iron = new THREE.MeshStandardMaterial({ color: "#2b2e36", roughness: 0.6, metalness: 0.6 });
+          for (let k = -3; k <= 3; k++) {
+            const hx = k * 0.5, top = SPRING + Math.sqrt(Math.max(0, 1.9 * 1.9 - hx * hx)), foot = 0.75;
+            put(new THREE.CylinderGeometry(0.045, 0.045, top - foot, 6), iron, hx, (top + foot) / 2);
+          }
+          for (const y of [1.1, 1.9]) put(new THREE.BoxGeometry(3.4, 0.07, 0.07), iron, 0, y);
+          // Stone footings where each turret meets the water.
+          for (const s of [-1, 1]) put(new THREE.CylinderGeometry(1.75, 2.0, 0.5, 14), copeMat, s * 3.3, 0.2);
+        }
         // One joined curtain wall from turret to turret: coursed stone, a walk along the top with
         // battlements, and snow lying on it. The aqueduct comes in over the top point, so the two
         // walls that meet there stop short of it.
         void n;
-        const gapA = Math.abs(x0) < 1 && y0 < -55 ? 3.5 : 0.6, gapB = Math.abs(x1) < 1 && y1 < -55 ? 3.5 : 0.6;
+        const gapA = Math.abs(x0) < 1 && y0 < -55 ? 4.2 : 0.6, gapB = Math.abs(x1) < 1 && y1 < -55 ? 4.2 : 0.6;
         const run = len - gapA - gapB, mid = (gapA + run / 2) / len;
         const cx = X(x0 + (x1 - x0) * mid), cz = Z(y0 + (y1 - y0) * mid);
         const HGT = 2.7, THICK = 1.3;
