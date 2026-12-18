@@ -1226,6 +1226,10 @@ function renderSliders() {
     const vals = rows.map((r) => Number(r.querySelector("input")!.value));
     rows.forEach((r, i) => {
       r.classList.toggle("off", vals[i] === 0);
+      const heat = vals[i]! / Number(r.querySelector("input")!.max);
+      r.style.setProperty("--heat", heat.toFixed(2));
+      // Tokens at once: a dim ember low down, a pale white-gold at the top.
+      if (id === "items-multi") r.style.setProperty("--tint", `hsl(${Math.round(16 + heat * 32)} ${Math.round(85 + heat * 15)}% ${Math.round(42 + heat * 36)}%)`);
       const input = r.querySelector("input")!;
       input.style.setProperty("--fill", `${(vals[i]! / Number(input.max)) * 100}%`);
     });
