@@ -402,7 +402,8 @@ function renderMaps(myVote: string | null) {
   const feat = ids.filter(featured).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
   const rest = ids.filter((id) => !featured(id));
   if (!$("featured").children.length) {
-    $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)));
+    // The lobby's row holds every map: featured first, then a label, then the rest.
+    $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)), el("span", "sep", "All shrines"), ...rest.map((id) => mapCard(id, false)));
     $("maps-featured").replaceChildren(...feat.map((id) => mapCard(id, true)));
     $("maps-all").replaceChildren(...rest.map((id) => mapCard(id, false)));
     $("maps-open").textContent = `All ${ids.length} shrines ›`;
@@ -456,9 +457,17 @@ function renderMaps(myVote: string | null) {
   const total = room.players.filter((p) => p.vote && p.connected && !p.bot && fits(p.vote)).length;
   const lead = voters(leading).length;
   $("vote-line").textContent = lead ? `Leading with ${lead} of ${total} vote${total === 1 ? "" : "s"}` : "The host's pick. No votes yet.";
-  const also = rest.filter((id) => id !== leading && voters(id).length).map((id) => `${shrineById(id).name}, ${voters(id).length} vote${voters(id).length === 1 ? "" : "s"}`);
+  const also = [...feat, ...rest].filter((id) => id !== leading && voters(id).length).map((id) => `${shrineById(id).name}, ${voters(id).length} vote${voters(id).length === 1 ? "" : "s"}`);
   $("also-voted").textContent = also.length ? `Also voted: ${also.join("; ")}` : "";
   $("also-voted").hidden = !also.length;
+  // Bring the leading map into view when the lead changes, so nobody has to hunt for it.
+  if (leading !== lastLeading) {
+    lastLeading = leading;
+    const row = $("featured");
+    const card = row.querySelector<HTMLElement>(`.mcard[data-id="${leading}"]`);
+    if (card) row.scrollTo({ left: Math.max(0, card.offsetLeft - 12), behavior: "smooth" });
+  }
+  rowEnds();
   $("maps-mine").textContent = myVote ? `Your vote is ${shrineById(myVote).name}. Tap another map to change it.` : "Tap a map to vote for it.";
   // Phones show the leading map alone, with a button that opens the sheet.
   const hero = $("hero");
@@ -479,6 +488,20 @@ function renderMaps(myVote: string | null) {
   hero.querySelector<HTMLElement>(".votes")!.hidden = !lead;
   hero.querySelector(".line")!.textContent = $("match-summary").textContent;
 }
+let lastLeading = "";
+/** The row's arrows and edge fades show only on the sides that have more to scroll to. */
+function rowEnds() {
+  const row = $("featured");
+  const more = row.scrollWidth - row.clientWidth;
+  $("row-prev").hidden = row.scrollLeft < 8;
+  $("row-next").hidden = row.scrollLeft > more - 8;
+  row.classList.toggle("more-left", row.scrollLeft >= 8);
+  row.classList.toggle("more-right", row.scrollLeft <= more - 8);
+}
+$("featured").addEventListener("scroll", rowEnds, { passive: true });
+addEventListener("resize", rowEnds);
+for (const [id, dir] of [["row-prev", -1], ["row-next", 1]] as const)
+  $(id).onclick = () => $("featured").scrollBy({ left: dir * $("featured").clientWidth * 0.8, behavior: "smooth" });
 $("maps-open").onclick = () => $<HTMLDialogElement>("maps-dlg").showModal();
 $("maps-x").onclick = $("maps-done").onclick = () => $<HTMLDialogElement>("maps-dlg").close();
 // A click on the dimmed backdrop (the dialog itself, outside its inner box) closes the sheet.
