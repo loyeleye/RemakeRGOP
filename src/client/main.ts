@@ -6,7 +6,7 @@ import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loadi
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { ITEM_WEIGHT, MULTICAST_MAX, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
+import { ITEM_WEIGHT, MULTICAST_NOTCHES, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
@@ -1128,11 +1128,6 @@ for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () 
 /** The room's item settings (the defaults before the first room message). */
 const itemSettings = () => room?.items ?? defaultItems();
 const sendItems = (items: Partial<ItemSettings>) => link?.send({ t: "items", items });
-/** Each value as a whole-number percentage of their total. */
-const shares = (vals: readonly number[]) => {
-  const total = vals.reduce((x, y) => x + y, 0);
-  return vals.map((v) => (total > 0 ? Math.round((v / total) * 100) : 0));
-};
 
 /** The lobby line that opens the item screen: how often, how many of the items are on, and the slots if set. */
 function itemsSummary() {
@@ -1152,7 +1147,7 @@ const SLOT_CHOICES: { v: 0 | 1 | 2; name: string }[] = [
 ];
 const MULTI_NAMES = ["One", "Two", "Three", "Four"];
 
-/** A slider row: optional icon, name, a 0..max slider, and its share. `send` gets the new value on release. */
+/** A slider row: optional icon, name and a notched 0..max slider (no numbers: eyeball it). `send` gets the new value on release. */
 function weightRow(name: string, max: number, send: (v: number) => void, icon?: PowerKind) {
   const row = document.createElement("label");
   row.className = icon ? "wt" : "wt wt-multi";
@@ -1170,11 +1165,9 @@ function weightRow(name: string, max: number, send: (v: number) => void, icon?: 
   input.max = String(max);
   input.step = "1";
   input.setAttribute("aria-label", name);
-  const pct = document.createElement("span");
-  pct.className = "pct";
-  input.oninput = () => renderItemShares();
+  input.oninput = () => renderSliders();
   input.onchange = () => send(Number(input.value));
-  row.append(nm, input, pct);
+  row.append(nm, input);
   return row;
 }
 
@@ -1216,7 +1209,7 @@ function buildItems() {
   );
   $("items-multi").replaceChildren(
     ...MULTI_NAMES.map((name, i) =>
-      weightRow(`${name} at once`, MULTICAST_MAX, (v) => {
+      weightRow(`${name} at once`, MULTICAST_NOTCHES.length - 1, (v) => {
         const multicast = [...itemSettings().multicast];
         multicast[i] = v;
         sendItems({ multicast });
@@ -1226,14 +1219,12 @@ function buildItems() {
   $("items-weights").replaceChildren(...POWER_KINDS.map((k) => weightRow(POWER_NAMES[k], ITEM_WEIGHT.max, (v) => sendItems({ weights: { ...itemSettings().weights, [k]: v } }), k)));
 }
 
-/** The percentages beside each slider, from the sliders as they stand (live while one is dragged). */
-function renderItemShares() {
+/** Each slider's lit track, and its row greyed out at zero (live while one is dragged). */
+function renderSliders() {
   for (const id of ["items-multi", "items-weights"]) {
     const rows = [...$(id).children] as HTMLElement[];
     const vals = rows.map((r) => Number(r.querySelector("input")!.value));
-    const pct = shares(vals);
     rows.forEach((r, i) => {
-      r.querySelector(".pct")!.textContent = `${pct[i]}%`;
       r.classList.toggle("off", vals[i] === 0);
       const input = r.querySelector("input")!;
       input.style.setProperty("--fill", `${(vals[i]! / Number(input.max)) * 100}%`);
@@ -1268,7 +1259,7 @@ function renderItems(host: boolean) {
     });
   set("items-multi", it.multicast);
   set("items-weights", POWER_KINDS.map((k) => it.weights[k]));
-  renderItemShares();
+  renderSliders();
 }
 
 $("items-open").onclick = () => $<HTMLDialogElement>("items-dlg").showModal();

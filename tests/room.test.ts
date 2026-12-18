@@ -57,15 +57,15 @@ describe("room", () => {
     b.send({ t: "hello", name: "Bo" });
     const items = () => a.last("room")!.room.items;
     expect(items().weights.mud).toBe(5);
-    expect(items().multicast).toEqual([60, 30, 8, 2]);
+    expect(items().multicast).toEqual([9, 7, 3, 1]);
     expect(items().slots).toBe(0);
     b.send({ t: "items", items: { slots: 2 } }); // not host: ignored
     expect(items().slots).toBe(0);
     // Out-of-range values are dropped; the rest stick.
-    a.send({ t: "items", items: { weights: { mud: 9, tide: 99, nonsense: 3 } as never, multicast: [10, -1, 5, 0], slots: 7 as never } });
+    a.send({ t: "items", items: { weights: { mud: 9, tide: 99, nonsense: 3 } as never, multicast: [10, -1, 5, 11], slots: 7 as never } });
     expect(items().weights.mud).toBe(9);
     expect(items().weights.tide).toBe(5);
-    expect(items().multicast).toEqual([10, 30, 5, 0]);
+    expect(items().multicast).toEqual([10, 7, 5, 1]);
     expect(items().slots).toBe(0);
     expect(a.last("room")!.room.powerups).toBe(true);
     const off = Object.fromEntries(Object.keys(items().weights).map((k) => [k, 0]));

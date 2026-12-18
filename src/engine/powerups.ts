@@ -198,7 +198,7 @@ export function multicastCount(roll: number, weights: readonly number[] = MULTIC
 export interface ItemSettings {
   /** How often each random power-up turns up, as ratios of each other, 0 (off) to ITEM_WEIGHT.max. */
   weights: Record<PowerKind, number>;
-  /** Multicast: the odds of a drop being 1, 2, 3 or 4 tokens, as ratios, each 0 to MULTICAST_MAX. */
+  /** Multicast: a notch (0 to 10) for each of 1, 2, 3 and 4 tokens at once; see MULTICAST_NOTCHES. */
   multicast: number[];
   /** Inventory slots: 0 for Auto (two on the maps built for Bonfire, else one), or 1 or 2 everywhere. */
   slots: 0 | 1 | 2;
@@ -208,13 +208,24 @@ export interface ItemSettings {
 
 /** Per-item frequency sliders: 0 is off, every item starts in the middle. */
 export const ITEM_WEIGHT = { max: 10, start: 5 } as const;
-/** Each multicast slider runs 0 to 100. */
-export const MULTICAST_MAX = 100;
+/**
+ * What each notch of a multicast slider weighs: about half as much again per notch, so the rare
+ * 3x and 4x can be set as finely as the common 1x. The default notches (9, 7, 3, 1) weigh
+ * 32 : 16 : 4 : 1, about 60/30/8/2.
+ */
+export const MULTICAST_NOTCHES: readonly number[] = [0, 1, 2, 4, 6, 8, 12, 16, 24, 32, 48];
+export const MULTICAST_DEFAULT: readonly number[] = [9, 7, 3, 1];
+
+/** The multicast odds for the item screen's notches: exactly MULTICAST at the defaults. */
+export function multicastWeights(notches: readonly number[]): readonly number[] {
+  if (notches.every((n, i) => n === MULTICAST_DEFAULT[i])) return MULTICAST;
+  return notches.map((n) => MULTICAST_NOTCHES[n] ?? 0);
+}
 
 export function defaultItems(): ItemSettings {
   return {
     weights: Object.fromEntries(POWER_KINDS.map((k) => [k, ITEM_WEIGHT.start])) as Record<PowerKind, number>,
-    multicast: MULTICAST.map((p) => Math.round(p * 100)),
+    multicast: [...MULTICAST_DEFAULT],
     slots: 0,
     doubles: false,
   };
@@ -228,7 +239,7 @@ export function cleanItems(raw: unknown, now: ItemSettings): ItemSettings {
   const m = Array.isArray(r.multicast) ? r.multicast : [];
   return {
     weights: Object.fromEntries(POWER_KINDS.map((k) => [k, int(w[k], ITEM_WEIGHT.max, now.weights[k])])) as Record<PowerKind, number>,
-    multicast: now.multicast.map((v, i) => int(m[i], MULTICAST_MAX, v)),
+    multicast: now.multicast.map((v, i) => int(m[i], MULTICAST_NOTCHES.length - 1, v)),
     slots: r.slots === 0 || r.slots === 1 || r.slots === 2 ? r.slots : now.slots,
     doubles: typeof r.doubles === "boolean" ? r.doubles : now.doubles,
   };

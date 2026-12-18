@@ -498,6 +498,10 @@ body.backdrop .menu-music { display: inline-flex; }
 .wt .picon { width: 26px; height: 26px; margin: 0; }
 .wt.off { opacity: 0.45; }
 .wt .lit-range { min-width: 0; height: 28px; }
-.wt .pct { text-align: right; font-variant-numeric: tabular-nums; color: #fff3dc; font-weight: 600; }
 .wt .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wt-multi { grid-template-columns: 7.2em minmax(60px, 1fr) 3.2em; }
+
+/* No numbers on the item screen's sliders: notches to eyeball instead (ten steps). */
+.wt { grid-template-columns: 26px 7.2em minmax(60px, 1fr); }
+.wt-multi { grid-template-columns: 7.2em minmax(60px, 1fr); }
+.wt .lit-range { background: repeating-linear-gradient(90deg, rgba(255, 240, 220, 0.32) 0 2px, transparent 2px calc(10% - 0.2px)) 11px 50% / calc(100% - 20px) 10px no-repeat, linear-gradient(rgba(255, 240, 220, 0.32), rgba(255, 240, 220, 0.32)) calc(100% - 11px) 50% / 2px 10px no-repeat; }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Tile, pt } from "../src/engine/board.js";
 import { Game, type JoinSpec } from "../src/engine/game.js";
 import { buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
-import { MULTICAST, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
+import { MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
 
 /** An empty 27x27 shrine: the brazier in the middle, Dawn starts west, Dusk east. */
 function openShrine(): Shrine {
@@ -843,9 +843,12 @@ describe("two slots and multicast", () => {
     expect(multicastCount(0.6, [1, 1, 0, 0])).toBe(2);
     expect(multicastCount(0.99, [0, 0, 0, 5])).toBe(4);
     expect(multicastCount(0.5, [0, 0, 0, 0])).toBe(1);
-    // The defaults as slider values give the same odds.
-    expect(multicastCount(0.61, [60, 30, 8, 2])).toBe(2);
-    expect(multicastCount(0.99, [60, 30, 8, 2])).toBe(4);
+    // The default notches give exactly the default odds; others weigh about 1.5x a notch.
+    expect(multicastWeights(MULTICAST_DEFAULT)).toEqual(MULTICAST);
+    expect(multicastWeights([10, 0, 0, 2])).toEqual([48, 0, 0, 2]);
+    const w = MULTICAST_DEFAULT.map((n) => MULTICAST_NOTCHES[n]!);
+    const total = w.reduce((a, b) => a + b, 0);
+    w.forEach((x, i) => expect(Math.abs(x / total - MULTICAST[i]!)).toBeLessThan(0.01));
   });
 
   it("slots: the host can set one or two on every map", () => {

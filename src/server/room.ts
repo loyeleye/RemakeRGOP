@@ -5,7 +5,7 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
-import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, type ItemSettings, type UseItem } from "../engine/powerups.js";
+import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
 import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
@@ -319,7 +319,7 @@ export class Room {
         powerups: this.powerups,
         tokenGap: TOKEN_RATES[this.tokenRate]!.gap,
         weights: this.items.weights,
-        multicast: this.items.multicast,
+        multicast: multicastWeights(this.items.multicast),
         slots: this.items.slots || undefined,
         doubles: this.items.doubles,
         roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
