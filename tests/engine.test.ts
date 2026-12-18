@@ -922,6 +922,26 @@ describe("match types", () => {
     expect(w.frozen).toBeGreaterThan(g.tick);
   });
 
+  it("Golden wisp: when two guilds reach for a free one on the same tick, the guild behind on score has it", () => {
+    for (const behind of [0, 1]) {
+      const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+      const w = g.wisps.find((o) => o.guild === 0)!;
+      const a = g.players.find((p) => p.guild === 0)!, b = g.players.find((p) => p.guild === 1)!;
+      w.golden = true;
+      w.pos = w.prev = pt(13, 8);
+      a.pos = pt(13, 11);
+      b.pos = pt(10, 8);
+      g.scores[behind] = 2;
+      g.scores[1 - behind] = 6;
+      const i = g.wisps.indexOf(w);
+      g.command(a.id, { action: { kind: "staff", wisp: i } });
+      g.command(b.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.guild).toBe(behind);
+      expect(w.goldHeld).toBe(true);
+    }
+  });
+
   it("Golden wisp: once it is on the rim, a rival can't touch it", () => {
     const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
     const w = g.wisps.find((o) => o.guild === 0)!;

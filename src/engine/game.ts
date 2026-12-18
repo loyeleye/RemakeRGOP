@@ -652,6 +652,8 @@ export interface Wisp {
   home?: Guild;
   /** Golden: its guild has claimed it, so rivals can only push it. */
   goldHeld?: boolean;
+  /** Golden and free, with rival guilds reaching for it on the same tick: the lamplighter who gets it. */
+  goldFirst?: number;
   /** Golden: the last tick its own guild had a staff on it. */
   goldTouch?: number;
 }
@@ -1202,7 +1204,9 @@ export class Game {
       this.chainPass();
       this.burnInFlares();
     }
+    this.goldRace();
     for (const p of this.players) this.stepPlayer(p);
+    for (const w of this.wisps) w.goldFirst = undefined;
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
     if (g?.nightfall) this.nightTick();
@@ -2092,6 +2096,8 @@ export class Game {
           break;
         }
         if (this.inReach(p, w)) {
+          // A free golden wisp two guilds reached for at once: this tick it goes to the winner of that race.
+          if (w.goldFirst !== undefined && w.goldFirst !== p.id && this.players.find((q) => q.id === w.goldFirst)?.guild !== p.guild) break;
           p.path = [];
           p.pathGoal = null;
           // Another guild's orb takes energy; out of it, the staff lets go.
@@ -2146,6 +2152,25 @@ export class Game {
     // A golden wisp on the rim is its bringer's: no rival can knock it off and bank it themselves.
     if (w.golden && w.guild !== p.guild && !this.opts.bonfire && this.board.inBankZone(w.pos)) return false;
     return p.mode === "push" || w.guild === p.guild || (!!w.golden && !w.goldHeld);
+  }
+
+  /**
+   * Two guilds reach for a free golden wisp on the same tick: the guild that is behind on score has it,
+   * and level scores are a coin toss. (Without this the lamplighter who joined the room first would win every time.)
+   */
+  private goldRace() {
+    this.wisps.forEach((w, i) => {
+      if (!w.golden || w.goldHeld) return;
+      // A command sent this tick isn't the lamplighter's action yet, so look at it first.
+      const doing = (p: Lamplighter) => this.queued.get(p.id)?.action ?? p.action;
+      const on = this.players.filter(
+        (p) => doing(p).kind === "staff" && (doing(p) as { wisp: number }).wisp === i && this.canAffect(p, w) && this.inReach(p, w) && (p.guild === w.guild || p.energy >= FOE_ENERGY.claim),
+      );
+      if (new Set(on.map((p) => p.guild)).size < 2) return;
+      const low = Math.min(...on.map((p) => this.scores[p.guild]!));
+      const best = on.filter((p) => this.scores[p.guild] === low);
+      w.goldFirst = best[this.rng.int(best.length)]!.id;
+    });
   }
 
   /** A claimed golden wisp its guild has left alone for long enough goes free: the next touch has it. */
