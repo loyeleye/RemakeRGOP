@@ -2290,15 +2290,45 @@ export class World {
             }
           }
         });
-      const plaster = new THREE.MeshStandardMaterial({ color: "#e3c79c", roughness: 1 }), coping = new THREE.MeshStandardMaterial({ color: "#f4e4c4", roughness: 0.9 });
-      const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), plaster, runs.length), cap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), coping, runs.length);
+      // Where a yard wall runs into the town wall, its last stretch shades from pale plaster into the
+      // town wall's adobe, so the two don't meet at a hard change of colour.
+      const toTown = (x: number, y: number) => {
+        let best = 99;
+        CORNERS.forEach(([ax, ay], k) => {
+          const [bx, by] = CORNERS[(k + 1) % CORNERS.length]!, px = x - b.center.x - ax, py = y - b.center.y - ay, ex = bx - ax, ey = by - ay;
+          const t = Math.max(0, Math.min(1, (px * ex + py * ey) / (ex * ex + ey * ey)));
+          best = Math.min(best, Math.hypot(px - ex * t, py - ey * t));
+        });
+        return best;
+      };
+      const FADE = 3, STEP = 0.3, segs: [number, number, number, number, number][] = [];
+      for (const [x, y, len, ang] of runs) {
+        const cx = Math.cos(ang), sy = Math.sin(ang);
+        const near = [-1, 1].map((s) => toTown(x + (cx * s * len) / 2, y + (sy * s * len) / 2) < 4.2);
+        if (!near[0] && !near[1]) { segs.push([x, y, len, ang, 0]); continue; }
+        // Cut the run into short lengths; each takes the shade its distance from the joined end calls for.
+        const n = Math.max(1, Math.round(len / STEP)), each = len / n;
+        let from = 0, last = -1;
+        const flush = (to: number) => { if (to > from) segs.push([x + cx * ((from + to) / 2 - len / 2), y + sy * ((from + to) / 2 - len / 2), to - from + 0.01, ang, Math.max(0, last)]); from = to; };
+        for (let k = 0; k < n; k++) {
+          const mid = (k + 0.5) * each, d = Math.min(near[0] ? mid : 99, near[1] ? len - mid : 99);
+          const mix = Math.round(Math.max(0, 1 - d / FADE) * 12) / 12;
+          if (mix !== last) { flush(k * each); last = mix; }
+        }
+        flush(len);
+      }
+      const plaster = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 1 }), coping = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9 });
+      const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), plaster, segs.length), cap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), coping, segs.length);
       const m = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), h = 1.5;
-      runs.forEach(([x, y, len, ang], k) => {
+      const pale = new THREE.Color("#e3c79c"), adobe = new THREE.Color("#a9703f"), paleCap = new THREE.Color("#f4e4c4"), adobeCap = new THREE.Color("#c08c58"), tint = new THREE.Color();
+      segs.forEach(([x, y, len, ang, mix], k) => {
         turn.setFromAxisAngle(up, -ang);
         m.compose(new THREE.Vector3(this.worldX(b, x), h / 2, this.worldZ(b, y)), turn, new THREE.Vector3(len, h, 0.42));
         body.setMatrixAt(k, m);
-        m.compose(new THREE.Vector3(this.worldX(b, x), h + 0.08, this.worldZ(b, y)), turn, new THREE.Vector3(len + 0.06, 0.16, 0.56));
+        body.setColorAt(k, tint.copy(pale).lerp(adobe, mix));
+        m.compose(new THREE.Vector3(this.worldX(b, x), h + 0.08, this.worldZ(b, y)), turn, new THREE.Vector3(len + (mix ? 0 : 0.06), 0.16, 0.56));
         cap.setMatrixAt(k, m);
+        cap.setColorAt(k, tint.copy(paleCap).lerp(adobeCap, mix));
       });
       body.castShadow = body.receiveShadow = cap.castShadow = cap.receiveShadow = true;
       g.add(body, cap);
@@ -2462,14 +2492,43 @@ export class World {
     // in its block's own layout: nothing here is placed by chance but the dunes and scrub of the open desert.
     const X0 = this.worldX(b, b.center.x), Z0 = this.worldZ(b, b.center.y);
     const used = new Uint8Array(W * H);
+    // These models each stand on their own disc of orange earth, which doesn't match the sand: they are
+    // set down into the ground by the disc's height, so the trunk or the jars rise straight from the sand.
+    const SUNK: Record<string, number> = { "palm-a": 0.26, "palm-b": 0.3, "thorn-bush": 0.1, "cart-pile": 0.12, "clay-jars": 0.08 };
+    // What still shows of the disc is buried under a low heap of the desert's own sand, drifted round the foot.
+    const HEAP: Record<string, number> = { "palm-a": 1.2, "palm-b": 2.05, "thorn-bush": 1.1 };
+    const sandMat = new THREE.MeshStandardMaterial({ map: tex("textures/six-hearths-sand.webp", Math.max(W, H) / 7), roughness: 1 });
+    const heap = (cx: number, cz: number, r: number) => {
+      const pos: number[] = [], uv: number[] = [], idx: number[] = [], RINGS = 6, SEG = 18, top = 0.2 + r * 0.14;
+      for (let a = 0; a <= RINGS; a++)
+        for (let c = 0; c < SEG; c++) {
+          const q = a / RINGS, t = (c / SEG) * Math.PI * 2, wob = 1 + 0.12 * Math.sin(t * 3 + cx) + 0.08 * Math.sin(t * 5 + cz);
+          const X = cx + Math.cos(t) * r * q * wob, Z = cz + Math.sin(t) * r * q * wob;
+          pos.push(X, 0.022 + top * (0.5 + 0.5 * Math.cos(Math.PI * q)), Z);
+          uv.push((X + W / 2) / W, 0.5 - Z / H);
+          if (a < RINGS) {
+            const k = a * SEG + c, k2 = a * SEG + ((c + 1) % SEG);
+            idx.push(k, k2, k + SEG, k2, k2 + SEG, k + SEG);
+          }
+        }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, sandMat);
+      m.receiveShadow = true;
+      g.add(m);
+    };
     for (const d of shrine.dress) {
       withModel(`${id}/${d.kit}`, (o) => {
-        o.position.set(X0 + d.x, d.lift ?? 0, Z0 + d.y);
+        o.position.set(X0 + d.x, (d.lift ?? 0) - (SUNK[d.kit] ?? 0), Z0 + d.y);
         o.rotation.y = d.yaw ?? 0;
         // The watchtower is a landmark for the lamp post beside it: drawn taller so it shows from afar.
         if (d.kit.endsWith("watchtower")) o.scale.set(1.15, 1.6, 1.15);
         g.add(o);
       });
+      if (HEAP[d.kit]) heap(X0 + d.x, Z0 + d.y, HEAP[d.kit]!);
       // Keep the scatter clear of it, by a margin that suits its size.
       const r = d.kit.includes("mesa-large") ? 8 : d.kit.includes("mesa") || d.kit.includes("arch") ? 5 : 3;
       const cx = Math.round(b.center.x + d.x), cy = Math.round(b.center.y + d.y);
@@ -2477,7 +2536,7 @@ export class World {
     }
     const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x] && !inTown(x, y);
     const order = [...fields].sort((p, q) => hash(p, 23) - hash(q, 23));
-    const duneMat = new THREE.MeshStandardMaterial({ map: tex("textures/six-hearths-sand.webp", Math.max(W, H) / 7), roughness: 1 });
+    const duneMat = sandMat;
     const set = (name: string, w: number, d: number, most: number, salt: number) => {
       let n = 0;
       for (const i of order) {
@@ -2520,8 +2579,9 @@ export class World {
           n++;
           continue;
         }
+        if (HEAP[name]) heap(px, pz, HEAP[name]! * size);
         withModel(`${id}/${name}`, (o) => {
-          o.position.set(px, 0, pz);
+          o.position.set(px, -(SUNK[name] ?? 0) * size, pz);
           o.rotation.y = (turn * Math.PI) / 2;
           o.scale.setScalar(size);
           g.add(o);
