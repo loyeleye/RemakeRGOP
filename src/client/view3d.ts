@@ -2455,6 +2455,7 @@ export class World {
     }
     const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x] && !inTown(x, y);
     const order = [...fields].sort((p, q) => hash(p, 23) - hash(q, 23));
+    const duneMat = new THREE.MeshStandardMaterial({ map: tex("textures/six-hearths-sand.webp", Math.max(W, H) / 7), roughness: 1 });
     const set = (name: string, w: number, d: number, most: number, salt: number) => {
       let n = 0;
       for (const i of order) {
@@ -2465,25 +2466,51 @@ export class World {
         if (!fits) continue;
         for (let y = y0; y < y0 + d; y++) for (let x = x0; x < x0 + w; x++) used[y * W + x] = 1;
         const px = this.worldX(b, x0 + (w - 1) / 2), pz = this.worldZ(b, y0 + (d - 1) / 2), turn = Math.floor(hash(i, salt) * 4), size = 0.9 + hash(i, salt + 1) * 0.25;
+        if (name === "dune") {
+          // A dune is the ground itself heaped up: a crescent with a long windward slope and a short steep
+          // lee, wearing the same sand as the desert floor so it has no edge to see.
+          const hw = w / 2 + 0.9, hd = d / 2 + 0.9, peak = Math.min(w, d) * (0.26 + hash(i, salt + 2) * 0.08), lean = (hash(i, salt + 3) - 0.5) * 0.5;
+          const NX = Math.round(hw * 5), NZ = Math.round(hd * 5), pos: number[] = [], uv: number[] = [], idx: number[] = [];
+          for (let a = 0; a <= NZ; a++)
+            for (let c = 0; c <= NX; c++) {
+              const u = (c / NX) * 2 - 1, t = (a / NZ) * 2 - 1;
+              // The crest bows downwind at the middle; the horns trail off to nothing.
+              const s = u - (0.3 - 0.55 * t * t);
+              const slope = s < 0 ? Math.max(0, 1 + s / 1.15) : Math.max(0, 1 - s / 0.38);
+              const ease = slope * slope * (3 - 2 * slope), side = Math.max(0, 1 - t * t), rim = Math.max(0, 1 - u * u);
+              const h = peak * ease * side * side * Math.min(1, rim * 4);
+              const lx = u * hw, lz = t * hd, X = px + lx * Math.cos(lean) - lz * Math.sin(lean), Z = pz + lx * Math.sin(lean) + lz * Math.cos(lean);
+              pos.push(X, 0.016 + h, Z);
+              uv.push((X + W / 2) / W, 0.5 - Z / H);
+              if (a < NZ && c < NX) {
+                const k = a * (NX + 1) + c;
+                idx.push(k, k + NX + 1, k + 1, k + 1, k + NX + 1, k + NX + 2);
+              }
+            }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+          geo.setIndex(idx);
+          geo.computeVertexNormals();
+          const m = new THREE.Mesh(geo, duneMat);
+          m.castShadow = m.receiveShadow = true;
+          g.add(m);
+          n++;
+          continue;
+        }
         withModel(`${id}/${name}`, (o) => {
           o.position.set(px, 0, pz);
           o.rotation.y = (turn * Math.PI) / 2;
           o.scale.setScalar(size);
-          // The dune models come out chalk white under this sun: tint them to the sand they lie on.
-          if (name.startsWith("dune"))
-            o.traverse((q) => {
-              const m = (q as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-              if (m?.color) m.color.set("#d2b684");
-            });
           g.add(o);
         });
         n++;
       }
     };
     const some = (n: number) => Math.max(1, Math.round((n * fields.size) / 3200));
-    set("dune-large", 8, 6, some(4), 111);
-    set("dune-medium", 5, 4, some(8), 115);
-    set("dune-small", 3, 3, some(10), 121);
+    set("dune", 9, 6, some(4), 111);
+    set("dune", 6, 4, some(8), 115);
+    set("dune", 4, 3, some(10), 121);
     set("thorn-bush", 2, 2, some(12), 123);
     void th;
 
