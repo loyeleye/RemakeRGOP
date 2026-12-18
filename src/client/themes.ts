@@ -630,7 +630,7 @@ export const THEMES: Record<string, Theme> = {
   },
   "thornwood-maze": {
     name: "Thornwood Maze",
-    floor: "moss-hollow",
+    floor: "thornwood-maze",
     grass: "#3a7a30",
     soil: "#5a4030",
     rock: "#6a6a58",

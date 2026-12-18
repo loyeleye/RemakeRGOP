@@ -2574,6 +2574,7 @@ export class World {
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
     if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
+    let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
     const built = new Set<number>();
     // Gatehouses round the Great Wheel: their tower tiles are drawn as one building each, not as wall props.
@@ -2730,6 +2731,30 @@ export class World {
             });
             this.addRocks(this.shrineGroup, rocks, new THREE.Color("#4a4446"), new THREE.Color("#9a9092"));
             continue;
+          }
+          if (shrine.gimmicks.maze) {
+            // In the maze the way up is a flight of four stone steps over the two tiles between the lanes.
+            let dx = 0, dy = 0, far = 0;
+            for (const n of [1, 2])
+              for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
+                if (!far && b.tiles[(y + ey * n) * W + x + ex * n] === Tile.High && (n === 1 || b.tiles[(y + ey) * W + x + ex] === Tile.Stair)) (dx = ex), (dy = ey), (far = n);
+            if (far) {
+              mazeStone ??= { top: new THREE.MeshStandardMaterial({ map: tex("textures/floor-moss-hollow.webp", 1), color: "#d8d4c4", roughness: 0.85 }), side: new THREE.MeshStandardMaterial({ map: tex("textures/floor-moss-hollow.webp", 1), color: "#6f6a5c", roughness: 0.95 }) };
+              const mats = [mazeStone.side, mazeStone.side, mazeStone.top, mazeStone.side, mazeStone.side, mazeStone.side];
+              const first = far === 2 ? 0 : 2;
+              for (let k = 0; k < 2; k++) {
+                const h = (HIGH_Y * (first + k + 1)) / 5, along = -0.25 + k * 0.5;
+                const step = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.5 : 1, h, dy ? 0.5 : 1), mats);
+                step.position.set(wx + dx * along, h / 2, wz + dy * along);
+                // A worn lip of paler stone along the front of each tread.
+                const lip = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.1 : 1.02, 0.05, dy ? 0.1 : 1.02), mazeLip ??= new THREE.MeshStandardMaterial({ color: "#e4dfcc", roughness: 0.8 }));
+                lip.position.set(wx + dx * (along - 0.22), h + 0.012, wz + dy * (along - 0.22));
+                step.castShadow = step.receiveShadow = lip.receiveShadow = true;
+                this.shrineGroup.add(step, lip);
+              }
+              this.slideY.set(y * W + x, (HIGH_Y * (first + 1.5)) / 5);
+              continue;
+            }
           }
           const blk = new THREE.Mesh(new THREE.BoxGeometry(1, top, 1), stairMat);
           blk.position.set(wx, top / 2, wz);
@@ -3087,7 +3112,9 @@ export class World {
   private groundY(b: Board, x: number, y: number) {
     const h = (tx: number, ty: number) => {
       const t = b.tiles[ty * b.width + tx];
-      return t === Tile.High ? HIGH_Y : t === Tile.Stair ? HIGH_Y / 2 : (this.slideY.get(ty * b.width + tx) ?? 0);
+      const own = this.slideY.get(ty * b.width + tx);
+      if (own !== undefined) return own;
+      return t === Tile.High ? HIGH_Y : t === Tile.Stair ? HIGH_Y / 2 : 0;
     };
     const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
     return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy;
@@ -3108,7 +3135,7 @@ export class World {
       return (isHigh(x0, y0) * (1 - fx) + isHigh(x0 + 1, y0) * fx) * (1 - fy) + (isHigh(x0, y0 + 1) * (1 - fx) + isHigh(x0 + 1, y0 + 1) * fx) * fy - 0.5;
     };
     const wx0 = this.worldX(b, 0) - 0.5, wz0 = this.worldZ(b, 0) - 0.5;
-    const top: number[] = [], topUv: number[] = [], wall: number[] = [], wallCol: number[] = [], cap: number[] = [];
+    const top: number[] = [], topUv: number[] = [], wall: number[] = [], wallUv: number[] = [], wallCol: number[] = [], cap: number[] = [];
     const hash = (x: number, y: number) => {
       const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
       return s - Math.floor(s);
@@ -3192,9 +3219,12 @@ export class World {
           }
           const lp = 0.2 + wp * 0.75, lq = 0.2 + wq * 0.75;
           quad([p.x, yTop, p.z], [q.x, yTop, q.z], [p.x + nx * lp, wp * 0.04, p.z + nz * lp], [q.x + nx * lq, wq * 0.04, q.z + nz * lq], wall);
+          // Courses of stone run along the wall: u follows it, v climbs it.
+          const up_ = (p.x + p.z) * 0.5, uq_ = (q.x + q.z) * 0.5;
+          wallUv.push(up_, 0.5, uq_, 0.5, up_, 0, uq_, 0.5, uq_, 0, up_, 0);
           for (let k = 0; k < 6; k++) {
             const up = k === 0 || k === 1 || k === 3;
-            const c = (up ? mid : dark).clone().multiplyScalar(0.85 + n * 0.3);
+            const c = (up ? mid : dark).clone().multiplyScalar(grassy ? 1.5 + n * 0.3 : 0.85 + n * 0.3);
             wallCol.push(c.r, c.g, c.b);
           }
           quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x - nx * 0.3, yTop + 0.05, p.z - nz * 0.3], [q.x - nx * 0.3, yTop + 0.05, q.z - nz * 0.3], cap);
@@ -3211,10 +3241,12 @@ export class World {
       m.castShadow = m.receiveShadow = true;
       g.add(m);
     };
-    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : null;
-    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffffff" : grassy ? "#93a866" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
-    mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide }), undefined, wallCol);
-    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
+    // In the maze the high ground is a terrace of mossy flagstones on a dry-stone wall.
+    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : null;
+    if (grassy) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.6;
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffffff" : grassy ? "#c9d0b8" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide, map: grassy ? tex("textures/floor-moss-hollow.webp", 1) : null }), grassy ? wallUv : undefined, wallCol);
+    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: grassy ? "#d6d2be" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
     if (seam.length) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute(seam, 3));

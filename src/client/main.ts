@@ -1204,7 +1204,8 @@ function drawBackdrop(now: number) {
     id = captureShrine ?? BEATS[beat]!.shrine;
   } else id = room.shrine;
   const teams = room?.teams ?? 2;
-  const shrine = shrineFor(id, teams);
+  // For screenshots: ?mazeseed=N shows a maze map as redrawn from that seed.
+  const shrine = shrineFor(id, teams, Number(new URLSearchParams(location.search).get("mazeseed")) || 0);
   if (!world) {
     world = new World(canvas, cam);
     world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
