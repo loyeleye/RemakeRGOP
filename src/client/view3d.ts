@@ -2550,12 +2550,99 @@ export class World {
       m.receiveShadow = true;
       g.add(m);
     };
+    // The models were made standing on a patch of their own orange earth. Near the ground every one of them is
+    // drawn in the desert's own sand instead (the same texture, by the same map coordinates), fading out by
+    // `FOOT` tiles up, so each rises out of the sand with no patch to see. Low, flat pieces are left alone.
+    const FOOT: Record<string, number> = {
+      "palm-a": 0.22, "palm-b": 0.24, "thorn-bush": 0.16, "clay-jars": 0.2, "cart-pile": 0.2, well: 0.14, "rock-a": 0.3,
+      "house-b": 0.34, "house-c": 0.34, "caravan-tent": 0.22, "yards/house-stair-large": 0.62, "yards/house-stair-small": 0.5,
+      "yards/kiln": 0.2, "yards/clay-oven": 0.16, "yards/cloth-line": 0.22, "yards/washing-line": 0.22, "yards/tent-striped": 0.2,
+      "yards/mesa-small": 0.4, "yards/mesa-medium": 0.45, "yards/mesa-large": 0.5, "yards/rock-arch": 0.45, "yards/watchtower": 0.3,
+      "yards/column": 0.14, "yards/column-drum": 0.1, "yards/broken-gateway": 0.2, "yards/statue-toppled": 0.12, "yards/cart": 0.1, "yards/bales-crates": 0.1,
+      "yards/stall-red": 0.2, "yards/stall-blue": 0.2, "yards/jar-shelf": 0.12, "yards/lantern-line": 0.12,
+    };
+    const sandTex = sandMat.map!;
+    const footMats = new Map<string, THREE.Material>();
+    // The buildings and rocks stand on a plinth of that earth that is neither level nor the same height from one
+    // model to the next, so its top is measured: the highest ground that faces up, low down, in the outer part of the model's footprint.
+    const PLINTH = new Set(["house-b", "house-c", "yards/house-stair-large", "yards/house-stair-small", "yards/kiln", "yards/clay-oven", "caravan-tent", "yards/tent-striped", "yards/watchtower", "yards/broken-gateway", "yards/mesa-small", "yards/mesa-medium", "yards/mesa-large", "yards/rock-arch", "rock-a", "well", "yards/cloth-line", "yards/washing-line", "yards/stall-red", "yards/stall-blue"]);
+    const plinthTop = new Map<string, number>();
+    // Where the measure is wrong (a dome reads as ground), the height is given.
+    const TOP: Record<string, number> = { "yards/kiln": 0.15, "yards/clay-oven": 0.06, "yards/cloth-line": 0.14, "yards/washing-line": 0.14, "yards/stall-red": 0.22, "yards/stall-blue": 0.22 };
+    /** How much of a plinth is left showing, as a drift of sand against the walls; the rest goes underground. */
+    const SHOW = 0.28;
+    const measure = (o: THREE.Object3D, kit: string) => {
+      const have = TOP[kit] ?? plinthTop.get(kit);
+      if (have !== undefined) return have;
+      o.updateMatrixWorld(true);
+      const inv = o.matrixWorld.clone().invert(), box = new THREE.Box3(), pts: THREE.Vector3[] = [], p = new THREE.Vector3();
+      o.traverse((n) => {
+        const m = n as THREE.Mesh;
+        if (!m.isMesh) return;
+        const at = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("normal"), mx = inv.clone().multiply(m.matrixWorld);
+        const nm = new THREE.Matrix3().getNormalMatrix(mx), nv = new THREE.Vector3();
+        for (let k = 0; k < at.count; k++) {
+          p.fromBufferAttribute(at, k).applyMatrix4(mx);
+          box.expandByPoint(p);
+          // Only ground that faces up: a wall or a rock face that reaches the rim is not the plinth.
+          if (nr && nv.fromBufferAttribute(nr, k).applyMatrix3(nm).normalize().y > 0.75) pts.push(p.clone());
+        }
+      });
+      const c = box.getCenter(new THREE.Vector3()), hx = (box.max.x - box.min.x) / 2 || 1, hz = (box.max.z - box.min.z) / 2 || 1;
+      // And only what is low and toward the rim: not a roof, and not a floor inside. A few steps or sills sit
+      // higher than the plinth, so its top is taken as the height nine tenths of that ground lies under.
+      const cut = Math.min(1.7, box.max.y * 0.42);
+      const ys = pts.filter((q) => q.y < cut && (Math.abs(q.x - c.x) / hx > 0.6 || Math.abs(q.z - c.z) / hz > 0.6)).map((q) => q.y).sort((a, b) => a - b);
+      const top = ys.length ? Math.max(0, ys[Math.floor(ys.length * 0.9)]!) : 0;
+      plinthTop.set(kit, top);
+      return top;
+    };
+    /** How far a model is set down into the ground: by hand for the trees and jars, by measure for a plinth. */
+    const sinkOf = (o: THREE.Object3D, kit: string) => SUNK[kit] ?? (PLINTH.has(kit) ? Math.max(0, measure(o, kit) * o.scale.y - SHOW) : 0);
+    const sandFoot = (o: THREE.Object3D, kit: string, ground: number) => {
+      const h = FOOT[kit];
+      if (!h) return;
+      // Below `lo` it is all sand; by `hi` it is the model's own colour.
+      const top = PLINTH.has(kit) ? Math.max(0, measure(o, kit) * o.scale.y - sinkOf(o, kit)) : -1;
+      const lo = Math.round((ground + (top >= 0 ? top + 0.04 : h * 0.45)) * 100) / 100, hi = Math.round((top >= 0 ? lo + 0.28 : ground + h) * 100) / 100;
+      o.traverse((n) => {
+        const m = n as THREE.Mesh;
+        if (!m.isMesh) return;
+        const one = (src: THREE.Material) => {
+          const key = `${src.uuid}:${lo}:${hi}`;
+          let mat = footMats.get(key);
+          if (!mat) {
+            mat = src.clone();
+            mat.onBeforeCompile = (sh) => {
+              sh.uniforms.uSandMap = { value: sandTex };
+              sh.uniforms.uSand = { value: new THREE.Vector4(lo, hi, W, H) };
+              sh.uniforms.uSandRep = { value: sandTex.repeat };
+              sh.vertexShader = sh.vertexShader
+                .replace("#include <common>", "#include <common>\nvarying vec3 vSandW;")
+                .replace("#include <project_vertex>", "#include <project_vertex>\nvSandW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+              sh.fragmentShader = sh.fragmentShader
+                .replace("#include <common>", "#include <common>\nvarying vec3 vSandW;\nuniform sampler2D uSandMap;\nuniform vec4 uSand;\nuniform vec2 uSandRep;\nfloat sandK = 0.0;")
+                .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 1.0, sandK);")
+                .replace(
+                  "#include <color_fragment>",
+                  "#include <color_fragment>\n{ float sk = 1.0 - smoothstep(uSand.x, uSand.y, vSandW.y);\n vec3 sc = texture2D(uSandMap, vec2((vSandW.x + uSand.z * 0.5) / uSand.z, 0.5 - vSandW.z / uSand.w) * uSandRep).rgb;\n diffuseColor.rgb = mix(diffuseColor.rgb, sc, sk); sandK = sk; }",
+                );
+            };
+            mat.customProgramCacheKey = () => "sand-foot";
+            footMats.set(key, mat);
+          }
+          return mat;
+        };
+        m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material);
+      });
+    };
     for (const d of shrine.dress) {
       withModel(`${id}/${d.kit}`, (o) => {
-        o.position.set(X0 + d.x, (d.lift ?? 0) - (SUNK[d.kit] ?? 0), Z0 + d.y);
-        o.rotation.y = d.yaw ?? 0;
         // The watchtower is a landmark for the lamp post beside it: drawn taller so it shows from afar.
         if (d.kit.endsWith("watchtower")) o.scale.set(1.15, 1.6, 1.15);
+        o.position.set(X0 + d.x, (d.lift ?? 0) - sinkOf(o, d.kit), Z0 + d.y);
+        o.rotation.y = d.yaw ?? 0;
+        sandFoot(o, d.kit, d.lift ?? 0);
         g.add(o);
       });
       if (HEAP[d.kit]) heap(X0 + d.x, Z0 + d.y, HEAP[d.kit]!);
@@ -2614,6 +2701,7 @@ export class World {
           o.position.set(px, -(SUNK[name] ?? 0) * size, pz);
           o.rotation.y = (turn * Math.PI) / 2;
           o.scale.setScalar(size);
+          sandFoot(o, name, 0);
           g.add(o);
         });
         n++;
