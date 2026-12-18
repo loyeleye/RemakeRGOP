@@ -286,6 +286,9 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 }
 .choice.locked button:not([aria-pressed="true"]) { display: none; }
 .choice.locked button { opacity: 1; cursor: default; }
+.choice.greyed button { opacity: 0.38; cursor: not-allowed; }
+.choice.greyed button[aria-pressed="true"] { opacity: 0.7; color: #d8cfc0; text-shadow: 0 2px 8px #000; }
+.choice.greyed button[aria-pressed="true"]::after { background: #b9b0a2; box-shadow: none; }
 
 /* A bot's level and co-op under its name. */
 .slot .bot-set { gap: 0; }

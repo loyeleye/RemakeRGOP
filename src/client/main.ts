@@ -281,11 +281,15 @@ function renderLobby() {
   // Match: how it's won, and the one slider that goes with it.
   const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: true };
   const mode = $<HTMLSelectElement>("match-mode");
-  // A leading featured map sets the type: the row is locked until another map takes the lead.
+  // A leading featured map sets the type: the host's row is greyed out until another map takes the
+  // lead, and says why on hover or on a tap.
   mode.disabled = !host || !!m.modeSetBy;
   mode.value = m.mode;
+  const modeBox = document.querySelector<HTMLElement>('.choice[data-for="match-mode"]')!;
+  if (host && m.modeSetBy) modeBox.dataset.why = `${shrineById(m.modeSetBy).name} is a ${mode.selectedOptions[0]?.text ?? "Bonfire"}-only map. Type unlocks when another map leads.`;
+  else delete modeBox.dataset.why;
   $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire";
-  $("mode-hint").textContent = (m.modeSetBy ? `Set by ${shrineById(m.modeSetBy).name} while it leads. ` : "") + MODE_HINTS[m.mode];
+  $("mode-hint").textContent = MODE_HINTS[m.mode];
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
   gold.checked = !!m.golden;
@@ -325,7 +329,10 @@ function syncChoices() {
     const opts: [string, string][] =
       el instanceof HTMLSelectElement ? [...el.options].map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
     const cur = el instanceof HTMLSelectElement ? el.value : el.checked ? "on" : "off";
-    box.classList.toggle("locked", el.disabled);
+    // Greyed: the host's own setting, held by something else for now. Every option stays in view, dimmed.
+    const why = box.dataset.why;
+    box.classList.toggle("locked", el.disabled && !why);
+    box.classList.toggle("greyed", !!why);
     box.setAttribute("role", "group");
     box.replaceChildren(
       ...opts.map(([v, label]) => {
@@ -333,8 +340,13 @@ function syncChoices() {
         b.type = "button";
         b.textContent = label;
         b.setAttribute("aria-pressed", String(v === cur));
-        b.disabled = el.disabled;
+        b.disabled = el.disabled && !why;
+        if (why) {
+          b.setAttribute("aria-disabled", "true");
+          b.title = why;
+        }
         b.onclick = () => {
+          if (why) return toast(why);
           if (v === cur) return;
           if (el instanceof HTMLSelectElement) el.value = v;
           else el.checked = v === "on";
