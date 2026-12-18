@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, Game, MAZE, SIGHT, mazeSight, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, Game, MAZE, SIGHT, mazeSight, sightOf, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
 
@@ -1577,8 +1577,23 @@ describe("Thornwood Maze", () => {
     expect(mine.wisps.filter((w) => w.guild === 0).length).toBe(whole.wisps.filter((w) => w.guild === 0).length);
     expect(mine.wisps.length).toBeLessThan(whole.wisps.length);
     expect(mine.fists!.length).toBeLessThan(whole.fists!.length);
-    const fire = whole.bonfire!;
-    for (const w of mine.wisps) if (w.guild !== 0) expect(Math.min(Math.hypot(w.x - a.x, w.y - a.y) - SIGHT.high, cheb(pt(w.x, w.y), pt(fire.x, fire.y)) - Math.ceil(fire.r))).toBeLessThanOrEqual(1);
+    // A rival wisp is sent only if it's in my sight, in the light of one of my own wisps, or by the fire.
+    const fire = whole.bonfire;
+    const own = whole.wisps.filter((w) => w.guild === 0);
+    for (const w of mine.wisps)
+      if (w.guild !== 0)
+        expect(
+          Math.min(
+            Math.hypot(w.x - a.x, w.y - a.y) - SIGHT.high,
+            ...own.map((o) => Math.hypot(w.x - o.x, w.y - o.y) - SIGHT.wisp),
+            fire ? cheb(pt(w.x, w.y), pt(fire.x, fire.y)) - Math.ceil(fire.r) : 99,
+          ),
+        ).toBeLessThanOrEqual(1);
+    // A wisp of mine lights 5 tiles round it, hedges or no.
+    const lit = sightOf(s.board, whole, [], 1)!;
+    const o = own.find((w) => Math.hypot(w.x - a.x, w.y - a.y) > SIGHT.high + SIGHT.wisp)!;
+    expect(lit[o.y * s.board.width + o.x + SIGHT.wisp]).toBe(1);
+    expect(lit[o.y * s.board.width + o.x + SIGHT.wisp + 2]).toBe(0);
     // Standing next to each other, they see one another.
     g.players[1]!.pos = pt(a.x + 1, a.y);
     expect(g.snapshotFor(1).players.length).toBe(2);

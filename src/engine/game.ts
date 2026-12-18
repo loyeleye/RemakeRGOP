@@ -111,7 +111,7 @@ export const LANTERN_BURN = 20;
 export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8, speedEvery: 33, speedLife: 67, speedSets: 2, speedClear: 7 } as const;
 
 /** Thornwood's blocked sight: how far you see on the ground and from high ground. */
-export const SIGHT = { low: 9, high: 16 } as const;
+export const SIGHT = { low: 9, high: 16, wisp: 5 } as const;
 
 /**
  * What one lamplighter can see in the maze, a 1 per tile. A clear line reaches `SIGHT.low`
@@ -141,7 +141,7 @@ export function mazeSight(b: Board, cut: ReadonlySet<number>, me: Pt, also: { x:
   for (const a of also) {
     const cx = Math.round(a.x), cy = Math.round(a.y);
     for (let y = Math.max(0, cy - a.r); y <= Math.min(H - 1, cy + a.r); y++)
-      for (let x = Math.max(0, cx - a.r); x <= Math.min(W - 1, cx + a.r); x++) now[y * W + x] = 1;
+      for (let x = Math.max(0, cx - a.r); x <= Math.min(W - 1, cx + a.r); x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= a.r * a.r + a.r) now[y * W + x] = 1;
   }
   return now;
 }
@@ -156,7 +156,8 @@ export function sightOf(b: Board, snap: GameSnapshot, hedgeTiles: number[][], id
   });
   const also: { x: number; y: number; r: number }[] = [];
   for (const p of snap.players) if (p.guild === me.guild) also.push({ x: p.x, y: p.y, r: 1 });
-  for (const w of snap.wisps) if (w.guild === me.guild) also.push({ x: w.x, y: w.y, r: 1 });
+  // A guild's own wisps are lights: each shows the ground round it, hedges or no.
+  for (const w of snap.wisps) if (w.guild === me.guild) also.push({ x: w.x, y: w.y, r: SIGHT.wisp });
   if (snap.bonfire) also.push({ x: snap.bonfire.x, y: snap.bonfire.y, r: Math.ceil(snap.bonfire.r) + 1 });
   return mazeSight(b, cut, pt(me.x, me.y), also);
 }
