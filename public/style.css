@@ -688,7 +688,7 @@ body.backdrop .menu-music { display: inline-flex; }
 @media (max-width: 699px) {
   .maps-dlg { width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
   .maps-in { max-height: 92dvh; }
-  .maps-head { padding: 14px 16px 8px; } .maps-head h3 { font-size: 22px; order: 0; } .maps-x { order: 1; } .maps-filter { order: 2; width: 100%; }
+  .maps-head { padding: 14px 16px 8px; } .maps-head h3 { font-size: 22px; order: 0; } .maps-head .done { order: 1; min-height: 44px; padding: 0 18px; } .maps-filter { order: 2; width: 100%; }
   .maps-filter button { min-height: 44px; }
   .maps-body { padding: 4px 16px 12px; }
   .maps-dlg .frow { flex-direction: column; gap: 8px; }

@@ -22,7 +22,7 @@ import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shri
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
-import type { PerfStep } from "./loading.js";
+import { standInDone, tryStandIn, type PerfStep } from "./loading.js";
 import { WILDLIFE, Wildlife } from "./wildlife.js";
 import { ambientParticles, makeBuilding, makeTileProp, makeVolcano, themeFor, type PropKind, type Theme } from "./themes.js";
 
@@ -188,7 +188,9 @@ export function loadModels() {
       undefined,
       () => {
         // Hosts that won't serve .glb (the shareable demo page) get it as base64 text instead.
-        fetch(`models/${n}.glb.txt`)
+        const second = `models/${n}.glb.txt`;
+        tryStandIn(`models/${n}.glb`, second);
+        fetch(second)
           .then((r) => (r.ok ? r.text() : Promise.reject()))
           .then((b64) => {
             const bin = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
@@ -198,9 +200,11 @@ export function loadModels() {
               models[n] = n === "lantern-bug" ? normalizeBug(g.scene) : normalize(g.scene, n === "monolith");
               modelWaiters.forEach((f) => f());
             });
+            standInDone(second, true);
           })
           .catch(() => {
             /* missing model: the procedural stand-in stays */
+            standInDone(second, false);
           });
       },
     );
@@ -218,14 +222,18 @@ export function tokenModelReady(k: PowerKind) {
 /** A .glb, or on hosts that won't serve one, its base64 copy with meshopt undone (models/…glb.txt). */
 function loadGlb(path: string, done: (g: GLTF) => void) {
   loader.load(path, done, undefined, () => {
-    fetch(`${path}.txt`)
+    const second = `${path}.txt`;
+    tryStandIn(path, second);
+    fetch(second)
       .then((r) => (r.ok ? r.text() : Promise.reject()))
       .then((b64) => {
         const bin = Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0));
         plainLoader.parse(bin.buffer, "", done);
+        standInDone(second, true);
       })
       .catch(() => {
         /* missing model: the overlay's stand-in stays */
+        standInDone(second, false);
       });
   });
 }
