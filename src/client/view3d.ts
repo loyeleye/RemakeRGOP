@@ -289,7 +289,7 @@ export function offspringModelReady() {
 export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 
 /** How a jump (teleport stone or Solar Jump) looks: seconds for the backwards walk, the flare and the spent lantern, and how far the copy walks. */
-const PORT_LOOK = { lit: 2.6, walk: 0.75, steps: 1.5, flare: 0.33, spent: 1.2, ghost: "#fff2c4", sun: "#ffd98a" };
+const PORT_LOOK = { lit: 5, walk: 0.75, steps: 1.5, flare: 0.33, spent: 1.2, ghost: "#fff2c4", sun: "#ffd98a" };
 const SPENT = new THREE.Color("#5a5d63");
 
 /** Thornwood Maze's offspring: the Sogni offspring, a drop-in for the original (same joints, clips and nodes). */
