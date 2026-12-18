@@ -3395,7 +3395,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze);
+    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0);
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -3409,6 +3409,40 @@ export class World {
     const fieldSet = new Set(shrine.fields);
     const town = snowSet.size > 0 ? shrine.id : null;
     if (town) this.addTown(b, shrine, g, snowSet);
+    if (town) {
+      // The raised courts: a railed stone wall along every edge of the high ground and a flight of snowy
+      // stone steps over each stair, from the town's kit. They stand over the plain terrace lip.
+      const tl = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
+      const up = (x: number, y: number) => tl(x, y) === Tile.High;
+      const raised = (x: number, y: number) => up(x, y) || tl(x, y) === Tile.Stair;
+      const walk = (x: number, y: number) => tl(x, y) === Tile.Floor || tl(x, y) === Tile.Ice || tl(x, y) === Tile.Rime || tl(x, y) === Tile.Bridge;
+      const piece = (name: string, x: number, z: number, yaw: number, sx = 1, sz = 1) =>
+        withModel(`${town}/${name}`, (o) => {
+          o.position.set(x, 0, z);
+          o.rotation.y = yaw;
+          o.scale.set(sx, HIGH_Y / 0.7, sz);
+          g.add(o);
+        });
+      // Only where the drop is onto somewhere you can stand or see: a wall against a house back is wasted.
+      for (const [dx, dy, yaw] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]] as const)
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++)
+            if (up(x, y) && !raised(x + dx, y + dy) && tl(x + dx, y + dy) !== Tile.Wall) piece("terrace-wall", this.worldX(b, x) + dx * 0.3, this.worldZ(b, y) + dy * 0.3, yaw);
+      const seen = new Set<number>();
+      for (let i = 0; i < W * H; i++) {
+        if (b.tiles[i] !== Tile.Stair || seen.has(i)) continue;
+        let x0 = i % W, y0 = Math.floor(i / W), x1 = x0, y1 = y0;
+        while (tl(x1 + 1, y0) === Tile.Stair) x1++;
+        while (tl(x0, y1 + 1) === Tile.Stair) y1++;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) seen.add(y * W + x);
+        const w = x1 - x0 + 1, d = y1 - y0 + 1, cx = this.worldX(b, (x0 + x1) / 2), cz = this.worldZ(b, (y0 + y1) / 2);
+        // The model is two wide and one deep, its foot toward +Z.
+        if (up(x0, y0 - 1) || (walk(x0, y1 + 1) && !up(x0, y1 + 1))) piece("terrace-stair", cx, cz, 0, w / 2, d);
+        else if (up(x0, y1 + 1)) piece("terrace-stair", cx, cz, Math.PI, w / 2, d);
+        else if (up(x0 - 1, y0)) piece("terrace-stair", cx, cz, Math.PI / 2, d / 2, w);
+        else piece("terrace-stair", cx, cz, -Math.PI / 2, d / 2, w);
+      }
+    }
     if (snowSet.size) this.addCrags(b, snowSet, th, g, true);
     if (shrine.gimmicks.gatehouses)
       for (const gh of gatehouses(b.center, shrine.gimmicks.gatehouses)) {
@@ -3584,6 +3618,8 @@ export class World {
               continue;
             }
           }
+          // A town's steps come from its kit (above).
+          if (town) continue;
           const blk = new THREE.Mesh(new THREE.BoxGeometry(1, top, 1), stairMat);
           blk.position.set(wx, top / 2, wz);
           blk.castShadow = blk.receiveShadow = true;
@@ -3975,7 +4011,7 @@ export class World {
    * retaining wall down to the floor, and a band of paler capstones round the lip, so it reads as
    * built up from the ground and not as stacked blocks.
    */
-  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false) {
+  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false) {
     const W = b.width, H = b.height, R = 2;
     const isHigh = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.High ? 1 : 0);
     // Stairs count as high where they touch it, so the slab runs up to the top tread without a gap.
@@ -3993,7 +4029,7 @@ export class World {
     const pool = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.Water ? 1 : 0);
     const glow = new THREE.Color("#7a2408");
     const seam: number[] = [], rocks: number[][] = [];
-    const dark = new THREE.Color(forge ? "#2a2526" : "#5c5546"), mid = new THREE.Color(forge ? "#8f888a" : "#8a8068");
+    const dark = new THREE.Color(forge ? "#2a2526" : snowy ? "#4c4e56" : "#5c5546"), mid = new THREE.Color(forge ? "#8f888a" : snowy ? "#8b8e98" : "#8a8068");
     type V = { x: number; z: number; cross: boolean };
     for (let cy = 0; cy < H * R; cy++)
       for (let cx = 0; cx < W * R; cx++) {
@@ -4092,11 +4128,12 @@ export class World {
       g.add(m);
     };
     // In the maze the high ground is a terrace of mossy flagstones on a dry-stone wall.
-    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : null;
+    // A winter town's raised courts are trodden snow, like its streets.
+    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : null;
     if (grassy) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.6;
-    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge ? "#ffffff" : grassy ? "#c9d0b8" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy ? "#ffffff" : grassy ? "#c9d0b8" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
     mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide, map: grassy ? tex("textures/floor-moss-hollow.webp", 1) : null }), grassy ? wallUv : undefined, wallCol);
-    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: grassy ? "#d6d2be" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
+    if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: grassy ? "#d6d2be" : snowy ? "#f4f7fb" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
     if (seam.length) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute(seam, 3));
