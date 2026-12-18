@@ -880,6 +880,12 @@ describe("match types", () => {
     expect(w.guild).toBe(0);
     expect(w.pos.y).toBeLessThan(8);
     g.command(rival.id, { toggleMode: true, action: { kind: "idle" } });
+    // Frozen, the count waits.
+    w.goldTouch = g.tick;
+    w.frozen = g.tick + GOLDEN.loose + 3;
+    for (let k = 0; k < GOLDEN.loose + 2; k++) g.step();
+    expect(w.goldHeld).toBe(true);
+    w.frozen = 0;
     // Left alone by its guild for long enough, it goes free: the snapshot counts down, then the next touch has it.
     w.goldTouch = g.tick;
     w.target = null;

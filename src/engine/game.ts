@@ -2153,7 +2153,8 @@ export class Game {
     for (const w of this.wisps) {
       if (!w.golden || !w.goldHeld) continue;
       const by = w.holder === null ? undefined : this.players.find((p) => p.id === w.holder);
-      if ((by && by.guild === w.guild) || (!this.opts.bonfire && this.board.inBankZone(w.pos))) w.goldTouch = this.tick;
+      // Frozen, nobody can touch it, so the count waits: a Freeze delays a golden wisp but can't shake it loose by itself.
+      if ((by && by.guild === w.guild) || w.frozen > this.tick || (!this.opts.bonfire && this.board.inBankZone(w.pos))) w.goldTouch = this.tick;
       else if (this.tick - (w.goldTouch ?? this.tick) >= GOLDEN.loose) w.goldHeld = false;
     }
   }
