@@ -205,11 +205,15 @@ labels.append((-68, 23, -63, 27, 'WATCHTOWER'))
 for (x, y), c in list(g.items()):
     if (-x, -y) not in g: g[(-x, -y)] = c
     elif g[(-x, -y)] != c and (x, y) < (-x, -y): problems.append(f'halves disagree at {x},{y}: {c} / {g[(-x, -y)]}')
+OTHER_SIDE = {'yards/column': 'palm-b', 'yards/column-drum': 'thorn-bush', 'yards/broken-gateway': 'rock-a', 'yards/statue-toppled': 'well'}
 full = []
 for p in dress:
     full.append(p)
-    full.append({**p, 'x': -p['x'], 'y': -p['y'], 'yaw': p['yaw'] + math.pi, 'cells': [(-x, -y) for x, y in p['cells']]})
-full_labels = labels + [(-x1, -y1, -x0, -y0, t) for (x0, y0, x1, y1, t) in labels if (x0, y0, x1, y1) != (-8, -6, 8, 6)]
+    # The far side keeps the same blocked tiles, but its ruins become an old well under palms by a
+    # rock outcrop: scenery needn't match, only the ground you can walk on.
+    kit = OTHER_SIDE.get(p['kit'], p['kit'])
+    full.append({**p, 'kit': kit, 'x': -p['x'], 'y': -p['y'], 'yaw': p['yaw'] + math.pi, 'cells': [(-x, -y) for x, y in p['cells']]})
+full_labels = labels + [(-x1, -y1, -x0, -y0, {'RUINS': 'OLD WELL'}.get(t, t)) for (x0, y0, x1, y1, t) in labels if (x0, y0, x1, y1) != (-8, -6, 8, 6)]
 
 WALK = '.tdzUSHL12'
 # whatever is left inside the wall is planted ground; the town wall is its outermost ring

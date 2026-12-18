@@ -2536,7 +2536,7 @@ export class World {
       this.wildSeen.clear();
     }
     if (!want) return;
-    if (!this.wild) this.wild = { life: new Wildlife(this.scene, b, st.shrine.id, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y))), key };
+    if (!this.wild) this.wild = { life: new Wildlife(this.scene, b, st.shrine.id, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y)), (n, use) => withModel(`wildlife/${n}`, use)), key };
     const life = this.wild.life, now = new Map<string, number>();
     for (const e of st.snap.power?.eyes ?? []) {
       const k = "e" + e.id;

@@ -1934,11 +1934,24 @@ export class Game {
       }
     }
     // Some shrines send a share of wisps farther out.
-    const far = this.shrine.farField?.length > 0 && this.rng.next() < this.shrine.farShare;
+    let farField = this.shrine.farField ?? [];
+    if (farField.length > 0 && this.shrine.farCap > 0) {
+      // Walk-in courts: leave out any court that already holds its fill of loose wisps.
+      const court = this.courts();
+      const held = new Map<number, number>();
+      for (const o of this.wisps) {
+        const c = o === w ? undefined : court.get(key(o.pos));
+        if (c !== undefined) held.set(c, (held.get(c) ?? 0) + 1);
+      }
+      farField = farField.filter((s) => (held.get(court.get(key(s))!) ?? 0) < this.shrine.farCap);
+    }
+    const far = farField.length > 0 && this.rng.next() < this.shrine.farShare;
     // And some on pools, where the tide or the stream will take them.
     const pool = !far && this.shrine.poolField?.length > 0 && this.rng.next() < this.shrine.poolShare;
-    const spawns = far ? this.shrine.farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
-    const free = spawns.filter((s) => !taken.has(key(s)));
+    const spawns = far ? farField : pool ? this.shrine.poolField : this.shrine.spawnField.length > 0 ? this.shrine.spawnField : this.shrine.wispSpawns[w.guild]!;
+    // A capped court takes wisps only as its own share, never from the wider field.
+    const outside = !far && this.shrine.farCap > 0 ? this.courts() : null;
+    const free = spawns.filter((s) => !taken.has(key(s)) && !outside?.has(key(s)));
     const from = free.length > 0 ? free : spawns;
     w.pos = from[this.rng.int(from.length)]!;
     w.prev = w.pos;
@@ -1947,6 +1960,32 @@ export class Game {
     w.holder = null;
     w.grip = Grip.Free;
     taken.add(key(w.pos));
+  }
+
+  private courtOf: Map<string, number> | null = null;
+  /** Which court each far-field tile belongs to: tiles that touch (corners count) share one. */
+  private courts() {
+    if (this.courtOf) return this.courtOf;
+    const of = new Map<string, number>(), tiles = new Map(this.shrine.farField.map((s) => [key(s), s]));
+    let n = 0;
+    for (const [k, s] of tiles) {
+      if (of.has(k)) continue;
+      const todo = [s];
+      of.set(k, n);
+      while (todo.length) {
+        const a = todo.pop()!;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const b = tiles.get(key({ x: a.x + dx, y: a.y + dy }));
+            if (b && !of.has(key(b))) {
+              of.set(key(b), n);
+              todo.push(b);
+            }
+          }
+      }
+      n++;
+    }
+    return (this.courtOf = of);
   }
 
   // ---------------------------------------------------------------- lamplighters

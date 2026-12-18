@@ -1064,6 +1064,42 @@ describe("high ground", () => {
   });
 });
 
+describe("Six Hearths walk-in courts", () => {
+  it("never start with more than two wisps in one court, and average about one and a half", () => {
+    let total = 0, courts = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = shrineFor("six-hearths", 2);
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], seed);
+      // Group the market tiles into courts the same way the rules do: tiles that touch share one.
+      const left = new Map(s.farField.map((q) => [`${q.x},${q.y}`, q]));
+      while (left.size) {
+        const first = left.values().next().value!;
+        const todo = [first], mine = new Set<string>([`${first.x},${first.y}`]);
+        left.delete(`${first.x},${first.y}`);
+        while (todo.length) {
+          const a = todo.pop()!;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const k = `${a.x + dx},${a.y + dy}`, b = left.get(k);
+              if (b) {
+                left.delete(k);
+                mine.add(k);
+                todo.push(b);
+              }
+            }
+        }
+        const here = g.wisps.filter((w) => mine.has(`${w.pos.x},${w.pos.y}`)).length;
+        expect(here).toBeLessThanOrEqual(2);
+        total += here;
+        courts++;
+      }
+    }
+    expect(courts).toBe(120);
+    expect(total / courts).toBeGreaterThan(1.2);
+    expect(total / courts).toBeLessThan(1.8);
+  });
+});
+
 describe("Six Hearths nightfall", () => {
   const shrine = () => shrineFor("six-hearths", 2);
   const village = (opts = {}) => new Game(shrine(), duo, 3, 4, opts);
