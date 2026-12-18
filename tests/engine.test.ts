@@ -904,6 +904,27 @@ describe("match types", () => {
     expect(w.goldHeld).toBe(true);
   });
 
+  it("Golden wisp: a rival's Freeze on a claimed one takes it", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, powerups: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const rival = g.players.find((p) => p.guild === 1)!;
+    w.golden = true;
+    w.goldHeld = true;
+    w.goldTouch = g.tick;
+    rival.pos = pt(13, 12);
+    w.pos = w.prev = pt(13, 8);
+    rival.item = { kind: "freeze", until: g.tick + 50 };
+    g.command(rival.id, { use: { at: { x: 13, y: 9 } } });
+    g.step();
+    expect(w.frozen).toBeGreaterThan(g.tick);
+    expect(w.guild).toBe(1);
+    expect(w.home).toBe(0);
+    // Still theirs when it thaws.
+    while (w.frozen > g.tick) g.step();
+    expect(w.goldHeld).toBe(true);
+    expect(w.guild).toBe(1);
+  });
+
   it("Golden wisp: once it is on the rim, a rival can't touch it", () => {
     const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
     const w = g.wisps.find((o) => o.guild === 0)!;
