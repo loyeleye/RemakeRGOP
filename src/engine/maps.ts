@@ -1494,7 +1494,6 @@ export const SHRINE_DEFS: ShrineDef[] = [
     dress: [
       { kit: "plain-bridge", x: -14.4, y: 0, turn: 1 }, { kit: "plain-bridge", x: 14.4, y: 0, turn: 1 },
       { kit: "plain-bridge", x: -20, y: 30, turn: 1 }, { kit: "plain-bridge", x: 20, y: 30, turn: 1 },
-      { kit: "mill", x: -40, y: 51, turn: 1 }, { kit: "boathouse", x: 40, y: 51, turn: 3 },
       { kit: "aqueduct-end", x: 0, y: -65 },
       // Fountain Square, as modelled: the hearth's platform between four quarter basins, ringed paving,
       // snow banks open to the four streets, lamps, benches and barrels (placements from the kit's compact layout).
