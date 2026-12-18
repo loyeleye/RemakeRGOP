@@ -1460,7 +1460,7 @@ export class World {
   private slideY = new Map<number, number>();
   private mazeTime = 0;
   /** Jumps being drawn: the pale copy left behind, the flare at each end, and the ash off the spent lantern. */
-  private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[] }[] = [];
+  private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[]; head: THREE.Sprite[]; sparks: { s: THREE.Sprite; u: number; seed: number; off: THREE.Vector3 }[] }[] = [];
   /** Thornwood's blocked sight: a dark sheet over what you can't see, and what it hid. */
   private shroud: { mesh: THREE.Mesh; tex: THREE.DataTexture; known: Uint8Array; now: Uint8Array; key: string; hid: THREE.Object3D[] } | null = null;
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
@@ -1833,40 +1833,54 @@ export class World {
     const span = a.distanceTo(z);
     const rise = Math.min(PORT_LOOK.riseMax, PORT_LOOK.rise + span * PORT_LOOK.risePer);
     const along = (u: number, out = new THREE.Vector3()) => out.copy(a).lerp(z, u).setY(a.y + (z.y - a.y) * u + rise * 4 * u * (1 - u));
-    // Two crossed bands along the arc, one lying flat and one on edge, so it reads from any side.
-    const N = 40, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    // A loose bundle of fine strands that part in the middle of the arc and meet at its ends, with two
+    // broad faint veils drifting round them. Each is a thin band lying flat along its own path.
+    const N = 48, pos: number[] = [], uv: number[] = [], look: number[] = [], idx: number[] = [];
     const flat = new THREE.Vector3(z.z - a.z, 0, -(z.x - a.x));
     if (flat.lengthSq() < 1e-6) flat.set(1, 0, 0);
     flat.normalize();
-    const p = new THREE.Vector3(), q = new THREE.Vector3(), side = new THREE.Vector3();
-    [0, 1].forEach((band) => {
+    const p = new THREE.Vector3();
+    const spread = Math.min(1.5, 0.35 + span * 0.05);
+    const STRANDS = 14, VEILS = 3;
+    for (let s = 0; s < STRANDS + VEILS; s++) {
+      const veil = s >= STRANDS;
       const base = pos.length / 3;
+      // The last veil is the glow down the middle that holds the bundle together.
+      const glow = s === STRANDS + VEILS - 1;
+      const r = glow ? 0 : veil ? spread * 1.5 : spread * (0.15 + 0.85 * hash(s, 91)), turns = (veil ? 1.4 : 0.6) + hash(s, 92) * 1.4, ph = hash(s, 93) * Math.PI * 2;
+      const w = (glow ? 1.7 : veil ? 1.0 : 0.16 + 0.3 * hash(s, 94)) * 0.5, alpha = glow ? 0.5 : veil ? 0.35 : 0.7 + 0.5 * hash(s, 95);
       for (let i = 0; i <= N; i++) {
-        const u = i / N;
-        along(u, p);
-        if (band === 0) side.copy(flat);
-        else side.crossVectors(along(Math.min(1, u + 0.01), q).sub(along(Math.max(0, u - 0.01))).normalize(), flat).normalize();
-        const w = PORT_LOOK.width * (band ? 0.7 : 1) * 0.5;
-        pos.push(p.x - side.x * w, p.y - side.y * w, p.z - side.z * w, p.x + side.x * w, p.y + side.y * w, p.z + side.z * w);
+        const u = i / N, open = Math.pow(Math.sin(Math.PI * u), 0.7) * r, th = ph + u * turns * Math.PI * 2;
+        along(u, p).addScaledVector(flat, Math.cos(th) * open);
+        p.y += Math.sin(th) * open * 0.6;
+        const ww = w * (veil ? 0.4 + Math.sin(Math.PI * u) : 1);
+        pos.push(p.x - flat.x * ww, p.y, p.z - flat.z * ww, p.x + flat.x * ww, p.y, p.z + flat.z * ww);
         uv.push(u, 0, u, 1);
+        look.push(alpha, hash(s, 96), veil ? 1 : 0, alpha, hash(s, 96), veil ? 1 : 0);
         if (i < N) idx.push(base + i * 2, base + i * 2 + 1, base + i * 2 + 2, base + i * 2 + 1, base + i * 2 + 3, base + i * 2 + 2);
       }
-    });
+    }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute("aLook", new THREE.Float32BufferAttribute(look, 3));
     geo.setIndex(idx);
     const mat = new THREE.ShaderMaterial({
       uniforms: { uHead: { value: 0 }, uTail: { value: 0 }, uTime: { value: 0 }, uSun: { value: new THREE.Color(PORT_LOOK.sun) }, uCore: { value: new THREE.Color(PORT_LOOK.core) } },
-      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      vertexShader: "attribute vec3 aLook; varying vec2 vUv; varying vec3 vLook; void main() { vUv = uv; vLook = aLook; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `
-        uniform float uHead, uTail, uTime; uniform vec3 uSun, uCore; varying vec2 vUv;
+        uniform float uHead, uTail, uTime; uniform vec3 uSun, uCore; varying vec2 vUv; varying vec3 vLook;
         void main() {
-          float lit = smoothstep(uTail - 0.01, uTail + 0.07, vUv.x) * (1.0 - smoothstep(uHead - 0.05, uHead + 0.001, vUv.x));
+          float lit = smoothstep(uTail - 0.01, uTail + 0.09, vUv.x) * (1.0 - smoothstep(uHead - 0.03, uHead + 0.001, vUv.x));
           float across = 1.0 - abs(vUv.y * 2.0 - 1.0);
-          float flow = 0.8 + 0.2 * sin(vUv.x * 46.0 - uTime * 22.0 + across * 3.0);
-          float a = lit * pow(across, 1.4) * flow;
-          gl_FragColor = vec4(mix(uSun, uCore, pow(across, 3.0)) * a * 1.5, a);
+          // Long-exposure streaks: bright runs racing along each strand, brightest just behind the head.
+          float run = fract(vUv.x * (3.0 + 5.0 * vLook.y) - uTime * (2.5 + 3.0 * vLook.y) + vLook.y * 9.0);
+          float streak = 0.45 + 0.55 * smoothstep(0.0, 0.25, run) * (1.0 - smoothstep(0.6, 1.0, run));
+          float lead = 0.6 + 0.9 * smoothstep(uHead - 0.35, uHead, vUv.x);
+          // A veil is soft and wavering; a strand is a hard bright thread.
+          float veil = 0.6 + 0.4 * sin(vUv.x * 18.0 - uTime * 6.0 + vUv.y * 4.0);
+          float a = lit * vLook.x * mix(pow(across, 0.8) * streak * lead, across * across * veil, vLook.z);
+          gl_FragColor = vec4(mix(uSun, uCore, mix(pow(across, 2.0) * 0.7, 0.6, vLook.z)) * a * 2.4, a);
         }`,
       transparent: true,
       depthWrite: false,
@@ -1900,14 +1914,17 @@ export class World {
       s.position.set(z.x + (hash(i, 82) - 0.5) * 0.5, z.y + 0.1, z.z + (hash(i, 83) - 0.5) * 0.5);
       return { s, v: new THREE.Vector3((hash(i, 84) - 0.5) * 0.5, -0.55 - 0.5 * hash(i, 85), (hash(i, 86) - 0.5) * 0.5) };
     });
-    this.ports.push({ born: time, last: time, along, stream, flares, embers, ash });
+    // The bright head that leads the stream over, and sparkles shed along the way.
+    const head = [dot(PORT_LOOK.sun, 0.8, 2.4), dot(PORT_LOOK.core, 1, 0.9)];
+    const sparks = Array.from({ length: 44 }, (_, i) => ({ s: dot(PORT_LOOK.core, 0, 0.14 + 0.2 * hash(i, 61)), u: 0.04 + 0.92 * hash(i, 62), seed: hash(i, 63) * 40, off: new THREE.Vector3((hash(i, 64) - 0.5) * spread * 2.2, (hash(i, 65) - 0.5) * spread * 1.4, (hash(i, 66) - 0.5) * spread * 2.2) }));
+    this.ports.push({ born: time, last: time, along, stream, flares, embers, ash, head, sparks });
   }
 
   private dropPort(pf: (typeof this.ports)[number]) {
     this.scene.remove(pf.stream);
     pf.stream.geometry.dispose();
     (pf.stream.material as THREE.Material).dispose();
-    for (const s of [...pf.flares, ...pf.embers.map((e) => e.s), ...pf.ash.map((a) => a.s)]) (this.scene.remove(s), s.material.dispose());
+    for (const s of [...pf.flares, ...pf.head, ...pf.sparks.map((e) => e.s), ...pf.embers.map((e) => e.s), ...pf.ash.map((a) => a.s)]) (this.scene.remove(s), s.material.dispose());
   }
 
   private drawPorts(time: number) {
@@ -1922,8 +1939,25 @@ export class World {
       // The stream: its head arcs over to the landing, then its tail is drawn in after it.
       const u = (pf.stream.material as THREE.ShaderMaterial).uniforms;
       const tail = ease(span(t, PORT_LOOK.hold, PORT_LOOK.spool));
-      u.uHead!.value = ease(span(t, 0, PORT_LOOK.draw)) * 1.06;
-      u.uTail!.value = tail * 1.1 - 0.02;
+      const lead = ease(span(t, 0, PORT_LOOK.draw));
+      u.uHead!.value = lead * 1.04;
+      u.uTail!.value = tail * 1.12 - 0.02;
+      // The head: a bright point with a halo, out in front until it lands, then gone into the lantern.
+      pf.head.forEach((s, k) => {
+        s.visible = lead < 1;
+        pf.along(lead, s.position);
+        s.scale.setScalar((k ? 0.9 : 2.4) * (0.85 + 0.15 * Math.sin(time * 40 + k)));
+      });
+      // Sparkles: shed where the stream is, twinkling, sinking a little as they go out.
+      for (const e of pf.sparks) {
+        const on = e.u < lead && e.u > tail - 0.12;
+        const k = span(e.u, tail - 0.12, tail + 0.05);
+        e.s.visible = on;
+        if (!on) continue;
+        pf.along(e.u, e.s.position).add(e.off);
+        e.s.position.y -= (1 - k) * 0.5;
+        e.s.material.opacity = (0.35 + 0.65 * Math.abs(Math.sin(time * 9 + e.seed))) * (0.25 + 0.75 * k);
+      }
       u.uTime!.value = time;
       pf.stream.visible = tail < 1;
       // The flare: a small sun that swells and is gone in a third of a second.
