@@ -557,3 +557,8 @@ body.backdrop .menu-music { display: inline-flex; }
   #items-multi .wt { grid-template-columns: 30px 1fr; row-gap: 0; padding: 4px 0; }
   #items-multi .wt .nudged { grid-column: 1 / -1; }
 }
+/* Tap targets: the ‹ › are 48 x 48 on touch screens (Material's 48dp; Apple asks 44pt), with 8px before the slider. */
+@media (pointer: coarse), (max-width: 480px) {
+  .items-dlg .wt button.nudge { width: 48px; min-height: 48px; font-size: 26px; }
+  .wt .nudged { gap: 8px; }
+}
