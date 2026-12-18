@@ -1633,8 +1633,9 @@ export class World {
   }
 
   /**
-   * A hill village (Six Hearths): the ground painted as lanes and a patchwork of walled fields, one
-   * drystone wall along every lane, a pool of light for each hearth and lamp post, and the ember lanes.
+   * A desert town (Six Hearths): sand with flagstone lanes, mud-brick walls along them, houses and
+   * palms in the walled town at the middle and dunes, rock and ruins out in the sand, a pool of light
+   * for each hearth and lamp post, and the lanes the sand gusts blow down.
    */
   /**
    * Thornwood Maze: the old hedges as one clipped wall with a bushy top, the thin hedges that can be
@@ -2080,79 +2081,142 @@ export class World {
   }
 
   private addVillage(b: Board, shrine: Shrine, g: THREE.Group, fields: Set<number>, th: Theme) {
-    const W = b.width, H = b.height, K = 8;
-    const cv = document.createElement("canvas");
-    cv.width = W * K;
-    cv.height = H * K;
-    const c = cv.getContext("2d")!;
-    // Each walled field is one colour: meadow, heather, stubble, turned earth.
-    const FIELD = ["#5f7a3a", "#6c8440", "#7a7a3c", "#566e36", "#7d6a4a", "#64704a", "#70803a"];
-    const patch = new Int32Array(W * H).fill(-1);
-    let n = 0;
-    for (const start of fields) {
-      if (patch[start] !== -1) continue;
-      const q = [start];
-      patch[start] = n;
-      for (let k = 0; k < q.length; k++) {
-        const i = q[k]!, x = i % W;
-        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
-          if (j >= 0 && j < W * H && fields.has(j) && patch[j] === -1) {
-            patch[j] = n;
-            q.push(j);
-          }
-      }
-      n++;
-    }
-    const paint = (blur: number, pick: (t: Tile, i: number) => string | null) => {
+    const W = b.width, H = b.height, K = 8, id = shrine.id;
+    // The walled town is the middle of the map; beyond it the lanes run out into open desert.
+    const TOWN = Math.min(W, H) * 0.24;
+    const inTown = (x: number, y: number) => Math.hypot(x - b.center.x, y - b.center.y) <= TOWN;
+    const lane = (t: Tile | undefined) => t === Tile.Floor || t === Tile.Lamp || t === Tile.Stair || t === Tile.High || t === Tile.Brazier;
+    // Ground: pale sand over everything, grey flagstones laid along the lanes with sand drifted over their edges.
+    const mask = (blur: number, on: (t: Tile, x: number, y: number) => number) => {
+      const cv = document.createElement("canvas");
+      cv.width = W * K;
+      cv.height = H * K;
+      const c = cv.getContext("2d")!;
+      c.fillStyle = "#000";
+      c.fillRect(0, 0, cv.width, cv.height);
       c.filter = blur ? `blur(${blur}px)` : "none";
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {
-          const col = pick(b.tiles[y * W + x]!, y * W + x);
-          if (!col) continue;
-          c.fillStyle = col;
+          const a = on(b.tiles[y * W + x]!, x, y);
+          if (a <= 0) continue;
+          const s = Math.round(a * 255);
+          c.fillStyle = `rgb(${s},${s},${s})`;
           c.fillRect(x * K - 1, y * K - 1, K + 2, K + 2);
         }
+      c.filter = "none";
+      return { cv, c };
     };
-    // Grass under everything, then the fields, then the lanes worn into it with soft edges.
-    paint(0, (t) => (t === Tile.Edge ? null : "#5c6e3c"));
-    paint(3, (t, i) => (fields.has(i) ? FIELD[(patch[i]! * 7 + 3) % FIELD.length]! : null));
-    paint(2.5, (t) => (t === Tile.Floor || t === Tile.Lamp || t === Tile.Stair ? "#8a7458" : t === Tile.High ? "#9a8a70" : null));
-    c.filter = "none";
-    // Wear and stones in the lanes, tufts in the fields.
-    for (let k = 0; k < W * H * 3; k++) {
-      const x = hash(k, 31) * W * K, y = hash(k, 47) * H * K;
-      const t = b.tiles[Math.floor(y / K) * W + Math.floor(x / K)];
-      if (t === Tile.Edge) continue;
-      const lane = t === Tile.Floor || t === Tile.High || t === Tile.Stair;
-      c.fillStyle = lane ? (hash(k, 5) > 0.5 ? "rgba(60,46,34,0.35)" : "rgba(190,170,140,0.3)") : hash(k, 5) > 0.5 ? "rgba(40,60,24,0.3)" : "rgba(150,170,90,0.25)";
-      c.fillRect(x, y, 1 + hash(k, 9) * 2.5, 1 + hash(k, 13) * 2.5);
+    const layer = (cv: HTMLCanvasElement, map: THREE.Texture, y: number, color = "#ffffff") => {
+      const alpha = new THREE.CanvasTexture(cv);
+      alpha.anisotropy = 4;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map, alphaMap: alpha, color, roughness: 1, transparent: true, alphaTest: 0.04 }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(0, y, 0);
+      m.receiveShadow = true;
+      g.add(m);
+    };
+    layer(mask(0, (t) => (t === Tile.Edge ? 0 : 1)).cv, tex("textures/six-hearths-sand.webp", Math.max(W, H) / 7), 0.014);
+    // Flagstones: whole in the town, wearing thin and half buried the farther out a lane runs.
+    const paved = mask(2.2, (t, x, y) => (lane(t) ? (inTown(x, y) ? 1 : 0.86) : 0));
+    for (let k = 0; k < W * H * 2; k++) {
+      // Drifts of sand lying across the paving.
+      const x = hash(k, 31) * W, y = hash(k, 47) * H;
+      if (!lane(b.tiles[Math.floor(y) * W + Math.floor(x)]) || inTown(x, y) === hash(k, 5) > 0.25) continue;
+      paved.c.fillStyle = `rgba(0,0,0,${0.25 + hash(k, 9) * 0.4})`;
+      paved.c.beginPath();
+      paved.c.ellipse(x * K, y * K, (0.5 + hash(k, 13) * 1.6) * K, (0.3 + hash(k, 17) * 0.7) * K, hash(k, 19) * 3, 0, 7);
+      paved.c.fill();
     }
-    const map = new THREE.CanvasTexture(cv);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 4;
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map, roughness: 1, transparent: true, alphaTest: 0.5 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set(0, 0.016, 0);
-    ground.receiveShadow = true;
-    g.add(ground);
+    layer(paved.cv, tex("textures/six-hearths-flagstone.webp", Math.max(W, H) / 5), 0.02, "#e4e6ea");
 
-    // The drystone wall: every wall tile beside a lane is a length of it, so it runs unbroken.
-    const stones: number[] = [];
-    b.tiles.forEach((t, i) => t === Tile.Wall && !fields.has(i) && stones.push(i));
-    const wall = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1.02, 1, 1.02),
-      new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-wall.webp", 1), color: "#a39a8c", roughness: 0.95 }),
-      stones.length,
-    );
+    // Walls along the lanes: mud brick, standing tall in the town and broken down to stubs out in the sand.
+    const bricks: number[] = [];
+    b.tiles.forEach((t, i) => t === Tile.Wall && !fields.has(i) && bricks.push(i));
+    const brickMat = new THREE.MeshStandardMaterial({ map: tex("textures/six-hearths-mudbrick.webp", 1), roughness: 0.95 });
+    const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(1.02, 1, 1.02), brickMat, bricks.length);
+    const cren = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.3, 0.5), brickMat, bricks.length);
     const m = new THREE.Matrix4(), col = new THREE.Color();
-    stones.forEach((i, k) => {
-      const h = 0.5 + hash(i, 3) * 0.22;
-      m.makeScale(1, h, 1).setPosition(this.worldX(b, i % W), h / 2, this.worldZ(b, Math.floor(i / W)));
+    let crens = 0;
+    bricks.forEach((i, k) => {
+      const x = i % W, y = Math.floor(i / W), town = inTown(x, y);
+      const h = town ? 1.45 + hash(i, 3) * 0.12 : 0.3 + hash(i, 3) * 0.55;
+      m.makeScale(1, h, 1).setPosition(this.worldX(b, x), h / 2, this.worldZ(b, y));
       wall.setMatrixAt(k, m);
-      wall.setColorAt(k, col.setScalar(0.82 + hash(i, 7) * 0.3));
+      wall.setColorAt(k, town ? col.setScalar(0.9 + hash(i, 7) * 0.2) : col.setRGB(1.0 + hash(i, 7) * 0.15, 0.95 + hash(i, 7) * 0.12, 0.82));
+      // A town wall is crenellated: a merlon on every other tile.
+      if (town && (x + y) % 2 === 0) {
+        m.makeTranslation(this.worldX(b, x), h + 0.15, this.worldZ(b, y));
+        cren.setMatrixAt(crens, m);
+        cren.setColorAt(crens++, col.setScalar(0.95));
+      }
     });
-    wall.castShadow = wall.receiveShadow = true;
-    g.add(wall);
+    cren.count = crens;
+    wall.castShadow = wall.receiveShadow = cren.castShadow = true;
+    g.add(wall, cren);
+
+    // The blocks between the lanes: houses, stalls and palms in the town; dunes, rock, ruins and camps outside it.
+    const used = new Uint8Array(W * H);
+    const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x];
+    const order = [...fields].sort((p, q) => hash(p, 23) - hash(q, 23));
+    const set = (name: string, w: number, d: number, town: boolean, most: number, face: boolean, salt: number) => {
+      let n = 0;
+      for (const i of order) {
+        if (n >= most) break;
+        const x0 = i % W, y0 = Math.floor(i / W);
+        // Front is +Z (south) at turn 0, then east, north, west; a quarter turn swaps the footprint.
+        let turn = Math.floor(hash(i, salt) * 4);
+        const fw = (k: number) => (k % 2 ? d : w), fd = (k: number) => (k % 2 ? w : d);
+        const fits = (k: number) => {
+          for (let y = y0; y < y0 + fd(k); y++) for (let x = x0; x < x0 + fw(k); x++) if (!open(x, y) || inTown(x, y) !== town) return false;
+          return true;
+        };
+        if (face) {
+          // A building turns its door to the nearest lane.
+          let best = -1, near = 9;
+          for (let k = 0; k < 4; k++) {
+            if (!fits(k)) continue;
+            const [dx, dy] = [[0, 1], [1, 0], [0, -1], [-1, 0]][k]!;
+            const mx = x0 + (fw(k) - 1) / 2, my = y0 + (fd(k) - 1) / 2;
+            for (let r = 1; r < near; r++) if (lane(b.tiles[Math.round(my + dy! * (fd(k) / 2 + r)) * W + Math.round(mx + dx! * (fw(k) / 2 + r))])) (near = r), (best = k);
+          }
+          if (best < 0) continue;
+          turn = best;
+        } else if (!fits(turn)) continue;
+        for (let y = y0; y < y0 + fd(turn); y++) for (let x = x0; x < x0 + fw(turn); x++) used[y * W + x] = 1;
+        const px = this.worldX(b, x0 + (fw(turn) - 1) / 2), pz = this.worldZ(b, y0 + (fd(turn) - 1) / 2);
+        const size = face ? 1 : 0.9 + hash(i, salt + 1) * 0.25;
+        withModel(`${id}/${name}`, (o) => {
+          o.position.set(px, 0, pz);
+          o.rotation.y = (turn * Math.PI) / 2;
+          o.scale.setScalar(size);
+          g.add(o);
+        });
+        n++;
+      }
+    };
+    const blocks = fields.size / 3200;
+    const some = (n: number) => Math.max(1, Math.round(n * blocks));
+    set("house-c", 5, 4, true, some(9), true, 101);
+    set("house-b", 4, 3, true, some(14), true, 102);
+    set("house-a", 3, 3, true, some(18), true, 103);
+    set("market-stall", 3, 2, true, some(6), true, 104);
+    set("palm-b", 3, 3, true, some(6), false, 105);
+    set("palm-a", 2, 2, true, some(10), false, 106);
+    set("clay-jars", 2, 2, true, some(12), false, 107);
+    set("dune-large", 8, 6, false, some(9), false, 111);
+    set("rock-c", 6, 4, false, some(7), false, 112);
+    set("rock-b", 5, 4, false, some(8), false, 113);
+    set("caravan-tent", 4, 3, false, some(5), true, 114);
+    set("dune-medium", 5, 4, false, some(16), false, 115);
+    set("ruin-wall", 4, 2, false, some(8), false, 116);
+    set("fallen-column", 4, 2, false, some(8), false, 117);
+    set("cart-pile", 3, 3, false, some(4), false, 118);
+    set("rock-a", 3, 3, false, some(12), false, 119);
+    set("palm-b", 3, 3, false, some(6), false, 120);
+    set("dune-small", 3, 3, false, some(26), false, 121);
+    set("palm-a", 2, 2, false, some(10), false, 122);
+    set("thorn-bush", 2, 2, false, some(34), false, 123);
+    void th;
 
     // Pools of light, shown at night: every hearth for everyone, a lamp post for the guild that holds it.
     const disc = (x: number, z: number, r: number, colour: string) => {
@@ -2180,7 +2244,7 @@ export class World {
             pos.push(x - 0.5, 0.06, z - 0.5, x - 0.5, 0.06, z + 0.5, x + 0.5, 0.06, z + 0.5, x - 0.5, 0.06, z - 0.5, x + 0.5, 0.06, z + 0.5, x + 0.5, 0.06, z - 0.5);
           }
           const geo = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-          const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#ff7a20", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+          const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#ffd9a0", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
           mesh.visible = false;
           g.add(mesh);
           return { mesh, flash: 0 };
@@ -2344,7 +2408,7 @@ export class World {
     const g = this.shrineGroup;
     const th = themeFor(shrine.id);
     // Keep the far islands clear of a big island's edge.
-    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28);
+    this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : 0);
     this.applyTheme(th);
 
     // The coastline the rules use: tiles past it are open sky. Shrines without one are the
@@ -2403,14 +2467,81 @@ export class World {
     const wallTex = tex("sprites/wall.png", 3);
     // The island itself follows the coastline, with a grassy verge outside the parapet, then
     // the cliff, a grassy terrace and hanging spires.
+    // A hedge maze fills its board to the brim, so its island is drawn wider than the board:
+    // a broad grassy shoulder all the way round, and the maze sits well inside the cliff.
+    // A walled town is the same: the city is the middle of a broad snowy island, with its
+    // mountains standing on the shoulder instead of hanging in the sky.
+    const townIsle = drawnSky && !!shrine.gimmicks.townWall;
+    const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
+    const SHOULDER = 10;
+    const shoulder = (a: number) => {
+      const wobble = 1 + 0.025 * Math.sin(a * 3 + 1.3) + 0.018 * Math.sin(a * 7 + 0.4);
+      if (townIsle) return (Math.max(hw, hh) + SHOULDER) * wobble;
+      const c = Math.cos(a), sn = Math.sin(a), n = 8;
+      return wobble / Math.pow(Math.pow(Math.abs(c) / (hw + SHOULDER), n) + Math.pow(Math.abs(sn) / (hh + SHOULDER), n), 1 / n);
+    };
     const island = makeIsland({
-      rx: 1, rz: 1, depth: 24, squareness: 2, seed: W + H,
-      radius: (a) => (coast(a) + 2.1) / 0.95,
+      rx: 1, rz: 1, depth: wide ? 34 : 24, squareness: 2, seed: W + H,
+      radius: (a) => (wide ? shoulder(a) : coast(a) + 2.1) / 0.95,
       ledge: 2.4, spires: this.low ? 3 : 6, grass: th.grass, soil: th.soil, rock: th.rock,
       segments: this.low ? 128 : 220,
     });
     island.position.y = -0.03;
-    if (!drawnSky) g.add(island);
+    if (!drawnSky || wide) g.add(island);
+    if (wide) {
+      // The shoulder is planted: snowy shrubs and firs round a town, the theme's own trees round a maze.
+      // Nothing stands on the board itself or within a few tiles of it.
+      const clear = (x: number, z: number) => {
+        for (let k = 0; k < 8; k++) if (land(x + Math.cos(k * 0.785) * 3, z + Math.sin(k * 0.785) * 3) > 0) return false;
+        return land(x, z) === 0;
+      };
+      const rnd = (k: number) => {
+        const s = Math.sin(k * 91.7 + W * 13.1) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      const spots: [number, number, number][] = [];
+      const want = (townIsle ? 520 : 70) * (this.low ? 0.5 : 1);
+      for (let k = 0; k < want * 6 && spots.length < want; k++) {
+        const a = rnd(k) * Math.PI * 2, far = shoulder(a) - 2.5;
+        const r = far * Math.sqrt(0.25 + rnd(k + 0.5) * 0.75);
+        const x = Math.cos(a) * r, z = Math.sin(a) * r;
+        if (clear(x, z)) spots.push([x, z, rnd(k + 0.25)]);
+      }
+      if (townIsle) {
+        const put = (geo: THREE.BufferGeometry, color: string, list: [number, number, number][], y: (s: number) => number, sc: (s: number) => [number, number, number]) => {
+          const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }), list.length);
+          const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+          list.forEach(([x, z, s], i) => {
+            const [sx, sy, sz] = sc(s);
+            m.compose(new THREE.Vector3(x, y(s), z), q.setFromAxisAngle(up, s * 6.28), new THREE.Vector3(sx, sy, sz));
+            im.setMatrixAt(i, m);
+          });
+          im.castShadow = true;
+          im.receiveShadow = true;
+          g.add(im);
+        };
+        const shrubs = spots.filter((_, i) => i % 4 !== 0), firs = spots.filter((_, i) => i % 4 === 0);
+        const size = (s: number) => 0.55 + s * 0.75;
+        // A shrub: a dark bush with a thick cap of snow slumped over it.
+        const ball = new THREE.IcosahedronGeometry(1, 1);
+        put(ball, "#3f5a4a", shrubs, (s) => size(s) * 0.45, (s) => [size(s) * 1.25, size(s) * 0.7, size(s) * 1.1]);
+        put(ball, "#f4f8ff", shrubs, (s) => size(s) * 0.86, (s) => [size(s) * 0.72, size(s) * 0.4, size(s) * 0.62]);
+        // A fir: three tiers of dark boughs, each under its own shelf of snow.
+        const cone = new THREE.ConeGeometry(1, 1, 7);
+        const tall = (s: number) => 2.4 + s * 2.2;
+        for (let t = 0; t < 3; t++) {
+          const w = 1.05 - t * 0.28, at = 0.3 + t * 0.26;
+          put(cone, "#2f4a40", firs, (s) => tall(s) * (at + 0.14), (s) => [tall(s) * 0.34 * w, tall(s) * 0.36, tall(s) * 0.34 * w]);
+          put(cone, "#f4f8ff", firs, (s) => tall(s) * (at + 0.24), (s) => [tall(s) * 0.2 * w, tall(s) * 0.2, tall(s) * 0.2 * w]);
+        }
+        put(new THREE.CylinderGeometry(0.5, 0.6, 1, 6), "#4a3a30", firs, (s) => tall(s) * 0.16, (s) => [tall(s) * 0.09, tall(s) * 0.32, tall(s) * 0.09]);
+      } else
+        for (const [x, z, s] of spots) {
+          const tree = th.scatter(1.6 + s * 1.4, Math.floor(s * 97));
+          tree.position.set(x, 0, z);
+          g.add(tree);
+        }
+    }
     else {
       // No one slab and no lumps: one continuous cliff under every road. The rock hangs deeper the
       // further it is from an edge, so a road has a shallow keel and a yard a deep root.
@@ -2489,10 +2620,10 @@ export class World {
       cliffGeo.computeVertexNormals();
       const cliff = new THREE.Mesh(cliffGeo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide }));
       cliff.receiveShadow = true;
-      g.add(cliff);
+      if (!wide) g.add(cliff);
       // A dark kerb of basalt along every edge, so a road reads as built and its drop is clear.
       const kerbMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(th.rock).multiplyScalar(0.6), roughness: 0.8 });
-      for (const loop of traced(0.4)) {
+      for (const loop of wide ? [] : traced(0.4)) {
         const pts = loop.filter((_, i) => i % 2 === 0).map((p) => new THREE.Vector3(p.x, 0.06, p.y));
         if (pts.length < 4) continue;
         const kerb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), pts.length * 2, 0.16, 6, true), kerbMat);
@@ -2810,6 +2941,18 @@ export class World {
           const l = makeLamp(wx, wz);
           this.shrineGroup.add(l.g);
           this.lamps.push(l);
+          if (fieldSet.size) {
+            // The desert town has its own lamp post; its glass takes the same light as the plain one's.
+            withModel(`${shrine.id}/lamp-post`, (o) => {
+              for (const c of l.g.children) if (c !== l.halo) c.visible = false;
+              l.halo.position.y = 2.25;
+              o.traverse((n) => {
+                const mesh = n as THREE.Mesh;
+                if (mesh.isMesh && (n.name === "glass" || n.parent?.name === "glass")) mesh.material = l.glass;
+              });
+              l.g.add(o);
+            });
+          }
         } else if (town && t === Tile.Bridge) {
           // A town's fixed bridges are modelled set pieces (the shrine's dress), with the canal running on beneath.
         } else if (t === Tile.Bridge || t === Tile.Spoke || t === Tile.Glow) {
@@ -3461,7 +3604,8 @@ export class World {
       }
     }
     this.addRocks(g, scree, base.clone().multiplyScalar(0.7), top.clone().multiplyScalar(1.1));
-    if (peak.d >= 6) {
+    if (peak.d >= 6 && th.lava) {
+      // Lava maps only: a snowy or grassy map's mountains stay mountains.
       // A volcano on the deepest ground of the biggest field (and its twin on the far side, if the map is turned).
       for (const k of crags) {
         if (dist[k] !== peak.d) continue;
