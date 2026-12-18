@@ -1,5 +1,5 @@
 // Power-ups for the multiplayer demo (Ladi's design, Dec 2026): tokens appear on the field, a
-// lamplighter who steps on one keeps it in their one-slot inventory until they use it or it
+// lamplighter who steps on one keeps it in their inventory (one slot, two on the maps built for Bonfire) until they use it or it
 // expires, and using it starts an effect. Off unless the room turns power-ups on.
 // Design doc: https://claude.ai/artifact/B6FfS1H91A64b8ViUtsnzM
 
@@ -33,8 +33,8 @@ export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
 };
 
 export const POWER_NAMES: Record<PowerKind, string> = {
-  double: "Double pull",
-  chain: "Static chain",
+  double: "Double Pull",
+  chain: "Static Chain",
   freeze: "Freeze",
   tide: "Tide",
   eye: "Evil Eye",
@@ -51,21 +51,21 @@ export const POWER_NAMES: Record<PowerKind, string> = {
 };
 
 export const POWER_BLURBS: Record<PowerKind, string> = {
-  double: "Pull two of your orbs at once: click one, then another.",
-  chain: "Your orbs that pass through each other link up; score one and the rest drift in.",
-  freeze: "Click a spot: rival orbs within 8 tiles freeze.",
-  tide: "Rival orbs on water move at half speed.",
-  eye: "Click a spot: an offspring wakes there in 15 s and hunts everyone. Keep out of its eye's cone.",
-  dark: "In 10 s the whole map goes dark, for everyone. Stay near light to keep warm.",
-  wall: "Click a tile to raise a wall nobody can pass.",
-  jump: "Click anywhere you could stand to jump there.",
-  inertia: "Click a lamplighter within 10 tiles (or yourself): their pulls and pushes keep going.",
-  mud: "Every opposing lamplighter can't run.",
-  flare: "Click a spot: after 5 s, rival orbs that move through it vanish.",
-  solar: "Orbs you click are solar charged: worth 2, and nothing stops them.",
-  fetch: "Two lantern bugs each carry one of your orbs to the brazier. Any pull or push breaks them.",
-  reach: "For 5 s your pulls and pushes reach twice as far.",
-  speed: "For 10 s you run half as fast again.",
+  double: "Pull two of your wisps at once: pick one, then another.",
+  chain: "Your wisps link up when they pass through each other. Bank one and the rest drift in after it.",
+  freeze: "Pick a spot: rival wisps within 8 tiles of it freeze.",
+  tide: "Rival wisps move at half speed on water.",
+  eye: "Pick a spot: an offspring wakes there after 15 s and hunts everyone. Stay out of its gaze.",
+  dark: "After 10 s the whole map goes dark for everyone. Stay near light to keep warm.",
+  wall: "Pick a tile to raise a wall that nobody can pass.",
+  jump: "Pick anywhere you could stand, and jump straight there.",
+  inertia: "Pick a lamplighter within 10 tiles, or yourself: their pulls and pushes keep going.",
+  mud: "For 8 s, rival lamplighters can't run.",
+  flare: "Pick a spot: after 5 s, any rival wisp that moves through it vanishes.",
+  solar: "Wisps you touch get a solar charge: each is worth 2, and nothing can stop it.",
+  fetch: "Two lantern bugs each carry one of your wisps home. A pull or push on the wisp knocks the bug off.",
+  reach: "For 5 s, your pulls and pushes reach twice as far.",
+  speed: "For 10 s, you run 50% faster.",
 };
 
 /** Colour of each power-up's token and effects (code-drawn, no art). */
@@ -169,7 +169,107 @@ export const POWER = {
   firstToken: 20,
   tokenGap: s(14),
   tokenLife: 30,
+  /** Two-slot inventories: after using one item, the other can't be used for this many ticks (1.2 s). */
+  useGap: 2,
 } as const;
+
+/**
+ * Multicast (Ladi, Dec 2026): each time tokens are due, this many appear at once, each a different
+ * power-up: one 60% of the time, two 30%, three 8%, four 2%.
+ */
+export const MULTICAST: readonly number[] = [0.6, 0.3, 0.08, 0.02];
+
+/**
+ * How many tokens a spawn drops, for a roll in [0, 1). `weights` are the odds of 1, 2, 3 and 4 as
+ * ratios of each other (the lobby's sliders); they needn't add up to anything. All zero: always one.
+ */
+export function multicastCount(roll: number, weights: readonly number[] = MULTICAST): number {
+  const total = weights.reduce((a, b) => a + Math.max(0, b), 0);
+  if (total <= 0) return 1;
+  let acc = 0;
+  for (let i = 0; i < weights.length; i++) {
+    acc += Math.max(0, weights[i]!) / total;
+    if (roll < acc) return i + 1;
+  }
+  return weights.length;
+}
+
+/** The item screen's settings, as the room keeps them and the lobby shows them. */
+export interface ItemSettings {
+  /** How often each random power-up turns up, as ratios of each other, 0 (off) to ITEM_WEIGHT.max. */
+  weights: Record<PowerKind, number>;
+  /** Multicast: a notch (0 to 10) for each of 1, 2, 3 and 4 tokens at once; see MULTICAST_NOTCHES. */
+  multicast: number[];
+  /** Inventory slots: 0 for Auto (two on the maps built for Bonfire, else one), or 1 or 2 everywhere. */
+  slots: 0 | 1 | 2;
+  /** With two slots: may a lamplighter hold two of the same power-up? Off by default. */
+  doubles: boolean;
+}
+
+/** Per-item frequency sliders: off, then five steps (Ladi: past four or five you don't feel it); every item starts in the middle. */
+export const ITEM_WEIGHT = { max: 5, start: 3 } as const;
+/**
+ * What each notch of a multicast slider weighs: from 2 at the first notch to 100 at the top, about
+ * half as much again per notch, so the rare 3x and 4x can be set as finely as the common 1x. The
+ * sliders count as ratios of each other; the default notches (9, 7, 4, 1) weigh 60, 30, 8 and 2.
+ */
+export const MULTICAST_NOTCHES: readonly number[] = [0, 2, 4, 6, 8, 12, 18, 30, 45, 60, 100];
+export const MULTICAST_DEFAULT: readonly number[] = [9, 7, 4, 1];
+
+/** The multicast odds (as ratios) for the item screen's notches. */
+export function multicastWeights(notches: readonly number[]): readonly number[] {
+  return notches.map((n) => MULTICAST_NOTCHES[n] ?? 0);
+}
+
+export function defaultItems(): ItemSettings {
+  return {
+    weights: Object.fromEntries(POWER_KINDS.map((k) => [k, ITEM_WEIGHT.start])) as Record<PowerKind, number>,
+    multicast: [...MULTICAST_DEFAULT],
+    slots: 0,
+    doubles: false,
+  };
+}
+
+/**
+ * Presets on the power-up screen (Ladi, Dec 2026): one tap sets how often power-ups turn up and
+ * all the Advanced settings. Classic is the default. A preset is lit only while every setting
+ * matches it; anything else reads as Custom.
+ */
+export interface ItemPreset {
+  id: "none" | "calm" | "classic" | "wild";
+  name: string;
+  /** How often power-ups turn up, in seconds (0: Never). */
+  seconds: number;
+  items: ItemSettings;
+}
+export const ITEM_PRESETS: readonly ItemPreset[] = [
+  { id: "none", name: "None", seconds: 0, items: defaultItems() },
+  { id: "calm", name: "Calm", seconds: 30, items: { ...defaultItems(), multicast: [10, 4, 0, 0] } },
+  { id: "classic", name: "Classic", seconds: 20, items: defaultItems() },
+  { id: "wild", name: "Wild", seconds: 10, items: { ...defaultItems(), multicast: [8, 9, 7, 5], slots: 2, doubles: true } },
+];
+
+/** The preset these settings match, if any. With power-ups set to Never, that's None whatever the rest says. */
+export function matchPreset(seconds: number, items: ItemSettings): ItemPreset | null {
+  if (seconds === 0) return ITEM_PRESETS[0]!;
+  const same = (a: ItemSettings, b: ItemSettings) =>
+    a.slots === b.slots && a.doubles === b.doubles && a.multicast.every((v, i) => v === b.multicast[i]) && POWER_KINDS.every((k) => a.weights[k] === b.weights[k]);
+  return ITEM_PRESETS.find((p) => p.seconds === seconds && same(p.items, items)) ?? null;
+}
+
+/** Settings from a client, kept to what's allowed; anything missing or out of range keeps its current value. */
+export function cleanItems(raw: unknown, now: ItemSettings): ItemSettings {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const int = (v: unknown, max: number, keep: number) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : keep);
+  const w = (r.weights && typeof r.weights === "object" ? r.weights : {}) as Record<string, unknown>;
+  const m = Array.isArray(r.multicast) ? r.multicast : [];
+  return {
+    weights: Object.fromEntries(POWER_KINDS.map((k) => [k, int(w[k], ITEM_WEIGHT.max, now.weights[k])])) as Record<PowerKind, number>,
+    multicast: now.multicast.map((v, i) => int(m[i], MULTICAST_NOTCHES.length - 1, v)),
+    slots: r.slots === 0 || r.slots === 1 || r.slots === 2 ? r.slots : now.slots,
+    doubles: typeof r.doubles === "boolean" ? r.doubles : now.doubles,
+  };
+}
 
 /**
  * How often tokens appear, picked on the lobby slider: Never (power-ups off), then a new token
@@ -209,6 +309,8 @@ export interface PlacedWall {
 
 /** What a client sends to use its item: a spot for the ones that need one. */
 export interface UseItem {
+  /** Which inventory slot (0 or 1; 0 when left out). */
+  slot?: number;
   at?: { x: number; y: number };
   /** Inertia: the lamplighter to give it to. */
   player?: number;

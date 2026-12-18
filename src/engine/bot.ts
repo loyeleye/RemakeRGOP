@@ -8,7 +8,7 @@
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
 import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, PUSH_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
-import { POWER, spotOk, type UseItem } from "./powerups.js";
+import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
   /** Push rival wisps within this many tiles of the brazier rim (0 = never). */
@@ -1101,20 +1101,27 @@ export function powerCommand(game: Game, me: Me, style: BotStyle, rand: () => nu
       return { action: { kind: "staff", wisp: far.w.id }, toggleMode: me.mode !== far.mode || undefined };
     }
   }
-  if (me.item) {
+  const held = me.items.filter((x): x is NonNullable<typeof x> => !!x);
+  if (held.length) {
     if (rand() >= it.use) return undefined;
-    const use = itemUse(game, me, it, rand);
-    if (use) {
-      note(game, me.id, { intent: `use ${me.item.kind}` });
-      return { use };
+    if (game.slots > 1 && game.tick < me.nextUse) return undefined;
+    for (let slot = 0; slot < game.slots; slot++) {
+      const item = me.items[slot];
+      if (!item) continue;
+      const use = itemUse(game, me, item, it, rand);
+      if (use) {
+        note(game, me.id, { intent: `use ${item.kind}` });
+        return { use: slot ? { ...use, slot } : use };
+      }
     }
-    return undefined;
+    // Inventory full: nothing to do with items until one is used.
+    if (held.length >= game.slots) return undefined;
   }
-  // Walk to a token if one is close and will still be there.
+  // Walk to a token if one is close, will still be there, and isn't a kind it already holds.
   const tok = game.tokens
     .map((t) => ({ t, d: cheb(me.pos, t) }))
     // (A grove's own token never fades, and a fist guards it: bots leave those alone for now.)
-    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1 && t.until < 1e8)
+    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1 && t.until < 1e8 && (!!game.opts.doubles || !held.some((h) => h.kind === t.kind)))
     .sort((a, b) => a.d - b.d)[0];
   if (!tok) return undefined;
   const to = pt(tok.t.x, tok.t.y);
@@ -1149,8 +1156,7 @@ function longReachTarget(game: Game, me: Me): { w: Wisp; mode: "pull" | "push" }
 }
 
 /** The rules for each item: when it's worth using, and where. Null means hold on to it for now. */
-function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem | null {
-  const item = me.item!;
+function itemUse(game: Game, me: Me, item: HeldItem, it: BotItems, rand: () => number): UseItem | null {
   const b = game.board;
   const c = b.center;
   const live = (w: Wisp) => !b.inBankZone(w.pos);

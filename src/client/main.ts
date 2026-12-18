@@ -6,7 +6,7 @@ import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loadi
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, TOKEN_RATES, powerTarget, spotOk, type PowerKind } from "../engine/powerups.js";
+import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
@@ -142,6 +142,8 @@ function render() {
   const phase = room?.phase;
   $("home").hidden = !!room;
   $("lobby").hidden = phase !== "lobby";
+  // The item screen belongs to the lobby: it shuts when the round starts.
+  if (phase !== "lobby") $<HTMLDialogElement>("items-dlg").close();
   // Out of a round the board canvas stays up as the live shrine backdrop behind the menus.
   $("play").hidden = false;
   document.body.classList.toggle("backdrop", !room || phase === "lobby");
@@ -293,6 +295,7 @@ function renderLobby() {
   rate.disabled = !host;
   if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? 0);
   showRate();
+  renderItems(host);
   // Match: how it's won, and the one slider that goes with it.
   const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: true };
   const mode = $<HTMLSelectElement>("match-mode");
@@ -570,44 +573,57 @@ let aim: Aim | null = null;
 
 const secs = (ticks: number) => `${Math.ceil((ticks * tickMs) / 1000)}s`;
 
+/** The use buttons, one per inventory slot, and their keys. */
+const USE_BUTTONS = ["use", "use2"] as const;
+const USE_KEYS = ["E", "F"] as const;
+
 function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   const on = !!room?.powerups;
-  const btn = $("use");
-  btn.hidden = !on;
   $("effects").hidden = !on;
-  if (!on) return;
-  const item = p?.item;
-  if (aim && item?.kind !== aim.kind) aim = null;
-  const key = document.body.classList.contains("touch") ? "" : "E: ";
-  // Icon, hotkey and time left; the name is in the tooltip and the accessible label. A ring
-  // around the button empties as the item's time runs out.
-  const s = item ? Math.ceil((item.left * tickMs) / 1000) : 0;
-  const name = item ? POWER_NAMES[item.kind] : "";
-  btn.setAttribute("aria-label", item ? `${item.active ? "End " : "Use "}${name}, ${s} seconds left${key ? ". Key E" : ""}` : "No item");
-  btn.title = item ? `${item.active ? "End " : ""}${name}` : "No item: walk onto a token to pick one up";
-  btn.classList.toggle("active", !!item?.active);
-  btn.classList.toggle("low", !!item && s <= 5);
-  btn.style.setProperty("--left", String(item ? Math.max(0, Math.min(1, item.left / POWER.hold)) : 0));
-  const slot = btn.querySelector<HTMLElement>(".slot")!;
-  if (slot.dataset.kind !== (item?.kind ?? "")) {
-    slot.dataset.kind = item?.kind ?? "";
-    slot.replaceChildren(...(item ? [powerIcon(item.kind)] : []));
-  }
-  btn.querySelector(".secs")!.textContent = item ? `${s}` : "";
-  btn.querySelector<HTMLElement>(".key")!.hidden = !key || !item;
-  btn.classList.toggle("empty", !item);
-  btn.classList.toggle("aiming", !!aim);
-  btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
+  const items = p?.items ?? [null];
+  if (aim && items[aim.slot]?.kind !== aim.kind) aim = null;
+  const touch = document.body.classList.contains("touch");
+  $("use").parentElement!.classList.toggle("two", on && items.length > 1);
+  USE_BUTTONS.forEach((id, k) => {
+    const btn = $(id);
+    btn.hidden = !on || k >= items.length;
+    if (btn.hidden) return;
+    const item = items[k] ?? null;
+    const key = touch ? "" : USE_KEYS[k]!;
+    // Icon, hotkey and time left; the name is in the tooltip and the accessible label. A ring
+    // around the button empties as the item's time runs out.
+    const s = item ? Math.ceil((item.left * tickMs) / 1000) : 0;
+    const name = item ? POWER_NAMES[item.kind] : "";
+    btn.setAttribute("aria-label", item ? `${item.active ? "End " : "Use "}${name}, ${s} seconds left${key ? `. Key ${key}` : ""}` : "No item");
+    btn.title = item ? `${item.active ? "End " : ""}${name}` : "No item: walk onto a token to pick one up";
+    btn.classList.toggle("active", !!item?.active);
+    btn.classList.toggle("low", !!item && s <= 5);
+    // Two slots: a moment's wait after each use before the other can go.
+    btn.classList.toggle("wait", !!item && !item.active && !!p?.wait);
+    btn.style.setProperty("--left", String(item ? Math.max(0, Math.min(1, item.left / POWER.hold)) : 0));
+    const slot = btn.querySelector<HTMLElement>(".slot")!;
+    if (slot.dataset.kind !== (item?.kind ?? "")) {
+      slot.dataset.kind = item?.kind ?? "";
+      slot.replaceChildren(...(item ? [powerIcon(item.kind)] : []));
+    }
+    btn.querySelector(".secs")!.textContent = item ? `${s}` : "";
+    const kbd = btn.querySelector<HTMLElement>(".key")!;
+    kbd.textContent = USE_KEYS[k]!;
+    kbd.hidden = !key || !item;
+    btn.classList.toggle("empty", !item);
+    btn.classList.toggle("aiming", aim?.slot === k);
+    btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
+  });
   const fx: string[] = [];
-  if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
+  if (p?.double) fx.push(`Double Pull ${secs(p.double)}: pick a second wisp`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
   if (p?.reach) fx.push(`Moonbeam ${secs(p.reach)}: twice the reach`);
   if (p?.speed) fx.push(`Tailwind ${secs(p.speed)}: running faster`);
-  if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
+  if (p?.chain) fx.push(`Static Chain ${secs(p.chain)}`);
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
   const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
   if (myBugs) fx.push(`${myBugs} lantern bug${myBugs > 1 ? "s" : ""} fetching`);
-  if (p?.solar) fx.push(`Solar ${secs(p.solar)}: click your orbs (${p.solarLeft ?? 0} left)`);
+  if (p?.solar) fx.push(`Solar ${secs(p.solar)}: touch your wisps (${p.solarLeft ?? 0} left)`);
   const dk = snap?.power?.dark;
   if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}` : `Dark for ${secs(dk.left)}`);
   if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
@@ -616,24 +632,31 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
     else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
   }
   const tide = snap?.power?.tide.findIndex((v, g) => v > 0 && g !== p?.guild) ?? -1;
-  if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your orbs are slow on water ${secs(snap!.power!.tide[tide]!)}`);
+  if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your wisps are slow on water ${secs(snap!.power!.tide[tide]!)}`);
   if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
   $("effects").textContent = fx.join(" · ");
 }
 
-function useItem() {
+/** Use the item in a slot: straight away, or start aiming it if it needs a spot or a lamplighter. */
+function useItem(slot = 0) {
   const p = snap?.players.find((q) => q.id === me);
-  if (!p?.item) return;
+  const item = p?.items?.[slot];
+  if (!item) return;
   if (aim) {
+    // A second press on the same slot cancels the aim; the other slot's button switches to it.
+    const same = aim.slot === slot;
     aim = null;
+    if (same) return renderHud();
+  }
+  if (powerTarget(item.kind, !!snap?.bonfire) && !item.active) {
+    aim = { kind: item.kind, slot, hover: null };
     return renderHud();
   }
-  if (powerTarget(p.item.kind, !!snap?.bonfire) && !p.item.active) {
-    aim = { kind: p.item.kind, hover: null };
-    return renderHud();
-  }
-  act({ use: {} });
+  act({ use: slotUse(slot, {}) });
 }
+
+/** A use message for a slot (the first slot is left out, as before two slots). */
+const slotUse = (slot: number, use: UseItem): UseItem => (slot ? { ...use, slot } : use);
 
 /** Am I inside this offspring's cone right now? */
 function mineInCone(e: { x: number; y: number; face: number }) {
@@ -660,7 +683,10 @@ function aimPlayer(x: number, y: number, mine: { x: number; y: number }): number
 function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
   const seen = new Set(was?.power?.tokens.map((t) => t.id) ?? []);
   // A map's own power-ups (Thornwood's grove Solar Jumps and its Tailwinds) aren't announced: they just show up.
-  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id) && t.kind !== "speed" && t.until < 1e8) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
+  const fresh = (now.power?.tokens ?? []).filter((t) => !seen.has(t.id) && t.kind !== "speed" && t.until < 1e8);
+  // A multicast drops several at once: one toast names them all.
+  if (fresh.length === 1) toast(`${/^[AEIOU]/.test(POWER_NAMES[fresh[0]!.kind]) ? "An" : "A"} ${POWER_NAMES[fresh[0]!.kind]} power-up appeared`, fresh[0]!.kind);
+  else if (fresh.length > 1) toast(`${fresh.length} power-ups appeared: ${fresh.map((t) => POWER_NAMES[t.kind]).join(", ")}`, fresh[0]!.kind);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -832,12 +858,12 @@ const endPointer = (e: PointerEvent) => {
     if (powerTarget(aim.kind, !!snap?.bonfire) === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
       if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
-      act({ use: { player: who } });
+      act({ use: slotUse(aim.slot, { player: who }) });
       aim = null;
       return;
     }
     if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams, room.seed).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
-    act({ use: { at } });
+    act({ use: slotUse(aim.slot, { at }) });
     aim = null;
     return;
   }
@@ -867,7 +893,8 @@ window.addEventListener("keydown", (e) => {
     bigTaps = !bigTaps;
     toast(bigTaps ? "Big taps on: every wisp has a larger target. O to turn off" : "Big taps off");
   } else if (k === "q") act({ toggleMode: true });
-  else if (k === "e" && room?.powerups) useItem();
+  else if (k === "e" && room?.powerups) useItem(0);
+  else if (k === "f" && room?.powerups) useItem(1);
   else if (k === "escape" && aim) {
     aim = null;
     renderHud();
@@ -888,7 +915,8 @@ window.addEventListener("keydown", (e) => {
 });
 
 $("mode").onclick = () => act({ toggleMode: true });
-$("use").onclick = () => useItem();
+$("use").onclick = () => useItem(0);
+$("use2").onclick = () => useItem(1);
 $("run").onclick = () => act({ toggleRun: true });
 $("run2").onclick = () => act({ toggleRun: true });
 
@@ -1095,6 +1123,266 @@ function showSlider(id: string) {
 }
 const showRate = () => showSlider("token-rate");
 for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () => showSlider(id);
+// ---- The item screen: how often tokens turn up and which power-ups can (the host's to set).
+
+/** The room's item settings (the defaults before the first room message). */
+const itemSettings = () => room?.items ?? defaultItems();
+const sendItems = (items: Partial<ItemSettings>) => link?.send({ t: "items", items });
+
+/** The lobby line that opens the item screen: how often, how many of the items are on, and the slots if set. */
+function itemsSummary() {
+  const it = itemSettings();
+  const on = POWER_KINDS.filter((k) => it.weights[k] > 0).length;
+  const rate = room?.tokenRate ?? 0;
+  const preset = matchPreset(TOKEN_RATES[rate]?.seconds ?? 0, it);
+  if (rate === 0 || on === 0) return preset?.id === "none" ? "None" : "Off";
+  const every = (TOKEN_RATES[rate]?.name ?? "").toLowerCase();
+  if (preset) return `${preset.name} · ${every}`;
+  const count = on === POWER_KINDS.length ? `all ${on}` : `${on} on`;
+  return `Custom · ${every} · ${count}`;
+}
+
+const SLOT_CHOICES: { v: 0 | 1 | 2; name: string }[] = [
+  { v: 0, name: "Auto" },
+  { v: 1, name: "One" },
+  { v: 2, name: "Two" },
+];
+const MULTI_NAMES = ["One", "Two", "Three", "Four"];
+
+/**
+ * A slider row: an item's icon (or 1 to 4 ember pips for "tokens at once"), name and a notched
+ * 0..max slider (no numbers: eyeball it). `send` gets the new value on release.
+ */
+function weightRow(name: string, max: number, send: (v: number) => void, icon: PowerKind | number, nudge = false) {
+  const row = document.createElement("label");
+  row.className = "wt";
+  if (typeof icon === "number") {
+    const pips = document.createElement("span");
+    pips.className = "pips";
+    pips.setAttribute("aria-hidden", "true");
+    pips.append(...Array.from({ length: icon }, () => document.createElement("i")));
+    row.append(pips);
+  } else {
+    row.style.setProperty("--item", POWER_COLORS[icon]);
+    row.append(powerIcon(icon));
+  }
+  const nm = document.createElement("span");
+  nm.className = "nm";
+  nm.textContent = name;
+  const input = document.createElement("input");
+  input.type = "range";
+  input.className = "lit-range";
+  input.min = "0";
+  input.max = String(max);
+  input.step = "1";
+  input.setAttribute("aria-label", name);
+  input.style.setProperty("--steps", String(max));
+  input.oninput = () => renderSlider(row);
+  input.onchange = () => send(Number(input.value));
+  if (!nudge) {
+    row.append(nm, input);
+    return row;
+  }
+  // ‹ and › step one notch at a time: exact on a phone, where a notch is only a few pixels wide.
+  const step = (d: number, label: string, text: string) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nudge";
+    b.textContent = text;
+    b.setAttribute("aria-label", `${label}: ${name}`);
+    b.onclick = (e) => {
+      e.preventDefault();
+      const v = Math.max(0, Math.min(max, Number(input.value) + d));
+      if (v === Number(input.value)) return;
+      input.value = String(v);
+      renderSlider(row);
+      send(v);
+    };
+    return b;
+  };
+  const track = document.createElement("span");
+  track.className = "nudged";
+  track.append(step(-1, "Less", "‹"), input, step(1, "More", "›"));
+  row.append(nm, track);
+  return row;
+}
+
+function buildItems() {
+  const grid = $("items-grid");
+  if (grid.childElementCount) return;
+  $("items-desc").textContent = "Hover over or tap a power-up to see what it does.";
+  $("items-presets").replaceChildren(
+    ...[...ITEM_PRESETS, null].map((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.id = p?.id ?? "custom";
+      b.textContent = p?.name ?? "Custom";
+      if (p) b.onclick = () => pickPreset(p);
+      return b;
+    }),
+  );
+  grid.replaceChildren(
+    ...POWER_KINDS.map((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.dataset.kind = k;
+      b.style.setProperty("--item", POWER_COLORS[k]);
+      b.title = POWER_BLURBS[k];
+      b.append(powerIcon(k), document.createTextNode(POWER_NAMES[k]));
+      // A tap switches it off, or back on where its slider last was. The tile shows the change
+      // at once; only the changed item is sent, so two quick taps can't undo each other.
+      b.onclick = () => {
+        const w = itemSettings().weights[k];
+        const on = b.getAttribute("aria-pressed") !== "true";
+        if (!on && w > 0) lastWeight.set(k, w);
+        b.setAttribute("aria-pressed", String(on));
+        describeItem(k);
+        sendItems({ weights: { [k]: on ? lastWeight.get(k) ?? ITEM_WEIGHT.start : 0 } as Record<PowerKind, number> });
+      };
+      // Phones have no hover: the line under the tiles says what the last one touched does.
+      b.onpointerenter = b.onfocus = () => describeItem(k);
+      return b;
+    }),
+  );
+  $("items-slots").replaceChildren(
+    ...SLOT_CHOICES.map(({ v, name }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.v = String(v);
+      b.textContent = name;
+      b.onclick = () => sendItems({ slots: v });
+      return b;
+    }),
+  );
+  $("items-doubles").replaceChildren(
+    ...[false, true].map((v) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.v = String(v);
+      b.textContent = v ? "Allowed" : "Off";
+      b.onclick = () => sendItems({ doubles: v });
+      return b;
+    }),
+  );
+  $("items-multi").replaceChildren(
+    ...MULTI_NAMES.map((name, i) =>
+      weightRow(
+        `${name} at once`,
+        MULTICAST_NOTCHES.length - 1,
+        (v) => {
+          // Only this slider's value (the others go as gaps the room leaves as they are).
+          const multicast: (number | null)[] = [null, null, null, null];
+          multicast[i] = v;
+          sendItems({ multicast: multicast as number[] });
+        },
+        i + 1,
+        true,
+      ),
+    ),
+  );
+  $("items-weights").replaceChildren(...POWER_KINDS.map((k) => weightRow(POWER_NAMES[k], ITEM_WEIGHT.max, (v) => sendItems({ weights: { [k]: v } as Record<PowerKind, number> }), k)));
+}
+
+/** One slider row's lit track, colour and glow, greyed out at zero (live while it's dragged). */
+function renderSlider(row: HTMLElement) {
+  const input = row.querySelector("input")!;
+  const v = Number(input.value);
+  const heat = v / Number(input.max);
+  row.classList.toggle("off", v === 0);
+  row.style.setProperty("--heat", heat.toFixed(2));
+  // Tokens at once: a dim ember low down, a pale white-gold at the top.
+  if (row.parentElement?.id === "items-multi") row.style.setProperty("--tint", `hsl(${Math.round(16 + heat * 32)} ${Math.round(85 + heat * 15)}% ${Math.round(42 + heat * 36)}%)`);
+  input.style.setProperty("--fill", `${heat * 100}%`);
+}
+const renderSliders = () => document.querySelectorAll<HTMLElement>("#items-dlg .wt").forEach(renderSlider);
+
+/** Each item's slider value from before a tap switched it off, so switching it back on restores it. */
+const lastWeight = new Map<PowerKind, number>();
+
+/** The line under the tiles: what an item does. */
+function describeItem(k: PowerKind) {
+  const el = $("items-desc");
+  el.replaceChildren(Object.assign(document.createElement("b"), { textContent: POWER_NAMES[k] }), document.createTextNode(` · ${POWER_BLURBS[k]}`));
+}
+
+/** The note under How often, from the "tokens at once" sliders as they stand. */
+function dropsNote(notches: readonly number[]) {
+  const w = multicastWeights(notches);
+  const total = w.reduce((a, b) => a + b, 0);
+  const multi = total > 0 ? 1 - w[0]! / total : 0;
+  if (multi === 0) return "Power-ups appear one at a time.";
+  if (multi < 0.25) return "Power-ups mostly appear one at a time, and now and then a few different ones together.";
+  if (multi < 0.5) return "Power-ups often appear a few at a time, each one different.";
+  if (multi < 0.85) return "Power-ups mostly appear a few at a time, each one different.";
+  return "Power-ups almost always appear a few at a time, each one different.";
+}
+
+function renderItems(host: boolean) {
+  buildItems();
+  const it = itemSettings();
+  $("items-sum").textContent = itemsSummary();
+  $("items-host").hidden = host;
+  const preset = matchPreset(TOKEN_RATES[room?.tokenRate ?? 0]?.seconds ?? 0, it);
+  for (const b of $("items-presets").querySelectorAll<HTMLButtonElement>("button")) {
+    const custom = b.dataset.id === "custom";
+    b.setAttribute("aria-pressed", String(custom ? !preset : b.dataset.id === preset?.id));
+    // Custom isn't something to pick: it lights up once you change anything by hand.
+    b.disabled = !host || custom;
+    b.hidden = custom && !!preset;
+  }
+  $("items-done").textContent = host ? "Done" : "Close";
+  $("items-drops").textContent = dropsNote(it.multicast);
+  for (const b of $("items-grid").querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String(it.weights[b.dataset.kind as PowerKind] > 0));
+    b.disabled = !host;
+  }
+  for (const b of $("items-slots").querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.v) === it.slots));
+    b.disabled = !host;
+  }
+  for (const b of $("items-doubles").querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String((b.dataset.v === "true") === !!it.doubles));
+    b.disabled = !host;
+  }
+  const set = (id: string, vals: readonly number[]) =>
+    ([...$(id).children] as HTMLElement[]).forEach((r, i) => {
+      const input = r.querySelector("input")!;
+      input.disabled = !host;
+      r.querySelectorAll<HTMLButtonElement>(".nudge").forEach((b) => (b.disabled = !host));
+      if (document.activeElement !== input) input.value = String(vals[i] ?? 0);
+    });
+  set("items-multi", it.multicast);
+  set("items-weights", POWER_KINDS.map((k) => it.weights[k]));
+  renderSliders();
+}
+
+$("items-open").onclick = () => $<HTMLDialogElement>("items-dlg").showModal();
+
+/** Apply a whole set of settings (a preset, or an undo): how often, and everything in Advanced. */
+function applyItems(rate: number, items: ItemSettings) {
+  sendItems(items);
+  link?.send({ t: "tokenRate", rate });
+}
+
+let undoTimer = 0;
+/** A preset replaces everything the host set, so for 8 s it can be taken back. */
+function pickPreset(p: ItemPreset) {
+  const before = { rate: room?.tokenRate ?? 0, items: structuredClone(itemSettings()) };
+  if (matchPreset(TOKEN_RATES[before.rate]?.seconds ?? 0, before.items)?.id === p.id) return;
+  lastWeight.clear();
+  applyItems(Math.max(0, TOKEN_RATES.findIndex((r) => r.seconds === p.seconds)), p.items);
+  $("items-undo-text").textContent = `${p.name} set.`;
+  $("items-undo").hidden = false;
+  $("items-undo-btn").onclick = () => {
+    applyItems(before.rate, before.items);
+    $("items-undo").hidden = true;
+  };
+  clearTimeout(undoTimer);
+  undoTimer = window.setTimeout(() => ($("items-undo").hidden = true), 8000);
+}
+
+
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
 /** The Performance slider's step (src/client/loading.ts), kept on this device. */
 let perfLevel = savedPerf();

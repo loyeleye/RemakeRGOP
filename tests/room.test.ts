@@ -1,4 +1,4 @@
-import { TOKEN_RATES } from "../src/engine/powerups.js";
+import { TOKEN_RATES, multicastWeights } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
@@ -42,10 +42,60 @@ describe("room", () => {
     const ada = game.players[0]!;
     const bo = game.players[1]!;
     bo.pos = { x: ada.pos.x + 1, y: ada.pos.y } as never;
-    ada.item = { kind: "inertia", until: game.tick + 50 } as never;
+    ada.items = [{ kind: "inertia", until: game.tick + 50 } as never];
     a.send({ t: "act", use: { player: bo.id } });
     clock.fire();
     expect((bo as unknown as { inertiaUntil: number }).inertiaUntil).toBeGreaterThan(game.tick);
+  });
+
+  it("the item screen: the host picks which power-ups turn up, and none at all turns them off", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    const items = () => a.last("room")!.room.items;
+    expect(items().weights.mud).toBe(3);
+    expect(items().multicast).toEqual([9, 7, 4, 1]);
+    expect(items().slots).toBe(0);
+    b.send({ t: "items", items: { slots: 2 } }); // not host: ignored
+    expect(items().slots).toBe(0);
+    // Out-of-range values are dropped; the rest stick.
+    a.send({ t: "items", items: { weights: { mud: 5, tide: 6, nonsense: 3 } as never, multicast: [10, -1, 5, 11], slots: 7 as never } });
+    expect(items().weights.mud).toBe(5);
+    expect(items().weights.tide).toBe(3);
+    expect(items().multicast).toEqual([10, 7, 5, 1]);
+    expect(multicastWeights(items().multicast)).toEqual([100, 30, 12, 2]);
+    expect(items().slots).toBe(0);
+    expect(a.last("room")!.room.powerups).toBe(true);
+    const off = Object.fromEntries(Object.keys(items().weights).map((k) => [k, 0]));
+    a.send({ t: "items", items: { weights: off as never } });
+    expect(a.last("room")!.room.powerups).toBe(false);
+    a.send({ t: "items", items: { weights: { ...off, mud: 3 } as never, slots: 2 } });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    expect(game.opts.weights?.mud).toBe(3);
+    expect(game.opts.weights?.tide).toBe(0);
+    expect(game.slots).toBe(2);
+  });
+
+  it("passes the slot through with a use", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players[0]!;
+    ada.items = [{ kind: "mud", until: game.tick + 50 }, { kind: "double", until: game.tick + 50 }];
+    (game as unknown as { slots: number }).slots = 2;
+    a.send({ t: "act", use: { slot: 1 } });
+    clock.fire();
+    expect(ada.items[1] ?? null).toBeNull();
+    expect(ada.items[0]?.kind).toBe("mud");
   });
 
   it("runs lobby -> countdown -> round -> results", () => {
