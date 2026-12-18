@@ -107,8 +107,16 @@ export const LANTERN_BURN = 20;
  * charges `fistCharge` ticks, blasts `fistBlast` tiles, sleeps `fistSleep` ticks when a wisp is in the
  * blast and rests `fistRest` after any other; roamers charge `roamCharge` ticks (4 s) and give up on
  * anyone more than `leash` tiles from where they were roaming.
+ *
+ * The maze shifts a little during a round. `bud`: ticks of warning (about 5 s) before any open gap
+ * grows shut. Fire hedges: the `fireHedges` nearest stretches of hedge within `fireReach` tiles of a
+ * hearth stand open while the bonfire is there (or on its way there). Growing season: every
+ * `thinEvery` ticks, `thinPer` more old hedges on every guild's side thin into ones you can cut, up
+ * to `thinMax` times. Hedge gates: `gates` gaps a side, in two groups that take turns, each open for
+ * `gateOpen` ticks and then shut for `gateShut`. Nothing shifts within `shiftClear` tiles of a gate
+ * yard, a grove or a teleport stone.
  */
-export const MAZE = { cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8, speedEvery: 33, speedLife: 67, speedSets: 2, speedClear: 7 } as const;
+export const MAZE = { bud: 8, fireHedges: 2, fireReach: 14, thinEvery: 150, thinPer: 2, thinMax: 12, gates: 4, gateOpen: 25, gateShut: 25, shiftClear: 6, cut: 4, regrow: 50, grove: 50, fistSight: 8, fistCharge: 7, fistBlast: 8, fistSleep: 33, fistRest: 5, roamers: 2, roamCharge: 7, leash: 8, speedEvery: 33, speedLife: 67, speedSets: 2, speedClear: 7 } as const;
 
 /** Thornwood's blocked sight: how far you see on the ground and from high ground. */
 export const SIGHT = { low: 9, high: 16, wisp: 5 } as const;
@@ -124,8 +132,9 @@ export function mazeSight(b: Board, cut: ReadonlySet<number>, me: Pt, also: { x:
   const high = b.tiles[me.y * W + me.x] === Tile.High;
   const R = high ? SIGHT.high : SIGHT.low;
   const solid = (x: number, y: number) => {
+    // A hedge that is down is open whatever the board says: the client's board is the round's first.
     const t = b.tiles[y * W + x];
-    return t === Tile.Wall || (t === Tile.Hedge && !cut.has(y * W + x));
+    return (t === Tile.Wall || t === Tile.Hedge) && !cut.has(y * W + x);
   };
   for (let ty = Math.max(0, me.y - R); ty <= Math.min(H - 1, me.y + R); ty++)
     for (let tx = Math.max(0, me.x - R); tx <= Math.min(W - 1, me.x + R); tx++) {
@@ -146,7 +155,169 @@ export function mazeSight(b: Board, cut: ReadonlySet<number>, me: Pt, also: { x:
   return now;
 }
 
-/** `mazeSight` for one player of a snapshot. `hedgeTiles` are each thin hedge's tiles, in the snapshot's hedge order. */
+/** Is a hedge gate of this group open on this tick, and for how many more ticks does it stay as it is? */
+export function gatePhase(tick: number, group: number): { open: boolean; left: number } {
+  const period = MAZE.gateOpen + MAZE.gateShut, t = (((tick + group * MAZE.gateOpen) % period) + period) % period;
+  return t < MAZE.gateOpen ? { open: true, left: MAZE.gateOpen - t } : { open: false, left: period - t };
+}
+
+/** One stretch of hedge that changes in a round. */
+export interface MazeHedge {
+  /**
+   * `thin`: can be cut from the start. `old`: solid until the growing season thins it (they thin in
+   * this order, `MAZE.thinPer` on every side at a time). `fire`: stands open while the bonfire is at
+   * `hearth` (an index into the shrine's hearths). `gate`: opens and shuts on the beat of its `group`.
+   */
+  kind: "thin" | "old" | "fire" | "gate";
+  tiles: number[];
+  /** What it stands on, and so what is left when it is down. */
+  under: Tile;
+  hearth?: number;
+  group?: number;
+}
+
+const mazePlans = new WeakMap<Shrine, MazeHedge[]>();
+
+/**
+ * Every stretch of hedge that can change during a round on a maze, in the order of the snapshot's
+ * `hedges`: the thin ones in board order, then fire hedges, gates and old hedges. Worked out from
+ * the shrine alone, so the screen and the rules agree. Each choice is made with all of its turned
+ * copies, so every guild's side of the maze shifts alike. On the round's first board fire hedges,
+ * gates and old hedges are all plain wall.
+ */
+export function mazePlan(shrine: Shrine): MazeHedge[] {
+  const had = mazePlans.get(shrine);
+  if (had) return had;
+  const b = shrine.board, W = b.width, H = b.height, c = b.center, gm = shrine.gimmicks;
+  const plan: MazeHedge[] = [];
+  if (!gm.maze) return plan;
+  // The thin hedges: each clump of hedge tiles, in board order.
+  const seen = new Set<number>();
+  b.tiles.forEach((t, i) => {
+    if (t !== Tile.Hedge || seen.has(i)) return;
+    const tiles: number[] = [];
+    const open = [i];
+    seen.add(i);
+    let high = false;
+    while (open.length) {
+      const k = open.pop()!;
+      tiles.push(k);
+      for (const d of [1, -1, W, -W]) {
+        const n = k + d;
+        if (n < 0 || n >= b.tiles.length || (Math.abs(d) === 1 && Math.floor(n / W) !== Math.floor(k / W))) continue;
+        if (b.tiles[n] === Tile.High) high = true;
+        if (b.tiles[n] === Tile.Hedge && !seen.has(n)) {
+          seen.add(n);
+          open.push(n);
+        }
+      }
+    }
+    plan.push({ kind: "thin", tiles: tiles.sort((x, y) => x - y), under: high ? Tile.High : Tile.Floor });
+  });
+  // Stretches of old hedge that could open: a block the size of a thin hedge, on the maze's own
+  // grid, solid wall with a lane of plain floor along both faces.
+  const turns = shrine.teams > 2 ? 4 : 2;
+  const turn = (x: number, y: number): [number, number] => (turns === 2 ? [2 * c.x - x, 2 * c.y - y] : [c.x - (y - c.y), c.y + (x - c.x)]);
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? Tile.Edge : b.tiles[y * W + x]!);
+  const keep: Pt[] = [...shrine.starts.flat(), ...(gm.groves ?? []).flatMap(([fx, fy, px, py]) => [pt(c.x + fx!, c.y + fy!), pt(c.x + px!, c.y + py!)]), ...(gm.stones ?? []).flatMap(([ax, ay, bx, by]) => [pt(ax!, ay!), pt(bx!, by!)])];
+  const blocks = new Map<string, number[]>();
+  for (const [w, h] of [[3, 2], [2, 3]] as const) {
+    const like = plan.find((p) => {
+      const xs = p.tiles.map((i) => i % W), ys = p.tiles.map((i) => Math.floor(i / W));
+      return p.tiles.length === 6 && Math.max(...xs) - Math.min(...xs) + 1 === w && Math.max(...ys) - Math.min(...ys) + 1 === h;
+    });
+    const px = like ? like.tiles[0]! % W % 5 : w === 3 ? 0 : 3, py = like ? Math.floor(like.tiles[0]! / W) % 5 : w === 3 ? 3 : 0;
+    for (let y = py; y + h <= H; y += 5)
+      for (let x = px; x + w <= W; x += 5) {
+        const tiles: number[] = [];
+        let ok = true;
+        for (let dy = 0; dy < h && ok; dy++)
+          for (let dx = 0; dx < w && ok; dx++) {
+            ok = at(x + dx, y + dy) === Tile.Wall;
+            tiles.push((y + dy) * W + x + dx);
+          }
+        // The lane on either face.
+        for (let k = 0; k < 3 && ok; k++) ok = w === 3 ? at(x + k, y - 1) === Tile.Floor && at(x + k, y + h) === Tile.Floor : at(x - 1, y + k) === Tile.Floor && at(x + w, y + k) === Tile.Floor;
+        if (ok && keep.some((q) => cheb(q, pt(x + 1, y + 1)) <= MAZE.shiftClear)) ok = false;
+        if (ok) blocks.set(tiles.join(","), tiles);
+      }
+  }
+  // A block and its turned copies go together, or not at all.
+  const orbitOf = (tiles: number[]): number[][] | null => {
+    const out = [tiles];
+    for (let k = 1; k < turns; k++) {
+      const next = out[k - 1]!.map((i) => {
+        const [x, y] = turn(i % W, Math.floor(i / W));
+        return y * W + x;
+      }).sort((p, q) => p - q);
+      if (!blocks.has(next.join(","))) return null;
+      out.push(next);
+    }
+    // A block that turns onto itself is listed once.
+    return out.filter((t, i) => out.findIndex((o) => o[0] === t[0]) === i);
+  };
+  const used = new Set<string>();
+  const take = (o: number[][]) => o.forEach((t) => used.add(t.join(",")));
+  const free = (o: number[][]) => o.every((t) => !used.has(t.join(",")));
+  const mid = (tiles: number[]) => pt(tiles[2]! % W, Math.floor(tiles[2]! / W));
+  const orbits = [...blocks.values()].map(orbitOf).filter((o): o is number[][] => !!o && o[0]![0] === Math.min(...o.map((t) => t[0]!)));
+  // Fire hedges: the nearest stretches to each hearth, and the same ones, turned, for its turned copies.
+  const hearths = shrine.hearths;
+  const hearthAt = (x: number, y: number) => hearths.findIndex((q) => q.x === x && q.y === y);
+  const done = new Set<number>();
+  const fire: MazeHedge[] = [];
+  hearths.forEach((h0, i) => {
+    if (done.has(i)) return;
+    const copies = [i];
+    let q: [number, number] = [h0.x, h0.y];
+    for (let k = 1; k < turns; k++) {
+      q = turn(q[0], q[1]);
+      copies.push(hearthAt(q[0], q[1]));
+    }
+    copies.forEach((k) => done.add(k));
+    const dist = (o: number[][]) => Math.hypot(mid(o[0]!).x - h0.x, mid(o[0]!).y - h0.y);
+    // Any copy of a block may be the one by this hearth: turn the orbit so that one leads.
+    const near = orbits
+      .flatMap((o) => o.map((_, k) => [...o.slice(k), ...o.slice(0, k)]))
+      .filter((o) => o.length === turns && free(o) && dist(o) <= MAZE.fireReach && dist(o) > 3)
+      .sort((p, r) => dist(p) - dist(r) || p[0]![0]! - r[0]![0]!);
+    let got = 0;
+    for (const o of near) {
+      if (got >= MAZE.fireHedges) break;
+      if (!free(o)) continue;
+      take(o);
+      got++;
+      // The block's k-th turn stands by the hearth's k-th turn.
+      o.forEach((tiles, k) => {
+        const hi = copies[k]!;
+        if (hi >= 0) fire.push({ kind: "fire", tiles, under: Tile.Floor, hearth: hi });
+      });
+    }
+  });
+  // The rest in an order that the maze's seed fixes: first the gates, then the growing season's.
+  const mix = (n: number) => {
+    let v = (n ^ Math.imul(shrine.seed ?? 0, 2654435761)) >>> 0;
+    v = Math.imul(v ^ (v >>> 15), 2246822507) >>> 0;
+    v = Math.imul(v ^ (v >>> 13), 3266489909) >>> 0;
+    return (v ^ (v >>> 16)) >>> 0;
+  };
+  const rest = orbits.filter(free).sort((p, r) => mix(p[0]![0]!) - mix(r[0]![0]!) || p[0]![0]! - r[0]![0]!);
+  // Gates stand well apart from each other, so the beat matters in more than one corner.
+  const gateOrbits: number[][][] = [];
+  for (const o of rest) {
+    if (gateOrbits.length >= MAZE.gates) break;
+    if (gateOrbits.some((g) => g.some((t) => o.some((u) => cheb(mid(t), mid(u)) < 10)))) continue;
+    gateOrbits.push(o);
+    take(o);
+  }
+  const gates = gateOrbits.flatMap((o, i) => o.map((tiles): MazeHedge => ({ kind: "gate", tiles, under: Tile.Floor, group: i % 2 })));
+  const old = rest.filter(free).slice(0, MAZE.thinMax * MAZE.thinPer).flatMap((o) => o.map((tiles): MazeHedge => ({ kind: "old", tiles, under: Tile.Floor })));
+  plan.push(...fire, ...gates, ...old);
+  mazePlans.set(shrine, plan);
+  return plan;
+}
+
+/** `mazeSight` for one player of a snapshot. `hedgeTiles` are each hedge's tiles, in the snapshot's hedge order (`mazePlan`). */
 export function sightOf(b: Board, snap: GameSnapshot, hedgeTiles: number[][], id: number): Uint8Array | null {
   const me = snap.players.find((p) => p.id === id);
   if (!me) return null;
@@ -573,8 +744,15 @@ export interface GameSnapshot {
   standers?: { id: number; x: number; y: number; px: number; py: number }[];
   /** Ember gusts: the next lane to blow, in how many ticks, and the lane that blew on this tick (-1: none). */
   gust?: { i: number; in: number; fired: number };
-  /** Thornwood Maze: each thin hedge in board order: ticks of cutting so far, or minus the ticks until it grows back. */
+  /**
+   * Thornwood Maze: each hedge of `mazePlan`, in its order: ticks of cutting so far (0 for one that
+   * just stands), or minus the ticks until it grows shut (-1 while something stands in the gap; at
+   * `MAZE.bud` or nearer it is budding; a fire hedge held open by the bonfire reads -999). Old hedges
+   * the growing season hasn't reached yet are left off the end: `hedgesThin` is how many old hedges
+   * have thinned. A gate that is shut opens in `gatePhase(tick, group).left` ticks.
+   */
   hedges?: number[];
+  hedgesThin?: number;
   /** Thornwood Maze: the fists over the groves. `left`: ticks until it fires, wakes or may open again. */
   fists?: { id: number; x: number; y: number; face: number; state: Fist["state"]; left: number; fired: boolean }[];
   /** One score per team in the round. */
@@ -780,7 +958,9 @@ export class Game {
   /** Random power-ups, as the room set them. A map's own power-ups appear whatever this says. */
   private randomTokens = true;
   /** Thornwood Maze: thin hedges (their tiles, what they stand on, the cut so far, and the tick a cut one grows back). */
-  hedges: { tiles: number[]; under: Tile; cut: number; downUntil: number }[] = [];
+  hedges: { tiles: number[]; under: Tile; cut: number; downUntil: number; kind: MazeHedge["kind"]; hearth?: number; group?: number; solid?: boolean }[] = [];
+  /** Thornwood Maze: how many old hedges the growing season has thinned. */
+  hedgesThin = 0;
   /** Teleport stones: tile index to its partner's. */
   private stones = new Map<number, number>();
   fists: Fist[] = [];
@@ -1346,28 +1526,7 @@ export class Game {
   /** Thornwood Maze: find the thin hedges, pair the stones, and set out the fists and roamers. */
   private growMaze() {
     const b = this.board, W = b.width, gm = this.shrine.gimmicks;
-    const seen = new Set<number>();
-    b.tiles.forEach((t, i) => {
-      if (t !== Tile.Hedge || seen.has(i)) return;
-      const tiles: number[] = [];
-      const open = [i];
-      seen.add(i);
-      let high = false;
-      while (open.length) {
-        const k = open.pop()!;
-        tiles.push(k);
-        for (const d of [1, -1, W, -W]) {
-          const n = k + d;
-          if (n < 0 || n >= b.tiles.length || (Math.abs(d) === 1 && Math.floor(n / W) !== Math.floor(k / W))) continue;
-          if (b.tiles[n] === Tile.High) high = true;
-          if (b.tiles[n] === Tile.Hedge && !seen.has(n)) {
-            seen.add(n);
-            open.push(n);
-          }
-        }
-      }
-      this.hedges.push({ tiles: tiles.sort((x, y) => x - y), under: high ? Tile.High : Tile.Floor, cut: 0, downUntil: 0 });
-    });
+    for (const h of mazePlan(this.shrine)) this.hedges.push({ tiles: h.tiles, under: h.under, cut: 0, downUntil: 0, kind: h.kind, hearth: h.hearth, group: h.group, solid: h.kind === "old" });
     for (const [ax, ay, bx, by] of gm.stones ?? []) {
       this.stones.set(ay! * W + ax!, by! * W + bx!);
       this.stones.set(by! * W + bx!, ay! * W + ax!);
@@ -1423,21 +1582,65 @@ export class Game {
     }
   }
 
-  /** Stand still beside a thin hedge and you cut it through; it grows back once nothing stands in the gap. */
+  /**
+   * Stand still beside a thin hedge and you cut it through; it grows back once nothing stands in the gap.
+   * The maze shifts by itself too: fire hedges stand open round the bonfire's hearth, gates open and shut
+   * on their beat, and every so often a few more old hedges thin. Whatever shuts gives `MAZE.bud` ticks
+   * of warning and waits for the gap to be empty.
+   */
   private hedgeTick() {
     const b = this.board, W = b.width;
     let changed = false;
+    // Growing season: the next old hedges on every side thin into ones that can be cut.
+    if (this.tick > 0 && this.tick % MAZE.thinEvery === 0) {
+      const turns = this.teams > 2 ? 4 : 2, old = this.hedges.filter((h) => h.kind === "old");
+      // Old hedges come in sets of turned copies; a set on the axis is shorter, so count whole sets by their tiles.
+      let sets = 0;
+      while (sets < MAZE.thinPer && this.hedgesThin < old.length) {
+        const first = old[this.hedgesThin]!;
+        const images = new Set(this.turned(first.tiles, turns));
+        while (this.hedgesThin < old.length && images.has(old[this.hedgesThin]!.tiles[0]!)) {
+          const h = old[this.hedgesThin++]!;
+          h.solid = false;
+          for (const i of h.tiles) b.tiles[i] = Tile.Hedge;
+          changed = true;
+        }
+        sets++;
+      }
+    }
+    const fireAt = this.opts.bonfire ? this.shrine.hearths.findIndex((q) => samePt(q, this.bonfireAt)) : -1;
     for (const h of this.hedges) {
+      if (h.solid) continue;
+      if (h.kind === "fire" || h.kind === "gate") {
+        const gate = h.kind === "gate" ? gatePhase(this.tick, h.group ?? 0) : null;
+        const want = gate ? gate.open : h.hearth === fireAt;
+        if (want) {
+          // Open, or stay open: a gate until its beat ends, a fire hedge for as long as the fire stays.
+          const until = gate ? this.tick + gate.left : 1e9;
+          if (!h.downUntil) {
+            for (const i of h.tiles) b.tiles[i] = h.under;
+            changed = true;
+          }
+          h.downUntil = until;
+          continue;
+        }
+        if (!h.downUntil) continue;
+        // The fire has gone: the warning starts now.
+        if (h.downUntil >= 1e9) h.downUntil = this.tick + MAZE.bud;
+      }
       if (h.downUntil) {
         if (this.tick < h.downUntil) continue;
         const on = (q: Pt) => h.tiles.includes(q.y * W + q.x);
-        if (this.players.some((p) => on(p.pos)) || this.wisps.some((w) => on(w.pos)) || this.eyes.some((e) => on(e.pos))) continue;
-        for (const i of h.tiles) b.tiles[i] = Tile.Hedge;
+        if (this.players.some((p) => on(p.pos)) || this.wisps.some((w) => on(w.pos)) || this.eyes.some((e) => on(e.pos)) || this.tokens.some((t) => on(pt(t.x, t.y)))) continue;
+        // Something set down in the gap (a conjured wall): wait for it to go.
+        if (h.tiles.some((i) => b.tiles[i] !== h.under)) continue;
+        for (const i of h.tiles) b.tiles[i] = h.kind === "fire" || h.kind === "gate" ? Tile.Wall : Tile.Hedge;
         h.downUntil = 0;
         h.cut = 0;
         changed = true;
         continue;
       }
+      if (h.kind === "fire" || h.kind === "gate") continue;
       const beside = this.players.some((p) => !p.moved && p.heldUntil <= this.tick && h.tiles.some((i) => Math.abs((i % W) - p.pos.x) + Math.abs(Math.floor(i / W) - p.pos.y) === 1));
       h.cut = beside ? h.cut + 1 : 0;
       if (h.cut < MAZE.cut) continue;
@@ -1446,6 +1649,21 @@ export class Game {
       changed = true;
     }
     if (changed) b.version++;
+  }
+
+  /** The first tile of each turned copy of a block of tiles (itself included). */
+  private turned(tiles: number[], turns: number): number[] {
+    const W = this.board.width, c = this.board.center;
+    let cur = tiles;
+    const out = [Math.min(...cur)];
+    for (let k = 1; k < turns; k++) {
+      cur = cur.map((i) => {
+        const x = i % W, y = Math.floor(i / W);
+        return turns === 2 ? (2 * c.y - y) * W + (2 * c.x - x) : (c.y + (x - c.x)) * W + (c.x - (y - c.y));
+      });
+      out.push(Math.min(...cur));
+    }
+    return out;
   }
 
   /**
@@ -1831,6 +2049,11 @@ export class Game {
   private walk(p: Lamplighter) {
     const steps = p.run && p.mudUntil <= this.tick ? (p.speedUntil > this.tick ? POWER.speedSteps : 2) : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
+      // In the maze a hedge may have grown across the way since the path was found: find another.
+      if (this.hedges.length && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
+        p.path = p.pathGoal ? this.board.walkPath(p.pos, p.pathGoal) : [];
+        if (p.path.length === 0) break;
+      }
       const next = p.path.shift()!;
       p.facing = pt(sign(next.x - p.pos.x), sign(next.y - p.pos.y));
       p.pos = next;
@@ -3125,7 +3348,8 @@ export class Game {
       night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,
       posts: this.posts.length ? this.posts.map((l) => [l.owner, l.taking, l.held] as [number, number, number]) : undefined,
       standers: this.standers.length ? this.standers.filter((s) => !s.out).map((s) => ({ id: s.id, x: s.pos.x, y: s.pos.y, px: s.prev.x, py: s.prev.y })) : undefined,
-      hedges: this.hedges.length ? this.hedges.map((h) => (h.downUntil ? -Math.max(1, h.downUntil - this.tick) : h.cut)) : undefined,
+      hedges: this.hedges.length ? this.hedges.filter((h) => !h.solid).map((h) => (h.downUntil ? -Math.max(1, Math.min(999, h.downUntil - this.tick)) : h.cut)) : undefined,
+      hedgesThin: this.hedges.length ? this.hedgesThin : undefined,
       fists: this.fists.length ? this.fists.map((f) => ({ id: f.id, x: f.pos.x, y: f.pos.y, face: f.face, state: f.state, left: Math.max(0, f.until - this.tick), fired: f.firedAt === this.tick })) : undefined,
       gust: this.lanes.length ? { ...gustAt(this.tick, this.shrine.gimmicks.gusts!.every, this.lanes.length), fired: this.gusted } : undefined,
       power: this.opts.powerups

@@ -2,6 +2,7 @@
 
 import type { Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
@@ -1082,6 +1083,7 @@ const SLIDER_TEXT: Record<string, (v: number) => string> = {
   "token-rate": (v) => TOKEN_RATES[v]?.name ?? "",
   "match-len": (v) => fmtTime(v),
   "match-target": (v) => `${v} points`,
+  perf: (v) => PERF[v]?.name ?? "",
 };
 function showSlider(id: string) {
   const el = $<HTMLInputElement>(id);
@@ -1094,6 +1096,33 @@ function showSlider(id: string) {
 const showRate = () => showSlider("token-rate");
 for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () => showSlider(id);
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
+/** The Performance slider's step (src/client/loading.ts), kept on this device. */
+let perfLevel = savedPerf();
+function perf() {
+  // Recordings and stills (?reelcapture) are always drawn at full quality.
+  return PERF[reelCapture ? PERF.length - 1 : perfLevel]!;
+}
+function applyPerf() {
+  world?.setPerf(perf(), cam.w, cam.h, Math.min(2, window.devicePixelRatio || 1));
+}
+// Performance is each player's own, kept on their device: it never goes to the room.
+{
+  const el = $<HTMLInputElement>("perf");
+  const show = () => {
+    showSlider("perf");
+    $("perf-hint").textContent = PERF[Number(el.value)]?.hint ?? "";
+  };
+  el.max = String(PERF.length - 1);
+  el.value = String(perfLevel);
+  show();
+  el.oninput = show;
+  el.onchange = () => {
+    perfLevel = Math.max(0, Math.min(PERF.length - 1, Number(el.value)));
+    savePerf(perfLevel);
+    applyPerf();
+    lobbyKey = "";
+  };
+}
 $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
@@ -1208,7 +1237,7 @@ function drawBackdrop(now: number) {
   const shrine = shrineFor(id, teams, Number(new URLSearchParams(location.search).get("mazeseed")) || 0);
   if (!world) {
     world = new World(canvas, cam);
-    world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
+    applyPerf();
   }
   const key = id + "~" + teams;
   let empty = emptySnaps.get(key);
@@ -1305,9 +1334,36 @@ setTimeout(askModels, 8000);
 function frame(now: number) {
   requestAnimationFrame(frame);
   if (reelCapture) return;
-  if (!room) return reel.start();
+  if (!room) {
+    showPreview(null);
+    showLoad(null);
+    return reel.start();
+  }
   reel.stop();
-  if (room.phase === "lobby") return drawBackdrop(now);
+  // The Performance slider's frame cap: skip this refresh if the last drawn frame is too recent.
+  const cap = perf().fps;
+  if (cap) {
+    const every = 1000 / cap - 1;
+    if (now - lastDrawn < every) return;
+    lastDrawn = now - Math.min(every, (now - lastDrawn) % every);
+  }
+  if (room.phase === "lobby") return drawLobby(now);
+  // Into a round whose shrine isn't built yet: put its picture and a note up for a frame first,
+  // because the build itself holds the page still.
+  const roundShrine = shrineFor(room.shrine, room.teams, room.seed);
+  if (snap && !(world?.built(roundShrine) ?? false)) {
+    if (!roundHold) {
+      roundHold = now;
+      askModels();
+      showPreview(room.shrine);
+      showLoad(`Building ${roundShrine.name}…`, null);
+      return;
+    }
+    if (now - roundHold < 120) return;
+  }
+  roundHold = 0;
+  showPreview(null);
+  roundLoad(roundShrine.name);
   if (backdropShrine) {
     // Into the round: back to the fixed play camera.
     backdropShrine = "";
@@ -1318,7 +1374,7 @@ function frame(now: number) {
   const shrine = shrineFor(room.shrine, room.teams, room.seed);
   if (!world) {
     world = new World(canvas, cam);
-    world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
+    applyPerf();
   }
   cam.board = shrine.board;
   if (cam.scale === 0) {
@@ -1379,6 +1435,123 @@ function frame(now: number) {
 }
 requestAnimationFrame(frame);
 
+// ------------------------------------------------------------------ previews, loading and performance
+
+let lastDrawn = 0;
+let roundHold = 0;
+
+/** The still picture of a shrine (public/previews/, made by tools/previews.cjs), over the 3D canvas; null takes it down. */
+let previewOf: string | null = null;
+function showPreview(id: string | null) {
+  if (id === previewOf) return;
+  previewOf = id;
+  const el = $("preview");
+  el.hidden = !id;
+  if (id) el.style.backgroundImage = `url("previews/${id}.webp")`;
+}
+
+/** The loading note: its words, and how full the bar is (null: no bar yet, the build has no steps to count). */
+let loadShown = "";
+function showLoad(text: string | null, frac: number | null = null) {
+  const key = text === null ? "" : `${text}|${frac === null ? "" : Math.round(frac * 100)}`;
+  if (key === loadShown) return;
+  loadShown = key;
+  const el = $("loadbar");
+  el.hidden = text === null;
+  if (text === null) return;
+  $("loadbar-text").textContent = text;
+  el.classList.toggle("nobar", frac === null);
+  $("loadbar-fill").style.width = `${Math.round(Math.max(0, Math.min(1, frac ?? 0)) * 100)}%`;
+}
+
+/** Tell the player, once, about files that failed to load: the map still plays, but may look bare. */
+function reportLoadFailures() {
+  const bad = loadState().failed;
+  if (!bad.length) return;
+  toast(`${bad.length} piece${bad.length > 1 ? "s" : ""} of the map didn't load (${bad.slice(0, 2).join(", ")}${bad.length > 2 ? "…" : ""}). It may look bare.`);
+  clearLoadFailures();
+}
+
+/** How far along the files asked for since `base` are, as words and a fraction. */
+function loadProgress(name: string, base: number): [string, number] {
+  const ls = loadState();
+  const want = Math.max(1, ls.asked - base), got = Math.max(0, Math.min(want, ls.done - base));
+  return [`Loading ${name} · ${got} of ${want}`, got / want];
+}
+
+/**
+ * The lobby: the picked shrine's picture, at once. Behind it the 3D shrine is built once the vote
+ * has rested on it for a moment (how long is the Performance slider's), then a frame is drawn now
+ * and then while its models arrive, so the round opens without a wait. After that nothing is drawn
+ * at all, unless the slider is at Max, where the live shrine takes over from the picture.
+ */
+let lobbyKey = "";
+let lobbySince = 0;
+let lobbyDrawn = 0;
+let lobbyBase = 0;
+let lobbyStage: "wait" | "note" | "load" | "ready" = "wait";
+function drawLobby(now: number) {
+  if (!room) return;
+  const shrine = shrineFor(room.shrine, room.teams);
+  const key = `${room.shrine}~${room.teams}`;
+  if (key !== lobbyKey) {
+    lobbyKey = key;
+    lobbySince = now;
+    lobbyStage = "wait";
+    showLoad(null);
+  }
+  const p = perf();
+  if (lobbyStage !== "ready" || !p.liveLobby) showPreview(room.shrine);
+  if (lobbyStage === "wait") {
+    if (!p.preload || now - lobbySince < p.preload * 1000) return;
+    // One frame with the note up before the build, which holds the page still.
+    lobbyStage = "note";
+    lobbyBase = loadState().done;
+    askModels();
+    return showLoad(`Building ${shrine.name}…`, null);
+  }
+  if (lobbyStage === "note") {
+    drawBackdrop(now);
+    lobbyDrawn = now;
+    lobbyStage = "load";
+    return;
+  }
+  if (lobbyStage === "load") {
+    if (loadState().busy) {
+      // Models still arriving: draw now and then, so each is compiled and sent to the GPU as it lands.
+      if (now - lobbyDrawn > 800) {
+        drawBackdrop(now);
+        lobbyDrawn = now;
+      }
+      return showLoad(...loadProgress(shrine.name, lobbyBase));
+    }
+    drawBackdrop(now);
+    lobbyStage = "ready";
+    showLoad(null);
+    reportLoadFailures();
+    return;
+  }
+  if (!p.liveLobby) return;
+  showPreview(null);
+  drawBackdrop(now);
+}
+
+/** In a round: a slim note while the last of the shrine's models arrive, and word of any that failed. */
+let roundBase = -1;
+function roundLoad(name: string) {
+  const ls = loadState();
+  if (!ls.busy) {
+    if (roundBase >= 0) {
+      roundBase = -1;
+      showLoad(null);
+      reportLoadFailures();
+    } else if (loadShown) showLoad(null);
+    return;
+  }
+  if (roundBase < 0) roundBase = ls.done;
+  showLoad(...loadProgress(name, roundBase));
+}
+
 /** Big taps: a dashed ring around each wisp showing its click target. Ones your staff can work now are bright; the hovered one is solid. */
 function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number | undefined, hover: number | null, t: number, now: number) {
   if (!snap) return;
@@ -1426,6 +1599,9 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
   room: () => room,
   me: () => me,
   toScreen: (x: number, y: number) => cam.toScreen(x, y),
+  /** ?reelcapture only: every shrine's id, and whether the 3D view still has files on the way (tools/previews.cjs). */
+  shrines: () => allShrines().map((s) => s.id),
+  loading: () => loadState().busy,
 };
 
 // ------------------------------------------------------------------ debug overlay

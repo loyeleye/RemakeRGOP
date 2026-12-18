@@ -22,6 +22,7 @@ import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shri
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
+import type { PerfStep } from "./loading.js";
 import { ambientParticles, makeBuilding, makeTileProp, makeVolcano, themeFor, type PropKind, type Theme } from "./themes.js";
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
@@ -1439,6 +1440,10 @@ export class World {
   private brazierSlot = new THREE.Group();
   private propSlots: { kind: PropKind; group: THREE.Group; seed: number }[] = [];
   private low: boolean;
+  /** Lean because of the device itself (a phone, few cores), whatever the Performance slider says. */
+  private baseLow: boolean;
+  /** The Performance slider's cap on device pixels per CSS pixel. */
+  private maxRatio = 2;
   private floaters: { obj: THREE.Object3D; y: number; phase: number; drift: number }[] = [];
   private skyU = {
     uTime: { value: 0 },
@@ -1487,7 +1492,8 @@ export class World {
   }
 
   constructor(readonly canvas: HTMLCanvasElement, readonly cam: Camera) {
-    this.low = cam.compact || (navigator.hardwareConcurrency ?? 8) <= 4;
+    this.baseLow = cam.compact || (navigator.hardwareConcurrency ?? 8) <= 4;
+    this.low = this.baseLow;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.low, powerPreference: "high-performance" });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
@@ -1623,8 +1629,28 @@ export class World {
     }
   }
 
+  /**
+   * The Performance slider: how sharp to draw, whether the sun casts shadows, and whether shrines
+   * are built lean. Going lean (or back) rebuilds the shrine on the next frame.
+   */
+  setPerf(p: PerfStep, w: number, h: number, dpr: number) {
+    const low = this.baseLow || p.low;
+    if (low !== this.low) {
+      this.low = low;
+      this.shrineId = "";
+    }
+    this.maxRatio = p.ratio;
+    this.sun.castShadow = p.shadows && !this.baseLow;
+    this.resize(w, h, dpr);
+  }
+
+  /** True once the shrine last asked for is built (its models may still be arriving). */
+  built(shrine: Shrine): boolean {
+    return shrine.id + "~" + shrine.teams + "~" + (shrine.seed ?? 0) === this.shrineId;
+  }
+
   resize(w: number, h: number, dpr: number) {
-    const ratio = Math.min(dpr, this.low ? 1.5 : 2);
+    const ratio = Math.min(dpr, this.low ? 1.5 : 2, this.maxRatio);
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(ratio);
@@ -2361,6 +2387,17 @@ export class World {
 
   private buildShrine(shrine: Shrine) {
     this.shrineId = shrine.id + "~" + shrine.teams + "~" + (shrine.seed ?? 0);
+    // Hand the last shrine's meshes back to the GPU: without this every map looked at in the lobby
+    // stayed in memory for good. A shape or picture another shrine shares is simply sent again
+    // when it's next drawn.
+    this.shrineGroup.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose?.();
+      for (const mat of m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []) {
+        const maps = mat as unknown as Record<string, THREE.Texture | null | undefined>;
+        for (const k of ["map", "alphaMap"]) if (maps[k]?.image instanceof HTMLCanvasElement) maps[k]!.dispose();
+      }
+    });
     this.shrineGroup.clear();
     this.propSlots = [];
     this.vents = [];
@@ -2542,7 +2579,7 @@ export class World {
           g.add(tree);
         }
     }
-    else {
+    if (drawnSky && !wide) {
       // No one slab and no lumps: one continuous cliff under every road. The rock hangs deeper the
       // further it is from an edge, so a road has a shallow keel and a yard a deep root.
       const dist = new Float32Array(W * H).fill(-1);

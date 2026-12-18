@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, Game, MAZE, SIGHT, mazeSight, sightOf, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -1628,6 +1628,239 @@ describe("Thornwood Maze", () => {
     }
     expect(g.players.some((p, i) => cheb(p.pos, start[i]!) > 3)).toBe(true);
     expect(g.tokens.filter((t) => t.kind === "jump").length + g.players.filter((p) => p.item?.kind === "jump").length).toBeGreaterThan(0);
+  });
+
+  describe("shifts during a round", () => {
+    const mazes: [2 | 4, number][] = [[2, 0], [4, 0], [2, 4242], [4, 77]];
+    const turnOf = (s: Shrine) => {
+      const b = s.board, Wd = b.width, c = b.center, turns = s.teams > 2 ? 4 : 2;
+      const one = (i: number) => {
+        const x = i % Wd, y = Math.floor(i / Wd);
+        return turns === 2 ? (2 * c.y - y) * Wd + (2 * c.x - x) : (c.y + (x - c.x)) * Wd + (c.x - (y - c.y));
+      };
+      return { turns, tiles: (l: number[]) => l.map(one).sort((p, q) => p - q), pt: (q: Pt) => { const k = one(q.y * Wd + q.x); return pt(k % Wd, Math.floor(k / Wd)); } };
+    };
+    const open = (g: Game, h: Game["hedges"][number]) => h.tiles.every((i) => g.board.tiles[i] === h.under);
+    const shut = (g: Game, h: Game["hedges"][number]) => h.tiles.every((i) => g.board.tiles[i] === Tile.Wall || g.board.tiles[i] === Tile.Hedge);
+
+    it("plans the same shifts on every guild's side: fire hedges by each hearth, gates in two groups, old hedges to thin", () => {
+      for (const [teams, seed] of mazes) {
+        const s = shrineFor("thornwood-maze", teams, seed), plan = mazePlan(s), turn = turnOf(s);
+        expect(mazePlan(s)).toBe(plan);
+        const count = (k: string) => plan.filter((h) => h.kind === k).length;
+        expect(count("gate")).toBe(MAZE.gates * turn.turns);
+        expect(count("old")).toBe(MAZE.thinMax * MAZE.thinPer * turn.turns);
+        s.hearths.forEach((_, i) => expect(plan.filter((h) => h.hearth === i).length).toBe(MAZE.fireHedges));
+        // The order the snapshot uses: thin, fire, gate, old.
+        const order = ["thin", "fire", "gate", "old"];
+        expect(plan.map((h) => order.indexOf(h.kind))).toEqual(plan.map((h) => order.indexOf(h.kind)).sort((p, q) => p - q));
+        // No tile is in two hedges; all but the thin ones start as plain wall on plain floor.
+        const all = plan.flatMap((h) => h.tiles);
+        expect(new Set(all).size).toBe(all.length);
+        for (const h of plan) if (h.kind !== "thin") expect(h.tiles.every((i) => s.board.tiles[i] === Tile.Wall) && h.under === Tile.Floor && h.tiles.length === 6).toBe(true);
+        // Every hedge has its turned copy: same kind, same gate group, and a fire hedge by the turned hearth.
+        const byKey = new Map(plan.map((h) => [h.tiles.join(","), h]));
+        for (const h of plan) {
+          const twin = byKey.get(turn.tiles(h.tiles).join(","));
+          expect(twin?.kind).toBe(h.kind);
+          expect(twin?.group).toBe(h.group);
+          if (h.kind === "fire") expect(s.hearths[twin!.hearth!]).toEqual(turn.pt(s.hearths[h.hearth!]!));
+        }
+        // Fire hedges are near their hearth, and nothing shifts by a gate yard or a grove.
+        const mid = (h: { tiles: number[] }) => pt(h.tiles[2]! % s.board.width, Math.floor(h.tiles[2]! / s.board.width));
+        for (const h of plan.filter((p) => p.kind === "fire")) expect(Math.hypot(mid(h).x - s.hearths[h.hearth!]!.x, mid(h).y - s.hearths[h.hearth!]!.y)).toBeLessThanOrEqual(MAZE.fireReach);
+        for (const h of plan.filter((p) => p.kind !== "thin")) for (const st of s.starts.flat()) expect(cheb(mid(h), st)).toBeGreaterThan(MAZE.shiftClear - 2);
+      }
+    });
+
+    it("opens the hedges by the bonfire's hearth, and buds then shuts the ones it leaves", () => {
+      const g = maze({ bonfire: true, roundTicks: 4000 });
+      noRoamers(g);
+      const s = g.shrine;
+      const here = () => s.hearths.findIndex((q) => q.x === g.bonfireAt.x && q.y === g.bonfireAt.y);
+      const fire = g.hedges.filter((h) => h.kind === "fire");
+      still(g, 1);
+      const first = here();
+      expect(first).toBeGreaterThanOrEqual(0);
+      for (const h of fire) expect(open(g, h)).toBe(h.hearth === first);
+      for (const h of fire) if (h.hearth !== first) expect(shut(g, h)).toBe(true);
+      // Held open by the fire, it reads -999; nothing buds.
+      const idx = (h: (typeof fire)[number]) => g.hedges.indexOf(h);
+      for (const h of fire.filter((f) => f.hearth === first)) expect(g.snapshot().hedges![idx(h)]).toBe(-999);
+      // The fire sets off.
+      let guard = 0;
+      while (here() === first && guard++ < 1000) still(g, 1);
+      const next = here();
+      expect(next).not.toBe(first);
+      const old = fire.filter((f) => f.hearth === first), now = fire.filter((f) => f.hearth === next);
+      for (const h of now) expect(open(g, h)).toBe(true);
+      // The old ones stay open for the warning, counting down, then shut.
+      for (const h of old) expect(g.snapshot().hedges![idx(h)]).toBe(-MAZE.bud);
+      still(g, MAZE.bud - 1);
+      for (const h of old) {
+        expect(open(g, h)).toBe(true);
+        expect(g.snapshot().hedges![idx(h)]).toBe(-1);
+      }
+      still(g, 1);
+      for (const h of old) {
+        expect(shut(g, h)).toBe(true);
+        expect(g.snapshot().hedges![idx(h)]).toBe(0);
+      }
+      for (const h of now) expect(open(g, h)).toBe(true);
+    });
+
+    it("opens and shuts the hedge gates on a beat, the two groups by turns", () => {
+      const g = maze();
+      noRoamers(g);
+      const gates = g.hedges.filter((h) => h.kind === "gate");
+      expect(new Set(gates.map((h) => h.group))).toEqual(new Set([0, 1]));
+      expect(gatePhase(1, 0)).toEqual({ open: true, left: MAZE.gateOpen - 1 });
+      expect(gatePhase(MAZE.gateOpen, 0)).toEqual({ open: false, left: MAZE.gateShut });
+      expect(gatePhase(MAZE.gateOpen, 1).open).toBe(true);
+      for (let k = 0; k < (MAZE.gateOpen + MAZE.gateShut) * 2 + 3; k++) {
+        still(g, 1);
+        const snap = g.snapshot();
+        for (const h of gates) {
+          const ph = gatePhase(g.tick, h.group!);
+          expect(open(g, h)).toBe(ph.open);
+          expect(shut(g, h)).toBe(!ph.open);
+          // Open, it counts down to shutting (budding for the last MAZE.bud ticks); shut, it reads 0 and can't be cut.
+          expect(snap.hedges![g.hedges.indexOf(h)]).toBe(ph.open ? -ph.left : 0);
+        }
+      }
+    });
+
+    it("never shuts a gap on anyone: a gate waits while someone or a wisp stands in it", () => {
+      const g = maze();
+      noRoamers(g);
+      const h = g.hedges.find((x) => x.kind === "gate" && x.group === 0)!;
+      still(g, 1);
+      expect(open(g, h)).toBe(true);
+      g.players[0]!.pos = at(h.tiles[0]!);
+      still(g, MAZE.gateOpen + 5);
+      expect(gatePhase(g.tick, 0).open).toBe(false);
+      expect(open(g, h)).toBe(true);
+      expect(g.snapshot().hedges![g.hedges.indexOf(h)]).toBe(-1);
+      // A wisp in the gap holds it just the same.
+      const w = g.wisps[0]!;
+      w.pos = at(h.tiles[3]!);
+      g.players[0]!.pos = shrine().starts[0]![0]!;
+      still(g, 3);
+      expect(open(g, h)).toBe(true);
+      w.pos = shrine().starts[0]![0]!;
+      still(g, 1);
+      expect(gatePhase(g.tick, 0).open).toBe(false);
+      expect(shut(g, h)).toBe(true);
+      // Standing beside a shut gate doesn't cut it.
+      const beside = h.tiles.map(at).flatMap((q) => DIRS.filter((d) => d.x === 0 || d.y === 0).map((d) => pt(q.x + d.x, q.y + d.y))).find((q) => g.board.passable(q, Mover.Walker))!;
+      g.players[0]!.pos = beside;
+      still(g, MAZE.cut + 2);
+      expect(gatePhase(g.tick, 0).open).toBe(false);
+      expect(shut(g, h)).toBe(true);
+    });
+
+    it("thins a few more old hedges on every side as the round goes on, and those can then be cut", () => {
+      const g = maze({ roundTicks: 4000 });
+      noRoamers(g);
+      const old = g.hedges.filter((h) => h.kind === "old"), first = g.hedges.indexOf(old[0]!);
+      const turn = turnOf(g.shrine);
+      still(g, MAZE.thinEvery - 1);
+      expect(g.hedgesThin).toBe(0);
+      expect(g.snapshot().hedges!.length).toBe(first);
+      expect(old.every((h) => shut(g, h) && h.tiles.every((i) => g.board.tiles[i] === Tile.Wall))).toBe(true);
+      still(g, 1);
+      const n = MAZE.thinPer * turn.turns;
+      expect(g.hedgesThin).toBe(n);
+      expect(g.snapshot().hedgesThin).toBe(n);
+      expect(g.snapshot().hedges!.length).toBe(first + n);
+      const thinned = old.slice(0, n);
+      for (const h of thinned) expect(h.tiles.every((i) => g.board.tiles[i] === Tile.Hedge)).toBe(true);
+      for (const h of old.slice(n)) expect(h.tiles.every((i) => g.board.tiles[i] === Tile.Wall)).toBe(true);
+      // The same ones on each side.
+      const keys = new Set(thinned.map((h) => h.tiles.join(",")));
+      for (const h of thinned) expect(keys.has(turn.tiles(h.tiles).join(","))).toBe(true);
+      // One of them cuts like any thin hedge.
+      const h = thinned[0]!;
+      const beside = h.tiles.map(at).flatMap((q) => DIRS.filter((d) => d.x === 0 || d.y === 0).map((d) => pt(q.x + d.x, q.y + d.y))).find((q) => g.board.passable(q, Mover.Walker))!;
+      g.players[0]!.pos = beside;
+      still(g, MAZE.cut);
+      expect(open(g, h)).toBe(true);
+      expect(g.snapshot().hedges![g.hedges.indexOf(h)]).toBeLessThan(0);
+      // And the season comes round again, up to its limit.
+      g.players[0]!.pos = shrine().starts[0]![0]!;
+      still(g, MAZE.thinEvery * (MAZE.thinMax + 2));
+      expect(g.hedgesThin).toBe(old.length);
+      expect(g.snapshot().hedges!.length).toBe(g.hedges.length);
+    });
+
+    it("a player sees through a gap that is open, whatever the round's first board says", () => {
+      const s = shrine(), g = maze();
+      noRoamers(g);
+      const h = g.hedges.find((x) => x.kind === "gate" && x.group === 0)!;
+      still(g, 1);
+      const cells = h.tiles.map(at), xs = cells.map((q) => q.x), ys = cells.map((q) => q.y);
+      const wide = Math.max(...xs) - Math.min(...xs) === 2;
+      // Stand on one face and look across to the lane on the other.
+      const me = wide ? pt(xs[0]! + 1, Math.min(...ys) - 1) : pt(Math.min(...xs) - 1, ys[0]! + 1);
+      const far = wide ? pt(me.x, Math.max(...ys) + 1) : pt(Math.max(...xs) + 1, me.y);
+      g.players[0]!.pos = me;
+      const snap = g.snapshot();
+      const tiles = mazePlan(s).map((p) => p.tiles);
+      // The first board (the client's) has wall there; the snapshot says the gate is down.
+      const seen = sightOf(s.board, snap, tiles, 1)!;
+      expect(seen[far.y * W + far.x]).toBe(1);
+      still(g, MAZE.gateOpen);
+      g.players[0]!.pos = me;
+      expect(sightOf(s.board, g.snapshot(), tiles, 1)![far.y * W + far.x]).toBe(0);
+      expect(sightOf(g.board, g.snapshot(), tiles, 1)![far.y * W + far.x]).toBe(0);
+    });
+
+    it("stays walkable from every gate and back, with nobody ever inside a hedge, through long rounds with bots", () => {
+      for (const [teams, seed] of mazes) {
+        const s = shrineFor("thornwood-maze", teams, seed);
+        const specs: JoinSpec[] = Array.from({ length: teams }, (_, i) => ({ id: i + 1, guild: i as 0, name: `P${i}` }));
+        const g = new Game(s, specs, 11 + seed, teams, { bonfire: true, roundTicks: 5000 });
+        const start = g.players.map((p) => ({ ...p.pos }));
+        const Wd = s.board.width;
+        const states = new Set<string>();
+        // Bots play two of the mazes; on the others everyone stands at their gate while the maze shifts.
+        const bots = seed === 4242 || (teams === 4 && seed === 0), ticks = bots ? 330 : 700;
+        for (let i = 0; i < ticks; i++) {
+          if (bots)
+            for (const p of g.players) {
+              const c = botCommand(g, p.id, BOT_HARD);
+              if (c) g.command(p.id, c);
+            }
+          g.step();
+          for (const q of [...g.players.map((p) => p.pos), ...g.wisps.map((w) => w.pos), ...g.eyes.map((e) => e.pos)]) {
+            const t = g.board.tiles[q.y * Wd + q.x];
+            expect(t === Tile.Wall || t === Tile.Hedge).toBe(false);
+          }
+          // Whatever is open or shut, every guild can reach everywhere and get home.
+          const key = g.hedges.map((h) => (h.solid ? "s" : h.downUntil ? "o" : "x")).join("");
+          if (!states.has(key)) {
+            states.add(key);
+            expect(walksBothWays({ ...s, board: g.board })).toBe(true);
+          }
+        }
+        expect(states.size).toBeGreaterThan(4);
+        expect(g.hedgesThin).toBe(Math.floor(ticks / MAZE.thinEvery) * MAZE.thinPer * (teams > 2 ? 4 : 2));
+        if (bots) expect(g.players.some((p, i) => cheb(p.pos, start[i]!) > 3)).toBe(true);
+      }
+    }, 60000);
+
+    it("gives the same shifts for the same round, tick for tick", () => {
+      const run = () => {
+        const g = new Game(shrineFor("thornwood-maze", 2, 4242), duo, 5, 2, { bonfire: true, roundTicks: 3000 });
+        const out: string[] = [];
+        for (let i = 0; i < 320; i++) {
+          g.step();
+          out.push(g.snapshot().hedges!.join(","));
+        }
+        return out;
+      };
+      expect(run()).toEqual(run());
+    });
   });
 
   it("each player is sent only what they can see", () => {

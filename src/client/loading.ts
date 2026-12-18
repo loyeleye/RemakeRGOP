@@ -1,0 +1,84 @@
+// How much of the 3D world has arrived, and how hard the game may work the machine.
+//
+// Every model and texture the 3D view asks for goes through three's default loading manager,
+// so counting there covers them all: `loadState()` says how many files have been asked for and
+// how many are in, and whether any failed. The lobby's loading bar reads it.
+//
+// `PERF` is the Performance slider's steps. A web page can't ask for "40% of the processor";
+// what it can choose is how often it draws, how sharp it draws, and how soon it starts building
+// a map nobody has picked yet. Each step sets those.
+
+import * as THREE from "three";
+
+let asked = 0;
+let done = 0;
+let failed: string[] = [];
+let busy = false;
+
+const mgr = THREE.DefaultLoadingManager;
+mgr.onStart = () => {
+  busy = true;
+};
+mgr.onProgress = (_url, loaded, total) => {
+  asked = total;
+  done = loaded;
+  busy = loaded < total;
+};
+mgr.onLoad = () => {
+  busy = false;
+  done = asked;
+};
+mgr.onError = (url) => {
+  failed.push(url.split("/").slice(-2).join("/"));
+};
+
+/** Files asked for and arrived so far, whether any are still on their way, and the ones that failed. */
+export function loadState(): { asked: number; done: number; busy: boolean; failed: readonly string[] } {
+  return { asked, done, busy, failed };
+}
+
+/** Forget the failures already told to the player. */
+export function clearLoadFailures() {
+  failed = [];
+}
+
+export interface PerfStep {
+  name: string;
+  hint: string;
+  /** Most frames drawn a second; 0 is as many as the screen shows. */
+  fps: number;
+  /** Most device pixels drawn per CSS pixel. */
+  ratio: number;
+  /** Fewer particles, spires and segments (what a phone gets). */
+  low: boolean;
+  shadows: boolean;
+  /** Seconds the lobby waits on one map before building it behind its picture; 0 never builds it early. */
+  preload: number;
+  /** The lobby shows the live 3D map once it's built, and not only its picture. */
+  liveLobby: boolean;
+}
+
+export const PERF: readonly PerfStep[] = [
+  { name: "Low power", hint: "20 frames a second, soft picture, no shadows. Maps load when the round starts.", fps: 20, ratio: 1, low: true, shadows: false, preload: 0, liveLobby: false },
+  { name: "Balanced", hint: "30 frames a second. The picked map loads quietly in the lobby.", fps: 30, ratio: 1.25, low: false, shadows: true, preload: 3, liveLobby: false },
+  { name: "High", hint: "60 frames a second, sharp picture. The picked map loads quietly in the lobby.", fps: 60, ratio: 1.5, low: false, shadows: true, preload: 1.5, liveLobby: false },
+  { name: "Max", hint: "No limits: every frame your screen can show, and the live map behind the lobby.", fps: 0, ratio: 2, low: false, shadows: true, preload: 0.5, liveLobby: true },
+];
+export const PERF_DEFAULT = 2;
+
+const KEY = "lf-perf";
+export function savedPerf(): number {
+  try {
+    const v = Number(localStorage.getItem(KEY) ?? PERF_DEFAULT);
+    return Number.isInteger(v) && v >= 0 && v < PERF.length ? v : PERF_DEFAULT;
+  } catch {
+    return PERF_DEFAULT;
+  }
+}
+export function savePerf(level: number) {
+  try {
+    localStorage.setItem(KEY, String(level));
+  } catch {
+    /* private mode */
+  }
+}
