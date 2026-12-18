@@ -2306,12 +2306,19 @@ export class World {
     {
       const CX = this.worldX(b, b.center.x), CZ = this.worldZ(b, b.center.y);
       const way = (x: number, y: number) => { const t = b.tiles[Math.round(y) * W + Math.round(x)]; return lane(t) || t === Tile.Gate; };
+      // The tower model is a paler clay than the wall it joins: warm it to the wall's adobe.
+      const sameAdobe = (o: THREE.Object3D) =>
+        o.traverse((q) => {
+          const mt = (q as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+          if (mt?.color) mt.color.set("#d2a070");
+        });
       const pieces: [number, number, number, number][] = [];
       CORNERS.forEach(([x0, y0], i) => {
         const [x1, y1] = CORNERS[(i + 1) % CORNERS.length]!;
         const len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0), n = Math.max(1, Math.round((len - 2.2) / 4)), each = (len - 2.2) / n;
         withModel(`${id}/yards/wall-tower`, (o) => {
           o.position.set(CX + x0, 0, CZ + y0);
+          sameAdobe(o);
           g.add(o);
         });
         let gap: { at: number[]; door: boolean } | null = null;
@@ -2333,16 +2340,31 @@ export class World {
               withModel(`${id}/yards/wall-tower`, (o) => {
                 o.position.set(gx + Math.cos(ang) * half * s, 0, gz + Math.sin(ang) * half * s);
                 o.scale.set(1.15, 1.45, 1.15);
+                sameAdobe(o);
                 g.add(o);
               });
-            const beam = new THREE.Mesh(new THREE.BoxGeometry(half * 2, 0.55, 0.7), new THREE.MeshStandardMaterial({ color: "#c9a06c", roughness: 1 }));
-            beam.position.set(gx, 3.9, gz);
-            beam.rotation.y = -ang;
-            beam.castShadow = true;
-            g.add(beam);
+            // The gate's head is a wall walk between the towers: it butts into their sides below the rim,
+            // so the open tower tops stand clear above it, and a coping and merlons run along its top.
+            const span = half * 2 - 2.5, adobe = new THREE.MeshStandardMaterial({ color: "#a9703f", roughness: 1 }), pale = new THREE.MeshStandardMaterial({ color: "#c08c58", roughness: 1 });
+            const head = new THREE.Group();
+            const walk = new THREE.Mesh(new THREE.BoxGeometry(span, 1.1, 1), adobe);
+            walk.position.y = 3.25;
+            const cope = new THREE.Mesh(new THREE.BoxGeometry(span, 0.14, 1.16), pale);
+            cope.position.y = 3.87;
+            head.add(walk, cope);
+            for (const side of [-0.48, 0.48])
+              for (let q = 0; q < Math.floor(span / 0.9); q++) {
+                const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, 0.2), adobe);
+                tooth.position.set(-span / 2 + 0.45 + q * 0.9, 4.14, side);
+                head.add(tooth);
+              }
+            head.traverse((q) => { q.castShadow = q.receiveShadow = true; });
+            head.position.set(gx, 0, gz);
+            head.rotation.y = -ang;
+            g.add(head);
             for (const s of [-0.5, 0, 0.5]) {
               const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.1), new THREE.MeshStandardMaterial({ color: s ? "#b5452f" : "#2f6f8f", roughness: 1, side: THREE.DoubleSide }));
-              flag.position.set(gx + Math.cos(ang) * half * s, 3.1, gz + Math.sin(ang) * half * s);
+              flag.position.set(gx + Math.cos(ang) * span * 0.6 * s, 2.15, gz + Math.sin(ang) * span * 0.6 * s);
               flag.rotation.y = -ang;
               g.add(flag);
             }
