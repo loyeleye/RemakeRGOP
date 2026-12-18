@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Tile, pt } from "../src/engine/board.js";
 import { Game, type JoinSpec } from "../src/engine/game.js";
 import { buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
-import { MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
+import { ITEM_PRESETS, cleanItems, defaultItems, matchPreset, MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
 
 /** An empty 27x27 shrine: the brazier in the middle, Dawn starts west, Dusk east. */
 function openShrine(): Shrine {
@@ -849,6 +849,23 @@ describe("two slots and multicast", () => {
     expect(MULTICAST_NOTCHES[1]).toBe(2);
     expect(MULTICAST_NOTCHES.at(-1)).toBe(100);
     for (let i = 2; i < MULTICAST_NOTCHES.length; i++) expect(MULTICAST_NOTCHES[i]! / MULTICAST_NOTCHES[i - 1]!).toBeLessThanOrEqual(2);
+  });
+
+  it("presets: Classic is the defaults, each is valid, and any change reads as Custom", () => {
+    const classic = ITEM_PRESETS.find((p) => p.id === "classic")!;
+    expect(classic.items).toEqual(defaultItems());
+    expect(classic.seconds).toBe(20);
+    expect(matchPreset(20, defaultItems())?.id).toBe("classic");
+    expect(matchPreset(0, defaultItems())?.id).toBe("none");
+    for (const p of ITEM_PRESETS) {
+      expect(cleanItems(p.items, defaultItems())).toEqual(p.items);
+      expect(p.seconds === 0 || TOKEN_RATES.some((r) => r.seconds === p.seconds)).toBe(true);
+      if (p.id !== "none") expect(matchPreset(p.seconds, structuredClone(p.items))?.id).toBe(p.id);
+    }
+    const tweaked = defaultItems();
+    tweaked.weights.mud = 7;
+    expect(matchPreset(20, tweaked)).toBeNull();
+    expect(matchPreset(15, defaultItems())).toBeNull();
   });
 
   it("slots: the host can set one or two on every map", () => {

@@ -230,6 +230,33 @@ export function defaultItems(): ItemSettings {
   };
 }
 
+/**
+ * Presets on the power-up screen (Ladi, Dec 2026): one tap sets how often power-ups turn up and
+ * all the Advanced settings. Classic is the default. A preset is lit only while every setting
+ * matches it; anything else reads as Custom.
+ */
+export interface ItemPreset {
+  id: "none" | "calm" | "classic" | "wild";
+  name: string;
+  /** How often power-ups turn up, in seconds (0: Never). */
+  seconds: number;
+  items: ItemSettings;
+}
+export const ITEM_PRESETS: readonly ItemPreset[] = [
+  { id: "none", name: "None", seconds: 0, items: defaultItems() },
+  { id: "calm", name: "Calm", seconds: 30, items: { ...defaultItems(), multicast: [10, 4, 0, 0] } },
+  { id: "classic", name: "Classic", seconds: 20, items: defaultItems() },
+  { id: "wild", name: "Wild", seconds: 10, items: { ...defaultItems(), multicast: [8, 9, 7, 5], slots: 2, doubles: true } },
+];
+
+/** The preset these settings match, if any. With power-ups set to Never, that's None whatever the rest says. */
+export function matchPreset(seconds: number, items: ItemSettings): ItemPreset | null {
+  if (seconds === 0) return ITEM_PRESETS[0]!;
+  const same = (a: ItemSettings, b: ItemSettings) =>
+    a.slots === b.slots && a.doubles === b.doubles && a.multicast.every((v, i) => v === b.multicast[i]) && POWER_KINDS.every((k) => a.weights[k] === b.weights[k]);
+  return ITEM_PRESETS.find((p) => p.seconds === seconds && same(p.items, items)) ?? null;
+}
+
 /** Settings from a client, kept to what's allowed; anything missing or out of range keeps its current value. */
 export function cleanItems(raw: unknown, now: ItemSettings): ItemSettings {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;

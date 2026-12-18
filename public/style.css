@@ -222,21 +222,21 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 /* ---------------------------------------------------------------- lantern-lit controls
  * Splash and lobby: no boxes or field outlines. Words glow like lamplight over the shrine,
  * the chosen one carries a small flame beneath it, and text fields are only a fading underline. */
-:where(.reel, .lineup-lobby) button:where(:not(.card, .flame)) {
+:where(.reel, .lineup-lobby, .items-dlg) button:where(:not(.card, .flame, .tile)) {
   background: none; border: 0; border-radius: 0; color: var(--ink); font-family: var(--f-display); font-weight: 400;
   letter-spacing: 0.08em; padding: 8px 12px; text-shadow: 0 2px 10px #000, 0 0 2px #000; transition: color 0.15s, text-shadow 0.15s;
 }
-:where(.reel, .lineup-lobby) button:where(:not(.card, .flame)):is(:hover, :focus-visible):not(:disabled) {
+:where(.reel, .lineup-lobby, .items-dlg) button:where(:not(.card, .flame, .tile)):is(:hover, :focus-visible):not(:disabled) {
   color: #ffe2b0; outline: none; text-shadow: 0 0 14px rgba(255, 170, 70, 0.95), 0 2px 10px #000;
 }
-:where(.reel, .lineup-lobby) button.ghost { border: 0; color: var(--muted); font-family: var(--f-ui); letter-spacing: 0.04em; font-size: 16px; }
-:where(.reel, .lineup-lobby) button.big {
+:where(.reel, .lineup-lobby, .items-dlg) button.ghost { border: 0; color: var(--muted); font-family: var(--f-ui); letter-spacing: 0.04em; font-size: 16px; }
+:where(.reel, .lineup-lobby, .items-dlg) button.big {
   width: auto; align-self: center; font-size: clamp(21px, 3vw, 27px); padding: 14px 28px; color: #fff3dc;
   background: radial-gradient(ellipse 55% 65% at center, rgba(255, 150, 50, 0.42), transparent 72%);
   text-shadow: 0 0 18px rgba(255, 160, 60, 0.95), 0 2px 8px #000;
 }
-:where(.reel, .lineup-lobby) button.big::before, :where(.reel, .lineup-lobby) button.big::after { content: "✦"; font-size: 0.55em; vertical-align: 0.3em; color: var(--accent); margin: 0 0.7em; }
-:where(.reel, .lineup-lobby) button:disabled { opacity: 0.5; }
+:where(.reel, .lineup-lobby, .items-dlg) button.big::before, :where(.reel, .lineup-lobby, .items-dlg) button.big::after { content: "✦"; font-size: 0.55em; vertical-align: 0.3em; color: var(--accent); margin: 0 0.7em; }
+:where(.reel, .lineup-lobby, .items-dlg) button:disabled { opacity: 0.5; }
 
 /* Text fields: a fading underline on the scene. */
 :where(.reel) input {
@@ -303,7 +303,7 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 .gcol.mine { background: radial-gradient(ellipse 70% 55% at 50% 60%, color-mix(in srgb, var(--gc) 16%, transparent), transparent 72%), radial-gradient(ellipse 85% 75% at 50% 55%, rgba(8, 6, 14, 0.6), transparent 78%); }
 .lineup-lobby::before { content: ""; position: fixed; inset: 0 0 auto; height: 90px; pointer-events: none; z-index: -1; background: linear-gradient(180deg, rgba(8, 6, 14, 0.6), transparent); }
 .gcol .gact button { text-shadow: 0 0 2px #000, 0 2px 10px #000, 0 0 18px rgba(8, 6, 14, 0.9); }
-:where(.reel, .lineup-lobby) button.big { white-space: nowrap; }
+:where(.reel, .lineup-lobby, .items-dlg) button.big { white-space: nowrap; }
 .gcol { background: radial-gradient(closest-side, rgba(8, 6, 14, 0.62), rgba(8, 6, 14, 0.3) 70%, transparent); }
 .gcol.mine { background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 16%, transparent), transparent), radial-gradient(closest-side, rgba(8, 6, 14, 0.62), rgba(8, 6, 14, 0.3) 70%, transparent); }
 .dock { background: none; }
@@ -454,61 +454,90 @@ body.backdrop .menu-music { display: inline-flex; }
 #loadbar b { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #ffb347, #ffe9a0); transition: width 0.25s ease; }
 #loadbar.nobar i { display: none; }
 
-/* The item screen: how often tokens turn up, and which power-ups can. */
-.items-open { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 4px 4px 4px 0; background: none; color: #fff3dc; font-family: var(--f-display); font-size: 17px; font-weight: 400; letter-spacing: 0.06em; text-align: left; text-shadow: 0 0 12px rgba(255, 170, 70, 0.8), 0 2px 8px #000; }
-.items-open .go { color: var(--accent); font-size: 22px; }
-.items-open:hover .go, .items-open:focus-visible .go { text-shadow: 0 0 10px var(--accent); }
-.items-dlg { width: min(640px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 0; border: 1px solid rgba(255, 220, 170, 0.18); border-radius: 16px; background: linear-gradient(180deg, #241f2fee, #15121cf5); color: var(--ink); box-shadow: 0 18px 60px #000c, 0 0 40px rgba(255, 154, 58, 0.12); }
-.items-dlg::backdrop { background: rgba(6, 4, 10, 0.6); backdrop-filter: blur(3px); }
-.items-in { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
-.items-head { display: flex; align-items: baseline; gap: 10px; }
-.items-head h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #e9d9bd; }
-.items-dlg .opt { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 4px 10px; }
-.items-dlg .opt-k { min-width: 0; }
-.items-hint { margin: -4px 0 0; padding: 0; }
-.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
-.items-grid button { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--muted); font-size: 14px; font-weight: 600; text-align: left; }
-.items-grid button .picon { width: 34px; height: 34px; flex: none; margin: 0; opacity: 0.35; filter: grayscale(1); }
-.items-grid button[aria-pressed="true"] { color: #fff3dc; background: color-mix(in srgb, var(--item) 14%, transparent); border-color: var(--item); box-shadow: 0 0 12px color-mix(in srgb, var(--item) 35%, transparent); }
-.items-grid button[aria-pressed="true"] .picon { opacity: 1; filter: drop-shadow(0 0 6px var(--item)); }
-.items-grid button:disabled { opacity: 1; cursor: default; }
-.items-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-.items-foot #items-done { min-width: 96px; }
-@media (max-width: 420px) { .items-grid { grid-template-columns: 1fr 1fr; } .items-grid button { font-size: 13px; } }
 /* Two slots: a moment after one is used, both buttons dim until the other can go. */
 .thumb.use.wait { opacity: 0.55; }
-.items-dlg .rate { min-width: 0; }
-.items-dlg .rate-label { white-space: nowrap; }
-@media (max-width: 480px) { .items-dlg .opt { grid-template-columns: 1fr; } .items-in { padding: 14px 12px; } }
 /* With two slots, both use buttons sit side by side at the top of the pad. */
 .pad.two > :not(.use) { order: 1; }
 
-/* The item screen's Advanced part: slots, multicast odds and each item's frequency. */
-.items-adv { border-top: 1px solid rgba(255, 220, 170, 0.12); padding-top: 8px; display: block; }
-.items-adv > summary { cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #e9d9bd; padding: 6px 0; }
-.items-adv[open] > summary { margin-bottom: 8px; }
-.items-adv h4 { margin: 14px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.items-adv .items-hint { margin: 0 0 6px; }
-.seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button { min-height: 36px; padding: 4px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--muted); font-size: 14px; font-weight: 600; }
-.seg button[aria-pressed="true"] { color: #1b1208; background: var(--accent); border-color: var(--accent); }
-.seg button:disabled { opacity: 1; cursor: default; }
-.wt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2px 16px; }
-.wt { display: grid; grid-template-columns: 26px 7.2em minmax(60px, 1fr) 3.2em; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; }
-.wt .picon { width: 26px; height: 26px; margin: 0; }
-.wt.off { opacity: 0.45; }
-.wt .lit-range { min-width: 0; height: 28px; }
+/* ---------------------------------------------------------------- the item screen
+ * How often tokens turn up and which power-ups can, with Advanced odds. It sits outside the
+ * lobby's markup, so it takes the lobby's lit controls itself (see the :where lists above).
+ * Spacing: 4px inside a group (label, control, note), 18px between groups, 28px above a section. */
+.items-open { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 4px 0 !important; color: #fff3dc; font-size: 17px; letter-spacing: 0.06em; text-align: left; text-shadow: 0 0 12px rgba(255, 170, 70, 0.8), 0 2px 8px #000; }
+.items-open .go { color: var(--accent); font-size: 22px; line-height: 1; }
+.items-dlg { width: min(680px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid rgba(255, 220, 170, 0.18); border-radius: 16px; background: #1b1724; color: var(--ink); font-family: var(--f-ui); box-shadow: 0 18px 60px #000c, 0 0 40px rgba(255, 154, 58, 0.12); }
+/* A plain scrim: a blur over the live 3D lobby costs every frame on low-end phones. */
+.items-dlg::backdrop { background: rgba(6, 4, 10, 0.72); }
+.items-dlg[open] { animation: items-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes items-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .items-dlg[open] { animation: items-fade 80ms linear; } @keyframes items-fade { from { opacity: 0; } } }
+.items-in { display: flex; flex-direction: column; padding: 0 24px; }
+.items-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 12px; padding: 18px 0 12px; background: linear-gradient(#1b1724 80%, rgba(27, 23, 36, 0)); }
+.items-head h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 22px; letter-spacing: 0.08em; color: #f6e7c8; text-shadow: 0 0 16px rgba(255, 170, 70, 0.45); }
+.items-dlg .opt { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 4px 16px; }
+.items-dlg .opt-k { min-width: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.items-dlg .rate { min-width: 0; }
+.items-dlg .rate-label { white-space: nowrap; }
+.items-dlg .lit-range:disabled { opacity: 1; }
+/* A group's note sits just under its control, indented to the control's column. */
+.items-note { margin: 4px 0 0 calc(6.6em + 16px); font-size: 14px; line-height: 1.4; color: var(--muted); }
+.items-group { margin-top: 18px; }
+.items-group:first-child { margin-top: 0; }
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 10px; margin-top: 18px; }
+.items-grid button.tile { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.14); color: var(--muted); font: 600 15px/1.2 var(--f-ui); letter-spacing: 0.01em; text-align: left; white-space: nowrap; transition: background 120ms, border-color 120ms, box-shadow 120ms, color 120ms; }
+.items-grid button.tile:active:not(:disabled) { transform: scale(0.97); }
+.items-grid button.tile[aria-pressed="true"] { --lift: color-mix(in srgb, var(--item) 75%, #fff); color: #fff3dc; background: color-mix(in srgb, var(--item) 14%, transparent); border: 1px solid var(--lift); box-shadow: 0 0 12px color-mix(in srgb, var(--lift) 35%, transparent); }
+.items-grid button.tile:disabled { opacity: 1; cursor: default; }
+/* Icons sit in a small lit socket with a warm rim, so the dark ones (Darkness, Static Chain) don't sink into the panel. */
+.items-dlg .picon { flex: none; margin: 0; padding: 3px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 236, 210, 0.22), rgba(255, 236, 210, 0) 70%); filter: drop-shadow(0 0 1px rgba(255, 240, 220, 0.85)); }
+.items-grid .picon { width: 36px; height: 36px; }
+.items-grid button.tile[aria-pressed="false"] .picon { filter: grayscale(1) brightness(1.7) drop-shadow(0 0 1px rgba(255, 240, 220, 0.5)); opacity: 0.45; }
+.items-desc { min-height: 2.8em; margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.items-desc b { color: #fff3dc; font-weight: 600; }
+.items-adv { margin-top: 18px; border-top: 1px solid rgba(255, 220, 170, 0.12); padding-top: 6px; }
+.items-adv > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; font-family: var(--f-display); font-size: 17px; letter-spacing: 0.08em; color: #e9d9bd; }
+.items-adv > summary::-webkit-details-marker { display: none; }
+.items-adv > summary::before { content: "›"; color: var(--accent); font-size: 20px; transition: transform 160ms; }
+.items-adv[open] > summary::before { transform: rotate(90deg); }
+.items-adv[open] > summary { margin-bottom: 10px; }
+.items-adv h4 { margin: 28px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #e9d9bd; }
+.items-adv h4 + .items-sub { margin: 4px 0 10px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.items-dlg .choice button { min-height: 44px; }
+.wt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 32px; }
+/* One column template for every slider row, so all the sliders start at the same x. */
+.wt { --tint: var(--item, var(--accent)); --heat: 0.5; display: grid; grid-template-columns: 30px 7em minmax(60px, 1fr); align-items: center; gap: 10px; min-height: 44px; font-size: 15px; contain: layout paint; }
+.wt .picon { width: 30px; height: 30px; }
+.wt .pips { display: flex; gap: 3px; justify-content: center; }
+.wt .pips i { width: 5px; height: 5px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 5px var(--tint); }
 .wt .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wt-multi { grid-template-columns: 7.2em minmax(60px, 1fr) 3.2em; }
-
-/* No numbers on the item screen's sliders: notches to eyeball instead (ten steps). */
-.wt { grid-template-columns: 26px 7.2em minmax(60px, 1fr); }
-.wt-multi { grid-template-columns: 7.2em minmax(60px, 1fr); }
-.wt .lit-range { background: repeating-linear-gradient(90deg, rgba(255, 240, 220, 0.32) 0 2px, transparent 2px calc(10% - 0.2px)) 11px 50% / calc(100% - 20px) 10px no-repeat, linear-gradient(rgba(255, 240, 220, 0.32), rgba(255, 240, 220, 0.32)) calc(100% - 11px) 50% / 2px 10px no-repeat; }
-/* The item screen's sliders take a colour: each item its token's, the multicast ones an ember that
-   burns hotter as it rises. The glow grows with the value (--heat, 0 to 1, set by the page). */
-.wt { --tint: var(--item, var(--accent)); --heat: 0.5; }
+.wt.off .nm { color: var(--muted); }
+.wt.off .lit-range, .wt.off .picon, .wt.off .pips { opacity: 0.45; }
+/* Notches: ten steps, one layer, lined up with the thumb's stops. */
+.wt .lit-range { min-width: 0; height: 32px; touch-action: pan-y; background: repeating-linear-gradient(90deg, rgba(255, 240, 220, 0.32) 0 2px, transparent 2px calc((100% - 2px) / 10)) 11px 50% / calc(100% - 20px) 10px no-repeat; }
+/* Each slider in a colour: an item its token's, the multicast ones an ember that burns hotter as it rises; the glow grows with the value (--heat). */
 .wt .lit-range::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--tint) var(--fill, 0%), rgba(255, 255, 255, 0.18) var(--fill, 0%)); box-shadow: 0 0 calc(3px + var(--heat) * 12px) color-mix(in srgb, var(--tint) calc(15% + var(--heat) * 55%), transparent); }
 .wt .lit-range::-moz-range-progress { background: var(--tint); box-shadow: 0 0 calc(3px + var(--heat) * 12px) color-mix(in srgb, var(--tint) calc(15% + var(--heat) * 55%), transparent); }
 .wt .lit-range::-webkit-slider-thumb { background: radial-gradient(circle at 50% 58%, #fff 0 16%, color-mix(in srgb, var(--tint) 55%, #fff) 36%, var(--tint) 58%, transparent 72%); box-shadow: 0 0 calc(4px + var(--heat) * 16px) color-mix(in srgb, var(--tint) calc(30% + var(--heat) * 70%), transparent); }
 .wt .lit-range::-moz-range-thumb { background: radial-gradient(circle at 50% 58%, #fff 0 16%, color-mix(in srgb, var(--tint) 55%, #fff) 36%, var(--tint) 58%, transparent 72%); box-shadow: 0 0 calc(4px + var(--heat) * 16px) color-mix(in srgb, var(--tint) calc(30% + var(--heat) * 70%), transparent); }
+/* The footer stays pinned: Done is always in reach. Quiet resets on the left, Done on the right. */
+.items-foot { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 4px; margin-top: 20px; padding: 14px 0 max(14px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(255, 220, 170, 0.14); background: linear-gradient(rgba(27, 23, 36, 0.92), #1b1724 40%); }
+.items-foot .grow { flex: 1; }
+.items-dlg .items-foot button { min-height: 44px; }
+.items-dlg .items-foot button.ghost { font-size: 15px; padding: 8px 10px; }
+.items-dlg button.done { width: auto; font-size: 20px; padding: 8px 6px; }
+@media (max-width: 480px) {
+  .items-in { padding: 0 16px; }
+  .items-dlg .opt { grid-template-columns: 1fr; gap: 4px; }
+  .items-note { margin-left: 0; }
+  .items-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .items-grid button.tile { font-size: 14px; gap: 8px; padding: 6px 8px; }
+  .wt { grid-template-columns: 30px 6.4em minmax(60px, 1fr); min-height: 48px; }
+  .items-dlg button.done { font-size: 18px; }
+  .items-dlg button.done::before, .items-dlg button.done::after { margin: 0 0.4em; }
+}
+
+/* The power-up screen's presets, and the undo after one. */
+.items-dlg .choice button[data-id="custom"]:disabled { opacity: 1; cursor: default; }
+.items-undo { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 15px; color: var(--muted); white-space: nowrap; }
+.items-undo[hidden] { display: none; }
+.items-dlg .items-undo button.ghost { color: var(--accent); font-size: 15px; padding: 8px 10px; }

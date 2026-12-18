@@ -6,7 +6,7 @@ import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loadi
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { ITEM_WEIGHT, MULTICAST_NOTCHES, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
+import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
@@ -685,8 +685,8 @@ function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
   // A map's own power-ups (Thornwood's grove Solar Jumps and its Tailwinds) aren't announced: they just show up.
   const fresh = (now.power?.tokens ?? []).filter((t) => !seen.has(t.id) && t.kind !== "speed" && t.until < 1e8);
   // A multicast drops several at once: one toast names them all.
-  if (fresh.length === 1) toast(`A ${POWER_NAMES[fresh[0]!.kind]} token appeared`, fresh[0]!.kind);
-  else if (fresh.length > 1) toast(`${fresh.length} tokens appeared: ${fresh.map((t) => POWER_NAMES[t.kind]).join(", ")}`, fresh[0]!.kind);
+  if (fresh.length === 1) toast(`${/^[AEIOU]/.test(POWER_NAMES[fresh[0]!.kind]) ? "An" : "A"} ${POWER_NAMES[fresh[0]!.kind]} power-up appeared`, fresh[0]!.kind);
+  else if (fresh.length > 1) toast(`${fresh.length} power-ups appeared: ${fresh.map((t) => POWER_NAMES[t.kind]).join(", ")}`, fresh[0]!.kind);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -1134,10 +1134,12 @@ function itemsSummary() {
   const it = itemSettings();
   const on = POWER_KINDS.filter((k) => it.weights[k] > 0).length;
   const rate = room?.tokenRate ?? 0;
-  if (rate === 0 || on === 0) return "Off";
-  const count = on === POWER_KINDS.length ? `all ${on}` : `${on} of ${POWER_KINDS.length}`;
-  const slots = it.slots ? ` · ${it.slots === 1 ? "one slot" : "two slots"}` : "";
-  return `${TOKEN_RATES[rate]?.name ?? ""} · ${count}${slots}`;
+  const preset = matchPreset(TOKEN_RATES[rate]?.seconds ?? 0, it);
+  if (rate === 0 || on === 0) return preset?.id === "none" ? "None" : "Off";
+  const every = (TOKEN_RATES[rate]?.name ?? "").toLowerCase();
+  if (preset) return `${preset.name} · ${every}`;
+  const count = on === POWER_KINDS.length ? `all ${on}` : `${on} on`;
+  return `Custom · ${every} · ${count}`;
 }
 
 const SLOT_CHOICES: { v: 0 | 1 | 2; name: string }[] = [
@@ -1147,11 +1149,20 @@ const SLOT_CHOICES: { v: 0 | 1 | 2; name: string }[] = [
 ];
 const MULTI_NAMES = ["One", "Two", "Three", "Four"];
 
-/** A slider row: optional icon, name and a notched 0..max slider (no numbers: eyeball it). `send` gets the new value on release. */
-function weightRow(name: string, max: number, send: (v: number) => void, icon?: PowerKind) {
+/**
+ * A slider row: an item's icon (or 1 to 4 ember pips for "tokens at once"), name and a notched
+ * 0..max slider (no numbers: eyeball it). `send` gets the new value on release.
+ */
+function weightRow(name: string, max: number, send: (v: number) => void, icon: PowerKind | number) {
   const row = document.createElement("label");
-  row.className = icon ? "wt" : "wt wt-multi";
-  if (icon) {
+  row.className = "wt";
+  if (typeof icon === "number") {
+    const pips = document.createElement("span");
+    pips.className = "pips";
+    pips.setAttribute("aria-hidden", "true");
+    pips.append(...Array.from({ length: icon }, () => document.createElement("i")));
+    row.append(pips);
+  } else {
     row.style.setProperty("--item", POWER_COLORS[icon]);
     row.append(powerIcon(icon));
   }
@@ -1165,7 +1176,7 @@ function weightRow(name: string, max: number, send: (v: number) => void, icon?: 
   input.max = String(max);
   input.step = "1";
   input.setAttribute("aria-label", name);
-  input.oninput = () => renderSliders();
+  input.oninput = () => renderSlider(row);
   input.onchange = () => send(Number(input.value));
   row.append(nm, input);
   return row;
@@ -1174,16 +1185,38 @@ function weightRow(name: string, max: number, send: (v: number) => void, icon?: 
 function buildItems() {
   const grid = $("items-grid");
   if (grid.childElementCount) return;
+  $("items-desc").textContent = "Point at or tap a power-up to see what it does.";
+  $("items-presets").replaceChildren(
+    ...[...ITEM_PRESETS, null].map((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.id = p?.id ?? "custom";
+      b.textContent = p?.name ?? "Custom";
+      if (p) b.onclick = () => pickPreset(p);
+      return b;
+    }),
+  );
   grid.replaceChildren(
     ...POWER_KINDS.map((k) => {
       const b = document.createElement("button");
       b.type = "button";
+      b.className = "tile";
       b.dataset.kind = k;
       b.style.setProperty("--item", POWER_COLORS[k]);
       b.title = POWER_BLURBS[k];
       b.append(powerIcon(k), document.createTextNode(POWER_NAMES[k]));
-      // A tap switches it off, or back on in the middle of its slider.
-      b.onclick = () => sendItems({ weights: { ...itemSettings().weights, [k]: itemSettings().weights[k] > 0 ? 0 : ITEM_WEIGHT.start } });
+      // A tap switches it off, or back on where its slider last was. The tile shows the change
+      // at once; only the changed item is sent, so two quick taps can't undo each other.
+      b.onclick = () => {
+        const w = itemSettings().weights[k];
+        const on = b.getAttribute("aria-pressed") !== "true";
+        if (!on && w > 0) lastWeight.set(k, w);
+        b.setAttribute("aria-pressed", String(on));
+        describeItem(k);
+        sendItems({ weights: { [k]: on ? lastWeight.get(k) ?? ITEM_WEIGHT.start : 0 } as Record<PowerKind, number> });
+      };
+      // Phones have no hover: the line under the tiles says what the last one touched does.
+      b.onpointerenter = b.onfocus = () => describeItem(k);
       return b;
     }),
   );
@@ -1209,31 +1242,53 @@ function buildItems() {
   );
   $("items-multi").replaceChildren(
     ...MULTI_NAMES.map((name, i) =>
-      weightRow(`${name} at once`, MULTICAST_NOTCHES.length - 1, (v) => {
-        const multicast = [...itemSettings().multicast];
-        multicast[i] = v;
-        sendItems({ multicast });
-      }),
+      weightRow(
+        `${name} at once`,
+        MULTICAST_NOTCHES.length - 1,
+        (v) => {
+          // Only this slider's value (the others go as gaps the room leaves as they are).
+          const multicast: (number | null)[] = [null, null, null, null];
+          multicast[i] = v;
+          sendItems({ multicast: multicast as number[] });
+        },
+        i + 1,
+      ),
     ),
   );
-  $("items-weights").replaceChildren(...POWER_KINDS.map((k) => weightRow(POWER_NAMES[k], ITEM_WEIGHT.max, (v) => sendItems({ weights: { ...itemSettings().weights, [k]: v } }), k)));
+  $("items-weights").replaceChildren(...POWER_KINDS.map((k) => weightRow(POWER_NAMES[k], ITEM_WEIGHT.max, (v) => sendItems({ weights: { [k]: v } as Record<PowerKind, number> }), k)));
 }
 
-/** Each slider's lit track, and its row greyed out at zero (live while one is dragged). */
-function renderSliders() {
-  for (const id of ["items-multi", "items-weights"]) {
-    const rows = [...$(id).children] as HTMLElement[];
-    const vals = rows.map((r) => Number(r.querySelector("input")!.value));
-    rows.forEach((r, i) => {
-      r.classList.toggle("off", vals[i] === 0);
-      const heat = vals[i]! / Number(r.querySelector("input")!.max);
-      r.style.setProperty("--heat", heat.toFixed(2));
-      // Tokens at once: a dim ember low down, a pale white-gold at the top.
-      if (id === "items-multi") r.style.setProperty("--tint", `hsl(${Math.round(16 + heat * 32)} ${Math.round(85 + heat * 15)}% ${Math.round(42 + heat * 36)}%)`);
-      const input = r.querySelector("input")!;
-      input.style.setProperty("--fill", `${(vals[i]! / Number(input.max)) * 100}%`);
-    });
-  }
+/** One slider row's lit track, colour and glow, greyed out at zero (live while it's dragged). */
+function renderSlider(row: HTMLElement) {
+  const input = row.querySelector("input")!;
+  const v = Number(input.value);
+  const heat = v / Number(input.max);
+  row.classList.toggle("off", v === 0);
+  row.style.setProperty("--heat", heat.toFixed(2));
+  // Tokens at once: a dim ember low down, a pale white-gold at the top.
+  if (row.parentElement?.id === "items-multi") row.style.setProperty("--tint", `hsl(${Math.round(16 + heat * 32)} ${Math.round(85 + heat * 15)}% ${Math.round(42 + heat * 36)}%)`);
+  input.style.setProperty("--fill", `${heat * 100}%`);
+}
+const renderSliders = () => document.querySelectorAll<HTMLElement>("#items-dlg .wt").forEach(renderSlider);
+
+/** Each item's slider value from before a tap switched it off, so switching it back on restores it. */
+const lastWeight = new Map<PowerKind, number>();
+
+/** The line under the tiles: what an item does. */
+function describeItem(k: PowerKind) {
+  const el = $("items-desc");
+  el.replaceChildren(Object.assign(document.createElement("b"), { textContent: POWER_NAMES[k] }), document.createTextNode(` · ${POWER_BLURBS[k]}`));
+}
+
+/** The note under How often, from the "tokens at once" sliders as they stand. */
+function dropsNote(notches: readonly number[]) {
+  const w = multicastWeights(notches);
+  const total = w.reduce((a, b) => a + b, 0);
+  const multi = total > 0 ? 1 - w[0]! / total : 0;
+  if (multi === 0) return "Power-ups turn up one at a time.";
+  const how =
+    multi < 0.25 ? "mostly turn up one at a time, now and then two or more at once" : multi < 0.5 ? "turn up one at a time or, often, two or more at once" : multi < 0.85 ? "mostly turn up two or more at once" : "almost always turn up several at once";
+  return `Power-ups ${how}, each a different one.`;
 }
 
 function renderItems(host: boolean) {
@@ -1241,8 +1296,16 @@ function renderItems(host: boolean) {
   const it = itemSettings();
   $("items-sum").textContent = itemsSummary();
   $("items-host").hidden = host;
-  $<HTMLButtonElement>("items-reset").hidden = !host;
-  $<HTMLButtonElement>("items-none").hidden = !host;
+  const preset = matchPreset(TOKEN_RATES[room?.tokenRate ?? 0]?.seconds ?? 0, it);
+  for (const b of $("items-presets").querySelectorAll<HTMLButtonElement>("button")) {
+    const custom = b.dataset.id === "custom";
+    b.setAttribute("aria-pressed", String(custom ? !preset : b.dataset.id === preset?.id));
+    // Custom isn't something to pick: it lights up once you change anything by hand.
+    b.disabled = !host || custom;
+    b.hidden = custom && !!preset;
+  }
+  $("items-done").textContent = host ? "Done" : "Close";
+  $("items-drops").textContent = dropsNote(it.multicast);
   for (const b of $("items-grid").querySelectorAll<HTMLButtonElement>("button")) {
     b.setAttribute("aria-pressed", String(it.weights[b.dataset.kind as PowerKind] > 0));
     b.disabled = !host;
@@ -1267,8 +1330,30 @@ function renderItems(host: boolean) {
 }
 
 $("items-open").onclick = () => $<HTMLDialogElement>("items-dlg").showModal();
-$("items-reset").onclick = () => sendItems(defaultItems());
-$("items-none").onclick = () => sendItems({ weights: Object.fromEntries(POWER_KINDS.map((k) => [k, 0])) as Record<PowerKind, number> });
+
+/** Apply a whole set of settings (a preset, or an undo): how often, and everything in Advanced. */
+function applyItems(rate: number, items: ItemSettings) {
+  sendItems(items);
+  link?.send({ t: "tokenRate", rate });
+}
+
+let undoTimer = 0;
+/** A preset replaces everything the host set, so for 8 s it can be taken back. */
+function pickPreset(p: ItemPreset) {
+  const before = { rate: room?.tokenRate ?? 0, items: structuredClone(itemSettings()) };
+  if (matchPreset(TOKEN_RATES[before.rate]?.seconds ?? 0, before.items)?.id === p.id) return;
+  lastWeight.clear();
+  applyItems(Math.max(0, TOKEN_RATES.findIndex((r) => r.seconds === p.seconds)), p.items);
+  $("items-undo-text").textContent = `${p.name} set.`;
+  $("items-undo").hidden = false;
+  $("items-undo-btn").onclick = () => {
+    applyItems(before.rate, before.items);
+    $("items-undo").hidden = true;
+  };
+  clearTimeout(undoTimer);
+  undoTimer = window.setTimeout(() => ($("items-undo").hidden = true), 8000);
+}
+
 
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
 /** The Performance slider's step (src/client/loading.ts), kept on this device. */

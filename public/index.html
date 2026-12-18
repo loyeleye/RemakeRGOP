@@ -152,31 +152,42 @@
   </div>
   <dialog id="items-dlg" class="items-dlg" aria-labelledby="items-title">
     <form method="dialog" class="items-in">
-      <div class="items-head"><h3 id="items-title">Items</h3><small id="items-host" class="host-note">set by the host</small></div>
-      <div class="opt"><label class="opt-k" for="token-rate">How often</label>
-        <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="12" step="1" value="0" aria-describedby="token-rate-label" />
-        <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
-      <p class="opt-hint items-hint">Tokens often turn up two at a time, now and then three or four, each a different power-up.</p>
+      <div class="items-head"><h3 id="items-title">Power-ups</h3><small id="items-host" class="host-note">Only the host can change these</small></div>
+      <div class="items-group">
+        <div class="opt"><span class="opt-k" id="items-preset-k">Preset</span>
+          <div id="items-presets" class="choice" role="group" aria-labelledby="items-preset-k"></div></div>
+      </div>
+      <div class="items-group">
+        <div class="opt"><label class="opt-k" for="token-rate">How often</label>
+          <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="12" step="1" value="0" aria-describedby="token-rate-label items-drops" />
+          <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+        <p id="items-drops" class="items-note"></p>
+      </div>
       <div id="items-grid" class="items-grid" role="group" aria-label="Power-ups that can turn up"></div>
+      <p id="items-desc" class="items-desc" aria-live="polite"></p>
       <details id="items-adv" class="items-adv">
         <summary>Advanced</summary>
-        <div class="opt"><span class="opt-k" id="items-slots-k">Slots</span>
-          <div id="items-slots" class="seg" role="group" aria-labelledby="items-slots-k"></div></div>
-        <p class="opt-hint items-hint">Auto: two on the maps built for Bonfire, one everywhere else.</p>
-        <div class="opt"><span class="opt-k" id="items-doubles-k">Doubles</span>
-          <div id="items-doubles" class="seg" role="group" aria-labelledby="items-doubles-k"></div></div>
-        <p class="opt-hint items-hint">With two slots, whether you can hold two of the same power-up.</p>
-        <h4>Tokens at once</h4>
-        <p class="opt-hint items-hint">Each slider counts against the others: raise one to make it more likely than the rest.</p>
+        <div class="items-group">
+          <div class="opt"><span class="opt-k" id="items-slots-k">Slots</span>
+            <div id="items-slots" class="choice" role="group" aria-labelledby="items-slots-k"></div></div>
+          <p class="items-note">Auto: two on the maps built for Bonfire, one everywhere else.</p>
+        </div>
+        <div class="items-group">
+          <div class="opt"><span class="opt-k" id="items-doubles-k">Doubles</span>
+            <div id="items-doubles" class="choice" role="group" aria-labelledby="items-doubles-k"></div></div>
+          <p class="items-note">With two slots, whether you can hold two of the same power-up.</p>
+        </div>
+        <h4>Power-ups at once</h4>
+        <p class="items-sub">Each slider counts against the others: raise one to make it more likely than the rest.</p>
         <div id="items-multi" class="wt-list"></div>
         <h4>How often each turns up</h4>
-        <p class="opt-hint items-hint">Each counts against the others. All the way down turns an item off.</p>
+        <p class="items-sub">Each counts against the others. All the way down turns an item off.</p>
         <div id="items-weights" class="wt-list"></div>
       </details>
       <div class="items-foot">
-        <button type="button" id="items-reset" class="ghost small">Reset</button>
-        <button type="button" id="items-none" class="ghost small">All off</button>
-        <button id="items-done" class="small" value="done">Done</button>
+        <p id="items-undo" class="items-undo" aria-live="polite" hidden><span id="items-undo-text"></span><button type="button" id="items-undo-btn" class="ghost">Undo</button></p>
+        <span class="grow"></span>
+        <button id="items-done" class="big done" value="done">Done</button>
       </div>
     </form>
   </dialog>
