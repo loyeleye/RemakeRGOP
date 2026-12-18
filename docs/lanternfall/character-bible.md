@@ -1,6 +1,8 @@
 # Lanternfall character bible, v2 (story thread, 1 Dec 2026, DRAFT for Ladi)
 
 
+**All Part 2 lines are final [L, 17 Dec 4:52 PM, build thread: "Take off all draft lines for Part 2"].** Every Part 2 line marked [D] or DRAFT in these pages now counts as ruled, with no words changed. The build shows no draft mark in Part 2 from preview 452. Marks below are kept as a record of who wrote each line.
+
 **Arc names [L, 10 Dec 10:50 PM]:** Arc 1 Dusk, Arc 2 Midnight, Arc 3 Daybreak, Arc 4 Eclipse. Part names stay Kindling (1), Blaze (2), Ash (3).
 
 Ladi, 1 Dec 4:57 PM: "we should have our own character bible: Store core traits, motivations, secrets, speech
