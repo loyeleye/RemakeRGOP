@@ -304,7 +304,7 @@ function renderLobby() {
   gold.checked = !!m.golden;
   $("opt-target").hidden = m.mode !== "score";
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
-  const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams).bonfireRange : undefined;
+  const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
   const len = ownLen ? { min: ownLen[0], max: ownLen[1] } : secondsRange(m.mode);
   $<HTMLInputElement>("match-len").min = String(len.min);
   $<HTMLInputElement>("match-len").max = String(len.max);
@@ -525,7 +525,7 @@ function renderHud() {
   const fireNote = "";
   renderMatchNote(m?.mode, s);
   const left = s ? total - s.tick : total;
-  const tide = shrineFor(room.shrine, room.teams).gimmicks.tide;
+  const tide = shrineFor(room.shrine, room.teams, room.seed).gimmicks.tide;
   const tideNote = tide && s && room.phase !== "countdown" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
   $("ticks").textContent =
     room.phase === "countdown"
@@ -745,7 +745,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   }
   if (best) return { action: { kind: "staff", wisp: best.id }, wisp: best.id };
   const tile: Pt = { x: Math.floor(t.x), y: Math.floor(t.y) };
-  const board = shrineFor(room.shrine, room.teams).board;
+  const board = shrineFor(room.shrine, room.teams, room.seed).board;
   if (!board.inside(tile)) return null;
   // A tap on a wall or pool still walks as close to it as the path allows.
   return { action: { kind: "walk", to: tile }, wisp: null };
@@ -811,7 +811,7 @@ const endPointer = (e: PointerEvent) => {
   // Mini-map tap: pan there.
   const r = minimapRect;
   if (cam.compact && x >= r.x && y >= r.y && x <= r.x + r.w && y <= r.y + r.h && room) {
-    const b = shrineFor(room.shrine, room.teams).board;
+    const b = shrineFor(room.shrine, room.teams, room.seed).board;
     cam.cx = ((x - r.x) / r.w) * b.width;
     cam.cy = ((y - r.y) / r.h) * b.height;
     cam.follow = false;
@@ -835,7 +835,7 @@ const endPointer = (e: PointerEvent) => {
       aim = null;
       return;
     }
-    if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
+    if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams, room.seed).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
     act({ use: { at } });
     aim = null;
     return;
@@ -964,7 +964,7 @@ let stickTimer = 0;
 const stickWalk = () => {
   const p = snap?.players.find((q) => q.id === me);
   if (!p || !stickDir || !room) return;
-  const b = shrineFor(room.shrine, room.teams).board;
+  const b = shrineFor(room.shrine, room.teams, room.seed).board;
   const to = { x: Math.max(0, Math.min(b.width - 1, p.x + stickDir[0] * 3)), y: Math.max(0, Math.min(b.height - 1, p.y + stickDir[1] * 3)) };
   act({ action: { kind: "walk", to } });
 };
@@ -1314,7 +1314,7 @@ function frame(now: number) {
     cam.scale = 0;
   }
   if (!snap) return;
-  const shrine = shrineFor(room.shrine, room.teams);
+  const shrine = shrineFor(room.shrine, room.teams, room.seed);
   if (!world) {
     world = new World(canvas, cam);
     world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
@@ -1454,7 +1454,7 @@ function debugTick(s: GameSnapshot, bots: BotDebug[]) {
     debugLog.length = 0;
   }
   lastDebugTick = s.tick;
-  const shrine = room ? shrineFor(room.shrine, room.teams) : null;
+  const shrine = room ? shrineFor(room.shrine, room.teams, room.seed) : null;
   const c = shrine?.board.center ?? { x: 0, y: 0 };
   const off = (x: number, y: number) => `(${x - c.x >= 0 ? "+" : ""}${x - c.x},${y - c.y >= 0 ? "+" : ""}${y - c.y})`;
   const you = s.players.find((p) => p.id === me);

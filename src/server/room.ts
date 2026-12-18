@@ -4,7 +4,7 @@
 
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
-import { SHRINE_DEFS, shrineById, shrineFor } from "../engine/maps.js";
+import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
 import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
@@ -302,7 +302,8 @@ export class Room {
     const connected = this.seats.filter((s) => s.connected);
     if (connected.length === 0) return;
     this.game = new Game(
-      shrineFor((this.shrine = this.leading()), this.teams),
+      // A maze map is redrawn for every round.
+      shrineFor((this.shrine = this.leading()), this.teams, (this.mazeSeed = reshuffles(this.shrine) ? 1 + (this.seed() % 2147483646) : 0)),
       connected.map((s) => ({ id: s.id, guild: s.guild, name: s.name })),
       this.seed(),
       undefined,
@@ -370,6 +371,9 @@ export class Room {
     for (const s of this.seats) s.send?.({ t: "tick", snap: this.game.snapshotFor(s.id, snap), tickMs: TICK_MS });
   }
 
+  /** The seed of the maze being played, on a map that's redrawn each round; 0 otherwise. */
+  private mazeSeed = 0;
+
   view(): RoomView {
     return {
       code: this.code,
@@ -377,6 +381,7 @@ export class Room {
       host: this.host,
       shrine: this.leading(),
       teams: this.teams,
+      ...(this.mazeSeed && reshuffles(this.leading()) ? { seed: this.mazeSeed } : {}),
       powerups: this.powerups,
       tokenRate: this.tokenRate,
       match: { ...this.match, seconds: this.seconds() },

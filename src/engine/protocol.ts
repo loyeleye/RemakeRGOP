@@ -39,6 +39,8 @@ export interface RoomView {
   shrine: string;
   /** Teams this round: 2, 3 or 4. With 3 or 4 the round is played on the four-way island. */
   teams: number;
+  /** On a map that's redrawn each round (Thornwood Maze): the seed of this round's maze. */
+  seed?: number;
   /** Power-ups on the field (the multiplayer demo): on whenever tokenRate isn't Never. */
   powerups: boolean;
   /** How often tokens appear: an index into TOKEN_RATES, 0 (Never) up to the last, a token every 5 s. */

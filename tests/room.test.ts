@@ -151,6 +151,37 @@ describe("room", () => {
     expect(sa.wisps.length).toBeLessThan(30);
   });
 
+  it("Thornwood Maze is redrawn for every round, and tells each screen which maze it is", () => {
+    const clock = manualClock();
+    let n = 100;
+    const room = new Room("ABCD", clock, () => n++);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "match", mode: "bonfire" });
+    expect(a.last("room")!.room.seed).toBeUndefined();
+    a.send({ t: "shrine", shrine: "thornwood-maze" });
+    a.send({ t: "start" });
+    const first = a.last("room")!.room.seed;
+    expect(first).toBeGreaterThan(0);
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    // The round is played on that maze: the player stands at its gate.
+    const me = a.last("tick")!.snap.players[0]!;
+    const maze = shrineFor("thornwood-maze", 2, first);
+    expect(maze.seed).toBe(first);
+    expect(maze.starts.some((st) => st.some((p) => p.x === me.x && p.y === me.y))).toBe(true);
+    for (let i = 0; i < 700; i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe("results");
+    a.send({ t: "lobby" });
+    a.send({ t: "start" });
+    expect(a.last("room")!.room.seed).toBeGreaterThan(0);
+    expect(a.last("room")!.room.seed).not.toBe(first);
+    // Another map has no seed.
+    for (let i = 0; i < COUNTDOWN_TICKS + 700; i++) clock.fire();
+    a.send({ t: "lobby" });
+    a.send({ t: "shrine", shrine: "ember-road" });
+    expect(a.last("room")!.room.seed).toBeUndefined();
+  });
+
   it("match settings: a timed round of the chosen length, or a race to a score", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);

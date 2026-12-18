@@ -14,6 +14,7 @@
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
+import { mazeLayout } from "./maze.js";
 
 /** A set piece from a shrine's model kit. */
 export interface Dress {
@@ -439,6 +440,8 @@ export function ringWalls(ring: Ring): Pt[] {
 
 export interface Shrine {
   id: string;
+  /** A maze redrawn from a seed (`shrineFor` with a seed) carries it; the map as first drawn has none. */
+  seed?: number;
   name: string;
   blurb: string;
   board: Board;
@@ -2435,8 +2438,9 @@ export function allShrines(): Shrine[] {
  * The layout for a round with this many teams: the usual island for 2, the four-way island for
  * 3 or 4 (with 3, one side stays empty). Same id either way, so the look and theme match.
  */
-export function shrineFor(id: string, teams: number): Shrine {
+export function shrineFor(id: string, teams: number, seed = 0): Shrine {
   const base = shrineById(id);
+  if (seed && base.gimmicks.maze) return mazeShrine(base.id, teams, seed);
   if (teams <= 2 || base.maxGuilds < teams) return base;
   let four = FOUR_WAY.get(base.id);
   if (!four) {
@@ -2445,4 +2449,72 @@ export function shrineFor(id: string, teams: number): Shrine {
   }
   if (teams >= 4) return four;
   return { ...four, teams, wispSpawns: four.wispSpawns.slice(0, teams), starts: four.starts.slice(0, teams) };
+}
+
+/** Whether this map is redrawn from a new seed each round. */
+export function reshuffles(id: string): boolean {
+  return !!SHRINE_DEFS.find((d) => d.id === id)?.gimmicks?.maze;
+}
+
+/** True if every walkable tile can be walked to from each gate and walked home from (a slide goes one way). */
+export function walksBothWays(s: Shrine): boolean {
+  const b = s.board, W = b.width;
+  const out: number[][] = [], back: number[][] = [];
+  let all = 0;
+  for (let i = 0; i < b.tiles.length; i++) {
+    const p = pt(i % W, Math.floor(i / W));
+    if (!b.passable(p, Mover.Walker)) continue;
+    all++;
+    for (const d of DIRS) {
+      if (!b.canStep(p, d.x, d.y, Mover.Walker)) continue;
+      const k = i + d.y * W + d.x;
+      (out[i] ??= []).push(k);
+      (back[k] ??= []).push(i);
+    }
+  }
+  for (const st of s.starts)
+    for (const g of [out, back]) {
+      const from = st[0]!.y * W + st[0]!.x;
+      const seen = new Set([from]);
+      const open = [from];
+      while (open.length) for (const n of g[open.pop()!] ?? []) if (!seen.has(n)) (seen.add(n), open.push(n));
+      if (seen.size !== all) return false;
+    }
+  return true;
+}
+
+// The last few mazes drawn: a room plays one for a round, and its screens ask for it every frame.
+const MAZES = new Map<string, Shrine>();
+
+/**
+ * A maze map redrawn from `seed`: the same clearings, high ground and rules, with the lanes, slides,
+ * thin hedges and teleport stones drawn afresh. The same seed always gives the same maze, on the
+ * server and on every screen. A draw that would leave somewhere cut off is passed over for the next.
+ */
+function mazeShrine(id: string, teams: number, seed: number): Shrine {
+  const kind = teams >= 3 ? 4 : 2;
+  const key = `${id}~${kind}~${seed}`;
+  let s = MAZES.get(key);
+  if (!s) {
+    const def = SHRINE_DEFS.find((d) => d.id === id)!;
+    for (let attempt = 0; attempt < 24 && !s; attempt++) {
+      const lay = mazeLayout(kind, seed, attempt);
+      if (!lay) continue;
+      try {
+        const made =
+          kind === 4
+            ? fourWayFrom({ ...def, fourRows: lay.rows, four: { ...def.four, gimmicks: { ...def.four?.gimmicks, stones: lay.stones, groves: lay.groves } } }, 0)
+            : buildShrine({ ...def, fullRows: lay.rows, gimmicks: { ...def.gimmicks, stones: lay.stones, groves: lay.groves } });
+        if (walksBothWays(made)) s = { ...made, seed };
+      } catch {
+        // This draw doesn't build (a hearth or spawn it can't place): try the next.
+      }
+    }
+    // No good draw in two dozen tries: fall back on the maze as first drawn.
+    s ??= shrineFor(id, kind);
+    if (MAZES.size >= 6) MAZES.delete(MAZES.keys().next().value!);
+    MAZES.set(key, s);
+  }
+  if (teams === 3) return { ...s, teams, wispSpawns: s.wispSpawns.slice(0, teams), starts: s.starts.slice(0, teams) };
+  return s;
 }

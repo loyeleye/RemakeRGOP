@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, Game, MAZE, SIGHT, mazeSight, sightOf, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
-import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
 function openShrine(dawnSpawns = [pt(13, 3)], duskSpawns = [pt(13, 23)]): Shrine {
@@ -1564,6 +1564,70 @@ describe("Thornwood Maze", () => {
     }
     expect(ticks).toBeGreaterThanOrEqual(MAZE.roamCharge);
     expect(ticks).toBeLessThan(40);
+  });
+
+  it("is redrawn from a seed: a new maze, as fair as the first, with nowhere cut off", () => {
+    expect(reshuffles("thornwood-maze")).toBe(true);
+    expect(reshuffles("ember-road")).toBe(false);
+    // A seed means nothing to a map that isn't redrawn.
+    expect(shrineFor("ember-road", 2, 77)).toBe(shrineFor("ember-road", 2));
+    const turnOf: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
+    for (const teams of [2, 4]) {
+      const first = shrineFor("thornwood-maze", teams);
+      for (const seed of [1, 2, 12345, 2147483646]) {
+        const s = shrineFor("thornwood-maze", teams, seed), b = s.board, W = b.width, H = b.height;
+        expect(s.seed).toBe(seed);
+        // The same seed is the same maze; another seed, or none, is another maze.
+        expect(shrineFor("thornwood-maze", teams, seed)).toBe(s);
+        expect(b.tiles).not.toEqual(first.board.tiles);
+        expect(b.tiles).not.toEqual(shrineFor("thornwood-maze", teams, seed + 1).board.tiles);
+        // The same size, clearings and rules as the maze first drawn.
+        expect([W, H]).toEqual([first.board.width, first.board.height]);
+        expect(s.hearths.length).toBe(first.hearths.length);
+        expect(s.starts.length).toBe(teams);
+        expect(s.gimmicks.groves!.length).toBe(first.gimmicks.groves!.length);
+        expect(s.gimmicks.stones!.length).toBe(4);
+        expect(s.bonfireRange).toEqual(first.bonfireRange);
+        expect(walksBothWays(s)).toBe(true);
+        // Fair: the same maze from every gate (half a turn for two guilds, quarter turns for four).
+        let odd = 0;
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            const here = b.tiles[y * W + x]!;
+            const there = teams === 2 ? b.tiles[(H - 1 - y) * W + (W - 1 - x)]! : b.tiles[x * W + (W - 1 - y)]!;
+            const want = teams === 2 ? (turnOf[turnOf[here] ?? -1] ?? here) : (turnOf[here] ?? here);
+            if (want !== there) odd++;
+          }
+        expect(odd).toBe(0);
+        // Each stone stands on a stone tile, and each grove's fist and prize on open ground.
+        for (const [ax, ay, bx, by] of s.gimmicks.stones!) (expect(b.tile(pt(ax!, ay!))).toBe(Tile.Stone), expect(b.tile(pt(bx!, by!))).toBe(Tile.Stone));
+        for (const [fx, fy, px, py] of s.gimmicks.groves!) {
+          expect(b.passable(pt(b.center.x + fx!, b.center.y + fy!), Mover.Walker)).toBe(true);
+          expect(b.passable(pt(b.center.x + px!, b.center.y + py!), Mover.Walker)).toBe(true);
+        }
+      }
+    }
+    // Three guilds play the four-guild maze with a gate empty.
+    expect(shrineFor("thornwood-maze", 3, 5).starts.length).toBe(3);
+    expect(shrineFor("thornwood-maze", 3, 5).board).toBe(shrineFor("thornwood-maze", 4, 5).board);
+  });
+
+  it("a redrawn maze plays: fists in their groves, roamers out, bots moving, nothing thrown", () => {
+    const s = shrineFor("thornwood-maze", 2, 4242);
+    const specs: JoinSpec[] = [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }];
+    const g = new Game(s, specs, 9, undefined, { bonfire: true, roundTicks: 1000 });
+    expect(g.fists.length).toBe(3);
+    expect(g.eyes.length).toBe(MAZE.roamers);
+    const start = g.players.map((p) => ({ ...p.pos }));
+    for (let i = 0; i < 150; i++) {
+      for (const p of g.players) {
+        const c = botCommand(g, p.id, BOT_HARD);
+        if (c) g.command(p.id, c);
+      }
+      g.step();
+    }
+    expect(g.players.some((p, i) => cheb(p.pos, start[i]!) > 3)).toBe(true);
+    expect(g.tokens.filter((t) => t.kind === "jump").length + g.players.filter((p) => p.item?.kind === "jump").length).toBeGreaterThan(0);
   });
 
   it("each player is sent only what they can see", () => {

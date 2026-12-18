@@ -289,9 +289,11 @@ export function offspringModelReady() {
 export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 
 /** How a jump (teleport stone or Solar Jump) looks: seconds for the backwards walk, the flare and the spent lantern, and how far the copy walks. */
-/** A jump: the ribbon runs out in `draw` s, holds until `hold`, and is wound in by `spool`; the lantern stays spent for `spent` s. */
-const PORT_LOOK = { lit: 5, draw: 0.12, hold: 0.22, spool: 0.8, flare: 0.33, spent: 1.2, ghost: "#fff2c4", sun: "#ffd98a" };
-const PORT_M = new THREE.Matrix4(), PORT_V = new THREE.Vector3();
+/**
+ * A jump: the stream arcs over in `draw` s, holds until `hold`, and is drawn in by `spool`; the lantern stays spent
+ * for `spent` s. The arc rises `rise` tiles plus `risePer` for each tile jumped, up to `riseMax`, and is `width` wide.
+ */
+const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, width: 1.5, sun: "#ffc766", core: "#fff6d8" };
 const SPENT = new THREE.Color("#5a5d63");
 
 /** Thornwood Maze's offspring: the Sogni offspring, a drop-in for the original (same joints, clips and nodes). */
@@ -1458,7 +1460,7 @@ export class World {
   private slideY = new Map<number, number>();
   private mazeTime = 0;
   /** Jumps being drawn: the pale copy left behind, the flare at each end, and the ash off the spent lantern. */
-  private ports: { born: number; last: number; from: THREE.Vector3; to: THREE.Vector3; ribbon: THREE.Mesh[]; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; u: number; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[] }[] = [];
+  private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[] }[] = [];
   /** Thornwood's blocked sight: a dark sheet over what you can't see, and what it hid. */
   private shroud: { mesh: THREE.Mesh; tex: THREE.DataTexture; known: Uint8Array; now: Uint8Array; key: string; hid: THREE.Object3D[] } | null = null;
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
@@ -1819,77 +1821,111 @@ export class World {
   }
 
   /**
-   * A jump, by teleport stone or Solar Jump. A small sun flares at both ends and a ribbon of light
-   * runs from where they left to where they land; then the ribbon spools back into the lantern, with
-   * embers flying in along it, and ash falls from the lantern, its light spent (the lantern itself is
-   * dimmed in the lamplighter loop). `mine` draws the ribbon over the shroud, for the one who jumped.
+   * A jump, by teleport stone or Solar Jump. A small sun flares at both ends and a broad stream of
+   * light arcs up and over, like a rainbow, from where they left to where they land; then the stream
+   * is drawn in after them into the lantern, with embers carried along it, and ash falls from the
+   * lantern, its light spent (the lantern itself is dimmed in the lamplighter loop). `mine` draws
+   * the stream over the shroud, for the one who jumped.
    */
   private spawnPort(b: Board, from: [number, number], to: [number, number], time: number, mine: boolean) {
     const at = (x: number, y: number) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y) + 1.25, this.worldZ(b, y));
     const a = at(from[0], from[1]), z = at(to[0], to[1]);
-    const over = mine ? { depthTest: false } : {};
-    const strip = (w: number, color: string, opacity: number) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, w), new THREE.MeshBasicMaterial({ map: GLOW, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, toneMapped: false, ...over }));
-      m.renderOrder = mine ? 62 : 0;
-      this.scene.add(m);
-      return m;
-    };
-    const ribbon = [strip(0.5, PORT_LOOK.sun, 0.9), strip(0.16, PORT_LOOK.ghost, 1)];
-    const flares = [a, z].map((p) => {
-      const s = glowSprite(PORT_LOOK.sun, 0.4, 1);
-      s.position.copy(p);
-      this.scene.add(s);
-      return s;
+    const span = a.distanceTo(z);
+    const rise = Math.min(PORT_LOOK.riseMax, PORT_LOOK.rise + span * PORT_LOOK.risePer);
+    const along = (u: number, out = new THREE.Vector3()) => out.copy(a).lerp(z, u).setY(a.y + (z.y - a.y) * u + rise * 4 * u * (1 - u));
+    // Two crossed bands along the arc, one lying flat and one on edge, so it reads from any side.
+    const N = 40, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const flat = new THREE.Vector3(z.z - a.z, 0, -(z.x - a.x));
+    if (flat.lengthSq() < 1e-6) flat.set(1, 0, 0);
+    flat.normalize();
+    const p = new THREE.Vector3(), q = new THREE.Vector3(), side = new THREE.Vector3();
+    [0, 1].forEach((band) => {
+      const base = pos.length / 3;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        along(u, p);
+        if (band === 0) side.copy(flat);
+        else side.crossVectors(along(Math.min(1, u + 0.01), q).sub(along(Math.max(0, u - 0.01))).normalize(), flat).normalize();
+        const w = PORT_LOOK.width * (band ? 0.7 : 1) * 0.5;
+        pos.push(p.x - side.x * w, p.y - side.y * w, p.z - side.z * w, p.x + side.x * w, p.y + side.y * w, p.z + side.z * w);
+        uv.push(u, 0, u, 1);
+        if (i < N) idx.push(base + i * 2, base + i * 2 + 1, base + i * 2 + 2, base + i * 2 + 1, base + i * 2 + 3, base + i * 2 + 2);
+      }
     });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uHead: { value: 0 }, uTail: { value: 0 }, uTime: { value: 0 }, uSun: { value: new THREE.Color(PORT_LOOK.sun) }, uCore: { value: new THREE.Color(PORT_LOOK.core) } },
+      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `
+        uniform float uHead, uTail, uTime; uniform vec3 uSun, uCore; varying vec2 vUv;
+        void main() {
+          float lit = smoothstep(uTail - 0.01, uTail + 0.07, vUv.x) * (1.0 - smoothstep(uHead - 0.05, uHead + 0.001, vUv.x));
+          float across = 1.0 - abs(vUv.y * 2.0 - 1.0);
+          float flow = 0.8 + 0.2 * sin(vUv.x * 46.0 - uTime * 22.0 + across * 3.0);
+          float a = lit * pow(across, 1.4) * flow;
+          gl_FragColor = vec4(mix(uSun, uCore, pow(across, 3.0)) * a * 1.5, a);
+        }`,
+      transparent: true,
+      depthWrite: false,
+      depthTest: !mine,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      fog: false,
+      toneMapped: false,
+    });
+    const stream = new THREE.Mesh(geo, mat);
+    stream.frustumCulled = false;
+    stream.renderOrder = mine ? 62 : 0;
+    this.scene.add(stream);
     const dot = (color: string, opacity: number, size: number) => {
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color, transparent: true, opacity, depthWrite: false, ...over }));
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color, transparent: true, opacity, depthWrite: false, depthTest: !mine, fog: false }));
       s.scale.setScalar(size);
       s.renderOrder = mine ? 62 : 0;
       this.scene.add(s);
       return s;
     };
-    // Embers start strung out along the last of the ribbon and are drawn into the lantern.
-    const reach = Math.min(1, 6 / Math.max(0.01, a.distanceTo(z)));
-    const embers = Array.from({ length: 9 }, (_, i) => ({ s: dot(PORT_LOOK.sun, 0.9, 0.1 + 0.06 * hash(i, 71)), u: 1 - reach * (0.25 + 0.75 * hash(i, 72)), off: new THREE.Vector3((hash(i, 73) - 0.5) * 0.7, (hash(i, 74) - 0.5) * 0.5, (hash(i, 75) - 0.5) * 0.7), lag: 0.25 * hash(i, 76) }));
+    const flares = [a, z].map((c) => {
+      const s = dot(PORT_LOOK.sun, 1, 0.4);
+      s.position.copy(c);
+      return s;
+    });
+    // Embers ride the stream in, each a little behind the last.
+    const embers = Array.from({ length: 12 }, (_, i) => ({ s: dot(PORT_LOOK.core, 0.95, 0.12 + 0.08 * hash(i, 71)), lag: hash(i, 72), off: new THREE.Vector3((hash(i, 73) - 0.5) * 0.6, (hash(i, 74) - 0.5) * 0.6, (hash(i, 75) - 0.5) * 0.6) }));
     const ash = Array.from({ length: 7 }, (_, i) => {
       const s = dot("#8a8d92", 0, 0.09 + 0.05 * hash(i, 81));
+      s.material.depthTest = true;
       s.position.set(z.x + (hash(i, 82) - 0.5) * 0.5, z.y + 0.1, z.z + (hash(i, 83) - 0.5) * 0.5);
       return { s, v: new THREE.Vector3((hash(i, 84) - 0.5) * 0.5, -0.55 - 0.5 * hash(i, 85), (hash(i, 86) - 0.5) * 0.5) };
     });
-    this.ports.push({ born: time, last: time, from: a, to: z, ribbon, flares, embers, ash });
+    this.ports.push({ born: time, last: time, along, stream, flares, embers, ash });
   }
 
   private dropPort(pf: (typeof this.ports)[number]) {
-    for (const m of pf.ribbon) (this.scene.remove(m), m.geometry.dispose(), (m.material as THREE.Material).dispose());
+    this.scene.remove(pf.stream);
+    pf.stream.geometry.dispose();
+    (pf.stream.material as THREE.Material).dispose();
     for (const s of [...pf.flares, ...pf.embers.map((e) => e.s), ...pf.ash.map((a) => a.s)]) (this.scene.remove(s), s.material.dispose());
   }
 
   private drawPorts(time: number) {
     const ease = (x: number) => x * x * (3 - 2 * x);
+    const span = (t: number, from: number, to: number) => Math.min(1, Math.max(0, (t - from) / (to - from)));
     this.ports = this.ports.filter((pf) => {
       const t = time - pf.born;
       if (t > PORT_LOOK.spool + PORT_LOOK.spent + 0.2) {
         this.dropPort(pf);
         return false;
       }
-      // The ribbon: its head runs out to the landing, then its tail is wound in after it.
-      const head = Math.min(1, t / PORT_LOOK.draw);
-      const tail = ease(Math.min(1, Math.max(0, (t - PORT_LOOK.hold) / (PORT_LOOK.spool - PORT_LOOK.hold))));
-      const p0 = pf.from.clone().lerp(pf.to, tail), p1 = pf.from.clone().lerp(pf.to, head);
-      const len = p0.distanceTo(p1);
-      const along = pf.to.clone().sub(pf.from).normalize();
-      if (along.lengthSq() < 0.5) along.set(1, 0, 0);
-      const across = new THREE.Vector3(along.z, 0, -along.x);
-      if (across.lengthSq() < 1e-6) across.set(1, 0, 0);
-      across.normalize();
-      pf.ribbon.forEach((m, k) => {
-        m.visible = len > 0.02;
-        m.position.copy(p0).lerp(p1, 0.5);
-        // Lying flat along the way of the jump, with a slow ripple across its width.
-        m.quaternion.setFromRotationMatrix(PORT_M.makeBasis(along, across, PORT_V.crossVectors(along, across)));
-        m.scale.set(Math.max(0.02, len) * 1.15, 1 + 0.25 * Math.sin(time * 14 + k), 1);
-        (m.material as THREE.MeshBasicMaterial).opacity = (k ? 1 : 0.9) * (1 - 0.5 * tail);
-      });
+      // The stream: its head arcs over to the landing, then its tail is drawn in after it.
+      const u = (pf.stream.material as THREE.ShaderMaterial).uniforms;
+      const tail = ease(span(t, PORT_LOOK.hold, PORT_LOOK.spool));
+      u.uHead!.value = ease(span(t, 0, PORT_LOOK.draw)) * 1.06;
+      u.uTail!.value = tail * 1.1 - 0.02;
+      u.uTime!.value = time;
+      pf.stream.visible = tail < 1;
       // The flare: a small sun that swells and is gone in a third of a second.
       const f = Math.min(1, t / PORT_LOOK.flare);
       for (const s of pf.flares) {
@@ -1897,17 +1933,17 @@ export class World {
         s.scale.setScalar(0.4 + 2.6 * Math.sin(f * Math.PI));
         s.material.opacity = 1 - f * f;
       }
-      // Embers: carried in along the ribbon and into the glass.
+      // Embers: carried along the stream and into the glass.
       for (const e of pf.embers) {
-        const k = ease(Math.min(1, Math.max(0, (t - PORT_LOOK.hold - e.lag) / (PORT_LOOK.spool - PORT_LOOK.hold))));
-        e.s.visible = t > PORT_LOOK.draw && k < 1;
-        e.s.position.copy(pf.from).lerp(pf.to, e.u + (1 - e.u) * k).addScaledVector(e.off, 1 - k);
-        e.s.material.opacity = 0.9 * Math.min(1, 1.6 - k * 1.6 + 0.2);
+        const k = ease(span(t, PORT_LOOK.draw * 0.5 + e.lag * 0.3, PORT_LOOK.spool + 0.05));
+        e.s.visible = k > 0 && k < 1;
+        pf.along(k, e.s.position).addScaledVector(e.off, Math.sin(k * Math.PI));
+        e.s.material.opacity = 0.95 * Math.min(1, (1 - k) * 4);
       }
-      // Ash: once the ribbon is in, it drifts down off the lantern and thins out.
+      // Ash: once the stream is in, it drifts down off the lantern and thins out.
       const dt = Math.min(0.05, Math.max(0, time - pf.last));
       pf.last = time;
-      const s = t - PORT_LOOK.spool * 0.6;
+      const s = t - PORT_LOOK.spool * 0.8;
       for (const a of pf.ash) {
         if (s > 0) a.s.position.addScaledVector(a.v, dt);
         a.s.material.opacity = s > 0 ? 0.7 * Math.max(0, 1 - s / PORT_LOOK.spent) : 0;
@@ -2225,7 +2261,7 @@ export class World {
   // -------------------------------------------------------------- the static shrine
 
   private buildShrine(shrine: Shrine) {
-    this.shrineId = shrine.id + "~" + shrine.teams;
+    this.shrineId = shrine.id + "~" + shrine.teams + "~" + (shrine.seed ?? 0);
     this.shrineGroup.clear();
     this.propSlots = [];
     this.vents = [];
@@ -3876,7 +3912,7 @@ export class World {
 
   render(st: DrawState) {
     const b = st.shrine.board;
-    if (st.shrine.id + "~" + st.shrine.teams !== this.shrineId) this.buildShrine(st.shrine);
+    if (st.shrine.id + "~" + st.shrine.teams + "~" + (st.shrine.seed ?? 0) !== this.shrineId) this.buildShrine(st.shrine);
     this.cam.update();
     const time = st.now / 1000;
     for (const u of this.timeUniforms) u.value = time;
@@ -4444,7 +4480,7 @@ export class World {
       const moving = !p.port && (p.px !== p.x || p.py !== p.y);
       if (p.port && rig.portTick !== st.snap.tick) {
         rig.portTick = st.snap.tick;
-        rig.spentUntil = time + PORT_LOOK.spool * 0.6 + PORT_LOOK.spent;
+        rig.spentUntil = time + PORT_LOOK.spool * 0.8 + PORT_LOOK.spent;
         this.spawnPort(b, p.port, [p.x, p.y], time, p.id === st.me);
         if (p.id === st.me) this.portLit = { x: p.port[0], y: p.port[1], until: time + PORT_LOOK.spool + 0.25 };
       }
