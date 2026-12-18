@@ -560,6 +560,7 @@ uniform sampler2D uMask;
 uniform vec2 uSize;
 uniform float uIce;
 uniform vec2 uShift;
+uniform vec2 uSrc;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -614,9 +615,38 @@ void main() {
       gl_FragColor = vec4(col, edge);
       return;
     }
-    vec2 p = (vUv + sh) * uSize * 1.6;
-    float w = sin(p.x * 1.3 + uTime * 1.1) * sin(p.y * 1.1 - uTime * 0.9) + sin((p.x + p.y) * 0.7 + uTime * 0.8);
-    col = mix(vec3(0.03, 0.13, 0.22), vec3(0.10, 0.34, 0.48), smoothstep(0.4, 1.9, w) * 0.6);
+    // The water runs. Which way a canal lies is read off the mask: of four headings, the one along which
+    // the water carries on furthest. It flows that way, away from the water gate where it enters the town.
+    vec2 wp = (vUv + sh) * uSize;
+    float s0 = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
+    for (int k = 1; k <= 2; k++) {
+      float d = float(k) * 1.8;
+      s0 += texture2D(uMask, (wp + vec2(d, 0.0)) / uSize).r + texture2D(uMask, (wp - vec2(d, 0.0)) / uSize).r;
+      s1 += texture2D(uMask, (wp + vec2(d, d) * 0.707) / uSize).r + texture2D(uMask, (wp - vec2(d, d) * 0.707) / uSize).r;
+      s2 += texture2D(uMask, (wp + vec2(0.0, d)) / uSize).r + texture2D(uMask, (wp - vec2(0.0, d)) / uSize).r;
+      s3 += texture2D(uMask, (wp + vec2(-d, d) * 0.707) / uSize).r + texture2D(uMask, (wp - vec2(-d, d) * 0.707) / uSize).r;
+    }
+    vec2 dbl = vec2(s0 - s2, s1 - s3);
+    float lane = smoothstep(0.25, 1.2, length(dbl)), th2 = 0.5 * atan(dbl.y, dbl.x);
+    vec2 dir = vec2(cos(th2), sin(th2)), away = wp - uSrc;
+    float al = dot(dir, away) / max(0.001, length(away));
+    dir *= al < 0.0 ? -1.0 : 1.0;
+    // Open basins and the line where the flow parts have no heading: there the water only laps.
+    vec2 flow = dir * lane * smoothstep(0.08, 0.45, abs(al)) * 2.6;
+    float f0 = fract(uTime * 0.22), f1 = fract(uTime * 0.22 + 0.5);
+    vec2 pa = wp * 1.5 - flow * f0 * 2.2, pb = wp * 1.5 - flow * f1 * 2.2 + 5.3;
+    // Smear the ripples along the current, so they draw out into streaks where it runs.
+    float lap = uTime * 0.25, n0 = 0.0, n1 = 0.0;
+    mat2 rot = mat2(0.82, 0.57, -0.57, 0.82);
+    vec2 smear = dir * lane * 0.5;
+    for (int k = 0; k < 4; k++) {
+      vec2 o = smear * (float(k) - 1.5);
+      n0 += noise(rot * (pa + o) + lap) * 0.17 + noise(rot * (pa + o) * 2.1 - lap) * 0.08;
+      n1 += noise(rot * (pb + o) + lap) * 0.17 + noise(rot * (pb + o) * 2.1 - lap) * 0.08;
+    }
+    float w = mix(n0, n1, abs(1.0 - 2.0 * f0));
+    col = mix(vec3(0.03, 0.13, 0.22), vec3(0.10, 0.34, 0.48), smoothstep(0.38, 0.66, w) * 0.7);
+    col += smoothstep(0.62, 0.72, w) * 0.14;
     // The near quay shades the water at its foot.
     float nearEdge = 1.0 - smoothstep(0.42, 0.60, texture2D(uMask, vUv + sh * 1.6).r);
     col *= 1.0 - 0.55 * nearEdge;
@@ -3591,6 +3621,16 @@ export class World {
       const ice = kind === Tile.Water && th.lava ? 3 : kind === Tile.Water && town ? 4 : ice0;
       const mask = poolMask(b, kind, true);
       if (!mask) continue;
+      // Where a town's water comes in: the northernmost water, at the water gate.
+      const src = new THREE.Vector2(W / 2, H);
+      if (ice === 4) {
+        const top = b.tiles.findIndex((t) => t === Tile.Water);
+        if (top >= 0) {
+          const row = Math.floor(top / W), xs: number[] = [];
+          for (let x = 0; x < W; x++) if (b.tiles[row * W + x] === Tile.Water) xs.push(x);
+          src.set(xs.reduce((a, c) => a + c, 0) / xs.length + 0.5, H - row - 0.5);
+        }
+      }
       // Cut into a grid: one pair of board-sized triangles can be dropped whole by a renderer when the camera is close.
       const plane = new THREE.PlaneGeometry(W, H, Math.ceil(W / 16), Math.ceil(H / 16));
       plane.rotateX(-Math.PI / 2);
@@ -3599,7 +3639,7 @@ export class World {
         new THREE.ShaderMaterial({
           vertexShader: UV_VS,
           fragmentShader: WATER_FS,
-          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice }, uShift: this.poolShift },
+          uniforms: { uTime: waterU, uMask: { value: mask }, uSize: { value: new THREE.Vector2(W, H) }, uIce: { value: ice }, uShift: this.poolShift, uSrc: { value: src } },
           transparent: true,
           depthWrite: false,
           // On a big board the camera stands far back and the pool, a hair above the floor, can lose the depth test to it.
