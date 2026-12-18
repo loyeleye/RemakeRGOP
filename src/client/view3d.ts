@@ -3395,7 +3395,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0);
+    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths");
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -4112,7 +4112,7 @@ export class World {
    * retaining wall down to the floor, and a band of paler capstones round the lip, so it reads as
    * built up from the ground and not as stacked blocks.
    */
-  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false) {
+  private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false, sandstone = false) {
     const W = b.width, H = b.height, R = 2;
     const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
     // In the town a house that stands in a corner of a court, or beside a flight of steps, is built on
@@ -4134,7 +4134,7 @@ export class World {
     // High ground beside a flight of steps is drawn square, to the tile, so the flight fills its gap
     // exactly: the slab's rounded corner would otherwise poke out past the steps' cheeks.
     const flank = (x: number, y: number) =>
-      snowy && isHigh(x, y) === 1 && (at(x + 1, y) === Tile.Stair || at(x - 1, y) === Tile.Stair || at(x, y + 1) === Tile.Stair || at(x, y - 1) === Tile.Stair);
+      (snowy || sandstone) && isHigh(x, y) === 1 && (at(x + 1, y) === Tile.Stair || at(x - 1, y) === Tile.Stair || at(x, y + 1) === Tile.Stair || at(x, y - 1) === Tile.Stair);
     const f = (gx: number, gy: number) => {
       const tx = gx / R - 0.5, ty = gy / R - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
@@ -4157,7 +4157,7 @@ export class World {
         const val = cs.map(([x, y]) => f(x, y));
         if (val.every((q) => q < 0)) continue;
         // The slab stops dead at a flight of steps: its rounded inner corners would lie over the treads.
-        if (snowy && at(Math.floor(cx / R), Math.floor(cy / R)) === Tile.Stair) continue;
+        if ((snowy || sandstone) && at(Math.floor(cx / R), Math.floor(cy / R)) === Tile.Stair) continue;
         const poly: V[] = [];
         for (let i = 0; i < 4; i++) {
           const j = (i + 1) % 4, a = val[i]!, c = val[j]!;
@@ -4254,7 +4254,7 @@ export class World {
       m.castShadow = m.receiveShadow = true;
       g.add(m);
     };
-    if (snowy)
+    if (snowy || sandstone)
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {
           if (!flank(x, y)) continue;
@@ -4271,9 +4271,11 @@ export class World {
         }
     // In the maze the high ground is a terrace of mossy flagstones on a dry-stone wall.
     // A winter town's raised courts are trodden snow, like its streets.
-    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : null;
+    const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : sandstone ? tex("textures/six-hearths-terrace-top.webp", 1) : null;
     if (grassy) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.6;
-    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy ? "#ffffff" : grassy ? "#c9d0b8" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
+    // Sandstone flags about two tiles across.
+    if (sandstone) for (let i = 0; i < topUv.length; i++) topUv[i]! *= 1.25;
+    mesh(top, new THREE.MeshStandardMaterial({ map: slag, color: forge || snowy ? "#ffffff" : grassy ? "#c9d0b8" : sandstone ? "#f1e6cf" : "#d9cfb4", roughness: 0.9, side: THREE.DoubleSide }), topUv);
     mesh(wall, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: THREE.DoubleSide, map: grassy ? tex("textures/floor-moss-hollow.webp", 1) : null }), grassy ? wallUv : undefined, wallCol);
     if (cap.length) mesh(cap, new THREE.MeshStandardMaterial({ color: grassy ? "#d6d2be" : snowy ? "#f4f7fb" : "#efe6cc", roughness: 0.8, side: THREE.DoubleSide }));
     if (seam.length) {
