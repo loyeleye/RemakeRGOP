@@ -907,7 +907,7 @@ describe("match types", () => {
     w.goldTouch = g.tick;
     rival.pos = pt(13, 12);
     w.pos = w.prev = pt(13, 8);
-    rival.item = { kind: "freeze", until: g.tick + 50 };
+    rival.items = [{ kind: "freeze", until: g.tick + 50 }];
     g.command(rival.id, { use: { at: { x: 13, y: 9 } } });
     g.step();
     expect(w.frozen).toBeGreaterThan(g.tick);
