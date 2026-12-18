@@ -3417,7 +3417,7 @@ export class World {
       const up = (x: number, y: number) => tl(x, y) === Tile.High;
       const raised = (x: number, y: number) => up(x, y) || tl(x, y) === Tile.Stair;
       const wx0 = this.worldX(b, 0), wz0 = this.worldZ(b, 0);
-      const piece = (name: string, x: number, z: number, yaw: number, sx = 1, sz = 1) =>
+      const piece = (name: string, x: number, z: number, yaw: number, sx = 1, sz = 1, sy = 1) =>
         withModel(`${town}/court-edge/${name}`, (o) => {
           // The set's snow is pure white, which glares under the lamps; bring it down to the street snow.
           o.traverse((n) => {
@@ -3428,7 +3428,7 @@ export class World {
           });
           o.position.set(wx0 + x, 0, wz0 + z);
           o.rotation.y = yaw;
-          o.scale.set(sx, HIGH_Y, sz);
+          o.scale.set(sx, HIGH_Y * sy, sz);
           g.add(o);
         });
       // Unit edges, in tile units, each running with the drop on its right. A wall against a house is left out.
@@ -3510,11 +3510,13 @@ export class World {
         while (tl(x0, y1 + 1) === Tile.Stair) y1++;
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) seen.add(y * W + x);
         const w = x1 - x0 + 1, d = y1 - y0 + 1, cx = (x0 + x1) / 2, cz = (y0 + y1) / 2;
-        // The model is three wide and two deep, rising toward -Z.
-        if (up(x0, y0 - 1)) piece("court-stair", cx, cz, 0, w / 3, d / 2);
-        else if (up(x0, y1 + 1)) piece("court-stair", cx, cz, Math.PI, w / 3, d / 2);
-        else if (up(x0 - 1, y0)) piece("court-stair", cx, cz, Math.PI / 2, d / 3, w / 2);
-        else piece("court-stair", cx, cz, -Math.PI / 2, d / 3, w / 2);
+        // The model is three wide and two deep, rising toward -Z. Each flight is set a little way into the
+        // court and stands a touch proud of it, so the top tread lies over the court's snow lip.
+        const IN = 0.34, LIFT = 1.09;
+        if (up(x0, y0 - 1)) piece("court-stair", cx, cz - IN / 2, 0, w / 3, (d + IN) / 2, LIFT);
+        else if (up(x0, y1 + 1)) piece("court-stair", cx, cz + IN / 2, Math.PI, w / 3, (d + IN) / 2, LIFT);
+        else if (up(x0 - 1, y0)) piece("court-stair", cx - IN / 2, cz, Math.PI / 2, d / 3, (w + IN) / 2, LIFT);
+        else piece("court-stair", cx + IN / 2, cz, -Math.PI / 2, d / 3, (w + IN) / 2, LIFT);
       }
     }
     if (snowSet.size) this.addCrags(b, snowSet, th, g, true);
@@ -4084,8 +4086,21 @@ export class World {
    */
   private addTerraces(b: Board, g: THREE.Group, forge: boolean, grassy = false, snowy = false) {
     const W = b.width, H = b.height, R = 2;
-    const isHigh = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.High ? 1 : 0);
-    // Stairs count as high where they touch it, so the slab runs up to the top tread without a gap.
+    const at = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
+    // In the town a house that stands in a corner of a court, or beside a flight of steps, is built on
+    // the court: the slab runs under it, square, instead of notching in round the house.
+    const built = (x: number, y: number) => {
+      if (!snowy || at(x, y) !== Tile.Wall) return false;
+      let hi = 0, head = false;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        if (at(x + dx, y + dy) === Tile.High) hi++;
+        // At the head of a flight: a step below it, and high ground beside it that the same flight climbs to.
+        else if (at(x + dx, y + dy) === Tile.Stair)
+          for (const s of [1, -1]) if (at(x + dy * s, y + dx * s) === Tile.High && at(x + dy * s + dx, y + dx * s + dy) === Tile.Stair) head = true;
+      }
+      return hi >= 2 || head;
+    };
+    const isHigh = (x: number, y: number) => (at(x, y) === Tile.High || built(x, y) ? 1 : 0);
     const f = (gx: number, gy: number) => {
       const tx = gx / R - 0.5, ty = gy / R - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
@@ -4184,8 +4199,11 @@ export class World {
             const c = (up ? mid : dark).clone().multiplyScalar(grassy ? 1.5 + n * 0.3 : 0.85 + n * 0.3);
             wallCol.push(c.r, c.g, c.b);
           }
-          quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x - nx * 0.3, yTop + 0.05, p.z - nz * 0.3], [q.x - nx * 0.3, yTop + 0.05, q.z - nz * 0.3], cap);
-          quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x + nx * 0.06, yTop - 0.12, p.z + nz * 0.06], [q.x + nx * 0.06, yTop - 0.12, q.z + nz * 0.06], cap);
+          // No snow lip where a flight of steps comes up: the top tread takes its place.
+          if (at(Math.floor(mx + nx * 0.5 - wx0), Math.floor(mz + nz * 0.5 - wz0)) !== Tile.Stair) {
+            quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x - nx * 0.3, yTop + 0.05, p.z - nz * 0.3], [q.x - nx * 0.3, yTop + 0.05, q.z - nz * 0.3], cap);
+            quad([p.x + nx * 0.06, yTop + 0.05, p.z + nz * 0.06], [q.x + nx * 0.06, yTop + 0.05, q.z + nz * 0.06], [p.x + nx * 0.06, yTop - 0.12, p.z + nz * 0.06], [q.x + nx * 0.06, yTop - 0.12, q.z + nz * 0.06], cap);
+          }
         }
       }
     const mesh = (pos: number[], mat: THREE.Material, uv?: number[], col?: number[]) => {
