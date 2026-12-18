@@ -856,41 +856,46 @@ describe("match types", () => {
     expect(plain.wisps.some((w) => w.golden)).toBe(false);
   });
 
-  it("Golden wisp: a rival needs its staff on a held one for 4 ticks in a row to take it", () => {
+  it("Golden wisp: rivals can only push a claimed one, and it goes free when its guild leaves it alone", () => {
     const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
     const w = g.wisps.find((o) => o.guild === 0)!;
     const rival = g.players.find((p) => p.guild === 1)!;
+    const i = g.wisps.indexOf(w);
     w.golden = true;
     w.goldHeld = true;
-    w.pos = w.prev = { x: rival.pos.x + 3, y: rival.pos.y };
-    const at = { ...w.pos };
+    w.goldTouch = g.tick;
+    rival.pos = pt(13, 12);
+    w.pos = w.prev = pt(13, 8);
+    // A pull does nothing: it stays its guild's, and where it was.
     rival.mode = "pull";
-    const i = g.wisps.indexOf(w);
-    for (let k = 1; k < GOLDEN.claimTicks; k++) {
-      g.command(rival.id, { action: { kind: "staff", wisp: i } });
-      g.step();
-      expect(w.guild).toBe(0);
-      expect(w.pos).toEqual(at);
-      expect(g.snapshot().wisps.find((o) => o.id === w.id)?.taking).toEqual([1, k]);
-    }
-    // Letting go for a tick starts the count again.
-    g.command(rival.id, { action: { kind: "idle" } });
+    expect(g.canAffect(rival, w)).toBe(false);
+    g.command(rival.id, { action: { kind: "staff", wisp: i } });
     g.step();
+    expect(w.guild).toBe(0);
+    expect(w.pos).toEqual(pt(13, 8));
+    // A push moves it away but doesn't claim it.
+    g.command(rival.id, { toggleMode: true, action: { kind: "staff", wisp: i } });
+    for (let k = 0; k < 4; k++) g.step();
+    expect(rival.mode).toBe("push");
+    expect(w.guild).toBe(0);
+    expect(w.pos.y).toBeLessThan(8);
+    g.command(rival.id, { toggleMode: true, action: { kind: "idle" } });
+    // Left alone by its guild for long enough, it goes free: the snapshot counts down, then the next touch has it.
+    w.goldTouch = g.tick;
+    w.target = null;
+    w.holder = null;
+    for (let k = 0; k < GOLDEN.loose - 1; k++) g.step();
+    expect(w.goldHeld).toBe(true);
+    expect(g.snapshot().wisps.find((o) => o.id === w.id)?.kept).toBe(1);
     g.step();
-    for (let k = 1; k <= GOLDEN.claimTicks; k++) {
-      expect(w.guild).toBe(0);
-      g.command(rival.id, { action: { kind: "staff", wisp: i } });
-      g.step();
-    }
-    expect(w.guild).toBe(1);
-    // A fresh golden wisp still goes to the first touch.
-    const f = g.wisps.find((o) => o.guild === 0 && o !== w)!;
-    f.golden = true;
-    f.pos = f.prev = { x: rival.pos.x - 3, y: rival.pos.y };
+    expect(w.goldHeld).toBe(false);
+    expect(g.snapshot().wisps.find((o) => o.id === w.id)?.kept).toBeUndefined();
     rival.energy = 80;
-    g.command(rival.id, { action: { kind: "staff", wisp: g.wisps.indexOf(f) } });
+    w.pos = w.prev = pt(13, 8);
+    g.command(rival.id, { action: { kind: "staff", wisp: i } });
     g.step();
-    expect(f.guild).toBe(1);
+    expect(w.guild).toBe(1);
+    expect(w.goldHeld).toBe(true);
   });
 
   it("Golden wisp: once it is on the rim, a rival can't touch it", () => {
@@ -898,6 +903,7 @@ describe("match types", () => {
     const w = g.wisps.find((o) => o.guild === 0)!;
     const rival = g.players.find((p) => p.guild === 1)!, own = g.players.find((p) => p.guild === 0)!;
     w.golden = true;
+    w.goldHeld = true;
     rival.mode = "push";
     expect(g.canAffect(rival, w)).toBe(true);
     const b = g.shrine.board;

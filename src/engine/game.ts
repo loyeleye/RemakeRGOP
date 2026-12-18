@@ -580,10 +580,11 @@ export const LAST_LIGHT = { full: 100, bank: 25 } as const;
 export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50, rest: 2 } as const;
 
 /**
- * Golden wisp. The first guild to touch a fresh one has it at once. After that a rival has to keep a
- * staff on it for `claimTicks` ticks in a row before it changes hands, and it shows while they do.
+ * Golden wisp. The first guild to touch a fresh one has it. From then on rivals can't pull it or bank
+ * it: they can only push it away. If its guild keeps no staff on it for `loose` ticks (about 5 s) it
+ * goes free again, and the next touch has it.
  */
-export const GOLDEN = { every: 50, value: 5, solar: 6, claimTicks: 4 } as const;
+export const GOLDEN = { every: 50, value: 5, solar: 6, loose: 8 } as const;
 
 /** Control of a contested wisp: who touched it last, and how many quiet ticks since. */
 export enum Grip {
@@ -649,10 +650,10 @@ export interface Wisp {
   golden?: boolean;
   /** A claimed golden wisp's own guild, which it goes back to once it's banked. */
   home?: Guild;
-  /** Golden: a guild has had its staff on it, so a rival now has to work to take it. */
+  /** Golden: its guild has claimed it, so rivals can only push it. */
   goldHeld?: boolean;
-  /** Golden: the rival guild working to take it, for how many ticks in a row, and the last tick it did. */
-  taking?: { by: Guild; ticks: number; at: number };
+  /** Golden: the last tick its own guild had a staff on it. */
+  goldTouch?: number;
 }
 
 export interface Lamplighter {
@@ -770,7 +771,7 @@ export interface GameSnapshot {
   fists?: { id: number; x: number; y: number; face: number; state: Fist["state"]; left: number; fired: boolean }[];
   /** One score per team in the round. */
   scores: number[];
-  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Golden: the rival guild taking it and how many ticks it has been at it (of GOLDEN.claimTicks). */ taking?: [Guild, number]; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
+  wisps: { id: number; guild: Guild; x: number; y: number; px: number; py: number; rim: number; holder: number | null; gold?: boolean; /** Golden and claimed by its guild: the ticks left before it goes free if they stay off it (GOLDEN.loose while they hold it). */ kept?: number; /** Halfway up a ledge to this tile. */ up?: [number, number] }[];
   /** Bonfire: the ring's centre, reach and ticks until it moves; who scored on this tick, if anyone. */
   /**
    * Bonfire: where it burns (or, while moving, where it's going), its radius, and its state.
@@ -1173,6 +1174,7 @@ export class Game {
     for (const w of this.wisps) w.pullers = [];
     if (this.opts.powerups) this.powerTick();
     if (this.opts.golden) this.goldTick();
+    this.goldLoose();
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors) this.setGates();
     if (g?.mist) this.setMist();
@@ -2094,21 +2096,19 @@ export class Game {
           p.pathGoal = null;
           // Another guild's orb takes energy; out of it, the staff lets go.
           if (w.guild !== p.guild) {
-            if (p.energy < (w.golden ? FOE_ENERGY.claim : FOE_ENERGY.cost)) {
+            if (p.energy < (w.golden && !w.goldHeld ? FOE_ENERGY.claim : FOE_ENERGY.cost)) {
               p.tiredAt = this.tick;
               p.action = { kind: "idle" };
               break;
             }
-            // A golden wisp's cost is paid when it's claimed (claimGold).
-            if (!w.golden) p.foeTouch = true;
-            // A golden wisp someone already has: the staff has to stay on it before it changes hands.
-            else if (w.goldHeld && !this.takeGold(p, w)) {
-              p.beam = w.id;
-              break;
-            }
+            // A fresh golden wisp's cost is paid when it's claimed (claimGold); a claimed one is pushed like any rival wisp.
+            if (!w.golden || w.goldHeld) p.foeTouch = true;
           }
           this.touch(p, w, fresh);
-          if (w.golden) w.goldHeld = true;
+          if (w.golden && w.guild === p.guild) {
+            w.goldHeld = true;
+            w.goldTouch = this.tick;
+          }
           this.touchSecond(p, w);
         } else {
           // Out of reach or out of sight: walk toward the wisp, re-aiming as it drifts. The
@@ -2140,29 +2140,27 @@ export class Game {
     }
   }
 
-  /** Pull works on your own guild's wisps; push works on any wisp. A golden wisp on the rim is locked to its guild. */
+  /** Pull works on your own guild's wisps; push works on any wisp. A golden wisp on the rim is locked to its guild, and rivals can only push a claimed one. */
   canAffect(p: Lamplighter, w: Wisp) {
     if (w.frozen > this.tick) return false;
     // A golden wisp on the rim is its bringer's: no rival can knock it off and bank it themselves.
     if (w.golden && w.guild !== p.guild && !this.opts.bonfire && this.board.inBankZone(w.pos)) return false;
-    return p.mode === "push" || w.guild === p.guild || !!w.golden;
+    return p.mode === "push" || w.guild === p.guild || (!!w.golden && !w.goldHeld);
   }
 
-  /** A rival's staff is on a held golden wisp this tick. True once it has been there long enough to take it. */
-  private takeGold(p: Lamplighter, w: Wisp) {
-    const t = w.taking;
-    if (t && t.by === p.guild && t.at >= this.tick - 1) {
-      // Two of a guild on it count once a tick.
-      if (t.at < this.tick) { t.ticks++; t.at = this.tick; }
-    } else w.taking = { by: p.guild, ticks: 1, at: this.tick };
-    if (w.taking!.ticks < GOLDEN.claimTicks) return false;
-    w.taking = undefined;
-    return true;
+  /** A claimed golden wisp its guild has left alone for long enough goes free: the next touch has it. */
+  private goldLoose() {
+    for (const w of this.wisps) {
+      if (!w.golden || !w.goldHeld) continue;
+      const by = w.holder === null ? undefined : this.players.find((p) => p.id === w.holder);
+      if ((by && by.guild === w.guild) || (!this.opts.bonfire && this.board.inBankZone(w.pos))) w.goldTouch = this.tick;
+      else if (this.tick - (w.goldTouch ?? this.tick) >= GOLDEN.loose) w.goldHeld = false;
+    }
   }
 
-  /** A golden wisp belongs to whoever touched it last. */
+  /** A fresh golden wisp belongs to whoever touches it first. */
   private claimGold(p: Lamplighter, w: Wisp) {
-    if (!w.golden || w.guild === p.guild) return;
+    if (!w.golden || w.goldHeld || w.guild === p.guild) return;
     if (p.energy < FOE_ENERGY.claim) return;
     // Claiming costs 5 ticks of energy: 4 now, and this tick counts as a touch (no refill, 1 more).
     p.energy -= FOE_ENERGY.claim - FOE_ENERGY.cost;
@@ -2328,7 +2326,6 @@ export class Game {
     const value = w.golden ? (solar ? GOLDEN.solar : GOLDEN.value) : solar ? 2 : 1;
     w.golden = false;
     w.goldHeld = false;
-    w.taking = undefined;
     // The guild that banked it scores; a claimed golden wisp then goes back to its own guild.
     const g = w.guild;
     if (w.home !== undefined) {
@@ -3363,7 +3360,7 @@ export class Game {
         rim: w.rimTicks,
         holder: w.holder,
         ...(w.golden ? { gold: true } : {}),
-        ...(w.golden && w.taking && w.taking.at >= this.tick - 1 ? { taking: [w.taking.by, w.taking.ticks] as [Guild, number] } : {}),
+        ...(w.golden && w.goldHeld ? { kept: Math.max(0, GOLDEN.loose - (this.tick - (w.goldTouch ?? this.tick))) } : {}),
         ...(w.climb ? { up: [w.climb.x, w.climb.y] as [number, number] } : {}),
       })),
       players: this.players.map((p) => ({
