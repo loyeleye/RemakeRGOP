@@ -880,12 +880,6 @@ describe("match types", () => {
     expect(w.guild).toBe(0);
     expect(w.pos.y).toBeLessThan(8);
     g.command(rival.id, { toggleMode: true, action: { kind: "idle" } });
-    // Frozen, the count waits.
-    w.goldTouch = g.tick;
-    w.frozen = g.tick + GOLDEN.loose + 3;
-    for (let k = 0; k < GOLDEN.loose + 2; k++) g.step();
-    expect(w.goldHeld).toBe(true);
-    w.frozen = 0;
     // Left alone by its guild for long enough, it goes free: the snapshot counts down, then the next touch has it.
     w.goldTouch = g.tick;
     w.target = null;
@@ -904,7 +898,7 @@ describe("match types", () => {
     expect(w.goldHeld).toBe(true);
   });
 
-  it("Golden wisp: a rival's Freeze on a claimed one takes it", () => {
+  it("Golden wisp: a rival's Freeze on a claimed one shakes it loose after 8 ticks", () => {
     const g = new Game(openShrine(), two, 7, 2, { golden: true, powerups: true, roundTicks: 1000 });
     const w = g.wisps.find((o) => o.guild === 0)!;
     const rival = g.players.find((p) => p.guild === 1)!;
@@ -917,12 +911,15 @@ describe("match types", () => {
     g.command(rival.id, { use: { at: { x: 13, y: 9 } } });
     g.step();
     expect(w.frozen).toBeGreaterThan(g.tick);
-    expect(w.guild).toBe(1);
-    expect(w.home).toBe(0);
-    // Still theirs when it thaws.
-    while (w.frozen > g.tick) g.step();
-    expect(w.goldHeld).toBe(true);
-    expect(w.guild).toBe(1);
+    // It stays its own guild's for the count, then it is anyone's, still frozen.
+    for (let k = 1; k < GOLDEN.loose; k++) {
+      expect(w.goldHeld).toBe(true);
+      expect(w.guild).toBe(0);
+      g.step();
+    }
+    expect(w.goldHeld).toBe(false);
+    expect(w.guild).toBe(0);
+    expect(w.frozen).toBeGreaterThan(g.tick);
   });
 
   it("Golden wisp: once it is on the rim, a rival can't touch it", () => {

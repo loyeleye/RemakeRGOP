@@ -582,7 +582,7 @@ export const FOE_ENERGY = { full: 80, cost: 10, refill: 8, claim: 50, rest: 2 } 
 /**
  * Golden wisp. The first guild to touch a fresh one has it. From then on rivals can't pull it or bank
  * it: they can only push it away. If its guild keeps no staff on it for `loose` ticks (about 5 s) it
- * goes free again, and the next touch has it. A rival's Freeze that catches a claimed one takes it outright.
+ * goes free again, and the next touch has it. A Freeze outlasts that, so one that catches a claimed golden wisp frees it.
  */
 export const GOLDEN = { every: 50, value: 5, solar: 6, loose: 8 } as const;
 
@@ -2153,8 +2153,8 @@ export class Game {
     for (const w of this.wisps) {
       if (!w.golden || !w.goldHeld) continue;
       const by = w.holder === null ? undefined : this.players.find((p) => p.id === w.holder);
-      // Frozen, nobody can touch it, so the count waits until it thaws.
-      if ((by && by.guild === w.guild) || w.frozen > this.tick || (!this.opts.bonfire && this.board.inBankZone(w.pos))) w.goldTouch = this.tick;
+      // A frozen one can't be touched, so the count runs on: a rival's Freeze shakes a claimed golden wisp loose.
+      if ((by && by.guild === w.guild) || (!this.opts.bonfire && this.board.inBankZone(w.pos))) w.goldTouch = this.tick;
       else if (this.tick - (w.goldTouch ?? this.tick) >= GOLDEN.loose) w.goldHeld = false;
     }
   }
@@ -2645,12 +2645,6 @@ export class Game {
           w.holder = null;
           w.grip = Grip.Free;
           this.letGo(w);
-          // A Freeze that catches a rival's claimed golden wisp takes it: it is the freezing guild's when it thaws.
-          if (w.golden && w.goldHeld && w.guild !== p.guild && (this.opts.bonfire || !this.board.inBankZone(w.pos))) {
-            w.home ??= w.guild;
-            w.guild = p.guild;
-            w.goldTouch = this.tick;
-          }
         }
         this.refreezeIce(at, POWER.freezeRadius);
         this.pulses.push({ x: at.x, y: at.y, r: POWER.freezeRadius, guild: p.guild });
