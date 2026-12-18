@@ -3410,24 +3410,98 @@ export class World {
     const town = snowSet.size > 0 ? shrine.id : null;
     if (town) this.addTown(b, shrine, g, snowSet);
     if (town) {
-      // The raised courts: a railed stone wall along every edge of the high ground and a flight of snowy
-      // stone steps over each stair, from the town's kit. They stand over the plain terrace lip.
+      // The raised courts: a winter-stone retaining wall round every open edge of the high ground, a pier
+      // at every corner and end, and a flight of steps over each stair, from the town's kit. Stepped edges
+      // are laid as one diagonal run through the steps' midpoints, as the slab itself is drawn.
       const tl = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
       const up = (x: number, y: number) => tl(x, y) === Tile.High;
       const raised = (x: number, y: number) => up(x, y) || tl(x, y) === Tile.Stair;
-      const walk = (x: number, y: number) => tl(x, y) === Tile.Floor || tl(x, y) === Tile.Ice || tl(x, y) === Tile.Rime || tl(x, y) === Tile.Bridge;
+      const wx0 = this.worldX(b, 0), wz0 = this.worldZ(b, 0);
       const piece = (name: string, x: number, z: number, yaw: number, sx = 1, sz = 1) =>
-        withModel(`${town}/${name}`, (o) => {
-          o.position.set(x, 0, z);
+        withModel(`${town}/court-edge/${name}`, (o) => {
+          // The set's snow is pure white, which glares under the lamps; bring it down to the street snow.
+          o.traverse((n) => {
+            const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+            if (!m?.color || m.userData.toned) return;
+            m.userData.toned = true;
+            m.color.multiplyScalar(0.74);
+          });
+          o.position.set(wx0 + x, 0, wz0 + z);
           o.rotation.y = yaw;
-          o.scale.set(sx, HIGH_Y / 0.7, sz);
+          o.scale.set(sx, HIGH_Y, sz);
           g.add(o);
         });
-      // Only where the drop is onto somewhere you can stand or see: a wall against a house back is wasted.
-      for (const [dx, dy, yaw] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]] as const)
-        for (let y = 0; y < H; y++)
-          for (let x = 0; x < W; x++)
-            if (up(x, y) && !raised(x + dx, y + dy) && tl(x + dx, y + dy) !== Tile.Wall) piece("terrace-wall", this.worldX(b, x) + dx * 0.3, this.worldZ(b, y) + dy * 0.3, yaw);
+      // Unit edges, in tile units, each running with the drop on its right. A wall against a house is left out.
+      type E = { ax: number; az: number; bx: number; bz: number; nx: number; nz: number };
+      const edges: E[] = [];
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++)
+          for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) {
+            if (!up(x, y) || raised(x + dx, y + dy) || tl(x + dx, y + dy) === Tile.Wall) continue;
+            const tx = -dy, tz = dx, cx = x + dx * 0.5, cz = y + dy * 0.5;
+            edges.push({ ax: cx - tx * 0.5, az: cz - tz * 0.5, bx: cx + tx * 0.5, bz: cz + tz * 0.5, nx: dx, nz: dy });
+          }
+      const key = (x: number, z: number) => `${Math.round(x * 2)},${Math.round(z * 2)}`;
+      const from = new Map<string, E[]>(), ends = new Set(edges.map((e) => key(e.bx, e.bz)));
+      for (const e of edges) (from.get(key(e.ax, e.az)) ?? from.set(key(e.ax, e.az), []).get(key(e.ax, e.az))!).push(e);
+      const used = new Set<E>(), chains: E[][] = [];
+      const walk = (e0: E) => {
+        const chain: E[] = [];
+        for (let e: E | undefined = e0; e && !used.has(e); ) {
+          used.add(e);
+          chain.push(e);
+          const cur: E = e;
+          const next = (from.get(key(cur.bx, cur.bz)) ?? []).filter((q) => !used.has(q));
+          // At a pinch, carry straight on or turn toward the drop, never across it.
+          e = next.find((q) => q.nx === cur.nx && q.nz === cur.nz) ?? next[0];
+        }
+        chains.push(chain);
+      };
+      for (const e of edges) if (!ends.has(key(e.ax, e.az))) walk(e);
+      for (const e of edges) if (!used.has(e)) walk(e);
+      const piers = new Map<string, [number, number]>();
+      for (const chain of chains) {
+        const n = chain.length, turn = (i: number, k: number) => i + k >= 0 && i + k < n && chain[i]!.nx !== chain[i + k]!.nx && chain[i]!.nz !== chain[i + k]!.nz;
+        const step = chain.map((_, i) => turn(i, -1) && turn(i, 1));
+        // Corner points of the wall line, with the outward side of the run that leaves each.
+        const pts: { x: number; z: number; nx: number; nz: number }[] = [];
+        const mid = (e: E) => ({ x: (e.ax + e.bx) / 2, z: (e.az + e.bz) / 2 });
+        pts.push({ x: chain[0]!.ax, z: chain[0]!.az, nx: chain[0]!.nx, nz: chain[0]!.nz });
+        for (let i = 0; i < n; i++) {
+          if (!step[i]) { pts.push({ x: chain[i]!.bx, z: chain[i]!.bz, nx: chain[Math.min(i + 1, n - 1)]!.nx, nz: chain[Math.min(i + 1, n - 1)]!.nz }); continue; }
+          let j = i;
+          while (j + 1 < n && step[j + 1]) j++;
+          const lo = chain[Math.max(i - 1, 0)]!, hi = chain[Math.min(j + 1, n - 1)]!;
+          // The run before stops at its own midpoint; the diagonal carries on to the midpoint of the run after.
+          pts.pop();
+          const dn = Math.hypot(lo.nx + chain[i]!.nx, lo.nz + chain[i]!.nz) || 1;
+          pts.push({ ...mid(lo), nx: (lo.nx + chain[i]!.nx) / dn, nz: (lo.nz + chain[i]!.nz) / dn });
+          pts.push({ ...mid(hi), nx: hi.nx, nz: hi.nz });
+          if (j + 1 < n) pts.push({ x: hi.bx, z: hi.bz, nx: chain[Math.min(j + 2, n - 1)]!.nx, nz: chain[Math.min(j + 2, n - 1)]!.nz });
+          i = j + 1;
+        }
+        // Straight on through points that turn nothing, then lay each run and stand a pier at each end.
+        const line = pts.filter((p, i) => {
+          const a = pts[i - 1], c = pts[i + 1];
+          return !a || !c || Math.abs((p.x - a.x) * (c.z - p.z) - (p.z - a.z) * (c.x - p.x)) > 1e-6;
+        });
+        for (let i = 0; i + 1 < line.length; i++) {
+          const a = line[i]!, c = line[i + 1]!, len = Math.hypot(c.x - a.x, c.z - a.z);
+          if (len < 0.01) continue;
+          const diag = Math.abs(c.x - a.x) > 0.01 && Math.abs(c.z - a.z) > 0.01;
+          // The outward side: square to the run, on the side the first point's edge faced.
+          let ox = -(c.z - a.z) / len, oz = (c.x - a.x) / len;
+          if (ox * a.nx + oz * a.nz < 0) { ox = -ox; oz = -oz; }
+          const unit = diag ? Math.SQRT2 * 2 : 4, count = Math.ceil(len / unit - 1e-6), each = len / count;
+          for (let k = 0; k < count; k++) {
+            const t = (k + 0.5) / count;
+            piece(diag ? "court-wall-diag" : "court-wall-4", a.x + (c.x - a.x) * t, a.z + (c.z - a.z) * t, Math.atan2(ox, oz), each / unit);
+          }
+          piers.set(key(a.x, a.z), [a.x, a.z]);
+          piers.set(key(c.x, c.z), [c.x, c.z]);
+        }
+      }
+      for (const [x, z] of piers.values()) piece("court-pier", x, z, 0);
       const seen = new Set<number>();
       for (let i = 0; i < W * H; i++) {
         if (b.tiles[i] !== Tile.Stair || seen.has(i)) continue;
@@ -3435,12 +3509,12 @@ export class World {
         while (tl(x1 + 1, y0) === Tile.Stair) x1++;
         while (tl(x0, y1 + 1) === Tile.Stair) y1++;
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) seen.add(y * W + x);
-        const w = x1 - x0 + 1, d = y1 - y0 + 1, cx = this.worldX(b, (x0 + x1) / 2), cz = this.worldZ(b, (y0 + y1) / 2);
-        // The model is two wide and one deep, its foot toward +Z.
-        if (up(x0, y0 - 1) || (walk(x0, y1 + 1) && !up(x0, y1 + 1))) piece("terrace-stair", cx, cz, 0, w / 2, d);
-        else if (up(x0, y1 + 1)) piece("terrace-stair", cx, cz, Math.PI, w / 2, d);
-        else if (up(x0 - 1, y0)) piece("terrace-stair", cx, cz, Math.PI / 2, d / 2, w);
-        else piece("terrace-stair", cx, cz, -Math.PI / 2, d / 2, w);
+        const w = x1 - x0 + 1, d = y1 - y0 + 1, cx = (x0 + x1) / 2, cz = (y0 + y1) / 2;
+        // The model is three wide and two deep, rising toward -Z.
+        if (up(x0, y0 - 1)) piece("court-stair", cx, cz, 0, w / 3, d / 2);
+        else if (up(x0, y1 + 1)) piece("court-stair", cx, cz, Math.PI, w / 3, d / 2);
+        else if (up(x0 - 1, y0)) piece("court-stair", cx, cz, Math.PI / 2, d / 3, w / 2);
+        else piece("court-stair", cx, cz, -Math.PI / 2, d / 3, w / 2);
       }
     }
     if (snowSet.size) this.addCrags(b, snowSet, th, g, true);
@@ -3505,9 +3579,6 @@ export class World {
             const best = Math.max(s, n, e, wst);
             const turn = best === s ? 0 : best === e ? 1 : best === n ? 2 : 3;
             const seed = y * W + x, into = this.shrineGroup;
-            // Built lean, only the houses that front a street are modelled: each model is some twenty
-            // thousand triangles, and a back-row house is mostly roof behind other roofs.
-            if (this.low && best === 0) return;
             const name = Math.min(w, d) <= 2 ? "shop" : (["house-a", "house-b", "house-c", "house-corner"] as const)[seed % 4]!;
             // The model's own footprint, front to back and side to side, before it is turned.
             const mw = 3, md = name === "shop" ? 2 : 3;
