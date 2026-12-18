@@ -67,6 +67,8 @@ export interface MatchSettings {
   target: number;
   /** Golden wisp: now and then a golden wisp worth 5 appears. Works with every type. */
   golden: boolean;
+  /** Set when the leading shrine is built for one match type and has overridden the host's pick: that shrine's id. */
+  modeSetBy?: string;
 }
 export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
 /** Bonfire runs longer: 3 to 10 minutes. */

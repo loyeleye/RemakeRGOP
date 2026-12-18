@@ -144,6 +144,33 @@ describe("room", () => {
     expect(a.last("tick")!.snap.power).toBeDefined();
   });
 
+  it("a leading featured shrine sets the match to Bonfire, and the host's own type comes back when another shrine leads", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    const view = () => a.last("room")!.room;
+    a.send({ t: "match", mode: "score" });
+    expect(view().match.mode).toBe("score");
+    // A guest's vote for a Bonfire-only shrine counts while the host's type is Score.
+    b.send({ t: "vote", shrine: "ember-road" });
+    expect(view().shrine).toBe("ember-road");
+    expect(view().match.mode).toBe("bonfire");
+    expect(view().match.modeSetBy).toBe("ember-road");
+    // The host's vote wins the tie, the lead moves to a general shrine, and Score is back.
+    a.send({ t: "vote", shrine: "glacier" });
+    expect(view().shrine).toBe("glacier");
+    expect(view().match.mode).toBe("score");
+    expect(view().match.modeSetBy).toBeUndefined();
+    // A shrine that seats two guilds takes no votes in a three-guild room.
+    a.send({ t: "teams", teams: 3 });
+    a.send({ t: "vote", shrine: "six-hearths" });
+    b.send({ t: "vote", shrine: "six-hearths" });
+    expect(view().shrine).not.toBe("six-hearths");
+  });
+
   it("bonfire runs 3 to 10 minutes, and a big bonfire shrine sets 4 minutes until the host picks", () => {
     const room = new Room("ABCD", manualClock(), () => 5);
     const a = client(room);

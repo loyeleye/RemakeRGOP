@@ -45,46 +45,44 @@
   <main id="lobby" class="lineup-lobby" hidden>
     <div class="roombar">
       <button id="leave" class="ghost small">← Leave</button>
+      <span class="sp"></span>
       <div class="code">Room <b id="room-code"></b></div>
-      <button id="share" class="ghost small">Invite</button>
+      <button id="share" class="pill">Invite</button>
     </div>
+    <div class="stagehead"><h2 id="shrine-name" class="stage-name"></h2><span id="vote-line" class="vote-line" aria-live="polite"></span></div>
     <div class="lineup" id="lineup">
       <section class="gcol dawn" id="team-0">
-        <div class="ghead"><h2>Dawn</h2><small id="count-0"></small></div>
+        <div class="ghead"><h2>Dawn</h2><small id="count-0"></small><span class="sp"></span><button id="join-0" class="small join">Join Dawn</button></div>
         <ul class="ledge" id="guild-0"></ul>
-        <div class="gact"><button id="join-0" class="small join">Join Dawn</button><button id="bot-0" class="ghost small host-only">+ Bot</button><button id="unbot-0" class="ghost small host-only" aria-label="Remove a bot">−</button></div>
+        <div class="gact host-only"><button id="bot-0" class="ghost small">+ Bot</button><button id="unbot-0" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
       <section class="gcol dusk" id="team-1">
-        <div class="ghead"><h2>Dusk</h2><small id="count-1"></small></div>
+        <div class="ghead"><h2>Dusk</h2><small id="count-1"></small><span class="sp"></span><button id="join-1" class="small join">Join Dusk</button></div>
         <ul class="ledge" id="guild-1"></ul>
-        <div class="gact"><button id="join-1" class="small join">Join Dusk</button><button id="bot-1" class="ghost small host-only">+ Bot</button><button id="unbot-1" class="ghost small host-only" aria-label="Remove a bot">−</button></div>
+        <div class="gact host-only"><button id="bot-1" class="ghost small">+ Bot</button><button id="unbot-1" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
       <section class="gcol tide" id="team-2" hidden>
-        <div class="ghead"><h2>Tide</h2><small id="count-2"></small></div>
+        <div class="ghead"><h2>Tide</h2><small id="count-2"></small><span class="sp"></span><button id="join-2" class="small join">Join Tide</button></div>
         <ul class="ledge" id="guild-2"></ul>
-        <div class="gact"><button id="join-2" class="small join">Join Tide</button><button id="bot-2" class="ghost small host-only">+ Bot</button><button id="unbot-2" class="ghost small host-only" aria-label="Remove a bot">−</button></div>
+        <div class="gact host-only"><button id="bot-2" class="ghost small">+ Bot</button><button id="unbot-2" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
       <section class="gcol grove" id="team-3" hidden>
-        <div class="ghead"><h2>Grove</h2><small id="count-3"></small></div>
+        <div class="ghead"><h2>Grove</h2><small id="count-3"></small><span class="sp"></span><button id="join-3" class="small join">Join Grove</button></div>
         <ul class="ledge" id="guild-3"></ul>
-        <div class="gact"><button id="join-3" class="small join">Join Grove</button><button id="bot-3" class="ghost small host-only">+ Bot</button><button id="unbot-3" class="ghost small host-only" aria-label="Remove a bot">−</button></div>
+        <div class="gact host-only"><button id="bot-3" class="ghost small">+ Bot</button><button id="unbot-3" class="ghost small" aria-label="Remove a bot">− Bot</button></div>
       </section>
     </div>
     <div class="dock">
-      <div class="shrines">
-        <div class="dock-head"><h3>Shrine vote</h3><span id="shrine-name"></span></div>
-        <div class="rail" id="rail"></div>
+      <div class="shrines box">
+        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint">Tap a map to vote. The map with the most votes is played.</p></div>
+          <button id="maps-open" class="pill" aria-haspopup="dialog" aria-controls="maps-dlg">All shrines ›</button></div>
+        <div id="hero" class="hero"></div>
+        <h4 class="cap wide-only">Featured maps</h4>
+        <div class="frow wide-only" id="featured"></div>
+        <p id="also-voted" class="hint"></p>
         <p id="shrine-blurb" class="blurb"></p>
       </div>
-      <div class="opts">
-        <section class="og" aria-labelledby="og-you">
-          <h3 id="og-you">Your lantern</h3>
-          <div id="flames" class="flames" role="group" aria-label="Lantern flame"></div>
-          <div class="opt"><label class="opt-k" for="perf">Performance</label>
-            <div class="rate"><input type="range" id="perf" class="lit-range" min="0" max="3" step="1" value="2" aria-describedby="perf-label perf-hint" />
-            <span id="perf-label" class="rate-label" aria-live="polite">High</span></div></div>
-          <p id="perf-hint" class="opt-hint"></p>
-        </section>
+      <div class="opts box">
         <section class="og" aria-labelledby="og-match">
           <h3 id="og-match">Match <small id="host-note" class="host-note" hidden>set by the host</small></h3>
           <div class="opt"><span class="opt-k">Type</span><div class="choice" data-for="match-mode"></div>
@@ -105,12 +103,37 @@
           <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
             <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
         </section>
-        <p id="match-summary" class="summary" aria-live="polite"></p>
-        <button id="start" class="big">Light the shrine</button>
-        <p id="wait-host" class="blurb">Waiting for the host (★) to start…</p>
+        <section class="og" aria-labelledby="og-you">
+          <h3 id="og-you">Your lantern</h3>
+          <div id="flames" class="flames" role="group" aria-label="Lantern flame"></div>
+          <div class="opt"><label class="opt-k" for="perf">Performance</label>
+            <div class="rate"><input type="range" id="perf" class="lit-range" min="0" max="3" step="1" value="2" aria-describedby="perf-label perf-hint" />
+            <span id="perf-label" class="rate-label" aria-live="polite">High</span></div></div>
+          <p id="perf-hint" class="opt-hint"></p>
+        </section>
+        <div class="startbar">
+          <p id="match-summary" class="summary" aria-live="polite"></p>
+          <button id="start" class="big">Light the shrine</button>
+          <p id="wait-host" class="waiting" role="status"></p>
+        </div>
       </div>
     </div>
   </main>
+
+  <dialog id="maps-dlg" class="maps-dlg" aria-labelledby="maps-title">
+    <div class="maps-in">
+      <div class="maps-head"><h3 id="maps-title">Choose a shrine</h3>
+        <div class="maps-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="featured" aria-pressed="false">Featured</button><button type="button" data-f="fits" aria-pressed="false">Fits this match</button></div>
+        <button type="button" id="maps-x" class="maps-x" aria-label="Close">✕</button></div>
+      <div class="maps-body">
+        <div class="capline feat"><h4 class="cap">Featured maps</h4><span class="hint">Big maps built for Bonfire. If one leads, the match is played as Bonfire.</span></div>
+        <div class="frow feat" id="maps-featured"></div>
+        <div class="capline rest"><h4 class="cap">All shrines</h4><span class="hint">Maps for Timed, Score, Bonfire and Last light</span></div>
+        <div class="mgrid rest" id="maps-all"></div>
+      </div>
+      <div class="maps-foot"><span id="maps-mine" class="maps-mine" aria-live="polite"></span><button type="button" id="maps-done" class="done">Done</button></div>
+    </div>
+  </dialog>
 
   <div id="play" hidden>
     <canvas id="board"></canvas>

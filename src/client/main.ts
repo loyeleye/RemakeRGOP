@@ -154,7 +154,10 @@ function render() {
   $("home").hidden = !!room;
   $("lobby").hidden = phase !== "lobby";
   // The item screen belongs to the lobby: it shuts when the round starts.
-  if (phase !== "lobby") $<HTMLDialogElement>("items-dlg").close();
+  if (phase !== "lobby") {
+    $<HTMLDialogElement>("items-dlg").close();
+    $<HTMLDialogElement>("maps-dlg").close();
+  }
   // Out of a round the board canvas stays up as the live shrine backdrop behind the menus.
   $("play").hidden = false;
   document.body.classList.toggle("backdrop", !room || phase === "lobby");
@@ -198,30 +201,6 @@ function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement
   box.append(lv, co);
   return box;
 }
-
-/** Each shrine's card colours in the vote rail (from its floor and sky). */
-const SHRINE_TINTS: Record<string, [string, string]> = {
-  "moss-hollow": ["#4f8a3a", "#1c2e18"],
-  "tidepool-steps": ["#1d6f8f", "#0f2e4a"],
-  "ember-quarry": ["#a3401c", "#3a1410"],
-  "crystal-spire": ["#8a5bd6", "#2a1850"],
-  "cascade-falls": ["#3c8fb0", "#183a4a"],
-  "misty-stones": ["#6f7f8f", "#272f3a"],
-  "blossom-garden": ["#d76a9c", "#4a1f3a"],
-  "fairy-ring": ["#b0569a", "#2e1a3a"],
-  "castle-rise": ["#9a7a4a", "#3a2a18"],
-  "night-glade": ["#2c4a8a", "#0e1630"],
-  glacier: ["#8fd0e8", "#1f3a52"],
-  "old-bastion": ["#8a7a6a", "#2a2420"],
-  "sunwell-terrace": ["#e0a040", "#4a2a10"],
-  "lantern-market": ["#d08a40", "#3a2030"],
-  "shattered-moon": ["#7a84c8", "#12163a"],
-  "sundial-court": ["#e0c890", "#5a4a30"],
-  "six-hearths": ["#e07030", "#3a1a10"],
-  "ember-road": ["#c85020", "#301008"],
-  "aqueduct-courts": ["#5aa0b8", "#2a3a40"],
-  "thornwood-maze": ["#4a8a3a", "#162a14"],
-};
 
 /** A lamplighter figure for the lineup: Tide and Grove wear the borrowed robes, re-dyed. */
 function figure(g: Guild): HTMLImageElement {
@@ -287,6 +266,9 @@ function renderLobby() {
     const join = $(`join-${g}`);
     join.toggleAttribute("disabled", mine?.guild === g);
     join.textContent = mine?.guild === g ? "Your guild" : `Join ${GUILD_NAMES[g]}`;
+    $(`count-${g}`).textContent = `${ps.length} of 4`;
+    $(`unbot-${g}`).textContent = "− Remove a bot";
+    $(`unbot-${g}`).style.visibility = ps.some((p) => p.bot) ? "" : "hidden";
   }
   $("flames").replaceChildren(
     ...FLAMES.map((f) => {
@@ -310,10 +292,11 @@ function renderLobby() {
   // Match: how it's won, and the one slider that goes with it.
   const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: true };
   const mode = $<HTMLSelectElement>("match-mode");
-  mode.disabled = !host;
+  // A leading featured map sets the type: the row is locked until another map takes the lead.
+  mode.disabled = !host || !!m.modeSetBy;
   mode.value = m.mode;
   $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire";
-  $("mode-hint").textContent = MODE_HINTS[m.mode];
+  $("mode-hint").textContent = (m.modeSetBy ? `Set by ${shrineById(m.modeSetBy).name} while it leads. ` : "") + MODE_HINTS[m.mode];
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
   gold.checked = !!m.golden;
@@ -332,13 +315,14 @@ function renderLobby() {
   $("host-note").hidden = host;
   // One line that sums up the round, for everyone (most useful to guests, who can't change it).
   $("match-summary").textContent = matchCall(m);
-  renderRail(mine?.vote ?? null);
   const picked = shrineById(room.shrine);
   $("shrine-name").textContent = picked.name;
   $("shrine-blurb").textContent = `${picked.blurb} ${ringNote(picked.rings)}`;
   $("start").hidden = !host;
   document.querySelectorAll<HTMLElement>(".host-only").forEach((el) => (el.hidden = !host));
   $("wait-host").hidden = host;
+  $("wait-host").textContent = `Waiting for ${room.players.find((p) => p.id === room!.host)?.name ?? "the host"} to light the shrine`;
+  renderMaps(mine?.vote ?? null);
   syncChoices();
 }
 
@@ -375,63 +359,149 @@ function syncChoices() {
 }
 syncChoices();
 
-/**
- * The shrine vote: a card per shrine. Tap one to vote for it; everyone's flames gather on the
- * cards they voted for, and the round is played on the leading one (shown live behind the lobby).
- */
-function renderRail(myVote: string | null) {
-  if (!room) return;
-  const rail = $("rail");
-  const leading = room.shrine;
-  let cards = rail.children.length === allShrines().length ? ([...rail.children] as HTMLElement[]) : null;
-  if (!cards) {
-    cards = allShrines().map((s) => {
-      const b = document.createElement("button");
-      b.className = "card";
-      b.dataset.id = s.id;
-      const [a1, a2] = SHRINE_TINTS[s.id] ?? ["#555", "#222"];
-      b.style.setProperty("--a1", a1);
-      b.style.setProperty("--a2", a2);
-      const art = document.createElement("div");
-      art.className = "art";
-      const nm = document.createElement("strong");
-      nm.textContent = s.name;
-      art.append(nm);
-      const votes = document.createElement("div");
-      votes.className = "votes";
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = "Leading";
-      b.append(art, votes, tag);
-      b.onclick = () => link?.send({ t: "vote", shrine: s.id });
-      return b;
-    });
-    rail.replaceChildren(...cards);
+/** One line under each featured map's name. */
+const FEATURED_LINES: Record<string, string> = {
+  "ember-road": "Winding roads round the Great Wheel",
+  "thornwood-maze": "A hedge maze that reshuffles",
+  "six-hearths": "A desert town with day and night",
+  "aqueduct-courts": "A canal town on cracking ice",
+};
+/** A featured map is built for one match type (the big Bonfire maps); the rest play every type. */
+const featured = (id: string) => shrineById(id).modes.length === 1;
+const guildsChip = (max: number) => (max <= 2 ? "2 guilds" : `2 to ${max} guilds`);
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+
+/** A map's vote card: its picture, name, what it needs, and room for the Leading and Your vote marks. */
+function mapCard(id: string, big: boolean): HTMLButtonElement {
+  const s = shrineById(id);
+  const b = el("button", `mcard${big ? " feat" : ""}`);
+  b.type = "button";
+  b.dataset.id = id;
+  const img = el("img", "pic");
+  img.alt = "";
+  img.loading = "lazy";
+  img.src = `previews/${id}.webp`;
+  const info = el("span", "info");
+  info.append(el("strong", "", s.name));
+  if (big) {
+    if (FEATURED_LINES[id]) info.append(el("span", "line", FEATURED_LINES[id]));
+    const chips = el("span", "chips");
+    chips.append(el("span", "chip only", "Bonfire only"), el("span", "chip", guildsChip(s.maxGuilds)));
+    if (s.bonfireSeconds) chips.append(el("span", "chip", `${Math.round(s.bonfireSeconds / 60)} min`));
+    info.append(chips);
   }
-  const mode = room.match?.mode ?? "timed";
-  for (const c of cards) {
-    const id = c.dataset.id!;
-    // Only the shrines built for this match type are on offer.
-    c.hidden = !shrineById(id).modes.includes(mode) || shrineById(id).maxGuilds < (room.teams ?? 2);
-    c.setAttribute("aria-pressed", String(myVote === id));
-    c.classList.toggle("leading", id === leading);
-    const voters = room.players.filter((p) => p.vote === id);
-    c.querySelector(".votes")!.replaceChildren(
-      ...voters.map((p) => {
-        const i = document.createElement("i");
-        i.style.setProperty("--pc", FLAME_COLORS[p.flame]);
-        i.title = p.name;
-        return i;
-      }),
-    );
-    c.setAttribute("aria-label", `${shrineById(id).name}: ${voters.length} vote${voters.length === 1 ? "" : "s"}${id === leading ? ", leading" : ""}`);
-  }
-  if (leading !== lastLeading) {
-    lastLeading = leading;
-    cards.find((c) => c.dataset.id === leading)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  }
+  b.append(img, el("span", "shade"), el("span", "marks"), el("span", "votes"), info, el("span", "why"));
+  b.onclick = () => link?.send({ t: "vote", shrine: id });
+  return b;
 }
-let lastLeading = "";
+
+/**
+ * The shrine vote. The featured maps sit in the lobby; every map is in the "All shrines" sheet,
+ * featured first. Tap a card to vote: the map with the most votes is played, and a featured map
+ * that leads sets the match to Bonfire for as long as it leads.
+ */
+function renderMaps(myVote: string | null) {
+  if (!room) return;
+  const ids = allShrines().map((s) => s.id);
+  // Featured maps in a set order (the ones with a line to show), then any others.
+  const order = Object.keys(FEATURED_LINES);
+  const feat = ids.filter(featured).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+  const rest = ids.filter((id) => !featured(id));
+  if (!$("featured").children.length) {
+    $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)));
+    $("maps-featured").replaceChildren(...feat.map((id) => mapCard(id, true)));
+    $("maps-all").replaceChildren(...rest.map((id) => mapCard(id, false)));
+    $("maps-open").textContent = `All ${ids.length} shrines ›`;
+  }
+  const leading = room.shrine;
+  const teams = room.teams ?? 2;
+  const voters = (id: string) => room!.players.filter((p) => p.vote === id && p.connected && !p.bot);
+  const fits = (id: string) => shrineById(id).maxGuilds >= teams;
+  const marksFor = (id: string) => {
+    const m: HTMLElement[] = [];
+    for (const [on, cls, icon, text] of [[id === leading, "lead", "▲", " Leading"], [id === myVote, "mine", "✓", " Your vote"]] as const) {
+      if (!on) continue;
+      const k = el("span", `mark ${cls}`, icon);
+      k.append(el("span", "", text));
+      m.push(k);
+    }
+    return m;
+  };
+  const votesFor = (id: string) => {
+    const v = voters(id);
+    if (!v.length) return [];
+    const dots = v.slice(0, 3).map((p) => {
+      const i = el("i", "");
+      i.style.setProperty("--pc", FLAME_COLORS[p.flame]);
+      return i;
+    });
+    return [...dots, el("b", "", `${v.length} vote${v.length === 1 ? "" : "s"}`)];
+  };
+  document.querySelectorAll<HTMLButtonElement>(".mcard[data-id]").forEach((c) => {
+    const id = c.dataset.id!;
+    const ok = fits(id);
+    const v = voters(id);
+    c.classList.toggle("leading", id === leading);
+    c.classList.toggle("unfit", !ok);
+    c.setAttribute("aria-pressed", String(myVote === id));
+    c.disabled = !ok;
+    c.querySelector(".marks")!.replaceChildren(...marksFor(id));
+    const vs = c.querySelector<HTMLElement>(".votes")!;
+    vs.replaceChildren(...votesFor(id));
+    vs.hidden = !v.length;
+    vs.title = v.map((p) => p.name).join(", ");
+    const why = c.querySelector<HTMLElement>(".why")!;
+    why.textContent = ok ? "" : `Needs ${shrineById(id).maxGuilds} guilds`;
+    why.hidden = ok;
+    c.setAttribute(
+      "aria-label",
+      `${shrineById(id).name}: ${ok ? `${v.length} vote${v.length === 1 ? "" : "s"}` : `needs ${shrineById(id).maxGuilds} guilds`}${id === leading ? ", leading" : ""}${id === myVote ? ", your vote" : ""}`,
+    );
+  });
+  // The line under the map's name, and the votes for maps that aren't in the lobby's row.
+  const total = room.players.filter((p) => p.vote && p.connected && !p.bot && fits(p.vote)).length;
+  const lead = voters(leading).length;
+  $("vote-line").textContent = lead ? `Leading with ${lead} of ${total} vote${total === 1 ? "" : "s"}` : "The host's pick. No votes yet.";
+  const also = rest.filter((id) => id !== leading && voters(id).length).map((id) => `${shrineById(id).name}, ${voters(id).length} vote${voters(id).length === 1 ? "" : "s"}`);
+  $("also-voted").textContent = also.length ? `Also voted: ${also.join("; ")}` : "";
+  $("also-voted").hidden = !also.length;
+  $("maps-mine").textContent = myVote ? `Your vote is ${shrineById(myVote).name}. Tap another map to change it.` : "Tap a map to vote for it.";
+  // Phones show the leading map alone, with a button that opens the sheet.
+  const hero = $("hero");
+  if (hero.dataset.id !== leading || !hero.children.length) {
+    hero.dataset.id = leading;
+    const img = el("img", "pic");
+    img.alt = "";
+    img.src = `previews/${leading}.webp`;
+    const go = el("button", "done", "Vote on map");
+    go.type = "button";
+    go.onclick = () => $<HTMLDialogElement>("maps-dlg").showModal();
+    const info = el("span", "info");
+    info.append(el("strong", "", shrineById(leading).name), el("span", "line", ""));
+    hero.replaceChildren(img, el("span", "shade"), el("span", "marks"), el("span", "votes"), info, go);
+  }
+  hero.querySelector(".marks")!.replaceChildren(...marksFor(leading));
+  hero.querySelector(".votes")!.replaceChildren(...votesFor(leading));
+  hero.querySelector<HTMLElement>(".votes")!.hidden = !lead;
+  hero.querySelector(".line")!.textContent = $("match-summary").textContent;
+}
+$("maps-open").onclick = () => $<HTMLDialogElement>("maps-dlg").showModal();
+$("maps-x").onclick = $("maps-done").onclick = () => $<HTMLDialogElement>("maps-dlg").close();
+// A click on the dimmed backdrop (the dialog itself, outside its inner box) closes the sheet.
+$("maps-dlg").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) $<HTMLDialogElement>("maps-dlg").close();
+});
+document.querySelectorAll<HTMLButtonElement>(".maps-filter button").forEach((b) => {
+  b.onclick = () => {
+    $("maps-dlg").dataset.f = b.dataset.f!;
+    document.querySelectorAll(".maps-filter button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  };
+});
 
 /**
  * The line under the HUD: the rules, big, during the countdown and the first seconds of a round;

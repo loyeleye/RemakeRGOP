@@ -562,3 +562,145 @@ body.backdrop .menu-music { display: inline-flex; }
   .items-dlg .wt button.nudge { width: 48px; min-height: 48px; font-size: 26px; }
   .wt .nudged { gap: 8px; }
 }
+
+/* ---------------------------------------------------------------- lobby, second design
+ * The guilds stand on the leading map. Below them a boxed dock: the shrine vote with the featured
+ * maps on the left, the match on the right. Every map is in the "All shrines" sheet. */
+.sp { flex: 1; }
+.lineup-lobby { gap: 12px; max-width: 1400px; padding-inline: clamp(12px, 2.8vw, 40px); }
+.roombar { justify-content: flex-start; gap: 16px; }
+.lineup-lobby .pill, .maps-dlg .pill { min-height: 40px; padding: 0 16px; border: 1px solid rgba(243, 238, 226, 0.5); border-radius: 999px; background: rgba(14, 12, 24, 0.7); color: var(--ink); font-family: var(--f-ui); font-weight: 700; font-size: 15px; letter-spacing: 0; text-shadow: none; white-space: nowrap; }
+.stagehead { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.stage-name { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); letter-spacing: 0.04em; color: #fff6e2; text-shadow: 0 2px 10px #000; }
+.vote-line { font-size: 16px; font-weight: 500; text-shadow: 0 1px 8px #000; }
+.lineup { align-items: start; gap: 16px 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); justify-content: center; }
+.gcol, .gcol.mine { background: none; padding: 0; width: 100%; max-width: 480px; justify-self: center; }
+.ghead { align-items: center; justify-content: flex-start; gap: 12px; min-height: 40px; }
+.ghead small { color: var(--ink); font-size: 15px; }
+.lineup-lobby .ghead .join { min-height: 40px; padding: 0 16px; border: 1px solid var(--gc); border-radius: 999px; background: rgba(14, 12, 24, 0.7); color: var(--gc); font-family: var(--f-ui); font-weight: 700; font-size: 15px; letter-spacing: 0; text-shadow: none; white-space: nowrap; }
+.lineup-lobby .ghead .join:disabled { border-color: transparent; background: none; opacity: 1; text-shadow: 0 1px 8px #000; }
+.ledge { align-items: start; min-height: 100%; padding: 10px 6px 8px; border-radius: 14px; background: rgba(14, 12, 24, 0.62); border-bottom: 3px solid var(--gc); }
+.gcol.mine .ledge { box-shadow: 0 0 30px -12px var(--gc); }
+.ledge::after { display: none; }
+.slot { font-size: 14px; }
+.slot .bot-set, .slot .bot-set button { font-size: 13px; }
+.gact { justify-content: center; }
+.lineup-lobby .gact button { font-size: 14px; min-height: 36px; padding: 4px 10px; }
+
+.dock { padding: 0; gap: 20px; background: none; align-items: stretch; }
+@media (min-width: 900px) { .dock { grid-template-columns: minmax(0, 1fr) 400px; } }
+.box { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px 20px; border-radius: 18px; background: rgba(20, 18, 28, 0.9); border: 1px solid rgba(255, 255, 255, 0.14); }
+.dock-head { align-items: center; gap: 14px; }
+.dock-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dock-head h3 { font-family: var(--f-display); font-weight: 400; font-size: 24px; letter-spacing: 0.04em; text-transform: none; color: #fff6e2; text-shadow: none; }
+.hint { margin: 0; font-size: 15px; color: var(--muted); }
+.cap { margin: 0; font-family: var(--f-ui); font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.capline { display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; }
+.frow { display: flex; gap: 12px; }
+.shrines .blurb { margin: 0; font-size: 15px; color: var(--muted); }
+.opts .opt-k { font-size: 13px; }
+.opts .opt-hint, .opts .host-note { font-size: 14px; }
+.startbar { position: sticky; bottom: 0; z-index: 2; margin: auto -20px -18px; padding: 30px 20px 18px; border-radius: 0 0 18px 18px; background: linear-gradient(180deg, rgba(20, 18, 28, 0), rgb(20, 18, 28) 24px); display: flex; flex-direction: column; gap: 10px; }
+.opts .og h3 { font-size: 13px; }
+.lineup-lobby .gact [id^="bot-"] { display: none; }
+.mcard:not(.feat) .mark span { display: none; }
+#also-voted { text-shadow: 0 1px 6px #000; }
+.startbar .summary { margin: 0; text-align: center; font-size: 15px; font-weight: 500; }
+.lineup-lobby button.big { width: 100%; align-self: stretch; height: 56px; padding: 0; border-radius: 14px; background: linear-gradient(180deg, #ffc266, #ff9a3c); color: #221505; font-size: 22px; text-shadow: none; box-shadow: 0 0 28px rgba(255, 160, 60, 0.5); }
+.lineup-lobby button.big::before, .lineup-lobby button.big::after { content: none; }
+.lineup-lobby button.big:is(:hover, :focus-visible):not(:disabled) { color: #221505; text-shadow: none; filter: brightness(1.07); }
+.lineup-lobby button.big:focus-visible, .mcard:focus-visible, .done:focus-visible, .pill:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.waiting { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0; padding: 0 16px; border-radius: 14px; border: 1px dashed rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); font-weight: 700; }
+.waiting::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 10px #ffb347; }
+
+/* A map's vote card. */
+.mcard, .lineup-lobby .mcard { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; height: 120px; padding: 0; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.14); border-radius: 10px; background: #1d1a2c; color: var(--ink); font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; text-align: left; text-shadow: none; cursor: pointer; }
+.mcard.feat, .lineup-lobby .mcard.feat { height: clamp(170px, 27vh, 290px); border-radius: 14px; }
+.mcard .pic, .hero .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mcard:not(.feat) .pic { filter: saturate(0.9) brightness(0.9); }
+.mcard .shade, .hero .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 18, 28, 0.1) 25%, rgba(20, 18, 28, 0.94) 80%); }
+.mcard:not(.feat) .shade { background: linear-gradient(180deg, rgba(40, 30, 70, 0.25) 0%, rgba(20, 18, 28, 0.92) 86%); }
+.mcard .info, .hero .info { position: absolute; left: 12px; right: 12px; bottom: 11px; display: flex; flex-direction: column; gap: 5px; }
+.mcard:not(.feat) .info { left: 8px; right: 6px; bottom: 8px; }
+.mcard .info strong, .hero .info strong { font-family: var(--f-display); font-weight: 400; font-size: 21px; line-height: 1.05; color: #fff6e2; text-shadow: 0 1px 6px #000; }
+.mcard:not(.feat) .info strong { font-size: 15px; line-height: 1.1; }
+.mcard .line, .hero .line { font-size: 15px; line-height: 1.25; color: var(--ink); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 13px; line-height: 1; padding: 5px 8px; border-radius: 999px; background: rgba(10, 8, 18, 0.7); border: 1px solid rgba(243, 238, 226, 0.4); color: var(--ink); }
+.marks { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.marks .mark { font-size: 13px; font-weight: 700; line-height: 1; padding: 6px 9px; border-radius: 6px; }
+.marks .mark.lead { color: #ffb347; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(10, 8, 18, 0.9); border: 1px solid #ffb347; }
+.marks .mark.mine { background: #f3eee2; color: #14121c; }
+.mcard .votes, .hero .votes { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; background: rgba(10, 8, 18, 0.86); border: 1px solid rgba(255, 255, 255, 0.25); }
+.mcard .votes[hidden], .hero .votes[hidden] { display: none; }
+.mcard .votes i, .hero .votes i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
+.mcard .votes b, .hero .votes b { font-size: 14px; font-weight: 700; line-height: 1; color: var(--ink); }
+.mcard.leading { border-color: #ffb347; box-shadow: 0 0 22px rgba(255, 190, 90, 0.45); }
+.mcard[aria-pressed="true"] { border-color: #f3eee2; }
+.mcard:is(:hover, :focus-visible):not(:disabled) { color: var(--ink); text-shadow: none; }
+.mcard:hover:not(:disabled) .pic { filter: brightness(1.12); }
+.mcard.unfit, .mcard:disabled { cursor: default; opacity: 1; }
+.mcard.unfit .pic { filter: grayscale(0.8) brightness(0.5); }
+.mcard.unfit .chips { display: none; }
+.mcard .why { position: absolute; top: 8px; right: 8px; font-size: 13px; line-height: 1; padding: 5px 8px; border-radius: 999px; background: rgba(10, 8, 18, 0.8); border: 1px solid rgba(255, 157, 138, 0.6); color: #ff9d8a; }
+.done, .lineup-lobby .done { flex: none; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: #f3eee2; color: #14121c; font-family: var(--f-ui); font-weight: 700; font-size: 16px; letter-spacing: 0; text-shadow: none; white-space: nowrap; }
+.lineup-lobby .done:is(:hover, :focus-visible):not(:disabled) { color: #14121c; text-shadow: none; }
+
+/* Phones: the leading map alone, with a button that opens the sheet. */
+.hero { position: relative; height: 214px; border-radius: 16px; overflow: hidden; border: 2px solid #ffb347; box-shadow: 0 0 20px rgba(255, 190, 90, 0.35); }
+.hero .info { right: 150px; }
+.hero .info strong { font-size: 24px; }
+.hero .line { font-size: 14px; }
+.hero .done { position: absolute; right: 12px; bottom: 10px; min-height: 44px; padding: 0 16px; font-size: 15px; }
+@media (min-width: 700px) { .hero { display: none; } }
+@media (max-width: 699px) {
+  .wide-only, .stagehead, .shrines .blurb, #maps-open, .shrines .dock-title .hint { display: none; }
+  .lineup-lobby { padding-bottom: 170px; }
+  .dock { display: contents; }
+  .roombar { order: 0; } .shrines { order: 1; } .lineup { order: 2; } .opts { order: 3; }
+  .shrines.box { padding: 0; border: 0; background: none; gap: 8px; }
+  .shrines .dock-head h3 { font-size: 13px; font-family: var(--f-ui); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-shadow: 0 1px 6px #000; }
+  .slot .body { height: 64px; }
+  .startbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 26px 16px max(16px, env(safe-area-inset-bottom)); border-radius: 0; background: linear-gradient(180deg, rgba(20, 18, 28, 0), var(--bg) 26%); }
+  #also-voted { color: var(--ink); }
+}
+
+/* The "All shrines" sheet. */
+.maps-dlg { width: min(1140px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 20px; background: #1b1828; color: var(--ink); font-family: var(--f-ui); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7); }
+.maps-dlg::backdrop { background: rgba(6, 4, 10, 0.72); }
+.maps-dlg[open] { animation: items-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .maps-dlg[open] { animation: none; } }
+.maps-in { display: flex; flex-direction: column; max-height: calc(100dvh - 26px); }
+.maps-head { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; padding: 20px 24px 12px; }
+.maps-head h3 { flex: 1; margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 28px; letter-spacing: 0.04em; color: #fff6e2; white-space: nowrap; }
+.maps-filter { display: flex; gap: 8px; }
+.maps-filter button { min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; background: transparent; color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.maps-filter button[aria-pressed="true"] { background: #f3eee2; border-color: #f3eee2; color: #14121c; }
+.maps-x { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: transparent; color: var(--ink); font-size: 18px; font-weight: 400; }
+.maps-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 24px 14px; overflow: auto; overscroll-behavior: contain; }
+.maps-dlg .mcard.feat { height: 218px; }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.mgrid .mcard { flex: none; height: 140px; }
+.maps-foot { display: flex; align-items: center; gap: 16px; padding: 12px 24px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.maps-mine { flex: 1; font-size: 16px; font-weight: 500; }
+.maps-dlg[data-f="featured"] .rest { display: none; }
+.maps-dlg[data-f="fits"] .mcard.unfit { display: none; }
+@media (max-width: 699px) {
+  .maps-dlg { width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
+  .maps-in { max-height: 92dvh; }
+  .maps-head { padding: 14px 16px 8px; } .maps-head h3 { font-size: 22px; order: 0; } .maps-x { order: 1; } .maps-filter { order: 2; width: 100%; }
+  .maps-filter button { min-height: 44px; }
+  .maps-body { padding: 4px 16px 12px; }
+  .maps-dlg .frow { flex-direction: column; gap: 8px; }
+  .maps-dlg .mcard.feat { flex: none; height: 104px; }
+  .maps-dlg .mcard.feat .line, .maps-dlg .mcard.feat .chip.only { display: none; }
+  .maps-dlg .mcard.feat .info { flex-direction: row; align-items: flex-end; gap: 8px; bottom: 9px; }
+  .maps-dlg .mcard.feat .info strong { flex: 1; font-size: 20px; }
+  .maps-dlg .mcard.feat .marks { flex-direction: row; }
+  .capline .hint { font-size: 14px; }
+  .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mgrid .mcard { height: 92px; } .mgrid .mcard .info strong { font-size: 14px; }
+  .maps-foot { padding: 10px 16px max(14px, env(safe-area-inset-bottom)); } .maps-mine { font-size: 14px; }
+}
+@media (max-width: 699px) { body:has(#lobby:not([hidden])) .menu-music { bottom: auto; top: 64px; } }
+@media (max-width: 699px) { .shrines .dock-head { min-height: 46px; } }
