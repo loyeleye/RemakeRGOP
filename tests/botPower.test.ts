@@ -19,7 +19,7 @@ const duo: JoinSpec[] = [
   { id: 2, guild: 1, name: "B" },
 ];
 const give = (g: Game, id: number, kind: PowerKind) => {
-  g.players.find((p) => p.id === id)!.item = { kind, until: g.tick + POWER.hold };
+  g.players.find((p) => p.id === id)!.items = [{ kind, until: g.tick + POWER.hold }];
 };
 const always = () => 0;
 
@@ -30,6 +30,23 @@ describe("bots and power-ups", () => {
     g.tokens.push({ id: 99, kind: "mud", x: me.pos.x + 3, y: me.pos.y, until: g.tick + 50 } as never);
     const cmd = powerCommand(g, me, BOT_HARD, always);
     expect(cmd?.action).toEqual({ kind: "walk", to: { x: me.pos.x + 3, y: me.pos.y } });
+  });
+
+  it("with two slots: still fetch a token while one slot is free, but not a kind already held", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true, slots: 2 });
+    const me = g.players[0]!;
+    // Darkness held and not worth using (nobody ahead), so the bot keeps it and goes for more.
+    me.items = [{ kind: "dark", until: g.tick + POWER.hold }];
+    g.tokens.push({ id: 98, kind: "dark", x: me.pos.x + 2, y: me.pos.y, until: g.tick + 50 } as never);
+    g.tokens.push({ id: 99, kind: "mud", x: me.pos.x + 3, y: me.pos.y, until: g.tick + 50 } as never);
+    expect(powerCommand(g, me, BOT_HARD, always)?.action).toEqual({ kind: "walk", to: { x: me.pos.x + 3, y: me.pos.y } });
+  });
+
+  it("with two slots: use the item in the second slot when the first isn't worth it yet", () => {
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true, slots: 2 });
+    const me = g.players[0]!;
+    me.items = [{ kind: "dark", until: g.tick + POWER.hold }, { kind: "mud", until: g.tick + POWER.hold }];
+    expect(powerCommand(g, me, BOT_HARD, always)?.use).toEqual({ slot: 1 });
   });
 
   it("leave a token that's too far for their level", () => {
@@ -80,7 +97,7 @@ describe("bots and power-ups", () => {
       const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
       for (let i = 0; i < 400 && !g.finished; i++) {
         for (const p of g.players) {
-          const before = p.item?.kind;
+          const before = p.items[0]?.kind;
           const cmd = botCommand(g, p.id, style, rand);
           if (cmd) g.command(p.id, cmd);
           if (before && cmd?.use) used.add(before);

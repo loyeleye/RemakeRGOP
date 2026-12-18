@@ -1,5 +1,5 @@
 // Power-ups for the multiplayer demo (Ladi's design, Dec 2026): tokens appear on the field, a
-// lamplighter who steps on one keeps it in their one-slot inventory until they use it or it
+// lamplighter who steps on one keeps it in their inventory (one slot, two on the maps built for Bonfire) until they use it or it
 // expires, and using it starts an effect. Off unless the room turns power-ups on.
 // Design doc: https://claude.ai/artifact/B6FfS1H91A64b8ViUtsnzM
 
@@ -169,7 +169,25 @@ export const POWER = {
   firstToken: 20,
   tokenGap: s(14),
   tokenLife: 30,
+  /** Two-slot inventories: after using one item, the other can't be used for this many ticks (1.2 s). */
+  useGap: 2,
 } as const;
+
+/**
+ * Multicast (Ladi, Dec 2026): each time tokens are due, this many appear at once, each a different
+ * power-up: one 60% of the time, two 30%, three 8%, four 2%.
+ */
+export const MULTICAST: readonly number[] = [0.6, 0.3, 0.08, 0.02];
+
+/** How many tokens a spawn drops, for a roll in [0, 1). */
+export function multicastCount(roll: number): number {
+  let acc = 0;
+  for (let i = 0; i < MULTICAST.length; i++) {
+    acc += MULTICAST[i]!;
+    if (roll < acc) return i + 1;
+  }
+  return MULTICAST.length;
+}
 
 /**
  * How often tokens appear, picked on the lobby slider: Never (power-ups off), then a new token
@@ -209,6 +227,8 @@ export interface PlacedWall {
 
 /** What a client sends to use its item: a spot for the ones that need one. */
 export interface UseItem {
+  /** Which inventory slot (0 or 1; 0 when left out). */
+  slot?: number;
   at?: { x: number; y: number };
   /** Inertia: the lamplighter to give it to. */
   player?: number;

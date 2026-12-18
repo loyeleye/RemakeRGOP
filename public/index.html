@@ -100,9 +100,8 @@
             <input type="checkbox" id="golden" hidden /></div>
           <div class="opt"><span class="opt-k">Guilds</span><div class="choice" data-for="teams"></div>
             <select id="teams" hidden><option value="2">Two</option><option value="3">Three</option><option value="4">Four</option></select></div>
-          <div class="opt"><label class="opt-k" for="token-rate">Power-ups</label>
-            <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="12" step="1" value="0" aria-describedby="token-rate-label" />
-            <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+          <div class="opt"><span class="opt-k">Power-ups</span>
+            <button id="items-open" class="items-open" aria-haspopup="dialog" aria-controls="items-dlg"><span id="items-sum">Every 20 s · all 14</span><span class="go" aria-hidden="true">›</span></button></div>
           <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
             <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
         </section>
@@ -135,6 +134,7 @@
       <div class="pad">
         <button id="run2" class="thumb touch-only">Run</button>
         <button id="use" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">E</kbd><span class="secs" aria-hidden="true"></span></button>
+        <button id="use2" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">F</kbd><span class="secs" aria-hidden="true"></span></button>
         <button id="mode" class="thumb">Pull</button>
         <button id="next" class="thumb touch-only" aria-label="Next wisp">Next</button>
         <button id="staff" class="thumb staff touch-only">Staff</button>
@@ -150,6 +150,21 @@
       </div>
     </div>
   </div>
+  <dialog id="items-dlg" class="items-dlg" aria-labelledby="items-title">
+    <form method="dialog" class="items-in">
+      <div class="items-head"><h3 id="items-title">Items</h3><small id="items-host" class="host-note">set by the host</small></div>
+      <div class="opt"><label class="opt-k" for="token-rate">How often</label>
+        <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="12" step="1" value="0" aria-describedby="token-rate-label" />
+        <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+      <p class="opt-hint items-hint">Tokens often turn up two at a time, now and then three or four, each a different power-up.</p>
+      <div id="items-grid" class="items-grid" role="group" aria-label="Power-ups that can turn up"></div>
+      <div class="items-foot">
+        <button type="button" id="items-all" class="ghost small">All on</button>
+        <button type="button" id="items-none" class="ghost small">All off</button>
+        <button id="items-done" class="small" value="done">Done</button>
+      </div>
+    </form>
+  </dialog>
   <div id="loadbar" role="status" aria-live="polite" hidden><span id="loadbar-text"></span><i><b id="loadbar-fill"></b></i></div>
   <div id="toast" hidden></div>
   <div id="debug" hidden><div class="debug-head">Debug <span>(press ` to close)</span></div><pre id="debug-state"></pre><pre id="debug-log"></pre></div>

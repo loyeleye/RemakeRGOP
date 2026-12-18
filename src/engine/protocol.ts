@@ -1,7 +1,7 @@
 // Messages between the browser and a room. JSON over one WebSocket per player.
 
 import type { Action, GameSnapshot, Guild } from "./game.js";
-import type { UseItem } from "./powerups.js";
+import type { PowerKind, UseItem } from "./powerups.js";
 
 export const FLAMES = ["amber", "rose", "jade", "frost", "ember", "pearl"] as const;
 export type Flame = (typeof FLAMES)[number];
@@ -45,6 +45,8 @@ export interface RoomView {
   powerups: boolean;
   /** How often tokens appear: an index into TOKEN_RATES, 0 (Never) up to the last, a token every 5 s. */
   tokenRate: number;
+  /** The item screen: the random power-ups switched on, in POWER_KINDS order. */
+  kinds: PowerKind[];
   /** Match type: a timed round (most light when time runs out) or a race to a score. */
   match: MatchSettings;
   players: LobbyPlayer[];
@@ -85,6 +87,8 @@ export type ClientMsg =
   | { t: "teams"; teams: number }
   | { t: "powerups"; on: boolean }
   | { t: "tokenRate"; rate: number }
+  /** The item screen: the random power-ups that can turn up. */
+  | { t: "items"; kinds: PowerKind[] }
   | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }

@@ -42,10 +42,49 @@ describe("room", () => {
     const ada = game.players[0]!;
     const bo = game.players[1]!;
     bo.pos = { x: ada.pos.x + 1, y: ada.pos.y } as never;
-    ada.item = { kind: "inertia", until: game.tick + 50 } as never;
+    ada.items = [{ kind: "inertia", until: game.tick + 50 } as never];
     a.send({ t: "act", use: { player: bo.id } });
     clock.fire();
     expect((bo as unknown as { inertiaUntil: number }).inertiaUntil).toBeGreaterThan(game.tick);
+  });
+
+  it("the item screen: the host picks which power-ups turn up, and none at all turns them off", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    const b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    expect(a.last("room")!.room.kinds).toHaveLength(14);
+    b.send({ t: "items", kinds: ["mud"] }); // not host: ignored
+    expect(a.last("room")!.room.kinds).toHaveLength(14);
+    a.send({ t: "items", kinds: ["tide", "mud", "nonsense" as never] });
+    expect(a.last("room")!.room.kinds).toEqual(["tide", "mud"]);
+    expect(a.last("room")!.room.powerups).toBe(true);
+    a.send({ t: "items", kinds: [] });
+    expect(a.last("room")!.room.powerups).toBe(false);
+    a.send({ t: "items", kinds: ["mud"] });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    expect(game.opts.kinds).toEqual(["mud"]);
+  });
+
+  it("passes the slot through with a use", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players[0]!;
+    ada.items = [{ kind: "mud", until: game.tick + 50 }, { kind: "double", until: game.tick + 50 }];
+    (game as unknown as { slots: number }).slots = 2;
+    a.send({ t: "act", use: { slot: 1 } });
+    clock.fire();
+    expect(ada.items[1] ?? null).toBeNull();
+    expect(ada.items[0]?.kind).toBe("mud");
   });
 
   it("runs lobby -> countdown -> round -> results", () => {

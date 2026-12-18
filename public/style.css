@@ -453,3 +453,30 @@ body.backdrop .menu-music { display: inline-flex; }
 #loadbar i { display: block; width: 180px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
 #loadbar b { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #ffb347, #ffe9a0); transition: width 0.25s ease; }
 #loadbar.nobar i { display: none; }
+
+/* The item screen: how often tokens turn up, and which power-ups can. */
+.items-open { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px; padding: 4px 4px 4px 0; background: none; color: #fff3dc; font-family: var(--f-display); font-size: 17px; font-weight: 400; letter-spacing: 0.06em; text-align: left; text-shadow: 0 0 12px rgba(255, 170, 70, 0.8), 0 2px 8px #000; }
+.items-open .go { color: var(--accent); font-size: 22px; }
+.items-open:hover .go, .items-open:focus-visible .go { text-shadow: 0 0 10px var(--accent); }
+.items-dlg { width: min(640px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); padding: 0; border: 1px solid rgba(255, 220, 170, 0.18); border-radius: 16px; background: linear-gradient(180deg, #241f2fee, #15121cf5); color: var(--ink); box-shadow: 0 18px 60px #000c, 0 0 40px rgba(255, 154, 58, 0.12); }
+.items-dlg::backdrop { background: rgba(6, 4, 10, 0.6); backdrop-filter: blur(3px); }
+.items-in { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.items-head { display: flex; align-items: baseline; gap: 10px; }
+.items-head h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #e9d9bd; }
+.items-dlg .opt { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; gap: 4px 10px; }
+.items-dlg .opt-k { min-width: 0; }
+.items-hint { margin: -4px 0 0; padding: 0; }
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.items-grid button { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--muted); font-size: 14px; font-weight: 600; text-align: left; }
+.items-grid button .picon { width: 34px; height: 34px; flex: none; margin: 0; opacity: 0.35; filter: grayscale(1); }
+.items-grid button[aria-pressed="true"] { color: #fff3dc; background: color-mix(in srgb, var(--item) 14%, transparent); border-color: var(--item); box-shadow: 0 0 12px color-mix(in srgb, var(--item) 35%, transparent); }
+.items-grid button[aria-pressed="true"] .picon { opacity: 1; filter: drop-shadow(0 0 6px var(--item)); }
+.items-grid button:disabled { opacity: 1; cursor: default; }
+.items-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.items-foot #items-done { min-width: 96px; }
+@media (max-width: 420px) { .items-grid { grid-template-columns: 1fr 1fr; } .items-grid button { font-size: 13px; } }
+/* Two slots: a moment after one is used, both buttons dim until the other can go. */
+.thumb.use.wait { opacity: 0.55; }
+.items-dlg .rate { min-width: 0; }
+.items-dlg .rate-label { white-space: nowrap; }
+@media (max-width: 480px) { .items-dlg .opt { grid-template-columns: 1fr; } .items-in { padding: 14px 12px; } }

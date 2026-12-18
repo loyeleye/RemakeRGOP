@@ -1413,10 +1413,10 @@ describe("Thornwood Maze", () => {
     // Take one and use it: three tiles a tick at a run, not two, for its ten seconds.
     const p = g.players[0]!;
     const w = g.tokens.filter((t) => t.kind === "speed").sort((a, b) => b.until - a.until)[0]!;
-    p.item = null;
+    p.items = [];
     p.pos = pt(w.x, w.y);
     g.step();
-    expect((p.item as { kind: string } | null)?.kind).toBe("speed");
+    expect((p.items[0] as { kind: string } | null)?.kind).toBe("speed");
     const far = g.board.walkPath(p.pos, shrine().hearths[0]!, true);
     expect(far.length).toBeGreaterThan(12);
     const goal = far[far.length - 1]!;
@@ -1517,7 +1517,7 @@ describe("Thornwood Maze", () => {
     const f = g.fists[0]!, p = g.players[0]!;
     p.pos = pt(f.prize.x, f.prize.y);
     g.step();
-    expect(p.item?.kind).toBe("jump");
+    expect(p.items[0]?.kind).toBe("jump");
     p.pos = shrine().starts[0]![0]!;
     still(g, MAZE.grove - 1);
     expect(g.tokens.some((t) => t.x === f.prize.x && t.y === f.prize.y)).toBe(false);
@@ -1669,7 +1669,7 @@ describe("Thornwood Maze", () => {
       g.step();
     }
     expect(g.players.some((p, i) => cheb(p.pos, start[i]!) > 3)).toBe(true);
-    expect(g.tokens.filter((t) => t.kind === "jump").length + g.players.filter((p) => p.item?.kind === "jump").length).toBeGreaterThan(0);
+    expect(g.tokens.filter((t) => t.kind === "jump").length + g.players.filter((p) => p.items[0]?.kind === "jump").length).toBeGreaterThan(0);
   });
 
   describe("shifts during a round", () => {

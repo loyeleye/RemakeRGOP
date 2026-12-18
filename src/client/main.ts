@@ -6,7 +6,7 @@ import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loadi
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, TOKEN_RATES, powerTarget, spotOk, type PowerKind } from "../engine/powerups.js";
+import { POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, powerTarget, spotOk, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
@@ -142,6 +142,8 @@ function render() {
   const phase = room?.phase;
   $("home").hidden = !!room;
   $("lobby").hidden = phase !== "lobby";
+  // The item screen belongs to the lobby: it shuts when the round starts.
+  if (phase !== "lobby") $<HTMLDialogElement>("items-dlg").close();
   // Out of a round the board canvas stays up as the live shrine backdrop behind the menus.
   $("play").hidden = false;
   document.body.classList.toggle("backdrop", !room || phase === "lobby");
@@ -293,6 +295,7 @@ function renderLobby() {
   rate.disabled = !host;
   if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? 0);
   showRate();
+  renderItems(host);
   // Match: how it's won, and the one slider that goes with it.
   const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: true };
   const mode = $<HTMLSelectElement>("match-mode");
@@ -570,34 +573,46 @@ let aim: Aim | null = null;
 
 const secs = (ticks: number) => `${Math.ceil((ticks * tickMs) / 1000)}s`;
 
+/** The use buttons, one per inventory slot, and their keys. */
+const USE_BUTTONS = ["use", "use2"] as const;
+const USE_KEYS = ["E", "F"] as const;
+
 function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   const on = !!room?.powerups;
-  const btn = $("use");
-  btn.hidden = !on;
   $("effects").hidden = !on;
-  if (!on) return;
-  const item = p?.item;
-  if (aim && item?.kind !== aim.kind) aim = null;
-  const key = document.body.classList.contains("touch") ? "" : "E: ";
-  // Icon, hotkey and time left; the name is in the tooltip and the accessible label. A ring
-  // around the button empties as the item's time runs out.
-  const s = item ? Math.ceil((item.left * tickMs) / 1000) : 0;
-  const name = item ? POWER_NAMES[item.kind] : "";
-  btn.setAttribute("aria-label", item ? `${item.active ? "End " : "Use "}${name}, ${s} seconds left${key ? ". Key E" : ""}` : "No item");
-  btn.title = item ? `${item.active ? "End " : ""}${name}` : "No item: walk onto a token to pick one up";
-  btn.classList.toggle("active", !!item?.active);
-  btn.classList.toggle("low", !!item && s <= 5);
-  btn.style.setProperty("--left", String(item ? Math.max(0, Math.min(1, item.left / POWER.hold)) : 0));
-  const slot = btn.querySelector<HTMLElement>(".slot")!;
-  if (slot.dataset.kind !== (item?.kind ?? "")) {
-    slot.dataset.kind = item?.kind ?? "";
-    slot.replaceChildren(...(item ? [powerIcon(item.kind)] : []));
-  }
-  btn.querySelector(".secs")!.textContent = item ? `${s}` : "";
-  btn.querySelector<HTMLElement>(".key")!.hidden = !key || !item;
-  btn.classList.toggle("empty", !item);
-  btn.classList.toggle("aiming", !!aim);
-  btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
+  const items = p?.items ?? [null];
+  if (aim && items[aim.slot]?.kind !== aim.kind) aim = null;
+  const touch = document.body.classList.contains("touch");
+  USE_BUTTONS.forEach((id, k) => {
+    const btn = $(id);
+    btn.hidden = !on || k >= items.length;
+    if (btn.hidden) return;
+    const item = items[k] ?? null;
+    const key = touch ? "" : USE_KEYS[k]!;
+    // Icon, hotkey and time left; the name is in the tooltip and the accessible label. A ring
+    // around the button empties as the item's time runs out.
+    const s = item ? Math.ceil((item.left * tickMs) / 1000) : 0;
+    const name = item ? POWER_NAMES[item.kind] : "";
+    btn.setAttribute("aria-label", item ? `${item.active ? "End " : "Use "}${name}, ${s} seconds left${key ? `. Key ${key}` : ""}` : "No item");
+    btn.title = item ? `${item.active ? "End " : ""}${name}` : "No item: walk onto a token to pick one up";
+    btn.classList.toggle("active", !!item?.active);
+    btn.classList.toggle("low", !!item && s <= 5);
+    // Two slots: a moment's wait after each use before the other can go.
+    btn.classList.toggle("wait", !!item && !item.active && !!p?.wait);
+    btn.style.setProperty("--left", String(item ? Math.max(0, Math.min(1, item.left / POWER.hold)) : 0));
+    const slot = btn.querySelector<HTMLElement>(".slot")!;
+    if (slot.dataset.kind !== (item?.kind ?? "")) {
+      slot.dataset.kind = item?.kind ?? "";
+      slot.replaceChildren(...(item ? [powerIcon(item.kind)] : []));
+    }
+    btn.querySelector(".secs")!.textContent = item ? `${s}` : "";
+    const kbd = btn.querySelector<HTMLElement>(".key")!;
+    kbd.textContent = USE_KEYS[k]!;
+    kbd.hidden = !key || !item;
+    btn.classList.toggle("empty", !item);
+    btn.classList.toggle("aiming", aim?.slot === k);
+    btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
+  });
   const fx: string[] = [];
   if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
@@ -621,19 +636,26 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   $("effects").textContent = fx.join(" · ");
 }
 
-function useItem() {
+/** Use the item in a slot: straight away, or start aiming it if it needs a spot or a lamplighter. */
+function useItem(slot = 0) {
   const p = snap?.players.find((q) => q.id === me);
-  if (!p?.item) return;
+  const item = p?.items?.[slot];
+  if (!item) return;
   if (aim) {
+    // A second press on the same slot cancels the aim; the other slot's button switches to it.
+    const same = aim.slot === slot;
     aim = null;
+    if (same) return renderHud();
+  }
+  if (powerTarget(item.kind, !!snap?.bonfire) && !item.active) {
+    aim = { kind: item.kind, slot, hover: null };
     return renderHud();
   }
-  if (powerTarget(p.item.kind, !!snap?.bonfire) && !p.item.active) {
-    aim = { kind: p.item.kind, hover: null };
-    return renderHud();
-  }
-  act({ use: {} });
+  act({ use: slotUse(slot, {}) });
 }
+
+/** A use message for a slot (the first slot is left out, as before two slots). */
+const slotUse = (slot: number, use: UseItem): UseItem => (slot ? { ...use, slot } : use);
 
 /** Am I inside this offspring's cone right now? */
 function mineInCone(e: { x: number; y: number; face: number }) {
@@ -832,12 +854,12 @@ const endPointer = (e: PointerEvent) => {
     if (powerTarget(aim.kind, !!snap?.bonfire) === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
       if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
-      act({ use: { player: who } });
+      act({ use: slotUse(aim.slot, { player: who }) });
       aim = null;
       return;
     }
     if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams, room.seed).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
-    act({ use: { at } });
+    act({ use: slotUse(aim.slot, { at }) });
     aim = null;
     return;
   }
@@ -867,7 +889,8 @@ window.addEventListener("keydown", (e) => {
     bigTaps = !bigTaps;
     toast(bigTaps ? "Big taps on: every wisp has a larger target. O to turn off" : "Big taps off");
   } else if (k === "q") act({ toggleMode: true });
-  else if (k === "e" && room?.powerups) useItem();
+  else if (k === "e" && room?.powerups) useItem(0);
+  else if (k === "f" && room?.powerups) useItem(1);
   else if (k === "escape" && aim) {
     aim = null;
     renderHud();
@@ -888,7 +911,8 @@ window.addEventListener("keydown", (e) => {
 });
 
 $("mode").onclick = () => act({ toggleMode: true });
-$("use").onclick = () => useItem();
+$("use").onclick = () => useItem(0);
+$("use2").onclick = () => useItem(1);
 $("run").onclick = () => act({ toggleRun: true });
 $("run2").onclick = () => act({ toggleRun: true });
 
@@ -1095,6 +1119,56 @@ function showSlider(id: string) {
 }
 const showRate = () => showSlider("token-rate");
 for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () => showSlider(id);
+// ---- The item screen: how often tokens turn up and which power-ups can (the host's to set).
+
+/** The power-ups switched on, as the room has them. */
+const itemKinds = () => room?.kinds ?? [...POWER_KINDS];
+
+/** The lobby line that opens the item screen: how often, and how many of the items are on. */
+function itemsSummary() {
+  const on = itemKinds().length;
+  const rate = room?.tokenRate ?? 0;
+  if (rate === 0 || on === 0) return "Off";
+  const count = on === POWER_KINDS.length ? `all ${on}` : `${on} of ${POWER_KINDS.length}`;
+  return `${TOKEN_RATES[rate]?.name ?? ""} · ${count}`;
+}
+
+function renderItems(host: boolean) {
+  $("items-sum").textContent = itemsSummary();
+  $("items-host").hidden = host;
+  $<HTMLButtonElement>("items-all").hidden = !host;
+  $<HTMLButtonElement>("items-none").hidden = !host;
+  const on = new Set(itemKinds());
+  const grid = $("items-grid");
+  if (grid.childElementCount !== POWER_KINDS.length) {
+    grid.replaceChildren(
+      ...POWER_KINDS.map((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.kind = k;
+        b.style.setProperty("--item", POWER_COLORS[k]);
+        b.title = POWER_BLURBS[k];
+        b.append(powerIcon(k), document.createTextNode(POWER_NAMES[k]));
+        b.onclick = () => {
+          const now = new Set(itemKinds());
+          if (now.has(k)) now.delete(k);
+          else now.add(k);
+          link?.send({ t: "items", kinds: POWER_KINDS.filter((x) => now.has(x)) });
+        };
+        return b;
+      }),
+    );
+  }
+  for (const b of grid.querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String(on.has(b.dataset.kind as PowerKind)));
+    b.disabled = !host;
+  }
+}
+
+$("items-open").onclick = () => $<HTMLDialogElement>("items-dlg").showModal();
+$("items-all").onclick = () => link?.send({ t: "items", kinds: [...POWER_KINDS] });
+$("items-none").onclick = () => link?.send({ t: "items", kinds: [] });
+
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
 /** The Performance slider's step (src/client/loading.ts), kept on this device. */
 let perfLevel = savedPerf();
