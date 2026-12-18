@@ -209,16 +209,15 @@ export interface ItemSettings {
 /** Per-item frequency sliders: 0 is off, every item starts in the middle. */
 export const ITEM_WEIGHT = { max: 10, start: 5 } as const;
 /**
- * What each notch of a multicast slider weighs: about half as much again per notch, so the rare
- * 3x and 4x can be set as finely as the common 1x. The default notches (9, 7, 3, 1) weigh
- * 32 : 16 : 4 : 1, about 60/30/8/2.
+ * What each notch of a multicast slider weighs: from 2 at the first notch to 100 at the top, about
+ * half as much again per notch, so the rare 3x and 4x can be set as finely as the common 1x. The
+ * sliders count as ratios of each other; the default notches (9, 7, 4, 1) weigh 60, 30, 8 and 2.
  */
-export const MULTICAST_NOTCHES: readonly number[] = [0, 1, 2, 4, 6, 8, 12, 16, 24, 32, 48];
-export const MULTICAST_DEFAULT: readonly number[] = [9, 7, 3, 1];
+export const MULTICAST_NOTCHES: readonly number[] = [0, 2, 4, 6, 8, 12, 18, 30, 45, 60, 100];
+export const MULTICAST_DEFAULT: readonly number[] = [9, 7, 4, 1];
 
-/** The multicast odds for the item screen's notches: exactly MULTICAST at the defaults. */
+/** The multicast odds (as ratios) for the item screen's notches. */
 export function multicastWeights(notches: readonly number[]): readonly number[] {
-  if (notches.every((n, i) => n === MULTICAST_DEFAULT[i])) return MULTICAST;
   return notches.map((n) => MULTICAST_NOTCHES[n] ?? 0);
 }
 

@@ -843,12 +843,12 @@ describe("two slots and multicast", () => {
     expect(multicastCount(0.6, [1, 1, 0, 0])).toBe(2);
     expect(multicastCount(0.99, [0, 0, 0, 5])).toBe(4);
     expect(multicastCount(0.5, [0, 0, 0, 0])).toBe(1);
-    // The default notches give exactly the default odds; others weigh about 1.5x a notch.
-    expect(multicastWeights(MULTICAST_DEFAULT)).toEqual(MULTICAST);
-    expect(multicastWeights([10, 0, 0, 2])).toEqual([48, 0, 0, 2]);
-    const w = MULTICAST_DEFAULT.map((n) => MULTICAST_NOTCHES[n]!);
-    const total = w.reduce((a, b) => a + b, 0);
-    w.forEach((x, i) => expect(Math.abs(x / total - MULTICAST[i]!)).toBeLessThan(0.01));
+    // The default notches weigh exactly the default odds; the notches run 2 to 100, about 1.5x apart.
+    expect(multicastWeights(MULTICAST_DEFAULT)).toEqual(MULTICAST.map((p) => Math.round(p * 100)));
+    expect(multicastWeights([10, 0, 0, 1])).toEqual([100, 0, 0, 2]);
+    expect(MULTICAST_NOTCHES[1]).toBe(2);
+    expect(MULTICAST_NOTCHES.at(-1)).toBe(100);
+    for (let i = 2; i < MULTICAST_NOTCHES.length; i++) expect(MULTICAST_NOTCHES[i]! / MULTICAST_NOTCHES[i - 1]!).toBeLessThanOrEqual(2);
   });
 
   it("slots: the host can set one or two on every map", () => {

@@ -1,4 +1,4 @@
-import { TOKEN_RATES } from "../src/engine/powerups.js";
+import { TOKEN_RATES, multicastWeights } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
@@ -57,7 +57,7 @@ describe("room", () => {
     b.send({ t: "hello", name: "Bo" });
     const items = () => a.last("room")!.room.items;
     expect(items().weights.mud).toBe(5);
-    expect(items().multicast).toEqual([9, 7, 3, 1]);
+    expect(items().multicast).toEqual([9, 7, 4, 1]);
     expect(items().slots).toBe(0);
     b.send({ t: "items", items: { slots: 2 } }); // not host: ignored
     expect(items().slots).toBe(0);
@@ -66,6 +66,7 @@ describe("room", () => {
     expect(items().weights.mud).toBe(9);
     expect(items().weights.tide).toBe(5);
     expect(items().multicast).toEqual([10, 7, 5, 1]);
+    expect(multicastWeights(items().multicast)).toEqual([100, 30, 12, 2]);
     expect(items().slots).toBe(0);
     expect(a.last("room")!.room.powerups).toBe(true);
     const off = Object.fromEntries(Object.keys(items().weights).map((k) => [k, 0]));
