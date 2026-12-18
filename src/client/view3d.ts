@@ -2302,10 +2302,20 @@ export class World {
         return best;
       };
       const FADE = 3, STEP = 0.3, segs: [number, number, number, number, number][] = [];
-      for (const [x, y, len, ang] of runs) {
+      for (const [x0, y0, len0, ang] of runs) {
         const cx = Math.cos(ang), sy = Math.sin(ang);
-        const near = [-1, 1].map((s) => toTown(x + (cx * s * len) / 2, y + (sy * s * len) / 2) < 4.2);
-        if (!near[0] && !near[1]) { segs.push([x, y, len, ang, 0]); continue; }
+        const gap = [-1, 1].map((s) => toTown(x0 + (cx * s * len0) / 2, y0 + (sy * s * len0) / 2));
+        const near = gap.map((d) => d < 4.2);
+        if (!near[0] && !near[1]) { segs.push([x0, y0, len0, ang, 0]); continue; }
+        // A wall that stops just short of the town wall runs on to meet it, so no gap is left between them.
+        // (Only a wall that is heading for the town wall: one that merely passes near it is left alone.)
+        const more = gap.map((d, k) => {
+          const s = k ? 1 : -1, reach = Math.max(0, Math.min(3.2, d - 0.25));
+          const ex = x0 + cx * s * (len0 / 2 + reach), ey = y0 + sy * s * (len0 / 2 + reach);
+          const tile = b.tiles[Math.round(ey) * W + Math.round(ex)];
+          return near[k] && toTown(ex, ey) < 0.7 && !lane(tile) && tile !== Tile.Gate ? reach : 0;
+        });
+        const len = len0 + more[0]! + more[1]!, x = x0 + (cx * (more[1]! - more[0]!)) / 2, y = y0 + (sy * (more[1]! - more[0]!)) / 2;
         // Cut the run into short lengths; each takes the shade its distance from the joined end calls for.
         const n = Math.max(1, Math.round(len / STEP)), each = len / n;
         let from = 0, last = -1;
@@ -2375,17 +2385,17 @@ export class World {
               });
             // The gate's head is a wall walk between the towers: it butts into their sides below the rim,
             // so the open tower tops stand clear above it, and a coping and merlons run along its top.
-            const span = half * 2 - 2.5, adobe = new THREE.MeshStandardMaterial({ color: "#a9703f", roughness: 1 }), pale = new THREE.MeshStandardMaterial({ color: "#c08c58", roughness: 1 });
+            const span = half * 2 - 3.0, adobe = new THREE.MeshStandardMaterial({ color: "#a9703f", roughness: 1 }), pale = new THREE.MeshStandardMaterial({ color: "#c08c58", roughness: 1 });
             const head = new THREE.Group();
             const walk = new THREE.Mesh(new THREE.BoxGeometry(span, 1.1, 1), adobe);
-            walk.position.y = 3.25;
+            walk.position.y = 2.75;
             const cope = new THREE.Mesh(new THREE.BoxGeometry(span, 0.14, 1.16), pale);
-            cope.position.y = 3.87;
+            cope.position.y = 3.37;
             head.add(walk, cope);
             for (const side of [-0.48, 0.48])
               for (let q = 0; q < Math.floor(span / 0.9); q++) {
                 const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, 0.2), adobe);
-                tooth.position.set(-span / 2 + 0.45 + q * 0.9, 4.14, side);
+                tooth.position.set(-span / 2 + 0.45 + q * 0.9, 3.64, side);
                 head.add(tooth);
               }
             head.traverse((q) => { q.castShadow = q.receiveShadow = true; });
@@ -2394,7 +2404,7 @@ export class World {
             g.add(head);
             for (const s of [-0.5, 0, 0.5]) {
               const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.1), new THREE.MeshStandardMaterial({ color: s ? "#b5452f" : "#2f6f8f", roughness: 1, side: THREE.DoubleSide }));
-              flag.position.set(gx + Math.cos(ang) * span * 0.6 * s, 2.15, gz + Math.sin(ang) * span * 0.6 * s);
+              flag.position.set(gx + Math.cos(ang) * span * 0.6 * s, 1.75, gz + Math.sin(ang) * span * 0.6 * s);
               flag.rotation.y = -ang;
               g.add(flag);
             }
@@ -4413,6 +4423,52 @@ export class World {
           for (const s of [-1, 1]) put(new THREE.BoxGeometry((LEN - FALL) / 2 - 0.6, 0.16, THICK - 0.9), snowMat, s * (FALL / 2 + (LEN - FALL) / 4 + 0.3), DECK + 0.4, HEAD - THICK / 2);
           // The feeder stops at the tarn's near shore.
           const FAR = Math.max(-44, -93 - Z(y0)), RUN = HEAD - THICK - FAR, fmid = (HEAD - THICK + FAR) / 2;
+          // Moving water. In the channel, long streaks and glints run down toward the fall. In the tarn the
+          // ripples draw in toward the outlet, quickening as they near it; the middle is deep and dark, the
+          // shallows pale, and rotten ice lies along the shore.
+          const waterU = { value: 0 };
+          this.timeUniforms.push(waterU);
+          const WATER_VS = "varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }";
+          const NOISE = `
+            float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+              return mix(mix(hh(i), hh(i + vec2(1.0, 0.0)), f.x), mix(hh(i + vec2(0.0, 1.0)), hh(i + vec2(1.0, 1.0)), f.x), f.y); }
+            float fbm(vec2 p) { return vn(p) * 0.55 + vn(p * 2.1 + 3.7) * 0.3 + vn(p * 4.3 + 9.1) * 0.15; }`;
+          const flowMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: waterU },
+            vertexShader: WATER_VS,
+            fragmentShader: `uniform float uTime; varying vec3 vW; ${NOISE}
+              void main() {
+                vec2 p = vW.xz;
+                float a = fbm(vec2(p.x * 1.3, p.y * 0.45 - uTime * 1.7));
+                float b = fbm(vec2(p.x * 2.6 + 7.0, p.y * 0.9 - uTime * 2.8));
+                vec3 col = mix(vec3(0.04, 0.20, 0.34), vec3(0.20, 0.48, 0.64), a);
+                col += smoothstep(0.6, 0.78, b) * 0.3;
+                gl_FragColor = vec4(col, 1.0);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+              }`,
+          });
+          const tarnMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: waterU, uC: { value: new THREE.Vector2(X(cx0), -101) }, uO: { value: new THREE.Vector2(X(cx0), Z(y0) + FAR) } },
+            vertexShader: WATER_VS,
+            fragmentShader: `uniform float uTime; uniform vec2 uC; uniform vec2 uO; varying vec3 vW; ${NOISE}
+              void main() {
+                vec2 p = vW.xz, q = p - uO;
+                float r = distance(p, uC) / 9.5, d = length(q), ang = atan(q.x, -q.y);
+                float pull = 1.0 / (1.0 + d * 0.22);
+                float a = fbm(vec2(ang * 2.6, d * 0.5 + uTime * (0.35 + 2.2 * pull)));
+                float b = fbm(p * 0.33 + vec2(0.0, -uTime * 0.2));
+                vec3 col = mix(vec3(0.02, 0.12, 0.23), vec3(0.17, 0.42, 0.56), smoothstep(0.3, 1.0, r) * 0.75 + a * 0.3);
+                col += smoothstep(0.62, 0.8, a * 0.65 + b * 0.35) * 0.14;
+                float ice = smoothstep(0.80, 0.95, r + (b - 0.5) * 0.22) * (1.0 - smoothstep(0.0, 4.5, d));
+                ice = max(ice, smoothstep(0.80, 0.95, r + (b - 0.5) * 0.22) * smoothstep(3.0, 6.0, d));
+                col = mix(col, vec3(0.86, 0.93, 0.97), ice * 0.9);
+                gl_FragColor = vec4(col, 1.0);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+              }`,
+          });
           const flank = new THREE.Shape();
           flank.moveTo(0, -2);
           flank.lineTo(0, DECK);
@@ -4437,18 +4493,12 @@ export class World {
             put(new THREE.BoxGeometry(0.42, 0.1, RUN), snowMat, s * (FALL / 2 + 0.3), DECK + 1.25, fmid);
           }
           put(new THREE.BoxGeometry(FALL + 1.4, 0.3, RUN), copeMat, 0, DECK + 0.15, fmid);
-          put(new THREE.BoxGeometry(FALL, 0.1, RUN + THICK), water, 0, DECK + 0.64, fmid - THICK / 2 + THICK).castShadow = false;
-          put(new THREE.BoxGeometry(FALL, 0.1, 0.6), water, 0, DECK + 0.64, HEAD - 0.25).castShadow = false;
+          put(new THREE.BoxGeometry(FALL, 0.1, RUN + THICK), flowMat, 0, DECK + 0.64, fmid - THICK / 2 + THICK).castShadow = false;
+          put(new THREE.BoxGeometry(FALL, 0.1, 0.6), flowMat, 0, DECK + 0.64, HEAD - 0.25).castShadow = false;
           // The tarn itself: still meltwater lying in the bowl, with a few sheets of ice on it.
-          const tarnZ = -101 - Z(y0), tarn = put(new THREE.CircleGeometry(9.5, 40), water, 0, DECK + 0.62, tarnZ);
+          const tarn = put(new THREE.CircleGeometry(9.5, 48), tarnMat, 0, DECK + 0.62, -101 - Z(y0));
           tarn.rotation.x = -Math.PI / 2;
-          tarn.castShadow = false;
-          for (const [fx, fz, fr] of [[-3.5, -2, 1.5], [2.5, -4.5, 1.1], [4.5, 1, 0.9], [-1, 3, 0.7], [-5.5, 2.5, 0.8]] as const) {
-            const floe = put(new THREE.CircleGeometry(fr, 7), snowMat, fx, DECK + 0.66, tarnZ + fz);
-            floe.rotation.x = -Math.PI / 2;
-            floe.rotation.z = fx;
-            floe.castShadow = false;
-          }
+          tarn.castShadow = tarn.receiveShadow = false;
           const fallU = { value: 0 };
           this.timeUniforms.push(fallU);
           const fall = makeWaterfall(FALL, DECK + 0.66, fallU);
