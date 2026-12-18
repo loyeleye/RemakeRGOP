@@ -1243,7 +1243,10 @@ function drawBackdrop(now: number) {
   let empty = emptySnaps.get(key);
   if (!empty) {
     // For screenshots: ?sightshot stands one lamplighter at the first gate, to show what they can see.
-    const still = new Game(shrine, location.search.includes("sightshot") ? [{ id: 1, guild: 0, name: "A" }] : [], 1, 2);
+    // For screenshots: ?shiftshot shows a maze some minutes into a Bonfire round, after its hedges have shifted.
+    const shift = location.search.includes("shiftshot") && !!shrine.gimmicks.maze;
+    const still = new Game(shrine, location.search.includes("sightshot") ? [{ id: 1, guild: 0, name: "A" }] : [], 1, 2, shift ? { bonfire: true, roundTicks: 5000 } : undefined);
+    if (shift) while (still.tick < 470) still.step();
     // For screenshots: ?nightshot shows a nightfall shrine a few seconds into its first night, lamp posts taken.
     if (location.search.includes("nightshot") && shrine.gimmicks.nightfall) {
       still.posts.forEach((l, i) => (l.owner = i % 2));

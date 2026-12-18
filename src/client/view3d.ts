@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, sightOf, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, sightOf, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1203,6 +1203,9 @@ function glowSprite(color: string, size: number, opacity = 1) {
 
 // ------------------------------------------------------------------ scene
 
+/** One hedge of a maze that changes in a round: its thin form, and the solid form an old hedge has first. */
+interface MazeBush { group: THREE.Group; thin: THREE.Group; solid: THREE.Group | null; k: number; cells: number[]; kind: string }
+
 interface PlayerRig {
   root: THREE.Group;
   body: THREE.Object3D | null;
@@ -1457,7 +1460,7 @@ export class World {
   /** Nightfall (the hill village): what is drawn for it, and how far into night the light has gone (0 day, 1 night). */
   /** Thornwood Maze: its thin hedges (in board order), teleport stones' glows, and the fists' rigs. */
   private maze: {
-    hedges: { group: THREE.Group; k: number; cells: number[] }[];
+    hedges: MazeBush[];
     stones: THREE.Sprite[];
     fists: Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; light: THREE.PointLight; face: number; until: number; state: string; then: string; reachAt: number; stillUntil: number }>;
   } | null = null;
@@ -1673,8 +1676,11 @@ export class World {
     const leaf = hedgeTexture();
     const TALL = 1.9;
     const walls: number[] = [];
+    // Hedges that change in a round are drawn one by one below, not as part of the standing maze.
+    const plan = mazePlan(shrine);
+    const shifting = new Set(plan.filter((h) => h.kind !== "thin").flatMap((h) => h.tiles));
     b.tiles.forEach((t, i) => {
-      if (t !== Tile.Wall) return;
+      if (t !== Tile.Wall || shifting.has(i)) return;
       // Only hedge within two tiles of somewhere to walk: the board's rim stays thin.
       const x = i % W, y = Math.floor(i / W);
       let near = false;
@@ -1732,39 +1738,50 @@ export class World {
       }
     });
 
-    // Thin hedges, in the engine's order (board order of each one's first tile): paler, lower, in flower.
-    const seen = new Set<number>();
-    const hedges: { group: THREE.Group; k: number; cells: number[] }[] = [];
-    const thinMat = new THREE.MeshStandardMaterial({ map: leaf, color: "#c8f08a", roughness: 1 });
-    const bloom = new THREE.MeshStandardMaterial({ color: "#fff2b8", emissive: "#ffe9a0", emissiveIntensity: 0.6 });
-    b.tiles.forEach((t, i) => {
-      if (t !== Tile.Hedge || seen.has(i)) return;
-      const group = new THREE.Group();
-      const cells: number[] = [];
-      const open = [i];
-      seen.add(i);
-      while (open.length) {
-        const k = open.pop()!;
-        const x = k % W, y = Math.floor(k / W);
-        cells.push(k);
-        const bush = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.35, 0.96), thinMat);
-        bush.position.set(this.worldX(b, x), 0.675, this.worldZ(b, y));
+    // The hedges that change, in the rules' own order (mazePlan). A thin hedge is paler, lower and in
+    // flower. A fire hedge flowers ember-orange: it stands open while the fire is at its hearth. A hedge
+    // gate is a clipped arch in violet flower that opens and shuts on a beat. An old hedge looks like
+    // any other until the growing season reaches it, and then it thins.
+    const hedges: MazeBush[] = [];
+    const leafy = (color: string) => new THREE.MeshStandardMaterial({ map: leaf, color, roughness: 1 });
+    const flower = (color: string, glow: string) => new THREE.MeshStandardMaterial({ color, emissive: glow, emissiveIntensity: 0.7 });
+    const looks = {
+      thin: { bush: leafy("#c8f08a"), bloom: flower("#fff2b8", "#ffe9a0"), tall: 1.35 },
+      old: { bush: leafy("#c8f08a"), bloom: flower("#fff2b8", "#ffe9a0"), tall: 1.35 },
+      fire: { bush: leafy("#d9c27a"), bloom: flower("#ffb060", "#ff7a20"), tall: 1.5 },
+      gate: { bush: leafy("#9fc7a8"), bloom: flower("#d9c4ff", "#a98bff"), tall: 1.7 },
+    };
+    const solidMat = new THREE.MeshStandardMaterial({ map: leaf, color: "#d8d8d0", roughness: 1 });
+    for (const h of plan) {
+      const look = looks[h.kind], group = new THREE.Group(), thin = new THREE.Group();
+      group.add(thin);
+      let solid: THREE.Group | null = null;
+      if (h.kind === "old") {
+        solid = new THREE.Group();
+        group.add(solid);
+        thin.visible = false;
+      }
+      for (const k of h.tiles) {
+        const x = k % W, y = Math.floor(k / W), wx = this.worldX(b, x), wz = this.worldZ(b, y);
+        const bush = new THREE.Mesh(new THREE.BoxGeometry(0.96, look.tall, 0.96), look.bush);
+        bush.position.set(wx, look.tall / 2, wz);
         bush.castShadow = true;
-        group.add(bush);
-        for (let f = 0; f < 2; f++) {
-          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), bloom);
-          fl.position.set(bush.position.x + (hash(k, 20 + f) - 0.5) * 0.8, 1.38, bush.position.z + (hash(k, 30 + f) - 0.5) * 0.8);
-          group.add(fl);
+        thin.add(bush);
+        for (let f = 0; f < (h.kind === "thin" || h.kind === "old" ? 2 : 3); f++) {
+          const fl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), look.bloom);
+          fl.position.set(wx + (hash(k, 20 + f) - 0.5) * 0.8, look.tall + 0.03, wz + (hash(k, 30 + f) - 0.5) * 0.8);
+          thin.add(fl);
         }
-        for (const d of [1, -1, W, -W]) {
-          const n = k + d;
-          if (n < 0 || n >= b.tiles.length || (Math.abs(d) === 1 && Math.floor(n / W) !== y)) continue;
-          if (b.tiles[n] === Tile.Hedge && !seen.has(n)) (seen.add(n), open.push(n));
+        if (solid) {
+          const full = new THREE.Mesh(box, solidMat);
+          full.position.set(wx, 0, wz);
+          full.castShadow = full.receiveShadow = true;
+          solid.add(full);
         }
       }
       g.add(group);
-      hedges.push({ group, k: 1, cells });
-    });
+      hedges.push({ group, thin, solid, k: 1, cells: h.tiles, kind: h.kind });
+    }
 
     // Teleport stones: a ring of small standing stones round a pool of light.
     const stones: THREE.Sprite[] = [];
@@ -2019,13 +2036,21 @@ export class World {
     const dt = Math.min(0.1, Math.max(0, time - (this.mazeTime || time)));
     this.mazeTime = time;
     // A cut hedge is stubs; one being cut shakes.
-    (st.snap.hedges ?? []).forEach((v, i) => {
-      const h = mz.hedges[i];
-      if (!h) return;
-      const want = v < 0 ? 0.1 : 1;
+    // An old hedge the growing season hasn't reached is left off the end of the list: still solid.
+    const states = st.snap.hedges ?? [];
+    mz.hedges.forEach((h, i) => {
+      const v = states[i];
+      if (h.solid) {
+        h.solid.visible = v === undefined;
+        h.thin.visible = v !== undefined;
+      }
+      if (v === undefined) return;
+      // Down is stubs. One about to grow shut is half up, in bud and trembling, so nobody is caught by it.
+      const bud = v < 0 && -v <= MAZE.bud;
+      const want = v >= 0 ? 1 : bud ? 0.5 : 0.1;
       h.k += (want - h.k) * Math.min(1, dt * 6);
-      h.group.scale.y = h.k;
-      h.group.position.x = v > 0 ? Math.sin(time * 40) * 0.03 * v : 0;
+      h.thin.scale.y = h.k;
+      h.group.position.x = v > 0 ? Math.sin(time * 40) * 0.03 * v : bud ? Math.sin(time * 28 + i) * 0.035 : 0;
     });
     mz.stones.forEach((s, i) => (s.material.opacity = 0.5 + 0.25 * Math.sin(time * 2 + i)));
     const seen = new Set<number>();
