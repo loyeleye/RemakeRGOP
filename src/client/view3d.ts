@@ -2383,175 +2383,33 @@ export class World {
       });
     }
 
-    // The yards inside the wall. Each block between streets is one yard with one trade, and its pieces are
-    // set out the way that trade would lay them: kilns along the back wall, tents in a row, palms in ranks.
+    // Every set piece in and round the town is in the plan (tools/six-hearths-plan.py), at true size and
+    // in its block's own layout: nothing here is placed by chance but the dunes and scrub of the open desert.
+    const X0 = this.worldX(b, b.center.x), Z0 = this.worldZ(b, b.center.y);
     const used = new Uint8Array(W * H);
-    const trade = new Int8Array(W * H).fill(-1);
-    {
-      const seen = new Uint8Array(W * H);
-      for (const start of fields) {
-        if (seen[start] || !inTown(start % W, Math.floor(start / W))) continue;
-        const cells: number[] = [start];
-        seen[start] = 1;
-        let touch = false;
-        for (let k = 0; k < cells.length; k++) {
-          const i = cells[k]!, x = i % W, y = Math.floor(i / W);
-          for (let dy = -1; dy <= 1; dy++)
-            for (let dx = -1; dx <= 1; dx++) {
-              const n = (y + dy) * W + x + dx;
-              if (rim.has(n)) touch = true;
-              if ((dx === 0) === (dy === 0) || seen[n] || !fields.has(n) || !inTown(x + dx, y + dy)) continue;
-              seen[n] = 1;
-              cells.push(n);
-            }
-        }
-        if (cells.length < 24) continue;
-        let mx = 0, my = 0;
-        for (const i of cells) (mx += (i % W) - b.center.x), (my += Math.floor(i / W) - b.center.y);
-        mx /= cells.length;
-        my /= cells.length;
-        // Dusk's half is Dawn's turned half round, so a yard is laid out as Dawn's and turned with it.
-        const flip = mx > 0 || (mx === 0 && my > 0), sg = flip ? -1 : 1, nx0 = mx * sg, ny0 = my * sg;
-        const kind = touch ? 0 : ny0 < 0 ? (nx0 > -16 ? 1 : 2) : nx0 > -16 ? 3 : 2;
-        const own = new Set<number>();
-        for (const i of cells) {
-          own.add(i);
-          trade[i] = kind;
-        }
-        const tile = (nx: number, ny: number) => (b.center.y + ny * sg) * W + b.center.x + nx * sg;
-        const free = (nx: number, ny: number) => { const i = tile(nx, ny); return own.has(i) && !used[i]; };
-        const norm = cells.map((i) => [((i % W) - b.center.x) * sg, (Math.floor(i / W) - b.center.y) * sg] as [number, number]);
-        const cxN = Math.round(nx0), cyN = Math.round(ny0);
-        /** Stand a piece with its footprint centred on (nx, ny), `w` by `d` before its quarter turns. Front is south at turn 0. */
-        const put = (name: string, nx: number, ny: number, w: number, d: number, turn = 0, size = 1) => {
-          const fw = turn % 2 ? d : w, fd = turn % 2 ? w : d, x0 = Math.round(nx - (fw - 1) / 2), y0 = Math.round(ny - (fd - 1) / 2);
-          for (let y = y0; y < y0 + fd; y++) for (let x = x0; x < x0 + fw; x++) if (!free(x, y)) return false;
-          for (let y = y0; y < y0 + fd; y++) for (let x = x0; x < x0 + fw; x++) used[tile(x, y)] = 1;
-          const px = this.worldX(b, b.center.x + (x0 + (fw - 1) / 2) * sg), pz = this.worldZ(b, b.center.y + (y0 + (fd - 1) / 2) * sg);
-          withModel(`${id}/${name}`, (o) => {
-            o.position.set(px, 0, pz);
-            o.rotation.y = (turn * Math.PI) / 2 + (flip ? Math.PI : 0);
-            o.scale.setScalar(size);
-            g.add(o);
-          });
-          return true;
-        };
-        // The cells along one side of the yard, in order: 0 north, 1 east, 2 south, 3 west.
-        const side = (s: number) => {
-          const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][s]!;
-          return norm.filter(([x, y]) => !own.has(tile(x + dx!, y + dy!))).sort((p, q) => (s % 2 ? p[1] - q[1] : p[0] - q[0]));
-        };
-        /** A row of one piece along a side, backs to the wall and faces to the yard. */
-        const row = (s: number, names: string[], w: number, d: number, gapBetween: number, most = 99) => {
-          const turn = [0, 3, 2, 1][s]!, [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][s]!;
-          let last = -99, n = 0;
-          for (const [x, y] of side(s)) {
-            const along = s % 2 ? y : x;
-            if (along < last + w + gapBetween || n >= most) continue;
-            if (put(names[n % names.length]!, x - dx! * ((d - 1) / 2) + (s % 2 ? 0 : (w - 1) / 2), y - dy! * ((d - 1) / 2) + (s % 2 ? (w - 1) / 2 : 0), w, d, turn)) (last = along), n++;
-          }
-        };
-        if (kind === 1) {
-          // Potters and dyers: kilns along the back wall, jar shelves down one side, the vats in a line with cloth drying beside them.
-          row(0, ["yards/kiln"], 3, 3, 2, 4);
-          row(3, ["yards/jar-shelf"], 2, 1, 2, 5);
-          ["red", "indigo", "saffron"].forEach((c, k) => put(`yards/dye-vat-${c}`, cxN - 3 + k * 3, cyN + 1, 2, 2));
-          put("yards/cloth-line", cxN - 2, cyN + 4, 3, 1);
-          put("yards/cloth-line", cxN + 2, cyN + 4, 3, 1);
-          row(2, ["clay-jars"], 2, 2, 4, 3);
-          row(1, ["yards/jar-shelf", "clay-jars"], 2, 1, 3, 3);
-        } else if (kind === 2) {
-          // Caravanserai: an arcade along two walls, tents in a row, the trough in the middle, bales and a cart by the way out.
-          row(0, ["yards/arcade"], 4, 2, 0);
-          row(3, ["yards/arcade"], 4, 2, 0, 3);
-          for (let k = -1; k <= 1; k++) put("yards/tent-striped", cxN + k * 4, cyN + 2, 3, 3);
-          put("yards/water-trough", cxN, cyN - 1, 3, 1);
-          row(2, ["yards/bales-crates", "yards/cart", "yards/bales-crates"], 3, 2, 2, 4);
-          row(1, ["palm-a"], 2, 2, 3, 3);
-        } else if (kind === 3) {
-          // Palm garden: the pool in the middle, palms in ranks either side, beds along the walls, a bench at each end of the pool.
-          const pool = put("yards/pool", cxN, cyN, 8, 4) || put("yards/pool", cxN, cyN, 8, 4, 1) || put("yards/pool", cxN, cyN, 5, 3, 0, 0.62);
-          void pool;
-          put("yards/bench", cxN - 6, cyN, 1, 2, 1);
-          put("yards/bench", cxN + 6, cyN, 1, 2, 3);
-          for (const [x, y] of norm) if ((((x - cxN) % 4) + 4) % 4 === 0 && (((y - cyN) % 4) + 4) % 4 === 3) put((x + y) % 8 ? "palm-a" : "palm-b", x, y, 1, 1);
-          row(0, ["yards/planted-bed"], 4, 1, 2);
-          row(2, ["yards/planted-bed"], 4, 1, 2);
-        } else {
-          // Houses built against the town wall, each with its door to the town, and the small things of a household between them.
-          const backs = norm.filter(([x, y]) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (rim.has(tile(x + dx, y + dy))) return true; return false; }).sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]));
-          let last: [number, number] | null = null, n = 0;
-          const homes: [string, number, number][] = [["yards/house-stair-large", 5, 4], ["house-b", 4, 3], ["yards/house-stair-small", 4, 3], ["house-c", 5, 4], ["house-a", 3, 3]];
-          for (const [x, y] of backs) {
-            if (last && Math.hypot(x - last[0], y - last[1]) < 7) continue;
-            const [name, w, d] = homes[n % homes.length]!;
-            // It faces the middle of the town.
-            const turn = Math.abs(y) > Math.abs(x) * 0.8 ? (y < 0 ? 0 : 2) : x < 0 ? 1 : 3;
-            const [fx, fy] = [[0, 1], [1, 0], [0, -1], [-1, 0]][turn]!;
-            if (put(name, x + fx! * ((d - 1) / 2 + 1), y + fy! * ((d - 1) / 2 + 1), w, d, turn)) {
-              last = [x, y];
-              // Beside it: an oven, a washing line, or a jar or two.
-              const [sx, sy] = [-fy!, fx!];
-              const by = [["yards/clay-oven", 2, 2], ["yards/washing-line", 3, 1], ["clay-jars", 2, 2]][n % 3]! as [string, number, number];
-              put(by[0], x + fx! * 2 + sx * (w / 2 + 2), y + fy! * 2 + sy * (w / 2 + 2), by[1], by[2], turn);
-              n++;
-            }
-          }
-        }
-      }
+    for (const d of shrine.dress) {
+      withModel(`${id}/${d.kit}`, (o) => {
+        o.position.set(X0 + d.x, d.lift ?? 0, Z0 + d.y);
+        o.rotation.y = d.yaw ?? 0;
+        g.add(o);
+      });
+      // Keep the scatter clear of it, by a margin that suits its size.
+      const r = d.kit.includes("mesa-large") ? 8 : d.kit.includes("mesa") || d.kit.includes("arch") ? 5 : 3;
+      const cx = Math.round(b.center.x + d.x), cy = Math.round(b.center.y + d.y);
+      for (let y = Math.max(0, cy - r); y <= Math.min(H - 1, cy + r); y++) for (let x = Math.max(0, cx - r); x <= Math.min(W - 1, cx + r); x++) used[y * W + x] = 1;
     }
-    // The bazaars: a stall stands where the rules have a boulder, red and blue by turns, with a carpet laid before it.
-    {
-      let n = 0;
-      for (let y = 0; y < H; y++)
-        for (let x = 0; x < W - 1; x++) {
-          if (b.tiles[y * W + x] !== Tile.Rock || b.tiles[y * W + x + 1] !== Tile.Rock || b.tiles[y * W + x - 1] === Tile.Rock) continue;
-          const px = this.worldX(b, x + 0.5), pz = this.worldZ(b, y), back = n % 2 === 1;
-          withModel(`${id}/yards/${n % 2 ? "stall-blue" : "stall-red"}`, (o) => {
-            o.position.set(px, 0, pz);
-            o.rotation.y = back ? Math.PI : 0;
-            o.scale.setScalar(0.74);
-            g.add(o);
-          });
-          withModel(`${id}/yards/carpet`, (o) => {
-            o.position.set(px, 0.03, pz + (back ? -1.5 : 1.5));
-            o.scale.setScalar(0.7);
-            g.add(o);
-          });
-          n++;
-        }
-    }
-
-    // The blocks between the lanes: houses, stalls and palms in the town; dunes, rock, ruins and camps outside it.
-    const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x] && (!inTown(x, y) || trade[y * W + x] === 0);
+    const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x] && !inTown(x, y);
     const order = [...fields].sort((p, q) => hash(p, 23) - hash(q, 23));
-    const set = (name: string, w: number, d: number, town: boolean, most: number, face: boolean, salt: number) => {
+    const set = (name: string, w: number, d: number, most: number, salt: number) => {
       let n = 0;
       for (const i of order) {
         if (n >= most) break;
         const x0 = i % W, y0 = Math.floor(i / W);
-        // Front is +Z (south) at turn 0, then east, north, west; a quarter turn swaps the footprint.
-        let turn = Math.floor(hash(i, salt) * 4);
-        const fw = (k: number) => (k % 2 ? d : w), fd = (k: number) => (k % 2 ? w : d);
-        const fits = (k: number) => {
-          for (let y = y0; y < y0 + fd(k); y++) for (let x = x0; x < x0 + fw(k); x++) if (!open(x, y) || inTown(x, y) !== town) return false;
-          return true;
-        };
-        if (face) {
-          // A building turns its door to the nearest lane.
-          let best = -1, near = 9;
-          for (let k = 0; k < 4; k++) {
-            if (!fits(k)) continue;
-            const [dx, dy] = [[0, 1], [1, 0], [0, -1], [-1, 0]][k]!;
-            const mx = x0 + (fw(k) - 1) / 2, my = y0 + (fd(k) - 1) / 2;
-            for (let r = 1; r < near; r++) if (lane(b.tiles[Math.round(my + dy! * (fd(k) / 2 + r)) * W + Math.round(mx + dx! * (fw(k) / 2 + r))])) (near = r), (best = k);
-          }
-          if (best < 0) continue;
-          turn = best;
-        } else if (!fits(turn)) continue;
-        for (let y = y0; y < y0 + fd(turn); y++) for (let x = x0; x < x0 + fw(turn); x++) used[y * W + x] = 1;
-        const px = this.worldX(b, x0 + (fw(turn) - 1) / 2), pz = this.worldZ(b, y0 + (fd(turn) - 1) / 2);
-        const size = face ? 1 : 0.9 + hash(i, salt + 1) * 0.25;
+        let fits = true;
+        for (let y = y0 - 1; y <= y0 + d && fits; y++) for (let x = x0 - 1; x <= x0 + w && fits; x++) if (!open(x, y)) fits = false;
+        if (!fits) continue;
+        for (let y = y0; y < y0 + d; y++) for (let x = x0; x < x0 + w; x++) used[y * W + x] = 1;
+        const px = this.worldX(b, x0 + (w - 1) / 2), pz = this.worldZ(b, y0 + (d - 1) / 2), turn = Math.floor(hash(i, salt) * 4), size = 0.9 + hash(i, salt + 1) * 0.25;
         withModel(`${id}/${name}`, (o) => {
           o.position.set(px, 0, pz);
           o.rotation.y = (turn * Math.PI) / 2;
@@ -2561,35 +2419,11 @@ export class World {
         n++;
       }
     };
-    const blocks = fields.size / 3200;
-    const some = (n: number) => Math.max(1, Math.round(n * blocks));
-    // Inside the wall only the house yards take anything more: palms and jars in the gaps.
-    set("palm-a", 2, 2, true, some(10), false, 106);
-    set("palm-b", 3, 3, true, some(4), false, 105);
-    set("clay-jars", 2, 2, true, some(6), false, 107);
-    // Outside: canyon rock and dunes, a ruin or two, and the caravans' camps by the track.
-    set("yards/mesa-medium", 7, 6, false, some(4), false, 110);
-    set("yards/rock-arch", 6, 3, false, some(2), false, 124);
-    set("dune-large", 8, 6, false, some(8), false, 111);
-    set("yards/mesa-small", 4, 4, false, some(8), false, 125);
-    set("yards/broken-gateway", 4, 3, false, some(2), false, 126);
-    set("yards/watchtower", 3, 3, false, some(2), false, 127);
-    set("caravan-tent", 4, 3, false, some(4), true, 114);
-    set("yards/tent-striped", 3, 3, false, some(4), true, 128);
-    set("rock-b", 5, 4, false, some(6), false, 113);
-    set("dune-medium", 5, 4, false, some(16), false, 115);
-    set("yards/statue-toppled", 3, 3, false, some(2), false, 129);
-    set("ruin-wall", 4, 2, false, some(5), false, 116);
-    set("fallen-column", 4, 2, false, some(5), false, 117);
-    set("yards/column", 2, 2, false, some(6), false, 130);
-    set("yards/fire-pit", 2, 2, false, some(3), false, 131);
-    set("cart-pile", 3, 3, false, some(3), false, 118);
-    set("rock-a", 3, 3, false, some(10), false, 119);
-    set("palm-b", 3, 3, false, some(5), false, 120);
-    set("dune-small", 3, 3, false, some(24), false, 121);
-    set("yards/column-drum", 2, 1, false, some(6), false, 132);
-    set("palm-a", 2, 2, false, some(8), false, 122);
-    set("thorn-bush", 2, 2, false, some(30), false, 123);
+    const some = (n: number) => Math.max(1, Math.round((n * fields.size) / 3200));
+    set("dune-large", 8, 6, some(4), 111);
+    set("dune-medium", 5, 4, some(8), 115);
+    set("dune-small", 3, 3, some(10), 121);
+    set("thorn-bush", 2, 2, some(12), 123);
     void th;
 
     // Pools of light, shown at night: every hearth for everyone, a lamp post for the guild that holds it.
@@ -3497,18 +3331,18 @@ export class World {
       const stone = new THREE.MeshStandardMaterial({ map: floorTex, color: "#b0a49a", roughness: 0.85 });
       const ash = new THREE.MeshStandardMaterial({ color: "#3a2a24", emissive: "#5a1a08", emissiveIntensity: 0.6, roughness: 1 });
       shrine.hearths.forEach((p, i) => {
-        const x = this.worldX(b, p.x), z = this.worldZ(b, p.y);
+        const x = this.worldX(b, p.x), z = this.worldZ(b, p.y), up = this.groundY(b, p.x, p.y);
         const dais = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, 0.12, 48), stone);
-        dais.position.set(x, 0.06, z);
+        dais.position.set(x, up + 0.06, z);
         dais.receiveShadow = true;
         g.add(dais);
         const bed = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.8, 0.16, 24), ash);
-        bed.position.set(x, 0.1, z);
+        bed.position.set(x, up + 0.1, z);
         g.add(bed);
         for (let k = 0; k < 10; k++) {
           const a = (k / 10) * Math.PI * 2 + i;
           const kerb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), stone);
-          kerb.position.set(x + Math.cos(a) * 0.95, 0.16, z + Math.sin(a) * 0.95);
+          kerb.position.set(x + Math.cos(a) * 0.95, up + 0.16, z + Math.sin(a) * 0.95);
           kerb.castShadow = true;
           g.add(kerb);
         }
