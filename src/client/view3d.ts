@@ -3592,10 +3592,12 @@ export class World {
     // The range: a wall of peaks along the north coast, with a notch where the aqueduct comes out of it.
     const range = (x: number, z: number) => {
       const r = Math.hypot(x, z), off = Math.abs(Math.atan2(z, x) + Math.PI / 2);
-      const mask = (1 - ease(0.5, 1.0, off)) * ease(76, 97, r) * (r < 100 ? ease(2.5, 9, Math.abs(x)) : 1);
-      if (mask <= 0) return 0;
+      // The aqueduct's feeder runs up a cleft to the peak its water comes from.
+      const source = 16 * Math.exp(-(x * x + (z + 110) * (z + 110)) / 70);
+      const mask = (1 - ease(0.5, 1.0, off)) * ease(76, 97, r) * (z > -104 ? ease(4, 10, Math.abs(x)) : 1);
+      if (mask <= 0) return source;
       const ridge = 1 - Math.abs(2 * noise(x * 0.055 + 11, z * 0.055 + 4) - 1);
-      return mask * (4 + 15 * ridge * ridge + 5 * (1 - Math.abs(2 * noise(x * 0.15 + 2, z * 0.15 + 9) - 1)) + 1.4 * noise(x * 0.5, z * 0.5));
+      return source + mask * (4 + 15 * ridge * ridge + 5 * (1 - Math.abs(2 * noise(x * 0.15 + 2, z * 0.15 + 9) - 1)) + 1.4 * noise(x * 0.5, z * 0.5));
     };
     const height = (x: number, z: number) => {
       const rim = ease(1.5, 9, inside(x, z)), wall = ease(0.8, 8, town(x, z));
@@ -3961,23 +3963,26 @@ export class World {
       const wallMat = new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-wall.webp", 1), color: "#c9cbd6", roughness: 0.95 });
       const copeMat = new THREE.MeshStandardMaterial({ color: "#8f909c", roughness: 0.9 });
       const snowMat = new THREE.MeshStandardMaterial({ color: "#f2f6ff", roughness: 1 });
-      wall.forEach(([x0, y0], i) => {
-        const [x1, y1] = wall[(i + 1) % wall.length]!;
+      wall.forEach(([cx0, y0], i) => {
+        const [cx1, y1] = wall[(i + 1) % wall.length]!;
+        // At the water gate the corner is two turrets, one on each bank: each wall runs to its own.
+        const apex = (x: number, y: number) => Math.abs(x) < 1 && y < -55;
+        const x0 = apex(cx0, y0) ? Math.sign(cx1) * 4.7 : cx0, x1 = apex(cx1, y1) ? Math.sign(cx0) * 4.7 : cx1;
         const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round((len - 3) / 2)), ang = Math.atan2(y1 - y0, x1 - x0);
         // The canal leaves the town under the top point. A turret standing in the water there looks
         // wrong, so that corner is a water gate: a turret on each bank, an arch between them over the
         // canal, and a raised iron grille in the arch.
-        const waterGate = Math.abs(x0) < 1 && y0 < -55;
+        const waterGate = apex(cx0, y0);
         for (const side of waterGate ? [-4.7, 4.7] : [0])
           withModel(`${id}/wall-turret`, (o) => {
-            o.position.set(X(x0 + side), 0, Z(y0));
+            o.position.set(X(cx0 + side), 0, Z(y0));
             o.scale.setScalar(waterGate ? 1.05 : 1.25);
             g.add(o);
           });
         if (waterGate) {
           const put = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z = 0) => {
             const m = new THREE.Mesh(geo, mat);
-            m.position.set(X(x0 + x), y, Z(y0) + z);
+            m.position.set(X(cx0 + x), y, Z(y0) + z);
             m.castShadow = m.receiveShadow = true;
             g.add(m);
             return m;
@@ -4018,7 +4023,7 @@ export class World {
           // The aqueduct stands facing the town: a tall arcade across the head of the canal, its ends
           // running into the mountains, and its water falling from the middle in one sheet as wide as
           // the canal it feeds.
-          const HEAD = -8.4, DECK = 8.5, BAY = 5.5, BAYS = 11, LEN = BAY * BAYS, THICK = 2.4, FALL = 5;
+          const HEAD = -8.4, DECK = 8.5, BAY = 5.5, BAYS = 7, LEN = BAY * BAYS, THICK = 2.4, FALL = 5;
           const side = new THREE.Shape();
           side.moveTo(-LEN / 2, -2);
           side.lineTo(-LEN / 2, DECK);
@@ -4054,19 +4059,47 @@ export class World {
           // The channel along the top: a cornice, two low walls with snow on them, and the water between.
           put(new THREE.BoxGeometry(LEN + 0.6, 0.3, THICK + 0.5), copeMat, 0, DECK + 0.15, HEAD - THICK / 2);
           for (const s of [-1, 1])
-            for (const e of s > 0 ? [-1, 1] : [0]) {
+            for (const e of [-1, 1]) {
               // The front wall is open in the middle, where the water goes over.
-              const run = e ? (LEN - FALL) / 2 : LEN, at = e ? e * (FALL / 2 + run / 2) : 0;
+              const run = (LEN - FALL) / 2, at = (e || 1) * (FALL / 2 + run / 2);
               put(new THREE.BoxGeometry(run, 0.9, 0.45), wallMat, at, DECK + 0.75, HEAD - THICK / 2 + s * (THICK / 2 - 0.22));
               put(new THREE.BoxGeometry(run, 0.1, 0.38), snowMat, at, DECK + 1.25, HEAD - THICK / 2 + s * (THICK / 2 - 0.22));
             }
           const water = new THREE.MeshStandardMaterial({ color: "#5fb4dc", roughness: 0.15, metalness: 0.1, emissive: "#15506e", emissiveIntensity: 0.35 });
-          put(new THREE.BoxGeometry(LEN, 0.1, THICK - 0.9), water, 0, DECK + 0.85, HEAD - THICK / 2).castShadow = false;
+          // The wings either side carry no water: snow lies in them. The water comes down a feeder channel
+          // on its own arches, from the gap in the mountains to the middle of the arcade.
+          for (const s of [-1, 1]) put(new THREE.BoxGeometry((LEN - FALL) / 2 - 0.6, 0.16, THICK - 0.9), snowMat, s * (FALL / 2 + (LEN - FALL) / 4 + 0.3), DECK + 0.95, HEAD - THICK / 2);
+          const FAR = -44, RUN = HEAD - THICK - FAR, fmid = (HEAD - THICK + FAR) / 2;
+          const flank = new THREE.Shape();
+          flank.moveTo(0, -2);
+          flank.lineTo(0, DECK);
+          flank.lineTo(RUN, DECK);
+          flank.lineTo(RUN, -2);
+          flank.lineTo(0, -2);
+          for (let u = BAY / 2 + 0.4; u < RUN - 2; u += BAY) {
+            const hole = new THREE.Path(), r = BAY / 2 - 0.7, spring = DECK - 1.3 - r;
+            hole.moveTo(u - r, -2);
+            hole.lineTo(u - r, spring);
+            hole.absarc(u, spring, r, Math.PI, 0, true);
+            hole.lineTo(u + r, -2);
+            hole.lineTo(u - r, -2);
+            flank.holes.push(hole);
+          }
+          for (const s of [-1, 1]) {
+            const geo = new THREE.ExtrudeGeometry(flank, { depth: 0.7, bevelEnabled: false });
+            const fuv = geo.attributes.uv!;
+            for (let q = 0; q < fuv.count; q++) fuv.setXY(q, fuv.getX(q) / 3, fuv.getY(q) / 3);
+            put(geo, wallMat, s * (FALL / 2 + 0.35) + 0.35, 0, FAR).rotation.y = -Math.PI / 2;
+            put(new THREE.BoxGeometry(0.5, 0.9, RUN), wallMat, s * (FALL / 2 + 0.3), DECK + 0.75, fmid);
+            put(new THREE.BoxGeometry(0.42, 0.1, RUN), snowMat, s * (FALL / 2 + 0.3), DECK + 1.25, fmid);
+          }
+          put(new THREE.BoxGeometry(FALL + 1.4, 0.3, RUN), copeMat, 0, DECK + 0.15, fmid);
+          put(new THREE.BoxGeometry(FALL, 0.1, RUN + THICK), water, 0, DECK + 0.85, fmid - THICK / 2 + THICK).castShadow = false;
           put(new THREE.BoxGeometry(FALL, 0.1, 0.6), water, 0, DECK + 0.85, HEAD - 0.25).castShadow = false;
           const fallU = { value: 0 };
           this.timeUniforms.push(fallU);
           const fall = makeWaterfall(FALL, DECK + 0.85, fallU);
-          fall.position.set(X(x0), DECK + 0.9, Z(y0) + HEAD + 0.05);
+          fall.position.set(X(cx0), DECK + 0.9, Z(y0) + HEAD + 0.05);
           g.add(fall);
           const foam = put(new THREE.CircleGeometry(FALL / 2 + 0.4, 24), new THREE.MeshBasicMaterial({ color: "#f4fbff", transparent: true, opacity: 0.6, depthWrite: false }), 0, 0.07, HEAD + 2.6);
           foam.rotation.x = -Math.PI / 2;
@@ -4082,7 +4115,7 @@ export class World {
         // battlements, and snow lying on it. The aqueduct comes in over the top point, so the two
         // walls that meet there stop short of it.
         void n;
-        const gapA = Math.abs(x0) < 1 && y0 < -55 ? 5.6 : 0.6, gapB = Math.abs(x1) < 1 && y1 < -55 ? 5.6 : 0.6;
+        const gapA = apex(cx0, y0) ? 1.7 : 0.6, gapB = apex(cx1, y1) ? 1.7 : 0.6;
         const run = len - gapA - gapB, mid = (gapA + run / 2) / len;
         const cx = X(x0 + (x1 - x0) * mid), cz = Z(y0 + (y1 - y0) * mid);
         const HGT = 2.7, THICK = 1.3;

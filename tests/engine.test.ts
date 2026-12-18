@@ -1556,14 +1556,20 @@ describe("Thornwood Maze", () => {
     const where = g.players.map((q) => pt(q.pos.x, q.pos.y));
     where[0] = next;
     p.pos = next;
+    // A loose orb standing in the blast is eaten with it, though the roamer never went after it.
+    const orb = g.wisps[0]!;
+    const mid = pt((e.pos.x + next.x) / 2, (e.pos.y + next.y) / 2);
+    orb.pos = orb.prev = pt(mid.x, mid.y);
     let ticks = 0;
     while (p.hurtBy !== "eye" && ticks < 40) {
+      expect(orb.pos).toEqual(mid);
       g.step();
       g.players.forEach((q, i) => (q.pos = where[i]!));
       ticks++;
     }
     expect(ticks).toBeGreaterThanOrEqual(MAZE.roamCharge);
     expect(ticks).toBeLessThan(40);
+    expect(orb.pos).not.toEqual(mid);
   });
 
   it("is redrawn from a seed: a new maze, as fair as the first, with nowhere cut off", () => {

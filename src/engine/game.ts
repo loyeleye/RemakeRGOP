@@ -718,7 +718,7 @@ interface Offspring {
   nextJump: number;
   /** The way it faces, in radians (where its eye's cone points). */
   face: number;
-  /** Thornwood's roamers: where it was last roaming, and the way it is walking now. It never jumps and eats no wisps. */
+  /** Thornwood's roamers: where it was last roaming, and the way it is walking now. It never jumps and never hunts wisps, but its gaze eats any it catches. */
   roam?: { anchor: Pt; path: Pt[] };
 }
 
@@ -1542,6 +1542,24 @@ export class Game {
       const at = this.nearestFree(pt(c.x + s * far, c.y + s * far), 0);
       this.eyes.push({ id: this.eyeIds++, guild: 0, pos: at, prev: at, wakeAt: 0, until: 1e9, warn: null, warnUntil: 0, nextJump: 1e9, face: 0, roam: { anchor: at, path: [] } });
     }
+  }
+
+  /** An offspring eats an orb: it is gone from where it was and appears somewhere new. True if it was solar charged. */
+  private eatWisp(w: Wisp) {
+    const full = w.solar > this.tick;
+    this.unlink(w);
+    for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
+    this.letGo(w);
+    w.drift = false;
+    w.coastBy = null;
+    w.frozen = 0;
+    w.solar = 0;
+    w.skate = null;
+    w.glide = 0;
+    w.relay = 0;
+    this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+    w.prev = w.pos;
+    return full;
   }
 
   /** A roamer with nobody to stare at: it walks the lanes to somewhere picked at random, then somewhere else. */
@@ -2994,6 +3012,8 @@ export class Game {
           p.hurtAt = this.tick;
           p.hurtBy = "eye";
         }
+        // A roamer never hunts orbs, but any orb caught in its gaze is eaten.
+        if (e.roam) for (const w of [...this.wisps]) if (!this.board.inBankZone(w.pos) && this.inCone(e, w.pos)) this.eatWisp(w);
         if (this.tick >= e.warnUntil + POWER.eyeHold || !tgt || tgt.spareUntil > this.tick) e.warn = null;
         continue;
       }
@@ -3067,21 +3087,8 @@ export class Game {
       // It eats any orb it reaches.
       const w = target.wisp;
       if (!w || cheb(e.pos, w.pos) > 1) continue;
-      const full = w.solar > this.tick;
-      this.unlink(w);
-      for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
-      this.letGo(w);
-      w.drift = false;
-      w.coastBy = null;
-      w.frozen = 0;
-      w.solar = 0;
-      w.skate = null;
-      w.glide = 0;
-      w.relay = 0;
-      this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
-      w.prev = w.pos;
       // A solar charged orb fills it up: it's gone.
-      if (full) e.until = this.tick;
+      if (this.eatWisp(w)) e.until = this.tick;
     }
     this.eyes = this.eyes.filter((e) => e.until > this.tick);
   }
