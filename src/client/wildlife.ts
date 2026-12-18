@@ -4,10 +4,15 @@
 // trail of pale after-images.
 
 import * as THREE from "three";
+import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { Board, Mover, pt } from "../engine/board.js";
 
-/** How one modelled animal moves. Speeds are tiles a second; `far` keeps it to the map's outskirts. */
-interface Kind { speed: number; gait: "hop" | "sway" | "wiggle" | "walk" | "flutter"; lift: number; beat: number; roam: number; rest: [number, number]; far?: boolean; }
+/**
+ * How one modelled animal moves. Speeds are tiles a second; `far` keeps it to the map's outskirts.
+ * Every model is rigged, but only a `rig` animal plays its own "move" and "idle" clips: the ones big
+ * enough, or long enough, for it to show. The small ones hop and bob as a whole, which costs nothing.
+ */
+interface Kind { speed: number; gait: "hop" | "sway" | "wiggle" | "walk" | "flutter"; lift: number; beat: number; roam: number; rest: [number, number]; far?: boolean; rig?: boolean; }
 const KINDS: Record<string, Kind> = {
   squirrel: { speed: 2.2, gait: "hop", lift: 0.16, beat: 11, roam: 6, rest: [1, 4] },
   chickadee: { speed: 1.2, gait: "hop", lift: 0.08, beat: 14, roam: 3, rest: [1, 3] },
@@ -17,19 +22,19 @@ const KINDS: Record<string, Kind> = {
   salamander: { speed: 1.3, gait: "wiggle", lift: 0, beat: 12, roam: 4, rest: [3, 8] },
   "kangaroo-rat": { speed: 2.4, gait: "hop", lift: 0.2, beat: 12, roam: 5, rest: [2, 6] },
   gecko: { speed: 1.8, gait: "wiggle", lift: 0, beat: 16, roam: 3, rest: [3, 9] },
-  snake: { speed: 0, gait: "wiggle", lift: 0, beat: 2, roam: 0, rest: [9, 9] },
+  snake: { speed: 0.4, gait: "walk", lift: 0, beat: 2, roam: 3, rest: [3, 8], rig: true },
   verdin: { speed: 1.2, gait: "hop", lift: 0.08, beat: 14, roam: 3, rest: [1, 3] },
-  camel: { speed: 0, gait: "walk", lift: 0, beat: 4, roam: 0, rest: [9, 9], far: true },
+  camel: { speed: 1.1, gait: "walk", lift: 0, beat: 4, roam: 6, rest: [5, 14], far: true, rig: true },
   "snowshoe-hare": { speed: 2.4, gait: "hop", lift: 0.24, beat: 9, roam: 6, rest: [2, 7] },
   ptarmigan: { speed: 1, gait: "hop", lift: 0.06, beat: 12, roam: 3, rest: [2, 5] },
   lemming: { speed: 1.6, gait: "hop", lift: 0.07, beat: 15, roam: 3, rest: [1, 4] },
-  reindeer: { speed: 0, gait: "walk", lift: 0, beat: 4.5, roam: 0, rest: [9, 9], far: true },
-  "dall-sheep": { speed: 0, gait: "walk", lift: 0, beat: 5, roam: 0, rest: [9, 9], far: true },
+  reindeer: { speed: 1.1, gait: "walk", lift: 0, beat: 4.5, roam: 6, rest: [5, 14], far: true, rig: true },
+  "dall-sheep": { speed: 1, gait: "walk", lift: 0, beat: 5, roam: 5, rest: [5, 14], far: true, rig: true },
 };
 
-/** What a map keeps: butterflies drawn in code, and how many of each modelled animal. (No squirrels until their model is redone.) */
+/** What a map keeps: butterflies drawn in code, and how many of each modelled animal. */
 export const WILDLIFE: Record<string, { butterflies?: number; animals?: Record<string, number> }> = {
-  "thornwood-maze": { butterflies: 26, animals: { chickadee: 9, "tree-frog": 6, "box-turtle": 4 } },
+  "thornwood-maze": { butterflies: 26, animals: { squirrel: 6, chickadee: 9, "tree-frog": 6, "box-turtle": 4 } },
   "ember-road": { animals: { "ash-moth": 14, salamander: 8 } },
   "six-hearths": { animals: { "kangaroo-rat": 8, gecko: 8, snake: 4, verdin: 9, camel: 4 } },
   "aqueduct-courts": { animals: { "snowshoe-hare": 8, ptarmigan: 8, lemming: 8, reindeer: 4, "dall-sheep": 4 } },
@@ -48,9 +53,14 @@ interface Critter {
   phase: number;
   face: number;
   restFor?: number;
+  /** A `rig` animal: its mixer, its two loops, and which one is playing. */
+  mixer?: THREE.AnimationMixer;
+  move?: THREE.AnimationAction;
+  idle?: THREE.AnimationAction;
+  moving?: boolean;
 }
 
-interface Ghost { root: THREE.Group; mat: THREE.MeshBasicMaterial; born: number; lag: number; }
+interface Ghost { root: THREE.Object3D; mat: THREE.MeshBasicMaterial; born: number; lag: number; }
 
 export class Wildlife {
   private group = new THREE.Group();
@@ -61,7 +71,7 @@ export class Wildlife {
   private mats: THREE.MeshBasicMaterial[];
   private seed = 1;
 
-  constructor(private scene: THREE.Scene, private board: Board, id: string, private place: (x: number, y: number) => THREE.Vector3, model: (name: string, use: (o: THREE.Object3D) => void) => void) {
+  constructor(private scene: THREE.Scene, private board: Board, id: string, private place: (x: number, y: number) => THREE.Vector3, model: (name: string, use: (o: THREE.Object3D, clips: THREE.AnimationClip[]) => void) => void) {
     const want = WILDLIFE[id]?.butterflies ?? 0;
     this.wing = new THREE.BufferGeometry();
     // One wing: a small kite hinged on its inner edge (x = 0).
@@ -95,12 +105,22 @@ export class Wildlife {
         if (this.open(x, y) && (!kind.far || reach(x, y) >= this.farFrom)) spots.push([x, y]);
       }
       for (const [x, y] of spots)
-        model(name, (o) => {
+        model(name, (o, clips) => {
           if (this.gone) return;
           const root = new THREE.Group();
           root.add(o);
           this.group.add(root);
-          this.critters.push({ root, kind, x, y, tx: x, ty: y, restUntil: 0.01 + this.rnd() * 6, phase: this.rnd() * 9, face: this.rnd() * 6.28 });
+          const c: Critter = { root, kind, x, y, tx: x, ty: y, restUntil: 0.01 + this.rnd() * 6, phase: this.rnd() * 9, face: this.rnd() * 6.28 };
+          const move = clips.find((a) => a.name === "move"), idle = clips.find((a) => a.name === "idle");
+          if (kind.rig && move && idle) {
+            c.mixer = new THREE.AnimationMixer(o);
+            c.move = c.mixer.clipAction(move);
+            c.idle = c.mixer.clipAction(idle);
+            c.idle.play();
+            // Not every camel chews in step.
+            c.mixer.setTime(this.rnd() * 5);
+          }
+          this.critters.push(c);
         });
     }
     scene.add(this.group);
@@ -134,7 +154,7 @@ export class Wildlife {
       this.group.remove(c.root);
       for (let i = 0; i < LOOK.ghosts; i++) {
         const mat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-        const root = c.root.clone();
+        const root = skeletonClone(c.root);
         root.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = mat; });
         // Each copy hangs a little further back along the way it was flying.
         root.position.x -= Math.cos(c.face) * 0.16 * i;
@@ -178,10 +198,25 @@ export class Wildlife {
         c.face = Math.atan2(dy, dx);
       }
       const p = this.place(c.x, c.y);
+      if (c.mixer) {
+        // A rigged animal walks, slithers or grazes with its own bones; the game only moves and turns it.
+        if (c.moving !== !resting) {
+          c.moving = !resting;
+          const to = resting ? c.idle! : c.move!, from = resting ? c.move! : c.idle!;
+          to.reset().play();
+          from.crossFadeTo(to, 0.3, false);
+        }
+        c.mixer.update(dt);
+        c.root.position.set(p.x, p.y, p.z);
+        // Turn over a moment, so a camel does not snap round.
+        let turn = -c.face - c.root.rotation.y;
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+        c.root.rotation.y += turn * Math.min(1, dt * 5);
+        continue;
+      }
       if (c.kind) {
-        // A modelled animal: its whole body hops, bobs or wiggles; there are no legs to move.
+        // A small animal: its whole body hops, bobs or wiggles. Its bones stay at rest.
         const k = c.kind, beat = time * k.beat + c.phase;
-        // The big animals have no legs to move, so they only stand: sliding or bobbing a camel would look wrong.
         let up = 0, turn = 0, squash = k.gait === "walk" ? 1 : 1 + Math.sin(time * 1.7 + c.phase) * 0.025;
         if (k.gait === "flutter") up = resting ? 0 : k.lift + Math.sin(beat) * 0.12;
         else if (k.gait === "wiggle") turn = (resting ? 0.04 : 0.22) * Math.sin(beat);

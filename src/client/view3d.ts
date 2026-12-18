@@ -279,6 +279,26 @@ function withModel(path: string, use: (o: THREE.Object3D) => void) {
   });
 }
 
+/** A rigged kit model: every user gets its own bones (a plain clone would share them) and the model's clips. */
+const rigModels = new Map<string, { scene: THREE.Object3D; clips: THREE.AnimationClip[] } | ((o: THREE.Object3D, clips: THREE.AnimationClip[]) => void)[]>();
+function withRig(path: string, use: (o: THREE.Object3D, clips: THREE.AnimationClip[]) => void) {
+  const have = rigModels.get(path);
+  if (have && !Array.isArray(have)) return use(skeletonClone(have.scene), have.clips);
+  if (Array.isArray(have)) return void have.push(use);
+  rigModels.set(path, [use]);
+  loadGlb(`models/${path}.glb`, (g) => {
+    g.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      // A skinned mesh's bounds are its rest pose's, so it is never culled by them.
+      if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; }
+    });
+    const waiting = rigModels.get(path) as ((o: THREE.Object3D, clips: THREE.AnimationClip[]) => void)[];
+    const got = { scene: g.scene, clips: g.animations };
+    rigModels.set(path, got);
+    waiting.forEach((f) => f(skeletonClone(got.scene), got.clips));
+  });
+}
+
 /** The run 4 offspring (rigged, clips idle, walk, crawl, feed, stagger, stunned, recoil, stunshut, leap, die), once loaded. */
 let offspringModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number } | null = null;
 
@@ -2716,7 +2736,7 @@ export class World {
       this.wildSeen.clear();
     }
     if (!want) return;
-    if (!this.wild) this.wild = { life: new Wildlife(this.scene, b, st.shrine.id, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y)), (n, use) => withModel(`wildlife/${n}`, use)), key };
+    if (!this.wild) this.wild = { life: new Wildlife(this.scene, b, st.shrine.id, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y)), (n, use) => withRig(`wildlife/${n}`, use)), key };
     const life = this.wild.life, now = new Map<string, number>();
     for (const e of st.snap.power?.eyes ?? []) {
       const k = "e" + e.id;

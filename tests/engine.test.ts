@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -854,6 +854,60 @@ describe("match types", () => {
     const plain = new Game(openShrine(), two, 7, 2, { roundTicks: 1000 });
     for (let i = 0; i < 60; i++) plain.step();
     expect(plain.wisps.some((w) => w.golden)).toBe(false);
+  });
+
+  it("Golden wisp: a rival needs its staff on a held one for 4 ticks in a row to take it", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const rival = g.players.find((p) => p.guild === 1)!;
+    w.golden = true;
+    w.goldHeld = true;
+    w.pos = w.prev = { x: rival.pos.x + 3, y: rival.pos.y };
+    const at = { ...w.pos };
+    rival.mode = "pull";
+    const i = g.wisps.indexOf(w);
+    for (let k = 1; k < GOLDEN.claimTicks; k++) {
+      g.command(rival.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.guild).toBe(0);
+      expect(w.pos).toEqual(at);
+      expect(g.snapshot().wisps.find((o) => o.id === w.id)?.taking).toEqual([1, k]);
+    }
+    // Letting go for a tick starts the count again.
+    g.command(rival.id, { action: { kind: "idle" } });
+    g.step();
+    g.step();
+    for (let k = 1; k <= GOLDEN.claimTicks; k++) {
+      expect(w.guild).toBe(0);
+      g.command(rival.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+    }
+    expect(w.guild).toBe(1);
+    // A fresh golden wisp still goes to the first touch.
+    const f = g.wisps.find((o) => o.guild === 0 && o !== w)!;
+    f.golden = true;
+    f.pos = f.prev = { x: rival.pos.x - 3, y: rival.pos.y };
+    rival.energy = 80;
+    g.command(rival.id, { action: { kind: "staff", wisp: g.wisps.indexOf(f) } });
+    g.step();
+    expect(f.guild).toBe(1);
+  });
+
+  it("Golden wisp: once it is on the rim, a rival can't touch it", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const rival = g.players.find((p) => p.guild === 1)!, own = g.players.find((p) => p.guild === 0)!;
+    w.golden = true;
+    rival.mode = "push";
+    expect(g.canAffect(rival, w)).toBe(true);
+    const b = g.shrine.board;
+    let rim = null;
+    for (let y = 0; y < b.height && !rim; y++) for (let x = 0; x < b.width && !rim; x++) if (b.inBankZone({ x, y })) rim = { x, y };
+    w.pos = rim!;
+    expect(g.canAffect(rival, w)).toBe(false);
+    expect(g.canAffect(own, w)).toBe(true);
+    w.golden = false;
+    expect(g.canAffect(rival, w)).toBe(true);
   });
 });
 

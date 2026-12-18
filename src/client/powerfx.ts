@@ -2,7 +2,7 @@
 // beam of Double pull, freeze pulses, mud, and the aiming guide. No art assets.
 
 import { Tile, type Board } from "../engine/board.js";
-import type { GameSnapshot } from "../engine/game.js";
+import { GOLDEN, type GameSnapshot } from "../engine/game.js";
 import { POWER, POWER_COLORS, type PowerKind } from "../engine/powerups.js";
 import type { Camera } from "./view3d.js";
 import { GUILD_COLORS, bugModelReady, offspringModelReady, tokenModelReady } from "./view3d.js";
@@ -419,5 +419,23 @@ export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSn
     g.textAlign = "center";
     g.fillStyle = "#ffe48a";
     g.fillText("×5", s.x, s.y - r - 6);
+    // A rival is taking it: a ring in their colour fills round it, and the gold flickers to that colour.
+    if (w.taking) {
+      const [by, ticks] = w.taking;
+      const k = Math.min(1, (ticks - 1 + Math.min(1, t)) / (GOLDEN.claimTicks - 1));
+      g.strokeStyle = GUILD_COLORS[by]!;
+      g.lineWidth = 5;
+      g.beginPath();
+      g.arc(s.x, s.y, r + 7, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
+      g.stroke();
+      if (Math.sin(now / 70) > 0) {
+        g.globalAlpha = 0.45;
+        g.fillStyle = GUILD_COLORS[by]!;
+        g.beginPath();
+        g.arc(s.x, s.y, r, 0, Math.PI * 2);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+    }
   }
 }
