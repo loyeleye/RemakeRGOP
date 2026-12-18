@@ -1211,6 +1211,23 @@ function hash(a: number, b: number) {
 
 /** A stander: a blurred human outline, darker than the dark. Drawn once. */
 let STANDER: THREE.CanvasTexture | null = null;
+let SHADE: THREE.CanvasTexture | null = null;
+/** A soft dark blot, to put a figure in shadow. */
+function shadeTexture() {
+  if (SHADE) return SHADE;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 128;
+  const c = cv.getContext("2d")!;
+  const g = c.createRadialGradient(64, 64, 6, 64, 64, 62);
+  g.addColorStop(0, "rgba(6,4,14,1)");
+  g.addColorStop(0.55, "rgba(6,4,14,0.75)");
+  g.addColorStop(1, "rgba(6,4,14,0)");
+  c.fillStyle = g;
+  c.fillRect(0, 0, 128, 128);
+  SHADE = new THREE.CanvasTexture(cv);
+  return SHADE;
+}
+
 function standerTexture() {
   if (STANDER) return STANDER;
   const cv = document.createElement("canvas");
@@ -1534,6 +1551,8 @@ export class World {
     pools: { mesh: THREE.Mesh; post: number }[];
     gusts: { mesh: THREE.Mesh; flash: number }[];
     standers: Map<number, THREE.Sprite>;
+    /** A rival standing in the viewer's own lamplight at night: the shade drawn over them. */
+    shades: Map<number, THREE.Sprite>;
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   private nightK = 0;
@@ -2776,7 +2795,7 @@ export class World {
           return { mesh, flash: 0 };
         })
       : [];
-    this.village = { pools, gusts, standers: new Map(), day: { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure } };
+    this.village = { pools, gusts, standers: new Map(), shades: new Map(), day: { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure } };
   }
 
   /** The village each frame: dusk and night, the lamp posts and their light, the standers, the ember lanes. */
@@ -2838,6 +2857,31 @@ export class World {
       if (!seen.has(id)) {
         this.scene.remove(sp);
         vil.standers.delete(id);
+      }
+    // A lamp lights only its own guild. A rival standing in the viewer's lamplight is still in the dark,
+    // so they are drawn in shadow: the pool is bright, they are not. No rule hangs on it.
+    const r = st.shrine.gimmicks.lampPosts?.r ?? 0;
+    for (const p of snap.players) {
+      const x = this.worldX(b, p.px + (p.x - p.px) * st.t), z = this.worldZ(b, p.py + (p.y - p.py) * st.t);
+      const inPool = (hearth: boolean) =>
+        vil.pools.some((q) => (q.post < 0) === hearth && (hearth || posts[q.post]?.[0] === mine) && Math.hypot(q.mesh.position.x - x, q.mesh.position.z - z) <= (hearth ? NIGHT.hearth : r));
+      const dark = mine >= 0 && p.guild !== mine && k > 0.3 && inPool(false) && !inPool(true);
+      let sp = vil.shades.get(p.id);
+      if (!sp) {
+        if (!dark) continue;
+        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: shadeTexture(), transparent: true, opacity: 0, depthWrite: false }));
+        sp.scale.set(2.6, 3.4, 1);
+        this.scene.add(sp);
+        vil.shades.set(p.id, sp);
+      }
+      sp.position.set(x, 1.25 + this.groundY(b, p.x, p.y), z);
+      sp.material.opacity += ((dark ? 0.62 * k : 0) - sp.material.opacity) * 0.12;
+      sp.visible = sp.material.opacity > 0.01;
+    }
+    for (const [id, sp] of vil.shades)
+      if (!snap.players.some((p) => p.id === id)) {
+        this.scene.remove(sp);
+        vil.shades.delete(id);
       }
   }
 
@@ -2947,6 +2991,7 @@ export class World {
     this.lamps = [];
     this.lampLay = [];
     if (this.village) for (const s of this.village.standers.values()) this.scene.remove(s);
+    if (this.village) for (const s of this.village.shades.values()) this.scene.remove(s);
     this.village = null;
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
     this.maze = null;
