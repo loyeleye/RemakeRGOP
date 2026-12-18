@@ -583,6 +583,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   const items = p?.items ?? [null];
   if (aim && items[aim.slot]?.kind !== aim.kind) aim = null;
   const touch = document.body.classList.contains("touch");
+  $("use").parentElement!.classList.toggle("two", on && items.length > 1);
   USE_BUTTONS.forEach((id, k) => {
     const btn = $(id);
     btn.hidden = !on || k >= items.length;
@@ -682,7 +683,10 @@ function aimPlayer(x: number, y: number, mine: { x: number; y: number }): number
 function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
   const seen = new Set(was?.power?.tokens.map((t) => t.id) ?? []);
   // A map's own power-ups (Thornwood's grove Solar Jumps and its Tailwinds) aren't announced: they just show up.
-  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id) && t.kind !== "speed" && t.until < 1e8) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
+  const fresh = (now.power?.tokens ?? []).filter((t) => !seen.has(t.id) && t.kind !== "speed" && t.until < 1e8);
+  // A multicast drops several at once: one toast names them all.
+  if (fresh.length === 1) toast(`A ${POWER_NAMES[fresh[0]!.kind]} token appeared`, fresh[0]!.kind);
+  else if (fresh.length > 1) toast(`${fresh.length} tokens appeared: ${fresh.map((t) => POWER_NAMES[t.kind]).join(", ")}`, fresh[0]!.kind);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;

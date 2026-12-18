@@ -480,3 +480,5 @@ body.backdrop .menu-music { display: inline-flex; }
 .items-dlg .rate { min-width: 0; }
 .items-dlg .rate-label { white-space: nowrap; }
 @media (max-width: 480px) { .items-dlg .opt { grid-template-columns: 1fr; } .items-in { padding: 14px 12px; } }
+/* With two slots, both use buttons sit side by side at the top of the pad. */
+.pad.two > :not(.use) { order: 1; }
