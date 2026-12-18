@@ -3416,6 +3416,14 @@ export class World {
       const tl = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
       const up = (x: number, y: number) => tl(x, y) === Tile.High;
       const raised = (x: number, y: number) => up(x, y) || tl(x, y) === Tile.Stair;
+      // High ground, or a house that the court's slab runs under (see addTerraces).
+      const raisedBeside = (x: number, y: number) => {
+        if (up(x, y)) return true;
+        if (tl(x, y) !== Tile.Wall) return false;
+        let hi = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (up(x + dx, y + dy)) hi++;
+        return hi >= 2;
+      };
       const wx0 = this.worldX(b, 0), wz0 = this.worldZ(b, 0);
       const piece = (name: string, x: number, z: number, yaw: number, sx = 1, sz = 1, sy = 1) =>
         withModel(`${town}/court-edge/${name}`, (o) => {
@@ -3513,6 +3521,16 @@ export class World {
         // The model is three wide and two deep, rising toward -Z. Each flight is set a little way into the
         // court and stands a touch proud of it, so the top tread lies over the court's snow lip.
         const IN = 0.34, LIFT = 1.09;
+        // A post at each cheek, on the corner of the high ground that flanks the flight.
+        if (up(x0, y0 - 1) || up(x0, y1 + 1)) {
+          const north = up(x0, y0 - 1), pz = north ? y1 + 0.5 : y0 - 0.5, hy = north ? y1 : y0;
+          if (raisedBeside(x0 - 1, hy)) piece("court-pier", x0 - 0.5, pz, 0);
+          if (raisedBeside(x1 + 1, hy)) piece("court-pier", x1 + 0.5, pz, 0);
+        } else {
+          const west = up(x0 - 1, y0), px = west ? x1 + 0.5 : x0 - 0.5, hx = west ? x1 : x0;
+          if (raisedBeside(hx, y0 - 1)) piece("court-pier", px, y0 - 0.5, 0);
+          if (raisedBeside(hx, y1 + 1)) piece("court-pier", px, y1 + 0.5, 0);
+        }
         if (up(x0, y0 - 1)) piece("court-stair", cx, cz - IN / 2, 0, w / 3, (d + IN) / 2, LIFT);
         else if (up(x0, y1 + 1)) piece("court-stair", cx, cz + IN / 2, Math.PI, w / 3, (d + IN) / 2, LIFT);
         else if (up(x0 - 1, y0)) piece("court-stair", cx - IN / 2, cz, Math.PI / 2, d / 3, (w + IN) / 2, LIFT);
@@ -4101,6 +4119,10 @@ export class World {
       return hi >= 2 || head;
     };
     const isHigh = (x: number, y: number) => (at(x, y) === Tile.High || built(x, y) ? 1 : 0);
+    // High ground beside a flight of steps is drawn square, to the tile, so the flight fills its gap
+    // exactly: the slab's rounded corner would otherwise poke out past the steps' cheeks.
+    const flank = (x: number, y: number) =>
+      snowy && isHigh(x, y) === 1 && (at(x + 1, y) === Tile.Stair || at(x - 1, y) === Tile.Stair || at(x, y + 1) === Tile.Stair || at(x, y - 1) === Tile.Stair);
     const f = (gx: number, gy: number) => {
       const tx = gx / R - 0.5, ty = gy / R - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
@@ -4146,6 +4168,7 @@ export class World {
           const mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2;
           const inside = (x: number, z: number) => f((x - wx0) * R, (z - wz0) * R);
           if (inside(mx + nx * 0.3, mz + nz * 0.3) > inside(mx - nx * 0.3, mz - nz * 0.3)) { nx = -nx; nz = -nz; }
+          if (flank(Math.floor(mx - nx * 0.1 - wx0), Math.floor(mz - nz * 0.1 - wz0))) continue;
           const yTop = HIGH_Y;
           const quad = (a: number[], c: number[], d: number[], e: number[], into: number[]) => into.push(...a, ...c, ...d, ...c, ...e, ...d);
           // Beside a pool the wall is the pool's own bank: it spreads into a buttress that runs down into
@@ -4216,6 +4239,21 @@ export class World {
       m.castShadow = m.receiveShadow = true;
       g.add(m);
     };
+    if (snowy)
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          if (!flank(x, y)) continue;
+          const ax = wx0 + x, az = wz0 + y, c = [[ax, az], [ax + 1, az], [ax + 1, az + 1], [ax, az + 1]] as const;
+          for (const i of [0, 1, 2, 0, 2, 3]) {
+            top.push(c[i]![0], HIGH_Y + 0.002, c[i]![1]);
+            topUv.push(c[i]![0] * 0.2, c[i]![1] * 0.2);
+          }
+          for (let i = 0; i < 4; i++) {
+            const p = c[i]!, q = c[(i + 1) % 4]!;
+            wall.push(p[0], HIGH_Y, p[1], q[0], HIGH_Y, q[1], p[0], 0, p[1], q[0], HIGH_Y, q[1], q[0], 0, q[1], p[0], 0, p[1]);
+            for (let k = 0; k < 6; k++) wallCol.push(mid.r, mid.g, mid.b);
+          }
+        }
     // In the maze the high ground is a terrace of mossy flagstones on a dry-stone wall.
     // A winter town's raised courts are trodden snow, like its streets.
     const slag = forge ? tex("textures/ember-road-basalt.webp", 1) : grassy ? tex("textures/floor-moss-hollow.webp", 1) : snowy ? tex("textures/aqueduct-snow.webp", 1) : null;
