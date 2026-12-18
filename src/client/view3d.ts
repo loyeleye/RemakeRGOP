@@ -2222,6 +2222,8 @@ export class World {
       g.add(m);
     };
     layer(mask(0, (t) => (t === Tile.Edge ? 0 : 1)).cv, tex("textures/six-hearths-sand.webp", Math.max(W, H) / 7), 0.014);
+    // Outside the wall the caravan tracks are trodden earth: a darker band of sand under the worn flags.
+    layer(mask(3, (t, x, y) => (lane(t) && !inTown(x + 0.5, y + 0.5) ? 0.6 : 0)).cv, tex("textures/six-hearths-sand.webp", Math.max(W, H) / 7), 0.017, "#b08c5c");
     // Flagstones: whole in the town, wearing thin and half buried the farther out a lane runs.
     const paved = mask(0, () => 0);
     {
@@ -2391,6 +2393,8 @@ export class World {
       withModel(`${id}/${d.kit}`, (o) => {
         o.position.set(X0 + d.x, d.lift ?? 0, Z0 + d.y);
         o.rotation.y = d.yaw ?? 0;
+        // The watchtower is a landmark for the lamp post beside it: drawn taller so it shows from afar.
+        if (d.kit.endsWith("watchtower")) o.scale.set(1.15, 1.6, 1.15);
         g.add(o);
       });
       // Keep the scatter clear of it, by a margin that suits its size.
@@ -2414,6 +2418,12 @@ export class World {
           o.position.set(px, 0, pz);
           o.rotation.y = (turn * Math.PI) / 2;
           o.scale.setScalar(size);
+          // The dune models come out chalk white under this sun: tint them to the sand they lie on.
+          if (name.startsWith("dune"))
+            o.traverse((q) => {
+              const m = (q as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+              if (m?.color) m.color.set("#d2b684");
+            });
           g.add(o);
         });
         n++;
