@@ -34,6 +34,11 @@ export function gateOpen(tick: number, period: number, dx: number, dy: number) {
   return (Math.floor(tick / period) % 2 === 0) === eastWest;
 }
 
+/** Is a town's side door open on this tick? The north door (dy < 0) stands open first, then the south, never both. */
+export function sideDoorOpen(tick: number, period: number, dy: number) {
+  return (Math.floor(tick / period) % 2 === 0) === dy < 0;
+}
+
 /** Where a sundial's shadows lie, from SUNDIAL_FROM tiles out to the edge of the board. */
 export const SUNDIAL_FROM = 7;
 
@@ -981,7 +986,7 @@ export class Game {
       this.randomTokens = !!opts.powerups;
       (this as { opts: GameOptions }).opts = { ...opts, powerups: true };
     }
-    const gp = gm.portcullis || gm.plates;
+    const gp = gm.portcullis || gm.plates || gm.sideDoors;
     const moving = gm.drawbridges || gm.turntable;
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
@@ -1161,7 +1166,7 @@ export class Game {
     if (this.opts.powerups) this.powerTick();
     if (this.opts.golden) this.goldTick();
     const g = this.shrine.gimmicks;
-    if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates) this.setGates();
+    if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors) this.setGates();
     if (g?.mist) this.setMist();
     if (this.bridges && g?.turntable && this.tick % g.turntable === 0) this.turnWheel();
     if (this.bridges) this.setBridges();
@@ -1402,12 +1407,12 @@ export class Game {
    * pressure plates. Shut, a gate is wall, but it never drops on a wisp or a lamplighter in it.
    */
   private setGates() {
-    const { portcullis, plates } = this.shrine.gimmicks;
+    const { portcullis, plates, sideDoors } = this.shrine.gimmicks;
     const held = plates ? platesHeld(this.board, this.players) : null;
     let changed = false;
     for (const g of this.gates) {
       const i = g.p.y * this.board.width + g.p.x;
-      const open = held ? held.has(quarterOf(g.dx, g.dy)) : gateOpen(this.tick, portcullis!, g.dx, g.dy);
+      const open = held ? held.has(quarterOf(g.dx, g.dy)) : sideDoors ? sideDoorOpen(this.tick, sideDoors, g.dy) : gateOpen(this.tick, portcullis!, g.dx, g.dy);
       const blocked = this.wisps.some((w) => samePt(w.pos, g.p)) || this.players.some((p) => samePt(p.pos, g.p));
       const t = open || blocked ? Tile.Gate : Tile.Wall;
       if (this.board.tiles[i] !== t) {

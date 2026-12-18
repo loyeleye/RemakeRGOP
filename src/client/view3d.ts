@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, sightOf, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, sightOf, sideDoorOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -2136,8 +2136,12 @@ export class World {
   private addVillage(b: Board, shrine: Shrine, g: THREE.Group, fields: Set<number>, th: Theme) {
     const W = b.width, H = b.height, K = 8, id = shrine.id;
     // The walled town is the middle of the map; beyond it the lanes run out into open desert.
-    const TOWN = Math.min(W, H) * 0.24;
-    const inTown = (x: number, y: number) => Math.hypot(x - b.center.x, y - b.center.y) <= TOWN;
+    // The town wall is eight-sided: these are its corners from the middle, as tools/six-hearths-plan.py draws it.
+    const CORNERS: [number, number][] = [[-21.6, -43], [21.6, -43], [50, -12.8], [50, 12.8], [21.6, 43], [-21.6, 43], [-50, 12.8], [-50, -12.8]];
+    const inTown = (x: number, y: number) => {
+      const dx = Math.abs(x - b.center.x), dy = Math.abs(y - b.center.y);
+      return dx <= 50 && dy <= 43 && dx / 62 + dy / 66 <= 1;
+    };
     const lane = (t: Tile | undefined) => t === Tile.Floor || t === Tile.Lamp || t === Tile.Stair || t === Tile.High || t === Tile.Brazier;
     // Ground: pale sand over everything, grey flagstones laid along the lanes with sand drifted over their edges.
     const mask = (blur: number, on: (t: Tile, x: number, y: number) => number) => {
@@ -2182,34 +2186,248 @@ export class World {
     }
     layer(paved.cv, tex("textures/six-hearths-flagstone.webp", Math.max(W, H) / 5), 0.02, "#e4e6ea");
 
-    // Walls along the lanes: mud brick, standing tall in the town and broken down to stubs out in the sand.
-    const bricks: number[] = [];
-    b.tiles.forEach((t, i) => t === Tile.Wall && !fields.has(i) && bricks.push(i));
-    const brickMat = new THREE.MeshStandardMaterial({ map: tex("textures/six-hearths-mudbrick.webp", 1), roughness: 0.95 });
-    const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(1.02, 1, 1.02), brickMat, bricks.length);
-    const cren = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.3, 0.5), brickMat, bricks.length);
-    const m = new THREE.Matrix4(), col = new THREE.Color();
-    let crens = 0;
-    bricks.forEach((i, k) => {
-      const x = i % W, y = Math.floor(i / W), town = inTown(x, y);
-      const h = town ? 1.45 + hash(i, 3) * 0.12 : 0.3 + hash(i, 3) * 0.55;
-      m.makeScale(1, h, 1).setPosition(this.worldX(b, x), h / 2, this.worldZ(b, y));
-      wall.setMatrixAt(k, m);
-      wall.setColorAt(k, town ? col.setScalar(0.9 + hash(i, 7) * 0.2) : col.setRGB(1.0 + hash(i, 7) * 0.15, 0.95 + hash(i, 7) * 0.12, 0.82));
-      // A town wall is crenellated: a merlon on every other tile.
-      if (town && (x + y) % 2 === 0) {
-        m.makeTranslation(this.worldX(b, x), h + 0.15, this.worldZ(b, y));
-        cren.setMatrixAt(crens, m);
-        cren.setColorAt(crens++, col.setScalar(0.95));
+    // Walls. The town wall is plastered adobe with a scalloped top, set straight from corner tower to corner
+    // tower with a gate wherever a street or a side door goes through. Yard walls along the streets are
+    // smooth plaster, each run one joined wall with a pale coping.
+    const wallAt = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] === Tile.Wall && !fields.has(y * W + x);
+    const rim = new Set<number>();
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        if (!wallAt(x, y) || !inTown(x, y)) continue;
+        let edge = false;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!inTown(x + dx, y + dy)) edge = true;
+        if (edge) rim.add(y * W + x);
       }
-    });
-    cren.count = crens;
-    wall.castShadow = wall.receiveShadow = cren.castShadow = true;
-    g.add(wall, cren);
+    {
+      const runs: [number, number, number, number][] = [], done = new Uint8Array(W * H);
+      const yard = (x: number, y: number) => wallAt(x, y) && !rim.has(y * W + x) && !done[y * W + x];
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          if (!yard(x, y) || !yard(x + 1, y)) continue;
+          let n = 0;
+          while (yard(x + n, y)) done[y * W + x + n++] = 1;
+          runs.push([x + (n - 1) / 2, y, n, 1]);
+        }
+      for (let x = 0; x < W; x++)
+        for (let y = 0; y < H; y++) {
+          if (!yard(x, y)) continue;
+          let n = 0;
+          while (yard(x, y + n)) done[(y + n++) * W + x] = 1;
+          runs.push([x, y + (n - 1) / 2, 1, n]);
+        }
+      const plaster = new THREE.MeshStandardMaterial({ color: "#e3c79c", roughness: 1 }), coping = new THREE.MeshStandardMaterial({ color: "#f4e4c4", roughness: 0.9 });
+      const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), plaster, runs.length), cap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), coping, runs.length);
+      const m = new THREE.Matrix4();
+      runs.forEach(([x, y, w, d], k) => {
+        const h = 1.5;
+        m.makeScale(w - 0.16, h, d - 0.16).setPosition(this.worldX(b, x), h / 2, this.worldZ(b, y));
+        body.setMatrixAt(k, m);
+        m.makeScale(w + 0.02, 0.16, d + 0.02).setPosition(this.worldX(b, x), h + 0.08, this.worldZ(b, y));
+        cap.setMatrixAt(k, m);
+      });
+      body.castShadow = body.receiveShadow = cap.castShadow = cap.receiveShadow = true;
+      g.add(body, cap);
+    }
+    {
+      const CX = this.worldX(b, b.center.x), CZ = this.worldZ(b, b.center.y);
+      const way = (x: number, y: number) => { const t = b.tiles[Math.round(y) * W + Math.round(x)]; return lane(t) || t === Tile.Gate; };
+      const pieces: [number, number, number, number][] = [];
+      CORNERS.forEach(([x0, y0], i) => {
+        const [x1, y1] = CORNERS[(i + 1) % CORNERS.length]!;
+        const len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0), n = Math.max(1, Math.round((len - 2.2) / 4)), each = (len - 2.2) / n;
+        withModel(`${id}/yards/wall-tower`, (o) => {
+          o.position.set(CX + x0, 0, CZ + y0);
+          g.add(o);
+        });
+        let gap: { at: number[]; door: boolean } | null = null;
+        const close = () => {
+          if (!gap) return;
+          const u = (gap.at[0]! + gap.at[gap.at.length - 1]!) / 2, door = gap.door, size = door ? 0.82 : (gap.at.length * each) / 5;
+          withModel(`${id}/yards/wall-gate`, (o) => {
+            o.position.set(CX + x0 + Math.cos(ang) * u, 0, CZ + y0 + Math.sin(ang) * u);
+            o.rotation.y = -ang;
+            o.scale.set(size, door ? 0.82 : Math.min(size, 1.5), door ? 0.82 : 1.2);
+            g.add(o);
+          });
+          gap = null;
+        };
+        for (let k = 0; k < n; k++) {
+          const u = 1.1 + each * (k + 0.5);
+          let open = false, door = false;
+          for (let s = -each / 2 + 0.4; s <= each / 2 - 0.4; s += 0.5) {
+            const x = b.center.x + x0 + Math.cos(ang) * (u + s), y = b.center.y + y0 + Math.sin(ang) * (u + s);
+            if (way(x, y)) open = true;
+            if (b.tiles[Math.round(y) * W + Math.round(x)] === Tile.Gate) door = true;
+          }
+          if (open) {
+            gap ??= { at: [], door: false };
+            gap.at.push(u);
+            gap.door ||= door;
+          } else {
+            close();
+            pieces.push([CX + x0 + Math.cos(ang) * u, CZ + y0 + Math.sin(ang) * u, ang, each / 4]);
+          }
+        }
+        close();
+      });
+      withModel(`${id}/yards/wall-adobe`, (o) => {
+        o.updateMatrixWorld(true);
+        const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+        o.traverse((c) => {
+          const part = c as THREE.Mesh;
+          if (!part.isMesh) return;
+          const im = new THREE.InstancedMesh(part.geometry, part.material, pieces.length);
+          pieces.forEach(([x, z, ang, sx], k) => {
+            m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(up, -ang), new THREE.Vector3(sx * 1.02, 1.2, 1.3)).multiply(part.matrixWorld);
+            im.setMatrixAt(k, m);
+          });
+          im.castShadow = im.receiveShadow = true;
+          g.add(im);
+        });
+      });
+    }
+
+    // The yards inside the wall. Each block between streets is one yard with one trade, and its pieces are
+    // set out the way that trade would lay them: kilns along the back wall, tents in a row, palms in ranks.
+    const used = new Uint8Array(W * H);
+    const trade = new Int8Array(W * H).fill(-1);
+    {
+      const seen = new Uint8Array(W * H);
+      for (const start of fields) {
+        if (seen[start] || !inTown(start % W, Math.floor(start / W))) continue;
+        const cells: number[] = [start];
+        seen[start] = 1;
+        let touch = false;
+        for (let k = 0; k < cells.length; k++) {
+          const i = cells[k]!, x = i % W, y = Math.floor(i / W);
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const n = (y + dy) * W + x + dx;
+              if (rim.has(n)) touch = true;
+              if ((dx === 0) === (dy === 0) || seen[n] || !fields.has(n) || !inTown(x + dx, y + dy)) continue;
+              seen[n] = 1;
+              cells.push(n);
+            }
+        }
+        if (cells.length < 24) continue;
+        let mx = 0, my = 0;
+        for (const i of cells) (mx += (i % W) - b.center.x), (my += Math.floor(i / W) - b.center.y);
+        mx /= cells.length;
+        my /= cells.length;
+        // Dusk's half is Dawn's turned half round, so a yard is laid out as Dawn's and turned with it.
+        const flip = mx > 0 || (mx === 0 && my > 0), sg = flip ? -1 : 1, nx0 = mx * sg, ny0 = my * sg;
+        const kind = touch ? 0 : ny0 < 0 ? (nx0 > -16 ? 1 : 2) : nx0 > -16 ? 3 : 2;
+        const own = new Set<number>();
+        for (const i of cells) {
+          own.add(i);
+          trade[i] = kind;
+        }
+        const tile = (nx: number, ny: number) => (b.center.y + ny * sg) * W + b.center.x + nx * sg;
+        const free = (nx: number, ny: number) => { const i = tile(nx, ny); return own.has(i) && !used[i]; };
+        const norm = cells.map((i) => [((i % W) - b.center.x) * sg, (Math.floor(i / W) - b.center.y) * sg] as [number, number]);
+        const cxN = Math.round(nx0), cyN = Math.round(ny0);
+        /** Stand a piece with its footprint centred on (nx, ny), `w` by `d` before its quarter turns. Front is south at turn 0. */
+        const put = (name: string, nx: number, ny: number, w: number, d: number, turn = 0, size = 1) => {
+          const fw = turn % 2 ? d : w, fd = turn % 2 ? w : d, x0 = Math.round(nx - (fw - 1) / 2), y0 = Math.round(ny - (fd - 1) / 2);
+          for (let y = y0; y < y0 + fd; y++) for (let x = x0; x < x0 + fw; x++) if (!free(x, y)) return false;
+          for (let y = y0; y < y0 + fd; y++) for (let x = x0; x < x0 + fw; x++) used[tile(x, y)] = 1;
+          const px = this.worldX(b, b.center.x + (x0 + (fw - 1) / 2) * sg), pz = this.worldZ(b, b.center.y + (y0 + (fd - 1) / 2) * sg);
+          withModel(`${id}/${name}`, (o) => {
+            o.position.set(px, 0, pz);
+            o.rotation.y = (turn * Math.PI) / 2 + (flip ? Math.PI : 0);
+            o.scale.setScalar(size);
+            g.add(o);
+          });
+          return true;
+        };
+        // The cells along one side of the yard, in order: 0 north, 1 east, 2 south, 3 west.
+        const side = (s: number) => {
+          const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][s]!;
+          return norm.filter(([x, y]) => !own.has(tile(x + dx!, y + dy!))).sort((p, q) => (s % 2 ? p[1] - q[1] : p[0] - q[0]));
+        };
+        /** A row of one piece along a side, backs to the wall and faces to the yard. */
+        const row = (s: number, names: string[], w: number, d: number, gapBetween: number, most = 99) => {
+          const turn = [0, 3, 2, 1][s]!, [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][s]!;
+          let last = -99, n = 0;
+          for (const [x, y] of side(s)) {
+            const along = s % 2 ? y : x;
+            if (along < last + w + gapBetween || n >= most) continue;
+            if (put(names[n % names.length]!, x - dx! * ((d - 1) / 2) + (s % 2 ? 0 : (w - 1) / 2), y - dy! * ((d - 1) / 2) + (s % 2 ? (w - 1) / 2 : 0), w, d, turn)) (last = along), n++;
+          }
+        };
+        if (kind === 1) {
+          // Potters and dyers: kilns along the back wall, jar shelves down one side, the vats in a line with cloth drying beside them.
+          row(0, ["yards/kiln"], 3, 3, 2, 4);
+          row(3, ["yards/jar-shelf"], 2, 1, 2, 5);
+          ["red", "indigo", "saffron"].forEach((c, k) => put(`yards/dye-vat-${c}`, cxN - 3 + k * 3, cyN + 1, 2, 2));
+          put("yards/cloth-line", cxN - 2, cyN + 4, 3, 1);
+          put("yards/cloth-line", cxN + 2, cyN + 4, 3, 1);
+          row(2, ["clay-jars"], 2, 2, 4, 3);
+          row(1, ["yards/jar-shelf", "clay-jars"], 2, 1, 3, 3);
+        } else if (kind === 2) {
+          // Caravanserai: an arcade along two walls, tents in a row, the trough in the middle, bales and a cart by the way out.
+          row(0, ["yards/arcade"], 4, 2, 0);
+          row(3, ["yards/arcade"], 4, 2, 0, 3);
+          for (let k = -1; k <= 1; k++) put("yards/tent-striped", cxN + k * 4, cyN + 2, 3, 3);
+          put("yards/water-trough", cxN, cyN - 1, 3, 1);
+          row(2, ["yards/bales-crates", "yards/cart", "yards/bales-crates"], 3, 2, 2, 4);
+          row(1, ["palm-a"], 2, 2, 3, 3);
+        } else if (kind === 3) {
+          // Palm garden: the pool in the middle, palms in ranks either side, beds along the walls, a bench at each end of the pool.
+          const pool = put("yards/pool", cxN, cyN, 8, 4) || put("yards/pool", cxN, cyN, 8, 4, 1) || put("yards/pool", cxN, cyN, 5, 3, 0, 0.62);
+          void pool;
+          put("yards/bench", cxN - 6, cyN, 1, 2, 1);
+          put("yards/bench", cxN + 6, cyN, 1, 2, 3);
+          for (const [x, y] of norm) if ((((x - cxN) % 4) + 4) % 4 === 0 && (((y - cyN) % 4) + 4) % 4 === 3) put((x + y) % 8 ? "palm-a" : "palm-b", x, y, 1, 1);
+          row(0, ["yards/planted-bed"], 4, 1, 2);
+          row(2, ["yards/planted-bed"], 4, 1, 2);
+        } else {
+          // Houses built against the town wall, each with its door to the town, and the small things of a household between them.
+          const backs = norm.filter(([x, y]) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (rim.has(tile(x + dx, y + dy))) return true; return false; }).sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]));
+          let last: [number, number] | null = null, n = 0;
+          const homes: [string, number, number][] = [["yards/house-stair-large", 5, 4], ["house-b", 4, 3], ["yards/house-stair-small", 4, 3], ["house-c", 5, 4], ["house-a", 3, 3]];
+          for (const [x, y] of backs) {
+            if (last && Math.hypot(x - last[0], y - last[1]) < 7) continue;
+            const [name, w, d] = homes[n % homes.length]!;
+            // It faces the middle of the town.
+            const turn = Math.abs(y) > Math.abs(x) * 0.8 ? (y < 0 ? 0 : 2) : x < 0 ? 1 : 3;
+            const [fx, fy] = [[0, 1], [1, 0], [0, -1], [-1, 0]][turn]!;
+            if (put(name, x + fx! * ((d - 1) / 2 + 1), y + fy! * ((d - 1) / 2 + 1), w, d, turn)) {
+              last = [x, y];
+              // Beside it: an oven, a washing line, or a jar or two.
+              const [sx, sy] = [-fy!, fx!];
+              const by = [["yards/clay-oven", 2, 2], ["yards/washing-line", 3, 1], ["clay-jars", 2, 2]][n % 3]! as [string, number, number];
+              put(by[0], x + fx! * 2 + sx * (w / 2 + 2), y + fy! * 2 + sy * (w / 2 + 2), by[1], by[2], turn);
+              n++;
+            }
+          }
+        }
+      }
+    }
+    // The bazaars: a stall stands where the rules have a boulder, red and blue by turns, with a carpet laid before it.
+    {
+      let n = 0;
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W - 1; x++) {
+          if (b.tiles[y * W + x] !== Tile.Rock || b.tiles[y * W + x + 1] !== Tile.Rock || b.tiles[y * W + x - 1] === Tile.Rock) continue;
+          const px = this.worldX(b, x + 0.5), pz = this.worldZ(b, y), back = n % 2 === 1;
+          withModel(`${id}/yards/${n % 2 ? "stall-blue" : "stall-red"}`, (o) => {
+            o.position.set(px, 0, pz);
+            o.rotation.y = back ? Math.PI : 0;
+            o.scale.setScalar(0.74);
+            g.add(o);
+          });
+          withModel(`${id}/yards/carpet`, (o) => {
+            o.position.set(px, 0.03, pz + (back ? -1.5 : 1.5));
+            o.scale.setScalar(0.7);
+            g.add(o);
+          });
+          n++;
+        }
+    }
 
     // The blocks between the lanes: houses, stalls and palms in the town; dunes, rock, ruins and camps outside it.
-    const used = new Uint8Array(W * H);
-    const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x];
+    const open = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && fields.has(y * W + x) && !used[y * W + x] && (!inTown(x, y) || trade[y * W + x] === 0);
     const order = [...fields].sort((p, q) => hash(p, 23) - hash(q, 23));
     const set = (name: string, w: number, d: number, town: boolean, most: number, face: boolean, salt: number) => {
       let n = 0;
@@ -2249,26 +2467,33 @@ export class World {
     };
     const blocks = fields.size / 3200;
     const some = (n: number) => Math.max(1, Math.round(n * blocks));
-    set("house-c", 5, 4, true, some(9), true, 101);
-    set("house-b", 4, 3, true, some(14), true, 102);
-    set("house-a", 3, 3, true, some(18), true, 103);
-    set("market-stall", 3, 2, true, some(6), true, 104);
-    set("palm-b", 3, 3, true, some(6), false, 105);
+    // Inside the wall only the house yards take anything more: palms and jars in the gaps.
     set("palm-a", 2, 2, true, some(10), false, 106);
-    set("clay-jars", 2, 2, true, some(12), false, 107);
-    set("dune-large", 8, 6, false, some(9), false, 111);
-    set("rock-c", 6, 4, false, some(7), false, 112);
-    set("rock-b", 5, 4, false, some(8), false, 113);
-    set("caravan-tent", 4, 3, false, some(5), true, 114);
+    set("palm-b", 3, 3, true, some(4), false, 105);
+    set("clay-jars", 2, 2, true, some(6), false, 107);
+    // Outside: canyon rock and dunes, a ruin or two, and the caravans' camps by the track.
+    set("yards/mesa-medium", 7, 6, false, some(4), false, 110);
+    set("yards/rock-arch", 6, 3, false, some(2), false, 124);
+    set("dune-large", 8, 6, false, some(8), false, 111);
+    set("yards/mesa-small", 4, 4, false, some(8), false, 125);
+    set("yards/broken-gateway", 4, 3, false, some(2), false, 126);
+    set("yards/watchtower", 3, 3, false, some(2), false, 127);
+    set("caravan-tent", 4, 3, false, some(4), true, 114);
+    set("yards/tent-striped", 3, 3, false, some(4), true, 128);
+    set("rock-b", 5, 4, false, some(6), false, 113);
     set("dune-medium", 5, 4, false, some(16), false, 115);
-    set("ruin-wall", 4, 2, false, some(8), false, 116);
-    set("fallen-column", 4, 2, false, some(8), false, 117);
-    set("cart-pile", 3, 3, false, some(4), false, 118);
-    set("rock-a", 3, 3, false, some(12), false, 119);
-    set("palm-b", 3, 3, false, some(6), false, 120);
-    set("dune-small", 3, 3, false, some(26), false, 121);
-    set("palm-a", 2, 2, false, some(10), false, 122);
-    set("thorn-bush", 2, 2, false, some(34), false, 123);
+    set("yards/statue-toppled", 3, 3, false, some(2), false, 129);
+    set("ruin-wall", 4, 2, false, some(5), false, 116);
+    set("fallen-column", 4, 2, false, some(5), false, 117);
+    set("yards/column", 2, 2, false, some(6), false, 130);
+    set("yards/fire-pit", 2, 2, false, some(3), false, 131);
+    set("cart-pile", 3, 3, false, some(3), false, 118);
+    set("rock-a", 3, 3, false, some(10), false, 119);
+    set("palm-b", 3, 3, false, some(5), false, 120);
+    set("dune-small", 3, 3, false, some(24), false, 121);
+    set("yards/column-drum", 2, 1, false, some(6), false, 132);
+    set("palm-a", 2, 2, false, some(8), false, 122);
+    set("thorn-bush", 2, 2, false, some(30), false, 123);
     void th;
 
     // Pools of light, shown at night: every hearth for everyone, a lamp post for the guild that holds it.
@@ -2939,6 +3164,8 @@ export class World {
         if (t === Tile.Wall && built.has(y * W + x)) continue;
         // A hill village's walls are one drystone wall along the lanes (addVillage), not a prop a tile.
         if (t === Tile.Wall && fieldSet.size) continue;
+        // A town's bazaar stalls stand where the rules have boulders (addVillage).
+        if (t === Tile.Rock && fieldSet.size) continue;
         // A hedge maze's walls are one clipped hedge (addMaze).
         if (t === Tile.Wall && shrine.gimmicks.maze) continue;
         if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x) || fieldSet.has(y * W + x))) continue;
@@ -4621,9 +4848,10 @@ export class World {
     }
     const held = this.gimmicks.plates ? platesHeld(b, st.snap.players.map((p) => ({ pos: { x: p.x, y: p.y } }))) : null;
     if (held) for (const pl of this.plates) pl.glow.emissiveIntensity += ((held.has(pl.q) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
-    if (portcullis || held)
+    const sideDoors = this.gimmicks.sideDoors;
+    if (portcullis || held || sideDoors)
       for (const gt of this.gates) {
-        const open = held ? held.has(quarterOf(gt.dx, gt.dy)) : gateOpen(st.snap.tick, portcullis!, gt.dx, gt.dy);
+        const open = held ? held.has(quarterOf(gt.dx, gt.dy)) : sideDoors ? sideDoorOpen(st.snap.tick, sideDoors, gt.dy) : gateOpen(st.snap.tick, portcullis!, gt.dx, gt.dy);
         const goal = open ? 1.85 : 0;
         gt.lift += (goal - gt.lift) * 0.15;
         gt.grille.position.y = gt.lift;
