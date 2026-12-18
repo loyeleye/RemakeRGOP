@@ -1153,7 +1153,7 @@ const MULTI_NAMES = ["One", "Two", "Three", "Four"];
  * A slider row: an item's icon (or 1 to 4 ember pips for "tokens at once"), name and a notched
  * 0..max slider (no numbers: eyeball it). `send` gets the new value on release.
  */
-function weightRow(name: string, max: number, send: (v: number) => void, icon: PowerKind | number) {
+function weightRow(name: string, max: number, send: (v: number) => void, icon: PowerKind | number, nudge = false) {
   const row = document.createElement("label");
   row.className = "wt";
   if (typeof icon === "number") {
@@ -1176,9 +1176,34 @@ function weightRow(name: string, max: number, send: (v: number) => void, icon: P
   input.max = String(max);
   input.step = "1";
   input.setAttribute("aria-label", name);
+  input.style.setProperty("--steps", String(max));
   input.oninput = () => renderSlider(row);
   input.onchange = () => send(Number(input.value));
-  row.append(nm, input);
+  if (!nudge) {
+    row.append(nm, input);
+    return row;
+  }
+  // ‹ and › step one notch at a time: exact on a phone, where a notch is only a few pixels wide.
+  const step = (d: number, label: string, text: string) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nudge";
+    b.textContent = text;
+    b.setAttribute("aria-label", `${label}: ${name}`);
+    b.onclick = (e) => {
+      e.preventDefault();
+      const v = Math.max(0, Math.min(max, Number(input.value) + d));
+      if (v === Number(input.value)) return;
+      input.value = String(v);
+      renderSlider(row);
+      send(v);
+    };
+    return b;
+  };
+  const track = document.createElement("span");
+  track.className = "nudged";
+  track.append(step(-1, "Less", "‹"), input, step(1, "More", "›"));
+  row.append(nm, track);
   return row;
 }
 
@@ -1252,6 +1277,7 @@ function buildItems() {
           sendItems({ multicast: multicast as number[] });
         },
         i + 1,
+        true,
       ),
     ),
   );
@@ -1322,6 +1348,7 @@ function renderItems(host: boolean) {
     ([...$(id).children] as HTMLElement[]).forEach((r, i) => {
       const input = r.querySelector("input")!;
       input.disabled = !host;
+      r.querySelectorAll<HTMLButtonElement>(".nudge").forEach((b) => (b.disabled = !host));
       if (document.activeElement !== input) input.value = String(vals[i] ?? 0);
     });
   set("items-multi", it.multicast);

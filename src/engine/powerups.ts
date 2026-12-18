@@ -206,8 +206,8 @@ export interface ItemSettings {
   doubles: boolean;
 }
 
-/** Per-item frequency sliders: 0 is off, every item starts in the middle. */
-export const ITEM_WEIGHT = { max: 10, start: 5 } as const;
+/** Per-item frequency sliders: off, then five steps (Ladi: past four or five you don't feel it); every item starts in the middle. */
+export const ITEM_WEIGHT = { max: 5, start: 3 } as const;
 /**
  * What each notch of a multicast slider weighs: from 2 at the first notch to 100 at the top, about
  * half as much again per notch, so the rare 3x and 4x can be set as finely as the common 1x. The

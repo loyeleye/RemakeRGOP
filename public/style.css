@@ -541,3 +541,14 @@ body.backdrop .menu-music { display: inline-flex; }
 .items-undo { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 15px; color: var(--muted); white-space: nowrap; }
 .items-undo[hidden] { display: none; }
 .items-dlg .items-undo button.ghost { color: var(--accent); font-size: 15px; padding: 8px 10px; }
+
+/* Notches follow each slider's own step count (five for an item, ten for "at once"). */
+.wt .lit-range { --steps: 10; background: repeating-linear-gradient(90deg, rgba(255, 240, 220, 0.32) 0 2px, transparent 2px calc((100% - 2px) / var(--steps))) 11px 50% / calc(100% - 20px) 10px no-repeat; }
+/* "At once" sliders: a ‹ and › either side to step one notch. */
+.wt .nudged { display: flex; align-items: center; min-width: 0; }
+.wt .nudged .lit-range { flex: 1; }
+.items-dlg .wt button.nudge { flex: none; width: 32px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1; color: var(--muted); }
+.items-dlg .wt button.nudge:disabled { visibility: hidden; }
+/* The four "at once" sliders take the full width, so ten notches have room between the ‹ ›. */
+#items-multi { grid-template-columns: 1fr; }
+#items-multi .wt { grid-template-columns: 30px 7em minmax(60px, 1fr); }
