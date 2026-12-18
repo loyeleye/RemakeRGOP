@@ -558,10 +558,12 @@ export interface GameOptions {
   golden?: boolean;
   /** Inventory slots per lamplighter (default: 2 on the maps built for Bonfire, 1 elsewhere). */
   slots?: number;
-  /** The random power-ups switched on in the lobby's item screen (default: all of POWER_KINDS). */
-  kinds?: readonly PowerKind[];
-  /** Tokens appear in multiples (see MULTICAST); on unless set to false. */
-  multicast?: boolean;
+  /** How often each random power-up turns up, as ratios of each other (the item screen; 0 or missing is off). Default: all alike. */
+  weights?: Partial<Record<PowerKind, number>>;
+  /** Tokens appear in multiples: the odds of 1, 2, 3 and 4 as ratios (default MULTICAST), or false for one at a time. */
+  multicast?: false | readonly number[];
+  /** With two slots, a lamplighter may hold two of the same power-up (off by default). */
+  doubles?: boolean;
 }
 
 /** Bonfire: the ring's reach (tiles from its centre), how often it moves, and how often it scores. */
@@ -2311,7 +2313,7 @@ export class Game {
     // drops one token or, now and then, several different ones at once (multicast).
     if (this.randomTokens && this.tick >= this.nextToken) {
       if (this.tokens.filter((t) => t.until < 1e8 && t.kind !== "speed").length < this.tokenCap()) {
-        const n = this.opts.multicast === false ? 1 : multicastCount(this.rng.next());
+        const n = this.opts.multicast === false ? 1 : multicastCount(this.rng.next(), this.opts.multicast);
         const drop: PowerKind[] = [];
         for (let k = 0; k < n; k++) {
           const kind = this.spawnToken(drop);
@@ -2342,12 +2344,15 @@ export class Game {
 
   /** One random token, never the kind that came last nor one already in this drop. Returns its kind, or null if none could go down. */
   private spawnToken(not: readonly PowerKind[] = []): PowerKind | null {
-    const on = this.opts.kinds ?? POWER_KINDS;
+    const weight = (k: PowerKind) => (this.opts.weights ? Math.max(0, this.opts.weights[k] ?? 0) : 1);
+    const on = POWER_KINDS.filter((k) => weight(k) > 0);
     let kinds = on.filter((k) => k !== this.lastKind && !not.includes(k));
-    // With only one or two kinds switched on, the last one may come again (but a drop is still a mix).
+    // With only one kind switched on, it may come again (but a drop is still a mix).
     if (kinds.length === 0) kinds = on.filter((k) => !not.includes(k));
     if (kinds.length === 0) return null;
-    const kind = kinds[this.rng.int(kinds.length)]!;
+    // Picked in proportion to the item screen's sliders.
+    let roll = this.rng.next() * kinds.reduce((a, k) => a + weight(k), 0);
+    const kind = kinds.find((k) => (roll -= weight(k)) < 0) ?? kinds[kinds.length - 1]!;
     const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
     const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
     if (spots.length === 0) return null;
@@ -2359,13 +2364,13 @@ export class Game {
 
   /**
    * Step onto a token with an empty slot and it's yours. With two slots, a token of a kind you
-   * already hold stays on the field for someone else.
+   * already hold stays on the field for someone else (unless the room allows doubles).
    */
   private takeToken(p: Lamplighter, at: Pt) {
     const i = this.tokens.findIndex((t) => t.x === at.x && t.y === at.y);
     if (i < 0) return;
     const t = this.tokens[i]!;
-    if (p.items.some((it) => it?.kind === t.kind)) return;
+    if (!this.opts.doubles && p.items.some((it) => it?.kind === t.kind)) return;
     const slot = this.freeSlot(p);
     if (slot < 0) return;
     this.tokens.splice(i, 1);

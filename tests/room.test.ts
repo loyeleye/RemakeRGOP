@@ -55,19 +55,29 @@ describe("room", () => {
     const b = client(room);
     a.send({ t: "hello", name: "Ada" });
     b.send({ t: "hello", name: "Bo" });
-    expect(a.last("room")!.room.kinds).toHaveLength(14);
-    b.send({ t: "items", kinds: ["mud"] }); // not host: ignored
-    expect(a.last("room")!.room.kinds).toHaveLength(14);
-    a.send({ t: "items", kinds: ["tide", "mud", "nonsense" as never] });
-    expect(a.last("room")!.room.kinds).toEqual(["tide", "mud"]);
+    const items = () => a.last("room")!.room.items;
+    expect(items().weights.mud).toBe(5);
+    expect(items().multicast).toEqual([60, 30, 8, 2]);
+    expect(items().slots).toBe(0);
+    b.send({ t: "items", items: { slots: 2 } }); // not host: ignored
+    expect(items().slots).toBe(0);
+    // Out-of-range values are dropped; the rest stick.
+    a.send({ t: "items", items: { weights: { mud: 9, tide: 99, nonsense: 3 } as never, multicast: [10, -1, 5, 0], slots: 7 as never } });
+    expect(items().weights.mud).toBe(9);
+    expect(items().weights.tide).toBe(5);
+    expect(items().multicast).toEqual([10, 30, 5, 0]);
+    expect(items().slots).toBe(0);
     expect(a.last("room")!.room.powerups).toBe(true);
-    a.send({ t: "items", kinds: [] });
+    const off = Object.fromEntries(Object.keys(items().weights).map((k) => [k, 0]));
+    a.send({ t: "items", items: { weights: off as never } });
     expect(a.last("room")!.room.powerups).toBe(false);
-    a.send({ t: "items", kinds: ["mud"] });
+    a.send({ t: "items", items: { weights: { ...off, mud: 3 } as never, slots: 2 } });
     a.send({ t: "start" });
     for (let i = 0; i < COUNTDOWN_TICKS; i++) clock.fire();
     const game = (room as unknown as { game: Game }).game;
-    expect(game.opts.kinds).toEqual(["mud"]);
+    expect(game.opts.weights?.mud).toBe(3);
+    expect(game.opts.weights?.tide).toBe(0);
+    expect(game.slots).toBe(2);
   });
 
   it("passes the slot through with a use", () => {

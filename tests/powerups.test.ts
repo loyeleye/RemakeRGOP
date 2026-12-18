@@ -739,6 +739,17 @@ describe("two slots and multicast", () => {
     expect(g.tokens.some((t) => t.id === 90)).toBe(true);
   });
 
+  it("doubles on: two of the same power-up can be held", () => {
+    const g = two({ multicast: false, doubles: true });
+    give(g, 1, "mud");
+    g.tokens.push({ id: 90, kind: "mud", x: 5, y: 13, until: 1e9 });
+    const a = player(g, 1);
+    a.pos = pt(4, 13);
+    g.command(1, { action: { kind: "walk", to: pt(5, 13) } });
+    g.step();
+    expect(a.items.map((it) => it?.kind)).toEqual(["mud", "mud"]);
+  });
+
   it("each slot is used on its own, with a short gap between uses", () => {
     const g = two({ multicast: false });
     const a = player(g, 1);
@@ -794,8 +805,7 @@ describe("two slots and multicast", () => {
   });
 
   it("only power-ups switched on in the item screen turn up", () => {
-    const kinds: PowerKind[] = ["mud", "tide"];
-    const g = new Game(openShrine(), duo, 3, 1, { powerups: true, kinds, tokenGap: 5 });
+    const g = new Game(openShrine(), duo, 3, 1, { powerups: true, weights: { mud: 5, tide: 5, solar: 0 }, tokenGap: 5 });
     const seen = new Set<PowerKind>();
     for (let i = 0; i < 400; i++) {
       g.step();
@@ -803,7 +813,7 @@ describe("two slots and multicast", () => {
     }
     expect([...seen].sort()).toEqual(["mud", "tide"]);
     // With one kind on, it can come every time.
-    const one = new Game(openShrine(), duo, 3, 1, { powerups: true, kinds: ["solar"], tokenGap: 5 });
+    const one = new Game(openShrine(), duo, 3, 1, { powerups: true, weights: { solar: 1 }, tokenGap: 5 });
     let n = 0;
     for (let i = 0; i < 200; i++) {
       one.step();
@@ -811,6 +821,36 @@ describe("two slots and multicast", () => {
     }
     expect(n).toBeGreaterThan(0);
     expect(POWER_KINDS.length).toBe(14);
+  });
+
+  it("item frequency sliders: items turn up in proportion to each other", () => {
+    // Mud at 9 and Tide at 1 (and the last kind never comes twice running, so count over many drops).
+    const g = new Game(openShrine(), duo, 11, 1, { powerups: true, weights: { mud: 9, tide: 1, wall: 9 }, tokenGap: 3, multicast: false });
+    const seen = new Map<number, PowerKind>();
+    for (let i = 0; i < 4000; i++) {
+      g.step();
+      for (const t of g.tokens) seen.set(t.id, t.kind);
+      g.tokens = [];
+    }
+    const count = (k: PowerKind) => [...seen.values()].filter((x) => x === k).length;
+    expect(count("tide")).toBeGreaterThan(0);
+    expect(count("mud")).toBeGreaterThan(3 * count("tide"));
+    expect(count("wall")).toBeGreaterThan(3 * count("tide"));
+  });
+
+  it("multicast sliders: ratios of each other, all zero means one at a time", () => {
+    expect(multicastCount(0.4, [1, 1, 0, 0])).toBe(1);
+    expect(multicastCount(0.6, [1, 1, 0, 0])).toBe(2);
+    expect(multicastCount(0.99, [0, 0, 0, 5])).toBe(4);
+    expect(multicastCount(0.5, [0, 0, 0, 0])).toBe(1);
+    // The defaults as slider values give the same odds.
+    expect(multicastCount(0.61, [60, 30, 8, 2])).toBe(2);
+    expect(multicastCount(0.99, [60, 30, 8, 2])).toBe(4);
+  });
+
+  it("slots: the host can set one or two on every map", () => {
+    expect(new Game(shrineFor("fairy-ring", 2), duo, 7, undefined, { powerups: true, slots: 2 }).slots).toBe(2);
+    expect(new Game(shrineFor("ember-road", 2), duo, 7, undefined, { powerups: true, bonfire: true, slots: 1 }).slots).toBe(1);
   });
 });
 

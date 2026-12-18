@@ -6,7 +6,7 @@ import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loadi
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
 import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, powerTarget, spotOk, type PowerKind, type UseItem } from "../engine/powerups.js";
+import { ITEM_WEIGHT, MULTICAST_MAX, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
@@ -615,11 +615,11 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
     btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
   });
   const fx: string[] = [];
-  if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
+  if (p?.double) fx.push(`Double Pull ${secs(p.double)}: click a second orb`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
   if (p?.reach) fx.push(`Moonbeam ${secs(p.reach)}: twice the reach`);
   if (p?.speed) fx.push(`Tailwind ${secs(p.speed)}: running faster`);
-  if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
+  if (p?.chain) fx.push(`Static Chain ${secs(p.chain)}`);
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
   const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
   if (myBugs) fx.push(`${myBugs} lantern bug${myBugs > 1 ? "s" : ""} fetching`);
@@ -1125,53 +1125,155 @@ const showRate = () => showSlider("token-rate");
 for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () => showSlider(id);
 // ---- The item screen: how often tokens turn up and which power-ups can (the host's to set).
 
-/** The power-ups switched on, as the room has them. */
-const itemKinds = () => room?.kinds ?? [...POWER_KINDS];
+/** The room's item settings (the defaults before the first room message). */
+const itemSettings = () => room?.items ?? defaultItems();
+const sendItems = (items: Partial<ItemSettings>) => link?.send({ t: "items", items });
+/** Each value as a whole-number percentage of their total. */
+const shares = (vals: readonly number[]) => {
+  const total = vals.reduce((x, y) => x + y, 0);
+  return vals.map((v) => (total > 0 ? Math.round((v / total) * 100) : 0));
+};
 
-/** The lobby line that opens the item screen: how often, and how many of the items are on. */
+/** The lobby line that opens the item screen: how often, how many of the items are on, and the slots if set. */
 function itemsSummary() {
-  const on = itemKinds().length;
+  const it = itemSettings();
+  const on = POWER_KINDS.filter((k) => it.weights[k] > 0).length;
   const rate = room?.tokenRate ?? 0;
   if (rate === 0 || on === 0) return "Off";
   const count = on === POWER_KINDS.length ? `all ${on}` : `${on} of ${POWER_KINDS.length}`;
-  return `${TOKEN_RATES[rate]?.name ?? ""} · ${count}`;
+  const slots = it.slots ? ` · ${it.slots === 1 ? "one slot" : "two slots"}` : "";
+  return `${TOKEN_RATES[rate]?.name ?? ""} · ${count}${slots}`;
+}
+
+const SLOT_CHOICES: { v: 0 | 1 | 2; name: string }[] = [
+  { v: 0, name: "Auto" },
+  { v: 1, name: "One" },
+  { v: 2, name: "Two" },
+];
+const MULTI_NAMES = ["One", "Two", "Three", "Four"];
+
+/** A slider row: optional icon, name, a 0..max slider, and its share. `send` gets the new value on release. */
+function weightRow(name: string, max: number, send: (v: number) => void, icon?: PowerKind) {
+  const row = document.createElement("label");
+  row.className = icon ? "wt" : "wt wt-multi";
+  if (icon) {
+    row.style.setProperty("--item", POWER_COLORS[icon]);
+    row.append(powerIcon(icon));
+  }
+  const nm = document.createElement("span");
+  nm.className = "nm";
+  nm.textContent = name;
+  const input = document.createElement("input");
+  input.type = "range";
+  input.className = "lit-range";
+  input.min = "0";
+  input.max = String(max);
+  input.step = "1";
+  input.setAttribute("aria-label", name);
+  const pct = document.createElement("span");
+  pct.className = "pct";
+  input.oninput = () => renderItemShares();
+  input.onchange = () => send(Number(input.value));
+  row.append(nm, input, pct);
+  return row;
+}
+
+function buildItems() {
+  const grid = $("items-grid");
+  if (grid.childElementCount) return;
+  grid.replaceChildren(
+    ...POWER_KINDS.map((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.kind = k;
+      b.style.setProperty("--item", POWER_COLORS[k]);
+      b.title = POWER_BLURBS[k];
+      b.append(powerIcon(k), document.createTextNode(POWER_NAMES[k]));
+      // A tap switches it off, or back on in the middle of its slider.
+      b.onclick = () => sendItems({ weights: { ...itemSettings().weights, [k]: itemSettings().weights[k] > 0 ? 0 : ITEM_WEIGHT.start } });
+      return b;
+    }),
+  );
+  $("items-slots").replaceChildren(
+    ...SLOT_CHOICES.map(({ v, name }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.v = String(v);
+      b.textContent = name;
+      b.onclick = () => sendItems({ slots: v });
+      return b;
+    }),
+  );
+  $("items-doubles").replaceChildren(
+    ...[false, true].map((v) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.v = String(v);
+      b.textContent = v ? "Allowed" : "Off";
+      b.onclick = () => sendItems({ doubles: v });
+      return b;
+    }),
+  );
+  $("items-multi").replaceChildren(
+    ...MULTI_NAMES.map((name, i) =>
+      weightRow(`${name} at once`, MULTICAST_MAX, (v) => {
+        const multicast = [...itemSettings().multicast];
+        multicast[i] = v;
+        sendItems({ multicast });
+      }),
+    ),
+  );
+  $("items-weights").replaceChildren(...POWER_KINDS.map((k) => weightRow(POWER_NAMES[k], ITEM_WEIGHT.max, (v) => sendItems({ weights: { ...itemSettings().weights, [k]: v } }), k)));
+}
+
+/** The percentages beside each slider, from the sliders as they stand (live while one is dragged). */
+function renderItemShares() {
+  for (const id of ["items-multi", "items-weights"]) {
+    const rows = [...$(id).children] as HTMLElement[];
+    const vals = rows.map((r) => Number(r.querySelector("input")!.value));
+    const pct = shares(vals);
+    rows.forEach((r, i) => {
+      r.querySelector(".pct")!.textContent = `${pct[i]}%`;
+      r.classList.toggle("off", vals[i] === 0);
+      const input = r.querySelector("input")!;
+      input.style.setProperty("--fill", `${(vals[i]! / Number(input.max)) * 100}%`);
+    });
+  }
 }
 
 function renderItems(host: boolean) {
+  buildItems();
+  const it = itemSettings();
   $("items-sum").textContent = itemsSummary();
   $("items-host").hidden = host;
-  $<HTMLButtonElement>("items-all").hidden = !host;
+  $<HTMLButtonElement>("items-reset").hidden = !host;
   $<HTMLButtonElement>("items-none").hidden = !host;
-  const on = new Set(itemKinds());
-  const grid = $("items-grid");
-  if (grid.childElementCount !== POWER_KINDS.length) {
-    grid.replaceChildren(
-      ...POWER_KINDS.map((k) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.dataset.kind = k;
-        b.style.setProperty("--item", POWER_COLORS[k]);
-        b.title = POWER_BLURBS[k];
-        b.append(powerIcon(k), document.createTextNode(POWER_NAMES[k]));
-        b.onclick = () => {
-          const now = new Set(itemKinds());
-          if (now.has(k)) now.delete(k);
-          else now.add(k);
-          link?.send({ t: "items", kinds: POWER_KINDS.filter((x) => now.has(x)) });
-        };
-        return b;
-      }),
-    );
-  }
-  for (const b of grid.querySelectorAll<HTMLButtonElement>("button")) {
-    b.setAttribute("aria-pressed", String(on.has(b.dataset.kind as PowerKind)));
+  for (const b of $("items-grid").querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String(it.weights[b.dataset.kind as PowerKind] > 0));
     b.disabled = !host;
   }
+  for (const b of $("items-slots").querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.v) === it.slots));
+    b.disabled = !host;
+  }
+  for (const b of $("items-doubles").querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String((b.dataset.v === "true") === !!it.doubles));
+    b.disabled = !host;
+  }
+  const set = (id: string, vals: readonly number[]) =>
+    ([...$(id).children] as HTMLElement[]).forEach((r, i) => {
+      const input = r.querySelector("input")!;
+      input.disabled = !host;
+      if (document.activeElement !== input) input.value = String(vals[i] ?? 0);
+    });
+  set("items-multi", it.multicast);
+  set("items-weights", POWER_KINDS.map((k) => it.weights[k]));
+  renderItemShares();
 }
 
 $("items-open").onclick = () => $<HTMLDialogElement>("items-dlg").showModal();
-$("items-all").onclick = () => link?.send({ t: "items", kinds: [...POWER_KINDS] });
-$("items-none").onclick = () => link?.send({ t: "items", kinds: [] });
+$("items-reset").onclick = () => sendItems(defaultItems());
+$("items-none").onclick = () => sendItems({ weights: Object.fromEntries(POWER_KINDS.map((k) => [k, 0])) as Record<PowerKind, number> });
 
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
 /** The Performance slider's step (src/client/loading.ts), kept on this device. */

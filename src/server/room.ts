@@ -5,7 +5,7 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
-import { POWER_KINDS, TOKEN_RATES, type PowerKind, type UseItem } from "../engine/powerups.js";
+import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, type ItemSettings, type UseItem } from "../engine/powerups.js";
 import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
@@ -48,8 +48,8 @@ export class Room {
   /** Power-ups on the field: on by default, a token every 20 s, and golden wisps with them. */
   /** How often power-up tokens appear (index into TOKEN_RATES); 0, Never, means power-ups are off. */
   private tokenRate = TOKEN_RATES.findIndex((r) => r.seconds === 20);
-  /** The item screen: which random power-ups can turn up (all of them to start). */
-  private kinds: PowerKind[] = [...POWER_KINDS];
+  /** The item screen: how often each power-up turns up, the multicast odds and the slots. */
+  private items: ItemSettings = defaultItems();
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
   private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true };
   /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
@@ -69,7 +69,7 @@ export class Room {
   }
   /** Power-ups are on with any rate but Never and at least one item switched on. */
   private get powerups() {
-    return this.tokenRate > 0 && this.kinds.length > 0;
+    return this.tokenRate > 0 && POWER_KINDS.some((k) => this.items.weights[k] > 0);
   }
   private lastScores: number[] | null = null;
   private lastWinner: number | null = null;
@@ -210,9 +210,8 @@ export class Room {
         return this.broadcastRoom();
       }
       case "items": {
-        if (seat.id !== this.host || this.phase !== "lobby" || !Array.isArray(msg.kinds)) return;
-        // Kept in the item screen's order, unknown names dropped.
-        this.kinds = POWER_KINDS.filter((k) => msg.kinds.includes(k));
+        if (seat.id !== this.host || this.phase !== "lobby") return;
+        this.items = cleanItems(msg.items, this.items);
         return this.broadcastRoom();
       }
       case "tokenRate":
@@ -319,7 +318,10 @@ export class Room {
       {
         powerups: this.powerups,
         tokenGap: TOKEN_RATES[this.tokenRate]!.gap,
-        kinds: this.kinds,
+        weights: this.items.weights,
+        multicast: this.items.multicast,
+        slots: this.items.slots || undefined,
+        doubles: this.items.doubles,
         roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
         target: this.match.mode === "score" ? this.match.target : undefined,
         bonfire: this.match.mode === "bonfire",
@@ -394,7 +396,7 @@ export class Room {
       ...(this.mazeSeed && reshuffles(this.leading()) ? { seed: this.mazeSeed } : {}),
       powerups: this.powerups,
       tokenRate: this.tokenRate,
-      kinds: this.kinds,
+      items: this.items,
       match: { ...this.match, seconds: this.seconds() },
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,

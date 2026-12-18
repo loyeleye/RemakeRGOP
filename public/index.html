@@ -158,8 +158,23 @@
         <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
       <p class="opt-hint items-hint">Tokens often turn up two at a time, now and then three or four, each a different power-up.</p>
       <div id="items-grid" class="items-grid" role="group" aria-label="Power-ups that can turn up"></div>
+      <details id="items-adv" class="items-adv">
+        <summary>Advanced</summary>
+        <div class="opt"><span class="opt-k" id="items-slots-k">Slots</span>
+          <div id="items-slots" class="seg" role="group" aria-labelledby="items-slots-k"></div></div>
+        <p class="opt-hint items-hint">Auto: two on the maps built for Bonfire, one everywhere else.</p>
+        <div class="opt"><span class="opt-k" id="items-doubles-k">Doubles</span>
+          <div id="items-doubles" class="seg" role="group" aria-labelledby="items-doubles-k"></div></div>
+        <p class="opt-hint items-hint">With two slots, whether you can hold two of the same power-up.</p>
+        <h4>Tokens at once</h4>
+        <p class="opt-hint items-hint">Each slider counts against the others: the percentages are what you get.</p>
+        <div id="items-multi" class="wt-list"></div>
+        <h4>How often each turns up</h4>
+        <p class="opt-hint items-hint">Zero turns an item off.</p>
+        <div id="items-weights" class="wt-list"></div>
+      </details>
       <div class="items-foot">
-        <button type="button" id="items-all" class="ghost small">All on</button>
+        <button type="button" id="items-reset" class="ghost small">Reset</button>
         <button type="button" id="items-none" class="ghost small">All off</button>
         <button id="items-done" class="small" value="done">Done</button>
       </div>

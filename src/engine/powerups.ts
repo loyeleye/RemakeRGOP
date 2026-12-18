@@ -33,8 +33,8 @@ export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
 };
 
 export const POWER_NAMES: Record<PowerKind, string> = {
-  double: "Double pull",
-  chain: "Static chain",
+  double: "Double Pull",
+  chain: "Static Chain",
   freeze: "Freeze",
   tide: "Tide",
   eye: "Evil Eye",
@@ -179,14 +179,59 @@ export const POWER = {
  */
 export const MULTICAST: readonly number[] = [0.6, 0.3, 0.08, 0.02];
 
-/** How many tokens a spawn drops, for a roll in [0, 1). */
-export function multicastCount(roll: number): number {
+/**
+ * How many tokens a spawn drops, for a roll in [0, 1). `weights` are the odds of 1, 2, 3 and 4 as
+ * ratios of each other (the lobby's sliders); they needn't add up to anything. All zero: always one.
+ */
+export function multicastCount(roll: number, weights: readonly number[] = MULTICAST): number {
+  const total = weights.reduce((a, b) => a + Math.max(0, b), 0);
+  if (total <= 0) return 1;
   let acc = 0;
-  for (let i = 0; i < MULTICAST.length; i++) {
-    acc += MULTICAST[i]!;
+  for (let i = 0; i < weights.length; i++) {
+    acc += Math.max(0, weights[i]!) / total;
     if (roll < acc) return i + 1;
   }
-  return MULTICAST.length;
+  return weights.length;
+}
+
+/** The item screen's settings, as the room keeps them and the lobby shows them. */
+export interface ItemSettings {
+  /** How often each random power-up turns up, as ratios of each other, 0 (off) to ITEM_WEIGHT.max. */
+  weights: Record<PowerKind, number>;
+  /** Multicast: the odds of a drop being 1, 2, 3 or 4 tokens, as ratios, each 0 to MULTICAST_MAX. */
+  multicast: number[];
+  /** Inventory slots: 0 for Auto (two on the maps built for Bonfire, else one), or 1 or 2 everywhere. */
+  slots: 0 | 1 | 2;
+  /** With two slots: may a lamplighter hold two of the same power-up? Off by default. */
+  doubles: boolean;
+}
+
+/** Per-item frequency sliders: 0 is off, every item starts in the middle. */
+export const ITEM_WEIGHT = { max: 10, start: 5 } as const;
+/** Each multicast slider runs 0 to 100. */
+export const MULTICAST_MAX = 100;
+
+export function defaultItems(): ItemSettings {
+  return {
+    weights: Object.fromEntries(POWER_KINDS.map((k) => [k, ITEM_WEIGHT.start])) as Record<PowerKind, number>,
+    multicast: MULTICAST.map((p) => Math.round(p * 100)),
+    slots: 0,
+    doubles: false,
+  };
+}
+
+/** Settings from a client, kept to what's allowed; anything missing or out of range keeps its current value. */
+export function cleanItems(raw: unknown, now: ItemSettings): ItemSettings {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const int = (v: unknown, max: number, keep: number) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : keep);
+  const w = (r.weights && typeof r.weights === "object" ? r.weights : {}) as Record<string, unknown>;
+  const m = Array.isArray(r.multicast) ? r.multicast : [];
+  return {
+    weights: Object.fromEntries(POWER_KINDS.map((k) => [k, int(w[k], ITEM_WEIGHT.max, now.weights[k])])) as Record<PowerKind, number>,
+    multicast: now.multicast.map((v, i) => int(m[i], MULTICAST_MAX, v)),
+    slots: r.slots === 0 || r.slots === 1 || r.slots === 2 ? r.slots : now.slots,
+    doubles: typeof r.doubles === "boolean" ? r.doubles : now.doubles,
+  };
 }
 
 /**

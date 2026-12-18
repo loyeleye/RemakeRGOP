@@ -1121,7 +1121,7 @@ export function powerCommand(game: Game, me: Me, style: BotStyle, rand: () => nu
   const tok = game.tokens
     .map((t) => ({ t, d: cheb(me.pos, t) }))
     // (A grove's own token never fades, and a fist guards it: bots leave those alone for now.)
-    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1 && t.until < 1e8 && !held.some((h) => h.kind === t.kind))
+    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1 && t.until < 1e8 && (!!game.opts.doubles || !held.some((h) => h.kind === t.kind)))
     .sort((a, b) => a.d - b.d)[0];
   if (!tok) return undefined;
   const to = pt(tok.t.x, tok.t.y);

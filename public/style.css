@@ -482,3 +482,22 @@ body.backdrop .menu-music { display: inline-flex; }
 @media (max-width: 480px) { .items-dlg .opt { grid-template-columns: 1fr; } .items-in { padding: 14px 12px; } }
 /* With two slots, both use buttons sit side by side at the top of the pad. */
 .pad.two > :not(.use) { order: 1; }
+
+/* The item screen's Advanced part: slots, multicast odds and each item's frequency. */
+.items-adv { border-top: 1px solid rgba(255, 220, 170, 0.12); padding-top: 8px; display: block; }
+.items-adv > summary { cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #e9d9bd; padding: 6px 0; }
+.items-adv[open] > summary { margin-bottom: 8px; }
+.items-adv h4 { margin: 14px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.items-adv .items-hint { margin: 0 0 6px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { min-height: 36px; padding: 4px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--muted); font-size: 14px; font-weight: 600; }
+.seg button[aria-pressed="true"] { color: #1b1208; background: var(--accent); border-color: var(--accent); }
+.seg button:disabled { opacity: 1; cursor: default; }
+.wt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2px 16px; }
+.wt { display: grid; grid-template-columns: 26px 7.2em minmax(60px, 1fr) 3.2em; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; }
+.wt .picon { width: 26px; height: 26px; margin: 0; }
+.wt.off { opacity: 0.45; }
+.wt .lit-range { min-width: 0; height: 28px; }
+.wt .pct { text-align: right; font-variant-numeric: tabular-nums; color: #fff3dc; font-weight: 600; }
+.wt .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wt-multi { grid-template-columns: 7.2em minmax(60px, 1fr) 3.2em; }
