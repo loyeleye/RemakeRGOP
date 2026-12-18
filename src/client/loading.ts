@@ -28,9 +28,28 @@ mgr.onLoad = () => {
   busy = false;
   done = asked;
 };
+const short = (url: string) => url.split("/").slice(-2).join("/");
+/** Files whose failure doesn't count, because a second copy is being tried in their place. */
+const stoodIn = new Set<string>();
 mgr.onError = (url) => {
-  failed.push(url.split("/").slice(-2).join("/"));
+  if (!stoodIn.has(url)) failed.push(short(url));
 };
+
+/**
+ * A file that failed has a second copy (hosts that won't serve .glb get it as text): forget the
+ * failure, and count the second copy as a file of its own, so only a piece with no copy at all is
+ * reported as missing. A loader can report one failure twice, so every mention goes.
+ */
+export function tryStandIn(url: string, second: string) {
+  stoodIn.add(url);
+  failed = failed.filter((f) => f !== short(url));
+  mgr.itemStart(second);
+}
+/** The second copy arrived, or didn't. */
+export function standInDone(second: string, ok: boolean) {
+  if (!ok) mgr.itemError(second);
+  mgr.itemEnd(second);
+}
 
 /** Files asked for and arrived so far, whether any are still on their way, and the ones that failed. */
 export function loadState(): { asked: number; done: number; busy: boolean; failed: readonly string[] } {

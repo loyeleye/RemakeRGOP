@@ -503,7 +503,9 @@ addEventListener("resize", rowEnds);
 for (const [id, dir] of [["row-prev", -1], ["row-next", 1]] as const)
   $(id).onclick = () => $("featured").scrollBy({ left: dir * $("featured").clientWidth * 0.8, behavior: "smooth" });
 $("maps-open").onclick = () => $<HTMLDialogElement>("maps-dlg").showModal();
-$("maps-x").onclick = $("maps-done").onclick = () => $<HTMLDialogElement>("maps-dlg").close();
+// Done sits at the top of the sheet, away from the start button that lies under the sheet's foot:
+// a second click after the sheet shuts must not land on "Light the shrine".
+$("maps-done").onclick = () => $<HTMLDialogElement>("maps-dlg").close();
 // A click on the dimmed backdrop (the dialog itself, outside its inner box) closes the sheet.
 $("maps-dlg").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) $<HTMLDialogElement>("maps-dlg").close();
