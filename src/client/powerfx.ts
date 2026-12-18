@@ -9,6 +9,8 @@ import { GUILD_COLORS, bugModelReady, offspringModelReady, tokenModelReady } fro
 
 export interface Aim {
   kind: PowerKind;
+  /** The inventory slot it's in (0 or 1). */
+  slot: number;
   /** The tile under the pointer, if any. */
   hover: { x: number; y: number } | null;
   /** Whether the hovered spot will take it. */

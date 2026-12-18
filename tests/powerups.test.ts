@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Tile, pt } from "../src/engine/board.js";
 import { Game, type JoinSpec } from "../src/engine/game.js";
-import { buildShrine, type Shrine } from "../src/engine/maps.js";
-import { POWER, TOKEN_RATES, type PowerKind } from "../src/engine/powerups.js";
+import { buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { ITEM_PRESETS, cleanItems, defaultItems, matchPreset, MULTICAST, MULTICAST_DEFAULT, MULTICAST_NOTCHES, multicastWeights, POWER, POWER_KINDS, TOKEN_RATES, multicastCount, type PowerKind } from "../src/engine/powerups.js";
 
 /** An empty 27x27 shrine: the brazier in the middle, Dawn starts west, Dusk east. */
 function openShrine(): Shrine {
@@ -25,7 +25,7 @@ function game(wisps = 1) {
 }
 
 const give = (g: Game, id: number, kind: PowerKind) => {
-  g.players.find((p) => p.id === id)!.item = { kind, until: g.tick + POWER.hold };
+  g.players.find((p) => p.id === id)!.items = [{ kind, until: g.tick + POWER.hold }];
 };
 const player = (g: Game, id: number) => g.players.find((p) => p.id === id)!;
 
@@ -38,7 +38,7 @@ describe("power-ups", () => {
   });
 
   it("put a token on a fair spot at tick 20, and stepping on it fills the inventory", () => {
-    const g = game();
+    const g = new Game(openShrine(), duo, 7, 1, { powerups: true, multicast: false });
     for (let i = 0; i < POWER.firstToken; i++) g.step();
     expect(g.tokens.length).toBe(1);
     const t = g.tokens[0]!;
@@ -48,11 +48,11 @@ describe("power-ups", () => {
     a.pos = pt(t.x, t.y - 1);
     g.command(1, { action: { kind: "walk", to: pt(t.x, t.y) } });
     g.step();
-    expect(a.item?.kind).toBe(t.kind);
+    expect(a.items[0]?.kind).toBe(t.kind);
     expect(g.tokens.length).toBe(0);
     // The item waits 45 s, then expires.
     for (let i = 0; i < POWER.hold; i++) g.step();
-    expect(a.item).toBeNull();
+    expect(a.items[0] ?? null).toBeNull();
   });
 
   it("a token fades after 30 ticks; the next is a different power-up", () => {
@@ -72,7 +72,7 @@ describe("power-ups", () => {
     g.command(1, { use: { at } });
     g.step();
     expect(g.board.tile(at)).toBe(Tile.Wall);
-    expect(player(g, 1).item).toBeNull();
+    expect(player(g, 1).items[0] ?? null).toBeNull();
     for (let i = 0; i < POWER.wall; i++) g.step();
     expect(g.board.tile(at)).toBe(Tile.Floor);
   });
@@ -84,7 +84,7 @@ describe("power-ups", () => {
     g.step();
     g.command(1, { use: { at: player(g, 2).pos } });
     g.step();
-    expect(player(g, 1).item?.kind).toBe("wall");
+    expect(player(g, 1).items[0]?.kind).toBe("wall");
   });
 
   it("Freeze: rival orbs within 8 tiles stop for 8 s and can't be pushed; your own don't", () => {
@@ -115,7 +115,7 @@ describe("power-ups", () => {
     give(g, 1, "reach");
     g.command(1, { use: {} });
     g.step();
-    expect(me.item).toBeNull();
+    expect(me.items[0] ?? null).toBeNull();
     expect(g.reachOf(me)).toBe(20);
     expect(g.snapshot().players.find((p) => p.id === 1)!.reach).toBeGreaterThan(0);
     for (let i = 0; i < POWER.reach; i++) g.step();
@@ -151,7 +151,7 @@ describe("power-ups", () => {
     g.command(1, { use: { at: pt(20, 20) } });
     g.step();
     expect(player(g, 1).pos).toEqual(pt(20, 20));
-    expect(player(g, 1).item).toBeNull();
+    expect(player(g, 1).items[0] ?? null).toBeNull();
     // Reported for one tick, with where it began, like a teleport stone.
     expect(g.snapshot().players.find((p) => p.id === 1)!.port).toEqual([3, 13]);
     g.step();
@@ -300,7 +300,7 @@ describe("power-ups", () => {
     g.command(1, { use: { player: 1 } });
     g.step();
     expect(player(g, 1).inertiaUntil).toBeGreaterThan(g.tick);
-    expect(player(g, 1).item?.kind).toBe("inertia");
+    expect(player(g, 1).items[0]?.kind).toBe("inertia");
     g.command(1, { action: { kind: "staff", wisp: mine.id } });
     g.step();
     g.command(1, { action: { kind: "idle" } });
@@ -317,7 +317,7 @@ describe("power-ups", () => {
     g.command(1, { use: {} });
     g.step();
     expect(player(g, 1).inertiaUntil).toBe(0);
-    expect(player(g, 1).item).toBeNull();
+    expect(player(g, 1).items[0] ?? null).toBeNull();
   });
 
   it("Solar: clicked orbs are charged, score 2, can't be frozen and break walls", () => {
@@ -487,7 +487,7 @@ describe("power-ups", () => {
     g.command(1, { use: { at: { x: 4 + POWER.fetchReach + 1, y: 14 } } });
     g.step();
     expect(g.bugs).toEqual([]);
-    expect(player(g, 1).item?.kind).toBe("fetch");
+    expect(player(g, 1).items[0]?.kind).toBe("fetch");
     const at = { x: 10, y: 16 };
     g.command(1, { use: { at } });
     g.step();
@@ -553,7 +553,7 @@ describe("power-ups", () => {
     give(g, 1, "fetch");
     g.command(1, { use: {} });
     g.step();
-    expect(player(g, 1).item).toBeNull();
+    expect(player(g, 1).items[0] ?? null).toBeNull();
     g.bugs = [];
     const w = g.wisps.find((o) => o.guild === 0)!;
     w.pos = w.prev = pt(13, 20);
@@ -689,6 +689,188 @@ describe("power-ups", () => {
     expect(cap(TOKEN_RATES[1]!.gap)).toBe(2); // every 60 s
     expect(cap(TOKEN_RATES.at(-1)!.gap)).toBe(5); // every 5 s
     expect(TOKEN_RATES.at(-1)!.seconds).toBe(5);
+  });
+});
+
+describe("two slots and multicast", () => {
+  const two = (opts = {}) => new Game(openShrine(), duo, 7, 1, { powerups: true, slots: 2, ...opts });
+
+  it("the maps built for Bonfire give two slots; every other map one", () => {
+    for (const id of ["ember-road", "aqueduct-courts", "six-hearths", "thornwood-maze"]) expect(new Game(shrineFor(id, 2), duo, 7, undefined, { powerups: true, bonfire: true }).slots).toBe(2);
+    expect(new Game(shrineFor("fairy-ring", 2), duo, 7, undefined, { powerups: true, bonfire: true }).slots).toBe(1);
+    expect(game().slots).toBe(1);
+  });
+
+  it("with two slots, a second token fills the second slot; a third waits on the field", () => {
+    const g = two({ multicast: false });
+    g.tokens.push({ id: 90, kind: "wall", x: 5, y: 13, until: 1e9 }, { id: 91, kind: "mud", x: 6, y: 13, until: 1e9 }, { id: 92, kind: "tide", x: 7, y: 13, until: 1e9 });
+    const a = player(g, 1);
+    a.pos = pt(4, 13);
+    for (const x of [5, 6, 7]) {
+      g.command(1, { action: { kind: "walk", to: pt(x, 13) } });
+      g.step();
+    }
+    expect(a.items.map((it) => it?.kind)).toEqual(["wall", "mud"]);
+    expect(g.tokens.map((t) => t.kind)).toContain("tide");
+    // The snapshot shows both slots.
+    expect(g.snapshot().players.find((p) => p.id === 1)!.items!.map((it) => it?.kind)).toEqual(["wall", "mud"]);
+  });
+
+  it("with one slot, a second token stays on the field", () => {
+    const g = game();
+    give(g, 1, "wall");
+    g.tokens.push({ id: 90, kind: "mud", x: 5, y: 13, until: 1e9 });
+    const a = player(g, 1);
+    a.pos = pt(4, 13);
+    g.command(1, { action: { kind: "walk", to: pt(5, 13) } });
+    g.step();
+    expect(a.items.map((it) => it?.kind)).toEqual(["wall"]);
+  });
+
+  it("never holds two of the same power-up", () => {
+    const g = two({ multicast: false });
+    give(g, 1, "mud");
+    g.tokens.push({ id: 90, kind: "mud", x: 5, y: 13, until: 1e9 });
+    const a = player(g, 1);
+    a.pos = pt(4, 13);
+    g.command(1, { action: { kind: "walk", to: pt(5, 13) } });
+    g.step();
+    expect(a.items.filter(Boolean)).toHaveLength(1);
+    expect(g.tokens.some((t) => t.id === 90)).toBe(true);
+  });
+
+  it("doubles on: two of the same power-up can be held", () => {
+    const g = two({ multicast: false, doubles: true });
+    give(g, 1, "mud");
+    g.tokens.push({ id: 90, kind: "mud", x: 5, y: 13, until: 1e9 });
+    const a = player(g, 1);
+    a.pos = pt(4, 13);
+    g.command(1, { action: { kind: "walk", to: pt(5, 13) } });
+    g.step();
+    expect(a.items.map((it) => it?.kind)).toEqual(["mud", "mud"]);
+  });
+
+  it("each slot is used on its own, with a short gap between uses", () => {
+    const g = two({ multicast: false });
+    const a = player(g, 1);
+    a.items = [{ kind: "mud", until: g.tick + POWER.hold }, { kind: "double", until: g.tick + POWER.hold }];
+    g.command(1, { use: { slot: 1 } });
+    g.step();
+    expect(a.doubleUntil).toBeGreaterThan(g.tick);
+    expect(a.items.map((it) => it?.kind ?? null)).toEqual(["mud", null]);
+    // Straight after: too soon.
+    g.command(1, { use: { slot: 0 } });
+    g.step();
+    expect(a.items[0]?.kind).toBe("mud");
+    for (let i = 0; i < POWER.useGap; i++) g.step();
+    g.command(1, { use: { slot: 0 } });
+    g.step();
+    expect(a.items[0] ?? null).toBeNull();
+    expect(player(g, 2).mudUntil).toBeGreaterThan(g.tick);
+  });
+
+  it("each slot keeps its own 45 s timer", () => {
+    const g = two();
+    const a = player(g, 1);
+    a.items = [{ kind: "mud", until: g.tick + 5 }, { kind: "double", until: g.tick + 50 }];
+    for (let i = 0; i < 6; i++) g.step();
+    expect(a.items.map((it) => it?.kind ?? null)).toEqual([null, "double"]);
+  });
+
+  it("multicast: one 60%, two 30%, three 8%, four 2%", () => {
+    expect(MULTICAST.reduce((x, y) => x + y, 0)).toBeCloseTo(1);
+    expect(multicastCount(0)).toBe(1);
+    expect(multicastCount(0.59)).toBe(1);
+    expect(multicastCount(0.61)).toBe(2);
+    expect(multicastCount(0.89)).toBe(2);
+    expect(multicastCount(0.91)).toBe(3);
+    expect(multicastCount(0.979)).toBe(3);
+    expect(multicastCount(0.99)).toBe(4);
+  });
+
+  it("multicast: a drop of several tokens is a mix, never two of one kind", () => {
+    let multi = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const g = new Game(openShrine(), duo, seed, 1, { powerups: true });
+      for (let i = 0; i < POWER.firstToken; i++) g.step();
+      const kinds = g.tokens.map((t) => t.kind);
+      expect(kinds.length).toBeGreaterThanOrEqual(1);
+      expect(kinds.length).toBeLessThanOrEqual(4);
+      expect(new Set(kinds).size).toBe(kinds.length);
+      if (kinds.length > 1) multi++;
+    }
+    // About 40% of drops are multiples.
+    expect(multi).toBeGreaterThan(10);
+    expect(multi).toBeLessThan(40);
+  });
+
+  it("only power-ups switched on in the item screen turn up", () => {
+    const g = new Game(openShrine(), duo, 3, 1, { powerups: true, weights: { mud: 5, tide: 5, solar: 0 }, tokenGap: 5 });
+    const seen = new Set<PowerKind>();
+    for (let i = 0; i < 400; i++) {
+      g.step();
+      for (const t of g.tokens) seen.add(t.kind);
+    }
+    expect([...seen].sort()).toEqual(["mud", "tide"]);
+    // With one kind on, it can come every time.
+    const one = new Game(openShrine(), duo, 3, 1, { powerups: true, weights: { solar: 1 }, tokenGap: 5 });
+    let n = 0;
+    for (let i = 0; i < 200; i++) {
+      one.step();
+      n = Math.max(n, one.tokens.filter((t) => t.kind === "solar").length);
+    }
+    expect(n).toBeGreaterThan(0);
+    expect(POWER_KINDS.length).toBe(14);
+  });
+
+  it("item frequency sliders: items turn up in proportion to each other", () => {
+    // Mud at 9 and Tide at 1 (and the last kind never comes twice running, so count over many drops).
+    const g = new Game(openShrine(), duo, 11, 1, { powerups: true, weights: { mud: 9, tide: 1, wall: 9 }, tokenGap: 3, multicast: false });
+    const seen = new Map<number, PowerKind>();
+    for (let i = 0; i < 4000; i++) {
+      g.step();
+      for (const t of g.tokens) seen.set(t.id, t.kind);
+      g.tokens = [];
+    }
+    const count = (k: PowerKind) => [...seen.values()].filter((x) => x === k).length;
+    expect(count("tide")).toBeGreaterThan(0);
+    expect(count("mud")).toBeGreaterThan(3 * count("tide"));
+    expect(count("wall")).toBeGreaterThan(3 * count("tide"));
+  });
+
+  it("multicast sliders: ratios of each other, all zero means one at a time", () => {
+    expect(multicastCount(0.4, [1, 1, 0, 0])).toBe(1);
+    expect(multicastCount(0.6, [1, 1, 0, 0])).toBe(2);
+    expect(multicastCount(0.99, [0, 0, 0, 5])).toBe(4);
+    expect(multicastCount(0.5, [0, 0, 0, 0])).toBe(1);
+    // The default notches weigh exactly the default odds; the notches run 2 to 100, about 1.5x apart.
+    expect(multicastWeights(MULTICAST_DEFAULT)).toEqual(MULTICAST.map((p) => Math.round(p * 100)));
+    expect(multicastWeights([10, 0, 0, 1])).toEqual([100, 0, 0, 2]);
+    expect(MULTICAST_NOTCHES[1]).toBe(2);
+    expect(MULTICAST_NOTCHES.at(-1)).toBe(100);
+    for (let i = 2; i < MULTICAST_NOTCHES.length; i++) expect(MULTICAST_NOTCHES[i]! / MULTICAST_NOTCHES[i - 1]!).toBeLessThanOrEqual(2);
+  });
+
+  it("presets: Classic is the defaults, each is valid, and any change reads as Custom", () => {
+    const classic = ITEM_PRESETS.find((p) => p.id === "classic")!;
+    expect(classic.items).toEqual(defaultItems());
+    expect(classic.seconds).toBe(20);
+    expect(matchPreset(20, defaultItems())?.id).toBe("classic");
+    expect(matchPreset(0, defaultItems())?.id).toBe("none");
+    for (const p of ITEM_PRESETS) {
+      expect(cleanItems(p.items, defaultItems())).toEqual(p.items);
+      expect(p.seconds === 0 || TOKEN_RATES.some((r) => r.seconds === p.seconds)).toBe(true);
+      if (p.id !== "none") expect(matchPreset(p.seconds, structuredClone(p.items))?.id).toBe(p.id);
+    }
+    const tweaked = defaultItems();
+    tweaked.weights.mud = 7;
+    expect(matchPreset(20, tweaked)).toBeNull();
+    expect(matchPreset(15, defaultItems())).toBeNull();
+  });
+
+  it("slots: the host can set one or two on every map", () => {
+    expect(new Game(shrineFor("fairy-ring", 2), duo, 7, undefined, { powerups: true, slots: 2 }).slots).toBe(2);
+    expect(new Game(shrineFor("ember-road", 2), duo, 7, undefined, { powerups: true, bonfire: true, slots: 1 }).slots).toBe(1);
   });
 });
 

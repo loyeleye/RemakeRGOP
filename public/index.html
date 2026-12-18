@@ -100,9 +100,8 @@
             <input type="checkbox" id="golden" hidden /></div>
           <div class="opt"><span class="opt-k">Guilds</span><div class="choice" data-for="teams"></div>
             <select id="teams" hidden><option value="2">Two</option><option value="3">Three</option><option value="4">Four</option></select></div>
-          <div class="opt"><label class="opt-k" for="token-rate">Power-ups</label>
-            <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="12" step="1" value="0" aria-describedby="token-rate-label" />
-            <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+          <div class="opt"><span class="opt-k">Power-ups</span>
+            <button id="items-open" class="items-open" aria-haspopup="dialog" aria-controls="items-dlg"><span id="items-sum">Every 20 s · all 14</span><span class="go" aria-hidden="true">›</span></button></div>
           <div class="opt host-only"><span class="opt-k">New bots</span><div class="choice" data-for="bot-level"></div>
             <select id="bot-level" hidden><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
         </section>
@@ -135,6 +134,7 @@
       <div class="pad">
         <button id="run2" class="thumb touch-only">Run</button>
         <button id="use" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">E</kbd><span class="secs" aria-hidden="true"></span></button>
+        <button id="use2" class="thumb use empty" hidden aria-label="No item"><span class="ring" aria-hidden="true"></span><span class="slot" aria-hidden="true"></span><kbd class="key" aria-hidden="true">F</kbd><span class="secs" aria-hidden="true"></span></button>
         <button id="mode" class="thumb">Pull</button>
         <button id="next" class="thumb touch-only" aria-label="Next wisp">Next</button>
         <button id="staff" class="thumb staff touch-only">Staff</button>
@@ -150,6 +150,47 @@
       </div>
     </div>
   </div>
+  <dialog id="items-dlg" class="items-dlg" aria-labelledby="items-title">
+    <form method="dialog" class="items-in">
+      <div class="items-head"><h3 id="items-title">Power-ups</h3><small id="items-host" class="host-note">Only the host can change these</small></div>
+      <div class="items-group">
+        <div class="opt"><span class="opt-k" id="items-preset-k">Preset</span>
+          <div id="items-presets" class="choice" role="group" aria-labelledby="items-preset-k"></div></div>
+      </div>
+      <div class="items-group">
+        <div class="opt"><label class="opt-k" for="token-rate">How often</label>
+          <div class="rate"><input type="range" id="token-rate" class="lit-range" min="0" max="12" step="1" value="0" aria-describedby="token-rate-label items-drops" />
+          <span id="token-rate-label" class="rate-label" aria-live="polite">Never</span></div></div>
+        <p id="items-drops" class="items-note"></p>
+      </div>
+      <div id="items-grid" class="items-grid" role="group" aria-label="Power-ups that can turn up"></div>
+      <p id="items-desc" class="items-desc" aria-live="polite"></p>
+      <details id="items-adv" class="items-adv">
+        <summary>Advanced</summary>
+        <div class="items-group">
+          <div class="opt"><span class="opt-k" id="items-slots-k">Slots</span>
+            <div id="items-slots" class="choice" role="group" aria-labelledby="items-slots-k"></div></div>
+          <p class="items-note">Auto gives two slots on the Bonfire maps and one everywhere else.</p>
+        </div>
+        <div class="items-group">
+          <div class="opt"><span class="opt-k" id="items-doubles-k">Doubles</span>
+            <div id="items-doubles" class="choice" role="group" aria-labelledby="items-doubles-k"></div></div>
+          <p class="items-note">With two slots, lets you carry two of the same power-up.</p>
+        </div>
+        <h4>Power-ups at once</h4>
+        <p class="items-sub">The sliders are weighed against each other. Raise one to make it more likely.</p>
+        <div id="items-multi" class="wt-list"></div>
+        <h4>How often each turns up</h4>
+        <p class="items-sub">Weighed against each other, like the sliders above. Slide one all the way down to turn it off.</p>
+        <div id="items-weights" class="wt-list"></div>
+      </details>
+      <div class="items-foot">
+        <p id="items-undo" class="items-undo" aria-live="polite" hidden><span id="items-undo-text"></span><button type="button" id="items-undo-btn" class="ghost">Undo</button></p>
+        <span class="grow"></span>
+        <button id="items-done" class="big done" value="done">Done</button>
+      </div>
+    </form>
+  </dialog>
   <div id="loadbar" role="status" aria-live="polite" hidden><span id="loadbar-text"></span><i><b id="loadbar-fill"></b></i></div>
   <div id="toast" hidden></div>
   <div id="debug" hidden><div class="debug-head">Debug <span>(press ` to close)</span></div><pre id="debug-state"></pre><pre id="debug-log"></pre></div>

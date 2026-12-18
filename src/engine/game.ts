@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, levelOf, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { POWER, POWER_KINDS, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
+import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
 export const ROUND_TICKS = 200;
@@ -556,6 +556,14 @@ export interface GameOptions {
   lastLight?: boolean;
   /** Golden wisp: every 30 s one wisp turns golden and is worth 5. */
   golden?: boolean;
+  /** Inventory slots per lamplighter (default: 2 on the maps built for Bonfire, 1 elsewhere). */
+  slots?: number;
+  /** How often each random power-up turns up, as ratios of each other (the item screen; 0 or missing is off). Default: all alike. */
+  weights?: Partial<Record<PowerKind, number>>;
+  /** Tokens appear in multiples: the odds of 1, 2, 3 and 4 as ratios (default MULTICAST), or false for one at a time. */
+  multicast?: false | readonly number[];
+  /** With two slots, a lamplighter may hold two of the same power-up (off by default). */
+  doubles?: boolean;
 }
 
 /** Bonfire: the ring's reach (tiles from its centre), how often it moves, and how often it scores. */
@@ -688,8 +696,10 @@ export interface Lamplighter {
   beam: number | null;
   /** Lost a tie for the current wisp: the staff does nothing until a fresh click. */
   slipped: boolean;
-  /** Power-ups: the one item in this lamplighter's inventory. */
-  item: HeldItem | null;
+  /** Power-ups: the items in this lamplighter's inventory, in slot order (at most Game.slots). */
+  items: (HeldItem | null)[];
+  /** Power-ups: with two slots, no item can be used before this tick (a short gap after each use). */
+  nextUse: number;
   /** Power-ups: Double pull lasts until this tick; the second wisp the staff holds. */
   doubleUntil: number;
   second: number | null;
@@ -813,8 +823,10 @@ export interface GameSnapshot {
     energy?: number;
     /** Set on the tick the staff was refused a rival orb for want of energy. */
     tired?: boolean;
-    /** Power-ups: the item held and ticks left on it, and effects on this lamplighter (ticks left). */
-    item?: { kind: PowerKind; left: number; active?: boolean };
+    /** Power-ups: the items held, one entry per inventory slot (null when empty), with ticks left on each; then effects on this lamplighter (ticks left). */
+    items?: ({ kind: PowerKind; left: number; active?: boolean } | null)[];
+    /** Two slots: ticks until an item can be used again after the last use. */
+    wait?: number;
     double?: number;
     mud?: number;
     /** Moonbeam: ticks left with the staff reaching twice as far. */
@@ -973,6 +985,8 @@ export class Game {
   private eyeIds = 0;
   /** Random power-ups, as the room set them. A map's own power-ups appear whatever this says. */
   private randomTokens = true;
+  /** Inventory slots each lamplighter has: 2 on the maps built for Bonfire, else 1. */
+  readonly slots: number;
   /** Thornwood Maze: thin hedges (their tiles, what they stand on, the cut so far, and the tick a cut one grows back). */
   hedges: { tiles: number[]; under: Tile; cut: number; downUntil: number; kind: MazeHedge["kind"]; hearth?: number; group?: number; solid?: boolean }[] = [];
   /** Thornwood Maze: how many old hedges the growing season has thinned. */
@@ -992,6 +1006,7 @@ export class Game {
     readonly opts: GameOptions = {},
   ) {
     const gm = shrine.gimmicks ?? {};
+    this.slots = Math.max(1, Math.min(2, opts.slots ?? (shrine.modes.length === 1 && shrine.modes[0] === "bonfire" ? 2 : 1)));
     if (gm.groves) {
       // A map's own power-ups are part of the map: the room's switch only decides the random ones.
       this.randomTokens = !!opts.powerups;
@@ -1092,7 +1107,8 @@ export class Game {
         slid: false,
         beam: null,
         slipped: false,
-        item: null,
+        items: [],
+        nextUse: 0,
         doubleUntil: 0,
         second: null,
         beam2: null,
@@ -2265,7 +2281,7 @@ export class Game {
   private powerTick() {
     this.pulses = [];
     for (const p of this.players) {
-      if (p.item && p.item.until <= this.tick) p.item = null;
+      p.items = p.items.map((it) => (it && it.until <= this.tick ? null : it));
       if (p.inertiaUntil && p.inertiaUntil <= this.tick) this.endInertia(p);
       if (p.solarUntil <= this.tick) p.solarLeft = 0;
     }
@@ -2293,9 +2309,18 @@ export class Game {
     // Tokens arrive at random, whatever happened to the last one: every tick has the same small
     // chance, so gaps follow an exponential spread around the slider's average. Short gaps are the
     // most common (doubles happen), with quiet spells between. A gap is never under 2 ticks (1.2 s)
-    // or over 3x the average. If the field is full when one is due, that one is skipped.
+    // or over 3x the average. If the field is full when one is due, that one is skipped. A spawn
+    // drops one token or, now and then, several different ones at once (multicast).
     if (this.randomTokens && this.tick >= this.nextToken) {
-      if (this.tokens.filter((t) => t.until < 1e8 && t.kind !== "speed").length < this.tokenCap()) this.spawnToken();
+      if (this.tokens.filter((t) => t.until < 1e8 && t.kind !== "speed").length < this.tokenCap()) {
+        const n = this.opts.multicast === false ? 1 : multicastCount(this.rng.next(), this.opts.multicast);
+        const drop: PowerKind[] = [];
+        for (let k = 0; k < n; k++) {
+          const kind = this.spawnToken(drop);
+          if (!kind) break;
+          drop.push(kind);
+        }
+      }
       this.nextToken = this.tick + this.drawTokenGap();
     }
   }
@@ -2317,25 +2342,45 @@ export class Game {
     return this.opts.tokenGap ?? POWER.tokenGap;
   }
 
-  private spawnToken(): boolean {
-    const kinds = POWER_KINDS.filter((k) => k !== this.lastKind);
-    const kind = kinds[this.rng.int(kinds.length)]!;
+  /** One random token, never the kind that came last nor one already in this drop. Returns its kind, or null if none could go down. */
+  private spawnToken(not: readonly PowerKind[] = []): PowerKind | null {
+    const weight = (k: PowerKind) => (this.opts.weights ? Math.max(0, this.opts.weights[k] ?? 0) : 1);
+    const on = POWER_KINDS.filter((k) => weight(k) > 0);
+    let kinds = on.filter((k) => k !== this.lastKind && !not.includes(k));
+    // With only one kind switched on, it may come again (but a drop is still a mix).
+    if (kinds.length === 0) kinds = on.filter((k) => !not.includes(k));
+    if (kinds.length === 0) return null;
+    // Picked in proportion to the item screen's sliders.
+    let roll = this.rng.next() * kinds.reduce((a, k) => a + weight(k), 0);
+    const kind = kinds.find((k) => (roll -= weight(k)) < 0) ?? kinds[kinds.length - 1]!;
     const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
     const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
-    if (spots.length === 0) return false;
+    if (spots.length === 0) return null;
     const at = spots[this.rng.int(spots.length)]!;
     this.lastKind = kind;
     this.tokens.push({ id: this.tokenIds++, kind, x: at.x, y: at.y, until: this.tick + POWER.tokenLife });
-    return true;
+    return kind;
   }
 
-  /** Step onto a token with an empty inventory and it's yours. */
+  /**
+   * Step onto a token with an empty slot and it's yours. With two slots, a token of a kind you
+   * already hold stays on the field for someone else (unless the room allows doubles).
+   */
   private takeToken(p: Lamplighter, at: Pt) {
-    if (p.item) return;
     const i = this.tokens.findIndex((t) => t.x === at.x && t.y === at.y);
     if (i < 0) return;
-    const [t] = this.tokens.splice(i, 1);
-    p.item = { kind: t!.kind, until: this.tick + POWER.hold };
+    const t = this.tokens[i]!;
+    if (!this.opts.doubles && p.items.some((it) => it?.kind === t.kind)) return;
+    const slot = this.freeSlot(p);
+    if (slot < 0) return;
+    this.tokens.splice(i, 1);
+    p.items[slot] = { kind: t.kind, until: this.tick + POWER.hold };
+  }
+
+  /** The first empty slot in p's inventory, or -1 when it's full. */
+  private freeSlot(p: Lamplighter) {
+    for (let k = 0; k < this.slots; k++) if (!p.items[k]) return k;
+    return -1;
   }
 
   private pickUpTokens() {
@@ -2547,12 +2592,17 @@ export class Game {
     return d;
   }
 
-  /** Use the item in p's inventory. A use that can't happen (a bad spot) keeps the item. */
+  /** Use the item in one of p's slots. A use that can't happen (a bad spot) keeps the item. */
   private useItem(p: Lamplighter, use: UseItem) {
-    if (!p.item) return;
+    const slot = use.slot === 1 && this.slots > 1 ? 1 : 0;
+    const item = p.items[slot];
+    if (!item) return;
+    // Two slots: a short gap after each use, so both can't go off on the same beat. Ending an
+    // Inertia you gave (a second click) isn't a use and needs no gap.
+    if (this.slots > 1 && this.tick < p.nextUse && item.gaveTo === undefined) return;
     const at = use.at && Number.isInteger(use.at.x) && Number.isInteger(use.at.y) ? pt(use.at.x, use.at.y) : null;
     let used = false;
-    switch (p.item.kind) {
+    switch (item.kind) {
       case "double":
         p.doubleUntil = this.tick + POWER.double;
         used = true;
@@ -2615,8 +2665,8 @@ export class Game {
         break;
       case "inertia": {
         // A second click ends it early; the item stays in the inventory until then.
-        if (p.item.gaveTo !== undefined) {
-          const q = this.players.find((o) => o.id === p.item!.gaveTo);
+        if (item.gaveTo !== undefined) {
+          const q = this.players.find((o) => o.id === item.gaveTo);
           if (q) this.endInertia(q);
           used = true;
           break;
@@ -2624,8 +2674,9 @@ export class Game {
         const q = this.players.find((o) => o.id === use.player);
         if (!q || cheb(p.pos, q.pos) > POWER.inertiaReach) break;
         q.inertiaUntil = this.tick + (q === p ? POWER.inertiaSelf : POWER.inertiaOther);
-        p.item.gaveTo = q.id;
-        p.item.until = q.inertiaUntil;
+        item.gaveTo = q.id;
+        item.until = q.inertiaUntil;
+        p.nextUse = this.tick + POWER.useGap;
         return;
       }
       case "jump":
@@ -2677,7 +2728,9 @@ export class Game {
         break;
       }
     }
-    if (used) p.item = null;
+    if (!used) return;
+    if (item.gaveTo === undefined) p.nextUse = this.tick + POWER.useGap;
+    if (p.items[slot] === item) p.items[slot] = null;
   }
 
   /** A touch under power-ups: it breaks a static chain, stops a drift, and Inertia makes it go all the way. */
@@ -2710,7 +2763,7 @@ export class Game {
         w.coastBy = null;
         w.target = null;
       }
-    for (const o of this.players) if (o.item?.gaveTo === q.id) o.item = null;
+    for (const o of this.players) o.items = o.items.map((it) => (it?.gaveTo === q.id ? null : it));
   }
 
   /** Solar: a click on one of your orbs while charging charges it. */
@@ -3408,7 +3461,11 @@ export class Game {
         tired: p.tiredAt === this.tick || undefined,
         ...(this.opts.powerups
           ? {
-              item: p.item ? { kind: p.item.kind, left: p.item.until - this.tick, active: p.item.gaveTo !== undefined || undefined } : undefined,
+              items: Array.from({ length: this.slots }, (_, k) => {
+                const it = p.items[k];
+                return it ? { kind: it.kind, left: it.until - this.tick, active: it.gaveTo !== undefined || undefined } : null;
+              }),
+              wait: Math.max(0, p.nextUse - this.tick) || undefined,
               double: Math.max(0, p.doubleUntil - this.tick) || undefined,
               mud: Math.max(0, p.mudUntil - this.tick) || undefined,
               reach: Math.max(0, p.reachUntil - this.tick) || undefined,
