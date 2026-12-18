@@ -2385,6 +2385,57 @@ export class World {
       });
     }
 
+    // The hearth terraces: a sandstone retaining wall along every edge of the high ground, a pier at each
+    // outer corner, and a flight of stone steps over each stair. They stand over the plain terrace lip.
+    {
+      const tl = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
+      const up = (x: number, y: number) => tl(x, y) === Tile.High || tl(x, y) === Tile.Brazier && tl(x + 1, y) === Tile.High;
+      const raised = (x: number, y: number) => up(x, y) || tl(x, y) === Tile.Stair;
+      const piece = (name: string, x: number, z: number, yaw: number, sx = 1, sz = 1) =>
+        withModel(`${id}/terrace/${name}`, (o) => {
+          o.position.set(x, 0, z);
+          o.rotation.y = yaw;
+          o.scale.set(sx, HIGH_Y, sz);
+          g.add(o);
+        });
+      // Walls: each straight run of edge is laid in pieces up to four tiles long.
+      for (const [dx, dy, yaw] of [[0, 1, 0], [0, -1, Math.PI], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]] as const) {
+        const edge = (x: number, y: number) => up(x, y) && !raised(x + dx, y + dy);
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            if (!edge(x, y) || edge(x - Math.abs(dy), y - Math.abs(dx))) continue;
+            let len = 1;
+            while (edge(x + Math.abs(dy) * len, y + Math.abs(dx) * len)) len++;
+            const n = Math.ceil(len / 4), each = len / n;
+            for (let k = 0; k < n; k++) {
+              const along = (k + 0.5) * each - 0.5;
+              piece("terrace-wall", this.worldX(b, x + Math.abs(dy) * along) + dx * 0.5, this.worldZ(b, y + Math.abs(dx) * along) + dy * 0.5, yaw, each / 4);
+            }
+          }
+      }
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          if (!up(x, y)) continue;
+          for (const [sx, sy, yaw] of [[1, 1, 0], [1, -1, Math.PI / 2], [-1, -1, Math.PI], [-1, 1, -Math.PI / 2]] as const)
+            if (!raised(x + sx, y) && !raised(x, y + sy)) piece("terrace-corner", this.worldX(b, x) + sx * 0.5, this.worldZ(b, y) + sy * 0.5, yaw);
+        }
+      // Steps: one flight over each patch of stair tiles, its foot toward the open street.
+      const seen = new Set<number>();
+      for (let i = 0; i < W * H; i++) {
+        if (b.tiles[i] !== Tile.Stair || seen.has(i)) continue;
+        let x0 = i % W, y0 = Math.floor(i / W), x1 = x0, y1 = y0;
+        while (tl(x1 + 1, y0) === Tile.Stair) x1++;
+        while (tl(x0, y1 + 1) === Tile.Stair) y1++;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) seen.add(y * W + x);
+        const w = x1 - x0 + 1, d = y1 - y0 + 1, cx = this.worldX(b, (x0 + x1) / 2), cz = this.worldZ(b, (y0 + y1) / 2);
+        const low = (x: number, y: number) => lane(tl(x, y)) && !raised(x, y);
+        if (low(x0, y1 + 1)) piece("terrace-stair", cx, cz, 0, w / 3, d / 2);
+        else if (low(x0, y0 - 1)) piece("terrace-stair", cx, cz, Math.PI, w / 3, d / 2);
+        else if (low(x1 + 1, y0)) piece("terrace-stair", cx, cz, Math.PI / 2, d / 3, w / 2);
+        else if (low(x0 - 1, y0)) piece("terrace-stair", cx, cz, -Math.PI / 2, d / 3, w / 2);
+      }
+    }
+
     // Every set piece in and round the town is in the plan (tools/six-hearths-plan.py), at true size and
     // in its block's own layout: nothing here is placed by chance but the dunes and scrub of the open desert.
     const X0 = this.worldX(b, b.center.x), Z0 = this.worldZ(b, b.center.y);
