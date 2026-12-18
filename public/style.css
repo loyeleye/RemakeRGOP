@@ -552,3 +552,8 @@ body.backdrop .menu-music { display: inline-flex; }
 /* The four "at once" sliders take the full width, so ten notches have room between the ‹ ›. */
 #items-multi { grid-template-columns: 1fr; }
 #items-multi .wt { grid-template-columns: 30px 7em minmax(60px, 1fr); }
+/* Phones: an "at once" slider gets its own line under its name, so its ten notches have room. */
+@media (max-width: 480px) {
+  #items-multi .wt { grid-template-columns: 30px 1fr; row-gap: 0; padding: 4px 0; }
+  #items-multi .wt .nudged { grid-column: 1 / -1; }
+}
