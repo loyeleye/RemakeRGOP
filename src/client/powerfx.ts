@@ -2,7 +2,7 @@
 // beam of Double pull, freeze pulses, mud, and the aiming guide. No art assets.
 
 import { Tile, type Board } from "../engine/board.js";
-import type { GameSnapshot } from "../engine/game.js";
+import { GOLDEN, type GameSnapshot } from "../engine/game.js";
 import { POWER, POWER_COLORS, type PowerKind } from "../engine/powerups.js";
 import type { Camera } from "./view3d.js";
 import { GUILD_COLORS, bugModelReady, offspringModelReady, tokenModelReady } from "./view3d.js";
@@ -421,5 +421,16 @@ export function drawMatch(g: CanvasRenderingContext2D, cam: Camera, snap: GameSn
     g.textAlign = "center";
     g.fillStyle = "#ffe48a";
     g.fillText("×5", s.x, s.y - r - 6);
+    // Claimed: a ring in its guild's colour. It drains while that guild stays off it, and at empty the wisp is anyone's.
+    if (w.kept !== undefined) {
+      const k = Math.max(0, Math.min(1, (w.kept - (w.kept < GOLDEN.loose ? Math.min(1, t) : 0)) / GOLDEN.loose));
+      g.strokeStyle = GUILD_COLORS[w.guild]!;
+      g.lineWidth = 5;
+      g.globalAlpha = k < 0.4 && Math.sin(now / 70) > 0 ? 0.4 : 1;
+      g.beginPath();
+      g.arc(s.x, s.y, r + 7, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
+      g.stroke();
+      g.globalAlpha = 1;
+    }
   }
 }

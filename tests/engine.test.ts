@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -854,6 +854,110 @@ describe("match types", () => {
     const plain = new Game(openShrine(), two, 7, 2, { roundTicks: 1000 });
     for (let i = 0; i < 60; i++) plain.step();
     expect(plain.wisps.some((w) => w.golden)).toBe(false);
+  });
+
+  it("Golden wisp: rivals can only push a claimed one, and it goes free when its guild leaves it alone", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const rival = g.players.find((p) => p.guild === 1)!;
+    const i = g.wisps.indexOf(w);
+    w.golden = true;
+    w.goldHeld = true;
+    w.goldTouch = g.tick;
+    rival.pos = pt(13, 12);
+    w.pos = w.prev = pt(13, 8);
+    // A pull does nothing: it stays its guild's, and where it was.
+    rival.mode = "pull";
+    expect(g.canAffect(rival, w)).toBe(false);
+    g.command(rival.id, { action: { kind: "staff", wisp: i } });
+    g.step();
+    expect(w.guild).toBe(0);
+    expect(w.pos).toEqual(pt(13, 8));
+    // A push moves it away but doesn't claim it.
+    g.command(rival.id, { toggleMode: true, action: { kind: "staff", wisp: i } });
+    for (let k = 0; k < 4; k++) g.step();
+    expect(rival.mode).toBe("push");
+    expect(w.guild).toBe(0);
+    expect(w.pos.y).toBeLessThan(8);
+    g.command(rival.id, { toggleMode: true, action: { kind: "idle" } });
+    // Left alone by its guild for long enough, it goes free: the snapshot counts down, then the next touch has it.
+    w.goldTouch = g.tick;
+    w.target = null;
+    w.holder = null;
+    for (let k = 0; k < GOLDEN.loose - 1; k++) g.step();
+    expect(w.goldHeld).toBe(true);
+    expect(g.snapshot().wisps.find((o) => o.id === w.id)?.kept).toBe(1);
+    g.step();
+    expect(w.goldHeld).toBe(false);
+    expect(g.snapshot().wisps.find((o) => o.id === w.id)?.kept).toBeUndefined();
+    rival.energy = 80;
+    w.pos = w.prev = pt(13, 8);
+    g.command(rival.id, { action: { kind: "staff", wisp: i } });
+    g.step();
+    expect(w.guild).toBe(1);
+    expect(w.goldHeld).toBe(true);
+  });
+
+  it("Golden wisp: a rival's Freeze on a claimed one shakes it loose after 8 ticks", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, powerups: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const rival = g.players.find((p) => p.guild === 1)!;
+    w.golden = true;
+    w.goldHeld = true;
+    w.goldTouch = g.tick;
+    rival.pos = pt(13, 12);
+    w.pos = w.prev = pt(13, 8);
+    rival.item = { kind: "freeze", until: g.tick + 50 };
+    g.command(rival.id, { use: { at: { x: 13, y: 9 } } });
+    g.step();
+    expect(w.frozen).toBeGreaterThan(g.tick);
+    // It stays its own guild's for the count, then it is anyone's, still frozen.
+    for (let k = 1; k < GOLDEN.loose; k++) {
+      expect(w.goldHeld).toBe(true);
+      expect(w.guild).toBe(0);
+      g.step();
+    }
+    expect(w.goldHeld).toBe(false);
+    expect(w.guild).toBe(0);
+    expect(w.frozen).toBeGreaterThan(g.tick);
+  });
+
+  it("Golden wisp: when two guilds reach for a free one on the same tick, the guild behind on score has it", () => {
+    for (const behind of [0, 1]) {
+      const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+      const w = g.wisps.find((o) => o.guild === 0)!;
+      const a = g.players.find((p) => p.guild === 0)!, b = g.players.find((p) => p.guild === 1)!;
+      w.golden = true;
+      w.pos = w.prev = pt(13, 8);
+      a.pos = pt(13, 11);
+      b.pos = pt(10, 8);
+      g.scores[behind] = 2;
+      g.scores[1 - behind] = 6;
+      const i = g.wisps.indexOf(w);
+      g.command(a.id, { action: { kind: "staff", wisp: i } });
+      g.command(b.id, { action: { kind: "staff", wisp: i } });
+      g.step();
+      expect(w.guild).toBe(behind);
+      expect(w.goldHeld).toBe(true);
+    }
+  });
+
+  it("Golden wisp: once it is on the rim, a rival can't touch it", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const rival = g.players.find((p) => p.guild === 1)!, own = g.players.find((p) => p.guild === 0)!;
+    w.golden = true;
+    w.goldHeld = true;
+    rival.mode = "push";
+    expect(g.canAffect(rival, w)).toBe(true);
+    const b = g.shrine.board;
+    let rim = null;
+    for (let y = 0; y < b.height && !rim; y++) for (let x = 0; x < b.width && !rim; x++) if (b.inBankZone({ x, y })) rim = { x, y };
+    w.pos = rim!;
+    expect(g.canAffect(rival, w)).toBe(false);
+    expect(g.canAffect(own, w)).toBe(true);
+    w.golden = false;
+    expect(g.canAffect(rival, w)).toBe(true);
   });
 });
 
