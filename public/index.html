@@ -74,11 +74,14 @@
     </div>
     <div class="dock">
       <div class="shrines box">
-        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint">Tap a map to vote. The map with the most votes is played.</p></div>
+        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint">Featured maps first. Tap a map to vote. The map with the most votes is played.</p></div>
           <button id="maps-open" class="pill" aria-haspopup="dialog" aria-controls="maps-dlg">All shrines ›</button></div>
         <div id="hero" class="hero"></div>
-        <h4 class="cap wide-only">Featured maps</h4>
-        <div class="frow wide-only" id="featured"></div>
+        <div class="rowwrap wide-only">
+          <div class="frow" id="featured"></div>
+          <button type="button" id="row-prev" class="rowarrow prev" aria-label="Earlier maps" hidden>‹</button>
+          <button type="button" id="row-next" class="rowarrow next" aria-label="More maps">›</button>
+        </div>
         <p id="also-voted" class="hint"></p>
         <p id="shrine-blurb" class="blurb"></p>
       </div>
