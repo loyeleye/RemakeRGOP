@@ -2539,7 +2539,13 @@ export class World {
     const SHOULDER = 10;
     const shoulder = (a: number) => {
       const wobble = 1 + 0.025 * Math.sin(a * 3 + 1.3) + 0.018 * Math.sin(a * 7 + 0.4);
-      if (townIsle) return (Math.max(hw, hh) + SHOULDER) * wobble;
+      if (townIsle) {
+        // A ragged coast with the town off-centre: the land runs on to the north for the mountains and
+        // to the east for the lake, and every headland is its own size.
+        const lobe = (at: number, by: number) => by * Math.pow(Math.max(0, Math.cos(a - at)), 2);
+        const rag = 1 + 0.035 * Math.sin(a * 5 + 0.7) + 0.025 * Math.sin(a * 9 + 2.1) + 0.015 * Math.sin(a * 17);
+        return (Math.max(hw, hh) + SHOULDER + lobe(-Math.PI / 2, 28) + lobe(0.42, 24) + lobe(2.5, 9)) * rag;
+      }
       const c = Math.cos(a), sn = Math.sin(a), n = 8;
       return wobble / Math.pow(Math.pow(Math.abs(c) / (hw + SHOULDER), n) + Math.pow(Math.abs(sn) / (hh + SHOULDER), n), 1 / n);
     };
@@ -2565,49 +2571,60 @@ export class World {
       // Round a town the shoulder is rolling snow, not a flat shelf: see addSnowfield.
       const field = townIsle ? this.addSnowfield(b, new Set(shrine.crags), shoulder, g) : null;
       const spots: [number, number, number, number][] = [];
-      const want = (townIsle ? 420 : 70) * (this.low ? 0.5 : 1);
-      for (let k = 0; k < want * 14 && spots.length < want; k++) {
+      const want = (townIsle ? 900 : 260) * (this.low ? 0.5 : 1);
+      for (let k = 0; k < want * 16 && spots.length < want; k++) {
         const a = rnd(k) * Math.PI * 2, far = shoulder(a) - 3.5;
-        const r = far * Math.sqrt(0.25 + rnd(k + 0.5) * 0.75);
+        // A maze fills its island, so its trees go in the band of shoulder outside the hedges.
+        const r = townIsle ? far * Math.sqrt(0.25 + rnd(k + 0.5) * 0.75) : far - rnd(k + 0.5) * 9;
         const x = Math.cos(a) * r, z = Math.sin(a) * r;
         // Trees stand in groves with open snow between them, thinning out at each grove's edge.
         if (field && field.grove(x, z) < 0.5 + rnd(k + 0.75) * 0.22) continue;
         if (field ? field.open(x, z) : clear(x, z)) spots.push([x, z, rnd(k + 0.25), field ? field.height(x, z) : 0]);
       }
-      if (townIsle) {
-        const put = (geo: THREE.BufferGeometry, color: string, list: [number, number, number, number][], y: (s: number) => number, sc: (s: number) => [number, number, number]) => {
-          const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }), list.length);
+      // Planted from the nature kit, each kind drawn as one instanced mesh however many there are.
+      const sets: Record<string, [number, number, number, number, number, number][]> = {};
+      const plant = (kind: string, x: number, y: number, z: number, s: number, size = 1, squash = 1) => (sets[kind] ??= []).push([x, y, z, s * 6.283, size * (0.8 + ((s * 7) % 1) * 0.4), squash]);
+      spots.forEach(([x, z, s, y], i) => {
+        const pick = (i * 7 + Math.floor(s * 13)) % 20;
+        if (townIsle) {
+          // Mostly firs of three heights, a few bare trees among them, and shrubs at their feet.
+          if (pick < 5) plant("fir-tall", x, y, z, s);
+          else if (pick < 9) plant("fir-medium", x, y, z, s);
+          else if (pick < 12) plant("fir-small", x, y, z, s);
+          else if (pick < 13) plant("bare-tree-a", x, y, z, s, 0.9);
+          else if (pick < 14) plant("bare-tree-b", x, y, z, s);
+          else plant(["shrub-snow-a", "shrub-snow-b", "shrub-snow-c"][pick % 3]!, x, y, z, s);
+        } else if (pick < 13) plant(["tree-round", "tree-tall", "tree-autumn"][pick % 3]!, x, y, z, s);
+        else plant(pick % 2 ? "bush-a" : "bush-b", x, y, z, s);
+      });
+      if (field) {
+        // Out in the open: drifts and mounds of every size, and boulders wherever the ground is rough.
+        for (let k = 0, n = 0; k < 4000 && n < (this.low ? 110 : 220); k++) {
+          const a = rnd(k + 9000) * Math.PI * 2, r = (shoulder(a) - 4) * Math.sqrt(0.3 + rnd(k + 9000.5) * 0.7);
+          const x = Math.cos(a) * r, z = Math.sin(a) * r, s = rnd(k + 9000.25);
+          if (!field.open(x, z)) continue;
+          n++;
+          if (n % 4 === 0) plant(n % 8 ? "boulder-snow-a" : "boulder-snow-b", x, field.height(x, z) - 0.15, z, s, 0.7 + s * 0.6);
+          else plant(n % 3 ? "snow-mound-a" : "snow-mound-b", x, field.height(x, z) - 0.05, z, s, 0.8 + s * 1.3, 0.5 + rnd(k + 9000.75) * 0.5);
+        }
+      }
+      for (const [kind, list] of Object.entries(sets))
+        withModel(`nature/${kind}`, (o) => {
+          o.updateMatrixWorld(true);
           const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-          list.forEach(([x, z, s, y0], i) => {
-            const [sx, sy, sz] = sc(s);
-            m.compose(new THREE.Vector3(x, y0 + y(s), z), q.setFromAxisAngle(up, s * 6.28), new THREE.Vector3(sx, sy, sz));
-            im.setMatrixAt(i, m);
+          o.traverse((c) => {
+            const part = c as THREE.Mesh;
+            if (!part.isMesh) return;
+            const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+            list.forEach(([x, y, z, turn, size, squash], n) => {
+              m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, turn), new THREE.Vector3(size, size * squash, size)).multiply(part.matrixWorld);
+              im.setMatrixAt(n, m);
+            });
+            im.castShadow = !this.low;
+            im.receiveShadow = true;
+            g.add(im);
           });
-          im.castShadow = true;
-          im.receiveShadow = true;
-          g.add(im);
-        };
-        const shrubs = spots.filter((_, i) => i % 5 >= 3), firs = spots.filter((_, i) => i % 5 < 3);
-        const size = (s: number) => 0.55 + s * 0.75;
-        // A shrub: a dark bush with a thick cap of snow slumped over it.
-        const ball = new THREE.IcosahedronGeometry(1, 1);
-        put(ball, "#3f5a4a", shrubs, (s) => size(s) * 0.45, (s) => [size(s) * 1.25, size(s) * 0.7, size(s) * 1.1]);
-        put(ball, "#f4f8ff", shrubs, (s) => size(s) * 0.86, (s) => [size(s) * 0.72, size(s) * 0.4, size(s) * 0.62]);
-        // A fir: three tiers of dark boughs, each under its own shelf of snow.
-        const cone = new THREE.ConeGeometry(1, 1, 7);
-        const tall = (s: number) => 2.4 + s * 2.2;
-        for (let t = 0; t < 3; t++) {
-          const w = 1.05 - t * 0.28, at = 0.3 + t * 0.26;
-          put(cone, "#2f4a40", firs, (s) => tall(s) * (at + 0.14), (s) => [tall(s) * 0.34 * w, tall(s) * 0.36, tall(s) * 0.34 * w]);
-          put(cone, "#f4f8ff", firs, (s) => tall(s) * (at + 0.24), (s) => [tall(s) * 0.2 * w, tall(s) * 0.2, tall(s) * 0.2 * w]);
-        }
-        put(new THREE.CylinderGeometry(0.5, 0.6, 1, 6), "#4a3a30", firs, (s) => tall(s) * 0.16, (s) => [tall(s) * 0.09, tall(s) * 0.32, tall(s) * 0.09]);
-      } else
-        for (const [x, z, s] of spots) {
-          const tree = th.scatter(1.6 + s * 1.4, Math.floor(s * 97));
-          tree.position.set(x, 0, z);
-          g.add(tree);
-        }
+        });
     }
     if (drawnSky && !wide) {
       // No one slab and no lumps: one continuous cliff under every road. The rock hangs deeper the
@@ -3510,7 +3527,7 @@ export class World {
    * in the snow and not on it. Returns the lie of the land for whatever is planted on it.
    */
   private addSnowfield(b: Board, crags: Set<number>, shoulder: (a: number) => number, g: THREE.Group) {
-    const W = b.width, H = b.height, MG = 18, EW = W + MG * 2, EH = H + MG * 2;
+    const W = b.width, H = b.height, MG = 44, EW = W + MG * 2, EH = H + MG * 2;
     // How far every point is from the town, and from the nearest mountain.
     const far = (from: (x: number, y: number) => boolean) => {
       const d = new Float32Array(EW * EH).fill(1e6);
@@ -3549,6 +3566,34 @@ export class World {
       return u * u * (3 - 2 * u);
     };
     const inside = (x: number, z: number) => shoulder(Math.atan2(z, x)) - Math.hypot(x, z);
+    const toLine = (x: number, z: number, line: [number, number][]) => {
+      let best = 1e6;
+      for (let i = 0; i + 1 < line.length; i++) {
+        const [ax, az] = line[i]!, [bx, bz] = line[i + 1]!, dx = bx - ax, dz = bz - az;
+        const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+        best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+      }
+      return best;
+    };
+    // The lie of the land, as in the concept: a frozen river leaves the east wall, widens into a lake
+    // and runs off the island's edge; a path is trodden from the south wall to a cabin at the forest's edge.
+    const LAKE = { x: 88, z: 29, rx: 15, rz: 10 };
+    const river: [number, number][] = [[55, 21], [66, 25], [76, 29], [100, 33], [106, 41], [111, 47]];
+    const path: [number, number][] = [[0, 60.5], [-6, 68], [-18, 74], [-30, 73], [-38, 70]];
+    const lake = (x: number, z: number) => {
+      const a = Math.atan2(z - LAKE.z, x - LAKE.x), wob = 1 + 0.13 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5 + 2.3);
+      return Math.hypot((x - LAKE.x) / (LAKE.rx * wob), (z - LAKE.z) / (LAKE.rz * wob));
+    };
+    /** Tiles to the nearest ice: 0 on it. */
+    const water = (x: number, z: number) => Math.max(0, Math.min(toLine(x, z, river) - 1.7, (lake(x, z) - 1) * 10));
+    // The range: a wall of peaks along the north coast, with a notch where the aqueduct comes out of it.
+    const range = (x: number, z: number) => {
+      const r = Math.hypot(x, z), off = Math.abs(Math.atan2(z, x) + Math.PI / 2);
+      const mask = (1 - ease(0.5, 1.0, off)) * ease(76, 97, r) * (r < 100 ? ease(2.5, 9, Math.abs(x)) : 1);
+      if (mask <= 0) return 0;
+      const ridge = 1 - Math.abs(2 * noise(x * 0.055 + 11, z * 0.055 + 4) - 1);
+      return mask * (4 + 15 * ridge * ridge + 5 * (1 - Math.abs(2 * noise(x * 0.15 + 2, z * 0.15 + 9) - 1)) + 1.4 * noise(x * 0.5, z * 0.5));
+    };
     const height = (x: number, z: number) => {
       const rim = ease(1.5, 9, inside(x, z)), wall = ease(0.8, 8, town(x, z));
       // Long swells, then mounds on the swells, then the wind's own ripples.
@@ -3556,21 +3601,26 @@ export class World {
       const mound = Math.max(0, noise(x * 0.17 + 40, z * 0.17 + 11) - 0.6) * 6.5 + Math.max(0, noise(x * 0.33 + 5, z * 0.33 + 21) - 0.7) * 3;
       // Snow lies deep against a mountain and thins out a few tiles from its foot.
       const bank = 2.4 * (1 - ease(0, 7, crag(x, z)));
-      return wall * (rim * (swell + mound) + Math.min(1, rim + 0.25) * bank);
+      const trod = 0.45 + 0.55 * ease(0.5, 2.2, toLine(x, z, path));
+      return wall * ease(0, 5.5, water(x, z)) * trod * (rim * (swell + mound) + Math.min(1, rim + 0.25) * (bank + range(x, z)));
     };
-    const R = Math.max(W, H) / 2 + 14, STEP = this.low ? 1.8 : 1.2, N = Math.ceil((R * 2) / STEP);
+    let R = 0;
+    for (let a = 0; a < 6.3; a += 0.02) R = Math.max(R, shoulder(a));
+    R += 2;
+    const STEP = this.low ? 1.9 : 1.25, N = Math.ceil((R * 2) / STEP);
     const pos = new Float32Array((N + 1) * (N + 1) * 3), uv = new Float32Array((N + 1) * (N + 1) * 2), col = new Float32Array((N + 1) * (N + 1) * 3);
     const keep = new Uint8Array((N + 1) * (N + 1));
-    const low = new THREE.Color("#cfdaf0"), high = new THREE.Color("#ffffff");
     for (let j = 0; j <= N; j++)
       for (let i = 0; i <= N; i++) {
-        const k = j * (N + 1) + i, x = -R + i * STEP, z = -R + j * STEP, y = height(x, z);
-        pos.set([x, y + 0.02, z], k * 3);
-        uv.set([x / 7, z / 7], k * 2);
-        // Hollows lie in blue shadow; crests catch the light.
-        const c = low.clone().lerp(high, Math.min(1, 0.35 + y / 2.4));
-        col.set([c.r, c.g, c.b], k * 3);
-        keep[k] = inside(x, z) > 0.6 && town(x, z) > 0.45 ? 1 : 0;
+        const k = j * (N + 1) + i, x = -R + i * STEP, z = -R + j * STEP;
+        // Past the shoulder the sheet tucks under the island's own lip, so its edge is a smooth line and not the grid's.
+        // The sheet runs out over the island's own lip. A point past the brink is drawn back onto it, so
+        // the sheet's edge is the coast's own line and not the grid's.
+        const a = Math.atan2(z, x), brink = shoulder(a) / 0.95 - 0.7, r = Math.hypot(x, z), over = r > brink;
+        const px = over ? Math.cos(a) * brink : x, pz = over ? Math.sin(a) * brink : z;
+        pos.set([px, height(px, pz) + 0.02, pz], k * 3);
+        uv.set([px / 7, pz / 7], k * 2);
+        keep[k] = r < brink + STEP * 1.5 && town(x, z) > 0.45 ? 1 : 0;
       }
     const index: number[] = [];
     for (let j = 0; j < N; j++)
@@ -3581,18 +3631,126 @@ export class World {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     geo.setIndex(index);
     geo.computeVertexNormals();
+    // Hollows lie in blue shadow and crests catch the light; a face too steep to hold snow is bare rock;
+    // and the path is snow packed down by feet.
+    const low = new THREE.Color("#cfdaf0"), high = new THREE.Color("#ffffff"), rock = new THREE.Color("#585a64"), packed = new THREE.Color("#b4c0d6");
+    const nrm = geo.getAttribute("normal");
+    for (let k = 0; k < (N + 1) * (N + 1); k++) {
+      const x = pos[k * 3]!, y = pos[k * 3 + 1]!, z = pos[k * 3 + 2]!;
+      const c = low.clone().lerp(high, Math.min(1, 0.35 + y / 2.4));
+      c.lerp(rock, (1 - ease(0.7, 0.9, nrm.getY(k))) * ease(2, 4, y) * (0.8 + 0.2 * hash(k, 3)));
+      c.lerp(packed, 1 - ease(0.5, 1.7, toLine(x, z, path)));
+      col.set([c.r, c.g, c.b], k * 3);
+    }
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex("textures/aqueduct-snow.webp", 1), vertexColors: true, roughness: 0.9 }));
     mesh.receiveShadow = true;
     g.add(mesh);
+
+    // Ice: pale and a little glassy, cracked all over.
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 256;
+    const cg = cv.getContext("2d")!;
+    cg.fillStyle = "#7cc3ea";
+    cg.fillRect(0, 0, 256, 256);
+    cg.strokeStyle = "rgba(255,255,255,0.8)";
+    for (let k = 0; k < 26; k++) {
+      cg.lineWidth = 0.6 + hash(k, 1) * 1.4;
+      cg.beginPath();
+      let x = hash(k, 2) * 256, y = hash(k, 3) * 256, a = hash(k, 4) * 6.28;
+      cg.moveTo(x, y);
+      for (let s = 0; s < 7; s++) { a += (hash(k * 9 + s, 5) - 0.5) * 1.4; x += Math.cos(a) * 22; y += Math.sin(a) * 22; cg.lineTo(x, y); }
+      cg.stroke();
+    }
+    const cracks = new THREE.CanvasTexture(cv);
+    cracks.wrapS = cracks.wrapT = THREE.RepeatWrapping;
+    cracks.colorSpace = THREE.SRGBColorSpace;
+    const ice = new THREE.MeshStandardMaterial({ map: cracks, color: "#e4f4ff", roughness: 0.22, metalness: 0.05, emissive: "#2f86c0", emissiveIntensity: 0.22 });
+    const icePos: number[] = [], iceUv: number[] = [], iceIdx: number[] = [];
+    const iv = (x: number, z: number) => { icePos.push(x, 0.08, z); iceUv.push(x / 11, z / 11); return icePos.length / 3 - 1; };
+    // The lake: a fan from its middle out to its own wobbling shore.
+    const mid = iv(LAKE.x, LAKE.z);
+    let prev = -1, first = -1;
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2, wob = 1 + 0.13 * Math.sin(a * 3 + 1) + 0.08 * Math.sin(a * 5 + 2.3);
+      const p = iv(LAKE.x + Math.cos(a) * LAKE.rx * wob * 1.04, LAKE.z + Math.sin(a) * LAKE.rz * wob * 1.04);
+      if (prev >= 0) iceIdx.push(mid, p, prev);
+      else first = p;
+      prev = p;
+    }
+    iceIdx.push(mid, first, prev);
+    // The river: a ribbon along its course, a little wider and narrower as it goes.
+    const course = new THREE.CatmullRomCurve3(river.map(([x, z]) => new THREE.Vector3(x, 0, z))).getPoints(60);
+    let pl = -1, pr = -1;
+    course.forEach((p, i) => {
+      const q = course[Math.min(course.length - 1, i + 1)]!, o = course[Math.max(0, i - 1)]!;
+      const dx = q.x - o.x, dz = q.z - o.z, l = Math.hypot(dx, dz) || 1, w = 1.9 + 0.5 * Math.sin(i * 0.5);
+      const a = iv(p.x - (dz / l) * w, p.z + (dx / l) * w), c = iv(p.x + (dz / l) * w, p.z - (dx / l) * w);
+      if (pl >= 0) iceIdx.push(pl, a, pr, pr, a, c);
+      pl = a;
+      pr = c;
+    });
+    const iceGeo = new THREE.BufferGeometry();
+    iceGeo.setAttribute("position", new THREE.Float32BufferAttribute(icePos, 3));
+    iceGeo.setAttribute("uv", new THREE.Float32BufferAttribute(iceUv, 2));
+    iceGeo.setIndex(iceIdx);
+    iceGeo.computeVertexNormals();
+    const sheet = new THREE.Mesh(iceGeo, ice);
+    sheet.receiveShadow = true;
+    g.add(sheet);
+    // Where the river leaves the island it hangs frozen in mid-fall, with icicles either side.
+    const [ex, ez] = river[river.length - 1]!, out = Math.atan2(ez, ex);
+    const fall = new THREE.Group();
+    const curtain = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.3, 17, 9, 6, true, -1.1, 2.2), ice);
+    curtain.position.y = -8.4;
+    fall.add(curtain);
+    for (let k = 0; k < 9; k++) {
+      const len = 2 + hash(k, 7) * 4.5, icicle = new THREE.Mesh(new THREE.ConeGeometry(0.22 + hash(k, 8) * 0.2, len, 5), ice);
+      icicle.rotation.x = Math.PI;
+      icicle.position.set((k - 4) * 0.95 + (hash(k, 9) - 0.5) * 0.5, -0.4 - len / 2, 0.5 + hash(k, 10) * 0.5);
+      fall.add(icicle);
+    }
+    fall.position.set(ex + Math.cos(out) * 1.2, 0, ez + Math.sin(out) * 1.2);
+    fall.rotation.y = Math.PI / 2 - out;
+    g.add(fall);
+
+    // A fence follows the path's outer side, and a cabin stands where it ends, a window lit.
+    const wood = new THREE.MeshStandardMaterial({ color: "#5a4636", roughness: 1 });
+    const way = new THREE.CatmullRomCurve3(path.map(([x, z]) => new THREE.Vector3(x, 0, z))).getSpacedPoints(26);
+    let last: THREE.Vector3 | null = null;
+    way.forEach((p, i) => {
+      if (i < 3) return;
+      const q = way[Math.min(way.length - 1, i + 1)]!, o = way[i - 1]!, dx = q.x - o.x, dz = q.z - o.z, l = Math.hypot(dx, dz) || 1;
+      const at = new THREE.Vector3(p.x - (dz / l) * 2.1, 0, p.z + (dx / l) * 2.1);
+      at.y = height(at.x, at.z);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.14), wood);
+      post.position.set(at.x, at.y + 0.4, at.z);
+      post.castShadow = true;
+      g.add(post);
+      if (last && i % 7 !== 0)
+        for (const up of [0.38, 0.72]) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, last.distanceTo(at)), wood);
+          rail.position.copy(last).lerp(at, 0.5).setY((last.y + at.y) / 2 + up);
+          rail.lookAt(at.x, at.y + up, at.z);
+          g.add(rail);
+        }
+      last = at;
+    });
+    const [hx, hz] = [-42.5, 69];
+    withModel("aqueduct-courts/house-a", (o) => {
+      o.position.set(hx, height(hx, hz) - 0.15, hz);
+      o.rotation.y = 1.9;
+      o.scale.setScalar(1.25);
+      g.add(o);
+    });
     return {
       height,
-      /** Big soft patches: where a grove stands. */
-      grove: (x: number, z: number) => noise(x * 0.055 + 13, z * 0.055 + 29),
-      /** Clear of the town, the mountains and the island's lip. */
-      open: (x: number, z: number) => town(x, z) > 3 && crag(x, z) > 1.5 && inside(x, z) > 3.5,
+      /** Where a grove stands: big soft patches, and nearly everywhere in the forest to the west. */
+      grove: (x: number, z: number) => noise(x * 0.055 + 13, z * 0.055 + 29) + 0.42 * ease(-38, -58, x) + 0.2 * ease(30, 50, x) * ease(-45, -65, z),
+      /** Clear of the town, the mountains, the ice, the path and the island's lip, and not up a cliff. */
+      open: (x: number, z: number) => town(x, z) > 3 && crag(x, z) > 1.5 && inside(x, z) > 3.5 && water(x, z) > 2.2 && toLine(x, z, path) > 2 && Math.hypot(x - hx, z - hz) > 4 && range(x, z) < 5,
     };
   }
 
