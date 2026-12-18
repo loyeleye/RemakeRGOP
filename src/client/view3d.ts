@@ -293,7 +293,7 @@ export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
  * A jump: the stream arcs over in `draw` s, holds until `hold`, and is drawn in by `spool`; the lantern stays spent
  * for `spent` s. The arc rises `rise` tiles plus `risePer` for each tile jumped, up to `riseMax`, and is `width` wide.
  */
-const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, width: 1.5, sun: "#ffc766", core: "#fff6d8" };
+const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, core: "#ffffff" };
 const SPENT = new THREE.Color("#5a5d63");
 
 /** Thornwood Maze's offspring: the Sogni offspring, a drop-in for the original (same joints, clips and nodes). */
@@ -1825,9 +1825,10 @@ export class World {
    * light arcs up and over, like a rainbow, from where they left to where they land; then the stream
    * is drawn in after them into the lantern, with embers carried along it, and ash falls from the
    * lantern, its light spent (the lantern itself is dimmed in the lamplighter loop). `mine` draws
-   * the stream over the shroud, for the one who jumped.
+   * the stream over the shroud, for the one who jumped. The stream is white at its heart and `tint`,
+   * the jumper's guild colour, at its edges.
    */
-  private spawnPort(b: Board, from: [number, number], to: [number, number], time: number, mine: boolean) {
+  private spawnPort(b: Board, from: [number, number], to: [number, number], time: number, mine: boolean, tint: string) {
     const at = (x: number, y: number) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y) + 1.25, this.worldZ(b, y));
     const a = at(from[0], from[1]), z = at(to[0], to[1]);
     const span = a.distanceTo(z);
@@ -1866,7 +1867,7 @@ export class World {
     geo.setAttribute("aLook", new THREE.Float32BufferAttribute(look, 3));
     geo.setIndex(idx);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uHead: { value: 0 }, uTail: { value: 0 }, uTime: { value: 0 }, uSun: { value: new THREE.Color(PORT_LOOK.sun) }, uCore: { value: new THREE.Color(PORT_LOOK.core) } },
+      uniforms: { uHead: { value: 0 }, uTail: { value: 0 }, uTime: { value: 0 }, uSun: { value: new THREE.Color(tint) }, uCore: { value: new THREE.Color(PORT_LOOK.core) } },
       vertexShader: "attribute vec3 aLook; varying vec2 vUv; varying vec3 vLook; void main() { vUv = uv; vLook = aLook; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `
         uniform float uHead, uTail, uTime; uniform vec3 uSun, uCore; varying vec2 vUv; varying vec3 vLook;
@@ -1902,7 +1903,7 @@ export class World {
       return s;
     };
     const flares = [a, z].map((c) => {
-      const s = dot(PORT_LOOK.sun, 1, 0.4);
+      const s = dot(tint, 1, 0.4);
       s.position.copy(c);
       return s;
     });
@@ -1915,7 +1916,7 @@ export class World {
       return { s, v: new THREE.Vector3((hash(i, 84) - 0.5) * 0.5, -0.55 - 0.5 * hash(i, 85), (hash(i, 86) - 0.5) * 0.5) };
     });
     // The bright head that leads the stream over, and sparkles shed along the way.
-    const head = [dot(PORT_LOOK.sun, 0.8, 2.4), dot(PORT_LOOK.core, 1, 0.9)];
+    const head = [dot(tint, 0.8, 2.4), dot(PORT_LOOK.core, 1, 0.9)];
     const sparks = Array.from({ length: 44 }, (_, i) => ({ s: dot(PORT_LOOK.core, 0, 0.14 + 0.2 * hash(i, 61)), u: 0.04 + 0.92 * hash(i, 62), seed: hash(i, 63) * 40, off: new THREE.Vector3((hash(i, 64) - 0.5) * spread * 2.2, (hash(i, 65) - 0.5) * spread * 1.4, (hash(i, 66) - 0.5) * spread * 2.2) }));
     this.ports.push({ born: time, last: time, along, stream, flares, embers, ash, head, sparks });
   }
@@ -4547,7 +4548,7 @@ export class World {
       if (p.port && rig.portTick !== st.snap.tick) {
         rig.portTick = st.snap.tick;
         rig.spentUntil = time + PORT_LOOK.spool * 0.8 + PORT_LOOK.spent;
-        this.spawnPort(b, p.port, [p.x, p.y], time, p.id === st.me);
+        this.spawnPort(b, p.port, [p.x, p.y], time, p.id === st.me, GUILD_COLORS[p.guild] ?? "#ffffff");
         if (p.id === st.me) this.portLit = { x: p.port[0], y: p.port[1], until: time + PORT_LOOK.spool + 0.25 };
       }
       // Face where we're going, or the wisp we're holding.
