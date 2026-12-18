@@ -551,16 +551,16 @@ export const THEMES: Record<string, Theme> = {
   },
   "six-hearths": {
     name: "Six Hearths",
-    floor: "ember-quarry",
-    grass: "#7a6a3a",
-    soil: "#6a3a28",
-    rock: "#7a5a4a",
-    sky: { zenith: "#1a1640", sky: "#6a3050", haze: "#f08a4a", below: "#3a1a30", stars: 1 },
-    fog: "#7a3a40",
-    clouds: "#e0a080",
-    hemi: ["#ffd0a0", "#3a2028", 0.9],
-    sun: ["#ff9a50", 2.4],
-    exposure: 1.1,
+    floor: "six-hearths-sand",
+    grass: "#d9cdb0",
+    soil: "#b89a72",
+    rock: "#a8563c",
+    sky: { zenith: "#2f5fae", sky: "#8fc0e8", haze: "#f6dcae", below: "#c9b089", stars: 0.2 },
+    fog: "#e6d6b6",
+    clouds: "#fff2dc",
+    hemi: ["#fff4dc", "#9a7c58", 1.1],
+    sun: ["#ffe6b8", 3.0],
+    exposure: 1.02,
     wall: "rampart",
     boulder: "boulder",
     tint: "#c8a890",
@@ -576,7 +576,7 @@ export const THEMES: Record<string, Theme> = {
   },
   "ember-road": {
     name: "Ember Road",
-    floor: "misty-stones",
+    floor: "ember-road",
     grass: "#5a4a30",
     soil: "#5a2a18",
     rock: "#4a3a3a",
@@ -602,12 +602,12 @@ export const THEMES: Record<string, Theme> = {
   },
   "aqueduct-courts": {
     name: "Aqueduct Courts",
-    floor: "tidepool-steps",
-    grass: "#8ab050",
-    soil: "#b08050",
-    rock: "#d0b890",
+    floor: "aqueduct-courts",
+    grass: "#e6edf8",
+    soil: "#8a8794",
+    rock: "#b9bdc9",
     sky: DAY_SKY,
-    fog: "#b8d0f0",
+    fog: "#c4d2ec",
     clouds: "#ffffff",
     hemi: ["#fff4e0", "#7a6a50", 1.2],
     sun: ["#fff0d0", 3.1],
@@ -630,7 +630,7 @@ export const THEMES: Record<string, Theme> = {
   },
   "thornwood-maze": {
     name: "Thornwood Maze",
-    floor: "moss-hollow",
+    floor: "thornwood-maze",
     grass: "#3a7a30",
     soil: "#5a4030",
     rock: "#6a6a58",
@@ -1399,7 +1399,7 @@ function makeCliffFall(h: number, time: (u: { value: number }) => void) {
 }
 
 /** A cone volcano with a glowing crater, lava runs and a plume of smoke. */
-function makeVolcano(r: number, h: number, time: (u: { value: number }) => void) {
+export function makeVolcano(r: number, h: number, time: (u: { value: number }) => void) {
   const g = new THREE.Group();
   const pts: THREE.Vector2[] = [];
   for (let i = 0; i <= 24; i++) {

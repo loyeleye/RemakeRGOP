@@ -134,7 +134,7 @@ h1 { margin: 0; text-align: center; font-size: 40px; letter-spacing: 0.02em; bac
 /* ---------------------------------------------------------------- splash and lobby
    The board canvas stays up out of a round as a live backdrop: the shrine, circling slowly. */
 :root { --f-display: "Marcellus SC", Georgia, serif; --f-story: "Alegreya", Georgia, serif; --f-ui: "Alegreya Sans", system-ui, sans-serif; }
-body.backdrop #play > :not(#board):not(.reelclip) { display: none !important; }
+body.backdrop #play > :not(#board):not(.reelclip):not(#preview) { display: none !important; }
 /* The splash plays the Myth Reel as recorded clips (src/client/reelVideo.ts); the canvas waits for the lobby. */
 #play > video.reelclip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; background: #14121c; }
 #play > video.reelclip.on { opacity: 1; }
@@ -442,3 +442,14 @@ body.backdrop .menu-music { display: inline-flex; }
 @keyframes energy-refused { 0%, 40% { filter: drop-shadow(0 0 10px #ff3b2f) brightness(1.6); } 20%, 60% { filter: drop-shadow(0 0 2px #ff3b2f); } 100% { filter: drop-shadow(0 0 5px rgba(255, 70, 60, 0.8)); } }
 @keyframes energy-shake { 0%, 100% { translate: 0; } 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
 @media (prefers-reduced-motion: reduce) { #mode.refused, #staff.refused { animation: none; } }
+
+/* The picked shrine's still picture, over the 3D canvas while that map is built behind it (src/client/main.ts, drawLobby). */
+#preview { position: absolute; inset: 0; background: #14121c center / cover no-repeat; pointer-events: none; }
+#preview[hidden] { display: none; }
+/* The loading note: what is loading, and a thin bar of how much has arrived. */
+#loadbar { position: fixed; left: 50%; top: max(58px, calc(env(safe-area-inset-top) + 50px)); transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 7px 16px 9px; border-radius: 999px; background: rgba(8, 6, 14, 0.72); color: #fff3dc; font-family: var(--f-ui); font-size: 13px; letter-spacing: 0.04em; white-space: nowrap; pointer-events: none; }
+#loadbar[hidden] { display: none; }
+#loadbar i { display: block; width: 180px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+#loadbar b { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #ffb347, #ffe9a0); transition: width 0.25s ease; }
+#loadbar.nobar i { display: none; }

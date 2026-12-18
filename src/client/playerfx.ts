@@ -120,6 +120,86 @@ function sparks(count: number, mode: number, opts: { size: number; h: number; r:
   return pts;
 }
 
+/**
+ * Tailwind's wind: thin streaks that sweep back past the runner along the way they're heading, and swirl up
+ * round them when they stand still. Each streak is a quad stretched along its path and turned to face the camera.
+ */
+const STREAK_VS = `
+attribute float aSeed;
+attribute vec2 aCorner;
+uniform float uTime, uMove;
+varying float vA;
+vec3 path(float ph, float seed, out vec3 dir) {
+  float side = seed < 0.5 ? -1.0 : 1.0;
+  float r = 0.38 + 0.22 * fract(seed * 7.3);
+  float h = 0.15 + 1.5 * fract(seed * 13.7);
+  // Moving: from just ahead of the chest to well behind, bowing out to the side a little.
+  vec3 pm = vec3(side * r * (0.8 + 0.4 * sin(ph * 3.1416)), h, mix(0.7, -1.5, ph));
+  vec3 dm = vec3(side * r * 0.4 * cos(ph * 3.1416) * 3.1416, 0.0, -2.2);
+  // Still: a rising swirl round the body.
+  float a = seed * 6.2832 + ph * 4.0 + uTime * 0.6;
+  float rs = 0.45 + 0.15 * fract(seed * 5.1);
+  vec3 ps = vec3(cos(a) * rs, h * 0.7 + ph * 0.6, sin(a) * rs);
+  vec3 ds = vec3(-sin(a) * rs * 4.0, 0.6, cos(a) * rs * 4.0);
+  dir = normalize(mix(ds, dm, uMove));
+  return mix(ps, pm, uMove);
+}
+void main() {
+  float ph = fract(uTime * mix(0.9, 1.7, uMove) + aSeed * 5.0);
+  vec3 dir;
+  vec3 p = path(ph, aSeed, dir);
+  float len = mix(0.35, 0.7, uMove);
+  p -= dir * len * (1.0 - aCorner.x);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vec3 dv = normalize((modelViewMatrix * vec4(dir, 0.0)).xyz);
+  vec3 sideV = normalize(cross(dv, vec3(0.0, 0.0, 1.0)));
+  mv.xyz += sideV * aCorner.y * 0.03 * (0.4 + 0.6 * aCorner.x);
+  vA = sin(ph * 3.1416) * aCorner.x;
+  gl_Position = projectionMatrix * mv;
+}`;
+const STREAK_FS = `
+uniform vec3 uColor;
+uniform float uOn;
+varying float vA;
+void main() {
+  float a = vA * uOn;
+  gl_FragColor = vec4(uColor * a * 1.8, a);
+}`;
+
+function windStreaks(count: number, color: string) {
+  const pos = new Float32Array(count * 4 * 3);
+  const seed = new Float32Array(count * 4);
+  const corner = new Float32Array(count * 4 * 2);
+  const idx: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const sd = (i + 0.5) / count;
+    [[0, -1], [0, 1], [1, -1], [1, 1]].forEach(([x, y], k) => {
+      seed[i * 4 + k] = sd;
+      corner.set([x!, y!], (i * 4 + k) * 2);
+    });
+    const o = i * 4;
+    idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  g.setAttribute("aCorner", new THREE.BufferAttribute(corner, 2));
+  g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({
+    vertexShader: STREAK_VS,
+    fragmentShader: STREAK_FS,
+    uniforms: { uTime: { value: 0 }, uMove: { value: 0 }, uOn: { value: 0 }, uColor: { value: new THREE.Color(color) } },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  return mesh;
+}
+
 export interface WornState {
   solar?: number;
   chain?: number;
@@ -127,6 +207,8 @@ export interface WornState {
   inertia?: number;
   mud?: number;
   reach?: number;
+  /** Tailwind ticks left. */
+  speed?: number;
 }
 
 /** The effects one lamplighter can wear; add `group` to the player's root and call update each frame. */
@@ -142,6 +224,13 @@ export class WornFx {
   private chainSparks = sparks(14, 1, { size: 0.18, h: 1.7, r: 0.42, color: POWER_COLORS.chain, star: 1 });
   /** Moonbeam: a wide, low ring of motes, as far out as the staff now reaches. */
   private reachMotes = sparks(20, 1, { size: 0.16, h: 0.7, r: 1.15, color: POWER_COLORS.reach, star: 0.6 });
+  /** Tailwind: wind streaks (turned to the way the runner is heading) and pale dust kicked up at the feet. */
+  private wind = windStreaks(14, POWER_COLORS.speed);
+  private windOn = 0;
+  private windMove = 0;
+  private heading = 0;
+  private lastPos = new THREE.Vector3(NaN, 0, 0);
+  private dust = sparks(16, 0, { size: 0.16, h: 0.35, r: 0.4, color: "#e8efe6", star: 0 });
   private mudDrips = sparks(14, 2, { size: 0.11, h: 1.8, r: 0.38, color: "#6e4a22", star: 0 });
   private bolts: THREE.LineSegments;
   private boltAt = 0;
@@ -171,7 +260,7 @@ export class WornFx {
     this.bolts.frustumCulled = false;
     this.bolts.visible = false;
     this.light.position.y = 1.1;
-    this.group.add(this.aura, this.solarSparks, this.doubleMotes, this.inertiaMotes, this.reachMotes, this.mudDrips, this.chainSparks, this.bolts, this.light);
+    this.group.add(this.aura, this.solarSparks, this.doubleMotes, this.inertiaMotes, this.reachMotes, this.mudDrips, this.chainSparks, this.bolts, this.light, this.wind, this.dust);
   }
 
   /** px: pixels per world unit at distance 1 (half the drawing height times the projection's y scale). */
@@ -202,6 +291,32 @@ export class WornFx {
         u.uTime!.value = time;
         u.uPx!.value = px;
       }
+    }
+
+    // Tailwind: work out which way the runner is going from how far the group moved since last frame.
+    const here = this.group.getWorldPosition(new THREE.Vector3());
+    const dx = here.x - this.lastPos.x, dz = here.z - this.lastPos.z;
+    const moved = Number.isFinite(dx) && dt > 0 ? Math.hypot(dx, dz) / dt : 0;
+    this.lastPos.copy(here);
+    if (moved > 0.4) {
+      const want = Math.atan2(dx, dz);
+      let d = want - this.heading;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      this.heading += d * Math.min(1, 10 * dt);
+    }
+    this.windOn += ((s.speed ? 1 : 0) - this.windOn) * k;
+    this.windMove += ((moved > 0.4 ? 1 : 0) - this.windMove) * (1 - Math.exp(-5 * dt));
+    this.wind.visible = this.windOn > 0.02;
+    this.wind.rotation.y = this.heading;
+    const wu = (this.wind.material as THREE.ShaderMaterial).uniforms;
+    wu.uTime!.value = time;
+    wu.uMove!.value = this.windMove;
+    wu.uOn!.value = this.windOn;
+    this.dust.visible = !!s.speed && this.windMove > 0.3;
+    if (this.dust.visible) {
+      const du = (this.dust.material as THREE.ShaderMaterial).uniforms;
+      du.uTime!.value = time;
+      du.uPx!.value = px;
     }
 
     // Static chain: three jagged bolts around the body, redrawn every 70 ms.

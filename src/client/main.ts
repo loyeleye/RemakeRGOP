@@ -2,10 +2,11 @@
 
 import type { Pt } from "../engine/board.js";
 import { FOE_ENERGY, Game, LAST_LIGHT, PULL_REACH, PUSH_REACH, ROUND_TICKS, TICK_MS, tideIn, type Action, type GameSnapshot, type Guild } from "../engine/game.js";
+import { PERF, clearLoadFailures, loadState, savePerf, savedPerf } from "./loading.js";
 import { allShrines, ringNote, shrineById, shrineFor } from "../engine/maps.js";
-import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, FLAME_COLORS, type BotDebug, type BotLevelName, type LobbyPlayer, type ClientMsg, type Flame, type MatchMode, type RoomView, type ServerMsg, secondsRange } from "../engine/protocol.js";
 import { Room } from "../server/room.js";
-import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, POWER_TARGET, TOKEN_RATES, spotOk, type PowerKind } from "../engine/powerups.js";
+import { POWER_BLURBS, POWER_COLORS, POWER, POWER_NAMES, TOKEN_RATES, powerTarget, spotOk, type PowerKind } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
@@ -293,7 +294,7 @@ function renderLobby() {
   if (document.activeElement !== rate) rate.value = String(room.tokenRate ?? 0);
   showRate();
   // Match: how it's won, and the one slider that goes with it.
-  const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: false };
+  const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: true };
   const mode = $<HTMLSelectElement>("match-mode");
   mode.disabled = !host;
   mode.value = m.mode;
@@ -303,6 +304,11 @@ function renderLobby() {
   gold.disabled = !host;
   gold.checked = !!m.golden;
   $("opt-target").hidden = m.mode !== "score";
+  // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
+  const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
+  const len = ownLen ? { min: ownLen[0], max: ownLen[1] } : secondsRange(m.mode);
+  $<HTMLInputElement>("match-len").min = String(len.min);
+  $<HTMLInputElement>("match-len").max = String(len.max);
   for (const [id, v] of [["match-len", m.seconds], ["match-target", m.target]] as const) {
     const el = $<HTMLInputElement>(id);
     el.disabled = !host;
@@ -392,7 +398,7 @@ function renderRail(myVote: string | null) {
   for (const c of cards) {
     const id = c.dataset.id!;
     // Only the shrines built for this match type are on offer.
-    c.hidden = !shrineById(id).modes.includes(mode);
+    c.hidden = !shrineById(id).modes.includes(mode) || shrineById(id).maxGuilds < (room.teams ?? 2);
     c.setAttribute("aria-pressed", String(myVote === id));
     c.classList.toggle("leading", id === leading);
     const voters = room.players.filter((p) => p.vote === id);
@@ -520,7 +526,7 @@ function renderHud() {
   const fireNote = "";
   renderMatchNote(m?.mode, s);
   const left = s ? total - s.tick : total;
-  const tide = shrineFor(room.shrine, room.teams).gimmicks.tide;
+  const tide = shrineFor(room.shrine, room.teams, room.seed).gimmicks.tide;
   const tideNote = tide && s && room.phase !== "countdown" ? ` · tide ${tideIn(s.tick + 1, tide) ? "in" : "out"} (${tide - ((s.tick + 1) % tide)})` : "";
   $("ticks").textContent =
     room.phase === "countdown"
@@ -596,6 +602,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (p?.double) fx.push(`Double pull ${secs(p.double)}: click a second orb`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
   if (p?.reach) fx.push(`Moonbeam ${secs(p.reach)}: twice the reach`);
+  if (p?.speed) fx.push(`Tailwind ${secs(p.speed)}: running faster`);
   if (p?.chain) fx.push(`Static chain ${secs(p.chain)}`);
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
   const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
@@ -621,7 +628,7 @@ function useItem() {
     aim = null;
     return renderHud();
   }
-  if (POWER_TARGET[p.item.kind] && !p.item.active) {
+  if (powerTarget(p.item.kind, !!snap?.bonfire) && !p.item.active) {
     aim = { kind: p.item.kind, hover: null };
     return renderHud();
   }
@@ -652,7 +659,8 @@ function aimPlayer(x: number, y: number, mine: { x: number; y: number }): number
 /** Tell everyone when a token appears. */
 function noteTokens(was: GameSnapshot | null, now: GameSnapshot) {
   const seen = new Set(was?.power?.tokens.map((t) => t.id) ?? []);
-  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id)) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
+  // A map's own power-ups (Thornwood's grove Solar Jumps and its Tailwinds) aren't announced: they just show up.
+  for (const t of now.power?.tokens ?? []) if (!seen.has(t.id) && t.kind !== "speed" && t.until < 1e8) toast(`A ${POWER_NAMES[t.kind]} token appeared`, t.kind);
 }
 
 const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -712,7 +720,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   if (document.body.classList.contains("touch")) {
     const f = padFocus ? snap.wisps.find((w) => w.id === padWisp) : undefined;
     if (f) {
-      const c = cam.toScreen(f.x + 0.5, f.y + 0.5, 0.75);
+      const c = world?.wispScreen(f.id) ?? cam.toScreen(f.x + 0.5, f.y + 0.5, 0.75);
       if (Math.hypot(c.x - sx, c.y - sy) <= FOCUS_TAP_PX) return { action: { kind: "staff", wisp: f.id }, wisp: f.id };
     }
   }
@@ -720,7 +728,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   if (bigTaps) {
     let near: { id: number; d: number } | null = null;
     for (const w of snap.wisps) {
-      const c = cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
+      const c = world?.wispScreen(w.id) ?? cam.toScreen(w.x + 0.5, w.y + 0.5, 0.75);
       const d = Math.hypot(c.x - sx, c.y - sy);
       const usable = p && (p.mode === "push" || w.guild === p.guild || !!w.gold);
       const score = d - (usable ? 6 : 0);
@@ -738,7 +746,7 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   }
   if (best) return { action: { kind: "staff", wisp: best.id }, wisp: best.id };
   const tile: Pt = { x: Math.floor(t.x), y: Math.floor(t.y) };
-  const board = shrineFor(room.shrine, room.teams).board;
+  const board = shrineFor(room.shrine, room.teams, room.seed).board;
   if (!board.inside(tile)) return null;
   // A tap on a wall or pool still walks as close to it as the path allows.
   return { action: { kind: "walk", to: tile }, wisp: null };
@@ -804,7 +812,7 @@ const endPointer = (e: PointerEvent) => {
   // Mini-map tap: pan there.
   const r = minimapRect;
   if (cam.compact && x >= r.x && y >= r.y && x <= r.x + r.w && y <= r.y + r.h && room) {
-    const b = shrineFor(room.shrine, room.teams).board;
+    const b = shrineFor(room.shrine, room.teams, room.seed).board;
     cam.cx = ((x - r.x) / r.w) * b.width;
     cam.cy = ((y - r.y) / r.h) * b.height;
     cam.follow = false;
@@ -821,14 +829,14 @@ const endPointer = (e: PointerEvent) => {
     const tt = cam.toTile(x, y);
     const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
     const mine = snap?.players.find((q) => q.id === me);
-    if (POWER_TARGET[aim.kind] === "player") {
+    if (powerTarget(aim.kind, !!snap?.bonfire) === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
       if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
       act({ use: { player: who } });
       aim = null;
       return;
     }
-    if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
+    if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams, room.seed).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
     act({ use: { at } });
     aim = null;
     return;
@@ -957,7 +965,7 @@ let stickTimer = 0;
 const stickWalk = () => {
   const p = snap?.players.find((q) => q.id === me);
   if (!p || !stickDir || !room) return;
-  const b = shrineFor(room.shrine, room.teams).board;
+  const b = shrineFor(room.shrine, room.teams, room.seed).board;
   const to = { x: Math.max(0, Math.min(b.width - 1, p.x + stickDir[0] * 3)), y: Math.max(0, Math.min(b.height - 1, p.y + stickDir[1] * 3)) };
   act({ action: { kind: "walk", to } });
 };
@@ -1075,6 +1083,7 @@ const SLIDER_TEXT: Record<string, (v: number) => string> = {
   "token-rate": (v) => TOKEN_RATES[v]?.name ?? "",
   "match-len": (v) => fmtTime(v),
   "match-target": (v) => `${v} points`,
+  perf: (v) => PERF[v]?.name ?? "",
 };
 function showSlider(id: string) {
   const el = $<HTMLInputElement>(id);
@@ -1087,6 +1096,33 @@ function showSlider(id: string) {
 const showRate = () => showSlider("token-rate");
 for (const id of Object.keys(SLIDER_TEXT)) $<HTMLInputElement>(id).oninput = () => showSlider(id);
 $<HTMLInputElement>("token-rate").onchange = (e) => link?.send({ t: "tokenRate", rate: Number((e.target as HTMLInputElement).value) });
+/** The Performance slider's step (src/client/loading.ts), kept on this device. */
+let perfLevel = savedPerf();
+function perf() {
+  // Recordings and stills (?reelcapture) are always drawn at full quality.
+  return PERF[reelCapture ? PERF.length - 1 : perfLevel]!;
+}
+function applyPerf() {
+  world?.setPerf(perf(), cam.w, cam.h, Math.min(2, window.devicePixelRatio || 1));
+}
+// Performance is each player's own, kept on their device: it never goes to the room.
+{
+  const el = $<HTMLInputElement>("perf");
+  const show = () => {
+    showSlider("perf");
+    $("perf-hint").textContent = PERF[Number(el.value)]?.hint ?? "";
+  };
+  el.max = String(PERF.length - 1);
+  el.value = String(perfLevel);
+  show();
+  el.oninput = show;
+  el.onchange = () => {
+    perfLevel = Math.max(0, Math.min(PERF.length - 1, Number(el.value)));
+    savePerf(perfLevel);
+    applyPerf();
+    lobbyKey = "";
+  };
+}
 $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
@@ -1197,15 +1233,29 @@ function drawBackdrop(now: number) {
     id = captureShrine ?? BEATS[beat]!.shrine;
   } else id = room.shrine;
   const teams = room?.teams ?? 2;
-  const shrine = shrineFor(id, teams);
+  // For screenshots: ?mazeseed=N shows a maze map as redrawn from that seed.
+  const shrine = shrineFor(id, teams, Number(new URLSearchParams(location.search).get("mazeseed")) || 0);
   if (!world) {
     world = new World(canvas, cam);
-    world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
+    applyPerf();
   }
   const key = id + "~" + teams;
   let empty = emptySnaps.get(key);
   if (!empty) {
-    empty = new Game(shrine, [], 1, 2).snapshot();
+    // For screenshots: ?sightshot stands one lamplighter at the first gate, to show what they can see.
+    // For screenshots: ?shiftshot shows a maze some minutes into a Bonfire round, after its hedges have shifted.
+    const shift = location.search.includes("shiftshot") && !!shrine.gimmicks.maze;
+    const still = new Game(shrine, location.search.includes("sightshot") ? [{ id: 1, guild: 0, name: "A" }] : [], 1, 2, shift ? { bonfire: true, roundTicks: 5000 } : undefined);
+    if (shift) while (still.tick < 470) still.step();
+    // For screenshots: ?nightshot shows a nightfall shrine a few seconds into its first night, lamp posts taken.
+    if (location.search.includes("nightshot") && shrine.gimmicks.nightfall) {
+      still.posts.forEach((l, i) => (l.owner = i % 2));
+      while (still.tick < shrine.gimmicks.nightfall.day + 6) still.step();
+    }
+    empty = still.snapshot();
+    // For screenshots: ?portshot shows that lamplighter just arrived by a jump from across a few hedges.
+    const jumper = empty.players[0];
+    if (jumper && location.search.includes("portshot")) jumper.port = [jumper.x + 9, jumper.y + 5];
     emptySnaps.set(key, empty);
   }
   if (key !== backdropShrine) {
@@ -1236,11 +1286,18 @@ function drawBackdrop(now: number) {
     if (jump) (cam.cx = tx), (cam.cy = ty);
     cam.cx += (tx - cam.cx) * 0.04;
     cam.cy += (ty - cam.cy) * 0.04;
+  } else if (captureClose) {
+    // A still for looking closely at one corner of a shrine (tools/reel-capture.cjs).
+    cam.fitBoard(shrine.board);
+    cam.scale *= captureClose.zoom;
+    cam.yaw = 0;
+    cam.cx = captureClose.x;
+    cam.cy = captureClose.y;
   } else {
     cam.cx = shrine.board.width / 2;
     cam.cy = shrine.board.height / 2;
   }
-  world.render({ shrine, prev: f?.prev ?? null, snap: f?.snap ?? empty, t: f?.t ?? 1, me: -1, flames: f ? REEL_FLAMES : new Map(), hoverWisp: null, now });
+  world.render({ shrine, prev: f?.prev ?? null, snap: f?.snap ?? empty, t: f?.t ?? 1, me: location.search.includes("sightshot") ? 1 : -1, flames: f ? REEL_FLAMES : new Map(), hoverWisp: null, now });
   g.clearRect(0, 0, cam.w, cam.h);
 }
 
@@ -1252,6 +1309,7 @@ function drawBackdrop(now: number) {
 const reelCapture = new URLSearchParams(location.search).has("reelcapture");
 /** ?reelcapture: record this beat on another shrine (the mock game's other maps). */
 let captureShrine: string | null = null;
+let captureClose: { x: number; y: number; zoom: number } | null = null;
 let modelsAsked = false;
 function askModels() {
   if (modelsAsked) return;
@@ -1279,9 +1337,36 @@ setTimeout(askModels, 8000);
 function frame(now: number) {
   requestAnimationFrame(frame);
   if (reelCapture) return;
-  if (!room) return reel.start();
+  if (!room) {
+    showPreview(null);
+    showLoad(null);
+    return reel.start();
+  }
   reel.stop();
-  if (room.phase === "lobby") return drawBackdrop(now);
+  // The Performance slider's frame cap: skip this refresh if the last drawn frame is too recent.
+  const cap = perf().fps;
+  if (cap) {
+    const every = 1000 / cap - 1;
+    if (now - lastDrawn < every) return;
+    lastDrawn = now - Math.min(every, (now - lastDrawn) % every);
+  }
+  if (room.phase === "lobby") return drawLobby(now);
+  // Into a round whose shrine isn't built yet: put its picture and a note up for a frame first,
+  // because the build itself holds the page still.
+  const roundShrine = shrineFor(room.shrine, room.teams, room.seed);
+  if (snap && !(world?.built(roundShrine) ?? false)) {
+    if (!roundHold) {
+      roundHold = now;
+      askModels();
+      showPreview(room.shrine);
+      showLoad(`Building ${roundShrine.name}…`, null);
+      return;
+    }
+    if (now - roundHold < 120) return;
+  }
+  roundHold = 0;
+  showPreview(null);
+  roundLoad(roundShrine.name);
   if (backdropShrine) {
     // Into the round: back to the fixed play camera.
     backdropShrine = "";
@@ -1289,10 +1374,10 @@ function frame(now: number) {
     cam.scale = 0;
   }
   if (!snap) return;
-  const shrine = shrineFor(room.shrine, room.teams);
+  const shrine = shrineFor(room.shrine, room.teams, room.seed);
   if (!world) {
     world = new World(canvas, cam);
-    world.resize(cam.w, cam.h, window.devicePixelRatio || 1);
+    applyPerf();
   }
   cam.board = shrine.board;
   if (cam.scale === 0) {
@@ -1324,14 +1409,14 @@ function frame(now: number) {
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };
   world.render(st);
   drawOverlay(g, cam, st);
-  if (aim?.hover && mine) aim.ok = POWER_TARGET[aim.kind] === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
+  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
   drawMatch(g, cam, snap, prevSnap, t, now);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;
   if (lw) {
     const x = lw.px + (lw.x - lw.px) * t + 0.5, y = lw.py + (lw.y - lw.py) * t + 0.5;
-    const c = cam.toScreen(x, y, 0.75);
+    const c = world?.wispScreen(lw.id) ?? cam.toScreen(x, y, 0.75);
     const r = Math.max(16, cam.scale * 0.8);
     g.save();
     g.strokeStyle = mine?.mode === "push" ? "#ff8a8a" : "#ffffffcc";
@@ -1353,6 +1438,123 @@ function frame(now: number) {
 }
 requestAnimationFrame(frame);
 
+// ------------------------------------------------------------------ previews, loading and performance
+
+let lastDrawn = 0;
+let roundHold = 0;
+
+/** The still picture of a shrine (public/previews/, made by tools/previews.cjs), over the 3D canvas; null takes it down. */
+let previewOf: string | null = null;
+function showPreview(id: string | null) {
+  if (id === previewOf) return;
+  previewOf = id;
+  const el = $("preview");
+  el.hidden = !id;
+  if (id) el.style.backgroundImage = `url("previews/${id}.webp")`;
+}
+
+/** The loading note: its words, and how full the bar is (null: no bar yet, the build has no steps to count). */
+let loadShown = "";
+function showLoad(text: string | null, frac: number | null = null) {
+  const key = text === null ? "" : `${text}|${frac === null ? "" : Math.round(frac * 100)}`;
+  if (key === loadShown) return;
+  loadShown = key;
+  const el = $("loadbar");
+  el.hidden = text === null;
+  if (text === null) return;
+  $("loadbar-text").textContent = text;
+  el.classList.toggle("nobar", frac === null);
+  $("loadbar-fill").style.width = `${Math.round(Math.max(0, Math.min(1, frac ?? 0)) * 100)}%`;
+}
+
+/** Tell the player, once, about files that failed to load: the map still plays, but may look bare. */
+function reportLoadFailures() {
+  const bad = loadState().failed;
+  if (!bad.length) return;
+  toast(`${bad.length} piece${bad.length > 1 ? "s" : ""} of the map didn't load (${bad.slice(0, 2).join(", ")}${bad.length > 2 ? "…" : ""}). It may look bare.`);
+  clearLoadFailures();
+}
+
+/** How far along the files asked for since `base` are, as words and a fraction. */
+function loadProgress(name: string, base: number): [string, number] {
+  const ls = loadState();
+  const want = Math.max(1, ls.asked - base), got = Math.max(0, Math.min(want, ls.done - base));
+  return [`Loading ${name} · ${got} of ${want}`, got / want];
+}
+
+/**
+ * The lobby: the picked shrine's picture, at once. Behind it the 3D shrine is built once the vote
+ * has rested on it for a moment (how long is the Performance slider's), then a frame is drawn now
+ * and then while its models arrive, so the round opens without a wait. After that nothing is drawn
+ * at all, unless the slider is at Max, where the live shrine takes over from the picture.
+ */
+let lobbyKey = "";
+let lobbySince = 0;
+let lobbyDrawn = 0;
+let lobbyBase = 0;
+let lobbyStage: "wait" | "note" | "load" | "ready" = "wait";
+function drawLobby(now: number) {
+  if (!room) return;
+  const shrine = shrineFor(room.shrine, room.teams);
+  const key = `${room.shrine}~${room.teams}`;
+  if (key !== lobbyKey) {
+    lobbyKey = key;
+    lobbySince = now;
+    lobbyStage = "wait";
+    showLoad(null);
+  }
+  const p = perf();
+  if (lobbyStage !== "ready" || !p.liveLobby) showPreview(room.shrine);
+  if (lobbyStage === "wait") {
+    if (!p.preload || now - lobbySince < p.preload * 1000) return;
+    // One frame with the note up before the build, which holds the page still.
+    lobbyStage = "note";
+    lobbyBase = loadState().done;
+    askModels();
+    return showLoad(`Building ${shrine.name}…`, null);
+  }
+  if (lobbyStage === "note") {
+    drawBackdrop(now);
+    lobbyDrawn = now;
+    lobbyStage = "load";
+    return;
+  }
+  if (lobbyStage === "load") {
+    if (loadState().busy) {
+      // Models still arriving: draw now and then, so each is compiled and sent to the GPU as it lands.
+      if (now - lobbyDrawn > 800) {
+        drawBackdrop(now);
+        lobbyDrawn = now;
+      }
+      return showLoad(...loadProgress(shrine.name, lobbyBase));
+    }
+    drawBackdrop(now);
+    lobbyStage = "ready";
+    showLoad(null);
+    reportLoadFailures();
+    return;
+  }
+  if (!p.liveLobby) return;
+  showPreview(null);
+  drawBackdrop(now);
+}
+
+/** In a round: a slim note while the last of the shrine's models arrive, and word of any that failed. */
+let roundBase = -1;
+function roundLoad(name: string) {
+  const ls = loadState();
+  if (!ls.busy) {
+    if (roundBase >= 0) {
+      roundBase = -1;
+      showLoad(null);
+      reportLoadFailures();
+    } else if (loadShown) showLoad(null);
+    return;
+  }
+  if (roundBase < 0) roundBase = ls.done;
+  showLoad(...loadProgress(name, roundBase));
+}
+
 /** Big taps: a dashed ring around each wisp showing its click target. Ones your staff can work now are bright; the hovered one is solid. */
 function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number | undefined, hover: number | null, t: number, now: number) {
   if (!snap) return;
@@ -1361,7 +1563,7 @@ function drawBigTaps(g: CanvasRenderingContext2D, push: boolean, guild: number |
   g.lineWidth = 2;
   for (const w of snap.wisps) {
     const x = w.px + (w.x - w.px) * t + 0.5, y = w.py + (w.y - w.py) * t + 0.5;
-    const c = cam.toScreen(x, y, 0.75);
+    const c = world?.wispScreen(w.id) ?? cam.toScreen(x, y, 0.75);
     const usable = push || w.guild === guild;
     const on = w.id === hover;
     g.strokeStyle = push ? (usable ? "#ff8a8ad0" : "#ff8a8a50") : usable ? "#ffffffe0" : "#ffffff55";
@@ -1389,16 +1591,20 @@ if (urlCode && /^[a-z]{4}$/i.test(urlCode)) {
 // Read-only hook for the browser smoke test (tools/smoke.cjs).
 (window as unknown as { lanternfall: object }).lanternfall = {
   /** ?reelcapture only: draw reel beat `i` at `ms` on the clock (tools/reel-capture.cjs). */
-  reelFrame: (i: number, ms: number, shrine?: string) => {
+  reelFrame: (i: number, ms: number, shrine?: string, close?: { x: number; y: number; zoom: number }) => {
     if (!reelCapture) return;
     beat = i;
     captureShrine = shrine ?? null;
+    captureClose = close ?? null;
     drawBackdrop(ms);
   },
   snap: () => snap,
   room: () => room,
   me: () => me,
   toScreen: (x: number, y: number) => cam.toScreen(x, y),
+  /** ?reelcapture only: every shrine's id, and whether the 3D view still has files on the way (tools/previews.cjs). */
+  shrines: () => allShrines().map((s) => s.id),
+  loading: () => loadState().busy,
 };
 
 // ------------------------------------------------------------------ debug overlay
@@ -1428,7 +1634,7 @@ function debugTick(s: GameSnapshot, bots: BotDebug[]) {
     debugLog.length = 0;
   }
   lastDebugTick = s.tick;
-  const shrine = room ? shrineFor(room.shrine, room.teams) : null;
+  const shrine = room ? shrineFor(room.shrine, room.teams, room.seed) : null;
   const c = shrine?.board.center ?? { x: 0, y: 0 };
   const off = (x: number, y: number) => `(${x - c.x >= 0 ? "+" : ""}${x - c.x},${y - c.y >= 0 ? "+" : ""}${y - c.y})`;
   const you = s.players.find((p) => p.id === me);

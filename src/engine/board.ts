@@ -59,7 +59,20 @@ export enum Tile {
   High = 21,
   /** Stairs: open floor that joins high ground and low. */
   Stair = 22,
+  /** A slide: steep ground off a height. On foot you can only go down it, the way it faces (east, west, south, north); wisps cross it either way. */
+  SlideE = 23,
+  SlideW = 24,
+  SlideS = 25,
+  SlideN = 26,
+  /** A thin hedge: it blocks the way and the view like a wall until someone cuts it, and it grows back. */
+  Hedge = 27,
+  /** A teleport stone: whoever or whatever comes to rest on one is at its partner. Open ground. */
+  Stone = 28,
 }
+
+/** The way a slide tile runs downhill, or null for any other tile. */
+export const slideDir = (t: Tile): [number, number] | null =>
+  t === Tile.SlideE ? [1, 0] : t === Tile.SlideW ? [-1, 0] : t === Tile.SlideS ? [0, 1] : t === Tile.SlideN ? [0, -1] : null;
 
 /** A tile's height: 1 on high ground, 0 everywhere else (stairs count as low for a wisp). */
 export const levelOf = (t: Tile) => (t === Tile.High ? 1 : 0);
@@ -149,6 +162,7 @@ export class Board {
     if (who === Mover.Wisp && this.shade && this.inside(p) && this.shade[p.y * this.width + p.x]) return false;
     switch (t) {
       case Tile.Wall:
+      case Tile.Hedge:
         return false;
       case Tile.Rock:
       case Tile.Edge:
@@ -178,7 +192,13 @@ export class Board {
     if (who === Mover.Walker) {
       // A ledge: on foot you change level only by the stairs.
       const a = this.tile(p), z = this.tile(to);
-      if (levelOf(a) !== levelOf(z) && a !== Tile.Stair && z !== Tile.Stair) return false;
+      const sa = slideDir(a), sz = slideDir(z);
+      // (A teleport stone lies on whatever ground is round it.)
+      const joins = (t: Tile) => t === Tile.Stair || t === Tile.Stone;
+      if (levelOf(a) !== levelOf(z) && !joins(a) && !joins(z) && !sa && !sz) return false;
+      // A slide only goes down: you step onto it and along it the way it runs, never against it or across it.
+      if (sz && dx * sz[0] + dy * sz[1] <= 0) return false;
+      if (sa && dx * sa[0] + dy * sa[1] <= 0) return false;
     }
     if (dx !== 0 && dy !== 0) {
       return this.passable(pt(p.x + dx, p.y), who) && this.passable(pt(p.x, p.y + dy), who);

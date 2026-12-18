@@ -4,9 +4,9 @@
 
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
-import { SHRINE_DEFS, shrineById, shrineFor } from "../engine/maps.js";
+import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { TOKEN_RATES, type UseItem } from "../engine/powerups.js";
-import { FLAMES, MATCH_MODES, MATCH_SECONDS, MATCH_TARGET, SCORE_CAP_SECONDS, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -45,11 +45,26 @@ export class Room {
   private game: Game | null = null;
   private stop: (() => void) | null = null;
   private teams = 2;
-  /** Power-ups on the field (the multiplayer demo), off by default. */
+  /** Power-ups on the field: on by default, a token every 20 s, and golden wisps with them. */
   /** How often power-up tokens appear (index into TOKEN_RATES); 0, Never, means power-ups are off. */
-  private tokenRate = 0;
+  private tokenRate = TOKEN_RATES.findIndex((r) => r.seconds === 20);
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
-  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: false };
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true };
+  /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
+  private lengthSet = false;
+
+  /** The round's length as it will be played: the host's pick, kept inside what the match type allows, or the shrine's own Bonfire length. */
+  private range() {
+    // A shrine can set its own Bonfire lengths (Thornwood Maze runs 6 to 12 minutes).
+    const own = this.match.mode === "bonfire" ? shrineFor(this.leading(), this.teams).bonfireRange : undefined;
+    return own ? { min: own[0], max: own[1], step: 30 } : secondsRange(this.match.mode);
+  }
+
+  private seconds(): number {
+    const r = this.range();
+    const own = this.match.mode === "bonfire" && !this.lengthSet ? shrineById(this.leading()).bonfireSeconds : undefined;
+    return Math.min(r.max, Math.max(r.min, own ?? this.match.seconds));
+  }
   private get powerups() {
     return this.tokenRate > 0;
   }
@@ -132,7 +147,7 @@ export class Room {
     this.fixHost();
     send({ t: "welcome", you: seat.id, token: seat.token });
     this.broadcastRoom();
-    if (this.game) send({ t: "tick", snap: this.game.snapshot(), tickMs: TICK_MS });
+    if (this.game) send({ t: "tick", snap: this.game.snapshotFor(seat.id), tickMs: TICK_MS });
     return seat;
   }
 
@@ -184,7 +199,10 @@ export class Room {
           typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
         if (msg.mode && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
-        if (steps(msg.seconds, MATCH_SECONDS)) this.match.seconds = msg.seconds!;
+        if (steps(msg.seconds, this.range())) {
+          this.match.seconds = msg.seconds!;
+          this.lengthSet = true;
+        }
         if (steps(msg.target, MATCH_TARGET)) this.match.target = msg.target!;
         return this.broadcastRoom();
       }
@@ -267,7 +285,7 @@ export class Room {
    */
   private leading(): string {
     // Only shrines built for this match type count; a Bonfire-only shrine isn't offered for Timed.
-    const fits = (id: string) => shrineById(id).modes.includes(this.match.mode);
+    const fits = (id: string) => shrineById(id).modes.includes(this.match.mode) && shrineById(id).maxGuilds >= this.teams;
     const fallback = fits(this.shrine) ? this.shrine : (SHRINE_DEFS.find((d) => fits(d.id))?.id ?? this.shrine);
     const count = new Map<string, number>();
     for (const s of this.seats) if (s.vote && fits(s.vote) && s.connected && !s.bot) count.set(s.vote, (count.get(s.vote) ?? 0) + 1);
@@ -284,14 +302,15 @@ export class Room {
     const connected = this.seats.filter((s) => s.connected);
     if (connected.length === 0) return;
     this.game = new Game(
-      shrineFor((this.shrine = this.leading()), this.teams),
+      // A maze map is redrawn for every round.
+      shrineFor((this.shrine = this.leading()), this.teams, (this.mazeSeed = reshuffles(this.shrine) ? 1 + (this.seed() % 2147483646) : 0)),
       connected.map((s) => ({ id: s.id, guild: s.guild, name: s.name })),
       this.seed(),
       undefined,
       {
         powerups: this.powerups,
         tokenGap: TOKEN_RATES[this.tokenRate]!.gap,
-        roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.match.seconds : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
         target: this.match.mode === "score" ? this.match.target : undefined,
         bonfire: this.match.mode === "bonfire",
         lastLight: this.match.mode === "lastlight",
@@ -342,9 +361,18 @@ export class Room {
     const bots = this.seats
       .filter((s) => s.bot)
       .map((s) => ({ id: s.id, name: s.name, guild: s.guild, level: `${s.botLevel ?? "custom"}${s.bot!.coop ? ", co-op on" : ", co-op off"}`, role: "solo", intent: "", ...traces.get(s.id) }));
-    const m: ServerMsg = { t: "tick", snap: this.game.snapshot(), tickMs: TICK_MS, bots };
-    for (const s of this.seats) s.send?.(m);
+    const snap = this.game.snapshot();
+    if (!this.game.shrine.gimmicks.maze) {
+      const m: ServerMsg = { t: "tick", snap, tickMs: TICK_MS, bots };
+      for (const s of this.seats) s.send?.(m);
+      return;
+    }
+    // Blocked sight: each player is sent only what they can see, and no bot notes (they'd give places away).
+    for (const s of this.seats) s.send?.({ t: "tick", snap: this.game.snapshotFor(s.id, snap), tickMs: TICK_MS });
   }
+
+  /** The seed of the maze being played, on a map that's redrawn each round; 0 otherwise. */
+  private mazeSeed = 0;
 
   view(): RoomView {
     return {
@@ -353,9 +381,10 @@ export class Room {
       host: this.host,
       shrine: this.leading(),
       teams: this.teams,
+      ...(this.mazeSeed && reshuffles(this.leading()) ? { seed: this.mazeSeed } : {}),
       powerups: this.powerups,
       tokenRate: this.tokenRate,
-      match: { ...this.match },
+      match: { ...this.match, seconds: this.seconds() },
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,

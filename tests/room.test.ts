@@ -1,5 +1,6 @@
+import { TOKEN_RATES } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
-import { Game, ROUND_TICKS, COUNTDOWN_TICKS } from "../src/engine/game.js";
+import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
@@ -78,10 +79,14 @@ describe("room", () => {
     const b = client(room);
     a.send({ t: "hello", name: "Ada" });
     b.send({ t: "hello", name: "Bo" });
-    expect(a.last("room")!.room).toMatchObject({ tokenRate: 0, powerups: false });
+    // A new room has power-ups on, a token every 20 s.
+    const every20 = TOKEN_RATES.findIndex((r) => r.seconds === 20);
+    expect(a.last("room")!.room).toMatchObject({ tokenRate: every20, powerups: true });
     b.send({ t: "tokenRate", rate: 4 }); // not host: ignored
     a.send({ t: "tokenRate", rate: 99 }); // out of range: ignored
-    expect(a.last("room")!.room.tokenRate).toBe(0);
+    expect(a.last("room")!.room.tokenRate).toBe(every20);
+    a.send({ t: "tokenRate", rate: 0 });
+    expect(b.last("room")!.room).toMatchObject({ tokenRate: 0, powerups: false });
     a.send({ t: "tokenRate", rate: 1 });
     expect(b.last("room")!.room).toMatchObject({ tokenRate: 1, powerups: true });
     a.send({ t: "start" });
@@ -89,12 +94,100 @@ describe("room", () => {
     expect(a.last("tick")!.snap.power).toBeDefined();
   });
 
+  it("bonfire runs 3 to 10 minutes, and a big bonfire shrine sets 4 minutes until the host picks", () => {
+    const room = new Room("ABCD", manualClock(), () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "match", mode: "bonfire" });
+    // The timed default of 2:00 is under Bonfire's range, so a shrine with no length of its own plays at 3:00.
+    a.send({ t: "shrine", shrine: "moss-hollow" });
+    expect(a.last("room")!.room.match.seconds).toBe(180);
+    a.send({ t: "shrine", shrine: "six-hearths" });
+    expect(a.last("room")!.room.match.seconds).toBe(240);
+    a.send({ t: "shrine", shrine: "ember-road" });
+    expect(a.last("room")!.room.match.seconds).toBe(240);
+    // Thornwood Maze is long to cross: it runs 6 to 12 minutes, and opens at 6.
+    a.send({ t: "shrine", shrine: "thornwood-maze" });
+    expect(a.last("room")!.room.match.seconds).toBe(360);
+    a.send({ t: "match", seconds: 720 });
+    expect(a.last("room")!.room.match.seconds).toBe(720);
+    a.send({ t: "match", seconds: 300 }); // under the maze's six minutes: ignored
+    expect(a.last("room")!.room.match.seconds).toBe(720);
+    // With four guilds it is a bigger maze, and may run to 18 minutes.
+    a.send({ t: "teams", teams: 4 });
+    a.send({ t: "match", seconds: 1080 });
+    expect(a.last("room")!.room.match.seconds).toBe(1080);
+    a.send({ t: "teams", teams: 2 });
+    expect(a.last("room")!.room.match.seconds).toBe(720);
+    a.send({ t: "shrine", shrine: "ember-road" });
+    expect(a.last("room")!.room.match.seconds).toBe(600);
+    a.send({ t: "match", seconds: 240 });
+    a.send({ t: "match", seconds: 60 }); // under Bonfire's three minutes: ignored
+    expect(a.last("room")!.room.match.seconds).toBe(240);
+    a.send({ t: "match", seconds: 600 });
+    expect(a.last("room")!.room.match.seconds).toBe(600);
+    // Back on a timed round, ten minutes is over the top, so it plays at five.
+    a.send({ t: "match", mode: "timed" });
+    expect(a.last("room")!.room.match.seconds).toBe(300);
+  });
+
+  it("Thornwood Maze sends each player only what they can see", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "match", mode: "bonfire" });
+    a.send({ t: "shrine", shrine: "thornwood-maze" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const sa = a.last("tick")!.snap, sb = b.last("tick")!.snap;
+    const ga = sa.players[0]!.guild, gb = sb.players[0]!.guild;
+    expect(ga).not.toBe(gb);
+    // Each sees their own guild only: the rival's gate is across the maze.
+    expect(sa.players.every((p) => p.guild === ga)).toBe(true);
+    expect(sb.players.every((p) => p.guild === gb)).toBe(true);
+    expect(sa.wisps.some((w) => w.guild === ga)).toBe(true);
+    expect(sa.wisps.length).toBeLessThan(30);
+  });
+
+  it("Thornwood Maze is redrawn for every round, and tells each screen which maze it is", () => {
+    const clock = manualClock();
+    let n = 100;
+    const room = new Room("ABCD", clock, () => n++);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "match", mode: "bonfire" });
+    expect(a.last("room")!.room.seed).toBeUndefined();
+    a.send({ t: "shrine", shrine: "thornwood-maze" });
+    a.send({ t: "start" });
+    const first = a.last("room")!.room.seed;
+    expect(first).toBeGreaterThan(0);
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    // The round is played on that maze: the player stands at its gate.
+    const me = a.last("tick")!.snap.players[0]!;
+    const maze = shrineFor("thornwood-maze", 2, first);
+    expect(maze.seed).toBe(first);
+    expect(maze.starts.some((st) => st.some((p) => p.x === me.x && p.y === me.y))).toBe(true);
+    for (let i = 0; i < 700; i++) clock.fire();
+    expect(a.last("room")!.room.phase).toBe("results");
+    a.send({ t: "lobby" });
+    a.send({ t: "start" });
+    expect(a.last("room")!.room.seed).toBeGreaterThan(0);
+    expect(a.last("room")!.room.seed).not.toBe(first);
+    // Another map has no seed.
+    for (let i = 0; i < COUNTDOWN_TICKS + 700; i++) clock.fire();
+    a.send({ t: "lobby" });
+    a.send({ t: "shrine", shrine: "ember-road" });
+    expect(a.last("room")!.room.seed).toBeUndefined();
+  });
+
   it("match settings: a timed round of the chosen length, or a race to a score", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
-    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: false });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true });
     a.send({ t: "match", seconds: 301 }); // off the steps: ignored
     a.send({ t: "match", seconds: 60 });
     expect(a.last("room")!.room.match.seconds).toBe(60);
@@ -116,12 +209,12 @@ describe("room", () => {
     for (let i = 0; i < 120; i++) clock.fire(); // nobody banks, so every flame goes out
     expect(a.last("room")!.room.phase).toBe("results");
     a.send({ t: "lobby" });
-    a.send({ t: "match", mode: "bonfire", seconds: 90 });
+    a.send({ t: "match", mode: "bonfire", seconds: 180 });
     a.send({ t: "start" });
-    for (let i = 0; i < COUNTDOWN_TICKS + 150; i++) clock.fire();
+    for (let i = 0; i < COUNTDOWN_TICKS + 300; i++) clock.fire();
     expect(a.last("room")!.room.phase).toBe("results");
     expect(a.last("tick")!.snap.bonfire).toBeDefined();
-    expect(a.last("tick")!.snap.tick).toBe(150); // 90 s
+    expect(a.last("tick")!.snap.tick).toBe(300); // 180 s
   });
 
   it("lets a player reconnect with their token mid-round", () => {
@@ -202,29 +295,40 @@ describe("the bot banks wisps on every shrine", () => {
     expect(g.scores[0]).toBeGreaterThanOrEqual(15);
   });
   for (const shrine of allShrines()) {
-    it(`${shrine.name}: banks alone round the archways, but not too fast`, () => {
-      const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3);
-      for (let t = 0; t < ROUND_TICKS; t++) {
+    // A big Bonfire shrine is played as Bonfire, at its own length: it's only offered that way, and
+    // its brazier is too far from the gates for a two-minute timed round.
+    const bonfire = shrine.bonfireHold > 0;
+    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : ROUND_TICKS;
+    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : {};
+    it(`${shrine.name}: ${bonfire ? "holds the bonfire alone" : "banks alone round the archways, but not too fast"}`, () => {
+      const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3, undefined, opts);
+      for (let t = 0; t < ticks; t++) {
         const cmd = botCommand(g, 1, solo);
         if (cmd) g.command(1, cmd);
         g.step();
       }
       expect(g.scores[0]).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 3);
-      // The big islands are the low-scoring ones.
-      expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : 30);
+      // The big islands are the low-scoring ones. (Bonfire has no banking to pace.)
+      if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : 30);
     });
-    it(`${shrine.name}: every guild scores in a four-guild round`, () => {
+    // A shrine drawn whole for two guilds has no four-guild board to play.
+    it.skipIf(shrine.maxGuilds < 4)(`${shrine.name}: every guild scores in a four-guild round`, () => {
       const four = shrineFor(shrine.id, 4);
       const roster = [0, 1, 2, 3].map((g) => ({ id: g + 1, guild: g as 0 | 1 | 2 | 3, name: `B${g}` }));
-      const g = new Game(four, roster, 3);
-      for (let t = 0; t < ROUND_TICKS; t++) {
+      const g = new Game(four, roster, 3, undefined, opts);
+      for (let t = 0; t < ticks; t++) {
         for (const r of roster) {
           const cmd = botCommand(g, r.id, solo);
           if (cmd) g.command(r.id, cmd);
         }
         g.step();
       }
-      for (const n of g.scores) expect(n).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 2);
+      if (bonfire) {
+        // Bonfire pays only the guild holding the ring, so not every guild need score: someone
+        // must, and nobody may be left standing at their gate.
+        expect(Math.max(...g.scores)).toBeGreaterThanOrEqual(1);
+        for (const p of g.players) expect(Math.hypot(p.pos.x - four.starts[p.guild]![0]!.x, p.pos.y - four.starts[p.guild]![0]!.y)).toBeGreaterThan(8);
+      } else for (const n of g.scores) expect(n).toBeGreaterThanOrEqual(BIG.includes(shrine.id) ? 1 : 2);
     });
   }
 });

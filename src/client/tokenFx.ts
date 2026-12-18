@@ -589,6 +589,47 @@ export class TokenFx {
           if (Math.random() < dt * 3) motes.emit(V(rnd(-1, 1), rnd(-0.6, 0.2), rnd(-1, 1)).normalize().multiplyScalar(S * 0.35), V(0, S * 0.45, 0), { life: 1.3, size0: S * 0.1, size1: 0, twinkle: 10 });
         };
       }
+      // Tailwind (speed): three mint gusts spiral up and round the feather, trailing wisps. Every 3.5 s
+      // a gust whips them round three times as fast, flicks a ring out along the ground and throws streaks past.
+      case "speed": {
+        const beat = new Beat(3.5, off);
+        const glow = sprite("dot", col, 1.2);
+        this.float.add(glow);
+        const heads = [0, 1, 2].map(() => {
+          const h = sprite("dot", "#f2fff8", 2.4);
+          this.float.add(h);
+          return h;
+        });
+        const ring = groundDecal("ring", col, 1.7);
+        this.root.add(ring);
+        const trail = this.pool("dot", col, 2.2);
+        const streaks = this.pool("star", "#eafff4", 2);
+        let spin = 0;
+        return (t, dt) => {
+          const b = beat.at(t);
+          const gust = b < 0.7 ? Math.sin((b / 0.7) * Math.PI) : 0;
+          spin += dt * (2.4 + 5 * gust);
+          glow.scale.setScalar(S * (0.22 + 0.03 * Math.sin(t * 5) + 0.14 * gust));
+          heads.forEach((h, i) => {
+            const u = (spin * 0.16 + i / 3) % 1; // climbs the helix, then starts again at the bottom
+            const a = spin + (i * Math.PI * 2) / 3;
+            const r = S * (0.46 - 0.12 * u);
+            h.position.copy(onRing(r, a, S * (-0.42 + 0.84 * u)));
+            const fade = Math.sin(u * Math.PI);
+            h.scale.setScalar(S * (0.09 + 0.05 * gust) * (0.4 + 0.6 * fade));
+            if (Math.random() < dt * (24 + 30 * gust)) trail.emit(h.position, V(), { life: 0.35 + 0.15 * gust, size0: S * 0.08 * fade, size1: 0, alpha: 0.8 });
+          });
+          const u = (b - 0.05) / 0.9;
+          ring.visible = u > 0 && u < 1;
+          ring.position.y = 0.02;
+          ring.scale.setScalar(S * (0.6 + 3 * u));
+          (ring.material as THREE.MeshBasicMaterial).opacity = (1 - u) * 0.6;
+          if (gust > 0.3 && Math.random() < dt * 26) {
+            const a = rnd(0, Math.PI * 2);
+            streaks.emit(onRing(S * 0.55, a, rnd(-0.3, 0.35) * S), onRing(S * 2.6, a + Math.PI / 2, 0), { life: 0.4, size0: S * 0.1, size1: 0 });
+          }
+        };
+      }
     }
   }
 }

@@ -8,9 +8,9 @@ import { Mover, Tile, cheb, type Board, type Pt } from "./board.js";
 /** Seconds to ticks on the 600 ms clock, rounded down (20 s is 33 ticks). */
 const s = (sec: number) => Math.floor(sec / 0.6);
 
-export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar" | "fetch" | "reach";
+export type PowerKind = "double" | "chain" | "freeze" | "tide" | "eye" | "wall" | "dark" | "jump" | "inertia" | "mud" | "flare" | "solar" | "fetch" | "reach" | "speed";
 
-/** The power-ups built so far, in the order of the design doc. */
+/** The power-ups that turn up at random, in the order of the design doc. (Tailwind, `speed`, is Thornwood Maze's own and isn't one of them.) */
 export const POWER_KINDS: readonly PowerKind[] = ["double", "chain", "freeze", "tide", "eye", "wall", "dark", "jump", "inertia", "mud", "flare", "solar", "fetch", "reach"];
 
 /** What each one asks for when it's used: a spot on the map, a lamplighter, or nothing. */
@@ -29,6 +29,7 @@ export const POWER_TARGET: Record<PowerKind, "spot" | "player" | null> = {
   solar: null,
   fetch: null,
   reach: null,
+  speed: null,
 };
 
 export const POWER_NAMES: Record<PowerKind, string> = {
@@ -46,6 +47,7 @@ export const POWER_NAMES: Record<PowerKind, string> = {
   solar: "Solar",
   fetch: "Fetcher",
   reach: "Moonbeam",
+  speed: "Tailwind",
 };
 
 export const POWER_BLURBS: Record<PowerKind, string> = {
@@ -63,6 +65,7 @@ export const POWER_BLURBS: Record<PowerKind, string> = {
   solar: "Orbs you click are solar charged: worth 2, and nothing stops them.",
   fetch: "Two lantern bugs each carry one of your orbs to the brazier. Any pull or push breaks them.",
   reach: "For 5 s your pulls and pushes reach twice as far.",
+  speed: "For 10 s you run half as fast again.",
 };
 
 /** Colour of each power-up's token and effects (code-drawn, no art). */
@@ -81,6 +84,7 @@ export const POWER_COLORS: Record<PowerKind, string> = {
   solar: "#ffd23a",
   fetch: "#ffb347",
   reach: "#bcd4ff",
+  speed: "#8ef0c0",
 };
 
 export const POWER = {
@@ -91,6 +95,9 @@ export const POWER = {
   /** Moonbeam: pulls and pushes reach twice as far for 5 s. */
   reach: s(5),
   reachTimes: 2,
+  /** Tailwind: running covers 3 tiles a tick, not 2, for 10 s. */
+  speed: s(10),
+  speedSteps: 3,
   /** Mud: 8 s without running. */
   mud: s(8),
   /** Earth Wall stands 15 s. */
@@ -118,6 +125,8 @@ export const POWER = {
   solarCharge: s(20),
   /** Fetcher: lantern bugs summoned, each after its own orb. */
   fetchBugs: 2,
+  /** Bonfire: the Fetcher's drop tile must be this near you (your pull's reach). */
+  fetchReach: 10,
   /** A lantern bug fades after this long, wherever it is. */
   fetchLife: s(45),
   /** Evil Eye: the offspring wakes 15 s after it's placed and lives 20 s. */
@@ -225,7 +234,7 @@ export interface PowerSnapshot {
   /** Orbs coasting under Inertia, by id. */
   coast: number[];
   /** Offspring from Evil Eyes: asleep (wakes in `wake` ticks) or hunting (`left` ticks to live). */
-  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number; face: number }[];
+  eyes: { id: number; guild: number; x: number; y: number; px: number; py: number; wake: number; left: number; warn: number | null; warnLeft: number; face: number; roam?: boolean }[];
   /** Fetcher lantern bugs: where they are, the orb they are after, and whether they carry it. */
   bugs: { id: number; guild: number; x: number; y: number; px: number; py: number; wisp: number; carrying: boolean }[];
   /** Darkness: ticks until it falls, and ticks of dark left. */
@@ -239,6 +248,11 @@ export const WALL_GROUND: readonly Tile[] = [Tile.Floor, Tile.Bloom, Tile.Glyph]
  * Can this item go on this spot, as far as the ground goes? The engine also checks nothing is
  * standing there; the client uses this to show a bad spot before you click.
  */
+/** How an item is aimed. In Bonfire the Fetcher needs a tile to bring your orbs to; elsewhere it flies them to the brazier. */
+export function powerTarget(kind: PowerKind, bonfire: boolean): "spot" | "player" | null {
+  return kind === "fetch" && bonfire ? "spot" : POWER_TARGET[kind];
+}
+
 export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean {
   if (!board.inside(at)) return false;
   switch (kind) {
@@ -250,6 +264,8 @@ export function spotOk(kind: PowerKind, board: Board, from: Pt, at: Pt): boolean
     case "freeze":
     case "flare":
       return cheb(from, at) <= POWER.placeReach;
+    case "fetch":
+      return cheb(from, at) <= POWER.fetchReach && board.passable(at, Mover.Walker);
     default:
       return true;
   }

@@ -9,12 +9,33 @@
 //   1  Dawn start   2  Dusk start   :  rift (open sky: wisps float over, nobody walks)
 //   U  high ground (one level up)   S  stairs between high ground and low
 //   L  street lantern   G  lantern-lit bridge (there only while its nearest lantern burns)
+//   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
+import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
+import { mazeLayout } from "./maze.js";
+
+/** A set piece from a shrine's model kit. */
+export interface Dress {
+  kit: string;
+  x: number;
+  y: number;
+  /** Quarter turns clockwise seen from above. */
+  turn?: number;
+  /** A free turn in radians (three.js rotation.y), for pieces a kit's layout places; used instead of `turn`. */
+  yaw?: number;
+  /** Height above the ground, for a flat piece that must lie just over the floor. */
+  lift?: number;
+  scale?: number;
+}
 
 export interface ShrineDef {
+  /** Set pieces to stand on the board (see Dress). */
+  dress?: Dress[];
+  /** House plots as [x, y, w, d] from the centre, drawn for the west half and mirrored: one house each. */
+  plots?: number[][];
   id: string;
   name: string;
   blurb: string;
@@ -37,6 +58,10 @@ export interface ShrineDef {
   gimmicks?: Gimmicks;
   /** A share of wisps (0..1) that appear in a second, farther band instead. */
   farSpawns?: { band: [number, number]; share: number };
+  /** A share of wisps (0..1) appear on the market tiles (`z`) instead: the bazaars of a town. */
+  marketShare?: number;
+  /** The most wisps one walk-in court (a joined patch of market tiles) holds at once. */
+  marketCap?: number;
   /** A share of wisps appear on pools in this band instead (of those not sent far out). */
   poolSpawns?: { band: [number, number]; share: number };
   /**
@@ -47,6 +72,29 @@ export interface ShrineDef {
   hearths?: "clockwise" | "road";
   /** Match types this shrine is offered for (default: all of them). */
   modes?: MatchMode[];
+  /** A big Bonfire shrine: the length a Bonfire round here runs unless the host picks one. */
+  bonfireSeconds?: number;
+  /**
+   * A four-guild board drawn as its own map: the whole grid at play size, the same from all four
+   * sides. Without it the four-guild board is the two-guild one's north-west quarter turned four times.
+   */
+  fourRows?: string[];
+  /** What differs on the four-guild board: gimmicks placed by tile (they replace the two-guild ones of the same name) and its Bonfire lengths. */
+  four?: { gimmicks?: Partial<Gimmicks>; bonfireRange?: [number, number] };
+  /**
+   * The two-guild board drawn whole, at play size, when the two sides are not each other turned round:
+   * the routes match in length, but the land about them need not. `rows` is then unused.
+   */
+  fullRows?: string[];
+  /** A shrine with its own Bonfire lengths: the shortest and longest round, in seconds (default 3 to 10 minutes). */
+  bonfireRange?: [number, number];
+  /** A big Bonfire shrine: how long the fire burns in one place, in ticks (default BONFIRE.hold), since the walk between hearths is long. */
+  bonfireHold?: number;
+  /** And how long it takes to move on, in ticks (default BONFIRE.travel). 92 + 8 is one minute a hearth. */
+  bonfireTravel?: number;
+  /** A big shrine: wisps per guild (default 3), and how many of them always wait by that guild's own gate. */
+  wisps?: number;
+  gateWisps?: number;
 }
 
 export interface Gimmicks {
@@ -63,6 +111,8 @@ export interface Gimmicks {
   vents?: number;
   /** Portcullises change every this many ticks: east and west gates open while north and south are shut, then the other way. */
   portcullis?: number;
+  /** Side doors (`=`) in a town wall: the north one stands open for this many ticks, then the south one, never both. */
+  sideDoors?: number;
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
@@ -71,10 +121,48 @@ export interface Gimmicks {
   drawbridges?: boolean;
   /** Thin ice: every ice tile cracks a little each time someone steps onto it, breaks to water once they step off the last time, and freezes back later. */
   thinIce?: boolean;
+  /** A town wall round the board: its corners, in tiles from the centre. */
+  townWall?: [number, number][];
   /** Lanterns (`L`) light when a wisp passes beside them; each lantern-lit bridge (`G`) is only there while its nearest lantern burns. */
   lanterns?: boolean;
-  /** Turntable spokes (`T`): two opposite spokes are down at a time, an eighth of a turn on every this many ticks. */
+  /**
+   * The Great Wheel (`T` spokes at all eight points): four spokes in a cross are down at a time. Every
+   * this many ticks the wheel swings an eighth of a turn and carries whoever stands on a spoke.
+   */
   turntable?: number;
+  /**
+   * Gatehouses round the Great Wheel: one at each of the four main landings (west, east, north, south), this
+   * many tiles from the centre. Each is two towers with a doorway between: you walk through, and the
+   * towers block sight.
+   */
+  gatehouses?: number;
+  /**
+   * Steam vents: each puffs a cloud of radius `r` for `on` ticks out of every `period`, one after
+   * another. Steam hides what's inside it, like mist. `at` is each vent's place from the centre; the
+   * other guilds' vents are these turned round.
+   */
+  steam?: { period: number; on: number; r: number; at: [number, number][]; at4?: [number, number][] };
+  /** A hedge maze: its walls are hedges, and (on screen) you see only what you have a clear line to. */
+  maze?: boolean;
+  /** Teleport stones (`O`), in pairs: [x, y, x, y] in board tiles. Whoever or whatever comes to rest on one is at the other. */
+  stones?: number[][];
+  /** Groves: [fist x, fist y, prize x, prize y] in tiles from the centre. A fist guards each grove's timed power-up. */
+  groves?: number[][];
+  /**
+   * Day and night: the round alternates `day` ticks of daylight and `night` ticks of dark, starting in
+   * daylight. At night only the hearths and a guild's own lamp posts are lit ground.
+   */
+  nightfall?: { day: number; night: number };
+  /**
+   * Lamp posts (`L`): by day, a guild standing alone beside one for `hold` ticks takes it. At night it
+   * lights the ground within `r` tiles for that guild only.
+   */
+  lampPosts?: { r: number; hold: number };
+  /**
+   * Ember gusts: every `every` ticks the next hearth round blows down its lane to the middle, over the
+   * lane tiles from `from` to `from + len` steps out. Whoever stands there is knocked back down the lane.
+   */
+  gusts?: { every: number; from: number; len: number };
   /**
    * A sundial: two shadows, opposite each other, run from the archways to the coast and swing an
    * eighth of a turn every this many ticks. A wisp can't be pulled into a shadow; walkers cross freely.
@@ -359,6 +447,8 @@ export function ringWalls(ring: Ring): Pt[] {
 
 export interface Shrine {
   id: string;
+  /** A maze redrawn from a seed (`shrineFor` with a seed) carries it; the map as first drawn has none. */
+  seed?: number;
   name: string;
   blurb: string;
   board: Board;
@@ -371,6 +461,8 @@ export interface Shrine {
   /** A farther-out field that a share of wisps appear in instead (empty for none). */
   farField: Pt[];
   farShare: number;
+  /** If set, the far field is split into courts (joined patches) and none holds more wisps than this. */
+  farCap: number;
   /** Pool tiles that a share of wisps appear on instead (empty for none). */
   poolField: Pt[];
   poolShare: number;
@@ -390,6 +482,32 @@ export interface Shrine {
   hearths: Pt[];
   hearthRoute: "clockwise" | "road" | null;
   modes: MatchMode[];
+  /** The length a Bonfire round here runs unless the host picks one. */
+  bonfireSeconds?: number;
+  /** This shrine's own shortest and longest Bonfire round, in seconds, if it has them. */
+  bonfireRange?: [number, number];
+  /** How long the bonfire burns in one place here, in ticks (0: the usual time). */
+  bonfireHold: number;
+  bonfireTravel: number;
+  /** Wall tiles that are crags (drawn `M`): impassable mountain between roads, by tile index. */
+  crags: number[];
+  /** Wall tiles that are a town's rampart (drawn `W`): the town wall itself stands on them. */
+  rampart: number[];
+  /** Set pieces to stand on the board, by kit name: tiles from the centre, a turn in quarter circles. */
+  dress: Dress[];
+  /** One house per plot, as [x, y, w, d] in board tiles. */
+  plots: number[][];
+  /** Wall tiles that are snowed-in gardens (drawn `N`): impassable, but open ground to look at. */
+  snow: number[];
+  /** Wall tiles that are walled fields (drawn `F`): impassable, drawn as open meadow. */
+  fields: number[];
+  /** Drawn whole (`fullRows`): the two sides match in their routes, not tile for tile. */
+  lopsided: boolean;
+  /** The most guilds this shrine has been drawn for. A shrine drawn whole for two has no four-guild board yet. */
+  maxGuilds: number;
+  /** Wisps per guild here (0: the usual number), and how many always wait by that guild's own gate. */
+  wisps: number;
+  gateWisps: number;
 }
 
 /**
@@ -915,195 +1033,799 @@ export const SHRINE_DEFS: ShrineDef[] = [
   {
     id: "six-hearths",
     name: "Six Hearths",
-    blurb: "Built for Bonfire. Six raised hearths ring a dry well, each with its own way in: one on a sheet of ice, one in a colonnade, one in a walled garden with a pool beside it. The fire visits them clockwise, so you always know where it goes next.",
-    isle: { radius: 13.2, squareness: 2.1, coves: 0.05, heads: 0.04, seed: 53 },
+    blurb: "Built for Bonfire. A walled oasis town of six great hearths where the lit country ends. By day you take the lamp posts along the streets; at night each one lights a pool of ground for the guild that holds it, and the dark has something in it. Wisps gather in the two bazaars, a side door in the wall stands open in turn, and each hearth blows embers down its street on a steady beat.",
+    // Drawn whole at play size by tools/six-hearths-plan.py, block by block, with every set piece (src/engine/sixHearthsPlan.ts):
+    // streets, walls (#), closed yards and open desert (F), the walk-in bazaars and caravanserais (z) with their
+    // stalls (o), high ground (U) and its stairs (S), the side doors (=) and open sky (X).
+    scale: 1,
     rings: [],
+    gimmicks: { nightfall: { day: 83, night: 42 }, lampPosts: { r: 5.5, hold: 5 }, gusts: { every: 12, from: 3, len: 12 }, sideDoors: 50 },
     hearths: "clockwise",
     modes: ["bonfire"],
-    spawnBand: [4, 18],
-    rows: [
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                .....                ",
-      "             .o.......o.             ",
-      "           ......***......           ",
-      "          ......*****......          ",
-      "         .......**H**.......         ",
-      "        .a.#....*****.###.#b#        ",
-      "       ..#...#.a.***.b......#.       ",
-      "       ..............~~.....#.       ",
-      "      ..#..H..#......~~..H..#..      ",
-      "      ............o..~~.....#..      ",
-      "      oa.#...#.......~~......bo      ",
-      "     ......#....................     ",
-      "     .1.......................2.     ",
-      "     ..............",
-    ],
+    bonfireSeconds: 240,
+    bonfireHold: 58,
+    bonfireTravel: 6,
+    wisps: 12,
+    gateWisps: 2,
+    spawnBand: [5, 70],
+    marketShare: 0.3,
+    marketCap: 2,
+    rows: [],
+    fullRows: SIX_HEARTHS_ROWS,
+    dress: SIX_HEARTHS_DRESS,
   },
   {
     id: "ember-road",
     name: "Ember Road",
-    blurb: "Built for Bonfire. A causeway across a lava field: each hearth stands on its own island, and wisps float over lava that you have to walk round. The quick way along the spine is by drawbridge, and anyone standing on a hearth's pressure plate raises the one beside it. The middle island is a turntable: its bridges swing round every 15 seconds, so the way in keeps changing. Each move takes the fire one hearth toward the guild that's behind. With four guilds the road becomes a cross.",
-    isle: { radius: 31.5, squareness: 2.7, coves: 0.08, heads: 0.05, seed: 59, stretch: [1, 0.68] },
-    // Drawn at play size, so the lava's banks can wander instead of running in blocks.
+    blurb: "Built for Bonfire. Winding roads over open sky, round an old lamp forge. Three roads leave each gate: the mid road by the forge yard and a drawbridge, the high road over the slag terraces, the low road through the casting pits. In the middle the Great Wheel lies flat over a pit of lava: its four spokes are the only way across, and every 15 seconds it swings an eighth of a turn and carries whoever is standing on it. Steam vents hide what's inside them.",
+    // Drawn at play size: roads, a lip of lava along them, and open sky (X) everywhere else.
     scale: 1,
     rings: [],
-    gimmicks: { drawbridges: true, turntable: 15 },
+    gimmicks: { drawbridges: true, turntable: 25, gatehouses: 18, steam: { period: 20, on: 12, r: 5.5, at: [[-41, -16], [-18, 27], [-56, -5]], at4: [[-41, -25], [-39, 22], [-56, -5]] } },
     hearths: "road",
     modes: ["bonfire"],
-    spawnBand: [4, 32],
-    rows: [
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~......~~",
-      "~~~~~~~~~~~................#~~~~~~~~~~~~~~~~~~.##.~~~~~~~~.......~~",
-      "~~~~~~~~~##............~~..#...~~~~~~~~~~~~~~....................~~",
-      "~~~~~~~~###.......................~~~~~~~~~......................~~",
-      "~~~~~~~~####.......................~~~~~~~.......................~~",
-      "~~~~~..###.........................~~~~~..............#...~......~~",
-      "~~.......#................~~~.......~~.#..............#.~~~......~~",
-      "~~....o.##.~...~~.#......~~~##...#.....##....b........#b.~~~~~~~~~~",
-      "~~.........~...~~~##.~....######..............#..~~~~~~...~~...~~~~",
-      "~~......a......~~~#..~....#~~##..........####~...~~~~~~.........~~~",
-      "~~.............~~~...~.....~~~~~T.T~.........~....~~~~~~........~~~",
-      "~~~~~....~~...~~~~...~....T~~~~~TTT~~~.......~~....~~~~~.......~~~~",
-      "~~~~~....~....~~~~...~~...TT~~~~TTT~~~~TT...~~~~...~~~~~~.....~~~~~",
-      "~~~~~....~~...~~~~...~~~~~TTT~~~TTT~~~TTT~~~~~~~.....~~~~...~~~~~~~",
-      "~~~~~...~~~.....~~.....~~~~TTT......~TTT~~~~~~~~......~~~....~~~~~~",
-      "~~~~~...~~~.a...D~~......~~~T.........T~~~~~~~~~~...~~~~~~...~~~~~~",
-      "~~~~~...~DD..H..DDD..__..~~~...........~~~~~~~~~~....~~~~~....~~~~~",
-      "~~~~....DDD..._.DDD.....~~~~...........~~~~~~~~~~~...~~~~~~....~~~~",
-      "~~~~.....DD..._.~DD..H..TTTT...........TTTTT.b~~~~...~~~~~.....~~~~",
-      "~~~~..1..D~~~.o..~~~....TTTT......",
+    bonfireSeconds: 240,
+    bonfireHold: 92,
+    bonfireTravel: 8,
+    wisps: 15,
+    gateWisps: 2,
+    spawnBand: [4, 80],
+    rows: [],
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMXXXXMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMXXMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMXMMMXXXXXMMMMMMMMMMMMMMMMXMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMM~~~~MMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMM~~~~~~MMMMMMMMMMMMMMMMMMMMMMMXXMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMM~~~~~~~~~MMMMMMMMMMMMMMMMMMMMMXXMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMM~~~~~~~~~MMMMMMMMMMMMMMMMMMMMMXXMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMM~~~~~~~~~MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMM~~~~~~~~~MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMM~~~~~~~~MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMM~~~~~~~MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMM~~~~~MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMM:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM~MMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMM::::::XXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM~~MMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXM::::.::::XXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXMMMMMMMMM~~~~MMMMMMMMMMMMMMMMXXMMMMMMMMMMMM~~~~~MMMMMMMMMMMMMMM:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXM::::....:::XXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXMMMMMMMM~~~~~~~MMMMMMMMMMMMMMMXXXXMMMMMMMMM~~~~~~MMMMMMMMMMMMMM::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXM::...o...:::XXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXMMMMMMMM~~~~..~~:MMMMMMMMMMMMMXXXXXMMMMMMMM~~~U~~~MMMMMMMMMMMMM:::.:::::XXXXXXXXXXXXXXXXXXXXXXXXXM::.......::::XXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXMMMMMMMM~~.....:::MMXXMMMMMMMMXXX:::::::::::~UUU~~~~~MMMMMMMMM::~....::::XXXXXXXXXXXXXXXXXXXXXXXXX::...b.....:::XXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXMMMMMMM~~~..o...::XXXXXXMMMMMXX::::::::::::~UUUUU~~~~~~~~~~~~~~~.......::::::::XXXXXXXXXXXXXXXXXXX:::.........:::XXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXMMMMMM~~~.......::XXXXXXXXXXXX::::UUUU:UUUUUUUUUUS..~~~~~~~~~~~.........::::::::XXXXXXXXXXXXXXXXXXX::::.::.....::XXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXMMM~~~~~...a...::XXXXXXXXXXX:::UUUUUUUUUUUUUaUUUS..................b....:....:::::::XXXXXXXXXXXXXXX::::::::...::XXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXMM::::........:::XXXXXXXXXX:::UUUUUUUUUUUUUUUUUUS.......................o....:::::::::::XXXXXXXXXXXXX::::::...::XXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXM:::.....::..:::XXXXX::::::::UUUUUUoUUUUUUUUU~~US.................::...............:::::::XXXXXXXXXXXXXXX::...::XXXXXXXXXMMXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXX::.....:::::::XXXXX:::::::::UaUUUUUUUUUUUU~~~~~S................::::.............__...::::XXXXXXXXXXXXX:::...::XXXXXXXMMMMMMMXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXX::....:::::::XXXXX:::UUUUUUUUUUUUUUUUUU~~~~~~~~~~~............:::::::...~~~......__....D:::XXXXXXXXXXXX::...:::XXXXXXMMMMMMMMXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXX::...:::XXXXXXXXX:::.SUUUUUUUUUUUUUUUUU~~~~~~~~~~~~..~....:::::::XX::...~~~............DD:::XX::::XXXXX::...::XXXXXXXMMMMMMMMXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXX::...::XXXXXXXXXX::..SUUUUUUUUUUUUUUUU~~~~~~~~~~~~~~~~....:::::XXXX::...~~~............DDD::::::::::XX:::...::XXXXXXXMMMMMMMMMMXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXX::...::XXXXXXXXX:::...SUUUUUUUUUaUUUUUU~~~~~~~~~~~~~~~....::XXXXXXX::.....b...~~~.b....DDD.::::..:::::::....:::XXXXXXMMMMMMMMMMMXXXX",
+      "XXXXXXXXXXXXXXXXXXXX:::...:::XXXXXXX:::....SUUUUUUUUUUUUUUUUU~~~~~~~~~~~~~~~...:::XXXXXX:::........~~~~.~~~.DDD.........::::.....::::XXXXXMMMMMMMMMMMXXXX",
+      "XXXXXXXXXXXXXXXXXXX:::....::::XXXXX:::.....S~~~~~~~~UUUUUUUUU~~~~~~~~~~~~~~~....::XXXXXX::........~~~~~~~~~~DDD......o..::.........::::XXMMMMMMMMMMMMMXXX",
+      "XXXXXXXXXXXXXXXXXX:::.......:::::::::...a..~~~~~~~~~~~~~~UUUUU~~~~~~~~~~~~~~....::XXXXXX::....~..~~~~~~~~~~~DDD.b...................::::XMMMMMMMMMMMMMXXX",
+      "XXXXXXXXXXXXXXXXX:::.........:::::::......~~~MMMMMM~~~~~~~UUUU~~~~~~~~~~~~~~....::XXXXXX::....~~~~~~~~~~~~~~~DD..~~~~.................:::MMMMMMMMMMMMXXXX",
+      "XXXXXXXXXXXXXXXX:::......................~~~MMMMMMMMMMMM~~USSSS~~~~~~~~~~~~~....::XXXXX:::...~~~~~~~~~~~~~~~DDD.~~~~~.........~~.......:::MMMMMMMMMMXXXXX",
+      "XXXXXXXXXXXXXXX::::..............o......~~~MMMMMMMMMMMMM~~~....S~~~~~~~~~~~~....::XXXXX::....~~~~~~~~~~~~~~~DDD.~~~~~........~~~~.......:::MMMMMMMMMXXXXX",
+      "XXXXXXXXXXXXXX:::.....a~................~~MMMMMMMMMMMMMMM~~.....~~~~~~~~~~~~...:::XXXX:::....~~~~~~~~~~~~~~~DDD.~~~~~......~~~~~~~.......:::MMMXXXXXXXXXX",
+      "XXXXXXXXXXXXX:::.......~~~~.............~~~MMMMMMMMMMMMMM~~~.....~~~~~~~~~~....::XXXXX::.....~~~~~~~~~~~~~~~....~~~~....~~~~~~MM~~~~......:::MXXXXXXXXXXX",
+      "XXXXXXXXXXXX:::.......~~~~~~.............~~MMMMMMMMMMMMMMM~~~..a.~~~~~~~~~.....::XXXX:::.b..~~~~~~~~~~~~~~~~............~~~~MMMMM~~~~......:::XXXXXXXXXXX",
+      "XXXXXXXXXXX:::.......~~~~~~~~~..........~~~MMMMMMMMMMMMMMMM~~.....~~~~~~##.....##XXX:::.....~~~~~~~~~~~~~~~~~..........~~~MMMMMMMMM~~~......::XXXXXXXXXXX",
+      "XXXXXXXXXX:::.......~~~~~~~~~.....a....~~~MMMMMMMMMMMMMMMMM~~~....~~~~####.....####X::.....~~~~~~~~~~~~~~~~~~..........~~MMMMMMMMMMM~~~.....::XXXXXXXXXXX",
+      "XXXXXXXXX:::......~~~~~~~~~..~~........~~~MMMMMMMMMMMMMMMMMM~~.....~#####~~...~~#####:.....~~~~~~~~~~~~~~~~~~~.......~~~~MMMMMMMMMMMM~~b....:::XXXXXXXXXX",
+      "XXXXXXXXX::......~~~~~~~~~..~~~~~.......~~MMMMMMMMMMMMMMMMMM~~~.....###~~~~TTT~~~~###.....~~~~~~~~~~~~~~~~~~~.....~~~~~~MMMMMMMMMMMMM~~......:::XXXXXXXXX",
+      "XXXXXXXXX::.....~~~~~~~~~.~~~~~~~~~~....~~~MMMMMMMMMMMMMMMMMM~~......~~~~~~TTT~~~~~~.....~~~~~~~~~~~~~~~~~~~..b...~~~~MMMMMMMMMMMMMMM~~.......::XXXXXXXXX",
+      "XXXXXXX::::.....~~~~~~~~.~~~~MMM~~~~.....~~MMMMMMMMMMMMMMMMMM~~~.....~~~~~~TTT~~~~~~.....~~~~~~~~~~~~~~~~~~~.....~~~~~MMMMMMMMMMMMMMM~~~......::XXXXXXXXX",
+      "XXXXXX::::......~~~~~~~.~~~MMMMMMM~~~....~~~MMMMMMMMMMMMMMMMMM~~.....~~~~~~TTT~~~~~~.....~~~~~~~~~~~~~~~~~~~....~~~~~~~MMMMMMMMMMMMMMM~~......::XXXXXXXXX",
+      "XXXXX:::.......~~~......~~~MMMMMMMM~~.....~~~M~~~MMMMMMMMMMMMM~##...TT~~~~~TTT~~~~~TT...##~~~~~~~~~~~~~~~~~~...~~....~~~~MMMMMMMMMMMMM~~.....:::XXXXXXXXX",
+      "XXXX:::..................~~~~~~MMMM~~~...a.~~~~~~~~~MMMMMMMMMMM##~~~TTT~~~~TTT~~~~TTT~~~##~~~~~~~~~~~~~~~~~....~......~~~~~~MMMMMMMMMM~~......::XXXXXXXXX",
+      "XXXX::....o..............~~~~~~~~MMM~~......~~~.~~~~~~~~~~~MMM###~~~~TTT~~~TTT~~~TTT~~~~###~~~~~~~~~~~~~~...............~~~~~MMMMMMMMM~~~.....::XXXXXXXXX",
+      "XXX:::........................~~~~MM~~~............~~~~~~~~~~M##~~~~~~TTT~~TTT~~TTT~~~~~~##~~~~~~~~~~~............b........~~~~~~MMMMMM~~.....:::XXXXXXXX",
+      "XXX::...1...........a......o....~~~MM~~~....__.......DDDD.~~~###~~~~~~~TTT~TTT~TTT~~~~~~~###~~~~~~~~~.......................~~~~~~MMMMM~~......::XXXXXXXX",
+      "XXX::............................~~MMM~~~...__.......DDDD...~##~~~~~~~~~TTT...TTT~~~~~~~~~##~~~~~~~~....o.......................~~~MMMM~~~.....:::XXXXXXX",
+      "XXX:::...........::::............~~MMMM~~~........a..DDDD......~~~~~~~~~~T.....T~~~~~~~~~~...~~~~~~~...............:.............~~MMMM~~~......:::XXXXXX",
+      "XXXX::...........:::::......H....~~~~MM~~~...........DDDD.......TTTTTTTTT.......TTTTTTTTT......~~~~~.............:::::...........~~MMMM~~.o......:::XXXXX",
+      "XXXX:::.........:::X:::::.........~~~~~~~......H.....DDDD.......TTTTTTTTT...H...TTTTTTTTT.......DDDD.....H......:::::::..........~~~~M~~~.........:::XXXX",
+      "XXXXX:::......o:::XXX::::...........~~~~.............~~~~.......TTTTTTTTT.......TTTTTTTTT.......DDDD...........:::XXX::.....H....~~~~~~~...........::XXXX",
+      "XXXXXX:::......::XXXXXX::............................~~~~~~....~~~~~~~~~~T.....T~~~~~~~~~~......DDDD..b........::::XX:::............~~~............:::XXX",
+      "XXXXXXX:::.....:::XXXXX::::.....................o....~~~~~~~~##~~~~~~~~~TTT...TTT~~~~~~~~~##....DDDD............::::XX::............................::XXX",
+      "XXXXXXXX::......::XXXXXX:::::.......................~~~~~~~~~###~~~~~~~TTT~TTT~TTT~~~~~~~###~~~.DDDD........__....::XX:::....o......b...........2..:::XXX",
+      "XXXXXXXX:::.....::XXXXXXXX:::::.......a.............~~~~~~~~~~##~~~~~~TTT~~TTT~~TTT~~~~~~##~~~~~~~~~~~~.....__....:::XX::::........................::XXXX",
+      "XXXXXXXXX::.....::XXXXXXXXXX:::::.............~~~..~~~~~~~~~~~###~~~~TTT~~~TTT~~~TTT~~~~###MMM~~~~~~~~~~~~~~~~.....::XXX::::..................o....::XXXX",
+      "XXXXXXXXX::.....::XXXXXXXXXXXX:::::.....:....~~~~~~~~~~~~~~~~~~##~~~TTT~~~~TTT~~~~TTT~~~##MMMMMMMMMMMM~~~~~~~~~b...:::XXXX::::::::................:::XXXX",
+      "XXXXXXXXX::.....::XXXXXXXXXXXXXX::::...::....~~~~~~~~~~~~~~~~~~##...TT~~~~~TTT~~~~~TT...##~MMMMMMMMMMMMMMMMMM~~.....:::XXXX:::::::.....b~.........::XXXXX",
+      "XXXXXXXXX::.....::XXXXXXXXXXXXXXXX:::::::...~~~~~~~~~~~~~~~~~~~~.....~~~~~~TTT~~~~~~.....~~MMMMMMMMMMMMMMMMMM~~~.....::XXXXXX:::..~....~~.....::::::XXXXX",
+      "XXXXXXXXX::.....:::XXXXXXXXXXXXXXXX:::::....~~~~~~~~~~~~~~~~~~~~.....~~~~~~TTT~~~~~~.....~~MMMMMMMMMMMMMMMMMMM~~~....:::XXX::::..~~~~~~~~.....:::::XXXXXX",
+      "XXXXXXXXX::......:::XXXXXXXXXXXXXXXX:::...a.~~~~~~~~~~~~~~~~~~~......~~~~~~TTT~~~~~~.....~~~MMMMMMMMMMMMMMMMMMM~~....:::::::::..~~~~~~~~......::XXXXXXXXX",
+      "XXXXXXXXX:::......::XXXXXXXXXXXXX::::::.....~~~~~~~~~~~~~~~~~~~.....###~~~~TTT~~~~###....~~~~MMMMMMMMMMMMMMMMMM~~......:::::...~~~~~~~~......:::XXXXXXXXX",
+      "XXXXXXXXXX:::....a:::XXXXXXXXXXX:::::......~~~~~~~~~~~~~~~~~~~~....~#####~~...~~#####~.....~~MMMMMMMMMMMMMMMMMM~~........::..~~~~~~~~~~.....:::XXXXXXXXXX",
+      "XXXXXXXXXXX::......:::XXXXXXXXX:::.........~~~~~~~~~~~~~~~~~~~....~~~M####.....####~~~.....~~~MMMMMMMMMMMMMMMMM~~.....b..:..~~~~~~~~~~.....:::XXXXXXXXXXX",
+      "XXXXXXXXXXX:::......::XXXXXXXXX::...........~~~~~~~~~~~~~~~~~~....~~MMMM##.....##~~~~~~.....~~MMMMMMMMMMMMMMMM~~~..........~~~~~~~~~~......::XXXXXXXXXXXX",
+      "XXXXXXXXXXXX:::.....:::XXXXXXXX::............~~~~~~~~~~~~~~~~..a..~~MMMM~~.....~~~~~~~~~.b..~~~MMMMMMMMMMMMMMM~~............~~~~~~~.......:::XXXXXXXXXXXX",
+      "XXXXXXXXXXXXX::......:::XXX::::::....~~~.....~~~~~~~~~~~~~~~.....~~~MMMM~~....~~~~~~~~~~.....~~~MMMMMMMMMMMMMM~~~...............~~........::XXXXXXXXXXXXX",
+      "XXXXXXXXXXXXX:::......:::X::::::....~~~~~.DDD~~~~~~~~~~~~~~~.....~~MMMMM~~....~~~~~~~~~~~.....~~~MMMMMMMMMMMM~~~..................b......:::XXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXX:::......:::::........~~~~~.DDD~~~~~~~~~~~~~~.....~~~MMMMM~~....~~~~~~~~~~~S.....~~MMMMMMMMMMMM~~........o................:::XXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX:::......:::.........~~~~~.DDD~~~~~~~~~~~~~~....~~~MMMMMM~~...~~~~~~~~~~~~~SSSSS~~~MMMMMMMMMMM~~.......::::.............:::XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX:::......:...........~~~..DD~~~~~~~~~~~~~~~....~~MMMMMMM~~...~~~~~~~~~~~~~~UUUUU~~~~~~MMMMMM~~~.....:::::::...........:::XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX:::....................a.DDD~~~~~~~~~~~~~....~~~MMMMMMM~~...~~~~~~~~~~~~~~~UUUUU~~~~~~~~~~~~~~.b...:::XX::::::.....::::XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX:::............:.o......DDD~~~~~~~~~........~~~MMMMMMM~~...~~~~~~~~~~~~~~~~UUUUUUUU~~~~~~~~S......::XXXX::::::...::::XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX:::.......::::::.......DDD..~..~~~..........~~MMMMMMM~~...~~~~~~~~~~~~~~~~UUUUUUUUU~UUUUUUS.....:::XXXXXXX::....::XXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXMXMM:::.....:::::::::.:::.DDD....a.~.....a.....~~~MMMMMM~~...~~~~~~~~~~~~~~~~~UUUUUbUUUUUUUUUS....:::XXXXXXXX::...:::XXXXXMMXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXMMMMMM::...::::XXXX::::::::DDD............~~~....~~MMM~~~~~....~~~~~~~~~~~~~~~~UUUUUUUUUUUUUUUUS..:::XXXXXXXX:::...::XXMMXMMMMMXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXMMMMMMM::...:::XXXXXXX:::X::::D............~~~....~~MM~~~~~........~~~~~~~~~~~~UUUUUUUUUUUUUUUUUS.:::XXXXXXXXX::...:::MMMMMMMMMMXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXMMMMMMM::...::XXXXXXXXXXXXX::::............~~~....~~~~~~............~~~~~~~~~~~UUUUUUUUUUUUUUUUU::::XXXXXX::::::...::MMMMMMMMMMMMXXXXXXXXXX",
+      "XXXXXXXXXXXXXXMMMMMMM::...::XXXXXXXXXXXXXXX:::...:__............~~~~~...............S~~~~~~UUUUUUUUUUUbU:::::::::XXXXX:::::::....::MMMMMMMMMMMMMXXXXXXXXX",
+      "XXXXXXXXXXXXXXMMMMMMM::...::XXXXXXXXXXXXXXXX:::.:::_...............~................SU~~~~UUUUUUUoUUUUU::::::::XXXXXX::::.......:::MMMMMMMMMMMMMMXXXXXXXX",
+      "XXXXXXXXXXXXXMMMMMMM:::...::::XXXXXXXXXXXXXXX::::::::::.....o.......................SUU~~UUUUUUUUUUUUUU::XXXXXXXXXXXX::........:::MMMMMMMMMMMMMMMXXXXXXXX",
+      "XXXXXXXXXXXXXMMMMMMM::....::::::::XXXXXXXXXXXX:::X::::::::.......a........::::::....SUUUbUUUUUUUUUUUUU:::XXXXXXXXXXMM::..b....:::MMMMMMMMMMMMMMMXXXXXXXXX",
+      "XXXXXXXXXXXXXMMMMMMM::.......::::::XXXXXXXXXXXXXXXXXXX:::::::..........::::::::::...SUUUUUUUUUUUUUUU::::XXXXXXXXXXXMM::......:::MMMMMMMMMMMMMMMMXXXXXXXXX",
+      "XXXXXXXXXXXXXXMMMMMM:::..........:::XXXXXXXXXXXXXXXXXXXXX:::::........:::::XXXX:::::UUUUUUUU:::::::::::XXXXXXXXXXXMMM::..o...::MMMMMMMMMMMMMMMMMXXXXXXXXX",
+      "XXXXXXXXXXXXXXMMMMMMM:::......a...::XXXXXXXXXXXXXXXXXXXXXXXX:::......:::XXXXXXXX:::::UUUUUU::::::::::XXXXXXXXXXXXXMMM::.....:::MMMMXMMMMMMMMMMXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXMMMX:::::.......::XXXXXXXXXXXXXXXXXXXXXXXXX:::::.::::XXXXXXXXXXXX:::UUU::::MMMMXXXXMMMMMXXXXXXXXMMM:::...:::MMMMXXXMMMMMMMMMXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXX:::::..o..:::XXXXXXXXXXXXXXXXXXXXXXXXXX::::::::XXXXXXXXXXXXXX::::::::MMMMMXXXMMMMMMMMMXXXXXMMMM:::::::MMMMMXXXXMMMMMMMMXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXX:::....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::XXXXXXXXXXXXXXXXX:::::XMMMMMMXMMMMMMMMMMMMXXXXMMMMM:::::MMMMMMXXXXXXXXMMMXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXX:::.::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMXXMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXX::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMXXMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMXXMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMXMMMMMMMMMMMMMXXXXMMXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    ],
+    // Four guilds: four gates, and a shared slag terrace on each diagonal.
+    fourRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::.....:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.........:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::......2....::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::...........:::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::::.........o.:..::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::..................:::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::......................::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::::...........................:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::..........o...................:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.......................~..........:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::..........::::..........~~..........::XXXXXXXXXX:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::......a..:::::::::.......~~~~........::::XXXXX:::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::........::::XX:::::......~~~~~~~......::::XXX:::::.:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::......:::::XXXXXXX:::......~~~~~~~.......:::::::.....:::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.....::::::XXXXXXXXX::..b....~~~M~~~.......:::::.......::::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::......:::XXXXXXXXXXX:::.......~~~~~~~~.......:...........::..::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::......:::XXXXXXXXXXXX::..........~~~~~~~..b.........:::.........::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::......:::XXXXXXXXXXX::::.......~~...~~~~~~~........::::::........:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::......:::XXXXXXXXXXX::::.......~~~~~..~~~~~~~.....:::::X::::.b..o..::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.....:::XXXXXXXXXXXX::........~~~~~~~~..~~~~~.....:::XXXX:::......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::....a::XXXXXXXXXXXX:::........~~MMM~~~~..~~~~.....:::XXXXX:::.....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.....::XXXXXXXXXXXX::.......o.~~MMMMM~~~~..~~......::XXXXXX:::...:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.....::XXXXXXXXXXXX::....H....~~MMMMMM~~~~..~~.....::XXXXXXX:::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.....::XXXXXXXXXXX:::.........~~MMMMMMMM~~~~~~.....::XXXXXXXX:::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.....::XXXXXXXXXXX::.........~~~MMMMMMMMM~~~~~.....:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.....::XXXXXXXXXX:::.........~~MMMMMMMMMMMMM~~......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXX:::XXXXXXXXXXXXXXXXXXXXXX:::......:::XXXXXXXXX::.........~~~MMMMMMMMMMM~~~~.......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXX:::::::XXXXXXXXXXXXXXXXXXX:::........:::XXXXXXXX::......~~~~~MMMMMMMMM~~~~~~~.b....o.::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXX::::.::::XXXXXXXXXXXXXXXXXX::.o.......::::XXXXXX:::......~~~~MMMMMMMMM~~~~~...........::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXX::.....:::XXXXXXXXXXXXXXXXX::....~~~....::XXXXXX::......~~~MMMMMMM~~~~~~..............::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX:::..o...::XXXXXXXXXXXXXXXXX::...~~~~~...:::XXXXX::......~~MMMMMMM~~~~~~~..............:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX::.......::XXXXXXXXXXXXXXXXX::...~~~~~..:::::::::::......~~MMMMMM~~~....................::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX::.......::XXXXXXXXXXXXXXXXX::...~~~~~.....::::::::..a...~~MMMM~~~~.........~~~.........:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX:::..a..:::XXXXXXXXXXXXXXXX:::.a..~~............:::......~~~M~~~~~~........~~~~~.........::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX:::....:::XXXXXXXXXXXXXXXX:::USSS...............::::......~~~~~~...........~~M~~~~~~SSSSS:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX:::...::::XXXXXXXXXXXXX::::::UUUUUSSSS.~~..................~~~~.....b..~~~~~~~MM~~~~~UUUbUU:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX:::....:::XXXXXXXXXXXXX::::::UUUUUUUUUU~~~~~~~~..a......................~~~~~~MMMMM~~~UUUUUUU::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX:::....:::XXXXXXXXXXXX::::U::UUUUUU~~~~~~~~~~~~~~....................~~~~~~MMMMMMMM~~~~~UUUUU:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX::....:::XXXXXXXXXXX:::::UUUUUUUUUUU~~~~~~~~~~~~~~~~~..........__...~~~~~~MMMMMMMM~~~UUUUUUUU:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX:::...::XXXXXXXX:::::::.SUUUUUUUUUUUU~~~~~~~~~~~~~~~~~.........__..~~~MMMMMMMMMMM~~~UUUUUUUUUU:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX::...:::XXXXXX::::::...SaUUUUUUUUUUUU~~~~~~~~~~~~~~~~~...........~~~MMMMMMMMMMM~~~UUUUUUUUUUUU:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX::....::XXXXX:::.......SUUUUUUUUUoUUUU~~~~~~~~~~~~~~~~.....H......~~MMMMMMMMMMM~~UUUUUUUUUUUUUU::::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX:::...:::::::::.o......SUUUUUUUUUUUUUUU~~~~~~~~~~~~~~~..o........~~~MMMMMMMMMM~~~UUbUUUUUUUUUUUU::::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX:::...:::::::.........SUU~UUUUUUUUUUUU~~~~~~~~~~~~~~............~~MMMMMMMMMMM~~UUUUUUUUUUUUUUUS......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX::...:::.............~~~~UUUUUUUUUUU~~~~~~~~~~~~~~~........b...~~MMMMMMMMMMM~~UUUUUUUUoUUUUUUSb....o.::::::::::XXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX::...................~~~~UUUUUUUUUUU~~~~~~~~~~~~~~~~..........~~~MMMMMMMMMMM~~~UUUUUUUUUUU~UUS........::::::::::XXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX:::..................~~~~~UUUaUUUUUU~~~~~~~~~~~~~~~~~~........~~MMMMMMMMMMMM~~UUUUUUUUUUU~~US..~~~............:::XXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX:::............a......~~M~~~UUUUUUUUUS.~~~~~~~~~~~~~~~~~~~DDDDD~~MMMMMMMMMM~~~~UUUUUUUUUU~~~US.~~~~~............:::XXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX:::...................~~~MM~~~UUUUUUUUUS~~~~~~~~~~~~~~~~~~~DDDDD~~MMMMMMMMM~~~~UUUUUUUUUU~~~~US.~~~~~.............:::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXX::.........~~~~~~....~~~MMMM~~~~UU~UUUUS.~~~~~~~~~~~~~~~~~~DDDDD~~MMMMMMMM~~~..SUUS~~~UU~~~~~US..~~~~..............:::XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX::::...a.~~~~~~~~~~....~~MMMMMM~~~~~~~~USS..~~~~~~~~~~~~~~~~~DDDDD~~MMMMMMMM~~...SSS.~~~~~~~~~~~...~~~.........b......::::XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXX::::.....~~~~~.~~M~~....~~~~MMMMMM~~~~~~~.....~~~~~~~~~~~~~~~......~~MMMMMMM~~~.....~~~~~~~~~~~~~~........::::::::......::::XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXX:::.......~~~~..~~M~~~....~~~~MMMMMMMMMM~~...a..~~~~~~~~~~~~~~.....~~~MMMMMM~~~..b..~~~~~~~~~~~~~~~......:::::::::::.......:::XXXXXXXXXXXXXX",
+      "XXXXXXXXXXXX:::.......~~~~~.~~~MM~~......~~MMMMMMMMMM~~~......~~~~~~~~~~~~......~~MMMMMM~~~.....~~~~~~~~~~~~~~~....:..:::XXXXXX:::.......:::XXXXXXXXXXXXX",
+      "XXXXXXXXXXX:::.......~~~~~.~~~MMM~~......~~MMMMMMMMMMM~~~~......~~~~~~~~~~.....~~~MMMMM~~~.....~~~~~~~~~~~~~~~~....:::::XXXXXXXX:::.......::XXXXXXXXXXXXX",
+      "XXXXXXXXXXX::.......~~~~~..~~MMMM~~~~....~~MMMMMMMMMMMM~~~~.....~~~~~~~~##.....##MMMM~~~~.....~~~~~~~~~~~~~~~~~....::::XXXXXXXXXX::::.....::XXXXXXXXXXXXX",
+      "XXXXXXXXXXX::......~~~~~~.~~~MMMMM~~~....~~~MMMMMMMMMMMMM~~~.....~~~~~####.....####M~~~~.....~~~~~~~~~~~~~~~~~~...:::XXXXXXXXXXXXX:::.....:::XXXXXXXXXXXX",
+      "XXXXXXXXXXX::.....~~~~~~.~~~MMMMMMM~~....~~~~MMMMMMMMMMMMM~~~.....~~#####~~...~~#####~.......~~~~~~~~~~~~~~~~~~...::XXXXXXXXXXXXXXX:::.....::XXXXXXXXXXXX",
+      "XXXXXXXXXX:::.....~~M~~..~~MMMMMMMM~~......~~MMMMMMMMMMMMMM~~~......###~~~~TTT~~~~###......~~~~~~~~~~~~~~~~~~~....::XXXXXXXXXXXXXXXX::.b...:::XXXXXXXXXXX",
+      "XXXXXXXXXX::......~~~~~.~~~MMMMMMMM~~......~~MMMMMMMMMMMMMMM~~~......~~~~~~TTT~~~~~~......~~~~~~~~~~~~~~~~~~~.....::XXXXXXXXXXXXXXXX::......:::XXXXXXXXXX",
+      "XXXXXXXXX:::.....~~~~~..~~MMMMMMMMM~~~...a.~~MMMMMMMMMMMMMMMM~~......~~~~~~TTT~~~~~~.....~~~~~~~~~~~~~~~~~~~~.b...::XXXXXXXXXXXXXXXX:::......::XXXXXXXXXX",
+      "XXXXXXXX:::......~~~~~.~~~MMMMMMMMMM~~~~...~~~MMMMMMMMMMMMMMM~~~.....~~~~~~TTT~~~~~~.....~~~~~~~~~~~~~~~~~~~~...::::XXXXXXXXXXXXXXXXX:::.....:::XXXXXXXXX",
+      "XXXXXXXX::......~~~~...~~~MMMMMMMMMMM~~~....~~~~~MMMMMMMMMMMMM~##...TT~~~~~TTT~~~~~TT...##~~~~~~~~~~~~~~~~~~~...:::::::XXXXXXXXXXXXXXX::......::XXXXXXXXX",
+      "XXXXXXX:::.....~~~~.....~~~~~~~MMMMMMM~~.....~~~~~~~MMMMMMMMMMM##~~~TTT~~~~TTT~~~~TTT~~~##~~~~~~~~~~~~~~~~~~....::::::::::XXXXXXXXXXXX:::.....::::XXXXXXX",
+      "XXXXXX:::::..............~~~~~~~~MMMMM~~~.....~.~~~~~~~~~~~MMM###~~~~TTT~~~TTT~~~TTT~~~~###~~~~~~~~~~~..~~~.....:.....::::::XXXXXXXXXXX::.....:::::XXXXXX",
+      "XXXXX:::......................~~~~MMMMM~~..........~~~~~~~~~~M##~~~~~~TTT~~TTT~~TTT~~~~~~##~~~~~~~~~~....................::::::XXXXXXXX::........:::XXXXX",
+      "XXXX:::...o.........a......o....~~~MMMM~~~..__.......DDDD.~~~###~~~~~~~TTT~TTT~TTT~~~~~~~###~~~~~~~~~.............b........::::::XXXXX:::.........::XXXXX",
+      "XXXX::...........................~~MMMMM~~..__.......DDDD...~##~~~~~~~~~TTT...TTT~~~~~~~~~##~~~~~~~~....o.....................::::XXXX::..o.......::XXXXX",
+      "XXXX::...........................~~~MMM~~~........a..DDDD......~~~~~~~~~~T.....T~~~~~~~~~~....~~~~~~............................::XXXX::..........:::XXXX",
+      "XXXX::..1..........:::......H....~~~~~~~~~...........DDDD.......TTTTTTTTT.......TTTTTTTTT.......~~~~............................::::X:::...........::XXXX",
+      "XXXX::............::::::...........~~~~~.......H.....DDDD.......TTTTTTTTT...H...TTTTTTTTT.......DDDD.....H.......~~~~~...........::::::............::XXXX",
+      "XXXX::...........:::X::::............................~~~~.......TTTTTTTTT.......TTTTTTTTT.......DDDD...........~~~~~~~~~....H......:::..........3..::XXXX",
+      "XXXX:::..........::XXXX::............................~~~~~~....~~~~~~~~~~T.....T~~~~~~~~~~......DDDD..c........~~~MMM~~~...........................::XXXX",
+      "XXXXX::.......o..::XXXX::::.....................o....~~~~~~~~##~~~~~~~~~TTT...TTT~~~~~~~~~##~...DDDD.......__..~~MMMMM~~...........................::XXXX",
+      "XXXXX::.........:::XXXXX::::::........d.............~~~~~~~~~###~~~~~~~TTT~TTT~TTT~~~~~~~###~~~.DDDD.......__..~~~MMMM~~~....o......c.........o...:::XXXX",
+      "XXXXX:::........::XXXXXXXX::::::....................~~~~~~~~~~##~~~~~~TTT~~TTT~~TTT~~~~~~##M~~~~~~~~~~..........~~MMMMM~~~~......................:::XXXXX",
+      "XXXXXX:::::.....::XXXXXXXXXXX::::::.....:.....~~~..~~~~~~~~~~~###~~~~TTT~~~TTT~~~TTT~~~~###MMM~~~~~~~~~~~.~.....~~~MMMMM~~~~~~~~..............:::::XXXXXX",
+      "XXXXXXX::::.....:::XXXXXXXXXXXX::::::::::....~~~~~~~~~~~~~~~~~~##~~~TTT~~~~TTT~~~~TTT~~~##MMMMMMMMMMM~~~~~~~.....~~MMMMMMM~~~~~~~.....~~~~.....:::XXXXXXX",
+      "XXXXXXXXX::......::XXXXXXXXXXXXXXX:::::::...~~~~~~~~~~~~~~~~~~~##...TT~~~~~TTT~~~~~TT...##~MMMMMMMMMMMMM~~~~~....~~~MMMMMMMMMMM~~~...~~~~......::XXXXXXXX",
+      "XXXXXXXXX:::.....:::XXXXXXXXXXXXXXXXX::::...~~~~~~~~~~~~~~~~~~~~.....~~~~~~TTT~~~~~~.....~~~MMMMMMMMMMMMMMM~~~...~~~~MMMMMMMMMM~~~.~~~~~......:::XXXXXXXX",
+      "XXXXXXXXXX::......:::XXXXXXXXXXXXXXXX::...d.~~~~~~~~~~~~~~~~~~~~.....~~~~~~TTT~~~~~~......~~MMMMMMMMMMMMMMMM~~.c...~~~MMMMMMMMM~~..~~~~~.....:::XXXXXXXXX",
+      "XXXXXXXXXX:::......::XXXXXXXXXXXXXXXX::.....~~~~~~~~~~~~~~~~~~~......~~~~~~TTT~~~~~~......~~~MMMMMMMMMMMMMMM~~......~~MMMMMMMM~~~.~~~~~......::XXXXXXXXXX",
+      "XXXXXXXXXXX:::...d.::XXXXXXXXXXXXXXXX::....~~~~~~~~~~~~~~~~~~~......###~~~~TTT~~~~###......~~~MMMMMMMMMMMMMM~~......~~MMMMMMMM~~..~~M~~.....:::XXXXXXXXXX",
+      "XXXXXXXXXXXX::.....:::XXXXXXXXXXXXXXX::...~~~~~~~~~~~~~~~~~~.......~#####~~...~~#####~~.....~~~MMMMMMMMMMMMM~~~~....~~MMMMMMM~~~.~~~~~~.....::XXXXXXXXXXX",
+      "XXXXXXXXXXXX:::.....:::XXXXXXXXXXXXX:::...~~~~~~~~~~~~~~~~~~.....~~~~M####.....####~~~~~.....~~~MMMMMMMMMMMMM~~~....~~~MMMMM~~~.~~~~~~......::XXXXXXXXXXX",
+      "XXXXXXXXXXXXX::.....::::XXXXXXXXXX::::....~~~~~~~~~~~~~~~~~.....~~~~MMMM##.....##~~~~~~~~.....~~~~MMMMMMMMMMMM~~....~~~~MMMM~~..~~~~~.......::XXXXXXXXXXX",
+      "XXXXXXXXXXXXX::.......:::XXXXXXXX:::::....~~~~~~~~~~~~~~~~.....~~~MMMMM~~~.....~~~~~~~~~~......~~~~MMMMMMMMMMM~~......~~MMM~~~.~~~~~.......:::XXXXXXXXXXX",
+      "XXXXXXXXXXXXX:::.......:::XXXXXX:::..:....~~~~~~~~~~~~~~~.....~~~MMMMMM~~......~~~~~~~~~~~~......~~~MMMMMMMMMM~~......~~MM~~~.~~~~~.......:::XXXXXXXXXXXX",
+      "XXXXXXXXXXXXXX:::.......:::::::::::......~~~~~~~~~~~~~~~..d..~~~MMMMMM~~~.....~~~~~~~~~~~~~~..c...~~MMMMMMMMMM~~~~....~~~M~~..~~~~.......:::XXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXX::::......::::::::........~~~~~~~~~~~~~~.....~~~MMMMMMM~~......~~~~~~~~~~~~~~~.....~~~~~~~MMMMMM~~~~....~~M~~.~~~~~.....::::XXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX::::......d.........~~~...~~~~~~~~~~~.SSS...~~MMMMMMMM~~DDDDD~~~~~~~~~~~~~~~~~..SSU~~~~~~~~MMMMMM~~....~~~~~~~~~~.c...::::XXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXX:::..............~~~~..SU~~~~~UU~~~SUUS..~~~MMMMMMMM~~DDDDD~~~~~~~~~~~~~~~~~~.SUUUU~UU~~~~MMMM~~~....~~~~~~.........::XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXX:::.............~~~~~.SU~~~~UUUUUUUUUU~~~~MMMMMMMMM~~DDDDD~~~~~~~~~~~~~~~~~~~SUUUUUUUUU~~~MM~~~...................:::XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXX:::............~~~~~.SU~~~UUUUUUUUUU~~~~MMMMMMMMMM~~DDDDD~~~~~~~~~~~~~~~~~~~.SUUUUUUUUU~~~M~~......c............:::XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXX:::............~~~..SU~~UUUUUUUUUUU~~MMMMMMMMMMMM~~........~~~~~~~~~~~~~~~~~~UUUUUUcUUU~~~~~..................:::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXX::::::::::........SUU~UUUUUUUUUUU~~~MMMMMMMMMMM~~~..........~~~~~~~~~~~~~~~~UUUUUUUUUUU~~~~...................::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXX::::::::::.o....dSUUUUUUoUUUUUUUU~~MMMMMMMMMMM~~...d........~~~~~~~~~~~~~~~UUUUUUUUUUU~~~~.............:::...::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::......SUUUUUUUUUUUUUUU~~MMMMMMMMMMM~~............~~~~~~~~~~~~~~UUUUUUUUUUUU~UUS.........:::::::...:::XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::::::UUUUUUUUUUUUdUU~~~MMMMMMMMMM~~~........o..~~~~~~~~~~~~~~~UUUUUUUUUUUUUUUS......o.:::::::::...:::XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::::::UUUUUUUUUUUUUU~~MMMMMMMMMMM~~......H.....~~~~~~~~~~~~~~~~UUUUoUUUUUUUUUS.......:::XXXXX::....::XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::UUUUUUUUUUUU~~~MMMMMMMMMMM~~~...........~~~~~~~~~~~~~~~~~UUUUUUUUUUUUcS...::::::XXXXXX:::...::XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::UUUUUUUUUU~~~MMMMMMMMMMM~~~..__.........~~~~~~~~~~~~~~~~~UUUUUUUUUUUUS.:::::::XXXXXXXX::...:::XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::UUUUUUUU~~~MMMMMMMM~~~~~~...__..........~~~~~~~~~~~~~~~~~UUUUUUUUUUU:::::XXXXXXXXXXX:::....::XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::UUUUU~~~~~MMMMMMMM~~~~~~....................~~~~~~~~~~~~~~UUUUUU::U::::XXXXXXXXXXXX:::....:::XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::UUUUUUU~~~MMMMM~~~~~~......................c..~~~~~~~~UUUUUUUUUU::::::XXXXXXXXXXXXX:::....:::XXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::UUdUUU~~~~~MM~~~~~~~..d.....~~~~..................~~.SSSSUUUUU::::::XXXXXXXXXXXXX::::...:::XXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::SSSSS~~~~~~M~~...........~~~~~~......::::...............SSSU:::XXXXXXXXXXXXXXXX:::....:::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.........~~~~~........~~~~~~M~~~......:::............~~..c.:::XXXXXXXXXXXXXXXX:::..c..:::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.........~~~.........~~~~MMMM~~...c..::::::::.....~~~~~...::XXXXXXXXXXXXXXXXX::.......::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::....................~~~MMMMMM~~......:::::::::::..~~~~~...::XXXXXXXXXXXXXXXXX::.......::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::..............~~~~~~~MMMMMMM~~......::XXXXX:::...~~~~~...::XXXXXXXXXXXXXXXXX::...o..:::XXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::..............~~~~~~MMMMMMM~~~......::XXXXXX::....~~~....::XXXXXXXXXXXXXXXXX:::.....::XXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::...........~~~~~MMMMMMMMM~~~~......:::XXXXXX::::.......o.::XXXXXXXXXXXXXXXXXX::::.::::XXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.o....d.~~~~~~~MMMMMMMMM~~~~~......::XXXXXXXX:::........:::XXXXXXXXXXXXXXXXXXX:::::::XXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.......~~~~MMMMMMMMMMM~~~.........::XXXXXXXXX:::......:::XXXXXXXXXXXXXXXXXXXXXX:::XXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::......~~MMMMMMMMMMMMM~~.........:::XXXXXXXXXX::.....:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.....~~~~~MMMMMMMMM~~~.........::XXXXXXXXXXX::.....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::XXXXXXXX::.....~~~~~~MMMMMMMM~~.........:::XXXXXXXXXXX::.....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::XXXXXXX::.....~~..~~~~MMMMMM~~....H....::XXXXXXXXXXXX::.....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::...:::XXXXXX::......~~..~~~~MMMMM~~.o.......::XXXXXXXXXXXX::.....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.....:::XXXXX:::.....~~~~..~~~~MMM~~........:::XXXXXXXXXXXX::c....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::......:::XXXX:::.....~~~~~..~~~~~~~~........::XXXXXXXXXXXX:::.....::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::..o..d.::::X:::::.....~~~~~~~..~~~~~.......::::XXXXXXXXXXX:::......::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::........::::::........~~~~~~~...~~.......::::XXXXXXXXXXX:::......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::.........:::.........d..~~~~~~~..........::XXXXXXXXXXXX:::......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::..::...........:.......~~~~~~~~.......:::XXXXXXXXXXX:::......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::::::.......:::::.......~~~M~~~....d..::XXXXXXXXX::::::.....:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::.....:::::::.......~~~~~~~......:::XXXXXXX:::::......:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.:::::XXX::::......~~~~~~~......:::::XX::::........:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::XXXXX::::........~~~~.......:::::::::..c......::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::XXXXXXXXXX::..........~~..........::::..........:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::..........~.......................:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::...................o..........:::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::...........................::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::::......................::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::..................::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::..:.o.........::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::...........::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX::::....4......::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.........:::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::.....:::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX:::::::XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
   },
   {
     id: "aqueduct-courts",
     name: "Aqueduct Courts",
-    blurb: "Built for Bonfire. A canal town: four hearth courts and a fountain plaza on the main street, a canal either side, and house-lined banks beyond. The iced stretches are the short cuts, but the ice is thin: it cracks a little with every step and breaks to water behind you, freezing back in time (or at once under a Freeze). Some bridges are only there while the lantern beside them burns, and a lantern catches from any wisp brought past it. Each move takes the fire one court toward the guild that's behind.",
-    isle: { radius: 31.5, squareness: 2.6, coves: 0.1, heads: 0.07, seed: 61, stretch: [1, 0.72] },
-    // Drawn at play size, so the canal can wind.
+    blurb: "Built for Bonfire. A walled canal town in the snow, five-sided, with the aqueduct pouring in at the top. Clean main streets join the gates, the courts and Fountain Square. The outer lanes and the back lanes run out over thin ice: quicker, until it breaks behind you. Two lantern bridges stay up only while their lamps burn.",
+    // Drawn whole at play size: streets, canals, thin ice, houses (#), snowed-in gardens (N) and open sky (X) beyond the wall.
     scale: 1,
     rings: [],
-    gimmicks: { thinIce: true, lanterns: true },
-    hearths: "road",
+    gimmicks: { thinIce: true, lanterns: true, townWall: [[0, -64], [63, -17], [40, 58], [-40, 58], [-63, -17]] },
+    dress: [
+      { kit: "plain-bridge", x: -14.4, y: 0, turn: 1 }, { kit: "plain-bridge", x: 14.4, y: 0, turn: 1 },
+      { kit: "plain-bridge", x: -20, y: 30, turn: 1 }, { kit: "plain-bridge", x: 20, y: 30, turn: 1 },
+      // Fountain Square, as modelled: the hearth's platform between four quarter basins, ringed paving,
+      // snow banks open to the four streets, lamps, benches and barrels (placements from the kit's compact layout).
+      { kit: "square-paving-compact", x: 0, y: 0, lift: 0.02 }, { kit: "fountain-hearth", x: 0, y: 0, lift: 0.024 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -1.1694 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -0.4014 },
+      { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: -0.7854 }, { kit: "street-lamp", x: 8.41, y: -3.48, yaw: -1.1781 }, { kit: "street-lamp", x: 3.48, y: -8.41, yaw: -0.3927 }, { kit: "bench", x: 5.94, y: -5.94, yaw: -0.7854 },
+      { kit: "barrels-crates", x: 10.06, y: -6.54, yaw: -0.9948 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 0.4014 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 1.1694 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 0.7854 },
+      { kit: "street-lamp", x: -3.48, y: -8.41, yaw: 0.3927 }, { kit: "street-lamp", x: -8.41, y: -3.48, yaw: 1.1781 }, { kit: "bench", x: -5.94, y: -5.94, yaw: 0.7854 }, { kit: "barrels-crates", x: -6.54, y: -10.06, yaw: 0.576 },
+      { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 1.9722 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 2.7402 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 2.3562 }, { kit: "street-lamp", x: -8.41, y: 3.48, yaw: 1.9635 },
+      { kit: "street-lamp", x: -3.48, y: 8.41, yaw: 2.7489 }, { kit: "bench", x: -5.94, y: 5.94, yaw: 2.3562 }, { kit: "barrels-crates", x: -10.06, y: 6.54, yaw: 2.1468 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 3.543 },
+      { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 4.311 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 3.927 }, { kit: "street-lamp", x: 3.48, y: 8.41, yaw: -2.7489 }, { kit: "street-lamp", x: 8.41, y: 3.48, yaw: -1.9635 },
+      { kit: "bench", x: 5.94, y: 5.94, yaw: -2.3562 }, { kit: "barrels-crates", x: 6.54, y: 10.06, yaw: -2.5656 },
+    ],
+    hearths: "clockwise",
     modes: ["bonfire"],
-    spawnBand: [4, 32],
-    rows: [
-      "...................................................................",
-      "...................................................................",
-      "...................................................................",
-      "...................................................................",
-      "...................................................................",
-      "...................................................................",
-      "...................................................................",
-      "...................................................................",
-      "...................................................................",
-      ".........................~....................~....................",
-      "........................~~~..................~~~...................",
-      "........................~~~..................~~~...................",
-      ".....................o..~~~...o..............~~~~..................",
-      ".................###...~~~~..........###....b.~~~......~~~.........",
-      ".........##......###...~~~.a.........###......~~~...##.~~~.........",
-      ".........##....a.......~~~....................GGG...##.~~~b........",
-      ".........##..~......##.~~~....##.........o...GGGG......o...........",
-      "......o....~~~~.....##..~~~...##.............GGG.L.................",
-      "...........~~~~~........~~~.............b....~~~..............o....",
-      "...........~~~~~......a.~~~......o...........~~~...................",
-      "........a....~~.........GGG.........##........~~~..................",
-      "....###...........##...GGGG....a....##....##..~~~....~~~...........",
-      "....###...........##..LGGGGG........##....##..~~~....~~~~~~D.......",
-      "...........o..****...GGG~~~~~~................~~~...~~~~~~~DDD.....",
-      "...........~********~GGG~~~~~~~D..............~~~..G~~~~~~~DDD~~...",
-      "~~........~~********~GGG~...~~~DD........**~~~~~~GGG~~~~...DDD~~~~~",
-      "~~~.....D~~~********~G.......~~DDD~..******~~~~~~GGG~........D~~~~~",
-      "~~~~~~DDD~~~...**....L.........DDD~~*******~~~~~~GG............~~~~",
-      ".~~~~~DDD~......................DD~~******...~~~~........##........",
-      "...~~~DDD.......##......##..~.....~~****...........L.....##........",
-      "................##......##.~~~.......***##.........................",
-      "................##...H......~.........~.##...o.###...o.............",
-      ".........a.H.......a...........................###.................",
-      ".....1............................",
+    bonfireSeconds: 240,
+    bonfireHold: 92,
+    bonfireTravel: 8,
+    wisps: 15,
+    gateWisps: 2,
+    spawnBand: [3, 70],
+    rows: [],
+    plots: [[-31,-1,3,3],[-34,-1,3,4],[-41,-1,4,4],[-43,-4,3,3],[-52,-1,3,4],[-53,-4,4,3],[-43,-6,2,2],[-51,-9,3,3],[-53,-11,3,2],[-57,-12,3,2],[-18,-7,3,3],[-26,-11,4,3],[-29,-11,3,3],[-31,-12,2,3],[-38,-16,3,4],[-40,-15,2,3],[-42,-16,2,3],[-42,-19,3,3],[-50,-21,2,3],[-52,-22,2,2],[-16,-10,2,3],[-23,-15,3,4],[-29,-16,4,3],[-36,-18,3,2],[-38,-21,4,3],[-42,-23,2,3],[-41,-25,3,2],[-49,-24,2,2],[-14,-12,2,2],[-20,-18,3,4],[-25,-20,4,3],[-37,-24,3,3],[-36,-28,4,3],[-34,-30,2,2],[-38,-27,2,3],[-12,-14,2,2],[-17,-19,2,3],[-20,-24,3,3],[-24,-26,3,2],[-26,-28,2,3],[-28,-29,2,3],[-29,-31,2,2],[-10,-16,2,3],[-15,-21,2,3],[-15,-29,3,4],[-18,-31,3,4],[-21,-31,3,3],[-23,-33,2,3],[-25,-35,2,3],[-22,-37,3,2],[-8,-17,3,2],[-12,-26,2,3],[-19,-38,3,3],[-15,-39,3,3],[-18,-47,2,3],[-20,-46,2,2],[-6,-20,3,3],[-6,-22,3,2],[-5,-25,3,3],[-11,-30,3,3],[-11,-34,3,4],[-11,-38,3,4],[-11,-40,3,2],[-14,-48,4,3],[-9,-49,4,3],[-16,-48,2,3],[-4,-48,2,3],[-5,17,3,4],[-2,28,2,3],[-4,31,2,3],[-6,35,2,3],[-6,38,4,3],[-7,42,2,3],[-8,45,3,2],[-6,47,3,2],[-3,46,3,3],[-12,53,4,3],[-6,54,3,2],[-8,54,2,2],[-6,21,3,2],[-7,23,3,2],[-9,25,3,2],[-10,27,3,2],[-11,29,3,2],[-12,31,3,2],[-17,44,3,3],[-16,48,4,4],[-11,18,2,3],[-17,27,2,3],[-15,30,3,2],[-20,37,3,3],[-20,40,3,4],[-24,41,4,3],[-23,25,3,3],[-26,33,3,3],[-30,38,3,2],[-31,40,3,2],[-26,44,2,2],[-34,40,3,3],[-17,14,3,2],[-18,16,3,2],[-26,22,4,3],[-26,25,3,3],[-29,33,3,4],[-33,33,4,3],[-35,31,2,3],[-32,36,2,3],[-39,38,3,4],[-36,40,2,3],[-42,36,3,4],[-23,13,4,3],[-25,17,2,3],[-26,20,2,2],[-32,19,3,3],[-33,22,3,3],[-41,27,3,2],[-43,25,3,2],[-42,29,3,3],[-42,32,3,3],[-24,10,2,3],[-32,12,4,4],[-32,16,3,3],[-34,15,2,3],[-34,18,2,3],[-39,14,2,3],[-47,20,4,3],[-45,23,3,2],[-49,17,4,3],[-23,6,3,4],[-30,7,3,3],[-30,10,3,2],[-34,8,3,3],[-34,11,2,3],[-41,9,4,3],[-40,12,3,2],[-50,12,4,3],[-49,15,3,2],[-18,3,3,4],[-22,2,3,3],[-29,2,3,3],[-29,5,3,2],[-34,3,4,3],[-34,6,3,2],[-40,3,3,3],[-40,6,3,3],[-42,6,2,3],[-43,3,2,3],[-51,10,3,2],[-53,3,4,3],[-52,6,3,3],[-28,0,2,2],[-44,0,2,3]],
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMXXWXXXXXWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMXWXXXXXWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMWXXXXXWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMWMXXXXWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMWMXXXXWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMWXXXXXWXXXXXXXXMXXMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMWXXXXXWXXXXXXXMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMXXXMMMMMMXXXXMMMMMMMMMMMMMMMMWXXXXXWXXXXXMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMXXXMMMMMMMMMMMMMMMWXX~XXWXXXXXMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMXXMMMMMMMMMMMMMMXWX~~~XWXXXXMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMXXMMMMMMMMMMMMMMXW~~~~~WXXXXMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMXMMMMMMMMMMMMMMXW~~~~~WXXXXXMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMXXXXXXMMMMMMMMMXW~~~~~WXXXXXXMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMXXXXXXXMMMMMMMXXW~~~~~WXXXXXXMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMXXXXXXXXMMMMXXXXW~~~~~WXXXXXXXMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXMMXXXXXW~~~~~WXXXXXXXXMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXW~~~~~WXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXX~~~~~XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXX~~~~~XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXWW~~~~~WWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXWWW~~~~~WWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXWWWW~~~~~WWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMXXMMMMMMXXXMMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXWWWWNN~~~~~NNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMXXMMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXWWWWNNN~~~~~NNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMXXMMMMMMMMMMMMMMMMMXXXXXXXXXXXXWWWWNNNN~~~~~NNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMXXXMMMMMMMMMMMMMMMXXXXXXXXXXXWWWWNNNNNN~~~~~NNNNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMXXXXMMMMMMMMMMMMMXXXXXXXXXXXWWWWNNNNNNN~~~~~NNNNNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMXXXXXMMMMMMMMMMMXXXXXXXXXXXWWWWNNNNNNNN~~~~~NNNNNNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXWWWWNNNNNNNNNN~~~~~NNNNNNNNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXWWWWNNNNNNNNNNN~~~~~NNNNNNNNNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXWWWWNNNNNNNNNNNN~~~~~NNNNNNNNNNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXWWWWNNNNNNN####NNN~~~~~NNN####NNNNNNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXWWWWN######N####N##~~~~~##N####N######NWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXWWWW########N####N##~~~~~##N####N########WWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXMXXXXXXXXMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXWWWW##########UUUUUU##~~~~~##UUUUUU##########WWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXMMMMMXXXXXXXMMMMMMMMMMMMMMMXXXXXXXXXXXXXXWWWWN####UUUUaUUUUUULUSGGGGGSULUUUUUUbUUUUU###NWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXMMMMMMMMXXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXWWWWNNUUUUUUUUUUUUUUUUUSGGGGGSUUUUUUUUUUUUUUUUUNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXMMMMMMMMMXXXXXMMMMXMMMMMMMMXXXXXXXXXXXXXWWWWN*UUUUUUUUUUUUUUUUUUUSGGGGGSUUUUUUUUUUUUUUUUUUUNNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXMMMMMMMMMMMXXXXMMXXXXMMMMMMMXXXXXXXXXXXXWWWW****UUUUUUUUUUUUUUUUUUN~~~~~NUUUUUUUUUUUUUUUUUU***NWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXMMMMMMMMMMMMMXXXXXXXXXXXXMMMMXXXXXXXXXXXXWWW*******UUUUUUUUUUUUUUUUUN~~~~~NUUUUUUUUUUUUUUUUUU******WWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXWWUUU*******UUUUUUUNN###UUUUUN~~~~~NUUUUU###NNNUUUUUU*******UUWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXUUUUUU*******UUUNN###N###UUUUUN~~~~~NUUUUU###N###NNNUU*******UUUUUUXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXUUUUUUUU******N###N###N###UUUUaN~~~~~NbUUUU###N###N###NU*****UUUUUUUUXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXMMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXWUUUUUUUUUU***######N###N###UUUUUN~~~~~NUUUUU###N###N######***UUUUUUUUUUWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXWUUUUUUUUUUUNNN######NNNNN###UUUUUN~~~~~NUUUUU###NNNNN######NNUUUUUUUUUUUUWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXX**UUUUUUUUUNN##NNNNNNNNNNNN###U*UUUN~~~~~NUU***###NNNNNNNNNNNN##NNUUUUUUUUU*WXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXW****UUUUUaUUUN##NNNNNNNNNNNN###***UUN~~~~~NU****###NNNNNNNNNNNN##NNUUbUUUUU*****XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXXX*******UUUUUUUUU####NNNNNNNNNN###****UN~~~~~NU****###NNNNNNNNNN####UUUUUUUUUU*****WXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXMMMMMMMMMMMMXXXXXXXXXXXXXXXXW*******UUUUUNUUUUN##NNNNNNNNNN###****UN~~~~~NUU***###NNNNNNNNNN##NUUUUUUUUUUU******WXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXMMMMMMMMMMMMXXXXXXXXXXXXXXWW.*******UNSSS##USSS########NNNN###S**SSN~***~NSS***###NNNN########SSSU##SSSUU******..WWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXMMMMMMMMMXXXXXXXXXXXXXXXXWW...*****.##...##N....N######NNNN###.....N*****N......##NNNN######.....N#....##******...WWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXMMXXXXXXXXXXXXXXXXWW........NN##....##N....#########N###.....N*****NN.....##N########.....N##....##NN***.....WWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWW........N####....####......######N###.....N*****NN.....##N######N....N####....####N........WWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWW........######.~*~####N.......N###NNN......N*****NN.....NNN###NNN....NN####.*~N######........WWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXMXXXXXXXXXXXXXXXXXXXXWWWW.......N######******#####......#####N.....NN*****NN......#####N.....#####******######N.......WWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXMMMMMMXXXXXXXXXXXXXXXXWWWWN......#####NNN********N###NN......N##.....###~***~###.....##NN......N###N********NNN#####.....NNWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXMMMMMMMMXXXXXXXXXXXXXXXWWWW##*****.###N###*********~NNNN###.....##.....###~~~~~###.....##......##NNNNN*********###N###.*****##WWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXMMMMMMMMMXXXXXXXXXXXXXXWWWWN##*****##NNN###*********~NNNN###N.....N.....###~~~~~###............###NNNN~*********~##NNN#.******#NWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXMMMMMMMMMMXXXXXXXXXXXWWWW##NN******##NNN###*********NNNNN###NNN........###N~~~~~N##..........NN###NNNN***********##NNN##******NN##WWWWXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXMMMMMMMMMXXXXXXXXXX.....####******##NN####*********~NNNNNNNNN##..a....###N~~~~~N###....b.N##NNNNNNNNN~*********~###NN##******####.....XXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXMMMMMMMMMMXXXXXXXX.......N##*******NNN####*********####NNNNNN##N......###N~~~~~N###......N##NNNNNN###~*********####NNNN******##N.......XXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXMMMMMMMMMMXXXXXXW.........##******###N####*********####NNNN####.......###N~~~~~N###N......####NNNN####*********####N###******##.........WXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXMMMMMMMMMXXXXXXWW...11.....N******###NNN###*******~####N#####N.......N###N~~~~~N###NN......N#####N####~*******###NNN###.****.N.....22...WWXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXMMMMMMMMXXXXXWWW....11............###NNN###.~~*~~NNNNNNN#####.......###NNN~~~~~NNN###N......#####NNNNNNNN~*...###NNN###............22...WWWWXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXMMMMMMMXXXXXXXWWN.................##NN###N.....####NNNNN###N......#####NNN~~~~~NNN#####......N###NNNNN####.....N###NN##N................NWWXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXMMXXXXXXXXWWW.................#######N.....####NN######......N##NN~~~~~~~~~~~~~NN##N.......#####NN####N....N#######N................WWWXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXWWWN................#######.....N####NN###NN......####~~~~~~~~~~~~~~~~~####.......N###NN####NN....#######................NWWWXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXWWNN.................#####....NNNNNNNN###N......N##*~~~~~~~~~~~~~~~~~~~*##N.......###NNNNNNNN....#.###.................NNWWXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXWWWN###.N.....................##NNNNNN###..a...##N****~~~~.......~~~~****N##...b..###NNNNNN##......................N###NWWWXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXWWWN###N###...................#########N......N##*****~~.a.......b.~~*****##N......N#########....................##N###NWWWXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXWWNNNNN###NN.................#########N.....##N******W..WWW...WWW...******N##......########...................N###NNNNNWWXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXWWNNNNNNN###......a...........N#######......##N~****..WWWWW...WWWWW..****~N##N.....#######N...........b......###NNNNNNNWWXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXWWWNNNNNN###.....................NNNN......N##~~***..WWW.W.....W.WWW..***~~##NN.....NNNN....................*###NNNNNNWWWXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXWWNNNNNN###***.........H...........N.....###N~~~~..WWW...........WWW.W~~~~N###.....NN..........H.........***###NNNNNNWWXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXWWNNNNNNNN*****.##......................N###~~~~~.WWWW...........WWWW.~~~~~###N......................##.*****NNNNNNNNWWXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXWWWNNNNNN*******##............a..........###~~~~..WW....~~...~~....WW..~~~~##...........b............##.******NNNNNNWWWXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXWWWNNN####******###.........................~~~~.WW....~~~...~~~....WW.~~~~.........................###*******###NNNWWWXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXWWNNN####******###.........................~~~..WWW..~~~.....~~~..WWW..~~~.........................###N*****####NNNWWXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXWWWNN####******###N.......N................~~~..WW...~~.......~~...WW..~~~........................N###N*****####NNWWWXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXWWWNNN###.*****NN####...######............aDDD.........................DDDb...........N######...####NNN.****###NNNWWWXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXWWNNN###.....##N####...########...........DDD............H............DDD...........########...####N##.....###NNNWWXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXWWWNN###.....##N####...########...........DDD.........................DDD...........########...####N##.....###NNWWWXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXWWWNN###.....##N####...###NN###....###....~~~..WW...~~.......~~...WW..~~~...N###....###NN###...####N#......###NNWWWXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXWWN####......##N###...####N###...N###N###~~~..WWW..~~~.....~~~..WWW..~~~###N###N...###N####...###N##......####NWWXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXWWN####..**..##N###...####N###.a.N###N###~~~~.WW....~~~...~~~....WW.~~~~###N###N.b.###N####...###N##****..####NWWXXXXXXXXXXMMXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXWWW####N*****##N###...####N###...NNNNN###~~~~..WW....~~...~~....WW..~~~~###NNNNN...###N####...###N##*****N####WWWXXXXXXXXMMMMMXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXWWN###*******#####...###NN###...###NN###~~~~~.WWWW...........WWWW.~~~~~###NN###...###NN###...#####******N###NWWXXXXXXXMMMMMMMXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXWWN###*******#####...###N###....###NNNNNN~~~~W.WWW...........WWW..~~~~NNNNNN###...N###N###...#####*******###NWWXXXXXXXMMMMMMMMXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXWWW###*******#####...###N###....###NNNNNN~~~~~..WWW.W.....W.WWW..~~~~~NNNNNN###....###N###...#####*******###WWWXXXXXXXMMMMMMMMXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNN********####...###N###...N###NNNNNNN~~~~~..WWWWW...WWWWW..~~~~~NNNNNNN###....###N###...####.*******NNNWWWXXXXXXXMMMMMMMMXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXWWN###******.####..a###N###**.##NNNNNNNNN~~~~~~...WWW...WWW..W~~~~~~NNNNNNNNN#...*###N###b..####.*******##NWWXXXXXXXXXXMMMMMXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXWWW###N****..####...##NN###***##NNNNNNNNNN~~~~~~~...........~~~~~~~NNNNNNNNNN##***###NN##...####.*****N###WWWXXXXXXXXXXMMMMXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWN####.....N###...######****##NNNNNNNNNN~~~~~~~~~L.....L~~~~~~~~~NNNNNNNNNN##****######...###N....*####NWWWXXXXXXXXXXXMMXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWN####.....N###...######*****####NNNNNNN~~~~~~~~~~~GGG~~~~~~~~~~~~NNNNNN####N****######...###......####NWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWW####......N##...NN####*****####NN###N~~~~~~~~~~~~GGG~~~~~~~N~~~~N###NN####*****####NN...##N......####WWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWN###......N##...######****N####NN###***~~NNN~~~~~GGG~~~~~NNN~~***###NN####N****######...##N......###NWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWN###....***##...#####N..*.NNNNNN###****~NNNNNNNN.....NNNNNNNN~***N###NNNNNNN**.N#####....#.**...N###NWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWN####..******...#####....##NNNNN###*****NNNNN###.....###NNNNNN****###NNNNN##...N#####....*****..####NWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWW####.*******...#####....##NNNNNNN*****##NNNN###.....###NNNN##*****NNNNNNN##....#####...******.N####WWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWW####N*******...#####.a..##NNNNNN~****N##NNNN###.....###NNNN##N****~NNNNNN##..b.#####N..*******N####WWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNN####*****....#####...##NNNNNNN~~~*~N##NNNN###.....###NNNN##NN*~~~NNNNNNN#....#####N..******####NNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWN####*****....NN###...##NNNNNN~~~~~NNNNNNN###......N###NNNNNNN~~~~~NNNNNN##...###NNN...*****####NWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWN####..**....NN###....####NNN~~~~~NNNNNNNN###.......###NNNNNNNN~~~~NNNN####...N###NN...***..####NWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNN###........N###....####NNN~~~~~NNNNNNN###.........###NNNNNNN~~~~~NNN####....###N........###NNNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNN###N........###....####NN~~~~~NNNNNNNN###..........##NNNNNNNN~~~~~NN####....###........N###NNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNNN###.........N...N######~~~~NNNNNNN###N**...N.....N###NNNNNNN~~~~######N...NN........###NNNNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNNN###N............N######~~~~NNNNNNN###****..N...***###NNNNNNN~~~~######N.............###NNNNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNNNN###...........N######~~~##NNNNN###******NNN.****N###NNNNN##~~~~#####N............##NNNNNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNNNN###.................~~~~##NNNNN###*****##N##*****###NNNNN##~~~~..................##NNNNNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNNN###..................DDDD##NNNN###..****##N##*****.###NNNN##NDDD..............N...###NNNNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNNN###....N.............DDDD.N###N###...**N##N##N***...##N###NN.DDDD............NN...###NNNNWWXXXXXXXXXMMMXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNN###....##...a.......DDDD...######.....##NNNNN##.....######N..DDDD.......b...##N...###NNNWWWXXXXXXXXMMMMMMXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNN###...N##N..........~~~~....NN###.....##NNNNN##N.....##NNN...~~~~.........NN##....###NNNWWXXXXXMMMMMMMMMMMXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNN###....############N~~~~.....NNN.....N##NNNNN##N......NNN.....~~~~###########.....###NNNWWXXXXMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNN###**...N##########~~~~.......a......NNNNNNNNNNNN.....b.......~~~~##########N..***###NNWWWXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNNNN****..##########~~~~.............##NNNNNNNNN##.............~~~~##########...***NNNNNWWWXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXMMMMXXXXXXXWWNN###****..N##N###NN~~~~~N............##NNNNNNNNN##N............N~~~~NN###N##...****###NNWWXXXXXMMMMMMMMMMMMMMXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXMMMMMXXXXXXXWWWN###****...##NNNNN~~~~~###...........##NNNNNNNNN##...........###~~~~~NNNNN##...****###NWWWXXXXXMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMXXXXXWWWN######....#####N~~~~~~###...........####NNNNN####...........###N~~~~~N#####....######NWWWXXXXXMMMMMMMMMMMMMXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMXXXXXXWWN######....NN###*~~~~~N###.....H.....####NNNNN####.....H.....###N~~~~~*###NN...N######NWWXXXXXXMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXMMMMMMMMMXXXXXXWWNNNN###########****~NNN###...........####NNNNN####...........###NN~~****###########NNNNWWXXXXXXMMMMMMMMMMMMXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXMMMMMMMMXXXXXXXWWWNNN###########****#######...........NNNNNNNNNNNNN...........######~*****##########NNNWWWXXXXXXXXMMMMMMMMMXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXMMMMMMXXXXXXXXWWNNNNNN#####NN*****#######..........##NNNNNNNNNNN##.........N#######******N#####NNNNNNWWXXXXXXXXXXXXXXMMXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXMMMMXXXXXXXXXWWNNNNNNN~~~~~~****N#######N.......a.##NNNNNNNNNNN##Nb......NN#######N****~~~~~~~NNNNNNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNNNN~~~~~~~***##NNNNNNN###......N##NNNNNNNNNNN##N.....N###NNNNNNN##***~~~~~~~NNNNNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNNNN~~~***~~~*##NNNNNNN###N.....###NNNNNNNNNNN###.....N###NNNNNNN##*~~~***~~~~NNNNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNNN~~~*****~~~~NNNNNNNN###N.....###NN###N###NN###.....N###NNNNNNNN~~~~*****~~~NNNNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNN~~~*******~~~NNNNNNNNNNNN...***N######N######N***..NNNNNNNNNNNNN~~~*******~~~NNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNN~~~*******~~~NNNNNNNNN####******######N######N****.####NNNNNNNNN~~~*******~~NNNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNN~~*******~~NNNNNNNNNN####*******...N...N...*******####NNNNNNNNN~~~*******~~NNNWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNN~~~*****~~~NNNNNNNNNN####*******...........*******####NNNNNNNNNN~~~*****~~~NNWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNN~~~~***~~~~NNNNNNNNNN####*******...........*******####NNNNNNNNNN~~~~***~~~~NNWWWXXXXXXXXMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNN~~~~~~~~~~~NNNNNNNNNNNNNNN****.............******NNNNNNNNNNNNNNN~~~~~~~~~~NNNWWXXXXXXMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNNN~~~~~~~~NNNNNNNNNNNNNNN####*...............***##NNNNNNNNNNNNNNN~~~~~~~NNNNNWWXXXXMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWNNNNNNNN~~NNNNNNNNNNNNNNNN#########......N#########NNNNNNNNNNNNNNNNNNNNNNNNNNWWWXXXMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWNNNNNNNNNNNNNNNNNNNNNNNNNN#########NN...NN#########NNNNNNNNNNNNNNNNNNNNNNNNNNWWXXXXMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXMMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXMMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXMMXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
   },
   {
     id: "thornwood-maze",
     name: "Thornwood Maze",
-    blurb: "Built for Bonfire. A hedge maze with four hearths in clearings. Every clearing has three ways in: a short open path from the middle, a covered lane between two hedges, and an ice chute that slides you in fast. The fire goes round them clockwise.",
-    isle: { radius: 13.6, squareness: 2.3, coves: 0.04, heads: 0.04, seed: 67 },
+    blurb: "Built for Bonfire. A great hedge maze, and you see only what the hedges let you. Thin hedges can be cut and grow back, slides take you down off the high corners, and teleport stones in the blind alleys cross the whole maze. A fist guards the Solar Jump in each grove. Rounds here run six minutes or more.",
+    // Drawn whole at play size: lanes three wide, old hedge (#), thin hedge (m), high ground (U), stairs (S), slides (E Q Z Y), stones (O).
+    scale: 1,
     rings: [],
+    gimmicks: { maze: true, stones: [[6, 16, 106, 66], [6, 66, 106, 16], [41, 26, 71, 56], [46, 56, 66, 26]], groves: [[0, -3, 0, 3], [0, -36, 0, -34], [0, 36, 0, 34]] },
     hearths: "clockwise",
     modes: ["bonfire"],
-    spawnBand: [3, 18],
-    rows: [
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "                                     ",
-      "               .......               ",
-      "            .............            ",
-      "           **...........**           ",
-      "         ..**...o...o...**..         ",
-      "        ...**...........**...        ",
-      "        ###**##..a.b..##**###        ",
-      "       .#...................#.       ",
-      "      ..#....a.........b....#..      ",
-      "      .....H.............H.....      ",
-      "      .........###.###.........      ",
-      "     #a.#......#.....#......#.b#     ",
-      "     #..#......#.....#......#..#     ",
-      "     #..###1.o.........o.2###..#     ",
-      "     ..............",
+    bonfireSeconds: 360,
+    bonfireRange: [360, 720],
+    bonfireHold: 150,
+    bonfireTravel: 8,
+    wisps: 15,
+    gateWisps: 2,
+    spawnBand: [4, 70],
+    rows: [],
+    four: { gimmicks: { stones: [[16, 41, 96, 71], [71, 16, 41, 96], [31, 11, 81, 101], [101, 31, 11, 81]], groves: [[0, -3, 0, 3], [-43, -43, -45, -43], [43, -43, 43, -45], [43, 43, 45, 43], [-43, 43, -43, 45]] }, bonfireRange: [360, 1080] },
+    fourRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXX###########################################################################################################XXX",
+      "XXX###########################################################################################################XXX",
+      "XXX##..................##.............QQUUUUUUUUUUUUUUUU2UUUUUU##........SSUUUUUUUUUUUUUSS..................##XXX",
+      "XXX##..................##.............QQUUUUUUUUUUUUUUUUUUUUUUU##........SSUUUUUUUUUUUUUSS..................##XXX",
+      "XXX##..................##.............QQUUUUUUUUUUUUUUUUUUUUUUU##........SSUUUUUUUUUUUUUSS..................##XXX",
+      "XXX##...############...##...#################UUU##SSS##UUU##SSS##mmm##...###########################...##...##XXX",
+      "XXX##...############...##...#################UUU##SSS##UUU##SSS##mmm##...###########################...##...##XXX",
+      "XXX##..................##...##...##...QQUUUUUUUU##...##UUUSS...##........##UUUUUUUUUUUUUSS.............##...##XXX",
+      "XXX##..................##...##.O.##...QQUUUUUUUU##...##UUUSS...##........##UUUUUUUUUUUUUSS.............##...##XXX",
+      "XXX##..................##...##...##...QQUUUUUUUU##...##UUUSS...##........##UUUUUUUUUUUUUSS.............##...##XXX",
+      "XXX##...##........#######...##...##...############...##SSS#######...##...#################...##........##...##XXX",
+      "XXX##...##........#######...##...##...############...##SSS#######...##...#################...##........##...##XXX",
+      "XXX##...##........##........##...##...##..................##........##...##.............##.............##...##XXX",
+      "XXX##...##........##........##...##...##..................##........##.O.##.............##.............##...##XXX",
+      "XXX##...##........##........##...##...##..................##........##...##.............##.............##...##XXX",
+      "XXX##...##...##...##...#######...##...##...############...##...#######mmm##...#######...############...##...##XXX",
+      "XXX##...##...##...##...#######...##...##...############...##...#######mmm##...#######...############...##...##XXX",
+      "XXX##...##........##...##........##........##........##...##.............##...##..................##........##XXX",
+      "XXX##...##........##...##........##........##........##...##.............##...##..................##........##XXX",
+      "XXX##...##........##...##........##........##........##...##.............##...##..................##........##XXX",
+      "XXX##SSS##SSS#######...##...#######...H....##mmm##...##...############...##...##...############...############XXX",
+      "XXX##SSS##SSS#######...##...#######........##mmm##...##...############...##...##...############...############XXX",
+      "XXX##UUU##UUU##........##...##..................##...##.............##.......................##.............##XXX",
+      "XXX##UUU##UUU##........##...##..................##...##.............##.......................##.............##XXX",
+      "XXX##UUU##UUU##........##...##..................##...##.............##.......................##.............##XXX",
+      "XXX##UUU##UUU##...##...##...##...############...##...############...##....H...############...############...##XXX",
+      "XXX##UUU##UUU##...##...##...##...############...##...############...##........############...############...##XXX",
+      "XXX##UUU##UUU##...##........##.............##........##........##.............##........##.............##...##XXX",
+      "XXX##UUU##UUU##...##........##.............##........##........##.............##........##...........O.##...##XXX",
+      "XXX##UUU##UUU##...##........##.............##........##........##.............##........##.............##...##XXX",
+      "XXX##UUU##UUU##...#######...############...############...############...##...##...##...#################...##XXX",
+      "XXX##UUU##UUU##...#######...############...############...############...##...##...##...#################...##XXX",
+      "XXX##UUU##UUU##.......................##..................##........##...##...##...##..................##...##XXX",
+      "XXX##UUU##UUU##.......................##..................##........##...##...##...##..................##...##XXX",
+      "XXX##UUU##UUU##.......................##..................##........##...##...##...##..................##...##XXX",
+      "XXX##SSS#################...H....#################...##...##...##...##...#######...##....H...#######YYY##YYY##XXX",
+      "XXX##SSS#################........#################...##...##...##...##...#######...##........#######YYY##YYY##XXX",
+      "XXX##.............mm............................##...##........##...##...##........##.............##UUU##UUU##XXX",
+      "XXX##...........O.mm............................##...##........##...##...##........##.............##UUU##UUU##XXX",
+      "XXX##.............mm............................##...##........##...##...##........##.............##UUU##UUU##XXX",
+      "XXX##...##...#######...#######...############...##...##...##...##...##...##...#######...#######...##UUU##UUU##XXX",
+      "XXX##...##...#######...#######...############...##...##...##...##...##...##...#######...#######...##UUU##UUU##XXX",
+      "XXX##...mm........##...##........##.............##...##...##...##........##...##........mm...##...##UUUUUUUU##XXX",
+      "XXX##...mm........##...##........##.............##...##...##...##........##...##........mm...##...##UUUUUUUU##XXX",
+      "XXX##...mm........##...##........##.............##...##...##...##........##...##........mm...##...##UUUUUUUU##XXX",
+      "XXX############...##...##...#######...############...##...##...############...##...#######...##...#######UUU##XXX",
+      "XXX############...##...##...#######...############...##...##...############...##...#######...##...#######UUU##XXX",
+      "XXX##UUUSS...##........##...##...##...........................................##.............##........SSUUU##XXX",
+      "XXX##UUUSS...##........##...##...##...........................................##.............##........SSUUU##XXX",
+      "XXX##UUUSS...##........##...##...##...........................................##.............##........SSUUU##XXX",
+      "XXX##UUU##SSS############...##...#######...#######.............############...#################...#######UUU##XXX",
+      "XXX##UUU##SSS############...##...#######...#######.............############...#################...#######UUU##XXX",
+      "XXX##UUUUUUUUSS.............##.....................................................##.............SSUUUUUUUU##XXX",
+      "XXX##1UUUUUUUSS.............##.....................................................##.............SSUUUUUUU3##XXX",
+      "XXX##UUUUUUUUSS.............##.....................................................##.............SSUUUUUUUU##XXX",
+      "XXX##UUU#######...#################...############.............#######...#######...##...############SSS##UUU##XXX",
+      "XXX##UUU#######...#################...############.............#######...#######...##...############SSS##UUU##XXX",
+      "XXX##UUUSS........##.............##...........................................##...##...##........##...SSUUU##XXX",
+      "XXX##UUUSS........##.............##...........................................##...##...##........##...SSUUU##XXX",
+      "XXX##UUUSS........##.............##...........................................##...##...##........##...SSUUU##XXX",
+      "XXX##UUU#######...##...#######...##...############...##...##...############...#######...##...##...############XXX",
+      "XXX##UUU#######...##...#######...##...############...##...##...############...#######...##...##...############XXX",
+      "XXX##UUUUUUUU##...##...mm........##...##........##...##...##...##.............##........##...##........mm...##XXX",
+      "XXX##UUUUUUUU##...##...mm........##...##........##...##...##...##.............##........##...##........mm...##XXX",
+      "XXX##UUUUUUUU##...##...mm........##...##........##...##...##...##.............##........##...##........mm...##XXX",
+      "XXX##UUU##UUU##...#######...#######...##...##...##...##...##...##...############...#######...#######...##...##XXX",
+      "XXX##UUU##UUU##...#######...#######...##...##...##...##...##...##...############...#######...#######...##...##XXX",
+      "XXX##UUU##UUU##.............##........##...##...##........##...##............................mm.............##XXX",
+      "XXX##UUU##UUU##.............##........##...##...##........##...##............................mm.O...........##XXX",
+      "XXX##UUU##UUU##.............##........##...##...##........##...##............................mm.............##XXX",
+      "XXX##ZZZ##ZZZ#######........##...#######...##...##...##...##...#################........#################SSS##XXX",
+      "XXX##ZZZ##ZZZ#######...H....##...#######...##...##...##...##...#################....H...#################SSS##XXX",
+      "XXX##...##..................##...##...##...##........##..................##.......................##UUU##UUU##XXX",
+      "XXX##...##..................##...##...##...##........##..................##.......................##UUU##UUU##XXX",
+      "XXX##...##..................##...##...##...##........##..................##.......................##UUU##UUU##XXX",
+      "XXX##...#################...##...##...##...############...############...############...#######...##UUU##UUU##XXX",
+      "XXX##...#################...##...##...##...############...############...############...#######...##UUU##UUU##XXX",
+      "XXX##...##.............##........##.............##........##........##.............##........##...##UUU##UUU##XXX",
+      "XXX##...##.O...........##........##.............##........##........##.............##........##...##UUU##UUU##XXX",
+      "XXX##...##.............##........##.............##........##........##.............##........##...##UUU##UUU##XXX",
+      "XXX##...############...############........##...############...##...############...##...##...##...##UUU##UUU##XXX",
+      "XXX##...############...############...H....##...############...##...############...##...##...##...##UUU##UUU##XXX",
+      "XXX##.............##.......................##.............##...##..................##...##........##UUU##UUU##XXX",
+      "XXX##.............##.......................##.............##...##..................##...##........##UUU##UUU##XXX",
+      "XXX##.............##.......................##.............##...##..................##...##........##UUU##UUU##XXX",
+      "XXX############...############...##...##...############...##...##mmm##........#######...##...#######SSS##SSS##XXX",
+      "XXX############...############...##...##...############...##...##mmm##....H...#######...##...#######SSS##SSS##XXX",
+      "XXX##........##..................##...##.............##...##........##........##........##...##........##...##XXX",
+      "XXX##........##..................##...##.............##...##........##........##........##...##........##...##XXX",
+      "XXX##........##..................##...##.............##...##........##........##........##...##........##...##XXX",
+      "XXX##...##...############...#######...##mmm#######...##...############...##...##...#######...##...##...##...##XXX",
+      "XXX##...##...############...#######...##mmm#######...##...############...##...##...#######...##...##...##...##XXX",
+      "XXX##...##.............##.............##...##........##..................##...##...##........##........##...##XXX",
+      "XXX##...##.............##.............##.O.##........##..................##...##...##........##........##...##XXX",
+      "XXX##...##.............##.............##...##........##..................##...##...##........##........##...##XXX",
+      "XXX##...##........##...#################...##...#######SSS##...############...##...##...#######........##...##XXX",
+      "XXX##...##........##...#################...##...#######SSS##...############...##...##...#######........##...##XXX",
+      "XXX##...##.............SSUUUUUUUUUUUUU##........##...SSUUU##...##UUUUUUUUEE...##...##...##..................##XXX",
+      "XXX##...##.............SSUUUUUUUUUUUUU##........##...SSUUU##...##UUUUUUUUEE...##.O.##...##..................##XXX",
+      "XXX##...##.............SSUUUUUUUUUUUUU##........##...SSUUU##...##UUUUUUUUEE...##...##...##..................##XXX",
+      "XXX##...##...###########################...##mmm##SSS##UUU##SSS##UUU#################...##...############...##XXX",
+      "XXX##...##...###########################...##mmm##SSS##UUU##SSS##UUU#################...##...############...##XXX",
+      "XXX##..................SSUUUUUUUUUUUUUSS........##UUUUUUUUUUUUUUUUUUUUUUUEE.............##..................##XXX",
+      "XXX##..................SSUUUUUUUUUUUUUSS........##UUUUUUUUUUUUUUUUUUUUUUUEE.............##..................##XXX",
+      "XXX##..................SSUUUUUUUUUUUUUSS........##UUUUUU4UUUUUUUUUUUUUUUUEE.............##..................##XXX",
+      "XXX###########################################################################################################XXX",
+      "XXX###########################################################################################################XXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
-  },
-  {
-    id: "ledge-test",
-    name: "Ledge Test",
-    blurb: "A plain test island for high ground. Three raised terraces with stairs: on foot you go up and down by the stairs only, while a wisp crosses a ledge anywhere, taking two seconds over the tile that climbs and running a tile further when it drops.",
-    isle: { radius: 17.2, squareness: 2.6, coves: 0.06, heads: 0.05, seed: 71 },
-    spawnBand: [4, 14],
-    rows: [
-      ".....................................",
-      ".....................................",
-      ".....................................",
-      ".....................................",
-      ".....................................",
-      ".....................................",
-      "...........................b.........",
-      "..............UUUUUUUUU..............",
-      ".............SUUaUUUbUU..............",
-      "..............UUUUUUUUU..............",
-      ".....a........UUUUUUUUU..............",
-      "..................SS.................",
-      ".........SS...................b......",
-      ".......UUUUUU..........o.............",
-      ".......UUUUUU..o.....................",
-      ".......UUaUUU........................",
-      "....a..UUUUUUS.......................",
-      ".......UUUaUUS.......................",
-      "...1...UUUUUU......",
+    fullRows: [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXX###########################################################################################################XXX",
+      "XXX###########################################################################################################XXX",
+      "XXX##UUUUUUUUUUUUUSS.....................................................##........##.............QQUUUUUUUU##XXX",
+      "XXX##UUUUUUUUUUUUUSS.....................................................##........##.............QQUUUUUUUU##XXX",
+      "XXX##UUUUUUUUUUUUUSS.....................................................##........##.............QQUUUUUUUU##XXX",
+      "XXX##UUU#######UUU#####################################...##...#######...##...##...##...#######...#######UUU##XXX",
+      "XXX##UUU#######UUU#####################################...##...#######...##...##...##...#######...#######UUU##XXX",
+      "XXX##UUUUUUUU##UUU##........mm........##.............##...##...##.............##..................##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##UUU##........mm........##.............##...##...##.............##..................##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##UUU##........mm........##.............##...##...##.............##..................##UUUUUUUU##XXX",
+      "XXX#######SSS##SSS##...#######...##...##...##...#######...##...##...################################UUU#######XXX",
+      "XXX#######SSS##SSS##...#######...##...##...##...#######...##...##...################################UUU#######XXX",
+      "XXX##...mm...##...##.............##........##..................##...##..................##........##UUU##UUU##XXX",
+      "XXX##.O.mm...##...##.............##........##..................##...##..................##........##UUU##UOU##XXX",
+      "XXX##...mm...##...##.............##........##..................##...##..................##........##UUU##UUU##XXX",
+      "XXX##...##...##...##...##...H....#################...##...##...#######...#######........##...##...##SSS##SSS##XXX",
+      "XXX##...##...##...##...##........#################...##...##...#######...#######....H...##...##...##SSS##SSS##XXX",
+      "XXX##...##...##...##...##........##.............##........##.............##..................##.............##XXX",
+      "XXX##...##...##...##...##........##.............##........##.............##..................##.............##XXX",
+      "XXX##...##...##...##...##........##.............##........##.............##..................##.............##XXX",
+      "XXX##...##...##...##...############...##...##...############...############...##...#######...#################XXX",
+      "XXX##...##...##...##...############...##...##...############...############...##...#######...#################XXX",
+      "XXX##...##...##...##..................##...##..................##.............##........##...##.............##XXX",
+      "XXX##...##...##...##..................##.O.##..................##.O...........##........##...##.............##XXX",
+      "XXX##...##...##...##..................##...##..................##.............##........##...##.............##XXX",
+      "XXX##...##...##...#################...##mmm##...#######...##...#######...#################...##...#######...##XXX",
+      "XXX##...##...##...#################...##mmm##...#######...##...#######...#################...##...#######...##XXX",
+      "XXX##........##........##........mm........##........##...##...##........##.............##...##........##...##XXX",
+      "XXX##........##........##........mm........##........##...##...##........##.............##...##........##...##XXX",
+      "XXX##........##........##........mm........##........##...##...##........##.............##...##........##...##XXX",
+      "XXX##SSS############...##...############...##...#######...##...##...#######...#######...##...#######...##SSS##XXX",
+      "XXX##SSS############...##...############...##...#######...##...##...#######...#######...##...#######...##SSS##XXX",
+      "XXX##UUU##.............##.......................##..................##........##.............##........##UUU##XXX",
+      "XXX##UUU##.............##.......................##..................##........##.............##........##UUU##XXX",
+      "XXX##UUU##.............##.......................##..................##........##.............##........##UUU##XXX",
+      "XXX##UUU##SSS############...######################.............##...##...#################...##...#######UUU##XXX",
+      "XXX##UUU##SSS############...######################.............##...##...#################...##...#######UUU##XXX",
+      "XXX##UUUUUUUUSS...##...##..................##.......................##..................##...##...SSUUUUUUUU##XXX",
+      "XXX##1UUUUUUUSS...##...##..................##.......................##..................##...##...SSUUUUUUU2##XXX",
+      "XXX##UUUUUUUUSS...##...##..................##.......................##..................##...##...SSUUUUUUUU##XXX",
+      "XXX##UUU#######...##...#################...##...##.............######################...############SSS##UUU##XXX",
+      "XXX##UUU#######...##...#################...##...##.............######################...############SSS##UUU##XXX",
+      "XXX##UUU##........##.............##........##..................##.......................##.............##UUU##XXX",
+      "XXX##UUU##........##.............##........##..................##.......................##.............##UUU##XXX",
+      "XXX##UUU##........##.............##........##..................##.......................##.............##UUU##XXX",
+      "XXX##SSS##...#######...##...#######...#######...##...##...#######...##...############...##...############SSS##XXX",
+      "XXX##SSS##...#######...##...#######...#######...##...##...#######...##...############...##...############SSS##XXX",
+      "XXX##...##........##...##.............##........##...##...##........##........mm........##........##........##XXX",
+      "XXX##...##........##...##.............##........##...##...##........##........mm........##........##........##XXX",
+      "XXX##...##........##...##.............##........##...##...##........##........mm........##........##........##XXX",
+      "XXX##...#######...##...#################...#######...##...#######...##mmm##...#################...##...##...##XXX",
+      "XXX##...#######...##...#################...#######...##...#######...##mmm##...#################...##...##...##XXX",
+      "XXX##.............##...##........##.............##..................##...##..................##...##...##...##XXX",
+      "XXX##.............##...##........##...........O.##..................##.O.##..................##...##...##...##XXX",
+      "XXX##.............##...##........##.............##..................##...##..................##...##...##...##XXX",
+      "XXX#################...#######...##...############...############...##...##...############...##...##...##...##XXX",
+      "XXX#################...#######...##...############...############...##...##...############...##...##...##...##XXX",
+      "XXX##.............##..................##.............##........##.............##........##...##...##...##...##XXX",
+      "XXX##.............##..................##.............##........##.............##........##...##...##...##...##XXX",
+      "XXX##.............##..................##.............##........##.............##........##...##...##...##...##XXX",
+      "XXX##SSS##SSS##...##...##...H....#######...#######...##...##...#################........##...##...##...##...##XXX",
+      "XXX##SSS##SSS##...##...##........#######...#######...##...##...#################....H...##...##...##...##...##XXX",
+      "XXX##UUU##UUU##........##..................##...##..................##........##.............##...##...mm...##XXX",
+      "XXX##UOU##UUU##........##..................##...##..................##........##.............##...##...mm.O.##XXX",
+      "XXX##UUU##UUU##........##..................##...##..................##........##.............##...##...mm...##XXX",
+      "XXX#######UUU################################...##...##...#######...##...##...##...#######...##SSS##SSS#######XXX",
+      "XXX#######UUU################################...##...##...#######...##...##...##...#######...##SSS##SSS#######XXX",
+      "XXX##UUUUUUUU##..................##.............##...##...##.............##........mm........##UUU##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##..................##.............##...##...##.............##........mm........##UUU##UUUUUUUU##XXX",
+      "XXX##UUUUUUUU##..................##.............##...##...##.............##........mm........##UUU##UUUUUUUU##XXX",
+      "XXX##UUU#######...#######...##...##...##...#######...##...#####################################UUU#######UUU##XXX",
+      "XXX##UUU#######...#######...##...##...##...#######...##...#####################################UUU#######UUU##XXX",
+      "XXX##UUUUUUUUEE.............##........##.....................................................SSUUUUUUUUUUUUU##XXX",
+      "XXX##UUUUUUUUEE.............##........##.....................................................SSUUUUUUUUUUUUU##XXX",
+      "XXX##UUUUUUUUEE.............##........##.....................................................SSUUUUUUUUUUUUU##XXX",
+      "XXX###########################################################################################################XXX",
+      "XXX###########################################################################################################XXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
     ],
   },
 ];
 
+/** How far each gatehouse tower stands from the middle of its doorway, in tiles. */
+export const GATEHOUSE_HALF = 4;
+
+/** The gatehouses round a wheel: for each, its place, the way it faces out, and its two tower tiles. */
+export function gatehouses(center: Pt, radius: number): { x: number; y: number; angle: number; towers: [Pt, Pt] }[] {
+  // Rounds the same on both sides of zero, so the ring stays the same turned round.
+  const r = (v: number) => Math.sign(v) * Math.floor(Math.abs(v) + 0.5);
+  return Array.from({ length: 4 }, (_, k) => {
+    const a = (k * Math.PI) / 2;
+    const cx = Math.cos(a) * radius, cy = Math.sin(a) * radius;
+    const tower = (side: number) => pt(center.x + r(cx - Math.sin(a) * GATEHOUSE_HALF * side), center.y + r(cy + Math.cos(a) * GATEHOUSE_HALF * side));
+    return { x: center.x + cx, y: center.y + cy, angle: a, towers: [tower(1), tower(-1)] };
+  });
+}
+
 const TILE_OF: Record<string, Tile> = {
   " ": Tile.Edge,
+  // Open sky drawn on purpose: it stays sky in the four-way build, where a blank becomes floor.
+  X: Tile.Edge,
+  // Crags: rugged rock between roads. In the rules it is wall; the shrine lists the tiles so they are drawn as mountains.
+  M: Tile.Wall,
   "*": Tile.Ice,
   "#": Tile.Wall,
   o: Tile.Rock,
@@ -1124,6 +1846,20 @@ const TILE_OF: Record<string, Tile> = {
   U: Tile.High,
   S: Tile.Stair,
   G: Tile.Glow,
+  // Snowed-in garden: a wall in the rules, drawn as deep snow.
+  N: Tile.Wall,
+  // A town wall.
+  W: Tile.Wall,
+  // A walled field: a wall in the rules, open ground to look at.
+  F: Tile.Wall,
+  // Slides, by the way they run down: east, west (Q), south (Z), north (Y).
+  E: Tile.SlideE,
+  Q: Tile.SlideW,
+  Z: Tile.SlideS,
+  Y: Tile.SlideN,
+  // A thin hedge, and a teleport stone.
+  m: Tile.Hedge,
+  O: Tile.Stone,
 };
 
 const SWAP: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
@@ -1146,7 +1882,7 @@ export function mirrorRows(half: string[]): string[] {
 }
 
 export function buildShrine(def: ShrineDef): Shrine {
-  let rows = scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
+  let rows = def.fullRows ?? scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
   const isle = scaledIsle(def);
   if (isle) rows = carveIsle(rows, isle);
   rows = addRings(rows, ringsOf(def));
@@ -1163,48 +1899,70 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   const wispSpawns: Pt[][] = Array.from({ length: teams }, () => []);
   const starts: Pt[][] = Array.from({ length: teams }, () => []);
   const hearthTiles: Pt[] = [];
+  const crags: number[] = [];
+  const snow: number[] = [];
+  const rampart: number[] = [];
+  const fields: number[] = [];
+  const market: Pt[] = [];
   rows.forEach((row, y) => {
     if (row.length !== width) throw new Error(`${def.id}: row ${y} is ${row.length} wide, expected ${width}`);
     [...row].forEach((ch, x) => {
       tiles.push(TILE_OF[ch] ?? Tile.Floor);
       if (ch === "H") hearthTiles.push(pt(x, y));
+      if (ch === "M") crags.push(y * width + x);
+      if (ch === "N") snow.push(y * width + x);
+      if (ch === "W") rampart.push(y * width + x);
+      if (ch === "F") fields.push(y * width + x);
+      if (ch === "z") market.push(pt(x, y));
       const sp = SPAWN_TEAM[ch], st = START_TEAM[ch];
       if (sp !== undefined && sp < teams) wispSpawns[sp]!.push(pt(x, y));
       if (st !== undefined && st < teams) starts[st]!.push(pt(x, y));
     });
   });
   // A spawn or start drawn inside a terrace stands on the terrace, not in a pit: a small patch of
-  // floor walled in on every side by raised ground is lifted to match.
+  // floor shut in on every side by raised ground (or by that and a wall) is lifted to match.
   const raised = (i: number) => tiles[i] === Tile.High || tiles[i] === Tile.Stair;
   const seenPit = new Set<number>();
   tiles.forEach((t, start) => {
     if (t !== Tile.Floor || seenPit.has(start)) return;
     const patch = [start];
-    let pit = true;
+    let pit = true, high = false;
     seenPit.add(start);
     for (let k = 0; k < patch.length; k++) {
       const i = patch[k]!, x = i % width;
       for (const n of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
-        if (n < 0 || n >= tiles.length || (tiles[n] !== Tile.Floor && !raised(n))) pit = false;
+        if (n >= 0 && n < tiles.length && raised(n)) high = true;
+        if (n < 0 || n >= tiles.length || (tiles[n] !== Tile.Floor && tiles[n] !== Tile.Wall && !raised(n))) pit = false;
         else if (tiles[n] === Tile.Floor && !seenPit.has(n)) {
           seenPit.add(n);
           patch.push(n);
         }
       }
     }
-    if (pit && patch.length <= 6) for (const i of patch) tiles[i] = Tile.High;
+    if (pit && high && patch.length <= 6) for (const i of patch) tiles[i] = Tile.High;
   });
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) tiles[(board.center.y + dy) * width + board.center.x + dx] = Tile.Brazier;
+  if (def.gimmicks?.gatehouses)
+    for (const gh of gatehouses(board.center, def.gimmicks.gatehouses))
+      for (const t of gh.towers)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const i = (t.y + dy) * width + t.x + dx;
+            // A tower stands on ground or out of the lava, never on a spoke or in the doorway's way.
+            if (tiles[i] !== Tile.Spoke && tiles[i] !== Tile.Bridge) tiles[i] = Tile.Wall;
+          }
   const every = def.gimmicks?.glyphs;
   if (every) {
     // Sun glyphs: a band across the way in at every `every` moves, starting two bands out.
     const d = board.bankFlow();
     for (let i = 0; i < tiles.length; i++) if (tiles[i] === Tile.Floor && d[i]! >= 2 * every && d[i]! % every === 0) tiles[i] = Tile.Glyph;
   }
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : [], farShare: def.farSpawns?.share ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES] };
+  // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
+  const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds, bonfireRange: def.bonfireRange, wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: !!def.fullRows && teams === 2, maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */
@@ -1411,8 +2169,11 @@ export function buildFourWay(def: ShrineDef): Shrine {
   throw err;
 }
 
+/** A quarter turn clockwise of each slide's way down: east to south to west to north. */
+const SLIDE_TURN: Record<string, string> = { E: "Z", Z: "Q", Q: "Y", Y: "E" };
+
 function fourWayFrom(def: ShrineDef, turn: number): Shrine {
-  const src = scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
+  const src = def.fourRows ?? scaleRows(mirrorRows(def.rows), def.scale ?? MAP_SCALE);
   const H0 = src.length, W0 = src[0]!.length;
   const scx = Math.floor(W0 / 2), scy = Math.floor(H0 / 2);
   const isle = scaledIsle(def);
@@ -1439,18 +2200,22 @@ function fourWayFrom(def: ShrineDef, turn: number): Shrine {
       let ch = quarter(dx, dy);
       let x = dx, y = dy;
       for (let k = 0; k < 4; k++) {
+        // A slide turns with its quarter.
+        if (k > 0 && ch in SLIDE_TURN) ch = SLIDE_TURN[ch]!;
         const out = ch === "a" ? "abcd"[k]! : ch === "1" ? "1234"[k]! : ch;
         g[half + y]![half + x] = out;
         [x, y] = [-y, x];
       }
     }
-  g[half]![half] = "B";
+  // A hearth drawn on the brazier itself (Ember Road's hub) stays a hearth.
+  g[half]![half] = src[scy]![scx] === "H" ? "H" : "B";
   const rows = g.map((r) => r.join(""));
   let carved = isle && outline ? carveFolded(rows, (dx, dy) => coastDepth(isle, dx, dy, outline), isle) : rows;
   carved = addRings(carved, ringsOf(def));
-  const s = finish(def, carved, 4, outline, isle);
+  const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange } : def, carved, 4, outline, isle);
   for (let t = 0; t < 4; t++) {
-    if (s.wispSpawns[t]!.length < 2) throw new Error(`${def.id} four-way: team ${t} has ${s.wispSpawns[t]!.length} wisp spawns`);
+    // A shrine that scatters its wisps over the field (`wisps`) needs no drawn spawns.
+    if (!def.wisps && s.wispSpawns[t]!.length < 2) throw new Error(`${def.id} four-way: team ${t} has ${s.wispSpawns[t]!.length} wisp spawns`);
     if (s.starts[t]!.length < 1) throw new Error(`${def.id} four-way: team ${t} has no start`);
   }
   return s;
@@ -1572,9 +2337,10 @@ export function allShrines(): Shrine[] {
  * The layout for a round with this many teams: the usual island for 2, the four-way island for
  * 3 or 4 (with 3, one side stays empty). Same id either way, so the look and theme match.
  */
-export function shrineFor(id: string, teams: number): Shrine {
+export function shrineFor(id: string, teams: number, seed = 0): Shrine {
   const base = shrineById(id);
-  if (teams <= 2) return base;
+  if (seed && base.gimmicks.maze) return mazeShrine(base.id, teams, seed);
+  if (teams <= 2 || base.maxGuilds < teams) return base;
   let four = FOUR_WAY.get(base.id);
   if (!four) {
     four = buildFourWay(SHRINE_DEFS.find((d) => d.id === base.id)!);
@@ -1582,4 +2348,72 @@ export function shrineFor(id: string, teams: number): Shrine {
   }
   if (teams >= 4) return four;
   return { ...four, teams, wispSpawns: four.wispSpawns.slice(0, teams), starts: four.starts.slice(0, teams) };
+}
+
+/** Whether this map is redrawn from a new seed each round. */
+export function reshuffles(id: string): boolean {
+  return !!SHRINE_DEFS.find((d) => d.id === id)?.gimmicks?.maze;
+}
+
+/** True if every walkable tile can be walked to from each gate and walked home from (a slide goes one way). */
+export function walksBothWays(s: Shrine): boolean {
+  const b = s.board, W = b.width;
+  const out: number[][] = [], back: number[][] = [];
+  let all = 0;
+  for (let i = 0; i < b.tiles.length; i++) {
+    const p = pt(i % W, Math.floor(i / W));
+    if (!b.passable(p, Mover.Walker)) continue;
+    all++;
+    for (const d of DIRS) {
+      if (!b.canStep(p, d.x, d.y, Mover.Walker)) continue;
+      const k = i + d.y * W + d.x;
+      (out[i] ??= []).push(k);
+      (back[k] ??= []).push(i);
+    }
+  }
+  for (const st of s.starts)
+    for (const g of [out, back]) {
+      const from = st[0]!.y * W + st[0]!.x;
+      const seen = new Set([from]);
+      const open = [from];
+      while (open.length) for (const n of g[open.pop()!] ?? []) if (!seen.has(n)) (seen.add(n), open.push(n));
+      if (seen.size !== all) return false;
+    }
+  return true;
+}
+
+// The last few mazes drawn: a room plays one for a round, and its screens ask for it every frame.
+const MAZES = new Map<string, Shrine>();
+
+/**
+ * A maze map redrawn from `seed`: the same clearings, high ground and rules, with the lanes, slides,
+ * thin hedges and teleport stones drawn afresh. The same seed always gives the same maze, on the
+ * server and on every screen. A draw that would leave somewhere cut off is passed over for the next.
+ */
+function mazeShrine(id: string, teams: number, seed: number): Shrine {
+  const kind = teams >= 3 ? 4 : 2;
+  const key = `${id}~${kind}~${seed}`;
+  let s = MAZES.get(key);
+  if (!s) {
+    const def = SHRINE_DEFS.find((d) => d.id === id)!;
+    for (let attempt = 0; attempt < 24 && !s; attempt++) {
+      const lay = mazeLayout(kind, seed, attempt);
+      if (!lay) continue;
+      try {
+        const made =
+          kind === 4
+            ? fourWayFrom({ ...def, fourRows: lay.rows, four: { ...def.four, gimmicks: { ...def.four?.gimmicks, stones: lay.stones, groves: lay.groves } } }, 0)
+            : buildShrine({ ...def, fullRows: lay.rows, gimmicks: { ...def.gimmicks, stones: lay.stones, groves: lay.groves } });
+        if (walksBothWays(made)) s = { ...made, seed };
+      } catch {
+        // This draw doesn't build (a hearth or spawn it can't place): try the next.
+      }
+    }
+    // No good draw in two dozen tries: fall back on the maze as first drawn.
+    s ??= shrineFor(id, kind);
+    if (MAZES.size >= 6) MAZES.delete(MAZES.keys().next().value!);
+    MAZES.set(key, s);
+  }
+  if (teams === 3) return { ...s, teams, wispSpawns: s.wispSpawns.slice(0, teams), starts: s.starts.slice(0, teams) };
+  return s;
 }

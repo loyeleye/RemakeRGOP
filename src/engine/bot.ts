@@ -78,6 +78,14 @@ export interface BotTrace {
   team?: string;
   /** What it decided this tick, in words. */
   intent: string;
+  /** Bonfire: the wisp it last set out to fetch. */
+  fetch?: number;
+  /** Bonfire: the ring that fetch was for. */
+  fetchRing?: string;
+  /** Bonfire: wisps given up on for this ring, and the wisp and tile it is pulling now and for how many ticks it hasn't moved. */
+  snagged?: number[];
+  dragAt?: string;
+  dragFor?: number;
 }
 
 const traces = new WeakMap<Game, Map<number, BotTrace>>();
@@ -193,6 +201,17 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
  * go and drag the nearest one closer. When the ring is about to move (or gliding), head for where
  * it's going instead. Golden wisps count 3, so they come first.
  */
+/** Can a wisp at `from` come straight to `to`? A pulled wisp heads straight for you and stops against a house, a wall or open sky. */
+function clearPull(game: Game, from: Pt, to: Pt): boolean {
+  const b = game.board;
+  const n = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y));
+  for (let k = 1; k < n; k++) {
+    const q = pt(Math.round(from.x + ((to.x - from.x) * k) / n), Math.round(from.y + ((to.y - from.y) * k) / n));
+    if (!b.passable(q, Mover.Wisp)) return false;
+  }
+  return true;
+}
+
 function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle, rand: () => number): Command | null {
   const soon = !game.bonfireMoving() && game.bonfireNext !== null && game.bonfireMoveIn() <= BONFIRE.warn;
   const ring = soon ? game.bonfireNext! : game.bonfireAt;
@@ -202,7 +221,15 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
   // Keep hold of a wisp already on its way.
   if (me.action.kind === "staff") {
     const w = game.wisps[me.action.wisp];
-    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) : inRing(w.pos))) return null;
+    if (w && me.beam === w.id && w.target && (me.mode === "pull" ? !inRing(w.pos) && cheb(w.pos, me.pos) > 1 && clearPull(game, w.pos, me.pos) : inRing(w.pos))) {
+      // Unless it has stopped coming (snagged on a corner): then it is left for this ring.
+      const tr = botTraces(game).get(me.id);
+      const spot = `${w.id}:${w.pos.x},${w.pos.y}`;
+      const stuck = tr?.dragAt === spot ? (tr.dragFor ?? 0) + 1 : 0;
+      note(game, me.id, { dragAt: spot, dragFor: stuck });
+      if (stuck < 4) return null;
+      note(game, me.id, { snagged: [...(tr?.snagged ?? []), w.id], fetch: undefined, dragFor: 0 });
+    }
   }
   if (style.pushy > 0 && !soon && !game.bonfireMoving() && me.energy >= FOE_ENERGY.cost) {
     const rival = game.wisps.filter((w) => w.guild !== me.guild && inRing(w.pos) && game.inReach({ ...me, mode: "push" }, w)).sort(near)[0];
@@ -218,14 +245,26 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     return { action: { kind: "walk", to }, toggleMode: fixMode };
   };
   const mine = game.wisps.filter((w) => (w.guild === me.guild || (w.golden && me.energy >= FOE_ENERGY.claim)) && !inRing(w.pos) && !game.board.inBankZone(w.pos)).sort(near);
-  const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+  const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos)) : undefined;
+  if (pull && cheb(pull.pos, me.pos) <= 1) {
+    // It has come right up to me and is still outside: I'm on the ring's near edge. Step across the
+    // ring, away from it, so the next pull brings it in.
+    let far: Pt | null = null;
+    for (let dy = -3; dy <= 3; dy++)
+      for (let dx = -3; dx <= 3; dx++) {
+        const q = pt(ring.x + dx, ring.y + dy);
+        if (!game.board.inside(q) || !inRing(q) || !game.board.passable(q, Mover.Walker)) continue;
+        if (!far || Math.hypot(q.x - pull.pos.x, q.y - pull.pos.y) > Math.hypot(far.x - pull.pos.x, far.y - pull.pos.y)) far = q;
+      }
+    if (far && !samePt(far, me.pos)) return walk(far, `bonfire: step across the ring so wisp ${pull.id} follows me in`);
+  }
   if (pull) {
     note(game, me.id, { intent: `bonfire: pull wisp ${pull.id} into the ring` });
     return { action: { kind: "staff", wisp: pull.id }, toggleMode: fixMode };
   }
-  // Out of the ring with a wisp of ours in reach and the ring far: drag it along on the way.
-  const far = !inRing(me.pos) && cheb(me.pos, ring) > BONFIRE.radius + 3;
-  if (!far || soon || mine.length === 0) {
+  // With nothing to fetch, or the fire about to move, the ring is the place to be. Otherwise fetch,
+  // even from just outside the ring: stepping back in first only sends me out again next tick.
+  if (soon || mine.length === 0) {
     if (!inRing(me.pos)) {
       // The nearest walkable tile in the ring.
       let best: Pt | null = null;
@@ -243,17 +282,132 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     }
   }
   // Fetch: stand on the ring side of our nearest wisp, just in reach, and pull it toward the ring.
-  const w = mine[0]!;
-  if (game.inReach({ ...me, mode: "pull" }, w) && cheb(me.pos, ring) < cheb(w.pos, ring)) {
-    note(game, me.id, { intent: `bonfire: drag wisp ${w.id} toward the ring` });
-    return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+  // "Ring side" is by the walk there, not the crow's flight: on winding roads the two differ.
+  const b = game.board;
+  const toRing = walkField(game, ring);
+  const at = (p: Pt) => toRing[p.y * b.width + p.x]!;
+  // A wisp may hang over lava: measure it from the nearest ground.
+  const ground = (p: Pt): Pt | null => {
+    let best: Pt | null = null;
+    for (let r = 0; r <= 3 && !best; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          const q = pt(p.x + dx, p.y + dy);
+          if (b.inside(q) && at(q) >= 0 && (!best || at(q) < at(best))) best = q;
+        }
+    return best;
+  };
+  // Step down the walk toward the ring.
+  const downhill = (from: Pt, steps: number): Pt => {
+    let p = from;
+    for (let k = 0; k < steps; k++) {
+      let next: Pt | null = null;
+      for (const { x: dx, y: dy } of DIRS) {
+        const q = pt(p.x + dx, p.y + dy);
+        if (b.inside(q) && at(q) >= 0 && at(q) < at(next ?? p) && b.canStep(p, dx, dy, Mover.Walker)) next = q;
+      }
+      if (!next) break;
+      p = next;
+    }
+    return p;
+  };
+  const myWay = at(me.pos);
+  // The wisp to fetch: the one with the shortest trip, me to it and on to the ring, by the walk both
+  // ways (on winding roads the crow's flight says little). Once picked it is kept until it is in the
+  // ring or the ring moves on, so a long walk round isn't given up halfway for another.
+  const ringKey = `${ring.x},${ring.y}`;
+  const tr = botTraces(game).get(me.id);
+  const groundedAll = mine.map((w) => ({ w, g: ground(w.pos) })).filter((t): t is { w: Wisp; g: Pt } => t.g !== null);
+  // A wisp that wouldn't budge (snagged on a corner) is left for this ring.
+  const snagged = tr?.fetchRing === ringKey ? (tr.snagged ?? []) : [];
+  const grounded = groundedAll.filter((t) => !snagged.includes(t.w.id) || groundedAll.every((o) => snagged.includes(o.w.id)));
+  let trip = tr?.fetchRing === ringKey ? grounded.find((t) => t.w.id === tr.fetch) : undefined;
+  if (!trip) {
+    const fromMe = new Int32Array(b.width * b.height).fill(-1);
+    fromMe[me.pos.y * b.width + me.pos.x] = 0;
+    const queue: Pt[] = [me.pos];
+    for (let n = 0; n < queue.length; n++) {
+      const p = queue[n]!;
+      for (const { x: dx, y: dy } of DIRS) {
+        const q = pt(p.x + dx, p.y + dy);
+        if (!b.inside(q) || fromMe[q.y * b.width + q.x]! >= 0 || !b.canStep(p, dx, dy, Mover.Walker)) continue;
+        fromMe[q.y * b.width + q.x] = fromMe[p.y * b.width + p.x]! + 1;
+        queue.push(q);
+      }
+    }
+    const walkTo = (p: Pt) => fromMe[p.y * b.width + p.x]!;
+    trip = grounded
+      .map((t) => ({ ...t, cost: (walkTo(t.g) < 0 ? 999 : walkTo(t.g)) + at(t.g) - (t.w.golden ? 8 : 0) }))
+      .sort((x, y) => x.cost - y.cost)[0];
   }
-  const len = Math.hypot(ring.x - w.pos.x, ring.y - w.pos.y) || 1;
-  for (let k = PULL_REACH - 1; k >= 2; k--) {
-    const q = pt(Math.round(w.pos.x + ((ring.x - w.pos.x) / len) * k), Math.round(w.pos.y + ((ring.y - w.pos.y) / len) * k));
-    if (game.board.inside(q) && game.board.passable(q, Mover.Walker)) return walk(q, `bonfire: fetch wisp ${w.id} from ${off(game, q)}`);
+  if (!trip) return walk(mine[0]!.pos, `bonfire: go to wisp ${mine[0]!.id}`);
+  note(game, me.id, { fetchRing: ringKey, snagged });
+  const w = trip.w;
+  note(game, me.id, { fetch: w.id });
+  // Where to pull it from: of the tiles that can see it down a clear line, the one nearest the ring by
+  // the walk there. On a straight road that is as far ahead as the staff reaches; at a corner it is the
+  // corner, and the next pull takes it on from there.
+  const wAt = at(trip.g);
+  let best: Pt | null = null;
+  for (let dy = -PULL_REACH; dy <= PULL_REACH; dy++)
+    for (let dx = -PULL_REACH; dx <= PULL_REACH; dx++) {
+      const q = pt(w.pos.x + dx, w.pos.y + dy);
+      if ((!dx && !dy) || !b.inside(q)) continue;
+      const a = at(q);
+      if (a < 0 || a >= wAt || (best && (a > at(best) || (a === at(best) && cheb(q, me.pos) >= cheb(best, me.pos))))) continue;
+      if (!game.inReach({ ...me, pos: q, mode: "pull" }, w) || !clearPull(game, w.pos, q)) continue;
+      best = q;
+    }
+  if (best) {
+    // Close enough to the best spot already, and the wisp still has ground to cover: pull from here.
+    const here = game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos) && myWay >= 0 && myWay < wAt && cheb(me.pos, w.pos) > 1;
+    if (samePt(best, me.pos) || (here && myWay <= at(best) + 2)) {
+      note(game, me.id, { intent: `bonfire: drag wisp ${w.id} toward the ring` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
+    // Can't get to that spot (it is up a ledge from here): after a few ticks going nowhere, leave this wisp.
+    const spot = `walk:${w.id}:${me.pos.x},${me.pos.y}`;
+    const stuck = tr?.dragAt === spot ? (tr.dragFor ?? 0) + 1 : 0;
+    note(game, me.id, { dragAt: spot, dragFor: stuck });
+    if (stuck >= 4) {
+      note(game, me.id, { snagged: [...snagged, w.id], fetch: undefined, dragFor: 0 });
+      return null;
+    }
+    return walk(best, `bonfire: fetch wisp ${w.id} from ${off(game, best)}`);
   }
-  return walk(w.pos, `bonfire: go to wisp ${w.id}`);
+  return walk(trip.g, `bonfire: go to wisp ${w.id}`);
+}
+
+/** Per game: steps on foot to the bonfire ring from every tile (-1 where you can't walk there), kept until the ring or the board changes. */
+const ringWalks = new WeakMap<Game, { key: string; field: Int32Array }>();
+
+function walkField(game: Game, ring: Pt): Int32Array {
+  const b = game.board;
+  const key = `${ring.x},${ring.y},${b.version}`;
+  const had = ringWalks.get(game);
+  if (had && had.key === key) return had.field;
+  const field = new Int32Array(b.width * b.height).fill(-1);
+  const queue: Pt[] = [];
+  for (let dy = -3; dy <= 3; dy++)
+    for (let dx = -3; dx <= 3; dx++) {
+      const q = pt(ring.x + dx, ring.y + dy);
+      if (b.inside(q) && Math.hypot(dx, dy) <= BONFIRE.radius && b.passable(q, Mover.Walker)) {
+        field[q.y * b.width + q.x] = 0;
+        queue.push(q);
+      }
+    }
+  for (let n = 0; n < queue.length; n++) {
+    const p = queue[n]!;
+    const d = field[p.y * b.width + p.x]!;
+    for (const { x: dx, y: dy } of DIRS) {
+      const q = pt(p.x + dx, p.y + dy);
+      if (!b.inside(q) || field[q.y * b.width + q.x]! >= 0 || !b.canStep(q, -dx, -dy, Mover.Walker)) continue;
+      field[q.y * b.width + q.x] = d + 1;
+      queue.push(q);
+    }
+  }
+  ringWalks.set(game, { key, field });
+  return field;
 }
 
 /** Per game, each slow bot's tick to act on (and the move it's thinking about). */
@@ -959,7 +1113,8 @@ export function powerCommand(game: Game, me: Me, style: BotStyle, rand: () => nu
   // Walk to a token if one is close and will still be there.
   const tok = game.tokens
     .map((t) => ({ t, d: cheb(me.pos, t) }))
-    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1)
+    // (A grove's own token never fades, and a fist guards it: bots leave those alone for now.)
+    .filter(({ t, d }) => d <= it.reach && t.until - game.tick > d + 1 && t.until < 1e8)
     .sort((a, b) => a.d - b.d)[0];
   if (!tok) return undefined;
   const to = pt(tok.t.x, tok.t.y);
@@ -1010,15 +1165,25 @@ function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem 
   const threats = rivals.filter((w) => toBank(w) <= 8).sort((x, y) => toBank(x) - toBank(y));
   const inReach = (p: Pt) => cheb(me.pos, p) <= POWER.placeReach;
   switch (item.kind) {
+    case "fetch":
+      if (game.opts.bonfire) {
+        // Bonfire: have them brought into the fire if it burns within reach; with the item about to go, to its own feet.
+        const f = game.bonfireAt;
+        if (mine.length >= 1 && !game.bonfireMoving() && spotOk("fetch", b, me.pos, f)) return { at: { x: f.x, y: f.y } };
+        return expiring ? { at: { x: me.pos.x, y: me.pos.y } } : null;
+      }
+    // falls through
     case "double":
     case "chain":
-    case "fetch":
       return mine.length >= (item.kind === "fetch" ? 1 : 2) || expiring || fumble ? {} : null;
     case "solar":
       // Charge orbs by touching them: worth it when it has some of its own in play.
       return mine.length >= 1 || expiring ? {} : null;
     case "mud":
       return rivalPeople.length > 0 ? {} : null;
+    case "speed":
+      // Worth it with a way to go.
+      return (me.path.length >= 6 && me.run) || expiring || fumble ? {} : null;
     case "reach": {
       // Worth it when the longer reach would bank an orb of its own, or push away a threat.
       const pretend = { ...me, reachUntil: game.tick + POWER.reach };
@@ -1068,7 +1233,11 @@ function itemUse(game: Game, me: Me, it: BotItems, rand: () => number): UseItem 
     }
     case "jump": {
       // Jump next to its own wisp that's farthest out, when that's a long walk away.
-      const w = mine.filter((w) => cheb(w.pos, me.pos) >= 8).sort((x, y) => toBank(y) - toBank(x))[0];
+      // (In Bonfire, next to the wisp it has set out to fetch.)
+      const fetching = game.opts.bonfire ? botTraces(game).get(me.id)?.fetch : undefined;
+      const w = game.opts.bonfire
+        ? mine.find((w) => w.id === fetching && cheb(w.pos, me.pos) >= 8)
+        : mine.filter((w) => cheb(w.pos, me.pos) >= 8).sort((x, y) => toBank(y) - toBank(x))[0];
       if (!w) return null;
       for (const d of DIRS) {
         const at = pt(w.pos.x + d.x, w.pos.y + d.y);

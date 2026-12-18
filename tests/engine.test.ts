@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { Board, Mover, Tile, pt } from "../src/engine/board.js";
-import { Game, LANTERN_BURN, ROUND_TICKS, THIN_ICE, bridgeLayout, bridgesDown, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
+import { BONFIRE, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
-import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, type Shrine } from "../src/engine/maps.js";
+import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
 function openShrine(dawnSpawns = [pt(13, 3)], duskSpawns = [pt(13, 23)]): Shrine {
@@ -23,7 +23,7 @@ const duo: JoinSpec[] = [
 
 describe("shrines", () => {
   it("are point-symmetric with guilds swapped", () => {
-    for (const def of SHRINE_DEFS) {
+    for (const def of SHRINE_DEFS.filter((d) => !d.fullRows)) {
       const rows = mirrorRows(def.rows);
       const swap: Record<string, string> = { a: "b", b: "a", "1": "2", "2": "1" };
       const H = rows.length;
@@ -57,10 +57,10 @@ describe("shrines", () => {
         }
       }
     }
-  });
+  }, 20000);
 
   it("are islands: open sky round the edge, the same coastline for both guilds", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && !x.lopsided)) {
       const b = s.board;
       expect(b.tile(pt(0, 0)), s.id).toBe(Tile.Edge);
       for (let y = 0; y < b.height; y++)
@@ -70,7 +70,7 @@ describe("shrines", () => {
   });
 
   it("play point-symmetric too, after scaling up and adding the archways", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && !x.lopsided)) {
       const b = s.board;
       for (let y = 0; y < b.height; y++)
         for (let x = 0; x < b.width; x++) expect(b.tile(pt(x, y)), `${s.id} (${x},${y})`).toBe(b.tile(pt(b.width - 1 - x, b.height - 1 - y)));
@@ -80,7 +80,7 @@ describe("shrines", () => {
   });
 
   it("have four-way versions that are the same from all four sides", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && x.maxGuilds >= 4)) {
       const f = shrineFor(s.id, 4);
       const b = f.board;
       expect(b.width, s.id).toBe(b.height);
@@ -89,9 +89,10 @@ describe("shrines", () => {
       const turn = (p: { x: number; y: number }) => `${N - p.y},${p.x}`;
       for (let y = 0; y <= N; y++)
         for (let x = 0; x <= N; x++) {
-          // A crystal mirror turned a quarter lies along the other diagonal.
+          // A crystal mirror turned a quarter lies along the other diagonal, and a slide's way down turns with it.
           const t = b.tile(pt(x, y));
-          const turned = t === Tile.CrystalA ? Tile.CrystalB : t === Tile.CrystalB ? Tile.CrystalA : t;
+          const slid: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
+          const turned = t === Tile.CrystalA ? Tile.CrystalB : t === Tile.CrystalB ? Tile.CrystalA : slid[t] ?? t;
           expect(b.tile(pt(N - y, x)), `${s.id} (${x},${y})`).toBe(turned);
         }
       for (let k = 0; k < 4; k++) {
@@ -131,11 +132,48 @@ describe("shrines", () => {
   });
 
   it("spawn wisps from a shared field that's the same turned 180 degrees", () => {
-    for (const s of allShrines().filter((x) => !x.arms)) {
+    for (const s of allShrines().filter((x) => !x.arms && !x.lopsided)) {
       const b = s.board;
       expect(s.spawnField.length, s.id).toBeGreaterThan(20);
       const set = new Set(s.spawnField.map((p) => `${p.x},${p.y}`));
       for (const p of s.spawnField) expect(set.has(`${b.width - 1 - p.x},${b.height - 1 - p.y}`), s.id).toBe(true);
+    }
+  });
+
+  it("a shrine drawn whole is fair without being the same turned round: equal walks, near-equal wisps", () => {
+    const lop = allShrines().filter((x) => x.lopsided);
+    expect(lop.map((s) => s.id)).toContain("ember-road");
+    for (const s of lop) {
+      const b = s.board, W = b.width;
+      const walks = [0, 1].map((t) => {
+        const st = s.starts[t]![0]!;
+        const d = new Int32Array(W * b.height).fill(-1);
+        d[st.y * W + st.x] = 0;
+        const q = [st];
+        for (let i = 0; i < q.length; i++) {
+          const p = q[i]!;
+          for (const dir of DIRS) {
+            const n = pt(p.x + dir.x, p.y + dir.y);
+            if (!b.inside(n) || d[n.y * W + n.x] !== -1 || !b.passable(n, Mover.Walker) || !b.canStep(p, dir.x, dir.y, Mover.Walker)) continue;
+            d[n.y * W + n.x] = d[p.y * W + p.x]! + 1;
+            q.push(n);
+          }
+        }
+        // Steps to stand beside each hearth, nearest first: each guild has as near a hearth as the other, and so on out.
+        return s.hearths.map((h) => {
+          let best = Infinity;
+          for (let dy = -3; dy <= 3; dy++)
+            for (let dx = -3; dx <= 3; dx++) {
+              const v = d[(h.y + dy) * W + h.x + dx]!;
+              if (v >= 0 && v < best) best = v;
+            }
+          return best;
+        }).sort((x, y) => x - y);
+      });
+      walks[0]!.forEach((steps, i) => expect(Math.abs(steps - walks[1]![i]!), `${s.id} hearth ${i}`).toBeLessThanOrEqual(3));
+      expect(Math.abs(s.wispSpawns[0]!.length - s.wispSpawns[1]!.length), s.id).toBeLessThanOrEqual(1);
+      const half = (t: number) => s.spawnField.filter((p) => (t === 0 ? p.x < b.center.x : p.x > b.center.x)).length;
+      expect(Math.abs(half(0) - half(1)) / s.spawnField.length, s.id).toBeLessThan(0.03);
     }
   });
 
@@ -715,6 +753,29 @@ describe("match types", () => {
     expect(g.winner()).toBe(0);
   });
 
+  it("Bonfire: a wisp someone moved and then left alone for 30 s goes back to a spawn, unless it sits in the burning ring", () => {
+    const g = new Game(openShrine(), two, 7, 3, { bonfire: true, roundTicks: 1000 });
+    g.step();
+    const at = g.bonfireAt;
+    const [parked, inRing, fresh] = g.wisps;
+    const far = pt(at.x + 6, at.y);
+    parked!.pos = far; parked!.stirred = true;
+    inRing!.pos = pt(at.x, at.y); inRing!.stirred = true;
+    const home = { ...fresh!.pos };
+    let went = 0;
+    for (let i = 1; i <= 200 && !went; i++) {
+      const burning = !g.bonfireMoving() && g.bonfireAt.x === at.x && g.bonfireAt.y === at.y;
+      g.step();
+      // While the fire burns on it, the wisp in the ring isn't counted as left alone.
+      if (burning && !g.bonfireMoving()) expect(inRing!.idle ?? 0).toBe(0);
+      if (!parked!.stirred) went = i;
+    }
+    expect(went).toBeGreaterThanOrEqual(BONFIRE.idle);
+    expect(parked!.pos).not.toEqual(far);
+    // A wisp nobody has moved stays where it spawned.
+    expect(fresh!.pos).toEqual(home);
+  });
+
   it("Bonfire: it burns in a spot, then glides to the next over 5 ticks without scoring, then burns there", () => {
     const g = new Game(openShrine(), two, 7, 2, { bonfire: true, roundTicks: 1000 });
     g.step();
@@ -813,21 +874,87 @@ describe("Ember Road's moving bridges", () => {
       const lay = bridgeLayout(s.board);
       const W = s.board.width;
       expect(lay.spans.length).toBeGreaterThan(0);
-      expect(new Set(lay.spokes.map((k) => k.k))).toEqual(new Set([0, 1, 2, 3]));
+      expect(new Set(lay.spokes.map((k) => k.k))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6, 7]));
       for (const span of lay.spans) {
         expect(span.plates.length).toBeGreaterThan(0);
-        const free = bridgesDown(lay, W, 1, 15, []);
+        const free = bridgesDown(lay, W, 1, 25, []);
         expect(span.tiles.every((i) => free.has(i))).toBe(true);
         for (const p of span.plates) {
-          const held = bridgesDown(lay, W, 1, 15, [{ pos: { x: p % W, y: Math.floor(p / W) } }]);
+          const held = bridgesDown(lay, W, 1, 25, [{ pos: { x: p % W, y: Math.floor(p / W) } }]);
           expect(span.tiles.some((i) => held.has(i))).toBe(false);
         }
       }
-      const at = (tick: number) => lay.spokes.filter((k) => bridgesDown(lay, W, tick, 15, []).has(k.i)).map((k) => k.k);
-      expect(new Set(at(0))).toEqual(new Set([0]));
-      expect(new Set(at(15))).toEqual(new Set([1]));
+      // The wheel's four spokes lie on the even points, then an eighth of a turn on, the odd.
+      const at = (tick: number) => lay.spokes.filter((k) => bridgesDown(lay, W, tick, 25, []).has(k.i)).map((k) => k.k);
+      expect(new Set(at(0))).toEqual(new Set([0, 2, 4, 6]));
+      expect(new Set(at(25))).toEqual(new Set([1, 3, 5, 7]));
     });
   }
+
+  it("the Great Wheel carries a lamplighter and a wisp an eighth of a turn, and never drops them", () => {
+    const s = shrineFor("ember-road", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3);
+    const b = g.board;
+    const lay = bridgeLayout(s.board);
+    const c = b.center;
+    // Stand halfway out along the west spoke, with a wisp beside the hub end of it.
+    const west = lay.spokes.filter((k) => k.k === 4).map((k) => pt(k.i % b.width, Math.floor(k.i / b.width))).filter((p) => p.y === c.y);
+    const mid = west.find((p) => c.x - p.x === 8)!;
+    const near = west.find((p) => c.x - p.x === 5)!;
+    const turn = s.gimmicks.turntable!;
+    for (let t = 1; t < turn; t++) g.step();
+    const p = g.players[0]!, w = g.wisps[0]!;
+    p.pos = mid;
+    w.pos = near;
+    w.target = null;
+    g.step();
+    expect(g.tick).toBe(turn);
+    // Both are now on the north-west spoke, the same distance out, standing on a spoke that is down.
+    for (const [was, now] of [[mid, p.pos], [near, w.pos]] as const) {
+      expect(now.x).toBeLessThan(c.x);
+      expect(now.y).toBeLessThan(c.y);
+      expect(Math.abs(Math.hypot(now.x - c.x, now.y - c.y) - (c.x - was.x))).toBeLessThan(1.5);
+      expect(b.tile(now)).toBe(Tile.Spoke);
+    }
+    // The spoke they left has swung away: lava now.
+    expect(b.tile(mid)).toBe(Tile.Water);
+  });
+
+  it("steam vents take turns to puff, and steam blocks sight", () => {
+    const s = shrineFor("ember-road", 2);
+    const st = s.gimmicks.steam!;
+    const vents = steamVents(s.board.center, st, 2);
+    expect(vents.length).toBe(st.at.length * 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 3);
+    let puffed = 0, clear = 0;
+    for (let t = 0; t < st.period; t++) {
+      g.step();
+      const v = vents[0]!;
+      const fog = g.board.fog![v.y * g.board.width + v.x];
+      expect(!!fog).toBe(steamOn(g.tick, st.period, st.on, 0));
+      fog ? puffed++ : clear++;
+    }
+    expect(puffed).toBe(st.on);
+    expect(clear).toBe(st.period - st.on);
+  });
+
+  it("gives each guild 15 wisps, and keeps two of them by its own gate", () => {
+    const s = shrineFor("ember-road", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3);
+    const atGate = (guild: number) => {
+      const st = s.starts[guild]![0]!;
+      return g.wisps.filter((w) => w.guild === guild && Math.hypot(w.pos.x - st.x, w.pos.y - st.y) <= GATE_REACH);
+    };
+    for (const guild of [0, 1]) {
+      expect(g.wisps.filter((w) => w.guild === guild).length).toBe(15);
+      expect(atGate(guild).length).toBeGreaterThanOrEqual(2);
+    }
+    // Take a gate wisp away and respawn it: it comes back to the gate, because the gate is one short.
+    const w = atGate(0)[0]!;
+    w.pos = pt(s.board.center.x, s.board.center.y);
+    (g as unknown as { placeWisp(w: unknown, taken: Set<string>): void }).placeWisp(w, new Set());
+    expect(atGate(0).length).toBeGreaterThanOrEqual(2);
+  });
 });
 
 describe("Aqueduct Courts", () => {
@@ -912,7 +1039,7 @@ describe("high ground", () => {
   });
 
   it("takes a wisp two ticks over the tile that climbs, and runs it a tile further when it drops", () => {
-    const s = shrineFor("ledge-test", 2);
+    const s = shrineFor("moss-hollow", 2);
     const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 5, 1);
     const b = g.board;
     // Take eight clear floor tiles in a line and raise the third, fourth and fifth.
@@ -934,5 +1061,892 @@ describe("high ground", () => {
     }
     // 1 (flat), 1 (the climb's first tick), 2 (up), 3, 4, then 6 (down and a tile on), 7.
     expect(xs).toEqual([1, 1, 2, 3, 4, 6, 7]);
+  });
+});
+
+describe("Six Hearths walk-in courts", () => {
+  it("never start with more than two wisps in one court, and average about one and a half", () => {
+    let total = 0, courts = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = shrineFor("six-hearths", 2);
+      const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], seed);
+      // Group the market tiles into courts the same way the rules do: tiles that touch share one.
+      const left = new Map(s.farField.map((q) => [`${q.x},${q.y}`, q]));
+      while (left.size) {
+        const first = left.values().next().value!;
+        const todo = [first], mine = new Set<string>([`${first.x},${first.y}`]);
+        left.delete(`${first.x},${first.y}`);
+        while (todo.length) {
+          const a = todo.pop()!;
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const k = `${a.x + dx},${a.y + dy}`, b = left.get(k);
+              if (b) {
+                left.delete(k);
+                mine.add(k);
+                todo.push(b);
+              }
+            }
+        }
+        const here = g.wisps.filter((w) => mine.has(`${w.pos.x},${w.pos.y}`)).length;
+        expect(here).toBeLessThanOrEqual(2);
+        total += here;
+        courts++;
+      }
+    }
+    expect(courts).toBe(120);
+    expect(total / courts).toBeGreaterThan(1.2);
+    expect(total / courts).toBeLessThan(1.8);
+  });
+});
+
+describe("Six Hearths nightfall", () => {
+  const shrine = () => shrineFor("six-hearths", 2);
+  const village = (opts = {}) => new Game(shrine(), duo, 3, 4, opts);
+  const nf = shrine().gimmicks.nightfall!;
+  /** Run to the given tick with everyone and every wisp pinned where they are. */
+  const runTo = (g: Game, tick: number) => {
+    const where = g.players.map((p) => pt(p.pos.x, p.pos.y));
+    const wisps = g.wisps.map((w) => pt(w.pos.x, w.pos.y));
+    while (g.tick < tick) {
+      g.step();
+      g.players.forEach((p, i) => p.heldUntil <= g.tick && (p.pos = where[i]!));
+      g.wisps.forEach((w, i) => w.holder === null && !w.golden && (w.pos = wisps[i]!));
+    }
+  };
+
+  it("opens in daylight and turns to night and back on the clock", () => {
+    expect(nightAt(1, nf)).toEqual({ night: false, left: nf.day });
+    expect(nightAt(nf.day, nf)).toEqual({ night: false, left: 1 });
+    expect(nightAt(nf.day + 1, nf)).toEqual({ night: true, left: nf.night });
+    expect(nightAt(nf.day + nf.night + 1, nf).night).toBe(false);
+  });
+
+  it("is the same for both guilds: hearths, lamp posts, standers and gates turn half round onto each other", () => {
+    const g = village();
+    const c = g.board.center;
+    const turned = (ps: Pt[]) => ps.map((p) => `${2 * c.x - p.x},${2 * c.y - p.y}`).sort();
+    const flat = (ps: Pt[]) => ps.map((p) => `${p.x},${p.y}`).sort();
+    expect(flat(shrine().hearths)).toEqual(turned(shrine().hearths));
+    expect(g.posts.length).toBe(8);
+    expect(flat(g.posts.map((l) => l.pos))).toEqual(turned(g.posts.map((l) => l.pos)));
+    expect(g.standers.length).toBe(NIGHT.standers);
+    expect(flat(g.standers.map((s) => s.home))).toEqual(turned(g.standers.map((s) => s.home)));
+    expect(flat(shrine().starts[0]!)).toEqual(turned(shrine().starts[1]!));
+  });
+
+  it("gives a lamp post to a guild that stands alone beside it by day, and to nobody at night", () => {
+    const g = village();
+    const hold = shrine().gimmicks.lampPosts!.hold;
+    // A post no ember gust reaches, so nobody is blown off it mid-count.
+    const lanes = gustLanes(shrine().board, shrine().hearths, shrine().gimmicks.gusts!);
+    const post = g.posts.find((l) => lanes.every((ln) => [...ln.at.keys()].every((i) => cheb(pt(i % g.board.width, Math.floor(i / g.board.width)), l.pos) > 1)))!;
+    const first = g.posts.indexOf(post);
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    a.pos = pt(post.pos.x, post.pos.y);
+    runTo(g, hold - 1);
+    expect(post.owner).toBe(-1);
+    runTo(g, hold);
+    expect(post.owner).toBe(0);
+    expect(g.snapshot().posts![first]![0]).toBe(0);
+    // Both guilds there: nobody gains on it. The rival alone takes it back.
+    b.pos = pt(post.pos.x, post.pos.y);
+    runTo(g, g.tick + hold + 2);
+    expect(post.owner).toBe(0);
+    a.pos = pt(shrine().starts[0]![0]!.x, shrine().starts[0]![0]!.y);
+    runTo(g, g.tick + hold);
+    expect(post.owner).toBe(1);
+    // At night a post can't be taken.
+    b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    runTo(g, nf.day + 1);
+    a.pos = pt(post.pos.x, post.pos.y);
+    for (const w of g.wisps) w.pos = pt(post.pos.x, post.pos.y);
+    runTo(g, nf.day + hold + 3);
+    expect(g.isNight()).toBe(true);
+    expect(post.owner).toBe(1);
+  });
+
+  it("lights a lamp post's ground at night for the guild that holds it and not for the other", () => {
+    const g = village();
+    const post = g.posts.find((l) => shrine().hearths.every((h) => Math.hypot(h.x - l.pos.x, h.y - l.pos.y) > NIGHT.hearth + 2))!;
+    for (const w of g.wisps) w.pos = pt(shrine().starts[0]![0]!.x, shrine().starts[0]![0]!.y);
+    post.owner = 0;
+    expect(g.nightLit(post.pos, 0)).toBe(true);
+    expect(g.nightLit(post.pos, 1)).toBe(false);
+    // A hearth is lit for everyone.
+    expect(g.nightLit(shrine().hearths[0]!, 1)).toBe(true);
+  });
+
+  it("sends a stander after someone in the dark: it takes hold, costs a point, and is spent", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    const st = g.standers[0]!;
+    const path = g.board.walkPath(st.home, shrine().starts[0]![0]!, true);
+    // Everyone's wisps far away at Dusk's gate, Dusk's lamplighter with them (lit by the wisps), Dawn's out on the lane.
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = path[7]!;
+    g.scores[0] = 3;
+    runTo(g, nf.day);
+    expect(g.snapshot().standers).toEqual([]);
+    runTo(g, nf.day + 1);
+    // The few that come out at dusk, and a double for each that already sees Dawn's lamplighter.
+    const out = g.snapshot().standers!.length;
+    expect(out).toBeGreaterThan(NIGHT.standers);
+    expect(out).toBeLessThanOrEqual(NIGHT.standers * 2);
+    expect(g.nightLit(a.pos, 0)).toBe(false);
+    runTo(g, nf.day + 12);
+    expect(g.scores[0]).toBe(2);
+    expect(st.out).toBe(true);
+    expect(a.hurtBy).toBe("shade");
+    // Held: a walk order does nothing until it lets go.
+    const stuck = pt(a.pos.x, a.pos.y);
+    expect(a.heldUntil).toBeGreaterThan(nf.day);
+    // By day they are gone.
+    runTo(g, nf.day + nf.night + 1);
+    expect(g.snapshot().standers).toEqual([]);
+    expect(stuck).toEqual(path[7]);
+  });
+
+  it("standers double when they see someone, up to a cap in each quarter, and start over each night", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    const c = g.board.center;
+    const quarter = (p: Pt) => (p.x < c.x ? 0 : 1) + (p.y < c.y ? 0 : 2);
+    // Nobody in the dark: only the few come out.
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    runTo(g, nf.day + 3);
+    expect(g.standers.filter((s) => !s.out).length).toBe(NIGHT.standers);
+    // Dawn's lamplighter walks out into the dark beside one: it doubles, and so in time may its double.
+    const st = g.standers[0]!;
+    a.pos = g.board.walkPath(st.home, shrine().starts[0]![0]!, true)[9]!;
+    g.step();
+    expect(g.standers.length).toBeGreaterThan(NIGHT.standers);
+    expect(g.standers.some((s) => s.extra)).toBe(true);
+    for (let i = 0; i < 40; i++) {
+      g.step();
+      for (const q of [0, 1, 2, 3]) expect(g.standers.filter((s) => quarter(s.home) === q).length).toBeLessThanOrEqual(NIGHT.cap);
+    }
+    // By day the doubles are gone for good: only the few are left to come out at the next dusk.
+    runTo(g, nf.day + nf.night + 1);
+    expect(g.standers.length).toBe(NIGHT.standers);
+    expect(g.standers.every((s) => s.out && !s.extra)).toBe(true);
+  });
+
+  it("stops a stander at the edge of a light, and a wisp on a staff snuffs it", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    const st = g.standers[0]!;
+    const path = g.board.walkPath(st.home, shrine().starts[0]![0]!, true);
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    b.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = path[8]!;
+    // A wisp resting beside Dawn's lamplighter: a small circle the stander won't enter.
+    const w = g.wisps.find((x) => x.guild === 0)!;
+    w.pos = pt(a.pos.x, a.pos.y);
+    g.scores[0] = 3;
+    runTo(g, nf.day + 14);
+    expect(g.scores[0]).toBe(3);
+    expect(st.out).toBe(false);
+    // The same wisp on a staff, brought against it, snuffs it.
+    w.pos = pt(st.pos.x, st.pos.y);
+    w.holder = a.id;
+    g.step();
+    expect(st.out).toBe(true);
+  });
+
+  it("blows each hearth's lane in turn on the beat, knocking whoever stands in it down the lane", () => {
+    const g = village();
+    const gu = shrine().gimmicks.gusts!;
+    const lanes = gustLanes(shrine().board, shrine().hearths, gu);
+    expect(lanes.every((l) => l.spine.length === gu.len)).toBe(true);
+    expect(gustAt(gu.every, gu.every, 6)).toEqual({ i: 1, in: 0 });
+    expect(gustAt(gu.every + 1, gu.every, 6)).toEqual({ i: 2, in: gu.every - 1 });
+    const a = g.players[0]!;
+    const lane = lanes[1]!;
+    for (const w of g.wisps) w.pos = pt(shrine().starts[1]![0]!.x, shrine().starts[1]![0]!.y);
+    a.pos = lane.spine[2]!;
+    runTo(g, gu.every - 1);
+    expect(g.snapshot().gust).toMatchObject({ i: 1, in: 1, fired: -1 });
+    g.step();
+    expect(a.pos).toEqual(lane.spine[2 + NIGHT.knock]);
+    expect(g.snapshot().gust!.fired).toBe(1);
+    expect(a.hurtBy).toBe("gust");
+    // Off the lane, nothing happens.
+    a.pos = pt(shrine().starts[0]![0]!.x, shrine().starts[0]![0]!.y);
+    runTo(g, gu.every * 7);
+    expect(a.pos).toEqual(shrine().starts[0]![0]);
+  });
+
+  it("puts a golden wisp by the well at every nightfall, whether or not random golden wisps are on", () => {
+    for (const opts of [{ golden: true, roundTicks: 1000 }, { roundTicks: 1000 }]) {
+      const g = village(opts);
+      while (g.tick < nf.day) { g.step(); for (const w of g.wisps) w.golden = false; }
+      g.step();
+      const gold = g.wisps.filter((w) => w.golden);
+      expect(gold.length).toBe(1);
+      expect(cheb(gold[0]!.pos, g.board.center)).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+describe("Thornwood Maze", () => {
+  const shrine = () => shrineFor("thornwood-maze", 2);
+  const maze = (opts = {}) => new Game(shrine(), duo, 3, 4, opts);
+  const W = shrine().board.width;
+  const at = (i: number) => pt(i % W, Math.floor(i / W));
+  /** Hold everyone where they are, so only what a test moves is moving. */
+  const still = (g: Game, n: number) => {
+    const where = g.players.map((p) => pt(p.pos.x, p.pos.y));
+    for (let k = 0; k < n; k++) {
+      g.step();
+      g.players.forEach((p, i) => (p.pos = where[i]!));
+    }
+  };
+  /** Put the roamers to sleep and out of the way, for tests about something else. */
+  const noRoamers = (g: Game) => g.eyes.forEach((e) => (e.wakeAt = 1e9));
+
+  it("is the same for both guilds, with every slide turned the other way", () => {
+    const b = shrine().board;
+    const turn: Record<number, number> = { [Tile.SlideE]: Tile.SlideW, [Tile.SlideW]: Tile.SlideE, [Tile.SlideS]: Tile.SlideN, [Tile.SlideN]: Tile.SlideS };
+    const last = b.tiles.length - 1;
+    // The brazier's block in the middle is the same turned half round, so every tile has to match.
+    const odd = b.tiles.filter((t, i) => (turn[t] ?? t) !== b.tiles[last - i]).length;
+    expect(odd).toBe(0);
+    for (const s of shrine().starts) for (const h of shrine().hearths) expect(b.walkPath(s[0]!, h, true).length).toBeGreaterThan(0);
+  });
+
+  it("has no place you can't walk to from a gate, and no place you can't walk home from", () => {
+    const b = shrine().board;
+    const walk = (i: number) => b.passable(at(i), Mover.Walker);
+    const out = new Map<number, number[]>(), back = new Map<number, number[]>();
+    b.tiles.forEach((_, i) => {
+      if (!walk(i)) return;
+      for (const d of DIRS) {
+        if (!b.canStep(at(i), d.x, d.y, Mover.Walker)) continue;
+        const k = i + d.y * W + d.x;
+        (out.get(i) ?? out.set(i, []).get(i)!).push(k);
+        (back.get(k) ?? back.set(k, []).get(k)!).push(i);
+      }
+    });
+    const all = b.tiles.filter((_, i) => walk(i)).length;
+    for (const s of shrine().starts) {
+      for (const g of [out, back]) {
+        const from = s[0]!.y * W + s[0]!.x;
+        const seen = new Set([from]);
+        const open = [from];
+        while (open.length) for (const n of g.get(open.pop()!) ?? []) if (!seen.has(n)) (seen.add(n), open.push(n));
+        expect(seen.size).toBe(all);
+      }
+    }
+  });
+
+  it("four guilds: its own map, the same from all four gates, slides turned with it, nowhere cut off", () => {
+    const s = shrineFor("thornwood-maze", 4), b = s.board, N = b.width;
+    expect(b.height).toBe(N);
+    expect(s.starts.length).toBe(4);
+    expect(s.hearths.length).toBe(8);
+    expect(s.gimmicks.groves!.length).toBe(5);
+    expect(s.bonfireRange).toEqual([360, 1080]);
+    expect(shrine().bonfireRange).toEqual([360, 720]);
+    // A quarter turn clockwise: (x, y) -> (N-1-y, x); a slide's way down turns with it.
+    const turn: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
+    let odd = 0, slides = 0;
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const here = b.tiles[y * N + x]!;
+        if (slideDir(here)) slides++;
+        if ((turn[here] ?? here) !== b.tiles[x * N + (N - 1 - y)]) odd++;
+      }
+    expect(odd).toBe(0);
+    expect(slides).toBeGreaterThan(0);
+    const p = (i: number) => pt(i % N, Math.floor(i / N));
+    const walk = (i: number) => b.passable(p(i), Mover.Walker);
+    const out = new Map<number, number[]>(), back = new Map<number, number[]>();
+    b.tiles.forEach((_, i) => {
+      if (!walk(i)) return;
+      for (const d of DIRS) {
+        if (!b.canStep(p(i), d.x, d.y, Mover.Walker)) continue;
+        const k = i + d.y * N + d.x;
+        (out.get(i) ?? out.set(i, []).get(i)!).push(k);
+        (back.get(k) ?? back.set(k, []).get(k)!).push(i);
+      }
+    });
+    const all = b.tiles.filter((_, i) => walk(i)).length;
+    expect(all).toBeGreaterThan(6500);
+    for (const st of s.starts)
+      for (const g of [out, back]) {
+        const from = st[0]!.y * N + st[0]!.x;
+        const seen = new Set([from]);
+        const open = [from];
+        while (open.length) for (const n of g.get(open.pop()!) ?? []) if (!seen.has(n)) (seen.add(n), open.push(n));
+        expect(seen.size).toBe(all);
+      }
+    // It plays: five fists, a Solar Jump in every grove, a teleport stone at each end of four pairs.
+    const g = new Game(s, [0, 1, 2, 3].map((k) => ({ id: k + 1, guild: k as 0, name: "P" + k })), 3, 4, { bonfire: true });
+    for (let k = 0; k < MAZE.grove + 3; k++) g.step();
+    expect(g.fists.length).toBe(5);
+    expect(g.tokens.filter((tk) => tk.kind === "jump").length).toBe(5);
+    // Tailwinds come four at a time, one a quarter turn round from the next.
+    const winds = g.tokens.filter((tk) => tk.kind === "speed");
+    expect(winds.length).toBe(4);
+    const c = b.center;
+    for (const w of winds) expect(winds.some((o) => o.x === c.x - (w.y - c.y) && o.y === c.y + (w.x - c.x))).toBe(true);
+  });
+
+  it("Tailwinds appear on their own clock, in fair pairs away from the groves, and make you run half as fast again", () => {
+    const g = maze({ bonfire: true });
+    noRoamers(g);
+    g.fists.forEach((f) => (f.state = "asleep", f.until = 1e9));
+    still(g, MAZE.speedEvery - 1);
+    expect(g.tokens.some((t) => t.kind === "speed")).toBe(false);
+    still(g, 1);
+    const winds = g.tokens.filter((t) => t.kind === "speed");
+    expect(winds.length).toBe(2);
+    const c = shrine().board.center;
+    expect(pt(2 * c.x - winds[0]!.x, 2 * c.y - winds[0]!.y)).toEqual(pt(winds[1]!.x, winds[1]!.y));
+    for (const w of winds) for (const f of g.fists) expect(cheb(pt(w.x, w.y), f.prize)).toBeGreaterThan(MAZE.speedClear);
+    // Never more than two pairs lying about, and an untaken one fades.
+    still(g, MAZE.speedEvery * 4);
+    expect(g.tokens.filter((t) => t.kind === "speed").length).toBeLessThanOrEqual(MAZE.speedSets * 2);
+    // Take one and use it: three tiles a tick at a run, not two, for its ten seconds.
+    const p = g.players[0]!;
+    const w = g.tokens.filter((t) => t.kind === "speed").sort((a, b) => b.until - a.until)[0]!;
+    p.item = null;
+    p.pos = pt(w.x, w.y);
+    g.step();
+    expect((p.item as { kind: string } | null)?.kind).toBe("speed");
+    const far = g.board.walkPath(p.pos, shrine().hearths[0]!, true);
+    expect(far.length).toBeGreaterThan(12);
+    const goal = far[far.length - 1]!;
+    const run = (n: number) => {
+      p.run = true;
+      g.command(p.id, { action: { kind: "walk", to: goal } });
+      g.step();
+      const left = () => g.board.walkPath(p.pos, goal, true).length;
+      const from = left();
+      for (let k = 0; k < n; k++) g.step();
+      return from - left();
+    };
+    expect(run(2)).toBe(4);
+    g.command(p.id, { use: {} });
+    g.step();
+    expect(p.speedUntil).toBeGreaterThan(g.tick);
+    expect(run(2)).toBe(6);
+  });
+
+  it("lets you down a slide on foot but not back up it, and a wisp across it both ways", () => {
+    const b = shrine().board;
+    const i = b.tiles.findIndex((t, k) => slideDir(t) && !slideDir(b.tiles[k - slideDir(t)![0] - slideDir(t)![1] * W]!));
+    const [dx, dy] = slideDir(b.tiles[i]!)!;
+    const top = pt(at(i).x - dx, at(i).y - dy);
+    expect(b.tile(top)).toBe(Tile.High);
+    expect(b.canStep(top, dx, dy, Mover.Walker)).toBe(true);
+    expect(b.canStep(at(i), -dx, -dy, Mover.Walker)).toBe(false);
+    expect(b.canStep(top, dx, dy, Mover.Wisp)).toBe(true);
+    expect(b.canStep(at(i), -dx, -dy, Mover.Wisp)).toBe(true);
+    // Click past the slide and you walk down it; from the bottom the way back is the long way round.
+    let foot = at(i);
+    while (slideDir(b.tile(foot))) foot = pt(foot.x + dx, foot.y + dy);
+    expect(b.walkPath(top, foot).length).toBeLessThanOrEqual(4);
+    expect(b.walkPath(foot, top).length).toBeGreaterThan(4);
+  });
+
+  it("cuts a thin hedge for someone who stands beside it, and grows it back once the gap is empty", () => {
+    const g = maze();
+    noRoamers(g);
+    const h = g.hedges[0]!;
+    const beside = h.tiles.map(at).flatMap((q) => DIRS.filter((d) => d.x === 0 || d.y === 0).map((d) => pt(q.x + d.x, q.y + d.y))).find((q) => g.board.passable(q, Mover.Walker))!;
+    expect(g.board.passable(at(h.tiles[0]!), Mover.Sight)).toBe(false);
+    g.players[0]!.pos = beside;
+    still(g, MAZE.cut - 1);
+    expect(g.board.tile(at(h.tiles[0]!))).toBe(Tile.Hedge);
+    still(g, 1);
+    expect(h.tiles.every((i) => g.board.tile(at(i)) === h.under)).toBe(true);
+    expect(g.snapshot().hedges![0]).toBeLessThan(0);
+    // Someone standing in the gap keeps it open past its time.
+    g.players[0]!.pos = at(h.tiles[0]!);
+    still(g, MAZE.regrow + 2);
+    expect(g.board.tile(at(h.tiles[0]!))).toBe(h.under);
+    g.players[0]!.pos = shrine().starts[0]![0]!;
+    still(g, 1);
+    expect(h.tiles.every((i) => g.board.tile(at(i)) === Tile.Hedge)).toBe(true);
+  });
+
+  it("takes whoever walks onto a teleport stone, and any wisp pulled onto one, to its partner", () => {
+    const g = maze();
+    noRoamers(g);
+    const [ax, ay, bx, by] = shrine().gimmicks.stones![0]!;
+    const a = pt(ax!, ay!), b = pt(bx!, by!);
+    expect(g.board.tile(a)).toBe(Tile.Stone);
+    expect(g.board.tile(b)).toBe(Tile.Stone);
+    const p = g.players[0]!;
+    const step = DIRS.map((d) => pt(a.x + d.x, a.y + d.y)).find((q) => g.board.canStep(q, a.x - q.x, a.y - q.y, Mover.Walker))!;
+    p.pos = step;
+    p.run = false;
+    g.command(p.id, { action: { kind: "walk", to: a } });
+    g.step();
+    expect(p.pos).toEqual(b);
+    // The jump is reported with where it began, so the screen can leave an afterimage there.
+    expect(g.snapshot().players[0]!.port).toEqual([a.x, a.y]);
+    // Standing on the far stone does nothing more: you step off and on to go back.
+    g.step();
+    expect(p.pos).toEqual(b);
+    const w = g.wisps[0]!;
+    w.pos = step;
+    p.pos = pt(2 * a.x - step.x, 2 * a.y - step.y);
+    g.command(p.id, { action: { kind: "staff", wisp: w.id } });
+    for (let k = 0; k < 4 && !(w.pos.x === b.x && w.pos.y === b.y); k++) g.step();
+    expect(w.pos).toEqual(b);
+  });
+
+  it("keeps a Solar Jump in every grove whatever the room's power-up switch says, and nothing random with it off", () => {
+    const g = maze({ bonfire: true });
+    noRoamers(g);
+    g.fists.forEach((f) => (f.state = "asleep", f.until = 1e9));
+    expect(g.fists.length).toBe(3);
+    still(g, MAZE.grove);
+    const snap = g.snapshot();
+    const jumps = snap.power!.tokens.filter((t) => t.kind === "jump");
+    expect(jumps.length).toBe(3);
+    expect(jumps.map((t) => `${t.x},${t.y}`).sort()).toEqual(g.fists.map((f) => `${f.prize.x},${f.prize.y}`).sort());
+    // The only other tokens are the maze's own Tailwinds: nothing random.
+    expect(snap.power!.tokens.every((t) => t.kind === "jump" || t.kind === "speed")).toBe(true);
+    // Take one: it is the player's, and the grove has another after its wait.
+    const f = g.fists[0]!, p = g.players[0]!;
+    p.pos = pt(f.prize.x, f.prize.y);
+    g.step();
+    expect(p.item?.kind).toBe("jump");
+    p.pos = shrine().starts[0]![0]!;
+    still(g, MAZE.grove - 1);
+    expect(g.tokens.some((t) => t.x === f.prize.x && t.y === f.prize.y)).toBe(false);
+    still(g, 2);
+    expect(g.tokens.some((t) => t.x === f.prize.x && t.y === f.prize.y)).toBe(true);
+    expect(g.tokens.filter((t) => t.kind === "jump").length).toBe(3);
+  });
+
+  it("has a fist open on whoever comes near, catch them in its blast, and drop asleep if a wisp is in it", () => {
+    const g = maze({ bonfire: true });
+    noRoamers(g);
+    const f = g.fists[1]!, p = g.players[0]!;
+    g.wisps.forEach((w) => (w.pos = shrine().starts[1]![0]!));
+    const spot = pt(f.prize.x, f.prize.y);
+    expect(g.board.canSee(f.pos, spot)).toBe(true);
+    const where = g.players.map((q) => pt(q.pos.x, q.pos.y));
+    where[0] = spot;
+    const hold = (n: number) => {
+      for (let k = 0; k < n; k++) {
+        g.step();
+        g.players.forEach((q, i) => (q.pos = where[i]!));
+      }
+    };
+    p.pos = spot;
+    hold(1);
+    expect(f.state).toBe("charge");
+    hold(MAZE.fistCharge - 1);
+    expect(f.state).toBe("charge");
+    const before = g.snapshot().players[0]!;
+    expect(before.hurt).toBeUndefined();
+    hold(1);
+    expect(g.snapshot().fists![1]!.fired).toBe(true);
+    expect(f.state).toBe("rest");
+    expect(p.hurtBy).toBe("eye");
+    expect(inBlast(f, spot)).toBe(true);
+    // With a wisp in the blast nobody is caught and the fist sleeps, so the grove is free.
+    p.spareUntil = 0;
+    p.hurtBy = null;
+    hold(MAZE.fistRest);
+    g.wisps[0]!.pos = pt(spot.x, spot.y);
+    const pinned = () => (g.wisps[0]!.pos = pt(spot.x, spot.y));
+    for (let k = 0; k < MAZE.fistCharge + 2 && f.state !== "asleep"; k++) {
+      hold(1);
+      pinned();
+    }
+    expect(f.state).toBe("asleep");
+    expect(p.hurtBy).toBeNull();
+    hold(MAZE.fistSleep - 1);
+    expect(f.state).toBe("asleep");
+  });
+
+  it("sends its roamers walking the lanes: a tile a tick, never a jump, and a 4 second charge", () => {
+    const g = maze({ bonfire: true });
+    expect(g.eyes.length).toBe(MAZE.roamers);
+    expect(MAZE.roamCharge * 0.6).toBeCloseTo(4.2);
+    // Everyone far away in their gates: the roamers just roam.
+    const far = [0, 0];
+    for (let k = 0; k < 120; k++) {
+      const was = g.eyes.map((e) => pt(e.pos.x, e.pos.y));
+      still(g, 1);
+      g.eyes.forEach((e, i) => {
+        expect(cheb(e.pos, was[i]!)).toBeLessThanOrEqual(1);
+        expect(g.board.passable(e.pos, Mover.Walker)).toBe(true);
+        far[i] = Math.max(far[i]!, cheb(e.pos, g.eyes[i]!.roam!.anchor));
+      });
+    }
+    expect(g.eyes.length).toBe(MAZE.roamers);
+    expect(g.wisps.length).toBe(8);
+    // Seen: it stands and charges for its 7 ticks before its gaze lands.
+    const e = g.eyes[0]!, p = g.players[0]!;
+    const next = DIRS.map((d) => pt(e.pos.x + d.x * 2, e.pos.y + d.y * 2)).find((q) => g.board.passable(q, Mover.Walker) && g.board.canSee(e.pos, q))!;
+    const where = g.players.map((q) => pt(q.pos.x, q.pos.y));
+    where[0] = next;
+    p.pos = next;
+    // A loose orb standing in the blast is eaten with it, though the roamer never went after it.
+    const orb = g.wisps[0]!;
+    const mid = pt((e.pos.x + next.x) / 2, (e.pos.y + next.y) / 2);
+    orb.pos = orb.prev = pt(mid.x, mid.y);
+    let ticks = 0;
+    while (p.hurtBy !== "eye" && ticks < 40) {
+      expect(orb.pos).toEqual(mid);
+      g.step();
+      g.players.forEach((q, i) => (q.pos = where[i]!));
+      ticks++;
+    }
+    expect(ticks).toBeGreaterThanOrEqual(MAZE.roamCharge);
+    expect(ticks).toBeLessThan(40);
+    expect(orb.pos).not.toEqual(mid);
+  });
+
+  it("is redrawn from a seed: a new maze, as fair as the first, with nowhere cut off", () => {
+    expect(reshuffles("thornwood-maze")).toBe(true);
+    expect(reshuffles("ember-road")).toBe(false);
+    // A seed means nothing to a map that isn't redrawn.
+    expect(shrineFor("ember-road", 2, 77)).toBe(shrineFor("ember-road", 2));
+    const turnOf: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
+    for (const teams of [2, 4]) {
+      const first = shrineFor("thornwood-maze", teams);
+      for (const seed of [1, 2, 12345, 2147483646]) {
+        const s = shrineFor("thornwood-maze", teams, seed), b = s.board, W = b.width, H = b.height;
+        expect(s.seed).toBe(seed);
+        // The same seed is the same maze; another seed, or none, is another maze.
+        expect(shrineFor("thornwood-maze", teams, seed)).toBe(s);
+        expect(b.tiles).not.toEqual(first.board.tiles);
+        expect(b.tiles).not.toEqual(shrineFor("thornwood-maze", teams, seed + 1).board.tiles);
+        // The same size, clearings and rules as the maze first drawn.
+        expect([W, H]).toEqual([first.board.width, first.board.height]);
+        expect(s.hearths.length).toBe(first.hearths.length);
+        expect(s.starts.length).toBe(teams);
+        expect(s.gimmicks.groves!.length).toBe(first.gimmicks.groves!.length);
+        expect(s.gimmicks.stones!.length).toBe(4);
+        expect(s.bonfireRange).toEqual(first.bonfireRange);
+        expect(walksBothWays(s)).toBe(true);
+        // Fair: the same maze from every gate (half a turn for two guilds, quarter turns for four).
+        let odd = 0;
+        for (let y = 0; y < H; y++)
+          for (let x = 0; x < W; x++) {
+            const here = b.tiles[y * W + x]!;
+            const there = teams === 2 ? b.tiles[(H - 1 - y) * W + (W - 1 - x)]! : b.tiles[x * W + (W - 1 - y)]!;
+            const want = teams === 2 ? (turnOf[turnOf[here] ?? -1] ?? here) : (turnOf[here] ?? here);
+            if (want !== there) odd++;
+          }
+        expect(odd).toBe(0);
+        // Each stone stands on a stone tile, and each grove's fist and prize on open ground.
+        for (const [ax, ay, bx, by] of s.gimmicks.stones!) (expect(b.tile(pt(ax!, ay!))).toBe(Tile.Stone), expect(b.tile(pt(bx!, by!))).toBe(Tile.Stone));
+        for (const [fx, fy, px, py] of s.gimmicks.groves!) {
+          expect(b.passable(pt(b.center.x + fx!, b.center.y + fy!), Mover.Walker)).toBe(true);
+          expect(b.passable(pt(b.center.x + px!, b.center.y + py!), Mover.Walker)).toBe(true);
+        }
+      }
+    }
+    // Three guilds play the four-guild maze with a gate empty.
+    expect(shrineFor("thornwood-maze", 3, 5).starts.length).toBe(3);
+    expect(shrineFor("thornwood-maze", 3, 5).board).toBe(shrineFor("thornwood-maze", 4, 5).board);
+  });
+
+  it("a redrawn maze plays: fists in their groves, roamers out, bots moving, nothing thrown", () => {
+    const s = shrineFor("thornwood-maze", 2, 4242);
+    const specs: JoinSpec[] = [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }];
+    const g = new Game(s, specs, 9, undefined, { bonfire: true, roundTicks: 1000 });
+    expect(g.fists.length).toBe(3);
+    expect(g.eyes.length).toBe(MAZE.roamers);
+    const start = g.players.map((p) => ({ ...p.pos }));
+    for (let i = 0; i < 150; i++) {
+      for (const p of g.players) {
+        const c = botCommand(g, p.id, BOT_HARD);
+        if (c) g.command(p.id, c);
+      }
+      g.step();
+    }
+    expect(g.players.some((p, i) => cheb(p.pos, start[i]!) > 3)).toBe(true);
+    expect(g.tokens.filter((t) => t.kind === "jump").length + g.players.filter((p) => p.item?.kind === "jump").length).toBeGreaterThan(0);
+  });
+
+  describe("shifts during a round", () => {
+    const mazes: [2 | 4, number][] = [[2, 0], [4, 0], [2, 4242], [4, 77]];
+    const turnOf = (s: Shrine) => {
+      const b = s.board, Wd = b.width, c = b.center, turns = s.teams > 2 ? 4 : 2;
+      const one = (i: number) => {
+        const x = i % Wd, y = Math.floor(i / Wd);
+        return turns === 2 ? (2 * c.y - y) * Wd + (2 * c.x - x) : (c.y + (x - c.x)) * Wd + (c.x - (y - c.y));
+      };
+      return { turns, tiles: (l: number[]) => l.map(one).sort((p, q) => p - q), pt: (q: Pt) => { const k = one(q.y * Wd + q.x); return pt(k % Wd, Math.floor(k / Wd)); } };
+    };
+    const open = (g: Game, h: Game["hedges"][number]) => h.tiles.every((i) => g.board.tiles[i] === h.under);
+    const shut = (g: Game, h: Game["hedges"][number]) => h.tiles.every((i) => g.board.tiles[i] === Tile.Wall || g.board.tiles[i] === Tile.Hedge);
+
+    it("plans the same shifts on every guild's side: fire hedges by each hearth, gates in two groups, old hedges to thin", () => {
+      for (const [teams, seed] of mazes) {
+        const s = shrineFor("thornwood-maze", teams, seed), plan = mazePlan(s), turn = turnOf(s);
+        expect(mazePlan(s)).toBe(plan);
+        const count = (k: string) => plan.filter((h) => h.kind === k).length;
+        expect(count("gate")).toBe(MAZE.gates * turn.turns);
+        expect(count("old")).toBe(MAZE.thinMax * MAZE.thinPer * turn.turns);
+        s.hearths.forEach((_, i) => expect(plan.filter((h) => h.hearth === i).length).toBe(MAZE.fireHedges));
+        // The order the snapshot uses: thin, fire, gate, old.
+        const order = ["thin", "fire", "gate", "old"];
+        expect(plan.map((h) => order.indexOf(h.kind))).toEqual(plan.map((h) => order.indexOf(h.kind)).sort((p, q) => p - q));
+        // No tile is in two hedges; all but the thin ones start as plain wall on plain floor.
+        const all = plan.flatMap((h) => h.tiles);
+        expect(new Set(all).size).toBe(all.length);
+        for (const h of plan) if (h.kind !== "thin") expect(h.tiles.every((i) => s.board.tiles[i] === Tile.Wall) && h.under === Tile.Floor && h.tiles.length === 6).toBe(true);
+        // Every hedge has its turned copy: same kind, same gate group, and a fire hedge by the turned hearth.
+        const byKey = new Map(plan.map((h) => [h.tiles.join(","), h]));
+        for (const h of plan) {
+          const twin = byKey.get(turn.tiles(h.tiles).join(","));
+          expect(twin?.kind).toBe(h.kind);
+          expect(twin?.group).toBe(h.group);
+          if (h.kind === "fire") expect(s.hearths[twin!.hearth!]).toEqual(turn.pt(s.hearths[h.hearth!]!));
+        }
+        // Fire hedges are near their hearth, and nothing shifts by a gate yard or a grove.
+        const mid = (h: { tiles: number[] }) => pt(h.tiles[2]! % s.board.width, Math.floor(h.tiles[2]! / s.board.width));
+        for (const h of plan.filter((p) => p.kind === "fire")) expect(Math.hypot(mid(h).x - s.hearths[h.hearth!]!.x, mid(h).y - s.hearths[h.hearth!]!.y)).toBeLessThanOrEqual(MAZE.fireReach);
+        for (const h of plan.filter((p) => p.kind !== "thin")) for (const st of s.starts.flat()) expect(cheb(mid(h), st)).toBeGreaterThan(MAZE.shiftClear - 2);
+      }
+    });
+
+    it("opens the hedges by the bonfire's hearth, and buds then shuts the ones it leaves", () => {
+      const g = maze({ bonfire: true, roundTicks: 4000 });
+      noRoamers(g);
+      const s = g.shrine;
+      const here = () => s.hearths.findIndex((q) => q.x === g.bonfireAt.x && q.y === g.bonfireAt.y);
+      const fire = g.hedges.filter((h) => h.kind === "fire");
+      still(g, 1);
+      const first = here();
+      expect(first).toBeGreaterThanOrEqual(0);
+      for (const h of fire) expect(open(g, h)).toBe(h.hearth === first);
+      for (const h of fire) if (h.hearth !== first) expect(shut(g, h)).toBe(true);
+      // Held open by the fire, it reads -999; nothing buds.
+      const idx = (h: (typeof fire)[number]) => g.hedges.indexOf(h);
+      for (const h of fire.filter((f) => f.hearth === first)) expect(g.snapshot().hedges![idx(h)]).toBe(-999);
+      // The fire sets off.
+      let guard = 0;
+      while (here() === first && guard++ < 1000) still(g, 1);
+      const next = here();
+      expect(next).not.toBe(first);
+      const old = fire.filter((f) => f.hearth === first), now = fire.filter((f) => f.hearth === next);
+      for (const h of now) expect(open(g, h)).toBe(true);
+      // The old ones stay open for the warning, counting down, then shut.
+      for (const h of old) expect(g.snapshot().hedges![idx(h)]).toBe(-MAZE.bud);
+      still(g, MAZE.bud - 1);
+      for (const h of old) {
+        expect(open(g, h)).toBe(true);
+        expect(g.snapshot().hedges![idx(h)]).toBe(-1);
+      }
+      still(g, 1);
+      for (const h of old) {
+        expect(shut(g, h)).toBe(true);
+        expect(g.snapshot().hedges![idx(h)]).toBe(0);
+      }
+      for (const h of now) expect(open(g, h)).toBe(true);
+    });
+
+    it("opens and shuts the hedge gates on a beat, the two groups by turns", () => {
+      const g = maze();
+      noRoamers(g);
+      const gates = g.hedges.filter((h) => h.kind === "gate");
+      expect(new Set(gates.map((h) => h.group))).toEqual(new Set([0, 1]));
+      expect(gatePhase(1, 0)).toEqual({ open: true, left: MAZE.gateOpen - 1 });
+      expect(gatePhase(MAZE.gateOpen, 0)).toEqual({ open: false, left: MAZE.gateShut });
+      expect(gatePhase(MAZE.gateOpen, 1).open).toBe(true);
+      for (let k = 0; k < (MAZE.gateOpen + MAZE.gateShut) * 2 + 3; k++) {
+        still(g, 1);
+        const snap = g.snapshot();
+        for (const h of gates) {
+          const ph = gatePhase(g.tick, h.group!);
+          expect(open(g, h)).toBe(ph.open);
+          expect(shut(g, h)).toBe(!ph.open);
+          // Open, it counts down to shutting (budding for the last MAZE.bud ticks); shut, it reads 0 and can't be cut.
+          expect(snap.hedges![g.hedges.indexOf(h)]).toBe(ph.open ? -ph.left : 0);
+        }
+      }
+    });
+
+    it("never shuts a gap on anyone: a gate waits while someone or a wisp stands in it", () => {
+      const g = maze();
+      noRoamers(g);
+      const h = g.hedges.find((x) => x.kind === "gate" && x.group === 0)!;
+      still(g, 1);
+      expect(open(g, h)).toBe(true);
+      g.players[0]!.pos = at(h.tiles[0]!);
+      still(g, MAZE.gateOpen + 5);
+      expect(gatePhase(g.tick, 0).open).toBe(false);
+      expect(open(g, h)).toBe(true);
+      expect(g.snapshot().hedges![g.hedges.indexOf(h)]).toBe(-1);
+      // A wisp in the gap holds it just the same.
+      const w = g.wisps[0]!;
+      w.pos = at(h.tiles[3]!);
+      g.players[0]!.pos = shrine().starts[0]![0]!;
+      still(g, 3);
+      expect(open(g, h)).toBe(true);
+      w.pos = shrine().starts[0]![0]!;
+      still(g, 1);
+      expect(gatePhase(g.tick, 0).open).toBe(false);
+      expect(shut(g, h)).toBe(true);
+      // Standing beside a shut gate doesn't cut it.
+      const beside = h.tiles.map(at).flatMap((q) => DIRS.filter((d) => d.x === 0 || d.y === 0).map((d) => pt(q.x + d.x, q.y + d.y))).find((q) => g.board.passable(q, Mover.Walker))!;
+      g.players[0]!.pos = beside;
+      still(g, MAZE.cut + 2);
+      expect(gatePhase(g.tick, 0).open).toBe(false);
+      expect(shut(g, h)).toBe(true);
+    });
+
+    it("thins a few more old hedges on every side as the round goes on, and those can then be cut", () => {
+      const g = maze({ roundTicks: 4000 });
+      noRoamers(g);
+      const old = g.hedges.filter((h) => h.kind === "old"), first = g.hedges.indexOf(old[0]!);
+      const turn = turnOf(g.shrine);
+      still(g, MAZE.thinEvery - 1);
+      expect(g.hedgesThin).toBe(0);
+      expect(g.snapshot().hedges!.length).toBe(first);
+      expect(old.every((h) => shut(g, h) && h.tiles.every((i) => g.board.tiles[i] === Tile.Wall))).toBe(true);
+      still(g, 1);
+      const n = MAZE.thinPer * turn.turns;
+      expect(g.hedgesThin).toBe(n);
+      expect(g.snapshot().hedgesThin).toBe(n);
+      expect(g.snapshot().hedges!.length).toBe(first + n);
+      const thinned = old.slice(0, n);
+      for (const h of thinned) expect(h.tiles.every((i) => g.board.tiles[i] === Tile.Hedge)).toBe(true);
+      for (const h of old.slice(n)) expect(h.tiles.every((i) => g.board.tiles[i] === Tile.Wall)).toBe(true);
+      // The same ones on each side.
+      const keys = new Set(thinned.map((h) => h.tiles.join(",")));
+      for (const h of thinned) expect(keys.has(turn.tiles(h.tiles).join(","))).toBe(true);
+      // One of them cuts like any thin hedge.
+      const h = thinned[0]!;
+      const beside = h.tiles.map(at).flatMap((q) => DIRS.filter((d) => d.x === 0 || d.y === 0).map((d) => pt(q.x + d.x, q.y + d.y))).find((q) => g.board.passable(q, Mover.Walker))!;
+      g.players[0]!.pos = beside;
+      still(g, MAZE.cut);
+      expect(open(g, h)).toBe(true);
+      expect(g.snapshot().hedges![g.hedges.indexOf(h)]).toBeLessThan(0);
+      // And the season comes round again, up to its limit.
+      g.players[0]!.pos = shrine().starts[0]![0]!;
+      still(g, MAZE.thinEvery * (MAZE.thinMax + 2));
+      expect(g.hedgesThin).toBe(old.length);
+      expect(g.snapshot().hedges!.length).toBe(g.hedges.length);
+    });
+
+    it("a player sees through a gap that is open, whatever the round's first board says", () => {
+      const s = shrine(), g = maze();
+      noRoamers(g);
+      const h = g.hedges.find((x) => x.kind === "gate" && x.group === 0)!;
+      still(g, 1);
+      const cells = h.tiles.map(at), xs = cells.map((q) => q.x), ys = cells.map((q) => q.y);
+      const wide = Math.max(...xs) - Math.min(...xs) === 2;
+      // Stand on one face and look across to the lane on the other.
+      const me = wide ? pt(xs[0]! + 1, Math.min(...ys) - 1) : pt(Math.min(...xs) - 1, ys[0]! + 1);
+      const far = wide ? pt(me.x, Math.max(...ys) + 1) : pt(Math.max(...xs) + 1, me.y);
+      g.players[0]!.pos = me;
+      const snap = g.snapshot();
+      const tiles = mazePlan(s).map((p) => p.tiles);
+      // The first board (the client's) has wall there; the snapshot says the gate is down.
+      const seen = sightOf(s.board, snap, tiles, 1)!;
+      expect(seen[far.y * W + far.x]).toBe(1);
+      still(g, MAZE.gateOpen);
+      g.players[0]!.pos = me;
+      expect(sightOf(s.board, g.snapshot(), tiles, 1)![far.y * W + far.x]).toBe(0);
+      expect(sightOf(g.board, g.snapshot(), tiles, 1)![far.y * W + far.x]).toBe(0);
+    });
+
+    it("stays walkable from every gate and back, with nobody ever inside a hedge, through long rounds with bots", () => {
+      for (const [teams, seed] of mazes) {
+        const s = shrineFor("thornwood-maze", teams, seed);
+        const specs: JoinSpec[] = Array.from({ length: teams }, (_, i) => ({ id: i + 1, guild: i as 0, name: `P${i}` }));
+        const g = new Game(s, specs, 11 + seed, teams, { bonfire: true, roundTicks: 5000 });
+        const start = g.players.map((p) => ({ ...p.pos }));
+        const Wd = s.board.width;
+        const states = new Set<string>();
+        // Bots play two of the mazes; on the others everyone stands at their gate while the maze shifts.
+        const bots = seed === 4242 || (teams === 4 && seed === 0), ticks = bots ? 330 : 700;
+        for (let i = 0; i < ticks; i++) {
+          if (bots)
+            for (const p of g.players) {
+              const c = botCommand(g, p.id, BOT_HARD);
+              if (c) g.command(p.id, c);
+            }
+          g.step();
+          for (const q of [...g.players.map((p) => p.pos), ...g.wisps.map((w) => w.pos), ...g.eyes.map((e) => e.pos)]) {
+            const t = g.board.tiles[q.y * Wd + q.x];
+            expect(t === Tile.Wall || t === Tile.Hedge).toBe(false);
+          }
+          // Whatever is open or shut, every guild can reach everywhere and get home.
+          const key = g.hedges.map((h) => (h.solid ? "s" : h.downUntil ? "o" : "x")).join("");
+          if (!states.has(key)) {
+            states.add(key);
+            expect(walksBothWays({ ...s, board: g.board })).toBe(true);
+          }
+        }
+        expect(states.size).toBeGreaterThan(4);
+        expect(g.hedgesThin).toBe(Math.floor(ticks / MAZE.thinEvery) * MAZE.thinPer * (teams > 2 ? 4 : 2));
+        if (bots) expect(g.players.some((p, i) => cheb(p.pos, start[i]!) > 3)).toBe(true);
+      }
+    }, 60000);
+
+    it("gives the same shifts for the same round, tick for tick", () => {
+      const run = () => {
+        const g = new Game(shrineFor("thornwood-maze", 2, 4242), duo, 5, 2, { bonfire: true, roundTicks: 3000 });
+        const out: string[] = [];
+        for (let i = 0; i < 320; i++) {
+          g.step();
+          out.push(g.snapshot().hedges!.join(","));
+        }
+        return out;
+      };
+      expect(run()).toEqual(run());
+    });
+  });
+
+  it("each player is sent only what they can see", () => {
+    const s = shrineFor("thornwood-maze", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3);
+    const whole = g.snapshot();
+    const mine = g.snapshotFor(1, whole);
+    const a = whole.players.find((p) => p.id === 1)!;
+    // The rival starts across the maze: not sent. My own wisps all are; far rival wisps aren't.
+    expect(mine.players.map((p) => p.id)).toEqual([1]);
+    expect(mine.wisps.filter((w) => w.guild === 0).length).toBe(whole.wisps.filter((w) => w.guild === 0).length);
+    expect(mine.wisps.length).toBeLessThan(whole.wisps.length);
+    expect(mine.fists!.length).toBeLessThan(whole.fists!.length);
+    // A rival wisp is sent only if it's in my sight, in the light of one of my own wisps, or by the fire.
+    const fire = whole.bonfire;
+    const own = whole.wisps.filter((w) => w.guild === 0);
+    for (const w of mine.wisps)
+      if (w.guild !== 0)
+        expect(
+          Math.min(
+            Math.hypot(w.x - a.x, w.y - a.y) - SIGHT.high,
+            ...own.map((o) => Math.hypot(w.x - o.x, w.y - o.y) - SIGHT.wisp),
+            fire ? cheb(pt(w.x, w.y), pt(fire.x, fire.y)) - Math.ceil(fire.r) : 99,
+          ),
+        ).toBeLessThanOrEqual(1);
+    // A wisp of mine lights 5 tiles round it, hedges or no.
+    const lit = sightOf(s.board, whole, [], 1)!;
+    const o = own.find((w) => Math.hypot(w.x - a.x, w.y - a.y) > SIGHT.high + SIGHT.wisp)!;
+    expect(lit[o.y * s.board.width + o.x + SIGHT.wisp]).toBe(1);
+    expect(lit[o.y * s.board.width + o.x + SIGHT.wisp + 2]).toBe(0);
+    // Standing next to each other, they see one another.
+    g.players[1]!.pos = pt(a.x + 1, a.y);
+    expect(g.snapshotFor(1).players.length).toBe(2);
+    // Other maps send everything.
+    const e = new Game(shrineFor("ember-road", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3);
+    expect(e.snapshotFor(1).players.length).toBe(2);
+  });
+
+  it("a hedge blocks sight on the ground until it's cut", () => {
+    const rows = ["XXXXXXX", "X.....X", "X..m..X", "X.....X", "XXXXXXX"];
+    const b = new Board(7, 5, rows.flatMap((r) => [...r].map((c) => (c === "X" ? Tile.Wall : c === "m" ? Tile.Hedge : Tile.Floor))));
+    const k = 2 * 7 + 3;
+    expect(mazeSight(b, new Set(), pt(1, 2), [])[2 * 7 + 5]).toBe(0);
+    expect(mazeSight(b, new Set([k]), pt(1, 2), [])[2 * 7 + 5]).toBe(1);
+    expect(mazeSight(b, new Set(), pt(1, 2), [{ x: 5, y: 2, r: 0 }])[2 * 7 + 5]).toBe(1);
   });
 });
