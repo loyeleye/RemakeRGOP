@@ -17,12 +17,13 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, sightOf, sideDoorOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, sideDoorOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
 import type { PerfStep } from "./loading.js";
+import { WILDLIFE, Wildlife } from "./wildlife.js";
 import { ambientParticles, makeBuilding, makeTileProp, makeVolcano, themeFor, type PropKind, type Theme } from "./themes.js";
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
@@ -1449,6 +1450,10 @@ export class World {
   private baseLow: boolean;
   /** The Performance slider's cap on device pixels per CSS pixel. */
   private maxRatio = 2;
+  /** Wildlife (src/client/wildlife.ts): off on the lower Performance steps. `wildSeen` is what each offspring and fist was doing last tick. */
+  private wildOn = true;
+  private wild: { life: Wildlife; key: string } | null = null;
+  private wildSeen = new Map<string, number>();
   private floaters: { obj: THREE.Object3D; y: number; phase: number; drift: number }[] = [];
   private skyU = {
     uTime: { value: 0 },
@@ -1645,6 +1650,7 @@ export class World {
       this.shrineId = "";
     }
     this.maxRatio = p.ratio;
+    this.wildOn = p.wildlife;
     this.sun.castShadow = p.shadows && !this.baseLow;
     this.resize(w, h, dpr);
   }
@@ -1864,6 +1870,7 @@ export class World {
     for (const p of st.snap.players) if (p.guild !== me.guild && !seen(p.x, p.y)) hide(this.players.get(p.id)?.root);
     for (const w of st.snap.wisps) if (w.guild !== me.guild && !seen(w.x, w.y)) hide(this.wisps.get(w.id)?.root);
     for (const f of st.snap.fists ?? []) if (!seen(f.x, f.y)) hide(this.maze?.fists.get(f.id)?.root);
+    this.wild?.life.each((x, y, o) => { if (!seen(x, y)) hide(o); });
   }
 
   /**
@@ -2143,6 +2150,48 @@ export class World {
       return dx <= 50 && dy <= 43 && dx / 62 + dy / 66 <= 1;
     };
     const lane = (t: Tile | undefined) => t === Tile.Floor || t === Tile.Lamp || t === Tile.Stair || t === Tile.High || t === Tile.Brazier;
+    // Smooth outlines. The rules are square tiles, but a wall or a paving edge that follows them reads as
+    // stair steps. So what can't be walked (yards, bazaars, desert) is blurred a little, outlined where it
+    // meets the lanes, and the outline straightened into a few long runs. Walls and paving both follow it.
+    const market = new Set(shrine.farField.map((p) => p.y * W + p.x));
+    const openAt = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && (lane(b.tiles[y * W + x]) || b.tiles[y * W + x] === Tile.Gate) && !market.has(y * W + x);
+    const outlines: { x: number; y: number }[][] = [];
+    {
+      const P = 2, gw = W + P * 2, gh = H + P * 2, occ = new Float32Array(gw * gh), soft = new Float32Array(gw * gh);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) occ[(y + P) * gw + x + P] = openAt(x, y) ? 0 : 1;
+      for (let y = 1; y < gh - 1; y++)
+        for (let x = 1; x < gw - 1; x++) {
+          let s = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += occ[(y + dy) * gw + x + dx]! * (dx ? 1 : 2) * (dy ? 1 : 2);
+          soft[y * gw + x] = s / 16;
+        }
+      const at = (x: number, y: number) => {
+        const fx = Math.min(gw - 1.001, Math.max(0, x + P)), fy = Math.min(gh - 1.001, Math.max(0, y + P)), x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, w = fy - y0;
+        return (soft[y0 * gw + x0]! * (1 - u) + soft[y0 * gw + x0 + 1]! * u) * (1 - w) + (soft[(y0 + 1) * gw + x0]! * (1 - u) + soft[(y0 + 1) * gw + x0 + 1]! * u) * w;
+      };
+      // Straighten: drop every point that lies within `tol` of the line between its kept neighbours.
+      const straighten = (pts: { x: number; y: number }[], tol: number) => {
+        const keep = new Uint8Array(pts.length);
+        const go = (i: number, j: number) => {
+          let far = -1, most = tol;
+          const a = pts[i]!, c = pts[j]!, len = Math.hypot(c.x - a.x, c.y - a.y) || 1;
+          for (let k = i + 1; k < j; k++) {
+            const d = Math.abs((pts[k]!.x - a.x) * (c.y - a.y) - (pts[k]!.y - a.y) * (c.x - a.x)) / len;
+            if (d > most) (most = d), (far = k);
+          }
+          if (far < 0) return;
+          keep[far] = 1;
+          go(i, far);
+          go(far, j);
+        };
+        const half = pts.length >> 1;
+        keep[0] = keep[half] = keep[pts.length - 1] = 1;
+        go(0, half);
+        go(half, pts.length - 1);
+        return pts.filter((_, k) => keep[k]);
+      };
+      for (const loop of contourLoops((x, y) => 0.42 - at(x, y), -P, -P, W - 1 + P, H - 1 + P, 0.5)) if (loop.length > 6) outlines.push(straighten(loop, 0.42));
+    }
     // Ground: pale sand over everything, grey flagstones laid along the lanes with sand drifted over their edges.
     const mask = (blur: number, on: (t: Tile, x: number, y: number) => number) => {
       const cv = document.createElement("canvas");
@@ -2174,7 +2223,25 @@ export class World {
     };
     layer(mask(0, (t) => (t === Tile.Edge ? 0 : 1)).cv, tex("textures/six-hearths-sand.webp", Math.max(W, H) / 7), 0.014);
     // Flagstones: whole in the town, wearing thin and half buried the farther out a lane runs.
-    const paved = mask(2.2, (t, x, y) => (lane(t) ? (inTown(x, y) ? 1 : 0.86) : 0));
+    const paved = mask(0, () => 0);
+    {
+      const c = paved.c, px = (p: { x: number; y: number }) => [(p.x + 0.5) * K, (p.y + 0.5) * K] as const;
+      c.filter = "blur(1.6px)";
+      c.fillStyle = "rgb(219,219,219)";
+      c.fillRect(0, 0, W * K, H * K);
+      c.fillStyle = "#fff";
+      c.beginPath();
+      CORNERS.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"]((b.center.x + x + 0.5) * K, (b.center.y + y + 0.5) * K));
+      c.fill();
+      c.fillStyle = "#000";
+      c.beginPath();
+      for (const loop of outlines) {
+        loop.forEach((p, i) => c[i ? "lineTo" : "moveTo"](...px(p)));
+        c.closePath();
+      }
+      c.fill("evenodd");
+      c.filter = "none";
+    }
     for (let k = 0; k < W * H * 2; k++) {
       // Drifts of sand lying across the paving.
       const x = hash(k, 31) * W, y = hash(k, 47) * H;
@@ -2199,30 +2266,36 @@ export class World {
         if (edge) rim.add(y * W + x);
       }
     {
-      const runs: [number, number, number, number][] = [], done = new Uint8Array(W * H);
-      const yard = (x: number, y: number) => wallAt(x, y) && !rim.has(y * W + x) && !done[y * W + x];
-      for (let y = 0; y < H; y++)
-        for (let x = 0; x < W; x++) {
-          if (!yard(x, y) || !yard(x + 1, y)) continue;
-          let n = 0;
-          while (yard(x + n, y)) done[y * W + x + n++] = 1;
-          runs.push([x + (n - 1) / 2, y, n, 1]);
-        }
-      for (let x = 0; x < W; x++)
-        for (let y = 0; y < H; y++) {
-          if (!yard(x, y)) continue;
-          let n = 0;
-          while (yard(x, y + n)) done[(y + n++) * W + x] = 1;
-          runs.push([x, y + (n - 1) / 2, 1, n]);
-        }
+      // A yard wall stands wherever an outline has street on one side and a yard's wall on the other: that
+      // leaves the bazaars' gateways open, and the town wall and the open desert to their own pieces.
+      const yardWall = (x: number, y: number) => wallAt(x, y) && inTown(x, y) && !rim.has(y * W + x);
+      const runs: [number, number, number, number][] = [];
+      for (const loop of outlines)
+        loop.forEach((p, i) => {
+          const q = loop[(i + 1) % loop.length]!, len = Math.hypot(q.x - p.x, q.y - p.y);
+          if (len < 0.05) return;
+          const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len, n = Math.max(1, Math.round(len / 0.25));
+          let from = -1;
+          for (let k = 0; k <= n; k++) {
+            const s = (Math.min(k, n - 0.5) + (k < n ? 0.5 : 0)) / n * len, x = p.x + ux * s, y = p.y + uy * s;
+            const ax = Math.round(x - uy * 0.7), ay = Math.round(y + ux * 0.7), bx = Math.round(x + uy * 0.7), by = Math.round(y - ux * 0.7);
+            const on = k < n && ((openAt(ax, ay) && yardWall(bx, by)) || (openAt(bx, by) && yardWall(ax, ay)));
+            if (on && from < 0) from = k;
+            if (!on && from >= 0) {
+              const s0 = (from / n) * len, s1 = (k / n) * len;
+              runs.push([p.x + ux * (s0 + s1) / 2, p.y + uy * (s0 + s1) / 2, s1 - s0 + 0.3, Math.atan2(uy, ux)]);
+              from = -1;
+            }
+          }
+        });
       const plaster = new THREE.MeshStandardMaterial({ color: "#e3c79c", roughness: 1 }), coping = new THREE.MeshStandardMaterial({ color: "#f4e4c4", roughness: 0.9 });
       const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), plaster, runs.length), cap = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), coping, runs.length);
-      const m = new THREE.Matrix4();
-      runs.forEach(([x, y, w, d], k) => {
-        const h = 1.5;
-        m.makeScale(w - 0.16, h, d - 0.16).setPosition(this.worldX(b, x), h / 2, this.worldZ(b, y));
+      const m = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), h = 1.5;
+      runs.forEach(([x, y, len, ang], k) => {
+        turn.setFromAxisAngle(up, -ang);
+        m.compose(new THREE.Vector3(this.worldX(b, x), h / 2, this.worldZ(b, y)), turn, new THREE.Vector3(len, h, 0.42));
         body.setMatrixAt(k, m);
-        m.makeScale(w + 0.02, 0.16, d + 0.02).setPosition(this.worldX(b, x), h + 0.08, this.worldZ(b, y));
+        m.compose(new THREE.Vector3(this.worldX(b, x), h + 0.08, this.worldZ(b, y)), turn, new THREE.Vector3(len + 0.06, 0.16, 0.56));
         cap.setMatrixAt(k, m);
       });
       body.castShadow = body.receiveShadow = cap.castShadow = cap.receiveShadow = true;
@@ -2243,12 +2316,35 @@ export class World {
         const close = () => {
           if (!gap) return;
           const u = (gap.at[0]! + gap.at[gap.at.length - 1]!) / 2, door = gap.door, size = door ? 0.82 : (gap.at.length * each) / 5;
-          withModel(`${id}/yards/wall-gate`, (o) => {
-            o.position.set(CX + x0 + Math.cos(ang) * u, 0, CZ + y0 + Math.sin(ang) * u);
-            o.rotation.y = -ang;
-            o.scale.set(size, door ? 0.82 : Math.min(size, 1.5), door ? 0.82 : 1.2);
-            g.add(o);
-          });
+          if (door)
+            withModel(`${id}/yards/wall-gate`, (o) => {
+              o.position.set(CX + x0 + Math.cos(ang) * u, 0, CZ + y0 + Math.sin(ang) * u);
+              o.rotation.y = -ang;
+              o.scale.setScalar(size);
+              g.add(o);
+            });
+          else {
+            // A main gate: a tall tower either side of the street and a beam across, so it reads as a gate
+            // from any side (the kit's gatehouse is a plain slab seen end-on).
+            const half = (gap.at.length * each) / 2 + 0.4, gx = CX + x0 + Math.cos(ang) * u, gz = CZ + y0 + Math.sin(ang) * u;
+            for (const s of [-1, 1])
+              withModel(`${id}/yards/wall-tower`, (o) => {
+                o.position.set(gx + Math.cos(ang) * half * s, 0, gz + Math.sin(ang) * half * s);
+                o.scale.set(1.15, 1.45, 1.15);
+                g.add(o);
+              });
+            const beam = new THREE.Mesh(new THREE.BoxGeometry(half * 2, 0.55, 0.7), new THREE.MeshStandardMaterial({ color: "#c9a06c", roughness: 1 }));
+            beam.position.set(gx, 3.9, gz);
+            beam.rotation.y = -ang;
+            beam.castShadow = true;
+            g.add(beam);
+            for (const s of [-0.5, 0, 0.5]) {
+              const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.1), new THREE.MeshStandardMaterial({ color: s ? "#b5452f" : "#2f6f8f", roughness: 1, side: THREE.DoubleSide }));
+              flag.position.set(gx + Math.cos(ang) * half * s, 3.1, gz + Math.sin(ang) * half * s);
+              flag.rotation.y = -ang;
+              g.add(flag);
+            }
+          }
           gap = null;
         };
         for (let k = 0; k < n; k++) {
@@ -2591,6 +2687,45 @@ export class World {
         this.scene.remove(sp);
         vil.standers.delete(id);
       }
+  }
+
+  /**
+   * Wildlife: made once per map when the Performance step allows it, moved every frame, and thinned
+   * by blasts. A roamer's or offspring's gaze lands when its warning runs out; a fist's on the tick it fires.
+   */
+  private drawWildlife(st: DrawState, time: number) {
+    const b = st.shrine.board, key = this.shrineId;
+    const want = this.wildOn && !this.low && !!WILDLIFE[st.shrine.id];
+    if (this.wild && (!want || this.wild.key !== key)) {
+      this.wild.life.dispose();
+      this.wild = null;
+      this.wildSeen.clear();
+    }
+    if (!want) return;
+    if (!this.wild) this.wild = { life: new Wildlife(this.scene, b, st.shrine.id, (x, y) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y))), key };
+    const life = this.wild.life, now = new Map<string, number>();
+    for (const e of st.snap.power?.eyes ?? []) {
+      const k = "e" + e.id;
+      now.set(k, e.warn === null ? -1 : e.warnLeft);
+      const was = this.wildSeen.get(k);
+      if (e.warn === null && was !== undefined && was >= 0 && was <= 1) {
+        const at = pt(e.x, e.y);
+        life.blast((x, y) => {
+          const dx = x - e.x, dy = y - e.y;
+          if (Math.hypot(dx, dy) > POWER.eyeSight + 0.5) return false;
+          let d = Math.atan2(dy, dx) - e.face;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          return (!dx && !dy) || (Math.abs(d) <= POWER.eyeCone / 2 && b.canSee(at, pt(x, y)));
+        }, time);
+      }
+    }
+    for (const f of st.snap.fists ?? []) {
+      const k = "f" + f.id;
+      now.set(k, f.fired ? 1 : 0);
+      if (f.fired && this.wildSeen.get(k) === 0) life.blast((x, y) => inBlast({ pos: pt(f.x, f.y), face: f.face }, pt(x, y)), time);
+    }
+    this.wildSeen = now;
+    life.update(time);
   }
 
   private worldX(b: Board, x: number) {
@@ -4831,6 +4966,7 @@ export class World {
     for (const f of this.floaters) f.obj.position.y = f.y + Math.sin(time * 0.25 * f.drift + f.phase) * 0.8;
     if (this.village) this.drawVillage(st, time);
     if (this.maze) this.drawMaze(st, time);
+    this.drawWildlife(st, time);
     const cold = !!st.snap.bonfire;
     for (const f of this.brazierFlames) f.visible = !cold;
     this.brazierLight.intensity = cold ? 4 : 18 + Math.sin(time * 9) * 3 + Math.sin(time * 23) * 2;

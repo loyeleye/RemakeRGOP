@@ -56,13 +56,15 @@ export interface PerfStep {
   preload: number;
   /** The lobby shows the live 3D map once it's built, and not only its picture. */
   liveLobby: boolean;
+  /** Butterflies and other wildlife roam the maps (src/client/wildlife.ts). */
+  wildlife: boolean;
 }
 
 export const PERF: readonly PerfStep[] = [
-  { name: "Low power", hint: "20 frames a second, soft picture, no shadows. Maps load when the round starts.", fps: 20, ratio: 1, low: true, shadows: false, preload: 0, liveLobby: false },
-  { name: "Balanced", hint: "30 frames a second. The picked map loads quietly in the lobby.", fps: 30, ratio: 1.25, low: false, shadows: true, preload: 3, liveLobby: false },
-  { name: "High", hint: "60 frames a second, sharp picture. The picked map loads quietly in the lobby.", fps: 60, ratio: 1.5, low: false, shadows: true, preload: 1.5, liveLobby: false },
-  { name: "Max", hint: "No limits: every frame your screen can show, and the live map behind the lobby.", fps: 0, ratio: 2, low: false, shadows: true, preload: 0.5, liveLobby: true },
+  { name: "Low power", hint: "20 frames a second, soft picture, no shadows. Maps load when the round starts.", fps: 20, ratio: 1, low: true, shadows: false, preload: 0, liveLobby: false, wildlife: false },
+  { name: "Balanced", hint: "30 frames a second. The picked map loads quietly in the lobby.", fps: 30, ratio: 1.25, low: false, shadows: true, preload: 3, liveLobby: false, wildlife: false },
+  { name: "High", hint: "60 frames a second, sharp picture. The picked map loads quietly in the lobby.", fps: 60, ratio: 1.5, low: false, shadows: true, preload: 1.5, liveLobby: false, wildlife: true },
+  { name: "Max", hint: "No limits: every frame your screen can show, and the live map behind the lobby.", fps: 0, ratio: 2, low: false, shadows: true, preload: 0.5, liveLobby: true, wildlife: true },
 ];
 export const PERF_DEFAULT = 2;
 

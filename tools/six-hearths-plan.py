@@ -89,12 +89,52 @@ for c in yards:
     for (x,y) in c:
         inner=all((x+dx,y+dy) in cs for dx in (-1,0,1) for dy in (-1,0,1))
         if bazaar:
-            deep=all((x+dx,y+dy) in cs for dx in (-2,-1,0,1,2) for dy in (-2,-1,0,1,2))
-            ax,ay=(x,y) if (mx<0 or (mx==0 and my<0)) else (-x,-y)
-            out[(x,y)]='o' if deep and ax%4 in (0,1) and ay%4==0 else 'z'
+            out.setdefault((x,y),'z')
         else:
             edge=any(get(x+dx,y+dy) in walk for dx in (-1,0,1) for dy in (-1,0,1))
             out[(x,y)]='#' if edge else 'F'
+# a bazaar is a walled yard you can walk through: a wall on its edge with three gateways, stalls against the
+# inside of the wall. Laid on Dawn's bazaar and turned half round for Dusk's.
+import math
+for c in yards:
+    mx,my=cen(c); cs=set(c)
+    if not all(out.get(p)=='z' for p in c) or not (mx<0 or (mx==0 and my<0)): continue
+    # thin tails of the yard go back to being street
+    core={p for p in c if all((p[0]+dx,p[1]+dy) in cs for dx in (-1,0,1) for dy in (-1,0,1))}
+    for p in c:
+        if not any((p[0]+dx,p[1]+dy) in core for dx in (-1,0,1) for dy in (-1,0,1)):
+            put(p[0],p[1],'.'); put(-p[0],-p[1],'.'); out.pop(p,None); out.pop((-p[0],-p[1]),None)
+    c=[p for p in c if p in out]; cs=set(c)
+    edge=[p for p in c if any(get(p[0]+dx,p[1]+dy) in walk for dx in (-1,0,1) for dy in (-1,0,1))]
+    es=set(edge)
+    # gateways: the edge tile farthest out in each of three directions, and its neighbours on the edge
+    gates=set()
+    for k in range(3):
+        a=math.pi/2+k*2*math.pi/3+0.4
+        far=max(edge,key=lambda p:(p[0]-mx)*math.cos(a)+(p[1]-my)*math.sin(a))
+        gates|={p for p in edge if abs(p[0]-far[0])<=1 and abs(p[1]-far[1])<=1}
+    second=[p for p in c if p not in es and any((p[0]+dx,p[1]+dy) in es for dx in (-1,0,1) for dy in (-1,0,1))]
+    ss=set(second); stalls=[]
+    for (x,y) in sorted(second,key=lambda p:(p[1],p[0])):
+        if (x+1,y) not in ss: continue
+        if any(abs(g[0]-x)<=3 and abs(g[1]-y)<=2 for g in gates): continue
+        if any(abs(sx-x)<=3 and abs(sy-y)<=1 for sx,sy in stalls): continue
+        # a stall never cuts the floor in two
+        blocked={q for sx,sy in stalls+[(x,y)] for q in ((sx,sy),(sx+1,sy))}
+        floor=[p for p in c if (p not in es or p in gates) and p not in blocked]
+        seen={floor[0]}; q=[floor[0]]
+        while q:
+            a_,b_=q.pop()
+            for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                n=(a_+dx,b_+dy)
+                if n in cs and (n not in es or n in gates) and n not in blocked and n not in seen: seen.add(n); q.append(n)
+        if len(seen)<len(floor): continue
+        stalls.append((x,y))
+    for p in edge:
+        v='z' if p in gates else '#'
+        out[p]=v; out[(-p[0],-p[1])]=v
+    for x,y in stalls:
+        for p in ((x,y),(x+1,y)): out[p]='o'; out[(-p[0],-p[1])]='o'
 for p,c in out.items(): put(p[0],p[1],c)
 # the island: everything within 6 of the town or a track is desert you can't cross; the rest is sky
 land=set((x,y) for y in range(-56,57) for x in range(-70,71) if get(x,y)!='X')
