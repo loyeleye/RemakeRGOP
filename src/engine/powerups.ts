@@ -51,21 +51,21 @@ export const POWER_NAMES: Record<PowerKind, string> = {
 };
 
 export const POWER_BLURBS: Record<PowerKind, string> = {
-  double: "Pull two of your orbs at once: click one, then another.",
-  chain: "Your orbs that pass through each other link up; score one and the rest drift in.",
-  freeze: "Click a spot: rival orbs within 8 tiles freeze.",
-  tide: "Rival orbs on water move at half speed.",
-  eye: "Click a spot: an offspring wakes there in 15 s and hunts everyone. Keep out of its eye's cone.",
-  dark: "In 10 s the whole map goes dark, for everyone. Stay near light to keep warm.",
-  wall: "Click a tile to raise a wall nobody can pass.",
-  jump: "Click anywhere you could stand to jump there.",
-  inertia: "Click a lamplighter within 10 tiles (or yourself): their pulls and pushes keep going.",
-  mud: "Every opposing lamplighter can't run.",
-  flare: "Click a spot: after 5 s, rival orbs that move through it vanish.",
-  solar: "Orbs you click are solar charged: worth 2, and nothing stops them.",
-  fetch: "Two lantern bugs each carry one of your orbs to the brazier. Any pull or push breaks them.",
-  reach: "For 5 s your pulls and pushes reach twice as far.",
-  speed: "For 10 s you run half as fast again.",
+  double: "Pull two of your wisps at once: pick one, then another.",
+  chain: "Your wisps link up when they pass through each other. Bank one and the rest drift in after it.",
+  freeze: "Pick a spot: rival wisps within 8 tiles of it freeze.",
+  tide: "Rival wisps move at half speed on water.",
+  eye: "Pick a spot: an offspring wakes there after 15 s and hunts everyone. Stay out of its gaze.",
+  dark: "After 10 s the whole map goes dark for everyone. Stay near light to keep warm.",
+  wall: "Pick a tile to raise a wall that nobody can pass.",
+  jump: "Pick anywhere you could stand, and jump straight there.",
+  inertia: "Pick a lamplighter within 10 tiles, or yourself: their pulls and pushes keep going.",
+  mud: "For 8 s, rival lamplighters can't run.",
+  flare: "Pick a spot: after 5 s, any rival wisp that moves through it vanishes.",
+  solar: "Wisps you touch get a solar charge: each is worth 2, and nothing can stop it.",
+  fetch: "Two lantern bugs each carry one of your wisps home. A pull or push on the wisp knocks the bug off.",
+  reach: "For 5 s, your pulls and pushes reach twice as far.",
+  speed: "For 10 s, you run 50% faster.",
 };
 
 /** Colour of each power-up's token and effects (code-drawn, no art). */

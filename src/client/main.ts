@@ -615,7 +615,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
     btn.style.setProperty("--item", item ? POWER_COLORS[item.kind] : "#ffffff44");
   });
   const fx: string[] = [];
-  if (p?.double) fx.push(`Double Pull ${secs(p.double)}: click a second orb`);
+  if (p?.double) fx.push(`Double Pull ${secs(p.double)}: pick a second wisp`);
   if (p?.mud) fx.push(`Muddied, no running ${secs(p.mud)}`);
   if (p?.reach) fx.push(`Moonbeam ${secs(p.reach)}: twice the reach`);
   if (p?.speed) fx.push(`Tailwind ${secs(p.speed)}: running faster`);
@@ -623,7 +623,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
   if (p?.inertia) fx.push(`Inertia ${secs(p.inertia)}`);
   const myBugs = (snap?.power?.bugs ?? []).filter((b) => b.guild === p?.guild).length;
   if (myBugs) fx.push(`${myBugs} lantern bug${myBugs > 1 ? "s" : ""} fetching`);
-  if (p?.solar) fx.push(`Solar ${secs(p.solar)}: click your orbs (${p.solarLeft ?? 0} left)`);
+  if (p?.solar) fx.push(`Solar ${secs(p.solar)}: touch your wisps (${p.solarLeft ?? 0} left)`);
   const dk = snap?.power?.dark;
   if (dk) fx.push(dk.in > 0 ? `Darkness falls in ${secs(dk.in)}` : `Dark for ${secs(dk.left)}`);
   if (p?.warmth !== undefined && p.warmth < 100) fx.push(`Warmth ${p.warmth}%: find light`);
@@ -632,7 +632,7 @@ function renderPowerHud(p: GameSnapshot["players"][number] | undefined) {
     else if (e.warn !== null && snap?.power && mineInCone(e)) fx.push(`You're in the offspring's eye: get out of its cone! ${secs(e.warnLeft)}`);
   }
   const tide = snap?.power?.tide.findIndex((v, g) => v > 0 && g !== p?.guild) ?? -1;
-  if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your orbs are slow on water ${secs(snap!.power!.tide[tide]!)}`);
+  if (tide >= 0 && p) fx.push(`${GUILD_NAMES[tide]}'s Tide: your wisps are slow on water ${secs(snap!.power!.tide[tide]!)}`);
   if (aim) fx.push(`${POWER_BLURBS[aim.kind]} Esc to cancel`);
   $("effects").textContent = fx.join(" · ");
 }
@@ -1210,7 +1210,7 @@ function weightRow(name: string, max: number, send: (v: number) => void, icon: P
 function buildItems() {
   const grid = $("items-grid");
   if (grid.childElementCount) return;
-  $("items-desc").textContent = "Point at or tap a power-up to see what it does.";
+  $("items-desc").textContent = "Hover over or tap a power-up to see what it does.";
   $("items-presets").replaceChildren(
     ...[...ITEM_PRESETS, null].map((p) => {
       const b = document.createElement("button");
@@ -1311,10 +1311,11 @@ function dropsNote(notches: readonly number[]) {
   const w = multicastWeights(notches);
   const total = w.reduce((a, b) => a + b, 0);
   const multi = total > 0 ? 1 - w[0]! / total : 0;
-  if (multi === 0) return "Power-ups turn up one at a time.";
-  const how =
-    multi < 0.25 ? "mostly turn up one at a time, now and then two or more at once" : multi < 0.5 ? "turn up one at a time or, often, two or more at once" : multi < 0.85 ? "mostly turn up two or more at once" : "almost always turn up several at once";
-  return `Power-ups ${how}, each a different one.`;
+  if (multi === 0) return "Power-ups appear one at a time.";
+  if (multi < 0.25) return "Power-ups mostly appear one at a time, and now and then a few different ones together.";
+  if (multi < 0.5) return "Power-ups often appear a few at a time, each one different.";
+  if (multi < 0.85) return "Power-ups mostly appear a few at a time, each one different.";
+  return "Power-ups almost always appear a few at a time, each one different.";
 }
 
 function renderItems(host: boolean) {
