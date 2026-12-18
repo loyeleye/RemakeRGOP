@@ -1452,7 +1452,8 @@ describe("Thornwood Maze", () => {
     g.command(p.id, { action: { kind: "walk", to: a } });
     g.step();
     expect(p.pos).toEqual(b);
-    expect(g.snapshot().players[0]!.port).toBe(true);
+    // The jump is reported with where it began, so the screen can leave an afterimage there.
+    expect(g.snapshot().players[0]!.port).toEqual([a.x, a.y]);
     // Standing on the far stone does nothing more: you step off and on to go back.
     g.step();
     expect(p.pos).toEqual(b);

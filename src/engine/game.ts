@@ -521,8 +521,9 @@ export interface Lamplighter {
   /** Darkness: warmth, 0 to 100. */
   warmth: number;
   /** Nightfall: a stander has hold of this lamplighter until this tick. */
-  /** The tick they last went through a teleport stone. */
+  /** The tick they last went through a teleport stone or made a Solar Jump, and where from. */
   ported: number;
+  portFrom: Pt;
   heldUntil: number;
   /** Evil Eye: an offspring leaves this lamplighter alone until this tick. */
   spareUntil: number;
@@ -611,7 +612,7 @@ export interface GameSnapshot {
     /** Sliding on ice this tick. */
     slid: boolean;
     /** Went through a teleport stone on this tick (so it isn't drawn as a walk). */
-    port?: boolean;
+    port?: [number, number];
     walkTo: Pt | null;
     /** Energy for rival orbs, 0 to FOE_ENERGY.full (left out when full). */
     energy?: number;
@@ -908,6 +909,7 @@ export class Game {
         warmth: 100,
         heldUntil: 0,
         ported: -1,
+        portFrom: pt(0, 0),
         spareUntil: 0,
         hurtAt: -99,
         hurtBy: null,
@@ -1411,6 +1413,7 @@ export class Game {
       if (!p.moved || samePt(p.pos, p.prev)) continue;
       const to = this.stones.get(p.pos.y * W + p.pos.x);
       if (to === undefined) continue;
+      p.portFrom = p.pos;
       p.pos = pt(to % W, Math.floor(to / W));
       p.path = [];
       p.pathGoal = null;
@@ -2288,6 +2291,8 @@ export class Game {
       }
       case "jump":
         if (at && spotOk("jump", this.board, p.pos, at)) {
+          p.ported = this.tick;
+          p.portFrom = p.pos;
           p.pos = at;
           p.prev = at;
           p.path = [];
@@ -3068,7 +3073,7 @@ export class Game {
         beam: p.beam,
         slipped: p.slipped,
         slid: p.slid,
-        port: p.ported === this.tick || undefined,
+        port: p.ported === this.tick ? [p.portFrom.x, p.portFrom.y] : undefined,
         walkTo: p.action.kind === "walk" ? p.action.to : null,
         energy: p.energy < FOE_ENERGY.full ? p.energy : undefined,
         tired: p.tiredAt === this.tick || undefined,

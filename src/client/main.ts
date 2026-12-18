@@ -1220,6 +1220,9 @@ function drawBackdrop(now: number) {
       while (still.tick < shrine.gimmicks.nightfall.day + 6) still.step();
     }
     empty = still.snapshot();
+    // For screenshots: ?portshot shows that lamplighter just arrived by a jump from four tiles east.
+    const jumper = empty.players[0];
+    if (jumper && location.search.includes("portshot")) jumper.port = [jumper.x + 4, jumper.y];
     emptySnaps.set(key, empty);
   }
   if (key !== backdropShrine) {

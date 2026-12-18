@@ -152,6 +152,10 @@ describe("power-ups", () => {
     g.step();
     expect(player(g, 1).pos).toEqual(pt(20, 20));
     expect(player(g, 1).item).toBeNull();
+    // Reported for one tick, with where it began, like a teleport stone.
+    expect(g.snapshot().players.find((p) => p.id === 1)!.port).toEqual([3, 13]);
+    g.step();
+    expect(g.snapshot().players.find((p) => p.id === 1)!.port).toBeUndefined();
   });
 
   it("Double pull: a second click keeps the first wisp in the staff, and both come in", () => {

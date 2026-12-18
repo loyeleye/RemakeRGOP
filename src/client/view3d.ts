@@ -288,6 +288,10 @@ export function offspringModelReady() {
 /** How the offspring is drawn: its width in tiles (measured from the model: hands at y 0, facing +Z), and the eye's charge colour. */
 export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 
+/** How a jump (teleport stone or Solar Jump) looks: seconds for the backwards walk, the flare and the spent lantern, and how far the copy walks. */
+const PORT_LOOK = { lit: 2.6, walk: 0.75, steps: 1.5, flare: 0.33, spent: 1.2, ghost: "#fff2c4", sun: "#ffd98a" };
+const SPENT = new THREE.Color("#5a5d63");
+
 /** Thornwood Maze's offspring: the Sogni offspring, a drop-in for the original (same joints, clips and nodes). */
 let roamerModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number } | null = null;
 let roamerAsked = false;
@@ -355,7 +359,8 @@ function hedgeTexture() {
 }
 
 export function loadTokenModels() {
-  for (const k of POWER_KINDS)
+  // Tailwind is never a random token, so it isn't in POWER_KINDS, but it has a model all the same.
+  for (const k of [...POWER_KINDS, "speed" as PowerKind])
     loadGlb(`models/powerups/${k}.glb`, (g) => {
       g.scene.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -1206,6 +1211,9 @@ interface PlayerRig {
   anim: PoseState;
   /** Power-up effects the lamplighter is wearing (Solar's aura and the rest). */
   worn: WornFx;
+  /** The tick of the last jump drawn, and until when the lantern is spent (dim and grey) after it. */
+  portTick: number;
+  spentUntil: number;
 }
 
 /**
@@ -1447,8 +1455,12 @@ export class World {
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
   private mazeTime = 0;
+  /** Jumps being drawn: the pale copy left behind, the flare at each end, and the ash off the spent lantern. */
+  private ports: { born: number; ghost: THREE.Object3D; mats: THREE.MeshBasicMaterial[]; from: THREE.Vector3; back: THREE.Vector3; flares: THREE.Sprite[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[] }[] = [];
   /** Thornwood's blocked sight: a dark sheet over what you can't see, and what it hid. */
   private shroud: { mesh: THREE.Mesh; tex: THREE.DataTexture; known: Uint8Array; now: Uint8Array; key: string; hid: THREE.Object3D[] } | null = null;
+  /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
+  private portLit: { x: number; y: number; until: number } | null = null;
   private village: {
     pools: { mesh: THREE.Mesh; post: number }[];
     gusts: { mesh: THREE.Mesh; flash: number }[];
@@ -1756,7 +1768,7 @@ export class World {
    * Blocked sight in the maze (the rule is `sightOf`; the server sends only what's in it).
    * This darkens what's out of sight; ground you've seen stays, dimmed.
    */
-  private drawShroud(st: DrawState) {
+  private drawShroud(st: DrawState, time: number) {
     const b = st.shrine.board, W = b.width, H = b.height;
     const me = st.snap.players.find((p) => p.id === st.me);
     let sh = this.shroud;
@@ -1778,7 +1790,8 @@ export class World {
     sh.mesh.visible = true;
     for (const o of sh.hid) o.visible = true;
     sh.hid = [];
-    const key = `${st.snap.tick}`;
+    const lit = this.portLit && time < this.portLit.until ? this.portLit : (this.portLit = null);
+    const key = `${st.snap.tick}:${lit ? 1 : 0}`;
     if (key !== sh.key) {
       sh.key = key;
       const now = (sh.now = sightOf(b, st.snap, (this.maze?.hedges ?? []).map((h) => h.cells), st.me) ?? sh.now);
@@ -1787,8 +1800,10 @@ export class World {
         for (let x = 0; x < W; x++) {
           const i = y * W + x, o = ((H - 1 - y) * W + x) * 4;
           if (now[i]) sh.known[i] = 1;
+          // The spot just jumped from shows through, though nothing hidden there is drawn.
+          const open = now[i] || (lit && Math.hypot(x - lit.x, y - lit.y) <= PORT_LOOK.lit);
           data[o] = 6; data[o + 1] = 12; data[o + 2] = 10;
-          data[o + 3] = now[i] ? 0 : sh.known[i] ? 165 : 236;
+          data[o + 3] = open ? 0 : sh.known[i] ? 165 : 236;
         }
       sh.tex.needsUpdate = true;
     }
@@ -1799,6 +1814,92 @@ export class World {
     for (const p of st.snap.players) if (p.guild !== me.guild && !seen(p.x, p.y)) hide(this.players.get(p.id)?.root);
     for (const w of st.snap.wisps) if (w.guild !== me.guild && !seen(w.x, w.y)) hide(this.wisps.get(w.id)?.root);
     for (const f of st.snap.fists ?? []) if (!seen(f.x, f.y)) hide(this.maze?.fists.get(f.id)?.root);
+  }
+
+  /**
+   * A jump, by teleport stone or Solar Jump. A small sun flares at both ends; where they left, a
+   * pale copy of them takes a couple of steps backwards and fades, as if the walk were undone; and
+   * ash falls from the lantern where they arrive, its light spent (the lantern itself is dimmed
+   * in the lamplighter loop).
+   */
+  private spawnPort(rig: PlayerRig, b: Board, from: [number, number], to: [number, number], flame: string, time: number) {
+    const at = (x: number, y: number) => new THREE.Vector3(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y));
+    const a = at(from[0], from[1]), z = at(to[0], to[1]);
+    const mats: THREE.MeshBasicMaterial[] = [];
+    let ghost: THREE.Object3D;
+    if (rig.body) {
+      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(PORT_LOOK.ghost), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+      mats.push(mat);
+      ghost = skeletonClone(rig.body);
+      ghost.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) (m.material = mat), (m.castShadow = false);
+      });
+    } else {
+      ghost = glowSprite(PORT_LOOK.ghost, 1.6, 0.5);
+      ghost.position.y = 0.9;
+    }
+    const holder = new THREE.Group();
+    holder.add(ghost);
+    holder.position.copy(a);
+    this.scene.add(holder);
+    const flares = [a, z].map((p) => {
+      const s = glowSprite(PORT_LOOK.sun, 0.4, 1);
+      s.position.set(p.x, p.y + 1.25, p.z);
+      this.scene.add(s);
+      return s;
+    });
+    const ash = Array.from({ length: 7 }, (_, i) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: "#8a8d92", transparent: true, opacity: 0.7, depthWrite: false }));
+      s.scale.setScalar(0.09 + 0.05 * hash(i, 71));
+      s.position.set(z.x + (hash(i, 72) - 0.5) * 0.5, z.y + 1.35, z.z + (hash(i, 73) - 0.5) * 0.5);
+      this.scene.add(s);
+      return { s, v: new THREE.Vector3((hash(i, 74) - 0.5) * 0.5, -0.55 - 0.5 * hash(i, 75), (hash(i, 76) - 0.5) * 0.5) };
+    });
+    // Backwards: away from the way they were facing.
+    const back = new THREE.Vector3(-Math.sin(rig.facing), 0, -Math.cos(rig.facing));
+    this.ports.push({ born: time, ghost: holder, mats, from: a, back, flares, ash });
+    void flame;
+  }
+
+  private dropPort(pf: (typeof this.ports)[number]) {
+    this.scene.remove(pf.ghost);
+    for (const m of pf.mats) m.dispose();
+    for (const s of pf.flares) (this.scene.remove(s), s.material.dispose());
+    for (const a of pf.ash) (this.scene.remove(a.s), a.s.material.dispose());
+  }
+
+  private drawPorts(time: number) {
+    this.ports = this.ports.filter((pf) => {
+      const t = time - pf.born;
+      if (t > PORT_LOOK.spent + 0.2) {
+        this.dropPort(pf);
+        return false;
+      }
+      // The copy: two short steps backwards, bobbing, fading out.
+      const u = Math.min(1, t / PORT_LOOK.walk);
+      pf.ghost.visible = u < 1;
+      pf.ghost.position.copy(pf.from).addScaledVector(pf.back, PORT_LOOK.steps * u);
+      pf.ghost.position.y = pf.from.y + Math.abs(Math.sin(u * Math.PI * 2)) * 0.06;
+      for (const m of pf.mats) m.opacity = 0.55 * (1 - u) * (1 - u);
+      const sp = pf.ghost.children[0] as THREE.Sprite;
+      if (sp.isSprite) sp.material.opacity = 0.5 * (1 - u);
+      // The flare: a small sun that swells and is gone in a third of a second.
+      const f = Math.min(1, t / PORT_LOOK.flare);
+      for (const s of pf.flares) {
+        s.visible = f < 1;
+        s.scale.setScalar(0.4 + 2.6 * Math.sin(f * Math.PI));
+        s.material.opacity = 1 - f * f;
+      }
+      // Ash: drifts down off the lantern and thins out.
+      const dt = Math.min(0.05, Math.max(0, time - (pf as { last?: number }).last! || 0));
+      (pf as { last?: number }).last = time;
+      for (const a of pf.ash) {
+        a.s.position.addScaledVector(a.v, dt);
+        a.s.material.opacity = 0.7 * Math.max(0, 1 - t / PORT_LOOK.spent);
+      }
+      return true;
+    });
   }
 
   private drawMaze(st: DrawState, time: number) {
@@ -2124,6 +2225,8 @@ export class World {
     this.village = null;
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
     this.maze = null;
+    for (const pf of this.ports) this.dropPort(pf);
+    this.ports = [];
     if (this.shroud) (this.scene.remove(this.shroud.mesh), this.shroud.tex.dispose());
     this.shroud = null;
     this.slideY.clear();
@@ -3565,7 +3668,7 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx() };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0 };
     root.add(rig.worn.group);
     this.dressPlayer(rig);
     return rig;
@@ -4314,11 +4417,23 @@ export class World {
       }
       (rig.ring.material as THREE.MeshBasicMaterial).color.set(flame).multiplyScalar(p.id === st.me ? 2.2 : 1.2);
       rig.lantern.material.color.set(flame).multiplyScalar(2);
-      const x = lerp(p.px, p.x);
-      const y = lerp(p.py, p.y);
+      // A jump (teleport stone or Solar Jump) spends light: the lantern is dim and grey for a moment after.
+      if (time < rig.spentUntil) {
+        const k = Math.min(1, ((rig.spentUntil - time) / PORT_LOOK.spent) * 1.6);
+        rig.lantern.material.color.lerp(SPENT, k).multiplyScalar(1 - 0.55 * k);
+      }
+      // No walk across the map: they are there at once.
+      const x = p.port ? p.x : lerp(p.px, p.x);
+      const y = p.port ? p.y : lerp(p.py, p.y);
       const wx = this.worldX(b, x);
       const wz = this.worldZ(b, y);
-      const moving = p.px !== p.x || p.py !== p.y;
+      const moving = !p.port && (p.px !== p.x || p.py !== p.y);
+      if (p.port && rig.portTick !== st.snap.tick) {
+        rig.portTick = st.snap.tick;
+        rig.spentUntil = time + PORT_LOOK.spent;
+        this.spawnPort(rig, b, p.port, [p.x, p.y], flame, time);
+        if (p.id === st.me) this.portLit = { x: p.port[0], y: p.port[1], until: time + PORT_LOOK.walk + 0.25 };
+      }
       // Face where we're going, or the wisp we're holding.
       let face = rig.facing;
       if (p.beam !== null && wispPos.get(p.beam)) {
@@ -4410,7 +4525,8 @@ export class World {
       this.walkMark.visible = false;
     }
 
-    if (this.maze) this.drawShroud(st);
+    this.drawPorts(time);
+    if (this.maze) this.drawShroud(st, time);
     this.composer.render();
   }
 }
