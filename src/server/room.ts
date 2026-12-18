@@ -6,7 +6,7 @@ import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
-import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -58,13 +58,13 @@ export class Room {
   /** The round's length as it will be played: the host's pick, kept inside what the match type allows, or the shrine's own Bonfire length. */
   private range() {
     // A shrine can set its own Bonfire lengths (Thornwood Maze runs 6 to 12 minutes).
-    const own = this.match.mode === "bonfire" ? shrineFor(this.leading(), this.teams).bonfireRange : undefined;
-    return own ? { min: own[0], max: own[1], step: 30 } : secondsRange(this.match.mode);
+    const own = this.mode() === "bonfire" ? shrineFor(this.leading(), this.teams).bonfireRange : undefined;
+    return own ? { min: own[0], max: own[1], step: 30 } : secondsRange(this.mode());
   }
 
   private seconds(): number {
     const r = this.range();
-    const own = this.match.mode === "bonfire" && !this.lengthSet ? shrineById(this.leading()).bonfireSeconds : undefined;
+    const own = this.mode() === "bonfire" && !this.lengthSet ? shrineById(this.leading()).bonfireSeconds : undefined;
     return Math.min(r.max, Math.max(r.min, own ?? this.match.seconds));
   }
   /** Power-ups are on with any rate but Never and at least one item switched on. */
@@ -288,13 +288,25 @@ export class Room {
   }
 
   /**
+   * The match type as it will be played. It is the host's pick, unless the leading shrine is built
+   * for one type only (the featured Bonfire maps): then that shrine sets it for as long as it leads,
+   * and the host's own pick comes back when another shrine takes the lead.
+   */
+  private mode(): MatchMode {
+    const modes = shrineById(this.leading()).modes;
+    return modes.includes(this.match.mode) ? this.match.mode : modes[0]!;
+  }
+
+  /**
    * The shrine the room will play: the one with the most votes from people here. A tie goes to
    * the host's vote, then to the shrine already picked; with no votes, the host's pick stands.
    */
   private leading(): string {
-    // Only shrines built for this match type count; a Bonfire-only shrine isn't offered for Timed.
-    const fits = (id: string) => shrineById(id).modes.includes(this.match.mode) && shrineById(id).maxGuilds >= this.teams;
-    const fallback = fits(this.shrine) ? this.shrine : (SHRINE_DEFS.find((d) => fits(d.id))?.id ?? this.shrine);
+    // A vote counts for any shrine that seats this many guilds, whatever the host's match type:
+    // a shrine built for one type sets the type while it leads (see mode()).
+    const fits = (id: string) => shrineById(id).maxGuilds >= this.teams;
+    const own = (id: string) => fits(id) && shrineById(id).modes.includes(this.match.mode);
+    const fallback = own(this.shrine) ? this.shrine : (SHRINE_DEFS.find((d) => own(d.id))?.id ?? this.shrine);
     const count = new Map<string, number>();
     for (const s of this.seats) if (s.vote && fits(s.vote) && s.connected && !s.bot) count.set(s.vote, (count.get(s.vote) ?? 0) + 1);
     if (!count.size) return fallback;
@@ -322,10 +334,10 @@ export class Room {
         multicast: multicastWeights(this.items.multicast),
         slots: this.items.slots || undefined,
         doubles: this.items.doubles,
-        roundTicks: Math.round((((this.match.mode === "timed" || this.match.mode === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
-        target: this.match.mode === "score" ? this.match.target : undefined,
-        bonfire: this.match.mode === "bonfire",
-        lastLight: this.match.mode === "lastlight",
+        roundTicks: Math.round((((this.mode() === "timed" || this.mode() === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        target: this.mode() === "score" ? this.match.target : undefined,
+        bonfire: this.mode() === "bonfire",
+        lastLight: this.mode() === "lastlight",
         golden: this.match.golden,
       },
     );
@@ -397,7 +409,7 @@ export class Room {
       powerups: this.powerups,
       tokenRate: this.tokenRate,
       items: this.items,
-      match: { ...this.match, seconds: this.seconds() },
+      match: { ...this.match, mode: this.mode(), seconds: this.seconds(), ...(this.mode() !== this.match.mode ? { modeSetBy: this.leading() } : {}) },
       players: this.seats.map(({ id, name, guild, flame, connected, bot, botLevel, coop, vote }) => ({ id, name, guild, flame, connected, bot: !!bot, ...(bot ? { botLevel, coop: !!coop } : {}), ...(vote ? { vote } : {}) })),
       countdown: this.countdown,
       lastScores: this.lastScores,
