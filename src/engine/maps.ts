@@ -12,6 +12,7 @@
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
+import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
@@ -79,8 +80,8 @@ export interface ShrineDef {
    * sides. Without it the four-guild board is the two-guild one's north-west quarter turned four times.
    */
   fourRows?: string[];
-  /** What differs on the four-guild board: gimmicks placed by tile (they replace the two-guild ones of the same name) and its Bonfire lengths. */
-  four?: { gimmicks?: Partial<Gimmicks>; bonfireRange?: [number, number] };
+  /** What differs on the four-guild board: gimmicks placed by tile (they replace the two-guild ones of the same name), its Bonfire lengths and its own set pieces. */
+  four?: { gimmicks?: Partial<Gimmicks>; bonfireRange?: [number, number]; bonfireSeconds?: number; dress?: Dress[] };
   /**
    * The two-guild board drawn whole, at play size, when the two sides are not each other turned round:
    * the routes match in length, but the land about them need not. `rows` is then unused.
@@ -113,6 +114,11 @@ export interface Gimmicks {
   portcullis?: number;
   /** Side doors (`=`) in a town wall: the north one stands open for this many ticks, then the south one, never both. */
   sideDoors?: number;
+  /**
+   * A town with a main gate and a side door for each guild (all `=`): the main gates stand open for
+   * this many ticks while the side doors are shut, then the other way round, all four quarters in step.
+   */
+  gateTurns?: number;
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
@@ -1053,6 +1059,11 @@ export const SHRINE_DEFS: ShrineDef[] = [
     rows: [],
     fullRows: SIX_HEARTHS_ROWS,
     dress: SIX_HEARTHS_DRESS,
+    // Three and four guilds play a square town drawn by tools/six-hearths-four-plan.py: a gate in each side, nine hearths,
+    // and each quarter's main gate and side door taking turns. The ground is the same for all four; what stands on it is not.
+    fourRows: SIX_HEARTHS_FOUR_ROWS,
+    // Nine hearths at 64 ticks each is 346 seconds: six minutes lights every guild's two home hearths once.
+    four: { dress: SIX_HEARTHS_FOUR_DRESS, gimmicks: { sideDoors: undefined, gateTurns: 50 }, bonfireSeconds: 360 },
   },
   {
     id: "ember-road",
@@ -2212,7 +2223,7 @@ function fourWayFrom(def: ShrineDef, turn: number): Shrine {
   const rows = g.map((r) => r.join(""));
   let carved = isle && outline ? carveFolded(rows, (dx, dy) => coastDepth(isle, dx, dy, outline), isle) : rows;
   carved = addRings(carved, ringsOf(def));
-  const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange } : def, carved, 4, outline, isle);
+  const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange, bonfireSeconds: def.four.bonfireSeconds ?? def.bonfireSeconds, dress: def.four.dress ?? def.dress } : def, carved, 4, outline, isle);
   for (let t = 0; t < 4; t++) {
     // A shrine that scatters its wisps over the field (`wisps`) needs no drawn spawns.
     if (!def.wisps && s.wispSpawns[t]!.length < 2) throw new Error(`${def.id} four-way: team ${t} has ${s.wispSpawns[t]!.length} wisp spawns`);

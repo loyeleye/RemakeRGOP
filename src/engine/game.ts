@@ -39,6 +39,16 @@ export function sideDoorOpen(tick: number, period: number, dy: number) {
   return (Math.floor(tick / period) % 2 === 0) === dy < 0;
 }
 
+/**
+ * A town whose main gates and side doors take turns: is this gate open on this tick? A main gate lies
+ * on the street that runs in to the middle, so it is close to one of the board's two centre lines; a
+ * side door is far from both. The main gates stand open first.
+ */
+export function gateTurnOpen(tick: number, period: number, dx: number, dy: number) {
+  const main = Math.min(Math.abs(dx), Math.abs(dy)) < 12;
+  return (Math.floor(tick / period) % 2 === 0) === main;
+}
+
 /** Where a sundial's shadows lie, from SUNDIAL_FROM tiles out to the edge of the board. */
 export const SUNDIAL_FROM = 7;
 
@@ -1012,7 +1022,7 @@ export class Game {
       this.randomTokens = !!opts.powerups;
       (this as { opts: GameOptions }).opts = { ...opts, powerups: true };
     }
-    const gp = gm.portcullis || gm.plates || gm.sideDoors;
+    const gp = gm.portcullis || gm.plates || gm.sideDoors || gm.gateTurns;
     const moving = gm.drawbridges || gm.turntable;
     // Gates and mist change the board mid-round, so this round gets its own copy of it.
     const moss = shrine.board.tiles.includes(Tile.Moss);
@@ -1194,7 +1204,7 @@ export class Game {
     if (this.opts.golden) this.goldTick();
     this.goldLoose();
     const g = this.shrine.gimmicks;
-    if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors) this.setGates();
+    if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
     if (g?.mist) this.setMist();
     if (this.bridges && g?.turntable && this.tick % g.turntable === 0) this.turnWheel();
     if (this.bridges) this.setBridges();
@@ -1437,12 +1447,12 @@ export class Game {
    * pressure plates. Shut, a gate is wall, but it never drops on a wisp or a lamplighter in it.
    */
   private setGates() {
-    const { portcullis, plates, sideDoors } = this.shrine.gimmicks;
+    const { portcullis, plates, sideDoors, gateTurns } = this.shrine.gimmicks;
     const held = plates ? platesHeld(this.board, this.players) : null;
     let changed = false;
     for (const g of this.gates) {
       const i = g.p.y * this.board.width + g.p.x;
-      const open = held ? held.has(quarterOf(g.dx, g.dy)) : sideDoors ? sideDoorOpen(this.tick, sideDoors, g.dy) : gateOpen(this.tick, portcullis!, g.dx, g.dy);
+      const open = held ? held.has(quarterOf(g.dx, g.dy)) : gateTurns ? gateTurnOpen(this.tick, gateTurns, g.dx, g.dy) : sideDoors ? sideDoorOpen(this.tick, sideDoors, g.dy) : gateOpen(this.tick, portcullis!, g.dx, g.dy);
       const blocked = this.wisps.some((w) => samePt(w.pos, g.p)) || this.players.some((p) => samePt(p.pos, g.p));
       const t = open || blocked ? Tile.Gate : Tile.Wall;
       if (this.board.tiles[i] !== t) {

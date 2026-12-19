@@ -166,9 +166,9 @@ describe("room", () => {
     expect(view().match.modeSetBy).toBeUndefined();
     // A shrine that seats two guilds takes no votes in a three-guild room.
     a.send({ t: "teams", teams: 3 });
-    a.send({ t: "vote", shrine: "six-hearths" });
-    b.send({ t: "vote", shrine: "six-hearths" });
-    expect(view().shrine).not.toBe("six-hearths");
+    a.send({ t: "vote", shrine: "aqueduct-courts" });
+    b.send({ t: "vote", shrine: "aqueduct-courts" });
+    expect(view().shrine).not.toBe("aqueduct-courts");
   });
 
   it("bonfire runs 3 to 10 minutes, and a big bonfire shrine sets 4 minutes until the host picks", () => {

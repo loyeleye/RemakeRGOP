@@ -1627,7 +1627,8 @@ function drawBackdrop(now: number) {
     if (!reelCapture && (beat < 0 || now - beatAt > BEAT_MS)) setBeat((beat + 1) % BEATS.length, now);
     id = captureShrine ?? BEATS[beat]!.shrine;
   } else id = room.shrine;
-  const teams = room?.teams ?? 2;
+  // For screenshots: ?teams=4 shows a shrine's three and four guild board.
+  const teams = room?.teams ?? (Number(new URLSearchParams(location.search).get("teams")) || 2);
   // For screenshots: ?mazeseed=N shows a maze map as redrawn from that seed.
   const shrine = shrineFor(id, teams, Number(new URLSearchParams(location.search).get("mazeseed")) || 0);
   if (!world) {

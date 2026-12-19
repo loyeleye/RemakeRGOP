@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, sideDoorOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -2234,10 +2234,14 @@ export class World {
     const W = b.width, H = b.height, K = 8, id = shrine.id;
     // The walled town is the middle of the map; beyond it the lanes run out into open desert.
     // The town wall is eight-sided: these are its corners from the middle, as tools/six-hearths-plan.py draws it.
-    const CORNERS: [number, number][] = [[-21.6, -43], [21.6, -43], [50, -12.8], [50, 12.8], [21.6, 43], [-21.6, 43], [-50, 12.8], [-50, -12.8]];
+    // For three and four guilds it is a square with a gate in each side (tools/six-hearths-four-plan.py).
+    const square = shrine.teams > 2;
+    const CORNERS: [number, number][] = square
+      ? [[-46, -46], [46, -46], [46, 46], [-46, 46]]
+      : [[-21.6, -43], [21.6, -43], [50, -12.8], [50, 12.8], [21.6, 43], [-21.6, 43], [-50, 12.8], [-50, -12.8]];
     const inTown = (x: number, y: number) => {
       const dx = Math.abs(x - b.center.x), dy = Math.abs(y - b.center.y);
-      return dx <= 50 && dy <= 43 && dx / 62 + dy / 66 <= 1;
+      return square ? dx <= 46 && dy <= 46 : dx <= 50 && dy <= 43 && dx / 62 + dy / 66 <= 1;
     };
     const lane = (t: Tile | undefined) => t === Tile.Floor || t === Tile.Lamp || t === Tile.Stair || t === Tile.High || t === Tile.Brazier;
     // Smooth outlines. The rules are square tiles, but a wall or a paving edge that follows them reads as
@@ -2454,7 +2458,8 @@ export class World {
         let gap: { at: number[]; door: boolean } | null = null;
         const close = () => {
           if (!gap) return;
-          const u = (gap.at[0]! + gap.at[gap.at.length - 1]!) / 2, door = gap.door, size = door ? 0.82 : (gap.at.length * each) / 5;
+          // The square town's main gates shut too, so they are gate tiles as well: a side door is the gap one wall piece wide.
+          const u = (gap.at[0]! + gap.at[gap.at.length - 1]!) / 2, door = gap.door && (!square || gap.at.length === 1), size = door ? 0.82 : (gap.at.length * each) / 5;
           if (door)
             withModel(`${id}/yards/wall-gate`, (o) => {
               o.position.set(CX + x0 + Math.cos(ang) * u, 0, CZ + y0 + Math.sin(ang) * u);
@@ -5425,9 +5430,10 @@ export class World {
     const held = this.gimmicks.plates ? platesHeld(b, st.snap.players.map((p) => ({ pos: { x: p.x, y: p.y } }))) : null;
     if (held) for (const pl of this.plates) pl.glow.emissiveIntensity += ((held.has(pl.q) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     const sideDoors = this.gimmicks.sideDoors;
-    if (portcullis || held || sideDoors)
+    const gateTurns = this.gimmicks.gateTurns;
+    if (portcullis || held || sideDoors || gateTurns)
       for (const gt of this.gates) {
-        const open = held ? held.has(quarterOf(gt.dx, gt.dy)) : sideDoors ? sideDoorOpen(st.snap.tick, sideDoors, gt.dy) : gateOpen(st.snap.tick, portcullis!, gt.dx, gt.dy);
+        const open = held ? held.has(quarterOf(gt.dx, gt.dy)) : gateTurns ? gateTurnOpen(st.snap.tick, gateTurns, gt.dx, gt.dy) : sideDoors ? sideDoorOpen(st.snap.tick, sideDoors, gt.dy) : gateOpen(st.snap.tick, portcullis!, gt.dx, gt.dy);
         const goal = open ? 1.85 : 0;
         gt.lift += (goal - gt.lift) * 0.15;
         gt.grille.position.y = gt.lift;

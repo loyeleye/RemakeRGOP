@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -1201,6 +1201,45 @@ describe("Six Hearths walk-in courts", () => {
     expect(courts).toBe(120);
     expect(total / courts).toBeGreaterThan(1.2);
     expect(total / courts).toBeLessThan(1.8);
+  });
+});
+
+describe("Six Hearths for three and four guilds", () => {
+  const quad: JoinSpec[] = [0, 1, 2, 3].map((g) => ({ id: g + 1, guild: g as 0, name: `P${g}` }));
+  it("is a square town of nine hearths that every guild can walk all of", () => {
+    const s = shrineFor("six-hearths", 4);
+    expect(s.hearths).toHaveLength(9);
+    expect(s.starts.every((st) => st.length >= 1)).toBe(true);
+    expect(walksBothWays(s)).toBe(true);
+    expect(shrineFor("six-hearths", 3).starts).toHaveLength(3);
+    // Nine hearths take longer to light in turn than six: the round opens at six minutes.
+    expect(s.bonfireSeconds).toBe(360);
+    expect(shrineFor("six-hearths", 2).bonfireSeconds).toBe(240);
+  });
+
+  it("each quarter's main gate and side door take turns, all four quarters in step", () => {
+    const s = shrineFor("six-hearths", 4);
+    const period = s.gimmicks.gateTurns!;
+    expect(s.gimmicks.sideDoors).toBeUndefined();
+    const g = new Game(s, quad, 5, 4, { bonfire: true, roundTicks: 400 });
+    const W = g.board.width, c = g.board.center;
+    const gates = s.board.tiles.flatMap((t, i) => (t === Tile.Gate ? [pt(i % W, Math.floor(i / W))] : []));
+    const main = gates.filter((p) => Math.min(Math.abs(p.x - c.x), Math.abs(p.y - c.y)) < 12);
+    const side = gates.filter((p) => !main.includes(p));
+    // Four main gates five tiles wide, four side doors two tiles wide.
+    expect(main).toHaveLength(20);
+    expect(side).toHaveLength(8);
+    const open = (ps: Pt[]) => ps.filter((p) => g.board.tile(p) === Tile.Gate).length;
+    // Everyone stands still at home, off the gates.
+    while (g.tick < 5) g.step();
+    expect([open(main), open(side)]).toEqual([20, 0]);
+    while (g.tick < period + 5) g.step();
+    expect([open(main), open(side)]).toEqual([0, 8]);
+    while (g.tick < period * 2 + 5) g.step();
+    expect([open(main), open(side)]).toEqual([20, 0]);
+    // With its main gate shut, a guild still has a way in: the side door.
+    expect(g.board.walkPath(s.starts[0]![0]!, c).length).toBeGreaterThan(0);
+    expect(gateTurnOpen(0, period, c.x, 3)).toBe(true);
   });
 });
 
