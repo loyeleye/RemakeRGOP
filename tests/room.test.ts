@@ -228,6 +228,47 @@ describe("room", () => {
     expect(sa.wisps.length).toBeLessThan(30);
   });
 
+  it("Six Hearths at night sends each player only what they can see", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "vote", shrine: "six-hearths" });
+    a.send({ t: "start" });
+    const day = shrineFor("six-hearths", 2).gimmicks.nightfall!.day;
+    for (let i = 0; i < COUNTDOWN_TICKS + 3; i++) clock.fire();
+    // By day everyone is sent everything.
+    expect(a.last("tick")!.snap.players).toHaveLength(2);
+    for (let i = 0; i < day + 3; i++) clock.fire();
+    const sa = a.last("tick")!.snap;
+    expect(sa.night?.night).toBe(true);
+    // Nightshades far off in the dark are not sent.
+    const all = (room as unknown as { game: Game }).game.snapshot().standers!;
+    expect(all.length).toBeGreaterThan(0);
+    expect(sa.standers!.length).toBeLessThan(all.length);
+  });
+
+  it("Dark Harvest: its map sets the match type and a 6-minute round, and the dark hides rival wisps", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    // Nobody picks the type by hand.
+    a.send({ t: "match", mode: "harvest" });
+    expect(a.last("room")!.room.match.mode).toBe("timed");
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    const m = a.last("room")!.room.match;
+    expect([m.mode, m.seconds, m.modeSetBy]).toEqual(["harvest", 360, "dark-harvest"]);
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const sa = a.last("tick")!.snap, mine = sa.players.find((p) => p.name === "Ada")!.guild;
+    expect(sa.harvest).toBeDefined();
+    expect(sa.wisps.filter((w) => w.guild === mine)).toHaveLength(12);
+    expect(sa.wisps.filter((w) => w.guild !== mine).length).toBeLessThan(12);
+  });
+
   it("Thornwood Maze is redrawn for every round, and tells each screen which maze it is", () => {
     const clock = manualClock();
     let n = 100;
