@@ -22,7 +22,7 @@ export interface HarvestPlan {
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
-  gazeCharge: 5, gazeLen: 7, eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6 } as const;
+  gazeCharge: 5, gazeLen: 7, eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3 } as const;
 
 /**
  * The roles. Everyone starts a gatherer. At the curtained arch at home (`arch` tiles past the home
@@ -99,6 +99,25 @@ export function archOf(board: Board, home: Pt): Pt {
 export function bandHalf(plan: HarvestPlan, dx: number, dy: number): number {
   const d = Math.hypot(dx, dy) / Math.hypot(plan.home, plan.home);
   return plan.band[0] + plan.band[1] * Math.min(1, d) ** 1.3;
+}
+
+const grassDot = (a: number, b: number) => {
+  let n = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+};
+/**
+ * How deep in the long grass a spot is (from the centre): over 0 inside a drift, rising toward its middle.
+ * The drifts lie where they lie, the same every round, some nine tiles across.
+ */
+export function grassAt(dx: number, dy: number): number {
+  const gx = dx / 9, gy = dy / 9, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  return (grassDot(ix, iy) * (1 - sx) + grassDot(ix + 1, iy) * sx) * (1 - sy) + (grassDot(ix, iy + 1) * (1 - sx) + grassDot(ix + 1, iy + 1) * sx) * sy - 0.7;
+}
+/** Is this tile in the long grass? Whoever stands there is seen by rivals only from HARVEST.grassSee tiles or nearer. Never on a light band. */
+export function inGrass(plan: HarvestPlan, dx: number, dy: number): boolean {
+  return grassAt(dx, dy) > 0.03 && !inBand(plan, dx, dy);
 }
 
 /** Is this spot (from the centre) on a light band? */

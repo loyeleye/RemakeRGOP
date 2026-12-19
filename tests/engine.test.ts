@@ -1,4 +1,4 @@
-import { HARVEST, quarterOf, railLoop } from "../src/engine/harvest.js";
+import { HARVEST, inGrass, quarterOf, railLoop } from "../src/engine/harvest.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
@@ -1243,6 +1243,45 @@ describe("high ground", () => {
   });
 });
 
+describe("hollows", () => {
+  it("lets a lamplighter walk in and out freely, and slows a wisp only on the way up", () => {
+    const b = new Board(14, 5, Array<Tile>(70).fill(Tile.Floor));
+    for (let x = 4; x <= 7; x++) for (let y = 0; y < 5; y++) b.tiles[y * 14 + x] = Tile.Low;
+    expect(b.level(pt(5, 2))).toBe(-1);
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Walker)).toBe(true);
+    expect(b.canStep(pt(7, 2), 1, 0, Mover.Walker)).toBe(true);
+    const s = shrineFor("moss-hollow", 2);
+    const g = new Game(s, [{ id: 1, guild: 0, name: "A" }], 5, 1);
+    const gb = g.board;
+    let at: { x: number; y: number } | null = null;
+    for (let y = 1; y < gb.height - 1 && !at; y++)
+      for (let x = 2; x < gb.width - 8 && !at; x++)
+        if ([0, 1, 2, 3, 4, 5, 6, 7].every((k) => gb.tile(pt(x + k, y)) === Tile.Floor)) at = { x, y };
+    expect(at).not.toBeNull();
+    for (const k of [2, 3, 4]) gb.tiles[at!.y * gb.width + at!.x + k] = Tile.Low;
+    const w = g.wisps[0]!;
+    g.players[0]!.pos = pt(1, 1);
+    w.pos = pt(at!.x, at!.y);
+    w.target = pt(at!.x + 7, at!.y);
+    const xs: number[] = [];
+    for (let k = 0; k < 6; k++) {
+      (g as unknown as { moveWisp(w: unknown, held: boolean): void }).moveWisp(w, true);
+      xs.push(w.pos.x - at!.x);
+    }
+    // 1 (flat), 3 (down into the hollow and a tile on), 4, 4 (the climb out's first tick), 5 (up), 6.
+    expect(xs).toEqual([1, 3, 4, 4, 5, 6]);
+  });
+
+  it("on rolling land a lamplighter walks up a hill from any side", () => {
+    const b = new Board(14, 5, Array<Tile>(70).fill(Tile.Floor));
+    for (let x = 4; x <= 7; x++) for (let y = 0; y < 5; y++) b.tiles[y * 14 + x] = Tile.High;
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Walker)).toBe(false);
+    b.gentle = true;
+    expect(b.canStep(pt(3, 2), 1, 0, Mover.Walker)).toBe(true);
+    expect(b.canStep(pt(4, 2), -1, 0, Mover.Walker)).toBe(true);
+  });
+});
+
 describe("Six Hearths walk-in courts", () => {
   it("never start with more than two wisps in one court, and average about one and a half", () => {
     let total = 0, courts = 0;
@@ -1383,6 +1422,35 @@ describe("Dark Harvest", () => {
     me.pos = me.prev = pt(cart.x + 2, cart.y + 2);
     expect(g.snapshotFor(1).harvest!.cart).not.toBeNull();
   });
+
+  it("hides whoever stands in long grass from rivals more than a few tiles off", () => {
+    const g = start(), b = g.board, c = b.center, plan = g.shrine.gimmicks.harvest!;
+    const me = g.players.find((p) => p.id === 1)!, rival = g.players.find((p) => p.id === 2)!;
+    const far = HARVEST.grassSee + 2;
+    // A row of open ground in the dark, `far` tiles long, whose first tile is in grass (or, for the control, is not).
+    const row = (grass: boolean) => {
+      for (let y = 10; y < b.height - 10; y++)
+        for (let x = 10; x < b.width - 10; x++) {
+          const open = Array.from({ length: far + 1 }, (_, k) => pt(x + k, y)).every((q) => b.tile(q) === Tile.Floor && !g.onBand(q));
+          if (open && inGrass(plan, x - c.x, y - c.y) === grass) return pt(x, y);
+        }
+      throw new Error("no such row");
+    };
+    const seen = () => g.snapshotFor(1).players.some((p) => p.id === 2);
+    const hid = row(true);
+    rival.pos = rival.prev = hid;
+    me.pos = me.prev = pt(hid.x + far, hid.y);
+    expect(seen()).toBe(false);
+    me.pos = me.prev = pt(hid.x + HARVEST.grassSee, hid.y);
+    expect(seen()).toBe(true);
+    // On bare earth the same distance off, they show.
+    const bare = row(false);
+    rival.pos = rival.prev = bare;
+    me.pos = me.prev = pt(bare.x + far, bare.y);
+    expect(seen()).toBe(true);
+    // And a guild-mate in the grass is never hidden from their own side.
+    expect(g.snapshotFor(2).players.some((p) => p.id === 2)).toBe(true);
+  });
 });
 
 describe("Dark Harvest bots", () => {
@@ -1478,30 +1546,26 @@ describe("Dark Harvest redrawn each round", () => {
     }
   }, 30000);
 
-  it("raises earthen plateaus in every dark quarter, each with stairs, some with a brazier on top", () => {
+  it("raises hills and sinks hollows in every dark quarter, walked onto from any side, some with a brazier on top", () => {
     for (const seed of [11, 12]) {
       const sh = shrineFor("dark-harvest", 2, seed), b = sh.board, plan = sh.gimmicks.harvest!, W = b.width;
       const at = (x: number, y: number) => b.tiles[y * W + x];
-      const perQuarter = [0, 0, 0, 0];
-      let stairs = 0;
+      const hills = [0, 0, 0, 0], hollows = [0, 0, 0, 0];
       b.tiles.forEach((t, i) => {
         const x = i % W, y = Math.floor(i / W);
-        if (t === Tile.High) {
-          const q = quarterOf(plan, x - 100, y - 100);
-          // High ground keeps to the dark: never on a light band.
-          expect(q, `${seed}: ${x},${y}`).toBeGreaterThanOrEqual(0);
-          perQuarter[q]!++;
-        } else if (t === Tile.Stair) {
-          stairs++;
-          // Every stair tile climbs to high ground on one side and stands on low ground on the other.
-          const up = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => at(x + dx!, y + dy!) === Tile.High);
-          expect(up.length, `${seed}: ${x},${y}`).toBe(1);
-          expect(b.passable(pt(x - up[0]![0]!, y - up[0]![1]!), Mover.Walker), `${seed}: ${x},${y}`).toBe(true);
-        }
+        expect(t).not.toBe(Tile.Stair);
+        if (t !== Tile.High && t !== Tile.Low) return;
+        const q = quarterOf(plan, x - 100, y - 100);
+        // Hills and hollows keep to the dark: never on a light band.
+        expect(q, `${seed}: ${x},${y}`).toBeGreaterThanOrEqual(0);
+        (t === Tile.High ? hills : hollows)[q]!++;
+        // The land rolls: you step up, down or across to any open tile beside you.
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+          if (b.passable(pt(x + dx!, y + dy!), Mover.Walker)) expect(b.canStep(pt(x, y), dx!, dy!, Mover.Walker), `${seed}: ${x},${y}`).toBe(true);
       });
-      for (const n of perQuarter) expect(n, `${seed}`).toBeGreaterThan(100);
-      expect(stairs, `${seed}`).toBeGreaterThanOrEqual(32);
-      // Some braziers stand on a plateau, and most stay on the flat.
+      for (const n of hills) expect(n, `${seed}`).toBeGreaterThan(100);
+      for (const n of hollows) expect(n, `${seed}`).toBeGreaterThan(40);
+      // Some braziers stand on a hill, and most stay on the flat.
       const raised = sh.hearths.filter((h) => at(h.x + 1, h.y) === Tile.High).length;
       expect(raised, `${seed}`).toBeGreaterThanOrEqual(2);
       expect(raised, `${seed}`).toBeLessThanOrEqual(8);

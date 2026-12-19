@@ -1915,6 +1915,8 @@ const TILE_OF: Record<string, Tile> = {
   T: Tile.Spoke,
   L: Tile.Lamp,
   U: Tile.High,
+  // A hollow (low ground).
+  V: Tile.Low,
   S: Tile.Stair,
   G: Tile.Glow,
   // Snowed-in garden: a wall in the rules, drawn as deep snow.
@@ -2014,6 +2016,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   });
   // The brazier is always a 3x3 block at the centre, whatever the ASCII shows.
   const board = new Board(width, height, tiles);
+  board.gentle = !!def.gimmicks?.harvest;
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) tiles[(board.center.y + dy) * width + board.center.x + dx] = Tile.Brazier;
   if (def.gimmicks?.gatehouses)
@@ -2512,7 +2515,7 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
       const q = spot(quarter, (x, y) => dark(x, y, 4) && Math.hypot(x, y) >= 22 && clear(x, y, [...braziers, ...fresh], 16) && clear(x, y, posts, 10) && clear(x, y, homes, 25) && clear(x, y, rails, 4));
       if (q) fresh.push(q);
     }
-  // Raised ground: low plateaus a step up, each with stairs on two sides. Two of a quarter's fresh braziers
+  // Raised ground: hills a level up, walked onto from any side. Two of a quarter's fresh braziers
   // stand on one, and two more plateaus a quarter stand empty, for the longer view from the top.
   const high = new Map<number, string>(), tops: number[][] = [];
   const raise = (cx: number, cy: number, a: number, b: number) => {
@@ -2521,11 +2524,8 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
     for (let dy = -b - 1; dy <= b + 1; dy++)
       for (let dx = -a; dx <= a; dx++) {
         const ang = Math.atan2(dy, dx), w = 1.02 + 0.14 * Math.sin(ang * 2 + p1) + 0.1 * Math.sin(ang * 3 + p2);
-        // The two rows at each end are always high, so the paths up have somewhere to arrive.
-        const head = Math.abs(dx) >= a - 1 && (dy === 0 || dy === 1);
-        if (head || ((dx / a) ** 2 + (dy / b) ** 2 <= w * w && Math.abs(dx) < a)) high.set((cy + dy + C) * P.size + cx + dx + C, "U");
+        if ((dx / a) ** 2 + (dy / b) ** 2 <= w * w) high.set((cy + dy + C) * P.size + cx + dx + C, "U");
       }
-    for (const sx of [-1, 1]) for (const dy of [0, 1]) high.set((cy + dy + C) * P.size + cx + sx * (a + 1) + C, "S");
     tops.push([cx, cy, Math.max(a, b)]);
   };
   const size = () => 3 + Math.floor(rnd() * 3);
@@ -2545,6 +2545,24 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
       const a = size() + 1, b = size() + 1;
       const q = spot(quarter, (x, y) => Math.hypot(x, y) >= 26 && roomFor(x, y, Math.max(a, b)));
       if (q) raise(q[0]!, q[1]!, a, b);
+    }
+    // And two hollows: the same rough ovals, sunk instead of raised. Nothing joins them; their sides are gentle.
+    for (let n = 0; n < 2; n++) {
+      const a = size() + 2, b = size() + 1;
+      // A hollow needs less elbow room than a hill: nothing stands in it, so it may lie close to its neighbours.
+      const r = Math.max(a, b);
+      const fits = (x: number, y: number) =>
+        Math.hypot(x, y) >= 22 && dark(x, y, r + 3) && clear(x, y, rails, r + 3) && clear(x, y, posts, r + 4) && clear(x, y, homes, r + 14) &&
+        tops.every((t) => dist(x, y, t) >= r + t[2]! + 3) && [...braziers, ...fresh].every((h) => dist(x, y, h) >= r + 4);
+      const q = spot(quarter, fits) ?? spot(quarter, fits);
+      if (!q) continue;
+      const p1 = rnd() * 6.28, p2 = rnd() * 6.28;
+      for (let dy = -b - 1; dy <= b + 1; dy++)
+        for (let dx = -a - 1; dx <= a + 1; dx++) {
+          const ang = Math.atan2(dy, dx), w = 1.02 + 0.14 * Math.sin(ang * 2 + p1) + 0.1 * Math.sin(ang * 3 + p2);
+          if ((dx / a) ** 2 + (dy / b) ** 2 <= w * w) high.set((q[1]! + dy + C) * P.size + q[0]! + dx + C, "V");
+        }
+      tops.push([q[0]!, q[1]!, Math.max(a, b) + 1]);
     }
   }
   const offTops = (x: number, y: number, d: number) => tops.every((t) => dist(x, y, t) >= t[2]! + d);

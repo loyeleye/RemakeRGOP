@@ -19,7 +19,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, inBand, RAIL_FAT, HARVEST } from "../engine/harvest.js";
+import { bandHalf, grassAt, inBand, RAIL_FAT, HARVEST } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1953,12 +1953,8 @@ export class World {
     const k = cv.getContext("2d")!;
     // Painted a pixel at a time, so the bands' edges run straight and fade into the dark over a tile.
     const img = k.createImageData(W * S, H * S), px = img.data;
-    // Where the pale grass lies: soft drifts some nine tiles across, over about a sixth of the field.
-    const drift = (dx: number, dy: number) => {
-      const gx = dx / 9, gy = dy / 9, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
-      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-      return (hash(ix, iy) * (1 - sx) + hash(ix + 1, iy) * sx) * (1 - sy) + (hash(ix, iy + 1) * (1 - sx) + hash(ix + 1, iy + 1) * sx) * sy - 0.74;
-    };
+    // Where the long pale grass lies is the game's own rule (grassAt): whoever stands in it is hard to see.
+    const drift = grassAt;
     // What lies where, four dots to the tile: red is the packed earth of an avenue, green the pale grass.
     const M = 4, mask = new Uint8Array(W * M * H * M * 4);
     for (let y = 0; y < H * M; y++)
@@ -1968,9 +1964,7 @@ export class World {
         const lit = Math.min(1, Math.max(0, into * 1.5 + 0.5 + (hash(x * 7 + 3, y * 13 + 1) - 0.5) * 0.5));
         mask[o] = lit * 255;
         mask[o + 1] = Math.min(1, Math.max(0, drift(dx, dy) * 12 + (hash(x * 5 + 1, y * 3 + 2) - 0.5) * 0.4)) * 255 * (1 - lit);
-        // A path up a hill is trodden bare, and the tread fades out over the tiles at its head and foot.
-        const mx = Math.floor(x / M), my = Math.floor(y / M), st = (ex: number, ey: number) => b.tiles[(my + ey) * W + mx + ex] === Tile.Stair;
-        mask[o + 2] = st(0, 0) ? 230 : st(1, 0) || st(-1, 0) ? 120 : 0;
+        mask[o + 2] = 0;
         mask[o + 3] = 255;
       }
     /** Pools of light on the ground, in tiles: where, how far, what colour. Painted into the ground's light sheet. */
@@ -2052,21 +2046,24 @@ export class World {
       const t = tl(x, y);
       return t === Tile.High || (t === Tile.Brazier && (tl(x + 1, y) === Tile.High || tl(x - 1, y) === Tile.High));
     };
-    // The hills. Each tile has a height, as a share of the full rise: the crown is full, the tiles round its rim a
-    // little lower, the paths up half way, and the ground about the foot swells toward it. Everything that stands
+    // The land is one piece that rolls: hills a level up, hollows sunk below the field, and every slope between
+    // them eased over a couple of tiles. Each tile has a height, as a share of the full rise. Everything that stands
     // on the ground (groundY) and the ground's own mesh read the same table, so nothing floats or sinks.
-    const rise = new Float32Array(W * H);
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++) {
-        if (tl(x, y) === Tile.Stair) { rise[y * W + x] = 0.45; continue; }
-        const near = (d: number, plus: boolean) => {
-          for (let ey = -d; ey <= d; ey++) for (let ex = -d; ex <= d; ex++) if ((!plus || ex === 0 || ey === 0) && high(x + ex, y + ey) !== high(x, y)) return true;
-          return false;
-        };
-        if (high(x, y)) rise[y * W + x] = near(1, false) ? 0.74 : near(2, false) ? 0.92 : 1;
-        else if (tl(x, y) !== Tile.Edge) rise[y * W + x] = near(1, true) ? 0.3 : near(1, false) ? 0.16 : near(2, false) ? 0.06 : 0;
-      }
-    rise.forEach((v, i) => { if (v > 0) this.slideY.set(i, v * HIGH_Y); });
+    let rise = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) rise[y * W + x] = high(x, y) ? 1.12 : tl(x, y) === Tile.Low ? -0.7 : 0;
+    for (let pass = 0; pass < 2; pass++) {
+      const next = new Float32Array(W * H);
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x < W - 1; x++) {
+          let sum = 0;
+          for (let ey = -1; ey <= 1; ey++) for (let ex = -1; ex <= 1; ex++) sum += rise[(y + ey) * W + x + ex]!;
+          next[y * W + x] = sum / 9;
+        }
+      rise = next;
+    }
+    // And a slow swell under everything, so even the flat field is never quite level.
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!inBand(plan, x - c.x, y - c.y) && tl(x, y) !== Tile.Edge) rise[y * W + x]! += Math.max(0, grassAt(x * 1.7 + 40, y * 1.7 - 25) + 0.62) * 0.28 * Math.min(1, Math.max(0, (Math.min(Math.abs(x - c.x - (y - c.y)), Math.abs(x - c.x + y - c.y)) / Math.SQRT2 - bandHalf(plan, x - c.x, y - c.y)) / 4));
+    rise.forEach((v, i) => { if (Math.abs(v) > 0.004) this.slideY.set(i, v * HIGH_Y); });
     const riseAt = (fx: number, fy: number) => {
       const x0 = Math.min(W - 2, Math.max(0, Math.floor(fx))), y0 = Math.min(H - 2, Math.max(0, Math.floor(fy))), u = Math.min(1, Math.max(0, fx - x0)), v = Math.min(1, Math.max(0, fy - y0));
       return (rise[y0 * W + x0]! * (1 - u) + rise[y0 * W + x0 + 1]! * u) * (1 - v) + (rise[(y0 + 1) * W + x0]! * (1 - u) + rise[(y0 + 1) * W + x0 + 1]! * u) * v;
@@ -2082,18 +2079,22 @@ export class World {
           if (rim && r < 0.05) stooks.push({ x: wx, z: wz, rot: r * 90, sx: 1.15, sy: 1.15, sz: 1.15 });
           else if (rim && r < 0.085) bales.push({ x: wx, z: wz, rot: r * 70 });
           else corn[Math.floor(hash(x, y) * 3)]!.push({ x: wx, z: wz, sy: 0.9 + r * 0.25 });
-        } else if (t === Tile.Floor) {
+        } else if (t === Tile.Floor || t === Tile.High || t === Tile.Low) {
           const dx = x - c.x, dy = y - c.y;
           if (inBand(plan, dx, dy)) continue;
+          if (drift(dx, dy) < -0.06) continue;
+          // One field, not tiles of it: every tuft is judged where it stands, so a drift's edge wanders freely
+          // and its grass grows shorter and thinner toward the bare earth.
+          for (let n = 0; n < (this.low ? 2 : 4); n++) {
+            const j = hash(x * 3 + n, y * 7 + n * 5), j2 = hash(x * 11 + n * 3, y * 5 + n), j3 = hash(x * 5 + n * 7, y * 13 + n * 3);
+            const ox = j - 0.5, oy = (n + j2) / (this.low ? 2 : 4) - 0.5, d = drift(dx + ox, dy + oy);
+            const full = Math.min(1, Math.max(0, d / 0.07));
+            if (d <= 0 || j3 > 0.35 + full) continue;
+            tufts.push({ y: riseAt(x + ox, y + oy) * HIGH_Y, x: wx + ox, z: wz + oy, rot: j, sx: 1.5 + j2 * 0.6, sy: (1.1 + j * 0.6) * (0.5 + 0.5 * full) });
+          }
           const d = drift(dx, dy);
-          if (d > 0.02) {
-            // Long pale grass in three staggered rows to the tile, its blades overlapping the next tile's.
-            for (let n = 0; n < (this.low ? 1 : 3); n++) {
-              const j = hash(x * 3 + n, y * 7 + n * 5), j2 = hash(x * 11 + n * 3, y * 5 + n);
-              tufts.push({ y: rise[y * W + x]! * HIGH_Y, x: wx + (j - 0.5) * 0.7, z: wz + (this.low ? 0 : (n - 1) * 0.33) + (j2 - 0.5) * 0.12, rot: j, sx: 1.5 + j2 * 0.5, sy: 1.15 + j * 0.55 });
-            }
-            if (r > 0.94) flowers.push({ x: wx, z: wz + 0.3, rot: r * 50, sx: 1.4, sy: 1.6, sz: 1.4 });
-          } else if (d > 0 && r > 0.975) flowers.push({ x: wx, z: wz, rot: r * 50, sx: 1.3, sy: 1.3, sz: 1.3 });
+          if (d > 0.02 && r > 0.94) flowers.push({ x: wx, y: rise[y * W + x]! * HIGH_Y, z: wz + 0.3, rot: r * 50, sx: 1.4, sy: 1.6, sz: 1.4 });
+          else if (d > -0.04 && r > 0.975) flowers.push({ x: wx, y: rise[y * W + x]! * HIGH_Y, z: wz, rot: r * 50, sx: 1.3, sy: 1.3, sz: 1.3 });
         }
       }
     {
@@ -2101,26 +2102,27 @@ export class World {
       // four stalks wide. Four cuts of the one picture, so no two neighbours match. It takes no light of its own.
       const stalks = tex("textures/harvest-corn.webp", 1);
       stalks.wrapS = stalks.wrapT = THREE.ClampToEdgeWrapping;
-      const mat = new THREE.MeshBasicMaterial({ map: stalks, alphaTest: 0.4, side: THREE.DoubleSide });
-      const all = corn.flat(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
-      for (let cut = 0; cut < 4; cut++) {
-        const card = new THREE.PlaneGeometry(1.08, 1);
-        card.translate(0, 0.5, 0);
-        card.rotateX(-0.38);
-        const uv = card.attributes.uv!;
-        for (let i = 0; i < uv.count; i++) uv.setX(i, (cut + uv.getX(i)) / 4);
-        const mine = all.filter((_, i) => i % 4 === cut);
-        if (!mine.length) continue;
-        const rows = new THREE.InstancedMesh(card, mat, mine.length * 2);
-        mine.forEach((p, i) => {
-          for (let row = 0; row < 2; row++) {
-            const j = hash(i * 7 + row + cut * 31, i * 3 + 5);
-            m.compose(at.set(p.x, 0, p.z + (row ? 0.25 : -0.25)), q, sc.set(j < 0.5 ? 1 : -1, 2.0 + j * 0.5, 1));
-            rows.setMatrixAt(i * 2 + row, m);
-            const v = 0.55 + j * 0.3;
-            rows.setColorAt(i * 2 + row, tint.setRGB(v, v * 0.94, v * 0.86));
-          }
+      // Soft edges: drawn far to near and blended, so a leaf's edge fades into what stands behind it and is not cut out in steps.
+      const mat = new THREE.MeshBasicMaterial({ map: stalks, alphaTest: 0.12, transparent: true, side: THREE.DoubleSide });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aCut;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvMapUv.x = (uv.x + aCut) * 0.25;");
+      };
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
+      const card = new THREE.PlaneGeometry(1.08, 1);
+      card.translate(0, 0.5, 0);
+      card.rotateX(-0.38);
+      const cards = corn.flat().flatMap((p, i) => [0, 1].map((row) => ({ p, i, row, z: p.z + (row ? 0.25 : -0.25) }))).sort((a, b2) => a.z - b2.z);
+      if (cards.length) {
+        const rows = new THREE.InstancedMesh(card, mat, cards.length), cuts = new Float32Array(cards.length);
+        cards.forEach(({ p, i, row, z }, n) => {
+          const j = hash(i * 7 + row + (i % 4) * 31, i * 3 + 5);
+          m.compose(at.set(p.x, 0, z), q, sc.set(j < 0.5 ? 1 : -1, 2.0 + j * 0.5, 1));
+          rows.setMatrixAt(n, m);
+          const v = 0.55 + j * 0.3;
+          rows.setColorAt(n, tint.setRGB(v, v * 0.94, v * 0.86));
+          cuts[n] = (i + row * 2) % 4;
         });
+        card.setAttribute("aCut", new THREE.InstancedBufferAttribute(cuts, 1));
         rows.frustumCulled = false;
         g.add(rows);
       }
@@ -2135,7 +2137,8 @@ export class World {
       card.rotateX(-0.5);
       const blades = tex("textures/harvest-grass.webp", 1);
       blades.wrapS = blades.wrapT = THREE.ClampToEdgeWrapping;
-      const field = new THREE.InstancedMesh(card, new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.35, side: THREE.DoubleSide }), tufts.length);
+      tufts.sort((a, b2) => a.z - b2.z);
+      const field = new THREE.InstancedMesh(card, new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.1, transparent: true, side: THREE.DoubleSide }), tufts.length);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
       tufts.forEach((p, i) => {
         m.compose(at.set(p.x, p.y ?? 0, p.z), q, sc.set((p.rot! < 0.5 ? 1 : -1) * p.sx!, p.sy!, 1));
@@ -2224,7 +2227,7 @@ export class World {
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
     const apron = new THREE.Mesh(new THREE.CircleGeometry(Math.max(W, H) / 2 + 460, 48), new THREE.MeshBasicMaterial({ color: "#1c140f" }));
     apron.rotation.x = -Math.PI / 2;
-    apron.position.y = -0.4;
+    apron.position.y = -1.6;
     g.add(apron);
     const range: Spot[] = [], far = Math.max(W, H) / 2;
     for (let i = 0; i < 11; i++) {
@@ -2265,7 +2268,7 @@ export class World {
         tLight: { value: light },
         uTiles: { value: new THREE.Vector2(W, H) },
       };
-      // Two squares to the tile, lifted over the hills. The paths up are trodden bare (the mask's blue).
+      // Two squares to the tile, lifted over the hills and sunk into the hollows.
       const geo = new THREE.PlaneGeometry(W, H, W * 2, H * 2), gp = geo.attributes.position!;
       for (let i = 0; i < gp.count; i++) gp.setZ(i, riseAt(gp.getX(i) + W / 2 - 0.5, H / 2 - 0.5 - gp.getY(i)) * HIGH_Y);
       geo.computeVertexNormals();
@@ -2308,7 +2311,9 @@ export class World {
               lit += vec3(0.30, 0.22, 0.13) * m.r;
               // Hills: slopes that face the view catch the night's light, those turned away fall into shade,
               // and the crowns stand a little paler than the field.
-              lit *= max(0.35, 1.0 + vLand.z * 0.14 - vLand.x * 1.1 - (1.0 - clamp(vLand.y, 0.0, 1.0)) * 0.2);
+              // Any slope is darker than level ground, so a rise or a dip reads from far off; a hollow's floor lies in shadow.
+              float steep = 1.0 - clamp(vLand.y, 0.0, 1.0);
+              lit *= max(0.3, 1.0 + clamp(vLand.z, -1.2, 1.8) * 0.22 - vLand.x * 0.9 - smoothstep(0.004, 0.07, steep) * 0.42);
               gl_FragColor = vec4(col * lit, 1.0);
               #include <tonemapping_fragment>
               #include <colorspace_fragment>
@@ -3828,7 +3833,8 @@ export class World {
       new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9, color: "#ffffff" }),
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.01;
+    // Harvest Cross draws its own rolling ground (addHarvest); the flat floor lies under its deepest hollow.
+    floor.position.y = shrine.gimmicks.harvest ? -1.5 : 0.01;
     floor.receiveShadow = true;
     g.add(floor);
     const wallTex = tex("sprites/wall.png", 3);
