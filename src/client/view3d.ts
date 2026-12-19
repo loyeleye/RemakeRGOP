@@ -1959,33 +1959,19 @@ export class World {
       const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
       return (hash(ix, iy) * (1 - sx) + hash(ix + 1, iy) * sx) * (1 - sy) + (hash(ix, iy + 1) * (1 - sx) + hash(ix + 1, iy + 1) * sx) * sy - 0.74;
     };
-    for (let y = 0; y < H * S; y++)
-      for (let x = 0; x < W * S; x++) {
-        if (b.tiles[Math.floor(y / S) * W + Math.floor(x / S)] === Tile.Edge) continue;
-        const dx = x / S - c.x - 0.5, dy = y / S - c.y - 0.5;
+    // What lies where, four dots to the tile: red is the packed earth of an avenue, green the pale grass.
+    const M = 4, mask = new Uint8Array(W * M * H * M * 4);
+    for (let y = 0; y < H * M; y++)
+      for (let x = 0; x < W * M; x++) {
+        const dx = (x + 0.5) / M - c.x - 0.5, dy = (y + 0.5) / M - c.y - 0.5, o = ((H * M - 1 - y) * W * M + x) * 4;
         const into = bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
-        const lit = Math.min(1, Math.max(0, into + 0.5)), o = (y * W * S + x) * 4;
-        // The dark quarters are ploughed earth: furrows run across each quarter, a ridge and a trough to the tile.
-        const across = Math.abs(dy) > Math.abs(dx) ? dx : dy;
-        const ridge = 0.5 + 0.5 * Math.sin(across * Math.PI * 2 + Math.sin((dx + dy) * 0.37) * 0.8);
-        const grain = hash(x * 7 + 3, y * 13 + 1) * 0.16;
-        const dirt = 0.55 + 0.45 * ridge + grain;
-        // Night on the field: the earth keeps its brown. The avenues are packed earth in lantern gold, rutted along their run.
-        let dr = 104 * dirt, dg = 66 * dirt, db = 42 * dirt;
-        // Pale grass lies in drifts over the far field: a cold straw colour, thin at its edges, with no furrows under it.
-        const grass = Math.min(1, Math.max(0, drift(dx, dy) * 9 + (grain - 0.08) * 3));
-        const blade = 0.94 + 0.1 * hash(x * 3 + 1, y * 5 + 2);
-        dr += (106 * blade - dr) * grass;
-        dg += (116 * blade - dg) * grass;
-        db += (98 * blade - db) * grass;
-        const rut = 0.9 + 0.1 * Math.sin(((Math.abs(dx - dy) < Math.abs(dx + dy) ? dx - dy : dx + dy) / Math.SQRT2) * Math.PI * 1.5);
-        const ar = (168 + 60 * grain) * rut, ag = (124 + 50 * grain) * rut, ab = (70 + 30 * grain) * rut;
-        px[o] = dr + (ar - dr) * lit;
-        px[o + 1] = dg + (ag - dg) * lit;
-        px[o + 2] = db + (ab - db) * lit;
-        px[o + 3] = 255;
+        const lit = Math.min(1, Math.max(0, into * 1.5 + 0.5 + (hash(x * 7 + 3, y * 13 + 1) - 0.5) * 0.5));
+        mask[o] = lit * 255;
+        mask[o + 1] = Math.min(1, Math.max(0, drift(dx, dy) * 12 + (hash(x * 5 + 1, y * 3 + 2) - 0.5) * 0.4)) * 255 * (1 - lit);
+        mask[o + 3] = 255;
       }
-    k.putImageData(img, 0, 0);
+    /** Pools of light on the ground, in tiles: where, how far, what colour. Painted into the ground's light sheet. */
+    const pools: [number, number, number, string][] = [];
     // The rails: a bed of dark gravel, ties across it, and two lines of worn iron.
     const N = 1440, mid: [number, number][] = [];
     for (let i = 0; i <= N; i++) {
@@ -2019,10 +2005,10 @@ export class World {
     }
     stroke(l, "rgba(190,180,170,0.95)", S * 0.1);
     stroke(r, "rgba(190,180,170,0.95)", S * 0.1);
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    const railTex = new THREE.CanvasTexture(cv);
+    railTex.colorSpace = THREE.SRGBColorSpace;
+    railTex.anisotropy = 4;
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: railTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     sheet.rotation.x = -Math.PI / 2;
     sheet.position.y = 0.03;
     g.add(sheet);
@@ -2097,14 +2083,20 @@ export class World {
           const dx = x - c.x, dy = y - c.y;
           if (inBand(plan, dx, dy)) continue;
           const d = drift(dx, dy);
-          if (d > 0.03 && r < (this.low ? 0.12 : 0.3)) tufts.push({ x: wx + (r - 0.15) * 2, z: wz + (hash(x, y) - 0.5) * 0.8, rot: r * 40, sx: 1.7, sy: 1.2 + r * 2, sz: 1.7 });
-          else if (d > 0 && r > 0.975) flowers.push({ x: wx, z: wz, rot: r * 50, sx: 1.3, sy: 1.3, sz: 1.3 });
+          if (d > 0.02) {
+            // Long pale grass, thick enough to hide the ground: four tufts to a tile, one on a slow machine.
+            for (let n = 0; n < (this.low ? 1 : 4); n++) {
+              const j = hash(x * 3 + n, y * 7 + n * 5), j2 = hash(x * 11 + n * 3, y * 5 + n);
+              tufts.push({ x: wx + (j - 0.5) * 0.9, z: wz + (j2 - 0.5) * 0.9, rot: j * 40, sx: 2.5 + j2 * 0.8, sy: 2.1 + j * 1.2, sz: 2.5 + j2 * 0.8 });
+            }
+            if (r > 0.94) flowers.push({ x: wx, z: wz + 0.3, rot: r * 50, sx: 1.4, sy: 1.6, sz: 1.4 });
+          } else if (d > 0 && r > 0.975) flowers.push({ x: wx, z: wz, rot: r * 50, sx: 1.3, sy: 1.3, sz: 1.3 });
         }
       }
-    corn.forEach((list, i) => lay(`corn-${"abc"[i]}`, list, false, 0.7));
+    corn.forEach((list, i) => lay(`corn-${"abc"[i]}`, list, false, 0.4));
     lay("stook", stooks);
     lay("hay-bale", bales);
-    lay("grass-tuft", tufts, false, 0.9);
+    lay("grass-tuft", tufts, false, 0.95);
     lay("flower-clump", flowers, false);
     lay("plateau-top", tops, true, 1);
     lay("plateau-edge", edges, true, 1);
@@ -2125,6 +2117,7 @@ export class World {
         glow.position.set(x, 1.0, z);
         g.add(glow);
         stones.push({ x, z: z - 0.15 });
+        pools.push([sx!, sy!, 3, "rgba(150,90,255,0.5)"]);
       }
     lay("boundary-stone", stones);
     // Lantern lines: a tall post at each end with a blue lamp, and the cable hung between them.
@@ -2135,6 +2128,7 @@ export class World {
       ends.forEach((e, i) => {
         const o = ends[1 - i]!;
         posts.push({ x: e.x, z: e.z, rot: Math.atan2(o.x - e.x, o.z - e.z) });
+        pools.push([c.x + (i ? p1! : p0!)[0]!, c.y + (i ? p1! : p0!)[1]!, 3.5, "rgba(110,190,255,0.45)"]);
         const lamp = glowSprite("#8fdcff", 1.5, 0.8);
         lamp.position.set(e.x, 3.94, e.z);
         g.add(lamp);
@@ -2151,13 +2145,14 @@ export class World {
     // Lantern poles down both sides of every avenue, each lantern hung out over the way.
     const poles: Spot[] = [];
     for (const [ux, uy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const)
-      for (let d = 9; d < plan.home - 3; d += 8)
+      for (let d = 8; d < plan.home - 3; d += 6)
         for (const side of [1, -1]) {
           const half = bandHalf(plan, ux * d, uy * d) + 0.9, nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
           const px = Math.round(c.x + ux * d + nx * half), py = Math.round(c.y + uy * d + ny * half);
           if (tl(px, py) !== Tile.Floor) continue;
           const x = this.worldX(b, px), z = this.worldZ(b, py);
           poles.push({ x, z, rot: Math.atan2(-nx, -ny) });
+          pools.push([px - nx * 0.8, py - ny * 0.8, 5, "rgba(255,190,110,0.45)"]);
           if (this.low) continue;
           const lamp = glowSprite("#ffd890", 1.6, 0.55);
           lamp.position.set(x - nx * 0.5, 2.3, z - ny * 0.5);
@@ -2171,6 +2166,7 @@ export class World {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
       const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = high(h.x, h.y) ? HIGH_Y : 0;
       baskets.push({ x, y: up, z, sx: 1.25, sy: 1.25, sz: 1.25 });
+      pools.push([h.x, h.y, 8, "rgba(255,160,70,0.95)"]);
       const fire = particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
       fire.position.set(x, up + 1.15, z);
       this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
@@ -2193,6 +2189,85 @@ export class World {
     }
     lay("far-mountain", range, false);
     lay("far-tower", [{ x: far * 0.55, y: -1, z: -(far + 110), sx: 2, sy: 2, sz: 2 }], false);
+
+    // The ground itself: furrowed earth in the dark quarters, packed earth down the avenues, bare cold soil under
+    // the grass. It takes no light from the sky. Night is painted in, with a warm pool round every fire and lantern.
+    {
+      const L = 4, lc = document.createElement("canvas");
+      lc.width = W * L;
+      lc.height = H * L;
+      const lk = lc.getContext("2d")!;
+      lk.fillStyle = "rgb(50,45,50)";
+      lk.fillRect(0, 0, W * L, H * L);
+      lk.globalCompositeOperation = "lighter";
+      for (const [tx, ty, r, col] of pools) {
+        const px = (tx + 0.5) * L, py = (ty + 0.5) * L, grad = lk.createRadialGradient(px, py, 0, px, py, r * L);
+        grad.addColorStop(0, col);
+        grad.addColorStop(0.45, col.replace(/[\d.]+\)$/, (a) => `${parseFloat(a) * 0.35})`));
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        lk.fillStyle = grad;
+        lk.fillRect(px - r * L, py - r * L, r * L * 2, r * L * 2);
+      }
+      const light = new THREE.CanvasTexture(lc);
+      light.colorSpace = THREE.NoColorSpace;
+      const maskTex = new THREE.DataTexture(mask, W * M, H * M, THREE.RGBAFormat);
+      maskTex.magFilter = maskTex.minFilter = THREE.LinearFilter;
+      maskTex.needsUpdate = true;
+      const uniforms = {
+        ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+        tEarth: { value: tex("textures/harvest-earth.webp", 1) },
+        tDirt: { value: tex("textures/harvest-dirt.webp", 1) },
+        tMask: { value: maskTex },
+        tLight: { value: light },
+        uTiles: { value: new THREE.Vector2(W, H) },
+      };
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(W, H),
+        new THREE.ShaderMaterial({
+          uniforms,
+          fog: true,
+          vertexShader: /* glsl */ `
+            varying vec2 vUv;
+            #include <fog_pars_vertex>
+            void main() {
+              vUv = uv;
+              vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+              gl_Position = projectionMatrix * mvPosition;
+              #include <fog_vertex>
+            }`,
+          fragmentShader: /* glsl */ `
+            varying vec2 vUv;
+            uniform sampler2D tEarth, tDirt, tMask, tLight;
+            uniform vec2 uTiles;
+            #include <fog_pars_fragment>
+            void main() {
+              vec2 t = vUv * uTiles;
+              // Furrows: the texture has four to its square, laid over two tiles, so two furrows to a tile.
+              vec3 earth = texture2D(tEarth, t / 2.0).rgb;
+              // Two sizes of the same packed earth, one turned, so its repeat doesn't show down a long avenue.
+              vec3 dirt = mix(texture2D(tDirt, t / 3.0).rgb, texture2D(tDirt, vec2(t.y, -t.x) / 7.3 + 0.37).rgb, 0.5);
+              earth *= 0.8 + 0.4 * texture2D(tDirt, t / 11.0).g * 2.0;
+              vec4 m = texture2D(tMask, vUv);
+              vec3 turf = dirt * vec3(0.5, 0.62, 0.7);
+              vec3 col = mix(earth, turf, m.g);
+              col = mix(col, dirt * vec3(1.15, 1.1, 1.0), m.r);
+              vec3 lit = texture2D(tLight, vUv).rgb * 3.2;
+              // The avenues hold a little lantern warmth along their whole run, so they read from far off.
+              lit += vec3(0.30, 0.22, 0.13) * m.r;
+              gl_FragColor = vec4(col * lit, 1.0);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+              #include <fog_fragment>
+            }`,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
+        }),
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = 0.02;
+      g.add(ground);
+    }
 
     // The Harvest Cart: a flat rail truck carrying a brazier. Plain shapes stand in until its model is in.
     const cart = new THREE.Group(), standIn = new THREE.Group();
