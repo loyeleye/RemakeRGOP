@@ -372,7 +372,7 @@ export interface Fist {
   had: boolean;
 }
 
-export const NIGHT = { hearth: 6, wisp: 2.5, standers: 4, cap: 3, spare: 8, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3, see: 7, seeHigh: 11, shadeSeen: 20 } as const;
+export const NIGHT = { hearth: 6, wisp: 2.5, standers: 4, cap: 3, spare: 8, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3, see: 7, seeHigh: 11, shadeSeen: 10 } as const;
 
 /**
  * What one lamplighter can see at night on a nightfall shrine, a 1 per tile (null by day, and for

@@ -3025,7 +3025,7 @@ export class World {
       seen.add(s.id);
       let sp = vil.standers.get(s.id);
       if (!sp) {
-        // Drawn over the night's dark sheet: a nightshade shows from 20 tiles off, well past the lit ground.
+        // Drawn over the night's dark sheet: a nightshade shows from 10 tiles off, past the ground you can see.
         sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: standerTexture(), transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
         sp.renderOrder = 61;
         sp.scale.set(1.5, 2.6, 1);
