@@ -1265,18 +1265,6 @@ function standerTexture() {
   c.filter = "blur(9px)";
   c.fillStyle = "rgba(40,20,70,0.5)";
   c.fillRect(20, 20, 56, 130);
-  // Two pale eyes and a thin cold rim, so it can be told from the dark it stands in.
-  c.filter = "blur(6px)";
-  c.strokeStyle = "rgba(150,140,220,0.35)";
-  c.lineWidth = 5;
-  c.strokeRect(27, 16, 42, 132);
-  c.filter = "blur(1.2px)";
-  c.fillStyle = "#d9d2ff";
-  for (const ex of [43, 53]) {
-    c.beginPath();
-    c.ellipse(ex, 27, 2.4, 1.6, 0, 0, Math.PI * 2);
-    c.fill();
-  }
   STANDER = new THREE.CanvasTexture(cv);
   STANDER.colorSpace = THREE.SRGBColorSpace;
   return STANDER;
@@ -1982,7 +1970,9 @@ export class World {
           if (byNight) {
             // Night: a deep blue dark over the island's own ground, and nothing over the sky beyond it.
             data[o] = 5; data[o + 1] = 8; data[o + 2] = 22;
-            data[o + 3] = open || b.tiles[i] === Tile.Edge ? 0 : 185;
+            // Out to where a nightshade shows, the night looks as it always did: shadows read against it.
+            const near = Math.hypot(x - me.x, y - me.y) <= NIGHT.shadeSeen;
+            data[o + 3] = open || near || b.tiles[i] === Tile.Edge ? 0 : 185;
             continue;
           }
           data[o] = 6; data[o + 1] = 12; data[o + 2] = 10;
