@@ -493,6 +493,8 @@ function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): Harves
     case "arch":
     case "unmask":
       return { k: r.k };
+    case "quarter":
+      return int(r.q, 4) ? { k: "quarter", q: r.q as number } : undefined;
     case "hover":
     case "land":
     case "gaze":
