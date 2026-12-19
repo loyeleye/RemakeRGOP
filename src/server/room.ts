@@ -57,7 +57,7 @@ export class Room {
 
   /** The round's length as it will be played: the host's pick, kept inside what the match type allows, or the shrine's own Bonfire length. */
   private range() {
-    // A shrine can set its own Bonfire lengths (Thornwood Maze runs 6 to 12 minutes).
+    // A shrine can set its own Bonfire lengths (Thornwood Maze starts at 6 minutes).
     const own = this.mode() === "bonfire" ? shrineFor(this.leading(), this.teams).bonfireRange : undefined;
     return own ? { min: own[0], max: own[1], step: 30 } : secondsRange(this.mode());
   }
