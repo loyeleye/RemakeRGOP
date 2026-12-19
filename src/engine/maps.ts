@@ -2516,8 +2516,15 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
   // stand on one, and two more plateaus a quarter stand empty, for the longer view from the top.
   const high = new Map<number, string>(), tops: number[][] = [];
   const raise = (cx: number, cy: number, a: number, b: number) => {
-    for (let dy = -b; dy <= b; dy++)
-      for (let dx = -a; dx <= a; dx++) if (Math.abs(dx) + Math.abs(dy) < a + b) high.set((cy + dy + C) * P.size + cx + dx + C, "U");
+    // A hill, not a slab: a rough oval whose edge wanders in and out as it goes round.
+    const p1 = rnd() * 6.28, p2 = rnd() * 6.28;
+    for (let dy = -b - 1; dy <= b + 1; dy++)
+      for (let dx = -a; dx <= a; dx++) {
+        const ang = Math.atan2(dy, dx), w = 1.02 + 0.14 * Math.sin(ang * 2 + p1) + 0.1 * Math.sin(ang * 3 + p2);
+        // The two rows at each end are always high, so the paths up have somewhere to arrive.
+        const head = Math.abs(dx) >= a - 1 && (dy === 0 || dy === 1);
+        if (head || ((dx / a) ** 2 + (dy / b) ** 2 <= w * w && Math.abs(dx) < a)) high.set((cy + dy + C) * P.size + cx + dx + C, "U");
+      }
     for (const sx of [-1, 1]) for (const dy of [0, 1]) high.set((cy + dy + C) * P.size + cx + sx * (a + 1) + C, "S");
     tops.push([cx, cy, Math.max(a, b)]);
   };

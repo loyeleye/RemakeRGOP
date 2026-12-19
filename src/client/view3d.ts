@@ -1968,6 +1968,9 @@ export class World {
         const lit = Math.min(1, Math.max(0, into * 1.5 + 0.5 + (hash(x * 7 + 3, y * 13 + 1) - 0.5) * 0.5));
         mask[o] = lit * 255;
         mask[o + 1] = Math.min(1, Math.max(0, drift(dx, dy) * 12 + (hash(x * 5 + 1, y * 3 + 2) - 0.5) * 0.4)) * 255 * (1 - lit);
+        // A path up a hill is trodden bare, and the tread fades out over the tiles at its head and foot.
+        const mx = Math.floor(x / M), my = Math.floor(y / M), st = (ex: number, ey: number) => b.tiles[(my + ey) * W + mx + ex] === Tile.Stair;
+        mask[o + 2] = st(0, 0) ? 230 : st(1, 0) || st(-1, 0) ? 120 : 0;
         mask[o + 3] = 255;
       }
     /** Pools of light on the ground, in tiles: where, how far, what colour. Painted into the ground's light sheet. */
@@ -2049,9 +2052,27 @@ export class World {
       const t = tl(x, y);
       return t === Tile.High || (t === Tile.Brazier && (tl(x + 1, y) === Tile.High || tl(x - 1, y) === Tile.High));
     };
+    // The hills. Each tile has a height, as a share of the full rise: the crown is full, the tiles round its rim a
+    // little lower, the paths up half way, and the ground about the foot swells toward it. Everything that stands
+    // on the ground (groundY) and the ground's own mesh read the same table, so nothing floats or sinks.
+    const rise = new Float32Array(W * H);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        if (tl(x, y) === Tile.Stair) { rise[y * W + x] = 0.45; continue; }
+        const near = (d: number, plus: boolean) => {
+          for (let ey = -d; ey <= d; ey++) for (let ex = -d; ex <= d; ex++) if ((!plus || ex === 0 || ey === 0) && high(x + ex, y + ey) !== high(x, y)) return true;
+          return false;
+        };
+        if (high(x, y)) rise[y * W + x] = near(1, false) ? 0.74 : near(2, false) ? 0.92 : 1;
+        else if (tl(x, y) !== Tile.Edge) rise[y * W + x] = near(1, true) ? 0.3 : near(1, false) ? 0.16 : near(2, false) ? 0.06 : 0;
+      }
+    rise.forEach((v, i) => { if (v > 0) this.slideY.set(i, v * HIGH_Y); });
+    const riseAt = (fx: number, fy: number) => {
+      const x0 = Math.min(W - 2, Math.max(0, Math.floor(fx))), y0 = Math.min(H - 2, Math.max(0, Math.floor(fy))), u = Math.min(1, Math.max(0, fx - x0)), v = Math.min(1, Math.max(0, fy - y0));
+      return (rise[y0 * W + x0]! * (1 - u) + rise[y0 * W + x0 + 1]! * u) * (1 - v) + (rise[(y0 + 1) * W + x0]! * (1 - u) + rise[(y0 + 1) * W + x0 + 1]! * u) * v;
+    };
     const QUARTER = Math.PI / 2;
     const corn: Spot[][] = [[], [], []], stooks: Spot[] = [], bales: Spot[] = [], tufts: Spot[] = [], flowers: Spot[] = [];
-    const tops: Spot[] = [], edges: Spot[] = [], outs: Spot[] = [], ins: Spot[] = [], ramps: Spot[] = [];
     for (let y = 0; y < H; y++)
       for (let x = 0; x < W; x++) {
         const t = tl(x, y), wx = this.worldX(b, x), wz = this.worldZ(b, y), r = hash(x * 3 + 7, y * 5 + 11);
@@ -2061,48 +2082,71 @@ export class World {
           if (rim && r < 0.05) stooks.push({ x: wx, z: wz, rot: r * 90, sx: 1.15, sy: 1.15, sz: 1.15 });
           else if (rim && r < 0.085) bales.push({ x: wx, z: wz, rot: r * 70 });
           else corn[Math.floor(hash(x, y) * 3)]!.push({ x: wx, z: wz, sy: 0.9 + r * 0.25 });
-        } else if (high(x, y)) {
-          // Earthen plateaus: a face on each open side, an outer corner where two meet, a notch at an inner corner.
-          const s = !high(x, y + 1), e = !high(x + 1, y), n = !high(x, y - 1), w = !high(x - 1, y), open = +s + +e + +n + +w;
-          const spot = (rot: number): Spot => ({ x: wx, z: wz, rot, sy: HIGH_Y });
-          if (open >= 2 && ((s && e) || (e && n) || (n && w) || (w && s))) outs.push(spot(s && e ? 0 : e && n ? QUARTER : n && w ? Math.PI : -QUARTER));
-          else if (open >= 1) edges.push(spot(s ? 0 : e ? QUARTER : n ? Math.PI : -QUARTER));
-          else if (!high(x + 1, y + 1)) ins.push(spot(0));
-          else if (!high(x + 1, y - 1)) ins.push(spot(QUARTER));
-          else if (!high(x - 1, y - 1)) ins.push(spot(Math.PI));
-          else if (!high(x - 1, y + 1)) ins.push(spot(-QUARTER));
-          else tops.push(spot(0));
-        } else if (t === Tile.Stair) {
-          // A dirt ramp over each pair of stair tiles, its head against the plateau.
-          let dx = 0, dy = 0;
-          for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (high(x + ex, y + ey)) { dx = ex; dy = ey; break; }
-          if (tl(x - Math.abs(dy), y - Math.abs(dx)) === Tile.Stair) continue;
-          const pair = tl(x + Math.abs(dy), y + Math.abs(dx)) === Tile.Stair;
-          ramps.push({ x: wx + (pair ? Math.abs(dy) * 0.5 : 0), z: wz + (pair ? Math.abs(dx) * 0.5 : 0), rot: Math.atan2(-dx, -dy), sx: pair ? 1 : 0.5, sy: HIGH_Y, sz: 0.5 });
         } else if (t === Tile.Floor) {
           const dx = x - c.x, dy = y - c.y;
           if (inBand(plan, dx, dy)) continue;
           const d = drift(dx, dy);
           if (d > 0.02) {
-            // Long pale grass, thick enough to hide the ground: four tufts to a tile, one on a slow machine.
-            for (let n = 0; n < (this.low ? 1 : 4); n++) {
+            // Long pale grass in three staggered rows to the tile, its blades overlapping the next tile's.
+            for (let n = 0; n < (this.low ? 1 : 3); n++) {
               const j = hash(x * 3 + n, y * 7 + n * 5), j2 = hash(x * 11 + n * 3, y * 5 + n);
-              tufts.push({ x: wx + (j - 0.5) * 0.9, z: wz + (j2 - 0.5) * 0.9, rot: j * 40, sx: 2.5 + j2 * 0.8, sy: 2.1 + j * 1.2, sz: 2.5 + j2 * 0.8 });
+              tufts.push({ y: rise[y * W + x]! * HIGH_Y, x: wx + (j - 0.5) * 0.7, z: wz + (this.low ? 0 : (n - 1) * 0.33) + (j2 - 0.5) * 0.12, rot: j, sx: 1.5 + j2 * 0.5, sy: 1.15 + j * 0.55 });
             }
             if (r > 0.94) flowers.push({ x: wx, z: wz + 0.3, rot: r * 50, sx: 1.4, sy: 1.6, sz: 1.4 });
           } else if (d > 0 && r > 0.975) flowers.push({ x: wx, z: wz, rot: r * 50, sx: 1.3, sy: 1.3, sz: 1.3 });
         }
       }
-    corn.forEach((list, i) => lay(`corn-${"abc"[i]}`, list, false, 0.4));
+    {
+      // Corn: two rows of tall stalks to the tile, each row a card that faces the view and leans back, three or
+      // four stalks wide. Four cuts of the one picture, so no two neighbours match. It takes no light of its own.
+      const stalks = tex("textures/harvest-corn.webp", 1);
+      stalks.wrapS = stalks.wrapT = THREE.ClampToEdgeWrapping;
+      const mat = new THREE.MeshBasicMaterial({ map: stalks, alphaTest: 0.4, side: THREE.DoubleSide });
+      const all = corn.flat(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
+      for (let cut = 0; cut < 4; cut++) {
+        const card = new THREE.PlaneGeometry(1.08, 1);
+        card.translate(0, 0.5, 0);
+        card.rotateX(-0.38);
+        const uv = card.attributes.uv!;
+        for (let i = 0; i < uv.count; i++) uv.setX(i, (cut + uv.getX(i)) / 4);
+        const mine = all.filter((_, i) => i % 4 === cut);
+        if (!mine.length) continue;
+        const rows = new THREE.InstancedMesh(card, mat, mine.length * 2);
+        mine.forEach((p, i) => {
+          for (let row = 0; row < 2; row++) {
+            const j = hash(i * 7 + row + cut * 31, i * 3 + 5);
+            m.compose(at.set(p.x, 0, p.z + (row ? 0.25 : -0.25)), q, sc.set(j < 0.5 ? 1 : -1, 2.0 + j * 0.5, 1));
+            rows.setMatrixAt(i * 2 + row, m);
+            const v = 0.55 + j * 0.3;
+            rows.setColorAt(i * 2 + row, tint.setRGB(v, v * 0.94, v * 0.86));
+          }
+        });
+        rows.frustumCulled = false;
+        g.add(rows);
+      }
+    }
     lay("stook", stooks);
     lay("hay-bale", bales);
-    lay("grass-tuft", tufts, false, 0.95);
+    if (tufts.length) {
+      // Each tuft is one card of blades facing the view and leaning back a little, so from above it shows its
+      // face and not its edge. It takes no light: pale lavender-grey, a shade of its own to each.
+      const card = new THREE.PlaneGeometry(1, 1);
+      card.translate(0, 0.5, 0);
+      card.rotateX(-0.5);
+      const blades = tex("textures/harvest-grass.webp", 1);
+      blades.wrapS = blades.wrapT = THREE.ClampToEdgeWrapping;
+      const field = new THREE.InstancedMesh(card, new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.35, side: THREE.DoubleSide }), tufts.length);
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
+      tufts.forEach((p, i) => {
+        m.compose(at.set(p.x, p.y ?? 0, p.z), q, sc.set((p.rot! < 0.5 ? 1 : -1) * p.sx!, p.sy!, 1));
+        field.setMatrixAt(i, m);
+        const v = 0.62 + p.rot! * 0.3;
+        field.setColorAt(i, tint.setRGB(0.78 * v, 0.76 * v, 1.0 * v));
+      });
+      field.frustumCulled = false;
+      g.add(field);
+    }
     lay("flower-clump", flowers, false);
-    lay("plateau-top", tops, true, 1);
-    lay("plateau-edge", edges, true, 1);
-    lay("plateau-corner-out", outs, true, 1);
-    lay("plateau-corner-in", ins, true, 1);
-    lay("plateau-ramp", ramps, true, 1);
 
     // Teleport stones: an old carved standing stone in a violet pool of light.
     const stones: Spot[] = [];
@@ -2164,7 +2208,7 @@ export class World {
     const baskets: Spot[] = [];
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
-      const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = high(h.x, h.y) ? HIGH_Y : 0;
+      const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = this.groundY(b, h.x, h.y);
       baskets.push({ x, y: up, z, sx: 1.25, sy: 1.25, sz: 1.25 });
       pools.push([h.x, h.y, 8, "rgba(255,160,70,0.95)"]);
       const fire = particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
@@ -2221,22 +2265,30 @@ export class World {
         tLight: { value: light },
         uTiles: { value: new THREE.Vector2(W, H) },
       };
+      // Two squares to the tile, lifted over the hills. The paths up are trodden bare (the mask's blue).
+      const geo = new THREE.PlaneGeometry(W, H, W * 2, H * 2), gp = geo.attributes.position!;
+      for (let i = 0; i < gp.count; i++) gp.setZ(i, riseAt(gp.getX(i) + W / 2 - 0.5, H / 2 - 0.5 - gp.getY(i)) * HIGH_Y);
+      geo.computeVertexNormals();
       const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(W, H),
+        geo,
         new THREE.ShaderMaterial({
           uniforms,
           fog: true,
           vertexShader: /* glsl */ `
             varying vec2 vUv;
+            varying vec3 vLand;
             #include <fog_pars_vertex>
             void main() {
               vUv = uv;
+              // Which way the ground leans north to south, how level it is (the plane lies on its back, so its up is z), and how high.
+              vLand = vec3(normal.y, normal.z, position.z);
               vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
               gl_Position = projectionMatrix * mvPosition;
               #include <fog_vertex>
             }`,
           fragmentShader: /* glsl */ `
             varying vec2 vUv;
+            varying vec3 vLand;
             uniform sampler2D tEarth, tDirt, tMask, tLight;
             uniform vec2 uTiles;
             #include <fog_pars_fragment>
@@ -2248,12 +2300,15 @@ export class World {
               vec3 dirt = mix(texture2D(tDirt, t / 3.0).rgb, texture2D(tDirt, vec2(t.y, -t.x) / 7.3 + 0.37).rgb, 0.5);
               earth *= 0.8 + 0.4 * texture2D(tDirt, t / 11.0).g * 2.0;
               vec4 m = texture2D(tMask, vUv);
-              vec3 turf = dirt * vec3(0.5, 0.62, 0.7);
+              vec3 turf = dirt * vec3(0.62, 0.66, 0.9);
               vec3 col = mix(earth, turf, m.g);
-              col = mix(col, dirt * vec3(1.15, 1.1, 1.0), m.r);
+              col = mix(col, dirt * vec3(1.15, 1.1, 1.0), max(m.r, m.b));
               vec3 lit = texture2D(tLight, vUv).rgb * 3.2;
               // The avenues hold a little lantern warmth along their whole run, so they read from far off.
               lit += vec3(0.30, 0.22, 0.13) * m.r;
+              // Hills: slopes that face the view catch the night's light, those turned away fall into shade,
+              // and the crowns stand a little paler than the field.
+              lit *= max(0.35, 1.0 + vLand.z * 0.14 - vLand.x * 1.1 - (1.0 - clamp(vLand.y, 0.0, 1.0)) * 0.2);
               gl_FragColor = vec4(col * lit, 1.0);
               #include <tonemapping_fragment>
               #include <colorspace_fragment>
@@ -3740,7 +3795,8 @@ export class World {
     const forge = drawnSky && !!th.lava;
     const townIsle = drawnSky && !!shrine.gimmicks.townWall;
     const wide = (drawnSky && !!shrine.gimmicks.maze) || townIsle;
-    HIGH_Y = forge ? 1.5 : 0.7;
+    // Harvest Cross's high ground is hills, drawn tall enough to read as land that rises.
+    HIGH_Y = forge || shrine.gimmicks.harvest ? 1.5 : 0.7;
     const land = (wx: number, wy: number) => {
       const tx = wx + W / 2 - 0.5, ty = wy + H / 2 - 0.5;
       const x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
