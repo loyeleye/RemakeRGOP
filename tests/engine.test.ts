@@ -1,3 +1,4 @@
+import { railLoop } from "../src/engine/harvest.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
@@ -1301,14 +1302,11 @@ describe("Dark Harvest", () => {
     const s = g.snapshot().harvest!.cart!;
     // The cart rolls on before wisps are looked at, so put the wisp where it will be.
     const before = g.scores[0]!;
-    const lying = put(g, 0, { x: s.x, y: s.y });
+    // A wisp left lying on the rails is taken as the cart rolls over it; none appears there by itself.
+    put(g, 0, { x: s.x, y: s.y });
     g.step();
-    // A wisp only lying by the rails is left where it is.
-    expect(g.scores[0]! - before).toBe(0);
-    const now = g.snapshot().harvest!.cart!;
-    lying.pos = lying.prev = pt(now.x, now.y);
-    lying.holder = 1;
-    g.step();
+    const rails = railLoop(g.board, g.shrine.gimmicks.harvest!);
+    expect(Math.min(...g.shrine.spawnField.map((p) => Math.min(...rails.map((r) => Math.hypot(r.x - p.x, r.y - p.y)))))).toBeGreaterThan(2.9);
     expect(g.scores[0]! - before).toBe(3);
     // One point in it and it still walks; a second inside ten seconds and it runs, then it settles again.
     expect(g.cartSpeed()).toBe(1);
@@ -1321,7 +1319,7 @@ describe("Dark Harvest", () => {
     // On a band it is shut.
     while (!g.cartShut()) g.step();
     const at = g.snapshot().harvest!.cart!, had = g.scores[1]!;
-    put(g, 1, { x: at.x, y: at.y }).holder = 2;
+    put(g, 1, { x: at.x, y: at.y });
     g.step();
     if (g.cartShut()) expect(g.scores[1]).toBe(had);
   });

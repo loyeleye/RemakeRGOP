@@ -2591,8 +2591,8 @@ export class Game {
     const near = (q: Pt) => Math.hypot(q.x - w.pos.x, q.y - w.pos.y) <= HARVEST.bank + (this.board.tile(q) === Tile.Brazier ? 1 : 0);
     let worth = 0, at: Pt | null = null;
     const cartAt = this.cart && this.rails[this.cart.i];
-    // The cart takes only a wisp on someone's staff as it rolls by: one left lying by the rails is not picked up.
-    if (cartAt && w.holder !== null && !this.cartShut() && this.cart!.swept.some(near)) (worth = HARVEST.cartWorth), (at = cartAt);
+    // The cart takes any wisp by the rails as it rolls past, pushed there or held (none appears there by itself).
+    if (cartAt && !this.cartShut() && this.cart!.swept.some(near)) (worth = HARVEST.cartWorth), (at = cartAt);
     else {
       const b = this.braziers.find((z) => (z.home === -1 || z.home === w.guild) && near(z.pos));
       if (b) (worth = b.worth), (at = b.pos);
