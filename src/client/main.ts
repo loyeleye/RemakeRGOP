@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { quarterOf } from "../engine/harvest.js";
+import { HARVEST, quarterOf } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -970,8 +970,8 @@ function renderHarvest() {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
     else if (hvAim === "burn") text = "Click one of your own wisps to burn it";
     if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Mask", tip: "Put on a mask" });
-    // Only while one of your own wisps is within the staff's reach: that is the only time it can do anything.
-    const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= PULL_REACH);
+    // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
+    const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
     if (!fuel && hvAim === "burn") (hvAim = null), (text = h.def ? text : "");
     if (fuel) btns.push({ k: "burn", label: h.def ? "Burn another" : "Defend", tip: h.def ? "Burn another of your wisps for more time and a flame" : "Burn one of your wisps to become a defender", on: hvAim === "burn" });
   }

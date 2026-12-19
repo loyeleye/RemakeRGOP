@@ -1753,6 +1753,12 @@ describe("Dark Harvest roles", () => {
     const d = set(g, 5, spot.x + 3, spot.y);
     const i = g.wisps.findIndex((q) => q.guild === 1), w = g.wisps[i]!;
     w.pos = w.prev = pt(spot.x + 3, spot.y + 2);
+    // From more than three tiles off, nothing burns.
+    d.pos = d.prev = pt(spot.x + 3, spot.y + 2 + HARVEST.burnReach + 1);
+    g.command(5, { hv: { k: "burn", wisp: i } });
+    g.step();
+    expect(d.hv!.defUntil).toBeLessThanOrEqual(g.tick);
+    d.pos = d.prev = pt(spot.x + 3, spot.y);
     g.command(5, { hv: { k: "burn", wisp: i } });
     g.step();
     expect(d.hv!.defUntil - g.tick).toBe(HARVEST.defFor);

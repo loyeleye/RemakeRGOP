@@ -2796,7 +2796,8 @@ export class Game {
         }
         if (o?.k === "burn") {
           const w = this.wisps[o.wisp];
-          if (w && w.guild === p.guild && !w.golden && this.inReach(p, w)) {
+          // A wisp is burned from close by: within HARVEST.burnReach tiles, and in sight.
+          if (w && w.guild === p.guild && !w.golden && cheb(p.pos, w.pos) <= HARVEST.burnReach && this.inReach(p, w)) {
             this.eatWisp(w);
             h.flames = defender ? Math.min(HARVEST.flames, h.flames + 1) : HARVEST.flames;
             h.defUntil = Math.max(h.defUntil, this.tick) + HARVEST.defFor;
