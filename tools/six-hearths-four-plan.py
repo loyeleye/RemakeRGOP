@@ -40,12 +40,12 @@ def ring(x0, y0, x1, y1, inside):
 
 # ---------------------------------------------------------------- the blocks
 
-def bazaar(x0, y0, x1, y1):
+def bazaar(x0, y0, x1, y1, n0=0):
     """Walk-through: a gateway at each end, stalls down both sides facing the aisle, carpets and lantern lines along it."""
     ring(x0, y0, x1, y1, 'z')
     cx = (x0 + x1) // 2
     for x in (cx - 1, cx, cx + 1): put(x, y0, 'z'); put(x, y1, 'z')
-    n = 0
+    n = n0
     for ys in (y0 + 2, y0 + 7):
         for (sx, face, kx) in ((x0 + 1, 'E', x0 + 3), (x1 - 2, 'W', x1 - 4)):
             piece('yards/stall-red' if n % 2 == 0 else 'yards/stall-blue', sx, ys, 2, 3, face, stand='o')
@@ -122,38 +122,25 @@ def square(x0, y0, x1, y1, text):
     labels.append((x0, y0, x1, y1, text))
 
 
-# ---------------------------------------------------------------- Dawn's quarter of the town
-# The town is a square with the well square in the middle. Round the well the rest splits into four
-# equal pinwheel blocks; Dawn's is the west one (x -46..-9, y -8..46) and the others are it turned.
+# ---------------------------------------------------------------- one quarter, four ways
+# The town is a square with the hearth square in the middle. Each guild's quarter has the same streets,
+# gates, hearths, lamp posts and walk-in yards, so the ground a player can stand on is identical for
+# all four. What fills the closed blocks, and what lies out in the desert, is different in each.
 
 STREETS = [
-    (-46, 3, -9, 7),          # the main street, in from the west gate
-    (-45, -8, -44, 45),       # the alley inside the west wall
+    (-46, 3, -9, 7),          # the main street, in from the gate
+    (-45, -8, -44, 45),       # the alley inside the wall
     (-11, 8, -9, 45),         # the east alley (turned, it is the next guild's cross street)
     (-45, 21, -9, 23),        # cross street
-    (-45, 37, -9, 38),        # back street
+    (-45, 37, -9, 38),        # back street, out by the side door
     (-27, 8, -25, 20),        # alley between the raised hearth and the bazaar
     (-26, 24, -25, 36),       # alley between the caravanserai and the houses
     (-22, -7, -21, 2),        # a dead end, for a lamp post
-    (-10, -8, -9, 2),         # the well square's west side
-    (-8, -8, 8, 8),           # the well square
+    (-10, -8, -9, 2),         # the hearth square's west side
+    (-8, -8, 8, 8),           # the hearth square
 ]
-for (x0, y0, x1, y1) in STREETS: rect(x0, y0, x1, y1, '.')
-
-garden(-43, -8, -23, 2)
-houses(-20, -8, -11, 2, 'c', extras=(('yards/clay-oven', -19, -2, 2, 2), ('yards/washing-line', -15, -1, 3, 1)))
-terrace(-43, 8, -28, 20, (-36, 14), [(-37, 8, -35, 9), (-37, 19, -35, 20), (-29, 13, -28, 15)])
-bazaar(-24, 8, -12, 20)
-caravanserai(-43, 24, -27, 36)
-houses(-24, 24, -12, 36, 'Lb', extras=(('yards/clay-oven', -22, 32, 2, 2), ('yards/washing-line', -17, 33, 3, 1), ('clay-jars', -15, 30, 2, 2)))
-houses(-43, 39, -12, 45, 'LbcS', back='S', extras=(('palm-a', -14, 40, 1, 1),))
-piece('well', -1, -1, 3, 3, 'S')
-labels.append((-8, -8, 8, 8, 'WELL SQUARE'))
-
 HE = [(-36, 14), (-52, 44)]                 # raised in town, out at the caravan camp
 LAMPS = [(-22, -6), (-29, 27), (-62, 22)]   # the dead end, the caravanserai's back corner, the watchtower
-
-# ---------------------------------------------------------------- outside the wall
 
 def seg(a, b, w, c):
     (x0, y0), (x1, y1) = a, b
@@ -166,46 +153,83 @@ def seg(a, b, w, c):
 def track(pts, w=2):
     for a, b in zip(pts, pts[1:]): seg(a, b, w, 't')
 
-rect(-56, 1, -47, 9, '.')                                   # the ground before the west gate
-track([(-54, 9), (-56, 22), (-54, 36), (-50, 44), (-40, 52), (-24, 55), (-8, 54), (1, 52)])   # the caravan road round to the south gate
-track([(-56, 22), (-62, 22)]); rect(-63, 21, -61, 23, 't')
-rect(-56, 40, -48, 48, 't')                                 # the caravan camp round the outskirts hearth
-piece('caravan-tent', -61, 42, 4, 3, 'E')
-piece('caravan-tent', -54, 50, 4, 3, 'N')
-piece('cart-pile', -47, 41, 3, 3, 'W')
-piece('yards/watchtower', -66, 20, 3, 3, 'E')
-piece('yards/mesa-large', -68, -22, 12, 9, 'S')
-piece('yards/mesa-medium', -64, 52, 7, 6, 'S')
-piece('yards/rock-arch', -66, 30, 6, 3, 'S')
-piece('yards/mesa-small', -34, 60, 4, 4, 'S')
-labels.append((-56, 40, -48, 48, 'CARAVAN CAMP\noutskirts hearth'))
-labels.append((-66, 19, -61, 23, 'WATCHTOWER'))
-
-# ---------------------------------------------------------------- the other three quarters, the wall, the island
+OVEN = lambda x, y: ('yards/clay-oven', x, y, 2, 2)
+LINE = lambda x, y: ('yards/washing-line', x, y, 3, 1)
+JARS = lambda x, y: ('clay-jars', x, y, 2, 2)
+def quarter(k):
+    global g, dress, labels
+    g = {}; dress = []; labels = []
+    for (x0, y0, x1, y1) in STREETS: rect(x0, y0, x1, y1, '.')
+    for y in range(3, 8): put(-46, y, 'D')                     # the main gate
+    put(-46, 37, 'd'); put(-46, 38, 'd')                       # the side door
+    # the big closed block north of the main street
+    if k == 0: garden(-43, -8, -23, 2)
+    elif k == 1: houses(-43, -8, -23, 2, 'Lcb', extras=(OVEN(-41, -2), LINE(-35, -1), JARS(-27, -2)))
+    elif k == 2: potters(-43, -8, -23, 2)
+    else: houses(-43, -8, -23, 2, 'cSa', back='S', extras=(('palm-a', -41, -6, 1, 1), ('palm-a', -38, -6, 1, 1), LINE(-33, -6), ('well', -27, -7, 3, 3)))
+    # the small closed block by the square
+    if k == 0: houses(-20, -8, -11, 2, 'c', extras=(OVEN(-19, -2), LINE(-15, -1)))
+    elif k == 1: potters(-20, -8, -11, 2)
+    elif k == 2: houses(-20, -8, -11, 2, 'L', back='S', extras=(JARS(-18, -6), ('palm-b', -14, -6, 2, 2)))
+    else: houses(-20, -8, -11, 2, 'ab', extras=(OVEN(-14, -2),))
+    terrace(-43, 8, -28, 20, (-36, 14), [(-37, 8, -35, 9), (-37, 19, -35, 20), (-29, 13, -28, 15)])
+    bazaar(-24, 8, -12, 20, k)
+    caravanserai(-43, 24, -27, 36)
+    row = ('Lb', 'cS', 'bS', 'Sc')[k]
+    houses(-24, 24, -12, 36, row, extras=((OVEN(-22, 32), LINE(-17, 33), JARS(-15, 30)), (JARS(-22, 31), OVEN(-16, 33)), (LINE(-22, 33), OVEN(-15, 31)), (OVEN(-19, 32), JARS(-15, 33)))[k])
+    houses(-43, 39, -12, 45, ('LbcS', 'cSaLb', 'bLScaa', 'SacbL')[k], back='S', extras=(('palm-a', -14, 40, 1, 1),))
+    # outside the wall: the same roads, camp and watchtower for everyone
+    rect(-56, 1, -47, 9, '.')                                   # the ground before the gate
+    track([(-54, 9), (-56, 22), (-54, 36), (-50, 44), (-40, 52), (-24, 55), (-8, 54), (1, 52)])   # the caravan road round to the next gate
+    track([(-56, 22), (-62, 22)]); rect(-63, 21, -61, 23, 't')
+    rect(-56, 40, -48, 48, 't')                                 # the caravan camp round the outskirts hearth
+    rect(-50, 37, -47, 39, 't')                                 # from the side door to the camp
+    piece('caravan-tent', -61, 42, 4, 3, 'E')
+    piece('caravan-tent', -54, 50, 4, 3, 'N')
+    piece('cart-pile', -47, 41, 3, 3, 'W')
+    piece('yards/watchtower', -66, 20, 3, 3, 'E')
+    # ...and a different stretch of desert for each
+    if k == 0:
+        piece('yards/mesa-large', -68, -22, 12, 9, 'S'); piece('yards/mesa-medium', -64, 52, 7, 6, 'S')
+        piece('yards/rock-arch', -66, 30, 6, 3, 'S'); piece('yards/mesa-small', -34, 60, 4, 4, 'S')
+        labels.append((-68, -22, -57, -14, 'MESA'))
+    elif k == 1:                                                # the old ruins
+        piece('yards/column', -62, -24, 2, 2, 'S'); piece('yards/column', -62, -20, 2, 2, 'S'); piece('yards/column-drum', -60, -17, 2, 2, 'S')
+        piece('yards/broken-gateway', -66, -30, 4, 3, 'S'); piece('yards/statue-toppled', -67, -24, 3, 3, 'S')
+        piece('yards/mesa-small', -67, 34, 4, 4, 'S'); piece('yards/mesa-medium', -30, 60, 7, 6, 'S')
+        labels.append((-67, -30, -59, -16, 'RUINS'))
+    elif k == 2:                                                # an oasis pool under palms
+        piece('yards/pool', -66, -22, 8, 4, 'S')
+        for (px, py) in ((-68, -24), (-64, -25), (-59, -24), (-60, -17), (-63, -16), (-67, -17)): piece('palm-a', px, py, 1, 1, 'S')
+        piece('yards/mesa-medium', -68, 54, 7, 6, 'S'); piece('yards/rock-arch', -40, 60, 6, 3, 'S')
+        labels.append((-68, -25, -57, -17, 'OASIS'))
+    else:                                                       # a second caravan, resting
+        piece('caravan-tent', -68, -22, 4, 3, 'E'); piece('caravan-tent', -64, -28, 4, 3, 'S'); piece('cart-pile', -62, -21, 3, 3, 'W'); piece('yards/bales-crates', -66, -16, 2, 2, 'S')
+        piece('yards/mesa-large', -68, 50, 12, 9, 'S'); piece('yards/mesa-small', -22, 61, 4, 4, 'S')
+        labels.append((-68, -28, -60, -16, 'CARAVAN REST'))
+    labels.append((-56, 40, -48, 48, 'CARAVAN CAMP\noutskirts hearth'))
+    labels.append((-66, 19, -61, 23, 'WATCHTOWER'))
+    labels.append((-50, 36, -46, 39, 'SIDE DOOR'))
+    return g, dress, labels
 
 def turn(x, y, k):
     for _ in range(k): x, y = -y, x
     return x, y
-base = dict(g)
-for k in (1, 2, 3):
-    for (x, y), c in base.items():
+parts = [quarter(k) for k in range(4)]
+g = {}; full = []; full_labels = []
+for k, (qg, qd, ql) in enumerate(parts):
+    for (x, y), c in qg.items():
         t = turn(x, y, k)
         if t not in g: g[t] = c
-        elif g[t] != c and abs(x) > 8 or abs(y) > 8 and g[t] != c: problems.append(f'quarters disagree at {t}: {g[t]} / {c}')
-full = []
-for p in dress:
-    for k in range(4):
-        if k and p['kit'] == 'well': continue
+    for p in qd:
         cx, cy = turn(p['x'], p['y'], k)
         full.append({**p, 'x': cx, 'y': cy, 'yaw': p['yaw'] - k * math.pi / 2, 'cells': [turn(x, y, k) for x, y in p['cells']]})
-full_labels = []
-for (x0, y0, x1, y1, t) in labels:
-    for k in range(4):
-        if k and t == 'WELL SQUARE': continue
+    for (x0, y0, x1, y1, t) in ql:
         a, b = turn(x0, y0, k), turn(x1, y1, k)
         full_labels.append((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]), t))
+full_labels.append((-8, 3, 8, 6, 'HEARTH SQUARE\nthe ninth hearth, shared'))
 
-WALK = '.tdzUSHL1234'
+WALK = '.tdDzUSHL1234'
 # whatever is left inside the wall is planted ground; the town wall is its outermost ring
 left = set()
 for y in range(-46, 47):
@@ -216,10 +240,10 @@ for y in range(-46, 47):
 for y in range(-46, 47):
     for x in range(-46, 47):
         if inwall(x, y) and get(x, y) == 'F' and not any((x, y) in p['cells'] for p in full if not p['flat']):
-            if any((get(x + dx, y + dy) or 'X') in '.tdUS' for dx in (-1, 0, 1) for dy in (-1, 0, 1)): put(x, y, '#')
+            if any((get(x + dx, y + dy) or 'X') in '.tdDUS' for dx in (-1, 0, 1) for dy in (-1, 0, 1)): put(x, y, '#')
 # the planted ground against the wall: date palms on a loose grid, clear of every wall
 for (x, y) in sorted(left):
-    if abs(x) % 4 == 1 and abs(y) % 4 == 2 and all(get(x + dx, y + dy) == 'F' and (x + dx, y + dy) in left for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+    if x % 4 == 1 and y % 4 == 2 and (x * 31 + y * 17) % 7 not in (0, 3) and all(get(x + dx, y + dy) == 'F' and (x + dx, y + dy) in left for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
         full.append({'kit': 'palm-a' if (abs(x) + abs(y)) % 3 else 'palm-b', 'x': x, 'y': y, 'yaw': 0.0, 'cells': [(x, y)], 'flat': False, 'w': 1, 'd': 1})
 # the island: desert you can't cross within five tiles of anything; open sky beyond
 land = [p for p in g]
@@ -252,6 +276,7 @@ for k in range(4):
         if get(*t) not in '.tz': problems.append(f'lamp {t} is on {get(*t)}')
         put(t[0], t[1], 'L')
     t = turn(-52, 5, k); put(t[0], t[1], '1234'[k])
+put(0, 0, 'H')
 
 start = (-52, 5); seen = {start}; q = deque([start])
 while q:
@@ -264,7 +289,11 @@ if len(seen) != len(walkable): problems.append(f'{len(walkable) - len(seen)} wal
 for p in full:
     if not p['flat'] and any((get(x, y) or 'X') in WALK for x, y in p['cells']): problems.append(f"{p['kit']} at {p['x']},{p['y']} stands on a walkable tile")
 
-MAP = {'t': '.', 'd': '='}
+# fair play: what a player can stand on must be the same in every quarter
+KEY = lambda c: c if c in 'HLdDUSz' else ('.' if c in WALK else '#')
+diff = [p for p in g if KEY(g[p]) != KEY(g.get(turn(p[0], p[1], 1)) or 'X')]
+if diff: problems.append(f'{len(diff)} tiles play differently between quarters, e.g. {diff[:4]}')
+MAP = {'t': '.', 'd': '=', 'D': '='}
 rows = [''.join(MAP.get(get(x, y), get(x, y)) for x in range(-70, 71)) for y in range(-70, 71)]
 flat = ''.join(rows)
 print('walkable', len(walkable), {c: flat.count(c) for c in sorted(set(flat))}, 'pieces', len(full))
@@ -275,7 +304,7 @@ json.dump([{'kit': p['kit'], 'x': p['x'], 'y': p['y'], 'yaw': round(p['yaw'], 4)
 # ---------------------------------------------------------------- the labelled drawing
 K = 10
 COL = {'.': (206, 198, 184), 't': (196, 166, 116), '#': (150, 108, 66), 'F': (238, 220, 170), 'X': (132, 178, 222), 'H': (255, 110, 20), 'L': (255, 235, 40),
-       'd': (200, 40, 40), 'z': (244, 226, 196), 'o': (238, 220, 170), 'U': (196, 178, 236), 'S': (130, 108, 206), '1': (0, 190, 0), '2': (0, 120, 255), '3': (230, 200, 0), '4': (200, 60, 200)}
+       'd': (200, 40, 40), 'D': (200, 40, 40), 'z': (244, 226, 196), 'o': (238, 220, 170), 'U': (196, 178, 236), 'S': (130, 108, 206), '1': (0, 190, 0), '2': (0, 120, 255), '3': (230, 200, 0), '4': (200, 60, 200)}
 im = Image.new('RGB', (W * K, H * K))
 dr = ImageDraw.Draw(im)
 for y in range(-70, 71):
@@ -293,7 +322,7 @@ for p in full:
     box = [(min(xs) + CX) * K + 1, (min(ys) + CY) * K + 1, (max(xs) + CX + 1) * K - 2, (max(ys) + CY + 1) * K - 2]
     if p['flat']: dr.rectangle(box, outline=col)
     else: dr.rectangle(box, fill=col, outline=(60, 40, 30))
-for (x, y) in [turn(x, y, k) for k in range(4) for (x, y) in HE]:
+for (x, y) in [turn(x, y, k) for k in range(4) for (x, y) in HE] + [(0, 0)]:
     dr.ellipse([(x + CX) * K - 8, (y + CY) * K - 8, (x + CX + 1) * K + 8, (y + CY + 1) * K + 8], fill=(255, 110, 20), outline=(90, 30, 0))
 for (x, y) in [turn(x, y, k) for k in range(4) for (x, y) in LAMPS]:
     dr.ellipse([(x + CX) * K - 4, (y + CY) * K - 4, (x + CX + 1) * K + 4, (y + CY + 1) * K + 4], fill=(255, 235, 40), outline=(90, 70, 0))
