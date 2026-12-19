@@ -2492,7 +2492,9 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
   const homes: number[][] = P.homes.map((h) => [...h]);
   // Well inside the dark: `m` tiles clear of a light band and of the map's edge.
   const dark = (x: number, y: number, m: number) =>
-    Math.max(Math.abs(x), Math.abs(y)) <= C - 8 - m && [[0, 0], [m, m], [m, -m], [-m, m], [-m, -m]].every(([dx, dy]) => !inBand(plan, x + dx!, y + dy!));
+    Math.max(Math.abs(x), Math.abs(y)) <= C - 8 - m &&
+    // Every step out to m along both diagonals: near the middle a band is thinner than m, and its far side is dark again.
+    Array.from({ length: m + 1 }, (_, k) => k).every((k) => [[k, k], [k, -k], [-k, k], [-k, -k]].every(([dx, dy]) => !inBand(plan, x + dx!, y + dy!)));
   const clear = (x: number, y: number, from: number[][], d: number) => from.every((q) => dist(x, y, q) >= d);
   const spot = (quarter: number, ok: (x: number, y: number) => boolean): number[] | null => {
     for (let k = 0; k < 400; k++) {
@@ -2510,8 +2512,37 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
       const q = spot(quarter, (x, y) => dark(x, y, 4) && Math.hypot(x, y) >= 22 && clear(x, y, [...braziers, ...fresh], 16) && clear(x, y, posts, 10) && clear(x, y, homes, 25) && clear(x, y, rails, 4));
       if (q) fresh.push(q);
     }
+  // Raised ground: low plateaus a step up, each with stairs on two sides. Two of a quarter's fresh braziers
+  // stand on one, and two more plateaus a quarter stand empty, for the longer view from the top.
+  const high = new Map<number, string>(), tops: number[][] = [];
+  const raise = (cx: number, cy: number, a: number, b: number) => {
+    for (let dy = -b; dy <= b; dy++)
+      for (let dx = -a; dx <= a; dx++) if (Math.abs(dx) + Math.abs(dy) < a + b) high.set((cy + dy + C) * P.size + cx + dx + C, "U");
+    for (const sx of [-1, 1]) for (const dy of [0, 1]) high.set((cy + dy + C) * P.size + cx + sx * (a + 1) + C, "S");
+    tops.push([cx, cy, Math.max(a, b)]);
+  };
+  const size = () => 3 + Math.floor(rnd() * 3);
+  const roomFor = (x: number, y: number, r: number, own?: number[]) =>
+    dark(x, y, r + 5) && clear(x, y, rails, r + 4) && clear(x, y, posts, r + 5) && clear(x, y, homes, r + 20) && tops.every((t) => dist(x, y, t) >= r + t[2]! + 6) &&
+    [...braziers, ...fresh].every((q) => q === own || dist(x, y, q) >= r + 6);
+  for (let quarter = 0; quarter < 4; quarter++) {
+    let on = 0;
+    for (const q of fresh) {
+      if (on >= 2 || quarterOf(plan, q[0]!, q[1]!) !== quarter) continue;
+      const a = size(), b = size();
+      if (!roomFor(q[0]!, q[1]!, Math.max(a, b), q)) continue;
+      raise(q[0]!, q[1]!, a, b);
+      on++;
+    }
+    for (let n = 0; n < 2; n++) {
+      const a = size() + 1, b = size() + 1;
+      const q = spot(quarter, (x, y) => Math.hypot(x, y) >= 26 && roomFor(x, y, Math.max(a, b)));
+      if (q) raise(q[0]!, q[1]!, a, b);
+    }
+  }
+  const offTops = (x: number, y: number, d: number) => tops.every((t) => dist(x, y, t) >= t[2]! + d);
   const stones: number[][] = [], placed: number[][] = [];
-  const stoneOk = (x: number, y: number) => dark(x, y, 4) && Math.hypot(x, y) >= 30 && clear(x, y, [...braziers, ...fresh], 14) && clear(x, y, posts, 8) && clear(x, y, homes, 30) && clear(x, y, rails, 5) && clear(x, y, placed, 20);
+  const stoneOk = (x: number, y: number) => dark(x, y, 4) && Math.hypot(x, y) >= 30 && clear(x, y, [...braziers, ...fresh], 14) && clear(x, y, posts, 8) && clear(x, y, homes, 30) && clear(x, y, rails, 5) && clear(x, y, placed, 20) && offTops(x, y, 6);
   for (const quarter of [0, 1])
     for (let n = 0; n < 2; n++) {
       const s0 = spot(quarter, stoneOk);
@@ -2528,7 +2559,7 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
   for (let quarter = 0; quarter < 4; quarter++)
     for (let n = 0; n < 22; n++) {
       const r = 1.8 + rnd() * 2.4;
-      const q = spot(quarter, (x, y) => dark(x, y, Math.ceil(r) + 2) && clear(x, y, rails, r + 2.5) && clear(x, y, keep, r + 5) && clear(x, y, homes, r + 16));
+      const q = spot(quarter, (x, y) => dark(x, y, Math.ceil(r) + 2) && clear(x, y, rails, r + 2.5) && clear(x, y, keep, r + 5) && clear(x, y, homes, r + 16) && offTops(x, y, r + 5));
       if (!q) continue;
       for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (Math.hypot(dx, dy * 1.2) <= r + 0.6 * rnd()) rocks.add((q[1]! + dy + C) * P.size + q[0]! + dx + C);
     }
@@ -2550,6 +2581,7 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
           if (ch === "H" && !home && !mid) ch = ".";
           if (ch === "#") ch = ".";
           if (isBrazier.has(k)) return "H";
+          if (ch === "." && high.has(k)) return high.get(k)!;
           return ch === "." && rocks.has(k) ? "#" : ch;
         })
         .join(""),

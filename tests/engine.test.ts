@@ -1478,6 +1478,36 @@ describe("Dark Harvest redrawn each round", () => {
     }
   }, 30000);
 
+  it("raises earthen plateaus in every dark quarter, each with stairs, some with a brazier on top", () => {
+    for (const seed of [11, 12]) {
+      const sh = shrineFor("dark-harvest", 2, seed), b = sh.board, plan = sh.gimmicks.harvest!, W = b.width;
+      const at = (x: number, y: number) => b.tiles[y * W + x];
+      const perQuarter = [0, 0, 0, 0];
+      let stairs = 0;
+      b.tiles.forEach((t, i) => {
+        const x = i % W, y = Math.floor(i / W);
+        if (t === Tile.High) {
+          const q = quarterOf(plan, x - 100, y - 100);
+          // High ground keeps to the dark: never on a light band.
+          expect(q, `${seed}: ${x},${y}`).toBeGreaterThanOrEqual(0);
+          perQuarter[q]!++;
+        } else if (t === Tile.Stair) {
+          stairs++;
+          // Every stair tile climbs to high ground on one side and stands on low ground on the other.
+          const up = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => at(x + dx!, y + dy!) === Tile.High);
+          expect(up.length, `${seed}: ${x},${y}`).toBe(1);
+          expect(b.passable(pt(x - up[0]![0]!, y - up[0]![1]!), Mover.Walker), `${seed}: ${x},${y}`).toBe(true);
+        }
+      });
+      for (const n of perQuarter) expect(n, `${seed}`).toBeGreaterThan(100);
+      expect(stairs, `${seed}`).toBeGreaterThanOrEqual(32);
+      // Some braziers stand on a plateau, and most stay on the flat.
+      const raised = sh.hearths.filter((h) => at(h.x + 1, h.y) === Tile.High).length;
+      expect(raised, `${seed}`).toBeGreaterThanOrEqual(2);
+      expect(raised, `${seed}`).toBeLessThanOrEqual(8);
+    }
+  }, 30000);
+
   it("starts the cart somewhere new each game, out in the dark", () => {
     const at = [1, 2, 3, 4, 5].map((seed) => {
       const g = new Game(shrineFor("dark-harvest", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], seed, 2, { harvest: true, roundTicks: 5000 });

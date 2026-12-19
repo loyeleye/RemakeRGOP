@@ -19,7 +19,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, RAIL_FAT, HARVEST } from "../engine/harvest.js";
+import { bandHalf, inBand, RAIL_FAT, HARVEST } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -517,6 +517,8 @@ uniform vec3 uSky;
 uniform vec3 uHaze;
 uniform vec3 uBelow;
 uniform float uStars;
+uniform float uDisc;
+uniform float uAurora;
 float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 void main() {
   vec3 d = normalize(vDir);
@@ -529,11 +531,20 @@ void main() {
   // The sun (or, at night, a pale moon) and stars.
   vec3 sunDir = normalize(vec3(-0.5, 0.45, -0.75));
   float s = max(0.0, dot(d, sunDir));
-  col += mix(vec3(1.0, 0.92, 0.75), vec3(0.75, 0.85, 1.0), uStars) * (pow(s, 400.0) * 3.0 + pow(s, 12.0) * mix(0.35, 0.12, uStars));
+  col += mix(vec3(1.0, 0.92, 0.75), vec3(0.75, 0.85, 1.0), uStars) * (pow(s, 400.0) * 3.0 + pow(s, 12.0) * mix(0.35, 0.12, uStars)) * uDisc;
   if (uStars > 0.0) {
     vec3 cell = floor(d * 160.0);
     float star = step(0.9965, hash(cell)) * smoothstep(-0.1, 0.3, h);
     col += vec3(star) * uStars * (0.6 + 0.4 * sin(uTime * 2.0 + hash(cell + 1.0) * 40.0));
+  }
+  if (uAurora > 0.0) {
+    // Curtains of light hung across the sky: folded bands that sway, green low and violet high.
+    float az = atan(d.z, d.x);
+    float fold = sin(az * 3.0 + uTime * 0.05) * 0.10 + sin(az * 7.0 - uTime * 0.08) * 0.05;
+    float band = smoothstep(0.10, 0.0, abs(h - 0.30 - fold)) + 0.6 * smoothstep(0.08, 0.0, abs(h - 0.48 - fold * 1.4));
+    float rays = 0.55 + 0.45 * sin(az * 90.0 + sin(az * 13.0 + uTime * 0.2) * 4.0);
+    vec3 glow = mix(vec3(0.20, 0.95, 0.60), vec3(0.50, 0.35, 0.95), smoothstep(0.25, 0.55, h));
+    col += glow * band * rays * uAurora * 0.55;
   }
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -1548,6 +1559,8 @@ export class World {
     uHaze: { value: new THREE.Color() },
     uBelow: { value: new THREE.Color() },
     uStars: { value: 0 },
+    uDisc: { value: 1 },
+    uAurora: { value: 0 },
   };
   private cloudTint = { value: new THREE.Color("#ffffff") };
   /** Nightfall (the hill village): what is drawn for it, and how far into night the light has gone (0 day, 1 night). */
@@ -1577,7 +1590,7 @@ export class World {
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   /** Dark Harvest: the Harvest Cart and its fire. */
-  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[] } | null = null;
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[] } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -1680,6 +1693,8 @@ export class World {
     u.uHaze.value.set(th.sky.haze);
     u.uBelow.value.set(th.sky.below);
     u.uStars.value = th.sky.stars;
+    u.uDisc.value = th.sky.disc ?? 1;
+    u.uAurora.value = th.sky.aurora ?? 0;
     (this.scene.fog as THREE.FogExp2).color.set(th.fog);
     (this.scene.background as THREE.Color).set(th.sky.sky);
     this.cloudTint.value.set(th.clouds);
@@ -1697,6 +1712,7 @@ export class World {
     this.floaters = [];
     const fallU = { value: 0 };
     this.timeUniforms.push(fallU);
+    if (th.grounded) return;
     const n = this.low ? 7 : 11;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + Math.sin(i * 4.7) * 0.25;
@@ -1937,16 +1953,37 @@ export class World {
     const k = cv.getContext("2d")!;
     // Painted a pixel at a time, so the bands' edges run straight and fade into the dark over a tile.
     const img = k.createImageData(W * S, H * S), px = img.data;
+    // Where the pale grass lies: soft drifts some nine tiles across, over about a sixth of the field.
+    const drift = (dx: number, dy: number) => {
+      const gx = dx / 9, gy = dy / 9, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      return (hash(ix, iy) * (1 - sx) + hash(ix + 1, iy) * sx) * (1 - sy) + (hash(ix, iy + 1) * (1 - sx) + hash(ix + 1, iy + 1) * sx) * sy - 0.74;
+    };
     for (let y = 0; y < H * S; y++)
       for (let x = 0; x < W * S; x++) {
         if (b.tiles[Math.floor(y / S) * W + Math.floor(x / S)] === Tile.Edge) continue;
         const dx = x / S - c.x - 0.5, dy = y / S - c.y - 0.5;
         const into = bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
         const lit = Math.min(1, Math.max(0, into + 0.5)), o = (y * W * S + x) * 4;
-        px[o] = 6 + (255 - 6) * lit;
-        px[o + 1] = 8 + (214 - 8) * lit;
-        px[o + 2] = 22 + (140 - 22) * lit;
-        px[o + 3] = 255 * (0.62 + (0.2 - 0.62) * lit);
+        // The dark quarters are ploughed earth: furrows run across each quarter, a ridge and a trough to the tile.
+        const across = Math.abs(dy) > Math.abs(dx) ? dx : dy;
+        const ridge = 0.5 + 0.5 * Math.sin(across * Math.PI * 2 + Math.sin((dx + dy) * 0.37) * 0.8);
+        const grain = hash(x * 7 + 3, y * 13 + 1) * 0.16;
+        const dirt = 0.55 + 0.45 * ridge + grain;
+        // Night on the field: the earth keeps its brown. The avenues are packed earth in lantern gold, rutted along their run.
+        let dr = 104 * dirt, dg = 66 * dirt, db = 42 * dirt;
+        // Pale grass lies in drifts over the far field: a cold straw colour, thin at its edges, with no furrows under it.
+        const grass = Math.min(1, Math.max(0, drift(dx, dy) * 9 + (grain - 0.08) * 3));
+        const blade = 0.94 + 0.1 * hash(x * 3 + 1, y * 5 + 2);
+        dr += (106 * blade - dr) * grass;
+        dg += (116 * blade - dg) * grass;
+        db += (98 * blade - db) * grass;
+        const rut = 0.9 + 0.1 * Math.sin(((Math.abs(dx - dy) < Math.abs(dx + dy) ? dx - dy : dx + dy) / Math.SQRT2) * Math.PI * 1.5);
+        const ar = (168 + 60 * grain) * rut, ag = (124 + 50 * grain) * rut, ab = (70 + 30 * grain) * rut;
+        px[o] = dr + (ar - dr) * lit;
+        px[o + 1] = dg + (ag - dg) * lit;
+        px[o + 2] = db + (ab - db) * lit;
+        px[o + 3] = 255;
       }
     k.putImageData(img, 0, 0);
     // The rails: a bed of dark gravel, ties across it, and two lines of worn iron.
@@ -1990,92 +2027,208 @@ export class World {
     sheet.position.y = 0.03;
     g.add(sheet);
 
-    // Teleport stones: a violet pool with a glow over it. Plain shapes, like the rest of this board for now.
+    // ---- the kit (models/dark-harvest): every piece is 1 unit a tile, base on y 0, front +Z.
+    type Spot = { x: number; y?: number; z: number; rot?: number; sx?: number; sy?: number; sz?: number };
+    const lay = (name: string, spots: Spot[], shadow = true, lift = 0.3) => {
+      if (!spots.length) return;
+      withModel(`dark-harvest/${name}`, (o) => {
+        o.updateMatrixWorld(true);
+        // Night here is dim and blue. Each piece carries a little of its own colour as glow, so it still reads.
+        o.traverse((n) => {
+          const mat = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+          if (!mat || mat.userData.lifted || !mat.map || mat.emissiveMap) return;
+          mat.userData.lifted = true;
+          mat.emissiveMap = mat.map;
+          mat.emissive.set("#ffffff");
+          mat.emissiveIntensity = lift;
+        });
+        const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), sc = new THREE.Vector3();
+        o.traverse((n) => {
+          const part = n as THREE.Mesh;
+          if (!part.isMesh) return;
+          const im = new THREE.InstancedMesh(part.geometry, part.material, spots.length);
+          spots.forEach((p, i) => {
+            m.compose(at.set(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(up, p.rot ?? 0), sc.set(p.sx ?? 1, p.sy ?? 1, p.sz ?? 1)).multiply(part.matrixWorld);
+            im.setMatrixAt(i, m);
+          });
+          im.castShadow = shadow;
+          im.receiveShadow = true;
+          im.frustumCulled = false;
+          g.add(im);
+        });
+      });
+    };
+    const tl = (x: number, y: number) => (x >= 0 && y >= 0 && x < W && y < H ? b.tiles[y * W + x] : undefined);
+    const high = (x: number, y: number) => {
+      const t = tl(x, y);
+      return t === Tile.High || (t === Tile.Brazier && (tl(x + 1, y) === Tile.High || tl(x - 1, y) === Tile.High));
+    };
+    const QUARTER = Math.PI / 2;
+    const corn: Spot[][] = [[], [], []], stooks: Spot[] = [], bales: Spot[] = [], tufts: Spot[] = [], flowers: Spot[] = [];
+    const tops: Spot[] = [], edges: Spot[] = [], outs: Spot[] = [], ins: Spot[] = [], ramps: Spot[] = [];
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const t = tl(x, y), wx = this.worldX(b, x), wz = this.worldZ(b, y), r = hash(x * 3 + 7, y * 5 + 11);
+        if (t === Tile.Wall) {
+          // Corn stands in rows across the view (its cards would be edge-on turned the other way); at a block's edge, now and then, a stook or a bale.
+          const rim = tl(x + 1, y) !== Tile.Wall || tl(x - 1, y) !== Tile.Wall || tl(x, y + 1) !== Tile.Wall || tl(x, y - 1) !== Tile.Wall;
+          if (rim && r < 0.05) stooks.push({ x: wx, z: wz, rot: r * 90, sx: 1.15, sy: 1.15, sz: 1.15 });
+          else if (rim && r < 0.085) bales.push({ x: wx, z: wz, rot: r * 70 });
+          else corn[Math.floor(hash(x, y) * 3)]!.push({ x: wx, z: wz, sy: 0.9 + r * 0.25 });
+        } else if (high(x, y)) {
+          // Earthen plateaus: a face on each open side, an outer corner where two meet, a notch at an inner corner.
+          const s = !high(x, y + 1), e = !high(x + 1, y), n = !high(x, y - 1), w = !high(x - 1, y), open = +s + +e + +n + +w;
+          const spot = (rot: number): Spot => ({ x: wx, z: wz, rot, sy: HIGH_Y });
+          if (open >= 2 && ((s && e) || (e && n) || (n && w) || (w && s))) outs.push(spot(s && e ? 0 : e && n ? QUARTER : n && w ? Math.PI : -QUARTER));
+          else if (open >= 1) edges.push(spot(s ? 0 : e ? QUARTER : n ? Math.PI : -QUARTER));
+          else if (!high(x + 1, y + 1)) ins.push(spot(0));
+          else if (!high(x + 1, y - 1)) ins.push(spot(QUARTER));
+          else if (!high(x - 1, y - 1)) ins.push(spot(Math.PI));
+          else if (!high(x - 1, y + 1)) ins.push(spot(-QUARTER));
+          else tops.push(spot(0));
+        } else if (t === Tile.Stair) {
+          // A dirt ramp over each pair of stair tiles, its head against the plateau.
+          let dx = 0, dy = 0;
+          for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (high(x + ex, y + ey)) { dx = ex; dy = ey; break; }
+          if (tl(x - Math.abs(dy), y - Math.abs(dx)) === Tile.Stair) continue;
+          const pair = tl(x + Math.abs(dy), y + Math.abs(dx)) === Tile.Stair;
+          ramps.push({ x: wx + (pair ? Math.abs(dy) * 0.5 : 0), z: wz + (pair ? Math.abs(dx) * 0.5 : 0), rot: Math.atan2(-dx, -dy), sx: pair ? 1 : 0.5, sy: HIGH_Y, sz: 0.5 });
+        } else if (t === Tile.Floor) {
+          const dx = x - c.x, dy = y - c.y;
+          if (inBand(plan, dx, dy)) continue;
+          const d = drift(dx, dy);
+          if (d > 0.03 && r < (this.low ? 0.12 : 0.3)) tufts.push({ x: wx + (r - 0.15) * 2, z: wz + (hash(x, y) - 0.5) * 0.8, rot: r * 40, sx: 1.7, sy: 1.2 + r * 2, sz: 1.7 });
+          else if (d > 0 && r > 0.975) flowers.push({ x: wx, z: wz, rot: r * 50, sx: 1.3, sy: 1.3, sz: 1.3 });
+        }
+      }
+    corn.forEach((list, i) => lay(`corn-${"abc"[i]}`, list, false, 0.7));
+    lay("stook", stooks);
+    lay("hay-bale", bales);
+    lay("grass-tuft", tufts, false, 0.9);
+    lay("flower-clump", flowers, false);
+    lay("plateau-top", tops, true, 1);
+    lay("plateau-edge", edges, true, 1);
+    lay("plateau-corner-out", outs, true, 1);
+    lay("plateau-corner-in", ins, true, 1);
+    lay("plateau-ramp", ramps, true, 1);
+
+    // Teleport stones: an old carved standing stone in a violet pool of light.
+    const stones: Spot[] = [];
     for (const [ax, ay, bx, by] of shrine.gimmicks.stones ?? [])
       for (const [sx, sy] of [[ax!, ay!], [bx!, by!]]) {
-        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), new THREE.MeshBasicMaterial({ color: "#b478ff", transparent: true, opacity: 0.7 }));
+        const x = this.worldX(b, sx!), z = this.worldZ(b, sy!);
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), new THREE.MeshBasicMaterial({ color: "#b478ff", transparent: true, opacity: 0.55 }));
         disc.rotation.x = -Math.PI / 2;
-        disc.position.set(this.worldX(b, sx!), 0.05, this.worldZ(b, sy!));
+        disc.position.set(x, 0.05, z);
         g.add(disc);
-        const glow = glowSprite("#b478ff", 2.2, 0.7);
-        glow.position.set(this.worldX(b, sx!), 0.6, this.worldZ(b, sy!));
+        const glow = glowSprite("#b478ff", 2.6, 0.6);
+        glow.position.set(x, 1.0, z);
         g.add(glow);
+        stones.push({ x, z: z - 0.15 });
       }
-    // Lantern lines: two posts with a lamp on each, and the cable between them.
-    const postWood = new THREE.MeshStandardMaterial({ color: "#6b5138", roughness: 0.9 });
+    lay("boundary-stone", stones);
+    // Lantern lines: a tall post at each end with a blue lamp, and the cable hung between them.
     const cable = new THREE.LineBasicMaterial({ color: "#8fdcff", transparent: true, opacity: 0.85 });
+    const posts: Spot[] = [];
     for (const [p0, p1] of plan.lines) {
-      const ends = [p0!, p1!].map((q) => new THREE.Vector3(this.worldX(b, c.x + q[0]!), 2.2, this.worldZ(b, c.y + q[1]!)));
-      for (const e of ends) {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.2, 8), postWood);
-        post.position.set(e.x, 1.1, e.z);
-        g.add(post);
-        const lamp = glowSprite("#8fdcff", 1.3, 0.8);
-        lamp.position.copy(e);
+      const ends = [p0!, p1!].map((q) => new THREE.Vector3(this.worldX(b, c.x + q[0]!), 3.55, this.worldZ(b, c.y + q[1]!)));
+      ends.forEach((e, i) => {
+        const o = ends[1 - i]!;
+        posts.push({ x: e.x, z: e.z, rot: Math.atan2(o.x - e.x, o.z - e.z) });
+        const lamp = glowSprite("#8fdcff", 1.5, 0.8);
+        lamp.position.set(e.x, 3.94, e.z);
         g.add(lamp);
-      }
+      });
       // A little sag in the middle, so it reads as a hung cable.
       const pts = Array.from({ length: 13 }, (_, i) => {
         const t = i / 12, v = ends[0]!.clone().lerp(ends[1]!, t);
-        v.y -= 0.7 * Math.sin(Math.PI * t);
+        v.y -= 0.9 * Math.sin(Math.PI * t);
         return v;
       });
       g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cable));
     }
+    lay("zip-post", posts);
+    // Lantern poles down both sides of every avenue, each lantern hung out over the way.
+    const poles: Spot[] = [];
+    for (const [ux, uy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const)
+      for (let d = 9; d < plan.home - 3; d += 8)
+        for (const side of [1, -1]) {
+          const half = bandHalf(plan, ux * d, uy * d) + 0.9, nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
+          const px = Math.round(c.x + ux * d + nx * half), py = Math.round(c.y + uy * d + ny * half);
+          if (tl(px, py) !== Tile.Floor) continue;
+          const x = this.worldX(b, px), z = this.worldZ(b, py);
+          poles.push({ x, z, rot: Math.atan2(-nx, -ny) });
+          if (this.low) continue;
+          const lamp = glowSprite("#ffd890", 1.6, 0.55);
+          lamp.position.set(x - nx * 0.5, 2.3, z - ny * 0.5);
+          g.add(lamp);
+        }
+    lay("lantern-pole", poles);
 
-    // A small fire in every brazier but the centre's, which has the shrine's own.
+    // An iron fire basket in every brazier but the centre's, which has the shrine's own.
+    const baskets: Spot[] = [];
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
-      const x = this.worldX(b, h.x), z = this.worldZ(b, h.y);
-      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.36, 0.5, 20), new THREE.MeshStandardMaterial({ color: "#5a4636", metalness: 0.5, roughness: 0.55 }));
-      bowl.position.set(x, 0.5, z);
-      bowl.castShadow = true;
-      g.add(bowl);
+      const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = high(h.x, h.y) ? HIGH_Y : 0;
+      baskets.push({ x, y: up, z, sx: 1.25, sy: 1.25, sz: 1.25 });
       const fire = particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
-      fire.position.set(x, 0.8, z);
+      fire.position.set(x, up + 1.15, z);
       this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
       g.add(fire);
       const glow = glowSprite("#ff8a30", 3.2, 0.22);
-      glow.position.set(x, 1.2, z);
+      glow.position.set(x, up + 1.5, z);
       g.add(glow);
     }
+    lay("fire-basket", baskets);
 
-    // The Harvest Cart: a flat rail truck carrying a brazier.
-    const cart = new THREE.Group();
+    // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
+    const apron = new THREE.Mesh(new THREE.CircleGeometry(Math.max(W, H) / 2 + 460, 48), new THREE.MeshBasicMaterial({ color: "#1c140f" }));
+    apron.rotation.x = -Math.PI / 2;
+    apron.position.y = -0.4;
+    g.add(apron);
+    const range: Spot[] = [], far = Math.max(W, H) / 2;
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2 + hash(i, 3) * 0.3, r = far + 250 + hash(i, 5) * 80, sc = 1.8 + hash(i, 7) * 1.2;
+      range.push({ x: Math.cos(a) * r, y: -2, z: Math.sin(a) * r, rot: hash(i, 9) * 6, sx: sc * 1.3, sy: sc, sz: sc * 1.3 });
+    }
+    lay("far-mountain", range, false);
+    lay("far-tower", [{ x: far * 0.55, y: -1, z: -(far + 110), sx: 2, sy: 2, sz: 2 }], false);
+
+    // The Harvest Cart: a flat rail truck carrying a brazier. Plain shapes stand in until its model is in.
+    const cart = new THREE.Group(), standIn = new THREE.Group();
+    cart.add(standIn);
     const wood = new THREE.MeshStandardMaterial({ color: "#6a4526", roughness: 0.9 });
     const iron = new THREE.MeshStandardMaterial({ color: "#3a3640", metalness: 0.7, roughness: 0.45 });
     const part = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
       const mesh = new THREE.Mesh(geo, m);
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
-      cart.add(mesh);
+      standIn.add(mesh);
       return mesh;
     };
     part(new THREE.BoxGeometry(1.9, 0.22, 1.2), wood, 0, 0.5, 0);
-    part(new THREE.BoxGeometry(2.0, 0.1, 0.12), iron, 0, 0.42, 0.56);
-    part(new THREE.BoxGeometry(2.0, 0.1, 0.12), iron, 0, 0.42, -0.56);
+    part(new THREE.CylinderGeometry(0.75, 0.4, 0.5, 20), iron, 0, 1.0, 0);
     const wheels: THREE.Object3D[] = [];
-    for (const wx of [-0.62, 0.62])
-      for (const wz of [-0.5, 0.5]) {
-        const w = part(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 14), iron, wx, 0.3, wz);
-        w.rotation.x = Math.PI / 2;
-        wheels.push(w);
-      }
-    part(new THREE.CylinderGeometry(0.2, 0.3, 0.5, 12), iron, 0, 0.85, 0);
-    part(new THREE.CylinderGeometry(0.75, 0.4, 0.5, 20), iron, 0, 1.3, 0);
+    withModel("dark-harvest/harvest-cart", (o) => {
+      cart.remove(standIn);
+      // Drawn a little over its 2 tiles, so it reads from high above.
+      o.scale.setScalar(1.3);
+      cart.add(o);
+      o.traverse((n) => { if (/^wheel_\d/.test(n.name)) wheels.push(n); });
+    });
     const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.9, 0.3, 0.55);
-    fire.position.set(0, 1.6, 0);
+    fire.position.set(0, 1.4, 0);
     this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     cart.add(fire);
     const glow = glowSprite("#ffb040", 5, 0.35);
-    glow.position.set(0, 2, 0);
+    glow.position.set(0, 1.9, 0);
     cart.add(glow);
     const light = new THREE.PointLight("#ffb050", 14, 14, 1.6);
     light.position.set(0, 2.4, 0);
     cart.add(light);
     cart.visible = false;
     g.add(cart);
-    this.harvest = { cart, yaw: 0, wheels, arches: null, marks: [], cones: [] };
+    this.harvest = { cart, yaw: 0, wheels, at: null, arches: null, marks: [], cones: [] };
   }
 
   private drawHarvest(st: DrawState, time: number) {
@@ -2093,7 +2246,10 @@ export class World {
       hv.yaw += d * 0.2;
     }
     hv.cart.rotation.y = hv.yaw;
-    for (const w of hv.wheels) w.rotation.y -= 0.04 * c.speed;
+    // The wheels roll by the rail it has covered since the last frame (radius 0.2 in the model).
+    const rolled = hv.at ? Math.min(2, hv.at.distanceTo(hv.cart.position)) : 0;
+    (hv.at ??= new THREE.Vector3()).copy(hv.cart.position);
+    for (const w of hv.wheels) w.rotation.z -= rolled / (0.2 * 1.3);
     // Shut, on a light band: its fire burns low.
     hv.cart.children.forEach((o) => { if (o instanceof THREE.Points || o instanceof THREE.Sprite) o.visible = !c.shut; });
   }
@@ -2119,6 +2275,25 @@ export class World {
         part(new THREE.BoxGeometry(2.2, 0.16, 0.6), new THREE.MeshBasicMaterial({ color: GUILD_COLORS[a.guild]! }), 0, 3.5);
         // The curtain: dark cloth that takes no light.
         part(new THREE.PlaneGeometry(1.8, 2.9), new THREE.MeshBasicMaterial({ color: "#120a1c", side: THREE.DoubleSide }), 0, 1.5);
+        // The kit's curtained festival booth takes the stand-in's place, its trim in the guild's colour.
+        withModel("dark-harvest/festival-booth", (o) => {
+          one.clear();
+          o.traverse((n) => {
+            const mesh = n as THREE.Mesh, mat = mesh.material as THREE.MeshStandardMaterial | undefined;
+            if (!mesh.isMesh || !mat) return;
+            if (mat.map && !mat.emissiveMap) {
+              // Lit by its own stripes a little, like the rest of the kit, so it reads at night.
+              mat.emissiveMap = mat.map;
+              mat.emissive.set("#ffffff");
+              mat.emissiveIntensity = 0.5;
+            }
+            if (mat.name !== "booth_trim" && n.name !== "booth_trim") return;
+            const own = mat.clone();
+            own.color.set(GUILD_COLORS[a.guild]!);
+            mesh.material = own;
+          });
+          one.add(o);
+        });
         one.position.set(this.worldX(b, a.x), this.groundY(b, a.x, a.y), this.worldZ(b, a.y));
         // It stands across the way in from the middle of the map.
         one.rotation.y = Math.atan2(b.center.x - a.x, b.center.y - a.y);
@@ -3818,7 +3993,7 @@ export class World {
     // On the forge roads the terraces are slag: a shade lighter than the paving, not pale stone.
     const highSide = new THREE.MeshStandardMaterial({ color: forge ? "#3d2c22" : "#5c5546", roughness: 0.95 });
     const stairTop = new THREE.MeshStandardMaterial({ color: forge ? "#b98a52" : "#c9a35c", roughness: 0.85 });
-    if (b.tiles.includes(Tile.High)) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths");
+    if (b.tiles.includes(Tile.High) && !shrine.gimmicks.harvest) this.addTerraces(b, g, forge, !!shrine.gimmicks.maze, shrine.snow.length > 0, shrine.id === "six-hearths");
     const stairMat = [highSide, highSide, stairTop, highSide, highSide, highSide];
     let mazeStone: { top: THREE.MeshStandardMaterial; side: THREE.MeshStandardMaterial } | null = null, mazeLip: THREE.MeshStandardMaterial | null = null;
     // In a town, each block of wall is one building under one roof, not a house a tile.
@@ -4069,6 +4244,8 @@ export class World {
         if (t === Tile.Rock && fieldSet.size) continue;
         // A hedge maze's walls are one clipped hedge (addMaze).
         if (t === Tile.Wall && shrine.gimmicks.maze) continue;
+        // Harvest Cross lays its own corn, plateaus and ramps from its kit (addHarvest).
+        if (shrine.gimmicks.harvest && (t === Tile.Wall || t === Tile.Stair)) continue;
         if (t === Tile.Wall && (gateTiles.has(y * W + x) || cragSet.has(y * W + x) || snowSet.has(y * W + x) || rampartSet.has(y * W + x) || fieldSet.has(y * W + x))) continue;
         if (t === Tile.Wall) this.addProp(th.wall, wx, wz, 2.8, 2.2, seed);
         else if (t === Tile.Rock) {
@@ -4274,7 +4451,7 @@ export class World {
     }
 
     for (const r of shrine.rings) g.add(this.makeArches(b, r, th, wallTex));
-    if (shrine.hearths.length) {
+    if (shrine.hearths.length && !shrine.gimmicks.harvest) {
       // Bonfire hearths: a low round dais of stone with a ring of kerb stones and a bed of cold ash.
       const stone = new THREE.MeshStandardMaterial({ map: floorTex, color: "#b0a49a", roughness: 0.85 });
       const ash = new THREE.MeshStandardMaterial({ color: "#3a2a24", emissive: "#5a1a08", emissiveIntensity: 0.6, roughness: 1 });
