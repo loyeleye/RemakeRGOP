@@ -2,13 +2,21 @@
 description: Fix the bugs Ladi noted in-game with F1 (new notes in .devnotes/), one commit per fix
 ---
 
-Process the F1 bug notes in `.devnotes/` (they are gitignored, so they exist only in the clone where
-`npm run dev` was played). $ARGUMENTS
+Process Ladi's in-game bug notes. $ARGUMENTS
 
-1. List `.devnotes/*.json` and keep the ones whose `status` is `"new"`, oldest first. If there are
-   none, say so and stop.
+Notes land in one of two places:
+
+- **The private Lanternfall dev artifact** (built with `npm run build:dev-artifact`; slug
+  `dddb6457-41f8-416b-adac-aa232c6fa57e`, https://claude.ai/artifact/UPxdjBxPcywL2B1WkgdgDT). Read
+  them with the artifact db tools on that slug: `db_query` collection `devnotes` where
+  `status == "new"`, and `db_get devnoteShots/<name>` for the screenshot (a JPEG data URL in
+  `jpeg`; decode it to a file to look at it). Update a note with `db_write` on `devnotes/<name>`.
+- **`.devnotes/`** in a local clone where `npm run dev` was played (gitignored): `<name>.json`, and
+  `<name>.png` beside it.
+
+1. List the notes whose `status` is `"new"`, oldest first. If there are none, say so and stop.
 2. For each note, one at a time:
-   - Read the JSON and look at the screenshot it names (`screenshot`, same folder; it can be null).
+   - Read the note and look at the screenshot it names (`screenshot`; it can be null).
      The note is Ladi's words, typed or spoken (speech-to-text can mishear game words: read it
      against the state). The state, saved when F1 was pressed, is the main record; the picture
      shows what was on screen, minus the HUD (scores, buttons), whose text is in `game.hud`.
@@ -26,11 +34,11 @@ Process the F1 bug notes in `.devnotes/` (they are gitignored, so they exist onl
    - Run `npm run typecheck` and `npm test`.
    - Commit just that fix. Message: a short summary line, a blank line, then `Bug note: <note>`
      quoted exactly and `Devnote: <file name>`.
-   - Update the note's JSON: `status` to `"processed"`, and `fix` to
+   - Update the note (the JSON file, or the db document): `status` to `"processed"`, and `fix` to
      `{ "summary": "<what changed and why, one or two sentences>", "commit": "<short hash>", "at": "<ISO time>" }`.
      If you can't reproduce it or need Ladi's call, set `status` to `"needs-ladi"` and put the
      question in `fix.summary` instead, with no commit.
-3. Never commit anything inside `.devnotes/`. Never mark a note processed without a fix or a
+3. Never commit anything inside `.devnotes/` or the notes themselves. Never mark a note processed without a fix or a
    `needs-ladi` question.
 4. Finish with a short list: each note, what you did, and its commit, so a bad fix can be undone
    with one `git revert <hash>`.

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "tsx tools/build.ts",
+    "build:dev-artifact": "tsx tools/build.ts --dev-artifact",
     "start": "npm run build && tsx src/server/node.ts",
     "dev": "tsx tools/build.ts --dev && tsx watch src/server/node.ts --devnotes",
     "typecheck": "tsc --noEmit && tsc --noEmit -p cloudflare",

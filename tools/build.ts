@@ -5,8 +5,11 @@ import { join } from "node:path";
 import { execSync } from "node:child_process";
 
 const root = join(import.meta.dirname, "..");
-// --dev (npm run dev) builds in the F1 bug-note window. Every other build leaves it out entirely.
-const dev = process.argv.includes("--dev");
+// --dev (npm run dev) builds in the F1 bug-note window, saving to the local dev server.
+// --dev-artifact builds it for a private Claude artifact, saving to the artifact's database.
+// Every other build leaves it out entirely.
+const artifact = process.argv.includes("--dev-artifact");
+const dev = artifact || process.argv.includes("--dev");
 let commit = "unknown";
 try {
   commit = execSync("git rev-parse --short HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
@@ -25,6 +28,10 @@ await build({
   minify: true,
   sourcemap: true,
   outfile: join(dist, "app.js"),
-  define: { __DEV_NOTES__: String(dev), __BUILD_COMMIT__: JSON.stringify(commit) },
+  define: {
+    __DEV_NOTES__: String(dev),
+    __DEV_NOTES_SINK__: JSON.stringify(artifact ? "artifact" : "server"),
+    __BUILD_COMMIT__: JSON.stringify(commit),
+  },
 });
-console.log(dev ? "built dist/ (dev: F1 bug notes on)" : "built dist/");
+console.log(artifact ? "built dist/ (dev: bug notes save to the artifact database)" : dev ? "built dist/ (dev: F1 bug notes on)" : "built dist/");
