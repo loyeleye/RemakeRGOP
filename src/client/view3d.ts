@@ -2152,26 +2152,58 @@ export class World {
     lay("stook", stooks);
     lay("hay-bale", bales);
     if (tufts.length) {
-      // Each tuft is one card of blades facing the view and leaning back a little, so from above it shows its
-      // face and not its edge. It takes no light: pale lavender-grey, a shade of its own to each.
-      // Rooted: each tuft is dark where it leaves the soil and pales toward its tips, and its foot is set a little into the ground.
+      // A field, not tufts: each card is a stretch of a long row of single blades, drawn here blade by blade, every one
+      // its own height, lean and shade. Rows overlap front to back, so only tips and the odd gap show, and the
+      // foot of a row is lost in the one before it. Dark where the blades leave the soil, pale at their tips.
+      const BW = 1024, BH = 256, bc = document.createElement("canvas");
+      bc.width = BW;
+      bc.height = BH;
+      const bk = bc.getContext("2d")!;
+      for (let n = 0; n < 560; n++) {
+        const r1 = hash(n * 3 + 1, 17), r2 = hash(n * 7 + 2, 29), r3 = hash(n * 11 + 5, 41), r4 = hash(n * 13 + 3, 53);
+        const x0 = r1 * BW, tall = BH * (0.4 + r2 * r2 * 0.58), lean = (r3 - 0.5) * 110 * (0.35 + r2), wide = 1.3 + r4 * 1.7, v = 120 + r4 * 95;
+        const grad = bk.createLinearGradient(0, BH, 0, BH - tall);
+        grad.addColorStop(0, `rgb(${v * 0.5},${v * 0.5},${v * 0.6})`);
+        grad.addColorStop(1, `rgb(${v},${v * 0.98},${Math.min(255, v * 1.08)})`);
+        bk.fillStyle = grad;
+        // Drawn three times across the seam, so the row repeats without a join.
+        for (const off of [-BW, 0, BW]) {
+          const x = x0 + off;
+          bk.beginPath();
+          bk.moveTo(x - wide, BH);
+          bk.quadraticCurveTo(x - wide * 0.7 + lean * 0.15, BH - tall * 0.6, x + lean, BH - tall);
+          bk.quadraticCurveTo(x + wide * 0.7 + lean * 0.15, BH - tall * 0.6, x + wide, BH);
+          bk.fill();
+        }
+      }
+      const blades = new THREE.CanvasTexture(bc);
+      blades.colorSpace = THREE.SRGBColorSpace;
+      blades.wrapS = THREE.RepeatWrapping;
+      blades.anisotropy = 4;
       const card = new THREE.PlaneGeometry(1, 1, 1, 4);
-      card.translate(0, 0.46, 0);
+      card.translate(0, 0.47, 0);
       const shade = new Float32Array(card.attributes.position!.count * 3);
-      for (let i = 0; i < card.attributes.position!.count; i++) shade.fill(0.16 + 0.84 * Math.min(1, Math.max(0, card.attributes.position!.getY(i)) / 0.55) ** 1.3, i * 3, i * 3 + 3);
+      for (let i = 0; i < card.attributes.position!.count; i++) shade.fill(0.2 + 0.8 * Math.min(1, Math.max(0, card.attributes.position!.getY(i)) / 0.6) ** 1.2, i * 3, i * 3 + 3);
       card.setAttribute("color", new THREE.BufferAttribute(shade, 3));
       card.rotateX(-0.5);
-      const blades = tex("textures/harvest-grass.webp", 1);
-      blades.wrapS = blades.wrapT = THREE.ClampToEdgeWrapping;
       tufts.sort((a, b2) => a.z - b2.z);
-      const field = new THREE.InstancedMesh(card, new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.1, transparent: true, side: THREE.DoubleSide, vertexColors: true }), tufts.length);
+      const mat = new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.1, transparent: true, side: THREE.DoubleSide, vertexColors: true });
+      // Each card shows its own stretch of the row: a fifth of it, starting anywhere.
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aCut;\nvarying float vAcross;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvMapUv.x = uv.x * 0.2 + aCut;\nvAcross = uv.x;");
+        // A card's two ends thin out to nothing, so no row ends in a straight cut.
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vAcross;").replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.a *= smoothstep(0.0, 0.22, vAcross) * smoothstep(1.0, 0.78, vAcross);");
+      };
+      const field = new THREE.InstancedMesh(card, mat, tufts.length), cuts = new Float32Array(tufts.length);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
       tufts.forEach((p, i) => {
-        m.compose(at.set(p.x, p.y ?? 0, p.z), q, sc.set((p.rot! < 0.5 ? 1 : -1) * p.sx!, p.sy!, 1));
+        m.compose(at.set(p.x, p.y ?? 0, p.z), q, sc.set(p.sx! * 1.3, p.sy! * 1.05, 1));
         field.setMatrixAt(i, m);
         const v = 0.62 + p.rot! * 0.3;
-        field.setColorAt(i, tint.setRGB(0.78 * v, 0.76 * v, 1.0 * v));
+        field.setColorAt(i, tint.setRGB(v, v, v));
+        cuts[i] = hash(i * 5 + 3, i * 3 + 1);
       });
+      card.setAttribute("aCut", new THREE.InstancedBufferAttribute(cuts, 1));
       field.frustumCulled = false;
       g.add(field);
     }
