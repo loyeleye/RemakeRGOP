@@ -889,7 +889,7 @@ export interface GameSnapshot {
   };
   players: {
     /** Dark Harvest: their role and its clocks, in ticks left. `lock` and `hover` are sent to themselves only. */
-    hv?: { role: HarvestRole["role"]; face: number; charge?: number; aim?: number; gazed?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; left?: number; hover?: [number, number]; quarter?: number };
+    hv?: { role: HarvestRole["role"]; face: number; charge?: number; aim?: number; gazed?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -1090,6 +1090,8 @@ export class Game {
   hedgesThin = 0;
   /** Teleport stones: tile index to its partner's. */
   private stones = new Map<number, number>();
+  /** Dark Harvest's lantern lines: a post's tile index to the far post. */
+  private linePosts = new Map<number, Pt>();
   fists: Fist[] = [];
   /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
   darkAt = 0;
@@ -1243,6 +1245,7 @@ export class Game {
     });
     if (this.opts.powerups) this.tokenSpots = this.fairSpots();
     if (gm.maze) this.growMaze();
+    else this.pairStones();
     if (opts.bonfire) {
       // Open ground away from the brazier that's fair to every guild's start.
       // Spots fair to every guild, off the brazier, with the whole ring on open, dry ground.
@@ -1347,6 +1350,7 @@ export class Game {
     if (g?.nightfall) this.nightTick();
     if (g?.thinIce) this.iceTick();
     if (this.stones.size) this.stoneTick();
+    if (this.linePosts.size) this.lineTick();
     if (this.hedges.length) this.hedgeTick();
     if (this.fists.length) this.fistTick();
     if (this.lanterns.length) this.lanternTick();
@@ -1685,14 +1689,19 @@ export class Game {
     if (changed) b.version++;
   }
 
+  private pairStones() {
+    const W = this.board.width;
+    for (const [ax, ay, bx, by] of this.shrine.gimmicks.stones ?? []) {
+      this.stones.set(ay! * W + ax!, by! * W + bx!);
+      this.stones.set(by! * W + bx!, ay! * W + ax!);
+    }
+  }
+
   /** Thornwood Maze: find the thin hedges, pair the stones, and set out the fists and roamers. */
   private growMaze() {
     const b = this.board, W = b.width, gm = this.shrine.gimmicks;
     for (const h of mazePlan(this.shrine)) this.hedges.push({ tiles: h.tiles, under: h.under, cut: 0, downUntil: 0, kind: h.kind, hearth: h.hearth, group: h.group, solid: h.kind === "old" });
-    for (const [ax, ay, bx, by] of gm.stones ?? []) {
-      this.stones.set(ay! * W + ax!, by! * W + bx!);
-      this.stones.set(by! * W + bx!, ay! * W + ax!);
-    }
+    this.pairStones();
     const c = b.center;
     (gm.groves ?? []).forEach(([fx, fy, px, py], i) => {
       const prize = pt(c.x + px!, c.y + py!);
@@ -1746,11 +1755,35 @@ export class Game {
     }
   }
 
+  /** Is this tile on one of Dark Harvest's light bands? */
+  onBand(q: Pt) {
+    const plan = this.shrine.gimmicks.harvest, c = this.board.center;
+    return !!plan && inBand(plan, q.x - c.x, q.y - c.y);
+  }
+
+  /** Dark Harvest: a gatherer who walks onto a lantern line's post takes the line, and slides to the far post. */
+  private lineTick() {
+    const W = this.board.width;
+    for (const p of this.players) {
+      const h = p.hv;
+      if (!h || h.role !== "gatherer" || h.ride || h.rode === this.tick || !p.moved || samePt(p.pos, p.prev)) continue;
+      const to = this.linePosts.get(p.pos.y * W + p.pos.x);
+      if (!to) continue;
+      // Every tile of the straight run, so the slide is drawn tile by tile and a gaze can still find them.
+      const n = Math.max(Math.abs(to.x - p.pos.x), Math.abs(to.y - p.pos.y));
+      h.ride = Array.from({ length: n }, (_, i) => pt(Math.round(p.pos.x + ((to.x - p.pos.x) * (i + 1)) / n), Math.round(p.pos.y + ((to.y - p.pos.y) * (i + 1)) / n)));
+      p.action = { kind: "idle" };
+      p.beam = null;
+      p.path = [];
+      p.pathGoal = null;
+    }
+  }
+
   /** Arrive on a teleport stone on foot and you are at its partner; step off and on again to go back. */
   private stoneTick() {
     const W = this.board.width;
     for (const p of this.players) {
-      if (!p.moved || samePt(p.pos, p.prev)) continue;
+      if (!p.moved || samePt(p.pos, p.prev) || (p.hv && p.hv.role !== "gatherer")) continue;
       const to = this.stones.get(p.pos.y * W + p.pos.x);
       if (to === undefined) continue;
       p.portFrom = p.pos;
@@ -2304,7 +2337,9 @@ export class Game {
   }
 
   private walk(p: Lamplighter) {
-    const steps = p.run && p.mudUntil <= this.tick ? (p.speedUntil > this.tick ? POWER.speedSteps : 2) : 1;
+    // Dark Harvest: the light bands are the highway, a run on one is a tile a tick quicker.
+    const hw = this.cart && this.onBand(p.pos) ? HARVEST.bandRun : 2;
+    const steps = p.run && p.mudUntil <= this.tick ? (p.speedUntil > this.tick ? Math.max(POWER.speedSteps, hw) : hw) : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       // In the maze a hedge may have grown across the way since the path was found: find another.
       if (this.hedges.length && !this.board.canStep(p.pos, p.path[0]!.x - p.pos.x, p.path[0]!.y - p.pos.y, Mover.Walker)) {
@@ -2614,7 +2649,7 @@ export class Game {
     p.pathGoal = null;
     p.hurtAt = this.tick;
     p.hurtBy = "eye";
-    if (p.hv) (p.hv.defUntil = 0), (p.hv.flames = 0), (p.hv.strike = null);
+    if (p.hv) (p.hv.defUntil = 0), (p.hv.flames = 0), (p.hv.strike = null), (p.hv.ride = null);
   }
 
   /** A mask's way to `to` without leaving its quarter: as near as its quarter lets it get. */
@@ -2661,6 +2696,7 @@ export class Game {
     const left = (until: number) => (until > this.tick ? until - this.tick : undefined);
     return {
       role: h.role,
+      ride: h.ride ? true : undefined,
       face: h.face,
       charge: h.charge ? Math.max(0, h.charge.at - this.tick) : undefined,
       gazed: h.gazed === this.tick || undefined,
@@ -2671,7 +2707,7 @@ export class Game {
       lock: left(h.lock),
       left: h.role === "choosing" ? Math.max(0, HARVEST.choose - (this.tick - h.since)) : h.role === "landing" ? Math.max(0, HARVEST.warn - (this.tick - h.since)) : h.role === "down" ? Math.max(0, HARVEST.down - (this.tick - h.since)) : undefined,
       hover: h.hover ? [h.hover.x, h.hover.y] : undefined,
-      quarter: h.role === "mask" ? h.quarter : undefined,
+      quarter: (h.role === "mask" || h.role === "choosing") && h.quarter >= 0 ? h.quarter : undefined,
     };
   }
 
@@ -2699,12 +2735,16 @@ export class Game {
         return true;
       case "choosing": {
         still();
-        if (o?.k === "hover" && this.board.inside(pt(o.x, o.y))) h.hover = pt(o.x, o.y);
-        let land = o?.k === "land" && this.canLand(pt(o.x, o.y)) ? pt(o.x, o.y) : null;
+        // Two steps. First a quarter, seeing nothing new; it is final, and the clock starts again.
+        // Then a spot in it, with a look round wherever they point, in that quarter only.
+        const inQ = (x: number, y: number) => harvestQuarter(plan, x - c.x, y - c.y) === h.quarter;
+        if (h.quarter < 0) {
+          if (o?.k === "quarter") (h.quarter = o.q), (h.since = this.tick);
+        } else if (o?.k === "hover" && this.board.inside(pt(o.x, o.y)) && inQ(o.x, o.y)) h.hover = pt(o.x, o.y);
+        let land = h.quarter >= 0 && o?.k === "land" && inQ(o.x, o.y) && this.canLand(pt(o.x, o.y)) ? pt(o.x, o.y) : null;
         if (!land && this.tick - h.since >= HARVEST.choose) {
-          // No choice made: the quarter they last looked at, or else the nearer of the two beside their home.
-          const looked = h.hover ? harvestQuarter(plan, h.hover.x - c.x, h.hover.y - c.y) : -1;
-          const q = looked >= 0 ? looked : [0, 1, 2, 3].reduce((a, k) => (cheb(this.edgeLanding(k), p.pos) < cheb(this.edgeLanding(a), p.pos) ? k : a), 0);
+          // Out of time: the edge of the quarter they chose, or else of the nearer one beside their home.
+          const q = h.quarter >= 0 ? h.quarter : [0, 1, 2, 3].reduce((a, k) => (cheb(this.edgeLanding(k), p.pos) < cheb(this.edgeLanding(a), p.pos) ? k : a), 0);
           land = this.edgeLanding(q);
         }
         if (land) {
@@ -2731,6 +2771,17 @@ export class Game {
       case "mask":
         return this.maskTick(p, h, cmd);
       case "gatherer": {
+        if (h.ride) {
+          // On the line: no steering, no staff, no stopping until the far post.
+          still();
+          const got = h.ride.splice(0, HARVEST.lineSpeed);
+          const at = got[got.length - 1]!;
+          p.facing = pt(sign(at.x - p.pos.x), sign(at.y - p.pos.y));
+          p.pos = at;
+          p.moved = true;
+          if (h.ride.length === 0) (h.ride = null), (h.rode = this.tick);
+          return true;
+        }
         if (h.defUntil && h.defUntil <= this.tick) (h.defUntil = 0), (h.flames = 0), (h.strike = null);
         const defender = h.defUntil > this.tick;
         const arch = this.arches[p.guild];
@@ -2739,6 +2790,7 @@ export class Game {
           h.role = "choosing";
           h.since = this.tick;
           h.hover = null;
+          h.quarter = -1;
           return true;
         }
         if (o?.k === "burn") {
@@ -2890,6 +2942,11 @@ export class Game {
       const home = this.braziers.find((z) => z.home === g);
       return home ? this.nearestFree(archOf(this.board, home.pos), 0) : null;
     });
+    for (const [a, b] of plan.lines) {
+      const A = pt(c.x + a![0]!, c.y + a![1]!), B = pt(c.x + b![0]!, c.y + b![1]!);
+      this.linePosts.set(A.y * this.board.width + A.x, B);
+      this.linePosts.set(B.y * this.board.width + B.x, A);
+    }
     for (const p of this.players) p.hv = this.freshRole();
   }
 

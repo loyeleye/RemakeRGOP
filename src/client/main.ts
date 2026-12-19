@@ -11,6 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
+import { quarterOf } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -841,6 +842,12 @@ let hvSpot: { x: number; y: number } | null = null;
 let hvHover = { x: -1, y: -1, at: 0 };
 let hvRole = "";
 let hvScale = 0;
+let hvZoomed = false;
+/** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), or -1 on a light band. */
+function hvQuarterAt(x: number, y: number): number {
+  const plan = room ? shrineById(room.shrine).gimmicks.harvest : undefined;
+  return plan && cam.board ? quarterOf(plan, x - Math.floor(cam.board.width / 2), y - Math.floor(cam.board.height / 2)) : -1;
+}
 let hvKey = "";
 const hvMine = () => (snap?.harvest ? snap.players.find((q) => q.id === me) : undefined);
 const hvSecs = (ticks: number | undefined) => Math.ceil(((ticks ?? 0) * TICK_MS) / 1000);
@@ -852,6 +859,17 @@ function harvestTap(sx: number, sy: number): boolean {
   const tt = cam.toTile(sx, sy);
   const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
   if (h.role === "choosing") {
+    const q = hvQuarterAt(at.x, at.y);
+    // First the quarter, which is final. Nothing new is shown until it is chosen.
+    if (h.quarter === undefined) {
+      if (q >= 0) act({ hv: { k: "quarter", q } });
+      else toast("Pick one of the four dark quarters");
+      return true;
+    }
+    if (q !== h.quarter) {
+      toast("You chose this quarter. Pick a spot inside it");
+      return true;
+    }
     // A mouse looks by hovering, so a click lands. A finger looks by tapping, and the button lands.
     if (document.body.classList.contains("touch")) {
       hvSpot = at;
@@ -921,14 +939,23 @@ function renderHarvest() {
     hvRole = h.role;
     hvAim = null;
     hvSpot = null;
+    hvZoomed = false;
+  }
+  // The quarter is chosen: the view moves in on it.
+  if (h.role === "choosing" && h.quarter !== undefined && !hvZoomed && cam.board) {
+    hvZoomed = true;
+    const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][h.quarter]!;
+    cam.scale *= 1.8;
+    cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
+    cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
   }
   const btns: { k: string; label: string; on?: boolean; off?: boolean }[] = [];
   let text = "";
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
   if (h.role === "choosing") {
-    text = `Choose where to land in a dark quarter: ${hvSecs(h.left)}s`;
-    if (document.body.classList.contains("touch")) btns.push({ k: "land", label: "Land here", off: !hvSpot });
+    text = h.quarter === undefined ? `Pick a dark quarter. The choice is final: ${hvSecs(h.left)}s` : `Choose where to land in this quarter: ${hvSecs(h.left)}s`;
+    if (h.quarter !== undefined && document.body.classList.contains("touch")) btns.push({ k: "land", label: "Land here", off: !hvSpot });
   } else if (h.role === "landing") text = `Landing in ${hvSecs(h.left)}s`;
   else if (h.role === "down") text = `Your mask was put out. Back home in ${hvSecs(h.left)}s`;
   else if (h.role === "mask") {
@@ -1053,7 +1080,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (!p) {
     if (e.pointerType === "mouse") hoverWisp = targetAt(e.clientX, e.clientY)?.wisp ?? null;
     // Dark Harvest, choosing a landing: the mouse is your look at the ground below.
-    if (e.pointerType === "mouse" && hvMine()?.hv?.role === "choosing") {
+    if (e.pointerType === "mouse" && hvMine()?.hv?.role === "choosing" && hvMine()?.hv?.quarter !== undefined) {
       const tt = cam.toTile(e.clientX, e.clientY), hx = Math.floor(tt.x), hy = Math.floor(tt.y), now = performance.now();
       if ((hx !== hvHover.x || hy !== hvHover.y) && now - hvHover.at > 250) {
         hvHover = { x: hx, y: hy, at: now };

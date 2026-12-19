@@ -6,6 +6,10 @@ import { pt, type Board, type Pt } from "./board.js";
 export interface HarvestPlan {
   home: number;
   rail: number;
+  /** A light band's half-width: this at the centre, and this much more at the homes. */
+  band: readonly [number, number];
+  /** Lantern lines: a cable between two posts (from the centre). Come to a post and you slide to the other. */
+  lines: readonly (readonly (readonly number[])[])[];
 }
 
 /**
@@ -18,7 +22,7 @@ export interface HarvestPlan {
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
-  gazeCharge: 5, gazeLen: 7, eat: 4, defFor: 25, flames: 3, arch: 6 } as const;
+  gazeCharge: 5, gazeLen: 7, eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6 } as const;
 
 /**
  * The roles. Everyone starts a gatherer. At the curtained arch at home (`arch` tiles past the home
@@ -33,6 +37,7 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
  */
 export type HarvestOrder =
   | { k: "arch" }
+  | { k: "quarter"; q: number }
   | { k: "hover"; x: number; y: number }
   | { k: "land"; x: number; y: number }
   | { k: "gaze"; x: number; y: number }
@@ -48,6 +53,10 @@ export interface HarvestRole {
   hover: Pt | null;
   land: Pt | null;
   quarter: number;
+  /** On a lantern line: the tiles still to slide over, last one the far post. */
+  ride?: Pt[] | null;
+  /** The tick they last came off a line (so the far post doesn't send them straight back). */
+  rode?: number;
   /** A mask's facing, in radians (0 is east, a quarter turn is south). */
   face: number;
   /** The gaze: where it is aimed and the tick it goes off. */
@@ -89,7 +98,7 @@ export function archOf(board: Board, home: Pt): Pt {
 /** Half the width of a light band at (dx, dy) from the centre: wide at the homes, a tile at the centre. */
 export function bandHalf(plan: HarvestPlan, dx: number, dy: number): number {
   const d = Math.hypot(dx, dy) / Math.hypot(plan.home, plan.home);
-  return 1 + 7.5 * Math.min(1, d) ** 1.3;
+  return plan.band[0] + plan.band[1] * Math.min(1, d) ** 1.3;
 }
 
 /** Is this spot (from the centre) on a light band? */

@@ -1288,11 +1288,11 @@ describe("Dark Harvest", () => {
     return w;
   };
 
-  it("builds a square of four corners for two, three and four guilds, with thirteen braziers and a cart", () => {
+  it("builds a square of four corners for two, three and four guilds, with thirty-three braziers and a cart", () => {
     for (const teams of [2, 3, 4]) {
       const g = start(teams);
-      expect(g.board.width, `${teams}`).toBe(101);
-      expect(g.braziers, `${teams}`).toHaveLength(13);
+      expect(g.board.width, `${teams}`).toBe(201);
+      expect(g.braziers, `${teams}`).toHaveLength(33);
       expect(g.braziers.filter((z) => z.worth === 2), `${teams}`).toHaveLength(1);
       expect(g.braziers.filter((z) => z.home >= 0), `${teams}`).toHaveLength(teams);
       expect(g.cart, `${teams}`).not.toBeNull();
@@ -1314,10 +1314,10 @@ describe("Dark Harvest", () => {
         }
       }
       const beside = (h: { x: number; y: number }) => Math.min(...DIRS.map((dir) => d[(h.y + 2 * dir.y) * W + h.x + 2 * dir.x]!).filter((v) => v >= 0));
-      const out = s.hearths.filter((h) => Math.max(Math.abs(h.x - b.center.x), Math.abs(h.y - b.center.y)) < 36).map(beside).sort((x, y) => x - y);
+      const out = s.hearths.filter((h) => Math.max(Math.abs(h.x - b.center.x), Math.abs(h.y - b.center.y)) < 72).map(beside).sort((x, y) => x - y);
       return out;
     });
-    expect(walks[0]!.length).toBe(9);
+    expect(walks[0]!.length).toBe(21);
     for (const w of walks.slice(1)) w.forEach((steps, i) => expect(Math.abs(steps - walks[0]![i]!), `brazier ${i}`).toBeLessThanOrEqual(3));
   });
 
@@ -1409,6 +1409,49 @@ describe("Dark Harvest bots", () => {
   });
 });
 
+describe("Dark Harvest travel", () => {
+  const start = () => new Game(shrineFor("dark-harvest", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3, 2, { harvest: true, roundTicks: 5000 });
+  const C = 100;
+
+  it("a run on a light band is a tile a tick quicker than a run in the dark", () => {
+    const g = start(), p = g.players[0]!;
+    p.pos = p.prev = pt(C - 60, C - 60);
+    p.run = true;
+    g.command(1, { action: { kind: "walk", to: pt(C - 30, C - 30) } });
+    for (let i = 0; i < 5; i++) g.step();
+    expect(p.pos).toEqual(pt(C - 60 + 5 * HARVEST.bandRun, C - 60 + 5 * HARVEST.bandRun));
+  });
+
+  it("a lantern line carries a gatherer from post to post, and a teleport stone to the one straight across", () => {
+    const g = start(), p = g.players[0]!, plan = g.shrine.gimmicks.harvest!;
+    const [a, b] = plan.lines[0]!.map((q) => pt(C + q[0]!, C + q[1]!)) as [ReturnType<typeof pt>, ReturnType<typeof pt>];
+    p.pos = p.prev = pt(a.x + 1, a.y);
+    g.command(1, { action: { kind: "walk", to: a } });
+    g.step();
+    expect(p.pos).toEqual(a);
+    const far = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    // No steering on the way: an order to walk off is ignored until the far post.
+    g.command(1, { action: { kind: "walk", to: pt(a.x + 5, a.y) } });
+    for (let i = 0; i < Math.ceil(far / HARVEST.lineSpeed) - 1; i++) g.step();
+    expect(p.hv!.ride).toBeTruthy();
+    g.step();
+    expect(p.pos).toEqual(b);
+    expect(p.hv!.ride).toBeFalsy();
+    // Arriving doesn't send them straight back.
+    g.step();
+    g.step();
+    expect(p.pos).toEqual(b);
+    const [sx, sy, tx, ty] = g.shrine.gimmicks.stones![0]!;
+    expect(g.board.passable(pt(sx!, sy!), Mover.Walker)).toBe(true);
+    p.pos = p.prev = pt(sx! + 1, sy!);
+    g.command(1, { action: { kind: "walk", to: pt(sx!, sy!) } });
+    g.step();
+    g.step();
+    expect(p.pos).toEqual(pt(tx!, ty!));
+    expect(tx! + sx!).toBe(2 * C);
+  });
+});
+
 describe("Dark Harvest roles", () => {
   const roster = [1, 2, 3, 4, 5, 6].map((id) => ({ id, guild: (id < 5 ? 0 : 1) as 0 | 1, name: `P${id}` }));
   const start = () => new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, roundTicks: 5000 });
@@ -1428,6 +1471,8 @@ describe("Dark Harvest roles", () => {
     g.command(id, { hv: { k: "arch" } });
     g.step();
     expect(p.hv!.role).toBe("choosing");
+    g.command(id, { hv: { k: "quarter", q: 0 } });
+    g.step();
     g.command(id, { hv: { k: "land", x, y } });
     g.step();
     expect(p.hv!.role).toBe("landing");
@@ -1448,7 +1493,7 @@ describe("Dark Harvest roles", () => {
   };
 
   it("a gatherer at the arch takes a mask: a look, a marked landing, and down they come, unseen until then", () => {
-    const g = start(), spot = open(g, 50, 14);
+    const g = start(), spot = open(g, 100, 20);
     const p = who(g, 1);
     // Away from the arch nothing happens.
     g.command(1, { hv: { k: "arch" } });
@@ -1462,11 +1507,31 @@ describe("Dark Harvest roles", () => {
     expect(g.snapshotFor(5).players.some((q) => q.id === 1)).toBe(false);
     set(g, 5, spot.x + 2, spot.y);
     expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(false);
+    // Before a quarter is chosen there is no look and no landing.
+    g.command(1, { hv: { k: "hover", x: spot.x, y: spot.y } });
+    g.step();
+    expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(false);
+    g.command(1, { hv: { k: "land", x: spot.x, y: spot.y } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    // The quarter is final: a second choice changes nothing, and the look stays inside it.
+    g.command(1, { hv: { k: "quarter", q: 0 } });
+    g.step();
+    g.command(1, { hv: { k: "quarter", q: 2 } });
+    g.step();
+    expect(p.hv!.quarter).toBe(0);
+    const far = set(g, 6, spot.x, 200 - spot.y);
+    g.command(1, { hv: { k: "hover", x: far.pos.x, y: far.pos.y } });
+    g.step();
+    expect(g.snapshotFor(1).players.some((q) => q.id === 6)).toBe(false);
+    g.command(1, { hv: { k: "land", x: far.pos.x, y: far.pos.y } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
     g.command(1, { hv: { k: "hover", x: spot.x, y: spot.y } });
     g.step();
     expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(true);
     // The light is no place to land.
-    g.command(1, { hv: { k: "land", x: 20, y: 20 } });
+    g.command(1, { hv: { k: "land", x: 40, y: 40 } });
     g.step();
     expect(p.hv!.role).toBe("choosing");
     g.command(1, { hv: { k: "land", x: spot.x, y: spot.y } });
@@ -1495,14 +1560,14 @@ describe("Dark Harvest roles", () => {
   });
 
   it("a mask keeps to its quarter, and its gaze sends a gatherer home and eats rival wisps", () => {
-    const g = start(), spot = open(g, 50, 16);
+    const g = start(), spot = open(g, 100, 24);
     const m = mask(g, 1, spot.x, spot.y);
     // Ordered across the light, it gets as near as its quarter lets it and no farther.
-    g.command(1, { action: { kind: "walk", to: pt(80, 50) } });
-    steps(g, 60);
+    g.command(1, { action: { kind: "walk", to: pt(160, 100) } });
+    steps(g, 120);
     expect(g.canLand(m.pos)).toBe(true);
     expect(m.hv!.quarter).toBe(0);
-    expect(m.pos.y).toBeLessThan(50);
+    expect(m.pos.y).toBeLessThan(100);
     // Back in the open: a rival and a rival wisp three tiles east, in plain view.
     m.pos = m.prev = spot;
     g.command(1, { action: { kind: "idle" } });
@@ -1525,7 +1590,7 @@ describe("Dark Harvest roles", () => {
   });
 
   it("a mask eats a still rival wisp it stands by in four ticks, and takes the mask off in five", () => {
-    const g = start(), spot = open(g, 50, 16);
+    const g = start(), spot = open(g, 100, 24);
     const m = mask(g, 1, spot.x, spot.y);
     const i = g.wisps.findIndex((q) => q.guild === 1), w = g.wisps[i]!;
     w.pos = w.prev = pt(spot.x + 3, spot.y);
@@ -1546,7 +1611,7 @@ describe("Dark Harvest roles", () => {
   });
 
   it("burning a wisp of your own makes a defender, who loses a flame to a gaze and puts a mask out from behind", () => {
-    const g = start(), spot = open(g, 50, 16);
+    const g = start(), spot = open(g, 100, 24);
     const m = mask(g, 1, spot.x, spot.y);
     const d = set(g, 5, spot.x + 3, spot.y);
     const i = g.wisps.findIndex((q) => q.guild === 1), w = g.wisps[i]!;

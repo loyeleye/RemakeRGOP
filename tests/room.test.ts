@@ -265,8 +265,8 @@ describe("room", () => {
     for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
     const sa = a.last("tick")!.snap, mine = sa.players.find((p) => p.name === "Ada")!.guild;
     expect(sa.harvest).toBeDefined();
-    expect(sa.wisps.filter((w) => w.guild === mine)).toHaveLength(12);
-    expect(sa.wisps.filter((w) => w.guild !== mine).length).toBeLessThan(12);
+    expect(sa.wisps.filter((w) => w.guild === mine)).toHaveLength(26);
+    expect(sa.wisps.filter((w) => w.guild !== mine).length).toBeLessThan(26);
   });
 
   it("Thornwood Maze is redrawn for every round, and tells each screen which maze it is", () => {

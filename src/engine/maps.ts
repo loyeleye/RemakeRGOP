@@ -19,6 +19,8 @@ import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
 import { HARVEST, inBand, railLoop, type HarvestPlan } from "./harvest.js";
+/** The Dark Harvest plan counts from the centre of its square. */
+const HV_C = (DARK_HARVEST.size - 1) / 2;
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
 
 /** A set piece from a shrine's model kit. */
@@ -1643,10 +1645,10 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // Drawn whole by tools/dark-harvest-plan.py: a guild home in each corner, light along both diagonals, dark quarters between.
     scale: 1,
     rings: [],
-    gimmicks: { harvest: { home: DARK_HARVEST.home, rail: DARK_HARVEST.rail } },
+    gimmicks: { harvest: { home: DARK_HARVEST.home, rail: DARK_HARVEST.rail, band: DARK_HARVEST.band, lines: DARK_HARVEST.lines }, stones: DARK_HARVEST.stones.map(([a, b, c, d]) => [a + HV_C, b + HV_C, c + HV_C, d + HV_C]) },
     modes: ["harvest"],
-    wisps: 12,
-    spawnBand: [8, 70],
+    wisps: 26,
+    spawnBand: [8, 140],
     rows: [],
     fullRows: DARK_HARVEST_TWO_ROWS,
     fourRows: DARK_HARVEST_ROWS,
