@@ -1957,21 +1957,53 @@ export class World {
     const img = k.createImageData(W * S, H * S), px = img.data;
     // Where the long pale grass lies is the game's own rule (grassAt): whoever stands in it is hard to see.
     const drift = grassAt;
-    // What lies where, four dots to the tile: red is the packed earth of an avenue, green the pale grass.
+    // What lies where, four dots to the tile: red is the packed earth of an avenue, green the pale grass, blue the shade of the corn.
     const M = 4, mask = new Uint8Array(W * M * H * M * 4);
+    const cornAt = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < W && ty < H && b.tiles[ty * W + tx] === Tile.Wall;
     for (let y = 0; y < H * M; y++)
       for (let x = 0; x < W * M; x++) {
         const dx = (x + 0.5) / M - c.x - 0.5, dy = (y + 0.5) / M - c.y - 0.5, o = ((H * M - 1 - y) * W * M + x) * 4;
+        // Blue is the shade a stand of corn keeps: full under it, gone most of a tile out from its edge.
+        const fx = (x + 0.5) / M, fy = (y + 0.5) / M, ix = Math.floor(fx), iy = Math.floor(fy);
+        let shade = 0;
+        for (let ty = iy - 1; ty <= iy + 1 && shade < 1; ty++)
+          for (let tx = ix - 1; tx <= ix + 1; tx++)
+            if (cornAt(tx, ty)) shade = Math.max(shade, 1 - Math.hypot(Math.max(tx - fx, 0, fx - tx - 1), Math.max(ty - fy, 0, fy - ty - 1)) / 0.7);
         const into = bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
         const lit = Math.min(1, Math.max(0, into * 1.5 + 0.5 + (hash(x * 7 + 3, y * 13 + 1) - 0.5) * 0.5));
         mask[o] = lit * 255;
         // The grass stands on its own ground, never ploughed, which runs a little way past the last blades and breaks up at its edge.
-        mask[o + 1] = Math.min(1, Math.max(0, (drift(dx, dy) + 0.045) * 26 + (hash(x * 5 + 1, y * 3 + 2) - 0.5) * 0.9)) * 255 * (1 - lit);
-        mask[o + 2] = 0;
+        // (Not under corn: a stand of it was sown in ploughed earth, even where the grass has since come up round it.)
+        mask[o + 1] = Math.min(1, Math.max(0, (drift(dx, dy) + 0.045) * 26 + (hash(x * 5 + 1, y * 3 + 2) - 0.5) * 0.9)) * 255 * (1 - lit) * (1 - shade);
+        mask[o + 2] = shade * 255;
         mask[o + 3] = 255;
       }
     /** Pools of light on the ground, in tiles: where, how far, what colour. Painted into the ground's light sheet. */
     const pools: [number, number, number, string][] = [];
+    /** The ground's sheet of night light. It is painted last, once every fire and lantern has added its pool; the corn and the grass read it too, where they stand. */
+    const nightLight: { value: THREE.Texture | null } = { value: null };
+    const tilesU = { value: new THREE.Vector2(W, H) };
+    /**
+     * What every row of plants here asks of its material. Each card shows its own stretch (`span`) of one long strip
+     * of drawing; its two ends thin away to nothing, so no row ends in a straight cut; and it takes the night's light
+     * at its foot (`lit` is the GLSL that turns the sheet's colour there, `nightGlow`, into what the card is multiplied by).
+     * `foot`, if given, is the share of the card's height over which its very bottom thins away, so a dark row doesn't
+     * meet the ground along a ruled line.
+     */
+    const rowShader = (mat: THREE.MeshBasicMaterial, span: number, lit: string, foot = 0) => {
+      // (Two materials share this one function, so each needs a key of its own or the second would be handed the first's program.)
+      mat.customProgramCacheKey = () => `harvest-row:${span}:${lit}:${foot}`;
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.tNight = nightLight;
+        sh.uniforms.uTiles = tilesU;
+        sh.vertexShader = sh.vertexShader
+          .replace("#include <common>", "#include <common>\nattribute float aCut;\nuniform vec2 uTiles;\nvarying float vAcross;\nvarying vec2 vFoot;")
+          .replace("#include <uv_vertex>", `#include <uv_vertex>\nvMapUv.x = uv.x * ${span.toFixed(3)} + aCut;\nvAcross = uv.x;\nvFoot = vec2(instanceMatrix[3].x / uTiles.x + 0.5, 0.5 - instanceMatrix[3].z / uTiles.y);`);
+        sh.fragmentShader = sh.fragmentShader
+          .replace("#include <common>", "#include <common>\nuniform sampler2D tNight;\nvarying float vAcross;\nvarying vec2 vFoot;")
+          .replace("#include <map_fragment>", `#include <map_fragment>\ndiffuseColor.a *= smoothstep(0.0, 0.22, vAcross) * smoothstep(1.0, 0.78, vAcross)${foot ? ` * smoothstep(0.0, ${foot.toFixed(3)}, vMapUv.y)` : ""};\nvec3 nightGlow = texture2D(tNight, vFoot).rgb * 3.2;\ndiffuseColor.rgb *= ${lit};`);
+      };
+    };
     // The rails: a bed of dark gravel, ties across it, and two lines of worn iron.
     const N = 1440, mid: [number, number][] = [];
     for (let i = 0; i <= N; i++) {
@@ -2102,9 +2134,12 @@ export class World {
           for (let n = 0; n < (this.low ? 2 : 4); n++) {
             const j = hash(x * 3 + n, y * 7 + n * 5), j2 = hash(x * 11 + n * 3, y * 5 + n), j3 = hash(x * 5 + n * 7, y * 13 + n * 3);
             const ox = j - 0.5, oy = (n + j2) / (this.low ? 2 : 4) - 0.5, d = drift(dx + ox, dy + oy);
-            const full = Math.min(1, Math.max(0, d / 0.07));
-            if (d <= 0 || j3 > 0.35 + full) continue;
-            tufts.push({ y: riseAt(x + ox, y + oy) * HIGH_Y, x: wx + ox, z: wz + oy, rot: j, sx: 1.5 + j2 * 0.6, sy: (1.1 + j * 0.6) * (0.5 + 0.5 * full) });
+            // How far it stands from the nearest avenue's edge, in tiles. Toward the trodden earth the grass grows low,
+            // narrow and thin, as it does at the field's own edge, so no row ends square against the road.
+            const off = Math.min(Math.abs(dx + ox - dy - oy), Math.abs(dx + ox + dy + oy)) / Math.SQRT2 - bandHalf(plan, dx + ox, dy + oy);
+            const full = Math.min(1, Math.max(0, d / 0.07), Math.max(0, (off - 0.4) / 2.4));
+            if (d <= 0 || off < 0.4 || j3 > 0.35 + full) continue;
+            tufts.push({ y: riseAt(x + ox, y + oy) * HIGH_Y, x: wx + ox, z: wz + oy, rot: j, sx: (1.5 + j2 * 0.6) * (0.6 + 0.4 * full), sy: (1.1 + j * 0.6) * (0.5 + 0.5 * full) });
           }
           const d = drift(dx, dy);
           if (d > 0.02 && r > 0.94) flowers.push({ x: wx, y: rise[y * W + x]! * HIGH_Y, z: wz + 0.3, rot: r * 50, sx: 1.4, sy: 1.6, sz: 1.4 });
@@ -2112,38 +2147,166 @@ export class World {
         }
       }
     {
-      // Corn: two rows of tall stalks to the tile, each row a card that faces the view and leans back, three or
-      // four stalks wide. Four cuts of the one picture, so no two neighbours match. It takes no light of its own.
-      const stalks = tex("textures/harvest-corn.webp", 1);
-      stalks.wrapS = stalks.wrapT = THREE.ClampToEdgeWrapping;
-      // Soft edges: drawn far to near and blended, so a leaf's edge fades into what stands behind it and is not cut out in steps.
-      const mat = new THREE.MeshBasicMaterial({ map: stalks, alphaTest: 0.12, transparent: true, side: THREE.DoubleSide });
-      mat.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aCut;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvMapUv.x = (uv.x + aCut) * 0.25;");
+      // Corn: a row of tall stalks to the tile, each row a card that faces the view and leans back. The plants are
+      // drawn here one at a time on a long strip (a body, a stem, broad leaves up it by turns on either side, old ones
+      // hanging at the foot, an ear on some, a tassel at the top) and every card shows its own stretch of that strip.
+      // It is as dark as the night round it, and takes the light of any fire or lantern it stands by.
+      const CW = 1024, CH = 512, cc = document.createElement("canvas");
+      cc.width = CW;
+      cc.height = CH;
+      const ck = cc.getContext("2d")!;
+      let seed = 11;
+      const rnd = () => hash(seed++ * 7 + 3, seed * 13 + 1);
+      /** A colour in less light: the stalks standing behind are the same plants, dimmer. */
+      const tone = (hex: string, k: number) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(",")})`;
+      /** One leaf from a to b, bowed through c and `wide` across at its middle: its under side, then its upper face, then the light along its top edge. */
+      const blade = (ax: number, ay: number, cx: number, cy: number, bx: number, by: number, wide: number, under: string, face: string | null, edge: string | null) => {
+        const len = Math.hypot(bx - ax, by - ay) || 1;
+        let nx = -(by - ay) / len, ny = (bx - ax) / len;
+        if (ny > 0) (nx = -nx), (ny = -ny);
+        ck.fillStyle = under;
+        ck.beginPath();
+        ck.moveTo(ax, ay);
+        ck.quadraticCurveTo(cx + nx * wide, cy + ny * wide, bx, by);
+        ck.quadraticCurveTo(cx - nx * wide, cy - ny * wide, ax, ay);
+        ck.fill();
+        if (face) {
+          ck.fillStyle = face;
+          ck.beginPath();
+          ck.moveTo(ax, ay);
+          ck.quadraticCurveTo(cx + nx * wide, cy + ny * wide, bx, by);
+          ck.quadraticCurveTo(cx - nx * wide * 0.15, cy - ny * wide * 0.15, ax, ay);
+          ck.fill();
+        }
+        if (edge) {
+          ck.strokeStyle = edge;
+          ck.lineWidth = 2;
+          ck.beginPath();
+          ck.moveTo(ax, ay);
+          ck.quadraticCurveTo(cx + nx * wide, cy + ny * wide, bx, by);
+          ck.stroke();
+        }
       };
+      // A leaf's under side and its upper face: dry olive golds, none of them pale, so a plant is a body and not an outline.
+      const LEAF: [string, string][] = [["#55492a", "#7d6c37"], ["#4d4226", "#72622f"], ["#5e5230", "#8d7a40"], ["#665a36", "#998546"]];
+      /** One plant standing at x0. `k` is how much light it stands in, `size` its height as a share of the strip's. */
+      const plant = (x0: number, k: number, size: number) => {
+        const tall = CH * size, lean = (rnd() - 0.5) * 40, rise = tall * 0.88;
+        // Where the stem is at a share t of its height: it bows a little as it climbs.
+        const stemX = (t: number) => x0 + lean * (0.4 * t + 0.6 * t * t), stemY = (t: number) => CH - rise * t;
+        /** A leaf leaving the stem at t. Low ones (0) are last summer's, short and hanging; middle ones (1) reach out and arch over; top ones (2) stand. */
+        const leaf = (t: number, side: number, kind: number, behind: boolean) => {
+          const ax = stemX(t), ay = stemY(t);
+          const len = tall * (kind === 0 ? 0.2 + rnd() * 0.08 : kind === 1 ? 0.26 + rnd() * 0.1 : 0.17 + rnd() * 0.09);
+          const out = kind === 0 ? 0.95 + rnd() * 0.4 : kind === 1 ? 0.55 + rnd() * 0.4 : 0.22 + rnd() * 0.3;
+          const droop = kind === 0 ? 0.8 + rnd() * 0.5 : kind === 1 ? 0.5 + rnd() * 0.55 : 0.15 + rnd() * 0.45;
+          const wide = kind === 0 ? 22 + rnd() * 8 : kind === 1 ? 26 + rnd() * 10 : 18 + rnd() * 8;
+          const [under, face] = LEAF[Math.floor(rnd() * LEAF.length)]!, dry = k * (kind === 0 ? 0.85 : 1);
+          blade(
+            ax, ay,
+            ax + side * Math.sin(out - 0.2) * len * 0.55, ay - Math.cos(out - 0.2) * len * 0.55,
+            ax + side * Math.sin(out + droop) * len, ay - Math.cos(out + droop) * len * 0.9,
+            wide,
+            tone(behind ? "#3a311b" : under, dry),
+            behind ? null : tone(face, dry),
+            behind || k < 0.9 ? null : "rgba(200,176,104,0.5)",
+          );
+        };
+        // The body of the plant: where the leaves leave the stem they lie over one another, and nothing shows through.
+        blade(x0, CH + 6, x0 + lean * 0.2, CH - rise * 0.5, stemX(1), stemY(1), 20 + rnd() * 6, tone("#262011", k), null, null);
+        // Leaves on the far side of the stem: dark shapes that fill the plant out.
+        const far = 5 + Math.floor(rnd() * 2);
+        for (let n = 0; n < far; n++) leaf(0.12 + rnd() * 0.7, rnd() < 0.5 ? 1 : -1, 1, true);
+        // The stem, where it shows between them.
+        ck.strokeStyle = tone("#5a4c2a", k);
+        ck.lineWidth = 9;
+        ck.lineCap = "round";
+        ck.beginPath();
+        ck.moveTo(x0, CH + 4);
+        ck.quadraticCurveTo(x0 + lean * 0.2, CH - rise * 0.5, stemX(1), stemY(1));
+        ck.stroke();
+        // Then the near leaves from the foot up, by turns on either side, each lying over the one below.
+        const leaves = 9 + Math.floor(rnd() * 3);
+        let side = rnd() < 0.5 ? 1 : -1;
+        for (let n = 0; n < leaves; n++) {
+          const t = 0.1 + (n / (leaves - 1)) * 0.8 + (rnd() - 0.5) * 0.05;
+          leaf(t, side, t < 0.28 ? 0 : t > 0.7 ? 2 : 1, false);
+          if (rnd() < 0.85) side = -side;
+        }
+        // An ear in its husk on some, standing off the stem half way up.
+        if (rnd() < 0.45) {
+          const t = 0.42 + rnd() * 0.14, way = rnd() < 0.5 ? 1 : -1, len = tall * 0.13, ax = stemX(t), ay = stemY(t);
+          blade(ax, ay, ax + way * len * 0.22, ay - len * 0.5, ax + way * len * 0.45, ay - len * 0.9, 20, tone("#7a6630", k), tone("#b39648", k), null);
+        }
+        // The tassel: a few spikes fanned at the top.
+        const tx = stemX(1), ty = stemY(1), spikes = 5 + Math.floor(rnd() * 3);
+        for (let n = 0; n < spikes; n++) {
+          const a = (n / (spikes - 1) - 0.5) * 1.3 + (rnd() - 0.5) * 0.2, l = tall * (0.08 + rnd() * 0.045);
+          ck.strokeStyle = tone(["#9c8747", "#ad9853", "#8b773d"][Math.floor(rnd() * 3)]!, k);
+          ck.lineWidth = 4 + rnd() * 1.5;
+          ck.beginPath();
+          ck.moveTo(tx, ty);
+          ck.quadraticCurveTo(tx + Math.sin(a) * l * 0.5, ty - Math.cos(a) * l * 0.6, tx + Math.sin(a * 1.5) * l, ty - Math.cos(a * 1.5) * l * 0.92);
+          ck.stroke();
+        }
+      };
+      // Two lines of stalks to the strip: a dimmer, shorter one behind, standing in the gaps of the one in front, so a
+      // row is a stand of corn and not a fence of it. Between the two, the shade at their feet.
+      const STALKS = 10;
+      const line = (k: number, shift: number, lo: number, hi: number) => {
+        for (let n = 0; n < STALKS; n++) {
+          const x0 = ((n + shift + (rnd() - 0.5) * 0.4) * CW) / STALKS, size = lo + rnd() * (hi - lo), from = seed;
+          // Drawn three times across the seam, so the strip repeats without a join.
+          for (const off of [-CW, 0, CW]) {
+            seed = from;
+            ck.setTransform(1, 0, 0, 1, off, 0);
+            plant(x0, k, size);
+          }
+        }
+        ck.setTransform(1, 0, 0, 1, 0, 0);
+      };
+      line(0.6, 0, 0.68, 0.82);
+      const foot = ck.createLinearGradient(0, CH, 0, CH * 0.78);
+      foot.addColorStop(0, "rgba(24,20,10,0.85)");
+      foot.addColorStop(1, "rgba(24,20,10,0)");
+      ck.fillStyle = foot;
+      ck.fillRect(0, CH * 0.78, CW, CH * 0.22);
+      line(1, 0.5, 0.8, 0.93);
+      const stalks = new THREE.CanvasTexture(cc);
+      stalks.colorSpace = THREE.SRGBColorSpace;
+      stalks.wrapS = THREE.RepeatWrapping;
+      stalks.anisotropy = 4;
+      // Soft edges: drawn far to near and blended, so a leaf's edge fades into what stands behind it and is not cut out in steps.
+      const mat = new THREE.MeshBasicMaterial({ map: stalks, alphaTest: 0.12, transparent: true, side: THREE.DoubleSide, vertexColors: true });
+      rowShader(mat, 0.3, "min(nightGlow, vec3(2.2))", 0.07);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
-      const card = new THREE.PlaneGeometry(1.08, 1);
-      card.translate(0, 0.5, 0);
+      // A card is a tile and a half wide, so each overlaps its neighbours; it is in shadow at the foot, where the row in front stands over it.
+      const card = new THREE.PlaneGeometry(1.5, 1, 1, 4);
+      card.translate(0, 0.49, 0);
+      const shade = new Float32Array(card.attributes.position!.count * 3);
+      for (let i = 0; i < card.attributes.position!.count; i++) shade.fill(0.42 + 0.58 * Math.min(1, Math.max(0, card.attributes.position!.getY(i)) / 0.4) ** 1.2, i * 3, i * 3 + 3);
+      card.setAttribute("color", new THREE.BufferAttribute(shade, 3));
       card.rotateX(-0.38);
       const cards = corn
         .flat()
         .flatMap((p, i) =>
-          (p.rot === 2 ? [0] : [0, 1]).map((row) => {
+          [0].map((row) => {
             // Stalks at a field's rim stand out of line and a little shorter, so its edge isn't ruled.
             const e = p.rot === 1 ? 1 : 0, j1 = hash(i * 5 + row * 3 + 1, i + 7), j2 = hash(i * 3 + row + 11, i * 7 + 2);
-            return { p, i, row, x: p.x + e * (j1 - 0.5) * 0.5, z: p.rot === 2 ? p.z : p.z + (row ? 0.25 : -0.25) + e * (j2 - 0.5) * 0.24, tall: (p.rot === 2 ? p.sy! : 1) * (1 - e * j2 * 0.25) };
+            return { p, i, row, x: p.x + e * (j1 - 0.5) * 0.5, z: p.rot === 2 ? p.z : p.z + (j1 - 0.5) * 0.1 + e * (j2 - 0.5) * 0.3, tall: (p.rot === 2 ? p.sy! : 1) * (1 - e * j2 * 0.25) };
           }),
         )
         .sort((a, b2) => a.z - b2.z);
       if (cards.length) {
         const rows = new THREE.InstancedMesh(card, mat, cards.length), cuts = new Float32Array(cards.length);
-        cards.forEach(({ i, row, x, z, tall }, n) => {
-          const j = hash(i * 7 + row + (i % 4) * 31, i * 3 + 5);
-          m.compose(at.set(x, riseAt(x + W / 2 - 0.5, z + H / 2 - 0.5) * HIGH_Y, z), q, sc.set(j < 0.5 ? 1 : -1, (2.0 + j * 0.5) * tall, 1));
+        cards.forEach(({ p, i, row, x, z, tall }, n) => {
+          const j = hash(i * 7 + row + (i % 4) * 31, i * 3 + 5), j2 = hash(i * 11 + row * 5 + 3, i * 5 + 1);
+          // (The short stalks that have seeded outside a field are small all round, not squashed.)
+          m.compose(at.set(x, riseAt(x + W / 2 - 0.5, z + H / 2 - 0.5) * HIGH_Y, z), q, sc.set((j < 0.5 ? 1 : -1) * (p.rot === 2 ? tall : 1), (2.1 + j * 0.4) * tall, 1));
           rows.setMatrixAt(n, m);
-          const v = 0.55 + j * 0.3;
-          rows.setColorAt(n, tint.setRGB(v, v * 0.94, v * 0.86));
-          cuts[n] = (i + row * 2) % 4;
+          const v = 0.82 + j2 * 0.18;
+          rows.setColorAt(n, tint.setRGB(v, v * (0.96 + j * 0.04), v * (0.9 + j * 0.1)));
+          cuts[n] = j2 * 7.31 + j;
         });
         card.setAttribute("aCut", new THREE.InstancedBufferAttribute(cuts, 1));
         rows.frustumCulled = false;
@@ -2189,16 +2352,15 @@ export class World {
       card.rotateX(-0.5);
       tufts.sort((a, b2) => a.z - b2.z);
       const mat = new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.1, transparent: true, side: THREE.DoubleSide, vertexColors: true });
-      // Each card shows its own stretch of the row: a fifth of it, starting anywhere.
-      mat.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aCut;\nvarying float vAcross;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvMapUv.x = uv.x * 0.2 + aCut;\nvAcross = uv.x;");
-        // A card's two ends thin out to nothing, so no row ends in a straight cut.
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vAcross;").replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.a *= smoothstep(0.0, 0.22, vAcross) * smoothstep(1.0, 0.78, vAcross);");
-      };
+      // Each card shows its own stretch of the row: a fifth of it, starting anywhere. In the dark the grass keeps
+      // its own pale colour (the night's light divided by itself is one); by a fire or a lantern it warms with the ground under it.
+      rowShader(mat, 0.2, "1.0 + (min(nightGlow / vec3(0.6275, 0.5647, 0.6275), vec3(4.0)) - 1.0) * 0.28");
       const field = new THREE.InstancedMesh(card, mat, tufts.length), cuts = new Float32Array(tufts.length);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
+      const upright = new THREE.Vector3(0, 1, 0);
       tufts.forEach((p, i) => {
-        m.compose(at.set(p.x, p.y ?? 0, p.z), q, sc.set(p.sx! * 1.3, p.sy! * 1.05, 1));
+        // Each card is turned a little about its foot, so the rows don't all run dead level and end in steps.
+        m.compose(at.set(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(upright, (hash(i * 7 + 1, i * 3 + 2) - 0.5) * 0.7), sc.set(p.sx! * 1.3, p.sy! * 1.05, 1));
         field.setMatrixAt(i, m);
         const v = 0.62 + p.rot! * 0.3;
         field.setColorAt(i, tint.setRGB(v, v, v));
@@ -2319,6 +2481,7 @@ export class World {
       }
       const light = new THREE.CanvasTexture(lc);
       light.colorSpace = THREE.NoColorSpace;
+      nightLight.value = light;
       const maskTex = new THREE.DataTexture(mask, W * M, H * M, THREE.RGBAFormat);
       maskTex.magFilter = maskTex.minFilter = THREE.LinearFilter;
       maskTex.needsUpdate = true;
@@ -2364,8 +2527,26 @@ export class World {
               f = f * f * (3.0 - 2.0 * f);
               return mix(mix(dot2(i), dot2(i + vec2(1.0, 0.0)), f.x), mix(dot2(i + vec2(0.0, 1.0)), dot2(i + vec2(1.0, 1.0)), f.x), f.y);
             }
+            // A scatter of small cells, each with a number of its own: this spot belongs to the nearest of the points strewn one to a square.
+            float cellOf(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              float best = 9.0, own = 0.0;
+              for (int y = -1; y <= 1; y++)
+                for (int x = -1; x <= 1; x++) {
+                  vec2 c = vec2(float(x), float(y));
+                  float d = length(c + vec2(dot2(i + c), dot2(i + c + 17.3)) - f);
+                  if (d < best) { best = d; own = dot2(i + c + 41.7); }
+                }
+              return own;
+            }
+            // Six greens, from deep forest shade to a yellow lichen.
+            vec3 greenOf(float k) {
+              return k < 0.24 ? vec3(0.06, 0.15, 0.09) : k < 0.46 ? vec3(0.12, 0.24, 0.15) : k < 0.62 ? vec3(0.08, 0.21, 0.18) : k < 0.78 ? vec3(0.19, 0.27, 0.11) : k < 0.92 ? vec3(0.17, 0.30, 0.18) : vec3(0.24, 0.31, 0.12);
+            }
             void main() {
               vec2 t = vUv * uTiles;
+              // How much ground one pixel covers, in tiles. Speckles smaller than that are left out, or they would crawl as the view moves.
+              float grain = max(fwidth(t.x), fwidth(t.y));
               // Furrows: the texture has four to its square, laid over two tiles, so two furrows to a tile.
               vec3 earth = texture2D(tEarth, t / 2.0).rgb;
               // Two sizes of the same packed earth, one turned, so its repeat doesn't show down a long avenue.
@@ -2379,12 +2560,18 @@ export class World {
               float moss = smoothstep(0.495, 0.525, patchy(t / 5.0) * 0.62 + patchy(t / 1.1 + 7.0) * 0.26 + patchy(t * 3.3 + 1.0) * 0.12);
               // The bare part is the field's own earth, only never furrowed: the same soil, its ridges and shadows smoothed away.
               vec3 bare = mix(texture2D(tEarth, t / 2.0, 5.0).rgb, earth, 0.25) * (0.8 + 0.4 * patchy(t * 2.1 + 3.0));
-              vec3 turf = mix(bare, vec3(0.13, 0.25, 0.16) * (0.55 + 0.9 * patchy(t * 2.1 + 3.0)) * (0.6 + 0.8 * fineMat * wideMat * 2.0), moss);
+              // The moss is speckled: spots a fifth of a tile across, each one of six greens, and finer flecks of another green strewn over them.
+              vec3 mossy = mix(greenOf(cellOf(t * 5.0)), vec3(0.13, 0.25, 0.16), smoothstep(0.06, 0.2, grain));
+              float fleck = cellOf(t * 13.0 + 5.0);
+              if (fract(fleck * 7.0) < 0.45) mossy = mix(greenOf(fleck), mossy, smoothstep(0.02, 0.075, grain));
+              vec3 turf = mix(bare, mossy * (0.75 + 0.5 * patchy(t * 2.1 + 3.0)) * (0.7 + 0.6 * fineMat * wideMat * 2.0), moss);
               // The patch meets the ploughed earth along a line, ragged at the scale of a clod, where the plough stopped.
               float onTurf = smoothstep(0.44, 0.56, m.g + (patchy(t * 2.6 + 11.0) - 0.5) * 0.5 + (patchy(t * 7.0) - 0.5) * 0.2);
               vec3 col = mix(earth, turf, onTurf);
-              col = mix(col, dirt * vec3(1.15, 1.1, 1.0), max(m.r, m.b));
+              col = mix(col, dirt * vec3(1.15, 1.1, 1.0), m.r);
               vec3 lit = texture2D(tLight, vUv).rgb * 3.2;
+              // Corn keeps the ground under it, and a little way round it, in its own shade.
+              lit *= 1.0 - 0.5 * smoothstep(0.05, 0.9, m.b);
               // The avenues hold a little lantern warmth along their whole run, so they read from far off.
               lit += vec3(0.30, 0.22, 0.13) * m.r;
               // Hills: slopes that face the view catch the night's light, those turned away fall into shade,
