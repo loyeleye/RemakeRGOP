@@ -103,7 +103,7 @@ export function platesHeld(board: Board, players: readonly { pos: Pt }[]): Set<s
 }
 
 /** Thin ice: steps an ice tile takes before it breaks, and how many ticks broken ice stays water. */
-export const THIN_ICE = { steps: 3, refreeze: 20 };
+export const THIN_ICE = { steps: 3, refreeze: 20, glide: 3 };
 /** Lanterns: how long one burns after a wisp passes beside it. */
 export const LANTERN_BURN = 20;
 
@@ -953,6 +953,8 @@ export class Game {
   private bridges: BridgeLayout | null = null;
   /** Thin ice: steps taken on each ice tile, when each broken one freezes back, and where each lamplighter last stood. */
   private iceSteps = new Map<number, number>();
+  /** Ice tiles glided across this tick without stopping on them. */
+  private glided: number[] = [];
   private iceBroken = new Map<number, number>();
   private stoodOn = new Map<number, number>();
   private lanterns: { lamp: number; tiles: number[]; until: number }[] = [];
@@ -1552,6 +1554,8 @@ export class Game {
         if (b.tiles[i] === Tile.Ice) this.iceSteps.set(i, (this.iceSteps.get(i) ?? 0) + 1);
       }
     }
+    for (const i of this.glided) if (b.tiles[i] === Tile.Ice) this.iceSteps.set(i, (this.iceSteps.get(i) ?? 0) + 1);
+    this.glided = [];
     for (const [i, n] of this.iceSteps) {
       if (n < THIN_ICE.steps || on.has(i)) continue;
       b.tiles[i] = Tile.Water;
@@ -2090,6 +2094,15 @@ export class Game {
     if (slide) {
       p.facing = pt(slide[0], slide[1]);
       p.pos = pt(p.pos.x + slide[0], p.pos.y + slide[1]);
+      // Thin ice is fast: a glide covers THIN_ICE.glide tiles a tick while there is ice under you, and
+      // every tile you cross takes the wear of a step.
+      for (let k = 1; this.shrine.gimmicks.thinIce && k < THIN_ICE.glide && this.board.tile(p.pos) === Tile.Ice; k++) {
+        const on = slideStep(this.board, p.pos, p.facing.x, p.facing.y, 1, 1, Mover.Walker);
+        if (!on) break;
+        this.glided.push(p.pos.y * this.board.width + p.pos.x);
+        p.facing = pt(on[0], on[1]);
+        p.pos = pt(p.pos.x + on[0], p.pos.y + on[1]);
+      }
       p.moved = true;
       p.slid = true;
       p.path = [];

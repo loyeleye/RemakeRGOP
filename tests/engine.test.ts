@@ -1090,6 +1090,27 @@ describe("Aqueduct Courts", () => {
     expect(b.tiles[ice]).toBe(Tile.Ice);
   });
 
+  it("glides three tiles a tick on ice, wearing every tile it crosses; other shrines' ice still slides one", () => {
+    const run = (g: Game) => {
+      const b = g.board, W = b.width;
+      // Five ice tiles in a row, heading east.
+      const start = b.tiles.findIndex((t, i) => [0, 1, 2, 3, 4].every((k) => b.tiles[i + k] === Tile.Ice && Math.floor((i + k) / W) === Math.floor(i / W)));
+      expect(start).toBeGreaterThan(0);
+      const p = g.players[0]!;
+      p.pos = at(g, start);
+      p.facing = pt(1, 0);
+      p.action = { kind: "idle" };
+      g.step();
+      return { start, moved: p.pos.x - at(g, start).x, ice: g.snapshot().ice ?? [] };
+    };
+    const town_ = run(town());
+    expect(town_.moved).toBe(THIN_ICE.glide);
+    // The two tiles passed over and the one landed on have each taken a step's wear.
+    for (const k of [1, 2, 3]) expect(town_.ice[town_.ice.indexOf(town_.start + k) + 1]).toBe(1);
+    const glacier = run(new Game(shrineFor("glacier", 2), [{ id: 1, guild: 0, name: "A" }], 3, 1));
+    expect(glacier.moved).toBe(1);
+  });
+
   it("keeps a lantern's bridge only while it burns, relights it from a passing wisp, and never drops it under you", () => {
     const g = town();
     const b = g.board;
