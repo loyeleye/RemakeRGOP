@@ -1424,7 +1424,12 @@ describe("Six Hearths nightfall", () => {
     expect(mine.players.map((p) => p.id)).toEqual([a.id]);
     expect(whole.standers!.length).toBeGreaterThan(0);
     expect(mine.standers!.length).toBeLessThan(whole.standers!.length);
-    expect(mine.standers!.every((s) => at(pt(s.x, s.y)))).toBe(true);
+    // A nightshade shows in the lit ground, and anywhere within 20 tiles of me.
+    expect(mine.standers!.every((s) => at(pt(s.x, s.y)) || Math.hypot(s.x - a.pos.x, s.y - a.pos.y) <= NIGHT.shadeSeen)).toBe(true);
+    const closest = [...whole.standers!].sort((s, t) => Math.hypot(s.x - a.pos.x, s.y - a.pos.y) - Math.hypot(t.x - a.pos.x, t.y - a.pos.y))[0]!;
+    const st = g.standers.find((s) => s.id === closest.id)!;
+    st.pos = pt(a.pos.x + 12, a.pos.y);
+    expect(g.snapshotFor(a.id).standers!.some((s) => s.id === st.id)).toBe(true);
     // A rival who walks into my sight is sent again.
     b.pos = pt(a.pos.x + 2, a.pos.y);
     expect(g.snapshotFor(a.id).players).toHaveLength(2);

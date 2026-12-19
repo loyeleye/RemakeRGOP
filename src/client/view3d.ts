@@ -1265,6 +1265,18 @@ function standerTexture() {
   c.filter = "blur(9px)";
   c.fillStyle = "rgba(40,20,70,0.5)";
   c.fillRect(20, 20, 56, 130);
+  // Two pale eyes and a thin cold rim, so it can be told from the dark it stands in.
+  c.filter = "blur(6px)";
+  c.strokeStyle = "rgba(150,140,220,0.35)";
+  c.lineWidth = 5;
+  c.strokeRect(27, 16, 42, 132);
+  c.filter = "blur(1.2px)";
+  c.fillStyle = "#d9d2ff";
+  for (const ex of [43, 53]) {
+    c.beginPath();
+    c.ellipse(ex, 27, 2.4, 1.6, 0, 0, Math.PI * 2);
+    c.fill();
+  }
   STANDER = new THREE.CanvasTexture(cv);
   STANDER.colorSpace = THREE.SRGBColorSpace;
   return STANDER;
@@ -3013,7 +3025,9 @@ export class World {
       seen.add(s.id);
       let sp = vil.standers.get(s.id);
       if (!sp) {
-        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: standerTexture(), transparent: true, opacity: 0, depthWrite: false }));
+        // Drawn over the night's dark sheet: a nightshade shows from 20 tiles off, well past the lit ground.
+        sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: standerTexture(), transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+        sp.renderOrder = 61;
         sp.scale.set(1.5, 2.6, 1);
         this.scene.add(sp);
         vil.standers.set(s.id, sp);

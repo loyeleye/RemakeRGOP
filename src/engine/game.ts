@@ -372,7 +372,7 @@ export interface Fist {
   had: boolean;
 }
 
-export const NIGHT = { hearth: 6, wisp: 2.5, standers: 4, cap: 3, spare: 8, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3, see: 7, seeHigh: 11 } as const;
+export const NIGHT = { hearth: 6, wisp: 2.5, standers: 4, cap: 3, spare: 8, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3, see: 7, seeHigh: 11, shadeSeen: 20 } as const;
 
 /**
  * What one lamplighter can see at night on a nightfall shrine, a 1 per tile (null by day, and for
@@ -3563,12 +3563,13 @@ export class Game {
       // At night you are sent only the rivals, rival wisps and nightshades that you can see.
       const seen = nightSightOf(this.shrine, whole, id);
       if (!seen) return whole;
-      const W = this.board.width, guild = whole.players.find((p) => p.id === id)!.guild;
+      const W = this.board.width, me = whole.players.find((p) => p.id === id)!, guild = me.guild;
       const at = (x: number, y: number) => seen[Math.round(y) * W + Math.round(x)] === 1;
       return {
         ...whole,
         players: whole.players.filter((p) => p.guild === guild || at(p.x, p.y)),
-        standers: whole.standers?.filter((s) => at(s.x, s.y)),
+        // A nightshade shows from farther off than the ground does: anywhere within NIGHT.shadeSeen tiles of you.
+        standers: whole.standers?.filter((s) => at(s.x, s.y) || Math.hypot(s.x - me.x, s.y - me.y) <= NIGHT.shadeSeen),
       };
     }
     if (!this.shrine.gimmicks.maze) return whole;
