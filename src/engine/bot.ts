@@ -7,7 +7,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
-import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, PULL_REACH, PUSH_REACH, flingOffset, wispMove, type Command, type Game, type Wisp } from "./game.js";
+import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Wisp } from "./game.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -86,6 +86,10 @@ export interface BotTrace {
   snagged?: number[];
   dragAt?: string;
   dragFor?: number;
+  /** Nightfall: the lamp post it is taking, how long it has been at it, and posts it has given up on. */
+  lamp?: number;
+  lampFor?: number;
+  lampSkip?: number[];
 }
 
 const traces = new WeakMap<Game, Map<number, BotTrace>>();
@@ -238,13 +242,85 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
       return { action: { kind: "staff", wisp: rival.id }, toggleMode: me.mode !== "push" || undefined };
     }
   }
+  // Nightfall shrines: nightshades stand in the dark and come for anyone they see who isn't in the light.
+  const nf = game.shrine.gimmicks.nightfall;
+  const night = !!nf && game.isNight();
+  const shades = night ? game.standers.filter((st) => !st.out) : [];
+  const shadeNear = (p: Pt, r: number) => shades.some((st) => cheb(st.pos, p) <= r);
+  const hunted = () => night && shadeNear(me.pos, NIGHT_FLEE);
   const fixMode = me.mode !== "pull" || undefined;
   const walk = (to: Pt, why: string): Command | null => {
+    // At night, with a nightshade in sight, a bot standing in the light doesn't step out of it.
+    const stepOut = () => {
+      const first = game.board.walkPath(me.pos, to)[0];
+      return !game.nightLit(to, me.guild) || (!!first && !game.nightLit(first, me.guild));
+    };
+    if (hunted() && game.nightLit(me.pos, me.guild) && stepOut()) {
+      note(game, me.id, { intent: "night: waiting in the light" });
+      return me.action.kind === "walk" ? { action: { kind: "idle" }, toggleMode: fixMode } : fixMode ? { toggleMode: true } : null;
+    }
     note(game, me.id, { intent: why });
     if (me.action.kind === "walk" && samePt(me.action.to, to)) return fixMode ? { toggleMode: true } : null;
     return { action: { kind: "walk", to }, toggleMode: fixMode };
   };
-  const mine = game.wisps.filter((w) => (w.guild === me.guild || (w.golden && !w.goldHeld && me.energy >= FOE_ENERGY.claim)) && !inRing(w.pos) && !game.board.inBankZone(w.pos)).sort(near);
+  // Dusk: the nightshades come out where the lanes are darkest, so the last ticks of day are for getting to a light.
+  const dusk = !!nf && !night && nightAt(game.tick, nf).left <= DUSK_HOME;
+  if ((dusk || (night && shadeNear(me.pos, NIGHT_FLEE))) && !game.nightLit(me.pos, me.guild)) {
+    // In the dark with one close (or about to be): make for the nearest light (a hearth, one of our lamp posts, any wisp).
+    const lights: Pt[] = [...game.shrine.hearths, ...game.posts.filter((l) => l.owner === me.guild).map((l) => l.pos), ...game.wisps.map((w) => w.pos)];
+    const to = lights.sort((x, y) => cheb(x, me.pos) - cheb(y, me.pos))[0];
+    const step = to && nearestWalkable(game, to, me.pos);
+    if (step) return walk(step, dusk ? `dusk: getting to the light at ${off(game, step)}` : `night: a nightshade is close, back to the light at ${off(game, step)}`);
+  }
+  // By day, a lamp post near me that isn't ours is worth a few ticks: it is our light when night comes.
+  if (nf && !night && !soon && game.posts.length && me.action.kind !== "staff") {
+    const tr0 = botTraces(game).get(me.id);
+    const skip = tr0?.lampSkip ?? [];
+    const dayLeft = nightAt(game.tick, nf).left;
+    const hold = game.shrine.gimmicks.lampPosts?.hold ?? 5;
+    const mates = game.players.filter((p) => p.guild === me.guild && p.id !== me.id);
+    const post = game.posts
+      .map((l, i) => ({ l, i, d: cheb(l.pos, me.pos) }))
+      .filter(
+        ({ l, i, d }) =>
+          l.owner !== me.guild &&
+          !skip.includes(i) &&
+          d <= LAMP_RANGE &&
+          d + hold + 3 <= dayLeft &&
+          // One of us is enough, and a post a rival is standing at can't be taken.
+          !mates.some((m) => cheb(m.pos, l.pos) < d || (cheb(m.pos, l.pos) === d && m.id < me.id)) &&
+          !game.players.some((p) => p.guild !== me.guild && cheb(p.pos, l.pos) <= 1),
+      )
+      .sort((x, y) => x.d - y.d)[0];
+    if (post) {
+      const forTicks = tr0?.lamp === post.i ? (tr0.lampFor ?? 0) + 1 : 0;
+      if (forTicks > LAMP_RANGE * 2 + hold + 6) {
+        // Can't get to it (walled off from here): leave it alone for the rest of the round.
+        note(game, me.id, { lampSkip: [...skip, post.i], lamp: undefined, lampFor: 0 });
+      } else {
+        note(game, me.id, { lamp: post.i, lampFor: forTicks });
+        if (post.d <= 1) {
+          note(game, me.id, { intent: `lamp: lighting the post at ${off(game, post.l.pos)}` });
+          return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
+        }
+        const by = nearestWalkable(game, post.l.pos, me.pos);
+        if (by) return walk(by, `lamp: going to light the post at ${off(game, post.l.pos)}`);
+      }
+    }
+  }
+  const mine = game.wisps
+    .filter((w) => (w.guild === me.guild || (w.golden && !w.goldHeld && me.energy >= FOE_ENERGY.claim)) && !inRing(w.pos) && !game.board.inBankZone(w.pos))
+    // At night a wisp with a nightshade standing near it is left until morning.
+    .filter((w) => !night || !shadeNear(w.pos, NIGHT_AVOID))
+    .sort(near);
+  if (hunted() && game.nightLit(me.pos, me.guild)) {
+    // Safe in the light: a wisp in reach can still be brought in from here, and a wisp on a staff snuffs a nightshade it passes.
+    const w = mine.find((w) => cheb(w.pos, me.pos) > 1 && game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos));
+    if (w) {
+      note(game, me.id, { intent: `night: pull wisp ${w.id} in from the light` });
+      return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+    }
+  }
   const pull = inRing(me.pos) ? mine.find((w) => game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos)) : undefined;
   if (pull && cheb(pull.pos, me.pos) <= 1) {
     // It has come right up to me and is still outside: I'm on the ring's near edge. Step across the
@@ -376,6 +452,30 @@ function bonfireCommand(game: Game, me: Game["players"][number], style: BotStyle
     return walk(best, `bonfire: fetch wisp ${w.id} from ${off(game, best)}`);
   }
   return walk(trip.g, `bonfire: go to wisp ${w.id}`);
+}
+
+/**
+ * How near a nightshade must be before a bot in the dark runs for the light, and how near to a wisp before
+ * the bot leaves it be. A nightshade sees as far as NIGHT.sight and keeps pace with a lamplighter, so
+ * anything closer than that in the dark is already being hunted.
+ */
+const NIGHT_FLEE = NIGHT.sight + 4;
+/** How many ticks before nightfall a bot out in the dark turns for a light. */
+const DUSK_HOME = 10;
+const NIGHT_AVOID = NIGHT.sight;
+/** How far a bot will go out of its way, by day, to take a lamp post. */
+const LAMP_RANGE = 12;
+
+/** The walkable tile beside `at` (or `at` itself) nearest to `from`. */
+function nearestWalkable(game: Game, at: Pt, from: Pt): Pt | null {
+  let best: Pt | null = null;
+  for (let dy = -1; dy <= 1; dy++)
+    for (let dx = -1; dx <= 1; dx++) {
+      const q = pt(at.x + dx, at.y + dy);
+      if (!game.board.inside(q) || !game.board.passable(q, Mover.Walker)) continue;
+      if (!best || cheb(q, from) < cheb(best, from)) best = q;
+    }
+  return best;
 }
 
 /** Per game: steps on foot to the bonfire ring from every tile (-1 where you can't walk there), kept until the ring or the board changes. */

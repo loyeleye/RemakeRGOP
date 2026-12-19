@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -93,6 +93,12 @@ describe("shrines", () => {
           const t = b.tile(pt(x, y));
           const slid: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
           const turned = t === Tile.CrystalA ? Tile.CrystalB : t === Tile.CrystalB ? Tile.CrystalA : slid[t] ?? t;
+          // A town drawn whole has its own houses, crags and aqueduct on each side: past its wall, where
+          // nobody walks, the land may differ. Everything a guild can reach is still the same from all four.
+          const past = Math.max(Math.abs(x - N / 2), Math.abs(y - N / 2)) >= 56;
+          const dead = (q: Tile) => q === Tile.Wall || q === Tile.Edge;
+          const other = b.tile(pt(N - y, x));
+          if (f.lopsided && ((dead(t) && dead(other)) || (past && !b.passable(pt(x, y), Mover.Walker) && !b.passable(pt(N - y, x), Mover.Walker)))) continue;
           expect(b.tile(pt(N - y, x)), `${s.id} (${x},${y})`).toBe(turned);
         }
       for (let k = 0; k < 4; k++) {
@@ -1090,6 +1096,27 @@ describe("Aqueduct Courts", () => {
     expect(b.tiles[ice]).toBe(Tile.Ice);
   });
 
+  it("glides three tiles a tick on ice, wearing every tile it crosses; other shrines' ice still slides one", () => {
+    const run = (g: Game) => {
+      const b = g.board, W = b.width;
+      // Five ice tiles in a row, heading east.
+      const start = b.tiles.findIndex((t, i) => [0, 1, 2, 3, 4].every((k) => b.tiles[i + k] === Tile.Ice && Math.floor((i + k) / W) === Math.floor(i / W)));
+      expect(start).toBeGreaterThan(0);
+      const p = g.players[0]!;
+      p.pos = at(g, start);
+      p.facing = pt(1, 0);
+      p.action = { kind: "idle" };
+      g.step();
+      return { start, moved: p.pos.x - at(g, start).x, ice: g.snapshot().ice ?? [] };
+    };
+    const town_ = run(town());
+    expect(town_.moved).toBe(THIN_ICE.glide);
+    // The two tiles passed over and the one landed on have each taken a step's wear.
+    for (const k of [1, 2, 3]) expect(town_.ice[town_.ice.indexOf(town_.start + k) + 1]).toBe(1);
+    const glacier = run(new Game(shrineFor("glacier", 2), [{ id: 1, guild: 0, name: "A" }], 3, 1));
+    expect(glacier.moved).toBe(1);
+  });
+
   it("keeps a lantern's bridge only while it burns, relights it from a passing wisp, and never drops it under you", () => {
     const g = town();
     const b = g.board;
@@ -1201,6 +1228,147 @@ describe("Six Hearths walk-in courts", () => {
     expect(courts).toBe(120);
     expect(total / courts).toBeGreaterThan(1.2);
     expect(total / courts).toBeLessThan(1.8);
+  });
+});
+
+describe("Six Hearths caravans", () => {
+  const start = (teams: number) => new Game(shrineFor("six-hearths", teams), [{ id: 1, guild: 0, name: "A" }], 3, 1);
+
+  it("have a closed road of walkable tiles round the town and eight stops, on both boards", () => {
+    for (const teams of [2, 4]) {
+      const g = start(teams), b = g.board;
+      expect(g.caravans, `${teams}`).toHaveLength(2);
+      expect(new Set(g.roadStops).size, `${teams}`).toBe(8);
+      g.road.forEach((p, i) => {
+        const q = g.road[(i + 1) % g.road.length]!;
+        expect(b.passable(p, Mover.Walker), `${teams} ${p.x},${p.y}`).toBe(true);
+        expect(Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)), `${teams} step ${i}`).toBe(1);
+      });
+    }
+  });
+
+  it("each drive half the road in a day, swap ends by dusk, and come back the next day", () => {
+    for (const teams of [2, 4]) {
+      const g = start(teams), nf = g.shrine.gimmicks.nightfall!;
+      const [a, b] = g.caravans as [Game["caravans"][number], Game["caravans"][number]];
+      const a0 = a.i, b0 = b.i;
+      expect(g.roadStops).toContain(a0);
+      while (g.tick < nf.day - 1) g.step();
+      // Each has made its stops before night and stands where the other set out.
+      expect([a.i, b.i], `${teams}`).toEqual([b0, a0]);
+      expect(a.doneDay, `${teams}`).toBe(0);
+      // Its lantern lights the ground round it for both guilds, all night.
+      while (g.tick < nf.day + 10) g.step();
+      const at = g.road[a.i]!;
+      expect(a.i).toBe(b0);
+      expect(g.nightLit(pt(at.x + 2, at.y), 0) && g.nightLit(pt(at.x + 2, at.y), 1)).toBe(true);
+      // Day two, in the last ticks of this short round: each is back where it began.
+      while (g.tick < 198) g.step();
+      expect([a.dir, b.dir], `${teams} day two`).toEqual([-1, -1]);
+      expect([a.i, b.i], `${teams} day two`).toEqual([a0, b0]);
+    }
+  });
+
+  it("carry a rider who walks onto one at a stop, and let them off at the next", () => {
+    const g = start(2), cv = g.caravans[0]!, me = g.players[0]!;
+    const stop = g.road[cv.i]!;
+    expect(cv.wait).toBeGreaterThan(0);
+    me.pos = g.road[cv.i + 1]!;
+    g.command(1, { action: { kind: "walk", to: stop } });
+    g.step();
+    expect(cv.riders.has(1)).toBe(true);
+    expect(me.pos).toEqual(stop);
+    // It drives off with them, six tiles a tick, and an order given on the way does nothing.
+    while (cv.wait > 0) g.step();
+    const from = cv.i;
+    g.command(1, { action: { kind: "walk", to: g.shrine.starts[0]![0]! } });
+    g.step();
+    expect(cv.i - from).toBe(6);
+    expect(me.pos).toEqual(g.road[cv.i]);
+    expect(cv.riders.has(1)).toBe(true);
+    // Nobody is waiting at the next stop, so it pauses three ticks. An order steps them off, and it leaves without them.
+    while (cv.wait === 0) g.step();
+    expect(cv.wait).toBe(3);
+    expect(me.pos).toEqual(g.road[cv.i]);
+    g.command(1, { action: { kind: "walk", to: g.shrine.starts[0]![0]! } });
+    g.step();
+    expect(cv.riders.has(1)).toBe(false);
+    while (cv.wait > 0) g.step();
+    g.step();
+    expect(me.pos).not.toEqual(g.road[cv.i]);
+    // The other caravan finds them standing at its next stop on a later run, and waits the full ten ticks.
+    const other = g.caravans[1]!;
+    while (other.wait > 0) g.step();
+    let next = other.i;
+    do next = (next + 1) % g.road.length; while (!g.roadStops.includes(next));
+    me.pos = g.road[next]!;
+    g.command(1, { action: { kind: "idle" } });
+    while (other.wait === 0 && other.doneDay < 0) g.step();
+    expect(other.i).toBe(next);
+    expect(other.wait).toBe(10);
+  });
+});
+
+describe("Aqueduct Courts for three and four guilds", () => {
+  it("is a square town of nine hearths, with houses of its own in every ward", () => {
+    const two = shrineFor("aqueduct-courts", 2);
+    for (const teams of [3, 4]) {
+      const s = shrineFor("aqueduct-courts", teams);
+      expect(s.hearths, `${teams}`).toHaveLength(9);
+      expect(s.starts).toHaveLength(teams);
+      expect(walksBothWays(s)).toBe(true);
+      expect(s.bonfireSeconds).toBe(360);
+      expect(s.gimmicks.townWall).toHaveLength(9);
+      // The houses are not one ward turned round: the north-west ward's plots, turned a quarter, are not the north-east's.
+      const N = s.board.width - 1;
+      const at = new Set(s.plots.map(([x, y, w, d]) => `${x},${y},${w},${d}`));
+      const turned = s.plots.filter(([x, y, w, d]) => at.has(`${N - y! - d! + 1},${x},${d},${w}`));
+      expect(turned.length).toBeLessThan(s.plots.length / 2);
+      // No house stands on ground a lamplighter can walk.
+      for (const [x, y, w, d] of s.plots)
+        for (let dy = 0; dy < d!; dy++) for (let dx = 0; dx < w!; dx++) expect(s.board.passable(pt(x! + dx, y! + dy), Mover.Walker), `${x},${y}`).toBe(false);
+    }
+    expect(two.hearths).toHaveLength(5);
+    expect(two.bonfireSeconds).toBe(240);
+  });
+});
+
+describe("Six Hearths for three and four guilds", () => {
+  const quad: JoinSpec[] = [0, 1, 2, 3].map((g) => ({ id: g + 1, guild: g as 0, name: `P${g}` }));
+  it("is a square town of nine hearths that every guild can walk all of", () => {
+    const s = shrineFor("six-hearths", 4);
+    expect(s.hearths).toHaveLength(9);
+    expect(s.starts.every((st) => st.length >= 1)).toBe(true);
+    expect(walksBothWays(s)).toBe(true);
+    expect(shrineFor("six-hearths", 3).starts).toHaveLength(3);
+    // Nine hearths take longer to light in turn than six: the round opens at six minutes.
+    expect(s.bonfireSeconds).toBe(360);
+    expect(shrineFor("six-hearths", 2).bonfireSeconds).toBe(240);
+  });
+
+  it("each quarter's main gate and side door take turns, all four quarters in step", () => {
+    const s = shrineFor("six-hearths", 4);
+    const period = s.gimmicks.gateTurns!;
+    expect(s.gimmicks.sideDoors).toBeUndefined();
+    const g = new Game(s, quad, 5, 4, { bonfire: true, roundTicks: 400 });
+    const W = g.board.width, c = g.board.center;
+    const gates = s.board.tiles.flatMap((t, i) => (t === Tile.Gate ? [pt(i % W, Math.floor(i / W))] : []));
+    const main = gates.filter((p) => Math.min(Math.abs(p.x - c.x), Math.abs(p.y - c.y)) < 12);
+    const side = gates.filter((p) => !main.includes(p));
+    // Four main gates five tiles wide, four side doors two tiles wide.
+    expect(main).toHaveLength(20);
+    expect(side).toHaveLength(8);
+    const open = (ps: Pt[]) => ps.filter((p) => g.board.tile(p) === Tile.Gate).length;
+    // Everyone stands still at home, off the gates.
+    while (g.tick < 5) g.step();
+    expect([open(main), open(side)]).toEqual([20, 0]);
+    while (g.tick < period + 5) g.step();
+    expect([open(main), open(side)]).toEqual([0, 8]);
+    while (g.tick < period * 2 + 5) g.step();
+    expect([open(main), open(side)]).toEqual([20, 0]);
+    // With its main gate shut, a guild still has a way in: the side door.
+    expect(g.board.walkPath(s.starts[0]![0]!, c).length).toBeGreaterThan(0);
+    expect(gateTurnOpen(0, period, c.x, 3)).toBe(true);
   });
 });
 

@@ -64,7 +64,7 @@ export class Room {
 
   private seconds(): number {
     const r = this.range();
-    const own = this.mode() === "bonfire" && !this.lengthSet ? shrineById(this.leading()).bonfireSeconds : undefined;
+    const own = this.mode() === "bonfire" && !this.lengthSet ? shrineFor(this.leading(), this.teams).bonfireSeconds : undefined;
     return Math.min(r.max, Math.max(r.min, own ?? this.match.seconds));
   }
   /** Power-ups are on with any rate but Never and at least one item switched on. */

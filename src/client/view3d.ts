@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, sideDoorOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1459,6 +1459,9 @@ interface WispRig {
   lastY: number;
 }
 
+/** One caravan as drawn: its model, lantern glass and light, the pool it throws at night, and its camels' walk. */
+type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number; wheels: { node: THREE.Object3D; r: number }[]; at: THREE.Vector3 | null };
+
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -1566,6 +1569,8 @@ export class World {
     standers: Map<number, THREE.Sprite>;
     /** A rival standing in the viewer's own lamplight at night: the shade drawn over them. */
     shades: Map<number, THREE.Sprite>;
+    /** The caravans on the outer road (stand-ins until the model arrives), each with its lantern and the light it throws at night. */
+    caravans: CaravanView[];
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   private nightK = 0;
@@ -2237,10 +2242,14 @@ export class World {
     const W = b.width, H = b.height, K = 8, id = shrine.id;
     // The walled town is the middle of the map; beyond it the lanes run out into open desert.
     // The town wall is eight-sided: these are its corners from the middle, as tools/six-hearths-plan.py draws it.
-    const CORNERS: [number, number][] = [[-21.6, -43], [21.6, -43], [50, -12.8], [50, 12.8], [21.6, 43], [-21.6, 43], [-50, 12.8], [-50, -12.8]];
+    // For three and four guilds it is a square with a gate in each side (tools/six-hearths-four-plan.py).
+    const square = shrine.teams > 2;
+    const CORNERS: [number, number][] = square
+      ? [[-46, -46], [46, -46], [46, 46], [-46, 46]]
+      : [[-21.6, -43], [21.6, -43], [50, -12.8], [50, 12.8], [21.6, 43], [-21.6, 43], [-50, 12.8], [-50, -12.8]];
     const inTown = (x: number, y: number) => {
       const dx = Math.abs(x - b.center.x), dy = Math.abs(y - b.center.y);
-      return dx <= 50 && dy <= 43 && dx / 62 + dy / 66 <= 1;
+      return square ? dx <= 46 && dy <= 46 : dx <= 50 && dy <= 43 && dx / 62 + dy / 66 <= 1;
     };
     const lane = (t: Tile | undefined) => t === Tile.Floor || t === Tile.Lamp || t === Tile.Stair || t === Tile.High || t === Tile.Brazier;
     // Smooth outlines. The rules are square tiles, but a wall or a paving edge that follows them reads as
@@ -2457,7 +2466,8 @@ export class World {
         let gap: { at: number[]; door: boolean } | null = null;
         const close = () => {
           if (!gap) return;
-          const u = (gap.at[0]! + gap.at[gap.at.length - 1]!) / 2, door = gap.door, size = door ? 0.82 : (gap.at.length * each) / 5;
+          // The square town's main gates shut too, so they are gate tiles as well: a side door is the gap one wall piece wide.
+          const u = (gap.at[0]! + gap.at[gap.at.length - 1]!) / 2, door = gap.door && (!square || gap.at.length === 1), size = door ? 0.82 : (gap.at.length * each) / 5;
           if (door)
             withModel(`${id}/yards/wall-gate`, (o) => {
               o.position.set(CX + x0 + Math.cos(ang) * u, 0, CZ + y0 + Math.sin(ang) * u);
@@ -2819,7 +2829,76 @@ export class World {
           return { mesh, flash: 0 };
         })
       : [];
-    this.village = { pools, gusts, standers: new Map(), shades: new Map(), day: { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure } };
+    this.village = { pools, gusts, standers: new Map(), shades: new Map(), caravans: shrine.gimmicks.caravan ? [0, 1].map(() => this.makeCaravan(shrine.gimmicks.caravan!.light)) : [], day: { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure } };
+  }
+
+  /** The caravan, built from plain shapes: a covered wagon behind two pack animals, with a lantern on a pole. */
+  private makeCaravan(light: number) {
+    const root = new THREE.Group();
+    const wood = new THREE.MeshStandardMaterial({ color: "#7a5230", roughness: 0.9 });
+    const cloth = new THREE.MeshStandardMaterial({ color: "#e8d9b0", roughness: 1, side: THREE.DoubleSide });
+    const hide = new THREE.MeshStandardMaterial({ color: "#b98d56", roughness: 1 });
+    const lamp = new THREE.MeshStandardMaterial({ color: "#fff0c0", emissive: "#ffb040", emissiveIntensity: 0.6 });
+    // Plain shapes stand in until the model loads (and if it never does).
+    const stand = new THREE.Group();
+    root.add(stand);
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      stand.add(mesh);
+      return mesh;
+    };
+    // It faces +x. The wagon: bed, hooped cover open at both ends, four wheels.
+    add(new THREE.BoxGeometry(2.4, 0.25, 1.3), wood, -0.9, 0.55, 0);
+    add(new THREE.CylinderGeometry(0.72, 0.72, 2.2, 14, 1, true, 0, Math.PI), cloth, -0.9, 0.68, 0).rotation.set(0, 0, Math.PI / 2);
+    for (const x of [-1.7, -0.1]) for (const z of [-0.72, 0.72]) add(new THREE.CylinderGeometry(0.38, 0.38, 0.1, 14), wood, x, 0.38, z).rotation.x = Math.PI / 2;
+    // Two pack animals in line: body, neck, head, legs.
+    for (const x of [1.15, 2.35]) {
+      add(new THREE.BoxGeometry(0.9, 0.5, 0.42), hide, x, 0.95, 0);
+      add(new THREE.ConeGeometry(0.2, 0.36, 8), hide, x - 0.05, 1.34, 0);
+      add(new THREE.BoxGeometry(0.16, 0.6, 0.18), hide, x + 0.46, 1.3, 0).rotation.z = -0.35;
+      add(new THREE.BoxGeometry(0.34, 0.18, 0.2), hide, x + 0.66, 1.58, 0);
+      for (const lx of [-0.32, 0.32]) for (const lz of [-0.13, 0.13]) add(new THREE.BoxGeometry(0.1, 0.72, 0.1), hide, x + lx, 0.36, lz);
+    }
+    add(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), wood, 0.2, 1.25, 0.55);
+    add(new THREE.SphereGeometry(0.17, 12, 8), lamp, 0.2, 1.95, 0.55).castShadow = false;
+    // Its lantern's light on the ground, shown at night.
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(light, 36), new THREE.MeshBasicMaterial({ color: "#ffc060", transparent: true, opacity: 0, depthWrite: false }));
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 0.05;
+    pool.visible = false;
+    root.add(pool);
+    this.scene.add(root);
+    const car: CaravanView = { root, lamp, glow: null, pool, yaw: 0, mixer: null, move: null, idle: null, moving: false, last: 0, wheels: [], at: null };
+    withRig("six-hearths/caravan/caravan", (o, clips) => {
+      root.remove(stand);
+      root.add(o);
+      o.traverse((n) => {
+        const m = n as THREE.Mesh;
+        const mat = m.material as THREE.MeshStandardMaterial | undefined;
+        // The lantern's glass is its own material, so each caravan can light its own.
+        if (m.isMesh && mat && !Array.isArray(mat) && mat.name === "caravan_lantern") car.lamp = m.material = mat.clone();
+        // The wheels are their own nodes, rear pair bigger than the front, and roll about their axles.
+        const wheel = /^wheel_(\d)/.exec(n.name);
+        if (wheel) car.wheels.push({ node: n, r: +wheel[1]! < 2 ? 0.5 : 0.35 });
+        if (n.name === "lantern_light") {
+          car.glow = new THREE.PointLight(0xffb060, 0, 7);
+          n.add(car.glow);
+        }
+      });
+      // It drives at ten tiles a second, so the camels gallop (a clip timed for five) where the model has one.
+      const run = clips.find((a) => a.name === "run");
+      const move = run ?? clips.find((a) => a.name === "move"), idle = clips.find((a) => a.name === "idle");
+      if (move && idle) {
+        car.mixer = new THREE.AnimationMixer(o);
+        car.move = car.mixer.clipAction(move);
+        car.move.timeScale = run ? 2 : 2.5;
+        car.idle = car.mixer.clipAction(idle);
+        car.idle.play();
+      }
+    });
+    return car;
   }
 
   /** The village each frame: dusk and night, the lamp posts and their light, the standers, the ember lanes. */
@@ -2860,6 +2939,43 @@ export class World {
       const mat = ln.mesh.material as THREE.MeshBasicMaterial;
       mat.opacity = Math.max(warn, ln.flash * 0.85);
       ln.mesh.visible = mat.opacity > 0.01;
+    });
+    // A caravan rolls from where it was to where it is over the tick, nose along the road.
+    vil.caravans.forEach((car, ci) => {
+      const cv = snap.caravans?.[ci];
+      car.root.visible = !!cv;
+      if (!cv) return;
+      const t = Math.min(1, Math.max(0, st.t));
+      const x = cv.px + (cv.x - cv.px) * t, y = cv.py + (cv.y - cv.py) * t;
+      car.root.position.set(this.worldX(b, x), this.groundY(b, cv.x, cv.y), this.worldZ(b, y));
+      if (cv.x !== cv.px || cv.y !== cv.py) {
+        const want = Math.atan2(-(cv.y - cv.py), cv.x - cv.px);
+        let d = want - car.yaw;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        car.yaw += d * 0.2;
+      }
+      car.root.rotation.y = car.yaw;
+      // The wheels roll by the ground it has covered since the last frame.
+      const rolled = car.at ? Math.min(2, car.at.distanceTo(car.root.position)) : 0;
+      (car.at ??= new THREE.Vector3()).copy(car.root.position);
+      for (const w of car.wheels) w.node.rotation.z += rolled / w.r;
+      car.lamp.emissiveIntensity = 0.6 + 2.2 * k;
+      if (car.glow) car.glow.intensity = 6 * k;
+      if (car.mixer && car.move && car.idle) {
+        const moving = !cv.standing;
+        if (moving !== car.moving) {
+          car.moving = moving;
+          const [to, from] = moving ? [car.move, car.idle] : [car.idle, car.move];
+          to.reset().play();
+          from.crossFadeTo(to, 0.3, false);
+        }
+        car.mixer.update(Math.min(0.1, Math.max(0, time - car.last)));
+        car.last = time;
+      }
+      const mat = car.pool.material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.3 * k;
+      car.pool.visible = mat.opacity > 0.01;
     });
     // Standers: where they are, then where they are next, with nothing in between.
     const seen = new Set<number>();
@@ -3015,6 +3131,7 @@ export class World {
     this.lamps = [];
     this.lampLay = [];
     if (this.village) for (const s of this.village.standers.values()) this.scene.remove(s);
+    if (this.village) for (const c of this.village.caravans) this.scene.remove(c.root);
     if (this.village) for (const s of this.village.shades.values()) this.scene.remove(s);
     this.village = null;
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
@@ -3056,6 +3173,9 @@ export class World {
     this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : 0);
     this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : 0;
     this.applyTheme(th);
+    // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
+    // further back, where the same haze would white them out, so it thins as the map grows.
+    (this.scene.fog as THREE.FogExp2).density = 0.0028 * Math.min(1, 75 / Math.max(W, H));
 
     // The coastline the rules use: tiles past it are open sky. Shrines without one are the
     // old walled rectangle, drawn as a rounded square.
@@ -5425,9 +5545,10 @@ export class World {
     const held = this.gimmicks.plates ? platesHeld(b, st.snap.players.map((p) => ({ pos: { x: p.x, y: p.y } }))) : null;
     if (held) for (const pl of this.plates) pl.glow.emissiveIntensity += ((held.has(pl.q) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     const sideDoors = this.gimmicks.sideDoors;
-    if (portcullis || held || sideDoors)
+    const gateTurns = this.gimmicks.gateTurns;
+    if (portcullis || held || sideDoors || gateTurns)
       for (const gt of this.gates) {
-        const open = held ? held.has(quarterOf(gt.dx, gt.dy)) : sideDoors ? sideDoorOpen(st.snap.tick, sideDoors, gt.dy) : gateOpen(st.snap.tick, portcullis!, gt.dx, gt.dy);
+        const open = held ? held.has(quarterOf(gt.dx, gt.dy)) : gateTurns ? gateTurnOpen(st.snap.tick, gateTurns, gt.dx, gt.dy) : sideDoors ? sideDoorOpen(st.snap.tick, sideDoors, gt.dy) : gateOpen(st.snap.tick, portcullis!, gt.dx, gt.dy);
         const goal = open ? 1.85 : 0;
         gt.lift += (goal - gt.lift) * 0.15;
         gt.grille.position.y = gt.lift;
@@ -5983,9 +6104,21 @@ export class World {
       // No walk across the map: they are there at once.
       const x = p.port ? p.x : lerp(p.px, p.x);
       const y = p.port ? p.y : lerp(p.py, p.y);
-      const wx = this.worldX(b, x);
-      const wz = this.worldZ(b, y);
-      const moving = !p.port && (p.px !== p.x || p.py !== p.y);
+      let wx = this.worldX(b, x);
+      let wz = this.worldZ(b, y);
+      let moving = !p.port && (p.px !== p.x || p.py !== p.y);
+      // On a caravan: stood on the wagon between its benches, each rider in a place of their own.
+      let seat = 0;
+      const ci = st.snap.caravans?.findIndex((c) => c.riders.includes(p.id)) ?? -1;
+      const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
+      if (car) {
+        const k = st.snap.caravans![ci]!.riders.indexOf(p.id);
+        const lx = -0.8 - 0.7 * (Math.floor(k / 2) % 3), lz = k % 2 ? -0.4 : 0.4;
+        wx += lx * Math.cos(car.yaw) + lz * Math.sin(car.yaw);
+        wz += -lx * Math.sin(car.yaw) + lz * Math.cos(car.yaw);
+        seat = 0.55;
+        moving = false;
+      }
       if (p.port && rig.portTick !== st.snap.tick) {
         rig.portTick = st.snap.tick;
         rig.spentUntil = time + PORT_LOOK.spool * 0.8 + PORT_LOOK.spent;
@@ -6002,7 +6135,7 @@ export class World {
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       const a = this.pose(rig, p, moving, time, st.snap.tick);
-      rig.root.position.set(wx, a.bob + this.groundY(b, x, y), wz);
+      rig.root.position.set(wx, a.bob + seat + this.groundY(b, x, y), wz);
       if (rig.body) {
         rig.body.rotation.y = rig.facing;
         rig.body.rotation.x = a.lean;
