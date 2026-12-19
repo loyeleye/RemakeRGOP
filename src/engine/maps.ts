@@ -18,7 +18,7 @@ import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
-import { HARVEST, inBand, railLoop, type HarvestPlan } from "./harvest.js";
+import { HARVEST, inBand, quarterOf, railLoop, RAIL_FAT, type HarvestPlan } from "./harvest.js";
 /** The Dark Harvest plan counts from the centre of its square. */
 const HV_C = (DARK_HARVEST.size - 1) / 2;
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
@@ -2423,6 +2423,7 @@ function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: n
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {
   const base = shrineById(id);
   if (seed && base.gimmicks.maze) return mazeShrine(base.id, teams, seed);
+  if (seed && base.gimmicks.harvest) return harvestShrine(base.id, teams, seed);
   if (teams <= 2 || base.maxGuilds < teams) return base;
   let four = FOUR_WAY.get(base.id);
   if (!four) {
@@ -2435,7 +2436,8 @@ export function shrineFor(id: string, teams: number, seed = 0): Shrine {
 
 /** Whether this map is redrawn from a new seed each round. */
 export function reshuffles(id: string): boolean {
-  return !!SHRINE_DEFS.find((d) => d.id === id)?.gimmicks?.maze;
+  const gm = SHRINE_DEFS.find((d) => d.id === id)?.gimmicks;
+  return !!gm?.maze || !!gm?.harvest;
 }
 
 /** True if every walkable tile can be walked to from each gate and walked home from (a slide goes one way). */
@@ -2463,6 +2465,120 @@ export function walksBothWays(s: Shrine): boolean {
       if (seen.size !== all) return false;
     }
   return true;
+}
+
+/**
+ * Harvest Cross redrawn from `seed`. What stays put: the homes, the light bands, the centre brazier,
+ * the cart's rails, the lantern lines, and the two braziers nearest each home. What is drawn afresh,
+ * each quarter on its own with no mirroring: the other braziers (five a quarter), the teleport stones
+ * (still two a quarter, each to one in the quarter straight across) and the thickets.
+ */
+function harvestLayout(seed: number, attempt: number): { rows: string[]; two: string[]; stones: number[][] } {
+  let a = (seed * 2654435761 + attempt * 40503 + 1) >>> 0;
+  const rnd = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const P = DARK_HARVEST, plan = { home: P.home, rail: P.rail, band: P.band, lines: P.lines }, C = HV_C;
+  const dist = (x: number, y: number, q: readonly number[]) => Math.hypot(x - q[0]!, y - q[1]!);
+  const rails: number[][] = [];
+  for (let i = 0; i < 720; i++) {
+    const t = (2 * Math.PI * i) / 720, r = P.rail * Math.abs(Math.cos(2 * t)) ** RAIL_FAT;
+    rails.push([r * Math.sin(t), -r * Math.cos(t)]);
+  }
+  const posts: number[][] = P.lines.flatMap((l) => l.map((q) => [...q]));
+  const homes: number[][] = P.homes.map((h) => [...h]);
+  // Well inside the dark: `m` tiles clear of a light band and of the map's edge.
+  const dark = (x: number, y: number, m: number) =>
+    Math.max(Math.abs(x), Math.abs(y)) <= C - 8 - m && [[0, 0], [m, m], [m, -m], [-m, m], [-m, -m]].every(([dx, dy]) => !inBand(plan, x + dx!, y + dy!));
+  const clear = (x: number, y: number, from: number[][], d: number) => from.every((q) => dist(x, y, q) >= d);
+  const spot = (quarter: number, ok: (x: number, y: number) => boolean): number[] | null => {
+    for (let k = 0; k < 400; k++) {
+      const x = Math.round(rnd() * 2 * (C - 8)) - (C - 8), y = Math.round(rnd() * 2 * (C - 8)) - (C - 8);
+      if (quarterOf(plan, x, y) === quarter && ok(x, y)) return [x, y];
+    }
+    return null;
+  };
+  // The two braziers nearest each home stay where they are drawn: the ones out along the map's edge.
+  const fixed = (q: readonly number[]) => Math.max(Math.abs(q[0]!), Math.abs(q[1]!)) >= P.home - 2;
+  const braziers: number[][] = P.braziers.filter(fixed).map((q) => [...q]);
+  const fresh: number[][] = [];
+  for (let quarter = 0; quarter < 4; quarter++)
+    for (let n = 0; n < 5; n++) {
+      const q = spot(quarter, (x, y) => dark(x, y, 4) && Math.hypot(x, y) >= 22 && clear(x, y, [...braziers, ...fresh], 16) && clear(x, y, posts, 10) && clear(x, y, homes, 25) && clear(x, y, rails, 4));
+      if (q) fresh.push(q);
+    }
+  const stones: number[][] = [], placed: number[][] = [];
+  const stoneOk = (x: number, y: number) => dark(x, y, 4) && Math.hypot(x, y) >= 30 && clear(x, y, [...braziers, ...fresh], 14) && clear(x, y, posts, 8) && clear(x, y, homes, 30) && clear(x, y, rails, 5) && clear(x, y, placed, 20);
+  for (const quarter of [0, 1])
+    for (let n = 0; n < 2; n++) {
+      const s0 = spot(quarter, stoneOk);
+      if (s0) placed.push(s0);
+      const s1 = s0 && spot(quarter + 2, stoneOk);
+      if (!s0 || !s1) continue;
+      placed.push(s1);
+      stones.push([s0[0]! + C, s0[1]! + C, s1[0]! + C, s1[1]! + C]);
+    }
+  // The wisp marks either side of each home's band are kept clear too.
+  const marks = homes.flatMap(([hx, hy]) => [[Math.round(hx! * 0.2), Math.round(hy! * 0.8)], [Math.round(hx! * 0.8), Math.round(hy! * 0.2)]]);
+  const keep = [...braziers, ...fresh, ...placed, ...posts, ...marks, [0, 0]];
+  const rocks = new Set<number>();
+  for (let quarter = 0; quarter < 4; quarter++)
+    for (let n = 0; n < 22; n++) {
+      const r = 1.8 + rnd() * 2.4;
+      const q = spot(quarter, (x, y) => dark(x, y, Math.ceil(r) + 2) && clear(x, y, rails, r + 2.5) && clear(x, y, keep, r + 5) && clear(x, y, homes, r + 16));
+      if (!q) continue;
+      for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (Math.hypot(dx, dy * 1.2) <= r + 0.6 * rnd()) rocks.add((q[1]! + dy + C) * P.size + q[0]! + dx + C);
+    }
+  const isBrazier = new Set([...braziers, ...fresh].map((q) => (q[1]! + C) * P.size + q[0]! + C));
+  // Thickets that run together can close off a pocket of ground: fill any tile that can't be walked to from the centre.
+  const N = P.size, open = (k: number) => !rocks.has(k) && DARK_HARVEST_ROWS[Math.floor(k / N)]![k % N] !== "X" && !isBrazier.has(k);
+  const seen = new Uint8Array(N * N), todo = [C * N + C + 2];
+  seen[todo[0]!] = 1;
+  for (let i = 0; i < todo.length; i++) {
+    const k = todo[i]!;
+    for (const n of [k - 1, k + 1, k - N, k + N]) if (n >= 0 && n < N * N && !seen[n] && open(n)) (seen[n] = 1), todo.push(n);
+  }
+  for (let k = 0; k < N * N; k++) if (!seen[k] && open(k)) rocks.add(k);
+  const redraw = (rows: string[]) =>
+    rows.map((row, y) =>
+      [...row]
+        .map((ch, x) => {
+          const k = y * P.size + x, home = Math.abs(Math.abs(x - C) - P.home) <= 1 && Math.abs(Math.abs(y - C) - P.home) <= 1, mid = x === C && y === C;
+          if (ch === "H" && !home && !mid) ch = ".";
+          if (ch === "#") ch = ".";
+          if (isBrazier.has(k)) return "H";
+          return ch === "." && rocks.has(k) ? "#" : ch;
+        })
+        .join(""),
+    );
+  return { rows: redraw(DARK_HARVEST_ROWS), two: redraw(DARK_HARVEST_TWO_ROWS), stones };
+}
+
+function harvestShrine(id: string, teams: number, seed: number): Shrine {
+  const kind = teams >= 3 ? 4 : 2;
+  const key = `${id}~${kind}~${seed}`;
+  let s = MAZES.get(key);
+  if (!s) {
+    const def = SHRINE_DEFS.find((d) => d.id === id)!;
+    for (let attempt = 0; attempt < 8 && !s; attempt++) {
+      const lay = harvestLayout(seed, attempt);
+      try {
+        const gimmicks = { ...def.gimmicks, stones: lay.stones };
+        const made = kind === 4 ? fourWayFrom({ ...def, fourRows: lay.rows, gimmicks }, 0) : buildShrine({ ...def, fullRows: lay.two, gimmicks });
+        if (lay.stones.length === 4 && made.hearths.length === 33 && walksBothWays(made)) s = { ...made, seed };
+      } catch {
+        // This draw doesn't build: try the next.
+      }
+    }
+    s ??= shrineFor(id, kind);
+    if (MAZES.size >= 6) MAZES.delete(MAZES.keys().next().value!);
+    MAZES.set(key, s);
+  }
+  if (teams === 3) return { ...s, teams, wispSpawns: s.wispSpawns.slice(0, teams), starts: s.starts.slice(0, teams) };
+  return s;
 }
 
 // The last few mazes drawn: a room plays one for a round, and its screens ask for it every frame.

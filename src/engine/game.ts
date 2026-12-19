@@ -2935,8 +2935,9 @@ export class Game {
       return { pos: h, worth: corner ? HARVEST.home : HARVEST.quarter, home: corner ? (home >= 0 ? home : -2) : -1 };
     });
     this.rails = railLoop(this.board, plan);
-    // The cart sets off from the tip of the top loop, far from every home.
-    const top = this.rails.reduce((best, q, i) => (q.y < this.rails[best]!.y ? i : best), 0);
+    // The cart sets off from somewhere new each game: anywhere on its rails out in the dark.
+    const outs = this.rails.map((q, i) => i).filter((i) => !this.onBand(this.rails[i]!) && cheb(this.rails[i]!, c) > 12);
+    const top = outs[this.rng.int(outs.length)]!;
     this.cart = { i: top, prev: this.rails[top]!, banks: [], swept: [this.rails[top]!] };
     this.arches = this.shrine.starts.map((_, g) => {
       const home = this.braziers.find((z) => z.home === g);

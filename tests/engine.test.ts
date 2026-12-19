@@ -1,4 +1,4 @@
-import { HARVEST, railLoop } from "../src/engine/harvest.js";
+import { HARVEST, quarterOf, railLoop } from "../src/engine/harvest.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
@@ -1449,6 +1449,43 @@ describe("Dark Harvest travel", () => {
     g.step();
     expect(p.pos).toEqual(pt(tx!, ty!));
     expect(tx! + sx!).toBe(2 * C);
+  });
+});
+
+describe("Dark Harvest redrawn each round", () => {
+  it("keeps the homes, rails, lines and each home's two nearest braziers, and draws the rest afresh from the seed", () => {
+    const key = (h: { x: number; y: number }) => `${h.x},${h.y}`;
+    for (const teams of [2, 4]) {
+      const a = shrineFor("dark-harvest", teams, 11), again = shrineFor("dark-harvest", teams, 11), b = shrineFor("dark-harvest", teams, 12);
+      expect(a.seed, `${teams}`).toBe(11);
+      expect(a.board.tiles).toEqual(again.board.tiles);
+      expect(a.board.tiles).not.toEqual(b.board.tiles);
+      expect(a.hearths).toHaveLength(33);
+      const A = new Set(a.hearths.map(key)), B = new Set(b.hearths.map(key));
+      const both = [...A].filter((k) => B.has(k));
+      // The centre, four homes, and two by each home: thirteen stay. The other twenty move.
+      expect(both.length, `${teams}`).toBeGreaterThanOrEqual(13);
+      expect(both.length, `${teams}`).toBeLessThan(18);
+      for (const st of a.starts) expect(a.hearths.filter((h) => cheb(h, st[0]!) <= 36).length, `${teams}`).toBeGreaterThanOrEqual(3);
+      expect(a.gimmicks.harvest!.lines).toEqual(b.gimmicks.harvest!.lines);
+      expect(a.gimmicks.stones).not.toEqual(b.gimmicks.stones);
+      // Every stone goes to the quarter straight across, and none stands on a light band.
+      for (const [x0, y0, x1, y1] of a.gimmicks.stones!) {
+        const q0 = quarterOf(a.gimmicks.harvest!, x0! - 100, y0! - 100), q1 = quarterOf(a.gimmicks.harvest!, x1! - 100, y1! - 100);
+        expect(q0).toBeGreaterThanOrEqual(0);
+        expect(q1).toBe((q0 + 2) % 4);
+      }
+    }
+  }, 30000);
+
+  it("starts the cart somewhere new each game, out in the dark", () => {
+    const at = [1, 2, 3, 4, 5].map((seed) => {
+      const g = new Game(shrineFor("dark-harvest", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], seed, 2, { harvest: true, roundTicks: 5000 });
+      const q = railLoop(g.board, g.shrine.gimmicks.harvest!)[g.cart!.i]!;
+      expect(g.onBand(q)).toBe(false);
+      return `${q.x},${q.y}`;
+    });
+    expect(new Set(at).size).toBeGreaterThan(2);
   });
 });
 
