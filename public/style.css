@@ -742,7 +742,7 @@ body.backdrop .menu-music { display: inline-flex; }
 body.riding .thumbs button, body.riding .thumbs .stick { opacity: 0.35; pointer-events: none; }
 
 /* Dark Harvest: the role's buttons and its one line of what is happening. */
-.hv-bar { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 6; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+.hv-bar { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 6; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
 .hv-bar button { padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(201, 182, 255, 0.55); background: rgba(22, 14, 34, 0.82); color: #efe6ff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
 .hv-bar button:hover:not(:disabled) { background: rgba(48, 30, 72, 0.9); }
 .hv-bar button.on { background: #c9b6ff; color: #1a1024; }

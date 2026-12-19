@@ -1943,6 +1943,7 @@ function frame(now: number) {
   if (mine?.port && portSeen !== snap.tick) cam.follow = true;
   if (mine?.port) portSeen = snap.tick;
   if (ride && !wasRiding) cam.follow = true;
+  if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
   wasRiding = !!ride;
   renderHarvest();
   const rideCam = $("ride-cam");

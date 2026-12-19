@@ -907,6 +907,51 @@ describe("match types", () => {
     expect(w.goldHeld).toBe(true);
   });
 
+  it("A wisp nobody is holding has no holder: a golden one its guild walked away from goes free, and a rival may push a wisp the tick its staff leaves", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const own = g.players.find((p) => p.guild === 0)!, rival = g.players.find((p) => p.guild === 1)!;
+    const i = g.wisps.indexOf(w);
+    w.golden = true;
+    w.goldHeld = true;
+    w.goldTouch = g.tick;
+    own.pos = pt(10, 8);
+    rival.pos = pt(13, 12);
+    w.pos = w.prev = pt(13, 8);
+    g.command(own.id, { action: { kind: "staff", wisp: i } });
+    g.step();
+    expect(w.holder).toBe(own.id);
+    // The staff comes off. The tick after, a rival's push is not turned away.
+    g.command(own.id, { action: { kind: "idle" } });
+    g.step();
+    rival.energy = 80;
+    rival.mode = "push";
+    g.command(rival.id, { action: { kind: "staff", wisp: i } });
+    g.step();
+    expect(rival.slipped).toBe(false);
+    g.command(rival.id, { action: { kind: "idle" } });
+    // Nobody on it: within a few ticks it has no holder, and 8 quiet ticks later the claim is gone.
+    for (let k = 0; k < 4; k++) g.step();
+    expect(w.holder).toBeNull();
+    expect(w.goldHeld).toBe(true);
+    for (let k = 0; k < GOLDEN.loose + 2; k++) g.step();
+    expect(w.goldHeld).toBe(false);
+  });
+
+  it("Bonfire: the wisps left in the ring go when the fire moves on", () => {
+    const g = new Game(openShrine(), two, 7, 4, { bonfire: true, roundTicks: 5000 });
+    for (let k = 0; k < 400 && g.bonfireMoving(); k++) g.step();
+    const at = g.snapshot().bonfire!;
+    const w = g.wisps[0]!;
+    w.pos = w.prev = pt(at.x, at.y);
+    w.target = null;
+    expect(g.inBonfire(w.pos)).toBe(true);
+    for (let k = 0; k < 2000 && !g.bonfireMoving(); k++) g.step();
+    expect(g.bonfireMoving()).toBe(true);
+    expect(Math.hypot(w.pos.x - at.x, w.pos.y - at.y)).toBeGreaterThan(0);
+    expect(w.pos).not.toEqual(pt(at.x, at.y));
+  });
+
   it("Golden wisp: a rival's Freeze on a claimed one shakes it loose after 8 ticks", () => {
     const g = new Game(openShrine(), two, 7, 2, { golden: true, powerups: true, roundTicks: 1000 });
     const w = g.wisps.find((o) => o.guild === 0)!;

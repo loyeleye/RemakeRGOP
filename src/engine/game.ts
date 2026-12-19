@@ -838,7 +838,8 @@ export interface GameSnapshot {
   /** Nightfall: each lamp post in lanternLayout order as [owner, guild taking it, ticks held]; -1 is nobody. */
   posts?: [number, number, number][];
   /** The caravans: where each is and was, whether it stands at a stop (and so can be boarded or left), and who rides. */
-  caravans?: { x: number; y: number; px: number; py: number; standing: boolean; riders: number[] }[];
+  /** `rest`: done for the day, and the ticks until it sets off again at dawn. */
+  caravans?: { x: number; y: number; px: number; py: number; standing: boolean; riders: number[]; rest?: number }[];
   /** Nightfall: the standers out tonight. */
   standers?: { id: number; x: number; y: number; px: number; py: number }[];
   /** Ember gusts: the next lane to blow, in how many ticks, and the lane that blew on this tick (-1: none). */
@@ -1350,7 +1351,11 @@ export class Game {
     if (this.fists.length) this.fistTick();
     if (this.lanterns.length) this.lanternTick();
     for (const w of this.wisps) {
-      if (!w.touched && w.grip !== Grip.Free) w.grip = (w.grip + 1) % 4;
+      if (!w.touched && w.grip !== Grip.Free) {
+        w.grip = (w.grip + 1) % 4;
+        // Let go for good: nobody holds it now. (A stale holder kept a golden wisp claimed for ever, and kept a parked wisp from drifting home.)
+        if (w.grip === Grip.Free) w.holder = null;
+      }
     }
     if (this.opts.powerups) {
       this.pickUpTokens();
@@ -2423,7 +2428,8 @@ export class Game {
     // Your own guild's orb: you always win it back from a rival, and a rival never takes it from you.
     const mine = (q: Lamplighter) => q.guild === w.guild;
     if (mine(p) && !mine(holder)) return false;
-    if (!mine(p) && mine(holder)) return true;
+    // A rival can't take it while its guild's staff is on it, but the tick that staff leaves it, they can (their energy meter is the limit).
+    if (!mine(p) && mine(holder)) return w.grip === Grip.Held;
     if (w.target) return true;
     if (w.grip === Grip.Loose) return false;
     return p.order > holder.order;
@@ -3027,6 +3033,17 @@ export class Game {
   private bonfireTick() {
     // Time to go: glide to the next spot (announced for the last few ticks), then burn there.
     if (this.tick >= this.bonfireMoves) {
+      // The fire leaves, and the wisps left in its ring go with it: each turns up somewhere new. One on a staff stays.
+      if (this.tick > 0) {
+        const taken = new Set(this.wisps.map((o) => key(o.pos)));
+        for (const w of this.wisps) {
+          if (!this.inBonfire(w.pos) || w.touched || w.grip === Grip.Held) continue;
+          this.placeWisp(w, taken);
+          w.prev = w.pos;
+          w.stirred = false;
+          w.idle = 0;
+        }
+      }
       this.bonfireFrom = this.bonfireAt;
       this.bonfireAt = this.bonfireNext ?? this.pickBonfire(this.bonfireAt);
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
@@ -3541,6 +3558,14 @@ export class Game {
         p.pos = to;
         p.moved = true;
       }
+  }
+
+  /** Ticks until a caravan that is done for the day sets off again: the next dawn, and its wait at the stop. */
+  private caravanRest() {
+    const nf = this.shrine.gimmicks.nightfall, cfg = this.shrine.gimmicks.caravan;
+    if (!nf || !cfg) return 0;
+    const cycle = nf.day + nf.night;
+    return cycle - (this.tick % cycle) + cfg.wait;
   }
 
   /** Where the standers stand at nightfall: out on the lanes, far from every hearth, lamp post and gate, the same for both sides. */
@@ -4145,7 +4170,7 @@ export class Game {
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
       night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,
       posts: this.posts.length ? this.posts.map((l) => [l.owner, l.taking, l.held] as [number, number, number]) : undefined,
-      caravans: this.caravans.length ? this.caravans.map((cv) => ({ x: this.road[cv.i]!.x, y: this.road[cv.i]!.y, px: cv.prev.x, py: cv.prev.y, standing: cv.wait > 0 || cv.doneDay >= 0, riders: [...cv.riders] })) : undefined,
+      caravans: this.caravans.length ? this.caravans.map((cv) => ({ x: this.road[cv.i]!.x, y: this.road[cv.i]!.y, px: cv.prev.x, py: cv.prev.y, standing: cv.wait > 0 || cv.doneDay >= 0, riders: [...cv.riders], rest: cv.doneDay >= 0 ? this.caravanRest() : undefined })) : undefined,
       standers: this.standers.length ? this.standers.filter((s) => !s.out).map((s) => ({ id: s.id, x: s.pos.x, y: s.pos.y, px: s.prev.x, py: s.prev.y })) : undefined,
       hedges: this.hedges.length ? this.hedges.filter((h) => !h.solid).map((h) => (h.downUntil ? -Math.max(1, Math.min(999, h.downUntil - this.tick)) : h.cut)) : undefined,
       hedgesThin: this.hedges.length ? this.hedgesThin : undefined,

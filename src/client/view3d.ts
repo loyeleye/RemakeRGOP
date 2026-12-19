@@ -6446,7 +6446,8 @@ export class World {
         const len = from.distanceTo(target);
         beam.visible = true;
         beam.position.copy(mid);
-        beam.scale.set(len, 1, 1);
+        // Zoomed far out, the ribbon keeps a few pixels of width, so the staff's line to its wisp still shows.
+        beam.scale.set(len, Math.max(1, 4.5 / Math.max(1, this.cam.scale) / 0.22), 1);
         // Billboard the ribbon around its own axis toward the camera.
         const dir = target.clone().sub(from).normalize();
         const toCam = this.cam.three.position.clone().sub(mid).normalize();
