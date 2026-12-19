@@ -1332,7 +1332,8 @@ describe("Aqueduct Courts for three and four guilds", () => {
         for (let dy = 0; dy < d!; dy++) for (let dx = 0; dx < w!; dx++) expect(s.board.passable(pt(x! + dx, y! + dy), Mover.Walker), `${x},${y}`).toBe(false);
     }
     expect(two.hearths).toHaveLength(5);
-    expect(two.bonfireSeconds).toBe(240);
+    // Five hearths at a minute each: the round opens long enough to light them all.
+    expect(two.bonfireSeconds).toBe(300);
   });
 });
 

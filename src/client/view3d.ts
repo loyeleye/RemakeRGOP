@@ -1460,7 +1460,9 @@ interface WispRig {
 }
 
 /** One caravan as drawn: its model, lantern glass and light, the pool it throws at night, and its camels' walk. */
-type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number; wheels: { node: THREE.Object3D; r: number }[]; at: THREE.Vector3 | null };
+/** How many riders a caravan shows. */
+const CARAVAN_SEATS = 4;
+type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; canopy: THREE.MeshStandardMaterial | null; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number; wheels: { node: THREE.Object3D; r: number }[]; at: THREE.Vector3 | null };
 
 export class World {
   readonly renderer: THREE.WebGLRenderer;
@@ -2870,7 +2872,7 @@ export class World {
     pool.visible = false;
     root.add(pool);
     this.scene.add(root);
-    const car: CaravanView = { root, lamp, glow: null, pool, yaw: 0, mixer: null, move: null, idle: null, moving: false, last: 0, wheels: [], at: null };
+    const car: CaravanView = { root, lamp, canopy: null, glow: null, pool, yaw: 0, mixer: null, move: null, idle: null, moving: false, last: 0, wheels: [], at: null };
     withRig("six-hearths/caravan/caravan", (o, clips) => {
       root.remove(stand);
       root.add(o);
@@ -2879,6 +2881,11 @@ export class World {
         const mat = m.material as THREE.MeshStandardMaterial | undefined;
         // The lantern's glass is its own material, so each caravan can light its own.
         if (m.isMesh && mat && !Array.isArray(mat) && mat.name === "caravan_lantern") car.lamp = m.material = mat.clone();
+        // The canopy is its own material too: it thins when someone is aboard, so riders show from above.
+        if (m.isMesh && mat && !Array.isArray(mat) && mat.name === "caravan_canopy") {
+          car.canopy = m.material = mat.clone();
+          car.canopy.transparent = true;
+        }
         // The wheels are their own nodes, rear pair bigger than the front, and roll about their axles.
         const wheel = /^wheel_(\d)/.exec(n.name);
         if (wheel) car.wheels.push({ node: n, r: +wheel[1]! < 2 ? 0.5 : 0.35 });
@@ -2961,6 +2968,12 @@ export class World {
       (car.at ??= new THREE.Vector3()).copy(car.root.position);
       for (const w of car.wheels) w.node.rotation.z += rolled / w.r;
       car.lamp.emissiveIntensity = 0.6 + 2.2 * k;
+      if (car.canopy) {
+        // Someone aboard: the canopy thins so they show.
+        const to = cv.riders.length ? 0.25 : 1;
+        car.canopy.opacity += (to - car.canopy.opacity) * 0.15;
+        car.canopy.depthWrite = car.canopy.opacity > 0.95;
+      }
       if (car.glow) car.glow.intensity = 6 * k;
       if (car.mixer && car.move && car.idle) {
         const moving = !cv.standing;
@@ -5086,19 +5099,20 @@ export class World {
     // streets between keep their snowy cobbles, so you can tell where you are by what is underfoot.
     {
       const H = b.height, floorAt = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && b.tiles[y * W + x] !== Tile.Wall && b.tiles[y * W + x] !== Tile.Edge && b.tiles[y * W + x] !== Tile.Water && b.tiles[y * W + x] !== Tile.Ice && b.tiles[y * W + x] !== Tile.High && b.tiles[y * W + x] !== Tile.Stair;
-      const court = new Set<number>(), lane = new Set<number>();
+      const court = new Set<number>(), yard = new Set<number>(), lane = new Set<number>();
       for (const h of shrine.hearths) {
         const middle = Math.hypot(h.x - b.center.x, h.y - b.center.y) < 3, r = middle ? 13 : 6.5;
         for (let y = Math.floor(h.y - r); y <= h.y + r; y++)
-          for (let x = Math.floor(h.x - r); x <= h.x + r; x++) if (Math.hypot(x - h.x, y - h.y) <= r && floorAt(x, y)) court.add(y * W + x);
+          for (let x = Math.floor(h.x - r); x <= h.x + r; x++) if (Math.hypot(x - h.x, y - h.y) <= r && floorAt(x, y)) (middle ? court : yard).add(y * W + x);
       }
+      for (const k of yard) court.add(k);
       for (let y = 1; y < H - 1; y++)
         for (let x = 1; x < W - 1; x++) {
           if (!floorAt(x, y) || court.has(y * W + x)) continue;
           const run = (dx: number, dy: number) => { let n = 1; for (const s of [-1, 1]) for (let k = 1; k <= 4 && floorAt(x + dx * s * k, y + dy * s * k); k++) n++; return n; };
           if (Math.min(run(1, 0), run(0, 1)) <= 3) lane.add(y * W + x);
         }
-      const lay = (tiles: Set<number>, map: THREE.Texture, color: string, y: number) => {
+      const lay = (tiles: Set<number>, map: THREE.Texture, color: string, y: number, lift = 0) => {
         const PX = 8, cv = document.createElement("canvas");
         cv.width = W * PX;
         cv.height = H * PX;
@@ -5110,13 +5124,16 @@ export class World {
         for (const k of tiles) cg.fillRect(((k % W) - 0.12) * PX, (Math.floor(k / W) - 0.12) * PX, PX * 1.24, PX * 1.24);
         const m = new THREE.Mesh(
           new THREE.PlaneGeometry(W, H, Math.ceil(W / 16), Math.ceil(H / 16)).rotateX(-Math.PI / 2),
-          new THREE.MeshStandardMaterial({ map, color, alphaMap: new THREE.CanvasTexture(cv), alphaTest: 0.5, roughness: 0.9 }),
+          new THREE.MeshStandardMaterial({ map, color, alphaMap: new THREE.CanvasTexture(cv), alphaTest: 0.5, roughness: 0.9, ...(lift ? { emissive: new THREE.Color("#aeb6c6"), emissiveMap: map, emissiveIntensity: lift } : {}) }),
         );
         m.position.set(this.worldX(b, 0) - 0.5 + W / 2, y, this.worldZ(b, 0) - 0.5 + H / 2);
         m.receiveShadow = true;
         g.add(m);
       };
+      for (const k of yard) court.delete(k);
       lay(court, tex("textures/aqueduct-cobbles.webp", Math.max(W, H) / 5), "#ffffff", 0.014);
+      // The setts round a hearth out in the wards sit among snow, away from the square's lamps: frosted, so they don't read as a dark patch.
+      lay(yard, tex("textures/aqueduct-cobbles.webp", Math.max(W, H) / 5), "#ffffff", 0.014, 1.5);
       lay(lane, tex("textures/aqueduct-snow.webp", Math.max(W, H) / 3), "#cfd3dc", 0.016);
     }
     // The quays are in use: a rowing boat tied up here and there with its mooring post on the bank,
@@ -6111,12 +6128,18 @@ export class World {
       let seat = 0;
       const ci = st.snap.caravans?.findIndex((c) => c.riders.includes(p.id)) ?? -1;
       const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
+      rig.root.visible = true;
       if (car) {
-        const k = st.snap.caravans![ci]!.riders.indexOf(p.id);
-        const lx = -0.8 - 0.7 * (Math.floor(k / 2) % 3), lz = k % 2 ? -0.4 : 0.4;
+        // The wagon seats four: you, if you are aboard, and the first aboard besides. The rest ride unseen.
+        const all = st.snap.caravans![ci]!.riders;
+        const shown = [...all.filter((id) => id === st.me), ...all.filter((id) => id !== st.me)].slice(0, CARAVAN_SEATS);
+        const k = shown.indexOf(p.id);
+        rig.root.visible = k >= 0;
+        // The wagon rides behind the camels: its floor runs from 0.5 to 2.5 tiles back, 0.74 up.
+        const lx = -1.0 - 1.0 * (Math.floor(k / 2) % 2), lz = k % 2 ? -0.4 : 0.4;
         wx += lx * Math.cos(car.yaw) + lz * Math.sin(car.yaw);
         wz += -lx * Math.sin(car.yaw) + lz * Math.cos(car.yaw);
-        seat = 0.55;
+        seat = 0.74;
         moving = false;
       }
       if (p.port && rig.portTick !== st.snap.tick) {
