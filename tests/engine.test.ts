@@ -1231,6 +1231,84 @@ describe("Six Hearths walk-in courts", () => {
   });
 });
 
+describe("Six Hearths caravans", () => {
+  const start = (teams: number) => new Game(shrineFor("six-hearths", teams), [{ id: 1, guild: 0, name: "A" }], 3, 1);
+
+  it("have a closed road of walkable tiles round the town and eight stops, on both boards", () => {
+    for (const teams of [2, 4]) {
+      const g = start(teams), b = g.board;
+      expect(g.caravans, `${teams}`).toHaveLength(2);
+      expect(new Set(g.roadStops).size, `${teams}`).toBe(8);
+      g.road.forEach((p, i) => {
+        const q = g.road[(i + 1) % g.road.length]!;
+        expect(b.passable(p, Mover.Walker), `${teams} ${p.x},${p.y}`).toBe(true);
+        expect(Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)), `${teams} step ${i}`).toBe(1);
+      });
+    }
+  });
+
+  it("each drive half the road in a day, swap ends by dusk, and come back the next day", () => {
+    for (const teams of [2, 4]) {
+      const g = start(teams), nf = g.shrine.gimmicks.nightfall!;
+      const [a, b] = g.caravans as [Game["caravans"][number], Game["caravans"][number]];
+      const a0 = a.i, b0 = b.i;
+      expect(g.roadStops).toContain(a0);
+      while (g.tick < nf.day - 1) g.step();
+      // Each has made its stops before night and stands where the other set out.
+      expect([a.i, b.i], `${teams}`).toEqual([b0, a0]);
+      expect(a.doneDay, `${teams}`).toBe(0);
+      // Its lantern lights the ground round it for both guilds, all night.
+      while (g.tick < nf.day + 10) g.step();
+      const at = g.road[a.i]!;
+      expect(a.i).toBe(b0);
+      expect(g.nightLit(pt(at.x + 2, at.y), 0) && g.nightLit(pt(at.x + 2, at.y), 1)).toBe(true);
+      // Day two, in the last ticks of this short round: each is back where it began.
+      while (g.tick < 198) g.step();
+      expect([a.dir, b.dir], `${teams} day two`).toEqual([-1, -1]);
+      expect([a.i, b.i], `${teams} day two`).toEqual([a0, b0]);
+    }
+  });
+
+  it("carry a rider who walks onto one at a stop, and let them off at the next", () => {
+    const g = start(2), cv = g.caravans[0]!, me = g.players[0]!;
+    const stop = g.road[cv.i]!;
+    expect(cv.wait).toBeGreaterThan(0);
+    me.pos = g.road[cv.i + 1]!;
+    g.command(1, { action: { kind: "walk", to: stop } });
+    g.step();
+    expect(cv.riders.has(1)).toBe(true);
+    expect(me.pos).toEqual(stop);
+    // It drives off with them, six tiles a tick, and an order given on the way does nothing.
+    while (cv.wait > 0) g.step();
+    const from = cv.i;
+    g.command(1, { action: { kind: "walk", to: g.shrine.starts[0]![0]! } });
+    g.step();
+    expect(cv.i - from).toBe(6);
+    expect(me.pos).toEqual(g.road[cv.i]);
+    expect(cv.riders.has(1)).toBe(true);
+    // Nobody is waiting at the next stop, so it pauses three ticks. An order steps them off, and it leaves without them.
+    while (cv.wait === 0) g.step();
+    expect(cv.wait).toBe(3);
+    expect(me.pos).toEqual(g.road[cv.i]);
+    g.command(1, { action: { kind: "walk", to: g.shrine.starts[0]![0]! } });
+    g.step();
+    expect(cv.riders.has(1)).toBe(false);
+    while (cv.wait > 0) g.step();
+    g.step();
+    expect(me.pos).not.toEqual(g.road[cv.i]);
+    // The other caravan finds them standing at its next stop on a later run, and waits the full ten ticks.
+    const other = g.caravans[1]!;
+    while (other.wait > 0) g.step();
+    let next = other.i;
+    do next = (next + 1) % g.road.length; while (!g.roadStops.includes(next));
+    me.pos = g.road[next]!;
+    g.command(1, { action: { kind: "idle" } });
+    while (other.wait === 0 && other.doneDay < 0) g.step();
+    expect(other.i).toBe(next);
+    expect(other.wait).toBe(10);
+  });
+});
+
 describe("Aqueduct Courts for three and four guilds", () => {
   it("is a square town of nine hearths, with houses of its own in every ward", () => {
     const two = shrineFor("aqueduct-courts", 2);

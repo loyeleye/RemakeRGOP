@@ -1458,6 +1458,9 @@ interface WispRig {
   lastY: number;
 }
 
+/** One caravan as drawn: its model, lantern glass and light, the pool it throws at night, and its camels' walk. */
+type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number };
+
 export class World {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -1565,6 +1568,8 @@ export class World {
     standers: Map<number, THREE.Sprite>;
     /** A rival standing in the viewer's own lamplight at night: the shade drawn over them. */
     shades: Map<number, THREE.Sprite>;
+    /** The caravans on the outer road (stand-ins until the model arrives), each with its lantern and the light it throws at night. */
+    caravans: CaravanView[];
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   private nightK = 0;
@@ -2821,7 +2826,72 @@ export class World {
           return { mesh, flash: 0 };
         })
       : [];
-    this.village = { pools, gusts, standers: new Map(), shades: new Map(), day: { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure } };
+    this.village = { pools, gusts, standers: new Map(), shades: new Map(), caravans: shrine.gimmicks.caravan ? [0, 1].map(() => this.makeCaravan(shrine.gimmicks.caravan!.light)) : [], day: { hemi: th.hemi[2], sun: th.sun[1], exposure: th.exposure } };
+  }
+
+  /** The caravan, built from plain shapes: a covered wagon behind two pack animals, with a lantern on a pole. */
+  private makeCaravan(light: number) {
+    const root = new THREE.Group();
+    const wood = new THREE.MeshStandardMaterial({ color: "#7a5230", roughness: 0.9 });
+    const cloth = new THREE.MeshStandardMaterial({ color: "#e8d9b0", roughness: 1, side: THREE.DoubleSide });
+    const hide = new THREE.MeshStandardMaterial({ color: "#b98d56", roughness: 1 });
+    const lamp = new THREE.MeshStandardMaterial({ color: "#fff0c0", emissive: "#ffb040", emissiveIntensity: 0.6 });
+    // Plain shapes stand in until the model loads (and if it never does).
+    const stand = new THREE.Group();
+    root.add(stand);
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      stand.add(mesh);
+      return mesh;
+    };
+    // It faces +x. The wagon: bed, hooped cover open at both ends, four wheels.
+    add(new THREE.BoxGeometry(2.4, 0.25, 1.3), wood, -0.9, 0.55, 0);
+    add(new THREE.CylinderGeometry(0.72, 0.72, 2.2, 14, 1, true, 0, Math.PI), cloth, -0.9, 0.68, 0).rotation.set(0, 0, Math.PI / 2);
+    for (const x of [-1.7, -0.1]) for (const z of [-0.72, 0.72]) add(new THREE.CylinderGeometry(0.38, 0.38, 0.1, 14), wood, x, 0.38, z).rotation.x = Math.PI / 2;
+    // Two pack animals in line: body, neck, head, legs.
+    for (const x of [1.15, 2.35]) {
+      add(new THREE.BoxGeometry(0.9, 0.5, 0.42), hide, x, 0.95, 0);
+      add(new THREE.ConeGeometry(0.2, 0.36, 8), hide, x - 0.05, 1.34, 0);
+      add(new THREE.BoxGeometry(0.16, 0.6, 0.18), hide, x + 0.46, 1.3, 0).rotation.z = -0.35;
+      add(new THREE.BoxGeometry(0.34, 0.18, 0.2), hide, x + 0.66, 1.58, 0);
+      for (const lx of [-0.32, 0.32]) for (const lz of [-0.13, 0.13]) add(new THREE.BoxGeometry(0.1, 0.72, 0.1), hide, x + lx, 0.36, lz);
+    }
+    add(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), wood, 0.2, 1.25, 0.55);
+    add(new THREE.SphereGeometry(0.17, 12, 8), lamp, 0.2, 1.95, 0.55).castShadow = false;
+    // Its lantern's light on the ground, shown at night.
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(light, 36), new THREE.MeshBasicMaterial({ color: "#ffc060", transparent: true, opacity: 0, depthWrite: false }));
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 0.05;
+    pool.visible = false;
+    root.add(pool);
+    this.scene.add(root);
+    const car: CaravanView = { root, lamp, glow: null, pool, yaw: 0, mixer: null, move: null, idle: null, moving: false, last: 0 };
+    withRig("six-hearths/caravan/caravan", (o, clips) => {
+      root.remove(stand);
+      root.add(o);
+      o.traverse((n) => {
+        const m = n as THREE.Mesh;
+        const mat = m.material as THREE.MeshStandardMaterial | undefined;
+        // The lantern's glass is its own material, so each caravan can light its own.
+        if (m.isMesh && mat && !Array.isArray(mat) && mat.name === "caravan_lantern") car.lamp = m.material = mat.clone();
+        if (n.name === "lantern_light") {
+          car.glow = new THREE.PointLight(0xffb060, 0, 7);
+          n.add(car.glow);
+        }
+      });
+      const move = clips.find((a) => a.name === "move"), idle = clips.find((a) => a.name === "idle");
+      if (move && idle) {
+        car.mixer = new THREE.AnimationMixer(o);
+        car.move = car.mixer.clipAction(move);
+        // The clip is a walk; the caravan drives at a trot.
+        car.move.timeScale = 2.5;
+        car.idle = car.mixer.clipAction(idle);
+        car.idle.play();
+      }
+    });
+    return car;
   }
 
   /** The village each frame: dusk and night, the lamp posts and their light, the standers, the ember lanes. */
@@ -2862,6 +2932,39 @@ export class World {
       const mat = ln.mesh.material as THREE.MeshBasicMaterial;
       mat.opacity = Math.max(warn, ln.flash * 0.85);
       ln.mesh.visible = mat.opacity > 0.01;
+    });
+    // A caravan rolls from where it was to where it is over the tick, nose along the road.
+    vil.caravans.forEach((car, ci) => {
+      const cv = snap.caravans?.[ci];
+      car.root.visible = !!cv;
+      if (!cv) return;
+      const t = Math.min(1, Math.max(0, st.t));
+      const x = cv.px + (cv.x - cv.px) * t, y = cv.py + (cv.y - cv.py) * t;
+      car.root.position.set(this.worldX(b, x), this.groundY(b, cv.x, cv.y), this.worldZ(b, y));
+      if (cv.x !== cv.px || cv.y !== cv.py) {
+        const want = Math.atan2(-(cv.y - cv.py), cv.x - cv.px);
+        let d = want - car.yaw;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        car.yaw += d * 0.2;
+      }
+      car.root.rotation.y = car.yaw;
+      car.lamp.emissiveIntensity = 0.6 + 2.2 * k;
+      if (car.glow) car.glow.intensity = 6 * k;
+      if (car.mixer && car.move && car.idle) {
+        const moving = !cv.standing;
+        if (moving !== car.moving) {
+          car.moving = moving;
+          const [to, from] = moving ? [car.move, car.idle] : [car.idle, car.move];
+          to.reset().play();
+          from.crossFadeTo(to, 0.3, false);
+        }
+        car.mixer.update(Math.min(0.1, Math.max(0, time - car.last)));
+        car.last = time;
+      }
+      const mat = car.pool.material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.3 * k;
+      car.pool.visible = mat.opacity > 0.01;
     });
     // Standers: where they are, then where they are next, with nothing in between.
     const seen = new Set<number>();
@@ -3017,6 +3120,7 @@ export class World {
     this.lamps = [];
     this.lampLay = [];
     if (this.village) for (const s of this.village.standers.values()) this.scene.remove(s);
+    if (this.village) for (const c of this.village.caravans) this.scene.remove(c.root);
     if (this.village) for (const s of this.village.shades.values()) this.scene.remove(s);
     this.village = null;
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);

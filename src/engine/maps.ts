@@ -175,6 +175,13 @@ export interface Gimmicks {
    */
   gusts?: { every: number; from: number; len: number };
   /**
+   * Caravans that work the outer road by day and can be ridden. `route`: the road's turning points, from
+   * the centre, in order round the loop; `stops`: which of them a caravan stands at for `wait` ticks, to let
+   * riders on and off (only `pause` ticks when nobody is standing there to board). There are two, half the stops apart: each drives half the road in a day (`speed`
+   * tiles a tick), stands at its last stop for the night lighting `light` tiles round it, and goes back at dawn.
+   */
+  caravan?: { route: number[][]; stops: number[]; speed: number; wait: number; pause: number; light: number };
+  /**
    * A sundial: two shadows, opposite each other, run from the archways to the coast and swing an
    * eighth of a turn every this many ticks. A wisp can't be pulled into a shadow; walkers cross freely.
    */
@@ -553,6 +560,16 @@ const AQUEDUCT_SQUARE: Dress[] = [
     { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 4.311 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 3.927 }, { kit: "street-lamp", x: 3.48, y: 8.41, yaw: -2.7489 }, { kit: "street-lamp", x: 8.41, y: 3.48, yaw: -1.9635 },
     { kit: "bench", x: 5.94, y: 5.94, yaw: -2.3562 }, { kit: "barrels-crates", x: 6.54, y: 10.06, yaw: -2.5656 },
 ];
+
+/** Six Hearths' caravan road for two guilds: the west half as drawn, then the same turned half round. */
+const CARAVAN_WEST = [[-58, 5], [-58, 1], [-59, -8], [-52, -24], [-38, -38], [-22, -47], [-5, -48], [18, -48], [34, -43], [48, -33], [58, -20], [58, -9]];
+const CARAVAN_TWO = { route: [...CARAVAN_WEST, ...CARAVAN_WEST.map(([x, y]) => [-x!, -y!])], stops: [0, 6, 9, 10, 12, 18, 21, 22], speed: 6, wait: 10, pause: 3, light: 3 };
+/** And for four: one quarter's road from its gate to the next, turned four times. */
+const CARAVAN_QUARTER = [[-54, 5], [-54, 9], [-56, 22], [-54, 36], [-50, 44], [-40, 52], [-24, 55], [-8, 54], [1, 52]];
+const CARAVAN_FOUR = {
+  route: [0, 1, 2, 3].flatMap((k) => CARAVAN_QUARTER.map(([x, y]) => { let p = [x!, y!]; for (let i = 0; i < k; i++) p = [p[1]!, -p[0]!]; return p; })),
+  stops: [0, 4, 9, 13, 18, 22, 27, 31], speed: 6, wait: 10, pause: 3, light: 3,
+};
 
 export const SHRINE_DEFS: ShrineDef[] = [
   {
@@ -1064,7 +1081,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // stalls (o), high ground (U) and its stairs (S), the side doors (=) and open sky (X).
     scale: 1,
     rings: [],
-    gimmicks: { nightfall: { day: 83, night: 42 }, lampPosts: { r: 5.5, hold: 5 }, gusts: { every: 12, from: 3, len: 12 }, sideDoors: 50 },
+    gimmicks: { nightfall: { day: 83, night: 42 }, lampPosts: { r: 5.5, hold: 5 }, gusts: { every: 12, from: 3, len: 12 }, sideDoors: 50, caravan: CARAVAN_TWO },
     hearths: "clockwise",
     modes: ["bonfire"],
     bonfireSeconds: 240,
@@ -1082,7 +1099,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // and each quarter's main gate and side door taking turns. The ground is the same for all four; what stands on it is not.
     fourRows: SIX_HEARTHS_FOUR_ROWS,
     // Nine hearths at 64 ticks each is 346 seconds: six minutes lights every guild's two home hearths once.
-    four: { dress: SIX_HEARTHS_FOUR_DRESS, gimmicks: { sideDoors: undefined, gateTurns: 50 }, bonfireSeconds: 360 },
+    four: { dress: SIX_HEARTHS_FOUR_DRESS, gimmicks: { sideDoors: undefined, gateTurns: 50, caravan: CARAVAN_FOUR }, bonfireSeconds: 360 },
   },
   {
     id: "ember-road",

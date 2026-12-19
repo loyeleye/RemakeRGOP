@@ -185,7 +185,7 @@ track([(-22, -47), (-26, -52)]); rect(-27, -53, -25, -51, 't')
 track([(-58, 20), (-64, 26)]); rect(-65, 25, -63, 27, 't')
 piece('caravan-tent', -57, 39, 4, 3, 'E')
 piece('caravan-tent', -49, 47, 4, 3, 'N')
-piece('caravan-tent', -41, 39, 4, 3, 'W')
+piece('caravan-tent', -42, 47, 4, 3, 'N')        # south of the camp, clear of the road that passes its east side
 piece('cart-pile', -41, 44, 3, 3, 'W')
 piece('yards/column', -31, -54, 2, 2, 'S'); piece('yards/column', -31, -51, 2, 2, 'S'); piece('yards/column-drum', -29, -49, 2, 2, 'S')
 piece('yards/broken-gateway', -23, -55, 4, 3, 'S')

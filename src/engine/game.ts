@@ -776,6 +776,8 @@ export interface GameSnapshot {
   night?: { night: boolean; left: number };
   /** Nightfall: each lamp post in lanternLayout order as [owner, guild taking it, ticks held]; -1 is nobody. */
   posts?: [number, number, number][];
+  /** The caravans: where each is and was, whether it stands at a stop (and so can be boarded or left), and who rides. */
+  caravans?: { x: number; y: number; px: number; py: number; standing: boolean; riders: number[] }[];
   /** Nightfall: the standers out tonight. */
   standers?: { id: number; x: number; y: number; px: number; py: number }[];
   /** Ember gusts: the next lane to blow, in how many ticks, and the lane that blew on this tick (-1: none). */
@@ -964,6 +966,14 @@ export class Game {
   standers: { id: number; home: Pt; pos: Pt; prev: Pt; out: boolean; /** Has doubled tonight. */ split?: boolean; /** A double: gone for good at dawn. */ extra?: boolean }[] = [];
   private standerIds = 0;
   private lanes: { spine: Pt[]; at: Map<number, number> }[] = [];
+  /** The caravans' road as a closed loop of tiles, and where on it the stops are, in order. */
+  road: Pt[] = [];
+  roadStops: number[] = [];
+  /**
+   * Each caravan: where on the road it is and was, which way it is going, the ticks left of its wait at a stop,
+   * the stops left in today's run, the day it finished on (-1 while running), who rides, and who is walking up to board.
+   */
+  caravans: { i: number; prev: Pt; dir: 1 | -1; wait: number; left: number; doneDay: number; riders: Set<number>; boarding: Set<number> }[] = [];
   /** The lane that gusted on this tick (for drawing), or -1. */
   private gusted = -1;
   /** Moss tufts by tile index, and how many more taps each takes to break. */
@@ -1041,6 +1051,22 @@ export class Game {
       this.posts = lanternLayout(shrine.board).map((l) => ({ pos: pt(l.lamp % W, Math.floor(l.lamp / W)), owner: -1, taking: -1, held: 0 }));
     }
     if (gm.gusts && shrine.hearths.length) this.lanes = gustLanes(shrine.board, shrine.hearths, gm.gusts);
+    if (gm.caravan) {
+      // Walk the road from turning point to turning point to lay it out tile by tile.
+      const c = shrine.board.center;
+      const pts = gm.caravan.route.map(([x, y]) => pt(c.x + x!, c.y + y!));
+      const road: Pt[] = [];
+      const at: number[] = [];
+      pts.forEach((p, k) => {
+        at.push(road.length);
+        road.push(p, ...shrine.board.walkPath(p, pts[(k + 1) % pts.length]!).slice(0, -1));
+      });
+      this.road = road;
+      this.roadStops = gm.caravan.stops.map((k) => at[k]!);
+      // Two, half the stops apart. Each stands at its end of the road first, for anyone boarding.
+      const half = this.roadStops.length / 2;
+      this.caravans = [0, half].map((k) => ({ i: this.roadStops[k]!, prev: road[this.roadStops[k]!]!, dir: 1 as const, wait: gm.caravan!.wait, left: half, doneDay: -1, riders: new Set<number>(), boarding: new Set<number>() }));
+    }
     if (gm.nightfall) this.standers = this.standerHomes().map((home) => ({ id: this.standerIds++, home, pos: home, prev: home, out: true }));
     if (moving) {
       this.bridges = bridgeLayout(shrine.board);
@@ -1237,6 +1263,7 @@ export class Game {
     for (const w of this.wisps) w.goldFirst = undefined;
     if (g?.lampPosts) this.postTick();
     if (g?.gusts && this.lanes.length) this.gustTick();
+    for (const cv of this.caravans) this.caravanTick(cv);
     if (g?.nightfall) this.nightTick();
     if (g?.thinIce) this.iceTick();
     if (this.stones.size) this.stoneTick();
@@ -2060,6 +2087,26 @@ export class Game {
       p.path = [];
       p.pathGoal = null;
       return;
+    }
+    // A caravan: a rider sits out the tick, staff down. While it stands at a stop, any order steps them
+    // off. An order to walk onto one while it stands is how you board (see caravanTick).
+    if (this.caravans.length) {
+      const order = cmd?.action && cmd.action.kind !== "idle" ? cmd.action : null;
+      const mine = this.caravans.find((cv) => cv.riders.has(p.id));
+      if (mine && order && (mine.wait > 0 || mine.doneDay >= 0)) mine.riders.delete(p.id);
+      else if (mine) {
+        p.prev = p.pos;
+        p.moved = false;
+        p.action = { kind: "idle" };
+        p.beam = null;
+        p.path = [];
+        p.pathGoal = null;
+        return;
+      } else if (order)
+        for (const cv of this.caravans) {
+          if ((cv.wait > 0 || cv.doneDay >= 0) && order.kind === "walk" && cheb(order.to, this.road[cv.i]!) <= 1) cv.boarding.add(p.id);
+          else cv.boarding.delete(p.id);
+        }
     }
     p.prev = p.pos;
     p.moved = false;
@@ -2967,10 +3014,76 @@ export class Game {
 
   /** At night, is this spot lit for this guild: by a hearth, a wisp, or one of the guild's own lamp posts? */
   nightLit(at: Pt, guild: number) {
+    // A caravan's lantern, for anyone.
+    const light = this.shrine.gimmicks.caravan?.light ?? 0;
+    if (this.caravans.some((cv) => Math.hypot(at.x - this.road[cv.i]!.x, at.y - this.road[cv.i]!.y) <= light)) return true;
     if (this.shrine.hearths.some((h) => Math.hypot(at.x - h.x, at.y - h.y) <= NIGHT.hearth)) return true;
     const r = this.shrine.gimmicks.lampPosts?.r ?? 0;
     if (this.posts.some((l) => l.owner === guild && Math.hypot(at.x - l.pos.x, at.y - l.pos.y) <= r)) return true;
     return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : NIGHT.wisp));
+  }
+
+  /**
+   * A caravan: by day it drives its half of the outer road, standing a while at each stop. Riders go with it
+   * and can do nothing else until it next stands. It ends the day at its far stop and stays there through the
+   * night, lantern lit. At dawn it goes back the other way, so each gate has one leaving and one arriving every day.
+   */
+  private caravanTick(cv: Game["caravans"][number]) {
+    const cfg = this.shrine.gimmicks.caravan!, n = this.road.length;
+    const at = this.road[cv.i]!;
+    // A rider who was knocked off it, or sent home, is no longer aboard.
+    for (const id of [...cv.riders]) if (!this.players.some((p) => p.id === id && samePt(p.pos, at))) cv.riders.delete(id);
+    if (cv.wait > 0 || cv.doneDay >= 0) {
+      for (const id of [...cv.boarding]) {
+        const p = this.players.find((q) => q.id === id);
+        if (!p) cv.boarding.delete(id);
+        else if (p.heldUntil <= this.tick && cheb(p.pos, at) <= 1) {
+          cv.boarding.delete(id);
+          cv.riders.add(id);
+          p.pos = at;
+          p.action = { kind: "idle" };
+          p.path = [];
+          p.pathGoal = null;
+        }
+      }
+    } else cv.boarding.clear();
+    cv.prev = at;
+    const nf = this.shrine.gimmicks.nightfall;
+    const night = !!nf && nightAt(this.tick, nf).night;
+    const day = nf ? Math.floor(this.tick / (nf.day + nf.night)) : 0;
+    const half = this.roadStops.length / 2;
+    if (cv.doneDay >= 0) {
+      if (night || day === cv.doneDay) return;
+      // Dawn: it stands a while for anyone boarding, then goes back over the stops it came by.
+      cv.doneDay = -1;
+      cv.dir = cv.dir === 1 ? -1 : 1;
+      cv.left = half - cv.left;
+      cv.wait = cfg.wait;
+      return;
+    }
+    if (cv.wait > 0) {
+      cv.wait--;
+      return;
+    }
+    for (let k = 0; k < cfg.speed; k++) {
+      cv.i = (cv.i + cv.dir + n) % n;
+      if (!this.roadStops.includes(cv.i)) continue;
+      cv.left--;
+      // Its last stop of the day, or night has caught it on the road: here it stays.
+      if (cv.left <= 0 || night) cv.doneDay = day;
+      else {
+        // It waits for anyone standing at the stop to board; with nobody there it only pauses, long enough to step off.
+        const stop = this.road[cv.i]!;
+        cv.wait = this.players.some((p) => !cv.riders.has(p.id) && cheb(p.pos, stop) <= 3) ? cfg.wait : cfg.pause;
+      }
+      break;
+    }
+    const to = this.road[cv.i]!;
+    for (const p of this.players)
+      if (cv.riders.has(p.id)) {
+        p.pos = to;
+        p.moved = true;
+      }
   }
 
   /** Where the standers stand at nightfall: out on the lanes, far from every hearth, lamp post and gate, the same for both sides. */
@@ -3532,6 +3645,7 @@ export class Game {
       lamps: this.lanterns.length ? this.lanterns.map((l) => Math.max(0, l.until - this.tick)) : undefined,
       night: this.shrine.gimmicks.nightfall ? nightAt(this.tick, this.shrine.gimmicks.nightfall) : undefined,
       posts: this.posts.length ? this.posts.map((l) => [l.owner, l.taking, l.held] as [number, number, number]) : undefined,
+      caravans: this.caravans.length ? this.caravans.map((cv) => ({ x: this.road[cv.i]!.x, y: this.road[cv.i]!.y, px: cv.prev.x, py: cv.prev.y, standing: cv.wait > 0 || cv.doneDay >= 0, riders: [...cv.riders] })) : undefined,
       standers: this.standers.length ? this.standers.filter((s) => !s.out).map((s) => ({ id: s.id, x: s.pos.x, y: s.pos.y, px: s.prev.x, py: s.prev.y })) : undefined,
       hedges: this.hedges.length ? this.hedges.filter((h) => !h.solid).map((h) => (h.downUntil ? -Math.max(1, Math.min(999, h.downUntil - this.tick)) : h.cut)) : undefined,
       hedgesThin: this.hedges.length ? this.hedgesThin : undefined,
