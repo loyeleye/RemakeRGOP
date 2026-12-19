@@ -260,7 +260,7 @@ describe("room", () => {
     expect(a.last("room")!.room.match.mode).toBe("timed");
     a.send({ t: "vote", shrine: "dark-harvest" });
     const m = a.last("room")!.room.match;
-    expect([m.mode, m.seconds, m.modeSetBy]).toEqual(["harvest", 360, "dark-harvest"]);
+    expect([m.mode, m.seconds, m.modeSetBy]).toEqual(["harvest", 540, "dark-harvest"]);
     a.send({ t: "start" });
     for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
     const sa = a.last("tick")!.snap, mine = sa.players.find((p) => p.name === "Ada")!.guild;
