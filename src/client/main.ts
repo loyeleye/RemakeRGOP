@@ -949,7 +949,7 @@ function renderHarvest() {
     cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
     cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
   }
-  const btns: { k: string; label: string; on?: boolean; off?: boolean }[] = [];
+  const btns: { k: string; label: string; tip?: string; on?: boolean; off?: boolean }[] = [];
   let text = "";
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
@@ -965,12 +965,12 @@ function renderHarvest() {
     else if (hvAim === "gaze") text = "Click where to gaze";
     else text = "Masked: you keep to this dark quarter. Click a rival wisp to eat it";
     btns.push({ k: "gaze", label: "Gaze", on: hvAim === "gaze", off: h.charge !== undefined });
-    btns.push({ k: "unmask", label: "Take off mask", off: h.back !== undefined });
+    btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined });
   } else {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
     else if (hvAim === "burn") text = "Click one of your own wisps to burn it";
-    if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Put on a mask" });
-    btns.push({ k: "burn", label: h.def ? "Burn another wisp" : "Burn a wisp to defend", on: hvAim === "burn" });
+    if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Mask", tip: "Put on a mask" });
+    btns.push({ k: "burn", label: h.def ? "Burn another" : "Defend", tip: h.def ? "Burn another of your wisps for more time and a flame" : "Burn one of your wisps to become a defender", on: hvAim === "burn" });
   }
   const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
   if (key === hvKey) return;
@@ -983,6 +983,7 @@ function renderHarvest() {
       const el = document.createElement("button");
       el.textContent = b.label;
       el.dataset.k = b.k;
+      if (b.tip) el.title = b.tip;
       el.disabled = !!b.off;
       if (b.on) el.classList.add("on");
       return el;
