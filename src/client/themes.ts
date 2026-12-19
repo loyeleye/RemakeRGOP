@@ -8,7 +8,7 @@ import { makeCloud, makeTree, makeWaterfall, noise3 } from "./islands.js";
 
 export type Particles = "pollen" | "embers" | "sparkles" | "mist" | "petals" | "fireflies" | "snow" | null;
 /** What a wall tile (#) or a boulder tile (o) is drawn as. "monolith" and "boulder" are the Sogni models. */
-export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge";
+export type PropKind = "monolith" | "boulder" | "crystal" | "icespire" | "rampart" | "glowtree" | "flowerbed" | "standing" | "icerock" | "smallcrystal" | "toadstool" | "mushrooms" | "column" | "hydrangea" | "house" | "stall" | "hedge" | "corn";
 
 export interface Theme {
   name: string;
@@ -16,7 +16,10 @@ export interface Theme {
   grass: string;
   soil: string;
   rock: string;
-  sky: { zenith: string; sky: string; haze: string; below: string; stars: number };
+  /** `disc: 0` hides the sun or moon; `aurora` (0 to 1) hangs curtains of light in the north. */
+  sky: { zenith: string; sky: string; haze: string; below: string; stars: number; disc?: number; aurora?: number };
+  /** The land runs on to mountains: no islands or cloud sea drifting round it. */
+  grounded?: boolean;
   fog: string;
   clouds: string;
   hemi: [string, string, number];
@@ -652,6 +655,28 @@ export const THEMES: Record<string, Theme> = {
       });
     },
   },
+  // Harvest Cross: a ploughed plain at night in autumn, ringed by mountains. No moon, no clock.
+  "dark-harvest": {
+    name: "Harvest Cross",
+    floor: "night-glade",
+    grass: "#3a2c22",
+    soil: "#33261e",
+    rock: "#3c3a44",
+    sky: { zenith: "#03050f", sky: "#0b1430", haze: "#1c2440", below: "#070a16", stars: 1, disc: 0, aurora: 0.8 },
+    grounded: true,
+    fog: "#15100e",
+    clouds: "#2a3050",
+    hemi: ["#9aa6c8", "#3a2a1c", 0.7],
+    sun: ["#d8dcf0", 1.0],
+    exposure: 1.4,
+    wall: "corn",
+    boulder: "boulder",
+    tint: "#6a6470",
+    particles: "fireflies",
+    // Its mountains, tower, corn and lanterns come from the shrine's kit (view3d's addHarvest).
+    scatter: () => new THREE.Group(),
+    decorate() {},
+  },
 };
 
 export function themeFor(id: string): Theme {
@@ -689,6 +714,8 @@ export function makeTileProp(kind: PropKind, height: number, seed: number): THRE
       return makeStall(seed);
     case "hedge":
       return makeHedge(seed);
+    case "corn":
+      return makeCorn(seed);
     case "toadstool":
       return makeMushroom(height * 0.95, seed, true);
     case "mushrooms": {
@@ -908,6 +935,25 @@ function makeHedge(seed: number) {
     const f = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), thornMat);
     f.position.set(0.52, h * 0.6, (rnd(seed, 8) - 0.5) * 0.6);
     g.add(f);
+  }
+  shadows(g);
+  return g;
+}
+
+const cornMats = ["#b8923e", "#a8803a", "#c4a04c"].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true }));
+const cornTuft = new THREE.MeshStandardMaterial({ color: "#d8c078", roughness: 1, flatShading: true });
+/** A tile of standing dried corn: a tall block of stalks with ragged tops. Twenty triangles or so. */
+function makeCorn(seed: number) {
+  const g = new THREE.Group();
+  const h = 1.7 + rnd(seed, 1) * 0.5;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.02, h, 1.02), cornMats[Math.floor(rnd(seed, 2) * cornMats.length)]!);
+  body.position.y = h / 2;
+  g.add(body);
+  for (let k = 0; k < 2; k++) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 4), cornTuft);
+    t.position.set((rnd(seed, 3 + k) - 0.5) * 0.5, h + 0.2, (rnd(seed, 5 + k) - 0.5) * 0.5);
+    t.rotation.y = rnd(seed, 7 + k) * 3;
+    g.add(t);
   }
   shadows(g);
   return g;

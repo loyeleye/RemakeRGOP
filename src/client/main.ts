@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { quarterOf } from "../engine/harvest.js";
+import { HARVEST, quarterOf } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -949,7 +949,7 @@ function renderHarvest() {
     cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
     cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
   }
-  const btns: { k: string; label: string; on?: boolean; off?: boolean }[] = [];
+  const btns: { k: string; label: string; tip?: string; on?: boolean; off?: boolean }[] = [];
   let text = "";
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
@@ -965,12 +965,15 @@ function renderHarvest() {
     else if (hvAim === "gaze") text = "Click where to gaze";
     else text = "Masked: you keep to this dark quarter. Click a rival wisp to eat it";
     btns.push({ k: "gaze", label: "Gaze", on: hvAim === "gaze", off: h.charge !== undefined });
-    btns.push({ k: "unmask", label: "Take off mask", off: h.back !== undefined });
+    btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined });
   } else {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
-    else if (hvAim === "burn") text = "Click one of your own wisps to burn it";
-    if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Put on a mask" });
-    btns.push({ k: "burn", label: h.def ? "Burn another wisp" : "Burn a wisp to defend", on: hvAim === "burn" });
+    else if (hvAim === "burn") text = "Click one of your own wisps to kindle it";
+    if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Mask", tip: "Put on a mask" });
+    // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
+    const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
+    if (!fuel && hvAim === "burn") (hvAim = null), (text = h.def ? text : "");
+    if (fuel) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle another of your wisps for more time and a flame" : "Kindle one of your wisps to become a defender", on: hvAim === "burn" });
   }
   const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
   if (key === hvKey) return;
@@ -983,6 +986,7 @@ function renderHarvest() {
       const el = document.createElement("button");
       el.textContent = b.label;
       el.dataset.k = b.k;
+      if (b.tip) el.title = b.tip;
       el.disabled = !!b.off;
       if (b.on) el.classList.add("on");
       return el;

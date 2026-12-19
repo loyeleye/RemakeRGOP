@@ -578,7 +578,7 @@ function harvestCommand(game: Game, me: Game["players"][number], style: BotStyle
     return walk(behind, `harvest defender: getting behind ${hunter.name}`);
   }
   if (hunter && dark && cheb(hunter.pos, me.pos) <= HV_BOT.flee) {
-    const fuel = style.pushy > 0 || rand() < 0.35 ? game.wisps.find((w) => w.guild === me.guild && !w.golden && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+    const fuel = style.pushy > 0 || rand() < 0.35 ? game.wisps.find((w) => w.guild === me.guild && !w.golden && cheb(me.pos, w.pos) <= HARVEST.burnReach && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
     if (fuel) {
       note(game, me.id, { intent: `harvest: burning wisp ${fuel.id} to stand and fight` });
       return { hv: { k: "burn", wisp: fuel.id } };

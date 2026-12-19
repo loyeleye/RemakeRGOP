@@ -68,14 +68,16 @@ export enum Tile {
   Hedge = 27,
   /** A teleport stone: whoever or whatever comes to rest on one is at its partner. Open ground. */
   Stone = 28,
+  /** A hollow: open floor one level down. You walk in and out of it freely; a wisp crosses its rim slower coming up and quicker going down. */
+  Low = 29,
 }
 
 /** The way a slide tile runs downhill, or null for any other tile. */
 export const slideDir = (t: Tile): [number, number] | null =>
   t === Tile.SlideE ? [1, 0] : t === Tile.SlideW ? [-1, 0] : t === Tile.SlideS ? [0, 1] : t === Tile.SlideN ? [0, -1] : null;
 
-/** A tile's height: 1 on high ground, 0 everywhere else (stairs count as low for a wisp). */
-export const levelOf = (t: Tile) => (t === Tile.High ? 1 : 0);
+/** A tile's height: 1 on high ground, -1 in a hollow, 0 everywhere else (stairs count as low for a wisp). */
+export const levelOf = (t: Tile) => (t === Tile.High ? 1 : t === Tile.Low ? -1 : 0);
 
 /** In mist you can still make out anything this close (Chebyshev tiles). */
 export const MIST_CLEAR = 2;
@@ -112,15 +114,18 @@ export class Board {
 
   /** Bumped whenever the tiles change during a round (portcullises), so caches know. */
   version = 0;
+  /** Rolling land: every slope is walked up and down anywhere, and height only changes how fast a wisp travels. */
+  gentle = false;
 
   private deckHigh: Set<number> | null = null;
   /**
-   * How high the ground stands at p: 1 on high ground, 0 elsewhere. A lantern-lit bridge that lands on
+   * How high the ground stands at p: 1 on high ground, -1 in a hollow, 0 elsewhere. A lantern-lit bridge that lands on
    * high ground is a deck at that height, so nothing changes level stepping on or off it.
    */
   level(p: Pt): number {
     const t = this.tile(p);
     if (t === Tile.High) return 1;
+    if (t === Tile.Low) return -1;
     if (t !== Tile.Glow) return 0;
     if (!this.deckHigh) {
       const set = new Set<number>(), seen = new Set<number>(), W = this.width;
@@ -226,7 +231,8 @@ export class Board {
       const sa = slideDir(a), sz = slideDir(z);
       // (A teleport stone lies on whatever ground is round it.)
       const joins = (t: Tile) => t === Tile.Stair || t === Tile.Stone;
-      if (this.level(p) !== this.level(to) && !joins(a) && !joins(z) && !sa && !sz) return false;
+      // (A hollow's sides are gentle: you walk down into one and up out of it anywhere.)
+      if (!this.gentle && this.level(p) !== this.level(to) && Math.max(this.level(p), this.level(to)) > 0 && !joins(a) && !joins(z) && !sa && !sz) return false;
       // A slide only goes down: you step onto it and along it the way it runs, never against it or across it.
       if (sz && dx * sz[0] + dy * sz[1] <= 0) return false;
       if (sa && dx * sa[0] + dy * sa[1] <= 0) return false;
