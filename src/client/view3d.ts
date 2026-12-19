@@ -2374,10 +2374,12 @@ export class World {
               vec4 m = texture2D(tMask, vUv);
               // Under the grass: no furrows. Old matted ground, mottled at two sizes.
               float fineMat = texture2D(tDirt, t / 2.3 + 0.21).g, wideMat = texture2D(tDirt, vec2(-t.y, t.x) / 5.7).r;
-              // Brownish grey earth, with patches of greenish grey where moss and old growth have taken it.
+              // The field's own earth, with patches of dark moss where old growth has taken it.
               // (Patches with edges: moss stops where it stops, broken by small bites, not faded out.)
               float moss = smoothstep(0.495, 0.525, patchy(t / 5.0) * 0.62 + patchy(t / 1.1 + 7.0) * 0.26 + patchy(t * 3.3 + 1.0) * 0.12);
-              vec3 turf = mix(vec3(0.39, 0.32, 0.27), vec3(0.13, 0.25, 0.16), moss) * (0.55 + 0.9 * patchy(t * 2.1 + 3.0)) * (0.6 + 0.8 * fineMat * wideMat * 2.0);
+              // The bare part is the field's own earth, only never furrowed: the same soil, its ridges and shadows smoothed away.
+              vec3 bare = mix(texture2D(tEarth, t / 2.0, 5.0).rgb, earth, 0.25) * (0.8 + 0.4 * patchy(t * 2.1 + 3.0));
+              vec3 turf = mix(bare, vec3(0.13, 0.25, 0.16) * (0.55 + 0.9 * patchy(t * 2.1 + 3.0)) * (0.6 + 0.8 * fineMat * wideMat * 2.0), moss);
               // The patch meets the ploughed earth along a line, ragged at the scale of a clod, where the plough stopped.
               float onTurf = smoothstep(0.44, 0.56, m.g + (patchy(t * 2.6 + 11.0) - 0.5) * 0.5 + (patchy(t * 7.0) - 0.5) * 0.2);
               vec3 col = mix(earth, turf, onTurf);
