@@ -1385,6 +1385,30 @@ describe("Dark Harvest", () => {
   });
 });
 
+describe("Dark Harvest bots", () => {
+  it("bots gather, bank at braziers, and some put on a mask and gaze", () => {
+    const s = shrineFor("dark-harvest", 2, 3);
+    const roster = [1, 2, 3, 4].map((id) => ({ id, name: "B" + id, guild: ((id - 1) % 2) as 0 | 1 }));
+    const g = new Game(s, roster, 3, undefined, { harvest: true, roundTicks: 800 });
+    let r = 99;
+    const rand = () => (r = (r * 1664525 + 1013904223) >>> 0) / 4294967296;
+    let masks = 0, gazes = 0;
+    for (let t = 0; t < 600; t++) {
+      for (const p of g.players) {
+        const c = botCommand(g, p.id, BOT_HARD, rand);
+        if (c) g.command(p.id, c);
+      }
+      g.step();
+      masks += g.players.filter((p) => p.hv?.role === "mask").length;
+      gazes += g.snapshot().harvest!.gazes.length;
+    }
+    expect(g.scores[0]).toBeGreaterThan(5);
+    expect(g.scores[1]).toBeGreaterThan(5);
+    expect(masks).toBeGreaterThan(0);
+    expect(gazes).toBeGreaterThan(0);
+  });
+});
+
 describe("Dark Harvest roles", () => {
   const roster = [1, 2, 3, 4, 5, 6].map((id) => ({ id, guild: (id < 5 ? 0 : 1) as 0 | 1, name: `P${id}` }));
   const start = () => new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, roundTicks: 5000 });
