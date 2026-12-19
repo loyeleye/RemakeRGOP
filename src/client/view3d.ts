@@ -1572,6 +1572,8 @@ export class World {
   } | null = null;
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
+  /** How far each lamplighter on a lantern line is lifted toward its cable, eased. */
+  private hang = new Map<number, number>();
   private mazeTime = 0;
   /** Jumps being drawn: the pale copy left behind, the flare at each end, and the ash off the spent lantern. */
   private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[]; head: THREE.Sprite[]; sparks: { s: THREE.Sprite; u: number; seed: number; off: THREE.Vector3 }[] }[] = [];
@@ -2019,6 +2021,12 @@ export class World {
         // Night here is dim and blue. Each piece carries a little of its own colour as glow, so it still reads.
         o.traverse((n) => {
           const mat = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+          // (The bonfire stands in the brightest light on the map: its ember bed is toned down so it glows and doesn't bleach.)
+          if (mat && name === "bonfire" && !mat.userData.toned) {
+            mat.userData.toned = true;
+            mat.color.multiplyScalar(0.5);
+            if (mat.emissiveIntensity) mat.emissiveIntensity *= 0.45;
+          }
           if (!mat || mat.userData.lifted || !mat.map || mat.emissiveMap) return;
           mat.userData.lifted = true;
           mat.emissiveMap = mat.map;
@@ -2078,8 +2086,13 @@ export class World {
           const rim = tl(x + 1, y) !== Tile.Wall || tl(x - 1, y) !== Tile.Wall || tl(x, y + 1) !== Tile.Wall || tl(x, y - 1) !== Tile.Wall;
           if (rim && r < 0.05) stooks.push({ x: wx, z: wz, rot: r * 90, sx: 1.15, sy: 1.15, sz: 1.15 });
           else if (rim && r < 0.085) bales.push({ x: wx, z: wz, rot: r * 70 });
-          else corn[Math.floor(hash(x, y) * 3)]!.push({ x: wx, z: wz, sy: 0.9 + r * 0.25 });
+          else corn[Math.floor(hash(x, y) * 3)]!.push({ x: wx, z: wz, sy: 0.9 + r * 0.25, rot: rim ? 1 : 0 });
         } else if (t === Tile.Floor || t === Tile.High || t === Tile.Low) {
+          // A field's edge is ragged: here and there a few short stalks have seeded just outside it, leaning on the stand.
+          for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+            const k = hash(x * 13 + ex * 5 + 2, y * 17 + ey * 3 + 9);
+            if (tl(x + ex, y + ey) === Tile.Wall && k < 0.55) corn[0]!.push({ x: wx + ex * (0.22 + k * 0.3) + (ey ? (k * 7 % 1) - 0.5 : 0) * 0.7, z: wz + ey * (0.22 + k * 0.3) + (ex ? (k * 11 % 1) - 0.5 : 0) * 0.7, sy: 0.5 + k * 0.5, rot: 2 });
+          }
           const dx = x - c.x, dy = y - c.y;
           if (inBand(plan, dx, dy)) continue;
           if (drift(dx, dy) < -0.06) continue;
@@ -2111,12 +2124,21 @@ export class World {
       const card = new THREE.PlaneGeometry(1.08, 1);
       card.translate(0, 0.5, 0);
       card.rotateX(-0.38);
-      const cards = corn.flat().flatMap((p, i) => [0, 1].map((row) => ({ p, i, row, z: p.z + (row ? 0.25 : -0.25) }))).sort((a, b2) => a.z - b2.z);
+      const cards = corn
+        .flat()
+        .flatMap((p, i) =>
+          (p.rot === 2 ? [0] : [0, 1]).map((row) => {
+            // Stalks at a field's rim stand out of line and a little shorter, so its edge isn't ruled.
+            const e = p.rot === 1 ? 1 : 0, j1 = hash(i * 5 + row * 3 + 1, i + 7), j2 = hash(i * 3 + row + 11, i * 7 + 2);
+            return { p, i, row, x: p.x + e * (j1 - 0.5) * 0.5, z: p.rot === 2 ? p.z : p.z + (row ? 0.25 : -0.25) + e * (j2 - 0.5) * 0.24, tall: (p.rot === 2 ? p.sy! : 1) * (1 - e * j2 * 0.25) };
+          }),
+        )
+        .sort((a, b2) => a.z - b2.z);
       if (cards.length) {
         const rows = new THREE.InstancedMesh(card, mat, cards.length), cuts = new Float32Array(cards.length);
-        cards.forEach(({ p, i, row, z }, n) => {
+        cards.forEach(({ i, row, x, z, tall }, n) => {
           const j = hash(i * 7 + row + (i % 4) * 31, i * 3 + 5);
-          m.compose(at.set(p.x, 0, z), q, sc.set(j < 0.5 ? 1 : -1, 2.0 + j * 0.5, 1));
+          m.compose(at.set(x, riseAt(x + W / 2 - 0.5, z + H / 2 - 0.5) * HIGH_Y, z), q, sc.set(j < 0.5 ? 1 : -1, (2.0 + j * 0.5) * tall, 1));
           rows.setMatrixAt(n, m);
           const v = 0.55 + j * 0.3;
           rows.setColorAt(n, tint.setRGB(v, v * 0.94, v * 0.86));
@@ -2132,13 +2154,17 @@ export class World {
     if (tufts.length) {
       // Each tuft is one card of blades facing the view and leaning back a little, so from above it shows its
       // face and not its edge. It takes no light: pale lavender-grey, a shade of its own to each.
-      const card = new THREE.PlaneGeometry(1, 1);
-      card.translate(0, 0.5, 0);
+      // Rooted: each tuft is dark where it leaves the soil and pales toward its tips, and its foot is set a little into the ground.
+      const card = new THREE.PlaneGeometry(1, 1, 1, 4);
+      card.translate(0, 0.46, 0);
+      const shade = new Float32Array(card.attributes.position!.count * 3);
+      for (let i = 0; i < card.attributes.position!.count; i++) shade.fill(0.16 + 0.84 * Math.min(1, Math.max(0, card.attributes.position!.getY(i)) / 0.55) ** 1.3, i * 3, i * 3 + 3);
+      card.setAttribute("color", new THREE.BufferAttribute(shade, 3));
       card.rotateX(-0.5);
       const blades = tex("textures/harvest-grass.webp", 1);
       blades.wrapS = blades.wrapT = THREE.ClampToEdgeWrapping;
       tufts.sort((a, b2) => a.z - b2.z);
-      const field = new THREE.InstancedMesh(card, new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.1, transparent: true, side: THREE.DoubleSide }), tufts.length);
+      const field = new THREE.InstancedMesh(card, new THREE.MeshBasicMaterial({ map: blades, alphaTest: 0.1, transparent: true, side: THREE.DoubleSide, vertexColors: true }), tufts.length);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), sc = new THREE.Vector3(), tint = new THREE.Color();
       tufts.forEach((p, i) => {
         m.compose(at.set(p.x, p.y ?? 0, p.z), q, sc.set((p.rot! < 0.5 ? 1 : -1) * p.sx!, p.sy!, 1));
@@ -2223,6 +2249,9 @@ export class World {
       g.add(glow);
     }
     lay("fire-basket", baskets);
+    // The heart of the cross: the festival bonfire, a great stack of timber, where the stone brazier stands on other maps.
+    lay("bonfire", [{ x: this.worldX(b, c.x), z: this.worldZ(b, c.y), sx: 2.2, sy: 2.2, sz: 2.2 }]);
+    pools.push([c.x, c.y, 11, "rgba(255,150,70,0.5)"]);
 
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
     const apron = new THREE.Mesh(new THREE.CircleGeometry(Math.max(W, H) / 2 + 460, 48), new THREE.MeshBasicMaterial({ color: "#1c140f" }));
@@ -2303,7 +2332,8 @@ export class World {
               vec3 dirt = mix(texture2D(tDirt, t / 3.0).rgb, texture2D(tDirt, vec2(t.y, -t.x) / 7.3 + 0.37).rgb, 0.5);
               earth *= 0.8 + 0.4 * texture2D(tDirt, t / 11.0).g * 2.0;
               vec4 m = texture2D(tMask, vUv);
-              vec3 turf = dirt * vec3(0.62, 0.66, 0.9);
+              // Under the grass the soil is shaded by it: darker than the open field, so the tufts stand in their own shadow.
+              vec3 turf = dirt * vec3(0.34, 0.37, 0.52);
               vec3 col = mix(earth, turf, m.g);
               col = mix(col, dirt * vec3(1.15, 1.1, 1.0), max(m.r, m.b));
               vec3 lit = texture2D(tLight, vUv).rgb * 3.2;
@@ -4627,7 +4657,8 @@ export class World {
     const cx = this.worldX(b, c.x);
     const cz = this.worldZ(b, c.y);
     const daisMat = new THREE.MeshStandardMaterial({ map: floorTex, color: "#9a8f9c", roughness: 0.85 });
-    for (const [r, h] of [[2.4, 0.18], [1.9, 0.36]] as const) {
+    // (Harvest Cross has no stone at its heart: a festival bonfire stands on the bare earth, laid by addHarvest.)
+    for (const [r, h] of shrine.gimmicks.harvest ? [] : ([[2.4, 0.18], [1.9, 0.36]] as const)) {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.1, h, 72), daisMat);
       d.position.set(cx, h / 2, cz);
       d.receiveShadow = d.castShadow = true;
@@ -4636,6 +4667,7 @@ export class World {
     this.brazierSlot = new THREE.Group();
     this.brazierSlot.position.set(cx, 0.36, cz);
     g.add(this.brazierSlot);
+    this.brazierSlot.visible = !shrine.gimmicks.harvest;
     this.refreshBrazier();
     const fire = particles(this.low ? 140 : 260, "#ffb347", "#ff3a10", 0.8, 2.4, 0.4, 0.75);
     fire.position.set(cx, 2.3, cz);
@@ -6759,7 +6791,12 @@ export class World {
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       const a = this.pose(rig, p, moving, time, st.snap.tick);
-      rig.root.position.set(wx, a.bob + seat + this.groundY(b, x, y), wz);
+      // On a lantern line they hang from the cable (it runs at 3.55), lifted off the ground and set down again at the far post.
+      const gy = this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0, hangTo = p.hv?.ride ? Math.max(0, 1.7 - gy) : 0;
+      const lift = Math.abs(hangTo - hung) < 0.01 ? hangTo : hung + (hangTo - hung) * 0.2;
+      if (lift) this.hang.set(p.id, lift);
+      else this.hang.delete(p.id);
+      rig.root.position.set(wx, a.bob + seat + gy + lift, wz);
       if (rig.body) {
         rig.body.rotation.y = rig.facing;
         rig.body.rotation.x = a.lean;
