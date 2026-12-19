@@ -12,6 +12,8 @@
 //   X  open sky, drawn on purpose (a blank turns to floor in the four-way build)
 //   D  bridge over a pool (with `drawbridges`, raised while its nearest pressure plate _ is held)   T  turntable spoke
 import { SIX_HEARTHS_DRESS, SIX_HEARTHS_ROWS } from "./sixHearthsPlan.js";
+import { SIX_HEARTHS_FOUR_DRESS, SIX_HEARTHS_FOUR_ROWS } from "./sixHearthsFourPlan.js";
+import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "./aqueductCourtsFourPlan.js";
 
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
@@ -79,8 +81,12 @@ export interface ShrineDef {
    * sides. Without it the four-guild board is the two-guild one's north-west quarter turned four times.
    */
   fourRows?: string[];
-  /** What differs on the four-guild board: gimmicks placed by tile (they replace the two-guild ones of the same name) and its Bonfire lengths. */
-  four?: { gimmicks?: Partial<Gimmicks>; bonfireRange?: [number, number] };
+  /** What differs on the four-guild board: gimmicks placed by tile (they replace the two-guild ones of the same name), its Bonfire lengths and its own set pieces. */
+  /**
+   * `whole`: `fourRows` is the board as drawn, not one quarter to fold four ways, so the land about the
+   * routes can differ from side to side. `plots`: its houses, as [x, y, w, d] from the top-left corner.
+   */
+  four?: { gimmicks?: Partial<Gimmicks>; bonfireRange?: [number, number]; bonfireSeconds?: number; dress?: Dress[]; whole?: boolean; plots?: number[][] };
   /**
    * The two-guild board drawn whole, at play size, when the two sides are not each other turned round:
    * the routes match in length, but the land about them need not. `rows` is then unused.
@@ -113,6 +119,11 @@ export interface Gimmicks {
   portcullis?: number;
   /** Side doors (`=`) in a town wall: the north one stands open for this many ticks, then the south one, never both. */
   sideDoors?: number;
+  /**
+   * A town with a main gate and a side door for each guild (all `=`): the main gates stand open for
+   * this many ticks while the side doors are shut, then the other way round, all four quarters in step.
+   */
+  gateTurns?: number;
   /** Mist banks drift round the brazier, hiding wisps behind and inside them from sight. */
   mist?: boolean;
   /** Pressure plates (`_`): someone standing on one opens the shortcut gates (`=`) in its quarter. */
@@ -163,6 +174,13 @@ export interface Gimmicks {
    * lane tiles from `from` to `from + len` steps out. Whoever stands there is knocked back down the lane.
    */
   gusts?: { every: number; from: number; len: number };
+  /**
+   * Caravans that work the outer road by day and can be ridden. `route`: the road's turning points, from
+   * the centre, in order round the loop; `stops`: which of them a caravan stands at for `wait` ticks, to let
+   * riders on and off (only `pause` ticks when nobody is standing there to board). There are two, half the stops apart: each drives half the road in a day (`speed`
+   * tiles a tick), stands at its last stop for the night lighting `light` tiles round it, and goes back at dawn.
+   */
+  caravan?: { route: number[][]; stops: number[]; speed: number; wait: number; pause: number; light: number };
   /**
    * A sundial: two shadows, opposite each other, run from the archways to the coast and swing an
    * eighth of a turn every this many ticks. A wisp can't be pulled into a shadow; walkers cross freely.
@@ -528,6 +546,30 @@ export function isleRadius(s: IsleShape, a: number) {
   const k = w < 0 ? 1 + w * s.coves : 1 + w * s.heads;
   return base * Math.max(0.2, shape) * k;
 }
+
+/** Fountain Square, the middle of Aqueduct Courts, the same on the two-guild and four-guild towns. */
+const AQUEDUCT_SQUARE: Dress[] = [
+    // Fountain Square, as modelled: the hearth's platform between four quarter basins, ringed paving,
+    // snow banks open to the four streets, lamps, benches and barrels (placements from the kit's compact layout).
+    { kit: "square-paving-compact", x: 0, y: 0, lift: 0.02 }, { kit: "fountain-hearth", x: 0, y: 0, lift: 0.024 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -1.1694 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -0.4014 },
+    { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: -0.7854 }, { kit: "street-lamp", x: 8.41, y: -3.48, yaw: -1.1781 }, { kit: "street-lamp", x: 3.48, y: -8.41, yaw: -0.3927 }, { kit: "bench", x: 5.94, y: -5.94, yaw: -0.7854 },
+    { kit: "barrels-crates", x: 10.06, y: -6.54, yaw: -0.9948 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 0.4014 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 1.1694 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 0.7854 },
+    { kit: "street-lamp", x: -3.48, y: -8.41, yaw: 0.3927 }, { kit: "street-lamp", x: -8.41, y: -3.48, yaw: 1.1781 }, { kit: "bench", x: -5.94, y: -5.94, yaw: 0.7854 }, { kit: "barrels-crates", x: -6.54, y: -10.06, yaw: 0.576 },
+    { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 1.9722 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 2.7402 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 2.3562 }, { kit: "street-lamp", x: -8.41, y: 3.48, yaw: 1.9635 },
+    { kit: "street-lamp", x: -3.48, y: 8.41, yaw: 2.7489 }, { kit: "bench", x: -5.94, y: 5.94, yaw: 2.3562 }, { kit: "barrels-crates", x: -10.06, y: 6.54, yaw: 2.1468 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 3.543 },
+    { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 4.311 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 3.927 }, { kit: "street-lamp", x: 3.48, y: 8.41, yaw: -2.7489 }, { kit: "street-lamp", x: 8.41, y: 3.48, yaw: -1.9635 },
+    { kit: "bench", x: 5.94, y: 5.94, yaw: -2.3562 }, { kit: "barrels-crates", x: 6.54, y: 10.06, yaw: -2.5656 },
+];
+
+/** Six Hearths' caravan road for two guilds: the west half as drawn, then the same turned half round. */
+const CARAVAN_WEST = [[-58, 5], [-58, 1], [-59, -8], [-52, -24], [-38, -38], [-22, -47], [-5, -48], [18, -48], [34, -43], [48, -33], [58, -20], [58, -9]];
+const CARAVAN_TWO = { route: [...CARAVAN_WEST, ...CARAVAN_WEST.map(([x, y]) => [-x!, -y!])], stops: [0, 6, 9, 10, 12, 18, 21, 22], speed: 6, wait: 10, pause: 3, light: 3 };
+/** And for four: one quarter's road from its gate to the next, turned four times. */
+const CARAVAN_QUARTER = [[-54, 5], [-54, 9], [-56, 22], [-54, 36], [-50, 44], [-40, 52], [-24, 55], [-8, 54], [1, 52]];
+const CARAVAN_FOUR = {
+  route: [0, 1, 2, 3].flatMap((k) => CARAVAN_QUARTER.map(([x, y]) => { let p = [x!, y!]; for (let i = 0; i < k; i++) p = [p[1]!, -p[0]!]; return p; })),
+  stops: [0, 4, 9, 13, 18, 22, 27, 31], speed: 6, wait: 10, pause: 3, light: 3,
+};
 
 export const SHRINE_DEFS: ShrineDef[] = [
   {
@@ -1039,7 +1081,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // stalls (o), high ground (U) and its stairs (S), the side doors (=) and open sky (X).
     scale: 1,
     rings: [],
-    gimmicks: { nightfall: { day: 83, night: 42 }, lampPosts: { r: 5.5, hold: 5 }, gusts: { every: 12, from: 3, len: 12 }, sideDoors: 50 },
+    gimmicks: { nightfall: { day: 83, night: 42 }, lampPosts: { r: 5.5, hold: 5 }, gusts: { every: 12, from: 3, len: 12 }, sideDoors: 50, caravan: CARAVAN_TWO },
     hearths: "clockwise",
     modes: ["bonfire"],
     bonfireSeconds: 240,
@@ -1053,6 +1095,11 @@ export const SHRINE_DEFS: ShrineDef[] = [
     rows: [],
     fullRows: SIX_HEARTHS_ROWS,
     dress: SIX_HEARTHS_DRESS,
+    // Three and four guilds play a square town drawn by tools/six-hearths-four-plan.py: a gate in each side, nine hearths,
+    // and each quarter's main gate and side door taking turns. The ground is the same for all four; what stands on it is not.
+    fourRows: SIX_HEARTHS_FOUR_ROWS,
+    // Nine hearths at 64 ticks each is 346 seconds: six minutes lights every guild's two home hearths once.
+    four: { dress: SIX_HEARTHS_FOUR_DRESS, gimmicks: { sideDoors: undefined, gateTurns: 50, caravan: CARAVAN_FOUR }, bonfireSeconds: 360 },
   },
   {
     id: "ember-road",
@@ -1394,16 +1441,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     dress: [
       { kit: "plain-bridge", x: -14.4, y: 0, turn: 1 }, { kit: "plain-bridge", x: 14.4, y: 0, turn: 1 },
       { kit: "plain-bridge", x: -20, y: 30, turn: 1 }, { kit: "plain-bridge", x: 20, y: 30, turn: 1 },
-      // Fountain Square, as modelled: the hearth's platform between four quarter basins, ringed paving,
-      // snow banks open to the four streets, lamps, benches and barrels (placements from the kit's compact layout).
-      { kit: "square-paving-compact", x: 0, y: 0, lift: 0.02 }, { kit: "fountain-hearth", x: 0, y: 0, lift: 0.024 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -1.1694 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: -0.4014 },
-      { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: -0.7854 }, { kit: "street-lamp", x: 8.41, y: -3.48, yaw: -1.1781 }, { kit: "street-lamp", x: 3.48, y: -8.41, yaw: -0.3927 }, { kit: "bench", x: 5.94, y: -5.94, yaw: -0.7854 },
-      { kit: "barrels-crates", x: 10.06, y: -6.54, yaw: -0.9948 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 0.4014 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 1.1694 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 0.7854 },
-      { kit: "street-lamp", x: -3.48, y: -8.41, yaw: 0.3927 }, { kit: "street-lamp", x: -8.41, y: -3.48, yaw: 1.1781 }, { kit: "bench", x: -5.94, y: -5.94, yaw: 0.7854 }, { kit: "barrels-crates", x: -6.54, y: -10.06, yaw: 0.576 },
-      { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 1.9722 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 2.7402 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 2.3562 }, { kit: "street-lamp", x: -8.41, y: 3.48, yaw: 1.9635 },
-      { kit: "street-lamp", x: -3.48, y: 8.41, yaw: 2.7489 }, { kit: "bench", x: -5.94, y: 5.94, yaw: 2.3562 }, { kit: "barrels-crates", x: -10.06, y: 6.54, yaw: 2.1468 }, { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 3.543 },
-      { kit: "square-snow-bank-compact", x: 0, y: 0, yaw: 4.311 }, { kit: "square-snow-bank-short-compact", x: 0, y: 0, yaw: 3.927 }, { kit: "street-lamp", x: 3.48, y: 8.41, yaw: -2.7489 }, { kit: "street-lamp", x: 8.41, y: 3.48, yaw: -1.9635 },
-      { kit: "bench", x: 5.94, y: 5.94, yaw: -2.3562 }, { kit: "barrels-crates", x: 6.54, y: 10.06, yaw: -2.5656 },
+      ...AQUEDUCT_SQUARE,
     ],
     hearths: "clockwise",
     modes: ["bonfire"],
@@ -1413,6 +1451,17 @@ export const SHRINE_DEFS: ShrineDef[] = [
     wisps: 15,
     gateWisps: 2,
     spawnBand: [3, 70],
+    // Three and four guilds: a square town with its corners cut, a gate in each corner ward and a canal arm
+    // down each side. The streets, canals and ice are the same turned a quarter; the houses are not.
+    fourRows: AQUEDUCT_FOUR_ROWS,
+    four: {
+      whole: true,
+      plots: AQUEDUCT_FOUR_PLOTS,
+      dress: [...AQUEDUCT_FOUR_BRIDGES.map(([x, y, turn]) => ({ kit: "plain-bridge", x: x!, y: y!, turn: turn! })), ...AQUEDUCT_SQUARE],
+      // The wall's first corner is the water gate, where the aqueduct comes in over the north side.
+      gimmicks: { townWall: [[0, -58], [46, -58], [58, -46], [58, 46], [46, 58], [-46, 58], [-58, 46], [-58, -46], [-46, -58]] },
+      bonfireSeconds: 360,
+    },
     rows: [],
     plots: [[-31,-1,3,3],[-34,-1,3,4],[-41,-1,4,4],[-43,-4,3,3],[-52,-1,3,4],[-53,-4,4,3],[-43,-6,2,2],[-51,-9,3,3],[-53,-11,3,2],[-57,-12,3,2],[-18,-7,3,3],[-26,-11,4,3],[-29,-11,3,3],[-31,-12,2,3],[-38,-16,3,4],[-40,-15,2,3],[-42,-16,2,3],[-42,-19,3,3],[-50,-21,2,3],[-52,-22,2,2],[-16,-10,2,3],[-23,-15,3,4],[-29,-16,4,3],[-36,-18,3,2],[-38,-21,4,3],[-42,-23,2,3],[-41,-25,3,2],[-49,-24,2,2],[-14,-12,2,2],[-20,-18,3,4],[-25,-20,4,3],[-37,-24,3,3],[-36,-28,4,3],[-34,-30,2,2],[-38,-27,2,3],[-12,-14,2,2],[-17,-19,2,3],[-20,-24,3,3],[-24,-26,3,2],[-26,-28,2,3],[-28,-29,2,3],[-29,-31,2,2],[-10,-16,2,3],[-15,-21,2,3],[-15,-29,3,4],[-18,-31,3,4],[-21,-31,3,3],[-23,-33,2,3],[-25,-35,2,3],[-22,-37,3,2],[-8,-17,3,2],[-12,-26,2,3],[-19,-38,3,3],[-15,-39,3,3],[-18,-47,2,3],[-20,-46,2,2],[-6,-20,3,3],[-6,-22,3,2],[-5,-25,3,3],[-11,-30,3,3],[-11,-34,3,4],[-11,-38,3,4],[-11,-40,3,2],[-14,-48,4,3],[-9,-49,4,3],[-16,-48,2,3],[-4,-48,2,3],[-5,17,3,4],[-2,28,2,3],[-4,31,2,3],[-6,35,2,3],[-6,38,4,3],[-7,42,2,3],[-8,45,3,2],[-6,47,3,2],[-3,46,3,3],[-12,53,4,3],[-6,54,3,2],[-8,54,2,2],[-6,21,3,2],[-7,23,3,2],[-9,25,3,2],[-10,27,3,2],[-11,29,3,2],[-12,31,3,2],[-17,44,3,3],[-16,48,4,4],[-11,18,2,3],[-17,27,2,3],[-15,30,3,2],[-20,37,3,3],[-20,40,3,4],[-24,41,4,3],[-23,25,3,3],[-26,33,3,3],[-30,38,3,2],[-31,40,3,2],[-26,44,2,2],[-34,40,3,3],[-17,14,3,2],[-18,16,3,2],[-26,22,4,3],[-26,25,3,3],[-29,33,3,4],[-33,33,4,3],[-35,31,2,3],[-32,36,2,3],[-39,38,3,4],[-36,40,2,3],[-42,36,3,4],[-23,13,4,3],[-25,17,2,3],[-26,20,2,2],[-32,19,3,3],[-33,22,3,3],[-41,27,3,2],[-43,25,3,2],[-42,29,3,3],[-42,32,3,3],[-24,10,2,3],[-32,12,4,4],[-32,16,3,3],[-34,15,2,3],[-34,18,2,3],[-39,14,2,3],[-47,20,4,3],[-45,23,3,2],[-49,17,4,3],[-23,6,3,4],[-30,7,3,3],[-30,10,3,2],[-34,8,3,3],[-34,11,2,3],[-41,9,4,3],[-40,12,3,2],[-50,12,4,3],[-49,15,3,2],[-18,3,3,4],[-22,2,3,3],[-29,2,3,3],[-29,5,3,2],[-34,3,4,3],[-34,6,3,2],[-40,3,3,3],[-40,6,3,3],[-42,6,2,3],[-43,3,2,3],[-51,10,3,2],[-53,3,4,3],[-52,6,3,3],[-28,0,2,2],[-44,0,2,3]],
     fullRows: [
@@ -1962,7 +2011,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds, bonfireRange: def.bonfireRange, wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: !!def.fullRows && teams === 2, maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds, bonfireRange: def.bonfireRange, wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */
@@ -2195,7 +2244,9 @@ function fourWayFrom(def: ShrineDef, turn: number): Shrine {
     return ch;
   };
   const g: string[][] = Array.from({ length: S }, () => Array<string>(S).fill("."));
-  for (let dy = -half; dy <= 0; dy++)
+  // A board drawn whole is used as drawn; any other is one quarter, turned to make the four.
+  if (def.four?.whole) src.forEach((row, y) => [...row].forEach((ch, x) => (g[y + half - scy]![x + half - scx] = ch === " " ? "X" : ch)));
+  else for (let dy = -half; dy <= 0; dy++)
     for (let dx = -half; dx <= -1; dx++) {
       let ch = quarter(dx, dy);
       let x = dx, y = dy;
@@ -2212,7 +2263,7 @@ function fourWayFrom(def: ShrineDef, turn: number): Shrine {
   const rows = g.map((r) => r.join(""));
   let carved = isle && outline ? carveFolded(rows, (dx, dy) => coastDepth(isle, dx, dy, outline), isle) : rows;
   carved = addRings(carved, ringsOf(def));
-  const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange } : def, carved, 4, outline, isle);
+  const s = finish(def.four ? { ...def, gimmicks: { ...def.gimmicks, ...def.four.gimmicks }, bonfireRange: def.four.bonfireRange ?? def.bonfireRange, bonfireSeconds: def.four.bonfireSeconds ?? def.bonfireSeconds, dress: def.four.dress ?? def.dress } : def, carved, 4, outline, isle);
   for (let t = 0; t < 4; t++) {
     // A shrine that scatters its wisps over the field (`wisps`) needs no drawn spawns.
     if (!def.wisps && s.wispSpawns[t]!.length < 2) throw new Error(`${def.id} four-way: team ${t} has ${s.wispSpawns[t]!.length} wisp spawns`);

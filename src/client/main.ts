@@ -292,11 +292,15 @@ function renderLobby() {
   // Match: how it's won, and the one slider that goes with it.
   const m = room.match ?? { mode: "timed", seconds: 120, target: 20, golden: true };
   const mode = $<HTMLSelectElement>("match-mode");
-  // A leading featured map sets the type: the row is locked until another map takes the lead.
+  // A leading featured map sets the type: the host's row is greyed out until another map takes the
+  // lead, and says why on hover or on a tap.
   mode.disabled = !host || !!m.modeSetBy;
   mode.value = m.mode;
+  const modeBox = document.querySelector<HTMLElement>('.choice[data-for="match-mode"]')!;
+  if (host && m.modeSetBy) modeBox.dataset.why = `${shrineById(m.modeSetBy).name} is a ${mode.selectedOptions[0]?.text ?? "Bonfire"}-only map. Type unlocks when another map leads.`;
+  else delete modeBox.dataset.why;
   $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire";
-  $("mode-hint").textContent = (m.modeSetBy ? `Set by ${shrineById(m.modeSetBy).name} while it leads. ` : "") + MODE_HINTS[m.mode];
+  $("mode-hint").textContent = MODE_HINTS[m.mode];
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
   gold.checked = !!m.golden;
@@ -336,7 +340,10 @@ function syncChoices() {
     const opts: [string, string][] =
       el instanceof HTMLSelectElement ? [...el.options].map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
     const cur = el instanceof HTMLSelectElement ? el.value : el.checked ? "on" : "off";
-    box.classList.toggle("locked", el.disabled);
+    // Greyed: the host's own setting, held by something else for now. Every option stays in view, dimmed.
+    const why = box.dataset.why;
+    box.classList.toggle("locked", el.disabled && !why);
+    box.classList.toggle("greyed", !!why);
     box.setAttribute("role", "group");
     box.replaceChildren(
       ...opts.map(([v, label]) => {
@@ -344,8 +351,13 @@ function syncChoices() {
         b.type = "button";
         b.textContent = label;
         b.setAttribute("aria-pressed", String(v === cur));
-        b.disabled = el.disabled;
+        b.disabled = el.disabled && !why;
+        if (why) {
+          b.setAttribute("aria-disabled", "true");
+          b.title = why;
+        }
         b.onclick = () => {
+          if (why) return toast(why);
           if (v === cur) return;
           if (el instanceof HTMLSelectElement) el.value = v;
           else el.checked = v === "on";
@@ -1142,6 +1154,12 @@ const stickEnd = () => {
 };
 stick.addEventListener("pointerup", stickEnd);
 stick.addEventListener("pointercancel", stickEnd);
+/** The tick of the last teleport the camera answered, and whether the viewer was on a caravan last frame. */
+let portSeen = -1;
+let wasRiding = false;
+$("ride-cam").onclick = () => {
+  cam.follow = !cam.follow;
+};
 $("recenter").onclick = () => {
   cam.follow = true;
   if (cam.compact) cam.phoneZoom();
@@ -1626,7 +1644,8 @@ function drawBackdrop(now: number) {
     if (!reelCapture && (beat < 0 || now - beatAt > BEAT_MS)) setBeat((beat + 1) % BEATS.length, now);
     id = captureShrine ?? BEATS[beat]!.shrine;
   } else id = room.shrine;
-  const teams = room?.teams ?? 2;
+  // For screenshots: ?teams=4 shows a shrine's three and four guild board.
+  const teams = room?.teams ?? (Number(new URLSearchParams(location.search).get("teams")) || 2);
   // For screenshots: ?mazeseed=N shows a maze map as redrawn from that seed.
   const shrine = shrineFor(id, teams, Number(new URLSearchParams(location.search).get("mazeseed")) || 0);
   if (!world) {
@@ -1790,6 +1809,18 @@ function frame(now: number) {
   }
   const t = Math.min(1, (now - snapAt) / tickMs);
   const mine = snap.players.find((p) => p.id === me);
+  // Fast travel takes the camera along. A teleport stone or Solar Jump pans it to where you land, even if
+  // you had moved the view away. Boarding a caravan locks it to the ride until you move the view yourself.
+  const ride = snap.caravans?.find((c) => c.riders.includes(me));
+  if (mine?.port && portSeen !== snap.tick) cam.follow = true;
+  if (mine?.port) portSeen = snap.tick;
+  if (ride && !wasRiding) cam.follow = true;
+  wasRiding = !!ride;
+  const rideCam = $("ride-cam");
+  rideCam.hidden = !ride;
+  const rideLabel = cam.follow ? "Camera: following the caravan" : "Camera: free. Follow the caravan";
+  if (ride && rideCam.textContent !== rideLabel) rideCam.textContent = rideLabel;
+  document.body.classList.toggle("riding", !!ride && !ride.standing);
   if (cam.follow && mine) {
     if (cam.compact || cam.zoomedIn) {
       const tx = mine.px + (mine.x - mine.px) * t + 0.5;

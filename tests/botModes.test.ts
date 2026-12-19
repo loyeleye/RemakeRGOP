@@ -136,4 +136,34 @@ describe("rival orbs", () => {
     // The tick that refused the 9th touch already paid for the 8th, which is the first of the 2 resting ticks.
     expect(ticks).toBe(FOE_ENERGY.rest - 1 + 10);
   });
+
+  it("Six Hearths: bots take lamp posts by day and keep to the light at night", () => {
+    const four: JoinSpec[] = [1, 2, 3, 4].map((id) => ({ id, guild: ((id - 1) % 2) as 0 | 1, name: `Bot ${id}` }));
+    const shrine = shrineFor("six-hearths", 2, 1);
+    const nf = shrine.gimmicks.nightfall!;
+    const g = new Game(shrine, four, 1, 2, { bonfire: true, roundTicks: 400 });
+    const rand = seeded(7919);
+    let postsAtDusk = 0, grabs = 0, darkAndHunted = 0, nightTicks = 0;
+    const hurt = new Map<number, number>();
+    // The first day and the first night.
+    for (let i = 0; i < nf.day + nf.night; i++) {
+      for (const p of g.players) {
+        const cmd = botCommand(g, p.id, BOT_HARD, rand);
+        if (cmd) g.command(p.id, cmd);
+      }
+      g.step();
+      if (g.tick === nf.day) postsAtDusk = g.posts.filter((l) => l.owner >= 0).length;
+      for (const p of g.players) {
+        if (p.hurtBy === "shade" && p.hurtAt !== (hurt.get(p.id) ?? 0)) grabs++;
+        hurt.set(p.id, p.hurtAt);
+        if (!g.isNight()) continue;
+        nightTicks++;
+        if (!g.nightLit(p.pos, p.guild) && g.standers.some((s) => !s.out && Math.max(Math.abs(s.pos.x - p.pos.x), Math.abs(s.pos.y - p.pos.y)) <= 6)) darkAndHunted++;
+      }
+    }
+    expect(postsAtDusk).toBeGreaterThanOrEqual(1);
+    // A grab costs a point: before bots knew the night, four of them lost five or more in a first night.
+    expect(grabs).toBeLessThanOrEqual(2);
+    expect(darkAndHunted / nightTicks).toBeLessThan(0.15);
+  });
 });

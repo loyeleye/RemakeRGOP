@@ -133,8 +133,6 @@ export const THEMES: Record<string, Theme> = {
     particles: "embers",
     scatter: (size, seed) => makeCrystals(size * 0.6, "#5a4a48", seed),
     decorate(d) {
-      const p = d.ring(NORTH, 6.5);
-      add(d.group, makeVolcano(9, 10, d.time), p.x, -0.2, p.z - 3);
       d.tiers.forEach((t, i) => lavaPool(t.group, t.r * 0.45, d.time, i));
     },
   },

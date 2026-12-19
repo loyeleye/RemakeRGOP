@@ -286,6 +286,9 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 }
 .choice.locked button:not([aria-pressed="true"]) { display: none; }
 .choice.locked button { opacity: 1; cursor: default; }
+.choice.greyed button { opacity: 0.38; cursor: not-allowed; }
+.choice.greyed button[aria-pressed="true"] { opacity: 0.7; color: #d8cfc0; text-shadow: 0 2px 8px #000; }
+.choice.greyed button[aria-pressed="true"]::after { background: #b9b0a2; box-shadow: none; }
 
 /* A bot's level and co-op under its name. */
 .slot .bot-set { gap: 0; }
@@ -731,3 +734,9 @@ body.backdrop .menu-music { display: inline-flex; }
   .lineup-lobby .rowarrow:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 }
 .gcol .ghead h2 { text-shadow: 0 0 3px #000, 0 2px 12px #000, 0 0 22px rgba(8, 6, 14, 0.9); }
+
+/* On a caravan: one button, mid-screen and just above the ride (clear of the toasts below it), to hold the camera on the ride or let it go. */
+.ride-cam { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); z-index: 6; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 214, 140, 0.55); background: rgba(24, 18, 12, 0.72); color: #ffe6b8; font: inherit; font-size: 14px; cursor: pointer; }
+.ride-cam:hover { background: rgba(48, 34, 18, 0.85); }
+/* While the caravan is moving the staff and legs do nothing, so their buttons stand down. */
+body.riding .thumbs button, body.riding .thumbs .stick { opacity: 0.35; pointer-events: none; }
