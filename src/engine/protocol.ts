@@ -57,8 +57,8 @@ export interface RoomView {
 }
 
 /** timed: most points when time runs out. score: first to a target. bonfire: hold the moving ring. lastlight: keep your flame burning. */
-export type MatchMode = "timed" | "score" | "bonfire" | "lastlight";
-export const MATCH_MODES: readonly MatchMode[] = ["timed", "score", "bonfire", "lastlight"];
+export type MatchMode = "timed" | "score" | "bonfire" | "lastlight" | "harvest";
+export const MATCH_MODES: readonly MatchMode[] = ["timed", "score", "bonfire", "lastlight", "harvest"];
 export interface MatchSettings {
   mode: MatchMode;
   /** Timed: the round's length, 60 to 300 seconds in steps of 30. Bonfire: 120 to 480. */
@@ -74,7 +74,9 @@ export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
 /** Bonfire runs longer: 3 to 20 minutes. A shrine may ask for a longer shortest round (see bonfireRange). */
 export const BONFIRE_SECONDS = { min: 180, max: 1200, step: 30 } as const;
 /** The lengths a match type can be set to. */
-export const secondsRange = (mode: MatchMode) => (mode === "bonfire" ? BONFIRE_SECONDS : MATCH_SECONDS);
+/** Dark Harvest: 3 to 15 minutes, and 6 unless the host says otherwise. */
+export const HARVEST_SECONDS = { min: 180, max: 900, step: 30, start: 360 } as const;
+export const secondsRange = (mode: MatchMode) => (mode === "bonfire" ? BONFIRE_SECONDS : mode === "harvest" ? HARVEST_SECONDS : MATCH_SECONDS);
 export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
 /** A race to a score still stops at this many seconds, and the highest score wins. */
 export const SCORE_CAP_SECONDS = 600;

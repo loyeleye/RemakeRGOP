@@ -1231,6 +1231,82 @@ describe("Six Hearths walk-in courts", () => {
   });
 });
 
+describe("Dark Harvest", () => {
+  const start = (teams = 2) =>
+    new Game(shrineFor("dark-harvest", teams), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3, 2, { harvest: true, roundTicks: 5000 });
+  const put = (g: Game, guild: number, at: { x: number; y: number }) => {
+    const w = g.wisps.find((q) => q.guild === guild)!;
+    w.pos = w.prev = pt(at.x, at.y);
+    return w;
+  };
+
+  it("builds a square of four corners for two, three and four guilds, with thirteen braziers and a cart", () => {
+    for (const teams of [2, 3, 4]) {
+      const g = start(teams);
+      expect(g.board.width, `${teams}`).toBe(101);
+      expect(g.braziers, `${teams}`).toHaveLength(13);
+      expect(g.braziers.filter((z) => z.worth === 2), `${teams}`).toHaveLength(1);
+      expect(g.braziers.filter((z) => z.home >= 0), `${teams}`).toHaveLength(teams);
+      expect(g.cart, `${teams}`).not.toBeNull();
+    }
+  });
+
+  it("banks a wisp for 1 at a quarter brazier or your own home, 2 at the centre, and not at a rival's home", () => {
+    const g = start();
+    const quarter = g.braziers.find((z) => z.home === -1 && z.worth === 1)!;
+    put(g, 0, { x: quarter.pos.x + 1, y: quarter.pos.y });
+    g.step();
+    expect(g.scores[0]).toBe(1);
+    put(g, 0, { x: g.board.center.x + 1, y: g.board.center.y });
+    g.step();
+    expect(g.scores[0]).toBe(3);
+    const mine = g.braziers.find((z) => z.home === 0)!, theirs = g.braziers.find((z) => z.home === 1)!;
+    put(g, 0, { x: mine.pos.x + 1, y: mine.pos.y });
+    g.step();
+    expect(g.scores[0]).toBe(4);
+    const w = put(g, 0, { x: theirs.pos.x + 1, y: theirs.pos.y });
+    g.step();
+    expect(g.scores[0]).toBe(4);
+    expect(w.pos).toEqual(pt(theirs.pos.x + 1, theirs.pos.y));
+  });
+
+  it("pays 3 in the Harvest Cart and speeds it up, but the cart takes nothing on a light band", () => {
+    const g = start();
+    while (g.cartShut()) g.step();
+    expect(g.cartSpeed()).toBe(2);
+    const s = g.snapshot().harvest!.cart!;
+    // The cart rolls on before wisps are looked at, so put the wisp where it will be.
+    const before = g.scores[0]!;
+    put(g, 0, { x: s.x, y: s.y });
+    g.step();
+    expect(g.scores[0]! - before).toBe(3);
+    expect(g.cartSpeed()).toBe(3);
+    for (let i = 0; i < 18; i++) g.step();
+    expect(g.cartSpeed()).toBe(2);
+    // On a band it is shut.
+    while (!g.cartShut()) g.step();
+    const at = g.snapshot().harvest!.cart!, had = g.scores[1]!;
+    put(g, 1, { x: at.x, y: at.y });
+    g.step();
+    if (g.cartShut()) expect(g.scores[1]).toBe(had);
+  });
+
+  it("hides rivals and the cart out in the dark, and shows everything on the light bands", () => {
+    const g = start(), c = g.board.center;
+    const me = g.players.find((p) => p.id === 1)!, rival = g.players.find((p) => p.id === 2)!;
+    // A rival standing on a band is seen from anywhere.
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+    // Out in the top quarter, far from me, they are not.
+    rival.pos = rival.prev = pt(c.x, c.y - 25);
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    // Nor is the cart, which starts at the tip of the top loop; walk up to it and it shows.
+    expect(g.snapshotFor(1).harvest!.cart).toBeNull();
+    const cart = g.snapshot().harvest!.cart!;
+    me.pos = me.prev = pt(cart.x + 2, cart.y + 2);
+    expect(g.snapshotFor(1).harvest!.cart).not.toBeNull();
+  });
+});
+
 describe("Six Hearths caravans", () => {
   const start = (teams: number) => new Game(shrineFor("six-hearths", teams), [{ id: 1, guild: 0, name: "A" }], 3, 1);
 

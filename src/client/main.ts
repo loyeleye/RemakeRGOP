@@ -288,7 +288,7 @@ function renderLobby() {
   const modeBox = document.querySelector<HTMLElement>('.choice[data-for="match-mode"]')!;
   if (host && m.modeSetBy) modeBox.dataset.why = `${shrineById(m.modeSetBy).name} is a ${mode.selectedOptions[0]?.text ?? "Bonfire"}-only map. Type unlocks when another map leads.`;
   else delete modeBox.dataset.why;
-  $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire";
+  $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire" && m.mode !== "harvest";
   $("mode-hint").textContent = MODE_HINTS[m.mode];
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
@@ -327,7 +327,7 @@ function syncChoices() {
   document.querySelectorAll<HTMLElement>(".choice[data-for]").forEach((box) => {
     const el = $<HTMLSelectElement | HTMLInputElement>(box.dataset.for!);
     const opts: [string, string][] =
-      el instanceof HTMLSelectElement ? [...el.options].map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
+      el instanceof HTMLSelectElement ? [...el.options].filter((o) => !o.hidden || o.selected).map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
     const cur = el instanceof HTMLSelectElement ? el.value : el.checked ? "on" : "off";
     // Greyed: the host's own setting, held by something else for now. Every option stays in view, dimmed.
     const why = box.dataset.why;
@@ -574,6 +574,7 @@ const MODE_HINTS: Record<MatchMode, string> = {
   score: "First guild to the target wins.",
   bonfire: "The brazier doesn't score. Every 3 s, the guild with the most wisps inside the ring of fire scores that many. The ring moves every 20 s.",
   lastlight: "Your guild's flame burns down. Bank wisps to feed it. Go dark and you're out.",
+  harvest: "Bank wisps at any brazier out in the dark. The centre pays double and the moving Harvest Cart triple. Most points when time runs out wins.",
 };
 
 /** The summary above the start button: just the match type and its length or target, said as a challenge. */
@@ -583,6 +584,7 @@ function matchCall(m: { mode: MatchMode; seconds: number; target: number }) {
     case "score": return `First guild to ${m.target} wins`;
     case "bonfire": return `Hold the bonfire for ${fmtTime(m.seconds)}`;
     case "lastlight": return "Last flame burning wins";
+    case "harvest": return `Bring in the biggest harvest in ${fmtTime(m.seconds)}`;
   }
 }
 
@@ -631,7 +633,7 @@ function renderHud() {
     }
   }
   const m = room.match;
-  const total = m?.mode === "timed" || m?.mode === "bonfire" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
+  const total = m?.mode === "timed" || m?.mode === "bonfire" || m?.mode === "harvest" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
   const fire = s?.bonfire;
   const fireNote = "";
   renderMatchNote(m?.mode, s);

@@ -6,7 +6,7 @@ import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
-import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -65,7 +65,8 @@ export class Room {
   private seconds(): number {
     const r = this.range();
     const own = this.mode() === "bonfire" && !this.lengthSet ? shrineFor(this.leading(), this.teams).bonfireSeconds : undefined;
-    return Math.min(r.max, Math.max(r.min, own ?? this.match.seconds));
+    const harvest = this.mode() === "harvest" && !this.lengthSet ? HARVEST_SECONDS.start : undefined;
+    return Math.min(r.max, Math.max(r.min, own ?? harvest ?? this.match.seconds));
   }
   /** Power-ups are on with any rate but Never and at least one item switched on. */
   private get powerups() {
@@ -200,7 +201,8 @@ export class Room {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         const steps = (v: unknown, r: { min: number; max: number; step: number }) =>
           typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
-        if (msg.mode && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
+        // Dark Harvest is never picked by hand: its own map sets it while that map leads.
+        if (msg.mode && msg.mode !== "harvest" && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
         if (steps(msg.seconds, this.range())) {
           this.match.seconds = msg.seconds!;
@@ -334,9 +336,10 @@ export class Room {
         multicast: multicastWeights(this.items.multicast),
         slots: this.items.slots || undefined,
         doubles: this.items.doubles,
-        roundTicks: Math.round((((this.mode() === "timed" || this.mode() === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        roundTicks: Math.round((((this.mode() === "timed" || this.mode() === "bonfire" || this.mode() === "harvest") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
         target: this.mode() === "score" ? this.match.target : undefined,
         bonfire: this.mode() === "bonfire",
+        harvest: this.mode() === "harvest",
         lastLight: this.mode() === "lastlight",
         golden: this.match.golden,
       },

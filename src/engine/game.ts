@@ -11,6 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
+import { HARVEST, inBand, railLoop } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -401,6 +402,25 @@ export function nightSightOf(shrine: Shrine, snap: GameSnapshot, id: number): Ui
   return mazeSight(b, new Set(), pt(Math.round(me.x), Math.round(me.y)), also, { low: NIGHT.see, high: NIGHT.seeHigh });
 }
 
+/**
+ * Dark Harvest: what one lamplighter sees. The light bands are always in view, whole. Out in the dark
+ * a lamplighter sees HARVEST.see tiles round themselves (thickets block it), a short way round their
+ * guild-mates, and HARVEST.seeWisp round their guild's wisps. Null when the round isn't a harvest.
+ */
+export function harvestSightOf(shrine: Shrine, snap: GameSnapshot, id: number): Uint8Array | null {
+  const plan = shrine.gimmicks.harvest, b = shrine.board;
+  if (!plan || !snap.harvest) return null;
+  const me = snap.players.find((p) => p.id === id);
+  if (!me) return null;
+  const also: { x: number; y: number; r: number }[] = [];
+  for (const p of snap.players) if (p.guild === me.guild && p.id !== id) also.push({ x: p.x, y: p.y, r: 3 });
+  for (const w of snap.wisps) if (w.guild === me.guild) also.push({ x: w.x, y: w.y, r: HARVEST.seeWisp });
+  const seen = mazeSight(b, new Set(), pt(Math.round(me.x), Math.round(me.y)), also, { low: HARVEST.see, high: HARVEST.see });
+  const W = b.width, c = b.center;
+  for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (inBand(plan, x - c.x, y - c.y)) seen[y * W + x] = 1;
+  return seen;
+}
+
 /** Is it night on this tick, and how many ticks until that changes? The round opens in daylight. */
 export function nightAt(tick: number, nf: { day: number; night: number }): { night: boolean; left: number } {
   const span = nf.day + nf.night;
@@ -591,6 +611,8 @@ export interface GameOptions {
   bonfire?: boolean;
   /** Last light: each guild's flame burns down and banking feeds it; a guild whose flame goes out is out. */
   lastLight?: boolean;
+  /** Dark Harvest (a harvest shrine only): wisps are banked at any brazier and in the Harvest Cart, and the dark hides what you can't see. */
+  harvest?: boolean;
   /** Golden wisp: every 30 s one wisp turns golden and is worth 5. */
   golden?: boolean;
   /** Inventory slots per lamplighter (default: 2 on the maps built for Bonfire, 1 elsewhere). */
@@ -841,6 +863,8 @@ export interface GameSnapshot {
   };
   /** Last light: each guild's flame in ticks (0 = out). */
   flames?: number[];
+  /** Dark Harvest: the cart (where it is and was, its tiles a tick, whether it is on a light band) and what was banked this tick, where, for how much. */
+  harvest?: { cart: { x: number; y: number; px: number; py: number; speed: number; shut: boolean } | null; banked: { x: number; y: number; guild: Guild; points: number }[] };
   players: {
     id: number;
     guild: Guild;
@@ -1221,6 +1245,7 @@ export class Game {
       this.bonfireNext = this.pickBonfire(this.bonfireAt);
     }
     if (opts.lastLight) this.flames = new Array(this.teams).fill(LAST_LIGHT.full);
+    if (opts.harvest && gm.harvest) this.harvestSetup();
   }
 
   /** Teams in this round: as many as the shrine has spawn sets (2 or, on a four-way island, up to 4). */
@@ -1254,6 +1279,8 @@ export class Game {
     if (this.finished) return;
     this.tick++;
     this.banks = [];
+    this.harvestBanked = [];
+    if (this.cart) this.cartTick();
     for (const w of this.wisps) w.pullers = [];
     if (this.opts.powerups) this.powerTick();
     if (this.opts.golden) this.goldTick();
@@ -1336,7 +1363,9 @@ export class Game {
     }
     // Frozen: it doesn't move, and no staff can touch it (see canAffect).
     if (w.frozen > this.tick && !this.board.inBankZone(w.pos)) return;
-    if (this.board.inBankZone(w.pos) && !this.opts.bonfire) {
+    if (this.opts.harvest) {
+      if (this.harvestBank(w)) return;
+    } else if (this.board.inBankZone(w.pos) && !this.opts.bonfire) {
       w.target = null;
       w.rimTicks++;
       // Nobody can keep tugging a wisp that's already on the rim.
@@ -2508,6 +2537,79 @@ export class Game {
     this.banks.push({ tick: this.tick, wisp: w.id, guild: g });
   }
 
+  // ---------------------------------------------------------------- dark harvest
+
+  /** Dark Harvest: every brazier, what a wisp banked there is worth, and whose home it is (-1 for anyone's). */
+  braziers: { pos: Pt; worth: number; home: number }[] = [];
+  /** The Harvest Cart: where on its rails it is and was, and the ticks of the wisps lately banked in it. */
+  cart: { i: number; prev: Pt; banks: number[]; swept: Pt[] } | null = null;
+  private rails: Pt[] = [];
+  private harvestBanked: { x: number; y: number; guild: Guild; points: number }[] = [];
+
+  private harvestSetup() {
+    const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
+    this.braziers = this.shrine.hearths.map((h) => {
+      if (cheb(h, c) <= 1) return { pos: h, worth: HARVEST.centre, home: -1 };
+      // A home brazier is the one its guild starts round. (With fewer than four guilds an empty corner's is nobody's.)
+      const home = this.shrine.starts.findIndex((st) => st.some((q) => cheb(q, h) <= 5));
+      const corner = Math.abs(Math.abs(h.x - c.x) - plan.home) <= 1 && Math.abs(Math.abs(h.y - c.y) - plan.home) <= 1;
+      return { pos: h, worth: corner ? HARVEST.home : HARVEST.quarter, home: corner ? (home >= 0 ? home : -2) : -1 };
+    });
+    this.rails = railLoop(this.board, plan);
+    // The cart sets off from the tip of the top loop, far from every home.
+    const top = this.rails.reduce((best, q, i) => (q.y < this.rails[best]!.y ? i : best), 0);
+    this.cart = { i: top, prev: this.rails[top]!, banks: [], swept: [this.rails[top]!] };
+  }
+
+  /** The cart's speed now, in tiles a tick: faster for every wisp banked in it lately, so it can't be camped. */
+  cartSpeed() {
+    const n = this.cart ? this.cart.banks.filter((t) => this.tick - t < HARVEST.boostFor).length : 0;
+    return Math.min(HARVEST.cartMax, HARVEST.cart + HARVEST.boost * n);
+  }
+
+  /** Is the cart on a light band (where it takes no wisps)? */
+  cartShut() {
+    const plan = this.shrine.gimmicks.harvest, c = this.board.center, at = this.cart && this.rails[this.cart.i];
+    return !plan || !at || inBand(plan, at.x - c.x, at.y - c.y);
+  }
+
+  private cartTick() {
+    const cart = this.cart;
+    if (!cart || !this.rails.length) return;
+    cart.prev = this.rails[cart.i]!;
+    cart.banks = cart.banks.filter((t) => this.tick - t < HARVEST.boostFor);
+    // Every tile it rolls over this tick takes wisps, so a fast cart doesn't skip past one.
+    const n = this.cartSpeed();
+    cart.swept = Array.from({ length: n + 1 }, (_, k) => this.rails[(cart.i + k) % this.rails.length]!);
+    cart.i = (cart.i + n) % this.rails.length;
+  }
+
+  /** Dark Harvest: a wisp within reach of a brazier it may be banked in, or of the cart, scores at once. True if it was banked. */
+  private harvestBank(w: Wisp): boolean {
+    if (w.frozen > this.tick) return false;
+    const near = (q: Pt) => Math.hypot(q.x - w.pos.x, q.y - w.pos.y) <= HARVEST.bank + (this.board.tile(q) === Tile.Brazier ? 1 : 0);
+    let worth = 0, at: Pt | null = null;
+    const cartAt = this.cart && this.rails[this.cart.i];
+    if (cartAt && !this.cartShut() && this.cart!.swept.some(near)) (worth = HARVEST.cartWorth), (at = cartAt);
+    else {
+      const b = this.braziers.find((z) => (z.home === -1 || z.home === w.guild) && near(z.pos));
+      if (b) (worth = b.worth), (at = b.pos);
+    }
+    if (!at) return false;
+    if (at === cartAt) this.cart!.banks.push(this.tick);
+    const g = w.guild, before = this.scores[g]!;
+    this.letGo(w);
+    w.target = null;
+    this.bankWisp(w);
+    // bankWisp scored it once: the brazier's worth multiplies that.
+    const points = (this.scores[g]! - before) * worth;
+    this.scores[g] = before + points;
+    this.harvestBanked.push({ x: at.x, y: at.y, guild: g, points });
+    this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));
+    w.prev = w.pos;
+    return true;
+  }
+
   // ---------------------------------------------------------------- match types
 
   /** Bonfire: where the ring is, when it moves next and where to, and who scored on this tick. */
@@ -3572,6 +3674,20 @@ export class Game {
         standers: whole.standers?.filter((s) => at(s.x, s.y) || Math.hypot(s.x - me.x, s.y - me.y) <= NIGHT.shadeSeen),
       };
     }
+    if (whole.harvest) {
+      // Dark Harvest: rivals, rival wisps and the cart are sent only while you can see them.
+      const seen = harvestSightOf(this.shrine, whole, id);
+      if (!seen) return whole;
+      const W = this.board.width, guild = whole.players.find((p) => p.id === id)!.guild;
+      const at = (x: number, y: number) => seen[Math.round(y) * W + Math.round(x)] === 1;
+      const cart = whole.harvest.cart;
+      return {
+        ...whole,
+        players: whole.players.filter((p) => p.guild === guild || at(p.x, p.y)),
+        wisps: whole.wisps.filter((w) => w.guild === guild || at(w.x, w.y)),
+        harvest: { cart: cart && at(cart.x, cart.y) ? cart : null, banked: whole.harvest.banked.filter((k) => k.guild === guild || at(k.x, k.y)) },
+      };
+    }
     if (!this.shrine.gimmicks.maze) return whole;
     const W = this.board.width;
     const seen = sightOf(this.board, whole, this.hedges.map((h) => h.tiles), id);
@@ -3679,6 +3795,7 @@ export class Game {
             },
           }
         : {}),
+      ...(this.cart ? { harvest: { cart: { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, speed: this.cartSpeed(), shut: this.cartShut() }, banked: this.harvestBanked } } : {}),
       ...(this.opts.lastLight ? { flames: this.flames.length ? [...this.flames] : new Array(this.teams).fill(LAST_LIGHT.full) } : {}),
       moss: this.mossHp.size ? [...this.mossHp].flat() : undefined,
       ice: this.shrine.gimmicks.thinIce ? [...[...this.iceSteps].flat(), ...[...this.iceBroken.keys()].flatMap((i) => [i, -1])] : undefined,
