@@ -135,6 +135,19 @@ export const THEMES: Record<string, Theme> = {
     decorate(d) {
       const p = d.ring(NORTH, 6.5);
       add(d.group, makeVolcano(9, 10, d.time), p.x, -0.2, p.z - 3);
+      // The cone stands past the island's edge, so it gets ground of its own: a crag of the same
+      // rock tapering away under it, the way the island's own underside does.
+      const root = new THREE.ConeGeometry(9.6, 15, 28, 6);
+      const rp = root.getAttribute("position") as THREE.BufferAttribute;
+      for (let i = 0; i < rp.count; i++) {
+        const k = 1 + (noise3(rp.getX(i) * 0.35, rp.getY(i) * 0.35, rp.getZ(i) * 0.35, 3) - 0.5) * 0.5;
+        rp.setX(i, rp.getX(i) * k);
+        rp.setZ(i, rp.getZ(i) * k);
+      }
+      root.computeVertexNormals();
+      const crag = new THREE.Mesh(root, new THREE.MeshStandardMaterial({ color: "#5a3324", roughness: 1, flatShading: true }));
+      crag.rotation.x = Math.PI;
+      add(d.group, crag, p.x, -7.7, p.z - 3);
       d.tiers.forEach((t, i) => lavaPool(t.group, t.r * 0.45, d.time, i));
     },
   },
