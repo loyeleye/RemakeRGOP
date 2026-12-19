@@ -968,12 +968,12 @@ function renderHarvest() {
     btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined });
   } else {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
-    else if (hvAim === "burn") text = "Click one of your own wisps to consume it";
+    else if (hvAim === "burn") text = "Click one of your own wisps to kindle it";
     if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Mask", tip: "Put on a mask" });
     // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
     const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
     if (!fuel && hvAim === "burn") (hvAim = null), (text = h.def ? text : "");
-    if (fuel) btns.push({ k: "burn", label: "Consume", tip: h.def ? "Consume another of your wisps for more time and a flame" : "Consume one of your wisps to become a defender", on: hvAim === "burn" });
+    if (fuel) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle another of your wisps for more time and a flame" : "Kindle one of your wisps to become a defender", on: hvAim === "burn" });
   }
   const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
   if (key === hvKey) return;
