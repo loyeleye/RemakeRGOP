@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, archOf, inBand, inGaze, isBehind, quarterOf as harvestQuarter, railLoop, type HarvestOrder, type HarvestRole } from "./harvest.js";
+import { HARVEST, archOf, inBand, inGrass, inGaze, isBehind, quarterOf as harvestQuarter, railLoop, type HarvestOrder, type HarvestRole } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -1117,6 +1117,7 @@ export class Game {
     const moss = shrine.board.tiles.includes(Tile.Moss);
     // Earth walls do too.
     this.board = gp || moving || gm.thinIce || gm.lanterns || gm.mist || gm.sundial || moss || gm.maze || this.opts.powerups ? new Board(shrine.board.width, shrine.board.height, shrine.board.tiles.slice()) : shrine.board;
+    this.board.gentle = shrine.board.gentle;
     if (gm.glyphs) this.flow = this.board.bankFlow();
     if (gm.sundial) this.setShade();
     if (gm.lanterns) {
@@ -2795,7 +2796,8 @@ export class Game {
         }
         if (o?.k === "burn") {
           const w = this.wisps[o.wisp];
-          if (w && w.guild === p.guild && !w.golden && this.inReach(p, w)) {
+          // A wisp is burned from close by: within HARVEST.burnReach tiles, and in sight.
+          if (w && w.guild === p.guild && !w.golden && cheb(p.pos, w.pos) <= HARVEST.burnReach && this.inReach(p, w)) {
             this.eatWisp(w);
             h.flames = defender ? Math.min(HARVEST.flames, h.flames + 1) : HARVEST.flames;
             h.defUntil = Math.max(h.defUntil, this.tick) + HARVEST.defFor;
@@ -4089,15 +4091,19 @@ export class Game {
       // Dark Harvest: rivals, rival wisps and the cart are sent only while you can see them.
       const seen = harvestSightOf(this.shrine, whole, id);
       if (!seen) return whole;
-      const W = this.board.width, guild = whole.players.find((p) => p.id === id)!.guild;
+      const W = this.board.width, self = whole.players.find((p) => p.id === id)!, guild = self.guild;
       const at = (x: number, y: number) => seen[Math.round(y) * W + Math.round(x)] === 1;
       const cart = whole.harvest.cart, hv = whole.harvest;
+      // The long grass hides whoever stands in it, mask or lamplighter, from any rival more than a few tiles off. A mask's eyes are keener: it sees into the grass twice as far.
+      const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
+      const hidden = (p: GameSnapshot["players"][number]) =>
+        inGrass(plan, Math.round(p.x) - c.x, Math.round(p.y) - c.y) && Math.max(Math.abs(p.x - self.x), Math.abs(p.y - self.y)) > (self.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee);
       // Someone in the arch, coming down or struck out is nowhere to be seen (but by themselves).
       const out = (p: GameSnapshot["players"][number]) => !!p.hv && p.hv.role !== "gatherer" && p.hv.role !== "mask";
       return {
         ...whole,
         players: whole.players
-          .filter((p) => p.id === id || (!out(p) && (p.guild === guild || at(p.x, p.y))))
+          .filter((p) => p.id === id || (!out(p) && (p.guild === guild || (at(p.x, p.y) && !hidden(p)))))
           .map((p) => (p.id === id || !p.hv ? p : { ...p, hv: { ...p.hv, lock: undefined, hover: undefined } })),
         wisps: whole.wisps.filter((w) => w.guild === guild || at(w.x, w.y)),
         harvest: {
