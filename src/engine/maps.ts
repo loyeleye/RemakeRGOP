@@ -1099,7 +1099,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
     // and each quarter's main gate and side door taking turns. The ground is the same for all four; what stands on it is not.
     fourRows: SIX_HEARTHS_FOUR_ROWS,
     // Nine hearths at 64 ticks each is 346 seconds: six minutes lights every guild's two home hearths once.
-    four: { dress: SIX_HEARTHS_FOUR_DRESS, gimmicks: { sideDoors: undefined, gateTurns: 50, caravan: CARAVAN_FOUR }, bonfireSeconds: 360 },
+    four: { dress: SIX_HEARTHS_FOUR_DRESS, gimmicks: { sideDoors: undefined, gateTurns: 50, caravan: CARAVAN_FOUR }, bonfireSeconds: 540 },
   },
   {
     id: "ember-road",
@@ -1460,7 +1460,7 @@ export const SHRINE_DEFS: ShrineDef[] = [
       dress: [...AQUEDUCT_FOUR_BRIDGES.map(([x, y, turn]) => ({ kit: "plain-bridge", x: x!, y: y!, turn: turn! })), ...AQUEDUCT_SQUARE],
       // The wall's first corner is the water gate, where the aqueduct comes in over the north side.
       gimmicks: { townWall: [[0, -58], [46, -58], [58, -46], [58, 46], [46, 58], [-46, 58], [-58, 46], [-58, -46], [-46, -58]] },
-      bonfireSeconds: 360,
+      bonfireSeconds: 540,
     },
     rows: [],
     plots: [[-31,-1,3,3],[-34,-1,3,4],[-41,-1,4,4],[-43,-4,3,3],[-52,-1,3,4],[-53,-4,4,3],[-43,-6,2,2],[-51,-9,3,3],[-53,-11,3,2],[-57,-12,3,2],[-18,-7,3,3],[-26,-11,4,3],[-29,-11,3,3],[-31,-12,2,3],[-38,-16,3,4],[-40,-15,2,3],[-42,-16,2,3],[-42,-19,3,3],[-50,-21,2,3],[-52,-22,2,2],[-16,-10,2,3],[-23,-15,3,4],[-29,-16,4,3],[-36,-18,3,2],[-38,-21,4,3],[-42,-23,2,3],[-41,-25,3,2],[-49,-24,2,2],[-14,-12,2,2],[-20,-18,3,4],[-25,-20,4,3],[-37,-24,3,3],[-36,-28,4,3],[-34,-30,2,2],[-38,-27,2,3],[-12,-14,2,2],[-17,-19,2,3],[-20,-24,3,3],[-24,-26,3,2],[-26,-28,2,3],[-28,-29,2,3],[-29,-31,2,2],[-10,-16,2,3],[-15,-21,2,3],[-15,-29,3,4],[-18,-31,3,4],[-21,-31,3,3],[-23,-33,2,3],[-25,-35,2,3],[-22,-37,3,2],[-8,-17,3,2],[-12,-26,2,3],[-19,-38,3,3],[-15,-39,3,3],[-18,-47,2,3],[-20,-46,2,2],[-6,-20,3,3],[-6,-22,3,2],[-5,-25,3,3],[-11,-30,3,3],[-11,-34,3,4],[-11,-38,3,4],[-11,-40,3,2],[-14,-48,4,3],[-9,-49,4,3],[-16,-48,2,3],[-4,-48,2,3],[-5,17,3,4],[-2,28,2,3],[-4,31,2,3],[-6,35,2,3],[-6,38,4,3],[-7,42,2,3],[-8,45,3,2],[-6,47,3,2],[-3,46,3,3],[-12,53,4,3],[-6,54,3,2],[-8,54,2,2],[-6,21,3,2],[-7,23,3,2],[-9,25,3,2],[-10,27,3,2],[-11,29,3,2],[-12,31,3,2],[-17,44,3,3],[-16,48,4,4],[-11,18,2,3],[-17,27,2,3],[-15,30,3,2],[-20,37,3,3],[-20,40,3,4],[-24,41,4,3],[-23,25,3,3],[-26,33,3,3],[-30,38,3,2],[-31,40,3,2],[-26,44,2,2],[-34,40,3,3],[-17,14,3,2],[-18,16,3,2],[-26,22,4,3],[-26,25,3,3],[-29,33,3,4],[-33,33,4,3],[-35,31,2,3],[-32,36,2,3],[-39,38,3,4],[-36,40,2,3],[-42,36,3,4],[-23,13,4,3],[-25,17,2,3],[-26,20,2,2],[-32,19,3,3],[-33,22,3,3],[-41,27,3,2],[-43,25,3,2],[-42,29,3,3],[-42,32,3,3],[-24,10,2,3],[-32,12,4,4],[-32,16,3,3],[-34,15,2,3],[-34,18,2,3],[-39,14,2,3],[-47,20,4,3],[-45,23,3,2],[-49,17,4,3],[-23,6,3,4],[-30,7,3,3],[-30,10,3,2],[-34,8,3,3],[-34,11,2,3],[-41,9,4,3],[-40,12,3,2],[-50,12,4,3],[-49,15,3,2],[-18,3,3,4],[-22,2,3,3],[-29,2,3,3],[-29,5,3,2],[-34,3,4,3],[-34,6,3,2],[-40,3,3,3],[-40,6,3,3],[-42,6,2,3],[-43,3,2,3],[-51,10,3,2],[-53,3,4,3],[-52,6,3,3],[-28,0,2,2],[-44,0,2,3]],
@@ -1643,14 +1643,14 @@ export const SHRINE_DEFS: ShrineDef[] = [
     hearths: "clockwise",
     modes: ["bonfire"],
     bonfireSeconds: 360,
-    bonfireRange: [360, 720],
+    bonfireRange: [360, 1200],
     bonfireHold: 150,
     bonfireTravel: 8,
     wisps: 15,
     gateWisps: 2,
     spawnBand: [4, 70],
     rows: [],
-    four: { gimmicks: { stones: [[16, 41, 96, 71], [71, 16, 41, 96], [31, 11, 81, 101], [101, 31, 11, 81]], groves: [[0, -3, 0, 3], [-43, -43, -45, -43], [43, -43, 43, -45], [43, 43, 45, 43], [-43, 43, -43, 45]] }, bonfireRange: [360, 1080] },
+    four: { gimmicks: { stones: [[16, 41, 96, 71], [71, 16, 41, 96], [31, 11, 81, 101], [101, 31, 11, 81]], groves: [[0, -3, 0, 3], [-43, -43, -45, -43], [43, -43, 43, -45], [43, 43, 45, 43], [-43, 43, -43, 45]] }, bonfireRange: [360, 1200] },
     fourRows: [
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
@@ -2011,7 +2011,7 @@ function finish(def: ShrineDef, rows: string[], teams: number, outline: ((a: num
   }
   // No wisp appears on or beside a hearth: a ring is held by the wisps a guild brings, not by luck.
   const offHearth = (p: Pt) => !hearthTiles.some((h) => Math.hypot(h.x - p.x, h.y - p.y) <= 4.5);
-  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds, bonfireRange: def.bonfireRange, wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
+  return { id: def.id, name: def.name, blurb: def.blurb, board, teams, wispSpawns, spawnField: spawnField(board, def.spawnBand ?? SPAWN_BAND).filter(offHearth), starts, rings: ringsOf(def), outline, coast: isle && outline ? (dx, dy) => coastDepth(isle, dx, dy, outline) : null, arms: !!isle?.arms?.length, isle: isle ?? null, gimmicks: def.gimmicks ?? {}, farField: def.farSpawns ? spawnField(board, def.farSpawns.band) : market, farShare: def.farSpawns?.share ?? (market.length ? def.marketShare ?? 0 : 0), farCap: def.farSpawns ? 0 : def.marketCap ?? 0, poolField: def.poolSpawns ? spawnField(board, def.poolSpawns.band, Tile.Water) : [], poolShare: def.poolSpawns?.share ?? 0, hearths: clusterCentres(hearthTiles), hearthRoute: def.hearths ?? null, modes: def.modes ?? [...MATCH_MODES], bonfireSeconds: def.bonfireSeconds, bonfireRange: bonfireRangeFor(def, teams), wisps: def.wisps ?? 0, gateWisps: def.gateWisps ?? 0, bonfireHold: def.bonfireHold ?? 0, bonfireTravel: def.bonfireTravel ?? 0, crags, snow, rampart, fields, dress: def.dress ?? [], plots: teams > 2 && def.four?.plots ? def.four.plots : (def.plots ?? []).flatMap(([x, y, w, d]) => { const cx = (width - 1) >> 1, cy = (height - 1) >> 1; return [[cx + x!, cy + y!, w!, d!], [cx - (x! + w! - 1), cy + y!, w!, d!]]; }), lopsided: (!!def.fullRows && teams === 2) || (teams > 2 && !!def.four?.whole), maxGuilds: def.fullRows && !def.fourRows ? 2 : 4 };
 }
 
 /** One point per clump of touching tiles (a drawn mark can scale up to a 2x2 block): the tile nearest its middle. */
@@ -2388,6 +2388,16 @@ export function allShrines(): Shrine[] {
  * The layout for a round with this many teams: the usual island for 2, the four-way island for
  * 3 or 4 (with 3, one side stays empty). Same id either way, so the look and theme match.
  */
+/**
+ * The Bonfire lengths a shrine can be set to, in seconds: never so short that the fire can't reach one
+ * hearth for each guild (to the half minute below), and up to 20 minutes.
+ */
+function bonfireRangeFor(def: { bonfireRange?: [number, number]; bonfireHold?: number; bonfireTravel?: number }, teams: number): [number, number] {
+  const each = (((def.bonfireHold || 28) + (def.bonfireTravel || 5)) * 600) / 1000;
+  const fair = Math.floor((teams * each) / 30) * 30;
+  return [Math.max(def.bonfireRange?.[0] ?? 180, fair), Math.max(def.bonfireRange?.[1] ?? 0, 1200)];
+}
+
 export function shrineFor(id: string, teams: number, seed = 0): Shrine {
   const base = shrineById(id);
   if (seed && base.gimmicks.maze) return mazeShrine(base.id, teams, seed);

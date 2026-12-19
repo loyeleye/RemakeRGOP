@@ -1317,7 +1317,10 @@ describe("Aqueduct Courts for three and four guilds", () => {
       expect(s.hearths, `${teams}`).toHaveLength(9);
       expect(s.starts).toHaveLength(teams);
       expect(walksBothWays(s)).toBe(true);
-      expect(s.bonfireSeconds).toBe(360);
+      expect(s.bonfireSeconds).toBe(540);
+      // No shorter than a hearth for each of the board's four gates, at a minute a hearth; up to 20 minutes.
+      expect(s.bonfireRange).toEqual([240, 1200]);
+      expect(two.bonfireRange).toEqual([180, 1200]);
       expect(s.gimmicks.townWall).toHaveLength(9);
       // The houses are not one ward turned round: the north-west ward's plots, turned a quarter, are not the north-east's.
       const N = s.board.width - 1;
@@ -1341,8 +1344,8 @@ describe("Six Hearths for three and four guilds", () => {
     expect(s.starts.every((st) => st.length >= 1)).toBe(true);
     expect(walksBothWays(s)).toBe(true);
     expect(shrineFor("six-hearths", 3).starts).toHaveLength(3);
-    // Nine hearths take longer to light in turn than six: the round opens at six minutes.
-    expect(s.bonfireSeconds).toBe(360);
+    // Nine hearths take longer to light in turn than six: the round opens at nine minutes.
+    expect(s.bonfireSeconds).toBe(540);
     expect(shrineFor("six-hearths", 2).bonfireSeconds).toBe(240);
   });
 
@@ -1620,8 +1623,8 @@ describe("Thornwood Maze", () => {
     expect(s.starts.length).toBe(4);
     expect(s.hearths.length).toBe(8);
     expect(s.gimmicks.groves!.length).toBe(5);
-    expect(s.bonfireRange).toEqual([360, 1080]);
-    expect(shrine().bonfireRange).toEqual([360, 720]);
+    expect(s.bonfireRange).toEqual([360, 1200]);
+    expect(shrine().bonfireRange).toEqual([360, 1200]);
     // A quarter turn clockwise: (x, y) -> (N-1-y, x); a slide's way down turns with it.
     const turn: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
     let odd = 0, slides = 0;
