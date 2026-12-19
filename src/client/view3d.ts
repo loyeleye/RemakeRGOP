@@ -2357,6 +2357,13 @@ export class World {
             uniform sampler2D tEarth, tDirt, tMask, tLight;
             uniform vec2 uTiles;
             #include <fog_pars_fragment>
+            float dot2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            // Soft blotches, about one to a unit.
+            float patchy(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(mix(dot2(i), dot2(i + vec2(1.0, 0.0)), f.x), mix(dot2(i + vec2(0.0, 1.0)), dot2(i + vec2(1.0, 1.0)), f.x), f.y);
+            }
             void main() {
               vec2 t = vUv * uTiles;
               // Furrows: the texture has four to its square, laid over two tiles, so two furrows to a tile.
@@ -2365,10 +2372,11 @@ export class World {
               vec3 dirt = mix(texture2D(tDirt, t / 3.0).rgb, texture2D(tDirt, vec2(t.y, -t.x) / 7.3 + 0.37).rgb, 0.5);
               earth *= 0.8 + 0.4 * texture2D(tDirt, t / 11.0).g * 2.0;
               vec4 m = texture2D(tMask, vUv);
-              // Under the grass: no furrows. Old matted thatch, the grey-violet of the blades' own roots, mottled at two
-              // sizes, so the blades grow out of ground their own colour.
+              // Under the grass: no furrows. Old matted ground, mottled at two sizes.
               float fineMat = texture2D(tDirt, t / 2.3 + 0.21).g, wideMat = texture2D(tDirt, vec2(-t.y, t.x) / 5.7).r;
-              vec3 turf = vec3(0.30, 0.30, 0.40) * (0.45 + 1.5 * fineMat * wideMat * 2.0);
+              // Brownish grey earth, with patches of greenish grey where moss and old growth have taken it.
+              float moss = smoothstep(0.42, 0.6, patchy(t / 5.0) * 0.7 + patchy(t / 1.3 + 7.0) * 0.3);
+              vec3 turf = mix(vec3(0.39, 0.32, 0.27), vec3(0.23, 0.36, 0.27), moss) * (0.55 + 0.9 * patchy(t * 2.1 + 3.0)) * (0.6 + 0.8 * fineMat * wideMat * 2.0);
               vec3 col = mix(earth, turf, m.g);
               col = mix(col, dirt * vec3(1.15, 1.1, 1.0), max(m.r, m.b));
               vec3 lit = texture2D(tLight, vUv).rgb * 3.2;
