@@ -171,7 +171,7 @@ describe("room", () => {
     expect(view().shrine).toBe("aqueduct-courts");
   });
 
-  it("bonfire runs 3 to 10 minutes, and a big bonfire shrine sets 4 minutes until the host picks", () => {
+  it("bonfire runs 3 to 20 minutes, and a big bonfire shrine sets its own length until the host picks", () => {
     const room = new Room("ABCD", manualClock(), () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
@@ -181,23 +181,23 @@ describe("room", () => {
     expect(a.last("room")!.room.match.seconds).toBe(180);
     a.send({ t: "shrine", shrine: "six-hearths" });
     expect(a.last("room")!.room.match.seconds).toBe(240);
+    // A shrine opens long enough for the fire to reach every hearth: Ember Road's five take five minutes.
     a.send({ t: "shrine", shrine: "ember-road" });
-    expect(a.last("room")!.room.match.seconds).toBe(240);
-    // Thornwood Maze is long to cross: it runs 6 to 12 minutes, and opens at 6.
+    expect(a.last("room")!.room.match.seconds).toBe(300);
+    // Thornwood Maze is long to cross: it runs 6 to 20 minutes, and opens at 6 and a half.
     a.send({ t: "shrine", shrine: "thornwood-maze" });
-    expect(a.last("room")!.room.match.seconds).toBe(360);
+    expect(a.last("room")!.room.match.seconds).toBe(390);
     a.send({ t: "match", seconds: 720 });
     expect(a.last("room")!.room.match.seconds).toBe(720);
     a.send({ t: "match", seconds: 300 }); // under the maze's six minutes: ignored
     expect(a.last("room")!.room.match.seconds).toBe(720);
-    // With four guilds it is a bigger maze, and may run to 18 minutes.
-    a.send({ t: "teams", teams: 4 });
-    a.send({ t: "match", seconds: 1080 });
-    expect(a.last("room")!.room.match.seconds).toBe(1080);
-    a.send({ t: "teams", teams: 2 });
-    expect(a.last("room")!.room.match.seconds).toBe(720);
+    // Every Bonfire shrine may run to 20 minutes, and no further.
+    a.send({ t: "match", seconds: 1200 });
+    expect(a.last("room")!.room.match.seconds).toBe(1200);
+    a.send({ t: "match", seconds: 1230 });
+    expect(a.last("room")!.room.match.seconds).toBe(1200);
     a.send({ t: "shrine", shrine: "ember-road" });
-    expect(a.last("room")!.room.match.seconds).toBe(600);
+    expect(a.last("room")!.room.match.seconds).toBe(1200);
     a.send({ t: "match", seconds: 240 });
     a.send({ t: "match", seconds: 60 }); // under Bonfire's three minutes: ignored
     expect(a.last("room")!.room.match.seconds).toBe(240);

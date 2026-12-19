@@ -71,8 +71,8 @@ export interface MatchSettings {
   modeSetBy?: string;
 }
 export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
-/** Bonfire runs longer: 3 to 10 minutes. */
-export const BONFIRE_SECONDS = { min: 180, max: 600, step: 30 } as const;
+/** Bonfire runs longer: 3 to 20 minutes. A shrine may ask for a longer shortest round (see bonfireRange). */
+export const BONFIRE_SECONDS = { min: 180, max: 1200, step: 30 } as const;
 /** The lengths a match type can be set to. */
 export const secondsRange = (mode: MatchMode) => (mode === "bonfire" ? BONFIRE_SECONDS : MATCH_SECONDS);
 export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;

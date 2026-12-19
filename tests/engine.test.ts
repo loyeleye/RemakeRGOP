@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -1317,7 +1317,10 @@ describe("Aqueduct Courts for three and four guilds", () => {
       expect(s.hearths, `${teams}`).toHaveLength(9);
       expect(s.starts).toHaveLength(teams);
       expect(walksBothWays(s)).toBe(true);
-      expect(s.bonfireSeconds).toBe(360);
+      expect(s.bonfireSeconds).toBe(540);
+      // No shorter than a hearth for each of the board's four gates, at a minute a hearth; up to 20 minutes.
+      expect(s.bonfireRange).toEqual([240, 1200]);
+      expect(two.bonfireRange).toEqual([180, 1200]);
       expect(s.gimmicks.townWall).toHaveLength(9);
       // The houses are not one ward turned round: the north-west ward's plots, turned a quarter, are not the north-east's.
       const N = s.board.width - 1;
@@ -1329,7 +1332,8 @@ describe("Aqueduct Courts for three and four guilds", () => {
         for (let dy = 0; dy < d!; dy++) for (let dx = 0; dx < w!; dx++) expect(s.board.passable(pt(x! + dx, y! + dy), Mover.Walker), `${x},${y}`).toBe(false);
     }
     expect(two.hearths).toHaveLength(5);
-    expect(two.bonfireSeconds).toBe(240);
+    // Five hearths at a minute each: the round opens long enough to light them all.
+    expect(two.bonfireSeconds).toBe(300);
   });
 });
 
@@ -1341,8 +1345,8 @@ describe("Six Hearths for three and four guilds", () => {
     expect(s.starts.every((st) => st.length >= 1)).toBe(true);
     expect(walksBothWays(s)).toBe(true);
     expect(shrineFor("six-hearths", 3).starts).toHaveLength(3);
-    // Nine hearths take longer to light in turn than six: the round opens at six minutes.
-    expect(s.bonfireSeconds).toBe(360);
+    // Nine hearths take longer to light in turn than six: the round opens at nine minutes.
+    expect(s.bonfireSeconds).toBe(540);
     expect(shrineFor("six-hearths", 2).bonfireSeconds).toBe(240);
   });
 
@@ -1392,6 +1396,46 @@ describe("Six Hearths nightfall", () => {
     expect(nightAt(nf.day, nf)).toEqual({ night: false, left: 1 });
     expect(nightAt(nf.day + 1, nf)).toEqual({ night: true, left: nf.night });
     expect(nightAt(nf.day + nf.night + 1, nf).night).toBe(false);
+  });
+
+  it("night hides what you can't see: rivals and nightshades out in the dark are not sent, and all are by day", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    // Both stay at their own gates, the town between them.
+    expect(g.snapshotFor(a.id).players).toHaveLength(2);
+    expect(nightSightOf(g.shrine, g.snapshot(), a.id)).toBeNull();
+    runTo(g, nf.day + 3);
+    expect(g.isNight()).toBe(true);
+    const W = g.board.width;
+    let seen = nightSightOf(g.shrine, g.snapshot(), a.id)!;
+    const at = (p: Pt) => seen[p.y * W + p.x] === 1;
+    // Round me, and at every hearth however far; a wisp is a light, even a rival's.
+    expect(at(a.pos)).toBe(true);
+    for (const h of g.shrine.hearths) expect(at(h)).toBe(true);
+    for (const w of g.wisps) expect(at(w.pos)).toBe(true);
+    // The rival steps out into the dark, well away from me.
+    const dark = g.board.tiles.findIndex((_, i) => !seen[i] && g.board.passable(pt(i % W, Math.floor(i / W)), Mover.Walker) && cheb(pt(i % W, Math.floor(i / W)), a.pos) > 30);
+    expect(dark).toBeGreaterThan(-1);
+    b.pos = pt(dark % W, Math.floor(dark / W));
+    const whole = g.snapshot();
+    seen = nightSightOf(g.shrine, whole, a.id)!;
+    expect(at(b.pos)).toBe(false);
+    const mine = g.snapshotFor(a.id, whole);
+    expect(mine.players.map((p) => p.id)).toEqual([a.id]);
+    expect(whole.standers!.length).toBeGreaterThan(0);
+    expect(mine.standers!.length).toBeLessThan(whole.standers!.length);
+    // A nightshade shows in the lit ground, and anywhere within 10 tiles of me.
+    expect(mine.standers!.every((s) => at(pt(s.x, s.y)) || Math.hypot(s.x - a.pos.x, s.y - a.pos.y) <= NIGHT.shadeSeen)).toBe(true);
+    const closest = [...whole.standers!].sort((s, t) => Math.hypot(s.x - a.pos.x, s.y - a.pos.y) - Math.hypot(t.x - a.pos.x, t.y - a.pos.y))[0]!;
+    const st = g.standers.find((s) => s.id === closest.id)!;
+    st.pos = pt(a.pos.x + 8, a.pos.y);
+    expect(g.snapshotFor(a.id).standers!.some((s) => s.id === st.id)).toBe(true);
+    // A rival who walks into my sight is sent again.
+    b.pos = pt(a.pos.x + 2, a.pos.y);
+    expect(g.snapshotFor(a.id).players).toHaveLength(2);
+    // Morning: everything shows.
+    runTo(g, nf.day + nf.night + 2);
+    expect(g.snapshotFor(a.id).players).toHaveLength(2);
   });
 
   it("is the same for both guilds: hearths, lamp posts, standers and gates turn half round onto each other", () => {
@@ -1620,8 +1664,8 @@ describe("Thornwood Maze", () => {
     expect(s.starts.length).toBe(4);
     expect(s.hearths.length).toBe(8);
     expect(s.gimmicks.groves!.length).toBe(5);
-    expect(s.bonfireRange).toEqual([360, 1080]);
-    expect(shrine().bonfireRange).toEqual([360, 720]);
+    expect(s.bonfireRange).toEqual([360, 1200]);
+    expect(shrine().bonfireRange).toEqual([360, 1200]);
     // A quarter turn clockwise: (x, y) -> (N-1-y, x); a slide's way down turns with it.
     const turn: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
     let odd = 0, slides = 0;
