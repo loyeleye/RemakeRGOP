@@ -93,6 +93,12 @@ describe("shrines", () => {
           const t = b.tile(pt(x, y));
           const slid: Record<number, number> = { [Tile.SlideE]: Tile.SlideS, [Tile.SlideS]: Tile.SlideW, [Tile.SlideW]: Tile.SlideN, [Tile.SlideN]: Tile.SlideE };
           const turned = t === Tile.CrystalA ? Tile.CrystalB : t === Tile.CrystalB ? Tile.CrystalA : slid[t] ?? t;
+          // A town drawn whole has its own houses, crags and aqueduct on each side: past its wall, where
+          // nobody walks, the land may differ. Everything a guild can reach is still the same from all four.
+          const past = Math.max(Math.abs(x - N / 2), Math.abs(y - N / 2)) >= 56;
+          const dead = (q: Tile) => q === Tile.Wall || q === Tile.Edge;
+          const other = b.tile(pt(N - y, x));
+          if (f.lopsided && ((dead(t) && dead(other)) || (past && !b.passable(pt(x, y), Mover.Walker) && !b.passable(pt(N - y, x), Mover.Walker)))) continue;
           expect(b.tile(pt(N - y, x)), `${s.id} (${x},${y})`).toBe(turned);
         }
       for (let k = 0; k < 4; k++) {
@@ -1222,6 +1228,30 @@ describe("Six Hearths walk-in courts", () => {
     expect(courts).toBe(120);
     expect(total / courts).toBeGreaterThan(1.2);
     expect(total / courts).toBeLessThan(1.8);
+  });
+});
+
+describe("Aqueduct Courts for three and four guilds", () => {
+  it("is a square town of nine hearths, with houses of its own in every ward", () => {
+    const two = shrineFor("aqueduct-courts", 2);
+    for (const teams of [3, 4]) {
+      const s = shrineFor("aqueduct-courts", teams);
+      expect(s.hearths, `${teams}`).toHaveLength(9);
+      expect(s.starts).toHaveLength(teams);
+      expect(walksBothWays(s)).toBe(true);
+      expect(s.bonfireSeconds).toBe(360);
+      expect(s.gimmicks.townWall).toHaveLength(9);
+      // The houses are not one ward turned round: the north-west ward's plots, turned a quarter, are not the north-east's.
+      const N = s.board.width - 1;
+      const at = new Set(s.plots.map(([x, y, w, d]) => `${x},${y},${w},${d}`));
+      const turned = s.plots.filter(([x, y, w, d]) => at.has(`${N - y! - d! + 1},${x},${d},${w}`));
+      expect(turned.length).toBeLessThan(s.plots.length / 2);
+      // No house stands on ground a lamplighter can walk.
+      for (const [x, y, w, d] of s.plots)
+        for (let dy = 0; dy < d!; dy++) for (let dx = 0; dx < w!; dx++) expect(s.board.passable(pt(x! + dx, y! + dy), Mover.Walker), `${x},${y}`).toBe(false);
+    }
+    expect(two.hearths).toHaveLength(5);
+    expect(two.bonfireSeconds).toBe(240);
   });
 });
 
