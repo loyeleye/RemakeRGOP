@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
 import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -1396,6 +1396,41 @@ describe("Six Hearths nightfall", () => {
     expect(nightAt(nf.day, nf)).toEqual({ night: false, left: 1 });
     expect(nightAt(nf.day + 1, nf)).toEqual({ night: true, left: nf.night });
     expect(nightAt(nf.day + nf.night + 1, nf).night).toBe(false);
+  });
+
+  it("night hides what you can't see: rivals and nightshades out in the dark are not sent, and all are by day", () => {
+    const g = village();
+    const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
+    // Both stay at their own gates, the town between them.
+    expect(g.snapshotFor(a.id).players).toHaveLength(2);
+    expect(nightSightOf(g.shrine, g.snapshot(), a.id)).toBeNull();
+    runTo(g, nf.day + 3);
+    expect(g.isNight()).toBe(true);
+    const W = g.board.width;
+    let seen = nightSightOf(g.shrine, g.snapshot(), a.id)!;
+    const at = (p: Pt) => seen[p.y * W + p.x] === 1;
+    // Round me, and at every hearth however far; a wisp is a light, even a rival's.
+    expect(at(a.pos)).toBe(true);
+    for (const h of g.shrine.hearths) expect(at(h)).toBe(true);
+    for (const w of g.wisps) expect(at(w.pos)).toBe(true);
+    // The rival steps out into the dark, well away from me.
+    const dark = g.board.tiles.findIndex((_, i) => !seen[i] && g.board.passable(pt(i % W, Math.floor(i / W)), Mover.Walker) && cheb(pt(i % W, Math.floor(i / W)), a.pos) > 30);
+    expect(dark).toBeGreaterThan(-1);
+    b.pos = pt(dark % W, Math.floor(dark / W));
+    const whole = g.snapshot();
+    seen = nightSightOf(g.shrine, whole, a.id)!;
+    expect(at(b.pos)).toBe(false);
+    const mine = g.snapshotFor(a.id, whole);
+    expect(mine.players.map((p) => p.id)).toEqual([a.id]);
+    expect(whole.standers!.length).toBeGreaterThan(0);
+    expect(mine.standers!.length).toBeLessThan(whole.standers!.length);
+    expect(mine.standers!.every((s) => at(pt(s.x, s.y)))).toBe(true);
+    // A rival who walks into my sight is sent again.
+    b.pos = pt(a.pos.x + 2, a.pos.y);
+    expect(g.snapshotFor(a.id).players).toHaveLength(2);
+    // Morning: everything shows.
+    runTo(g, nf.day + nf.night + 2);
+    expect(g.snapshotFor(a.id).players).toHaveLength(2);
   });
 
   it("is the same for both guilds: hearths, lamp posts, standers and gates turn half round onto each other", () => {

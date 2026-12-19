@@ -17,7 +17,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, nightSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1941,14 +1941,25 @@ export class World {
       this.scene.add(mesh);
       sh = this.shroud = { mesh, tex, known: new Uint8Array(W * H), now: new Uint8Array(W * H), key: "", hid: [] };
     }
-    sh.mesh.visible = true;
     for (const o of sh.hid) o.visible = true;
     sh.hid = [];
+    // A nightfall shrine: the dark sheet is the night's, there only while it is night, and it forgets by morning.
+    const byNight = !this.maze;
+    if (byNight) {
+      const dark = !!st.snap.night?.night;
+      const mat = sh.mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity += ((dark ? 1 : 0) - mat.opacity) * 0.06;
+      sh.mesh.visible = mat.opacity > 0.02;
+      if (!dark) {
+        sh.key = "";
+        return;
+      }
+    } else sh.mesh.visible = true;
     const lit = this.portLit && time < this.portLit.until ? this.portLit : (this.portLit = null);
     const key = `${st.snap.tick}:${lit ? 1 : 0}`;
     if (key !== sh.key) {
       sh.key = key;
-      const now = (sh.now = sightOf(b, st.snap, (this.maze?.hedges ?? []).map((h) => h.cells), st.me) ?? sh.now);
+      const now = (sh.now = (byNight ? nightSightOf(st.shrine, st.snap, st.me) : sightOf(b, st.snap, (this.maze?.hedges ?? []).map((h) => h.cells), st.me)) ?? sh.now);
       const data = sh.tex.image.data as Uint8Array;
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {
@@ -1956,6 +1967,12 @@ export class World {
           if (now[i]) sh.known[i] = 1;
           // The spot just jumped from shows through, though nothing hidden there is drawn.
           const open = now[i] || (lit && Math.hypot(x - lit.x, y - lit.y) <= PORT_LOOK.lit);
+          if (byNight) {
+            // Night: a deep blue dark over the island's own ground, and nothing over the sky beyond it.
+            data[o] = 5; data[o + 1] = 8; data[o + 2] = 22;
+            data[o + 3] = open || b.tiles[i] === Tile.Edge ? 0 : 185;
+            continue;
+          }
           data[o] = 6; data[o + 1] = 12; data[o + 2] = 10;
           data[o + 3] = open ? 0 : sh.known[i] ? 165 : 236;
         }
@@ -6240,7 +6257,7 @@ export class World {
     }
 
     this.drawPorts(time);
-    if (this.maze) this.drawShroud(st, time);
+    if (this.maze || st.shrine.gimmicks.nightfall) this.drawShroud(st, time);
     this.renderer.info.reset();
     this.composer.render();
   }

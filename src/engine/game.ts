@@ -142,10 +142,10 @@ export const SIGHT = { low: 9, high: 16, wisp: 5 } as const;
  * from high ground you see over them and farther. `also` are things always shown, each with
  * a margin of tiles around it: your guild's wisps and people, and the lit fire.
  */
-export function mazeSight(b: Board, cut: ReadonlySet<number>, me: Pt, also: { x: number; y: number; r: number }[]): Uint8Array {
+export function mazeSight(b: Board, cut: ReadonlySet<number>, me: Pt, also: { x: number; y: number; r: number }[], reach: { low: number; high: number } = SIGHT): Uint8Array {
   const W = b.width, H = b.height, now = new Uint8Array(W * H);
   const high = b.tiles[me.y * W + me.x] === Tile.High;
-  const R = high ? SIGHT.high : SIGHT.low;
+  const R = high ? reach.high : reach.low;
   const solid = (x: number, y: number) => {
     // A hedge that is down is open whatever the board says: the client's board is the round's first.
     const t = b.tiles[y * W + x];
@@ -372,7 +372,34 @@ export interface Fist {
   had: boolean;
 }
 
-export const NIGHT = { hearth: 6, wisp: 2.5, standers: 4, cap: 3, spare: 8, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3 } as const;
+export const NIGHT = { hearth: 6, wisp: 2.5, standers: 4, cap: 3, spare: 8, sight: 14, stride: 2, beat: 2, grip: 5, dusk: 8, knock: 3, see: 7, seeHigh: 11 } as const;
+
+/**
+ * What one lamplighter can see at night on a nightfall shrine, a 1 per tile (null by day, and for
+ * someone not playing). You see `NIGHT.see` tiles round yourself where no wall is in the way (farther
+ * from a terrace), and wherever is lit: every hearth, the fire, your guild's lamp posts, people and
+ * wisps, and a caravan's lantern. A rival's wisp lights only the ground right round it.
+ */
+export function nightSightOf(shrine: Shrine, snap: GameSnapshot, id: number): Uint8Array | null {
+  const gm = shrine.gimmicks, b = shrine.board;
+  // (Tick 0, before the round's first step, reads as the last tick of a night: it is day.)
+  if (!gm.nightfall || !snap.night?.night || snap.tick < 1) return null;
+  const me = snap.players.find((p) => p.id === id);
+  if (!me) return null;
+  const also: { x: number; y: number; r: number }[] = [];
+  for (const h of shrine.hearths) also.push({ x: h.x, y: h.y, r: NIGHT.hearth });
+  if (snap.bonfire) also.push({ x: snap.bonfire.x, y: snap.bonfire.y, r: Math.ceil(snap.bonfire.r) + 1 });
+  for (const p of snap.players) if (p.guild === me.guild) also.push({ x: p.x, y: p.y, r: 2 });
+  for (const w of snap.wisps) also.push({ x: w.x, y: w.y, r: w.guild === me.guild ? SIGHT.wisp : Math.floor(NIGHT.wisp) });
+  if (gm.lampPosts) {
+    const W = b.width;
+    lanternLayout(b).forEach((l, i) => {
+      if (snap.posts?.[i]?.[0] === me.guild) also.push({ x: l.lamp % W, y: Math.floor(l.lamp / W), r: Math.ceil(gm.lampPosts!.r) });
+    });
+  }
+  for (const c of snap.caravans ?? []) also.push({ x: c.x, y: c.y, r: gm.caravan?.light ?? 3 });
+  return mazeSight(b, new Set(), pt(Math.round(me.x), Math.round(me.y)), also, { low: NIGHT.see, high: NIGHT.seeHigh });
+}
 
 /** Is it night on this tick, and how many ticks until that changes? The round opens in daylight. */
 export function nightAt(tick: number, nf: { day: number; night: number }): { night: boolean; left: number } {
@@ -3532,6 +3559,18 @@ export class Game {
    * and for someone not playing, it's the whole snapshot.
    */
   snapshotFor(id: number, whole: GameSnapshot = this.snapshot()): GameSnapshot {
+    if (this.shrine.gimmicks.nightfall) {
+      // At night you are sent only the rivals, rival wisps and nightshades that you can see.
+      const seen = nightSightOf(this.shrine, whole, id);
+      if (!seen) return whole;
+      const W = this.board.width, guild = whole.players.find((p) => p.id === id)!.guild;
+      const at = (x: number, y: number) => seen[Math.round(y) * W + Math.round(x)] === 1;
+      return {
+        ...whole,
+        players: whole.players.filter((p) => p.guild === guild || at(p.x, p.y)),
+        standers: whole.standers?.filter((s) => at(s.x, s.y)),
+      };
+    }
     if (!this.shrine.gimmicks.maze) return whole;
     const W = this.board.width;
     const seen = sightOf(this.board, whole, this.hedges.map((h) => h.tiles), id);
