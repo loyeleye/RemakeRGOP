@@ -1965,7 +1965,8 @@ export class World {
         const into = bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
         const lit = Math.min(1, Math.max(0, into * 1.5 + 0.5 + (hash(x * 7 + 3, y * 13 + 1) - 0.5) * 0.5));
         mask[o] = lit * 255;
-        mask[o + 1] = Math.min(1, Math.max(0, drift(dx, dy) * 12 + (hash(x * 5 + 1, y * 3 + 2) - 0.5) * 0.4)) * 255 * (1 - lit);
+        // The grass stands on its own ground, never ploughed, which runs a little way past the last blades and breaks up at its edge.
+        mask[o + 1] = Math.min(1, Math.max(0, (drift(dx, dy) + 0.045) * 26 + (hash(x * 5 + 1, y * 3 + 2) - 0.5) * 0.9)) * 255 * (1 - lit);
         mask[o + 2] = 0;
         mask[o + 3] = 255;
       }
@@ -2364,8 +2365,10 @@ export class World {
               vec3 dirt = mix(texture2D(tDirt, t / 3.0).rgb, texture2D(tDirt, vec2(t.y, -t.x) / 7.3 + 0.37).rgb, 0.5);
               earth *= 0.8 + 0.4 * texture2D(tDirt, t / 11.0).g * 2.0;
               vec4 m = texture2D(tMask, vUv);
-              // Under the grass the soil is shaded by it: darker than the open field, so the tufts stand in their own shadow.
-              vec3 turf = dirt * vec3(0.34, 0.37, 0.52);
+              // Under the grass: no furrows. Old matted thatch, the grey-violet of the blades' own roots, mottled at two
+              // sizes, so the blades grow out of ground their own colour.
+              float fineMat = texture2D(tDirt, t / 2.3 + 0.21).g, wideMat = texture2D(tDirt, vec2(-t.y, t.x) / 5.7).r;
+              vec3 turf = vec3(0.30, 0.30, 0.40) * (0.45 + 1.5 * fineMat * wideMat * 2.0);
               vec3 col = mix(earth, turf, m.g);
               col = mix(col, dirt * vec3(1.15, 1.1, 1.0), max(m.r, m.b));
               vec3 lit = texture2D(tLight, vUv).rgb * 3.2;
