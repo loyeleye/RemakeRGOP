@@ -8,6 +8,7 @@
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
 import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Wisp } from "./game.js";
+import { HARVEST, quarterOf } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -118,10 +119,12 @@ export function botCommand(game: Game, id: number, style: BotStyle, rand: () => 
   if (!me) return null;
   // Slow bots think first, then decide (as a team player or not) when the wait is up.
   if (style.wait) return waited(game, id, style, rand);
+  if (game.opts.harvest && me.hv && me.hv.role !== "gatherer") return harvestCommand(game, me, style, rand);
   {
     const pc = powerCommand(game, me, style, rand);
     if (pc !== undefined) return pc;
   }
+  if (game.opts.harvest) return harvestCommand(game, me, style, rand);
   if (game.opts.bonfire) return bonfireCommand(game, me, style, rand);
   // Teamwork lapses like the rest of a bot's judgment: among bots, some team decisions are
   // solo ones. With a person on the team it always plays along, so they can count on it.
@@ -476,6 +479,169 @@ function nearestWalkable(game: Game, at: Pt, from: Pt): Pt | null {
       if (!best || cheb(q, from) < cheb(best, from)) best = q;
     }
   return best;
+}
+
+// ---------------------------------------------------------------- Dark Harvest
+// A bot gathers by default: it takes its nearest wisp to the nearest brazier that pays its guild. Now and
+// then one goes through the arch and hunts a quarter as a mask. A gatherer a mask is closing on burns a
+// wisp and turns on it if it can, and runs for a light band if it can't.
+
+const harvestPlans = new WeakMap<Game, Map<number, { maskAt: number; idle: number; asked: number }>>();
+const HV_BOT = { flee: 9, fight: 12, maskEvery: 220, maskFor: 110, bored: 18 };
+
+function harvestCommand(game: Game, me: Game["players"][number], style: BotStyle, rand: () => number): Command | null {
+  const h = me.hv!, b = game.board, c = b.center, plan = game.shrine.gimmicks.harvest!;
+  let mem = harvestPlans.get(game);
+  if (!mem) harvestPlans.set(game, (mem = new Map()));
+  let my = mem.get(me.id);
+  // Each bot's first mask comes at its own time, so a guild's bots don't all go at once.
+  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1 }));
+  const quarter = (p: Pt) => quarterOf(plan, p.x - c.x, p.y - c.y);
+  const walk = (to: Pt, why: string): Command | null => {
+    note(game, me.id, { intent: why });
+    if (me.action.kind === "walk" && samePt(me.action.to, to)) return null;
+    return { action: { kind: "walk", to } };
+  };
+  const rivals = game.players.filter((p) => p.guild !== me.guild);
+  const gatherers = rivals.filter((p) => p.hv?.role === "gatherer");
+
+  if (h.role === "down" || h.role === "landing") return null;
+  if (h.role === "choosing") {
+    // Land beside a rival out in the dark, or else where the rival wisps lie thickest.
+    const prey = gatherers.filter((p) => quarter(p.pos) >= 0).sort((x, y) => cheb(x.pos, c) - cheb(y.pos, c))[0];
+    let at: Pt | null = null;
+    if (prey) at = [3, 4, 5, 6].flatMap((r) => DIRS.map((d) => pt(prey.pos.x + d.x * r, prey.pos.y + d.y * r))).find((q) => game.canLand(q) && quarter(q) === quarter(prey.pos)) ?? null;
+    if (!at) {
+      const count = [0, 1, 2, 3].map((q) => game.wisps.filter((w) => w.guild !== me.guild && quarter(w.pos) === q).length);
+      const q = count.indexOf(Math.max(...count));
+      const w = game.wisps.find((o) => o.guild !== me.guild && quarter(o.pos) === q);
+      at = w ? DIRS.map((d) => pt(w.pos.x + d.x * 2, w.pos.y + d.y * 2)).find((p) => game.canLand(p) && quarter(p) === q) ?? null : null;
+    }
+    note(game, me.id, { intent: at ? `harvest: landing at ${off(game, at)}` : "harvest: choosing a landing" });
+    return at ? { hv: { k: "land", x: at.x, y: at.y } } : null;
+  }
+  if (h.role === "mask") {
+    if (h.back >= 0 || h.charge) return null;
+    const q = h.quarter;
+    const inQ = (p: Pt) => quarter(p) === q;
+    // Someone in the gaze's reach, and in the open: look at them.
+    const seen = gatherers.filter((p) => cheb(p.pos, me.pos) <= HARVEST.gazeLen - 1 && b.canSee(me.pos, p.pos)).sort((x, y) => cheb(x.pos, me.pos) - cheb(y.pos, me.pos))[0];
+    if (seen && rand() >= style.sloppiness) {
+      my.idle = 0;
+      note(game, me.id, { intent: `harvest mask: gazing at ${seen.name}` });
+      return { hv: { k: "gaze", x: seen.pos.x, y: seen.pos.y } };
+    }
+    if (h.eat) return null;
+    const food = game.wisps.filter((w) => w.guild !== me.guild && inQ(w.pos) && !w.target && w.holder === null).sort((x, y) => cheb(x.pos, me.pos) - cheb(y.pos, me.pos))[0];
+    const prey = gatherers.filter((p) => inQ(p.pos)).sort((x, y) => cheb(x.pos, me.pos) - cheb(y.pos, me.pos))[0];
+    if (prey && (!food || cheb(prey.pos, me.pos) < cheb(food.pos, me.pos) + 4)) {
+      my.idle = 0;
+      return walk(prey.pos, `harvest mask: after ${prey.name}`);
+    }
+    if (food) {
+      my.idle = 0;
+      if (cheb(food.pos, me.pos) <= 1) {
+        note(game, me.id, { intent: `harvest mask: eating wisp ${food.id}` });
+        return { hv: { k: "eat", wisp: food.id } };
+      }
+      const by = nearestWalkable(game, food.pos, me.pos);
+      if (by) return walk(by, `harvest mask: to wisp ${food.id}`);
+    }
+    // Nothing here to hunt: after a while, or when its time is up, the mask comes off.
+    if (++my.idle >= HV_BOT.bored || game.tick - my.asked >= HV_BOT.maskFor) {
+      my.maskAt = game.tick + HV_BOT.maskEvery + Math.floor(rand() * HV_BOT.maskEvery);
+      my.idle = 0;
+      note(game, me.id, { intent: "harvest mask: taking it off" });
+      return { hv: { k: "unmask" } };
+    }
+    return null;
+  }
+
+  // ---- a gatherer (and, with flames, a defender)
+  const defender = h.defUntil > game.tick;
+  const masks = rivals.filter((p) => p.hv?.role === "mask");
+  const hunter = masks.filter((p) => cheb(p.pos, me.pos) <= HV_BOT.fight).sort((x, y) => cheb(x.pos, me.pos) - cheb(y.pos, me.pos))[0];
+  const dark = quarter(me.pos) >= 0;
+  if (hunter && defender) {
+    // Round behind it, then the strike.
+    const behind = pt(Math.round(hunter.pos.x - Math.cos(hunter.hv!.face)), Math.round(hunter.pos.y - Math.sin(hunter.hv!.face)));
+    if (cheb(me.pos, hunter.pos) <= 1 || samePt(me.pos, behind) || !b.passable(behind, Mover.Walker)) {
+      note(game, me.id, { intent: `harvest defender: striking ${hunter.name}` });
+      return { hv: { k: "strike", id: hunter.id } };
+    }
+    return walk(behind, `harvest defender: getting behind ${hunter.name}`);
+  }
+  if (hunter && dark && cheb(hunter.pos, me.pos) <= HV_BOT.flee) {
+    const fuel = style.pushy > 0 || rand() < 0.35 ? game.wisps.find((w) => w.guild === me.guild && !w.golden && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+    if (fuel) {
+      note(game, me.id, { intent: `harvest: burning wisp ${fuel.id} to stand and fight` });
+      return { hv: { k: "burn", wisp: fuel.id } };
+    }
+    // The nearest tile of a light band, on the far side from the mask if there is one.
+    let best: Pt | null = null;
+    for (let r = 1; r <= 14 && !best; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const p = pt(me.pos.x + dx, me.pos.y + dy);
+          if (!b.inside(p) || !b.passable(p, Mover.Walker) || quarter(p) >= 0) continue;
+          if (!best || cheb(p, hunter.pos) > cheb(best, hunter.pos)) best = p;
+        }
+    if (best) return walk(best, `harvest: a mask is close, running for the light at ${off(game, best)}`);
+  }
+  // Time for a mask: to the arch, and through it.
+  const arch = game.arches[me.guild];
+  const out = game.players.filter((p) => p.guild === me.guild && p.hv && p.hv.role !== "gatherer").length;
+  const mates = game.players.filter((p) => p.guild === me.guild).length;
+  if (arch && !defender && game.tick >= my.maskAt && h.lock <= game.tick && out < Math.min(HARVEST.maskCap, Math.max(1, mates - 1)) && (mates > 1 || rand() < 0.5 || my.asked === -2)) {
+    my.asked = -2;
+    if (cheb(me.pos, arch) <= 2) {
+      my.asked = game.tick;
+      note(game, me.id, { intent: "harvest: through the arch" });
+      return { hv: { k: "arch" } };
+    }
+    const by = nearestWalkable(game, arch, me.pos);
+    if (by) return walk(by, "harvest: going to the arch for a mask");
+  } else if (game.tick >= my.maskAt && my.asked !== -2) my.maskAt = game.tick + Math.floor(HV_BOT.maskEvery / 2);
+
+  if (rand() < style.sloppiness) return null;
+  const fixMode = me.mode !== "pull" || undefined;
+  // Keep hold of a wisp that is still coming.
+  if (me.action.kind === "staff") {
+    const w = game.wisps[me.action.wisp];
+    if (w && me.beam === w.id && w.target && cheb(w.pos, me.pos) > 1) return null;
+  }
+  // The trip that costs least: my walk to the wisp, and its way to a brazier that pays us.
+  const pays = game.braziers.filter((z) => z.home === -1 || z.home === me.guild);
+  const taken = new Set(game.players.filter((p) => p.guild === me.guild && p.id !== me.id && p.action.kind === "staff").map((p) => (p.action as { wisp: number }).wisp));
+  let trip: { w: Wisp; z: Pt; cost: number } | null = null;
+  for (const w of game.wisps) {
+    if (w.guild !== me.guild || taken.has(w.id) || masks.some((m) => cheb(m.pos, w.pos) <= 6)) continue;
+    for (const z of pays) {
+      const cost = cheb(me.pos, w.pos) + Math.hypot(w.pos.x - z.pos.x, w.pos.y - z.pos.y) * 1.2 - (z.worth - 1) * 6 - (w.golden ? 10 : 0);
+      if (!trip || cost < trip.cost) trip = { w, z: z.pos, cost };
+    }
+  }
+  if (!trip) return null;
+  const { w, z } = trip;
+  // Stand past the brazier from the wisp, as far along as the staff reaches, so the pull carries it in.
+  const d = Math.hypot(z.x - w.pos.x, z.y - w.pos.y) || 1;
+  const ux = (z.x - w.pos.x) / d, uy = (z.y - w.pos.y) / d;
+  let spot: Pt | null = null;
+  for (let k = Math.min(PULL_REACH - 1, Math.ceil(d) + 2); k >= 2 && !spot; k--) {
+    const want = pt(Math.round(w.pos.x + ux * k), Math.round(w.pos.y + uy * k));
+    for (const q of [want, ...DIRS.map((o) => pt(want.x + o.x, want.y + o.y))])
+      if (b.inside(q) && b.passable(q, Mover.Walker) && game.inReach({ ...me, pos: q, mode: "pull" }, w) && clearPull(game, w.pos, q)) {
+        spot = q;
+        break;
+      }
+  }
+  if (!spot) return walk(nearestWalkable(game, w.pos, me.pos) ?? w.pos, `harvest: going to wisp ${w.id}`);
+  if (samePt(spot, me.pos) || (game.inReach({ ...me, mode: "pull" }, w) && clearPull(game, w.pos, me.pos) && cheb(me.pos, w.pos) > 1 && Math.hypot(me.pos.x - z.x, me.pos.y - z.y) < d)) {
+    note(game, me.id, { intent: `harvest: pulling wisp ${w.id} to the brazier at ${off(game, z)}` });
+    return { action: { kind: "staff", wisp: w.id }, toggleMode: fixMode };
+  }
+  return { ...(walk(spot, `harvest: fetching wisp ${w.id} from ${off(game, spot)}`) ?? {}), toggleMode: fixMode };
 }
 
 /** Per game: steps on foot to the bonfire ring from every tile (-1 where you can't walk there), kept until the ring or the board changes. */
