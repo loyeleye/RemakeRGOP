@@ -20,6 +20,7 @@ import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, sideDoorOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { contourLoops } from "./contour.js";
+import { fistReachSound } from "./offspringSfx.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
 import { standInDone, tryStandIn, type PerfStep } from "./loading.js";
@@ -2208,6 +2209,8 @@ export class World {
         if (clip === "idle" && near && near.d <= 2.5 && near.v > 3 && time >= rig.reachAt && has("reach")) {
           clip = once("reach");
           rig.reachAt = time + 4;
+          const mine = st.snap.players.find((p) => p.id === st.me);
+          if (mine) fistReachSound(f.x - mine.x, f.y - mine.y);
         }
         if (clip !== rig.clip && rig.actions[clip]) {
           const next = rig.actions[clip]!;
