@@ -1143,6 +1143,12 @@ const stickEnd = () => {
 };
 stick.addEventListener("pointerup", stickEnd);
 stick.addEventListener("pointercancel", stickEnd);
+/** The tick of the last teleport the camera answered, and whether the viewer was on a caravan last frame. */
+let portSeen = -1;
+let wasRiding = false;
+$("ride-cam").onclick = () => {
+  cam.follow = !cam.follow;
+};
 $("recenter").onclick = () => {
   cam.follow = true;
   if (cam.compact) cam.phoneZoom();
@@ -1782,6 +1788,18 @@ function frame(now: number) {
   }
   const t = Math.min(1, (now - snapAt) / tickMs);
   const mine = snap.players.find((p) => p.id === me);
+  // Fast travel takes the camera along. A teleport stone or Solar Jump pans it to where you land, even if
+  // you had moved the view away. Boarding a caravan locks it to the ride until you move the view yourself.
+  const ride = snap.caravans?.find((c) => c.riders.includes(me));
+  if (mine?.port && portSeen !== snap.tick) cam.follow = true;
+  if (mine?.port) portSeen = snap.tick;
+  if (ride && !wasRiding) cam.follow = true;
+  wasRiding = !!ride;
+  const rideCam = $("ride-cam");
+  rideCam.hidden = !ride;
+  const rideLabel = cam.follow ? "Camera: following the caravan" : "Camera: free. Follow the caravan";
+  if (ride && rideCam.textContent !== rideLabel) rideCam.textContent = rideLabel;
+  document.body.classList.toggle("riding", !!ride && !ride.standing);
   if (cam.follow && mine) {
     if (cam.compact || cam.zoomedIn) {
       const tx = mine.px + (mine.x - mine.px) * t + 0.5;

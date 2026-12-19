@@ -1459,7 +1459,7 @@ interface WispRig {
 }
 
 /** One caravan as drawn: its model, lantern glass and light, the pool it throws at night, and its camels' walk. */
-type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number };
+type CaravanView = { root: THREE.Group; lamp: THREE.MeshStandardMaterial; glow: THREE.PointLight | null; pool: THREE.Mesh; yaw: number; mixer: THREE.AnimationMixer | null; move: THREE.AnimationAction | null; idle: THREE.AnimationAction | null; moving: boolean; last: number; wheels: { node: THREE.Object3D; r: number }[]; at: THREE.Vector3 | null };
 
 export class World {
   readonly renderer: THREE.WebGLRenderer;
@@ -2867,7 +2867,7 @@ export class World {
     pool.visible = false;
     root.add(pool);
     this.scene.add(root);
-    const car: CaravanView = { root, lamp, glow: null, pool, yaw: 0, mixer: null, move: null, idle: null, moving: false, last: 0 };
+    const car: CaravanView = { root, lamp, glow: null, pool, yaw: 0, mixer: null, move: null, idle: null, moving: false, last: 0, wheels: [], at: null };
     withRig("six-hearths/caravan/caravan", (o, clips) => {
       root.remove(stand);
       root.add(o);
@@ -2876,17 +2876,21 @@ export class World {
         const mat = m.material as THREE.MeshStandardMaterial | undefined;
         // The lantern's glass is its own material, so each caravan can light its own.
         if (m.isMesh && mat && !Array.isArray(mat) && mat.name === "caravan_lantern") car.lamp = m.material = mat.clone();
+        // The wheels are their own nodes, rear pair bigger than the front, and roll about their axles.
+        const wheel = /^wheel_(\d)/.exec(n.name);
+        if (wheel) car.wheels.push({ node: n, r: +wheel[1]! < 2 ? 0.5 : 0.35 });
         if (n.name === "lantern_light") {
           car.glow = new THREE.PointLight(0xffb060, 0, 7);
           n.add(car.glow);
         }
       });
-      const move = clips.find((a) => a.name === "move"), idle = clips.find((a) => a.name === "idle");
+      // It drives at ten tiles a second, so the camels gallop (a clip timed for five) where the model has one.
+      const run = clips.find((a) => a.name === "run");
+      const move = run ?? clips.find((a) => a.name === "move"), idle = clips.find((a) => a.name === "idle");
       if (move && idle) {
         car.mixer = new THREE.AnimationMixer(o);
         car.move = car.mixer.clipAction(move);
-        // The clip is a walk; the caravan drives at a trot.
-        car.move.timeScale = 2.5;
+        car.move.timeScale = run ? 2 : 2.5;
         car.idle = car.mixer.clipAction(idle);
         car.idle.play();
       }
@@ -2949,6 +2953,10 @@ export class World {
         car.yaw += d * 0.2;
       }
       car.root.rotation.y = car.yaw;
+      // The wheels roll by the ground it has covered since the last frame.
+      const rolled = car.at ? Math.min(2, car.at.distanceTo(car.root.position)) : 0;
+      (car.at ??= new THREE.Vector3()).copy(car.root.position);
+      for (const w of car.wheels) w.node.rotation.z += rolled / w.r;
       car.lamp.emissiveIntensity = 0.6 + 2.2 * k;
       if (car.glow) car.glow.intensity = 6 * k;
       if (car.mixer && car.move && car.idle) {
@@ -6093,9 +6101,21 @@ export class World {
       // No walk across the map: they are there at once.
       const x = p.port ? p.x : lerp(p.px, p.x);
       const y = p.port ? p.y : lerp(p.py, p.y);
-      const wx = this.worldX(b, x);
-      const wz = this.worldZ(b, y);
-      const moving = !p.port && (p.px !== p.x || p.py !== p.y);
+      let wx = this.worldX(b, x);
+      let wz = this.worldZ(b, y);
+      let moving = !p.port && (p.px !== p.x || p.py !== p.y);
+      // On a caravan: stood on the wagon between its benches, each rider in a place of their own.
+      let seat = 0;
+      const ci = st.snap.caravans?.findIndex((c) => c.riders.includes(p.id)) ?? -1;
+      const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
+      if (car) {
+        const k = st.snap.caravans![ci]!.riders.indexOf(p.id);
+        const lx = -0.8 - 0.7 * (Math.floor(k / 2) % 3), lz = k % 2 ? -0.4 : 0.4;
+        wx += lx * Math.cos(car.yaw) + lz * Math.sin(car.yaw);
+        wz += -lx * Math.sin(car.yaw) + lz * Math.cos(car.yaw);
+        seat = 0.55;
+        moving = false;
+      }
       if (p.port && rig.portTick !== st.snap.tick) {
         rig.portTick = st.snap.tick;
         rig.spentUntil = time + PORT_LOOK.spool * 0.8 + PORT_LOOK.spent;
@@ -6112,7 +6132,7 @@ export class World {
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       const a = this.pose(rig, p, moving, time, st.snap.tick);
-      rig.root.position.set(wx, a.bob + this.groundY(b, x, y), wz);
+      rig.root.position.set(wx, a.bob + seat + this.groundY(b, x, y), wz);
       if (rig.body) {
         rig.body.rotation.y = rig.facing;
         rig.body.rotation.x = a.lean;
