@@ -3053,6 +3053,9 @@ export class World {
     this.distantPush = Math.max(0, Math.max(W, H) / 2 - 28) + (shrine.gimmicks.maze ? 10 : 0);
     this.cloudClear = shrine.gimmicks.maze ? Math.max(W, H) / 2 + 26 : shrine.gimmicks.townWall ? Math.max(W, H) / 2 + 52 : 0;
     this.applyTheme(th);
+    // The haze is set for an island some 60 tiles across. The big town maps are seen whole from much
+    // further back, where the same haze would white them out, so it thins as the map grows.
+    (this.scene.fog as THREE.FogExp2).density = 0.0028 * Math.min(1, 75 / Math.max(W, H));
 
     // The coastline the rules use: tiles past it are open sky. Shrines without one are the
     // old walled rectangle, drawn as a rounded square.
