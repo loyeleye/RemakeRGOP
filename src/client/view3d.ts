@@ -19,7 +19,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, RAIL_FAT } from "../engine/harvest.js";
+import { bandHalf, RAIL_FAT, HARVEST } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1577,7 +1577,7 @@ export class World {
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   /** Dark Harvest: the Harvest Cart and its fire. */
-  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[] } | null = null;
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[] } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -2042,11 +2042,12 @@ export class World {
     cart.add(light);
     cart.visible = false;
     g.add(cart);
-    this.harvest = { cart, yaw: 0, wheels };
+    this.harvest = { cart, yaw: 0, wheels, arches: null, marks: [], cones: [] };
   }
 
-  private drawHarvest(st: DrawState, _time: number) {
+  private drawHarvest(st: DrawState, time: number) {
     const hv = this.harvest!, c = st.snap.harvest?.cart, b = st.shrine.board;
+    this.drawHarvestRoles(st, time);
     hv.cart.visible = !!c;
     if (!c) return;
     const x = c.px + (c.x - c.px) * st.t, y = c.py + (c.y - c.py) * st.t;
@@ -2062,6 +2063,80 @@ export class World {
     for (const w of hv.wheels) w.rotation.y -= 0.04 * c.speed;
     // Shut, on a light band: its fire burns low.
     hv.cart.children.forEach((o) => { if (o instanceof THREE.Points || o instanceof THREE.Sprite) o.visible = !c.shut; });
+  }
+
+  /** Dark Harvest's roles: each guild's curtained arch, where a mask is about to land, and a gaze charging and going off. Stand-ins. */
+  private drawHarvestRoles(st: DrawState, time: number) {
+    const hv = this.harvest!, sh = st.snap.harvest, b = st.shrine.board;
+    if (!sh) return;
+    if (!hv.arches) {
+      const g = (hv.arches = new THREE.Group());
+      const stone = new THREE.MeshStandardMaterial({ color: "#5b5566", roughness: 0.9 });
+      for (const a of sh.arches) {
+        const one = new THREE.Group();
+        const part = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number) => {
+          const m = new THREE.Mesh(geo, mat);
+          m.position.set(x, y, 0);
+          one.add(m);
+          return m;
+        };
+        part(new THREE.BoxGeometry(0.45, 3, 0.45), stone, -1.1, 1.5);
+        part(new THREE.BoxGeometry(0.45, 3, 0.45), stone, 1.1, 1.5);
+        part(new THREE.BoxGeometry(3, 0.45, 0.55), stone, 0, 3.2);
+        part(new THREE.BoxGeometry(2.2, 0.16, 0.6), new THREE.MeshBasicMaterial({ color: GUILD_COLORS[a.guild]! }), 0, 3.5);
+        // The curtain: dark cloth that takes no light.
+        part(new THREE.PlaneGeometry(1.8, 2.9), new THREE.MeshBasicMaterial({ color: "#120a1c", side: THREE.DoubleSide }), 0, 1.5);
+        one.position.set(this.worldX(b, a.x), this.groundY(b, a.x, a.y), this.worldZ(b, a.y));
+        // It stands across the way in from the middle of the map.
+        one.rotation.y = Math.atan2(b.center.x - a.x, b.center.y - a.y);
+        g.add(one);
+      }
+      this.scene.add(g);
+    }
+    // Landing marks: a pale ring that tightens as the ticks run out.
+    sh.marks.forEach((m, i) => {
+      let ring = hv.marks[i];
+      if (!ring) {
+        ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40), new THREE.MeshBasicMaterial({ color: "#d9ccff", transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+        ring.rotation.x = -Math.PI / 2;
+        ring.renderOrder = 62;
+        this.scene.add(ring);
+        hv.marks[i] = ring;
+      }
+      ring.visible = true;
+      ring.position.set(this.worldX(b, m.x), this.groundY(b, m.x, m.y) + 0.12, this.worldZ(b, m.y));
+      const k = Math.max(0, m.left - st.t) / HARVEST.warn;
+      ring.scale.setScalar(1.2 + 2.6 * k);
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.4 * Math.abs(Math.sin(time * 6));
+    });
+    for (let i = sh.marks.length; i < hv.marks.length; i++) hv.marks[i]!.visible = false;
+    // Gazes: the cone it will sweep shows faintly while it charges, and flares the tick it goes off.
+    const cones: { x: number; y: number; face: number; glow: number }[] = [];
+    for (const p of st.snap.players) if (p.hv?.role === "mask" && p.hv.charge !== undefined) cones.push({ x: p.x, y: p.y, face: p.hv.face, glow: 0.12 + 0.3 * (1 - (p.hv.charge - st.t) / HARVEST.gazeCharge) });
+    for (const z of sh.gazes) cones.push({ x: z.x, y: z.y, face: z.face, glow: 0.95 * Math.max(0, 1 - st.t) });
+    cones.forEach((k, i) => {
+      let cone = hv.cones[i];
+      if (!cone) {
+        const L = HARVEST.gazeLen, shape = new THREE.Shape();
+        shape.moveTo(0, -0.6);
+        shape.lineTo(L, -(0.6 + 0.22 * L));
+        shape.lineTo(L, 0.6 + 0.22 * L);
+        shape.lineTo(0, 0.6);
+        shape.closePath();
+        const flat = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
+        flat.rotation.x = -Math.PI / 2;
+        flat.renderOrder = 62;
+        cone = new THREE.Group();
+        cone.add(flat);
+        this.scene.add(cone);
+        hv.cones[i] = cone;
+      }
+      cone.visible = true;
+      cone.position.set(this.worldX(b, k.x), this.groundY(b, k.x, k.y) + 0.14, this.worldZ(b, k.y));
+      cone.rotation.y = -k.face;
+      ((cone.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow));
+    });
+    for (let i = cones.length; i < hv.cones.length; i++) hv.cones[i]!.visible = false;
   }
 
   private drawShroud(st: DrawState, time: number) {
@@ -6130,7 +6205,11 @@ export class World {
     // leaps on a jump, and stands still to stare while its eye charges, the eye glowing hotter.
     const seenO = new Set<number>();
     if (offspringModel) {
-      for (const e of st.snap.power?.eyes ?? []) {
+      // Dark Harvest: a masked player is drawn as the Offspring they play, its eye heating as the gaze charges.
+      const masks = st.snap.harvest
+        ? st.snap.players.filter((p) => p.hv?.role === "mask").map((p) => ({ id: 100000 + p.id, x: p.x, y: p.y, px: p.px, py: p.py, wake: 0, warn: p.hv!.charge !== undefined ? 1 : null, warnLeft: p.hv!.charge ?? 0, face: p.hv!.face }))
+        : [];
+      for (const e of [...(st.snap.power?.eyes ?? []), ...masks]) {
         seenO.add(e.id);
         let r = this.offspring.get(e.id);
         // Every offspring in Thornwood Maze wears the Sogni offspring; it isn't drawn until that has loaded.
@@ -6302,6 +6381,8 @@ export class World {
       const ci = st.snap.caravans?.findIndex((c) => c.riders.includes(p.id)) ?? -1;
       const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
       rig.root.visible = true;
+      // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
+      if (p.hv && (p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && offspringModel))) rig.root.visible = false;
       if (car) {
         // The wagon seats four: you, if you are aboard, and the first aboard besides. The rest ride unseen.
         const all = st.snap.caravans![ci]!.riders;
@@ -6424,10 +6505,33 @@ export class World {
 export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawState) {
   g.clearRect(0, 0, cam.w, cam.h);
   const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, st.t);
+  const mine = st.snap.players.find((q) => q.id === st.me);
   for (const pl of st.snap.players) {
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     const p = cam.toScreen(x, y, 2.05);
+    if (pl.hv && mine) {
+      const role = pl.hv.role;
+      if (role === "choosing" || role === "landing") continue;
+      if (role === "mask") {
+        // An Offspring is just an Offspring. Only your own guild's has your colour under it, and no name but your own.
+        if (pl.guild !== mine.guild) continue;
+        const f = cam.toScreen(x, y, 0.05);
+        g.strokeStyle = GUILD_COLORS[pl.guild]!;
+        g.lineWidth = 3;
+        g.beginPath();
+        g.ellipse(f.x, f.y, cam.scale * 0.75, cam.scale * 0.4, 0, 0, Math.PI * 2);
+        g.stroke();
+        if (pl.id !== st.me) continue;
+      }
+      // A defender's flames, over their name.
+      for (let k = 0; k < (pl.hv.flames ?? 0); k++) {
+        g.fillStyle = "#ffb340";
+        g.beginPath();
+        g.arc(p.x + (k - ((pl.hv.flames ?? 1) - 1) / 2) * 12, p.y - 26, 4.5, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
     const fs = Math.max(11, Math.min(14, cam.scale * 0.4));
     g.font = `600 ${fs}px system-ui, sans-serif`;
     g.textAlign = "center";
