@@ -1990,6 +1990,39 @@ export class World {
     sheet.position.y = 0.03;
     g.add(sheet);
 
+    // Teleport stones: a violet pool with a glow over it. Plain shapes, like the rest of this board for now.
+    for (const [ax, ay, bx, by] of shrine.gimmicks.stones ?? [])
+      for (const [sx, sy] of [[ax!, ay!], [bx!, by!]]) {
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), new THREE.MeshBasicMaterial({ color: "#b478ff", transparent: true, opacity: 0.7 }));
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.set(this.worldX(b, sx!), 0.05, this.worldZ(b, sy!));
+        g.add(disc);
+        const glow = glowSprite("#b478ff", 2.2, 0.7);
+        glow.position.set(this.worldX(b, sx!), 0.6, this.worldZ(b, sy!));
+        g.add(glow);
+      }
+    // Lantern lines: two posts with a lamp on each, and the cable between them.
+    const postWood = new THREE.MeshStandardMaterial({ color: "#6b5138", roughness: 0.9 });
+    const cable = new THREE.LineBasicMaterial({ color: "#8fdcff", transparent: true, opacity: 0.85 });
+    for (const [p0, p1] of plan.lines) {
+      const ends = [p0!, p1!].map((q) => new THREE.Vector3(this.worldX(b, c.x + q[0]!), 2.2, this.worldZ(b, c.y + q[1]!)));
+      for (const e of ends) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.2, 8), postWood);
+        post.position.set(e.x, 1.1, e.z);
+        g.add(post);
+        const lamp = glowSprite("#8fdcff", 1.3, 0.8);
+        lamp.position.copy(e);
+        g.add(lamp);
+      }
+      // A little sag in the middle, so it reads as a hung cable.
+      const pts = Array.from({ length: 13 }, (_, i) => {
+        const t = i / 12, v = ends[0]!.clone().lerp(ends[1]!, t);
+        v.y -= 0.7 * Math.sin(Math.PI * t);
+        return v;
+      });
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cable));
+    }
+
     // A small fire in every brazier but the centre's, which has the shrine's own.
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;

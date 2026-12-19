@@ -507,13 +507,19 @@ function harvestCommand(game: Game, me: Game["players"][number], style: BotStyle
 
   if (h.role === "down" || h.role === "landing") return null;
   if (h.role === "choosing") {
-    // Land beside a rival out in the dark, or else where the rival wisps lie thickest.
-    const prey = gatherers.filter((p) => quarter(p.pos) >= 0).sort((x, y) => cheb(x.pos, c) - cheb(y.pos, c))[0];
+    // First a quarter: the one a rival is out in, or else where the rival wisps lie thickest. Then a spot in it.
+    const count = [0, 1, 2, 3].map((q) => game.wisps.filter((w) => w.guild !== me.guild && quarter(w.pos) === q).length);
+    if (h.quarter < 0) {
+      const prey = gatherers.filter((p) => quarter(p.pos) >= 0).sort((x, y) => cheb(x.pos, c) - cheb(y.pos, c))[0];
+      const q = prey ? quarter(prey.pos) : count.indexOf(Math.max(...count));
+      note(game, me.id, { intent: `harvest: choosing quarter ${q}` });
+      return { hv: { k: "quarter", q } };
+    }
+    const q = h.quarter;
+    const prey = gatherers.filter((p) => quarter(p.pos) === q).sort((x, y) => cheb(x.pos, c) - cheb(y.pos, c))[0];
     let at: Pt | null = null;
-    if (prey) at = [3, 4, 5, 6].flatMap((r) => DIRS.map((d) => pt(prey.pos.x + d.x * r, prey.pos.y + d.y * r))).find((q) => game.canLand(q) && quarter(q) === quarter(prey.pos)) ?? null;
+    if (prey) at = [3, 4, 5, 6].flatMap((r) => DIRS.map((d) => pt(prey.pos.x + d.x * r, prey.pos.y + d.y * r))).find((p) => game.canLand(p) && quarter(p) === q) ?? null;
     if (!at) {
-      const count = [0, 1, 2, 3].map((q) => game.wisps.filter((w) => w.guild !== me.guild && quarter(w.pos) === q).length);
-      const q = count.indexOf(Math.max(...count));
       const w = game.wisps.find((o) => o.guild !== me.guild && quarter(o.pos) === q);
       at = w ? DIRS.map((d) => pt(w.pos.x + d.x * 2, w.pos.y + d.y * 2)).find((p) => game.canLand(p) && quarter(p) === q) ?? null : null;
     }
