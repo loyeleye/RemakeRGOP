@@ -3,7 +3,7 @@
 import math, random, sys
 from PIL import Image, ImageDraw, ImageFont
 N=101; C=N//2; S=10
-HOME=38; RAIL=32
+HOME=38; RAIL=44; FAT=0.7   # each loop reaches RAIL tiles out; FAT under 1 makes the loops broader
 def band_half(x,y):
   # Wide at the homes (wider than the longest gaze), down to 1 tile at the centre.
   d=math.hypot(x,y)/math.hypot(HOME,HOME)
@@ -18,14 +18,14 @@ def rot(x,y,k):
   return x,y
 BRAZ=[]; GOLD=[]; LAND=[]
 for k in range(4):
-  for sx in (-1,1): BRAZ.append(rot(sx*14,-39,k))
+  for sx in (-1,1): BRAZ.append(rot(sx*6,-31,k))   # inside the loop, so the cart circles them
   GOLD.append(rot(0,-19,k)); LAND.append(rot(0,-47,k))
 def rail_pts(n=720):
-  return [(RAIL*abs(math.cos(2*t))*math.sin(t), -RAIL*abs(math.cos(2*t))*math.cos(t)) for t in [2*math.pi*i/n for i in range(n+1)]]
+  return [(RAIL*abs(math.cos(2*t))**FAT*math.sin(t), -RAIL*abs(math.cos(2*t))**FAT*math.cos(t)) for t in [2*math.pi*i/n for i in range(n+1)]]
 RAILS=rail_pts()
 def near_rail(x,y,r): return any(math.hypot(x-a,y-b)<=r for a,b in RAILS[::6])
 rocks=set()
-for k in range(4):
+for k in range(2):   # the top and right quarters; the other two are these turned half round, so opposite corners match
   made=0
   while made<7:
     x=rnd.randint(-44,44); y=rnd.randint(-46,-6); r=rnd.uniform(1.6,3.4)
@@ -35,7 +35,7 @@ for k in range(4):
     if near_rail(X,Y,r+2.5) or any(math.hypot(X-a,Y-b)<r+5 for a,b in BRAZ+GOLD+LAND): continue
     for dy in range(-4,5):
       for dx in range(-4,5):
-        if math.hypot(dx,dy*1.2)<=r+0.6*rnd.random(): rocks.add((X+dx,Y+dy))
+        if math.hypot(dx,dy*1.2)<=r+0.6*rnd.random(): rocks.add((X+dx,Y+dy)); rocks.add((-X-dx,-Y-dy))
     made+=1
 GC=[(255,170,60),(150,110,230),(60,190,200),(90,190,90)]
 HOMES=[(-HOME,-HOME),(HOME,HOME),(HOME,-HOME),(-HOME,HOME)]   # guilds 1 and 2 opposite, then 3 and 4
@@ -89,5 +89,32 @@ key(lambda x,y:d.line([x,y+9,x+18,y+9],fill=(230,120,60),width=4),'Harvest Cart 
 key(lambda x,y:(d.line([x,y,x+18,y+18],fill=(200,90,220),width=3),d.line([x,y+18,x+18,y],fill=(200,90,220),width=3)),'Where an Offspring lands if it does not choose')
 key(lambda x,y:d.rectangle([x,y,x+18,y+18],fill=(30,20,40),outline=(200,200,210),width=2),'The curtained arch (become an Offspring)')
 im.save(sys.argv[1] if len(sys.argv)>1 else 'dark-harvest-plan.png')
+
+# With a second path, also write the game's own copy of the plan (src/engine/darkHarvestPlan.ts).
+if len(sys.argv)>2:
+  g=[['.']*N for _ in range(N)]
+  def put(x,y,c):
+    if abs(x)<=C and abs(y)<=C: g[C+y][C+x]=c
+  for y in range(-C,C+1):
+    for x in range(-C,C+1):
+      if max(abs(x),abs(y))>C-2: put(x,y,'X')
+      elif (x,y) in rocks: put(x,y,'#')
+  for (x,y) in BRAZ+[(0,0)]+HOMES: put(x,y,'H')
+  # On the four-guild board the guilds go round the corners in turn (NW, NE, SE, SW), so a quarter turn
+  # carries each guild's marks onto the next guild's. With two guilds they take opposite corners (NW, SE).
+  ROUND=sorted(HOMES,key=lambda h:[(-1,-1),(1,-1),(1,1),(-1,1)].index((1 if h[0]>0 else -1,1 if h[1]>0 else -1)))
+  for i,(hx,hy) in enumerate(ROUND):
+    # Eight places to stand round the home brazier, and two wisp marks out in the dark either side of the band.
+    for k in range(8):
+      a=math.pi/8+k*math.pi/4; put(hx+round(3.4*math.cos(a)),hy+round(3.4*math.sin(a)),'1234'[i])
+    put(round(hx*0.2),round(hy*0.8),'abcd'[i]); put(round(hx*0.8),round(hy*0.2),'abcd'[i])
+  rows=[''.join(r) for r in g]
+  two=[''.join({'2':'.','b':'.','4':'.','d':'.','3':'2','c':'b'}.get(c,c) for c in r) for r in rows]
+  import json
+  open(sys.argv[2],'w').write('// Written by tools/dark-harvest-plan.py: the Dark Harvest map as drawn. Do not edit by hand.\n'
+    +'export const DARK_HARVEST = '+json.dumps({'size':N,'home':HOME,'rail':RAIL,'homes':HOMES,'braziers':BRAZ,'golden':GOLD,'landings':LAND})+' as const;\n'
+    +'export const DARK_HARVEST_ROWS: string[] = '+json.dumps(rows,indent=0)+';\n'
+    +'export const DARK_HARVEST_TWO_ROWS: string[] = '+json.dumps(two,indent=0)+';\n')
+
 lap=sum(math.hypot(a[0]-b[0],a[1]-b[1]) for a,b in zip(RAILS,RAILS[1:]))
 print('size',N,'walkable',walk,'rail lap',round(lap),'home to centre',round(math.hypot(HOME,HOME)),'band half-width at home',round(band_half(HOME,HOME),1),'rail nearest home',round(min(math.hypot(a-HOME,b-HOME) for a,b in RAILS)))

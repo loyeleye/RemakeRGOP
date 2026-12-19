@@ -1,3 +1,4 @@
+import { HARVEST, railLoop } from "../src/engine/harvest.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
@@ -98,6 +99,8 @@ describe("shrines", () => {
           const past = Math.max(Math.abs(x - N / 2), Math.abs(y - N / 2)) >= 56;
           const dead = (q: Tile) => q === Tile.Wall || q === Tile.Edge;
           const other = b.tile(pt(N - y, x));
+          // Dark Harvest's thickets are cover, laid differently in each quarter (its own tests check the walks are even).
+          if (f.gimmicks.harvest && (t === Tile.Wall || other === Tile.Wall)) continue;
           if (f.lopsided && ((dead(t) && dead(other)) || (past && !b.passable(pt(x, y), Mover.Walker) && !b.passable(pt(N - y, x), Mover.Walker)))) continue;
           expect(b.tile(pt(N - y, x)), `${s.id} (${x},${y})`).toBe(turned);
         }
@@ -114,7 +117,7 @@ describe("shrines", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways.
-      if (!s.hearthRoute) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      if (!s.hearthRoute && !s.gimmicks.harvest) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -152,10 +155,10 @@ describe("shrines", () => {
     for (const s of lop) {
       const b = s.board, W = b.width;
       const walks = [0, 1].map((t) => {
-        const st = s.starts[t]![0]!;
+        // From wherever the guild stands at the start: every one of its places, not only the first drawn.
         const d = new Int32Array(W * b.height).fill(-1);
-        d[st.y * W + st.x] = 0;
-        const q = [st];
+        const q = [...s.starts[t]!];
+        for (const st of q) d[st.y * W + st.x] = 0;
         for (let i = 0; i < q.length; i++) {
           const p = q[i]!;
           for (const dir of DIRS) {
@@ -904,6 +907,51 @@ describe("match types", () => {
     expect(w.goldHeld).toBe(true);
   });
 
+  it("A wisp nobody is holding has no holder: a golden one its guild walked away from goes free, and a rival may push a wisp the tick its staff leaves", () => {
+    const g = new Game(openShrine(), two, 7, 2, { golden: true, roundTicks: 1000 });
+    const w = g.wisps.find((o) => o.guild === 0)!;
+    const own = g.players.find((p) => p.guild === 0)!, rival = g.players.find((p) => p.guild === 1)!;
+    const i = g.wisps.indexOf(w);
+    w.golden = true;
+    w.goldHeld = true;
+    w.goldTouch = g.tick;
+    own.pos = pt(10, 8);
+    rival.pos = pt(13, 12);
+    w.pos = w.prev = pt(13, 8);
+    g.command(own.id, { action: { kind: "staff", wisp: i } });
+    g.step();
+    expect(w.holder).toBe(own.id);
+    // The staff comes off. The tick after, a rival's push is not turned away.
+    g.command(own.id, { action: { kind: "idle" } });
+    g.step();
+    rival.energy = 80;
+    rival.mode = "push";
+    g.command(rival.id, { action: { kind: "staff", wisp: i } });
+    g.step();
+    expect(rival.slipped).toBe(false);
+    g.command(rival.id, { action: { kind: "idle" } });
+    // Nobody on it: within a few ticks it has no holder, and 8 quiet ticks later the claim is gone.
+    for (let k = 0; k < 4; k++) g.step();
+    expect(w.holder).toBeNull();
+    expect(w.goldHeld).toBe(true);
+    for (let k = 0; k < GOLDEN.loose + 2; k++) g.step();
+    expect(w.goldHeld).toBe(false);
+  });
+
+  it("Bonfire: the wisps left in the ring go when the fire moves on", () => {
+    const g = new Game(openShrine(), two, 7, 4, { bonfire: true, roundTicks: 5000 });
+    for (let k = 0; k < 400 && g.bonfireMoving(); k++) g.step();
+    const at = g.snapshot().bonfire!;
+    const w = g.wisps[0]!;
+    w.pos = w.prev = pt(at.x, at.y);
+    w.target = null;
+    expect(g.inBonfire(w.pos)).toBe(true);
+    for (let k = 0; k < 2000 && !g.bonfireMoving(); k++) g.step();
+    expect(g.bonfireMoving()).toBe(true);
+    expect(Math.hypot(w.pos.x - at.x, w.pos.y - at.y)).toBeGreaterThan(0);
+    expect(w.pos).not.toEqual(pt(at.x, at.y));
+  });
+
   it("Golden wisp: a rival's Freeze on a claimed one shakes it loose after 8 ticks", () => {
     const g = new Game(openShrine(), two, 7, 2, { golden: true, powerups: true, roundTicks: 1000 });
     const w = g.wisps.find((o) => o.guild === 0)!;
@@ -1228,6 +1276,291 @@ describe("Six Hearths walk-in courts", () => {
     expect(courts).toBe(120);
     expect(total / courts).toBeGreaterThan(1.2);
     expect(total / courts).toBeLessThan(1.8);
+  });
+});
+
+describe("Dark Harvest", () => {
+  const start = (teams = 2) =>
+    new Game(shrineFor("dark-harvest", teams), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3, 2, { harvest: true, roundTicks: 5000 });
+  const put = (g: Game, guild: number, at: { x: number; y: number }) => {
+    const w = g.wisps.find((q) => q.guild === guild)!;
+    w.pos = w.prev = pt(at.x, at.y);
+    return w;
+  };
+
+  it("builds a square of four corners for two, three and four guilds, with thirteen braziers and a cart", () => {
+    for (const teams of [2, 3, 4]) {
+      const g = start(teams);
+      expect(g.board.width, `${teams}`).toBe(101);
+      expect(g.braziers, `${teams}`).toHaveLength(13);
+      expect(g.braziers.filter((z) => z.worth === 2), `${teams}`).toHaveLength(1);
+      expect(g.braziers.filter((z) => z.home >= 0), `${teams}`).toHaveLength(teams);
+      expect(g.cart, `${teams}`).not.toBeNull();
+    }
+  });
+
+  it("is an even walk for all four guilds: from home to the centre and to the nearest brazier out in the dark", () => {
+    const s = shrineFor("dark-harvest", 4), b = s.board, W = b.width;
+    const walks = s.starts.map((starts) => {
+      const d = new Int32Array(W * b.height).fill(-1), q = [...starts];
+      for (const st of q) d[st.y * W + st.x] = 0;
+      for (let i = 0; i < q.length; i++) {
+        const p = q[i]!;
+        for (const dir of DIRS) {
+          const n = pt(p.x + dir.x, p.y + dir.y);
+          if (!b.inside(n) || d[n.y * W + n.x] !== -1 || !b.passable(n, Mover.Walker)) continue;
+          d[n.y * W + n.x] = d[p.y * W + p.x]! + 1;
+          q.push(n);
+        }
+      }
+      const beside = (h: { x: number; y: number }) => Math.min(...DIRS.map((dir) => d[(h.y + 2 * dir.y) * W + h.x + 2 * dir.x]!).filter((v) => v >= 0));
+      const out = s.hearths.filter((h) => Math.max(Math.abs(h.x - b.center.x), Math.abs(h.y - b.center.y)) < 36).map(beside).sort((x, y) => x - y);
+      return out;
+    });
+    expect(walks[0]!.length).toBe(9);
+    for (const w of walks.slice(1)) w.forEach((steps, i) => expect(Math.abs(steps - walks[0]![i]!), `brazier ${i}`).toBeLessThanOrEqual(3));
+  });
+
+  it("banks a wisp for 1 at a quarter brazier or your own home, 2 at the centre, and not at a rival's home", () => {
+    const g = start();
+    const quarter = g.braziers.find((z) => z.home === -1 && z.worth === 1)!;
+    put(g, 0, { x: quarter.pos.x + 1, y: quarter.pos.y });
+    g.step();
+    expect(g.scores[0]).toBe(1);
+    put(g, 0, { x: g.board.center.x + 1, y: g.board.center.y });
+    g.step();
+    expect(g.scores[0]).toBe(3);
+    const mine = g.braziers.find((z) => z.home === 0)!, theirs = g.braziers.find((z) => z.home === 1)!;
+    put(g, 0, { x: mine.pos.x + 1, y: mine.pos.y });
+    g.step();
+    expect(g.scores[0]).toBe(4);
+    const w = put(g, 0, { x: theirs.pos.x + 1, y: theirs.pos.y });
+    g.step();
+    expect(g.scores[0]).toBe(4);
+    expect(w.pos).toEqual(pt(theirs.pos.x + 1, theirs.pos.y));
+  });
+
+  it("pays 3 in the Harvest Cart and speeds it up, but the cart takes nothing on a light band", () => {
+    const g = start();
+    while (g.cartShut()) g.step();
+    expect(g.cartSpeed()).toBe(1);
+    const s = g.snapshot().harvest!.cart!;
+    // The cart rolls on before wisps are looked at, so put the wisp where it will be.
+    const before = g.scores[0]!;
+    // A wisp left lying on the rails is taken as the cart rolls over it; none appears there by itself.
+    put(g, 0, { x: s.x, y: s.y });
+    g.step();
+    const rails = railLoop(g.board, g.shrine.gimmicks.harvest!);
+    expect(Math.min(...g.shrine.spawnField.map((p) => Math.min(...rails.map((r) => Math.hypot(r.x - p.x, r.y - p.y)))))).toBeGreaterThan(2.9);
+    expect(g.scores[0]! - before).toBe(3);
+    // One point in it and it still walks; a second inside ten seconds and it runs, then it settles again.
+    expect(g.cartSpeed()).toBe(1);
+    g.cart!.banks.push({ tick: g.tick, points: 1 });
+    expect(g.cartSpeed()).toBe(2);
+    g.cart!.banks.push({ tick: g.tick, points: 5 });
+    expect(g.cartSpeed()).toBe(6);
+    for (let i = 0; i < 18; i++) g.step();
+    expect(g.cartSpeed()).toBe(1);
+    // On a band it is shut.
+    while (!g.cartShut()) g.step();
+    const at = g.snapshot().harvest!.cart!, had = g.scores[1]!;
+    put(g, 1, { x: at.x, y: at.y });
+    g.step();
+    if (g.cartShut()) expect(g.scores[1]).toBe(had);
+  });
+
+  it("hides rivals and the cart out in the dark, and shows everything on the light bands", () => {
+    const g = start(), c = g.board.center;
+    const me = g.players.find((p) => p.id === 1)!, rival = g.players.find((p) => p.id === 2)!;
+    // A rival standing on a band is seen from anywhere.
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+    // Out in the top quarter, far from me, they are not.
+    rival.pos = rival.prev = pt(c.x, c.y - 25);
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    // Nor is the cart, which starts at the tip of the top loop; walk up to it and it shows.
+    expect(g.snapshotFor(1).harvest!.cart).toBeNull();
+    const cart = g.snapshot().harvest!.cart!;
+    me.pos = me.prev = pt(cart.x + 2, cart.y + 2);
+    expect(g.snapshotFor(1).harvest!.cart).not.toBeNull();
+  });
+});
+
+describe("Dark Harvest roles", () => {
+  const roster = [1, 2, 3, 4, 5, 6].map((id) => ({ id, guild: (id < 5 ? 0 : 1) as 0 | 1, name: `P${id}` }));
+  const start = () => new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, roundTicks: 5000 });
+  const who = (g: Game, id: number) => g.players.find((p) => p.id === id)!;
+  const set = (g: Game, id: number, x: number, y: number) => {
+    const p = who(g, id);
+    p.pos = p.prev = pt(x, y);
+    return p;
+  };
+  const steps = (g: Game, n: number) => {
+    for (let i = 0; i < n; i++) g.step();
+  };
+  /** Player `id` takes a mask and comes down at (x, y). */
+  const mask = (g: Game, id: number, x: number, y: number) => {
+    const p = who(g, id), arch = g.arches[p.guild]!;
+    p.pos = p.prev = arch;
+    g.command(id, { hv: { k: "arch" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    g.command(id, { hv: { k: "land", x, y } });
+    g.step();
+    expect(p.hv!.role).toBe("landing");
+    steps(g, HARVEST.warn);
+    expect(p.hv!.role).toBe("mask");
+    expect(p.pos).toEqual(pt(x, y));
+    return p;
+  };
+  // Open ground in the top quarter, clear of thickets, found by looking.
+  const open = (g: Game, cx: number, cy: number) => {
+    for (let r = 0; r < 12; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          const q = pt(cx + dx, cy + dy);
+          if ([-3, -2, -1, 0, 1, 2, 3].every((k) => g.canLand(pt(q.x + k, q.y)) && g.canLand(pt(q.x, q.y + k)))) return q;
+        }
+    throw new Error("no open ground");
+  };
+
+  it("a gatherer at the arch takes a mask: a look, a marked landing, and down they come, unseen until then", () => {
+    const g = start(), spot = open(g, 50, 14);
+    const p = who(g, 1);
+    // Away from the arch nothing happens.
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    p.pos = p.prev = g.arches[0]!;
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    // Rivals aren't sent them; pointing at the dark shows them the ground there.
+    expect(g.snapshotFor(5).players.some((q) => q.id === 1)).toBe(false);
+    set(g, 5, spot.x + 2, spot.y);
+    expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(false);
+    g.command(1, { hv: { k: "hover", x: spot.x, y: spot.y } });
+    g.step();
+    expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(true);
+    // The light is no place to land.
+    g.command(1, { hv: { k: "land", x: 20, y: 20 } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    g.command(1, { hv: { k: "land", x: spot.x, y: spot.y } });
+    g.step();
+    expect(p.hv!.role).toBe("landing");
+    // The rival standing there sees the mark.
+    expect(g.snapshotFor(5).harvest!.marks).toHaveLength(1);
+    steps(g, HARVEST.warn);
+    expect(p.hv!.role).toBe("mask");
+    expect(g.snapshotFor(5).players.find((q) => q.id === 1)?.hv?.role).toBe("mask");
+  });
+
+  it("nobody chooses for ever, and only three of a guild wear masks at once", () => {
+    const g = start();
+    for (const id of [1, 2, 3, 4]) {
+      who(g, id).pos = who(g, id).prev = g.arches[0]!;
+      g.command(id, { hv: { k: "arch" } });
+    }
+    g.step();
+    expect([1, 2, 3, 4].map((id) => who(g, id).hv!.role)).toEqual(["choosing", "choosing", "choosing", "gatherer"]);
+    steps(g, HARVEST.choose + HARVEST.warn + 1);
+    for (const id of [1, 2, 3]) {
+      expect(who(g, id).hv!.role).toBe("mask");
+      expect(g.canLand(who(g, id).pos)).toBe(true);
+    }
+  });
+
+  it("a mask keeps to its quarter, and its gaze sends a gatherer home and eats rival wisps", () => {
+    const g = start(), spot = open(g, 50, 16);
+    const m = mask(g, 1, spot.x, spot.y);
+    // Ordered across the light, it gets as near as its quarter lets it and no farther.
+    g.command(1, { action: { kind: "walk", to: pt(80, 50) } });
+    steps(g, 60);
+    expect(g.canLand(m.pos)).toBe(true);
+    expect(m.hv!.quarter).toBe(0);
+    expect(m.pos.y).toBeLessThan(50);
+    // Back in the open: a rival and a rival wisp three tiles east, in plain view.
+    m.pos = m.prev = spot;
+    g.command(1, { action: { kind: "idle" } });
+    g.step();
+    const rival = set(g, 5, spot.x + 3, spot.y);
+    const home = g.shrine.starts[1]![0]!;
+    const w = g.wisps.find((q) => q.guild === 1)!;
+    w.pos = w.prev = pt(spot.x + 2, spot.y + 1);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.gazeCharge);
+    // Still charging: a step out of the way is all it takes.
+    expect(rival.pos).toEqual(pt(spot.x + 3, spot.y));
+    steps(g, 2);
+    expect(cheb(rival.pos, home)).toBeLessThanOrEqual(3);
+    expect(cheb(w.pos, pt(spot.x + 2, spot.y + 1))).toBeGreaterThan(0);
+    // A mask's own staff does nothing.
+    g.command(1, { action: { kind: "staff", wisp: g.wisps.findIndex((q) => q.guild === 0) } });
+    g.step();
+    expect(m.beam).toBeNull();
+  });
+
+  it("a mask eats a still rival wisp it stands by in four ticks, and takes the mask off in five", () => {
+    const g = start(), spot = open(g, 50, 16);
+    const m = mask(g, 1, spot.x, spot.y);
+    const i = g.wisps.findIndex((q) => q.guild === 1), w = g.wisps[i]!;
+    w.pos = w.prev = pt(spot.x + 3, spot.y);
+    g.command(1, { hv: { k: "eat", wisp: i } });
+    while (cheb(m.pos, w.pos) > 1) g.step();
+    // The count starts on its first whole tick beside the wisp.
+    steps(g, HARVEST.eat);
+    expect(w.pos).toEqual(pt(spot.x + 3, spot.y));
+    steps(g, 2);
+    expect(w.pos).not.toEqual(pt(spot.x + 3, spot.y));
+    const at = m.pos;
+    g.command(1, { hv: { k: "unmask" } });
+    steps(g, HARVEST.back);
+    expect(m.hv!.role).toBe("mask");
+    steps(g, 2);
+    expect(m.hv!.role).toBe("gatherer");
+    expect(m.pos).toEqual(at);
+  });
+
+  it("burning a wisp of your own makes a defender, who loses a flame to a gaze and puts a mask out from behind", () => {
+    const g = start(), spot = open(g, 50, 16);
+    const m = mask(g, 1, spot.x, spot.y);
+    const d = set(g, 5, spot.x + 3, spot.y);
+    const i = g.wisps.findIndex((q) => q.guild === 1), w = g.wisps[i]!;
+    w.pos = w.prev = pt(spot.x + 3, spot.y + 2);
+    g.command(5, { hv: { k: "burn", wisp: i } });
+    g.step();
+    expect(d.hv!.defUntil - g.tick).toBe(HARVEST.defFor);
+    expect(d.hv!.flames).toBe(3);
+    expect(w.pos).not.toEqual(pt(spot.x + 3, spot.y + 2));
+    // A gaze costs a flame, not the walk home.
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.gazeCharge + 2);
+    expect(d.pos).toEqual(pt(spot.x + 3, spot.y));
+    expect(d.hv!.flames).toBe(2);
+    // From in front, the strike does nothing. The mask still faces east.
+    g.command(5, { hv: { k: "strike", id: 1 } });
+    steps(g, 3);
+    expect(m.hv!.role).toBe("mask");
+    // Round behind it, it goes out; it is home again after the wait, and the arch is shut to it.
+    d.pos = d.prev = pt(spot.x - 1, spot.y);
+    g.command(5, { hv: { k: "strike", id: 1 } });
+    g.step();
+    expect(m.hv!.role).toBe("down");
+    expect(g.snapshotFor(5).players.some((q) => q.id === 1)).toBe(false);
+    steps(g, HARVEST.down + 1);
+    expect(m.hv!.role).toBe("gatherer");
+    expect(cheb(m.pos, g.shrine.starts[0]![0]!)).toBeLessThanOrEqual(3);
+    m.pos = m.prev = g.arches[0]!;
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(m.hv!.role).toBe("gatherer");
+    steps(g, HARVEST.lock);
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(m.hv!.role).toBe("choosing");
+    // And the defender's time runs out.
+    steps(g, HARVEST.defFor);
+    expect(d.hv!.defUntil).toBe(0);
   });
 });
 

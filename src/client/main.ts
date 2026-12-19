@@ -299,7 +299,7 @@ function renderLobby() {
   const modeBox = document.querySelector<HTMLElement>('.choice[data-for="match-mode"]')!;
   if (host && m.modeSetBy) modeBox.dataset.why = `${shrineById(m.modeSetBy).name} is a ${mode.selectedOptions[0]?.text ?? "Bonfire"}-only map. Type unlocks when another map leads.`;
   else delete modeBox.dataset.why;
-  $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire";
+  $("opt-len").hidden = m.mode !== "timed" && m.mode !== "bonfire" && m.mode !== "harvest";
   $("mode-hint").textContent = MODE_HINTS[m.mode];
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
@@ -338,7 +338,7 @@ function syncChoices() {
   document.querySelectorAll<HTMLElement>(".choice[data-for]").forEach((box) => {
     const el = $<HTMLSelectElement | HTMLInputElement>(box.dataset.for!);
     const opts: [string, string][] =
-      el instanceof HTMLSelectElement ? [...el.options].map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
+      el instanceof HTMLSelectElement ? [...el.options].filter((o) => !o.hidden || o.selected).map((o) => [o.value, o.text]) : [["off", "Off"], ["on", "On"]];
     const cur = el instanceof HTMLSelectElement ? el.value : el.checked ? "on" : "off";
     // Greyed: the host's own setting, held by something else for now. Every option stays in view, dimmed.
     const why = box.dataset.why;
@@ -585,6 +585,7 @@ const MODE_HINTS: Record<MatchMode, string> = {
   score: "First guild to the target wins.",
   bonfire: "The brazier doesn't score. Every 3 s, the guild with the most wisps inside the ring of fire scores that many. The ring moves every 20 s.",
   lastlight: "Your guild's flame burns down. Bank wisps to feed it. Go dark and you're out.",
+  harvest: "Bank wisps at any brazier out in the dark. The centre pays double and the moving Harvest Cart triple. Most points when time runs out wins.",
 };
 
 /** The summary above the start button: just the match type and its length or target, said as a challenge. */
@@ -594,6 +595,7 @@ function matchCall(m: { mode: MatchMode; seconds: number; target: number }) {
     case "score": return `First guild to ${m.target} wins`;
     case "bonfire": return `Hold the bonfire for ${fmtTime(m.seconds)}`;
     case "lastlight": return "Last flame burning wins";
+    case "harvest": return `Bring in the biggest harvest in ${fmtTime(m.seconds)}`;
   }
 }
 
@@ -642,7 +644,7 @@ function renderHud() {
     }
   }
   const m = room.match;
-  const total = m?.mode === "timed" || m?.mode === "bonfire" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
+  const total = m?.mode === "timed" || m?.mode === "bonfire" || m?.mode === "harvest" ? Math.round((m.seconds * 1000) / TICK_MS) : ROUND_TICKS;
   const fire = s?.bonfire;
   const fireNote = "";
   renderMatchNote(m?.mode, s);
@@ -844,6 +846,144 @@ let world: World | null = null;
 let hoverWisp: number | null = null;
 let minimapRect = { x: 0, y: 0, w: 0, h: 0 };
 
+// ---- Dark Harvest: what a tap means in each role, and the role's buttons.
+let hvAim: "gaze" | "burn" | null = null;
+let hvSpot: { x: number; y: number } | null = null;
+let hvHover = { x: -1, y: -1, at: 0 };
+let hvRole = "";
+let hvScale = 0;
+let hvKey = "";
+const hvMine = () => (snap?.harvest ? snap.players.find((q) => q.id === me) : undefined);
+const hvSecs = (ticks: number | undefined) => Math.ceil(((ticks ?? 0) * TICK_MS) / 1000);
+
+/** A tap on the board in Dark Harvest. True when the role has used it. */
+function harvestTap(sx: number, sy: number): boolean {
+  const mine = hvMine(), h = mine?.hv;
+  if (!mine || !h || !snap) return false;
+  const tt = cam.toTile(sx, sy);
+  const at = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
+  if (h.role === "choosing") {
+    // A mouse looks by hovering, so a click lands. A finger looks by tapping, and the button lands.
+    if (document.body.classList.contains("touch")) {
+      hvSpot = at;
+      act({ hv: { k: "hover", ...at } });
+    } else act({ hv: { k: "land", ...at } });
+    return true;
+  }
+  if (h.role === "landing" || h.role === "down") return true;
+  if (h.role === "mask") {
+    if (hvAim === "gaze") {
+      hvAim = null;
+      act({ hv: { k: "gaze", ...at } });
+      return true;
+    }
+    const t = targetAt(sx, sy);
+    const w = t?.wisp != null ? snap.wisps.find((q) => q.id === t.wisp) : undefined;
+    if (w && w.guild !== mine.guild) act({ hv: { k: "eat", wisp: w.id } });
+    else act({ action: { kind: "walk", to: at } });
+    return true;
+  }
+  if (hvAim === "burn") {
+    hvAim = null;
+    const t = targetAt(sx, sy);
+    const w = t?.wisp != null ? snap.wisps.find((q) => q.id === t.wisp) : undefined;
+    if (w && w.guild === mine.guild && !w.gold) act({ hv: { k: "burn", wisp: w.id } });
+    else toast("Click one of your own wisps within your staff's reach");
+    return true;
+  }
+  if (h.def) {
+    const foe = snap.players.find((q) => q.guild !== mine.guild && q.hv?.role === "mask" && Math.hypot(q.x + 0.5 - tt.x, q.y + 0.5 - tt.y) <= 1.3);
+    if (foe) {
+      act({ hv: { k: "strike", id: foe.id } });
+      toast("Get behind it to put it out");
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The role's buttons and note, redrawn only when what they say changes. */
+function renderHarvest() {
+  const bar = $("hv-bar"), note = $("hv-note");
+  const mine = hvMine(), h = mine?.hv;
+  canvas.classList.toggle("masked", h?.role === "mask");
+  if (!mine || !h || !snap?.harvest || room?.phase !== "playing") {
+    bar.hidden = note.hidden = true;
+    hvKey = hvRole = "";
+    hvAim = null;
+    return;
+  }
+  if (h.role !== hvRole) {
+    // Choosing a landing: the view is yours to move. Landed, or sent home: it comes back to you.
+    if (h.role === "choosing") {
+      cam.follow = false;
+      // The whole map, from above, to pick a quarter from.
+      if (cam.board) {
+        hvScale = cam.scale;
+        cam.fitBoard(cam.board);
+        cam.cx = cam.board.width / 2;
+        cam.cy = cam.board.height / 2;
+      }
+    } else if (hvRole === "choosing" || hvRole === "landing" || hvRole === "down") {
+      cam.follow = true;
+      if (h.role !== "landing" && hvScale) (cam.scale = hvScale), (hvScale = 0);
+    }
+    if (h.role === "landing") cam.follow = false;
+    hvRole = h.role;
+    hvAim = null;
+    hvSpot = null;
+  }
+  const btns: { k: string; label: string; on?: boolean; off?: boolean }[] = [];
+  let text = "";
+  const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
+  const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
+  if (h.role === "choosing") {
+    text = `Choose where to land in a dark quarter: ${hvSecs(h.left)}s`;
+    if (document.body.classList.contains("touch")) btns.push({ k: "land", label: "Land here", off: !hvSpot });
+  } else if (h.role === "landing") text = `Landing in ${hvSecs(h.left)}s`;
+  else if (h.role === "down") text = `Your mask was put out. Back home in ${hvSecs(h.left)}s`;
+  else if (h.role === "mask") {
+    if (h.back !== undefined) text = `Taking the mask off: ${hvSecs(h.back)}s. Any order calls it off`;
+    else if (h.charge !== undefined) text = "Gazing…";
+    else if (h.eat !== undefined) text = "Eating the wisp…";
+    else if (hvAim === "gaze") text = "Click where to gaze";
+    else text = "Masked: you keep to this dark quarter. Click a rival wisp to eat it";
+    btns.push({ k: "gaze", label: "Gaze", on: hvAim === "gaze", off: h.charge !== undefined });
+    btns.push({ k: "unmask", label: "Take off mask", off: h.back !== undefined });
+  } else {
+    if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
+    else if (hvAim === "burn") text = "Click one of your own wisps to burn it";
+    if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Put on a mask" });
+    btns.push({ k: "burn", label: h.def ? "Burn another wisp" : "Burn a wisp to defend", on: hvAim === "burn" });
+  }
+  const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
+  if (key === hvKey) return;
+  hvKey = key;
+  note.hidden = !text;
+  note.textContent = text;
+  bar.hidden = !btns.length;
+  bar.replaceChildren(
+    ...btns.map((b) => {
+      const el = document.createElement("button");
+      el.textContent = b.label;
+      el.dataset.k = b.k;
+      el.disabled = !!b.off;
+      if (b.on) el.classList.add("on");
+      return el;
+    }),
+  );
+}
+$("hv-bar").addEventListener("click", (e) => {
+  const k = (e.target as HTMLElement).closest("button")?.dataset.k;
+  if (!k) return;
+  if (k === "arch") act({ hv: { k: "arch" } });
+  else if (k === "unmask") act({ hv: { k: "unmask" } });
+  else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
+  else if (k === "gaze" || k === "burn") hvAim = hvAim === k ? null : k;
+  hvKey = "";
+  renderHarvest();
+});
+
 function act(m: Omit<Extract<ClientMsg, { t: "act" }>, "t">) {
   if (room?.phase !== "playing") return;
   link?.send({ t: "act", ...m });
@@ -923,6 +1063,14 @@ canvas.addEventListener("pointermove", (e) => {
   const p = pointers.get(e.pointerId);
   if (!p) {
     if (e.pointerType === "mouse") hoverWisp = targetAt(e.clientX, e.clientY)?.wisp ?? null;
+    // Dark Harvest, choosing a landing: the mouse is your look at the ground below.
+    if (e.pointerType === "mouse" && hvMine()?.hv?.role === "choosing") {
+      const tt = cam.toTile(e.clientX, e.clientY), hx = Math.floor(tt.x), hy = Math.floor(tt.y), now = performance.now();
+      if ((hx !== hvHover.x || hy !== hvHover.y) && now - hvHover.at > 250) {
+        hvHover = { x: hx, y: hy, at: now };
+        act({ hv: { k: "hover", x: hx, y: hy } });
+      }
+    }
     if (aim) {
       const tt = cam.toTile(e.clientX, e.clientY);
       aim.hover = { x: Math.floor(tt.x), y: Math.floor(tt.y) };
@@ -968,6 +1116,7 @@ const endPointer = (e: PointerEvent) => {
     cam.phoneZoom();
   }
   lastTap = now;
+  if (harvestTap(x, y)) return;
   if (aim) {
     // Aiming an item: this tap is its spot.
     const tt = cam.toTile(x, y);
@@ -1815,7 +1964,9 @@ function frame(now: number) {
   if (mine?.port && portSeen !== snap.tick) cam.follow = true;
   if (mine?.port) portSeen = snap.tick;
   if (ride && !wasRiding) cam.follow = true;
+  if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
   wasRiding = !!ride;
+  renderHarvest();
   const rideCam = $("ride-cam");
   rideCam.hidden = !ride;
   const rideLabel = cam.follow ? "Camera: following the caravan" : "Camera: free. Follow the caravan";

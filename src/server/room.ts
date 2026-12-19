@@ -5,8 +5,9 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
+import type { HarvestOrder } from "../engine/harvest.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
-import { FLAMES, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
 export const MAX_PER_GUILD = 4;
 const NAME_MAX = 16;
@@ -65,7 +66,8 @@ export class Room {
   private seconds(): number {
     const r = this.range();
     const own = this.mode() === "bonfire" && !this.lengthSet ? shrineFor(this.leading(), this.teams).bonfireSeconds : undefined;
-    return Math.min(r.max, Math.max(r.min, own ?? this.match.seconds));
+    const harvest = this.mode() === "harvest" && !this.lengthSet ? HARVEST_SECONDS.start : undefined;
+    return Math.min(r.max, Math.max(r.min, own ?? harvest ?? this.match.seconds));
   }
   /** Power-ups are on with any rate but Never and at least one item switched on. */
   private get powerups() {
@@ -200,7 +202,8 @@ export class Room {
         if (seat.id !== this.host || this.phase !== "lobby") return;
         const steps = (v: unknown, r: { min: number; max: number; step: number }) =>
           typeof v === "number" && Number.isInteger(v) && v >= r.min && v <= r.max && (v - r.min) % r.step === 0;
-        if (msg.mode && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
+        // Dark Harvest is never picked by hand: its own map sets it while that map leads.
+        if (msg.mode && msg.mode !== "harvest" && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
         if (steps(msg.seconds, this.range())) {
           this.match.seconds = msg.seconds!;
@@ -259,7 +262,8 @@ export class Room {
         if (!this.game || this.phase !== "playing") return;
         const action = cleanAction(msg.action, this.game.wisps.length, this.game.board.width, this.game.board.height);
         const use = cleanUse(msg.use, this.game.board.width, this.game.board.height);
-        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use });
+        const hv = this.game.cart ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
+        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use, hv });
         return;
       }
     }
@@ -334,9 +338,10 @@ export class Room {
         multicast: multicastWeights(this.items.multicast),
         slots: this.items.slots || undefined,
         doubles: this.items.doubles,
-        roundTicks: Math.round((((this.mode() === "timed" || this.mode() === "bonfire") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
+        roundTicks: Math.round((((this.mode() === "timed" || this.mode() === "bonfire" || this.mode() === "harvest") ? this.seconds() : SCORE_CAP_SECONDS) * 1000) / TICK_MS),
         target: this.mode() === "score" ? this.match.target : undefined,
         bonfire: this.mode() === "bonfire",
+        harvest: this.mode() === "harvest",
         lastLight: this.mode() === "lastlight",
         golden: this.match.golden,
       },
@@ -386,7 +391,8 @@ export class Room {
       .filter((s) => s.bot)
       .map((s) => ({ id: s.id, name: s.name, guild: s.guild, level: `${s.botLevel ?? "custom"}${s.bot!.coop ? ", co-op on" : ", co-op off"}`, role: "solo", intent: "", ...traces.get(s.id) }));
     const snap = this.game.snapshot();
-    if (!this.game.shrine.gimmicks.maze) {
+    const gm = this.game.shrine.gimmicks;
+    if (!gm.maze && !snap.harvest && !(gm.nightfall && snap.night?.night)) {
       const m: ServerMsg = { t: "tick", snap, tickMs: TICK_MS, bots };
       for (const s of this.seats) s.send?.(m);
       return;
@@ -476,6 +482,28 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
   const { x, y } = at as Record<string, unknown>;
   if (Number.isInteger(x) && Number.isInteger(y) && (x as number) >= 0 && (y as number) >= 0 && (x as number) < w && (y as number) < h) return { at: { x: x as number, y: y as number }, ...slot };
   return { ...slot };
+}
+
+/** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */
+function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): HarvestOrder | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const int = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < max;
+  switch (r.k) {
+    case "arch":
+    case "unmask":
+      return { k: r.k };
+    case "hover":
+    case "land":
+    case "gaze":
+      return int(r.x, w) && int(r.y, h) ? { k: r.k, x: r.x as number, y: r.y as number } : undefined;
+    case "eat":
+    case "burn":
+      return int(r.wisp, wisps) ? { k: r.k, wisp: r.wisp as number } : undefined;
+    case "strike":
+      return int(r.id, 1e9) ? { k: "strike", id: r.id as number } : undefined;
+  }
+  return undefined;
 }
 
 /** Room codes: 4 letters, no vowels-that-spell-things, no lookalikes. */
