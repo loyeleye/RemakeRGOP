@@ -389,7 +389,8 @@ export class Room {
       .filter((s) => s.bot)
       .map((s) => ({ id: s.id, name: s.name, guild: s.guild, level: `${s.botLevel ?? "custom"}${s.bot!.coop ? ", co-op on" : ", co-op off"}`, role: "solo", intent: "", ...traces.get(s.id) }));
     const snap = this.game.snapshot();
-    if (!this.game.shrine.gimmicks.maze) {
+    const gm = this.game.shrine.gimmicks;
+    if (!gm.maze && !snap.harvest && !(gm.nightfall && snap.night?.night)) {
       const m: ServerMsg = { t: "tick", snap, tickMs: TICK_MS, bots };
       for (const s of this.seats) s.send?.(m);
       return;

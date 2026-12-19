@@ -10,11 +10,13 @@ export interface HarvestPlan {
 
 /**
  * Dark Harvest's numbers. A wisp within `bank` tiles of a brazier is banked at once. Braziers out in
- * the quarters and at home are worth 1, the centre 2 and the cart 3. The cart rolls `cart` tiles a tick (a run),
- * plus `boost` for every wisp banked in it over the last `boostFor` ticks (about 10 s), up to `cartMax`.
+ * the quarters and at home are worth 1, the centre 2 and the cart 3. The cart's speed goes by the
+ * points banked in it by everyone over the last `boostFor` ticks (about 10 s), counted before its own
+ * tripling: `cartSteps` is [points, tiles a tick], so it walks at rest, runs on 2, and a golden wisp
+ * (5) sends it off at 4.
  * In the dark a lamplighter sees `see` tiles round themselves and `seeWisp` round their guild's wisps.
  */
-export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cart: 2, boost: 1, boostFor: 17, cartMax: 6, see: 7, seeWisp: 5 } as const;
+export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5 } as const;
 
 /** Half the width of a light band at (dx, dy) from the centre: wide at the homes, a tile at the centre. */
 export function bandHalf(plan: HarvestPlan, dx: number, dy: number): number {

@@ -2542,7 +2542,7 @@ export class Game {
   /** Dark Harvest: every brazier, what a wisp banked there is worth, and whose home it is (-1 for anyone's). */
   braziers: { pos: Pt; worth: number; home: number }[] = [];
   /** The Harvest Cart: where on its rails it is and was, and the ticks of the wisps lately banked in it. */
-  cart: { i: number; prev: Pt; banks: number[]; swept: Pt[] } | null = null;
+  cart: { i: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
   private rails: Pt[] = [];
   private harvestBanked: { x: number; y: number; guild: Guild; points: number }[] = [];
 
@@ -2563,8 +2563,9 @@ export class Game {
 
   /** The cart's speed now, in tiles a tick: faster for every wisp banked in it lately, so it can't be camped. */
   cartSpeed() {
-    const n = this.cart ? this.cart.banks.filter((t) => this.tick - t < HARVEST.boostFor).length : 0;
-    return Math.min(HARVEST.cartMax, HARVEST.cart + HARVEST.boost * n);
+    let n = 0;
+    for (const k of this.cart?.banks ?? []) if (this.tick - k.tick < HARVEST.boostFor) n += k.points;
+    return HARVEST.cartSteps.find(([from]) => n >= from)![1];
   }
 
   /** Is the cart on a light band (where it takes no wisps)? */
@@ -2577,7 +2578,7 @@ export class Game {
     const cart = this.cart;
     if (!cart || !this.rails.length) return;
     cart.prev = this.rails[cart.i]!;
-    cart.banks = cart.banks.filter((t) => this.tick - t < HARVEST.boostFor);
+    cart.banks = cart.banks.filter((k) => this.tick - k.tick < HARVEST.boostFor);
     // Every tile it rolls over this tick takes wisps, so a fast cart doesn't skip past one.
     const n = this.cartSpeed();
     cart.swept = Array.from({ length: n + 1 }, (_, k) => this.rails[(cart.i + k) % this.rails.length]!);
@@ -2590,19 +2591,20 @@ export class Game {
     const near = (q: Pt) => Math.hypot(q.x - w.pos.x, q.y - w.pos.y) <= HARVEST.bank + (this.board.tile(q) === Tile.Brazier ? 1 : 0);
     let worth = 0, at: Pt | null = null;
     const cartAt = this.cart && this.rails[this.cart.i];
-    if (cartAt && !this.cartShut() && this.cart!.swept.some(near)) (worth = HARVEST.cartWorth), (at = cartAt);
+    // The cart takes only a wisp on someone's staff as it rolls by: one left lying by the rails is not picked up.
+    if (cartAt && w.holder !== null && !this.cartShut() && this.cart!.swept.some(near)) (worth = HARVEST.cartWorth), (at = cartAt);
     else {
       const b = this.braziers.find((z) => (z.home === -1 || z.home === w.guild) && near(z.pos));
       if (b) (worth = b.worth), (at = b.pos);
     }
     if (!at) return false;
-    if (at === cartAt) this.cart!.banks.push(this.tick);
     const g = w.guild, before = this.scores[g]!;
     this.letGo(w);
     w.target = null;
     this.bankWisp(w);
     // bankWisp scored it once: the brazier's worth multiplies that.
-    const points = (this.scores[g]! - before) * worth;
+    const base = this.scores[g]! - before, points = base * worth;
+    if (at === cartAt) this.cart!.banks.push({ tick: this.tick, points: base });
     this.scores[g] = before + points;
     this.harvestBanked.push({ x: at.x, y: at.y, guild: g, points });
     this.placeWisp(w, new Set(this.wisps.filter((o) => o !== w).map((o) => key(o.pos))));

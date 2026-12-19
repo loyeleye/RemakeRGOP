@@ -98,6 +98,8 @@ describe("shrines", () => {
           const past = Math.max(Math.abs(x - N / 2), Math.abs(y - N / 2)) >= 56;
           const dead = (q: Tile) => q === Tile.Wall || q === Tile.Edge;
           const other = b.tile(pt(N - y, x));
+          // Dark Harvest's thickets are cover, laid differently in each quarter (its own tests check the walks are even).
+          if (f.gimmicks.harvest && (t === Tile.Wall || other === Tile.Wall)) continue;
           if (f.lopsided && ((dead(t) && dead(other)) || (past && !b.passable(pt(x, y), Mover.Walker) && !b.passable(pt(N - y, x), Mover.Walker)))) continue;
           expect(b.tile(pt(N - y, x)), `${s.id} (${x},${y})`).toBe(turned);
         }
@@ -114,7 +116,7 @@ describe("shrines", () => {
     for (const s of [...allShrines(), ...allShrines().map((x) => shrineFor(x.id, 4))]) {
       const b = s.board, c = b.center;
       // Bonfire shrines score at hearths, not the brazier, so they may leave out the archways.
-      if (!s.hearthRoute) expect(s.rings.length, s.id).toBeGreaterThan(0);
+      if (!s.hearthRoute && !s.gimmicks.harvest) expect(s.rings.length, s.id).toBeGreaterThan(0);
       const walls = new Set(s.rings.flatMap(ringWalls).map((p) => `${p.x},${p.y}`));
       for (const r of s.rings)
         for (let dy = -r.radius; dy <= r.radius; dy++)
@@ -152,10 +154,10 @@ describe("shrines", () => {
     for (const s of lop) {
       const b = s.board, W = b.width;
       const walks = [0, 1].map((t) => {
-        const st = s.starts[t]![0]!;
+        // From wherever the guild stands at the start: every one of its places, not only the first drawn.
         const d = new Int32Array(W * b.height).fill(-1);
-        d[st.y * W + st.x] = 0;
-        const q = [st];
+        const q = [...s.starts[t]!];
+        for (const st of q) d[st.y * W + st.x] = 0;
         for (let i = 0; i < q.length; i++) {
           const p = q[i]!;
           for (const dir of DIRS) {
@@ -1251,6 +1253,28 @@ describe("Dark Harvest", () => {
     }
   });
 
+  it("is an even walk for all four guilds: from home to the centre and to the nearest brazier out in the dark", () => {
+    const s = shrineFor("dark-harvest", 4), b = s.board, W = b.width;
+    const walks = s.starts.map((starts) => {
+      const d = new Int32Array(W * b.height).fill(-1), q = [...starts];
+      for (const st of q) d[st.y * W + st.x] = 0;
+      for (let i = 0; i < q.length; i++) {
+        const p = q[i]!;
+        for (const dir of DIRS) {
+          const n = pt(p.x + dir.x, p.y + dir.y);
+          if (!b.inside(n) || d[n.y * W + n.x] !== -1 || !b.passable(n, Mover.Walker)) continue;
+          d[n.y * W + n.x] = d[p.y * W + p.x]! + 1;
+          q.push(n);
+        }
+      }
+      const beside = (h: { x: number; y: number }) => Math.min(...DIRS.map((dir) => d[(h.y + 2 * dir.y) * W + h.x + 2 * dir.x]!).filter((v) => v >= 0));
+      const out = s.hearths.filter((h) => Math.max(Math.abs(h.x - b.center.x), Math.abs(h.y - b.center.y)) < 36).map(beside).sort((x, y) => x - y);
+      return out;
+    });
+    expect(walks[0]!.length).toBe(9);
+    for (const w of walks.slice(1)) w.forEach((steps, i) => expect(Math.abs(steps - walks[0]![i]!), `brazier ${i}`).toBeLessThanOrEqual(3));
+  });
+
   it("banks a wisp for 1 at a quarter brazier or your own home, 2 at the centre, and not at a rival's home", () => {
     const g = start();
     const quarter = g.braziers.find((z) => z.home === -1 && z.worth === 1)!;
@@ -1273,20 +1297,31 @@ describe("Dark Harvest", () => {
   it("pays 3 in the Harvest Cart and speeds it up, but the cart takes nothing on a light band", () => {
     const g = start();
     while (g.cartShut()) g.step();
-    expect(g.cartSpeed()).toBe(2);
+    expect(g.cartSpeed()).toBe(1);
     const s = g.snapshot().harvest!.cart!;
     // The cart rolls on before wisps are looked at, so put the wisp where it will be.
     const before = g.scores[0]!;
-    put(g, 0, { x: s.x, y: s.y });
+    const lying = put(g, 0, { x: s.x, y: s.y });
+    g.step();
+    // A wisp only lying by the rails is left where it is.
+    expect(g.scores[0]! - before).toBe(0);
+    const now = g.snapshot().harvest!.cart!;
+    lying.pos = lying.prev = pt(now.x, now.y);
+    lying.holder = 1;
     g.step();
     expect(g.scores[0]! - before).toBe(3);
-    expect(g.cartSpeed()).toBe(3);
-    for (let i = 0; i < 18; i++) g.step();
+    // One point in it and it still walks; a second inside ten seconds and it runs, then it settles again.
+    expect(g.cartSpeed()).toBe(1);
+    g.cart!.banks.push({ tick: g.tick, points: 1 });
     expect(g.cartSpeed()).toBe(2);
+    g.cart!.banks.push({ tick: g.tick, points: 5 });
+    expect(g.cartSpeed()).toBe(6);
+    for (let i = 0; i < 18; i++) g.step();
+    expect(g.cartSpeed()).toBe(1);
     // On a band it is shut.
     while (!g.cartShut()) g.step();
     const at = g.snapshot().harvest!.cart!, had = g.scores[1]!;
-    put(g, 1, { x: at.x, y: at.y });
+    put(g, 1, { x: at.x, y: at.y }).holder = 2;
     g.step();
     if (g.cartShut()) expect(g.scores[1]).toBe(had);
   });

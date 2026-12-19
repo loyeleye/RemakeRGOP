@@ -17,8 +17,9 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
-import { TICK_MS, inBlast, sightOf, nightSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
+import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
+import { bandHalf, RAIL_FAT } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
@@ -1575,6 +1576,8 @@ export class World {
     caravans: CaravanView[];
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
+  /** Dark Harvest: the Harvest Cart and its fire. */
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[] } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -1922,6 +1925,145 @@ export class World {
    * Blocked sight in the maze (the rule is `sightOf`; the server sends only what's in it).
    * This darkens what's out of sight; ground you've seen stays, dimmed.
    */
+  /**
+   * Dark Harvest's own ground: the dark of the four quarters, a warm wash down the light bands, the
+   * cart's rails, a small fire in every brazier, and the Harvest Cart (plain shapes until it has a model).
+   */
+  private addHarvest(b: Board, shrine: Shrine, g: THREE.Group) {
+    const plan = shrine.gimmicks.harvest!, W = b.width, H = b.height, S = 8, c = b.center;
+    const cv = document.createElement("canvas");
+    cv.width = W * S;
+    cv.height = H * S;
+    const k = cv.getContext("2d")!;
+    // Painted a pixel at a time, so the bands' edges run straight and fade into the dark over a tile.
+    const img = k.createImageData(W * S, H * S), px = img.data;
+    for (let y = 0; y < H * S; y++)
+      for (let x = 0; x < W * S; x++) {
+        if (b.tiles[Math.floor(y / S) * W + Math.floor(x / S)] === Tile.Edge) continue;
+        const dx = x / S - c.x - 0.5, dy = y / S - c.y - 0.5;
+        const into = bandHalf(plan, dx, dy) - Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2;
+        const lit = Math.min(1, Math.max(0, into + 0.5)), o = (y * W * S + x) * 4;
+        px[o] = 6 + (255 - 6) * lit;
+        px[o + 1] = 8 + (214 - 8) * lit;
+        px[o + 2] = 22 + (140 - 22) * lit;
+        px[o + 3] = 255 * (0.62 + (0.2 - 0.62) * lit);
+      }
+    k.putImageData(img, 0, 0);
+    // The rails: a bed of dark gravel, ties across it, and two lines of worn iron.
+    const N = 1440, mid: [number, number][] = [];
+    for (let i = 0; i <= N; i++) {
+      const t = (2 * Math.PI * i) / N, r = plan.rail * Math.abs(Math.cos(2 * t)) ** RAIL_FAT;
+      mid.push([(c.x + 0.5 + r * Math.sin(t)) * S, (c.y + 0.5 - r * Math.cos(t)) * S]);
+    }
+    const side = (off: number) =>
+      mid.map(([x, y], i) => {
+        const [ax, ay] = mid[Math.max(0, i - 1)]!, [bx, by] = mid[Math.min(N, i + 1)]!;
+        const l = Math.hypot(bx - ax, by - ay) || 1;
+        return [x - ((by - ay) / l) * off, y + ((bx - ax) / l) * off] as [number, number];
+      });
+    const stroke = (pts: [number, number][], col: string, w: number) => {
+      k.strokeStyle = col;
+      k.lineWidth = w;
+      k.lineJoin = k.lineCap = "round";
+      k.beginPath();
+      pts.forEach(([x, y], i) => (i ? k.lineTo(x, y) : k.moveTo(x, y)));
+      k.stroke();
+    };
+    stroke(mid, "rgba(38,30,26,0.9)", S * 0.95);
+    const l = side(-S * 0.3), r = side(S * 0.3);
+    k.strokeStyle = "rgba(92,66,44,0.95)";
+    k.lineWidth = S * 0.16;
+    for (let i = 0; i < N; i += 6) {
+      const [ax, ay] = side(-S * 0.42)[i]!, [bx, by] = side(S * 0.42)[i]!;
+      k.beginPath();
+      k.moveTo(ax, ay);
+      k.lineTo(bx, by);
+      k.stroke();
+    }
+    stroke(l, "rgba(190,180,170,0.95)", S * 0.1);
+    stroke(r, "rgba(190,180,170,0.95)", S * 0.1);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    sheet.rotation.x = -Math.PI / 2;
+    sheet.position.y = 0.03;
+    g.add(sheet);
+
+    // A small fire in every brazier but the centre's, which has the shrine's own.
+    for (const h of shrine.hearths) {
+      if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
+      const x = this.worldX(b, h.x), z = this.worldZ(b, h.y);
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.36, 0.5, 20), new THREE.MeshStandardMaterial({ color: "#5a4636", metalness: 0.5, roughness: 0.55 }));
+      bowl.position.set(x, 0.5, z);
+      bowl.castShadow = true;
+      g.add(bowl);
+      const fire = particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
+      fire.position.set(x, 0.8, z);
+      this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
+      g.add(fire);
+      const glow = glowSprite("#ff8a30", 3.2, 0.22);
+      glow.position.set(x, 1.2, z);
+      g.add(glow);
+    }
+
+    // The Harvest Cart: a flat rail truck carrying a brazier.
+    const cart = new THREE.Group();
+    const wood = new THREE.MeshStandardMaterial({ color: "#6a4526", roughness: 0.9 });
+    const iron = new THREE.MeshStandardMaterial({ color: "#3a3640", metalness: 0.7, roughness: 0.45 });
+    const part = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      cart.add(mesh);
+      return mesh;
+    };
+    part(new THREE.BoxGeometry(1.9, 0.22, 1.2), wood, 0, 0.5, 0);
+    part(new THREE.BoxGeometry(2.0, 0.1, 0.12), iron, 0, 0.42, 0.56);
+    part(new THREE.BoxGeometry(2.0, 0.1, 0.12), iron, 0, 0.42, -0.56);
+    const wheels: THREE.Object3D[] = [];
+    for (const wx of [-0.62, 0.62])
+      for (const wz of [-0.5, 0.5]) {
+        const w = part(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 14), iron, wx, 0.3, wz);
+        w.rotation.x = Math.PI / 2;
+        wheels.push(w);
+      }
+    part(new THREE.CylinderGeometry(0.2, 0.3, 0.5, 12), iron, 0, 0.85, 0);
+    part(new THREE.CylinderGeometry(0.75, 0.4, 0.5, 20), iron, 0, 1.3, 0);
+    const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.9, 0.3, 0.55);
+    fire.position.set(0, 1.6, 0);
+    this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
+    cart.add(fire);
+    const glow = glowSprite("#ffb040", 5, 0.35);
+    glow.position.set(0, 2, 0);
+    cart.add(glow);
+    const light = new THREE.PointLight("#ffb050", 14, 14, 1.6);
+    light.position.set(0, 2.4, 0);
+    cart.add(light);
+    cart.visible = false;
+    g.add(cart);
+    this.harvest = { cart, yaw: 0, wheels };
+  }
+
+  private drawHarvest(st: DrawState, _time: number) {
+    const hv = this.harvest!, c = st.snap.harvest?.cart, b = st.shrine.board;
+    hv.cart.visible = !!c;
+    if (!c) return;
+    const x = c.px + (c.x - c.px) * st.t, y = c.py + (c.y - c.py) * st.t;
+    hv.cart.position.set(this.worldX(b, x), 0, this.worldZ(b, y));
+    if (c.x !== c.px || c.y !== c.py) {
+      const want = Math.atan2(-(c.y - c.py), c.x - c.px);
+      let d = want - hv.yaw;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      hv.yaw += d * 0.2;
+    }
+    hv.cart.rotation.y = hv.yaw;
+    for (const w of hv.wheels) w.rotation.y -= 0.04 * c.speed;
+    // Shut, on a light band: its fire burns low.
+    hv.cart.children.forEach((o) => { if (o instanceof THREE.Points || o instanceof THREE.Sprite) o.visible = !c.shut; });
+  }
+
   private drawShroud(st: DrawState, time: number) {
     const b = st.shrine.board, W = b.width, H = b.height;
     const me = st.snap.players.find((p) => p.id === st.me);
@@ -1944,7 +2086,8 @@ export class World {
     for (const o of sh.hid) o.visible = true;
     sh.hid = [];
     // A nightfall shrine: the dark sheet is the night's, there only while it is night, and it forgets by morning.
-    const byNight = !this.maze;
+    const byHarvest = !!st.snap.harvest;
+    const byNight = !this.maze && !byHarvest;
     if (byNight) {
       const dark = !!st.snap.night?.night;
       const mat = sh.mesh.material as THREE.MeshBasicMaterial;
@@ -1959,7 +2102,7 @@ export class World {
     const key = `${st.snap.tick}:${lit ? 1 : 0}`;
     if (key !== sh.key) {
       sh.key = key;
-      const now = (sh.now = (byNight ? nightSightOf(st.shrine, st.snap, st.me) : sightOf(b, st.snap, (this.maze?.hedges ?? []).map((h) => h.cells), st.me)) ?? sh.now);
+      const now = (sh.now = (byNight ? nightSightOf(st.shrine, st.snap, st.me) : byHarvest ? harvestSightOf(st.shrine, st.snap, st.me) : sightOf(b, st.snap, (this.maze?.hedges ?? []).map((h) => h.cells), st.me)) ?? sh.now);
       const data = sh.tex.image.data as Uint8Array;
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {
@@ -1973,6 +2116,12 @@ export class World {
             // Out to where a nightshade shows, the night looks as it always did: shadows read against it.
             const near = Math.hypot(x - me.x, y - me.y) <= NIGHT.shadeSeen;
             data[o + 3] = open || near || b.tiles[i] === Tile.Edge ? 0 : 185;
+            continue;
+          }
+          if (byHarvest) {
+            // Dark Harvest: the quarters are known ground, only dark; nothing lies over the sky beyond the map.
+            data[o] = 4; data[o + 1] = 6; data[o + 2] = 16;
+            data[o + 3] = open || b.tiles[i] === Tile.Edge ? 0 : 150;
             continue;
           }
           data[o] = 6; data[o + 1] = 12; data[o + 2] = 10;
@@ -3168,6 +3317,7 @@ export class World {
     if (this.village) for (const c of this.village.caravans) this.scene.remove(c.root);
     if (this.village) for (const s of this.village.shades.values()) this.scene.remove(s);
     this.village = null;
+    this.harvest = null;
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
     this.maze = null;
     for (const pf of this.ports) this.dropPort(pf);
@@ -3932,6 +4082,7 @@ export class World {
     this.boardSize.set(W, H);
     if (fieldSet.size) this.addVillage(b, shrine, g, fieldSet, th);
     if (shrine.gimmicks.maze) this.addMaze(b, shrine, g);
+    if (shrine.gimmicks.harvest) this.addHarvest(b, shrine, g);
     if (this.bridges.length) this.bridgeLay = bridgeLayout(b);
     if (this.lamps.length) this.lampLay = lanternLayout(b);
     if (town) {
@@ -5564,6 +5715,7 @@ export class World {
     for (const f of this.floaters) f.obj.position.y = f.y + Math.sin(time * 0.25 * f.drift + f.phase) * 0.8;
     if (this.village) this.drawVillage(st, time);
     if (this.maze) this.drawMaze(st, time);
+    if (this.harvest) this.drawHarvest(st, time);
     this.drawWildlife(st, time);
     const cold = !!st.snap.bonfire;
     for (const f of this.brazierFlames) f.visible = !cold;
@@ -6261,7 +6413,7 @@ export class World {
     }
 
     this.drawPorts(time);
-    if (this.maze || st.shrine.gimmicks.nightfall) this.drawShroud(st, time);
+    if (this.maze || st.shrine.gimmicks.nightfall || st.snap.harvest) this.drawShroud(st, time);
     this.renderer.info.reset();
     this.composer.render();
   }

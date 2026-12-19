@@ -100,13 +100,16 @@ if len(sys.argv)>2:
       if max(abs(x),abs(y))>C-2: put(x,y,'X')
       elif (x,y) in rocks: put(x,y,'#')
   for (x,y) in BRAZ+[(0,0)]+HOMES: put(x,y,'H')
-  for i,(hx,hy) in enumerate(HOMES):
+  # On the four-guild board the guilds go round the corners in turn (NW, NE, SE, SW), so a quarter turn
+  # carries each guild's marks onto the next guild's. With two guilds they take opposite corners (NW, SE).
+  ROUND=sorted(HOMES,key=lambda h:[(-1,-1),(1,-1),(1,1),(-1,1)].index((1 if h[0]>0 else -1,1 if h[1]>0 else -1)))
+  for i,(hx,hy) in enumerate(ROUND):
     # Eight places to stand round the home brazier, and two wisp marks out in the dark either side of the band.
     for k in range(8):
       a=math.pi/8+k*math.pi/4; put(hx+round(3.4*math.cos(a)),hy+round(3.4*math.sin(a)),'1234'[i])
     put(round(hx*0.2),round(hy*0.8),'abcd'[i]); put(round(hx*0.8),round(hy*0.2),'abcd'[i])
   rows=[''.join(r) for r in g]
-  two=[''.join('.' if c in '34cd' else c for c in r) for r in rows]
+  two=[''.join({'2':'.','b':'.','4':'.','d':'.','3':'2','c':'b'}.get(c,c) for c in r) for r in rows]
   import json
   open(sys.argv[2],'w').write('// Written by tools/dark-harvest-plan.py: the Dark Harvest map as drawn. Do not edit by hand.\n'
     +'export const DARK_HARVEST = '+json.dumps({'size':N,'home':HOME,'rail':RAIL,'homes':HOMES,'braziers':BRAZ,'golden':GOLD,'landings':LAND})+' as const;\n'
