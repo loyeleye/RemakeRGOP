@@ -76,7 +76,7 @@ export const MATCH_SECONDS = { min: 60, max: 300, step: 30 } as const;
 export const BONFIRE_SECONDS = { min: 180, max: 1200, step: 30 } as const;
 /** The lengths a match type can be set to. */
 /** Dark Harvest: 3 to 15 minutes, and 6 unless the host says otherwise. */
-export const HARVEST_SECONDS = { min: 180, max: 900, step: 30, start: 360 } as const;
+export const HARVEST_SECONDS = { min: 180, max: 900, step: 30, start: 540 } as const;
 export const secondsRange = (mode: MatchMode) => (mode === "bonfire" ? BONFIRE_SECONDS : mode === "harvest" ? HARVEST_SECONDS : MATCH_SECONDS);
 export const MATCH_TARGET = { min: 5, max: 50, step: 5 } as const;
 /** A race to a score still stops at this many seconds, and the highest score wins. */
