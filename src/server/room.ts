@@ -5,6 +5,7 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
+import type { HarvestOrder } from "../engine/harvest.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
 import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
@@ -261,7 +262,8 @@ export class Room {
         if (!this.game || this.phase !== "playing") return;
         const action = cleanAction(msg.action, this.game.wisps.length, this.game.board.width, this.game.board.height);
         const use = cleanUse(msg.use, this.game.board.width, this.game.board.height);
-        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use });
+        const hv = this.game.cart ? cleanHarvest(msg.hv, this.game.wisps.length, this.game.board.width, this.game.board.height) : undefined;
+        this.game.command(seat.id, { action, toggleRun: !!msg.toggleRun, toggleMode: !!msg.toggleMode, use, hv });
         return;
       }
     }
@@ -480,6 +482,28 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
   const { x, y } = at as Record<string, unknown>;
   if (Number.isInteger(x) && Number.isInteger(y) && (x as number) >= 0 && (y as number) >= 0 && (x as number) < w && (y as number) < h) return { at: { x: x as number, y: y as number }, ...slot };
   return { ...slot };
+}
+
+/** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */
+function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): HarvestOrder | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const int = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < max;
+  switch (r.k) {
+    case "arch":
+    case "unmask":
+      return { k: r.k };
+    case "hover":
+    case "land":
+    case "gaze":
+      return int(r.x, w) && int(r.y, h) ? { k: r.k, x: r.x as number, y: r.y as number } : undefined;
+    case "eat":
+    case "burn":
+      return int(r.wisp, wisps) ? { k: r.k, wisp: r.wisp as number } : undefined;
+    case "strike":
+      return int(r.id, 1e9) ? { k: "strike", id: r.id as number } : undefined;
+  }
+  return undefined;
 }
 
 /** Room codes: 4 letters, no vowels-that-spell-things, no lookalikes. */

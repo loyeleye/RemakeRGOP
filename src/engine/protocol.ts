@@ -2,6 +2,7 @@
 
 import type { Action, GameSnapshot, Guild } from "./game.js";
 import type { ItemSettings, UseItem } from "./powerups.js";
+import type { HarvestOrder } from "./harvest.js";
 
 export const FLAMES = ["amber", "rose", "jade", "frost", "ember", "pearl"] as const;
 export type Flame = (typeof FLAMES)[number];
@@ -97,7 +98,7 @@ export type ClientMsg =
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }
-  | { t: "act"; action?: Action; toggleRun?: boolean; toggleMode?: boolean; use?: UseItem }
+  | { t: "act"; action?: Action; toggleRun?: boolean; toggleMode?: boolean; use?: UseItem; hv?: HarvestOrder }
   | { t: "lobby" }
   | { t: "ping"; at: number };
 

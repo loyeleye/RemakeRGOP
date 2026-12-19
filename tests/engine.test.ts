@@ -1,4 +1,4 @@
-import { railLoop } from "../src/engine/harvest.js";
+import { HARVEST, railLoop } from "../src/engine/harvest.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
@@ -1337,6 +1337,185 @@ describe("Dark Harvest", () => {
     const cart = g.snapshot().harvest!.cart!;
     me.pos = me.prev = pt(cart.x + 2, cart.y + 2);
     expect(g.snapshotFor(1).harvest!.cart).not.toBeNull();
+  });
+});
+
+describe("Dark Harvest roles", () => {
+  const roster = [1, 2, 3, 4, 5, 6].map((id) => ({ id, guild: (id < 5 ? 0 : 1) as 0 | 1, name: `P${id}` }));
+  const start = () => new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, roundTicks: 5000 });
+  const who = (g: Game, id: number) => g.players.find((p) => p.id === id)!;
+  const set = (g: Game, id: number, x: number, y: number) => {
+    const p = who(g, id);
+    p.pos = p.prev = pt(x, y);
+    return p;
+  };
+  const steps = (g: Game, n: number) => {
+    for (let i = 0; i < n; i++) g.step();
+  };
+  /** Player `id` takes a mask and comes down at (x, y). */
+  const mask = (g: Game, id: number, x: number, y: number) => {
+    const p = who(g, id), arch = g.arches[p.guild]!;
+    p.pos = p.prev = arch;
+    g.command(id, { hv: { k: "arch" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    g.command(id, { hv: { k: "land", x, y } });
+    g.step();
+    expect(p.hv!.role).toBe("landing");
+    steps(g, HARVEST.warn);
+    expect(p.hv!.role).toBe("mask");
+    expect(p.pos).toEqual(pt(x, y));
+    return p;
+  };
+  // Open ground in the top quarter, clear of thickets, found by looking.
+  const open = (g: Game, cx: number, cy: number) => {
+    for (let r = 0; r < 12; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          const q = pt(cx + dx, cy + dy);
+          if ([-3, -2, -1, 0, 1, 2, 3].every((k) => g.canLand(pt(q.x + k, q.y)) && g.canLand(pt(q.x, q.y + k)))) return q;
+        }
+    throw new Error("no open ground");
+  };
+
+  it("a gatherer at the arch takes a mask: a look, a marked landing, and down they come, unseen until then", () => {
+    const g = start(), spot = open(g, 50, 14);
+    const p = who(g, 1);
+    // Away from the arch nothing happens.
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    p.pos = p.prev = g.arches[0]!;
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    // Rivals aren't sent them; pointing at the dark shows them the ground there.
+    expect(g.snapshotFor(5).players.some((q) => q.id === 1)).toBe(false);
+    set(g, 5, spot.x + 2, spot.y);
+    expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(false);
+    g.command(1, { hv: { k: "hover", x: spot.x, y: spot.y } });
+    g.step();
+    expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(true);
+    // The light is no place to land.
+    g.command(1, { hv: { k: "land", x: 20, y: 20 } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    g.command(1, { hv: { k: "land", x: spot.x, y: spot.y } });
+    g.step();
+    expect(p.hv!.role).toBe("landing");
+    // The rival standing there sees the mark.
+    expect(g.snapshotFor(5).harvest!.marks).toHaveLength(1);
+    steps(g, HARVEST.warn);
+    expect(p.hv!.role).toBe("mask");
+    expect(g.snapshotFor(5).players.find((q) => q.id === 1)?.hv?.role).toBe("mask");
+  });
+
+  it("nobody chooses for ever, and only three of a guild wear masks at once", () => {
+    const g = start();
+    for (const id of [1, 2, 3, 4]) {
+      who(g, id).pos = who(g, id).prev = g.arches[0]!;
+      g.command(id, { hv: { k: "arch" } });
+    }
+    g.step();
+    expect([1, 2, 3, 4].map((id) => who(g, id).hv!.role)).toEqual(["choosing", "choosing", "choosing", "gatherer"]);
+    steps(g, HARVEST.choose + HARVEST.warn + 1);
+    for (const id of [1, 2, 3]) {
+      expect(who(g, id).hv!.role).toBe("mask");
+      expect(g.canLand(who(g, id).pos)).toBe(true);
+    }
+  });
+
+  it("a mask keeps to its quarter, and its gaze sends a gatherer home and eats rival wisps", () => {
+    const g = start(), spot = open(g, 50, 16);
+    const m = mask(g, 1, spot.x, spot.y);
+    // Ordered across the light, it gets as near as its quarter lets it and no farther.
+    g.command(1, { action: { kind: "walk", to: pt(80, 50) } });
+    steps(g, 60);
+    expect(g.canLand(m.pos)).toBe(true);
+    expect(m.hv!.quarter).toBe(0);
+    expect(m.pos.y).toBeLessThan(50);
+    // Back in the open: a rival and a rival wisp three tiles east, in plain view.
+    m.pos = m.prev = spot;
+    g.command(1, { action: { kind: "idle" } });
+    g.step();
+    const rival = set(g, 5, spot.x + 3, spot.y);
+    const home = g.shrine.starts[1]![0]!;
+    const w = g.wisps.find((q) => q.guild === 1)!;
+    w.pos = w.prev = pt(spot.x + 2, spot.y + 1);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.gazeCharge);
+    // Still charging: a step out of the way is all it takes.
+    expect(rival.pos).toEqual(pt(spot.x + 3, spot.y));
+    steps(g, 2);
+    expect(cheb(rival.pos, home)).toBeLessThanOrEqual(3);
+    expect(cheb(w.pos, pt(spot.x + 2, spot.y + 1))).toBeGreaterThan(0);
+    // A mask's own staff does nothing.
+    g.command(1, { action: { kind: "staff", wisp: g.wisps.findIndex((q) => q.guild === 0) } });
+    g.step();
+    expect(m.beam).toBeNull();
+  });
+
+  it("a mask eats a still rival wisp it stands by in four ticks, and takes the mask off in five", () => {
+    const g = start(), spot = open(g, 50, 16);
+    const m = mask(g, 1, spot.x, spot.y);
+    const i = g.wisps.findIndex((q) => q.guild === 1), w = g.wisps[i]!;
+    w.pos = w.prev = pt(spot.x + 3, spot.y);
+    g.command(1, { hv: { k: "eat", wisp: i } });
+    while (cheb(m.pos, w.pos) > 1) g.step();
+    // The count starts on its first whole tick beside the wisp.
+    steps(g, HARVEST.eat);
+    expect(w.pos).toEqual(pt(spot.x + 3, spot.y));
+    steps(g, 2);
+    expect(w.pos).not.toEqual(pt(spot.x + 3, spot.y));
+    const at = m.pos;
+    g.command(1, { hv: { k: "unmask" } });
+    steps(g, HARVEST.back);
+    expect(m.hv!.role).toBe("mask");
+    steps(g, 2);
+    expect(m.hv!.role).toBe("gatherer");
+    expect(m.pos).toEqual(at);
+  });
+
+  it("burning a wisp of your own makes a defender, who loses a flame to a gaze and puts a mask out from behind", () => {
+    const g = start(), spot = open(g, 50, 16);
+    const m = mask(g, 1, spot.x, spot.y);
+    const d = set(g, 5, spot.x + 3, spot.y);
+    const i = g.wisps.findIndex((q) => q.guild === 1), w = g.wisps[i]!;
+    w.pos = w.prev = pt(spot.x + 3, spot.y + 2);
+    g.command(5, { hv: { k: "burn", wisp: i } });
+    g.step();
+    expect(d.hv!.defUntil - g.tick).toBe(HARVEST.defFor);
+    expect(d.hv!.flames).toBe(3);
+    expect(w.pos).not.toEqual(pt(spot.x + 3, spot.y + 2));
+    // A gaze costs a flame, not the walk home.
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.gazeCharge + 2);
+    expect(d.pos).toEqual(pt(spot.x + 3, spot.y));
+    expect(d.hv!.flames).toBe(2);
+    // From in front, the strike does nothing. The mask still faces east.
+    g.command(5, { hv: { k: "strike", id: 1 } });
+    steps(g, 3);
+    expect(m.hv!.role).toBe("mask");
+    // Round behind it, it goes out; it is home again after the wait, and the arch is shut to it.
+    d.pos = d.prev = pt(spot.x - 1, spot.y);
+    g.command(5, { hv: { k: "strike", id: 1 } });
+    g.step();
+    expect(m.hv!.role).toBe("down");
+    expect(g.snapshotFor(5).players.some((q) => q.id === 1)).toBe(false);
+    steps(g, HARVEST.down + 1);
+    expect(m.hv!.role).toBe("gatherer");
+    expect(cheb(m.pos, g.shrine.starts[0]![0]!)).toBeLessThanOrEqual(3);
+    m.pos = m.prev = g.arches[0]!;
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(m.hv!.role).toBe("gatherer");
+    steps(g, HARVEST.lock);
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(m.hv!.role).toBe("choosing");
+    // And the defender's time runs out.
+    steps(g, HARVEST.defFor);
+    expect(d.hv!.defUntil).toBe(0);
   });
 });
 

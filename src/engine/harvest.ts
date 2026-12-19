@@ -16,7 +16,75 @@ export interface HarvestPlan {
  * (5) sends it off at 4.
  * In the dark a lamplighter sees `see` tiles round themselves and `seeWisp` round their guild's wisps.
  */
-export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5 } as const;
+export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
+  maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
+  gazeCharge: 5, gazeLen: 7, eat: 4, defFor: 25, flames: 3, arch: 6 } as const;
+
+/**
+ * The roles. Everyone starts a gatherer. At the curtained arch at home (`arch` tiles past the home
+ * brazier, toward the corner) a gatherer may take a mask, if fewer than `maskCap` of the guild wear
+ * one: they have `choose` ticks to pick a landing spot in the dark, seeing `hoverSee` tiles round where
+ * they point, a mark shows there for `warn` ticks, and they come down an Offspring. A mask stays in the
+ * quarter it landed in and sees `maskSee` tiles. Its gaze charges `gazeCharge` ticks, then reaches
+ * `gazeLen` tiles: rival gatherers go home, rival wisps are eaten, a defender loses a flame. Standing
+ * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck
+ * from behind by a defender is out for `down` ticks, then home, and the arch is shut to them for `lock`.
+ * Burning one of your own wisps makes you a defender for `defFor` ticks with `flames` flames.
+ */
+export type HarvestOrder =
+  | { k: "arch" }
+  | { k: "hover"; x: number; y: number }
+  | { k: "land"; x: number; y: number }
+  | { k: "gaze"; x: number; y: number }
+  | { k: "eat"; wisp: number }
+  | { k: "unmask" }
+  | { k: "burn"; wisp: number }
+  | { k: "strike"; id: number };
+
+export interface HarvestRole {
+  role: "gatherer" | "choosing" | "landing" | "mask" | "down";
+  /** The tick this role's clock started (choosing, landing, down). */
+  since: number;
+  hover: Pt | null;
+  land: Pt | null;
+  quarter: number;
+  /** A mask's facing, in radians (0 is east, a quarter turn is south). */
+  face: number;
+  /** The gaze: where it is aimed and the tick it goes off. */
+  charge: { aim: number; at: number } | null;
+  /** The tick its gaze last went off. */
+  gazed: number;
+  eat: { wisp: number; since: number } | null;
+  /** The tick it began taking the mask off, or -1. */
+  back: number;
+  /** Defender until this tick, with this many flames. */
+  defUntil: number;
+  flames: number;
+  /** The arch is shut to them until this tick. */
+  lock: number;
+  /** A defender's order to strike this mask. */
+  strike: number | null;
+}
+
+/** Is `at` inside a mask's gaze from `pos` facing `face`? A cone `gazeLen` tiles long. */
+export function inGaze(pos: Pt, face: number, at: Pt): boolean {
+  const dx = at.x - pos.x, dy = at.y - pos.y;
+  const along = dx * Math.cos(face) + dy * Math.sin(face);
+  const off = Math.abs(-dx * Math.sin(face) + dy * Math.cos(face));
+  return along > 0 && along <= HARVEST.gazeLen + 0.5 && off <= 0.6 + along * 0.22;
+}
+
+/** Is `from` behind someone at `pos` who faces `face`? (In the back half, and not square to the side.) */
+export function isBehind(pos: Pt, face: number, from: Pt): boolean {
+  const dx = from.x - pos.x, dy = from.y - pos.y, l = Math.hypot(dx, dy) || 1;
+  return (dx * Math.cos(face) + dy * Math.sin(face)) / l <= -0.5;
+}
+
+/** The curtained arch of the home at `home`: toward the map's corner from the home brazier. */
+export function archOf(board: Board, home: Pt): Pt {
+  const c = board.center;
+  return pt(home.x + Math.sign(home.x - c.x) * HARVEST.arch, home.y + Math.sign(home.y - c.y) * HARVEST.arch);
+}
 
 /** Half the width of a light band at (dx, dy) from the centre: wide at the homes, a tile at the centre. */
 export function bandHalf(plan: HarvestPlan, dx: number, dy: number): number {
