@@ -1448,6 +1448,12 @@ describe("Dark Harvest", () => {
     rival.pos = rival.prev = bare;
     me.pos = me.prev = pt(bare.x + far, bare.y);
     expect(seen()).toBe(true);
+    // A mask sees into the grass twice as far as a lamplighter.
+    rival.pos = rival.prev = hid;
+    me.pos = me.prev = pt(hid.x + far, hid.y);
+    me.hv = { ...me.hv!, role: "mask", quarter: quarterOf(plan, hid.x - c.x, hid.y - c.y) };
+    expect(HARVEST.grassSeeMask).toBeGreaterThanOrEqual(far);
+    expect(seen()).toBe(true);
     // And a guild-mate in the grass is never hidden from their own side.
     expect(g.snapshotFor(2).players.some((p) => p.id === 2)).toBe(true);
   });

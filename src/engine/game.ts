@@ -4093,10 +4093,10 @@ export class Game {
       const W = this.board.width, self = whole.players.find((p) => p.id === id)!, guild = self.guild;
       const at = (x: number, y: number) => seen[Math.round(y) * W + Math.round(x)] === 1;
       const cart = whole.harvest.cart, hv = whole.harvest;
-      // The long grass hides whoever stands in it, mask or lamplighter, from any rival more than a few tiles off.
+      // The long grass hides whoever stands in it, mask or lamplighter, from any rival more than a few tiles off. A mask's eyes are keener: it sees into the grass twice as far.
       const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
       const hidden = (p: GameSnapshot["players"][number]) =>
-        inGrass(plan, Math.round(p.x) - c.x, Math.round(p.y) - c.y) && Math.max(Math.abs(p.x - self.x), Math.abs(p.y - self.y)) > HARVEST.grassSee;
+        inGrass(plan, Math.round(p.x) - c.x, Math.round(p.y) - c.y) && Math.max(Math.abs(p.x - self.x), Math.abs(p.y - self.y)) > (self.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee);
       // Someone in the arch, coming down or struck out is nowhere to be seen (but by themselves).
       const out = (p: GameSnapshot["players"][number]) => !!p.hv && p.hv.role !== "gatherer" && p.hv.role !== "mask";
       return {
