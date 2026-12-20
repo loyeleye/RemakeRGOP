@@ -355,6 +355,9 @@ export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
  */
 const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, core: "#ffffff" };
 const SPENT = new THREE.Color("#5a5d63");
+/** Dark Harvest: a mask sees its own guild's wisps as dim hollow rings, turned to face the view. */
+const WISP_RING_GEO = new THREE.RingGeometry(0.24, 0.33, 28);
+const WISP_RING_MAT = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
 
 /**
  * The Sogni offspring, a drop-in for the original (same joints, clips and nodes). Every offspring in Thornwood Maze
@@ -1515,6 +1518,8 @@ interface PlayerRig {
   /** The last tick the rules had them on a lantern line, and the tick that ride began (when they stepped onto its post). */
   rideTick: number;
   rideStart: number;
+  /** Dark Harvest: the white glow a mask sees round a rival lamplighter, made the first time one is seen so. */
+  prey: THREE.Sprite | null;
 }
 
 /**
@@ -1679,6 +1684,9 @@ interface WispRig {
   trail: THREE.Points;
   lastX: number;
   lastY: number;
+  /** How it is drawn now: 0 as itself, 1 a dim hollow ring, 2 bright white. The last two are what a mask sees. */
+  look: 0 | 1 | 2;
+  ring: THREE.Mesh | null;
 }
 
 /** One caravan as drawn: its model, lantern glass and light, the pool it throws at night, and its camels' walk. */
@@ -6983,7 +6991,7 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9 };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9, prey: null };
     root.add(rig.worn.group);
     this.dressPlayer(rig);
     return rig;
@@ -7175,7 +7183,22 @@ export class World {
     root.add(trail);
     this.timeUniforms.push((trail.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     this.scene.add(root);
-    return { root, core, halo, glow: 0, guild, trail, lastX: NaN, lastY: NaN };
+    return { root, core, halo, glow: 0, guild, trail, lastX: NaN, lastY: NaN, look: 0, ring: null };
+  }
+
+  /** Changes how a wisp is drawn: as itself in its guild's colour, or as a mask sees it (see WispRig.look). */
+  private wispLook(rig: WispRig, look: 0 | 1 | 2) {
+    rig.look = look;
+    const col = look === 2 ? "#ffffff" : GUILD_COLORS[rig.guild]!;
+    (rig.core.material as THREE.MeshBasicMaterial).color.set(col).multiplyScalar(3);
+    // (White lights all three channels at once, so its halo is turned down to glow about as wide as a guild's does.)
+    rig.halo.material.color.set(col).multiplyScalar(look === 2 ? 1.3 : 2);
+    rig.core.visible = rig.halo.visible = rig.trail.visible = look !== 1;
+    if (look === 1 && !rig.ring) {
+      rig.ring = new THREE.Mesh(WISP_RING_GEO, WISP_RING_MAT);
+      rig.root.add(rig.ring);
+    }
+    if (rig.ring) rig.ring.visible = look === 1;
   }
 
   // -------------------------------------------------------------- frame
@@ -7393,6 +7416,12 @@ export class World {
     }
     const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, st.t);
 
+    // Dark Harvest, behind a mask: the view is grey, so brightness carries what colour did. Rival wisps and rival
+    // lamplighters glow bright white. The mask's own guild is dim, and its own wisps are dim hollow rings, so it
+    // can tell at a glance which wisps are there to be eaten. (A golden wisp keeps its own look.)
+    const viewer = st.snap.harvest ? st.snap.players.find((p) => p.id === st.me) : undefined;
+    const maskEyes = viewer?.hv?.role === "mask" ? viewer.guild : -1;
+
     // Wisps.
     const seenW = new Set<number>();
     const wispPos = new Map<number, THREE.Vector3>();
@@ -7420,6 +7449,13 @@ export class World {
       rig.halo.material.opacity = 0.85 * s;
       rig.glow = 6 * s;
       rig.guild = w.guild;
+      const look = maskEyes < 0 || w.gold ? 0 : w.guild === maskEyes ? 1 : 2;
+      if (look !== rig.look) this.wispLook(rig, look);
+      if (look === 1) {
+        rig.glow = 0;
+        rig.ring!.quaternion.copy(this.cam.three.quaternion);
+        rig.ring!.scale.setScalar(s * (st.hoverWisp === w.id ? 1.3 : 1));
+      }
       if (w.rim > 0) rimPulse = Math.max(rimPulse, 1);
       wispPos.set(w.id, rig.root.position.clone());
       this.wispDrawn.set(w.id, { x, y, h: 0.75 + this.groundY(b, x, y) });
@@ -7795,6 +7831,16 @@ export class World {
         const k = Math.min(1, ((rig.spentUntil - time) / PORT_LOOK.spent) * 1.6);
         rig.lantern.material.color.lerp(SPENT, k).multiplyScalar(1 - 0.55 * k);
       }
+      // Behind a mask: a rival lamplighter glows bright white, and the mask's own guild is dim.
+      const prey = maskEyes >= 0 && p.guild !== maskEyes && p.hv?.role === "gatherer";
+      if (prey) rig.lantern.material.color.set("#ffffff").multiplyScalar(2.2);
+      else if (maskEyes >= 0 && p.guild === maskEyes) (rig.lantern.material.color.multiplyScalar(0.3), (rig.ring.material as THREE.MeshBasicMaterial).color.multiplyScalar(0.35));
+      if (prey && !rig.prey) {
+        rig.prey = glowSprite("#ffffff", 2.4, 0.2);
+        rig.prey.position.y = 0.95;
+        rig.root.add(rig.prey);
+      }
+      if (rig.prey) rig.prey.visible = prey;
       // No walk across the map: they are there at once.
       const x = p.port ? p.x : lerp(p.px, p.x);
       const y = p.port ? p.y : lerp(p.py, p.y);
