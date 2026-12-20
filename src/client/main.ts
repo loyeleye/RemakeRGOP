@@ -880,6 +880,8 @@ let hvAim: "gaze" | "jump" | "dash" | null = null;
  */
 let tentAsked = 0;
 let tentDone = false;
+/** When a mask was picked from it, until the room has taken me through the arch (or a moment passes and it hasn't). */
+let wearAsked = 0;
 /** The mask the picker has in hand, and the last one I wore: that is the one it opens on. */
 let pickKind: MaskKind = "standard";
 let wornKind: MaskKind = "standard";
@@ -983,7 +985,7 @@ function renderHarvest() {
     bar.hidden = note.hidden = true;
     hvKey = hvRole = "";
     hvAim = null;
-    tentAsked = 0;
+    tentAsked = wearAsked = 0;
     tentDone = false;
     renderMaskPick(undefined);
     return;
@@ -1014,10 +1016,13 @@ function renderHarvest() {
     hvSpot = null;
     hvZoomed = false;
   }
-  // Asked to step inside, and the room hasn't let me: the arch filled, or shut, in the moment between.
-  if (tentAsked && performance.now() - tentAsked > 1500) {
-    tentAsked = 0;
-    if (h.role === "gatherer" && !tentDone) toast(h.full ? "The arch is full: three of your guild are behind masks" : "The arch didn't open");
+  // Asked to step inside, or to go through with a mask, and the room hasn't let me: the arch filled, or shut, in
+  // the moment between. A full arch is plain as soon as the room says so; anything else is given a moment first.
+  const asked = tentAsked || wearAsked;
+  if (asked && (h.role !== "gatherer" || h.full || performance.now() - asked > 1500)) {
+    const refused = h.role === "gatherer" && (wearAsked > 0 || !tentDone);
+    tentAsked = wearAsked = 0;
+    if (refused) toast(h.full ? "The arch is full: three of your guild are behind masks" : "The arch didn't open");
   }
   renderMaskPick(h);
   // The quarter is chosen: the view moves in on it.
@@ -1108,6 +1113,7 @@ $("hv-bar").addEventListener("click", (e) => {
     act({ hv: { k: "tent" } });
     tentAsked = performance.now();
     tentDone = false;
+    wearAsked = 0;
     hvAim = null;
   } else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
@@ -1189,12 +1195,13 @@ function wearMask(kind: MaskKind) {
   act({ hv: { k: "arch", kind } });
   tentAsked = 0;
   tentDone = true;
+  wearAsked = performance.now();
   renderMaskPick(undefined);
 }
 /** Back out of the arch with no mask. */
 function leaveTent() {
   act({ hv: { k: "leave" } });
-  tentAsked = 0;
+  tentAsked = wearAsked = 0;
   tentDone = true;
   renderMaskPick(undefined);
 }
