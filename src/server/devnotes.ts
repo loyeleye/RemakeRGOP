@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
+import { noteName } from "../client/devnote-name.js";
 
 const REPO = join(import.meta.dirname, "../..");
 export const NOTES_DIR = join(REPO, ".devnotes");
@@ -38,11 +39,7 @@ export async function saveDevNote(req: IncomingMessage): Promise<string> {
   const png = typeof body.png === "string" ? body.png : null;
   delete body.png;
 
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-  const slug = note.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "") || "note";
-  const name = `${stamp}-${slug}`;
+  const name = noteName(note);
 
   await mkdir(NOTES_DIR, { recursive: true });
   let screenshot: string | null = null;
