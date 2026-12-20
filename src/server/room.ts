@@ -484,28 +484,34 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
   return { ...slot };
 }
 
+/**
+ * What each Dark Harvest order carries besides its name. Every order the engine knows has to be listed here
+ * (the type sees to that), or the room would drop it and the button for it would do nothing.
+ */
+const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "quarter" | "spot" | "wisp" | "player"> = {
+  arch: "nothing", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", eat: "wisp", burn: "wisp", strike: "player",
+};
+
 /** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */
 function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): HarvestOrder | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const r = raw as Record<string, unknown>;
   const int = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < max;
-  switch (r.k) {
-    case "arch":
-    case "unmask":
-      return { k: r.k };
+  const k = typeof r.k === "string" && Object.hasOwn(HARVEST_ORDERS, r.k) ? (r.k as HarvestOrder["k"]) : undefined;
+  if (!k) return undefined;
+  const order = (o: object) => ({ k, ...o }) as HarvestOrder;
+  switch (HARVEST_ORDERS[k]) {
+    case "nothing":
+      return order({});
     case "quarter":
-      return int(r.q, 4) ? { k: "quarter", q: r.q as number } : undefined;
-    case "hover":
-    case "land":
-    case "gaze":
-      return int(r.x, w) && int(r.y, h) ? { k: r.k, x: r.x as number, y: r.y as number } : undefined;
-    case "eat":
-    case "burn":
-      return int(r.wisp, wisps) ? { k: r.k, wisp: r.wisp as number } : undefined;
-    case "strike":
-      return int(r.id, 1e9) ? { k: "strike", id: r.id as number } : undefined;
+      return int(r.q, 4) ? order({ q: r.q }) : undefined;
+    case "spot":
+      return int(r.x, w) && int(r.y, h) ? order({ x: r.x, y: r.y }) : undefined;
+    case "wisp":
+      return int(r.wisp, wisps) ? order({ wisp: r.wisp }) : undefined;
+    case "player":
+      return int(r.id, 1e9) ? order({ id: r.id }) : undefined;
   }
-  return undefined;
 }
 
 /** Room codes: 4 letters, no vowels-that-spell-things, no lookalikes. */

@@ -1,6 +1,7 @@
 import { TOKEN_RATES, multicastWeights } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
+import { HARVEST } from "../src/engine/harvest.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
@@ -267,6 +268,75 @@ describe("room", () => {
     expect(sa.harvest).toBeDefined();
     expect(sa.wisps.filter((w) => w.guild === mine)).toHaveLength(26);
     expect(sa.wisps.filter((w) => w.guild !== mine).length).toBeLessThan(26);
+  });
+
+  it("Dark Harvest: every order a role can give goes through the room to the game, the mask's jump among them", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players.find((p) => p.name === "Ada")!, bo = game.players.find((p) => p.name === "Bo")!;
+    const order = (c: { send(m: object): void }, hv: object) => {
+      c.send({ t: "act", hv });
+      clock.fire();
+    };
+    // Open ground in the top quarter, with room round it.
+    let spot = { x: 0, y: 0 };
+    find: for (let y = 20; y < 60; y++)
+      for (let x = 80; x < 120; x++)
+        if ([-4, -3, -2, -1, 0, 1, 2, 3, 4].every((k) => game.canLand({ x: x + k, y } as never) && game.canLand({ x, y: y + k } as never))) {
+          spot = { x, y };
+          break find;
+        }
+    expect(spot.y).toBeGreaterThan(0);
+    // The arch, a quarter, a look, a landing.
+    ada.pos = ada.prev = game.arches[ada.guild]!;
+    order(a, { k: "arch" });
+    expect(ada.hv!.role).toBe("choosing");
+    order(a, { k: "quarter", q: 0 });
+    expect(ada.hv!.quarter).toBe(0);
+    order(a, { k: "hover", ...spot });
+    expect(ada.hv!.hover).toEqual(spot);
+    order(a, { k: "land", ...spot });
+    expect(ada.hv!.role).toBe("landing");
+    for (let i = 0; i < HARVEST.warn; i++) clock.fire();
+    expect(ada.hv!.role).toBe("mask");
+    // What isn't an order is dropped: an unknown name, a spot off the board, a wisp that doesn't exist.
+    for (const hv of [{ k: "fly", x: 1, y: 1 }, { k: "gaze", x: -1, y: 5 }, { k: "gaze", x: 5 }, { k: "jump", x: 5, y: 1e9 }, { k: "eat", wisp: 9999 }, { k: "toString" }, "arch", null]) {
+      const before = JSON.stringify(ada.hv);
+      order(a, hv as object);
+      expect(JSON.stringify(ada.hv)).toBe(before);
+      expect(ada.pos).toEqual(spot);
+    }
+    // A gaze, then a jump, which calls the gaze off and carries it away.
+    order(a, { k: "gaze", x: spot.x + 3, y: spot.y });
+    expect(ada.hv!.charge).not.toBeNull();
+    order(a, { k: "jump", x: spot.x, y: spot.y + 4 });
+    expect(ada.hv!.charge).toBeNull();
+    expect(ada.hv!.jump).not.toBeNull();
+    for (let i = 0; i < HARVEST.jumpCharge; i++) clock.fire();
+    expect(ada.pos).toEqual({ x: spot.x, y: spot.y + 4 });
+    // Eating a rival wisp it stands by.
+    const theirs = game.wisps.findIndex((w) => w.guild === bo.guild);
+    game.wisps[theirs]!.pos = game.wisps[theirs]!.prev = { x: ada.pos.x + 1, y: ada.pos.y } as never;
+    order(a, { k: "eat", wisp: theirs });
+    expect(ada.hv!.eat?.wisp).toBe(theirs);
+    // The rival kindles a wisp of their own and is told to strike the mask.
+    bo.pos = bo.prev = { x: spot.x - 3, y: spot.y } as never;
+    const fuel = game.wisps.findIndex((w, i) => w.guild === bo.guild && i !== theirs);
+    game.wisps[fuel]!.pos = game.wisps[fuel]!.prev = { x: spot.x - 4, y: spot.y } as never;
+    order(b, { k: "burn", wisp: fuel });
+    expect(bo.hv!.defUntil).toBeGreaterThan(game.tick);
+    order(b, { k: "strike", id: ada.id });
+    expect(bo.hv!.strike).toBe(ada.id);
+    // And the mask comes off.
+    order(a, { k: "unmask" });
+    expect(ada.hv!.back).toBeGreaterThanOrEqual(0);
   });
 
   it("Thornwood Maze is redrawn for every round, and tells each screen which maze it is", () => {
