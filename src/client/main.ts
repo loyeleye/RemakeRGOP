@@ -891,7 +891,7 @@ let wornKind: MaskKind = "standard";
 let pickKey = "";
 /** The four masks as the arch offers them: a name, and what it does. */
 const MASK_NAMES: Record<MaskKind, { name: string; tip: string }> = {
-  standard: { name: "Standard", tip: `A wide gaze that sends rivals home and eats their wisps. Jumps up to ${HARVEST.jump} tiles.` },
+  standard: { name: "Leaper", tip: `A wide gaze that sends rivals home and eats their wisps. Jumps up to ${HARVEST.jump} tiles.` },
   fist: { name: "Fist", tip: `Slow. Grabs any rival it touches, and dashes ${HARVEST.fistDash} tiles after a wind-up. Its gaze is slower and reaches farther.` },
   needle: { name: "Needle eye", tip: "Half as fast again as a runner. A quick gaze down a line one tile wide. That gaze doesn't eat wisps." },
   cage: { name: "Cage", tip: `Slow, and unseen until the last moments of its catch, though rivals nearby hear it open. It catches everyone and every wisp within ${MASK.cage.len} tiles.` },
