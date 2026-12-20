@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { HARVEST, quarterOf } from "../engine/harvest.js";
+import { HARVEST, MASK, MASK_KINDS, quarterOf, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -869,7 +869,16 @@ let hoverWisp: number | null = null;
 let minimapRect = { x: 0, y: 0, w: 0, h: 0 };
 
 // ---- Dark Harvest: what a tap means in each role, and the role's buttons.
-let hvAim: "gaze" | "jump" | "burn" | null = null;
+let hvAim: "gaze" | "jump" | "dash" | "burn" | null = null;
+/** By the arch: the four masks are laid out to pick from. */
+let hvPick = false;
+/** The four masks as the arch offers them: a name, what it does in a few words (for a phone), and in full (for a mouse). */
+const MASK_NAMES: Record<MaskKind, { name: string; does: string; tip: string }> = {
+  standard: { name: "Standard", does: "wide gaze, jumps", tip: "A wide gaze that sends rivals home and eats their wisps. Jumps up to 10 tiles." },
+  fist: { name: "Fist", does: "slow, grabs, dashes", tip: "Slow. Grabs any rival it touches, and dashes 4 tiles after a wind-up. Its gaze is slower and reaches farther." },
+  needle: { name: "Needle eye", does: "fast, thin gaze", tip: "Half as fast again as a runner. A quick gaze down a line one tile wide. That gaze doesn't eat wisps." },
+  cage: { name: "Cage", does: "unseen, catches round it", tip: "Slow, and nobody sees it until it opens. Then it catches everyone and every wisp within 2 tiles." },
+};
 let hvSpot: { x: number; y: number } | null = null;
 let hvHover = { x: -1, y: -1, at: 0 };
 /** Where my gaze was last aimed, and when: a mouse steers it by moving. */
@@ -913,7 +922,7 @@ function harvestTap(sx: number, sy: number): boolean {
   }
   if (h.role === "landing" || h.role === "down") return true;
   if (h.role === "mask") {
-    if (hvAim === "gaze" || hvAim === "jump") {
+    if (hvAim === "gaze" || hvAim === "jump" || hvAim === "dash") {
       act({ hv: { k: hvAim, ...at } });
       hvAim = null;
       hvSteer = { ...at, at: performance.now() };
@@ -921,7 +930,8 @@ function harvestTap(sx: number, sy: number): boolean {
     }
     const t = targetAt(sx, sy);
     const w = t?.wisp != null ? snap.wisps.find((q) => q.id === t.wisp) : undefined;
-    if (w && w.guild !== mine.guild) act({ hv: { k: "eat", wisp: w.id } });
+    // A rival wisp: the masks that can eat one from beside it go and do so. The others just walk there.
+    if (w && w.guild !== mine.guild && MASK[h.kind ?? "standard"].beside) act({ hv: { k: "eat", wisp: w.id } });
     else act({ action: { kind: "walk", to: at } });
     return true;
   }
@@ -953,6 +963,7 @@ function renderHarvest() {
     bar.hidden = note.hidden = true;
     hvKey = hvRole = "";
     hvAim = null;
+    hvPick = false;
     return;
   }
   if (h.role !== hvRole) {
@@ -973,6 +984,7 @@ function renderHarvest() {
     if (h.role === "landing") cam.follow = false;
     hvRole = h.role;
     hvAim = null;
+    hvPick = false;
     hvSpot = null;
     hvZoomed = false;
   }
@@ -984,7 +996,7 @@ function renderHarvest() {
     cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
     cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
   }
-  const btns: { k: string; label: string; tip?: string; on?: boolean; off?: boolean }[] = [];
+  const btns: { k: string; label: string; sub?: string; tip?: string; on?: boolean; off?: boolean }[] = [];
   let text = "";
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
@@ -994,29 +1006,50 @@ function renderHarvest() {
   } else if (h.role === "landing") text = `Landing in ${hvSecs(h.left)}s`;
   else if (h.role === "down") text = `Your mask was put out. Back home in ${hvSecs(h.left)}s`;
   else if (h.role === "mask") {
-    const touch = document.body.classList.contains("touch");
+    const touch = document.body.classList.contains("touch"), tap = touch ? "Tap" : "Click";
+    const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined;
     if (h.back !== undefined) text = `Taking the mask off: ${hvSecs(h.back)}s. Any order calls it off`;
-    else if (hvAim === "gaze") text = gazing ? "Tap where to turn your gaze" : "Click where to gaze";
+    else if (h.stuck !== undefined) text = `You caught nobody. Stuck for ${hvSecs(h.stuck)}s, your back open`;
+    else if (hvAim === "gaze") text = kind === "needle" ? `${tap} where to look: a line 6 tiles long and one wide` : gazing ? "Tap where to turn your gaze" : "Click where to gaze";
     else if (hvAim === "jump") text = "Click where to leap: up to 10 tiles, inside this quarter";
+    else if (hvAim === "dash") text = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
     else if (h.jump !== undefined) text = "Gathering to leap…";
+    else if (h.wind !== undefined) text = "Winding up…";
+    else if (gazing && kind === "cage") text = h.unseen ? `Opening. Nobody sees you yet: ${hvSecs(h.charge)}s` : `They see you now. Coming down in ${hvSecs(h.charge)}s; a step calls it off`;
+    else if (gazing && kind === "needle") text = `Your eye is charging down its line: ${hvSecs(h.charge)}s. ${tap} to walk away`;
     else if (gazing) text = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Aim turns it" : "It follows your mouse"}; ${touch ? "tap" : "click"} to walk away`;
     else if (h.eat !== undefined) text = "Eating the wisp…";
-    else text = "Masked: you keep to this dark quarter. Click a rival wisp to eat it";
-    btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze" });
-    btns.push({ k: "jump", label: h.jumpIn !== undefined ? `Jump ${hvSecs(h.jumpIn)}s` : "Jump", tip: "Leap up to 10 tiles", on: hvAim === "jump", off: h.jumpIn !== undefined || h.jump !== undefined });
-    if (hvAim === "jump" && h.jumpIn !== undefined) hvAim = null;
-    btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined });
+    else if (kind === "fist") text = "Fist: you keep to this dark quarter. Whoever you touch, you grab";
+    else if (kind === "cage") text = h.unseen ? "Cage: nobody sees you until you open. Catch takes whoever is within 2 tiles" : "Cage: they still see you, for a moment";
+    else text = `${kind === "needle" ? "Needle eye" : "Masked"}: you keep to this dark quarter. Click a rival wisp to eat it`;
+    // The cage's gaze has no aim: its button sets it going where it stands. The others are aimed with the next tap.
+    if (kind === "cage") btns.push({ k: "catch", label: "Catch", tip: "Open over where you stand: after 8 ticks, everyone and every wisp within 2 tiles is caught", off: gazing });
+    else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze" });
+    else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze" });
+    if (k.jumps) btns.push({ k: "jump", label: h.jumpIn !== undefined ? `Jump ${hvSecs(h.jumpIn)}s` : "Jump", tip: "Leap up to 10 tiles", on: hvAim === "jump", off: h.jumpIn !== undefined || h.jump !== undefined });
+    if (hvAim === "jump" && (h.jumpIn !== undefined || !k.jumps)) hvAim = null;
+    if (kind === "fist") btns.push({ k: "dash", label: "Dash", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: h.stuck !== undefined });
+    btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined || h.stuck !== undefined });
   } else {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
     else if (hvAim === "burn") text = "Click one of your own wisps to kindle it";
-    if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Mask", tip: "Put on a mask" });
+    if (!byArch || h.def || h.lock) hvPick = false;
+    if (byArch && !h.def) {
+      if (h.lock) btns.push({ k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true });
+      else if (hvPick) {
+        // The four masks, laid out. Picking one is going through the arch: from there it is a quarter, then a landing.
+        text = "Pick a mask";
+        for (const kind of MASK_KINDS) btns.push({ k: `mask-${kind}`, label: MASK_NAMES[kind].name, sub: MASK_NAMES[kind].does, tip: MASK_NAMES[kind].tip });
+        btns.push({ k: "arch", label: "Not now", tip: "Stay as you are" });
+      } else btns.push({ k: "arch", label: "Mask", tip: "Put on a mask" });
+    }
     // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
     const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
     if (!fuel && hvAim === "burn") (hvAim = null), (text = h.def ? text : "");
-    if (fuel) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle another of your wisps for more time and a flame" : "Kindle one of your wisps to become a defender", on: hvAim === "burn" });
+    if (fuel && !hvPick) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle another of your wisps for more time and a flame" : "Kindle one of your wisps to become a defender", on: hvAim === "burn" });
   }
-  const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
+  const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.sub ?? ""}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
   if (key === hvKey) return;
   hvKey = key;
   note.hidden = !text;
@@ -1026,6 +1059,11 @@ function renderHarvest() {
     ...btns.map((b) => {
       const el = document.createElement("button");
       el.textContent = b.label;
+      if (b.sub) {
+        const sub = document.createElement("small");
+        sub.textContent = b.sub;
+        el.append(sub);
+      }
       el.dataset.k = b.k;
       if (b.tip) el.title = b.tip;
       el.disabled = !!b.off;
@@ -1037,10 +1075,16 @@ function renderHarvest() {
 $("hv-bar").addEventListener("click", (e) => {
   const k = (e.target as HTMLElement).closest("button")?.dataset.k;
   if (!k) return;
-  if (k === "arch") act({ hv: { k: "arch" } });
-  else if (k === "unmask") act({ hv: { k: "unmask" } });
+  const mine = hvMine();
+  if (k === "arch") (hvPick = !hvPick), (hvAim = null);
+  else if (k.startsWith("mask-")) {
+    const kind = k.slice(5) as MaskKind;
+    if (MASK_KINDS.includes(kind)) act({ hv: { k: "arch", kind } });
+    hvPick = false;
+  } else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
-  else if (k === "gaze" || k === "jump" || k === "burn") hvAim = hvAim === k ? null : k;
+  else if (k === "catch" && mine) act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
+  else if (k === "gaze" || k === "jump" || k === "dash" || k === "burn") hvAim = hvAim === k ? null : k;
   hvKey = "";
   renderHarvest();
 });
@@ -1157,7 +1201,8 @@ canvas.addEventListener("pointermove", (e) => {
       }
     }
     // Dark Harvest, a mask whose gaze is under way: it follows the mouse, as fast as its eye turns.
-    if (e.pointerType === "mouse" && hvMine()?.hv?.role === "mask" && hvMine()?.hv?.charge !== undefined && !hvAim) {
+    // (Only the wide gaze turns. The needle's line is fixed, and a new aim would begin its charge again.)
+    if (e.pointerType === "mouse" && hvMine()?.hv?.role === "mask" && hvMine()?.hv?.charge !== undefined && !hvAim && MASK[hvMine()?.hv?.kind ?? "standard"].gaze === "cone") {
       const tt = cam.toTile(e.clientX, e.clientY), hx = Math.floor(tt.x), hy = Math.floor(tt.y), now = performance.now();
       if ((hx !== hvSteer.x || hy !== hvSteer.y) && now - hvSteer.at > 250) {
         hvSteer = { x: hx, y: hy, at: now };

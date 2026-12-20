@@ -55,7 +55,7 @@ export interface DrawState {
   hoverWisp: number | null;
   now: number;
   /** Dark Harvest: what my next click on the ground will aim, if anything. */
-  hvAim?: "gaze" | "jump" | "burn" | null;
+  hvAim?: "gaze" | "jump" | "dash" | "burn" | null;
 }
 
 // ------------------------------------------------------------------ camera

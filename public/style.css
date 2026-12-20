@@ -751,6 +751,7 @@ body.riding .thumbs button, body.riding .thumbs .stick { opacity: 0.35; pointer-
 .touch .hv-bar { right: 204px; bottom: 18px; }
 .hv-bar button { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(201, 182, 255, 0.55); background: rgba(22, 14, 34, 0.82); color: #efe6ff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
 .hv-bar button:hover:not(:disabled) { background: rgba(48, 30, 72, 0.9); }
+.hv-bar button small { display: block; font: 400 11px system-ui, sans-serif; opacity: 0.8; }
 .hv-bar button.on { background: #c9b6ff; color: #1a1024; }
 .hv-bar button:disabled { opacity: 0.5; cursor: default; }
 .hv-note { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 6; margin: 0; padding: 7px 14px; border-radius: 10px; background: rgba(12, 8, 20, 0.78); color: #efe6ff; font: 600 14px system-ui, sans-serif; text-align: center; max-width: 92vw; pointer-events: none; }
