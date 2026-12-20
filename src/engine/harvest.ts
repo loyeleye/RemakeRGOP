@@ -21,7 +21,7 @@ export interface HarvestPlan {
  * In the dark a lamplighter sees `see` tiles round themselves and `seeWisp` round their guild's wisps.
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
-  maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
+  maskCap: 3, pick: 33, pickShut: 8, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
   gazeCharge: 5, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 4, jumpEvery: 17,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
@@ -58,9 +58,12 @@ export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" 
 /**
  * The roles. Everyone starts a gatherer. At the curtained arch at home (`arch` tiles past the home
  * brazier, toward the corner) a gatherer may take a mask, if fewer than `maskCap` of the guild wear
- * one: they have `choose` ticks to pick a landing spot in the dark, seeing `hoverSee` tiles round where
- * they point, a mark shows there for `warn` ticks, and they come down an Offspring. A mask stays in the
- * quarter it landed in and sees `maskSee` tiles.
+ * one. They step inside to pick it: for up to `pick` ticks they are off the field, where nobody sees
+ * them and nothing reaches them, and they see nothing new themselves. They may step back out without
+ * one, and the arch is then shut to them for `pickShut` ticks; so it is when the time runs out.
+ * With a mask picked there is no way back. They have `choose` ticks to pick a landing spot in the dark,
+ * seeing `hoverSee` tiles round where they point, a mark shows there for `warn` ticks, and they come
+ * down an Offspring. A mask stays in the quarter it landed in and sees `maskSee` tiles.
  * Its gaze is the run 4 eye's, with the Evil Eye's numbers (POWER.eye*, and a test holds the two
  * together). It turns `gazeTurn` degrees a tick to face where it is aimed, to within `gazeAim`. Then
  * its eye charges for `gazeCharge` ticks, following a new aim only `gazeTrack` degrees a tick. Then
@@ -75,6 +78,11 @@ export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" 
  * That is the standard mask. The arch order says which mask is taken, and MASK has how the others differ.
  */
 export type HarvestOrder =
+  /** Step inside the arch, to pick a mask in safety. */
+  | { k: "tent" }
+  /** Step back out of it without one. */
+  | { k: "leave" }
+  /** Take a mask: from inside the arch, or straight from beside it. */
   | { k: "arch"; kind?: MaskKind }
   | { k: "quarter"; q: number }
   | { k: "hover"; x: number; y: number }
@@ -89,10 +97,10 @@ export type HarvestOrder =
   | { k: "strike"; id: number };
 
 export interface HarvestRole {
-  role: "gatherer" | "choosing" | "landing" | "mask" | "down";
+  role: "gatherer" | "picking" | "choosing" | "landing" | "mask" | "down";
   /** The mask they wear, or last wore. */
   kind: MaskKind;
-  /** The tick this role's clock started (choosing, landing, down). */
+  /** The tick this role's clock started (picking, choosing, landing, down). */
   since: number;
   hover: Pt | null;
   land: Pt | null;

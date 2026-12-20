@@ -3605,6 +3605,225 @@ describe("Dark Harvest roles", () => {
     expect(m.items[0] ?? null).toBeNull();
   });
 
+  it("inside the arch to pick a mask, a lamplighter is off the field: nobody sees them and nothing out there reaches them", () => {
+    const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, roundTicks: 5000 }), spot = clear(g, 4);
+    const p = who(g, 5), arch = g.arches[p.guild]!;
+    p.pos = p.prev = arch;
+    g.command(5, { hv: { k: "tent" } });
+    g.step();
+    expect(p.hv!.role).toBe("picking");
+    expect(p.pos).toEqual(arch);
+    // They see themselves there, with the time they have. Nobody else does: not a rival, not their own guild.
+    const mine = g.snapshotFor(5).players.find((q) => q.id === 5)!;
+    expect(mine.hv!.role).toBe("picking");
+    expect(mine.hv!.left).toBe(HARVEST.pick);
+    expect(g.snapshotFor(1).players.some((q) => q.id === 5)).toBe(false);
+    expect(g.snapshotFor(6).players.some((q) => q.id === 5)).toBe(false);
+    expect(g.harvestSeesPlayer(who(g, 6), p)).toBe(false);
+    // In there they have no feet and no staff: an order to walk or to kindle does nothing.
+    const own = g.wisps.find((w) => w.guild === 1 && !w.golden)!;
+    own.pos = own.prev = pt(arch.x + 1, arch.y);
+    g.command(5, { action: { kind: "walk", to: pt(arch.x + 4, arch.y) } });
+    g.step();
+    g.command(5, { hv: { k: "burn" } });
+    g.step();
+    expect(p.pos).toEqual(arch);
+    expect(p.hv!.defUntil).toBe(0);
+    expect(g.wisps).toContain(own);
+    expect(g.snapshotFor(5).players.find((q) => q.id === 5)!.hv!.left).toBe(HARVEST.pick - 2);
+
+    // What would reach a lamplighter standing in the open. They are set down in front of a rival's gaze, a guild-mate beside
+    // them, to show the gaze does land there: the guild-mate goes home, and the one inside the arch is not touched.
+    const m = mask(g, 1, spot.x, spot.y);
+    const home = g.shrine.starts[1]![0]!;
+    p.pos = p.prev = pt(spot.x + 3, spot.y);
+    const mate = set(g, 6, spot.x + 3, spot.y + 1);
+    p.hv!.since = g.tick;
+    m.hv!.face = 0;
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.gazeCharge + 1);
+    expect(m.hv!.gazed).toBe(g.tick);
+    expect(cheb(mate.pos, home)).toBeLessThanOrEqual(3);
+    expect(p.pos).toEqual(pt(spot.x + 3, spot.y));
+    expect(p.hv!.role).toBe("picking");
+    expect(p.hurtAt).toBe(-99);
+    steps(g, HARVEST.gazeHold + 1);
+    expect(p.pos).toEqual(pt(spot.x + 3, spot.y));
+
+    // A fist's grab takes whoever it touches. It touches them and takes nobody; the guild-mate, back beside them, it takes.
+    const f = mask(g, 2, spot.x + 2, spot.y, "fist");
+    f.hv!.face = 0;
+    p.hv!.since = g.tick;
+    steps(g, 3);
+    expect(f.hv!.grabbed).toBe(-99);
+    expect(p.pos).toEqual(pt(spot.x + 3, spot.y));
+    set(g, 6, spot.x + 3, spot.y + 1);
+    g.step();
+    expect(f.hv!.grabbed).toBe(g.tick);
+    expect(cheb(mate.pos, home)).toBeLessThanOrEqual(3);
+    expect(p.pos).toEqual(pt(spot.x + 3, spot.y));
+    expect(p.hv!.role).toBe("picking");
+  });
+
+  it("an Evil Eye's gaze passes over whoever is inside the arch, and takes the lamplighter beside them", () => {
+    // With power-ups on: the offspring an Evil Eye leaves only moves in a round that has them.
+    const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, powerups: true, roundTicks: 5000 }), spot = clear(g, 4);
+    for (const q of g.players) q.pos = q.prev = pt(100, 170);
+    const p = who(g, 5), arch = g.arches[p.guild]!;
+    p.pos = p.prev = arch;
+    g.command(5, { hv: { k: "tent" } });
+    g.step();
+    expect(p.hv!.role).toBe("picking");
+    // Set down three tiles in front of an offspring that is awake and looking their way, with nobody else about.
+    p.pos = p.prev = pt(spot.x + 3, spot.y);
+    g.eyes.push({ id: 0, guild: 0, pos: spot, prev: spot, wakeAt: 0, until: 1e9, warn: null, warnUntil: 0, nextJump: 1e9, face: 0 } as never);
+    const e = g.eyes[0]!, was = g.scores[1]!;
+    for (let i = 0; i < POWER.eyeWarn + POWER.eyeHold + 4; i++) {
+      p.hv!.since = g.tick;
+      g.step();
+      // It never so much as turns to them.
+      expect(e.warn).toBeNull();
+    }
+    expect(p.hurtAt).toBe(-99);
+    expect(g.scores[1]).toBe(was);
+    expect(p.hv!.role).toBe("picking");
+    // A lamplighter who walks up beside them is what it sees. Its gaze takes that one, and still not the one inside.
+    const mate = set(g, 6, spot.x + 3, spot.y + 1);
+    e.pos = e.prev = spot;
+    for (let i = 0; i < POWER.eyeWarn + POWER.eyeHold + 4 && mate.hurtAt === -99; i++) {
+      p.hv!.since = g.tick;
+      mate.pos = mate.prev = pt(spot.x + 3, spot.y + 1);
+      e.pos = e.prev = spot;
+      g.step();
+    }
+    expect(mate.hurtAt).toBe(g.tick);
+    expect(mate.hurtBy).toBe("eye");
+    expect(p.hurtAt).toBe(-99);
+  });
+
+  it("a lamplighter can step back out of the arch without a mask, and is put out when the time is up: either way it is shut to them for a moment", () => {
+    const g = start();
+    const p = who(g, 1), arch = g.arches[p.guild]!;
+    const enter = () => {
+      p.pos = p.prev = arch;
+      g.command(1, { hv: { k: "tent" } });
+      g.step();
+    };
+    // They come to it with a wisp on their staff. That is dropped at the curtain, with whatever else they were about.
+    const w = g.wisps.find((q) => q.guild === 0 && !q.golden)!;
+    w.pos = w.prev = pt(arch.x + 3, arch.y);
+    p.pos = p.prev = arch;
+    g.command(1, { action: { kind: "staff", wisp: w.id } });
+    g.step();
+    expect(p.beam).not.toBeNull();
+    enter();
+    expect(p.hv!.role).toBe("picking");
+    expect(p.beam).toBeNull();
+    expect(p.action.kind).toBe("idle");
+    // The wisp glides on a tile or two as any wisp let go does, and lies there: nobody is pulling it from inside.
+    steps(g, 3);
+    const lay = w.pos;
+    expect(lay.x).toBeGreaterThanOrEqual(arch.x + 1);
+    expect(w.holder).toBeNull();
+    // An order given in there is dropped, not kept for later: they don't set off on it when they come out.
+    g.command(1, { action: { kind: "walk", to: pt(arch.x + 5, arch.y) } });
+    g.step();
+    // Out again by choice: a lamplighter where they stood, and the arch shut to them for a few ticks.
+    g.command(1, { hv: { k: "leave" } });
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    expect(p.hv!.lock).toBe(g.tick + HARVEST.pickShut);
+    steps(g, 2);
+    expect(p.pos).toEqual(arch);
+    expect(p.beam).toBeNull();
+    expect(w.pos).toEqual(lay);
+    steps(g, HARVEST.pickShut);
+    enter();
+    expect(p.hv!.role).toBe("picking");
+    g.command(1, { hv: { k: "leave" } });
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    expect(p.pos).toEqual(arch);
+    expect(p.hv!.lock).toBe(g.tick + HARVEST.pickShut);
+    expect(g.snapshotFor(1).players.find((q) => q.id === 1)!.hv!.lock).toBe(HARVEST.pickShut);
+    // Shut means shut, to stepping in and to taking a mask straight off.
+    enter();
+    expect(p.hv!.role).toBe("gatherer");
+    g.command(1, { hv: { k: "arch", kind: "fist" } });
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    steps(g, HARVEST.pickShut - 2);
+    enter();
+    expect(p.hv!.role).toBe("picking");
+    // Nothing chosen by the time it runs out: put out the same way, a lamplighter still.
+    steps(g, HARVEST.pick - 1);
+    expect(p.hv!.role).toBe("picking");
+    expect(g.snapshotFor(1).players.find((q) => q.id === 1)!.hv!.left).toBe(1);
+    g.step();
+    expect(p.hv!.role).toBe("gatherer");
+    expect(p.pos).toEqual(arch);
+    expect(p.hv!.lock).toBe(g.tick + HARVEST.pickShut);
+    // A mask picked inside is a mask taken: on to the quarter and the landing, and no way back from there.
+    steps(g, HARVEST.pickShut);
+    enter();
+    g.command(1, { hv: { k: "arch", kind: "needle" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    expect(p.hv!.kind).toBe("needle");
+    expect(p.hv!.quarter).toBe(-1);
+    expect(g.snapshotFor(1).players.find((q) => q.id === 1)!.hv!.left).toBe(HARVEST.choose);
+    g.command(1, { hv: { k: "leave" } });
+    g.step();
+    expect(p.hv!.role).toBe("choosing");
+    const spot = open(g, 100, 24);
+    g.command(1, { hv: { k: "quarter", q: 0 } });
+    g.step();
+    g.command(1, { hv: { k: "land", x: spot.x, y: spot.y } });
+    g.step();
+    expect(p.hv!.role).toBe("landing");
+    steps(g, HARVEST.warn);
+    expect(p.hv!.role).toBe("mask");
+    expect(p.hv!.kind).toBe("needle");
+    expect(p.pos).toEqual(spot);
+  });
+
+  it("whoever is inside the arch picking counts toward the guild's three masks, and a lamplighter is told when the arch is full", () => {
+    const g = start(), spot = open(g, 100, 24);
+    const full = (id: number, as = id) => g.snapshotFor(as).players.find((q) => q.id === id)?.hv?.full;
+    mask(g, 2, spot.x, spot.y);
+    mask(g, 3, spot.x + 2, spot.y);
+    const p = who(g, 1), d = who(g, 4), arch = g.arches[p.guild]!;
+    p.pos = p.prev = d.pos = d.prev = arch;
+    expect(full(1)).toBeUndefined();
+    g.command(1, { hv: { k: "tent" } });
+    g.step();
+    expect(p.hv!.role).toBe("picking");
+    // Two masks out and one being picked: the arch is full to the fourth, by either way in.
+    expect(full(4)).toBe(true);
+    g.command(4, { hv: { k: "tent" } });
+    g.step();
+    expect(d.hv!.role).toBe("gatherer");
+    g.command(4, { hv: { k: "arch" } });
+    g.step();
+    expect(d.hv!.role).toBe("gatherer");
+    // That is for their own eyes. A rival who sees them standing there isn't told how many masks the guild has out.
+    set(g, 5, arch.x + 2, arch.y);
+    expect(g.snapshotFor(5).players.some((q) => q.id === 4)).toBe(true);
+    expect(full(4, 5)).toBeUndefined();
+    // The one inside steps out without a mask: there is room again.
+    g.command(1, { hv: { k: "leave" } });
+    g.step();
+    expect(full(4)).toBeUndefined();
+    g.command(4, { hv: { k: "tent" } });
+    g.step();
+    expect(d.hv!.role).toBe("picking");
+    // And with a mask picked the third place is taken: the first is back to being told it is full.
+    g.command(4, { hv: { k: "arch", kind: "cage" } });
+    g.step();
+    expect(d.hv!.role).toBe("choosing");
+    expect(full(1)).toBe(true);
+  });
+
   it("Kindle with no wisp named takes the closest wisp of your own within three tiles, and does nothing when there is none", () => {
     // Six wisps a guild, so there are some to choose between.
     const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 6, { harvest: true, roundTicks: 5000 }), spot = open(g, 100, 24);

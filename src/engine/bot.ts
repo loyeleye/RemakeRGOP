@@ -679,7 +679,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const rails = railLoop(b, plan);
   if (game.cart && game.harvestSees(me, rails[game.cart.i]!)) team.cart = { i: game.cart.i, tick: game.tick, speed: game.cartSpeed() };
 
-  if (h.role === "down" || h.role === "landing") return null;
+  if (h.role === "down" || h.role === "landing" || h.role === "picking") return null;
   if (h.role === "choosing") {
     const homes = game.braziers.filter((z) => z.home >= 0 && z.home !== me.guild).map((z) => z.pos);
     const word = [...team.tips.values()].filter((t) => game.tick - t.tick <= HV_BOT.word).sort((x, y) => y.tick - x.tick)[0];

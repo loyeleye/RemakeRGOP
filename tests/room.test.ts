@@ -447,8 +447,16 @@ describe("room", () => {
           break find;
         }
     expect(spot.y).toBeGreaterThan(0);
-    // The arch, a quarter, a look, a landing.
+    // Inside the arch to pick a mask, and back out without one. It is shut to her for a moment.
     ada.pos = ada.prev = game.arches[ada.guild]!;
+    order(a, { k: "tent" });
+    expect(ada.hv!.role).toBe("picking");
+    order(a, { k: "leave" });
+    expect(ada.hv!.role).toBe("gatherer");
+    for (let i = 0; i < HARVEST.pickShut; i++) clock.fire();
+    // In again, and through with a mask: a quarter, a look, a landing.
+    order(a, { k: "tent" });
+    expect(ada.hv!.role).toBe("picking");
     order(a, { k: "arch" });
     expect(ada.hv!.role).toBe("choosing");
     order(a, { k: "quarter", q: 0 });

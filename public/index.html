@@ -156,6 +156,23 @@
     <button id="ride-cam" class="ride-cam" hidden></button>
     <p id="hv-note" class="hv-note" aria-live="polite" hidden></p>
     <div id="hv-bar" class="hv-bar" hidden></div>
+    <div id="mask-pick" class="mask-pick" role="dialog" aria-modal="true" aria-labelledby="mp-title" tabindex="-1" hidden>
+      <div class="mp-wheel">
+        <div id="mp-pie" class="mp-pie" role="radiogroup" aria-label="The four masks"></div>
+        <div id="mp-hub" class="mp-hub"><b id="mp-secs"></b><small>seconds</small></div>
+      </div>
+      <div class="mp-side">
+        <h3 id="mp-title">Pick a mask</h3>
+        <p id="mp-safe" class="mp-safe"></p>
+        <h4 id="mp-name"></h4>
+        <p id="mp-does"></p>
+        <ul id="mp-stats" class="mp-stats"></ul>
+        <div class="mp-actions">
+          <button type="button" id="mp-wear" class="mp-wear"></button>
+          <button type="button" id="mp-leave" class="mp-leave">Not now</button>
+        </div>
+      </div>
+    </div>
     <p id="effects" class="effects" hidden></p>
     <div class="thumbs">
       <div id="stick" class="stick touch-only" aria-label="Walk"><div class="knob"></div></div>

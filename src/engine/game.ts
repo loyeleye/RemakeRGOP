@@ -900,7 +900,7 @@ export interface GameSnapshot {
      * until it leaps, `leapt` the tick it does, and `jumpIn` until it may jump again.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -2846,9 +2846,15 @@ export class Game {
     return null;
   }
 
-  private roleView(h: HarvestRole): NonNullable<GameSnapshot["players"][number]["hv"]> {
+  /** How many of a guild are behind a mask or on their way to one, inside the arch included: the ones `maskCap` counts. */
+  private masksOf(guild: number): number {
+    return this.players.filter((q) => q.guild === guild && q.hv && q.hv.role !== "gatherer" && q.hv.role !== "down").length;
+  }
+
+  private roleView(p: Lamplighter, h: HarvestRole): NonNullable<GameSnapshot["players"][number]["hv"]> {
     const left = (until: number) => (until > this.tick ? until - this.tick : undefined);
     const masked = h.role === "mask";
+    const clock = { picking: HARVEST.pick, choosing: HARVEST.choose, landing: HARVEST.warn, down: HARVEST.down }[h.role as string];
     return {
       role: h.role,
       kind: h.role === "gatherer" ? undefined : h.kind,
@@ -2869,10 +2875,20 @@ export class Game {
       def: left(h.defUntil),
       flames: h.defUntil > this.tick ? h.flames : undefined,
       lock: left(h.lock),
-      left: h.role === "choosing" ? Math.max(0, HARVEST.choose - (this.tick - h.since)) : h.role === "landing" ? Math.max(0, HARVEST.warn - (this.tick - h.since)) : h.role === "down" ? Math.max(0, HARVEST.down - (this.tick - h.since)) : undefined,
+      full: (h.role === "gatherer" && this.masksOf(p.guild) >= HARVEST.maskCap) || undefined,
+      left: clock === undefined ? undefined : Math.max(0, clock - (this.tick - h.since)),
       hover: h.hover ? [h.hover.x, h.hover.y] : undefined,
       quarter: (h.role === "mask" || h.role === "choosing") && h.quarter >= 0 ? h.quarter : undefined,
     };
+  }
+
+  /** A mask is taken, and there is no way back: next a dark quarter, then a landing in it. */
+  private throughArch(h: HarvestRole, kind: MaskKind | undefined) {
+    h.role = "choosing";
+    h.kind = kind && MASK_KINDS.includes(kind) ? kind : "standard";
+    h.since = this.tick;
+    h.hover = null;
+    h.quarter = -1;
   }
 
   /** One tick of a Dark Harvest role. True when the role has used the lamplighter's tick. */
@@ -2895,6 +2911,15 @@ export class Game {
           h.role = "gatherer";
           this.harvestHome(p);
           h.lock = this.tick + HARVEST.lock;
+        }
+        return true;
+      case "picking":
+        // Inside the arch, off the field: the masks are laid out, and nothing out there reaches them.
+        still();
+        if (o?.k === "arch") this.throughArch(h, o.kind);
+        else if (o?.k === "leave" || this.tick - h.since >= HARVEST.pick) {
+          h.role = "gatherer";
+          h.lock = this.tick + HARVEST.pickShut;
         }
         return true;
       case "choosing": {
@@ -2954,13 +2979,11 @@ export class Game {
         if (h.defUntil && h.defUntil <= this.tick) (h.defUntil = 0), (h.flames = 0), (h.strike = null);
         const defender = h.defUntil > this.tick;
         const arch = this.arches[p.guild];
-        if (o?.k === "arch" && arch && !defender && h.lock <= this.tick && cheb(p.pos, arch) <= 2 && this.players.filter((q) => q.guild === p.guild && q.hv && q.hv.role !== "gatherer" && q.hv.role !== "down").length < HARVEST.maskCap) {
+        if ((o?.k === "arch" || o?.k === "tent") && arch && !defender && h.lock <= this.tick && cheb(p.pos, arch) <= 2 && this.masksOf(p.guild) < HARVEST.maskCap) {
           still();
-          h.role = "choosing";
-          h.kind = o.kind && MASK_KINDS.includes(o.kind) ? o.kind : "standard";
-          h.since = this.tick;
-          h.hover = null;
-          h.quarter = -1;
+          // Inside first, to pick a mask in safety; or straight through with one named.
+          if (o.k === "tent") (h.role = "picking"), (h.since = this.tick);
+          else this.throughArch(h, o.kind);
           return true;
         }
         if (o?.k === "burn") {
@@ -4146,7 +4169,8 @@ export class Game {
     for (const e of this.eyes) {
       e.prev = e.pos;
       if (this.tick < e.wakeAt) continue;
-      const people = this.players.filter((p) => p.spareUntil <= this.tick);
+      // Dark Harvest: whoever is off the field (inside the arch, coming down, or struck out) is out of its reach.
+      const people = this.players.filter((p) => p.spareUntil <= this.tick && (!p.hv || p.hv.role === "gatherer" || p.hv.role === "mask"));
       // Dark Harvest: like a mask, it keeps to the dark quarter it stands in. It never steps or leaps onto the cross,
       // and it doesn't set off after anything it would have to cross the light to reach.
       const home = plan ? harvestQuarter(plan, e.pos.x - mid.x, e.pos.y - mid.y) : -1;
@@ -4435,7 +4459,7 @@ export class Game {
         ...whole,
         players: whole.players
           .filter((p) => p.id === id || (!out(p) && ((p.guild === guild && ours(p.x, p.y)) || (at(p.x, p.y) && !hidden(p)))))
-          .map((p) => (p.id === id || !p.hv ? p : { ...p, hv: { ...p.hv, lock: undefined, hover: undefined, jumpIn: undefined } })),
+          .map((p) => (p.id === id || !p.hv ? p : { ...p, hv: { ...p.hv, lock: undefined, full: undefined, hover: undefined, jumpIn: undefined } })),
         wisps: whole.wisps.filter((w) => (w.guild === guild && ours(w.x, w.y)) || at(w.x, w.y)),
         harvest: {
           cart: cart && at(cart.x, cart.y) ? cart : null,
@@ -4497,7 +4521,7 @@ export class Game {
         ...(w.climb ? { up: [w.climb.x, w.climb.y] as [number, number] } : {}),
       })),
       players: this.players.map((p) => ({
-        ...(p.hv ? { hv: this.roleView(p.hv) } : {}),
+        ...(p.hv ? { hv: this.roleView(p, p.hv) } : {}),
         id: p.id,
         guild: p.guild,
         name: p.name,

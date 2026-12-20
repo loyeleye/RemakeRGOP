@@ -7933,7 +7933,7 @@ export class World {
       const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
       rig.root.visible = true;
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
-      if (p.hv && (p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
+      if (p.hv && (p.hv.role === "picking" || p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
       if (car) {
         // The wagon seats four: you, if you are aboard, and the first aboard besides. The rest ride unseen.
         const all = st.snap.caravans![ci]!.riders;
@@ -8173,7 +8173,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const foot = footY(pl.id), p = cam.toScreen(x, y, look.tall + foot);
     if (pl.hv && mine) {
       const role = pl.hv.role;
-      if (role === "choosing" || role === "landing") continue;
+      if (role === "picking" || role === "choosing" || role === "landing") continue;
       if (role === "mask") {
         // Gathering to leap: a meter over it fills until it goes. Everyone who sees the mask sees its meter.
         if (pl.hv.jump !== undefined) {

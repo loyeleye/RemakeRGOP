@@ -873,15 +873,34 @@ let minimapRect = { x: 0, y: 0, w: 0, h: 0 };
 
 // ---- Dark Harvest: what a tap means in each role, and the role's buttons.
 let hvAim: "gaze" | "jump" | "dash" | null = null;
-/** By the arch: the four masks are laid out to pick from. */
-let hvPick = false;
-/** The four masks as the arch offers them: a name, what it does in a few words (for a phone), and in full (for a mouse). */
-const MASK_NAMES: Record<MaskKind, { name: string; does: string; tip: string }> = {
-  standard: { name: "Standard", does: "wide gaze, jumps", tip: "A wide gaze that sends rivals home and eats their wisps. Jumps up to 10 tiles." },
-  fist: { name: "Fist", does: "slow, grabs, dashes", tip: "Slow. Grabs any rival it touches, and dashes 4 tiles after a wind-up. Its gaze is slower and reaches farther." },
-  needle: { name: "Needle eye", does: "fast, thin gaze", tip: "Half as fast again as a runner. A quick gaze down a line one tile wide. That gaze doesn't eat wisps." },
-  cage: { name: "Cage", does: "unseen, catches round it", tip: "Slow, and nobody sees it until it opens. Then it catches everyone and every wisp within 2 tiles." },
+/**
+ * The mask picker. Pressing Mask asks to step inside the arch, and the picker opens at once: `tentAsked` is
+ * when, until the room says I am in (or a moment passes and it hasn't). Picking a mask or stepping out shuts
+ * it at once too: `tentDone`, until the room has caught up.
+ */
+let tentAsked = 0;
+let tentDone = false;
+/** The mask the picker has in hand, and the last one I wore: that is the one it opens on. */
+let pickKind: MaskKind = "standard";
+let wornKind: MaskKind = "standard";
+let pickKey = "";
+/** The four masks as the arch offers them: a name, and what it does. */
+const MASK_NAMES: Record<MaskKind, { name: string; tip: string }> = {
+  standard: { name: "Standard", tip: `A wide gaze that sends rivals home and eats their wisps. Jumps up to ${HARVEST.jump} tiles.` },
+  fist: { name: "Fist", tip: `Slow. Grabs any rival it touches, and dashes ${HARVEST.fistDash} tiles after a wind-up. Its gaze is slower and reaches farther.` },
+  needle: { name: "Needle eye", tip: "Half as fast again as a runner. A quick gaze down a line one tile wide. That gaze doesn't eat wisps." },
+  cage: { name: "Cage", tip: `Slow, and nobody sees it until it opens. Then it catches everyone and every wisp within ${MASK.cage.len} tiles.` },
 };
+/** A mask in three numbers, for telling them apart at a glance: its pace, how far its gaze reaches and in what shape, and how long that takes to charge. */
+function maskStats(kind: MaskKind): [string, string][] {
+  const k = MASK[kind];
+  const secs = ((k.charge * TICK_MS) / 1000).toFixed(1).replace(/\.0$/, "");
+  return [
+    ["Pace", k.run >= 3 ? "Fast" : k.run === 2 ? "Runs" : "Slow"],
+    ["Gaze", `${k.len} tiles, ${k.gaze === "round" ? "all round" : k.gaze === "line" ? "a thin line" : "a wide cone"}`],
+    ["Charge", `${secs}s`],
+  ];
+}
 let hvSpot: { x: number; y: number } | null = null;
 let hvHover = { x: -1, y: -1, at: 0 };
 /** Where my gaze was last aimed, and when: a mouse steers it by moving. */
@@ -964,10 +983,17 @@ function renderHarvest() {
     bar.hidden = note.hidden = true;
     hvKey = hvRole = "";
     hvAim = null;
-    hvPick = false;
+    tentAsked = 0;
+    tentDone = false;
+    renderMaskPick(undefined);
     return;
   }
+  if (h.kind && h.role !== "picking") wornKind = h.kind;
   if (h.role !== hvRole) {
+    // Out of the arch again with no mask and no word from me: the time ran out in there.
+    if (hvRole === "picking" && h.role === "gatherer" && !tentDone) toast("Time's up: you are back outside the arch");
+    if (hvRole === "picking") tentDone = false;
+    if (h.role === "picking") tentAsked = 0;
     // Choosing a landing: the view is yours to move. Landed, or sent home: it comes back to you.
     if (h.role === "choosing") {
       cam.follow = false;
@@ -985,10 +1011,15 @@ function renderHarvest() {
     if (h.role === "landing") cam.follow = false;
     hvRole = h.role;
     hvAim = null;
-    hvPick = false;
     hvSpot = null;
     hvZoomed = false;
   }
+  // Asked to step inside, and the room hasn't let me: the arch filled, or shut, in the moment between.
+  if (tentAsked && performance.now() - tentAsked > 1500) {
+    tentAsked = 0;
+    if (h.role === "gatherer" && !tentDone) toast(h.full ? "The arch is full: three of your guild are behind masks" : "The arch didn't open");
+  }
+  renderMaskPick(h);
   // The quarter is chosen: the view moves in on it.
   if (h.role === "choosing" && h.quarter !== undefined && !hvZoomed && cam.board) {
     hvZoomed = true;
@@ -1035,19 +1066,15 @@ function renderHarvest() {
     btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined || h.stuck !== undefined });
   } else {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. ${tap} a mask, then get behind it`;
-    if (!byArch || h.def || h.lock) hvPick = false;
-    if (byArch && !h.def) {
+    if (byArch && !h.def && h.role === "gatherer") {
+      // The arch takes three of a guild at a time, the one inside picking among them.
       if (h.lock) btns.push({ k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true });
-      else if (hvPick) {
-        // The four masks, laid out. Picking one is going through the arch: from there it is a quarter, then a landing.
-        text = "Pick a mask";
-        for (const kind of MASK_KINDS) btns.push({ k: `mask-${kind}`, label: MASK_NAMES[kind].name, sub: MASK_NAMES[kind].does, tip: MASK_NAMES[kind].tip });
-        btns.push({ k: "arch", label: "Not now", tip: "Stay as you are" });
-      } else btns.push({ k: "arch", label: "Mask", tip: "Put on a mask" });
+      else if (h.full) btns.push({ k: "arch", label: "Arch full", tip: "Three of your guild are behind masks already", off: true });
+      else btns.push({ k: "arch", label: "Mask", tip: "Step inside the arch to pick a mask. Nothing can reach you in there" });
     }
     // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
-    const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
-    if (fuel && !hvPick) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
+    const fuel = h.role === "gatherer" && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
+    if (fuel) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
   }
   const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.sub ?? ""}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
   if (key === hvKey) return;
@@ -1076,11 +1103,12 @@ $("hv-bar").addEventListener("click", (e) => {
   const k = (e.target as HTMLElement).closest("button")?.dataset.k;
   if (!k) return;
   const mine = hvMine();
-  if (k === "arch") (hvPick = !hvPick), (hvAim = null);
-  else if (k.startsWith("mask-")) {
-    const kind = k.slice(5) as MaskKind;
-    if (MASK_KINDS.includes(kind)) act({ hv: { k: "arch", kind } });
-    hvPick = false;
+  if (k === "arch") {
+    // Inside the arch to pick. The picker opens on the press, and the room's answer follows within a tick.
+    act({ hv: { k: "tent" } });
+    tentAsked = performance.now();
+    tentDone = false;
+    hvAim = null;
   } else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
   else if (k === "catch" && mine) act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
@@ -1090,6 +1118,105 @@ $("hv-bar").addEventListener("click", (e) => {
   hvKey = "";
   renderHarvest();
 });
+
+/** Is the mask picker up? While I am inside the arch, and from the press that asks to go in until the room answers. */
+const pickOpen = () => !$("mask-pick").hidden;
+
+/** The mask picker: a pie of the four masks, what the one in hand does, and the time left inside. */
+function renderMaskPick(h: NonNullable<ReturnType<typeof hvMine>>["hv"] | undefined) {
+  const el = $("mask-pick");
+  const open = !!h && !tentDone && (h.role === "picking" || (h.role === "gatherer" && tentAsked > 0));
+  // While it is up, what lies under it can't be reached by a key either.
+  if (el.hidden === open) for (const under of document.querySelectorAll<HTMLElement>("#play > .hud, #play > .thumbs, #hv-bar")) under.inert = open;
+  if (!open) {
+    if (!el.hidden) el.hidden = true;
+    pickKey = "";
+    return;
+  }
+  const pie = $("mp-pie");
+  if (!pie.childElementCount) {
+    // The four wedges: the standard at the top, then round by the clock.
+    for (const kind of MASK_KINDS) {
+      const b = document.createElement("button"), inner = document.createElement("span"), img = document.createElement("img"), name = document.createElement("b");
+      b.type = "button";
+      b.className = "mp-wedge";
+      b.dataset.kind = kind;
+      b.setAttribute("role", "radio");
+      inner.className = "in";
+      img.src = `icons/masks/${kind}.webp`;
+      img.alt = "";
+      img.draggable = false;
+      name.textContent = MASK_NAMES[kind].name;
+      inner.append(img, name);
+      b.append(inner);
+      pie.append(b);
+    }
+  }
+  if (el.hidden) {
+    // It opens on the mask I last wore.
+    pickKind = wornKind;
+    el.hidden = false;
+    el.focus({ preventScroll: true });
+  }
+  const touch = document.body.classList.contains("touch");
+  const secs = hvSecs(h!.role === "picking" ? h!.left : HARVEST.pick);
+  const key = `${pickKind}|${secs}|${touch}`;
+  if (key === pickKey) return;
+  pickKey = key;
+  for (const b of pie.children) {
+    const on = (b as HTMLElement).dataset.kind === pickKind;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", String(on));
+  }
+  const m = MASK_NAMES[pickKind];
+  $("mp-secs").textContent = String(secs);
+  $("mp-hub").classList.toggle("low", secs <= 5);
+  $("mp-safe").textContent = touch ? "Nothing can reach you in here. Tap a mask to read about it." : "Nothing can reach you in here. Point at a mask to read about it, and click to wear it.";
+  $("mp-name").textContent = m.name;
+  $("mp-does").textContent = m.tip;
+  $("mp-stats").replaceChildren(
+    ...maskStats(pickKind).map(([label, value]) => {
+      const li = document.createElement("li"), s = document.createElement("span");
+      s.textContent = label;
+      li.append(s, value);
+      return li;
+    }),
+  );
+  $("mp-wear").textContent = `Wear the ${m.name}`;
+}
+/** A mask is taken: through the arch with it, and there is no way back. */
+function wearMask(kind: MaskKind) {
+  act({ hv: { k: "arch", kind } });
+  tentAsked = 0;
+  tentDone = true;
+  renderMaskPick(undefined);
+}
+/** Back out of the arch with no mask. */
+function leaveTent() {
+  act({ hv: { k: "leave" } });
+  tentAsked = 0;
+  tentDone = true;
+  renderMaskPick(undefined);
+}
+{
+  const pie = $("mp-pie");
+  const kindOf = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".mp-wedge")?.dataset.kind as MaskKind | undefined;
+  // A mouse reads by pointing and wears with a click. A finger reads by tapping, and the button wears.
+  pie.addEventListener("pointerover", (e) => {
+    const kind = kindOf(e);
+    if (kind && e.pointerType === "mouse") pickKind = kind;
+  });
+  pie.addEventListener("click", (e) => {
+    const kind = kindOf(e);
+    if (!kind) return;
+    const type = (e as PointerEvent).pointerType;
+    const mouse = type ? type === "mouse" : !document.body.classList.contains("touch");
+    if (mouse) wearMask(kind);
+    else pickKind = kind;
+  });
+  $("mp-wear").onclick = () => wearMask(pickKind);
+  $("mp-leave").onclick = () => leaveTent();
+}
 
 function act(m: Omit<Extract<ClientMsg, { t: "act" }>, "t">) {
   if (room?.phase !== "playing") return;
@@ -1300,6 +1427,18 @@ window.addEventListener("keydown", (e) => {
   if (room?.phase !== "playing" || (e.target as HTMLElement).tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if (k === "`") return void (toggleDebug(), e.preventDefault());
+  if (pickOpen()) {
+    // Inside the arch the keys are the picker's: 1 to 4 or the arrows take a mask in hand, Enter wears it, Escape steps out.
+    const at = ["1", "2", "3", "4"].indexOf(k), way = ["arrowup", "arrowright", "arrowdown", "arrowleft"].indexOf(k);
+    const onButton = (e.target as HTMLElement).tagName === "BUTTON";
+    // Tab walks its buttons, and Enter or Space on one presses it, as anywhere.
+    if (k === "tab" || ((k === "enter" || k === " ") && onButton)) return;
+    if (at >= 0 || way >= 0) pickKind = MASK_KINDS[Math.max(at, way)]!;
+    else if (k === "enter") wearMask(pickKind);
+    else if (k === "escape") leaveTent();
+    e.preventDefault();
+    return;
+  }
   if (k === "o") {
     bigTaps = !bigTaps;
     toast(bigTaps ? "Big taps on: every wisp has a larger target. O to turn off" : "Big taps off");
