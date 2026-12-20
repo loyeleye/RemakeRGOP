@@ -717,12 +717,28 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     return null;
   }
   if (h.role === "mask") {
-    if (h.back >= 0 || h.charge) return null;
+    if (h.back >= 0 || h.jump) return null;
     const q = h.quarter, inQ = (p: Pt) => quarter(p) === q;
     const nearest = (x: { pos: Pt }, y: { pos: Pt }) => near(x.pos) - near(y.pos);
-    // Someone in the gaze's reach, and in the open: look at them.
-    const seen = gatherers.filter((p) => near(p.pos) <= HARVEST.gazeLen - 1 && b.canSee(me.pos, p.pos)).sort(nearest)[0];
-    if (seen && rand() >= style.sloppiness) {
+    const far = (p: Pt) => Math.hypot(p.x - me.pos.x, p.y - me.pos.y);
+    // Whoever its gaze could reach, in the open.
+    const inReach = gatherers.filter((p) => far(p.pos) <= HARVEST.gazeLen && b.canSee(me.pos, p.pos)).sort(nearest);
+    if (h.charge) {
+      // Its gaze is under way: it keeps its eye on the nearest of them, as fast as the eye turns. With nobody
+      // left in its reach it gives the gaze up for whatever comes next below, which is going after them.
+      const mark = inReach[0];
+      if (mark) {
+        my.idle = 0;
+        my.lost = { at: mark.pos, tick: game.tick };
+        if (samePt(h.charge.to, mark.pos) || rand() < style.sloppiness) return null;
+        note(game, me.id, { intent: `harvest mask: its gaze follows ${mark.name}` });
+        return { hv: { k: "gaze", x: mark.pos.x, y: mark.pos.y } };
+      }
+      if (!gatherers.length) return null;
+    }
+    // Someone well inside the gaze's reach: look at them.
+    const seen = inReach.filter((p) => far(p.pos) <= HARVEST.gazeLen - 1)[0];
+    if (seen && !h.charge && rand() >= style.sloppiness) {
       my.idle = 0;
       my.lost = { at: seen.pos, tick: game.tick };
       note(game, me.id, { intent: `harvest mask: gazing at ${seen.name}` });
@@ -734,6 +750,16 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     if (prey) my.lost = { at: prey.pos, tick: game.tick };
     if (prey && (!food || near(prey.pos) < near(food.pos) + 4)) {
       my.idle = 0;
+      // Too far off to look at, near enough to leap at: it comes down three tiles short of them, inside its gaze's reach.
+      const d = far(prey.pos);
+      if (d > HARVEST.gazeLen + 1 && d <= HARVEST.jump + 3 && game.tick >= h.jumped + HARVEST.jumpEvery && rand() >= style.sloppiness) {
+        const to = pt(Math.round(me.pos.x + ((prey.pos.x - me.pos.x) * (d - 3)) / d), Math.round(me.pos.y + ((prey.pos.y - me.pos.y) * (d - 3)) / d));
+        const land = game.maskLanding(me.pos, to, q);
+        if (land && far(land) >= 4 && Math.hypot(land.x - prey.pos.x, land.y - prey.pos.y) <= HARVEST.gazeLen - 1) {
+          note(game, me.id, { intent: `harvest mask: leaping at ${prey.name}` });
+          return { hv: { k: "jump", x: to.x, y: to.y } };
+        }
+      }
       return walk(prey.pos, `harvest mask: after ${prey.name}`);
     }
     if (food) {

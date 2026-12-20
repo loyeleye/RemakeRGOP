@@ -22,15 +22,24 @@ export interface HarvestPlan {
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
-  gazeCharge: 5, gazeLen: 7, eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3 } as const;
+  gazeCharge: 5, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
+  jump: 10, jumpCharge: 3, jumpEvery: 17,
+  eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3 } as const;
 
 /**
  * The roles. Everyone starts a gatherer. At the curtained arch at home (`arch` tiles past the home
  * brazier, toward the corner) a gatherer may take a mask, if fewer than `maskCap` of the guild wear
  * one: they have `choose` ticks to pick a landing spot in the dark, seeing `hoverSee` tiles round where
  * they point, a mark shows there for `warn` ticks, and they come down an Offspring. A mask stays in the
- * quarter it landed in and sees `maskSee` tiles. Its gaze charges `gazeCharge` ticks, then reaches
- * `gazeLen` tiles: rival gatherers go home, rival wisps are eaten, a defender loses a flame. Standing
+ * quarter it landed in and sees `maskSee` tiles.
+ * Its gaze is the run 4 eye's, with the Evil Eye's numbers (POWER.eye*, and a test holds the two
+ * together). It turns `gazeTurn` degrees a tick to face where it is aimed, to within `gazeAim`. Then
+ * its eye charges for `gazeCharge` ticks, following a new aim only `gazeTrack` degrees a tick. Then
+ * the gaze holds for `gazeHold` more ticks, sweeping `gazeSweep` degrees a tick, and on each of them
+ * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces:
+ * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze).
+ * It can jump: it gathers for `jumpCharge` ticks, leaps up to `jump` tiles to ground in its own
+ * quarter, and can't again for `jumpEvery` ticks (10 s). Standing
  * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck
  * from behind by a defender is out for `down` ticks, then home, and the arch is shut to them for `lock`.
  * Burning one of your own wisps makes you a defender for `defFor` ticks with `flames` flames.
@@ -41,6 +50,7 @@ export type HarvestOrder =
   | { k: "hover"; x: number; y: number }
   | { k: "land"; x: number; y: number }
   | { k: "gaze"; x: number; y: number }
+  | { k: "jump"; x: number; y: number }
   | { k: "eat"; wisp: number }
   | { k: "unmask" }
   | { k: "burn"; wisp: number }
@@ -59,10 +69,17 @@ export interface HarvestRole {
   rode?: number;
   /** A mask's facing, in radians (0 is east, a quarter turn is south). */
   face: number;
-  /** The gaze: where it is aimed and the tick it goes off. */
-  charge: { aim: number; at: number } | null;
-  /** The tick its gaze last went off. */
+  /**
+   * The gaze: the spot it is aimed at; the tick its eye is charged, or null while it still turns to
+   * face the spot; and the defenders it has burned already (a gaze takes one flame from each).
+   */
+  charge: { to: Pt; at: number | null; burned: number[] } | null;
+  /** The last tick its gaze was on. */
   gazed: number;
+  /** A jump: the spot it gathers for, and the tick it leaps. */
+  jump: { to: Pt; at: number } | null;
+  /** The tick it last leapt. */
+  jumped: number;
   eat: { wisp: number; since: number } | null;
   /** The tick it began taking the mask off, or -1. */
   back: number;
@@ -75,12 +92,31 @@ export interface HarvestRole {
   strike: number | null;
 }
 
-/** Is `at` inside a mask's gaze from `pos` facing `face`? A cone `gazeLen` tiles long. */
+const RAD = Math.PI / 180;
+/** The way round from angle `a` to angle `b`, the short way: between a half turn left and a half turn right. */
+export const turnTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+/**
+ * Is `at` inside a mask's gaze from `pos` facing `face`? The run 4 eye's cone: within `gazeLen` tiles,
+ * and `gazeCone` degrees either side of where it faces. (What stands in the way is the caller's to check.)
+ */
 export function inGaze(pos: Pt, face: number, at: Pt): boolean {
   const dx = at.x - pos.x, dy = at.y - pos.y;
-  const along = dx * Math.cos(face) + dy * Math.sin(face);
-  const off = Math.abs(-dx * Math.sin(face) + dy * Math.cos(face));
-  return along > 0 && along <= HARVEST.gazeLen + 0.5 && off <= 0.6 + along * 0.22;
+  if (!dx && !dy) return true;
+  if (Math.hypot(dx, dy) > HARVEST.gazeLen + 0.5) return false;
+  return Math.abs(turnTo(face, Math.atan2(dy, dx))) <= HARVEST.gazeCone * RAD + 1e-9;
+}
+
+/** A mask's facing after one tick of turning toward `to`, by `step` degrees at most. */
+export function gazeTurned(pos: Pt, face: number, to: Pt, step: number): number {
+  if (to.x === pos.x && to.y === pos.y) return face;
+  const d = turnTo(face, Math.atan2(to.y - pos.y, to.x - pos.x));
+  return face + Math.max(-step * RAD, Math.min(step * RAD, d));
+}
+
+/** Does a mask at `pos` facing `face` look at `to`, to within `within` degrees? */
+export function gazeFaces(pos: Pt, face: number, to: Pt, within: number): boolean {
+  return (to.x === pos.x && to.y === pos.y) || Math.abs(turnTo(face, Math.atan2(to.y - pos.y, to.x - pos.x))) <= within * RAD + 1e-9;
 }
 
 /** Is `from` behind someone at `pos` who faces `face`? (In the back half, and not square to the side.) */

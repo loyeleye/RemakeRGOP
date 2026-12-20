@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, archOf, inBand, inGrass, inGaze, isBehind, quarterOf as harvestQuarter, railLoop, type HarvestOrder, type HarvestRole } from "./harvest.js";
+import { HARVEST, archOf, gazeFaces, gazeTurned, inBand, inGrass, inGaze, isBehind, quarterOf as harvestQuarter, railLoop, type HarvestOrder, type HarvestRole } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -888,8 +888,13 @@ export interface GameSnapshot {
     arches: { x: number; y: number; guild: Guild }[];
   };
   players: {
-    /** Dark Harvest: their role and its clocks, in ticks left. `lock` and `hover` are sent to themselves only. */
-    hv?: { role: HarvestRole["role"]; face: number; charge?: number; aim?: number; gazed?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    /**
+     * Dark Harvest: their role and its clocks, in ticks left. A mask's `charge` is until its eye is charged (the
+     * whole count while it still turns to face its aim), `gazed` is set on each tick its gaze is on, `jump` is
+     * until it leaps, `leapt` the tick it does, and `jumpIn` until it may jump again.
+     * `lock`, `hover` and `jumpIn` are sent to themselves only.
+     */
+    hv?: { role: HarvestRole["role"]; face: number; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; back?: number; eat?: number; def?: number; flames?: number; lock?: number; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -2620,7 +2625,7 @@ export class Game {
   arches: (Pt | null)[] = [];
 
   private freshRole(): HarvestRole {
-    return { role: "gatherer", since: 0, hover: null, land: null, quarter: -1, face: 0, charge: null, gazed: -99, eat: null, back: -1, defUntil: 0, flames: 0, lock: 0, strike: null };
+    return { role: "gatherer", since: 0, hover: null, land: null, quarter: -1, face: 0, charge: null, gazed: -99, jump: null, jumped: -99, eat: null, back: -1, defUntil: 0, flames: 0, lock: 0, strike: null };
   }
 
   /** Is this a tile a mask may come down on: open ground out in the dark? */
@@ -2720,21 +2725,52 @@ export class Game {
     return path;
   }
 
-  /** A mask's gaze goes off: rival gatherers in it go home, a defender loses a flame, rival wisps are eaten. */
-  private gazeBlast(p: Lamplighter, h: HarvestRole) {
+  /**
+   * One tick of a mask's gaze being on: rival gatherers in it go home, rival wisps in it are eaten, and a
+   * defender loses a flame. A gaze takes one flame from each defender, however long it holds them.
+   */
+  private gazeOn(p: Lamplighter, h: HarvestRole, burned: number[]) {
     h.gazed = this.tick;
     this.harvestGazes.push({ x: p.pos.x, y: p.pos.y, face: h.face });
     const hit = (at: Pt) => inGaze(p.pos, h.face, at) && this.board.canSee(p.pos, at);
     for (const q of this.players) {
       if (q.guild === p.guild || !q.hv || q.hv.role !== "gatherer" || !hit(q.pos)) continue;
-      if (q.hv.defUntil > this.tick && --q.hv.flames > 0) {
-        q.hurtAt = this.tick;
-        q.hurtBy = "eye";
-        continue;
+      if (q.hv.defUntil > this.tick) {
+        if (burned.includes(q.id)) continue;
+        burned.push(q.id);
+        if (--q.hv.flames > 0) {
+          q.hurtAt = this.tick;
+          q.hurtBy = "eye";
+          continue;
+        }
       }
       this.harvestHome(q);
     }
     for (const w of [...this.wisps]) if (w.guild !== p.guild && hit(w.pos)) this.eatWisp(w);
+  }
+
+  /**
+   * Where a mask's jump toward `to` comes down: up to HARVEST.jump tiles off, on ground it could stand on, in
+   * its own quarter. It can't leap a band of light, so aimed over one, or at anything else it can't come down
+   * on, it lands as far along the way there as it can.
+   */
+  maskLanding(from: Pt, to: Pt, quarter: number): Pt | null {
+    const plan = this.shrine.gimmicks.harvest, b = this.board, c = b.center;
+    const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy);
+    if (!plan || !len) return null;
+    const ok = (q: Pt) =>
+      !samePt(q, from) && Math.hypot(q.x - from.x, q.y - from.y) <= HARVEST.jump + 0.5 && b.inside(q) && b.passable(q, Mover.Walker) && harvestQuarter(plan, q.x - c.x, q.y - c.y) === quarter;
+    for (let d = Math.min(HARVEST.jump, len); d > 0; d--) {
+      const aim = pt(Math.round(from.x + (dx / len) * d), Math.round(from.y + (dy / len) * d));
+      let best: Pt | null = null, bestD = Infinity;
+      for (let oy = -2; oy <= 2; oy++)
+        for (let ox = -2; ox <= 2; ox++) {
+          const q = pt(aim.x + ox, aim.y + oy), off = Math.hypot(ox, oy);
+          if (off < bestD && ok(q)) (bestD = off), (best = q);
+        }
+      if (best) return best;
+    }
+    return null;
   }
 
   private roleView(h: HarvestRole): NonNullable<GameSnapshot["players"][number]["hv"]> {
@@ -2743,8 +2779,11 @@ export class Game {
       role: h.role,
       ride: h.ride ? true : undefined,
       face: h.face,
-      charge: h.charge ? Math.max(0, h.charge.at - this.tick) : undefined,
+      charge: h.charge ? (h.charge.at === null ? HARVEST.gazeCharge : Math.max(0, h.charge.at - this.tick)) : undefined,
       gazed: h.gazed === this.tick || undefined,
+      jump: h.jump ? Math.max(0, h.jump.at - this.tick) : undefined,
+      leapt: h.jumped === this.tick || undefined,
+      jumpIn: h.role === "mask" ? left(h.jumped + HARVEST.jumpEvery) : undefined,
       back: h.back >= 0 ? Math.max(0, HARVEST.back - (this.tick - h.back)) : undefined,
       eat: h.eat && h.eat.since >= 0 ? Math.max(0, HARVEST.eat - (this.tick - h.eat.since)) : undefined,
       def: left(h.defUntil),
@@ -2808,6 +2847,8 @@ export class Game {
           p.pos = p.prev = h.land!;
           h.face = Math.atan2(c.y - p.pos.y, c.x - p.pos.x);
           h.charge = null;
+          h.jump = null;
+          h.jumped = -99;
           h.eat = null;
           h.back = -1;
           h.land = null;
@@ -2866,6 +2907,7 @@ export class Game {
             t.hv.role = "down";
             t.hv.since = this.tick;
             t.hv.charge = null;
+            t.hv.jump = null;
             t.hv.eat = null;
             t.hv.back = -1;
             h.strike = null;
@@ -2880,7 +2922,11 @@ export class Game {
     }
   }
 
-  /** A mask's tick: it walks within its quarter, charges its gaze, eats a still wisp it stands by, or takes the mask off. */
+  /**
+   * A mask's tick: it walks within its quarter, gazes, jumps, eats a still wisp it stands by, or takes the
+   * mask off. One thing at a time: a new order calls off what it was doing, but for a gaze order while
+   * it gazes, which only steers the gaze, and a jump order while it gathers, which only moves the jump.
+   */
   private maskTick(p: Lamplighter, h: HarvestRole, cmd: Command | undefined): boolean {
     const o = cmd?.hv, act = cmd?.action;
     p.prev = p.pos;
@@ -2895,13 +2941,14 @@ export class Game {
     };
     if (h.back >= 0) {
       // Taking the mask off: five ticks stood still. Any other order calls it off.
-      if (act?.kind === "walk" || o?.k === "gaze" || o?.k === "eat") h.back = -1;
+      if (act?.kind === "walk" || o?.k === "gaze" || o?.k === "jump" || o?.k === "eat") h.back = -1;
       else {
         halt();
         if (this.tick - h.back >= HARVEST.back) {
           h.role = "gatherer";
           h.back = -1;
           h.charge = null;
+          h.jump = null;
           h.eat = null;
         }
         return true;
@@ -2910,29 +2957,68 @@ export class Game {
     if (o?.k === "unmask") {
       h.back = this.tick;
       h.charge = null;
+      h.jump = null;
       h.eat = null;
       halt();
       return true;
     }
     if (o?.k === "gaze") {
-      h.face = Math.atan2(o.y - p.pos.y, o.x - p.pos.x);
-      h.charge = { aim: h.face, at: this.tick + HARVEST.gazeCharge };
+      const to = pt(o.x, o.y);
+      if (h.charge) h.charge.to = to;
+      else h.charge = { to, at: null, burned: [] };
+      h.jump = null;
       h.eat = null;
       halt();
+    } else if (o?.k === "jump") {
+      // Not while the last jump is still in its legs: the order is lost, and what it was doing goes on.
+      if (this.tick >= h.jumped + HARVEST.jumpEvery) {
+        const to = pt(o.x, o.y);
+        if (h.jump) h.jump.to = to;
+        else h.jump = { to, at: this.tick + HARVEST.jumpCharge };
+        h.charge = null;
+        h.eat = null;
+        halt();
+      }
     } else if (o?.k === "eat") {
       h.eat = { wisp: o.wisp, since: -1 };
       h.charge = null;
+      h.jump = null;
       halt();
     } else if (act?.kind === "walk") {
       h.charge = null;
+      h.jump = null;
       h.eat = null;
       p.action = act;
       p.pathGoal = null;
     } else if (act) halt();
+    if (h.jump) {
+      // Gathering: it stands and turns to where it will go, which is the tell. Then it is there.
+      h.face = gazeTurned(p.pos, h.face, h.jump.to, HARVEST.gazeTurn);
+      if (this.tick >= h.jump.at) {
+        const to = this.maskLanding(p.pos, h.jump.to, h.quarter);
+        if (to) {
+          h.face = Math.atan2(to.y - p.pos.y, to.x - p.pos.x);
+          p.facing = pt(sign(to.x - p.pos.x), sign(to.y - p.pos.y));
+          p.pos = to;
+          p.moved = true;
+          h.jumped = this.tick;
+        }
+        h.jump = null;
+      }
+      return true;
+    }
     if (h.charge) {
-      if (this.tick >= h.charge.at) {
-        this.gazeBlast(p, h);
-        h.charge = null;
+      // The run 4 eye. It turns to face its aim; then the eye charges, following a new aim slowly; then
+      // the gaze is on for the tick it is charged and gazeHold more, sweeping after the aim a little faster.
+      const g = h.charge;
+      if (g.at === null) {
+        h.face = gazeTurned(p.pos, h.face, g.to, HARVEST.gazeTurn);
+        if (gazeFaces(p.pos, h.face, g.to, HARVEST.gazeAim)) g.at = this.tick + HARVEST.gazeCharge;
+      } else if (this.tick < g.at) h.face = gazeTurned(p.pos, h.face, g.to, HARVEST.gazeTrack);
+      else {
+        h.face = gazeTurned(p.pos, h.face, g.to, HARVEST.gazeSweep);
+        this.gazeOn(p, h, g.burned);
+        if (this.tick >= g.at + HARVEST.gazeHold) h.charge = null;
       }
       return true;
     }
@@ -4148,7 +4234,7 @@ export class Game {
         ...whole,
         players: whole.players
           .filter((p) => p.id === id || (!out(p) && (p.guild === guild || (at(p.x, p.y) && !hidden(p)))))
-          .map((p) => (p.id === id || !p.hv ? p : { ...p, hv: { ...p.hv, lock: undefined, hover: undefined } })),
+          .map((p) => (p.id === id || !p.hv ? p : { ...p, hv: { ...p.hv, lock: undefined, hover: undefined, jumpIn: undefined } })),
         wisps: whole.wisps.filter((w) => w.guild === guild || at(w.x, w.y)),
         harvest: {
           cart: cart && at(cart.x, cart.y) ? cart : null,

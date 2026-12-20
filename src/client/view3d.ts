@@ -53,6 +53,8 @@ export interface DrawState {
   flames: Map<number, Flame>;
   hoverWisp: number | null;
   now: number;
+  /** Dark Harvest: what my next click on the ground will aim, if anything. */
+  hvAim?: "gaze" | "jump" | "burn" | null;
 }
 
 // ------------------------------------------------------------------ camera
@@ -1661,7 +1663,7 @@ export class World {
   private brazierFlames: THREE.Object3D[] = [];
   private bonfireTick = -1;
   /** Evil Eye offspring: the model, its mixer and clip, its eye's material, and where it was last tick. */
-  private offspring = new Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; eye: THREE.MeshStandardMaterial | null; face: number; leapUntil: number; lastTick: number }>();
+  private offspring = new Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; eye: THREE.MeshStandardMaterial | null; face: number; leapUntil: number; lastTick: number; squat: number }>();
   private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
   /** Bugs playing their burst clip, and the sparkle bursts they left. */
@@ -1725,7 +1727,7 @@ export class World {
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   /** Dark Harvest: the Harvest Cart and its fire. */
-  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[] } | null = null;
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[]; ring: THREE.Mesh | null } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -2907,7 +2909,7 @@ export class World {
     cart.add(light);
     cart.visible = false;
     g.add(cart);
-    this.harvest = { cart, yaw: 0, wheels, at: null, arches: null, marks: [], cones: [] };
+    this.harvest = { cart, yaw: 0, wheels, at: null, arches: null, marks: [], cones: [], ring: null };
   }
 
   private drawHarvest(st: DrawState, time: number) {
@@ -2997,20 +2999,21 @@ export class World {
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.4 * Math.abs(Math.sin(time * 6));
     });
     for (let i = sh.marks.length; i < hv.marks.length; i++) hv.marks[i]!.visible = false;
-    // Gazes: the cone it will sweep shows faintly while it charges, and flares the tick it goes off.
+    // Gazes: the cone shows faintly while the eye turns and charges, brightening as it does, and burns for as long as the gaze is on.
     const cones: { x: number; y: number; face: number; glow: number }[] = [];
-    for (const p of st.snap.players) if (p.hv?.role === "mask" && p.hv.charge !== undefined) cones.push({ x: p.x, y: p.y, face: p.hv.face, glow: 0.12 + 0.3 * (1 - (p.hv.charge - st.t) / HARVEST.gazeCharge) });
-    for (const z of sh.gazes) cones.push({ x: z.x, y: z.y, face: z.face, glow: 0.95 * Math.max(0, 1 - st.t) });
+    for (const p of st.snap.players)
+      if (p.hv?.role === "mask" && p.hv.charge !== undefined && !p.hv.gazed) cones.push({ x: p.x, y: p.y, face: p.hv.face, glow: 0.1 + 0.26 * (1 - Math.max(0, p.hv.charge - st.t) / HARVEST.gazeCharge) });
+    for (const z of sh.gazes) cones.push({ x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31) });
     cones.forEach((k, i) => {
       let cone = hv.cones[i];
       if (!cone) {
-        const L = HARVEST.gazeLen, shape = new THREE.Shape();
-        shape.moveTo(0, -0.6);
-        shape.lineTo(L, -(0.6 + 0.22 * L));
-        shape.lineTo(L, 0.6 + 0.22 * L);
-        shape.lineTo(0, 0.6);
-        shape.closePath();
-        const flat = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
+        // The run 4 eye's cone: as far as it reaches, and as wide either side.
+        const L = HARVEST.gazeLen + 0.5, a = (HARVEST.gazeCone * Math.PI) / 180, shape = new THREE.Shape();
+        shape.moveTo(0, 0);
+        shape.lineTo(L * Math.cos(a), -L * Math.sin(a));
+        shape.absarc(0, 0, L, -a, a, false);
+        shape.lineTo(0, 0);
+        const flat = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
         flat.rotation.x = -Math.PI / 2;
         flat.renderOrder = 62;
         cone = new THREE.Group();
@@ -3024,6 +3027,22 @@ export class World {
       ((cone.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow));
     });
     for (let i = cones.length; i < hv.cones.length; i++) hv.cones[i]!.visible = false;
+    // A mask picking where to leap: a ring at the end of its jump.
+    const mine = st.snap.players.find((p) => p.id === st.me);
+    const aiming = st.hvAim === "jump" && mine?.hv?.role === "mask";
+    if (aiming && !hv.ring) {
+      hv.ring = new THREE.Mesh(new THREE.RingGeometry(HARVEST.jump - 0.12, HARVEST.jump + 0.06, 96), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+      hv.ring.rotation.x = -Math.PI / 2;
+      hv.ring.renderOrder = 62;
+      this.scene.add(hv.ring);
+    }
+    if (hv.ring) {
+      hv.ring.visible = !!aiming;
+      if (aiming) {
+        hv.ring.position.set(this.worldX(b, mine!.x), this.groundY(b, mine!.x, mine!.y) + 0.16, this.worldZ(b, mine!.y));
+        (hv.ring.material as THREE.MeshBasicMaterial).opacity = 0.4 + 0.2 * Math.sin(time * 5);
+      }
+    }
   }
 
   private drawShroud(st: DrawState, time: number) {
@@ -7114,10 +7133,15 @@ export class World {
     const seenO = new Set<number>();
     if (offspringModel) {
       // Dark Harvest: a masked player is drawn as the Offspring they play, its eye heating as the gaze charges.
-      const masks = st.snap.harvest
-        ? st.snap.players.filter((p) => p.hv?.role === "mask").map((p) => ({ id: 100000 + p.id, x: p.x, y: p.y, px: p.px, py: p.py, wake: 0, warn: p.hv!.charge !== undefined ? 1 : null, warnLeft: p.hv!.charge ?? 0, face: p.hv!.face }))
+      // The engine says when a mask leaps, gathers for a leap, or feeds; an Evil Eye's leap is told by how far it went.
+      type Seen = { id: number; x: number; y: number; px: number; py: number; wake: number; warn: number | null; warnLeft: number; face: number; leapt?: boolean; gather?: boolean; feed?: boolean };
+      const masks: Seen[] = st.snap.harvest
+        ? st.snap.players
+            .filter((p) => p.hv?.role === "mask")
+            .map((p) => ({ id: 100000 + p.id, x: p.x, y: p.y, px: p.px, py: p.py, wake: 0, warn: p.hv!.charge !== undefined ? 1 : null, warnLeft: p.hv!.charge ?? 0, face: p.hv!.face, leapt: !!p.hv!.leapt, gather: p.hv!.jump !== undefined, feed: p.hv!.eat !== undefined }))
         : [];
-      for (const e of [...(st.snap.power?.eyes ?? []), ...masks]) {
+      const eyes: Seen[] = st.snap.power?.eyes ?? [];
+      for (const e of [...eyes, ...masks]) {
         seenO.add(e.id);
         let r = this.offspring.get(e.id);
         // Every offspring in Thornwood Maze wears the Sogni offspring; it isn't drawn until that has loaded.
@@ -7141,20 +7165,24 @@ export class World {
           const actions: Record<string, THREE.AnimationAction> = {};
           for (const c of model.clips) actions[c.name] = mixer.clipAction(c);
           for (const n of ["leap", "recoil"]) if (actions[n]) (actions[n]!.setLoop(THREE.LoopOnce, 1), (actions[n]!.clampWhenFinished = true));
-          r = { root, mixer, actions, clip: "", eye, face: e.face, leapUntil: 0, lastTick: st.snap.tick };
+          r = { root, mixer, actions, clip: "", eye, face: e.face, leapUntil: 0, lastTick: st.snap.tick, squat: 1 };
           this.offspring.set(e.id, r);
         }
         const x = st.prev ? e.px + (e.x - e.px) * Math.min(1, st.t) : e.x;
         const y = st.prev ? e.py + (e.y - e.py) * Math.min(1, st.t) : e.y;
-        r.root.position.set(this.worldX(b, x), 0, this.worldZ(b, y));
+        const moved = Math.hypot(e.x - e.px, e.y - e.py);
+        // A leap: farther in a tick than its legs take it (two tiles a tick, a little under three on the slant).
+        const leapt = e.leapt ?? moved > POWER.eyeSpeed * Math.SQRT2 + 0.6;
+        if (leapt && st.snap.tick !== r.lastTick) r.leapUntil = time + 0.9;
+        r.lastTick = st.snap.tick;
+        // It stands on the ground it is on, hill or hollow, and a leap carries it up and over in an arc.
+        const arc = leapt && st.prev ? Math.sin(Math.PI * Math.min(1, st.t)) * Math.min(2.4, 0.6 + moved * 0.18) : 0;
+        r.root.position.set(this.worldX(b, x), this.groundY(b, x, y) + arc, this.worldZ(b, y));
         // Turn smoothly to the way it faces (the engine's angle is on the grid, y down = world +Z).
         const want = Math.atan2(Math.cos(e.face), Math.sin(e.face));
         r.face = lerpAngle(r.face, want, Math.min(1, tokenDt * 8));
         r.root.rotation.y = r.face;
-        const moved = Math.hypot(e.x - e.px, e.y - e.py);
-        if (moved > 1.5 && st.snap.tick !== r.lastTick) r.leapUntil = time + 0.9;
-        r.lastTick = st.snap.tick;
-        const clip = e.wake > 0 ? "stunned" : time < r.leapUntil ? "leap" : e.warn !== null ? "idle" : moved > 0 ? "walk" : "idle";
+        const clip = e.wake > 0 ? "stunned" : time < r.leapUntil ? "leap" : e.feed && r.actions.feed ? "feed" : e.warn !== null || e.gather ? "idle" : moved > 0 ? "walk" : "idle";
         if (clip !== r.clip && r.actions[clip]) {
           const next = r.actions[clip]!;
           next.reset().play();
@@ -7162,6 +7190,12 @@ export class World {
           if (prev) next.crossFadeFrom(prev, 0.15, false);
           r.clip = clip;
         }
+        // Its legs keep up with the ground it covers: the walk was drawn for a tile a tick.
+        if (r.actions.walk) r.actions.walk.timeScale = clip === "walk" ? Math.max(1, Math.min(2.4, moved * 0.85)) : 1;
+        // Gathering for a leap, it sinks back on its legs.
+        const low = e.gather ? 0.8 : 1;
+        r.squat += (low - r.squat) * Math.min(1, tokenDt * 10);
+        r.root.scale.set(1 + (1 - r.squat) * 0.5, r.squat, 1 + (1 - r.squat) * 0.5);
         r.mixer.update(tokenDt);
         if (r.eye) {
           const k = e.warn !== null ? 1 - e.warnLeft / 5 : 0;

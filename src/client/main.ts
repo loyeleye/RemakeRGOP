@@ -837,9 +837,11 @@ let hoverWisp: number | null = null;
 let minimapRect = { x: 0, y: 0, w: 0, h: 0 };
 
 // ---- Dark Harvest: what a tap means in each role, and the role's buttons.
-let hvAim: "gaze" | "burn" | null = null;
+let hvAim: "gaze" | "jump" | "burn" | null = null;
 let hvSpot: { x: number; y: number } | null = null;
 let hvHover = { x: -1, y: -1, at: 0 };
+/** Where my gaze was last aimed, and when: a mouse steers it by moving. */
+let hvSteer = { x: -1, y: -1, at: 0 };
 let hvRole = "";
 let hvScale = 0;
 let hvZoomed = false;
@@ -879,9 +881,10 @@ function harvestTap(sx: number, sy: number): boolean {
   }
   if (h.role === "landing" || h.role === "down") return true;
   if (h.role === "mask") {
-    if (hvAim === "gaze") {
+    if (hvAim === "gaze" || hvAim === "jump") {
+      act({ hv: { k: hvAim, ...at } });
       hvAim = null;
-      act({ hv: { k: "gaze", ...at } });
+      hvSteer = { ...at, at: performance.now() };
       return true;
     }
     const t = targetAt(sx, sy);
@@ -959,12 +962,18 @@ function renderHarvest() {
   } else if (h.role === "landing") text = `Landing in ${hvSecs(h.left)}s`;
   else if (h.role === "down") text = `Your mask was put out. Back home in ${hvSecs(h.left)}s`;
   else if (h.role === "mask") {
+    const touch = document.body.classList.contains("touch");
+    const gazing = h.charge !== undefined;
     if (h.back !== undefined) text = `Taking the mask off: ${hvSecs(h.back)}s. Any order calls it off`;
-    else if (h.charge !== undefined) text = "Gazing…";
+    else if (hvAim === "gaze") text = gazing ? "Tap where to turn your gaze" : "Click where to gaze";
+    else if (hvAim === "jump") text = "Click where to leap: up to 10 tiles, inside this quarter";
+    else if (h.jump !== undefined) text = "Gathering to leap…";
+    else if (gazing) text = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Aim turns it" : "It follows your mouse"}; ${touch ? "tap" : "click"} to walk away`;
     else if (h.eat !== undefined) text = "Eating the wisp…";
-    else if (hvAim === "gaze") text = "Click where to gaze";
     else text = "Masked: you keep to this dark quarter. Click a rival wisp to eat it";
-    btns.push({ k: "gaze", label: "Gaze", on: hvAim === "gaze", off: h.charge !== undefined });
+    btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze" });
+    btns.push({ k: "jump", label: h.jumpIn !== undefined ? `Jump ${hvSecs(h.jumpIn)}s` : "Jump", tip: "Leap up to 10 tiles", on: hvAim === "jump", off: h.jumpIn !== undefined || h.jump !== undefined });
+    if (hvAim === "jump" && h.jumpIn !== undefined) hvAim = null;
     btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined });
   } else {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
@@ -999,7 +1008,7 @@ $("hv-bar").addEventListener("click", (e) => {
   if (k === "arch") act({ hv: { k: "arch" } });
   else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
-  else if (k === "gaze" || k === "burn") hvAim = hvAim === k ? null : k;
+  else if (k === "gaze" || k === "jump" || k === "burn") hvAim = hvAim === k ? null : k;
   hvKey = "";
   renderHarvest();
 });
@@ -1089,6 +1098,14 @@ canvas.addEventListener("pointermove", (e) => {
       if ((hx !== hvHover.x || hy !== hvHover.y) && now - hvHover.at > 250) {
         hvHover = { x: hx, y: hy, at: now };
         act({ hv: { k: "hover", x: hx, y: hy } });
+      }
+    }
+    // Dark Harvest, a mask whose gaze is under way: it follows the mouse, as fast as its eye turns.
+    if (e.pointerType === "mouse" && hvMine()?.hv?.role === "mask" && hvMine()?.hv?.charge !== undefined && !hvAim) {
+      const tt = cam.toTile(e.clientX, e.clientY), hx = Math.floor(tt.x), hy = Math.floor(tt.y), now = performance.now();
+      if ((hx !== hvSteer.x || hy !== hvSteer.y) && now - hvSteer.at > 250) {
+        hvSteer = { x: hx, y: hy, at: now };
+        act({ hv: { k: "gaze", x: hx, y: hy } });
       }
     }
     if (aim) {
@@ -2002,7 +2019,7 @@ function frame(now: number) {
     const reach = (p?.mode === "push" ? PUSH_REACH : PULL_REACH) * (p?.reach ? POWER.reachTimes : 1);
     $("staff").classList.toggle("far", !p || !w || Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) > reach);
   }
-  const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };
+  const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now, hvAim };
   world.render(st);
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
