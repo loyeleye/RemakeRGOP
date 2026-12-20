@@ -3280,7 +3280,7 @@ export class World {
       this.scene.add(g);
     }
     // Landing marks. Through the arch: a pale ring that tightens as the ticks run out. A leap's: three red rings
-    // pulsing outward from where it will come down, one after another, the beat quickening as it nears (Ladi, 20 Dec).
+    // pulsing outward from where it will come down, one after another, a calm beat that quickens only a little (Ladi, 20 Dec).
     let rings = 0, leaps = 0;
     for (const m of sh.marks) {
       if (!m.jump) {
@@ -3311,8 +3311,8 @@ export class World {
       // A mark that has moved is a new aim: its rings start again from the middle.
       if (!set.visible || u.x !== m.x || u.y !== m.y) (u.beat = 0), (u.x = m.x), (u.y = m.y);
       const near = 1 - Math.min(1, Math.max(0, m.left - st.t) / HARVEST.jumpCharge);
-      // A ring takes a little over a second to run out at first and well under one by the end: three are begun to a beat.
-      u.beat = (u.beat ?? 0) + Math.min(0.1, Math.max(0, time - (u.at ?? time))) * (0.85 + 0.75 * near);
+      // A ring takes two seconds to run out at first and about a second and a half by the end: three are begun to a beat.
+      u.beat = (u.beat ?? 0) + Math.min(0.1, Math.max(0, time - (u.at ?? time))) * (0.5 + 0.15 * near);
       u.at = time;
       set.visible = true;
       for (let k = 0; k < 3; k++) {
