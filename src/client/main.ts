@@ -1167,6 +1167,8 @@ const endPointer = (e: PointerEvent) => {
       return;
     }
     if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams, room.seed).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
+    // Dark Harvest: no offspring stands on the cross.
+    if (aim.kind === "eye" && snap?.harvest && hvQuarterAt(at.x, at.y) < 0) return toast("An offspring can't stand in the light. Pick a dark quarter");
     act({ use: slotUse(aim.slot, { at }) });
     aim = null;
     return;
@@ -2022,7 +2024,7 @@ function frame(now: number) {
   const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now, hvAim };
   world.render(st);
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
-  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
+  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.

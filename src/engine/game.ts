@@ -3379,7 +3379,8 @@ export class Game {
         used = true;
         break;
       case "eye":
-        if (!at || !spotOk("eye", this.board, p.pos, at)) break;
+        // Dark Harvest: no offspring stands on the cross, whoever sent it.
+        if (!at || !spotOk("eye", this.board, p.pos, at) || this.onBand(at)) break;
         this.eyes.push({ id: this.eyeIds++, guild: p.guild, pos: at, prev: at, wakeAt: this.tick + POWER.eyeWake, until: this.tick + POWER.eyeWake + POWER.eyeLife, warn: null, warnUntil: 0, nextJump: 0, face: Math.PI / 2 });
         used = true;
         break;
@@ -3952,10 +3953,16 @@ export class Game {
    */
   private stepEyes() {
     this.eyes = this.eyes.filter((e) => e.until > this.tick);
+    const plan = this.shrine.gimmicks.harvest, mid = this.board.center;
     for (const e of this.eyes) {
       e.prev = e.pos;
       if (this.tick < e.wakeAt) continue;
       const people = this.players.filter((p) => p.spareUntil <= this.tick);
+      // Dark Harvest: like a mask, it keeps to the dark quarter it stands in. It never steps or leaps onto the cross,
+      // and it doesn't set off after anything it would have to cross the light to reach.
+      const home = plan ? harvestQuarter(plan, e.pos.x - mid.x, e.pos.y - mid.y) : -1;
+      const may = (q: Pt) => !plan || harvestQuarter(plan, q.x - mid.x, q.y - mid.y) === home;
+      const leapTo = (aim: Pt) => (plan ? this.maskLanding(e.pos, aim, home) : this.landing(aim));
       // Staring, as run 4's eye: it stands and turns after its target while the eye charges,
       // then its gaze holds a few ticks, sweeping after them, and catches everyone in its cone.
       if (e.warn !== null) {
@@ -3984,7 +3991,7 @@ export class Game {
         if (d > 0) {
           const len = Math.hypot(far.pos.x - e.pos.x, far.pos.y - e.pos.y) || 1;
           const aim = pt(Math.round(e.pos.x + ((far.pos.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((far.pos.y - e.pos.y) / len) * d));
-          e.pos = this.landing(aim) ?? e.pos;
+          e.pos = leapTo(aim) ?? e.pos;
           e.nextJump = this.tick + POWER.eyeJumpEvery;
           e.face = Math.atan2(far.pos.y - e.pos.y, far.pos.x - e.pos.x);
           continue;
@@ -4004,14 +4011,14 @@ export class Game {
       const hidden = people.filter((p) => cheb(p.pos, e.pos) <= POWER.eyeSight && (!e.roam || cheb(p.pos, e.roam.anchor) <= MAZE.leash)).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos))[0];
       if (hidden) {
         if (e.roam) e.roam.path = [];
-        const spot = this.tick >= e.nextJump ? this.vantage(e.pos, hidden.pos) : null;
+        const spot = this.tick >= e.nextJump ? this.vantage(e.pos, hidden.pos, may) : null;
         if (spot) {
           e.pos = spot;
           e.nextJump = this.tick + POWER.eyeJumpEvery;
         } else {
           for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, hidden.pos) > 1; k++) {
             const path = this.board.walkPath(e.pos, hidden.pos, true);
-            if (!path.length) break;
+            if (!path.length || !may(path[0]!)) break;
             e.pos = path[0]!;
             if (this.board.canSee(e.pos, hidden.pos)) break;
           }
@@ -4024,7 +4031,7 @@ export class Game {
         continue;
       }
       const prey = this.wisps.filter((w) => !this.board.inBankZone(w.pos));
-      const targets = [...prey.map((w) => ({ pos: w.pos, wisp: w as Wisp | undefined })), ...people.map((p) => ({ pos: p.pos, wisp: undefined }))].sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos));
+      const targets = [...prey.map((w) => ({ pos: w.pos, wisp: w as Wisp | undefined })), ...people.map((p) => ({ pos: p.pos, wisp: undefined }))].filter((t) => may(t.pos)).sort((a, b) => cheb(a.pos, e.pos) - cheb(b.pos, e.pos));
       const target = targets[0];
       if (!target) continue;
       if (cheb(target.pos, e.pos) > POWER.eyeSight && this.tick >= e.nextJump) {
@@ -4032,12 +4039,12 @@ export class Game {
         const d = Math.min(POWER.eyeJump, Math.max(0, cheb(target.pos, e.pos) - 1));
         const len = Math.hypot(target.pos.x - e.pos.x, target.pos.y - e.pos.y) || 1;
         const aim = pt(Math.round(e.pos.x + ((target.pos.x - e.pos.x) / len) * d), Math.round(e.pos.y + ((target.pos.y - e.pos.y) / len) * d));
-        e.pos = this.landing(aim) ?? e.pos;
+        e.pos = leapTo(aim) ?? e.pos;
         e.nextJump = this.tick + POWER.eyeJumpEvery;
       } else {
         for (let k = 0; k < POWER.eyeSpeed && cheb(e.pos, target.pos) > 1; k++) {
           const path = this.board.walkPath(e.pos, target.pos, true);
-          if (!path.length) break;
+          if (!path.length || !may(path[0]!)) break;
           e.pos = path[0]!;
         }
       }
@@ -4160,12 +4167,12 @@ export class Game {
   }
 
   /** The closest tile (within a jump) an offspring could stand on and see `at` from, within its sight. */
-  private vantage(from: Pt, at: Pt): Pt | null {
+  private vantage(from: Pt, at: Pt, may: (q: Pt) => boolean = () => true): Pt | null {
     let best: Pt | null = null, bestD = Infinity;
     for (let dy = -POWER.eyeJump; dy <= POWER.eyeJump; dy++)
       for (let dx = -POWER.eyeJump; dx <= POWER.eyeJump; dx++) {
         const q = pt(from.x + dx, from.y + dy);
-        if (!this.board.inside(q) || !this.board.passable(q, Mover.Walker) || samePt(q, at)) continue;
+        if (!this.board.inside(q) || !this.board.passable(q, Mover.Walker) || samePt(q, at) || !may(q)) continue;
         if (cheb(q, at) > POWER.eyeSight - 1 || !this.board.canSee(q, at)) continue;
         const d = Math.hypot(dx, dy) + cheb(q, at) * 0.01;
         if (d < bestD) { bestD = d; best = q; }

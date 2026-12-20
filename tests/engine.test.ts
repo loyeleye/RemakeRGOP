@@ -3,7 +3,7 @@ import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
-import { BOT_EASY, BOT_HARD, botCommand, botTraces, halfCommand, harvestStep, harvestWay } from "../src/engine/bot.js";
+import { BOT_EASY, BOT_HARD, botCommand, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
@@ -2892,6 +2892,103 @@ describe("Dark Harvest roles", () => {
     // And the defender's time runs out.
     steps(g, HARVEST.defFor);
     expect(d.hv!.defUntil).toBe(0);
+  });
+});
+
+describe("Dark Harvest: no offspring stands on the cross, an Evil Eye item's included", () => {
+  const roster = [1, 2, 3, 4].map((id) => ({ id, guild: (id < 3 ? 0 : 1) as 0 | 1, name: `P${id}` }));
+  const start = () => new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, powerups: true, roundTicks: 5000 });
+  const who = (g: Game, id: number) => g.players.find((p) => p.id === id)!;
+  const give = (g: Game, id: number) => {
+    who(g, id).items = [{ kind: "eye", until: g.tick + POWER.hold }];
+  };
+  const quarter = (g: Game, q: Pt) => quarterOf(g.shrine.gimmicks.harvest!, q.x - g.board.center.x, q.y - g.board.center.y);
+  /** The nearest tile to (x, y) that can be walked and is on the cross (or, with `dark`, in a dark quarter). */
+  const near = (g: Game, x: number, y: number, dark: boolean) => {
+    for (let r = 0; r < 20; r++)
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          const q = pt(x + dx, y + dy);
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && g.board.inside(q) && g.board.passable(q, Mover.Walker) && g.onBand(q) !== dark) return q;
+        }
+    throw new Error("no such tile");
+  };
+
+  it("the item can't be set down on the cross, and is still in hand afterwards; on dark ground it can", () => {
+    const g = start();
+    give(g, 1);
+    const lit = near(g, 60, 60, false);
+    expect(g.onBand(lit)).toBe(true);
+    g.command(1, { use: { at: lit } });
+    g.step();
+    expect(g.eyes).toEqual([]);
+    expect(who(g, 1).items[0]?.kind).toBe("eye");
+    const dark = near(g, 100, 40, true);
+    g.command(1, { use: { at: dark } });
+    g.step();
+    expect(g.eyes.map((e) => e.pos)).toEqual([dark]);
+    expect(who(g, 1).items[0] ?? null).toBeNull();
+  });
+
+  it("awake, it hunts in its own quarter and never steps or leaps onto the cross, whoever stands there", () => {
+    const g = start();
+    // On dark ground in the top quarter, a few tiles from the cross's north-west arm.
+    const at = near(g, 66, 52, true);
+    expect(quarter(g, at)).toBe(0);
+    g.eyes.push({ id: 0, guild: 0, pos: at, prev: at, wakeAt: 0, until: 1e9, warn: null, warnUntil: 0, nextJump: 0, face: 0 } as never);
+    const e = g.eyes[0]!;
+    // Everything worth hunting is on the cross or beyond it: two lamplighters walking the arm, the others in the left quarter,
+    // and every wisp across the light.
+    const across = near(g, 40, 90, true);
+    expect(quarter(g, across)).toBe(3);
+    g.wisps.forEach((w, i) => (w.pos = w.prev = pt(across.x + (i % 3), across.y + Math.floor(i / 3))));
+    who(g, 2).pos = who(g, 2).prev = across;
+    who(g, 4).pos = who(g, 4).prev = pt(across.x + 1, across.y + 1);
+    let moved = 0;
+    for (let i = 0; i < 160; i++) {
+      // Two lamplighters walk up and down the arm beside it, well inside its sight and its jump.
+      const k = 50 + (i % 20);
+      who(g, 1).pos = who(g, 1).prev = near(g, k, k, false);
+      who(g, 3).pos = who(g, 3).prev = near(g, k + 6, k + 6, false);
+      for (const p of g.players) p.spareUntil = 0;
+      const was = e.pos;
+      g.step();
+      if (!samePt(was, e.pos)) moved++;
+      expect(g.onBand(e.pos)).toBe(false);
+      expect(quarter(g, e.pos)).toBe(0);
+    }
+    // It did go after them: it wasn't standing asleep the whole time.
+    expect(moved).toBeGreaterThan(0);
+  });
+
+  it("with prey in its own quarter it still hunts as it always did", () => {
+    const g = start();
+    const at = near(g, 100, 40, true);
+    g.eyes.push({ id: 0, guild: 0, pos: at, prev: at, wakeAt: 0, until: 1e9, warn: null, warnUntil: 0, nextJump: 1e9, face: 0 } as never);
+    for (const p of g.players) p.pos = p.prev = near(g, 100, 170, true);
+    const w = g.wisps[0]!;
+    const spot = near(g, at.x + 5, at.y, true);
+    w.pos = w.prev = spot;
+    for (const o of g.wisps) if (o !== w) o.pos = o.prev = near(g, 100, 175, true);
+    for (let i = 0; i < 8 && samePt(w.pos, spot); i++) g.step();
+    // It walked over and ate the wisp, which is now somewhere new.
+    expect(samePt(w.pos, spot)).toBe(false);
+  });
+
+  it("a bot with the item never picks a rival standing on the cross to drop it on", () => {
+    const g = start();
+    const me = who(g, 1);
+    give(g, 1);
+    me.pos = me.prev = near(g, 100, 40, true);
+    who(g, 2).pos = who(g, 2).prev = near(g, 100, 42, true);
+    // Both rivals on the cross: nowhere it may go.
+    who(g, 3).pos = who(g, 3).prev = near(g, 60, 60, false);
+    who(g, 4).pos = who(g, 4).prev = near(g, 140, 60, false);
+    for (let i = 0; i < 40; i++) expect(powerCommand(g, me, BOT_HARD, () => 0)?.use).toBeUndefined();
+    // One of them steps off into the dark: that one it will use.
+    const dark = near(g, 130, 100, true);
+    who(g, 4).pos = who(g, 4).prev = dark;
+    expect(powerCommand(g, me, BOT_HARD, () => 0)).toEqual({ use: { at: { x: dark.x, y: dark.y } } });
   });
 });
 

@@ -1876,8 +1876,8 @@ function itemUse(game: Game, me: Me, item: HeldItem, it: BotItems, rand: () => n
       return null;
     }
     case "eye": {
-      // Drop it among rivals, well away from itself.
-      const far = rivalPeople.filter((q) => cheb(q.pos, me.pos) >= 9);
+      // Drop it among rivals, well away from itself. (Dark Harvest: never on the cross, where no offspring may stand.)
+      const far = rivalPeople.filter((q) => cheb(q.pos, me.pos) >= 9 && !game.onBand(q.pos));
       const q = far[Math.floor(rand() * far.length)];
       if (!q) return null;
       return spotOk("eye", b, me.pos, q.pos) ? { at: { x: q.pos.x, y: q.pos.y } } : null;
