@@ -1282,6 +1282,22 @@ function standerTexture() {
   return STANDER;
 }
 
+/**
+ * Harvest Cross: how high the lantern line's cable hangs over tile (x, y), for someone riding the line that passes
+ * nearest. It runs at 3.55 at its posts and sags 0.9 between them, as addHarvest hangs it.
+ */
+function cableOver(shrine: Shrine, b: Board, x: number, y: number) {
+  let near = Infinity, along = 0;
+  for (const [p0, p1] of shrine.gimmicks.harvest?.lines ?? []) {
+    const ax = b.center.x + p0![0]!, ay = b.center.y + p0![1]!, ux = p1![0]! - p0![0]!, uy = p1![1]! - p0![1]!;
+    const t = Math.min(1, Math.max(0, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))), d = Math.hypot(x - ax - ux * t, y - ay - uy * t);
+    if (d < near) (near = d), (along = t);
+  }
+  return 3.55 - 0.9 * Math.sin(Math.PI * along);
+}
+/** A lamplighter's height, feet to raised hands: a rider on a lantern line hangs this far under the cable. */
+const HANG = 1.85;
+
 function glowSprite(color: string, size: number, opacity = 1) {
   const s = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(color).multiplyScalar(2), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }),
@@ -1601,6 +1617,14 @@ export class World {
 
   /** Where each wisp was last drawn, in tiles and height: on high ground and mid-climb it is not where a plain lerp puts it. */
   private wispDrawn = new Map<number, { x: number; y: number; h: number }>();
+
+  /** How high each lamplighter's feet were last drawn: up a hill, down in a hollow, on a wagon's floor, or hanging from a lantern line. */
+  private feet = new Map<number, number>();
+
+  /** The height of a player's feet as drawn, for the name laid over their head. */
+  footY(id: number) {
+    return this.feet.get(id) ?? 0;
+  }
 
   /** The screen point of a wisp as drawn, for rings and tap targets laid over it. */
   wispScreen(id: number) {
@@ -4047,6 +4071,8 @@ export class World {
     this.gimmicks = shrine.gimmicks ?? {};
     for (const r of this.players.values()) (this.scene.remove(r.root), this.scene.remove(r.beam));
     this.players.clear();
+    this.feet.clear();
+    this.hang.clear();
     for (const r of this.wisps.values()) this.scene.remove(r.root);
     this.wisps.clear();
     for (const r of this.bugs.values()) this.scene.remove(r.root);
@@ -7050,12 +7076,14 @@ export class World {
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       const a = this.pose(rig, p, moving, time, st.snap.tick);
-      // On a lantern line they hang from the cable (it runs at 3.55), lifted off the ground and set down again at the far post.
-      const gy = this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0, hangTo = p.hv?.ride ? Math.max(0, 1.7 - gy) : 0;
+      // On a lantern line they hang from the cable, lifted off the ground and set down again at the far post. The cable
+      // sags between its posts, and they hang under it all the way.
+      const gy = this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0, hangTo = p.hv?.ride ? Math.max(0, cableOver(st.shrine, b, x, y) - HANG - gy) : 0;
       const lift = Math.abs(hangTo - hung) < 0.01 ? hangTo : hung + (hangTo - hung) * 0.2;
       if (lift) this.hang.set(p.id, lift);
       else this.hang.delete(p.id);
       rig.root.position.set(wx, a.bob + seat + gy + lift, wz);
+      this.feet.set(p.id, seat + gy + lift);
       if (rig.body) {
         rig.body.rotation.y = rig.facing;
         rig.body.rotation.x = a.lean;
@@ -7104,7 +7132,7 @@ export class World {
       } else beam.visible = false;
     }
     for (const [id, rig] of this.players)
-      if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), this.players.delete(id));
+      if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), this.players.delete(id), this.feet.delete(id), this.hang.delete(id));
 
     // My reach square and walk marker.
     const me = st.snap.players.find((p) => p.id === st.me);
@@ -7146,21 +7174,22 @@ export class World {
 
 // ------------------------------------------------------------------ 2D overlay (names, mini-map)
 
-export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawState) {
+export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawState, footY: (id: number) => number = () => 0) {
   g.clearRect(0, 0, cam.w, cam.h);
   const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, st.t);
   const mine = st.snap.players.find((q) => q.id === st.me);
   for (const pl of st.snap.players) {
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
-    const p = cam.toScreen(x, y, 2.05);
+    // Their name sits over their head wherever their feet are: up a hill, down in a hollow, or hanging from a lantern line.
+    const foot = footY(pl.id), p = cam.toScreen(x, y, 2.05 + foot);
     if (pl.hv && mine) {
       const role = pl.hv.role;
       if (role === "choosing" || role === "landing") continue;
       if (role === "mask") {
         // An Offspring is just an Offspring. Only your own guild's has your colour under it, and no name but your own.
         if (pl.guild !== mine.guild) continue;
-        const f = cam.toScreen(x, y, 0.05);
+        const f = cam.toScreen(x, y, 0.05 + foot);
         g.strokeStyle = GUILD_COLORS[pl.guild]!;
         g.lineWidth = 3;
         g.beginPath();
