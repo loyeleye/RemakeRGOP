@@ -20,7 +20,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, cartOnLine, grassAt, inBand, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, grassAt, inBand, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -400,6 +400,64 @@ function loadFist() {
     fistModel = { scene: g.scene, clips: g.animations };
   });
 }
+
+/**
+ * Dark Harvest's other three masks. The fist is Thornwood's fist, with clips of its own for the wind-up, the grab and
+ * the slump after a miss; the needle eye and the cage are this map's alone. All three are rigged Sogni models, a tile
+ * to the unit, feet on the ground, facing +Z.
+ */
+const MASK_MODELS = { needle: "dark-harvest/needle-eye", cage: "dark-harvest/cage" } as const;
+function loadMaskModels() {
+  loadFist();
+  for (const path of Object.values(MASK_MODELS)) withRig(path, () => {});
+}
+/** That mask's model, once it is in. (None for the standard mask, which wears the offspring.) */
+function maskModel(kind: MaskKind): { scene: THREE.Object3D; clips: THREE.AnimationClip[] } | null {
+  if (kind === "standard") return null;
+  if (kind === "fist") return fistModel;
+  const have = rigModels.get(MASK_MODELS[kind]);
+  return have && !Array.isArray(have) ? have : null;
+}
+/**
+ * How each mask is drawn: its size against its model's own, how high its player's name sits over it, and how wide the
+ * ring in its guild's colour is under it.
+ */
+const MASK_LOOK: Record<MaskKind, { scale: number; tall: number; ring: number }> = {
+  standard: { scale: 1, tall: 2.05, ring: 0.75 },
+  fist: { scale: 1.2, tall: 3.7, ring: 0.9 },
+  needle: { scale: 1, tall: 1.8, ring: 1.3 },
+  cage: { scale: 1, tall: 5.6, ring: 1.8 },
+};
+/**
+ * The fist's grab clip carries the hand this far forward and leaves it there, and its slump starts from there. In the
+ * game it is the fist itself that moves, so the drawing takes that much back as the grab plays: the hand lunges and
+ * ends over the tile the fist is on.
+ */
+const FIST_LUNGE = 1.55;
+/** One of those masks on the board: its model and clips, the clip it is in, and what the drawing remembers of it. */
+type MaskRig = {
+  kind: MaskKind;
+  root: THREE.Group;
+  body: THREE.Object3D;
+  mixer: THREE.AnimationMixer;
+  actions: Record<string, THREE.AnimationAction>;
+  clip: string;
+  face: number;
+  lastTick: number;
+  /** The move it last made that plays through once (a grab, its gaze going off, the cage coming down), and when it began. */
+  shot: string;
+  at: number;
+  eye: THREE.MeshStandardMaterial | null;
+  /** The cage's own materials: it is drawn faint to its guild while rivals can't see it, and fades in and out for them. */
+  skins: THREE.Material[];
+  faint: number;
+  /** The fist's eye is painted on, so its charge is a light in front of the palm. */
+  light: THREE.PointLight | null;
+  /** The fist's gaze has gone off (its fire clip plays once); the cage has come down and holds its bars shut. */
+  fired: boolean;
+  /** How far through its charge the fist's countdown has got, in ticks, eased. */
+  prog: number;
+};
 
 /** A tiling patch of clipped leaves for the maze's hedges. */
 function hedgeTexture() {
@@ -1683,6 +1741,8 @@ export class World {
   private bonfireTick = -1;
   /** Evil Eye offspring: the model, its mixer and clip, its eye's material, and where it was last tick. */
   private offspring = new Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; eye: THREE.MeshStandardMaterial | null; face: number; leapUntil: number; lastTick: number; squat: number }>();
+  /** Dark Harvest's fist, needle eye and cage, by the player wearing each. */
+  private masks = new Map<number, MaskRig>();
   private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
   /** Bugs playing their burst clip, and the sparkle bursts they left. */
@@ -1750,7 +1810,7 @@ export class World {
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   /** Dark Harvest: the Harvest Cart and its fire. */
-  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; embers: THREE.MeshStandardMaterial[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[]; ring: THREE.Mesh | null } | null = null;
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; embers: THREE.MeshStandardMaterial[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; shapes: Map<MaskKind, THREE.Group[]>; rings: Map<number, THREE.Mesh> } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -3035,8 +3095,9 @@ export class World {
     cart.add(light);
     cart.visible = false;
     g.add(cart);
-    this.harvest = { cart, yaw: 0, wheels, embers, at: null, arches: null, marks: [], cones: [], ring: null };
+    this.harvest = { cart, yaw: 0, wheels, embers, at: null, arches: null, marks: [], shapes: new Map(), rings: new Map() };
     loadRoamerModel();
+    loadMaskModels();
   }
 
   private drawHarvest(st: DrawState, time: number) {
@@ -3128,50 +3189,258 @@ export class World {
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.4 * Math.abs(Math.sin(time * 6));
     });
     for (let i = sh.marks.length; i < hv.marks.length; i++) hv.marks[i]!.visible = false;
-    // Gazes: the cone shows faintly while the eye turns and charges, brightening as it does, and burns for as long as the gaze is on.
-    const cones: { x: number; y: number; face: number; glow: number }[] = [];
-    for (const p of st.snap.players)
-      if (p.hv?.role === "mask" && p.hv.charge !== undefined && !p.hv.gazed) cones.push({ x: p.x, y: p.y, face: p.hv.face, glow: 0.1 + 0.26 * (1 - Math.max(0, p.hv.charge - st.t) / HARVEST.gazeCharge) });
-    for (const z of sh.gazes) cones.push({ x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31) });
-    cones.forEach((k, i) => {
-      let cone = hv.cones[i];
-      if (!cone) {
-        // The run 4 eye's cone: as far as it reaches, and as wide either side.
-        const L = HARVEST.gazeLen + 0.5, a = (HARVEST.gazeCone * Math.PI) / 180, shape = new THREE.Shape();
-        shape.moveTo(0, 0);
-        shape.lineTo(L * Math.cos(a), -L * Math.sin(a));
-        shape.absarc(0, 0, L, -a, a, false);
-        shape.lineTo(0, 0);
-        const flat = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
-        flat.rotation.x = -Math.PI / 2;
-        flat.renderOrder = 62;
-        cone = new THREE.Group();
-        cone.add(flat);
-        this.scene.add(cone);
-        hv.cones[i] = cone;
+    // Gazes, each in its own shape on the ground: a cone for the standard mask and the fist (the fist's reaches
+    // farther), a line a tile wide for the needle eye, a ring round the cage. Faint while the eye charges, brightening
+    // as it does, and bright for as long as the gaze is on.
+    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number }[] = [];
+    for (const p of st.snap.players) {
+      const h = p.hv;
+      if (h?.role !== "mask" || h.charge === undefined || h.gazed) continue;
+      const kind = h.kind ?? "standard";
+      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * (1 - Math.max(0, h.charge - st.t) / MASK[kind].charge) });
+    }
+    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31) });
+    const used = new Map<MaskKind, number>();
+    for (const k of gazes) {
+      let pool = hv.shapes.get(k.kind);
+      if (!pool) hv.shapes.set(k.kind, (pool = []));
+      const i = used.get(k.kind) ?? 0;
+      used.set(k.kind, i + 1);
+      let shape = pool[i];
+      if (!shape) {
+        shape = pool[i] = this.gazeShape(k.kind);
+        this.scene.add(shape);
       }
-      cone.visible = true;
-      cone.position.set(this.worldX(b, k.x), this.groundY(b, k.x, k.y) + 0.14, this.worldZ(b, k.y));
-      cone.rotation.y = -k.face;
-      ((cone.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow));
+      shape.visible = true;
+      shape.position.set(this.worldX(b, k.x), this.groundY(b, k.x, k.y) + 0.14, this.worldZ(b, k.y));
+      shape.rotation.y = -k.face;
+      // The cage's ring is a rim, its second piece, round a floor that only shows clearly as it comes down: whoever
+      // stands in it, and the cage's own arms, have to stay in plain sight.
+      const floor = MASK[k.kind].gaze !== "round" ? 1 : k.glow < 0.5 ? 0.22 : 0.7;
+      shape.children.forEach((c, n) => (((c as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow * (n ? 1.8 : floor)))));
+    }
+    for (const [kind, pool] of hv.shapes) for (let i = used.get(kind) ?? 0; i < pool.length; i++) pool[i]!.visible = false;
+    // A mask picking where to leap, where to dash, or where to send a gaze that only goes so far: a ring at its reach.
+    const mine = st.snap.players.find((p) => p.id === st.me), mh = mine?.hv?.role === "mask" ? mine.hv : undefined;
+    const mk = MASK[mh?.kind ?? "standard"];
+    const reach = !mh ? 0 : st.hvAim === "jump" ? HARVEST.jump : st.hvAim === "dash" ? HARVEST.fistDash : st.hvAim === "gaze" && mk.gaze === "line" ? mk.len + 0.5 : 0;
+    if (reach && !hv.rings.has(reach)) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(reach - 0.12, reach + 0.06, 96), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.renderOrder = 62;
+      this.scene.add(ring);
+      hv.rings.set(reach, ring);
+    }
+    for (const [r, ring] of hv.rings) {
+      ring.visible = r === reach;
+      if (!ring.visible) continue;
+      ring.position.set(this.worldX(b, mine!.x), this.groundY(b, mine!.x, mine!.y) + 0.16, this.worldZ(b, mine!.y));
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.4 + 0.2 * Math.sin(time * 5);
+    }
+  }
+
+  /** The shape a mask's gaze makes on the ground, laid flat and pointing along +X: what it catches is what lies in it. */
+  private gazeShape(kind: MaskKind) {
+    const g = new THREE.Group(), k = MASK[kind];
+    const lay = (geo: THREE.BufferGeometry) => {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 62;
+      g.add(m);
+    };
+    if (k.gaze === "round") {
+      // The cage takes every tile whose middle is within its reach: the ring runs just outside the farthest of them.
+      const R = Math.sqrt(k.len * k.len + k.len) + 0.05;
+      lay(new THREE.CircleGeometry(R, 48));
+      lay(new THREE.RingGeometry(R - 0.14, R, 64));
+      return g;
+    }
+    const L = k.len + 0.5, shape = new THREE.Shape();
+    if (k.gaze === "line") {
+      // The needle eye's line: as far as it reaches, and half a tile either side.
+      shape.moveTo(0, -0.5);
+      shape.lineTo(L, -0.5);
+      shape.lineTo(L, 0.5);
+      shape.lineTo(0, 0.5);
+      shape.lineTo(0, -0.5);
+    } else {
+      // The run 4 eye's cone: as far as it reaches, and as wide either side.
+      const a = (HARVEST.gazeCone * Math.PI) / 180;
+      shape.moveTo(0, 0);
+      shape.lineTo(L * Math.cos(a), -L * Math.sin(a));
+      shape.absarc(0, 0, L, -a, a, false);
+      shape.lineTo(0, 0);
+    }
+    lay(new THREE.ShapeGeometry(shape, 24));
+    return g;
+  }
+
+  /**
+   * Dark Harvest's fist, needle eye and cage, each in its own model and its own moves. (The standard mask is drawn
+   * with the Evil Eye's offspring, and so is any of these until its model is in.) What each is doing comes from the
+   * game: the clips that count something down are set to the game's own count, so a wind-up or a charge seen late,
+   * like a cage that only shows two ticks in, is at the right place in its move.
+   */
+  private drawMasks(st: DrawState, time: number, dt: number) {
+    const b = st.shrine.board, sec = TICK_MS / 1000, tt = Math.min(1, st.t), seen = new Set<number>();
+    for (const p of st.snap.harvest ? st.snap.players : []) {
+      const h = p.hv;
+      if (h?.role !== "mask") continue;
+      const kind = h.kind ?? "standard", model = maskModel(kind);
+      if (!model) continue;
+      seen.add(p.id);
+      let r = this.masks.get(p.id);
+      if (r && r.kind !== kind) {
+        this.dropMask(r);
+        r = undefined;
+      }
+      if (!r) this.masks.set(p.id, (r = this.newMask(kind, model, Math.atan2(Math.cos(h.face), Math.sin(h.face)), st.snap.tick)));
+      const rig = r, A = rig.actions, k = MASK[kind];
+      const x = st.prev ? p.px + (p.x - p.px) * tt : p.x, y = st.prev ? p.py + (p.y - p.py) * tt : p.y;
+      const moved = Math.hypot(p.x - p.px, p.y - p.py);
+      const newTick = st.snap.tick !== rig.lastTick;
+      rig.lastTick = st.snap.tick;
+      rig.root.position.set(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y));
+      // It turns smoothly to the way the game has it facing (the game's angle is on the grid, y down = world +Z).
+      rig.face = lerpAngle(rig.face, Math.atan2(Math.cos(h.face), Math.sin(h.face)), Math.min(1, dt * 10));
+      rig.root.rotation.y = rig.face;
+      const len = (n: string) => A[n]?.getClip().duration ?? 0;
+      /** Go to a clip, fading from the one before. `again` starts it over if it is already the one playing. */
+      const to = (n: string, fade = 0.15, again = false) => {
+        const next = A[n];
+        if (!next || (n === rig.clip && !again)) return;
+        const prev = A[rig.clip];
+        next.reset().play();
+        if (prev && prev !== next) next.crossFadeFrom(prev, fade, false);
+        rig.clip = n;
+      };
+      /** Hold a clip at the game's own count: `at` seconds into it. */
+      const hold = (n: string, at: number, fade = 0.12) => {
+        const a = A[n];
+        if (!a) return;
+        to(n, fade);
+        a.paused = true;
+        a.time = Math.max(0, Math.min(a.getClip().duration - 0.001, at));
+      };
+      // Ticks of a charge done, counting the part of this tick that has passed.
+      const charged = h.charge !== undefined ? k.charge - h.charge + (h.charge > 0 ? tt : 0) : 0;
+      let heat = 0;
+      // A move that plays through once is set by the clock, like the counts, so a slow screen shows it whole.
+      const shoot = (n: string) => ((rig.shot = n), (rig.at = time));
+      const since = time - rig.at;
+      if (kind === "fist") {
+        // A grab, on a dash or on whoever it touched, plays through. After a miss it slumps for as long as it is stuck.
+        if ((h.dashed || h.grabbed) && newTick) shoot("grab");
+        if (rig.shot === "grab" && time - rig.at < len("grab")) hold("grab", time - rig.at, 0.05);
+        else if (h.stuck !== undefined) hold("slump", Math.max(0, since - (rig.shot === "grab" ? len("grab") : 0)) * 1.5, 0.06);
+        else if (h.wind !== undefined) hold("windup", (HARVEST.fistWind - h.wind + tt) * sec);
+        else if (h.charge !== undefined && h.charge > 0 && !h.gazed) {
+          // Its fingers flick open one by one over the charge. While it still turns to its aim the count stands at the top.
+          const want = h.charge < k.charge ? charged : 0;
+          rig.prog = want < rig.prog ? want : rig.prog + (want - rig.prog) * Math.min(1, dt * 6);
+          hold("countdown", (rig.prog / k.charge) * len("countdown"));
+        } else if (h.charge !== undefined) {
+          // The gaze is on: it fires once, then holds its palm open for as long as the gaze lasts.
+          if (!rig.fired) (shoot("fire"), (rig.fired = true));
+          if (rig.shot === "fire" && time - rig.at < len("fire")) hold("fire", time - rig.at, 0.05);
+          else to("charge", 0.2);
+        } else to(moved > 0 ? "float" : "idle", 0.25);
+        if (h.charge === undefined) (rig.fired = false), (rig.prog = 0);
+        // Its eye is painted on, so the charge is a light that builds in front of the palm, and burns while the gaze is on.
+        heat = h.charge === undefined ? 0 : h.gazed || h.charge === 0 ? 1.5 : rig.prog / k.charge;
+        if (rig.light) rig.light.intensity += (heat * 4 - rig.light.intensity) * Math.min(1, dt * 10);
+      } else if (kind === "needle") {
+        // Its line goes off in one jolt. Before that it stops dead and braces for the three ticks of its charge.
+        if (h.gazed && newTick) shoot("gaze");
+        if (rig.shot === "gaze" && time - rig.at < len("gaze")) hold("gaze", time - rig.at, 0.04);
+        else if (h.charge !== undefined) (hold("charge", charged * sec), (heat = charged / k.charge));
+        else if (h.eat !== undefined) to("feed", 0.2);
+        else if (moved > 0) (to("run", 0.1), A.run && (A.run.timeScale = Math.min(2.2, 0.6 + 0.35 * moved)));
+        else to("idle", 0.2);
+        if (h.gazed) heat = 1.4;
+      } else {
+        // The cage: its hands creep out and its eye opens over the eight ticks, then its arms snap in like bars.
+        // It holds them shut for the moment it stays seen after.
+        if (h.gazed && newTick) (shoot("catch"), (rig.fired = true));
+        if (h.charge !== undefined) (hold("charge", charged * sec), (rig.fired = false), (heat = Math.max(0, (charged - HARVEST.cageUnseen) / (k.charge - HARVEST.cageUnseen))));
+        else if (rig.fired && !h.unseen && moved === 0) (hold("catch", time - rig.at, 0.04), (heat = 1));
+        else (to(moved > 0 ? "walk" : "idle", 0.3), (rig.fired = false));
+        // Its own guild sees it faint while rivals see nothing. To a rival it fades in as it opens.
+        rig.faint += ((h.unseen ? 0.42 : 1) - rig.faint) * Math.min(1, dt * 7);
+        for (const m of rig.skins) m.opacity = rig.faint;
+      }
+      rig.mixer.update(dt);
+      if (kind === "fist") {
+        // The grab's own lunge is taken back as it plays, and stays taken back through the slump (see FIST_LUNGE).
+        const w = (n: string) => (A[n]?.isScheduled() && A[n]!.enabled ? A[n]!.getEffectiveWeight() : 0);
+        const back = w("grab") * Math.min(1, (A.grab?.time ?? 0) / Math.max(0.01, len("grab"))) + w("slump");
+        rig.body.position.z = -back * FIST_LUNGE * MASK_LOOK.fist.scale;
+      }
+      if (rig.eye) {
+        rig.eye.emissive.set(OFFSPRING_LOOK.charge);
+        rig.eye.emissiveIntensity = heat * 2.5;
+      }
+    }
+    for (const [id, r] of this.masks) {
+      if (seen.has(id)) continue;
+      // A cage that rivals stop seeing fades out where it stood. The others are simply gone.
+      if (r.kind === "cage" && r.faint > 0.04 && st.snap.harvest) {
+        r.faint = Math.max(0, r.faint - dt * 4);
+        for (const m of r.skins) m.opacity = r.faint;
+        r.mixer.update(dt);
+        continue;
+      }
+      this.dropMask(r);
+      this.masks.delete(id);
+    }
+  }
+
+  private newMask(kind: MaskKind, model: { scene: THREE.Object3D; clips: THREE.AnimationClip[] }, face: number, tick: number): MaskRig {
+    const body = skeletonClone(model.scene);
+    body.scale.setScalar(MASK_LOOK[kind].scale);
+    let eye: THREE.MeshStandardMaterial | null = null;
+    const skins: THREE.Material[] = [];
+    body.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      // A skinned mesh's bounds are its rest pose's, so it is never culled by them.
+      m.castShadow = true;
+      m.frustumCulled = false;
+      const mat = m.material as THREE.MeshStandardMaterial;
+      // The fist's own cone of light is left out: the gaze's true reach is the shape on the ground.
+      if (kind === "fist") return void (mat.name === "blast" && (m.visible = false));
+      // Each needle eye and cage has an eye of its own, which heats as it charges. All of a cage is its own, to fade.
+      if (kind === "needle" && mat.name !== "eye") return;
+      const own = (m.material = mat.clone());
+      if (mat.name === "eye") eye = own;
+      if (kind === "cage") {
+        own.transparent = true;
+        skins.push(own);
+      }
     });
-    for (let i = cones.length; i < hv.cones.length; i++) hv.cones[i]!.visible = false;
-    // A mask picking where to leap: a ring at the end of its jump.
-    const mine = st.snap.players.find((p) => p.id === st.me);
-    const aiming = st.hvAim === "jump" && mine?.hv?.role === "mask";
-    if (aiming && !hv.ring) {
-      hv.ring = new THREE.Mesh(new THREE.RingGeometry(HARVEST.jump - 0.12, HARVEST.jump + 0.06, 96), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
-      hv.ring.rotation.x = -Math.PI / 2;
-      hv.ring.renderOrder = 62;
-      this.scene.add(hv.ring);
+    const root = new THREE.Group();
+    root.add(body);
+    let light: THREE.PointLight | null = null;
+    if (kind === "fist") {
+      light = new THREE.PointLight("#d8ff6a", 0, 7, 2);
+      light.position.set(0, 1.9, 0.6);
+      root.add(light);
     }
-    if (hv.ring) {
-      hv.ring.visible = !!aiming;
-      if (aiming) {
-        hv.ring.position.set(this.worldX(b, mine!.x), this.groundY(b, mine!.x, mine!.y) + 0.16, this.worldZ(b, mine!.y));
-        (hv.ring.material as THREE.MeshBasicMaterial).opacity = 0.4 + 0.2 * Math.sin(time * 5);
-      }
-    }
+    this.scene.add(root);
+    const mixer = new THREE.AnimationMixer(body);
+    const actions: Record<string, THREE.AnimationAction> = {};
+    for (const c of model.clips) actions[c.name] = mixer.clipAction(c);
+    // The clips that are set by a count or by the clock never run on by themselves. (The fist has a looping clip called charge.)
+    for (const n of ["windup", "grab", "slump", "countdown", "fire", "gaze", "catch"]) if (actions[n]) (actions[n]!.setLoop(THREE.LoopOnce, 1), (actions[n]!.clampWhenFinished = true));
+    if (kind !== "fist" && actions.charge) (actions.charge.setLoop(THREE.LoopOnce, 1), (actions.charge.clampWhenFinished = true));
+    return { kind, root, body, mixer, actions, clip: "", face, lastTick: tick - 1, shot: "", at: 0, eye, skins, faint: kind === "cage" ? 0 : 1, light, fired: false, prog: 0 };
+  }
+
+  private dropMask(r: MaskRig) {
+    this.scene.remove(r.root);
+    r.mixer.stopAllAction();
+    for (const m of r.skins) m.dispose();
+    if (r.eye && !r.skins.includes(r.eye)) r.eye.dispose();
   }
 
   private drawShroud(st: DrawState, time: number) {
@@ -4497,7 +4766,18 @@ export class World {
     if (this.village) for (const c of this.village.caravans) this.scene.remove(c.root);
     if (this.village) for (const s of this.village.shades.values()) this.scene.remove(s);
     this.village = null;
+    if (this.harvest) {
+      // Its arches, landing marks, gaze shapes and aim rings stand in the scene itself, not in the shrine's group.
+      const hv = this.harvest;
+      for (const o of [hv.arches, ...hv.marks, ...[...hv.shapes.values()].flat(), ...hv.rings.values()]) {
+        if (!o) continue;
+        this.scene.remove(o);
+        o.traverse((n) => (n as THREE.Mesh).geometry?.dispose?.());
+      }
+    }
     this.harvest = null;
+    for (const r of this.masks.values()) this.dropMask(r);
+    this.masks.clear();
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
     this.maze = null;
     for (const pf of this.ports) this.dropPort(pf);
@@ -7335,11 +7615,12 @@ export class World {
     if (offspringModel) {
       // Dark Harvest: a masked player is drawn as the Offspring they play, its eye heating as the gaze charges.
       // The engine says when a mask leaps, gathers for a leap, or feeds; an Evil Eye's leap is told by how far it went.
-      type Seen = { id: number; x: number; y: number; px: number; py: number; wake: number; warn: number | null; warnLeft: number; face: number; leapt?: boolean; gather?: boolean; feed?: boolean };
+      // (The fist, the needle eye and the cage have models of their own, drawn below. Until one is in, its mask is drawn as this.)
+      type Seen = { id: number; x: number; y: number; px: number; py: number; wake: number; warn: number | null; warnLeft: number; warnOf?: number; face: number; leapt?: boolean; gather?: boolean; feed?: boolean };
       const masks: Seen[] = st.snap.harvest
         ? st.snap.players
-            .filter((p) => p.hv?.role === "mask")
-            .map((p) => ({ id: 100000 + p.id, x: p.x, y: p.y, px: p.px, py: p.py, wake: 0, warn: p.hv!.charge !== undefined ? 1 : null, warnLeft: p.hv!.charge ?? 0, face: p.hv!.face, leapt: !!p.hv!.leapt, gather: p.hv!.jump !== undefined, feed: p.hv!.eat !== undefined }))
+            .filter((p) => p.hv?.role === "mask" && !maskModel(p.hv.kind ?? "standard"))
+            .map((p) => ({ id: 100000 + p.id, x: p.x, y: p.y, px: p.px, py: p.py, wake: 0, warn: p.hv!.charge !== undefined ? 1 : null, warnLeft: p.hv!.charge ?? 0, warnOf: MASK[p.hv!.kind ?? "standard"].charge, face: p.hv!.face, leapt: !!p.hv!.leapt, gather: p.hv!.jump !== undefined, feed: p.hv!.eat !== undefined }))
         : [];
       const eyes: Seen[] = st.snap.power?.eyes ?? [];
       for (const e of [...eyes, ...masks]) {
@@ -7399,13 +7680,14 @@ export class World {
         r.root.scale.set(1 + (1 - r.squat) * 0.5, r.squat, 1 + (1 - r.squat) * 0.5);
         r.mixer.update(tokenDt);
         if (r.eye) {
-          const k = e.warn !== null ? 1 - e.warnLeft / 5 : 0;
+          const k = e.warn !== null ? 1 - e.warnLeft / (e.warnOf ?? 5) : 0;
           r.eye.emissive = new THREE.Color(OFFSPRING_LOOK.charge);
           r.eye.emissiveIntensity = e.wake > 0 ? 0 : k * 2.5;
         }
       }
     }
     for (const [id, r] of this.offspring) if (!seenO.has(id)) (this.scene.remove(r.root), this.offspring.delete(id));
+    this.drawMasks(st, time, tokenDt);
 
     // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp hangs
     // under its lantern, full size and full light. A bug is at most half a lamplighter, wings included.
@@ -7525,7 +7807,7 @@ export class World {
       const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
       rig.root.visible = true;
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
-      if (p.hv && (p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && (this.harvest ? roamerModel : offspringModel)))) rig.root.visible = false;
+      if (p.hv && (p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
       if (car) {
         // The wagon seats four: you, if you are aboard, and the first aboard besides. The rest ride unseen.
         const all = st.snap.caravans![ci]!.riders;
@@ -7761,7 +8043,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     // Their name sits over their head wherever their feet are: up a hill, down in a hollow, or hanging from a lantern line.
-    const foot = footY(pl.id), p = cam.toScreen(x, y, 2.05 + foot);
+    const look = MASK_LOOK[pl.hv?.role === "mask" ? (pl.hv.kind ?? "standard") : "standard"];
+    const foot = footY(pl.id), p = cam.toScreen(x, y, look.tall + foot);
     if (pl.hv && mine) {
       const role = pl.hv.role;
       if (role === "choosing" || role === "landing") continue;
@@ -7772,7 +8055,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
         g.strokeStyle = GUILD_COLORS[pl.guild]!;
         g.lineWidth = 3;
         g.beginPath();
-        g.ellipse(f.x, f.y, cam.scale * 0.75, cam.scale * 0.4, 0, 0, Math.PI * 2);
+        g.ellipse(f.x, f.y, cam.scale * look.ring, cam.scale * look.ring * 0.53, 0, 0, Math.PI * 2);
         g.stroke();
         if (pl.id !== st.me) continue;
       }
