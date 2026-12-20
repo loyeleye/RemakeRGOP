@@ -959,6 +959,12 @@ function renderHarvest() {
   const bar = $("hv-bar"), note = $("hv-note");
   const mine = hvMine(), h = mine?.hv;
   canvas.classList.toggle("masked", h?.role === "mask");
+  // No staff without a lamplighter's hands: from the arch until the mask is off, the staff's buttons stand
+  // down. Run stands down too, except for the standard mask, the one that goes at a lamplighter's pace.
+  const live = !!mine && !!h && !!snap?.harvest && room?.phase === "playing";
+  const noStaff = live && h!.role !== "gatherer";
+  document.body.classList.toggle("hv-nostaff", noStaff);
+  document.body.classList.toggle("hv-norun", noStaff && !(h!.role === "mask" && (h!.kind ?? "standard") === "standard"));
   if (!mine || !h || !snap?.harvest || room?.phase !== "playing") {
     bar.hidden = note.hidden = true;
     hvKey = hvRole = "";

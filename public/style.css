@@ -744,6 +744,8 @@ body.backdrop .menu-music { display: inline-flex; }
 .ride-cam:hover { background: rgba(48, 34, 18, 0.85); }
 /* While the caravan is moving the staff and legs do nothing, so their buttons stand down. */
 body.riding .thumbs button, body.riding .thumbs .stick { opacity: 0.35; pointer-events: none; }
+/* Dark Harvest: a mask has no staff, so the staff's buttons stand down the same way from the arch until the mask is off. So does Run, for a mask with a pace of its own. */
+body.hv-nostaff #mode, body.hv-nostaff #staff, body.hv-nostaff #next, body.hv-norun #run, body.hv-norun #run2 { opacity: 0.35; pointer-events: none; }
 
 /* Dark Harvest: the role's buttons and its one line of what is happening. */
 /* Dark Harvest's own actions sit in the corner above Pull, out of the middle of the field. */
