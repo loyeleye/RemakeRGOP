@@ -5,11 +5,12 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
-import type { HarvestOrder } from "../engine/harvest.js";
+import { MASK_KINDS, type HarvestOrder, type MaskKind } from "../engine/harvest.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
-import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, SEATS_PER_GUILD, seatsPerGuild, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
-export const MAX_PER_GUILD = 4;
+/** A guild's seats in an ordinary round. Dark Harvest takes more: see seatsPerGuild. */
+export const MAX_PER_GUILD = SEATS_PER_GUILD;
 const NAME_MAX = 16;
 
 export interface Clock {
@@ -34,7 +35,9 @@ function botStyle(level: BotLevelName, coop: boolean): BotStyle {
   return { ...BOT_LEVELS[level], coop };
 }
 
-const BOT_NAMES = ["Wick", "Ember", "Moth", "Cinder", "Glim", "Soot", "Tallow", "Flint"];
+// The first eight are the usual ones. The rest are for a big Dark Harvest lobby, so that sixteen seats needn't hold two bots of one name.
+const BOT_NAMES = ["Wick", "Ember", "Moth", "Cinder", "Glim", "Soot", "Tallow", "Flint", "Tinder", "Taper", "Ash", "Gleam", "Coal", "Spark", "Sconce", "Smoke"];
+const BOT_FIRST = 8;
 
 export class Room {
   private seats: Seat[] = [];
@@ -133,8 +136,8 @@ export class Room {
       }
       const counts = this.guildCounts();
       const guild = this.smallestGuild();
-      if (counts[guild]! >= MAX_PER_GUILD) {
-        send({ t: "error", message: `This room is full (${MAX_PER_GUILD} per guild).` });
+      if (counts[guild]! >= this.cap()) {
+        send({ t: "error", message: `This room is full (${this.cap()} per guild).` });
         return null;
       }
       seat = {
@@ -160,7 +163,7 @@ export class Room {
     switch (msg.t) {
       case "guild":
         if (this.phase !== "lobby" || !this.validGuild(msg.guild)) return;
-        if (this.guildCounts()[msg.guild]! >= MAX_PER_GUILD && seat.guild !== msg.guild) return;
+        if (this.guildCounts()[msg.guild]! >= this.cap() && seat.guild !== msg.guild) return;
         seat.guild = msg.guild;
         return this.broadcastRoom();
       case "flame":
@@ -187,11 +190,13 @@ export class Room {
         for (const s of [...this.seats]) {
           if (s.guild < n) continue;
           const g = this.smallestGuild();
-          if (this.guildCounts()[g]! >= MAX_PER_GUILD) {
+          if (this.guildCounts()[g]! >= this.cap()) {
             if (s.bot) this.seats = this.seats.filter((o) => o !== s);
             else s.guild = g;
           } else s.guild = g;
         }
+        // And a guild may take fewer now (Dark Harvest: 8 with two guilds, 5 with three, 4 with four).
+        this.settleBots();
         return this.broadcastRoom();
       }
       case "powerups":
@@ -275,11 +280,15 @@ export class Room {
     const named = typeof level === "string" ? level : (Object.entries(BOT_LEVELS).find(([, v]) => v === level)?.[0] as BotLevelName | undefined);
     const co = coop ?? named === "hard";
     const style = typeof level === "string" ? botStyle(level, co) : level;
-    if (!this.validGuild(guild) || this.guildCounts()[guild]! >= MAX_PER_GUILD) return;
+    if (!this.validGuild(guild) || this.guildCounts()[guild]! >= this.cap()) return;
     const id = this.nextId++;
+    // Its usual name, or when another bot here has it, the first name nobody has.
+    const taken = new Set(this.seats.map((s) => s.name)), named2 = (n: string) => `${n} (bot)`;
+    const usual = BOT_NAMES[id % BOT_FIRST]!;
+    const name = taken.has(named2(usual)) ? (BOT_NAMES.find((n) => !taken.has(named2(n))) ?? usual) : usual;
     this.seats.push({
       id,
-      name: `${BOT_NAMES[id % BOT_NAMES.length]} (bot)`,
+      name: named2(name),
       guild,
       flame: FLAMES[id % FLAMES.length]!,
       connected: true,
@@ -304,8 +313,13 @@ export class Room {
   /**
    * The shrine the room will play: the one with the most votes from people here. A tie goes to
    * the host's vote, then to the shrine already picked; with no votes, the host's pick stands.
+   *
+   * Votes are only counted in the lobby. From the countdown to the end of the results the room is on
+   * the shrine the round started with, whoever has dropped out since: a vote stops counting when its
+   * player disconnects, and the map, its match type and its length must not change under a round.
    */
   private leading(): string {
+    if (this.phase !== "lobby") return this.shrine;
     // A vote counts for any shrine that seats this many guilds, whatever the host's match type:
     // a shrine built for one type sets the type while it leads (see mode()).
     const fits = (id: string) => shrineById(id).maxGuilds >= this.teams;
@@ -322,7 +336,38 @@ export class Room {
     return tied[0]!;
   }
 
+  /** How many lamplighters a guild takes: on the shrine that leads, with this many guilds. */
+  private cap() {
+    return seatsPerGuild(this.mode(), this.teams);
+  }
+
+  /**
+   * A guild can hold more than its seats when the seats have dropped since people sat down: another shrine took
+   * the lead, or the guilds were recounted. Its bots over the count move to the guild with most room, or go when
+   * there is none. People are never moved: they choose their own guild.
+   */
+  private settleBots() {
+    const cap = this.cap();
+    for (let g = 0; g < this.teams; g++) {
+      while (this.guildCounts()[g]! > cap) {
+        const last = this.seats.filter((s) => s.bot && s.guild === g).at(-1);
+        if (!last) break;
+        const to = this.smallestGuild();
+        if (this.guildCounts()[to]! < cap) last.guild = to;
+        else this.seats = this.seats.filter((s) => s !== last);
+      }
+    }
+  }
+
   private startCountdown() {
+    // Nothing is trimmed while the lobby is still choosing (a vote can swing back). It is settled here, at the start.
+    this.settleBots();
+    const cap = this.cap(), most = Math.max(...this.guildCounts());
+    if (most > cap) {
+      this.broadcastRoom();
+      this.seats.find((s) => s.id === this.host)?.send?.({ t: "error", message: `${shrineById(this.leading()).name} seats ${cap} a guild, and one guild has ${most}. Move some to another guild, or add a guild.` });
+      return;
+    }
     const connected = this.seats.filter((s) => s.connected);
     if (connected.length === 0) return;
     this.game = new Game(
@@ -411,6 +456,7 @@ export class Room {
       host: this.host,
       shrine: this.leading(),
       teams: this.teams,
+      seats: this.cap(),
       ...(this.mazeSeed && reshuffles(this.leading()) ? { seed: this.mazeSeed } : {}),
       powerups: this.powerups,
       tokenRate: this.tokenRate,
@@ -484,28 +530,40 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
   return { ...slot };
 }
 
+/**
+ * What each Dark Harvest order carries besides its name. Every order the engine knows has to be listed here
+ * (the type sees to that), or the room would drop it and the button for it would do nothing.
+ */
+const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "mask" | "quarter" | "spot" | "wisp" | "wisp or none" | "player"> = {
+  tent: "nothing", leave: "nothing", arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", ride: "nothing", strike: "player",
+};
+
 /** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */
 function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): HarvestOrder | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const r = raw as Record<string, unknown>;
   const int = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < max;
-  switch (r.k) {
-    case "arch":
-    case "unmask":
-      return { k: r.k };
+  const k = typeof r.k === "string" && Object.hasOwn(HARVEST_ORDERS, r.k) ? (r.k as HarvestOrder["k"]) : undefined;
+  if (!k) return undefined;
+  const order = (o: object) => ({ k, ...o }) as HarvestOrder;
+  switch (HARVEST_ORDERS[k]) {
+    case "nothing":
+      return order({});
+    case "mask":
+      // Which mask is taken at the arch: one of the four, or the standard when it doesn't say.
+      return order(MASK_KINDS.includes(r.kind as MaskKind) ? { kind: r.kind } : {});
     case "quarter":
-      return int(r.q, 4) ? { k: "quarter", q: r.q as number } : undefined;
-    case "hover":
-    case "land":
-    case "gaze":
-      return int(r.x, w) && int(r.y, h) ? { k: r.k, x: r.x as number, y: r.y as number } : undefined;
-    case "eat":
-    case "burn":
-      return int(r.wisp, wisps) ? { k: r.k, wisp: r.wisp as number } : undefined;
-    case "strike":
-      return int(r.id, 1e9) ? { k: "strike", id: r.id as number } : undefined;
+      return int(r.q, 4) ? order({ q: r.q }) : undefined;
+    case "spot":
+      return int(r.x, w) && int(r.y, h) ? order({ x: r.x, y: r.y }) : undefined;
+    case "wisp":
+      return int(r.wisp, wisps) ? order({ wisp: r.wisp }) : undefined;
+    case "wisp or none":
+      // Kindle names no wisp when it is to take the closest one. A wisp that is named still has to be one that could exist.
+      return r.wisp === undefined ? order({}) : int(r.wisp, wisps) ? order({ wisp: r.wisp }) : undefined;
+    case "player":
+      return int(r.id, 1e9) ? order({ id: r.id }) : undefined;
   }
-  return undefined;
 }
 
 /** Room codes: 4 letters, no vowels-that-spell-things, no lookalikes. */

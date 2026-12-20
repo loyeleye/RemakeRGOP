@@ -74,7 +74,7 @@
     </div>
     <div class="dock">
       <div class="shrines box">
-        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint">Featured maps first. Tap a map to vote. The map with the most votes is played.</p></div>
+        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint" id="vote-hint">Tap a map to vote. The map with the most votes is played.</p></div>
           <button id="maps-open" class="pill" aria-haspopup="dialog" aria-controls="maps-dlg">All shrines ›</button></div>
         <div id="hero" class="hero"></div>
         <div class="rowwrap wide-only">
@@ -129,9 +129,9 @@
         <div class="maps-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="featured" aria-pressed="false">Featured</button><button type="button" data-f="fits" aria-pressed="false">Fits this match</button></div>
         <button type="button" id="maps-done" class="done">Done</button></div>
       <div class="maps-body">
-        <div class="capline feat"><h4 class="cap">Featured maps</h4><span class="hint">Big maps built for Bonfire. If one leads, the match is played as Bonfire.</span></div>
+        <div class="capline feat"><h4 class="cap" id="maps-feat-cap">Featured maps</h4><span class="hint" id="maps-feat-hint"></span></div>
         <div class="frow feat" id="maps-featured"></div>
-        <div class="capline rest"><h4 class="cap">All shrines</h4><span class="hint">Maps for Timed, Score, Bonfire and Last light</span></div>
+        <div class="capline rest"><h4 class="cap">All shrines</h4><span class="hint" id="maps-rest-hint"></span></div>
         <div class="mgrid rest" id="maps-all"></div>
       </div>
       <div class="maps-foot"><span id="maps-mine" class="maps-mine" aria-live="polite"></span></div>
@@ -154,8 +154,28 @@
     </header>
     <p id="match-note" class="match-note" aria-live="polite" hidden></p>
     <button id="ride-cam" class="ride-cam" hidden></button>
-    <p id="hv-note" class="hv-note" aria-live="polite" hidden></p>
+    <div id="hv-top" class="hv-top" hidden>
+      <div id="hv-state" class="hv-state" hidden><span class="hs-ico" aria-hidden="true"></span><span class="hs-pips" aria-hidden="true"></span><b class="hs-name"></b><span class="hs-sub"></span><span class="hs-secs"></span><i class="hs-bar" aria-hidden="true"><i></i></i></div>
+      <p id="hv-note" class="hv-note" aria-live="polite" hidden></p>
+    </div>
     <div id="hv-bar" class="hv-bar" hidden></div>
+    <div id="mask-pick" class="mask-pick" role="dialog" aria-modal="true" aria-labelledby="mp-title" tabindex="-1" hidden>
+      <div class="mp-wheel">
+        <div id="mp-pie" class="mp-pie" role="radiogroup" aria-label="The four masks"></div>
+        <div id="mp-hub" class="mp-hub"><b id="mp-secs"></b><small>seconds</small></div>
+      </div>
+      <div class="mp-side">
+        <h3 id="mp-title">Pick a mask</h3>
+        <p id="mp-how" class="mp-how"></p>
+        <h4 id="mp-name"></h4>
+        <p id="mp-does"></p>
+        <ul id="mp-stats" class="mp-stats"></ul>
+        <div class="mp-actions">
+          <button type="button" id="mp-wear" class="mp-wear"></button>
+          <button type="button" id="mp-leave" class="mp-leave">Not now</button>
+        </div>
+      </div>
+    </div>
     <p id="effects" class="effects" hidden></p>
     <div class="thumbs">
       <div id="stick" class="stick touch-only" aria-label="Walk"><div class="knob"></div></div>

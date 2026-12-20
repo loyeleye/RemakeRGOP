@@ -20,8 +20,9 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, grassAt, inBand, RAIL_FAT, HARVEST } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, grassAt, inBand, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST, MASK, type MaskKind } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
+import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
@@ -53,6 +54,8 @@ export interface DrawState {
   flames: Map<number, Flame>;
   hoverWisp: number | null;
   now: number;
+  /** Dark Harvest: what my next click on the ground will aim, if anything. */
+  hvAim?: "gaze" | "jump" | "dash" | null;
 }
 
 // ------------------------------------------------------------------ camera
@@ -143,10 +146,22 @@ export class Camera {
     return { x: hit.x + (b ? b.width / 2 : 13), y: hit.z + (b ? b.height / 2 : 13) };
   }
 
+  private clip = new THREE.Vector4();
+
+  /**
+   * Where a spot is on the screen. A spot behind the camera has no place on it: the usual divide would mirror it back
+   * into view (on a big map, with the camera close in, that is anything far enough south). See clipToScreen.
+   */
   toScreen(tx: number, ty: number, h = 0) {
-    const b = this.board;
-    const v = new THREE.Vector3(tx - (b ? b.width / 2 : 13), h, ty - (b ? b.height / 2 : 13)).project(this.three);
-    return { x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h };
+    const b = this.board, cam = this.three;
+    const v = this.clip.set(tx - (b ? b.width / 2 : 13), h, ty - (b ? b.height / 2 : 13), 1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);
+    return clipToScreen(v.x, v.y, v.w, this.w, this.h);
+  }
+
+  /** Is this spot in front of the camera, where it can be seen at all? */
+  inFront(tx: number, ty: number, h = 0) {
+    const b = this.board, cam = this.three;
+    return this.clip.set(tx - (b ? b.width / 2 : 13), h, ty - (b ? b.height / 2 : 13), 1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix).w > 1e-4;
   }
 
   clamp(board: Board) {
@@ -327,6 +342,9 @@ export function offspringModelReady() {
   return !!offspringModel;
 }
 
+/** A mask's view of the cross: how many tiles the glare spills into its own quarter, how far past a band the light takes to die away, and how strong the spill is at the band's edge. */
+const GLARE = { spill: 4.5, far: 11, wash: 0.92 };
+
 /** How the offspring is drawn: its width in tiles (measured from the model: hands at y 0, facing +Z), and the eye's charge colour. */
 export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 
@@ -337,8 +355,14 @@ export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
  */
 const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, core: "#ffffff" };
 const SPENT = new THREE.Color("#5a5d63");
+/** Dark Harvest: a mask sees its own guild's wisps as dim hollow rings, turned to face the view. */
+const WISP_RING_GEO = new THREE.RingGeometry(0.24, 0.33, 28);
+const WISP_RING_MAT = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
 
-/** Thornwood Maze's offspring: the Sogni offspring, a drop-in for the original (same joints, clips and nodes). */
+/**
+ * The Sogni offspring, a drop-in for the original (same joints, clips and nodes). Every offspring in Thornwood Maze
+ * and on Harvest Cross wears it: the roamers, an Evil Eye item's offspring, and Dark Harvest's standard mask.
+ */
 let roamerModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number } | null = null;
 let roamerAsked = false;
 function loadRoamerModel() {
@@ -379,6 +403,64 @@ function loadFist() {
     fistModel = { scene: g.scene, clips: g.animations };
   });
 }
+
+/**
+ * Dark Harvest's other three masks. The fist is Thornwood's fist, with clips of its own for the wind-up, the grab and
+ * the slump after a miss; the needle eye and the cage are this map's alone. All three are rigged Sogni models, a tile
+ * to the unit, feet on the ground, facing +Z.
+ */
+const MASK_MODELS = { needle: "dark-harvest/needle-eye", cage: "dark-harvest/cage" } as const;
+function loadMaskModels() {
+  loadFist();
+  for (const path of Object.values(MASK_MODELS)) withRig(path, () => {});
+}
+/** That mask's model, once it is in. (None for the standard mask, which wears the offspring.) */
+function maskModel(kind: MaskKind): { scene: THREE.Object3D; clips: THREE.AnimationClip[] } | null {
+  if (kind === "standard") return null;
+  if (kind === "fist") return fistModel;
+  const have = rigModels.get(MASK_MODELS[kind]);
+  return have && !Array.isArray(have) ? have : null;
+}
+/**
+ * How each mask is drawn: its size against its model's own, how high its player's name sits over it, and how wide the
+ * ring in its guild's colour is under it.
+ */
+const MASK_LOOK: Record<MaskKind, { scale: number; tall: number; ring: number }> = {
+  standard: { scale: 1, tall: 2.05, ring: 0.75 },
+  fist: { scale: 1.2, tall: 3.7, ring: 0.9 },
+  needle: { scale: 1, tall: 1.8, ring: 1.3 },
+  cage: { scale: 1, tall: 5.6, ring: 1.8 },
+};
+/**
+ * The fist's grab clip carries the hand this far forward and leaves it there, and its slump starts from there. In the
+ * game it is the fist itself that moves, so the drawing takes that much back as the grab plays: the hand lunges and
+ * ends over the tile the fist is on.
+ */
+const FIST_LUNGE = 1.55;
+/** One of those masks on the board: its model and clips, the clip it is in, and what the drawing remembers of it. */
+type MaskRig = {
+  kind: MaskKind;
+  root: THREE.Group;
+  body: THREE.Object3D;
+  mixer: THREE.AnimationMixer;
+  actions: Record<string, THREE.AnimationAction>;
+  clip: string;
+  face: number;
+  lastTick: number;
+  /** The move it last made that plays through once (a grab, its gaze going off, the cage coming down), and when it began. */
+  shot: string;
+  at: number;
+  eye: THREE.MeshStandardMaterial | null;
+  /** The cage's own materials: it is drawn faint to its guild while rivals can't see it, and fades in and out for them. */
+  skins: THREE.Material[];
+  faint: number;
+  /** The fist's eye is painted on, so its charge is a light in front of the palm. */
+  light: THREE.PointLight | null;
+  /** The fist's gaze has gone off (its fire clip plays once); the cage has come down and holds its bars shut. */
+  fired: boolean;
+  /** How far through its charge the fist's countdown has got, in ticks, eased. */
+  prog: number;
+};
 
 /** A tiling patch of clipped leaves for the maze's hedges. */
 function hedgeTexture() {
@@ -1402,12 +1484,109 @@ function chairParts() {
   return (CHAIR = { geo, mat });
 }
 
+/** A closed band of `seg` quads, its corners to be set by drapeBand: a ring on the ground that can follow the land. */
+function bandGeometry(seg: number) {
+  const g = new THREE.BufferGeometry(), idx: number[] = [];
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((seg + 1) * 6), 3));
+  for (let i = 0; i < seg; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  g.setIndex(idx);
+  return g;
+}
+
+/**
+ * A mark on the ground: a band (see bandGeometry), and the same band again drawn faintly over whatever stands in
+ * front of it. Long grass and a body would otherwise hide a warning that lies on the ground, and in the grass is
+ * where it is needed most. Set how strongly it shows with markFade.
+ */
+function markBand(seg: number, color: string) {
+  const geo = bandGeometry(seg);
+  const make = (through: boolean) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, depthTest: !through, side: THREE.DoubleSide, fog: false }));
+    m.frustumCulled = false;
+    m.renderOrder = through ? 61 : 62;
+    return m;
+  };
+  const band = make(false);
+  band.add(make(true));
+  return band;
+}
+function markFade(band: THREE.Mesh, opacity: number, through = 0.6) {
+  (band.material as THREE.MeshBasicMaterial).opacity = opacity;
+  ((band.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = opacity * through;
+}
+
 function glowSprite(color: string, size: number, opacity = 1) {
   const s = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(color).multiplyScalar(2), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   s.scale.setScalar(size);
   return s;
+}
+
+/** Dark Harvest: a defender's light. How far it reaches over the ground (tiles), and how finely its sheet is cut. */
+const WARD = { color: "#ffb45a", reach: 2.6, rings: 6, seg: 28, halo: 3.1 };
+/** How strongly each part shows at full strength: the halo, the pool on the ground, and the pool over what stands in it. */
+const WARD_LOOK = { halo: 0.13, pool: 0.42, through: 0.1 };
+/**
+ * The defender's own count: a thin ring on the ground round their feet that runs down with the time their light has
+ * left. Tiles out from the feet, how finely it is cut, and the seconds from which it turns red and gutters.
+ */
+const WARD_CLOCK = { r0: 1.2, r1: 1.36, seg: 56, low: 5, color: "#ffc46b", lowColor: "#ff6a4a", track: 0.16, arc: 0.95 };
+/**
+ * The light a defender carries: a halo on the figure and a pool of it on the ground. k is how strongly it burns now.
+ * Their own also has its count: the ring, the most time it has had since the last wisp kindled, and the time last seen.
+ */
+interface WardLight { halo: THREE.Sprite; pool: THREE.Mesh; k: number; clock: { track: THREE.Mesh; arc: THREE.Mesh } | null; max: number; seen: number }
+
+/**
+ * A defender's light. The pool is a round sheet of rings, brightest in the middle and gone by the rim, whose points
+ * are laid on the land each frame, so it follows a hillside (a flat disc is cut in half by any slope). The same
+ * sheet is drawn again, faintly, over whatever stands in it: long grass, corn and the figure catch the light too.
+ */
+function wardLight(): WardLight {
+  const { rings, seg } = WARD, n = (rings + 1) * (seg + 1);
+  const geo = new THREE.BufferGeometry(), col = new Float32Array(n * 3), idx: number[] = [];
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  for (let r = 0; r <= rings; r++) {
+    const f = r / rings, v = (1 - f * f) ** 2;
+    col.fill(v, r * (seg + 1) * 3, (r + 1) * (seg + 1) * 3);
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  for (let r = 0; r < rings; r++)
+    for (let k = 0; k < seg; k++) {
+      const a = r * (seg + 1) + k, b = a + seg + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  geo.setIndex(idx);
+  const sheet = (through: boolean) => {
+    const m = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color: WARD.color, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: !through, side: THREE.DoubleSide, fog: false }),
+    );
+    m.frustumCulled = false;
+    m.renderOrder = through ? 41 : 40;
+    return m;
+  };
+  const pool = sheet(false);
+  pool.add(sheet(true));
+  // The halo is drawn over whatever is there. Tested against the ground, the land in front of the figure cut the
+  // bottom off it along a line, and on a hillside along the hill's own outline.
+  const halo = glowSprite(WARD.color, WARD.halo, 0);
+  halo.material.depthTest = false;
+  halo.renderOrder = 39;
+  halo.position.y = 1.0;
+  return { halo, pool, k: 0, clock: null, max: 0, seen: 0 };
+}
+
+/** The ring of a defender's count: a faint whole circle, and over it the part that is left. */
+function wardClock() {
+  const band = (order: number) => {
+    const m = new THREE.Mesh(bandGeometry(WARD_CLOCK.seg), new THREE.MeshBasicMaterial({ color: WARD_CLOCK.color, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+    m.frustumCulled = false;
+    m.renderOrder = order;
+    return m;
+  };
+  return { track: band(42), arc: band(43) };
 }
 
 // ------------------------------------------------------------------ scene
@@ -1436,6 +1615,10 @@ interface PlayerRig {
   /** The last tick the rules had them on a lantern line, and the tick that ride began (when they stepped onto its post). */
   rideTick: number;
   rideStart: number;
+  /** Dark Harvest: the white glow a mask sees round a rival lamplighter, made the first time one is seen so. */
+  prey: THREE.Sprite | null;
+  /** Dark Harvest: the warm light they carry while a defender, made the first time they kindle a wisp. */
+  ward: WardLight | null;
 }
 
 /**
@@ -1600,6 +1783,9 @@ interface WispRig {
   trail: THREE.Points;
   lastX: number;
   lastY: number;
+  /** How it is drawn now: 0 as itself, 1 a dim hollow ring, 2 bright white. The last two are what a mask sees. */
+  look: 0 | 1 | 2;
+  ring: THREE.Mesh | null;
 }
 
 /** One caravan as drawn: its model, lantern glass and light, the pool it throws at night, and its camels' walk. */
@@ -1661,7 +1847,9 @@ export class World {
   private brazierFlames: THREE.Object3D[] = [];
   private bonfireTick = -1;
   /** Evil Eye offspring: the model, its mixer and clip, its eye's material, and where it was last tick. */
-  private offspring = new Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; eye: THREE.MeshStandardMaterial | null; face: number; leapUntil: number; lastTick: number }>();
+  private offspring = new Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; eye: THREE.MeshStandardMaterial | null; face: number; leapUntil: number; lastTick: number; squat: number }>();
+  /** Dark Harvest's fist, needle eye and cage, by the player wearing each. */
+  private masks = new Map<number, MaskRig>();
   private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
   /** Bugs playing their burst clip, and the sparkle bursts they left. */
@@ -1712,6 +1900,10 @@ export class World {
   private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[]; head: THREE.Sprite[]; sparks: { s: THREE.Sprite; u: number; seed: number; off: THREE.Vector3 }[] }[] = [];
   /** Thornwood's blocked sight: a dark sheet over what you can't see, and what it hid. */
   private shroud: { mesh: THREE.Mesh; tex: THREE.DataTexture; known: Uint8Array; now: Uint8Array; key: string; hid: THREE.Object3D[] } | null = null;
+  /** Dark Harvest, as a mask sees it: the cross as a wall of blinding light, with nothing to be seen past it. */
+  private glare: THREE.Mesh | null = null;
+  /** The glare is drawn by itself, over the finished frame: in the main scene its white would bloom across the whole screen. */
+  private glareScene = new THREE.Scene();
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
   private portLit: { x: number; y: number; until: number } | null = null;
   private village: {
@@ -1725,7 +1917,7 @@ export class World {
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   /** Dark Harvest: the Harvest Cart and its fire. */
-  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[] } | null = null;
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; embers: THREE.MeshStandardMaterial[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; leaps: THREE.Group[]; shapes: Map<MaskKind, THREE.Group[]>; rings: Map<number, THREE.Mesh> } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -2135,13 +2327,7 @@ export class World {
    * cart's rails, a small fire in every brazier, and the Harvest Cart (plain shapes until it has a model).
    */
   private addHarvest(b: Board, shrine: Shrine, g: THREE.Group) {
-    const plan = shrine.gimmicks.harvest!, W = b.width, H = b.height, S = 8, c = b.center;
-    const cv = document.createElement("canvas");
-    cv.width = W * S;
-    cv.height = H * S;
-    const k = cv.getContext("2d")!;
-    // Painted a pixel at a time, so the bands' edges run straight and fade into the dark over a tile.
-    const img = k.createImageData(W * S, H * S), px = img.data;
+    const plan = shrine.gimmicks.harvest!, W = b.width, H = b.height, c = b.center;
     // Where the long pale grass lies is the game's own rule (grassAt): whoever stands in it is hard to see.
     const drift = grassAt;
     // What lies where, four dots to the tile: red is the packed earth of an avenue, green the pale grass, blue the shade of the corn.
@@ -2193,47 +2379,6 @@ export class World {
           .replace("#include <map_fragment>", `#include <map_fragment>\n${thin ? `diffuseColor.a *= ${thin};\n` : ""}vec3 nightGlow = texture2D(tNight, vFoot).rgb * 3.2;\ndiffuseColor.rgb *= ${lit};`);
       };
     };
-    // The rails: a bed of dark gravel, ties across it, and two lines of worn iron.
-    const N = 1440, mid: [number, number][] = [];
-    for (let i = 0; i <= N; i++) {
-      const t = (2 * Math.PI * i) / N, r = plan.rail * Math.abs(Math.cos(2 * t)) ** RAIL_FAT;
-      mid.push([(c.x + 0.5 + r * Math.sin(t)) * S, (c.y + 0.5 - r * Math.cos(t)) * S]);
-    }
-    const side = (off: number) =>
-      mid.map(([x, y], i) => {
-        const [ax, ay] = mid[Math.max(0, i - 1)]!, [bx, by] = mid[Math.min(N, i + 1)]!;
-        const l = Math.hypot(bx - ax, by - ay) || 1;
-        return [x - ((by - ay) / l) * off, y + ((bx - ax) / l) * off] as [number, number];
-      });
-    const stroke = (pts: [number, number][], col: string, w: number) => {
-      k.strokeStyle = col;
-      k.lineWidth = w;
-      k.lineJoin = k.lineCap = "round";
-      k.beginPath();
-      pts.forEach(([x, y], i) => (i ? k.lineTo(x, y) : k.moveTo(x, y)));
-      k.stroke();
-    };
-    stroke(mid, "rgba(38,30,26,0.9)", S * 0.95);
-    const l = side(-S * 0.3), r = side(S * 0.3);
-    k.strokeStyle = "rgba(92,66,44,0.95)";
-    k.lineWidth = S * 0.16;
-    for (let i = 0; i < N; i += 6) {
-      const [ax, ay] = side(-S * 0.42)[i]!, [bx, by] = side(S * 0.42)[i]!;
-      k.beginPath();
-      k.moveTo(ax, ay);
-      k.lineTo(bx, by);
-      k.stroke();
-    }
-    stroke(l, "rgba(190,180,170,0.95)", S * 0.1);
-    stroke(r, "rgba(190,180,170,0.95)", S * 0.1);
-    const railTex = new THREE.CanvasTexture(cv);
-    railTex.colorSpace = THREE.SRGBColorSpace;
-    railTex.anisotropy = 4;
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: railTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    sheet.rotation.x = -Math.PI / 2;
-    sheet.position.y = 0.03;
-    g.add(sheet);
-
     // ---- the kit (models/dark-harvest): every piece is 1 unit a tile, base on y 0, front +Z.
     type Spot = { x: number; y?: number; z: number; rot?: number; sx?: number; sy?: number; sz?: number };
     const lay = (name: string, spots: Spot[], shadow = true, lift = 0.3) => {
@@ -2298,6 +2443,123 @@ export class World {
       const x0 = Math.min(W - 2, Math.max(0, Math.floor(fx))), y0 = Math.min(H - 2, Math.max(0, Math.floor(fy))), u = Math.min(1, Math.max(0, fx - x0)), v = Math.min(1, Math.max(0, fy - y0));
       return (rise[y0 * W + x0]! * (1 - u) + rise[y0 * W + x0 + 1]! * u) * (1 - v) + (rise[(y0 + 1) * W + x0]! * (1 - u) + rise[(y0 + 1) * W + x0 + 1]! * u) * v;
     };
+    // The cart's track lies on the land, two tiles wide: a bed of dark gravel with ties across it, and over that
+    // two lines of worn iron. It is a ribbon along the cart's own line (railLine), so the cart rides exactly on it,
+    // and it is lit as the ground under it is. (Bed first, iron after: where two tracks run into one, both pairs of
+    // rails show across the one bed, as at a set of points.)
+    {
+      const TIE = 0.5, EDGE = RAIL_HALF + 0.25, GAUGE = RAIL_GAUGE, ACROSS = 5;
+      const paint = (w: number, h: number, at: (d: number, v: number, x: number, y: number) => [number, number, number, number]) => {
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        const k = cv.getContext("2d")!, img = k.createImageData(w, h);
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            // How far across from the middle of the track (in tiles, signed) and how far along one tie's spacing.
+            const [r, g, bl, al] = at(((x + 0.5) / w - 0.5) * 2 * EDGE, (y + 0.5) / h, x, y);
+            img.data.set([r, g, bl, Math.round(Math.min(1, Math.max(0, al)) * 255)], (y * w + x) * 4);
+          }
+        k.putImageData(img, 0, 0);
+        const t = new THREE.CanvasTexture(cv);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = 8;
+        return t;
+      };
+      const ease = (a: number, z: number, v: number) => { const u = Math.min(1, Math.max(0, (v - a) / (z - a))); return u * u * (3 - 2 * u); };
+      const bed = paint(256, 64, (d, v, x, y) => {
+        const far = Math.abs(d), grit = hash(x * 3 + 1, y * 7 + 2), stone = hash(x * 11 + 5, y * 13 + 3);
+        // Gravel, a stone at a time, thinning out raggedly at the bed's edge.
+        let col = [46, 40, 38].map((q) => q + (grit - 0.5) * 22 + (stone > 0.94 ? 46 : stone < 0.08 ? -16 : 0));
+        const alpha = 1 - ease(0.99, 1.22, far + (hash(x * 5 + 9, (y >> 2) * 3 + 4) - 0.5) * 0.2);
+        // A tie: a squared baulk, its grain running its length, darker along its edges and at its sawn ends.
+        const tie = Math.abs(v - 0.5) < 0.2 && far < 0.97;
+        if (tie) {
+          const grain = hash(7, y * 3 + 1) - 0.5, rim = Math.abs(v - 0.5) > 0.16 || far > 0.93 ? 0.62 : 1;
+          col = [98, 70, 46].map((q) => (q + grain * 26 + (grit - 0.5) * 10) * rim);
+        } else if (v - 0.5 >= 0.2 && v - 0.5 < 0.27 && far < 0.97) col = col.map((q) => q * 0.72);
+        return [col[0]!, col[1]!, col[2]!, alpha];
+      });
+      const iron = paint(256, 8, (d) => {
+        // A rail either side of the middle, where the cart's wheels run: dark steel, its crown worn bright, a little shade beside it.
+        const off = Math.abs(d) - GAUGE, across = Math.abs(off);
+        if (across < 0.07) { const top = 1 - ease(0.018, 0.05, across); return [58 + top * 62, 56 + top * 60, 64 + top * 58, 1]; }
+        return [12, 10, 12, off > 0 ? 0.45 * (1 - ease(0.07, 0.16, across)) : 0];
+      });
+      // Every other point of the line (half a tile apart), and five across, so the ribbon lies as close on the
+      // rolling ground as the ground's own mesh does.
+      const line = railLine(plan), n = Math.ceil(line.length / 4), ox = c.x - W / 2 + 0.5, oz = c.y - H / 2 + 0.5;
+      const P = (q: number) => { const i = 2 * (((q % n) + n) % n); return [line[2 * i]!, line[2 * i + 1]!] as const; };
+      const pos = new Float32Array((n + 1) * ACROSS * 3), uv = new Float32Array((n + 1) * ACROSS * 2), lit = new Float32Array((n + 1) * ACROSS), idx: number[] = [];
+      const along = new Float32Array(n + 1);
+      for (let q = 0; q < n; q++) { const [ax, ay] = P(q), [zx, zy] = P(q + 1); along[q + 1] = along[q]! + Math.hypot(zx - ax, zy - ay); }
+      // A whole number of ties round the loop, so none is cut short where it closes.
+      const ties = Math.round(along[n]! / TIE);
+      for (let q = 0; q <= n; q++) {
+        const [x, y] = P(q), [ax, ay] = P(q - 1), [zx, zy] = P(q + 1), tx = zx - ax, ty = zy - ay, l = Math.hypot(tx, ty) || 1;
+        for (let s = 0; s < ACROSS; s++) {
+          const side = (1 - (2 * s) / (ACROSS - 1)) * EDGE, ex = x + (ty / l) * side, ey = y - (tx / l) * side, o = q * ACROSS + s;
+          pos.set([ox + ex, riseAt(c.x + ex, c.y + ey) * HIGH_Y + 0.05, oz + ey], o * 3);
+          uv.set([s / (ACROSS - 1), (along[q]! / along[n]!) * ties], o * 2);
+          // On a light band it takes the avenue's warmth, as the ground there does.
+          lit[o] = Math.min(1, Math.max(0, (bandHalf(plan, ex, ey) - Math.min(Math.abs(ex - ey), Math.abs(ex + ey)) / Math.SQRT2) * 1.5 + 0.5));
+        }
+        if (q < n) for (let s = 0; s < ACROSS - 1; s++) { const a = q * ACROSS + s, z = a + ACROSS; idx.push(a, a + 1, z, a + 1, z + 1, z); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      geo.setAttribute("aLit", new THREE.BufferAttribute(lit, 1));
+      geo.setIndex(idx);
+      [bed, iron].forEach((map, layer) => {
+        const track = new THREE.Mesh(
+          geo,
+          new THREE.ShaderMaterial({
+            uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), tMap: { value: map }, tLight: nightLight, uTiles: tilesU },
+            fog: true,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -2 - layer,
+            polygonOffsetUnits: -2 - layer,
+            vertexShader: /* glsl */ `
+              attribute float aLit;
+              uniform vec2 uTiles;
+              varying vec2 vUv;
+              varying vec2 vMap;
+              varying float vLit;
+              #include <fog_pars_vertex>
+              void main() {
+                vUv = uv;
+                vLit = aLit;
+                vMap = vec2(position.x / uTiles.x + 0.5, 0.5 - position.z / uTiles.y);
+                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                gl_Position = projectionMatrix * mvPosition;
+                #include <fog_vertex>
+              }`,
+            fragmentShader: /* glsl */ `
+              uniform sampler2D tMap, tLight;
+              varying vec2 vUv;
+              varying vec2 vMap;
+              varying float vLit;
+              #include <fog_pars_fragment>
+              void main() {
+                vec4 k = texture2D(tMap, vUv);
+                vec3 lit = texture2D(tLight, vMap).rgb * 3.2 + vec3(0.30, 0.22, 0.13) * vLit;
+                gl_FragColor = vec4(k.rgb * lit, k.a);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+                #include <fog_fragment>
+              }`,
+          }),
+        );
+        track.frustumCulled = false;
+        track.renderOrder = 1 + layer;
+        g.add(track);
+      });
+    }
     const QUARTER = Math.PI / 2;
     const corn: Spot[][] = [[], [], []], stooks: Spot[] = [], bales: Spot[] = [], tufts: Spot[] = [], flowers: Spot[] = [];
     for (let y = 0; y < H; y++)
@@ -2316,7 +2578,7 @@ export class World {
             if (tl(x + ex, y + ey) === Tile.Wall && k < 0.55) corn[0]!.push({ x: wx + ex * (0.22 + k * 0.3) + (ey ? (k * 7 % 1) - 0.5 : 0) * 0.7, z: wz + ey * (0.22 + k * 0.3) + (ex ? (k * 11 % 1) - 0.5 : 0) * 0.7, sy: 0.5 + k * 0.5, rot: 2 });
           }
           const dx = x - c.x, dy = y - c.y;
-          if (inBand(plan, dx, dy)) continue;
+          if (inBand(plan, dx, dy) || onRails(plan, dx, dy)) continue;
           if (drift(dx, dy) < -0.06) continue;
           // One field, not tiles of it: every tuft is judged where it stands, so a drift's edge wanders freely
           // and its grass grows shorter and thinner toward the bare earth.
@@ -2653,14 +2915,19 @@ export class World {
       this.ropeSeats.value.forEach((v, i) => (i < parked.length && i < ROPE_SEATS - 8 ? v.set(this.worldX(b, parked[i]!.x), this.worldZ(b, parked[i]!.y), 1) : v.set(0, 0, 0)));
     }
     lay("zip-post", posts);
-    // Lantern poles down both sides of every avenue, each lantern hung out over the way.
+    // Lantern poles down both sides of every avenue, each lantern hung out over the way. Where the cart's track runs
+    // by (it comes down every avenue to the fire, and leaves it for a leaf some way out), a pole stands back from it:
+    // a little further out or in, whichever is nearest, so the cart and its bed pass clear.
     const poles: Spot[] = [];
     for (const [ux, uy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const)
       for (let d = 8; d < plan.home - 3; d += 6)
         for (const side of [1, -1]) {
-          const half = bandHalf(plan, ux * d, uy * d) + 0.9, nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
-          const px = Math.round(c.x + ux * d + nx * half), py = Math.round(c.y + uy * d + ny * half);
-          if (tl(px, py) !== Tile.Floor) continue;
+          const edge = bandHalf(plan, ux * d, uy * d), nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
+          const stand = [0.9, 1.4, 0.4, 1.9, 2.4, 2.9, 3.4, 3.9]
+            .map((out) => [Math.round(c.x + ux * d + nx * (edge + out)), Math.round(c.y + uy * d + ny * (edge + out))] as const)
+            .find(([x, y]) => tl(x, y) === Tile.Floor && railGap(plan, x - c.x, y - c.y) >= RAIL_HALF + 0.9);
+          if (!stand) continue;
+          const [px, py] = stand;
           const x = this.worldX(b, px), z = this.worldZ(b, py);
           poles.push({ x, z, rot: Math.atan2(-nx, -ny) });
           pools.push([px - nx * 0.8, py - ny * 0.8, 5, "rgba(255,190,110,0.45)"]);
@@ -2692,7 +2959,13 @@ export class World {
     pools.push([c.x, c.y, 11, "rgba(255,150,70,0.5)"]);
 
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
-    const apron = new THREE.Mesh(new THREE.CircleGeometry(Math.max(W, H) / 2 + 460, 48), new THREE.MeshBasicMaterial({ color: "#1c140f" }));
+    // It is a disc with the field cut out of it, so that none of it lies under the field: seen from far off (the
+    // lobby's backdrop), a slice of a whole disc showed through the ground as a black wedge from the centre.
+    const disc = new THREE.Shape();
+    disc.absarc(0, 0, Math.max(W, H) / 2 + 460, 0, Math.PI * 2, false);
+    const hx = W / 2 - 1, hz = H / 2 - 1;
+    disc.holes.push(new THREE.Path([new THREE.Vector2(-hx, -hz), new THREE.Vector2(-hx, hz), new THREE.Vector2(hx, hz), new THREE.Vector2(hx, -hz)]));
+    const apron = new THREE.Mesh(new THREE.ShapeGeometry(disc, 48), new THREE.MeshBasicMaterial({ color: "#1c140f" }));
     apron.rotation.x = -Math.PI / 2;
     apron.position.y = -1.6;
     g.add(apron);
@@ -2868,6 +3141,7 @@ export class World {
     }
 
     // The Harvest Cart: a flat rail truck carrying a brazier. Plain shapes stand in until its model is in.
+    const CART_WIDE = 1 / 0.55, CART_BOWL = 1.3;
     const cart = new THREE.Group(), standIn = new THREE.Group();
     cart.add(standIn);
     const wood = new THREE.MeshStandardMaterial({ color: "#6a4526", roughness: 0.9 });
@@ -2879,52 +3153,83 @@ export class World {
       standIn.add(mesh);
       return mesh;
     };
-    part(new THREE.BoxGeometry(1.9, 0.22, 1.2), wood, 0, 0.5, 0);
-    part(new THREE.CylinderGeometry(0.75, 0.4, 0.5, 20), iron, 0, 1.0, 0);
-    const wheels: THREE.Object3D[] = [];
+    part(new THREE.BoxGeometry(1.9, 0.12, 2), wood, 0, 0.4, 0);
+    part(new THREE.CylinderGeometry(0.85, 0.4, 0.5, 20), iron, 0, 0.83, 0);
+    const wheels: THREE.Object3D[] = [], embers: THREE.MeshStandardMaterial[] = [];
     withModel("dark-harvest/harvest-cart", (o) => {
       cart.remove(standIn);
-      // Drawn a little over its 2 tiles, so it reads from high above.
-      o.scale.setScalar(1.3);
       cart.add(o);
-      o.traverse((n) => { if (/^wheel_\d/.test(n.name)) wheels.push(n); });
+      // The kit's cart is a narrow wagon, two long and one wide. Here it fills two tiles by two: its deck and
+      // frame are drawn out sideways to the square, its fire bowl grown to suit and kept round, and its wheels
+      // set out onto the rails. (Once for the model: every round's cart shares the one shape.)
+      o.traverse((n) => {
+        if (/^wheel_\d/.test(n.name)) {
+          n.position.z = Math.sign(n.position.z) * RAIL_GAUGE;
+          wheels.push(n);
+          return;
+        }
+        const geo = (n as THREE.Mesh).isMesh && !/^wheel_\d/.test(n.parent?.name ?? "") ? (n as THREE.Mesh).geometry : null;
+        // Its bed of embers is this cart's own to bank down (the model's material is shared between rounds).
+        const mat = geo ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : null;
+        if (mat && mat.name === "harvest_fire") embers.push(((n as THREE.Mesh).material = mat.clone()));
+        if (!geo || geo.userData.squared) return;
+        geo.userData.squared = true;
+        const at = geo.attributes.position!;
+        for (let i = 0; i < at.count; i++) {
+          const x = at.getX(i), y = at.getY(i), z = at.getZ(i);
+          // Above the deck (and the foot of the bowl's stem on it) is the brazier; the rest is the wagon.
+          if (y > 0.47 || (y > 0.4 && Math.hypot(x, z) < 0.45)) at.setXYZ(i, x * CART_BOWL, y, z * CART_BOWL);
+          else at.setZ(i, z * CART_WIDE);
+        }
+        at.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingBox();
+        geo.computeBoundingSphere();
+      });
     });
-    const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.9, 0.3, 0.55);
-    fire.position.set(0, 1.4, 0);
+    // Its fire stands in the bowl, whose rim is 1.08 up.
+    const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.7, 0.3, 0.62);
+    fire.position.set(0, 1.08, 0);
     this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     cart.add(fire);
-    const glow = glowSprite("#ffb040", 5, 0.35);
-    glow.position.set(0, 1.9, 0);
+    // A glow over the fire, small enough to leave the deck its own colour.
+    const glow = glowSprite("#ffb040", 2.4, 0.24);
+    glow.position.set(0, 2, 0);
     cart.add(glow);
-    const light = new THREE.PointLight("#ffb050", 14, 14, 1.6);
-    light.position.set(0, 2.4, 0);
+    // Its own light warms whoever stands by it; set high and kept low, so it does not bleach the deck under it.
+    const light = new THREE.PointLight("#ffb050", 3, 14, 1.6);
+    light.position.set(0, 3, 0);
     cart.add(light);
     cart.visible = false;
     g.add(cart);
-    this.harvest = { cart, yaw: 0, wheels, at: null, arches: null, marks: [], cones: [] };
+    this.harvest = { cart, yaw: 0, wheels, embers, at: null, arches: null, marks: [], leaps: [], shapes: new Map(), rings: new Map() };
+    loadRoamerModel();
+    loadMaskModels();
   }
 
   private drawHarvest(st: DrawState, time: number) {
-    const hv = this.harvest!, c = st.snap.harvest?.cart, b = st.shrine.board;
+    const hv = this.harvest!, c = st.snap.harvest?.cart, b = st.shrine.board, plan = st.shrine.gimmicks.harvest;
     this.drawHarvestRoles(st, time);
-    hv.cart.visible = !!c;
-    if (!c) return;
-    const x = c.px + (c.x - c.px) * st.t, y = c.py + (c.y - c.py) * st.t;
-    hv.cart.position.set(this.worldX(b, x), 0, this.worldZ(b, y));
-    if (c.x !== c.px || c.y !== c.py) {
-      const want = Math.atan2(-(c.y - c.py), c.x - c.px);
-      let d = want - hv.yaw;
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
-      hv.yaw += d * 0.2;
-    }
-    hv.cart.rotation.y = hv.yaw;
-    // The wheels roll by the rail it has covered since the last frame (radius 0.2 in the model).
+    hv.cart.visible = !!c && !!plan;
+    if (!c || !plan) return;
+    // It rides its line, not the middles of its tiles, so it rounds a curve as its rails do.
+    const here = cartOnLine(b, plan, c.i, c.pi, st.t);
+    const xy = (d: number) => { const [x, y] = railXY(plan, here + d); return [b.center.x + x, b.center.y + y] as const; };
+    // Its two axles, 0.6 of a tile behind and ahead of its middle, give it its heading and its tilt on a slope.
+    const [x, y] = xy(0), [ax, ay] = xy(-2.4), [zx, zy] = xy(2.4), ha = this.groundY(b, ax, ay), hz = this.groundY(b, zx, zy);
+    hv.cart.position.set(this.worldX(b, x), (ha + hz) / 2 + 0.085, this.worldZ(b, y));
+    hv.yaw = Math.atan2(-(zy - ay), zx - ax);
+    hv.cart.rotation.set(0, hv.yaw, Math.atan2(hz - ha, Math.hypot(zx - ax, zy - ay)));
+    // The wheels roll by the rail it has covered since the last frame (their radius is 0.235).
     const rolled = hv.at ? Math.min(2, hv.at.distanceTo(hv.cart.position)) : 0;
     (hv.at ??= new THREE.Vector3()).copy(hv.cart.position);
-    for (const w of hv.wheels) w.rotation.z -= rolled / (0.2 * 1.3);
+    for (const w of hv.wheels) w.rotation.z -= rolled / 0.235;
     // Shut, on a light band: its fire burns low.
-    hv.cart.children.forEach((o) => { if (o instanceof THREE.Points || o instanceof THREE.Sprite) o.visible = !c.shut; });
+    hv.cart.children.forEach((o) => {
+      if (o instanceof THREE.Points || o instanceof THREE.Sprite) o.visible = !c.shut;
+      else if (o instanceof THREE.PointLight) o.intensity = c.shut ? 1.2 : 3;
+    });
+    for (const m of hv.embers) m.emissiveIntensity = c.shut ? 0.2 : 0.55;
   }
 
   /** Dark Harvest's roles: each guild's curtained arch, where a mask is about to land, and a gaze charging and going off. Stand-ins. */
@@ -2974,50 +3279,308 @@ export class World {
       }
       this.scene.add(g);
     }
-    // Landing marks: a pale ring that tightens as the ticks run out.
-    sh.marks.forEach((m, i) => {
-      let ring = hv.marks[i];
-      if (!ring) {
-        ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40), new THREE.MeshBasicMaterial({ color: "#d9ccff", transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-        ring.rotation.x = -Math.PI / 2;
-        ring.renderOrder = 62;
-        this.scene.add(ring);
-        hv.marks[i] = ring;
+    // Landing marks. Through the arch: a pale ring that tightens as the ticks run out. A leap's: three red rings
+    // pulsing outward from where it will come down, one after another, a calm beat that quickens only a little (Ladi, 20 Dec).
+    let rings = 0, leaps = 0;
+    for (const m of sh.marks) {
+      if (!m.jump) {
+        let ring = hv.marks[rings];
+        if (!ring) {
+          ring = markBand(40, "#d9ccff");
+          this.scene.add(ring);
+          hv.marks[rings] = ring;
+        }
+        rings++;
+        ring.visible = true;
+        const wide = 1.2 + 2.6 * Math.min(1, Math.max(0, m.left - st.t) / HARVEST.warn);
+        this.drapeBand(ring, b, m.x, m.y, 0.82 * wide, wide, 0.12);
+        markFade(ring, 0.45 + 0.4 * Math.abs(Math.sin(time * 6)));
+        continue;
       }
-      ring.visible = true;
-      ring.position.set(this.worldX(b, m.x), this.groundY(b, m.x, m.y) + 0.12, this.worldZ(b, m.y));
-      const k = Math.max(0, m.left - st.t) / HARVEST.warn;
-      ring.scale.setScalar(1.2 + 2.6 * k);
-      (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.4 * Math.abs(Math.sin(time * 6));
-    });
-    for (let i = sh.marks.length; i < hv.marks.length; i++) hv.marks[i]!.visible = false;
-    // Gazes: the cone it will sweep shows faintly while it charges, and flares the tick it goes off.
-    const cones: { x: number; y: number; face: number; glow: number }[] = [];
-    for (const p of st.snap.players) if (p.hv?.role === "mask" && p.hv.charge !== undefined) cones.push({ x: p.x, y: p.y, face: p.hv.face, glow: 0.12 + 0.3 * (1 - (p.hv.charge - st.t) / HARVEST.gazeCharge) });
-    for (const z of sh.gazes) cones.push({ x: z.x, y: z.y, face: z.face, glow: 0.95 * Math.max(0, 1 - st.t) });
-    cones.forEach((k, i) => {
-      let cone = hv.cones[i];
-      if (!cone) {
-        const L = HARVEST.gazeLen, shape = new THREE.Shape();
-        shape.moveTo(0, -0.6);
-        shape.lineTo(L, -(0.6 + 0.22 * L));
-        shape.lineTo(L, 0.6 + 0.22 * L);
-        shape.lineTo(0, 0.6);
-        shape.closePath();
-        const flat = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
-        flat.rotation.x = -Math.PI / 2;
-        flat.renderOrder = 62;
-        cone = new THREE.Group();
-        cone.add(flat);
-        this.scene.add(cone);
-        hv.cones[i] = cone;
+      let set = hv.leaps[leaps];
+      if (!set) {
+        set = new THREE.Group();
+        for (let k = 0; k < 3; k++) set.add(markBand(48, "#ff3a2c"));
+        // And a spot on the very tile, so the middle of the rings is never in doubt.
+        set.add(markBand(20, "#ff3a2c"));
+        this.scene.add(set);
+        hv.leaps[leaps] = set;
       }
-      cone.visible = true;
-      cone.position.set(this.worldX(b, k.x), this.groundY(b, k.x, k.y) + 0.14, this.worldZ(b, k.y));
-      cone.rotation.y = -k.face;
-      ((cone.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow));
+      leaps++;
+      const u = set.userData as { at?: number; beat?: number; x?: number; y?: number };
+      // A mark that has moved is a new aim: its rings start again from the middle.
+      if (!set.visible || u.x !== m.x || u.y !== m.y) (u.beat = 0), (u.x = m.x), (u.y = m.y);
+      const near = 1 - Math.min(1, Math.max(0, m.left - st.t) / HARVEST.jumpCharge);
+      // A ring takes two seconds to run out at first and about a second and a half by the end: three are begun to a beat.
+      u.beat = (u.beat ?? 0) + Math.min(0.1, Math.max(0, time - (u.at ?? time))) * (0.5 + 0.15 * near);
+      u.at = time;
+      set.visible = true;
+      for (let k = 0; k < 3; k++) {
+        // Each swells from the tile out to two and a half tiles and thins away as it goes; the three run a third of a beat apart.
+        const ring = set.children[k] as THREE.Mesh, f = (((u.beat - k / 3) % 1) + 1) % 1, wide = 0.4 + 2.1 * f;
+        ring.visible = u.beat >= k / 3;
+        if (ring.visible) this.drapeBand(ring, b, m.x, m.y, wide - Math.max(0.09, 0.12 * wide), wide, 0.12);
+        markFade(ring, Math.min(1, f / 0.12) * (1 - f) ** 1.3 * 0.95);
+      }
+      const spot = set.children[3] as THREE.Mesh;
+      this.drapeBand(spot, b, m.x, m.y, 0, 0.22, 0.13);
+      // The spot shows through only a little: it lies under whoever stands on the tile, and mustn't look painted on them.
+      markFade(spot, 0.55 + 0.4 * near, 0.25);
+    }
+    for (let i = rings; i < hv.marks.length; i++) hv.marks[i]!.visible = false;
+    for (let i = leaps; i < hv.leaps.length; i++) hv.leaps[i]!.visible = false;
+    // Gazes, each in its own shape on the ground: a cone for the standard mask and the fist (the fist's reaches
+    // farther), a line a tile wide for the needle eye, a ring round the cage. Faint while the eye charges, brightening
+    // as it does, and bright for as long as the gaze is on.
+    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number }[] = [];
+    for (const p of st.snap.players) {
+      const h = p.hv;
+      if (h?.role !== "mask" || h.charge === undefined || h.gazed) continue;
+      const kind = h.kind ?? "standard";
+      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * (1 - Math.max(0, h.charge - st.t) / MASK[kind].charge) });
+    }
+    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31) });
+    const used = new Map<MaskKind, number>();
+    for (const k of gazes) {
+      let pool = hv.shapes.get(k.kind);
+      if (!pool) hv.shapes.set(k.kind, (pool = []));
+      const i = used.get(k.kind) ?? 0;
+      used.set(k.kind, i + 1);
+      let shape = pool[i];
+      if (!shape) {
+        shape = pool[i] = this.gazeShape(k.kind);
+        this.scene.add(shape);
+      }
+      shape.visible = true;
+      shape.position.set(this.worldX(b, k.x), this.groundY(b, k.x, k.y) + 0.14, this.worldZ(b, k.y));
+      shape.rotation.y = -k.face;
+      // The cage's ring is a rim, its second piece, round a floor that only shows clearly as it comes down: whoever
+      // stands in it, and the cage's own arms, have to stay in plain sight.
+      const floor = MASK[k.kind].gaze !== "round" ? 1 : k.glow < 0.5 ? 0.22 : 0.7;
+      shape.children.forEach((c, n) => (((c as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow * (n ? 1.8 : floor)))));
+    }
+    for (const [kind, pool] of hv.shapes) for (let i = used.get(kind) ?? 0; i < pool.length; i++) pool[i]!.visible = false;
+    // A mask picking where to leap, where to dash, or where to send a gaze that only goes so far: a ring at its reach.
+    const mine = st.snap.players.find((p) => p.id === st.me), mh = mine?.hv?.role === "mask" ? mine.hv : undefined;
+    const mk = MASK[mh?.kind ?? "standard"];
+    const reach = !mh ? 0 : st.hvAim === "jump" ? HARVEST.jump : st.hvAim === "dash" ? HARVEST.fistDash : st.hvAim === "gaze" && mk.gaze === "line" ? mk.len + 0.5 : 0;
+    if (reach && !hv.rings.has(reach)) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(reach - 0.12, reach + 0.06, 96), new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.renderOrder = 62;
+      this.scene.add(ring);
+      hv.rings.set(reach, ring);
+    }
+    for (const [r, ring] of hv.rings) {
+      ring.visible = r === reach;
+      if (!ring.visible) continue;
+      ring.position.set(this.worldX(b, mine!.x), this.groundY(b, mine!.x, mine!.y) + 0.16, this.worldZ(b, mine!.y));
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.4 + 0.2 * Math.sin(time * 5);
+    }
+  }
+
+  /** The shape a mask's gaze makes on the ground, laid flat and pointing along +X: what it catches is what lies in it. */
+  private gazeShape(kind: MaskKind) {
+    const g = new THREE.Group(), k = MASK[kind];
+    const lay = (geo: THREE.BufferGeometry) => {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 62;
+      g.add(m);
+    };
+    if (k.gaze === "round") {
+      // The cage takes every tile whose middle is within its reach: the ring runs just outside the farthest of them.
+      const R = Math.sqrt(k.len * k.len + k.len) + 0.05;
+      lay(new THREE.CircleGeometry(R, 48));
+      lay(new THREE.RingGeometry(R - 0.14, R, 64));
+      return g;
+    }
+    const L = k.len + 0.5, shape = new THREE.Shape();
+    if (k.gaze === "line") {
+      // The needle eye's line: as far as it reaches, and half a tile either side.
+      shape.moveTo(0, -0.5);
+      shape.lineTo(L, -0.5);
+      shape.lineTo(L, 0.5);
+      shape.lineTo(0, 0.5);
+      shape.lineTo(0, -0.5);
+    } else {
+      // The run 4 eye's cone: as far as it reaches, and as wide either side.
+      const a = (HARVEST.gazeCone * Math.PI) / 180;
+      shape.moveTo(0, 0);
+      shape.lineTo(L * Math.cos(a), -L * Math.sin(a));
+      shape.absarc(0, 0, L, -a, a, false);
+      shape.lineTo(0, 0);
+    }
+    lay(new THREE.ShapeGeometry(shape, 24));
+    return g;
+  }
+
+  /**
+   * Dark Harvest's fist, needle eye and cage, each in its own model and its own moves. (The standard mask is drawn
+   * with the Evil Eye's offspring, and so is any of these until its model is in.) What each is doing comes from the
+   * game: the clips that count something down are set to the game's own count, so a wind-up or a charge seen late,
+   * like a cage that only shows two ticks in, is at the right place in its move.
+   */
+  private drawMasks(st: DrawState, time: number, dt: number) {
+    const b = st.shrine.board, sec = TICK_MS / 1000, tt = Math.min(1, st.t), seen = new Set<number>();
+    for (const p of st.snap.harvest ? st.snap.players : []) {
+      const h = p.hv;
+      if (h?.role !== "mask") continue;
+      const kind = h.kind ?? "standard", model = maskModel(kind);
+      if (!model) continue;
+      seen.add(p.id);
+      let r = this.masks.get(p.id);
+      if (r && r.kind !== kind) {
+        this.dropMask(r);
+        r = undefined;
+      }
+      if (!r) this.masks.set(p.id, (r = this.newMask(kind, model, Math.atan2(Math.cos(h.face), Math.sin(h.face)), st.snap.tick)));
+      const rig = r, A = rig.actions, k = MASK[kind];
+      const x = st.prev ? p.px + (p.x - p.px) * tt : p.x, y = st.prev ? p.py + (p.y - p.py) * tt : p.y;
+      const moved = Math.hypot(p.x - p.px, p.y - p.py);
+      const newTick = st.snap.tick !== rig.lastTick;
+      rig.lastTick = st.snap.tick;
+      rig.root.position.set(this.worldX(b, x), this.groundY(b, x, y), this.worldZ(b, y));
+      // It turns smoothly to the way the game has it facing (the game's angle is on the grid, y down = world +Z).
+      rig.face = lerpAngle(rig.face, Math.atan2(Math.cos(h.face), Math.sin(h.face)), Math.min(1, dt * 10));
+      rig.root.rotation.y = rig.face;
+      const len = (n: string) => A[n]?.getClip().duration ?? 0;
+      /** Go to a clip, fading from the one before. `again` starts it over if it is already the one playing. */
+      const to = (n: string, fade = 0.15, again = false) => {
+        const next = A[n];
+        if (!next || (n === rig.clip && !again)) return;
+        const prev = A[rig.clip];
+        next.reset().play();
+        if (prev && prev !== next) next.crossFadeFrom(prev, fade, false);
+        rig.clip = n;
+      };
+      /** Hold a clip at the game's own count: `at` seconds into it. */
+      const hold = (n: string, at: number, fade = 0.12) => {
+        const a = A[n];
+        if (!a) return;
+        to(n, fade);
+        a.paused = true;
+        a.time = Math.max(0, Math.min(a.getClip().duration - 0.001, at));
+      };
+      // Ticks of a charge done, counting the part of this tick that has passed.
+      const charged = h.charge !== undefined ? k.charge - h.charge + (h.charge > 0 ? tt : 0) : 0;
+      let heat = 0;
+      // A move that plays through once is set by the clock, like the counts, so a slow screen shows it whole.
+      const shoot = (n: string) => ((rig.shot = n), (rig.at = time));
+      const since = time - rig.at;
+      if (kind === "fist") {
+        // A grab, on a dash or on whoever it touched, plays through. After a miss it slumps for as long as it is stuck.
+        if ((h.dashed || h.grabbed) && newTick) shoot("grab");
+        if (rig.shot === "grab" && time - rig.at < len("grab")) hold("grab", time - rig.at, 0.05);
+        else if (h.stuck !== undefined) hold("slump", Math.max(0, since - (rig.shot === "grab" ? len("grab") : 0)) * 1.5, 0.06);
+        else if (h.wind !== undefined) hold("windup", (HARVEST.fistWind - h.wind + tt) * sec);
+        else if (h.charge !== undefined && h.charge > 0 && !h.gazed) {
+          // Its fingers flick open one by one over the charge. While it still turns to its aim the count stands at the top.
+          const want = h.charge < k.charge ? charged : 0;
+          rig.prog = want < rig.prog ? want : rig.prog + (want - rig.prog) * Math.min(1, dt * 6);
+          hold("countdown", (rig.prog / k.charge) * len("countdown"));
+        } else if (h.charge !== undefined) {
+          // The gaze is on: it fires once, then holds its palm open for as long as the gaze lasts.
+          if (!rig.fired) (shoot("fire"), (rig.fired = true));
+          if (rig.shot === "fire" && time - rig.at < len("fire")) hold("fire", time - rig.at, 0.05);
+          else to("charge", 0.2);
+        } else to(moved > 0 ? "float" : "idle", 0.25);
+        if (h.charge === undefined) (rig.fired = false), (rig.prog = 0);
+        // Its eye is painted on, so the charge is a light that builds in front of the palm, and burns while the gaze is on.
+        heat = h.charge === undefined ? 0 : h.gazed || h.charge === 0 ? 1.5 : rig.prog / k.charge;
+        if (rig.light) rig.light.intensity += (heat * 4 - rig.light.intensity) * Math.min(1, dt * 10);
+      } else if (kind === "needle") {
+        // Its line goes off in one jolt. Before that it stops dead and braces for the three ticks of its charge.
+        if (h.gazed && newTick) shoot("gaze");
+        if (rig.shot === "gaze" && time - rig.at < len("gaze")) hold("gaze", time - rig.at, 0.04);
+        else if (h.charge !== undefined) (hold("charge", charged * sec), (heat = charged / k.charge));
+        else if (h.eat !== undefined) to("feed", 0.2);
+        else if (moved > 0) (to("run", 0.1), A.run && (A.run.timeScale = Math.min(2.2, 0.6 + 0.35 * moved)));
+        else to("idle", 0.2);
+        if (h.gazed) heat = 1.4;
+      } else {
+        // The cage: its hands creep out and its eye opens over the eight ticks, then its arms snap in like bars.
+        // It holds them shut for the moment it stays seen after.
+        if (h.gazed && newTick) (shoot("catch"), (rig.fired = true));
+        if (h.charge !== undefined) (hold("charge", charged * sec), (rig.fired = false), (heat = Math.max(0, (charged - HARVEST.cageUnseen) / (k.charge - HARVEST.cageUnseen))));
+        else if (rig.fired && !h.unseen && moved === 0) (hold("catch", time - rig.at, 0.04), (heat = 1));
+        else (to(moved > 0 ? "walk" : "idle", 0.3), (rig.fired = false));
+        // Its own guild sees it faint while rivals see nothing. To a rival it fades in as it opens.
+        rig.faint += ((h.unseen ? 0.42 : 1) - rig.faint) * Math.min(1, dt * 7);
+        for (const m of rig.skins) m.opacity = rig.faint;
+      }
+      rig.mixer.update(dt);
+      if (kind === "fist") {
+        // The grab's own lunge is taken back as it plays, and stays taken back through the slump (see FIST_LUNGE).
+        const w = (n: string) => (A[n]?.isScheduled() && A[n]!.enabled ? A[n]!.getEffectiveWeight() : 0);
+        const back = w("grab") * Math.min(1, (A.grab?.time ?? 0) / Math.max(0.01, len("grab"))) + w("slump");
+        rig.body.position.z = -back * FIST_LUNGE * MASK_LOOK.fist.scale;
+      }
+      if (rig.eye) {
+        rig.eye.emissive.set(OFFSPRING_LOOK.charge);
+        rig.eye.emissiveIntensity = heat * 2.5;
+      }
+    }
+    for (const [id, r] of this.masks) {
+      if (seen.has(id)) continue;
+      // A cage that rivals stop seeing fades out where it stood. The others are simply gone.
+      if (r.kind === "cage" && r.faint > 0.04 && st.snap.harvest) {
+        r.faint = Math.max(0, r.faint - dt * 4);
+        for (const m of r.skins) m.opacity = r.faint;
+        r.mixer.update(dt);
+        continue;
+      }
+      this.dropMask(r);
+      this.masks.delete(id);
+    }
+  }
+
+  private newMask(kind: MaskKind, model: { scene: THREE.Object3D; clips: THREE.AnimationClip[] }, face: number, tick: number): MaskRig {
+    const body = skeletonClone(model.scene);
+    body.scale.setScalar(MASK_LOOK[kind].scale);
+    let eye: THREE.MeshStandardMaterial | null = null;
+    const skins: THREE.Material[] = [];
+    body.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      // A skinned mesh's bounds are its rest pose's, so it is never culled by them.
+      m.castShadow = true;
+      m.frustumCulled = false;
+      const mat = m.material as THREE.MeshStandardMaterial;
+      // The fist's own cone of light is left out: the gaze's true reach is the shape on the ground.
+      if (kind === "fist") return void (mat.name === "blast" && (m.visible = false));
+      // Each needle eye and cage has an eye of its own, which heats as it charges. All of a cage is its own, to fade.
+      if (kind === "needle" && mat.name !== "eye") return;
+      const own = (m.material = mat.clone());
+      if (mat.name === "eye") eye = own;
+      if (kind === "cage") {
+        own.transparent = true;
+        skins.push(own);
+      }
     });
-    for (let i = cones.length; i < hv.cones.length; i++) hv.cones[i]!.visible = false;
+    const root = new THREE.Group();
+    root.add(body);
+    let light: THREE.PointLight | null = null;
+    if (kind === "fist") {
+      light = new THREE.PointLight("#d8ff6a", 0, 7, 2);
+      light.position.set(0, 1.9, 0.6);
+      root.add(light);
+    }
+    this.scene.add(root);
+    const mixer = new THREE.AnimationMixer(body);
+    const actions: Record<string, THREE.AnimationAction> = {};
+    for (const c of model.clips) actions[c.name] = mixer.clipAction(c);
+    // The clips that are set by a count or by the clock never run on by themselves. (The fist has a looping clip called charge.)
+    for (const n of ["windup", "grab", "slump", "countdown", "fire", "gaze", "catch"]) if (actions[n]) (actions[n]!.setLoop(THREE.LoopOnce, 1), (actions[n]!.clampWhenFinished = true));
+    if (kind !== "fist" && actions.charge) (actions.charge.setLoop(THREE.LoopOnce, 1), (actions.charge.clampWhenFinished = true));
+    return { kind, root, body, mixer, actions, clip: "", face, lastTick: tick - 1, shot: "", at: 0, eye, skins, faint: kind === "cage" ? 0 : 1, light, fired: false, prog: 0 };
+  }
+
+  private dropMask(r: MaskRig) {
+    this.scene.remove(r.root);
+    r.mixer.stopAllAction();
+    for (const m of r.skins) m.dispose();
+    if (r.eye && !r.skins.includes(r.eye)) r.eye.dispose();
   }
 
   private drawShroud(st: DrawState, time: number) {
@@ -3026,6 +3589,7 @@ export class World {
     let sh = this.shroud;
     if (!me) {
       if (sh) sh.mesh.visible = false;
+      if (this.glare) this.glare.visible = false;
       return;
     }
     if (!sh) {
@@ -3085,6 +3649,7 @@ export class World {
         }
       sh.tex.needsUpdate = true;
     }
+    this.drawGlare(st, time, me);
     const seen = (x: number, y: number) => sh!.now[Math.round(y) * W + Math.round(x)] === 1;
     const hide = (o: THREE.Object3D | undefined) => {
       if (o && o.visible) (o.visible = false, sh!.hid.push(o));
@@ -3093,6 +3658,74 @@ export class World {
     for (const w of st.snap.wisps) if (w.guild !== me.guild && !seen(w.x, w.y)) hide(this.wisps.get(w.id)?.root);
     for (const f of st.snap.fists ?? []) if (!seen(f.x, f.y)) hide(this.maze?.fists.get(f.id)?.root);
     this.wild?.life.each((x, y, o) => { if (!seen(x, y)) hide(o); });
+  }
+
+  /**
+   * What a mask sees of the cross (Ladi, Dec 2026): a blinding light it can't see past. The bands are a
+   * white wall that shimmers; its glare spills a few tiles into the mask's own quarter, washing out
+   * whatever stands right at its edge, and past it the light falls away into a dark with nothing in it.
+   * One sheet over everything, out past the map's rim, drawn from the plan's own numbers so it follows
+   * the bands exactly. Lamplighters, and a mask that is choosing or landing, see the cross as it is.
+   * It is drawn over the finished frame (see `render`), so its colours are the screen's own: no tone
+   * mapping, and no bloom to flood the mask's own quarter with light.
+   */
+  private drawGlare(st: DrawState, time: number, me: DrawState["snap"]["players"][number]) {
+    const plan = st.shrine.gimmicks.harvest, b = st.shrine.board;
+    const quarter = st.snap.harvest && plan && me.hv?.role === "mask" ? me.hv.quarter : undefined;
+    if (quarter === undefined || !plan) {
+      if (this.glare) this.glare.visible = false;
+      return;
+    }
+    if (!this.glare) {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 }, uQuarter: { value: 0 },
+          uSize: { value: new THREE.Vector2(b.width, b.height) }, uCentre: { value: new THREE.Vector2(b.center.x, b.center.y) },
+          uBand: { value: new THREE.Vector3(plan.band[0], plan.band[1], Math.hypot(plan.home, plan.home)) },
+          uLook: { value: new THREE.Vector3(GLARE.spill, GLARE.far, GLARE.wash) },
+          uMe: { value: new THREE.Vector2() },
+        },
+        vertexShader: "varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: `
+          uniform float uTime, uQuarter; uniform vec2 uSize, uCentre, uMe; uniform vec3 uBand, uLook; varying vec2 vAt;
+          void main() {
+            // The tile under this pixel, from the centre of the map: x east, y south, as the plan counts them.
+            vec2 t = vec2(vAt.x + uSize.x * 0.5 - 0.5, uSize.y * 0.5 - vAt.y - 0.5) - uCentre;
+            float m = min(abs(t.x - t.y), abs(t.x + t.y)) * 0.70710678;
+            float e = m - (uBand.x + uBand.y * pow(min(1.0, length(t) / uBand.z), 1.3));
+            float q = -t.y > abs(t.x) ? 0.0 : t.x > abs(t.y) ? 1.0 : t.y > abs(t.x) ? 2.0 : 3.0;
+            bool mine = e > 0.0 && abs(q - uQuarter) < 0.5;
+            // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
+            float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
+            vec3 light = vec3(1.0, 0.985, 0.95) * live;
+            // The mask itself stays a shape against the light when it stands at the very edge: the glare thins just round it.
+            float near = distance(t, uMe + vec2(0.0, -0.3));
+            if (mine) {
+              // Its own quarter: only the glare that spills in, strongest hard against the light.
+              float g = pow(max(0.0, 1.0 - e / uLook.x), 2.4) * uLook.z;
+              gl_FragColor = vec4(light, g * mix(0.25, 1.0, smoothstep(1.5, 3.2, near)));
+              return;
+            }
+            // On a band, or past one: the wall, then nothing.
+            float k = smoothstep(0.0, uLook.y, max(0.0, e));
+            gl_FragColor = vec4(mix(light, vec3(0.012, 0.016, 0.05), k), mix(0.5, 1.0, smoothstep(0.8, 2.2, near)));
+          }`,
+        transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
+      });
+      // Three maps wide, so the wall runs on past the rim and nothing shows beyond it there either.
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b.width * 3, b.height * 3), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = 0.7;
+      mesh.frustumCulled = false;
+      this.glareScene.add(mesh);
+      this.glare = mesh;
+    }
+    this.glare.visible = true;
+    const u = (this.glare.material as THREE.ShaderMaterial).uniforms;
+    u.uTime!.value = time;
+    u.uQuarter!.value = quarter;
+    const k = Math.min(1, st.t);
+    (u.uMe!.value as THREE.Vector2).set(me.px + (me.x - me.px) * k - b.center.x, me.py + (me.y - me.py) * k - b.center.y);
   }
 
   /**
@@ -4273,13 +4906,26 @@ export class World {
     if (this.village) for (const c of this.village.caravans) this.scene.remove(c.root);
     if (this.village) for (const s of this.village.shades.values()) this.scene.remove(s);
     this.village = null;
+    if (this.harvest) {
+      // Its arches, landing marks, gaze shapes and aim rings stand in the scene itself, not in the shrine's group.
+      const hv = this.harvest;
+      for (const o of [hv.arches, ...hv.marks, ...hv.leaps, ...[...hv.shapes.values()].flat(), ...hv.rings.values()]) {
+        if (!o) continue;
+        this.scene.remove(o);
+        o.traverse((n) => (n as THREE.Mesh).geometry?.dispose?.());
+      }
+    }
     this.harvest = null;
+    for (const r of this.masks.values()) this.dropMask(r);
+    this.masks.clear();
     if (this.maze) for (const f of this.maze.fists.values()) this.scene.remove(f.root);
     this.maze = null;
     for (const pf of this.ports) this.dropPort(pf);
     this.ports = [];
     if (this.shroud) (this.scene.remove(this.shroud.mesh), this.shroud.tex.dispose());
     this.shroud = null;
+    if (this.glare) (this.glareScene.remove(this.glare), this.glare.geometry.dispose(), (this.glare.material as THREE.Material).dispose());
+    this.glare = null;
     this.slideY.clear();
     this.nightK = 0;
     this.glowSpans = [];
@@ -5373,6 +6019,22 @@ export class World {
         mat.uniforms.uMask!.value = mask;
       }
     }
+  }
+
+  /**
+   * Lays a band (see bandGeometry) on the ground round a tile position, from r0 to r1 tiles out, following the
+   * rise and fall of the land. A flat ring was cut in half by any hillside it lay against (seen on Harvest Cross).
+   */
+  private drapeBand(mesh: THREE.Mesh, b: Board, cx: number, cy: number, r0: number, r1: number, lift: number) {
+    const pos = mesh.geometry.getAttribute("position") as THREE.BufferAttribute, n = pos.count / 2 - 1;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      for (let k = 0; k < 2; k++) {
+        const r = k ? r1 : r0, x = cx + c * r, y = cy + s * r;
+        pos.setXYZ(i * 2 + k, this.worldX(b, x), this.groundY(b, x, y) + lift, this.worldZ(b, y));
+      }
+    }
+    pos.needsUpdate = true;
   }
 
   /** How high the ground stands at a (fractional) tile position: high ground is a step up, stairs half of one. */
@@ -6477,7 +7139,7 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9 };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9, prey: null, ward: null };
     root.add(rig.worn.group);
     this.dressPlayer(rig);
     return rig;
@@ -6669,7 +7331,22 @@ export class World {
     root.add(trail);
     this.timeUniforms.push((trail.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     this.scene.add(root);
-    return { root, core, halo, glow: 0, guild, trail, lastX: NaN, lastY: NaN };
+    return { root, core, halo, glow: 0, guild, trail, lastX: NaN, lastY: NaN, look: 0, ring: null };
+  }
+
+  /** Changes how a wisp is drawn: as itself in its guild's colour, or as a mask sees it (see WispRig.look). */
+  private wispLook(rig: WispRig, look: 0 | 1 | 2) {
+    rig.look = look;
+    const col = look === 2 ? "#ffffff" : GUILD_COLORS[rig.guild]!;
+    (rig.core.material as THREE.MeshBasicMaterial).color.set(col).multiplyScalar(3);
+    // (White lights all three channels at once, so its halo is turned down to glow about as wide as a guild's does.)
+    rig.halo.material.color.set(col).multiplyScalar(look === 2 ? 1.3 : 2);
+    rig.core.visible = rig.halo.visible = rig.trail.visible = look !== 1;
+    if (look === 1 && !rig.ring) {
+      rig.ring = new THREE.Mesh(WISP_RING_GEO, WISP_RING_MAT);
+      rig.root.add(rig.ring);
+    }
+    if (rig.ring) rig.ring.visible = look === 1;
   }
 
   // -------------------------------------------------------------- frame
@@ -6887,6 +7564,12 @@ export class World {
     }
     const lerp = (a: number, z: number) => a + (z - a) * Math.min(1, st.t);
 
+    // Dark Harvest, behind a mask: the view is grey, so brightness carries what colour did. Rival wisps and rival
+    // lamplighters glow bright white. The mask's own guild is dim, and its own wisps are dim hollow rings, so it
+    // can tell at a glance which wisps are there to be eaten. (A golden wisp keeps its own look.)
+    const viewer = st.snap.harvest ? st.snap.players.find((p) => p.id === st.me) : undefined;
+    const maskEyes = viewer?.hv?.role === "mask" ? viewer.guild : -1;
+
     // Wisps.
     const seenW = new Set<number>();
     const wispPos = new Map<number, THREE.Vector3>();
@@ -6914,6 +7597,13 @@ export class World {
       rig.halo.material.opacity = 0.85 * s;
       rig.glow = 6 * s;
       rig.guild = w.guild;
+      const look = maskEyes < 0 || w.gold ? 0 : w.guild === maskEyes ? 1 : 2;
+      if (look !== rig.look) this.wispLook(rig, look);
+      if (look === 1) {
+        rig.glow = 0;
+        rig.ring!.quaternion.copy(this.cam.three.quaternion);
+        rig.ring!.scale.setScalar(s * (st.hoverWisp === w.id ? 1.3 : 1));
+      }
       if (w.rim > 0) rimPulse = Math.max(rimPulse, 1);
       wispPos.set(w.id, rig.root.position.clone());
       this.wispDrawn.set(w.id, { x, y, h: 0.75 + this.groundY(b, x, y) });
@@ -7108,14 +7798,20 @@ export class World {
     const seenO = new Set<number>();
     if (offspringModel) {
       // Dark Harvest: a masked player is drawn as the Offspring they play, its eye heating as the gaze charges.
-      const masks = st.snap.harvest
-        ? st.snap.players.filter((p) => p.hv?.role === "mask").map((p) => ({ id: 100000 + p.id, x: p.x, y: p.y, px: p.px, py: p.py, wake: 0, warn: p.hv!.charge !== undefined ? 1 : null, warnLeft: p.hv!.charge ?? 0, face: p.hv!.face }))
+      // The engine says when a mask leaps, gathers for a leap, or feeds; an Evil Eye's leap is told by how far it went.
+      // (The fist, the needle eye and the cage have models of their own, drawn below. Until one is in, its mask is drawn as this.)
+      type Seen = { id: number; x: number; y: number; px: number; py: number; wake: number; warn: number | null; warnLeft: number; warnOf?: number; face: number; leapt?: boolean; gather?: boolean; feed?: boolean };
+      const masks: Seen[] = st.snap.harvest
+        ? st.snap.players
+            .filter((p) => p.hv?.role === "mask" && !maskModel(p.hv.kind ?? "standard"))
+            .map((p) => ({ id: 100000 + p.id, x: p.x, y: p.y, px: p.px, py: p.py, wake: 0, warn: p.hv!.charge !== undefined ? 1 : null, warnLeft: p.hv!.charge ?? 0, warnOf: MASK[p.hv!.kind ?? "standard"].charge, face: p.hv!.face, leapt: !!p.hv!.leapt, gather: p.hv!.jump !== undefined, feed: p.hv!.eat !== undefined }))
         : [];
-      for (const e of [...(st.snap.power?.eyes ?? []), ...masks]) {
+      const eyes: Seen[] = st.snap.power?.eyes ?? [];
+      for (const e of [...eyes, ...masks]) {
         seenO.add(e.id);
         let r = this.offspring.get(e.id);
-        // Every offspring in Thornwood Maze wears the Sogni offspring; it isn't drawn until that has loaded.
-        const model = this.maze ? roamerModel : offspringModel;
+        // Every offspring in Thornwood Maze and on Harvest Cross wears the Sogni offspring; it isn't drawn until that has loaded.
+        const model = this.maze || this.harvest ? roamerModel : offspringModel;
         if (!r) {
           if (!model) continue;
           const body = skeletonClone(model.scene);
@@ -7135,20 +7831,24 @@ export class World {
           const actions: Record<string, THREE.AnimationAction> = {};
           for (const c of model.clips) actions[c.name] = mixer.clipAction(c);
           for (const n of ["leap", "recoil"]) if (actions[n]) (actions[n]!.setLoop(THREE.LoopOnce, 1), (actions[n]!.clampWhenFinished = true));
-          r = { root, mixer, actions, clip: "", eye, face: e.face, leapUntil: 0, lastTick: st.snap.tick };
+          r = { root, mixer, actions, clip: "", eye, face: e.face, leapUntil: 0, lastTick: st.snap.tick, squat: 1 };
           this.offspring.set(e.id, r);
         }
         const x = st.prev ? e.px + (e.x - e.px) * Math.min(1, st.t) : e.x;
         const y = st.prev ? e.py + (e.y - e.py) * Math.min(1, st.t) : e.y;
-        r.root.position.set(this.worldX(b, x), 0, this.worldZ(b, y));
+        const moved = Math.hypot(e.x - e.px, e.y - e.py);
+        // A leap: farther in a tick than its legs take it (two tiles a tick, a little under three on the slant).
+        const leapt = e.leapt ?? moved > POWER.eyeSpeed * Math.SQRT2 + 0.6;
+        if (leapt && st.snap.tick !== r.lastTick) r.leapUntil = time + 0.9;
+        r.lastTick = st.snap.tick;
+        // It stands on the ground it is on, hill or hollow, and a leap carries it up and over in an arc.
+        const arc = leapt && st.prev ? Math.sin(Math.PI * Math.min(1, st.t)) * Math.min(2.4, 0.6 + moved * 0.18) : 0;
+        r.root.position.set(this.worldX(b, x), this.groundY(b, x, y) + arc, this.worldZ(b, y));
         // Turn smoothly to the way it faces (the engine's angle is on the grid, y down = world +Z).
         const want = Math.atan2(Math.cos(e.face), Math.sin(e.face));
         r.face = lerpAngle(r.face, want, Math.min(1, tokenDt * 8));
         r.root.rotation.y = r.face;
-        const moved = Math.hypot(e.x - e.px, e.y - e.py);
-        if (moved > 1.5 && st.snap.tick !== r.lastTick) r.leapUntil = time + 0.9;
-        r.lastTick = st.snap.tick;
-        const clip = e.wake > 0 ? "stunned" : time < r.leapUntil ? "leap" : e.warn !== null ? "idle" : moved > 0 ? "walk" : "idle";
+        const clip = e.wake > 0 ? "stunned" : time < r.leapUntil ? "leap" : e.feed && r.actions.feed ? "feed" : e.warn !== null || e.gather ? "idle" : moved > 0 ? "walk" : "idle";
         if (clip !== r.clip && r.actions[clip]) {
           const next = r.actions[clip]!;
           next.reset().play();
@@ -7156,15 +7856,22 @@ export class World {
           if (prev) next.crossFadeFrom(prev, 0.15, false);
           r.clip = clip;
         }
+        // Its legs keep up with the ground it covers: the walk was drawn for a tile a tick.
+        if (r.actions.walk) r.actions.walk.timeScale = clip === "walk" ? Math.max(1, Math.min(2.4, moved * 0.85)) : 1;
+        // Gathering for a leap, it sinks back on its legs.
+        const low = e.gather ? 0.8 : 1;
+        r.squat += (low - r.squat) * Math.min(1, tokenDt * 10);
+        r.root.scale.set(1 + (1 - r.squat) * 0.5, r.squat, 1 + (1 - r.squat) * 0.5);
         r.mixer.update(tokenDt);
         if (r.eye) {
-          const k = e.warn !== null ? 1 - e.warnLeft / 5 : 0;
+          const k = e.warn !== null ? 1 - e.warnLeft / (e.warnOf ?? 5) : 0;
           r.eye.emissive = new THREE.Color(OFFSPRING_LOOK.charge);
           r.eye.emissiveIntensity = e.wake > 0 ? 0 : k * 2.5;
         }
       }
     }
     for (const [id, r] of this.offspring) if (!seenO.has(id)) (this.scene.remove(r.root), this.offspring.delete(id));
+    this.drawMasks(st, time, tokenDt);
 
     // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp hangs
     // under its lantern, full size and full light. A bug is at most half a lamplighter, wings included.
@@ -7272,6 +7979,16 @@ export class World {
         const k = Math.min(1, ((rig.spentUntil - time) / PORT_LOOK.spent) * 1.6);
         rig.lantern.material.color.lerp(SPENT, k).multiplyScalar(1 - 0.55 * k);
       }
+      // Behind a mask: a rival lamplighter glows bright white, and the mask's own guild is dim.
+      const prey = maskEyes >= 0 && p.guild !== maskEyes && p.hv?.role === "gatherer";
+      if (prey) rig.lantern.material.color.set("#ffffff").multiplyScalar(2.2);
+      else if (maskEyes >= 0 && p.guild === maskEyes) (rig.lantern.material.color.multiplyScalar(0.3), (rig.ring.material as THREE.MeshBasicMaterial).color.multiplyScalar(0.35));
+      if (prey && !rig.prey) {
+        rig.prey = glowSprite("#ffffff", 2.4, 0.2);
+        rig.prey.position.y = 0.95;
+        rig.root.add(rig.prey);
+      }
+      if (rig.prey) rig.prey.visible = prey;
       // No walk across the map: they are there at once.
       const x = p.port ? p.x : lerp(p.px, p.x);
       const y = p.port ? p.y : lerp(p.py, p.y);
@@ -7284,7 +8001,7 @@ export class World {
       const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
       rig.root.visible = true;
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
-      if (p.hv && (p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && offspringModel))) rig.root.visible = false;
+      if (p.hv && (p.hv.role === "picking" || p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
       if (car) {
         // The wagon seats four: you, if you are aboard, and the first aboard besides. The rest ride unseen.
         const all = st.snap.caravans![ci]!.riders;
@@ -7397,6 +8114,67 @@ export class World {
       rig.lantern.position.copy(side);
       // (In a lantern line's seat the staff lantern's glow draws in, so it doesn't hide who is sitting there.)
       rig.lantern.scale.setScalar((0.9 + Math.sin(time * 7 + p.id) * 0.06) * (1 - 0.62 * on));
+      // Dark Harvest: a defender carries a warm light of their own, on them and on the ground about them, for
+      // everyone who can see them. Each flame they hold makes it stronger. It swells as they kindle a wisp and dies
+      // down when the last flame goes.
+      const flames = p.hv?.role === "gatherer" && p.hv.def !== undefined ? Math.max(1, Math.min(HARVEST.flames, p.hv.flames ?? 1)) : 0;
+      if (flames && !rig.ward) {
+        rig.ward = wardLight();
+        rig.root.add(rig.ward.halo, rig.ward.pool);
+      }
+      if (rig.ward) {
+        const w = rig.ward;
+        w.k = approach(w.k, flames ? 0.55 + 0.15 * flames : 0, flames ? 5 : 2.5, dt);
+        w.halo.visible = w.pool.visible = w.k > 0.01;
+        if (w.pool.visible) {
+          // It breathes a little, like a flame that is held and not a lamp that is hung.
+          const k = w.k * (1 + 0.05 * Math.sin(time * 2.3 + p.id * 1.7) + 0.025 * Math.sin(time * 7.1 + p.id));
+          w.halo.material.opacity = WARD_LOOK.halo * k;
+          (w.pool.material as THREE.MeshBasicMaterial).opacity = WARD_LOOK.pool * k;
+          ((w.pool.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = WARD_LOOK.through * k;
+          // The pool lies on the land below them, wherever they stand or ride.
+          const pos = w.pool.geometry.getAttribute("position") as THREE.BufferAttribute, ry = rig.root.position.y;
+          for (let r = 0, i = 0; r <= WARD.rings; r++)
+            for (let k2 = 0; k2 <= WARD.seg; k2++, i++) {
+              const a2 = (k2 / WARD.seg) * Math.PI * 2, d = (r / WARD.rings) * WARD.reach, dx = Math.cos(a2) * d, dy = Math.sin(a2) * d;
+              pos.setXYZ(i, dx, this.groundY(b, x + dx, y + dy) + 0.1 - ry, dy);
+            }
+          pos.needsUpdate = true;
+        }
+        // Their own light also tells them how long it has: a ring round their feet that runs down from the last wisp
+        // kindled, and turns red and gutters for its last seconds. A defender can't put the light out, so they need
+        // to see it going. Only they are shown it: a rival learns nothing new.
+        const mineToSee = p.id === st.me && flames > 0;
+        if (mineToSee && !w.clock) {
+          w.clock = wardClock();
+          rig.root.add(w.clock.track, w.clock.arc);
+        }
+        if (w.clock) {
+          const c = w.clock, def = p.hv?.def ?? 0;
+          if (def > w.seen) w.max = def;
+          w.seen = def;
+          const ticks = Math.max(0, def - st.t), left = w.max ? Math.min(1, ticks / w.max) : 0;
+          c.track.visible = c.arc.visible = mineToSee && left > 0;
+          if (c.arc.visible) {
+            const low = (ticks * TICK_MS) / 1000 <= WARD_CLOCK.low, ry = rig.root.position.y;
+            const gutter = low ? 0.62 + 0.38 * Math.sin(time * 13) * Math.sin(time * 5.3) : 1;
+            for (const [m, span, op] of [[c.track, 1, WARD_CLOCK.track], [c.arc, left, WARD_CLOCK.arc * gutter]] as const) {
+              const mat = m.material as THREE.MeshBasicMaterial, pos = m.geometry.getAttribute("position") as THREE.BufferAttribute;
+              mat.color.set(low ? WARD_CLOCK.lowColor : WARD_CLOCK.color);
+              mat.opacity = op * Math.min(1, w.k * 1.6);
+              // What is left runs clockwise from the north, like the rings on the buttons: its far end draws back as the time goes.
+              for (let i = 0; i <= WARD_CLOCK.seg; i++) {
+                const a2 = -Math.PI / 2 + (i / WARD_CLOCK.seg) * span * Math.PI * 2, cs = Math.cos(a2), sn = Math.sin(a2);
+                for (let k2 = 0; k2 < 2; k2++) {
+                  const d = k2 ? WARD_CLOCK.r1 : WARD_CLOCK.r0, dx = cs * d, dy = sn * d;
+                  pos.setXYZ(i * 2 + k2, dx, this.groundY(b, x + dx, y + dy) + 0.14 - ry, dy);
+                }
+              }
+              pos.needsUpdate = true;
+            }
+          }
+        }
+      }
 
       const beam = rig.beam;
       const target = p.beam !== null ? wispPos.get(p.beam) : undefined;
@@ -7498,6 +8276,15 @@ export class World {
     if (this.maze || st.shrine.gimmicks.nightfall || st.snap.harvest) this.drawShroud(st, time);
     this.renderer.info.reset();
     this.composer.render();
+    if (this.glare && !st.snap.harvest) this.glare.visible = false;
+    if (this.glare?.visible) {
+      // A mask's wall of light, laid over the finished frame.
+      const clear = this.renderer.autoClear;
+      this.renderer.autoClear = false;
+      this.renderer.setRenderTarget(null);
+      this.renderer.render(this.glareScene, this.cam.three);
+      this.renderer.autoClear = clear;
+    }
   }
 }
 
@@ -7511,18 +8298,32 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const x = lerp(pl.px, pl.x) + 0.5;
     const y = lerp(pl.py, pl.y) + 0.5;
     // Their name sits over their head wherever their feet are: up a hill, down in a hollow, or hanging from a lantern line.
-    const foot = footY(pl.id), p = cam.toScreen(x, y, 2.05 + foot);
+    const look = MASK_LOOK[pl.hv?.role === "mask" ? (pl.hv.kind ?? "standard") : "standard"];
+    const foot = footY(pl.id), p = cam.toScreen(x, y, look.tall + foot);
     if (pl.hv && mine) {
       const role = pl.hv.role;
-      if (role === "choosing" || role === "landing") continue;
+      if (role === "picking" || role === "choosing" || role === "landing") continue;
       if (role === "mask") {
+        // Gathering to leap: a meter over it fills until it goes. Everyone who sees the mask sees its meter.
+        if (pl.hv.jump !== undefined) {
+          const full = Math.min(1, Math.max(0, 1 - (pl.hv.jump - Math.min(1, st.t)) / HARVEST.jumpCharge));
+          const w = 48, hgt = 7, bx = p.x - w / 2, by = p.y - 34;
+          g.fillStyle = "rgba(10,6,18,0.78)";
+          roundRect(g, bx - 2, by - 2, w + 4, hgt + 4, 5);
+          g.fill();
+          g.fillStyle = "#efe6ff";
+          if (full > 0.02) {
+            roundRect(g, bx, by, Math.max(hgt, w * full), hgt, 3.5);
+            g.fill();
+          }
+        }
         // An Offspring is just an Offspring. Only your own guild's has your colour under it, and no name but your own.
         if (pl.guild !== mine.guild) continue;
         const f = cam.toScreen(x, y, 0.05 + foot);
         g.strokeStyle = GUILD_COLORS[pl.guild]!;
         g.lineWidth = 3;
         g.beginPath();
-        g.ellipse(f.x, f.y, cam.scale * 0.75, cam.scale * 0.4, 0, 0, Math.PI * 2);
+        g.ellipse(f.x, f.y, cam.scale * look.ring, cam.scale * look.ring * 0.53, 0, 0, Math.PI * 2);
         g.stroke();
         if (pl.id !== st.me) continue;
       }

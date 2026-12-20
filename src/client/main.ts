@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { HARVEST, quarterOf } from "../engine/harvest.js";
+import { HARVEST, MASK, MASK_KINDS, quarterOf, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -65,6 +65,7 @@ function onServer(m: ServerMsg) {
       noteTokens(snap, m.snap);
       prevSnap = snap && snap.tick === m.snap.tick - 1 ? snap : null;
       snap = m.snap;
+      harvestNews(prevSnap, m.snap);
       {
         const mine = m.snap.players.find((p) => p.id === me);
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
@@ -226,9 +227,11 @@ function renderLobby() {
     $(`team-${g}`).toggleAttribute("hidden", g >= room.teams);
     $(`team-${g}`).classList.toggle("mine", mine?.guild === g);
     const ps = room.players.filter((p) => p.guild === g);
-    $(`count-${g}`).textContent = `${ps.length}/4`;
+    // A guild's seats: four, or more on Harvest Cross. Anyone over the count (the seats can drop under a full guild) still shows.
+    const seats = room.seats ?? 4, shown = Math.max(seats, ps.length);
+    $(`guild-${g}`).classList.toggle("many", shown > 4);
     const slots: HTMLElement[] = [];
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < shown; k++) {
       const p = ps[k];
       const li = document.createElement("li");
       li.className = "slot";
@@ -267,7 +270,8 @@ function renderLobby() {
     const join = $(`join-${g}`);
     join.toggleAttribute("disabled", mine?.guild === g);
     join.textContent = mine?.guild === g ? "Your guild" : `Join ${GUILD_NAMES[g]}`;
-    $(`count-${g}`).textContent = `${ps.length} of 4`;
+    $(`count-${g}`).textContent = `${ps.length} of ${seats}`;
+    $(`count-${g}`).classList.toggle("over", ps.length > seats);
     $(`unbot-${g}`).textContent = "− Remove a bot";
     $(`unbot-${g}`).style.visibility = ps.some((p) => p.bot) ? "" : "hidden";
   }
@@ -378,9 +382,14 @@ const FEATURED_LINES: Record<string, string> = {
   "thornwood-maze": "A hedge maze that reshuffles",
   "six-hearths": "A desert town with day and night",
   "aqueduct-courts": "A canal town on cracking ice",
+  "dark-harvest": "A ploughed plain crossed by lantern light",
 };
-/** A featured map is built for one match type (the big Bonfire maps); the rest play every type. */
-const featured = (id: string) => shrineById(id).modes.length === 1;
+const MODE_NAMES: Record<MatchMode, string> = { timed: "Timed", score: "Score", bonfire: "Bonfire", lastlight: "Last light", harvest: "Dark Harvest" };
+/** The one match type a map is made for (the big Bonfire maps, Harvest Cross), or null for a map that plays every type. */
+const onlyMode = (id: string): MatchMode | null => {
+  const m = shrineById(id).modes;
+  return m.length === 1 ? m[0]! : null;
+};
 const guildsChip = (max: number) => (max <= 2 ? "2 guilds" : `2 to ${max} guilds`);
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
   const e = document.createElement(tag);
@@ -391,7 +400,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
 
 /** A map's vote card: its picture, name, what it needs, and room for the Leading and Your vote marks. */
 function mapCard(id: string, big: boolean): HTMLButtonElement {
-  const s = shrineById(id);
+  const s = shrineById(id), only = onlyMode(id);
   const b = el("button", `mcard${big ? " feat" : ""}`);
   b.type = "button";
   b.dataset.id = id;
@@ -404,8 +413,14 @@ function mapCard(id: string, big: boolean): HTMLButtonElement {
   if (big) {
     if (FEATURED_LINES[id]) info.append(el("span", "line", FEATURED_LINES[id]));
     const chips = el("span", "chips");
-    chips.append(el("span", "chip only", "Bonfire only"), el("span", "chip", guildsChip(s.maxGuilds)));
-    if (s.bonfireSeconds) chips.append(el("span", "chip", `${Math.round(s.bonfireSeconds / 60)} min`));
+    if (only) chips.append(el("span", "chip only", `${MODE_NAMES[only]} only`));
+    chips.append(el("span", "chip", guildsChip(s.maxGuilds)));
+    if (only === "bonfire" && s.bonfireSeconds) chips.append(el("span", "chip", `${Math.round(s.bonfireSeconds / 60)} min`));
+    info.append(chips);
+  } else if (only) {
+    // Among the other maps, one made for another match type says so: a vote for it changes the type.
+    const chips = el("span", "chips");
+    chips.append(el("span", "chip only", `${MODE_NAMES[only]} only`));
     info.append(chips);
   }
   b.append(img, el("span", "shade"), el("span", "marks"), el("span", "votes"), info, el("span", "why"));
@@ -414,23 +429,42 @@ function mapCard(id: string, big: boolean): HTMLButtonElement {
 }
 
 /**
- * The shrine vote. The featured maps sit in the lobby; every map is in the "All shrines" sheet,
- * featured first. Tap a card to vote: the map with the most votes is played, and a featured map
- * that leads sets the match to Bonfire for as long as it leads.
+ * The shrine vote. Featured are the maps made only for the match type that is chosen now: Bonfire's big
+ * maps under Bonfire, Harvest Cross under Dark Harvest, and none under a type no map is made only for.
+ * They lead the lobby's row and have their own part of the "All shrines" sheet; every other map follows,
+ * the ones made for another type last and marked with it. Tap a card to vote: the map with the most votes
+ * is played, and a map made for one type sets the match to that type for as long as it leads.
  */
 function renderMaps(myVote: string | null) {
   if (!room) return;
   const ids = allShrines().map((s) => s.id);
+  const mode: MatchMode = room.match?.mode ?? "timed";
   // Featured maps in a set order (the ones with a line to show), then any others.
   const order = Object.keys(FEATURED_LINES);
-  const feat = ids.filter(featured).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
-  const rest = ids.filter((id) => !featured(id));
-  if (!$("featured").children.length) {
+  const feat = ids.filter((id) => onlyMode(id) === mode).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+  const rest = [...ids.filter((id) => !onlyMode(id)), ...ids.filter((id) => onlyMode(id) !== null && onlyMode(id) !== mode)];
+  if (mapsFor !== mode) {
+    mapsFor = mode;
     // The lobby's row holds every map: featured first, then a label, then the rest.
-    $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)), el("span", "sep", "All shrines"), ...rest.map((id) => mapCard(id, false)));
+    $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)), ...(feat.length ? [el("span", "sep", "All shrines")] : []), ...rest.map((id) => mapCard(id, false)));
     $("maps-featured").replaceChildren(...feat.map((id) => mapCard(id, true)));
     $("maps-all").replaceChildren(...rest.map((id) => mapCard(id, false)));
     $("maps-open").textContent = `All ${ids.length} shrines ›`;
+    const name = MODE_NAMES[mode];
+    // The types that do have maps of their own, for the line that says where to find them.
+    const own = [...new Set(ids.map(onlyMode).filter((m): m is MatchMode => m !== null && m !== mode))].map((m) => MODE_NAMES[m]);
+    $("vote-hint").textContent = `${feat.length ? `Maps made for ${name} first. ` : ""}Tap a map to vote. The map with the most votes is played.`;
+    $("maps-feat-cap").textContent = `Made for ${name}`;
+    $("maps-dlg").classList.toggle("nofeat", !feat.length);
+    $("maps-feat-hint").textContent = feat.length
+      ? `${feat.length > 1 ? "These maps are" : "This map is"} only played as ${name}.`
+      : `No map is made only for ${name}.${own.length ? ` ${own.join(" and ")} ${own.length > 1 ? "have" : "has"} maps of ${own.length > 1 ? "their" : "its"} own: they are under All, marked "only".` : ""}`;
+    $("maps-rest-hint").textContent = own.length ? `Every other map. One marked "only" changes the match to its own type while it leads.` : "Every other map.";
+    // The row was rebuilt. Maps made for this type lead it, so show the row from its start; with none, bring the leading map back into view.
+    if (feat.length) {
+      $("featured").scrollTo({ left: 0 });
+      lastLeading = room.shrine;
+    } else lastLeading = "";
   }
   const leading = room.shrine;
   const teams = room.teams ?? 2;
@@ -513,6 +547,8 @@ function renderMaps(myVote: string | null) {
   hero.querySelector(".line")!.textContent = $("match-summary").textContent;
 }
 let lastLeading = "";
+/** The match type the map cards were last laid out for ("" before the first time). */
+let mapsFor: MatchMode | "" = "";
 /** The row's arrows and edge fades show only on the sides that have more to scroll to. */
 function rowEnds() {
   const row = $("featured");
@@ -763,6 +799,8 @@ function useItem(slot = 0) {
   const p = snap?.players.find((q) => q.id === me);
   const item = p?.items?.[slot];
   if (!item) return;
+  // Dark Harvest: a mask has no hands for it. The item is kept for when the mask comes off, and says so.
+  if (p?.hv && p.hv.role !== "gatherer") return void toast(`${POWER_NAMES[item.kind]} is kept for when your mask comes off`);
   if (aim) {
     // A second press on the same slot cancels the aim; the other slot's button switches to it.
     const same = aim.slot === slot;
@@ -848,9 +886,41 @@ let hoverWisp: number | null = null;
 let minimapRect = { x: 0, y: 0, w: 0, h: 0 };
 
 // ---- Dark Harvest: what a tap means in each role, and the role's buttons.
-let hvAim: "gaze" | "burn" | null = null;
+let hvAim: "gaze" | "jump" | "dash" | null = null;
+/**
+ * The mask picker. Pressing Mask asks to step inside the arch, and the picker opens at once: `tentAsked` is
+ * when, until the room says I am in (or a moment passes and it hasn't). Picking a mask or stepping out shuts
+ * it at once too: `tentDone`, until the room has caught up.
+ */
+let tentAsked = 0;
+let tentDone = false;
+/** When a mask was picked from it, until the room has taken me through the arch (or a moment passes and it hasn't). */
+let wearAsked = 0;
+/** The mask the picker has in hand, and the last one I wore: that is the one it opens on. */
+let pickKind: MaskKind = "standard";
+let wornKind: MaskKind = "standard";
+let pickKey = "";
+/** The four masks as the arch offers them: a name, and what it does. */
+const MASK_NAMES: Record<MaskKind, { name: string; tip: string }> = {
+  standard: { name: "Leaper", tip: `A wide gaze that sends rivals home and eats their wisps. Jumps up to ${HARVEST.jump} tiles.` },
+  fist: { name: "Fist", tip: `Slow. Grabs any rival it touches, and dashes ${HARVEST.fistDash} tiles after a wind-up. Its gaze is slower and reaches farther.` },
+  needle: { name: "Needle eye", tip: "Half as fast again as a runner. A quick gaze down a line one tile wide. That gaze doesn't eat wisps." },
+  cage: { name: "Cage", tip: `Slow, and unseen until the last moments of its catch, though rivals nearby hear it open. It catches everyone and every wisp within ${MASK.cage.len} tiles.` },
+};
+/** A mask in three numbers, for telling them apart at a glance: its pace, how far its gaze reaches and in what shape, and how long that takes to charge. */
+function maskStats(kind: MaskKind): [string, string][] {
+  const k = MASK[kind];
+  const secs = ((k.charge * TICK_MS) / 1000).toFixed(1).replace(/\.0$/, "");
+  return [
+    ["Pace", k.run >= 3 ? "Fast" : k.run === 2 ? "Runs" : "Slow"],
+    ["Gaze", `${k.len} tiles, ${k.gaze === "round" ? "all round" : k.gaze === "line" ? "a thin line" : "a wide cone"}`],
+    ["Charge", `${secs}s`],
+  ];
+}
 let hvSpot: { x: number; y: number } | null = null;
 let hvHover = { x: -1, y: -1, at: 0 };
+/** Where my gaze was last aimed, and when: a mouse steers it by moving. */
+let hvSteer = { x: -1, y: -1, at: 0 };
 let hvRole = "";
 let hvScale = 0;
 let hvZoomed = false;
@@ -860,8 +930,45 @@ function hvQuarterAt(x: number, y: number): number {
   return plan && cam.board ? quarterOf(plan, x - Math.floor(cam.board.width / 2), y - Math.floor(cam.board.height / 2)) : -1;
 }
 let hvKey = "";
+/** The hint that is only worth its space for the first moments of a state: which state it was shown for, and until when. */
+let hvIdleKey = "", hvHintUntil = 0;
+const HV_HINT_MS = 8000;
+/** A defender's time: the most it has stood at since the last wisp kindled, so its bar starts full at each one. */
+let hvDefMax = 0, hvDefSeen = 0;
+/** The badge under the clock: which state I am in, and how long it lasts when it is timed. */
+interface HvChip { name: string; sub?: string; face?: MaskKind; pips?: number; secs?: number; left?: number; tone?: "amber" | "red"; low?: boolean }
+/**
+ * One of the role's round buttons. `face` puts a mask's picture on it and `ico` a glyph; `badge` and `left` are
+ * the seconds and the ring of anything timed, as on an item's button; `why` is what a greyed one says when pressed.
+ */
+interface HvBtn { k: string; label: string; ico?: keyof typeof HV_ICON; face?: MaskKind; strike?: boolean; key?: string; tip?: string; on?: boolean; off?: boolean; why?: string; badge?: string; left?: number; big?: boolean; tone?: "amber" }
+/** The glyphs, drawn in strokes on a 24 by 24 field. */
+const HV_ICON = {
+  eye: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/>',
+  jump: '<path d="M4 18.5C5 10.5 10 6.5 16.5 7.5"/><path d="M12.6 4.2 16.8 7.5l-3.3 4"/><path d="M3 21.5h7" opacity=".55"/>',
+  dash: '<path d="M9 12h11.5"/><path d="M16 7.5 20.5 12 16 16.5"/><path d="M3.5 8.5h4M2 12h4M3.5 15.5h4" opacity=".7"/>',
+  cage: '<path d="M5 20.5V12a7 7 0 0 1 14 0v8.5"/><path d="M9.6 20.5V6.4M14.4 20.5V6.4M12 20.5V5"/><path d="M3.5 20.5h17"/>',
+  // A lantern line: a post, the cable sagging off it, and a lamp on the cable.
+  line: '<path d="M5 21V5.5"/><path d="M5 6.5C10 11 15 11.5 21 9"/><circle cx="13" cy="12.6" r="1.9"/>',
+  land: '<path d="M12 3.5V15"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20.5h14"/>',
+  flames: '<path class="fill" d="M12.5 2C13 5.6 17.8 8 17.8 13.5A5.8 5.8 0 0 1 6.2 13.5C6.2 11.2 7.2 9.5 8.4 8C8.6 9.6 9.3 10.6 10.2 11.1C9.9 7.9 10.8 4.6 12.5 2Z"/>',
+} as const;
 const hvMine = () => (snap?.harvest ? snap.players.find((q) => q.id === me) : undefined);
-const hvSecs = (ticks: number | undefined) => Math.ceil(((ticks ?? 0) * TICK_MS) / 1000);
+/** Seconds left of a count the server gave in ticks, run down by the clock since that tick so each second lasts a second. */
+const hvSecs = (ticks: number | undefined) => Math.max(ticks ? 1 : 0, Math.ceil(((ticks ?? 0) * TICK_MS - Math.min(TICK_MS, performance.now() - snapAt)) / 1000));
+
+/** Dark Harvest: what just happened to me, said in words when the screen alone doesn't say it. */
+function harvestNews(was: GameSnapshot | null, now: GameSnapshot) {
+  if (!was?.harvest || !now.harvest) return;
+  const a = was.players.find((p) => p.id === me), b = now.players.find((p) => p.id === me);
+  if (!a?.hv || !b?.hv || a.hv.role !== "gatherer" || b.hv.role !== "gatherer") return;
+  const hit = b.hurt?.by === "eye" && b.hurt.at === now.tick;
+  // Sent home is a long way in one tick; a line or a stone is too, but nothing has hurt them.
+  const far = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 6;
+  if (hit && far) toast("A mask caught you. You are back home");
+  else if (hit && a.hv.def && b.hv.def && (b.hv.flames ?? 0) < (a.hv.flames ?? 0)) toast(`A mask took a flame. ${b.hv.flames === 1 ? "One is left" : `${b.hv.flames} are left`}`);
+  else if (a.hv.def && !b.hv.def && !hit) toast("Your defender's light has gone out");
+}
 
 /** A tap on the board in Dark Harvest. True when the role has used it. */
 function harvestTap(sx: number, sy: number): boolean {
@@ -890,23 +997,17 @@ function harvestTap(sx: number, sy: number): boolean {
   }
   if (h.role === "landing" || h.role === "down") return true;
   if (h.role === "mask") {
-    if (hvAim === "gaze") {
+    if (hvAim === "gaze" || hvAim === "jump" || hvAim === "dash") {
+      act({ hv: { k: hvAim, ...at } });
       hvAim = null;
-      act({ hv: { k: "gaze", ...at } });
+      hvSteer = { ...at, at: performance.now() };
       return true;
     }
     const t = targetAt(sx, sy);
     const w = t?.wisp != null ? snap.wisps.find((q) => q.id === t.wisp) : undefined;
-    if (w && w.guild !== mine.guild) act({ hv: { k: "eat", wisp: w.id } });
+    // A rival wisp: the masks that can eat one from beside it go and do so. The others just walk there.
+    if (w && w.guild !== mine.guild && MASK[h.kind ?? "standard"].beside) act({ hv: { k: "eat", wisp: w.id } });
     else act({ action: { kind: "walk", to: at } });
-    return true;
-  }
-  if (hvAim === "burn") {
-    hvAim = null;
-    const t = targetAt(sx, sy);
-    const w = t?.wisp != null ? snap.wisps.find((q) => q.id === t.wisp) : undefined;
-    if (w && w.guild === mine.guild && !w.gold) act({ hv: { k: "burn", wisp: w.id } });
-    else toast("Click one of your own wisps within your staff's reach");
     return true;
   }
   if (h.def) {
@@ -925,13 +1026,33 @@ function renderHarvest() {
   const bar = $("hv-bar"), note = $("hv-note");
   const mine = hvMine(), h = mine?.hv;
   canvas.classList.toggle("masked", h?.role === "mask");
+  // No staff without a lamplighter's hands: from the arch until the mask is off, the staff's buttons stand
+  // down. Run stands down too, except for the standard mask, the one that goes at a lamplighter's pace.
+  const live = !!mine && !!h && !!snap?.harvest && room?.phase === "playing";
+  const noStaff = live && h!.role !== "gatherer";
+  document.body.classList.toggle("hv-nostaff", noStaff);
+  document.body.classList.toggle("hv-norun", noStaff && !(h!.role === "mask" && (h!.kind ?? "standard") === "standard"));
+  // Nor legs, through the arch and until the mask is down (or once it has been put out): the stick goes too.
+  document.body.classList.toggle("hv-nowalk", noStaff && h!.role !== "mask");
   if (!mine || !h || !snap?.harvest || room?.phase !== "playing") {
     bar.hidden = note.hidden = true;
-    hvKey = hvRole = "";
+    $("hv-top").hidden = $("hv-state").hidden = true;
+    document.body.classList.remove("hv-hint");
+    document.body.style.removeProperty("--hv-note-h");
+    hvKey = hvRole = hvIdleKey = "";
+    hvDefMax = hvDefSeen = 0;
     hvAim = null;
+    tentAsked = wearAsked = 0;
+    tentDone = false;
+    renderMaskPick(undefined);
     return;
   }
+  if (h.kind && h.role !== "picking") wornKind = h.kind;
   if (h.role !== hvRole) {
+    // Out of the arch again with no mask and no word from me: the time ran out in there.
+    if (hvRole === "picking" && h.role === "gatherer" && !tentDone) toast("Time's up: you are back outside the arch");
+    if (hvRole === "picking") tentDone = false;
+    if (h.role === "picking") tentAsked = 0;
     // Choosing a landing: the view is yours to move. Landed, or sent home: it comes back to you.
     if (h.role === "choosing") {
       cam.follow = false;
@@ -952,6 +1073,15 @@ function renderHarvest() {
     hvSpot = null;
     hvZoomed = false;
   }
+  // Asked to step inside, or to go through with a mask, and the room hasn't let me: the arch filled, or shut, in
+  // the moment between. A full arch is plain as soon as the room says so; anything else is given a moment first.
+  const asked = tentAsked || wearAsked;
+  if (asked && (h.role !== "gatherer" || h.full || performance.now() - asked > 1500)) {
+    const refused = h.role === "gatherer" && (wearAsked > 0 || !tentDone);
+    tentAsked = wearAsked = 0;
+    if (refused) toast(h.full ? "The arch is full: three of your guild are behind masks" : "The arch didn't open");
+  }
+  renderMaskPick(h);
   // The quarter is chosen: the view moves in on it.
   if (h.role === "choosing" && h.quarter !== undefined && !hvZoomed && cam.board) {
     hvZoomed = true;
@@ -960,60 +1090,314 @@ function renderHarvest() {
     cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
     cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
   }
-  const btns: { k: string; label: string; tip?: string; on?: boolean; off?: boolean }[] = [];
-  let text = "";
+  const btns: HvBtn[] = [];
+  let chip: HvChip | null = null;
+  // What has to be said now, and what is only worth saying for the first moments of a state.
+  let need = "", idle = "";
+  // A finger taps and a mouse clicks: the notes say whichever this screen does.
+  const touch = document.body.classList.contains("touch"), tap = touch ? "Tap" : "Click";
+  const part = (left: number | undefined, of: number) => Math.max(0, Math.min(1, (left ?? 0) / of));
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
   if (h.role === "choosing") {
-    text = h.quarter === undefined ? `Pick a dark quarter. The choice is final: ${hvSecs(h.left)}s` : `Choose where to land in this quarter: ${hvSecs(h.left)}s`;
-    if (h.quarter !== undefined && document.body.classList.contains("touch")) btns.push({ k: "land", label: "Land here", off: !hvSpot });
-  } else if (h.role === "landing") text = `Landing in ${hvSecs(h.left)}s`;
-  else if (h.role === "down") text = `Your mask was put out. Back home in ${hvSecs(h.left)}s`;
+    chip = { name: h.quarter === undefined ? "Pick a dark quarter" : "Pick where to land", secs: hvSecs(h.left), left: part(h.left, HARVEST.choose) };
+    need = h.quarter === undefined ? "The choice of quarter is final" : touch ? "Tap a spot to look at it, then Land" : "Point at a spot to look at it, and click to land";
+    if (h.quarter !== undefined && touch) btns.push({ k: "land", label: "Land", ico: "land", big: true, tip: "Come down on the spot you tapped", off: !hvSpot, why: "Tap a spot in this quarter first" });
+  } else if (h.role === "landing") chip = { name: "Landing", secs: hvSecs(h.left), left: part(h.left, HARVEST.warn) };
+  else if (h.role === "down") chip = { name: "Mask put out", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
   else if (h.role === "mask") {
-    if (h.back !== undefined) text = `Taking the mask off: ${hvSecs(h.back)}s. Any order calls it off`;
-    else if (h.charge !== undefined) text = "Gazing…";
-    else if (h.eat !== undefined) text = "Eating the wisp…";
-    else if (hvAim === "gaze") text = "Click where to gaze";
-    else text = "Masked: you keep to this dark quarter. Click a rival wisp to eat it";
-    btns.push({ k: "gaze", label: "Gaze", on: hvAim === "gaze", off: h.charge !== undefined });
-    btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined });
+    const kind = h.kind ?? "standard", k = MASK[kind];
+    const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
+    chip = { name: MASK_NAMES[kind].name, face: kind };
+    if (off) {
+      chip = { name: "Mask off in", face: kind, secs: hvSecs(h.back), left: part(h.back, HARVEST.back) };
+      need = "Any order calls it off";
+    } else if (stuck) {
+      chip = { name: "Stuck", face: kind, secs: hvSecs(h.stuck), left: part(h.stuck, HARVEST.fistStuck), tone: "red" };
+      need = "You caught nobody, and your back is open";
+    } else if (kind === "cage") chip.sub = h.unseen ? "unseen" : "seen";
+    if (need) {
+      // Said already.
+    } else if (hvAim === "gaze") need = kind === "needle" ? `${tap} where to look: a line ${k.len} tiles long and one wide` : gazing ? `${tap} where to turn your gaze` : `${tap} where to gaze`;
+    else if (hvAim === "jump") need = `${tap} where to leap: up to ${HARVEST.jump} tiles, inside this quarter`;
+    else if (hvAim === "dash") need = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
+    else if (h.jump !== undefined) need = "Gathering to leap…";
+    else if (h.wind !== undefined) need = "Winding up…";
+    else if (gazing && kind === "cage") need = h.unseen ? "Opening. They can hear you, not see you yet" : "They see you now. A step calls it off";
+    else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${tap} to walk away`;
+    else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Aim turns it" : "It follows your mouse"}; ${touch ? "tap" : "click"} to walk away`;
+    else if (h.eat !== undefined) need = "Eating the wisp…";
+    else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
+    else if (kind === "cage") idle = h.unseen ? `Rivals see you only at the end of a catch, but hear it within ${HARVEST.cageHear} tiles. It takes whoever is within ${k.len}` : "They can still see you, for a moment";
+    else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
+    // Left to right, the one used most last: it lies in the corner, under the thumb.
+    btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck, why: off ? "The mask is already coming off" : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
+    if (k.jumps) {
+      const wait = h.jumpIn !== undefined;
+      btns.push({ k: "jump", label: "Jump", ico: "jump", key: "J", tip: `Leap up to ${HARVEST.jump} tiles`, on: hvAim === "jump", off: wait, why: `Jump is ready again in ${hvSecs(h.jumpIn)}s`, badge: wait ? `${hvSecs(h.jumpIn)}` : undefined, left: wait ? 1 - part(h.jumpIn, HARVEST.jumpEvery) : h.jump !== undefined ? 1 - part(h.jump, HARVEST.jumpCharge) : undefined });
+    }
+    if ((hvAim === "jump" && ((h.jumpIn !== undefined && h.jump === undefined) || !k.jumps)) || (hvAim === "dash" && kind !== "fist")) hvAim = null;
+    if (kind === "fist") btns.push({ k: "dash", label: "Dash", ico: "dash", key: "D", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: stuck, why: "Stuck for a moment" });
+    // The ring on the eye fills as it charges. The cage's gaze has no aim: its button sets it going where it
+    // stands. The others are aimed with the next tap.
+    const charged = gazing ? 1 - part(h.charge, k.charge) : undefined;
+    if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Open over where you stand. About ${Math.round((k.charge * TICK_MS) / 1000)} seconds later, everyone and every wisp within ${k.len} tiles is caught`, off: gazing, why: "Already opening", badge: gazing ? `${hvSecs(h.charge)}` : undefined, left: charged });
+    else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", ico: "eye", key: "G", big: true, tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
+    else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", ico: "eye", key: "G", big: true, tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
   } else {
-    if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
-    else if (hvAim === "burn") text = "Click one of your own wisps to kindle it";
-    if (byArch && !h.def) btns.push(h.lock ? { k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true } : { k: "arch", label: "Mask", tip: "Put on a mask" });
-    // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
-    const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
-    if (!fuel && hvAim === "burn") (hvAim = null), (text = h.def ? text : "");
-    if (fuel) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle another of your wisps for more time and a flame" : "Kindle one of your wisps to become a defender", on: hvAim === "burn" });
+    if (h.def) {
+      // The bar runs down from the last wisp kindled, so it is full again at each one.
+      if (h.def > hvDefSeen) hvDefMax = h.def;
+      hvDefSeen = h.def;
+      const s = hvSecs(h.def);
+      chip = { name: "Defender", pips: h.flames ?? 0, secs: s, left: part(h.def, hvDefMax), tone: s <= 5 ? "red" : "amber", low: s <= 5 };
+      idle = `${tap} a mask, then get behind it to put it out`;
+    } else hvDefMax = hvDefSeen = 0;
+    // A rival cage charging within earshot: heard, not seen. The hum plays too, but a muted phone still needs telling.
+    if (h.hum) need = "A hidden cage is charging nearby";
+    if (h.ride) {
+      // On a lantern line nothing answers until the far post: the line says so, and no button is offered.
+      chip ??= { name: "Lantern line" };
+      need = "No steering until the far post";
+    }
+    if (byArch && h.role === "gatherer" && !h.ride) {
+      // The arch takes three of a guild at a time, the one inside picking among them. A way in that is shut says why.
+      const way = { k: "arch", label: "Mask", face: wornKind, key: "M" };
+      if (h.def) btns.push({ ...way, off: true, why: "Not while your defender's light burns" });
+      else if (h.lock) btns.push({ ...way, off: true, why: `The arch is shut to you for ${hvSecs(h.lock)}s more`, badge: `${hvSecs(h.lock)}`, left: 1 - part(h.lock, h.lock > HARVEST.pickShut ? HARVEST.lock : HARVEST.pickShut) });
+      else if (h.full) btns.push({ ...way, off: true, why: "The arch is full: three of your guild are behind masks", badge: "full" });
+      else btns.push({ ...way, tip: "Step inside the arch to pick a mask" });
+    }
+    // Only while one of your own wisps is close enough to kindle: that is the only time it can do anything.
+    const fuel = h.role === "gatherer" && !h.ride && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
+    if (fuel) btns.push({ k: "burn", label: "Kindle", ico: "flames", key: "K", tone: "amber", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
+    // Beside a lantern line's post: one press to take the line, with no need to find the post's very tile.
+    if (h.post && h.role === "gatherer" && !h.ride) btns.push({ k: "ride", label: "Ride", ico: "line", key: "L", tip: "Take the lantern line to the far post" });
   }
-  const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
+  const idleKey = `${h.role}:${h.kind ?? ""}:${h.def ? 1 : 0}`, now = performance.now();
+  if (idleKey !== hvIdleKey) (hvIdleKey = idleKey), (hvHintUntil = now + HV_HINT_MS);
+  const text = need || (now < hvHintUntil ? idle : "");
+  const key = JSON.stringify([text, chip, btns, touch]);
   if (key === hvKey) return;
   hvKey = key;
+  drawHvChip(chip);
   note.hidden = !text;
   note.textContent = text;
+  const top = $("hv-top");
+  top.hidden = !chip && !text;
+  // On a sideways phone the line lies along the bottom, where pop-up messages go: they stand on top of it.
+  document.body.classList.toggle("hv-hint", !!text);
+  document.body.style.setProperty("--hv-note-h", `${text ? note.offsetHeight : 0}px`);
+  drawHvBar(bar, btns, touch);
+}
+
+/** The badge that says which state I am in, and counts it down when it is timed. */
+function drawHvChip(c: HvChip | null) {
+  const el = $("hv-state");
+  el.hidden = !c;
+  if (!c) return;
+  el.className = `hv-state${c.tone ? ` ${c.tone}` : ""}${c.low ? " low" : ""}`;
+  const ico = el.querySelector<HTMLElement>(".hs-ico")!;
+  if (ico.dataset.face !== (c.face ?? "")) {
+    ico.dataset.face = c.face ?? "";
+    ico.replaceChildren(...(c.face ? [maskFace(c.face)] : []));
+  }
+  const pips = el.querySelector<HTMLElement>(".hs-pips")!, lit = c.pips === undefined ? "" : String(c.pips);
+  if (pips.dataset.lit !== lit) {
+    pips.dataset.lit = lit;
+    // A defender's flames: the ones held lit, the ones lost dark.
+    pips.replaceChildren(...(c.pips === undefined ? [] : Array.from({ length: HARVEST.flames }, (_, i) => Object.assign(document.createElement("i"), { className: i < c.pips! ? "" : "out" }))));
+  }
+  el.querySelector(".hs-name")!.textContent = c.name;
+  el.querySelector(".hs-sub")!.textContent = c.sub ?? "";
+  el.querySelector(".hs-secs")!.textContent = c.secs === undefined ? "" : `${c.secs}s`;
+  el.querySelector<HTMLElement>(".hs-bar")!.hidden = c.left === undefined;
+  el.style.setProperty("--left", String(c.left ?? 0));
+}
+
+/** A mask's picture, as the picker shows it. */
+function maskFace(kind: MaskKind) {
+  const img = document.createElement("img");
+  img.src = `icons/masks/${kind}.webp`;
+  img.alt = "";
+  img.draggable = false;
+  return img;
+}
+
+/**
+ * The role's buttons. One that is there already is changed in place, never swapped for a new one: its label
+ * counts down every second, and a press that began on the old button would be lost with it.
+ */
+function drawHvBar(bar: HTMLElement, btns: HvBtn[], touch: boolean) {
   bar.hidden = !btns.length;
-  bar.replaceChildren(
-    ...btns.map((b) => {
-      const el = document.createElement("button");
-      el.textContent = b.label;
-      el.dataset.k = b.k;
-      if (b.tip) el.title = b.tip;
-      el.disabled = !!b.off;
-      if (b.on) el.classList.add("on");
-      return el;
-    }),
-  );
+  const have = [...bar.children] as HTMLElement[];
+  if (have.length !== btns.length || have.some((el, i) => el.dataset.k !== btns[i]!.k)) {
+    bar.replaceChildren(
+      ...btns.map((b) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.dataset.k = b.k;
+        for (const [tag, cls] of [["span", "ring"], ["span", "ico"], ["span", "lab"], ["kbd", "key"], ["span", "secs"]] as const) {
+          const part = document.createElement(tag);
+          part.className = cls;
+          if (cls !== "lab") part.setAttribute("aria-hidden", "true");
+          el.append(part);
+        }
+        return el;
+      }),
+    );
+  }
+  btns.forEach((b, i) => {
+    const el = bar.children[i] as HTMLButtonElement;
+    el.className = `hv-btn${b.big ? " big" : ""}${b.on ? " on" : ""}${b.off ? " off" : ""}${b.face ? " face" : ""}${b.strike ? " strike" : ""}${b.tone ? ` ${b.tone}` : ""}`;
+    const ico = el.querySelector<HTMLElement>(".ico")!, art = b.face ? `face:${b.face}` : `ico:${b.ico ?? ""}`;
+    if (ico.dataset.art !== art) {
+      ico.dataset.art = art;
+      if (b.face) ico.replaceChildren(maskFace(b.face));
+      else ico.innerHTML = b.ico ? `<svg viewBox="0 0 24 24" focusable="false">${HV_ICON[b.ico]}</svg>` : "";
+    }
+    el.querySelector(".lab")!.textContent = b.label;
+    const key = touch ? "" : (b.key ?? "");
+    const kbd = el.querySelector<HTMLElement>(".key")!;
+    kbd.textContent = key;
+    kbd.hidden = !key;
+    el.dataset.key = (b.key ?? "").toLowerCase();
+    el.querySelector(".secs")!.textContent = b.badge ?? "";
+    el.querySelector<HTMLElement>(".ring")!.hidden = b.left === undefined;
+    el.style.setProperty("--left", String(b.left ?? 0));
+    // A greyed button stays pressable, to say why it is greyed: there is no hover on a phone.
+    el.setAttribute("aria-disabled", String(!!b.off));
+    el.dataset.why = b.off ? (b.why ?? "") : "";
+    el.title = b.off ? (b.why ?? "") : `${b.tip ?? b.label}${key ? ` (${key})` : ""}`;
+    el.setAttribute("aria-label", `${b.label}${b.badge ? `, ${b.badge}` : ""}${b.off && b.why ? `. ${b.why}` : ""}${key ? `. Key ${key}` : ""}`);
+  });
 }
 $("hv-bar").addEventListener("click", (e) => {
-  const k = (e.target as HTMLElement).closest("button")?.dataset.k;
-  if (!k) return;
-  if (k === "arch") act({ hv: { k: "arch" } });
-  else if (k === "unmask") act({ hv: { k: "unmask" } });
+  const el = (e.target as HTMLElement).closest<HTMLElement>("button"), k = el?.dataset.k;
+  if (!el || !k) return;
+  if (el.classList.contains("off")) return void (el.dataset.why && toast(el.dataset.why));
+  const mine = hvMine();
+  if (k === "arch") {
+    // Inside the arch to pick. The picker opens on the press, and the room's answer follows within a tick.
+    act({ hv: { k: "tent" } });
+    tentAsked = performance.now();
+    tentDone = false;
+    wearAsked = 0;
+    hvAim = null;
+  } else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
-  else if (k === "gaze" || k === "burn") hvAim = hvAim === k ? null : k;
+  else if (k === "catch" && mine) act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
+  // One press, and the closest wisp of yours within reach goes: no second click when a mask is on you.
+  else if (k === "burn") act({ hv: { k: "burn" } });
+  else if (k === "ride") act({ hv: { k: "ride" } });
+  else if (k === "gaze" || k === "jump" || k === "dash") hvAim = hvAim === k ? null : k;
   hvKey = "";
   renderHarvest();
 });
+
+/** Is the mask picker up? While I am inside the arch, and from the press that asks to go in until the room answers. */
+const pickOpen = () => !$("mask-pick").hidden;
+
+/** The mask picker: a pie of the four masks, what the one in hand does, and the time left inside. */
+function renderMaskPick(h: NonNullable<ReturnType<typeof hvMine>>["hv"] | undefined) {
+  const el = $("mask-pick");
+  const open = !!h && !tentDone && (h.role === "picking" || (h.role === "gatherer" && tentAsked > 0));
+  // While it is up, what lies under it can't be reached by a key either, and news from the field stays off it:
+  // on a short screen a message lies right across the masks.
+  if (el.hidden === open) {
+    for (const under of document.querySelectorAll<HTMLElement>("#play > .hud, #play > .thumbs, #hv-bar")) under.inert = open;
+    document.body.classList.toggle("mp-open", open);
+  }
+  if (!open) {
+    if (!el.hidden) el.hidden = true;
+    pickKey = "";
+    return;
+  }
+  const pie = $("mp-pie");
+  if (!pie.childElementCount) {
+    // The four wedges: the standard at the top, then round by the clock.
+    for (const kind of MASK_KINDS) {
+      const b = document.createElement("button"), inner = document.createElement("span"), img = document.createElement("img"), name = document.createElement("b");
+      b.type = "button";
+      b.className = "mp-wedge";
+      b.dataset.kind = kind;
+      b.setAttribute("role", "radio");
+      inner.className = "in";
+      img.src = `icons/masks/${kind}.webp`;
+      img.alt = "";
+      img.draggable = false;
+      name.textContent = MASK_NAMES[kind].name;
+      inner.append(img, name);
+      b.append(inner);
+      pie.append(b);
+    }
+  }
+  if (el.hidden) {
+    // It opens on the mask I last wore.
+    pickKind = wornKind;
+    el.hidden = false;
+    el.focus({ preventScroll: true });
+  }
+  const touch = document.body.classList.contains("touch");
+  const secs = hvSecs(h!.role === "picking" ? h!.left : HARVEST.pick);
+  const key = `${pickKind}|${secs}|${touch}`;
+  if (key === pickKey) return;
+  pickKey = key;
+  for (const b of pie.children) {
+    const on = (b as HTMLElement).dataset.kind === pickKind;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", String(on));
+  }
+  const m = MASK_NAMES[pickKind];
+  $("mp-secs").textContent = String(secs);
+  $("mp-hub").classList.toggle("low", secs <= 5);
+  $("mp-how").textContent = touch ? "Tap a mask to read about it." : "Point at a mask to read about it, and click to wear it.";
+  $("mp-name").textContent = m.name;
+  $("mp-does").textContent = m.tip;
+  $("mp-stats").replaceChildren(
+    ...maskStats(pickKind).map(([label, value]) => {
+      const li = document.createElement("li"), s = document.createElement("span");
+      s.textContent = label;
+      li.append(s, value);
+      return li;
+    }),
+  );
+  $("mp-wear").textContent = `Wear the ${m.name}`;
+}
+/** A mask is taken: through the arch with it, and there is no way back. */
+function wearMask(kind: MaskKind) {
+  act({ hv: { k: "arch", kind } });
+  tentAsked = 0;
+  tentDone = true;
+  wearAsked = performance.now();
+  renderMaskPick(undefined);
+}
+/** Back out of the arch with no mask. */
+function leaveTent() {
+  act({ hv: { k: "leave" } });
+  tentAsked = wearAsked = 0;
+  tentDone = true;
+  renderMaskPick(undefined);
+}
+{
+  const pie = $("mp-pie");
+  const kindOf = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>(".mp-wedge")?.dataset.kind as MaskKind | undefined;
+  // A mouse reads by pointing and wears with a click. A finger reads by tapping, and the button wears.
+  pie.addEventListener("pointerover", (e) => {
+    const kind = kindOf(e);
+    if (kind && e.pointerType === "mouse") pickKind = kind;
+  });
+  pie.addEventListener("click", (e) => {
+    const kind = kindOf(e);
+    if (!kind) return;
+    const type = (e as PointerEvent).pointerType;
+    const mouse = type ? type === "mouse" : !document.body.classList.contains("touch");
+    if (mouse) wearMask(kind);
+    else pickKind = kind;
+  });
+  $("mp-wear").onclick = () => wearMask(pickKind);
+  $("mp-leave").onclick = () => leaveTent();
+}
 
 function act(m: Omit<Extract<ClientMsg, { t: "act" }>, "t">) {
   if (room?.phase !== "playing") return;
@@ -1067,6 +1451,30 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   return { action: { kind: "walk", to: tile }, wisp: null };
 }
 
+/**
+ * A tap on a wisp, before the staff is sent to it. False when the staff can do nothing with it: a rival's wisp can
+ * only be pushed, and in Pull a tap on one used to do nothing and say nothing. Now it says so, and the Pull/Push
+ * button shakes. Otherwise the phone's focus circle goes to the wisp you tapped, so the Staff button and Next carry on
+ * from the wisp you chose and not the one the pad picked for you.
+ */
+function tapWisp(id: number): boolean {
+  const p = snap?.players.find((q) => q.id === me), w = snap?.wisps.find((q) => q.id === id);
+  if (!p || !w) return true;
+  if (p.mode === "pull" && w.guild !== p.guild && !(!!w.gold && w.kept === undefined)) {
+    const touch = document.body.classList.contains("touch");
+    toast(touch ? "A rival's wisp can only be pushed. Tap Push first" : "A rival's wisp can only be pushed. Press Q for Push first");
+    const b = $("mode");
+    b.classList.remove("refused");
+    void b.offsetWidth;
+    b.classList.add("refused");
+    window.setTimeout(() => b.classList.remove("refused"), 700);
+    return false;
+  }
+  // (With focus switched off by a long press it stays off, and starts from here when it is switched back on.)
+  if (padChoices().some((c) => c.id === id)) padWisp = id;
+  return true;
+}
+
 /** Radius in CSS pixels of the focused wisp's tap target: a 56 px circle, above the 44-48 px minimum. */
 const FOCUS_TAP_PX = 28;
 
@@ -1100,6 +1508,15 @@ canvas.addEventListener("pointermove", (e) => {
       if ((hx !== hvHover.x || hy !== hvHover.y) && now - hvHover.at > 250) {
         hvHover = { x: hx, y: hy, at: now };
         act({ hv: { k: "hover", x: hx, y: hy } });
+      }
+    }
+    // Dark Harvest, a mask whose gaze is under way: it follows the mouse, as fast as its eye turns.
+    // (Only the wide gaze turns. The needle's line is fixed, and a new aim would begin its charge again.)
+    if (e.pointerType === "mouse" && hvMine()?.hv?.role === "mask" && hvMine()?.hv?.charge !== undefined && !hvAim && MASK[hvMine()?.hv?.kind ?? "standard"].gaze === "cone") {
+      const tt = cam.toTile(e.clientX, e.clientY), hx = Math.floor(tt.x), hy = Math.floor(tt.y), now = performance.now();
+      if ((hx !== hvSteer.x || hy !== hvSteer.y) && now - hvSteer.at > 250) {
+        hvSteer = { x: hx, y: hy, at: now };
+        act({ hv: { k: "gaze", x: hx, y: hy } });
       }
     }
     if (aim) {
@@ -1155,18 +1572,22 @@ const endPointer = (e: PointerEvent) => {
     const mine = snap?.players.find((q) => q.id === me);
     if (powerTarget(aim.kind, !!snap?.bonfire) === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
-      if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
+      if (who == null) return toast(`${document.body.classList.contains("touch") ? "Tap" : "Click"} a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
       act({ use: slotUse(aim.slot, { player: who }) });
       aim = null;
       return;
     }
     if (!mine || !room || !spotOk(aim.kind, shrineFor(room.shrine, room.teams, room.seed).board, mine, at)) return toast(`${POWER_NAMES[aim.kind]} can't go there`);
+    // Dark Harvest: no offspring stands on the cross.
+    if (aim.kind === "eye" && snap?.harvest && hvQuarterAt(at.x, at.y) < 0) return toast("An offspring can't stand in the light. Pick a dark quarter");
     act({ use: slotUse(aim.slot, { at }) });
     aim = null;
     return;
   }
   const t = targetAt(x, y);
-  if (t) act({ action: t.action });
+  if (!t) return;
+  if (t.wisp !== null && !tapWisp(t.wisp)) return;
+  act({ action: t.action });
 };
 canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", (e) => {
@@ -1187,6 +1608,31 @@ window.addEventListener("keydown", (e) => {
   if (room?.phase !== "playing" || (e.target as HTMLElement).tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if (k === "`") return void (toggleDebug(), e.preventDefault());
+  if (pickOpen()) {
+    // Inside the arch the keys are the picker's: 1 to 4 or the arrows take a mask in hand, Enter wears it, Escape steps out.
+    const at = ["1", "2", "3", "4"].indexOf(k), way = ["arrowup", "arrowright", "arrowdown", "arrowleft"].indexOf(k);
+    const onButton = (e.target as HTMLElement).tagName === "BUTTON";
+    // Tab walks its buttons, and Enter or Space on one presses it, as anywhere.
+    if (k === "tab" || ((k === "enter" || k === " ") && onButton)) return;
+    if (at >= 0 || way >= 0) pickKind = MASK_KINDS[Math.max(at, way)]!;
+    else if (k === "enter") wearMask(pickKind);
+    else if (k === "escape") leaveTent();
+    e.preventDefault();
+    return;
+  }
+  // Dark Harvest: each of the role's buttons has a key, shown on it. The key presses the button, greyed or not.
+  const hvBtn = /^[a-z]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey ? document.querySelector<HTMLElement>(`#hv-bar:not([hidden]) button[data-key="${k}"]`) : null;
+  if (hvBtn) {
+    hvBtn.click();
+    e.preventDefault();
+    return;
+  }
+  if (k === "escape" && hvAim) {
+    hvAim = null;
+    hvKey = "";
+    e.preventDefault();
+    return;
+  }
   if (k === "o") {
     bigTaps = !bigTaps;
     toast(bigTaps ? "Big taps on: every wisp has a larger target. O to turn off" : "Big taps off");
@@ -1810,7 +2256,8 @@ function setBeat(i: number, now: number) {
   $("pips").replaceChildren(
     ...BEATS.map((_, k) => {
       const pip = document.createElement("i");
-      if (k < i) pip.className = "done";
+      // ("seen", not "done": that is the lobby's Done button, whose 48 px of height made a cream square of every finished pip.)
+      if (k < i) pip.className = "seen";
       if (k === i) pip.className = "on";
       return pip;
     }),
@@ -2023,10 +2470,10 @@ function frame(now: number) {
     const reach = (p?.mode === "push" ? PUSH_REACH : PULL_REACH) * (p?.reach ? POWER.reachTimes : 1);
     $("staff").classList.toggle("far", !p || !w || Math.max(Math.abs(w.x - p.x), Math.abs(w.y - p.y)) > reach);
   }
-  const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now };
+  const st: DrawState = { shrine, prev: prevSnap, snap, t, me, flames, hoverWisp: lit, now, hvAim };
   world.render(st);
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
-  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover);
+  if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
@@ -2048,8 +2495,10 @@ function frame(now: number) {
   if (bigTaps) drawBigTaps(g, mine?.mode === "push", mine?.guild, lit, t, now);
   // The mini-map would give the dark away.
   if (cam.compact && !(snap.power?.dark && snap.power.dark.in === 0)) {
-    const w = Math.min(120, cam.w * 0.3);
-    minimapRect = { x: cam.w - w - 10, y: 64, w, h: w };
+    // Top right, but for a sideways phone: there the thumb buttons reach up that side, so it takes the top left, over the stick.
+    const sideways = cam.h < 480 && cam.w > cam.h;
+    const w = sideways ? Math.max(64, Math.min(120, cam.h - 56 - 150)) : Math.min(120, cam.w * 0.3);
+    minimapRect = sideways ? { x: 10, y: 56, w, h: w } : { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
   }
 }
