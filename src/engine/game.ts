@@ -1103,6 +1103,9 @@ export class Game {
   private stones = new Map<number, number>();
   /** Dark Harvest's lantern lines: a post's tile index to the far post. */
   private linePosts = new Map<number, Pt>();
+  /** Dark Harvest's golden wisps: the one each dark quarter has out (a wisp's id), and when the next may come. */
+  private goldOf: (number | null)[] = [null, null, null, null];
+  private goldNext: number[] = [];
   fists: Fist[] = [];
   /** Darkness: the tick it falls and the tick it lifts (0 when none is coming). */
   darkAt = 0;
@@ -1324,7 +1327,7 @@ export class Game {
     if (this.cart) this.cartTick();
     for (const w of this.wisps) w.pullers = [];
     if (this.opts.powerups) this.powerTick();
-    if (this.opts.golden) this.goldTick();
+    if (this.opts.golden) (this.opts.harvest ? this.harvestGold() : this.goldTick());
     this.goldLoose();
     const g = this.shrine.gimmicks;
     if ((g?.portcullis && this.tick % g.portcullis === 0) || g?.plates || g?.sideDoors || g?.gateTurns) this.setGates();
@@ -1730,6 +1733,8 @@ export class Game {
   /** An offspring eats an orb: it is gone from where it was and appears somewhere new. True if it was solar charged. */
   private eatWisp(w: Wisp) {
     const full = w.solar > this.tick;
+    // In Dark Harvest an eaten golden wisp is spent, as a banked one is: its quarter waits for the next.
+    if (this.opts.harvest) w.golden = false;
     this.unlink(w);
     for (const o of this.wisps) if (o.lead === w.id) o.lead = null;
     this.letGo(w);
@@ -3509,6 +3514,37 @@ export class Game {
     const top = Math.max(...this.scores);
     const best = this.scores.flatMap((s, g) => (s === top ? [g] : []));
     return best.length === 1 ? (best[0] as Guild) : null;
+  }
+
+  /**
+   * Dark Harvest: each dark quarter has its own golden wisp, set down somewhere in it at random. The first comes
+   * `goldFirst` ticks in (give or take `goldSpread`); once it is banked or eaten, that quarter's next waits `goldGap`.
+   */
+  private harvestGold() {
+    const plan = this.shrine.gimmicks.harvest, c = this.board.center;
+    if (!plan) return;
+    for (let q = 0; q < 4; q++) {
+      this.goldNext[q] ??= HARVEST.goldFirst + this.rng.int(HARVEST.goldSpread + 1);
+      const id = this.goldOf[q];
+      if (id !== null && id !== undefined) {
+        if (this.wisps[id]?.golden) continue;
+        this.goldOf[q] = null;
+        this.goldNext[q] = this.tick + HARVEST.goldGap;
+      }
+      if (this.tick < this.goldNext[q]!) continue;
+      const taken = new Set(this.wisps.map((w) => key(w.pos)));
+      const spots = this.shrine.spawnField.filter((s) => harvestQuarter(plan, s.x - c.x, s.y - c.y) === q && !taken.has(key(s)));
+      const pool = this.wisps.filter((w) => !w.golden && w.holder === null && !w.touched && w.frozen <= this.tick && w.lead === null);
+      if (!spots.length || !pool.length) continue;
+      const w = pool[this.rng.int(pool.length)]!;
+      this.letGo(w);
+      w.pos = w.prev = spots[this.rng.int(spots.length)]!;
+      w.target = null;
+      w.golden = true;
+      w.stirred = false;
+      w.idle = 0;
+      this.goldOf[q] = w.id;
+    }
   }
 
   private goldTick() {

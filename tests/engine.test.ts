@@ -3036,6 +3036,30 @@ describe("Dark Harvest travel", () => {
   });
 });
 
+describe("Dark Harvest: golden wisps", () => {
+  it("one in each dark quarter, the first two minutes in or a little after; a spent one's quarter waits a minute for the next", () => {
+    const g = new Game(shrineFor("dark-harvest", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3, 12, { harvest: true, golden: true, roundTicks: 5000 });
+    const plan = g.shrine.gimmicks.harvest!, c = g.board.center;
+    const golds = () => g.wisps.filter((w) => w.golden);
+    const quarter = (w: { pos: Pt }) => quarterOf(plan, w.pos.x - c.x, w.pos.y - c.y);
+    for (let i = 0; i < HARVEST.goldFirst - 1; i++) g.step();
+    expect(golds()).toEqual([]);
+    for (let i = 0; i < HARVEST.goldSpread + 1; i++) g.step();
+    expect(golds().map(quarter).sort()).toEqual([0, 1, 2, 3]);
+    // Spent (here, eaten as a mask would): that quarter is empty for a minute, then has a new one. The others keep theirs.
+    const spent = golds().find((w) => quarter(w) === 2)!;
+    spent.golden = false;
+    g.step();
+    for (let i = 0; i < HARVEST.goldGap - 1; i++) {
+      g.step();
+      expect(golds().map(quarter).sort()).toEqual([0, 1, 3]);
+    }
+    g.step();
+    expect(golds().map(quarter).sort()).toEqual([0, 1, 2, 3]);
+    expect([HARVEST.goldFirst, HARVEST.goldGap].map((t) => (t * 600) / 1000)).toEqual([120, 60]);
+  });
+});
+
 describe("Dark Harvest: boarding a lantern line", () => {
   const start = () => new Game(shrineFor("dark-harvest", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3, 2, { harvest: true, roundTicks: 5000 });
   const C = 100;
