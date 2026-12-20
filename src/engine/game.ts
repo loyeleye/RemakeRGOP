@@ -2629,6 +2629,46 @@ export class Game {
     return !!plan && this.board.inside(q) && this.board.passable(q, Mover.Walker) && harvestQuarter(plan, q.x - c.x, q.y - c.y) >= 0;
   }
 
+  /**
+   * Dark Harvest: does this lamplighter see the ground at `at`? One tile of harvestSightOf, worked out by
+   * itself. It is what the bots go by, so that they are told no more than a player's screen shows.
+   */
+  harvestSees(p: Lamplighter, at: Pt): boolean {
+    const plan = this.shrine.gimmicks.harvest, b = this.board, c = b.center, h = p.hv;
+    if (!plan || !h) return true;
+    if (!b.inside(at)) return false;
+    const disc = (o: Pt, r: number) => (at.x - o.x) ** 2 + (at.y - o.y) ** 2 <= r * r + r;
+    // A clear line from where they stand: a thicket stops it, unless they look down from a hilltop.
+    const clear = () => {
+      if (b.tile(p.pos) === Tile.High) return true;
+      const dx = at.x - p.pos.x, dy = at.y - p.pos.y, n = Math.max(Math.abs(dx), Math.abs(dy));
+      for (let k = 1; k < n; k++) {
+        const t = b.tile(pt(Math.round(p.pos.x + (dx * k) / n), Math.round(p.pos.y + (dy * k) / n)));
+        if (t === Tile.Wall || t === Tile.Hedge) return false;
+      }
+      return true;
+    };
+    if (h.role === "mask") return harvestQuarter(plan, at.x - c.x, at.y - c.y) === h.quarter && disc(p.pos, HARVEST.maskSee) && clear();
+    if (inBand(plan, at.x - c.x, at.y - c.y)) return true;
+    if (disc(p.pos, HARVEST.see) && clear()) return true;
+    if (h.role === "choosing" && h.hover && disc(h.hover, HARVEST.hoverSee)) return true;
+    if (this.wisps.some((w) => w.guild === p.guild && disc(w.pos, HARVEST.seeWisp))) return true;
+    return this.players.some((q) => q.guild === p.guild && q.id !== p.id && (!q.hv || q.hv.role === "gatherer" || q.hv.role === "mask") && disc(q.pos, 3));
+  }
+
+  /**
+   * Dark Harvest: is lamplighter `q` on `p`'s screen? As snapshotFor has it: their own guild always; a rival only
+   * in sight, and not when the long grass hides them or they are away through the arch.
+   */
+  harvestSeesPlayer(p: Lamplighter, q: Lamplighter): boolean {
+    const plan = this.shrine.gimmicks.harvest, c = this.board.center;
+    if (!plan || p.id === q.id) return true;
+    if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask") return false;
+    if (q.guild === p.guild) return true;
+    if (!this.harvestSees(p, q.pos)) return false;
+    return !(inGrass(plan, q.pos.x - c.x, q.pos.y - c.y) && cheb(p.pos, q.pos) > (p.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee));
+  }
+
   /** Where a quarter's masks land when they don't choose: the middle of its outer edge. */
   private edgeLanding(quarter: number): Pt {
     const c = this.board.center, r = Math.floor(this.board.width / 2) - 3;

@@ -1,8 +1,8 @@
-import { HARVEST, inGrass, quarterOf, railLoop } from "../src/engine/harvest.js";
+import { HARVEST, inGrass, isBehind, quarterOf, railLoop } from "../src/engine/harvest.js";
 import { describe, expect, it } from "vitest";
-import { Board, DIRS, Mover, Tile, cheb, pt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
-import { BOT_HARD, botCommand, halfCommand } from "../src/engine/bot.js";
+import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
+import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BOT_EASY, BOT_HARD, botCommand, botTraces, halfCommand, harvestStep, harvestWay } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
@@ -1480,6 +1480,763 @@ describe("Dark Harvest bots", () => {
     expect(g.scores[1]).toBeGreaterThan(5);
     expect(masks).toBeGreaterThan(0);
     expect(gazes).toBeGreaterThan(0);
+  });
+});
+
+describe("Dark Harvest: what the bots go by", () => {
+  it("Game.harvestSees and harvestSeesPlayer agree with the snapshot each player is sent, wherever people stand and whatever they are", () => {
+    const roster = [1, 2, 3, 4, 5, 6].map((id) => ({ id, guild: (id < 4 ? 0 : 1) as 0 | 1, name: `P${id}` }));
+    const g = new Game(shrineFor("dark-harvest", 2, 5), roster, 3, undefined, { harvest: true, roundTicks: 5000 });
+    const b = g.board, c = b.center, plan = g.shrine.gimmicks.harvest!, rails = railLoop(b, plan);
+    let r = 7;
+    const rnd = () => (r = (r * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const int = (n: number) => Math.floor(rnd() * n);
+    const grass: Pt[] = [];
+    for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (inGrass(plan, x - c.x, y - c.y) && b.passable(pt(x, y), Mover.Walker)) grass.push(pt(x, y));
+    let shown = 0, hidden = 0, inGrassHidden = 0, masks = 0, looks = 0, carts = 0;
+    for (let trial = 0; trial < 100; trial++) {
+      // Everyone within a few tiles of one spot, so that sight, grass and the thickets all get their say. A third of the spots are in long grass.
+      const hub = trial % 3 === 0 ? grass[int(grass.length)]! : pt(10 + int(b.width - 20), 10 + int(b.height - 20));
+      const spot = (reach: number) => {
+        for (let k = 0; k < 200; k++) {
+          const q = pt(hub.x + int(2 * reach + 1) - reach, hub.y + int(2 * reach + 1) - reach);
+          if (b.inside(q) && b.passable(q, Mover.Walker)) return q;
+        }
+        return g.shrine.starts[0]![0]!;
+      };
+      for (const p of g.players) {
+        p.pos = p.prev = spot(13);
+        const quarter = quarterOf(plan, p.pos.x - c.x, p.pos.y - c.y), roll = rnd();
+        const role = roll < 0.55 ? "gatherer" : roll < 0.75 && quarter >= 0 ? "mask" : roll < 0.87 ? "choosing" : roll < 0.94 ? "landing" : "down";
+        const hover = role === "choosing" && rnd() < 0.8 ? spot(9) : null;
+        p.hv = { ...p.hv!, role, quarter: role === "mask" ? quarter : role === "choosing" && hover ? quarterOf(plan, hover.x - c.x, hover.y - c.y) : -1, hover, land: role === "landing" ? spot(9) : null, since: g.tick };
+        if (role === "mask") masks++;
+        if (hover) looks++;
+      }
+      for (const w of g.wisps.slice(0, 8)) w.pos = w.prev = spot(15);
+      // The cart somewhere near, when the rails come by here.
+      const near = rails.map((q, i) => [cheb(q, hub), i] as const).filter(([d]) => d <= 12);
+      if (near.length) g.cart!.i = near[int(near.length)]![1];
+      const whole = g.snapshot(), cart = whole.harvest!.cart!;
+      for (const me of g.players) {
+        const sent = g.snapshotFor(me.id, whole);
+        for (const q of g.players) {
+          const want = sent.players.some((o) => o.id === q.id);
+          expect(g.harvestSeesPlayer(me, q), `trial ${trial}: ${me.id} (${me.hv!.role}) at ${me.pos.x},${me.pos.y} and ${q.id} (${q.hv!.role}) at ${q.pos.x},${q.pos.y}`).toBe(want);
+          if (q.guild !== me.guild && (q.hv!.role === "gatherer" || q.hv!.role === "mask")) {
+            if (want) shown++;
+            else hidden++;
+            if (!want && g.harvestSees(me, q.pos)) inGrassHidden++;
+          }
+        }
+        for (const w of g.wisps) if (w.guild !== me.guild) expect(g.harvestSees(me, w.pos), `trial ${trial}: ${me.id} and wisp ${w.id}`).toBe(sent.wisps.some((o) => o.id === w.id));
+        const cartSent = sent.harvest!.cart !== null;
+        expect(g.harvestSees(me, pt(cart.x, cart.y)), `trial ${trial}: ${me.id} and the cart`).toBe(cartSent);
+        if (cartSent) carts++;
+        for (const m of whole.harvest!.marks) expect(g.harvestSees(me, pt(m.x, m.y))).toBe(sent.harvest!.marks.some((o) => o.x === m.x && o.y === m.y));
+      }
+    }
+    // The trials have to have tried each case, or the agreement above says little.
+    for (const n of [shown, hidden, inGrassHidden, masks, looks, carts]) expect(n).toBeGreaterThan(20);
+  }, 20000);
+});
+
+describe("Dark Harvest bots know the map, and no more than they see", () => {
+  // Never sloppy, never in two minds: every decision is the bot's best.
+  const sure = () => 0.99;
+  const two: JoinSpec[] = [
+    { id: 1, guild: 0, name: "Bot" },
+    { id: 2, guild: 1, name: "Rival" },
+  ];
+  /** A round with `wisps` wisps a guild, so that a test can say where each of them lies. */
+  const start = (wisps = 1, roster = two) => new Game(shrineFor("dark-harvest", 2, 5), roster, 3, wisps, { harvest: true, roundTicks: 5000 });
+  const who = (g: Game, id: number) => g.players.find((p) => p.id === id)!;
+  const put = (g: Game, id: number, at: Pt) => {
+    const p = who(g, id);
+    p.pos = p.prev = at;
+    p.action = { kind: "idle" };
+    p.path = [];
+    p.pathGoal = null;
+    return p;
+  };
+  const wispOf = (g: Game, guild: number, at: Pt, n = 0) => {
+    const w = g.wisps.filter((q) => q.guild === guild)[n]!;
+    w.pos = w.prev = at;
+    return w;
+  };
+  const think = (g: Game, id: number) => botCommand(g, id, BOT_HARD, sure);
+  const play = (g: Game, ids: number[], ticks: number, each?: () => void) => {
+    for (let t = 0; t < ticks; t++) {
+      for (const id of ids) {
+        const cmd = think(g, id);
+        if (cmd) g.command(id, cmd);
+      }
+      g.step();
+      each?.();
+    }
+  };
+  const intent = (g: Game, id: number) => botTraces(g).get(id)?.intent ?? "";
+  const dark = (g: Game, q: Pt) => g.board.inside(q) && g.board.tile(q) === Tile.Floor && !g.onBand(q);
+  const grassy = (g: Game, q: Pt) => inGrass(g.shrine.gimmicks.harvest!, q.x - g.board.center.x, q.y - g.board.center.y);
+  /** Every tile in the square of `r` round `at`. */
+  const around = (at: Pt, r: number) => Array.from({ length: (2 * r + 1) ** 2 }, (_, i) => pt(at.x - r + (i % (2 * r + 1)), at.y - r + Math.floor(i / (2 * r + 1))));
+  const posts = (g: Game) => g.shrine.gimmicks.harvest!.lines.flatMap((l) => l.map((q) => pt(g.board.center.x + q[0]!, g.board.center.y + q[1]!)));
+  const stones = (g: Game) => g.shrine.gimmicks.stones!.flatMap(([ax, ay, bx, by]) => [pt(ax!, ay!), pt(bx!, by!)]);
+  /** The first tile of the dark, reading across the board, where `fits` holds. */
+  const find = (g: Game, fits: (q: Pt) => boolean): Pt => {
+    for (let y = 16; y < g.board.height - 16; y++)
+      for (let x = 16; x < g.board.width - 16; x++) if (dark(g, pt(x, y)) && fits(pt(x, y))) return pt(x, y);
+    throw new Error("no such ground");
+  };
+
+  it("a lantern line or a pair of stones is the way only when it takes a good piece out of the trip", () => {
+    const g = start(), b = g.board;
+    const [a, z] = posts(g).slice(4, 6) as [Pt, Pt];
+    expect(cheb(a, z)).toBe(56);
+    // From a few tiles off one post to a few past the other: by the line, and well under the walk.
+    const far = harvestWay(g, pt(a.x - 4, a.y + 2), pt(z.x + 5, z.y - 3));
+    expect([far.hop?.by, far.first]).toEqual(["line", a]);
+    expect(far.ticks).toBeLessThan(65 / 2 - 10);
+    // A short walk is walked, even from beside a post.
+    const near = pt(a.x + 12, a.y);
+    expect(harvestWay(g, pt(a.x - 4, a.y + 2), near)).toEqual({ first: near, ticks: 8, hop: null });
+    // From beside a stone to beside its partner, across the whole map: through the stone.
+    const [s, t] = stones(g).slice(0, 2) as [Pt, Pt];
+    const blink = harvestWay(g, pt(s.x + 3, s.y), pt(t.x - 2, t.y + 4));
+    expect([blink.hop?.by, blink.first]).toEqual(["stone", s]);
+    expect(blink.ticks).toBeLessThan(6);
+    // Anywhere to anywhere: never slower than the walk, and a hop is only taken on a long one it shortens well.
+    let r = 5, hops = 0;
+    const rnd = (n: number) => Math.floor(((r = (r * 1664525 + 1013904223) >>> 0) / 4294967296) * n);
+    for (let i = 0; i < 400; i++) {
+      const from = pt(10 + rnd(b.width - 20), 10 + rnd(b.height - 20)), to = pt(10 + rnd(b.width - 20), 10 + rnd(b.height - 20));
+      const way = harvestWay(g, from, to), foot = cheb(from, to) / 2;
+      if (!way.hop) expect(way).toEqual({ first: to, ticks: foot, hop: null });
+      else {
+        hops++;
+        expect(foot).toBeGreaterThanOrEqual(12);
+        expect(way.ticks).toBeLessThanOrEqual(foot - 5);
+        expect(way.first).toEqual(way.hop.from);
+        expect(way.ticks).toBe(cheb(from, way.hop.from) / 2 + 1 + way.hop.ticks + cheb(way.hop.to, to) / 2);
+      }
+    }
+    expect(hops).toBeGreaterThan(20);
+  });
+
+  it("a gatherer rides the lantern line to a far wisp and walks to a near one", () => {
+    const ride = (wispAt: (g: Game, a: Pt, z: Pt) => Pt) => {
+      const g = start(), [a, z] = posts(g).slice(4, 6) as [Pt, Pt];
+      const bot = put(g, 1, find(g, (q) => cheb(q, a) === 3 && q.x < a.x)), w = wispOf(g, 0, wispAt(g, a, z));
+      let rode = false;
+      play(g, [1], 22, () => (rode ||= !!bot.hv!.ride));
+      return { rode, left: cheb(bot.pos, w.pos), g };
+    };
+    // The wisp lies past the far post, 65 tiles off: 33 ticks on foot. By the line the bot is on it in 22.
+    const far = ride((g, _, z) => find(g, (q) => cheb(q, z) >= 5 && cheb(q, z) <= 8 && q.x > z.x));
+    expect(far.rode).toBe(true);
+    expect(far.left).toBeLessThanOrEqual(PULL_REACH);
+    // The wisp lies a few tiles the other way: no ride.
+    const near = ride((g, a) => find(g, (q) => cheb(q, a) >= 10 && cheb(q, a) <= 14 && q.x < a.x - 8));
+    expect(near.rode).toBe(false);
+    expect(near.left).toBeLessThanOrEqual(PULL_REACH);
+  });
+
+  it("a gatherer steps through a teleport stone to a wisp by its partner", () => {
+    const g = start(), [s, t] = stones(g).slice(0, 2) as [Pt, Pt];
+    const bot = put(g, 1, find(g, (q) => cheb(q, s) === 3)), w = wispOf(g, 0, find(g, (q) => cheb(q, t) >= 4 && cheb(q, t) <= 6));
+    expect(cheb(s, t)).toBeGreaterThan(80);
+    let stepped = false;
+    play(g, [1], 10, () => (stepped ||= bot.ported === g.tick));
+    expect(stepped).toBe(true);
+    expect(cheb(bot.pos, w.pos)).toBeLessThanOrEqual(PULL_REACH);
+  });
+
+  it("a gatherer who has seen the cart coming leaves a wisp by the rails for it, and it pays 3", () => {
+    // A stretch of rail out in the dark with the cart 26 ticks down it, and a wisp five tiles off the rail with nothing between.
+    const scene = () => {
+      const g = start(2), b = g.board, rails = railLoop(b, g.shrine.gimmicks.harvest!), N = rails.length;
+      const rail = (i: number) => rails[((i % N) + N) % N]!;
+      const lone = (q: Pt, d: number) => rails.every((o) => Math.hypot(o.x - q.x, o.y - q.y) >= d) && g.braziers.every((z) => cheb(z.pos, q) > 12);
+      let j = -1, at: Pt | null = null;
+      for (let i = 0; i < N && !at; i++) {
+        if (!Array.from({ length: 36 }, (_, k) => rail(i - 30 + k)).every((q) => dark(g, q)) || cheb(rail(i - 26), rail(i)) < 16) continue;
+        at = around(rail(i), 5).find((q) => dark(g, q) && Math.round(Math.hypot(q.x - rail(i).x, q.y - rail(i).y)) === 5 && lone(q, 4.5) && b.canSee(rail(i), q)) ?? null;
+        if (at) j = i;
+      }
+      expect(at).not.toBeNull();
+      const w = wispOf(g, 0, at!), cart = rail(j - 26);
+      // The guild's other wisp is a long way off.
+      const other = wispOf(g, 0, find(g, (q) => cheb(q, at!) >= 40 && cheb(q, at!) <= 50 && lone(q, 8)), 1);
+      g.cart!.i = (((j - 26) % N) + N) % N;
+      return { g, w, other, cart, lookout: around(cart, 3).find((q) => dark(g, q) && cheb(q, cart) === 3)!, beside: around(w.pos, 1).find((q) => dark(g, q) && !samePt(q, w.pos))! };
+    };
+    // The bot sees the cart go by (one look from beside it), then is up the line by the wisp, with the cart out of its sight behind.
+    const { g, other, cart, lookout, beside } = scene();
+    const bot = put(g, 1, lookout);
+    expect(g.harvestSees(bot, cart)).toBe(true);
+    think(g, 1);
+    put(g, 1, beside);
+    expect(g.harvestSees(bot, cart)).toBe(false);
+    const before = g.scores[0]!;
+    let paid: { x: number; y: number; points: number }[] = [], said = "", left = false;
+    play(g, [1], 30, () => {
+      paid = [...paid, ...g.snapshot().harvest!.banked.filter((k) => k.guild === 0)];
+      if (intent(g, 1).includes("for the cart")) said = intent(g, 1);
+      // With the wisp lying by the rails, the bot doesn't stand and wait: it is off after the other one.
+      left ||= !paid.length && new RegExp(`wisp ${other.id}\\b`).test(intent(g, 1));
+    });
+    expect(said).toContain("for the cart");
+    expect(left).toBe(true);
+    expect(paid).toHaveLength(1);
+    expect(paid[0]!.points).toBe(3);
+    expect(g.braziers.some((z) => z.pos.x === paid[0]!.x && z.pos.y === paid[0]!.y)).toBe(false);
+    expect(g.scores[0]! - before).toBe(3);
+    // A bot that has had no sight of the cart doesn't know it is coming. In the same place, it takes the wisp to a brazier.
+    const blind = scene();
+    expect(blind.g.harvestSees(put(blind.g, 1, blind.beside), blind.cart)).toBe(false);
+    think(blind.g, 1);
+    expect(intent(blind.g, 1)).toMatch(new RegExp(`wisp ${blind.w.id}\\b.*for the brazier`));
+  });
+
+  // Ground with a mask's spot `gap` tiles west of it, in plain view, and nowhere to run: no light band within 14 tiles, no post or stone within 9.
+  const corner = (g: Game, fits: (me: Pt, mask: Pt) => boolean, gap = 6) =>
+    find(g, (q) => {
+      const mask = pt(q.x - gap, q.y);
+      return dark(g, mask) && g.board.canSee(q, mask) && around(q, 14).every((o) => !g.onBand(o)) && [...posts(g), ...stones(g)].every((o) => cheb(o, q) > 9) && fits(q, mask);
+    });
+  const asMask = (g: Game, id: number, at: Pt) => {
+    const p = put(g, id, at), c = g.board.center;
+    p.hv = { ...p.hv!, role: "mask", quarter: quarterOf(g.shrine.gimmicks.harvest!, at.x - c.x, at.y - c.y), face: 0, charge: null, eat: null, back: -1 };
+    return p;
+  };
+
+  it("a gatherer gets out of the sight of a mask it sees, into the long grass when that is nearest, and lies low there", () => {
+    // Bare earth with long grass a few tiles off: more than one tick's run, and far enough from the mask that it can't see in.
+    const flee = (maskGoes: boolean) => {
+      const g = start();
+      const at = corner(g, (me, mask) => !grassy(g, mask) && around(me, 3).every((o) => !grassy(g, o)) && around(me, 5).some((o) => dark(g, o) && grassy(g, o) && cheb(o, mask) >= HARVEST.grassSeeMask + 2));
+      const bot = put(g, 1, at), mask = asMask(g, 2, pt(at.x - 6, at.y));
+      wispOf(g, 0, pt(g.board.center.x + 60, g.board.center.y + 60));
+      expect(g.snapshotFor(2).players.some((p) => p.id === 1)).toBe(true);
+      play(g, [1], 1);
+      // It says where it is going, and that is long grass it has not reached yet.
+      const said = /a mask is close, hiding in the long grass at \(([-+]\d+),([-+]\d+)\)/.exec(intent(g, 1));
+      expect(said).not.toBeNull();
+      const refuge = pt(g.board.center.x + Number(said![1]), g.board.center.y + Number(said![2]));
+      expect(grassy(g, refuge)).toBe(true);
+      expect(bot.pos).not.toEqual(refuge);
+      if (maskGoes) {
+        // The mask is gone from the bot's screen the next moment. It doesn't know where to, so it still gets into the grass.
+        put(g, 2, pt(at.x - 14, at.y));
+        expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+        play(g, [1], 1);
+        expect(intent(g, 1)).toContain("a mask was close, still hiding in the long grass");
+      }
+      play(g, [1], 5);
+      expect(bot.pos).toEqual(refuge);
+      return { g, bot, mask, refuge };
+    };
+    const { g, bot, mask, refuge } = flee(false);
+    expect(cheb(bot.pos, mask.pos)).toBeGreaterThan(HARVEST.grassSeeMask);
+    // The mask's screen has lost them, and they stay put.
+    expect(g.snapshotFor(2).players.some((p) => p.id === 1)).toBe(false);
+    play(g, [1], 3);
+    expect(intent(g, 1)).toMatch(/hiding in the long grass|lying low in the long grass/);
+    expect(bot.pos).toEqual(refuge);
+    // After a while with no sign of the mask, it is back to its wisps.
+    play(g, [1], HARVEST.grassSeeMask + 8);
+    expect(intent(g, 1)).toContain("wisp");
+    expect(bot.pos).not.toEqual(refuge);
+    flee(true);
+  });
+
+  it("long grass that the mask can see into is no hiding place: the bot makes for grass further off", () => {
+    const g = start();
+    // Grass at the bot's elbow that is within a mask's sight into grass, none that is out of it within three tiles, and some within five.
+    const hides = (o: Pt, mask: Pt) => dark(g, o) && grassy(g, o) && cheb(o, mask) >= HARVEST.grassSeeMask + 2;
+    const at = corner(g, (me, mask) => !grassy(g, me) && !grassy(g, mask) && around(me, 1).some((o) => dark(g, o) && grassy(g, o) && cheb(o, mask) <= HARVEST.grassSeeMask) && !around(me, 3).some((o) => hides(o, mask)) && around(me, 5).some((o) => hides(o, mask)));
+    put(g, 1, at);
+    const mask = asMask(g, 2, pt(at.x - 6, at.y));
+    wispOf(g, 0, pt(g.board.center.x + 60, g.board.center.y + 60));
+    play(g, [1], 1);
+    const said = /a mask is close, hiding in the long grass at \(([-+]\d+),([-+]\d+)\)/.exec(intent(g, 1));
+    expect(said).not.toBeNull();
+    const refuge = pt(g.board.center.x + Number(said![1]), g.board.center.y + Number(said![2]));
+    expect(grassy(g, refuge)).toBe(true);
+    expect(cheb(refuge, mask.pos)).toBeGreaterThanOrEqual(HARVEST.grassSeeMask + 2);
+  });
+
+  it("for a while after a scare a gatherer leaves the wisps near where the mask was, and goes for one further off", () => {
+    const g = start(2);
+    const at = corner(g, (me, mask) => !grassy(g, mask) && dark(g, pt(me.x + 1, me.y + 4)) && around(me, 3).every((o) => !grassy(g, o)) && around(me, 5).some((o) => dark(g, o) && grassy(g, o) && cheb(o, mask) >= HARVEST.grassSeeMask + 2));
+    put(g, 1, at);
+    asMask(g, 2, pt(at.x - 6, at.y));
+    // One wisp a few tiles from the bot (too far to kindle from here), and so not far from the mask either; the other a good way off.
+    const close = wispOf(g, 0, pt(at.x + 1, at.y + 4), 0), far = wispOf(g, 0, find(g, (q) => cheb(q, at) >= 30 && cheb(q, at) <= 36), 1);
+    play(g, [1], 1);
+    expect(intent(g, 1)).toContain("a mask is close");
+    // The mask goes off out of sight. The bot hides and lies low, and when it gets up it is the far wisp it goes for.
+    put(g, 2, pt(at.x - 14, at.y));
+    play(g, [1], 16, () => expect(intent(g, 1)).not.toMatch(new RegExp(`wisp ${close.id}\\b`)));
+    expect(intent(g, 1)).toMatch(new RegExp(`wisp ${far.id}\\b`));
+  });
+
+  it("a gatherer doesn't run from a mask it can't see: one that stands in long grass a few tiles off", () => {
+    const g = start();
+    const at = corner(g, (me, mask) => !grassy(g, me) && grassy(g, mask));
+    put(g, 1, at);
+    const mask = asMask(g, 2, pt(at.x - 6, at.y));
+    wispOf(g, 0, pt(g.board.center.x + 60, g.board.center.y + 60));
+    // It is on the board but not on the bot's screen, and the bot carries on with its wisp.
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    play(g, [1], 1);
+    expect(intent(g, 1)).not.toContain("mask");
+    expect(intent(g, 1)).toContain("wisp");
+    expect(mask.hv!.role).toBe("mask");
+    // On bare earth the same distance off, a mask is seen, and run from.
+    const bare = start(), open = corner(bare, (me, m) => !grassy(bare, me) && !grassy(bare, m) && around(me, 5).some((o) => dark(bare, o) && grassy(bare, o) && cheb(o, m) >= HARVEST.grassSeeMask + 2));
+    put(bare, 1, open);
+    asMask(bare, 2, pt(open.x - 6, open.y));
+    wispOf(bare, 0, pt(bare.board.center.x + 60, bare.board.center.y + 60));
+    expect(bare.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+    play(bare, [1], 1);
+    expect(intent(bare, 1)).toContain("a mask is close");
+  });
+
+  it("a mask goes after the gatherers it can see, and walks its beat when it sees none", () => {
+    const g = start();
+    // The mask on open ground, with a clear row of bare earth to its east, and long grass to stand a gatherer in further off.
+    const at = find(g, (q) => Array.from({ length: 13 }, (_, k) => pt(q.x + k, q.y)).every((o) => dark(g, o) && !grassy(g, o)) && around(q, 9).some((o) => dark(g, o) && grassy(g, o) && cheb(o, q) >= HARVEST.grassSeeMask + 1 && g.board.canSee(q, o)));
+    const mask = asMask(g, 1, at), rival = who(g, 2);
+    wispOf(g, 1, pt(g.board.center.x - 60, g.board.center.y - 60));
+    const order = () => {
+      mask.hv = { ...mask.hv!, charge: null, eat: null, back: -1 };
+      return think(g, 1);
+    };
+    // Twelve tiles off on bare earth is past what a mask sees (ten): it knows nothing of them.
+    put(g, 2, pt(at.x + 12, at.y));
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    order();
+    expect(intent(g, 1)).toContain("on its beat");
+    // A rival wisp lying past what it sees is nothing to it either. One it sees, it goes to eat.
+    const food = wispOf(g, 1, pt(at.x + 11, at.y));
+    order();
+    expect(intent(g, 1)).toContain("on its beat");
+    wispOf(g, 1, pt(at.x + 9, at.y));
+    order();
+    expect(intent(g, 1)).toBe(`harvest mask: to wisp ${food.id}`);
+    wispOf(g, 1, pt(g.board.center.x - 60, g.board.center.y - 60));
+    // Eight tiles off it sees them and goes after them; within the gaze's reach it looks at them.
+    put(g, 2, pt(at.x + 8, at.y));
+    expect(order()).toEqual({ action: { kind: "walk", to: rival.pos } });
+    put(g, 2, pt(at.x + 5, at.y));
+    expect(order()).toEqual({ hv: { k: "gaze", x: rival.pos.x, y: rival.pos.y } });
+    // In long grass more than six tiles off they are hidden from it, however clear the line: it goes to where it last saw them.
+    const grass = around(at, 9).find((o) => dark(g, o) && grassy(g, o) && cheb(o, at) >= HARVEST.grassSeeMask + 1 && g.board.canSee(at, o))!;
+    put(g, 2, grass);
+    expect(g.harvestSees(mask, grass)).toBe(true);
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    order();
+    expect(intent(g, 1)).toContain("to where it last saw someone");
+    expect(intent(g, 1)).not.toContain("after Rival");
+  });
+
+  it("a mask that sees nobody walks its beat between its quarter's braziers, and after a good while takes the mask off", () => {
+    const g = start(), c = g.board.center;
+    // Out in the top quarter, with the one rival at home in the far corner.
+    const mask = asMask(g, 1, find(g, (q) => g.canLand(q) && cheb(q, c) > 40));
+    wispOf(g, 1, pt(c.x + 70, c.y + 70));
+    const beat = new Set<string>();
+    let off = 0;
+    for (let t = 1; t <= 130 && !off; t++) {
+      const cmd = think(g, 1);
+      const to = /on its beat, to the brazier at (\S+)/.exec(intent(g, 1))?.[1];
+      if (to) beat.add(to);
+      if (cmd?.hv?.k === "unmask") off = t;
+      if (cmd) g.command(1, cmd);
+      g.step();
+    }
+    expect(beat.size).toBeGreaterThanOrEqual(3);
+    expect(off).toBeGreaterThan(40);
+    expect(off).toBeLessThanOrEqual(120);
+    play(g, [1], HARVEST.back + 1);
+    expect(mask.hv!.role).toBe("gatherer");
+  });
+
+  it("a mask seen a long way off, by the light of one of the guild's wisps, isn't run from, but that wisp is left alone", () => {
+    const g = start(2);
+    // The mask stands twelve tiles from the bot, three from one of its guild's wisps. The other wisp is further off, the other way.
+    const at = corner(g, (me, mask) => !grassy(g, me) && !grassy(g, mask) && dark(g, pt(mask.x, mask.y + 3)) && dark(g, pt(me.x + 16, me.y)), 12);
+    put(g, 1, at);
+    asMask(g, 2, pt(at.x - 12, at.y));
+    const lit = wispOf(g, 0, pt(at.x - 12, at.y + 3), 0), other = wispOf(g, 0, pt(at.x + 16, at.y), 1);
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+    think(g, 1);
+    expect(intent(g, 1)).not.toContain("mask");
+    expect(intent(g, 1)).toMatch(new RegExp(`wisp ${other.id}\\b`));
+    // With no mask by it, the nearer wisp is the one to fetch.
+    put(g, 2, pt(at.x - 12, at.y - 20));
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    think(g, 1);
+    expect(intent(g, 1)).toMatch(new RegExp(`wisp ${lit.id}\\b`));
+  });
+
+  it("a gatherer in the long grass keeps still while a mask it sees is too far off to see in", () => {
+    const g = start();
+    // In the grass, with a mask on bare earth seven tiles off: the bot sees it, and it can't see the bot.
+    const at = corner(g, (me, mask) => grassy(g, me) && !grassy(g, mask), 7);
+    const bot = put(g, 1, at);
+    asMask(g, 2, pt(at.x - 7, at.y));
+    wispOf(g, 0, pt(g.board.center.x + 60, g.board.center.y + 60));
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+    expect(g.snapshotFor(2).players.some((p) => p.id === 1)).toBe(false);
+    play(g, [1], 4);
+    expect(intent(g, 1)).toBe("harvest: hiding in the long grass, a mask is close");
+    expect(bot.pos).toEqual(at);
+  });
+
+  it("a gatherer gets away from the mark of a mask about to land, when the mark is on its screen", () => {
+    const look = (gap: number) => {
+      const g = start(), c = g.board.center;
+      const at = corner(g, (me, mark) => !grassy(g, me) && g.canLand(mark) && around(me, 5).some((o) => dark(g, o) && grassy(g, o) && cheb(o, mark) >= HARVEST.grassSeeMask + 2), gap);
+      put(g, 1, at);
+      const rival = who(g, 2), mark = pt(at.x - gap, at.y);
+      rival.hv = { ...rival.hv!, role: "landing", since: g.tick, land: mark, quarter: quarterOf(g.shrine.gimmicks.harvest!, mark.x - c.x, mark.y - c.y) };
+      wispOf(g, 0, pt(c.x + 60, c.y + 60));
+      const shown = g.snapshotFor(1).harvest!.marks.length;
+      think(g, 1);
+      return { shown, intent: intent(g, 1) };
+    };
+    // Six tiles off, the mark is in sight: away from it.
+    const close = look(6);
+    expect(close.shown).toBe(1);
+    expect(close.intent).toContain("a mask is close");
+    // Nine tiles off it is past what the bot sees, and the bot carries on.
+    const far = look(9);
+    expect(far.shown).toBe(0);
+    expect(far.intent).not.toContain("mask");
+    expect(far.intent).toContain("wisp");
+  });
+
+  /** A post or a stone (`hops[i]`) with a straight run of bare earth out from it, and nothing else to run to: a bot three tiles out, a mask nine. */
+  const lane = (g: Game, hops: Pt[]) => {
+    for (const [i, a] of hops.entries())
+      for (const d of DIRS) {
+        const out = (k: number) => pt(a.x + d.x * k, a.y + d.y * k);
+        const bare = Array.from({ length: 9 }, (_, k) => out(k + 1)).every((o) => dark(g, o) && !grassy(g, o));
+        if (bare && around(out(3), 4).every((o) => !g.onBand(o)) && [...posts(g), ...stones(g)].every((o) => samePt(o, a) || cheb(o, out(3)) > 8)) return { i, a, z: hops[i ^ 1]!, bot: out(3), mask: out(9) };
+      }
+    throw new Error("no such lane");
+  };
+
+  it("a gatherer with a lantern line at hand gets away from a mask down it", () => {
+    const g = start(), { a, z, bot: at, mask } = lane(g, posts(g));
+    const bot = put(g, 1, at);
+    asMask(g, 2, mask);
+    wispOf(g, 0, find(g, (q) => cheb(q, z) >= 4 && cheb(q, z) <= 8));
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+    play(g, [1], 1);
+    expect(intent(g, 1)).toContain("a mask is close, away down the lantern line");
+    // A stride on, the mask is off its screen. It still takes the line.
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    let rode = false;
+    play(g, [1], 2, () => (rode ||= !!bot.hv!.ride));
+    expect(rode).toBe(true);
+    // It comes off at the far post and gets on with its wisp there.
+    for (let t = 0; t < 20 && bot.hv!.ride; t++) play(g, [1], 1);
+    expect(bot.pos).toEqual(z);
+    play(g, [1], 3, () => expect(cheb(bot.pos, a)).toBeGreaterThan(30));
+    expect(intent(g, 1)).toContain("wisp");
+  });
+
+  it("a gatherer with a teleport stone at hand gets away from a mask through it, and doesn't come back", () => {
+    const g = start(), { a, z, bot: at, mask } = lane(g, stones(g));
+    const bot = put(g, 1, at);
+    asMask(g, 2, mask);
+    wispOf(g, 0, find(g, (q) => cheb(q, z) >= 4 && cheb(q, z) <= 8));
+    play(g, [1], 1);
+    expect(intent(g, 1)).toContain("a mask is close, away through the stone");
+    let landed: Pt | null = null;
+    play(g, [1], 2, () => {
+      if (bot.ported === g.tick) landed = bot.pos;
+    });
+    expect(landed).toEqual(z);
+    // The mask is the width of the map away now. Nothing more about it: the bot is after the wisp on this side.
+    play(g, [1], 4, () => {
+      expect(intent(g, 1)).not.toContain("mask");
+      expect(cheb(bot.pos, a)).toBeGreaterThan(60);
+    });
+    expect(intent(g, 1)).toContain("wisp");
+  });
+
+  it("a gatherer orders a long walk a stretch at a time, and still gets there", () => {
+    const g = start(), bot = who(g, 1);
+    // Its one wisp lies most of the map away from its home.
+    const w = wispOf(g, 0, find(g, (q) => cheb(q, bot.pos) >= 100 && cheb(q, bot.pos) <= 110));
+    let longest = 0, ticks = 0;
+    for (; ticks < 90 && cheb(bot.pos, w.pos) > PULL_REACH; ticks++) {
+      const cmd = think(g, 1);
+      if (cmd?.action?.kind === "walk") longest = Math.max(longest, cheb(bot.pos, cmd.action.to));
+      if (cmd) g.command(1, cmd);
+      g.step();
+    }
+    expect(cheb(bot.pos, w.pos)).toBeLessThanOrEqual(PULL_REACH);
+    // No order reaches further than 26 tiles (the game finds a whole path at once, and a long one is slow to find), but it does stride out.
+    expect(longest).toBeLessThanOrEqual(26);
+    expect(longest).toBeGreaterThan(20);
+  });
+
+  it("a bot choosing where to land looks round the quarter's braziers, and comes down by the rival the look shows", () => {
+    const g = start(), c = g.board.center, plan = g.shrine.gimmicks.harvest!;
+    const bot = put(g, 1, g.arches[0]!), rival = who(g, 2);
+    wispOf(g, 0, pt(c.x - 70, c.y - 70));
+    wispOf(g, 1, pt(c.x + 70, c.y + 70));
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(bot.hv!.role).toBe("choosing");
+    // With no word of a rival it picks a quarter beside the rivals' home.
+    const first = think(g, 1)!;
+    expect(first.hv?.k).toBe("quarter");
+    const q = (first.hv as { q: number }).q;
+    expect([1, 2]).toContain(q);
+    g.command(1, first);
+    g.step();
+    // The rival is out by one of that quarter's braziers, the fourth nearest their home.
+    const sites = g.braziers.map((z) => z.pos).filter((z) => quarterOf(plan, z.x - c.x, z.y - c.y) === q).sort((x, y) => cheb(x, g.braziers.find((z) => z.home === 1)!.pos) - cheb(y, g.braziers.find((z) => z.home === 1)!.pos));
+    put(g, 2, around(sites[3]!, 2).find((o) => g.canLand(o) && !grassy(g, o) && cheb(o, sites[3]!) === 2)!);
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    const looks: Pt[] = [];
+    let land: Pt | null = null;
+    for (let t = 0; t < 12 && !land; t++) {
+      const cmd = think(g, 1);
+      if (cmd?.hv?.k === "hover") looks.push(pt(cmd.hv.x, cmd.hv.y));
+      if (cmd?.hv?.k === "land") land = pt(cmd.hv.x, cmd.hv.y);
+      if (cmd) g.command(1, cmd);
+      g.step();
+    }
+    // Four looks, nearest the rivals' home first, and the fourth finds them.
+    expect(looks).toEqual(sites.slice(0, 4));
+    expect(land).not.toBeNull();
+    expect(cheb(land!, rival.pos)).toBeLessThanOrEqual(6);
+    expect(cheb(land!, rival.pos)).toBeGreaterThanOrEqual(3);
+    expect(bot.hv!.role).toBe("landing");
+  });
+
+  it("a bot going for a mask picks the quarter where its guild last saw a rival out gathering, and looks there first", () => {
+    const three: JoinSpec[] = [...two, { id: 3, guild: 0, name: "Mate" }];
+    const g = start(1, three), c = g.board.center, plan = g.shrine.gimmicks.harvest!;
+    wispOf(g, 0, pt(c.x - 70, c.y - 70));
+    wispOf(g, 1, pt(c.x + 70, c.y + 70));
+    // The rival is out on bare earth in the top quarter, which is not beside their home, and a guild-mate five tiles off sees them.
+    const at = find(g, (q) => quarterOf(plan, q.x - c.x, q.y - c.y) === 0 && !grassy(g, q) && cheb(q, c) > 40 && dark(g, pt(q.x + 5, q.y)) && g.board.canSee(pt(q.x + 5, q.y), q));
+    const rival = put(g, 2, at);
+    put(g, 3, pt(at.x + 5, at.y));
+    expect(g.snapshotFor(3).players.some((p) => p.id === 2)).toBe(true);
+    think(g, 3);
+    const bot = put(g, 1, g.arches[0]!);
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(bot.hv!.role).toBe("choosing");
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    const orders: unknown[] = [];
+    for (let t = 0; t < 3; t++) {
+      const cmd = think(g, 1);
+      orders.push(cmd?.hv);
+      if (cmd) g.command(1, cmd);
+      g.step();
+    }
+    // That quarter; a look at where they were seen; and with the look showing them still there, down beside them.
+    expect(orders.slice(0, 2)).toEqual([{ k: "quarter", q: 0 }, { k: "hover", x: at.x, y: at.y }]);
+    const land = orders[2] as { k: string; x: number; y: number };
+    expect(land.k).toBe("land");
+    expect(cheb(pt(land.x, land.y), rival.pos)).toBeGreaterThanOrEqual(3);
+    expect(cheb(pt(land.x, land.y), rival.pos)).toBeLessThanOrEqual(6);
+  });
+
+  it("a rival seen back on a light band is no longer word of where to land", () => {
+    const three: JoinSpec[] = [...two, { id: 3, guild: 0, name: "Mate" }];
+    const g = start(1, three), c = g.board.center, plan = g.shrine.gimmicks.harvest!;
+    wispOf(g, 0, pt(c.x - 70, c.y - 70));
+    wispOf(g, 1, pt(c.x + 70, c.y + 70));
+    const at = find(g, (q) => quarterOf(plan, q.x - c.x, q.y - c.y) === 0 && !grassy(g, q) && cheb(q, c) > 40 && dark(g, pt(q.x + 5, q.y)) && g.board.canSee(pt(q.x + 5, q.y), q));
+    put(g, 2, at);
+    put(g, 3, pt(at.x + 5, at.y));
+    think(g, 3);
+    // The rival walks out onto a band, where every gatherer sees them.
+    put(g, 2, pt(c.x + 30, c.y + 30));
+    expect(g.onBand(pt(c.x + 30, c.y + 30))).toBe(true);
+    expect(g.snapshotFor(3).players.some((p) => p.id === 2)).toBe(true);
+    think(g, 3);
+    put(g, 1, g.arches[0]!);
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    // Not the quarter they were in: one beside their home, as with no word at all.
+    expect([1, 2]).toContain((think(g, 1)!.hv as { q: number }).q);
+  });
+
+  it("with nobody to be found a bot comes down by a rival wisp that one of its looks showed, not by one it never saw", () => {
+    const g = start(2), c = g.board.center, plan = g.shrine.gimmicks.harvest!;
+    const quarter = (o: Pt) => quarterOf(plan, o.x - c.x, o.y - c.y);
+    put(g, 1, g.arches[0]!);
+    wispOf(g, 0, pt(c.x - 70, c.y - 70), 0);
+    wispOf(g, 0, pt(c.x - 72, c.y - 72), 1);
+    wispOf(g, 1, pt(c.x + 70, c.y + 70), 0);
+    wispOf(g, 1, pt(c.x + 72, c.y + 72), 1);
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    const first = think(g, 1)!;
+    const q = (first.hv as { q: number }).q, home = g.braziers.find((z) => z.home === 1)!.pos;
+    g.command(1, first);
+    g.step();
+    const sites = g.braziers.map((z) => z.pos).filter((z) => quarter(z) === q).sort((x, y) => cheb(x, home) - cheb(y, home));
+    expect(sites).toHaveLength(7);
+    // One rival wisp lies three tiles from the brazier it looks at second. The other, first on the game's list, is out where no look falls.
+    wispOf(g, 1, find(g, (o) => quarter(o) === q && sites.every((z) => cheb(z, o) >= 9)), 0);
+    const shown = wispOf(g, 1, around(sites[1]!, 3).find((o) => dark(g, o) && quarter(o) === q && cheb(o, sites[1]!) === 3 && sites.every((z) => z === sites[1] || cheb(z, o) > 6))!, 1);
+    const looks: Pt[] = [];
+    let land: Pt | null = null;
+    for (let t = 0; t < 12 && !land; t++) {
+      const cmd = think(g, 1);
+      if (cmd?.hv?.k === "hover") looks.push(pt(cmd.hv.x, cmd.hv.y));
+      if (cmd?.hv?.k === "land") land = pt(cmd.hv.x, cmd.hv.y);
+      if (cmd) g.command(1, cmd);
+      g.step();
+    }
+    // It looks at all seven, finds nobody, and lands by the wisp it saw on the way.
+    expect(looks).toEqual(sites);
+    expect(intent(g, 1)).toContain("by a rival wisp");
+    expect(cheb(land!, shown.pos)).toBeLessThanOrEqual(3);
+  });
+
+  it("a bot that doesn't look round (an Easy one) comes straight down by the brazier nearest the rivals' home", () => {
+    const g = start(), c = g.board.center, plan = g.shrine.gimmicks.harvest!;
+    put(g, 1, g.arches[0]!);
+    wispOf(g, 0, pt(c.x - 70, c.y - 70));
+    wispOf(g, 1, pt(c.x + 70, c.y + 70));
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    const blind = () => botCommand(g, 1, { ...BOT_HARD, looks: BOT_EASY.looks }, sure);
+    expect(BOT_EASY.looks).toBe(0);
+    const first = blind()!;
+    const q = (first.hv as { q: number }).q, home = g.braziers.find((z) => z.home === 1)!.pos;
+    g.command(1, first);
+    g.step();
+    const nearest = g.braziers.map((z) => z.pos).filter((z) => quarterOf(plan, z.x - c.x, z.y - c.y) === q).sort((x, y) => cheb(x, home) - cheb(y, home))[0]!;
+    const land = blind()!.hv as { k: string; x: number; y: number };
+    expect(land.k).toBe("land");
+    expect(cheb(pt(land.x, land.y), nearest)).toBeLessThanOrEqual(4);
+  });
+
+  it("a gatherer running past a post breaks step so as not to be carried off, unless the line is its way", () => {
+    const g = start(), a = posts(g)[4]!;
+    const bot = put(g, 1, pt(a.x - 2, a.y)), east = pt(a.x + 10, a.y);
+    const walk = { action: { kind: "walk" as const, to: east } };
+    // The path east runs over the post, and two steps would end on it: one step this tick.
+    expect(g.board.walkPath(bot.pos, east)[1]).toEqual(a);
+    expect(harvestStep(g, bot, walk, null)).toEqual({ action: { kind: "walk", to: pt(a.x - 1, a.y) } });
+    // Meaning to take the line, it walks on.
+    expect(harvestStep(g, bot, walk, a)).toBe(walk);
+    // From a tile further back the second step falls short of the post: no change.
+    put(g, 1, pt(a.x - 3, a.y));
+    expect(harvestStep(g, bot, walk, null)).toBe(walk);
+    // And in play: it runs from one side of the post to the other and is never on the line.
+    put(g, 1, pt(a.x - 2, a.y));
+    wispOf(g, 0, pt(a.x + 14, a.y));
+    let rode = false;
+    play(g, [1], 8, () => (rode ||= !!bot.hv!.ride));
+    expect(rode).toBe(false);
+    expect(bot.pos.x).toBeGreaterThan(a.x);
+  });
+
+  it("a gatherer doesn't pull its wisp over a teleport stone, which would send it across the map", () => {
+    const g = start(), b = g.board;
+    // The brazier a wisp lying at `q` is best taken to, by distance and worth.
+    const pays = g.braziers.filter((z) => z.home !== 1);
+    const best = (q: Pt) => pays.reduce((x, y) => (Math.hypot(q.x - x.pos.x, q.y - x.pos.y) * 1.2 - (x.worth - 1) * 6 <= Math.hypot(q.x - y.pos.x, q.y - y.pos.y) * 1.2 - (y.worth - 1) * 6 ? x : y)).pos;
+    // A stone with the wisp three tiles off on one side and the bot right beside it on the other, toward that brazier:
+    // a pull from where the bot stands would bring the wisp to rest on the stone.
+    let scene: { s: Pt; bot: Pt; wisp: Pt } | null = null;
+    for (const s of stones(g))
+      for (const u of DIRS) {
+        const wisp = pt(s.x - u.x * 3, s.y - u.y * 3), bot = pt(s.x + u.x, s.y + u.y), z = best(wisp);
+        const toward = ((z.x - s.x) * u.x + (z.y - s.y) * u.y) / (Math.hypot(z.x - s.x, z.y - s.y) * Math.hypot(u.x, u.y));
+        const row = [1, 2, 3].map((k) => pt(s.x - u.x * k, s.y - u.y * k));
+        if (!scene && toward > 0.9 && dark(g, bot) && row.every((q) => dark(g, q)) && b.canSee(bot, wisp)) scene = { s, bot, wisp };
+      }
+    expect(scene).not.toBeNull();
+    const bot = put(g, 1, scene!.bot), w = wispOf(g, 0, scene!.wisp);
+    let ported = false;
+    play(g, [1], 14, () => (ported ||= w.ported === g.tick));
+    // The wisp is on its way (or banked and set down again), and it never touched the stone.
+    expect(ported).toBe(false);
+    expect(w.pos).not.toEqual(scene!.wisp);
+    expect(bot.ported).toBeLessThan(0);
+    // The same wisp with the bot coming from behind it: the place it would stand, straight past the wisp toward the
+    // brazier, is across the stone, so it picks another to pull from.
+    const g2 = start(), u = pt(Math.sign(scene!.s.x - scene!.wisp.x), Math.sign(scene!.s.y - scene!.wisp.y));
+    const from = [4, 5, 3, 6].map((k) => pt(scene!.wisp.x - u.x * k, scene!.wisp.y - u.y * k)).find((q) => dark(g2, q));
+    expect(from).toBeDefined();
+    const bot2 = put(g2, 1, from!), w2 = wispOf(g2, 0, scene!.wisp);
+    let ported2 = false;
+    play(g2, [1], 30, () => (ported2 ||= w2.ported === g2.tick));
+    expect(ported2).toBe(false);
+    expect(w2.pos).not.toEqual(scene!.wisp);
+    expect(bot2.ported).toBeLessThan(0);
+  });
+
+  it("a wisp with a thicket between it and the best brazier isn't stood beside for ever: it goes to another", () => {
+    const g = start(), b = g.board;
+    const pays = g.braziers.filter((z) => z.home !== 1);
+    const cost = (q: Pt, z: { pos: Pt; worth: number }) => Math.hypot(q.x - z.pos.x, q.y - z.pos.y) * 1.2 - (z.worth - 1) * 6;
+    // A tile hard against a thicket, with the brazier it would be taken to straight through the thicket.
+    const shut = (q: Pt) => !b.passable(q, Mover.Wisp);
+    const at = find(g, (q) => {
+      const z = pays.reduce((x, y) => (cost(q, x) <= cost(q, y) ? x : y)).pos, d = Math.hypot(z.x - q.x, z.y - q.y);
+      if (d < 12 || d > 30) return false;
+      const ux = (z.x - q.x) / d, uy = (z.y - q.y) / d;
+      // Every tile from two to six along the way, and those beside them, is thicket; and there is room to stand on this side.
+      return [2, 3, 4, 5, 6].every((k) => DIRS.every((o) => shut(pt(Math.round(q.x + ux * k) + o.x, Math.round(q.y + uy * k) + o.y)))) && shut(pt(Math.round(q.x + ux), Math.round(q.y + uy))) && DIRS.filter((o) => dark(g, pt(q.x + o.x, q.y + o.y))).length >= 3;
+    });
+    const w = wispOf(g, 0, at);
+    const bot = put(g, 1, DIRS.map((o) => pt(at.x + o.x, at.y + o.y)).find((q) => dark(g, q))!);
+    let gaveUp = false;
+    play(g, [1], 20, () => (gaveUp ||= intent(g, 1).includes("can't be pulled")));
+    expect(gaveUp).toBe(true);
+    expect(cheb(w.pos, at)).toBeGreaterThanOrEqual(2);
+    expect(bot.action.kind === "staff" || !samePt(bot.pos, bot.prev)).toBe(true);
+  });
+
+  it("a defender beside a mask but not behind it goes round to its back, and strikes from there", () => {
+    const g = start();
+    // Open ground all round the mask, which faces east.
+    const at = find(g, (q) => around(q, 2).every((o) => dark(g, o)));
+    const mask = asMask(g, 2, at), bot = put(g, 1, pt(at.x + 1, at.y));
+    wispOf(g, 0, pt(g.board.center.x + 60, g.board.center.y + 60));
+    bot.hv = { ...bot.hv!, defUntil: g.tick + HARVEST.defFor, flames: HARVEST.flames };
+    // In front of it a strike does nothing: round the back first.
+    const round = think(g, 1)!;
+    expect(round.hv).toBeUndefined();
+    const to = (round.action as { kind: "walk"; to: Pt }).to;
+    expect(round.action!.kind).toBe("walk");
+    expect(cheb(to, at)).toBe(1);
+    expect(isBehind(at, mask.hv!.face, to)).toBe(true);
+    // And in play: a few ticks later the mask is down.
+    play(g, [1], 4);
+    expect(mask.hv!.role).toBe("down");
+  });
+
+  it("two gatherers of a guild don't set out for the same wisp", () => {
+    const three: JoinSpec[] = [...two, { id: 3, guild: 0, name: "Bot2" }];
+    const g = start(2, three);
+    const at = find(g, (q) => [pt(q.x + 1, q.y), pt(q.x + 8, q.y + 2), pt(q.x - 9, q.y + 4)].every((o) => dark(g, o)));
+    put(g, 1, at);
+    put(g, 3, pt(at.x + 1, at.y));
+    const ids = [wispOf(g, 0, pt(at.x + 8, at.y + 2), 0).id, wispOf(g, 0, pt(at.x - 9, at.y + 4), 1).id];
+    // Each thinks in turn on the same tick, as the room has them do.
+    think(g, 1);
+    think(g, 3);
+    const after = [1, 3].map((id) => Number(/wisp (\d+)/.exec(intent(g, id))?.[1]));
+    expect([...after].sort()).toEqual([...ids].sort());
   });
 });
 
