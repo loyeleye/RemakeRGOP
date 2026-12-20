@@ -1161,12 +1161,9 @@ function renderHarvest() {
     const fuel = h.role === "gatherer" && !h.ride && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
     if (fuel) btns.push({ k: "burn", label: "Kindle", ico: "flames", key: "K", tone: "amber", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
     // Beside a lantern line's post: one press to take the line, with no need to find the post's very tile.
-    if (h.post && h.role === "gatherer" && !h.ride) {
-      btns.push({ k: "ride", label: "Ride", ico: "line", key: "L", tip: "Take the lantern line to the far post" });
-      idle ||= "A lantern line: Ride takes you to the far post";
-    }
+    if (h.post && h.role === "gatherer" && !h.ride) btns.push({ k: "ride", label: "Ride", ico: "line", key: "L", tip: "Take the lantern line to the far post" });
   }
-  const idleKey = `${h.role}:${h.kind ?? ""}:${h.def ? 1 : 0}:${h.post ? 1 : 0}`, now = performance.now();
+  const idleKey = `${h.role}:${h.kind ?? ""}:${h.def ? 1 : 0}`, now = performance.now();
   if (idleKey !== hvIdleKey) (hvIdleKey = idleKey), (hvHintUntil = now + HV_HINT_MS);
   const text = need || (now < hvHintUntil ? idle : "");
   const key = JSON.stringify([text, chip, btns, touch]);
