@@ -2527,6 +2527,44 @@ describe("Dark Harvest roles", () => {
   const view = (g: Game, id: number, of = id) => g.snapshotFor(id).players.find((q) => q.id === of)!.hv!;
   const gazing = (g: Game) => g.snapshot().harvest!.gazes.length > 0;
 
+  it("to a mask the cross is a blinding light: it is sent nothing on a band or past one, its own guild's included", () => {
+    const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 4, { harvest: true, roundTicks: 5000 }), c = g.board.center, plan = g.shrine.gimmicks.harvest!;
+    const at = clear(g, 3);
+    mask(g, 1, at.x, at.y);
+    // Guild-mates: one beside the mask, one standing in the light, one in the quarter across the map. And a rival beside it.
+    const onBand = pt(c.x - 30, c.y - 30), across = open(g, c.x, c.y + 50);
+    expect(g.onBand(onBand)).toBe(true);
+    expect(quarterOf(plan, across.x - c.x, across.y - c.y)).toBe(2);
+    set(g, 2, at.x + 2, at.y);
+    set(g, 3, onBand.x, onBand.y);
+    set(g, 4, across.x, across.y);
+    set(g, 5, at.x - 2, at.y);
+    // Wisps the same way: its own guild's beside it, in the light and across the map; a rival's beside it and across the map.
+    const ours = g.wisps.filter((w) => w.guild === 0), theirs = g.wisps.filter((w) => w.guild === 1);
+    const put = (w: (typeof g.wisps)[number], q: { x: number; y: number }) => ((w.pos = w.prev = pt(q.x, q.y)), (w.target = null), w.id);
+    const near = put(ours[0]!, pt(at.x + 1, at.y + 1)), lit = put(ours[1]!, pt(onBand.x + 1, onBand.y + 1)), far = put(ours[2]!, pt(across.x + 1, across.y));
+    for (const w of ours.slice(3)) put(w, pt(across.x, across.y + 1));
+    const rivalNear = put(theirs[0]!, pt(at.x - 1, at.y + 1));
+    for (const w of theirs.slice(1)) put(w, pt(across.x - 1, across.y));
+    expect(g.onBand(pt(onBand.x + 1, onBand.y + 1))).toBe(true);
+    const seen = g.snapshotFor(1);
+    expect(seen.players.map((p) => p.id).sort()).toEqual([1, 2, 5]);
+    expect(seen.wisps.map((w) => w.id).sort((a, b) => a - b)).toEqual([near, rivalNear].sort((a, b) => a - b));
+    expect(seen.wisps.some((w) => w.id === lit || w.id === far)).toBe(false);
+    // Nothing it is sent lies outside its own quarter.
+    const mine = (x: number, y: number) => quarterOf(plan, Math.round(x) - c.x, Math.round(y) - c.y) === 0;
+    expect([...seen.players, ...seen.wisps].every((o) => mine(o.x, o.y))).toBe(true);
+    // A lamplighter of the same guild is still told where all of its own are, in the light or past it.
+    const lamp = g.snapshotFor(2);
+    expect(lamp.players.filter((p) => p.guild === 0).map((p) => p.id).sort()).toEqual([1, 2, 3, 4]);
+    expect([near, lit, far].every((id) => lamp.wisps.some((w) => w.id === id))).toBe(true);
+    // The mask unmasks where it stands, and knows them all again.
+    g.command(1, { hv: { k: "unmask" } });
+    steps(g, HARVEST.back + 2);
+    expect(who(g, 1).hv!.role).toBe("gatherer");
+    expect(g.snapshotFor(1).players.filter((p) => p.guild === 0).map((p) => p.id).sort()).toEqual([1, 2, 3, 4]);
+  });
+
   it("a gatherer at the arch takes a mask: a look, a marked landing, and down they come, unseen until then", () => {
     const g = start(), spot = open(g, 100, 20);
     const p = who(g, 1);

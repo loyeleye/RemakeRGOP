@@ -342,6 +342,9 @@ export function offspringModelReady() {
   return !!offspringModel;
 }
 
+/** A mask's view of the cross: how many tiles the glare spills into its own quarter, how far past a band the light takes to die away, and how strong the spill is at the band's edge. */
+const GLARE = { spill: 4.5, far: 11, wash: 0.92 };
+
 /** How the offspring is drawn: its width in tiles (measured from the model: hands at y 0, facing +Z), and the eye's charge colour. */
 export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 
@@ -1730,6 +1733,10 @@ export class World {
   private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[]; head: THREE.Sprite[]; sparks: { s: THREE.Sprite; u: number; seed: number; off: THREE.Vector3 }[] }[] = [];
   /** Thornwood's blocked sight: a dark sheet over what you can't see, and what it hid. */
   private shroud: { mesh: THREE.Mesh; tex: THREE.DataTexture; known: Uint8Array; now: Uint8Array; key: string; hid: THREE.Object3D[] } | null = null;
+  /** Dark Harvest, as a mask sees it: the cross as a wall of blinding light, with nothing to be seen past it. */
+  private glare: THREE.Mesh | null = null;
+  /** The glare is drawn by itself, over the finished frame: in the main scene its white would bloom across the whole screen. */
+  private glareScene = new THREE.Scene();
   /** Where the viewer just jumped from: kept lit for a moment so they see their own afterimage. */
   private portLit: { x: number; y: number; until: number } | null = null;
   private village: {
@@ -3068,6 +3075,7 @@ export class World {
     let sh = this.shroud;
     if (!me) {
       if (sh) sh.mesh.visible = false;
+      if (this.glare) this.glare.visible = false;
       return;
     }
     if (!sh) {
@@ -3127,6 +3135,7 @@ export class World {
         }
       sh.tex.needsUpdate = true;
     }
+    this.drawGlare(st, time, me);
     const seen = (x: number, y: number) => sh!.now[Math.round(y) * W + Math.round(x)] === 1;
     const hide = (o: THREE.Object3D | undefined) => {
       if (o && o.visible) (o.visible = false, sh!.hid.push(o));
@@ -3135,6 +3144,74 @@ export class World {
     for (const w of st.snap.wisps) if (w.guild !== me.guild && !seen(w.x, w.y)) hide(this.wisps.get(w.id)?.root);
     for (const f of st.snap.fists ?? []) if (!seen(f.x, f.y)) hide(this.maze?.fists.get(f.id)?.root);
     this.wild?.life.each((x, y, o) => { if (!seen(x, y)) hide(o); });
+  }
+
+  /**
+   * What a mask sees of the cross (Ladi, Dec 2026): a blinding light it can't see past. The bands are a
+   * white wall that shimmers; its glare spills a few tiles into the mask's own quarter, washing out
+   * whatever stands right at its edge, and past it the light falls away into a dark with nothing in it.
+   * One sheet over everything, out past the map's rim, drawn from the plan's own numbers so it follows
+   * the bands exactly. Lamplighters, and a mask that is choosing or landing, see the cross as it is.
+   * It is drawn over the finished frame (see `render`), so its colours are the screen's own: no tone
+   * mapping, and no bloom to flood the mask's own quarter with light.
+   */
+  private drawGlare(st: DrawState, time: number, me: DrawState["snap"]["players"][number]) {
+    const plan = st.shrine.gimmicks.harvest, b = st.shrine.board;
+    const quarter = st.snap.harvest && plan && me.hv?.role === "mask" ? me.hv.quarter : undefined;
+    if (quarter === undefined || !plan) {
+      if (this.glare) this.glare.visible = false;
+      return;
+    }
+    if (!this.glare) {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 }, uQuarter: { value: 0 },
+          uSize: { value: new THREE.Vector2(b.width, b.height) }, uCentre: { value: new THREE.Vector2(b.center.x, b.center.y) },
+          uBand: { value: new THREE.Vector3(plan.band[0], plan.band[1], Math.hypot(plan.home, plan.home)) },
+          uLook: { value: new THREE.Vector3(GLARE.spill, GLARE.far, GLARE.wash) },
+          uMe: { value: new THREE.Vector2() },
+        },
+        vertexShader: "varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: `
+          uniform float uTime, uQuarter; uniform vec2 uSize, uCentre, uMe; uniform vec3 uBand, uLook; varying vec2 vAt;
+          void main() {
+            // The tile under this pixel, from the centre of the map: x east, y south, as the plan counts them.
+            vec2 t = vec2(vAt.x + uSize.x * 0.5 - 0.5, uSize.y * 0.5 - vAt.y - 0.5) - uCentre;
+            float m = min(abs(t.x - t.y), abs(t.x + t.y)) * 0.70710678;
+            float e = m - (uBand.x + uBand.y * pow(min(1.0, length(t) / uBand.z), 1.3));
+            float q = -t.y > abs(t.x) ? 0.0 : t.x > abs(t.y) ? 1.0 : t.y > abs(t.x) ? 2.0 : 3.0;
+            bool mine = e > 0.0 && abs(q - uQuarter) < 0.5;
+            // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
+            float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
+            vec3 light = vec3(1.0, 0.985, 0.95) * live;
+            // The mask itself stays a shape against the light when it stands at the very edge: the glare thins just round it.
+            float near = distance(t, uMe + vec2(0.0, -0.3));
+            if (mine) {
+              // Its own quarter: only the glare that spills in, strongest hard against the light.
+              float g = pow(max(0.0, 1.0 - e / uLook.x), 2.4) * uLook.z;
+              gl_FragColor = vec4(light, g * mix(0.25, 1.0, smoothstep(1.5, 3.2, near)));
+              return;
+            }
+            // On a band, or past one: the wall, then nothing.
+            float k = smoothstep(0.0, uLook.y, max(0.0, e));
+            gl_FragColor = vec4(mix(light, vec3(0.012, 0.016, 0.05), k), mix(0.5, 1.0, smoothstep(0.8, 2.2, near)));
+          }`,
+        transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
+      });
+      // Three maps wide, so the wall runs on past the rim and nothing shows beyond it there either.
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(b.width * 3, b.height * 3), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.y = 0.7;
+      mesh.frustumCulled = false;
+      this.glareScene.add(mesh);
+      this.glare = mesh;
+    }
+    this.glare.visible = true;
+    const u = (this.glare.material as THREE.ShaderMaterial).uniforms;
+    u.uTime!.value = time;
+    u.uQuarter!.value = quarter;
+    const k = Math.min(1, st.t);
+    (u.uMe!.value as THREE.Vector2).set(me.px + (me.x - me.px) * k - b.center.x, me.py + (me.y - me.py) * k - b.center.y);
   }
 
   /**
@@ -4322,6 +4399,8 @@ export class World {
     this.ports = [];
     if (this.shroud) (this.scene.remove(this.shroud.mesh), this.shroud.tex.dispose());
     this.shroud = null;
+    if (this.glare) (this.glareScene.remove(this.glare), this.glare.geometry.dispose(), (this.glare.material as THREE.Material).dispose());
+    this.glare = null;
     this.slideY.clear();
     this.nightK = 0;
     this.glowSpans = [];
@@ -7555,6 +7634,15 @@ export class World {
     if (this.maze || st.shrine.gimmicks.nightfall || st.snap.harvest) this.drawShroud(st, time);
     this.renderer.info.reset();
     this.composer.render();
+    if (this.glare && !st.snap.harvest) this.glare.visible = false;
+    if (this.glare?.visible) {
+      // A mask's wall of light, laid over the finished frame.
+      const clear = this.renderer.autoClear;
+      this.renderer.autoClear = false;
+      this.renderer.setRenderTarget(null);
+      this.renderer.render(this.glareScene, this.cam.three);
+      this.renderer.autoClear = clear;
+    }
   }
 }
 

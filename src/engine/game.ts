@@ -2663,13 +2663,14 @@ export class Game {
 
   /**
    * Dark Harvest: is lamplighter `q` on `p`'s screen? As snapshotFor has it: their own guild always; a rival only
-   * in sight, and not when the long grass hides them or they are away through the arch.
+   * in sight, and not when the long grass hides them or they are away through the arch. A mask is the exception
+   * to "always": the cross blinds it, so it sees none of its own guild on a band or past one.
    */
   harvestSeesPlayer(p: Lamplighter, q: Lamplighter): boolean {
     const plan = this.shrine.gimmicks.harvest, c = this.board.center;
     if (!plan || p.id === q.id) return true;
     if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask") return false;
-    if (q.guild === p.guild) return true;
+    if (q.guild === p.guild && (p.hv?.role !== "mask" || harvestQuarter(plan, q.pos.x - c.x, q.pos.y - c.y) === p.hv.quarter)) return true;
     if (!this.harvestSees(p, q.pos)) return false;
     return !(inGrass(plan, q.pos.x - c.x, q.pos.y - c.y) && cheb(p.pos, q.pos) > (p.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee));
   }
@@ -4249,15 +4250,19 @@ export class Game {
         inGrass(plan, Math.round(p.x) - c.x, Math.round(p.y) - c.y) && Math.max(Math.abs(p.x - self.x), Math.abs(p.y - self.y)) > (self.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee);
       // Someone in the arch, coming down or struck out is nowhere to be seen (but by themselves).
       const out = (p: GameSnapshot["players"][number]) => !!p.hv && p.hv.role !== "gatherer" && p.hv.role !== "mask";
+      // To a mask the cross is a blinding light: it sees nothing on a band or past one, its own guild's
+      // lamplighters, masks and wisps included. Everyone else always knows where their own guild is.
+      const blind = self.hv?.role === "mask" ? self.hv.quarter : undefined;
+      const ours = (x: number, y: number) => blind === undefined || harvestQuarter(plan, Math.round(x) - c.x, Math.round(y) - c.y) === blind;
       return {
         ...whole,
         players: whole.players
-          .filter((p) => p.id === id || (!out(p) && (p.guild === guild || (at(p.x, p.y) && !hidden(p)))))
+          .filter((p) => p.id === id || (!out(p) && ((p.guild === guild && ours(p.x, p.y)) || (at(p.x, p.y) && !hidden(p)))))
           .map((p) => (p.id === id || !p.hv ? p : { ...p, hv: { ...p.hv, lock: undefined, hover: undefined, jumpIn: undefined } })),
-        wisps: whole.wisps.filter((w) => w.guild === guild || at(w.x, w.y)),
+        wisps: whole.wisps.filter((w) => (w.guild === guild && ours(w.x, w.y)) || at(w.x, w.y)),
         harvest: {
           cart: cart && at(cart.x, cart.y) ? cart : null,
-          banked: hv.banked.filter((k) => k.guild === guild || at(k.x, k.y)),
+          banked: hv.banked.filter((k) => (k.guild === guild && ours(k.x, k.y)) || at(k.x, k.y)),
           marks: hv.marks.filter((m) => at(m.x, m.y)),
           gazes: hv.gazes.filter((g) => at(g.x, g.y)),
           arches: hv.arches,
