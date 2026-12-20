@@ -1075,7 +1075,7 @@ function renderHarvest() {
       // The arch takes three of a guild at a time, the one inside picking among them.
       if (h.lock) btns.push({ k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true });
       else if (h.full) btns.push({ k: "arch", label: "Arch full", tip: "Three of your guild are behind masks already", off: true });
-      else btns.push({ k: "arch", label: "Mask", tip: "Step inside the arch to pick a mask. Nothing can reach you in there" });
+      else btns.push({ k: "arch", label: "Mask", tip: "Step inside the arch to pick a mask" });
     }
     // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
     const fuel = h.role === "gatherer" && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
@@ -1132,8 +1132,12 @@ const pickOpen = () => !$("mask-pick").hidden;
 function renderMaskPick(h: NonNullable<ReturnType<typeof hvMine>>["hv"] | undefined) {
   const el = $("mask-pick");
   const open = !!h && !tentDone && (h.role === "picking" || (h.role === "gatherer" && tentAsked > 0));
-  // While it is up, what lies under it can't be reached by a key either.
-  if (el.hidden === open) for (const under of document.querySelectorAll<HTMLElement>("#play > .hud, #play > .thumbs, #hv-bar")) under.inert = open;
+  // While it is up, what lies under it can't be reached by a key either, and news from the field stays off it:
+  // on a short screen a message lies right across the masks.
+  if (el.hidden === open) {
+    for (const under of document.querySelectorAll<HTMLElement>("#play > .hud, #play > .thumbs, #hv-bar")) under.inert = open;
+    document.body.classList.toggle("mp-open", open);
+  }
   if (!open) {
     if (!el.hidden) el.hidden = true;
     pickKey = "";
@@ -1177,7 +1181,7 @@ function renderMaskPick(h: NonNullable<ReturnType<typeof hvMine>>["hv"] | undefi
   const m = MASK_NAMES[pickKind];
   $("mp-secs").textContent = String(secs);
   $("mp-hub").classList.toggle("low", secs <= 5);
-  $("mp-safe").textContent = touch ? "Nothing can reach you in here. Tap a mask to read about it." : "Nothing can reach you in here. Point at a mask to read about it, and click to wear it.";
+  $("mp-how").textContent = touch ? "Tap a mask to read about it." : "Point at a mask to read about it, and click to wear it.";
   $("mp-name").textContent = m.name;
   $("mp-does").textContent = m.tip;
   $("mp-stats").replaceChildren(
