@@ -5,7 +5,7 @@
 import { BOT_LEVELS, botCommand, botTraces, type BotStyle } from "../engine/bot.js";
 import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } from "../engine/game.js";
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
-import type { HarvestOrder } from "../engine/harvest.js";
+import { MASK_KINDS, type HarvestOrder, type MaskKind } from "../engine/harvest.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
 import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
@@ -488,8 +488,8 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
  * What each Dark Harvest order carries besides its name. Every order the engine knows has to be listed here
  * (the type sees to that), or the room would drop it and the button for it would do nothing.
  */
-const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "quarter" | "spot" | "wisp" | "player"> = {
-  arch: "nothing", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", eat: "wisp", burn: "wisp", strike: "player",
+const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "mask" | "quarter" | "spot" | "wisp" | "player"> = {
+  arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp", strike: "player",
 };
 
 /** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */
@@ -503,6 +503,9 @@ function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): Harves
   switch (HARVEST_ORDERS[k]) {
     case "nothing":
       return order({});
+    case "mask":
+      // Which mask is taken at the arch: one of the four, or the standard when it doesn't say.
+      return order(MASK_KINDS.includes(r.kind as MaskKind) ? { kind: r.kind } : {});
     case "quarter":
       return int(r.q, 4) ? order({ q: r.q }) : undefined;
     case "spot":

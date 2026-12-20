@@ -24,7 +24,36 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
   maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
   gazeCharge: 5, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 3, jumpEvery: 17,
-  eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3 } as const;
+  eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
+  fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 2, cageShown: 2 } as const;
+
+/** The four masks a lamplighter can take at the arch. */
+export type MaskKind = "standard" | "fist" | "needle" | "cage";
+export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "cage"];
+
+/**
+ * What differs from mask to mask.
+ * `run`: tiles a tick at its fastest (a lamplighter runs 2). `jumps`: only the standard leaps.
+ * `gaze`: what its eye catches once it is charged. "cone" is the run 4 eye's wide cone. "line" is a line a
+ * tile wide, fixed the moment it is aimed, so a step sideways is out of it. "round" is everything within
+ * `len` tiles of where it stands. It charges for `charge` ticks, reaches `len` tiles, and stays on for `hold`
+ * more ticks. `eats`: whether that gaze eats rival wisps. `beside`: whether it can eat a still wisp it stands by.
+ *
+ * The standard is the run 4 eye, and jumps (HARVEST.jump*).
+ * The fist is slow, with a slower gaze that reaches farther. Any rival gatherer within a tile of it, in front or
+ * beside, it grabs and sends home; a defender loses a flame and is thrown `fistFling` tiles back. It can also
+ * wind up for `fistWind` ticks and dash up to `fistDash` tiles, grabbing whoever it reaches; it stops at the edge
+ * of the light, and its grab reaches a tile in. A dash that catches nobody leaves it stuck for `fistStuck` ticks.
+ * The needle eye is half as fast again as a runner. Its gaze doesn't eat wisps.
+ * The cage is slow and rivals don't see it: only from `cageUnseen` ticks into its charge until `cageShown` ticks
+ * after it ends. Its gaze has no aim. It catches everyone and every wisp within two tiles of it.
+ */
+export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {
+  standard: { run: 2, jumps: true, gaze: "cone", charge: HARVEST.gazeCharge, len: HARVEST.gazeLen, hold: HARVEST.gazeHold, eats: true, beside: true },
+  fist: { run: 1, jumps: false, gaze: "cone", charge: 7, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
+  needle: { run: 3, jumps: false, gaze: "line", charge: 3, len: 6, hold: 0, eats: false, beside: true },
+  cage: { run: 1, jumps: false, gaze: "round", charge: 8, len: 2, hold: 0, eats: true, beside: false },
+};
 
 /**
  * The roles. Everyone starts a gatherer. At the curtained arch at home (`arch` tiles past the home
@@ -43,14 +72,16 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
  * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck
  * from behind by a defender is out for `down` ticks, then home, and the arch is shut to them for `lock`.
  * Burning one of your own wisps makes you a defender for `defFor` ticks with `flames` flames.
+ * That is the standard mask. The arch order says which mask is taken, and MASK has how the others differ.
  */
 export type HarvestOrder =
-  | { k: "arch" }
+  | { k: "arch"; kind?: MaskKind }
   | { k: "quarter"; q: number }
   | { k: "hover"; x: number; y: number }
   | { k: "land"; x: number; y: number }
   | { k: "gaze"; x: number; y: number }
   | { k: "jump"; x: number; y: number }
+  | { k: "dash"; x: number; y: number }
   | { k: "eat"; wisp: number }
   | { k: "unmask" }
   | { k: "burn"; wisp: number }
@@ -58,6 +89,8 @@ export type HarvestOrder =
 
 export interface HarvestRole {
   role: "gatherer" | "choosing" | "landing" | "mask" | "down";
+  /** The mask they wear, or last wore. */
+  kind: MaskKind;
   /** The tick this role's clock started (choosing, landing, down). */
   since: number;
   hover: Pt | null;
@@ -80,6 +113,14 @@ export interface HarvestRole {
   jump: { to: Pt; at: number } | null;
   /** The tick it last leapt. */
   jumped: number;
+  /** The fist's dash: the spot it winds up for, and the tick it goes. */
+  dash: { to: Pt; at: number } | null;
+  /** The fist: the ticks it last dashed and last grabbed someone, and the last tick a missed dash leaves it stuck. */
+  dashed: number;
+  grabbed: number;
+  stuck: number;
+  /** The cage: rivals go on seeing it until this tick. */
+  shown: number;
   eat: { wisp: number; since: number } | null;
   /** The tick it began taking the mask off, or -1. */
   back: number;
@@ -97,14 +138,37 @@ const RAD = Math.PI / 180;
 export const turnTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 /**
- * Is `at` inside a mask's gaze from `pos` facing `face`? The run 4 eye's cone: within `gazeLen` tiles,
- * and `gazeCone` degrees either side of where it faces. (What stands in the way is the caller's to check.)
+ * Is `at` inside a mask's gaze from `pos` facing `face`? The run 4 eye's cone: within `len` tiles (`gazeLen`
+ * for the standard mask), and `gazeCone` degrees either side of where it faces. (What stands in the way is the
+ * caller's to check.)
  */
-export function inGaze(pos: Pt, face: number, at: Pt): boolean {
+export function inGaze(pos: Pt, face: number, at: Pt, len: number = HARVEST.gazeLen): boolean {
   const dx = at.x - pos.x, dy = at.y - pos.y;
   if (!dx && !dy) return true;
-  if (Math.hypot(dx, dy) > HARVEST.gazeLen + 0.5) return false;
+  if (Math.hypot(dx, dy) > len + 0.5) return false;
   return Math.abs(turnTo(face, Math.atan2(dy, dx))) <= HARVEST.gazeCone * RAD + 1e-9;
+}
+
+/**
+ * Is `at` on the needle eye's line from `pos` facing `face`? `len` tiles long and one wide: within half a tile
+ * of the line. One step off to the side is out of it.
+ */
+export function inLine(pos: Pt, face: number, at: Pt, len: number): boolean {
+  const dx = at.x - pos.x, dy = at.y - pos.y;
+  if (!dx && !dy) return true;
+  const along = dx * Math.cos(face) + dy * Math.sin(face), off = Math.abs(dy * Math.cos(face) - dx * Math.sin(face));
+  return along > 0 && along <= len + 0.5 && off <= 0.5 + 1e-9;
+}
+
+/** Is `at` under a cage at `pos`: within `len` tiles of it, as a circle on the grid goes? */
+export function inRound(pos: Pt, at: Pt, len: number): boolean {
+  return (at.x - pos.x) ** 2 + (at.y - pos.y) ** 2 <= len * len + len;
+}
+
+/** Is `at` in the gaze of a mask of this kind at `pos` facing `face`? (What stands in the way is the caller's to check.) */
+export function inMaskGaze(kind: MaskKind, pos: Pt, face: number, at: Pt): boolean {
+  const k = MASK[kind];
+  return k.gaze === "cone" ? inGaze(pos, face, at, k.len) : k.gaze === "line" ? inLine(pos, face, at, k.len) : inRound(pos, at, k.len);
 }
 
 /** A mask's facing after one tick of turning toward `to`, by `step` degrees at most. */

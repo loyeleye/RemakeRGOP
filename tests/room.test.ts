@@ -339,6 +339,50 @@ describe("room", () => {
     expect(ada.hv!.back).toBeGreaterThanOrEqual(0);
   });
 
+  it("Dark Harvest: the arch order carries which mask is taken through the room, and the fist's dash goes through too", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players.find((p) => p.name === "Ada")!, bo = game.players.find((p) => p.name === "Bo")!;
+    const order = (c: { send(m: object): void }, hv: object) => {
+      c.send({ t: "act", hv });
+      clock.fire();
+    };
+    ada.pos = ada.prev = game.arches[ada.guild]!;
+    bo.pos = bo.prev = game.arches[bo.guild]!;
+    order(a, { k: "arch", kind: "fist" });
+    // A mask the game doesn't have is the standard one.
+    order(b, { k: "arch", kind: "dragon" });
+    expect([ada.hv!.role, ada.hv!.kind, bo.hv!.role, bo.hv!.kind]).toEqual(["choosing", "fist", "choosing", "standard"]);
+    // Each screen is told its own mask, to draw the right buttons.
+    expect(a.last("tick")!.snap.players.find((p) => p.name === "Ada")!.hv!.kind).toBe("fist");
+    let spot = { x: 0, y: 0 };
+    find: for (let y = 20; y < 60; y++)
+      for (let x = 80; x < 120; x++)
+        if ([-4, -3, -2, -1, 0, 1, 2, 3, 4].every((k) => game.canLand({ x: x + k, y } as never) && game.canLand({ x, y: y + k } as never))) {
+          spot = { x, y };
+          break find;
+        }
+    order(a, { k: "quarter", q: 0 });
+    order(a, { k: "land", ...spot });
+    for (let i = 0; i < HARVEST.warn; i++) clock.fire();
+    expect(ada.hv!.role).toBe("mask");
+    order(a, { k: "dash", x: spot.x + 3, y: spot.y });
+    expect(ada.hv!.dash?.to).toEqual({ x: spot.x + 3, y: spot.y });
+    for (let i = 0; i < HARVEST.fistWind; i++) clock.fire();
+    expect(ada.pos).toEqual({ x: spot.x + 3, y: spot.y });
+    // A dash with no spot is no order.
+    for (let i = 0; i < HARVEST.fistStuck + 1; i++) clock.fire();
+    order(a, { k: "dash", x: spot.x });
+    expect(ada.hv!.dash).toBeNull();
+  });
+
   it("Thornwood Maze is redrawn for every round, and tells each screen which maze it is", () => {
     const clock = manualClock();
     let n = 100;

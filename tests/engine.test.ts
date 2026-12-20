@@ -1,4 +1,4 @@
-import { cartOnLine, grassAt, HARVEST, inGrass, isBehind, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY } from "../src/engine/harvest.js";
+import { cartOnLine, grassAt, HARVEST, inGrass, isBehind, MASK, MASK_KINDS, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -1689,8 +1689,8 @@ describe("Dark Harvest: what the bots go by", () => {
     const int = (n: number) => Math.floor(rnd() * n);
     const grass: Pt[] = [];
     for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (inGrass(plan, x - c.x, y - c.y) && b.passable(pt(x, y), Mover.Walker)) grass.push(pt(x, y));
-    let shown = 0, hidden = 0, inGrassHidden = 0, masks = 0, looks = 0, carts = 0;
-    for (let trial = 0; trial < 100; trial++) {
+    let shown = 0, hidden = 0, inGrassHidden = 0, masks = 0, looks = 0, carts = 0, cagesUnseen = 0, cagesSeen = 0;
+    for (let trial = 0; trial < 160; trial++) {
       // Everyone within a few tiles of one spot, so that sight, grass and the thickets all get their say. A third of the spots are in long grass.
       const hub = trial % 3 === 0 ? grass[int(grass.length)]! : pt(10 + int(b.width - 20), 10 + int(b.height - 20));
       const spot = (reach: number) => {
@@ -1705,7 +1705,10 @@ describe("Dark Harvest: what the bots go by", () => {
         const quarter = quarterOf(plan, p.pos.x - c.x, p.pos.y - c.y), roll = rnd();
         const role = roll < 0.55 ? "gatherer" : roll < 0.75 && quarter >= 0 ? "mask" : roll < 0.87 ? "choosing" : roll < 0.94 ? "landing" : "down";
         const hover = role === "choosing" && rnd() < 0.8 ? spot(9) : null;
-        p.hv = { ...p.hv!, role, quarter: role === "mask" ? quarter : role === "choosing" && hover ? quarterOf(plan, hover.x - c.x, hover.y - c.y) : -1, hover, land: role === "landing" ? spot(9) : null, since: g.tick };
+        // Any of the four masks. A cage may be anywhere in its charge, or just done with one: that is what decides whether rivals see it.
+        const kind = MASK_KINDS[int(4)]!, state = int(4);
+        const charge = kind === "cage" && state === 1 ? { to: p.pos, at: g.tick + int(MASK.cage.charge + 1), burned: [] } : null;
+        p.hv = { ...p.hv!, role, kind, charge, shown: kind === "cage" && state === 2 ? g.tick + 1 + int(2) : 0, quarter: role === "mask" ? quarter : role === "choosing" && hover ? quarterOf(plan, hover.x - c.x, hover.y - c.y) : -1, hover, land: role === "landing" ? spot(9) : null, since: g.tick };
         if (role === "mask") masks++;
         if (hover) looks++;
       }
@@ -1723,6 +1726,11 @@ describe("Dark Harvest: what the bots go by", () => {
             if (want) shown++;
             else hidden++;
             if (!want && g.harvestSees(me, q.pos)) inGrassHidden++;
+            if (q.hv!.role === "mask" && q.hv!.kind === "cage") {
+              // A cage that doesn't show itself is on no rival's screen, however near; one that does is seen as any mask is.
+              if (!g.maskShows(q.hv!)) (expect(want, `trial ${trial}: an unseen cage`).toBe(false), cagesUnseen++);
+              else if (want) cagesSeen++;
+            }
           }
         }
         for (const w of g.wisps) if (w.guild !== me.guild) expect(g.harvestSees(me, w.pos), `trial ${trial}: ${me.id} and wisp ${w.id}`).toBe(sent.wisps.some((o) => o.id === w.id));
@@ -1733,8 +1741,8 @@ describe("Dark Harvest: what the bots go by", () => {
       }
     }
     // The trials have to have tried each case, or the agreement above says little.
-    for (const n of [shown, hidden, inGrassHidden, masks, looks, carts]) expect(n).toBeGreaterThan(20);
-  }, 20000);
+    for (const n of [shown, hidden, inGrassHidden, masks, looks, carts, cagesUnseen, cagesSeen]) expect(n).toBeGreaterThan(20);
+  }, 30000);
 });
 
 describe("Dark Harvest bots know the map, and no more than they see", () => {
@@ -2614,13 +2622,14 @@ describe("Dark Harvest roles", () => {
   const steps = (g: Game, n: number) => {
     for (let i = 0; i < n; i++) g.step();
   };
-  /** Player `id` takes a mask and comes down at (x, y). */
-  const mask = (g: Game, id: number, x: number, y: number) => {
+  /** Player `id` takes a mask (the standard, or the kind named) and comes down at (x, y). */
+  const mask = (g: Game, id: number, x: number, y: number, kind?: MaskKind) => {
     const p = who(g, id), arch = g.arches[p.guild]!;
     p.pos = p.prev = arch;
-    g.command(id, { hv: { k: "arch" } });
+    g.command(id, { hv: kind ? { k: "arch", kind } : { k: "arch" } });
     g.step();
     expect(p.hv!.role).toBe("choosing");
+    expect(p.hv!.kind).toBe(kind ?? "standard");
     g.command(id, { hv: { k: "quarter", q: 0 } });
     g.step();
     g.command(id, { hv: { k: "land", x, y } });
@@ -3062,6 +3071,528 @@ describe("Dark Harvest roles", () => {
     // And the defender's time runs out.
     steps(g, HARVEST.defFor);
     expect(d.hv!.defUntil).toBe(0);
+  });
+
+  // ---- The four masks. The standard is all of the above; these are how the others differ.
+  const home1 = (g: Game) => g.shrine.starts[1]![0]!;
+  const sentHome = (g: Game, id: number) => cheb(who(g, id).pos, home1(g)) <= 3;
+  /** One of guild 1's wisps, set down at (x, y). */
+  const rivalWisp = (g: Game, x: number, y: number, skip = 0) => {
+    const i = g.wisps.map((w, k) => (w.guild === 1 ? k : -1)).filter((k) => k >= 0)[skip]!, w = g.wisps[i]!;
+    w.pos = w.prev = pt(x, y);
+    return { i, w };
+  };
+  /** Player `id` (guild 1) stands at (x, y) and kindles a wisp there: a defender with three flames. */
+  const defender = (g: Game, id: number, x: number, y: number) => {
+    const d = set(g, id, x, y), { i } = rivalWisp(g, x, y + 1, 1);
+    g.command(id, { hv: { k: "burn", wisp: i } });
+    g.step();
+    expect(d.hv!.flames).toBe(HARVEST.flames);
+    return d;
+  };
+
+  it("the arch order says which mask is taken: one of four, the standard when it doesn't say, and everyone who sees a mask is told which it is", () => {
+    const g = start(), spot = open(g, 100, 24);
+    for (const [id, kind] of [[1, "fist"], [2, "needle"], [3, "cage"]] as const) {
+      who(g, id).pos = who(g, id).prev = g.arches[0]!;
+      g.command(id, { hv: { k: "arch", kind } });
+    }
+    g.step();
+    expect([1, 2, 3].map((id) => [who(g, id).hv!.role, who(g, id).hv!.kind])).toEqual([["choosing", "fist"], ["choosing", "needle"], ["choosing", "cage"]]);
+    expect([1, 2, 3].map((id) => view(g, id).kind)).toEqual(["fist", "needle", "cage"]);
+    // A gatherer wears none.
+    expect(view(g, 4).kind).toBeUndefined();
+    // A mask that isn't one of the four is the standard.
+    const g2 = start(), p = who(g2, 1);
+    p.pos = p.prev = g2.arches[0]!;
+    g2.command(1, { hv: { k: "arch", kind: "dragon" as never } });
+    g2.step();
+    expect([p.hv!.role, p.hv!.kind]).toEqual(["choosing", "standard"]);
+    // A rival who sees a mask sees which it is.
+    const g3 = start();
+    mask(g3, 1, spot.x, spot.y, "needle");
+    set(g3, 5, spot.x + 3, spot.y);
+    expect(view(g3, 5, 1).kind).toBe("needle");
+    expect(MASK_KINDS).toEqual(["standard", "fist", "needle", "cage"]);
+  });
+
+  it("the fist and the cage go a tile a tick, the standard two, and the needle eye three: half as fast again as a runner", () => {
+    for (const [kind, run] of [["standard", 2], ["fist", 1], ["needle", 3], ["cage", 1]] as const) {
+      const g = start(), spot = clear(g, 8);
+      const m = mask(g, 1, spot.x, spot.y, kind);
+      expect(m.run, kind).toBe(true);
+      g.command(1, { action: { kind: "walk", to: pt(spot.x + 7, spot.y) } });
+      g.step();
+      expect(m.pos, kind).toEqual(pt(spot.x + run, spot.y));
+      g.step();
+      expect(m.pos, kind).toEqual(pt(spot.x + 2 * run, spot.y));
+      // At a walk every one of them goes a tile a tick.
+      g.command(1, { toggleRun: true });
+      g.step();
+      expect(m.pos, kind).toEqual(pt(spot.x + 2 * run + 1, spot.y));
+      expect(MASK[kind].run).toBe(run);
+    }
+  });
+
+  it("only the standard jumps, only the fist dashes, and only the standard and the needle eye eat a wisp they stand by: an order a mask has no use for is lost", () => {
+    for (const kind of MASK_KINDS) {
+      const g = start(), spot = clear(g, 8);
+      const m = mask(g, 1, spot.x, spot.y, kind), h = m.hv!;
+      // Nobody near: the fist has nothing to grab, the cage nothing to catch.
+      g.command(1, { hv: { k: "jump", x: spot.x + 5, y: spot.y } });
+      g.step();
+      expect(h.jump !== null, `${kind} jump`).toBe(kind === "standard");
+      g.command(1, { action: { kind: "idle" } });
+      g.step();
+      m.pos = m.prev = spot;
+      h.jump = null;
+      g.command(1, { hv: { k: "dash", x: spot.x + 5, y: spot.y } });
+      g.step();
+      expect(h.dash !== null, `${kind} dash`).toBe(kind === "fist");
+      h.dash = null;
+      const { i, w } = rivalWisp(g, spot.x + 1, spot.y);
+      g.command(1, { hv: { k: "eat", wisp: i } });
+      g.step();
+      expect(h.eat !== null, `${kind} eat`).toBe(kind === "standard" || kind === "needle");
+      steps(g, HARVEST.eat);
+      expect(samePt(w.pos, pt(spot.x + 1, spot.y)), `${kind} ate`).toBe(!(kind === "standard" || kind === "needle"));
+    }
+  });
+
+  it("the fist's gaze is the same eye, slower and longer: seven ticks to charge, and it reaches eight tiles", () => {
+    const g = start(), spot = clear(g, 9);
+    const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
+    h.face = 0;
+    const rival = set(g, 5, spot.x + 8, spot.y), beyond = set(g, 6, spot.x + 9, spot.y);
+    const { w } = rivalWisp(g, spot.x + 7, spot.y + 1);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 8, y: spot.y } });
+    steps(g, MASK.fist.charge);
+    expect(view(g, 1).charge).toBe(1);
+    expect(rival.pos).toEqual(pt(spot.x + 8, spot.y));
+    g.step();
+    expect(sentHome(g, 5)).toBe(true);
+    expect(w.pos).not.toEqual(pt(spot.x + 7, spot.y + 1));
+    // Nine tiles off is out of it, for as long as it holds.
+    steps(g, MASK.fist.hold);
+    expect(beyond.pos).toEqual(pt(spot.x + 9, spot.y));
+    expect(h.charge).toBeNull();
+    expect([MASK.fist.charge, MASK.fist.len, MASK.standard.charge, MASK.standard.len]).toEqual([7, 8, HARVEST.gazeCharge, HARVEST.gazeLen]);
+  });
+
+  it("the fist grabs a rival gatherer within a tile of it, in front of it or beside it, and sends them home; not one behind it, and not one two tiles off", () => {
+    const g = start(), spot = clear(g, 6);
+    const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
+    h.face = 0;
+    // Behind it, straight or on the slant: out of its reach.
+    for (const dy of [0, -1, 1]) {
+      const r = set(g, 5, spot.x - 1, spot.y + dy);
+      g.step();
+      expect(r.pos).toEqual(pt(spot.x - 1, spot.y + dy));
+      expect(view(g, 1).grabbed).toBeUndefined();
+    }
+    // Two tiles in front: not yet.
+    set(g, 5, spot.x + 2, spot.y);
+    g.step();
+    expect(sentHome(g, 5)).toBe(false);
+    // Beside it: caught, and it has turned to them.
+    set(g, 5, spot.x, spot.y - 1);
+    g.step();
+    expect(sentHome(g, 5)).toBe(true);
+    expect(view(g, 1).grabbed).toBe(true);
+    expect(deg(h.face)).toBe(-90);
+    g.step();
+    expect(view(g, 1).grabbed).toBeUndefined();
+    // On the move: the step that brings it within a tile of someone has them.
+    h.face = 0;
+    set(g, 6, spot.x + 3, spot.y);
+    g.command(1, { action: { kind: "walk", to: pt(spot.x + 5, spot.y) } });
+    g.step();
+    expect([m.pos, sentHome(g, 6)]).toEqual([pt(spot.x + 1, spot.y), false]);
+    g.step();
+    expect([m.pos, sentHome(g, 6)]).toEqual([pt(spot.x + 2, spot.y), true]);
+    // Its own guild, and a rival mask, it leaves alone.
+    g.command(1, { action: { kind: "idle" } });
+    g.step();
+    const at = m.pos;
+    h.face = 0;
+    set(g, 2, at.x + 1, at.y);
+    const other = mask(g, 5, at.x + 1, at.y - 1);
+    steps(g, 2);
+    expect([m.pos, deg(h.face)]).toEqual([at, 0]);
+    expect([other.hv!.role, other.pos]).toEqual(["mask", pt(at.x + 1, at.y - 1)]);
+    expect(who(g, 2).pos).toEqual(pt(at.x + 1, at.y));
+    expect(view(g, 1).grabbed).toBeUndefined();
+  });
+
+  it("a fist's hand is busy while its eye charges and while it takes the mask off: it grabs nobody then", () => {
+    const g = start(), spot = clear(g, 6);
+    const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
+    h.face = 0;
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    g.step();
+    // Beside it, out of the cone: untouched for as long as the gaze goes on.
+    const r = set(g, 5, spot.x, spot.y - 1);
+    steps(g, MASK.fist.charge + MASK.fist.hold);
+    expect(h.charge).toBeNull();
+    expect(r.pos).toEqual(pt(spot.x, spot.y - 1));
+    // The gaze over, its hand is free.
+    g.step();
+    expect(sentHome(g, 5)).toBe(true);
+    g.command(1, { hv: { k: "unmask" } });
+    g.step();
+    set(g, 5, spot.x, spot.y - 1);
+    steps(g, HARVEST.back - 1);
+    expect(r.pos).toEqual(pt(spot.x, spot.y - 1));
+    expect(h.role).toBe("mask");
+    g.step();
+    expect(h.role).toBe("gatherer");
+    expect(r.pos).toEqual(pt(spot.x, spot.y - 1));
+  });
+
+  it("a grab costs a defender a flame, throws them two tiles back and calls their strike off; the last flame sends them home; from behind they put the fist out", () => {
+    const g = start(), spot = clear(g, 6);
+    const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
+    h.face = 0;
+    const d = defender(g, 5, spot.x + 4, spot.y);
+    for (const flames of [2, 1]) {
+      if (flames === 2) {
+        // They are at its front, and order the strike there.
+        d.pos = d.prev = pt(spot.x + 1, spot.y);
+        g.command(5, { hv: { k: "strike", id: 1 } });
+        g.step();
+      } else {
+        // They order the strike from three tiles off and run in at its front.
+        g.command(5, { hv: { k: "strike", id: 1 } });
+        g.step();
+        expect([d.pos, d.hv!.strike, d.hv!.flames]).toEqual([pt(spot.x + 1, spot.y), 1, 2]);
+        g.step();
+      }
+      expect(d.hv!.flames).toBe(flames);
+      expect(d.pos).toEqual(pt(spot.x + 1 + HARVEST.fistFling, spot.y));
+      expect(d.hv!.strike).toBeNull();
+      expect(view(g, 1).grabbed).toBe(true);
+      // Thrown clear, they are out of its reach, and nothing more happens until they come again.
+      steps(g, 2);
+      expect(d.hv!.flames).toBe(flames);
+      expect(d.pos).toEqual(pt(spot.x + 1 + HARVEST.fistFling, spot.y));
+    }
+    d.pos = d.prev = pt(spot.x + 1, spot.y);
+    g.step();
+    expect(sentHome(g, 5)).toBe(true);
+    expect(d.hv!.defUntil).toBe(0);
+    // A defender again, and this time from behind: the fist can't reach them there, and goes out.
+    const d2 = defender(g, 6, spot.x - 4, spot.y);
+    d2.pos = d2.prev = pt(spot.x - 1, spot.y);
+    g.command(6, { hv: { k: "strike", id: 1 } });
+    g.step();
+    expect(d2.hv!.flames).toBe(HARVEST.flames);
+    expect(h.role).toBe("down");
+  });
+
+  it("the fist's dash: three ticks winding up, then four tiles straight, grabbing whoever it comes within a tile of", () => {
+    const g = start(), spot = clear(g, 8);
+    const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
+    h.face = Math.PI / 2;
+    // One rival four tiles east, and one two tiles behind it to watch.
+    const rival = set(g, 5, spot.x + 4, spot.y);
+    set(g, 6, spot.x - 1, spot.y - 2);
+    g.command(1, { hv: { k: "dash", x: spot.x + 6, y: spot.y } });
+    steps(g, HARVEST.fistWind);
+    // Winding up, it stands and turns to where it will go: the tell. Anyone who sees it sees that.
+    expect(m.pos).toEqual(spot);
+    expect(deg(h.face)).toBe(0);
+    expect(view(g, 1).wind).toBe(1);
+    expect(view(g, 6, 1).wind).toBe(1);
+    expect(rival.pos).toEqual(pt(spot.x + 4, spot.y));
+    g.step();
+    // Off it goes, and stops where it has them: a tile short of where they stood.
+    expect(m.pos).toEqual(pt(spot.x + 3, spot.y));
+    expect(m.prev).toEqual(spot);
+    expect(sentHome(g, 5)).toBe(true);
+    const v = view(g, 1);
+    expect([v.wind, v.dashed, v.grabbed, v.stuck]).toEqual([undefined, true, true, undefined]);
+    // It can go again at once.
+    g.command(1, { action: { kind: "walk", to: pt(spot.x + 4, spot.y) } });
+    g.step();
+    expect(m.pos).toEqual(pt(spot.x + 4, spot.y));
+    // A new aim while it winds up moves the dash and doesn't begin it again; a walk order calls it off.
+    m.pos = m.prev = spot;
+    g.command(1, { action: { kind: "idle" } });
+    g.step();
+    h.face = 0;
+    g.command(1, { hv: { k: "dash", x: spot.x + 6, y: spot.y } });
+    g.step();
+    g.command(1, { hv: { k: "dash", x: spot.x, y: spot.y + 6 } });
+    steps(g, HARVEST.fistWind);
+    expect(m.pos).toEqual(pt(spot.x, spot.y + 4));
+    g.step();
+    steps(g, HARVEST.fistStuck);
+    g.command(1, { hv: { k: "dash", x: spot.x, y: spot.y - 6 } });
+    g.step();
+    g.command(1, { action: { kind: "walk", to: pt(spot.x + 1, spot.y + 4) } });
+    steps(g, HARVEST.fistWind + 1);
+    expect(h.dash).toBeNull();
+    expect(m.pos).toEqual(pt(spot.x + 1, spot.y + 4));
+    expect(view(g, 1).stuck).toBeUndefined();
+  });
+
+  it("a dash that catches nobody leaves the fist stuck for three ticks, its back open: it takes no order, and a defender behind it puts it out", () => {
+    const g = start(), spot = clear(g, 8);
+    const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
+    h.face = 0;
+    // Aimed far off: four tiles and no farther. Aimed nearer: as far as its aim.
+    g.command(1, { hv: { k: "dash", x: spot.x + 30, y: spot.y } });
+    steps(g, HARVEST.fistWind + 1);
+    expect(m.pos).toEqual(pt(spot.x + HARVEST.fistDash, spot.y));
+    expect(view(g, 1).stuck).toBe(HARVEST.fistStuck);
+    expect(view(g, 1).grabbed).toBeUndefined();
+    // Someone walks up to its front while it lies there: it can't grab. Orders are lost.
+    const walker = set(g, 5, m.pos.x + 1, m.pos.y);
+    for (let left = HARVEST.fistStuck - 1; left >= 0; left--) {
+      g.command(1, { action: { kind: "walk", to: spot } });
+      g.step();
+      expect(m.pos).toEqual(pt(spot.x + HARVEST.fistDash, spot.y));
+      expect(walker.pos).toEqual(pt(m.pos.x + 1, m.pos.y));
+      expect(view(g, 1).stuck).toBe(left || undefined);
+    }
+    // Then it lifts, and has them.
+    g.step();
+    expect(sentHome(g, 5)).toBe(true);
+    // A shorter aim.
+    m.pos = m.prev = spot;
+    h.face = 0;
+    g.command(1, { hv: { k: "dash", x: spot.x + 2, y: spot.y } });
+    steps(g, HARVEST.fistWind + 1);
+    expect(m.pos).toEqual(pt(spot.x + 2, spot.y));
+    expect(view(g, 1).stuck).toBe(HARVEST.fistStuck);
+    // Stuck, it faces the way it went, and a defender who steps in behind puts it out.
+    const d = defender(g, 6, spot.x - 3, spot.y);
+    expect(view(g, 1).stuck).toBe(HARVEST.fistStuck - 1);
+    d.pos = d.prev = pt(spot.x + 1, spot.y);
+    g.command(6, { hv: { k: "strike", id: 1 } });
+    g.step();
+    expect(h.role).toBe("down");
+    expect(d.hv!.flames).toBe(HARVEST.flames);
+  });
+
+  it("a dash stops at the edge of the light, and from there its grab reaches a tile in and no more", () => {
+    const g = start();
+    // Dark ground in the top quarter with the light three tiles to its east, along open ground.
+    let spot: Pt | null = null;
+    for (let y = 40; y < 80 && !spot; y++)
+      for (let x = 100; x < 180 && !spot; x++) {
+        const row = [0, 1, 2, 3, 4, 5].map((k) => pt(x + k, y));
+        if (row.slice(0, 3).every((q) => g.canLand(q)) && row.slice(3).every((q) => g.onBand(q) && g.board.passable(q, Mover.Walker)) && row.every((q) => g.board.canSee(row[0]!, q))) spot = row[0]!;
+      }
+    expect(spot).not.toBeNull();
+    const m = mask(g, 1, spot!.x, spot!.y, "fist"), h = m.hv!;
+    for (const [off, caught] of [[4, false], [3, true]] as const) {
+      m.pos = m.prev = spot!;
+      h.face = 0;
+      h.stuck = 0;
+      const rival = set(g, 5, spot!.x + off, spot!.y);
+      g.command(1, { hv: { k: "dash", x: spot!.x + 5, y: spot!.y } });
+      steps(g, HARVEST.fistWind + 1);
+      // Its last dark tile, whatever it was aimed at.
+      expect(m.pos).toEqual(pt(spot!.x + 2, spot!.y));
+      expect(g.canLand(m.pos)).toBe(true);
+      expect(sentHome(g, 5), `a rival ${off - 2} tiles into the light`).toBe(caught);
+      expect(view(g, 1).stuck).toBe(caught ? undefined : HARVEST.fistStuck);
+      if (!caught) expect(rival.pos).toEqual(pt(spot!.x + off, spot!.y));
+    }
+  });
+
+  it("the needle eye's gaze: three ticks, then a line six tiles long and one wide, once; a tile to the side is out of it, and it eats no wisp", () => {
+    const g = start(), spot = clear(g, 8);
+    const m = mask(g, 1, spot.x, spot.y, "needle"), h = m.hv!;
+    h.face = Math.PI;
+    const far = set(g, 5, spot.x + 6, spot.y), beside = set(g, 6, spot.x + 3, spot.y + 1);
+    const { w } = rivalWisp(g, spot.x + 2, spot.y);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 4, y: spot.y } });
+    g.step();
+    // It looks down the line at once, however far round that is: there is no turning to wait for.
+    expect(deg(h.face)).toBe(0);
+    expect(view(g, 1).charge).toBe(MASK.needle.charge);
+    steps(g, MASK.needle.charge - 1);
+    expect(view(g, 1).charge).toBe(1);
+    expect(far.pos).toEqual(pt(spot.x + 6, spot.y));
+    expect(gazing(g)).toBe(false);
+    g.step();
+    // Six tiles along: caught. A tile off the line: untouched. The wisp on the line: still there.
+    expect(sentHome(g, 5)).toBe(true);
+    expect(beside.pos).toEqual(pt(spot.x + 3, spot.y + 1));
+    expect(w.pos).toEqual(pt(spot.x + 2, spot.y));
+    expect(g.snapshot().harvest!.gazes).toEqual([{ x: spot.x, y: spot.y, face: h.face, kind: "needle" }]);
+    // One tick, and it is done.
+    g.step();
+    expect(gazing(g)).toBe(false);
+    expect(h.charge).toBeNull();
+    // Seven tiles along is past its end, and behind it is not on its line.
+    const past = set(g, 5, spot.x + 7, spot.y), behind = set(g, 6, spot.x - 2, spot.y);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 4, y: spot.y } });
+    steps(g, MASK.needle.charge + 1);
+    expect(gazing(g)).toBe(true);
+    expect(past.pos).toEqual(pt(spot.x + 7, spot.y));
+    expect(behind.pos).toEqual(pt(spot.x - 2, spot.y));
+    expect([MASK.needle.charge, MASK.needle.len, MASK.needle.eats]).toEqual([3, 6, false]);
+  });
+
+  it("the needle eye's line is fixed when it is aimed: a step sideways gets out of it, and a new aim begins the charge again", () => {
+    const g = start(), spot = clear(g, 8);
+    const m = mask(g, 1, spot.x, spot.y, "needle"), h = m.hv!;
+    const rival = set(g, 5, spot.x + 4, spot.y);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 4, y: spot.y } });
+    steps(g, 2);
+    // They step one tile to the side with a tick to spare.
+    rival.pos = rival.prev = pt(spot.x + 4, spot.y + 1);
+    steps(g, 2);
+    expect(gazing(g)).toBe(true);
+    expect(rival.pos).toEqual(pt(spot.x + 4, spot.y + 1));
+    // On the slant too: the line to (4, 4) passes through (2, 2), and not through the tiles beside it.
+    g.step();
+    const onIt = set(g, 5, spot.x + 2, spot.y + 2), off = set(g, 6, spot.x + 3, spot.y + 2);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 4, y: spot.y + 4 } });
+    steps(g, 2);
+    // Aimed again while it charges: the whole charge again, down the new line.
+    g.command(1, { hv: { k: "gaze", x: spot.x + 4, y: spot.y + 4 } });
+    g.step();
+    expect(view(g, 1).charge).toBe(MASK.needle.charge);
+    steps(g, MASK.needle.charge - 1);
+    expect(onIt.pos).toEqual(pt(spot.x + 2, spot.y + 2));
+    g.step();
+    expect(sentHome(g, 5)).toBe(true);
+    expect(off.pos).toEqual(pt(spot.x + 3, spot.y + 2));
+    expect(deg(h.face)).toBe(45);
+    // A walk order calls it off.
+    set(g, 5, spot.x + 2, spot.y + 2);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 4, y: spot.y + 4 } });
+    g.step();
+    g.command(1, { action: { kind: "walk", to: pt(spot.x - 3, spot.y) } });
+    steps(g, MASK.needle.charge + 1);
+    expect(sentHome(g, 5)).toBe(false);
+    expect(m.pos).toEqual(pt(spot.x - 3, spot.y));
+  });
+
+  it("a cage lands on a mark like any other mask, and then nothing is there: rivals aren't sent it, and its own guild is", () => {
+    const g = start(), spot = clear(g, 6);
+    const p = who(g, 1);
+    p.pos = p.prev = g.arches[0]!;
+    g.command(1, { hv: { k: "arch", kind: "cage" } });
+    g.step();
+    g.command(1, { hv: { k: "quarter", q: 0 } });
+    g.step();
+    g.command(1, { hv: { k: "land", x: spot.x, y: spot.y } });
+    g.step();
+    const rival = set(g, 5, spot.x + 2, spot.y);
+    expect(g.snapshotFor(5).harvest!.marks).toHaveLength(1);
+    steps(g, HARVEST.warn);
+    expect(p.hv!.role).toBe("mask");
+    expect(g.snapshotFor(5).harvest!.marks).toHaveLength(0);
+    const sees = (id: number) => g.snapshotFor(id).players.some((q) => q.id === 1);
+    expect(sees(5)).toBe(false);
+    expect(g.harvestSeesPlayer(rival, p)).toBe(false);
+    // Its own guild knows where it is, and that nobody else does. So does the cage.
+    expect(view(g, 2, 1).unseen).toBe(true);
+    expect(view(g, 1).unseen).toBe(true);
+    // It walks, a tile a tick, and still nobody is sent it; nor is a rival mask standing by.
+    const eye = mask(g, 6, spot.x, spot.y + 3);
+    g.command(1, { action: { kind: "walk", to: pt(spot.x + 1, spot.y) } });
+    steps(g, 2);
+    expect(p.pos).toEqual(pt(spot.x + 1, spot.y));
+    expect([sees(5), sees(6), g.harvestSeesPlayer(eye, p)]).toEqual([false, false, false]);
+    // The whole snapshot, which is what someone watching is sent, has it.
+    expect(g.snapshot().players.find((q) => q.id === 1)?.hv?.kind).toBe("cage");
+  });
+
+  it("a cage's gaze: unseen for two ticks, seen for six, then it catches everyone within two tiles and eats the wisps there; seen two ticks more, and gone", () => {
+    const g = start(), spot = clear(g, 6);
+    const m = mask(g, 1, spot.x, spot.y, "cage"), h = m.hv!;
+    const under = set(g, 5, spot.x + 2, spot.y + 1), clearOf = set(g, 6, spot.x + 3, spot.y);
+    const { w } = rivalWisp(g, spot.x - 1, spot.y - 1), out = rivalWisp(g, spot.x - 2, spot.y - 2, 1).w;
+    const sees = (id: number) => g.snapshotFor(id).players.some((q) => q.id === 1);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.cageUnseen);
+    expect([sees(5), sees(6)]).toEqual([false, false]);
+    expect(view(g, 1).charge).toBe(MASK.cage.charge - 1);
+    g.step();
+    // Now they see it, and how long they have.
+    expect([sees(5), sees(6), g.harvestSeesPlayer(under, m)]).toEqual([true, true, true]);
+    expect(view(g, 5, 1).charge).toBe(MASK.cage.charge - HARVEST.cageUnseen);
+    expect(view(g, 5, 1).unseen).toBeUndefined();
+    // Asked again, it goes on with the charge it has.
+    g.command(1, { hv: { k: "gaze", x: spot.x, y: spot.y } });
+    steps(g, MASK.cage.charge - HARVEST.cageUnseen - 1);
+    expect(view(g, 1).charge).toBe(1);
+    expect(under.pos).toEqual(pt(spot.x + 2, spot.y + 1));
+    expect(gazing(g)).toBe(false);
+    g.step();
+    // Down it comes. Within two tiles: home, and the wisp eaten. Three tiles off, and a wisp on the far slant: untouched.
+    expect(sentHome(g, 5)).toBe(true);
+    expect(clearOf.pos).toEqual(pt(spot.x + 3, spot.y));
+    expect(w.pos).not.toEqual(pt(spot.x - 1, spot.y - 1));
+    expect(out.pos).toEqual(pt(spot.x - 2, spot.y - 2));
+    expect(g.snapshot().harvest!.gazes).toEqual([{ x: spot.x, y: spot.y, face: h.face, kind: "cage" }]);
+    expect(m.pos).toEqual(spot);
+    // Seen for the catch and two ticks after, then unseen again.
+    expect(sees(6)).toBe(true);
+    steps(g, HARVEST.cageShown);
+    expect(sees(6)).toBe(true);
+    expect(gazing(g)).toBe(false);
+    g.step();
+    expect(sees(6)).toBe(false);
+    expect([MASK.cage.charge, MASK.cage.len, HARVEST.cageUnseen]).toEqual([8, 2, 2]);
+  });
+
+  it("a cage that walks off in the middle of its charge catches nobody: unseen still if it hadn't shown itself, and seen a moment longer if it had", () => {
+    const g = start(), spot = clear(g, 6);
+    const m = mask(g, 1, spot.x, spot.y, "cage");
+    const rival = set(g, 5, spot.x + 1, spot.y);
+    const sees = () => g.snapshotFor(5).players.some((q) => q.id === 1);
+    // Called off before it showed: nobody ever saw it.
+    g.command(1, { hv: { k: "gaze", x: spot.x, y: spot.y } });
+    g.step();
+    g.command(1, { action: { kind: "walk", to: pt(spot.x - 1, spot.y) } });
+    for (let i = 0; i < MASK.cage.charge + 2; i++) {
+      g.step();
+      expect(sees()).toBe(false);
+    }
+    expect(rival.pos).toEqual(pt(spot.x + 1, spot.y));
+    // Called off once it has shown: it stays seen for the tick it gives up and two more.
+    g.command(1, { hv: { k: "gaze", x: spot.x, y: spot.y } });
+    steps(g, HARVEST.cageUnseen + 2);
+    expect(sees()).toBe(true);
+    // (It stays close by, so that the long grass has no say in who sees it.)
+    g.command(1, { action: { kind: "walk", to: pt(spot.x, spot.y - 1) } });
+    g.step();
+    expect(m.pos).toEqual(pt(spot.x, spot.y - 1));
+    expect(m.hv!.charge).toBeNull();
+    expect(sees()).toBe(true);
+    steps(g, HARVEST.cageShown);
+    expect(sees()).toBe(true);
+    g.step();
+    expect(sees()).toBe(false);
+    steps(g, MASK.cage.charge);
+    expect(rival.pos).toEqual(pt(spot.x + 1, spot.y));
+  });
+
+  it("a defender can't go for a cage they can't see; once it shows, a strike from behind puts it out before it comes down", () => {
+    const g = start(), spot = clear(g, 6);
+    const m = mask(g, 1, spot.x, spot.y, "cage"), h = m.hv!;
+    h.face = 0;
+    const d = defender(g, 5, spot.x - 1, spot.y);
+    g.command(5, { hv: { k: "strike", id: 1 } });
+    steps(g, 2);
+    expect(h.role).toBe("mask");
+    expect(d.hv!.strike).toBeNull();
+    g.command(1, { hv: { k: "gaze", x: spot.x, y: spot.y } });
+    steps(g, HARVEST.cageUnseen + 1);
+    g.command(5, { hv: { k: "strike", id: 1 } });
+    g.step();
+    expect(h.role).toBe("down");
+    expect(h.charge).toBeNull();
+    steps(g, MASK.cage.charge);
+    expect(d.pos).toEqual(pt(spot.x - 1, spot.y));
+    expect(d.hv!.flames).toBe(HARVEST.flames);
   });
 });
 
