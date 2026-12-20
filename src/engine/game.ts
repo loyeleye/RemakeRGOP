@@ -3662,9 +3662,21 @@ export class Game {
     return this.darkUntil > this.tick && this.tick >= this.darkAt;
   }
 
-  /** Is this spot lit: near the brazier, any orb, or a solar charged orb? */
+  /**
+   * Where the round's fire stands, for the light it gives in the dark: the brazier in the middle, or in Bonfire the
+   * fire itself, wherever it has got to (it glides from one hearth to the next, and its light goes with it).
+   */
+  fireSpot(): { x: number; y: number } {
+    if (!this.opts.bonfire) return this.board.center;
+    const to = this.bonfireAt, from = this.bonfireFrom;
+    if (!this.bonfireMoving() || !from) return to;
+    const of = this.shrine.bonfireTravel || BONFIRE.travel, k = Math.max(0, Math.min(1, (of - (this.bonfireArrives - this.tick)) / of));
+    return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
+  }
+
+  /** Is this spot lit: near the fire, any orb, or a solar charged orb? */
   lit(at: Pt) {
-    const c = this.board.center;
+    const c = this.fireSpot();
     if (Math.hypot(at.x - c.x, at.y - c.y) <= POWER.lightBrazier) return true;
     return this.wisps.some((w) => Math.hypot(at.x - w.pos.x, at.y - w.pos.y) <= (w.solar > this.tick ? POWER.lightSolar : POWER.lightOrb));
   }

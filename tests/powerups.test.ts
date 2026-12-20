@@ -657,6 +657,68 @@ describe("power-ups", () => {
     expect(g.isDark()).toBe(false);
   });
 
+  it("Darkness in Bonfire: the light is the fire's, where it burns and as it glides, and not the middle of the map's", () => {
+    // A round whose first fire is lit well away from the middle of the board.
+    let g!: Game;
+    for (let seed = 1; seed < 30; seed++) {
+      g = new Game(shrineFor("thornwood-maze", 2), duo, seed, 2, { bonfire: true, powerups: true, roundTicks: 9000 });
+      g.step();
+      if (Math.hypot(g.bonfireAt.x - g.board.center.x, g.bonfireAt.y - g.board.center.y) > POWER.lightBrazier + 6) break;
+    }
+    const mid = g.board.center, fire = { ...g.bonfireAt };
+    expect(Math.hypot(fire.x - mid.x, fire.y - mid.y)).toBeGreaterThan(POWER.lightBrazier + 6);
+    // Every orb far from both, so only the fire can light anything.
+    const park = () => {
+      for (const w of g.wisps) w.pos = w.prev = pt(2, 2);
+    };
+    park();
+    g.darkAt = g.tick;
+    g.darkUntil = g.tick + 5000;
+    expect(g.isDark()).toBe(true);
+    expect(g.fireSpot()).toEqual(fire);
+    expect(g.lit(pt(fire.x + POWER.lightBrazier, fire.y))).toBe(true);
+    expect(g.lit(pt(fire.x + POWER.lightBrazier + 1, fire.y))).toBe(false);
+    expect(g.lit(mid)).toBe(false);
+    // Stood by the fire you keep warm; stood in the middle of the map you don't.
+    const a = player(g, 1), b = player(g, 2);
+    a.pos = a.prev = pt(fire.x + 1, fire.y);
+    b.pos = b.prev = pt(mid.x, mid.y);
+    a.warmth = b.warmth = 100;
+    g.step();
+    expect(a.warmth).toBe(100);
+    expect(b.warmth).toBe(100 - POWER.warmthDrain);
+    // The fire sets off for its next hearth: its light goes with it, off the old hearth and not yet on the new one.
+    let n = 0;
+    while (!g.bonfireMoving() && n++ < 2000) {
+      park();
+      g.step();
+    }
+    expect(g.bonfireMoving()).toBe(true);
+    const to = { ...g.bonfireAt }, from = { ...g.bonfireFrom! };
+    expect(from).toEqual(fire);
+    const far = Math.hypot(to.x - from.x, to.y - from.y);
+    expect(far).toBeGreaterThan(POWER.lightBrazier * 2);
+    let last = -1;
+    while (g.bonfireMoving()) {
+      const at = g.fireSpot(), gone = Math.hypot(at.x - from.x, at.y - from.y);
+      // On the line between the two hearths, and further along it every tick.
+      expect(gone + Math.hypot(to.x - at.x, to.y - at.y)).toBeCloseTo(far, 6);
+      expect(gone).toBeGreaterThan(last);
+      last = gone;
+      expect(g.lit(pt(Math.round(at.x), Math.round(at.y)))).toBe(true);
+      // What the client is told is enough to draw the light in the same place.
+      const s = g.snapshot().bonfire!;
+      const k = s.travel / s.travelOf;
+      expect(s.from!.x + (s.x - s.from!.x) * k).toBeCloseTo(at.x, 6);
+      expect(s.from!.y + (s.y - s.from!.y) * k).toBeCloseTo(at.y, 6);
+      park();
+      g.step();
+    }
+    expect(g.fireSpot()).toEqual(to);
+    expect(g.lit(pt(to.x, to.y))).toBe(true);
+    expect(g.lit(pt(from.x, from.y))).toBe(false);
+  });
+
   it("tokens: arrive at random around the slider's average (short gaps most common), 2 ticks to 3x apart", () => {
     // The gaps between new tokens, with each one picked up at once so the field never fills.
     const g = new Game(openShrine(), duo, 7, 1, { powerups: true, tokenGap: 20, roundTicks: 5000 });

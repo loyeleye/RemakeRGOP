@@ -22,6 +22,7 @@ import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, 
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
 import { bandHalf, grassAt, inBand, RAIL_FAT, HARVEST } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
+import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
@@ -145,10 +146,22 @@ export class Camera {
     return { x: hit.x + (b ? b.width / 2 : 13), y: hit.z + (b ? b.height / 2 : 13) };
   }
 
+  private clip = new THREE.Vector4();
+
+  /**
+   * Where a spot is on the screen. A spot behind the camera has no place on it: the usual divide would mirror it back
+   * into view (on a big map, with the camera close in, that is anything far enough south). See clipToScreen.
+   */
   toScreen(tx: number, ty: number, h = 0) {
-    const b = this.board;
-    const v = new THREE.Vector3(tx - (b ? b.width / 2 : 13), h, ty - (b ? b.height / 2 : 13)).project(this.three);
-    return { x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h };
+    const b = this.board, cam = this.three;
+    const v = this.clip.set(tx - (b ? b.width / 2 : 13), h, ty - (b ? b.height / 2 : 13), 1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);
+    return clipToScreen(v.x, v.y, v.w, this.w, this.h);
+  }
+
+  /** Is this spot in front of the camera, where it can be seen at all? */
+  inFront(tx: number, ty: number, h = 0) {
+    const b = this.board, cam = this.three;
+    return this.clip.set(tx - (b ? b.width / 2 : 13), h, ty - (b ? b.height / 2 : 13), 1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix).w > 1e-4;
   }
 
   clamp(board: Board) {
