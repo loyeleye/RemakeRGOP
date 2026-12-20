@@ -4273,8 +4273,12 @@ export class Game {
     const W = this.board.width;
     const seen = sightOf(this.board, whole, this.hedges.map((h) => h.tiles), id);
     if (!seen) return whole;
-    const guild = whole.players.find((p) => p.id === id)!.guild;
+    const self = whole.players.find((p) => p.id === id)!, guild = self.guild;
     const at = (x: number, y: number) => seen[Math.round(y) * W + Math.round(x)] === 1;
+    // An offspring charging its gaze still shows to whoever that gaze could catch: the one it stares at and anyone
+    // standing in its cone. (Its line to them is judged a little more kindly than theirs to it, round a hedge's corner.)
+    const here = pt(Math.round(self.x), Math.round(self.y));
+    const aimed = (e: { x: number; y: number; face: number; warn: number | null }) => e.warn !== null && (e.warn === id || this.inCone({ pos: pt(e.x, e.y), face: e.face }, here));
     const wisps = whole.wisps.filter((w) => w.guild === guild || at(w.x, w.y));
     const shown = new Set(wisps.map((w) => w.id));
     const pairs = <T extends [number, ...unknown[]]>(l: T[] | undefined) => l?.filter((e) => shown.has(e[0]));
@@ -4286,8 +4290,8 @@ export class Game {
       fists: whole.fists?.filter((f) => at(f.x, f.y)),
       power: pw && {
         ...pw,
-        // A roamer shows in sight, and whenever it's charging its gaze.
-        eyes: pw.eyes.filter((e) => at(e.x, e.y) || e.warn !== null),
+        // An offspring shows only in sight: one charging far off in the maze is nobody's business but those it could catch.
+        eyes: pw.eyes.filter((e) => at(e.x, e.y) || aimed(e)),
         frozen: pairs(pw.frozen)!,
         solar: pairs(pw.solar)!,
         chain: pairs(pw.chain)!,

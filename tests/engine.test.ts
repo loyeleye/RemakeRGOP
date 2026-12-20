@@ -3723,6 +3723,56 @@ describe("Thornwood Maze", () => {
     expect(orb.pos).not.toEqual(mid);
   });
 
+  it("shows a roamer charging its gaze only to those who can see it, or whom its gaze could catch", () => {
+    const g = maze({ bonfire: true });
+    const e = g.eyes[0]!, a = g.players[0]!, b = g.players[1]!;
+    g.eyes[1]!.wakeAt = 1e9;
+    const tiles = g.hedges.map((h) => h.tiles);
+    const shown = (id: number) => g.snapshotFor(id).power!.eyes.some((x) => x.id === e.id);
+    const sees = (id: number) => sightOf(g.board, g.snapshot(), tiles, id)![e.pos.y * W + e.pos.x] === 1;
+    // It charges at A, who stands two tiles off in the open. B is at its gate across the maze.
+    const next = DIRS.map((d) => pt(e.pos.x + d.x * 2, e.pos.y + d.y * 2)).find((q) => g.board.passable(q, Mover.Walker) && g.board.canSee(e.pos, q))!;
+    const where = g.players.map((q) => pt(q.pos.x, q.pos.y));
+    where[0] = next;
+    a.pos = next;
+    for (let k = 0; k < 12 && e.warn === null; k++) {
+      g.step();
+      g.players.forEach((q, i) => (q.pos = where[i]!));
+    }
+    expect(e.warn).toBe(a.id);
+    expect(sees(a.id)).toBe(true);
+    expect(shown(a.id)).toBe(true);
+    // B can't see it, so B isn't shown it, charging or not: what a roamer does out of sight is nobody else's business.
+    expect(sees(b.id)).toBe(false);
+    expect(shown(b.id)).toBe(false);
+    // Round a hedge's corner a roamer's line to a lamplighter can be clear where theirs to it is not (the two are
+    // traced a little differently). Whoever it is charging at is still shown it: nothing strikes from nowhere.
+    const hide = (q: Pt) => g.wisps.forEach((w) => { if (cheb(w.pos, q) <= SIGHT.wisp + 2) w.pos = w.prev = pt(where[0]!.x, where[0]!.y); });
+    e.pos = e.prev = pt(17, 11);
+    b.pos = pt(18, 5);
+    hide(e.pos);
+    e.face = Math.atan2(b.pos.y - e.pos.y, b.pos.x - e.pos.x);
+    e.warn = b.id;
+    e.warnUntil = g.tick + 5;
+    expect(g.board.canSee(e.pos, b.pos)).toBe(true);
+    expect(g.inCone(e, b.pos)).toBe(true);
+    expect(sees(b.id)).toBe(false);
+    expect(shown(b.id)).toBe(true);
+    // So is anyone else standing in its cone, though it charges at another.
+    e.warn = a.id;
+    expect(shown(b.id)).toBe(true);
+    // Out of its cone, or once it stops charging, B is back to seeing only what B can see.
+    e.face += Math.PI;
+    expect(g.inCone(e, b.pos)).toBe(false);
+    expect(shown(b.id)).toBe(false);
+    // (The one it is charging at is shown it even so: it is turning their way.)
+    e.warn = b.id;
+    expect(shown(b.id)).toBe(true);
+    e.face -= Math.PI;
+    e.warn = null;
+    expect(shown(b.id)).toBe(false);
+  });
+
   it("is redrawn from a seed: a new maze, as fair as the first, with nowhere cut off", () => {
     expect(reshuffles("thornwood-maze")).toBe(true);
     expect(reshuffles("ember-road")).toBe(false);
