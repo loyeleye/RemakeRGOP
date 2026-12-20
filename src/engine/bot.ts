@@ -8,7 +8,7 @@
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
 import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Wisp } from "./game.js";
-import { HARVEST, inGrass, isBehind, quarterOf, railLoop } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, inGrass, inLine, inRound, isBehind, quarterOf, railLoop, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -550,7 +550,7 @@ const harvestTeams = new WeakMap<Game, Map<number, HarvestTeam>>();
  * than `cartAhead` ticks ahead of it, pulls one at most `cartPull` tiles to get it there, and sets out only
  * with `cartSpare` ticks in hand.
  */
-const HV_BOT = { flee: 9, fight: 12, maskEvery: 220, maskFor: 110, bored: 80, lost: 12, word: 60, lie: 10, clear: 24, wary: 40, wide: 10, hopOver: 12, hopSaves: 5, stretch: 26, stuck: 60, stuckBy: 30, cartNews: 60, cartAhead: 45, cartPull: 9, cartSpare: 4 };
+const HV_BOT = { flee: 9, fight: 12, maskEvery: 220, maskFor: 110, bored: 80, lost: 12, word: 60, lie: 10, clear: 24, wary: 40, wide: 10, hopOver: 12, hopSaves: 5, stretch: 26, stuck: 60, stuckBy: 30, cartNews: 60, cartAhead: 45, cartPull: 9, cartSpare: 4, cageOff: [9, 10, 11, 8] };
 
 /** A lantern line or a pair of teleport stones, one way: come to `from` on foot and `ticks` later you are at `to`. */
 interface Hop {
@@ -643,6 +643,13 @@ export function harvestStep(game: Game, me: Me, cmd: Command | null, onto: Pt | 
   return { ...cmd, action: { kind: "walk", to: path[n - 2]! } };
 }
 
+/** The mask a bot takes at the arch: any of the four, and one that no guild-mate is wearing when there is one, so a guild's masks differ. */
+export function botMask(game: Game, me: Me, rand: () => number): MaskKind {
+  const worn = new Set(game.players.filter((p) => p.guild === me.guild && p.id !== me.id && p.hv && p.hv.role !== "gatherer").map((p) => p.hv!.kind));
+  const free = MASK_KINDS.filter((k) => !worn.has(k)), from = free.length ? free : MASK_KINDS;
+  return from[Math.min(from.length - 1, Math.floor(rand() * from.length))]!;
+}
+
 function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, hint: { onto: Pt | null }): Command | null {
   const h = me.hv!, b = game.board, c = b.center, plan = game.shrine.gimmicks.harvest!;
   let mem = harvestPlans.get(game);
@@ -696,8 +703,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     };
     // Then a spot in it. A rival the look shows: down beside them.
     const prey = gatherers.filter((p) => inQ(p.pos)).sort((x, y) => near(x.pos) - near(y.pos))[0];
-    const beside = prey && by(prey.pos, [3, 4, 5, 6]);
-    if (prey && beside) return land(beside, `by ${prey.name}`);
+    // A cage comes down further off, past where they would see its mark, and walks in unseen.
+    const beside = prey && by(prey.pos, h.kind === "cage" ? HV_BOT.cageOff : [3, 4, 5, 6]);
+    if (prey && beside) return land(beside, `${h.kind === "cage" ? "out of sight of" : "by"} ${prey.name}`);
     // A rival wisp it shows is worth remembering: something to eat, and somebody will come for it.
     my.bait ??= game.wisps.find((w) => w.guild !== me.guild && inQ(w.pos) && game.harvestSees(me, w.pos))?.pos ?? null;
     // It looks round where the guild last saw a rival, then at the quarter's braziers, the ones nearest the rivals' homes first.
@@ -718,31 +726,133 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   }
   if (h.role === "mask") {
     if (h.back >= 0 || h.jump) return null;
+    const kind = h.kind, k = MASK[kind];
+    // A fist that missed its dash lies where it stopped: nothing it asks for is heard.
+    if (game.tick < h.stuck) return null;
     const q = h.quarter, inQ = (p: Pt) => quarter(p) === q;
     const nearest = (x: { pos: Pt }, y: { pos: Pt }) => near(x.pos) - near(y.pos);
     const far = (p: Pt) => Math.hypot(p.x - me.pos.x, p.y - me.pos.y);
+    const gaze = (at: Pt, why: string): Command => {
+      note(game, me.id, { intent: why });
+      return { hv: { k: "gaze", x: at.x, y: at.y } };
+    };
+    const turn = (id: number) => game.players.findIndex((p) => p.id === id);
+    /**
+     * Where someone will stand when this mask's turn comes on the tick `at`, if they keep going as they are.
+     * (Everyone moves once a tick, in turn: someone whose turn comes after the mask's has made one move fewer.)
+     */
+    const ahead = (p: { id: number; pos: Pt; prev: Pt }, at: number) => {
+      const n = Math.max(0, at - game.tick - (turn(p.id) > turn(me.id) ? 1 : 0)), vx = p.pos.x - p.prev.x, vy = p.pos.y - p.prev.y;
+      return Math.max(Math.abs(vx), Math.abs(vy)) > 3 ? p.pos : pt(p.pos.x + vx * n, p.pos.y + vy * n);
+    };
     // Whoever its gaze could reach, in the open.
-    const inReach = gatherers.filter((p) => far(p.pos) <= HARVEST.gazeLen && b.canSee(me.pos, p.pos)).sort(nearest);
-    if (h.charge) {
-      // Its gaze is under way: it keeps its eye on the nearest of them, as fast as the eye turns. With nobody
-      // left in its reach it gives the gaze up for whatever comes next below, which is going after them.
-      const mark = inReach[0];
-      if (mark) {
+    const inReach = gatherers.filter((p) => far(p.pos) <= k.len && b.canSee(me.pos, p.pos)).sort(nearest);
+    if (kind === "cage") {
+      // What its catch would take: whoever and whatever is under it, whatever stands between.
+      const under = gatherers.filter((p) => inRound(me.pos, p.pos, k.len)).sort(nearest)[0];
+      const meal = game.wisps.find((w) => w.guild !== me.guild && inRound(me.pos, w.pos, k.len));
+      if (h.charge) {
+        // Its catch is under way, and it holds for as long as there is something under it to take. With nothing
+        // left there it lets the catch go, for whatever comes next below.
+        if (under || meal) {
+          my.idle = 0;
+          if (under) my.lost = { at: under.pos, tick: game.tick };
+          note(game, me.id, { intent: `harvest cage: coming down over ${under ? under.name : `wisp ${meal!.id}`}` });
+          return null;
+        }
+      } else if (under && cheb(under.pos, me.pos) <= 1 && samePt(under.pos, under.prev) && rand() >= style.sloppiness) {
+        // Nobody has seen it. Right on top of someone standing still, it comes down. (Someone on the move would be
+        // out from under it long before its eight ticks were up: it goes on following them, which costs it nothing.)
         my.idle = 0;
-        my.lost = { at: mark.pos, tick: game.tick };
-        if (samePt(h.charge.to, mark.pos) || rand() < style.sloppiness) return null;
-        note(game, me.id, { intent: `harvest mask: its gaze follows ${mark.name}` });
-        return { hv: { k: "gaze", x: mark.pos.x, y: mark.pos.y } };
+        my.lost = { at: under.pos, tick: game.tick };
+        return gaze(me.pos, `harvest cage: coming down over ${under.name}`);
       }
-      if (!gatherers.length) return null;
     }
-    // Someone well inside the gaze's reach: look at them.
-    const seen = inReach.filter((p) => far(p.pos) <= HARVEST.gazeLen - 1)[0];
-    if (seen && !h.charge && rand() >= style.sloppiness) {
-      my.idle = 0;
-      my.lost = { at: seen.pos, tick: game.tick };
-      note(game, me.id, { intent: `harvest mask: gazing at ${seen.name}` });
-      return { hv: { k: "gaze", x: seen.pos.x, y: seen.pos.y } };
+    if (kind === "needle") {
+      const mark = inReach[0];
+      /** Where to aim for someone to be in its line when it goes off, if they keep going as they are: nowhere, if that is out of its reach or its sight. */
+      const shot = (p: Me): Pt | null => {
+        const to = ahead(p, game.tick + 1 + k.charge);
+        // Coming straight at it they would be on top of it by then: a line laid at them now lies along their way in.
+        if (samePt(to, me.pos)) return p.pos;
+        return far(to) <= k.len && b.canSee(me.pos, to) ? to : null;
+      };
+      if (h.charge) {
+        // Its line is fixed. It holds while whoever it is for will still be in it when it goes off. When they have
+        // stepped out of it, it aims again (which begins the charge again) if there is a shot to be had, and if
+        // not it gives the gaze up for whatever comes next below, which is running after them.
+        if (mark) {
+          my.idle = 0;
+          my.lost = { at: mark.pos, tick: game.tick };
+          if (inLine(me.pos, h.face, ahead(mark, h.charge.at!), k.len) || rand() < style.sloppiness) return null;
+          const to = shot(mark);
+          if (to) return gaze(to, `harvest needle: aiming again at ${mark.name}`);
+        } else if (!gatherers.length) return null;
+      } else {
+        // Someone well inside its reach, who will still be in it when the line goes off: it aims there. Someone
+        // running straight from it won't be, and it doesn't waste a look on them: it runs them down.
+        const seen = inReach.filter((p) => far(p.pos) <= k.len - 1)[0], to = seen && shot(seen);
+        if (seen && to && rand() >= style.sloppiness) {
+          my.idle = 0;
+          my.lost = { at: seen.pos, tick: game.tick };
+          return gaze(to, `harvest needle: aiming at ${seen.name}`);
+        }
+      }
+    }
+    if (kind === "fist") {
+      // Whoever its dash could reach: four tiles, and its grab a tile on.
+      const close = gatherers.filter((p) => far(p.pos) <= HARVEST.fistDash + 1 && b.canSee(me.pos, p.pos)).sort(nearest)[0];
+      if (h.dash) {
+        // Winding up: it keeps its aim on them, which costs it nothing. With nobody left to go at it calls the
+        // dash off, with whatever it does next below, sooner than throw itself at nothing and lie stuck.
+        if (close) {
+          my.idle = 0;
+          my.lost = { at: close.pos, tick: game.tick };
+          const to = ahead(close, h.dash.at);
+          if (samePt(h.dash.to, to) || samePt(to, me.pos)) return null;
+          note(game, me.id, { intent: `harvest fist: its dash follows ${close.name}` });
+          return { hv: { k: "dash", x: to.x, y: to.y } };
+        }
+      } else if (!h.charge && close && rand() >= style.sloppiness) {
+        // Within a tile of it they are its already, if they are in front of it or beside it: its hand needs no
+        // order. It walks at them, which turns it to one who has got behind it. (A gaze would only busy its hand.)
+        if (cheb(close.pos, me.pos) <= 1) {
+          my.idle = 0;
+          my.lost = { at: close.pos, tick: game.tick };
+          return walk(close.pos, `harvest fist: grabbing ${close.name}`);
+        }
+        // Near enough to dash at, too far to grab where it stands.
+        const to = ahead(close, game.tick + 1 + HARVEST.fistWind);
+        if (!samePt(to, me.pos)) {
+          my.idle = 0;
+          my.lost = { at: close.pos, tick: game.tick };
+          note(game, me.id, { intent: `harvest fist: winding up to dash at ${close.name}` });
+          return { hv: { k: "dash", x: to.x, y: to.y } };
+        }
+      }
+    }
+    if (k.gaze === "cone") {
+      if (h.charge) {
+        // Its gaze is under way: it keeps its eye on the nearest of them, as fast as the eye turns. With nobody
+        // left in its reach it gives the gaze up for whatever comes next below, which is going after them.
+        const mark = inReach[0];
+        if (mark) {
+          my.idle = 0;
+          my.lost = { at: mark.pos, tick: game.tick };
+          if (samePt(h.charge.to, mark.pos) || rand() < style.sloppiness) return null;
+          note(game, me.id, { intent: `harvest mask: its gaze follows ${mark.name}` });
+          return { hv: { k: "gaze", x: mark.pos.x, y: mark.pos.y } };
+        }
+        if (!gatherers.length) return null;
+      }
+      // Someone well inside the gaze's reach: look at them.
+      const seen = inReach.filter((p) => far(p.pos) <= k.len - 1)[0];
+      if (seen && !h.charge && rand() >= style.sloppiness) {
+        my.idle = 0;
+        my.lost = { at: seen.pos, tick: game.tick };
+        note(game, me.id, { intent: `harvest mask: gazing at ${seen.name}` });
+        return { hv: { k: "gaze", x: seen.pos.x, y: seen.pos.y } };
+      }
     }
     if (h.eat) return null;
     const food = game.wisps.filter((w) => w.guild !== me.guild && inQ(w.pos) && !w.target && w.holder === null && game.harvestSees(me, w.pos)).sort(nearest)[0];
@@ -752,7 +862,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       my.idle = 0;
       // Too far off to look at, near enough to leap at: it comes down three tiles short of them, inside its gaze's reach.
       const d = far(prey.pos);
-      if (d > HARVEST.gazeLen + 1 && d <= HARVEST.jump + 3 && game.tick >= h.jumped + HARVEST.jumpEvery && rand() >= style.sloppiness) {
+      if (k.jumps && d > HARVEST.gazeLen + 1 && d <= HARVEST.jump + 3 && game.tick >= h.jumped + HARVEST.jumpEvery && rand() >= style.sloppiness) {
         const to = pt(Math.round(me.pos.x + ((prey.pos.x - me.pos.x) * (d - 3)) / d), Math.round(me.pos.y + ((prey.pos.y - me.pos.y) * (d - 3)) / d));
         const land = game.maskLanding(me.pos, to, q);
         if (land && far(land) >= 4 && Math.hypot(land.x - prey.pos.x, land.y - prey.pos.y) <= HARVEST.gazeLen - 1) {
@@ -764,7 +874,15 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     }
     if (food) {
       my.idle = 0;
-      if (near(food.pos) <= 1) {
+      if (kind === "cage") {
+        // A cage eats what is under it: it stands over the wisp and comes down.
+        if (inRound(me.pos, food.pos, k.len)) return gaze(me.pos, `harvest cage: coming down over wisp ${food.id}`);
+        return walk(food.pos, `harvest mask: to wisp ${food.id}`);
+      }
+      if (!k.beside) {
+        // A fist can't eat a wisp it stands by: its gaze does that, from as far off as it reaches.
+        if (far(food.pos) <= k.len - 1 && b.canSee(me.pos, food.pos)) return h.charge && samePt(h.charge.to, food.pos) ? null : gaze(food.pos, `harvest fist: its gaze on wisp ${food.id}`);
+      } else if (near(food.pos) <= 1) {
         note(game, me.id, { intent: `harvest mask: eating wisp ${food.id}` });
         return { hv: { k: "eat", wisp: food.id } };
       }
@@ -852,7 +970,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   }
   // What it gets away from: the nearest mask it can see, or the mark on the ground where one is about to land.
   const marks = game.players.filter((p) => p.guild !== me.guild && p.hv?.role === "landing" && p.hv.land && game.harvestSees(me, p.hv.land)).map((p) => p.hv!.land!);
-  const danger = [...masks.map((p) => p.pos), ...marks].filter((at) => near(at) <= HV_BOT.flee).sort((x, y) => near(x) - near(y))[0];
+  // (How near is too near goes by the mask: a cage, once it shows, stands still and reaches two tiles.)
+  const wary = (p: Me) => (p.hv!.kind === "cage" ? MASK.cage.len + 3 : HV_BOT.flee);
+  const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= HV_BOT.flee)].sort((x, y) => near(x) - near(y))[0];
   if (danger) my.scare = { at: danger, tick: game.tick };
   const scared = my.scare ? game.tick - my.scare.tick : 9999;
   if (danger && dark) {
@@ -914,8 +1034,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     my.asked = -2;
     if (near(arch) <= 2) {
       my.asked = game.tick;
-      note(game, me.id, { intent: "harvest: through the arch" });
-      return { hv: { k: "arch" } };
+      const mask = botMask(game, me, rand);
+      note(game, me.id, { intent: `harvest: through the arch, for the ${mask === "needle" ? "needle eye" : mask} mask` });
+      return { hv: { k: "arch", kind: mask } };
     }
     const by = nearestWalkable(game, arch, me.pos);
     if (by) return go(by, "harvest: going to the arch for a mask");
