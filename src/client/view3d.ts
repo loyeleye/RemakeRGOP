@@ -1282,21 +1282,10 @@ function standerTexture() {
   return STANDER;
 }
 
-/**
- * Harvest Cross: how high the lantern line's cable hangs over tile (x, y), for someone riding the line that passes
- * nearest. It runs at 3.55 at its posts and sags 0.9 between them, as addHarvest hangs it.
- */
-function cableOver(shrine: Shrine, b: Board, x: number, y: number) {
-  let near = Infinity, along = 0;
-  for (const [p0, p1] of shrine.gimmicks.harvest?.lines ?? []) {
-    const ax = b.center.x + p0![0]!, ay = b.center.y + p0![1]!, ux = p1![0]! - p0![0]!, uy = p1![1]! - p0![1]!;
-    const t = Math.min(1, Math.max(0, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))), d = Math.hypot(x - ax - ux * t, y - ay - uy * t);
-    if (d < near) (near = d), (along = t);
-  }
-  return 3.55 - 0.9 * Math.sin(Math.PI * along);
-}
 /** A lamplighter's height, feet to raised hands: a rider on a lantern line hangs this far under the cable. */
 const HANG = 1.85;
+/** Harvest Cross's lantern lines: a cable leaves its posts this high and sags this far between them, unless a hill is in its way. */
+const CABLE_TOP = 3.55, CABLE_SAG = 0.9;
 
 function glowSprite(color: string, size: number, opacity = 1) {
   const s = new THREE.Sprite(
@@ -1588,8 +1577,10 @@ export class World {
   } | null = null;
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
-  /** How far each lamplighter on a lantern line is lifted toward its cable, eased. */
+  /** How far onto its cable each lamplighter on a lantern line is: 0 on the ground, 1 hanging, eased between. */
   private hang = new Map<number, number>();
+  /** When the last frame was drawn, in seconds, for eases that should take the same time at any frame rate. */
+  private lastFrame = 0;
   private mazeTime = 0;
   /** Jumps being drawn: the pale copy left behind, the flare at each end, and the ash off the spent lantern. */
   private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[]; head: THREE.Sprite[]; sparks: { s: THREE.Sprite; u: number; seed: number; off: THREE.Vector3 }[] }[] = [];
@@ -1617,6 +1608,22 @@ export class World {
 
   /** Where each wisp was last drawn, in tiles and height: on high ground and mid-climb it is not where a plain lerp puts it. */
   private wispDrawn = new Map<number, { x: number; y: number; h: number }>();
+
+  /**
+   * Harvest Cross's lantern lines as hung: each cable's run in tiles from its first post, how high it leaves its
+   * posts, and how far it sags between them.
+   */
+  private cables: { ax: number; ay: number; ux: number; uy: number; top: number; sag: number }[] = [];
+
+  /** How high the cable hangs over tile (x, y), on the lantern line that passes nearest. */
+  private cableOver(x: number, y: number) {
+    let near = Infinity, h = 0;
+    for (const c of this.cables) {
+      const t = Math.min(1, Math.max(0, ((x - c.ax) * c.ux + (y - c.ay) * c.uy) / (c.ux * c.ux + c.uy * c.uy || 1))), d = Math.hypot(x - c.ax - c.ux * t, y - c.ay - c.uy * t);
+      if (d < near) (near = d), (h = c.top - c.sag * Math.sin(Math.PI * t));
+    }
+    return h;
+  }
 
   /** How high each lamplighter's feet were last drawn: up a hill, down in a hollow, on a wagon's floor, or hanging from a lantern line. */
   private feet = new Map<number, number>();
@@ -2409,20 +2416,31 @@ export class World {
     // Lantern lines: a tall post at each end with a blue lamp, and the cable hung between them.
     const cable = new THREE.LineBasicMaterial({ color: "#8fdcff", transparent: true, opacity: 0.85 });
     const posts: Spot[] = [];
+    this.cables = [];
     for (const [p0, p1] of plan.lines) {
-      const ends = [p0!, p1!].map((q) => new THREE.Vector3(this.worldX(b, c.x + q[0]!), 3.55, this.worldZ(b, c.y + q[1]!)));
+      // A cable is strung to clear the land under it: a rider hangs a lamplighter's height below it, with a little air
+      // under their feet. Hills are drawn afresh each round and may lie under a line. Where one does, the cable is
+      // drawn tighter first (it always sags a little), and after that its posts stand taller.
+      const ax = c.x + p0![0]!, ay = c.y + p0![1]!, ux = p1![0]! - p0![0]!, uy = p1![1]! - p0![1]!, n = Math.max(12, Math.ceil(Math.hypot(ux, uy)));
+      const need = Array.from({ length: n + 1 }, (_, k) => this.groundY(b, ax + (ux * k) / n, ay + (uy * k) / n) + HANG + 0.12);
+      const dip = (k: number) => Math.sin((Math.PI * k) / n);
+      let sag = CABLE_SAG, top = CABLE_TOP;
+      need.forEach((h, k) => { if (dip(k) > 0.05) sag = Math.min(sag, (top - h) / dip(k)); });
+      sag = Math.max(0.3, sag);
+      need.forEach((h, k) => { top = Math.max(top, h + sag * dip(k)); });
+      this.cables.push({ ax, ay, ux, uy, top, sag });
+      const ends = [p0!, p1!].map((q) => new THREE.Vector3(this.worldX(b, c.x + q[0]!), top, this.worldZ(b, c.y + q[1]!)));
       ends.forEach((e, i) => {
         const o = ends[1 - i]!;
-        posts.push({ x: e.x, z: e.z, rot: Math.atan2(o.x - e.x, o.z - e.z) });
+        posts.push({ x: e.x, z: e.z, rot: Math.atan2(o.x - e.x, o.z - e.z), sy: top / CABLE_TOP });
         pools.push([c.x + (i ? p1! : p0!)[0]!, c.y + (i ? p1! : p0!)[1]!, 3.5, "rgba(110,190,255,0.45)"]);
         const lamp = glowSprite("#8fdcff", 1.5, 0.8);
-        lamp.position.set(e.x, 3.94, e.z);
+        lamp.position.set(e.x, top + 0.39, e.z);
         g.add(lamp);
       });
-      // A little sag in the middle, so it reads as a hung cable.
-      const pts = Array.from({ length: 13 }, (_, i) => {
-        const t = i / 12, v = ends[0]!.clone().lerp(ends[1]!, t);
-        v.y -= 0.9 * Math.sin(Math.PI * t);
+      const pts = Array.from({ length: 25 }, (_, i) => {
+        const t = i / 24, v = ends[0]!.clone().lerp(ends[1]!, t);
+        v.y -= sag * Math.sin(Math.PI * t);
         return v;
       });
       g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cable));
@@ -4073,6 +4091,7 @@ export class World {
     this.players.clear();
     this.feet.clear();
     this.hang.clear();
+    this.cables = [];
     for (const r of this.wisps.values()) this.scene.remove(r.root);
     this.wisps.clear();
     for (const r of this.bugs.values()) this.scene.remove(r.root);
@@ -6444,7 +6463,8 @@ export class World {
     const b = st.shrine.board;
     if (st.shrine.id + "~" + st.shrine.teams + "~" + (st.shrine.seed ?? 0) !== this.shrineId) this.buildShrine(st.shrine);
     this.cam.update();
-    const time = st.now / 1000;
+    const time = st.now / 1000, dt = Math.min(0.1, Math.max(0, time - (this.lastFrame || time)));
+    this.lastFrame = time;
     for (const u of this.timeUniforms) u.value = time;
     {
       const d = this.cam.three.getWorldDirection(new THREE.Vector3());
@@ -7076,12 +7096,14 @@ export class World {
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       const a = this.pose(rig, p, moving, time, st.snap.tick);
-      // On a lantern line they hang from the cable, lifted off the ground and set down again at the far post. The cable
-      // sags between its posts, and they hang under it all the way.
-      const gy = this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0, hangTo = p.hv?.ride ? Math.max(0, cableOver(st.shrine, b, x, y) - HANG - gy) : 0;
-      const lift = Math.abs(hangTo - hung) < 0.01 ? hangTo : hung + (hangTo - hung) * 0.2;
-      if (lift) this.hang.set(p.id, lift);
+      // On a lantern line they hang from the cable, lifted off the ground at one post and set down again at the far one.
+      // What eases is how far onto the cable they are (0 on the ground, 1 hanging). Their height then follows the
+      // cable itself, so they stay under it over every rise and dip of the land below.
+      const gy = this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0, hangTo = p.hv?.ride ? 1 : 0;
+      const on = Math.abs(hangTo - hung) < 0.01 ? hangTo : approach(hung, hangTo, 12, dt);
+      if (on) this.hang.set(p.id, on);
       else this.hang.delete(p.id);
+      const lift = on ? on * Math.max(0, this.cableOver(x, y) - HANG - gy) : 0;
       rig.root.position.set(wx, a.bob + seat + gy + lift, wz);
       this.feet.set(p.id, seat + gy + lift);
       if (rig.body) {
