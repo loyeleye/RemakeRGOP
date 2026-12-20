@@ -74,7 +74,7 @@
     </div>
     <div class="dock">
       <div class="shrines box">
-        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint">Featured maps first. Tap a map to vote. The map with the most votes is played.</p></div>
+        <div class="dock-head"><div class="dock-title"><h3>Shrine vote</h3><p class="hint" id="vote-hint">Tap a map to vote. The map with the most votes is played.</p></div>
           <button id="maps-open" class="pill" aria-haspopup="dialog" aria-controls="maps-dlg">All shrines ›</button></div>
         <div id="hero" class="hero"></div>
         <div class="rowwrap wide-only">
@@ -129,9 +129,9 @@
         <div class="maps-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="featured" aria-pressed="false">Featured</button><button type="button" data-f="fits" aria-pressed="false">Fits this match</button></div>
         <button type="button" id="maps-done" class="done">Done</button></div>
       <div class="maps-body">
-        <div class="capline feat"><h4 class="cap">Featured maps</h4><span class="hint">Big maps built for Bonfire. If one leads, the match is played as Bonfire.</span></div>
+        <div class="capline feat"><h4 class="cap" id="maps-feat-cap">Featured maps</h4><span class="hint" id="maps-feat-hint"></span></div>
         <div class="frow feat" id="maps-featured"></div>
-        <div class="capline rest"><h4 class="cap">All shrines</h4><span class="hint">Maps for Timed, Score, Bonfire and Last light</span></div>
+        <div class="capline rest"><h4 class="cap">All shrines</h4><span class="hint" id="maps-rest-hint"></span></div>
         <div class="mgrid rest" id="maps-all"></div>
       </div>
       <div class="maps-foot"><span id="maps-mine" class="maps-mine" aria-live="polite"></span></div>

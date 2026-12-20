@@ -367,9 +367,14 @@ const FEATURED_LINES: Record<string, string> = {
   "thornwood-maze": "A hedge maze that reshuffles",
   "six-hearths": "A desert town with day and night",
   "aqueduct-courts": "A canal town on cracking ice",
+  "dark-harvest": "A ploughed plain crossed by lantern light",
 };
-/** A featured map is built for one match type (the big Bonfire maps); the rest play every type. */
-const featured = (id: string) => shrineById(id).modes.length === 1;
+const MODE_NAMES: Record<MatchMode, string> = { timed: "Timed", score: "Score", bonfire: "Bonfire", lastlight: "Last light", harvest: "Dark Harvest" };
+/** The one match type a map is made for (the big Bonfire maps, Harvest Cross), or null for a map that plays every type. */
+const onlyMode = (id: string): MatchMode | null => {
+  const m = shrineById(id).modes;
+  return m.length === 1 ? m[0]! : null;
+};
 const guildsChip = (max: number) => (max <= 2 ? "2 guilds" : `2 to ${max} guilds`);
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
   const e = document.createElement(tag);
@@ -380,7 +385,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
 
 /** A map's vote card: its picture, name, what it needs, and room for the Leading and Your vote marks. */
 function mapCard(id: string, big: boolean): HTMLButtonElement {
-  const s = shrineById(id);
+  const s = shrineById(id), only = onlyMode(id);
   const b = el("button", `mcard${big ? " feat" : ""}`);
   b.type = "button";
   b.dataset.id = id;
@@ -393,8 +398,14 @@ function mapCard(id: string, big: boolean): HTMLButtonElement {
   if (big) {
     if (FEATURED_LINES[id]) info.append(el("span", "line", FEATURED_LINES[id]));
     const chips = el("span", "chips");
-    chips.append(el("span", "chip only", "Bonfire only"), el("span", "chip", guildsChip(s.maxGuilds)));
-    if (s.bonfireSeconds) chips.append(el("span", "chip", `${Math.round(s.bonfireSeconds / 60)} min`));
+    if (only) chips.append(el("span", "chip only", `${MODE_NAMES[only]} only`));
+    chips.append(el("span", "chip", guildsChip(s.maxGuilds)));
+    if (only === "bonfire" && s.bonfireSeconds) chips.append(el("span", "chip", `${Math.round(s.bonfireSeconds / 60)} min`));
+    info.append(chips);
+  } else if (only) {
+    // Among the other maps, one made for another match type says so: a vote for it changes the type.
+    const chips = el("span", "chips");
+    chips.append(el("span", "chip only", `${MODE_NAMES[only]} only`));
     info.append(chips);
   }
   b.append(img, el("span", "shade"), el("span", "marks"), el("span", "votes"), info, el("span", "why"));
@@ -403,23 +414,42 @@ function mapCard(id: string, big: boolean): HTMLButtonElement {
 }
 
 /**
- * The shrine vote. The featured maps sit in the lobby; every map is in the "All shrines" sheet,
- * featured first. Tap a card to vote: the map with the most votes is played, and a featured map
- * that leads sets the match to Bonfire for as long as it leads.
+ * The shrine vote. Featured are the maps made only for the match type that is chosen now: Bonfire's big
+ * maps under Bonfire, Harvest Cross under Dark Harvest, and none under a type no map is made only for.
+ * They lead the lobby's row and have their own part of the "All shrines" sheet; every other map follows,
+ * the ones made for another type last and marked with it. Tap a card to vote: the map with the most votes
+ * is played, and a map made for one type sets the match to that type for as long as it leads.
  */
 function renderMaps(myVote: string | null) {
   if (!room) return;
   const ids = allShrines().map((s) => s.id);
+  const mode: MatchMode = room.match?.mode ?? "timed";
   // Featured maps in a set order (the ones with a line to show), then any others.
   const order = Object.keys(FEATURED_LINES);
-  const feat = ids.filter(featured).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
-  const rest = ids.filter((id) => !featured(id));
-  if (!$("featured").children.length) {
+  const feat = ids.filter((id) => onlyMode(id) === mode).sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+  const rest = [...ids.filter((id) => !onlyMode(id)), ...ids.filter((id) => onlyMode(id) !== null && onlyMode(id) !== mode)];
+  if (mapsFor !== mode) {
+    mapsFor = mode;
     // The lobby's row holds every map: featured first, then a label, then the rest.
-    $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)), el("span", "sep", "All shrines"), ...rest.map((id) => mapCard(id, false)));
+    $("featured").replaceChildren(...feat.map((id) => mapCard(id, true)), ...(feat.length ? [el("span", "sep", "All shrines")] : []), ...rest.map((id) => mapCard(id, false)));
     $("maps-featured").replaceChildren(...feat.map((id) => mapCard(id, true)));
     $("maps-all").replaceChildren(...rest.map((id) => mapCard(id, false)));
     $("maps-open").textContent = `All ${ids.length} shrines ›`;
+    const name = MODE_NAMES[mode];
+    // The types that do have maps of their own, for the line that says where to find them.
+    const own = [...new Set(ids.map(onlyMode).filter((m): m is MatchMode => m !== null && m !== mode))].map((m) => MODE_NAMES[m]);
+    $("vote-hint").textContent = `${feat.length ? `Maps made for ${name} first. ` : ""}Tap a map to vote. The map with the most votes is played.`;
+    $("maps-feat-cap").textContent = `Made for ${name}`;
+    $("maps-dlg").classList.toggle("nofeat", !feat.length);
+    $("maps-feat-hint").textContent = feat.length
+      ? `${feat.length > 1 ? "These maps are" : "This map is"} only played as ${name}.`
+      : `No map is made only for ${name}.${own.length ? ` ${own.join(" and ")} ${own.length > 1 ? "have" : "has"} maps of ${own.length > 1 ? "their" : "its"} own: they are under All, marked "only".` : ""}`;
+    $("maps-rest-hint").textContent = own.length ? `Every other map. One marked "only" changes the match to its own type while it leads.` : "Every other map.";
+    // The row was rebuilt. Maps made for this type lead it, so show the row from its start; with none, bring the leading map back into view.
+    if (feat.length) {
+      $("featured").scrollTo({ left: 0 });
+      lastLeading = room.shrine;
+    } else lastLeading = "";
   }
   const leading = room.shrine;
   const teams = room.teams ?? 2;
@@ -502,6 +532,8 @@ function renderMaps(myVote: string | null) {
   hero.querySelector(".line")!.textContent = $("match-summary").textContent;
 }
 let lastLeading = "";
+/** The match type the map cards were last laid out for ("" before the first time). */
+let mapsFor: MatchMode | "" = "";
 /** The row's arrows and edge fades show only on the sides that have more to scroll to. */
 function rowEnds() {
   const row = $("featured");

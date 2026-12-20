@@ -687,6 +687,10 @@ body.backdrop .menu-music { display: inline-flex; }
 .maps-foot { display: flex; align-items: center; gap: 16px; padding: 12px 24px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .maps-mine { flex: 1; font-size: 16px; font-weight: 500; }
 .maps-dlg[data-f="featured"] .rest { display: none; }
+/* With no map made for the chosen type, the line that says so shows only under Featured. */
+.maps-dlg.nofeat:not([data-f="featured"]) .feat { display: none; }
+/* A map made for another match type, among the ordinary cards: a small tag under its name. */
+.mcard:not(.feat) .chip { font-size: 11px; padding: 3px 6px; align-self: flex-start; }
 .maps-dlg[data-f="fits"] .mcard.unfit { display: none; }
 @media (max-width: 699px) {
   .maps-dlg { width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
