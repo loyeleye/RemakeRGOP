@@ -940,7 +940,7 @@ function harvestTap(sx: number, sy: number): boolean {
     const t = targetAt(sx, sy);
     const w = t?.wisp != null ? snap.wisps.find((q) => q.id === t.wisp) : undefined;
     if (w && w.guild === mine.guild && !w.gold) act({ hv: { k: "burn", wisp: w.id } });
-    else toast("Click one of your own wisps within your staff's reach");
+    else toast(`${document.body.classList.contains("touch") ? "Tap" : "Click"} one of your own wisps within your staff's reach`);
     return true;
   }
   if (h.def) {
@@ -1004,6 +1004,8 @@ function renderHarvest() {
   }
   const btns: { k: string; label: string; sub?: string; tip?: string; on?: boolean; off?: boolean }[] = [];
   let text = "";
+  // A finger taps and a mouse clicks: the notes say whichever this screen does.
+  const touch = document.body.classList.contains("touch"), tap = touch ? "Tap" : "Click";
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
   if (h.role === "choosing") {
@@ -1012,13 +1014,12 @@ function renderHarvest() {
   } else if (h.role === "landing") text = `Landing in ${hvSecs(h.left)}s`;
   else if (h.role === "down") text = `Your mask was put out. Back home in ${hvSecs(h.left)}s`;
   else if (h.role === "mask") {
-    const touch = document.body.classList.contains("touch"), tap = touch ? "Tap" : "Click";
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined;
     if (h.back !== undefined) text = `Taking the mask off: ${hvSecs(h.back)}s. Any order calls it off`;
     else if (h.stuck !== undefined) text = `You caught nobody. Stuck for ${hvSecs(h.stuck)}s, your back open`;
-    else if (hvAim === "gaze") text = kind === "needle" ? `${tap} where to look: a line 6 tiles long and one wide` : gazing ? "Tap where to turn your gaze" : "Click where to gaze";
-    else if (hvAim === "jump") text = "Click where to leap: up to 10 tiles, inside this quarter";
+    else if (hvAim === "gaze") text = kind === "needle" ? `${tap} where to look: a line 6 tiles long and one wide` : gazing ? `${tap} where to turn your gaze` : `${tap} where to gaze`;
+    else if (hvAim === "jump") text = `${tap} where to leap: up to ${HARVEST.jump} tiles, inside this quarter`;
     else if (hvAim === "dash") text = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
     else if (h.jump !== undefined) text = "Gathering to leap…";
     else if (h.wind !== undefined) text = "Winding up…";
@@ -1028,7 +1029,7 @@ function renderHarvest() {
     else if (h.eat !== undefined) text = "Eating the wisp…";
     else if (kind === "fist") text = "Fist: you keep to this dark quarter. Whoever you touch, you grab";
     else if (kind === "cage") text = h.unseen ? "Cage: nobody sees you until you open. Catch takes whoever is within 2 tiles" : "Cage: they still see you, for a moment";
-    else text = `${kind === "needle" ? "Needle eye" : "Masked"}: you keep to this dark quarter. Click a rival wisp to eat it`;
+    else text = `${kind === "needle" ? "Needle eye" : "Masked"}: you keep to this dark quarter. ${tap} a rival wisp to eat it`;
     // The cage's gaze has no aim: its button sets it going where it stands. The others are aimed with the next tap.
     if (kind === "cage") btns.push({ k: "catch", label: "Catch", tip: "Open over where you stand: after 8 ticks, everyone and every wisp within 2 tiles is caught", off: gazing });
     else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze" });
@@ -1038,8 +1039,8 @@ function renderHarvest() {
     if (kind === "fist") btns.push({ k: "dash", label: "Dash", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: h.stuck !== undefined });
     btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined || h.stuck !== undefined });
   } else {
-    if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. Click a mask, then get behind it`;
-    else if (hvAim === "burn") text = "Click one of your own wisps to kindle it";
+    if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. ${tap} a mask, then get behind it`;
+    else if (hvAim === "burn") text = `${tap} one of your own wisps to kindle it`;
     if (!byArch || h.def || h.lock) hvPick = false;
     if (byArch && !h.def) {
       if (h.lock) btns.push({ k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true });
@@ -1268,7 +1269,7 @@ const endPointer = (e: PointerEvent) => {
     const mine = snap?.players.find((q) => q.id === me);
     if (powerTarget(aim.kind, !!snap?.bonfire) === "player") {
       const who = mine && aimPlayer(tt.x, tt.y, mine);
-      if (who == null) return toast(`Click a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
+      if (who == null) return toast(`${document.body.classList.contains("touch") ? "Tap" : "Click"} a lamplighter within ${POWER.inertiaReach} tiles of you, or yourself`);
       act({ use: slotUse(aim.slot, { player: who }) });
       aim = null;
       return;
