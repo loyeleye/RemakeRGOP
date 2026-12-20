@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, archOf, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, archOf, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -3230,7 +3230,7 @@ export class Game {
     // The cart sets off from somewhere new each game: anywhere on its rails out in the dark.
     const outs = this.rails.map((q, i) => i).filter((i) => !this.onBand(this.rails[i]!) && cheb(this.rails[i]!, c) > 12);
     const top = outs[this.rng.int(outs.length)]!;
-    this.cart = { i: top, pi: top, prev: this.rails[top]!, banks: [], swept: [this.rails[top]!] };
+    this.cart = { i: top, pi: top, prev: this.rails[top]!, banks: [], swept: this.cartTouches(top, top) };
     this.arches = this.shrine.starts.map((_, g) => {
       const home = this.braziers.find((z) => z.home === g);
       return home ? this.nearestFree(archOf(this.board, home.pos), 0) : null;
@@ -3267,10 +3267,16 @@ export class Game {
     cart.prev = this.rails[cart.i]!;
     cart.pi = cart.i;
     cart.banks = cart.banks.filter((k) => this.tick - k.tick < HARVEST.boostFor);
-    // Every tile it rolls over this tick takes wisps, so a fast cart doesn't skip past one.
-    const n = this.cartSpeed();
-    cart.swept = Array.from({ length: n + 1 }, (_, k) => this.rails[(cart.i + k) % this.rails.length]!);
-    cart.i = (cart.i + n) % this.rails.length;
+    // Every tile its body touches on the way takes wisps this tick: one against its side counts, and a fast cart skips none.
+    cart.i = (cart.i + this.cartSpeed()) % this.rails.length;
+    cart.swept = this.cartTouches(cart.pi, cart.i);
+  }
+
+  /** The tiles the cart's body touches rolling from one tile of its loop to another further on: where it is, for banking. */
+  private cartTouches(from: number, to: number): Pt[] {
+    const plan = this.shrine.gimmicks.harvest;
+    if (!plan) return [];
+    return cartTiles(this.board, plan, cartOnLine(this.board, plan, from, from, 1), cartOnLine(this.board, plan, to, to, 1));
   }
 
   /** Dark Harvest: a wisp within reach of a brazier it may be banked in, or of the cart, scores at once. True if it was banked. */

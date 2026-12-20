@@ -387,6 +387,50 @@ export function cartOnLine(board: Board, plan: HarvestPlan, i: number, pi: numbe
   return a + ((z < a ? z + n : z) - a) * (f - i0);
 }
 
+/** Half the cart's length along its rails, in tiles: it is two tiles long, and (RAIL_HALF) two wide. */
+export const CART_HALF = 1;
+/**
+ * How far from the tiles of the cart's loop no wisp appears by itself, so that the cart only ever takes a wisp somebody
+ * brought to it. The cart takes a wisp within HARVEST.bank of any tile its body touches (cartTiles), which at its widest
+ * is 3.9 tiles from the nearest tile of its loop: its body reaches 1.61 across from its line on a slant, the line runs up
+ * to 0.71 from a loop tile, and the bank adds 1.5.
+ */
+export const CART_CLEAR = 4;
+
+/**
+ * Every tile the cart touches as it rolls from one point of its line to another (counts of the line's points, as
+ * `cartOnLine` gives them, `to` further on than `from`): its two-by-two body laid along its rails at each step of the
+ * way. For banking the cart is on all of them at once (Ladi, 20 Dec: "its position is registered as every square on the
+ * grid that it touches"), so a wisp against its side counts as well as one under its middle, and a fast cart
+ * doesn't skip past any.
+ */
+export function cartTiles(board: Board, plan: HarvestPlan, from: number, to: number): Pt[] {
+  const c = board.center, n = railLine(plan).length / 2, seen = new Set<number>(), out: Pt[] = [];
+  if (to < from) to += n;
+  // A sliver of a tile under one corner isn't touching it: the body has to reach a tenth of a tile in.
+  const L = CART_HALF - 0.1, W = RAIL_HALF - 0.1;
+  // The line's points lie a quarter of a tile apart: a look every half tile misses nothing two tiles long.
+  const steps = Math.max(1, Math.ceil((to - from) / 2));
+  for (let s = 0; s <= steps; s++) {
+    const f = from + ((to - from) * s) / steps;
+    const [x, y] = railXY(plan, f), [ax, ay] = railXY(plan, f - 2), [zx, zy] = railXY(plan, f + 2);
+    const len = Math.hypot(zx - ax, zy - ay) || 1, ux = (zx - ax) / len, uy = (zy - ay) / len, vx = -uy, vy = ux;
+    const cx = c.x + x, cy = c.y + y;
+    // A tile is a square a half each way from its middle; the body an oblong along (u) and across (v) its rails.
+    // They overlap unless some one of their four axes holds them apart.
+    const rx = L * Math.abs(ux) + W * Math.abs(vx) + 0.5, ry = L * Math.abs(uy) + W * Math.abs(vy) + 0.5;
+    const ru = L + 0.5 * (Math.abs(ux) + Math.abs(uy)), rv = W + 0.5 * (Math.abs(vx) + Math.abs(vy));
+    for (let ty = Math.ceil(cy - ry); ty <= Math.floor(cy + ry); ty++)
+      for (let tx = Math.ceil(cx - rx); tx <= Math.floor(cx + rx); tx++) {
+        const dx = tx - cx, dy = ty - cy;
+        if (Math.abs(dx * ux + dy * uy) > ru || Math.abs(dx * vx + dy * vy) > rv) continue;
+        const k = ty * board.width + tx;
+        if (!seen.has(k)) seen.add(k), out.push(pt(tx, ty));
+      }
+  }
+  return out;
+}
+
 /** The cart's rails as a closed loop of tiles, each a step from the last: a four-leaved clover through the centre. */
 export function railLoop(board: Board, plan: HarvestPlan): Pt[] {
   return railTrack(board, plan).tiles;

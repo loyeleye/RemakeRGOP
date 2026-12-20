@@ -1,4 +1,4 @@
-import { cartOnLine, grassAt, HARVEST, inGrass, isBehind, MASK, MASK_KINDS, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, isBehind, MASK, MASK_KINDS, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -1482,8 +1482,6 @@ describe("Dark Harvest", () => {
     // A wisp left lying on the rails is taken as the cart rolls over it; none appears there by itself.
     put(g, 0, { x: s.x, y: s.y });
     g.step();
-    const rails = railLoop(g.board, g.shrine.gimmicks.harvest!);
-    expect(Math.min(...g.shrine.spawnField.map((p) => Math.min(...rails.map((r) => Math.hypot(r.x - p.x, r.y - p.y)))))).toBeGreaterThan(2.9);
     expect(g.scores[0]! - before).toBe(3);
     // One point in it and it still walks; a second inside ten seconds and it runs, then it settles again.
     expect(g.cartSpeed()).toBe(1);
@@ -1499,6 +1497,63 @@ describe("Dark Harvest", () => {
     put(g, 1, { x: at.x, y: at.y });
     g.step();
     if (g.cartShut()) expect(g.scores[1]).toBe(had);
+  });
+
+  it("for banking, the cart is on every square its body touches: a wisp against its side is taken, and none ever appears where it would be", () => {
+    const g = start(), plan = g.shrine.gimmicks.harvest!, b = g.board, c = b.center;
+    const loop = railLoop(b, plan), N = loop.length, track = railTrack(b, plan);
+    const has = (tiles: Pt[], x: number, y: number) => tiles.some((q) => q.x === Math.round(x) && q.y === Math.round(y));
+    // Standing still, it covers the square under its middle and the ones under its four corners (taken a little in), and nothing far off.
+    for (let i = 0; i < N; i += 7) {
+      const f = track.at[i]!, tiles = cartTiles(b, plan, f, f);
+      const [x, y] = railXY(plan, f), [ax, ay] = railXY(plan, f - 2), [zx, zy] = railXY(plan, f + 2);
+      const len = Math.hypot(zx - ax, zy - ay), ux = (zx - ax) / len, uy = (zy - ay) / len;
+      expect(has(tiles, c.x + x, c.y + y)).toBe(true);
+      for (const [l, w] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+        const k = 0.7;
+        expect(has(tiles, c.x + x + ux * l * k * CART_HALF - uy * w * k, c.y + y + uy * l * k * CART_HALF + ux * w * k)).toBe(true);
+      }
+      for (const q of tiles) expect(Math.hypot(q.x - c.x - x, q.y - c.y - y)).toBeLessThan(Math.hypot(CART_HALF, 1) + 0.75);
+      expect(tiles.length).toBeGreaterThanOrEqual(4);
+      // (Two tiles by two, set square it lies on four to nine squares; on a slant it can clip a dozen.)
+      expect(tiles.length).toBeLessThanOrEqual(13);
+    }
+    // Rolling, it covers all that it covered on the way: the squares of both ends and of the middle.
+    for (let i = 0; i < N; i += 31) {
+      const from = track.at[i]!, to = track.at[(i + 6) % N]!, mid = track.at[(i + 3) % N]!;
+      const run = cartTiles(b, plan, from, to);
+      for (const f of [from, mid, to]) for (const q of cartTiles(b, plan, f, f)) expect(has(run, q.x, q.y)).toBe(true);
+    }
+    // So a wisp left two tiles off its line, against its side, is taken as it rolls by, on either side; five off, never.
+    const cart = g.cart!;
+    let taken = 0, left = 0;
+    for (let k = 0; k < 40; k++) {
+      const at = Math.floor((k / 40) * N), ahead = (at + 5) % N;
+      if ([at, ahead, (ahead + 3) % N].some((i) => g.cartShutAt(loop[i]!))) continue;
+      const a = loop[(ahead - 2 + N) % N]!, z = loop[(ahead + 2) % N]!, mid = loop[ahead]!;
+      const len = Math.hypot(z.x - a.x, z.y - a.y), nx = -(z.y - a.y) / len, ny = (z.x - a.x) / len;
+      for (const d of [-5, -2, -1, 0, 1, 2, 5]) {
+        cart.i = cart.pi = at;
+        cart.banks = [];
+        const w = put(g, 0, { x: Math.round(mid.x + nx * d), y: Math.round(mid.y + ny * d) }), had = g.scores[0]!;
+        for (let s = 0; s < 9; s++) g.step();
+        const got = g.scores[0]! > had;
+        expect([d, got]).toEqual([d, Math.abs(d) <= 2]);
+        got ? taken++ : left++;
+        void w;
+      }
+    }
+    expect(taken).toBeGreaterThan(100);
+    expect(left).toBeGreaterThan(40);
+    // And no wisp appears by itself anywhere the cart would take it: not within the bank's reach of any square it ever touches.
+    const lap = new Set<string>();
+    for (let i = 0; i < N; i++) for (const q of cartTiles(b, plan, track.at[i]!, track.at[(i + 1) % N]!)) lap.add(`${q.x},${q.y}`);
+    const near = (p: Pt) => {
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (Math.hypot(dx, dy) <= HARVEST.bank && lap.has(`${p.x + dx},${p.y + dy}`)) return true;
+      return false;
+    };
+    expect(g.shrine.spawnField.length).toBeGreaterThan(5000);
+    expect(g.shrine.spawnField.filter(near)).toEqual([]);
   });
 
   it("lays the cart's rails as one line that never turns back: round the bonfire on a ring, and out round each leaf in turn", () => {
