@@ -900,7 +900,7 @@ export interface GameSnapshot {
      * until it leaps, `leapt` the tick it does, and `jumpIn` until it may jump again.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; hum?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; hum?: boolean; post?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -1780,15 +1780,30 @@ export class Game {
       const h = p.hv;
       if (!h || h.role !== "gatherer" || h.ride || h.rode === this.tick || !p.moved || samePt(p.pos, p.prev)) continue;
       const to = this.linePosts.get(p.pos.y * W + p.pos.x);
-      if (!to) continue;
-      // Every tile of the straight run, so the slide is drawn tile by tile and a gaze can still find them.
-      const n = Math.max(Math.abs(to.x - p.pos.x), Math.abs(to.y - p.pos.y));
-      h.ride = Array.from({ length: n }, (_, i) => pt(Math.round(p.pos.x + ((to.x - p.pos.x) * (i + 1)) / n), Math.round(p.pos.y + ((to.y - p.pos.y) * (i + 1)) / n)));
-      p.action = { kind: "idle" };
-      p.beam = null;
-      p.path = [];
-      p.pathGoal = null;
+      if (to) this.takeLine(p, h, to);
     }
+  }
+
+  /** Off along the line from the post they stand on to the far one. */
+  private takeLine(p: Lamplighter, h: HarvestRole, to: Pt) {
+    // Every tile of the straight run, so the slide is drawn tile by tile and a gaze can still find them.
+    const n = Math.max(Math.abs(to.x - p.pos.x), Math.abs(to.y - p.pos.y));
+    h.ride = Array.from({ length: n }, (_, i) => pt(Math.round(p.pos.x + ((to.x - p.pos.x) * (i + 1)) / n), Math.round(p.pos.y + ((to.y - p.pos.y) * (i + 1)) / n)));
+    p.action = { kind: "idle" };
+    p.beam = null;
+    p.path = [];
+    p.pathGoal = null;
+  }
+
+  /** The lantern line post within `HARVEST.board` tiles of a lamplighter, the nearest if two are: the one a Ride order takes. */
+  linePostNear(at: Pt): Pt | null {
+    const W = this.board.width;
+    let best: Pt | null = null, d = Infinity;
+    for (const i of this.linePosts.keys()) {
+      const q = pt(i % W, Math.floor(i / W)), e = Math.hypot(q.x - at.x, q.y - at.y);
+      if (cheb(q, at) <= HARVEST.board && e < d) (best = q), (d = e);
+    }
+    return best;
   }
 
   /** Arrive on a teleport stone on foot and you are at its partner; step off and on again to go back. */
@@ -2859,6 +2874,7 @@ export class Game {
       role: h.role,
       kind: h.role === "gatherer" ? undefined : h.kind,
       ride: h.ride ? true : undefined,
+      post: (h.role === "gatherer" && !h.ride && this.linePosts.size > 0 && this.linePostNear(p.pos) !== null) || undefined,
       face: h.face,
       charge: h.charge ? (h.charge.at === null ? MASK[h.kind].charge : Math.max(0, h.charge.at - this.tick)) : undefined,
       gazed: h.gazed === this.tick || undefined,
@@ -2985,6 +3001,18 @@ export class Game {
           if (o.k === "tent") (h.role = "picking"), (h.since = this.tick);
           else this.throughArch(h, o.kind);
           return true;
+        }
+        if (o?.k === "ride" && h.rode !== this.tick) {
+          // Ride, from beside a post: a step onto it and off along the line, no aiming at the post tile needed.
+          const post = this.linePostNear(p.pos);
+          if (post) {
+            still();
+            p.facing = pt(sign(post.x - p.pos.x), sign(post.y - p.pos.y));
+            p.pos = post;
+            p.moved = true;
+            this.takeLine(p, h, this.linePosts.get(post.y * this.board.width + post.x)!);
+            return true;
+          }
         }
         if (o?.k === "burn") {
           // A wisp is burned from close by: within HARVEST.burnReach tiles, and in sight.

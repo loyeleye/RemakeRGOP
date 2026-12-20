@@ -3036,6 +3036,39 @@ describe("Dark Harvest travel", () => {
   });
 });
 
+describe("Dark Harvest: boarding a lantern line", () => {
+  const start = () => new Game(shrineFor("dark-harvest", 2), [{ id: 1, guild: 0, name: "A" }, { id: 2, guild: 1, name: "B" }], 3, 2, { harvest: true, roundTicks: 5000 });
+  const C = 100;
+
+  it("within two tiles of a post a gatherer is told so, and Ride takes them onto it and down the line; further off, Ride does nothing", () => {
+    const g = start(), p = g.players[0]!, plan = g.shrine.gimmicks.harvest!;
+    const [a, b] = plan.lines[0]!.map((q) => pt(C + q[0]!, C + q[1]!)) as [ReturnType<typeof pt>, ReturnType<typeof pt>];
+    const near = (d: number) => [pt(a.x + d, a.y), pt(a.x - d, a.y), pt(a.x, a.y + d), pt(a.x, a.y - d), pt(a.x + d, a.y + d), pt(a.x - d, a.y - d)].find((q) => g.board.passable(q, Mover.Walker) && g.linePostNear(q) && samePt(g.linePostNear(q)!, a));
+    const post = () => g.snapshotFor(1).players.find((q) => q.id === 1)!.hv!.post === true;
+    // Three tiles off: no post near, and Ride is lost.
+    const off = [pt(a.x + 3, a.y), pt(a.x - 3, a.y), pt(a.x, a.y + 3), pt(a.x, a.y - 3)].find((q) => g.board.passable(q, Mover.Walker) && !g.linePostNear(q))!;
+    p.pos = p.prev = off;
+    expect(post()).toBe(false);
+    g.command(1, { hv: { k: "ride" } });
+    g.step();
+    expect(p.hv!.ride).toBeFalsy();
+    // Two tiles off: the post is near, and one press boards.
+    const at = near(2)!;
+    p.pos = p.prev = at;
+    expect(post()).toBe(true);
+    g.command(1, { hv: { k: "ride" } });
+    g.step();
+    expect(p.pos).toEqual(a);
+    expect(p.hv!.ride).toBeTruthy();
+    expect(post()).toBe(false);
+    const far = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    for (let i = 0; i < Math.ceil(far / HARVEST.lineSpeed); i++) g.step();
+    expect(p.pos).toEqual(b);
+    expect(p.hv!.ride).toBeFalsy();
+    expect(HARVEST.board).toBe(2);
+  });
+});
+
 describe("Dark Harvest redrawn each round", () => {
   it("keeps the homes, rails, lines and each home's two nearest braziers, and draws the rest afresh from the seed", () => {
     const key = (h: { x: number; y: number }) => `${h.x},${h.y}`;

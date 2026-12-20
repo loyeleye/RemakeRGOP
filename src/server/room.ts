@@ -535,7 +535,7 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
  * (the type sees to that), or the room would drop it and the button for it would do nothing.
  */
 const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "mask" | "quarter" | "spot" | "wisp" | "wisp or none" | "player"> = {
-  tent: "nothing", leave: "nothing", arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", strike: "player",
+  tent: "nothing", leave: "nothing", arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", ride: "nothing", strike: "player",
 };
 
 /** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */

@@ -937,6 +937,8 @@ const HV_ICON = {
   jump: '<path d="M4 18.5C5 10.5 10 6.5 16.5 7.5"/><path d="M12.6 4.2 16.8 7.5l-3.3 4"/><path d="M3 21.5h7" opacity=".55"/>',
   dash: '<path d="M9 12h11.5"/><path d="M16 7.5 20.5 12 16 16.5"/><path d="M3.5 8.5h4M2 12h4M3.5 15.5h4" opacity=".7"/>',
   cage: '<path d="M5 20.5V12a7 7 0 0 1 14 0v8.5"/><path d="M9.6 20.5V6.4M14.4 20.5V6.4M12 20.5V5"/><path d="M3.5 20.5h17"/>',
+  // A lantern line: a post, the cable sagging off it, and a lamp on the cable.
+  line: '<path d="M5 21V5.5"/><path d="M5 6.5C10 11 15 11.5 21 9"/><circle cx="13" cy="12.6" r="1.9"/>',
   land: '<path d="M12 3.5V15"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20.5h14"/>',
   flames: '<path class="fill" d="M12.5 2C13 5.6 17.8 8 17.8 13.5A5.8 5.8 0 0 1 6.2 13.5C6.2 11.2 7.2 9.5 8.4 8C8.6 9.6 9.3 10.6 10.2 11.1C9.9 7.9 10.8 4.6 12.5 2Z"/>',
 } as const;
@@ -1158,8 +1160,13 @@ function renderHarvest() {
     // Only while one of your own wisps is close enough to kindle: that is the only time it can do anything.
     const fuel = h.role === "gatherer" && !h.ride && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
     if (fuel) btns.push({ k: "burn", label: "Kindle", ico: "flames", key: "K", tone: "amber", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
+    // Beside a lantern line's post: one press to take the line, with no need to find the post's very tile.
+    if (h.post && h.role === "gatherer" && !h.ride) {
+      btns.push({ k: "ride", label: "Ride", ico: "line", key: "L", tip: "Take the lantern line to the far post" });
+      idle ||= "A lantern line: Ride takes you to the far post";
+    }
   }
-  const idleKey = `${h.role}:${h.kind ?? ""}:${h.def ? 1 : 0}`, now = performance.now();
+  const idleKey = `${h.role}:${h.kind ?? ""}:${h.def ? 1 : 0}:${h.post ? 1 : 0}`, now = performance.now();
   if (idleKey !== hvIdleKey) (hvIdleKey = idleKey), (hvHintUntil = now + HV_HINT_MS);
   const text = need || (now < hvHintUntil ? idle : "");
   const key = JSON.stringify([text, chip, btns, touch]);
@@ -1274,6 +1281,7 @@ $("hv-bar").addEventListener("click", (e) => {
   else if (k === "catch" && mine) act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
   // One press, and the closest wisp of yours within reach goes: no second click when a mask is on you.
   else if (k === "burn") act({ hv: { k: "burn" } });
+  else if (k === "ride") act({ hv: { k: "ride" } });
   else if (k === "gaze" || k === "jump" || k === "dash") hvAim = hvAim === k ? null : k;
   hvKey = "";
   renderHarvest();
