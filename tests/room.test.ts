@@ -172,6 +172,67 @@ describe("room", () => {
     expect(view().shrine).toBe("aqueduct-courts");
   });
 
+  it("a round keeps its map, type and length when the players whose votes picked them drop out", () => {
+    // A guest's vote puts a featured map in the lead, and the map sets the match's type and length.
+    for (const [pick, mode, seconds] of [["thornwood-maze", "bonfire", 390], ["dark-harvest", "harvest", 540]] as const) {
+      const clock = manualClock();
+      const room = new Room("ABCD", clock, () => 5);
+      const a = client(room), b = client(room);
+      a.send({ t: "hello", name: "Ada" });
+      b.send({ t: "hello", name: "Bo" });
+      const token = b.last("welcome")!.token;
+      const now = () => {
+        const v = a.last("room")!.room;
+        return [v.shrine, v.match.mode, v.match.seconds, v.match.modeSetBy, v.seed !== undefined];
+      };
+      b.send({ t: "vote", shrine: pick });
+      const set = [pick, mode, seconds, pick, false];
+      expect(now()).toEqual(set);
+      a.send({ t: "start" });
+      const round = [pick, mode, seconds, pick, a.last("room")!.room.seed !== undefined];
+      // The voter's connection drops in the countdown: nobody's vote counts now, and the host's own type is Timed.
+      b.conn.close();
+      expect(a.last("room")!.room.players.find((q) => q.name === "Bo")!.connected).toBe(false);
+      expect(now()).toEqual(round);
+      for (let i = 0; i < COUNTDOWN_TICKS + 1; i++) clock.fire();
+      expect(a.last("room")!.room.phase).toBe("playing");
+      expect(now()).toEqual(round);
+      // Back mid-round, and gone again: still the same round.
+      const back = client(room);
+      back.send({ t: "hello", name: "Bo", token });
+      expect(back.last("room")!.room.shrine).toBe(pick);
+      expect(now()).toEqual(round);
+      back.conn.close();
+      expect(now()).toEqual(round);
+    }
+    // Two general maps tied on one vote each: the first leads. Its voter goes, and the other map has the only vote.
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room), c = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    c.send({ t: "hello", name: "Cy" });
+    const view = () => a.last("room")!.room;
+    b.send({ t: "vote", shrine: "glacier" });
+    c.send({ t: "vote", shrine: "old-bastion" });
+    expect(view().shrine).toBe("glacier");
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 3; i++) clock.fire();
+    b.conn.close();
+    expect([view().phase, view().shrine]).toEqual(["playing", "glacier"]);
+    // The host goes too, and the room passes to Cy, whose vote was for the other map.
+    a.conn.close();
+    const cv = () => c.last("room")!.room;
+    expect(cv().host).toBe(c.last("welcome")!.you);
+    expect(cv().shrine).toBe("glacier");
+    // To the end of the round, and on the results screen, it is still the map that was played.
+    for (let i = 0; i < ROUND_TICKS; i++) clock.fire();
+    expect([cv().phase, cv().shrine, cv().match.seconds]).toEqual(["results", "glacier", 120]);
+    // Back in the lobby the votes of those still here count again.
+    c.send({ t: "lobby" });
+    expect([cv().phase, cv().shrine]).toEqual(["lobby", "old-bastion"]);
+  });
+
   it("bonfire runs 3 to 20 minutes, and a big bonfire shrine sets its own length until the host picks", () => {
     const room = new Room("ABCD", manualClock(), () => 5);
     const a = client(room);
@@ -250,7 +311,7 @@ describe("room", () => {
     expect(sa.standers!.length).toBeLessThan(all.length);
   });
 
-  it("Dark Harvest: its map sets the match type and a 6-minute round, and the dark hides rival wisps", () => {
+  it("Dark Harvest: its map sets the match type and a 9-minute round, and the dark hides rival wisps", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room), b = client(room);

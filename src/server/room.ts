@@ -304,8 +304,13 @@ export class Room {
   /**
    * The shrine the room will play: the one with the most votes from people here. A tie goes to
    * the host's vote, then to the shrine already picked; with no votes, the host's pick stands.
+   *
+   * Votes are only counted in the lobby. From the countdown to the end of the results the room is on
+   * the shrine the round started with, whoever has dropped out since: a vote stops counting when its
+   * player disconnects, and the map, its match type and its length must not change under a round.
    */
   private leading(): string {
+    if (this.phase !== "lobby") return this.shrine;
     // A vote counts for any shrine that seats this many guilds, whatever the host's match type:
     // a shrine built for one type sets the type while it leads (see mode()).
     const fits = (id: string) => shrineById(id).maxGuilds >= this.teams;
