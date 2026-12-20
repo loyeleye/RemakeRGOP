@@ -1527,8 +1527,16 @@ function glowSprite(color: string, size: number, opacity = 1) {
 const WARD = { color: "#ffb45a", reach: 2.6, rings: 6, seg: 28, halo: 3.1 };
 /** How strongly each part shows at full strength: the halo, the pool on the ground, and the pool over what stands in it. */
 const WARD_LOOK = { halo: 0.13, pool: 0.42, through: 0.1 };
-/** The light a defender carries: a halo on the figure and a pool of it on the ground. k is how strongly it burns now. */
-interface WardLight { halo: THREE.Sprite; pool: THREE.Mesh; k: number }
+/**
+ * The defender's own count: a thin ring on the ground round their feet that runs down with the time their light has
+ * left. Tiles out from the feet, how finely it is cut, and the seconds from which it turns red and gutters.
+ */
+const WARD_CLOCK = { r0: 1.2, r1: 1.36, seg: 56, low: 5, color: "#ffc46b", lowColor: "#ff6a4a", track: 0.16, arc: 0.95 };
+/**
+ * The light a defender carries: a halo on the figure and a pool of it on the ground. k is how strongly it burns now.
+ * Their own also has its count: the ring, the most time it has had since the last wisp kindled, and the time last seen.
+ */
+interface WardLight { halo: THREE.Sprite; pool: THREE.Mesh; k: number; clock: { track: THREE.Mesh; arc: THREE.Mesh } | null; max: number; seen: number }
 
 /**
  * A defender's light. The pool is a round sheet of rings, brightest in the middle and gone by the rim, whose points
@@ -1567,7 +1575,18 @@ function wardLight(): WardLight {
   halo.material.depthTest = false;
   halo.renderOrder = 39;
   halo.position.y = 1.0;
-  return { halo, pool, k: 0 };
+  return { halo, pool, k: 0, clock: null, max: 0, seen: 0 };
+}
+
+/** The ring of a defender's count: a faint whole circle, and over it the part that is left. */
+function wardClock() {
+  const band = (order: number) => {
+    const m = new THREE.Mesh(bandGeometry(WARD_CLOCK.seg), new THREE.MeshBasicMaterial({ color: WARD_CLOCK.color, transparent: true, opacity: 0, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+    m.frustumCulled = false;
+    m.renderOrder = order;
+    return m;
+  };
+  return { track: band(42), arc: band(43) };
 }
 
 // ------------------------------------------------------------------ scene
@@ -8121,6 +8140,39 @@ export class World {
               pos.setXYZ(i, dx, this.groundY(b, x + dx, y + dy) + 0.1 - ry, dy);
             }
           pos.needsUpdate = true;
+        }
+        // Their own light also tells them how long it has: a ring round their feet that runs down from the last wisp
+        // kindled, and turns red and gutters for its last seconds. A defender can't put the light out, so they need
+        // to see it going. Only they are shown it: a rival learns nothing new.
+        const mineToSee = p.id === st.me && flames > 0;
+        if (mineToSee && !w.clock) {
+          w.clock = wardClock();
+          rig.root.add(w.clock.track, w.clock.arc);
+        }
+        if (w.clock) {
+          const c = w.clock, def = p.hv?.def ?? 0;
+          if (def > w.seen) w.max = def;
+          w.seen = def;
+          const ticks = Math.max(0, def - st.t), left = w.max ? Math.min(1, ticks / w.max) : 0;
+          c.track.visible = c.arc.visible = mineToSee && left > 0;
+          if (c.arc.visible) {
+            const low = (ticks * TICK_MS) / 1000 <= WARD_CLOCK.low, ry = rig.root.position.y;
+            const gutter = low ? 0.62 + 0.38 * Math.sin(time * 13) * Math.sin(time * 5.3) : 1;
+            for (const [m, span, op] of [[c.track, 1, WARD_CLOCK.track], [c.arc, left, WARD_CLOCK.arc * gutter]] as const) {
+              const mat = m.material as THREE.MeshBasicMaterial, pos = m.geometry.getAttribute("position") as THREE.BufferAttribute;
+              mat.color.set(low ? WARD_CLOCK.lowColor : WARD_CLOCK.color);
+              mat.opacity = op * Math.min(1, w.k * 1.6);
+              // What is left runs clockwise from the north, like the rings on the buttons: its far end draws back as the time goes.
+              for (let i = 0; i <= WARD_CLOCK.seg; i++) {
+                const a2 = -Math.PI / 2 + (i / WARD_CLOCK.seg) * span * Math.PI * 2, cs = Math.cos(a2), sn = Math.sin(a2);
+                for (let k2 = 0; k2 < 2; k2++) {
+                  const d = k2 ? WARD_CLOCK.r1 : WARD_CLOCK.r0, dx = cs * d, dy = sn * d;
+                  pos.setXYZ(i * 2 + k2, dx, this.groundY(b, x + dx, y + dy) + 0.14 - ry, dy);
+                }
+              }
+              pos.needsUpdate = true;
+            }
+          }
         }
       }
 

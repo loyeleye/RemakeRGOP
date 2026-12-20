@@ -61,6 +61,7 @@ function onServer(m: ServerMsg) {
       noteTokens(snap, m.snap);
       prevSnap = snap && snap.tick === m.snap.tick - 1 ? snap : null;
       snap = m.snap;
+      harvestNews(prevSnap, m.snap);
       {
         const mine = m.snap.players.find((p) => p.id === me);
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
@@ -787,6 +788,8 @@ function useItem(slot = 0) {
   const p = snap?.players.find((q) => q.id === me);
   const item = p?.items?.[slot];
   if (!item) return;
+  // Dark Harvest: a mask has no hands for it. The item is kept for when the mask comes off, and says so.
+  if (p?.hv && p.hv.role !== "gatherer") return void toast(`${POWER_NAMES[item.kind]} is kept for when your mask comes off`);
   if (aim) {
     // A second press on the same slot cancels the aim; the other slot's button switches to it.
     const same = aim.slot === slot;
@@ -916,8 +919,43 @@ function hvQuarterAt(x: number, y: number): number {
   return plan && cam.board ? quarterOf(plan, x - Math.floor(cam.board.width / 2), y - Math.floor(cam.board.height / 2)) : -1;
 }
 let hvKey = "";
+/** The hint that is only worth its space for the first moments of a state: which state it was shown for, and until when. */
+let hvIdleKey = "", hvHintUntil = 0;
+const HV_HINT_MS = 8000;
+/** A defender's time: the most it has stood at since the last wisp kindled, so its bar starts full at each one. */
+let hvDefMax = 0, hvDefSeen = 0;
+/** The badge under the clock: which state I am in, and how long it lasts when it is timed. */
+interface HvChip { name: string; sub?: string; face?: MaskKind; pips?: number; secs?: number; left?: number; tone?: "amber" | "red"; low?: boolean }
+/**
+ * One of the role's round buttons. `face` puts a mask's picture on it and `ico` a glyph; `badge` and `left` are
+ * the seconds and the ring of anything timed, as on an item's button; `why` is what a greyed one says when pressed.
+ */
+interface HvBtn { k: string; label: string; ico?: keyof typeof HV_ICON; face?: MaskKind; strike?: boolean; key?: string; tip?: string; on?: boolean; off?: boolean; why?: string; badge?: string; left?: number; big?: boolean; tone?: "amber" }
+/** The glyphs, drawn in strokes on a 24 by 24 field. */
+const HV_ICON = {
+  eye: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.7"/>',
+  jump: '<path d="M4 18.5C5 10.5 10 6.5 16.5 7.5"/><path d="M12.6 4.2 16.8 7.5l-3.3 4"/><path d="M3 21.5h7" opacity=".55"/>',
+  dash: '<path d="M9 12h11.5"/><path d="M16 7.5 20.5 12 16 16.5"/><path d="M3.5 8.5h4M2 12h4M3.5 15.5h4" opacity=".7"/>',
+  cage: '<path d="M5 20.5V12a7 7 0 0 1 14 0v8.5"/><path d="M9.6 20.5V6.4M14.4 20.5V6.4M12 20.5V5"/><path d="M3.5 20.5h17"/>',
+  land: '<path d="M12 3.5V15"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20.5h14"/>',
+  flames: '<path class="fill" d="M12.5 2C13 5.6 17.8 8 17.8 13.5A5.8 5.8 0 0 1 6.2 13.5C6.2 11.2 7.2 9.5 8.4 8C8.6 9.6 9.3 10.6 10.2 11.1C9.9 7.9 10.8 4.6 12.5 2Z"/>',
+} as const;
 const hvMine = () => (snap?.harvest ? snap.players.find((q) => q.id === me) : undefined);
-const hvSecs = (ticks: number | undefined) => Math.ceil(((ticks ?? 0) * TICK_MS) / 1000);
+/** Seconds left of a count the server gave in ticks, run down by the clock since that tick so each second lasts a second. */
+const hvSecs = (ticks: number | undefined) => Math.max(ticks ? 1 : 0, Math.ceil(((ticks ?? 0) * TICK_MS - Math.min(TICK_MS, performance.now() - snapAt)) / 1000));
+
+/** Dark Harvest: what just happened to me, said in words when the screen alone doesn't say it. */
+function harvestNews(was: GameSnapshot | null, now: GameSnapshot) {
+  if (!was?.harvest || !now.harvest) return;
+  const a = was.players.find((p) => p.id === me), b = now.players.find((p) => p.id === me);
+  if (!a?.hv || !b?.hv || a.hv.role !== "gatherer" || b.hv.role !== "gatherer") return;
+  const hit = b.hurt?.by === "eye" && b.hurt.at === now.tick;
+  // Sent home is a long way in one tick; a line or a stone is too, but nothing has hurt them.
+  const far = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 6;
+  if (hit && far) toast("A mask caught you. You are back home");
+  else if (hit && a.hv.def && b.hv.def && (b.hv.flames ?? 0) < (a.hv.flames ?? 0)) toast(`A mask took a flame. ${b.hv.flames === 1 ? "One is left" : `${b.hv.flames} are left`}`);
+  else if (a.hv.def && !b.hv.def && !hit) toast("Your defender's light has gone out");
+}
 
 /** A tap on the board in Dark Harvest. True when the role has used it. */
 function harvestTap(sx: number, sy: number): boolean {
@@ -981,9 +1019,15 @@ function renderHarvest() {
   const noStaff = live && h!.role !== "gatherer";
   document.body.classList.toggle("hv-nostaff", noStaff);
   document.body.classList.toggle("hv-norun", noStaff && !(h!.role === "mask" && (h!.kind ?? "standard") === "standard"));
+  // Nor legs, through the arch and until the mask is down (or once it has been put out): the stick goes too.
+  document.body.classList.toggle("hv-nowalk", noStaff && h!.role !== "mask");
   if (!mine || !h || !snap?.harvest || room?.phase !== "playing") {
     bar.hidden = note.hidden = true;
-    hvKey = hvRole = "";
+    $("hv-top").hidden = $("hv-state").hidden = true;
+    document.body.classList.remove("hv-hint");
+    document.body.style.removeProperty("--hv-note-h");
+    hvKey = hvRole = hvIdleKey = "";
+    hvDefMax = hvDefSeen = 0;
     hvAim = null;
     tentAsked = wearAsked = 0;
     tentDone = false;
@@ -1033,80 +1077,188 @@ function renderHarvest() {
     cam.cx = cam.board.width / 2 + dx! * cam.board.width * 0.27;
     cam.cy = cam.board.height / 2 + dy! * cam.board.height * 0.27;
   }
-  const btns: { k: string; label: string; sub?: string; tip?: string; on?: boolean; off?: boolean }[] = [];
-  let text = "";
+  const btns: HvBtn[] = [];
+  let chip: HvChip | null = null;
+  // What has to be said now, and what is only worth saying for the first moments of a state.
+  let need = "", idle = "";
   // A finger taps and a mouse clicks: the notes say whichever this screen does.
   const touch = document.body.classList.contains("touch"), tap = touch ? "Tap" : "Click";
+  const part = (left: number | undefined, of: number) => Math.max(0, Math.min(1, (left ?? 0) / of));
   const arch = snap.harvest.arches.find((a) => a.guild === mine.guild);
   const byArch = !!arch && Math.max(Math.abs(arch.x - mine.x), Math.abs(arch.y - mine.y)) <= 2;
   if (h.role === "choosing") {
-    text = h.quarter === undefined ? `Pick a dark quarter. The choice is final: ${hvSecs(h.left)}s` : `Choose where to land in this quarter: ${hvSecs(h.left)}s`;
-    if (h.quarter !== undefined && document.body.classList.contains("touch")) btns.push({ k: "land", label: "Land here", off: !hvSpot });
-  } else if (h.role === "landing") text = `Landing in ${hvSecs(h.left)}s`;
-  else if (h.role === "down") text = `Your mask was put out. Back home in ${hvSecs(h.left)}s`;
+    chip = { name: h.quarter === undefined ? "Pick a dark quarter" : "Pick where to land", secs: hvSecs(h.left), left: part(h.left, HARVEST.choose) };
+    need = h.quarter === undefined ? "The choice of quarter is final" : touch ? "Tap a spot to look at it, then Land" : "Point at a spot to look at it, and click to land";
+    if (h.quarter !== undefined && touch) btns.push({ k: "land", label: "Land", ico: "land", big: true, tip: "Come down on the spot you tapped", off: !hvSpot, why: "Tap a spot in this quarter first" });
+  } else if (h.role === "landing") chip = { name: "Landing", secs: hvSecs(h.left), left: part(h.left, HARVEST.warn) };
+  else if (h.role === "down") chip = { name: "Mask put out", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
   else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
-    const gazing = h.charge !== undefined;
-    if (h.back !== undefined) text = `Taking the mask off: ${hvSecs(h.back)}s. Any order calls it off`;
-    else if (h.stuck !== undefined) text = `You caught nobody. Stuck for ${hvSecs(h.stuck)}s, your back open`;
-    else if (hvAim === "gaze") text = kind === "needle" ? `${tap} where to look: a line 6 tiles long and one wide` : gazing ? `${tap} where to turn your gaze` : `${tap} where to gaze`;
-    else if (hvAim === "jump") text = `${tap} where to leap: up to ${HARVEST.jump} tiles, inside this quarter`;
-    else if (hvAim === "dash") text = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
-    else if (h.jump !== undefined) text = "Gathering to leap…";
-    else if (h.wind !== undefined) text = "Winding up…";
-    else if (gazing && kind === "cage") text = h.unseen ? `Opening. Nobody sees you yet: ${hvSecs(h.charge)}s` : `They see you now. Coming down in ${hvSecs(h.charge)}s; a step calls it off`;
-    else if (gazing && kind === "needle") text = `Your eye is charging down its line: ${hvSecs(h.charge)}s. ${tap} to walk away`;
-    else if (gazing) text = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Aim turns it" : "It follows your mouse"}; ${touch ? "tap" : "click"} to walk away`;
-    else if (h.eat !== undefined) text = "Eating the wisp…";
-    else if (kind === "fist") text = "Fist: you keep to this dark quarter. Whoever you touch, you grab";
-    else if (kind === "cage") text = h.unseen ? "Cage: nobody sees you until you open. Catch takes whoever is within 2 tiles" : "Cage: they still see you, for a moment";
-    else text = `${kind === "needle" ? "Needle eye" : "Masked"}: you keep to this dark quarter. ${tap} a rival wisp to eat it`;
-    // The cage's gaze has no aim: its button sets it going where it stands. The others are aimed with the next tap.
-    if (kind === "cage") btns.push({ k: "catch", label: "Catch", tip: "Open over where you stand: after 8 ticks, everyone and every wisp within 2 tiles is caught", off: gazing });
-    else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze" });
-    else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze" });
-    if (k.jumps) btns.push({ k: "jump", label: h.jumpIn !== undefined ? `Jump ${hvSecs(h.jumpIn)}s` : "Jump", tip: "Leap up to 10 tiles", on: hvAim === "jump", off: h.jumpIn !== undefined || h.jump !== undefined });
-    if (hvAim === "jump" && (h.jumpIn !== undefined || !k.jumps)) hvAim = null;
-    if (kind === "fist") btns.push({ k: "dash", label: "Dash", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: h.stuck !== undefined });
-    btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined || h.stuck !== undefined });
-  } else {
-    if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. ${tap} a mask, then get behind it`;
-    if (byArch && !h.def && h.role === "gatherer") {
-      // The arch takes three of a guild at a time, the one inside picking among them.
-      if (h.lock) btns.push({ k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true });
-      else if (h.full) btns.push({ k: "arch", label: "Arch full", tip: "Three of your guild are behind masks already", off: true });
-      else btns.push({ k: "arch", label: "Mask", tip: "Step inside the arch to pick a mask" });
+    const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
+    chip = { name: MASK_NAMES[kind].name, face: kind };
+    if (off) {
+      chip = { name: "Mask off in", face: kind, secs: hvSecs(h.back), left: part(h.back, HARVEST.back) };
+      need = "Any order calls it off";
+    } else if (stuck) {
+      chip = { name: "Stuck", face: kind, secs: hvSecs(h.stuck), left: part(h.stuck, HARVEST.fistStuck), tone: "red" };
+      need = "You caught nobody, and your back is open";
+    } else if (kind === "cage") chip.sub = h.unseen ? "unseen" : "seen";
+    if (need) {
+      // Said already.
+    } else if (hvAim === "gaze") need = kind === "needle" ? `${tap} where to look: a line ${k.len} tiles long and one wide` : gazing ? `${tap} where to turn your gaze` : `${tap} where to gaze`;
+    else if (hvAim === "jump") need = `${tap} where to leap: up to ${HARVEST.jump} tiles, inside this quarter`;
+    else if (hvAim === "dash") need = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
+    else if (h.jump !== undefined) need = "Gathering to leap…";
+    else if (h.wind !== undefined) need = "Winding up…";
+    else if (gazing && kind === "cage") need = h.unseen ? "Opening. Nobody sees you yet" : "They see you now. A step calls it off";
+    else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${tap} to walk away`;
+    else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Aim turns it" : "It follows your mouse"}; ${touch ? "tap" : "click"} to walk away`;
+    else if (h.eat !== undefined) need = "Eating the wisp…";
+    else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
+    else if (kind === "cage") idle = h.unseen ? `Nobody sees you until you open. Catch takes whoever is within ${k.len} tiles` : "They can still see you, for a moment";
+    else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
+    // Left to right, the one used most last: it lies in the corner, under the thumb.
+    btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck, why: off ? "The mask is already coming off" : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
+    if (k.jumps) {
+      const wait = h.jumpIn !== undefined;
+      btns.push({ k: "jump", label: "Jump", ico: "jump", key: "J", tip: `Leap up to ${HARVEST.jump} tiles`, on: hvAim === "jump", off: wait, why: `Jump is ready again in ${hvSecs(h.jumpIn)}s`, badge: wait ? `${hvSecs(h.jumpIn)}` : undefined, left: wait ? 1 - part(h.jumpIn, HARVEST.jumpEvery) : h.jump !== undefined ? 1 - part(h.jump, HARVEST.jumpCharge) : undefined });
     }
-    // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
-    const fuel = h.role === "gatherer" && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
-    if (fuel) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
+    if ((hvAim === "jump" && ((h.jumpIn !== undefined && h.jump === undefined) || !k.jumps)) || (hvAim === "dash" && kind !== "fist")) hvAim = null;
+    if (kind === "fist") btns.push({ k: "dash", label: "Dash", ico: "dash", key: "D", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: stuck, why: "Stuck for a moment" });
+    // The ring on the eye fills as it charges. The cage's gaze has no aim: its button sets it going where it
+    // stands. The others are aimed with the next tap.
+    const charged = gazing ? 1 - part(h.charge, k.charge) : undefined;
+    if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Open over where you stand. About ${Math.round((k.charge * TICK_MS) / 1000)} seconds later, everyone and every wisp within ${k.len} tiles is caught`, off: gazing, why: "Already opening", badge: gazing ? `${hvSecs(h.charge)}` : undefined, left: charged });
+    else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", ico: "eye", key: "G", big: true, tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
+    else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", ico: "eye", key: "G", big: true, tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
+  } else {
+    if (h.def) {
+      // The bar runs down from the last wisp kindled, so it is full again at each one.
+      if (h.def > hvDefSeen) hvDefMax = h.def;
+      hvDefSeen = h.def;
+      const s = hvSecs(h.def);
+      chip = { name: "Defender", pips: h.flames ?? 0, secs: s, left: part(h.def, hvDefMax), tone: s <= 5 ? "red" : "amber", low: s <= 5 };
+      idle = `${tap} a mask, then get behind it to put it out`;
+    } else hvDefMax = hvDefSeen = 0;
+    if (h.ride) {
+      // On a lantern line nothing answers until the far post: the line says so, and no button is offered.
+      chip ??= { name: "Lantern line" };
+      need = "No steering until the far post";
+    }
+    if (byArch && h.role === "gatherer" && !h.ride) {
+      // The arch takes three of a guild at a time, the one inside picking among them. A way in that is shut says why.
+      const way = { k: "arch", label: "Mask", face: wornKind, key: "M" };
+      if (h.def) btns.push({ ...way, off: true, why: "Not while your defender's light burns" });
+      else if (h.lock) btns.push({ ...way, off: true, why: `The arch is shut to you for ${hvSecs(h.lock)}s more`, badge: `${hvSecs(h.lock)}`, left: 1 - part(h.lock, h.lock > HARVEST.pickShut ? HARVEST.lock : HARVEST.pickShut) });
+      else if (h.full) btns.push({ ...way, off: true, why: "The arch is full: three of your guild are behind masks", badge: "full" });
+      else btns.push({ ...way, tip: "Step inside the arch to pick a mask" });
+    }
+    // Only while one of your own wisps is close enough to kindle: that is the only time it can do anything.
+    const fuel = h.role === "gatherer" && !h.ride && snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
+    if (fuel) btns.push({ k: "burn", label: "Kindle", ico: "flames", key: "K", tone: "amber", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
   }
-  const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.sub ?? ""}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
+  const idleKey = `${h.role}:${h.kind ?? ""}:${h.def ? 1 : 0}`, now = performance.now();
+  if (idleKey !== hvIdleKey) (hvIdleKey = idleKey), (hvHintUntil = now + HV_HINT_MS);
+  const text = need || (now < hvHintUntil ? idle : "");
+  const key = JSON.stringify([text, chip, btns, touch]);
   if (key === hvKey) return;
   hvKey = key;
+  drawHvChip(chip);
   note.hidden = !text;
   note.textContent = text;
+  const top = $("hv-top");
+  top.hidden = !chip && !text;
+  // On a sideways phone the line lies along the bottom, where pop-up messages go: they stand on top of it.
+  document.body.classList.toggle("hv-hint", !!text);
+  document.body.style.setProperty("--hv-note-h", `${text ? note.offsetHeight : 0}px`);
+  drawHvBar(bar, btns, touch);
+}
+
+/** The badge that says which state I am in, and counts it down when it is timed. */
+function drawHvChip(c: HvChip | null) {
+  const el = $("hv-state");
+  el.hidden = !c;
+  if (!c) return;
+  el.className = `hv-state${c.tone ? ` ${c.tone}` : ""}${c.low ? " low" : ""}`;
+  const ico = el.querySelector<HTMLElement>(".hs-ico")!;
+  if (ico.dataset.face !== (c.face ?? "")) {
+    ico.dataset.face = c.face ?? "";
+    ico.replaceChildren(...(c.face ? [maskFace(c.face)] : []));
+  }
+  const pips = el.querySelector<HTMLElement>(".hs-pips")!, lit = c.pips === undefined ? "" : String(c.pips);
+  if (pips.dataset.lit !== lit) {
+    pips.dataset.lit = lit;
+    // A defender's flames: the ones held lit, the ones lost dark.
+    pips.replaceChildren(...(c.pips === undefined ? [] : Array.from({ length: HARVEST.flames }, (_, i) => Object.assign(document.createElement("i"), { className: i < c.pips! ? "" : "out" }))));
+  }
+  el.querySelector(".hs-name")!.textContent = c.name;
+  el.querySelector(".hs-sub")!.textContent = c.sub ?? "";
+  el.querySelector(".hs-secs")!.textContent = c.secs === undefined ? "" : `${c.secs}s`;
+  el.querySelector<HTMLElement>(".hs-bar")!.hidden = c.left === undefined;
+  el.style.setProperty("--left", String(c.left ?? 0));
+}
+
+/** A mask's picture, as the picker shows it. */
+function maskFace(kind: MaskKind) {
+  const img = document.createElement("img");
+  img.src = `icons/masks/${kind}.webp`;
+  img.alt = "";
+  img.draggable = false;
+  return img;
+}
+
+/**
+ * The role's buttons. One that is there already is changed in place, never swapped for a new one: its label
+ * counts down every second, and a press that began on the old button would be lost with it.
+ */
+function drawHvBar(bar: HTMLElement, btns: HvBtn[], touch: boolean) {
   bar.hidden = !btns.length;
-  bar.replaceChildren(
-    ...btns.map((b) => {
-      const el = document.createElement("button");
-      el.textContent = b.label;
-      if (b.sub) {
-        const sub = document.createElement("small");
-        sub.textContent = b.sub;
-        el.append(sub);
-      }
-      el.dataset.k = b.k;
-      if (b.tip) el.title = b.tip;
-      el.disabled = !!b.off;
-      if (b.on) el.classList.add("on");
-      return el;
-    }),
-  );
+  const have = [...bar.children] as HTMLElement[];
+  if (have.length !== btns.length || have.some((el, i) => el.dataset.k !== btns[i]!.k)) {
+    bar.replaceChildren(
+      ...btns.map((b) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.dataset.k = b.k;
+        for (const [tag, cls] of [["span", "ring"], ["span", "ico"], ["span", "lab"], ["kbd", "key"], ["span", "secs"]] as const) {
+          const part = document.createElement(tag);
+          part.className = cls;
+          if (cls !== "lab") part.setAttribute("aria-hidden", "true");
+          el.append(part);
+        }
+        return el;
+      }),
+    );
+  }
+  btns.forEach((b, i) => {
+    const el = bar.children[i] as HTMLButtonElement;
+    el.className = `hv-btn${b.big ? " big" : ""}${b.on ? " on" : ""}${b.off ? " off" : ""}${b.face ? " face" : ""}${b.strike ? " strike" : ""}${b.tone ? ` ${b.tone}` : ""}`;
+    const ico = el.querySelector<HTMLElement>(".ico")!, art = b.face ? `face:${b.face}` : `ico:${b.ico ?? ""}`;
+    if (ico.dataset.art !== art) {
+      ico.dataset.art = art;
+      if (b.face) ico.replaceChildren(maskFace(b.face));
+      else ico.innerHTML = b.ico ? `<svg viewBox="0 0 24 24" focusable="false">${HV_ICON[b.ico]}</svg>` : "";
+    }
+    el.querySelector(".lab")!.textContent = b.label;
+    const key = touch ? "" : (b.key ?? "");
+    const kbd = el.querySelector<HTMLElement>(".key")!;
+    kbd.textContent = key;
+    kbd.hidden = !key;
+    el.dataset.key = (b.key ?? "").toLowerCase();
+    el.querySelector(".secs")!.textContent = b.badge ?? "";
+    el.querySelector<HTMLElement>(".ring")!.hidden = b.left === undefined;
+    el.style.setProperty("--left", String(b.left ?? 0));
+    // A greyed button stays pressable, to say why it is greyed: there is no hover on a phone.
+    el.setAttribute("aria-disabled", String(!!b.off));
+    el.dataset.why = b.off ? (b.why ?? "") : "";
+    el.title = b.off ? (b.why ?? "") : `${b.tip ?? b.label}${key ? ` (${key})` : ""}`;
+    el.setAttribute("aria-label", `${b.label}${b.badge ? `, ${b.badge}` : ""}${b.off && b.why ? `. ${b.why}` : ""}${key ? `. Key ${key}` : ""}`);
+  });
 }
 $("hv-bar").addEventListener("click", (e) => {
-  const k = (e.target as HTMLElement).closest("button")?.dataset.k;
-  if (!k) return;
+  const el = (e.target as HTMLElement).closest<HTMLElement>("button"), k = el?.dataset.k;
+  if (!el || !k) return;
+  if (el.classList.contains("off")) return void (el.dataset.why && toast(el.dataset.why));
   const mine = hvMine();
   if (k === "arch") {
     // Inside the arch to pick. The picker opens on the press, and the room's answer follows within a tick.
@@ -1447,6 +1599,19 @@ window.addEventListener("keydown", (e) => {
     if (at >= 0 || way >= 0) pickKind = MASK_KINDS[Math.max(at, way)]!;
     else if (k === "enter") wearMask(pickKind);
     else if (k === "escape") leaveTent();
+    e.preventDefault();
+    return;
+  }
+  // Dark Harvest: each of the role's buttons has a key, shown on it. The key presses the button, greyed or not.
+  const hvBtn = /^[a-z]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey ? document.querySelector<HTMLElement>(`#hv-bar:not([hidden]) button[data-key="${k}"]`) : null;
+  if (hvBtn) {
+    hvBtn.click();
+    e.preventDefault();
+    return;
+  }
+  if (k === "escape" && hvAim) {
+    hvAim = null;
+    hvKey = "";
     e.preventDefault();
     return;
   }
@@ -2302,8 +2467,10 @@ function frame(now: number) {
   if (bigTaps) drawBigTaps(g, mine?.mode === "push", mine?.guild, lit, t, now);
   // The mini-map would give the dark away.
   if (cam.compact && !(snap.power?.dark && snap.power.dark.in === 0)) {
-    const w = Math.min(120, cam.w * 0.3);
-    minimapRect = { x: cam.w - w - 10, y: 64, w, h: w };
+    // Top right, but for a sideways phone: there the thumb buttons reach up that side, so it takes the top left, over the stick.
+    const sideways = cam.h < 480 && cam.w > cam.h;
+    const w = sideways ? Math.max(64, Math.min(120, cam.h - 56 - 150)) : Math.min(120, cam.w * 0.3);
+    minimapRect = sideways ? { x: 10, y: 56, w, h: w } : { x: cam.w - w - 10, y: 64, w, h: w };
     drawMinimap(g, cam, st, minimapRect);
   }
 }
