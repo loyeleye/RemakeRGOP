@@ -1920,7 +1920,8 @@ function setBeat(i: number, now: number) {
   $("pips").replaceChildren(
     ...BEATS.map((_, k) => {
       const pip = document.createElement("i");
-      if (k < i) pip.className = "done";
+      // ("seen", not "done": that is the lobby's Done button, whose 48 px of height made a cream square of every finished pip.)
+      if (k < i) pip.className = "seen";
       if (k === i) pip.className = "on";
       return pip;
     }),
