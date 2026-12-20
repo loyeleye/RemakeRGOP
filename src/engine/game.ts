@@ -2513,6 +2513,8 @@ export class Game {
       if (!q?.use) continue;
       const use = q.use;
       delete q.use;
+      // Nor does a mask use one it was already carrying: it keeps it (while it lasts) for when the mask comes off.
+      if (p.hv && p.hv.role !== "gatherer") continue;
       this.useItem(p, use);
     }
     // Tokens arrive at random, whatever happened to the last one: every tick has the same small
@@ -2576,6 +2578,9 @@ export class Game {
    * already hold stays on the field for someone else (unless the room allows doubles).
    */
   private takeToken(p: Lamplighter, at: Pt) {
+    // In Dark Harvest a power-up is a lamplighter's to take: a mask goes over it and leaves it lying, and nobody
+    // who is away through the arch (or down) takes one from where they stood.
+    if (p.hv && p.hv.role !== "gatherer") return;
     const i = this.tokens.findIndex((t) => t.x === at.x && t.y === at.y);
     if (i < 0) return;
     const t = this.tokens[i]!;

@@ -3558,6 +3558,53 @@ describe("Dark Harvest roles", () => {
     expect(m.pos).toEqual(at);
   });
 
+  it("a mask can't pick up a power-up or use one it carries, and nobody away through the arch takes one where they stood", () => {
+    const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, powerups: true, roundTicks: 5000 }), spot = open(g, 100, 24);
+    const lying = (x: number, y: number) => g.tokens.some((t) => t.x === x && t.y === y);
+    const drop = (x: number, y: number) => g.tokens.push({ id: 9000 + g.tokens.length, kind: "solar", x, y, until: g.tick + 2000 });
+    // A lamplighter carrying a Tide takes a mask. They are away through the arch first: a power-up where they stood stays there.
+    const m = who(g, 1), arch = g.arches[m.guild]!;
+    m.items = [{ kind: "tide", until: g.tick + 4000 }];
+    m.pos = m.prev = arch;
+    g.command(1, { hv: { k: "arch" } });
+    g.step();
+    expect(m.hv!.role).toBe("choosing");
+    drop(m.pos.x, m.pos.y);
+    g.step();
+    expect(lying(m.pos.x, m.pos.y)).toBe(true);
+    mask(g, 1, spot.x, spot.y);
+    expect(m.hv!.role).toBe("mask");
+    // Using what it carries does nothing, and it is still in hand.
+    g.command(1, { use: {} });
+    g.step();
+    expect(g.tideUntil[m.guild]).toBeLessThanOrEqual(g.tick);
+    expect(m.items[0]?.kind).toBe("tide");
+    // It walks over one and leaves it lying, though it has a hand free.
+    m.items = [null];
+    drop(spot.x + 1, spot.y);
+    g.command(1, { action: { kind: "walk", to: pt(spot.x + 2, spot.y) } });
+    steps(g, 4);
+    expect(m.pos).toEqual(pt(spot.x + 2, spot.y));
+    expect(lying(spot.x + 1, spot.y)).toBe(true);
+    expect(m.items.every((it) => !it)).toBe(true);
+    // A lamplighter who steps there takes it.
+    const d = set(g, 5, spot.x, spot.y);
+    d.items = [null];
+    g.command(5, { action: { kind: "walk", to: pt(spot.x + 1, spot.y) } });
+    steps(g, 3);
+    expect(lying(spot.x + 1, spot.y)).toBe(false);
+    expect(d.items[0]?.kind).toBe("solar");
+    // With the mask off again, what the first one carried works as it did.
+    m.items = [{ kind: "tide", until: g.tick + 4000 }];
+    g.command(1, { hv: { k: "unmask" } });
+    steps(g, HARVEST.back + 2);
+    expect(m.hv!.role).toBe("gatherer");
+    g.command(1, { use: {} });
+    g.step();
+    expect(g.tideUntil[m.guild]).toBeGreaterThan(g.tick);
+    expect(m.items[0] ?? null).toBeNull();
+  });
+
   it("Kindle with no wisp named takes the closest wisp of your own within three tiles, and does nothing when there is none", () => {
     // Six wisps a guild, so there are some to choose between.
     const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 6, { harvest: true, roundTicks: 5000 }), spot = open(g, 100, 24);
