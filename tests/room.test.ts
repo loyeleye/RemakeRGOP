@@ -1,6 +1,8 @@
 import { TOKEN_RATES, multicastWeights } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
+import { HARVEST } from "../src/engine/harvest.js";
+import { Mover } from "../src/engine/board.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
@@ -171,6 +173,67 @@ describe("room", () => {
     expect(view().shrine).toBe("aqueduct-courts");
   });
 
+  it("a round keeps its map, type and length when the players whose votes picked them drop out", () => {
+    // A guest's vote puts a featured map in the lead, and the map sets the match's type and length.
+    for (const [pick, mode, seconds] of [["thornwood-maze", "bonfire", 390], ["dark-harvest", "harvest", 540]] as const) {
+      const clock = manualClock();
+      const room = new Room("ABCD", clock, () => 5);
+      const a = client(room), b = client(room);
+      a.send({ t: "hello", name: "Ada" });
+      b.send({ t: "hello", name: "Bo" });
+      const token = b.last("welcome")!.token;
+      const now = () => {
+        const v = a.last("room")!.room;
+        return [v.shrine, v.match.mode, v.match.seconds, v.match.modeSetBy, v.seed !== undefined];
+      };
+      b.send({ t: "vote", shrine: pick });
+      const set = [pick, mode, seconds, pick, false];
+      expect(now()).toEqual(set);
+      a.send({ t: "start" });
+      const round = [pick, mode, seconds, pick, a.last("room")!.room.seed !== undefined];
+      // The voter's connection drops in the countdown: nobody's vote counts now, and the host's own type is Timed.
+      b.conn.close();
+      expect(a.last("room")!.room.players.find((q) => q.name === "Bo")!.connected).toBe(false);
+      expect(now()).toEqual(round);
+      for (let i = 0; i < COUNTDOWN_TICKS + 1; i++) clock.fire();
+      expect(a.last("room")!.room.phase).toBe("playing");
+      expect(now()).toEqual(round);
+      // Back mid-round, and gone again: still the same round.
+      const back = client(room);
+      back.send({ t: "hello", name: "Bo", token });
+      expect(back.last("room")!.room.shrine).toBe(pick);
+      expect(now()).toEqual(round);
+      back.conn.close();
+      expect(now()).toEqual(round);
+    }
+    // Two general maps tied on one vote each: the first leads. Its voter goes, and the other map has the only vote.
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room), c = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    c.send({ t: "hello", name: "Cy" });
+    const view = () => a.last("room")!.room;
+    b.send({ t: "vote", shrine: "glacier" });
+    c.send({ t: "vote", shrine: "old-bastion" });
+    expect(view().shrine).toBe("glacier");
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 3; i++) clock.fire();
+    b.conn.close();
+    expect([view().phase, view().shrine]).toEqual(["playing", "glacier"]);
+    // The host goes too, and the room passes to Cy, whose vote was for the other map.
+    a.conn.close();
+    const cv = () => c.last("room")!.room;
+    expect(cv().host).toBe(c.last("welcome")!.you);
+    expect(cv().shrine).toBe("glacier");
+    // To the end of the round, and on the results screen, it is still the map that was played.
+    for (let i = 0; i < ROUND_TICKS; i++) clock.fire();
+    expect([cv().phase, cv().shrine, cv().match.seconds]).toEqual(["results", "glacier", 120]);
+    // Back in the lobby the votes of those still here count again.
+    c.send({ t: "lobby" });
+    expect([cv().phase, cv().shrine]).toEqual(["lobby", "old-bastion"]);
+  });
+
   it("bonfire runs 3 to 20 minutes, and a big bonfire shrine sets its own length until the host picks", () => {
     const room = new Room("ABCD", manualClock(), () => 5);
     const a = client(room);
@@ -249,7 +312,7 @@ describe("room", () => {
     expect(sa.standers!.length).toBeLessThan(all.length);
   });
 
-  it("Dark Harvest: its map sets the match type and a 6-minute round, and the dark hides rival wisps", () => {
+  it("Dark Harvest: its map sets the match type and a 9-minute round, and the dark hides rival wisps", () => {
     const clock = manualClock();
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room), b = client(room);
@@ -267,6 +330,232 @@ describe("room", () => {
     expect(sa.harvest).toBeDefined();
     expect(sa.wisps.filter((w) => w.guild === mine)).toHaveLength(26);
     expect(sa.wisps.filter((w) => w.guild !== mine).length).toBeLessThan(26);
+  });
+
+  it("Dark Harvest seats 8 a guild with two guilds, 5 with three and 4 with four; every other shrine seats 4", () => {
+    const room = new Room("ABCD", manualClock(), () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    const view = () => a.last("room")!.room;
+    const count = (g: number) => view().players.filter((p) => p.guild === g).length;
+    const fill = (g: number) => { for (let i = 0; i < 12; i++) a.send({ t: "bot", guild: g }); };
+    // An ordinary shrine: four, as ever.
+    expect(view().seats).toBe(4);
+    fill(0), fill(1);
+    expect([count(0), count(1)]).toEqual([4, 4]);
+    // Harvest Cross takes the lead: eight a guild.
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    expect([view().match.mode, view().seats]).toEqual(["harvest", 8]);
+    fill(0), fill(1);
+    expect([count(0), count(1)]).toEqual([8, 8]);
+    // No two bots of one name among the fifteen.
+    const names = view().players.filter((p) => p.bot).map((p) => p.name);
+    expect(new Set(names).size).toBe(15);
+    // The room is full at sixteen, and says how many a guild takes.
+    const late = client(room);
+    late.send({ t: "hello", name: "Zed" });
+    expect(late.last("error")!.message).toBe("This room is full (8 per guild).");
+    expect(view().players).toHaveLength(16);
+    // Three guilds: five each. The bots over the count move to the new guild until it is full, and the rest go. Ada stays put.
+    a.send({ t: "teams", teams: 3 });
+    expect([view().seats, count(0), count(1), count(2)]).toEqual([5, 5, 5, 5]);
+    expect(view().players.find((p) => p.name === "Ada")!.guild).toBe(0);
+    // Four guilds: four each.
+    a.send({ t: "teams", teams: 4 });
+    expect([view().seats, count(0), count(1), count(2), count(3)]).toEqual([4, 4, 4, 4, 3]);
+    fill(3);
+    expect(count(3)).toBe(4);
+  });
+
+  it("a guild left over its seats by a change of shrine is settled at the start: its bots go, and people are never moved", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const people = ["Ada", "Bo", "Cy", "Di", "Ed", "Flo"].map((name) => { const c = client(room); c.send({ t: "hello", name }); return c; });
+    const a = people[0]!, view = () => a.last("room")!.room, count = (g: number) => view().players.filter((p) => p.guild === g).length;
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    // Five people in Dawn and one in Dusk, and bots up to eight a guild.
+    for (const c of people.slice(1, 5)) c.send({ t: "guild", guild: 0 });
+    people[5]!.send({ t: "guild", guild: 1 });
+    for (let i = 0; i < 12; i++) a.send({ t: "bot", guild: 0 }), a.send({ t: "bot", guild: 1 });
+    expect([view().seats, count(0), count(1)]).toEqual([8, 8, 8]);
+    // Another shrine takes the lead. Nothing is trimmed while the lobby is still choosing.
+    a.send({ t: "vote", shrine: allShrines()[0]!.id });
+    expect([view().match.mode === "harvest", view().seats, count(0), count(1)]).toEqual([false, 4, 8, 8]);
+    // The start: Dusk's bots over four go. Dawn still has five people, so the round does not start, and the host is told why.
+    a.send({ t: "start" });
+    expect([view().phase, count(0), count(1)]).toEqual(["lobby", 5, 4]);
+    expect(view().players.filter((p) => p.guild === 0 && !p.bot)).toHaveLength(5);
+    expect(a.last("error")!.message).toMatch(/seats 4 a guild, and one guild has 5\./);
+    expect(people[1]!.last("error")).toBeUndefined();
+    // One of them changes guild... but Dusk is full, so a Dusk bot has to go first.
+    people[4]!.send({ t: "guild", guild: 1 });
+    expect(count(0)).toBe(5);
+    a.send({ t: "bot", guild: 1, remove: true });
+    people[4]!.send({ t: "guild", guild: 1 });
+    expect([count(0), count(1)]).toEqual([4, 4]);
+    a.send({ t: "start" });
+    expect(view().phase).toBe("countdown");
+  });
+
+  it("a Dark Harvest round with eight a guild starts: sixteen on the field, each on a tile of their own by their guild's home", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    for (let i = 0; i < 8; i++) a.send({ t: "bot", guild: 0 }), a.send({ t: "bot", guild: 1 });
+    a.send({ t: "start" });
+    // Where they stand before anyone has moved.
+    const game = (room as unknown as { game: Game }).game;
+    expect(game.players).toHaveLength(16);
+    expect(new Set(game.players.map((p) => `${p.pos.x},${p.pos.y}`)).size).toBe(16);
+    for (const g of [0, 1]) {
+      const mine = game.players.filter((p) => p.guild === g), homes = game.shrine.starts[g]!;
+      expect(mine).toHaveLength(8);
+      for (const p of mine) {
+        expect(game.board.passable(p.pos, Mover.Walker)).toBe(true);
+        expect(Math.min(...homes.map((h) => Math.max(Math.abs(p.pos.x - h.x), Math.abs(p.pos.y - h.y))))).toBeLessThanOrEqual(3);
+      }
+    }
+    // And it plays: a hundred ticks of sixteen with nothing thrown, every one of them sent their own view.
+    for (let i = 0; i < COUNTDOWN_TICKS + 100; i++) clock.fire();
+    expect(game.tick).toBeGreaterThanOrEqual(100);
+    expect(a.last("tick")!.snap.players.some((p) => p.name === "Ada")).toBe(true);
+  });
+
+  it("Dark Harvest: every order a role can give goes through the room to the game, the mask's jump among them", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players.find((p) => p.name === "Ada")!, bo = game.players.find((p) => p.name === "Bo")!;
+    const order = (c: { send(m: object): void }, hv: object) => {
+      c.send({ t: "act", hv });
+      clock.fire();
+    };
+    // Open ground in the top quarter, with room round it.
+    let spot = { x: 0, y: 0 };
+    find: for (let y = 20; y < 60; y++)
+      for (let x = 80; x < 120; x++)
+        if ([-4, -3, -2, -1, 0, 1, 2, 3, 4].every((k) => game.canLand({ x: x + k, y } as never) && game.canLand({ x, y: y + k } as never))) {
+          spot = { x, y };
+          break find;
+        }
+    expect(spot.y).toBeGreaterThan(0);
+    // Inside the arch to pick a mask, and back out without one. It is shut to her for a moment.
+    ada.pos = ada.prev = game.arches[ada.guild]!;
+    order(a, { k: "tent" });
+    expect(ada.hv!.role).toBe("picking");
+    order(a, { k: "leave" });
+    expect(ada.hv!.role).toBe("gatherer");
+    for (let i = 0; i < HARVEST.pickShut; i++) clock.fire();
+    // In again, and through with a mask: a quarter, a look, a landing.
+    order(a, { k: "tent" });
+    expect(ada.hv!.role).toBe("picking");
+    order(a, { k: "arch" });
+    expect(ada.hv!.role).toBe("choosing");
+    order(a, { k: "quarter", q: 0 });
+    expect(ada.hv!.quarter).toBe(0);
+    order(a, { k: "hover", ...spot });
+    expect(ada.hv!.hover).toEqual(spot);
+    order(a, { k: "land", ...spot });
+    expect(ada.hv!.role).toBe("landing");
+    for (let i = 0; i < HARVEST.warn; i++) clock.fire();
+    expect(ada.hv!.role).toBe("mask");
+    // What isn't an order is dropped: an unknown name, a spot off the board, a wisp that doesn't exist.
+    for (const hv of [{ k: "fly", x: 1, y: 1 }, { k: "gaze", x: -1, y: 5 }, { k: "gaze", x: 5 }, { k: "jump", x: 5, y: 1e9 }, { k: "eat", wisp: 9999 }, { k: "toString" }, "arch", null]) {
+      const before = JSON.stringify(ada.hv);
+      order(a, hv as object);
+      expect(JSON.stringify(ada.hv)).toBe(before);
+      expect(ada.pos).toEqual(spot);
+    }
+    // A gaze, then a jump, which calls the gaze off and carries it away.
+    order(a, { k: "gaze", x: spot.x + 3, y: spot.y });
+    expect(ada.hv!.charge).not.toBeNull();
+    order(a, { k: "jump", x: spot.x, y: spot.y + 4 });
+    expect(ada.hv!.charge).toBeNull();
+    expect(ada.hv!.jump).not.toBeNull();
+    for (let i = 0; i < HARVEST.jumpCharge; i++) clock.fire();
+    expect(ada.pos).toEqual({ x: spot.x, y: spot.y + 4 });
+    // Eating a rival wisp it stands by.
+    const theirs = game.wisps.findIndex((w) => w.guild === bo.guild);
+    game.wisps[theirs]!.pos = game.wisps[theirs]!.prev = { x: ada.pos.x + 1, y: ada.pos.y } as never;
+    order(a, { k: "eat", wisp: theirs });
+    expect(ada.hv!.eat?.wisp).toBe(theirs);
+    // The rival kindles a wisp of their own and is told to strike the mask.
+    bo.pos = bo.prev = { x: spot.x - 3, y: spot.y } as never;
+    const fuel = game.wisps.findIndex((w, i) => w.guild === bo.guild && i !== theirs);
+    game.wisps[fuel]!.pos = game.wisps[fuel]!.prev = { x: spot.x - 4, y: spot.y } as never;
+    order(b, { k: "burn", wisp: fuel });
+    expect(bo.hv!.defUntil).toBeGreaterThan(game.tick);
+    // Kindle with no wisp named goes through the room too, and takes the closest one of theirs: one press is enough.
+    const more = game.wisps.findIndex((w, i) => w.guild === bo.guild && i !== theirs && i !== fuel);
+    expect(more).toBeGreaterThanOrEqual(0);
+    game.wisps[more]!.pos = game.wisps[more]!.prev = { x: spot.x - 5, y: spot.y } as never;
+    // (A wisp named that couldn't exist is still dropped, not turned into "the closest".)
+    for (const hv of [{ k: "burn", wisp: 9999 }, { k: "burn", wisp: "0" }, { k: "burn", wisp: null }]) {
+      const until = bo.hv!.defUntil;
+      order(b, hv);
+      expect(bo.hv!.defUntil).toBe(until);
+    }
+    const until = bo.hv!.defUntil;
+    order(b, { k: "burn" });
+    expect(bo.hv!.defUntil).toBe(until + HARVEST.defFor);
+    expect(game.wisps[more]!.pos).not.toEqual({ x: spot.x - 5, y: spot.y });
+    order(b, { k: "strike", id: ada.id });
+    expect(bo.hv!.strike).toBe(ada.id);
+    // And the mask comes off.
+    order(a, { k: "unmask" });
+    expect(ada.hv!.back).toBeGreaterThanOrEqual(0);
+  });
+
+  it("Dark Harvest: the arch order carries which mask is taken through the room, and the fist's dash goes through too", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room), b = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    b.send({ t: "hello", name: "Bo" });
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    a.send({ t: "start" });
+    for (let i = 0; i < COUNTDOWN_TICKS + 2; i++) clock.fire();
+    const game = (room as unknown as { game: Game }).game;
+    const ada = game.players.find((p) => p.name === "Ada")!, bo = game.players.find((p) => p.name === "Bo")!;
+    const order = (c: { send(m: object): void }, hv: object) => {
+      c.send({ t: "act", hv });
+      clock.fire();
+    };
+    ada.pos = ada.prev = game.arches[ada.guild]!;
+    bo.pos = bo.prev = game.arches[bo.guild]!;
+    order(a, { k: "arch", kind: "fist" });
+    // A mask the game doesn't have is the standard one.
+    order(b, { k: "arch", kind: "dragon" });
+    expect([ada.hv!.role, ada.hv!.kind, bo.hv!.role, bo.hv!.kind]).toEqual(["choosing", "fist", "choosing", "standard"]);
+    // Each screen is told its own mask, to draw the right buttons.
+    expect(a.last("tick")!.snap.players.find((p) => p.name === "Ada")!.hv!.kind).toBe("fist");
+    let spot = { x: 0, y: 0 };
+    find: for (let y = 20; y < 60; y++)
+      for (let x = 80; x < 120; x++)
+        if ([-4, -3, -2, -1, 0, 1, 2, 3, 4].every((k) => game.canLand({ x: x + k, y } as never) && game.canLand({ x, y: y + k } as never))) {
+          spot = { x, y };
+          break find;
+        }
+    order(a, { k: "quarter", q: 0 });
+    order(a, { k: "land", ...spot });
+    for (let i = 0; i < HARVEST.warn; i++) clock.fire();
+    expect(ada.hv!.role).toBe("mask");
+    order(a, { k: "dash", x: spot.x + 3, y: spot.y });
+    expect(ada.hv!.dash?.to).toEqual({ x: spot.x + 3, y: spot.y });
+    for (let i = 0; i < HARVEST.fistWind; i++) clock.fire();
+    expect(ada.pos).toEqual({ x: spot.x + 3, y: spot.y });
+    // A dash with no spot is no order.
+    for (let i = 0; i < HARVEST.fistStuck + 1; i++) clock.fire();
+    order(a, { k: "dash", x: spot.x });
+    expect(ada.hv!.dash).toBeNull();
   });
 
   it("Thornwood Maze is redrawn for every round, and tells each screen which maze it is", () => {

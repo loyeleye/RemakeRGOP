@@ -309,65 +309,138 @@ export class Board {
     // Dijkstra over ticks, knowing that a step onto ice turns into a slide: the step's far end
     // is wherever the slide stops. Only the first steps matter, since a slide clears the path
     // and it is planned again from where the slide ends.
-    const W = this.width;
-    const key = (p: Pt) => p.y * W + p.x;
-    const parent = new Map<number, number>();
-    const entry = new Map<number, number>();
-    const cost = new Map<number, number>();
-    parent.set(key(from), -1);
-    cost.set(key(from), 0);
-    let open: Pt[] = [from];
-    let best = from;
+    const W = this.width, N = W * this.height, tiles = this.tiles;
+    const done = (x: number, y: number) => (stopAdjacent ? Math.max(Math.abs(x - to.x), Math.abs(y - to.y)) <= 1 && (x !== to.x || y !== to.y) : x === to.x && y === to.y);
+    if (done(from.x, from.y) || !this.inside(from)) return [];
+    const fk = from.y * W + from.x;
+    const steps = this.walkerSteps();
+    const cost = new Int32Array(N).fill(-1), parent = new Int32Array(N), entry = new Int32Array(N);
+    // The order a tile was first put in the open set: between tiles of one cost the earlier comes out first, which
+    // is what settles which of two ways of the same length is taken.
+    const first = new Int32Array(N);
+    const closed = new Uint8Array(N);
+    cost[fk] = 0;
+    parent[fk] = -1;
+    // The open set, a heap by cost and then by that order. (A list searched from end to end, with every step asked
+    // of the board afresh, was a quarter of a second a search across Harvest Cross.) A tile put in again at a lower
+    // cost leaves its old entry behind, which comes out after the tile is closed and is passed over.
+    const hc: number[] = [0], hs: number[] = [0], hk: number[] = [fk];
+    let seq = 1;
+    const before = (a: number, b: number) => hc[a]! < hc[b]! || (hc[a] === hc[b] && hs[a]! < hs[b]!);
+    const swap = (a: number, b: number) => {
+      const c = hc[a]!, q = hs[a]!, k = hk[a]!;
+      hc[a] = hc[b]!;
+      hs[a] = hs[b]!;
+      hk[a] = hk[b]!;
+      hc[b] = c;
+      hs[b] = q;
+      hk[b] = k;
+    };
+    const push = (c: number, q: number, k: number) => {
+      let i = hc.length;
+      hc.push(c);
+      hs.push(q);
+      hk.push(k);
+      while (i > 0) {
+        const up = (i - 1) >> 1;
+        if (!before(i, up)) break;
+        swap(i, up);
+        i = up;
+      }
+    };
+    const pop = (): number => {
+      const k = hk[0]!, last = hc.length - 1;
+      swap(0, last);
+      hc.pop();
+      hs.pop();
+      hk.pop();
+      for (let i = 0; ; ) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l < last && before(l, m)) m = l;
+        if (r < last && before(r, m)) m = r;
+        if (m === i) break;
+        swap(i, m);
+        i = m;
+      }
+      return k;
+    };
+    let best = fk;
     let bestD = dist2(from, to);
-    const done = (p: Pt) => (stopAdjacent ? cheb(p, to) <= 1 && !samePt(p, to) : samePt(p, to));
-    if (done(from)) return [];
-    let found: Pt | null = null;
-    const closed = new Set<number>();
-    while (open.length > 0 && !found) {
-      // The open tile with the lowest cost (the boards are small).
-      let bi = 0;
-      for (let i = 1; i < open.length; i++) if (cost.get(key(open[i]!))! < cost.get(key(open[bi]!))!) bi = i;
-      const cur = open[bi]!;
-      open.splice(bi, 1);
-      const ck = key(cur);
-      if (closed.has(ck)) continue;
-      closed.add(ck);
-      if (done(cur)) {
-        found = cur;
+    let found = -1;
+    while (hc.length > 0 && found < 0) {
+      const ck = pop();
+      if (closed[ck]) continue;
+      closed[ck] = 1;
+      const cx = ck % W, cy = (ck - cx) / W;
+      if (done(cx, cy)) {
+        found = ck;
         break;
       }
-      const dd = dist2(cur, to);
+      const dd = (cx - to.x) ** 2 + (cy - to.y) ** 2;
       if (dd < bestD) {
         bestD = dd;
-        best = cur;
+        best = ck;
       }
-      for (const d of DIRS) {
-        if (!this.canStep(cur, d.x, d.y, Mover.Walker)) continue;
-        const nx = pt(cur.x + d.x, cur.y + d.y);
-        let end = nx;
+      // The steps a walker can take from here: asked of the board once, and kept while the tiles stay as they are.
+      let open = steps[ck]!;
+      if (!(open & 256)) {
+        const cur = pt(cx, cy);
+        open = 256;
+        for (let i = 0; i < 8; i++) if (this.canStep(cur, DIRS[i]!.x, DIRS[i]!.y, Mover.Walker)) open |= 1 << i;
+        steps[ck] = open;
+      }
+      for (let i = 0; i < 8; i++) {
+        if (!(open & (1 << i))) continue;
+        const d = DIRS[i]!, nk = ck + d.x + d.y * W;
+        let k = nk;
         let c = 1;
-        if (this.tile(nx) === Tile.Ice && !done(nx)) {
-          end = this.slideEnd(nx, d);
+        if (tiles[nk] === Tile.Ice && !done(cx + d.x, cy + d.y)) {
+          const nx = pt(cx + d.x, cy + d.y), end = this.slideEnd(nx, d);
           c += cheb(nx, end);
+          k = end.y * W + end.x;
         }
-        const k = key(end);
-        const nc = cost.get(ck)! + c;
-        if (cost.has(k) && cost.get(k)! <= nc) continue;
-        cost.set(k, nc);
-        parent.set(k, ck);
-        entry.set(k, key(nx));
-        open.push(end);
+        const nc = cost[ck]! + c;
+        if (cost[k]! >= 0 && cost[k]! <= nc) continue;
+        if (cost[k]! < 0) first[k] = seq++;
+        cost[k] = nc;
+        parent[k] = ck;
+        entry[k] = nk;
+        push(nc, first[k]!, k);
       }
     }
-    const end = found ?? best;
     const path: Pt[] = [];
-    for (let k = key(end); k !== key(from); k = parent.get(k)!) {
-      const e = entry.get(k)!;
+    for (let k = found >= 0 ? found : best; k !== fk; k = parent[k]!) {
+      const e = entry[k]!;
       // A slide's far end isn't walked to: only its first step onto the ice is.
       if (e !== k) path.length = 0;
       path.push(pt(e % W, Math.floor(e / W)));
     }
     return path.reverse();
+  }
+
+  /** walkPath's memory of the board: see walkerSteps. */
+  private steps: Uint16Array | null = null;
+  private stepsOf: Uint8Array | null = null;
+  private stepsGentle = false;
+  /**
+   * For each tile, which of the eight steps (bit i for DIRS[i]) a walker can take from it, and bit 8 once that has
+   * been worked out. It holds for the tiles as they were when it was begun: every call looks the board over, and
+   * starts again if a tile has changed since (a gate, a hedge, a bridge, ice gone to water).
+   */
+  private walkerSteps(): Uint16Array {
+    const t = this.tiles, n = t.length, was = this.stepsOf;
+    let same = !!this.steps && !!was && was.length === n && this.stepsGentle === this.gentle;
+    if (same) for (let i = 0; i < n; i++) if (was![i] !== t[i]) {
+      same = false;
+      break;
+    }
+    if (!same) {
+      this.steps = new Uint16Array(n);
+      this.stepsOf = new Uint8Array(t);
+      this.stepsGentle = this.gentle;
+    }
+    return this.steps!;
   }
 
   /** Where a walker who steps onto ice at p going d ends up: glancing off things like a wisp, until stopped or off the ice. */

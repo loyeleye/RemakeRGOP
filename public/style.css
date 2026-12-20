@@ -64,6 +64,8 @@ h1 { margin: 0; text-align: center; font-size: 40px; letter-spacing: 0.02em; bac
 @keyframes pop { 30% { transform: scale(1.6); } }
 .match-note { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); margin: 0; max-width: min(92vw, 560px); padding: 6px 16px; border-radius: 999px; background: rgba(12, 8, 6, 0.62); color: #ffe7c2; font-size: 15px; font-weight: 600; text-align: center; text-shadow: 0 1px 4px #000; pointer-events: none; z-index: 5; }
 .match-note.rules { top: 30%; font-size: 20px; line-height: 1.35; padding: 14px 22px; border-radius: 16px; background: rgba(12, 8, 6, 0.78); }
+/* Hung from the middle of the screen, the rules could only grow to half its width: on an upright phone, a column of 15 lines. With a width of their own they reach the cap above. (A sideways phone keeps them narrow, clear of the thumb buttons.) */
+@media (min-height: 481px) { .match-note.rules { width: max-content; } }
 .match-note.moving { color: #ffc27a; }
 .match-note b { font-weight: 800; }
 .ticks { flex: 1; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink); font-size: 14px; }
@@ -75,6 +77,12 @@ h1 { margin: 0; text-align: center; font-size: 40px; letter-spacing: 0.02em; bac
 .overlay h2 { margin: 0; }
 .final { font-size: 48px; margin: 0; }
 #toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); background: #000d; padding: 10px 16px; border-radius: 10px; max-width: 90vw; text-align: center; z-index: 9; }
+/* On a sideways phone, 120px up is the middle of the field, on the player: a message sits at the bottom edge there, in the gap between the stick and the buttons. Where that gap is too narrow to read in, it stands just over the buttons. */
+@media (max-height: 480px) { #toast { left: calc(50vw - 100px); bottom: 10px; max-width: calc(100vw - 520px); padding: 6px 12px; font-size: 14px; } }
+@media (max-height: 480px) and (max-width: 739px) { #toast { left: 50%; bottom: 98px; max-width: 72vw; } }
+/* On an upright phone it lay across the thumb buttons, and just over them is where the player stands. It goes above the
+   player there: under the mini-map, as wide as the screen lets it be. */
+@media (max-width: 639px) and (min-height: 481px) { .touch #toast { top: calc(74px + min(120px, 30vw)); bottom: auto; width: max-content; max-width: calc(100vw - 24px); padding: 8px 14px; } }
 @media (min-width: 700px) { .thumb { width: 96px; height: 60px; border-radius: 14px; } }
 /* Touch pad: a walking stick on the left, staff buttons on the right. */
 .thumbs { align-items: flex-end; }
@@ -154,7 +162,7 @@ body.backdrop #play::after { content: ""; position: absolute; inset: 0; pointer-
 @keyframes capin { 0% { opacity: 0; transform: translateY(8px); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .pips { display: flex; gap: 6px; }
 .pips i { width: 26px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.25); position: relative; overflow: hidden; }
-.pips i.done { background: #f6e7c8; }
+.pips i.seen { background: #f6e7c8; }
 .pips i.on::after { content: ""; position: absolute; inset: 0; background: #f6e7c8; transform-origin: left; animation: pipfill 7s linear forwards; }
 @keyframes pipfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .reel .menu { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: rgba(14, 12, 24, 0.72); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.12); }
@@ -587,6 +595,11 @@ body.backdrop .menu-music { display: inline-flex; }
 .ledge::after { display: none; }
 .slot { font-size: 14px; }
 .slot .bot-set, .slot .bot-set button { font-size: 13px; }
+/* A big guild (Dark Harvest seats up to 8): two rows of smaller figures, so the lobby still fits a screen. */
+.ledge.many { row-gap: 8px; }
+.ledge.many .slot { font-size: 13px; }
+.ledge.many .slot .body { height: clamp(54px, 7.5vw, 88px); }
+.ghead small.over { color: #ff9a8a; font-weight: 700; }
 .gact { justify-content: center; }
 .lineup-lobby .gact button { font-size: 14px; min-height: 36px; padding: 4px 10px; }
 
@@ -687,6 +700,10 @@ body.backdrop .menu-music { display: inline-flex; }
 .maps-foot { display: flex; align-items: center; gap: 16px; padding: 12px 24px 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .maps-mine { flex: 1; font-size: 16px; font-weight: 500; }
 .maps-dlg[data-f="featured"] .rest { display: none; }
+/* With no map made for the chosen type, the line that says so shows only under Featured. */
+.maps-dlg.nofeat:not([data-f="featured"]) .feat { display: none; }
+/* A map made for another match type, among the ordinary cards: a small tag under its name. */
+.mcard:not(.feat) .chip { font-size: 11px; padding: 3px 6px; align-self: flex-start; }
 .maps-dlg[data-f="fits"] .mcard.unfit { display: none; }
 @media (max-width: 699px) {
   .maps-dlg { width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
@@ -740,14 +757,148 @@ body.backdrop .menu-music { display: inline-flex; }
 .ride-cam:hover { background: rgba(48, 34, 18, 0.85); }
 /* While the caravan is moving the staff and legs do nothing, so their buttons stand down. */
 body.riding .thumbs button, body.riding .thumbs .stick { opacity: 0.35; pointer-events: none; }
+/* Dark Harvest: what a role can't use isn't on its screen. A mask has no staff, so from the arch until the mask is off the staff's buttons are gone (greyed, they sat dead in the thumb's corner, and a tap on one went through to the ground). So is Run, for a mask with a pace of its own, and the stick while there is nowhere to walk. An item carried in is kept: it shows dimmed, its clock still running. */
+body.hv-nostaff #mode, body.hv-nostaff #staff, body.hv-nostaff #next, body.hv-nostaff .thumb.use.empty { display: none; }
+body.hv-norun #run, body.hv-norun #run2, body.hv-nowalk #stick { visibility: hidden; }
+body.hv-norun #run2 { display: none; }
+body.hv-nostaff .thumb.use:not(.empty) { opacity: 0.55; }
 
-/* Dark Harvest: the role's buttons and its one line of what is happening. */
-/* Dark Harvest's own actions sit in the corner above Pull, out of the middle of the field. */
-.hv-bar { position: absolute; right: 16px; bottom: 96px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.touch .hv-bar { right: 204px; bottom: 18px; }
-.hv-bar button { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(201, 182, 255, 0.55); background: rgba(22, 14, 34, 0.82); color: #efe6ff; font: 600 14px system-ui, sans-serif; cursor: pointer; }
-.hv-bar button:hover:not(:disabled) { background: rgba(48, 30, 72, 0.9); }
-.hv-bar button.on { background: #c9b6ff; color: #1a1024; }
-.hv-bar button:disabled { opacity: 0.5; cursor: default; }
-.hv-note { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 6; margin: 0; padding: 7px 14px; border-radius: 10px; background: rgba(12, 8, 20, 0.78); color: #efe6ff; font: 600 14px system-ui, sans-serif; text-align: center; max-width: 92vw; pointer-events: none; }
+/* Dark Harvest: the role's own buttons. Round like the rest of the pad: a glyph (or a mask's face) over a word, with an item button's ring and seconds on anything timed, and its key on a desktop. A lamplighter's (Mask by the arch, Kindle by a wisp) stand beside the staff's. */
+.hv-bar { position: absolute; right: 208px; bottom: 14px; z-index: 6; display: flex; align-items: flex-end; justify-content: flex-end; gap: 12px; pointer-events: none; }
+.hv-bar > * { pointer-events: auto; }
+.touch .hv-bar { right: 204px; bottom: max(14px, env(safe-area-inset-bottom)); }
+/* An upright phone has no gap between the stick and the thumb buttons: they stand over the staff's, for the same thumb. */
+@media (max-width: 639px) { .touch .hv-bar { right: 14px; bottom: 280px; } }
+/* A mask's take the staff's corner, the one used most in it, and what is left of the pad (Run, an item kept) stands over them. */
+body.hv-nostaff .hv-bar { right: 16px; bottom: 14px; }
+body.hv-nostaff.touch .hv-bar { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); }
+body.hv-nostaff .pad { margin-bottom: 90px; }
+body.hv-nostaff.touch .pad { margin-bottom: 98px; }
+.hv-btn { position: relative; width: 64px; height: 64px; padding: 0; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 2px; color: #e9e0ff; background: radial-gradient(circle at 50% 32%, rgba(64, 44, 96, 0.96), rgba(22, 14, 34, 0.95) 72%); border: 2px solid rgba(201, 182, 255, 0.62); box-shadow: 0 4px 14px #0008; font: 700 11px/1 var(--f-ui, system-ui), system-ui, sans-serif; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; --tone: #c9b6ff; }
+.hv-btn .ico { width: 26px; height: 26px; display: block; }
+.hv-btn .ico svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.hv-btn .ico svg .fill { fill: currentColor; stroke: none; }
+.hv-btn .lab { letter-spacing: 0.02em; text-shadow: 0 1px 2px #000; }
+.hv-btn.big { width: 76px; height: 76px; font-size: 13px; }
+.hv-btn.big .ico { width: 32px; height: 32px; }
+.touch .hv-btn.big { width: 84px; height: 84px; }
+.touch .hv-btn.big .ico { width: 36px; height: 36px; }
+.hv-btn:hover:not(.off) { border-color: #f1eaff; }
+.hv-btn:active:not(.off) { transform: scale(0.94); }
+/* Armed, waiting for the tap that aims it. */
+.hv-btn.on { background: #c9b6ff; color: #1a1024; border-color: #fff; box-shadow: 0 0 0 3px rgba(201, 182, 255, 0.45), 0 4px 14px #0008; }
+.hv-btn.on .lab { text-shadow: none; }
+/* Kindle is the defender's, and takes the colour of a defender's light. */
+.hv-btn.amber { color: #ffe0b0; border-color: rgba(255, 180, 90, 0.8); background: radial-gradient(circle at 50% 32%, rgba(104, 58, 16, 0.96), rgba(36, 19, 8, 0.95) 72%); --tone: #ffb45a; }
+/* A mask's face fills the button, with the word across its foot. Struck through, it is the mask coming off. */
+.hv-btn.face .ico { position: absolute; inset: 2px; width: auto; height: auto; border-radius: 50%; overflow: hidden; }
+.hv-btn.face .ico img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hv-btn.face .ico::after { content: ""; position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, rgba(12, 8, 20, 0.9) 70%); }
+.hv-btn.face .lab { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.hv-btn.strike .ico::before { content: ""; position: absolute; z-index: 1; left: 8%; right: 8%; top: 40%; height: 3px; border-radius: 2px; background: #ffb3a0; box-shadow: 0 0 0 1.5px rgba(12, 8, 20, 0.75); transform: rotate(-36deg); }
+/* Greyed, it can still be pressed: it says why. Its ring and its seconds stay bright. */
+.hv-btn.off { cursor: default; border-color: rgba(201, 182, 255, 0.28); box-shadow: none; }
+.hv-btn.off .ico, .hv-btn.off .lab { opacity: 0.42; }
+.hv-btn .ring { position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; background: conic-gradient(var(--tone) calc(var(--left, 0) * 360deg), rgba(255, 255, 255, 0.12) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.hv-btn .ring[hidden], .hv-btn .key[hidden] { display: none; }
+.hv-btn .key { position: absolute; top: -6px; left: -6px; min-width: 20px; padding: 1px 5px; border-radius: 5px; font: 700 11px/16px var(--f-ui, system-ui), system-ui; color: var(--ink); background: rgba(10, 8, 16, 0.9); border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset; }
+.hv-btn .secs { position: absolute; top: -7px; right: -9px; min-width: 24px; padding: 0 6px; border-radius: 9px; font: 700 12px/18px system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #fff; background: rgba(10, 8, 16, 0.92); border: 1px solid var(--tone); white-space: nowrap; }
+.hv-btn .secs:empty { display: none; }
+/* The hint is as wide as its words, up to a cap. It needs a width of its own for that: a box hung from the middle of the screen can otherwise only grow to half of it, and wraps early. */
+/* The mask picker: inside the arch, a pie of the four masks beside what the one in hand does. --d is the pie's width. */
+.mask-pick { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; gap: clamp(14px, 3.5vw, 44px); padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: radial-gradient(ellipse at center, rgba(18, 12, 30, 0.88), rgba(6, 4, 12, 0.95)); color: #efe6ff; font-family: var(--f-ui); --d: min(calc(100vh - 20px), 44vw, 460px); --d: min(calc(100dvh - 20px), 44vw, 460px); touch-action: manipulation; outline: none; }
+.mp-wheel { position: relative; width: var(--d); height: var(--d); flex: none; }
+/* Four squares turned an eighth and cut round: each is a quarter of the pie, the standard at the top. --ix, --iy is a wedge's corner at the hub, --cx, --cy where its picture sits. */
+.mp-pie { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; transform: rotate(45deg); display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: max(3px, calc(var(--d) * 0.012)); }
+.mp-wedge { position: relative; border: 0; border-radius: 0; padding: 0; margin: 0; min-width: 0; cursor: pointer; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; background: radial-gradient(circle farthest-side at var(--ix) var(--iy), #2e2244 0, #241a37 55%, #1b1329 93%, #4a3a68 93.5% 100%); }
+.mp-wedge[data-kind="standard"] { grid-area: 1 / 1; --ix: 100%; --iy: 100%; --cx: 57%; --cy: 57%; }
+.mp-wedge[data-kind="fist"] { grid-area: 1 / 2; --ix: 0%; --iy: 100%; --cx: 43%; --cy: 57%; }
+.mp-wedge[data-kind="needle"] { grid-area: 2 / 2; --ix: 0%; --iy: 0%; --cx: 43%; --cy: 43%; }
+.mp-wedge[data-kind="cage"] { grid-area: 2 / 1; --ix: 100%; --iy: 0%; --cx: 57%; --cy: 43%; }
+.mp-wedge .in { position: absolute; left: var(--cx); top: var(--cy); transform: translate(-50%, -50%) rotate(-45deg); display: flex; flex-direction: column; align-items: center; gap: calc(var(--d) * 0.012); width: max-content; pointer-events: none; }
+.mp-wedge img { display: block; width: calc(var(--d) * 0.19); height: calc(var(--d) * 0.19); border-radius: 50%; border: 2px solid rgba(201, 182, 255, 0.4); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+.mp-wedge b { font-family: var(--f-display); font-weight: 400; font-size: clamp(12px, calc(var(--d) * 0.048), 21px); letter-spacing: 0.05em; white-space: nowrap; text-shadow: 0 1px 6px #000; }
+.mp-wedge:hover, .mp-wedge:focus-visible { filter: brightness(1.2); outline: none; }
+.mp-wedge.on { background: radial-gradient(circle farthest-side at var(--ix) var(--iy), #5d4688 0, #47326a 55%, #36254f 93%, #c9b6ff 93.5% 100%); }
+.mp-wedge.on img { border-color: #efe6ff; box-shadow: 0 0 0 3px rgba(201, 182, 255, 0.35), 0 2px 12px rgba(0, 0, 0, 0.6); }
+.mp-wedge.on b { color: #fff; }
+.mp-hub { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * 0.22); height: calc(var(--d) * 0.22); transform: translate(-50%, -50%); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; background: #120c1c; border: 2px solid rgba(201, 182, 255, 0.5); box-shadow: 0 0 0 max(3px, calc(var(--d) * 0.012)) #0b0713; }
+.mp-hub b { font-family: var(--f-display); font-weight: 400; font-size: calc(var(--d) * 0.085); line-height: 1; }
+.mp-hub small { font-size: clamp(9px, calc(var(--d) * 0.03), 13px); letter-spacing: 0.04em; opacity: 0.75; }
+.mp-hub.low b { color: #ffb38a; }
+.mp-side { flex: 0 1 380px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mp-side h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 28px; letter-spacing: 0.06em; color: #fff3dc; }
+.mp-how { margin: 0 0 6px; font-size: 15px; line-height: 1.3; opacity: 0.8; }
+/* A message that comes while the picker is up waits under it, and shows if it is still due once the picker shuts. */
+body.mp-open #toast { visibility: hidden; }
+.mp-side h4 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 23px; letter-spacing: 0.05em; color: #c9b6ff; }
+#mp-does { margin: 0; font-size: 16px; line-height: 1.35; min-height: 4.05em; }
+.mp-stats { list-style: none; margin: 2px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mp-stats li { padding: 3px 10px; border-radius: 999px; background: rgba(201, 182, 255, 0.12); border: 1px solid rgba(201, 182, 255, 0.3); font-size: 14px; white-space: nowrap; }
+.mp-stats li span { margin-right: 6px; opacity: 0.7; }
+.mp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mp-wear, .mp-leave { min-height: 44px; border-radius: 999px; cursor: pointer; font-family: var(--f-ui); }
+.mp-wear { padding: 8px 22px; border: 0; background: #c9b6ff; color: #1a1024; font-weight: 800; font-size: 17px; }
+.mp-wear:hover { background: #ddd0ff; }
+.mp-leave { padding: 8px 18px; border: 1px solid rgba(201, 182, 255, 0.55); background: transparent; color: #efe6ff; font-weight: 700; font-size: 16px; }
+.mp-leave:hover { background: rgba(48, 30, 72, 0.9); }
+/* A sideways phone is short: the pie takes the height, and the words beside it tighten up. */
+@media (max-height: 420px) {
+  .mask-pick { gap: 16px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); --d: min(calc(100vh - 12px), 44vw, 460px); --d: min(calc(100dvh - 12px), 44vw, 460px); }
+  .mp-side { gap: 4px; }
+  .mp-side h3 { font-size: 20px; }
+  .mp-how { margin: 0 0 2px; font-size: 13px; }
+  .mp-side h4 { font-size: 19px; }
+  #mp-does { font-size: 14px; min-height: 3.9em; }
+  .mp-stats { margin: 0 0 4px; gap: 5px; }
+  .mp-stats li { padding: 2px 8px; font-size: 12.5px; }
+}
+/* Upright: the pie on top, the words under it. */
+@media (orientation: portrait) {
+  .mask-pick { flex-direction: column; gap: 14px; --d: min(calc(100vw - 28px), 48vh, 440px); --d: min(calc(100vw - 28px), 48dvh, 440px); }
+  .mp-side { flex: none; width: min(100%, 440px); align-items: center; text-align: center; }
+  .mp-stats, .mp-actions { justify-content: center; }
+  #mp-does { min-height: 4.05em; }
+}
+/* Dark Harvest: the badge under the clock that says which state you are in, counting it down when it is timed, and under it the one line of what to do. They are as wide as their words, up to a cap. */
+.hv-top { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 5px; width: max-content; max-width: min(92vw, 640px); pointer-events: none; }
+.hv-state { position: relative; display: flex; align-items: center; gap: 7px; padding: 4px 14px 6px; border-radius: 999px; overflow: hidden; background: rgba(12, 8, 20, 0.86); border: 1px solid var(--edge); color: #efe6ff; font: 700 14px/1.25 var(--f-ui, system-ui), system-ui, sans-serif; white-space: nowrap; --edge: rgba(201, 182, 255, 0.6); --fill: #c9b6ff; }
+.hv-state[hidden], .hv-note[hidden] { display: none; }
+.hv-state .hs-ico { flex: none; width: 22px; height: 22px; margin-left: -8px; border-radius: 50%; overflow: hidden; }
+.hv-state .hs-ico img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hv-state .hs-ico:empty, .hv-state .hs-pips:empty, .hv-state .hs-sub:empty, .hv-state .hs-secs:empty { display: none; }
+/* A defender's flames: the ones held lit, the ones lost dark. */
+.hv-state .hs-pips { display: flex; gap: 3px; }
+.hv-state .hs-pips i { width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #ffb45a; box-shadow: 0 0 6px #ff9a3a; }
+.hv-state .hs-pips i.out { background: rgba(255, 255, 255, 0.2); box-shadow: none; }
+.hv-state .hs-sub { font-weight: 500; opacity: 0.85; }
+.hv-state .hs-secs { min-width: 2em; margin-left: 2px; text-align: right; font-size: 1.14em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hv-state .hs-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.14); }
+.hv-state .hs-bar[hidden] { display: none; }
+.hv-state .hs-bar > i { display: block; width: calc(var(--left, 0) * 100%); height: 100%; background: var(--fill); transition: width 0.6s linear; }
+.hv-state.amber { --edge: rgba(255, 180, 90, 0.8); --fill: #ffb45a; color: #ffeccd; }
+.hv-state.red { --edge: #ff6a4a; --fill: #ff6a4a; color: #ffd9cf; }
+.hv-state.low { animation: hvlow 0.6s ease-in-out infinite alternate; }
+@keyframes hvlow { to { box-shadow: 0 0 0 3px rgba(255, 106, 74, 0.45); } }
+@media (prefers-reduced-motion: reduce) { .hv-state.low { animation: none; box-shadow: 0 0 0 2px rgba(255, 106, 74, 0.45); } .hv-state .hs-bar > i { transition: none; } }
+.hv-note { margin: 0; padding: 6px 14px; border-radius: 10px; background: rgba(12, 8, 20, 0.78); color: #efe6ff; font: 600 14px system-ui, sans-serif; text-align: center; text-wrap: balance; }
+/* Small screens draw the mini-map in a top corner: these stay clear of it, and of the same span on the other side. */
+@media (max-height: 639px) { .hv-top { max-width: min(640px, calc(100vw - 280px)); } }
+/* An upright phone has no room for a centred line beside the mini-map: they take the space to its left. */
+@media (max-width: 639px) { .hv-top { left: 8px; right: calc(min(120px, 30vw) + 18px); transform: none; margin: 0 auto; width: fit-content; max-width: none; } .hv-state { white-space: normal; } }
+/* A sideways phone is short, and a mask stands tall on it: its own name reaches up under the clock. So there the badge
+   sits in the top bar, beside the clock, and the line of help lies along the bottom, between the stick and the buttons. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hv-top { top: max(7px, env(safe-area-inset-top)); left: calc(50% + 12px); right: auto; transform: none; margin: 0; align-items: flex-start; width: max-content; max-width: none; }
+  .hv-state { padding: 4px 12px 7px; font-size: 13px; white-space: nowrap; }
+  .hv-state .hs-ico { width: 18px; height: 18px; }
+  .hv-note { position: fixed; left: calc(50vw - 98px); bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 524px); padding: 4px 12px; font-size: 13px; }
+  body.hv-nostaff .hv-note { left: calc(50vw - 51px); max-width: calc(100vw - 434px); }
+  body.hv-hint #toast { bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--hv-note-h, 26px) + 6px); }
+}
+/* Too narrow for that gap: the line and the pop-ups stand over the buttons instead. */
+@media (max-height: 480px) and (orientation: landscape) and (max-width: 739px) {
+  .hv-note, body.hv-nostaff .hv-note { left: 50%; bottom: 98px; max-width: 72vw; }
+  body.hv-hint #toast { bottom: calc(104px + var(--hv-note-h, 26px)); }
+}
 canvas#board.masked { filter: grayscale(1) contrast(1.08); }

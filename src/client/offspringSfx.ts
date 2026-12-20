@@ -48,6 +48,18 @@ let fistBuffers: Partial<Record<FistName, AudioBuffer>> = {};
 let fistAsked = false;
 /** Each charging fist's hum, so the blast can cut it. */
 const charging = new Map<number, AudioBufferSourceNode>();
+/** A hidden cage's hum, heard while one charges nearby (Dark Harvest). */
+let cageHum: AudioBufferSourceNode | null = null;
+
+function askFistPack() {
+  if (fistAsked || !ctx) return;
+  fistAsked = true;
+  loadPack("audio/fist.pack.json", FIST_NAMES)
+    .then((b) => (fistBuffers = b))
+    .catch(() => {
+      /* missing: the fists stay silent */
+    });
+}
 
 function loadPack<N extends string>(url: string, names: readonly N[]): Promise<Partial<Record<N, AudioBuffer>>> {
   return fetch(url)
@@ -118,14 +130,7 @@ function fistSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
   const caught = new Set<number>();
   // A maze with fists sends the list (empty while none is in sight), so the pack is fetched before the first is met.
   if (!snap.fists) return caught;
-  if (!fistAsked && ctx) {
-    fistAsked = true;
-    loadPack("audio/fist.pack.json", FIST_NAMES)
-      .then((b) => (fistBuffers = b))
-      .catch(() => {
-        /* missing: the fists stay silent */
-      });
-  }
+  askFistPack();
   const was = new Map((prev.fists ?? []).map((f) => [f.id, f]));
   for (const f of snap.fists) {
     const p = was.get(f.id);
@@ -158,6 +163,17 @@ function fistSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
 /** Play what the offspring did between two ticks, heard from (mx, my), the player's tile. */
 export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, mx: number, my: number, me: number) {
   if (!ctx || !prev || prev.tick === snap.tick) return;
+  // Dark Harvest: a rival cage charging within earshot hums, from no side in particular (the player isn't told
+  // where it is), and stops when its charge does. The fist's charging hum serves; its pack is fetched in time.
+  if (snap.harvest) askFistPack();
+  const heard = !!snap.players.find((p) => p.id === me)?.hv?.hum, had = !!prev.players.find((p) => p.id === me)?.hv?.hum;
+  if (heard && !had) {
+    cageHum?.stop();
+    cageHum = playFist("charge", 0, 0);
+  } else if (!heard && had && cageHum) {
+    cageHum.stop(ctx.currentTime + 0.05);
+    cageHum = null;
+  }
   const byFist = fistSounds(prev, snap, mx, my);
   const was = new Map((prev.power?.eyes ?? []).map((e) => [e.id, e]));
   for (const e of snap.power?.eyes ?? []) {

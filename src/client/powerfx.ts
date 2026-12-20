@@ -319,6 +319,10 @@ function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: 
   m.fillRect(0, 0, cam.w, cam.h);
   m.globalCompositeOperation = "destination-out";
   const hole = (x: number, y: number, r: number) => {
+    // Nothing of it on the screen (on a big map most of them are far away, some behind the camera): leave it out.
+    if (!cam.inFront(x, y)) return;
+    const mid = cam.toScreen(x, y, 0), span = r * cam.scale * 2.5;
+    if (mid.x < -span || mid.x > cam.w + span || mid.y < -span || mid.y > cam.h + span) return;
     // Soft edges: a few rings, the inner ones fully clear.
     for (let k = 0; k < 4; k++) {
       const rr = r * (1 - k * 0.07);
@@ -333,7 +337,10 @@ function darkness(g: CanvasRenderingContext2D, cam: Camera, board: Board, snap: 
       m.fill();
     }
   };
-  hole(board.center.x + 0.5, board.center.y + 0.5, POWER.lightBrazier);
+  // The fire's own light: the brazier in the middle, or in Bonfire the fire itself, wherever it has got to.
+  const bf = snap.bonfire, k = bf && bf.state === "moving" && bf.from ? Math.max(0, Math.min(1, bf.travel / Math.max(1, bf.travelOf))) : 1;
+  const fire = bf ? { x: bf.from && k < 1 ? bf.from.x + (bf.x - bf.from.x) * k : bf.x, y: bf.from && k < 1 ? bf.from.y + (bf.y - bf.from.y) * k : bf.y } : board.center;
+  hole(fire.x + 0.5, fire.y + 0.5, POWER.lightBrazier);
   const solar = new Set(pw.solar.map(([id]) => id));
   for (const w of snap.wisps) {
     const c = at.get(w.id)!;

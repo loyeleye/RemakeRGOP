@@ -21,34 +21,88 @@ export interface HarvestPlan {
  * In the dark a lamplighter sees `see` tiles round themselves and `seeWisp` round their guild's wisps.
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
-  maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
-  gazeCharge: 5, gazeLen: 7, eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3 } as const;
+  maskCap: 3, pick: 33, pickShut: 8, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
+  gazeCharge: 5, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
+  jump: 10, jumpCharge: 4, jumpEvery: 17,
+  eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
+  fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 5, cageShown: 2, cageHear: 10, board: 2 } as const;
+
+/** The four masks a lamplighter can take at the arch. */
+export type MaskKind = "standard" | "fist" | "needle" | "cage";
+export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "cage"];
+
+/**
+ * What differs from mask to mask.
+ * `run`: tiles a tick at its fastest (a lamplighter runs 2). `jumps`: only the standard leaps.
+ * `gaze`: what its eye catches once it is charged. "cone" is the run 4 eye's wide cone. "line" is a line a
+ * tile wide, fixed the moment it is aimed, so a step sideways is out of it. "round" is everything within
+ * `len` tiles of where it stands. It charges for `charge` ticks, reaches `len` tiles, and stays on for `hold`
+ * more ticks. `eats`: whether that gaze eats rival wisps. `beside`: whether it can eat a still wisp it stands by.
+ *
+ * The standard is the run 4 eye, and jumps (HARVEST.jump*).
+ * The fist is slow, with a slower gaze that reaches farther. Any rival gatherer within a tile of it, in front or
+ * beside, it grabs and sends home; a defender loses a flame and is thrown `fistFling` tiles back. It can also
+ * wind up for `fistWind` ticks and dash up to `fistDash` tiles, grabbing whoever it reaches; it stops at the edge
+ * of the light, and its grab reaches a tile in. A dash that catches nobody leaves it stuck for `fistStuck` ticks.
+ * The needle eye is half as fast again as a runner. Its gaze doesn't eat wisps.
+ * The cage is slow and rivals don't see it: only from `cageUnseen` ticks into its charge until `cageShown` ticks
+ * after it ends, the last three ticks of its eight. Its gaze has no aim. It catches everyone and every wisp within
+ * three tiles of it. A rival lamplighter within `cageHear` tiles hears it charging from the start, but not where.
+ */
+export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {
+  standard: { run: 2, jumps: true, gaze: "cone", charge: HARVEST.gazeCharge, len: HARVEST.gazeLen, hold: HARVEST.gazeHold, eats: true, beside: true },
+  fist: { run: 1, jumps: false, gaze: "cone", charge: 7, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
+  needle: { run: 3, jumps: false, gaze: "line", charge: 3, len: 6, hold: 0, eats: false, beside: true },
+  cage: { run: 1, jumps: false, gaze: "round", charge: 8, len: 3, hold: 0, eats: true, beside: false },
+};
 
 /**
  * The roles. Everyone starts a gatherer. At the curtained arch at home (`arch` tiles past the home
  * brazier, toward the corner) a gatherer may take a mask, if fewer than `maskCap` of the guild wear
- * one: they have `choose` ticks to pick a landing spot in the dark, seeing `hoverSee` tiles round where
- * they point, a mark shows there for `warn` ticks, and they come down an Offspring. A mask stays in the
- * quarter it landed in and sees `maskSee` tiles. Its gaze charges `gazeCharge` ticks, then reaches
- * `gazeLen` tiles: rival gatherers go home, rival wisps are eaten, a defender loses a flame. Standing
+ * one. They step inside to pick it: for up to `pick` ticks they are off the field, where nobody sees
+ * them and nothing reaches them, and they see nothing new themselves. They may step back out without
+ * one, and the arch is then shut to them for `pickShut` ticks; so it is when the time runs out.
+ * With a mask picked there is no way back. They have `choose` ticks to pick a landing spot in the dark,
+ * seeing `hoverSee` tiles round where they point, a mark shows there for `warn` ticks, and they come
+ * down an Offspring. A mask stays in the quarter it landed in and sees `maskSee` tiles.
+ * Its gaze is the run 4 eye's, with the Evil Eye's numbers (POWER.eye*, and a test holds the two
+ * together). It turns `gazeTurn` degrees a tick to face where it is aimed, to within `gazeAim`. Then
+ * its eye charges for `gazeCharge` ticks, following a new aim only `gazeTrack` degrees a tick. Then
+ * the gaze holds for `gazeHold` more ticks, sweeping `gazeSweep` degrees a tick, and on each of them
+ * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces:
+ * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze).
+ * It can jump: it gathers for `jumpCharge` ticks, leaps up to `jump` tiles to ground in its own
+ * quarter, and can't again for `jumpEvery` ticks (10 s). Standing
  * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck
  * from behind by a defender is out for `down` ticks, then home, and the arch is shut to them for `lock`.
  * Burning one of your own wisps makes you a defender for `defFor` ticks with `flames` flames.
+ * That is the standard mask. The arch order says which mask is taken, and MASK has how the others differ.
  */
 export type HarvestOrder =
-  | { k: "arch" }
+  /** Step inside the arch, to pick a mask in safety. */
+  | { k: "tent" }
+  /** Step back out of it without one. */
+  | { k: "leave" }
+  /** Take a mask: from inside the arch, or straight from beside it. */
+  | { k: "arch"; kind?: MaskKind }
   | { k: "quarter"; q: number }
   | { k: "hover"; x: number; y: number }
   | { k: "land"; x: number; y: number }
   | { k: "gaze"; x: number; y: number }
+  | { k: "jump"; x: number; y: number }
+  | { k: "dash"; x: number; y: number }
   | { k: "eat"; wisp: number }
   | { k: "unmask" }
-  | { k: "burn"; wisp: number }
+  /** Kindle a wisp of your own: the one named, or with none named, the closest one within reach. */
+  | { k: "burn"; wisp?: number }
+  | { k: "ride" }
   | { k: "strike"; id: number };
 
 export interface HarvestRole {
-  role: "gatherer" | "choosing" | "landing" | "mask" | "down";
-  /** The tick this role's clock started (choosing, landing, down). */
+  role: "gatherer" | "picking" | "choosing" | "landing" | "mask" | "down";
+  /** The mask they wear, or last wore. */
+  kind: MaskKind;
+  /** The tick this role's clock started (picking, choosing, landing, down). */
   since: number;
   hover: Pt | null;
   land: Pt | null;
@@ -59,10 +113,25 @@ export interface HarvestRole {
   rode?: number;
   /** A mask's facing, in radians (0 is east, a quarter turn is south). */
   face: number;
-  /** The gaze: where it is aimed and the tick it goes off. */
-  charge: { aim: number; at: number } | null;
-  /** The tick its gaze last went off. */
+  /**
+   * The gaze: the spot it is aimed at; the tick its eye is charged, or null while it still turns to
+   * face the spot; and the defenders it has burned already (a gaze takes one flame from each).
+   */
+  charge: { to: Pt; at: number | null; burned: number[] } | null;
+  /** The last tick its gaze was on. */
   gazed: number;
+  /** A jump: the spot it gathers for, and the tick it leaps. */
+  jump: { to: Pt; at: number } | null;
+  /** The tick it last leapt. */
+  jumped: number;
+  /** The fist's dash: the spot it winds up for, and the tick it goes. */
+  dash: { to: Pt; at: number } | null;
+  /** The fist: the ticks it last dashed and last grabbed someone, and the last tick a missed dash leaves it stuck. */
+  dashed: number;
+  grabbed: number;
+  stuck: number;
+  /** The cage: rivals go on seeing it until this tick. */
+  shown: number;
   eat: { wisp: number; since: number } | null;
   /** The tick it began taking the mask off, or -1. */
   back: number;
@@ -75,12 +144,54 @@ export interface HarvestRole {
   strike: number | null;
 }
 
-/** Is `at` inside a mask's gaze from `pos` facing `face`? A cone `gazeLen` tiles long. */
-export function inGaze(pos: Pt, face: number, at: Pt): boolean {
+const RAD = Math.PI / 180;
+/** The way round from angle `a` to angle `b`, the short way: between a half turn left and a half turn right. */
+export const turnTo = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+/**
+ * Is `at` inside a mask's gaze from `pos` facing `face`? The run 4 eye's cone: within `len` tiles (`gazeLen`
+ * for the standard mask), and `gazeCone` degrees either side of where it faces. (What stands in the way is the
+ * caller's to check.)
+ */
+export function inGaze(pos: Pt, face: number, at: Pt, len: number = HARVEST.gazeLen): boolean {
   const dx = at.x - pos.x, dy = at.y - pos.y;
-  const along = dx * Math.cos(face) + dy * Math.sin(face);
-  const off = Math.abs(-dx * Math.sin(face) + dy * Math.cos(face));
-  return along > 0 && along <= HARVEST.gazeLen + 0.5 && off <= 0.6 + along * 0.22;
+  if (!dx && !dy) return true;
+  if (Math.hypot(dx, dy) > len + 0.5) return false;
+  return Math.abs(turnTo(face, Math.atan2(dy, dx))) <= HARVEST.gazeCone * RAD + 1e-9;
+}
+
+/**
+ * Is `at` on the needle eye's line from `pos` facing `face`? `len` tiles long and one wide: within half a tile
+ * of the line. One step off to the side is out of it.
+ */
+export function inLine(pos: Pt, face: number, at: Pt, len: number): boolean {
+  const dx = at.x - pos.x, dy = at.y - pos.y;
+  if (!dx && !dy) return true;
+  const along = dx * Math.cos(face) + dy * Math.sin(face), off = Math.abs(dy * Math.cos(face) - dx * Math.sin(face));
+  return along > 0 && along <= len + 0.5 && off <= 0.5 + 1e-9;
+}
+
+/** Is `at` under a cage at `pos`: within `len` tiles of it, as a circle on the grid goes? */
+export function inRound(pos: Pt, at: Pt, len: number): boolean {
+  return (at.x - pos.x) ** 2 + (at.y - pos.y) ** 2 <= len * len + len;
+}
+
+/** Is `at` in the gaze of a mask of this kind at `pos` facing `face`? (What stands in the way is the caller's to check.) */
+export function inMaskGaze(kind: MaskKind, pos: Pt, face: number, at: Pt): boolean {
+  const k = MASK[kind];
+  return k.gaze === "cone" ? inGaze(pos, face, at, k.len) : k.gaze === "line" ? inLine(pos, face, at, k.len) : inRound(pos, at, k.len);
+}
+
+/** A mask's facing after one tick of turning toward `to`, by `step` degrees at most. */
+export function gazeTurned(pos: Pt, face: number, to: Pt, step: number): number {
+  if (to.x === pos.x && to.y === pos.y) return face;
+  const d = turnTo(face, Math.atan2(to.y - pos.y, to.x - pos.x));
+  return face + Math.max(-step * RAD, Math.min(step * RAD, d));
+}
+
+/** Does a mask at `pos` facing `face` look at `to`, to within `within` degrees? */
+export function gazeFaces(pos: Pt, face: number, to: Pt, within: number): boolean {
+  return (to.x === pos.x && to.y === pos.y) || Math.abs(turnTo(face, Math.atan2(to.y - pos.y, to.x - pos.x))) <= within * RAD + 1e-9;
 }
 
 /** Is `from` behind someone at `pos` who faces `face`? (In the back half, and not square to the side.) */
@@ -115,9 +226,9 @@ export function grassAt(dx: number, dy: number): number {
   const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   return (grassDot(ix, iy) * (1 - sx) + grassDot(ix + 1, iy) * sx) * (1 - sy) + (grassDot(ix, iy + 1) * (1 - sx) + grassDot(ix + 1, iy + 1) * sx) * sy - 0.7;
 }
-/** Is this tile in the long grass? Whoever stands there is seen by rivals only from HARVEST.grassSee tiles or nearer. Never on a light band. */
+/** Is this tile in the long grass? Whoever stands there is seen by rivals only from HARVEST.grassSee tiles or nearer. Never on a light band, nor on the cart's track. */
 export function inGrass(plan: HarvestPlan, dx: number, dy: number): boolean {
-  return grassAt(dx, dy) > 0.03 && !inBand(plan, dx, dy);
+  return grassAt(dx, dy) > 0.03 && !inBand(plan, dx, dy) && !onRails(plan, dx, dy);
 }
 
 /** Is this spot (from the centre) on a light band? */
@@ -134,21 +245,203 @@ export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
 /** Under 1, each loop of rail is broader than a plain clover leaf (tools/dark-harvest-plan.py draws with the same number). */
 export const RAIL_FAT = 0.7;
 
-const rails = new WeakMap<Board, Pt[]>();
+/**
+ * The cart's line at the middle of the map. It doesn't run through the bonfire: it rounds it on a ring of track
+ * `ring` tiles out, coming on and off the ring by curves of radius `turn`. From `ease` tiles out, the two lines
+ * down each diagonal (one in, one out) have drawn together into one.
+ */
+export const RAIL_ROUND = { ring: 5.5, turn: 4, ease: 18 } as const;
+/** Half the width of the cart's track, in tiles: the cart is two tiles wide, and so is its bed. */
+export const RAIL_HALF = 1;
+/** The verge kept clear beside the track, in tiles: no grass stands over the rails from in front. */
+export const RAIL_VERGE = 1;
+/** How far either side of the track's middle its two rails lie, in tiles: the cart's wheels run there. */
+export const RAIL_GAUGE = 0.75;
+/** How far from the middle the ring's curves reach: inside this the cart is rounding the fire. */
+export const railRound = () => Math.sqrt((RAIL_ROUND.ring + RAIL_ROUND.turn) ** 2 - RAIL_ROUND.turn ** 2);
+
+const lines = new WeakMap<HarvestPlan, Float32Array>();
+
+/**
+ * The line the cart's rails follow, as points a quarter of a tile apart (x then y, in tiles from the centre),
+ * closed: the last runs on to the first. A four-leaved clover drawn in one stroke. The cart comes down the side
+ * of one leaf, rounds the bonfire and runs out along the leaf across from it, so it never turns back on itself:
+ * top, left, bottom, right, and round again.
+ */
+export function railLine(plan: HarvestPlan): Float32Array {
+  const had = lines.get(plan);
+  if (had) return had;
+  const out: number[] = [], STEP = 0.25, R = plan.rail, { ring, turn, ease } = RAIL_ROUND;
+  const put = (x: number, y: number) => {
+    const n = out.length;
+    if (!n || Math.hypot(x - out[n - 2]!, y - out[n - 1]!) > STEP / 4) out.push(x, y);
+  };
+  // A bearing, clockwise from north, as a step on the map.
+  const way = (a: number): [number, number] => [Math.sin(a), -Math.cos(a)];
+  const reach = railRound(), lean = Math.atan2(turn, reach);
+  // How far off its diagonal (an angle) a leaf's side runs at `r` tiles from the middle. Near the middle it is
+  // eased onto the diagonal itself, to meet the curve that takes it onto the ring.
+  const off = (r: number) => {
+    const w = Math.min(1, Math.max(0, (r - reach) / (ease - reach)));
+    return (Math.PI / 4 - Math.acos(Math.min(1, r / R) ** (1 / RAIL_FAT)) / 2) * w * w * (3 - 2 * w);
+  };
+  // Part of a circle, the short way round from one point of it to another.
+  const arc = (cx: number, cy: number, from: [number, number], to: [number, number]) => {
+    const r = Math.hypot(from[0] - cx, from[1] - cy), a = Math.atan2(from[1] - cy, from[0] - cx);
+    let d = Math.atan2(to[1] - cy, to[0] - cx) - a;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    const n = Math.max(1, Math.ceil((Math.abs(d) * r) / STEP));
+    for (let k = 0; k < n; k++) put(cx + r * Math.cos(a + (d * k) / n), cy + r * Math.sin(a + (d * k) / n));
+  };
+  const at = (r: number, a: number): [number, number] => [r * way(a)[0], r * way(a)[1]];
+  const edge = Math.acos((ease / R) ** (1 / RAIL_FAT)) / 2;
+  for (let k = 0; k < 4; k++) {
+    // The leaf's own bearing, and the diagonal it comes back in along.
+    const A = (-k * Math.PI) / 2, B = A + Math.PI / 4;
+    // Out from the ring along the leaf's first diagonal, drawing off it,
+    for (let r = reach; r < ease; r += STEP) put(...at(r, A - Math.PI / 4 + off(r)));
+    // round the leaf,
+    for (let f = -edge; f < edge; ) {
+      const c2 = Math.cos(2 * f), r = R * c2 ** RAIL_FAT;
+      put(...at(r, A + f));
+      f += STEP / Math.hypot(r, 2 * RAIL_FAT * R * c2 ** (RAIL_FAT - 1) * Math.sin(2 * f));
+    }
+    // and back in along its second.
+    for (let r = ease; r > reach; r -= STEP) put(...at(r, B - off(r)));
+    // Round the fire: off the diagonal by a curve, round the ring to the far side, and off it by another curve
+    // onto the diagonal across, where the next leaf begins.
+    const on = at(ring, B - lean), away = at(ring, B - Math.PI + lean);
+    arc(...at(ring + turn, B - lean), at(reach, B), on);
+    arc(0, 0, on, away);
+    arc(...at(ring + turn, B - Math.PI + lean), away, at(reach, B - Math.PI));
+  }
+  const line = new Float32Array(out);
+  lines.set(plan, line);
+  return line;
+}
+
+/** A point of the cart's line, in tiles from the centre. `f` counts the line's points (railLine) and may run on past either end. */
+export function railXY(plan: HarvestPlan, f: number): [number, number] {
+  const line = railLine(plan), n = line.length / 2, g = ((f % n) + n) % n, i = Math.floor(g) % n, j = (i + 1) % n, u = g - Math.floor(g);
+  return [line[2 * i]! * (1 - u) + line[2 * j]! * u, line[2 * i + 1]! * (1 - u) + line[2 * j + 1]! * u];
+}
+
+/** How far a point (in tiles from the centre) lies from the middle of the cart's track. For setting things down clear of it. */
+export function railGap(plan: HarvestPlan, dx: number, dy: number): number {
+  const line = railLine(plan);
+  let best = Infinity;
+  for (let i = 0; i < line.length; i += 2) best = Math.min(best, (line[i]! - dx) ** 2 + (line[i + 1]! - dy) ** 2);
+  return Math.sqrt(best);
+}
+
+const beds = new WeakMap<HarvestPlan, { on: Uint8Array; half: number }>();
+
+/**
+ * Is this tile (from the centre) on the cart's track, or on the verge kept mown beside it (a tile either side)?
+ * Nothing grows there, and nobody is hidden on it.
+ */
+export function onRails(plan: HarvestPlan, dx: number, dy: number): boolean {
+  let bed = beds.get(plan);
+  if (!bed) {
+    const half = Math.ceil(plan.rail) + 4, side = 2 * half + 1, on = new Uint8Array(side * side), line = railLine(plan);
+    for (let i = 0; i < line.length; i += 2)
+      for (let y = Math.round(line[i + 1]!) - 3; y <= Math.round(line[i + 1]!) + 3; y++)
+        for (let x = Math.round(line[i]!) - 3; x <= Math.round(line[i]!) + 3; x++)
+          if (Math.abs(x) <= half && Math.abs(y) <= half && Math.hypot(x - line[i]!, y - line[i + 1]!) <= RAIL_HALF + RAIL_VERGE) on[(y + half) * side + x + half] = 1;
+    beds.set(plan, (bed = { on, half }));
+  }
+  const x = Math.round(dx), y = Math.round(dy);
+  return Math.abs(x) <= bed.half && Math.abs(y) <= bed.half && bed.on[(y + bed.half) * (2 * bed.half + 1) + x + bed.half] === 1;
+}
+
+const tracks = new WeakMap<Board, { tiles: Pt[]; at: number[] }>();
+
+/**
+ * The cart's rails as a closed loop of tiles, each a step from the last, and for each tile where on the line it
+ * lies (`at`, a count of the line's points for railXY, rising round the loop). The cart is at a tile; what is
+ * drawn rolls along the line.
+ */
+export function railTrack(board: Board, plan: HarvestPlan): { tiles: Pt[]; at: number[] } {
+  const had = tracks.get(board);
+  if (had) return had;
+  const c = board.center, tiles: Pt[] = [], from: number[] = [], to: number[] = [], line = railLine(plan), n = line.length / 2;
+  for (let i = 0; i < n; i++) {
+    const p = pt(c.x + Math.round(line[2 * i]!), c.y + Math.round(line[2 * i + 1]!));
+    const last = tiles[tiles.length - 1];
+    if (!last || last.x !== p.x || last.y !== p.y) (tiles.push(p), from.push(i));
+    to[tiles.length - 1] = i;
+  }
+  // The line ends on the tile it began on: the last of it is the first tile's too.
+  while (tiles.length > 1 && tiles[0]!.x === tiles[tiles.length - 1]!.x && tiles[0]!.y === tiles[tiles.length - 1]!.y) {
+    tiles.pop();
+    to.pop();
+    from[0] = from.pop()! - n;
+  }
+  const track = { tiles, at: tiles.map((_, i) => (from[i]! + to[i]!) / 2) };
+  tracks.set(board, track);
+  return track;
+}
+
+/**
+ * Where on its line the cart is (a count of the line's points, for `railXY`), a fraction `t` of the way through a
+ * tick that took it from tile `pi` of its loop to tile `i`. It follows the line between the two, so it rounds a
+ * curve as the rails do; set down somewhere new (further than it could have rolled), it is simply there.
+ */
+export function cartOnLine(board: Board, plan: HarvestPlan, i: number, pi: number, t: number): number {
+  const track = railTrack(board, plan), N = track.tiles.length, n = railLine(plan).length / 2;
+  let run = (((i - pi) % N) + N) % N;
+  if (run > 12) run = 0;
+  const f = i - run * (1 - Math.min(1, Math.max(0, t))), i0 = Math.floor(f);
+  const a = track.at[((i0 % N) + N) % N]!, z = track.at[(((i0 + 1) % N) + N) % N]!;
+  return a + ((z < a ? z + n : z) - a) * (f - i0);
+}
+
+/** Half the cart's length along its rails, in tiles: it is two tiles long, and (RAIL_HALF) two wide. */
+export const CART_HALF = 1;
+/**
+ * How far from the tiles of the cart's loop no wisp appears by itself, so that the cart only ever takes a wisp somebody
+ * brought to it. The cart takes a wisp within HARVEST.bank of any tile its body touches (cartTiles), which at its widest
+ * is 3.9 tiles from the nearest tile of its loop: its body reaches 1.61 across from its line on a slant, the line runs up
+ * to 0.71 from a loop tile, and the bank adds 1.5.
+ */
+export const CART_CLEAR = 4;
+
+/**
+ * Every tile the cart touches as it rolls from one point of its line to another (counts of the line's points, as
+ * `cartOnLine` gives them, `to` further on than `from`): its two-by-two body laid along its rails at each step of the
+ * way. For banking the cart is on all of them at once (Ladi, 20 Dec: "its position is registered as every square on the
+ * grid that it touches"), so a wisp against its side counts as well as one under its middle, and a fast cart
+ * doesn't skip past any.
+ */
+export function cartTiles(board: Board, plan: HarvestPlan, from: number, to: number): Pt[] {
+  const c = board.center, n = railLine(plan).length / 2, seen = new Set<number>(), out: Pt[] = [];
+  if (to < from) to += n;
+  // A sliver of a tile under one corner isn't touching it: the body has to reach a tenth of a tile in.
+  const L = CART_HALF - 0.1, W = RAIL_HALF - 0.1;
+  // The line's points lie a quarter of a tile apart: a look every half tile misses nothing two tiles long.
+  const steps = Math.max(1, Math.ceil((to - from) / 2));
+  for (let s = 0; s <= steps; s++) {
+    const f = from + ((to - from) * s) / steps;
+    const [x, y] = railXY(plan, f), [ax, ay] = railXY(plan, f - 2), [zx, zy] = railXY(plan, f + 2);
+    const len = Math.hypot(zx - ax, zy - ay) || 1, ux = (zx - ax) / len, uy = (zy - ay) / len, vx = -uy, vy = ux;
+    const cx = c.x + x, cy = c.y + y;
+    // A tile is a square a half each way from its middle; the body an oblong along (u) and across (v) its rails.
+    // They overlap unless some one of their four axes holds them apart.
+    const rx = L * Math.abs(ux) + W * Math.abs(vx) + 0.5, ry = L * Math.abs(uy) + W * Math.abs(vy) + 0.5;
+    const ru = L + 0.5 * (Math.abs(ux) + Math.abs(uy)), rv = W + 0.5 * (Math.abs(vx) + Math.abs(vy));
+    for (let ty = Math.ceil(cy - ry); ty <= Math.floor(cy + ry); ty++)
+      for (let tx = Math.ceil(cx - rx); tx <= Math.floor(cx + rx); tx++) {
+        const dx = tx - cx, dy = ty - cy;
+        if (Math.abs(dx * ux + dy * uy) > ru || Math.abs(dx * vx + dy * vy) > rv) continue;
+        const k = ty * board.width + tx;
+        if (!seen.has(k)) seen.add(k), out.push(pt(tx, ty));
+      }
+  }
+  return out;
+}
 
 /** The cart's rails as a closed loop of tiles, each a step from the last: a four-leaved clover through the centre. */
 export function railLoop(board: Board, plan: HarvestPlan): Pt[] {
-  const had = rails.get(board);
-  if (had) return had;
-  const c = board.center, out: Pt[] = [];
-  const N = 4000;
-  for (let i = 0; i < N; i++) {
-    const t = (2 * Math.PI * i) / N, r = plan.rail * Math.abs(Math.cos(2 * t)) ** RAIL_FAT;
-    const p = pt(c.x + Math.round(r * Math.sin(t)), c.y - Math.round(r * Math.cos(t)));
-    const last = out[out.length - 1];
-    if (!last || last.x !== p.x || last.y !== p.y) out.push(p);
-  }
-  while (out.length > 1 && out[0]!.x === out[out.length - 1]!.x && out[0]!.y === out[out.length - 1]!.y) out.pop();
-  rails.set(board, out);
-  return out;
+  return railTrack(board, plan).tiles;
 }
