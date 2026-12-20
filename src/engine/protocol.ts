@@ -33,6 +33,16 @@ export type BotLevelName = "easy" | "medium" | "hard";
 
 export type Phase = "lobby" | "countdown" | "playing" | "results";
 
+/** A guild's seats in an ordinary round. */
+export const SEATS_PER_GUILD = 4;
+/**
+ * How many lamplighters a guild takes. Four, but Dark Harvest is built for bigger guilds: 8 a guild with two
+ * guilds and 5 with three, so about sixteen on the field however the guilds are counted (Ladi, 20 Dec 2026).
+ */
+export function seatsPerGuild(mode: MatchMode, teams: number): number {
+  return mode !== "harvest" ? SEATS_PER_GUILD : teams === 2 ? 8 : teams === 3 ? 5 : SEATS_PER_GUILD;
+}
+
 export interface RoomView {
   code: string;
   phase: Phase;
@@ -40,6 +50,8 @@ export interface RoomView {
   shrine: string;
   /** Teams this round: 2, 3 or 4. With 3 or 4 the round is played on the four-way island. */
   teams: number;
+  /** How many lamplighters a guild takes on the shrine that leads (see seatsPerGuild). */
+  seats: number;
   /** On a map that's redrawn each round (Thornwood Maze): the seed of this round's maze. */
   seed?: number;
   /** Power-ups on the field (the multiplayer demo): on whenever tokenRate isn't Never. */

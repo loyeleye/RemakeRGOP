@@ -589,6 +589,11 @@ body.backdrop .menu-music { display: inline-flex; }
 .ledge::after { display: none; }
 .slot { font-size: 14px; }
 .slot .bot-set, .slot .bot-set button { font-size: 13px; }
+/* A big guild (Dark Harvest seats up to 8): two rows of smaller figures, so the lobby still fits a screen. */
+.ledge.many { row-gap: 8px; }
+.ledge.many .slot { font-size: 13px; }
+.ledge.many .slot .body { height: clamp(54px, 7.5vw, 88px); }
+.ghead small.over { color: #ff9a8a; font-weight: 700; }
 .gact { justify-content: center; }
 .lineup-lobby .gact button { font-size: 14px; min-height: 36px; padding: 4px 10px; }
 

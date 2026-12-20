@@ -215,9 +215,11 @@ function renderLobby() {
     $(`team-${g}`).toggleAttribute("hidden", g >= room.teams);
     $(`team-${g}`).classList.toggle("mine", mine?.guild === g);
     const ps = room.players.filter((p) => p.guild === g);
-    $(`count-${g}`).textContent = `${ps.length}/4`;
+    // A guild's seats: four, or more on Harvest Cross. Anyone over the count (the seats can drop under a full guild) still shows.
+    const seats = room.seats ?? 4, shown = Math.max(seats, ps.length);
+    $(`guild-${g}`).classList.toggle("many", shown > 4);
     const slots: HTMLElement[] = [];
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < shown; k++) {
       const p = ps[k];
       const li = document.createElement("li");
       li.className = "slot";
@@ -256,7 +258,8 @@ function renderLobby() {
     const join = $(`join-${g}`);
     join.toggleAttribute("disabled", mine?.guild === g);
     join.textContent = mine?.guild === g ? "Your guild" : `Join ${GUILD_NAMES[g]}`;
-    $(`count-${g}`).textContent = `${ps.length} of 4`;
+    $(`count-${g}`).textContent = `${ps.length} of ${seats}`;
+    $(`count-${g}`).classList.toggle("over", ps.length > seats);
     $(`unbot-${g}`).textContent = "− Remove a bot";
     $(`unbot-${g}`).style.visibility = ps.some((p) => p.bot) ? "" : "hidden";
   }

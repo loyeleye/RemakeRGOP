@@ -7,9 +7,10 @@ import { COUNTDOWN_TICKS, Game, MAX_TEAMS, TICK_MS, type Action, type Guild } fr
 import { SHRINE_DEFS, reshuffles, shrineById, shrineFor } from "../engine/maps.js";
 import { MASK_KINDS, type HarvestOrder, type MaskKind } from "../engine/harvest.js";
 import { POWER_KINDS, TOKEN_RATES, cleanItems, defaultItems, multicastWeights, type ItemSettings, type UseItem } from "../engine/powerups.js";
-import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
+import { FLAMES, HARVEST_SECONDS, MATCH_MODES, MATCH_TARGET, SCORE_CAP_SECONDS, SEATS_PER_GUILD, seatsPerGuild, secondsRange, type MatchMode, type MatchSettings, type ClientMsg, type Flame, type LobbyPlayer, type BotLevelName, type Phase, type RoomView, type ServerMsg } from "../engine/protocol.js";
 
-export const MAX_PER_GUILD = 4;
+/** A guild's seats in an ordinary round. Dark Harvest takes more: see seatsPerGuild. */
+export const MAX_PER_GUILD = SEATS_PER_GUILD;
 const NAME_MAX = 16;
 
 export interface Clock {
@@ -34,7 +35,9 @@ function botStyle(level: BotLevelName, coop: boolean): BotStyle {
   return { ...BOT_LEVELS[level], coop };
 }
 
-const BOT_NAMES = ["Wick", "Ember", "Moth", "Cinder", "Glim", "Soot", "Tallow", "Flint"];
+// The first eight are the usual ones. The rest are for a big Dark Harvest lobby, so that sixteen seats needn't hold two bots of one name.
+const BOT_NAMES = ["Wick", "Ember", "Moth", "Cinder", "Glim", "Soot", "Tallow", "Flint", "Tinder", "Taper", "Ash", "Gleam", "Coal", "Spark", "Sconce", "Smoke"];
+const BOT_FIRST = 8;
 
 export class Room {
   private seats: Seat[] = [];
@@ -133,8 +136,8 @@ export class Room {
       }
       const counts = this.guildCounts();
       const guild = this.smallestGuild();
-      if (counts[guild]! >= MAX_PER_GUILD) {
-        send({ t: "error", message: `This room is full (${MAX_PER_GUILD} per guild).` });
+      if (counts[guild]! >= this.cap()) {
+        send({ t: "error", message: `This room is full (${this.cap()} per guild).` });
         return null;
       }
       seat = {
@@ -160,7 +163,7 @@ export class Room {
     switch (msg.t) {
       case "guild":
         if (this.phase !== "lobby" || !this.validGuild(msg.guild)) return;
-        if (this.guildCounts()[msg.guild]! >= MAX_PER_GUILD && seat.guild !== msg.guild) return;
+        if (this.guildCounts()[msg.guild]! >= this.cap() && seat.guild !== msg.guild) return;
         seat.guild = msg.guild;
         return this.broadcastRoom();
       case "flame":
@@ -187,11 +190,13 @@ export class Room {
         for (const s of [...this.seats]) {
           if (s.guild < n) continue;
           const g = this.smallestGuild();
-          if (this.guildCounts()[g]! >= MAX_PER_GUILD) {
+          if (this.guildCounts()[g]! >= this.cap()) {
             if (s.bot) this.seats = this.seats.filter((o) => o !== s);
             else s.guild = g;
           } else s.guild = g;
         }
+        // And a guild may take fewer now (Dark Harvest: 8 with two guilds, 5 with three, 4 with four).
+        this.settleBots();
         return this.broadcastRoom();
       }
       case "powerups":
@@ -275,11 +280,15 @@ export class Room {
     const named = typeof level === "string" ? level : (Object.entries(BOT_LEVELS).find(([, v]) => v === level)?.[0] as BotLevelName | undefined);
     const co = coop ?? named === "hard";
     const style = typeof level === "string" ? botStyle(level, co) : level;
-    if (!this.validGuild(guild) || this.guildCounts()[guild]! >= MAX_PER_GUILD) return;
+    if (!this.validGuild(guild) || this.guildCounts()[guild]! >= this.cap()) return;
     const id = this.nextId++;
+    // Its usual name, or when another bot here has it, the first name nobody has.
+    const taken = new Set(this.seats.map((s) => s.name)), named2 = (n: string) => `${n} (bot)`;
+    const usual = BOT_NAMES[id % BOT_FIRST]!;
+    const name = taken.has(named2(usual)) ? (BOT_NAMES.find((n) => !taken.has(named2(n))) ?? usual) : usual;
     this.seats.push({
       id,
-      name: `${BOT_NAMES[id % BOT_NAMES.length]} (bot)`,
+      name: named2(name),
       guild,
       flame: FLAMES[id % FLAMES.length]!,
       connected: true,
@@ -327,7 +336,38 @@ export class Room {
     return tied[0]!;
   }
 
+  /** How many lamplighters a guild takes: on the shrine that leads, with this many guilds. */
+  private cap() {
+    return seatsPerGuild(this.mode(), this.teams);
+  }
+
+  /**
+   * A guild can hold more than its seats when the seats have dropped since people sat down: another shrine took
+   * the lead, or the guilds were recounted. Its bots over the count move to the guild with most room, or go when
+   * there is none. People are never moved: they choose their own guild.
+   */
+  private settleBots() {
+    const cap = this.cap();
+    for (let g = 0; g < this.teams; g++) {
+      while (this.guildCounts()[g]! > cap) {
+        const last = this.seats.filter((s) => s.bot && s.guild === g).at(-1);
+        if (!last) break;
+        const to = this.smallestGuild();
+        if (this.guildCounts()[to]! < cap) last.guild = to;
+        else this.seats = this.seats.filter((s) => s !== last);
+      }
+    }
+  }
+
   private startCountdown() {
+    // Nothing is trimmed while the lobby is still choosing (a vote can swing back). It is settled here, at the start.
+    this.settleBots();
+    const cap = this.cap(), most = Math.max(...this.guildCounts());
+    if (most > cap) {
+      this.broadcastRoom();
+      this.seats.find((s) => s.id === this.host)?.send?.({ t: "error", message: `${shrineById(this.leading()).name} seats ${cap} a guild, and one guild has ${most}. Move some to another guild, or add a guild.` });
+      return;
+    }
     const connected = this.seats.filter((s) => s.connected);
     if (connected.length === 0) return;
     this.game = new Game(
@@ -416,6 +456,7 @@ export class Room {
       host: this.host,
       shrine: this.leading(),
       teams: this.teams,
+      seats: this.cap(),
       ...(this.mazeSeed && reshuffles(this.leading()) ? { seed: this.mazeSeed } : {}),
       powerups: this.powerups,
       tokenRate: this.tokenRate,

@@ -2,6 +2,7 @@ import { TOKEN_RATES, multicastWeights } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Game, ROUND_TICKS, COUNTDOWN_TICKS, TICK_MS } from "../src/engine/game.js";
 import { HARVEST } from "../src/engine/harvest.js";
+import { Mover } from "../src/engine/board.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
 import type { ServerMsg } from "../src/engine/protocol.js";
@@ -329,6 +330,97 @@ describe("room", () => {
     expect(sa.harvest).toBeDefined();
     expect(sa.wisps.filter((w) => w.guild === mine)).toHaveLength(26);
     expect(sa.wisps.filter((w) => w.guild !== mine).length).toBeLessThan(26);
+  });
+
+  it("Dark Harvest seats 8 a guild with two guilds, 5 with three and 4 with four; every other shrine seats 4", () => {
+    const room = new Room("ABCD", manualClock(), () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    const view = () => a.last("room")!.room;
+    const count = (g: number) => view().players.filter((p) => p.guild === g).length;
+    const fill = (g: number) => { for (let i = 0; i < 12; i++) a.send({ t: "bot", guild: g }); };
+    // An ordinary shrine: four, as ever.
+    expect(view().seats).toBe(4);
+    fill(0), fill(1);
+    expect([count(0), count(1)]).toEqual([4, 4]);
+    // Harvest Cross takes the lead: eight a guild.
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    expect([view().match.mode, view().seats]).toEqual(["harvest", 8]);
+    fill(0), fill(1);
+    expect([count(0), count(1)]).toEqual([8, 8]);
+    // No two bots of one name among the fifteen.
+    const names = view().players.filter((p) => p.bot).map((p) => p.name);
+    expect(new Set(names).size).toBe(15);
+    // The room is full at sixteen, and says how many a guild takes.
+    const late = client(room);
+    late.send({ t: "hello", name: "Zed" });
+    expect(late.last("error")!.message).toBe("This room is full (8 per guild).");
+    expect(view().players).toHaveLength(16);
+    // Three guilds: five each. The bots over the count move to the new guild until it is full, and the rest go. Ada stays put.
+    a.send({ t: "teams", teams: 3 });
+    expect([view().seats, count(0), count(1), count(2)]).toEqual([5, 5, 5, 5]);
+    expect(view().players.find((p) => p.name === "Ada")!.guild).toBe(0);
+    // Four guilds: four each.
+    a.send({ t: "teams", teams: 4 });
+    expect([view().seats, count(0), count(1), count(2), count(3)]).toEqual([4, 4, 4, 4, 3]);
+    fill(3);
+    expect(count(3)).toBe(4);
+  });
+
+  it("a guild left over its seats by a change of shrine is settled at the start: its bots go, and people are never moved", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const people = ["Ada", "Bo", "Cy", "Di", "Ed", "Flo"].map((name) => { const c = client(room); c.send({ t: "hello", name }); return c; });
+    const a = people[0]!, view = () => a.last("room")!.room, count = (g: number) => view().players.filter((p) => p.guild === g).length;
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    // Five people in Dawn and one in Dusk, and bots up to eight a guild.
+    for (const c of people.slice(1, 5)) c.send({ t: "guild", guild: 0 });
+    people[5]!.send({ t: "guild", guild: 1 });
+    for (let i = 0; i < 12; i++) a.send({ t: "bot", guild: 0 }), a.send({ t: "bot", guild: 1 });
+    expect([view().seats, count(0), count(1)]).toEqual([8, 8, 8]);
+    // Another shrine takes the lead. Nothing is trimmed while the lobby is still choosing.
+    a.send({ t: "vote", shrine: allShrines()[0]!.id });
+    expect([view().match.mode === "harvest", view().seats, count(0), count(1)]).toEqual([false, 4, 8, 8]);
+    // The start: Dusk's bots over four go. Dawn still has five people, so the round does not start, and the host is told why.
+    a.send({ t: "start" });
+    expect([view().phase, count(0), count(1)]).toEqual(["lobby", 5, 4]);
+    expect(view().players.filter((p) => p.guild === 0 && !p.bot)).toHaveLength(5);
+    expect(a.last("error")!.message).toMatch(/seats 4 a guild, and one guild has 5\./);
+    expect(people[1]!.last("error")).toBeUndefined();
+    // One of them changes guild... but Dusk is full, so a Dusk bot has to go first.
+    people[4]!.send({ t: "guild", guild: 1 });
+    expect(count(0)).toBe(5);
+    a.send({ t: "bot", guild: 1, remove: true });
+    people[4]!.send({ t: "guild", guild: 1 });
+    expect([count(0), count(1)]).toEqual([4, 4]);
+    a.send({ t: "start" });
+    expect(view().phase).toBe("countdown");
+  });
+
+  it("a Dark Harvest round with eight a guild starts: sixteen on the field, each on a tile of their own by their guild's home", () => {
+    const clock = manualClock();
+    const room = new Room("ABCD", clock, () => 5);
+    const a = client(room);
+    a.send({ t: "hello", name: "Ada" });
+    a.send({ t: "vote", shrine: "dark-harvest" });
+    for (let i = 0; i < 8; i++) a.send({ t: "bot", guild: 0 }), a.send({ t: "bot", guild: 1 });
+    a.send({ t: "start" });
+    // Where they stand before anyone has moved.
+    const game = (room as unknown as { game: Game }).game;
+    expect(game.players).toHaveLength(16);
+    expect(new Set(game.players.map((p) => `${p.pos.x},${p.pos.y}`)).size).toBe(16);
+    for (const g of [0, 1]) {
+      const mine = game.players.filter((p) => p.guild === g), homes = game.shrine.starts[g]!;
+      expect(mine).toHaveLength(8);
+      for (const p of mine) {
+        expect(game.board.passable(p.pos, Mover.Walker)).toBe(true);
+        expect(Math.min(...homes.map((h) => Math.max(Math.abs(p.pos.x - h.x), Math.abs(p.pos.y - h.y))))).toBeLessThanOrEqual(3);
+      }
+    }
+    // And it plays: a hundred ticks of sixteen with nothing thrown, every one of them sent their own view.
+    for (let i = 0; i < COUNTDOWN_TICKS + 100; i++) clock.fire();
+    expect(game.tick).toBeGreaterThanOrEqual(100);
+    expect(a.last("tick")!.snap.players.some((p) => p.name === "Ada")).toBe(true);
   });
 
   it("Dark Harvest: every order a role can give goes through the room to the game, the mask's jump among them", () => {
