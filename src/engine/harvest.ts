@@ -151,9 +151,9 @@ export function grassAt(dx: number, dy: number): number {
   const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   return (grassDot(ix, iy) * (1 - sx) + grassDot(ix + 1, iy) * sx) * (1 - sy) + (grassDot(ix, iy + 1) * (1 - sx) + grassDot(ix + 1, iy + 1) * sx) * sy - 0.7;
 }
-/** Is this tile in the long grass? Whoever stands there is seen by rivals only from HARVEST.grassSee tiles or nearer. Never on a light band. */
+/** Is this tile in the long grass? Whoever stands there is seen by rivals only from HARVEST.grassSee tiles or nearer. Never on a light band, nor on the cart's track. */
 export function inGrass(plan: HarvestPlan, dx: number, dy: number): boolean {
-  return grassAt(dx, dy) > 0.03 && !inBand(plan, dx, dy);
+  return grassAt(dx, dy) > 0.03 && !inBand(plan, dx, dy) && !onRails(plan, dx, dy);
 }
 
 /** Is this spot (from the centre) on a light band? */
@@ -170,21 +170,159 @@ export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
 /** Under 1, each loop of rail is broader than a plain clover leaf (tools/dark-harvest-plan.py draws with the same number). */
 export const RAIL_FAT = 0.7;
 
-const rails = new WeakMap<Board, Pt[]>();
+/**
+ * The cart's line at the middle of the map. It doesn't run through the bonfire: it rounds it on a ring of track
+ * `ring` tiles out, coming on and off the ring by curves of radius `turn`. From `ease` tiles out, the two lines
+ * down each diagonal (one in, one out) have drawn together into one.
+ */
+export const RAIL_ROUND = { ring: 5.5, turn: 4, ease: 18 } as const;
+/** Half the width of the cart's track, in tiles: the cart is two tiles wide, and so is its bed. */
+export const RAIL_HALF = 1;
+/** The verge kept clear beside the track, in tiles: no grass stands over the rails from in front. */
+export const RAIL_VERGE = 1;
+/** How far either side of the track's middle its two rails lie, in tiles: the cart's wheels run there. */
+export const RAIL_GAUGE = 0.75;
+/** How far from the middle the ring's curves reach: inside this the cart is rounding the fire. */
+export const railRound = () => Math.sqrt((RAIL_ROUND.ring + RAIL_ROUND.turn) ** 2 - RAIL_ROUND.turn ** 2);
+
+const lines = new WeakMap<HarvestPlan, Float32Array>();
+
+/**
+ * The line the cart's rails follow, as points a quarter of a tile apart (x then y, in tiles from the centre),
+ * closed: the last runs on to the first. A four-leaved clover drawn in one stroke. The cart comes down the side
+ * of one leaf, rounds the bonfire and runs out along the leaf across from it, so it never turns back on itself:
+ * top, left, bottom, right, and round again.
+ */
+export function railLine(plan: HarvestPlan): Float32Array {
+  const had = lines.get(plan);
+  if (had) return had;
+  const out: number[] = [], STEP = 0.25, R = plan.rail, { ring, turn, ease } = RAIL_ROUND;
+  const put = (x: number, y: number) => {
+    const n = out.length;
+    if (!n || Math.hypot(x - out[n - 2]!, y - out[n - 1]!) > STEP / 4) out.push(x, y);
+  };
+  // A bearing, clockwise from north, as a step on the map.
+  const way = (a: number): [number, number] => [Math.sin(a), -Math.cos(a)];
+  const reach = railRound(), lean = Math.atan2(turn, reach);
+  // How far off its diagonal (an angle) a leaf's side runs at `r` tiles from the middle. Near the middle it is
+  // eased onto the diagonal itself, to meet the curve that takes it onto the ring.
+  const off = (r: number) => {
+    const w = Math.min(1, Math.max(0, (r - reach) / (ease - reach)));
+    return (Math.PI / 4 - Math.acos(Math.min(1, r / R) ** (1 / RAIL_FAT)) / 2) * w * w * (3 - 2 * w);
+  };
+  // Part of a circle, the short way round from one point of it to another.
+  const arc = (cx: number, cy: number, from: [number, number], to: [number, number]) => {
+    const r = Math.hypot(from[0] - cx, from[1] - cy), a = Math.atan2(from[1] - cy, from[0] - cx);
+    let d = Math.atan2(to[1] - cy, to[0] - cx) - a;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    const n = Math.max(1, Math.ceil((Math.abs(d) * r) / STEP));
+    for (let k = 0; k < n; k++) put(cx + r * Math.cos(a + (d * k) / n), cy + r * Math.sin(a + (d * k) / n));
+  };
+  const at = (r: number, a: number): [number, number] => [r * way(a)[0], r * way(a)[1]];
+  const edge = Math.acos((ease / R) ** (1 / RAIL_FAT)) / 2;
+  for (let k = 0; k < 4; k++) {
+    // The leaf's own bearing, and the diagonal it comes back in along.
+    const A = (-k * Math.PI) / 2, B = A + Math.PI / 4;
+    // Out from the ring along the leaf's first diagonal, drawing off it,
+    for (let r = reach; r < ease; r += STEP) put(...at(r, A - Math.PI / 4 + off(r)));
+    // round the leaf,
+    for (let f = -edge; f < edge; ) {
+      const c2 = Math.cos(2 * f), r = R * c2 ** RAIL_FAT;
+      put(...at(r, A + f));
+      f += STEP / Math.hypot(r, 2 * RAIL_FAT * R * c2 ** (RAIL_FAT - 1) * Math.sin(2 * f));
+    }
+    // and back in along its second.
+    for (let r = ease; r > reach; r -= STEP) put(...at(r, B - off(r)));
+    // Round the fire: off the diagonal by a curve, round the ring to the far side, and off it by another curve
+    // onto the diagonal across, where the next leaf begins.
+    const on = at(ring, B - lean), away = at(ring, B - Math.PI + lean);
+    arc(...at(ring + turn, B - lean), at(reach, B), on);
+    arc(0, 0, on, away);
+    arc(...at(ring + turn, B - Math.PI + lean), away, at(reach, B - Math.PI));
+  }
+  const line = new Float32Array(out);
+  lines.set(plan, line);
+  return line;
+}
+
+/** A point of the cart's line, in tiles from the centre. `f` counts the line's points (railLine) and may run on past either end. */
+export function railXY(plan: HarvestPlan, f: number): [number, number] {
+  const line = railLine(plan), n = line.length / 2, g = ((f % n) + n) % n, i = Math.floor(g) % n, j = (i + 1) % n, u = g - Math.floor(g);
+  return [line[2 * i]! * (1 - u) + line[2 * j]! * u, line[2 * i + 1]! * (1 - u) + line[2 * j + 1]! * u];
+}
+
+/** How far a point (in tiles from the centre) lies from the middle of the cart's track. For setting things down clear of it. */
+export function railGap(plan: HarvestPlan, dx: number, dy: number): number {
+  const line = railLine(plan);
+  let best = Infinity;
+  for (let i = 0; i < line.length; i += 2) best = Math.min(best, (line[i]! - dx) ** 2 + (line[i + 1]! - dy) ** 2);
+  return Math.sqrt(best);
+}
+
+const beds = new WeakMap<HarvestPlan, { on: Uint8Array; half: number }>();
+
+/**
+ * Is this tile (from the centre) on the cart's track, or on the verge kept mown beside it (a tile either side)?
+ * Nothing grows there, and nobody is hidden on it.
+ */
+export function onRails(plan: HarvestPlan, dx: number, dy: number): boolean {
+  let bed = beds.get(plan);
+  if (!bed) {
+    const half = Math.ceil(plan.rail) + 4, side = 2 * half + 1, on = new Uint8Array(side * side), line = railLine(plan);
+    for (let i = 0; i < line.length; i += 2)
+      for (let y = Math.round(line[i + 1]!) - 3; y <= Math.round(line[i + 1]!) + 3; y++)
+        for (let x = Math.round(line[i]!) - 3; x <= Math.round(line[i]!) + 3; x++)
+          if (Math.abs(x) <= half && Math.abs(y) <= half && Math.hypot(x - line[i]!, y - line[i + 1]!) <= RAIL_HALF + RAIL_VERGE) on[(y + half) * side + x + half] = 1;
+    beds.set(plan, (bed = { on, half }));
+  }
+  const x = Math.round(dx), y = Math.round(dy);
+  return Math.abs(x) <= bed.half && Math.abs(y) <= bed.half && bed.on[(y + bed.half) * (2 * bed.half + 1) + x + bed.half] === 1;
+}
+
+const tracks = new WeakMap<Board, { tiles: Pt[]; at: number[] }>();
+
+/**
+ * The cart's rails as a closed loop of tiles, each a step from the last, and for each tile where on the line it
+ * lies (`at`, a count of the line's points for railXY, rising round the loop). The cart is at a tile; what is
+ * drawn rolls along the line.
+ */
+export function railTrack(board: Board, plan: HarvestPlan): { tiles: Pt[]; at: number[] } {
+  const had = tracks.get(board);
+  if (had) return had;
+  const c = board.center, tiles: Pt[] = [], from: number[] = [], to: number[] = [], line = railLine(plan), n = line.length / 2;
+  for (let i = 0; i < n; i++) {
+    const p = pt(c.x + Math.round(line[2 * i]!), c.y + Math.round(line[2 * i + 1]!));
+    const last = tiles[tiles.length - 1];
+    if (!last || last.x !== p.x || last.y !== p.y) (tiles.push(p), from.push(i));
+    to[tiles.length - 1] = i;
+  }
+  // The line ends on the tile it began on: the last of it is the first tile's too.
+  while (tiles.length > 1 && tiles[0]!.x === tiles[tiles.length - 1]!.x && tiles[0]!.y === tiles[tiles.length - 1]!.y) {
+    tiles.pop();
+    to.pop();
+    from[0] = from.pop()! - n;
+  }
+  const track = { tiles, at: tiles.map((_, i) => (from[i]! + to[i]!) / 2) };
+  tracks.set(board, track);
+  return track;
+}
+
+/**
+ * Where on its line the cart is (a count of the line's points, for `railXY`), a fraction `t` of the way through a
+ * tick that took it from tile `pi` of its loop to tile `i`. It follows the line between the two, so it rounds a
+ * curve as the rails do; set down somewhere new (further than it could have rolled), it is simply there.
+ */
+export function cartOnLine(board: Board, plan: HarvestPlan, i: number, pi: number, t: number): number {
+  const track = railTrack(board, plan), N = track.tiles.length, n = railLine(plan).length / 2;
+  let run = (((i - pi) % N) + N) % N;
+  if (run > 12) run = 0;
+  const f = i - run * (1 - Math.min(1, Math.max(0, t))), i0 = Math.floor(f);
+  const a = track.at[((i0 % N) + N) % N]!, z = track.at[(((i0 + 1) % N) + N) % N]!;
+  return a + ((z < a ? z + n : z) - a) * (f - i0);
+}
 
 /** The cart's rails as a closed loop of tiles, each a step from the last: a four-leaved clover through the centre. */
 export function railLoop(board: Board, plan: HarvestPlan): Pt[] {
-  const had = rails.get(board);
-  if (had) return had;
-  const c = board.center, out: Pt[] = [];
-  const N = 4000;
-  for (let i = 0; i < N; i++) {
-    const t = (2 * Math.PI * i) / N, r = plan.rail * Math.abs(Math.cos(2 * t)) ** RAIL_FAT;
-    const p = pt(c.x + Math.round(r * Math.sin(t)), c.y - Math.round(r * Math.cos(t)));
-    const last = out[out.length - 1];
-    if (!last || last.x !== p.x || last.y !== p.y) out.push(p);
-  }
-  while (out.length > 1 && out[0]!.x === out[out.length - 1]!.x && out[0]!.y === out[out.length - 1]!.y) out.pop();
-  rails.set(board, out);
-  return out;
+  return railTrack(board, plan).tiles;
 }

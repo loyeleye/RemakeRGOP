@@ -18,7 +18,7 @@ import { AQUEDUCT_FOUR_BRIDGES, AQUEDUCT_FOUR_PLOTS, AQUEDUCT_FOUR_ROWS } from "
 import { Board, DIRS, Mover, Tile, pt, type Pt } from "./board.js";
 import { MATCH_MODES, type MatchMode } from "./protocol.js";
 import { mazeLayout } from "./maze.js";
-import { HARVEST, inBand, quarterOf, railLoop, RAIL_FAT, type HarvestPlan } from "./harvest.js";
+import { HARVEST, inBand, quarterOf, railLine, railLoop, type HarvestPlan } from "./harvest.js";
 /** The Dark Harvest plan counts from the centre of its square. */
 const HV_C = (DARK_HARVEST.size - 1) / 2;
 import { DARK_HARVEST, DARK_HARVEST_ROWS, DARK_HARVEST_TWO_ROWS } from "./darkHarvestPlan.js";
@@ -2486,11 +2486,9 @@ function harvestLayout(seed: number, attempt: number): { rows: string[]; two: st
   };
   const P = DARK_HARVEST, plan = { home: P.home, rail: P.rail, band: P.band, lines: P.lines }, C = HV_C;
   const dist = (x: number, y: number, q: readonly number[]) => Math.hypot(x - q[0]!, y - q[1]!);
-  const rails: number[][] = [];
-  for (let i = 0; i < 720; i++) {
-    const t = (2 * Math.PI * i) / 720, r = P.rail * Math.abs(Math.cos(2 * t)) ** RAIL_FAT;
-    rails.push([r * Math.sin(t), -r * Math.cos(t)]);
-  }
+  // The cart's line, a point to the tile: nothing is set down on its track.
+  const rails: number[][] = [], line = railLine(plan);
+  for (let i = 0; i < line.length; i += 8) rails.push([line[i]!, line[i + 1]!]);
   const posts: number[][] = P.lines.flatMap((l) => l.map((q) => [...q]));
   const homes: number[][] = P.homes.map((h) => [...h]);
   // Well inside the dark: `m` tiles clear of a light band and of the map's edge.

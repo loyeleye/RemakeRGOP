@@ -1,4 +1,4 @@
-import { HARVEST, inGrass, isBehind, quarterOf, railLoop } from "../src/engine/harvest.js";
+import { cartOnLine, grassAt, HARVEST, inGrass, isBehind, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -1501,6 +1501,109 @@ describe("Dark Harvest", () => {
     if (g.cartShut()) expect(g.scores[1]).toBe(had);
   });
 
+  it("lays the cart's rails as one line that never turns back: round the bonfire on a ring, and out round each leaf in turn", () => {
+    const g = start(), b = g.board, c = b.center, plan = g.shrine.gimmicks.harvest!, track = railTrack(b, plan), rails = track.tiles, N = rails.length;
+    const line = railLine(plan), n = line.length / 2, P = (i: number) => [line[2 * (((i % n) + n) % n)]!, line[2 * (((i % n) + n) % n) + 1]!] as const;
+    expect(railLoop(b, plan)).toBe(rails);
+    // The line: its points a quarter of a tile apart at most, none nearer the fire than its ring, and no bend in it
+    // tighter than the curves that join the ring (the circle through three of its points, a tile apart).
+    let near = Infinity, tight = Infinity;
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = P(i - 4), [mx, my] = P(i), [zx, zy] = P(i + 4), [nx, ny] = P(i + 1);
+      expect(Math.hypot(nx - mx, ny - my), `point ${i}`).toBeLessThan(0.26);
+      near = Math.min(near, Math.hypot(mx, my));
+      const area = Math.abs((mx - ax) * (zy - ay) - (my - ay) * (zx - ax)) / 2;
+      if (area > 1e-9) tight = Math.min(tight, (Math.hypot(mx - ax, my - ay) * Math.hypot(zx - mx, zy - my) * Math.hypot(zx - ax, zy - ay)) / (4 * area));
+    }
+    expect(Math.abs(near - RAIL_ROUND.ring)).toBeLessThan(0.01);
+    // That ring keeps the cart (a tile wide either side of its line, its bed a little wider) clear of the bonfire, whose stones lie 3.5 tiles out.
+    expect(RAIL_ROUND.ring - 1.25).toBeGreaterThan(3.52 + 0.5);
+    expect(tight).toBeGreaterThan(RAIL_ROUND.turn - 0.1);
+    // The tiles under it: a closed loop, each a step from the last, and each with its own place on the line.
+    for (let i = 0; i < N; i++) {
+      expect(cheb(rails[i]!, rails[(i + 1) % N]!), `step ${i}`).toBe(1);
+      const [x, y] = railXY(plan, track.at[i]!);
+      expect(pt(c.x + Math.round(x), c.y + Math.round(y)), `tile ${i}`).toEqual(rails[i]);
+    }
+    // Round the leaves in turn, top, left, bottom, right: it comes to each one's tip a quarter of the loop after the last.
+    const out = (q: Pt) => Math.hypot(q.x - c.x, q.y - c.y);
+    const tips = [0, 3, 2, 1].map((quarter) => rails.reduce((best, q, i) => (quarterOf(plan, q.x - c.x, q.y - c.y) === quarter && out(q) > out(rails[best]!) ? i : best), 0));
+    tips.forEach((i, k) => {
+      expect(out(rails[i]!), `leaf ${k}`).toBeGreaterThan(plan.rail - 1);
+      expect(Math.abs(((i - tips[0]! + N) % N) - (k * N) / 4), `leaf ${k}`).toBeLessThanOrEqual(3);
+    });
+  });
+
+  it("rolls the cart along its line from one tick to the next, and has it simply there when it is set down somewhere new", () => {
+    const g = start(), b = g.board, c = b.center, plan = g.shrine.gimmicks.harvest!, track = railTrack(b, plan), N = track.tiles.length;
+    const tileAt = (f: number) => { const [x, y] = railXY(plan, f); return pt(c.x + Math.round(x), c.y + Math.round(y)); };
+    for (const [i, run] of [[40, 1], [3, 6], [N - 1, 4], [300, 2], [0, 1], [2, 6]] as const) {
+      const pi = (i - run + N) % N;
+      // It starts on the tile it left and ends on the tile it has come to (round the loop's end as anywhere else)...
+      expect(tileAt(cartOnLine(b, plan, i, pi, 0)), `to ${i}`).toEqual(track.tiles[pi]);
+      expect(tileAt(cartOnLine(b, plan, i, pi, 1)), `to ${i}`).toEqual(track.tiles[i]);
+      // ...and between them it never jumps: forty steps, none longer than its share of the way. (A tile's place on
+      // the line is at most a tile and a half from the next one's.)
+      let [px, py] = railXY(plan, cartOnLine(b, plan, i, pi, 0));
+      for (let k = 1; k <= 40; k++) {
+        const [x, y] = railXY(plan, cartOnLine(b, plan, i, pi, k / 40));
+        expect(Math.hypot(x - px, y - py), `to ${i}, step ${k}`).toBeLessThan((run * 1.5) / 40 + 1e-6);
+        [px, py] = [x, y];
+      }
+    }
+    // Set down far along its loop, as at a round's start: it is there from the first frame.
+    for (const t of [0, 0.5, 1]) expect(cartOnLine(b, plan, 500, 100, t)).toBe(track.at[500]);
+    // And the game says where it was a tick ago as well as where it is, tick after tick.
+    for (let k = 0; k < 3; k++) g.step();
+    const was = g.cart!.i;
+    g.step();
+    const s = g.snapshot().harvest!.cart!;
+    expect([s.pi, s.i]).toEqual([was, (was + 1) % N]);
+    expect(pt(s.x, s.y)).toEqual(track.tiles[s.i]);
+  });
+
+  it("shuts the cart on its ring round the bonfire, out of the light as well as in it", () => {
+    const g = start(), c = g.board.center, rails = railLoop(g.board, g.shrine.gimmicks.harvest!), N = rails.length;
+    const out = (q: Pt) => Math.hypot(q.x - c.x, q.y - c.y);
+    // A tile of the ring that no light band crosses, and the cart a step short of it with a wisp lying there.
+    const j = rails.findIndex((q, i) => !g.onBand(q) && !g.onBand(rails[(i - 1 + N) % N]!) && Math.abs(out(q) - RAIL_ROUND.ring) < 0.8);
+    expect(j).toBeGreaterThanOrEqual(0);
+    g.cart!.i = (j - 1 + N) % N;
+    const had = g.scores[0]!;
+    put(g, 0, rails[j]!);
+    g.step();
+    const s = g.snapshot().harvest!.cart!;
+    expect([s.x, s.y, s.i]).toEqual([rails[j]!.x, rails[j]!.y, j]);
+    expect([g.cartShut(), s.shut]).toEqual([true, true]);
+    expect(g.scores[0]).toBe(had);
+    // It is shut all the way round the fire, curves and all, and open again out on a leaf.
+    for (const q of rails) if (out(q) <= railRound()) expect(g.cartShutAt(q), `${q.x},${q.y}`).toBe(true);
+    const leaf = rails.find((q) => !g.onBand(q) && out(q) > 40)!;
+    expect(g.cartShutAt(leaf)).toBe(false);
+    // The same wisp on a leaf, with the cart a step short of it, is taken.
+    const k = rails.indexOf(leaf);
+    g.cart!.i = (k - 1 + N) % N;
+    put(g, 0, leaf);
+    g.step();
+    expect(g.scores[0]! - had).toBe(HARVEST.cartWorth);
+  });
+
+  it("keeps the cart's track and the verge beside it clear of long grass: nobody is hidden there", () => {
+    const g = start(), b = g.board, c = b.center, plan = g.shrine.gimmicks.harvest!, rails = railLoop(b, plan);
+    const me = g.players.find((p) => p.id === 1)!, rival = g.players.find((p) => p.id === 2)!, far = HARVEST.grassSee + 2;
+    // Track out in the dark that a drift of grass lies across: neither it nor the tile either side counts as grass...
+    const across = rails.filter((q) => !g.onBand(q) && grassAt(q.x - c.x, q.y - c.y) > 0.03);
+    expect(across.length).toBeGreaterThan(20);
+    for (const q of across) for (const [ex, ey] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) expect(inGrass(plan, q.x + ex - c.x, q.y + ey - c.y), `${q.x + ex},${q.y + ey}`).toBe(false);
+    // ...though the drift is grass again a few tiles off.
+    expect(across.some((q) => [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([ex, ey]) => inGrass(plan, q.x + ex! - c.x, q.y + ey! - c.y)))).toBe(true);
+    // So a rival standing on the track there shows from further off than grass would let them.
+    const on = across.find((q) => Array.from({ length: far + 1 }, (_, k) => pt(q.x + k, q.y)).every((p) => b.tile(p) === Tile.Floor && !g.onBand(p)))!;
+    rival.pos = rival.prev = on;
+    me.pos = me.prev = pt(on.x + far, on.y);
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+  });
+
   it("hides rivals and the cart out in the dark, and shows everything on the light bands", () => {
     const g = start(), c = g.board.center;
     const me = g.players.find((p) => p.id === 1)!, rival = g.players.find((p) => p.id === 2)!;
@@ -1789,6 +1892,35 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(blind.g.harvestSees(put(blind.g, 1, blind.beside), blind.cart)).toBe(false);
     think(blind.g, 1);
     expect(intent(blind.g, 1)).toMatch(new RegExp(`wisp ${blind.w.id}\\b.*for the brazier`));
+  });
+
+  it("a gatherer doesn't take a wisp to the ring round the bonfire, where the cart is shut", () => {
+    const g = start(2), b = g.board, c = b.center, rails = railLoop(b, g.shrine.gimmicks.harvest!), N = rails.length;
+    const out = (q: Pt) => Math.hypot(q.x - c.x, q.y - c.y);
+    // A tile of the ring out of the light, the cart twenty ticks short of it, and a wisp five tiles further out with nothing between.
+    let j = -1, at: Pt | null = null;
+    for (let i = 0; i < N && !at; i++) {
+      const q = rails[i]!;
+      if (!dark(g, q) || Math.abs(out(q) - RAIL_ROUND.ring) > 0.8) continue;
+      at = around(q, 5).find((p) => dark(g, p) && Math.round(Math.hypot(p.x - q.x, p.y - q.y)) === 5 && out(p) > out(q) + 4 && b.canSee(q, p)) ?? null;
+      if (at) j = i;
+    }
+    expect(at).not.toBeNull();
+    const w = wispOf(g, 0, at!);
+    wispOf(g, 0, find(g, (q) => cheb(q, at!) >= 40 && cheb(q, at!) <= 50), 1);
+    g.cart!.i = (j - 20 + N) % N;
+    // The cart is coming down an avenue, in the light, where anyone can see it. The bot knows it is on its way.
+    const bot = put(g, 1, around(w.pos, 1).find((q) => dark(g, q) && !samePt(q, w.pos))!);
+    expect(g.harvestSees(bot, rails[g.cart!.i]!)).toBe(true);
+    expect(g.cartShutAt(rails[j]!)).toBe(true);
+    let said = "", moved = false;
+    play(g, [1], 30, () => {
+      if (intent(g, 1).includes("for the cart")) said = intent(g, 1);
+      moved ||= !samePt(w.pos, at!);
+    });
+    // It takes the wisp somewhere that pays, and never to those rails.
+    expect(said).toBe("");
+    expect(moved).toBe(true);
   });
 
   // Ground with a mask's spot `gap` tiles west of it, in plain view, and nowhere to run: no light band within 14 tiles, no post or stone within 9.

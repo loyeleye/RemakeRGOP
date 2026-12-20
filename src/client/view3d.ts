@@ -20,7 +20,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
 import { GATEHOUSE_HALF, armSamples, gatehouses, ringWalls, type Ring, type Shrine } from "../engine/maps.js";
-import { bandHalf, grassAt, inBand, RAIL_FAT, HARVEST } from "../engine/harvest.js";
+import { bandHalf, cartOnLine, grassAt, inBand, onRails, railGap, railLine, railXY, RAIL_GAUGE, RAIL_HALF, HARVEST } from "../engine/harvest.js";
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
@@ -1750,7 +1750,7 @@ export class World {
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   /** Dark Harvest: the Harvest Cart and its fire. */
-  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[]; ring: THREE.Mesh | null } | null = null;
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; embers: THREE.MeshStandardMaterial[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; cones: THREE.Group[]; ring: THREE.Mesh | null } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -2160,13 +2160,7 @@ export class World {
    * cart's rails, a small fire in every brazier, and the Harvest Cart (plain shapes until it has a model).
    */
   private addHarvest(b: Board, shrine: Shrine, g: THREE.Group) {
-    const plan = shrine.gimmicks.harvest!, W = b.width, H = b.height, S = 8, c = b.center;
-    const cv = document.createElement("canvas");
-    cv.width = W * S;
-    cv.height = H * S;
-    const k = cv.getContext("2d")!;
-    // Painted a pixel at a time, so the bands' edges run straight and fade into the dark over a tile.
-    const img = k.createImageData(W * S, H * S), px = img.data;
+    const plan = shrine.gimmicks.harvest!, W = b.width, H = b.height, c = b.center;
     // Where the long pale grass lies is the game's own rule (grassAt): whoever stands in it is hard to see.
     const drift = grassAt;
     // What lies where, four dots to the tile: red is the packed earth of an avenue, green the pale grass, blue the shade of the corn.
@@ -2218,47 +2212,6 @@ export class World {
           .replace("#include <map_fragment>", `#include <map_fragment>\n${thin ? `diffuseColor.a *= ${thin};\n` : ""}vec3 nightGlow = texture2D(tNight, vFoot).rgb * 3.2;\ndiffuseColor.rgb *= ${lit};`);
       };
     };
-    // The rails: a bed of dark gravel, ties across it, and two lines of worn iron.
-    const N = 1440, mid: [number, number][] = [];
-    for (let i = 0; i <= N; i++) {
-      const t = (2 * Math.PI * i) / N, r = plan.rail * Math.abs(Math.cos(2 * t)) ** RAIL_FAT;
-      mid.push([(c.x + 0.5 + r * Math.sin(t)) * S, (c.y + 0.5 - r * Math.cos(t)) * S]);
-    }
-    const side = (off: number) =>
-      mid.map(([x, y], i) => {
-        const [ax, ay] = mid[Math.max(0, i - 1)]!, [bx, by] = mid[Math.min(N, i + 1)]!;
-        const l = Math.hypot(bx - ax, by - ay) || 1;
-        return [x - ((by - ay) / l) * off, y + ((bx - ax) / l) * off] as [number, number];
-      });
-    const stroke = (pts: [number, number][], col: string, w: number) => {
-      k.strokeStyle = col;
-      k.lineWidth = w;
-      k.lineJoin = k.lineCap = "round";
-      k.beginPath();
-      pts.forEach(([x, y], i) => (i ? k.lineTo(x, y) : k.moveTo(x, y)));
-      k.stroke();
-    };
-    stroke(mid, "rgba(38,30,26,0.9)", S * 0.95);
-    const l = side(-S * 0.3), r = side(S * 0.3);
-    k.strokeStyle = "rgba(92,66,44,0.95)";
-    k.lineWidth = S * 0.16;
-    for (let i = 0; i < N; i += 6) {
-      const [ax, ay] = side(-S * 0.42)[i]!, [bx, by] = side(S * 0.42)[i]!;
-      k.beginPath();
-      k.moveTo(ax, ay);
-      k.lineTo(bx, by);
-      k.stroke();
-    }
-    stroke(l, "rgba(190,180,170,0.95)", S * 0.1);
-    stroke(r, "rgba(190,180,170,0.95)", S * 0.1);
-    const railTex = new THREE.CanvasTexture(cv);
-    railTex.colorSpace = THREE.SRGBColorSpace;
-    railTex.anisotropy = 4;
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: railTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    sheet.rotation.x = -Math.PI / 2;
-    sheet.position.y = 0.03;
-    g.add(sheet);
-
     // ---- the kit (models/dark-harvest): every piece is 1 unit a tile, base on y 0, front +Z.
     type Spot = { x: number; y?: number; z: number; rot?: number; sx?: number; sy?: number; sz?: number };
     const lay = (name: string, spots: Spot[], shadow = true, lift = 0.3) => {
@@ -2323,6 +2276,123 @@ export class World {
       const x0 = Math.min(W - 2, Math.max(0, Math.floor(fx))), y0 = Math.min(H - 2, Math.max(0, Math.floor(fy))), u = Math.min(1, Math.max(0, fx - x0)), v = Math.min(1, Math.max(0, fy - y0));
       return (rise[y0 * W + x0]! * (1 - u) + rise[y0 * W + x0 + 1]! * u) * (1 - v) + (rise[(y0 + 1) * W + x0]! * (1 - u) + rise[(y0 + 1) * W + x0 + 1]! * u) * v;
     };
+    // The cart's track lies on the land, two tiles wide: a bed of dark gravel with ties across it, and over that
+    // two lines of worn iron. It is a ribbon along the cart's own line (railLine), so the cart rides exactly on it,
+    // and it is lit as the ground under it is. (Bed first, iron after: where two tracks run into one, both pairs of
+    // rails show across the one bed, as at a set of points.)
+    {
+      const TIE = 0.5, EDGE = RAIL_HALF + 0.25, GAUGE = RAIL_GAUGE, ACROSS = 5;
+      const paint = (w: number, h: number, at: (d: number, v: number, x: number, y: number) => [number, number, number, number]) => {
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        const k = cv.getContext("2d")!, img = k.createImageData(w, h);
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            // How far across from the middle of the track (in tiles, signed) and how far along one tie's spacing.
+            const [r, g, bl, al] = at(((x + 0.5) / w - 0.5) * 2 * EDGE, (y + 0.5) / h, x, y);
+            img.data.set([r, g, bl, Math.round(Math.min(1, Math.max(0, al)) * 255)], (y * w + x) * 4);
+          }
+        k.putImageData(img, 0, 0);
+        const t = new THREE.CanvasTexture(cv);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = 8;
+        return t;
+      };
+      const ease = (a: number, z: number, v: number) => { const u = Math.min(1, Math.max(0, (v - a) / (z - a))); return u * u * (3 - 2 * u); };
+      const bed = paint(256, 64, (d, v, x, y) => {
+        const far = Math.abs(d), grit = hash(x * 3 + 1, y * 7 + 2), stone = hash(x * 11 + 5, y * 13 + 3);
+        // Gravel, a stone at a time, thinning out raggedly at the bed's edge.
+        let col = [46, 40, 38].map((q) => q + (grit - 0.5) * 22 + (stone > 0.94 ? 46 : stone < 0.08 ? -16 : 0));
+        const alpha = 1 - ease(0.99, 1.22, far + (hash(x * 5 + 9, (y >> 2) * 3 + 4) - 0.5) * 0.2);
+        // A tie: a squared baulk, its grain running its length, darker along its edges and at its sawn ends.
+        const tie = Math.abs(v - 0.5) < 0.2 && far < 0.97;
+        if (tie) {
+          const grain = hash(7, y * 3 + 1) - 0.5, rim = Math.abs(v - 0.5) > 0.16 || far > 0.93 ? 0.62 : 1;
+          col = [98, 70, 46].map((q) => (q + grain * 26 + (grit - 0.5) * 10) * rim);
+        } else if (v - 0.5 >= 0.2 && v - 0.5 < 0.27 && far < 0.97) col = col.map((q) => q * 0.72);
+        return [col[0]!, col[1]!, col[2]!, alpha];
+      });
+      const iron = paint(256, 8, (d) => {
+        // A rail either side of the middle, where the cart's wheels run: dark steel, its crown worn bright, a little shade beside it.
+        const off = Math.abs(d) - GAUGE, across = Math.abs(off);
+        if (across < 0.07) { const top = 1 - ease(0.018, 0.05, across); return [58 + top * 62, 56 + top * 60, 64 + top * 58, 1]; }
+        return [12, 10, 12, off > 0 ? 0.45 * (1 - ease(0.07, 0.16, across)) : 0];
+      });
+      // Every other point of the line (half a tile apart), and five across, so the ribbon lies as close on the
+      // rolling ground as the ground's own mesh does.
+      const line = railLine(plan), n = Math.ceil(line.length / 4), ox = c.x - W / 2 + 0.5, oz = c.y - H / 2 + 0.5;
+      const P = (q: number) => { const i = 2 * (((q % n) + n) % n); return [line[2 * i]!, line[2 * i + 1]!] as const; };
+      const pos = new Float32Array((n + 1) * ACROSS * 3), uv = new Float32Array((n + 1) * ACROSS * 2), lit = new Float32Array((n + 1) * ACROSS), idx: number[] = [];
+      const along = new Float32Array(n + 1);
+      for (let q = 0; q < n; q++) { const [ax, ay] = P(q), [zx, zy] = P(q + 1); along[q + 1] = along[q]! + Math.hypot(zx - ax, zy - ay); }
+      // A whole number of ties round the loop, so none is cut short where it closes.
+      const ties = Math.round(along[n]! / TIE);
+      for (let q = 0; q <= n; q++) {
+        const [x, y] = P(q), [ax, ay] = P(q - 1), [zx, zy] = P(q + 1), tx = zx - ax, ty = zy - ay, l = Math.hypot(tx, ty) || 1;
+        for (let s = 0; s < ACROSS; s++) {
+          const side = (1 - (2 * s) / (ACROSS - 1)) * EDGE, ex = x + (ty / l) * side, ey = y - (tx / l) * side, o = q * ACROSS + s;
+          pos.set([ox + ex, riseAt(c.x + ex, c.y + ey) * HIGH_Y + 0.05, oz + ey], o * 3);
+          uv.set([s / (ACROSS - 1), (along[q]! / along[n]!) * ties], o * 2);
+          // On a light band it takes the avenue's warmth, as the ground there does.
+          lit[o] = Math.min(1, Math.max(0, (bandHalf(plan, ex, ey) - Math.min(Math.abs(ex - ey), Math.abs(ex + ey)) / Math.SQRT2) * 1.5 + 0.5));
+        }
+        if (q < n) for (let s = 0; s < ACROSS - 1; s++) { const a = q * ACROSS + s, z = a + ACROSS; idx.push(a, a + 1, z, a + 1, z + 1, z); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      geo.setAttribute("aLit", new THREE.BufferAttribute(lit, 1));
+      geo.setIndex(idx);
+      [bed, iron].forEach((map, layer) => {
+        const track = new THREE.Mesh(
+          geo,
+          new THREE.ShaderMaterial({
+            uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), tMap: { value: map }, tLight: nightLight, uTiles: tilesU },
+            fog: true,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -2 - layer,
+            polygonOffsetUnits: -2 - layer,
+            vertexShader: /* glsl */ `
+              attribute float aLit;
+              uniform vec2 uTiles;
+              varying vec2 vUv;
+              varying vec2 vMap;
+              varying float vLit;
+              #include <fog_pars_vertex>
+              void main() {
+                vUv = uv;
+                vLit = aLit;
+                vMap = vec2(position.x / uTiles.x + 0.5, 0.5 - position.z / uTiles.y);
+                vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+                gl_Position = projectionMatrix * mvPosition;
+                #include <fog_vertex>
+              }`,
+            fragmentShader: /* glsl */ `
+              uniform sampler2D tMap, tLight;
+              varying vec2 vUv;
+              varying vec2 vMap;
+              varying float vLit;
+              #include <fog_pars_fragment>
+              void main() {
+                vec4 k = texture2D(tMap, vUv);
+                vec3 lit = texture2D(tLight, vMap).rgb * 3.2 + vec3(0.30, 0.22, 0.13) * vLit;
+                gl_FragColor = vec4(k.rgb * lit, k.a);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+                #include <fog_fragment>
+              }`,
+          }),
+        );
+        track.frustumCulled = false;
+        track.renderOrder = 1 + layer;
+        g.add(track);
+      });
+    }
     const QUARTER = Math.PI / 2;
     const corn: Spot[][] = [[], [], []], stooks: Spot[] = [], bales: Spot[] = [], tufts: Spot[] = [], flowers: Spot[] = [];
     for (let y = 0; y < H; y++)
@@ -2341,7 +2411,7 @@ export class World {
             if (tl(x + ex, y + ey) === Tile.Wall && k < 0.55) corn[0]!.push({ x: wx + ex * (0.22 + k * 0.3) + (ey ? (k * 7 % 1) - 0.5 : 0) * 0.7, z: wz + ey * (0.22 + k * 0.3) + (ex ? (k * 11 % 1) - 0.5 : 0) * 0.7, sy: 0.5 + k * 0.5, rot: 2 });
           }
           const dx = x - c.x, dy = y - c.y;
-          if (inBand(plan, dx, dy)) continue;
+          if (inBand(plan, dx, dy) || onRails(plan, dx, dy)) continue;
           if (drift(dx, dy) < -0.06) continue;
           // One field, not tiles of it: every tuft is judged where it stands, so a drift's edge wanders freely
           // and its grass grows shorter and thinner toward the bare earth.
@@ -2678,14 +2748,19 @@ export class World {
       this.ropeSeats.value.forEach((v, i) => (i < parked.length && i < ROPE_SEATS - 8 ? v.set(this.worldX(b, parked[i]!.x), this.worldZ(b, parked[i]!.y), 1) : v.set(0, 0, 0)));
     }
     lay("zip-post", posts);
-    // Lantern poles down both sides of every avenue, each lantern hung out over the way.
+    // Lantern poles down both sides of every avenue, each lantern hung out over the way. Where the cart's track runs
+    // by (it comes down every avenue to the fire, and leaves it for a leaf some way out), a pole stands back from it:
+    // a little further out or in, whichever is nearest, so the cart and its bed pass clear.
     const poles: Spot[] = [];
     for (const [ux, uy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const)
       for (let d = 8; d < plan.home - 3; d += 6)
         for (const side of [1, -1]) {
-          const half = bandHalf(plan, ux * d, uy * d) + 0.9, nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
-          const px = Math.round(c.x + ux * d + nx * half), py = Math.round(c.y + uy * d + ny * half);
-          if (tl(px, py) !== Tile.Floor) continue;
+          const edge = bandHalf(plan, ux * d, uy * d), nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
+          const stand = [0.9, 1.4, 0.4, 1.9, 2.4, 2.9, 3.4, 3.9]
+            .map((out) => [Math.round(c.x + ux * d + nx * (edge + out)), Math.round(c.y + uy * d + ny * (edge + out))] as const)
+            .find(([x, y]) => tl(x, y) === Tile.Floor && railGap(plan, x - c.x, y - c.y) >= RAIL_HALF + 0.9);
+          if (!stand) continue;
+          const [px, py] = stand;
           const x = this.worldX(b, px), z = this.worldZ(b, py);
           poles.push({ x, z, rot: Math.atan2(-nx, -ny) });
           pools.push([px - nx * 0.8, py - ny * 0.8, 5, "rgba(255,190,110,0.45)"]);
@@ -2899,6 +2974,7 @@ export class World {
     }
 
     // The Harvest Cart: a flat rail truck carrying a brazier. Plain shapes stand in until its model is in.
+    const CART_WIDE = 1 / 0.55, CART_BOWL = 1.3;
     const cart = new THREE.Group(), standIn = new THREE.Group();
     cart.add(standIn);
     const wood = new THREE.MeshStandardMaterial({ color: "#6a4526", roughness: 0.9 });
@@ -2910,53 +2986,82 @@ export class World {
       standIn.add(mesh);
       return mesh;
     };
-    part(new THREE.BoxGeometry(1.9, 0.22, 1.2), wood, 0, 0.5, 0);
-    part(new THREE.CylinderGeometry(0.75, 0.4, 0.5, 20), iron, 0, 1.0, 0);
-    const wheels: THREE.Object3D[] = [];
+    part(new THREE.BoxGeometry(1.9, 0.12, 2), wood, 0, 0.4, 0);
+    part(new THREE.CylinderGeometry(0.85, 0.4, 0.5, 20), iron, 0, 0.83, 0);
+    const wheels: THREE.Object3D[] = [], embers: THREE.MeshStandardMaterial[] = [];
     withModel("dark-harvest/harvest-cart", (o) => {
       cart.remove(standIn);
-      // Drawn a little over its 2 tiles, so it reads from high above.
-      o.scale.setScalar(1.3);
       cart.add(o);
-      o.traverse((n) => { if (/^wheel_\d/.test(n.name)) wheels.push(n); });
+      // The kit's cart is a narrow wagon, two long and one wide. Here it fills two tiles by two: its deck and
+      // frame are drawn out sideways to the square, its fire bowl grown to suit and kept round, and its wheels
+      // set out onto the rails. (Once for the model: every round's cart shares the one shape.)
+      o.traverse((n) => {
+        if (/^wheel_\d/.test(n.name)) {
+          n.position.z = Math.sign(n.position.z) * RAIL_GAUGE;
+          wheels.push(n);
+          return;
+        }
+        const geo = (n as THREE.Mesh).isMesh && !/^wheel_\d/.test(n.parent?.name ?? "") ? (n as THREE.Mesh).geometry : null;
+        // Its bed of embers is this cart's own to bank down (the model's material is shared between rounds).
+        const mat = geo ? ((n as THREE.Mesh).material as THREE.MeshStandardMaterial) : null;
+        if (mat && mat.name === "harvest_fire") embers.push(((n as THREE.Mesh).material = mat.clone()));
+        if (!geo || geo.userData.squared) return;
+        geo.userData.squared = true;
+        const at = geo.attributes.position!;
+        for (let i = 0; i < at.count; i++) {
+          const x = at.getX(i), y = at.getY(i), z = at.getZ(i);
+          // Above the deck (and the foot of the bowl's stem on it) is the brazier; the rest is the wagon.
+          if (y > 0.47 || (y > 0.4 && Math.hypot(x, z) < 0.45)) at.setXYZ(i, x * CART_BOWL, y, z * CART_BOWL);
+          else at.setZ(i, z * CART_WIDE);
+        }
+        at.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingBox();
+        geo.computeBoundingSphere();
+      });
     });
-    const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.9, 0.3, 0.55);
-    fire.position.set(0, 1.4, 0);
+    // Its fire stands in the bowl, whose rim is 1.08 up.
+    const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.7, 0.3, 0.62);
+    fire.position.set(0, 1.08, 0);
     this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
     cart.add(fire);
-    const glow = glowSprite("#ffb040", 5, 0.35);
-    glow.position.set(0, 1.9, 0);
+    // A glow over the fire, small enough to leave the deck its own colour.
+    const glow = glowSprite("#ffb040", 2.4, 0.24);
+    glow.position.set(0, 2, 0);
     cart.add(glow);
-    const light = new THREE.PointLight("#ffb050", 14, 14, 1.6);
-    light.position.set(0, 2.4, 0);
+    // Its own light warms whoever stands by it; set high and kept low, so it does not bleach the deck under it.
+    const light = new THREE.PointLight("#ffb050", 3, 14, 1.6);
+    light.position.set(0, 3, 0);
     cart.add(light);
     cart.visible = false;
     g.add(cart);
-    this.harvest = { cart, yaw: 0, wheels, at: null, arches: null, marks: [], cones: [], ring: null };
+    this.harvest = { cart, yaw: 0, wheels, embers, at: null, arches: null, marks: [], cones: [], ring: null };
     loadRoamerModel();
   }
 
   private drawHarvest(st: DrawState, time: number) {
-    const hv = this.harvest!, c = st.snap.harvest?.cart, b = st.shrine.board;
+    const hv = this.harvest!, c = st.snap.harvest?.cart, b = st.shrine.board, plan = st.shrine.gimmicks.harvest;
     this.drawHarvestRoles(st, time);
-    hv.cart.visible = !!c;
-    if (!c) return;
-    const x = c.px + (c.x - c.px) * st.t, y = c.py + (c.y - c.py) * st.t;
-    hv.cart.position.set(this.worldX(b, x), 0, this.worldZ(b, y));
-    if (c.x !== c.px || c.y !== c.py) {
-      const want = Math.atan2(-(c.y - c.py), c.x - c.px);
-      let d = want - hv.yaw;
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
-      hv.yaw += d * 0.2;
-    }
-    hv.cart.rotation.y = hv.yaw;
-    // The wheels roll by the rail it has covered since the last frame (radius 0.2 in the model).
+    hv.cart.visible = !!c && !!plan;
+    if (!c || !plan) return;
+    // It rides its line, not the middles of its tiles, so it rounds a curve as its rails do.
+    const here = cartOnLine(b, plan, c.i, c.pi, st.t);
+    const xy = (d: number) => { const [x, y] = railXY(plan, here + d); return [b.center.x + x, b.center.y + y] as const; };
+    // Its two axles, 0.6 of a tile behind and ahead of its middle, give it its heading and its tilt on a slope.
+    const [x, y] = xy(0), [ax, ay] = xy(-2.4), [zx, zy] = xy(2.4), ha = this.groundY(b, ax, ay), hz = this.groundY(b, zx, zy);
+    hv.cart.position.set(this.worldX(b, x), (ha + hz) / 2 + 0.085, this.worldZ(b, y));
+    hv.yaw = Math.atan2(-(zy - ay), zx - ax);
+    hv.cart.rotation.set(0, hv.yaw, Math.atan2(hz - ha, Math.hypot(zx - ax, zy - ay)));
+    // The wheels roll by the rail it has covered since the last frame (their radius is 0.235).
     const rolled = hv.at ? Math.min(2, hv.at.distanceTo(hv.cart.position)) : 0;
     (hv.at ??= new THREE.Vector3()).copy(hv.cart.position);
-    for (const w of hv.wheels) w.rotation.z -= rolled / (0.2 * 1.3);
+    for (const w of hv.wheels) w.rotation.z -= rolled / 0.235;
     // Shut, on a light band: its fire burns low.
-    hv.cart.children.forEach((o) => { if (o instanceof THREE.Points || o instanceof THREE.Sprite) o.visible = !c.shut; });
+    hv.cart.children.forEach((o) => {
+      if (o instanceof THREE.Points || o instanceof THREE.Sprite) o.visible = !c.shut;
+      else if (o instanceof THREE.PointLight) o.intensity = c.shut ? 1.2 : 3;
+    });
+    for (const m of hv.embers) m.emissiveIntensity = c.shut ? 0.2 : 0.55;
   }
 
   /** Dark Harvest's roles: each guild's curtained arch, where a mask is about to land, and a gaze charging and going off. Stand-ins. */

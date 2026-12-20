@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, archOf, gazeFaces, gazeTurned, inBand, inGrass, inGaze, isBehind, quarterOf as harvestQuarter, railLoop, type HarvestOrder, type HarvestRole } from "./harvest.js";
+import { HARVEST, archOf, gazeFaces, gazeTurned, inBand, inGrass, inGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -876,9 +876,12 @@ export interface GameSnapshot {
   };
   /** Last light: each guild's flame in ticks (0 = out). */
   flames?: number[];
-  /** Dark Harvest: the cart (where it is and was, its tiles a tick, whether it is on a light band) and what was banked this tick, where, for how much. */
+  /**
+   * Dark Harvest: the cart (where it is and was, as tiles and as places on its rails (`i`, `pi`: railTrack), its tiles a tick,
+   * whether it is on a light band) and what was banked this tick, where, for how much.
+   */
   harvest?: {
-    cart: { x: number; y: number; px: number; py: number; speed: number; shut: boolean } | null;
+    cart: { x: number; y: number; px: number; py: number; i: number; pi: number; speed: number; shut: boolean } | null;
     banked: { x: number; y: number; guild: Guild; points: number }[];
     /** Where a mask is about to land, and the ticks left. */
     marks: { x: number; y: number; left: number }[];
@@ -2617,7 +2620,7 @@ export class Game {
   /** Dark Harvest: every brazier, what a wisp banked there is worth, and whose home it is (-1 for anyone's). */
   braziers: { pos: Pt; worth: number; home: number }[] = [];
   /** The Harvest Cart: where on its rails it is and was, and the ticks of the wisps lately banked in it. */
-  cart: { i: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
+  cart: { i: number; pi: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
   private rails: Pt[] = [];
   private harvestBanked: { x: number; y: number; guild: Guild; points: number }[] = [];
   private harvestGazes: { x: number; y: number; face: number }[] = [];
@@ -3071,7 +3074,7 @@ export class Game {
     // The cart sets off from somewhere new each game: anywhere on its rails out in the dark.
     const outs = this.rails.map((q, i) => i).filter((i) => !this.onBand(this.rails[i]!) && cheb(this.rails[i]!, c) > 12);
     const top = outs[this.rng.int(outs.length)]!;
-    this.cart = { i: top, prev: this.rails[top]!, banks: [], swept: [this.rails[top]!] };
+    this.cart = { i: top, pi: top, prev: this.rails[top]!, banks: [], swept: [this.rails[top]!] };
     this.arches = this.shrine.starts.map((_, g) => {
       const home = this.braziers.find((z) => z.home === g);
       return home ? this.nearestFree(archOf(this.board, home.pos), 0) : null;
@@ -3091,16 +3094,22 @@ export class Game {
     return HARVEST.cartSteps.find(([from]) => n >= from)![1];
   }
 
-  /** Is the cart on a light band (where it takes no wisps)? */
+  /** Is the cart on a light band, or rounding the bonfire at the middle of the cross (where it takes no wisps)? */
   cartShut() {
-    const plan = this.shrine.gimmicks.harvest, c = this.board.center, at = this.cart && this.rails[this.cart.i];
-    return !plan || !at || inBand(plan, at.x - c.x, at.y - c.y);
+    return !this.cart || this.cartShutAt(this.rails[this.cart.i]!);
+  }
+
+  /** Would the cart be shut at this tile of its rails: on a light band, or on its ring round the bonfire? */
+  cartShutAt(at: Pt) {
+    const plan = this.shrine.gimmicks.harvest, c = this.board.center;
+    return !plan || inBand(plan, at.x - c.x, at.y - c.y) || Math.hypot(at.x - c.x, at.y - c.y) <= railRound() + 0.5;
   }
 
   private cartTick() {
     const cart = this.cart;
     if (!cart || !this.rails.length) return;
     cart.prev = this.rails[cart.i]!;
+    cart.pi = cart.i;
     cart.banks = cart.banks.filter((k) => this.tick - k.tick < HARVEST.boostFor);
     // Every tile it rolls over this tick takes wisps, so a fast cart doesn't skip past one.
     const n = this.cartSpeed();
@@ -4381,7 +4390,7 @@ export class Game {
             },
           }
         : {}),
-      ...(this.cart ? { harvest: { cart: { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, speed: this.cartSpeed(), shut: this.cartShut() }, banked: this.harvestBanked,
+      ...(this.cart ? { harvest: { cart: { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() }, banked: this.harvestBanked,
         marks: this.players.filter((p) => p.hv?.role === "landing").map((p) => ({ x: p.hv!.land!.x, y: p.hv!.land!.y, left: Math.max(0, HARVEST.warn - (this.tick - p.hv!.since)) })),
         gazes: this.harvestGazes,
         arches: this.arches.flatMap((a, g) => (a ? [{ x: a.x, y: a.y, guild: g as Guild }] : [])),

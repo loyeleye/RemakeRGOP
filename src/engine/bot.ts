@@ -936,7 +936,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     const at = rails[j]!, lead = (j - cartAt + N) % N, d = Math.hypot(w.pos.x - at.x, w.pos.y - at.y);
     // A run to the rail, a tick for the staff to take hold, and the wisp a tile a tick. It is pulled from on the rail
     // itself, so that it comes to rest beside it; the wisp has to be in the staff's reach and sight from there.
-    if (lead < 1 || lead > HV_BOT.cartAhead || quarter(at) < 0 || d < 2 || d > HV_BOT.cartPull || runTicks(me.pos, at) + 2 + (d - 1) + spare > lead) return -1;
+    if (lead < 1 || lead > HV_BOT.cartAhead || game.cartShutAt(at) || d < 2 || d > HV_BOT.cartPull || runTicks(me.pos, at) + 2 + (d - 1) + spare > lead) return -1;
     return b.passable(at, Mover.Walker) && !isHop(at) && game.inReach({ ...me, pos: at, mode: "pull" }, w) && clearPull(game, w.pos, at) && !overStone(game, at, w.pos) ? d : -1;
   };
   // The trip that costs least: my way to the wisp, and its way to a brazier that pays us, or to the rails ahead of the cart.
@@ -957,7 +957,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       let waits = false;
       for (let k = 0; k <= HV_BOT.cartAhead && !waits; k++) {
         const at = rails[(cartAt + k) % N]!;
-        waits = quarter(at) >= 0 && Math.hypot(w.pos.x - at.x, w.pos.y - at.y) <= HARVEST.bank;
+        waits = !game.cartShutAt(at) && Math.hypot(w.pos.x - at.x, w.pos.y - at.y) <= HARVEST.bank;
       }
       if (waits) continue;
       // Or it can be got there: the rail tile nearest the wisp that the cart comes to late enough. (One already set out for is kept while it can still be made.)
