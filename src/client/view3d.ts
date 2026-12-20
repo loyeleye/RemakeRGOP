@@ -1484,6 +1484,37 @@ function chairParts() {
   return (CHAIR = { geo, mat });
 }
 
+/** A closed band of `seg` quads, its corners to be set by drapeBand: a ring on the ground that can follow the land. */
+function bandGeometry(seg: number) {
+  const g = new THREE.BufferGeometry(), idx: number[] = [];
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((seg + 1) * 6), 3));
+  for (let i = 0; i < seg; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  g.setIndex(idx);
+  return g;
+}
+
+/**
+ * A mark on the ground: a band (see bandGeometry), and the same band again drawn faintly over whatever stands in
+ * front of it. Long grass and a body would otherwise hide a warning that lies on the ground, and in the grass is
+ * where it is needed most. Set how strongly it shows with markFade.
+ */
+function markBand(seg: number, color: string) {
+  const geo = bandGeometry(seg);
+  const make = (through: boolean) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, depthTest: !through, side: THREE.DoubleSide, fog: false }));
+    m.frustumCulled = false;
+    m.renderOrder = through ? 61 : 62;
+    return m;
+  };
+  const band = make(false);
+  band.add(make(true));
+  return band;
+}
+function markFade(band: THREE.Mesh, opacity: number, through = 0.6) {
+  (band.material as THREE.MeshBasicMaterial).opacity = opacity;
+  ((band.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = opacity * through;
+}
+
 function glowSprite(color: string, size: number, opacity = 1) {
   const s = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(color).multiplyScalar(2), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }),
@@ -1818,7 +1849,7 @@ export class World {
     day: { hemi: number; sun: number; exposure: number };
   } | null = null;
   /** Dark Harvest: the Harvest Cart and its fire. */
-  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; embers: THREE.MeshStandardMaterial[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; shapes: Map<MaskKind, THREE.Group[]>; rings: Map<number, THREE.Mesh> } | null = null;
+  private harvest: { cart: THREE.Group; yaw: number; wheels: THREE.Object3D[]; embers: THREE.MeshStandardMaterial[]; at: THREE.Vector3 | null; arches: THREE.Group | null; marks: THREE.Mesh[]; leaps: THREE.Group[]; shapes: Map<MaskKind, THREE.Group[]>; rings: Map<number, THREE.Mesh> } | null = null;
   private nightK = 0;
   private hemi = new THREE.HemisphereLight("#cfe2ff", "#5a6a50", 1.15);
   private sun = new THREE.DirectionalLight("#fff1d6", 3.0);
@@ -3103,7 +3134,7 @@ export class World {
     cart.add(light);
     cart.visible = false;
     g.add(cart);
-    this.harvest = { cart, yaw: 0, wheels, embers, at: null, arches: null, marks: [], shapes: new Map(), rings: new Map() };
+    this.harvest = { cart, yaw: 0, wheels, embers, at: null, arches: null, marks: [], leaps: [], shapes: new Map(), rings: new Map() };
     loadRoamerModel();
     loadMaskModels();
   }
@@ -3180,23 +3211,56 @@ export class World {
       }
       this.scene.add(g);
     }
-    // Landing marks: a pale ring that tightens as the ticks run out. A leap's is the same ring on a shorter clock.
-    sh.marks.forEach((m, i) => {
-      let ring = hv.marks[i];
-      if (!ring) {
-        ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40), new THREE.MeshBasicMaterial({ color: "#d9ccff", transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-        ring.rotation.x = -Math.PI / 2;
-        ring.renderOrder = 62;
-        this.scene.add(ring);
-        hv.marks[i] = ring;
+    // Landing marks. Through the arch: a pale ring that tightens as the ticks run out. A leap's: three red rings
+    // pulsing outward from where it will come down, one after another, the beat quickening as it nears (Ladi, 20 Dec).
+    let rings = 0, leaps = 0;
+    for (const m of sh.marks) {
+      if (!m.jump) {
+        let ring = hv.marks[rings];
+        if (!ring) {
+          ring = markBand(40, "#d9ccff");
+          this.scene.add(ring);
+          hv.marks[rings] = ring;
+        }
+        rings++;
+        ring.visible = true;
+        const wide = 1.2 + 2.6 * Math.min(1, Math.max(0, m.left - st.t) / HARVEST.warn);
+        this.drapeBand(ring, b, m.x, m.y, 0.82 * wide, wide, 0.12);
+        markFade(ring, 0.45 + 0.4 * Math.abs(Math.sin(time * 6)));
+        continue;
       }
-      ring.visible = true;
-      ring.position.set(this.worldX(b, m.x), this.groundY(b, m.x, m.y) + 0.12, this.worldZ(b, m.y));
-      const k = Math.min(1, Math.max(0, m.left - st.t) / (m.jump ? HARVEST.jumpCharge : HARVEST.warn));
-      ring.scale.setScalar(1.2 + 2.6 * k);
-      (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.4 * Math.abs(Math.sin(time * 6));
-    });
-    for (let i = sh.marks.length; i < hv.marks.length; i++) hv.marks[i]!.visible = false;
+      let set = hv.leaps[leaps];
+      if (!set) {
+        set = new THREE.Group();
+        for (let k = 0; k < 3; k++) set.add(markBand(48, "#ff3a2c"));
+        // And a spot on the very tile, so the middle of the rings is never in doubt.
+        set.add(markBand(20, "#ff3a2c"));
+        this.scene.add(set);
+        hv.leaps[leaps] = set;
+      }
+      leaps++;
+      const u = set.userData as { at?: number; beat?: number; x?: number; y?: number };
+      // A mark that has moved is a new aim: its rings start again from the middle.
+      if (!set.visible || u.x !== m.x || u.y !== m.y) (u.beat = 0), (u.x = m.x), (u.y = m.y);
+      const near = 1 - Math.min(1, Math.max(0, m.left - st.t) / HARVEST.jumpCharge);
+      // A ring takes a little over a second to run out at first and well under one by the end: three are begun to a beat.
+      u.beat = (u.beat ?? 0) + Math.min(0.1, Math.max(0, time - (u.at ?? time))) * (0.85 + 0.75 * near);
+      u.at = time;
+      set.visible = true;
+      for (let k = 0; k < 3; k++) {
+        // Each swells from the tile out to two and a half tiles and thins away as it goes; the three run a third of a beat apart.
+        const ring = set.children[k] as THREE.Mesh, f = (((u.beat - k / 3) % 1) + 1) % 1, wide = 0.4 + 2.1 * f;
+        ring.visible = u.beat >= k / 3;
+        if (ring.visible) this.drapeBand(ring, b, m.x, m.y, wide - Math.max(0.09, 0.12 * wide), wide, 0.12);
+        markFade(ring, Math.min(1, f / 0.12) * (1 - f) ** 1.3 * 0.95);
+      }
+      const spot = set.children[3] as THREE.Mesh;
+      this.drapeBand(spot, b, m.x, m.y, 0, 0.22, 0.13);
+      // The spot shows through only a little: it lies under whoever stands on the tile, and mustn't look painted on them.
+      markFade(spot, 0.55 + 0.4 * near, 0.25);
+    }
+    for (let i = rings; i < hv.marks.length; i++) hv.marks[i]!.visible = false;
+    for (let i = leaps; i < hv.leaps.length; i++) hv.leaps[i]!.visible = false;
     // Gazes, each in its own shape on the ground: a cone for the standard mask and the fist (the fist's reaches
     // farther), a line a tile wide for the needle eye, a ring round the cage. Faint while the eye charges, brightening
     // as it does, and bright for as long as the gaze is on.
@@ -4777,7 +4841,7 @@ export class World {
     if (this.harvest) {
       // Its arches, landing marks, gaze shapes and aim rings stand in the scene itself, not in the shrine's group.
       const hv = this.harvest;
-      for (const o of [hv.arches, ...hv.marks, ...[...hv.shapes.values()].flat(), ...hv.rings.values()]) {
+      for (const o of [hv.arches, ...hv.marks, ...hv.leaps, ...[...hv.shapes.values()].flat(), ...hv.rings.values()]) {
         if (!o) continue;
         this.scene.remove(o);
         o.traverse((n) => (n as THREE.Mesh).geometry?.dispose?.());
@@ -5887,6 +5951,22 @@ export class World {
         mat.uniforms.uMask!.value = mask;
       }
     }
+  }
+
+  /**
+   * Lays a band (see bandGeometry) on the ground round a tile position, from r0 to r1 tiles out, following the
+   * rise and fall of the land. A flat ring was cut in half by any hillside it lay against (seen on Harvest Cross).
+   */
+  private drapeBand(mesh: THREE.Mesh, b: Board, cx: number, cy: number, r0: number, r1: number, lift: number) {
+    const pos = mesh.geometry.getAttribute("position") as THREE.BufferAttribute, n = pos.count / 2 - 1;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      for (let k = 0; k < 2; k++) {
+        const r = k ? r1 : r0, x = cx + c * r, y = cy + s * r;
+        pos.setXYZ(i * 2 + k, this.worldX(b, x), this.groundY(b, x, y) + lift, this.worldZ(b, y));
+      }
+    }
+    pos.needsUpdate = true;
   }
 
   /** How high the ground stands at a (fractional) tile position: high ground is a step up, stairs half of one. */
