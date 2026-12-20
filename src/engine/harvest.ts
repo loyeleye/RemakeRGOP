@@ -25,7 +25,7 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
   gazeCharge: 5, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 4, jumpEvery: 17,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
-  fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 2, cageShown: 2 } as const;
+  fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 5, cageShown: 2, cageHear: 10 } as const;
 
 /** The four masks a lamplighter can take at the arch. */
 export type MaskKind = "standard" | "fist" | "needle" | "cage";
@@ -46,13 +46,14 @@ export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "c
  * of the light, and its grab reaches a tile in. A dash that catches nobody leaves it stuck for `fistStuck` ticks.
  * The needle eye is half as fast again as a runner. Its gaze doesn't eat wisps.
  * The cage is slow and rivals don't see it: only from `cageUnseen` ticks into its charge until `cageShown` ticks
- * after it ends. Its gaze has no aim. It catches everyone and every wisp within two tiles of it.
+ * after it ends, the last three ticks of its eight. Its gaze has no aim. It catches everyone and every wisp within
+ * three tiles of it. A rival lamplighter within `cageHear` tiles hears it charging from the start, but not where.
  */
 export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {
   standard: { run: 2, jumps: true, gaze: "cone", charge: HARVEST.gazeCharge, len: HARVEST.gazeLen, hold: HARVEST.gazeHold, eats: true, beside: true },
   fist: { run: 1, jumps: false, gaze: "cone", charge: 7, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
   needle: { run: 3, jumps: false, gaze: "line", charge: 3, len: 6, hold: 0, eats: false, beside: true },
-  cage: { run: 1, jumps: false, gaze: "round", charge: 8, len: 2, hold: 0, eats: true, beside: false },
+  cage: { run: 1, jumps: false, gaze: "round", charge: 8, len: 3, hold: 0, eats: true, beside: false },
 };
 
 /**

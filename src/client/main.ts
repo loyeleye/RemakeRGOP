@@ -894,7 +894,7 @@ const MASK_NAMES: Record<MaskKind, { name: string; tip: string }> = {
   standard: { name: "Standard", tip: `A wide gaze that sends rivals home and eats their wisps. Jumps up to ${HARVEST.jump} tiles.` },
   fist: { name: "Fist", tip: `Slow. Grabs any rival it touches, and dashes ${HARVEST.fistDash} tiles after a wind-up. Its gaze is slower and reaches farther.` },
   needle: { name: "Needle eye", tip: "Half as fast again as a runner. A quick gaze down a line one tile wide. That gaze doesn't eat wisps." },
-  cage: { name: "Cage", tip: `Slow, and nobody sees it until it opens. Then it catches everyone and every wisp within ${MASK.cage.len} tiles.` },
+  cage: { name: "Cage", tip: `Slow, and unseen until the last moments of its catch, though rivals nearby hear it open. It catches everyone and every wisp within ${MASK.cage.len} tiles.` },
 };
 /** A mask in three numbers, for telling them apart at a glance: its pace, how far its gaze reaches and in what shape, and how long that takes to charge. */
 function maskStats(kind: MaskKind): [string, string][] {
@@ -1110,12 +1110,12 @@ function renderHarvest() {
     else if (hvAim === "dash") need = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
     else if (h.jump !== undefined) need = "Gathering to leap…";
     else if (h.wind !== undefined) need = "Winding up…";
-    else if (gazing && kind === "cage") need = h.unseen ? "Opening. Nobody sees you yet" : "They see you now. A step calls it off";
+    else if (gazing && kind === "cage") need = h.unseen ? "Opening. They can hear you, not see you yet" : "They see you now. A step calls it off";
     else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${tap} to walk away`;
     else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Aim turns it" : "It follows your mouse"}; ${touch ? "tap" : "click"} to walk away`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
-    else if (kind === "cage") idle = h.unseen ? `Nobody sees you until you open. Catch takes whoever is within ${k.len} tiles` : "They can still see you, for a moment";
+    else if (kind === "cage") idle = h.unseen ? `Rivals see you only at the end of a catch, but hear it within ${HARVEST.cageHear} tiles. It takes whoever is within ${k.len}` : "They can still see you, for a moment";
     else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
     // Left to right, the one used most last: it lies in the corner, under the thumb.
     btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck, why: off ? "The mask is already coming off" : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
@@ -1140,6 +1140,8 @@ function renderHarvest() {
       chip = { name: "Defender", pips: h.flames ?? 0, secs: s, left: part(h.def, hvDefMax), tone: s <= 5 ? "red" : "amber", low: s <= 5 };
       idle = `${tap} a mask, then get behind it to put it out`;
     } else hvDefMax = hvDefSeen = 0;
+    // A rival cage charging within earshot: heard, not seen. The hum plays too, but a muted phone still needs telling.
+    if (h.hum) need = "A hidden cage is charging nearby";
     if (h.ride) {
       // On a lantern line nothing answers until the far post: the line says so, and no button is offered.
       chip ??= { name: "Lantern line" };

@@ -977,7 +977,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       return to && game.harvestSees(me, to) ? [to] : [];
     }),
   ];
-  // (How near is too near goes by the mask: a cage, once it shows, stands still and reaches two tiles.)
+  // (How near is too near goes by the mask: a cage, once it shows, stands still and reaches three tiles.)
   const wary = (p: Me) => (p.hv!.kind === "cage" ? MASK.cage.len + 3 : HV_BOT.flee);
   const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= HV_BOT.flee)].sort((x, y) => near(x) - near(y))[0];
   if (danger) my.scare = { at: danger, tick: game.tick };

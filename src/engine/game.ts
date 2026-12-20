@@ -900,7 +900,7 @@ export interface GameSnapshot {
      * until it leaps, `leapt` the tick it does, and `jumpIn` until it may jump again.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; hum?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -4455,11 +4455,16 @@ export class Game {
       // lamplighters, masks and wisps included. Everyone else always knows where their own guild is.
       const blind = self.hv?.role === "mask" ? self.hv.quarter : undefined;
       const ours = (x: number, y: number) => blind === undefined || harvestQuarter(plan, Math.round(x) - c.x, Math.round(y) - c.y) === blind;
+      // A rival cage charging nearby is heard before it is seen: a lamplighter within `cageHear` tiles is told
+      // something is charging close by, but not where.
+      const hum =
+        self.hv?.role === "gatherer" &&
+        whole.players.some((q) => q.guild !== guild && q.hv?.role === "mask" && q.hv.kind === "cage" && q.hv.charge !== undefined && Math.hypot(q.x - self.x, q.y - self.y) <= HARVEST.cageHear);
       return {
         ...whole,
         players: whole.players
           .filter((p) => p.id === id || (!out(p) && ((p.guild === guild && ours(p.x, p.y)) || (at(p.x, p.y) && !hidden(p)))))
-          .map((p) => (p.id === id || !p.hv ? p : { ...p, hv: { ...p.hv, lock: undefined, full: undefined, hover: undefined, jumpIn: undefined } })),
+          .map((p) => (!p.hv ? p : p.id === id ? (hum ? { ...p, hv: { ...p.hv, hum: true } } : p) : { ...p, hv: { ...p.hv, lock: undefined, full: undefined, hover: undefined, jumpIn: undefined } })),
         wisps: whole.wisps.filter((w) => (w.guild === guild && ours(w.x, w.y)) || at(w.x, w.y)),
         harvest: {
           cart: cart && at(cart.x, cart.y) ? cart : null,
