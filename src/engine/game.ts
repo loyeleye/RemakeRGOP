@@ -883,8 +883,11 @@ export interface GameSnapshot {
   harvest?: {
     cart: { x: number; y: number; px: number; py: number; i: number; pi: number; speed: number; shut: boolean } | null;
     banked: { x: number; y: number; guild: Guild; points: number }[];
-    /** Where a mask is about to land, and the ticks left. */
-    marks: { x: number; y: number; left: number }[];
+    /**
+     * Where a mask is about to come down, and the ticks left: through the arch, or (`jump`) at the end of a leap.
+     * `by` is whose it is, so that they are always shown their own; nobody else is sent it.
+     */
+    marks: { x: number; y: number; left: number; jump?: true; by?: number }[];
     /** Gazes that went off this tick: from where, and which way. */
     gazes: { x: number; y: number; face: number; kind: MaskKind }[];
     /** Each guild's curtained arch. */
@@ -2802,6 +2805,18 @@ export class Game {
     return true;
   }
 
+  /** The landing of every jump being gathered for: where it will come down, and the ticks until it does. */
+  private jumpMarks(): NonNullable<GameSnapshot["harvest"]>["marks"] {
+    const out: NonNullable<GameSnapshot["harvest"]>["marks"] = [];
+    for (const p of this.players) {
+      const h = p.hv;
+      if (h?.role !== "mask" || !h.jump) continue;
+      const to = this.maskLanding(p.pos, h.jump.to, h.quarter);
+      if (to) out.push({ x: to.x, y: to.y, left: Math.max(0, h.jump.at - this.tick), jump: true, by: p.id });
+    }
+    return out;
+  }
+
   /**
    * Where a mask's jump toward `to` comes down: up to HARVEST.jump tiles off, on ground it could stand on, in
    * its own quarter. It can't leap a band of light, so aimed over one, or at anything else it can't come down
@@ -2944,9 +2959,12 @@ export class Game {
           return true;
         }
         if (o?.k === "burn") {
-          const w = this.wisps[o.wisp];
           // A wisp is burned from close by: within HARVEST.burnReach tiles, and in sight.
-          if (w && w.guild === p.guild && !w.golden && cheb(p.pos, w.pos) <= HARVEST.burnReach && this.inReach(p, w)) {
+          const can = (w: Wisp | undefined): w is Wisp => !!w && w.guild === p.guild && !w.golden && cheb(p.pos, w.pos) <= HARVEST.burnReach && this.inReach(p, w);
+          // With none named it is the closest one: one press, for when there is no time to pick.
+          const far = (w: Wisp) => Math.hypot(w.pos.x - p.pos.x, w.pos.y - p.pos.y);
+          const w = o.wisp !== undefined ? this.wisps[o.wisp] : this.wisps.filter(can).sort((x, y) => far(x) - far(y) || x.id - y.id)[0];
+          if (can(w)) {
             this.eatWisp(w);
             h.flames = defender ? Math.min(HARVEST.flames, h.flames + 1) : HARVEST.flames;
             h.defUntil = Math.max(h.defUntil, this.tick) + HARVEST.defFor;
@@ -3065,8 +3083,9 @@ export class Game {
       // Not while the last jump is still in its legs: the order is lost, and what it was doing goes on.
       if (k.jumps && this.tick >= h.jumped + HARVEST.jumpEvery) {
         const to = pt(o.x, o.y);
-        if (h.jump) h.jump.to = to;
-        else h.jump = { to, at: this.tick + HARVEST.jumpCharge };
+        // Where it will come down is marked on the ground from the first tick. So a new aim starts the gathering
+        // again: a mark that moved on the last tick would warn nobody.
+        if (!h.jump || !samePt(h.jump.to, to)) h.jump = { to, at: this.tick + HARVEST.jumpCharge };
         drop();
         h.eat = null;
         halt();
@@ -4410,7 +4429,7 @@ export class Game {
         harvest: {
           cart: cart && at(cart.x, cart.y) ? cart : null,
           banked: hv.banked.filter((k) => (k.guild === guild && ours(k.x, k.y)) || at(k.x, k.y)),
-          marks: hv.marks.filter((m) => at(m.x, m.y)),
+          marks: hv.marks.filter((m) => m.by === id || at(m.x, m.y)).map(({ by: _by, ...m }) => m),
           gazes: hv.gazes.filter((g) => at(g.x, g.y)),
           arches: hv.arches,
         },
@@ -4529,7 +4548,10 @@ export class Game {
           }
         : {}),
       ...(this.cart ? { harvest: { cart: { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() }, banked: this.harvestBanked,
-        marks: this.players.filter((p) => p.hv?.role === "landing").map((p) => ({ x: p.hv!.land!.x, y: p.hv!.land!.y, left: Math.max(0, HARVEST.warn - (this.tick - p.hv!.since)) })),
+        marks: [
+          ...this.players.filter((p) => p.hv?.role === "landing").map((p) => ({ x: p.hv!.land!.x, y: p.hv!.land!.y, left: Math.max(0, HARVEST.warn - (this.tick - p.hv!.since)), by: p.id })),
+          ...this.jumpMarks(),
+        ],
         gazes: this.harvestGazes,
         arches: this.arches.flatMap((a, g) => (a ? [{ x: a.x, y: a.y, guild: g as Guild }] : [])),
       } } : {}),

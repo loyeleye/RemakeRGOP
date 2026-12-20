@@ -869,7 +869,7 @@ let hoverWisp: number | null = null;
 let minimapRect = { x: 0, y: 0, w: 0, h: 0 };
 
 // ---- Dark Harvest: what a tap means in each role, and the role's buttons.
-let hvAim: "gaze" | "jump" | "dash" | "burn" | null = null;
+let hvAim: "gaze" | "jump" | "dash" | null = null;
 /** By the arch: the four masks are laid out to pick from. */
 let hvPick = false;
 /** The four masks as the arch offers them: a name, what it does in a few words (for a phone), and in full (for a mouse). */
@@ -933,14 +933,6 @@ function harvestTap(sx: number, sy: number): boolean {
     // A rival wisp: the masks that can eat one from beside it go and do so. The others just walk there.
     if (w && w.guild !== mine.guild && MASK[h.kind ?? "standard"].beside) act({ hv: { k: "eat", wisp: w.id } });
     else act({ action: { kind: "walk", to: at } });
-    return true;
-  }
-  if (hvAim === "burn") {
-    hvAim = null;
-    const t = targetAt(sx, sy);
-    const w = t?.wisp != null ? snap.wisps.find((q) => q.id === t.wisp) : undefined;
-    if (w && w.guild === mine.guild && !w.gold) act({ hv: { k: "burn", wisp: w.id } });
-    else toast(`${document.body.classList.contains("touch") ? "Tap" : "Click"} one of your own wisps within your staff's reach`);
     return true;
   }
   if (h.def) {
@@ -1040,7 +1032,6 @@ function renderHarvest() {
     btns.push({ k: "unmask", label: "Unmask", tip: "Take off the mask", off: h.back !== undefined || h.stuck !== undefined });
   } else {
     if (h.def) text = `Defender: ${hvSecs(h.def)}s, ${h.flames ?? 0} flame${h.flames === 1 ? "" : "s"}. ${tap} a mask, then get behind it`;
-    else if (hvAim === "burn") text = `${tap} one of your own wisps to kindle it`;
     if (!byArch || h.def || h.lock) hvPick = false;
     if (byArch && !h.def) {
       if (h.lock) btns.push({ k: "arch", label: `Arch shut for ${hvSecs(h.lock)}s`, off: true });
@@ -1053,8 +1044,7 @@ function renderHarvest() {
     }
     // Only while one of your own wisps is close enough to burn: that is the only time it can do anything.
     const fuel = snap.wisps.some((w) => w.guild === mine.guild && !w.gold && Math.max(Math.abs(w.x - mine.x), Math.abs(w.y - mine.y)) <= HARVEST.burnReach);
-    if (!fuel && hvAim === "burn") (hvAim = null), (text = h.def ? text : "");
-    if (fuel && !hvPick) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle another of your wisps for more time and a flame" : "Kindle one of your wisps to become a defender", on: hvAim === "burn" });
+    if (fuel && !hvPick) btns.push({ k: "burn", label: "Kindle", tip: h.def ? "Kindle your closest wisp for more time and a flame" : "Kindle your closest wisp to become a defender" });
   }
   const key = text + "|" + btns.map((b) => `${b.k}:${b.label}:${b.sub ?? ""}:${b.on ? 1 : 0}:${b.off ? 1 : 0}`).join(",");
   if (key === hvKey) return;
@@ -1091,7 +1081,9 @@ $("hv-bar").addEventListener("click", (e) => {
   } else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
   else if (k === "catch" && mine) act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
-  else if (k === "gaze" || k === "jump" || k === "dash" || k === "burn") hvAim = hvAim === k ? null : k;
+  // One press, and the closest wisp of yours within reach goes: no second click when a mask is on you.
+  else if (k === "burn") act({ hv: { k: "burn" } });
+  else if (k === "gaze" || k === "jump" || k === "dash") hvAim = hvAim === k ? null : k;
   hvKey = "";
   renderHarvest();
 });

@@ -393,6 +393,20 @@ describe("room", () => {
     game.wisps[fuel]!.pos = game.wisps[fuel]!.prev = { x: spot.x - 4, y: spot.y } as never;
     order(b, { k: "burn", wisp: fuel });
     expect(bo.hv!.defUntil).toBeGreaterThan(game.tick);
+    // Kindle with no wisp named goes through the room too, and takes the closest one of theirs: one press is enough.
+    const more = game.wisps.findIndex((w, i) => w.guild === bo.guild && i !== theirs && i !== fuel);
+    expect(more).toBeGreaterThanOrEqual(0);
+    game.wisps[more]!.pos = game.wisps[more]!.prev = { x: spot.x - 5, y: spot.y } as never;
+    // (A wisp named that couldn't exist is still dropped, not turned into "the closest".)
+    for (const hv of [{ k: "burn", wisp: 9999 }, { k: "burn", wisp: "0" }, { k: "burn", wisp: null }]) {
+      const until = bo.hv!.defUntil;
+      order(b, hv);
+      expect(bo.hv!.defUntil).toBe(until);
+    }
+    const until = bo.hv!.defUntil;
+    order(b, { k: "burn" });
+    expect(bo.hv!.defUntil).toBe(until + HARVEST.defFor);
+    expect(game.wisps[more]!.pos).not.toEqual({ x: spot.x - 5, y: spot.y });
     order(b, { k: "strike", id: ada.id });
     expect(bo.hv!.strike).toBe(ada.id);
     // And the mask comes off.

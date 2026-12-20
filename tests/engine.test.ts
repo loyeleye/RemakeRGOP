@@ -2,7 +2,7 @@ import { cartOnLine, grassAt, HARVEST, inGrass, isBehind, MASK, MASK_KINDS, quar
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
-import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec } from "../src/engine/game.js";
+import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
 import { BOT_EASY, BOT_HARD, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
@@ -1693,7 +1693,7 @@ describe("Dark Harvest: what the bots go by", () => {
     const int = (n: number) => Math.floor(rnd() * n);
     const grass: Pt[] = [];
     for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (inGrass(plan, x - c.x, y - c.y) && b.passable(pt(x, y), Mover.Walker)) grass.push(pt(x, y));
-    let shown = 0, hidden = 0, inGrassHidden = 0, masks = 0, looks = 0, carts = 0, cagesUnseen = 0, cagesSeen = 0;
+    let shown = 0, hidden = 0, inGrassHidden = 0, masks = 0, looks = 0, carts = 0, cagesUnseen = 0, cagesSeen = 0, leaps = 0, leapsSeen = 0, leapsUnseen = 0;
     for (let trial = 0; trial < 160; trial++) {
       // Everyone within a few tiles of one spot, so that sight, grass and the thickets all get their say. A third of the spots are in long grass.
       const hub = trial % 3 === 0 ? grass[int(grass.length)]! : pt(10 + int(b.width - 20), 10 + int(b.height - 20));
@@ -1712,7 +1712,9 @@ describe("Dark Harvest: what the bots go by", () => {
         // Any of the four masks. A cage may be anywhere in its charge, or just done with one: that is what decides whether rivals see it.
         const kind = MASK_KINDS[int(4)]!, state = int(4);
         const charge = kind === "cage" && state === 1 ? { to: p.pos, at: g.tick + int(MASK.cage.charge + 1), burned: [] } : null;
-        p.hv = { ...p.hv!, role, kind, charge, shown: kind === "cage" && state === 2 ? g.tick + 1 + int(2) : 0, quarter: role === "mask" ? quarter : role === "choosing" && hover ? quarterOf(plan, hover.x - c.x, hover.y - c.y) : -1, hover, land: role === "landing" ? spot(9) : null, since: g.tick };
+        // Most standard masks are gathering to leap toward the middle of the crowd: where each will come down is marked.
+        const jump = role === "mask" && kind === "standard" && state >= 1 ? { to: hub, at: g.tick + state } : null;
+        p.hv = { ...p.hv!, role, kind, charge, jump, shown: kind === "cage" && state === 2 ? g.tick + 1 + int(2) : 0, quarter: role === "mask" ? quarter : role === "choosing" && hover ? quarterOf(plan, hover.x - c.x, hover.y - c.y) : -1, hover, land: role === "landing" ? spot(9) : null, since: g.tick };
         if (role === "mask") masks++;
         if (hover) looks++;
       }
@@ -1721,6 +1723,7 @@ describe("Dark Harvest: what the bots go by", () => {
       const near = rails.map((q, i) => [cheb(q, hub), i] as const).filter(([d]) => d <= 12);
       if (near.length) g.cart!.i = near[int(near.length)]![1];
       const whole = g.snapshot(), cart = whole.harvest!.cart!;
+      leaps += whole.harvest!.marks.filter((m) => m.jump).length;
       for (const me of g.players) {
         const sent = g.snapshotFor(me.id, whole);
         for (const q of g.players) {
@@ -1741,11 +1744,17 @@ describe("Dark Harvest: what the bots go by", () => {
         const cartSent = sent.harvest!.cart !== null;
         expect(g.harvestSees(me, pt(cart.x, cart.y)), `trial ${trial}: ${me.id} and the cart`).toBe(cartSent);
         if (cartSent) carts++;
-        for (const m of whole.harvest!.marks) expect(g.harvestSees(me, pt(m.x, m.y))).toBe(sent.harvest!.marks.some((o) => o.x === m.x && o.y === m.y));
+        // A mark, a landing's or a leap's, is on your screen when you can see that ground. Your own always is. And nobody is sent whose it is.
+        for (const m of whole.harvest!.marks) {
+          const want = sent.harvest!.marks.some((o) => o.x === m.x && o.y === m.y && o.left === m.left && o.jump === m.jump);
+          expect(m.by === me.id || g.harvestSees(me, pt(m.x, m.y)), `trial ${trial}: ${me.id} and the mark of ${m.by} at ${m.x},${m.y}`).toBe(want);
+          if (m.jump && m.by !== me.id) want ? leapsSeen++ : leapsUnseen++;
+        }
+        expect(sent.harvest!.marks.every((o) => !("by" in o))).toBe(true);
       }
     }
     // The trials have to have tried each case, or the agreement above says little.
-    for (const n of [shown, hidden, inGrassHidden, masks, looks, carts, cagesUnseen, cagesSeen]) expect(n).toBeGreaterThan(20);
+    for (const n of [shown, hidden, inGrassHidden, masks, looks, carts, cagesUnseen, cagesSeen, leaps, leapsSeen, leapsUnseen]) expect(n).toBeGreaterThan(20);
   }, 30000);
 });
 
@@ -2163,6 +2172,34 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(close.shown).toBe(1);
     expect(close.intent).toContain("a mask is close");
     // Nine tiles off it is past what the bot sees, and the bot carries on.
+    const far = look(9);
+    expect(far.shown).toBe(0);
+    expect(far.intent).not.toContain("mask");
+    expect(far.intent).toContain("wisp");
+  });
+
+  it("a gatherer gets away from where a leaping mask will come down, when that mark is on its screen", () => {
+    const look = (gap: number) => {
+      const g = start(), c = g.board.center, plan = g.shrine.gimmicks.harvest!;
+      const q = (o: Pt) => quarterOf(plan, o.x - c.x, o.y - c.y);
+      // The mask stands eight tiles beyond its landing, out of the bot's sight: all the bot has to go by is the mark.
+      const at = corner(g, (me, mark) => !grassy(g, me) && g.canLand(mark) && dark(g, pt(mark.x - 8, mark.y)) && q(mark) >= 0 && q(pt(mark.x - 8, mark.y)) === q(mark) && around(me, 5).some((o) => dark(g, o) && grassy(g, o) && cheb(o, mark) >= HARVEST.grassSeeMask + 2), gap);
+      put(g, 1, at);
+      const mark = pt(at.x - gap, at.y), from = pt(mark.x - 8, mark.y);
+      const rival = asMask(g, 2, from);
+      rival.hv = { ...rival.hv!, kind: "standard", jump: { to: mark, at: g.tick + HARVEST.jumpCharge } };
+      expect(g.maskLanding(from, mark, rival.hv.quarter)).toEqual(mark);
+      wispOf(g, 0, pt(c.x + 60, c.y + 60));
+      const sent = g.snapshotFor(1);
+      think(g, 1);
+      return { shown: sent.harvest!.marks.length, seesMask: sent.players.some((o) => o.id === 2), intent: intent(g, 1) };
+    };
+    // Six tiles off, the mark is in sight though the mask is not: away from it.
+    const close = look(6);
+    expect(close.shown).toBe(1);
+    expect(close.seesMask).toBe(false);
+    expect(close.intent).toContain("a mask is close");
+    // Nine tiles off the mark is past what the bot sees, and the bot carries on.
     const far = look(9);
     expect(far.shown).toBe(0);
     expect(far.intent).not.toContain("mask");
@@ -3223,8 +3260,8 @@ describe("Dark Harvest roles", () => {
     expect([HARVEST.gazeCharge, HARVEST.gazeLen, HARVEST.gazeCone * 2, HARVEST.gazeTurn, HARVEST.gazeAim, HARVEST.gazeTrack, HARVEST.gazeHold, HARVEST.gazeSweep]).toEqual([
       POWER.eyeWarn, POWER.eyeSight, deg(POWER.eyeCone), deg(POWER.eyeTurn), deg(POWER.eyeAim), deg(POWER.eyeTrack), POWER.eyeHold, deg(POWER.eyeSweep),
     ]);
-    // Gathered for 3 ticks, and 10 seconds before the next: 17 ticks of 0.6 s.
-    expect([HARVEST.jump, HARVEST.jumpCharge, HARVEST.jumpEvery]).toEqual([POWER.eyeJump, 3, 17]);
+    // Gathered for 4 ticks, and 10 seconds before the next: 17 ticks of 0.6 s.
+    expect([HARVEST.jump, HARVEST.jumpCharge, HARVEST.jumpEvery]).toEqual([POWER.eyeJump, 4, 17]);
   });
 
   it("a mask's gaze turns to face its aim, charges for five ticks, then is on for six, and catches whatever is in its wide cone on any of them", () => {
@@ -3318,16 +3355,20 @@ describe("Dark Harvest roles", () => {
     expect(m.pos).toEqual(pt(spot.x - 2, spot.y));
   });
 
-  it("a mask jumps: three ticks gathering, up to ten tiles, and not again for ten seconds", () => {
+  it("a mask jumps: four ticks gathering, up to ten tiles, and not again for ten seconds", () => {
     const g = start(), spot = clear(g, 8);
     const m = mask(g, 1, spot.x, spot.y), h = m.hv!;
     h.face = Math.PI;
-    // Six tiles east: it gathers for three ticks, turning to face the spot, and then it is there.
+    // Six tiles east: it gathers for four ticks, turning to face the spot, and then it is there.
     g.command(1, { hv: { k: "jump", x: spot.x + 6, y: spot.y } });
-    steps(g, HARVEST.jumpCharge);
+    g.step();
+    expect(view(g, 1).jump).toBe(HARVEST.jumpCharge);
+    steps(g, HARVEST.jumpCharge - 2);
+    expect(deg(h.face)).toBe(45);
+    g.step();
     expect(m.pos).toEqual(spot);
     expect(view(g, 1).jump).toBe(1);
-    expect(deg(h.face)).toBe(45);
+    expect(Math.abs(deg(h.face))).toBe(0);
     g.step();
     expect(m.pos).toEqual(pt(spot.x + 6, spot.y));
     expect(m.prev).toEqual(spot);
@@ -3382,6 +3423,65 @@ describe("Dark Harvest roles", () => {
     expect(g.maskLanding(from, over, 0)).toEqual(m.pos);
   });
 
+  it("a jump marks where it will come down for whoever can see that ground, shows its clock to whoever sees the mask, and starts again on a new aim", () => {
+    const g = start(), spot = clear(g, 8);
+    const m = mask(g, 1, spot.x, spot.y), h = m.hv!;
+    // Nothing of the rivals' lights the ground here but themselves.
+    for (const w of g.wisps) if (w.guild === 1) w.pos = w.prev = pt(4, 4);
+    const marks = (id: number) => g.snapshotFor(id).harvest!.marks;
+    const land = pt(spot.x + 6, spot.y);
+    // One rival stands where they can see the landing but not the mask, the other where they can see neither.
+    set(g, 5, spot.x + 8, spot.y + 4);
+    set(g, 6, spot.x - 6, spot.y - 5);
+    expect(g.harvestSeesPlayer(who(g, 5), m)).toBe(false);
+    expect(g.harvestSees(who(g, 5), land)).toBe(true);
+    expect(g.harvestSees(who(g, 6), land)).toBe(false);
+    expect(marks(1)).toEqual([]);
+    g.command(1, { hv: { k: "jump", x: land.x, y: land.y } });
+    g.step();
+    // From the first tick of the gathering, the landing is marked, with the ticks left. The mask is always shown its own.
+    const mark = { x: land.x, y: land.y, left: HARVEST.jumpCharge, jump: true };
+    expect(marks(1)).toEqual([mark]);
+    expect(marks(5)).toEqual([mark]);
+    expect(marks(6)).toEqual([]);
+    // Nobody is sent whose mark it is.
+    expect(marks(5).every((k) => !("by" in k))).toBe(true);
+    g.step();
+    expect(marks(5)).toEqual([{ ...mark, left: HARVEST.jumpCharge - 1 }]);
+    // A rival who sees the mask is sent its clock, for the meter over it.
+    set(g, 6, spot.x + 2, spot.y + 3);
+    expect(view(g, 6, 1).jump).toBe(HARVEST.jumpCharge - 1);
+    // A new aim: the mark moves there and the gathering starts again from the top.
+    const other = pt(spot.x, spot.y + 6);
+    g.command(1, { hv: { k: "jump", x: other.x, y: other.y } });
+    g.step();
+    expect(marks(1)).toEqual([{ x: other.x, y: other.y, left: HARVEST.jumpCharge, jump: true }]);
+    expect(view(g, 1).jump).toBe(HARVEST.jumpCharge);
+    // The same aim again changes nothing: the clock runs on.
+    g.command(1, { hv: { k: "jump", x: other.x, y: other.y } });
+    g.step();
+    expect(view(g, 1).jump).toBe(HARVEST.jumpCharge - 1);
+    steps(g, HARVEST.jumpCharge - 2);
+    expect(m.pos).toEqual(spot);
+    expect(marks(1)).toEqual([{ x: other.x, y: other.y, left: 1, jump: true }]);
+    g.step();
+    // It is there, and the mark is gone.
+    expect(m.pos).toEqual(other);
+    expect(h.jump).toBeNull();
+    expect(marks(1)).toEqual([]);
+    // A spot it can't come down on is marked where it will really land: ten tiles toward it.
+    while (view(g, 1).jumpIn !== undefined) g.step();
+    g.command(1, { hv: { k: "jump", x: other.x, y: other.y - 30 } });
+    g.step();
+    const real = g.maskLanding(other, pt(other.x, other.y - 30), h.quarter)!;
+    expect(Math.hypot(real.x - other.x, real.y - other.y)).toBeLessThanOrEqual(HARVEST.jump + 0.5);
+    expect(marks(1)).toEqual([{ x: real.x, y: real.y, left: HARVEST.jumpCharge, jump: true }]);
+    // Called off by a walk, the mark goes with it.
+    g.command(1, { action: { kind: "walk", to: pt(other.x + 1, other.y) } });
+    g.step();
+    expect(marks(1)).toEqual([]);
+  });
+
   it("a mask eats a still rival wisp it stands by in four ticks, and takes the mask off in five", () => {
     const g = start(), spot = open(g, 100, 24);
     const m = mask(g, 1, spot.x, spot.y);
@@ -3401,6 +3501,53 @@ describe("Dark Harvest roles", () => {
     steps(g, 2);
     expect(m.hv!.role).toBe("gatherer");
     expect(m.pos).toEqual(at);
+  });
+
+  it("Kindle with no wisp named takes the closest wisp of your own within three tiles, and does nothing when there is none", () => {
+    // Six wisps a guild, so there are some to choose between.
+    const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 6, { harvest: true, roundTicks: 5000 }), spot = open(g, 100, 24);
+    const d = set(g, 5, spot.x, spot.y);
+    const own = g.wisps.filter((q) => q.guild === 1 && !q.golden);
+    expect(own.length).toBeGreaterThanOrEqual(4);
+    const [near, edge, out, gold] = own as [Wisp, Wisp, Wisp, Wisp];
+    const rival = g.wisps.find((q) => q.guild === 0 && !q.golden)!;
+    const lay = (w: Wisp, x: number, y: number) => (w.pos = w.prev = pt(x, y));
+    lay(edge, spot.x + 3, spot.y + 3);
+    lay(near, spot.x + 2, spot.y);
+    lay(out, spot.x - 4, spot.y);
+    // Closer than either, and not theirs to kindle: a rival's wisp, and a golden one.
+    lay(rival, spot.x, spot.y + 1);
+    lay(gold, spot.x + 1, spot.y);
+    gold.golden = true;
+    // Nothing else of theirs is anywhere near.
+    expect(own.filter((q) => ![near, edge, out, gold].includes(q) && cheb(q.pos, d.pos) <= HARVEST.burnReach + 2)).toEqual([]);
+    const here = (w: Wisp) => `${w.pos.x},${w.pos.y}`;
+    const before = [edge, out, rival, gold].map(here);
+    g.command(5, { hv: { k: "burn" } });
+    g.step();
+    // The one two tiles off went, and only that one.
+    expect(cheb(near.pos, d.pos)).toBeGreaterThan(HARVEST.burnReach);
+    expect([edge, out, rival, gold].map(here)).toEqual(before);
+    expect(d.hv!.defUntil - g.tick).toBe(HARVEST.defFor);
+    expect(d.hv!.flames).toBe(HARVEST.flames);
+    // Again: the next closest, at the very edge of reach, for more time.
+    g.command(5, { hv: { k: "burn" } });
+    g.step();
+    expect(cheb(edge.pos, d.pos)).toBeGreaterThan(HARVEST.burnReach);
+    expect([out, rival, gold].map(here)).toEqual(before.slice(1));
+    expect(d.hv!.defUntil - g.tick).toBe(2 * HARVEST.defFor - 1);
+    // And with none of their own left in reach, a press does nothing.
+    g.command(5, { hv: { k: "burn" } });
+    g.step();
+    expect([out, rival, gold].map(here)).toEqual(before.slice(1));
+    expect(d.hv!.defUntil - g.tick).toBe(2 * HARVEST.defFor - 2);
+    // A wisp named still goes, whichever is closer.
+    lay(near, spot.x + 1, spot.y + 1);
+    lay(edge, spot.x + 3, spot.y - 3);
+    g.command(5, { hv: { k: "burn", wisp: g.wisps.indexOf(edge) } });
+    g.step();
+    expect(here(near)).toBe(`${spot.x + 1},${spot.y + 1}`);
+    expect(cheb(edge.pos, d.pos)).toBeGreaterThan(HARVEST.burnReach);
   });
 
   it("burning a wisp of your own makes a defender, who loses a flame to a gaze and puts a mask out from behind", () => {

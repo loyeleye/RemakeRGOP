@@ -493,8 +493,8 @@ function cleanUse(raw: unknown, w: number, h: number): UseItem | undefined {
  * What each Dark Harvest order carries besides its name. Every order the engine knows has to be listed here
  * (the type sees to that), or the room would drop it and the button for it would do nothing.
  */
-const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "mask" | "quarter" | "spot" | "wisp" | "player"> = {
-  arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp", strike: "player",
+const HARVEST_ORDERS: Record<HarvestOrder["k"], "nothing" | "mask" | "quarter" | "spot" | "wisp" | "wisp or none" | "player"> = {
+  arch: "mask", unmask: "nothing", quarter: "quarter", hover: "spot", land: "spot", gaze: "spot", jump: "spot", dash: "spot", eat: "wisp", burn: "wisp or none", strike: "player",
 };
 
 /** A Dark Harvest order from a client, checked: a known kind, a spot on the board, a wisp or a player that could exist. */
@@ -517,6 +517,9 @@ function cleanHarvest(raw: unknown, wisps: number, w: number, h: number): Harves
       return int(r.x, w) && int(r.y, h) ? order({ x: r.x, y: r.y }) : undefined;
     case "wisp":
       return int(r.wisp, wisps) ? order({ wisp: r.wisp }) : undefined;
+    case "wisp or none":
+      // Kindle names no wisp when it is to take the closest one. A wisp that is named still has to be one that could exist.
+      return r.wisp === undefined ? order({}) : int(r.wisp, wisps) ? order({ wisp: r.wisp }) : undefined;
     case "player":
       return int(r.id, 1e9) ? order({ id: r.id }) : undefined;
   }

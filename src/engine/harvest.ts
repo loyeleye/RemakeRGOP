@@ -23,7 +23,7 @@ export interface HarvestPlan {
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
   gazeCharge: 5, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
-  jump: 10, jumpCharge: 3, jumpEvery: 17,
+  jump: 10, jumpCharge: 4, jumpEvery: 17,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
   fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 2, cageShown: 2 } as const;
 
@@ -84,7 +84,8 @@ export type HarvestOrder =
   | { k: "dash"; x: number; y: number }
   | { k: "eat"; wisp: number }
   | { k: "unmask" }
-  | { k: "burn"; wisp: number }
+  /** Kindle a wisp of your own: the one named, or with none named, the closest one within reach. */
+  | { k: "burn"; wisp?: number }
   | { k: "strike"; id: number };
 
 export interface HarvestRole {

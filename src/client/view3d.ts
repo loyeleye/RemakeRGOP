@@ -55,7 +55,7 @@ export interface DrawState {
   hoverWisp: number | null;
   now: number;
   /** Dark Harvest: what my next click on the ground will aim, if anything. */
-  hvAim?: "gaze" | "jump" | "dash" | "burn" | null;
+  hvAim?: "gaze" | "jump" | "dash" | null;
 }
 
 // ------------------------------------------------------------------ camera
@@ -3180,7 +3180,7 @@ export class World {
       }
       this.scene.add(g);
     }
-    // Landing marks: a pale ring that tightens as the ticks run out.
+    // Landing marks: a pale ring that tightens as the ticks run out. A leap's is the same ring on a shorter clock.
     sh.marks.forEach((m, i) => {
       let ring = hv.marks[i];
       if (!ring) {
@@ -3192,7 +3192,7 @@ export class World {
       }
       ring.visible = true;
       ring.position.set(this.worldX(b, m.x), this.groundY(b, m.x, m.y) + 0.12, this.worldZ(b, m.y));
-      const k = Math.max(0, m.left - st.t) / HARVEST.warn;
+      const k = Math.min(1, Math.max(0, m.left - st.t) / (m.jump ? HARVEST.jumpCharge : HARVEST.warn));
       ring.scale.setScalar(1.2 + 2.6 * k);
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.45 + 0.4 * Math.abs(Math.sin(time * 6));
     });
@@ -8095,6 +8095,19 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
       const role = pl.hv.role;
       if (role === "choosing" || role === "landing") continue;
       if (role === "mask") {
+        // Gathering to leap: a meter over it fills until it goes. Everyone who sees the mask sees its meter.
+        if (pl.hv.jump !== undefined) {
+          const full = Math.min(1, Math.max(0, 1 - (pl.hv.jump - Math.min(1, st.t)) / HARVEST.jumpCharge));
+          const w = 48, hgt = 7, bx = p.x - w / 2, by = p.y - 34;
+          g.fillStyle = "rgba(10,6,18,0.78)";
+          roundRect(g, bx - 2, by - 2, w + 4, hgt + 4, 5);
+          g.fill();
+          g.fillStyle = "#efe6ff";
+          if (full > 0.02) {
+            roundRect(g, bx, by, Math.max(hgt, w * full), hgt, 3.5);
+            g.fill();
+          }
+        }
         // An Offspring is just an Offspring. Only your own guild's has your colour under it, and no name but your own.
         if (pl.guild !== mine.guild) continue;
         const f = cam.toScreen(x, y, 0.05 + foot);

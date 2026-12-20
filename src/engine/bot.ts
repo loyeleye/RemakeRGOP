@@ -969,7 +969,14 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     // No way round its back (it has it to a thicket): nothing a staff can do, so it is a mask to get away from.
   }
   // What it gets away from: the nearest mask it can see, or the mark on the ground where one is about to land.
-  const marks = game.players.filter((p) => p.guild !== me.guild && p.hv?.role === "landing" && p.hv.land && game.harvestSees(me, p.hv.land)).map((p) => p.hv!.land!);
+  const marks = [
+    ...game.players.filter((p) => p.guild !== me.guild && p.hv?.role === "landing" && p.hv.land && game.harvestSees(me, p.hv.land)).map((p) => p.hv!.land!),
+    // ...or where one that is gathering to leap will come down: that is marked on the ground too.
+    ...game.players.flatMap((p) => {
+      const to = p.guild !== me.guild && p.hv?.role === "mask" && p.hv.jump ? game.maskLanding(p.pos, p.hv.jump.to, p.hv.quarter) : null;
+      return to && game.harvestSees(me, to) ? [to] : [];
+    }),
+  ];
   // (How near is too near goes by the mask: a cage, once it shows, stands still and reaches two tiles.)
   const wary = (p: Me) => (p.hv!.kind === "cage" ? MASK.cage.len + 3 : HV_BOT.flee);
   const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= HV_BOT.flee)].sort((x, y) => near(x) - near(y))[0];
