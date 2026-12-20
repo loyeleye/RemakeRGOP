@@ -2680,11 +2680,15 @@ export class Game {
     return c;
   }
 
-  /** Sent home: put down at their own start with nothing in the staff. */
+  /**
+   * Sent home: put down at their own start with nothing in the staff. An order they gave this tick is dropped
+   * with the rest: it was for where they stood, and from home it would be a walk right across the map.
+   */
   private harvestHome(p: Lamplighter) {
     const base = this.shrine.starts[p.guild]?.[0] ?? this.board.center;
     p.pos = p.prev = this.nearestFree(base, 0);
     p.action = { kind: "idle" };
+    this.queued.delete(p.id);
     p.beam = null;
     p.path = [];
     p.pathGoal = null;

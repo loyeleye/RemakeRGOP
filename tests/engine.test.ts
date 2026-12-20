@@ -262,6 +262,98 @@ describe("board", () => {
   });
 });
 
+describe("walkPath on the big maps", () => {
+  // The search as it was before it was made quick: the open tiles in a plain list, searched from end to end for the
+  // cheapest, and every step asked of the board. The quick one has to find the very same path, tile for tile, since
+  // which of two ways of one length a lamplighter takes is part of how the game plays.
+  const plain = (b: Board, from: Pt, to: Pt, stopAdjacent = false): Pt[] => {
+    const W = b.width, key = (p: Pt) => p.y * W + p.x, dist2 = (p: Pt, q: Pt) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+    const parent = new Map<number, number>([[key(from), -1]]), entry = new Map<number, number>(), cost = new Map<number, number>([[key(from), 0]]);
+    const open: Pt[] = [from], closed = new Set<number>();
+    let best = from, bestD = dist2(from, to), found: Pt | null = null;
+    const done = (p: Pt) => (stopAdjacent ? cheb(p, to) <= 1 && !samePt(p, to) : samePt(p, to));
+    if (done(from)) return [];
+    while (open.length > 0 && !found) {
+      let bi = 0;
+      for (let i = 1; i < open.length; i++) if (cost.get(key(open[i]!))! < cost.get(key(open[bi]!))!) bi = i;
+      const cur = open[bi]!, ck = key(cur);
+      open.splice(bi, 1);
+      if (closed.has(ck)) continue;
+      closed.add(ck);
+      if (done(cur)) {
+        found = cur;
+        break;
+      }
+      if (dist2(cur, to) < bestD) (bestD = dist2(cur, to)), (best = cur);
+      for (const d of DIRS) {
+        if (!b.canStep(cur, d.x, d.y, Mover.Walker)) continue;
+        const nx = pt(cur.x + d.x, cur.y + d.y);
+        let end = nx, c = 1;
+        if (b.tile(nx) === Tile.Ice && !done(nx)) (end = b.slideEnd(nx, d)), (c += cheb(nx, end));
+        const k = key(end), nc = cost.get(ck)! + c;
+        if (cost.has(k) && cost.get(k)! <= nc) continue;
+        cost.set(k, nc);
+        parent.set(k, ck);
+        entry.set(k, key(nx));
+        open.push(end);
+      }
+    }
+    const path: Pt[] = [];
+    for (let k = key(found ?? best); k !== key(from); k = parent.get(k)!) {
+      const e = entry.get(k)!;
+      if (e !== k) path.length = 0;
+      path.push(pt(e % W, Math.floor(e / W)));
+    }
+    return path.reverse();
+  };
+  const boards: [string, () => Board, number][] = [
+    ["Harvest Cross", () => shrineFor("dark-harvest", 2, 5).board, 10],
+    ["Thornwood Maze", () => shrineFor("thornwood-maze", 2, 3).board, 30],
+    ["Aqueduct Courts, with its ice", () => shrineFor("aqueduct-courts", 4).board, 40],
+    ["Glacier, all ice", () => shrineFor("glacier", 2).board, 60],
+    ["Six Hearths", () => shrineFor("six-hearths", 2).board, 40],
+  ];
+  for (const [name, make, pairs] of boards)
+    it(`finds the same paths as the plain search it replaced: ${name}`, () => {
+      const b = make();
+      let r = 4242;
+      const rand = () => (r = (r * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const floor: Pt[] = [];
+      for (let y = 0; y < b.height; y++) for (let x = 0; x < b.width; x++) if (b.passable(pt(x, y), Mover.Walker)) floor.push(pt(x, y));
+      const any = () => floor[Math.floor(rand() * floor.length)]!;
+      for (let n = 0; n < pairs; n++) {
+        // To somewhere walkable, or now and then to anywhere at all (a wall, the open sky): then it is the nearest tile to it.
+        const from = any(), to = rand() < 0.8 ? any() : pt(Math.floor(rand() * b.width), Math.floor(rand() * b.height)), adj = rand() < 0.5;
+        expect(b.walkPath(from, to, adj), `${from.x},${from.y} to ${to.x},${to.y}`).toEqual(plain(b, from, to, adj));
+      }
+      // The board changes under it, with nothing said (a gate shuts, a hedge grows, ice goes to water): still the same.
+      for (let round = 0; round < 6; round++) {
+        const was: [number, Tile][] = [];
+        for (let m = 0; m < 6; m++) {
+          const q = any(), i = q.y * b.width + q.x;
+          was.push([i, b.tiles[i]!]);
+          b.tiles[i] = [Tile.Wall, Tile.Water, Tile.Ice, Tile.Floor][Math.floor(rand() * 4)]!;
+        }
+        for (let n = 0; n < 3; n++) {
+          const from = any(), to = any(), adj = rand() < 0.5;
+          if (b.passable(from, Mover.Walker)) expect(b.walkPath(from, to, adj), `changed: ${from.x},${from.y} to ${to.x},${to.y}`).toEqual(plain(b, from, to, adj));
+        }
+        for (const [i, t] of was.reverse()) b.tiles[i] = t;
+      }
+    }, 60000);
+
+  it("a walk from one end of Harvest Cross to the other is found in a few milliseconds, not a quarter of a second", () => {
+    const b = shrineFor("dark-harvest", 2, 5).board, c = b.center;
+    const from = pt(c.x + 81, c.y + 79), to = pt(c.x - 90, c.y + 25);
+    expect(b.walkPath(from, to, true).length).toBeGreaterThan(150);
+    // Once it knows the board: ten more, timed. (Each took over 250 ms before; they take about 7 now. The bound is loose
+    // so that a slow machine doesn't fail it.)
+    const t = performance.now();
+    for (let i = 0; i < 10; i++) b.walkPath(from, to, true);
+    expect((performance.now() - t) / 10).toBeLessThan(80);
+  });
+});
+
 describe("flingOffset", () => {
   it("pulls up to 2 tiles toward the lamplighter", () => {
     expect(flingOffset(pt(0, 0), pt(6, 0), "pull")).toEqual(pt(-2, 0));
@@ -2184,6 +2276,23 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(bot2.ported).toBeLessThan(0);
   });
 
+  it("a slow bot that is carried off while it makes up its mind thinks again: it doesn't act on a plan for where it stood", () => {
+    const slow = { ...BOT_HARD, wait: [3, 3] as [number, number] };
+    const plan = (carried: boolean) => {
+      const g = start(), at = find(g, (q) => around(q, 4).every((o) => dark(g, o)) && cheb(q, g.board.center) > 30);
+      put(g, 1, at);
+      wispOf(g, 0, pt(at.x + 3, at.y));
+      // It sees its wisp and thinks; nothing is ordered yet.
+      expect(botCommand(g, 1, slow, sure)).toBeNull();
+      // Three ticks on its mind is made up. Meanwhile a stone has it, or it hasn't.
+      if (carried) put(g, 1, pt(2 * g.board.center.x - at.x, 2 * g.board.center.y - at.y));
+      for (let t = 0; t < 3; t++) g.step();
+      return botCommand(g, 1, slow, sure);
+    };
+    expect(plan(false)).not.toBeNull();
+    expect(plan(true)).toBeNull();
+  });
+
   it("a wisp with a thicket between it and the best brazier isn't stood beside for ever: it goes to another", () => {
     const g = start(), b = g.board;
     const pays = g.braziers.filter((z) => z.home !== 1);
@@ -2481,6 +2590,24 @@ describe("Dark Harvest roles", () => {
     g.command(1, { action: { kind: "staff", wisp: g.wisps.findIndex((q) => q.guild === 0) } });
     g.step();
     expect(m.beam).toBeNull();
+  });
+
+  it("an order given on the tick a gaze sends you home is dropped: you stand at home, and don't set off back across the map", () => {
+    const g = start(), spot = open(g, 100, 24);
+    mask(g, 1, spot.x, spot.y);
+    const rival = set(g, 5, spot.x + 3, spot.y), home = g.shrine.starts[1]![0]!;
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.gazeCharge);
+    expect(rival.pos).toEqual(pt(spot.x + 3, spot.y));
+    // Every tick until it goes off, the rival orders a step that keeps them in the gaze.
+    for (let k = 0; k < 3 && cheb(rival.pos, home) > 3; k++) {
+      g.command(5, { action: { kind: "walk", to: pt(spot.x + 3, spot.y) } });
+      g.step();
+    }
+    expect(cheb(rival.pos, home)).toBeLessThanOrEqual(3);
+    expect(rival.action.kind).toBe("idle");
+    g.step();
+    expect(cheb(rival.pos, home)).toBeLessThanOrEqual(3);
   });
 
   it("a mask eats a still rival wisp it stands by in four ticks, and takes the mask off in five", () => {

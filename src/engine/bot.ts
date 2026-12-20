@@ -1022,8 +1022,10 @@ function walkField(game: Game, ring: Pt): Int32Array {
   return field;
 }
 
-/** Per game, each slow bot's tick to act on (and the move it's thinking about). */
-const thinking = new WeakMap<Game, Map<number, { until: number; cmd: Command | null }>>();
+/** Tiles a tick: nobody's legs are quicker than this, so a slow bot that has moved faster was carried. */
+const CARRIED = 4;
+/** Per game, each slow bot's tick to act on (and the move it's thinking about, and where and when it thought of it). */
+const thinking = new WeakMap<Game, Map<number, { until: number; cmd: Command | null; at: Pt; tick: number }>>();
 
 function waited(game: Game, id: number, style: BotStyle, rand: () => number): Command | null {
   const [lo, hi] = style.wait!;
@@ -1033,11 +1035,16 @@ function waited(game: Game, id: number, style: BotStyle, rand: () => number): Co
   if (t) {
     if (game.tick < t.until) return null;
     all.delete(id);
+    // Carried off meanwhile, farther than legs go (a teleport stone, a lantern line, sent home): what it had in
+    // mind was for where it stood. It thinks again from where it is.
+    const me = game.players.find((p) => p.id === id);
+    if (me && cheb(me.pos, t.at) > CARRIED * (game.tick - t.tick) + 2) return null;
     return t.cmd;
   }
   const cmd = botCommand(game, id, { ...style, wait: undefined }, rand);
   if (!cmd) return null;
-  all.set(id, { until: game.tick + lo + Math.floor(rand() * (hi - lo + 1)), cmd });
+  const me = game.players.find((p) => p.id === id);
+  all.set(id, { until: game.tick + lo + Math.floor(rand() * (hi - lo + 1)), cmd, at: me?.pos ?? pt(0, 0), tick: game.tick });
   return null;
 }
 
