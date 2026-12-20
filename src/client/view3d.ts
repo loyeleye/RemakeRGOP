@@ -353,7 +353,10 @@ export const OFFSPRING_LOOK = { wide: 2.6, charge: "#ff3b6b" };
 const PORT_LOOK = { lit: 5, draw: 0.4, hold: 0.55, spool: 1.25, flare: 0.33, spent: 1.2, rise: 1.6, risePer: 0.22, riseMax: 9, core: "#ffffff" };
 const SPENT = new THREE.Color("#5a5d63");
 
-/** Thornwood Maze's offspring: the Sogni offspring, a drop-in for the original (same joints, clips and nodes). */
+/**
+ * The Sogni offspring, a drop-in for the original (same joints, clips and nodes). Every offspring in Thornwood Maze
+ * and on Harvest Cross wears it: the roamers, an Evil Eye item's offspring, and Dark Harvest's standard mask.
+ */
 let roamerModel: { scene: THREE.Object3D; clips: THREE.AnimationClip[]; width: number } | null = null;
 let roamerAsked = false;
 function loadRoamerModel() {
@@ -2923,6 +2926,7 @@ export class World {
     cart.visible = false;
     g.add(cart);
     this.harvest = { cart, yaw: 0, wheels, at: null, arches: null, marks: [], cones: [], ring: null };
+    loadRoamerModel();
   }
 
   private drawHarvest(st: DrawState, time: number) {
@@ -7157,8 +7161,8 @@ export class World {
       for (const e of [...eyes, ...masks]) {
         seenO.add(e.id);
         let r = this.offspring.get(e.id);
-        // Every offspring in Thornwood Maze wears the Sogni offspring; it isn't drawn until that has loaded.
-        const model = this.maze ? roamerModel : offspringModel;
+        // Every offspring in Thornwood Maze and on Harvest Cross wears the Sogni offspring; it isn't drawn until that has loaded.
+        const model = this.maze || this.harvest ? roamerModel : offspringModel;
         if (!r) {
           if (!model) continue;
           const body = skeletonClone(model.scene);
@@ -7337,7 +7341,7 @@ export class World {
       const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
       rig.root.visible = true;
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
-      if (p.hv && (p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && offspringModel))) rig.root.visible = false;
+      if (p.hv && (p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && (this.harvest ? roamerModel : offspringModel)))) rig.root.visible = false;
       if (car) {
         // The wagon seats four: you, if you are aboard, and the first aboard besides. The rest ride unseen.
         const all = st.snap.caravans![ci]!.riders;
