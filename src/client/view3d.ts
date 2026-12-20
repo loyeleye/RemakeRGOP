@@ -1523,6 +1523,53 @@ function glowSprite(color: string, size: number, opacity = 1) {
   return s;
 }
 
+/** Dark Harvest: a defender's light. How far it reaches over the ground (tiles), and how finely its sheet is cut. */
+const WARD = { color: "#ffb45a", reach: 2.6, rings: 6, seg: 28, halo: 3.1 };
+/** How strongly each part shows at full strength: the halo, the pool on the ground, and the pool over what stands in it. */
+const WARD_LOOK = { halo: 0.13, pool: 0.42, through: 0.1 };
+/** The light a defender carries: a halo on the figure and a pool of it on the ground. k is how strongly it burns now. */
+interface WardLight { halo: THREE.Sprite; pool: THREE.Mesh; k: number }
+
+/**
+ * A defender's light. The pool is a round sheet of rings, brightest in the middle and gone by the rim, whose points
+ * are laid on the land each frame, so it follows a hillside (a flat disc is cut in half by any slope). The same
+ * sheet is drawn again, faintly, over whatever stands in it: long grass, corn and the figure catch the light too.
+ */
+function wardLight(): WardLight {
+  const { rings, seg } = WARD, n = (rings + 1) * (seg + 1);
+  const geo = new THREE.BufferGeometry(), col = new Float32Array(n * 3), idx: number[] = [];
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  for (let r = 0; r <= rings; r++) {
+    const f = r / rings, v = (1 - f * f) ** 2;
+    col.fill(v, r * (seg + 1) * 3, (r + 1) * (seg + 1) * 3);
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  for (let r = 0; r < rings; r++)
+    for (let k = 0; k < seg; k++) {
+      const a = r * (seg + 1) + k, b = a + seg + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  geo.setIndex(idx);
+  const sheet = (through: boolean) => {
+    const m = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color: WARD.color, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: !through, side: THREE.DoubleSide, fog: false }),
+    );
+    m.frustumCulled = false;
+    m.renderOrder = through ? 41 : 40;
+    return m;
+  };
+  const pool = sheet(false);
+  pool.add(sheet(true));
+  // The halo is drawn over whatever is there. Tested against the ground, the land in front of the figure cut the
+  // bottom off it along a line, and on a hillside along the hill's own outline.
+  const halo = glowSprite(WARD.color, WARD.halo, 0);
+  halo.material.depthTest = false;
+  halo.renderOrder = 39;
+  halo.position.y = 1.0;
+  return { halo, pool, k: 0 };
+}
+
 // ------------------------------------------------------------------ scene
 
 /** One hedge of a maze that changes in a round: its thin form, and the solid form an old hedge has first. */
@@ -1551,6 +1598,8 @@ interface PlayerRig {
   rideStart: number;
   /** Dark Harvest: the white glow a mask sees round a rival lamplighter, made the first time one is seen so. */
   prey: THREE.Sprite | null;
+  /** Dark Harvest: the warm light they carry while a defender, made the first time they kindle a wisp. */
+  ward: WardLight | null;
 }
 
 /**
@@ -7071,7 +7120,7 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9, prey: null };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9, prey: null, ward: null };
     root.add(rig.worn.group);
     this.dressPlayer(rig);
     return rig;
@@ -8046,6 +8095,34 @@ export class World {
       rig.lantern.position.copy(side);
       // (In a lantern line's seat the staff lantern's glow draws in, so it doesn't hide who is sitting there.)
       rig.lantern.scale.setScalar((0.9 + Math.sin(time * 7 + p.id) * 0.06) * (1 - 0.62 * on));
+      // Dark Harvest: a defender carries a warm light of their own, on them and on the ground about them, for
+      // everyone who can see them. Each flame they hold makes it stronger. It swells as they kindle a wisp and dies
+      // down when the last flame goes.
+      const flames = p.hv?.role === "gatherer" && p.hv.def !== undefined ? Math.max(1, Math.min(HARVEST.flames, p.hv.flames ?? 1)) : 0;
+      if (flames && !rig.ward) {
+        rig.ward = wardLight();
+        rig.root.add(rig.ward.halo, rig.ward.pool);
+      }
+      if (rig.ward) {
+        const w = rig.ward;
+        w.k = approach(w.k, flames ? 0.55 + 0.15 * flames : 0, flames ? 5 : 2.5, dt);
+        w.halo.visible = w.pool.visible = w.k > 0.01;
+        if (w.pool.visible) {
+          // It breathes a little, like a flame that is held and not a lamp that is hung.
+          const k = w.k * (1 + 0.05 * Math.sin(time * 2.3 + p.id * 1.7) + 0.025 * Math.sin(time * 7.1 + p.id));
+          w.halo.material.opacity = WARD_LOOK.halo * k;
+          (w.pool.material as THREE.MeshBasicMaterial).opacity = WARD_LOOK.pool * k;
+          ((w.pool.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = WARD_LOOK.through * k;
+          // The pool lies on the land below them, wherever they stand or ride.
+          const pos = w.pool.geometry.getAttribute("position") as THREE.BufferAttribute, ry = rig.root.position.y;
+          for (let r = 0, i = 0; r <= WARD.rings; r++)
+            for (let k2 = 0; k2 <= WARD.seg; k2++, i++) {
+              const a2 = (k2 / WARD.seg) * Math.PI * 2, d = (r / WARD.rings) * WARD.reach, dx = Math.cos(a2) * d, dy = Math.sin(a2) * d;
+              pos.setXYZ(i, dx, this.groundY(b, x + dx, y + dy) + 0.1 - ry, dy);
+            }
+          pos.needsUpdate = true;
+        }
+      }
 
       const beam = rig.beam;
       const target = p.beam !== null ? wispPos.get(p.beam) : undefined;
