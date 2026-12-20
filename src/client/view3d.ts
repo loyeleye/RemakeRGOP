@@ -2692,7 +2692,13 @@ export class World {
     pools.push([c.x, c.y, 11, "rgba(255,150,70,0.5)"]);
 
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
-    const apron = new THREE.Mesh(new THREE.CircleGeometry(Math.max(W, H) / 2 + 460, 48), new THREE.MeshBasicMaterial({ color: "#1c140f" }));
+    // It is a disc with the field cut out of it, so that none of it lies under the field: seen from far off (the
+    // lobby's backdrop), a slice of a whole disc showed through the ground as a black wedge from the centre.
+    const disc = new THREE.Shape();
+    disc.absarc(0, 0, Math.max(W, H) / 2 + 460, 0, Math.PI * 2, false);
+    const hx = W / 2 - 1, hz = H / 2 - 1;
+    disc.holes.push(new THREE.Path([new THREE.Vector2(-hx, -hz), new THREE.Vector2(-hx, hz), new THREE.Vector2(hx, hz), new THREE.Vector2(hx, -hz)]));
+    const apron = new THREE.Mesh(new THREE.ShapeGeometry(disc, 48), new THREE.MeshBasicMaterial({ color: "#1c140f" }));
     apron.rotation.x = -Math.PI / 2;
     apron.position.y = -1.6;
     g.add(apron);
