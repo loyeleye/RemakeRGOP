@@ -1065,6 +1065,30 @@ function targetAt(sx: number, sy: number): { action: Action; wisp: number | null
   return { action: { kind: "walk", to: tile }, wisp: null };
 }
 
+/**
+ * A tap on a wisp, before the staff is sent to it. False when the staff can do nothing with it: a rival's wisp can
+ * only be pushed, and in Pull a tap on one used to do nothing and say nothing. Now it says so, and the Pull/Push
+ * button shakes. Otherwise the phone's focus circle goes to the wisp you tapped, so the Staff button and Next carry on
+ * from the wisp you chose and not the one the pad picked for you.
+ */
+function tapWisp(id: number): boolean {
+  const p = snap?.players.find((q) => q.id === me), w = snap?.wisps.find((q) => q.id === id);
+  if (!p || !w) return true;
+  if (p.mode === "pull" && w.guild !== p.guild && !(!!w.gold && w.kept === undefined)) {
+    const touch = document.body.classList.contains("touch");
+    toast(touch ? "A rival's wisp can only be pushed. Tap Push first" : "A rival's wisp can only be pushed. Press Q for Push first");
+    const b = $("mode");
+    b.classList.remove("refused");
+    void b.offsetWidth;
+    b.classList.add("refused");
+    window.setTimeout(() => b.classList.remove("refused"), 700);
+    return false;
+  }
+  // (With focus switched off by a long press it stays off, and starts from here when it is switched back on.)
+  if (padChoices().some((c) => c.id === id)) padWisp = id;
+  return true;
+}
+
 /** Radius in CSS pixels of the focused wisp's tap target: a 56 px circle, above the 44-48 px minimum. */
 const FOCUS_TAP_PX = 28;
 
@@ -1174,7 +1198,9 @@ const endPointer = (e: PointerEvent) => {
     return;
   }
   const t = targetAt(x, y);
-  if (t) act({ action: t.action });
+  if (!t) return;
+  if (t.wisp !== null && !tapWisp(t.wisp)) return;
+  act({ action: t.action });
 };
 canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", (e) => {
