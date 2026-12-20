@@ -15,6 +15,7 @@ import { POWER, POWER_COLORS, POWER_KINDS, type PowerKind } from "../engine/powe
 import { WornFx, type WornState, WORN_FRAG_COLOR, WORN_FRAG_COMMON, WORN_FRAG_EMISSIVE } from "./playerfx.js";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Board, Mover, Tile, pt, slideDir } from "../engine/board.js";
 import { TICK_MS, inBlast, sightOf, nightSightOf, harvestSightOf, sideDoorOpen, gateTurnOpen, mazePlan, PULL_REACH, PUSH_REACH, SUNDIAL_FROM, bridgeLayout, bridgesDown, lanternLayout, MAZE, NIGHT, gustLanes, THIN_ICE, type BridgeLayout, gateOpen, mistBanks, steamOn, steamVents, sundialStep, sundialTiles, platesHeld, quarterOf, MOSS_HP, type GameSnapshot, type Guild } from "../engine/game.js";
@@ -27,6 +28,15 @@ import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
 import { standInDone, tryStandIn, type PerfStep } from "./loading.js";
 import { WILDLIFE, Wildlife } from "./wildlife.js";
 import { ambientParticles, makeBuilding, makeTileProp, makeVolcano, themeFor, type PropKind, type Theme } from "./themes.js";
+
+// A flat-shaded face seen edge-on (the needles of rock that hang far under a big island) can lose all precision in
+// its screen-space normal. Normalising the zero vector that is left gives a broken pixel (NaN), and bloom smears one
+// broken pixel into a black block across the screen. Such a face is turned to the camera instead.
+const FLAT_NORMAL = "vec3 normal = normalize( cross( fdx, fdy ) );";
+THREE.ShaderChunk.normal_fragment_begin = THREE.ShaderChunk.normal_fragment_begin.replace(
+  FLAT_NORMAL,
+  "vec3 flatN = cross( fdx, fdy );\n\tfloat flatL = dot( flatN, flatN );\n\tvec3 normal = flatL > 0.0 && flatL < 1.0e30 ? flatN * inversesqrt( flatL ) : vec3( 0.0, 0.0, 1.0 );",
+);
 
 export const GUILD_COLORS: readonly string[] = ["#ffcf5a", "#b07cff", "#4fd6ff", "#6fe07a"];
 export const GUILD_NAMES: readonly string[] = ["Dawn", "Dusk", "Tide", "Grove"];
@@ -1283,20 +1293,114 @@ function standerTexture() {
 }
 
 /**
- * Harvest Cross: how high the lantern line's cable hangs over tile (x, y), for someone riding the line that passes
- * nearest. It runs at 3.55 at its posts and sags 0.9 between them, as addHarvest hangs it.
+ * A rider on a lantern line sits in a chair hung from the cable. Where their feet would stand is this far under
+ * the cable: room for the seat's frame to close over their head and hold a lamp.
  */
-function cableOver(shrine: Shrine, b: Board, x: number, y: number) {
-  let near = Infinity, along = 0;
-  for (const [p0, p1] of shrine.gimmicks.harvest?.lines ?? []) {
-    const ax = b.center.x + p0![0]!, ay = b.center.y + p0![1]!, ux = p1![0]! - p0![0]!, uy = p1![1]! - p0![1]!;
-    const t = Math.min(1, Math.max(0, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1))), d = Math.hypot(x - ax - ux * t, y - ay - uy * t);
-    if (d < near) (near = d), (along = t);
-  }
-  return 3.55 - 0.9 * Math.sin(Math.PI * along);
+const RIDE_DROP = 2.45;
+/** A cable clears the land under it by this much: the chair, its rider's dangling feet, and air enough to show they are off the ground. */
+const CABLE_CLEAR = RIDE_DROP + 0.55;
+/** Over standing corn a cable keeps this much above the soil, so a rider's feet skim the tassels and the seat stays out of the stand. */
+const CABLE_OVER_CORN = RIDE_DROP + 2.1;
+/** Harvest Cross's lantern lines: a cable leaves its posts this high and sags this far between them, unless a hill or a cornfield is in its way. */
+const CABLE_TOP = 4.1, CABLE_SAG = 0.45;
+/** The post model ties its cable on this high. A taller post is the same model, stretched. */
+const POST_H = 3.55;
+/** A cable's own thickness (its radius), and the widest it is drawn when the view is far out. */
+const ROPE_THIN = 0.02, ROPE_FAT = 0.055;
+/** How many seats a cable can step aside for: the 24 that wait at the posts, and 8 riders. */
+const ROPE_SEATS = 32;
+/** An instance scaled to nothing, to take it out of sight. */
+const NO_SIZE = new THREE.Matrix4().makeScale(0, 0, 0);
+const UP = new THREE.Vector3(0, 1, 0);
+/** Where a seat hangs on its line: its feet at `pos`, turned `yaw` about its hanger, at `size` of its full size (it shrinks toward its trolley, so it stays on the cable). */
+function seatMatrix(pos: THREE.Vector3, yaw: number, size = 1) {
+  return new THREE.Matrix4().compose(new THREE.Vector3(pos.x, pos.y + RIDE_DROP * (1 - size), pos.z), new THREE.Quaternion().setFromAxisAngle(UP, yaw), new THREE.Vector3(size, size, size));
 }
-/** A lamplighter's height, feet to raised hands: a rider on a lantern line hangs this far under the cable. */
-const HANG = 1.85;
+/**
+ * Sitting down: a thigh swings out in front about the hips' own side-to-side axis, and the shin folds back at the
+ * knee, a little less, so the feet dangle out in front. The whole figure leans back into the seat by SIT_BACK.
+ */
+const SIT_THIGH = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -1.45);
+const SIT_SHIN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -1.2);
+const SIT_BACK = 0.16;
+
+/** Harvest Cross: a seat that waits by a lantern line's post, a tile in from it. */
+interface ParkedSeat {
+  /** Which of the lines it is on, and the tile it hangs over. */
+  line: number;
+  x: number;
+  y: number;
+  /** Where its feet are in the world, and the way it faces at rest: down its line. */
+  pos: THREE.Vector3;
+  yaw: number;
+  /** Off its hook: a rider on its line sits in a seat right there, which stands in for it. */
+  off: boolean;
+  /** Which way the last rider to stand in for it was facing. */
+  riderYaw: number;
+  /** How far round from its rest it came back on, to swing out of (0 when it is a new seat running out). */
+  turn: number;
+  /** How far through coming back it is: 1 at rest, and under 0 while it waits to begin. */
+  t: number;
+}
+
+/**
+ * Harvest Cross: the seat a lamplighter rides a lantern line in, as one piece. A painted wooden chair that closes
+ * round its rider: a tall slatted back they lean into, a slatted side under each arm board, and a bar across the lap.
+ * Nothing is under their feet, which dangle. An iron frame stands up behind the chair and closes over the rider's
+ * head, like the frame of a lantern, to a two-wheeled trolley that runs on the cable. A small blue lamp hangs under
+ * its peak. Its origin is where the rider's feet would stand, RIDE_DROP under the cable, and it faces +Z, the way it
+ * travels.
+ */
+let CHAIR: { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial } | null = null;
+function chairParts() {
+  if (CHAIR) return CHAIR;
+  const paint = (hex: string) => new THREE.Color(hex).toArray();
+  const BOARD = paint("#b5672a"), DARK = paint("#7c421b"), IRON = paint("#474b61"), BRASS = paint("#b08a45"), LAMP = [1.0, 1.9, 2.4];
+  const parts: THREE.BufferGeometry[] = [];
+  const add = (g: THREE.BufferGeometry, col: number[], x: number, y: number, z: number, rx = 0, rz = 0) => {
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(1, 1, 1)));
+    const n = g.getAttribute("position").count, c = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) c.set(col, i * 3);
+    g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+    parts.push(g);
+  };
+  const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+  const HALF = 0.45, PEAK = RIDE_DROP - 0.05, SHOULDER = 2, BACK = -0.48;
+  // The seat: three planks front to back. A rider's knees come to its front edge.
+  [-0.2, -0.03, 0.14].forEach((z, i) => add(box(HALF * 2, 0.06, 0.165), i === 1 ? DARK : BOARD, 0, 0.5, z));
+  // A tall back of four slats, up to the rider's shoulders, leaning as far as they lean.
+  [0.72, 0.96, 1.2, 1.44].forEach((y, i) => add(box(HALF * 2, 0.2, 0.05), i % 2 ? DARK : BOARD, 0, y, -0.3 - (y - 0.53) * SIT_BACK, -SIT_BACK));
+  for (const sx of [-1, 1]) {
+    // Each side is closed in to the height of its arm: two slats, a post at the front, and the arm board on top.
+    for (const y of [0.63, 0.78]) add(box(0.04, 0.11, 0.5), BOARD, sx * HALF, y, -0.04);
+    add(box(0.06, 0.4, 0.06), IRON, sx * HALF, 0.68, 0.22);
+    add(box(0.1, 0.05, 0.58), DARK, sx * HALF, 0.89, -0.03);
+    // The frame: an upright behind each back corner of the chair to above the rider's head, then in to the peak. It
+    // stands behind the rider, so from the side it doesn't cross in front of them. A rail ties its foot to the seat.
+    add(box(0.06, SHOULDER - 0.44, 0.06), IRON, sx * (HALF + 0.03), (SHOULDER + 0.44) / 2, BACK);
+    const run = HALF + 0.03, up = PEAK - SHOULDER;
+    add(box(0.06, Math.hypot(run, up) + 0.04, 0.06), IRON, (sx * run) / 2, (SHOULDER + PEAK) / 2, BACK, 0, sx * Math.atan2(run, up));
+    add(box(0.05, 0.05, 0.3), IRON, sx * (HALF + 0.03), 0.47, BACK + 0.13);
+  }
+  // A bar across the lap, from arm to arm.
+  add(box(HALF * 2 + 0.1, 0.04, 0.04), IRON, 0, 0.93, 0.25);
+  // The trolley that runs on the cable: a plate and two wheels.
+  add(box(0.07, 0.18, 0.52), IRON, 0, RIDE_DROP, BACK);
+  for (const dz of [-0.18, 0.18]) add(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 10), BRASS, 0, RIDE_DROP + 0.13, BACK + dz, 0, Math.PI / 2);
+  // A small lamp on a hook under the peak, a little forward of the frame so no part of the frame crosses it.
+  add(box(0.03, 0.03, 0.17), IRON, 0, PEAK - 0.06, BACK + 0.07);
+  add(box(0.03, 0.1, 0.03), IRON, 0, PEAK - 0.11, BACK + 0.14);
+  add(box(0.15, 0.19, 0.15), LAMP, 0, PEAK - 0.25, BACK + 0.14);
+  const geo = mergeGeometries(parts)!;
+  for (const g of parts) g.dispose();
+  // Night here is dim and blue: like the kit's pieces, the seat carries a little of its own colour as glow.
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * 0.35;");
+  };
+  mat.customProgramCacheKey = () => "harvest-chair";
+  return (CHAIR = { geo, mat });
+}
 
 function glowSprite(color: string, size: number, opacity = 1) {
   const s = new THREE.Sprite(
@@ -1327,6 +1431,11 @@ interface PlayerRig {
   /** The tick of the last jump drawn, and until when the lantern is spent (dim and grey) after it. */
   portTick: number;
   spentUntil: number;
+  /** Harvest Cross: the seat they ride a lantern line in, made the first time they ride. */
+  chair: THREE.Mesh | null;
+  /** The last tick the rules had them on a lantern line, and the tick that ride began (when they stepped onto its post). */
+  rideTick: number;
+  rideStart: number;
 }
 
 /**
@@ -1356,6 +1465,12 @@ interface PoseState {
   staffBone: THREE.Object3D | null;
   /** Where the lantern sits in the staff bone's own space. */
   lanternOnBone: THREE.Vector3;
+  /**
+   * Rigged models: each leg's thigh and shin bones, how each is turned when the lamplighter is sitting, and, while
+   * they are being sat down, how their clip last left them (a clip only writes a bone when its value changes, so
+   * the legs are handed back to it as it left them before it runs again).
+   */
+  legs: { thigh: THREE.Object3D; shin: THREE.Object3D; thighSat: THREE.Quaternion; shinSat: THREE.Quaternion; thighWas: THREE.Quaternion; shinWas: THREE.Quaternion; turned: boolean }[];
   u: {
     uPhase: { value: number };
     uStride: { value: number };
@@ -1372,7 +1487,7 @@ function newPose(): PoseState {
   const hurtCol = new THREE.Color("#ff3030");
   return {
     last: -1, phase: 0, stride: 0, run: 0, pull: 0, push: 0, hurt: 0, hurtAt: -99, hurtCol, staffTop: null, hand: null,
-    mixer: null, actions: new Map(), clip: "", oneShotUntil: 0, cheerUntil: 0, staffBone: null, lanternOnBone: new THREE.Vector3(),
+    mixer: null, actions: new Map(), clip: "", oneShotUntil: 0, cheerUntil: 0, staffBone: null, lanternOnBone: new THREE.Vector3(), legs: [],
     u: {
       uPhase: { value: 0 },
       uStride: { value: 0 },
@@ -1588,8 +1703,10 @@ export class World {
   } | null = null;
   /** Slides: how high the ground stands at each slide tile. */
   private slideY = new Map<number, number>();
-  /** How far each lamplighter on a lantern line is lifted toward its cable, eased. */
+  /** How far onto its cable each lamplighter on a lantern line is: 0 on the ground, 1 hanging, eased between. */
   private hang = new Map<number, number>();
+  /** When the last frame was drawn, in seconds, for eases that should take the same time at any frame rate. */
+  private lastFrame = 0;
   private mazeTime = 0;
   /** Jumps being drawn: the pale copy left behind, the flare at each end, and the ash off the spent lantern. */
   private ports: { born: number; last: number; along: (u: number, out?: THREE.Vector3) => THREE.Vector3; stream: THREE.Mesh; flares: THREE.Sprite[]; embers: { s: THREE.Sprite; off: THREE.Vector3; lag: number }[]; ash: { s: THREE.Sprite; v: THREE.Vector3 }[]; head: THREE.Sprite[]; sparks: { s: THREE.Sprite; u: number; seed: number; off: THREE.Vector3 }[] }[] = [];
@@ -1617,6 +1734,45 @@ export class World {
 
   /** Where each wisp was last drawn, in tiles and height: on high ground and mid-climb it is not where a plain lerp puts it. */
   private wispDrawn = new Map<number, { x: number; y: number; h: number }>();
+
+  /**
+   * Harvest Cross's lantern lines as hung: each cable's run in tiles from its first post, how high it leaves its
+   * posts, and how far it sags between them.
+   */
+  private cables: { ax: number; ay: number; ux: number; uy: number; top: number; sag: number }[] = [];
+
+  /** How much fatter than its own thin rope a lantern line's cable is drawn, so it keeps its width on screen from far off. */
+  private ropeGrow = { value: 0 };
+  /**
+   * Every seat on the lantern lines, waiting or ridden: where it hangs (x and z) and whether it is there (1 or 0). A
+   * cable is not drawn where it would cross in front of a seat, and so across whoever sits in it. Waiting seats come
+   * first, one for each of `parked`, then riders.
+   */
+  private ropeSeats = { value: Array.from({ length: ROPE_SEATS }, () => new THREE.Vector3()) };
+  /** Along the ground, the way from the land to the camera. */
+  private ropeToCam = { value: new THREE.Vector2(0, 1) };
+  /**
+   * The seats that wait by the lantern lines' posts. One is off its hook while a rider's own seat stands in for it.
+   * When it is back, it swings round on its trolley if a rider came in on it (they left it facing the post), and a
+   * new one runs out if the one that waited there was ridden away.
+   */
+  private parked: { im: THREE.InstancedMesh; at: ParkedSeat[] } | null = null;
+
+  /** The lantern line that passes nearest tile (x, y): which of `cables` it is (-1 with none hung), and how far along it that spot is (0 at its first post, 1 at its second). */
+  private cableNear(x: number, y: number) {
+    let near = Infinity, line = -1, at = 0;
+    this.cables.forEach((c, i) => {
+      const t = Math.min(1, Math.max(0, ((x - c.ax) * c.ux + (y - c.ay) * c.uy) / (c.ux * c.ux + c.uy * c.uy || 1))), d = Math.hypot(x - c.ax - c.ux * t, y - c.ay - c.uy * t);
+      if (d < near) (near = d), (line = i), (at = t);
+    });
+    return { line, at };
+  }
+
+  /** How high the cable hangs over tile (x, y), on the lantern line that passes nearest. */
+  private cableOver(x: number, y: number) {
+    const { line, at } = this.cableNear(x, y), c = this.cables[line];
+    return c ? c.top - c.sag * Math.sin(Math.PI * at) : 0;
+  }
 
   /** How high each lamplighter's feet were last drawn: up a hill, down in a hollow, on a wagon's floor, or hanging from a lantern line. */
   private feet = new Map<number, number>();
@@ -1704,6 +1860,13 @@ export class World {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, cam.three));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.45, 0.9);
+    // Bloom blurs whatever is bright, and a broken pixel (NaN or infinite) blurs into a black block that covers the
+    // screen. The step that picks out what glows drops such a pixel, so the worst it can do is stay one pixel.
+    const glows = this.bloom.materialHighPassFilter;
+    glows.fragmentShader = glows.fragmentShader.replace(
+      "float v = luminance( texel.xyz );",
+      "float v = luminance( texel.xyz );\n\t\t\tif ( isnan( v ) || isinf( v ) || ! ( v < 1.0e6 ) ) { texel = vec4( 0.0 ); v = 0.0; }",
+    );
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 
@@ -2406,26 +2569,88 @@ export class World {
         pools.push([sx!, sy!, 3, "rgba(150,90,255,0.5)"]);
       }
     lay("boundary-stone", stones);
-    // Lantern lines: a tall post at each end with a blue lamp, and the cable hung between them.
-    const cable = new THREE.LineBasicMaterial({ color: "#8fdcff", transparent: true, opacity: 0.85 });
-    const posts: Spot[] = [];
+    // Lantern lines: a tall post at each end with a blue lamp, the cable hung between them, and a seat waiting by
+    // each post to ride it in.
+    const posts: Spot[] = [], ropes: THREE.BufferGeometry[] = [], parked: ParkedSeat[] = [];
+    this.cables = [];
     for (const [p0, p1] of plan.lines) {
-      const ends = [p0!, p1!].map((q) => new THREE.Vector3(this.worldX(b, c.x + q[0]!), 3.55, this.worldZ(b, c.y + q[1]!)));
+      // A cable is strung to clear the land under it, by the chair, its rider's dangling feet and a little air.
+      // Hills are drawn afresh each round and may lie under a line. Where one does, the cable is drawn tighter first
+      // (it always sags a little), and after that its posts stand taller.
+      const ax = c.x + p0![0]!, ay = c.y + p0![1]!, ux = p1![0]! - p0![0]!, uy = p1![1]! - p0![1]!, n = Math.max(12, Math.ceil(Math.hypot(ux, uy)));
+      const need = Array.from({ length: n + 1 }, (_, k) => {
+        const x = ax + (ux * k) / n, y = ay + (uy * k) / n;
+        return this.groundY(b, x, y) + (tl(Math.round(x), Math.round(y)) === Tile.Wall ? CABLE_OVER_CORN : CABLE_CLEAR);
+      });
+      const dip = (k: number) => Math.sin((Math.PI * k) / n);
+      let sag = CABLE_SAG, top = CABLE_TOP;
+      need.forEach((h, k) => { if (dip(k) > 0.05) sag = Math.min(sag, (top - h) / dip(k)); });
+      sag = Math.max(0.3, sag);
+      need.forEach((h, k) => { top = Math.max(top, h + sag * dip(k)); });
+      this.cables.push({ ax, ay, ux, uy, top, sag });
+      const ends = [p0!, p1!].map((q) => new THREE.Vector3(this.worldX(b, c.x + q[0]!), top, this.worldZ(b, c.y + q[1]!)));
       ends.forEach((e, i) => {
         const o = ends[1 - i]!;
-        posts.push({ x: e.x, z: e.z, rot: Math.atan2(o.x - e.x, o.z - e.z) });
+        posts.push({ x: e.x, z: e.z, rot: Math.atan2(o.x - e.x, o.z - e.z), sy: top / POST_H });
         pools.push([c.x + (i ? p1! : p0!)[0]!, c.y + (i ? p1! : p0!)[1]!, 3.5, "rgba(110,190,255,0.45)"]);
         const lamp = glowSprite("#8fdcff", 1.5, 0.8);
-        lamp.position.set(e.x, 3.94, e.z);
+        lamp.position.set(e.x, top + (0.39 * top) / POST_H, e.z);
         g.add(lamp);
       });
-      // A little sag in the middle, so it reads as a hung cable.
-      const pts = Array.from({ length: 13 }, (_, i) => {
-        const t = i / 12, v = ends[0]!.clone().lerp(ends[1]!, t);
-        v.y -= 0.9 * Math.sin(Math.PI * t);
+      const pts = Array.from({ length: 25 }, (_, i) => {
+        const t = i / 24, v = ends[0]!.clone().lerp(ends[1]!, t);
+        v.y -= sag * Math.sin(Math.PI * t);
         return v;
       });
-      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cable));
+      // The cable is a thin rope. It is drawn fatter the further out the view is (ROPE_THIN and up), so it reads
+      // from across the field without turning into a bar close up.
+      ropes.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, ROPE_THIN, 5, false));
+      // A seat hangs a tile in from each post, facing down the line.
+      const len = Math.hypot(ux, uy) || 1;
+      for (const end of [0, 1]) {
+        const t = end ? 1 - 1 / len : 1 / len, dir = end ? -1 : 1, x = ax + ux * t, y = ay + uy * t;
+        const pos = new THREE.Vector3(this.worldX(b, x), top - sag * Math.sin(Math.PI * t) - RIDE_DROP, this.worldZ(b, y));
+        parked.push({ line: this.cables.length - 1, x, y, pos, yaw: Math.atan2(ux * dir, uy * dir), off: false, riderYaw: 0, turn: 0, t: 1 });
+      }
+    }
+    if (ropes.length) {
+      const ropeMat = new THREE.MeshBasicMaterial({ color: "#8fdcff", transparent: true, opacity: 0.85 });
+      // Seen from the south, a cable that runs toward the view passes in front of whoever rides under it, from
+      // their head to their feet. That stretch is left out, so the line never cuts across a rider or a seat: it
+      // runs to the trolley, and comes out again from under their feet.
+      ropeMat.onBeforeCompile = (sh) => {
+        sh.uniforms.uGrow = this.ropeGrow;
+        sh.uniforms.uSeats = this.ropeSeats;
+        sh.uniforms.uToCam = this.ropeToCam;
+        sh.vertexShader =
+          "uniform float uGrow;\nvarying vec2 vRopeAt;\n" +
+          sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  transformed += normalize( normal ) * uGrow;\n  vRopeAt = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;");
+        sh.fragmentShader =
+          `uniform vec3 uSeats[ ${ROPE_SEATS} ];\nuniform vec2 uToCam;\nvarying vec2 vRopeAt;\n` +
+          sh.fragmentShader.replace(
+            "#include <color_fragment>",
+            `#include <color_fragment>
+  for ( int i = 0; i < ${ROPE_SEATS}; i ++ ) {
+    if ( uSeats[ i ].z < 0.5 ) continue;
+    vec2 d = vRopeAt - uSeats[ i ].xy;
+    float along = dot( d, uToCam ), across = abs( d.x * uToCam.y - d.y * uToCam.x );
+    diffuseColor.a *= 1.0 - ( 1.0 - smoothstep( 0.55, 0.8, across ) ) * smoothstep( 0.12, 0.3, along ) * ( 1.0 - smoothstep( ${(RIDE_DROP * 0.72).toFixed(2)}, ${(RIDE_DROP * 0.72 + 0.25).toFixed(2)}, along ) );
+  }`,
+          );
+      };
+      ropeMat.customProgramCacheKey = () => "harvest-rope";
+      const rope = new THREE.Mesh(mergeGeometries(ropes)!, ropeMat);
+      for (const r of ropes) r.dispose();
+      rope.frustumCulled = false;
+      rope.name = "lantern-lines";
+      g.add(rope);
+      const chair = chairParts(), im = new THREE.InstancedMesh(chair.geo, chair.mat, parked.length);
+      parked.forEach((s, i) => im.setMatrixAt(i, seatMatrix(s.pos, s.yaw)));
+      im.castShadow = true;
+      im.frustumCulled = false;
+      g.add(im);
+      this.parked = { im, at: parked };
+      this.ropeSeats.value.forEach((v, i) => (i < parked.length && i < ROPE_SEATS - 8 ? v.set(this.worldX(b, parked[i]!.x), this.worldZ(b, parked[i]!.y), 1) : v.set(0, 0, 0)));
     }
     lay("zip-post", posts);
     // Lantern poles down both sides of every avenue, each lantern hung out over the way.
@@ -4073,6 +4298,8 @@ export class World {
     this.players.clear();
     this.feet.clear();
     this.hang.clear();
+    this.cables = [];
+    this.parked = null;
     for (const r of this.wisps.values()) this.scene.remove(r.root);
     this.wisps.clear();
     for (const r of this.bugs.values()) this.scene.remove(r.root);
@@ -6250,7 +6477,7 @@ export class World {
     beam.visible = false;
     this.scene.add(beam);
     this.scene.add(root);
-    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0 };
+    const rig: PlayerRig = { root, body: null, bodyKind: null, ring, lantern, beam, facing: 0, guild, anim: newPose(), worn: new WornFx(), portTick: -1, spentUntil: 0, chair: null, rideTick: -9, rideStart: -9 };
     root.add(rig.worn.group);
     this.dressPlayer(rig);
     return rig;
@@ -6338,6 +6565,7 @@ export class World {
     s.actions.clear();
     s.clip = "";
     s.staffBone = null;
+    s.legs = [];
     if (!clips.length) return;
     body.traverse((o) => {
       if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
@@ -6350,6 +6578,12 @@ export class World {
         a.clampWhenFinished = true;
       }
       s.actions.set(c.name, a);
+    }
+    // The legs, as they stand at rest, and as they fold to sit: thighs out in front, shins hanging from the knee.
+    // (The loader drops the dot from a bone's name: "thigh.L" is "thighL" here.)
+    for (const side of ["L", "R"]) {
+      const thigh = body.getObjectByName("thigh" + side), shin = body.getObjectByName("shin" + side);
+      if (thigh && shin) s.legs.push({ thigh, shin, thighSat: thigh.quaternion.clone().premultiply(SIT_THIGH), shinSat: shin.quaternion.clone().multiply(SIT_SHIN), thighWas: new THREE.Quaternion(), shinWas: new THREE.Quaternion(), turned: false });
     }
     // The lantern rides on the staff bone: note where it sits in the bone's space, at rest.
     const bone = body.getObjectByName("staff");
@@ -6444,10 +6678,14 @@ export class World {
     const b = st.shrine.board;
     if (st.shrine.id + "~" + st.shrine.teams + "~" + (st.shrine.seed ?? 0) !== this.shrineId) this.buildShrine(st.shrine);
     this.cam.update();
-    const time = st.now / 1000;
+    const time = st.now / 1000, dt = Math.min(0.1, Math.max(0, time - (this.lastFrame || time)));
+    this.lastFrame = time;
     for (const u of this.timeUniforms) u.value = time;
+    // A lantern line's cable stays about three pixels wide however far out the view is.
+    this.ropeGrow.value = Math.min(ROPE_FAT, Math.max(ROPE_THIN, 1.5 / Math.max(1, this.cam.scale))) - ROPE_THIN;
     {
       const d = this.cam.three.getWorldDirection(new THREE.Vector3());
+      if (Math.hypot(d.x, d.z) > 1e-4) this.ropeToCam.value.set(-d.x, -d.z).normalize();
       const k = 1.5 / Math.max(0.25, -d.y);
       this.poolShift.value.set((d.x * k) / this.boardSize.x, (-d.z * k) / this.boardSize.y);
     }
@@ -7017,7 +7255,7 @@ export class World {
     if (this.rim) (this.rim.material as THREE.LineBasicMaterial).opacity = 0.55 + rimPulse * 0.45 * (0.5 + 0.5 * Math.sin(time * 10));
 
     // Lamplighters.
-    const seenP = new Set<number>();
+    const seenP = new Set<number>(), seated: { line: number; x: number; y: number; wx: number; wz: number; yaw: number }[] = [];
     for (const p of st.snap.players) {
       seenP.add(p.id);
       const flame = FLAME_COLORS[st.flames.get(p.id) ?? "amber"];
@@ -7066,27 +7304,77 @@ export class World {
         this.spawnPort(b, p.port, [p.x, p.y], time, p.id === st.me, GUILD_COLORS[p.guild] ?? "#ffffff");
         if (p.id === st.me) this.portLit = { x: p.port[0], y: p.port[1], until: time + PORT_LOOK.spool + 0.25 };
       }
-      // Face where we're going, or the wisp we're holding.
+      // A lantern line, tick by tick. The tick they step onto a post they are still on foot. On the next they leave
+      // it and are swept up into the seat that waits a tile out. They ride. And on the tick they reach the far post
+      // (the rules no longer have them riding by then) they hop down out of the seat as they come in to it.
+      const riding = !!p.hv?.ride, tick = st.snap.tick;
+      if (riding) {
+        // (A ride first seen already under way, covering a line's stretch of ground in the tick and not a step's, began the tick before.)
+        if (rig.rideTick !== tick && rig.rideTick !== tick - 1) rig.rideStart = Math.hypot(p.x - p.px, p.y - p.py) > HARVEST.lineSpeed - 1.5 ? tick - 1 : tick;
+        rig.rideTick = tick;
+      }
+      const stepOn = riding && tick === rig.rideStart, away = riding && tick === rig.rideStart + 1;
+      const landing = !riding && moving && rig.rideTick === tick - 1;
+      const aloft = (riding && !stepOn) || landing;
+      // Face where we're going, or the wisp we're holding. In a lantern line's seat they face down the line, and sit
+      // still: no striding while they ride.
       let face = rig.facing;
-      if (p.beam !== null && wispPos.get(p.beam)) {
+      if (aloft) {
+        if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
+        moving = false;
+      } else if (p.beam !== null && wispPos.get(p.beam)) {
         const t = wispPos.get(p.beam)!;
         face = Math.atan2(t.x - wx, t.z - wz);
       } else if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
-      rig.facing = lerpAngle(rig.facing, face, 0.18);
+      rig.facing = lerpAngle(rig.facing, face, aloft ? 0.5 : 0.18);
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
+      // (Legs that were folded to sit go back to how their clip left them, before it runs again.)
+      for (const leg of rig.anim.legs) if (leg.turned) (leg.thigh.quaternion.copy(leg.thighWas), leg.shin.quaternion.copy(leg.shinWas), (leg.turned = false));
       const a = this.pose(rig, p, moving, time, st.snap.tick);
-      // On a lantern line they hang from the cable, lifted off the ground and set down again at the far post. The cable
-      // sags between its posts, and they hang under it all the way.
-      const gy = this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0, hangTo = p.hv?.ride ? Math.max(0, cableOver(st.shrine, b, x, y) - HANG - gy) : 0;
-      const lift = Math.abs(hangTo - hung) < 0.01 ? hangTo : hung + (hangTo - hung) * 0.2;
-      if (lift) this.hang.set(p.id, lift);
+      // How far into the seat they are: 0 standing on the ground, 1 seated. It goes by how far they are from the post
+      // they are leaving or coming in to: up over the first tile and a half out, and down over the last, so they
+      // are on the ground at both posts. Their height in between follows the cable itself, over every rise and dip
+      // of the land below.
+      const gy = this.groundY(b, x, y), hung = this.hang.get(p.id) ?? 0;
+      const fromPost = away ? Math.hypot(x - p.px, y - p.py) : landing ? Math.hypot(x - p.x, y - p.y) : Infinity;
+      const near = Math.min(1, Math.max(0, (fromPost - 0.15) / 1.45)), hangTo = aloft ? near * near * (3 - 2 * near) : 0;
+      const on = (aloft && fromPost < 2) || Math.abs(hangTo - hung) < 0.01 ? hangTo : approach(hung, hangTo, 12, dt);
+      if (on) this.hang.set(p.id, on);
       else this.hang.delete(p.id);
+      // The seat they ride in is the one that waited a tile out from the post, and it is left a tile short of the far
+      // one. Nearer a post than that, the waiting seat is the one that shows.
+      const inSeat = aloft && fromPost >= 1;
+      const seatUp = on || inSeat ? this.cableOver(x, y) - RIDE_DROP - gy : 0, lift = on * seatUp;
       rig.root.position.set(wx, a.bob + seat + gy + lift, wz);
       this.feet.set(p.id, seat + gy + lift);
+      // Their ring stays on the ground below them, so it shows how high they ride.
+      rig.ring.position.y = 0.03 - lift;
+      // Legs fold as they sit: thighs out in front, shins hanging from the knee.
+      if (on)
+        for (const leg of rig.anim.legs) {
+          leg.thighWas.copy(leg.thigh.quaternion);
+          leg.shinWas.copy(leg.shin.quaternion);
+          leg.thigh.quaternion.slerp(leg.thighSat, on);
+          leg.shin.quaternion.slerp(leg.shinSat, on);
+          leg.turned = true;
+        }
+      // The seat itself stays up on the cable, while they are swept up into it and let down out of it.
+      if (inSeat && !rig.chair) {
+        const chair = chairParts();
+        rig.chair = new THREE.Mesh(chair.geo, chair.mat);
+        rig.chair.castShadow = true;
+        rig.root.add(rig.chair);
+      }
+      if (rig.chair) {
+        rig.chair.visible = inSeat;
+        rig.chair.position.y = seatUp - lift;
+        rig.chair.rotation.y = rig.facing;
+        if (inSeat) seated.push({ line: this.cableNear(x, y).line, x, y, wx, wz, yaw: rig.facing });
+      }
       if (rig.body) {
         rig.body.rotation.y = rig.facing;
-        rig.body.rotation.x = a.lean;
+        rig.body.rotation.x = a.lean - SIT_BACK * on;
         rig.body.rotation.z = a.shake;
         rig.body.scale.y = rig.body.scale.x * a.squash;
       }
@@ -7107,7 +7395,8 @@ export class World {
           .applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing);
       } else side = new THREE.Vector3(-0.38, 1.74, 0.07).applyAxisAngle(new THREE.Vector3(0, 1, 0), rig.facing);
       rig.lantern.position.copy(side);
-      rig.lantern.scale.setScalar(0.9 + Math.sin(time * 7 + p.id) * 0.06);
+      // (In a lantern line's seat the staff lantern's glow draws in, so it doesn't hide who is sitting there.)
+      rig.lantern.scale.setScalar((0.9 + Math.sin(time * 7 + p.id) * 0.06) * (1 - 0.62 * on));
 
       const beam = rig.beam;
       const target = p.beam !== null ? wispPos.get(p.beam) : undefined;
@@ -7133,6 +7422,46 @@ export class World {
     }
     for (const [id, rig] of this.players)
       if (!seenP.has(id)) (this.scene.remove(rig.root), this.scene.remove(rig.beam), this.players.delete(id), this.feet.delete(id), this.hang.delete(id));
+    // A seat waiting by a post is off its hook while someone on its line sits in one right there: theirs stands in for it.
+    if (this.parked) {
+      const { im, at } = this.parked;
+      let changed = false;
+      at.forEach((s, i) => {
+        const rider = seated.find((r) => r.line === s.line && Math.hypot(r.x - s.x, r.y - s.y) < 3);
+        if (rider) {
+          s.riderYaw = rider.yaw;
+          if (s.off) return;
+          s.off = true;
+          s.t = 1;
+          im.setMatrixAt(i, NO_SIZE);
+          if (i < ROPE_SEATS - 8) this.ropeSeats.value[i]!.z = 0;
+          changed = true;
+          return;
+        }
+        if (s.off) {
+          // Back on its hook. A rider who came in on it left it facing the post, and it swings round to face down the
+          // line again. One that was ridden away is made good by a new seat, which runs out from nothing.
+          s.off = false;
+          const round = Math.atan2(Math.sin(s.riderYaw - s.yaw), Math.cos(s.riderYaw - s.yaw));
+          s.turn = Math.abs(round) > Math.PI / 2 ? round : 0;
+          // (It waits a moment before it swings, while its rider gets down.)
+          s.t = s.turn ? -0.3 : 0;
+          if (i < ROPE_SEATS - 8) this.ropeSeats.value[i]!.z = 1;
+        }
+        if (s.t >= 1) return;
+        s.t = Math.min(1, s.t + dt / (s.turn ? 0.6 : 0.3));
+        const through = Math.max(0, s.t), eased = through * through * (3 - 2 * through);
+        im.setMatrixAt(i, seatMatrix(s.pos, s.yaw + s.turn * (1 - eased), s.turn ? 1 : eased));
+        changed = true;
+      });
+      if (changed) im.instanceMatrix.needsUpdate = true;
+      // The cables step aside for the seats that are being ridden, too.
+      for (let i = 0; i < 8; i++) {
+        const r = seated[i], v = this.ropeSeats.value[ROPE_SEATS - 8 + i]!;
+        if (r) v.set(r.wx, r.wz, 1);
+        else v.set(0, 0, 0);
+      }
+    }
 
     // My reach square and walk marker.
     const me = st.snap.players.find((p) => p.id === st.me);
