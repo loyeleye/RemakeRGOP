@@ -80,6 +80,8 @@ export interface MatchSettings {
   target: number;
   /** Golden wisp: now and then a golden wisp worth 5 appears. Works with every type. */
   golden: boolean;
+  /** Dark Harvest: each mask comes off by itself after its own time. On by default. */
+  maskTimer?: boolean;
   /** Set when the leading shrine is built for one match type and has overridden the host's pick: that shrine's id. */
   modeSetBy?: string;
 }
@@ -106,7 +108,7 @@ export type ClientMsg =
   | { t: "tokenRate"; rate: number }
   /** The item screen: the random power-ups that can turn up. */
   | { t: "items"; items: Partial<ItemSettings> }
-  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean }
+  | { t: "match"; mode?: MatchMode; seconds?: number; target?: number; golden?: boolean; maskTimer?: boolean }
   | { t: "bot"; guild: Guild; level?: "easy" | "medium" | "hard"; hard?: boolean; remove?: boolean }
   | { t: "botset"; id: number; level?: BotLevelName; coop?: boolean }
   | { t: "start" }

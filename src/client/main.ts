@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { HARVEST, MASK, MASK_KINDS, quarterOf, type MaskKind } from "../engine/harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, quarterOf, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -169,12 +169,12 @@ function render() {
 const BOT_LEVEL_LABELS: Record<BotLevelName, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 /** A bot's own level picker and co-op switch. Only the host can change them; co-op needs a guildmate. */
-function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement {
+function botControls(p: LobbyPlayer, host: boolean, alone: boolean, noCoop = false): HTMLElement {
   const box = document.createElement("span");
   box.className = "bot-set";
   const level = p.botLevel ?? "medium";
   if (!host) {
-    box.textContent = `${BOT_LEVEL_LABELS[level]}${p.coop && !alone ? " · co-op" : ""}`;
+    box.textContent = `${BOT_LEVEL_LABELS[level]}${p.coop && !alone && !noCoop ? " · co-op" : ""}`;
     return box;
   }
   // Tap the level to cycle it; tap co-op to switch it. Plain lit text, no form fields.
@@ -190,9 +190,10 @@ function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement
   co.type = "button";
   co.className = "tog";
   co.textContent = "co-op";
-  co.title = alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
-  co.setAttribute("aria-pressed", String(!!p.coop && !alone));
-  co.disabled = alone;
+  // Dark Harvest and Bonfire bots play their own way, so co-op is greyed out there (it still plays in the others).
+  co.title = noCoop ? "Co-op doesn't play in Dark Harvest or Bonfire" : alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
+  co.setAttribute("aria-pressed", String(!!p.coop && !alone && !noCoop));
+  co.disabled = alone || noCoop;
   co.onclick = () => link?.send({ t: "botset", id: p.id, coop: !p.coop });
   box.append(lv, co);
   return box;
@@ -256,7 +257,7 @@ function renderLobby() {
           nm.append(st);
         }
         li.append(body, nm);
-        if (p.bot) li.append(botControls(p, host, ps.length < 2));
+        if (p.bot) li.append(botControls(p, host, ps.length < 2, room.match?.mode === "harvest" || room.match?.mode === "bonfire"));
       }
       slots.push(li);
     }
@@ -303,6 +304,11 @@ function renderLobby() {
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
   gold.checked = !!m.golden;
+  // The mask timer only means something in Dark Harvest.
+  $("opt-masktimer").hidden = m.mode !== "harvest";
+  const timer = $<HTMLInputElement>("mask-timer");
+  timer.disabled = !host;
+  timer.checked = m.maskTimer !== false;
   $("opt-target").hidden = m.mode !== "score";
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
   const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
@@ -1102,14 +1108,19 @@ function renderHarvest() {
   else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
-    chip = { name: MASK_NAMES[kind].name, face: kind };
+    // With the mask timer on, the chip counts down to the mask coming off by itself.
+    const secs = h.time !== undefined ? hvSecs(h.time) : undefined;
+    chip = h.time !== undefined ? { name: MASK_NAMES[kind].name, face: kind, sub: "off in", secs, left: part(h.time, MASK_TIME[kind]), tone: secs! <= 10 ? "red" : undefined, low: secs! <= 10 } : { name: MASK_NAMES[kind].name, face: kind };
     if (off) {
       chip = { name: "Mask off in", face: kind, secs: hvSecs(h.back), left: part(h.back, HARVEST.back) };
       need = "Any order calls it off";
     } else if (stuck) {
       chip = { name: "Stuck", face: kind, secs: hvSecs(h.stuck), left: part(h.stuck, HARVEST.fistStuck), tone: "red" };
       need = "You caught nobody, and your back is open";
-    } else if (kind === "cage") chip.sub = h.unseen ? "unseen" : "seen";
+    } else if (h.eat !== undefined) {
+      // Eating a wisp from beside it: the bar fills as it goes down.
+      chip = { name: "Eating", face: kind, secs: hvSecs(h.eat), left: 1 - part(h.eat, HARVEST.eat) };
+    } else if (kind === "cage" && h.time === undefined) chip.sub = h.unseen ? "unseen" : "seen";
     if (need) {
       // Said already.
     } else if (hvAim === "gaze") need = kind === "needle" ? `${tap} where to look: a line ${k.len} tiles long and one wide` : gazing ? `${tap} where to turn your gaze` : `${tap} where to gaze`;
@@ -2182,6 +2193,7 @@ function applyPerf() {
 $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
+$<HTMLInputElement>("mask-timer").onchange = (e) => link?.send({ t: "match", maskTimer: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);

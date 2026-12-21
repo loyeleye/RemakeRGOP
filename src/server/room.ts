@@ -55,7 +55,7 @@ export class Room {
   /** The item screen: how often each power-up turns up, the multicast odds and the slots. */
   private items: ItemSettings = defaultItems();
   /** Timed, 2 minutes, by default (the original round); a score race defaults to first to 20. */
-  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true };
+  private match: MatchSettings = { mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true };
   /** Has the host picked a round length? Until then a big Bonfire shrine sets its own. */
   private lengthSet = false;
 
@@ -210,6 +210,7 @@ export class Room {
         // Dark Harvest is never picked by hand: its own map sets it while that map leads.
         if (msg.mode && msg.mode !== "harvest" && MATCH_MODES.includes(msg.mode)) this.match.mode = msg.mode;
         if (typeof msg.golden === "boolean") this.match.golden = msg.golden;
+        if (typeof msg.maskTimer === "boolean") this.match.maskTimer = msg.maskTimer;
         if (steps(msg.seconds, this.range())) {
           this.match.seconds = msg.seconds!;
           this.lengthSet = true;
@@ -389,6 +390,7 @@ export class Room {
         harvest: this.mode() === "harvest",
         lastLight: this.mode() === "lastlight",
         golden: this.match.golden,
+        maskTimer: this.match.maskTimer !== false,
       },
     );
     this.phase = "countdown";
