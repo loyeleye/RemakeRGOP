@@ -9,7 +9,7 @@ import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
-import { armMusic, setMuffle, setMusic } from "./music.js";
+import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { HARVEST, MASK, MASK_KINDS, quarterOf, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
@@ -72,6 +72,7 @@ function onServer(m: ServerMsg) {
         // Behind a mask, from the moment it is worn until it comes off, the music is heard through it.
         const role = mine?.hv?.role;
         setMuffle(role === "choosing" || role === "landing" || role === "mask");
+        harvestIntensity(m.snap, mine);
       }
       if (__DEV_NOTES__) {
         if (devTicks.length && devTicks[devTicks.length - 1]!.tick > m.snap.tick) devTicks.length = 0;
@@ -169,7 +170,7 @@ function render() {
   $("results").hidden = phase !== "results";
   // Music: the home theme on the splash, the lobby's between rounds, the shrine's own in a round.
   setMusic(!room ? "home" : phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
-  if (phase !== "playing") setMuffle(false);
+  if (phase !== "playing") (setMuffle(false), setIntense(false), (intenseUntil = -1));
   if (!room) return;
   if (phase === "lobby") renderLobby();
   if (phase === "results") renderResults();
@@ -1667,6 +1668,30 @@ $("use").onclick = () => useItem(0);
 $("use2").onclick = () => useItem(1);
 $("run").onclick = () => act({ toggleRun: true });
 $("run2").onclick = () => act({ toggleRun: true });
+
+// ------------------------------------------------------------------ music that rises with the action
+/** Dark Harvest: the music runs fast while there is action near the player, and calm again a while after. */
+const INTENSE = {
+  /** A rival mask in sight this close (tiles). */
+  near: 10,
+  /** The round's last stretch (s). */
+  last: 90,
+  /** Stay fast this long after the action stops (ticks), so it doesn't flicker. */
+  hold: 10,
+};
+let intenseUntil = -1;
+function harvestIntensity(s: GameSnapshot, mine: GameSnapshot["players"][number] | undefined) {
+  if (!s.harvest || !mine || !room?.match || room.match.mode !== "harvest") return void setIntense(false);
+  const role = mine.hv?.role;
+  const left = Math.round((room.match.seconds * 1000) / TICK_MS) - s.tick;
+  const action =
+    role === "choosing" || role === "landing" || role === "mask" ||
+    !!mine.hv?.hum ||
+    left * TICK_MS <= INTENSE.last * 1000 ||
+    s.players.some((p) => p.guild !== mine.guild && p.hv?.role === "mask" && Math.max(Math.abs(p.x - mine.x), Math.abs(p.y - mine.y)) <= INTENSE.near);
+  if (action) intenseUntil = s.tick + INTENSE.hold;
+  setIntense(s.tick <= intenseUntil);
+}
 
 // ------------------------------------------------------------------ touch pad
 // A stick to walk and buttons to work the staff, so you can play without tapping the map.
