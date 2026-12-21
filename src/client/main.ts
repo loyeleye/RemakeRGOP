@@ -1025,7 +1025,7 @@ function harvestTap(sx: number, sy: number): boolean {
       if (MASK[h.kind ?? "standard"].gaze === "cone") {
         act({ hv: { k: "gaze", ...at } });
         hvSteer = { ...at, at: performance.now() };
-      } else toast(`Your ${h.kind === "cage" ? "catch" : "gaze"} is locked in. G, S or Stop calls it off`);
+      } else toast(`Your ${h.kind === "cage" ? "catch" : "gaze"} is locked in. ${document.body.classList.contains("touch") ? "Tap Stop" : "Press S"} to cancel`);
       return true;
     }
     if (hvAim === "gaze" || hvAim === "jump" || hvAim === "dash") {
@@ -1145,13 +1145,15 @@ function renderHarvest() {
   else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
-    const lockedWhy = `Not while your ${kind === "cage" ? "catch" : "gaze"} is under way. G, S or Stop calls it off`;
+    // (Said plainly, the way a game says it. G, shown on the button, cancels too: the button shows that.)
+    const cancel = touch ? "Tap Stop to cancel" : "Press S to cancel";
+    const lockedWhy = `Not while your ${kind === "cage" ? "catch" : "gaze"} is under way. ${cancel}`;
     // With the mask timer on, the chip counts down to the mask coming off by itself.
     const secs = h.time !== undefined ? hvSecs(h.time) : undefined;
     chip = h.time !== undefined ? { name: MASK_NAMES[kind].name, face: kind, sub: "off in", secs, left: part(h.time, MASK_TIME[kind]), tone: secs! <= 10 ? "red" : undefined, low: secs! <= 10 } : { name: MASK_NAMES[kind].name, face: kind };
     if (off) {
       chip = { name: "Mask off in", face: kind, secs: hvSecs(h.back), left: part(h.back, HARVEST.back) };
-      need = "Any order calls it off";
+      need = "Move to cancel";
     } else if (stuck) {
       chip = { name: "Stuck", face: kind, secs: hvSecs(h.stuck), left: part(h.stuck, HARVEST.fistStuck), tone: "red" };
       need = "You caught nobody, and your back is open";
@@ -1165,11 +1167,11 @@ function renderHarvest() {
     else if (hvAim === "jump") need = `${tap} where to leap: up to ${HARVEST.jump} tiles, inside this quarter`;
     else if (hvAim === "dash") need = `${tap} which way to dash: ${HARVEST.fistDash} tiles, straight`;
     else if (h.jump !== undefined) need = "Gathering to leap…";
-    else if (h.wind !== undefined) need = `Winding up. Keep moving if you like; ${touch ? "Stop" : "D or S"} calls it off`;
+    else if (h.wind !== undefined) need = `Winding up. Keep moving if you like. ${cancel}`;
     else if (gazing && kind === "cage" && h.held !== undefined) need = `Holding, unseen: ${h.reach} tiles so far. Let go to bring it down`;
-    else if (gazing && kind === "cage") need = `They see you now. Coming down over ${h.reach ?? k.len} tiles. ${touch ? "Stop" : "G or S"} calls it off`;
-    else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${touch ? "Stop" : "G or S"} calls it off`;
-    else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "A tap turns it" : "It follows your mouse"}; ${touch ? "Stop" : "G or S"} calls it off`;
+    else if (gazing && kind === "cage") need = `They see you now. Coming down over ${h.reach ?? k.len} tiles. ${cancel}`;
+    else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${cancel}`;
+    else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Tap to turn it" : "It follows your mouse"}. ${cancel}`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
     else if (kind === "cage") idle = h.unseen ? `Hold ${touch ? "Catch" : "G"} to open a catch unseen: the longer, the wider. Rivals within ${HARVEST.cageHear} tiles hear it` : "They can still see you, for a moment";
