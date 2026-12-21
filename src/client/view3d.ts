@@ -24,6 +24,7 @@ import { bandHalf, cartOnLine, grassAt, inBand, onRails, railGap, railLine, rail
 import { contourLoops } from "./contour.js";
 import { clipToScreen } from "./project.js";
 import { fistReachSound } from "./offspringSfx.js";
+import { GAZE_WARP, gazeLens, gazeMote, stepLens } from "./gazeLens.js";
 import { FLAME_COLORS, type Flame } from "../engine/protocol.js";
 import { makeCloud, makeIsland, makeWaterfall } from "./islands.js";
 import { standInDone, tryStandIn, type PerfStep } from "./loading.js";
@@ -3351,15 +3352,17 @@ export class World {
     for (let i = leaps; i < hv.leaps.length; i++) hv.leaps[i]!.visible = false;
     // Gazes, each in its own shape on the ground: a cone for the standard mask and the fist (the fist's reaches
     // farther), a line a tile wide for the needle eye, a ring round the cage. Faint while the eye charges, brightening
-    // as it does, and bright for as long as the gaze is on.
-    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number }[] = [];
+    // as it does, and bright for as long as the gaze is on. Over each stands the story mode's lens, bending what is
+    // seen through it more and more as the eye charges, with motes of light drawn in to the eye (`k`, 0 to 1).
+    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number; k: number }[] = [];
     for (const p of st.snap.players) {
       const h = p.hv;
       if (h?.role !== "mask" || h.charge === undefined || h.gazed) continue;
       const kind = h.kind ?? "standard";
-      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * (1 - Math.max(0, h.charge - st.t) / MASK[kind].charge) });
+      const done = 1 - Math.max(0, h.charge - st.t) / MASK[kind].charge;
+      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * done, k: 0.85 * done });
     }
-    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31) });
+    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31), k: 1 });
     const used = new Map<MaskKind, number>();
     for (const k of gazes) {
       let pool = hv.shapes.get(k.kind);
@@ -3376,8 +3379,12 @@ export class World {
       shape.rotation.y = -k.face;
       // The cage's ring is a rim, its second piece, round a floor that only shows clearly as it comes down: whoever
       // stands in it, and the cage's own arms, have to stay in plain sight.
-      const floor = MASK[k.kind].gaze !== "round" ? 1 : k.glow < 0.5 ? 0.22 : 0.7;
-      shape.children.forEach((c, n) => (((c as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow * (n ? 1.8 : floor)))));
+      const lens = shape.userData.lens as THREE.Mesh | undefined, motes = shape.userData.motes as THREE.Sprite[] | undefined;
+      // Under a lens the floor is faint, so what the lens bends shows through it, and its rim marks what it catches.
+      const floor = (MASK[k.kind].gaze !== "round" ? 1 : k.glow < 0.5 ? 0.22 : 0.7) * (lens ? 0.2 : 1);
+      (shape.userData.flat as THREE.Mesh[]).forEach((c, n) => ((c.material as THREE.MeshBasicMaterial).opacity = Math.min(1, Math.max(0, k.glow * (n ? 1.8 : floor)))));
+      if (lens) stepLens(lens, k.k, time);
+      if (motes) this.stepMotes(k.kind, motes, k.k, time);
     }
     for (const [kind, pool] of hv.shapes) for (let i = used.get(kind) ?? 0; i < pool.length; i++) pool[i]!.visible = false;
     // A mask picking where to leap, where to dash, or where to send a gaze that only goes so far: a ring at its reach.
@@ -3401,18 +3408,35 @@ export class World {
 
   /** The shape a mask's gaze makes on the ground, laid flat and pointing along +X: what it catches is what lies in it. */
   private gazeShape(kind: MaskKind) {
-    const g = new THREE.Group(), k = MASK[kind];
+    const g = new THREE.Group(), k = MASK[kind], flat: THREE.Mesh[] = [];
+    g.userData.flat = flat;
     const lay = (geo: THREE.BufferGeometry) => {
       const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: "#f3ecff", transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
       m.rotation.x = -Math.PI / 2;
       m.renderOrder = 62;
       g.add(m);
+      flat.push(m);
+    };
+    // The story mode's lens over the shape, and its motes. Left out on slow screens: a lens costs another pass of
+    // the scene, to have something to bend.
+    const lens = (sh: THREE.Shape) => {
+      if (this.low) return;
+      const l = gazeLens(sh);
+      g.add(l);
+      g.userData.lens = l;
+      const motes: THREE.Sprite[] = [];
+      for (let i = 0; i < GAZE_WARP.motes; i++) motes.push(gazeMote());
+      g.add(...motes);
+      g.userData.motes = motes;
     };
     if (k.gaze === "round") {
       // The cage takes every tile whose middle is within its reach: the ring runs just outside the farthest of them.
       const R = Math.sqrt(k.len * k.len + k.len) + 0.05;
       lay(new THREE.CircleGeometry(R, 48));
       lay(new THREE.RingGeometry(R - 0.14, R, 64));
+      const c = new THREE.Shape();
+      c.absarc(0, 0, R, 0, Math.PI * 2, false);
+      lens(c);
       return g;
     }
     const L = k.len + 0.5, shape = new THREE.Shape();
@@ -3432,7 +3456,45 @@ export class World {
       shape.lineTo(0, 0);
     }
     lay(new THREE.ShapeGeometry(shape, 24));
+    if (!this.low) {
+      // Its rim, for the lens's faint floor: a thin band just inside the edge.
+      const pts = shape.getPoints(24), w = 0.1, pos: number[] = [];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const a = pts[i]!, b = pts[i + 1]!, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d < 1e-6) continue;
+        const nx = (-dy / d) * w, ny = (dx / d) * w;
+        pos.push(a.x, a.y, 0, b.x, b.y, 0, b.x + nx, b.y + ny, 0, a.x, a.y, 0, b.x + nx, b.y + ny, 0, a.x + nx, a.y + ny, 0);
+      }
+      const rim = new THREE.BufferGeometry();
+      rim.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      lay(rim);
+    }
+    lens(shape);
     return g;
+  }
+
+  /**
+   * A gaze's motes, drawn in from across what it covers to the eye: to the mask's eye for a cone or a line, and up to
+   * the cage's eye above it for the cage. Brighter and quicker the further into the gaze (`k`).
+   */
+  private stepMotes(kind: MaskKind, motes: THREE.Sprite[], k: number, time: number) {
+    const m = MASK[kind], n = motes.length, a = (HARVEST.gazeCone * Math.PI) / 180, L = m.len + 0.5, R = Math.sqrt(m.len * m.len + m.len);
+    motes.forEach((s, i) => {
+      s.visible = k > 0.02;
+      if (!s.visible) return;
+      const u = (time * (0.7 + 0.5 * k) + i / n) % 1, f = 0.4 + 0.6 * (((i * 53) % 7) / 6), side = (((i * 37) % 11) / 10) * 2 - 1;
+      if (m.gaze === "round") {
+        // Up from the ring to the cage's eye, overhead.
+        const t = i * 2.399, r = R * f * (1 - u);
+        s.position.set(Math.cos(t) * r, 0.2 + 2.6 * u, Math.sin(t) * r);
+      } else if (m.gaze === "line") {
+        s.position.set(L * f * (1 - u), 0.3 + 1.0 * u, side * 0.45 * (1 - u));
+      } else {
+        const t = side * a * (1 - u), r = L * f * (1 - u);
+        s.position.set(Math.cos(t) * r, 0.3 + 1.0 * u, Math.sin(t) * r);
+      }
+      s.material.opacity = (0.25 + 0.7 * k) * Math.sin(Math.PI * u);
+    });
   }
 
   /**
