@@ -14,13 +14,15 @@ export interface HarvestPlan {
 
 /**
  * Dark Harvest's numbers. A wisp within `bank` tiles of a brazier is banked at once. Braziers out in
- * the quarters and at home are worth 1, the centre 2 and the cart 3. The cart's speed goes by the
+ * the quarters, at home and at the safe centre are worth 1; the one at the heart of each dark quarter, where
+ * it's most dangerous, `heart` (3); the cart 3. (Until 21 Dec the centre paid 2 and the hearts 1: Ladi
+ * turned it round so the dark pays and the light doesn't.) The cart's speed goes by the
  * points banked in it by everyone over the last `boostFor` ticks (about 10 s), counted before its own
  * tripling: `cartSteps` is [points, tiles a tick], so it walks at rest, runs on 2, and a golden wisp
  * (5) sends it off at 4.
  * In the dark a lamplighter sees `see` tiles round themselves and `seeWisp` round their guild's wisps.
  */
-export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
+export const HARVEST = { bank: 1.5, home: 1, quarter: 1, heart: 3, centre: 1, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, pick: 33, pickShut: 8, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
   gazeCharge: 3, gazeLen: 8, gazeCone: 45, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 3, jumpEvery: 0,

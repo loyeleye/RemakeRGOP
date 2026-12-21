@@ -3405,7 +3405,9 @@ export class Game {
       // A home brazier is the one its guild starts round. (With fewer than four guilds an empty corner's is nobody's.)
       const home = this.shrine.starts.findIndex((st) => st.some((q) => cheb(q, h) <= 5));
       const corner = Math.abs(Math.abs(h.x - c.x) - plan.home) <= 1 && Math.abs(Math.abs(h.y - c.y) - plan.home) <= 1;
-      return { pos: h, worth: corner ? HARVEST.home : HARVEST.quarter, home: corner ? (home >= 0 ? home : -2) : -1 };
+      // The heart of a dark quarter: the brazier on its middle line, halfway out.
+      const heart = !corner && Math.min(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1 && harvestQuarter(plan, h.x - c.x, h.y - c.y) >= 0;
+      return { pos: h, worth: corner ? HARVEST.home : heart ? HARVEST.heart : HARVEST.quarter, home: corner ? (home >= 0 ? home : -2) : -1 };
     });
     this.rails = railLoop(this.board, plan);
     // The cart sets off from somewhere new each game: anywhere on its rails out in the dark.

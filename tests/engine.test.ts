@@ -1425,7 +1425,11 @@ describe("Dark Harvest", () => {
       const g = start(teams);
       expect(g.board.width, `${teams}`).toBe(201);
       expect(g.braziers, `${teams}`).toHaveLength(33);
-      expect(g.braziers.filter((z) => z.worth === 2), `${teams}`).toHaveLength(1);
+      // The heart of each dark quarter pays 3; the rest, the safe centre's included, 1 (Ladi, 21 Dec).
+      expect(g.braziers.filter((z) => z.worth === 3), `${teams}`).toHaveLength(4);
+      expect(g.braziers.filter((z) => z.worth !== 1 && z.worth !== 3), `${teams}`).toHaveLength(0);
+      const c = g.board.center;
+      expect(g.braziers.find((z) => cheb(z.pos, c) <= 1)?.worth, `${teams}`).toBe(1);
       expect(g.braziers.filter((z) => z.home >= 0), `${teams}`).toHaveLength(teams);
       expect(g.cart, `${teams}`).not.toBeNull();
     }
@@ -1453,22 +1457,26 @@ describe("Dark Harvest", () => {
     for (const w of walks.slice(1)) w.forEach((steps, i) => expect(Math.abs(steps - walks[0]![i]!), `brazier ${i}`).toBeLessThanOrEqual(3));
   });
 
-  it("banks a wisp for 1 at a quarter brazier or your own home, 2 at the centre, and not at a rival's home", () => {
+  it("banks a wisp for 1 at a quarter brazier, the centre or your own home, 3 at a dark quarter's heart, and not at a rival's home", () => {
     const g = start();
-    const quarter = g.braziers.find((z) => z.home === -1 && z.worth === 1)!;
+    const quarter = g.braziers.find((z) => z.home === -1 && z.worth === 1 && cheb(z.pos, g.board.center) > 1)!;
     put(g, 0, { x: quarter.pos.x + 1, y: quarter.pos.y });
     g.step();
     expect(g.scores[0]).toBe(1);
     put(g, 0, { x: g.board.center.x + 1, y: g.board.center.y });
     g.step();
-    expect(g.scores[0]).toBe(3);
+    expect(g.scores[0]).toBe(2);
+    const heart = g.braziers.find((z) => z.worth === 3)!;
+    put(g, 0, { x: heart.pos.x + 1, y: heart.pos.y });
+    g.step();
+    expect(g.scores[0]).toBe(5);
     const mine = g.braziers.find((z) => z.home === 0)!, theirs = g.braziers.find((z) => z.home === 1)!;
     put(g, 0, { x: mine.pos.x + 1, y: mine.pos.y });
     g.step();
-    expect(g.scores[0]).toBe(4);
+    expect(g.scores[0]).toBe(6);
     const w = put(g, 0, { x: theirs.pos.x + 1, y: theirs.pos.y });
     g.step();
-    expect(g.scores[0]).toBe(4);
+    expect(g.scores[0]).toBe(6);
     expect(w.pos).toEqual(pt(theirs.pos.x + 1, theirs.pos.y));
   });
 

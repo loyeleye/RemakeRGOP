@@ -3009,19 +3009,24 @@ export class World {
         }
     lay("lantern-pole", poles);
 
-    // An iron fire basket in every brazier but the centre's, which has the shrine's own.
+    // An iron fire basket in every brazier but the centre's, which has the shrine's own. The one at the
+    // heart of each dark quarter pays triple (HARVEST.heart), so it stands bigger and burns gold.
     const baskets: Spot[] = [];
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
       const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = this.groundY(b, h.x, h.y);
-      baskets.push({ x, y: up, z, sx: 1.25, sy: 1.25, sz: 1.25 });
-      pools.push([h.x, h.y, 8, "rgba(255,160,70,0.95)"]);
-      const fire = particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
-      fire.position.set(x, up + 1.15, z);
+      const heart = Math.min(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1 && Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) < plan.home - 2;
+      const k = heart ? 1.7 : 1.25;
+      baskets.push({ x, y: up, z, sx: k, sy: k, sz: k });
+      pools.push([h.x, h.y, heart ? 11 : 8, heart ? "rgba(255,205,90,1)" : "rgba(255,160,70,0.95)"]);
+      const fire = heart
+        ? particles(this.low ? 45 : 110, "#ffe28a", "#ff9a20", 0.7, 1.8, 0.3, 0.55)
+        : particles(this.low ? 30 : 70, "#ffb347", "#ff3a10", 0.5, 1.3, 0.25, 0.45);
+      fire.position.set(x, up + 1.15 * (k / 1.25), z);
       this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
       g.add(fire);
-      const glow = glowSprite("#ff8a30", 3.2, 0.22);
-      glow.position.set(x, up + 1.5, z);
+      const glow = heart ? glowSprite("#ffc040", 5, 0.32) : glowSprite("#ff8a30", 3.2, 0.22);
+      glow.position.set(x, up + 1.5 * (k / 1.25), z);
       g.add(glow);
     }
     lay("fire-basket", baskets);
