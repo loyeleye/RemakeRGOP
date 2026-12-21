@@ -1863,6 +1863,8 @@ export class World {
   private brazierSlot = new THREE.Group();
   private propSlots: { kind: PropKind; group: THREE.Group; seed: number }[] = [];
   private low: boolean;
+  /** The Performance slider's own lean step (set by hand, or by the frame-rate check), apart from a phone's lighter look. */
+  private perfLow = false;
   /** Lean because of the device itself (a phone, few cores), whatever the Performance slider says. */
   private baseLow: boolean;
   /** The Performance slider's cap on device pixels per CSS pixel. */
@@ -2137,6 +2139,7 @@ export class World {
    */
   setPerf(p: PerfStep, w: number, h: number, dpr: number) {
     const low = this.baseLow || p.low;
+    this.perfLow = p.low;
     if (low !== this.low) {
       this.low = low;
       this.shrineId = "";
@@ -3417,10 +3420,10 @@ export class World {
       g.add(m);
       flat.push(m);
     };
-    // The story mode's lens over the shape, and its motes. Left out on slow screens: a lens costs another pass of
-    // the scene, to have something to bend.
+    // The story mode's lens over the shape, and its motes, on phones too, as the story mode has them. Left out only
+    // once the Performance slider has gone lean: a lens costs another pass of the scene while it is in view.
     const lens = (sh: THREE.Shape) => {
-      if (this.low) return;
+      if (this.perfLow) return;
       const l = gazeLens(sh);
       g.add(l);
       g.userData.lens = l;
@@ -3456,7 +3459,7 @@ export class World {
       shape.lineTo(0, 0);
     }
     lay(new THREE.ShapeGeometry(shape, 24));
-    if (!this.low) {
+    if (!this.perfLow) {
       // Its rim, for the lens's faint floor: a thin band just inside the edge.
       const pts = shape.getPoints(24), w = 0.1, pos: number[] = [];
       for (let i = 0; i + 1 < pts.length; i++) {
