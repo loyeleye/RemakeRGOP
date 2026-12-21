@@ -47,11 +47,13 @@ export interface BotStyle {
   /** Dark Harvest: how many places it looks at before it lands as a mask (8 if not given). */
   looks?: number;
   /**
-   * Dark Harvest, hearing a hidden cage charge nearby: "ignore" it; "run" for cover at once; or "read" it, by
-   * where the last few cages it saw stood against it, and once one shows, take the best way out in the ticks
-   * left. ("read" if not given; with nothing seen yet it runs.)
+   * Dark Harvest, hearing a hidden cage charge nearby: "ignore" it; "run" for cover at once; or read it, and once
+   * one shows, take the best way out in the ticks left. It reads it by "trap", how the last few cages it saw went
+   * about trapping the one each was after; by "offset", where the last few it heard came down against where it
+   * stood when each began to hum; or ("read") by one of the two, picked by each bot for the round. ("read" if not
+   * given; with nothing seen yet it runs.)
    */
-  hum?: "ignore" | "run" | "read";
+  hum?: "ignore" | "run" | "read" | "trap" | "offset";
 }
 
 /** Power-ups by level: Easy rarely strays for a token and uses items late and loosely; Hard is sharp. */
@@ -503,6 +505,38 @@ function nearestWalkable(game: Game, at: Pt, from: Pt): Pt | null {
 // it saw a moment ago it remembers, and a guild's bots tell each other.
 
 /** What one bot remembers from tick to tick. */
+/**
+ * How a cage tried to trap the one it was after: where it came down against them, as so many tiles ahead of the
+ * way they were going and so many to their right (or, if they were standing, how far off them it was).
+ */
+interface CageTrap {
+  ahead: number;
+  right: number;
+  standing: boolean;
+}
+
+/** The way someone is going, one of the eight, from where they were a tick ago (or null if they were standing). */
+function goingOf(p: { pos: Pt; prev: Pt }): Pt | null {
+  const x = Math.sign(p.pos.x - p.prev.x), y = Math.sign(p.pos.y - p.prev.y);
+  return x || y ? pt(x, y) : null;
+}
+
+/** A cage's trap, from where it came down and where its mark was and was going. */
+export function cageTrap(cage: Pt, mark: Pt, going: Pt | null): CageTrap {
+  const dx = cage.x - mark.x, dy = cage.y - mark.y;
+  if (!going) return { ahead: 0, right: Math.hypot(dx, dy), standing: true };
+  const n = Math.hypot(going.x, going.y), fx = going.x / n, fy = going.y / n;
+  // (y grows southward, so a walker going north (0,-1) has east (1,0) on its right.)
+  return { ahead: dx * fx + dy * fy, right: dx * -fy + dy * fx, standing: false };
+}
+
+/** Where `trap` would come down on someone at `at` going `going` (on the spot, if the way they go is no clue). */
+export function cageTrapAt(trap: CageTrap, at: Pt, going: Pt | null): { x: number; y: number } {
+  if (trap.standing || !going) return { x: at.x, y: at.y };
+  const n = Math.hypot(going.x, going.y), fx = going.x / n, fy = going.y / n;
+  return { x: at.x + trap.ahead * fx - trap.right * fy, y: at.y + trap.ahead * fy + trap.right * fx };
+}
+
 interface HarvestMem {
   /** The tick it next goes for a mask, ticks with nothing to hunt, and the tick it last asked at the arch (-1 never, -2 on its way there). */
   maskAt: number;
@@ -522,9 +556,15 @@ interface HarvestMem {
   /** Where it set out for to get out of that mask's sight, and what is there. */
   refuge: { at: Pt; why: string } | null;
   /** A hidden cage heard charging: where the bot stood when the hum began, and the tick the cage showed (if it has). */
-  hum: { at: Pt; tick: number; shown: number } | null;
+  hum: { at: Pt; tick: number; shown: number; going: Pt | null } | null;
+  /** How the last few cages it saw tried to trap the one each was after (newest last). */
+  cages: CageTrap[];
   /** Where the last few cages it heard came down, against where it stood when each began to hum (newest last). */
-  cages: Pt[];
+  offsets: Pt[];
+  /** Which of those it goes by this round, when its style leaves that to it. */
+  reads: "trap" | "offset" | null;
+  /** The cage charges already counted in `cages` (by mask and tick), so that one seen for three ticks counts once. */
+  cagesSeen: string[];
   /** The wisp it is taking to the cart, and the rail tile (an index into the loop) it means the cart to find it by. */
   meet: { wisp: number; j: number } | null;
   /** A long walk in hand: where it is going in the end, and the stretch of it ordered now. */
@@ -668,7 +708,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   if (!mem) harvestPlans.set(game, (mem = new Map()));
   let my = mem.get(me.id);
   // Each bot's first mask comes at its own time, so a guild's bots don't all go at once.
-  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], meet: null, leg: null, stuck: new Map() }));
+  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], cagesSeen: [], offsets: [], reads: null, meet: null, leg: null, stuck: new Map() }));
   let teams = harvestTeams.get(game);
   if (!teams) harvestTeams.set(game, (teams = new Map()));
   let team = teams.get(me.guild);
@@ -999,12 +1039,23 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const seenCage = masks.find((p) => p.hv!.kind === "cage" && p.hv!.charge !== null);
   const caging = seenCage && near(seenCage.pos) <= MASK.cage.len + 3 ? seenCage : undefined;
   if (!heard && !seenCage) my.hum = null;
-  else if (heard && !my.hum) my.hum = { at: me.pos, tick: game.tick, shown: -1 };
+  else if (heard && !my.hum) my.hum = { at: me.pos, tick: game.tick, shown: -1, going: goingOf(me) ?? (me.action.kind === "walk" ? goingOf({ pos: me.action.to, prev: me.pos }) : null) };
   if (my.hum && seenCage && my.hum.shown < 0) {
     my.hum.shown = game.tick;
-    my.cages = [...my.cages, pt(seenCage.pos.x - my.hum.at.x, seenCage.pos.y - my.hum.at.y)].slice(-HV_BOT.cageMemory);
+    my.offsets = [...my.offsets, pt(seenCage.pos.x - my.hum.at.x, seenCage.pos.y - my.hum.at.y)].slice(-HV_BOT.cageMemory);
   }
-  if (hum === "read" && my.hum && caging && dark) {
+  // Every cage it sees come down, it works out who it was after (whoever was nearest it then) and how it went
+  // about trapping them: on top of them, ahead of the way they were going, or off to a side for them to run into.
+  for (const c of masks)
+    if (c.hv!.kind === "cage" && c.hv!.charge) {
+      const key = `${c.id}:${c.hv!.charge.at}`;
+      if (my.cagesSeen.includes(key)) continue;
+      const mark = [me, ...game.players.filter((p) => p.guild !== c.guild && p.hv?.role !== "mask" && p.id !== me.id && game.harvestSeesPlayer(me, p))].sort((x, y) => cheb(x.pos, c.pos) - cheb(y.pos, c.pos))[0]!;
+      my.cagesSeen = [...my.cagesSeen, key].slice(-2 * HV_BOT.cageMemory);
+      my.cages = [...my.cages, cageTrap(c.pos, mark.pos, goingOf(mark))].slice(-HV_BOT.cageMemory);
+    }
+  const reads = hum === "trap" || hum === "offset" || hum === "read";
+  if (reads && my.hum && caging && dark) {
     // It shows for its last three ticks. The first, the bot keeps to its plan; then the best way out from under it
     // in the two left: the nearest tile out of its reach that a run gets to in time, or else as far off as it can.
     if (game.tick - my.hum.shown >= 1) {
@@ -1022,13 +1073,17 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       if (far) return walk(far.at, `harvest: the cage shows, no way out in time, running anyway`);
     } else if (my.refuge && near(my.refuge.at) >= 1) return walk(my.refuge.at, `harvest: the cage shows, keeping to the plan for now`);
   }
-  // Where the heard cage is thought to be: where the bot stood when it began to hum, or (Hard, having seen some)
-  // that plus where the last few came down against it.
+  // Where the heard cage is thought to be: where the bot stood when it began to hum; or (Hard, having seen some)
+  // the way the last few set their traps, with itself taken for the one it is after, going the way it was going
+  // when the hum began. (So it doesn't go on the way a cage would have it go.)
+  // Or (by "offset") where it stood when the hum began, moved by where the last few it heard came down against that.
   const guess = (): Pt | null => {
     if (!my!.hum || seenCage) return null;
-    if (hum !== "read" || my!.cages.length === 0) return my!.hum.at;
-    const n = my!.cages.length;
-    return pt(Math.round(my!.hum.at.x + my!.cages.reduce((t, o) => t + o.x, 0) / n), Math.round(my!.hum.at.y + my!.cages.reduce((t, o) => t + o.y, 0) / n));
+    if (!reads) return my!.hum.at;
+    const by = hum === "read" ? (my!.reads ??= rand() < 0.5 ? "trap" : "offset") : hum;
+    const at = by === "trap" ? my!.cages.map((t) => cageTrapAt(t, me.pos, my!.hum!.going)) : my!.offsets.map((o) => ({ x: my!.hum!.at.x + o.x, y: my!.hum!.at.y + o.y }));
+    if (at.length === 0) return my!.hum.at;
+    return pt(Math.round(at.reduce((t, q) => t + q.x, 0) / at.length), Math.round(at.reduce((t, q) => t + q.y, 0) / at.length));
   };
   const heardAt = heard ? guess() : null;
   note(game, me.id, { heard: heardAt ?? undefined });
