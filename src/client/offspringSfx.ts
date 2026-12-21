@@ -51,6 +51,90 @@ const charging = new Map<number, AudioBufferSourceNode>();
 /** A hidden cage's hum, heard while one charges nearby (Dark Harvest). */
 let cageHum: AudioBufferSourceNode | null = null;
 
+// Dark Harvest's masks. The Leaper is the offspring and sounds like it (the offspring pack); the fist mask is the
+// Thornwood fist (its pack). The needle eye and the cage have their own, in audio/masks.pack.json (ElevenLabs sound
+// effects made 2026-12-20, shipped inside the pack as the terms ask).
+const MASK_NAMES = ["needle-charge", "needle-fire", "needle-step", "cage-hum", "cage-drop", "cage-step", "mask-on", "mask-off"] as const;
+type MaskName = (typeof MASK_NAMES)[number];
+let maskBuffers: Partial<Record<MaskName, AudioBuffer>> = {};
+let maskAsked = false;
+/** Each charging mask's hum, so its gaze, or giving the charge up, can cut it. */
+const maskHums = new Map<number, AudioBufferSourceNode>();
+
+function askMaskPack() {
+  if (maskAsked || !ctx) return;
+  maskAsked = true;
+  loadPack("audio/masks.pack.json", MASK_NAMES)
+    .then((b) => (maskBuffers = b))
+    .catch(() => {
+      /* missing: the needle eye and the cage stay silent */
+    });
+}
+
+function playMask(n: MaskName, dx: number, dy: number, delay = 0) {
+  return playAt(maskBuffers[n], 1, dx, dy, delay);
+}
+
+function stopHum(id: number) {
+  const h = maskHums.get(id);
+  if (h && ctx) h.stop(ctx.currentTime + 0.05);
+  maskHums.delete(id);
+}
+
+/** What each mask in sight did between two ticks: arriving, steps, a charge starting, a gaze going off, a leap, a dash,
+ *  taking the mask off. */
+function maskSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: number) {
+  // A mask arriving where its landing was marked: air sucked into a vortex, for anyone who could see the mark.
+  const marked = new Set((snap.harvest?.marks ?? []).filter((m) => !m.jump).map((m) => `${m.x},${m.y}`));
+  for (const m of prev.harvest?.marks ?? [])
+    if (!m.jump && m.left <= 1 && !marked.has(`${m.x},${m.y}`)) playMask("mask-on", m.x - mx, m.y - my);
+  const was = new Map(prev.players.map((p) => [p.id, p]));
+  for (const p of snap.players) {
+    const h = p.hv, q = was.get(p.id), o = q?.hv;
+    if (!h || h.role !== "mask" || !q || !o || o.role !== "mask") {
+      if (maskHums.has(p.id)) stopHum(p.id);
+      continue;
+    }
+    const dx = p.x - mx, dy = p.y - my, kind = h.kind ?? "standard";
+    const moved = Math.hypot(p.x - q.x, p.y - q.y);
+    // Taking the mask off: the vortex unwinds over the five ticks it takes, and stops short if they move.
+    if (h.back !== undefined && o.back === undefined) {
+      stopHum(p.id);
+      const off = playMask("mask-off", dx, dy);
+      if (off) maskHums.set(p.id, off);
+    } else if (h.back === undefined && o.back !== undefined) stopHum(p.id);
+    // A charge begins: the Leaper's eye turns, the fist opens and hums, the needle and the cage hum their own.
+    if (h.charge !== undefined && o.charge === undefined) {
+      stopHum(p.id);
+      if (kind === "standard") play("eye-turn", dx, dy);
+      else {
+        if (kind === "fist") playFist("open", dx, dy);
+        const hum = kind === "fist" ? playFist("charge", dx, dy) : playMask(kind === "needle" ? "needle-charge" : "cage-hum", dx, dy);
+        if (hum) maskHums.set(p.id, hum);
+      }
+    }
+    // The gaze goes off (the cage's is its drop, from the gazes list below), or the charge is given up: the hum stops.
+    // (A gaze that stays on is "gazed" every tick it is on: only its first tick sounds.)
+    if (h.gazed && !o.gazed) {
+      stopHum(p.id);
+      if (kind === "standard") play("gaze", dx, dy);
+      else if (kind === "fist") playFist("blast", dx, dy);
+      else if (kind === "needle") playMask("needle-fire", dx, dy);
+    } else if (h.charge === undefined && o.charge !== undefined) stopHum(p.id);
+    if (h.leapt) (play("hop", dx, dy), play("land", dx, dy, OFFSPRING_SFX.landAfter));
+    else if (h.dashed) playFist("reach", dx, dy);
+    else if (moved > 0 && moved <= 4.5) {
+      // Steps: the Leaper's every other tick as the offspring's are, the needle eye's skitter every tick, the cage's creak
+      // every other. The fist floats.
+      if (kind === "standard" && snap.tick % OFFSPRING_SFX.stepEvery === 0) play("step", dx, dy);
+      else if (kind === "needle") playMask("needle-step", dx, dy);
+      else if (kind === "cage" && snap.tick % 2 === 0) playMask("cage-step", dx, dy);
+    }
+  }
+  for (const g of snap.harvest?.gazes ?? []) if (g.kind === "cage") playMask("cage-drop", g.x - mx, g.y - my);
+  for (const id of [...maskHums.keys()]) if (!snap.players.some((p) => p.id === id)) stopHum(id);
+}
+
 function askFistPack() {
   if (fistAsked || !ctx) return;
   fistAsked = true;
@@ -163,13 +247,14 @@ function fistSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
 /** Play what the offspring did between two ticks, heard from (mx, my), the player's tile. */
 export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, mx: number, my: number, me: number) {
   if (!ctx || !prev || prev.tick === snap.tick) return;
-  // Dark Harvest: a rival cage charging within earshot hums, from no side in particular (the player isn't told
-  // where it is), and stops when its charge does. The fist's charging hum serves; its pack is fetched in time.
-  if (snap.harvest) askFistPack();
+  // Dark Harvest: the masks' own sounds; and a rival cage charging within earshot hums, from no side in particular
+  // (the player isn't told where it is), and stops when its charge does.
+  if (snap.harvest) (askFistPack(), askMaskPack(), maskSounds(prev, snap, mx, my));
   const heard = !!snap.players.find((p) => p.id === me)?.hv?.hum, had = !!prev.players.find((p) => p.id === me)?.hv?.hum;
   if (heard && !had) {
     cageHum?.stop();
-    cageHum = playFist("charge", 0, 0);
+    // From no side and a little off: you know it is near, not where. Its own hum, as its charge.
+    cageHum = playMask("cage-hum", 0, OFFSPRING_SFX.near + 2);
   } else if (!heard && had && cageHum) {
     cageHum.stop(ctx.currentTime + 0.05);
     cageHum = null;
