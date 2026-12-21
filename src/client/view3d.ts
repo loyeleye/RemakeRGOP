@@ -3141,7 +3141,7 @@ export class World {
     }
 
     // The Harvest Cart: a flat rail truck carrying a brazier. Plain shapes stand in until its model is in.
-    const CART_WIDE = 1 / 0.55, CART_BOWL = 1.3;
+    const CART_WIDE = 1 / 0.55, CART_BOWL = 1.3, CART_SOGNI = 1.2, CART_COALS = { x: -0.05, y: 1.58, z: 0.09 };
     const cart = new THREE.Group(), standIn = new THREE.Group();
     cart.add(standIn);
     const wood = new THREE.MeshStandardMaterial({ color: "#6a4526", roughness: 0.9 });
@@ -3155,10 +3155,43 @@ export class World {
     };
     part(new THREE.BoxGeometry(1.9, 0.12, 2), wood, 0, 0.4, 0);
     part(new THREE.CylinderGeometry(0.85, 0.4, 0.5, 20), iron, 0, 0.83, 0);
+    // Its fire stands in the bowl, whose rim is 1.08 up.
+    const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.7, 0.3, 0.62);
+    fire.position.set(0, 1.08, 0);
+    this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
+    cart.add(fire);
+    // A glow over the fire, small enough to leave the deck its own colour.
+    const glow = glowSprite("#ffb040", 2.4, 0.24);
+    glow.position.set(0, 2, 0);
+    cart.add(glow);
+    // Its own light warms whoever stands by it; set high and kept low, so it does not bleach the deck under it.
+    const light = new THREE.PointLight("#ffb050", 3, 14, 1.6);
+    light.position.set(0, 3, 0);
+    cart.add(light);
     const wheels: THREE.Object3D[] = [], embers: THREE.MeshStandardMaterial[] = [];
     withModel("dark-harvest/harvest-cart", (o) => {
       cart.remove(standIn);
       cart.add(o);
+      // The Sogni cart (a plank trolley with a tall iron brazier) is drawn whole, a size up so it fills its two
+      // tiles, with its wheels set out onto the rails; its fire sits in its coals, higher than the old bowl's.
+      // (Told apart from the code-built wagon by that one's "harvest_fire" ember bed.)
+      let built = false;
+      o.traverse((n) => {
+        const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m && m.name === "harvest_fire") built = true;
+      });
+      if (!built) {
+        o.scale.setScalar(CART_SOGNI);
+        o.traverse((n) => {
+          if (!/^wheel_\d/.test(n.name)) return;
+          n.position.z = (Math.sign(n.position.z) * RAIL_GAUGE) / CART_SOGNI;
+          wheels.push(n);
+        });
+        fire.position.set(CART_COALS.x * CART_SOGNI, CART_COALS.y * CART_SOGNI, CART_COALS.z * CART_SOGNI);
+        glow.position.set(fire.position.x, fire.position.y + 0.9, fire.position.z);
+        light.position.y = fire.position.y + 1.9;
+        return;
+      }
       // The kit's cart is a narrow wagon, two long and one wide. Here it fills two tiles by two: its deck and
       // frame are drawn out sideways to the square, its fire bowl grown to suit and kept round, and its wheels
       // set out onto the rails. (Once for the model: every round's cart shares the one shape.)
@@ -3187,19 +3220,6 @@ export class World {
         geo.computeBoundingSphere();
       });
     });
-    // Its fire stands in the bowl, whose rim is 1.08 up.
-    const fire = particles(this.low ? 60 : 140, "#ffd070", "#ff4a10", 0.7, 1.7, 0.3, 0.62);
-    fire.position.set(0, 1.08, 0);
-    this.timeUniforms.push((fire.material as THREE.ShaderMaterial).uniforms.uTime as { value: number });
-    cart.add(fire);
-    // A glow over the fire, small enough to leave the deck its own colour.
-    const glow = glowSprite("#ffb040", 2.4, 0.24);
-    glow.position.set(0, 2, 0);
-    cart.add(glow);
-    // Its own light warms whoever stands by it; set high and kept low, so it does not bleach the deck under it.
-    const light = new THREE.PointLight("#ffb050", 3, 14, 1.6);
-    light.position.set(0, 3, 0);
-    cart.add(light);
     cart.visible = false;
     g.add(cart);
     this.harvest = { cart, yaw: 0, wheels, embers, at: null, arches: null, marks: [], leaps: [], shapes: new Map(), rings: new Map() };
