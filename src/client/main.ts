@@ -1072,7 +1072,8 @@ function renderHarvest() {
   // A gaze stole points (Ladi, 21 Dec): the mask that landed it and the one it landed on are told, once a tick.
   if (snap.tick !== hvStolenTick) {
     hvStolenTick = snap.tick;
-    const name = (id: number) => snap!.players.find((q) => q.id === id)?.name;
+    // (By the room's list: whoever was sent home is out of sight by now.)
+    const name = (id: number) => room?.players.find((q) => q.id === id)?.name ?? snap!.players.find((q) => q.id === id)?.name;
     for (const k of snap.harvest.stolen ?? []) {
       if (k.by === me) toast(`Stole ${k.points} points${name(k.who) ? ` from ${name(k.who)}` : ""}`);
       else if (k.who === me) toast(`${name(k.by) ?? "A mask"} stole ${k.points} points from your guild`);

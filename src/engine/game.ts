@@ -2798,7 +2798,6 @@ export class Game {
       if (q.hv.defUntil > this.tick) {
         if (burned.includes(q.id)) continue;
         burned.push(q.id);
-        this.harvestSteal(p, q);
         // (A cage takes two: catching a defender three times over is a lot to ask of it.)
         q.hv.flames -= h.kind === "cage" ? HARVEST.cageBurn : 1;
         if (q.hv.flames > 0) {
@@ -2806,6 +2805,7 @@ export class Game {
           q.hurtBy = "eye";
           continue;
         }
+        // (A defender's light is no gatherer's haul: hitting one, even out, steals nothing. Ladi, 21 Dec.)
       } else this.harvestSteal(p, q);
       this.harvestHome(q);
     }

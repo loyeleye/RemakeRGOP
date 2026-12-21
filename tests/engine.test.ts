@@ -4795,21 +4795,27 @@ describe("Dark Harvest roles", () => {
     expect([HARVEST.flames, HARVEST.cageBurn]).toEqual([3, 2]);
   });
 
-  it("each rival a mask's gaze lands on, sent home or burned, gives 5 of their guild's points to the mask's guild, never taking a score below 0", () => {
+  it("each rival gatherer a mask's gaze sends home gives 5 of their guild's points to the mask's guild, never taking a score below 0; a defender it hits gives none", () => {
     const g = start(), spot = clear(g, 7);
     const m = mask(g, 1, spot.x, spot.y, "cage");
-    const caught = set(g, 5, spot.x + 2, spot.y), burned = defender(g, 6, spot.x - 2, spot.y);
-    expect(caught.guild).toBe(burned.guild);
-    expect(caught.guild).not.toBe(m.guild);
-    g.scores[caught.guild] = 7;
-    g.scores[m.guild] = 10;
+    // A gatherer, and a defender on their last flame: both go home, and only the gatherer's guild pays.
+    const caught = set(g, 5, spot.x + 2, spot.y), last = defender(g, 6, spot.x - 2, spot.y);
+    last.hv!.flames = 1;
+    expect([caught.guild, last.guild]).toEqual([1, 1]);
+    expect(m.guild).toBe(0);
+    g.scores[1] = 7;
+    g.scores[0] = 10;
     g.command(1, { hv: { k: "release" } });
     steps(g, 1 + MASK.cage.charge);
-    expect(sentHome(g, 5)).toBe(true);
-    expect(burned.hv!.flames).toBe(HARVEST.flames - HARVEST.cageBurn);
-    // Five from the first, and the two left from the second.
-    expect([g.scores[caught.guild], g.scores[m.guild]]).toEqual([0, 17]);
-    expect(g.snapshotFor(5).harvest!.stolen!.map((k) => [k.who, k.by, k.points]).sort()).toEqual([[5, 1, 5], [6, 1, 2]]);
+    expect([sentHome(g, 5), sentHome(g, 6)]).toEqual([true, true]);
+    expect([g.scores[1], g.scores[0]]).toEqual([2, 15]);
+    expect(g.snapshotFor(5).harvest!.stolen!.map((k) => [k.who, k.by, k.points])).toEqual([[5, 1, 5]]);
+    // Caught again with two points left, the guild gives the two.
+    steps(g, HARVEST.cageShown + 2);
+    set(g, 5, spot.x + 2, spot.y);
+    g.command(1, { hv: { k: "release" } });
+    steps(g, 1 + MASK.cage.charge);
+    expect([g.scores[1], g.scores[0]]).toEqual([0, 17]);
     expect(HARVEST.steal).toBe(5);
   });
 

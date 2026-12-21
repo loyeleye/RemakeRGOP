@@ -80,8 +80,8 @@ export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" 
  * the gaze holds for `gazeHold` more ticks, sweeping `gazeSweep` degrees a tick, and on each of them
  * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces
  * (Ladi, 21 Dec: longer and wider than the Evil Eye's 6 tiles and 35 degrees, so masks catch more easily):
- * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze). Each rival it lands on,
- * sent home or burned, moves `steal` points from their guild to the mask's (Ladi, 21 Dec), never taking a score below 0.
+ * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze). Each rival gatherer it sends
+ * home moves `steal` points from their guild to the mask's (Ladi, 21 Dec), never taking a score below 0; a defender, none.
  * It can jump: it gathers for `jumpCharge` ticks, leaps up to `jump` tiles to ground in its own
  * quarter, and can't again for `jumpEvery` ticks (none, since Ladi took the wait off on 21 Dec). Standing
  * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck
