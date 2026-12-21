@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BONFIRE, FOE_ENERGY, Game, ROUND_TICKS, type JoinSpec } from "../src/engine/game.js";
 import { shrineFor } from "../src/engine/maps.js";
+import { Tile } from "../src/engine/board.js";
 import { BOT_HARD, BOT_MEDIUM, botCommand } from "../src/engine/bot.js";
 
 const duo: JoinSpec[] = [
@@ -96,6 +97,9 @@ describe("rival orbs", () => {
   it("the owner's staff wins its own orb back from a rival's push", () => {
     const g = new Game(shrineFor("ember-quarry", 2), duo, 4, 6);
     const w = g.wisps.find((q) => q.guild === 0)!;
+    // On open ground, two tiles clear either side (where it spawned may have a pillar beside it).
+    const open = g.shrine.spawnField.find((s) => [-2, -1, 0, 1, 2].every((dx) => g.board.tile({ x: s.x + dx, y: s.y } as never) === Tile.Floor) && !g.wisps.some((o) => o !== w && Math.abs(o.pos.y - s.y) <= 1 && Math.abs(o.pos.x - s.x) <= 3))!;
+    w.pos = w.prev = open;
     const [a, b] = g.players as [Game["players"][number], Game["players"][number]];
     // Put both next to the orb, the rival first in order so it touches first each tick.
     b.order = -1;
