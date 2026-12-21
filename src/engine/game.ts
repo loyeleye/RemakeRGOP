@@ -1263,7 +1263,9 @@ export class Game {
         hurtBy: null,
       });
     });
-    if (this.opts.powerups) this.tokenSpots = this.fairSpots();
+    // Harvest Cross roams the whole island, so its items can turn up anywhere on it: its tiles fair
+    // to every start are only two small patches either side of the bonfire.
+    if (this.opts.powerups) this.tokenSpots = gm.harvest ? this.openSpots() : this.fairSpots();
     if (gm.maze) this.growMaze();
     else this.pairStones();
     if (opts.bonfire) {
@@ -2597,7 +2599,15 @@ export class Game {
     const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
     const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
     if (spots.length === 0) return null;
-    const at = spots[this.rng.int(spots.length)]!;
+    let at = spots[this.rng.int(spots.length)]!;
+    if (this.shrine.gimmicks.harvest && this.tokens.length) {
+      // Spread out: of a few spots drawn at random, the one farthest from the items already down.
+      const gap = (q: Pt) => Math.min(...this.tokens.map((t) => cheb(q, t)));
+      for (let i = 0; i < 5; i++) {
+        const q = spots[this.rng.int(spots.length)]!;
+        if (gap(q) > gap(at)) at = q;
+      }
+    }
     this.lastKind = kind;
     this.tokens.push({ id: this.tokenIds++, kind, x: at.x, y: at.y, until: this.tick + POWER.tokenLife });
     return kind;
@@ -3675,6 +3685,19 @@ export class Game {
     const best = Math.min(...spread);
     if (!Number.isFinite(best)) return field.slice();
     return field.filter((_, i) => spread[i]! <= best + 2);
+  }
+
+  /** Every tile a lamplighter can walk to from the first start, outside the brazier's ring. */
+  private openSpots(): Pt[] {
+    const start = this.shrine.starts[0]?.[0];
+    if (!start) return this.fairSpots();
+    const d = this.walkDistances(start), W = this.board.width, out: Pt[] = [];
+    for (let y = 0; y < this.board.height; y++)
+      for (let x = 0; x < W; x++) {
+        const q = pt(x, y);
+        if (d[y * W + x]! > 0 && !this.board.inBankZone(q) && this.board.passable(q, Mover.Walker)) out.push(q);
+      }
+    return out.length ? out : this.fairSpots();
   }
 
   /** Walking steps from one tile to every other (-1 where you can't walk). */

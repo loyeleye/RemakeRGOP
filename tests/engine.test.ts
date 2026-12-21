@@ -4878,6 +4878,27 @@ describe("Dark Harvest roles", () => {
   });
 });
 
+describe("Dark Harvest: items turn up all over the island", () => {
+  it("in every quarter, near and far, not only on the tiles fair to both starts", () => {
+    const roster = [1, 2].map((id) => ({ id, guild: (id - 1) as 0 | 1, name: `P${id}` }));
+    const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, powerups: true, roundTicks: 20000 });
+    const c = g.board.center, seen = new Map<number, Pt>();
+    for (let i = 0; i < 3000; i++) {
+      g.step();
+      for (const t of g.tokens) seen.set(t.id, { x: t.x, y: t.y });
+    }
+    const at = [...seen.values()];
+    expect(at.length).toBeGreaterThan(40);
+    const quarters = new Set(at.map((q) => (q.x >= c.x ? 1 : 0) + (q.y >= c.y ? 2 : 0)));
+    expect(quarters.size).toBe(4);
+    // No one spot used over and over, and they range from near the bonfire to far out.
+    expect(new Set(at.map((q) => `${q.x},${q.y}`)).size).toBeGreaterThan(at.length * 0.9);
+    const far = at.map((q) => Math.hypot(q.x - c.x, q.y - c.y));
+    expect(Math.min(...far)).toBeLessThan(50);
+    expect(Math.max(...far)).toBeGreaterThan(75);
+  });
+});
+
 describe("Dark Harvest: no offspring stands on the cross, an Evil Eye item's included", () => {
   const roster = [1, 2, 3, 4].map((id) => ({ id, guild: (id < 3 ? 0 : 1) as 0 | 1, name: `P${id}` }));
   const start = () => new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, powerups: true, roundTicks: 5000 });
