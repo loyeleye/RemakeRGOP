@@ -2,6 +2,7 @@
 // fire and the wisps' own glow. Three.js with bloom. Game state comes in as snapshots; this
 // file only draws them.
 
+import { PutOut, PUT_OUT_LOOK } from "./putOutFx";
 import * as THREE from "three";
 import { TokenFx } from "./tokenFx.js";
 import { BonfireFx } from "./bonfireFx.js";
@@ -422,6 +423,9 @@ function maskModel(kind: MaskKind): { scene: THREE.Object3D; clips: THREE.Animat
   const have = rigModels.get(MASK_MODELS[kind]);
   return have && !Array.isArray(have) ? have : null;
 }
+/** The cage model's charge clip was made for a six-tick charge; the held catch and the fall after it share it out. */
+const CAGE_CLIP_TICKS = 6;
+
 /**
  * How each mask is drawn: its size against its model's own, how high its player's name sits over it, and how wide the
  * ring in its guild's colour is under it.
@@ -1646,6 +1650,9 @@ interface PoseState {
   clip: string;
   oneShotUntil: number;
   cheerUntil: number;
+  /** Dark Harvest: a mask they put out. Their strike plays until `strikeUntil`, turned to `strikeFace`. */
+  strikeUntil: number;
+  strikeFace: number;
   staffBone: THREE.Object3D | null;
   /** Where the lantern sits in the staff bone's own space. */
   lanternOnBone: THREE.Vector3;
@@ -1671,7 +1678,7 @@ function newPose(): PoseState {
   const hurtCol = new THREE.Color("#ff3030");
   return {
     last: -1, phase: 0, stride: 0, run: 0, pull: 0, push: 0, hurt: 0, hurtAt: -99, hurtCol, staffTop: null, hand: null,
-    mixer: null, actions: new Map(), clip: "", oneShotUntil: 0, cheerUntil: 0, staffBone: null, lanternOnBone: new THREE.Vector3(), legs: [],
+    mixer: null, actions: new Map(), clip: "", oneShotUntil: 0, cheerUntil: 0, strikeUntil: 0, strikeFace: 0, staffBone: null, lanternOnBone: new THREE.Vector3(), legs: [],
     u: {
       uPhase: { value: 0 },
       uStride: { value: 0 },
@@ -1851,6 +1858,9 @@ export class World {
   private offspring = new Map<number, { root: THREE.Group; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction>; clip: string; eye: THREE.MeshStandardMaterial | null; face: number; leapUntil: number; lastTick: number; squat: number }>();
   /** Dark Harvest's fist, needle eye and cage, by the player wearing each. */
   private masks = new Map<number, MaskRig>();
+  /** Dark Harvest: masks going into the light, and which downs (player and tick) have been started. */
+  private putOuts: PutOut[] = [];
+  private putOutSeen = new Set<string>();
   private bugs = new Map<number, { root: THREE.Group; body: THREE.Object3D | null; mixer: THREE.AnimationMixer | null; light: THREE.PointLight; core: THREE.Vector3; hang: THREE.Vector3; face: number; guild: number; carrying: boolean }>();
   private bugClock = 0;
   /** Bugs playing their burst clip, and the sparkle bursts they left. */
@@ -3357,15 +3367,16 @@ export class World {
     // farther), a line a tile wide for the needle eye, a ring round the cage. Faint while the eye charges, brightening
     // as it does, and bright for as long as the gaze is on. Over each stands the story mode's lens, bending what is
     // seen through it more and more as the eye charges, with motes of light drawn in to the eye (`k`, 0 to 1).
-    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number; k: number }[] = [];
+    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number; k: number; len: number }[] = [];
     for (const p of st.snap.players) {
       const h = p.hv;
       if (h?.role !== "mask" || h.charge === undefined || h.gazed) continue;
       const kind = h.kind ?? "standard";
-      const done = 1 - Math.max(0, h.charge - st.t) / MASK[kind].charge;
-      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * done, k: 0.85 * done });
+      // (A cage's catch held, and so not yet charging: faint, at however far it reaches so far.)
+      const done = h.held !== undefined ? 0 : 1 - Math.max(0, h.charge - st.t) / MASK[kind].charge;
+      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * done, k: 0.85 * done, len: h.reach ?? MASK[kind].len });
     }
-    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31), k: 1 });
+    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31), k: 1, len: z.len });
     const used = new Map<MaskKind, number>();
     for (const k of gazes) {
       let pool = hv.shapes.get(k.kind);
@@ -3385,6 +3396,9 @@ export class World {
       shape.visible = true;
       shape.position.set(this.worldX(b, k.x), this.groundY(b, k.x, k.y) + 0.14, this.worldZ(b, k.y));
       shape.rotation.y = -k.face;
+      // Each shape is made at its mask's full reach; a cage's ring is drawn as far as its catch was held for.
+      const fit = k.len / MASK[k.kind].len;
+      shape.scale.set(fit, 1, fit);
       // The cage's ring is a rim, its second piece, round a floor that only shows clearly as it comes down: whoever
       // stands in it, and the cage's own arms, have to stay in plain sight.
       const lens = shape.userData.lens as THREE.Mesh | undefined, motes = shape.userData.motes as THREE.Sprite[] | undefined;
@@ -3597,10 +3611,16 @@ export class World {
         else to("idle", 0.2);
         if (h.gazed) heat = 1.4;
       } else {
-        // The cage: its hands creep out and its eye opens over the eight ticks, then its arms snap in like bars.
-        // It holds them shut for the moment it stays seen after.
+        // The cage: its hands creep out as its catch is held, its eye opens once it is let go, then its arms snap in
+        // like bars. It holds them shut for the moment it stays seen after. (The clip was made for a six-tick charge:
+        // the hold takes its first half, however long it is held, and the three ticks after it the second.)
         if (h.gazed && newTick) (shoot("catch"), (rig.fired = true));
-        if (h.charge !== undefined) (hold("charge", charged * sec), (rig.fired = false), (heat = Math.max(0, (charged - HARVEST.cageUnseen) / (k.charge - HARVEST.cageUnseen))));
+        if (h.charge !== undefined) {
+          const held = h.held !== undefined, part = held ? 0.5 * Math.min(1, (h.held! + tt) / HARVEST.cageHold) : 0.5 + 0.5 * Math.min(1, charged / k.charge);
+          hold("charge", part * CAGE_CLIP_TICKS * sec);
+          rig.fired = false;
+          heat = held ? 0 : charged / k.charge;
+        }
         else if (rig.fired && !h.unseen && moved === 0) (hold("catch", time - rig.at, 0.04), (heat = 1));
         else (to(moved > 0 ? "walk" : "idle", 0.3), (rig.fired = false));
         // Its own guild sees it faint while rivals see nothing. To a rival it fades in as it opens.
@@ -3631,6 +3651,47 @@ export class World {
       this.dropMask(r);
       this.masks.delete(id);
     }
+  }
+
+  /**
+   * Dark Harvest: a mask newly down (a defender put it out, PUT_OUT_LOOK). Its model, the Leaper's or its own,
+   * goes to the fade from where it stood; the defender plays their strike, turned to it.
+   */
+  private startPutOuts(st: DrawState, time: number) {
+    if (!st.snap.harvest) {
+      if (this.putOutSeen.size) this.putOutSeen.clear();
+      return;
+    }
+    const b = st.shrine.board;
+    for (const p of st.snap.players) {
+      const h = p.hv;
+      if (h?.role !== "down") continue;
+      const since = st.snap.tick - (HARVEST.down - (h.left ?? 0)), key = `${p.id}:${since}`;
+      if (this.putOutSeen.has(key)) continue;
+      this.putOutSeen.add(key);
+      // Only one that has just gone down: a viewer who comes in late doesn't see it again.
+      if (st.snap.tick - since > 1) continue;
+      let body: { root: THREE.Object3D; mixer: THREE.AnimationMixer; actions: Record<string, THREE.AnimationAction> } | null = null;
+      let drop = () => {};
+      const m = this.masks.get(p.id), o = this.offspring.get(100000 + p.id);
+      if (m) {
+        this.masks.delete(p.id);
+        (body = m), (drop = () => this.dropMask(m));
+      } else if (o) {
+        this.offspring.delete(100000 + p.id);
+        (body = o), (drop = () => void this.scene.remove(o.root));
+      }
+      const pos = body ? body.root.position.clone() : new THREE.Vector3(this.worldX(b, p.x), this.groundY(b, p.x, p.y), this.worldZ(b, p.y));
+      const by = h.by !== undefined ? this.players.get(h.by) : undefined;
+      let from: THREE.Vector3 | null = null;
+      if (by) {
+        from = by.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+        by.anim.strikeUntil = time + PUT_OUT_LOOK.strike;
+        by.anim.strikeFace = Math.atan2(pos.x - by.root.position.x, pos.z - by.root.position.z);
+      }
+      this.putOuts.push(new PutOut(this.scene, GLOW, time, pos, from, body, drop));
+    }
+    if (this.putOutSeen.size > 200) this.putOutSeen.clear();
   }
 
   private newMask(kind: MaskKind, model: { scene: THREE.Object3D; clips: THREE.AnimationClip[] }, face: number, tick: number): MaskRig {
@@ -7264,7 +7325,7 @@ export class World {
     s.run = approach(s.run, running ? 1 : 0, 8, dt);
     const reaching = p.beam !== null;
     s.pull = approach(s.pull, reaching && p.mode === "pull" ? 1 : 0, 9, dt);
-    s.push = approach(s.push, reaching && p.mode === "push" ? 1 : 0, 9, dt);
+    s.push = approach(s.push, (reaching && p.mode === "push") || time < s.strikeUntil ? 1 : 0, time < s.strikeUntil ? 30 : 9, dt);
     if (p.hurt && p.hurt.at !== s.hurtAt && tick - p.hurt.at < 3) {
       s.hurtAt = p.hurt.at;
       s.hurt = 1;
@@ -7278,7 +7339,11 @@ export class World {
     if (s.mixer) {
       // Rigged: clips do the moving. One-shots (push, hurt) play out; loops follow what the player is doing.
       const pushing = reaching && p.mode === "push";
-      if (hit > 0.97 && s.clip !== "hurt") {
+      if (time < s.strikeUntil) {
+        // Dark Harvest: the staff driven into a mask's back.
+        if (s.clip !== "push") this.playClip(s, "push");
+        s.oneShotUntil = s.strikeUntil;
+      } else if (hit > 0.97 && s.clip !== "hurt") {
         this.playClip(s, "hurt");
         s.oneShotUntil = time + 0.6;
       } else if (pushing && s.clip !== "push" && time >= s.oneShotUntil) {
@@ -7891,6 +7956,8 @@ export class World {
       );
     }
 
+    // Dark Harvest: a mask put out by a defender is taken from those drawn below, and goes into the light.
+    this.startPutOuts(st, time);
     // Evil Eye offspring: the run 4 model. Asleep it lies stunned; awake it walks after its target,
     // leaps on a jump, and stands still to stare while its eye charges, the eye glowing hotter.
     const seenO = new Set<number>();
@@ -7970,6 +8037,8 @@ export class World {
     }
     for (const [id, r] of this.offspring) if (!seenO.has(id)) (this.scene.remove(r.root), this.offspring.delete(id));
     this.drawMasks(st, time, tokenDt);
+    for (const f of this.putOuts) f.step(time, tokenDt);
+    this.putOuts = this.putOuts.filter((f) => !f.done);
 
     // Fetcher lantern bugs: they bob and lean into their flight, and a carried wisp hangs
     // under its lantern, full size and full light. A bug is at most half a lamplighter, wings included.
@@ -8099,7 +8168,7 @@ export class World {
       const car = ci >= 0 ? this.village?.caravans[ci] : undefined;
       rig.root.visible = true;
       // Dark Harvest: behind the arch, coming down, or masked, the lamplighter isn't there to see.
-      if (p.hv && (p.hv.role === "picking" || p.hv.role === "choosing" || p.hv.role === "landing" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
+      if (p.hv && (p.hv.role === "picking" || p.hv.role === "choosing" || p.hv.role === "landing" || p.hv.role === "down" || (p.hv.role === "mask" && (maskModel(p.hv.kind ?? "standard") || (this.harvest ? roamerModel : offspringModel))))) rig.root.visible = false;
       if (car) {
         // The wagon seats four: you, if you are aboard, and the first aboard besides. The rest ride unseen.
         const all = st.snap.caravans![ci]!.riders;
@@ -8140,8 +8209,9 @@ export class World {
       } else if (p.beam !== null && wispPos.get(p.beam)) {
         const t = wispPos.get(p.beam)!;
         face = Math.atan2(t.x - wx, t.z - wz);
-      } else if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
-      rig.facing = lerpAngle(rig.facing, face, aloft ? 0.5 : 0.18);
+      } else if (time < rig.anim.strikeUntil) face = rig.anim.strikeFace;
+      else if (moving) face = Math.atan2(p.x - p.px, p.y - p.py);
+      rig.facing = lerpAngle(rig.facing, face, aloft ? 0.5 : time < rig.anim.strikeUntil ? 0.4 : 0.18);
       // Their guild just banked a wisp: a little celebration once they're standing still.
       if (st.snap.banks.some((e) => e.guild === p.guild && st.snap.tick - e.tick <= 1) && rig.anim.cheerUntil < time) rig.anim.cheerUntil = time + 1.6;
       // (Legs that were folded to sit go back to how their clip left them, before it runs again.)
@@ -8400,7 +8470,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, cam: Camera, st: DrawSt
     const foot = footY(pl.id), p = cam.toScreen(x, y, look.tall + foot);
     if (pl.hv && mine) {
       const role = pl.hv.role;
-      if (role === "picking" || role === "choosing" || role === "landing") continue;
+      if (role === "picking" || role === "choosing" || role === "landing" || role === "down") continue;
       if (role === "mask") {
         // Gathering to leap: a meter over it fills until it goes. Everyone who sees the mask sees its meter.
         if (pl.hv.jump !== undefined) {

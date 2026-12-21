@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -891,7 +891,7 @@ export interface GameSnapshot {
      */
     marks: { x: number; y: number; left: number; jump?: true; by?: number }[];
     /** Gazes that went off this tick: from where, and which way. */
-    gazes: { x: number; y: number; face: number; kind: MaskKind }[];
+    gazes: { x: number; y: number; face: number; kind: MaskKind; len: number }[];
     /** Each guild's curtained arch. */
     arches: { x: number; y: number; guild: Guild }[];
   };
@@ -900,9 +900,10 @@ export interface GameSnapshot {
      * Dark Harvest: their role and its clocks, in ticks left. A mask's `charge` is until its eye is charged (the
      * whole count while it still turns to face its aim), `gazed` is set on each tick its gaze is on, `jump` is
      * until it leaps, `leapt` the tick it does, and `jumpIn` until it may jump again.
+     * `by` is the defender who put a mask out, while it is down.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; hum?: boolean; post?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; by?: number; face: number; hum?: boolean; post?: boolean; charge?: number; held?: number; reach?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -2659,7 +2660,7 @@ export class Game {
   cart: { i: number; pi: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
   private rails: Pt[] = [];
   private harvestBanked: { x: number; y: number; guild: Guild; points: number }[] = [];
-  private harvestGazes: { x: number; y: number; face: number; kind: MaskKind }[] = [];
+  private harvestGazes: { x: number; y: number; face: number; kind: MaskKind; len: number }[] = [];
   /** Each guild's curtained arch (null for a guild that isn't playing). */
   arches: (Pt | null)[] = [];
 
@@ -2717,7 +2718,8 @@ export class Game {
   harvestSeesPlayer(p: Lamplighter, q: Lamplighter): boolean {
     const plan = this.shrine.gimmicks.harvest, c = this.board.center;
     if (!plan || p.id === q.id) return true;
-    if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask") return false;
+    // (A mask just put out is seen where it fell for its first two ticks down, as in the snapshot.)
+    if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask" && !(q.hv.role === "down" && this.tick - q.hv.since <= 1)) return false;
     if (q.guild === p.guild && (p.hv?.role !== "mask" || harvestQuarter(plan, q.pos.x - c.x, q.pos.y - c.y) === p.hv.quarter)) return true;
     if (q.hv && q.guild !== p.guild && !this.maskShows(q.hv)) return false;
     if (!this.harvestSees(p, q.pos)) return false;
@@ -2781,15 +2783,19 @@ export class Game {
    */
   private gazeOn(p: Lamplighter, h: HarvestRole, burned: number[]) {
     h.gazed = this.tick;
-    this.harvestGazes.push({ x: p.pos.x, y: p.pos.y, face: h.face, kind: h.kind });
+    // (A cage reaches as far as it was held for.)
+    const len = (h.kind === "cage" ? h.charge?.reach : undefined) ?? MASK[h.kind].len;
+    this.harvestGazes.push({ x: p.pos.x, y: p.pos.y, face: h.face, kind: h.kind, len });
     // A cage comes down over what is under it, whatever stands between. The others look along the ground.
-    const hit = (at: Pt) => inMaskGaze(h.kind, p.pos, h.face, at) && (MASK[h.kind].gaze === "round" || this.board.canSee(p.pos, at));
+    const hit = (at: Pt) => inMaskGaze(h.kind, p.pos, h.face, at, len) && (MASK[h.kind].gaze === "round" || this.board.canSee(p.pos, at));
     for (const q of this.players) {
       if (q.guild === p.guild || !q.hv || q.hv.role !== "gatherer" || !hit(q.pos)) continue;
       if (q.hv.defUntil > this.tick) {
         if (burned.includes(q.id)) continue;
         burned.push(q.id);
-        if (--q.hv.flames > 0) {
+        // (A cage takes two: catching a defender three times over is a lot to ask of it.)
+        q.hv.flames -= h.kind === "cage" ? HARVEST.cageBurn : 1;
+        if (q.hv.flames > 0) {
           q.hurtAt = this.tick;
           q.hurtBy = "eye";
           continue;
@@ -2800,10 +2806,17 @@ export class Game {
     if (MASK[h.kind].eats) for (const w of [...this.wisps]) if (w.guild !== p.guild && hit(w.pos)) this.eatWisp(w);
   }
 
-  /** Do rivals see this mask? All but the cage, always. A cage only from a couple of ticks into its charge until a moment after it ends. */
+  /** A cage lets go of its held catch: it will come down `charge` ticks from now, as wide as it was held for. */
+  private cageLetGo(h: HarvestRole) {
+    const g = h.charge!;
+    g.reach = cageReach(this.tick - (g.held ?? this.tick));
+    g.at = this.tick + MASK.cage.charge;
+  }
+
+  /** Do rivals see this mask? All but the cage, always. A cage only once its held catch is let go, until a moment after it comes down. */
   maskShows(h: HarvestRole): boolean {
     if (h.role !== "mask" || h.kind !== "cage") return true;
-    return this.tick < h.shown || (h.charge !== null && h.charge.at !== null && this.tick >= h.charge.at - (MASK.cage.charge - HARVEST.cageUnseen));
+    return this.tick < h.shown || (h.charge !== null && h.charge.at !== null);
   }
 
   /** Ground a mask of this quarter can stand on. */
@@ -2893,10 +2906,14 @@ export class Game {
     return {
       role: h.role,
       kind: h.role === "gatherer" ? undefined : h.kind,
+      by: h.role === "down" ? h.by : undefined,
       ride: h.ride ? true : undefined,
       post: (h.role === "gatherer" && !h.ride && this.linePosts.size > 0 && this.linePostNear(p.pos) !== null) || undefined,
       face: h.face,
       charge: h.charge ? (h.charge.at === null ? MASK[h.kind].charge : Math.max(0, h.charge.at - this.tick)) : undefined,
+      // A cage's catch: the ticks it has been held so far, while it is; and how far it reaches (so far, while held).
+      held: h.kind === "cage" && h.charge && h.charge.at === null ? this.tick - (h.charge.held ?? this.tick) : undefined,
+      reach: h.kind === "cage" && h.charge ? (h.charge.reach ?? cageReach(this.tick - (h.charge.held ?? this.tick))) : undefined,
       gazed: h.gazed === this.tick || undefined,
       jump: h.jump ? Math.max(0, h.jump.at - this.tick) : undefined,
       leapt: h.jumped === this.tick || undefined,
@@ -3067,6 +3084,7 @@ export class Game {
           if (isBehind(t.pos, t.hv.face, p.pos)) {
             t.hv.role = "down";
             t.hv.since = this.tick;
+            t.hv.by = p.id;
             t.hv.charge = null;
             t.hv.jump = null;
             t.hv.dash = null;
@@ -3131,7 +3149,7 @@ export class Game {
     }
     if (h.back >= 0) {
       // Taking the mask off: five ticks stood still. Any other order calls it off.
-      if (act?.kind === "walk" || o?.k === "gaze" || o?.k === "jump" || o?.k === "dash" || o?.k === "eat") h.back = -1;
+      if (act?.kind === "walk" || o?.k === "gaze" || o?.k === "release" || o?.k === "jump" || o?.k === "dash" || o?.k === "eat") h.back = -1;
       else {
         halt();
         if (this.tick - h.back >= HARVEST.back) {
@@ -3164,13 +3182,24 @@ export class Game {
         if (!samePt(to, p.pos)) h.face = Math.atan2(to.y - p.pos.y, to.x - p.pos.x);
         h.charge = { to, at: this.tick + k.charge, burned: [] };
       } else if (!h.charge) {
-        // The cage's has no aim: it opens over where it stands. Asked again while it charges, it just goes on.
-        h.charge = { to: p.pos, at: this.tick + k.charge, burned: [] };
+        // The cage's has no aim: it opens over where it stands, and is held, unseen, until it is let go (below).
+        // Asked again while it is held or coming down, it just goes on.
+        h.charge = { to: p.pos, at: null, burned: [], held: this.tick };
       }
       h.jump = null;
       h.dash = null;
       h.eat = null;
       halt();
+    } else if (o?.k === "release") {
+      if (h.kind === "cage") {
+        // Let go: it shows, and comes down `charge` ticks later, as wide as it was held for. With nothing held, a tap.
+        if (!h.charge) h.charge = { to: p.pos, at: null, burned: [], held: this.tick };
+        if (h.charge.at === null) this.cageLetGo(h);
+        h.jump = null;
+        h.dash = null;
+        h.eat = null;
+        halt();
+      }
     } else if (o?.k === "jump") {
       // Not while the last jump is still in its legs: the order is lost, and what it was doing goes on.
       if (k.jumps && this.tick >= h.jumped + HARVEST.jumpEvery) {
@@ -3273,6 +3302,11 @@ export class Game {
     if (h.charge) {
       const g = h.charge;
       if (k.gaze !== "cone") {
+        // A cage held at its widest for `cageGrace` ticks more lets go by itself: it can't hide for ever.
+        if (g.at === null) {
+          if (this.tick - (g.held ?? this.tick) >= HARVEST.cageHold + HARVEST.cageGrace) this.cageLetGo(h);
+          return true;
+        }
         // The needle's line and the cage's ring are fixed when they are asked for: they charge, go off once, and are done.
         if (this.tick >= g.at!) {
           this.gazeOn(p, h, g.burned);
@@ -4566,9 +4600,11 @@ export class Game {
       const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
       const hidden = (p: GameSnapshot["players"][number]) =>
         inGrass(plan, Math.round(p.x) - c.x, Math.round(p.y) - c.y) && Math.max(Math.abs(p.x - self.x), Math.abs(p.y - self.y)) > (self.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee);
-      // Someone in the arch, coming down or struck out is nowhere to be seen (but by themselves).
+      // Someone in the arch, coming down or struck out is nowhere to be seen (but by themselves). A mask just put
+      // out is seen where it fell for its first two ticks down, for whoever can see the spot, so it can be seen to go.
       // So is a rival's cage, until it shows itself.
-      const out = (p: GameSnapshot["players"][number]) => !!p.hv && ((p.hv.role !== "gatherer" && p.hv.role !== "mask") || (!!p.hv.unseen && p.guild !== guild));
+      const fell = (h: NonNullable<GameSnapshot["players"][number]["hv"]>) => h.role === "down" && (h.left ?? 0) >= HARVEST.down - 1;
+      const out = (p: GameSnapshot["players"][number]) => !!p.hv && ((p.hv.role !== "gatherer" && p.hv.role !== "mask" && !fell(p.hv)) || (!!p.hv.unseen && p.guild !== guild));
       // To a mask the cross is a blinding light: it sees nothing on a band or past one, its own guild's
       // lamplighters, masks and wisps included. Everyone else always knows where their own guild is.
       const blind = self.hv?.role === "mask" ? self.hv.quarter : undefined;
