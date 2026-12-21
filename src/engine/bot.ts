@@ -940,7 +940,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       }
       if (!h.charge && under && cheb(under.pos, me.pos) <= 1 && samePt(under.pos, under.prev) && rand() >= style.sloppiness) {
         // Nobody has seen it. Right on top of someone standing still, it comes down. (Someone on the move would be
-        // out from under it long before its seven ticks were up: it goes on following them, which costs it nothing.)
+        // out from under it long before its six ticks were up: it goes on following them, which costs it nothing.)
         my.idle = 0;
         my.lost = { at: under.pos, tick: game.tick };
         return gaze(me.pos, `harvest cage: coming down over ${under.name}`);

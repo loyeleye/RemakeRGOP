@@ -4739,7 +4739,7 @@ describe("Dark Harvest roles", () => {
     expect(gazing(g)).toBe(false);
     g.step();
     expect(sees(6)).toBe(false);
-    expect([MASK.cage.charge, MASK.cage.len, HARVEST.cageUnseen, HARVEST.cageHear]).toEqual([7, 3, 4, 10]);
+    expect([MASK.cage.charge, MASK.cage.len, HARVEST.cageUnseen, HARVEST.cageHear]).toEqual([6, 3, 3, 10]);
   });
 
   it("a cage that walks off in the middle of its charge catches nobody: unseen still if it hadn't shown itself, and seen a moment longer if it had", () => {
@@ -5563,7 +5563,7 @@ describe("Thornwood Maze", () => {
     }
     expect(g.eyes.length).toBe(MAZE.roamers);
     expect(g.wisps.length).toBe(8);
-    // Seen: it stands and charges for its 7 ticks before its gaze lands.
+    // Seen: it stands and charges for its 6 ticks before its gaze lands.
     const e = g.eyes[0]!, p = g.players[0]!;
     const next = DIRS.map((d) => pt(e.pos.x + d.x * 2, e.pos.y + d.y * 2)).find((q) => g.board.passable(q, Mover.Walker) && g.board.canSee(e.pos, q))!;
     const where = g.players.map((q) => pt(q.pos.x, q.pos.y));
