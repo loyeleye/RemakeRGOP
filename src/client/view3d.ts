@@ -423,6 +423,9 @@ function maskModel(kind: MaskKind): { scene: THREE.Object3D; clips: THREE.Animat
   const have = rigModels.get(MASK_MODELS[kind]);
   return have && !Array.isArray(have) ? have : null;
 }
+/** The cage model's charge clip was made for a six-tick charge; the held catch and the fall after it share it out. */
+const CAGE_CLIP_TICKS = 6;
+
 /**
  * How each mask is drawn: its size against its model's own, how high its player's name sits over it, and how wide the
  * ring in its guild's colour is under it.
@@ -3364,15 +3367,16 @@ export class World {
     // farther), a line a tile wide for the needle eye, a ring round the cage. Faint while the eye charges, brightening
     // as it does, and bright for as long as the gaze is on. Over each stands the story mode's lens, bending what is
     // seen through it more and more as the eye charges, with motes of light drawn in to the eye (`k`, 0 to 1).
-    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number; k: number }[] = [];
+    const gazes: { kind: MaskKind; x: number; y: number; face: number; glow: number; k: number; len: number }[] = [];
     for (const p of st.snap.players) {
       const h = p.hv;
       if (h?.role !== "mask" || h.charge === undefined || h.gazed) continue;
       const kind = h.kind ?? "standard";
-      const done = 1 - Math.max(0, h.charge - st.t) / MASK[kind].charge;
-      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * done, k: 0.85 * done });
+      // (A cage's catch held, and so not yet charging: faint, at however far it reaches so far.)
+      const done = h.held !== undefined ? 0 : 1 - Math.max(0, h.charge - st.t) / MASK[kind].charge;
+      gazes.push({ kind, x: p.x, y: p.y, face: h.face, glow: 0.1 + 0.26 * done, k: 0.85 * done, len: h.reach ?? MASK[kind].len });
     }
-    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31), k: 1 });
+    for (const z of sh.gazes) gazes.push({ kind: z.kind, x: z.x, y: z.y, face: z.face, glow: 0.74 + 0.16 * Math.sin(time * 31), k: 1, len: z.len });
     const used = new Map<MaskKind, number>();
     for (const k of gazes) {
       let pool = hv.shapes.get(k.kind);
@@ -3392,6 +3396,9 @@ export class World {
       shape.visible = true;
       shape.position.set(this.worldX(b, k.x), this.groundY(b, k.x, k.y) + 0.14, this.worldZ(b, k.y));
       shape.rotation.y = -k.face;
+      // Each shape is made at its mask's full reach; a cage's ring is drawn as far as its catch was held for.
+      const fit = k.len / MASK[k.kind].len;
+      shape.scale.set(fit, 1, fit);
       // The cage's ring is a rim, its second piece, round a floor that only shows clearly as it comes down: whoever
       // stands in it, and the cage's own arms, have to stay in plain sight.
       const lens = shape.userData.lens as THREE.Mesh | undefined, motes = shape.userData.motes as THREE.Sprite[] | undefined;
@@ -3604,10 +3611,16 @@ export class World {
         else to("idle", 0.2);
         if (h.gazed) heat = 1.4;
       } else {
-        // The cage: its hands creep out and its eye opens over the eight ticks, then its arms snap in like bars.
-        // It holds them shut for the moment it stays seen after.
+        // The cage: its hands creep out as its catch is held, its eye opens once it is let go, then its arms snap in
+        // like bars. It holds them shut for the moment it stays seen after. (The clip was made for a six-tick charge:
+        // the hold takes its first half, however long it is held, and the three ticks after it the second.)
         if (h.gazed && newTick) (shoot("catch"), (rig.fired = true));
-        if (h.charge !== undefined) (hold("charge", charged * sec), (rig.fired = false), (heat = Math.max(0, (charged - HARVEST.cageUnseen) / (k.charge - HARVEST.cageUnseen))));
+        if (h.charge !== undefined) {
+          const held = h.held !== undefined, part = held ? 0.5 * Math.min(1, (h.held! + tt) / HARVEST.cageHold) : 0.5 + 0.5 * Math.min(1, charged / k.charge);
+          hold("charge", part * CAGE_CLIP_TICKS * sec);
+          rig.fired = false;
+          heat = held ? 0 : charged / k.charge;
+        }
         else if (rig.fired && !h.unseen && moved === 0) (hold("catch", time - rig.at, 0.04), (heat = 1));
         else (to(moved > 0 ? "walk" : "idle", 0.3), (rig.fired = false));
         // Its own guild sees it faint while rivals see nothing. To a rival it fades in as it opens.
