@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { HARVEST, MASK, MASK_KINDS, quarterOf, type MaskKind } from "../engine/harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, quarterOf, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -180,12 +180,12 @@ function render() {
 const BOT_LEVEL_LABELS: Record<BotLevelName, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 /** A bot's own level picker and co-op switch. Only the host can change them; co-op needs a guildmate. */
-function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement {
+function botControls(p: LobbyPlayer, host: boolean, alone: boolean, noCoop = false): HTMLElement {
   const box = document.createElement("span");
   box.className = "bot-set";
   const level = p.botLevel ?? "medium";
   if (!host) {
-    box.textContent = `${BOT_LEVEL_LABELS[level]}${p.coop && !alone ? " · co-op" : ""}`;
+    box.textContent = `${BOT_LEVEL_LABELS[level]}${p.coop && !alone && !noCoop ? " · co-op" : ""}`;
     return box;
   }
   // Tap the level to cycle it; tap co-op to switch it. Plain lit text, no form fields.
@@ -201,9 +201,10 @@ function botControls(p: LobbyPlayer, host: boolean, alone: boolean): HTMLElement
   co.type = "button";
   co.className = "tog";
   co.textContent = "co-op";
-  co.title = alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
-  co.setAttribute("aria-pressed", String(!!p.coop && !alone));
-  co.disabled = alone;
+  // Dark Harvest and Bonfire bots play their own way, so co-op is greyed out there (it still plays in the others).
+  co.title = noCoop ? "Co-op doesn't play in Dark Harvest or Bonfire" : alone ? "Co-op needs a guildmate" : "Play as a team with its guild";
+  co.setAttribute("aria-pressed", String(!!p.coop && !alone && !noCoop));
+  co.disabled = alone || noCoop;
   co.onclick = () => link?.send({ t: "botset", id: p.id, coop: !p.coop });
   box.append(lv, co);
   return box;
@@ -267,7 +268,7 @@ function renderLobby() {
           nm.append(st);
         }
         li.append(body, nm);
-        if (p.bot) li.append(botControls(p, host, ps.length < 2));
+        if (p.bot) li.append(botControls(p, host, ps.length < 2, room.match?.mode === "harvest" || room.match?.mode === "bonfire"));
       }
       slots.push(li);
     }
@@ -314,6 +315,11 @@ function renderLobby() {
   const gold = $<HTMLInputElement>("golden");
   gold.disabled = !host;
   gold.checked = !!m.golden;
+  // The mask timer only means something in Dark Harvest.
+  $("opt-masktimer").hidden = m.mode !== "harvest";
+  const timer = $<HTMLInputElement>("mask-timer");
+  timer.disabled = !host;
+  timer.checked = m.maskTimer !== false;
   $("opt-target").hidden = m.mode !== "score";
   // Bonfire runs longer than a timed round, so the slider's ends move with the match type.
   const ownLen = m.mode === "bonfire" ? shrineFor(room.shrine, room.teams, room.seed).bonfireRange : undefined;
@@ -917,7 +923,7 @@ function maskStats(kind: MaskKind): [string, string][] {
   const k = MASK[kind];
   const secs = ((k.charge * TICK_MS) / 1000).toFixed(1).replace(/\.0$/, "");
   return [
-    ["Pace", k.run >= 3 ? "Fast" : k.run === 2 ? "Runs" : "Slow"],
+    ["Pace", k.run >= 3 ? "Fast" : k.run === 2 ? "Runs" : k.run > 1 ? "Brisk" : "Slow"],
     ["Gaze", `${k.len} tiles, ${k.gaze === "round" ? "all round" : k.gaze === "line" ? "a thin line" : "a wide cone"}`],
     ["Charge", `${secs}s`],
   ];
@@ -1002,6 +1008,16 @@ function harvestTap(sx: number, sy: number): boolean {
   }
   if (h.role === "landing" || h.role === "down") return true;
   if (h.role === "mask") {
+    // A gaze under way is locked in: a tap can't walk you out of it by accident. The wide gaze's tap turns it;
+    // only G, S or the Stop button calls it off.
+    if (h.charge !== undefined) {
+      hvAim = null;
+      if (MASK[h.kind ?? "standard"].gaze === "cone") {
+        act({ hv: { k: "gaze", ...at } });
+        hvSteer = { ...at, at: performance.now() };
+      } else toast(`Your ${h.kind === "cage" ? "catch" : "gaze"} is locked in. G, S or Stop calls it off`);
+      return true;
+    }
     if (hvAim === "gaze" || hvAim === "jump" || hvAim === "dash") {
       act({ hv: { k: hvAim, ...at } });
       hvAim = null;
@@ -1113,14 +1129,20 @@ function renderHarvest() {
   else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
-    chip = { name: MASK_NAMES[kind].name, face: kind };
+    const lockedWhy = `Not while your ${kind === "cage" ? "catch" : "gaze"} is under way. G, S or Stop calls it off`;
+    // With the mask timer on, the chip counts down to the mask coming off by itself.
+    const secs = h.time !== undefined ? hvSecs(h.time) : undefined;
+    chip = h.time !== undefined ? { name: MASK_NAMES[kind].name, face: kind, sub: "off in", secs, left: part(h.time, MASK_TIME[kind]), tone: secs! <= 10 ? "red" : undefined, low: secs! <= 10 } : { name: MASK_NAMES[kind].name, face: kind };
     if (off) {
       chip = { name: "Mask off in", face: kind, secs: hvSecs(h.back), left: part(h.back, HARVEST.back) };
       need = "Any order calls it off";
     } else if (stuck) {
       chip = { name: "Stuck", face: kind, secs: hvSecs(h.stuck), left: part(h.stuck, HARVEST.fistStuck), tone: "red" };
       need = "You caught nobody, and your back is open";
-    } else if (kind === "cage") chip.sub = h.unseen ? "unseen" : "seen";
+    } else if (h.eat !== undefined) {
+      // Eating a wisp from beside it: the bar fills as it goes down.
+      chip = { name: "Eating", face: kind, secs: hvSecs(h.eat), left: 1 - part(h.eat, HARVEST.eat) };
+    } else if (kind === "cage" && h.time === undefined) chip.sub = h.unseen ? "unseen" : "seen";
     if (need) {
       // Said already.
     } else if (hvAim === "gaze") need = kind === "needle" ? `${tap} where to look: a line ${k.len} tiles long and one wide` : gazing ? `${tap} where to turn your gaze` : `${tap} where to gaze`;
@@ -1128,25 +1150,27 @@ function renderHarvest() {
     else if (hvAim === "dash") need = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
     else if (h.jump !== undefined) need = "Gathering to leap…";
     else if (h.wind !== undefined) need = "Winding up…";
-    else if (gazing && kind === "cage") need = h.unseen ? "Opening. They can hear you, not see you yet" : "They see you now. A step calls it off";
-    else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${tap} to walk away`;
-    else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "Aim turns it" : "It follows your mouse"}; ${touch ? "tap" : "click"} to walk away`;
+    else if (gazing && kind === "cage") need = h.unseen ? "Opening. They can hear you, not see you yet. Stop calls it off" : "They see you now. Stop calls it off";
+    else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${touch ? "Stop" : "G or S"} calls it off`;
+    else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "A tap turns it" : "It follows your mouse"}; ${touch ? "Stop" : "G or S"} calls it off`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
     else if (kind === "cage") idle = h.unseen ? `Rivals see you only at the end of a catch, but hear it within ${HARVEST.cageHear} tiles. It takes whoever is within ${k.len}` : "They can still see you, for a moment";
     else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
     // Left to right, the one used most last: it lies in the corner, under the thumb.
-    btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck, why: off ? "The mask is already coming off" : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
+    btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck || gazing, why: off ? "The mask is already coming off" : gazing ? lockedWhy : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
     if (k.jumps) {
       const wait = h.jumpIn !== undefined;
-      btns.push({ k: "jump", label: "Jump", ico: "jump", key: "J", tip: `Leap up to ${HARVEST.jump} tiles`, on: hvAim === "jump", off: wait, why: `Jump is ready again in ${hvSecs(h.jumpIn)}s`, badge: wait ? `${hvSecs(h.jumpIn)}` : undefined, left: wait ? 1 - part(h.jumpIn, HARVEST.jumpEvery) : h.jump !== undefined ? 1 - part(h.jump, HARVEST.jumpCharge) : undefined });
+      btns.push({ k: "jump", label: "Jump", ico: "jump", key: "J", tip: `Leap up to ${HARVEST.jump} tiles`, on: hvAim === "jump", off: wait || gazing, why: gazing && !wait ? lockedWhy : `Jump is ready again in ${hvSecs(h.jumpIn)}s`, badge: wait ? `${hvSecs(h.jumpIn)}` : undefined, left: wait ? 1 - part(h.jumpIn, HARVEST.jumpEvery) : h.jump !== undefined ? 1 - part(h.jump, HARVEST.jumpCharge) : undefined });
     }
     if ((hvAim === "jump" && ((h.jumpIn !== undefined && h.jump === undefined) || !k.jumps)) || (hvAim === "dash" && kind !== "fist")) hvAim = null;
-    if (kind === "fist") btns.push({ k: "dash", label: "Dash", ico: "dash", key: "D", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: stuck, why: "Stuck for a moment" });
+    if (kind === "fist") btns.push({ k: "dash", label: "Dash", ico: "dash", key: "D", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: stuck || gazing, why: gazing ? lockedWhy : "Stuck for a moment" });
     // The ring on the eye fills as it charges. The cage's gaze has no aim: its button sets it going where it
     // stands. The others are aimed with the next tap.
     const charged = gazing ? 1 - part(h.charge, k.charge) : undefined;
-    if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Open over where you stand. About ${Math.round((k.charge * TICK_MS) / 1000)} seconds later, everyone and every wisp within ${k.len} tiles is caught`, off: gazing, why: "Already opening", badge: gazing ? `${hvSecs(h.charge)}` : undefined, left: charged });
+    // Under way, the gaze is locked in, and its own button (G) is the one way out, with S.
+    if (gazing) btns.push({ k: "stop", label: "Stop", ico: kind === "cage" ? "cage" : "eye", key: "G", big: true, tip: `Call off your ${kind === "cage" ? "catch" : "gaze"}`, badge: `${hvSecs(h.charge)}`, left: charged });
+    else if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Open over where you stand. About ${Math.round((k.charge * TICK_MS) / 1000)} seconds later, everyone and every wisp within ${k.len} tiles is caught`, off: gazing, why: "Already opening", badge: gazing ? `${hvSecs(h.charge)}` : undefined, left: charged });
     else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", ico: "eye", key: "G", big: true, tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
     else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", ico: "eye", key: "G", big: true, tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
   } else {
@@ -1289,7 +1313,8 @@ $("hv-bar").addEventListener("click", (e) => {
     tentDone = false;
     wearAsked = 0;
     hvAim = null;
-  } else if (k === "unmask") act({ hv: { k: "unmask" } });
+  } else if (k === "stop") act({ action: { kind: "idle" } });
+  else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
   else if (k === "catch" && mine) act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
   // One press, and the closest wisp of yours within reach goes: no second click when a mask is on you.
@@ -1763,9 +1788,14 @@ const stick = $("stick");
 const knob = stick.querySelector<HTMLElement>(".knob")!;
 let stickDir: [number, number] | null = null;
 let stickTimer = 0;
+/** Dark Harvest: my mask's gaze (or catch) is under way, and nothing but G, S or Stop calls it off. */
+const hvGazing = () => {
+  const h = hvMine()?.hv;
+  return h?.role === "mask" && h.charge !== undefined;
+};
 const stickWalk = () => {
   const p = snap?.players.find((q) => q.id === me);
-  if (!p || !stickDir || !room) return;
+  if (!p || !stickDir || !room || hvGazing()) return;
   const b = shrineFor(room.shrine, room.teams, room.seed).board;
   const to = { x: Math.max(0, Math.min(b.width - 1, p.x + stickDir[0] * 3)), y: Math.max(0, Math.min(b.height - 1, p.y + stickDir[1] * 3)) };
   act({ action: { kind: "walk", to } });
@@ -1804,7 +1834,7 @@ const stickEnd = () => {
   clearInterval(stickTimer);
   const p = snap?.players.find((q) => q.id === me);
   // Let go and you stop where you are.
-  if (stickDir && p) act({ action: { kind: "walk", to: { x: p.x, y: p.y } } });
+  if (stickDir && p && !hvGazing()) act({ action: { kind: "walk", to: { x: p.x, y: p.y } } });
   stickDir = null;
 };
 stick.addEventListener("pointerup", stickEnd);
@@ -2193,6 +2223,7 @@ function applyPerf() {
 $<HTMLInputElement>("match-len").onchange = (e) => link?.send({ t: "match", seconds: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("match-target").onchange = (e) => link?.send({ t: "match", target: Number((e.target as HTMLInputElement).value) });
 $<HTMLInputElement>("golden").onchange = (e) => link?.send({ t: "match", golden: (e.target as HTMLInputElement).checked });
+$<HTMLInputElement>("mask-timer").onchange = (e) => link?.send({ t: "match", maskTimer: (e.target as HTMLInputElement).checked });
 $<HTMLSelectElement>("match-mode").onchange = (e) => link?.send({ t: "match", mode: (e.target as HTMLSelectElement).value as MatchMode });
 $<HTMLSelectElement>("teams").onchange = (e) => {
   const n = Number((e.target as HTMLSelectElement).value);

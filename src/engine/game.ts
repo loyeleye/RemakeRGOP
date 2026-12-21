@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, archOf, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -625,6 +625,8 @@ export interface GameOptions {
   harvest?: boolean;
   /** Golden wisp: every 30 s one wisp turns golden and is worth 5. */
   golden?: boolean;
+  /** Dark Harvest: each mask comes off by itself after its own time (MASK_TIME). On unless set false. */
+  maskTimer?: boolean;
   /** Inventory slots per lamplighter (default: 2 on the maps built for Bonfire, 1 elsewhere). */
   slots?: number;
   /** How often each random power-up turns up, as ratios of each other (the item screen; 0 or missing is off). Default: all alike. */
@@ -900,7 +902,7 @@ export interface GameSnapshot {
      * until it leaps, `leapt` the tick it does, and `jumpIn` until it may jump again.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; hum?: boolean; post?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; hum?: boolean; post?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -2368,11 +2370,15 @@ export class Game {
     }
   }
 
-  /** A tick of walking down `p.path`. `pace`, when given, is the most tiles it covers at a run, whatever else would hurry it. */
+  /**
+   * A tick of walking down `p.path`. `pace`, when given, is the most tiles it covers at a run, whatever else would
+   * hurry it. A pace between whole tiles is kept on average: 1.5 is a tile one tick and two the next.
+   */
   private walk(p: Lamplighter, pace?: number) {
     // Dark Harvest: the light bands are the highway, a run on one is a tile a tick quicker.
     const hw = this.cart && this.onBand(p.pos) ? HARVEST.bandRun : 2;
-    const quick = pace ?? (p.speedUntil > this.tick ? Math.max(POWER.speedSteps, hw) : hw);
+    const at = pace === undefined ? undefined : Math.floor((this.tick + 1) * pace) - Math.floor(this.tick * pace);
+    const quick = at ?? (p.speedUntil > this.tick ? Math.max(POWER.speedSteps, hw) : hw);
     const steps = p.run && p.mudUntil <= this.tick ? quick : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       // In the maze a hedge may have grown across the way since the path was found: find another.
@@ -2902,6 +2908,7 @@ export class Game {
       unseen: (masked && !this.maskShows(h)) || undefined,
       back: h.back >= 0 ? Math.max(0, HARVEST.back - (this.tick - h.back)) : undefined,
       eat: h.eat && h.eat.since >= 0 ? Math.max(0, HARVEST.eat - (this.tick - h.eat.since)) : undefined,
+      time: masked && h.maskUntil ? left(h.maskUntil) : undefined,
       def: left(h.defUntil),
       flames: h.defUntil > this.tick ? h.flames : undefined,
       lock: left(h.lock),
@@ -2990,6 +2997,7 @@ export class Game {
           h.eat = null;
           h.back = -1;
           h.land = null;
+          h.maskUntil = this.opts.maskTimer === false ? 0 : this.tick + MASK_TIME[h.kind];
         }
         return true;
       case "mask":
@@ -3103,6 +3111,20 @@ export class Game {
     // The standard goes as any lamplighter does. The others have their own pace: a slow mask is slow whatever it carries.
     const pace = h.kind === "standard" ? undefined : k.run;
     // A fist that missed its dash lies where it stopped, facing the way it went, until it can lift again.
+    // Its time is up (the mask timer): the mask comes off where it stands, whatever it was doing, and the arch
+    // stays shut to them a while, so that the others in the guild get their turn.
+    if (h.maskUntil && this.tick >= h.maskUntil) {
+      drop();
+      halt();
+      h.role = "gatherer";
+      h.back = -1;
+      h.jump = null;
+      h.dash = null;
+      h.eat = null;
+      h.maskUntil = 0;
+      h.lock = this.tick + HARVEST.lock;
+      return true;
+    }
     if (this.tick <= h.stuck) {
       halt();
       return true;
@@ -3182,7 +3204,11 @@ export class Game {
       h.eat = null;
       p.action = act;
       p.pathGoal = null;
-    } else if (act) halt();
+    } else if (act) {
+      // Stop (S, or the gaze's own button while it is under way) calls a gaze off and stands still.
+      if (act.kind === "idle") drop();
+      halt();
+    }
     if (h.jump) {
       // Gathering: it stands and turns to where it will go, which is the tell. Then it is there.
       h.face = gazeTurned(p.pos, h.face, h.jump.to, HARVEST.gazeTurn);
