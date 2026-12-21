@@ -54,7 +54,7 @@ let cageHum: AudioBufferSourceNode | null = null;
 // Dark Harvest's masks. The Leaper is the offspring and sounds like it (the offspring pack); the fist mask is the
 // Thornwood fist (its pack). The needle eye and the cage have their own, in audio/masks.pack.json (ElevenLabs sound
 // effects made 2026-12-20, shipped inside the pack as the terms ask).
-const MASK_NAMES = ["needle-charge", "needle-fire", "needle-step", "cage-hum", "cage-drop", "cage-step"] as const;
+const MASK_NAMES = ["needle-charge", "needle-fire", "needle-step", "cage-hum", "cage-drop", "cage-step", "mask-on", "mask-off"] as const;
 type MaskName = (typeof MASK_NAMES)[number];
 let maskBuffers: Partial<Record<MaskName, AudioBuffer>> = {};
 let maskAsked = false;
@@ -81,8 +81,13 @@ function stopHum(id: number) {
   maskHums.delete(id);
 }
 
-/** What each mask in sight did between two ticks: steps, a charge starting, a gaze going off, a leap, a dash. */
+/** What each mask in sight did between two ticks: arriving, steps, a charge starting, a gaze going off, a leap, a dash,
+ *  taking the mask off. */
 function maskSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: number) {
+  // A mask arriving where its landing was marked: air sucked into a vortex, for anyone who could see the mark.
+  const marked = new Set((snap.harvest?.marks ?? []).filter((m) => !m.jump).map((m) => `${m.x},${m.y}`));
+  for (const m of prev.harvest?.marks ?? [])
+    if (!m.jump && m.left <= 1 && !marked.has(`${m.x},${m.y}`)) playMask("mask-on", m.x - mx, m.y - my);
   const was = new Map(prev.players.map((p) => [p.id, p]));
   for (const p of snap.players) {
     const h = p.hv, q = was.get(p.id), o = q?.hv;
@@ -92,6 +97,12 @@ function maskSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
     }
     const dx = p.x - mx, dy = p.y - my, kind = h.kind ?? "standard";
     const moved = Math.hypot(p.x - q.x, p.y - q.y);
+    // Taking the mask off: the vortex unwinds over the five ticks it takes, and stops short if they move.
+    if (h.back !== undefined && o.back === undefined) {
+      stopHum(p.id);
+      const off = playMask("mask-off", dx, dy);
+      if (off) maskHums.set(p.id, off);
+    } else if (h.back === undefined && o.back !== undefined) stopHum(p.id);
     // A charge begins: the Leaper's eye turns, the fist opens and hums, the needle and the cage hum their own.
     if (h.charge !== undefined && o.charge === undefined) {
       stopHum(p.id);
@@ -236,8 +247,8 @@ function fistSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
 /** Play what the offspring did between two ticks, heard from (mx, my), the player's tile. */
 export function offspringSounds(prev: GameSnapshot | null, snap: GameSnapshot, mx: number, my: number, me: number) {
   if (!ctx || !prev || prev.tick === snap.tick) return;
-  // Dark Harvest: a rival cage charging within earshot hums, from no side in particular (the player isn't told
-  // where it is), and stops when its charge does. The fist's charging hum serves; its pack is fetched in time.
+  // Dark Harvest: the masks' own sounds; and a rival cage charging within earshot hums, from no side in particular
+  // (the player isn't told where it is), and stops when its charge does.
   if (snap.harvest) (askFistPack(), askMaskPack(), maskSounds(prev, snap, mx, my));
   const heard = !!snap.players.find((p) => p.id === me)?.hv?.hum, had = !!prev.players.find((p) => p.id === me)?.hv?.hum;
   if (heard && !had) {
