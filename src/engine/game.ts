@@ -885,6 +885,8 @@ export interface GameSnapshot {
   harvest?: {
     cart: { x: number; y: number; px: number; py: number; i: number; pi: number; speed: number; shut: boolean } | null;
     banked: { x: number; y: number; guild: Guild; points: number }[];
+    /** Points a mask's gaze stole this tick (sent to the two guilds it moved between). */
+    stolen?: { x: number; y: number; from: Guild; to: Guild; who: number; by: number; points: number }[];
     /**
      * Where a mask is about to come down, and the ticks left: through the arch, or (`jump`) at the end of a leap.
      * `by` is whose it is, so that they are always shown their own; nobody else is sent it.
@@ -1326,6 +1328,7 @@ export class Game {
     this.tick++;
     this.banks = [];
     this.harvestBanked = [];
+    this.harvestStolen = [];
     this.harvestGazes = [];
     if (this.cart) this.cartTick();
     for (const w of this.wisps) w.pullers = [];
@@ -2660,6 +2663,8 @@ export class Game {
   cart: { i: number; pi: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
   private rails: Pt[] = [];
   private harvestBanked: { x: number; y: number; guild: Guild; points: number }[] = [];
+  /** Points a mask's gaze stole this tick: where, from which guild to which, from whom and by whom. */
+  private harvestStolen: { x: number; y: number; from: Guild; to: Guild; who: number; by: number; points: number }[] = [];
   private harvestGazes: { x: number; y: number; face: number; kind: MaskKind; len: number }[] = [];
   /** Each guild's curtained arch (null for a guild that isn't playing). */
   arches: (Pt | null)[] = [];
@@ -2800,10 +2805,23 @@ export class Game {
           q.hurtBy = "eye";
           continue;
         }
-      }
+        // (A defender's light is no gatherer's haul: hitting one, even out, steals nothing. Ladi, 21 Dec.)
+      } else this.harvestSteal(p, q);
       this.harvestHome(q);
     }
     if (MASK[h.kind].eats) for (const w of [...this.wisps]) if (w.guild !== p.guild && hit(w.pos)) this.eatWisp(w);
+  }
+
+  /**
+   * A mask's gaze lands on a rival: it steals `steal` points from their guild for its own (Ladi, 21 Dec), or what
+   * they have if that is less.
+   */
+  private harvestSteal(mask: Lamplighter, from: Lamplighter) {
+    const points = Math.min(HARVEST.steal, this.scores[from.guild]!);
+    if (points <= 0) return;
+    this.scores[from.guild]! -= points;
+    this.scores[mask.guild]! += points;
+    this.harvestStolen.push({ x: from.pos.x, y: from.pos.y, from: from.guild, to: mask.guild, who: from.id, by: mask.id, points });
   }
 
   /** A cage lets go of its held catch: it will come down `charge` ticks from now, as wide as it was held for. */
@@ -4623,6 +4641,7 @@ export class Game {
         harvest: {
           cart: cart && at(cart.x, cart.y) ? cart : null,
           banked: hv.banked.filter((k) => (k.guild === guild && ours(k.x, k.y)) || at(k.x, k.y)),
+          stolen: hv.stolen?.filter((k) => k.from === guild || k.to === guild),
           marks: hv.marks.filter((m) => m.by === id || at(m.x, m.y)).map(({ by: _by, ...m }) => m),
           gazes: hv.gazes.filter((g) => at(g.x, g.y)),
           arches: hv.arches,
@@ -4741,7 +4760,7 @@ export class Game {
             },
           }
         : {}),
-      ...(this.cart ? { harvest: { cart: { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() }, banked: this.harvestBanked,
+      ...(this.cart ? { harvest: { cart: { x: this.rails[this.cart.i]!.x, y: this.rails[this.cart.i]!.y, px: this.cart.prev.x, py: this.cart.prev.y, i: this.cart.i, pi: this.cart.pi, speed: this.cartSpeed(), shut: this.cartShut() }, banked: this.harvestBanked, stolen: this.harvestStolen,
         marks: [
           ...this.players.filter((p) => p.hv?.role === "landing").map((p) => ({ x: p.hv!.land!.x, y: p.hv!.land!.y, left: Math.max(0, HARVEST.warn - (this.tick - p.hv!.since)), by: p.id })),
           ...this.jumpMarks(),
