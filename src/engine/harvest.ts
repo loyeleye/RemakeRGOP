@@ -25,7 +25,7 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
   gazeCharge: 3, gazeLen: 8, gazeCone: 45, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 3, jumpEvery: 0,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
-  fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageTap: 3, cageGrow: 2, cageHold: 6, cageGrace: 2, cageShown: 2, cageHear: 6, cageBurn: 2, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
+  fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageTap: 3, cageGrow: 2, cageHold: 6, cageGrace: 2, cageShown: 2, cageHear: 6, cageBurn: 2, steal: 5, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
 
 /**
  * The mask timer (a match setting, on unless the host turns it off): how long each mask may be worn, in ticks,
@@ -80,7 +80,8 @@ export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" 
  * the gaze holds for `gazeHold` more ticks, sweeping `gazeSweep` degrees a tick, and on each of them
  * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces
  * (Ladi, 21 Dec: longer and wider than the Evil Eye's 6 tiles and 35 degrees, so masks catch more easily):
- * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze).
+ * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze). Each rival gatherer it sends
+ * home moves `steal` points from their guild to the mask's (Ladi, 21 Dec), never taking a score below 0; a defender, none.
  * It can jump: it gathers for `jumpCharge` ticks, leaps up to `jump` tiles to ground in its own
  * quarter, and can't again for `jumpEvery` ticks (none, since Ladi took the wait off on 21 Dec). Standing
  * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck

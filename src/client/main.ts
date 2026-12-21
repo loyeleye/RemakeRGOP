@@ -932,6 +932,8 @@ let hvHover = { x: -1, y: -1, at: 0 };
 /** Where my gaze was last aimed, and when: a mouse steers it by moving. */
 let hvSteer = { x: -1, y: -1, at: 0 };
 let hvRole = "";
+/** The last tick whose stolen points I was told of. */
+let hvStolenTick = -1;
 let hvScale = 0;
 let hvZoomed = false;
 /** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), or -1 on a light band. */
@@ -1066,6 +1068,16 @@ function renderHarvest() {
     tentDone = false;
     renderMaskPick(undefined);
     return;
+  }
+  // A gaze stole points (Ladi, 21 Dec): the mask that landed it and the one it landed on are told, once a tick.
+  if (snap.tick !== hvStolenTick) {
+    hvStolenTick = snap.tick;
+    // (By the room's list: whoever was sent home is out of sight by now.)
+    const name = (id: number) => room?.players.find((q) => q.id === id)?.name ?? snap!.players.find((q) => q.id === id)?.name;
+    for (const k of snap.harvest.stolen ?? []) {
+      if (k.by === me) toast(`Stole ${k.points} points${name(k.who) ? ` from ${name(k.who)}` : ""}`);
+      else if (k.who === me) toast(`${name(k.by) ?? "A mask"} stole ${k.points} points from your guild`);
+    }
   }
   if (h.kind && h.role !== "picking") wornKind = h.kind;
   if (h.role !== hvRole) {

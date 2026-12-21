@@ -4795,6 +4795,30 @@ describe("Dark Harvest roles", () => {
     expect([HARVEST.flames, HARVEST.cageBurn]).toEqual([3, 2]);
   });
 
+  it("each rival gatherer a mask's gaze sends home gives 5 of their guild's points to the mask's guild, never taking a score below 0; a defender it hits gives none", () => {
+    const g = start(), spot = clear(g, 7);
+    const m = mask(g, 1, spot.x, spot.y, "cage");
+    // A gatherer, and a defender on their last flame: both go home, and only the gatherer's guild pays.
+    const caught = set(g, 5, spot.x + 2, spot.y), last = defender(g, 6, spot.x - 2, spot.y);
+    last.hv!.flames = 1;
+    expect([caught.guild, last.guild]).toEqual([1, 1]);
+    expect(m.guild).toBe(0);
+    g.scores[1] = 7;
+    g.scores[0] = 10;
+    g.command(1, { hv: { k: "release" } });
+    steps(g, 1 + MASK.cage.charge);
+    expect([sentHome(g, 5), sentHome(g, 6)]).toEqual([true, true]);
+    expect([g.scores[1], g.scores[0]]).toEqual([2, 15]);
+    expect(g.snapshotFor(5).harvest!.stolen!.map((k) => [k.who, k.by, k.points])).toEqual([[5, 1, 5]]);
+    // Caught again with two points left, the guild gives the two.
+    steps(g, HARVEST.cageShown + 2);
+    set(g, 5, spot.x + 2, spot.y);
+    g.command(1, { hv: { k: "release" } });
+    steps(g, 1 + MASK.cage.charge);
+    expect([g.scores[1], g.scores[0]]).toEqual([0, 17]);
+    expect(HARVEST.steal).toBe(5);
+  });
+
   it("a cage that walks off in the middle of its catch catches nobody: unseen still if it hadn't let go yet, and seen a moment longer if it had", () => {
     const g = start(), spot = clear(g, 6);
     const m = mask(g, 1, spot.x, spot.y, "cage");
