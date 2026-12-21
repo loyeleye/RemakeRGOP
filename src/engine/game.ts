@@ -3204,7 +3204,11 @@ export class Game {
       h.eat = null;
       p.action = act;
       p.pathGoal = null;
-    } else if (act) halt();
+    } else if (act) {
+      // Stop (S, or the gaze's own button while it is under way) calls a gaze off and stands still.
+      if (act.kind === "idle") drop();
+      halt();
+    }
     if (h.jump) {
       // Gathering: it stands and turns to where it will go, which is the tell. Then it is there.
       h.face = gazeTurned(p.pos, h.face, h.jump.to, HARVEST.gazeTurn);

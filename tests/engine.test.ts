@@ -3667,6 +3667,21 @@ describe("Dark Harvest roles", () => {
     expect(m.pos).toEqual(pt(spot.x - 2, spot.y));
   });
 
+  it("a stop order (S, or the gaze's own button while it is under way) calls a gaze off too, and the mask stands where it is", () => {
+    const g = start(), spot = clear(g, 8);
+    const m = mask(g, 1, spot.x, spot.y), h = m.hv!;
+    h.face = 0;
+    const rival = set(g, 5, spot.x + 3, spot.y);
+    g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
+    steps(g, HARVEST.gazeCharge - 1);
+    g.command(1, { action: { kind: "idle" } });
+    g.step();
+    expect(h.charge).toBeNull();
+    steps(g, HARVEST.gazeHold + 3);
+    expect(rival.pos).toEqual(pt(spot.x + 3, spot.y));
+    expect(m.pos).toEqual(spot);
+  });
+
   it("a mask jumps: four ticks gathering, up to ten tiles, and not again for ten seconds", () => {
     const g = start(), spot = clear(g, 8);
     const m = mask(g, 1, spot.x, spot.y), h = m.hv!;
