@@ -9,7 +9,7 @@ import { Room } from "../server/room.js";
 import { ITEM_PRESETS, ITEM_WEIGHT, MULTICAST_NOTCHES, matchPreset, multicastWeights, type ItemPreset, POWER_BLURBS, POWER_COLORS, POWER, POWER_KINDS, POWER_NAMES, TOKEN_RATES, defaultItems, powerTarget, spotOk, type ItemSettings, type PowerKind, type UseItem } from "../engine/powerups.js";
 import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
-import { armMusic, setMusic } from "./music.js";
+import { armMusic, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
 import { HARVEST, MASK, MASK_KINDS, quarterOf, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
@@ -69,6 +69,9 @@ function onServer(m: ServerMsg) {
       {
         const mine = m.snap.players.find((p) => p.id === me);
         if (mine) offspringSounds(prevSnap, m.snap, mine.x, mine.y, me);
+        // Behind a mask, from the moment it is worn until it comes off, the music is heard through it.
+        const role = mine?.hv?.role;
+        setMuffle(role === "choosing" || role === "landing" || role === "mask");
       }
       if (__DEV_NOTES__) {
         if (devTicks.length && devTicks[devTicks.length - 1]!.tick > m.snap.tick) devTicks.length = 0;
@@ -166,6 +169,7 @@ function render() {
   $("results").hidden = phase !== "results";
   // Music: the home theme on the splash, the lobby's between rounds, the shrine's own in a round.
   setMusic(!room ? "home" : phase === "countdown" || phase === "playing" ? room.shrine : "lobby");
+  if (phase !== "playing") setMuffle(false);
   if (!room) return;
   if (phase === "lobby") renderLobby();
   if (phase === "results") renderResults();
