@@ -77,13 +77,18 @@ export interface PerfStep {
   liveLobby: boolean;
   /** Butterflies and other wildlife roam the maps (src/client/wildlife.ts). */
   wildlife: boolean;
+  /**
+   * Dark Harvest's gazes are drawn with the story mode's lens, which costs a second pass of the scene while a gaze
+   * is in view: on a phone only at Max, on a computer from High (Ladi, 21 Dec: it "doesn't add much to the gameplay").
+   */
+  lens: { phone: boolean; desk: boolean };
 }
 
 export const PERF: readonly PerfStep[] = [
-  { name: "Low power", hint: "20 frames a second, soft picture, no shadows. Maps load when the round starts.", fps: 20, ratio: 1, low: true, shadows: false, preload: 0, liveLobby: false, wildlife: false },
-  { name: "Balanced", hint: "30 frames a second. The picked map loads quietly in the lobby.", fps: 30, ratio: 1.25, low: false, shadows: true, preload: 3, liveLobby: false, wildlife: false },
-  { name: "High", hint: "60 frames a second, sharp picture. The picked map loads quietly in the lobby.", fps: 60, ratio: 1.5, low: false, shadows: true, preload: 1.5, liveLobby: false, wildlife: true },
-  { name: "Max", hint: "No limits: every frame your screen can show, and the live map behind the lobby.", fps: 0, ratio: 2, low: false, shadows: true, preload: 0.5, liveLobby: true, wildlife: true },
+  { name: "Low power", hint: "20 frames a second, soft picture, no shadows. Maps load when the round starts.", fps: 20, ratio: 1, low: true, shadows: false, preload: 0, liveLobby: false, wildlife: false, lens: { phone: false, desk: false } },
+  { name: "Balanced", hint: "30 frames a second. The picked map loads quietly in the lobby.", fps: 30, ratio: 1.25, low: false, shadows: true, preload: 3, liveLobby: false, wildlife: false, lens: { phone: false, desk: false } },
+  { name: "High", hint: "60 frames a second, sharp picture. The picked map loads quietly in the lobby.", fps: 60, ratio: 1.5, low: false, shadows: true, preload: 1.5, liveLobby: false, wildlife: true, lens: { phone: false, desk: true } },
+  { name: "Max", hint: "No limits: every frame your screen can show, and the live map behind the lobby.", fps: 0, ratio: 2, low: false, shadows: true, preload: 0.5, liveLobby: true, wildlife: true, lens: { phone: true, desk: true } },
 ];
 export const PERF_DEFAULT = 2;
 
