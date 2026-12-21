@@ -1,9 +1,9 @@
-import { CART_HALF, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, isBehind, MASK, MASK_KINDS, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
 import { BONFIRE, GOLDEN, Game, MAZE, gateTurnOpen, SIGHT, mazeSight, sightOf, mazePlan, gatePhase, inBlast, NIGHT, nightAt, nightSightOf, gustLanes, gustAt, LANTERN_BURN, ROUND_TICKS, THIN_ICE, GATE_REACH, PULL_REACH, bridgeLayout, bridgesDown, steamOn, steamVents, flingOffset, lanternLayout, type JoinSpec, type Wisp } from "../src/engine/game.js";
-import { BOT_EASY, BOT_HARD, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
+import { BOT_EASY, BOT_HARD, BOT_MEDIUM, botCommand, botMask, botTraces, halfCommand, harvestStep, harvestWay, powerCommand } from "../src/engine/bot.js";
 import { allShrines, ringWalls, SHRINE_DEFS, mirrorRows, buildShrine, shrineFor, reshuffles, walksBothWays, type Shrine } from "../src/engine/maps.js";
 
 /** An empty 27x27 shrine with the given wisp spawns. */
@@ -2990,6 +2990,95 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     far.hv = { ...far.hv!, kind: "fist", charge: null };
     think(g2, 1);
     expect(intent(g2, 1)).toContain("a mask is close");
+  });
+
+  /** A rival cage four tiles (or `gap`) west of a bot on bare earth, charging from this tick: heard, not seen. */
+  const humming = (gap = 4) => {
+    const g = start();
+    const at = corner(g, (me, mask) => !grassy(g, mask) && around(me, 3).every((o) => !grassy(g, o)), gap);
+    put(g, 1, at);
+    const cage = asKind(g, 2, pt(at.x - gap, at.y), "cage");
+    wispOf(g, 0, pt(g.board.center.x + 60, g.board.center.y + 60));
+    cage.hv!.charge = { to: cage.pos, at: g.tick + MASK.cage.charge, burned: [] };
+    return { g, at, cage };
+  };
+  /** Its charge, moved on to the ticks it shows in. */
+  const show = (g: Game, cage: ReturnType<typeof asKind>) => {
+    cage.hv!.charge = { to: cage.pos, at: g.tick + MASK.cage.charge - HARVEST.cageUnseen, burned: [] };
+  };
+  const by = (g: Game, hum: "ignore" | "run" | "read") => botCommand(g, 1, { ...BOT_HARD, hum }, sure);
+  const heard = (g: Game) => botTraces(g).get(1)?.heard;
+
+  it("a hidden cage heard charging: Easy pays it no mind, Medium runs from where it stood, Hard from where the last cages it saw came down", () => {
+    expect([BOT_EASY.hum, BOT_MEDIUM.hum, BOT_HARD.hum]).toEqual(["ignore", "run", "read"]);
+    // Unseen, but within earshot.
+    const quiet = humming();
+    expect(quiet.g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(false);
+    expect(quiet.g.hearsCage(who(quiet.g, 1))).toBe(true);
+    by(quiet.g, "ignore");
+    expect(intent(quiet.g, 1)).not.toContain("a mask");
+    expect(heard(quiet.g)).toBeUndefined();
+    // Medium, and Hard with no cage seen yet: it runs, from where it stood when the hum began.
+    for (const hum of ["run", "read"] as const) {
+      const { g, at } = humming();
+      by(g, hum);
+      expect(intent(g, 1)).toContain("a mask is close");
+      expect(heard(g)).toEqual(at);
+    }
+    // Hard, having heard one and then seen it come down four tiles west: the next it hears, it thinks is there.
+    const { g, at, cage } = humming();
+    by(g, "read");
+    show(g, cage);
+    by(g, "read");
+    cage.hv!.charge = null;
+    by(g, "read");
+    expect(heard(g)).toBeUndefined();
+    put(g, 1, at);
+    cage.hv!.charge = { to: cage.pos, at: g.tick + MASK.cage.charge, burned: [] };
+    by(g, "read");
+    expect(heard(g)).toEqual(pt(at.x - 4, at.y));
+    // It remembers the last three: one more, four tiles east this time, and it splits the difference.
+    show(g, cage);
+    cage.pos = cage.prev = pt(at.x + 4, at.y);
+    show(g, cage);
+    by(g, "read");
+    cage.hv!.charge = null;
+    by(g, "read");
+    put(g, 1, at);
+    cage.hv!.charge = { to: cage.pos, at: g.tick + MASK.cage.charge, burned: [] };
+    by(g, "read");
+    expect(heard(g)).toEqual(at);
+    // Medium never learns: it runs from where it stood, whatever it has seen.
+    const m = humming();
+    for (let i = 0; i < 2; i++) {
+      botCommand(m.g, 1, BOT_MEDIUM, sure);
+      show(m.g, m.cage);
+      botCommand(m.g, 1, BOT_MEDIUM, sure);
+      m.cage.hv!.charge = null;
+      botCommand(m.g, 1, BOT_MEDIUM, sure);
+      put(m.g, 1, m.at);
+      m.cage.hv!.charge = { to: m.cage.pos, at: m.g.tick + MASK.cage.charge, burned: [] };
+    }
+    botCommand(m.g, 1, BOT_MEDIUM, sure);
+    expect(heard(m.g)).toEqual(m.at);
+  });
+
+  it("a Hard bot under a cage that shows keeps to its plan for a tick, then takes the nearest way out from under it", () => {
+    const { g, cage } = humming(2);
+    by(g, "read");
+    show(g, cage);
+    const first = by(g, "read");
+    if (intent(g, 1).includes("the cage shows")) expect(intent(g, 1)).toContain("keeping to the plan");
+    if (first) g.command(1, first);
+    g.step();
+    const me = who(g, 1);
+    expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
+    const out = by(g, "read");
+    expect(intent(g, 1)).toContain("the cage shows, out from under it");
+    const to = out?.action?.kind === "walk" ? out.action.to : me.action.kind === "walk" ? me.action.to : null;
+    expect(to).not.toBeNull();
+    expect(inRound(cage.pos, to!, MASK.cage.len)).toBe(false);
+    expect(cheb(me.pos, to!)).toBeLessThanOrEqual(4);
   });
 });
 

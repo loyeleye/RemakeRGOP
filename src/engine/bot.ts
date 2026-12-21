@@ -46,6 +46,12 @@ export interface BotStyle {
   items?: BotItems;
   /** Dark Harvest: how many places it looks at before it lands as a mask (8 if not given). */
   looks?: number;
+  /**
+   * Dark Harvest, hearing a hidden cage charge nearby: "ignore" it; "run" for cover at once; or "read" it, by
+   * where the last few cages it saw stood against it, and once one shows, take the best way out in the ticks
+   * left. ("read" if not given; with nothing seen yet it runs.)
+   */
+  hum?: "ignore" | "run" | "read";
 }
 
 /** Power-ups by level: Easy rarely strays for a token and uses items late and loosely; Hard is sharp. */
@@ -55,15 +61,15 @@ const ITEMS_HARD: BotItems = { reach: 9, use: 0.9, fumble: 0 };
 const itemsFor = (style: BotStyle): BotItems => style.items ?? ITEMS_HARD;
 
 /** Easy: Medium's straight pulls, but it stops to think for 3 to 12 ticks before each new move. (Too slow to look round before a landing.) */
-export const BOT_EASY: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, wait: [3, 12], items: ITEMS_EASY, looks: 0 };
+export const BOT_EASY: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, wait: [3, 12], items: ITEMS_EASY, looks: 0, hum: "ignore" };
 /** Medium: pulls only, along the 4 straight directions, and dawdles. Never pushes. */
-export const BOT_MEDIUM: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, items: ITEMS_MEDIUM, looks: 3 };
+export const BOT_MEDIUM: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, items: ITEMS_MEDIUM, looks: 3, hum: "run" };
 /**
  * Hard: walks to the best spot for its nearest wisp and holds it in, and pushes rivals about
  * to bank, but half its decisions are Medium ones. It never taps: juggling wisps with taps is
  * left as the trick a human can learn to beat it.
  */
-export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7, items: ITEMS_HARD };
+export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7, items: ITEMS_HARD, hum: "read" };
 export const BOT_LEVELS = { easy: BOT_EASY, medium: BOT_MEDIUM, hard: BOT_HARD } as const;
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Kept for older callers: the old "sharper bot". */
@@ -81,6 +87,8 @@ export interface BotTrace {
   team?: string;
   /** What it decided this tick, in words. */
   intent: string;
+  /** Dark Harvest: where it thinks a cage it hears, and can't see, is. */
+  heard?: Pt;
   /** Bonfire: the wisp it last set out to fetch. */
   fetch?: number;
   /** Bonfire: the ring that fetch was for. */
@@ -513,6 +521,10 @@ interface HarvestMem {
   scare: { at: Pt; tick: number } | null;
   /** Where it set out for to get out of that mask's sight, and what is there. */
   refuge: { at: Pt; why: string } | null;
+  /** A hidden cage heard charging: where the bot stood when the hum began, and the tick the cage showed (if it has). */
+  hum: { at: Pt; tick: number; shown: number } | null;
+  /** Where the last few cages it heard came down, against where it stood when each began to hum (newest last). */
+  cages: Pt[];
   /** The wisp it is taking to the cart, and the rail tile (an index into the loop) it means the cart to find it by. */
   meet: { wisp: number; j: number } | null;
   /** A long walk in hand: where it is going in the end, and the stretch of it ordered now. */
@@ -550,7 +562,7 @@ const harvestTeams = new WeakMap<Game, Map<number, HarvestTeam>>();
  * than `cartAhead` ticks ahead of it, pulls one at most `cartPull` tiles to get it there, and sets out only
  * with `cartSpare` ticks in hand.
  */
-const HV_BOT = { flee: 9, fight: 12, maskEvery: 220, maskFor: 110, bored: 80, lost: 12, word: 60, lie: 10, clear: 24, wary: 40, wide: 10, hopOver: 12, hopSaves: 5, stretch: 26, stuck: 60, stuckBy: 30, cartNews: 60, cartAhead: 45, cartPull: 9, cartSpare: 4, cageOff: [9, 10, 11, 8] };
+const HV_BOT = { flee: 9, fight: 12, maskEvery: 220, maskFor: 110, bored: 80, lost: 12, word: 60, lie: 10, clear: 24, wary: 40, wide: 10, hopOver: 12, hopSaves: 5, stretch: 26, stuck: 60, stuckBy: 30, cartNews: 60, cartAhead: 45, cartPull: 9, cartSpare: 4, cageOff: [9, 10, 11, 8], cageMemory: 3 };
 
 /** A lantern line or a pair of teleport stones, one way: come to `from` on foot and `ticks` later you are at `to`. */
 interface Hop {
@@ -656,7 +668,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   if (!mem) harvestPlans.set(game, (mem = new Map()));
   let my = mem.get(me.id);
   // Each bot's first mask comes at its own time, so a guild's bots don't all go at once.
-  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, meet: null, leg: null, stuck: new Map() }));
+  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], meet: null, leg: null, stuck: new Map() }));
   let teams = harvestTeams.get(game);
   if (!teams) harvestTeams.set(game, (teams = new Map()));
   let team = teams.get(me.guild);
@@ -979,18 +991,61 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   ];
   // (How near is too near goes by the mask: a cage, once it shows, stands still and reaches three tiles.)
   const wary = (p: Me) => (p.hv!.kind === "cage" ? MASK.cage.len + 3 : HV_BOT.flee);
-  const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= HV_BOT.flee)].sort((x, y) => near(x) - near(y))[0];
+  // A hidden cage charging close by is heard, not seen. Easy bots pay it no mind; the others run for cover; a Hard
+  // one runs from where it thinks the cage is, by where the last few it heard came down against it.
+  const hum = style.hum ?? "read";
+  const heard = hum !== "ignore" && game.hearsCage(me);
+  // (A cage it can see, it knows where it is: that is only to get clear of if it is close.)
+  const seenCage = masks.find((p) => p.hv!.kind === "cage" && p.hv!.charge !== null);
+  const caging = seenCage && near(seenCage.pos) <= MASK.cage.len + 3 ? seenCage : undefined;
+  if (!heard && !seenCage) my.hum = null;
+  else if (heard && !my.hum) my.hum = { at: me.pos, tick: game.tick, shown: -1 };
+  if (my.hum && seenCage && my.hum.shown < 0) {
+    my.hum.shown = game.tick;
+    my.cages = [...my.cages, pt(seenCage.pos.x - my.hum.at.x, seenCage.pos.y - my.hum.at.y)].slice(-HV_BOT.cageMemory);
+  }
+  if (hum === "read" && my.hum && caging && dark) {
+    // It shows for its last three ticks. The first, the bot keeps to its plan; then the best way out from under it
+    // in the two left: the nearest tile out of its reach that a run gets to in time, or else as far off as it can.
+    if (game.tick - my.hum.shown >= 1) {
+      const reach = 2 * 2;
+      let out: { at: Pt; d: number } | null = null, far: { at: Pt; from: number } | null = null;
+      for (let dy = -reach; dy <= reach; dy++)
+        for (let dx = -reach; dx <= reach; dx++) {
+          const p = pt(me.pos.x + dx, me.pos.y + dy), d = Math.max(Math.abs(dx), Math.abs(dy));
+          if (!b.inside(p) || !b.passable(p, Mover.Walker)) continue;
+          if (!inRound(caging.pos, p, MASK.cage.len)) {
+            if (!out || d < out.d) out = { at: p, d };
+          } else if (!far || cheb(p, caging.pos) > far.from) far = { at: p, from: cheb(p, caging.pos) };
+        }
+      if (out) return walk(out.at, `harvest: the cage shows, out from under it to ${off(game, out.at)}`);
+      if (far) return walk(far.at, `harvest: the cage shows, no way out in time, running anyway`);
+    } else if (my.refuge && near(my.refuge.at) >= 1) return walk(my.refuge.at, `harvest: the cage shows, keeping to the plan for now`);
+  }
+  // Where the heard cage is thought to be: where the bot stood when it began to hum, or (Hard, having seen some)
+  // that plus where the last few came down against it.
+  const guess = (): Pt | null => {
+    if (!my!.hum || seenCage) return null;
+    if (hum !== "read" || my!.cages.length === 0) return my!.hum.at;
+    const n = my!.cages.length;
+    return pt(Math.round(my!.hum.at.x + my!.cages.reduce((t, o) => t + o.x, 0) / n), Math.round(my!.hum.at.y + my!.cages.reduce((t, o) => t + o.y, 0) / n));
+  };
+  const heardAt = heard ? guess() : null;
+  note(game, me.id, { heard: heardAt ?? undefined });
+  const danger = [...masks.filter((p) => near(p.pos) <= wary(p)).map((p) => p.pos), ...marks.filter((at) => near(at) <= HV_BOT.flee), ...(heardAt ? [heardAt] : [])].sort((x, y) => near(x) - near(y))[0];
   if (danger) my.scare = { at: danger, tick: game.tick };
   const scared = my.scare ? game.tick - my.scare.tick : 9999;
   if (danger && dark) {
     my.refuge = null;
-    const fuel = style.pushy > 0 || rand() < 0.35 ? game.wisps.find((w) => w.guild === me.guild && !w.golden && near(w.pos) <= HARVEST.burnReach && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
+    // (Not for a cage that is only heard: it is somewhere close, and the bot gets out from under it.)
+    const fuel = danger !== heardAt && (style.pushy > 0 || rand() < 0.35) ? game.wisps.find((w) => w.guild === me.guild && !w.golden && near(w.pos) <= HARVEST.burnReach && game.inReach({ ...me, mode: "pull" }, w)) : undefined;
     if (fuel) {
       note(game, me.id, { intent: `harvest: burning wisp ${fuel.id} to stand and fight` });
       return { hv: { k: "burn", wisp: fuel.id } };
     }
     // In long grass, and too far off for it to see in: it doesn't know we are here. Stay down.
-    if (grassy(me.pos) && cheb(me.pos, danger) > HARVEST.grassSeeMask) {
+    // (Grass hides nobody from a cage: it takes everyone under it.)
+    if (danger !== heardAt && grassy(me.pos) && cheb(me.pos, danger) > HARVEST.grassSeeMask) {
       note(game, me.id, { intent: "harvest: hiding in the long grass, a mask is close" });
       return me.action.kind === "idle" ? null : { action: { kind: "idle" } };
     }
