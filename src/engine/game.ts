@@ -2793,7 +2793,9 @@ export class Game {
       if (q.hv.defUntil > this.tick) {
         if (burned.includes(q.id)) continue;
         burned.push(q.id);
-        if (--q.hv.flames > 0) {
+        // (A cage takes two: catching a defender three times over is a lot to ask of it.)
+        q.hv.flames -= h.kind === "cage" ? HARVEST.cageBurn : 1;
+        if (q.hv.flames > 0) {
           q.hurtAt = this.tick;
           q.hurtBy = "eye";
           continue;

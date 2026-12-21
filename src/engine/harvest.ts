@@ -25,7 +25,7 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
   gazeCharge: 3, gazeLen: 8, gazeCone: 45, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 3, jumpEvery: 0,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
-  fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageTap: 3, cageGrow: 2, cageHold: 6, cageGrace: 2, cageShown: 2, cageHear: 6, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
+  fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageTap: 3, cageGrow: 2, cageHold: 6, cageGrace: 2, cageShown: 2, cageHear: 6, cageBurn: 2, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
 
 /**
  * The mask timer (a match setting, on unless the host turns it off): how long each mask may be worn, in ticks,
@@ -55,7 +55,7 @@ export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "c
  * the wider it comes down, from `cageTap` tiles for a tap to `len` (6) after `cageHold` ticks held, a tile wider every
  * `cageGrow` ticks. Held `cageGrace` ticks past that, it lets go by itself (it can't hide for ever). Let go, it shows, and comes down `charge` ticks later over
  * everyone and every wisp within its reach, whatever stands between, and stays seen `cageShown` ticks after. So a tap
- * is 3 ticks for 3 tiles, and a full hold 9 ticks for 6. A rival lamplighter within `cageHear` tiles hears it from
+ * is 3 ticks for 3 tiles, and a full hold 9 ticks for 6. It takes `cageBurn` (2) of a defender's flames, not one (Ladi, 21 Dec). A rival lamplighter within `cageHear` tiles hears it from
  * the start of the hold, but not where.
  */
 export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {

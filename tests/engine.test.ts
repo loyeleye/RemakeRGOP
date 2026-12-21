@@ -4782,6 +4782,19 @@ describe("Dark Harvest roles", () => {
     expect(far.pos).not.toEqual(pt(spot.x + 6, spot.y));
   });
 
+  it("a cage takes two of a defender's flames, where a gaze takes one: a defender on two or fewer goes home", () => {
+    const g = start(), spot = clear(g, 7);
+    mask(g, 1, spot.x, spot.y, "cage");
+    const full = defender(g, 5, spot.x + 2, spot.y), low = defender(g, 6, spot.x - 2, spot.y);
+    low.hv!.flames = 2;
+    g.command(1, { hv: { k: "release" } });
+    steps(g, 1 + MASK.cage.charge);
+    expect(full.hv!.flames).toBe(HARVEST.flames - HARVEST.cageBurn);
+    expect(full.pos).toEqual(pt(spot.x + 2, spot.y));
+    expect(low.pos).not.toEqual(pt(spot.x - 2, spot.y));
+    expect([HARVEST.flames, HARVEST.cageBurn]).toEqual([3, 2]);
+  });
+
   it("a cage that walks off in the middle of its catch catches nobody: unseen still if it hadn't let go yet, and seen a moment longer if it had", () => {
     const g = start(), spot = clear(g, 6);
     const m = mask(g, 1, spot.x, spot.y, "cage");
