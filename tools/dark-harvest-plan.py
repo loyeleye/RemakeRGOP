@@ -21,9 +21,6 @@ for k in range(4):
   for sx in (-1,1): BRAZ.append(rot(sx*9,-36,k)); BRAZ.append(rot(sx*12,-66,k)); BRAZ.append(rot(sx*52,-82,k))
   BRAZ.append(rot(0,-51,k))
   GOLD.append(rot(0,-22,k)); GOLD.append(rot(0,-78,k)); LAND.append(rot(0,-95,k))
-# The far edge's brazier in each dark quarter, its most dangerous spot, farthest from both bands of light: it pays
-# triple (Ladi, 21 Dec). Kept out of BRAZ, which the cover and lantern lines are laid round, so they stay as drawn.
-EDGE=[rot(0,-92,k) for k in range(4)]
 def rail_pts(n=720):
   return [(RAIL*abs(math.cos(2*t))**FAT*math.sin(t), -RAIL*abs(math.cos(2*t))**FAT*math.cos(t)) for t in [2*math.pi*i/n for i in range(n+1)]]
 RAILS=rail_pts()
@@ -70,14 +67,13 @@ for i,(hx,hy) in enumerate(HOMES):
   px,py=P(ax,ay); d.rectangle([px-10,py-10,px+10,py+10],fill=(30,20,40),outline=GC[i],width=3)   # the curtained arch
   label(hx,hy-(11 if hy<0 else -8),f'Guild {i+1} home',fb,GC[i],(26,27,36))
 for (x,y) in BRAZ: ring(x,y,10,(255,61,110),3,(255,200,120))
-for (x,y) in EDGE: ring(x,y,13,(255,190,40),4,(255,225,110))
-ring(0,0,15,(255,61,110),4,(255,230,140)); label(0,4,'Centre brazier x1',fs); label(10,-90,'Edge brazier x3',fs)
+ring(0,0,15,(255,61,110),4,(255,230,140)); label(0,4,'Centre brazier x2',fs)
 for (x,y) in GOLD: ring(x,y,8,(255,214,90),3,(255,214,90))
 for (x,y) in LAND:
   px,py=P(x,y); d.line([px-9,py-9,px+9,py+9],fill=(200,90,220),width=3); d.line([px-9,py+9,px+9,py-9],fill=(200,90,220),width=3)
 cx,cy=RAILS[60]; px,py=P(cx,cy); d.rectangle([px-11,py-8,px+11,py+8],fill=(230,120,60),outline=(255,240,200),width=2)
 label(cx+9,cy-1,'Harvest Cart x3',fs)
-for nm,(x,y) in {'TOP QUARTER':(0,-72),'RIGHT QUARTER':(70,-6),'BOTTOM QUARTER':(0,70),'LEFT QUARTER':(-70,-6)}.items(): label(x,y,nm,fs,(210,212,228),(30,31,44))
+for nm,(x,y) in {'TOP QUARTER':(0,-90),'RIGHT QUARTER':(84,-6),'BOTTOM QUARTER':(0,88),'LEFT QUARTER':(-84,-6)}.items(): label(x,y,nm,fs,(210,212,228),(30,31,44))
 label(46,-46,'Light band: run faster here',fs); label(-22,-40,'Brazier x1',fs)
 
 # --- fast travel: lantern lines, a cable between two posts out in the dark, away from every brazier
@@ -121,7 +117,7 @@ if len(sys.argv)>2:
     for x in range(-C,C+1):
       if max(abs(x),abs(y))>C-2: put(x,y,'X')
       elif (x,y) in rocks and not any(abs(x-a)<=2 and abs(y-b)<=2 for a,b in POSTS): put(x,y,'#')
-  for (x,y) in BRAZ+EDGE+[(0,0)]+HOMES: put(x,y,'H')
+  for (x,y) in BRAZ+[(0,0)]+HOMES: put(x,y,'H')
   # On the four-guild board the guilds go round the corners in turn (NW, NE, SE, SW), so a quarter turn
   # carries each guild's marks onto the next guild's. With two guilds they take opposite corners (NW, SE).
   ROUND=sorted(HOMES,key=lambda h:[(-1,-1),(1,-1),(1,1),(-1,1)].index((1 if h[0]>0 else -1,1 if h[1]>0 else -1)))
@@ -134,7 +130,7 @@ if len(sys.argv)>2:
   two=[''.join({'2':'.','b':'.','4':'.','d':'.','3':'2','c':'b'}.get(c,c) for c in r) for r in rows]
   import json
   open(sys.argv[2],'w').write('// Written by tools/dark-harvest-plan.py: the Dark Harvest map as drawn. Do not edit by hand.\n'
-    +'export const DARK_HARVEST = '+json.dumps({'size':N,'home':HOME,'rail':RAIL,'band':[THIN,WIDE],'homes':HOMES,'braziers':BRAZ,'edges':EDGE,'golden':GOLD,'landings':LAND,'lines':LINES,'stones':STONES})+' as const;\n'
+    +'export const DARK_HARVEST = '+json.dumps({'size':N,'home':HOME,'rail':RAIL,'band':[THIN,WIDE],'homes':HOMES,'braziers':BRAZ,'golden':GOLD,'landings':LAND,'lines':LINES,'stones':STONES})+' as const;\n'
     +'export const DARK_HARVEST_ROWS: string[] = '+json.dumps(rows,indent=0)+';\n'
     +'export const DARK_HARVEST_TWO_ROWS: string[] = '+json.dumps(two,indent=0)+';\n')
 

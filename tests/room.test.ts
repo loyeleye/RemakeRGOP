@@ -5,7 +5,7 @@ import { HARVEST } from "../src/engine/harvest.js";
 import { Mover } from "../src/engine/board.js";
 import { allShrines, shrineFor } from "../src/engine/maps.js";
 import { botCommand } from "../src/engine/bot.js";
-import { HARVEST_SECONDS, type ServerMsg } from "../src/engine/protocol.js";
+import type { ServerMsg } from "../src/engine/protocol.js";
 import { Room, type Clock } from "../src/server/room.js";
 
 const manualClock = (): Clock & { fire(): void } => {
@@ -712,10 +712,8 @@ describe("the bot banks wisps on every shrine", () => {
     // A big Bonfire shrine is played as Bonfire, at its own length: it's only offered that way, and
     // its brazier is too far from the gates for a two-minute timed round.
     const bonfire = shrine.bonfireHold > 0;
-    // Likewise a shrine built only for Dark Harvest (Harvest Cross) is played as Dark Harvest, at its length.
-    const harvest = shrine.modes.length === 1 && shrine.modes[0] === "harvest";
-    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : harvest ? Math.round((HARVEST_SECONDS.start * 1000) / TICK_MS) : ROUND_TICKS;
-    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : harvest ? { harvest: true, roundTicks: ticks } : {};
+    const ticks = bonfire ? Math.round(((shrine.bonfireSeconds ?? 180) * 1000) / TICK_MS) : ROUND_TICKS;
+    const opts = bonfire ? { bonfire: true, roundTicks: ticks } : {};
     it(`${shrine.name}: ${bonfire ? "holds the bonfire alone" : "banks alone round the archways, but not too fast"}`, () => {
       const g = new Game(shrine, [{ id: 1, guild: 0, name: "A" }], 3, undefined, opts);
       for (let t = 0; t < ticks; t++) {
