@@ -1262,9 +1262,48 @@ function makePetals(x: number, z: number, seed: number): THREE.Group {
 
 /** Sundial: how many ticks before the shadows swing their next place shows. */
 const SUNDIAL_WARN = 5;
+/** A sundial shadow's width in the world: room for its widest, softest far end. */
+const SHADE_WIDE = 2;
 const shadeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-const shadeMat = new THREE.MeshBasicMaterial({ color: "#120c24", transparent: true, opacity: 0.72, depthWrite: false });
-const shadeNextMat = new THREE.MeshBasicMaterial({ color: "#2a2050", transparent: true, opacity: 0.25, depthWrite: false });
+let shadeTex: THREE.CanvasTexture | null = null;
+/**
+ * A sundial shadow, drawn once: crisp and dark by the dial's peg, a little wider, softer and paler
+ * toward its far end (as a real shadow's edge blurs the farther it falls), with a rounded tip.
+ * Along the picture is along the shadow; across is SHADE_WIDE world units.
+ */
+function sundialShadeTex(): THREE.CanvasTexture {
+  if (shadeTex) return shadeTex;
+  const W = 256, H = 64;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(W, H);
+  const smooth = (a: number, b: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let x = 0; x < W; x++) {
+    const u = (x + 0.5) / W;
+    // Half its width and the blur of its edge, in world units: the shadow line's tiles stay covered.
+    const half = 0.56 + 0.14 * u, blur = 0.05 + 0.2 * u;
+    const ends = smooth(0, 0.015, u) * smooth(1, 0.93, u);
+    for (let y = 0; y < H; y++) {
+      const d = Math.abs((y + 0.5) / H - 0.5) * SHADE_WIDE;
+      const edge = smooth(half + blur, half - blur, d);
+      const core = 0.82 + 0.18 * Math.max(0, 1 - (d / half) ** 2);
+      const a = edge * core * ends * (1 - 0.15 * u);
+      const i = (y * W + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+      img.data[i + 3] = Math.round(a * 255);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  shadeTex = new THREE.CanvasTexture(c);
+  shadeTex.colorSpace = THREE.SRGBColorSpace;
+  shadeTex.anisotropy = 4;
+  return shadeTex;
+}
 
 function poolMask(b: Board, kind: Tile, underBridges = false): THREE.Texture | null {
   const PX = 16;
@@ -1834,8 +1873,15 @@ export class World {
   private cracks = new Map<number, THREE.LineSegments>();
   private iceKey = "";
   private mists: THREE.Group[] = [];
-  /** Sundial shadows: what's drawn now (position and whether the next one shows) and its meshes. */
-  private shade: { key: string; group: THREE.Group } | null = null;
+  /** Sundial shadows: the pair cast now and the faint pair of where they fall next, how long each runs at each place, and where the swing has got to. */
+  private shade: {
+    group: THREE.Group;
+    now: { pivot: THREE.Group; mat: THREE.MeshBasicMaterial; sides: THREE.Mesh[] };
+    next: { pivot: THREE.Group; mat: THREE.MeshBasicMaterial; sides: THREE.Mesh[] };
+    lens: [number, number][];
+    ang: number;
+    len: number[];
+  } | null = null;
   private mossRigs = new Map<number, THREE.Group>();
   private mossHp = new Map<number, { hp: number; hit: number }>();
   private mossBits: { obj: THREE.Mesh; v: THREE.Vector3; born: number }[] = [];
@@ -5002,39 +5048,71 @@ export class World {
     return y - b.height / 2 + 0.5;
   }
 
-  /** The sundial's two shadows, and for the last few ticks a faint mark of where they fall next. */
-  private drawShade(b: Board, tick: number) {
+  /**
+   * The sundial's two shadows, and for the last few ticks a faint mark of where they fall next.
+   * When the dial moves on, the shadows swing round to their new place over a moment, rather than
+   * jumping there.
+   */
+  private drawShade(b: Board, tick: number, dt: number, time: number) {
     const period = this.gimmicks.sundial!;
     const k = sundialStep(tick, period);
     const soon = period - (tick % period) <= SUNDIAL_WARN;
-    const key = `${k}${soon ? "+" : ""}`;
-    if (this.shade?.key === key) return;
-    if (this.shade) this.shrineGroup.remove(this.shade.group);
-    const group = new THREE.Group();
-    // Each shadow is one long band from the dial's mark to the far end of its tiles, so the
-    // see-through bands never overlap themselves.
-    const lay = (step: number, mat: THREE.Material, y: number) => {
-      const c = b.center;
-      for (const a of [(step * Math.PI) / 4, (step * Math.PI) / 4 + Math.PI]) {
-        const ux = Math.cos(a), uy = Math.sin(a);
-        let far = SUNDIAL_FROM;
-        for (const p of sundialTiles(b, step)) {
-          const along = (p.x - c.x) * ux + (p.y - c.y) * uy;
-          if (along > 0) far = Math.max(far, along);
-        }
-        const from = SUNDIAL_FROM - 0.5, len = far + 0.5 - from;
-        const m = new THREE.Mesh(shadeGeo, mat);
-        m.scale.set(len, 1, 1.25);
-        m.rotation.y = -a;
-        const mid = from + len / 2;
-        m.position.set(this.worldX(b, c.x) + ux * mid, y, this.worldZ(b, c.y) + uy * mid);
-        group.add(m);
-      }
+    const c = b.center;
+    if (!this.shade) {
+      // How far each of the two shadows runs at each of the eight places: to the end of its tiles.
+      const lens = Array.from({ length: 8 }, (_, step) => {
+        const tiles = sundialTiles(b, step);
+        return [0, Math.PI].map((turn) => {
+          const a = (step * Math.PI) / 4 + turn;
+          const ux = Math.cos(a), uy = Math.sin(a);
+          let far = SUNDIAL_FROM;
+          for (const p of tiles) {
+            const along = (p.x - c.x) * ux + (p.y - c.y) * uy;
+            const across = Math.abs(-(p.x - c.x) * uy + (p.y - c.y) * ux);
+            if (along > 0 && across < 1) far = Math.max(far, along);
+          }
+          return far + 0.5 - (SUNDIAL_FROM - 0.5);
+        }) as [number, number];
+      });
+      const pair = (color: string, opacity: number, y: number) => {
+        const mat = new THREE.MeshBasicMaterial({ color, map: sundialShadeTex(), transparent: true, opacity, depthWrite: false });
+        const pivot = new THREE.Group();
+        pivot.position.set(this.worldX(b, c.x), y, this.worldZ(b, c.y));
+        const sides = [0, 1].map((s) => {
+          const m = new THREE.Mesh(shadeGeo, mat);
+          m.rotation.y = s ? Math.PI : 0;
+          pivot.add(m);
+          return m;
+        });
+        return { pivot, mat, sides };
+      };
+      const now = pair("#120c24", 0.9, 0.04);
+      const next = pair("#2a2050", 0.3, 0.035);
+      const group = new THREE.Group();
+      group.add(now.pivot, next.pivot);
+      this.shrineGroup.add(group);
+      this.shade = { group, now, next, lens, ang: (k * Math.PI) / 4, len: [...lens[k]!] };
+    }
+    const sh = this.shade;
+    const place = (p: typeof sh.now, ang: number, len: readonly number[]) => {
+      p.pivot.rotation.y = -ang;
+      p.sides.forEach((m, s) => {
+        m.scale.set(len[s]!, 1, SHADE_WIDE);
+        m.position.x = (s ? -1 : 1) * (SUNDIAL_FROM - 0.5 + len[s]! / 2);
+      });
     };
-    lay(k, shadeMat, 0.04);
-    if (soon) lay((k + 1) % 8, shadeNextMat, 0.035);
-    this.shrineGroup.add(group);
-    this.shade = { key, group };
+    // Swing the shortest way round to where the dial says, easing in.
+    const want = (k * Math.PI) / 4;
+    const turn = ((((want - sh.ang) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    const ease = Math.min(1, dt * 9);
+    sh.ang = Math.abs(turn) < 0.002 ? want : sh.ang + turn * ease;
+    sh.len = sh.len.map((l, s) => l + (sh.lens[k]![s]! - l) * ease);
+    place(sh.now, sh.ang, sh.len);
+    sh.next.pivot.visible = soon;
+    if (soon) {
+      place(sh.next, ((k + 1) * Math.PI) / 4, sh.lens[(k + 1) % 8]!);
+      sh.next.mat.opacity = 0.22 + 0.12 * Math.sin(time * 5);
+    }
   }
 
   // -------------------------------------------------------------- the static shrine
@@ -7636,7 +7714,7 @@ export class World {
       for (const pl of this.plates) pl.glow.emissiveIntensity += ((on.has(pl.i) ? 1.6 : 0.1) - pl.glow.emissiveIntensity) * 0.2;
     }
     if (st.snap.ice) this.drawThinIce(b, st.snap.ice);
-    if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick);
+    if (this.gimmicks.sundial) this.drawShade(b, st.snap.tick, dt, time);
     const steam = this.gimmicks.steam;
     if (steam) {
       // A cloud over each vent: it swells when the vent puffs and thins away when it stops.
