@@ -2906,7 +2906,8 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
   });
 
   it("a cage walks right up to someone, unseen, and comes down when it is on top of them and they are standing still; it holds while they are under it", () => {
-    const g = start(), at = open(g);
+    // (Away from the light, so a Hard cage has no light for them to run to, to set its trap by.)
+    const g = start(), at = find(g, (q) => Array.from({ length: 16 * 10 }, (_, i) => pt(q.x - 2 + (i % 16), q.y - 3 + Math.floor(i / 16))).every((o) => dark(g, o) && !grassy(g, o) && g.canLand(o)) && Array.from({ length: 21 * 21 }, (_, i) => pt(q.x - 10 + (i % 21), q.y - 10 + Math.floor(i / 21))).every((o) => !g.board.inside(o) || dark(g, o)));
     const cage = asKind(g, 1, at, "cage"), rival = who(g, 2);
     wispOf(g, 1, away(g));
     const order = () => {
@@ -2914,13 +2915,14 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
       return think(g, 1);
     };
     const down = { hv: { k: "gaze", x: at.x, y: at.y } };
-    // Four tiles off: it walks at them. They don't see it coming.
-    put(g, 2, pt(at.x + 4, at.y));
+    // Six tiles off: it walks at them. They don't see it coming.
+    put(g, 2, pt(at.x + 6, at.y));
     expect(g.snapshotFor(2).players.some((p) => p.id === 1)).toBe(false);
     expect(order()).toEqual({ action: { kind: "walk", to: rival.pos } });
-    // Two tiles off they are under it already, and one step would take them out: it goes on in.
+    // Two tiles off they are under it already, and a step or two would take them out: it walks on, in at them or
+    // (Hard) to where it would have them and the light they'd run for both under it.
     put(g, 2, pt(at.x + 2, at.y));
-    expect(order()).toEqual({ action: { kind: "walk", to: rival.pos } });
+    expect(order()?.action?.kind).toBe("walk");
     // A tile off, and standing: down it comes, over where it stands.
     put(g, 2, pt(at.x + 1, at.y));
     expect(order()).toEqual(down);
@@ -2934,11 +2936,11 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(think(g, 1)).toBeNull();
     put(g, 2, pt(at.x + 2, at.y + 1));
     expect(think(g, 1)).toBeNull();
-    // and lets it go to follow them when they are out from under it: four tiles off, or three and two, which is past its round edge.
-    put(g, 2, pt(at.x + 4, at.y));
+    // and lets it go to follow them when they are out from under it: five tiles off, or four and three, which is past its round edge.
+    put(g, 2, pt(at.x + 5, at.y));
     expect(think(g, 1)).toEqual({ action: { kind: "walk", to: rival.pos } });
     cage.hv!.charge = { to: at, at: g.tick + 6, burned: [] };
-    put(g, 2, pt(at.x + 3, at.y + 2));
+    put(g, 2, pt(at.x + 4, at.y + 3));
     expect(think(g, 1)).toEqual({ action: { kind: "walk", to: rival.pos } });
     // It never asks to jump, to dash or to eat from beside. (Eight tiles off, a Hard cage may walk to cut them off
     // from the light rather than straight at them: either way it walks.)
@@ -2993,7 +2995,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(intent(h.g, 1)).toBe("harvest cage: coming down, waiting for them to run in");
   });
 
-  it("a cage eats a rival wisp by standing over it and coming down, and that is how its eight ticks end", () => {
+  it("a cage eats a rival wisp by standing over it and coming down, and that is how its charge ends", () => {
     const g = start(), at = open(g);
     const cage = asKind(g, 1, at, "cage");
     put(g, 2, pt(g.board.center.x + 80, g.board.center.y + 80));
@@ -3007,14 +3009,14 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(intent(g, 1)).toBe(`harvest cage: coming down over wisp ${food.id}`);
     cage.hv!.charge = { to: at, at: g.tick + 6, burned: [] };
     expect(think(g, 1)).toBeNull();
-    // Played out from five tiles off: two ticks' walk to have it under it, the tick it asks, and eight ticks'
-    // catch. Then the wisp is eaten where it lay (an eaten wisp turns up somewhere else).
+    // Played out from five tiles off: a tick's walk to have it under it, the tick it asks, and its catch.
+    // Then the wisp is eaten where it lay (an eaten wisp turns up somewhere else).
     cage.hv!.charge = null;
     const lay = pt(at.x + 5, at.y);
     wispOf(g, 1, lay);
-    play(g, [1], 2 + MASK.cage.charge);
+    play(g, [1], 1 + MASK.cage.charge);
     expect(food.pos).toEqual(lay);
-    expect(cage.pos).toEqual(pt(at.x + 2, at.y));
+    expect(cage.pos).toEqual(pt(at.x + 1, at.y));
     play(g, [1], 1);
     expect(food.pos).not.toEqual(lay);
   });
@@ -3034,7 +3036,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(g.snapshotFor(1).players.some((p) => p.id === 2)).toBe(true);
     think(g, 1);
     expect(intent(g, 1)).toContain("a mask is close");
-    // Seven tiles off the same cage is no danger: its catch reaches three.
+    // Seven tiles off the same cage is no danger: its catch reaches four.
     const g2 = start();
     const at2 = corner(g2, (me, mask) => !grassy(g2, mask) && around(me, 3).every((o) => !grassy(g2, o)), 7);
     put(g2, 1, at2);
@@ -3402,14 +3404,14 @@ describe("Dark Harvest roles", () => {
     throw new Error("no open ground");
   };
   // Ground in the top quarter where every tile within `r` can be stood on and seen from the middle: room for a gaze or a jump.
-  const clear = (g: Game, r: number) => {
+  const clear = (g: Game, r: number, also: (q: Pt) => boolean = () => true) => {
     for (let d = 0; d < 40; d++)
       for (let dy = -d; dy <= d; dy++)
         for (let dx = -d; dx <= d; dx++) {
           if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
           const q = pt(100 + dx, 30 + dy);
           let ok = true;
-          for (let oy = -r; oy <= r && ok; oy++) for (let ox = -r; ox <= r && ok; ox++) ok = g.canLand(pt(q.x + ox, q.y + oy)) && g.board.canSee(q, pt(q.x + ox, q.y + oy));
+          for (let oy = -r; oy <= r && ok; oy++) for (let ox = -r; ox <= r && ok; ox++) ok = g.canLand(pt(q.x + ox, q.y + oy)) && g.board.canSee(q, pt(q.x + ox, q.y + oy)) && also(pt(q.x + ox, q.y + oy));
           if (ok) return q;
         }
     throw new Error("no clear ground");
@@ -4697,19 +4699,20 @@ describe("Dark Harvest roles", () => {
     expect(g.snapshot().players.find((q) => q.id === 1)?.hv?.kind).toBe("cage");
   });
 
-  it("a cage's gaze: heard within ten tiles from the start, unseen for four ticks, seen for three, then it catches everyone within three tiles and eats the wisps there; seen two ticks more, and gone", () => {
-    const g = start(), spot = clear(g, 6);
+  it("a cage's gaze: heard within six tiles from the start, unseen for three ticks, seen for three, then it catches everyone within four tiles and eats the wisps there; seen two ticks more, and gone", () => {
+    // (On bare ground: long grass would hide the cage from anyone more than three tiles off.)
+    const g = start(), spot = clear(g, 7, (q) => !inGrass(g.shrine.gimmicks.harvest!, q.x - g.board.center.x, q.y - g.board.center.y));
     const m = mask(g, 1, spot.x, spot.y, "cage"), h = m.hv!;
-    const under = set(g, 5, spot.x + 2, spot.y + 1), clearOf = set(g, 6, spot.x + 11, spot.y);
-    const { w } = rivalWisp(g, spot.x - 1, spot.y - 1), out = rivalWisp(g, spot.x - 3, spot.y - 2, 1).w;
+    const under = set(g, 5, spot.x + 2, spot.y + 1), clearOf = set(g, 6, spot.x + 7, spot.y);
+    const { w } = rivalWisp(g, spot.x - 1, spot.y - 1), out = rivalWisp(g, spot.x - 4, spot.y - 3, 1).w;
     const sees = (id: number) => g.snapshotFor(id).players.some((q) => q.id === 1);
     const hears = (id: number) => g.snapshotFor(id).players.find((q) => q.id === id)!.hv!.hum === true;
     expect([hears(5), hears(6)]).toEqual([false, false]);
     g.command(1, { hv: { k: "gaze", x: spot.x + 5, y: spot.y } });
     g.step();
-    // Heard from the first tick by whoever is within ten tiles, without being seen; eleven tiles off, nothing.
+    // Heard from the first tick by whoever is within six tiles, without being seen; seven tiles off, nothing.
     expect([hears(5), hears(6), sees(5)]).toEqual([true, false, false]);
-    set(g, 6, spot.x + 3, spot.y + 2);
+    set(g, 6, spot.x + 4, spot.y + 3);
     expect(hears(6)).toBe(true);
     steps(g, HARVEST.cageUnseen - 1);
     expect([sees(5), sees(6)]).toEqual([false, false]);
@@ -4726,11 +4729,11 @@ describe("Dark Harvest roles", () => {
     expect(under.pos).toEqual(pt(spot.x + 2, spot.y + 1));
     expect(gazing(g)).toBe(false);
     g.step();
-    // Down it comes. Within three tiles: home, and the wisp eaten. Just past the round's edge, someone and a wisp: untouched.
+    // Down it comes. Within four tiles: home, and the wisp eaten. Just past the round's edge, someone and a wisp: untouched.
     expect(sentHome(g, 5)).toBe(true);
-    expect(clearOf.pos).toEqual(pt(spot.x + 3, spot.y + 2));
+    expect(clearOf.pos).toEqual(pt(spot.x + 4, spot.y + 3));
     expect(w.pos).not.toEqual(pt(spot.x - 1, spot.y - 1));
-    expect(out.pos).toEqual(pt(spot.x - 3, spot.y - 2));
+    expect(out.pos).toEqual(pt(spot.x - 4, spot.y - 3));
     expect(hears(6)).toBe(false);
     expect(g.snapshot().harvest!.gazes).toEqual([{ x: spot.x, y: spot.y, face: h.face, kind: "cage" }]);
     expect(m.pos).toEqual(spot);
@@ -4741,7 +4744,7 @@ describe("Dark Harvest roles", () => {
     expect(gazing(g)).toBe(false);
     g.step();
     expect(sees(6)).toBe(false);
-    expect([MASK.cage.charge, MASK.cage.len, HARVEST.cageUnseen, HARVEST.cageHear]).toEqual([6, 3, 3, 10]);
+    expect([MASK.cage.charge, MASK.cage.len, HARVEST.cageUnseen, HARVEST.cageHear]).toEqual([6, 4, 3, 6]);
   });
 
   it("a cage that walks off in the middle of its charge catches nobody: unseen still if it hadn't shown itself, and seen a moment longer if it had", () => {

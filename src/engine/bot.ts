@@ -1156,8 +1156,8 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       return to && game.harvestSees(me, to) ? [to] : [];
     }),
   ];
-  // (How near is too near goes by the mask: a cage, once it shows, stands still and reaches three tiles.)
-  const wary = (p: Me) => (p.hv!.kind === "cage" ? MASK.cage.len + 3 : HV_BOT.flee);
+  // (How near is too near goes by the mask: a cage, once it shows, stands still and reaches four tiles.)
+  const wary = (p: Me) => (p.hv!.kind === "cage" ? MASK.cage.len + 2 : HV_BOT.flee);
   // A hidden cage charging close by is heard, not seen. Easy bots pay it no mind; the others run for cover; a Hard
   // one runs from where it thinks the cage is, by where the last few it heard came down against it.
   const hum = style.hum ?? "read";

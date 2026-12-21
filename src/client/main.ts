@@ -1090,7 +1090,7 @@ function renderHarvest() {
     if (h.role === "down" && hvRole === "mask") {
       putOutFlash();
       const by = h.by !== undefined ? snap?.players.find((q) => q.id === h.by)?.name : undefined;
-      toast(by ? `${by} put your mask out` : "A lamplighter put your mask out");
+      toast(by ? `Defeated by ${by}` : "Defeated by a defender");
     }
     hvRole = h.role;
     hvAim = null;
@@ -1128,7 +1128,7 @@ function renderHarvest() {
     need = h.quarter === undefined ? "The choice of quarter is final" : touch ? "Tap a spot to look at it, then Land" : "Point at a spot to look at it, and click to land";
     if (h.quarter !== undefined && touch) btns.push({ k: "land", label: "Land", ico: "land", big: true, tip: "Come down on the spot you tapped", off: !hvSpot, why: "Tap a spot in this quarter first" });
   } else if (h.role === "landing") chip = { name: "Landing", secs: hvSecs(h.left), left: part(h.left, HARVEST.warn) };
-  else if (h.role === "down") chip = { name: "Mask put out", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
+  else if (h.role === "down") chip = { name: "Mask removed", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
   else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
