@@ -8,7 +8,7 @@
 import { Board, DIRS, Mover, Tile, cheb, isSlick, pt, samePt, type Pt } from "./board.js";
 import type { Gimmicks } from "./maps.js";
 import { BONFIRE, FOE_ENERGY, CRYSTAL_FLIGHT, PONDS_FLIGHT, NIGHT, PULL_REACH, PUSH_REACH, flingOffset, nightAt, wispMove, type Command, type Game, type Wisp } from "./game.js";
-import { HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, isBehind, quarterOf, railLoop, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, cageReach, inGrass, inLine, inRound, isBehind, maskMay, PLAZA, quarterFacing, quarterOf, railLoop, type MaskKind } from "./harvest.js";
 import { POWER, spotOk, type HeldItem, type UseItem } from "./powerups.js";
 
 export interface BotStyle {
@@ -802,7 +802,8 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       // First a quarter: the one the guild last saw a rival out in. With no word of one, a quarter beside a rival's home.
       my.looks = 0;
       my.bait = null;
-      let q = word ? quarter(word.at) : -1;
+      // (Word of one in the plaza: the quarter that side of it.)
+      let q = word ? (quarter(word.at) === PLAZA ? quarterFacing(word.at.x - c.x, word.at.y - c.y) : quarter(word.at)) : -1;
       if (q < 0) {
         const beside = [...new Set(homes.flatMap((z) => [z.y < c.y ? 0 : 2, z.x > c.x ? 1 : 3]))];
         q = beside.length ? beside[Math.floor(rand() * beside.length)]! : Math.floor(rand() * 4);
@@ -810,7 +811,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       note(game, me.id, { intent: `harvest: choosing quarter ${q}` });
       return { hv: { k: "quarter", q } };
     }
-    const q = h.quarter, inQ = (p: Pt) => quarter(p) === q;
+    const q = h.quarter, inQ = (p: Pt) => maskMay(plan, p.x - c.x, p.y - c.y, q);
     const by = (at: Pt, rings: number[]) => rings.flatMap((r) => DIRS.map((d) => pt(at.x + d.x * r, at.y + d.y * r))).find((p) => game.canLand(p) && inQ(p)) ?? null;
     const land = (at: Pt, why: string): Command => {
       note(game, me.id, { intent: `harvest: landing ${why}, at ${off(game, at)}` });
@@ -844,7 +845,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
     const kind = h.kind, k = MASK[kind];
     // A fist that missed its dash lies where it stopped: nothing it asks for is heard.
     if (game.tick < h.stuck) return null;
-    const q = h.quarter, inQ = (p: Pt) => quarter(p) === q;
+    const q = h.quarter, inQ = (p: Pt) => maskMay(plan, p.x - c.x, p.y - c.y, q);
     const nearest = (x: { pos: Pt }, y: { pos: Pt }) => near(x.pos) - near(y.pos);
     const far = (p: Pt) => Math.hypot(p.x - me.pos.x, p.y - me.pos.y);
     const gaze = (at: Pt, why: string): Command => {

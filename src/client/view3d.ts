@@ -2991,7 +2991,8 @@ export class World {
     // a little further out or in, whichever is nearest, so the cart and its bed pass clear.
     const poles: Spot[] = [];
     for (const [ux, uy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const)
-      for (let d = 8; d < plan.home - 3; d += 6)
+      // (From where the avenue begins: none stand in the dark plaza round the fire.)
+      for (let d = Math.ceil((HARVEST.plaza + HARVEST.plazaFade) / Math.SQRT2) + 1; d < plan.home - 3; d += 6)
         for (const side of [1, -1]) {
           const edge = bandHalf(plan, ux * d, uy * d), nx = (-uy * side) / Math.SQRT2, ny = (ux * side) / Math.SQRT2;
           const stand = [0.9, 1.4, 0.4, 1.9, 2.4, 2.9, 3.4, 3.9]
@@ -3027,7 +3028,8 @@ export class World {
     lay("fire-basket", baskets);
     // The heart of the cross: the festival bonfire, a great stack of timber, where the stone brazier stands on other maps.
     lay("bonfire", [{ x: this.worldX(b, c.x), z: this.worldZ(b, c.y), sx: 2.2, sy: 2.2, sz: 2.2 }]);
-    pools.push([c.x, c.y, 11, "rgba(255,150,70,0.5)"]);
+    // Its firelight reaches only a few tiles: the plaza round it is dark, and no safer for the fire (Ladi, 21 Dec).
+    pools.push([c.x, c.y, 5, "rgba(255,150,70,0.35)"]);
 
     // Far off, past the last furrow: the plain runs on to a ring of snow-capped mountains, and one tall tower.
     // It is a disc with the field cut out of it, so that none of it lies under the field: seen from far off (the
@@ -3900,17 +3902,21 @@ export class World {
           uBand: { value: new THREE.Vector3(plan.band[0], plan.band[1], Math.hypot(plan.home, plan.home)) },
           uLook: { value: new THREE.Vector3(GLARE.spill, GLARE.far, GLARE.wash) },
           uMe: { value: new THREE.Vector2() },
+          uPlaza: { value: new THREE.Vector2(HARVEST.plaza, HARVEST.plazaFade) },
         },
         vertexShader: "varying vec2 vAt; void main() { vAt = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
         fragmentShader: `
-          uniform float uTime, uQuarter; uniform vec2 uSize, uCentre, uMe; uniform vec3 uBand, uLook; varying vec2 vAt;
+          uniform float uTime, uQuarter; uniform vec2 uSize, uCentre, uMe, uPlaza; uniform vec3 uBand, uLook; varying vec2 vAt;
           void main() {
             // The tile under this pixel, from the centre of the map: x east, y south, as the plan counts them.
             vec2 t = vec2(vAt.x + uSize.x * 0.5 - 0.5, uSize.y * 0.5 - vAt.y - 0.5) - uCentre;
             float m = min(abs(t.x - t.y), abs(t.x + t.y)) * 0.70710678;
-            float e = m - (uBand.x + uBand.y * pow(min(1.0, length(t) / uBand.z), 1.3));
+            // As bandHalf: the bands draw in to a point and stop short of the plaza round the bonfire.
+            float r = length(t), k = smoothstep(uPlaza.x, uPlaza.x + uPlaza.y, r);
+            float e = m - ((uBand.x + uBand.y * pow(min(1.0, r / uBand.z), 1.3) + 1.0) * k - 1.0);
             float q = -t.y > abs(t.x) ? 0.0 : t.x > abs(t.y) ? 1.0 : t.y > abs(t.x) ? 2.0 : 3.0;
-            bool mine = e > 0.0 && abs(q - uQuarter) < 0.5;
+            // Its own quarter, and the plaza every quarter opens onto.
+            bool mine = e > 0.0 && (abs(q - uQuarter) < 0.5 || r < uPlaza.x);
             // The light breathes: a slow swell that runs out along the bands from the middle, and a faint quick flicker of the whole.
             float live = 0.965 + 0.025 * sin(uTime * 1.7 - length(t) * 0.2) + 0.01 * sin(uTime * 7.3);
             vec3 light = vec3(1.0, 0.985, 0.95) * live;
