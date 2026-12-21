@@ -25,7 +25,7 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
   gazeCharge: 4, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 4, jumpEvery: 17,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
-  fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 4, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
+  fistWind: 2, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 4, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
 
 /**
  * The mask timer (a match setting, on unless the host turns it off): how long each mask may be worn, in ticks,

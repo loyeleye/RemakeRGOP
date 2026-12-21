@@ -3570,7 +3570,8 @@ export class World {
         if ((h.dashed || h.grabbed) && newTick) shoot("grab");
         if (rig.shot === "grab" && time - rig.at < len("grab")) hold("grab", time - rig.at, 0.05);
         else if (h.stuck !== undefined) hold("slump", Math.max(0, since - (rig.shot === "grab" ? len("grab") : 0)) * 1.5, 0.06);
-        else if (h.wind !== undefined) hold("windup", (HARVEST.fistWind - h.wind + tt) * sec);
+        // Its wind-up plays whole over the game's wind-up, however many ticks that is.
+        else if (h.wind !== undefined) hold("windup", ((HARVEST.fistWind - h.wind + tt) / HARVEST.fistWind) * len("windup"));
         else if (h.charge !== undefined && h.charge > 0 && !h.gazed) {
           // Its fingers flick open one by one over the charge. While it still turns to its aim the count stands at the top.
           const want = h.charge < k.charge ? charged : 0;

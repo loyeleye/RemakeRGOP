@@ -2655,12 +2655,12 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     put(g, 2, pt(at.x + 4, at.y));
     expect(order()).toEqual({ hv: { k: "dash", x: at.x + 4, y: at.y } });
     expect(intent(g, 1)).toBe("harvest fist: winding up to dash at Rival");
-    // Walking across its front, it aims at where they will be when it goes. That is four ticks on, counting the one
-    // the order takes, and they will have made three of their four moves by the fist's turn on the last of them.
+    // Walking across its front, it aims at where they will be when it goes. That is three ticks on, counting the one
+    // the order takes, and they will have made two of their three moves by the fist's turn on the last of them.
     going(g, 2, pt(at.x + 4, at.y - 1), pt(at.x + 4, at.y));
-    expect(order()).toEqual({ hv: { k: "dash", x: at.x + 4, y: at.y + 3 } });
+    expect(order()).toEqual({ hv: { k: "dash", x: at.x + 4, y: at.y + 2 } });
     // Winding up, it says nothing while its aim is good, and moves it (which costs it nothing) as they move.
-    fist.hv!.dash = { to: pt(at.x + 4, at.y + 3), at: g.tick + 1 + HARVEST.fistWind };
+    fist.hv!.dash = { to: pt(at.x + 4, at.y + 2), at: g.tick + 1 + HARVEST.fistWind };
     expect(think(g, 1)).toBeNull();
     put(g, 2, pt(at.x + 3, at.y + 2));
     expect(think(g, 1)).toEqual({ hv: { k: "dash", x: at.x + 3, y: at.y + 2 } });
