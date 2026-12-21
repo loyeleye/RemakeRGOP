@@ -4,8 +4,10 @@
 // Ladi's Gold plan). Only the track needed now is fetched. Looped with WebAudio so the seam has no gap; it starts after
 // the first tap or key (browsers keep audio off until then). The ♪ button (or M) mutes it, and
 // that choice is remembered. Behind a Dark Harvest mask it is heard muffled, as if through the mask.
-// A shrine can have a second, faster track for action (music-<id>-chase.mp3): both loop together, and the game
-// fades from one to the other with setIntense (see CHASE).
+// A track can play an opening once and then loop from a point inside it (LOOP_FROM). A shrine can also have a
+// second, faster track for action (music-<id>-chase.mp3, see CHASE): it starts from its beginning the first time
+// setIntense calls for it, runs on beside the main track from then (silent when not called for), and the game
+// fades between the two.
 
 export const MUSIC = {
   /** Level under the effects (the tracks are levelled to about -16 dB RMS). */
@@ -29,14 +31,22 @@ let lowpass: BiquadFilterNode | null = null;
 let muffled = false;
 let muted = localStorage.getItem(MUTE_KEY) === "1";
 let want: string | null = null;
-let playing: { id: string; src: AudioBufferSourceNode; g: GainNode; calm: GainNode; chase?: { src: AudioBufferSourceNode; g: GainNode } } | null = null;
+let playing: { id: string; src: AudioBufferSourceNode; g: GainNode; calm: GainNode; chase?: { src: AudioBufferSourceNode; g: GainNode; begun: boolean } } | null = null;
 let intense = false;
 const cache = new Map<string, Promise<AudioBuffer>>();
 
 /** Shrines without their own track yet borrow one that suits them. */
 const STAND_IN: Record<string, string> = {};
-/** Shrines with a faster track for action, played in place of the calm one while setIntense is on. */
-const CHASE = new Set(["dark-harvest"]);
+/** Tracks that play an opening once and then loop from this point (s) to their end. */
+const LOOP_FROM: Record<string, number> = {
+  // Harvest Cross: Midnight Lantern Chase (Noiz), its first 66 s, then a 69 s loop.
+  "dark-harvest": 66.27,
+};
+/** Shrines with a faster track for action, and where in it the loop starts (s). */
+const CHASE: Record<string, number> = {
+  // Harvest Cross: the first battle take (Noiz), its loudest 2 minutes as one loop.
+  "dark-harvest": 0,
+};
 
 function buffer(id: string) {
   id = STAND_IN[id] ?? id;
@@ -59,7 +69,7 @@ function stop() {
   g.gain.setValueAtTime(g.gain.value, t);
   g.gain.linearRampToValueAtTime(0, t + MUSIC.fadeOut);
   src.stop(t + MUSIC.fadeOut + 0.05);
-  chase?.src.stop(t + MUSIC.fadeOut + 0.05);
+  if (chase?.begun) chase.src.stop(t + MUSIC.fadeOut + 0.05);
   playing = null;
 }
 
@@ -75,6 +85,10 @@ function sync() {
       const src = ctx.createBufferSource();
       src.buffer = b;
       src.loop = true;
+      if (LOOP_FROM[id] !== undefined) {
+        src.loopStart = Math.min(LOOP_FROM[id]!, b.duration - 1);
+        src.loopEnd = b.duration;
+      }
       const g = ctx.createGain();
       g.gain.setValueAtTime(0, ctx.currentTime);
       g.gain.linearRampToValueAtTime(1, ctx.currentTime + MUSIC.fadeIn);
@@ -84,14 +98,14 @@ function sync() {
       src.start();
       const now = { id, src, g, calm } as NonNullable<typeof playing>;
       playing = now;
-      if (CHASE.has(id)) startChase(now);
+      if (CHASE[id] !== undefined) startChase(now);
     })
     .catch(() => {
       /* missing track: the round plays without music */
     });
 }
 
-/** Loop the shrine's chase track beside its calm one, silent until setIntense calls for it. */
+/** Ready the shrine's chase track beside its calm one; it starts from its beginning when setIntense first calls for it. */
 function startChase(now: NonNullable<typeof playing>) {
   buffer(`${now.id}-chase`)
     .then((b) => {
@@ -99,11 +113,12 @@ function startChase(now: NonNullable<typeof playing>) {
       const src = ctx.createBufferSource();
       src.buffer = b;
       src.loop = true;
+      src.loopStart = Math.min(CHASE[now.id] ?? 0, b.duration - 1);
+      src.loopEnd = b.duration;
       const g = ctx.createGain();
       g.gain.value = 0;
       src.connect(g).connect(now.g);
-      src.start();
-      now.chase = { src, g };
+      now.chase = { src, g, begun: false };
       applyIntense(0.5);
     })
     .catch(() => {
@@ -114,6 +129,10 @@ function startChase(now: NonNullable<typeof playing>) {
 function applyIntense(secs: number) {
   if (!ctx || !playing?.chase) return;
   const t = ctx.currentTime;
+  if (intense && !playing.chase.begun) {
+    playing.chase.begun = true;
+    playing.chase.src.start(t);
+  }
   // Each eases toward its level, the one rising as the other falls.
   for (const [p, v] of [[playing.calm.gain, intense ? 0 : 1], [playing.chase.g.gain, intense ? 1 : 0]] as const) {
     p.cancelScheduledValues(t);
