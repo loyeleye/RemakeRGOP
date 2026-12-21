@@ -2368,11 +2368,15 @@ export class Game {
     }
   }
 
-  /** A tick of walking down `p.path`. `pace`, when given, is the most tiles it covers at a run, whatever else would hurry it. */
+  /**
+   * A tick of walking down `p.path`. `pace`, when given, is the most tiles it covers at a run, whatever else would
+   * hurry it. A pace between whole tiles is kept on average: 1.5 is a tile one tick and two the next.
+   */
   private walk(p: Lamplighter, pace?: number) {
     // Dark Harvest: the light bands are the highway, a run on one is a tile a tick quicker.
     const hw = this.cart && this.onBand(p.pos) ? HARVEST.bandRun : 2;
-    const quick = pace ?? (p.speedUntil > this.tick ? Math.max(POWER.speedSteps, hw) : hw);
+    const at = pace === undefined ? undefined : Math.floor((this.tick + 1) * pace) - Math.floor(this.tick * pace);
+    const quick = at ?? (p.speedUntil > this.tick ? Math.max(POWER.speedSteps, hw) : hw);
     const steps = p.run && p.mudUntil <= this.tick ? quick : 1;
     for (let i = 0; i < steps && p.path.length > 0; i++) {
       // In the maze a hedge may have grown across the way since the path was found: find another.

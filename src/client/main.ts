@@ -906,7 +906,7 @@ function maskStats(kind: MaskKind): [string, string][] {
   const k = MASK[kind];
   const secs = ((k.charge * TICK_MS) / 1000).toFixed(1).replace(/\.0$/, "");
   return [
-    ["Pace", k.run >= 3 ? "Fast" : k.run === 2 ? "Runs" : "Slow"],
+    ["Pace", k.run >= 3 ? "Fast" : k.run === 2 ? "Runs" : k.run > 1 ? "Brisk" : "Slow"],
     ["Gaze", `${k.len} tiles, ${k.gaze === "round" ? "all round" : k.gaze === "line" ? "a thin line" : "a wide cone"}`],
     ["Charge", `${secs}s`],
   ];

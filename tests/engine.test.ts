@@ -2740,7 +2740,8 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(walk.hv).toBeUndefined();
     expect(walk.action!.kind).toBe("walk");
     expect(intent(g, 1)).toBe(`harvest mask: to wisp ${food.id}`);
-    // And played out from there: two ticks' walk into reach, a look, seven ticks' charge, and the wisp is eaten
+    // And played out from there: a tick or two's walk into reach (its pace is a tile and two by turns), a look,
+    // seven ticks' charge, and the wisp is eaten
     // where it lay (an eaten wisp turns up somewhere else). It asked for nothing but the walk and the look.
     const lay = pt(at.x + 9, at.y), asked = new Set<string>();
     let ticks = 0;
@@ -2751,7 +2752,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
       g.step();
       ticks++;
     }
-    expect(ticks).toBe(2 + 1 + MASK.fist.charge);
+    expect([1, 2].map((w) => w + 1 + MASK.fist.charge)).toContain(ticks);
     expect([...asked]).toEqual(["gaze"]);
     expect(fist.pos).toEqual(pt(at.x + 2, at.y));
   });
@@ -4185,14 +4186,15 @@ describe("Dark Harvest roles", () => {
     expect(MASK_KINDS).toEqual(["standard", "fist", "needle", "cage"]);
   });
 
-  it("the fist and the cage go a tile a tick, the standard two, and the needle eye three: half as fast again as a runner", () => {
-    for (const [kind, run] of [["standard", 2], ["fist", 1], ["needle", 3], ["cage", 1]] as const) {
+  it("the cage goes a tile a tick, the fist three tiles every two, the standard two, and the needle eye three: half as fast again as a runner", () => {
+    for (const [kind, run] of [["standard", 2], ["fist", 1.5], ["needle", 3], ["cage", 1]] as const) {
       const g = start(), spot = clear(g, 8);
       const m = mask(g, 1, spot.x, spot.y, kind);
       expect(m.run, kind).toBe(true);
       g.command(1, { action: { kind: "walk", to: pt(spot.x + 7, spot.y) } });
       g.step();
-      expect(m.pos, kind).toEqual(pt(spot.x + run, spot.y));
+      // (The fist: a tile one tick and two the next.)
+      expect([Math.floor(run), Math.ceil(run)], kind).toContain(m.pos.x - spot.x);
       g.step();
       expect(m.pos, kind).toEqual(pt(spot.x + 2 * run, spot.y));
       // At a walk every one of them goes a tile a tick.
@@ -4271,8 +4273,9 @@ describe("Dark Harvest roles", () => {
     expect(deg(h.face)).toBe(-90);
     g.step();
     expect(view(g, 1).grabbed).toBeUndefined();
-    // On the move: the step that brings it within a tile of someone has them.
+    // On the move: the step that brings it within a tile of someone has them. (At a walk, a tile a tick.)
     h.face = 0;
+    m.run = false;
     set(g, 6, spot.x + 3, spot.y);
     g.command(1, { action: { kind: "walk", to: pt(spot.x + 5, spot.y) } });
     g.step();

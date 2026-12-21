@@ -51,7 +51,7 @@ export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "c
  */
 export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {
   standard: { run: 2, jumps: true, gaze: "cone", charge: HARVEST.gazeCharge, len: HARVEST.gazeLen, hold: HARVEST.gazeHold, eats: true, beside: true },
-  fist: { run: 1, jumps: false, gaze: "cone", charge: 7, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
+  fist: { run: 1.5, jumps: false, gaze: "cone", charge: 7, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
   needle: { run: 3, jumps: false, gaze: "line", charge: 3, len: 6, hold: 0, eats: false, beside: true },
   cage: { run: 1, jumps: false, gaze: "round", charge: 8, len: 3, hold: 0, eats: true, beside: false },
 };
