@@ -91,6 +91,8 @@ function maskSounds(prev: GameSnapshot, snap: GameSnapshot, mx: number, my: numb
   const was = new Map(prev.players.map((p) => [p.id, p]));
   for (const p of snap.players) {
     const h = p.hv, q = was.get(p.id), o = q?.hv;
+    // Put out by a defender: it goes into the light with the sound of a mask coming off.
+    if (h?.role === "down" && o?.role === "mask") (stopHum(p.id), playMask("mask-off", p.x - mx, p.y - my));
     if (!h || h.role !== "mask" || !q || !o || o.role !== "mask") {
       if (maskHums.has(p.id)) stopHum(p.id);
       continue;

@@ -22,10 +22,10 @@ export interface HarvestPlan {
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, pick: 33, pickShut: 8, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
-  gazeCharge: 4, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
-  jump: 10, jumpCharge: 4, jumpEvery: 17,
+  gazeCharge: 3, gazeLen: 8, gazeCone: 45, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
+  jump: 10, jumpCharge: 3, jumpEvery: 0,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
-  fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageUnseen: 3, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
+  fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageTap: 3, cageGrow: 2, cageHold: 6, cageGrace: 2, cageShown: 2, cageHear: 6, cageBurn: 2, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
 
 /**
  * The mask timer (a match setting, on unless the host turns it off): how long each mask may be worn, in ticks,
@@ -51,15 +51,18 @@ export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "c
  * wind up for `fistWind` ticks and dash `fistDash` tiles the way it aimed, grabbing whoever it reaches; it stops at the edge
  * of the light, and its grab reaches a tile in. A dash that catches nobody leaves it stuck for `fistStuck` ticks.
  * The needle eye is half as fast again as a runner. Its gaze doesn't eat wisps.
- * The cage is slow and rivals don't see it: only from `cageUnseen` ticks into its charge until `cageShown` ticks
- * after it ends, the last three ticks of its six. Its gaze has no aim. It catches everyone and every wisp within
- * three tiles of it. A rival lamplighter within `cageHear` tiles hears it charging from the start, but not where.
+ * The cage is slow and rivals don't see it while it charges. Its catch is held (Ladi, 21 Dec): the longer the hold,
+ * the wider it comes down, from `cageTap` tiles for a tap to `len` (6) after `cageHold` ticks held, a tile wider every
+ * `cageGrow` ticks. Held `cageGrace` ticks past that, it lets go by itself (it can't hide for ever). Let go, it shows, and comes down `charge` ticks later over
+ * everyone and every wisp within its reach, whatever stands between, and stays seen `cageShown` ticks after. So a tap
+ * is 3 ticks for 3 tiles, and a full hold 9 ticks for 6. It takes `cageBurn` (2) of a defender's flames, not one (Ladi, 21 Dec). A rival lamplighter within `cageHear` tiles hears it from
+ * the start of the hold, but not where.
  */
 export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {
   standard: { run: 2, jumps: true, gaze: "cone", charge: HARVEST.gazeCharge, len: HARVEST.gazeLen, hold: HARVEST.gazeHold, eats: true, beside: true },
-  fist: { run: 1.5, jumps: false, gaze: "cone", charge: 6, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
+  fist: { run: 1.5, jumps: false, gaze: "cone", charge: 5, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
   needle: { run: 3, jumps: false, gaze: "line", charge: 2, len: 6, hold: 0, eats: false, beside: true },
-  cage: { run: 1, jumps: false, gaze: "round", charge: 6, len: 3, hold: 0, eats: true, beside: false },
+  cage: { run: 1, jumps: false, gaze: "round", charge: 3, len: 6, hold: 0, eats: true, beside: false },
 };
 
 /**
@@ -75,10 +78,11 @@ export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" 
  * together). It turns `gazeTurn` degrees a tick to face where it is aimed, to within `gazeAim`. Then
  * its eye charges for `gazeCharge` ticks, following a new aim only `gazeTrack` degrees a tick. Then
  * the gaze holds for `gazeHold` more ticks, sweeping `gazeSweep` degrees a tick, and on each of them
- * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces:
+ * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces
+ * (Ladi, 21 Dec: longer and wider than the Evil Eye's 6 tiles and 35 degrees, so masks catch more easily):
  * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze).
  * It can jump: it gathers for `jumpCharge` ticks, leaps up to `jump` tiles to ground in its own
- * quarter, and can't again for `jumpEvery` ticks (10 s). Standing
+ * quarter, and can't again for `jumpEvery` ticks (none, since Ladi took the wait off on 21 Dec). Standing
  * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck
  * from behind by a defender is out for `down` ticks, then home, and the arch is shut to them for `lock`.
  * Burning one of your own wisps makes you a defender for `defFor` ticks with `flames` flames.
@@ -95,6 +99,8 @@ export type HarvestOrder =
   | { k: "hover"; x: number; y: number }
   | { k: "land"; x: number; y: number }
   | { k: "gaze"; x: number; y: number }
+  /** The cage lets go of a held catch (or, with none held, taps one: let go at once). */
+  | { k: "release" }
   | { k: "jump"; x: number; y: number }
   | { k: "dash"; x: number; y: number }
   | { k: "eat"; wisp: number }
@@ -110,6 +116,8 @@ export interface HarvestRole {
   kind: MaskKind;
   /** The tick this role's clock started (picking, choosing, landing, down). */
   since: number;
+  /** Down: the defender who put the mask out. */
+  by?: number;
   hover: Pt | null;
   land: Pt | null;
   quarter: number;
@@ -123,7 +131,7 @@ export interface HarvestRole {
    * The gaze: the spot it is aimed at; the tick its eye is charged, or null while it still turns to
    * face the spot; and the defenders it has burned already (a gaze takes one flame from each).
    */
-  charge: { to: Pt; at: number | null; burned: number[] } | null;
+  charge: { to: Pt; at: number | null; burned: number[]; held?: number; reach?: number } | null;
   /** The last tick its gaze was on. */
   gazed: number;
   /** A jump: the spot it gathers for, and the tick it leaps. */
@@ -185,9 +193,14 @@ export function inRound(pos: Pt, at: Pt, len: number): boolean {
 }
 
 /** Is `at` in the gaze of a mask of this kind at `pos` facing `face`? (What stands in the way is the caller's to check.) */
-export function inMaskGaze(kind: MaskKind, pos: Pt, face: number, at: Pt): boolean {
+export function inMaskGaze(kind: MaskKind, pos: Pt, face: number, at: Pt, len = MASK[kind].len): boolean {
   const k = MASK[kind];
-  return k.gaze === "cone" ? inGaze(pos, face, at, k.len) : k.gaze === "line" ? inLine(pos, face, at, k.len) : inRound(pos, at, k.len);
+  return k.gaze === "cone" ? inGaze(pos, face, at, len) : k.gaze === "line" ? inLine(pos, face, at, len) : inRound(pos, at, len);
+}
+
+/** How far a cage's catch reaches, let go after `held` ticks held: 3 tiles for a tap, a tile more every two ticks, 6 at most. */
+export function cageReach(held: number): number {
+  return Math.min(MASK.cage.len, HARVEST.cageTap + Math.floor(Math.max(0, held) / HARVEST.cageGrow));
 }
 
 /** A mask's facing after one tick of turning toward `to`, by `step` degrees at most. */

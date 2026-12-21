@@ -878,6 +878,14 @@ function powerIcon(kind: PowerKind) {
   return img;
 }
 
+/** A white flash over the whole screen, fading out (Dark Harvest: your mask put out). */
+function putOutFlash() {
+  const el = document.createElement("div");
+  el.className = "put-out-flash";
+  document.body.appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
+}
+
 function toast(msg: string, icon?: PowerKind) {
   const t = $("toast");
   t.replaceChildren(...(icon ? [powerIcon(icon)] : []), document.createTextNode(msg));
@@ -916,16 +924,18 @@ const MASK_NAMES: Record<MaskKind, { name: string; tip: string }> = {
   standard: { name: "Leaper", tip: `A wide gaze that sends rivals home and eats their wisps. Jumps up to ${HARVEST.jump} tiles.` },
   fist: { name: "Fist", tip: `Slow. Grabs any rival it touches, and dashes ${HARVEST.fistDash} tiles after a wind-up. Its gaze is slower and reaches farther.` },
   needle: { name: "Needle eye", tip: "Half as fast again as a runner. A quick gaze down a line one tile wide. That gaze doesn't eat wisps." },
-  cage: { name: "Cage", tip: `Slow, and unseen until the last moments of its catch, though rivals nearby hear it open. It catches everyone and every wisp within ${MASK.cage.len} tiles.` },
+  cage: { name: "Cage", tip: `Slow, and unseen while you hold its catch, though rivals nearby hear it. The longer you hold, the wider it comes down, from ${HARVEST.cageTap} to ${MASK.cage.len} tiles. Let go and it shows, then comes down on everyone and every wisp there.` },
 };
 /** A mask in three numbers, for telling them apart at a glance: its pace, how far its gaze reaches and in what shape, and how long that takes to charge. */
 function maskStats(kind: MaskKind): [string, string][] {
   const k = MASK[kind];
-  const secs = ((k.charge * TICK_MS) / 1000).toFixed(1).replace(/\.0$/, "");
+  const s = (ticks: number) => ((ticks * TICK_MS) / 1000).toFixed(1).replace(/\.0$/, "");
+  // (The cage's catch is held: from a tap to a full hold.)
+  const cage = kind === "cage";
   return [
     ["Pace", k.run >= 3 ? "Fast" : k.run === 2 ? "Runs" : k.run > 1 ? "Brisk" : "Slow"],
-    ["Gaze", `${k.len} tiles, ${k.gaze === "round" ? "all round" : k.gaze === "line" ? "a thin line" : "a wide cone"}`],
-    ["Charge", `${secs}s`],
+    ["Gaze", `${cage ? `${HARVEST.cageTap} to ${k.len}` : k.len} tiles, ${k.gaze === "round" ? "all round" : k.gaze === "line" ? "a thin line" : "a wide cone"}`],
+    ["Charge", cage ? `${s(k.charge)} to ${s(k.charge + HARVEST.cageHold)}s` : `${s(k.charge)}s`],
   ];
 }
 let hvSpot: { x: number; y: number } | null = null;
@@ -1089,6 +1099,12 @@ function renderHarvest() {
       if (h.role !== "landing" && hvScale) (cam.scale = hvScale), (hvScale = 0);
     }
     if (h.role === "landing") cam.follow = false;
+    // Put out by a defender: the screen goes white for a moment as the mask goes into the light, and you are told who.
+    if (h.role === "down" && hvRole === "mask") {
+      putOutFlash();
+      const by = h.by !== undefined ? snap?.players.find((q) => q.id === h.by)?.name : undefined;
+      toast(by ? `Defeated by ${by}` : "Defeated by a defender");
+    }
     hvRole = h.role;
     hvAim = null;
     hvSpot = null;
@@ -1125,7 +1141,7 @@ function renderHarvest() {
     need = h.quarter === undefined ? "The choice of quarter is final" : touch ? "Tap a spot to look at it, then Land" : "Point at a spot to look at it, and click to land";
     if (h.quarter !== undefined && touch) btns.push({ k: "land", label: "Land", ico: "land", big: true, tip: "Come down on the spot you tapped", off: !hvSpot, why: "Tap a spot in this quarter first" });
   } else if (h.role === "landing") chip = { name: "Landing", secs: hvSecs(h.left), left: part(h.left, HARVEST.warn) };
-  else if (h.role === "down") chip = { name: "Mask put out", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
+  else if (h.role === "down") chip = { name: "Mask removed", sub: "home in", secs: hvSecs(h.left), left: part(h.left, HARVEST.down), tone: "red" };
   else if (h.role === "mask") {
     const kind = h.kind ?? "standard", k = MASK[kind];
     const gazing = h.charge !== undefined, off = h.back !== undefined, stuck = h.stuck !== undefined;
@@ -1150,12 +1166,13 @@ function renderHarvest() {
     else if (hvAim === "dash") need = `${tap} which way to dash: ${HARVEST.fistDash} tiles, straight`;
     else if (h.jump !== undefined) need = "Gathering to leap…";
     else if (h.wind !== undefined) need = `Winding up. Keep moving if you like; ${touch ? "Stop" : "D or S"} calls it off`;
-    else if (gazing && kind === "cage") need = h.unseen ? "Opening. They can hear you, not see you yet. Stop calls it off" : "They see you now. Stop calls it off";
+    else if (gazing && kind === "cage" && h.held !== undefined) need = `Holding, unseen: ${h.reach} tiles so far. Let go to bring it down`;
+    else if (gazing && kind === "cage") need = `They see you now. Coming down over ${h.reach ?? k.len} tiles. ${touch ? "Stop" : "G or S"} calls it off`;
     else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${touch ? "Stop" : "G or S"} calls it off`;
     else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "A tap turns it" : "It follows your mouse"}; ${touch ? "Stop" : "G or S"} calls it off`;
     else if (h.eat !== undefined) need = "Eating the wisp…";
     else if (kind === "fist") idle = "You keep to this dark quarter. Whoever you touch, you grab";
-    else if (kind === "cage") idle = h.unseen ? `Rivals see you only at the end of a catch, but hear it within ${HARVEST.cageHear} tiles. It takes whoever is within ${k.len}` : "They can still see you, for a moment";
+    else if (kind === "cage") idle = h.unseen ? `Hold ${touch ? "Catch" : "G"} to open a catch unseen: the longer, the wider. Rivals within ${HARVEST.cageHear} tiles hear it` : "They can still see you, for a moment";
     else idle = `You keep to this dark quarter. ${tap} a rival wisp to eat it`;
     // Left to right, the one used most last: it lies in the corner, under the thumb.
     btns.push({ k: "unmask", label: "Unmask", face: kind, strike: true, key: "U", tip: "Take off the mask. It takes a moment, standing still", off: off || stuck || gazing, why: off ? "The mask is already coming off" : gazing ? lockedWhy : "Stuck for a moment", badge: off ? `${hvSecs(h.back)}` : undefined, left: off ? part(h.back, HARVEST.back) : undefined });
@@ -1171,8 +1188,10 @@ function renderHarvest() {
     // stands. The others are aimed with the next tap.
     const charged = gazing ? 1 - part(h.charge, k.charge) : undefined;
     // Under way, the gaze is locked in, and its own button (G) is the one way out, with S.
-    if (gazing) btns.push({ k: "stop", label: "Stop", ico: kind === "cage" ? "cage" : "eye", key: "G", big: true, tip: `Call off your ${kind === "cage" ? "catch" : "gaze"}`, badge: `${hvSecs(h.charge)}`, left: charged });
-    else if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Open over where you stand. About ${Math.round((k.charge * TICK_MS) / 1000)} seconds later, everyone and every wisp within ${k.len} tiles is caught`, off: gazing, why: "Already opening", badge: gazing ? `${hvSecs(h.charge)}` : undefined, left: charged });
+    // The cage's catch is held to widen it, and let go to bring it down: held, its button is the one that lets go.
+    if (kind === "cage" && h.held !== undefined) btns.push({ k: "release", label: "Let go", ico: "cage", key: "G", big: true, tip: `Let go: it shows, and about ${Math.round((k.charge * TICK_MS) / 1000)} seconds later comes down over everyone within ${h.reach} tiles`, badge: `${h.reach}`, left: Math.min(1, h.held / HARVEST.cageHold) });
+    else if (gazing) btns.push({ k: "stop", label: "Stop", ico: kind === "cage" ? "cage" : "eye", key: "G", big: true, tip: `Call off your ${kind === "cage" ? "catch" : "gaze"}`, badge: `${hvSecs(h.charge)}`, left: charged });
+    else if (kind === "cage") btns.push({ k: "catch", label: "Catch", ico: "cage", key: "G", big: true, tip: `Hold to open a catch where you stand, unseen. The longer you hold, the wider it comes down: ${HARVEST.cageTap} tiles for a tap, up to ${k.len}. Let go and it shows, then comes down`, off: stuck, why: "Stuck for a moment" });
     else if (k.gaze === "line") btns.push({ k: "gaze", label: "Gaze", ico: "eye", key: "G", big: true, tip: "Charge your gaze down a line: it sends rivals home. Aimed again, it charges again", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
     else btns.push({ k: "gaze", label: gazing ? "Aim" : "Gaze", ico: "eye", key: "G", big: true, tip: gazing ? "Turn your gaze to a new spot" : "Charge your gaze at a spot: it sends rivals home and eats their wisps", on: hvAim === "gaze", off: stuck, why: "Stuck for a moment", left: charged });
   } else {
@@ -1306,6 +1325,8 @@ function drawHvBar(bar: HTMLElement, btns: HvBtn[], touch: boolean) {
 $("hv-bar").addEventListener("click", (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>("button"), k = el?.dataset.k;
   if (!el || !k) return;
+  // A cage's held catch is let go by the press ending (below), not by the click that follows it.
+  if (performance.now() < cageClickOff) return;
   if (el.classList.contains("off")) return void (el.dataset.why && toast(el.dataset.why));
   const mine = hvMine();
   if (k === "arch") {
@@ -1318,7 +1339,8 @@ $("hv-bar").addEventListener("click", (e) => {
   } else if (k === "stop") act({ action: { kind: "idle" } });
   else if (k === "unmask") act({ hv: { k: "unmask" } });
   else if (k === "land" && hvSpot) act({ hv: { k: "land", ...hvSpot } });
-  else if (k === "catch" && mine) act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
+  // (A click with no press before it, from Enter or Space on the button, is a tap.)
+  else if (k === "catch" || k === "release") act({ hv: { k: "release" } });
   // One press, and the closest wisp of yours within reach goes: no second click when a mask is on you.
   else if (k === "burn") act({ hv: { k: "burn" } });
   else if (k === "ride") act({ hv: { k: "ride" } });
@@ -1326,6 +1348,40 @@ $("hv-bar").addEventListener("click", (e) => {
   hvKey = "";
   renderHarvest();
 });
+
+/**
+ * The cage's catch is held to widen it: G, or the Catch button, pressed starts it and let go lets it go. (A quick
+ * tap reaches the room as the let-go alone, which the room takes for a tap.) How it is held, while it is, and until
+ * when the click after a press is not to count.
+ */
+let cageHeldBy: "key" | "press" | null = null;
+let cageClickOff = 0;
+const cageHolding = () => {
+  const h = hvMine()?.hv;
+  return h?.role === "mask" && h.kind === "cage" ? h : undefined;
+};
+function cageLetGo() {
+  if (!cageHeldBy) return;
+  cageHeldBy = null;
+  act({ hv: { k: "release" } });
+}
+$("hv-bar").addEventListener("pointerdown", (e) => {
+  const el = (e.target as HTMLElement).closest<HTMLElement>("button");
+  const mine = hvMine();
+  if (el?.dataset.k !== "catch" || el.classList.contains("off") || !mine || !cageHolding()) return;
+  cageHeldBy = "press";
+  act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
+});
+for (const end of ["pointerup", "pointercancel"] as const)
+  window.addEventListener(end, () => {
+    if (cageHeldBy !== "press") return;
+    cageLetGo();
+    cageClickOff = performance.now() + 500;
+  });
+window.addEventListener("keyup", (e) => {
+  if (e.key.toLowerCase() === "g" && cageHeldBy === "key") cageLetGo();
+});
+window.addEventListener("blur", cageLetGo);
 
 /** Is the mask picker up? While I am inside the arch, and from the press that asks to go in until the room answers. */
 const pickOpen = () => !$("mask-pick").hidden;
@@ -1650,6 +1706,21 @@ window.addEventListener("keydown", (e) => {
     else if (k === "enter") wearMask(pickKind);
     else if (k === "escape") leaveTent();
     e.preventDefault();
+    return;
+  }
+  // The cage's G is held: down starts its catch, up lets it go (and a key held down repeats, which counts for nothing).
+  const cage = k === "g" && !e.ctrlKey && !e.metaKey && !e.altKey ? cageHolding() : undefined;
+  if (cage && (e.repeat || (cage.charge === undefined && cage.stuck === undefined) || cage.held !== undefined)) {
+    e.preventDefault();
+    if (e.repeat) return;
+    const mine = hvMine()!;
+    if (cage.held !== undefined) {
+      cageHeldBy = null;
+      act({ hv: { k: "release" } });
+      return;
+    }
+    cageHeldBy = "key";
+    act({ hv: { k: "gaze", x: Math.round(mine.x), y: Math.round(mine.y) } });
     return;
   }
   // Dark Harvest: each of the role's buttons has a key, shown on it. The key presses the button, greyed or not.
