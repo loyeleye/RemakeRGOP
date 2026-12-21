@@ -4896,6 +4896,11 @@ describe("Dark Harvest: items turn up all over the island", () => {
     const far = at.map((q) => Math.hypot(q.x - c.x, q.y - c.y));
     expect(Math.min(...far)).toBeLessThan(50);
     expect(Math.max(...far)).toBeGreaterThan(75);
+    // Each in a different quarter from the one before it.
+    const plan = g.shrine.gimmicks.harvest!;
+    const qs = at.map((q) => quarterOf(plan, q.x - c.x, q.y - c.y));
+    expect(qs.every((q) => q >= 0)).toBe(true);
+    expect(qs.every((q, i) => i === 0 || q !== qs[i - 1])).toBe(true);
   });
 });
 

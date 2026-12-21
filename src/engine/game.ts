@@ -1085,6 +1085,8 @@ export class Game {
   private nextToken: number = POWER.firstToken;
   private tokenIds = 0;
   private lastKind: PowerKind | null = null;
+  /** Harvest Cross: the quarter the last item came down in, so the next goes elsewhere. */
+  private lastQuarter = -1;
   private pulses: PowerSnapshot["pulses"] = [];
   /** Each guild's Tide runs until this tick (rival orbs on water go at half speed). */
   tideUntil = [0, 0, 0, 0];
@@ -1263,8 +1265,9 @@ export class Game {
         hurtBy: null,
       });
     });
-    // Harvest Cross roams the whole island, so its items can turn up anywhere on it: its tiles fair
-    // to every start are only two small patches either side of the bonfire.
+    // Harvest Cross roams the whole island, so its items can turn up anywhere on it, each in a
+    // different quarter from the last: its tiles fair to every start are only two small patches
+    // either side of the bonfire.
     if (this.opts.powerups) this.tokenSpots = gm.harvest ? this.openSpots() : this.fairSpots();
     if (gm.maze) this.growMaze();
     else this.pairStones();
@@ -2600,13 +2603,14 @@ export class Game {
     const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
     if (spots.length === 0) return null;
     let at = spots[this.rng.int(spots.length)]!;
-    if (this.shrine.gimmicks.harvest && this.tokens.length) {
-      // Spread out: of a few spots drawn at random, the one farthest from the items already down.
-      const gap = (q: Pt) => Math.min(...this.tokens.map((t) => cheb(q, t)));
-      for (let i = 0; i < 5; i++) {
-        const q = spots[this.rng.int(spots.length)]!;
-        if (gap(q) > gap(at)) at = q;
-      }
+    const plan = this.shrine.gimmicks.harvest;
+    if (plan) {
+      // Spread out: a random spot in a different quarter from the last item's (the cross between them counts as none).
+      const c = this.board.center;
+      const quarter = (q: Pt) => harvestQuarter(plan, q.x - c.x, q.y - c.y);
+      const elsewhere = spots.filter((q) => quarter(q) >= 0 && quarter(q) !== this.lastQuarter);
+      if (elsewhere.length) at = elsewhere[this.rng.int(elsewhere.length)]!;
+      this.lastQuarter = quarter(at);
     }
     this.lastKind = kind;
     this.tokens.push({ id: this.tokenIds++, kind, x: at.x, y: at.y, until: this.tick + POWER.tokenLife });
