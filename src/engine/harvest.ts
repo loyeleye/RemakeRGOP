@@ -22,8 +22,8 @@ export interface HarvestPlan {
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, pick: 33, pickShut: 8, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
-  gazeCharge: 4, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
-  jump: 10, jumpCharge: 4, jumpEvery: 17,
+  gazeCharge: 3, gazeLen: 8, gazeCone: 45, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
+  jump: 10, jumpCharge: 3, jumpEvery: 0,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
   fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageUnseen: 3, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
 
@@ -57,7 +57,7 @@ export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "c
  */
 export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {
   standard: { run: 2, jumps: true, gaze: "cone", charge: HARVEST.gazeCharge, len: HARVEST.gazeLen, hold: HARVEST.gazeHold, eats: true, beside: true },
-  fist: { run: 1.5, jumps: false, gaze: "cone", charge: 6, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
+  fist: { run: 1.5, jumps: false, gaze: "cone", charge: 5, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
   needle: { run: 3, jumps: false, gaze: "line", charge: 2, len: 6, hold: 0, eats: false, beside: true },
   cage: { run: 1, jumps: false, gaze: "round", charge: 6, len: 3, hold: 0, eats: true, beside: false },
 };
@@ -75,10 +75,11 @@ export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" 
  * together). It turns `gazeTurn` degrees a tick to face where it is aimed, to within `gazeAim`. Then
  * its eye charges for `gazeCharge` ticks, following a new aim only `gazeTrack` degrees a tick. Then
  * the gaze holds for `gazeHold` more ticks, sweeping `gazeSweep` degrees a tick, and on each of them
- * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces:
+ * it catches what is within `gazeLen` tiles and `gazeCone` degrees either side of where it faces
+ * (Ladi, 21 Dec: longer and wider than the Evil Eye's 6 tiles and 35 degrees, so masks catch more easily):
  * rival gatherers go home, rival wisps are eaten, and a defender loses a flame (one a gaze).
  * It can jump: it gathers for `jumpCharge` ticks, leaps up to `jump` tiles to ground in its own
- * quarter, and can't again for `jumpEvery` ticks (10 s). Standing
+ * quarter, and can't again for `jumpEvery` ticks (none, since Ladi took the wait off on 21 Dec). Standing
  * by a still rival wisp eats it in `eat` ticks. Taking the mask off takes `back` ticks. A mask struck
  * from behind by a defender is out for `down` ticks, then home, and the arch is shut to them for `lock`.
  * Burning one of your own wisps makes you a defender for `defFor` ticks with `flames` flames.
@@ -110,6 +111,8 @@ export interface HarvestRole {
   kind: MaskKind;
   /** The tick this role's clock started (picking, choosing, landing, down). */
   since: number;
+  /** Down: the defender who put the mask out. */
+  by?: number;
   hover: Pt | null;
   land: Pt | null;
   quarter: number;

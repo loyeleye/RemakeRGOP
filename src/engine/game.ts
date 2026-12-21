@@ -900,9 +900,10 @@ export interface GameSnapshot {
      * Dark Harvest: their role and its clocks, in ticks left. A mask's `charge` is until its eye is charged (the
      * whole count while it still turns to face its aim), `gazed` is set on each tick its gaze is on, `jump` is
      * until it leaps, `leapt` the tick it does, and `jumpIn` until it may jump again.
+     * `by` is the defender who put a mask out, while it is down.
      * `lock`, `hover` and `jumpIn` are sent to themselves only.
      */
-    hv?: { role: HarvestRole["role"]; kind?: MaskKind; face: number; hum?: boolean; post?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
+    hv?: { role: HarvestRole["role"]; kind?: MaskKind; by?: number; face: number; hum?: boolean; post?: boolean; charge?: number; gazed?: boolean; jump?: number; leapt?: boolean; jumpIn?: number; wind?: number; dashed?: boolean; grabbed?: boolean; stuck?: number; unseen?: boolean; back?: number; eat?: number; time?: number; def?: number; flames?: number; lock?: number; full?: boolean; left?: number; hover?: [number, number]; quarter?: number; ride?: boolean };
     id: number;
     guild: Guild;
     name: string;
@@ -2717,7 +2718,8 @@ export class Game {
   harvestSeesPlayer(p: Lamplighter, q: Lamplighter): boolean {
     const plan = this.shrine.gimmicks.harvest, c = this.board.center;
     if (!plan || p.id === q.id) return true;
-    if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask") return false;
+    // (A mask just put out is seen where it fell for its first two ticks down, as in the snapshot.)
+    if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask" && !(q.hv.role === "down" && this.tick - q.hv.since <= 1)) return false;
     if (q.guild === p.guild && (p.hv?.role !== "mask" || harvestQuarter(plan, q.pos.x - c.x, q.pos.y - c.y) === p.hv.quarter)) return true;
     if (q.hv && q.guild !== p.guild && !this.maskShows(q.hv)) return false;
     if (!this.harvestSees(p, q.pos)) return false;
@@ -2893,6 +2895,7 @@ export class Game {
     return {
       role: h.role,
       kind: h.role === "gatherer" ? undefined : h.kind,
+      by: h.role === "down" ? h.by : undefined,
       ride: h.ride ? true : undefined,
       post: (h.role === "gatherer" && !h.ride && this.linePosts.size > 0 && this.linePostNear(p.pos) !== null) || undefined,
       face: h.face,
@@ -3067,6 +3070,7 @@ export class Game {
           if (isBehind(t.pos, t.hv.face, p.pos)) {
             t.hv.role = "down";
             t.hv.since = this.tick;
+            t.hv.by = p.id;
             t.hv.charge = null;
             t.hv.jump = null;
             t.hv.dash = null;
@@ -4566,9 +4570,11 @@ export class Game {
       const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
       const hidden = (p: GameSnapshot["players"][number]) =>
         inGrass(plan, Math.round(p.x) - c.x, Math.round(p.y) - c.y) && Math.max(Math.abs(p.x - self.x), Math.abs(p.y - self.y)) > (self.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee);
-      // Someone in the arch, coming down or struck out is nowhere to be seen (but by themselves).
+      // Someone in the arch, coming down or struck out is nowhere to be seen (but by themselves). A mask just put
+      // out is seen where it fell for its first two ticks down, for whoever can see the spot, so it can be seen to go.
       // So is a rival's cage, until it shows itself.
-      const out = (p: GameSnapshot["players"][number]) => !!p.hv && ((p.hv.role !== "gatherer" && p.hv.role !== "mask") || (!!p.hv.unseen && p.guild !== guild));
+      const fell = (h: NonNullable<GameSnapshot["players"][number]["hv"]>) => h.role === "down" && (h.left ?? 0) >= HARVEST.down - 1;
+      const out = (p: GameSnapshot["players"][number]) => !!p.hv && ((p.hv.role !== "gatherer" && p.hv.role !== "mask" && !fell(p.hv)) || (!!p.hv.unseen && p.guild !== guild));
       // To a mask the cross is a blinding light: it sees nothing on a band or past one, its own guild's
       // lamplighters, masks and wisps included. Everyone else always knows where their own guild is.
       const blind = self.hv?.role === "mask" ? self.hv.quarter : undefined;

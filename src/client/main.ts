@@ -867,6 +867,14 @@ function powerIcon(kind: PowerKind) {
   return img;
 }
 
+/** A white flash over the whole screen, fading out (Dark Harvest: your mask put out). */
+function putOutFlash() {
+  const el = document.createElement("div");
+  el.className = "put-out-flash";
+  document.body.appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
+}
+
 function toast(msg: string, icon?: PowerKind) {
   const t = $("toast");
   t.replaceChildren(...(icon ? [powerIcon(icon)] : []), document.createTextNode(msg));
@@ -1078,6 +1086,12 @@ function renderHarvest() {
       if (h.role !== "landing" && hvScale) (cam.scale = hvScale), (hvScale = 0);
     }
     if (h.role === "landing") cam.follow = false;
+    // Put out by a defender: the screen goes white for a moment as the mask goes into the light, and you are told who.
+    if (h.role === "down" && hvRole === "mask") {
+      putOutFlash();
+      const by = h.by !== undefined ? snap?.players.find((q) => q.id === h.by)?.name : undefined;
+      toast(by ? `${by} put your mask out` : "A lamplighter put your mask out");
+    }
     hvRole = h.role;
     hvAim = null;
     hvSpot = null;
