@@ -1264,14 +1264,14 @@ function makePetals(x: number, z: number, seed: number): THREE.Group {
 const SUNDIAL_WARN = 5;
 /** A sundial shadow's width in the world: room for its widest, softest far end. */
 const SHADE_WIDE = 2;
-/** How much of a sundial shadow's length (from its far end) its sides curve in over to a point. */
+/** How much of a sundial shadow's length, at each end, its sides curve in over to a point. */
 const SHADE_POINT = 0.2;
 const shadeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 let shadeTex: THREE.CanvasTexture | null = null;
 /**
  * A sundial shadow, drawn once: crisp and dark by the dial's peg, a little wider, softer and paler
- * toward its far end (as a real shadow's edge blurs the farther it falls), whose sides then curve in
- * to a sharp point.
+ * toward its far end (as a real shadow's edge blurs the farther it falls), with its sides curving in
+ * to a sharp point at both ends.
  * Along the picture is along the shadow; across is SHADE_WIDE world units.
  */
 function sundialShadeTex(): THREE.CanvasTexture {
@@ -1289,8 +1289,8 @@ function sundialShadeTex(): THREE.CanvasTexture {
   for (let x = 0; x < W; x++) {
     const u = (x + 0.5) / W;
     // Half its width and the blur of its edge, in world units: the shadow line's tiles stay covered.
-    // Over its last stretch the sides curve in to a sharp point, and the edge sharpens with them.
-    const t = Math.max(0, (u - (1 - SHADE_POINT)) / SHADE_POINT);
+    // Over its first and last stretches the sides curve in to a sharp point, and the edge sharpens with them.
+    const t = Math.max(0, (u - (1 - SHADE_POINT)) / SHADE_POINT, (SHADE_POINT - u) / SHADE_POINT);
     const narrow = (1 - t) ** 1.8;
     const half = (0.56 + 0.14 * u) * narrow, blur = (0.05 + 0.2 * u) * (0.25 + 0.75 * narrow);
     const ends = smooth(0, 0.015, u);
