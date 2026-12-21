@@ -1262,7 +1262,19 @@ function makePetals(x: number, z: number, seed: number): THREE.Group {
 
 /** Sundial: how many ticks before the shadows swing their next place shows. */
 const SUNDIAL_WARN = 5;
-const shadeGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+/** A sundial shadow band, `len` long from the dial's end, its two corners at that end a little rounded. */
+function shadeGeo(len: number): THREE.BufferGeometry {
+  const w = 0.625, r = 0.18;
+  const sh = new THREE.Shape();
+  sh.moveTo(len, -w);
+  sh.lineTo(len, w);
+  sh.lineTo(r, w);
+  sh.quadraticCurveTo(0, w, 0, w - r);
+  sh.lineTo(0, -w + r);
+  sh.quadraticCurveTo(0, -w, r, -w);
+  sh.closePath();
+  return new THREE.ShapeGeometry(sh, 6).rotateX(-Math.PI / 2);
+}
 const shadeMat = new THREE.MeshBasicMaterial({ color: "#120c24", transparent: true, opacity: 0.72, depthWrite: false });
 const shadeNextMat = new THREE.MeshBasicMaterial({ color: "#2a2050", transparent: true, opacity: 0.25, depthWrite: false });
 
@@ -5009,7 +5021,10 @@ export class World {
     const soon = period - (tick % period) <= SUNDIAL_WARN;
     const key = `${k}${soon ? "+" : ""}`;
     if (this.shade?.key === key) return;
-    if (this.shade) this.shrineGroup.remove(this.shade.group);
+    if (this.shade) {
+      this.shrineGroup.remove(this.shade.group);
+      this.shade.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    }
     const group = new THREE.Group();
     // Each shadow is one long band from the dial's mark to the far end of its tiles, so the
     // see-through bands never overlap themselves.
@@ -5023,11 +5038,9 @@ export class World {
           if (along > 0) far = Math.max(far, along);
         }
         const from = SUNDIAL_FROM - 0.5, len = far + 0.5 - from;
-        const m = new THREE.Mesh(shadeGeo, mat);
-        m.scale.set(len, 1, 1.25);
+        const m = new THREE.Mesh(shadeGeo(len), mat);
         m.rotation.y = -a;
-        const mid = from + len / 2;
-        m.position.set(this.worldX(b, c.x) + ux * mid, y, this.worldZ(b, c.y) + uy * mid);
+        m.position.set(this.worldX(b, c.x) + ux * from, y, this.worldZ(b, c.y) + uy * from);
         group.add(m);
       }
     };
