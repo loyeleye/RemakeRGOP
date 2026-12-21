@@ -22,10 +22,16 @@ export interface HarvestPlan {
  */
 export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, pick: 33, pickShut: 8, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
-  gazeCharge: 5, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
+  gazeCharge: 4, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 4, jumpEvery: 17,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
-  fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 5, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
+  fistWind: 3, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 4, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
+
+/**
+ * The mask timer (a match setting, on unless the host turns it off): how long each mask may be worn, in ticks,
+ * before it comes off by itself. The quick ones go first: needle 75 s, Leaper 90 s, fist 120 s, cage 150 s.
+ */
+export const MASK_TIME: Record<"standard" | "fist" | "needle" | "cage", number> = { needle: 125, standard: 150, fist: 200, cage: 250 };
 
 /** The four masks a lamplighter can take at the arch. */
 export type MaskKind = "standard" | "fist" | "needle" | "cage";
@@ -46,14 +52,14 @@ export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "c
  * of the light, and its grab reaches a tile in. A dash that catches nobody leaves it stuck for `fistStuck` ticks.
  * The needle eye is half as fast again as a runner. Its gaze doesn't eat wisps.
  * The cage is slow and rivals don't see it: only from `cageUnseen` ticks into its charge until `cageShown` ticks
- * after it ends, the last three ticks of its eight. Its gaze has no aim. It catches everyone and every wisp within
+ * after it ends, the last three ticks of its seven. Its gaze has no aim. It catches everyone and every wisp within
  * three tiles of it. A rival lamplighter within `cageHear` tiles hears it charging from the start, but not where.
  */
 export const MASK: Record<MaskKind, { run: number; jumps: boolean; gaze: "cone" | "line" | "round"; charge: number; len: number; hold: number; eats: boolean; beside: boolean }> = {
   standard: { run: 2, jumps: true, gaze: "cone", charge: HARVEST.gazeCharge, len: HARVEST.gazeLen, hold: HARVEST.gazeHold, eats: true, beside: true },
-  fist: { run: 1, jumps: false, gaze: "cone", charge: 7, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
-  needle: { run: 3, jumps: false, gaze: "line", charge: 3, len: 6, hold: 0, eats: false, beside: true },
-  cage: { run: 1, jumps: false, gaze: "round", charge: 8, len: 3, hold: 0, eats: true, beside: false },
+  fist: { run: 1.5, jumps: false, gaze: "cone", charge: 6, len: 8, hold: HARVEST.gazeHold, eats: true, beside: false },
+  needle: { run: 3, jumps: false, gaze: "line", charge: 2, len: 6, hold: 0, eats: false, beside: true },
+  cage: { run: 1, jumps: false, gaze: "round", charge: 7, len: 3, hold: 0, eats: true, beside: false },
 };
 
 /**
@@ -132,6 +138,8 @@ export interface HarvestRole {
   stuck: number;
   /** The cage: rivals go on seeing it until this tick. */
   shown: number;
+  /** With the mask timer on: the tick the mask comes off by itself (0 when there is none). */
+  maskUntil?: number;
   eat: { wisp: number; since: number } | null;
   /** The tick it began taking the mask off, or -1. */
   back: number;

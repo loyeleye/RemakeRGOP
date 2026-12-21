@@ -594,7 +594,7 @@ describe("room", () => {
     const room = new Room("ABCD", clock, () => 5);
     const a = client(room);
     a.send({ t: "hello", name: "Ada" });
-    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true });
+    expect(a.last("room")!.room.match).toEqual({ mode: "timed", seconds: 120, target: 20, golden: true, maskTimer: true });
     a.send({ t: "match", seconds: 301 }); // off the steps: ignored
     a.send({ t: "match", seconds: 60 });
     expect(a.last("room")!.room.match.seconds).toBe(60);
@@ -608,6 +608,11 @@ describe("room", () => {
     a.send({ t: "match", mode: "nope" as never }); // not a type: ignored
     a.send({ t: "match", golden: true });
     expect(a.last("room")!.room.match).toMatchObject({ mode: "score", golden: true });
+    // The mask timer (Dark Harvest's) is on unless the host turns it off.
+    a.send({ t: "match", maskTimer: false });
+    expect(a.last("room")!.room.match).toMatchObject({ maskTimer: false });
+    a.send({ t: "match", maskTimer: true });
+    expect(a.last("room")!.room.match).toMatchObject({ maskTimer: true });
     a.send({ t: "match", mode: "lastlight" });
     a.send({ t: "start" });
     clock.fire();
