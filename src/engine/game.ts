@@ -2694,6 +2694,15 @@ export class Game {
     return this.players.some((q) => q.guild === p.guild && q.id !== p.id && (!q.hv || q.hv.role === "gatherer" || q.hv.role === "mask") && disc(q.pos, 3));
   }
 
+  /** Dark Harvest: does this lamplighter hear a rival cage charging within `cageHear` tiles? (What the screen tells
+   *  a player as "hum"; it says nothing of where.) */
+  hearsCage(p: Lamplighter): boolean {
+    return (
+      p.hv?.role === "gatherer" &&
+      this.players.some((q) => q.guild !== p.guild && q.hv?.role === "mask" && q.hv.kind === "cage" && q.hv.charge !== null && Math.hypot(q.pos.x - p.pos.x, q.pos.y - p.pos.y) <= HARVEST.cageHear)
+    );
+  }
+
   /**
    * Dark Harvest: is lamplighter `q` on `p`'s screen? As snapshotFor has it: their own guild always; a rival only
    * in sight, and not when the long grass hides them or they are away through the arch. A mask is the exception
