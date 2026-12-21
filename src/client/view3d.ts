@@ -3010,12 +3010,12 @@ export class World {
     lay("lantern-pole", poles);
 
     // An iron fire basket in every brazier but the centre's, which has the shrine's own. The one at the
-    // heart of each dark quarter pays triple (HARVEST.heart), so it stands bigger and burns gold.
+    // far edge of each dark quarter pays triple (HARVEST.heart), so it stands bigger and burns gold.
     const baskets: Spot[] = [];
     for (const h of shrine.hearths) {
       if (Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1) continue;
       const x = this.worldX(b, h.x), z = this.worldZ(b, h.y), up = this.groundY(b, h.x, h.y);
-      const heart = Math.min(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1 && Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) < plan.home - 2;
+      const heart = Math.min(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) <= 1 && Math.max(Math.abs(h.x - c.x), Math.abs(h.y - c.y)) > plan.home;
       const k = heart ? 1.7 : 1.25;
       baskets.push({ x, y: up, z, sx: k, sy: k, sz: k });
       pools.push([h.x, h.y, heart ? 11 : 8, heart ? "rgba(255,205,90,1)" : "rgba(255,160,70,0.95)"]);

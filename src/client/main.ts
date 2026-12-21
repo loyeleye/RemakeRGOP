@@ -622,7 +622,7 @@ const MODE_HINTS: Record<MatchMode, string> = {
   score: "First guild to the target wins.",
   bonfire: "The brazier doesn't score. Every 3 s, the guild with the most wisps inside the ring of fire scores that many. The ring moves every 20 s.",
   lastlight: "Your guild's flame burns down. Bank wisps to feed it. Go dark and you're out.",
-  harvest: "Bank wisps at any brazier out in the dark. The great gold brazier at the heart of each dark quarter pays triple, and so does the moving Harvest Cart. Most points when time runs out wins.",
+  harvest: "Bank wisps at any brazier out in the dark. The great gold brazier at the far edge of each dark quarter pays triple, and so does the moving Harvest Cart. Most points when time runs out wins.",
 };
 
 /** The summary above the start button: just the match type and its length or target, said as a challenge. */

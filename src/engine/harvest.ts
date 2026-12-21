@@ -14,9 +14,9 @@ export interface HarvestPlan {
 
 /**
  * Dark Harvest's numbers. A wisp within `bank` tiles of a brazier is banked at once. Braziers out in
- * the quarters, at home and at the safe centre are worth 1; the one at the heart of each dark quarter, where
- * it's most dangerous, `heart` (3); the cart 3. (Until 21 Dec the centre paid 2 and the hearts 1: Ladi
- * turned it round so the dark pays and the light doesn't.) The cart's speed goes by the
+ * the quarters, at home and at the safe centre are worth 1; the one at the far edge of each dark quarter, on
+ * its middle line, where it's most dangerous, `heart` (3); the cart 3. (Until 21 Dec the centre paid 2 and
+ * there was no edge brazier: Ladi turned it round so the dark pays and the light doesn't.) The cart's speed goes by the
  * points banked in it by everyone over the last `boostFor` ticks (about 10 s), counted before its own
  * tripling: `cartSteps` is [points, tiles a tick], so it walks at rest, runs on 2, and a golden wisp
  * (5) sends it off at 4.
