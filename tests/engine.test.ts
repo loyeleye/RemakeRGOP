@@ -2655,12 +2655,12 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     put(g, 2, pt(at.x + 4, at.y));
     expect(order()).toEqual({ hv: { k: "dash", x: at.x + 4, y: at.y } });
     expect(intent(g, 1)).toBe("harvest fist: winding up to dash at Rival");
-    // Walking across its front, it aims at where they will be when it goes. That is four ticks on, counting the one
-    // the order takes, and they will have made three of their four moves by the fist's turn on the last of them.
+    // Walking across its front, it aims at where they will be when it goes. That is three ticks on, counting the one
+    // the order takes, and they will have made two of their three moves by the fist's turn on the last of them.
     going(g, 2, pt(at.x + 4, at.y - 1), pt(at.x + 4, at.y));
-    expect(order()).toEqual({ hv: { k: "dash", x: at.x + 4, y: at.y + 3 } });
+    expect(order()).toEqual({ hv: { k: "dash", x: at.x + 4, y: at.y + 2 } });
     // Winding up, it says nothing while its aim is good, and moves it (which costs it nothing) as they move.
-    fist.hv!.dash = { to: pt(at.x + 4, at.y + 3), at: g.tick + 1 + HARVEST.fistWind };
+    fist.hv!.dash = { to: pt(at.x + 4, at.y + 2), at: g.tick + 1 + HARVEST.fistWind };
     expect(think(g, 1)).toBeNull();
     put(g, 2, pt(at.x + 3, at.y + 2));
     expect(think(g, 1)).toEqual({ hv: { k: "dash", x: at.x + 3, y: at.y + 2 } });
@@ -4427,7 +4427,7 @@ describe("Dark Harvest roles", () => {
     expect(h.role).toBe("down");
   });
 
-  it("the fist's dash: three ticks winding up, then four tiles straight, grabbing whoever it comes within a tile of", () => {
+  it("the fist's dash: two ticks winding up, then seven tiles straight, grabbing whoever it comes within a tile of", () => {
     const g = start(), spot = clear(g, 8);
     const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
     h.face = Math.PI / 2;
@@ -4453,24 +4453,40 @@ describe("Dark Harvest roles", () => {
     g.command(1, { action: { kind: "walk", to: pt(spot.x + 4, spot.y) } });
     g.step();
     expect(m.pos).toEqual(pt(spot.x + 4, spot.y));
-    // A new aim while it winds up moves the dash and doesn't begin it again; a walk order calls it off.
+    // A new aim while it winds up moves the dash and doesn't begin it again. Near or far, the aim is only a way:
+    // the dash goes its whole length.
     m.pos = m.prev = spot;
     g.command(1, { action: { kind: "idle" } });
     g.step();
     h.face = 0;
     g.command(1, { hv: { k: "dash", x: spot.x + 6, y: spot.y } });
     g.step();
-    g.command(1, { hv: { k: "dash", x: spot.x, y: spot.y + 6 } });
+    g.command(1, { hv: { k: "dash", x: spot.x, y: spot.y + 2 } });
     steps(g, HARVEST.fistWind);
-    expect(m.pos).toEqual(pt(spot.x, spot.y + 4));
+    expect(m.pos).toEqual(pt(spot.x, spot.y + HARVEST.fistDash));
+    steps(g, HARVEST.fistStuck + 1);
+    // It walks on as it winds up, and a walk order keeps the dash; then it goes from where it got to.
+    m.pos = m.prev = spot;
+    h.face = 0;
+    g.command(1, { hv: { k: "dash", x: spot.x + 6, y: spot.y } });
     g.step();
-    steps(g, HARVEST.fistStuck);
+    g.command(1, { action: { kind: "walk", to: pt(spot.x - 1, spot.y) } });
+    g.step();
+    expect(h.dash).not.toBeNull();
+    expect(m.pos).toEqual(pt(spot.x - 1, spot.y));
+    expect(deg(h.face)).toBe(0);
+    g.step();
+    expect(h.dash).toBeNull();
+    expect(m.pos).toEqual(pt(spot.x - 1 + HARVEST.fistDash, spot.y));
+    steps(g, HARVEST.fistStuck + 1);
+    // Stop calls it off.
     g.command(1, { hv: { k: "dash", x: spot.x, y: spot.y - 6 } });
     g.step();
-    g.command(1, { action: { kind: "walk", to: pt(spot.x + 1, spot.y + 4) } });
+    g.command(1, { action: { kind: "idle" } });
+    const was = m.pos;
     steps(g, HARVEST.fistWind + 1);
     expect(h.dash).toBeNull();
-    expect(m.pos).toEqual(pt(spot.x + 1, spot.y + 4));
+    expect(m.pos).toEqual(was);
     expect(view(g, 1).stuck).toBeUndefined();
   });
 
@@ -4478,7 +4494,7 @@ describe("Dark Harvest roles", () => {
     const g = start(), spot = clear(g, 8);
     const m = mask(g, 1, spot.x, spot.y, "fist"), h = m.hv!;
     h.face = 0;
-    // Aimed far off: four tiles and no farther. Aimed nearer: as far as its aim.
+    // Aimed far off or near, it goes its whole length.
     g.command(1, { hv: { k: "dash", x: spot.x + 30, y: spot.y } });
     steps(g, HARVEST.fistWind + 1);
     expect(m.pos).toEqual(pt(spot.x + HARVEST.fistDash, spot.y));
@@ -4501,12 +4517,12 @@ describe("Dark Harvest roles", () => {
     h.face = 0;
     g.command(1, { hv: { k: "dash", x: spot.x + 2, y: spot.y } });
     steps(g, HARVEST.fistWind + 1);
-    expect(m.pos).toEqual(pt(spot.x + 2, spot.y));
+    expect(m.pos).toEqual(pt(spot.x + HARVEST.fistDash, spot.y));
     expect(view(g, 1).stuck).toBe(HARVEST.fistStuck);
     // Stuck, it faces the way it went, and a defender who steps in behind puts it out.
     const d = defender(g, 6, spot.x - 3, spot.y);
     expect(view(g, 1).stuck).toBe(HARVEST.fistStuck - 1);
-    d.pos = d.prev = pt(spot.x + 1, spot.y);
+    d.pos = d.prev = pt(m.pos.x - 1, spot.y);
     g.command(6, { hv: { k: "strike", id: 1 } });
     g.step();
     expect(h.role).toBe("down");
@@ -4723,7 +4739,7 @@ describe("Dark Harvest roles", () => {
     expect(gazing(g)).toBe(false);
     g.step();
     expect(sees(6)).toBe(false);
-    expect([MASK.cage.charge, MASK.cage.len, HARVEST.cageUnseen, HARVEST.cageHear]).toEqual([7, 3, 4, 10]);
+    expect([MASK.cage.charge, MASK.cage.len, HARVEST.cageUnseen, HARVEST.cageHear]).toEqual([6, 3, 3, 10]);
   });
 
   it("a cage that walks off in the middle of its charge catches nobody: unseen still if it hadn't shown itself, and seen a moment longer if it had", () => {
@@ -5547,7 +5563,7 @@ describe("Thornwood Maze", () => {
     }
     expect(g.eyes.length).toBe(MAZE.roamers);
     expect(g.wisps.length).toBe(8);
-    // Seen: it stands and charges for its 7 ticks before its gaze lands.
+    // Seen: it stands and charges for its 6 ticks before its gaze lands.
     const e = g.eyes[0]!, p = g.players[0]!;
     const next = DIRS.map((d) => pt(e.pos.x + d.x * 2, e.pos.y + d.y * 2)).find((q) => g.board.passable(q, Mover.Walker) && g.board.canSee(e.pos, q))!;
     const where = g.players.map((q) => pt(q.pos.x, q.pos.y));

@@ -67,6 +67,8 @@ const ITEMS_EASY: BotItems = { reach: 3, use: 0.25, fumble: 0.4 };
 const ITEMS_MEDIUM: BotItems = { reach: 5, use: 0.5, fumble: 0.15 };
 const ITEMS_HARD: BotItems = { reach: 9, use: 0.9, fumble: 0 };
 const itemsFor = (style: BotStyle): BotItems => style.items ?? ITEMS_HARD;
+/** A fist bot dashes at someone only this near (tiles): see the fist in harvestCommand. */
+const FIST_GOES_AT = 5;
 
 /** Easy: Medium's straight pulls, but it stops to think for 3 to 12 ticks before each new move. (Too slow to look round before a landing.) */
 export const BOT_EASY: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: true, wait: [3, 12], items: ITEMS_EASY, looks: 0, hum: "ignore" };
@@ -938,7 +940,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       }
       if (!h.charge && under && cheb(under.pos, me.pos) <= 1 && samePt(under.pos, under.prev) && rand() >= style.sloppiness) {
         // Nobody has seen it. Right on top of someone standing still, it comes down. (Someone on the move would be
-        // out from under it long before its seven ticks were up: it goes on following them, which costs it nothing.)
+        // out from under it long before its six ticks were up: it goes on following them, which costs it nothing.)
         my.idle = 0;
         my.lost = { at: under.pos, tick: game.tick };
         return gaze(me.pos, `harvest cage: coming down over ${under.name}`);
@@ -976,8 +978,9 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       }
     }
     if (kind === "fist") {
-      // Whoever its dash could reach: four tiles, and its grab a tile on.
-      const close = gatherers.filter((p) => far(p.pos) <= HARVEST.fistDash + 1 && b.canSee(me.pos, p.pos)).sort(nearest)[0];
+      // Whoever it goes at with its dash: within five tiles. The dash itself goes seven, but it is one go, and from
+      // farther off they see it wind up in time to step aside; there its long gaze serves it better.
+      const close = gatherers.filter((p) => far(p.pos) <= FIST_GOES_AT && b.canSee(me.pos, p.pos)).sort(nearest)[0];
       if (h.dash) {
         // Winding up: it keeps its aim on them, which costs it nothing. With nobody left to go at it calls the
         // dash off, with whatever it does next below, sooner than throw itself at nothing and lie stuck.
