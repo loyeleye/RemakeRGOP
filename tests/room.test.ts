@@ -551,7 +551,9 @@ describe("room", () => {
     order(a, { k: "dash", x: spot.x + 3, y: spot.y });
     expect(ada.hv!.dash?.to).toEqual({ x: spot.x + 3, y: spot.y });
     for (let i = 0; i < HARVEST.fistWind; i++) clock.fire();
-    expect(ada.pos).toEqual({ x: spot.x + 3, y: spot.y });
+    // It goes its whole length that way, as far as the dark lets it.
+    expect(ada.pos.y).toBe(spot.y);
+    expect(ada.pos.x).toBeGreaterThanOrEqual(spot.x + 3);
     // A dash with no spot is no order.
     for (let i = 0; i < HARVEST.fistStuck + 1; i++) clock.fire();
     order(a, { k: "dash", x: spot.x });

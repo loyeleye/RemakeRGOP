@@ -1136,9 +1136,9 @@ function renderHarvest() {
       // Said already.
     } else if (hvAim === "gaze") need = kind === "needle" ? `${tap} where to look: a line ${k.len} tiles long and one wide` : gazing ? `${tap} where to turn your gaze` : `${tap} where to gaze`;
     else if (hvAim === "jump") need = `${tap} where to leap: up to ${HARVEST.jump} tiles, inside this quarter`;
-    else if (hvAim === "dash") need = `${tap} where to dash: up to ${HARVEST.fistDash} tiles, straight`;
+    else if (hvAim === "dash") need = `${tap} which way to dash: ${HARVEST.fistDash} tiles, straight`;
     else if (h.jump !== undefined) need = "Gathering to leap…";
-    else if (h.wind !== undefined) need = "Winding up…";
+    else if (h.wind !== undefined) need = `Winding up. Keep moving if you like; ${touch ? "Stop" : "D or S"} calls it off`;
     else if (gazing && kind === "cage") need = h.unseen ? "Opening. They can hear you, not see you yet. Stop calls it off" : "They see you now. Stop calls it off";
     else if (gazing && kind === "needle") need = `Your eye is charging down its line. ${touch ? "Stop" : "G or S"} calls it off`;
     else if (gazing) need = `${h.gazed ? "Your gaze is on" : "Your eye is charging"}. ${touch ? "A tap turns it" : "It follows your mouse"}; ${touch ? "Stop" : "G or S"} calls it off`;
@@ -1153,7 +1153,9 @@ function renderHarvest() {
       btns.push({ k: "jump", label: "Jump", ico: "jump", key: "J", tip: `Leap up to ${HARVEST.jump} tiles`, on: hvAim === "jump", off: wait || gazing, why: gazing && !wait ? lockedWhy : `Jump is ready again in ${hvSecs(h.jumpIn)}s`, badge: wait ? `${hvSecs(h.jumpIn)}` : undefined, left: wait ? 1 - part(h.jumpIn, HARVEST.jumpEvery) : h.jump !== undefined ? 1 - part(h.jump, HARVEST.jumpCharge) : undefined });
     }
     if ((hvAim === "jump" && ((h.jumpIn !== undefined && h.jump === undefined) || !k.jumps)) || (hvAim === "dash" && kind !== "fist")) hvAim = null;
-    if (kind === "fist") btns.push({ k: "dash", label: "Dash", ico: "dash", key: "D", tip: `Wind up, then lunge up to ${HARVEST.fistDash} tiles and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: stuck || gazing, why: gazing ? lockedWhy : "Stuck for a moment" });
+    // Winding up, its button calls the dash off (D, or S), as walking no longer does.
+    if (kind === "fist" && h.wind !== undefined) btns.push({ k: "stop", label: "Stop", ico: "dash", key: "D", tip: "Call off your dash", badge: `${hvSecs(h.wind)}`, left: 1 - part(h.wind, HARVEST.fistWind) });
+    else if (kind === "fist") btns.push({ k: "dash", label: "Dash", ico: "dash", key: "D", tip: `Wind up, then lunge ${HARVEST.fistDash} tiles that way and grab whoever you reach. Miss, and you are stuck for a moment`, on: hvAim === "dash", off: stuck || gazing, why: gazing ? lockedWhy : "Stuck for a moment" });
     // The ring on the eye fills as it charges. The cage's gaze has no aim: its button sets it going where it
     // stands. The others are aimed with the next tap.
     const charged = gazing ? 1 - part(h.charge, k.charge) : undefined;

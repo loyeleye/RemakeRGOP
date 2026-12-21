@@ -25,7 +25,7 @@ export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3
   gazeCharge: 4, gazeLen: 6, gazeCone: 35, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 4, jumpEvery: 17,
   eat: 4, defFor: 25, flames: 3, arch: 6, bandRun: 3, lineSpeed: 6, grassSee: 3, grassSeeMask: 6, burnReach: 3,
-  fistWind: 2, fistDash: 4, fistStuck: 3, fistFling: 2, cageUnseen: 4, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
+  fistWind: 2, fistDash: 7, fistStuck: 3, fistFling: 2, cageUnseen: 4, cageShown: 2, cageHear: 10, board: 2, goldFirst: 200, goldSpread: 50, goldGap: 100 } as const;
 
 /**
  * The mask timer (a match setting, on unless the host turns it off): how long each mask may be worn, in ticks,
@@ -48,7 +48,7 @@ export const MASK_KINDS: readonly MaskKind[] = ["standard", "fist", "needle", "c
  * The standard is the run 4 eye, and jumps (HARVEST.jump*).
  * The fist is slow, with a slower gaze that reaches farther. Any rival gatherer within a tile of it, in front or
  * beside, it grabs and sends home; a defender loses a flame and is thrown `fistFling` tiles back. It can also
- * wind up for `fistWind` ticks and dash up to `fistDash` tiles, grabbing whoever it reaches; it stops at the edge
+ * wind up for `fistWind` ticks and dash `fistDash` tiles the way it aimed, grabbing whoever it reaches; it stops at the edge
  * of the light, and its grab reaches a tile in. A dash that catches nobody leaves it stuck for `fistStuck` ticks.
  * The needle eye is half as fast again as a runner. Its gaze doesn't eat wisps.
  * The cage is slow and rivals don't see it: only from `cageUnseen` ticks into its charge until `cageShown` ticks

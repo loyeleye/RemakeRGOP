@@ -3185,10 +3185,10 @@ export class Game {
     } else if (o?.k === "dash") {
       if (h.kind === "fist") {
         const to = pt(o.x, o.y);
+        // It goes on walking as it winds up (Ladi, 21 Dec), so whoever it is after gains nothing on it meanwhile.
         if (h.dash) h.dash.to = to;
         else h.dash = { to, at: this.tick + HARVEST.fistWind };
         drop();
-        halt();
       }
     } else if (o?.k === "eat") {
       if (k.beside) {
@@ -3200,13 +3200,16 @@ export class Game {
     } else if (act?.kind === "walk") {
       drop();
       h.jump = null;
-      h.dash = null;
+      // A fist winding up walks on and keeps its dash.
       h.eat = null;
       p.action = act;
       p.pathGoal = null;
     } else if (act) {
-      // Stop (S, or the gaze's own button while it is under way) calls a gaze off and stands still.
-      if (act.kind === "idle") drop();
+      // Stop (S, or the gaze's own button while it is under way) calls a gaze or a dash off and stands still.
+      if (act.kind === "idle") {
+        drop();
+        h.dash = null;
+      }
       halt();
     }
     if (h.jump) {
@@ -3225,18 +3228,34 @@ export class Game {
       }
       return true;
     }
+    if (h.dash && this.tick < h.dash.at) {
+      // Winding up: it draws back and turns to where it will go, which is the tell, and walks on as it does.
+      if (p.action.kind === "walk") {
+        const to = p.action.to;
+        if (!p.pathGoal || !samePt(p.pathGoal, to)) {
+          p.path = this.maskPath(p.pos, to, h.quarter);
+          p.pathGoal = to;
+        }
+        this.walk(p, pace);
+        if (p.path.length === 0) halt();
+      }
+      h.face = gazeTurned(p.pos, h.face, h.dash.to, HARVEST.gazeTurn);
+      return true;
+    }
     if (h.dash) {
-      // Winding up: it draws back and turns to where it will go, which is the tell. Then it goes, straight, up to
-      // fistDash tiles and no farther than its aim, and grabs whoever it comes within a tile of on the way.
+      // Then it goes, straight, the whole fistDash tiles the way it was aimed, however near the aim was (Ladi,
+      // 21 Dec: one real attempt, unlike the needle eye), and grabs whoever it comes within a tile of on the way.
+      // Where it was walking to is forgotten.
       h.face = gazeTurned(p.pos, h.face, h.dash.to, HARVEST.gazeTurn);
       if (this.tick >= h.dash.at) {
         const from = p.pos, to = h.dash.to, len = Math.hypot(to.x - from.x, to.y - from.y);
         h.dash = null;
+        halt();
         h.dashed = this.tick;
         if (len) h.face = Math.atan2(to.y - from.y, to.x - from.x);
         const way = h.face;
         let caught = this.fistGrab(p, h);
-        for (let d = 1; !caught && d <= Math.min(HARVEST.fistDash, Math.round(len)); d++) {
+        for (let d = 1; !caught && d <= HARVEST.fistDash; d++) {
           const next = pt(Math.round(from.x + Math.cos(way) * d), Math.round(from.y + Math.sin(way) * d));
           if (samePt(next, p.pos)) continue;
           // It stops at the edge of the light, and at anything it can't cross. From there its grab still reaches a tile on.
