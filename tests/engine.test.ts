@@ -2931,9 +2931,57 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     cage.hv!.charge = { to: at, at: g.tick + 6, burned: [] };
     put(g, 2, pt(at.x + 3, at.y + 2));
     expect(think(g, 1)).toEqual({ action: { kind: "walk", to: rival.pos } });
-    // It never asks to jump, to dash or to eat from beside.
+    // It never asks to jump, to dash or to eat from beside. (Eight tiles off, a Hard cage may walk to cut them off
+    // from the light rather than straight at them: either way it walks.)
     put(g, 2, pt(at.x + 8, at.y));
-    expect(order()).toEqual({ action: { kind: "walk", to: rival.pos } });
+    expect(order()).toMatchObject({ action: { kind: "walk" } });
+  });
+
+  it("only a Hard cage sets a trap where someone will run to when they hear it, and holds its catch for them to run in", () => {
+    expect([BOT_EASY.cagey, BOT_MEDIUM.cagey, BOT_HARD.cagey].map(Boolean)).toEqual([false, false, true]);
+    const plan = (g: Game) => g.shrine.gimmicks.harvest!, c0 = (g: Game) => g.board.center;
+    const q = (g: Game, o: Pt) => quarterOf(plan(g), o.x - c0(g).x, o.y - c0(g).y);
+    // Bare earth with the light three tiles off one way and none right beside it, and dark ground in the same quarter
+    // eight tiles the other way.
+    const sides = [pt(1, 0), pt(-1, 0), pt(0, 1), pt(0, -1)];
+    const side = (g: Game, o: Pt) => sides.find((d) => g.onBand(pt(o.x + 3 * d.x, o.y + 3 * d.y)));
+    const setup = () => {
+      const g = start();
+      const at = find(g, (o) => {
+        const d = side(g, o);
+        if (!d || grassy(g, o) || q(g, o) < 0 || !around(o, 1).every((n) => !g.onBand(n))) return false;
+        const back = pt(o.x - 8 * d.x, o.y - 8 * d.y);
+        return dark(g, back) && !grassy(g, back) && q(g, back) === q(g, o);
+      });
+      const d = side(g, at)!;
+      const rival = put(g, 2, at);
+      const cage = asKind(g, 1, pt(at.x - 8 * d.x, at.y - 8 * d.y), "cage");
+      wispOf(g, 1, away(g));
+      wispOf(g, 0, pt(g.board.center.x + 60, g.board.center.y + 60));
+      return { g, at, rival, cage };
+    };
+    // Medium goes straight at them.
+    const m = setup();
+    expect(botCommand(m.g, 1, BOT_MEDIUM, sure)).toEqual({ action: { kind: "walk", to: m.at } });
+    // Hard (with no cages seen yet) goes to where they and the light they would run to are both under it, and comes
+    // down there.
+    const h = setup();
+    let down = -1;
+    for (let t = 0; t < 12 && down < 0; t++) {
+      put(h.g, 2, h.at);
+      const cmd = think(h.g, 1);
+      if (cmd && "hv" in cmd && cmd.hv?.k === "gaze") down = t;
+      else if (cmd) h.g.command(1, cmd);
+      h.g.step();
+    }
+    expect(down).toBeGreaterThanOrEqual(0);
+    expect(intent(h.g, 1)).toBe("harvest cage: coming down between Rival and the light");
+    expect(inRound(h.cage.pos, h.at, MASK.cage.len)).toBe(true);
+    // Its catch under way, it holds even with nobody under it yet: they have not run in.
+    h.cage.hv!.charge = { to: h.cage.pos, at: h.g.tick + MASK.cage.charge, burned: [] };
+    put(h.g, 2, pt(h.cage.pos.x - 9, h.cage.pos.y - 9));
+    expect(think(h.g, 1)).toBeNull();
+    expect(intent(h.g, 1)).toBe("harvest cage: coming down, waiting for them to run in");
   });
 
   it("a cage eats a rival wisp by standing over it and coming down, and that is how its eight ticks end", () => {

@@ -54,6 +54,12 @@ export interface BotStyle {
    * given; with nothing seen yet it runs.)
    */
   hum?: "ignore" | "run" | "read" | "trap" | "offset";
+  /**
+   * Dark Harvest, wearing the cage: play the hum. It comes down where someone will be when its catch lands: in the
+   * way of someone on the move, or between someone busy where they stand and the light they would run for.
+   * (Otherwise it comes down only right on top of someone standing still.)
+   */
+  cagey?: boolean;
 }
 
 /** Power-ups by level: Easy rarely strays for a token and uses items late and loosely; Hard is sharp. */
@@ -71,7 +77,7 @@ export const BOT_MEDIUM: BotStyle = { pushy: 0, sloppiness: 0.3, straightOnly: t
  * to bank, but half its decisions are Medium ones. It never taps: juggling wisps with taps is
  * left as the trick a human can learn to beat it.
  */
-export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7, items: ITEMS_HARD, hum: "read" };
+export const BOT_HARD: BotStyle = { pushy: 3, sloppiness: 0.15, lapse: 1 / 2, coop: true, coopLapse: 0.7, items: ITEMS_HARD, hum: "read", cagey: true };
 export const BOT_LEVELS = { easy: BOT_EASY, medium: BOT_MEDIUM, hard: BOT_HARD } as const;
 export type BotLevel = keyof typeof BOT_LEVELS;
 /** Kept for older callers: the old "sharper bot". */
@@ -537,6 +543,27 @@ export function cageTrapAt(trap: CageTrap, at: Pt, going: Pt | null): { x: numbe
   return { x: at.x + trap.ahead * fx - trap.right * fy, y: at.y + trap.ahead * fy + trap.right * fx };
 }
 
+/** Where someone a cage was after ended up, as far as a bot saw: on a light band, in long grass, where they stood, or elsewhere. */
+type CageReact = "light" | "grass" | "stayed" | "other";
+
+/**
+ * The nearest cover from `at` of one kind, within 14 tiles: a tile of light band, or of long grass far enough off
+ * that a mask where they stood couldn't see in. (Where someone who hears a cage and can't see it would run.)
+ */
+function coverFrom(game: Game, at: Pt, kind: "light" | "grass"): Pt | null {
+  const plan = game.shrine.gimmicks.harvest, c = game.board.center, b = game.board;
+  if (!plan) return null;
+  for (let r = 1; r <= 14; r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const p = pt(at.x + dx, at.y + dy);
+        if (!b.inside(p) || !b.passable(p, Mover.Walker)) continue;
+        if (kind === "light" ? quarterOf(plan, p.x - c.x, p.y - c.y) < 0 : r >= HARVEST.grassSeeMask + 2 && quarterOf(plan, p.x - c.x, p.y - c.y) >= 0 && inGrass(plan, p.x - c.x, p.y - c.y)) return p;
+      }
+  return null;
+}
+
 interface HarvestMem {
   /** The tick it next goes for a mask, ticks with nothing to hunt, and the tick it last asked at the arch (-1 never, -2 on its way there). */
   maskAt: number;
@@ -565,6 +592,13 @@ interface HarvestMem {
   reads: "trap" | "offset" | null;
   /** The cage charges already counted in `cages` (by mask and tick), so that one seen for three ticks counts once. */
   cagesSeen: string[];
+  /** (A cagey bot.) Where the last few that cages were after ended up, as far as it saw. */
+  reacts: CageReact[];
+  /** The cages it is watching now: who each is after, where they were when it began watching, and where last seen. */
+  watching: Map<number, { target: number; from: Pt; last: Pt }>;
+  /** (A cagey cage.) Who it is setting a trap for, and (once it is coming down) until when it holds whatever is under it. */
+  stalk: number | null;
+  ambush: number;
   /** The wisp it is taking to the cart, and the rail tile (an index into the loop) it means the cart to find it by. */
   meet: { wisp: number; j: number } | null;
   /** A long walk in hand: where it is going in the end, and the stretch of it ordered now. */
@@ -602,7 +636,7 @@ const harvestTeams = new WeakMap<Game, Map<number, HarvestTeam>>();
  * than `cartAhead` ticks ahead of it, pulls one at most `cartPull` tiles to get it there, and sets out only
  * with `cartSpare` ticks in hand.
  */
-const HV_BOT = { flee: 9, fight: 12, maskEvery: 220, maskFor: 110, bored: 80, lost: 12, word: 60, lie: 10, clear: 24, wary: 40, wide: 10, hopOver: 12, hopSaves: 5, stretch: 26, stuck: 60, stuckBy: 30, cartNews: 60, cartAhead: 45, cartPull: 9, cartSpare: 4, cageOff: [9, 10, 11, 8], cageMemory: 3 };
+const HV_BOT = { flee: 9, fight: 12, maskEvery: 220, maskFor: 110, bored: 80, lost: 12, word: 60, lie: 10, clear: 24, wary: 40, wide: 10, hopOver: 12, hopSaves: 5, stretch: 26, stuck: 60, stuckBy: 30, cartNews: 60, cartAhead: 45, cartPull: 9, cartSpare: 4, cageOff: [9, 10, 11, 8], cageMemory: 3, reactMemory: 5 };
 
 /** A lantern line or a pair of teleport stones, one way: come to `from` on foot and `ticks` later you are at `to`. */
 interface Hop {
@@ -708,7 +742,7 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   if (!mem) harvestPlans.set(game, (mem = new Map()));
   let my = mem.get(me.id);
   // Each bot's first mask comes at its own time, so a guild's bots don't all go at once.
-  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], cagesSeen: [], offsets: [], reads: null, meet: null, leg: null, stuck: new Map() }));
+  if (!my) mem.set(me.id, (my = { maskAt: 60 + Math.floor(rand() * HV_BOT.maskEvery), idle: 0, asked: -1, lost: null, beat: null, been: [], still: 0, looks: 0, bait: null, scare: null, refuge: null, hum: null, cages: [], cagesSeen: [], offsets: [], reads: null, reacts: [], watching: new Map(), stalk: null, ambush: -1, meet: null, leg: null, stuck: new Map() }));
   let teams = harvestTeams.get(game);
   if (!teams) harvestTeams.set(game, (teams = new Map()));
   let team = teams.get(me.guild);
@@ -731,6 +765,31 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
   const rails = railLoop(b, plan);
   if (game.cart && game.harvestSees(me, rails[game.cart.i]!)) team.cart = { i: game.cart.i, tick: game.tick, speed: game.cartSpeed() };
 
+  // A cagey bot watches every cage it can see, its own too, and who each is after (whoever not of the cage's guild
+  // is nearest it when it first sees it charge), and keeps how they moved while it could see them.
+  if (style.cagey) {
+    const sees = (p: Me) => p.id === me.id || p.guild === me.guild || game.harvestSeesPlayer(me, p);
+    for (const cage of game.players)
+      if (cage.hv?.role === "mask" && cage.hv.kind === "cage" && cage.hv.charge && sees(cage) && !my.watching.has(cage.id)) {
+        const mark = game.players.filter((p) => p.guild !== cage.guild && p.hv?.role !== "mask" && sees(p)).sort((x, y) => cheb(x.pos, cage.pos) - cheb(y.pos, cage.pos))[0];
+        if (mark) my.watching.set(cage.id, { target: mark.id, from: mark.pos, last: mark.pos });
+      }
+    for (const [id, w] of my.watching) {
+      const cage = game.players.find((p) => p.id === id), mark = game.players.find((p) => p.id === w.target);
+      // (Not a jump home, or down a line or through a stone: that is no part of how they got away.)
+      if (mark && sees(mark) && cheb(mark.pos, w.last) <= 4) w.last = mark.pos;
+      if (cage && sees(cage) && cage.hv?.role === "mask" && cage.hv.charge) continue;
+      // Its catch has come (or it has gone from sight): where they ended up. Lost from sight at the edge of the light
+      // or of the long grass, that is where they went (a mask can't see onto the cross, nor far into the grass).
+      my.watching.delete(id);
+      const gone = !mark || !sees(mark), by = (r: number, hit: (p: Pt) => boolean) => DIRS.concat([pt(0, 0)]).some((d) => Array.from({ length: r + 1 }, (_, i) => pt(w.last.x + d.x * i, w.last.y + d.y * i)).some(hit));
+      const ended: CageReact =
+        quarter(w.last) < 0 || (gone && by(2, (p) => b.inside(p) && quarter(p) < 0)) ? "light"
+        : inGrass(plan, w.last.x - c.x, w.last.y - c.y) || (gone && by(1, (p) => inGrass(plan, p.x - c.x, p.y - c.y))) ? "grass"
+        : cheb(w.last, w.from) <= 2 ? "stayed" : "other";
+      my.reacts = [...my.reacts, ended].slice(-HV_BOT.reactMemory);
+    }
+  }
   if (h.role === "down" || h.role === "landing" || h.role === "picking") return null;
   if (h.role === "choosing") {
     const homes = game.braziers.filter((z) => z.home >= 0 && z.home !== me.guild).map((z) => z.pos);
@@ -805,14 +864,79 @@ function harvestThink(game: Game, me: Me, style: BotStyle, rand: () => number, h
       const meal = game.wisps.find((w) => w.guild !== me.guild && inRound(me.pos, w.pos, k.len));
       if (h.charge) {
         // Its catch is under way, and it holds for as long as there is something under it to take. With nothing
-        // left there it lets the catch go, for whatever comes next below.
+        // left there it lets the catch go, for whatever comes next below. (A trap it set holds to the end: the one
+        // it is for is not there yet.)
+        if (game.tick <= my.ambush) {
+          note(game, me.id, { intent: `harvest cage: coming down, waiting for them to run in` });
+          return null;
+        }
         if (under || meal) {
           my.idle = 0;
           if (under) my.lost = { at: under.pos, tick: game.tick };
           note(game, me.id, { intent: `harvest cage: coming down over ${under ? under.name : `wisp ${meal!.id}`}` });
           return null;
         }
-      } else if (under && cheb(under.pos, me.pos) <= 1 && samePt(under.pos, under.prev) && rand() >= style.sloppiness) {
+      } else if (style.cagey) {
+        // Hard: it plays the hum. Whoever hears it runs, most likely for the nearest light, so it comes down where
+        // they will be when its catch lands: in the way of someone on the move, or between someone busy where they
+        // stand and their nearest light.
+        const lead = gatherers.find((p) => !samePt(p.pos, p.prev) && inRound(me.pos, ahead(p, game.tick + 1 + k.charge), k.len));
+        if (lead && rand() >= style.sloppiness) {
+          my.idle = 0;
+          my.lost = { at: lead.pos, tick: game.tick };
+          return gaze(me.pos, `harvest cage: coming down where ${lead.name} is going`);
+        }
+        // Whoever it is setting a trap for, while they are in sight; or else someone busy where they stand.
+        const stalked = my.stalk === null ? undefined : gatherers.find((p) => p.id === my.stalk && inQ(p.pos) && cheb(p.pos, me.pos) <= HARVEST.cageHear + 4);
+        const busy = stalked ?? gatherers.filter((p) => samePt(p.pos, p.prev) && inQ(p.pos) && cheb(p.pos, me.pos) <= HARVEST.cageHear + 2).sort(nearest)[0];
+        my.stalk = null;
+        const trap = (who: Me, why: string) => {
+          my.idle = 0;
+          my.lost = { at: who.pos, tick: game.tick };
+          my.ambush = game.tick + 1 + k.charge;
+          return gaze(me.pos, why);
+        };
+        // With some seen, it goes by where the last few ended up once a cage began on them (the likeliest of: their
+        // nearest light, long grass, or where they stood), and comes down over that place for this one, close enough
+        // that they hear it and run.
+        const likeliest = (["light", "grass", "stayed"] as const).map((r) => [r, my.reacts.filter((x) => x === r).length] as const).sort((x, y) => y[1] - x[1])[0]!;
+        const then = busy && likeliest[1] > 0 ? (likeliest[0] === "stayed" ? busy.pos : coverFrom(game, busy.pos, likeliest[0])) : null;
+        if (busy && then) {
+          let spot: Pt | null = null;
+          for (let dy = -k.len; dy <= k.len; dy++)
+            for (let dx = -k.len; dx <= k.len; dx++) {
+              const p = pt(then.x + dx, then.y + dy);
+              if (!b.inside(p) || !inQ(p) || !b.passable(p, Mover.Walker) || !inRound(p, then, k.len) || cheb(p, busy.pos) > HARVEST.cageHear) continue;
+              if (!spot || near(p) < near(spot)) spot = p;
+            }
+          if (spot && samePt(spot, me.pos)) {
+            if (rand() >= style.sloppiness) return trap(busy, `harvest cage: coming down where ${busy.name} will run to (${likeliest[0]})`);
+          } else if (spot) {
+            my.stalk = busy.id;
+            return walk(spot, `harvest cage: to where ${busy.name} will run to`);
+          }
+        }
+        let light: Pt | null = null;
+        for (let r = 1; busy && r <= 2 * k.len && !light; r++)
+          light = DIRS.map((d) => pt(busy.pos.x + d.x * r, busy.pos.y + d.y * r)).find((p) => b.inside(p) && b.passable(p, Mover.Walker) && quarter(p) < 0) ?? null;
+        if (busy && light && !then) {
+          // A spot in its own quarter with them, and the light they would run to, both under it: the nearest such.
+          let spot: Pt | null = null;
+          for (let dy = -k.len; dy <= k.len; dy++)
+            for (let dx = -k.len; dx <= k.len; dx++) {
+              const p = pt(light.x + dx, light.y + dy);
+              if (!b.inside(p) || !inQ(p) || !b.passable(p, Mover.Walker) || !inRound(p, busy.pos, k.len) || !inRound(p, light, k.len)) continue;
+              if (!spot || near(p) < near(spot)) spot = p;
+            }
+          if (spot && samePt(spot, me.pos)) {
+            if (rand() >= style.sloppiness) return trap(busy, `harvest cage: coming down between ${busy.name} and the light`);
+          } else if (spot) {
+            my.stalk = busy.id;
+            return walk(spot, `harvest cage: into the way of ${busy.name} to the light`);
+          }
+        }
+      }
+      if (!h.charge && under && cheb(under.pos, me.pos) <= 1 && samePt(under.pos, under.prev) && rand() >= style.sloppiness) {
         // Nobody has seen it. Right on top of someone standing still, it comes down. (Someone on the move would be
         // out from under it long before its eight ticks were up: it goes on following them, which costs it nothing.)
         my.idle = 0;
