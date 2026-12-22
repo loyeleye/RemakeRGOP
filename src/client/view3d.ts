@@ -2542,15 +2542,25 @@ export class World {
         o.traverse((n) => {
           const part = n as THREE.Mesh;
           if (!part.isMesh) return;
-          const im = new THREE.InstancedMesh(part.geometry, part.material, spots.length);
-          spots.forEach((p, i) => {
-            m.compose(at.set(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(up, p.rot ?? 0), sc.set(p.sx ?? 1, p.sy ?? 1, p.sz ?? 1)).multiply(part.matrixWorld);
-            im.setMatrixAt(i, m);
-          });
-          im.castShadow = shadow;
-          im.receiveShadow = true;
-          im.frustumCulled = false;
-          g.add(im);
+          // A piece laid many times over is drawn in patches of ground, so the patches out of view cost nothing.
+          const PATCH = 14, patches = new Map<string, typeof spots>();
+          if (spots.length <= 48) patches.set("", spots);
+          else for (const p of spots) {
+            const k = `${Math.floor(p.x / PATCH)},${Math.floor(p.z / PATCH)}`;
+            (patches.get(k) ?? patches.set(k, []).get(k)!).push(p);
+          }
+          for (const [k, list] of patches) {
+            const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+            list.forEach((p, i) => {
+              m.compose(at.set(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(up, p.rot ?? 0), sc.set(p.sx ?? 1, p.sy ?? 1, p.sz ?? 1)).multiply(part.matrixWorld);
+              im.setMatrixAt(i, m);
+            });
+            im.castShadow = shadow;
+            im.receiveShadow = true;
+            im.frustumCulled = k !== "";
+            if (k !== "") im.computeBoundingSphere();
+            g.add(im);
+          }
         });
       });
     };
