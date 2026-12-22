@@ -11,7 +11,7 @@
 
 import { Board, DIRS, Mover, Tile, cheb, isCrystal, isSlick, pt, samePt, sign, type Pt } from "./board.js";
 import type { Shrine } from "./maps.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, archOf, cageReach, cartOnLine, cartTiles, gazeFaces, gazeTurned, inBand, inGrass, inMaskGaze, isBehind, quarterOf as harvestQuarter, maskMay, PLAZA, railLoop, railRound, type HarvestOrder, type HarvestRole, type MaskKind } from "./harvest.js";
 import { POWER, POWER_KINDS, multicastCount, spotOk, type HeldItem, type PlacedWall, type PowerKind, type PowerSnapshot, type Token, type UseItem } from "./powerups.js";
 
 export const TICK_MS = 600;
@@ -416,7 +416,7 @@ export function harvestSightOf(shrine: Shrine, snap: GameSnapshot, id: number): 
   if (me.hv?.role === "mask") {
     // A mask sees farther in the dark, but the light is a blinding wall: nothing on a band or past it.
     const seen = mazeSight(b, new Set(), at, [], { low: HARVEST.maskSee, high: HARVEST.maskSee });
-    for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (harvestQuarter(plan, x - c.x, y - c.y) !== me.hv.quarter) seen[y * W + x] = 0;
+    for (let y = 0; y < b.height; y++) for (let x = 0; x < W; x++) if (!maskMay(plan, x - c.x, y - c.y, me.hv.quarter ?? -1)) seen[y * W + x] = 0;
     return seen;
   }
   const also: { x: number; y: number; r: number }[] = [];
@@ -1085,6 +1085,8 @@ export class Game {
   private nextToken: number = POWER.firstToken;
   private tokenIds = 0;
   private lastKind: PowerKind | null = null;
+  /** Harvest Cross: the quarter the last item came down in, so the next goes elsewhere. */
+  private lastQuarter = -1;
   private pulses: PowerSnapshot["pulses"] = [];
   /** Each guild's Tide runs until this tick (rival orbs on water go at half speed). */
   tideUntil = [0, 0, 0, 0];
@@ -1263,7 +1265,10 @@ export class Game {
         hurtBy: null,
       });
     });
-    if (this.opts.powerups) this.tokenSpots = this.fairSpots();
+    // Harvest Cross roams the whole island, so its items can turn up anywhere on it, each in a
+    // different quarter from the last: its tiles fair to every start are only two small patches
+    // either side of the bonfire.
+    if (this.opts.powerups) this.tokenSpots = gm.harvest ? this.openSpots() : this.fairSpots();
     if (gm.maze) this.growMaze();
     else this.pairStones();
     if (opts.bonfire) {
@@ -2597,7 +2602,16 @@ export class Game {
     const busy = new Set([...this.wisps.map((w) => key(w.pos)), ...this.players.map((p) => key(p.pos)), ...this.tokens.map((t) => key(t))]);
     const spots = this.tokenSpots.filter((q) => !busy.has(key(q)) && this.board.passable(q, Mover.Walker));
     if (spots.length === 0) return null;
-    const at = spots[this.rng.int(spots.length)]!;
+    let at = spots[this.rng.int(spots.length)]!;
+    const plan = this.shrine.gimmicks.harvest;
+    if (plan) {
+      // Spread out: a random spot in a different quarter from the last item's (the cross between them counts as none).
+      const c = this.board.center;
+      const quarter = (q: Pt) => harvestQuarter(plan, q.x - c.x, q.y - c.y);
+      const elsewhere = spots.filter((q) => quarter(q) >= 0 && quarter(q) !== this.lastQuarter);
+      if (elsewhere.length) at = elsewhere[this.rng.int(elsewhere.length)]!;
+      this.lastQuarter = quarter(at);
+    }
     this.lastKind = kind;
     this.tokens.push({ id: this.tokenIds++, kind, x: at.x, y: at.y, until: this.tick + POWER.tokenLife });
     return kind;
@@ -2698,7 +2712,7 @@ export class Game {
       }
       return true;
     };
-    if (h.role === "mask") return harvestQuarter(plan, at.x - c.x, at.y - c.y) === h.quarter && disc(p.pos, HARVEST.maskSee) && clear();
+    if (h.role === "mask") return maskMay(plan, at.x - c.x, at.y - c.y, h.quarter) && disc(p.pos, HARVEST.maskSee) && clear();
     if (inBand(plan, at.x - c.x, at.y - c.y)) return true;
     if (disc(p.pos, HARVEST.see) && clear()) return true;
     if (h.role === "choosing" && h.hover && disc(h.hover, HARVEST.hoverSee)) return true;
@@ -2725,7 +2739,7 @@ export class Game {
     if (!plan || p.id === q.id) return true;
     // (A mask just put out is seen where it fell for its first two ticks down, as in the snapshot.)
     if (q.hv && q.hv.role !== "gatherer" && q.hv.role !== "mask" && !(q.hv.role === "down" && this.tick - q.hv.since <= 1)) return false;
-    if (q.guild === p.guild && (p.hv?.role !== "mask" || harvestQuarter(plan, q.pos.x - c.x, q.pos.y - c.y) === p.hv.quarter)) return true;
+    if (q.guild === p.guild && (p.hv?.role !== "mask" || maskMay(plan, q.pos.x - c.x, q.pos.y - c.y, p.hv.quarter))) return true;
     if (q.hv && q.guild !== p.guild && !this.maskShows(q.hv)) return false;
     if (!this.harvestSees(p, q.pos)) return false;
     return !(inGrass(plan, q.pos.x - c.x, q.pos.y - c.y) && cheb(p.pos, q.pos) > (p.hv?.role === "mask" ? HARVEST.grassSeeMask : HARVEST.grassSee));
@@ -2762,7 +2776,7 @@ export class Game {
   /** A mask's way to `to` without leaving its quarter: as near as its quarter lets it get. */
   private maskPath(from: Pt, to: Pt, quarter: number): Pt[] {
     const b = this.board, W = b.width, plan = this.shrine.gimmicks.harvest!, c = b.center;
-    const ok = (q: Pt) => b.inside(q) && b.passable(q, Mover.Walker) && harvestQuarter(plan, q.x - c.x, q.y - c.y) === quarter;
+    const ok = (q: Pt) => b.inside(q) && b.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter);
     const came = new Map<number, number>([[from.y * W + from.x, -1]]);
     const q = [from];
     let best = from, bestD = Math.hypot(from.x - to.x, from.y - to.y);
@@ -2840,7 +2854,7 @@ export class Game {
   /** Ground a mask of this quarter can stand on. */
   private maskGround(q: Pt, quarter: number): boolean {
     const plan = this.shrine.gimmicks.harvest!, c = this.board.center;
-    return this.board.inside(q) && this.board.passable(q, Mover.Walker) && harvestQuarter(plan, q.x - c.x, q.y - c.y) === quarter;
+    return this.board.inside(q) && this.board.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter);
   }
 
   /**
@@ -2898,7 +2912,7 @@ export class Game {
     const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy);
     if (!plan || !len) return null;
     const ok = (q: Pt) =>
-      !samePt(q, from) && Math.hypot(q.x - from.x, q.y - from.y) <= HARVEST.jump + 0.5 && b.inside(q) && b.passable(q, Mover.Walker) && harvestQuarter(plan, q.x - c.x, q.y - c.y) === quarter;
+      !samePt(q, from) && Math.hypot(q.x - from.x, q.y - from.y) <= HARVEST.jump + 0.5 && b.inside(q) && b.passable(q, Mover.Walker) && maskMay(plan, q.x - c.x, q.y - c.y, quarter);
     for (let d = Math.min(HARVEST.jump, len); d > 0; d--) {
       const aim = pt(Math.round(from.x + (dx / len) * d), Math.round(from.y + (dy / len) * d));
       let best: Pt | null = null, bestD = Infinity;
@@ -2998,7 +3012,7 @@ export class Game {
         still();
         // Two steps. First a quarter, seeing nothing new; it is final, and the clock starts again.
         // Then a spot in it, with a look round wherever they point, in that quarter only.
-        const inQ = (x: number, y: number) => harvestQuarter(plan, x - c.x, y - c.y) === h.quarter;
+        const inQ = (x: number, y: number) => maskMay(plan, x - c.x, y - c.y, h.quarter);
         if (h.quarter < 0) {
           if (o?.k === "quarter") (h.quarter = o.q), (h.since = this.tick);
         } else if (o?.k === "hover" && this.board.inside(pt(o.x, o.y)) && inQ(o.x, o.y)) h.hover = pt(o.x, o.y);
@@ -3012,7 +3026,9 @@ export class Game {
           h.role = "landing";
           h.since = this.tick;
           h.land = land;
-          h.quarter = harvestQuarter(plan, land.x - c.x, land.y - c.y);
+          // Come down in the plaza, it is still of the quarter it chose: the one it may go back out into.
+          const lq = harvestQuarter(plan, land.x - c.x, land.y - c.y);
+          if (lq >= 0 && lq !== PLAZA) h.quarter = lq;
           h.hover = null;
         }
         return true;
@@ -3675,6 +3691,19 @@ export class Game {
     const best = Math.min(...spread);
     if (!Number.isFinite(best)) return field.slice();
     return field.filter((_, i) => spread[i]! <= best + 2);
+  }
+
+  /** Every tile a lamplighter can walk to from the first start, outside the brazier's ring. */
+  private openSpots(): Pt[] {
+    const start = this.shrine.starts[0]?.[0];
+    if (!start) return this.fairSpots();
+    const d = this.walkDistances(start), W = this.board.width, out: Pt[] = [];
+    for (let y = 0; y < this.board.height; y++)
+      for (let x = 0; x < W; x++) {
+        const q = pt(x, y);
+        if (d[y * W + x]! > 0 && !this.board.inBankZone(q) && this.board.passable(q, Mover.Walker)) out.push(q);
+      }
+    return out.length ? out : this.fairSpots();
   }
 
   /** Walking steps from one tile to every other (-1 where you can't walk). */
@@ -4344,7 +4373,7 @@ export class Game {
       // Dark Harvest: like a mask, it keeps to the dark quarter it stands in. It never steps or leaps onto the cross,
       // and it doesn't set off after anything it would have to cross the light to reach.
       const home = plan ? harvestQuarter(plan, e.pos.x - mid.x, e.pos.y - mid.y) : -1;
-      const may = (q: Pt) => !plan || harvestQuarter(plan, q.x - mid.x, q.y - mid.y) === home;
+      const may = (q: Pt) => !plan || maskMay(plan, q.x - mid.x, q.y - mid.y, home);
       const leapTo = (aim: Pt) => (plan ? this.maskLanding(e.pos, aim, home) : this.landing(aim));
       // Staring, as run 4's eye: it stands and turns after its target while the eye charges,
       // then its gaze holds a few ticks, sweeping after them, and catches everyone in its cone.
@@ -4626,7 +4655,7 @@ export class Game {
       // To a mask the cross is a blinding light: it sees nothing on a band or past one, its own guild's
       // lamplighters, masks and wisps included. Everyone else always knows where their own guild is.
       const blind = self.hv?.role === "mask" ? self.hv.quarter : undefined;
-      const ours = (x: number, y: number) => blind === undefined || harvestQuarter(plan, Math.round(x) - c.x, Math.round(y) - c.y) === blind;
+      const ours = (x: number, y: number) => blind === undefined || maskMay(plan, Math.round(x) - c.x, Math.round(y) - c.y, blind);
       // A rival cage charging nearby is heard before it is seen: a lamplighter within `cageHear` tiles is told
       // something is charging close by, but not where.
       const hum =

@@ -20,7 +20,7 @@ export interface HarvestPlan {
  * (5) sends it off at 4.
  * In the dark a lamplighter sees `see` tiles round themselves and `seeWisp` round their guild's wisps.
  */
-export const HARVEST = { bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
+export const HARVEST = { plaza: 12, plazaFade: 3, bank: 1.5, home: 1, quarter: 1, centre: 2, cartWorth: 3, cartSteps: [[7, 6], [4, 4], [2, 2], [0, 1]], boostFor: 17, see: 7, seeWisp: 5,
   maskCap: 3, pick: 33, pickShut: 8, choose: 17, hoverSee: 5, warn: 8, back: 5, down: 8, lock: 33, maskSee: 10,
   gazeCharge: 3, gazeLen: 8, gazeCone: 45, gazeTurn: 45, gazeAim: 15, gazeTrack: 8, gazeHold: 5, gazeSweep: 15,
   jump: 10, jumpCharge: 3, jumpEvery: 0,
@@ -228,11 +228,20 @@ export function archOf(board: Board, home: Pt): Pt {
   return pt(home.x + Math.sign(home.x - c.x) * HARVEST.arch, home.y + Math.sign(home.y - c.y) * HARVEST.arch);
 }
 
-/** Half the width of a light band at (dx, dy) from the centre: wide at the homes, a tile at the centre. */
+/**
+ * Half the width of a light band at (dx, dy) from the centre: wide at the homes, narrowing toward the centre.
+ * The bands stop short of the centre (Ladi, 21 Dec): over `plazaFade` tiles they draw in to a point, and
+ * within `plaza` tiles of the bonfire there's no band at all (under 0), only the dark plaza.
+ */
 export function bandHalf(plan: HarvestPlan, dx: number, dy: number): number {
-  const d = Math.hypot(dx, dy) / Math.hypot(plan.home, plan.home);
-  return plan.band[0] + plan.band[1] * Math.min(1, d) ** 1.3;
+  const r = Math.hypot(dx, dy), d = r / Math.hypot(plan.home, plan.home);
+  const base = plan.band[0] + plan.band[1] * Math.min(1, d) ** 1.3;
+  const t = Math.min(1, Math.max(0, (r - HARVEST.plaza) / HARVEST.plazaFade)), k = t * t * (3 - 2 * t);
+  return (base + 1) * k - 1;
 }
+
+/** The plaza round the bonfire, as a quarter number: dark, and open to every mask, but no way across. */
+export const PLAZA = 4;
 
 const grassDot = (a: number, b: number) => {
   let n = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0;
@@ -258,9 +267,24 @@ export function inBand(plan: HarvestPlan, dx: number, dy: number): boolean {
   return Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) / Math.SQRT2 <= bandHalf(plan, dx, dy);
 }
 
-/** The quarter a spot (from the centre) is in: 0 top, 1 right, 2 bottom, 3 left, or -1 on a band. */
+/** The quarter a spot (from the centre) is in: 0 top, 1 right, 2 bottom, 3 left, PLAZA (4) round the bonfire, or -1 on a band. */
 export function quarterOf(plan: HarvestPlan, dx: number, dy: number): number {
   if (inBand(plan, dx, dy)) return -1;
+  if (Math.hypot(dx, dy) < HARVEST.plaza) return PLAZA;
+  return -dy > Math.abs(dx) ? 0 : dx > Math.abs(dy) ? 1 : dy > Math.abs(dx) ? 2 : 3;
+}
+
+/**
+ * May a mask of this quarter be here? Anywhere in its own quarter, and in the plaza, which every quarter
+ * opens onto; but a mask that went into the plaza from one quarter can only come back out into that one.
+ */
+export function maskMay(plan: HarvestPlan, dx: number, dy: number, quarter: number): boolean {
+  const q = quarterOf(plan, dx, dy);
+  return quarter >= 0 && (q === quarter || q === PLAZA);
+}
+
+/** The dark quarter a spot is in or faces (0 top, 1 right, 2 bottom, 3 left), however near the centre. */
+export function quarterFacing(dx: number, dy: number): number {
   return -dy > Math.abs(dx) ? 0 : dx > Math.abs(dy) ? 1 : dy > Math.abs(dx) ? 2 : 3;
 }
 

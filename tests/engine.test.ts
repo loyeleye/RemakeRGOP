@@ -1,4 +1,4 @@
-import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
+import { CART_HALF, cageReach, cartOnLine, cartTiles, grassAt, HARVEST, inGrass, inRound, isBehind, MASK, MASK_KINDS, MASK_TIME, maskMay, PLAZA, quarterOf, RAIL_ROUND, railLine, railLoop, railRound, railTrack, railXY, type MaskKind } from "../src/engine/harvest.js";
 import { POWER } from "../src/engine/powerups.js";
 import { describe, expect, it } from "vitest";
 import { Board, DIRS, Mover, Tile, cheb, pt, samePt, slideDir, type Pt } from "../src/engine/board.js";
@@ -1992,7 +1992,9 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     expect(g.cartShutAt(rails[j]!)).toBe(true);
     let said = "", moved = false;
     play(g, [1], 30, () => {
-      if (intent(g, 1).includes("for the cart")) said = intent(g, 1);
+      // Taking it to the cart's rails is fine where the cart takes it (out in the plaza, say), but never where it's shut.
+      const m = /the rails at \(([+-]?\d+),([+-]?\d+)\), for the cart/.exec(intent(g, 1));
+      if (m && g.cartShutAt(pt(c.x + Number(m[1]), c.y + Number(m[2])))) said = intent(g, 1);
       moved ||= !samePt(w.pos, at!);
     });
     // It takes the wisp somewhere that pays, and never to those rails.
@@ -2432,8 +2434,9 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
     const q = (first.hv as { q: number }).q, home = g.braziers.find((z) => z.home === 1)!.pos;
     g.command(1, first);
     g.step();
-    const sites = g.braziers.map((z) => z.pos).filter((z) => quarter(z) === q).sort((x, y) => cheb(x, home) - cheb(y, home));
-    expect(sites).toHaveLength(7);
+    // Its quarter's seven braziers, and the centre's in the plaza every quarter opens onto.
+    const sites = g.braziers.map((z) => z.pos).filter((z) => maskMay(plan, z.x - g.board.center.x, z.y - g.board.center.y, q)).sort((x, y) => cheb(x, home) - cheb(y, home));
+    expect(sites).toHaveLength(8);
     // One rival wisp lies three tiles from the brazier it looks at second. The other, first on the game's list, is out where no look falls.
     wispOf(g, 1, find(g, (o) => quarter(o) === q && sites.every((z) => cheb(z, o) >= 9)), 0);
     const shown = wispOf(g, 1, around(sites[1]!, 3).find((o) => dark(g, o) && quarter(o) === q && cheb(o, sites[1]!) === 3 && sites.every((z) => z === sites[1] || cheb(z, o) > 6))!, 1);
@@ -2446,7 +2449,7 @@ describe("Dark Harvest bots know the map, and no more than they see", () => {
       if (cmd) g.command(1, cmd);
       g.step();
     }
-    // It looks at all seven, finds nobody, and lands by the wisp it saw on the way.
+    // It looks at all eight, finds nobody, and lands by the wisp it saw on the way.
     expect(looks).toEqual(sites);
     expect(intent(g, 1)).toContain("by a rival wisp");
     expect(cheb(land!, shown.pos)).toBeLessThanOrEqual(3);
@@ -3532,6 +3535,41 @@ describe("Dark Harvest roles", () => {
     }
   });
 
+  it("the centre is an open plaza: no light, every mask may go in, but none goes through into another quarter", () => {
+    const g = start(), plan = g.shrine.gimmicks.harvest!, c = g.board.center;
+    const q = (p: Pt) => quarterOf(plan, p.x - c.x, p.y - c.y);
+    // No band within the plaza: the bonfire's ground is dark, and not a quarter of its own colour.
+    for (let r = 0; r < HARVEST.plaza; r++) for (const [dx, dy] of [[r, r], [r, -r], [-r, r], [-r, -r], [r, 0], [0, r]]) {
+      if (Math.hypot(dx!, dy!) >= HARVEST.plaza) continue;
+      expect(g.onBand(pt(c.x + dx!, c.y + dy!))).toBe(false);
+      expect(q(pt(c.x + dx!, c.y + dy!))).toBe(PLAZA);
+    }
+    // Out past it, the bands run as before.
+    expect(g.onBand(pt(c.x + 20, c.y + 20))).toBe(true);
+    // A top-quarter mask by the plaza, ordered to the far side of it, into the right quarter.
+    const spot = [...Array(20).keys()].map((k) => pt(c.x, c.y - HARVEST.plaza - 2 - k)).find((p) => g.canLand(p) && q(p) === 0)!;
+    const m = mask(g, 1, spot.x, spot.y);
+    g.command(1, { action: { kind: "walk", to: pt(c.x + HARVEST.plaza + 6, c.y) } });
+    const been = new Set<number>();
+    for (let t = 0; t < 60; t++) {
+      g.step();
+      been.add(q(m.pos));
+    }
+    // It went into the plaza, got as near as the plaza lets it, and never set foot in the right quarter.
+    expect(been.has(PLAZA)).toBe(true);
+    expect(been.has(1)).toBe(false);
+    expect(q(m.pos)).toBe(PLAZA);
+    expect(m.hv!.quarter).toBe(0);
+    // Ordered back out on the far side, into the left quarter: it stays in the plaza.
+    g.command(1, { action: { kind: "walk", to: pt(c.x - HARVEST.plaza - 6, c.y) } });
+    steps(g, 60);
+    expect(q(m.pos)).toBe(PLAZA);
+    // And back into its own quarter: fine.
+    g.command(1, { action: { kind: "walk", to: spot } });
+    steps(g, 60);
+    expect(m.pos).toEqual(spot);
+  });
+
   it("a mask keeps to its quarter, and its gaze sends a gatherer home and eats rival wisps", () => {
     const g = start(), spot = open(g, 100, 24);
     const m = mask(g, 1, spot.x, spot.y);
@@ -3743,7 +3781,8 @@ describe("Dark Harvest roles", () => {
     const q = (p: Pt) => quarterOf(plan, p.x - c.x, p.y - c.y);
     const m = mask(g, 1, clear(g, 8).x, clear(g, 8).y), h = m.hv!;
     // A spot in the top quarter, five tiles from the band that runs to the north-east home.
-    const from = [...Array(60).keys()].map((k) => pt(c.x + k, c.y - k - 7)).find((p) => g.canLand(p) && q(p) === 0)!;
+    // (Out past the plaza, where the band between the quarters runs.)
+    const from = [...Array(60).keys()].map((k) => pt(c.x + k, c.y - k - 7)).find((p) => g.canLand(p) && q(p) === 0 && Math.hypot(p.x - c.x, p.y - c.y) > HARVEST.plaza + HARVEST.plazaFade + 4)!;
     m.pos = m.prev = from;
     const over = pt(from.x + 9, from.y + 9);
     expect(q(over)).not.toBe(0);
@@ -4875,6 +4914,32 @@ describe("Dark Harvest roles", () => {
     steps(g, MASK.cage.charge);
     expect(d.pos).toEqual(pt(spot.x - 1, spot.y));
     expect(d.hv!.flames).toBe(HARVEST.flames);
+  });
+});
+
+describe("Dark Harvest: items turn up all over the island", () => {
+  it("in every quarter, near and far, not only on the tiles fair to both starts", () => {
+    const roster = [1, 2].map((id) => ({ id, guild: (id - 1) as 0 | 1, name: `P${id}` }));
+    const g = new Game(shrineFor("dark-harvest", 2), roster, 3, 2, { harvest: true, powerups: true, roundTicks: 20000 });
+    const c = g.board.center, seen = new Map<number, Pt>();
+    for (let i = 0; i < 3000; i++) {
+      g.step();
+      for (const t of g.tokens) seen.set(t.id, { x: t.x, y: t.y });
+    }
+    const at = [...seen.values()];
+    expect(at.length).toBeGreaterThan(40);
+    const quarters = new Set(at.map((q) => (q.x >= c.x ? 1 : 0) + (q.y >= c.y ? 2 : 0)));
+    expect(quarters.size).toBe(4);
+    // No one spot used over and over, and they range from near the bonfire to far out.
+    expect(new Set(at.map((q) => `${q.x},${q.y}`)).size).toBeGreaterThan(at.length * 0.9);
+    const far = at.map((q) => Math.hypot(q.x - c.x, q.y - c.y));
+    expect(Math.min(...far)).toBeLessThan(50);
+    expect(Math.max(...far)).toBeGreaterThan(75);
+    // Each in a different quarter from the one before it.
+    const plan = g.shrine.gimmicks.harvest!;
+    const qs = at.map((q) => quarterOf(plan, q.x - c.x, q.y - c.y));
+    expect(qs.every((q) => q >= 0)).toBe(true);
+    expect(qs.every((q, i) => i === 0 || q !== qs[i - 1])).toBe(true);
   });
 });
 

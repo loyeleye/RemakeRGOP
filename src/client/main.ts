@@ -11,7 +11,7 @@ import { drawMatch, drawPower, type Aim } from "./powerfx.js";
 import { armOffspringSfx, offspringSounds } from "./offspringSfx.js";
 import { armMusic, setIntense, setMuffle, setMusic } from "./music.js";
 import { hostRoom, joinRoom, onSharedPage } from "./roomnet.js";
-import { HARVEST, MASK, MASK_KINDS, MASK_TIME, quarterOf, type MaskKind } from "../engine/harvest.js";
+import { HARVEST, MASK, MASK_KINDS, MASK_TIME, PLAZA, quarterFacing, quarterOf, type MaskKind } from "../engine/harvest.js";
 import { ReelLife, type ReelLifeKind } from "./reelLife.js";
 import { reelVideo } from "./reelVideo.js";
 import { Camera, GUILD_COLORS, GUILD_NAMES, World, drawMinimap, drawOverlay, loadModels, loadOffspringModel, loadTokenModels, type DrawState } from "./view3d.js";
@@ -947,7 +947,7 @@ let hvRole = "";
 let hvStolenTick = -1;
 let hvScale = 0;
 let hvZoomed = false;
-/** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), or -1 on a light band. */
+/** The dark quarter a tile is in (0 top, 1 right, 2 bottom, 3 left), PLAZA round the bonfire, or -1 on a light band. */
 function hvQuarterAt(x: number, y: number): number {
   const plan = room ? shrineById(room.shrine).gimmicks.harvest : undefined;
   return plan && cam.board ? quarterOf(plan, x - Math.floor(cam.board.width / 2), y - Math.floor(cam.board.height / 2)) : -1;
@@ -1003,12 +1003,13 @@ function harvestTap(sx: number, sy: number): boolean {
     const q = hvQuarterAt(at.x, at.y);
     // First the quarter, which is final. Nothing new is shown until it is chosen.
     if (h.quarter === undefined) {
-      if (q >= 0) act({ hv: { k: "quarter", q } });
+      // A tap in the plaza picks the quarter on that side of it.
+      if (q >= 0) act({ hv: { k: "quarter", q: q === PLAZA ? quarterFacing(at.x - Math.floor(cam.board!.width / 2), at.y - Math.floor(cam.board!.height / 2)) : q } });
       else toast("Pick one of the four dark quarters");
       return true;
     }
-    if (q !== h.quarter) {
-      toast("You chose this quarter. Pick a spot inside it");
+    if (q !== h.quarter && q !== PLAZA) {
+      toast("You chose this quarter. Pick a spot inside it, or in the plaza");
       return true;
     }
     // A mouse looks by hovering, so a click lands. A finger looks by tapping, and the button lands.
