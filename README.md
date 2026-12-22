@@ -31,9 +31,9 @@ round in the page against a bot, with no server needed.
 | Walk | tap the ground | click the ground |
 | Pull / Push | right thumb button | **Q** |
 | Run / Walk | left thumb button | **R** |
-| Stop | | **Space** |
+| Stop | | **S** |
 | Look around | drag, pinch, or tap the mini-map | wheel to zoom |
-| Back to me | double-tap or ◎ | **C** or ◎ |
+| Back to me | double-tap or ◎ | **Space**, **C** or ◎ |
 
 ## Deploy (Cloudflare)
 

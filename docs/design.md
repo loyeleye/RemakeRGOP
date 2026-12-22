@@ -279,7 +279,7 @@ targeting works the same as it did in 2D.
   Staff button works the ringed wisp, Next picks another, and Pull/Push and Run/Walk toggle.
   The ringed wisp is the nearest you can work in the current mode until you pick one.
   Tapping the map still works.
-- On a computer: scroll or + / − to zoom, drag or arrow keys to look around, C to come back.
+- On a computer: scroll or + / − to zoom, drag or arrow keys to look around, Space (or C) to come back.
 
 ## Roadmap (agreed with Ladi: core first, these as follow-up PRs)
 
