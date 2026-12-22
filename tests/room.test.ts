@@ -804,6 +804,7 @@ describe("the bot banks wisps on every shrine", () => {
       // (Nine minutes of Dark Harvest, against the two of a timed round.)
       // (On the islands a lone guild holds every island it banks on, so the Ferry pays it each time: 89 to 205 over 36 rounds,
       // measured 22 Dec with island values of 4 to 20 and three wisps a guild on every island.)
+      // (Later on 22 Dec: island values of 5 to 30 with the Ferry calling half as often, a 180 second lap. Six rounds then scored 119 to 151; the ceiling stays.)
       if (!bonfire) expect(g.scores[0]).toBeLessThanOrEqual(BIG.includes(shrine.id) ? 8 : isles ? 260 : 30);
     });
     // A shrine drawn whole for two guilds has no four-guild board to play.

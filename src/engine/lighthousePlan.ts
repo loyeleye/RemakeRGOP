@@ -2,7 +2,7 @@
 // Lighthouse Point map plan"). The ground is drawn here, in code, rather than by a tool. There are four fixed island
 // sets, and each round plays one; the teleporters' routes and the lighthouse island's staircases are drawn afresh
 // from the round's seed.
-import type { Isles } from "./harvest.js";
+import { HARVEST, type Isles } from "./harvest.js";
 
 /**
  * The map's numbers, in tiles. `size` is the whole square; the lighthouse island reaches `light` from the centre,
@@ -321,12 +321,23 @@ export function lighthouseLayout(seed: number, attempt = 0, ISLES: Isles = LIGHT
 
   // Teleporters. A free tile on an island, clear of its brazier and of the other teleporters: [x, y].
   const pads: [number, number][] = [];
+  // No teleporter or landing under a home's tall things (Ladi, 22 Dec): its mask hut, which stands `arch` tiles out from
+  // the lantern tower on the far side from the lighthouse, and the tower itself. "Under" takes in the ground behind
+  // each, which it hides from the camera: the tiles straight north of it, as far as it is tall.
+  const covered = (x: number, y: number) =>
+    ISLES.homes.some(([hx, hy]) => {
+      const ux = hx + Math.sign(hx) * HARVEST.arch, uy = hy + Math.sign(hy) * HARVEST.arch;
+      const hut = Math.hypot(x - ux, y - uy) < 4 || (Math.abs(x - ux) <= 2 && y < uy && uy - y <= 5);
+      const tower = Math.abs(x - hx) <= 1 && y < hy && hy - y <= 8;
+      return hut || tower;
+    });
   const free = (cx: number, cy: number, from: number, to: number, ok: (ch: string) => boolean, tries = 300, gap = 4): [number, number] | null => {
     for (let k = 0; k < tries; k++) {
       const a = rnd() * 6.28, d = from + rnd() * (to - from), x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d);
       const near = (q: [number, number], m: number) => Math.hypot(q[0] - x, q[1] - y) < m;
       if (!ok(at(x, y)) || [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dx, dy]) => !ok(at(x + dx!, y + dy!)))) continue;
       if (pads.some((q) => near(q, gap)) || braziers.some((q) => near(q, 4))) continue;
+      if (covered(x, y)) continue;
       return [x, y];
     }
     return null;

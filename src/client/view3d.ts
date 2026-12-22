@@ -1930,6 +1930,29 @@ export class World {
   /** What shows of wisps and teleporters where a plant covers them. */
   private seeThrough = new SeeThrough(this.scene, WISP_GEO, GLOW);
   private wispLights: THREE.PointLight[] = [];
+  /**
+   * The same number of point lights in every frame (Dec 2026). three.js builds each lit material's shader for the exact
+   * number of lights in the scene, so one light coming or going (a hidden player's glow, a lantern bug) made it rebuild
+   * every lit shader on the map in a single frame: 21 of them two seconds into a Lighthouse Point round. Dark spare
+   * lights make the count up to a budget that only grows, a few at a time, and starts again with each map.
+   */
+  private spareLights: THREE.PointLight[] = [];
+  private lightBudget = 0;
+  private evenLights() {
+    let lit = 0;
+    this.scene.traverseVisible((o) => {
+      if ((o as THREE.PointLight).isPointLight && !o.userData.spare) lit++;
+    });
+    if (lit > this.lightBudget) this.lightBudget = Math.ceil((lit + 1) / 4) * 4;
+    const spare = this.lightBudget - lit;
+    while (this.spareLights.length < spare) {
+      const l = new THREE.PointLight("#000000", 0, 1, 2);
+      l.userData.spare = true;
+      this.spareLights.push(l);
+      this.scene.add(l);
+    }
+    this.spareLights.forEach((l, i) => (l.visible = i < spare));
+  }
   private wispMid = new THREE.Vector3();
   /** Power-up effects on the map in 3D: flares, freeze, frozen orbs, solar, chain, tide, inertia. */
   private mapFx: MapFx | null = null;
@@ -4527,7 +4550,7 @@ export class World {
       // A pier at each island's dock, straight out from its shore (dockWay).
       const wood = mat("#6d5238", "#1a120a", 0.5), plank = mat("#c9a878", "#3a2a16", 0.7), plank2 = mat("#b8935f", "#33230f", 0.7);
       const lampGlass = new THREE.MeshBasicMaterial({ color: "#ffe2a0" });
-      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)), isles.dark.map((_, i) => dockWay(st.shrine, i)));
+      const calls = ferryRound(c, isles.dark.map((_, i) => dockOf(st.shrine, i)), isles.dark.map((_, i) => dockWay(st.shrine, i)), st.shrine.board);
       for (const k of calls) {
         const dx = k.out.x, dy = k.out.y, d = 1, jetty = new THREE.Group();
         // (A broad pier of pale planks on dark piles, with a lit lantern post at each seaward corner and a tall
@@ -5863,6 +5886,7 @@ export class World {
   // -------------------------------------------------------------- the static shrine
 
   private buildShrine(shrine: Shrine) {
+    this.lightBudget = 0;
     this.shrineId = shrine.id + "~" + shrine.teams + "~" + (shrine.seed ?? 0);
     // Hand the last shrine's meshes back to the GPU: without this every map looked at in the lobby
     // stayed in memory for good. A shape or picture another shrine shares is simply sent again
@@ -9297,6 +9321,7 @@ export class World {
 
     this.drawPorts(time);
     if (this.maze || st.shrine.gimmicks.nightfall || st.snap.harvest) this.drawShroud(st, time);
+    this.evenLights();
     this.renderer.info.reset();
     this.composer.render();
     if (this.glare && !st.snap.harvest) this.glare.visible = false;

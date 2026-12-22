@@ -1100,7 +1100,7 @@ function ferryCalls(): ReturnType<typeof ferryRound> {
   if (key !== hvCallsKey) {
     const shrine = shrineFor(room.shrine, room.teams, room.seed), isles = shrine.gimmicks.harvest?.isles;
     hvCallsKey = key;
-    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => dockOf(shrine, i)), isles.dark.map((_, i) => dockWay(shrine, i))) : [];
+    hvCalls = isles ? ferryRound(shrine.board.center, isles.dark.map((_, i) => dockOf(shrine, i)), isles.dark.map((_, i) => dockWay(shrine, i)), shrine.board) : [];
   }
   return hvCalls;
 }
@@ -1140,6 +1140,48 @@ function ferryRiders(now: GameSnapshot) {
       (w.px = from.x + o.x), (w.py = from.y + o.y), (w.x = f.x + o.x), (w.y = f.y + o.y);
     }
   ferryWas = { x: f.x, y: f.y, tick: now.tick };
+}
+
+/**
+ * Lighthouse Point: a countdown over every dock in view (Ladi, 22 Dec), so anyone on an island can see how long until
+ * the Ferry calls there. "Ferry 1:24" while it is away, amber for the last ten seconds; "Boarding 0:04" while it is
+ * in, counting down to when it leaves. Minutes and seconds, in figures that don't shift as they change.
+ */
+function drawFerryTimers(g: CanvasRenderingContext2D, t: number) {
+  const f = snap?.harvest?.ferry;
+  if (!f || !snap) return;
+  const secs = (ticks: number) => Math.max(0, Math.ceil(((ticks - t) * tickMs) / 1000));
+  for (const call of ferryCalls()) {
+    const at = cam.toScreen(call.dock.x + 0.5 + call.out.x * 1.5, call.dock.y + 0.5 + call.out.y * 1.5, 3.2);
+    if (at.x < -80 || at.y < -30 || at.x > cam.w + 80 || at.y > cam.h + 30) continue;
+    const here = f.at === call.isle;
+    const due = here ? f.left : ((((call.at - snap.tick) % SWEEP.lap) + SWEEP.lap) % SWEEP.lap) || SWEEP.lap;
+    const s = secs(due), soon = !here && s <= 10;
+    const label = here ? "Boarding" : "Ferry", time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    g.save();
+    g.font = "600 12px system-ui, sans-serif";
+    const lw = g.measureText(label).width;
+    g.font = "700 14px system-ui, sans-serif";
+    // (Sized for the widest figures, so the plate keeps its width through the count.)
+    const tw = g.measureText("0:00").width, w = lw + tw + 26, hgt = 24, x = Math.round(at.x - w / 2), y = Math.round(at.y - hgt / 2);
+    g.beginPath();
+    g.roundRect(x, y, w, hgt, 12);
+    g.fillStyle = here ? "rgba(34, 58, 40, 0.9)" : "rgba(14, 12, 24, 0.82)";
+    g.fill();
+    g.lineWidth = 1.5;
+    g.strokeStyle = here ? "#9be7a8" : soon ? "#ffc266" : "rgba(243, 238, 226, 0.45)";
+    g.stroke();
+    g.textBaseline = "middle";
+    g.textAlign = "left";
+    g.font = "600 12px system-ui, sans-serif";
+    g.fillStyle = "rgba(243, 238, 226, 0.8)";
+    g.fillText(label, x + 10, y + hgt / 2 + 0.5);
+    g.font = "700 14px system-ui, sans-serif";
+    g.textAlign = "right";
+    g.fillStyle = here ? "#c9f7d0" : soon ? "#ffc266" : "#f3eee2";
+    g.fillText(time, x + w - 10, y + hgt / 2 + 0.5);
+    g.restore();
+  }
 }
 
 let shadeTold = 0;
@@ -2130,6 +2172,10 @@ stick.addEventListener("pointercancel", stickEnd);
 /** Where you stood at the last tick seen, to notice being moved a long way at once. */
 let jumpAt: { x: number; y: number; tick: number } | null = null;
 let portSeen = -1;
+/** Farther than this from where you land, the view cuts there; and the tick it last did, and when the view last followed. */
+const FAR_CUT = 40;
+let camCut = -1;
+let followAt = 0;
 let wasRiding = false;
 $("ride-cam").onclick = () => {
   cam.follow = !cam.follow;
@@ -2793,9 +2839,13 @@ function draw(now: number) {
   // you had moved the view away. Boarding a caravan locks it to the ride until you move the view yourself.
   const ride = snap.caravans?.find((c) => c.riders.includes(me));
   if (mine?.port && portSeen !== snap.tick) cam.follow = true;
+  // Moved a long way in one step (sent home by a hit, surfaced from a dive, a teleport whose tick was never drawn): the view finds you again.
+  const leapt = !!mine && !!jumpAt && jumpAt.tick !== snap.tick && Math.max(Math.abs(mine.x - jumpAt.x), Math.abs(mine.y - jumpAt.y)) > 8;
+  if (leapt) cam.follow = true;
+  // Across the sea (Lighthouse Point's teleporters carry you a hundred tiles and more), the view cuts to where you land:
+  // gliding there showed open water for seconds on a slow frame rate, which read as the view not moving at all (Ladi, 22 Dec).
+  if (mine && cam.follow && ((mine.port && portSeen !== snap.tick) || leapt) && Math.hypot(mine.x + 0.5 - cam.cx, mine.y + 0.5 - cam.cy) > FAR_CUT) (cam.cx = mine.x + 0.5), (cam.cy = mine.y + 0.5), (camCut = snap.tick);
   if (mine?.port) portSeen = snap.tick;
-  // Moved a long way in one step (sent home by a hit, surfaced from a dive): the view finds you again.
-  if (mine && jumpAt && jumpAt.tick !== snap.tick && Math.max(Math.abs(mine.x - jumpAt.x), Math.abs(mine.y - jumpAt.y)) > 8) cam.follow = true;
   if (mine && jumpAt?.tick !== snap.tick) jumpAt = { x: mine.x, y: mine.y, tick: snap.tick };
   if (ride && !wasRiding) cam.follow = true;
   if (ride && !wasRiding && ride.rest) toast(`This caravan is done for the day. It sets off at dawn, in ${Math.ceil((ride.rest * TICK_MS) / 1000)}s`);
@@ -2808,15 +2858,20 @@ function draw(now: number) {
   document.body.classList.toggle("riding", !!ride && !ride.standing);
   if (cam.follow && mine) {
     if (cam.compact || cam.zoomedIn) {
-      const tx = mine.px + (mine.x - mine.px) * t + 0.5;
-      const ty = mine.py + (mine.y - mine.py) * t + 0.5;
-      cam.cx += (tx - cam.cx) * 0.2;
-      cam.cy += (ty - cam.cy) * 0.2;
+      // After a cut the view stays on the landing: your figure is still drawn crossing from where you left for the rest of that tick.
+      const cut = camCut === snap.tick;
+      const tx = (cut ? mine.x : mine.px + (mine.x - mine.px) * t) + 0.5;
+      const ty = (cut ? mine.y : mine.py + (mine.y - mine.py) * t) + 0.5;
+      // The same glide at any frame rate: a fifth of the way each sixtieth of a second.
+      const ease = 1 - Math.pow(0.8, Math.min(12, (now - followAt) / (1000 / 60)));
+      cam.cx += (tx - cam.cx) * ease;
+      cam.cy += (ty - cam.cy) * ease;
     } else {
       cam.cx = shrine.board.width / 2;
       cam.cy = shrine.board.height / 2 + 0.5;
     }
   }
+  followAt = now;
   cam.clamp(shrine.board);
   const flames = new Map<number, Flame>(room.players.map((p) => [p.id, p.flame]));
   const lit = document.body.classList.contains("touch") ? padTarget() : hoverWisp;
@@ -2832,6 +2887,7 @@ function draw(now: number) {
   drawOverlay(g, cam, st, (id) => world?.footY(id) ?? 0);
   if (aim?.hover && mine) aim.ok = powerTarget(aim.kind, !!snap.bonfire) === "player" ? aimPlayer(aim.hover.x + 0.5, aim.hover.y + 0.5, mine) !== null : spotOk(aim.kind, shrine.board, mine, aim.hover) && !(aim.kind === "eye" && snap.harvest && hvQuarterAt(aim.hover.x, aim.hover.y) < 0);
   drawMatch(g, cam, snap, prevSnap, t, now, (id) => world?.wispScreen(id));
+  drawFerryTimers(g, t);
   drawPower(g, cam, shrine.board, snap, prevSnap, t, me, now, aim);
   // On touch, ring the wisp the Staff button will work on.
   const lw = lit !== null && document.body.classList.contains("touch") ? snap.wisps.find((q) => q.id === lit) : null;

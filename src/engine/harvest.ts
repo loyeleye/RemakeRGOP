@@ -1,6 +1,6 @@
 // Dark Harvest: the shape of its map. A square with a guild home in each corner, two bands of light
 // that cross in an X, four dark quarters between them, and the Harvest Cart's clover of rails.
-import { pt, type Board, type Pt } from "./board.js";
+import { pt, Tile, type Board, type Pt } from "./board.js";
 
 /** What the map is drawn from: how far out the homes are along each diagonal, and how far each loop of rail reaches. */
 export interface HarvestPlan {
@@ -305,11 +305,11 @@ export function lightInto(plan: HarvestPlan, dx: number, dy: number): number {
 }
 
 /**
- * Lighthouse Point's beam. It turns clockwise once every `lap` ticks (90 seconds), pointing straight up at tick 0.
+ * Lighthouse Point's beam. It turns clockwise once every `lap` ticks (180 seconds; Ladi, 22 Dec: so the Ferry has time to sail round and island fights can play out), pointing straight up at tick 0.
  * Its half-width grows from `near` tiles at the lighthouse island's shore to `far` at the map's edge, `edge` tiles
  * out. It never lights the lighthouse island itself. `warn` ticks ahead, the ground it is about to sweep shows.
  */
-export const SWEEP = { lap: 150, near: 2, far: 8, edge: 140, warn: 8 } as const;
+export const SWEEP = { lap: 300, near: 2, far: 8, edge: 140, warn: 8 } as const;
 
 /**
  * Lighthouse Point's drowned road (Ladi, 22 Dec): an old causeway under the sea that only masks can take. Each
@@ -334,7 +334,7 @@ export const ROAD = { reach: 2, dive: 8 } as const;
  * The lighthouse island's braziers pay at once: `tier` a wisp on the two lower tiers and `top` under the lighthouse.
  */
 /** (`size`: the boat, long by wide, in tiles. `off`: how far off the dock, toward the lighthouse, its middle waits: half its width and the jetty.) */
-export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [4, 20], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 6.2, pier: 3.4 } as const;
+export const FERRY = { wait: 7, gap: 4, reach: 2, lamp: 3, claim: 2, value: [5, 30], big: 4, tier: 1, top: 3, size: [7.5, 4.5], off: 6.2, pier: 3.4, clear: 5, hull: 3 } as const;
 
 /**
  * Lighthouse Point: the wisps each guild has lying about: `isle` on every dark island and `home` at home (to kindle).
@@ -352,15 +352,15 @@ export const POINT_GOLD = { count: 8, top: 1, first: 10, gap: 50 } as const;
 
 /**
  * The nightshades of the lighthouse island (Ladi, 22 Dec): `tiers` of them on the shore tier, the middle and the top.
- * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile a tick. One that reaches a gatherer
+ * Each keeps to its tier, sees a gatherer `see` tiles off and comes for them a tile every `pace` ticks (Ladi, 22 Dec: 2, and 2 points a strike). One that reaches a gatherer
  * (within a tile) strikes once: it takes `hit` points from their guild, never below 0, and is gone, to appear `back`
  * ticks later somewhere else on its tier, at least `far` tiles from any gatherer. It keeps `shy` tiles clear of a
- * defender, who puts it out by coming within a tile; that one is back `back` ticks later where it started. It keeps the
- * same `shy` tiles clear of every offspring, a guild's masks and an Evil Eye's alike, and never comes back beside one.
+ * defender, who puts it out by coming within a tile; that one is back `back` ticks later where it started. Offspring, a
+ * guild's masks and an Evil Eye's alike, mean nothing to it: it neither keeps away from them nor goes for them.
  * The island answers to scoring (Ladi, 22 Dec): for every `per` points all guilds have banked on it in the last `tab`
  * ticks (30 s) one more nightshade walks it, up to `most` more, on a tier drawn at random. As the tab falls the extras go.
  */
-export const SHADES = { tiers: [2, 1, 1], see: 9, hit: 5, shy: 4, back: 4, far: 12, tab: 50, per: 10, most: 8 } as const;
+export const SHADES = { tiers: [2, 1, 1], see: 9, hit: 2, pace: 2, shy: 4, back: 4, far: 12, tab: 50, per: 10, most: 8 } as const;
 
 /**
  * The way the Ferry lies while it waits at a call: broadside to the pier, so its side is against the pier's head and
@@ -373,10 +373,125 @@ export function ferryBerth(call: FerryCall, was: number): number {
 
 /** One of the Ferry's calls: at which island (its number among the dark ones), its dock, the tick of each lap it arrives and how long it waits. */
 /** (`out` is the way the dock's pier runs, straight out from its shore: a unit step. The Ferry waits off the dock that way.) */
-export interface FerryCall { isle: number; dock: Pt; at: number; wait: number; out: Pt }
+/** (`path` is its course over the water from this call's berth to the next one's, and `run` the distance sailed at each point of it.) */
+export interface FerryCall { isle: number; dock: Pt; at: number; wait: number; out: Pt; path?: Pt[]; run?: number[] }
 
-/** The Ferry's round, from each island's dock: in the order the beam reaches them, spaced so that it can wait at each. */
-export function ferryRound(center: Pt, docks: readonly (Pt | null)[], ways: readonly (Pt | null)[] = []): FerryCall[] {
+/** Where the Ferry lies at a call: FERRY.off tiles off the dock, straight out along its pier. */
+const berthOf = (c: FerryCall): Pt => ({ x: c.dock.x + c.out.x * FERRY.off, y: c.dock.y + c.out.y * FERRY.off });
+
+/** How far every tile of water is from land, counted in tiles (a step any of 8 ways), and 0 on land. Worked out once a board. */
+const SEA_ROOM = new WeakMap<Board, Int16Array>();
+function seaRoom(board: Board): Int16Array {
+  let room = SEA_ROOM.get(board);
+  if (room) return room;
+  const W = board.width, H = board.height;
+  room = new Int16Array(W * H).fill(-1);
+  let edge: number[] = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (board.tile(pt(x, y)) !== Tile.Water) (room[y * W + x] = 0), edge.push(y * W + x);
+  for (let d = 1; edge.length; d++) {
+    const next: number[] = [];
+    for (const k of edge) {
+      const x = k % W, y = (k - x) / W;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= W || ny >= H || room[ny * W + nx] !== -1) continue;
+          room[ny * W + nx] = d;
+          next.push(ny * W + nx);
+        }
+    }
+    edge = next;
+  }
+  SEA_ROOM.set(board, room);
+  return room;
+}
+
+/**
+ * The Ferry's course from one berth to the next (Ladi, 22 Dec): over water only, and FERRY.clear tiles off any land
+ * where there is room. Closer than that costs it, more the closer, so it squeezes through a narrow channel only when
+ * the way round is much longer; closer than its own hull (FERRY.hull) it never goes, but for the last few tiles in to a
+ * berth, which lies nearer its island than that. The shortest such way, with its corners rounded off.
+ */
+function ferryCourse(board: Board, A: Pt, B: Pt): Pt[] | null {
+  const W = board.width, H = board.height, room = seaRoom(board);
+  const sx = Math.round(A.x), sy = Math.round(A.y), ex = Math.round(B.x), ey = Math.round(B.y), near = FERRY.off + 4;
+  const may = (x: number, y: number) => {
+    const r = room[y * W + x]!;
+    return r >= FERRY.hull || (r >= 1 && (Math.hypot(x - A.x, y - A.y) <= near || Math.hypot(x - B.x, y - B.y) <= near));
+  };
+  if (sx < 0 || sy < 0 || ex < 0 || ey < 0 || sx >= W || ex >= W || sy >= H || ey >= H || !may(sx, sy) || !may(ex, ey)) return null;
+  const cost = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1);
+  // A small heap of [estimate, tile].
+  const heap: [number, number][] = [];
+  const push = (f: number, k: number) => {
+    let i = heap.push([f, k]) - 1;
+    while (i > 0) {
+      const up = (i - 1) >> 1;
+      if (heap[up]![0] <= heap[i]![0]) break;
+      [heap[up], heap[i]] = [heap[i]!, heap[up]!];
+      i = up;
+    }
+  };
+  const pop = () => {
+    const top = heap[0]!, last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) {
+        const l = i * 2 + 1, r = l + 1;
+        let m = i;
+        if (l < heap.length && heap[l]![0] < heap[m]![0]) m = l;
+        if (r < heap.length && heap[r]![0] < heap[m]![0]) m = r;
+        if (m === i) break;
+        [heap[m], heap[i]] = [heap[i]!, heap[m]!];
+        i = m;
+      }
+    }
+    return top;
+  };
+  const start = sy * W + sx, end = ey * W + ex;
+  cost[start] = 0;
+  push(Math.hypot(ex - sx, ey - sy), start);
+  while (heap.length) {
+    const [f, k] = pop();
+    if (k === end) break;
+    const x = k % W, y = (k - x) / W, g = cost[k]!;
+    if (f > g + Math.hypot(ex - x, ey - y) + 1e-6) continue;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= W || ny >= H || !may(nx, ny)) continue;
+        const n = ny * W + nx, tight = Math.max(0, FERRY.clear - room[n]!);
+        const to = g + Math.hypot(dx, dy) * (1 + tight * 2);
+        if (to >= cost[n]!) continue;
+        cost[n] = to;
+        from[n] = k;
+        push(to + Math.hypot(ex - nx, ey - ny), n);
+      }
+  }
+  if (from[end] === -1 && end !== start) return null;
+  const cells: Pt[] = [];
+  for (let k = end; k !== -1; k = from[k]!) cells.push(pt(k % W, Math.floor(k / W)));
+  cells.reverse();
+  // Rounded: each point the mean of those a few steps either side, where that still keeps the hull off the land.
+  const SPAN = 5, path: Pt[] = [A];
+  for (let i = 1; i < cells.length - 1; i++) {
+    const lo = Math.max(0, i - SPAN), hi = Math.min(cells.length - 1, i + SPAN), span = Math.min(i - lo, hi - i);
+    let x = 0, y = 0;
+    for (let j = i - span; j <= i + span; j++) (x += cells[j]!.x), (y += cells[j]!.y);
+    const q = { x: x / (span * 2 + 1), y: y / (span * 2 + 1) };
+    path.push((room[Math.round(q.y) * W + Math.round(q.x)] ?? 0) >= Math.min(FERRY.hull, room[cells[i]!.y * W + cells[i]!.x]!) ? q : cells[i]!);
+  }
+  path.push(B);
+  return path;
+}
+
+/**
+ * The Ferry's round, from each island's dock, in the order the beam reaches them. With the board it sails a course over
+ * water from each berth to the next (`ferryCourse`) at one speed all the way round, so the time between two calls is
+ * as long as the water between them; it waits FERRY.wait ticks at each. Without the board, the calls fall as the beam
+ * reaches them.
+ */
+export function ferryRound(center: Pt, docks: readonly (Pt | null)[], ways: readonly (Pt | null)[] = [], board?: Board): FerryCall[] {
   const calls: FerryCall[] = [];
   docks.forEach((dock, isle) => {
     if (!dock) return;
@@ -385,9 +500,28 @@ export function ferryRound(center: Pt, docks: readonly (Pt | null)[], ways: read
     calls.push({ isle, dock, at: Math.round(turn * SWEEP.lap) % SWEEP.lap, wait: FERRY.wait, out: ways[isle] ?? { x: dx / d, y: dy / d } });
   });
   calls.sort((a, b) => a.at - b.at || a.isle - b.isle);
-  for (let i = 1; i < calls.length; i++) calls[i]!.at = Math.max(calls[i]!.at, calls[i - 1]!.at + FERRY.gap);
+  const n = calls.length;
+  if (board && n > 1) {
+    let whole = 0;
+    for (let i = 0; i < n; i++) {
+      const a = calls[i]!, A = berthOf(a), B = berthOf(calls[(i + 1) % n]!);
+      a.path = ferryCourse(board, A, B) ?? [A, B];
+      a.run = [0];
+      for (let j = 1; j < a.path.length; j++) a.run.push(a.run[j - 1]! + Math.hypot(a.path[j]!.x - a.path[j - 1]!.x, a.path[j]!.y - a.path[j - 1]!.y));
+      whole += a.run[a.run.length - 1]!;
+    }
+    const sailing = SWEEP.lap - n * FERRY.wait, first = calls[0]!.at;
+    let sailed = 0;
+    calls.forEach((c, i) => {
+      c.at = (first + i * FERRY.wait + Math.round((sailed / whole) * sailing)) % SWEEP.lap;
+      sailed += c.run![c.run!.length - 1]!;
+    });
+    calls.sort((a, b) => a.at - b.at);
+    return calls;
+  }
+  for (let i = 1; i < n; i++) calls[i]!.at = Math.max(calls[i]!.at, calls[i - 1]!.at + FERRY.gap);
   calls.forEach((c, i) => {
-    const next = i + 1 < calls.length ? calls[i + 1]!.at : calls[0]!.at + SWEEP.lap;
+    const next = i + 1 < n ? calls[i + 1]!.at : calls[0]!.at + SWEEP.lap;
     c.wait = Math.max(2, Math.min(FERRY.wait, next - c.at - 2));
   });
   return calls;
@@ -406,16 +540,25 @@ export function ferryAt(center: Pt, calls: readonly FerryCall[], tick: number): 
   let from = n - 1, since = k - (calls[n - 1]!.at - SWEEP.lap);
   for (let i = 0; i < n; i++) if (calls[i]!.at <= k) (from = i), (since = k - calls[i]!.at);
   const to = (from + 1) % n, a = calls[from]!, b = calls[to]!;
-  const off = (c: FerryCall) => ({ x: c.dock.x + c.out.x * FERRY.off, y: c.dock.y + c.out.y * FERRY.off });
-  const A = off(a);
+  const A = berthOf(a);
   if (since < a.wait) return { docked: from, from, to, t: 0, left: a.wait - since, x: A.x, y: A.y };
-  const gap = ((b.at - a.at + SWEEP.lap - 1) % SWEEP.lap) + 1 - a.wait, t = Math.min(1, (since - a.wait) / Math.max(1, gap)), B = off(b);
+  const gap = ((b.at - a.at + SWEEP.lap - 1) % SWEEP.lap) + 1 - a.wait, t = Math.min(1, (since - a.wait) / Math.max(1, gap)), B = berthOf(b);
+  const left = Math.max(1, Math.round(gap * (1 - t)));
+  if (a.path && a.run) {
+    // Along its course over the water, easing away from one berth and in to the next.
+    const ease = t < 0.15 ? (t * t) / 0.255 : t > 0.85 ? 1 - ((1 - t) * (1 - t)) / 0.255 : (t - 0.075) / 0.85;
+    const want = ease * a.run[a.run.length - 1]!;
+    let j = 1;
+    while (j < a.run.length - 1 && a.run[j]! < want) j++;
+    const seg = a.run[j]! - a.run[j - 1]! || 1, u = Math.min(1, Math.max(0, (want - a.run[j - 1]!) / seg)), P = a.path[j - 1]!, Q = a.path[j]!;
+    return { docked: -1, from, to, t, left, x: P.x + (Q.x - P.x) * u, y: P.y + (Q.y - P.y) * u };
+  }
   // Round the lighthouse, not straight across: the angle and the distance out each go evenly from one dock to the next.
   const a0 = Math.atan2(A.y - center.y, A.x - center.x), r0 = Math.hypot(A.x - center.x, A.y - center.y), r1 = Math.hypot(B.x - center.x, B.y - center.y);
   let turn = Math.atan2(B.y - center.y, B.x - center.x) - a0;
   while (turn < -0.2) turn += Math.PI * 2;
   const ang = a0 + turn * t, r = r0 + (r1 - r0) * t;
-  return { docked: -1, from, to, t, left: Math.max(1, Math.round(gap * (1 - t))), x: center.x + Math.cos(ang) * r, y: center.y + Math.sin(ang) * r };
+  return { docked: -1, from, to, t, left, x: center.x + Math.cos(ang) * r, y: center.y + Math.sin(ang) * r };
 }
 
 /** Where the beam points on this tick, as an angle (screen axes: 0 is right, growing clockwise). */

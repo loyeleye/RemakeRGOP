@@ -2885,6 +2885,8 @@ export class Game {
   private shadeTab: { tick: number; points: number }[] = [];
   /** Those that struck a gatherer: each comes back at a new post. */
   private shadeMoved = new Set<number>();
+  /** The tick each nightshade last stepped: they move a tile every SHADES.pace ticks. */
+  private shadeStep = new Map<number, number>();
   /** The Harvest Cart: where on its rails it is and was, and the ticks of the wisps lately banked in it. */
   cart: { i: number; pi: number; prev: Pt; banks: { tick: number; points: number }[]; swept: Pt[] } | null = null;
   private rails: Pt[] = [];
@@ -3743,7 +3745,7 @@ export class Game {
       else if (q >= ISLE0) (z.isle = q - ISLE0), (z.worth = 1);
       else z.worth = cheb(z.pos, c) <= 1 ? FERRY.top : FERRY.tier;
     }
-    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)), isles.dark.map((_, i) => dockWay(this.shrine, i)));
+    this.ferryCalls = ferryRound(c, isles.dark.map((_, i) => dockOf(this.shrine, i)), isles.dark.map((_, i) => dockWay(this.shrine, i)), this.board);
     this.isleTally = isles.dark.map((_, i) => ({ holder: -1, tally: 0, value: this.isleValue(i) }));
     // Nightshades: so many to a tier, spread round it, each on open ground of its own tier.
     const b = this.board, rings = [[isles.tiers[0] + 2, isles.light - 2], [isles.tiers[1] + 2, isles.tiers[0] - 2], [3, isles.tiers[1] - 2]] as const;
@@ -3842,17 +3844,15 @@ export class Game {
     const onIsle = (q: Pt) => harvestQuarter(plan, q.x - c.x, q.y - c.y) === PLAZA;
     const prey = this.players.filter((p) => p.hv?.role === "gatherer" && !p.hv.ride && onIsle(p.pos));
     const defenders = prey.filter((p) => p.hv!.defUntil > this.tick), gatherers = prey.filter((p) => p.hv!.defUntil <= this.tick);
-    // Every offspring on the island, a guild's masks and an Evil Eye's alike: a nightshade keeps away from them all (Ladi, 22 Dec).
-    const brood: { pos: Pt }[] = [...this.players.filter((p) => p.hv?.role === "mask" && onIsle(p.pos)), ...this.eyes.filter((e) => onIsle(e.pos))];
+    // Offspring, a guild's masks and an Evil Eye's alike, mean nothing to a nightshade: it neither keeps away from them nor goes for them (Ladi, 22 Dec).
     const taken = new Set(this.standers.filter((s) => !s.out).map((s) => key(s.pos)));
-    // Open ground on a tier, well away from every gatherer and clear of every offspring.
+    // Open ground on a tier, well away from every gatherer.
     const post = (tier: number): Pt | undefined => {
       const W = b.width, n = plan.isles!.dark.length;
       const open = (this.pointFields?.[n + tier] ?? []).filter((q) => !taken.has(key(q)) && b.tile(q) !== Tile.Stair && !this.stones.has(q.y * W + q.x) && !this.escapes.has(q.y * W + q.x));
       const clear = (q: Pt) => Math.min(Infinity, ...prey.map((p) => Math.hypot(p.pos.x - q.x, p.pos.y - q.y)));
-      const calm = (q: Pt) => brood.every((o) => Math.hypot(o.pos.x - q.x, o.pos.y - q.y) > SHADES.shy + 1);
-      const far = open.filter((q) => clear(q) >= SHADES.far && calm(q));
-      return far.length ? far[this.rng.int(far.length)]! : open.filter(calm).sort((x, y) => clear(y) - clear(x))[0] ?? open[0];
+      const far = open.filter((q) => clear(q) >= SHADES.far);
+      return far.length ? far[this.rng.int(far.length)]! : [...open].sort((x, y) => clear(y) - clear(x))[0];
     };
     // The island answers to scoring: one more nightshade for every so many points banked on it of late, one a tick
     // as the tab climbs. As it falls they go, one a tick, those already put out first.
@@ -3868,6 +3868,7 @@ export class Game {
       this.standers = this.standers.filter((s) => s !== gone);
       this.shadeBack.delete(gone.id);
       this.shadeMoved.delete(gone.id);
+      this.shadeStep.delete(gone.id);
     }
     for (const s of this.standers) {
       if (s.out) {
@@ -3889,7 +3890,7 @@ export class Game {
         continue;
       }
       const tier = b.level(s.home), dist = (q: Pt, p: Pt) => Math.hypot(q.x - p.x, q.y - p.y);
-      const fear = [...defenders, ...brood].filter((d) => dist(d.pos, s.pos) <= SHADES.shy + 1);
+      const fear = defenders.filter((d) => dist(d.pos, s.pos) <= SHADES.shy + 1);
       const target = gatherers.filter((g) => dist(g.pos, s.pos) <= SHADES.see).sort((x, y) => dist(x.pos, s.pos) - dist(y.pos, s.pos) || x.id - y.id)[0];
       const steps: Pt[] = [];
       for (let dy = -1; dy <= 1; dy++)
@@ -3914,7 +3915,9 @@ export class Game {
         const near = steps.filter((q) => dist(q, s.home) <= 7);
         if (near.length) next = near[this.rng.int(near.length)]!;
       }
-      if (next) (taken.delete(key(s.pos)), (s.pos = next), taken.add(key(next)));
+      // A tile every `pace` ticks: after a step it stands the next tick out.
+      if (next && this.tick - (this.shadeStep.get(s.id) ?? -99) < SHADES.pace) next = null;
+      if (next) (taken.delete(key(s.pos)), (s.pos = next), taken.add(key(next)), this.shadeStep.set(s.id, this.tick));
       for (const g of gatherers) {
         if (cheb(g.pos, s.pos) > 1 || b.level(g.pos) !== tier) continue;
         const had = this.scores[g.guild] ?? 0, loss = Math.min(had, SHADES.hit);
